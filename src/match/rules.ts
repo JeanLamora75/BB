@@ -28,5 +28,12 @@ export class TurnClock {
   #start(side:Side):void{if(this.#turns[side]>=8)throw new Error('Tours épuisés');this.#turns[side]++;this.#active=side;this.#phase='turn';}
   beginDrive(receiver:Side):void{if(this.#phase!=='setup'||receiver!==this.#receiver)throw new Error('Engagement invalide');const other=(1-receiver) as Side;if(this.#turns[receiver]<8)this.#start(receiver);else if(this.#turns[other]<8)this.#start(other);else throw new Error('Mi-temps terminée');}
   finish(touchdown?:Side):void{if(this.#phase!=='turn'||this.#active===null)throw new Error('Aucun tour');if(touchdown!==undefined)int(touchdown,0,1);const next=(1-this.#active) as Side;this.#active=null;if(touchdown!==undefined){this.#score[touchdown]++;if(touchdown===next)this.#turns[touchdown]=Math.min(8,this.#turns[touchdown]+1); }if(this.#turns[0]===8&&this.#turns[1]===8){this.#phase=this.#half===1?'half-time':'finished';return;}if(touchdown!==undefined){this.#receiver=(1-touchdown) as Side;this.#phase='setup';return;}this.#start(this.#turns[next]<8?next:(1-next) as Side);}
+  emptySetup(available:readonly [number,number]):void{
+    if(this.#phase!=='setup'||available.every(n=>n>0))throw new Error('Effectifs incompatibles');
+    for(const n of available)int(n,0,16);
+    this.#turns=[Math.min(8,this.#turns[0]+2),Math.min(8,this.#turns[1]+2)];
+    if(available[0]>0){this.#score[0]++;this.#receiver=1;}else if(available[1]>0){this.#score[1]++;this.#receiver=0;}
+    if(this.#turns.every(n=>n===8))this.#phase=this.#half===1?'half-time':'finished';
+  }
   secondHalf():void{if(this.#phase!=='half-time')throw new Error('Mi-temps non atteinte');this.#half=2;this.#turns=[0,0];this.#receiver=(1-this.#first) as Side;this.#phase='setup';}
 }
