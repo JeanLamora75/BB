@@ -1,9 +1,10 @@
 import {Board,cell,coords,neighbors,instantiate,Journal,Rng,SKILLS,type Team,type Side,type Player} from '../index.js';
+import {ballFlight,catchThreshold} from './ball.js';
 import {validateSetup,movementCheck,agilitySuccess,type Weather} from './rules.js';
 
 export type Status='reserve'|'standing'|'prone'|'stunned'|'ko'|'injured'|'ejected';
 export type Action='move'|'block'|'blitz'|'pass'|'handoff'|'foul';
-type Check='dodge'|'gfi'|'pickup';
+type Check='dodge'|'gfi'|'pickup'|'catch';
 type Ball={kind:'loose';cell:number}|{kind:'held';player:number};
 type Pending={player:number;check:Check;roll:number;destination:number;required:number};
 export type Retry='skill'|'team'|'decline';
@@ -31,6 +32,7 @@ export class Drive {
   #rerolls:[number,number]=[3,3];
   #teamUsed=false;
   #unresolvedBall:number|null=null;
+  #ballSteps=0;
   #turnover=false;
   constructor(o:DriveOptions){
     if(o.first!==0&&o.first!==1)throw new Error('Équipe invalide');
@@ -121,7 +123,7 @@ export class Drive {
   retryOptions():readonly Retry[]{
     if(!this.#pending)return [];
     const q=this.#pending,p=this.#player(q.player),options:Retry[]=['decline'];
-    if((q.check==='dodge'&&p.player.profile.skills.includes(SKILLS.Dodge)&&!p.dodgeUsed)||(q.check==='pickup'&&p.player.profile.skills.includes(SKILLS.SureHands)))options.push('skill');
+    if((q.check==='catch'&&p.player.profile.skills.includes(SKILLS.Catch))||(q.check==='dodge'&&p.player.profile.skills.includes(SKILLS.Dodge)&&!p.dodgeUsed)||(q.check==='pickup'&&p.player.profile.skills.includes(SKILLS.SureHands)))options.push('skill');
     if(!this.#teamUsed&&this.#rerolls[p.side]>0&&p.side===this.#side)options.push('team');
     return options;
   }
@@ -135,6 +137,7 @@ export class Drive {
       const roll=this.#rng.die(6);
       this.#log.append('dice-reroll',{player:p.id,check:q.check,source:choice,roll,required:q.required});
       if(roll>=q.required){
+        if(q.check==='catch'){this.#caught(p,q.destination);return;}
         if(q.check==='pickup'){this.#pickup(p,q.destination);this.#touchdown();}
         else if(q.check==='gfi')this.#commitStep(p,q.destination);
         else this.#afterDodge(p,q.destination,p.spent>=p.player.profile.ma?(this.#weather==='blizzard'?3:2):null);
@@ -142,6 +145,7 @@ export class Drive {
       }
     }
     this.#log.append('check-failed',{player:p.id,check:q.check});
+    if(q.check==='catch'){this.#bounce(q.destination);return;}
     this.#active=null;this.#turnover=true;
     if(q.check==='pickup'){this.#bounce(q.destination);}
     else {
@@ -163,13 +167,26 @@ export class Drive {
     }
     this.#log.append('turnover',{side:this.#side,cause:q.check});
   }
+  #caught(p:Dynamic,dest:number):void{
+    this.#ball={kind:'held',player:p.id};this.#log.append('catch',{player:p.id,cell:dest});this.#ballSteps=0;this.#touchdown();
+  }
   #bounce(origin:number):void{
-    const directions=[[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]] as const;
-    const [dx,dy]=directions[this.#rng.uniform(8)]!,[x,y]=coords(origin);
-    const a=x+dx,b=y+dy;
-    if(a<0||a>=26||b<0||b>=15){this.#unresolvedBall=origin;this.#log.append('throw-in-pending',{cell:origin});return;}
-    const dest=cell(a,b);this.#ball={kind:'loose',cell:dest};this.#log.append('bounce',{from:origin,to:dest});
-    if(this.#board.occupant(dest)!==-1){this.#unresolvedBall=dest;this.#log.append('occupied-bounce-pending',{cell:dest});}
+    let start=origin;
+    while(true){
+      if(++this.#ballSteps>1024)throw new Error('Résolution du ballon non terminée : scénario invalide');
+      const flight=ballFlight(start,this.#rng);
+      for(const e of flight.events)this.#log.append(e.type,e.data);
+      if(flight.kind==='corner'){this.#ball={kind:'loose',cell:flight.cell};this.#unresolvedBall=flight.cell;return;}
+      const dest=flight.cell;
+      this.#ball={kind:'loose',cell:dest};
+      const id=this.#board.occupant(dest);
+      if(id===-1){if(flight.events.some(e=>e.type==='throw-in')){start=dest;continue;}this.#ballSteps=0;return;}
+      const p=this.#player(id);
+      if(p.status!=='standing'){start=dest;continue;}
+      const required=catchThreshold(p.player.profile.ag,this.#board.zone(other(p.side),dest),this.#weather);
+      if(!this.#roll(p,'catch',required,dest))return;
+      this.#caught(p,dest);return;
+    }
   }
   finishAction():void{
     const p=this.#acting();
