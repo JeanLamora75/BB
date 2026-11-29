@@ -1,0 +1,5 @@
+# Adaptation BB du module TEA 4.0.0 déclaré dans la configuration CardForge.
+test_artifacts: "{project-root}/_bmad-output/test-artifacts"
+test_stack_type: auto
+test_framework: auto
+tea_execution_mode: auto

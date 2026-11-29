@@ -1,0 +1,9 @@
+project_name: BB
+project_root: .
+communication_language: French
+document_output_language: French
+planning_artifacts: _bmad-output/planning-artifacts
+implementation_artifacts: _bmad-output/implementation-artifacts
+test_artifacts: _bmad-output/test-artifacts
+project_knowledge: docs
+default_branch: main
