@@ -1,4 +1,5 @@
 import {Board,coords,neighbors,instantiate,Journal,Rng,SKILLS,type Team,type Side,type Player} from '../index.js';
+import type {KickEffect} from './kickoff.js';
 import {ballFlight,catchThreshold} from './ball.js';
 import {validateSetup,movementCheck,agilitySuccess,type Weather} from './rules.js';
 
@@ -10,7 +11,7 @@ type Pending={player:number;check:Check;roll:number;destination:number;required:
 export type Retry='skill'|'team'|'decline';
 interface Dynamic {readonly id:number;readonly side:Side;readonly player:Player;cell:number|null;status:Status;spent:number;activated:boolean;dodgeUsed:boolean;stunnedThisTurn:boolean}
 export interface Placement {readonly id:number;readonly cell:number}
-export interface DriveOptions {readonly teams:readonly [Team,Team];readonly first:Side;readonly seed:number;readonly weather:Weather;readonly setup:readonly [readonly Placement[],readonly Placement[]];readonly ballCell:number;readonly reversed?:boolean;readonly rngState?:readonly number[];readonly unavailable?:readonly {id:number;status:'ko'|'injured'|'ejected'|'heat'}[];readonly rerolls?:readonly [number,number];readonly onTurnEnd?:(scorer:Side|null)=>Side|null}
+export interface DriveOptions {readonly teams:readonly [Team,Team];readonly first:Side;readonly seed:number;readonly weather:Weather;readonly setup:readonly [readonly Placement[],readonly Placement[]];readonly ballCell:number;readonly reversed?:boolean;readonly rngState?:readonly number[];readonly unavailable?:readonly {id:number;status:'ko'|'injured'|'ejected'|'heat'}[];readonly rerolls?:readonly [number,number];readonly kickoff?:KickEffect;readonly bribes?:readonly [number,number];readonly onTurnEnd?:(scorer:Side|null)=>Side|null}
 const actions:readonly Action[]=['move','block','blitz','pass','handoff','foul'];
 const other=(s:Side):Side=>s===0?1:0;
 
@@ -35,10 +36,11 @@ export class Drive {
   #ballSteps=0;
   #turnover=false;
   #closed=false;
+  #bribes:[number,number]=[0,0];
   #onTurnEnd:((scorer:Side|null)=>Side|null)|undefined;
   constructor(o:DriveOptions){
     if(o.first!==0&&o.first!==1)throw new Error('Équipe invalide');
-    this.#side=o.first;this.#weather=o.weather;this.#reversed=o.reversed??false;this.#rng=o.rngState?new Rng(o.rngState):Rng.fromSeed(o.seed,0);this.#onTurnEnd=o.onTurnEnd;if(o.rerolls)this.#rerolls=[...o.rerolls];
+    this.#side=o.first;this.#weather=o.weather;this.#reversed=o.reversed??false;this.#rng=o.rngState?new Rng(o.rngState):Rng.fromSeed(o.seed,0);this.#onTurnEnd=o.onTurnEnd;if(o.rerolls)this.#rerolls=[...o.rerolls];if(o.bribes)this.#bribes=[...o.bribes];
     for(const side of [0,1] as const){
       const roster=instantiate(o.teams[side],side);
       if(roster.length>16)throw new Error('Effectif invalide');
@@ -52,14 +54,27 @@ export class Drive {
       for(const p of setup){const d=this.#player(p.id);if(d.side!==side)throw new Error('Joueur adverse');d.status='standing';d.cell=p.cell;this.#board.set(d.id,side,p.cell,true);this.#log.append('placement',{player:d.id,cell:p.cell});}
     }
     coords(o.ballCell);if(this.#board.occupant(o.ballCell)!==-1)throw new Error('Le scénario exige un ballon libre sur une case vide');
-    this.#ball={kind:'loose',cell:o.ballCell};this.#log.append('ball-loose',{cell:o.ballCell});this.#log.append('turn-start',{side:this.#side});
+    this.#ball={kind:'loose',cell:o.ballCell};this.#log.append('ball-loose',{cell:o.ballCell});if(o.kickoff)this.#applyKickoff(o.kickoff);this.#log.append('turn-start',{side:this.#side});
   }
+  #applyKickoff(e:KickEffect):void{
+    this.#log.append('kickoff-effect',{kind:e.kind});
+    switch(e.kind){
+      case 'bribe':for(const s of [0,1] as const)this.#bribes[s]+=e.amount[s];break;
+      case 'extra-reroll':for(const s of [0,1] as const)this.#rerolls[s]+=e.amount[s];break;
+      case 'weather':if(e.gust)throw new Error('Rafale à résoudre avant la reprise');this.#weather=e.weather;break;
+      case 'invasion':for(const id of e.targets){const p=this.#player(id);if(p.cell===null)throw new Error('Victime hors terrain');p.status='stunned';p.stunnedThisTurn=false;this.#board.set(id,p.side,p.cell,false);this.#log.append('kickoff-stun',{player:id});}break;
+      case 'rock':for(const t of e.targets){const p=this.#player(t.id);if(p.cell===null)throw new Error('Victime hors terrain');const total=t.injury[0]+t.injury[1];p.status=total<=7?'stunned':total<=9?'ko':'injured';p.stunnedThisTurn=false;if(p.status==='stunned')this.#board.set(p.id,p.side,p.cell,false);else{this.#board.remove(p.id);p.cell=null;}this.#log.append('kickoff-injury',{player:p.id,total,status:p.status});}break;
+      default:throw new Error('Événement nécessitant une résolution avant la reprise');
+    }
+  }
+  get bribes():readonly [number,number]{return [...this.#bribes];}
+  get weather():Weather{return this.#weather;}
   #physical(side:Side):Side{return this.#reversed?other(side):side;}
   #player(id:number):Dynamic{const p=this.#players.get(id);if(!p)throw new Error('Joueur inconnu');return p;}
   #ready():void{if(this.#closed)throw new Error('Drive fermé');if(this.#pending||this.#unresolvedBall!==null)throw new Error('Résolution réglementaire en attente');if(this.#turnover)throw new Error('Turnover : terminer le tour');if(this.#scorer!==null)throw new Error('Drive terminé');}
   #acting():Dynamic{this.#ready();if(!this.#active)throw new Error('Aucune activation');return this.#player(this.#active.id);}
   get closed():boolean{return this.#closed;}
-  checkpoint(){if(!this.#closed)throw new Error('Drive actif');return {rngState:this.#rng.state(),rerolls:[...this.#rerolls] as [number,number],players:[...this.#players.values()].map(p=>({...p}))};}
+  checkpoint(){if(!this.#closed)throw new Error('Drive actif');return {rngState:this.#rng.state(),bribes:[...this.#bribes] as [number,number],weather:this.#weather,rerolls:[...this.#rerolls] as [number,number],players:[...this.#players.values()].map(p=>({...p}))};}
   get side():Side{return this.#side;}
   get rerolls():readonly [number,number]{return [...this.#rerolls];}
   get turnover():boolean{return this.#turnover;}

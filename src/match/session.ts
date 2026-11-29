@@ -1,7 +1,7 @@
 import {Rng,Journal,instantiate,type Side,type Team} from '../index.js';
 import {Drive,type Placement} from './drive.js';
 import {TurnClock,weather,fame,validateSetup,type Weather} from './rules.js';
-import {recoveryAtRestart} from './kickoff.js';
+import {recoveryAtRestart,type KickEffect} from './kickoff.js';
 type Exclusion={id:number;status:'ko'|'injured'|'ejected'|'heat'};
 const other=(s:Side):Side=>s===0?1:0;
 // Normal-turn integration harness. Kickoff landing and events must still be
@@ -11,6 +11,7 @@ export class MatchSession {
  #fame:readonly [number,number];#log=new Journal();#drive:Drive|null=null;
  #unavailable:Exclusion[]=[];#rerolls:[number,number]=[3,3];
  #prepared=false;
+ #bribes:[number,number]=[0,0];
  constructor(teams:readonly [Team,Team],seed:number,firstReceiver:Side){
    this.#teams=teams;this.#rng=Rng.fromSeed(seed,0);this.#clock=new TurnClock(firstReceiver);
    const crowd:[number,number]=[this.#rng.die(6)+this.#rng.die(6),this.#rng.die(6)+this.#rng.die(6)];
@@ -21,12 +22,13 @@ export class MatchSession {
  get phase(){return this.#clock.phase;} get half(){return this.#clock.half;}
  get score(){return this.#clock.score;} get turns(){return this.#clock.turns;}
  get receiver(){return this.#clock.receiver;}get weather(){return this.#weather;}get fame(){return [...this.#fame];}
+ get bribes(){return this.#drive?this.#drive.bribes:[...this.#bribes];}
  get drive(){return this.#drive;}get rerolls(){return this.#drive&&!this.#drive.closed?this.#drive.rerolls:[...this.#rerolls];}
  events(){return this.#log.snapshot();}
  #collect():void{
    if(!this.#drive)return;
    const cp=this.#drive.checkpoint();
-   this.#rng=new Rng(cp.rngState);this.#rerolls=cp.rerolls;
+   this.#rng=new Rng(cp.rngState);this.#rerolls=cp.rerolls;this.#bribes=cp.bribes;this.#weather=cp.weather;
    for(const e of this.#drive.events())this.#log.append(e.type,{...e.data});
    this.#unavailable=cp.players.filter(p=>p.status==='ko'||p.status==='injured'||p.status==='ejected').map(p=>({id:p.id,status:p.status as 'ko'|'injured'|'ejected'}));
    if(this.#clock.phase!=='finished'){
@@ -62,14 +64,14 @@ export class MatchSession {
    });
    this.#prepared=false;
  }
- startNormalFixture(setup:readonly [readonly Placement[],readonly Placement[]],ballCell:number):Drive{
+ startNormalFixture(setup:readonly [readonly Placement[],readonly Placement[]],ballCell:number,kickoff?:KickEffect):Drive{
    if(!this.#prepared||this.#clock.phase!=='setup')throw new Error('Placement non préparé');
    const a=this.available();
    if(!a[0].length||!a[1].length)throw new Error('Utiliser emptyRestart');
    for(const side of [0,1] as const){validateSetup(this.#clock.half===2?other(side):side,a[side].length,setup[side].map(p=>p.cell));if(setup[side].some(p=>!a[side].includes(p.id)))throw new Error('Joueur indisponible');}
    const receiver=this.#clock.receiver;
    const first=this.#clock.turns[receiver]<8?receiver:other(receiver);
-   const d=new Drive({teams:this.#teams,first,seed:0,rngState:this.#rng.state(),weather:this.#weather,reversed:this.#clock.half===2,setup,ballCell,unavailable:this.#unavailable,rerolls:this.#rerolls,onTurnEnd:scorer=>{this.#clock.finish(scorer??undefined);return this.#clock.active;}});
+   const d=new Drive({teams:this.#teams,first,seed:0,rngState:this.#rng.state(),weather:this.#weather,reversed:this.#clock.half===2,setup,ballCell,unavailable:this.#unavailable,rerolls:this.#rerolls,bribes:this.#bribes,...(kickoff?{kickoff}:{}),onTurnEnd:scorer=>{this.#clock.finish(scorer??undefined);return this.#clock.active;}});
    this.#clock.beginDrive(receiver);this.#drive=d;this.#prepared=false;
    return d;
  }
