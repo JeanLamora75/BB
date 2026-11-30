@@ -1,9 +1,7 @@
 import {TEAMS} from '/dist/index.js';
 import {labManifest} from '/dist/lab/config.js';
-import {simulateMatch} from '/dist/ai/match.js';
-import {exportMatch,canonicalJson} from '/dist/export/match.js';
-import {matchFingerprints} from '/dist/export/hash.js';
-import {validateReplay,narrateEvent} from '/dist/replay/replay.js';
+import {canonicalJson} from '/dist/export/match.js';
+import {narrateEvent} from '/dist/replay/replay.js';
 import {label,showStats,showAI} from './presentation.mjs';
 const $=id=>document.getElementById(id);
 const element=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
@@ -34,19 +32,44 @@ $('first').onclick=()=>{pause();render(0);};$('last').onclick=()=>{pause();rende
 function play(){if(!replay)return;if(index===replay.j2.frames.length-1)render(0);timer=setInterval(()=>render(index+1),Number($('speed').value));$('play').textContent='Pause';}
 $('play').onclick=()=>timer===null?play():pause();$('speed').onchange=()=>{if(timer!==null){pause();play();}};
 $('failure').onclick=()=>{if(failure)download('failure.json',canonicalJson(failure));};
-$('config').onsubmit=async e=>{
- e.preventDefault();pause();replay=null;failure=null;$('results').hidden=true;$('failure').hidden=true;$('run').disabled=true;$('status').textContent='Simulation en cours…';
- let manifest;
- try{
-  manifest=labManifest({teams:[$('team0').value,$('team1').value],levels:[$('level0').value,$('level1').value],seed:Number($('seed').value),receiver:Number($('receiver').value)});
-  await new Promise(ok=>setTimeout(ok,0));
-  const result=simulateMatch(manifest.teams,manifest.config.levels,manifest.config.seed,manifest.config.receiver);
-  validateReplay(result.replay);const ex=exportMatch(result),fingerprints=await matchFingerprints(result);
+let worker=null,currentConfig=null;
+function idle(){
+ if(worker){worker.terminate();worker=null;}
+ $('run').disabled=false;$('cancel').hidden=true;$('progress').hidden=true;
+}
+function failed(data){failure=data;idle();$('results').hidden=true;$('status').textContent='Échec : '+data.error;$('failure').hidden=false;}
+$('cancel').onclick=()=>{
+ if(!worker)return;
+ failure={schema:'bb-lab-failure-v1',status:'cancelled',config:currentConfig,error:'Simulation annulée par le porteur',partial:null,diagnostics:[]};
+ idle();$('status').textContent='Simulation annulée — aucun résultat de match.';$('failure').hidden=false;
+};
+function finish(manifest,result,ex,fingerprints){
   replay=result.replay;$('final-score').textContent='Score final : '+result.score.join(' – ')+' · Graine '+manifest.config.seed;
   showStats($('stats'),result,ex.archive.individual);showAI($('diagnostics'),result.aiDiagnostics);
   $('exports').replaceChildren();
   for(const [name,data,type] of [['manifest.json',canonicalJson(manifest)],['archive.json',ex.json],['fingerprints.json',canonicalJson(fingerprints)],['players.csv',ex.playersCsv,'text/csv'],['teams.csv',ex.teamsCsv,'text/csv'],['ai.csv',ex.aiCsv,'text/csv'],['events.csv',ex.eventsCsv,'text/csv']]){const b=element('button',name);b.onclick=()=>download(name,data,type);$('exports').append(b);}
   $('frame').max=String(replay.j2.frames.length-1);$('results').hidden=false;render(0);$('status').textContent='Simulation terminée — '+replay.j2.frames.length+' états observés.';
- }catch(error){failure={schema:'bb-lab-failure-v1',status:'failure',config:manifest?.config??null,error:String(error),partial:error.partial??null,diagnostics:error.diagnostics??[]};$('status').textContent='Échec : '+String(error);$('failure').hidden=false;}
- finally{$('run').disabled=false;}
+ idle();
+}
+$('config').onsubmit=e=>{
+ e.preventDefault();if(worker)return;
+ pause();replay=null;failure=null;$('results').hidden=true;$('failure').hidden=true;$('run').disabled=true;$('status').textContent='Simulation en cours…';$('progress').value=0;$('progress').hidden=false;$('cancel').hidden=false;
+ try{
+  const manifest=labManifest({teams:[$('team0').value,$('team1').value],levels:[$('level0').value,$('level1').value],seed:Number($('seed').value),receiver:Number($('receiver').value)});
+  currentConfig=manifest.config;
+  const active=new Worker('/lab/worker.mjs',{type:'module'});worker=active;
+  active.onmessage=({data})=>{
+   if(worker!==active)return;
+   if(data.type==='progress'){
+    const p=data.progress,n=(p.half-1)*16+p.turns.reduce((a,b)=>a+b,0);
+    $('progress').value=Math.max(Number($('progress').value),Math.min(32,n));
+    $('status').textContent='Simulation — mi-temps '+p.half+' · tours '+p.turns.join(' / ');
+   }else if(data.type==='finalizing'){$('status').textContent='Validation du replay et calcul des empreintes…';}
+   else if(data.type==='success'){try{finish(manifest,data.result,data.ex,data.fingerprints);}catch(e){failed({schema:'bb-lab-failure-v1',status:'failure',config:currentConfig,error:String(e),partial:null,diagnostics:[]});}}
+   else if(data.type==='failure')failed(data.failure);
+  };
+  active.onerror=e=>{if(worker===active)failed({schema:'bb-lab-failure-v1',status:'failure',config:currentConfig,error:e.message||'Worker indisponible',partial:null,diagnostics:[]});};
+  active.onmessageerror=()=>{if(worker===active)failed({schema:'bb-lab-failure-v1',status:'failure',config:currentConfig,error:'Message Worker invalide',partial:null,diagnostics:[]});};
+  active.postMessage({config:manifest.config});
+ }catch(error){failed({schema:'bb-lab-failure-v1',status:'failure',config:currentConfig,error:String(error),partial:null,diagnostics:[]});}
 };
