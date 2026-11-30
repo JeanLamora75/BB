@@ -3,6 +3,7 @@ import {blockPlan,rollBlock,chooseBlock,blockOutcome,type BlockPlan,type BlockFa
 import {kickoffBounce} from './kickoff-spatial.js';
 import {planPush} from './push.js';
 import type {KickEffect} from './kickoff.js';
+import {passRange,passModifier,interceptionCandidates,resolvePassRoll,scatterPass,type RangeLimits} from './pass.js';
 import {ballFlight,catchThreshold} from './ball.js';
 import {validateSetup,movementCheck,agilitySuccess,type Weather} from './rules.js';
 
@@ -38,6 +39,7 @@ export class Drive {
   #reviewSuccessfulRolls:boolean;
   #unresolvedBall:number|null=null;
   #ballSteps=0;
+  #transferSide:Side|null=null;
   #turnover=false;
   #closed=false;
   #bonusReceiver:Side|undefined;
@@ -215,8 +217,13 @@ export class Drive {
     }
     this.#log.append('turnover',{side:this.#side,cause:q.check});if(!this.#pending&&this.#unresolvedBall===null){this.#touchdown();this.#finishBonusOnTurnover();}
   }
+  #finishTransfer():void{
+    if(this.#transferSide===null)return;
+    const side=this.#transferSide;this.#transferSide=null;
+    if(this.#ball.kind!=='held'||this.#player(this.#ball.player).side!==side){if(!this.#turnover)this.#log.append('turnover',{side,cause:'transfer'});this.#turnover=true;}
+  }
   #caught(p:Dynamic,dest:number):void{
-    this.#ball={kind:'held',player:p.id};this.#log.append('catch',{player:p.id,cell:dest});this.#ballSteps=0;if(this.landingActive)this.#resumeAfterLanding();else this.#touchdown();
+    this.#ball={kind:'held',player:p.id};this.#log.append('catch',{player:p.id,cell:dest});this.#ballSteps=0;this.#finishTransfer();if(this.landingActive)this.#resumeAfterLanding();else this.#touchdown();
   }
   #bounce(origin:number,exit?:readonly [number,number]):void{
     let start=origin;
@@ -228,13 +235,47 @@ export class Drive {
       const dest=flight.cell;
       this.#ball={kind:'loose',cell:dest};
       const id=this.#board.occupant(dest);
-      if(id===-1){if(flight.events.some(e=>e.type==='throw-in')){start=dest;continue;}this.#ballSteps=0;return;}
+      if(id===-1){if(flight.events.some(e=>e.type==='throw-in')){start=dest;continue;}this.#ballSteps=0;this.#finishTransfer();return;}
       const p=this.#player(id);
       if(p.status!=='standing'){start=dest;continue;}
       const required=catchThreshold(p.player.profile.ag,this.#board.zone(other(p.side),dest),this.#weather);
       if(!this.#roll(p,'catch',required,dest))return;
       this.#caught(p,dest);return;
     }
+  }
+  #transferActor(action:Action):Dynamic{
+    const p=this.#acting();if(this.#active!.action!==action||p.status!=='standing'||p.cell===null||this.#ball.kind!=='held'||this.#ball.player!==p.id)throw new Error('Transfert illégal');
+    if(coords(p.cell)[0]===(this.#physical(p.side)===0?25:0))throw new Error('Le porteur doit marquer');return p;
+  }
+  #openTransfer(p:Dynamic):void{this.#transferSide=p.side;this.#active=null;this.#log.append('action-end',{player:p.id});}
+  #transferLanding(at:number,accurate:boolean):void{
+    this.#ball={kind:'loose',cell:at};const id=this.#board.occupant(at);
+    if(id===-1||this.#player(id).status!=='standing'){this.#bounce(at);return;}
+    const p=this.#player(id),required=catchThreshold(p.player.profile.ag,this.#board.zone(other(p.side),at),this.#weather,accurate);
+    if(this.#roll(p,'catch',required,at))this.#caught(p,at);
+  }
+  handoff(id:number):void{
+    const p=this.#transferActor('handoff'),q=this.#player(id);
+    if(q.cell===null||!neighbors(p.cell!).includes(q.cell))throw new Error('Transmission non adjacente');
+    this.#log.append('handoff',{player:p.id,target:id});this.#openTransfer(p);this.#transferLanding(q.cell,true);
+  }
+  pass(target:number,limits:RangeLimits,width:number,interceptor?:number):void{
+    const p=this.#transferActor('pass'),from=p.cell!,range=passRange(from,target,limits);
+    if(range===null)throw new Error('Passe hors portée');
+    const zones=this.#board.zone(other(p.side),from);passModifier(range,zones,this.#weather);
+    const candidates=interceptionCandidates(from,target,p.side,[...this.#players.values()].map(q=>({id:q.id,side:q.side,cell:q.cell,tackle:q.status==='standing'})),width);
+    if(interceptor!==undefined&&!candidates.includes(interceptor))throw new Error('Intercepteur illégal');
+    const q=interceptor===undefined?null:this.#player(interceptor);
+    const result=resolvePassRoll(p.player.profile.ag,range,zones,this.#weather,this.#rng,q?{ag:q.player.profile.ag,zones:this.#board.zone(p.side,q.cell!)}:undefined);
+    this.#log.append('pass',{player:p.id,target,range,interceptor:interceptor??null,interceptionRoll:result.interceptionRoll,result:result.kind});
+    this.#openTransfer(p);
+    if(result.kind==='intercepted'){this.#caught(q!,q!.cell!);return;}
+    this.#log.append('pass-roll',{player:p.id,roll:result.passRoll,result:result.kind});
+    if(result.kind==='fumble'){this.#turnover=true;this.#log.append('turnover',{side:p.side,cause:'fumble'});this.#ball={kind:'loose',cell:from};this.#bounce(from);return;}
+    if(result.kind==='accurate'){this.#transferLanding(target,true);return;}
+    const steps=scatterPass(target,this.#rng);for(const step of steps)this.#log.append('pass-scatter',{...step});
+    const last=steps[steps.length-1]!;
+    if(last.to===null){const [x,y]=coords(last.from);this.#ball={kind:'loose',cell:last.from};this.#bounce(last.from,[last.x-x,last.y-y]);}else this.#transferLanding(last.to,false);
   }
   get blockPending(){const b=this.#blockPending;return b?{target:b.target,plan:{...b.plan,offensive:[...b.plan.offensive],defensive:[...b.plan.defensive]},faces:[...b.faces],retried:b.retried}:null;}
   startBlock(target:number,offensive?:readonly number[],defensive?:readonly number[]):void{

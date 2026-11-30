@@ -4,9 +4,9 @@ type FlightEvent={type:string;data:Record<string,number|string>};
 type Flight={kind:'rest'|'corner';cell:number;events:FlightEvent[]};
 const DIR=[[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]] as const;
 const inside=(x:number,y:number)=>x>=0&&x<26&&y>=0&&y<15;
-export function catchThreshold(ag:number,zones:number,w:Weather):number{
+export function catchThreshold(ag:number,zones:number,w:Weather,accurate=false):number{
   if(!Number.isInteger(zones)||zones<0||zones>8)throw new RangeError('Zones invalides');
-  let required=2;while(required<6&&!agilitySuccess(ag,required,-zones-(w==='rain'?1:0)))required++;
+  let required=2;while(required<6&&!agilitySuccess(ag,required,(accurate?1:0)-zones-(w==='rain'?1:0)))required++;
   return required;
 }
 // Resolve trajectory only; the caller handles occupancy and subsequent bounces.

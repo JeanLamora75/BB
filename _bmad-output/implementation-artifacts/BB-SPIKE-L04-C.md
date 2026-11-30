@@ -1,0 +1,2 @@
+# L04-C — Transferts dynamiques
+CI L04-B 46370977072 success. Source LRB6 p13/20 consultée localement. Transmission adjacente, passe avec limites et largeur explicites, interception optionnelle, réception +1 précise/transmission, rebond, turnover différé jusqu'au repos sauf maladresse. Cinq tests nouveaux. Relances passe/interception et décision adverse séparée à réaliser L04-D, calibration non résolue. Aucun test local ou nouvelle CI à publication. Adaptation manuelle sans uv.

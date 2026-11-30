@@ -101,3 +101,6 @@ CI documentaire F8F 46370216088 success. LRB6 anglais fourni pp5,12–13,20 (lec
 
 ## L04-B — Interceptions et maladresses
 CI L04-A 46370590105 success. LRB6 p22 relue directement. PF06-03/04 : fonctions pures interceptionCandidates, interceptionThreshold, classifyPass, resolvePassRoll. Géométrie rectangulaire de réglette paramétrable (largeur non calibrée), un candidat optionnel, interception avant jet de passe, distinction précis/imprécis/maladresse. 8 tests ajoutés, NON EXECUTE à publication. Pas encore d'intégration Drive, de relances de passe/interception, ni de mutation possession/turnover/rebond. Ces exigences restent partielles. Le 6 naturel est traité comme précis prioritaire ; interaction avec modificateurs extrêmes à vérifier contre FAQ LRB6 avant qualification.
+
+## L04-C — intégration dynamique
+CI L04-B 46370977072 success. LRB6 pp13,20 consultées localement. Drive.handoff et pass intégrés avec réception +1 précise/transmission, rebond +0, dispersion et renvoi, interception optionnelle avant lancer, turnover de transfert après repos (maladresse immédiate). Géométrie fournie explicitement par appelant, non calibrée. Relances du lancer/interception et séparation des décisions adverses restent L04-D. Cinq tests ajoutés, NON EXECUTE à publication. Aucun test local. PF06-02/03/04/05/06 restent partiels jusqu'à qualification. 
