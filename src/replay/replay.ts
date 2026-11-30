@@ -7,19 +7,19 @@ import {AI_CONFIG} from '../ai/paths.js';
 
 export type ReplayState={half:number;phase:string;score:readonly number[];turns:readonly number[];
  receiver:Side;weather:string;rerolls:readonly number[];bribes:readonly number[];
- drive:null|ReturnType<Drive['replayView']>};
+ unavailable?:MatchSession['unavailable'];drive:null|ReturnType<Drive['replayView']>};
 export type ReplayFrame={index:number;eventCount:number;operation:string;state:ReplayState};
 const clone=<T>(v:T):T=>JSON.parse(JSON.stringify(v)) as T;
 export function observeState(s:MatchSession):ReplayState{
  const d=s.drive;
  return clone({half:s.half,phase:s.phase,score:s.score,turns:s.turns,receiver:s.receiver,
- weather:s.weather,rerolls:s.rerolls,bribes:s.bribes,drive:d?d.replayView():null});
+ weather:s.weather,rerolls:s.rerolls,bribes:s.bribes,unavailable:s.unavailable,drive:d?d.replayView():null});
 }
 const operations=['begin','stand','step','leap','resolveFailure','handoff','declarePass','chooseInterception','pass','startBlock','rerollBlock','resolveBlock','foul','resolveEjection','finishAction','endTurn','awardTouchback'] as const;
 /** Only committed public commands; no hypothetical beam states or RNG access. */
 export class ReplayRecorder{
  #frames:ReplayFrame[]=[];#attached=new WeakSet<Drive>();#depth=0;
- constructor(private readonly session:MatchSession){this.capture('match-start');session.observeDrive((operation,state,eventCount)=>{const drive=state as NonNullable<ReplayState['drive']>;const observed=observeState(session);const phase=drive.view.closed?session.clockPhase:drive.view.bonus?'bonus':drive.view.landing?'landing':session.clockPhase;this.#frames.push({index:this.#frames.length,eventCount,operation,state:clone({...observed,phase,drive,weather:drive.view.weather,rerolls:drive.rerolls,bribes:drive.bribes})});});}
+ constructor(private readonly session:MatchSession){this.capture('match-start');session.observeSession(operation=>this.capture(operation));session.observeDrive((operation,state,eventCount)=>{const drive=state as NonNullable<ReplayState['drive']>;const observed=observeState(session);const phase=drive.view.closed?session.clockPhase:drive.view.bonus?'bonus':drive.view.landing?'landing':session.clockPhase;this.#frames.push({index:this.#frames.length,eventCount,operation,state:clone({...observed,phase,drive,weather:drive.view.weather,rerolls:drive.rerolls,bribes:drive.bribes})});});}
  capture(operation:string):void{
   this.#frames.push({index:this.#frames.length,eventCount:this.session.events().length,operation,state:observeState(this.session)});
  }
