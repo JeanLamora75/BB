@@ -10,5 +10,5 @@
 <div class="controls"><button id="first">Début</button><button id="prev">Précédent</button><button id="play">Lire</button><button id="next">Suivant</button><button id="last">Fin</button><label>Vitesse<select id="speed"><option value="500">1×</option><option value="250">2×</option><option value="100">5×</option></select></label></div>
 <label for="frame">Position dans le replay</label><input id="frame" type="range" min="0" value="0" step="1"><p class="note">Replay des transitions observées, pas une nouvelle simulation ni un état intégralement reprenable.</p>
 <div class="analysis"><section><h3>Journal à cet instant</h3><ol id="journal"></ol></section><section><h3>Joueurs observés</h3><div id="players"></div></section></div>
-<h3>Statistiques finales</h3><pre id="stats"></pre><h3>Diagnostics IA</h3><pre id="diagnostics"></pre><div id="exports" class="controls"></div></section></main>
+<h3>Statistiques finales</h3><div id="stats"></div><h3>Diagnostics IA</h3><div id="diagnostics"></div><div id="exports" class="controls"></div></section></main>
 <script type="module" src="/lab/app.mjs"></script></body></html>
