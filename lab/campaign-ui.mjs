@@ -8,7 +8,7 @@ const names={H:'Humains',O:'Orques',E:'Elfes'};
 function choices(target,items,display){for(const [i,key] of items.entries()){const label=el('label'),input=el('input');input.type='checkbox';input.value=key;input.checked=i===0;label.append(input,document.createTextNode(display(key)));target.append(label);}}
 choices($('campaign-pairs'),CAMPAIGN_PAIRS,k=>names[k[0]]+' / '+names[k[1]]);
 choices($('campaign-levels'),CAMPAIGN_LEVELS,k=>k[0]+' contre '+k[1]);
-function tab(campaign){$('match-space').hidden=campaign;$('campaign-space').hidden=!campaign;$('tab-match').setAttribute('aria-pressed',String(!campaign));$('tab-campaign').setAttribute('aria-pressed',String(campaign));}
+function tab(campaign){$('match-space').hidden=campaign;$('campaign-space').hidden=!campaign;$('perf-space').hidden=true;$('tab-perf').setAttribute('aria-pressed','false');$('tab-match').setAttribute('aria-pressed',String(!campaign));$('tab-campaign').setAttribute('aria-pressed',String(campaign));}
 $('tab-match').onclick=()=>tab(false);$('tab-campaign').onclick=()=>tab(true);
 const selected=id=>[...$(id).querySelectorAll('input:checked')].map(x=>x.value);
 function request(){if(!$('campaign-seed').value||!$('campaign-blocks').value)throw Error('Paramètres obligatoires');return {pairs:selected('campaign-pairs'),comparisons:selected('campaign-levels'),masterSeed:Number($('campaign-seed').value),blocks:Number($('campaign-blocks').value)};}
