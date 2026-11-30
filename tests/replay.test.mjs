@@ -49,3 +49,35 @@ test('J2 internal observations and deltas reconstruct every recorded frame',()=>
  copy.j2.deltas[0].changes.score=[99,99];
  assert.throws(()=>replayAt(copy,0),/Transitions incohérentes/);
 });
+
+test('J2 V3 recorded injuries and rerolls agree with their journal events',()=>{
+ const r=match().replay;
+ const frames=r.j2.frames,events=r.j2.events;
+ for(const e of events.filter(e=>['injury','foul-injury','crowd-injury','kickoff-injury'].includes(e.type))){
+  const f=frames.find(f=>f.eventCount===e.seq+1&&f.operation==='injury-resolved');
+  assert.ok(f,'missing injury observation');
+  const p=f.state.drive.view.players.find(p=>p.id===e.data.player);
+  assert.equal(p.status,e.data.status);
+  if(['ko','injured','reserve'].includes(p.status))assert.equal(p.cell,null);
+ }
+ for(const e of events.filter(e=>e.type==='dice-reroll')){
+  const f=frames.find(f=>f.eventCount===e.seq+1&&f.operation==='dice-rerolled');
+  assert.ok(f,'missing reroll observation');assert.equal(f.state.drive.pending,null);
+ }
+ assert.ok(frames.some(f=>f.operation==='dice-rerolled'));
+});
+test('J2 V3 clock observations and trajectory coordinates remain consistent',()=>{
+ const r=match().replay,frames=r.j2.frames;
+ let score=[0,0],half=1;
+ for(const f of frames){
+  assert.ok(f.state.half>=half);half=f.state.half;
+  assert.ok(f.state.score.every((n,i)=>n>=score[i]));score=f.state.score;
+  assert.ok(f.state.turns.every(n=>Number.isInteger(n)&&n>=0&&n<=8));
+  if(f.operation==='turn-clock-committed')assert.equal(f.state.phase,'turn');
+  if(f.operation==='ball-flight-step'||f.operation==='pass-scatter-step'){
+   const t=f.state.drive.trajectory;assert.ok(t);assert.ok(Number.isInteger(t.x)&&Number.isInteger(t.y));
+  }
+ }
+ assert.deepEqual(score,r.j0.score);
+ assert.deepEqual(reconstructReplay(r.j2.deltas),frames);
+});
