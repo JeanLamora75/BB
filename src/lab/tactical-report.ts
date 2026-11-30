@@ -1,0 +1,47 @@
+import {coords} from '../index.js';
+import type {MatchDiagnostic} from '../ai/match.js';
+export function tacticalReport(result:MatchDiagnostic){
+ const replay=result.replay,frames=replay.j2.frames;
+ const players=replay.metadata.teams.flatMap((t,side)=>t.players.map((_,i)=>({id:side*16+i,side,fieldHalves:[false,false],actions:[0,0],moves:[0,0],carrierProgress:[0,0],carrierMoves:[0,0],closestToGoal:null as number|null})));
+ const byId=new Map(players.map(p=>[p.id,p]));
+ const halves=[1,2].map(half=>({half,pickupAttempts:0,pickupRerolls:0,pickups:0,catches:0,touchbacks:0,firstPickup:null as {side:number;turn:number;seq:number}|null,firstPossession:null as {side:number;turn:number;operation:string}|null,turnStarts:[0,0],looseTurnStarts:0,unknownTurnStarts:0}));
+ let half=1,turns=[0,0];
+ for(const e of result.events){
+  const d=e.data;
+  if(e.type==='half-start'&&(d.half===1||d.half===2)){half=d.half;turns=[0,0];}
+  const h=halves[half-1]!,p=typeof d.player==='number'?byId.get(d.player):undefined;
+  if(e.type==='turn-start'){
+   if(d.side===0||d.side===1)turns[d.side]=turns[d.side]!+1;
+   if(d.possessionObserved!==true)h.unknownTurnStarts++;
+   else if(d.possessionSide===0||d.possessionSide===1)h.turnStarts[d.possessionSide]=h.turnStarts[d.possessionSide]!+1;
+   else if(d.possessionSide===null)h.looseTurnStarts++;else h.unknownTurnStarts++;
+  }
+  if(e.type==='action-start'&&p)p.actions[half-1]=p.actions[half-1]!+1;
+  if(e.type==='move'&&p)p.moves[half-1]=p.moves[half-1]!+1;
+  if(e.type==='dice-roll'&&d.check==='pickup')h.pickupAttempts++;
+  if(e.type==='dice-reroll'&&d.check==='pickup')h.pickupRerolls++;
+  if(e.type==='pickup'){h.pickups++;if(p&&!h.firstPickup)h.firstPickup={side:p.side,turn:turns[p.side]!,seq:e.seq};}
+  if(e.type==='catch')h.catches++;
+  if(e.type==='touchback')h.touchbacks++;
+ }
+ // Observed frames are not elapsed time. Only consecutive observations of the same carrier
+ // with unchanged half and attack direction contribute to net longitudinal progress.
+ let previous:{half:number;id:number;distance:number;attack:number}|null=null;
+ for(const f of frames){
+  const s=f.state,v=s.drive?.view,h=halves[s.half-1];if(!v||!h||v.closed){previous=null;continue;}
+  for(const q of v.players){const p=byId.get(q.id);if(p&&q.cell!==null)p.fieldHalves[s.half-1]=true;}
+  if(v.ball.kind!=='held'){previous=null;continue;}
+  const q=v.players.find(p=>p.id===(v.ball.kind==='held'?v.ball.player:-1));if(!q||q.cell===null){previous=null;continue;}
+  const p=byId.get(q.id);if(!p){previous=null;continue;}
+  const attack=q.side===v.side?v.attackX:25-v.attackX,distance=Math.abs(coords(q.cell)[0]-attack);
+  if(!h.firstPossession)h.firstPossession={side:q.side,turn:s.turns[q.side]??0,operation:f.operation};
+  p.closestToGoal=p.closestToGoal===null?distance:Math.min(p.closestToGoal,distance);
+  if(previous&&previous.half===s.half&&previous.id===q.id&&previous.attack===attack&&f.operation==='move-committed'){
+   p.carrierProgress[s.half-1]=p.carrierProgress[s.half-1]!+previous.distance-distance;
+   p.carrierMoves[s.half-1]=p.carrierMoves[s.half-1]!+1;
+  }
+  previous={half:s.half,id:q.id,distance,attack};
+ }
+ const turnEnds=result.aiDiagnostics.map(t=>({half:t.half,side:t.side,turn:t.turnCounters[t.side]??0,bonus:t.bonus,reason:t.reason,actions:t.actions,expanded:t.expanded,fallbackExpanded:t.fallbackExpanded,budgetExhausted:t.budgetExhausted,finalDecision:t.decisions.at(-1)?.selected??null}));
+ return {schema:'bb-tactical-report-v1',players:players.map(p=>({...p,inactiveHalves:p.fieldHalves.map((on,i)=>on&&p.actions[i]===0)})),halves,turnEnds,limitations:['Participation : actions déclarées, joueurs observés sur terrain distingués des réserves.','Possession : échantillons de débuts de tours, non durée. Premier porteur observé, non nécessairement premier ramassage.','Progression : déplacement longitudinal net sur transitions move-committed du même porteur ; poussées et transferts exclus.','Touchbacks : attributions déclarées, y compris conventions non debout.','Aucun ramassage ne signifie pas nécessairement absence de possession.']};
+}

@@ -25,7 +25,7 @@ test('L07-A CLI produces reproducible exports and validates imported replay',asy
   const x=JSON.parse(run('run','--config',file,'--out',a));
   const y=JSON.parse(run('run','--teams','H,O','--levels','A,B','--seed','17','--receiver','0','--out',b));
   assert.equal(x.status,'success');assert.equal(x.combined,y.combined);
-  const names=['ai.csv','archive.json','events.csv','fingerprints.json','manifest.json','players.csv','teams.csv'];
+  const names=['ai.csv','archive.json','events.csv','fingerprints.json','manifest.json','players.csv','tactical.json','teams.csv'];
   assert.deepEqual((await readdir(a)).sort(),names);
   for(const name of names)assert.deepEqual(await readFile(join(a,name)),await readFile(join(b,name)));
   const archive=JSON.parse(await readFile(join(a,'archive.json'),'utf8'));
