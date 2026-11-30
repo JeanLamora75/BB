@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {mkdir,writeFile,readFile} from 'node:fs/promises';
+import {pathToFileURL} from 'node:url';
+import {labManifest} from '../dist/lab/config.js';
+import {simulateMatch} from '../dist/ai/match.js';
+import {matchFingerprints} from '../dist/export/hash.js';
+const {chromium,firefox}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
+const out='lab-e2e-results';await mkdir(out,{recursive:true});
+const server=spawn(process.execPath,['scripts/bb-lab-server.mjs','0'],{stdio:['ignore','pipe','pipe']});
+const report={schema:'bb-lab-e2e-v1',commit:process.env.GITHUB_SHA??null,results:[]};
+try{
+ const base=await new Promise((ok,fail)=>{const timer=setTimeout(()=>fail(Error('Serveur non prêt')),10000);server.once('error',fail);server.once('exit',code=>fail(Error('Serveur arrêté '+code)));server.stdout.on('data',b=>{const m=String(b).match(/http:\/\/127\.0\.0\.1:\d+/);if(m){clearTimeout(timer);ok(m[0]);}});});
+ const config={teams:['H','O'],levels:['A','B'],seed:17,receiver:0},manifest=labManifest(config);
+ const expected=await matchFingerprints(simulateMatch(manifest.teams,config.levels,config.seed,config.receiver));
+ for(const [name,engine,opts] of [['chrome',chromium,{channel:'chrome',headless:true}],['firefox',firefox,{headless:true}]]){
+  const row={name,version:null,checks:[],errors:[]};report.results.push(row);let browser;
+  try{
+   browser=await engine.launch(opts);row.version=browser.version();
+   const page=await browser.newPage({viewport:{width:1280,height:800},acceptDownloads:true});
+   page.on('pageerror',e=>row.errors.push(String(e)));
+   page.on('request',r=>{if(!r.url().startsWith(base+'/')&&!r.url().startsWith('blob:'))row.errors.push('Requête externe '+r.url());});
+   await page.goto(base);await page.locator('#team0 option').first().waitFor({state:'attached'});
+   assert.equal(await page.locator('#pitch .cell').count(),390);row.checks.push('390 cellules');
+   await page.locator('#run').click();await page.locator('#results').waitFor({state:'visible',timeout:60000});
+   assert.match(await page.locator('#status').innerText(),/Simulation terminée/);row.checks.push('simulation réelle');
+   const max=Number(await page.locator('#frame').getAttribute('max'));assert.ok(max>1);
+   await page.locator('#next').click();assert.equal(await page.locator('#frame').inputValue(),'1');
+   await page.locator('#last').click();assert.equal(Number(await page.locator('#frame').inputValue()),max);assert.ok(await page.locator('#next').isDisabled());
+   await page.locator('#first').click();assert.equal(await page.locator('#frame').inputValue(),'0');row.checks.push('navigation replay');
+   await page.locator('#play').click();await page.waitForFunction(()=>Number(document.getElementById('frame').value)>0);await page.locator('#play').click();assert.equal(await page.locator('#play').innerText(),'Lire');row.checks.push('lecture pause');
+   assert.ok(await page.locator('#stats table tbody tr').count()>20);assert.ok(await page.locator('#diagnostics table tbody tr').count()>0);row.checks.push('statistiques diagnostics');
+   const download=page.waitForEvent('download');await page.getByRole('button',{name:'fingerprints.json',exact:true}).click();const file=await download;
+   const received=JSON.parse(await readFile(await file.path(),'utf8'));assert.deepEqual(received,expected);row.checks.push('empreintes identiques à Node');
+   await page.screenshot({path:out+'/'+name+'-desktop.png',fullPage:true});
+   for(const [width,height] of [[390,844],[844,390]]){
+    await page.setViewportSize({width,height});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Débordement horizontal '+width);
+    await page.screenshot({path:out+'/'+name+'-'+width+'.png',fullPage:true});row.checks.push('responsive '+width+'x'+height);
+   }
+   assert.deepEqual(row.errors,[]);row.pass=true;
+  }catch(e){row.pass=false;row.errors.push(String(e));}finally{await browser?.close();await writeFile(out+'/report.json',JSON.stringify(report,null,2));console.log('BB-LAB-E2E '+JSON.stringify(row));}
+ }
+ if(report.results.length!==2||report.results.some(r=>!r.pass))process.exitCode=1;
+}finally{server.kill();}
