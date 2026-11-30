@@ -39,6 +39,10 @@ Rule: ADN conserve schemaVersion, catalogVersion, speciesId, gender, templateId/
 Binds: livraison.
 Prevents: ressources orphelines et incompatibilités.
 Rule: validateur automatisé des chemins/IDs/slots/viewBox, compatibilités, palettes, références, SVG sûr et ordre des couches; test de rendu masculin/féminin avec mêmes composants autorisés, test de changement d'équipe, déterminisme, absence de clipping et contrôle visuel Sally. Aucun résultat de test revendiqué à ce stade.
+### AD-9 — Cadrage et ancrages [ADOPTED pour le cadrage]
+Binds: tous les templates, composants et cadres UI.
+Prevents: raccords incompatibles et chevauchement du cadre.
+Rule: vue frontale type identité, tête et torse, marge supérieure de 128 px réservée au cadre; axe x=256, marges latérales proposées de 16 px. Registre sémantique commun, coordonnées versionnées par template, contours/masques et zones obligatoires; points non applicables explicites. Avant production, validation des repères applicables pour chaque template. Voir [contrat d'ancrage](ANCHOR-CONTRACT.md) pour le vocabulaire et les coordonnées humaines initiales non validées.
 ## Seed de rangement
 ```text
 assets/
