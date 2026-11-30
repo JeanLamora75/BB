@@ -43,6 +43,8 @@ Rule: validateur automatisé des chemins/IDs/slots/viewBox, compatibilités, pal
 Binds: tous les templates, composants et cadres UI.
 Prevents: raccords incompatibles et chevauchement du cadre.
 Rule: vue frontale type identité, tête et torse, marge supérieure de 128 px réservée au cadre; axe x=256, marges latérales proposées de 16 px. Registre sémantique commun, coordonnées versionnées par template, contours/masques et zones obligatoires; points non applicables explicites. Avant production, validation des repères applicables pour chaque template. Voir [contrat d'ancrage](ANCHOR-CONTRACT.md) pour le vocabulaire et les coordonnées humaines initiales non validées.
+### AD-10 — Equipement par poste et visibilité du casque [ADOPTED]
+Chaque joueur possède une armure et un casque déterminés par son poste; la résolution des variantes dépend aussi de la compatibilité anatomique du template (espèce/genre). Les deux équipements utilisent les couleurs principale et secondaire de l'équipe. Le casque peut être masqué par une préférence d'affichage du manager, sans modifier l'équipement réel, les caractéristiques, le poste ou l'ADN visuel. Les cheveux et accessoires occultés sont restaurés selon les règles de composition lorsque le casque est masqué. Prévoir des masques et règles d'occultation propres aux casques. La clé de cache inclut le profil d'équipement résolu, les couleurs et la visibilité du casque. Le mapping poste → profil d'équipement reste à définir avec le référentiel des postes du jeu; aucun mapping définitif ni effet gameplay ajouté. Les profils léger/intermédiaire/lourd sont des candidats techniques. Proposition de préférence globale par défaut, surcharge locale à discuter; aucun réglage par défaut décidé.
 ## Seed de rangement
 ```text
 assets/
