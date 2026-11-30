@@ -10,7 +10,7 @@ export function catchThreshold(ag:number,zones:number,w:Weather,accurate=false):
   return required;
 }
 // Resolve trajectory only; the caller handles occupancy and subsequent bounces.
-export function ballFlight(origin:number,rng:Pick<Rng,'die'|'uniform'>,exit?:readonly [number,number]):Flight{
+export function ballFlight(origin:number,rng:Pick<Rng,'die'|'uniform'>,exit?:readonly [number,number],observe?:(x:number,y:number)=>void):Flight{
   let [x,y]=coords(origin);
   const events:FlightEvent[]=[];
   const direction=exit?null:rng.uniform(8),[dx,dy]=exit??DIR[direction!]!;
@@ -21,7 +21,8 @@ export function ballFlight(origin:number,rng:Pick<Rng,'die'|'uniform'>,exit?:rea
     let exited=false;
     for(let i=0;i<distance;i++){
       const nx=x+vx,ny=y+vy;
-      if(inside(nx,ny)){x=nx;y=ny;continue;}
+      if(inside(nx,ny)){x=nx;y=ny;observe?.(x,y);continue;}
+      observe?.(nx,ny);
       const horizontal=nx<0||nx>=26,vertical=ny<0||ny>=15;
       const last=cell(x,y);
       const d=rng.die(6),a=rng.die(6),b=rng.die(6),offset=d<=2?-1:d<=4?0:1;
