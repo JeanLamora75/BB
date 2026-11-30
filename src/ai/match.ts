@@ -2,7 +2,7 @@ import {cell,neighbors,SKILLS,type Side,type Team} from '../index.js';
 import {MatchSession} from '../match/session.js';
 import {validateSetup} from '../match/rules.js';
 import type {Placement,Drive} from '../match/drive.js';
-import {playTurnLevel,type Level} from './search.js';
+import {diagnoseTurn,type Level,type TurnDiagnostic} from './search.js';
 import {settleDice} from './policy-a.js';
 import {teamStats} from '../stats/team.js';
 const other=(s:Side):Side=>s===0?1:0;
@@ -21,11 +21,15 @@ export function settleLanding(d:Drive):void{
  }
  if(d.landingActive)throw new Error('Limite retombée');
 }
-export type MatchDiagnostic={score:readonly number[];turns:readonly number[];steps:number;expanded:number;events:ReturnType<MatchSession['events']>;statistics:ReturnType<typeof teamStats>};
+export type MatchTurnDiagnostic=TurnDiagnostic & {readonly half:number;readonly step:number;readonly turnCounters:readonly number[]};
+export class MatchDiagnosticError extends Error {
+ constructor(message:string,readonly diagnostics:readonly MatchTurnDiagnostic[]){super(message);this.name='MatchDiagnosticError';}
+}
+export type MatchDiagnostic={score:readonly number[];turns:readonly number[];steps:number;expanded:number;events:ReturnType<MatchSession['events']>;statistics:ReturnType<typeof teamStats>;aiDiagnostics:readonly MatchTurnDiagnostic[]};
 export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,Level],seed:number,receiver:Side):MatchDiagnostic{
- const s=new MatchSession(teams,seed,receiver);let expanded=0;
+ const s=new MatchSession(teams,seed,receiver);let expanded=0;const aiDiagnostics:MatchTurnDiagnostic[]=[];
  for(let steps=1;steps<=256;steps++){
-  if(s.phase==='finished'){s.finishFixture();const events=s.events(),score=s.score;return {score,turns:s.turns,steps,expanded,events,statistics:teamStats(events,teams,score)};}
+  if(s.phase==='finished'){s.finishFixture();const events=s.events(),score=s.score;return {score,turns:s.turns,steps,expanded,events,statistics:teamStats(events,teams,score),aiDiagnostics};}
   if(s.phase==='setup'||s.phase==='half-time'){
    const available=s.prepare();if(!available[0].length||!available[1].length){s.emptyRestart();continue;}
    const physical=s.half===2?other(s.receiver):s.receiver;
@@ -41,9 +45,11 @@ export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,
   }
   const d=s.drive;if(!d)throw new Error('Drive absent');
   if(d.landingActive){settleLanding(d);continue;}
-  const result=playTurnLevel(d,levels[d.side]);expanded+=result.expanded;
-  if(!result.ended)throw new Error('Tour bloqué : '+result.reason);
+  const half=s.half,turnCounters=s.turns;
+  const result=diagnoseTurn(d,levels[d.side]);expanded+=result.expanded;
+  aiDiagnostics.push({...result,half,step:steps,turnCounters});
+  if(!result.ended)throw new MatchDiagnosticError('Tour bloqué : '+(result.error??result.reason),aiDiagnostics);
   d.assertConsistent();
  }
- throw new Error('Limite de sécurité du match dépassée');
+ throw new MatchDiagnosticError('Limite de sécurité du match dépassée',aiDiagnostics);
 }
