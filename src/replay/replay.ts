@@ -19,7 +19,7 @@ const operations=['begin','stand','step','leap','resolveFailure','handoff','decl
 /** Only committed public commands; no hypothetical beam states or RNG access. */
 export class ReplayRecorder{
  #frames:ReplayFrame[]=[];#attached=new WeakSet<Drive>();#depth=0;
- constructor(private readonly session:MatchSession){this.capture('match-start');session.observeDrive((operation,state,eventCount)=>{const drive=state as NonNullable<ReplayState['drive']>;const observed=observeState(session);this.#frames.push({index:this.#frames.length,eventCount,operation,state:clone({...observed,drive,weather:drive.view.weather,rerolls:drive.rerolls,bribes:drive.bribes})});});}
+ constructor(private readonly session:MatchSession){this.capture('match-start');session.observeDrive((operation,state,eventCount)=>{const drive=state as NonNullable<ReplayState['drive']>;const observed=observeState(session);const phase=drive.view.closed?session.clockPhase:drive.view.bonus?'bonus':drive.view.landing?'landing':session.clockPhase;this.#frames.push({index:this.#frames.length,eventCount,operation,state:clone({...observed,phase,drive,weather:drive.view.weather,rerolls:drive.rerolls,bribes:drive.bribes})});});}
  capture(operation:string):void{
   this.#frames.push({index:this.#frames.length,eventCount:this.session.events().length,operation,state:observeState(this.session)});
  }
