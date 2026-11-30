@@ -1,0 +1,87 @@
+name: BB Lab publication GitHub Desktop
+on:
+  push:
+    branches: ['study/bb-spike-001']
+    paths:
+      - 'src/**'
+      - 'lab/**'
+      - 'scripts/bb-lab-*.mjs'
+      - 'Test-BB-Lab.bat'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'tsconfig.json'
+      - '.github/workflows/bb-lab-publish.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: bb-lab-publish
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - run: pnpm install --frozen-lockfile
+      - run: rm -rf dist && pnpm check && pnpm build && pnpm test
+      - run: node scripts/bb-lab-check-build.mjs --generate && node scripts/bb-lab-check-build.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: compiled
+          path: |
+            dist/
+            lab/offline-assets.js
+  windows:
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - uses: actions/download-artifact@v4
+        with:
+          name: compiled
+      - shell: cmd
+        run: Test-BB-Lab.bat --check
+      - shell: pwsh
+        run: |
+          $p = Start-Process node -ArgumentList 'scripts/bb-lab-server.mjs','3007' -PassThru
+          try {
+            Start-Sleep -Seconds 2
+            foreach ($path in @('/','/dist/index.js','/lab/offline-assets.js','/lab/performance-worker.mjs')) {
+              $r = Invoke-WebRequest "http://127.0.0.1:3007$path"
+              if ($r.StatusCode -ne 200) { throw "Ressource invalide : $path" }
+            }
+            node --input-type=module -e "import {labManifest} from './dist/lab/config.js'; import {simulateMatch} from './dist/ai/match.js'; const m=labManifest({teams:['H','O'],levels:['A','A'],seed:17,receiver:0}); console.log('BB-DESKTOP-SMOKE',simulateMatch(m.teams,m.config.levels,17,0).score)"
+            if ($LASTEXITCODE -ne 0) { throw 'Simulation invalide' }
+          } finally { Stop-Process -Id $p.Id -ErrorAction SilentlyContinue }
+  publish:
+    needs: windows
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: study/bb-spike-001
+      - uses: actions/download-artifact@v4
+        with:
+          name: compiled
+          path: compiled-artifact
+      - run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA" || { echo 'Branche modifiée ; publication annulée'; exit 1; }
+          rm -rf dist
+          mv compiled-artifact/dist dist
+          cp compiled-artifact/lab/offline-assets.js lab/offline-assets.js
+          node scripts/bb-lab-check-build.mjs
+          git add -f -A dist lab/offline-assets.js
+          if git diff --cached --quiet; then echo 'Build déjà publié'; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "build: publier le laboratoire précompilé [skip ci]"
+          git push origin HEAD:study/bb-spike-001
