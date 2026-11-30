@@ -2,32 +2,21 @@
 setlocal
 cd /d "%~dp0"
 title BB Simulation Lab
-echo [BB] Verification des prerequis
 where node >nul 2>&1 || goto :missing
-where pnpm >nul 2>&1 || goto :missing
 node -e "if(Number(process.versions.node.split('.')[0])<22)process.exit(1)" || goto :missing
-call pnpm --version
-if errorlevel 1 goto :failed
-echo [BB] Installation des dependances verrouillees
-call pnpm install --offline --frozen-lockfile
-if errorlevel 1 (
- echo [BB] Cache pnpm incomplet : installation initiale avec connexion necessaire.
- call pnpm install --frozen-lockfile
- if errorlevel 1 goto :failed
-)
-echo [BB] Compilation et preparation hors ligne
-call pnpm build
-if errorlevel 1 goto :failed
-echo [BB] Demarrage local. Fermer cette fenetre pour arreter le serveur.
+echo [BB] Verification de la distribution precompilee
+node scripts/bb-lab-check-build.mjs
+if errorlevel 1 goto :incomplete
+if /i "%~1"=="--check" exit /b 0
+echo [BB] Demarrage sans installation ni compilation.
 node scripts/bb-lab-server.mjs 3007 --open
 if errorlevel 1 goto :failed
 exit /b 0
 :missing
-echo [BB] Node.js 22 ou superieur et pnpm doivent etre disponibles dans PATH.
-echo [BB] Aucun droit administrateur ni IDE requis.
-pause
-exit /b 1
+echo [BB] Node.js 22 ou superieur doit etre disponible dans PATH.
+goto :failed
+:incomplete
+echo [BB] Distribution absente ou obsolete. Recuperer la publication via GitHub Desktop.
 :failed
-echo [BB] Le lancement a echoue. Consulter le message ci-dessus.
-pause
+if /i not "%~1"=="--check" pause
 exit /b 1
