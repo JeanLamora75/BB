@@ -40,19 +40,21 @@ export function findPaths(v:TacticalView,id:number,budget:SearchBudget):PathResu
  const origin=p.cell!,standing=p.status==='standing',initialSpent=v.activation?p.spent:0;
  if(!standing&&(profile.ma<3||initialSpent!==0))return {paths:[],expanded:0,exhausted:false};
  const start:Node={at:origin,spent:initialSpent+(standing?0:3),steps:standing?[]:[{kind:'stand'}],success:1,ball:v.ball.kind==='held'&&v.ball.player===id,leapUsed:v.activation?p.leapUsed:false};
- const queue=[start],best=new Map<string,number>(),paths=new Map<string,Path>();let exhausted=false;
+ const keyOf=(n:Node)=>[n.at,n.spent,n.ball,n.leapUsed].join(':');
+ const queue=[start],best=new Map<string,number>([[keyOf(start),start.success]]),paths=new Map<string,Path>();let exhausted=false;
  while(queue.length){
   if(!budget.take()){exhausted=true;break;}
-  queue.sort((a,b)=>b.success-a.success||a.spent-b.spent||a.at-b.at||Number(a.leapUsed)-Number(b.leapUsed));
-  const n=queue.shift()!,key=[n.at,n.spent,n.ball,n.leapUsed].join(':');
-  if((best.get(key)??-1)>=n.success)continue;best.set(key,n.success);
+  queue.sort((a,b)=>a.spent-b.spent||b.success-a.success||a.at-b.at||Number(a.leapUsed)-Number(b.leapUsed));
+  const n=queue.shift()!,key=keyOf(n);
+  if((best.get(key)??-1)>n.success)continue;
   if(n.steps.length){const k=[n.at,n.ball,n.leapUsed].join(':'),prior=paths.get(k);if(!prior||n.success>prior.success||n.success===prior.success&&n.spent<prior.spent)paths.set(k,{player:id,destination:n.at,steps:n.steps,spent:n.spent,success:n.success,hasBall:n.ball});}
   if(n.spent>=limit||n.ball&&coords(n.at)[0]===v.attackX)continue;
   const add=(to:number,cost:number,prob:number,leap:boolean)=>{
    if(occupancy(v,to,id)||n.spent+cost>limit)return;
    let ball=n.ball;
-   if(!ball&&v.ball.kind==='loose'&&v.ball.cell===to){let req=2;while(req<6&&!agilitySuccess(profile.ag,req,1-zones(v,other(p.side),to)-(v.weather==='rain'?1:0)))req++;prob*=probability(req);ball=true;}
-   queue.push({at:to,spent:n.spent+cost,steps:[...n.steps,{kind:leap?'leap':'step',to}],success:n.success*prob,ball,leapUsed:n.leapUsed||leap});
+   if(!v.bonus&&!ball&&v.ball.kind==='loose'&&v.ball.cell===to){let req=2;while(req<6&&!agilitySuccess(profile.ag,req,1-zones(v,other(p.side),to)-(v.weather==='rain'?1:0)))req++;prob*=probability(req);ball=true;}
+   const next:Node={at:to,spent:n.spent+cost,steps:[...n.steps,{kind:leap?'leap':'step',to}],success:n.success*prob,ball,leapUsed:n.leapUsed||leap};
+   const key=keyOf(next);if((best.get(key)??-1)>=next.success)return;best.set(key,next.success);queue.push(next);
   };
   for(const to of neighbors(n.at)){
    const c=movementCheck(profile.ag,zones(v,other(p.side),n.at),zones(v,other(p.side),to),n.spent,profile.ma,sprint,v.weather);
