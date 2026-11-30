@@ -25,6 +25,7 @@ jobs:
       - run: |
           mkdir -p portable/scripts
           cp -r dist lab portable/
+          printf '{"type":"module","private":true}\n' > portable/package.json
           cp scripts/bb-lab-server.mjs portable/scripts/
           cp Test-BB-Lab-Portable.bat portable/
           printf '%s\n' "$GITHUB_SHA" > portable/COMMIT.txt
