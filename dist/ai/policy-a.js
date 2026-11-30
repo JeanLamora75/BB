@@ -4,6 +4,7 @@ import { blockOutcome } from '../match/block.js';
 import { planPush } from '../match/push.js';
 import { AI_CONFIG, SearchBudget, eligible, findPaths } from './paths.js';
 import { offensiveUrgency, skillChance, carrierSafety } from './offense.js';
+import { chooseRetry } from './rerolls.js';
 import { expectedBlock, faceValue } from './block-evaluation.js';
 import { evaluatePath, WEIGHTS } from './evaluation.js';
 import { catchThreshold } from '../match/ball.js';
@@ -112,24 +113,39 @@ export function candidates(v, budget) {
     return options.sort((a, b) => b.value - a.value);
 }
 export function chooseA(v, budget) { return candidates(v, budget)[0]; }
-export function settleDice(d) {
+export function settleDice(d, match, actionValue = 0) {
     for (let i = 0; d.pending && i < 2048; i++) {
-        const p = d.pending, options = d.retryOptions();
-        d.resolveFailure(p.roll >= p.required ? 'decline' : options.includes('skill') ? 'skill' : options.includes('team') && (p.check === 'pickup' || p.check === 'dodge' || p.check === 'gfi' || p.check === 'leap' || p.check === 'leap-gfi' || p.check === 'pass' || p.check === 'catch' || p.check === 'blitz-gfi') ? 'team' : 'decline');
+        d.resolveFailure(chooseRetry(d, match, actionValue));
     }
     if (d.pending)
         throw new Error('Résolution des dés non terminée');
 }
-function resolveBlockA(d) {
-    const b = d.blockPending, a = d.activation;
+function resolveBlockA(d, match, actionValue = 0) {
+    let b = d.blockPending;
+    const a = d.activation;
     if (!b || !a)
         throw new Error('Blocage absent');
     const v = d.tacticalView(), actor = d.player(a.id), target = d.player(b.target);
-    const values = b.faces.map(f => faceValue(v, a.id, b.target, f));
+    let values = b.faces.map(f => faceValue(v, a.id, b.target, f));
     let index = 0;
     for (let i = 1; i < values.length; i++)
         if (b.plan.chooser === v.side ? values[i] > values[index] : values[i] < values[index])
             index = i;
+    // Reroll only an unavoidable attacker knockdown, when the expected alternative justifies it.
+    if (!b.retried && v.teamRerollAvailable && b.plan.chooser === v.side && blockOutcome(b.faces[index], actor.player.profile.skills, target.player.profile.skills).attackerDown) {
+        const remaining = match && !v.bonus ? Math.max(1, 9 - match.turns[v.side]) : 8;
+        const carrier = v.ball.kind === 'held' && (v.ball.player === a.id || v.ball.player === b.target);
+        const improvement = expectedBlock(v, a.id, b.target) - values[index];
+        if (improvement > (remaining <= 1 ? 0 : Math.min(80, 20 * remaining / Math.max(1, d.rerolls[v.side]))) && (carrier || remaining <= 2 || actionValue > 10)) {
+            d.rerollBlock();
+            b = d.blockPending;
+            values = b.faces.map(f => faceValue(v, a.id, b.target, f));
+            index = 0;
+            for (let i = 1; i < values.length; i++)
+                if (values[i] > values[index])
+                    index = i;
+        }
+    }
     const outcome = blockOutcome(b.faces[index], actor.player.profile.skills, target.player.profile.skills);
     let choices = [];
     if (outcome.push) {
@@ -148,7 +164,7 @@ function resolveBlockA(d) {
             throw new Error('Poussée automatique non résolue');
     }
     d.resolveBlock(b.plan.chooser, index, choices, false);
-    settleDice(d);
+    settleDice(d, match, actionValue);
 }
 // Normal turn only. Unsupported phases are reported, never treated as a successful match.
 export function playTurn(d, budget, ceiling, choose, onFallback, match) {
@@ -195,7 +211,7 @@ export function playTurn(d, budget, ceiling, choose, onFallback, match) {
         if (decision.kind === 'block') {
             d.begin(decision.player, 'block');
             d.startBlock(decision.target);
-            resolveBlockA(d);
+            resolveBlockA(d, match, decision.value);
         }
         else if (decision.kind === 'pass' || decision.kind === 'handoff' || decision.kind === 'foul') {
             d.begin(decision.player, decision.kind);
@@ -212,7 +228,7 @@ export function playTurn(d, budget, ceiling, choose, onFallback, match) {
                 if (choices.length)
                     d.chooseInterception(side === 0 ? 1 : 0, choices[0]);
             }
-            settleDice(d);
+            settleDice(d, match, decision.value);
         }
         else if (decision.kind === 'move' || decision.kind === 'blitz') {
             d.begin(decision.path.player, decision.kind);
@@ -225,13 +241,13 @@ export function playTurn(d, budget, ceiling, choose, onFallback, match) {
                     d.step(step.to);
                 else
                     d.leap(step.to);
-                settleDice(d);
+                settleDice(d, match, decision.value);
             }
             if (decision.kind === 'blitz' && d.activation && !d.turnover && !d.closed && !d.tacticalView().blocked) {
                 d.startBlock(decision.target);
-                settleDice(d);
+                settleDice(d, match, decision.value);
                 if (d.blockPending)
-                    resolveBlockA(d);
+                    resolveBlockA(d, match, decision.value);
             }
             if (d.activation && !d.turnover && !d.closed && !d.tacticalView().blocked)
                 d.finishAction();

@@ -1,0 +1,20 @@
+import type { Drive } from '../match/drive.js';
+import type { MatchContext } from './paths.js';
+export declare const REROLL_VERSION = "reroll-v1";
+export type RetryContext = {
+    check: string;
+    roll: number;
+    required: number;
+    skill: boolean;
+    team: boolean;
+    possession: boolean;
+    destinationScores: boolean;
+    remaining: number;
+    stock: number;
+    unactivated: number;
+    trailing: boolean;
+    leading: boolean;
+    actionValue: number;
+};
+export declare function retryPolicy(c: RetryContext): 'decline' | 'skill' | 'team';
+export declare function chooseRetry(d: Drive, match?: MatchContext, actionValue?: number): "skill" | "team" | "decline";

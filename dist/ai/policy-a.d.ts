@@ -27,7 +27,7 @@ export type Decision = {
 };
 export declare function candidates(v: TacticalView, budget: SearchBudget): Decision[];
 export declare function chooseA(v: TacticalView, budget: SearchBudget): Decision;
-export declare function settleDice(d: Drive): void;
+export declare function settleDice(d: Drive, match?: MatchContext, actionValue?: number): void;
 export type TurnResult = {
     side: Side;
     expanded: number;

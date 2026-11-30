@@ -41,5 +41,6 @@ export declare function labManifest(input: unknown): {
     evaluationVersion: string;
     offenseVersion: string;
     defenseVersion: string;
+    rerollVersion: string;
     limitations: string[];
 };
