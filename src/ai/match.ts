@@ -5,6 +5,7 @@ import type {Placement,Drive} from '../match/drive.js';
 import {diagnoseTurn,type Level,type TurnDiagnostic} from './search.js';
 import {settleDice} from './policy-a.js';
 import {teamStats} from '../stats/team.js';
+import {ReplayRecorder,makeReplay,type ReplayEnvelope} from '../replay/replay.js';
 const other=(s:Side):Side=>s===0?1:0;
 const formation=[[12,5],[12,7],[12,9],[10,3],[10,11],[9,5],[9,9],[7,7],[6,4],[6,10],[4,7]] as const;
 export function autoSetup(available:readonly number[],physical:Side):Placement[]{
@@ -25,24 +26,25 @@ export type MatchTurnDiagnostic=TurnDiagnostic & {readonly half:number;readonly 
 export class MatchDiagnosticError extends Error {
  constructor(message:string,readonly diagnostics:readonly MatchTurnDiagnostic[],readonly phase:string,readonly step:number){super(message);this.name='MatchDiagnosticError';}
 }
-export type MatchDiagnostic={score:readonly number[];turns:readonly number[];steps:number;expanded:number;events:ReturnType<MatchSession['events']>;statistics:ReturnType<typeof teamStats>;aiDiagnostics:readonly MatchTurnDiagnostic[]};
+export type MatchDiagnostic={score:readonly number[];turns:readonly number[];steps:number;expanded:number;events:ReturnType<MatchSession['events']>;statistics:ReturnType<typeof teamStats>;aiDiagnostics:readonly MatchTurnDiagnostic[];replay:ReplayEnvelope};
 export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,Level],seed:number,receiver:Side):MatchDiagnostic{
- const s=new MatchSession(teams,seed,receiver);let expanded=0;const aiDiagnostics:MatchTurnDiagnostic[]=[];
+ const s=new MatchSession(teams,seed,receiver);let expanded=0;const aiDiagnostics:MatchTurnDiagnostic[]=[];const recorder=new ReplayRecorder(s);
  for(let steps=1;steps<=256;steps++){
   const phase=s.phase;
   try{
-  if(s.phase==='finished'){s.finishFixture();const events=s.events(),score=s.score;return {score,turns:s.turns,steps,expanded,events,statistics:teamStats(events,teams,score),aiDiagnostics};}
+  if(s.phase==='finished'){s.finishFixture();const events=s.events(),score=s.score;recorder.capture('match-end');const result={score,turns:s.turns,steps,expanded,events,statistics:teamStats(events,teams,score),aiDiagnostics};return {...result,replay:makeReplay(teams,levels,seed,receiver,result,recorder.frames())};}
   if(s.phase==='setup'||s.phase==='half-time'){
-   const available=s.prepare();if(!available[0].length||!available[1].length){s.emptyRestart();continue;}
+   const available=s.prepare();recorder.capture('prepare');if(!available[0].length||!available[1].length){s.emptyRestart();recorder.capture('empty-restart');continue;}
    const physical=s.half===2?other(s.receiver):s.receiver;
    const setup=[autoSetup(available[0],s.half===2?1:0),autoSetup(available[1],s.half===2?0:1)] as const;
-   s.drawKickoff(setup,cell(physical===0?6:19,7));
+   s.drawKickoff(setup,cell(physical===0?6:19,7));recorder.capture('kickoff-draw');
    const k=s.kickoffPending!;
    // Optional kickoff choices use a deterministic conservative policy.
    if(k.effect.kind==='high-kick'&&k.landing!==null&&!setup.flat().some(p=>p.cell===k.landing)){
     const id=setup[s.receiver].filter(p=>!setup[other(s.receiver)].some(q=>neighbors(q.cell).includes(p.cell))).sort((a,b)=>a.id-b.id)[0]?.id;
     s.resolveKickoff(id===undefined?{}:{highKickId:id});
    }else s.resolveKickoff();
+   recorder.attach();recorder.capture('kickoff-resolved');
    continue;
   }
   const d=s.drive;if(!d)throw new Error('Drive absent');
