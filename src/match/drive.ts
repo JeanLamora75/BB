@@ -3,13 +3,13 @@ import {blockPlan,rollBlock,chooseBlock,blockOutcome,type BlockPlan,type BlockFa
 import {kickoffBounce} from './kickoff-spatial.js';
 import {planPush} from './push.js';
 import type {KickEffect} from './kickoff.js';
-import {passRange,passModifier,interceptionCandidates,resolvePassRoll,scatterPass,type RangeLimits} from './pass.js';
+import {passRange,passModifier,interceptionCandidates,interceptionThreshold,passThreshold,classifyPass,scatterPass,type PassRange,type RangeLimits} from './pass.js';
 import {ballFlight,catchThreshold} from './ball.js';
 import {validateSetup,movementCheck,agilitySuccess,type Weather} from './rules.js';
 
 export type Status='reserve'|'standing'|'prone'|'stunned'|'ko'|'injured'|'ejected';
 export type Action='move'|'block'|'blitz'|'pass'|'handoff'|'foul';
-type Check='dodge'|'gfi'|'pickup'|'catch'|'blitz-gfi';
+type Check='dodge'|'gfi'|'pickup'|'catch'|'blitz-gfi'|'pass'|'interception';
 type Ball={kind:'loose';cell:number}|{kind:'held';player:number}|{kind:'airborne';cell:number}|{kind:'touchback'};
 type Pending={player:number;check:Check;roll:number;destination:number;required:number};
 export type Retry='skill'|'team'|'decline';
@@ -40,6 +40,7 @@ export class Drive {
   #unresolvedBall:number|null=null;
   #ballSteps=0;
   #transferSide:Side|null=null;
+  #passing:{id:number;from:number;target:number;range:PassRange;zones:number;candidates:number[]}|null=null;
   #turnover=false;
   #closed=false;
   #bonusReceiver:Side|undefined;
@@ -88,7 +89,7 @@ export class Drive {
   get weather():Weather{return this.#weather;}
   #physical(side:Side):Side{return this.#reversed?other(side):side;}
   #player(id:number):Dynamic{const p=this.#players.get(id);if(!p)throw new Error('Joueur inconnu');return p;}
-  #ready():void{if(this.#closed)throw new Error('Drive fermé');if(this.landingActive)throw new Error('Retombée non résolue');if(this.#foulPending!==null||this.#blockPending||this.#pending||this.#unresolvedBall!==null)throw new Error('Résolution réglementaire en attente');if(this.#turnover)throw new Error('Turnover : terminer le tour');if(this.#scorer!==null)throw new Error('Drive terminé');}
+  #ready():void{if(this.#closed)throw new Error('Drive fermé');if(this.landingActive)throw new Error('Retombée non résolue');if(this.#foulPending!==null||this.#blockPending||this.#pending||this.#passing||this.#unresolvedBall!==null)throw new Error('Résolution réglementaire en attente');if(this.#turnover)throw new Error('Turnover : terminer le tour');if(this.#scorer!==null)throw new Error('Drive terminé');}
   #acting():Dynamic{this.#ready();if(!this.#active)throw new Error('Aucune activation');return this.#player(this.#active.id);}
   get closed():boolean{return this.#closed;}
   checkpoint(){if(!this.#closed)throw new Error('Drive actif');return {rngState:this.#rng.state(),bribes:[...this.#bribes] as [number,number],weather:this.#weather,rerolls:[...this.#rerolls] as [number,number],players:[...this.#players.values()].map(p=>({...p}))};}
@@ -171,7 +172,7 @@ export class Drive {
   retryOptions():readonly Retry[]{
     if(!this.#pending)return [];
     const q=this.#pending,p=this.#player(q.player),options:Retry[]=['decline'];
-    if((q.check==='catch'&&p.player.profile.skills.includes(SKILLS.Catch))||(q.check==='dodge'&&p.player.profile.skills.includes(SKILLS.Dodge)&&!p.dodgeUsed)||(q.check==='pickup'&&p.player.profile.skills.includes(SKILLS.SureHands)))options.push('skill');
+    if(((q.check==='catch'||q.check==='interception')&&p.player.profile.skills.includes(SKILLS.Catch))||(q.check==='pass'&&p.player.profile.skills.includes(SKILLS.Pass))||(q.check==='dodge'&&p.player.profile.skills.includes(SKILLS.Dodge)&&!p.dodgeUsed)||(q.check==='pickup'&&p.player.profile.skills.includes(SKILLS.SureHands)))options.push('skill');
     if(!this.landingActive&&!this.#teamUsed&&this.#rerolls[p.side]>0&&p.side===this.#side)options.push('team');
     return options;
   }
@@ -186,6 +187,8 @@ export class Drive {
       roll=this.#rng.die(6);
       this.#log.append('dice-reroll',{player:p.id,check:q.check,source:choice,roll,required:q.required});
     }else this.#log.append('dice-accepted',{player:p.id,check:q.check,roll});
+    if(q.check==='pass'){this.#completePass(roll);return;}
+    if(q.check==='interception'){if(roll>=q.required){this.#passing=null;this.#caught(p,q.destination);}else this.#throwPass();return;}
       if(roll>=q.required){
         if(q.check==='catch'){this.#caught(p,q.destination);return;}
         if(q.check==='pickup'){this.#pickup(p,q.destination);this.#touchdown();}
@@ -259,20 +262,44 @@ export class Drive {
     if(q.cell===null||!neighbors(p.cell!).includes(q.cell))throw new Error('Transmission non adjacente');
     this.#log.append('handoff',{player:p.id,target:id});this.#openTransfer(p);this.#transferLanding(q.cell,true);
   }
-  pass(target:number,limits:RangeLimits,width:number,interceptor?:number):void{
+  get interceptionOptions():readonly number[]{return this.#passing&&!this.#pending?[...this.#passing.candidates]:[];}
+  declarePass(target:number,limits:RangeLimits,width:number):void{
     const p=this.#transferActor('pass'),from=p.cell!,range=passRange(from,target,limits);
     if(range===null)throw new Error('Passe hors portée');
     const zones=this.#board.zone(other(p.side),from);passModifier(range,zones,this.#weather);
     const candidates=interceptionCandidates(from,target,p.side,[...this.#players.values()].map(q=>({id:q.id,side:q.side,cell:q.cell,tackle:q.status==='standing'})),width);
-    if(interceptor!==undefined&&!candidates.includes(interceptor))throw new Error('Intercepteur illégal');
-    const q=interceptor===undefined?null:this.#player(interceptor);
-    const result=resolvePassRoll(p.player.profile.ag,range,zones,this.#weather,this.#rng,q?{ag:q.player.profile.ag,zones:this.#board.zone(p.side,q.cell!)}:undefined);
-    this.#log.append('pass',{player:p.id,target,range,interceptor:interceptor??null,interceptionRoll:result.interceptionRoll,result:result.kind});
-    this.#openTransfer(p);
-    if(result.kind==='intercepted'){this.#caught(q!,q!.cell!);return;}
-    this.#log.append('pass-roll',{player:p.id,roll:result.passRoll,result:result.kind});
-    if(result.kind==='fumble'){this.#turnover=true;this.#log.append('turnover',{side:p.side,cause:'fumble'});this.#ball={kind:'loose',cell:from};this.#bounce(from);return;}
-    if(result.kind==='accurate'){this.#transferLanding(target,true);return;}
+    this.#passing={id:p.id,from,target,range,zones,candidates};this.#openTransfer(p);
+    this.#log.append('pass-declared',{player:p.id,target,range,candidates:candidates.join(',')});
+    if(!candidates.length)this.#throwPass();
+  }
+  chooseInterception(side:Side,id:number|null):void{
+    const c=this.#passing;if(!c||this.#pending||!c.candidates.length||side!==other(this.#player(c.id).side)||(id!==null&&!c.candidates.includes(id)))throw new Error('Interception illégale');
+    c.candidates=[];
+    this.#log.append('interception-choice',{side,player:id});
+    if(id===null){this.#throwPass();return;}
+    const p=this.#player(id),at=p.cell!,required=interceptionThreshold(p.player.profile.ag,this.#board.zone(other(p.side),at),this.#weather);
+    if(this.#roll(p,'interception',required,at)){this.#passing=null;this.#caught(p,at);}
+  }
+  pass(target:number,limits:RangeLimits,width:number,interceptor?:number):void{
+    // Convenience entry point for legacy fixtures; separate decisions are available.
+    const p=this.#transferActor('pass');
+    if(interceptor!==undefined&&!interceptionCandidates(p.cell!,target,p.side,[...this.#players.values()].map(q=>({id:q.id,side:q.side,cell:q.cell,tackle:q.status==='standing'})),width).includes(interceptor))throw new Error('Intercepteur illégal');
+    this.declarePass(target,limits,width);if(this.interceptionOptions.length)this.chooseInterception(other(p.side),interceptor??null);
+  }
+  #throwPass():void{
+    const c=this.#passing!,p=this.#player(c.id),required=passThreshold(p.player.profile.ag,c.range,c.zones,this.#weather);
+    const roll=this.#rng.die(6);
+    this.#log.append('dice-roll',{player:p.id,check:'pass',roll,required});
+    if(roll>=required&&!this.#reviewSuccessfulRolls){this.#completePass(roll);return;}
+    this.#pending={player:p.id,check:'pass',roll,destination:c.target,required};
+    if(this.retryOptions().length===1){this.#pending=null;this.#completePass(roll);}
+  }
+  #completePass(roll:number):void{
+    const c=this.#passing!,p=this.#player(c.id);this.#passing=null;
+    const {from,target,range,zones}=c,result=classifyPass(p.player.profile.ag,roll,range,zones,this.#weather);
+    this.#log.append('pass-roll',{player:p.id,roll,result});
+    if(result==='fumble'){this.#turnover=true;this.#log.append('turnover',{side:p.side,cause:'fumble'});this.#ball={kind:'loose',cell:from};this.#bounce(from);return;}
+    if(result==='accurate'){this.#transferLanding(target,true);return;}
     const steps=scatterPass(target,this.#rng);for(const step of steps)this.#log.append('pass-scatter',{...step});
     const last=steps[steps.length-1]!;
     if(last.to===null){const [x,y]=coords(last.from);this.#ball={kind:'loose',cell:last.from};this.#bounce(last.from,[last.x-x,last.y-y]);}else this.#transferLanding(last.to,false);
@@ -374,7 +401,7 @@ export class Drive {
     this.#touchdown();
   }
   endTurn():void{
-    if(this.#closed||this.landingActive||this.#foulPending!==null||this.#blockPending||this.#pending||this.#unresolvedBall!==null||this.#scorer!==null)throw new Error('Résolution réglementaire en attente ou drive terminé');if(this.#active)throw new Error('Activation encore ouverte');
+    if(this.#closed||this.landingActive||this.#foulPending!==null||this.#blockPending||this.#pending||this.#passing||this.#unresolvedBall!==null||this.#scorer!==null)throw new Error('Résolution réglementaire en attente ou drive terminé');if(this.#active)throw new Error('Activation encore ouverte');
     if(this.bonusActive){this.#finishBonus();return;}
     for(const p of this.#players.values())if(p.side===this.#side&&p.status==='stunned'){if(!p.stunnedThisTurn){p.status='prone';this.#log.append('recover-stun',{player:p.id});}p.stunnedThisTurn=false;}
     this.#turnover=false;this.#teamUsed=false;

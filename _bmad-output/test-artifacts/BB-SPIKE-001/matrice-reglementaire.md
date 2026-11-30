@@ -104,3 +104,6 @@ CI L04-A 46370590105 success. LRB6 p22 relue directement. PF06-03/04 : fonctions
 
 ## L04-C — intégration dynamique
 CI L04-B 46370977072 success. LRB6 pp13,20 consultées localement. Drive.handoff et pass intégrés avec réception +1 précise/transmission, rebond +0, dispersion et renvoi, interception optionnelle avant lancer, turnover de transfert après repos (maladresse immédiate). Géométrie fournie explicitement par appelant, non calibrée. Relances du lancer/interception et séparation des décisions adverses restent L04-D. Cinq tests ajoutés, NON EXECUTE à publication. Aucun test local. PF06-02/03/04/05/06 restent partiels jusqu'à qualification. 
+
+## L04-D1 — Relances passe/interception et décisions
+CI L04-C 46372025855 success. Drive declarePass/chooseInterception : décision adverse séparée, jet de passe différé, relances Pass/Catch et collective active (jamais collective adverse). Deux nouveaux tests, adaptation du test maladresse. PF06-02/03/04 et PF09-04/05 partiels jusqu'à qualification. Saut et Sprint, calibration, ordre compétence et tests spécifiques restent D2. LRB6 Leap consulté localement, non implémenté ici. Aucun test local, CI nouvelle non exécutée à publication.
