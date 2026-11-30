@@ -4,7 +4,7 @@ import {TEAMS,cell,Rng} from '../dist/index.js';
 import {MatchSession} from '../dist/match/session.js';
 import {Drive} from '../dist/match/drive.js';
 import {simulateMatch} from '../dist/ai/match.js';
-import {replayAt,narrateEvent,reconstructReplay,ReplayRecorder} from '../dist/replay/replay.js';
+import {replayAt,narrateEvent,reconstructReplay,ReplayRecorder,validateReplay,replayDeltas} from '../dist/replay/replay.js';
 const match=()=>simulateMatch([TEAMS[0],TEAMS[1]],['A','A'],17,1);
 test('L06-D envelope contains four levels and independently restores observed command boundaries',()=>{
  const m=match(),r=m.replay;
@@ -162,4 +162,14 @@ test('J2 V4 actual inaccurate pass records every scatter coordinate without chan
  }
  assert.equal(traced.replayView().trajectory,null);
  assert.deepEqual(traced.events(),plain.events());assert.deepEqual(traced.tacticalView(),plain.tacticalView());
+});
+
+test('J2 audit rejects altered statistics, summary and coherent-but-invalid board observations',()=>{
+ const r=match().replay,copy=()=>JSON.parse(JSON.stringify(r));
+ validateReplay(r);
+ let bad=copy();bad.j0.statistics.teams[0].actions++;assert.throws(()=>validateReplay(bad),/Statistiques/);
+ bad=copy();bad.j1.pop();assert.throws(()=>validateReplay(bad),/Résumé/);
+ bad=copy();const f=bad.j2.frames.find(f=>f.state.drive?.view.players.filter(p=>p.cell!==null).length>1);
+ const players=f.state.drive.view.players.filter(p=>p.cell!==null);players[1].cell=players[0].cell;
+ bad.j2.deltas=replayDeltas(bad.j2.frames);assert.throws(()=>validateReplay(bad),/Position/);
 });
