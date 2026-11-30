@@ -26,21 +26,20 @@ export function teamStats(events:readonly Event[],teams:readonly [Team,Team],off
      teamRerolls:sum(ps,'teamRerolls'),skillRerolls:sum(ps,'skillRerolls'),unattributedTeamRerolls:0,
      turnovers:0,turnoverSignals:0,turnoversByCause:{} as Counts,bonusTurnovers:0,
      koSuffered:0,injuriesSuffered:0,stunsSuffered:0,ejections:0,koRecoveries:0,
-     possessionTurnStarts:null as number|null,possessionsObserved:sum(ps,'pickups')+sum(ps,'catches')};
+     possessionTurnStarts:null as number|null,ballRecoveriesAndCatches:sum(ps,'pickups')+sum(ps,'catches')};
  });
  const unassigned:Counts={};
  const dice={d6:Array<number>(6).fill(0),d8:Array<number>(8).fill(0),d3:Array<number>(3).fill(0),block:Array<number>(5).fill(0),otherUniform:0};
  const die=(hist:number[],v:unknown,base=1)=>{if(typeof v==='number'&&Number.isInteger(v)&&v>=base&&v<base+hist.length)hist[v-base]=hist[v-base]!+1;else add(unassigned,'die-invalid');};
  const pair=(d:Event['data'])=>{die(dice.d6,d.die1);die(dice.d6,d.die2);};
- let active:Side|null=null,bonus=false,seen=false,holder:Side|null=null,known=false;
+ let active:Side|null=null,bonus=false,seen=false;
  let possessionCoverage=true;
  const possession=[0,0];
  for(const e of events){
    const d=e.data,p=actor(d.player);
    switch(e.type){
-    case 'stat-contract':active=null;bonus=false;seen=false;known=false;holder=null;break;
-    case 'ball-loose':case 'ball-airborne':holder=null;known=true;active=null;seen=false;break;
-    case 'possession-state':holder=side(d.side);known=d.side===null||holder!==null;break;
+    case 'stat-contract':active=null;bonus=false;seen=false;break;
+    case 'ball-loose':case 'ball-airborne':active=null;seen=false;break;
     case 'turn-start':
       active=side(d.side);bonus=false;seen=false;
       if(active===null)add(unassigned,'turn-start');
@@ -65,9 +64,6 @@ export function teamStats(events:readonly Event[],teams:readonly [Team,Team],off
       }else add(unassigned,'empty-setup');
       break;
     case 'handoff':if(p!==null)rows[p]!.handoffs++;else add(unassigned,'handoff');break;
-    case 'pickup':case 'catch':holder=p;known=p!==null;break;
-    case 'touchback':known=false;holder=null;break;
-    case 'touchback-prone-convention':case 'touchback-empty-convention':holder=null;known=true;break;
     case 'dice-roll':case 'dice-reroll':die(dice.d6,d.roll);break;
     case 'block-roll':case 'block-reroll':
       if(typeof d.dice==='string'&&d.dice.length)for(const n of d.dice.split(','))die(dice.block,Number(n),0);else add(unassigned,'block-dice');
@@ -97,8 +93,7 @@ export function teamStats(events:readonly Event[],teams:readonly [Team,Team],off
     case 'throw-in':die(dice.d6,d.direction);die(dice.d6,d.d1);die(dice.d6,d.d2);break;
    }
  }
- // Historical ball events cannot reconstruct every loss; only explicit turn samples are accepted.
- if(known&&holder!==null){/* final possession is not a duration */}
+ // Historical journals without explicit turn samples cannot establish possession.
  const hasSamples=events.some(e=>e.type==='turn-start');
  for(const t of rows){
    t.score=t.touchdowns+t.automaticPoints;
