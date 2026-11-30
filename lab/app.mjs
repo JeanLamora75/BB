@@ -73,3 +73,9 @@ $('config').onsubmit=e=>{
   active.postMessage({config:manifest.config});
  }catch(error){failed({schema:'bb-lab-failure-v1',status:'failure',config:currentConfig,error:String(error),partial:null,diagnostics:[]});}
 };
+
+if('serviceWorker' in navigator){
+ const offlineReady=()=>{$('offline-state').textContent=navigator.serviceWorker.controller?'Ressources hors ligne activées.':'Mode hors ligne en préparation…';};
+ navigator.serviceWorker.addEventListener('controllerchange',offlineReady);
+ navigator.serviceWorker.register('/lab/sw.js',{scope:'/'}).then(async()=>{await navigator.serviceWorker.ready;offlineReady();}).catch(()=>{$('offline-state').textContent='Cache hors ligne indisponible ; serveur local nécessaire.';});
+}else $('offline-state').textContent='Cache hors ligne non pris en charge ; serveur local nécessaire.';
