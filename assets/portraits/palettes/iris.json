@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "paletteVersion": 1,
+  "status": "candidate",
+  "defaultIrisPaletteId": "iris-03",
+  "irisPalettes": [
+    {
+      "id": "iris-01",
+      "labelFr": "Brun foncé",
+      "colors": {
+        "iris-base": "#493127"
+      }
+    },
+    {
+      "id": "iris-02",
+      "labelFr": "Noisette",
+      "colors": {
+        "iris-base": "#956C43"
+      }
+    },
+    {
+      "id": "iris-03",
+      "labelFr": "Brun",
+      "colors": {
+        "iris-base": "#76503A"
+      }
+    },
+    {
+      "id": "iris-04",
+      "labelFr": "Vert",
+      "colors": {
+        "iris-base": "#688A57"
+      }
+    },
+    {
+      "id": "iris-05",
+      "labelFr": "Bleu",
+      "colors": {
+        "iris-base": "#5B86B3"
+      }
+    },
+    {
+      "id": "iris-06",
+      "labelFr": "Gris",
+      "colors": {
+        "iris-base": "#8B969E"
+      }
+    },
+    {
+      "id": "iris-07",
+      "labelFr": "Ambre",
+      "colors": {
+        "iris-base": "#C48D35"
+      }
+    },
+    {
+      "id": "iris-08",
+      "labelFr": "Bleu clair",
+      "colors": {
+        "iris-base": "#8DB7CB"
+      }
+    }
+  ]
+}
