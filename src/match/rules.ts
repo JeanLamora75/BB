@@ -13,7 +13,7 @@ export function weather(sum:number):Weather{int(sum,2,12);return WEATHER[sum-2]!
 const KICK=['bribe','riot','perfect-defence','high-kick','cheering-fans','changing-weather','brilliant-coaching','quick-snap','blitz','throw-rock','pitch-invasion'] as const;
 export function kickoffEvent(sum:number):typeof KICK[number]{int(sum,2,12);return KICK[sum-2]!;}
 export function fame(own:number,other:number):0|1|2{int(own,2,100);int(other,2,100);return own<=other?0:own>=2*other?2:1;}
-export function riotDelta(receivingTurns:number,roll?:number):1|-1{int(receivingTurns,0,7);if(receivingTurns===0)return 1;if(receivingTurns===7)return -1;if(roll===undefined)throw new Error('Jet requis');int(roll,1,6);return roll<=3?1:-1;}
+export function riotDelta(receivingTurns:number,roll?:number):1|-1{int(receivingTurns,0,8);if(receivingTurns===0)return 1;if(receivingTurns>=7)return -1;if(roll===undefined)throw new Error('Jet requis');int(roll,1,6);return roll<=3?1:-1;}
 export function agilitySuccess(ag:number,roll:number,modifier:number):boolean{int(ag,1,10);int(roll,1,6);if(!Number.isInteger(modifier))throw new Error('Modificateur invalide');return roll===6||(roll!==1&&roll+modifier>=Math.max(1,7-ag));}
 export function movementCheck(ag:number,originZones:number,destZones:number,spent:number,ma:number,sprint:boolean,w:Weather):{dodge:number|null;gfi:number|null}{int(ag,1,10);int(originZones,0,8);int(destZones,0,8);int(ma,1,10);int(spent,0,ma+(sprint?3:2)-1);if(!WEATHER.includes(w))throw new Error('Météo invalide');return {dodge:originZones?Math.max(2,Math.min(6,Math.max(1,7-ag)-1+destZones)):null,gfi:spent>=ma?(w==='blizzard'?3:2):null};}
 // side is the receiving team's current physical half, not its roster ID.

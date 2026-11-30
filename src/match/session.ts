@@ -81,7 +81,7 @@ export class MatchSession {
    if(!bonus)this.#clock.beginDrive(receiver);this.#drive=d;this.#prepared=false;
    return d;
  }
- get kickoffPending(){return this.#kick?{sum:this.#kick.sum,target:this.#kick.target,landing:this.#kick.landing,effect:structuredClone(this.#kick.effect)}:null;}
+ get kickoffPending(){return this.#kick?{sum:this.#kick.sum,target:this.#kick.target,landing:this.#kick.landing,effect:JSON.parse(JSON.stringify(this.#kick.effect)) as KickEffect}:null;}
  drawKickoff(setup:Setup,target:number):void{
    if(!this.#prepared||this.#kick||this.#clock.phase!=='setup')throw new Error('Engagement non préparé');
    const available=this.available(),receiver=this.receiver,physical=this.half===2?other(receiver):receiver;
@@ -96,17 +96,23 @@ export class MatchSession {
    this.#kick={setup:setup.map(side=>side.map(p=>({...p}))) as unknown as Setup,target,landing,effect,sum,rngState:rng.state()};
    this.#log.append('kickoff-draw',{target,direction,distance,sum,landing});
  }
- resolveKickoff(decision:{placements?:readonly Placement[];highKickId?:number}={}):Drive{
+ resolveKickoff(decision:{placements?:readonly Placement[];highKickId?:number}={}):Drive|null{
    const k=this.#kick;if(!k)throw new Error('Aucun engagement tiré');
    const receiver=this.receiver,physical=this.half===2?other(receiver):receiver,kicker=other(receiver);
    let setup=k.setup;const e=k.effect;
-   if(e.kind==='riot')throw new Error('Émeute à intégrer');
+   if(decision.placements!==undefined&&e.kind!=='perfect-defence'&&e.kind!=='quick-snap')throw new Error('Placement non applicable');
+   if(decision.highKickId!==undefined&&e.kind!=='high-kick')throw new Error('Chandelle non applicable');
+   if(e.kind==='riot'){
+     const before=this.turns;this.#clock.riot(e.roll||undefined);
+     this.#log.append('riot',{roll:e.roll,before0:before[0],before1:before[1],after0:this.turns[0],after1:this.turns[1]});
+     if(this.turns.every(n=>n===8)){this.#rng=new Rng(k.rngState);this.#kick=null;this.#prepared=false;return null;}
+   }
    if(e.kind==='perfect-defence')setup=perfectDefence(setup,kicker,other(physical),decision.placements??setup[kicker]);
    else if(e.kind==='quick-snap')setup=quickSnap(setup,receiver,decision.placements??[]);
    else if(e.kind==='high-kick'&&decision.highKickId!==undefined)setup=highKick(setup,receiver,k.landing,decision.highKickId);
    const bonus=e.kind==='blitz';
    const effect=e.kind==='weather'?{...e,gust:false}:e;
-   const applied=effect.kind==='perfect-defence'||effect.kind==='quick-snap'||effect.kind==='high-kick'||bonus?undefined:effect;
+   const applied=effect.kind==='riot'||effect.kind==='perfect-defence'||effect.kind==='quick-snap'||effect.kind==='high-kick'||bonus?undefined:effect;
    const first=bonus?kicker:this.turns[receiver]<8?receiver:kicker;
    const d=new Drive({teams:this.#teams,first,seed:0,rngState:k.rngState,weather:this.#weather,reversed:this.half===2,setup:k.setup,ballCell:k.landing??k.target,unavailable:this.#unavailable,rerolls:this.#rerolls,bribes:this.#bribes,kickoffPlacement:setup,kickoffLanding:{receiver,cell:k.landing},...(bonus?{bonusReceiver:receiver}:{}),...(applied?{kickoff:applied}:{}),onBonusEnd:()=>{this.#clock.beginDrive(receiver);return this.#clock.active!;},onTurnEnd:scorer=>{this.#clock.finish(scorer??undefined);return this.#clock.active;}});
    this.#drive=d;this.#kick=null;this.#prepared=false;return d;
