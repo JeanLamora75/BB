@@ -7,7 +7,7 @@ import {validateSetup,movementCheck,agilitySuccess,type Weather} from './rules.j
 
 export type Status='reserve'|'standing'|'prone'|'stunned'|'ko'|'injured'|'ejected';
 export type Action='move'|'block'|'blitz'|'pass'|'handoff'|'foul';
-type Check='dodge'|'gfi'|'pickup'|'catch';
+type Check='dodge'|'gfi'|'pickup'|'catch'|'blitz-gfi';
 type Ball={kind:'loose';cell:number}|{kind:'held';player:number};
 type Pending={player:number;check:Check;roll:number;destination:number;required:number};
 export type Retry='skill'|'team'|'decline';
@@ -38,6 +38,8 @@ export class Drive {
   #ballSteps=0;
   #turnover=false;
   #closed=false;
+  #blitzDone=false;
+  #blitzContinuation:{target:number;plan:BlockPlan}|null=null;
   #blockPending:{target:number;plan:BlockPlan;faces:readonly BlockFace[];retried:boolean}|null=null;
   #bribes:[number,number]=[0,0];
   #onTurnEnd:((scorer:Side|null)=>Side|null)|undefined;
@@ -97,7 +99,7 @@ export class Drive {
     if(action==='block'&&p.status!=='standing')throw new Error('Blocage interdit à terre');
     if(action!=='move'&&action!=='block'&&this.#used.has(action))throw new Error('Action collective consommée');
     if(action!=='move'&&action!=='block')this.#used.add(action);
-    p.activated=true;p.spent=0;this.#active={id,action};this.#log.append('action-start',{player:id,action});
+    this.#blitzDone=false;p.activated=true;p.spent=0;this.#active={id,action};this.#log.append('action-start',{player:id,action});
   }
   stand():void{
     const p=this.#acting();if(p.status!=='prone'||p.spent!==0||p.cell===null||this.#active!.action==='block')throw new Error('Redressement interdit');
@@ -164,6 +166,7 @@ export class Drive {
       if(roll>=q.required){
         if(q.check==='catch'){this.#caught(p,q.destination);return;}
         if(q.check==='pickup'){this.#pickup(p,q.destination);this.#touchdown();}
+        else if(q.check==='blitz-gfi'){this.#completeBlitzCost(p);}
         else if(q.check==='gfi')this.#commitStep(p,q.destination);
         else this.#afterDodge(p,q.destination,p.spent>=p.player.profile.ma?(this.#weather==='blizzard'?3:2):null);
         return;
@@ -171,7 +174,7 @@ export class Drive {
     }
     this.#log.append('check-failed',{player:p.id,check:q.check});
     if(q.check==='catch'){this.#bounce(q.destination);return;}
-    this.#active=null;this.#turnover=true;
+    this.#blitzContinuation=null;this.#active=null;this.#turnover=true;
     if(q.check==='pickup'){this.#bounce(q.destination);}
     else {
       const from=p.cell!;
@@ -215,9 +218,24 @@ export class Drive {
   }
   get blockPending(){const b=this.#blockPending;return b?{target:b.target,plan:{...b.plan,offensive:[...b.plan.offensive],defensive:[...b.plan.defensive]},faces:[...b.faces],retried:b.retried}:null;}
   startBlock(target:number,offensive?:readonly number[],defensive?:readonly number[]):void{
-    const a=this.#acting();if(this.#active!.action!=='block')throw new Error('Action de blocage requise');
+    const a=this.#acting();const blitz=this.#active!.action==='blitz';if(this.#active!.action!=='block'&&!blitz)throw new Error('Action de blocage requise');if(blitz&&this.#blitzDone)throw new Error('Blocage du Blitz déjà consommé');
     const players=[...this.#players.values()].map(p=>({id:p.id,side:p.side,cell:p.cell,standing:p.status==='standing',tackle:p.status==='standing',strength:p.player.profile.st,skills:p.player.profile.skills}));
     const plan=blockPlan(players,a.id,target,offensive,defensive);
+    if(blitz){
+      const profile=a.player.profile;
+      const check=movementCheck(profile.ag,0,0,a.spent,profile.ma,profile.skills.includes(SKILLS.Sprint),this.#weather);
+      this.#blitzContinuation={target,plan};
+      if(check.gfi!==null&&!this.#roll(a,'blitz-gfi',check.gfi,a.cell!))return;
+      this.#completeBlitzCost(a);return;
+    }
+    this.#openBlock(a,target,plan);
+  }
+  #completeBlitzCost(a:Dynamic):void{
+    const c=this.#blitzContinuation;if(!c)throw new Error('Blitz sans continuation');
+    this.#blitzContinuation=null;this.#blitzDone=true;a.spent++;
+    this.#log.append('blitz-cost',{player:a.id,spent:a.spent});this.#openBlock(a,c.target,c.plan);
+  }
+  #openBlock(a:Dynamic,target:number,plan:BlockPlan):void{
     const faces=rollBlock(plan,this.#rng);this.#blockPending={target,plan,faces,retried:false};
     this.#log.append('block-roll',{attacker:a.id,defender:target,dice:faces.join(','),chooser:plan.chooser});
   }
@@ -252,15 +270,16 @@ export class Drive {
       if(armor>p.player.profile.av){const injury=this.#rng.die(6)+this.#rng.die(6);p.status=injury<=7?'stunned':injury<=9?'ko':'injured';p.stunnedThisTurn=p.status==='stunned'&&p.side===this.#side;if(p.status==='ko'||p.status==='injured'){this.#board.remove(p.id);p.cell=null;}this.#log.append('injury',{player:p.id,total:injury,status:p.status});}
       if(this.#ball.kind==='held'&&this.#ball.player===p.id){this.#ball={kind:'loose',cell:at};dropped=at;}
     }
-    this.#active=null;this.#turnover=result.turnover;
-    this.#log.append('action-end',{player:a.id});
+    const continues=this.#active.action==='blitz'&&!result.turnover;
+    if(!continues){this.#active=null;this.#log.append('action-end',{player:a.id});}
+    this.#turnover=result.turnover;
     if(dropped!==null)this.#bounce(dropped);else this.#touchdown();
     if(result.turnover)this.#log.append('turnover',{side:this.#side,cause:'block'});
   }
   finishAction():void{
     const p=this.#acting();
     // These declarations are tracked, but their effects are not implemented.
-    if(this.#active!.action!=='move')throw new Error('Résolution de cette action non implémentée');
+    if(this.#active!.action!=='move'&&this.#active!.action!=='blitz')throw new Error('Résolution de cette action non implémentée');
     this.#log.append('action-end',{player:p.id});this.#active=null;
     if(this.#ball.kind==='held'){const carrier=this.#player(this.#ball.player);if(carrier.cell!==null&&carrier.status==='standing'&&carrier.side===this.#side&&coords(carrier.cell)[0]===(this.#physical(carrier.side)===0?25:0)){this.#scorer=carrier.side;this.#log.append('touchdown',{side:carrier.side,player:carrier.id});}}
   }
