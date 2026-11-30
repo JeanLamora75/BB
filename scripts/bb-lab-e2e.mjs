@@ -38,6 +38,21 @@ try{
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Débordement horizontal '+width);
     await page.screenshot({path:out+'/'+name+'-'+width+'.png',fullPage:true});row.checks.push('responsive '+width+'x'+height);
    }
+   await page.waitForFunction(()=>navigator.serviceWorker.controller!==null,{},{timeout:30000});
+   assert.match(await page.locator('#offline-state').innerText(),/activées/);row.checks.push('cache activé');
+   // Cancel synchronously immediately after the real submit, before the worker can reply.
+   await page.evaluate(()=>{document.getElementById('config').requestSubmit();document.getElementById('cancel').click();});
+   assert.match(await page.locator('#status').innerText(),/Simulation annulée/);
+   assert.ok(await page.locator('#results').isHidden());assert.ok(await page.locator('#run').isEnabled());
+   const cancelled=page.waitForEvent('download');await page.locator('#failure').click();const cancelledFile=await cancelled;
+   assert.equal(JSON.parse(await readFile(await cancelledFile.path(),'utf8')).status,'cancelled');row.checks.push('annulation et diagnostic');
+   // Browser offline mode is exercised with a fresh navigation, not just the current DOM.
+   await page.context().setOffline(true);await page.reload();
+   await page.locator('#team0 option').first().waitFor({state:'attached'});
+   await page.locator('#run').click();await page.locator('#results').waitFor({state:'visible',timeout:60000});
+   const offlineDownload=page.waitForEvent('download');await page.getByRole('button',{name:'fingerprints.json',exact:true}).click();const offlineFile=await offlineDownload;
+   assert.deepEqual(JSON.parse(await readFile(await offlineFile.path(),'utf8')),expected);row.checks.push('rechargement et simulation hors ligne');
+   await page.context().setOffline(false);
    assert.deepEqual(row.errors,[]);row.pass=true;
   }catch(e){row.pass=false;row.errors.push(String(e));}finally{await browser?.close();await writeFile(out+'/report.json',JSON.stringify(report,null,2));console.log('BB-LAB-E2E '+JSON.stringify(row));}
  }
