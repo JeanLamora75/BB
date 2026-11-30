@@ -1,0 +1,40 @@
+import {coords,type Rng,cell} from '../index.js';
+import {agilitySuccess,type Weather} from './rules.js';
+export type PassRange='quick'|'short'|'long'|'bomb';
+export type RangeLimits=readonly [number,number,number,number];
+const ranges:readonly PassRange[]=['quick','short','long','bomb'];
+const modifiers:Readonly<Record<PassRange,number>>={quick:1,short:0,long:-1,bomb:-2};
+// Limits represent calibrated ruler boundaries in square-width units.
+// No default: numerical calibration requires the reference ruler.
+export function passRange(from:number,to:number,limits:RangeLimits):PassRange|null{
+ const [x,y]=coords(from),[a,b]=coords(to);
+ if(from===to)throw new Error('Cible identique au lanceur');
+ if(limits.length!==4||limits.some((n,i)=>!Number.isFinite(n)||n<=0||(i>0&&n<=limits[i-1]!)))throw new Error('Réglette invalide');
+ const dx=Math.abs(a-x),dy=Math.abs(b-y),distance=Math.hypot(dx,dy);
+ // Projection of the farthest corner onto the ruler's longitudinal axis.
+ const extent=distance+(dx+dy)/(2*distance);
+ const i=limits.findIndex(n=>extent<n);
+ return i<0?null:ranges[i]!;
+}
+export function passModifier(range:PassRange,zones:number,w:Weather):number{
+ if(!ranges.includes(range)||!Number.isInteger(zones)||zones<0||zones>8||!['heat','sun','nice','rain','blizzard'].includes(w))throw new Error('Paramètres de passe invalides');
+ if(w==='blizzard'&&(range==='long'||range==='bomb'))throw new Error('Portée interdite par le blizzard');
+ return modifiers[range]-zones-(w==='sun'?1:0);
+}
+export function passThreshold(ag:number,range:PassRange,zones:number,w:Weather):number{
+ const mod=passModifier(range,zones,w);
+ for(let die=2;die<=6;die++)if(agilitySuccess(ag,die,mod))return die;
+ throw new Error('Seuil invalide');
+}
+export type ScatterStep={from:number;direction:number;x:number;y:number;to:number|null};
+const DIR=[[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]] as const;
+// Stop at first exit; throw-in resolution belongs to the ball engine.
+export function scatterPass(target:number,rng:Pick<Rng,'uniform'>):readonly ScatterStep[]{
+ let at=target;coords(at);const out:ScatterStep[]=[];
+ for(let i=0;i<3;i++){
+  const [x,y]=coords(at),direction=rng.uniform(8),[dx,dy]=DIR[direction]!;
+  const a=x+dx,b=y+dy,to=a>=0&&a<26&&b>=0&&b<15?cell(a,b):null;
+  out.push({from:at,direction,x:a,y:b,to});if(to===null)break;at=to;
+ }
+ return out;
+}
