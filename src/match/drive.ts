@@ -1,4 +1,6 @@
 import {Board,coords,neighbors,instantiate,Journal,Rng,SKILLS,type Team,type Side,type Player} from '../index.js';
+import {blockPlan,rollBlock,chooseBlock,blockOutcome,type BlockPlan,type BlockFace} from './block.js';
+import {planPush} from './push.js';
 import type {KickEffect} from './kickoff.js';
 import {ballFlight,catchThreshold} from './ball.js';
 import {validateSetup,movementCheck,agilitySuccess,type Weather} from './rules.js';
@@ -36,6 +38,7 @@ export class Drive {
   #ballSteps=0;
   #turnover=false;
   #closed=false;
+  #blockPending:{target:number;plan:BlockPlan;faces:readonly BlockFace[];retried:boolean}|null=null;
   #bribes:[number,number]=[0,0];
   #onTurnEnd:((scorer:Side|null)=>Side|null)|undefined;
   constructor(o:DriveOptions){
@@ -71,7 +74,7 @@ export class Drive {
   get weather():Weather{return this.#weather;}
   #physical(side:Side):Side{return this.#reversed?other(side):side;}
   #player(id:number):Dynamic{const p=this.#players.get(id);if(!p)throw new Error('Joueur inconnu');return p;}
-  #ready():void{if(this.#closed)throw new Error('Drive fermé');if(this.#pending||this.#unresolvedBall!==null)throw new Error('Résolution réglementaire en attente');if(this.#turnover)throw new Error('Turnover : terminer le tour');if(this.#scorer!==null)throw new Error('Drive terminé');}
+  #ready():void{if(this.#closed)throw new Error('Drive fermé');if(this.#blockPending||this.#pending||this.#unresolvedBall!==null)throw new Error('Résolution réglementaire en attente');if(this.#turnover)throw new Error('Turnover : terminer le tour');if(this.#scorer!==null)throw new Error('Drive terminé');}
   #acting():Dynamic{this.#ready();if(!this.#active)throw new Error('Aucune activation');return this.#player(this.#active.id);}
   get closed():boolean{return this.#closed;}
   checkpoint(){if(!this.#closed)throw new Error('Drive actif');return {rngState:this.#rng.state(),bribes:[...this.#bribes] as [number,number],weather:this.#weather,rerolls:[...this.#rerolls] as [number,number],players:[...this.#players.values()].map(p=>({...p}))};}
@@ -210,6 +213,50 @@ export class Drive {
       this.#caught(p,dest);return;
     }
   }
+  get blockPending(){const b=this.#blockPending;return b?{target:b.target,plan:{...b.plan,offensive:[...b.plan.offensive],defensive:[...b.plan.defensive]},faces:[...b.faces],retried:b.retried}:null;}
+  startBlock(target:number,offensive?:readonly number[],defensive?:readonly number[]):void{
+    const a=this.#acting();if(this.#active!.action!=='block')throw new Error('Action de blocage requise');
+    const players=[...this.#players.values()].map(p=>({id:p.id,side:p.side,cell:p.cell,standing:p.status==='standing',tackle:p.status==='standing',strength:p.player.profile.st,skills:p.player.profile.skills}));
+    const plan=blockPlan(players,a.id,target,offensive,defensive);
+    const faces=rollBlock(plan,this.#rng);this.#blockPending={target,plan,faces,retried:false};
+    this.#log.append('block-roll',{attacker:a.id,defender:target,dice:faces.join(','),chooser:plan.chooser});
+  }
+  rerollBlock():void{
+    const b=this.#blockPending;if(!b||b.retried||this.#teamUsed||this.#rerolls[this.#side]===0)throw new Error('Relance interdite');
+    this.#rerolls[this.#side]--;this.#teamUsed=true;b.retried=true;b.faces=rollBlock(b.plan,this.#rng);
+    this.#log.append('block-reroll',{dice:b.faces.join(',')});
+  }
+  resolveBlock(side:Side,index:number,choices:readonly number[]=[],follow=false,use:{attackerBlock?:boolean;defenderBlock?:boolean;defenderDodge?:boolean}={}):void{
+    const b=this.#blockPending;if(!b||!this.#active)throw new Error('Aucun blocage');
+    const a=this.#player(this.#active.id),target=this.#player(b.target);
+    const face=chooseBlock(b.plan,b.faces,side,index);
+    const result=blockOutcome(face,a.player.profile.skills,target.player.profile.skills,use);
+    const players=[...this.#players.values()].flatMap(p=>p.cell===null?[]:[{id:p.id,side:p.side,cell:p.cell,standing:p.status==='standing'}]);
+    const plan=result.push?planPush(players,a.id,target.id,choices,follow,this.#ball.kind==='loose'?this.#ball.cell:null,this.#ball.kind==='held'?this.#ball.player:null):null;
+    if(!plan&&(choices.length||follow))throw new Error('Poussée non autorisée');
+    // Complex ball interactions must wait for the shared continuation resolver.
+    if(plan&&(plan.crowdBall.length||plan.bounce.length))throw new Error('Poussée avec ballon libre ou sortie du porteur non intégrée');
+    this.#blockPending=null;this.#log.append('block-selected',{attacker:a.id,defender:target.id,face});
+    if(plan){
+      for(const step of plan.steps){
+        const p=this.#player(step.id);
+        if(step.to===null){this.#board.remove(p.id);p.cell=null;const total=this.#rng.die(6)+this.#rng.die(6);p.status=total<=7?'reserve':total<=9?'ko':'injured';this.#log.append('crowd-injury',{player:p.id,total,status:p.status});}
+        else {p.cell=step.to;this.#board.set(p.id,p.side,step.to,p.status==='standing');this.#log.append('push',{player:p.id,from:step.from,to:step.to});}
+      }
+      if(plan.follow){a.cell=plan.follow.to!;this.#board.set(a.id,a.side,a.cell,true);this.#log.append('follow',{player:a.id,to:a.cell});}
+    }
+    let dropped:number|null=null;
+    for(const p of [a,target])if((p===a?result.attackerDown:result.defenderDown)&&p.cell!==null){
+      const at=p.cell;p.status='prone';this.#board.set(p.id,p.side,at,false);this.#log.append('knockdown',{player:p.id,from:at,to:at,cause:'block'});
+      const armor=this.#rng.die(6)+this.#rng.die(6);this.#log.append('armor',{player:p.id,total:armor});
+      if(armor>p.player.profile.av){const injury=this.#rng.die(6)+this.#rng.die(6);p.status=injury<=7?'stunned':injury<=9?'ko':'injured';p.stunnedThisTurn=p.status==='stunned'&&p.side===this.#side;if(p.status==='ko'||p.status==='injured'){this.#board.remove(p.id);p.cell=null;}this.#log.append('injury',{player:p.id,total:injury,status:p.status});}
+      if(this.#ball.kind==='held'&&this.#ball.player===p.id){this.#ball={kind:'loose',cell:at};dropped=at;}
+    }
+    this.#active=null;this.#turnover=result.turnover;
+    this.#log.append('action-end',{player:a.id});
+    if(dropped!==null)this.#bounce(dropped);else this.#touchdown();
+    if(result.turnover)this.#log.append('turnover',{side:this.#side,cause:'block'});
+  }
   finishAction():void{
     const p=this.#acting();
     // These declarations are tracked, but their effects are not implemented.
@@ -218,7 +265,7 @@ export class Drive {
     if(this.#ball.kind==='held'){const carrier=this.#player(this.#ball.player);if(carrier.cell!==null&&carrier.status==='standing'&&carrier.side===this.#side&&coords(carrier.cell)[0]===(this.#physical(carrier.side)===0?25:0)){this.#scorer=carrier.side;this.#log.append('touchdown',{side:carrier.side,player:carrier.id});}}
   }
   endTurn():void{
-    if(this.#closed||this.#pending||this.#unresolvedBall!==null||this.#scorer!==null)throw new Error('Résolution réglementaire en attente ou drive terminé');if(this.#active)throw new Error('Activation encore ouverte');
+    if(this.#closed||this.#blockPending||this.#pending||this.#unresolvedBall!==null||this.#scorer!==null)throw new Error('Résolution réglementaire en attente ou drive terminé');if(this.#active)throw new Error('Activation encore ouverte');
     for(const p of this.#players.values())if(p.side===this.#side&&p.status==='stunned'){if(!p.stunnedThisTurn){p.status='prone';this.#log.append('recover-stun',{player:p.id});}p.stunnedThisTurn=false;}
     this.#turnover=false;this.#teamUsed=false;
     this.#log.append('turn-end',{side:this.#side});const next=this.#onTurnEnd?this.#onTurnEnd(null):other(this.#side);if(next===null){this.#closed=true;return;}this.#side=next;this.#used.clear();
