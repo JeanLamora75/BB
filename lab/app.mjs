@@ -43,16 +43,22 @@ $('cancel').onclick=()=>{
  failure={schema:'bb-lab-failure-v1',status:'cancelled',config:currentConfig,error:'Simulation annulée par le porteur',partial:null,diagnostics:[]};
  idle();$('status').textContent='Simulation annulée — aucun résultat de match.';$('failure').hidden=false;
 };
-function finish(manifest,result,ex,fingerprints){
+function finish(manifest,result,ex,fingerprints,timing,received){
+  const renderStart=performance.now();
   replay=result.replay;$('final-score').textContent='Score final : '+result.score.join(' – ')+' · Graine '+manifest.config.seed;
   showStats($('stats'),result,ex.archive.individual);showAI($('diagnostics'),result.aiDiagnostics);
   $('exports').replaceChildren();
   for(const [name,data,type] of [['manifest.json',canonicalJson(manifest)],['archive.json',ex.json],['fingerprints.json',canonicalJson(fingerprints)],['players.csv',ex.playersCsv,'text/csv'],['teams.csv',ex.teamsCsv,'text/csv'],['ai.csv',ex.aiCsv,'text/csv'],['events.csv',ex.eventsCsv,'text/csv']]){const b=element('button',name);b.onclick=()=>download(name,data,type);$('exports').append(b);}
   $('frame').max=String(replay.j2.frames.length-1);$('results').hidden=false;render(0);$('status').textContent='Simulation terminée — '+replay.j2.frames.length+' états observés.';
+ const domMs=performance.now()-renderStart;
+ const measurement={schema:'bb-match-ui-timing-v1',config:manifest.config,fingerprint:fingerprints.combined,simulationMs:timing.simulationMs,workerMs:timing.workerMs,fullMessageLatencyMs:Math.max(0,received-timing.sentAt),initialDomMs:domMs,frameOpportunityMs:null,qualification:'diagnostic-only'};
+ $('match-timing').textContent='Simulation : '+measurement.simulationMs.toFixed(2)+' ms · Message complet : '+measurement.fullMessageLatencyMs.toFixed(2)+' ms · DOM : '+domMs.toFixed(2)+' ms';
+ const button=element('button','ui-timing.json');button.onclick=()=>download('ui-timing.json',canonicalJson(measurement));$('exports').append(button);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{measurement.frameOpportunityMs=performance.now()-renderStart;}));
  idle();
 }
 $('config').onsubmit=e=>{
- e.preventDefault();if(worker)return;
+ e.preventDefault();if(worker||$('run').disabled)return;
  pause();replay=null;failure=null;$('results').hidden=true;$('failure').hidden=true;$('run').disabled=true;$('status').textContent='Simulation en cours…';$('progress').value=0;$('progress').hidden=false;$('cancel').hidden=false;
  try{
   const manifest=labManifest({teams:[$('team0').value,$('team1').value],levels:[$('level0').value,$('level1').value],seed:Number($('seed').value),receiver:Number($('receiver').value)});
@@ -65,7 +71,7 @@ $('config').onsubmit=e=>{
     $('progress').value=Math.max(Number($('progress').value),Math.min(32,n));
     $('status').textContent='Simulation — mi-temps '+p.half+' · tours '+p.turns.join(' / ');
    }else if(data.type==='finalizing'){$('status').textContent='Validation du replay et calcul des empreintes…';}
-   else if(data.type==='success'){try{finish(manifest,data.result,data.ex,data.fingerprints);}catch(e){failed({schema:'bb-lab-failure-v1',status:'failure',config:currentConfig,error:String(e),partial:null,diagnostics:[]});}}
+   else if(data.type==='success'){try{finish(manifest,data.result,data.ex,data.fingerprints,data.timing,performance.timeOrigin+performance.now());}catch(e){failed({schema:'bb-lab-failure-v1',status:'failure',config:currentConfig,error:String(e),partial:null,diagnostics:[]});}}
    else if(data.type==='failure')failed(data.failure);
   };
   active.onerror=e=>{if(worker===active)failed({schema:'bb-lab-failure-v1',status:'failure',config:currentConfig,error:e.message||'Worker indisponible',partial:null,diagnostics:[]});};
