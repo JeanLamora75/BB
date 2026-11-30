@@ -1,3 +1,4 @@
+import {spawn} from 'node:child_process';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
@@ -17,4 +18,14 @@ const server=createServer(async(req,res)=>{
   const bytes=await readFile(file);res.writeHead(200,{'Content-Type':mime[extname(file)],'X-Content-Type-Options':'nosniff','Cache-Control':'no-store',...(p==='/lab/sw.js'?{'Service-Worker-Allowed':'/'}:{})});res.end(req.method==='HEAD'?undefined:bytes);
  }catch{res.writeHead(404).end();}
 });
-server.listen(port,'127.0.0.1',()=>console.log('BB Lab : http://127.0.0.1:'+server.address().port));
+server.on('error',e=>{console.error('Serveur BB : '+e.message);process.exitCode=1;});
+server.listen(port,'127.0.0.1',()=>{
+ const url='http://127.0.0.1:'+server.address().port;
+ console.log('BB Lab : '+url);
+ if(process.argv.includes('--open')){
+  if(process.platform!=='win32'){console.log('Ouvrir '+url);return;}
+  const child=spawn('rundll32.exe',['url.dll,FileProtocolHandler',url],{stdio:'ignore',windowsHide:true});
+  child.on('error',e=>console.error('Ouverture automatique impossible : '+e.message+' ; ouvrir '+url));
+  child.unref();
+ }
+});
