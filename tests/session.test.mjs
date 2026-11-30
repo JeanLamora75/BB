@@ -55,3 +55,44 @@ test('extra rerolls expire at halftime',()=>{
  const d=m.startNormalFixture(setup(m.prepare(),1),cell(7,7),{kind:'extra-reroll',amount:[1,1],rolls:[3,3]});
  assert.deepEqual(m.rerolls,[4,4]);for(let i=0;i<16;i++)d.endTurn();m.prepare();assert.deepEqual(m.rerolls,[3,3]);
 });
+
+test('heat excludes exactly players rolling one at the next setup',()=>{
+ let verified=false;
+ for(let seed=0;seed<1000;seed++){
+  const m=new MatchSession([TEAMS[0],TEAMS[0]],seed,0);
+  if(m.weather!=='heat')continue;
+  const a=m.prepare(),d=m.startNormalFixture(setup(a,1),cell(7,7));
+  for(let i=0;i<16;i++)d.endTurn();
+  const next=m.prepare(),rolls=m.events().filter(e=>e.type==='heat-roll');
+  assert.equal(rolls.length,22);
+  if(!rolls.some(e=>e.data.roll===1))continue;
+  for(const e of rolls)assert.equal(next[Math.floor(e.data.player/16)].includes(e.data.player),e.data.roll!==1);
+  assert.ok(next[0].includes(11));assert.ok(next[1].includes(27));
+  if(next.some(ids=>ids.length<3))continue;
+  const d2=m.startNormalFixture(setup(next,2),cell(7,7));
+  for(const e of rolls.filter(e=>e.data.roll===1))assert.equal(d2.player(e.data.player).cell,null);
+  verified=true;break;
+ }assert.ok(verified);
+});
+test('touchdown closes current drive and keeps score and counters for restart',()=>{
+ const c=new TurnClock(0);c.beginDrive(0);c.finish(0);
+ assert.equal(c.phase,'setup');assert.deepEqual(c.score,[1,0]);assert.deepEqual(c.turns,[1,0]);assert.equal(c.receiver,1);
+ c.beginDrive(1);assert.deepEqual(c.turns,[1,1]);assert.equal(c.active,1);
+});
+test('riot at seventh receiving turn restores one turn to each side',()=>{
+ const c=new TurnClock(0);c.beginDrive(0);
+ for(let i=0;i<12;i++)c.finish();
+ c.finish(0);assert.deepEqual(c.turns,[7,6]);assert.equal(c.receiver,1);
+ c.beginDrive(1);c.finish(1);assert.deepEqual(c.turns,[7,7]);assert.equal(c.receiver,0);
+ c.riot();assert.deepEqual(c.turns,[6,6]);c.beginDrive(0);assert.deepEqual(c.turns,[7,6]);
+});
+test('riot with intermediate counter clamps at zero without negative turns',()=>{
+ const c=new TurnClock(0);c.beginDrive(0);c.finish(0);assert.deepEqual(c.turns,[1,0]);
+ c.riot();assert.deepEqual(c.turns,[2,1]);c.riot(6);assert.deepEqual(c.turns,[1,0]);
+});
+test('last turn touchdown closes half without creating a ninth turn',()=>{
+ const c=new TurnClock(0);c.beginDrive(0);for(let i=0;i<15;i++)c.finish();
+ assert.deepEqual(c.turns,[8,8]);assert.equal(c.active,1);c.finish(1);
+ assert.equal(c.phase,'half-time');assert.deepEqual(c.score,[0,1]);assert.deepEqual(c.turns,[8,8]);
+ assert.throws(()=>c.beginDrive(0));c.secondHalf();assert.deepEqual(c.turns,[0,0]);assert.deepEqual(c.score,[0,1]);assert.equal(c.receiver,1);
+});
