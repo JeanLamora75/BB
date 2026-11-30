@@ -1,3 +1,4 @@
+import {blockInterval,MIN_BOOTSTRAP_BLOCKS} from './bootstrap.js';
 import {labManifest,type LabConfig} from './config.js';
 import {simulateMatch,MatchDiagnosticError} from '../ai/match.js';
 import {matchFingerprints,hashCanonical} from '../export/hash.js';
@@ -53,6 +54,18 @@ export function summarizeCampaign(plan:CampaignPlan,results:readonly CampaignRes
   if(r.status==='success'&&(r.score.length!==2||r.score.some(n=>!Number.isInteger(n)||n<0)))throw Error('Score invalide : '+r.id);
   seen.set(r.id,r);
  }
+ // Signed difference between candidate and opponent match points: win +1, draw 0, loss -1.
+ const analysis=(cases:readonly CampaignCase[])=>{
+  const blocks:number[]=[];
+  for(let b=0;b<plan.request.blocks;b++){
+   const subset=cases.filter(c=>c.block===b);
+   if(!subset.length||subset.some(c=>seen.get(c.id)?.status!=='success'))continue;
+   const sum=subset.reduce((total,c)=>{const r=seen.get(c.id) as CampaignSuccess;return total+Math.sign(r.score[c.candidateSide]!-r.score[1-c.candidateSide]!);},0);
+   blocks.push(sum/subset.length);
+  }
+  const complete=cases.length>0&&blocks.length===plan.request.blocks;
+  return {completeBlocks:blocks.length,plannedBlocks:plan.request.blocks,estimate:complete?blocks.reduce((a,b)=>a+b,0)/blocks.length:null,interval:complete?blockInterval(blocks,campaignSeed(plan.request.masterSeed,0x4253)):null,reason:!complete?'incomplete':blocks.length<MIN_BOOTSTRAP_BLOCKS?'insufficient-blocks':null};
+ };
  const cells=plan.request.pairs.flatMap(pair=>plan.request.comparisons.map(comparison=>{
   const cases=plan.cases.filter(c=>c.pair===pair&&c.comparison===comparison);
   let wins=0,draws=0,losses=0,failed=0,missing=0,tdFor=0,tdAgainst=0,turnovers=0,expanded=0;
@@ -63,7 +76,12 @@ export function summarizeCampaign(plan:CampaignPlan,results:readonly CampaignRes
    tdFor+=r.touchdowns[c.candidateSide]!;tdAgainst+=r.touchdowns[1-c.candidateSide]!;turnovers+=r.turnovers[c.candidateSide]!;expanded+=r.expanded;
   }
   const successful=wins+draws+losses;
-  return {pair,comparison,expected:cases.length,successful,failed,missing,wins,draws,losses,matchPoints:successful?(wins+0.5*draws)/successful:null,scoreDifference:successful?(wins-losses)/successful:null,tdFor,tdAgainst,turnovers,expanded,complete:failed===0&&missing===0};
+  return {pair,comparison,expected:cases.length,successful,failed,missing,wins,draws,losses,matchPoints:successful?(wins+0.5*draws)/successful:null,scoreDifference:successful?(wins-losses)/successful:null,tdFor,tdAgainst,turnovers,expanded,complete:failed===0&&missing===0,analysis:analysis(cases)};
  }));
- return {schema:'bb-campaign-summary-v1' as const,qualification:'diagnostic-only' as const,expected:plan.cases.length,successful:results.filter(r=>r.status==='success').length,failed:results.filter(r=>r.status==='failure').length,missing:plan.cases.length-results.length,complete:cells.every(c=>c.complete),cells,limitations:plan.limitations};
+ const mirrorPairs=['HH','OO','EE'];
+ const mirror=plan.request.comparisons.map(comparison=>({
+  comparison,pairs:mirrorPairs,
+  ...(!mirrorPairs.every(p=>plan.request.pairs.includes(p))?{completeBlocks:0,plannedBlocks:plan.request.blocks,estimate:null,interval:null,reason:'missing-mirror-pairs'}:analysis(plan.cases.filter(c=>mirrorPairs.includes(c.pair)&&c.comparison===comparison)))
+ }));
+ return {schema:'bb-campaign-summary-v1' as const,qualification:'diagnostic-only' as const,expected:plan.cases.length,successful:results.filter(r=>r.status==='success').length,failed:results.filter(r=>r.status==='failure').length,missing:plan.cases.length-results.length,complete:cells.every(c=>c.complete),cells,mirror,limitations:[...plan.limitations,'Écart signé candidat-adversaire : victoire +1, nul 0, défaite -1. IC95 percentile descriptif, minimum cinq blocs complets ; aucun IC si cellule incomplète. Agrégat miroir HH/OO/EE à poids égaux, rééchantillonnage commun des blocs.']};
 }
