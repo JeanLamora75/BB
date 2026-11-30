@@ -27,12 +27,14 @@ export class MatchDiagnosticError extends Error {
  constructor(message:string,readonly diagnostics:readonly MatchTurnDiagnostic[],readonly phase:string,readonly step:number,readonly partial:{events:ReturnType<MatchSession['events']>;frames:readonly ReplayFrame[];score:readonly number[];turns:readonly number[]}|null=null){super(message);this.name='MatchDiagnosticError';}
 }
 export type MatchDiagnostic={score:readonly number[];turns:readonly number[];steps:number;expanded:number;events:ReturnType<MatchSession['events']>;statistics:ReturnType<typeof teamStats>;aiDiagnostics:readonly MatchTurnDiagnostic[];replay:ReplayEnvelope};
-export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,Level],seed:number,receiver:Side):MatchDiagnostic{
+export type MatchProgress={readonly half:number;readonly turns:readonly number[];readonly phase:string;readonly step:number};
+export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,Level],seed:number,receiver:Side,onProgress?:(progress:MatchProgress)=>void):MatchDiagnostic{
  const s=new MatchSession(teams,seed,receiver);let expanded=0;const aiDiagnostics:MatchTurnDiagnostic[]=[];const recorder=new ReplayRecorder(s);
  const partial=()=>({events:s.events(),frames:recorder.frames(),score:s.score,turns:s.turns});
  for(let steps=1;steps<=256;steps++){
   const phase=s.phase;
   try{
+  onProgress?.({half:s.half,turns:[...s.turns],phase,step:steps});
   if(s.phase==='finished'){s.finishFixture();const events=s.events(),score=s.score;recorder.capture('match-end');const result={score,turns:s.turns,steps,expanded,events,statistics:teamStats(events,teams,score),aiDiagnostics};return {...result,replay:makeReplay(teams,levels,seed,receiver,result,recorder.frames())};}
   if(s.phase==='setup'||s.phase==='half-time'){
    const available=s.prepare();recorder.capture('prepare');if(!available[0].length||!available[1].length){s.emptyRestart();recorder.capture('empty-restart');continue;}
