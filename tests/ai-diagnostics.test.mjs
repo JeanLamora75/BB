@@ -18,12 +18,12 @@ test('L06-C instrumented execution preserves journal and RNG for A B C',()=>{
   assert.deepEqual(r,diagnoseTurn(fixture(),level));
  }
 });
-test('L06-C zero budget reports deterministic stop for all levels',()=>{
+test('L06-C zero primary budget reports deterministic fallback for all levels',()=>{
  for(const level of ['A','B','C']){
   const r=diagnoseTurn(fixture(),level,new SearchBudget(0));
-  assert.equal(r.ended,true);assert.equal(r.actions,0);assert.equal(r.expanded,0);
-  assert.equal(r.budgetExhausted,true);assert.equal(r.budgetStops,1);
-  assert.equal(r.decisions[0].selected,'end');
+  assert.equal(r.ended,true);assert.ok(r.actions>0);assert.equal(r.expanded,0);assert.ok(r.fallbackExpanded>0);
+  assert.equal(r.budgetExhausted,true);assert.equal(r.budgetStops,0);
+  assert.notEqual(r.decisions[0].selected,'end');assert.ok(r.decisions[0].fallback);
  }
 });
 test('L06-C reports exceptions without fabricating success or executed actions',()=>{
