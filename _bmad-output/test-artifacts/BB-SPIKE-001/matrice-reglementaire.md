@@ -107,3 +107,6 @@ CI L04-B 46370977072 success. LRB6 pp13,20 consultées localement. Drive.handoff
 
 ## L04-D1 — Relances passe/interception et décisions
 CI L04-C 46372025855 success. Drive declarePass/chooseInterception : décision adverse séparée, jet de passe différé, relances Pass/Catch et collective active (jamais collective adverse). Deux nouveaux tests, adaptation du test maladresse. PF06-02/03/04 et PF09-04/05 partiels jusqu'à qualification. Saut et Sprint, calibration, ordre compétence et tests spécifiques restent D2. LRB6 Leap consulté localement, non implémenté ici. Aucun test local, CI nouvelle non exécutée à publication.
+
+## L04-D2 — Saut et compétences
+CI D1 46372600185, logs 169 pass, 0 fail, 0 skipped. LRB6 Leap et Sprint consultés localement. Drive.leap : destination vide 1–2 cases, coût 2, contrôle GFI et limite, AG sans modificateurs, une fois par tour, chute destination ; choix collectif via pending. Ordre GFI/Saut et chute GFI en saut à confirmer. Six tests nouveaux Saut, Sprint, Passe et Réception. Esquive et réception d'interception spécifiques restent à qualifier. Tests nouveaux NON EXECUTE à publication. Calibration réglette reste ouverte. Aucun test local.

@@ -1,0 +1,2 @@
+# L04-D2 — Saut et compétences
+CI D1 46372600185 : 169/169, logs consultés. Leap/Sprint LRB6 consultés localement. Saut intégré, coût 2, limite une fois/tour, GFI éventuels, AG sans modificateurs et chute destination. Ordre GFI/Saut et chute GFI à qualifier. Six tests nouveaux (3 Saut, Sprint, Passe, Réception), aucun test local ni nouvelle CI à publication. Esquive, interception Catch et calibration restent ouverts. Adaptation manuelle sans uv.
