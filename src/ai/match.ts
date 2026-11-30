@@ -55,7 +55,7 @@ export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,
   aiDiagnostics.push({...result,half,step:steps,turnCounters});
   if(!result.ended)throw new MatchDiagnosticError('Tour bloqué : '+(result.error??result.reason),aiDiagnostics,phase,steps,partial());
   d.assertConsistent();
-  }catch(e){if(e instanceof MatchDiagnosticError)throw e;throw new MatchDiagnosticError(e instanceof Error?e.message:String(e),aiDiagnostics,phase,steps);}
+  }catch(e){if(e instanceof MatchDiagnosticError)throw e;throw new MatchDiagnosticError(e instanceof Error?e.message:String(e),aiDiagnostics,phase,steps,partial());}
  }
  throw new MatchDiagnosticError('Limite de sécurité du match dépassée',aiDiagnostics,s.phase,256,partial());
 }
