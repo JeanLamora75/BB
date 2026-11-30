@@ -60,7 +60,7 @@ export function playTurnLevel(d:Drive,level:Level,budget=new SearchBudget(AI_CON
  * sauf leur première décision, effectivement sélectionnée par le contrôleur. */
 export type DecisionDiagnostic={
  readonly selected:Decision['kind'];readonly player:number|null;readonly target:number|null;
- readonly destination:number|null;readonly value:number;readonly hypotheticalSequence:readonly Decision['kind'][];
+ readonly destination:number|null;readonly value:number;readonly ballBefore?:TacticalView['ball'];readonly origin?:number|null;readonly hypotheticalSequence:readonly Decision['kind'][];
  readonly expanded:number;readonly depthReached:number;readonly projections:number;
  readonly remainingBefore:number;readonly remainingAfter:number;
  readonly budgetStop:boolean;
@@ -78,16 +78,18 @@ export type TurnDiagnostic={
 /** Preserve the executor and decision policy; observe only their existing outputs. */
 export function diagnoseTurn(d:Drive,level:Level,budget=new SearchBudget(AI_CONFIG[level].budget),match?:MatchContext):TurnDiagnostic{
  const side=d.side,bonus=d.bonusActive,budgetBefore=budget.used;
- const decisions:DecisionDiagnostic[]=[];
+ const decisions:DecisionDiagnostic[]=[];let currentView:TacticalView|undefined;
  let result:TurnResult|null=null,error:string|null=null,fallbackExpanded=0,fallbackDecisions=0;
  const fallbackExamined=new Set<number>();
  try{
   result=playTurn(d,budget,AI_CONFIG[level].budget,(v,b)=>{
+   currentView=v;
    const remainingBefore=b.remaining,report=search(level,match?{...v,match}:v,b),decision=report.decision;
    decisions.push({selected:decision.kind,
     player:decision.kind==='end'?null:'path' in decision?decision.path.player:decision.player,
     target:'target' in decision?decision.target:null,
     destination:'path' in decision?decision.path.destination:null,
+    ballBefore:v.ball,origin:decision.kind==='end'?null:v.players.find(p=>p.id===('path' in decision?decision.path.player:decision.player))?.cell??null,
     value:report.value,hypotheticalSequence:report.sequence.map(x=>x.kind),
     expanded:report.expanded,depthReached:report.depthReached,projections:report.projections,
     remainingBefore,remainingAfter:b.remaining,budgetStop:false});
@@ -95,7 +97,7 @@ export function diagnoseTurn(d:Drive,level:Level,budget=new SearchBudget(AI_CONF
   },report=>{
    fallbackExpanded+=report.expanded;fallbackDecisions++;for(const id of report.examined)fallbackExamined.add(id);
    const d=report.decision,last=decisions[decisions.length-1]!;
-   decisions[decisions.length-1]={...last,selected:d.kind,player:d.kind==='end'?null:'path' in d?d.path.player:d.player,target:'target' in d?d.target:null,destination:'path' in d?d.path.destination:null,value:d.value,fallback:{selected:d.kind,player:d.kind==='end'?null:'path' in d?d.path.player:d.player,destination:'path' in d?d.path.destination:null,value:d.value,expanded:report.expanded,examined:report.examined}};
+   decisions[decisions.length-1]={...last,selected:d.kind,player:d.kind==='end'?null:'path' in d?d.path.player:d.player,target:'target' in d?d.target:null,destination:'path' in d?d.path.destination:null,origin:d.kind==='end'?null:currentView?.players.find(p=>p.id===('path' in d?d.path.player:d.player))?.cell??null,value:d.value,fallback:{selected:d.kind,player:d.kind==='end'?null:'path' in d?d.path.player:d.player,destination:'path' in d?d.path.destination:null,value:d.value,expanded:report.expanded,examined:report.examined}};
   },match);
  }catch(e){error=e instanceof Error?e.message:String(e);}
  return {level,side,bonus,budgetLimit:budget.limit,budgetBefore,budgetAfter:budget.used,

@@ -4,7 +4,7 @@ import type {Decision} from './policy-a.js';
 
 export const FALLBACK_CONFIG=Object.freeze({version:'fallback-v1',perPlayer:16,maxPlayers:16,maxDecisions:32,maxExpanded:8192});
 export type FallbackReport={decision:Decision;expanded:number;examined:readonly number[]};
-export function fallback(v:TacticalView):FallbackReport{
+export function fallback(v:TacticalView,objectiveOnly=false):FallbackReport{
  const examined:number[]=[];let expanded=0;
  let decision:Decision={kind:'end',value:0};
  if(v.blocked||v.turnover||v.activation||v.closed)return {decision,expanded,examined};
@@ -16,6 +16,7 @@ export function fallback(v:TacticalView):FallbackReport{
   const result=findPaths(v,p.id,local,true);
   expanded+=result.expanded;
   for(const path of result.paths){
+   if(objectiveOnly&&(!path.hasBall||v.ball.kind!=='loose'||path.success<.5))continue;
    const value=evaluatePath(v,path).total;
    if(value>decision.value)decision={kind:'move',path,value};
   }

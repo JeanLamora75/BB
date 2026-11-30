@@ -123,11 +123,15 @@ export function playTurn(d:Drive,budget:SearchBudget,ceiling:number,choose:(v:Ta
   if(d.side!==side||d.bonusActive!==bonus)return result(true,'phase-change');
   if(d.tacticalView().blocked)return result(false,'blocked');
   if(d.turnover){d.endTurn();return result(true,'turnover');}
-  let decision=choose(d.tacticalView(),budget);
-  if(decision.kind==='end'){
-   const view=d.tacticalView();const report=fallback(match?{...view,match}:view);fallbackExpanded+=report.expanded;
+  const view=d.tacticalView(),context=match?{...view,match}:view;
+  let decision=choose(context,budget);
+  // A positive side action must not mask a reasonably safe recovery.
+  // Search all eligible players with the existing bounded rescue allowance.
+  const recoveryNeeded=!view.bonus&&view.ball.kind==='loose'&&!(decision.kind==='move'&&decision.path.hasBall&&decision.path.success>=.5);
+  if(decision.kind==='end'||recoveryNeeded){
+   const report=fallback(context,decision.kind!=='end');fallbackExpanded+=report.expanded;
    if(fallbackExpanded>FALLBACK_CONFIG.maxExpanded)throw Error('Plafond secours dépassé');
-   onFallback?.(report);decision=report.decision;
+   if(decision.kind==='end'||report.decision.kind!=='end'){onFallback?.(report);decision=report.decision;}else onFallback?.({...report,decision});
   }
   if(decision.kind==='end'){d.endTurn();return result(true,'end-turn');}
   actions++;
