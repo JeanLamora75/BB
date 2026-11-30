@@ -67,7 +67,8 @@ export function playTurnLevel(d, level, budget = new SearchBudget(AI_CONFIG[leve
 export function diagnoseTurn(d, level, budget = new SearchBudget(AI_CONFIG[level].budget)) {
     const side = d.side, bonus = d.bonusActive, budgetBefore = budget.used;
     const decisions = [];
-    let result = null, error = null;
+    let result = null, error = null, fallbackExpanded = 0, fallbackDecisions = 0;
+    const fallbackExamined = new Set();
     try {
         result = playTurn(d, budget, AI_CONFIG[level].budget, (v, b) => {
             const remainingBefore = b.remaining, report = search(level, v, b), decision = report.decision;
@@ -77,8 +78,15 @@ export function diagnoseTurn(d, level, budget = new SearchBudget(AI_CONFIG[level
                 destination: 'path' in decision ? decision.path.destination : null,
                 value: report.value, hypotheticalSequence: report.sequence.map(x => x.kind),
                 expanded: report.expanded, depthReached: report.depthReached, projections: report.projections,
-                remainingBefore, remainingAfter: b.remaining, budgetStop: decision.kind === 'end' && remainingBefore === 0 });
+                remainingBefore, remainingAfter: b.remaining, budgetStop: false });
             return decision;
+        }, report => {
+            fallbackExpanded += report.expanded;
+            fallbackDecisions++;
+            for (const id of report.examined)
+                fallbackExamined.add(id);
+            const d = report.decision, last = decisions[decisions.length - 1];
+            decisions[decisions.length - 1] = { ...last, selected: d.kind, player: d.kind === 'end' ? null : 'path' in d ? d.path.player : d.player, target: 'target' in d ? d.target : null, destination: 'path' in d ? d.path.destination : null, value: d.value, fallback: { selected: d.kind, player: d.kind === 'end' ? null : 'path' in d ? d.path.player : d.player, destination: 'path' in d ? d.path.destination : null, value: d.value, expanded: report.expanded, examined: report.examined } };
         });
     }
     catch (e) {
@@ -88,5 +96,5 @@ export function diagnoseTurn(d, level, budget = new SearchBudget(AI_CONFIG[level
         expanded: budget.used - budgetBefore, depthReached: Math.max(0, ...decisions.map(x => x.depthReached)),
         projections: decisions.reduce((n, x) => n + x.projections, 0), decisions,
         actions: result?.actions ?? null, ended: result?.ended ?? false, reason: result?.reason ?? 'exception',
-        error, budgetExhausted: budget.remaining === 0, budgetStops: decisions.filter(x => x.budgetStop).length };
+        fallbackExpanded, fallbackDecisions, fallbackExamined: [...fallbackExamined].sort((a, b) => a - b), error, budgetExhausted: budget.remaining === 0, budgetStops: decisions.filter(x => x.budgetStop).length };
 }

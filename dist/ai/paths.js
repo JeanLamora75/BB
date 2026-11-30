@@ -32,19 +32,22 @@ export function activationCandidates(v) {
     }
     return out;
 }
-// Conditional-success paths. No rerolls assumed: deliberately conservative probability.
+// Conditional-success paths. Skill rerolls are conservatively allocated to the first eligible check; no team rerolls assumed.
 // Other players remain fixed; paths stop on a scoring square. Search never consumes match RNG.
-export function findPaths(v, id, budget) {
+export function findPaths(v, id, budget, conservative = false, orientation = 'objective') {
     const p = v.players.find(q => q.id === id);
     const before = budget.used;
     if (!p || !eligible(v, p) || v.activation?.action === 'block')
         return { paths: [], expanded: 0, exhausted: false };
-    const profile = p.player.profile, sprint = profile.skills.includes(SKILLS.Sprint), limit = profile.ma + (sprint ? 3 : 2);
+    const profile = p.player.profile, sprint = profile.skills.includes(SKILLS.Sprint), limit = profile.ma + (conservative ? 0 : sprint ? 3 : 2);
     const origin = p.cell, standing = p.status === 'standing', initialSpent = v.activation ? p.spent : 0;
     if (!standing && (profile.ma < 3 || initialSpent !== 0))
         return { paths: [], expanded: 0, exhausted: false };
-    const start = { at: origin, spent: initialSpent + (standing ? 0 : 3), steps: standing ? [] : [{ kind: 'stand' }], success: 1, ball: v.ball.kind === 'held' && v.ball.player === id, leapUsed: v.activation ? p.leapUsed : false };
-    const keyOf = (n) => [n.at, n.spent, n.ball, n.leapUsed].join(':');
+    const start = { at: origin, spent: initialSpent + (standing ? 0 : 3), steps: standing ? [] : [{ kind: 'stand' }], success: 1, ball: v.ball.kind === 'held' && v.ball.player === id, leapUsed: v.activation ? p.leapUsed : false, dodgeCredit: profile.skills.includes(SKILLS.Dodge) && !(v.activation && p.dodgeUsed) };
+    const keyOf = (n) => [n.at, n.spent, n.ball, n.leapUsed, n.dodgeCredit].join(':');
+    const distance = (a, b) => { const [x, y] = coords(a), [u, w] = coords(b); return Math.max(Math.abs(x - u), Math.abs(y - w)); };
+    const objective = (n) => orientation === 'local' ? 0 : v.ball.kind === 'loose' && !v.bonus ? (n.ball ? 0 : distance(n.at, v.ball.cell)) : start.ball ? Math.abs(coords(n.at)[0] - v.attackX) : 0;
+    const priority = (n) => n.spent + 2 * objective(n) + (1 - n.success) * 4;
     const queue = [start], best = new Map([[keyOf(start), start.success]]), paths = new Map();
     let exhausted = false;
     while (queue.length) {
@@ -52,7 +55,7 @@ export function findPaths(v, id, budget) {
             exhausted = true;
             break;
         }
-        queue.sort((a, b) => a.spent - b.spent || b.success - a.success || a.at - b.at || Number(a.leapUsed) - Number(b.leapUsed));
+        queue.sort((a, b) => priority(a) - priority(b) || objective(a) - objective(b) || a.spent - b.spent || b.success - a.success || a.at - b.at || Number(a.leapUsed) - Number(b.leapUsed));
         const n = queue.shift(), key = keyOf(n);
         if ((best.get(key) ?? -1) > n.success)
             continue;
@@ -63,7 +66,7 @@ export function findPaths(v, id, budget) {
         }
         if (n.spent >= limit || n.ball && coords(n.at)[0] === v.attackX)
             continue;
-        const add = (to, cost, prob, leap) => {
+        const add = (to, cost, prob, leap, dodgeCredit = n.dodgeCredit) => {
             if (occupancy(v, to, id) || n.spent + cost > limit)
                 return;
             let ball = n.ball;
@@ -71,10 +74,11 @@ export function findPaths(v, id, budget) {
                 let req = 2;
                 while (req < 6 && !agilitySuccess(profile.ag, req, 1 - zones(v, other(p.side), to) - (v.weather === 'rain' ? 1 : 0)))
                     req++;
-                prob *= probability(req);
+                const chance = probability(req);
+                prob *= profile.skills.includes(SKILLS.SureHands) ? 1 - (1 - chance) ** 2 : chance;
                 ball = true;
             }
-            const next = { at: to, spent: n.spent + cost, steps: [...n.steps, { kind: leap ? 'leap' : 'step', to }], success: n.success * prob, ball, leapUsed: n.leapUsed || leap };
+            const next = { at: to, spent: n.spent + cost, steps: [...n.steps, { kind: leap ? 'leap' : 'step', to }], success: n.success * prob, ball, leapUsed: n.leapUsed || leap, dodgeCredit };
             const key = keyOf(next);
             if ((best.get(key) ?? -1) >= next.success)
                 return;
@@ -83,9 +87,10 @@ export function findPaths(v, id, budget) {
         };
         for (const to of neighbors(n.at)) {
             const c = movementCheck(profile.ag, zones(v, other(p.side), n.at), zones(v, other(p.side), to), n.spent, profile.ma, sprint, v.weather);
-            add(to, 1, (c.dodge === null ? 1 : probability(c.dodge)) * (c.gfi === null ? 1 : probability(c.gfi)), false);
+            const dodge = c.dodge === null ? 1 : probability(c.dodge);
+            add(to, 1, (c.dodge !== null && n.dodgeCredit ? 1 - (1 - dodge) ** 2 : dodge) * (c.gfi === null ? 1 : probability(c.gfi)), false, n.dodgeCredit && c.dodge === null);
         }
-        if (!n.leapUsed && profile.skills.includes(SKILLS.Leap) && n.spent + 2 <= limit) {
+        if (!conservative && !n.leapUsed && profile.skills.includes(SKILLS.Leap) && n.spent + 2 <= limit) {
             const targets = new Set(neighbors(n.at).flatMap(c => [c, ...neighbors(c)]));
             targets.delete(n.at);
             const extra = Math.max(0, n.spent + 2 - profile.ma) - Math.max(0, n.spent - profile.ma);

@@ -30,6 +30,14 @@ export type DecisionDiagnostic = {
     readonly remainingBefore: number;
     readonly remainingAfter: number;
     readonly budgetStop: boolean;
+    readonly fallback?: {
+        readonly selected: Decision['kind'];
+        readonly player: number | null;
+        readonly destination: number | null;
+        readonly value: number;
+        readonly expanded: number;
+        readonly examined: readonly number[];
+    };
 };
 export type TurnDiagnostic = {
     readonly level: Level;
@@ -45,6 +53,9 @@ export type TurnDiagnostic = {
     readonly actions: number | null;
     readonly ended: boolean;
     readonly reason: TurnResult['reason'] | 'exception';
+    readonly fallbackExpanded: number;
+    readonly fallbackDecisions: number;
+    readonly fallbackExamined: readonly number[];
     readonly error: string | null;
     readonly budgetExhausted: boolean;
     readonly budgetStops: number;

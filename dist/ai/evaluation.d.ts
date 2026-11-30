@@ -1,8 +1,8 @@
 import { type TacticalView, type Path } from './paths.js';
-export declare const EVALUATION_VERSION = "tactical-v1";
+export declare const EVALUATION_VERSION = "tactical-v2";
 export declare const WEIGHTS: Readonly<{
     touchdown: 1000;
-    recovery: 65;
+    recovery: 180;
     progress: 6;
     protection: 5;
     pressure: 7;

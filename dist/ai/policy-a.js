@@ -1,3 +1,4 @@
+import { fallback, FALLBACK_CONFIG } from './fallback.js';
 import { coords, neighbors, SKILLS } from '../index.js';
 import { blockPlan, blockOutcome } from '../match/block.js';
 import { planPush } from '../match/push.js';
@@ -84,10 +85,24 @@ export function candidates(v, budget) {
             }
         }
         const share = Math.min(budget.remaining, Math.max(1, Math.floor(budget.remaining / (units.length - i))));
-        const local = new SearchBudget(share), result = findPaths(v, p.id, local);
-        for (let j = 0; j < result.expanded; j++)
+        // Reserve a bounded part of the player's share for local tactical alternatives.
+        // The final portion pays for blitz evaluations rather than path expansions.
+        const canBlitz = !v.used.includes('blitz');
+        const reserve = canBlitz && share >= 8 ? Math.max(1, Math.floor(share / 8)) : 0;
+        const localShare = canBlitz && share >= 8 ? Math.max(1, Math.floor(share / 3)) : 0;
+        const local = new SearchBudget(share - localShare - reserve), result = findPaths(v, p.id, local);
+        const alternative = new SearchBudget(localShare);
+        const nearby = findPaths(v, p.id, alternative, false, 'local');
+        for (let j = 0; j < result.expanded + nearby.expanded; j++)
             budget.take();
-        for (const path of result.paths) {
+        const unique = new Map();
+        for (const path of [...result.paths, ...nearby.paths]) {
+            const key = JSON.stringify(path.steps);
+            if (!unique.has(key))
+                unique.set(key, path);
+        }
+        let blitzRemaining = reserve;
+        for (const path of unique.values()) {
             const value = evaluatePath(v, path).total;
             options.push({ kind: 'move', path, value });
             if (v.used.includes('blitz') || path.hasBall && coords(path.destination)[0] === v.attackX)
@@ -96,8 +111,9 @@ export function candidates(v, budget) {
             if (path.spent >= limit)
                 continue;
             for (const q of v.players) {
-                if (q.side === p.side || q.status !== 'standing' || q.cell === null || !neighbors(path.destination).includes(q.cell) || !budget.take())
+                if (q.side === p.side || q.status !== 'standing' || q.cell === null || !neighbors(path.destination).includes(q.cell) || blitzRemaining <= 0 || !budget.take())
                     continue;
+                blitzRemaining--;
                 const projected = { ...v, players: v.players.map(x => x.id === p.id ? { ...x, cell: path.destination, status: 'standing' } : x) };
                 const gfi = movementCheck(profile.ag, 0, 0, path.spent, profile.ma, profile.skills.includes(SKILLS.Sprint), v.weather).gfi;
                 const chance = gfi === null ? 1 : prob(gfi);
@@ -147,9 +163,9 @@ function resolveBlockA(d) {
     settleDice(d);
 }
 // Normal turn only. Unsupported phases are reported, never treated as a successful match.
-export function playTurn(d, budget, ceiling, choose) {
+export function playTurn(d, budget, ceiling, choose, onFallback) {
     const side = d.side, startUsed = budget.used, bonus = d.bonusActive;
-    let actions = 0;
+    let actions = 0, fallbackExpanded = 0;
     const result = (ended, reason) => ({ side, expanded: budget.used - startUsed, actions, ended, reason });
     if (budget.limit > ceiling)
         throw new Error('Budget IA dépassé');
@@ -166,7 +182,15 @@ export function playTurn(d, budget, ceiling, choose) {
             d.endTurn();
             return result(true, 'turnover');
         }
-        const decision = choose(d.tacticalView(), budget);
+        let decision = choose(d.tacticalView(), budget);
+        if (decision.kind === 'end') {
+            const report = fallback(d.tacticalView());
+            fallbackExpanded += report.expanded;
+            if (fallbackExpanded > FALLBACK_CONFIG.maxExpanded)
+                throw Error('Plafond secours dépassé');
+            onFallback?.(report);
+            decision = report.decision;
+        }
         if (decision.kind === 'end') {
             d.endTurn();
             return result(true, 'end-turn');

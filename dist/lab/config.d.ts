@@ -31,5 +31,12 @@ export declare function labManifest(input: unknown): {
             budget: 3000;
         }>;
     }>;
+    fallbackConfig: Readonly<{
+        version: "fallback-v1";
+        perPlayer: 16;
+        maxPlayers: 16;
+        maxDecisions: 32;
+        maxExpanded: 8192;
+    }>;
     limitations: string[];
 };

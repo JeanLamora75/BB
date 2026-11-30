@@ -65,5 +65,5 @@ export type StartAction = {
     action: Action;
 };
 export declare function activationCandidates(v: TacticalView): StartAction[];
-export declare function findPaths(v: TacticalView, id: number, budget: SearchBudget): PathResult;
+export declare function findPaths(v: TacticalView, id: number, budget: SearchBudget, conservative?: boolean, orientation?: 'objective' | 'local'): PathResult;
 export {};
