@@ -19,7 +19,7 @@ export class MatchSession {
    this.#weather=weather(this.#rng.die(6)+this.#rng.die(6));
    this.#log.append('match-start',{crowd0:crowd[0],crowd1:crowd[1],weather:this.#weather});
  }
- get phase(){return this.#clock.phase;} get half(){return this.#clock.half;}
+ get phase(){return this.#drive?.bonusActive?'bonus':this.#clock.phase;} get half(){return this.#clock.half;}
  get score(){return this.#clock.score;} get turns(){return this.#clock.turns;}
  get receiver(){return this.#clock.receiver;}get weather(){return this.#weather;}get fame(){return [...this.#fame];}
  get bribes(){return this.#drive?this.#drive.bribes:[...this.#bribes];}
@@ -70,9 +70,10 @@ export class MatchSession {
    if(!a[0].length||!a[1].length)throw new Error('Utiliser emptyRestart');
    for(const side of [0,1] as const){validateSetup(this.#clock.half===2?other(side):side,a[side].length,setup[side].map(p=>p.cell));if(setup[side].some(p=>!a[side].includes(p.id)))throw new Error('Joueur indisponible');}
    const receiver=this.#clock.receiver;
-   const first=this.#clock.turns[receiver]<8?receiver:other(receiver);
-   const d=new Drive({teams:this.#teams,first,seed:0,rngState:this.#rng.state(),weather:this.#weather,reversed:this.#clock.half===2,setup,ballCell,unavailable:this.#unavailable,rerolls:this.#rerolls,bribes:this.#bribes,...(kickoff?{kickoff}:{}),onTurnEnd:scorer=>{this.#clock.finish(scorer??undefined);return this.#clock.active;}});
-   this.#clock.beginDrive(receiver);this.#drive=d;this.#prepared=false;
+   const bonus=kickoff?.kind==='blitz';
+   const first=bonus?other(receiver):this.#clock.turns[receiver]<8?receiver:other(receiver);
+   const d=new Drive({teams:this.#teams,first,seed:0,rngState:this.#rng.state(),weather:this.#weather,reversed:this.#clock.half===2,setup,ballCell,unavailable:this.#unavailable,rerolls:this.#rerolls,bribes:this.#bribes,...(bonus?{bonusReceiver:receiver,onBonusEnd:()=>{this.#clock.beginDrive(receiver);return this.#clock.active!;}}:kickoff?{kickoff}:{}),onTurnEnd:scorer=>{this.#clock.finish(scorer??undefined);return this.#clock.active;}});
+   if(!bonus)this.#clock.beginDrive(receiver);this.#drive=d;this.#prepared=false;
    return d;
  }
  finishFixture():void{if(this.#clock.phase!=='finished')throw new Error('Match non terminé');this.#collect();}
