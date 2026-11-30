@@ -52,6 +52,16 @@ try{
    await page.locator('#run').click();await page.locator('#results').waitFor({state:'visible',timeout:60000});
    const offlineDownload=page.waitForEvent('download');await page.getByRole('button',{name:'fingerprints.json',exact:true}).click();const offlineFile=await offlineDownload;
    assert.deepEqual(JSON.parse(await readFile(await offlineFile.path(),'utf8')),expected);row.checks.push('rechargement et simulation hors ligne');
+   await page.locator('#tab-campaign').click();
+   assert.match(await page.locator('#campaign-count').innerText(),/8 matchs prévus/);
+   await page.locator('#campaign-run').click();
+   await page.waitForFunction(()=>document.getElementById('campaign-status').textContent.startsWith('Campagne terminée'),{},{timeout:120000});
+   assert.match(await page.locator('#campaign-summary').innerText(),/Réussis : 8 · Échecs : 0 · Manquants : 0/);
+   const campaignDownload=page.waitForEvent('download');await page.locator('#campaign-json').click();const campaignFile=await campaignDownload;
+   const campaign=JSON.parse(await readFile(await campaignFile.path(),'utf8'));assert.equal(campaign.results.length,8);assert.equal(campaign.summary.complete,true);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));row.checks.push('campagne réelle hors ligne et export');
+   await page.evaluate(()=>{document.getElementById('campaign-form').requestSubmit();document.getElementById('campaign-cancel').click();});
+   assert.match(await page.locator('#campaign-status').innerText(),/Campagne annulée/);assert.match(await page.locator('#campaign-summary').innerText(),/Manquants : 8/);row.checks.push('annulation campagne');
    await page.context().setOffline(false);
    assert.deepEqual(row.errors,[]);row.pass=true;
   }catch(e){row.pass=false;row.errors.push(String(e));}finally{await browser?.close();await writeFile(out+'/report.json',JSON.stringify(report,null,2));console.log('BB-LAB-E2E '+JSON.stringify(row));}
