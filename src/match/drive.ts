@@ -392,7 +392,7 @@ export class Drive {
       const at=p.cell;p.status='prone';this.#board.set(p.id,p.side,at,false);this.#log.append('knockdown',{player:p.id,from:at,to:at,cause:'block'});
       const armor1=this.#rng.die(6),armor2=this.#rng.die(6),armor=armor1+armor2;this.#log.append('armor',{player:p.id,die1:armor1,die2:armor2,total:armor});
       if(armor>p.player.profile.av){const injury1=this.#rng.die(6),injury2=this.#rng.die(6),injury=injury1+injury2;p.status=injury<=7?'stunned':injury<=9?'ko':'injured';p.stunnedThisTurn=p.status==='stunned'&&p.side===this.#side;if(p.status==='ko'||p.status==='injured'){this.#board.remove(p.id);p.cell=null;}this.#log.append('injury',{player:p.id,die1:injury1,die2:injury2,total:injury,status:p.status});if(p.status==='injured')this.#log.append('casualty-awarded',{player:p===a?target.id:a.id,victim:p.id,source:'block'});}
-      if(this.#ball.kind='held'&&this.#ball.player===p.id){this.#ball={kind:'loose',cell:at};dropped=at;}
+      if(this.#ball.kind==='held'&&this.#ball.player===p.id){this.#ball={kind:'loose',cell:at};dropped=at;}
     }
     const turnover=result.turnover||carrierLost;
     const continues=this.#active.action==='blitz'&&!turnover;
