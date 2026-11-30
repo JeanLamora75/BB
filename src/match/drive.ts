@@ -154,9 +154,10 @@ export class Drive {
     this.#ball={kind:'held',player:p.id};this.#log.append('pickup',{player:p.id,cell:destination});
   }
   #touchdown():void{
-    if(this.bonusActive)return;
+    if(this.bonusActive||this.landingActive||this.#scorer!==null)return;
     if(this.#ball.kind!=='held')return;
     const p=this.#player(this.#ball.player);
+    if(p.side===this.#side&&(this.#active!==null||this.#foulPending!==null))return;
     if(p.cell!==null&&p.status==='standing'&&coords(p.cell)[0]===(this.#physical(p.side)===0?25:0)){
       this.#scorer=p.side;this.#active=null;this.#log.append('touchdown',{side:p.side,player:p.id});if(this.#onTurnEnd){this.#onTurnEnd(p.side);this.#closed=true;}
     }
@@ -207,7 +208,7 @@ export class Drive {
       if(this.#ball.kind==='held'&&this.#ball.player===p.id){this.#ball={kind:'loose',cell:q.destination};this.#bounce(q.destination);}
       else if(!this.bonusActive&&this.#ball.kind==='loose'&&this.#ball.cell===q.destination)this.#bounce(q.destination);
     }
-    this.#log.append('turnover',{side:this.#side,cause:q.check});
+    this.#log.append('turnover',{side:this.#side,cause:q.check});if(!this.#pending&&this.#unresolvedBall===null)this.#touchdown();
   }
   #caught(p:Dynamic,dest:number):void{
     this.#ball={kind:'held',player:p.id};this.#log.append('catch',{player:p.id,cell:dest});this.#ballSteps=0;if(this.landingActive)this.#resumeAfterLanding();else this.#touchdown();
@@ -307,23 +308,23 @@ export class Drive {
       this.#log.append('foul-injury',{player:b.id,die1:i,die2:j,total:injury,status:b.status});
     }
     this.#active=null;this.#log.append('action-end',{player:a.id});
-    if(caught){this.#foulPending=a.id;this.#log.append('foul-detected',{player:a.id});}
+    if(caught){this.#foulPending=a.id;this.#log.append('foul-detected',{player:a.id});}else this.#touchdown();
   }
   resolveEjection(useBribe:boolean):void{
     const id=this.#foulPending;if(id===null)throw new Error('Aucune expulsion en attente');
     const p=this.#player(id);
     if(useBribe&&this.#bribes[p.side]===0)throw new Error('Aucun pot-de-vin');
-    if(useBribe){this.#bribes[p.side]--;const roll=this.#rng.die(6);this.#log.append('bribe-roll',{player:id,roll});if(roll>=2){this.#foulPending=null;return;}}
+    if(useBribe){this.#bribes[p.side]--;const roll=this.#rng.die(6);this.#log.append('bribe-roll',{player:id,roll});if(roll>=2){this.#foulPending=null;this.#touchdown();return;}}
     this.#foulPending=null;const at=p.cell!;this.#board.remove(id);p.cell=null;p.status='ejected';this.#turnover=true;
     this.#log.append('ejection',{player:id});if(this.#ball.kind==='held'&&this.#ball.player===id){this.#ball={kind:'loose',cell:at};this.#bounce(at);}
-    this.#log.append('turnover',{side:this.#side,cause:'foul'});
+    this.#log.append('turnover',{side:this.#side,cause:'foul'});this.#touchdown();
   }
   finishAction():void{
     const p=this.#acting();
     // These declarations are tracked, but their effects are not implemented.
     if(this.#active!.action!=='move'&&this.#active!.action!=='blitz'&&this.#active!.action!=='foul')throw new Error('Résolution de cette action non implémentée');
     this.#log.append('action-end',{player:p.id});this.#active=null;
-    if(this.#ball.kind==='held'){const carrier=this.#player(this.#ball.player);if(carrier.cell!==null&&carrier.status==='standing'&&carrier.side===this.#side&&coords(carrier.cell)[0]===(this.#physical(carrier.side)===0?25:0)){this.#scorer=carrier.side;this.#log.append('touchdown',{side:carrier.side,player:carrier.id});}}
+    this.#touchdown();
   }
   endTurn():void{
     if(this.#closed||this.landingActive||this.#foulPending!==null||this.#blockPending||this.#pending||this.#unresolvedBall!==null||this.#scorer!==null)throw new Error('Résolution réglementaire en attente ou drive terminé');if(this.#active)throw new Error('Activation encore ouverte');
