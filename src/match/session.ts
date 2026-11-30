@@ -19,9 +19,11 @@ export class MatchSession {
  #bribes:[number,number]=[0,0];
  constructor(teams:readonly [Team,Team],seed:number,firstReceiver:Side){
    this.#teams=teams;this.#rng=Rng.fromSeed(seed,0);this.#clock=new TurnClock(firstReceiver);
-   const crowd:[number,number]=[this.#rng.die(6)+this.#rng.die(6),this.#rng.die(6)+this.#rng.die(6)];
+   const dice=[this.#rng.die(6),this.#rng.die(6),this.#rng.die(6),this.#rng.die(6)] as const;
+   const crowd:[number,number]=[dice[0]+dice[1],dice[2]+dice[3]];
+   this.#log.append('crowd-roll',{side:0,die1:dice[0],die2:dice[1]});this.#log.append('crowd-roll',{side:1,die1:dice[2],die2:dice[3]});
    this.#fame=[fame(crowd[0],crowd[1]),fame(crowd[1],crowd[0])];
-   this.#weather=weather(this.#rng.die(6)+this.#rng.die(6));
+   const w1=this.#rng.die(6),w2=this.#rng.die(6);this.#weather=weather(w1+w2);this.#log.append('weather-roll',{die1:w1,die2:w2});
    this.#log.append('match-start',{crowd0:crowd[0],crowd1:crowd[1],weather:this.#weather});
  }
  get phase(){return this.#kick?'kick-event':this.#drive?.bonusActive?'bonus':this.#drive?.landingActive?'landing':this.#clock.phase;} get half(){return this.#clock.half;}
@@ -29,7 +31,7 @@ export class MatchSession {
  get receiver(){return this.#clock.receiver;}get weather(){return this.#drive?this.#drive.weather:this.#weather;}get fame(){return [...this.#fame];}
  get bribes(){return this.#drive?this.#drive.bribes:[...this.#bribes];}
  get drive(){return this.#drive;}get rerolls(){return this.#drive?this.#drive.rerolls:[...this.#rerolls];}
- events(){return this.#log.snapshot();}
+ events(){const prior=this.#log.snapshot();return Object.freeze([...prior,...(this.#drive?.events()??[]).map((e,i)=>Object.freeze({...e,seq:prior.length+i}))]);}
  #collect():void{
    if(!this.#drive)return;
    const cp=this.#drive.checkpoint();
@@ -89,12 +91,15 @@ export class MatchSession {
    const [x,y]=coords(target);if((x<13)!==(physical===0))throw new Error('Cible hors moitié');
    const rng=new Rng(this.#rng.state()),direction=rng.uniform(8),distance=rng.die(6),[dx,dy]=DIR[direction]!;
    let a=x+dx*distance,b=y+dy*distance;
-   const sum=rng.die(6)+rng.die(6);
-   const effect=resolveKickEffect(sum,{fame:this.#fame,onPitch:[setup[0].map(p=>p.id),setup[1].map(p=>p.id)],assistants:[0,0],cheerleaders:[0,0],receivingTurns:this.turns[receiver]},rng);
-   if(effect.kind==='weather'&&effect.gust){const [gx,gy]=DIR[rng.uniform(8)]!;a+=gx;b+=gy;}
+   const die1=rng.die(6),die2=rng.die(6),sum=die1+die2;
+   const draws:{kind:string;bound:number;value:number}[]=[];
+   const recorded={die:(n:number)=>{const value=rng.die(n);draws.push({kind:'die',bound:n,value});return value;},uniform:(n:number)=>{const value=rng.uniform(n);draws.push({kind:'uniform',bound:n,value});return value;}};
+   const effect=resolveKickEffect(sum,{fame:this.#fame,onPitch:[setup[0].map(p=>p.id),setup[1].map(p=>p.id)],assistants:[0,0],cheerleaders:[0,0],receivingTurns:this.turns[receiver]},recorded);
+   if(effect.kind==='weather'&&effect.gust){const [gx,gy]=DIR[recorded.uniform(8)]!;a+=gx;b+=gy;}
    const landing=a>=0&&a<26&&b>=0&&b<15&&(a<13)===(physical===0)?cell(a,b):null;
    this.#kick={setup:setup.map(side=>side.map(p=>({...p}))) as unknown as Setup,target,landing,effect,sum,rngState:rng.state()};
-   this.#log.append('kickoff-draw',{target,direction,distance,sum,landing});
+   this.#log.append('kickoff-draw',{target,direction,distance,die1,die2,sum,landing});
+   for(const draw of draws)this.#log.append('kickoff-random',{event:sum,...draw});
  }
  resolveKickoff(decision:{placements?:readonly Placement[];highKickId?:number}={}):Drive|null{
    const k=this.#kick;if(!k)throw new Error('Aucun engagement tiré');

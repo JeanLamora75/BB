@@ -85,3 +85,6 @@ E56 : CI af24b450f98243254577b0c875ca8da57ee0943a, run 46368854446 success (F8-A
 
 ## Addendum F8-C
 CI F8-B 46369117313 success sur c157191. AUDIT-04/07 : trois tests dédiés à la durée du stun et au redressement (coût 3, zones, interdictions). AUDIT-05 : scénario dynamique chaîne secondaire avant primaire, poursuite avant armure. Aucun changement moteur, ordre fin de chaîne/rebond/chutes multiples restant à auditer ; ne pas prétendre couvrir toutes interactions. Nouveaux tests NON EXECUTE au dépôt, CI à vérifier. Pas de nouvelle lecture PDF.
+
+## Addendum F8-D
+E60 : CI F8-C 46369382139 success sur 8132eeb. AUDIT-06 : test de touchdown par déplacement réel et reprise dans MatchSession. AUDIT-09 : dés individuels public/météo/engagement, tirages supplémentaires événement et rafale, armure/blessure/public, direction rebond engagement ; journal session inclut drive actif sans duplication, séquences stables. Trois nouveaux tests, NON EXECUTE à publication. Qualification exhaustive du replay et journal des futures passes L04/L06 encore ouverte. Pas de nouvelle lecture PDF ni test local.

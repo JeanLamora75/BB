@@ -1,0 +1,2 @@
+# F8-D — Continuité et journal
+CI F8-C 46369382139 success, 143 tests. AUDIT-06 : test de déplacement réel jusqu'au touchdown, reprise et conservation du score/compteurs. AUDIT-09 : journal live séquentiel sans duplication, dés individuels public, météo, engagement, tirages des effets, armure, blessure, foule, direction rebond. Trois nouveaux tests. Pas de test local ni CI nouvelle exécutée à publication ; validation exhaustive du journal/replay ultérieure. Aucun uv. Adaptation manuelle.

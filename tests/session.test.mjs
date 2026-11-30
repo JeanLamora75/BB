@@ -96,3 +96,28 @@ test('last turn touchdown closes half without creating a ninth turn',()=>{
  assert.equal(c.phase,'half-time');assert.deepEqual(c.score,[0,1]);assert.deepEqual(c.turns,[8,8]);
  assert.throws(()=>c.beginDrive(0));c.secondHalf();assert.deepEqual(c.turns,[0,0]);assert.deepEqual(c.score,[0,1]);assert.equal(c.receiver,1);
 });
+
+test('actual touchdown triggers new engagement and keeps a single ordered journal',()=>{
+ let verified=false;
+ for(let seed=0;seed<2000&&!verified;seed++){
+  const m=new MatchSession([TEAMS[0],TEAMS[0]],seed,0);if(m.weather!=='nice')continue;
+  const d=m.startNormalFixture(setup(m.prepare(),1),cell(7,7));
+  // Run around the formation on the bottom flank, with ordinary turn limits.
+  const route=[[7,7],[7,8],[7,9],[7,10],[8,11],[9,12],[10,13],[11,13],[12,13],[13,13],[14,13],[15,13],[16,13],[17,13],[18,13],[19,13],[20,13],[21,13],[22,13],[23,13],[24,13],[25,13]];
+  let i=0,failed=false;
+  while(i<route.length&&!failed){
+   d.begin(8,'move');
+   for(let n=0;n<8&&i<route.length;n++,i++){d.step(cell(...route[i]));if(d.pending){failed=true;break;}}
+   if(failed)break;
+   d.finishAction();if(i<route.length){d.endTurn();d.endTurn();}
+  }
+  if(failed)continue;
+  assert.equal(d.closed,true);assert.deepEqual(m.score,[1,0]);assert.equal(m.receiver,1);assert.equal(m.phase,'setup');
+  const before=m.events();assert.equal(before.filter(e=>e.type==='touchdown').length,1);
+  const a=m.prepare();assert.deepEqual(m.events().slice(0,before.length),before);
+  const next=m.startNormalFixture(setup(a,1),cell(18,7));assert.equal(next.side,1);assert.deepEqual(m.score,[1,0]);assert.deepEqual(m.turns,[3,3]);assert.equal(m.events().filter(e=>e.type==='touchdown').length,1);
+  assert.ok(m.events().every((e,i)=>e.seq===i));verified=true;
+ }assert.ok(verified);
+});
+test('initial crowd and weather dice individually recorded',()=>{const m=new MatchSession([TEAMS[0],TEAMS[0]],42,0),e=m.events();assert.equal(e.filter(x=>x.type==='crowd-roll').length,2);assert.equal(e.filter(x=>x.type==='weather-roll').length,1);for(const x of e.filter(x=>['crowd-roll','weather-roll'].includes(x.type)))for(const k of ['die1','die2'])assert.ok(x.data[k]>=1&&x.data[k]<=6);});
+test('kickoff draw records individual event dice and all extra random draws',()=>{for(let seed=0;seed<100;seed++){const m=new MatchSession([TEAMS[0],TEAMS[0]],seed,0);m.drawKickoff(setup(m.prepare(),1),cell(7,7));const e=m.events(),k=e.find(x=>x.type==='kickoff-draw');assert.equal(k.data.die1+k.data.die2,k.data.sum);for(const x of e.filter(x=>x.type==='kickoff-random'))assert.ok(x.data.kind==='die'?x.data.value>=1&&x.data.value<=x.data.bound:x.data.value>=0&&x.data.value<x.data.bound);}});

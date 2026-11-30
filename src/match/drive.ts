@@ -201,13 +201,13 @@ export class Drive {
       p.cell=q.destination;p.spent++;p.status='prone';
       this.#board.set(p.id,p.side,q.destination,false);
       this.#log.append('knockdown',{player:p.id,from,to:q.destination,cause:q.check});
-      const armor=this.#rng.die(6)+this.#rng.die(6);
-      this.#log.append('armor',{player:p.id,total:armor});
+      const armor1=this.#rng.die(6),armor2=this.#rng.die(6),armor=armor1+armor2;
+      this.#log.append('armor',{player:p.id,die1:armor1,die2:armor2,total:armor});
       if(armor>p.player.profile.av){
-        const injury=this.#rng.die(6)+this.#rng.die(6);
+        const injury1=this.#rng.die(6),injury2=this.#rng.die(6),injury=injury1+injury2;
         p.status=injury<=7?'stunned':injury<=9?'ko':'injured';
         p.stunnedThisTurn=p.status==='stunned';
-        this.#log.append('injury',{player:p.id,total:injury,status:p.status});
+        this.#log.append('injury',{player:p.id,die1:injury1,die2:injury2,total:injury,status:p.status});
         if(p.status==='ko'||p.status==='injured'){this.#board.remove(p.id);p.cell=null;}
       }
       if(this.#ball.kind==='held'&&this.#ball.player===p.id){this.#ball={kind:'loose',cell:q.destination};this.#bounce(q.destination);}
@@ -279,15 +279,15 @@ export class Drive {
     if(plan){
       for(const step of plan.steps){
         const p=this.#player(step.id);
-        if(step.to===null){if(this.#ball.kind==='held'&&this.#ball.player===p.id){const [x,y]=coords(step.from);crowdExit=[step.exit!.x-x,step.exit!.y-y];dropped=step.from;carrierLost=p.side===this.#side;this.#ball={kind:'loose',cell:step.from};}this.#board.remove(p.id);p.cell=null;const total=this.#rng.die(6)+this.#rng.die(6);p.status=total<=7?'reserve':total<=9?'ko':'injured';this.#log.append('crowd-injury',{player:p.id,total,status:p.status});}
+        if(step.to===null){if(this.#ball.kind==='held'&&this.#ball.player===p.id){const [x,y]=coords(step.from);crowdExit=[step.exit!.x-x,step.exit!.y-y];dropped=step.from;carrierLost=p.side===this.#side;this.#ball={kind:'loose',cell:step.from};}this.#board.remove(p.id);p.cell=null;const die1=this.#rng.die(6),die2=this.#rng.die(6),total=die1+die2;p.status=total<=7?'reserve':total<=9?'ko':'injured';this.#log.append('crowd-injury',{player:p.id,die1,die2,total,status:p.status});}
         else {p.cell=step.to;this.#board.set(p.id,p.side,step.to,p.status==='standing');this.#log.append('push',{player:p.id,from:step.from,to:step.to});}
       }
       if(plan.follow){a.cell=plan.follow.to!;this.#board.set(a.id,a.side,a.cell,true);this.#log.append('follow',{player:a.id,to:a.cell});}
     }
     for(const p of [a,target])if((p===a?result.attackerDown:result.defenderDown)&&p.cell!==null){
       const at=p.cell;p.status='prone';this.#board.set(p.id,p.side,at,false);this.#log.append('knockdown',{player:p.id,from:at,to:at,cause:'block'});
-      const armor=this.#rng.die(6)+this.#rng.die(6);this.#log.append('armor',{player:p.id,total:armor});
-      if(armor>p.player.profile.av){const injury=this.#rng.die(6)+this.#rng.die(6);p.status=injury<=7?'stunned':injury<=9?'ko':'injured';p.stunnedThisTurn=p.status==='stunned'&&p.side===this.#side;if(p.status==='ko'||p.status==='injured'){this.#board.remove(p.id);p.cell=null;}this.#log.append('injury',{player:p.id,total:injury,status:p.status});}
+      const armor1=this.#rng.die(6),armor2=this.#rng.die(6),armor=armor1+armor2;this.#log.append('armor',{player:p.id,die1:armor1,die2:armor2,total:armor});
+      if(armor>p.player.profile.av){const injury1=this.#rng.die(6),injury2=this.#rng.die(6),injury=injury1+injury2;p.status=injury<=7?'stunned':injury<=9?'ko':'injured';p.stunnedThisTurn=p.status==='stunned'&&p.side===this.#side;if(p.status==='ko'||p.status==='injured'){this.#board.remove(p.id);p.cell=null;}this.#log.append('injury',{player:p.id,die1:injury1,die2:injury2,total:injury,status:p.status});}
       if(this.#ball.kind==='held'&&this.#ball.player===p.id){this.#ball={kind:'loose',cell:at};dropped=at;}
     }
     const turnover=result.turnover||carrierLost;
@@ -369,8 +369,9 @@ export class Drive {
   }
   #kickBounce(at:number):void{
     for(let i=0;i<1024;i++){
-      const dest=kickoffBounce(this.#physical(this.#landingReceiver!),at,this.#rng);
-      this.#log.append('kickoff-bounce',{from:at,to:dest});
+      let direction=-1;
+      const dest=kickoffBounce(this.#physical(this.#landingReceiver!),at,{uniform:n=>{direction=this.#rng.uniform(n);return direction;},die:n=>this.#rng.die(n)});
+      this.#log.append('kickoff-bounce',{from:at,to:dest,direction});
       if(dest===null){this.#touchback();return;}
       this.#ball={kind:'loose',cell:dest};
       const id=this.#board.occupant(dest);
