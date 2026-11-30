@@ -18,6 +18,10 @@ export class MatchSession {
  #observer:((operation:string,state:unknown,eventCount:number)=>void)|undefined;
  observeDrive(observer:(operation:string,state:unknown,eventCount:number)=>void):void{this.#observer=observer;}
  #observeDrive(operation:string,state:unknown,count:number):void{this.#observer?.(operation,state,this.#log.snapshot().length+count);}
+ #sessionObserver:((operation:string)=>void)|undefined;
+ observeSession(observer:(operation:string)=>void):void{this.#sessionObserver=observer;}
+ #traceSession(operation:string):void{this.#sessionObserver?.(operation);}
+ get unavailable(){return this.#unavailable.map(p=>({...p}));}
  #kick:KickDraw|null=null;
  #bribes:[number,number]=[0,0];
  constructor(teams:readonly [Team,Team],seed:number,firstReceiver:Side){
@@ -42,13 +46,12 @@ export class MatchSession {
    this.#rng=new Rng(cp.rngState);this.#rerolls=cp.rerolls;this.#bribes=cp.bribes;this.#weather=cp.weather;
    for(const e of this.#drive.events())this.#log.append(e.type,{...e.data});
    this.#unavailable=cp.players.filter(p=>p.status==='ko'||p.status==='injured'||p.status==='ejected').map(p=>({id:p.id,status:p.status as 'ko'|'injured'|'ejected'}));
+   this.#drive=null;this.#traceSession('drive-collected');
    if(this.#clock.phase!=='finished'){
      const result=recoveryAtRestart(this.#unavailable.filter(p=>p.status==='ko').map(p=>p.id),cp.players.filter(p=>p.cell!==null).map(p=>p.id),this.#weather,this.#rng);
-     for(const h of result.heat)this.#log.append('heat-roll',{player:h.id,roll:h.roll});
-     this.#unavailable.push(...result.unavailable.map(id=>({id,status:'heat' as const})));
+     for(const h of result.heat){this.#log.append('heat-roll',{player:h.id,roll:h.roll});if(result.unavailable.includes(h.id))this.#unavailable.push({id:h.id,status:'heat'});this.#traceSession('heat-resolved');}
      const returned=new Set(result.returned);
-     for(const k of result.recovery)this.#log.append('ko-roll',{player:k.id,roll:k.roll});
-     this.#unavailable=this.#unavailable.filter(p=>p.status!=='ko'||!returned.has(p.id));
+     for(const k of result.recovery){this.#log.append('ko-roll',{player:k.id,roll:k.roll});if(returned.has(k.id))this.#unavailable=this.#unavailable.filter(p=>p.id!==k.id||p.status!=='ko');this.#traceSession('ko-resolved');}
    }
    this.#drive=null;
  }
@@ -56,7 +59,7 @@ export class MatchSession {
    if(this.#drive&&!this.#drive.closed)throw new Error('Drive actif');
    if(this.#prepared)throw new Error('Placement déjà préparé');
    this.#collect();
-   if(this.#clock.phase==='half-time'){this.#clock.secondHalf();this.#rerolls=[3,3];this.#log.append('half-start',{half:2});}
+   if(this.#clock.phase==='half-time'){this.#clock.secondHalf();this.#rerolls=[3,3];this.#log.append('half-start',{half:2});this.#traceSession('half-clock-committed');}
    if(this.#clock.phase!=='setup')throw new Error('Match terminé');
    this.#prepared=true;
    return this.available();
@@ -84,7 +87,7 @@ export class MatchSession {
    const bonus=kickoff?.kind==='blitz';
    const first=bonus?other(receiver):this.#clock.turns[receiver]<8?receiver:other(receiver);
    const d=new Drive({observe:(operation,state,count)=>this.#observeDrive(operation,state,count),teams:this.#teams,first,seed:0,rngState:this.#rng.state(),weather:this.#weather,reversed:this.#clock.half===2,setup,ballCell,unavailable:this.#unavailable,rerolls:this.#rerolls,bribes:this.#bribes,...(bonus?{bonusReceiver:receiver,onBonusEnd:()=>{this.#clock.beginDrive(receiver);return this.#clock.active!;}}:kickoff?{kickoff}:{}),onTurnEnd:scorer=>{this.#clock.finish(scorer??undefined);return this.#clock.active;}});
-   if(!bonus)this.#clock.beginDrive(receiver);this.#drive=d;this.#prepared=false;
+   if(!bonus)this.#clock.beginDrive(receiver);this.#drive=d;this.#prepared=false;this.#traceSession('fixture-clock-committed');
    return d;
  }
  get kickoffPending(){return this.#kick?{sum:this.#kick.sum,target:this.#kick.target,landing:this.#kick.landing,effect:JSON.parse(JSON.stringify(this.#kick.effect)) as KickEffect}:null;}
@@ -113,7 +116,7 @@ export class MatchSession {
    if(decision.highKickId!==undefined&&e.kind!=='high-kick')throw new Error('Chandelle non applicable');
    if(e.kind==='riot'){
      const before=this.turns;this.#clock.riot(e.roll||undefined);
-     this.#log.append('riot',{roll:e.roll,before0:before[0],before1:before[1],after0:this.turns[0],after1:this.turns[1]});
+     this.#log.append('riot',{roll:e.roll,before0:before[0],before1:before[1],after0:this.turns[0],after1:this.turns[1]});this.#traceSession('riot-clock-committed');
      if(this.turns.every(n=>n===8)){this.#rng=new Rng(k.rngState);this.#kick=null;this.#prepared=false;return null;}
    }
    if(e.kind==='perfect-defence')setup=perfectDefence(setup,kicker,other(physical),decision.placements??setup[kicker]);
