@@ -23,12 +23,14 @@ export function settleLanding(d:Drive):void{
 }
 export type MatchTurnDiagnostic=TurnDiagnostic & {readonly half:number;readonly step:number;readonly turnCounters:readonly number[]};
 export class MatchDiagnosticError extends Error {
- constructor(message:string,readonly diagnostics:readonly MatchTurnDiagnostic[]){super(message);this.name='MatchDiagnosticError';}
+ constructor(message:string,readonly diagnostics:readonly MatchTurnDiagnostic[],readonly phase:string,readonly step:number){super(message);this.name='MatchDiagnosticError';}
 }
 export type MatchDiagnostic={score:readonly number[];turns:readonly number[];steps:number;expanded:number;events:ReturnType<MatchSession['events']>;statistics:ReturnType<typeof teamStats>;aiDiagnostics:readonly MatchTurnDiagnostic[]};
 export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,Level],seed:number,receiver:Side):MatchDiagnostic{
  const s=new MatchSession(teams,seed,receiver);let expanded=0;const aiDiagnostics:MatchTurnDiagnostic[]=[];
  for(let steps=1;steps<=256;steps++){
+  const phase=s.phase;
+  try{
   if(s.phase==='finished'){s.finishFixture();const events=s.events(),score=s.score;return {score,turns:s.turns,steps,expanded,events,statistics:teamStats(events,teams,score),aiDiagnostics};}
   if(s.phase==='setup'||s.phase==='half-time'){
    const available=s.prepare();if(!available[0].length||!available[1].length){s.emptyRestart();continue;}
@@ -48,8 +50,9 @@ export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,
   const half=s.half,turnCounters=s.turns;
   const result=diagnoseTurn(d,levels[d.side]);expanded+=result.expanded;
   aiDiagnostics.push({...result,half,step:steps,turnCounters});
-  if(!result.ended)throw new MatchDiagnosticError('Tour bloqué : '+(result.error??result.reason),aiDiagnostics);
+  if(!result.ended)throw new MatchDiagnosticError('Tour bloqué : '+(result.error??result.reason),aiDiagnostics,phase,steps);
   d.assertConsistent();
+  }catch(e){if(e instanceof MatchDiagnosticError)throw e;throw new MatchDiagnosticError(e instanceof Error?e.message:String(e),aiDiagnostics,phase,steps);}
  }
- throw new MatchDiagnosticError('Limite de sécurité du match dépassée',aiDiagnostics);
+ throw new MatchDiagnosticError('Limite de sécurité du match dépassée',aiDiagnostics,s.phase,256);
 }
