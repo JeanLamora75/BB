@@ -88,3 +88,6 @@ CI F8-B 46369117313 success sur c157191. AUDIT-04/07 : trois tests dédiés à l
 
 ## Addendum F8-D
 E60 : CI F8-C 46369382139 success sur 8132eeb. AUDIT-06 : test de touchdown par déplacement réel et reprise dans MatchSession. AUDIT-09 : dés individuels public/météo/engagement, tirages supplémentaires événement et rafale, armure/blessure/public, direction rebond engagement ; journal session inclut drive actif sans duplication, séquences stables. Trois nouveaux tests, NON EXECUTE à publication. Qualification exhaustive du replay et journal des futures passes L04/L06 encore ouverte. Pas de nouvelle lecture PDF ni test local.
+
+## Addendum F8-E — verrouillage des dépendances
+E62 : CI F8-D 46369639029 sur 2e0c7bf, logs consultés, 146 tests, 146 pass, 0 fail. AUDIT-06 : scénario de reprise après TD passant ; AUDIT-09 : nouveaux tests du journal passants (replay complet reste L06). AUDIT-10 : archive réelle generated-lockfile ID 15353468588 téléchargée et extraite ; SHA256 archive a81cf911afdc3126ea00f1946ad7cbb7aee4074cc485b88b8aef5290410f678a identique au digest GitHub. Contenu pnpm-lock.yaml repris, CI install --frozen-lockfile et contrôle absence de diff du verrou. Nouvelle CI NON EXECUTE à publication. G0 reste incomplet (lint et validation frozen à confirmer). Pas de nouveau test métier. Qualification F8-F restante.
