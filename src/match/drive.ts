@@ -199,11 +199,11 @@ export class Drive {
   #caught(p:Dynamic,dest:number):void{
     this.#ball={kind:'held',player:p.id};this.#log.append('catch',{player:p.id,cell:dest});this.#ballSteps=0;this.#touchdown();
   }
-  #bounce(origin:number):void{
+  #bounce(origin:number,exit?:readonly [number,number]):void{
     let start=origin;
     while(true){
       if(++this.#ballSteps>1024)throw new Error('Résolution du ballon non terminée : scénario invalide');
-      const flight=ballFlight(start,this.#rng);
+      const flight=ballFlight(start,this.#rng,exit);exit=undefined;
       for(const e of flight.events)this.#log.append(e.type,e.data);
       if(flight.kind==='corner'){this.#ball={kind:'loose',cell:flight.cell};this.#unresolvedBall=flight.cell;return;}
       const dest=flight.cell;
@@ -253,29 +253,30 @@ export class Drive {
     const players=[...this.#players.values()].flatMap(p=>p.cell===null?[]:[{id:p.id,side:p.side,cell:p.cell,standing:p.status==='standing'}]);
     const plan=result.push?planPush(players,a.id,target.id,choices,follow,this.#ball.kind==='loose'?this.#ball.cell:null,this.#ball.kind==='held'?this.#ball.player:null):null;
     if(!plan&&(choices.length||follow))throw new Error('Poussée non autorisée');
-    // Complex ball interactions must wait for the shared continuation resolver.
-    if(plan&&(plan.crowdBall.length||plan.bounce.length))throw new Error('Poussée avec ballon libre ou sortie du porteur non intégrée');
+    let crowdExit:readonly [number,number]|undefined;
+    let dropped:number|null=plan?.bounce[0]??null;
+    let carrierLost=false;
     this.#blockPending=null;this.#log.append('block-selected',{attacker:a.id,defender:target.id,face});
     if(plan){
       for(const step of plan.steps){
         const p=this.#player(step.id);
-        if(step.to===null){this.#board.remove(p.id);p.cell=null;const total=this.#rng.die(6)+this.#rng.die(6);p.status=total<=7?'reserve':total<=9?'ko':'injured';this.#log.append('crowd-injury',{player:p.id,total,status:p.status});}
+        if(step.to===null){if(this.#ball.kind==='held'&&this.#ball.player===p.id){const [x,y]=coords(step.from);crowdExit=[step.exit!.x-x,step.exit!.y-y];dropped=step.from;carrierLost=p.side===this.#side;this.#ball={kind:'loose',cell:step.from};}this.#board.remove(p.id);p.cell=null;const total=this.#rng.die(6)+this.#rng.die(6);p.status=total<=7?'reserve':total<=9?'ko':'injured';this.#log.append('crowd-injury',{player:p.id,total,status:p.status});}
         else {p.cell=step.to;this.#board.set(p.id,p.side,step.to,p.status==='standing');this.#log.append('push',{player:p.id,from:step.from,to:step.to});}
       }
       if(plan.follow){a.cell=plan.follow.to!;this.#board.set(a.id,a.side,a.cell,true);this.#log.append('follow',{player:a.id,to:a.cell});}
     }
-    let dropped:number|null=null;
     for(const p of [a,target])if((p===a?result.attackerDown:result.defenderDown)&&p.cell!==null){
       const at=p.cell;p.status='prone';this.#board.set(p.id,p.side,at,false);this.#log.append('knockdown',{player:p.id,from:at,to:at,cause:'block'});
       const armor=this.#rng.die(6)+this.#rng.die(6);this.#log.append('armor',{player:p.id,total:armor});
       if(armor>p.player.profile.av){const injury=this.#rng.die(6)+this.#rng.die(6);p.status=injury<=7?'stunned':injury<=9?'ko':'injured';p.stunnedThisTurn=p.status==='stunned'&&p.side===this.#side;if(p.status==='ko'||p.status==='injured'){this.#board.remove(p.id);p.cell=null;}this.#log.append('injury',{player:p.id,total:injury,status:p.status});}
       if(this.#ball.kind==='held'&&this.#ball.player===p.id){this.#ball={kind:'loose',cell:at};dropped=at;}
     }
-    const continues=this.#active.action==='blitz'&&!result.turnover;
+    const turnover=result.turnover||carrierLost;
+    const continues=this.#active.action==='blitz'&&!turnover;
     if(!continues){this.#active=null;this.#log.append('action-end',{player:a.id});}
-    this.#turnover=result.turnover;
-    if(dropped!==null)this.#bounce(dropped);else this.#touchdown();
-    if(result.turnover)this.#log.append('turnover',{side:this.#side,cause:'block'});
+    this.#turnover=turnover;
+    if(dropped!==null)this.#bounce(dropped,crowdExit);else this.#touchdown();
+    if(turnover)this.#log.append('turnover',{side:this.#side,cause:'block'});
   }
   get foulPending():number|null{return this.#foulPending;}
   foul(target:number):void{

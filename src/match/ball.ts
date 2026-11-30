@@ -10,11 +10,12 @@ export function catchThreshold(ag:number,zones:number,w:Weather):number{
   return required;
 }
 // Resolve trajectory only; the caller handles occupancy and subsequent bounces.
-export function ballFlight(origin:number,rng:Pick<Rng,'die'|'uniform'>):Flight{
+export function ballFlight(origin:number,rng:Pick<Rng,'die'|'uniform'>,exit?:readonly [number,number]):Flight{
   let [x,y]=coords(origin);
   const events:FlightEvent[]=[];
-  const direction=rng.uniform(8),[dx,dy]=DIR[direction]!;
-  events.push({type:'bounce-roll',data:{from:origin,direction}});
+  const direction=exit?null:rng.uniform(8),[dx,dy]=exit??DIR[direction!]!;
+  if(exit){if(inside(x+dx,y+dy)||!Number.isInteger(dx)||!Number.isInteger(dy)||Math.abs(dx)>1||Math.abs(dy)>1)throw new Error('Sortie invalide');events.push({type:'crowd-ball',data:{from:origin,dx,dy}});}
+  else events.push({type:'bounce-roll',data:{from:origin,direction:direction!}});
   let vx:number=dx,vy:number=dy,distance=1;
   for(let count=0;count<1024;count++){
     let exited=false;
