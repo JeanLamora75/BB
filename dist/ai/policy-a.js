@@ -170,15 +170,22 @@ export function playTurn(d, budget, ceiling, choose, onFallback, match) {
             d.endTurn();
             return result(true, 'turnover');
         }
-        let decision = choose(d.tacticalView(), budget);
-        if (decision.kind === 'end') {
-            const view = d.tacticalView();
-            const report = fallback(match ? { ...view, match } : view);
+        const view = d.tacticalView(), context = match ? { ...view, match } : view;
+        let decision = choose(context, budget);
+        // A positive side action must not mask a reasonably safe recovery.
+        // Search all eligible players with the existing bounded rescue allowance.
+        const recoveryNeeded = !view.bonus && view.ball.kind === 'loose' && !(decision.kind === 'move' && decision.path.hasBall && decision.path.success >= .5);
+        if (decision.kind === 'end' || recoveryNeeded) {
+            const report = fallback(context, decision.kind !== 'end');
             fallbackExpanded += report.expanded;
             if (fallbackExpanded > FALLBACK_CONFIG.maxExpanded)
                 throw Error('Plafond secours dépassé');
-            onFallback?.(report);
-            decision = report.decision;
+            if (decision.kind === 'end' || report.decision.kind !== 'end') {
+                onFallback?.(report);
+                decision = report.decision;
+            }
+            else
+                onFallback?.({ ...report, decision });
         }
         if (decision.kind === 'end') {
             d.endTurn();

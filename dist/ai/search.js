@@ -67,15 +67,18 @@ export function playTurnLevel(d, level, budget = new SearchBudget(AI_CONFIG[leve
 export function diagnoseTurn(d, level, budget = new SearchBudget(AI_CONFIG[level].budget), match) {
     const side = d.side, bonus = d.bonusActive, budgetBefore = budget.used;
     const decisions = [];
+    let currentView;
     let result = null, error = null, fallbackExpanded = 0, fallbackDecisions = 0;
     const fallbackExamined = new Set();
     try {
         result = playTurn(d, budget, AI_CONFIG[level].budget, (v, b) => {
+            currentView = v;
             const remainingBefore = b.remaining, report = search(level, match ? { ...v, match } : v, b), decision = report.decision;
             decisions.push({ selected: decision.kind,
                 player: decision.kind === 'end' ? null : 'path' in decision ? decision.path.player : decision.player,
                 target: 'target' in decision ? decision.target : null,
                 destination: 'path' in decision ? decision.path.destination : null,
+                ballBefore: v.ball, origin: decision.kind === 'end' ? null : v.players.find(p => p.id === ('path' in decision ? decision.path.player : decision.player))?.cell ?? null,
                 value: report.value, hypotheticalSequence: report.sequence.map(x => x.kind),
                 expanded: report.expanded, depthReached: report.depthReached, projections: report.projections,
                 remainingBefore, remainingAfter: b.remaining, budgetStop: false });
@@ -86,7 +89,7 @@ export function diagnoseTurn(d, level, budget = new SearchBudget(AI_CONFIG[level
             for (const id of report.examined)
                 fallbackExamined.add(id);
             const d = report.decision, last = decisions[decisions.length - 1];
-            decisions[decisions.length - 1] = { ...last, selected: d.kind, player: d.kind === 'end' ? null : 'path' in d ? d.path.player : d.player, target: 'target' in d ? d.target : null, destination: 'path' in d ? d.path.destination : null, value: d.value, fallback: { selected: d.kind, player: d.kind === 'end' ? null : 'path' in d ? d.path.player : d.player, destination: 'path' in d ? d.path.destination : null, value: d.value, expanded: report.expanded, examined: report.examined } };
+            decisions[decisions.length - 1] = { ...last, selected: d.kind, player: d.kind === 'end' ? null : 'path' in d ? d.path.player : d.player, target: 'target' in d ? d.target : null, destination: 'path' in d ? d.path.destination : null, origin: d.kind === 'end' ? null : currentView?.players.find(p => p.id === ('path' in d ? d.path.player : d.player))?.cell ?? null, value: d.value, fallback: { selected: d.kind, player: d.kind === 'end' ? null : 'path' in d ? d.path.player : d.player, destination: 'path' in d ? d.path.destination : null, value: d.value, expanded: report.expanded, examined: report.examined } };
         }, match);
     }
     catch (e) {

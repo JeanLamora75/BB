@@ -1,7 +1,7 @@
 import { eligible, findPaths, SearchBudget } from './paths.js';
 import { evaluatePath } from './evaluation.js';
 export const FALLBACK_CONFIG = Object.freeze({ version: 'fallback-v1', perPlayer: 16, maxPlayers: 16, maxDecisions: 32, maxExpanded: 8192 });
-export function fallback(v) {
+export function fallback(v, objectiveOnly = false) {
     const examined = [];
     let expanded = 0;
     let decision = { kind: 'end', value: 0 };
@@ -16,6 +16,8 @@ export function fallback(v) {
         const result = findPaths(v, p.id, local, true);
         expanded += result.expanded;
         for (const path of result.paths) {
+            if (objectiveOnly && (!path.hasBall || v.ball.kind !== 'loose' || path.success < .5))
+                continue;
             const value = evaluatePath(v, path).total;
             if (value > decision.value)
                 decision = { kind: 'move', path, value };

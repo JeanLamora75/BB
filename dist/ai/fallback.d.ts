@@ -12,4 +12,4 @@ export type FallbackReport = {
     expanded: number;
     examined: readonly number[];
 };
-export declare function fallback(v: TacticalView): FallbackReport;
+export declare function fallback(v: TacticalView, objectiveOnly?: boolean): FallbackReport;

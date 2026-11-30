@@ -2,7 +2,7 @@ import { coords } from '../index.js';
 import { supportPosition, carrierSafety, receivingPosition, offensiveUrgency } from './offense.js';
 import { defensiveGain } from './defense.js';
 import { assistGain } from './block-evaluation.js';
-export const EVALUATION_VERSION = 'tactical-v6';
+export const EVALUATION_VERSION = 'tactical-v7';
 export const WEIGHTS = Object.freeze({ touchdown: 1000, recovery: 180, progress: 6, protection: 5, pressure: 7, approach: 3, standing: 8, turnover: 90, movement: .25 });
 const distance = (a, b) => { const [x, y] = coords(a), [u, v] = coords(b); return Math.max(Math.abs(x - u), Math.abs(y - v)); };
 const advance = (at, attackX) => Math.abs(coords(at)[0] - attackX);
@@ -35,7 +35,7 @@ export function evaluatePath(v, p) {
     }
     else if (v.ball.kind === 'loose' && !p.hasBall)
         approach = (distance(from, v.ball.cell) - distance(to, v.ball.cell)) * w.approach;
-    const assist = !p.hasBall && v.ball.kind === 'held' ? assistGain(v, unit.id, to) : 0;
+    const assist = !p.hasBall && v.ball.kind === 'held' ? assistGain(v, unit.id, to) * (ownCarrier && !held?.activated ? 0.5 : 1) : 0;
     const standing = unit.status === 'prone' && p.steps.some(s => s.kind === 'stand') ? w.standing : 0;
     const risk = (1 - p.success) * w.turnover * (p.hasBall ? urgency.risk : 1), movement = Math.max(0, p.spent - (v.activation ? unit.spent : 0)) * w.movement;
     const total = p.success * (touchdown + recovery + progress + protection + receiving + pressure + coverage + assist + approach + standing) - risk - movement;

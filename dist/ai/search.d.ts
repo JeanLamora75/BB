@@ -23,6 +23,8 @@ export type DecisionDiagnostic = {
     readonly target: number | null;
     readonly destination: number | null;
     readonly value: number;
+    readonly ballBefore?: TacticalView['ball'];
+    readonly origin?: number | null;
     readonly hypotheticalSequence: readonly Decision['kind'][];
     readonly expanded: number;
     readonly depthReached: number;
