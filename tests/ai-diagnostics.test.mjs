@@ -4,7 +4,7 @@ import {cell,TEAMS} from '../dist/index.js';
 import {Drive} from '../dist/match/drive.js';
 import {SearchBudget,AI_CONFIG} from '../dist/ai/paths.js';
 import {diagnoseTurn,playTurnLevel} from '../dist/ai/search.js';
-import {simulateMatch} from '../dist/ai/match.js';
+import {simulateMatch,MatchDiagnosticError} from '../dist/ai/match.js';
 const xy=[[12,5],[12,6],[12,7],[10,0],[10,1],[9,4],[9,5],[9,6],[8,7],[8,8],[8,9]];
 const setup=[xy.map(([x,y],id)=>({id,cell:cell(x,y)})),xy.map(([x,y],id)=>({id:id+16,cell:cell(25-x,y)}))];
 const fixture=(seed=1)=>new Drive({teams:[TEAMS[0],TEAMS[0]],first:0,seed,weather:'nice',setup,ballCell:cell(7,7),onTurnEnd:()=>null});
@@ -37,4 +37,14 @@ test('L06-C match reports actual side, configured level and budget totals',()=>{
  assert.equal(m.expanded,m.aiDiagnostics.reduce((n,t)=>n+t.expanded,0));
  for(const t of m.aiDiagnostics){assert.equal(t.level,'A');assert.ok(t.half===1||t.half===2);assert.equal(t.ended,true);assert.equal(t.error,null);}
  assert.deepEqual(m,simulateMatch([TEAMS[0],TEAMS[1]],['A','A'],17,1));
+});
+
+test('L06-C preserves match context for failures outside the turn executor',()=>{
+ const invalid={...TEAMS[0],players:[]};
+ // Invalid level is a failure before the turn diagnostic can be initialized.
+ assert.throws(()=>simulateMatch([TEAMS[0],TEAMS[1]],['invalid','invalid'],17,1),
+  e=>e instanceof MatchDiagnosticError&&e.step>0&&typeof e.phase==='string'&&Array.isArray(e.diagnostics));
+ // Empty roster support is a clock convention, not a forced exception.
+ const m=simulateMatch([TEAMS[0],invalid],['A','A'],17,1);
+ assert.equal(m.aiDiagnostics.length,0);
 });
