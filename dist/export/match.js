@@ -1,4 +1,5 @@
 import { simulateMatch, MatchDiagnosticError } from '../ai/match.js';
+import { tacticalReport } from '../lab/tactical-report.js';
 import { individualStats } from '../stats/individual.js';
 import { canonicalJson } from './canonical.js';
 export { canonicalJson } from './canonical.js';
@@ -20,8 +21,9 @@ const teamsColumns = ['side', 'teamId', 'score', 'result', 'automaticPoints', 't
 const aiColumns = ['half', 'step', 'side', 'level', 'bonus', 'turnCounters', 'budgetLimit', 'budgetBefore', 'budgetAfter', 'expanded', 'depthReached', 'projections', 'decisions', 'actions', 'ended', 'reason', 'error', 'budgetExhausted', 'budgetStops', 'fallbackExpanded', 'fallbackDecisions', 'fallbackExamined'];
 export function exportMatch(result) {
     const individual = individualStats(result.events, result.replay.metadata.teams);
-    const archive = { schema: 'bb-match-export-v1', status: 'success', replay: result.replay, individual, summary: { score: result.score, turns: result.turns, steps: result.steps, expanded: result.expanded } };
-    return { archive, json: canonicalJson(archive),
+    const tactical = tacticalReport(result);
+    const archive = { tactical, schema: 'bb-match-export-v1', status: 'success', replay: result.replay, individual, summary: { score: result.score, turns: result.turns, steps: result.steps, expanded: result.expanded } };
+    return { archive, json: canonicalJson(archive), tacticalJson: canonicalJson(tactical),
         playersCsv: csvTable(playersColumns, individual.players.map(p => playersColumns.map(k => p[k]))),
         teamsCsv: csvTable(teamsColumns, result.statistics.teams.map(p => teamsColumns.map(k => p[k]))),
         aiCsv: csvTable(aiColumns, result.aiDiagnostics.map(p => aiColumns.map(k => p[k]))),
