@@ -19,7 +19,7 @@ export class MatchSession {
    this.#weather=weather(this.#rng.die(6)+this.#rng.die(6));
    this.#log.append('match-start',{crowd0:crowd[0],crowd1:crowd[1],weather:this.#weather});
  }
- get phase(){return this.#drive?.bonusActive?'bonus':this.#clock.phase;} get half(){return this.#clock.half;}
+ get phase(){return this.#drive?.bonusActive?'bonus':this.#drive?.landingActive?'landing':this.#clock.phase;} get half(){return this.#clock.half;}
  get score(){return this.#clock.score;} get turns(){return this.#clock.turns;}
  get receiver(){return this.#clock.receiver;}get weather(){return this.#weather;}get fame(){return [...this.#fame];}
  get bribes(){return this.#drive?this.#drive.bribes:[...this.#bribes];}

@@ -9,4 +9,4 @@ test('bribes survive half transition',()=>{const {m,d}=fixture({kind:'bribe',amo
 test('invasion stuns and removes tackle zones',()=>{const {d}=fixture({kind:'invasion',targets:[0],rolls:[{id:0,roll:6}]});assert.equal(d.player(0).status,'stunned');assert.throws(()=>d.begin(0,'move'));d.assertConsistent();});
 test('rock removes injured player',()=>{const {d}=fixture({kind:'rock',targets:[{id:0,injury:[6,6]}],rolls:[1,6]});assert.equal(d.player(0).status,'injured');assert.equal(d.occupant(cell(12,5)),-1);d.assertConsistent();});
 test('weather updates and unresolved gust is rejected',()=>{const {d}=fixture({kind:'weather',weather:'rain',gust:false,rolls:[5,6]});assert.equal(d.weather,'rain');assert.throws(()=>fixture({kind:'weather',weather:'nice',gust:true,rolls:[3,3]}));});
-test('unresolved spatial events cannot silently start a normal turn',()=>{for(const kind of ['perfect-defence','high-kick','quick-snap','blitz','riot'])assert.throws(()=>fixture({kind}));});
+test('unresolved spatial events cannot silently start a normal turn',()=>{for(const kind of ['perfect-defence','high-kick','quick-snap','riot'])assert.throws(()=>fixture({kind}));});
