@@ -4,6 +4,7 @@ import {validateSetup} from '../match/rules.js';
 import type {Placement,Drive} from '../match/drive.js';
 import {playTurnLevel,type Level} from './search.js';
 import {settleDice} from './policy-a.js';
+import {teamStats} from '../stats/team.js';
 const other=(s:Side):Side=>s===0?1:0;
 const formation=[[12,5],[12,7],[12,9],[10,3],[10,11],[9,5],[9,9],[7,7],[6,4],[6,10],[4,7]] as const;
 export function autoSetup(available:readonly number[],physical:Side):Placement[]{
@@ -20,11 +21,11 @@ export function settleLanding(d:Drive):void{
  }
  if(d.landingActive)throw new Error('Limite retombée');
 }
-export type MatchDiagnostic={score:readonly number[];turns:readonly number[];steps:number;expanded:number;events:ReturnType<MatchSession['events']>};
+export type MatchDiagnostic={score:readonly number[];turns:readonly number[];steps:number;expanded:number;events:ReturnType<MatchSession['events']>;statistics:ReturnType<typeof teamStats>};
 export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,Level],seed:number,receiver:Side):MatchDiagnostic{
  const s=new MatchSession(teams,seed,receiver);let expanded=0;
  for(let steps=1;steps<=256;steps++){
-  if(s.phase==='finished'){s.finishFixture();return {score:s.score,turns:s.turns,steps,expanded,events:s.events()};}
+  if(s.phase==='finished'){s.finishFixture();const events=s.events(),score=s.score;return {score,turns:s.turns,steps,expanded,events,statistics:teamStats(events,teams,score)};}
   if(s.phase==='setup'||s.phase==='half-time'){
    const available=s.prepare();if(!available[0].length||!available[1].length){s.emptyRestart();continue;}
    const physical=s.half===2?other(s.receiver):s.receiver;
