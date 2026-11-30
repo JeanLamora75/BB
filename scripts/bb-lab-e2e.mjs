@@ -32,6 +32,11 @@ try{
    assert.ok(await page.locator('#stats table tbody tr').count()>20);assert.ok(await page.locator('#diagnostics table tbody tr').count()>0);row.checks.push('statistiques diagnostics');
    const download=page.waitForEvent('download');await page.getByRole('button',{name:'fingerprints.json',exact:true}).click();const file=await download;
    const received=JSON.parse(await readFile(await file.path(),'utf8'));assert.deepEqual(received,expected);row.checks.push('empreintes identiques à Node');
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   const timingDownload=page.waitForEvent('download');await page.getByRole('button',{name:'ui-timing.json',exact:true}).click();const timingFile=await timingDownload;
+   const timing=JSON.parse(await readFile(await timingFile.path(),'utf8'));
+   assert.equal(timing.fingerprint,expected.combined);for(const key of ['simulationMs','workerMs','fullMessageLatencyMs','initialDomMs','frameOpportunityMs'])assert.ok(typeof timing[key]==='number'&&Number.isFinite(timing[key])&&timing[key]>=0,key);
+   assert.ok(timing.workerMs>=timing.simulationMs);console.log('BB-MATCH-UI-TIMING '+JSON.stringify({name,...timing}));row.checks.push('transfert replay complet et rendu initial');
    await page.screenshot({path:out+'/'+name+'-desktop.png',fullPage:true});
    for(const [width,height] of [[390,844],[844,390]]){
     await page.setViewportSize({width,height});
