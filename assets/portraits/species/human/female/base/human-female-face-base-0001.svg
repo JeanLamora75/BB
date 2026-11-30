@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><defs><clipPath id="female-face-clip"><path d="M256 152 C196 152 156 177 156 215 L156 266 Q161 311 211 340 Q234 358 256 358 Q278 358 301 340 Q351 311 356 266 L356 215 C356 177 316 152 256 152 Z"/></clipPath></defs>
+<g stroke-linejoin="round" stroke-linecap="round"><path d="M256 152 C196 152 156 177 156 215 L156 266 Q161 311 211 340 Q234 358 256 358 Q278 358 301 340 Q351 311 356 266 L356 215 C356 177 316 152 256 152 Z" fill="var(--skin-base,#cf9a75)"/>
+<g clip-path="url(#female-face-clip)">
+<path d="M288 153 Q332 158 350 184 L363 220 L360 271 Q351 311 301 340 Q278 358 256 358 L278 344 L296 321 L309 294 L329 274 L336 247 L323 223 L313 195Z" fill="var(--skin-shadow,#9e694e)"/>
+<path d="M157 220 Q158 176 200 160 Q226 149 261 153 L239 163 L207 173 L183 192 L170 220 L168 251 L174 270 L160 278Z" fill="var(--skin-highlight,#e8ba93)"/>
+<path d="M164 272 L178 288 Q195 297 204 317 L226 341 L256 352 L256 358 Q234 358 211 340 Q161 311 156 266Z" fill="var(--skin-shadow,#9e694e)"/>
+<path d="M179 280 Q193 272 213 279 L197 286Z M216 337 Q230 342 241 348 L226 344Z" fill="var(--skin-highlight,#e8ba93)"/>
+<g fill="none" stroke="var(--ink,#28242a)" stroke-width="1.5"><path d="M168 277 Q178 290 191 295 M341 280 Q331 293 318 298 M210 323 L218 333 M302 323 L294 333"/><path d="M171 202 Q179 181 197 174 M326 181 Q344 194 347 213" opacity=".65"/><path d="M319 307 L328 298 M322 315 L333 304"/></g></g><path d="M256 152 C196 152 156 177 156 215 L156 266 Q161 311 211 340 Q234 358 256 358 Q278 358 301 340 Q351 311 356 266 L356 215 C356 177 316 152 256 152 Z" fill="none" stroke="var(--ink,#28242a)" stroke-width="3"/></g></svg>
