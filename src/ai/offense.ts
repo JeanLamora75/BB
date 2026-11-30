@@ -7,7 +7,7 @@ export const OFFENSE_VERSION='offense-v1';
 const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,w]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-w));};
 const direction=(v:TacticalView)=>v.attackX===25?1:-1;
 // Marginal value of a support position, not a mandatory formation.
-export function supportPosition(v:TacticalView,unit:Unit,carrier:Unit,at:number):number{
+export function supportPosition(v:TacticalView,carrier:Unit,at:number):number{
  if(carrier.cell===null)return 0;
  const [cx,cy]=coords(carrier.cell),[x,y]=coords(at),dx=(x-cx)*direction(v),dy=Math.abs(y-cy),dist=distance(at,carrier.cell);
  const enemy=v.side===0?1:0;
