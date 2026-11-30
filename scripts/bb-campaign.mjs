@@ -26,7 +26,10 @@ try{
  const summary=summarizeCampaign(plan,results);
  const report=await save(interrupted?'cancelled':summary.complete?'success':'incomplete');
  const columns=['pair','comparison','expected','successful','failed','missing','wins','draws','losses','matchPoints','scoreDifference','tdFor','tdAgainst','turnovers','expanded','complete'];
- await writeFile(join(dir,'summary.csv'),csvTable(columns,summary.cells.map(c=>columns.map(k=>c[k]))));
+ const extra=['completeBlocks','plannedBlocks','estimate','lower95','upper95','reason'];
+ const values=a=>[a.completeBlocks,a.plannedBlocks,a.estimate,a.interval?.lower??null,a.interval?.upper??null,a.reason];
+ await writeFile(join(dir,'summary.csv'),csvTable([...columns,...extra],summary.cells.map(c=>[...columns.map(k=>c[k]),...values(c.analysis)])));
+ await writeFile(join(dir,'mirror.csv'),csvTable(['comparison',...extra],summary.mirror.map(m=>[m.comparison,...values(m)])));
  await writeFile(join(dir,'matches.csv'),csvTable(['id','pair','comparison','block','orientation','seed','receiver','candidateSide','status','score0','score1','fingerprint','error'],plan.cases.map(c=>{const r=results.find(r=>r.id===c.id);return [c.id,c.pair,c.comparison,c.block,c.orientation,c.config.seed,c.config.receiver,c.candidateSide,r?.status??'missing',r?.score?.[0],r?.score?.[1],r?.fingerprint,r?.error];})));
  console.log('BB-CAMPAIGN-SUMMARY '+JSON.stringify(report.summary));
  if(!summary.complete||interrupted)process.exitCode=1;
