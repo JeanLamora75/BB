@@ -1,0 +1,2 @@
+# R3-C — BB-TACT-21
+GO Murat avec réserves : 297/297, trois graines 7/21/42 sans touchdown. Relance compétence prioritaire, succès jamais relancé. Relance collective selon possession, enjeu de score, actions restantes, stock et tours restants ; blocage uniquement si chute inévitable, choix du dé par notre équipe, disponibilité réglementaire et intérêt attendu. Coefficients expérimentaux ; tests de politique, non preuve de supériorité globale. R4 doit mesurer possession et progression, R5 requalifier.
