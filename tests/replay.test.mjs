@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {TEAMS} from '../dist/index.js';
+import {simulateMatch} from '../dist/ai/match.js';
+import {replayAt,narrateEvent} from '../dist/replay/replay.js';
+const match=()=>simulateMatch([TEAMS[0],TEAMS[1]],['A','A'],17,1);
+test('L06-D envelope contains four levels and independently restores observed command boundaries',()=>{
+ const m=match(),r=m.replay;
+ assert.equal(r.schema,'bb-replay-v1');assert.equal(r.metadata.seed,17);
+ assert.deepEqual(r.j0.score,m.score);assert.deepEqual(r.j0.statistics,m.statistics);
+ assert.deepEqual(r.j2.events,m.events);assert.deepEqual(r.j3,m.aiDiagnostics);
+ assert.ok(r.j2.frames.some(f=>f.operation==='step'));
+ assert.ok(r.j2.frames.some(f=>f.operation==='kickoff-resolved'));
+ assert.equal(replayAt(r,0).phase,'setup');
+ const end=replayAt(r,r.j2.frames.length-1);
+ assert.equal(end.phase,'finished');assert.deepEqual(end.score,m.score);assert.deepEqual(end.turns,m.turns);
+ for(const f of r.j2.frames)assert.deepEqual(replayAt(r,f.index),f.state);
+});
+test('L06-D serialized replay is deterministic and playback cannot mutate stored observations',()=>{
+ const a=match().replay,b=match().replay;
+ assert.deepEqual(a,b);
+ const copy=JSON.parse(JSON.stringify(a));
+ const state=replayAt(copy,0);state.score[0]=99;
+ assert.equal(replayAt(copy,0).score[0],0);
+ assert.deepEqual(copy,a);
+});
+test('L06-D rejects incomplete and out-of-order archives rather than guessing',()=>{
+ const r=match().replay;
+ const copy=()=>JSON.parse(JSON.stringify(r));
+ let bad=copy();bad.j2.frames.pop();assert.throws(()=>replayAt(bad,0),/incomplet/);
+ bad=copy();bad.j2.events[1].seq=99;assert.throws(()=>replayAt(bad,0),/contigu/);
+ bad=copy();bad.j2.frames[1].eventCount=-1;assert.throws(()=>replayAt(bad,0),/Instantané/);
+ bad=copy();bad.j0.score[0]++;assert.throws(()=>replayAt(bad,0),/incohérente/);
+ assert.throws(()=>replayAt(r,-1),/Index/);
+});
+test('L06-D French narration is a separate presentation of recorded facts',()=>{
+ const e={version:1,seq:0,type:'touchdown',data:{side:1,player:18}};
+ assert.match(narrateEvent(e),/équipe 2.*18/);
+ assert.equal(narrateEvent({...e,type:'unknown'}),null);
+});
