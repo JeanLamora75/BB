@@ -31,7 +31,7 @@ export function activationCandidates(v:TacticalView):StartAction[]{
  return out;
 }
 type Node={at:number;spent:number;steps:MoveStep[];success:number;ball:boolean;leapUsed:boolean;dodgeCredit:boolean};
-// Conditional-success paths. No rerolls assumed: deliberately conservative probability.
+// Conditional-success paths. Skill rerolls are conservatively allocated to the first eligible check; no team rerolls assumed.
 // Other players remain fixed; paths stop on a scoring square. Search never consumes match RNG.
 export function findPaths(v:TacticalView,id:number,budget:SearchBudget,conservative=false):PathResult{
  const p=v.players.find(q=>q.id===id);const before=budget.used;
@@ -42,7 +42,7 @@ export function findPaths(v:TacticalView,id:number,budget:SearchBudget,conservat
  const start:Node={at:origin,spent:initialSpent+(standing?0:3),steps:standing?[]:[{kind:'stand'}],success:1,ball:v.ball.kind==='held'&&v.ball.player===id,leapUsed:v.activation?p.leapUsed:false,dodgeCredit:profile.skills.includes(SKILLS.Dodge)&&!(v.activation&&p.dodgeUsed)};
  const keyOf=(n:Node)=>[n.at,n.spent,n.ball,n.leapUsed,n.dodgeCredit].join(':');
  const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,w]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-w));};
- const objective=(n:Node)=>n.ball?Math.abs(coords(n.at)[0]-v.attackX):v.ball.kind==='loose'&&!v.bonus?distance(n.at,v.ball.cell):0;
+ const objective=(n:Node)=>v.ball.kind==='loose'&&!v.bonus?(n.ball?0:distance(n.at,v.ball.cell)):start.ball?Math.abs(coords(n.at)[0]-v.attackX):0;
  const priority=(n:Node)=>n.spent+2*objective(n)+(1-n.success)*4;
  const queue=[start],best=new Map<string,number>([[keyOf(start),start.success]]),paths=new Map<string,Path>();let exhausted=false;
  while(queue.length){
