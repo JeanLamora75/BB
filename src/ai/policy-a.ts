@@ -1,3 +1,4 @@
+import {fallback,FALLBACK_CONFIG,type FallbackReport} from './fallback.js';
 import {coords,neighbors,SKILLS,type Side} from '../index.js';
 import type {Drive} from '../match/drive.js';
 import {blockPlan,blockOutcome,type BlockFace} from '../match/block.js';
@@ -103,8 +104,8 @@ function resolveBlockA(d:Drive):void{
 }
 export type TurnResult={side:Side;expanded:number;actions:number;ended:boolean;reason:'end-turn'|'turnover'|'score'|'phase-change'|'blocked'};
 // Normal turn only. Unsupported phases are reported, never treated as a successful match.
-export function playTurn(d:Drive,budget:SearchBudget,ceiling:number,choose:(v:TacticalView,b:SearchBudget)=>Decision):TurnResult{
- const side=d.side,startUsed=budget.used,bonus=d.bonusActive;let actions=0;
+export function playTurn(d:Drive,budget:SearchBudget,ceiling:number,choose:(v:TacticalView,b:SearchBudget)=>Decision,onFallback?:(report:FallbackReport)=>void):TurnResult{
+ const side=d.side,startUsed=budget.used,bonus=d.bonusActive;let actions=0,fallbackExpanded=0;
  const result=(ended:boolean,reason:TurnResult['reason']):TurnResult=>({side,expanded:budget.used-startUsed,actions,ended,reason});
  if(budget.limit>ceiling)throw new Error('Budget IA dépassé');
  if(d.tacticalView().blocked||d.activation)return result(false,'blocked');
@@ -113,7 +114,12 @@ export function playTurn(d:Drive,budget:SearchBudget,ceiling:number,choose:(v:Ta
   if(d.side!==side||d.bonusActive!==bonus)return result(true,'phase-change');
   if(d.tacticalView().blocked)return result(false,'blocked');
   if(d.turnover){d.endTurn();return result(true,'turnover');}
-  const decision=choose(d.tacticalView(),budget);
+  let decision=choose(d.tacticalView(),budget);
+  if(decision.kind==='end'){
+   const report=fallback(d.tacticalView());fallbackExpanded+=report.expanded;
+   if(fallbackExpanded>FALLBACK_CONFIG.maxExpanded)throw Error('Plafond secours dépassé');
+   onFallback?.(report);decision=report.decision;
+  }
   if(decision.kind==='end'){d.endTurn();return result(true,'end-turn');}
   actions++;
   if(decision.kind==='block'){d.begin(decision.player,'block');d.startBlock(decision.target);resolveBlockA(d);}
