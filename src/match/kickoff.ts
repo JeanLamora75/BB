@@ -10,13 +10,13 @@ export type KickEffect =
  | {kind:'weather';weather:Weather;gust:boolean;rolls:Pair}
  | {kind:'rock';targets:readonly {id:number;injury:Pair}[];rolls:Pair}
  | {kind:'invasion';targets:readonly number[];rolls:readonly {id:number;roll:number}[]};
-export interface KickContext {readonly fame:Pair;readonly onPitch:readonly [readonly number[],readonly number[]];readonly assistants:Pair;readonly cheerleaders:Pair;readonly receivingTurns:number}
+export interface KickContext {readonly fame:Pair;readonly onPitch:readonly [readonly number[],readonly number[]];readonly assistants:Pair;readonly cheerleaders:Pair;readonly receivingTurns:number;readonly turnsPerHalf?:number}
 function winners(a:number,b:number):Pair{return [Number(a>=b),Number(b>=a)];}
 export function resolveKickEffect(sum:number,c:KickContext,rng:Dice):KickEffect{
  const event=kickoffEvent(sum);
  switch(event){
  case 'bribe':return {kind:'bribe',amount:[1,1]};
- case 'riot':return {kind:'riot',roll:c.receivingTurns===0||c.receivingTurns>=7?0:rng.die(6)};
+ case 'riot':return {kind:'riot',roll:c.receivingTurns===0||c.receivingTurns>=(c.turnsPerHalf??8)-1?0:rng.die(6)};
  case 'perfect-defence':case 'high-kick':case 'quick-snap':case 'blitz':return {kind:event};
  case 'cheering-fans':case 'brilliant-coaching':{
    const rolls:Pair=[rng.die(3),rng.die(3)];

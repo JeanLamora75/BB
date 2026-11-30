@@ -100,7 +100,7 @@ function resolveBlockA(d:Drive,match?:MatchContext,actionValue=0):void{
  let index=0;for(let i=1;i<values.length;i++)if(b.plan.chooser===v.side?values[i]!>values[index]!:values[i]!<values[index]!)index=i;
  // Reroll only an unavoidable attacker knockdown, when the expected alternative justifies it.
  if(!b.retried&&v.teamRerollAvailable&&b.plan.chooser===v.side&&blockOutcome(b.faces[index]!,actor.player.profile.skills,target.player.profile.skills).attackerDown){
-  const remaining=match&&!v.bonus?Math.max(1,9-match.turns[v.side]):8;
+  const remaining=match&&!v.bonus?Math.max(1,(match.turnsPerHalf??8)+1-match.turns[v.side]):8;
   const carrier=v.ball.kind==='held'&&(v.ball.player===a.id||v.ball.player===b.target);
   const improvement=expectedBlock(v,a.id,b.target)-values[index]!;
   if(improvement>(remaining<=1?0:Math.min(80,20*remaining/Math.max(1,d.rerolls[v.side])))&&(carrier||remaining<=2||actionValue>10)){

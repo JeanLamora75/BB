@@ -11,8 +11,8 @@ const server=spawn(process.execPath,['scripts/bb-lab-server.mjs','0'],{stdio:['i
 const report={schema:'bb-lab-e2e-v1',commit:process.env.GITHUB_SHA??null,results:[]};
 try{
  const base=await new Promise((ok,fail)=>{const timer=setTimeout(()=>fail(Error('Serveur non prêt')),10000);server.once('error',fail);server.once('exit',code=>fail(Error('Serveur arrêté '+code)));server.stdout.on('data',b=>{const m=String(b).match(/http:\/\/127\.0\.0\.1:\d+/);if(m){clearTimeout(timer);ok(m[0]);}});});
- const config={teams:['H','O'],levels:['A','B'],seed:17,receiver:0},manifest=labManifest(config);
- const expected=await matchFingerprints(simulateMatch(manifest.teams,config.levels,config.seed,config.receiver));
+ const config={teams:['H','O'],levels:['A','B'],seed:17,receiver:0,turnsPerHalf:15},manifest=labManifest(config);
+ const expected=await matchFingerprints(simulateMatch(manifest.teams,config.levels,config.seed,config.receiver,undefined,config.turnsPerHalf));
  for(const [name,engine,opts] of [['chrome',chromium,{channel:'chrome',headless:true}],['firefox',firefox,{headless:true}]]){
   const row={name,version:null,checks:[],errors:[]};report.results.push(row);let browser;
   try{
@@ -21,9 +21,9 @@ try{
    page.on('pageerror',e=>row.errors.push(String(e)));
    page.on('request',r=>{if(!r.url().startsWith(base+'/')&&!r.url().startsWith('blob:'))row.errors.push('Requête externe '+r.url());});
    await page.goto(base);await page.locator('#team0 option').first().waitFor({state:'attached'});
-   assert.equal(await page.locator('#pitch .cell').count(),390);row.checks.push('390 cellules');
+   assert.equal(await page.locator('#pitch .cell').count(),390);row.checks.push('390 cellules');assert.equal(await page.locator('#turns-per-half').inputValue(),'15');
    await page.locator('#run').click();await page.locator('#results').waitFor({state:'visible',timeout:60000});
-   assert.match(await page.locator('#status').innerText(),/Simulation terminée/);row.checks.push('simulation réelle');
+   assert.match(await page.locator('#status').innerText(),/Simulation terminée/);row.checks.push('simulation réelle');const pitch=await page.locator('#pitch').boundingBox();const panel=await page.locator('#results').boundingBox();assert.ok(pitch.width<panel.width*.55);assert.ok(Math.abs(pitch.width/pitch.height-26/15)<.03);row.checks.push('terrain compact sans déformation');
    const max=Number(await page.locator('#frame').getAttribute('max'));assert.ok(max>1);
    await page.locator('#next').click();assert.equal(await page.locator('#frame').inputValue(),'1');
    await page.locator('#last').click();assert.equal(Number(await page.locator('#frame').inputValue()),max);assert.ok(await page.locator('#next').isDisabled());
@@ -57,7 +57,7 @@ try{
    await page.locator('#run').click();await page.locator('#results').waitFor({state:'visible',timeout:60000});
    const offlineDownload=page.waitForEvent('download');await page.getByRole('button',{name:'fingerprints.json',exact:true}).click();const offlineFile=await offlineDownload;
    assert.deepEqual(JSON.parse(await readFile(await offlineFile.path(),'utf8')),expected);row.checks.push('rechargement et simulation hors ligne');
-   await page.locator('#tab-campaign').click();
+   await page.locator('#tab-campaign').click();await page.locator('#campaign-turns').fill('8');
    assert.match(await page.locator('#campaign-count').innerText(),/8 matchs prévus/);
    await page.locator('#campaign-run').click();
    await page.waitForFunction(()=>document.getElementById('campaign-status').textContent.startsWith('Campagne terminée'),{},{timeout:120000});
@@ -82,14 +82,14 @@ try{
    assert.equal(ic.summary.cells[0].analysis.interval.blocks,5);assert.equal(ic.summary.cells[0].analysis.interval.replicates,4000);
    assert.equal(ic.summary.mirror[0].reason,'missing-mirror-pairs');
    await page.screenshot({path:out+'/'+name+'-interval.png',fullPage:true});row.checks.push('IC95 campagne réelle et graphique');
-   await page.locator('#tab-perf').click();
+   await page.locator('#tab-perf').click();await page.locator('#perf-turns').fill('8');
    await page.locator('#perf-level').selectOption('A');await page.locator('#perf-seed').fill('17');
    await page.locator('#perf-warmups').fill('1');await page.locator('#perf-samples').fill('2');await page.locator('#perf-stability').fill('1');
    await page.locator('#perf-run').click();
    await page.waitForFunction(()=>document.getElementById('perf-status').textContent.startsWith('Benchmark terminé'),{},{timeout:120000});
    const perfDownload=page.waitForEvent('download');await page.locator('#perf-json').click();const perfFile=await perfDownload;
    const perf=JSON.parse(await readFile(await perfFile.path(),'utf8'));assert.equal(perf.results.length,4);assert.equal(perf.summary.sampleCount,2);assert.equal(perf.summary.stabilityCount,1);
-   for(const x of perf.results){const m=labManifest(x.config);assert.equal(x.sample.fingerprint,(await matchFingerprints(simulateMatch(m.teams,m.config.levels,m.config.seed,m.config.receiver))).combined);assert.ok(x.messageLatencyMs>=0&&x.domUpdateMs>=0);}
+   for(const x of perf.results){const m=labManifest(x.config);assert.equal(x.sample.fingerprint,(await matchFingerprints(simulateMatch(m.teams,m.config.levels,m.config.seed,m.config.receiver,undefined,m.config.turnsPerHalf))).combined);assert.ok(x.messageLatencyMs>=0&&x.domUpdateMs>=0);}
    assert.equal(perf.summary.metrics.simulationMs.count,2);assert.equal(perf.summary.metrics.domUpdateMs.count,2);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await page.screenshot({path:out+'/'+name+'-performance.png',fullPage:true});
    row.checks.push('benchmark hors ligne et parité Node');

@@ -11,7 +11,7 @@ choices($('campaign-levels'),CAMPAIGN_LEVELS,k=>k[0]+' contre '+k[1]);
 function tab(campaign){$('match-space').hidden=campaign;$('campaign-space').hidden=!campaign;$('perf-space').hidden=true;$('tab-perf').setAttribute('aria-pressed','false');$('tab-match').setAttribute('aria-pressed',String(!campaign));$('tab-campaign').setAttribute('aria-pressed',String(campaign));}
 $('tab-match').onclick=()=>tab(false);$('tab-campaign').onclick=()=>tab(true);
 const selected=id=>[...$(id).querySelectorAll('input:checked')].map(x=>x.value);
-function request(){if(!$('campaign-seed').value||!$('campaign-blocks').value)throw Error('Paramètres obligatoires');return {pairs:selected('campaign-pairs'),comparisons:selected('campaign-levels'),masterSeed:Number($('campaign-seed').value),blocks:Number($('campaign-blocks').value)};}
+function request(){if(!$('campaign-seed').value||!$('campaign-blocks').value)throw Error('Paramètres obligatoires');return {pairs:selected('campaign-pairs'),comparisons:selected('campaign-levels'),masterSeed:Number($('campaign-seed').value),blocks:Number($('campaign-blocks').value),turnsPerHalf:Number($('campaign-turns').value)};}
 let active=null,plan=null,results=[],status='idle',technicalError=null;
 function updateCount(){try{const p=campaignPlan(request());$('campaign-count').textContent=p.cases.length+' matchs prévus · 8 orientations par bloc';$('campaign-run').disabled=Boolean(active)||$('run').disabled;}catch(e){$('campaign-count').textContent=String(e);$('campaign-run').disabled=true;}}
 $('campaign-form').oninput=updateCount;

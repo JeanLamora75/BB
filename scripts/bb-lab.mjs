@@ -20,18 +20,18 @@ try{
   validateReplay(archive.replay);
   console.log(JSON.stringify({status:'success',qualification:'experimental',score:archive.replay.j0.score,events:archive.replay.j2.events.length,frames:archive.replay.j2.frames.length,coverage:archive.replay.coverage,archiveHash:await hashCanonical(archive)}));
  }else if(command==='run'){
-  const f=flags(args,['--config','--teams','--levels','--seed','--receiver','--out']);
+  const f=flags(args,['--config','--teams','--levels','--seed','--receiver','--turns-per-half','--out']);
   if(!f['--out'])throw Error('--out requis (nouveau dossier)');
   const inline=['--teams','--levels','--seed','--receiver'];
-  if(f['--config']&&inline.some(k=>Object.hasOwn(f,k)))throw Error('Configuration fichier ou options directes, pas les deux');
+  if(f['--config']&&(inline.some(k=>Object.hasOwn(f,k))||f['--turns-per-half']!==undefined))throw Error('Configuration fichier ou options directes, pas les deux');
   if(!f['--config']&&inline.some(k=>!Object.hasOwn(f,k)))throw Error('Toutes les options directes sont requises');
   if(!f['--config']&&(!/^\d+$/.test(f['--seed'])||!(/^[01]$/.test(f['--receiver']))))throw Error('Graine ou receveur invalide');
-  const config=f['--config']?JSON.parse(await readFile(f['--config'],'utf8')):{teams:f['--teams'].split(','),levels:f['--levels'].split(','),seed:Number(f['--seed']),receiver:Number(f['--receiver'])};
+  const config=f['--config']?JSON.parse(await readFile(f['--config'],'utf8')):{teams:f['--teams'].split(','),levels:f['--levels'].split(','),seed:Number(f['--seed']),receiver:Number(f['--receiver']),...(f['--turns-per-half']===undefined?{}:{turnsPerHalf:Number(f['--turns-per-half'])})};
   const manifest=labManifest(config),dir=resolve(f['--out']);
   await mkdir(dir);
   await write(dir,'manifest.json',canonicalJson({...manifest,manifestHash:await hashCanonical(manifest),runtime:{node:process.version,commit:process.env.GITHUB_SHA??null}}));
   let result;
-  try{result=simulateMatch(manifest.teams,manifest.config.levels,manifest.config.seed,manifest.config.receiver);}
+  try{result=simulateMatch(manifest.teams,manifest.config.levels,manifest.config.seed,manifest.config.receiver,undefined,manifest.config.turnsPerHalf);}
   catch(e){
    const failure={schema:'bb-match-export-v1',status:'failure',metadata:manifest.config,error:{message:e instanceof Error?e.message:String(e),phase:e instanceof MatchDiagnosticError?e.phase:null,step:e instanceof MatchDiagnosticError?e.step:null},partial:e instanceof MatchDiagnosticError?e.partial:null,diagnostics:e instanceof MatchDiagnosticError?e.diagnostics:[]};
    await write(dir,'failure.json',canonicalJson(failure));console.error('Simulation échouée : '+failure.error.message);process.exitCode=1;

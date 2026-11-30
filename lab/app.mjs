@@ -15,7 +15,7 @@ function render(i){
  if(!replay)return;
  index=Math.max(0,Math.min(i,replay.j2.frames.length-1));const f=replay.j2.frames[index],s=f.state,v=s.drive?.view;
  $('frame').value=String(index);
- $('score').textContent=replay.metadata.teams[0].name+' '+s.score.join(' – ')+' '+replay.metadata.teams[1].name+' · Mi-temps '+s.half+' · Tours '+s.turns.join(' / ');
+ $('score').textContent=replay.metadata.teams[0].name+' '+s.score.join(' – ')+' '+replay.metadata.teams[1].name+' · Mi-temps '+s.half+' · Tours '+s.turns.join(' / ')+' (sur '+(replay.metadata.turnsPerHalf??8)+')';
  $('frame-info').textContent='État '+(index+1)+' / '+replay.j2.frames.length+' · '+label(f.operation)+' · '+label(s.phase)+' · Météo : '+label(s.weather)+' · Relances : '+s.rerolls.join(' / ');
  for(const c of cells){c.replaceChildren();c.classList.remove('trajectory');}
  const roster=v?.players??[];
@@ -61,14 +61,14 @@ $('config').onsubmit=e=>{
  e.preventDefault();if(worker||$('run').disabled)return;
  pause();replay=null;failure=null;$('results').hidden=true;$('failure').hidden=true;$('run').disabled=true;$('status').textContent='Simulation en cours…';$('progress').value=0;$('progress').hidden=false;$('cancel').hidden=false;
  try{
-  const manifest=labManifest({teams:[$('team0').value,$('team1').value],levels:[$('level0').value,$('level1').value],seed:Number($('seed').value),receiver:Number($('receiver').value)});
-  currentConfig=manifest.config;
+  const manifest=labManifest({teams:[$('team0').value,$('team1').value],levels:[$('level0').value,$('level1').value],seed:Number($('seed').value),receiver:Number($('receiver').value),turnsPerHalf:Number($('turns-per-half').value)});
+  currentConfig=manifest.config;$('progress').max=4*(currentConfig.turnsPerHalf??8);
   const active=new Worker('/lab/worker.mjs',{type:'module'});worker=active;
   active.onmessage=({data})=>{
    if(worker!==active)return;
    if(data.type==='progress'){
-    const p=data.progress,n=(p.half-1)*16+p.turns.reduce((a,b)=>a+b,0);
-    $('progress').value=Math.max(Number($('progress').value),Math.min(32,n));
+    const p=data.progress,n=(p.half-1)*2*(currentConfig.turnsPerHalf??8)+p.turns.reduce((a,b)=>a+b,0);
+    $('progress').value=Math.max(Number($('progress').value),Math.min(Number($('progress').max),n));
     $('status').textContent='Simulation — mi-temps '+p.half+' · tours '+p.turns.join(' / ');
    }else if(data.type==='finalizing'){$('status').textContent='Validation du replay et calcul des empreintes…';}
    else if(data.type==='success'){try{finish(manifest,data.result,data.ex,data.fingerprints,data.timing,performance.timeOrigin+performance.now());}catch(e){failed({schema:'bb-lab-failure-v1',status:'failure',config:currentConfig,error:String(e),partial:null,diagnostics:[]});}}

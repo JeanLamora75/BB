@@ -8,7 +8,7 @@ export const skillChance=(chance:number,skill:boolean)=>skill?1-(1-chance)**2:ch
 // Clock increments on turn start. Remaining includes the current activation turn.
 export function offensiveUrgency(v:TacticalView){
  if(!v.match||v.bonus)return {remaining:8,progress:1,risk:1};
- const remaining=Math.max(1,9-v.match.turns[v.side]);
+ const remaining=Math.max(1,(v.match.turnsPerHalf??8)+1-v.match.turns[v.side]);
  const margin=v.match.score[v.side]-v.match.score[v.side===0?1:0];
  const late=remaining<=2;
  return {remaining,progress:late?(margin<0?2:margin===0?1.7:1.2):1,risk:late?(margin<0?.65:margin===0?.8:1.1):1};

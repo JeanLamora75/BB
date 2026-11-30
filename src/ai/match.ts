@@ -28,14 +28,15 @@ export class MatchDiagnosticError extends Error {
 }
 export type MatchDiagnostic={score:readonly number[];turns:readonly number[];steps:number;expanded:number;events:ReturnType<MatchSession['events']>;statistics:ReturnType<typeof teamStats>;aiDiagnostics:readonly MatchTurnDiagnostic[];replay:ReplayEnvelope};
 export type MatchProgress={readonly half:number;readonly turns:readonly number[];readonly phase:string;readonly step:number};
-export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,Level],seed:number,receiver:Side,onProgress?:(progress:MatchProgress)=>void):MatchDiagnostic{
- const s=new MatchSession(teams,seed,receiver);let expanded=0;const aiDiagnostics:MatchTurnDiagnostic[]=[];const recorder=new ReplayRecorder(s);
+export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,Level],seed:number,receiver:Side,onProgress?:(progress:MatchProgress)=>void,turnsPerHalf=8):MatchDiagnostic{
+ const s=new MatchSession(teams,seed,receiver,turnsPerHalf);let expanded=0;const aiDiagnostics:MatchTurnDiagnostic[]=[];const recorder=new ReplayRecorder(s);
  const partial=()=>({events:s.events(),frames:recorder.frames(),score:s.score,turns:s.turns});
- for(let steps=1;steps<=256;steps++){
+ const maxSteps=256*Math.ceil(turnsPerHalf/8);
+ for(let steps=1;steps<=maxSteps;steps++){
   const phase=s.phase;
   try{
   onProgress?.({half:s.half,turns:[...s.turns],phase,step:steps});
-  if(s.phase==='finished'){s.finishFixture();const events=s.events(),score=s.score;recorder.capture('match-end');const result={score,turns:s.turns,steps,expanded,events,statistics:teamStats(events,teams,score),aiDiagnostics};return {...result,replay:makeReplay(teams,levels,seed,receiver,result,recorder.frames())};}
+  if(s.phase==='finished'){s.finishFixture();const events=s.events(),score=s.score;recorder.capture('match-end');const result={score,turns:s.turns,steps,expanded,events,statistics:teamStats(events,teams,score),aiDiagnostics};return {...result,replay:makeReplay(teams,levels,seed,receiver,result,recorder.frames(),turnsPerHalf)};}
   if(s.phase==='setup'||s.phase==='half-time'){
    const available=s.prepare();recorder.capture('prepare');if(!available[0].length||!available[1].length){s.emptyRestart();recorder.capture('empty-restart');continue;}
    const physical=s.half===2?other(s.receiver):s.receiver;
@@ -53,11 +54,11 @@ export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,
   const d=s.drive;if(!d)throw new Error('Drive absent');
   if(d.landingActive){settleLanding(d);continue;}
   const half=s.half,turnCounters=s.turns;
-  const result=diagnoseTurn(d,levels[d.side],undefined,{half,turns:turnCounters,score:s.score});expanded+=result.expanded;
+  const result=diagnoseTurn(d,levels[d.side],undefined,{half,turns:turnCounters,score:s.score,turnsPerHalf});expanded+=result.expanded;
   aiDiagnostics.push({...result,half,step:steps,turnCounters});
   if(!result.ended)throw new MatchDiagnosticError('Tour bloqué : '+(result.error??result.reason),aiDiagnostics,phase,steps,partial());
   d.assertConsistent();
   }catch(e){if(e instanceof MatchDiagnosticError)throw e;throw new MatchDiagnosticError(e instanceof Error?e.message:String(e),aiDiagnostics,phase,steps,partial());}
  }
- throw new MatchDiagnosticError('Limite de sécurité du match dépassée',aiDiagnostics,s.phase,256,partial());
+ throw new MatchDiagnosticError('Limite de sécurité du match dépassée',aiDiagnostics,s.phase,maxSteps,partial());
 }

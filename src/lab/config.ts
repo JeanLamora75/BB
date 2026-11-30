@@ -5,19 +5,22 @@ import {DEFENSE_VERSION} from '../ai/defense.js';
 import {REROLL_VERSION} from '../ai/rerolls.js';
 import {OFFENSE_VERSION} from '../ai/offense.js';
 import {FALLBACK_CONFIG} from '../ai/fallback.js';
+import {validateTurnsPerHalf} from '../match/rules.js';
 import {AI_CONFIG} from '../ai/paths.js';
 
-export type LabConfig={readonly teams:readonly [string,string];readonly levels:readonly [Level,Level];readonly seed:number;readonly receiver:Side};
+export type LabConfig={readonly teams:readonly [string,string];readonly levels:readonly [Level,Level];readonly seed:number;readonly receiver:Side;readonly turnsPerHalf?:number};
 export function labConfig(value:unknown):LabConfig{
  if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Configuration attendue');
  const v=value as Record<string,unknown>;
- if(Object.keys(v).some(k=>!['teams','levels','seed','receiver'].includes(k)))throw Error('Paramètre inconnu');
+ if(Object.keys(v).some(k=>!['teams','levels','seed','receiver','turnsPerHalf'].includes(k)))throw Error('Paramètre inconnu');
  const teams=v.teams,levels=v.levels;
  if(!Array.isArray(teams)||teams.length!==2||!teams.every(t=>typeof t==='string'&&TEAMS.some(x=>x.id===t)))throw Error('Deux équipes H/O/E attendues');
  if(!Array.isArray(levels)||levels.length!==2||!levels.every(l=>l==='A'||l==='B'||l==='C'))throw Error('Deux niveaux A/B/C attendus');
  if(typeof v.seed!=='number'||!Number.isInteger(v.seed)||v.seed<0||v.seed>0xffffffff)throw Error('Graine entière 0..4294967295 attendue');
  if(v.receiver!==0&&v.receiver!==1)throw Error('Premier receveur 0 ou 1 attendu');
- return Object.freeze({teams:Object.freeze([teams[0],teams[1]]) as readonly [string,string],levels:Object.freeze([levels[0],levels[1]]) as readonly [Level,Level],seed:v.seed,receiver:v.receiver});
+ if(v.turnsPerHalf!==undefined&&typeof v.turnsPerHalf!=='number')throw Error('Tours par mi-temps invalides');
+ const turnsPerHalf=validateTurnsPerHalf(v.turnsPerHalf??8);
+ return Object.freeze({...(v.turnsPerHalf===undefined?{}:{turnsPerHalf}),teams:Object.freeze([teams[0],teams[1]]) as readonly [string,string],levels:Object.freeze([levels[0],levels[1]]) as readonly [Level,Level],seed:v.seed,receiver:v.receiver});
 }
 export function labTeams(config:LabConfig):readonly [Team,Team]{
  return [TEAMS.find(t=>t.id===config.teams[0])!,TEAMS.find(t=>t.id===config.teams[1])!];

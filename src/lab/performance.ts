@@ -13,7 +13,7 @@ export function percentiles(values:readonly number[]){
 export type Clock=()=>number;
 export async function measureMatch(config:LabConfig,now:Clock){
  const m=labManifest(config);
- const start=now(),result=simulateMatch(m.teams,m.config.levels,m.config.seed,m.config.receiver),simEnd=now();
+ const start=now(),result=simulateMatch(m.teams,m.config.levels,m.config.seed,m.config.receiver,undefined,m.config.turnsPerHalf),simEnd=now();
  validateReplay(result.replay);const validated=now();
  const ex=exportMatch(result),exported=now();
  const fp=await matchFingerprints(result),hashed=now();
@@ -24,8 +24,8 @@ export async function measureMatch(config:LabConfig,now:Clock){
 export function performancePlan(input:unknown){
  if(!input||typeof input!=='object'||Array.isArray(input))throw Error('Configuration benchmark attendue');
  const v=input as Record<string,unknown>;
- if(Object.keys(v).some(k=>!['teams','levels','seed','warmups','samples','stability'].includes(k)))throw Error('Paramètre inconnu');
- const base=labManifest({teams:v.teams,levels:v.levels,seed:v.seed,receiver:0}).config;
+ if(Object.keys(v).some(k=>!['teams','levels','seed','warmups','samples','stability','turnsPerHalf'].includes(k)))throw Error('Paramètre inconnu');
+ const base=labManifest({teams:v.teams,levels:v.levels,seed:v.seed,receiver:0,...(v.turnsPerHalf===undefined?{}:{turnsPerHalf:v.turnsPerHalf})}).config;
  const count=(key:string,min:number,max:number)=>{const n=v[key];if(typeof n!=='number'||!Number.isInteger(n)||n<min||n>max)throw Error('Nombre invalide : '+key);return n;};
  const warmups=count('warmups',0,10),samples=count('samples',1,100),stability=count('stability',0,50);
  const cases=Array.from({length:warmups+samples+stability},(_,i)=>({id:i+1,phase:i<warmups?'warmup':i<warmups+samples?'sample':'stability',config:{...base,seed:(base.seed+i)>>>0,receiver:(i%2) as 0|1}}));

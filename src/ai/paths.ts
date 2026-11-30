@@ -1,7 +1,7 @@
 import {coords,neighbors,SKILLS,type Side} from '../index.js';
 import {movementCheck,agilitySuccess} from '../match/rules.js';
 import type {Drive,Action} from '../match/drive.js';
-export type MatchContext={readonly half:number;readonly turns:readonly [number,number];readonly score:readonly [number,number]};
+export type MatchContext={readonly half:number;readonly turnsPerHalf?:number;readonly turns:readonly [number,number];readonly score:readonly [number,number]};
 export type TacticalView=ReturnType<Drive['tacticalView']>&{readonly match?:MatchContext};
 type Unit=TacticalView['players'][number];
 export type MoveStep={kind:'stand'}|{kind:'step'|'leap';to:number};
