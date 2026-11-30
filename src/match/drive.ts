@@ -59,6 +59,7 @@ export class Drive {
   constructor(o:DriveOptions){
     if(o.first!==0&&o.first!==1)throw new Error('Équipe invalide');
     this.#reviewSuccessfulRolls=o.reviewSuccessfulRolls??false;this.#side=o.first;this.#weather=o.weather;this.#reversed=o.reversed??false;this.#rng=o.rngState?new Rng(o.rngState):Rng.fromSeed(o.seed,0);this.#onTurnEnd=o.onTurnEnd;this.#bonusReceiver=o.bonusReceiver;this.#onBonusEnd=o.onBonusEnd;this.#forcedTouchback=o.kickoffLanding?.cell===null;if(o.bonusReceiver!==undefined&&(o.bonusReceiver===o.first||!o.onBonusEnd))throw new Error('Tour exceptionnel invalide');if(o.rerolls)this.#rerolls=[...o.rerolls];if(o.bribes)this.#bribes=[...o.bribes];
+    this.#log.append('stat-contract',{individual:1});
     for(const side of [0,1] as const){
       const roster=instantiate(o.teams[side],side);
       if(roster.length>16)throw new Error('Effectif invalide');
