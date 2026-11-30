@@ -78,3 +78,25 @@ test('collective real diagnostic match reconciles actual clock and individual sc
  assert.ok(r.teams.every(t=>t.score===t.touchdowns+t.automaticPoints));
  assert.deepEqual(r,teamStats(m.events,teams,m.score));
 });
+
+test('collective counts only explicit normal-turn possession samples, including free ball',()=>{
+ const j=new Journal();
+ j.append('turn-start',{side:0,possessionObserved:true,possessionSide:1});
+ j.append('turn-end',{side:0});
+ j.append('bonus-start',{side:0});
+ j.append('bonus-end',{side:0,turnover:false});
+ j.append('turn-start',{side:1,possessionObserved:true,possessionSide:null});
+ j.append('turn-end',{side:1});
+ j.append('turn-start',{side:0,possessionObserved:true,possessionSide:0});
+ const r=teamStats(j.snapshot(),teams);
+ assert.deepEqual(r.teams.map(t=>t.possessionTurnStarts),[1,1]);
+ j.append('turn-start',{side:1});
+ assert.deepEqual(teamStats(j.snapshot(),teams).teams.map(t=>t.possessionTurnStarts),[null,null]);
+});
+test('collective real match exposes possession samples from the actual engine',()=>{
+ const m=simulateMatch([TEAMS[0],TEAMS[1]],['A','A'],17,1);
+ const starts=m.events.filter(e=>e.type==='turn-start');
+ assert.ok(starts.length>0&&starts.every(e=>e.data.possessionObserved===true));
+ const r=teamStats(m.events,[TEAMS[0],TEAMS[1]],m.score);
+ for(const t of r.teams)assert.equal(t.possessionTurnStarts,starts.filter(e=>e.data.possessionSide===t.side).length);
+});
