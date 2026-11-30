@@ -3,21 +3,9 @@ import {simulateMatch,MatchDiagnosticError,type MatchDiagnostic} from '../ai/mat
 import type {Level} from '../ai/search.js';
 import {individualStats} from '../stats/individual.js';
 
-/** Strict canonical JSON: sorted object keys, ordered arrays, no silent loss. */
-export function canonicalJson(value:unknown):string{
- const seen=new Set<object>();
- function encode(v:unknown):string{
-  if(v===null||typeof v==='boolean'||typeof v==='string')return JSON.stringify(v);
-  if(typeof v==='number'){if(!Number.isFinite(v))throw new Error('Nombre non fini');return JSON.stringify(v);}
-  if(typeof v!=='object')throw new Error('Valeur JSON non supportée');
-  if(seen.has(v))throw new Error('Cycle JSON');seen.add(v);
-  let result:string;
-  if(Array.isArray(v)){const items:string[]=[];for(let i=0;i<v.length;i++){if(!Object.hasOwn(v,i))throw new Error('Tableau creux');items.push(encode(v[i]));}result='['+items.join(',')+']';}
-  else {const proto=Object.getPrototypeOf(v);if(proto!==Object.prototype&&proto!==null)throw new Error('Objet JSON non supporté');const obj=v as Record<string,unknown>;result='{'+Object.keys(obj).sort().map(k=>JSON.stringify(k)+':'+encode(obj[k])).join(',')+'}';}
-  seen.delete(v);return result;
- }
- return encode(value);
-}
+import {canonicalJson} from './canonical.js';
+export {canonicalJson} from './canonical.js';
+
 export function csvTable(columns:readonly string[],rows:readonly (readonly unknown[])[]):string{
  const escape=(v:unknown):string=>{
   if(v===null||v===undefined)return '';
