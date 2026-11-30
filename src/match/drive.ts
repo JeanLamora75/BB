@@ -355,8 +355,7 @@ export class Drive {
   }
   #inReceivingHalf(at:number):boolean{return (coords(at)[0]<13)===(this.#physical(this.#landingReceiver!)===0);}
   #kickCatch(p:Dynamic,at:number):void{
-    const mod=1-this.#board.zone(other(p.side),at)-(this.#weather==='rain'?1:0);
-    let required=2;while(required<6&&!agilitySuccess(p.player.profile.ag,required,mod))required++;
+    const required=catchThreshold(p.player.profile.ag,this.#board.zone(other(p.side),at),this.#weather);
     if(this.#roll(p,'catch',required,at))this.#caught(p,at);
   }
   #kickBounce(at:number):void{
@@ -378,10 +377,12 @@ export class Drive {
     throw new Error('Retombée non terminée');
   }
   #touchback():void{this.#ball={kind:'touchback'};this.#log.append('touchback-pending',{receiver:this.#landingReceiver!});}
-  touchbackOptions():readonly number[]{return this.#ball.kind==='touchback'?[...this.#players.values()].filter(p=>p.side===this.#landingReceiver&&p.cell!==null&&p.status==='standing').map(p=>p.id):[];}
+  touchbackOptions():readonly number[]{return this.#ball.kind==='touchback'?[...this.#players.values()].filter(p=>p.side===this.#landingReceiver&&p.cell!==null).map(p=>p.id):[];}
   awardTouchback(id:number):void{
     if(!this.touchbackOptions().includes(id))throw new Error('Bénéficiaire du touchback illégal');
-    this.#ball={kind:'held',player:id};this.#log.append('touchback',{player:id});this.#resumeAfterLanding();
+    const p=this.#player(id);this.#log.append('touchback',{player:id});
+    if(p.status!=='standing'){this.#ball={kind:'loose',cell:p.cell!};this.#log.append('touchback-prone-convention',{player:id});this.#kickBounce(p.cell!);return;}
+    this.#ball={kind:'held',player:id};this.#resumeAfterLanding();
   }
   #resumeAfterLanding():void{
     const receiver=this.#landingReceiver!;

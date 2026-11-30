@@ -24,9 +24,13 @@ export function ballFlight(origin:number,rng:Pick<Rng,'die'|'uniform'>,exit?:rea
       if(inside(nx,ny)){x=nx;y=ny;continue;}
       const horizontal=nx<0||nx>=26,vertical=ny<0||ny>=15;
       const last=cell(x,y);
-      if(horizontal&&vertical){events.push({type:'corner-throw-in-pending',data:{cell:last}});return {kind:'corner',cell:last,events};}
       const d=rng.die(6),a=rng.die(6),b=rng.die(6),offset=d<=2?-1:d<=4?0:1;
-      if(horizontal){vx=nx<0?1:-1;vy=offset;}else{vy=ny<0?1:-1;vx=offset;}
+      if(horizontal&&vertical){
+        // Spike convention: three inward rays at a double-boundary exit.
+        const ix=nx<0?1:-1,iy=ny<0?1:-1;
+        vx=d<=4?ix:0;vy=d>=3?iy:0;
+        events.push({type:'corner-convention',data:{cell:last,direction:d}});
+      }else if(horizontal){vx=nx<0?1:-1;vy=offset;}else{vy=ny<0?1:-1;vx=offset;}
       distance=a+b;
       events.push({type:'throw-in',data:{from:last,direction:d,d1:a,d2:b,dx:vx,dy:vy,distance}});
       exited=true;break;
