@@ -4,6 +4,7 @@ import type {MatchSession} from '../match/session.js';
 import type {MatchDiagnostic,MatchTurnDiagnostic} from '../ai/match.js';
 import type {Level} from '../ai/search.js';
 import {AI_CONFIG} from '../ai/paths.js';
+import {teamStats} from '../stats/team.js';
 
 export type ReplayState={half:number;phase:string;score:readonly number[];turns:readonly number[];
  receiver:Side;weather:string;rerolls:readonly number[];bribes:readonly number[];
@@ -52,7 +53,7 @@ export function makeReplay(teams:readonly [Team,Team],levels:readonly [Level,Lev
  j1:result.events.filter(e=>significant.has(e.type)),j2:{events:result.events,frames,deltas:replayDeltas(frames)},j3:result.aiDiagnostics});
 }
 /** Independent playback of recorded observations, not a rules re-simulation. */
-export function replayAt(replay:ReplayEnvelope,index:number):ReplayState{
+export function validateReplay(replay:ReplayEnvelope):void{
  if(replay.schema!=='bb-replay-v1'||replay.eventVersion!==1||!['command-boundaries','observed-transitions'].includes(replay.coverage))throw new Error('Replay incompatible');
  const {events,frames}=replay.j2;
  if(replay.coverage==='observed-transitions'){if(!replay.j2.deltas)throw new Error('Transitions absentes');const reconstructed=reconstructReplay(replay.j2.deltas);if(JSON.stringify(reconstructed)!==JSON.stringify(frames))throw new Error('Transitions incohérentes');}
@@ -66,6 +67,19 @@ export function replayAt(replay:ReplayEnvelope,index:number):ReplayState{
  }
  const end=frames.at(-1)!;
  if(last!==events.length||end.state.phase!=='finished'||end.state.score.some((n,i)=>n!==replay.j0.score[i]))throw new Error('Fin de replay incohérente');
+ if(replay.j0.score.length!==2||end.state.score.length!==2)throw new Error('Score replay invalide');
+ const projected=teamStats(events,replay.metadata.teams,replay.j0.score);
+ if(JSON.stringify(projected)!==JSON.stringify(replay.j0.statistics))throw new Error('Statistiques replay incohérentes');
+ if(JSON.stringify(events.filter(e=>significant.has(e.type)))!==JSON.stringify(replay.j1))throw new Error('Résumé replay incohérent');
+ for(const f of frames){
+  const s=f.state;
+  if(![1,2].includes(s.half)||s.turns.length!==2||s.turns.some(n=>!Number.isInteger(n)||n<0||n>8)||s.score.length!==2||s.score.some(n=>!Number.isInteger(n)||n<0)||![0,1].includes(s.receiver))throw new Error('Horloge replay invalide');
+  if(s.drive){const ids=new Set<number>(),cells=new Set<number>();for(const p of s.drive.view.players){if(!Number.isInteger(p.id)||p.id<0||p.id>31||ids.has(p.id))throw new Error('Identité replay invalide');ids.add(p.id);if(p.cell!==null){if(!Number.isInteger(p.cell)||p.cell<0||p.cell>=390||cells.has(p.cell))throw new Error('Position replay invalide');cells.add(p.cell);}}}
+ }
+}
+export function replayAt(replay:ReplayEnvelope,index:number):ReplayState{
+ validateReplay(replay);
+ const frames=replay.j2.frames;
  if(!Number.isInteger(index)||index<0||index>=frames.length)throw new RangeError('Index replay invalide');
  return clone(frames[index]!.state);
 }
