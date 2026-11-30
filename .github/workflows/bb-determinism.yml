@@ -1,0 +1,37 @@
+name: BB determinism pilot
+on:
+  push:
+    branches: ['study/bb-spike-001']
+    paths:
+      - 'src/**'
+      - 'scripts/determinism-*.mjs'
+      - '.github/workflows/bb-determinism.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm build
+      - name: Install isolated browser harness
+        run: |
+          npm install --prefix "$RUNNER_TEMP/bb-browser" --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/bb-browser/node_modules/.bin/playwright" install --with-deps chrome firefox
+          echo "PLAYWRIGHT_MODULE=$RUNNER_TEMP/bb-browser/node_modules/playwright/index.mjs" >> "$GITHUB_ENV"
+      - name: Compare actual runtime executions
+        run: node scripts/determinism-run.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bb-determinism-report
+          path: determinism-results/
+          if-no-files-found: warn
