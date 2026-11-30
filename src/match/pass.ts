@@ -38,3 +38,43 @@ export function scatterPass(target:number,rng:Pick<Rng,'uniform'>):readonly Scat
  }
  return out;
 }
+
+export type PassOutcome='accurate'|'inaccurate'|'fumble';
+export function classifyPass(ag:number,roll:number,range:PassRange,zones:number,w:Weather):PassOutcome{
+ const mod=passModifier(range,zones,w),accurate=agilitySuccess(ag,roll,mod);
+ if(roll===6)return 'accurate';
+ if(roll===1||roll+mod<=1)return 'fumble';
+ return accurate?'accurate':'inaccurate';
+}
+export function interceptionThreshold(ag:number,zones:number,w:Weather):number{
+ if(!Number.isInteger(zones)||zones<0||zones>8||!['heat','sun','nice','rain','blizzard'].includes(w))throw new Error('Interception invalide');
+ for(let die=2;die<=6;die++)if(agilitySuccess(ag,die,-2-zones-(w==='rain'?1:0)))return die;
+ throw new Error('Seuil invalide');
+}
+export interface Interceptor {readonly id:number;readonly side:0|1;readonly cell:number|null;readonly tackle:boolean}
+// Separating axis test for overlap of a unit square and a finite rectangular ruler.
+// Width is explicit and experimental until calibrated against the physical ruler.
+export function interceptionCandidates(from:number,to:number,side:0|1,players:readonly Interceptor[],width:number):number[]{
+ const [x,y]=coords(from),[a,b]=coords(to),dx=a-x,dy=b-y,length=Math.hypot(dx,dy);
+ if(!length||!Number.isFinite(width)||width<=0||(side!==0&&side!==1))throw new Error('Réglette invalide');
+ const ux=dx/length,uy=dy/length,vx=-uy,vy=ux,h=width/2;
+ const mx=(x+a)/2,my=(y+b)/2;
+ return players.filter(p=>{
+  if(p.side===side||!p.tackle||p.cell===null)return false;
+  const [px,py]=coords(p.cell);
+  if(Math.hypot(px-x,py-y)>=length||Math.hypot(px-a,py-b)>=length)return false;
+  const sx=px-mx,sy=py-my;
+  return Math.abs(sx)<=.5+Math.abs(ux)*length/2+Math.abs(vx)*h
+   &&Math.abs(sy)<=.5+Math.abs(uy)*length/2+Math.abs(vy)*h
+   &&Math.abs(sx*ux+sy*uy)<=length/2+(Math.abs(ux)+Math.abs(uy))/2
+   &&Math.abs(sx*vx+sy*vy)<=h+(Math.abs(vx)+Math.abs(vy))/2;
+ }).map(p=>p.id).sort((a,b)=>a-b);
+}
+// One optional opposing attempt; a successful interception consumes no passing die.
+export function resolvePassRoll(ag:number,range:PassRange,zones:number,w:Weather,rng:Pick<Rng,'die'>,interceptor?:{ag:number;zones:number}):
+ {kind:'intercepted';interceptionRoll:number}|{kind:PassOutcome;interceptionRoll:number|null;passRoll:number}{
+ passThreshold(ag,range,zones,w);
+ let interceptionRoll:number|null=null;
+ if(interceptor){const required=interceptionThreshold(interceptor.ag,interceptor.zones,w);interceptionRoll=rng.die(6);if(interceptionRoll>=required)return {kind:'intercepted',interceptionRoll};}
+ const passRoll=rng.die(6);return {kind:classifyPass(ag,passRoll,range,zones,w),interceptionRoll,passRoll};
+}
