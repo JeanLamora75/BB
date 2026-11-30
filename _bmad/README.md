@@ -11,3 +11,6 @@ Lire .agents/skills/<skill>/SKILL.md, customize.toml si présent, puis les surch
 - docs : connaissance projet.
 ## Gouvernance
 GitHub JeanLamora75/BB est la source de vérité des fichiers ; Jira BB est la source de vérité du backlog. Accord utilisateur avant toute mutation Jira sauf mandat explicite. Branches dédiées et PR par défaut ; main directe uniquement sur autorisation. Aucun secret. Toute validation non exécutée doit être signalée.
+
+## Passation active
+Pour le spike BB-SPIKE-001, lire [passation avant L06](../_bmad-output/discovery-artifacts/BB-SPIKE-001/passation-L06.md) sur study/bb-spike-001, puis les documents liés. Ce point d'entrée complète les instructions de rôle ; aucune exécution autonome ou uv.
