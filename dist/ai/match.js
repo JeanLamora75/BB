@@ -90,7 +90,7 @@ export function simulateMatch(teams, levels, seed, receiver, onProgress) {
                 continue;
             }
             const half = s.half, turnCounters = s.turns;
-            const result = diagnoseTurn(d, levels[d.side]);
+            const result = diagnoseTurn(d, levels[d.side], undefined, { half, turns: turnCounters, score: s.score });
             expanded += result.expanded;
             aiDiagnostics.push({ ...result, half, step: steps, turnCounters });
             if (!result.ended)

@@ -38,5 +38,7 @@ export declare function labManifest(input: unknown): {
         maxDecisions: 32;
         maxExpanded: 8192;
     }>;
+    evaluationVersion: string;
+    offenseVersion: string;
     limitations: string[];
 };

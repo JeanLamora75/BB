@@ -1,5 +1,5 @@
 import type { Drive } from '../match/drive.js';
-import { AI_CONFIG, SearchBudget, type TacticalView } from './paths.js';
+import { AI_CONFIG, SearchBudget, type TacticalView, type MatchContext } from './paths.js';
 import { type Decision, type TurnResult } from './policy-a.js';
 export type Level = keyof typeof AI_CONFIG;
 export type SearchReport = {
@@ -61,4 +61,4 @@ export type TurnDiagnostic = {
     readonly budgetStops: number;
 };
 /** Preserve the executor and decision policy; observe only their existing outputs. */
-export declare function diagnoseTurn(d: Drive, level: Level, budget?: SearchBudget): TurnDiagnostic;
+export declare function diagnoseTurn(d: Drive, level: Level, budget?: SearchBudget, match?: MatchContext): TurnDiagnostic;

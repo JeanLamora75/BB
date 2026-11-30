@@ -1,7 +1,7 @@
 import { type FallbackReport } from './fallback.js';
 import { type Side } from '../index.js';
 import type { Drive } from '../match/drive.js';
-import { SearchBudget, type TacticalView, type Path } from './paths.js';
+import { SearchBudget, type TacticalView, type Path, type MatchContext } from './paths.js';
 export type Decision = {
     kind: 'move';
     path: Path;
@@ -35,5 +35,5 @@ export type TurnResult = {
     ended: boolean;
     reason: 'end-turn' | 'turnover' | 'score' | 'phase-change' | 'blocked';
 };
-export declare function playTurn(d: Drive, budget: SearchBudget, ceiling: number, choose: (v: TacticalView, b: SearchBudget) => Decision, onFallback?: (report: FallbackReport) => void): TurnResult;
+export declare function playTurn(d: Drive, budget: SearchBudget, ceiling: number, choose: (v: TacticalView, b: SearchBudget) => Decision, onFallback?: (report: FallbackReport) => void, match?: MatchContext): TurnResult;
 export declare function playTurnA(d: Drive, budget?: SearchBudget): TurnResult;
