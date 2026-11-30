@@ -4,6 +4,7 @@ import {simulateMatch} from '/dist/ai/match.js';
 import {exportMatch,canonicalJson} from '/dist/export/match.js';
 import {matchFingerprints} from '/dist/export/hash.js';
 import {validateReplay,narrateEvent} from '/dist/replay/replay.js';
+import {label,showStats,showAI} from './presentation.mjs';
 const $=id=>document.getElementById(id);
 const element=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 for(const id of ['team0','team1'])for(const t of TEAMS){const o=element('option',t.name);o.value=t.id;$(id).append(o);}
@@ -17,15 +18,15 @@ function render(i){
  index=Math.max(0,Math.min(i,replay.j2.frames.length-1));const f=replay.j2.frames[index],s=f.state,v=s.drive?.view;
  $('frame').value=String(index);
  $('score').textContent=replay.metadata.teams[0].name+' '+s.score.join(' – ')+' '+replay.metadata.teams[1].name+' · Mi-temps '+s.half+' · Tours '+s.turns.join(' / ');
- $('frame-info').textContent='État '+(index+1)+' / '+replay.j2.frames.length+' · '+f.operation+' · '+s.phase+' · Météo : '+s.weather+' · Relances : '+s.rerolls.join(' / ');
+ $('frame-info').textContent='État '+(index+1)+' / '+replay.j2.frames.length+' · '+label(f.operation)+' · '+label(s.phase)+' · Météo : '+label(s.weather)+' · Relances : '+s.rerolls.join(' / ');
  for(const c of cells){c.replaceChildren();c.classList.remove('trajectory');}
  const roster=v?.players??[];
- for(const p of roster){if(p.cell===null)continue;const token=element('span',String(p.id%16+1),'player '+(p.side?'red ':'')+p.status+(v.activation?.id===p.id?' active':''));token.title=p.player.id+' · '+p.player.profile.role+' · '+p.status;cells[p.cell].append(token);}
+ for(const p of roster){if(p.cell===null)continue;const token=element('span',String(p.id%16+1),'player '+(p.side?'red ':'')+p.status+(v.activation?.id===p.id?' active':''));token.title=p.player.id+' · '+label(p.player.profile.role)+' · '+label(p.status);cells[p.cell].append(token);}
  const ball=v?.ball;const location=ball?.kind==='held'?roster.find(p=>p.id===ball.player)?.cell:ball?.cell;
  if(Number.isInteger(location)&&cells[location]){const marker=element('span',undefined,'ball');marker.title='Ballon : '+ball.kind;cells[location].append(marker);}
  const tr=s.drive?.trajectory;if(tr&&tr.x>=0&&tr.x<26&&tr.y>=0&&tr.y<15)cells[tr.y*26+tr.x].classList.add('trajectory');
- $('journal').replaceChildren(...replay.j2.events.slice(Math.max(0,f.eventCount-20),f.eventCount).map(e=>element('li',e.seq+' · '+(narrateEvent(e)??e.type+' '+JSON.stringify(e.data)))));
- $('players').replaceChildren(...roster.map(p=>element('p',p.player.id+' · '+p.player.profile.role+' · '+p.status+' · '+(p.cell===null?'hors terrain':'case '+p.cell)+' · M/F/AG/VA '+[p.player.profile.ma,p.player.profile.st,p.player.profile.ag,p.player.profile.av].join('/'))));
+ $('journal').replaceChildren(...replay.j2.events.slice(Math.max(0,f.eventCount-20),f.eventCount).map(e=>element('li',e.seq+' · '+(narrateEvent(e)??label(e.type)+' '+JSON.stringify(e.data)))));
+ $('players').replaceChildren(...roster.map(p=>element('p',p.player.id+' · '+label(p.player.profile.role)+' · '+label(p.status)+' · '+(p.cell===null?'hors terrain':'case '+p.cell)+' · M/F/AG/VA '+[p.player.profile.ma,p.player.profile.st,p.player.profile.ag,p.player.profile.av].join('/'))));
  $('first').disabled=$('prev').disabled=index===0;$('last').disabled=$('next').disabled=index===replay.j2.frames.length-1;
  if($('next').disabled)pause();
 }
@@ -42,7 +43,7 @@ $('config').onsubmit=async e=>{
   const result=simulateMatch(manifest.teams,manifest.config.levels,manifest.config.seed,manifest.config.receiver);
   validateReplay(result.replay);const ex=exportMatch(result),fingerprints=await matchFingerprints(result);
   replay=result.replay;$('final-score').textContent='Score final : '+result.score.join(' – ')+' · Graine '+manifest.config.seed;
-  $('stats').textContent=JSON.stringify({teams:result.statistics,players:ex.archive.individual},null,2);$('diagnostics').textContent=JSON.stringify(result.aiDiagnostics,null,2);
+  showStats($('stats'),result,ex.archive.individual);showAI($('diagnostics'),result.aiDiagnostics);
   $('exports').replaceChildren();
   for(const [name,data,type] of [['manifest.json',canonicalJson(manifest)],['archive.json',ex.json],['fingerprints.json',canonicalJson(fingerprints)],['players.csv',ex.playersCsv,'text/csv'],['teams.csv',ex.teamsCsv,'text/csv'],['ai.csv',ex.aiCsv,'text/csv'],['events.csv',ex.eventsCsv,'text/csv']]){const b=element('button',name);b.onclick=()=>download(name,data,type);$('exports').append(b);}
   $('frame').max=String(replay.j2.frames.length-1);$('results').hidden=false;render(0);$('status').textContent='Simulation terminée — '+replay.j2.frames.length+' états observés.';
