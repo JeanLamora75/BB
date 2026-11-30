@@ -15,13 +15,14 @@ type Pending={player:number;check:Check;roll:number;destination:number;required:
 export type Retry='skill'|'team'|'decline';
 interface Dynamic {readonly id:number;readonly side:Side;readonly player:Player;cell:number|null;status:Status;spent:number;activated:boolean;dodgeUsed:boolean;leapUsed:boolean;stunnedThisTurn:boolean}
 export interface Placement {readonly id:number;readonly cell:number}
-export interface DriveOptions {readonly teams:readonly [Team,Team];readonly first:Side;readonly seed:number;readonly weather:Weather;readonly setup:readonly [readonly Placement[],readonly Placement[]];readonly ballCell:number;readonly reversed?:boolean;readonly rngState?:readonly number[];readonly unavailable?:readonly {id:number;status:'ko'|'injured'|'ejected'|'heat'}[];readonly rerolls?:readonly [number,number];readonly kickoff?:KickEffect;readonly bribes?:readonly [number,number];readonly kickoffPlacement?:readonly [readonly Placement[],readonly Placement[]];readonly kickoffLanding?:{receiver:Side;cell:number|null};readonly reviewSuccessfulRolls?:boolean;readonly bonusReceiver?:Side;readonly onBonusEnd?:()=>Side;readonly onTurnEnd?:(scorer:Side|null)=>Side|null}
+export interface DriveOptions {readonly teams:readonly [Team,Team];readonly first:Side;readonly seed:number;readonly weather:Weather;readonly setup:readonly [readonly Placement[],readonly Placement[]];readonly ballCell:number;readonly reversed?:boolean;readonly rngState?:readonly number[];readonly unavailable?:readonly {id:number;status:'ko'|'injured'|'ejected'|'heat'}[];readonly rerolls?:readonly [number,number];readonly kickoff?:KickEffect;readonly bribes?:readonly [number,number];readonly kickoffPlacement?:readonly [readonly Placement[],readonly Placement[]];readonly kickoffLanding?:{receiver:Side;cell:number|null};readonly reviewSuccessfulRolls?:boolean;readonly bonusReceiver?:Side;readonly onBonusEnd?:()=>Side;readonly onTurnEnd?:(scorer:Side|null)=>Side|null;readonly observe?:(operation:string,state:unknown,eventCount:number)=>void}
 const actions:readonly Action[]=['move','block','blitz','pass','handoff','foul'];
 const other=(s:Side):Side=>s===0?1:0;
 
 // Isolated normal-turn fixture. Kickoff, injury and ball-bounce resolution
 // must be connected before this can be used for a complete match.
 export class Drive {
+  #observe:DriveOptions['observe'];
   #board=new Board();
   #players=new Map<number,Dynamic>();
   #rng:Rng;
@@ -57,6 +58,7 @@ export class Drive {
   #bribes:[number,number]=[0,0];
   #onTurnEnd:((scorer:Side|null)=>Side|null)|undefined;
   constructor(o:DriveOptions){
+    this.#observe=o.observe;
     if(o.first!==0&&o.first!==1)throw new Error('Équipe invalide');
     this.#reviewSuccessfulRolls=o.reviewSuccessfulRolls??false;this.#side=o.first;this.#weather=o.weather;this.#reversed=o.reversed??false;this.#rng=o.rngState?new Rng(o.rngState):Rng.fromSeed(o.seed,0);this.#onTurnEnd=o.onTurnEnd;this.#bonusReceiver=o.bonusReceiver;this.#onBonusEnd=o.onBonusEnd;this.#forcedTouchback=o.kickoffLanding?.cell===null;if(o.bonusReceiver!==undefined&&(o.bonusReceiver===o.first||!o.onBonusEnd))throw new Error('Tour exceptionnel invalide');if(o.rerolls)this.#rerolls=[...o.rerolls];if(o.bribes)this.#bribes=[...o.bribes];
     this.#log.append('stat-contract',{individual:1});
@@ -76,6 +78,7 @@ export class Drive {
     coords(o.ballCell);if(!o.kickoffLanding&&this.#board.occupant(o.ballCell)!==-1)throw new Error('Le scénario exige un ballon libre sur une case vide');
     this.#ball={kind:this.#bonusReceiver===undefined&&!o.kickoffLanding?'loose':'airborne',cell:o.ballCell};this.#log.append(this.#bonusReceiver===undefined&&!o.kickoffLanding?'ball-loose':'ball-airborne',{cell:o.ballCell});if(o.kickoff)this.#applyKickoff(o.kickoff);if(this.#bonusReceiver!==undefined){for(const p of this.#players.values())if(p.side===this.#side&&p.cell!==null&&['standing','prone'].includes(p.status)&&this.#board.zone(other(p.side),p.cell)===0)this.#bonusEligible.add(p.id);this.#log.append('bonus-start',{side:this.#side});}else if(!o.kickoffLanding)this.#log.append('turn-start',{side:this.#side,possessionObserved:true,possessionSide:this.#ball.kind==='held'?this.#player(this.#ball.player).side:null});
     if(o.kickoffLanding&&this.#bonusReceiver===undefined)this.#startLanding(o.kickoffLanding.receiver,o.kickoffLanding.cell);
+    this.#trace('drive-ready');
   }
   #applyKickoff(e:KickEffect):void{
     this.#log.append('kickoff-effect',{kind:e.kind});
@@ -88,6 +91,8 @@ export class Drive {
       default:throw new Error('Événement nécessitant une résolution avant la reprise');
     }
   }
+  #trace(operation:string):void{if(this.#observe)this.#observe(operation,this.replayView(),this.#log.snapshot().length);}
+  replayView(){return {view:this.tacticalView(),pending:this.pending,blockPending:this.blockPending,foulPending:this.foulPending,unresolvedBall:this.unresolvedBall,passing:this.#passing?{...this.#passing,candidates:[...this.#passing.candidates]}:null,transferSide:this.#transferSide,landingReceiver:this.#landingReceiver??null,bonusReceiver:this.#bonusReceiver??null,leapRemaining:this.#leapRemaining,rerolls:this.rerolls,bribes:this.bribes};}
   // Read-only public view; no RNG or hidden future outcomes exposed.
   tacticalView(){
     return Object.freeze({side:this.#side,attackX:this.#physical(this.#side)===0?25:0,weather:this.#weather,
@@ -143,7 +148,7 @@ export class Drive {
     if(roll>=required&&!this.#reviewSuccessfulRolls)return true;
     this.#pending={player:p.id,check,roll,destination,required};
     if(roll>=required&&this.retryOptions().length===1){this.#pending=null;return true;}
-    this.#log.append('resolution-pending',{player:p.id,check,destination});return false;
+    this.#log.append('resolution-pending',{player:p.id,check,destination});this.#trace('check-pending');return false;
   }
   step(destination:number):void{
     const p=this.#acting();if(p.cell===null||p.status!=='standing'||this.#active!.action==='block')throw new Error('Déplacement interdit');
@@ -178,7 +183,7 @@ export class Drive {
   #commitStep(p:Dynamic,destination:number,cost=1):void{
     const from=p.cell!;
     this.#board.set(p.id,p.side,destination,true);p.cell=destination;p.spent+=cost;
-    this.#log.append('move',{player:p.id,from,to:destination,spent:p.spent});
+    this.#log.append('move',{player:p.id,from,to:destination,spent:p.spent});this.#trace('move-committed');
     if(!this.bonusActive&&this.#ball.kind==='loose'&&this.#ball.cell===destination){
       const mod=1-this.#board.zone(other(p.side),destination)-(this.#weather==='rain'?1:0);
       let required=2;while(required<6&&!agilitySuccess(p.player.profile.ag,required,mod))required++;
@@ -188,7 +193,7 @@ export class Drive {
     this.#touchdown();
   }
   #pickup(p:Dynamic,destination:number):void{
-    this.#ball={kind:'held',player:p.id};this.#log.append('pickup',{player:p.id,cell:destination});
+    this.#ball={kind:'held',player:p.id};this.#log.append('pickup',{player:p.id,cell:destination});this.#trace('ball-picked-up');
   }
   #touchdown():void{
     if(this.bonusActive||this.landingActive||this.#passing||this.#transferSide!==null||this.#pending||this.#scorer!==null)return;
@@ -237,7 +242,7 @@ export class Drive {
       const from=p.cell!;
       p.cell=q.destination;if(q.check!=='leap')p.spent++;this.#leapRemaining=0;p.status='prone';
       this.#board.set(p.id,p.side,q.destination,false);
-      this.#log.append('knockdown',{player:p.id,from,to:q.destination,cause:q.check});
+      this.#log.append('knockdown',{player:p.id,from,to:q.destination,cause:q.check});this.#trace('knockdown');
       const armor1=this.#rng.die(6),armor2=this.#rng.die(6),armor=armor1+armor2;
       this.#log.append('armor',{player:p.id,die1:armor1,die2:armor2,total:armor});
       if(armor>p.player.profile.av){
@@ -258,7 +263,7 @@ export class Drive {
     if(this.#ball.kind!=='held'||this.#player(this.#ball.player).side!==side){if(!this.#turnover)this.#log.append('turnover',{side,cause:'transfer'});this.#turnover=true;}
   }
   #caught(p:Dynamic,dest:number):void{
-    this.#ball={kind:'held',player:p.id};this.#log.append('catch',{player:p.id,cell:dest});
+    this.#ball={kind:'held',player:p.id};this.#log.append('catch',{player:p.id,cell:dest});this.#trace('ball-caught');
     const passer=this.#passCompletion;this.#passCompletion=null;
     if(passer!==null&&this.#player(passer).side===p.side)this.#log.append('pass-completed',{player:passer,receiver:p.id,cell:dest});
     this.#ballSteps=0;this.#finishTransfer();if(this.landingActive)this.#resumeAfterLanding();else this.#touchdown();
@@ -272,7 +277,7 @@ export class Drive {
       for(const e of flight.events)this.#log.append(e.type,e.data);
       if(flight.kind==='corner'){this.#ball={kind:'loose',cell:flight.cell};this.#unresolvedBall=flight.cell;return;}
       const dest=flight.cell;
-      this.#ball={kind:'loose',cell:dest};
+      this.#ball={kind:'loose',cell:dest};this.#trace('ball-landed');
       const id=this.#board.occupant(dest);
       if(id===-1){if(flight.events.some(e=>e.type==='throw-in')){start=dest;continue;}this.#ballSteps=0;this.#finishTransfer();return;}
       const p=this.#player(id);
@@ -288,7 +293,7 @@ export class Drive {
   }
   #openTransfer(p:Dynamic):void{this.#transferSide=p.side;this.#active=null;this.#log.append('action-end',{player:p.id});}
   #transferLanding(at:number,accurate:boolean):void{
-    this.#ball={kind:'loose',cell:at};const id=this.#board.occupant(at);
+    this.#ball={kind:'loose',cell:at};this.#trace('transfer-landed');const id=this.#board.occupant(at);
     if(id===-1||this.#player(id).status!=='standing'){this.#bounce(at);return;}
     const p=this.#player(id),required=catchThreshold(p.player.profile.ag,this.#board.zone(other(p.side),at),this.#weather,accurate);
     if(this.#roll(p,'catch',required,at))this.#caught(p,at);
@@ -305,7 +310,7 @@ export class Drive {
     const zones=this.#board.zone(other(p.side),from);passModifier(range,zones,this.#weather);
     const candidates=interceptionCandidates(from,target,p.side,[...this.#players.values()].map(q=>({id:q.id,side:q.side,cell:q.cell,tackle:q.status==='standing'})),width);
     this.#passing={id:p.id,from,target,range,zones,candidates};this.#openTransfer(p);
-    this.#log.append('pass-declared',{player:p.id,target,range,candidates:candidates.join(',')});
+    this.#log.append('pass-declared',{player:p.id,target,range,candidates:candidates.join(',')});this.#trace('pass-declared');
     if(!candidates.length)this.#throwPass();
   }
   chooseInterception(side:Side,id:number|null):void{
@@ -327,7 +332,7 @@ export class Drive {
     const roll=this.#rng.die(6);
     this.#log.append('dice-roll',{player:p.id,check:'pass',roll,required});
     if(roll>=required&&!this.#reviewSuccessfulRolls){this.#completePass(roll);return;}
-    this.#pending={player:p.id,check:'pass',roll,destination:c.target,required};
+    this.#pending={player:p.id,check:'pass',roll,destination:c.target,required};this.#trace('pass-pending');
     if(this.retryOptions().length===1){this.#pending=null;this.#completePass(roll);}
   }
   #completePass(roll:number):void{
@@ -361,7 +366,7 @@ export class Drive {
   }
   #openBlock(a:Dynamic,target:number,plan:BlockPlan):void{
     const faces=rollBlock(plan,this.#rng);this.#blockPending={target,plan,faces,retried:false};
-    this.#log.append('block-roll',{attacker:a.id,defender:target,dice:faces.join(','),chooser:plan.chooser});
+    this.#log.append('block-roll',{attacker:a.id,defender:target,dice:faces.join(','),chooser:plan.chooser});this.#trace('block-pending');
   }
   rerollBlock():void{
     const b=this.#blockPending;if(!b||b.retried||this.#teamUsed||this.#rerolls[this.#side]===0)throw new Error('Relance interdite');
@@ -384,12 +389,12 @@ export class Drive {
       for(const step of plan.steps){
         const p=this.#player(step.id);
         if(step.to===null){if(this.#ball.kind==='held'&&this.#ball.player===p.id){const [x,y]=coords(step.from);crowdExit=[step.exit!.x-x,step.exit!.y-y];dropped=step.from;carrierLost=p.side===this.#side;this.#ball={kind:'loose',cell:step.from};}this.#board.remove(p.id);p.cell=null;const die1=this.#rng.die(6),die2=this.#rng.die(6),total=die1+die2;p.status=total<=7?'reserve':total<=9?'ko':'injured';this.#log.append('crowd-injury',{player:p.id,die1,die2,total,status:p.status});}
-        else {p.cell=step.to;this.#board.set(p.id,p.side,step.to,p.status==='standing');this.#log.append('push',{player:p.id,from:step.from,to:step.to});}
+        else {p.cell=step.to;this.#board.set(p.id,p.side,step.to,p.status==='standing');this.#log.append('push',{player:p.id,from:step.from,to:step.to});this.#trace('push-committed');}
       }
       if(plan.follow){a.cell=plan.follow.to!;this.#board.set(a.id,a.side,a.cell,true);this.#log.append('follow',{player:a.id,to:a.cell});}
     }
     for(const p of [a,target])if((p===a?result.attackerDown:result.defenderDown)&&p.cell!==null){
-      const at=p.cell;p.status='prone';this.#board.set(p.id,p.side,at,false);this.#log.append('knockdown',{player:p.id,from:at,to:at,cause:'block'});
+      const at=p.cell;p.status='prone';this.#board.set(p.id,p.side,at,false);this.#log.append('knockdown',{player:p.id,from:at,to:at,cause:'block'});this.#trace('knockdown');
       const armor1=this.#rng.die(6),armor2=this.#rng.die(6),armor=armor1+armor2;this.#log.append('armor',{player:p.id,die1:armor1,die2:armor2,total:armor});
       if(armor>p.player.profile.av){const injury1=this.#rng.die(6),injury2=this.#rng.die(6),injury=injury1+injury2;p.status=injury<=7?'stunned':injury<=9?'ko':'injured';p.stunnedThisTurn=p.status==='stunned'&&p.side===this.#side;if(p.status==='ko'||p.status==='injured'){this.#board.remove(p.id);p.cell=null;}this.#log.append('injury',{player:p.id,die1:injury1,die2:injury2,total:injury,status:p.status});if(p.status==='injured')this.#log.append('casualty-awarded',{player:p===a?target.id:a.id,victim:p.id,source:'block'});}
       if(this.#ball.kind==='held'&&this.#ball.player===p.id){this.#ball={kind:'loose',cell:at};dropped=at;}
@@ -460,7 +465,7 @@ export class Drive {
     this.#landingReceiver=receiver;
     if(at===null){this.#touchback();return;}
     this.#ball={kind:'loose',cell:at};
-    this.#log.append('kickoff-land',{cell:at});
+    this.#log.append('kickoff-land',{cell:at});this.#trace('kickoff-landed');
     if(!this.#inReceivingHalf(at)){this.#touchback();return;}
     const id=this.#board.occupant(at);
     if(id!==-1&&this.#player(id).status==='standing')this.#kickCatch(this.#player(id),at);
@@ -477,7 +482,7 @@ export class Drive {
       const dest=kickoffBounce(this.#physical(this.#landingReceiver!),at,{uniform:n=>{direction=this.#rng.uniform(n);return direction;},die:n=>this.#rng.die(n)});
       this.#log.append('kickoff-bounce',{from:at,to:dest,direction});
       if(dest===null){this.#touchback();return;}
-      this.#ball={kind:'loose',cell:dest};
+      this.#ball={kind:'loose',cell:dest};this.#trace('ball-landed');
       const id=this.#board.occupant(dest);
       if(id===-1){this.#resumeAfterLanding();return;}
       const p=this.#player(id);
@@ -492,7 +497,7 @@ export class Drive {
   }
   #touchback():void{
     const receiver=this.#landingReceiver!;
-    this.#ball={kind:'touchback'};this.#log.append('touchback-pending',{receiver});
+    this.#ball={kind:'touchback'};this.#log.append('touchback-pending',{receiver});this.#trace('touchback-pending');
     if(this.touchbackOptions().length)return;
     // No on-pitch recipient: place a loose ball in the receiving half, preferring its centre.
     const physical=this.#physical(receiver),xs=physical===0?6:19;
