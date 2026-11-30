@@ -62,6 +62,21 @@ try{
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));row.checks.push('campagne réelle hors ligne et export');
    await page.evaluate(()=>{document.getElementById('campaign-form').requestSubmit();document.getElementById('campaign-cancel').click();});
    assert.match(await page.locator('#campaign-status').innerText(),/Campagne annulée/);assert.match(await page.locator('#campaign-summary').innerText(),/Manquants : 8/);row.checks.push('annulation campagne');
+   // Real 5-block diagnostic campaign, not a G5/G6 qualification.
+   await page.locator('#campaign-blocks').fill('5');
+   await page.locator('#campaign-run').click();
+   await page.waitForFunction(()=>document.getElementById('campaign-status').textContent.startsWith('Campagne terminée'),{},{timeout:240000});
+   assert.match(await page.locator('#campaign-summary').innerText(),/Réussis : 40 · Échecs : 0 · Manquants : 0/);
+   const chart=page.locator('.interval-track').first();assert.ok(await chart.isVisible());
+   assert.ok((await chart.boundingBox()).height>=20);
+   assert.match(await chart.getAttribute('aria-label'),/IC95/);
+   assert.equal(await page.locator('.interval-point').count(),1);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   const icDownload=page.waitForEvent('download');await page.locator('#campaign-json').click();const icFile=await icDownload;
+   const ic=JSON.parse(await readFile(await icFile.path(),'utf8'));
+   assert.equal(ic.summary.cells[0].analysis.interval.blocks,5);assert.equal(ic.summary.cells[0].analysis.interval.replicates,4000);
+   assert.equal(ic.summary.mirror[0].reason,'missing-mirror-pairs');
+   await page.screenshot({path:out+'/'+name+'-interval.png',fullPage:true});row.checks.push('IC95 campagne réelle et graphique');
    await page.context().setOffline(false);
    assert.deepEqual(row.errors,[]);row.pass=true;
   }catch(e){row.pass=false;row.errors.push(String(e));}finally{await browser?.close();await writeFile(out+'/report.json',JSON.stringify(report,null,2));console.log('BB-LAB-E2E '+JSON.stringify(row));}
