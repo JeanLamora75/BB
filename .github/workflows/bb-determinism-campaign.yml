@@ -4,6 +4,7 @@ on:
     branches: ['study/bb-spike-001']
     paths:
       - '.github/workflows/bb-determinism-campaign.yml'
+      - 'scripts/determinism-cases.mjs'
   workflow_dispatch:
 permissions:
   contents: read
