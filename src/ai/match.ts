@@ -5,7 +5,7 @@ import type {Placement,Drive} from '../match/drive.js';
 import {diagnoseTurn,type Level,type TurnDiagnostic} from './search.js';
 import {settleDice} from './policy-a.js';
 import {teamStats} from '../stats/team.js';
-import {ReplayRecorder,makeReplay,type ReplayEnvelope} from '../replay/replay.js';
+import {ReplayRecorder,makeReplay,type ReplayEnvelope,type ReplayFrame} from '../replay/replay.js';
 const other=(s:Side):Side=>s===0?1:0;
 const formation=[[12,5],[12,7],[12,9],[10,3],[10,11],[9,5],[9,9],[7,7],[6,4],[6,10],[4,7]] as const;
 export function autoSetup(available:readonly number[],physical:Side):Placement[]{
@@ -24,11 +24,12 @@ export function settleLanding(d:Drive):void{
 }
 export type MatchTurnDiagnostic=TurnDiagnostic & {readonly half:number;readonly step:number;readonly turnCounters:readonly number[]};
 export class MatchDiagnosticError extends Error {
- constructor(message:string,readonly diagnostics:readonly MatchTurnDiagnostic[],readonly phase:string,readonly step:number){super(message);this.name='MatchDiagnosticError';}
+ constructor(message:string,readonly diagnostics:readonly MatchTurnDiagnostic[],readonly phase:string,readonly step:number,readonly partial:{events:ReturnType<MatchSession['events']>;frames:readonly ReplayFrame[];score:readonly number[];turns:readonly number[]}|null=null){super(message);this.name='MatchDiagnosticError';}
 }
 export type MatchDiagnostic={score:readonly number[];turns:readonly number[];steps:number;expanded:number;events:ReturnType<MatchSession['events']>;statistics:ReturnType<typeof teamStats>;aiDiagnostics:readonly MatchTurnDiagnostic[];replay:ReplayEnvelope};
 export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,Level],seed:number,receiver:Side):MatchDiagnostic{
  const s=new MatchSession(teams,seed,receiver);let expanded=0;const aiDiagnostics:MatchTurnDiagnostic[]=[];const recorder=new ReplayRecorder(s);
+ const partial=()=>({events:s.events(),frames:recorder.frames(),score:s.score,turns:s.turns});
  for(let steps=1;steps<=256;steps++){
   const phase=s.phase;
   try{
@@ -52,9 +53,9 @@ export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,
   const half=s.half,turnCounters=s.turns;
   const result=diagnoseTurn(d,levels[d.side]);expanded+=result.expanded;
   aiDiagnostics.push({...result,half,step:steps,turnCounters});
-  if(!result.ended)throw new MatchDiagnosticError('Tour bloqué : '+(result.error??result.reason),aiDiagnostics,phase,steps);
+  if(!result.ended)throw new MatchDiagnosticError('Tour bloqué : '+(result.error??result.reason),aiDiagnostics,phase,steps,partial());
   d.assertConsistent();
   }catch(e){if(e instanceof MatchDiagnosticError)throw e;throw new MatchDiagnosticError(e instanceof Error?e.message:String(e),aiDiagnostics,phase,steps);}
  }
- throw new MatchDiagnosticError('Limite de sécurité du match dépassée',aiDiagnostics,s.phase,256);
+ throw new MatchDiagnosticError('Limite de sécurité du match dépassée',aiDiagnostics,s.phase,256,partial());
 }
