@@ -10,3 +10,31 @@ const setup=[xy.map(([x,y],id)=>({id,cell:cell(x,y)})),xy.map(([x,y],id)=>({id:i
 const fixture=()=>new Drive({teams:[TEAMS[0],TEAMS[0]],first:0,seed:1,weather:'nice',setup,ballCell:cell(7,7)});
 test('R1: zero primary budget does not prevent useful actions',()=>{for(const level of ['A','B','C']){const d=fixture(),r=diagnoseTurn(d,level,new SearchBudget(0));assert.equal(r.ended,true);assert.ok(r.actions>0);assert.equal(r.budgetStops,0);assert.equal(r.expanded,0);assert.ok(r.fallbackExpanded>0&&r.fallbackExpanded<=8192);d.assertConsistent();}});
 test('R1-06: seed21 regression, bounded deterministic execution',()=>{const run=()=>simulateMatch([TEAMS[0],TEAMS[1]],['A','B'],21,0);const a=run();assert.deepEqual(a.turns,[8,8]);assert.ok(a.aiDiagnostics.length>0);for(const t of a.aiDiagnostics){assert.equal(t.ended,true);assert.equal(t.budgetStops,0);assert.ok(t.expanded<=AI_CONFIG[t.level].budget);assert.ok(t.fallbackExpanded>=0&&t.fallbackExpanded<=8192);}assert.deepEqual(a,run());});
+
+import {fallback} from '../dist/ai/fallback.js';
+const view=()=>fixture().tacticalView();
+test('R1-01/04: all eligible players examined and last carrier can score',()=>{
+ const v=view(),id=10;
+ const players=v.players.map(p=>p.id===id?{...p,cell:cell(24,7),status:'standing'}:p.side===1?{...p,cell:null,status:'reserve'}:p);
+ const report=fallback({...v,players,ball:{kind:'held',player:id},attackX:25});
+ assert.equal(report.decision.kind,'move');assert.equal(report.decision.path.player,id);assert.equal(report.decision.path.destination%26,25);assert.equal(report.decision.path.success,1);
+ assert.deepEqual(report.examined,Array.from({length:11},(_,i)=>i));
+});
+test('R1-02: isolated prone player can stand',()=>{
+ const v=view(),players=v.players.map(p=>p.id===0?{...p,status:'prone'}:{...p,activated:true,cell:null,status:'reserve'});
+ const r=fallback({...v,players,ball:{kind:'held',player:0},attackX:25});
+ assert.equal(r.decision.kind,'move');assert.equal(r.decision.path.steps[0].kind,'stand');
+});
+test('R1-03/05: no eligible player or blocked state yields no search',()=>{
+ const v=view();for(const state of [{...v,players:v.players.map(p=>({...p,activated:true}))},{...v,blocked:true},{...v,turnover:true}]){
+ const r=fallback(state);assert.equal(r.decision.kind,'end');assert.equal(r.expanded,0);assert.deepEqual(r.examined,[]);
+ }
+});
+test('R1-07: no useful examined move permits ending',()=>{
+ const v=view(),players=v.players.map(p=>p.id===0?{...p,activated:false}: {...p,activated:true});
+ const r=fallback({...v,players,ball:{kind:'held',player:3}});
+ assert.equal(r.decision.kind,'end');assert.deepEqual(r.examined,[0]);
+});
+test('R1-08: fallback search is deterministic and does not change drive or journal',()=>{
+ const d=fixture(),v=d.tacticalView(),events=d.events();assert.deepEqual(fallback(v),fallback(v));assert.deepEqual(d.tacticalView(),v);assert.deepEqual(d.events(),events);
+});
