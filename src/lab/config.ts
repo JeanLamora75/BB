@@ -1,5 +1,7 @@
 import {TEAMS,RNG_VERSION,type Team,type Side} from '../index.js';
 import type {Level} from '../ai/search.js';
+import {EVALUATION_VERSION} from '../ai/evaluation.js';
+import {OFFENSE_VERSION} from '../ai/offense.js';
 import {FALLBACK_CONFIG} from '../ai/fallback.js';
 import {AI_CONFIG} from '../ai/paths.js';
 
@@ -20,5 +22,5 @@ export function labTeams(config:LabConfig):readonly [Team,Team]{
 }
 export function labManifest(input:unknown){
  const config=labConfig(input);
- return {schema:'bb-lab-manifest-v1' as const,qualification:'experimental' as const,config,teams:labTeams(config),rngVersion:RNG_VERSION,aiConfig:AI_CONFIG,fallbackConfig:FALLBACK_CONFIG,limitations:['Moteur expérimental, conformité LRB6 non intégralement qualifiée.','Réception initiale imposée ; pas de progression persistante.','Replay des transitions observées, pas une reprise du moteur.','Pas de qualification G5/G6/G7.']};
+ return {schema:'bb-lab-manifest-v1' as const,qualification:'experimental' as const,config,teams:labTeams(config),rngVersion:RNG_VERSION,aiConfig:AI_CONFIG,fallbackConfig:FALLBACK_CONFIG,evaluationVersion:EVALUATION_VERSION,offenseVersion:OFFENSE_VERSION,limitations:['Moteur expérimental, conformité LRB6 non intégralement qualifiée.','Réception initiale imposée ; pas de progression persistante.','Replay des transitions observées, pas une reprise du moteur.','Pas de qualification G5/G6/G7.']};
 }

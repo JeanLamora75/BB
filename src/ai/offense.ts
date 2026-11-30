@@ -3,7 +3,16 @@ import {zones,type TacticalView} from './paths.js';
 import {historicalPassRange,passThreshold} from '../match/pass.js';
 import {catchThreshold} from '../match/ball.js';
 type Unit=TacticalView['players'][number];
-export const OFFENSE_VERSION='offense-v1';
+export const OFFENSE_VERSION='offense-v2';
+export const skillChance=(chance:number,skill:boolean)=>skill?1-(1-chance)**2:chance;
+// Clock increments on turn start. Remaining includes the current activation turn.
+export function offensiveUrgency(v:TacticalView){
+ if(!v.match||v.bonus)return {remaining:8,progress:1,risk:1};
+ const remaining=Math.max(1,9-v.match.turns[v.side]);
+ const margin=v.match.score[v.side]-v.match.score[v.side===0?1:0];
+ const late=remaining<=2;
+ return {remaining,progress:late?(margin<0?2:margin===0?1.7:1.2):1,risk:late?(margin<0?.65:margin===0?.8:1.1):1};
+}
 const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,w]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-w));};
 const direction=(v:TacticalView)=>v.attackX===25?1:-1;
 // Marginal value of a support position, not a mandatory formation.
@@ -37,7 +46,7 @@ export function receivingPosition(v:TacticalView,unit:Unit,carrier:Unit,at:numbe
  const skill=unit.player.profile.skills.includes(SKILLS.Catch),chance=skill?1-(1-raw)**2:raw;
  const range=historicalPassRange(carrier.cell,at);
  const allowed=hasPass&&range!==null&&!(v.weather==='blizzard'&&(range==='long'||range==='bomb'));
- const passChance=allowed?(7-passThreshold(carrier.player.profile.ag,range,zones(v,enemy,carrier.cell),v.weather))/6:0;
+ const passChance=allowed?skillChance((7-passThreshold(carrier.player.profile.ag,range,zones(v,enemy,carrier.cell),v.weather))/6,carrier.player.profile.skills.includes(SKILLS.Pass)):0;
  const delivery=Math.max(hasHandoff&&distance(carrier.cell,at)===1?1:0,passChance);
  return chance*delivery*Math.min(advance,7)*(skill?3:1.5)-mark*3;
 }

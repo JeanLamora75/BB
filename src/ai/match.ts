@@ -53,7 +53,7 @@ export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,
   const d=s.drive;if(!d)throw new Error('Drive absent');
   if(d.landingActive){settleLanding(d);continue;}
   const half=s.half,turnCounters=s.turns;
-  const result=diagnoseTurn(d,levels[d.side]);expanded+=result.expanded;
+  const result=diagnoseTurn(d,levels[d.side],undefined,{half,turns:turnCounters,score:s.score});expanded+=result.expanded;
   aiDiagnostics.push({...result,half,step:steps,turnCounters});
   if(!result.ended)throw new MatchDiagnosticError('Tour bloqué : '+(result.error??result.reason),aiDiagnostics,phase,steps,partial());
   d.assertConsistent();

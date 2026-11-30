@@ -3,7 +3,8 @@ import {coords,neighbors,SKILLS,type Side} from '../index.js';
 import type {Drive} from '../match/drive.js';
 import {blockPlan,blockOutcome,type BlockFace} from '../match/block.js';
 import {planPush} from '../match/push.js';
-import {AI_CONFIG,SearchBudget,eligible,findPaths,type TacticalView,type Path} from './paths.js';
+import {AI_CONFIG,SearchBudget,eligible,findPaths,type TacticalView,type Path,type MatchContext} from './paths.js';
+import {offensiveUrgency,skillChance,carrierSafety} from './offense.js';
 import {evaluatePath,WEIGHTS} from './evaluation.js';
 import {catchThreshold} from '../match/ball.js';
 import {historicalPassRange,passThreshold,interceptionCandidates,interceptionThreshold,HISTORICAL_PASS_CHART} from '../match/pass.js';
@@ -37,15 +38,18 @@ export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
  if(!v.bonus&&held&&held.side===v.side&&eligible(v,held)&&held.status==='standing'&&coords(held.cell!)[0]!==v.attackX){
   for(const q of v.players){
    if(q.id===held.id||q.side!==v.side||q.status!=='standing'||q.cell===null)continue;
-   const from=held.cell!,to=q.cell,receive=prob(catchThreshold(q.player.profile.ag,zones(v,enemy,to),v.weather,true));
-   const reward=(coords(to)[0]===v.attackX?WEIGHTS.touchdown:0)+WEIGHTS.progress*progress(from,to)+(!q.activated?8:0);
-   if(!v.used.includes('handoff')&&neighbors(from).includes(to)&&budget.take())options.push({kind:'handoff',player:held.id,target:q.id,value:receive*reward-(1-receive)*WEIGHTS.turnover});
+   const from=held.cell!,to=q.cell,receive=skillChance(prob(catchThreshold(q.player.profile.ag,zones(v,enemy,to),v.weather,true)),q.player.profile.skills.includes(SKILLS.Catch));
+   const urgency=offensiveUrgency(v),gain=progress(from,to);
+   const potential=!q.activated?Math.min(q.player.profile.ma,Math.abs(coords(to)[0]-v.attackX)):0;
+   const reward=(coords(to)[0]===v.attackX?WEIGHTS.touchdown:0)+WEIGHTS.progress*urgency.progress*gain+Math.max(0,potential-Math.min(held.player.profile.ma,Math.abs(coords(from)[0]-v.attackX)))*3+carrierSafety(v,q,to)-carrierSafety(v,held,from);
+   const loss=WEIGHTS.turnover*urgency.risk;
+   if(!v.used.includes('handoff')&&neighbors(from).includes(to)&&budget.take())options.push({kind:'handoff',player:held.id,target:q.id,value:receive*reward-(1-receive)*loss});
    const range=historicalPassRange(from,to);
    if(!v.used.includes('pass')&&range!==null&&!(v.weather==='blizzard'&&(range==='long'||range==='bomb'))&&budget.take()){
     const intercept=interceptionCandidates(from,to,v.side,v.players.map(p=>({id:p.id,side:p.side,cell:p.cell,tackle:p.status==='standing'})),HISTORICAL_PASS_CHART.interceptionWidth);
     const risk=Math.max(0,...intercept.map(id=>{const p=v.players.find(x=>x.id===id)!;const chance=prob(interceptionThreshold(p.player.profile.ag,zones(v,v.side,p.cell!),v.weather));return p.player.profile.skills.includes(SKILLS.Catch)?1-(1-chance)**2:chance;}));
-    const chance=(1-risk)*receive*prob(passThreshold(held.player.profile.ag,range,zones(v,enemy,from),v.weather));
-    options.push({kind:'pass',player:held.id,target:q.id,value:chance*reward-(1-chance)*WEIGHTS.turnover});
+    const chance=(1-risk)*receive*skillChance(prob(passThreshold(held.player.profile.ag,range,zones(v,enemy,from),v.weather)),held.player.profile.skills.includes(SKILLS.Pass));
+    options.push({kind:'pass',player:held.id,target:q.id,value:chance*reward-(1-chance)*loss});
    }
   }
  }
@@ -118,7 +122,7 @@ function resolveBlockA(d:Drive):void{
 }
 export type TurnResult={side:Side;expanded:number;actions:number;ended:boolean;reason:'end-turn'|'turnover'|'score'|'phase-change'|'blocked'};
 // Normal turn only. Unsupported phases are reported, never treated as a successful match.
-export function playTurn(d:Drive,budget:SearchBudget,ceiling:number,choose:(v:TacticalView,b:SearchBudget)=>Decision,onFallback?:(report:FallbackReport)=>void):TurnResult{
+export function playTurn(d:Drive,budget:SearchBudget,ceiling:number,choose:(v:TacticalView,b:SearchBudget)=>Decision,onFallback?:(report:FallbackReport)=>void,match?:MatchContext):TurnResult{
  const side=d.side,startUsed=budget.used,bonus=d.bonusActive;let actions=0,fallbackExpanded=0;
  const result=(ended:boolean,reason:TurnResult['reason']):TurnResult=>({side,expanded:budget.used-startUsed,actions,ended,reason});
  if(budget.limit>ceiling)throw new Error('Budget IA dépassé');
@@ -130,7 +134,7 @@ export function playTurn(d:Drive,budget:SearchBudget,ceiling:number,choose:(v:Ta
   if(d.turnover){d.endTurn();return result(true,'turnover');}
   let decision=choose(d.tacticalView(),budget);
   if(decision.kind==='end'){
-   const report=fallback(d.tacticalView());fallbackExpanded+=report.expanded;
+   const view=d.tacticalView();const report=fallback(match?{...view,match}:view);fallbackExpanded+=report.expanded;
    if(fallbackExpanded>FALLBACK_CONFIG.maxExpanded)throw Error('Plafond secours dépassé');
    onFallback?.(report);decision=report.decision;
   }

@@ -1,6 +1,6 @@
 import {coords} from '../index.js';
 import type {Drive} from '../match/drive.js';
-import {AI_CONFIG,SearchBudget,type TacticalView} from './paths.js';
+import {AI_CONFIG,SearchBudget,type TacticalView,type MatchContext} from './paths.js';
 import {candidates,chooseA,playTurn,type Decision,type TurnResult} from './policy-a.js';
 export type Level=keyof typeof AI_CONFIG;
 export type SearchReport={decision:Decision;sequence:readonly Decision[];value:number;expanded:number;depthReached:number;projections:number};
@@ -76,14 +76,14 @@ export type TurnDiagnostic={
  readonly error:string|null;readonly budgetExhausted:boolean;readonly budgetStops:number;
 };
 /** Preserve the executor and decision policy; observe only their existing outputs. */
-export function diagnoseTurn(d:Drive,level:Level,budget=new SearchBudget(AI_CONFIG[level].budget)):TurnDiagnostic{
+export function diagnoseTurn(d:Drive,level:Level,budget=new SearchBudget(AI_CONFIG[level].budget),match?:MatchContext):TurnDiagnostic{
  const side=d.side,bonus=d.bonusActive,budgetBefore=budget.used;
  const decisions:DecisionDiagnostic[]=[];
  let result:TurnResult|null=null,error:string|null=null,fallbackExpanded=0,fallbackDecisions=0;
  const fallbackExamined=new Set<number>();
  try{
   result=playTurn(d,budget,AI_CONFIG[level].budget,(v,b)=>{
-   const remainingBefore=b.remaining,report=search(level,v,b),decision=report.decision;
+   const remainingBefore=b.remaining,report=search(level,match?{...v,match}:v,b),decision=report.decision;
    decisions.push({selected:decision.kind,
     player:decision.kind==='end'?null:'path' in decision?decision.path.player:decision.player,
     target:'target' in decision?decision.target:null,
@@ -96,7 +96,7 @@ export function diagnoseTurn(d:Drive,level:Level,budget=new SearchBudget(AI_CONF
    fallbackExpanded+=report.expanded;fallbackDecisions++;for(const id of report.examined)fallbackExamined.add(id);
    const d=report.decision,last=decisions[decisions.length-1]!;
    decisions[decisions.length-1]={...last,selected:d.kind,player:d.kind==='end'?null:'path' in d?d.path.player:d.player,target:'target' in d?d.target:null,destination:'path' in d?d.path.destination:null,value:d.value,fallback:{selected:d.kind,player:d.kind==='end'?null:'path' in d?d.path.player:d.player,destination:'path' in d?d.path.destination:null,value:d.value,expanded:report.expanded,examined:report.examined}};
-  });
+  },match);
  }catch(e){error=e instanceof Error?e.message:String(e);}
  return {level,side,bonus,budgetLimit:budget.limit,budgetBefore,budgetAfter:budget.used,
   expanded:budget.used-budgetBefore,depthReached:Math.max(0,...decisions.map(x=>x.depthReached)),
