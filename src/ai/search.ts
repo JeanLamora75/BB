@@ -64,6 +64,7 @@ export type DecisionDiagnostic={
  readonly expanded:number;readonly depthReached:number;readonly projections:number;
  readonly remainingBefore:number;readonly remainingAfter:number;
  readonly budgetStop:boolean;
+ readonly fallback?:{readonly selected:Decision['kind'];readonly player:number|null;readonly destination:number|null;readonly value:number;readonly expanded:number;readonly examined:readonly number[]};
 };
 export type TurnDiagnostic={
  readonly level:Level;readonly side:ReturnType<Drive['tacticalView']>['side'];readonly bonus:boolean;
@@ -71,13 +72,15 @@ export type TurnDiagnostic={
  readonly expanded:number;readonly depthReached:number;readonly projections:number;
  readonly decisions:readonly DecisionDiagnostic[];readonly actions:number|null;
  readonly ended:boolean;readonly reason:TurnResult['reason']|'exception';
+ readonly fallbackExpanded:number;readonly fallbackDecisions:number;readonly fallbackExamined:readonly number[];
  readonly error:string|null;readonly budgetExhausted:boolean;readonly budgetStops:number;
 };
 /** Preserve the executor and decision policy; observe only their existing outputs. */
 export function diagnoseTurn(d:Drive,level:Level,budget=new SearchBudget(AI_CONFIG[level].budget)):TurnDiagnostic{
  const side=d.side,bonus=d.bonusActive,budgetBefore=budget.used;
  const decisions:DecisionDiagnostic[]=[];
- let result:TurnResult|null=null,error:string|null=null;
+ let result:TurnResult|null=null,error:string|null=null,fallbackExpanded=0,fallbackDecisions=0;
+ const fallbackExamined=new Set<number>();
  try{
   result=playTurn(d,budget,AI_CONFIG[level].budget,(v,b)=>{
    const remainingBefore=b.remaining,report=search(level,v,b),decision=report.decision;
@@ -87,13 +90,17 @@ export function diagnoseTurn(d:Drive,level:Level,budget=new SearchBudget(AI_CONF
     destination:'path' in decision?decision.path.destination:null,
     value:report.value,hypotheticalSequence:report.sequence.map(x=>x.kind),
     expanded:report.expanded,depthReached:report.depthReached,projections:report.projections,
-    remainingBefore,remainingAfter:b.remaining,budgetStop:decision.kind==='end'&&remainingBefore===0});
+    remainingBefore,remainingAfter:b.remaining,budgetStop:false});
    return decision;
+  },report=>{
+   fallbackExpanded+=report.expanded;fallbackDecisions++;for(const id of report.examined)fallbackExamined.add(id);
+   const d=report.decision,last=decisions[decisions.length-1]!;
+   decisions[decisions.length-1]={...last,selected:d.kind,player:d.kind==='end'?null:'path' in d?d.path.player:d.player,target:'target' in d?d.target:null,destination:'path' in d?d.path.destination:null,value:d.value,fallback:{selected:d.kind,player:d.kind==='end'?null:'path' in d?d.path.player:d.player,destination:'path' in d?d.path.destination:null,value:d.value,expanded:report.expanded,examined:report.examined}};
   });
  }catch(e){error=e instanceof Error?e.message:String(e);}
  return {level,side,bonus,budgetLimit:budget.limit,budgetBefore,budgetAfter:budget.used,
   expanded:budget.used-budgetBefore,depthReached:Math.max(0,...decisions.map(x=>x.depthReached)),
   projections:decisions.reduce((n,x)=>n+x.projections,0),decisions,
   actions:result?.actions??null,ended:result?.ended??false,reason:result?.reason??'exception',
-  error,budgetExhausted:budget.remaining===0,budgetStops:decisions.filter(x=>x.budgetStop).length};
+  fallbackExpanded,fallbackDecisions,fallbackExamined:[...fallbackExamined].sort((a,b)=>a-b),error,budgetExhausted:budget.remaining===0,budgetStops:decisions.filter(x=>x.budgetStop).length};
 }
