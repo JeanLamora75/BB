@@ -19,22 +19,23 @@ function expectedBlock(v:TacticalView,a:number,b:number):number{
  visit(plan.dice,plan.chooser===v.side?-Infinity:Infinity);return total/count;
 }
 // A uses a deterministic per-player share of the remaining turn budget.
-export function chooseA(v:TacticalView,budget:SearchBudget):Decision{
- if(v.blocked||v.turnover||v.activation)return {kind:'end',value:0};
+export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
+ if(v.blocked||v.turnover||v.activation)return [{kind:'end',value:0}];
  const ball=v.ball,held=ball.kind==='held'?v.players.find(p=>p.id===ball.player):undefined;
  const focus=ball.kind==='loose'||ball.kind==='airborne'?ball.cell:held?.cell??null;
  const units=v.players.filter(p=>eligible(v,p)).sort((a,b)=>Number(b.id===held?.id)-Number(a.id===held?.id)||(focus===null?0:distance(a.cell!,focus)-distance(b.cell!,focus))||a.id-b.id);
- let best:Decision={kind:'end',value:0};
+ const options:Decision[]=[{kind:'end',value:0}];
  for(let i=0;i<units.length&&budget.remaining;i++){
   const p=units[i]!;
-  if(p.status==='standing')for(const q of v.players){if(q.side===p.side||q.status!=='standing'||q.cell===null||!neighbors(p.cell!).includes(q.cell))continue;if(!budget.take())break;const value=expectedBlock(v,p.id,q.id);if(value>best.value)best={kind:'block',player:p.id,target:q.id,value};}
+  if(p.status==='standing')for(const q of v.players){if(q.side===p.side||q.status!=='standing'||q.cell===null||!neighbors(p.cell!).includes(q.cell))continue;if(!budget.take())break;const value=expectedBlock(v,p.id,q.id);options.push({kind:'block',player:p.id,target:q.id,value});}
   const share=Math.min(budget.remaining,Math.max(1,Math.floor(budget.remaining/(units.length-i))));
   const local=new SearchBudget(share),result=findPaths(v,p.id,local);
   for(let j=0;j<result.expanded;j++)budget.take();
-  for(const path of result.paths){const value=evaluatePath(v,path).total;if(value>best.value)best={kind:'move',path,value};}
+  for(const path of result.paths){const value=evaluatePath(v,path).total;options.push({kind:'move',path,value});}
  }
- return best;
+ return options.sort((a,b)=>b.value-a.value);
 }
+export function chooseA(v:TacticalView,budget:SearchBudget):Decision{return candidates(v,budget)[0]!;}
 function settleDice(d:Drive):void{
  for(let i=0;d.pending&&i<2048;i++){
   const p=d.pending,options=d.retryOptions();
@@ -62,17 +63,17 @@ function resolveBlockA(d:Drive):void{
 }
 export type TurnResult={side:Side;expanded:number;actions:number;ended:boolean;reason:'end-turn'|'turnover'|'score'|'phase-change'|'blocked'};
 // Normal turn only. Unsupported phases are reported, never treated as a successful match.
-export function playTurnA(d:Drive,budget=new SearchBudget(AI_CONFIG.A.budget)):TurnResult{
+export function playTurn(d:Drive,budget:SearchBudget,ceiling:number,choose:(v:TacticalView,b:SearchBudget)=>Decision):TurnResult{
  const side=d.side,startUsed=budget.used,bonus=d.bonusActive;let actions=0;
  const result=(ended:boolean,reason:TurnResult['reason']):TurnResult=>({side,expanded:budget.used-startUsed,actions,ended,reason});
- if(budget.limit>AI_CONFIG.A.budget)throw new Error('Budget IA-A dépassé');
+ if(budget.limit>ceiling)throw new Error('Budget IA dépassé');
  if(d.tacticalView().blocked||d.activation||bonus)return result(false,'blocked');
  for(let i=0;i<32;i++){
   if(d.closed||d.scorer!==null)return result(true,'score');
   if(d.side!==side||d.bonusActive!==bonus)return result(true,'phase-change');
   if(d.tacticalView().blocked)return result(false,'blocked');
   if(d.turnover){d.endTurn();return result(true,'turnover');}
-  const decision=chooseA(d.tacticalView(),budget);
+  const decision=choose(d.tacticalView(),budget);
   if(decision.kind==='end'){d.endTurn();return result(true,'end-turn');}
   actions++;
   if(decision.kind==='block'){d.begin(decision.player,'block');d.startBlock(decision.target);resolveBlockA(d);}
@@ -89,3 +90,5 @@ export function playTurnA(d:Drive,budget=new SearchBudget(AI_CONFIG.A.budget)):T
  }
  throw new Error('Limite de sécurité des activations dépassée');
 }
+
+export function playTurnA(d:Drive,budget=new SearchBudget(AI_CONFIG.A.budget)):TurnResult{return playTurn(d,budget,AI_CONFIG.A.budget,chooseA);}
