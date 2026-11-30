@@ -39,6 +39,7 @@ export class Drive {
   #turnover=false;
   #closed=false;
   #blitzDone=false;
+  #foulPending:number|null=null;
   #blitzContinuation:{target:number;plan:BlockPlan}|null=null;
   #blockPending:{target:number;plan:BlockPlan;faces:readonly BlockFace[];retried:boolean}|null=null;
   #bribes:[number,number]=[0,0];
@@ -76,7 +77,7 @@ export class Drive {
   get weather():Weather{return this.#weather;}
   #physical(side:Side):Side{return this.#reversed?other(side):side;}
   #player(id:number):Dynamic{const p=this.#players.get(id);if(!p)throw new Error('Joueur inconnu');return p;}
-  #ready():void{if(this.#closed)throw new Error('Drive fermé');if(this.#blockPending||this.#pending||this.#unresolvedBall!==null)throw new Error('Résolution réglementaire en attente');if(this.#turnover)throw new Error('Turnover : terminer le tour');if(this.#scorer!==null)throw new Error('Drive terminé');}
+  #ready():void{if(this.#closed)throw new Error('Drive fermé');if(this.#foulPending!==null||this.#blockPending||this.#pending||this.#unresolvedBall!==null)throw new Error('Résolution réglementaire en attente');if(this.#turnover)throw new Error('Turnover : terminer le tour');if(this.#scorer!==null)throw new Error('Drive terminé');}
   #acting():Dynamic{this.#ready();if(!this.#active)throw new Error('Aucune activation');return this.#player(this.#active.id);}
   get closed():boolean{return this.#closed;}
   checkpoint(){if(!this.#closed)throw new Error('Drive actif');return {rngState:this.#rng.state(),bribes:[...this.#bribes] as [number,number],weather:this.#weather,rerolls:[...this.#rerolls] as [number,number],players:[...this.#players.values()].map(p=>({...p}))};}
@@ -276,15 +277,42 @@ export class Drive {
     if(dropped!==null)this.#bounce(dropped);else this.#touchdown();
     if(result.turnover)this.#log.append('turnover',{side:this.#side,cause:'block'});
   }
+  get foulPending():number|null{return this.#foulPending;}
+  foul(target:number):void{
+    const a=this.#acting(),b=this.#player(target);
+    if(this.#active!.action!=='foul'||a.status!=='standing'||a.cell===null||b.cell===null||a.side===b.side||!['prone','stunned'].includes(b.status)||!neighbors(a.cell).includes(b.cell))throw new Error('Agression illégale');
+    const assists=(side:Side,at:number,exclude:number)=>[...this.#players.values()].filter(p=>p.side===side&&p.id!==exclude&&p.status==='standing'&&p.cell!==null&&neighbors(at).includes(p.cell)&&this.#board.zone(other(side),p.cell)===0).length;
+    const offensive=assists(a.side,b.cell,a.id),defensive=assists(b.side,a.cell,b.id);
+    const x=this.#rng.die(6),y=this.#rng.die(6),total=x+y+offensive-defensive;
+    this.#log.append('foul-armor',{attacker:a.id,target,die1:x,die2:y,offensive,defensive,total});
+    let caught=x===y;
+    if(total>b.player.profile.av){
+      const i=this.#rng.die(6),j=this.#rng.die(6),injury=i+j;
+      caught=caught||i===j;b.status=injury<=7?'stunned':injury<=9?'ko':'injured';b.stunnedThisTurn=false;
+      if(b.status!=='stunned'){this.#board.remove(b.id);b.cell=null;}
+      this.#log.append('foul-injury',{player:b.id,die1:i,die2:j,total:injury,status:b.status});
+    }
+    this.#active=null;this.#log.append('action-end',{player:a.id});
+    if(caught){this.#foulPending=a.id;this.#log.append('foul-detected',{player:a.id});}
+  }
+  resolveEjection(useBribe:boolean):void{
+    const id=this.#foulPending;if(id===null)throw new Error('Aucune expulsion en attente');
+    const p=this.#player(id);
+    if(useBribe&&this.#bribes[p.side]===0)throw new Error('Aucun pot-de-vin');
+    if(useBribe){this.#bribes[p.side]--;const roll=this.#rng.die(6);this.#log.append('bribe-roll',{player:id,roll});if(roll>=2){this.#foulPending=null;return;}}
+    this.#foulPending=null;const at=p.cell!;this.#board.remove(id);p.cell=null;p.status='ejected';this.#turnover=true;
+    this.#log.append('ejection',{player:id});if(this.#ball.kind==='held'&&this.#ball.player===id){this.#ball={kind:'loose',cell:at};this.#bounce(at);}
+    this.#log.append('turnover',{side:this.#side,cause:'foul'});
+  }
   finishAction():void{
     const p=this.#acting();
     // These declarations are tracked, but their effects are not implemented.
-    if(this.#active!.action!=='move'&&this.#active!.action!=='blitz')throw new Error('Résolution de cette action non implémentée');
+    if(this.#active!.action!=='move'&&this.#active!.action!=='blitz'&&this.#active!.action!=='foul')throw new Error('Résolution de cette action non implémentée');
     this.#log.append('action-end',{player:p.id});this.#active=null;
     if(this.#ball.kind==='held'){const carrier=this.#player(this.#ball.player);if(carrier.cell!==null&&carrier.status==='standing'&&carrier.side===this.#side&&coords(carrier.cell)[0]===(this.#physical(carrier.side)===0?25:0)){this.#scorer=carrier.side;this.#log.append('touchdown',{side:carrier.side,player:carrier.id});}}
   }
   endTurn():void{
-    if(this.#closed||this.#blockPending||this.#pending||this.#unresolvedBall!==null||this.#scorer!==null)throw new Error('Résolution réglementaire en attente ou drive terminé');if(this.#active)throw new Error('Activation encore ouverte');
+    if(this.#closed||this.#foulPending!==null||this.#blockPending||this.#pending||this.#unresolvedBall!==null||this.#scorer!==null)throw new Error('Résolution réglementaire en attente ou drive terminé');if(this.#active)throw new Error('Activation encore ouverte');
     for(const p of this.#players.values())if(p.side===this.#side&&p.status==='stunned'){if(!p.stunnedThisTurn){p.status='prone';this.#log.append('recover-stun',{player:p.id});}p.stunnedThisTurn=false;}
     this.#turnover=false;this.#teamUsed=false;
     this.#log.append('turn-end',{side:this.#side});const next=this.#onTurnEnd?this.#onTurnEnd(null):other(this.#side);if(next===null){this.#closed=true;return;}this.#side=next;this.#used.clear();
