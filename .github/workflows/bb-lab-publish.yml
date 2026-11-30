@@ -7,6 +7,7 @@ on:
       - 'lab/**'
       - 'scripts/bb-lab-*.mjs'
       - 'Test-BB-Lab.bat'
+      - 'Test-BB-Lab-Portable.bat'
       - 'package.json'
       - 'pnpm-lock.yaml'
       - 'tsconfig.json'
