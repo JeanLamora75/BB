@@ -55,3 +55,45 @@ export function search(level:Level,v:TacticalView,budget:SearchBudget):SearchRep
 export function playTurnLevel(d:Drive,level:Level,budget=new SearchBudget(AI_CONFIG[level].budget)):TurnResult{
  return playTurn(d,budget,AI_CONFIG[level].budget,(v,b)=>search(level,v,b).decision);
 }
+
+/** Diagnostic séparé du journal réglementaire. Les séquences sont hypothétiques,
+ * sauf leur première décision, effectivement sélectionnée par le contrôleur. */
+export type DecisionDiagnostic={
+ readonly selected:Decision['kind'];readonly player:number|null;readonly target:number|null;
+ readonly destination:number|null;readonly value:number;readonly hypotheticalSequence:readonly Decision['kind'][];
+ readonly expanded:number;readonly depthReached:number;readonly projections:number;
+ readonly remainingBefore:number;readonly remainingAfter:number;
+ readonly budgetStop:boolean;
+};
+export type TurnDiagnostic={
+ readonly level:Level;readonly side:ReturnType<Drive['tacticalView']>['side'];readonly bonus:boolean;
+ readonly budgetLimit:number;readonly budgetBefore:number;readonly budgetAfter:number;
+ readonly expanded:number;readonly depthReached:number;readonly projections:number;
+ readonly decisions:readonly DecisionDiagnostic[];readonly actions:number|null;
+ readonly ended:boolean;readonly reason:TurnResult['reason']|'exception';
+ readonly error:string|null;readonly budgetExhausted:boolean;readonly budgetStops:number;
+};
+/** Preserve the executor and decision policy; observe only their existing outputs. */
+export function diagnoseTurn(d:Drive,level:Level,budget=new SearchBudget(AI_CONFIG[level].budget)):TurnDiagnostic{
+ const side=d.side,bonus=d.bonusActive,budgetBefore=budget.used;
+ const decisions:DecisionDiagnostic[]=[];
+ let result:TurnResult|null=null,error:string|null=null;
+ try{
+  result=playTurn(d,budget,AI_CONFIG[level].budget,(v,b)=>{
+   const remainingBefore=b.remaining,report=search(level,v,b),decision=report.decision;
+   decisions.push({selected:decision.kind,
+    player:decision.kind==='end'?null:'path' in decision?decision.path.player:decision.player,
+    target:'target' in decision?decision.target:null,
+    destination:'path' in decision?decision.path.destination:null,
+    value:report.value,hypotheticalSequence:report.sequence.map(x=>x.kind),
+    expanded:report.expanded,depthReached:report.depthReached,projections:report.projections,
+    remainingBefore,remainingAfter:b.remaining,budgetStop:decision.kind==='end'&&remainingBefore===0});
+   return decision;
+  });
+ }catch(e){error=e instanceof Error?e.message:String(e);}
+ return {level,side,bonus,budgetLimit:budget.limit,budgetBefore,budgetAfter:budget.used,
+  expanded:budget.used-budgetBefore,depthReached:Math.max(0,...decisions.map(x=>x.depthReached)),
+  projections:decisions.reduce((n,x)=>n+x.projections,0),decisions,
+  actions:result?.actions??null,ended:result?.ended??false,reason:result?.reason??'exception',
+  error,budgetExhausted:budget.remaining===0,budgetStops:decisions.filter(x=>x.budgetStop).length};
+}
