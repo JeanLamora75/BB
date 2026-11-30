@@ -23,3 +23,5 @@ Contrôles de génération :
   }
 ]
 ```
+
+Contrôle complémentaire : correction des écarts d'arrondi de 1 px à droite, symétrie exacte des repères et correspondance guides/JSON vérifiées. La preuve SVG a été synchronisée. La compatibilité barbe et occultation complète reste à vérifier. Les zones de bijoux et marques sont déclaratives, pas encore validées en rendu.
