@@ -92,7 +92,13 @@ try{
    for(const x of perf.results){const m=labManifest(x.config);assert.equal(x.sample.fingerprint,(await matchFingerprints(simulateMatch(m.teams,m.config.levels,m.config.seed,m.config.receiver))).combined);assert.ok(x.messageLatencyMs>=0&&x.domUpdateMs>=0);}
    assert.equal(perf.summary.metrics.simulationMs.count,2);assert.equal(perf.summary.metrics.domUpdateMs.count,2);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await page.screenshot({path:out+'/'+name+'-performance.png',fullPage:true});
-   row.checks.push('benchmark hors ligne et parité Node');console.log('BB-PERF-BROWSER '+JSON.stringify({name,summary:perf.summary}));
+   row.checks.push('benchmark hors ligne et parité Node');
+   assert.equal(await page.locator('#perf-comparison .perf-bar').count(),1);
+   await page.locator('#perf-level').selectOption('B');await page.locator('#perf-run').click();
+   await page.waitForFunction(()=>document.getElementById('perf-status').textContent.startsWith('Benchmark terminé'),{},{timeout:120000});
+   assert.equal(await page.locator('#perf-comparison .perf-bar').count(),2);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   row.checks.push('comparateur performances configurations identiques');console.log('BB-PERF-BROWSER '+JSON.stringify({name,summary:perf.summary}));
    await page.evaluate(()=>{document.getElementById('perf-form').requestSubmit();document.getElementById('perf-cancel').click();});
    assert.match(await page.locator('#perf-status').innerText(),/Benchmark annulé/);row.checks.push('annulation benchmark');
    await page.context().setOffline(false);
