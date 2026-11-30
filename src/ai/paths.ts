@@ -33,10 +33,10 @@ export function activationCandidates(v:TacticalView):StartAction[]{
 type Node={at:number;spent:number;steps:MoveStep[];success:number;ball:boolean;leapUsed:boolean};
 // Conditional-success paths. No rerolls assumed: deliberately conservative probability.
 // Other players remain fixed; paths stop on a scoring square. Search never consumes match RNG.
-export function findPaths(v:TacticalView,id:number,budget:SearchBudget):PathResult{
+export function findPaths(v:TacticalView,id:number,budget:SearchBudget,conservative=false):PathResult{
  const p=v.players.find(q=>q.id===id);const before=budget.used;
  if(!p||!eligible(v,p)||v.activation?.action==='block')return {paths:[],expanded:0,exhausted:false};
- const profile=p.player.profile,sprint=profile.skills.includes(SKILLS.Sprint),limit=profile.ma+(sprint?3:2);
+ const profile=p.player.profile,sprint=profile.skills.includes(SKILLS.Sprint),limit=profile.ma+(conservative?0:sprint?3:2);
  const origin=p.cell!,standing=p.status==='standing',initialSpent=v.activation?p.spent:0;
  if(!standing&&(profile.ma<3||initialSpent!==0))return {paths:[],expanded:0,exhausted:false};
  const start:Node={at:origin,spent:initialSpent+(standing?0:3),steps:standing?[]:[{kind:'stand'}],success:1,ball:v.ball.kind==='held'&&v.ball.player===id,leapUsed:v.activation?p.leapUsed:false};
@@ -60,7 +60,7 @@ export function findPaths(v:TacticalView,id:number,budget:SearchBudget):PathResu
    const c=movementCheck(profile.ag,zones(v,other(p.side),n.at),zones(v,other(p.side),to),n.spent,profile.ma,sprint,v.weather);
    add(to,1,(c.dodge===null?1:probability(c.dodge))*(c.gfi===null?1:probability(c.gfi)),false);
   }
-  if(!n.leapUsed&&profile.skills.includes(SKILLS.Leap)&&n.spent+2<=limit){
+  if(!conservative&&!n.leapUsed&&profile.skills.includes(SKILLS.Leap)&&n.spent+2<=limit){
    const targets=new Set(neighbors(n.at).flatMap(c=>[c,...neighbors(c)]));targets.delete(n.at);
    const extra=Math.max(0,n.spent+2-profile.ma)-Math.max(0,n.spent-profile.ma);
    const prob=probability(Math.max(2,Math.min(6,7-profile.ag)))*Math.pow(probability(v.weather==='blizzard'?3:2),extra);
