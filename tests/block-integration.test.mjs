@@ -11,3 +11,16 @@ test('invalid push preserves rolled dice and board',()=>{const d=fixture(4);d.be
 test('block reroll consumes team counter and cannot repeat',()=>{const d=fixture(0);d.begin(0,'block');d.startBlock(16,[],[]);d.rerollBlock();assert.deepEqual(d.rerolls,[2,3]);assert.throws(()=>d.rerollBlock());});
 
 test('push onto loose ball causes bounce rather than rejecting legal push',()=>{const d=fixture(2,cell(14,4));d.begin(0,'block');d.startBlock(16,[],[]);d.resolveBlock(0,0,[0]);assert.equal(d.player(16).cell,cell(14,4));assert.ok(d.events().some(e=>e.type==='bounce-roll'&&e.data.from===cell(14,4)));d.assertConsistent();});
+
+test('dynamic chain displaces secondary player before defender and pursuit before armor',()=>{
+ const setup=[xy.map(([x,y],id)=>({id,cell:cell(x,y)})),xy.map(([x,y],id)=>({id:id+16,cell:cell(25-x,y)}))];
+ const moved=setup.map(side=>side.map(p=>({...p})));
+ moved[1][3].cell=cell(14,4);moved[1][4].cell=cell(14,5);moved[1][5].cell=cell(14,6);
+ let seed=0;while(Rng.fromSeed(seed,0).block()!==4)seed++;
+ const d=new Drive({teams:[TEAMS[0],TEAMS[0]],first:0,seed,weather:'nice',setup,kickoffPlacement:moved,ballCell:cell(7,7)});
+ d.begin(0,'block');d.startBlock(16,[],[]);d.resolveBlock(0,0,[1,0],true);
+ const e=d.events(),pushes=e.filter(x=>x.type==='push');assert.equal(pushes.length,2);assert.equal(pushes[0].data.player,20);assert.equal(pushes[1].data.player,16);
+ assert.equal(d.player(16).cell===null||d.player(16).cell===cell(14,5),true);
+ assert.equal(d.player(0).cell,cell(13,5));
+ assert.ok(e.findIndex(x=>x.type==='follow')<e.findIndex(x=>x.type==='armor'));d.assertConsistent();
+});

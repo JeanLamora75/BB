@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {cell,TEAMS,Rng} from '../dist/index.js';
+import {Drive} from '../dist/match/drive.js';
+const xy=[[12,5],[12,6],[12,7],[10,0],[10,1],[9,4],[9,5],[9,6],[8,7],[8,8],[8,9]];
+const setup=[xy.map(([x,y],id)=>({id,cell:cell(x,y)})),xy.map(([x,y],id)=>({id:id+16,cell:cell(25-x,y)}))];
+function fixture(seed=1,kickoff){return new Drive({teams:[TEAMS[0],TEAMS[0]],first:0,seed,weather:'nice',setup,ballCell:cell(7,7),...(kickoff?{kickoff}:{})});}
+test('kickoff stun recovers only at end of affected team turn',()=>{const d=fixture(1,{kind:'invasion',targets:[0,16],rolls:[{id:0,roll:6},{id:16,roll:6}]});assert.throws(()=>d.begin(0,'move'));d.endTurn();assert.equal(d.player(0).status,'prone');assert.equal(d.player(16).status,'stunned');assert.throws(()=>d.begin(16,'move'));d.endTurn();assert.equal(d.player(16).status,'prone');d.assertConsistent();});
+test('standing up restores tackle zones and costs exactly three movement points',()=>{const d=fixture(1,{kind:'invasion',targets:[8],rolls:[{id:8,roll:6}]});d.endTurn();d.endTurn();assert.equal(d.player(8).status,'prone');const before=d.zone(0,cell(7,7));assert.throws(()=>d.begin(8,'block'));d.begin(8,'move');assert.throws(()=>d.step(cell(7,6)));d.stand();assert.equal(d.player(8).status,'standing');assert.equal(d.player(8).spent,3);assert.equal(d.zone(0,cell(7,7)),before+1);assert.throws(()=>d.stand());d.step(cell(7,6));assert.equal(d.player(8).spent,4);d.finishAction();d.assertConsistent();});
+test('player stunned during own turn cannot recover at that turn end',()=>{let seed=0;for(;seed<10000;seed++){const r=Rng.fromSeed(seed,0);if(r.block()!==0)continue;const armor=r.die(6)+r.die(6),injury=r.die(6)+r.die(6);if(armor>8&&injury<=7)break;}assert.ok(seed<10000);const d=fixture(seed);d.begin(0,'block');d.startBlock(16,[],[]);d.resolveBlock(0,0);assert.equal(d.player(0).status,'stunned');d.endTurn();assert.equal(d.player(0).status,'stunned');d.endTurn();assert.throws(()=>d.begin(0,'move'));d.endTurn();assert.equal(d.player(0).status,'prone');d.assertConsistent();});

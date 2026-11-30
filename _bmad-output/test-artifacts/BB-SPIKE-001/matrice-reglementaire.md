@@ -82,3 +82,6 @@ Le porteur valide explicitement ARB-01 (trois directions intérieures au coin), 
 
 ## Addendum F8-B
 E56 : CI af24b450f98243254577b0c875ca8da57ee0943a, run 46368854446 success (F8-A). AUDIT-02 : autoriser agression et blocage si cible légale durant bonus, interdire passe/transmission sans possession (ballon en vol), fin automatique du bonus sur turnover après résolution. AUDIT-03 : convention expérimentale supplémentaire si aucun receveur sur terrain lors du touchback : ballon libre au centre de sa moitié ou case libre la plus proche, reprise normale. Cette convention n'est pas ARB-02 et doit être confirmée ; le cas effectif de disparition du dernier receveur en match reste à tester. Trois nouveaux tests, CI non exécutée à publication. Statuts PF03-12/PF03-16 partiels jusqu'à preuve et arbitrage. Pas de nouvelle lecture PDF.
+
+## Addendum F8-C
+CI F8-B 46369117313 success sur c157191. AUDIT-04/07 : trois tests dédiés à la durée du stun et au redressement (coût 3, zones, interdictions). AUDIT-05 : scénario dynamique chaîne secondaire avant primaire, poursuite avant armure. Aucun changement moteur, ordre fin de chaîne/rebond/chutes multiples restant à auditer ; ne pas prétendre couvrir toutes interactions. Nouveaux tests NON EXECUTE au dépôt, CI à vérifier. Pas de nouvelle lecture PDF.
