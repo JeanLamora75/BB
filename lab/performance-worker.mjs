@@ -7,3 +7,5 @@ self.onmessage=async({data})=>{
   self.postMessage({id,status:'success',sample,workerElapsedMs:performance.now()-started,sentAt:performance.timeOrigin+performance.now()});
  }catch(e){self.postMessage({id,status:'failure',error:String(e)});}
 };
+
+self.postMessage({type:'ready'});
