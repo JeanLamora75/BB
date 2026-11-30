@@ -41,6 +41,7 @@ export class Drive {
   #ballSteps=0;
   #leapRemaining=0;
   #transferSide:Side|null=null;
+  #passCompletion:number|null=null;
   #passing:{id:number;from:number;target:number;range:PassRange;zones:number;candidates:number[]}|null=null;
   #turnover=false;
   #closed=false;
@@ -216,7 +217,7 @@ export class Drive {
       this.#log.append('dice-reroll',{player:p.id,check:q.check,source:choice,roll,required:q.required});
     }else this.#log.append('dice-accepted',{player:p.id,check:q.check,roll});
     if(q.check==='pass'){this.#completePass(roll);return;}
-    if(q.check==='interception'){if(roll>=q.required){this.#passing=null;this.#caught(p,q.destination);}else this.#throwPass();return;}
+    if(q.check==='interception'){if(roll>=q.required){this.#passing=null;this.#log.append('interception-success',{player:p.id});this.#caught(p,q.destination);}else this.#throwPass();return;}
       if(roll>=q.required){
         if(q.check==='catch'){this.#caught(p,q.destination);return;}
         if(q.check==='pickup'){this.#pickup(p,q.destination);this.#touchdown();}
@@ -256,9 +257,13 @@ export class Drive {
     if(this.#ball.kind!=='held'||this.#player(this.#ball.player).side!==side){if(!this.#turnover)this.#log.append('turnover',{side,cause:'transfer'});this.#turnover=true;}
   }
   #caught(p:Dynamic,dest:number):void{
-    this.#ball={kind:'held',player:p.id};this.#log.append('catch',{player:p.id,cell:dest});this.#ballSteps=0;this.#finishTransfer();if(this.landingActive)this.#resumeAfterLanding();else this.#touchdown();
+    this.#ball={kind:'held',player:p.id};this.#log.append('catch',{player:p.id,cell:dest});
+    const passer=this.#passCompletion;this.#passCompletion=null;
+    if(passer!==null&&this.#player(passer).side===p.side)this.#log.append('pass-completed',{player:passer,receiver:p.id,cell:dest});
+    this.#ballSteps=0;this.#finishTransfer();if(this.landingActive)this.#resumeAfterLanding();else this.#touchdown();
   }
   #bounce(origin:number,exit?:readonly [number,number]):void{
+    this.#passCompletion=null;
     let start=origin;
     while(true){
       if(++this.#ballSteps>1024)throw new Error('Résolution du ballon non terminée : scénario invalide');
@@ -308,7 +313,7 @@ export class Drive {
     this.#log.append('interception-choice',{side,player:id});
     if(id===null){this.#throwPass();return;}
     const p=this.#player(id),at=p.cell!,required=interceptionThreshold(p.player.profile.ag,this.#board.zone(other(p.side),at),this.#weather);
-    if(this.#roll(p,'interception',required,at)){this.#passing=null;this.#caught(p,at);}
+    if(this.#roll(p,'interception',required,at)){this.#passing=null;this.#log.append('interception-success',{player:p.id});this.#caught(p,at);}
   }
   pass(target:number,limits:RangeLimits|'historical-chart-v1',width:number,interceptor?:number):void{
     // Convenience entry point for legacy fixtures; separate decisions are available.
@@ -329,7 +334,7 @@ export class Drive {
     const {from,target,range,zones}=c,result=classifyPass(p.player.profile.ag,roll,range,zones,this.#weather);
     this.#log.append('pass-roll',{player:p.id,roll,result});
     if(result==='fumble'){this.#turnover=true;this.#log.append('turnover',{side:p.side,cause:'fumble'});this.#ball={kind:'loose',cell:from};this.#bounce(from);return;}
-    if(result==='accurate'){this.#transferLanding(target,true);return;}
+    if(result==='accurate'){this.#passCompletion=c.id;this.#transferLanding(target,true);return;}
     const steps=scatterPass(target,this.#rng);for(const step of steps)this.#log.append('pass-scatter',{...step});
     const last=steps[steps.length-1]!;
     if(last.to===null){const [x,y]=coords(last.from);this.#ball={kind:'loose',cell:last.from};this.#bounce(last.from,[last.x-x,last.y-y]);}else this.#transferLanding(last.to,false);
@@ -360,7 +365,7 @@ export class Drive {
   rerollBlock():void{
     const b=this.#blockPending;if(!b||b.retried||this.#teamUsed||this.#rerolls[this.#side]===0)throw new Error('Relance interdite');
     this.#rerolls[this.#side]--;this.#teamUsed=true;b.retried=true;b.faces=rollBlock(b.plan,this.#rng);
-    this.#log.append('block-reroll',{dice:b.faces.join(',')});
+    this.#log.append('block-reroll',{player:this.#active!.id,dice:b.faces.join(',')});
   }
   resolveBlock(side:Side,index:number,choices:readonly number[]=[],follow=false,use:{attackerBlock?:boolean;defenderBlock?:boolean;defenderDodge?:boolean}={}):void{
     const b=this.#blockPending;if(!b||!this.#active)throw new Error('Aucun blocage');
@@ -385,8 +390,8 @@ export class Drive {
     for(const p of [a,target])if((p===a?result.attackerDown:result.defenderDown)&&p.cell!==null){
       const at=p.cell;p.status='prone';this.#board.set(p.id,p.side,at,false);this.#log.append('knockdown',{player:p.id,from:at,to:at,cause:'block'});
       const armor1=this.#rng.die(6),armor2=this.#rng.die(6),armor=armor1+armor2;this.#log.append('armor',{player:p.id,die1:armor1,die2:armor2,total:armor});
-      if(armor>p.player.profile.av){const injury1=this.#rng.die(6),injury2=this.#rng.die(6),injury=injury1+injury2;p.status=injury<=7?'stunned':injury<=9?'ko':'injured';p.stunnedThisTurn=p.status==='stunned'&&p.side===this.#side;if(p.status==='ko'||p.status==='injured'){this.#board.remove(p.id);p.cell=null;}this.#log.append('injury',{player:p.id,die1:injury1,die2:injury2,total:injury,status:p.status});}
-      if(this.#ball.kind==='held'&&this.#ball.player===p.id){this.#ball={kind:'loose',cell:at};dropped=at;}
+      if(armor>p.player.profile.av){const injury1=this.#rng.die(6),injury2=this.#rng.die(6),injury=injury1+injury2;p.status=injury<=7?'stunned':injury<=9?'ko':'injured';p.stunnedThisTurn=p.status==='stunned'&&p.side===this.#side;if(p.status==='ko'||p.status==='injured'){this.#board.remove(p.id);p.cell=null;}this.#log.append('injury',{player:p.id,die1:injury1,die2:injury2,total:injury,status:p.status});if(p.status==='injured')this.#log.append('casualty-awarded',{player:p===a?target.id:a.id,victim:p.id,source:'block'});}
+      if(this.#ball.kind='held'&&this.#ball.player===p.id){this.#ball={kind:'loose',cell:at};dropped=at;}
     }
     const turnover=result.turnover||carrierLost;
     const continues=this.#active.action==='blitz'&&!turnover;
