@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "templateId": "human-male-v1",
+  "templateId": "human-male-v2",
   "speciesId": "human",
   "gender": "male",
-  "status": "draft-0c",
+  "status": "candidate-0e",
   "canvas": {
     "width": 512,
     "height": 512,
@@ -23,39 +23,39 @@
   "anchors": {
     "skull-top": [
       256,
-      168
+      152
     ],
     "hairline-center": [
       256,
-      208
+      197
     ],
     "eye-image-left": [
-      208,
-      252
+      196,
+      246
     ],
     "eye-image-right": [
-      304,
-      252
+      316,
+      246
     ],
     "ear-image-left": [
-      160,
-      260
+      136,
+      255
     ],
     "ear-image-right": [
-      352,
-      260
+      376,
+      255
     ],
     "nose-tip": [
       256,
-      288
+      286
     ],
     "mouth-center": [
       256,
-      320
+      322
     ],
     "chin-center": [
       256,
-      352
+      358
     ],
     "collar-center": [
       256,
@@ -67,19 +67,19 @@
     ],
     "forehead-center": [
       256,
-      224
+      215
     ],
     "nose-root": [
       256,
-      246
+      239
     ],
     "lip-upper-center": [
       256,
-      316
+      318
     ],
     "lip-lower-center": [
       256,
-      325
+      328
     ],
     "nape-center": [
       256,
@@ -90,108 +90,108 @@
       380
     ],
     "eye-inner-image-left": [
-      226,
-      252
+      219,
+      246
     ],
     "eye-inner-image-right": [
-      286,
-      252
+      294,
+      246
     ],
     "eye-outer-image-left": [
-      190,
-      252
+      174,
+      246
     ],
     "eye-outer-image-right": [
-      322,
-      252
+      339,
+      246
     ],
     "brow-inner-image-left": [
-      228,
-      236
+      221,
+      228
     ],
     "brow-inner-image-right": [
-      284,
-      236
+      291,
+      228
     ],
     "brow-peak-image-left": [
-      207,
-      230
+      195,
+      221
     ],
     "brow-peak-image-right": [
-      305,
-      230
+      317,
+      221
     ],
     "brow-outer-image-left": [
-      188,
-      238
+      171,
+      230
     ],
     "brow-outer-image-right": [
-      324,
-      238
+      341,
+      230
     ],
     "nostril-image-left": [
-      244,
-      288
+      241,
+      286
     ],
     "nostril-image-right": [
-      268,
-      288
+      271,
+      286
     ],
     "mouth-corner-image-left": [
-      232,
-      320
+      226,
+      322
     ],
     "mouth-corner-image-right": [
-      280,
-      320
+      286,
+      322
     ],
     "ear-root-image-left": [
-      176,
-      260
+      156,
+      255
     ],
     "ear-root-image-right": [
-      336,
-      260
+      356,
+      255
     ],
     "ear-tip-image-left": [
-      150,
-      246
+      124,
+      239
     ],
     "ear-tip-image-right": [
-      362,
-      246
+      389,
+      239
     ],
     "ear-lobe-image-left": [
-      166,
-      282
+      144,
+      280
     ],
     "ear-lobe-image-right": [
-      346,
-      282
+      369,
+      280
     ],
     "temple-image-left": [
-      176,
-      224
+      156,
+      215
     ],
     "temple-image-right": [
-      336,
-      224
+      356,
+      215
     ],
     "cheek-image-left": [
-      190,
+      174,
       300
     ],
     "cheek-image-right": [
-      322,
+      339,
       300
     ],
     "jaw-image-left": [
-      212,
-      336
+      201,
+      340
     ],
     "jaw-image-right": [
-      300,
-      336
+      311,
+      340
     ],
     "neck-image-left": [
       208,
@@ -238,9 +238,9 @@
   },
   "contours": {
     "torso": "M56 512 L64 456 Q72 436 96 424 Q142 406 208 388 L304 388 Q370 406 416 424 Q440 436 448 456 L456 512 Z",
-    "neck": "M208 330 L208 388 Q256 428 304 388 L304 330 Z",
-    "ears": "M176 246 Q164 230 150 246 Q146 268 166 282 L178 280 Z M336 246 Q348 230 362 246 Q366 268 346 282 L334 280 Z",
-    "face": "M256 168 C208 168 176 190 176 224 L176 270 Q176 310 212 336 Q232 352 256 352 Q280 352 300 336 Q336 310 336 270 L336 224 C336 190 304 168 256 168 Z"
+    "neck": "M208 334 L208 388 Q256 428 304 388 L304 334 Z",
+    "ears": "M156 239 Q141 221 124 239 Q119 264 144 280 L159 277 Z M356 239 Q371 221 389 239 Q394 264 369 280 L354 277 Z",
+    "face": "M256 152 C196 152 156 177 156 215 L156 266 Q156 311 201 340 Q226 358 256 358 Q286 358 311 340 Q356 311 356 266 L356 215 C356 177 316 152 256 152 Z"
   },
   "zones": {
     "character": [
@@ -250,58 +250,76 @@
       512
     ],
     "hair": [
-      112,
+      110,
       128,
-      400,
-      420
+      402,
+      438
     ],
     "eyes": [
-      184,
-      238,
-      328,
+      165,
+      226,
+      347,
       267
     ],
     "eyebrows": [
-      180,
-      218,
-      332,
-      245
+      163,
+      205,
+      349,
+      240
     ],
     "nose": [
-      238,
-      244,
-      274,
-      300
+      231,
+      232,
+      281,
+      307
     ],
     "mouth": [
-      226,
-      309,
-      286,
-      333
+      218,
+      306,
+      294,
+      341
     ],
     "facialHair": [
-      176,
-      280,
-      336,
-      410
+      152,
+      275,
+      360,
+      420
     ],
     "equipment": [
       16,
-      388,
+      378,
       496,
       512
     ],
     "headwear": [
-      112,
+      110,
       128,
-      400,
-      352
+      402,
+      358
     ],
     "markings": [
-      176,
+      156,
+      180,
+      356,
+      358
+    ],
+    "neckMarkings": [
       208,
-      336,
-      352
+      350,
+      304,
+      408
+    ],
+    "earJewelryLeft": [
+      112,
+      235,
+      168,
+      315
+    ],
+    "earJewelryRight": [
+      344,
+      235,
+      400,
+      315
     ]
   },
   "masks": {
@@ -310,5 +328,14 @@
     "torso": "torso",
     "ears": "ears"
   },
-  "guide": "guides/human-male-template-0001.svg"
+  "guide": "guides/human-male-template-0002.svg",
+  "replaces": "human-male-v1",
+  "style": {
+    "outline": 3,
+    "detail": 1.5,
+    "shadow": "flat",
+    "light": "upper-image-left",
+    "lineJoin": "round",
+    "lineCap": "round"
+  }
 }
