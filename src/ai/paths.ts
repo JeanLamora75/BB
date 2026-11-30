@@ -1,0 +1,69 @@
+import {coords,neighbors,SKILLS,type Side} from '../index.js';
+import {movementCheck,agilitySuccess} from '../match/rules.js';
+import type {Drive,Action} from '../match/drive.js';
+export type TacticalView=ReturnType<Drive['tacticalView']>;
+type Unit=TacticalView['players'][number];
+export type MoveStep={kind:'stand'}|{kind:'step'|'leap';to:number};
+export type Path={player:number;destination:number;steps:readonly MoveStep[];spent:number;success:number;hasBall:boolean};
+export type PathResult={paths:readonly Path[];expanded:number;exhausted:boolean};
+export const AI_CONFIG=Object.freeze({A:Object.freeze({depth:1,width:1,budget:250}),B:Object.freeze({depth:2,width:4,budget:1000}),C:Object.freeze({depth:3,width:8,budget:3000})});
+export class SearchBudget{
+ readonly limit:number;#used=0;
+ constructor(limit:number){if(!Number.isSafeInteger(limit)||limit<0)throw new Error('Budget invalide');this.limit=limit;}
+ get used(){return this.#used;}
+ get remaining(){return this.limit-this.#used;}
+ take(){if(!this.remaining)return false;this.#used++;return true;}
+}
+const other=(s:Side):Side=>s===0?1:0;
+const probability=(threshold:number)=>(7-threshold)/6;
+export function occupancy(v:TacticalView,at:number,ignore=-1){return v.players.find(p=>p.id!==ignore&&p.cell===at);}
+export function zones(v:TacticalView,side:Side,at:number){return v.players.filter(p=>p.side===side&&p.status==='standing'&&p.cell!==null&&neighbors(p.cell).includes(at)).length;}
+export function eligible(v:TacticalView,p:Unit){return !v.blocked&&!v.turnover&&p.side===v.side&&p.cell!==null&&(!v.bonus||v.bonusEligible.includes(p.id))&&(v.activation?v.activation.id===p.id:!p.activated)&&(p.status==='standing'||p.status==='prone');}
+export type StartAction={player:number;action:Action};
+export function activationCandidates(v:TacticalView):StartAction[]{
+ if(v.activation)return [];
+ const out:StartAction[]=[];
+ for(const p of v.players){if(!eligible(v,p))continue;
+  out.push({player:p.id,action:'move'});
+  if(p.status==='standing'&&neighbors(p.cell!).some(c=>{const q=occupancy(v,c);return q?.side===other(p.side)&&q.status==='standing';}))out.push({player:p.id,action:'block'});
+  for(const action of ['blitz','pass','handoff','foul'] as const)if(!v.used.includes(action)&&(!v.bonus||action!=='pass'&&action!=='handoff'))out.push({player:p.id,action});
+ }
+ return out;
+}
+type Node={at:number;spent:number;steps:MoveStep[];success:number;ball:boolean;leapUsed:boolean};
+// Conditional-success paths. No rerolls assumed: deliberately conservative probability.
+// Other players remain fixed; paths stop on a scoring square. Search never consumes match RNG.
+export function findPaths(v:TacticalView,id:number,budget:SearchBudget):PathResult{
+ const p=v.players.find(q=>q.id===id);const before=budget.used;
+ if(!p||!eligible(v,p)||v.activation?.action==='block')return {paths:[],expanded:0,exhausted:false};
+ const profile=p.player.profile,sprint=profile.skills.includes(SKILLS.Sprint),limit=profile.ma+(sprint?3:2);
+ const origin=p.cell!,standing=p.status==='standing',initialSpent=v.activation?p.spent:0;
+ if(!standing&&(profile.ma<3||initialSpent!==0))return {paths:[],expanded:0,exhausted:false};
+ const start:Node={at:origin,spent:initialSpent+(standing?0:3),steps:standing?[]:[{kind:'stand'}],success:1,ball:v.ball.kind==='held'&&v.ball.player===id,leapUsed:v.activation?p.leapUsed:false};
+ const queue=[start],best=new Map<string,number>(),paths=new Map<string,Path>();let exhausted=false;
+ while(queue.length){
+  if(!budget.take()){exhausted=true;break;}
+  queue.sort((a,b)=>b.success-a.success||a.spent-b.spent||a.at-b.at||Number(a.leapUsed)-Number(b.leapUsed));
+  const n=queue.shift()!,key=[n.at,n.spent,n.ball,n.leapUsed].join(':');
+  if((best.get(key)??-1)>=n.success)continue;best.set(key,n.success);
+  if(n.steps.length){const k=[n.at,n.ball,n.leapUsed].join(':'),prior=paths.get(k);if(!prior||n.success>prior.success||n.success===prior.success&&n.spent<prior.spent)paths.set(k,{player:id,destination:n.at,steps:n.steps,spent:n.spent,success:n.success,hasBall:n.ball});}
+  if(n.spent>=limit||n.ball&&coords(n.at)[0]===v.attackX)continue;
+  const add=(to:number,cost:number,prob:number,leap:boolean)=>{
+   if(occupancy(v,to,id)||n.spent+cost>limit)return;
+   let ball=n.ball;
+   if(!ball&&v.ball.kind==='loose'&&v.ball.cell===to){let req=2;while(req<6&&!agilitySuccess(profile.ag,req,1-zones(v,other(p.side),to)-(v.weather==='rain'?1:0)))req++;prob*=probability(req);ball=true;}
+   queue.push({at:to,spent:n.spent+cost,steps:[...n.steps,{kind:leap?'leap':'step',to}],success:n.success*prob,ball,leapUsed:n.leapUsed||leap});
+  };
+  for(const to of neighbors(n.at)){
+   const c=movementCheck(profile.ag,zones(v,other(p.side),n.at),zones(v,other(p.side),to),n.spent,profile.ma,sprint,v.weather);
+   add(to,1,(c.dodge===null?1:probability(c.dodge))*(c.gfi===null?1:probability(c.gfi)),false);
+  }
+  if(!n.leapUsed&&profile.skills.includes(SKILLS.Leap)&&n.spent+2<=limit){
+   const targets=new Set(neighbors(n.at).flatMap(c=>[c,...neighbors(c)]));targets.delete(n.at);
+   const extra=Math.max(0,n.spent+2-profile.ma)-Math.max(0,n.spent-profile.ma);
+   const prob=probability(Math.max(2,Math.min(6,7-profile.ag)))*Math.pow(probability(v.weather==='blizzard'?3:2),extra);
+   for(const to of [...targets].sort((a,b)=>a-b))add(to,2,prob,true);
+  }
+ }
+ return {paths:[...paths.values()].sort((a,b)=>a.destination-b.destination||b.success-a.success||a.spent-b.spent),expanded:budget.used-before,exhausted};
+}

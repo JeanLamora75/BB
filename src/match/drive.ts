@@ -86,6 +86,16 @@ export class Drive {
       default:throw new Error('Événement nécessitant une résolution avant la reprise');
     }
   }
+  // Read-only public view; no RNG or hidden future outcomes exposed.
+  tacticalView(){
+    return Object.freeze({side:this.#side,attackX:this.#physical(this.#side)===0?25:0,weather:this.#weather,
+      ball:this.ball,players:Object.freeze([...this.#players.values()].map(p=>Object.freeze({...p}))),
+      activation:this.activation,used:Object.freeze([...this.#used]),blitzDone:this.#blitzDone,
+      bonus:this.bonusActive,bonusEligible:Object.freeze([...this.#bonusEligible]),
+      blocked:this.#closed||this.landingActive||this.#foulPending!==null||this.#blockPending!==null||this.#pending!==null||this.#passing!==null||this.#unresolvedBall!==null||this.#scorer!==null,
+      turnover:this.#turnover,closed:this.#closed,landing:this.landingActive,scorer:this.#scorer,
+      teamRerollAvailable:!this.#teamUsed&&this.#rerolls[this.#side]>0});
+  }
   get bribes():readonly [number,number]{return [...this.#bribes];}
   get weather():Weather{return this.#weather;}
   #physical(side:Side):Side{return this.#reversed?other(side):side;}
