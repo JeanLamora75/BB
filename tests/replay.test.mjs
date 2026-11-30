@@ -139,3 +139,27 @@ test('J2 V4 all eleven kickoff events preserve actual observed clock after landi
  }
  assert.equal(seen.size,11);
 });
+
+test('J2 V4 actual inaccurate pass records every scatter coordinate without changing the outcome',()=>{
+ const observed=[];
+ let seed=0;for(;seed<10000;seed++){const rng=Rng.fromSeed(seed,0);if(rng.die(6)>=3&&rng.die(6)===2)break;}assert.ok(seed<10000);
+ const options={teams:[TEAMS[0],TEAMS[0]],first:0,seed,weather:'nice',setup,ballCell:cell(7,7)};
+ const traced=new Drive({...options,observe:(op,state,count)=>observed.push({op,state:JSON.parse(JSON.stringify(state)),count})}),plain=new Drive(options);
+ for(const d of [traced,plain]){
+  d.begin(8,'pass');d.step(cell(7,7));d.pass(cell(8,8),[4,7,10,13],1);
+  for(let i=0;i<100&&d.pending;i++)d.resolveFailure('decline');
+  assert.equal(d.pending,null);d.assertConsistent();
+ }
+ const events=traced.events();
+ assert.equal(events.find(e=>e.type==='pass-roll').data.result,'inaccurate');
+ const scatter=events.filter(e=>e.type==='pass-scatter');
+ assert.equal(scatter.length,3);
+ const frames=observed.filter(f=>f.op==='pass-scatter-step');
+ assert.equal(frames.length,scatter.length);
+ for(let i=0;i<scatter.length;i++){
+  assert.equal(frames[i].count,scatter[i].seq+1);
+  assert.deepEqual(frames[i].state.trajectory,{x:scatter[i].data.x,y:scatter[i].data.y,kind:'scatter'});
+ }
+ assert.equal(traced.replayView().trajectory,null);
+ assert.deepEqual(traced.events(),plain.events());assert.deepEqual(traced.tacticalView(),plain.tacticalView());
+});
