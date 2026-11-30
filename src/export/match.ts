@@ -31,7 +31,7 @@ export function exportMatch(result:MatchDiagnostic){
 export function simulateExport(teams:readonly [Team,Team],levels:readonly [Level,Level],seed:number,receiver:Side){
  try{return exportMatch(simulateMatch(teams,levels,seed,receiver));}
  catch(e){
-  const failure={schema:'bb-match-export-v1',status:'failure',metadata:{teams,levels,seed,receiver},error:{message:e instanceof Error?e.message:String(e),phase:e instanceof MatchDiagnosticError?e.phase:null,step:e instanceof MatchDiagnosticError?e.step:null},diagnostics:e instanceof MatchDiagnosticError?e.diagnostics:[],limitations:['Pas de résultat de match réussi ; journal partiel non disponible dans ce contrat.']} as const;
+  const failure={schema:'bb-match-export-v1',status:'failure',metadata:{teams,levels,seed,receiver},error:{message:e instanceof Error?e.message:String(e),phase:e instanceof MatchDiagnosticError?e.phase:null,step:e instanceof MatchDiagnosticError?e.step:null},diagnostics:e instanceof MatchDiagnosticError?e.diagnostics:[],partial:e instanceof MatchDiagnosticError?e.partial:null,limitations:['Pas de résultat de match réussi ; données partielles non certifiées comme replay complet.']} as const;
   return {archive:failure,json:canonicalJson(failure)};
  }
 }
