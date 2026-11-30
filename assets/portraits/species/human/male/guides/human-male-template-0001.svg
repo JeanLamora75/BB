@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<title>human-male-v1 — guide géométrique hors rendu</title>
+<desc>Repères issus du JSON; points bleus communs, orange spécifiques; marge supérieure 128.</desc>
+<g id="guides" fill="none" stroke="#90a4ae" stroke-width="0.5">
+<rect x="0.5" y="0.5" width="511" height="511" stroke="#546e7a"/>
+<rect x="0" y="0" width="512" height="128" fill="#dbeafe" stroke="none"/>
+<path d="M32 0 V512 M0 32 H512" opacity=".35"/>
+<path d="M64 0 V512 M0 64 H512" opacity=".35"/>
+<path d="M96 0 V512 M0 96 H512" opacity=".35"/>
+<path d="M128 0 V512 M0 128 H512" opacity=".35"/>
+<path d="M160 0 V512 M0 160 H512" opacity=".35"/>
+<path d="M192 0 V512 M0 192 H512" opacity=".35"/>
+<path d="M224 0 V512 M0 224 H512" opacity=".35"/>
+<path d="M256 0 V512 M0 256 H512" opacity=".35"/>
+<path d="M288 0 V512 M0 288 H512" opacity=".35"/>
+<path d="M320 0 V512 M0 320 H512" opacity=".35"/>
+<path d="M352 0 V512 M0 352 H512" opacity=".35"/>
+<path d="M384 0 V512 M0 384 H512" opacity=".35"/>
+<path d="M416 0 V512 M0 416 H512" opacity=".35"/>
+<path d="M448 0 V512 M0 448 H512" opacity=".35"/>
+<path d="M480 0 V512 M0 480 H512" opacity=".35"/>
+<rect x="16" y="128" width="480" height="384" stroke="#2563eb" stroke-dasharray="6 4"/>
+</g>
+<g id="contours" fill="#e7ddd0" stroke="#344155" stroke-width="2"><path id="contour-torso" d="M56 512 L64 456 Q72 436 96 424 Q142 406 208 388 L304 388 Q370 406 416 424 Q440 436 448 456 L456 512 Z"/><path id="contour-neck" d="M208 330 L208 388 Q256 428 304 388 L304 330 Z"/><path id="contour-ears" d="M176 246 Q164 230 150 246 Q146 268 166 282 L178 280 Z M336 246 Q348 230 362 246 Q366 268 346 282 L334 280 Z"/><path id="contour-face" d="M256 168 C208 168 176 190 176 224 L176 270 Q176 310 212 336 Q232 352 256 352 Q280 352 300 336 Q336 310 336 270 L336 224 C336 190 304 168 256 168 Z"/></g>
+<g fill="none" stroke="#94a3b8" stroke-dasharray="3 3" stroke-width="1"><rect id="zone-hair" x="112" y="128" width="288" height="292"/><rect id="zone-eyes" x="184" y="238" width="144" height="29"/><rect id="zone-eyebrows" x="180" y="218" width="152" height="27"/><rect id="zone-nose" x="238" y="244" width="36" height="56"/><rect id="zone-mouth" x="226" y="309" width="60" height="24"/><rect id="zone-facialHair" x="176" y="280" width="160" height="130"/><rect id="zone-equipment" x="16" y="388" width="480" height="124"/><rect id="zone-headwear" x="112" y="128" width="288" height="224"/><rect id="zone-markings" x="176" y="208" width="160" height="144"/></g>
+<g stroke="#64748b" fill="none" stroke-width="1"><path d="M190 252 Q208 242 226 252 Q208 262 190 252 M286 252 Q304 242 322 252 Q304 262 286 252 M256 246 L244 288 H268 M232 320 Q256 312 280 320 M232 320 Q256 330 280 320 M188 238 Q207 230 228 236 M284 236 Q305 230 324 238"/><path d="M256 128 V512" stroke="#b45309" stroke-dasharray="5 4"/></g>
+<g font-family="sans-serif" font-size="12" fill="#23364c" text-anchor="middle"><text x="256" y="38" font-weight="bold">HUMAIN MASCULIN — 0C</text><text x="256" y="64">Marge cadre : 128 px / 25 %</text><text x="256" y="86">512 × 512 · frontal · tête et torse</text><text x="256" y="108" font-size="10">Bleu : commun · orange : spécifique</text></g>
+<g id="anchors"><circle id="anchor-brow-inner-image-left" cx="228" cy="236" r="2.8" fill="#0369a1" stroke="#fff" stroke-width=".7"><title>brow-inner-image-left (228, 236)</title></circle>
+<circle id="anchor-brow-inner-image-right" cx="284" cy="236" r="2.8" fill="#0369a1" stroke="#fff" stroke-width=".7"><title>brow-inner-image-right (284, 236)</title></circle>
+<circle id="anchor-brow-outer-image-left" cx="188" cy="238" r="2.8" fill="#0369a1" stroke="#fff" stroke-width=".7"><title>brow-outer-image-left (188, 238)</title></circle>
+<circle id="anchor-brow-outer-image-right" cx="324" cy="238" r="2.8" fill="#0369a1" stroke="#fff" stroke-width=".7"><title>brow-outer-image-right (324, 238)</title></circle>
+<circle id="anchor-brow-peak-image-left" cx="207" cy="230" r="2.8" fill="#0369a1" stroke="#fff" stroke-width=".7"><title>brow-peak-image-left (207, 230)</title></circle>
+<circle id="anchor-brow-peak-image-right" cx="305" cy="230" r="2.8" fill="#0369a1" stroke="#fff" stroke-width=".7"><title>brow-peak-image-right (305, 230)</title></circle>
+<circle id="anchor-cheek-image-left" cx="190" cy="300" r="2.8" fill="#c2410c" stroke="#fff" stroke-width=".7"><title>cheek-image-left (190, 300)</title></circle>
+<circle id="anchor-cheek-image-right" cx="322" cy="300" r="2.8" fill="#c2410c" stroke="#fff" stroke-width=".7"><title>cheek-image-right (322, 300)</title></circle>
+<circle id="anchor-chest-center" cx="256" cy="464" r="2.8" fill="#0369a1" stroke="#fff" stroke-width=".7"><title>chest-center (256, 464)</title></circle>
+<circle id="anchor-chin-center" cx="256" cy="352" r="2.8" fill="#0369a1" stroke="#fff" stroke-width=".7"><title>chin-center (256, 352)</title></circle>
+<circle id="anchor-clavicle-image-left" cx="192" cy="404" r="2.8" fill="#c2410c" stroke="#fff" stroke-width=".7"><title>clavicle-image-left (192, 404)</title></circle>
+<circle id="anchor-clavicle-image-right" cx="320" cy="404" r="2.8" fill="#c2410c" stroke="#fff" stroke-width=".7"><title>clavicle-image-right (320, 404)</title></circle>
+<circle id="anchor-collar-center" cx="256" cy="408" r="2.8" fill="#0369a1" stroke="#fff" stroke-width=".7"><title>collar-center (256, 408)</title></circle>
+<circle id="anchor-ear-image-left" cx="160" cy="260" r="2.8" fill="#0369a1" stroke="#fff" stroke-width=".7"><title>ear-image-left (160, 260)</title></circle>
+<circle id="anchor-ear-image-right" cx="352" cy="260" r="2.8" fill="#0369a1" stroke="#fff" stroke-width=".7"><title>ear-image-right (352, 260)</title></circle>
+<circle id="anchor-ear-lobe-image-left" cx="166" cy="282" r="2.8" fill="#0369a1" stroke="#fff" stroke-width=".7"><title>ear-lobe-image-left (166, 282)</title></circle>
+<circle id="anchor-ear-lobe-image-right" cx="346" cy="282" r="2.8" fill="#0369a1" stroke="#fff" stroke-width=".7"><title>ear-lobe-image-right (346, 282)</title></circle>
+<circle id="anchor-ear-root-image-left" cx="176" cy="260" r="2.8" fill="#0369a1" stroke="#fff" stroke-width=".7"><title>ear-root-image-left (176, 260)</title></circle>
+<circle id="anchor-ear-root-image-right" cx="336" cy="260" r="2.8" fill="#0369a1" stroke="#fff" stroke-width=".7"><title>ear-root-image-right (336, 260)</title></circle>
+<circle id="anchor-ear-tip-image-left" cx="150" cy="246" r="2.8" fill="#0369a1" stroke="#fff" stroke-width=".7"><title>ear-tip-image-left (150, 246)</title></circle>
+<circle id="anchor-ear-tip-image-right" cx="362" cy="246" r="2.8" fill="#0369a1" stroke="#fff" stroke-width=".7"><title>ear-tip-image-right (362, 246)</title></circle>
+<circle id="anchor-eye-image-left" cx="208" cy="252" r="2.8" fill="#0369a1" stroke="#fff" stroke-width=".7"><title>eye-image-left (208, 252)</title></circle>
+<circle id="anchor-eye-image-right" cx="304" cy="252" r="2.8" fill="#0369a1" stroke="#fff" stroke-width=".7"><title>eye-image-right (304, 252)</title></circle>
+<circle id="anchor-eye-inner-image-left" cx="226" cy="252" r="2.8" fill="#0369a1" stroke="#fff" stroke-width=".7"><title>eye-inner-image-left (226, 252)</title></circle>
+<circle id="anchor-eye-inner-image-right" cx="286" cy="252" r="2.8" fill="#0369a1" stroke="#fff" stroke-width=".7"><title>eye-inner-image-right (286, 252)</title></circle>
+<circle id="anchor-eye-outer-image-left" cx="190" cy="252" r="2.8" fill="#0369a1" stroke="#fff" stroke-width=".7"><title>eye-outer-image-left (190, 252)</title></circle>
+<circle id="anchor-eye-outer-image-right" cx="322" cy="252" r="2.8" fill="#0369a1" stroke="#fff" stroke-width=".7"><title>eye-outer-image-right (322, 252)</title></circle>
+<circle id="anchor-forehead-center" cx="256" cy="224" r="2.8" fill="#0369a1" stroke="#fff" stroke-width=".7"><title>forehead-center (256, 224)</title></circle>
+<circle id="anchor-hairline-center" cx="256" cy="208" r="2.8" fill="#0369a1" stroke="#fff" stroke-width=".7"><title>hairline-center (256, 208)</title></circle>
+<circle id="anchor-jaw-image-left" cx="212" cy="336" r="2.8" fill="#c2410c" stroke="#fff" stroke-width=".7"><title>jaw-image-left (212, 336)</title></circle>
+<circle id="anchor-jaw-image-right" cx="300" cy="336" r="2.8" fill="#c2410c" stroke="#fff" stroke-width=".7"><title>jaw-image-right (300, 336)</title></circle>
+<circle id="anchor-lip-lower-center" cx="256" cy="325" r="2.8" fill="#0369a1" stroke="#fff" stroke-width=".7"><title>lip-lower-center (256, 325)</title></circle>
+<circle id="anchor-lip-upper-center" cx="256" cy="316" r="2.8" fill="#0369a1" stroke="#fff" stroke-width=".7"><title>lip-upper-center (256, 316)</title></circle>
+<circle id="anchor-mouth-center" cx="256" cy="320" r="2.8" fill="#0369a1" stroke="#fff" stroke-width=".7"><title>mouth-center (256, 320)</title></circle>
+<circle id="anchor-mouth-corner-image-left" cx="232" cy="320" r="2.8" fill="#0369a1" stroke="#fff" stroke-width=".7"><title>mouth-corner-image-left (232, 320)</title></circle>
+<circle id="anchor-mouth-corner-image-right" cx="280" cy="320" r="2.8" fill="#0369a1" stroke="#fff" stroke-width=".7"><title>mouth-corner-image-right (280, 320)</title></circle>
+<circle id="anchor-nape-center" cx="256" cy="368" r="2.8" fill="#0369a1" stroke="#fff" stroke-width=".7"><title>nape-center (256, 368)</title></circle>
+<circle id="anchor-neck-front-center" cx="256" cy="380" r="2.8" fill="#0369a1" stroke="#fff" stroke-width=".7"><title>neck-front-center (256, 380)</title></circle>
+<circle id="anchor-neck-image-left" cx="208" cy="388" r="2.8" fill="#c2410c" stroke="#fff" stroke-width=".7"><title>neck-image-left (208, 388)</title></circle>
+<circle id="anchor-neck-image-right" cx="304" cy="388" r="2.8" fill="#c2410c" stroke="#fff" stroke-width=".7"><title>neck-image-right (304, 388)</title></circle>
+<circle id="anchor-nose-root" cx="256" cy="246" r="2.8" fill="#0369a1" stroke="#fff" stroke-width=".7"><title>nose-root (256, 246)</title></circle>
+<circle id="anchor-nose-tip" cx="256" cy="288" r="2.8" fill="#0369a1" stroke="#fff" stroke-width=".7"><title>nose-tip (256, 288)</title></circle>
+<circle id="anchor-nostril-image-left" cx="244" cy="288" r="2.8" fill="#0369a1" stroke="#fff" stroke-width=".7"><title>nostril-image-left (244, 288)</title></circle>
+<circle id="anchor-nostril-image-right" cx="268" cy="288" r="2.8" fill="#0369a1" stroke="#fff" stroke-width=".7"><title>nostril-image-right (268, 288)</title></circle>
+<circle id="anchor-shoulder-badge-image-left" cx="100" cy="451" r="2.8" fill="#c2410c" stroke="#fff" stroke-width=".7"><title>shoulder-badge-image-left (100, 451)</title></circle>
+<circle id="anchor-shoulder-badge-image-right" cx="412" cy="451" r="2.8" fill="#c2410c" stroke="#fff" stroke-width=".7"><title>shoulder-badge-image-right (412, 451)</title></circle>
+<circle id="anchor-shoulder-image-left" cx="96" cy="424" r="2.8" fill="#c2410c" stroke="#fff" stroke-width=".7"><title>shoulder-image-left (96, 424)</title></circle>
+<circle id="anchor-shoulder-image-right" cx="416" cy="424" r="2.8" fill="#c2410c" stroke="#fff" stroke-width=".7"><title>shoulder-image-right (416, 424)</title></circle>
+<circle id="anchor-skull-top" cx="256" cy="168" r="2.8" fill="#0369a1" stroke="#fff" stroke-width=".7"><title>skull-top (256, 168)</title></circle>
+<circle id="anchor-temple-image-left" cx="176" cy="224" r="2.8" fill="#0369a1" stroke="#fff" stroke-width=".7"><title>temple-image-left (176, 224)</title></circle>
+<circle id="anchor-temple-image-right" cx="336" cy="224" r="2.8" fill="#0369a1" stroke="#fff" stroke-width=".7"><title>temple-image-right (336, 224)</title></circle></g>
+</svg>
