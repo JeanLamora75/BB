@@ -83,3 +83,18 @@ export function resolvePassRoll(ag:number,range:PassRange,zones:number,w:Weather
 // LRB6 p12: four axial squares belong to short range. Other limits and width
 // are hypotheses for controlled experiments only, never silently selected.
 export const EXPERIMENTAL_RULER=Object.freeze({id:'bb-lab-ruler-v1',qualified:false,limits:Object.freeze([4.5,7.5,10.5,13.5] as const),width:1});
+
+// Discrete ranges transcribed from Manticore Design's historical passing chart.
+// Secondary source: https://manticoredesign.wordpress.com/wp-content/uploads/2016/08/blood-bowl-reference-compendium-a4.pdf (p1, visual inspection).
+// Each row stores the inclusive last x offset for quick, short, long, bomb;
+// -1 means that band has no cells. Interception width is NOT calibrated.
+const CHART_ENDS:readonly (readonly [number,number,number,number])[]=Object.freeze([
+ [3,6,10,13],[3,6,10,13],[2,6,10,12],[1,6,9,12],[-1,5,9,12],[-1,4,8,11],[-1,3,8,11],[-1,-1,7,10],[-1,-1,6,10],[-1,-1,4,9],[-1,-1,2,8],[-1,-1,-1,6],[-1,-1,-1,4],[-1,-1,-1,1]
+]);
+export const HISTORICAL_PASS_CHART=Object.freeze({id:'historical-chart-v1',qualified:false,interceptionWidth:1});
+export function historicalPassRange(from:number,to:number):PassRange|null{
+ const [x,y]=coords(from),[a,b]=coords(to),dx=Math.abs(a-x),dy=Math.abs(b-y);
+ if(dx===0&&dy===0)throw new Error('Cible identique au lanceur');
+ const row=CHART_ENDS[dy];if(!row)return null;
+ const i=row.findIndex(end=>dx<=end);return i<0?null:ranges[i]!;
+}

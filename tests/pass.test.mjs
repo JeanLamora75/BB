@@ -24,3 +24,7 @@ test('declined interception uses only passing die and illegal range consumes non
 
 import {EXPERIMENTAL_RULER} from '../dist/match/pass.js';
 test('experimental ruler is explicit and matches four square LRB6 example',()=>{assert.equal(EXPERIMENTAL_RULER.qualified,false);assert.equal(passRange(cell(1,7),cell(5,7),EXPERIMENTAL_RULER.limits),'short');assert.equal(passRange(cell(1,7),cell(4,7),EXPERIMENTAL_RULER.limits),'quick');assert.ok(Object.isFrozen(EXPERIMENTAL_RULER.limits));});
+
+import {historicalPassRange,HISTORICAL_PASS_CHART} from '../dist/match/pass.js';
+test('historical chart axial ranges and off-axis reference boundaries',()=>{const from=cell(0,0);for(const [x,y,range] of [[3,0,'quick'],[4,0,'short'],[6,0,'short'],[7,0,'long'],[10,0,'long'],[11,0,'bomb'],[13,0,'bomb'],[14,0,null],[3,2,'short'],[4,6,'long'],[2,10,'long'],[3,10,'bomb'],[4,12,'bomb'],[5,12,null]])assert.equal(historicalPassRange(from,cell(x,y)),range);assert.equal(HISTORICAL_PASS_CHART.qualified,false);});
+test('historical range chart is symmetric over axes and directions',()=>{for(let x=0;x<=14;x++)for(let y=0;y<=14;y++){if(!x&&!y)continue;const a=historicalPassRange(cell(0,0),cell(x,y));assert.equal(a,historicalPassRange(cell(0,0),cell(y,x)));assert.equal(a,historicalPassRange(cell(14,14),cell(14-x,14-y)));}});

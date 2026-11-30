@@ -3,7 +3,7 @@ import {blockPlan,rollBlock,chooseBlock,blockOutcome,type BlockPlan,type BlockFa
 import {kickoffBounce} from './kickoff-spatial.js';
 import {planPush} from './push.js';
 import type {KickEffect} from './kickoff.js';
-import {passRange,passModifier,interceptionCandidates,interceptionThreshold,passThreshold,classifyPass,scatterPass,type PassRange,type RangeLimits} from './pass.js';
+import {passRange,historicalPassRange,passModifier,interceptionCandidates,interceptionThreshold,passThreshold,classifyPass,scatterPass,type PassRange,type RangeLimits} from './pass.js';
 import {ballFlight,catchThreshold} from './ball.js';
 import {validateSetup,movementCheck,agilitySuccess,type Weather} from './rules.js';
 
@@ -283,8 +283,8 @@ export class Drive {
     this.#log.append('handoff',{player:p.id,target:id});this.#openTransfer(p);this.#transferLanding(q.cell,true);
   }
   get interceptionOptions():readonly number[]{return this.#passing&&!this.#pending?[...this.#passing.candidates]:[];}
-  declarePass(target:number,limits:RangeLimits,width:number):void{
-    const p=this.#transferActor('pass'),from=p.cell!,range=passRange(from,target,limits);
+  declarePass(target:number,limits:RangeLimits|'historical-chart-v1',width:number):void{
+    const p=this.#transferActor('pass'),from=p.cell!,range=limits==='historical-chart-v1'?historicalPassRange(from,target):passRange(from,target,limits);
     if(range===null)throw new Error('Passe hors portée');
     const zones=this.#board.zone(other(p.side),from);passModifier(range,zones,this.#weather);
     const candidates=interceptionCandidates(from,target,p.side,[...this.#players.values()].map(q=>({id:q.id,side:q.side,cell:q.cell,tackle:q.status==='standing'})),width);
@@ -300,7 +300,7 @@ export class Drive {
     const p=this.#player(id),at=p.cell!,required=interceptionThreshold(p.player.profile.ag,this.#board.zone(other(p.side),at),this.#weather);
     if(this.#roll(p,'interception',required,at)){this.#passing=null;this.#caught(p,at);}
   }
-  pass(target:number,limits:RangeLimits,width:number,interceptor?:number):void{
+  pass(target:number,limits:RangeLimits|'historical-chart-v1',width:number,interceptor?:number):void{
     // Convenience entry point for legacy fixtures; separate decisions are available.
     const p=this.#transferActor('pass');
     if(interceptor!==undefined&&!interceptionCandidates(p.cell!,target,p.side,[...this.#players.values()].map(q=>({id:q.id,side:q.side,cell:q.cell,tackle:q.status==='standing'})),width).includes(interceptor))throw new Error('Intercepteur illégal');
