@@ -29,11 +29,12 @@ function render(){
  const analysisRows=[...s.cells.map(c=>({name:c.pair+' · '+c.comparison,...c.analysis})),...s.mirror.map(m=>({name:'Miroir · '+m.comparison,...m}))];
  const section=el('section');section.append(el('h3','Écarts de points de match — IC95 % descriptifs'));
  section.append(el('p','Écart signé candidat moins adversaire, en points de pourcentage. Aucun verdict P05.'));
- const percent=n=>n===null?'—':(n*100).toFixed(1);
+ const percent=n=>n===null?'—':(n*100).toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1});
  table(section,[['Comparaison','name'],['Blocs',r=>r.completeBlocks+'/'+r.plannedBlocks],['Écart',r=>percent(r.estimate)],['IC bas',r=>percent(r.interval?.lower??null)],['IC haut',r=>percent(r.interval?.upper??null)],['Statut',r=>({'incomplete':'Incomplet','insufficient-blocks':'Blocs insuffisants','missing-mirror-pairs':'Miroirs manquants'}[r.reason]??'Descriptif')]],analysisRows);
+ if(analysisRows.some(r=>r.interval)){const axis=el('div');axis.className='interval-axis';const ticks=el('div');ticks.className='interval-ticks';for(const v of ['−100','−50','0','+50','+100'])ticks.append(el('span',v));axis.append(el('span','Écart (pp)'),ticks,el('span','Est.'));section.append(axis);}
  for(const r of analysisRows.filter(r=>r.interval)){
   const line=el('div');line.className='interval-row';line.append(el('span',r.name));
-  const track=el('div');track.className='interval-track';const zero=el('i');zero.className='interval-zero';track.append(zero);
+  const track=el('div');track.className='interval-track';track.setAttribute('role','img');track.setAttribute('aria-label','IC95 % : '+percent(r.interval.lower)+' à '+percent(r.interval.upper)+' points ; estimation '+percent(r.interval.estimate));const zero=el('i');zero.className='interval-zero';track.append(zero);
   const band=el('i');band.className='interval-band';band.style.left=((r.interval.lower+1)*50)+'%';band.style.width=((r.interval.upper-r.interval.lower)*50)+'%';track.append(band);
   const point=el('i');point.className='interval-point';point.style.left=((r.interval.estimate+1)*50)+'%';track.append(point);line.append(track,el('span',percent(r.interval.estimate)));section.append(line);
  }
