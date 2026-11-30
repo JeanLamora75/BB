@@ -23,6 +23,7 @@ const other=(s:Side):Side=>s===0?1:0;
 // must be connected before this can be used for a complete match.
 export class Drive {
   #observe:DriveOptions['observe'];
+  #trajectory:{x:number;y:number;kind:'scatter'|'bounce'}|null=null;
   #board=new Board();
   #players=new Map<number,Dynamic>();
   #rng:Rng;
@@ -92,7 +93,7 @@ export class Drive {
     }
   }
   #trace(operation:string):void{if(this.#observe)this.#observe(operation,this.replayView(),this.#log.snapshot().length);}
-  replayView(){return {view:this.tacticalView(),pending:this.pending,blockPending:this.blockPending,foulPending:this.foulPending,unresolvedBall:this.unresolvedBall,passing:this.#passing?{...this.#passing,candidates:[...this.#passing.candidates]}:null,transferSide:this.#transferSide,landingReceiver:this.#landingReceiver??null,bonusReceiver:this.#bonusReceiver??null,leapRemaining:this.#leapRemaining,rerolls:this.rerolls,bribes:this.bribes};}
+  replayView(){return {trajectory:this.#trajectory?{...this.#trajectory}:null,view:this.tacticalView(),pending:this.pending,blockPending:this.blockPending,foulPending:this.foulPending,unresolvedBall:this.unresolvedBall,passing:this.#passing?{...this.#passing,candidates:[...this.#passing.candidates]}:null,transferSide:this.#transferSide,landingReceiver:this.#landingReceiver??null,bonusReceiver:this.#bonusReceiver??null,leapRemaining:this.#leapRemaining,rerolls:this.rerolls,bribes:this.bribes};}
   // Read-only public view; no RNG or hidden future outcomes exposed.
   tacticalView(){
     return Object.freeze({side:this.#side,attackX:this.#physical(this.#side)===0?25:0,weather:this.#weather,
@@ -274,7 +275,7 @@ export class Drive {
     let start=origin;
     while(true){
       if(++this.#ballSteps>1024)throw new Error('Résolution du ballon non terminée : scénario invalide');
-      const flight=ballFlight(start,this.#rng,exit);exit=undefined;
+      const flight=ballFlight(start,this.#rng,exit,this.#observe?(x,y)=>{this.#trajectory={x,y,kind:'bounce'};this.#trace('ball-flight-step');}:undefined);this.#trajectory=null;exit=undefined;
       for(const e of flight.events)this.#log.append(e.type,e.data);
       if(flight.kind==='corner'){this.#ball={kind:'loose',cell:flight.cell};this.#unresolvedBall=flight.cell;return;}
       const dest=flight.cell;
@@ -342,7 +343,7 @@ export class Drive {
     this.#log.append('pass-roll',{player:p.id,roll,result});
     if(result==='fumble'){this.#turnover=true;this.#log.append('turnover',{side:p.side,cause:'fumble'});this.#ball={kind:'loose',cell:from};this.#trace('ball-released');this.#bounce(from);return;}
     if(result==='accurate'){this.#passCompletion=c.id;this.#transferLanding(target,true);return;}
-    const steps=scatterPass(target,this.#rng);for(const step of steps)this.#log.append('pass-scatter',{...step});
+    const steps=scatterPass(target,this.#rng);for(const step of steps){this.#log.append('pass-scatter',{...step});this.#trajectory={x:step.x,y:step.y,kind:'scatter'};this.#trace('pass-scatter-step');}this.#trajectory=null;
     const last=steps[steps.length-1]!;
     if(last.to===null){const [x,y]=coords(last.from);this.#ball={kind:'loose',cell:last.from};this.#bounce(last.from,[last.x-x,last.y-y]);}else this.#transferLanding(last.to,false);
   }
