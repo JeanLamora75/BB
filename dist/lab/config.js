@@ -1,0 +1,26 @@
+import { TEAMS, RNG_VERSION } from '../index.js';
+import { AI_CONFIG } from '../ai/paths.js';
+export function labConfig(value) {
+    if (!value || typeof value !== 'object' || Array.isArray(value))
+        throw Error('Configuration attendue');
+    const v = value;
+    if (Object.keys(v).some(k => !['teams', 'levels', 'seed', 'receiver'].includes(k)))
+        throw Error('Paramètre inconnu');
+    const teams = v.teams, levels = v.levels;
+    if (!Array.isArray(teams) || teams.length !== 2 || !teams.every(t => typeof t === 'string' && TEAMS.some(x => x.id === t)))
+        throw Error('Deux équipes H/O/E attendues');
+    if (!Array.isArray(levels) || levels.length !== 2 || !levels.every(l => l === 'A' || l === 'B' || l === 'C'))
+        throw Error('Deux niveaux A/B/C attendus');
+    if (typeof v.seed !== 'number' || !Number.isInteger(v.seed) || v.seed < 0 || v.seed > 0xffffffff)
+        throw Error('Graine entière 0..4294967295 attendue');
+    if (v.receiver !== 0 && v.receiver !== 1)
+        throw Error('Premier receveur 0 ou 1 attendu');
+    return Object.freeze({ teams: Object.freeze([teams[0], teams[1]]), levels: Object.freeze([levels[0], levels[1]]), seed: v.seed, receiver: v.receiver });
+}
+export function labTeams(config) {
+    return [TEAMS.find(t => t.id === config.teams[0]), TEAMS.find(t => t.id === config.teams[1])];
+}
+export function labManifest(input) {
+    const config = labConfig(input);
+    return { schema: 'bb-lab-manifest-v1', qualification: 'experimental', config, teams: labTeams(config), rngVersion: RNG_VERSION, aiConfig: AI_CONFIG, limitations: ['Moteur expérimental, conformité LRB6 non intégralement qualifiée.', 'Réception initiale imposée ; pas de progression persistante.', 'Replay des transitions observées, pas une reprise du moteur.', 'Pas de qualification G5/G6/G7.'] };
+}

@@ -1,0 +1,148 @@
+import { AI_CONFIG } from '../ai/paths.js';
+import { teamStats } from '../stats/team.js';
+import { canonicalJson } from '../export/canonical.js';
+const clone = (v) => JSON.parse(JSON.stringify(v));
+export function observeState(s) {
+    const d = s.drive;
+    return clone({ half: s.half, phase: s.phase, score: s.score, turns: s.turns, receiver: s.receiver,
+        weather: s.weather, rerolls: s.rerolls, bribes: s.bribes, unavailable: s.unavailable, drive: d ? d.replayView() : null });
+}
+const operations = ['begin', 'stand', 'step', 'leap', 'resolveFailure', 'handoff', 'declarePass', 'chooseInterception', 'pass', 'startBlock', 'rerollBlock', 'resolveBlock', 'foul', 'resolveEjection', 'finishAction', 'endTurn', 'awardTouchback'];
+/** Only committed public commands; no hypothetical beam states or RNG access. */
+export class ReplayRecorder {
+    session;
+    #frames = [];
+    #attached = new WeakSet();
+    #depth = 0;
+    constructor(session) {
+        this.session = session;
+        this.capture('match-start');
+        session.observeSession(operation => this.capture(operation));
+        session.observeDrive((operation, state, eventCount) => { const drive = state; const observed = observeState(session); const phase = drive.view.closed ? session.clockPhase : drive.view.bonus ? 'bonus' : drive.view.landing ? 'landing' : session.clockPhase; this.#frames.push({ index: this.#frames.length, eventCount, operation, state: clone({ ...observed, phase, drive, weather: drive.view.weather, rerolls: drive.rerolls, bribes: drive.bribes }) }); });
+    }
+    capture(operation) {
+        this.#frames.push({ index: this.#frames.length, eventCount: this.session.events().length, operation, state: observeState(this.session) });
+    }
+    attach() {
+        const d = this.session.drive;
+        if (!d || this.#attached.has(d))
+            return;
+        this.#attached.add(d);
+        for (const name of operations) {
+            const original = d[name];
+            Object.defineProperty(d, name, { configurable: true, value: (...args) => {
+                    this.#depth++;
+                    try {
+                        return original.apply(d, args);
+                    }
+                    finally {
+                        this.#depth--;
+                        if (this.#depth === 0)
+                            this.capture(name);
+                    }
+                } });
+        }
+    }
+    frames() { return clone(this.#frames); }
+}
+const significant = new Set(['match-start', 'half-start', 'kickoff-draw', 'touchdown', 'turnover', 'injury', 'crowd-injury', 'foul-injury', 'kickoff-injury', 'ejection', 'empty-setup', 'match-end']);
+export function makeReplay(teams, levels, seed, firstReceiver, result, frames) {
+    return clone({ schema: 'bb-replay-v1', eventVersion: 1, coverage: 'observed-transitions',
+        metadata: { teams, levels, seed, firstReceiver, config: AI_CONFIG }, j0: { score: result.score, statistics: result.statistics },
+        j1: result.events.filter(e => significant.has(e.type)), j2: { events: result.events, frames, deltas: replayDeltas(frames) }, j3: result.aiDiagnostics });
+}
+/** Independent playback of recorded observations, not a rules re-simulation. */
+export function validateReplay(replay) {
+    if (replay.schema !== 'bb-replay-v1' || replay.eventVersion !== 1 || !['command-boundaries', 'observed-transitions'].includes(replay.coverage))
+        throw new Error('Replay incompatible');
+    const { events, frames } = replay.j2;
+    if (replay.coverage === 'observed-transitions') {
+        if (!replay.j2.deltas)
+            throw new Error('Transitions absentes');
+        const reconstructed = reconstructReplay(replay.j2.deltas);
+        if (canonicalJson(reconstructed) !== canonicalJson(frames))
+            throw new Error('Transitions incohérentes');
+    }
+    if (!events.every((e, i) => e.seq === i && e.version === 1))
+        throw new Error('Journal non contigu');
+    if (!frames.length || frames[0].operation !== 'match-start' || frames.at(-1).operation !== 'match-end')
+        throw new Error('Replay incomplet');
+    let last = 0;
+    for (let i = 0; i < frames.length; i++) {
+        const f = frames[i];
+        if (f.index !== i || !Number.isInteger(f.eventCount) || f.eventCount < last || f.eventCount > events.length)
+            throw new Error('Instantané invalide');
+        last = f.eventCount;
+    }
+    const end = frames.at(-1);
+    if (last !== events.length || end.state.phase !== 'finished' || end.state.score.some((n, i) => n !== replay.j0.score[i]))
+        throw new Error('Fin de replay incohérente');
+    if (replay.j0.score.length !== 2 || end.state.score.length !== 2)
+        throw new Error('Score replay invalide');
+    const projected = teamStats(events, replay.metadata.teams, replay.j0.score);
+    if (canonicalJson(projected) !== canonicalJson(replay.j0.statistics))
+        throw new Error('Statistiques replay incohérentes');
+    if (canonicalJson(events.filter(e => significant.has(e.type))) !== canonicalJson(replay.j1))
+        throw new Error('Résumé replay incohérent');
+    for (const f of frames) {
+        const s = f.state;
+        if (![1, 2].includes(s.half) || s.turns.length !== 2 || s.turns.some(n => !Number.isInteger(n) || n < 0 || n > 8) || s.score.length !== 2 || s.score.some(n => !Number.isInteger(n) || n < 0) || ![0, 1].includes(s.receiver))
+            throw new Error('Horloge replay invalide');
+        if (s.drive) {
+            const ids = new Set(), cells = new Set();
+            for (const p of s.drive.view.players) {
+                if (!Number.isInteger(p.id) || p.id < 0 || p.id > 31 || ids.has(p.id))
+                    throw new Error('Identité replay invalide');
+                ids.add(p.id);
+                if (p.cell !== null) {
+                    if (!Number.isInteger(p.cell) || p.cell < 0 || p.cell >= 390 || cells.has(p.cell))
+                        throw new Error('Position replay invalide');
+                    cells.add(p.cell);
+                }
+            }
+        }
+    }
+}
+export function replayAt(replay, index) {
+    validateReplay(replay);
+    const frames = replay.j2.frames;
+    if (!Number.isInteger(index) || index < 0 || index >= frames.length)
+        throw new RangeError('Index replay invalide');
+    return clone(frames[index].state);
+}
+export function replayDeltas(frames) {
+    let previous = null;
+    return frames.map(f => {
+        const changes = {};
+        for (const key of Object.keys(f.state)) {
+            if (previous === null || JSON.stringify(previous[key]) !== JSON.stringify(f.state[key]))
+                Object.assign(changes, { [key]: clone(f.state[key]) });
+        }
+        previous = f.state;
+        return { index: f.index, eventCount: f.eventCount, operation: f.operation, changes };
+    });
+}
+export function reconstructReplay(deltas) {
+    let state = {}, last = 0;
+    return deltas.map((d, i) => {
+        if (d.index !== i || !Number.isInteger(d.eventCount) || d.eventCount < last)
+            throw new Error('Transition replay invalide');
+        state = { ...state, ...clone(d.changes) };
+        last = d.eventCount;
+        for (const key of ['half', 'phase', 'score', 'turns', 'receiver', 'weather', 'rerolls', 'bribes', 'drive'])
+            if (!(key in state))
+                throw new Error('État initial incomplet');
+        return { index: i, eventCount: last, operation: d.operation, state: clone(state) };
+    });
+}
+export function narrateEvent(e) {
+    const d = e.data;
+    switch (e.type) {
+        case 'touchdown': return `Touchdown de l'équipe ${Number(d.side) + 1} (joueur ${d.player}).`;
+        case 'turnover': return `Fin d'action sur turnover — équipe ${Number(d.side) + 1}, cause : ${d.cause}.`;
+        case 'half-start': return 'Début de la seconde mi-temps.';
+        case 'match-start': return 'Début du match.';
+        case 'ejection': return `Expulsion du joueur ${d.player}.`;
+        default: return null;
+    }
+}
