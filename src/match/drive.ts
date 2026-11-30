@@ -14,7 +14,7 @@ type Pending={player:number;check:Check;roll:number;destination:number;required:
 export type Retry='skill'|'team'|'decline';
 interface Dynamic {readonly id:number;readonly side:Side;readonly player:Player;cell:number|null;status:Status;spent:number;activated:boolean;dodgeUsed:boolean;stunnedThisTurn:boolean}
 export interface Placement {readonly id:number;readonly cell:number}
-export interface DriveOptions {readonly teams:readonly [Team,Team];readonly first:Side;readonly seed:number;readonly weather:Weather;readonly setup:readonly [readonly Placement[],readonly Placement[]];readonly ballCell:number;readonly reversed?:boolean;readonly rngState?:readonly number[];readonly unavailable?:readonly {id:number;status:'ko'|'injured'|'ejected'|'heat'}[];readonly rerolls?:readonly [number,number];readonly kickoff?:KickEffect;readonly bribes?:readonly [number,number];readonly kickoffPlacement?:readonly [readonly Placement[],readonly Placement[]];readonly kickoffLanding?:{receiver:Side;cell:number|null};readonly bonusReceiver?:Side;readonly onBonusEnd?:()=>Side;readonly onTurnEnd?:(scorer:Side|null)=>Side|null}
+export interface DriveOptions {readonly teams:readonly [Team,Team];readonly first:Side;readonly seed:number;readonly weather:Weather;readonly setup:readonly [readonly Placement[],readonly Placement[]];readonly ballCell:number;readonly reversed?:boolean;readonly rngState?:readonly number[];readonly unavailable?:readonly {id:number;status:'ko'|'injured'|'ejected'|'heat'}[];readonly rerolls?:readonly [number,number];readonly kickoff?:KickEffect;readonly bribes?:readonly [number,number];readonly kickoffPlacement?:readonly [readonly Placement[],readonly Placement[]];readonly kickoffLanding?:{receiver:Side;cell:number|null};readonly reviewSuccessfulRolls?:boolean;readonly bonusReceiver?:Side;readonly onBonusEnd?:()=>Side;readonly onTurnEnd?:(scorer:Side|null)=>Side|null}
 const actions:readonly Action[]=['move','block','blitz','pass','handoff','foul'];
 const other=(s:Side):Side=>s===0?1:0;
 
@@ -35,6 +35,7 @@ export class Drive {
   #scorer:Side|null=null;
   #rerolls:[number,number]=[3,3];
   #teamUsed=false;
+  #reviewSuccessfulRolls:boolean;
   #unresolvedBall:number|null=null;
   #ballSteps=0;
   #turnover=false;
@@ -52,7 +53,7 @@ export class Drive {
   #onTurnEnd:((scorer:Side|null)=>Side|null)|undefined;
   constructor(o:DriveOptions){
     if(o.first!==0&&o.first!==1)throw new Error('Équipe invalide');
-    this.#side=o.first;this.#weather=o.weather;this.#reversed=o.reversed??false;this.#rng=o.rngState?new Rng(o.rngState):Rng.fromSeed(o.seed,0);this.#onTurnEnd=o.onTurnEnd;this.#bonusReceiver=o.bonusReceiver;this.#onBonusEnd=o.onBonusEnd;this.#forcedTouchback=o.kickoffLanding?.cell===null;if(o.bonusReceiver!==undefined&&(o.bonusReceiver===o.first||!o.onBonusEnd))throw new Error('Tour exceptionnel invalide');if(o.rerolls)this.#rerolls=[...o.rerolls];if(o.bribes)this.#bribes=[...o.bribes];
+    this.#reviewSuccessfulRolls=o.reviewSuccessfulRolls??false;this.#side=o.first;this.#weather=o.weather;this.#reversed=o.reversed??false;this.#rng=o.rngState?new Rng(o.rngState):Rng.fromSeed(o.seed,0);this.#onTurnEnd=o.onTurnEnd;this.#bonusReceiver=o.bonusReceiver;this.#onBonusEnd=o.onBonusEnd;this.#forcedTouchback=o.kickoffLanding?.cell===null;if(o.bonusReceiver!==undefined&&(o.bonusReceiver===o.first||!o.onBonusEnd))throw new Error('Tour exceptionnel invalide');if(o.rerolls)this.#rerolls=[...o.rerolls];if(o.bribes)this.#bribes=[...o.bribes];
     for(const side of [0,1] as const){
       const roster=instantiate(o.teams[side],side);
       if(roster.length>16)throw new Error('Effectif invalide');
@@ -121,8 +122,9 @@ export class Drive {
   }
   #roll(p:Dynamic,check:Check,required:number,destination:number):boolean{
     const roll=this.#rng.die(6);this.#log.append('dice-roll',{player:p.id,check,roll,required});
-    if(roll>=required)return true;
+    if(roll>=required&&!this.#reviewSuccessfulRolls)return true;
     this.#pending={player:p.id,check,roll,destination,required};
+    if(roll>=required&&this.retryOptions().length===1){this.#pending=null;return true;}
     this.#log.append('resolution-pending',{player:p.id,check,destination});return false;
   }
   step(destination:number):void{
@@ -175,9 +177,11 @@ export class Drive {
     const p=this.#player(q.player);this.#pending=null;
     if(choice==='team'){this.#rerolls[p.side]--;this.#teamUsed=true;}
     if(choice==='skill'&&q.check==='dodge')p.dodgeUsed=true;
+    let roll=q.roll;
     if(choice!=='decline'){
-      const roll=this.#rng.die(6);
+      roll=this.#rng.die(6);
       this.#log.append('dice-reroll',{player:p.id,check:q.check,source:choice,roll,required:q.required});
+    }else this.#log.append('dice-accepted',{player:p.id,check:q.check,roll});
       if(roll>=q.required){
         if(q.check==='catch'){this.#caught(p,q.destination);return;}
         if(q.check==='pickup'){this.#pickup(p,q.destination);this.#touchdown();}
@@ -186,7 +190,6 @@ export class Drive {
         else this.#afterDodge(p,q.destination,p.spent>=p.player.profile.ma?(this.#weather==='blizzard'?3:2):null);
         return;
       }
-    }
     this.#log.append('check-failed',{player:p.id,check:q.check});
     if(q.check==='catch'){if(this.landingActive)this.#kickBounce(q.destination);else this.#bounce(q.destination);return;}
     this.#blitzContinuation=null;this.#active=null;this.#turnover=true;

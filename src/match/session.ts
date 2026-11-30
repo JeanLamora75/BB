@@ -114,7 +114,7 @@ export class MatchSession {
    const effect=e.kind==='weather'?{...e,gust:false}:e;
    const applied=effect.kind==='riot'||effect.kind==='perfect-defence'||effect.kind==='quick-snap'||effect.kind==='high-kick'||bonus?undefined:effect;
    const first=bonus?kicker:this.turns[receiver]<8?receiver:kicker;
-   const d=new Drive({teams:this.#teams,first,seed:0,rngState:k.rngState,weather:this.#weather,reversed:this.half===2,setup:k.setup,ballCell:k.landing??k.target,unavailable:this.#unavailable,rerolls:this.#rerolls,bribes:this.#bribes,kickoffPlacement:setup,kickoffLanding:{receiver,cell:k.landing},...(bonus?{bonusReceiver:receiver}:{}),...(applied?{kickoff:applied}:{}),onBonusEnd:()=>{this.#clock.beginDrive(receiver);return this.#clock.active!;},onTurnEnd:scorer=>{this.#clock.finish(scorer??undefined);return this.#clock.active;}});
+   const d=new Drive({teams:this.#teams,first,seed:0,rngState:k.rngState,reviewSuccessfulRolls:true,weather:this.#weather,reversed:this.half===2,setup:k.setup,ballCell:k.landing??k.target,unavailable:this.#unavailable,rerolls:this.#rerolls,bribes:this.#bribes,kickoffPlacement:setup,kickoffLanding:{receiver,cell:k.landing},...(bonus?{bonusReceiver:receiver}:{}),...(applied?{kickoff:applied}:{}),onBonusEnd:()=>{this.#clock.beginDrive(receiver);return this.#clock.active!;},onTurnEnd:scorer=>{this.#clock.finish(scorer??undefined);return this.#clock.active;}});
    this.#drive=d;this.#kick=null;this.#prepared=false;return d;
  }
  finishFixture():void{if(this.#clock.phase!=='finished')throw new Error('Match non terminé');this.#collect();}
