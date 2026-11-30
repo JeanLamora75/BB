@@ -7,12 +7,12 @@ import {diagnoseTurn,playTurnLevel} from '../dist/ai/search.js';
 import {simulateMatch} from '../dist/ai/match.js';
 const xy=[[12,5],[12,6],[12,7],[10,0],[10,1],[9,4],[9,5],[9,6],[8,7],[8,8],[8,9]];
 const setup=[xy.map(([x,y],id)=>({id,cell:cell(x,y)})),xy.map(([x,y],id)=>({id:id+16,cell:cell(25-x,y)}))];
-const fixture=(seed=1)=>new Drive({teams:[TEAMS[0],TEAMS[0]],first:0,seed,weather:'nice',setup,ballCell:cell(7,7)});
+const fixture=(seed=1)=>new Drive({teams:[TEAMS[0],TEAMS[0]],first:0,seed,weather:'nice',setup,ballCell:cell(7,7),onTurnEnd:()=>null});
 test('L06-C instrumented execution preserves journal and RNG for A B C',()=>{
  for(const level of ['A','B','C']){
   const a=fixture(),b=fixture(),r=diagnoseTurn(a,level),plain=playTurnLevel(b,level);
   assert.equal(r.ended,plain.ended);assert.equal(r.actions,plain.actions);assert.equal(r.expanded,plain.expanded);
-  assert.equal(r.reason,plain.reason);assert.deepEqual(a.events(),b.events());assert.deepEqual(a.checkpoint(),b.checkpoint());
+  assert.equal(r.reason,plain.reason);assert.deepEqual(a.events(),b.events());assert.equal(a.closed,true);assert.equal(b.closed,true);assert.deepEqual(a.checkpoint(),b.checkpoint());
   assert.equal(r.expanded,r.decisions.reduce((n,d)=>n+d.expanded,0));
   assert.ok(r.depthReached<=AI_CONFIG[level].depth);assert.ok(r.expanded<=r.budgetLimit);
   assert.deepEqual(r,diagnoseTurn(fixture(),level));
