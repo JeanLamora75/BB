@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {TEAMS} from '../dist/index.js';
+import {TEAMS,cell,Rng} from '../dist/index.js';
+import {Drive} from '../dist/match/drive.js';
 import {simulateMatch} from '../dist/ai/match.js';
 import {replayAt,narrateEvent,reconstructReplay} from '../dist/replay/replay.js';
 const match=()=>simulateMatch([TEAMS[0],TEAMS[1]],['A','A'],17,1);
@@ -64,7 +65,7 @@ test('J2 V3 recorded injuries and rerolls agree with their journal events',()=>{
   const f=frames.find(f=>f.eventCount===e.seq+1&&f.operation==='dice-rerolled');
   assert.ok(f,'missing reroll observation');assert.equal(f.state.drive.pending,null);
  }
- assert.ok(frames.some(f=>f.operation==='dice-rerolled'));
+ // The full match may legitimately contain no reroll; a forced fixture below covers it.
 });
 test('J2 V3 clock observations and trajectory coordinates remain consistent',()=>{
  const r=match().replay,frames=r.j2.frames;
@@ -80,4 +81,24 @@ test('J2 V3 clock observations and trajectory coordinates remain consistent',()=
  }
  assert.deepEqual(score,r.j0.score);
  assert.deepEqual(reconstructReplay(r.j2.deltas),frames);
+});
+
+const xy=[[12,5],[12,6],[12,7],[10,0],[10,1],[9,4],[9,5],[9,6],[8,7],[8,8],[8,9]];
+const setup=[xy.map(([x,y],id)=>({id,cell:cell(x,y)})),xy.map(([x,y],id)=>({id:id+16,cell:cell(25-x,y)}))];
+test('J2 V4 forced pickup reroll is observed with the actual counter and unchanged RNG',()=>{
+ let seed=0;while(Rng.fromSeed(seed,0).die(6)<3)seed++;
+ const observed=[];
+ const options={teams:[TEAMS[0],TEAMS[0]],first:0,seed,weather:'nice',setup,ballCell:cell(7,7),reviewSuccessfulRolls:true};
+ const d=new Drive({...options,observe:(op,state,count)=>observed.push({op,state:JSON.parse(JSON.stringify(state)),count})});
+ const plain=new Drive(options);
+ for(const x of [d,plain]){x.begin(8,'move');x.step(cell(7,7));x.resolveFailure('team');}
+ const f=observed.find(f=>f.op==='dice-rerolled');assert.ok(f);assert.deepEqual(f.state.rerolls,[2,3]);assert.equal(f.state.pending,null);
+ assert.equal(d.events()[f.count-1].type,'dice-reroll');
+ assert.deepEqual(d.events(),plain.events());assert.deepEqual(d.tacticalView(),plain.tacticalView());
+});
+test('J2 V4 block reroll records actual replacement faces and team resource',()=>{
+ const frames=[];const d=new Drive({teams:[TEAMS[0],TEAMS[0]],first:0,seed:1,weather:'nice',setup,ballCell:cell(7,7),observe:(op,state,count)=>frames.push({op,state:JSON.parse(JSON.stringify(state)),count})});
+ d.begin(0,'block');d.startBlock(16,[],[]);d.rerollBlock();
+ const f=frames.find(f=>f.op==='block-rerolled');assert.ok(f);assert.deepEqual(f.state.rerolls,[2,3]);assert.deepEqual(f.state.blockPending.faces,d.blockPending.faces);assert.equal(f.state.blockPending.retried,true);
+ assert.equal(d.events()[f.count-1].type,'block-reroll');
 });
