@@ -1,1 +1,19 @@
-{"name":"bb-simulation-spike","version":"0.1.0","private":true,"type":"module","packageManager":"pnpm@10.11.0","engines":{"node":">=22"},"scripts":{"build":"tsc -p tsconfig.json","check":"tsc -p tsconfig.json --noEmit","test":"node --test tests/*.test.mjs"},"devDependencies":{"typescript":"5.8.3"}}
+{
+  "name": "bb-simulation-spike",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.11.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/bb-lab-offline.mjs",
+    "check": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test tests/*.test.mjs",
+    "lab": "node scripts/bb-lab-server.mjs"
+  },
+  "devDependencies": {
+    "typescript": "5.8.3"
+  }
+}
