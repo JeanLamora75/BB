@@ -2,10 +2,13 @@ import {createServer} from 'node:http';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {resolve,extname} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {cases,runCase} from './determinism-cases.mjs';
+import {cases as pilotCases,seedCases,compareCase,runtimeNames,runCase} from './determinism-cases.mjs';
+const args=process.argv.slice(2);
+if(args.length!==0&&args.length!==2)throw Error('Usage: node scripts/determinism-run.mjs [premiere derniere]');
+const cases=args.length?seedCases(Number(args[0]),Number(args[1])):pilotCases;
 const root=process.cwd(),out=resolve(root,'determinism-results');
 await mkdir(out,{recursive:true});
-const report={schema:'bb-determinism-pilot-v1',commit:process.env.GITHUB_SHA??null,cases,environments:{},comparisons:[]};
+const report={schema:'bb-determinism-report-v2',range:args.length?args.map(Number):null,commit:process.env.GITHUB_SHA??null,cases,environments:{},comparisons:[]};
 const save=()=>writeFile(resolve(out,'report.json'),JSON.stringify(report,null,2));
 const server=createServer(async(req,res)=>{
  try{
@@ -36,14 +39,12 @@ try{
   }catch(e){env.error=String(e);}finally{await browser?.close();await save();}
  }
  for(const c of cases){
-  const entries=['node','chrome','firefox'].map(n=>report.environments[n]?.results.find(r=>r.case.id===c.id));
-  const fields=['combined',...Object.keys(entries[0]?.fingerprints?.sections??{}),...Object.keys(entries[0]?.files??{}).map(k=>'file:'+k)];
-  const differences=fields.filter(k=>{const values=entries.map(r=>k==='combined'?r?.fingerprints?.combined:k.startsWith('file:')?r?.files?.[k.slice(5)]:r?.fingerprints?.sections?.[k]);return values.some(v=>typeof v!=='string'||v!==values[0]);});
-  const pass=entries.every(r=>r?.status==='success')&&differences.length===0;
-  report.comparisons.push({id:c.id,pass,differences,statuses:entries.map(r=>r?.status??'not-executed')});
+  const entries=runtimeNames.map(n=>report.environments[n]?.results.find(r=>r.case.id===c.id));
+  report.comparisons.push(compareCase(c,entries));
   console.log('BB-DET '+JSON.stringify(report.comparisons.at(-1)));
  }
  console.log('BB-RUNTIMES '+JSON.stringify(Object.fromEntries(Object.entries(report.environments).map(([k,v])=>[k,{version:v.version,error:v.error??null,userAgent:v.userAgent??null}]))));
  await save();
+ console.log('BB-DET-SUMMARY '+JSON.stringify({expected:cases.length,pass:report.comparisons.filter(c=>c.pass).length,fail:report.comparisons.filter(c=>!c.pass).length}));
  if(report.comparisons.length!==cases.length||report.comparisons.some(c=>!c.pass))process.exitCode=1;
 }catch(e){report.error=String(e);await save();console.error(e);process.exitCode=1;}finally{server.close();}
