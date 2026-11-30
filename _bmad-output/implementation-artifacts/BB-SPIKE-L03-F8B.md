@@ -1,0 +1,2 @@
+# F8-B — Blitz d'engagement et touchback
+CI F8-A 46368854446 success. AUDIT-02 : agression permise, blocage si cible légale, passe/transmission non applicables ballon en vol, turnover termine automatiquement le bonus. AUDIT-03 : absence totale de receveur résolue par convention expérimentale ballon libre au centre de moitié ou case libre la plus proche, à confirmer par porteur ; distincte d'ARB-02. Trois tests supplémentaires, pas de test local ni CI nouvelle à publication. Vérifier cas dernier receveur retiré en match. Adaptation manuelle sans uv.

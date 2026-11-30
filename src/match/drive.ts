@@ -1,4 +1,4 @@
-import {Board,coords,neighbors,instantiate,Journal,Rng,SKILLS,type Team,type Side,type Player} from '../index.js';
+import {Board,cell,coords,neighbors,instantiate,Journal,Rng,SKILLS,type Team,type Side,type Player} from '../index.js';
 import {blockPlan,rollBlock,chooseBlock,blockOutcome,type BlockPlan,type BlockFace} from './block.js';
 import {kickoffBounce} from './kickoff-spatial.js';
 import {planPush} from './push.js';
@@ -68,7 +68,7 @@ export class Drive {
     }
     if(o.kickoffPlacement){for(const p of this.#players.values())if(p.cell!==null)this.#board.remove(p.id);for(const side of [0,1] as const)for(const p of o.kickoffPlacement[side]){const q=this.#player(p.id);q.cell=p.cell;this.#board.set(q.id,q.side,p.cell,true);this.#log.append('kickoff-placement',{player:q.id,cell:p.cell});}}
     coords(o.ballCell);if(!o.kickoffLanding&&this.#board.occupant(o.ballCell)!==-1)throw new Error('Le scénario exige un ballon libre sur une case vide');
-    this.#ball={kind:this.#bonusReceiver===undefined&&!o.kickoffLanding?'loose':'airborne',cell:o.ballCell};this.#log.append(this.#bonusReceiver===undefined&&!o.kickoffLanding?'ball-loose':'ball-airborne',{cell:o.ballCell});if(o.kickoff)this.#applyKickoff(o.kickoff);if(this.#bonusReceiver!==undefined){for(const p of this.#players.values())if(p.side===this.#side&&p.cell!==null&&p.status==='standing'&&this.#board.zone(other(p.side),p.cell)===0)this.#bonusEligible.add(p.id);this.#log.append('bonus-start',{side:this.#side});}else if(!o.kickoffLanding)this.#log.append('turn-start',{side:this.#side});
+    this.#ball={kind:this.#bonusReceiver===undefined&&!o.kickoffLanding?'loose':'airborne',cell:o.ballCell};this.#log.append(this.#bonusReceiver===undefined&&!o.kickoffLanding?'ball-loose':'ball-airborne',{cell:o.ballCell});if(o.kickoff)this.#applyKickoff(o.kickoff);if(this.#bonusReceiver!==undefined){for(const p of this.#players.values())if(p.side===this.#side&&p.cell!==null&&['standing','prone'].includes(p.status)&&this.#board.zone(other(p.side),p.cell)===0)this.#bonusEligible.add(p.id);this.#log.append('bonus-start',{side:this.#side});}else if(!o.kickoffLanding)this.#log.append('turn-start',{side:this.#side});
     if(o.kickoffLanding&&this.#bonusReceiver===undefined)this.#startLanding(o.kickoffLanding.receiver,o.kickoffLanding.cell);
   }
   #applyKickoff(e:KickEffect):void{
@@ -109,7 +109,9 @@ export class Drive {
     this.#ready();if(this.#active)throw new Error('Activation déjà ouverte');
     if(!actions.includes(action))throw new Error('Action inconnue');
     const p=this.#player(id);if(p.side!==this.#side||p.activated||p.cell===null||!['standing','prone'].includes(p.status))throw new Error('Joueur indisponible');
-    if(this.bonusActive&&(!this.#bonusEligible.has(id)||!['move','blitz'].includes(action)))throw new Error('Action exceptionnelle non autorisée');
+    if(this.bonusActive&&!this.#bonusEligible.has(id))throw new Error('Joueur initialement marqué ou indisponible');
+    if(this.bonusActive&&(action==='pass'||action==='handoff'))throw new Error('Ballon encore en vol');
+    if(action==='block'&&this.bonusActive&&p.cell!==null&&!neighbors(p.cell).some(at=>{const id=this.#board.occupant(at);return id!==-1&&this.#player(id).side!==p.side&&this.#player(id).status==='standing';}))throw new Error('Aucune cible de blocage');
     if(action==='block'&&p.status!=='standing')throw new Error('Blocage interdit à terre');
     if(action!=='move'&&action!=='block'&&this.#used.has(action))throw new Error('Action collective consommée');
     if(action!=='move'&&action!=='block')this.#used.add(action);
@@ -211,7 +213,7 @@ export class Drive {
       if(this.#ball.kind==='held'&&this.#ball.player===p.id){this.#ball={kind:'loose',cell:q.destination};this.#bounce(q.destination);}
       else if(!this.bonusActive&&this.#ball.kind==='loose'&&this.#ball.cell===q.destination)this.#bounce(q.destination);
     }
-    this.#log.append('turnover',{side:this.#side,cause:q.check});if(!this.#pending&&this.#unresolvedBall===null)this.#touchdown();
+    this.#log.append('turnover',{side:this.#side,cause:q.check});if(!this.#pending&&this.#unresolvedBall===null){this.#touchdown();this.#finishBonusOnTurnover();}
   }
   #caught(p:Dynamic,dest:number):void{
     this.#ball={kind:'held',player:p.id};this.#log.append('catch',{player:p.id,cell:dest});this.#ballSteps=0;if(this.landingActive)this.#resumeAfterLanding();else this.#touchdown();
@@ -294,6 +296,7 @@ export class Drive {
     this.#turnover=turnover;
     if(dropped!==null)this.#bounce(dropped,crowdExit);else this.#touchdown();
     if(turnover)this.#log.append('turnover',{side:this.#side,cause:'block'});
+    this.#finishBonusOnTurnover();
   }
   get foulPending():number|null{return this.#foulPending;}
   foul(target:number):void{
@@ -320,7 +323,7 @@ export class Drive {
     if(useBribe){this.#bribes[p.side]--;const roll=this.#rng.die(6);this.#log.append('bribe-roll',{player:id,roll});if(roll>=2){this.#foulPending=null;this.#touchdown();return;}}
     this.#foulPending=null;const at=p.cell!;this.#board.remove(id);p.cell=null;p.status='ejected';this.#turnover=true;
     this.#log.append('ejection',{player:id});if(this.#ball.kind==='held'&&this.#ball.player===id){this.#ball={kind:'loose',cell:at};this.#bounce(at);}
-    this.#log.append('turnover',{side:this.#side,cause:'foul'});this.#touchdown();
+    this.#log.append('turnover',{side:this.#side,cause:'foul'});this.#touchdown();this.#finishBonusOnTurnover();
   }
   finishAction():void{
     const p=this.#acting();
@@ -337,6 +340,9 @@ export class Drive {
     this.#log.append('turn-end',{side:this.#side});const next=this.#onTurnEnd?this.#onTurnEnd(null):other(this.#side);if(next===null){this.#closed=true;return;}this.#side=next;this.#used.clear();
     for(const p of this.#players.values())if(p.side===this.#side){p.activated=false;p.spent=0;p.dodgeUsed=false;}
     this.#log.append('turn-start',{side:this.#side});
+  }
+  #finishBonusOnTurnover():void{
+    if(this.bonusActive&&this.#turnover&&!this.#active&&!this.#pending&&!this.#blockPending&&this.#foulPending===null&&this.#unresolvedBall===null)this.#finishBonus();
   }
   #finishBonus():void{
     const receiver=this.#bonusReceiver!;
@@ -379,7 +385,17 @@ export class Drive {
     }
     throw new Error('Retombée non terminée');
   }
-  #touchback():void{this.#ball={kind:'touchback'};this.#log.append('touchback-pending',{receiver:this.#landingReceiver!});}
+  #touchback():void{
+    const receiver=this.#landingReceiver!;
+    this.#ball={kind:'touchback'};this.#log.append('touchback-pending',{receiver});
+    if(this.touchbackOptions().length)return;
+    // No on-pitch recipient: place a loose ball in the receiving half, preferring its centre.
+    const physical=this.#physical(receiver),xs=physical===0?6:19;
+    const candidates=Array.from({length:195},(_,i)=>cell((physical===0?0:13)+i%13,Math.floor(i/13))).sort((a,b)=>{const [ax,ay]=coords(a),[bx,by]=coords(b);return Math.abs(ax-xs)+Math.abs(ay-7)-Math.abs(bx-xs)-Math.abs(by-7)||a-b;});
+    const at=candidates.find(c=>this.#board.occupant(c)===-1);
+    if(at===undefined)throw new Error('Aucune case libre pour le touchback');
+    this.#ball={kind:'loose',cell:at};this.#log.append('touchback-empty-convention',{receiver,cell:at});this.#resumeAfterLanding();
+  }
   touchbackOptions():readonly number[]{return this.#ball.kind==='touchback'?[...this.#players.values()].filter(p=>p.side===this.#landingReceiver&&p.cell!==null).map(p=>p.id):[];}
   awardTouchback(id:number):void{
     if(!this.touchbackOptions().includes(id))throw new Error('Bénéficiaire du touchback illégal');
