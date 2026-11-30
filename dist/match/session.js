@@ -27,10 +27,10 @@ export class MatchSession {
     get unavailable() { return this.#unavailable.map(p => ({ ...p })); }
     #kick = null;
     #bribes = [0, 0];
-    constructor(teams, seed, firstReceiver) {
+    constructor(teams, seed, firstReceiver, turnsPerHalf = 8) {
         this.#teams = teams;
         this.#rng = Rng.fromSeed(seed, 0);
-        this.#clock = new TurnClock(firstReceiver);
+        this.#clock = new TurnClock(firstReceiver, turnsPerHalf);
         const dice = [this.#rng.die(6), this.#rng.die(6), this.#rng.die(6), this.#rng.die(6)];
         const crowd = [dice[0] + dice[1], dice[2] + dice[3]];
         this.#log.append('crowd-roll', { side: 0, die1: dice[0], die2: dice[1] });
@@ -133,7 +133,7 @@ export class MatchSession {
         }
         const receiver = this.#clock.receiver;
         const bonus = kickoff?.kind === 'blitz';
-        const first = bonus ? other(receiver) : this.#clock.turns[receiver] < 8 ? receiver : other(receiver);
+        const first = bonus ? other(receiver) : this.#clock.turns[receiver] < this.#clock.turnsPerHalf ? receiver : other(receiver);
         const d = new Drive({ observe: (operation, state, count) => this.#observeDrive(operation, state, count), teams: this.#teams, first, seed: 0, rngState: this.#rng.state(), weather: this.#weather, reversed: this.#clock.half === 2, setup, ballCell, unavailable: this.#unavailable, rerolls: this.#rerolls, bribes: this.#bribes, ...(bonus ? { bonusReceiver: receiver, onBonusEnd: () => { this.#clock.beginDrive(receiver); return this.#clock.active; } } : kickoff ? { kickoff } : {}), onTurnEnd: scorer => { this.#clock.finish(scorer ?? undefined); return this.#clock.active; } });
         if (!bonus)
             this.#clock.beginDrive(receiver);
@@ -160,7 +160,7 @@ export class MatchSession {
         const die1 = rng.die(6), die2 = rng.die(6), sum = die1 + die2;
         const draws = [];
         const recorded = { die: (n) => { const value = rng.die(n); draws.push({ kind: 'die', bound: n, value }); return value; }, uniform: (n) => { const value = rng.uniform(n); draws.push({ kind: 'uniform', bound: n, value }); return value; } };
-        const effect = resolveKickEffect(sum, { fame: this.#fame, onPitch: [setup[0].map(p => p.id), setup[1].map(p => p.id)], assistants: [0, 0], cheerleaders: [0, 0], receivingTurns: this.turns[receiver] }, recorded);
+        const effect = resolveKickEffect(sum, { fame: this.#fame, onPitch: [setup[0].map(p => p.id), setup[1].map(p => p.id)], assistants: [0, 0], cheerleaders: [0, 0], receivingTurns: this.turns[receiver], turnsPerHalf: this.#clock.turnsPerHalf }, recorded);
         if (effect.kind === 'weather' && effect.gust) {
             const [gx, gy] = DIR[recorded.uniform(8)];
             a += gx;
@@ -188,7 +188,7 @@ export class MatchSession {
             this.#clock.riot(e.roll || undefined);
             this.#log.append('riot', { roll: e.roll, before0: before[0], before1: before[1], after0: this.turns[0], after1: this.turns[1] });
             this.#traceSession('riot-clock-committed');
-            if (this.turns.every(n => n === 8)) {
+            if (this.turns.every(n => n === this.#clock.turnsPerHalf)) {
                 this.#rng = new Rng(k.rngState);
                 this.#kick = null;
                 this.#prepared = false;
@@ -204,7 +204,7 @@ export class MatchSession {
         const bonus = e.kind === 'blitz';
         const effect = e.kind === 'weather' ? { ...e, gust: false } : e;
         const applied = effect.kind === 'riot' || effect.kind === 'perfect-defence' || effect.kind === 'quick-snap' || effect.kind === 'high-kick' || bonus ? undefined : effect;
-        const first = bonus ? kicker : this.turns[receiver] < 8 ? receiver : kicker;
+        const first = bonus ? kicker : this.turns[receiver] < this.#clock.turnsPerHalf ? receiver : kicker;
         const d = new Drive({ observe: (operation, state, count) => this.#observeDrive(operation, state, count), teams: this.#teams, first, seed: 0, rngState: k.rngState, reviewSuccessfulRolls: true, weather: this.#weather, reversed: this.half === 2, setup: k.setup, ballCell: k.landing ?? k.target, unavailable: this.#unavailable, rerolls: this.#rerolls, bribes: this.#bribes, kickoffPlacement: setup, kickoffLanding: { receiver, cell: k.landing }, ...(bonus ? { bonusReceiver: receiver } : {}), ...(applied ? { kickoff: applied } : {}), onBonusEnd: () => { this.#clock.beginDrive(receiver); return this.#clock.active; }, onTurnEnd: scorer => { this.#clock.finish(scorer ?? undefined); return this.#clock.active; } });
         this.#drive = d;
         this.#kick = null;

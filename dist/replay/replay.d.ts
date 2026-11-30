@@ -41,6 +41,7 @@ export type ReplayEnvelope = {
         levels: readonly [Level, Level];
         seed: number;
         firstReceiver: Side;
+        turnsPerHalf?: number;
         config: typeof AI_CONFIG;
     };
     j0: {
@@ -55,7 +56,7 @@ export type ReplayEnvelope = {
     };
     j3: readonly MatchTurnDiagnostic[];
 };
-export declare function makeReplay(teams: readonly [Team, Team], levels: readonly [Level, Level], seed: number, firstReceiver: Side, result: Omit<MatchDiagnostic, 'replay'>, frames: readonly ReplayFrame[]): ReplayEnvelope;
+export declare function makeReplay(teams: readonly [Team, Team], levels: readonly [Level, Level], seed: number, firstReceiver: Side, result: Omit<MatchDiagnostic, 'replay'>, frames: readonly ReplayFrame[], turnsPerHalf?: number): ReplayEnvelope;
 /** Independent playback of recorded observations, not a rules re-simulation. */
 export declare function validateReplay(replay: ReplayEnvelope): void;
 export declare function replayAt(replay: ReplayEnvelope, index: number): ReplayState;

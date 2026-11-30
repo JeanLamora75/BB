@@ -10,7 +10,7 @@ export declare class MatchSession {
         id: number;
         status: "ko" | "injured" | "ejected" | "heat";
     }[];
-    constructor(teams: readonly [Team, Team], seed: number, firstReceiver: Side);
+    constructor(teams: readonly [Team, Team], seed: number, firstReceiver: Side, turnsPerHalf?: number);
     get clockPhase(): "setup" | "turn" | "half-time" | "finished";
     get phase(): ("setup" | "turn" | "half-time" | "finished") | "kick-event" | "bonus" | "landing";
     get half(): number;

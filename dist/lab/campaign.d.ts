@@ -17,6 +17,7 @@ type CampaignRequest = {
     comparisons: readonly string[];
     masterSeed: number;
     blocks: number;
+    turnsPerHalf?: number;
 };
 export declare function campaignSeed(master: number, block: number): number;
 export declare function campaignPlan(input: unknown): {

@@ -4,12 +4,13 @@ import { DEFENSE_VERSION } from '../ai/defense.js';
 import { REROLL_VERSION } from '../ai/rerolls.js';
 import { OFFENSE_VERSION } from '../ai/offense.js';
 import { FALLBACK_CONFIG } from '../ai/fallback.js';
+import { validateTurnsPerHalf } from '../match/rules.js';
 import { AI_CONFIG } from '../ai/paths.js';
 export function labConfig(value) {
     if (!value || typeof value !== 'object' || Array.isArray(value))
         throw Error('Configuration attendue');
     const v = value;
-    if (Object.keys(v).some(k => !['teams', 'levels', 'seed', 'receiver'].includes(k)))
+    if (Object.keys(v).some(k => !['teams', 'levels', 'seed', 'receiver', 'turnsPerHalf'].includes(k)))
         throw Error('Paramètre inconnu');
     const teams = v.teams, levels = v.levels;
     if (!Array.isArray(teams) || teams.length !== 2 || !teams.every(t => typeof t === 'string' && TEAMS.some(x => x.id === t)))
@@ -20,7 +21,10 @@ export function labConfig(value) {
         throw Error('Graine entière 0..4294967295 attendue');
     if (v.receiver !== 0 && v.receiver !== 1)
         throw Error('Premier receveur 0 ou 1 attendu');
-    return Object.freeze({ teams: Object.freeze([teams[0], teams[1]]), levels: Object.freeze([levels[0], levels[1]]), seed: v.seed, receiver: v.receiver });
+    if (v.turnsPerHalf !== undefined && typeof v.turnsPerHalf !== 'number')
+        throw Error('Tours par mi-temps invalides');
+    const turnsPerHalf = validateTurnsPerHalf(v.turnsPerHalf ?? 8);
+    return Object.freeze({ ...(v.turnsPerHalf === undefined ? {} : { turnsPerHalf }), teams: Object.freeze([teams[0], teams[1]]), levels: Object.freeze([levels[0], levels[1]]), seed: v.seed, receiver: v.receiver });
 }
 export function labTeams(config) {
     return [TEAMS.find(t => t.id === config.teams[0]), TEAMS.find(t => t.id === config.teams[1])];

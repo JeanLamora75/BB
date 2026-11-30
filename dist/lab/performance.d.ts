@@ -44,6 +44,7 @@ export declare function performancePlan(input: unknown): {
             receiver: 0 | 1;
             teams: readonly [string, string];
             levels: readonly [import("../ai/search.js").Level, import("../ai/search.js").Level];
+            turnsPerHalf?: number;
         };
     }[];
     limitations: string[];

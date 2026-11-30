@@ -4,7 +4,7 @@ export function resolveKickEffect(sum, c, rng) {
     const event = kickoffEvent(sum);
     switch (event) {
         case 'bribe': return { kind: 'bribe', amount: [1, 1] };
-        case 'riot': return { kind: 'riot', roll: c.receivingTurns === 0 || c.receivingTurns >= 7 ? 0 : rng.die(6) };
+        case 'riot': return { kind: 'riot', roll: c.receivingTurns === 0 || c.receivingTurns >= (c.turnsPerHalf ?? 8) - 1 ? 0 : rng.die(6) };
         case 'perfect-defence':
         case 'high-kick':
         case 'quick-snap':

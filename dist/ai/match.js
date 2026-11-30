@@ -41,13 +41,14 @@ export class MatchDiagnosticError extends Error {
         this.name = 'MatchDiagnosticError';
     }
 }
-export function simulateMatch(teams, levels, seed, receiver, onProgress) {
-    const s = new MatchSession(teams, seed, receiver);
+export function simulateMatch(teams, levels, seed, receiver, onProgress, turnsPerHalf = 8) {
+    const s = new MatchSession(teams, seed, receiver, turnsPerHalf);
     let expanded = 0;
     const aiDiagnostics = [];
     const recorder = new ReplayRecorder(s);
     const partial = () => ({ events: s.events(), frames: recorder.frames(), score: s.score, turns: s.turns });
-    for (let steps = 1; steps <= 256; steps++) {
+    const maxSteps = 256 * Math.ceil(turnsPerHalf / 8);
+    for (let steps = 1; steps <= maxSteps; steps++) {
         const phase = s.phase;
         try {
             onProgress?.({ half: s.half, turns: [...s.turns], phase, step: steps });
@@ -56,7 +57,7 @@ export function simulateMatch(teams, levels, seed, receiver, onProgress) {
                 const events = s.events(), score = s.score;
                 recorder.capture('match-end');
                 const result = { score, turns: s.turns, steps, expanded, events, statistics: teamStats(events, teams, score), aiDiagnostics };
-                return { ...result, replay: makeReplay(teams, levels, seed, receiver, result, recorder.frames()) };
+                return { ...result, replay: makeReplay(teams, levels, seed, receiver, result, recorder.frames(), turnsPerHalf) };
             }
             if (s.phase === 'setup' || s.phase === 'half-time') {
                 const available = s.prepare();
@@ -90,7 +91,7 @@ export function simulateMatch(teams, levels, seed, receiver, onProgress) {
                 continue;
             }
             const half = s.half, turnCounters = s.turns;
-            const result = diagnoseTurn(d, levels[d.side], undefined, { half, turns: turnCounters, score: s.score });
+            const result = diagnoseTurn(d, levels[d.side], undefined, { half, turns: turnCounters, score: s.score, turnsPerHalf });
             expanded += result.expanded;
             aiDiagnostics.push({ ...result, half, step: steps, turnCounters });
             if (!result.ended)
@@ -103,5 +104,5 @@ export function simulateMatch(teams, levels, seed, receiver, onProgress) {
             throw new MatchDiagnosticError(e instanceof Error ? e.message : String(e), aiDiagnostics, phase, steps, partial());
         }
     }
-    throw new MatchDiagnosticError('Limite de sécurité du match dépassée', aiDiagnostics, s.phase, 256, partial());
+    throw new MatchDiagnosticError('Limite de sécurité du match dépassée', aiDiagnostics, s.phase, maxSteps, partial());
 }

@@ -17,7 +17,7 @@ export function campaignPlan(input) {
     if (!input || typeof input !== 'object' || Array.isArray(input))
         throw Error('Configuration campagne attendue');
     const q = input;
-    if (Object.keys(q).some(k => !['pairs', 'comparisons', 'masterSeed', 'blocks'].includes(k)))
+    if (Object.keys(q).some(k => !['pairs', 'comparisons', 'masterSeed', 'blocks', 'turnsPerHalf'].includes(k)))
         throw Error('Paramètre campagne inconnu ou qualification interdite');
     if (!unique(q.pairs, CAMPAIGN_PAIRS) || !unique(q.comparisons, CAMPAIGN_LEVELS))
         throw Error('Paires ou comparaisons invalides');
@@ -25,7 +25,8 @@ export function campaignPlan(input) {
         throw Error('Graine maîtresse uint32 requise');
     if (typeof q.blocks !== 'number' || !Number.isInteger(q.blocks) || q.blocks < 1 || q.blocks > 10)
         throw Error('1 à 10 blocs diagnostiques requis');
-    const request = { pairs: CAMPAIGN_PAIRS.filter(p => q.pairs.includes(p)), comparisons: CAMPAIGN_LEVELS.filter(c => q.comparisons.includes(c)), masterSeed: q.masterSeed, blocks: q.blocks };
+    const duration = q.turnsPerHalf === undefined ? {} : { turnsPerHalf: labManifest({ teams: ['H', 'O'], levels: ['A', 'A'], seed: 0, receiver: 0, turnsPerHalf: q.turnsPerHalf }).config.turnsPerHalf };
+    const request = { ...duration, pairs: CAMPAIGN_PAIRS.filter(p => q.pairs.includes(p)), comparisons: CAMPAIGN_LEVELS.filter(c => q.comparisons.includes(c)), masterSeed: q.masterSeed, blocks: q.blocks };
     const cases = [];
     for (const pair of request.pairs)
         for (const comparison of request.comparisons)
@@ -36,14 +37,14 @@ export function campaignPlan(input) {
                     const teams = [pair[order[0]], pair[order[1]]];
                     const candidateSide = (assignment ^ swap);
                     const levels = (candidateSide === 0 ? [comparison[0], comparison[1]] : [comparison[1], comparison[0]]);
-                    const config = { teams, levels, seed: campaignSeed(request.masterSeed, block), receiver: receive };
+                    const config = { ...duration, teams, levels, seed: campaignSeed(request.masterSeed, block), receiver: receive };
                     cases.push({ id: pair + '-' + comparison + '-' + String(block + 1).padStart(2, '0') + '-' + orientation, pair, comparison, block, orientation, candidateSide, config });
                 }
     return { schema: 'bb-campaign-plan-v1', qualification: 'diagnostic-only', seedDerivation: 'bb-lab-mix32-v1', request, cases, limitations: ['G0–G4 non qualifiés : G5/G6 non autorisés.', 'Orientations miroir potentiellement identiques ; aucune indépendance statistique présumée.', 'Réception initiale imposée.', 'Graines diagnostiques non réservées à une évaluation finale.', 'Aucun seuil de sélection P05 appliqué.'] };
 }
 export async function runCampaignCase(c) {
     try {
-        const m = labManifest(c.config), r = simulateMatch(m.teams, m.config.levels, m.config.seed, m.config.receiver);
+        const m = labManifest(c.config), r = simulateMatch(m.teams, m.config.levels, m.config.seed, m.config.receiver, undefined, m.config.turnsPerHalf);
         validateReplay(r.replay);
         return { id: c.id, status: 'success', score: r.score, turns: r.turns, expanded: r.expanded, turnovers: r.statistics.teams.map(t => t.turnovers), touchdowns: r.statistics.teams.map(t => t.touchdowns), frames: r.replay.j2.frames.length, fingerprint: (await matchFingerprints(r)).combined, manifestHash: await hashCanonical(m) };
     }

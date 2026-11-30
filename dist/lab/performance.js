@@ -14,7 +14,7 @@ export function percentiles(values) {
 }
 export async function measureMatch(config, now) {
     const m = labManifest(config);
-    const start = now(), result = simulateMatch(m.teams, m.config.levels, m.config.seed, m.config.receiver), simEnd = now();
+    const start = now(), result = simulateMatch(m.teams, m.config.levels, m.config.seed, m.config.receiver, undefined, m.config.turnsPerHalf), simEnd = now();
     validateReplay(result.replay);
     const validated = now();
     const ex = exportMatch(result), exported = now();
@@ -28,9 +28,9 @@ export function performancePlan(input) {
     if (!input || typeof input !== 'object' || Array.isArray(input))
         throw Error('Configuration benchmark attendue');
     const v = input;
-    if (Object.keys(v).some(k => !['teams', 'levels', 'seed', 'warmups', 'samples', 'stability'].includes(k)))
+    if (Object.keys(v).some(k => !['teams', 'levels', 'seed', 'warmups', 'samples', 'stability', 'turnsPerHalf'].includes(k)))
         throw Error('Paramètre inconnu');
-    const base = labManifest({ teams: v.teams, levels: v.levels, seed: v.seed, receiver: 0 }).config;
+    const base = labManifest({ teams: v.teams, levels: v.levels, seed: v.seed, receiver: 0, ...(v.turnsPerHalf === undefined ? {} : { turnsPerHalf: v.turnsPerHalf }) }).config;
     const count = (key, min, max) => { const n = v[key]; if (typeof n !== 'number' || !Number.isInteger(n) || n < min || n > max)
         throw Error('Nombre invalide : ' + key); return n; };
     const warmups = count('warmups', 0, 10), samples = count('samples', 1, 100), stability = count('stability', 0, 50);

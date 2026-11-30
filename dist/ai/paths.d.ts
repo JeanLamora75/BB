@@ -2,6 +2,7 @@ import { type Side } from '../index.js';
 import type { Drive, Action } from '../match/drive.js';
 export type MatchContext = {
     readonly half: number;
+    readonly turnsPerHalf?: number;
     readonly turns: readonly [number, number];
     readonly score: readonly [number, number];
 };

@@ -44,4 +44,4 @@ export type MatchProgress = {
     readonly phase: string;
     readonly step: number;
 };
-export declare function simulateMatch(teams: readonly [Team, Team], levels: readonly [Level, Level], seed: number, receiver: Side, onProgress?: (progress: MatchProgress) => void): MatchDiagnostic;
+export declare function simulateMatch(teams: readonly [Team, Team], levels: readonly [Level, Level], seed: number, receiver: Side, onProgress?: (progress: MatchProgress) => void, turnsPerHalf?: number): MatchDiagnostic;

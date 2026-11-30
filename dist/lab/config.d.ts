@@ -5,6 +5,7 @@ export type LabConfig = {
     readonly levels: readonly [Level, Level];
     readonly seed: number;
     readonly receiver: Side;
+    readonly turnsPerHalf?: number;
 };
 export declare function labConfig(value: unknown): LabConfig;
 export declare function labTeams(config: LabConfig): readonly [Team, Team];

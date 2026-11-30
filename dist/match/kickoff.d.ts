@@ -40,6 +40,7 @@ export interface KickContext {
     readonly assistants: Pair;
     readonly cheerleaders: Pair;
     readonly receivingTurns: number;
+    readonly turnsPerHalf?: number;
 }
 export declare function resolveKickEffect(sum: number, c: KickContext, rng: Dice): KickEffect;
 export declare function recoveryAtRestart(ko: readonly number[], onPitch: readonly number[], w: Weather, rng: Dice): {

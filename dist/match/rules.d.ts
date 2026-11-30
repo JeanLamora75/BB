@@ -6,7 +6,8 @@ export declare function weather(sum: number): Weather;
 declare const KICK: readonly ["bribe", "riot", "perfect-defence", "high-kick", "cheering-fans", "changing-weather", "brilliant-coaching", "quick-snap", "blitz", "throw-rock", "pitch-invasion"];
 export declare function kickoffEvent(sum: number): typeof KICK[number];
 export declare function fame(own: number, other: number): 0 | 1 | 2;
-export declare function riotDelta(receivingTurns: number, roll?: number): 1 | -1;
+export declare function validateTurnsPerHalf(n: number): number;
+export declare function riotDelta(receivingTurns: number, roll?: number, turnsPerHalf?: number): 1 | -1;
 export declare function agilitySuccess(ag: number, roll: number, modifier: number): boolean;
 export declare function movementCheck(ag: number, originZones: number, destZones: number, spent: number, ma: number, sprint: boolean, w: Weather): {
     dodge: number | null;
@@ -16,7 +17,8 @@ export declare function kickScatter(side: Side, target: number, dx: number, dy: 
 type Phase = 'setup' | 'turn' | 'half-time' | 'finished';
 export declare class TurnClock {
     #private;
-    constructor(firstReceiver: Side);
+    readonly turnsPerHalf: number;
+    constructor(firstReceiver: Side, turnsPerHalf?: number);
     get phase(): Phase;
     get half(): number;
     get turns(): readonly [number, number];

@@ -1,3 +1,4 @@
+import { validateTurnsPerHalf } from '../match/rules.js';
 import { AI_CONFIG } from '../ai/paths.js';
 import { teamStats } from '../stats/team.js';
 import { canonicalJson } from '../export/canonical.js';
@@ -46,15 +47,16 @@ export class ReplayRecorder {
     frames() { return clone(this.#frames); }
 }
 const significant = new Set(['match-start', 'half-start', 'kickoff-draw', 'touchdown', 'turnover', 'injury', 'crowd-injury', 'foul-injury', 'kickoff-injury', 'ejection', 'empty-setup', 'match-end']);
-export function makeReplay(teams, levels, seed, firstReceiver, result, frames) {
+export function makeReplay(teams, levels, seed, firstReceiver, result, frames, turnsPerHalf = 8) {
     return clone({ schema: 'bb-replay-v1', eventVersion: 1, coverage: 'observed-transitions',
-        metadata: { teams, levels, seed, firstReceiver, config: AI_CONFIG }, j0: { score: result.score, statistics: result.statistics },
+        metadata: { teams, levels, seed, firstReceiver, ...(turnsPerHalf === 8 ? {} : { turnsPerHalf }), config: AI_CONFIG }, j0: { score: result.score, statistics: result.statistics },
         j1: result.events.filter(e => significant.has(e.type)), j2: { events: result.events, frames, deltas: replayDeltas(frames) }, j3: result.aiDiagnostics });
 }
 /** Independent playback of recorded observations, not a rules re-simulation. */
 export function validateReplay(replay) {
     if (replay.schema !== 'bb-replay-v1' || replay.eventVersion !== 1 || !['command-boundaries', 'observed-transitions'].includes(replay.coverage))
         throw new Error('Replay incompatible');
+    const turnsPerHalf = validateTurnsPerHalf(replay.metadata.turnsPerHalf ?? 8);
     const { events, frames } = replay.j2;
     if (replay.coverage === 'observed-transitions') {
         if (!replay.j2.deltas)
@@ -86,7 +88,7 @@ export function validateReplay(replay) {
         throw new Error('Résumé replay incohérent');
     for (const f of frames) {
         const s = f.state;
-        if (![1, 2].includes(s.half) || s.turns.length !== 2 || s.turns.some(n => !Number.isInteger(n) || n < 0 || n > 8) || s.score.length !== 2 || s.score.some(n => !Number.isInteger(n) || n < 0) || ![0, 1].includes(s.receiver))
+        if (![1, 2].includes(s.half) || s.turns.length !== 2 || s.turns.some(n => !Number.isInteger(n) || n < 0 || n > turnsPerHalf) || s.score.length !== 2 || s.score.some(n => !Number.isInteger(n) || n < 0) || ![0, 1].includes(s.receiver))
             throw new Error('Horloge replay invalide');
         if (s.drive) {
             const ids = new Set(), cells = new Set();
