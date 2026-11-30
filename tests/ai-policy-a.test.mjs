@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {cell,TEAMS} from '../dist/index.js';
+import {Drive} from '../dist/match/drive.js';
+import {SearchBudget} from '../dist/ai/paths.js';
+import {chooseA,playTurnA} from '../dist/ai/policy-a.js';
+const xy=[[12,5],[12,6],[12,7],[10,0],[10,1],[9,4],[9,5],[9,6],[8,7],[8,8],[8,9]];
+const setup=[xy.map(([x,y],id)=>({id,cell:cell(x,y)})),xy.map(([x,y],id)=>({id:id+16,cell:cell(25-x,y)}))];
+const fixture=(seed=1)=>new Drive({teams:[TEAMS[0],TEAMS[0]],first:0,seed,weather:'nice',setup,ballCell:cell(7,7)});
+test('A chooses deterministically without mutating the match',()=>{const d=fixture(),v=d.tacticalView(),e=d.events();const a=chooseA(v,new SearchBudget(250));assert.deepEqual(a,chooseA(v,new SearchBudget(250)));assert.deepEqual(d.events(),e);assert.deepEqual(d.tacticalView(),v);assert.notEqual(a.kind,'end');});
+test('A uses fallback at zero primary budget',()=>{const d=fixture();const result=playTurnA(d,new SearchBudget(0));assert.equal(result.ended,true);assert.equal(result.expanded,0);assert.ok(result.actions>0);assert.equal(d.side,1);});
+test('A executes a complete normal turn within budget on multiple seeds',()=>{for(let seed=0;seed<20;seed++){const d=fixture(seed),result=playTurnA(d);assert.ok(result.ended);assert.ok(result.expanded<=250);assert.ok(result.actions>0);assert.equal(d.pending,null);d.assertConsistent();}});
+test('A execution produces identical events on identical seeds',()=>{const a=fixture(42),b=fixture(42);assert.deepEqual(playTurnA(a),playTurnA(b));assert.deepEqual(a.events(),b.events());});
+test('A rejects budgets exceeding the experimental ceiling',()=>{assert.throws(()=>playTurnA(fixture(),new SearchBudget(251)));});
+test('A refuses to start from an already open activation',()=>{const d=fixture();d.begin(8,'move');const before=d.events();assert.deepEqual(playTurnA(d),{side:0,expanded:0,actions:0,ended:false,reason:'blocked'});assert.deepEqual(d.events(),before);});

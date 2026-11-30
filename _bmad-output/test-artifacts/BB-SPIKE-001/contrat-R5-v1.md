@@ -1,0 +1,6 @@
+# R5 — Requalification diagnostique
+Base R4 453bd77 : 302/302 dans deux CI, seed21 H/O A/B receiver0 : 0–1, 129 actions, 2 turnovers, ramassage M2 T1, 39 déplacements porteurs sur 52 mouvements des porteurs concernés, progression +38, aucune fin budget seul. BB-TACT-27 validé sur scénario historique uniquement.
+BB-TACT-28 : diagnostic 6 paires x 6 configurations x 2 blocs x 8 orientations = 576 matchs ; master 2026113005 distinct des graines 7/21/42 ; 96 par paire ; conservation erreurs, replay validé, budgets 250/1000/3000 + 8192 secours, aucun arrêt seul budget, compteurs porteurs cohérents. Descriptif uniquement ; deux blocs insuffisants pour IC ; pas G5, ni preuve supériorité B/C.
+BB-TACT-29 : benchmark R3-C 480/480, p50 A889/B1258/C2263 ms simulation, p95 A992/B1342/C2439 ; benchmark R4 à contrôler ; P06 physique non exécuté.
+BB-TACT-30 : relancer G3 600 cas, 1800 exécutions Node/Chrome/Firefox ; ajouter hash tacticalJson aux 15 comparaisons existantes. Zéro divergence exigée. Pilote R4 6/6 déjà vérifié.
+TAC V0 non gelé, TAC04 à modifier selon décision validée : secours légal à budget zéro. G0/G1/G2/G4 restent ouverts, G5/G6 interdits, G7 non exécuté. Aucun score ni activation forcée. R5 ne clôture pas l'étude sans revue et décision porteur. Aucun uv ni mutation Jira ni main.

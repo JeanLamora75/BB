@@ -1,0 +1,2 @@
+# F8-E — Reproductibilité
+CI F8-D 46369639029 : 146/146, logs consultés. Verrou issu de l'artefact GitHub Actions 15353468588, archive téléchargée et digest SHA256 vérifié a81cf911afdc3126ea00f1946ad7cbb7aee4074cc485b88b8aef5290410f678a. pnpm 10.11.0, Node CI 22.16.0, TypeScript 5.8.3. CI désormais frozen-lockfile, vérifie absence de modification du verrou, check/build/test existants. Pas de test local ni nouvelle CI exécutée au dépôt. Lint distinct non présent ; G0 non déclaré complet. Adaptation manuelle sans uv.

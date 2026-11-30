@@ -1,0 +1,2 @@
+# F8-C — États, redressement et chaîne
+CI F8-B success 46369117313. Quatre tests supplémentaires : stun à l'engagement, stun durant propre tour, redressement et zones/coût, chaîne réelle et ordre poursuite/armure. Aucun changement moteur : comportements existants à qualifier. AUDIT-05 reste partiel pour rebonds et chutes multiples. Aucun test local ni nouvelle lecture PDF revendiqués. CI nouvelle à vérifier. Adaptation manuelle sans uv.

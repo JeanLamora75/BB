@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {cell} from '../dist/index.js';
+import {pushSquares,legalPushSquares,planPush} from '../dist/match/push.js';
+const p=(id,side,x,y,standing=true)=>({id,side,cell:cell(x,y),standing});
+const a=p(0,0,10,7),b=p(16,1,11,7);
+test('straight and diagonal push geometry in all eight directions',()=>{for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){if(!dx&&!dy)continue;const x=10+dx,y=7+dy;const opts=pushSquares(a.cell,cell(x,y));assert.equal(opts.length,3);assert.equal(new Set(opts.map(o=>o.cell)).size,3);for(const o of opts){assert.ok(Math.max(Math.abs(o.x-x),Math.abs(o.y-y))===1);assert.ok((o.x-x)*dx+(o.y-y)*dy>0);}}});
+test('free squares take priority over occupied and crowd squares',()=>{const x=p(0,0,1,1),y=p(16,1,1,0);assert.ok(legalPushSquares(x.cell,y.cell,[x,y]).every(o=>o.cell===null));const z=p(0,0,0,1),w=p(16,1,1,0);assert.deepEqual(legalPushSquares(z.cell,w.cell,[z,w]).map(o=>o.cell),[cell(2,0)]);});
+test('crowd takes priority when no free inbounds square',()=>{const x=p(0,0,0,1),y=p(16,1,1,0),z=p(17,1,2,0);const opts=legalPushSquares(x.cell,y.cell,[x,y,z]);assert.ok(opts.every(o=>o.cell===null));});
+test('simple push and optional free pursuit',()=>{const out=planPush([a,b],0,16,[1],true);assert.deepEqual(out.steps,[{id:16,from:b.cell,to:cell(12,7),exit:null}]);assert.deepEqual(out.follow,{id:0,from:a.cell,to:b.cell,exit:null});assert.equal(planPush([a,b],0,16,[1],false).follow,null);});
+test('chain moves secondary prone player before primary',()=>{const players=[a,b,p(17,1,12,6),p(1,0,12,7,false),p(18,1,12,8)];const out=planPush(players,0,16,[1,1],true);assert.deepEqual(out.steps.map(s=>s.id),[1,16]);assert.equal(out.steps[0].to,cell(13,7));assert.equal(out.steps[1].to,cell(12,7));assert.equal(players[3].cell,cell(12,7));});
+test('loose ball in destination remains legal and schedules bounce',()=>{const out=planPush([a,b],0,16,[1],false,cell(12,7));assert.deepEqual(out.bounce,[cell(12,7)]);});
+test('crowd push records exit and ball throw-in requirement',()=>{const x=p(0,0,24,7),y=p(16,1,25,7);const out=planPush([x,y],0,16,[1],true,null,16);assert.equal(out.steps[0].to,null);assert.deepEqual(out.crowdBall,[{x:26,y:7,cell:null}]);assert.equal(out.follow.to,y.cell);});
+test('invalid and extra decisions rejected without changing input',()=>{const players=[a,b];for(const choices of [[],[3],[1,0],[-1]])assert.throws(()=>planPush(players,0,16,choices,false));assert.throws(()=>planPush(players,0,0,[0],false));assert.equal(players[1].cell,b.cell);});

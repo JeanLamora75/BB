@@ -1,0 +1,2 @@
+# L04-D1 — Relances et choix d'interception
+CI L04-C 46372025855 success. Décision adverse explicite, relance passe et interception, blocage des autres actions pendant résolution, API pass historique maintenue. Deux tests ajoutés, test maladresse adapté. Reste qualification spécifique Pass/Catch, Saut, Sprint, calibration et interactions. Aucune CI nouvelle ni test local à publication. Adaptation manuelle BMAD sans uv.

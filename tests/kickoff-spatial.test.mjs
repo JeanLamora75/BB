@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {cell} from '../dist/index.js';
+import {kickoffScatter,kickoffBounce,perfectDefence,quickSnap,highKick,touchbackRecipient} from '../dist/match/kickoff-spatial.js';
+const p=(id,x,y)=>({id,cell:cell(x,y)});
+const setup=[[p(0,12,5),p(1,12,6),p(2,12,7),p(3,8,7)],[p(16,13,5),p(17,13,6),p(18,13,7),p(19,19,7)]];
+const rng=(d,n=1)=>({uniform:()=>d,die:()=>n});
+test('kick scatter stays on receiving half or returns touchback',()=>{assert.equal(kickoffScatter(0,cell(8,7),rng(4,2)),cell(10,7));assert.equal(kickoffScatter(0,cell(12,7),rng(4)),null);});
+test('kick bounce crossing middle or edge is touchback',()=>{assert.equal(kickoffBounce(0,cell(12,7),rng(4)),null);assert.equal(kickoffBounce(0,cell(0,0),rng(0)),null);assert.equal(kickoffBounce(0,cell(8,7),rng(4)),cell(9,7));});
+test('perfect defence preserves kicking players and other formation',()=>{const a=perfectDefence(setup,0,0,[...setup[0].slice(0,3),p(3,7,7)]);assert.deepEqual(a[1],setup[1]);assert.equal(a[0][3].cell,cell(7,7));assert.throws(()=>perfectDefence(setup,0,0,[...setup[0].slice(0,3),p(4,7,7)]));});
+test('quick snap permits crossing halfway but not duplicate or occupied movement',()=>{const a=quickSnap(setup,0,[p(0,13,4)]);assert.equal(a[0][0].cell,cell(13,4));assert.throws(()=>quickSnap(setup,0,[p(0,13,5)]));assert.throws(()=>quickSnap(setup,0,[p(0,13,4),p(0,14,4)]));assert.deepEqual(setup[0][0],p(0,12,5));});
+test('high kick allows long move only from outside opponent tackle zones',()=>{assert.equal(highKick(setup,0,cell(2,2),3)[0][3].cell,cell(2,2));assert.throws(()=>highKick(setup,0,cell(2,2),0));assert.throws(()=>highKick(setup,0,cell(12,5),3));assert.throws(()=>highKick(setup,0,null,3));});
+test('touchback recipient must be receiving player on pitch',()=>{assert.equal(touchbackRecipient(setup,0,3),3);assert.throws(()=>touchbackRecipient(setup,0,19));assert.throws(()=>touchbackRecipient(setup,0,4));});

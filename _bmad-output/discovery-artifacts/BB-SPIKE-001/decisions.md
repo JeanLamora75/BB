@@ -1,0 +1,174 @@
+# Registre des décisions validées — BB-SPIKE-001
+Date : 29 novembre 2026. Validation explicite du porteur dans la conversation d'étude. Synthèse fidèle, non transcription littérale. Ces décisions concernent le spike, pas l'architecture produit finale. Aucune preuve de performance à ce stade.
+
+## Contraintes Mary
+- BB-MOTOR-01 : Mobile-first
+- BB-MOTOR-02 : Terrain intégral 390 cases
+- BB-MOTOR-03 : Aucun appel IA générative
+- BB-MOTOR-04 : Simulation locale hors ligne
+- BB-MOTOR-05 : Objectif match <1 s
+- BB-MOTOR-06 : Séparer règles et tactique
+- BB-MOTOR-07 : Utility AI
+- BB-MOTOR-08 : Pathfinding sensible au risque
+- BB-MOTOR-09 : Planification limitée
+- BB-MOTOR-10 : Budget de calcul plafonné
+- BB-MOTOR-11 : RNG déterministe
+- BB-MOTOR-12 : Journal exhaustif
+- BB-MOTOR-13 : Simulation et replay séparés
+- BB-MOTOR-14 : Simulation massive
+- BB-MOTOR-15 : IA interchangeable et évolutive
+- BB-MOTOR-16 : Pas d'avantage matériel
+- BB-MOTOR-17 : Comparaison objective des versions
+- BB-MOTOR-18 : Mesures sur plusieurs gammes mobiles
+
+## Décisions Winston
+- BB-AD-01 : TypeScript
+- BB-AD-02 : Bibliothèque indépendante de l'UI
+- BB-AD-03 : Node.js pour laboratoire
+- BB-AD-04 : Web Worker mobile
+- BB-AD-05 : Pas de Rust/WASM initialement
+- BB-AD-06 : Tableau 390 cases
+- BB-AD-07 : TypedArrays pour données fréquentes
+- BB-AD-08 : Voisinage précalculé
+- BB-AD-09 : Géométrie permanente précalculée
+- BB-AD-10 : Séparer profils et individus
+- BB-AD-11 : Séparer données permanentes et état match
+- BB-AD-12 : Identifiants numériques compétences
+- BB-AD-13 : Masques de bits multi-mots
+- BB-AD-14 : Zones de tacle incrémentales
+- BB-AD-15 : Limiter allocations durant réflexion
+- BB-AD-16 : Mesurer avant optimisation
+- BB-AD-17 : Règles seules autorité sur état
+- BB-AD-18 : Machine à états
+- BB-AD-19 : Valider avant exécution
+- BB-AD-20 : Opérations élémentaires réutilisables
+- BB-AD-21 : Centraliser jets
+- BB-AD-22 : Séparer probabilités et jets réels
+- BB-AD-23 : Précalculer probabilités élémentaires
+- BB-AD-24 : Distinguer états physiques et causes de chute
+- BB-AD-25 : Contrôler invariants
+- BB-AD-26 : Registre central compétences
+- BB-AD-27 : Points d'intervention réglementaires
+- BB-AD-28 : Fonctions TS pour compétences complexes
+- BB-AD-29 : Déclaratif pour effets simples
+- BB-AD-30 : Résolveur central des interactions
+- BB-AD-31 : Distinguer automatique obligatoire facultatif
+- BB-AD-32 : IA choisit effets facultatifs
+- BB-AD-33 : Indexer compétences par intervention
+- BB-AD-34 : Interdire mutation arbitraire de l'état
+- BB-AD-35 : Références LRB6 pour chaque règle/compétence
+- BB-AD-36 : Tests unitaires et interactions
+- BB-AD-37 : Versionner règles
+- BB-AD-38 : Introduire par lots
+- BB-AD-39 : Séparer légalité et pertinence tactique
+- BB-AD-40 : Génération progressive des candidats
+- BB-AD-41 : Structures compactes
+- BB-AD-42 : Décisions intermédiaires
+- BB-AD-43 : Classer destinations tactiques
+- BB-AD-44 : Cartes numériques terrain
+- BB-AD-45 : Actualiser après changement significatif
+- BB-AD-46 : BFS recherches simples
+- BB-AD-47 : Dijkstra multidestinations
+- BB-AD-48 : A* ciblé
+- BB-AD-49 : Probabilités esquive dans trajets
+- BB-AD-50 : Mouvements supplémentaires
+- BB-AD-51 : Compétences et relances disponibles
+- BB-AD-52 : Plusieurs chemins non dominés si utile
+- BB-AD-53 : Plafonner chemins candidats
+- BB-AD-54 : Limiter au mouvement disponible
+- BB-AD-55 : Réutiliser mémoire
+- BB-AD-56 : Caches avec invalidation
+- BB-AD-57 : Séparer trajet et décision
+- BB-AD-58 : Revalider avant exécution
+- BB-AD-59 : Comparer à référence exhaustive
+- BB-AD-60 : Mesurer qualité/coût
+- BB-AD-61 : Utility AI générique
+- BB-AD-62 : Objectifs tactiques explicites
+- BB-AD-63 : Priorités selon possession
+- BB-AD-64 : Priorités selon score
+- BB-AD-65 : Priorités selon tours restants
+- BB-AD-66 : Évaluation multicritère
+- BB-AD-67 : Probabilités succès/échec
+- BB-AD-68 : Risque turnover
+- BB-AD-69 : Conséquences pour coéquipiers
+- BB-AD-70 : Exploiter caractéristiques et compétences
+- BB-AD-71 : Pondérations configurables
+- BB-AD-72 : Gestion tactique relances
+- BB-AD-73 : Catalogue plans génériques
+- BB-AD-74 : Plans adaptés au terrain
+- BB-AD-75 : Beam Search limitée
+- BB-AD-76 : Plafonner largeur
+- BB-AD-77 : Plafonner états
+- BB-AD-78 : Réévaluer après résultat significatif
+- BB-AD-79 : Pas d'accès futurs jets
+- BB-AD-80 : Estimer conséquences possibles
+- BB-AD-81 : Cartes menaces
+- BB-AD-82 : Formations initiales adaptables
+- BB-AD-83 : Adapter aux joueurs disponibles
+- BB-AD-84 : Configurations interchangeables
+- BB-AD-85 : Bibliothèque scénarios tactiques
+- BB-AD-86 : Mesurer pertinence et légalité
+- BB-AD-87 : Reporter Monte Carlo
+- BB-AD-88 : Choisir meilleur compromis
+- BB-AD-89 : PRNG déterministe
+- BB-AD-90 : Xoshiro128** candidat initial
+- BB-AD-91 : Graine par match
+- BB-AD-92 : Versionner PRNG
+- BB-AD-93 : Conversion sans biais modulo
+- BB-AD-94 : Séparer hasard officiel et hypothétique
+- BB-AD-95 : Interdire consultation futurs jets
+- BB-AD-96 : Ordre déterministe
+- BB-AD-97 : Budgets déterministes
+- BB-AD-98 : Reproductibilité multiplateforme
+- BB-AD-99 : Prévoir contrôle graines officielles
+- BB-AD-100 : Journal structuré
+- BB-AD-101 : Versionner événements
+- BB-AD-102 : Numérotation chronologique
+- BB-AD-103 : Associer jets aux événements
+- BB-AD-104 : Statistiques dérivées des événements
+- BB-AD-105 : Statistiques collectives
+- BB-AD-106 : Statistiques individuelles
+- BB-AD-107 : Effets observables compétences
+- BB-AD-108 : Replay séparé
+- BB-AD-109 : Replay à partir événements
+- BB-AD-110 : Instantanés périodiques
+- BB-AD-111 : Niveaux journalisation
+- BB-AD-112 : Résultat indépendant journalisation
+- BB-AD-113 : Narration par modèles
+- BB-AD-114 : Aucune IA générative pour narration
+- BB-AD-115 : Traductions séparées des événements
+- BB-AD-116 : Mesurer volume avant optimisation
+- BB-AD-117 : Préserver anciens replays
+- BB-AD-118 : Diagnostics tactiques laboratoire
+- BB-AD-119 : Trois gammes smartphones
+- BB-AD-120 : IA identique tous appareils
+- BB-AD-121 : Mesurer médiane et percentiles
+- BB-AD-122 : Mesurer chaque composant
+- BB-AD-123 : Optimiser selon mesures
+- BB-AD-124 : Réduire calculs inutiles
+- BB-AD-125 : Worker mobile
+- BB-AD-126 : Réactivité UI
+- BB-AD-127 : Limiter simulations simultanées mobile
+- BB-AD-128 : Mesurer stabilité prolongée
+- BB-AD-129 : Mesurer énergie appareil réel
+- BB-AD-130 : WASM si nécessaire
+- BB-AD-131 : Laboratoire indépendant du gacha
+- BB-AD-132 : Même moteur que production
+- BB-AD-133 : Interface Web locale
+- BB-AD-134 : Lanceur Windows bat
+- BB-AD-135 : Configurer équipes
+- BB-AD-136 : Configurer IA
+- BB-AD-137 : Simulations unitaires et massives
+- BB-AD-138 : Analyse replay
+- BB-AD-139 : Comparer IA objectivement
+- BB-AD-140 : Campagnes reproductibles
+- BB-AD-141 : Équilibrer conditions départ
+- BB-AD-142 : Trois équipes Mary
+- BB-AD-143 : Distributions résultats
+- BB-AD-144 : Détecter anomalies tactiques
+- BB-AD-145 : Modifier joueurs pour étude
+- BB-AD-146 : Mesurer contribution stats/compétences
+- BB-AD-147 : Exporter résultats
+- BB-AD-148 : Référentiel non-régression
+- BB-AD-149 : Versionner configurations
+- BB-AD-150 : Améliorations conditionnées aux observations

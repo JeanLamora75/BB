@@ -1,0 +1,40 @@
+name: BB Lab démarrage local
+on:
+  push:
+    branches: ['study/bb-spike-001']
+    paths:
+      - 'scripts/bb-lab-start.mjs'
+      - 'Test-BB-Lab.bat'
+      - '.github/workflows/bb-lab-local-launch.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  local-build:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-24.04]
+        compiler: ['5.8.3', '5.7.3']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - run: pnpm install --frozen-lockfile
+      - if: matrix.compiler == '5.7.3'
+        run: npm install --prefix ../CardForge --no-save --no-audit --no-fund typescript@5.7.3
+      - if: matrix.compiler == '5.7.3'
+        run: node -e "require('fs').rmSync('node_modules/typescript',{recursive:true,force:true})"
+      - run: node -e "require('fs').rmSync('dist',{recursive:true,force:true})"
+      - run: node scripts/bb-lab-start.mjs --check
+      - run: node scripts/bb-lab-check-build.mjs
+      - run: node scripts/bb-lab-start.mjs --check
+      - run: node -e "require('fs').appendFileSync('lab/style.css','\n/* local rebuild test */\n')"
+      - run: node scripts/bb-lab-start.mjs --check
+      - run: node scripts/bb-lab-check-build.mjs
+      - if: runner.os == 'Windows'
+        shell: cmd
+        run: Test-BB-Lab.bat --check
+      - run: node --input-type=module -e "import {simulateMatch} from './dist/ai/match.js'; import {TEAMS} from './dist/index.js'; const m=simulateMatch([TEAMS[0],TEAMS[1]],['A','B'],21,0,undefined,15); if(m.turns.some(t=>t!==15)) throw Error('Durée invalide'); console.log('BB-LOCAL-SMOKE',m.score,m.turns)"

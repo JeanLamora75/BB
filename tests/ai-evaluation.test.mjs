@@ -1,0 +1,16 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {cell,TEAMS} from '../dist/index.js';
+import {Drive} from '../dist/match/drive.js';
+import {findPaths,SearchBudget} from '../dist/ai/paths.js';
+import {evaluatePath,rankPaths,WEIGHTS} from '../dist/ai/evaluation.js';
+const xy=[[12,5],[12,6],[12,7],[10,0],[10,1],[9,4],[9,5],[9,6],[8,7],[8,8],[8,9]];
+const setup=[xy.map(([x,y],id)=>({id,cell:cell(x,y)})),xy.map(([x,y],id)=>({id:id+16,cell:cell(25-x,y)}))];
+const fixture=()=>new Drive({teams:[TEAMS[0],TEAMS[0]],first:0,seed:1,weather:'nice',setup,ballCell:cell(7,7)});
+const path=(destination,success=1,hasBall=false,spent=1)=>({player:8,destination,steps:[{kind:'step',to:destination}],spent,success,hasBall});
+test('evaluation rewards recovery of loose ball',()=>{const v=fixture().tacticalView();assert.equal(evaluatePath(v,path(cell(7,7),4/6,true)).recovery,WEIGHTS.recovery);assert.equal(evaluatePath(v,path(cell(7,6))).recovery,0);});
+test('risk penalty lowers value of identical conditional outcome',()=>{const v=fixture().tacticalView();assert.ok(evaluatePath(v,path(cell(7,7),1,true)).total>evaluatePath(v,path(cell(7,7),.5,true)).total);});
+test('evaluation rewards touchdown and movement in attack direction',()=>{const v={...fixture().tacticalView(),ball:{kind:'held',player:8}};assert.equal(evaluatePath(v,path(cell(25,7),1,true)).touchdown,WEIGHTS.touchdown);assert.ok(evaluatePath(v,path(cell(10,7),1,true)).progress>evaluatePath(v,path(cell(7,7),1,true)).progress);});
+test('defensive pressure rewards marking opposing ball carrier',()=>{const v={...fixture().tacticalView(),ball:{kind:'held',player:24}};assert.ok(evaluatePath(v,path(cell(16,7))).pressure>0);});
+test('ranker selects recovery from generated paths and does not mutate drive',()=>{const d=fixture(),v=d.tacticalView(),paths=findPaths(v,8,new SearchBudget(250)).paths;const a=rankPaths(v,paths);assert.ok(a.length);assert.ok(a[0].path.hasBall);assert.deepEqual(a,rankPaths(v,paths));assert.deepEqual(d.tacticalView(),v);});
+test('zero probability carries risk and no conditional reward',()=>{const v=fixture().tacticalView();const e=evaluatePath(v,path(cell(7,7),0,true));assert.equal(e.total,-WEIGHTS.turnover-WEIGHTS.movement);});
