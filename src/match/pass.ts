@@ -78,3 +78,8 @@ export function resolvePassRoll(ag:number,range:PassRange,zones:number,w:Weather
  if(interceptor){const required=interceptionThreshold(interceptor.ag,interceptor.zones,w);interceptionRoll=rng.die(6);if(interceptionRoll>=required)return {kind:'intercepted',interceptionRoll};}
  const passRoll=rng.die(6);return {kind:classifyPass(ag,passRoll,range,zones,w),interceptionRoll,passRoll};
 }
+
+// Explicitly provisional laboratory geometry, not a certified physical ruler.
+// LRB6 p12: four axial squares belong to short range. Other limits and width
+// are hypotheses for controlled experiments only, never silently selected.
+export const EXPERIMENTAL_RULER=Object.freeze({id:'bb-lab-ruler-v1',qualified:false,limits:Object.freeze([4.5,7.5,10.5,13.5] as const),width:1});

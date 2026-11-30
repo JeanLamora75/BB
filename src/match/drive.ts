@@ -70,7 +70,7 @@ export class Drive {
       validateSetup(this.#physical(side),roster.length-excluded.length,setup.map(p=>p.cell));
       for(const p of setup){const d=this.#player(p.id);if(d.side!==side)throw new Error('Joueur adverse');d.status='standing';d.cell=p.cell;this.#board.set(d.id,side,p.cell,true);this.#log.append('placement',{player:d.id,cell:p.cell});}
     }
-    if(o.kickoffPlacement){for(const p of this.#players.values())if(p.cell!==null)this.#board.remove(p.id);for(const side of [0,1] as const)for(const p of o.kickoffPlacement[side]){const q=this.#player(p.id);q.cell=p.cell;this.#board.set(q.id,q.side,p.cell,true);this.#log.append('kickoff-placement',{player:q.id,cell:p.cell});}}
+    if(o.kickoffPlacement){const all=o.kickoffPlacement.flat();if(new Set(all.map(p=>p.cell)).size!==all.length)throw new Error('Collision engagement');for(const side of [0,1] as const){const old=o.setup[side],next=o.kickoffPlacement[side];if(next.length!==old.length||new Set(next.map(p=>p.id)).size!==old.length||next.some(p=>!old.some(q=>q.id===p.id)))throw new Error('Identités engagement modifiées');for(const p of next)coords(p.cell);}for(const p of this.#players.values())if(p.cell!==null)this.#board.remove(p.id);for(const side of [0,1] as const)for(const p of o.kickoffPlacement[side]){const q=this.#player(p.id);q.cell=p.cell;this.#board.set(q.id,q.side,p.cell,true);this.#log.append('kickoff-placement',{player:q.id,cell:p.cell});}}
     coords(o.ballCell);if(!o.kickoffLanding&&this.#board.occupant(o.ballCell)!==-1)throw new Error('Le scénario exige un ballon libre sur une case vide');
     this.#ball={kind:this.#bonusReceiver===undefined&&!o.kickoffLanding?'loose':'airborne',cell:o.ballCell};this.#log.append(this.#bonusReceiver===undefined&&!o.kickoffLanding?'ball-loose':'ball-airborne',{cell:o.ballCell});if(o.kickoff)this.#applyKickoff(o.kickoff);if(this.#bonusReceiver!==undefined){for(const p of this.#players.values())if(p.side===this.#side&&p.cell!==null&&['standing','prone'].includes(p.status)&&this.#board.zone(other(p.side),p.cell)===0)this.#bonusEligible.add(p.id);this.#log.append('bonus-start',{side:this.#side});}else if(!o.kickoffLanding)this.#log.append('turn-start',{side:this.#side});
     if(o.kickoffLanding&&this.#bonusReceiver===undefined)this.#startLanding(o.kickoffLanding.receiver,o.kickoffLanding.cell);
@@ -179,7 +179,7 @@ export class Drive {
     this.#ball={kind:'held',player:p.id};this.#log.append('pickup',{player:p.id,cell:destination});
   }
   #touchdown():void{
-    if(this.bonusActive||this.landingActive||this.#scorer!==null)return;
+    if(this.bonusActive||this.landingActive||this.#passing||this.#transferSide!==null||this.#pending||this.#scorer!==null)return;
     if(this.#ball.kind!=='held')return;
     const p=this.#player(this.#ball.player);
     if(p.side===this.#side&&(this.#active!==null||this.#foulPending!==null))return;
@@ -190,7 +190,7 @@ export class Drive {
   retryOptions():readonly Retry[]{
     if(!this.#pending)return [];
     const q=this.#pending,p=this.#player(q.player),options:Retry[]=['decline'];
-    if(((q.check==='catch'||q.check==='interception')&&p.player.profile.skills.includes(SKILLS.Catch))||(q.check==='pass'&&p.player.profile.skills.includes(SKILLS.Pass))||(q.check==='dodge'&&p.player.profile.skills.includes(SKILLS.Dodge)&&!p.dodgeUsed)||(q.check==='pickup'&&p.player.profile.skills.includes(SKILLS.SureHands)))options.push('skill');
+    if(q.roll<q.required&&(((q.check==='catch'||q.check==='interception')&&p.player.profile.skills.includes(SKILLS.Catch))||(q.check==='pass'&&p.player.profile.skills.includes(SKILLS.Pass))||(q.check==='dodge'&&p.player.profile.skills.includes(SKILLS.Dodge)&&!p.dodgeUsed)||(q.check==='pickup'&&p.player.profile.skills.includes(SKILLS.SureHands))))options.push('skill');
     if(!this.landingActive&&!this.#teamUsed&&this.#rerolls[p.side]>0&&p.side===this.#side)options.push('team');
     return options;
   }
