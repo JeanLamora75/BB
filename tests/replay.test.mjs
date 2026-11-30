@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {TEAMS,cell,Rng} from '../dist/index.js';
+import {MatchSession} from '../dist/match/session.js';
 import {Drive} from '../dist/match/drive.js';
 import {simulateMatch} from '../dist/ai/match.js';
-import {replayAt,narrateEvent,reconstructReplay} from '../dist/replay/replay.js';
+import {replayAt,narrateEvent,reconstructReplay,ReplayRecorder} from '../dist/replay/replay.js';
 const match=()=>simulateMatch([TEAMS[0],TEAMS[1]],['A','A'],17,1);
 test('L06-D envelope contains four levels and independently restores observed command boundaries',()=>{
  const m=match(),r=m.replay;
@@ -101,4 +102,40 @@ test('J2 V4 block reroll records actual replacement faces and team resource',()=
  d.begin(0,'block');d.startBlock(16,[],[]);d.rerollBlock();
  const f=frames.find(f=>f.op==='block-rerolled');assert.ok(f);assert.deepEqual(f.state.rerolls,[2,3]);assert.deepEqual(f.state.blockPending.faces,d.blockPending.faces);assert.equal(f.state.blockPending.retried,true);
  assert.equal(d.events()[f.count-1].type,'block-reroll');
+});
+
+test('J2 V4 actual interception with Catch reroll records new holder without pass roll',()=>{
+ let seed=0;for(;seed<10000;seed++){const r=Rng.fromSeed(seed,0);if(r.die(6)>=3&&r.die(6)===1&&r.die(6)===6)break;}assert.ok(seed<10000);
+ const moved=setup.map(s=>s.map(p=>({...p})));moved[1][8].cell=cell(10,7);
+ const frames=[];const d=new Drive({teams:[TEAMS[0],TEAMS[0]],first:0,seed,weather:'nice',setup,kickoffPlacement:moved,ballCell:cell(7,7),observe:(op,state,count)=>frames.push({op,state:JSON.parse(JSON.stringify(state)),count})});
+ d.begin(8,'pass');d.step(cell(7,7));d.declarePass(cell(15,7),[4,7,10,13],1);d.chooseInterception(1,24);d.resolveFailure('skill');
+ assert.ok(frames.some(f=>f.op==='dice-rerolled'&&f.state.rerolls[0]===3));
+ assert.ok(frames.some(f=>f.op==='ball-caught'&&f.state.view.ball.player===24));
+ assert.ok(!d.events().some(e=>e.type==='pass-roll'));d.assertConsistent();
+});
+test('J2 V4 KO recovery and halftime are recorded with actual availability',()=>{
+ const seen=new Set();
+ for(let seed=0;seed<1000&&seen.size<2;seed++){
+  const m=new MatchSession([TEAMS[0],TEAMS[0]],seed,0);if(m.weather==='heat')continue;
+  const recorder=new ReplayRecorder(m);m.prepare();
+  const d=m.startNormalFixture(setup,cell(7,7),{kind:'rock',targets:[{id:8,injury:[4,4]}],rolls:[1,6]});
+  for(let i=0;i<16;i++)d.endTurn();
+  const available=m.prepare(),f=recorder.frames().find(f=>f.operation==='ko-resolved');
+  assert.ok(f);const e=m.events()[f.eventCount-1];assert.equal(e.type,'ko-roll');
+  const returned=e.data.roll>=4;seen.add(returned);
+  assert.equal(f.state.unavailable.some(p=>p.id===8),!returned);
+  assert.equal(available[0].includes(8),returned);
+  const h=recorder.frames().find(f=>f.operation==='half-clock-committed');assert.equal(h.state.half,2);assert.deepEqual(h.state.turns,[0,0]);
+ }
+ assert.equal(seen.size,2);
+});
+test('J2 V4 all eleven kickoff events preserve actual observed clock after landing',()=>{
+ const seen=new Set();
+ for(let seed=0;seed<1000&&seen.size<11;seed++){
+  const m=new MatchSession([TEAMS[0],TEAMS[0]],seed,0);m.prepare();m.drawKickoff(setup,cell(7,7));const k=m.kickoffPending;if(seen.has(k.sum))continue;
+  const recorder=new ReplayRecorder(m);const d=m.resolveKickoff();if(d.bonusActive)d.endTurn();
+  for(let i=0;i<100&&d.landingActive;i++){if(d.pending)d.resolveFailure('decline');else d.awardTouchback(d.touchbackOptions()[0]);}
+  const f=recorder.frames().find(f=>f.operation==='turn-clock-committed');assert.ok(f);assert.equal(f.state.phase,'turn');assert.deepEqual(f.state.turns,m.turns);seen.add(k.sum);
+ }
+ assert.equal(seen.size,11);
 });
