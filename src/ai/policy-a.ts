@@ -54,7 +54,7 @@ export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
   if(!v.used.includes('foul')&&p.status==='standing'&&v.ball.kind!=='held'||!v.used.includes('foul')&&p.status==='standing'&&v.ball.kind==='held'&&v.ball.player!==p.id){
    for(const q of v.players){if(q.side===p.side||q.cell===null||!['prone','stunned'].includes(q.status)||!neighbors(p.cell!).includes(q.cell)||!budget.take())continue;
     const assist=(side:Side,at:number,exclude:number)=>v.players.filter(x=>x.id!==exclude&&x.side===side&&x.status==='standing'&&x.cell!==null&&neighbors(at).includes(x.cell)&&zones(v,side===0?1:0,x.cell)===0).length;
-    const mod=assist(p.side,q.cell,p.id)-assist(q.side,p.cell,q.id);let broken=0,caught=0;
+    const mod=assist(p.side,q.cell,p.id)-assist(q.side,p.cell!,q.id);let broken=0,caught=0;
     for(let x=1;x<=6;x++)for(let y=1;y<=6;y++){const hit=x+y+mod>q.player.profile.av;broken+=Number(hit);caught+=x===y?1:hit?1/6:0;}
     options.push({kind:'foul',player:p.id,target:q.id,value:24*broken/36-60*caught/36});
    }
