@@ -1,0 +1,81 @@
+---
+title: Architecture des portraits composites BB
+status: proposed
+updated: 2026-11-30
+scope: spike portraits et contrat réutilisable
+---
+# Architecture des portraits composites — V1
+Paradigme : composition SVG déclarative, catalogue de ressources et palettes sémantiques. Aucun moteur 3D, IA embarquée ou dépendance lourde. Les chemins ci-dessous constituent le seed d'organisation, pas une architecture globale du jeu.
+## Invariants
+### AD-1 — Format [ADOPTED]
+Binds: Sally, Amelia, Murat.
+Prevents: incompatibilité graphique.
+Rule: SVG natif, width/height 512, viewBox="0 0 512 512", transparence, vue strictement frontale, comics américain, contours et ombres en aplats. Un gabarit fixe par couple espèce/genre, avec repères versionnés. Genres male/female pour toutes les espèces. Les deux gabarits humains ouvrent le spike.
+### AD-2 — Organisation et mutualisation
+Binds: production et chargement.
+Prevents: duplication et chemins dispersés.
+Rule: source unique assets/portraits/. Catalogue JSON indexant des identifiants stables; compatibilités explicites par template ID et version. Priorité de réutilisation universel, famille, espèce, genre; union des candidats compatibles, aucune substitution implicite. Ne pas copier un composant commun. Les ressources d'une famille ne sont pas automatiquement compatibles. Identifiants indépendants de la langue UI.
+### AD-3 — Nomenclature
+Binds: tous les fichiers SVG.
+Prevents: collisions.
+Rule: minuscules ASCII, tirets, <scope>-<slot>-<NNNN>.svg; scope = shared, identifiant famille, espèce ou espèce-genre. ID logique global identique au basename sans extension; numéros immuables par scope/slot; pas de couleur, de nom d'équipe ni de suffixe final-v2. Version de ressource dans catalogue; conserver révisions incompatibles dans catalogues versionnés et répertoires de révision si nécessaire. Les composants hair-back/hair-front d'une coiffure sont liés par un groupe de variantes.
+### AD-4 — Couleurs [ADOPTED]
+Binds: SVG, équipe, rendu.
+Prevents: duplication par couleur et portraits obsolètes.
+Rule: équipe propriétaire de primary et secondary (#RRGGBB). Le rendu reçoit ces couleurs à partir de l'équipe courante; aucune copie dans l'ADN. Zones d'équipement et ornements sportifs utilisent --team-primary, --team-secondary et leurs variantes -shadow/-highlight dérivées par un algorithme central versionné. Bijoux personnels, métal et tatouages personnels restent indépendants. Sans équipe, palette neutre. Un transfert/changement de palette invalide le cache, pas l'identité. Le contraste ne doit pas interdire arbitrairement des couleurs; contour/encrage garantit la lisibilité et peut être testé.
+### AD-5 — Carnations [ADOPTED]
+Binds: palettes et génération.
+Prevents: fichiers dupliqués et stéréotypes.
+Rule: palette par espèce, identifiant de carnation indépendant du genre, des origines, des traits et des cheveux. Humains: large gamme de carnations claires, intermédiaires, mates et foncées, avec sous-tons neutres, chauds, froids/olive; couvrir les diversités évoquées (Europe, Afrique du Nord, Afrique, Asie, Inde), sans assignation automatique origine-couleur. Non-humains: deux ou trois luminosités par famille chromatique au démarrage (ex. orc olive clair/moyen/foncé), extensibles selon espèce. Valeurs proposées à valider par Sally. Chaque palette donne skin-base, skin-shadow, skin-highlight; ombres et reflets testés. Pas de recoloration globale du SVG.
+### AD-6 — Contrat de composition
+Binds: moteur et graphistes.
+Prevents: raccords, occultation, collisions SVG.
+Rule: repères fixes crâne, ligne des yeux, nez, bouche, oreilles, mâchoire, cou, épaules; calques en coordonnées absolues sans redimensionnement ad hoc. Ordre canonique: background, hair-back, neck, ears, face-base, eyes, eyebrows, nose, mouth, markings, facial-hair, hair-front, equipment, accessories; equipment arrière éventuel distinct avant neck; équipement/ornement occultant découpé en slots front/back si nécessaire. Les masques de visibilité sont déclarés dans catalogue. SVG assemblé inline ou via un document SVG autonome contenant les variables; les CSS de la page ne traversent pas un img externe. Nettoyer les SVG, interdire scripts, événements, liens externes et foreignObject; préfixer IDs internes par instance, réécrire références locales. Renderer unique.
+### AD-7 — Identité et catalogue
+Binds: recrutement, sauvegarde, rendu.
+Prevents: identité changeante.
+Rule: ADN conserve schemaVersion, catalogVersion, speciesId, gender, templateId/version, skinPaletteId, hairPaletteId, irisPaletteId, sélection d'IDs de composants. Génération seedée optionnelle; la sélection effective persistée est la vérité. Les cicatrices acquises sont des événements/état visuel distincts; tenue et couleurs d'équipe sont contexte de rendu. Cache dérivé, clé incluant ADN, état visuel, versions, tenue et palette équipe. Les portraits générés ne sont pas committés dans les ressources source. Versionner le catalogue, ne jamais réutiliser un ID. Fallback explicite pour ressource manquante, sans changer l'ADN silencieusement.
+### AD-8 — Contrôles
+Binds: livraison.
+Prevents: ressources orphelines et incompatibilités.
+Rule: validateur automatisé des chemins/IDs/slots/viewBox, compatibilités, palettes, références, SVG sûr et ordre des couches; test de rendu masculin/féminin avec mêmes composants autorisés, test de changement d'équipe, déterminisme, absence de clipping et contrôle visuel Sally. Aucun résultat de test revendiqué à ce stade.
+## Seed de rangement
+```text
+assets/
+  portraits/
+    catalog/          # manifest.json et index versionnés
+    schemas/
+    palettes/         # hair.json, iris.json, materials.json, neutral-team.json
+    shared/           # backgrounds, eyes, eyebrows, noses, mouths, hair/{back,front}, facial-hair, markings/{scars,tattoos,warpaint,aging}, accessories/{earrings,headbands,piercings,jewelry}, equipment/{armor,helmets,jerseys}
+    families/<family-id>/<category>/
+    species/<species-id>/
+      species.json
+      palettes.json
+      shared/<category>/
+      male/template.json
+      male/base/
+      male/parts/<category>/
+      female/template.json
+      female/base/
+      female/parts/<category>/
+  teams/
+  stadiums/
+  competitions/
+  trophies/
+  items/
+  environments/
+  ui/
+src/                 # futur module portraits, emplacement final selon application
+tests/
+scripts/
+```
+Familles candidates: humanoid, greenskin, rodent, reptilian, beast, skeletal. Espèces candidates: human, elf, orc, dwarf, skaven, goblin; extensible, pas un roster validé. Ne créer les dossiers que lorsque leur contenu existe. Les assets de référence non exploitables restent hors catalogue runtime, dans docs/references/portraits/ si droits et nécessité établis. Les livrables et preuves restent dans _bmad-output.
+## Métadonnées minimales (exemple non implémenté)
+```json
+{"id":"shared-headband-0001","slot":"accessories","path":"shared/accessories/headbands/shared-headband-0001.svg","revision":1,"compatibleTemplates":["human-male-v1","human-female-v1"],"colorRoles":["team-primary","team-secondary"]}
+```
+Les chemins du catalogue sont relatifs à assets/portraits. Une variante de palette n'est pas un SVG.
+## Deferred
+Stack applicative et chemin de publication runtime selon architecture globale; formats exacts de schémas et tailles cache; palettes HEX définitives; familles et roster final; production graphique et tests. Pas de décision de gameplay ni mutation Jira.
+## Statut de revue
+Lecture GitHub du dépôt main et des instructions BMAD effectuée. L'arborescence main consultée ne contient pas les fichiers applicatifs du spike match; alignement avec une autre branche à vérifier avant implémentation. Choix de l'arborescence et des noms délégué à Winston, soumis à revue PR. Revue manuelle de cohérence uniquement, scripts uv et gate indépendant non exécutés. Aucun rendu ni test automatisé effectué.
