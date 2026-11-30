@@ -10,7 +10,18 @@ const step=(p,message)=>console.log('[BB] '+p+'% - '+message);
 const run=(args,quiet=false)=>spawnSync(process.execPath,args,{cwd:root,stdio:quiet?'pipe':'inherit',windowsHide:true});
 const valid=()=>run(['scripts/bb-lab-check-build.mjs'],true).status===0;
 const required=JSON.parse(readFileSync('package.json','utf8')).devDependencies.typescript;
-function compiler(){for(const candidate of [process.env.BB_TYPESCRIPT_PATH,join(root,'node_modules','typescript','bin','tsc')].filter(Boolean)){try{const p=resolve(candidate),version=JSON.parse(readFileSync(resolve(p,'../../package.json'),'utf8')).version;if(existsSync(p)&&version===required)return p;}catch{}}try{const p=require.resolve('typescript/bin/tsc');if(require('typescript/package.json').version===required)return p;}catch{}return null;}
+// CardForge uses 5.7.3; its compiler is a supported offline fallback, tested separately in CI.
+const compatible=new Set([required,'5.7.3']);
+function compiler(){
+ const candidates=[process.env.BB_TYPESCRIPT_PATH,join(root,'node_modules','typescript','bin','tsc'),join(root,'..','CardForge','node_modules','typescript','bin','tsc'),join(root,'..','cardforge','node_modules','typescript','bin','tsc')];
+ try{candidates.push(require.resolve('typescript/bin/tsc'));}catch{}
+ for(const candidate of candidates.filter(Boolean)){
+  try{const p=resolve(candidate),version=JSON.parse(readFileSync(resolve(p,'../../package.json'),'utf8')).version;
+   if(existsSync(p)&&compatible.has(version)){const probe=run([p,'--version'],true);if(probe.status===0&&probe.stdout.toString().trim()==='Version '+version)return {path:p,version};}
+  }catch{}
+ }
+ return null;
+}
 function npmOffline(){const args=['install','--offline','--ignore-scripts','--no-audit','--no-fund','--no-package-lock','--save=false'];return process.platform==='win32'?spawnSync('cmd.exe',['/d','/s','/c','npm '+args.join(' ')],{cwd:root,stdio:'inherit',windowsHide:true}):spawnSync('npm',args,{cwd:root,stdio:'inherit'});}
 try{
  step(5,'Vérification du build existant');
@@ -19,12 +30,12 @@ try{
   step(15,'Sources modifiées : compilation locale nécessaire');
   let tsc=compiler();
   if(!tsc){step(25,'Recherche de TypeScript '+required+' dans le cache npm local');npmOffline();tsc=compiler();}
-  if(!tsc)throw Error('TypeScript '+required+' absent du cache local. Récupérer la publication précompilée GitHub ou utiliser BB_TYPESCRIPT_PATH vers un compilateur local de même version. Aucun téléchargement réseau automatique.');
-  step(35,'Compilation TypeScript locale');
+  if(!tsc)throw Error('TypeScript '+required+' absent du cache local. Récupérer la publication précompilée GitHub ou utiliser BB_TYPESCRIPT_PATH vers un compilateur local 5.8.3 ou 5.7.3. Aucun téléchargement réseau automatique.');
+  step(35,'Compilation TypeScript locale '+tsc.version+' ('+tsc.path+')');
   const temp=mkdtempSync(join(root,'.bb-build-')),out=join(temp,'compiled'),backup=join(temp,'previous'),offlineBackup=join(temp,'offline-assets.js');
   let moved=false,installed=false,hadOffline=existsSync('lab/offline-assets.js');
   try{
-   if(run([tsc,'-p','tsconfig.json','--outDir',out,'--noEmitOnError']).status!==0)throw Error('Compilation échouée : consulter les erreurs TypeScript ci-dessus.');
+   if(run([tsc.path,'-p','tsconfig.json','--outDir',out,'--noEmitOnError']).status!==0)throw Error('Compilation échouée : consulter les erreurs TypeScript ci-dessus.');
    if(hadOffline)cpSync('lab/offline-assets.js',offlineBackup);
    if(existsSync('dist')){renameSync('dist',backup);moved=true;}
    renameSync(out,'dist');installed=true;
