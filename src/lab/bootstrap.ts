@@ -7,9 +7,9 @@ export type Interval={method:typeof BOOTSTRAP_VERSION;replicates:number;blocks:n
 export function blockInterval(means:readonly number[],seed:number):Interval|null{
  if(means.some(n=>!Number.isFinite(n)))throw Error('Moyenne de bloc invalide');
  if(means.length<MIN_BOOTSTRAP_BLOCKS)return null;
- // Independent uint32 LCG with rejection for unbiased index selection.
+ // Independent mixed counter generator; rejection avoids modulo bias.
  let state=seed>>>0;
- const next=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state;};
+ const next=()=>{state=(state+0x9e3779b9)>>>0;let x=state;x=Math.imul(x^(x>>>16),0x21f0aaad);x=Math.imul(x^(x>>>15),0x735a2d97);return (x^(x>>>15))>>>0;};
  const limit=Math.floor(0x100000000/means.length)*means.length;
  const index=()=>{let n=next();while(n>=limit)n=next();return n%means.length;};
  const samples:number[]=[];
