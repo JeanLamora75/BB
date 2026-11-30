@@ -41,7 +41,7 @@ export type ReplayEnvelope={
  schema:'bb-replay-v1';eventVersion:1;coverage:'command-boundaries'|'observed-transitions';
  metadata:{teams:readonly [Team,Team];levels:readonly [Level,Level];seed:number;firstReceiver:Side;config:typeof AI_CONFIG};
  j0:{score:readonly number[];statistics:MatchDiagnostic['statistics']};
- j1:readonly Event[];j2:{events:readonly Event[];frames:readonly ReplayFrame[]};
+ j1:readonly Event[];j2:{events:readonly Event[];frames:readonly ReplayFrame[];deltas?:readonly ReplayDelta[]};
  j3:readonly MatchTurnDiagnostic[];
 };
 const significant=new Set(['match-start','half-start','kickoff-draw','touchdown','turnover','injury','crowd-injury','foul-injury','kickoff-injury','ejection','empty-setup','match-end']);
@@ -49,12 +49,13 @@ export function makeReplay(teams:readonly [Team,Team],levels:readonly [Level,Lev
  result:Omit<MatchDiagnostic,'replay'>,frames:readonly ReplayFrame[]):ReplayEnvelope{
  return clone({schema:'bb-replay-v1',eventVersion:1,coverage:'observed-transitions',
  metadata:{teams,levels,seed,firstReceiver,config:AI_CONFIG},j0:{score:result.score,statistics:result.statistics},
- j1:result.events.filter(e=>significant.has(e.type)),j2:{events:result.events,frames},j3:result.aiDiagnostics});
+ j1:result.events.filter(e=>significant.has(e.type)),j2:{events:result.events,frames,deltas:replayDeltas(frames)},j3:result.aiDiagnostics});
 }
 /** Independent playback of recorded observations, not a rules re-simulation. */
 export function replayAt(replay:ReplayEnvelope,index:number):ReplayState{
  if(replay.schema!=='bb-replay-v1'||replay.eventVersion!==1||!['command-boundaries','observed-transitions'].includes(replay.coverage))throw new Error('Replay incompatible');
  const {events,frames}=replay.j2;
+ if(replay.coverage==='observed-transitions'){if(!replay.j2.deltas)throw new Error('Transitions absentes');const reconstructed=reconstructReplay(replay.j2.deltas);if(JSON.stringify(reconstructed)!==JSON.stringify(frames))throw new Error('Transitions incohérentes');}
  if(!events.every((e,i)=>e.seq===i&&e.version===1))throw new Error('Journal non contigu');
  if(!frames.length||frames[0]!.operation!=='match-start'||frames.at(-1)!.operation!=='match-end')throw new Error('Replay incomplet');
  let last=0;
@@ -67,6 +68,28 @@ export function replayAt(replay:ReplayEnvelope,index:number):ReplayState{
  if(last!==events.length||end.state.phase!=='finished'||end.state.score.some((n,i)=>n!==replay.j0.score[i]))throw new Error('Fin de replay incohérente');
  if(!Number.isInteger(index)||index<0||index>=frames.length)throw new RangeError('Index replay invalide');
  return clone(frames[index]!.state);
+}
+/** Ordered field-level replacements, independent of the rules engine.
+ * A frame is an observation, not an inferred regulatory outcome. */
+export type ReplayDelta={index:number;eventCount:number;operation:string;changes:Partial<ReplayState>};
+export function replayDeltas(frames:readonly ReplayFrame[]):readonly ReplayDelta[]{
+ let previous:ReplayState|null=null;
+ return frames.map(f=>{
+  const changes:Partial<ReplayState>={};
+  for(const key of Object.keys(f.state) as (keyof ReplayState)[]){
+   if(previous===null||JSON.stringify(previous[key])!==JSON.stringify(f.state[key]))Object.assign(changes,{[key]:clone(f.state[key])});
+  }
+  previous=f.state;return {index:f.index,eventCount:f.eventCount,operation:f.operation,changes};
+ });
+}
+export function reconstructReplay(deltas:readonly ReplayDelta[]):readonly ReplayFrame[]{
+ let state:Partial<ReplayState>={},last=0;
+ return deltas.map((d,i)=>{
+  if(d.index!==i||!Number.isInteger(d.eventCount)||d.eventCount<last)throw new Error('Transition replay invalide');
+  state={...state,...clone(d.changes)};last=d.eventCount;
+  for(const key of ['half','phase','score','turns','receiver','weather','rerolls','bribes','drive'] as const)if(!(key in state))throw new Error('État initial incomplet');
+  return {index:i,eventCount:last,operation:d.operation,state:clone(state) as ReplayState};
+ });
 }
 export function narrateEvent(e:Event):string|null{
  const d=e.data;
