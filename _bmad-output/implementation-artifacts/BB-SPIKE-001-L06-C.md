@@ -1,0 +1,14 @@
+# BB-SPIKE-001 — L06-C Diagnostics IA
+30/11/2026, étude de faisabilité uniquement. Branche study/bb-spike-001, sans uv, sans Jira, sans fusion main.
+## Contrat
+Winston/Amelia : diagnoseTurn dans src/ai/search.ts observe les résultats de search et utilise le même exécuteur playTurn. Pas de changement de politique, budget, RNG ni pondération. A/B/C : profondeur 1/2/3, largeur 1/4/8, plafond 250/1000/3000 unités par tour. Une expansion désigne une unité du budget existant, pas un état unique ni un temps CPU.
+TurnDiagnostic contient niveau, équipe, bonus, budget initial/final, expansions, profondeur maximale atteinte, projections, décisions sélectionnées (acteur, cible, destination), valeur de recherche et séquence hypothétique (types de décisions), actions engagées, fin, cause et erreur. La première décision est sélectionnée pour exécution, pas nécessairement réussie ; les autres sont hypothétiques. L'épuisement du budget est distinct d'un arrêt sélectionné avec budget déjà nul (budgetStops). Ne pas déduire que toute fin de tour avec budget épuisé est due uniquement au budget. Les décisions de résolution des dés, poussées, interceptions et engagements ne sont pas toutes détaillées individuellement par ce diagnostic.
+simulateMatch retourne aiDiagnostics par tour avec demi-match, étape et compteurs TurnClock. MatchDiagnosticError préserve les diagnostics déjà collectés, la phase et l'étape lors des erreurs dans la boucle de match ; la construction initiale de session reste hors de cette enveloppe. En cas d'exception de tour, actions peut être null, pas de faux succès. Aucun chronométrage dans les données déterministes ; pas de qualification de performance.
+## Preuves Murat
+- E129 (351bbca99ea5cd0e72d1107120ca74a402d21118) : 228/228, 0 FAIL, 0 SKIP, base L06-B.
+- E134/E135 (c65c1fa2be4db510c89ff6f548b9e1bd1bada2cd) : 231/232, échec Drive actif sur checkpoint ; scénario incorrect, pas une preuve de divergence RNG.
+- E137 (348a97e4f2b8683172bf17263908649be82aa7ce) : 232/232, 0 FAIL, 0 SKIP ; logs job 141728580529 lus. https://github.com/JeanLamora75/BB/actions/runs/46383669955. Le test ferme désormais les deux drives par callback identique avant comparaison ; aucune suppression du contrôle RNG.
+- E138/E139 : succès du code de contextualisation des exceptions hors tour (bb40777ddc2f825d4c1513a6a1cca71a02767eba).
+- Cinquième test ajouté (923a05ca586ba576922f33e284f0766495cd60b1) : niveau invalide et convention effectif vide ; CI E140/E141 à vérifier avant clôture.
+## Réserves
+John/Mary : aucune modification réglementaire. Équivalence sur fixtures A/B/C et répétition de match A/A, pas campagne ni preuve de qualité tactique. Les unités de recherche sont hétérogènes, pas de mesure mobile. G0–G4 restent réservés et G5–G7 non exécutés. L06-D : enveloppe et replay indépendant, pas de reconstitution fictive des transitions manquantes.
