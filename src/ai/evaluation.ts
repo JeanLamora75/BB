@@ -1,7 +1,7 @@
 import {coords,neighbors} from '../index.js';
 import {zones,type TacticalView,type Path} from './paths.js';
-export const EVALUATION_VERSION='tactical-v1';
-export const WEIGHTS=Object.freeze({touchdown:1000,recovery:65,progress:6,protection:5,pressure:7,approach:3,standing:8,turnover:90,movement:.25});
+export const EVALUATION_VERSION='tactical-v2';
+export const WEIGHTS=Object.freeze({touchdown:1000,recovery:180,progress:6,protection:5,pressure:7,approach:3,standing:8,turnover:90,movement:.25});
 const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,v]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-v));};
 const advance=(at:number,attackX:number)=>Math.abs(coords(at)[0]-attackX);
 export type Evaluation={touchdown:number;recovery:number;progress:number;protection:number;pressure:number;approach:number;standing:number;risk:number;movement:number;total:number};
@@ -15,7 +15,8 @@ export function evaluatePath(v:TacticalView,p:Path):Evaluation{
  const w=WEIGHTS;
  const touchdown=p.hasBall&&coords(to)[0]===v.attackX?w.touchdown:0;
  const recovery=p.hasBall&&!carrier&&v.ball.kind==='loose'?w.recovery:0;
- const progress=p.hasBall?(advance(from,v.attackX)-advance(to,v.attackX))*w.progress:0;
+ const progressOrigin=!carrier&&v.ball.kind==='loose'?v.ball.cell:from;
+ const progress=p.hasBall?(advance(progressOrigin,v.attackX)-advance(to,v.attackX))*w.progress:0;
  const support=(at:number)=>v.players.filter(q=>q.id!==unit.id&&q.side===v.side&&q.status==='standing'&&q.cell!==null&&neighbors(at).includes(q.cell)).length;
  let protection=0,pressure=0,approach=0;
  if(p.hasBall)protection=(support(to)-support(from)-zones(v,enemy,to)+zones(v,enemy,from))*w.protection;
