@@ -29,6 +29,7 @@ export class MatchSession {
    const w1=this.#rng.die(6),w2=this.#rng.die(6);this.#weather=weather(w1+w2);this.#log.append('weather-roll',{die1:w1,die2:w2});
    this.#log.append('match-start',{crowd0:crowd[0],crowd1:crowd[1],weather:this.#weather});
  }
+ get clockPhase(){return this.#clock.phase;}
  get phase(){return this.#kick?'kick-event':this.#drive?.bonusActive?'bonus':this.#drive?.landingActive?'landing':this.#clock.phase;} get half(){return this.#clock.half;}
  get score(){return this.#clock.score;} get turns(){return this.#clock.turns;}
  get receiver(){return this.#clock.receiver;}get weather(){return this.#drive?this.#drive.weather:this.#weather;}get fame(){return [...this.#fame];}
