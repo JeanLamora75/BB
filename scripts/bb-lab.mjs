@@ -39,7 +39,7 @@ try{
   if(result){
    const ex=exportMatch(result);validateReplay(result.replay);
    await write(dir,'archive.json',ex.json);
-   for(const [file,data] of [['players.csv',ex.playersCsv],['teams.csv',ex.teamsCsv],['ai.csv',ex.aiCsv],['events.csv',ex.eventsCsv]])await write(dir,file,data);
+   for(const [file,data] of [['players.csv',ex.playersCsv],['teams.csv',ex.teamsCsv],['ai.csv',ex.aiCsv],['events.csv',ex.eventsCsv],['tactical.json',ex.tacticalJson]])await write(dir,file,data);
    const fingerprints=await matchFingerprints(result);await write(dir,'fingerprints.json',canonicalJson(fingerprints));
    console.log(JSON.stringify({status:'success',qualification:'experimental',score:result.score,combined:fingerprints.combined,output:dir}));
   }

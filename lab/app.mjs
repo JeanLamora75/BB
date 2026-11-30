@@ -46,9 +46,9 @@ $('cancel').onclick=()=>{
 function finish(manifest,result,ex,fingerprints,timing,received){
   const renderStart=performance.now();
   replay=result.replay;$('final-score').textContent='Score final : '+result.score.join(' – ')+' · Graine '+manifest.config.seed;
-  showStats($('stats'),result,ex.archive.individual);showAI($('diagnostics'),result.aiDiagnostics);
+  showStats($('stats'),result,ex.archive.individual,ex.archive.tactical);showAI($('diagnostics'),result.aiDiagnostics);
   $('exports').replaceChildren();
-  for(const [name,data,type] of [['manifest.json',canonicalJson(manifest)],['archive.json',ex.json],['fingerprints.json',canonicalJson(fingerprints)],['players.csv',ex.playersCsv,'text/csv'],['teams.csv',ex.teamsCsv,'text/csv'],['ai.csv',ex.aiCsv,'text/csv'],['events.csv',ex.eventsCsv,'text/csv']]){const b=element('button',name);b.onclick=()=>download(name,data,type);$('exports').append(b);}
+  for(const [name,data,type] of [['manifest.json',canonicalJson(manifest)],['archive.json',ex.json],['tactical.json',ex.tacticalJson],['fingerprints.json',canonicalJson(fingerprints)],['players.csv',ex.playersCsv,'text/csv'],['teams.csv',ex.teamsCsv,'text/csv'],['ai.csv',ex.aiCsv,'text/csv'],['events.csv',ex.eventsCsv,'text/csv']]){const b=element('button',name);b.onclick=()=>download(name,data,type);$('exports').append(b);}
   $('frame').max=String(replay.j2.frames.length-1);$('results').hidden=false;render(0);$('status').textContent='Simulation terminée — '+replay.j2.frames.length+' états observés.';
  const domMs=performance.now()-renderStart;
  const measurement={schema:'bb-match-ui-timing-v1',config:manifest.config,fingerprint:fingerprints.combined,simulationMs:timing.simulationMs,workerMs:timing.workerMs,fullMessageLatencyMs:Math.max(0,received-timing.sentAt),initialDomMs:domMs,frameOpportunityMs:null,qualification:'diagnostic-only'};

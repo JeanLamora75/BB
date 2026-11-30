@@ -7,11 +7,20 @@ export function table(target,columns,rows){
  for(const [name] of columns){const th=make('th',name);th.scope='col';tr.append(th);}head.append(tr);t.append(head);const body=make('tbody');
  for(const row of rows){const tr=make('tr');for(const [,key] of columns)tr.append(make('td',value(typeof key==='function'?key(row):row[key])));body.append(tr);}t.append(body);wrapper.append(t);target.append(wrapper);
 }
-export function showStats(target,result,individual){
+export function showStats(target,result,individual,tactical){
  target.replaceChildren(make('h4','Équipes'));
  table(target,[['Indicateur','name'],...result.replay.metadata.teams.map((t,i)=>[t.name,r=>r.values[i]])],[['Score','score'],['Touchdowns','touchdowns'],['Actions','actions'],['Ramassages','pickups'],['Passes complétées','completedPasses'],['Interceptions','interceptions'],['Blocages','blocks'],['Turnovers','turnovers'],['KO subis','koSuffered'],['Blessures subies','injuriesSuffered'],['Relances collectives','teamRerolls'],['Possession au début du tour','possessionTurnStarts']].map(([name,key])=>({name,values:result.statistics.teams.map(t=>t[key])})));
  target.append(make('h4','Joueurs — XP événementiels hors MVP'));
  table(target,[['Joueur','rosterId'],['Actions','actions'],['TD','touchdowns'],['Passes','completedPasses'],['INT','interceptions'],['Sorties créditées','casualtiesCredited'],['XP','eventStarPlayerPoints']],individual.players);
+ if(tactical){
+ target.append(make('h4','Participation et progression par joueur'));
+ table(target,[['Joueur','id'],['Équipe',p=>p.side+1],['Terrain M1/M2','fieldHalves'],['Actions M1/M2','actions'],['Inactif sur terrain M1/M2','inactiveHalves'],['Déplacements M1/M2','moves'],['Déplacements porteur M1/M2','carrierMoves'],['Progression porteur M1/M2','carrierProgress'],['Distance minimale en-but','closestToGoal']],tactical.players);
+ target.append(make('h4','Possession et récupération par mi-temps'));
+ table(target,[['Mi-temps','half'],['Tentatives','pickupAttempts'],['Relances','pickupRerolls'],['Ramassages','pickups'],['Réceptions','catches'],['Touchbacks','touchbacks'],['Premier ramassage','firstPickup'],['Première possession observée','firstPossession'],['Possession aux débuts de tours','turnStarts'],['Sans possession','looseTurnStarts'],['Inconnu','unknownTurnStarts']],tactical.halves);
+ target.append(make('h4','Raisons de fin de tour'));
+ table(target,[['Mi-temps','half'],['Équipe',r=>r.side+1],['Tour','turn'],['Bonus','bonus'],['Actions','actions'],['Fin',r=>label(r.reason)],['Budget épuisé','budgetExhausted'],['Dernière décision','finalDecision'],['Secours','fallbackExpanded']],tactical.turnEnds);
+ target.append(make('p',tactical.limitations.join(' ')));
+ }
  const details=make('details');details.append(make('summary','Limites et données non attribuées'),make('pre',JSON.stringify({collectif:result.statistics.limitations,individuel:individual.limitations,nonAttribue:result.statistics.unassigned,nonAttribueIndividuel:individual.unassigned},null,2)));target.append(details);
 }
 export function showAI(target,diagnostics){
