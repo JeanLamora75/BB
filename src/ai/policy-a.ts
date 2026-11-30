@@ -1,10 +1,11 @@
 import {fallback,FALLBACK_CONFIG,type FallbackReport} from './fallback.js';
 import {coords,neighbors,SKILLS,type Side} from '../index.js';
 import type {Drive} from '../match/drive.js';
-import {blockPlan,blockOutcome,type BlockFace} from '../match/block.js';
+import {blockOutcome} from '../match/block.js';
 import {planPush} from '../match/push.js';
 import {AI_CONFIG,SearchBudget,eligible,findPaths,type TacticalView,type Path,type MatchContext} from './paths.js';
 import {offensiveUrgency,skillChance,carrierSafety} from './offense.js';
+import {expectedBlock,faceValue} from './block-evaluation.js';
 import {evaluatePath,WEIGHTS} from './evaluation.js';
 import {catchThreshold} from '../match/ball.js';
 import {historicalPassRange,passThreshold,interceptionCandidates,interceptionThreshold,HISTORICAL_PASS_CHART} from '../match/pass.js';
@@ -12,18 +13,6 @@ import {movementCheck} from '../match/rules.js';
 import {zones} from './paths.js';
 export type Decision={kind:'move';path:Path;value:number}|{kind:'block';player:number;target:number;value:number}|{kind:'blitz';path:Path;target:number;value:number}|{kind:'pass'|'handoff'|'foul';player:number;target:number;value:number}|{kind:'end';value:0};
 const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,v]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-v));};
-const FACE:readonly BlockFace[]=[0,1,2,2,3,4];
-const blockPlayers=(v:TacticalView)=>v.players.map(p=>({id:p.id,side:p.side,cell:p.cell,standing:p.status==='standing',tackle:p.status==='standing',strength:p.player.profile.st,skills:p.player.profile.skills}));
-function faceValue(v:TacticalView,a:number,b:number,f:BlockFace):number{
- const p=v.players.find(q=>q.id===a)!,q=v.players.find(q=>q.id===b)!;
- const o=blockOutcome(f,p.player.profile.skills,q.player.profile.skills);
- return (o.defenderDown?18+(v.ball.kind==='held'&&v.ball.player===b?65:0):0)+(o.push?3:0)-(o.attackerDown?90+(v.ball.kind==='held'&&v.ball.player===a?65:0):0);
-}
-function expectedBlock(v:TacticalView,a:number,b:number):number{
- const plan=blockPlan(blockPlayers(v),a,b),values=FACE.map(f=>faceValue(v,a,b,f));let total=0,count=0;
- const visit=(left:number,current:number)=>{if(!left){total+=current;count++;return;}for(const value of values)visit(left-1,plan.chooser===v.side?Math.max(current,value):Math.min(current,value));};
- visit(plan.dice,plan.chooser===v.side?-Infinity:Infinity);return total/count;
-}
 // A uses a deterministic per-player share of the remaining turn budget.
 export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
  if(v.blocked||v.turnover||v.activation)return [{kind:'end',value:0}];
@@ -80,12 +69,14 @@ export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
    if(!unique.has(key))unique.set(key,path);
   }
   let blitzRemaining=reserve;
-  for(const path of unique.values()){const value=evaluatePath(v,path).total;options.push({kind:'move',path,value});
+  // Prioritize paths adjacent to the opposing carrier, then safer paths, before spending Blitz quota.
+  const paths=[...unique.values()].sort((a,b)=>{const target=held?.side===enemy?held.cell:null;return (target==null?0:Number(distance(b.destination,target)===1)-Number(distance(a.destination,target)===1))||b.success-a.success||a.spent-b.spent||a.destination-b.destination;});
+  for(const path of paths){const value=evaluatePath(v,path).total;options.push({kind:'move',path,value});
    if(v.used.includes('blitz')||path.hasBall&&coords(path.destination)[0]===v.attackX)continue;
    const profile=p.player.profile,limit=profile.ma+(profile.skills.includes(SKILLS.Sprint)?3:2);if(path.spent>=limit)continue;
    for(const q of v.players){if(q.side===p.side||q.status!=='standing'||q.cell===null||!neighbors(path.destination).includes(q.cell)||blitzRemaining<=0||!budget.take())continue;
     blitzRemaining--;
-    const projected:TacticalView={...v,players:v.players.map(x=>x.id===p.id?{...x,cell:path.destination,status:'standing' as const}:x)};
+    const projected:TacticalView={...v,ball:path.hasBall?{kind:'held',player:p.id}:v.ball,players:v.players.map(x=>x.id===p.id?{...x,cell:path.destination,status:'standing' as const}:x)};
     const gfi=movementCheck(profile.ag,0,0,path.spent,profile.ma,profile.skills.includes(SKILLS.Sprint),v.weather).gfi;
     const chance=gfi===null?1:prob(gfi);
     options.push({kind:'blitz',path,target:q.id,value:value+path.success*(chance*expectedBlock(projected,p.id,q.id)-(1-chance)*WEIGHTS.turnover)-.25});

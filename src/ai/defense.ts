@@ -1,7 +1,7 @@
 import {coords,cell,neighbors} from '../index.js';
 import type {TacticalView} from './paths.js';
 type Unit=TacticalView['players'][number];
-export const DEFENSE_VERSION='defense-v1';
+export const DEFENSE_VERSION='defense-v2';
 const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,w]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-w));};
 // Marginal collective control, evaluated only on the current observable board.
 export function defensiveGain(v:TacticalView,unit:Unit,carrier:Unit,to:number){
@@ -20,5 +20,7 @@ export function defensiveGain(v:TacticalView,unit:Unit,carrier:Unit,to:number){
  const covered=new Set(others.flatMap(p=>[p.cell!,...neighbors(p.cell!)]));
  const cover=(at:number)=>[at,...neighbors(at)].reduce((sum,c)=>sum+(covered.has(c)?0:lanes.get(c)??0),0);
  const approachValue=(at:number)=>Math.max(0,8-distance(at,focus))*Math.max(.5,2-marked*.5);
- return {pressure:pressureValue(to)-(standing?pressureValue(from):0),coverage:cover(to)-(standing?cover(from):0),approach:approachValue(to)-(standing?approachValue(from):0)};
+ // Retain a last line between the carrier and our end zone, rather than chase from behind.
+ const goalSide=(at:number)=>{const [x,y]=coords(at);const depth=(x-cx)*dir;return depth>=1&&depth<=6&&Math.abs(y-cy)<=3?3:0;};
+ return {pressure:pressureValue(to)-(standing?pressureValue(from):0),coverage:cover(to)+goalSide(to)-(standing?cover(from)+goalSide(from):0),approach:approachValue(to)-(standing?approachValue(from):0)};
 }
