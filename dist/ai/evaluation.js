@@ -1,6 +1,6 @@
-import { coords, neighbors } from '../index.js';
-import { zones } from './paths.js';
-export const EVALUATION_VERSION = 'tactical-v2';
+import { coords } from '../index.js';
+import { supportPosition, carrierSafety, receivingPosition } from './offense.js';
+export const EVALUATION_VERSION = 'tactical-v3';
 export const WEIGHTS = Object.freeze({ touchdown: 1000, recovery: 180, progress: 6, protection: 5, pressure: 7, approach: 3, standing: 8, turnover: 90, movement: .25 });
 const distance = (a, b) => { const [x, y] = coords(a), [u, v] = coords(b); return Math.max(Math.abs(x - u), Math.abs(y - v)); };
 const advance = (at, attackX) => Math.abs(coords(at)[0] - attackX);
@@ -18,12 +18,13 @@ export function evaluatePath(v, p) {
     const recovery = p.hasBall && !carrier && v.ball.kind === 'loose' ? w.recovery : 0;
     const progressOrigin = !carrier && v.ball.kind === 'loose' ? v.ball.cell : from;
     const progress = p.hasBall ? (advance(progressOrigin, v.attackX) - advance(to, v.attackX)) * w.progress : 0;
-    const support = (at) => v.players.filter(q => q.id !== unit.id && q.side === v.side && q.status === 'standing' && q.cell !== null && neighbors(at).includes(q.cell)).length;
-    let protection = 0, pressure = 0, approach = 0;
+    let protection = 0, receiving = 0, pressure = 0, approach = 0;
     if (p.hasBall)
-        protection = (support(to) - support(from) - zones(v, enemy, to) + zones(v, enemy, from)) * w.protection;
-    else if (ownCarrier && held?.cell != null && !carrier)
-        protection = (Number(distance(to, held.cell) === 1) - Number(unit.status === 'standing' && distance(from, held.cell) === 1)) * w.protection;
+        protection = carrierSafety(v, unit, to) - carrierSafety(v, unit, from);
+    else if (ownCarrier && held?.cell != null && !carrier) {
+        protection = supportPosition(v, held, to) - (unit.status === 'standing' ? supportPosition(v, held, from) : 0);
+        receiving = receivingPosition(v, unit, held, to) - (unit.status === 'standing' ? receivingPosition(v, unit, held, from) : 0);
+    }
     if (held?.side === enemy && held.cell !== null) {
         pressure = (Number(distance(to, held.cell) === 1) - Number(unit.status === 'standing' && distance(from, held.cell) === 1)) * w.pressure;
         approach = (distance(from, held.cell) - distance(to, held.cell)) * w.approach;
@@ -32,8 +33,8 @@ export function evaluatePath(v, p) {
         approach = (distance(from, v.ball.cell) - distance(to, v.ball.cell)) * w.approach;
     const standing = unit.status === 'prone' && p.steps.some(s => s.kind === 'stand') ? w.standing : 0;
     const risk = (1 - p.success) * w.turnover, movement = Math.max(0, p.spent - (v.activation ? unit.spent : 0)) * w.movement;
-    const total = p.success * (touchdown + recovery + progress + protection + pressure + approach + standing) - risk - movement;
-    return { touchdown, recovery, progress, protection, pressure, approach, standing, risk, movement, total };
+    const total = p.success * (touchdown + recovery + progress + protection + receiving + pressure + approach + standing) - risk - movement;
+    return { touchdown, recovery, progress, protection, receiving, pressure, approach, standing, risk, movement, total };
 }
 export function rankPaths(v, paths) {
     return paths.map(path => ({ path, evaluation: evaluatePath(v, path) })).sort((a, b) => b.evaluation.total - a.evaluation.total || b.path.success - a.path.success || a.path.spent - b.path.spent || a.path.player - b.path.player || a.path.destination - b.path.destination);
