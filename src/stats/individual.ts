@@ -37,7 +37,6 @@ const LIMITATIONS=Object.freeze([
   'Relances de blocage : block-reroll ne porte pas le joueur et reste non attribuée.'
 ]);
 function idOf(v:unknown):number|null {return typeof v==='number'&&Number.isInteger(v)&&v>=0&&v<32?v:null;}
-function sideOf(id:number):Side {return id<16?0:1;}
 export function individualStats(events:readonly Event[],teams:readonly [Team,Team]):IndividualReport {
   const out=new Map<number,{
     id:number;side:Side;rosterId:string;actions:number;byAction:Record<string,number>;
