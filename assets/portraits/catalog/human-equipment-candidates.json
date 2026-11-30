@@ -1,0 +1,927 @@
+{
+  "schemaVersion": 1,
+  "status": "candidate",
+  "positionMapping": {
+    "status": "pending",
+    "entries": {}
+  },
+  "profiles": [
+    {
+      "id": "light",
+      "armorVariants": [
+        {
+          "id": "armor-design-1",
+          "byTemplate": {
+            "human-male-v2": "human-male-armor-0001",
+            "human-female-v2": "human-female-armor-0001"
+          }
+        },
+        {
+          "id": "armor-design-2",
+          "byTemplate": {
+            "human-male-v2": "human-male-armor-0002",
+            "human-female-v2": "human-female-armor-0002"
+          }
+        }
+      ],
+      "defaultArmorVariantId": "armor-design-1",
+      "helmetId": "human-helmet-0001"
+    },
+    {
+      "id": "medium",
+      "armorVariants": [
+        {
+          "id": "armor-design-3",
+          "byTemplate": {
+            "human-male-v2": "human-male-armor-0003",
+            "human-female-v2": "human-female-armor-0003"
+          }
+        },
+        {
+          "id": "armor-design-4",
+          "byTemplate": {
+            "human-male-v2": "human-male-armor-0004",
+            "human-female-v2": "human-female-armor-0004"
+          }
+        }
+      ],
+      "defaultArmorVariantId": "armor-design-3",
+      "helmetId": "human-helmet-0002"
+    },
+    {
+      "id": "heavy",
+      "armorVariants": [
+        {
+          "id": "armor-design-5",
+          "byTemplate": {
+            "human-male-v2": "human-male-armor-0005",
+            "human-female-v2": "human-female-armor-0005"
+          }
+        },
+        {
+          "id": "armor-design-6",
+          "byTemplate": {
+            "human-male-v2": "human-male-armor-0006",
+            "human-female-v2": "human-female-armor-0006"
+          }
+        }
+      ],
+      "defaultArmorVariantId": "armor-design-5",
+      "helmetId": "human-helmet-0003"
+    }
+  ],
+  "components": [
+    {
+      "id": "human-male-armor-0001",
+      "slot": "equipment",
+      "path": "species/human/male/parts/equipment/armor/human-male-armor-0001.svg",
+      "labelFr": "Maillot renforcé",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2"
+      ],
+      "requiredAnchors": [
+        "neck-image-left",
+        "neck-image-right",
+        "shoulder-image-left",
+        "shoulder-image-right",
+        "collar-center",
+        "chest-center"
+      ],
+      "colorRoles": [
+        "team-primary",
+        "ink",
+        "team-secondary"
+      ],
+      "equipmentKind": "armor",
+      "profile": "light"
+    },
+    {
+      "id": "human-female-armor-0001",
+      "slot": "equipment",
+      "path": "species/human/female/parts/equipment/armor/human-female-armor-0001.svg",
+      "labelFr": "Maillot renforcé",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "neck-image-left",
+        "neck-image-right",
+        "shoulder-image-left",
+        "shoulder-image-right",
+        "collar-center",
+        "chest-center"
+      ],
+      "colorRoles": [
+        "team-primary",
+        "ink",
+        "team-secondary"
+      ],
+      "equipmentKind": "armor",
+      "profile": "light"
+    },
+    {
+      "id": "human-male-armor-0002",
+      "slot": "equipment",
+      "path": "species/human/male/parts/equipment/armor/human-male-armor-0002.svg",
+      "labelFr": "Plastron léger",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2"
+      ],
+      "requiredAnchors": [
+        "neck-image-left",
+        "neck-image-right",
+        "shoulder-image-left",
+        "shoulder-image-right",
+        "collar-center",
+        "chest-center"
+      ],
+      "colorRoles": [
+        "team-primary",
+        "ink",
+        "team-secondary"
+      ],
+      "equipmentKind": "armor",
+      "profile": "light"
+    },
+    {
+      "id": "human-female-armor-0002",
+      "slot": "equipment",
+      "path": "species/human/female/parts/equipment/armor/human-female-armor-0002.svg",
+      "labelFr": "Plastron léger",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "neck-image-left",
+        "neck-image-right",
+        "shoulder-image-left",
+        "shoulder-image-right",
+        "collar-center",
+        "chest-center"
+      ],
+      "colorRoles": [
+        "team-primary",
+        "ink",
+        "team-secondary"
+      ],
+      "equipmentKind": "armor",
+      "profile": "light"
+    },
+    {
+      "id": "human-helmet-0001",
+      "slot": "headwear",
+      "path": "species/human/shared/equipment/helmets/human-helmet-0001.svg",
+      "labelFr": "Casque léger",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "skull-top",
+        "temple-image-left",
+        "temple-image-right",
+        "chin-center"
+      ],
+      "colorRoles": [
+        "team-primary",
+        "ink",
+        "team-secondary"
+      ],
+      "equipmentKind": "helmet",
+      "profile": "light",
+      "hideSlotsWhenVisible": [
+        "hair-back",
+        "hair-front"
+      ],
+      "hideAccessoryKinds": [
+        "headband",
+        "earring"
+      ]
+    },
+    {
+      "id": "human-male-armor-0003",
+      "slot": "equipment",
+      "path": "species/human/male/parts/equipment/armor/human-male-armor-0003.svg",
+      "labelFr": "Épaulières standard",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2"
+      ],
+      "requiredAnchors": [
+        "neck-image-left",
+        "neck-image-right",
+        "shoulder-image-left",
+        "shoulder-image-right",
+        "collar-center",
+        "chest-center"
+      ],
+      "colorRoles": [
+        "team-primary",
+        "ink",
+        "team-secondary",
+        "metal-base"
+      ],
+      "equipmentKind": "armor",
+      "profile": "medium"
+    },
+    {
+      "id": "human-female-armor-0003",
+      "slot": "equipment",
+      "path": "species/human/female/parts/equipment/armor/human-female-armor-0003.svg",
+      "labelFr": "Épaulières standard",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "neck-image-left",
+        "neck-image-right",
+        "shoulder-image-left",
+        "shoulder-image-right",
+        "collar-center",
+        "chest-center"
+      ],
+      "colorRoles": [
+        "team-primary",
+        "ink",
+        "team-secondary",
+        "metal-base"
+      ],
+      "equipmentKind": "armor",
+      "profile": "medium"
+    },
+    {
+      "id": "human-male-armor-0004",
+      "slot": "equipment",
+      "path": "species/human/male/parts/equipment/armor/human-male-armor-0004.svg",
+      "labelFr": "Plastron articulé",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2"
+      ],
+      "requiredAnchors": [
+        "neck-image-left",
+        "neck-image-right",
+        "shoulder-image-left",
+        "shoulder-image-right",
+        "collar-center",
+        "chest-center"
+      ],
+      "colorRoles": [
+        "team-primary",
+        "ink",
+        "team-secondary",
+        "metal-base"
+      ],
+      "equipmentKind": "armor",
+      "profile": "medium"
+    },
+    {
+      "id": "human-female-armor-0004",
+      "slot": "equipment",
+      "path": "species/human/female/parts/equipment/armor/human-female-armor-0004.svg",
+      "labelFr": "Plastron articulé",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "neck-image-left",
+        "neck-image-right",
+        "shoulder-image-left",
+        "shoulder-image-right",
+        "collar-center",
+        "chest-center"
+      ],
+      "colorRoles": [
+        "team-primary",
+        "ink",
+        "team-secondary",
+        "metal-base"
+      ],
+      "equipmentKind": "armor",
+      "profile": "medium"
+    },
+    {
+      "id": "human-helmet-0002",
+      "slot": "headwear",
+      "path": "species/human/shared/equipment/helmets/human-helmet-0002.svg",
+      "labelFr": "Casque intermédiaire",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "skull-top",
+        "temple-image-left",
+        "temple-image-right",
+        "chin-center"
+      ],
+      "colorRoles": [
+        "team-primary",
+        "ink",
+        "team-secondary",
+        "metal-base"
+      ],
+      "equipmentKind": "helmet",
+      "profile": "medium",
+      "hideSlotsWhenVisible": [
+        "hair-back",
+        "hair-front"
+      ],
+      "hideAccessoryKinds": [
+        "headband",
+        "earring"
+      ]
+    },
+    {
+      "id": "human-male-armor-0005",
+      "slot": "equipment",
+      "path": "species/human/male/parts/equipment/armor/human-male-armor-0005.svg",
+      "labelFr": "Épaulières lourdes",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2"
+      ],
+      "requiredAnchors": [
+        "neck-image-left",
+        "neck-image-right",
+        "shoulder-image-left",
+        "shoulder-image-right",
+        "collar-center",
+        "chest-center"
+      ],
+      "colorRoles": [
+        "team-primary",
+        "ink",
+        "team-secondary",
+        "metal-base"
+      ],
+      "equipmentKind": "armor",
+      "profile": "heavy"
+    },
+    {
+      "id": "human-female-armor-0005",
+      "slot": "equipment",
+      "path": "species/human/female/parts/equipment/armor/human-female-armor-0005.svg",
+      "labelFr": "Épaulières lourdes",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "neck-image-left",
+        "neck-image-right",
+        "shoulder-image-left",
+        "shoulder-image-right",
+        "collar-center",
+        "chest-center"
+      ],
+      "colorRoles": [
+        "team-primary",
+        "ink",
+        "team-secondary",
+        "metal-base"
+      ],
+      "equipmentKind": "armor",
+      "profile": "heavy"
+    },
+    {
+      "id": "human-male-armor-0006",
+      "slot": "equipment",
+      "path": "species/human/male/parts/equipment/armor/human-male-armor-0006.svg",
+      "labelFr": "Cuirasse lourde",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2"
+      ],
+      "requiredAnchors": [
+        "neck-image-left",
+        "neck-image-right",
+        "shoulder-image-left",
+        "shoulder-image-right",
+        "collar-center",
+        "chest-center"
+      ],
+      "colorRoles": [
+        "team-primary",
+        "ink",
+        "team-secondary",
+        "metal-base"
+      ],
+      "equipmentKind": "armor",
+      "profile": "heavy"
+    },
+    {
+      "id": "human-female-armor-0006",
+      "slot": "equipment",
+      "path": "species/human/female/parts/equipment/armor/human-female-armor-0006.svg",
+      "labelFr": "Cuirasse lourde",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "neck-image-left",
+        "neck-image-right",
+        "shoulder-image-left",
+        "shoulder-image-right",
+        "collar-center",
+        "chest-center"
+      ],
+      "colorRoles": [
+        "team-primary",
+        "ink",
+        "team-secondary",
+        "metal-base"
+      ],
+      "equipmentKind": "armor",
+      "profile": "heavy"
+    },
+    {
+      "id": "human-helmet-0003",
+      "slot": "headwear",
+      "path": "species/human/shared/equipment/helmets/human-helmet-0003.svg",
+      "labelFr": "Casque lourd",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "skull-top",
+        "temple-image-left",
+        "temple-image-right",
+        "chin-center"
+      ],
+      "colorRoles": [
+        "team-primary",
+        "ink",
+        "team-secondary",
+        "metal-base"
+      ],
+      "equipmentKind": "helmet",
+      "profile": "heavy",
+      "hideSlotsWhenVisible": [
+        "hair-back",
+        "hair-front"
+      ],
+      "hideAccessoryKinds": [
+        "headband",
+        "earring"
+      ]
+    },
+    {
+      "id": "human-headband-0001",
+      "slot": "accessories",
+      "path": "species/human/shared/accessories/headbands/human-headband-0001.svg",
+      "labelFr": "Fin",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "forehead-center",
+        "temple-image-left",
+        "temple-image-right"
+      ],
+      "colorRoles": [
+        "team-primary",
+        "ink",
+        "team-secondary"
+      ],
+      "accessoryKind": "headband",
+      "teamColored": true
+    },
+    {
+      "id": "human-headband-0002",
+      "slot": "accessories",
+      "path": "species/human/shared/accessories/headbands/human-headband-0002.svg",
+      "labelFr": "Large",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "forehead-center",
+        "temple-image-left",
+        "temple-image-right"
+      ],
+      "colorRoles": [
+        "team-primary",
+        "ink",
+        "team-secondary"
+      ],
+      "accessoryKind": "headband",
+      "teamColored": true
+    },
+    {
+      "id": "human-headband-0003",
+      "slot": "accessories",
+      "path": "species/human/shared/accessories/headbands/human-headband-0003.svg",
+      "labelFr": "Double liseré",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "forehead-center",
+        "temple-image-left",
+        "temple-image-right"
+      ],
+      "colorRoles": [
+        "team-primary",
+        "ink",
+        "team-secondary"
+      ],
+      "accessoryKind": "headband",
+      "teamColored": true
+    },
+    {
+      "id": "human-headband-0004",
+      "slot": "accessories",
+      "path": "species/human/shared/accessories/headbands/human-headband-0004.svg",
+      "labelFr": "Sport",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "forehead-center",
+        "temple-image-left",
+        "temple-image-right"
+      ],
+      "colorRoles": [
+        "team-primary",
+        "ink",
+        "team-secondary"
+      ],
+      "accessoryKind": "headband",
+      "teamColored": true
+    },
+    {
+      "id": "human-earring-0001",
+      "slot": "accessories",
+      "path": "species/human/shared/accessories/earrings/human-earring-0001.svg",
+      "labelFr": "Anneaux",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "ear-lobe-image-left",
+        "ear-lobe-image-right"
+      ],
+      "colorRoles": [
+        "metal-base"
+      ],
+      "accessoryKind": "earring",
+      "teamColored": false
+    },
+    {
+      "id": "human-earring-0002",
+      "slot": "accessories",
+      "path": "species/human/shared/accessories/earrings/human-earring-0002.svg",
+      "labelFr": "Clous",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "ear-lobe-image-left",
+        "ear-lobe-image-right"
+      ],
+      "colorRoles": [
+        "metal-base",
+        "ink"
+      ],
+      "accessoryKind": "earring",
+      "teamColored": false
+    },
+    {
+      "id": "human-earring-0003",
+      "slot": "accessories",
+      "path": "species/human/shared/accessories/earrings/human-earring-0003.svg",
+      "labelFr": "Pendentifs",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "ear-lobe-image-left",
+        "ear-lobe-image-right"
+      ],
+      "colorRoles": [
+        "metal-base",
+        "ink"
+      ],
+      "accessoryKind": "earring",
+      "teamColored": false
+    },
+    {
+      "id": "human-scar-0001",
+      "slot": "markings",
+      "path": "species/human/shared/markings/scars/human-scar-0001.svg",
+      "labelFr": "scar 1",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "forehead-center"
+      ],
+      "colorRoles": [
+        "skin-shadow",
+        "skin-highlight"
+      ],
+      "markingKind": "scar",
+      "teamColored": false,
+      "zone": "markings"
+    },
+    {
+      "id": "human-scar-0002",
+      "slot": "markings",
+      "path": "species/human/shared/markings/scars/human-scar-0002.svg",
+      "labelFr": "scar 2",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "forehead-center"
+      ],
+      "colorRoles": [
+        "skin-shadow",
+        "skin-highlight"
+      ],
+      "markingKind": "scar",
+      "teamColored": false,
+      "zone": "markings"
+    },
+    {
+      "id": "human-scar-0003",
+      "slot": "markings",
+      "path": "species/human/shared/markings/scars/human-scar-0003.svg",
+      "labelFr": "scar 3",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "forehead-center"
+      ],
+      "colorRoles": [
+        "skin-shadow",
+        "skin-highlight"
+      ],
+      "markingKind": "scar",
+      "teamColored": false,
+      "zone": "markings"
+    },
+    {
+      "id": "human-scar-0004",
+      "slot": "markings",
+      "path": "species/human/shared/markings/scars/human-scar-0004.svg",
+      "labelFr": "scar 4",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "forehead-center"
+      ],
+      "colorRoles": [
+        "skin-shadow",
+        "skin-highlight"
+      ],
+      "markingKind": "scar",
+      "teamColored": false,
+      "zone": "markings"
+    },
+    {
+      "id": "human-tattoo-0001",
+      "slot": "markings",
+      "path": "species/human/shared/markings/tattoos/human-tattoo-0001.svg",
+      "labelFr": "tattoo 1",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "forehead-center"
+      ],
+      "colorRoles": [
+        "ink"
+      ],
+      "markingKind": "tattoo",
+      "teamColored": false,
+      "zone": "markings"
+    },
+    {
+      "id": "human-tattoo-0002",
+      "slot": "markings",
+      "path": "species/human/shared/markings/tattoos/human-tattoo-0002.svg",
+      "labelFr": "tattoo 2",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "forehead-center"
+      ],
+      "colorRoles": [
+        "ink"
+      ],
+      "markingKind": "tattoo",
+      "teamColored": false,
+      "zone": "markings"
+    },
+    {
+      "id": "human-tattoo-0003",
+      "slot": "markings",
+      "path": "species/human/shared/markings/tattoos/human-tattoo-0003.svg",
+      "labelFr": "tattoo 3",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "forehead-center"
+      ],
+      "colorRoles": [
+        "ink"
+      ],
+      "markingKind": "tattoo",
+      "teamColored": false,
+      "zone": "markings"
+    },
+    {
+      "id": "human-tattoo-0004",
+      "slot": "markings",
+      "path": "species/human/shared/markings/tattoos/human-tattoo-0004.svg",
+      "labelFr": "tattoo 4",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "neck-front-center"
+      ],
+      "colorRoles": [
+        "ink"
+      ],
+      "markingKind": "tattoo",
+      "teamColored": false,
+      "zone": "neckMarkings"
+    },
+    {
+      "id": "human-warpaint-0001",
+      "slot": "markings",
+      "path": "species/human/shared/markings/warpaint/human-warpaint-0001.svg",
+      "labelFr": "warpaint 1",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "forehead-center"
+      ],
+      "colorRoles": [
+        "team-primary",
+        "ink",
+        "team-secondary"
+      ],
+      "markingKind": "warpaint",
+      "teamColored": true,
+      "zone": "markings"
+    },
+    {
+      "id": "human-warpaint-0002",
+      "slot": "markings",
+      "path": "species/human/shared/markings/warpaint/human-warpaint-0002.svg",
+      "labelFr": "warpaint 2",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "forehead-center"
+      ],
+      "colorRoles": [
+        "team-primary",
+        "ink",
+        "team-secondary"
+      ],
+      "markingKind": "warpaint",
+      "teamColored": true,
+      "zone": "markings"
+    },
+    {
+      "id": "human-warpaint-0003",
+      "slot": "markings",
+      "path": "species/human/shared/markings/warpaint/human-warpaint-0003.svg",
+      "labelFr": "warpaint 3",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "forehead-center"
+      ],
+      "colorRoles": [
+        "team-primary",
+        "ink",
+        "team-secondary"
+      ],
+      "markingKind": "warpaint",
+      "teamColored": true,
+      "zone": "markings"
+    },
+    {
+      "id": "human-warpaint-0004",
+      "slot": "markings",
+      "path": "species/human/shared/markings/warpaint/human-warpaint-0004.svg",
+      "labelFr": "warpaint 4",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "forehead-center"
+      ],
+      "colorRoles": [
+        "team-primary",
+        "ink",
+        "team-secondary"
+      ],
+      "markingKind": "warpaint",
+      "teamColored": true,
+      "zone": "markings"
+    }
+  ],
+  "visibility": {
+    "helmet": "render-context",
+    "whenVisible": "hide declared slots and accessory kinds",
+    "whenHidden": "restore original selection"
+  },
+  "teamColors": "render-context"
+}
