@@ -10,3 +10,11 @@ test('corner convention resolves three inward rays from top left',()=>{for(const
 test('catch modifiers and KO recovery table',()=>{assert.equal(catchThreshold(3,0,'nice'),4);assert.equal(catchThreshold(3,1,'rain'),6);assert.equal(catchThreshold(4,0,'nice'),3);assert.deepEqual([1,2,3,4,5,6].map(koReturns),[false,false,false,true,true,true]);});
 
 test('corner convention mirrors all four corners',()=>{for(const [x,y,dir,dx,dy] of [[0,0,0,1,1],[25,0,2,-1,1],[0,14,5,1,-1],[25,14,7,-1,-1]]){const f=ballFlight(cell(x,y),scripted(dir,[3,2,3]));assert.equal(f.cell,cell(x+5*dx,y+5*dy));}});
+
+test('J2 V3 throw-in observation follows each actual square without extra RNG',()=>{
+ const points=[];
+ const plain=ballFlight(cell(10,0),scripted(1,[3,2,4]));
+ const traced=ballFlight(cell(10,0),scripted(1,[3,2,4]),undefined,(x,y)=>points.push([x,y]));
+ assert.deepEqual(traced,plain);
+ assert.deepEqual(points,[[10,-1],[10,1],[10,2],[10,3],[10,4],[10,5],[10,6]]);
+});
