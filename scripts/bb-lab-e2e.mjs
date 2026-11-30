@@ -77,6 +77,19 @@ try{
    assert.equal(ic.summary.cells[0].analysis.interval.blocks,5);assert.equal(ic.summary.cells[0].analysis.interval.replicates,4000);
    assert.equal(ic.summary.mirror[0].reason,'missing-mirror-pairs');
    await page.screenshot({path:out+'/'+name+'-interval.png',fullPage:true});row.checks.push('IC95 campagne réelle et graphique');
+   await page.locator('#tab-perf').click();
+   await page.locator('#perf-level').selectOption('A');await page.locator('#perf-seed').fill('17');
+   await page.locator('#perf-warmups').fill('1');await page.locator('#perf-samples').fill('2');await page.locator('#perf-stability').fill('1');
+   await page.locator('#perf-run').click();
+   await page.waitForFunction(()=>document.getElementById('perf-status').textContent.startsWith('Benchmark terminé'),{},{timeout:120000});
+   const perfDownload=page.waitForEvent('download');await page.locator('#perf-json').click();const perfFile=await perfDownload;
+   const perf=JSON.parse(await readFile(await perfFile.path(),'utf8'));assert.equal(perf.results.length,4);assert.equal(perf.summary.sampleCount,2);assert.equal(perf.summary.stabilityCount,1);
+   for(const x of perf.results){const m=labManifest(x.config);assert.equal(x.sample.fingerprint,(await matchFingerprints(simulateMatch(m.teams,m.config.levels,m.config.seed,m.config.receiver))).combined);assert.ok(x.messageLatencyMs>=0&&x.domUpdateMs>=0);}
+   assert.equal(perf.summary.metrics.simulationMs.count,2);assert.equal(perf.summary.metrics.domUpdateMs.count,2);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await page.screenshot({path:out+'/'+name+'-performance.png',fullPage:true});
+   row.checks.push('benchmark hors ligne et parité Node');console.log('BB-PERF-BROWSER '+JSON.stringify({name,summary:perf.summary}));
+   await page.evaluate(()=>{document.getElementById('perf-form').requestSubmit();document.getElementById('perf-cancel').click();});
+   assert.match(await page.locator('#perf-status').innerText(),/Benchmark annulé/);row.checks.push('annulation benchmark');
    await page.context().setOffline(false);
    assert.deepEqual(row.errors,[]);row.pass=true;
   }catch(e){row.pass=false;row.errors.push(String(e));}finally{await browser?.close();await writeFile(out+'/report.json',JSON.stringify(report,null,2));console.log('BB-LAB-E2E '+JSON.stringify(row));}
