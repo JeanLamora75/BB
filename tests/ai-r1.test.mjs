@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {cell,TEAMS} from '../dist/index.js';
+import {Drive} from '../dist/match/drive.js';
+import {SearchBudget,AI_CONFIG} from '../dist/ai/paths.js';
+import {diagnoseTurn} from '../dist/ai/search.js';
+import {simulateMatch} from '../dist/ai/match.js';
+const xy=[[12,5],[12,6],[12,7],[10,0],[10,1],[9,4],[9,5],[9,6],[8,7],[8,8],[8,9]];
+const setup=[xy.map(([x,y],id)=>({id,cell:cell(x,y)})),xy.map(([x,y],id)=>({id:id+16,cell:cell(25-x,y)}))];
+const fixture=()=>new Drive({teams:[TEAMS[0],TEAMS[0]],first:0,seed:1,weather:'nice',setup,ballCell:cell(7,7)});
+test('R1: zero primary budget does not prevent useful actions',()=>{for(const level of ['A','B','C']){const d=fixture(),r=diagnoseTurn(d,level,new SearchBudget(0));assert.equal(r.ended,true);assert.ok(r.actions>0);assert.equal(r.budgetStops,0);assert.equal(r.expanded,0);assert.ok(r.fallbackExpanded>0&&r.fallbackExpanded<=8192);d.assertConsistent();}});
+test('R1-06: seed21 regression, bounded deterministic execution',()=>{const run=()=>simulateMatch([TEAMS[0],TEAMS[1]],['A','B'],21,0);const a=run();assert.deepEqual(a.turns,[8,8]);assert.ok(a.aiDiagnostics.length>0);for(const t of a.aiDiagnostics){assert.equal(t.ended,true);assert.equal(t.budgetStops,0);assert.ok(t.expanded<=AI_CONFIG[t.level].budget);assert.ok(t.fallbackExpanded>=0&&t.fallbackExpanded<=8192);}assert.deepEqual(a,run());});
