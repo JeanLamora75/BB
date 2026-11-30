@@ -7,21 +7,19 @@ import {AI_CONFIG} from '../ai/paths.js';
 
 export type ReplayState={half:number;phase:string;score:readonly number[];turns:readonly number[];
  receiver:Side;weather:string;rerolls:readonly number[];bribes:readonly number[];
- drive:null|{view:ReturnType<Drive['tacticalView']>;pending:Drive['pending'];blockPending:Drive['blockPending'];
- foulPending:Drive['foulPending'];unresolvedBall:Drive['unresolvedBall']}};
+ drive:null|ReturnType<Drive['replayView']>};
 export type ReplayFrame={index:number;eventCount:number;operation:string;state:ReplayState};
 const clone=<T>(v:T):T=>JSON.parse(JSON.stringify(v)) as T;
 export function observeState(s:MatchSession):ReplayState{
  const d=s.drive;
  return clone({half:s.half,phase:s.phase,score:s.score,turns:s.turns,receiver:s.receiver,
- weather:s.weather,rerolls:s.rerolls,bribes:s.bribes,drive:d?{view:d.tacticalView(),
- pending:d.pending,blockPending:d.blockPending,foulPending:d.foulPending,unresolvedBall:d.unresolvedBall}:null});
+ weather:s.weather,rerolls:s.rerolls,bribes:s.bribes,drive:d?d.replayView():null});
 }
 const operations=['begin','stand','step','leap','resolveFailure','handoff','declarePass','chooseInterception','pass','startBlock','rerollBlock','resolveBlock','foul','resolveEjection','finishAction','endTurn','awardTouchback'] as const;
 /** Only committed public commands; no hypothetical beam states or RNG access. */
 export class ReplayRecorder{
  #frames:ReplayFrame[]=[];#attached=new WeakSet<Drive>();#depth=0;
- constructor(private readonly session:MatchSession){this.capture('match-start');}
+ constructor(private readonly session:MatchSession){this.capture('match-start');session.observeDrive((operation,state,eventCount)=>{const drive=state as NonNullable<ReplayState['drive']>;const observed=observeState(session);this.#frames.push({index:this.#frames.length,eventCount,operation,state:clone({...observed,drive,weather:drive.view.weather,rerolls:drive.rerolls,bribes:drive.bribes})});});}
  capture(operation:string):void{
   this.#frames.push({index:this.#frames.length,eventCount:this.session.events().length,operation,state:observeState(this.session)});
  }
@@ -40,7 +38,7 @@ export class ReplayRecorder{
  frames():readonly ReplayFrame[]{return clone(this.#frames);}
 }
 export type ReplayEnvelope={
- schema:'bb-replay-v1';eventVersion:1;coverage:'command-boundaries';
+ schema:'bb-replay-v1';eventVersion:1;coverage:'command-boundaries'|'observed-transitions';
  metadata:{teams:readonly [Team,Team];levels:readonly [Level,Level];seed:number;firstReceiver:Side;config:typeof AI_CONFIG};
  j0:{score:readonly number[];statistics:MatchDiagnostic['statistics']};
  j1:readonly Event[];j2:{events:readonly Event[];frames:readonly ReplayFrame[]};
@@ -49,13 +47,13 @@ export type ReplayEnvelope={
 const significant=new Set(['match-start','half-start','kickoff-draw','touchdown','turnover','injury','crowd-injury','foul-injury','kickoff-injury','ejection','empty-setup','match-end']);
 export function makeReplay(teams:readonly [Team,Team],levels:readonly [Level,Level],seed:number,firstReceiver:Side,
  result:Omit<MatchDiagnostic,'replay'>,frames:readonly ReplayFrame[]):ReplayEnvelope{
- return clone({schema:'bb-replay-v1',eventVersion:1,coverage:'command-boundaries',
+ return clone({schema:'bb-replay-v1',eventVersion:1,coverage:'observed-transitions',
  metadata:{teams,levels,seed,firstReceiver,config:AI_CONFIG},j0:{score:result.score,statistics:result.statistics},
  j1:result.events.filter(e=>significant.has(e.type)),j2:{events:result.events,frames},j3:result.aiDiagnostics});
 }
 /** Independent playback of recorded observations, not a rules re-simulation. */
 export function replayAt(replay:ReplayEnvelope,index:number):ReplayState{
- if(replay.schema!=='bb-replay-v1'||replay.eventVersion!==1||replay.coverage!=='command-boundaries')throw new Error('Replay incompatible');
+ if(replay.schema!=='bb-replay-v1'||replay.eventVersion!==1||!['command-boundaries','observed-transitions'].includes(replay.coverage))throw new Error('Replay incompatible');
  const {events,frames}=replay.j2;
  if(!events.every((e,i)=>e.seq===i&&e.version===1))throw new Error('Journal non contigu');
  if(!frames.length||frames[0]!.operation!=='match-start'||frames.at(-1)!.operation!=='match-end')throw new Error('Replay incomplet');
