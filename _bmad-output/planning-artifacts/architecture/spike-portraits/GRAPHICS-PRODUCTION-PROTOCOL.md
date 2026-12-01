@@ -58,3 +58,15 @@ Les 14 styles de pilosité (rasé inclus) restent l'objectif. Les anciens calque
 | BB-GFX-19 | Présenter directement le calque isolé PNG RGBA 512 × 512 et le véritable assemblage Python, avec script reproductible et résultats des contrôles. Attendre la validation avant le composant suivant. |
 
 L’édition graphique locale peut produire des différences imprévues : elle ne garantit pas l’identité des pixels. Le gabarit original reste immuable ; seuls les pixels du composant extrait sont composés avec Pillow. Aucun passage par l’IA graphique après assemblage. Les contrôles sur quatre visages restent obligatoires pour la pilosité.
+
+
+## Qualité artistique et recalage des composants
+
+| ID | Règle obligatoire |
+|---|---|
+| BB-GFX-20 | Interdire le remplacement des illustrations artistiques par des dessins procéduraux simplifiés. |
+| BB-GFX-21 | Préserver les textures, volumes, ombres et détails de l’illustration source lors de l’extraction. |
+| BB-GFX-22 | Autoriser le recalage géométrique du seul composant extrait, indépendamment du gabarit anatomique immuable. Une source anatomiquement non conforme reste rejetée comme portrait ; seule sa pilosité isolée peut être récupérée et contrôlée. |
+| BB-GFX-23 | Contrôler la qualité artistique à résolution native et à 512 × 512 pixels. |
+| BB-GFX-24 | Rejeter toute dégradation artistique significative même si les contrôles techniques sont conformes. |
+| BB-GFX-25 | Utiliser exclusivement des composants homologués pour les tests de compatibilité lorsqu’ils sont disponibles ; sinon signaler le test bloqué. |
