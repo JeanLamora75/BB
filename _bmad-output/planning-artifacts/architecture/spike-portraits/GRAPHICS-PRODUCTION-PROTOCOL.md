@@ -70,3 +70,21 @@ L’édition graphique locale peut produire des différences imprévues : elle n
 | BB-GFX-23 | Contrôler la qualité artistique à résolution native et à 512 × 512 pixels. |
 | BB-GFX-24 | Rejeter toute dégradation artistique significative même si les contrôles techniques sont conformes. |
 | BB-GFX-25 | Utiliser exclusivement des composants homologués pour les tests de compatibilité lorsqu’ils sont disponibles ; sinon signaler le test bloqué. |
+
+
+## Composition adaptative bouche et pilosité — règles approuvées
+
+| ID | Règle obligatoire |
+|---|---|
+| BB-GFX-26 | Séparer barbe, moustache et favoris en calques indépendants. Les anciens calques fusionnés restent candidats tant que leur séparation n'est pas validée. |
+| BB-GFX-27 | Normaliser les ancrages buccaux dans le repère du PNG original, versionné par gabarit et empreinte SHA-256 ; ne pas réutiliser les coordonnées SVG historiques. |
+| BB-GFX-28 | Associer à chaque bouche un masque d'ouverture (intérieur, dents, langue) et un masque du composant essentiel (lèvres et ouverture). |
+| BB-GFX-29 | Adapter localement le recouvrement par des masques propres à la bouche et au slot de pilosité, sans modifier les sources. |
+| BB-GFX-30 | Interdire à la peau périphérique du calque bouche d'effacer la pilosité ; limiter son recouvrement aux zones essentielles explicitement validées. |
+| BB-GFX-31 | Tester le produit cartésien des bouches et états de pilosité disponibles ; distinguer essais exploratoires et homologation ; bloquer en cas de ressources homologuées manquantes. |
+| BB-GFX-32 | Préserver les textures originales des pixels conservés ; seules les valeurs alpha peuvent être adaptées à l'exécution. |
+| BB-GFX-33 | Interdire toute déformation globale du visage ou redimensionnement de composant en composition. |
+| BB-GFX-34 | Réaliser les adaptations et assemblages exclusivement par calcul Python/Pillow, sans IA graphique. |
+| BB-GFX-35 | Séparer validation artistique individuelle et validation de compatibilité de chaque combinaison. |
+
+Le [contrat de composition adaptative](ADAPTIVE-COMPOSITOR.md) précise les entrées, l'ordre de composition et les contrôles. B04 et les ressources fusionnées historiques restent candidates jusqu'à correction et validation.
