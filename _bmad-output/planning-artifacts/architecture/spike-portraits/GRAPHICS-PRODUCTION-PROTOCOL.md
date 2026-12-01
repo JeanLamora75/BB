@@ -45,3 +45,16 @@ Ces responsabilités sont des rôles de travail ; ne jamais prétendre qu'une re
 Le spike privilégie désormais les calques PNG transparents plutôt que le SVG pur pour les illustrations comics. Les anciennes règles SVG restent historiques et ne doivent pas être appliquées aux calques PNG. Le moteur de jeu définitif reste à implémenter ; aucun recours à l'IA lors de la composition des joueurs. Le gabarit humain masculin PNG original doit être retrouvé et vérifié avant chaque production. La marge de 118 pixels du mannequin a été acceptée ; les coiffures peuvent dépasser la réserve indicative sans déformation. Les deux couleurs d'équipe, l'équipement par poste et l'option d'affichage du casque restent inchangés.
 
 Les 14 styles de pilosité (rasé inclus) restent l'objectif. Les anciens calques de pilosité non raccordés sont rejetés. La dernière référence individuelle de barbe courte a reçu une validation visuelle de son image source, pas de son extraction ni de son assemblage. La tentative de barbe de trois jours avec expressions et armures est rejetée. Reprendre par extraction et validation réelle de la barbe courte, puis produire la barbe de trois jours sur le véritable gabarit. Aucun fichier graphique n'est homologué par ce document.
+
+
+## Renforcement obligatoire : édition locale et conservation des pixels
+
+| ID | Règle obligatoire |
+|---|---|
+| BB-GFX-15 | Partir du véritable PNG original et limiter l’édition à la zone du seul composant cible. Extraire uniquement les pixels de ce composant, jamais une portion de mannequin redessiné. |
+| BB-GFX-16 | Interdire toute génération IA du portrait final, y compris pour sa présentation ou son export. Toute preuve affichée provient directement de la composition Python. |
+| BB-GFX-17 | Calculer et vérifier l’empreinte SHA-256 du gabarit original avant et après traitement. |
+| BB-GFX-18 | Utiliser un masque local explicite et vérifier par comparaison RGBA que 100 % des pixels hors support alpha du composant sont identiques au gabarit de référence à résolution égale. Rejeter les différences anatomiques et les pixels de peau importés. |
+| BB-GFX-19 | Présenter directement le calque isolé PNG RGBA 512 × 512 et le véritable assemblage Python, avec script reproductible et résultats des contrôles. Attendre la validation avant le composant suivant. |
+
+L’édition graphique locale peut produire des différences imprévues : elle ne garantit pas l’identité des pixels. Le gabarit original reste immuable ; seuls les pixels du composant extrait sont composés avec Pillow. Aucun passage par l’IA graphique après assemblage. Les contrôles sur quatre visages restent obligatoires pour la pilosité.
