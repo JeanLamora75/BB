@@ -88,3 +88,16 @@ L’édition graphique locale peut produire des différences imprévues : elle n
 | BB-GFX-35 | Séparer validation artistique individuelle et validation de compatibilité de chaque combinaison. |
 
 Le [contrat de composition adaptative](ADAPTIVE-COMPOSITOR.md) précise les entrées, l'ordre de composition et les contrôles. B04 et les ressources fusionnées historiques restent candidates jusqu'à correction et validation.
+
+## Composition adaptative des sourcils — règles approuvées
+
+| ID | Règle obligatoire |
+|---|---|
+| BB-GFX-36 | Définir les ancrages de sourcils par paire d’yeux, versionnés par gabarit et version du calque oculaire. |
+| BB-GFX-37 | Adapter indépendamment la hauteur et l’inclinaison de chaque sourcil, par transformation rigide sans redimensionnement. |
+| BB-GFX-38 | Préserver les textures originales des sourcils et les sources immuables. |
+| BB-GFX-39 | Empêcher les chevauchements incohérents avec les paupières ; protéger les pixels opaques des yeux et contrôler visuellement les raccords. |
+| BB-GFX-40 | Tester chaque paire de sourcils avec les onze regards disponibles ; distinguer contrôles informatiques et validation artistique. |
+| BB-GFX-41 | Effectuer les adaptations et assemblages exclusivement avec Python/Pillow, sans IA graphique. |
+
+Le prototype S01 utilise onze profils manuels et des rotations rigides. L’homologation reste bloquée tant que les profils et les combinaisons n’ont pas été validés artistiquement et que les ressources sources ne sont pas homologuées. Aucun test géométrique ne vaut validation artistique.
