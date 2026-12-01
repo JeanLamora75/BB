@@ -6,6 +6,9 @@ scope: spike portraits et contrat réutilisable
 ---
 # Architecture des portraits composites — V1
 Paradigme : composition SVG déclarative, catalogue de ressources et palettes sémantiques. Aucun moteur 3D, IA embarquée ou dépendance lourde. Les chemins ci-dessous constituent le seed d'organisation, pas une architecture globale du jeu.
+## Mise à jour normative — 1 décembre 2026
+Le [protocole graphique BB-GFX-01 à BB-GFX-14](GRAPHICS-PRODUCTION-PROTOCOL.md) est validé et obligatoire. Il prévaut sur les prescriptions historiques SVG pour la production des portraits PNG du spike. Les règles de catalogue, d'identité, de couleurs d'équipe et d'équipement restent applicables. Les anciens ancrages SVG ne sont pas automatiquement compatibles avec le PNG. Les cheveux sont au premier plan des traits faciaux ; les mèches longues peuvent recouvrir l'armure. La marge du mannequin de 118 px est acceptée et ne justifie pas une compression des cheveux. Le moteur définitif et la migration du catalogue restent à réaliser.
+
 ## Invariants
 ### AD-1 — Format [ADOPTED]
 Binds: Sally, Amelia, Murat.

@@ -1,0 +1,47 @@
+# Protocole obligatoire de production graphique BB
+
+Statut : validé par le porteur du projet le 1 décembre 2026.
+Périmètre : tous les portraits composites, toutes les espèces et tous les genres, y compris les expérimentations.
+
+## Règles normatives
+
+| ID | Règle obligatoire |
+|---|---|
+| BB-GFX-01 | Utiliser systématiquement le PNG anatomique original comme image source. |
+| BB-GFX-02 | Ne jamais demander à l'IA de recréer le mannequin. |
+| BB-GFX-03 | Ajouter un seul composant graphique à la fois. |
+| BB-GFX-04 | Interdire les modifications anatomiques. |
+| BB-GFX-05 | Ne générer aucun élément supplémentaire. |
+| BB-GFX-06 | Conserver le cadrage et les proportions. |
+| BB-GFX-07 | Comparer informatiquement le résultat au gabarit original. |
+| BB-GFX-08 | Extraire uniquement le composant ajouté. |
+| BB-GFX-09 | Enregistrer le composant en PNG transparent 512 × 512. |
+| BB-GFX-10 | Réaliser les assemblages exclusivement avec Python. |
+| BB-GFX-11 | Afficher directement les véritables assemblages dans la conversation. |
+| BB-GFX-12 | Obtenir la validation graphique du porteur du projet avant de poursuivre. |
+| BB-GFX-13 | Ne jamais présenter une génération IA comme un assemblage. |
+| BB-GFX-14 | Rejeter toute ressource non conforme. |
+
+## Application et contrôles bloquants
+
+1. Avant toute génération, ouvrir le véritable PNG de référence correspondant à l'espèce et au genre. Vérifier son identité et ses dimensions. Si le fichier est indisponible, arrêter et signaler le blocage. Une description textuelle ou une planche antérieure ne remplace pas l'image source.
+2. Fournir cette image à l'outil d'édition graphique, en demandant exclusivement le composant cible. Pour la pilosité : mannequin chauve sans traits faciaux, torse nu, fond transparent, aucune armure, aucun autre ajout. Ne pas produire de planche de variantes à la place d'une édition individuelle.
+3. Comparer les images après mise à l'échelle de contrôle ; vérifier ancrages, silhouette et différences hors zone cible. Ne pas prétendre que l'édition IA garantit une identité pixel à pixel. Rejeter une ressource non conforme.
+4. Extraire uniquement le composant, conserver ses textures, créer le canal alpha et les masques de colorisation nécessaires. Le PNG original est immuable. Ne pas comprimer verticalement les coiffures pour forcer la marge ; adapter individuellement leur placement. Les cheveux passent devant les traits faciaux et les mèches longues peuvent passer devant l'armure.
+5. Composer réellement les PNG par Python/Pillow, sans outil de génération d'images. Réutiliser les ressources existantes, notamment les armures. Contrôler les raccords et occultations. Pour la pilosité, tester quatre visages différents ; préserver les zones du nez et de la bouche, séparer barbe et moustache lorsque nécessaire.
+6. Fournir les calques, le script reproductible et les résultats des contrôles. Afficher les véritables assemblages dans la conversation, avec liens vérifiés. Distinguer une source générée d'un résultat composé. Attendre la validation graphique avant de produire le modèle suivant. Aucun succès artistique ne peut être déduit du seul contrôle géométrique.
+
+## Responsabilités BMAD
+
+- Sally : production et qualité artistique.
+- Winston : gabarits, ancrages et contraintes techniques.
+- Amelia : extraction, détourage, masques et assemblages informatiques.
+- Murat : conformité et non-régression.
+
+Ces responsabilités sont des rôles de travail ; ne jamais prétendre qu'une revue indépendante ou un test a été exécuté si ce n'est pas le cas.
+
+## Décisions et état de reprise
+
+Le spike privilégie désormais les calques PNG transparents plutôt que le SVG pur pour les illustrations comics. Les anciennes règles SVG restent historiques et ne doivent pas être appliquées aux calques PNG. Le moteur de jeu définitif reste à implémenter ; aucun recours à l'IA lors de la composition des joueurs. Le gabarit humain masculin PNG original doit être retrouvé et vérifié avant chaque production. La marge de 118 pixels du mannequin a été acceptée ; les coiffures peuvent dépasser la réserve indicative sans déformation. Les deux couleurs d'équipe, l'équipement par poste et l'option d'affichage du casque restent inchangés.
+
+Les 14 styles de pilosité (rasé inclus) restent l'objectif. Les anciens calques de pilosité non raccordés sont rejetés. La dernière référence individuelle de barbe courte a reçu une validation visuelle de son image source, pas de son extraction ni de son assemblage. La tentative de barbe de trois jours avec expressions et armures est rejetée. Reprendre par extraction et validation réelle de la barbe courte, puis produire la barbe de trois jours sur le véritable gabarit. Aucun fichier graphique n'est homologué par ce document.
