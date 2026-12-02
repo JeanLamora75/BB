@@ -59,3 +59,4 @@ jobs:
           git merge-base --is-ancestor HEAD FETCH_HEAD
           git diff --exit-code HEAD FETCH_HEAD -- "$dest"
           echo "Evidence commit: $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+# Activation initiale du pipeline BB-GFX
