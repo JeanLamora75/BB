@@ -44,7 +44,7 @@ def compose(name,paths):
     out.save(O/(name+'.png'))
     return {'name':name,'outside_changed':0,'status':'exploratory'}
 tests=[]
-for name,paths in [('reference',['parts/eyes/E01-layer.png','parts/noses/N01-layer.png','parts/eyebrows/S01-layer.png','parts/mouths/B01-layer.png']),('smile-B10',['parts/eyes/E04-layer.png','parts/noses/N01-layer.png','parts/eyebrows/S01-layer.png','parts/mouths/B10-layer.png'])]:
+for name,paths in [('reference',['parts/eyes/E01-layer.png','parts/noses/N01-layer.png','parts/eyebrows/S01-layer.png','parts/mouths/B01-layer.png']),('smile-B10',['parts/eyes/E04-layer.png','parts/noses/N01-layer.png','parts/eyebrows/S01-layer.png','parts/mouths/B10-layer.png']),('variant-3',['parts/eyes/E03-layer.png','parts/noses/N05-layer.png','parts/eyebrows/S03-layer.png','parts/mouths/B08-layer.png','parts/hair/C02-layer.png'])]:
     try: tests.append(compose(name,paths))
     except Exception as e: errors.append(name+': '+str(e))
 for p in ['parts/mouths/B03-layer.png','masks/eyebrows/S07-color-mask.png']:
@@ -53,4 +53,12 @@ gaps.extend(['P01-P10 latest individual layers not established','mouth opening/e
 report={'records':records,'errors':errors,'gaps':gaps,'assemblies':tests,'duplicate_sha256':[v for v in hashes.values() if len(v)>1],'base_sha256':sha(base),'scope':'classified recovery manifest; not artistic homologation'}
 (O/'report.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
 print(json.dumps({'files':len(records),'errors':errors,'gaps':gaps,'assemblies':tests},ensure_ascii=False))
+# Portable input bundle: exact repository bytes, no generated replacements.
+import zipfile
+with zipfile.ZipFile(O/'portrait-inputs.zip','w',zipfile.ZIP_DEFLATED) as z:
+    for row in manifest['files']:
+        p=R/row['destination']
+        if p.is_file(): z.write(p,row['destination'])
+    z.write(A/'recovery-manifest.json',str((A/'recovery-manifest.json').relative_to(R)))
+    z.write(Path(__file__),str(Path(__file__).relative_to(R)))
 sys.exit(bool(errors))
