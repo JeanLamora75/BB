@@ -1,0 +1,4 @@
+# Spike BB-TRANSFER — publication PNG
+Les fichiers connector-*.png sont des PNG de test synthétiques, non artistiques, produits dans l'environnement du connecteur et publiés par création de blobs Base64. Les quatre tailles 1108, 10118, 102633 et 3000983 octets ont été acceptées. Commit 368c35704f7a7d3951a91a8d664c774561a248c3.
+Le workflow portrait-transfer-spike contrôle le décodage Pillow et les SHA-256, puis réencode B03 depuis le dépôt et publie le résultat dans le répertoire de test uniquement. Aucune modification du calque homologué. Le jeton Actions est limité au dépôt et l'écriture se fait sur la branche du spike, sans force push.
+Limite : ni ce test ni la création des blobs synthétiques ne démontrent le transfert des octets arbitraires depuis l'environnement Python ChatGPT ou l'outil d'image. Ce point reste bloquant pour BB-TRANSFER-07. Ne pas déclarer la chaîne complète homologuée. Aucun uv.
