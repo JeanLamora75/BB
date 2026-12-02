@@ -1,0 +1,71 @@
+{
+  "status": "candidate",
+  "source_edit_conformity": false,
+  "source_note": "Mirrored isolated SC01 approved artistic component; original SC01 source anatomy changed, residual skin and color adaptation not homologated; no new AI generation",
+  "faces": [
+    {
+      "id": "B01",
+      "anchor": [
+        217,
+        198
+      ],
+      "changed": 107,
+      "outside_changed": 0,
+      "protected_changed": 0
+    },
+    {
+      "id": "B03",
+      "anchor": [
+        217,
+        198
+      ],
+      "changed": 91,
+      "outside_changed": 0,
+      "protected_changed": 0
+    },
+    {
+      "id": "B07",
+      "anchor": [
+        216,
+        198
+      ],
+      "changed": 96,
+      "outside_changed": 0,
+      "protected_changed": 0
+    },
+    {
+      "id": "B10",
+      "anchor": [
+        217,
+        198
+      ],
+      "changed": 110,
+      "outside_changed": 0,
+      "protected_changed": 0
+    }
+  ],
+  "inputs": {
+    "assets/portraits/species/human/male/base/human-male-base-original.png": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844",
+    "assets/portraits/species/human/male/sources/markings/scars/SC01-v1/native.png": "2f262dca4a073239773e73e06428563c3febc1f3097b4a3d8f5282bc24284b82",
+    "assets/portraits/species/human/male/parts/eyes/E01-layer.png": "94203294a39ce4f2d1bbfea6d99afb9e5d1d18b87dec34c78c9e3f047a0a5439",
+    "assets/portraits/species/human/male/parts/eyebrows/S01-layer.png": "af4a539564b2f6fed1deb8b2fd4c7da9613eab8e41e08d723984aaf4add58f0c",
+    "assets/portraits/species/human/male/parts/noses/N01-layer.png": "f74cccb5cf97417b48326bf4a390370c31613b004e7485a5b64270d681392891",
+    "assets/portraits/species/human/male/parts/mouths/B01-layer.png": "7f5eac45c4d7542f300788fcaa086a298b7f0fed705996541147cb4bfd9d574f",
+    "assets/portraits/species/human/male/parts/hair/C02-layer.png": "dc1c301563c7cb1de3e2622bcada40f0cf4be1c5988d049cf81a5d5b69b0d2df",
+    "assets/portraits/species/human/male/parts/eyes/E04-layer.png": "7e67451eacfe45ef427286632a43a76331cf0f385c67eac8be45d10052869aba",
+    "assets/portraits/species/human/male/parts/eyebrows/S03-layer.png": "b92c1cc924c3037ca7a327817300cf41096a4b30279b40639d1665e20bfcf371",
+    "assets/portraits/species/human/male/parts/noses/N05-layer.png": "52a2c1d862ddb26c6e85422f7bfc78f3d4e29cd260795fe19b93b5f3d282fb88",
+    "assets/portraits/species/human/male/parts/mouths/B03-layer.png": "f12b4c63d60fe5310d3d8c43e6b85a0d82861dea176eb3d69626511a71eba7b8",
+    "assets/portraits/species/human/male/parts/hair/C07-v4-layer.png": "38ddf203a76f1e7d9b88ba549369cfbd9f2da9674f6dbc7ec9fe1f40ad781e48",
+    "assets/portraits/species/human/male/parts/eyes/E03-layer.png": "db9cc0b2c036f9c2f86b95f1fc1436231eecbc94f03303d03907c6fa379a63e7",
+    "assets/portraits/species/human/male/parts/eyebrows/S06-layer.png": "3125c4f91f6027a6ba49d01d10d18d9d1ab296c824f0cc0fecffece9c6c38d53",
+    "assets/portraits/species/human/male/parts/noses/N09-layer.png": "02c6e9e4b576f5740f65c0cad413283b37794db1ecdf4b8da39761f9ab3a0da2",
+    "assets/portraits/species/human/male/parts/mouths/candidates/corrections/B07-v2-layer.png": "716c3776f9d379d08d84cbbbc9f04e6221024d267a142a86a0121fd52f406b5a",
+    "assets/portraits/species/human/male/parts/hair/C11-layer.png": "3a0c1f2b42fd25b8c17b6c3b2899edc317cfb9a0fc741f736a00333d8d377fdd",
+    "assets/portraits/species/human/male/parts/eyes/E06-layer.png": "9d02a90182f2afaca82bf91040c0e1240b251c2030ee122fe555ca7d6c0f9b8f",
+    "assets/portraits/species/human/male/parts/eyebrows/S08-layer.png": "2076e2a38d46fb4bb4e25bb0c89b9e4c2ea937909aede6d941ad92a2cb20288f",
+    "assets/portraits/species/human/male/parts/noses/N10-layer.png": "e5c06afb3e11541415214df2768446b5f30962ec4dc356f120266f7e318559a0",
+    "assets/portraits/species/human/male/parts/mouths/B10-layer.png": "660a0d49f22c6c3b27153dd8ba0f816a040ab1956512c1b4af9695ecb4670aa9",
+    "assets/portraits/species/human/male/parts/hair/C12-v6-layer.png": "915146c406043d1b6249b23580755d4a2bd26e5d0999c47ba305aa87455d14b5"
+  }
+}

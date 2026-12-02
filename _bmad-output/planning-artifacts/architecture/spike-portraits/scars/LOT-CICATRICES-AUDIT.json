@@ -1,0 +1,401 @@
+{
+  "input_hashes_checked": 299,
+  "versions": [
+    {
+      "version": "SC01-v1",
+      "artistic_status": "approved",
+      "faces": [
+        {
+          "id": "B01",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        },
+        {
+          "id": "B03",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        },
+        {
+          "id": "B07",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        },
+        {
+          "id": "B10",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "version": "SC02-v1",
+      "artistic_status": "approved",
+      "faces": [
+        {
+          "id": "B01",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        },
+        {
+          "id": "B03",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        },
+        {
+          "id": "B07",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        },
+        {
+          "id": "B10",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "version": "SC03-v2",
+      "artistic_status": "approved",
+      "faces": [
+        {
+          "id": "B01",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        },
+        {
+          "id": "B03",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        },
+        {
+          "id": "B07",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        },
+        {
+          "id": "B10",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "version": "SC04-v1",
+      "artistic_status": "approved",
+      "faces": [
+        {
+          "id": "B01",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        },
+        {
+          "id": "B03",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        },
+        {
+          "id": "B07",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        },
+        {
+          "id": "B10",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "version": "SC05-v1",
+      "artistic_status": "approved",
+      "faces": [
+        {
+          "id": "F01",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        },
+        {
+          "id": "F02",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        },
+        {
+          "id": "F03",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        },
+        {
+          "id": "F04",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "version": "SC06-v1",
+      "artistic_status": "approved",
+      "faces": [
+        {
+          "id": "F01",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        },
+        {
+          "id": "F02",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        },
+        {
+          "id": "F03",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        },
+        {
+          "id": "F04",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "version": "SC07-v3",
+      "artistic_status": "approved",
+      "faces": [
+        {
+          "id": "F01",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        },
+        {
+          "id": "F02",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        },
+        {
+          "id": "F03",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        },
+        {
+          "id": "F04",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "version": "SC08-v1",
+      "artistic_status": "approved",
+      "faces": [
+        {
+          "id": "F01",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        },
+        {
+          "id": "F02",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        },
+        {
+          "id": "F03",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        },
+        {
+          "id": "F04",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "version": "SC12-v1",
+      "artistic_status": "approved",
+      "faces": [
+        {
+          "id": "F01",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        },
+        {
+          "id": "F02",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        },
+        {
+          "id": "F03",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        },
+        {
+          "id": "F04",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "version": "SC13-v2",
+      "artistic_status": "direction approved; reconstructed candidate pending visual approval",
+      "faces": [
+        {
+          "id": "F01",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        },
+        {
+          "id": "F02",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        },
+        {
+          "id": "F03",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        },
+        {
+          "id": "F04",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "version": "SC14-v2",
+      "artistic_status": "approved",
+      "faces": [
+        {
+          "id": "F01",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        },
+        {
+          "id": "F02",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        },
+        {
+          "id": "F03",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        },
+        {
+          "id": "F04",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "version": "SC15-v1",
+      "artistic_status": "approved",
+      "faces": [
+        {
+          "id": "F01",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        },
+        {
+          "id": "F02",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        },
+        {
+          "id": "F03",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        },
+        {
+          "id": "F04",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "version": "SC16-v3",
+      "artistic_status": "approved",
+      "faces": [
+        {
+          "id": "F01",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        },
+        {
+          "id": "F02",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        },
+        {
+          "id": "F03",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        },
+        {
+          "id": "F04",
+          "outside_alpha_changed": 0,
+          "alpha_mask_matches": true,
+          "visible": true
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "SC13 V2 artistic approval pending",
+    "skin tone and exhaustive compatibility not homologated",
+    "remote publication not verified",
+    "original audit protected pixel checks not independently replayed"
+  ]
+}

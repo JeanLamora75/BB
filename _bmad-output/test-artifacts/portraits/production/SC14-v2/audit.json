@@ -1,0 +1,99 @@
+{
+  "status": "candidate",
+  "source_note": "SC01 and SC03 approved textures combined offline into two intersecting scars on the right cheek; mirrored and raised 7 pixels, no new AI; inherited source-edit exception and pending skin-tone/detouring homologation",
+  "faces": [
+    {
+      "id": "F01",
+      "components": [
+        "E01",
+        "S01",
+        "N02",
+        "B02",
+        "C02"
+      ],
+      "changed": 359,
+      "visible_marks": [
+        340,
+        288
+      ],
+      "outside_changed": 0,
+      "protected_changed": 0
+    },
+    {
+      "id": "F02",
+      "components": [
+        "E07",
+        "S04",
+        "N06",
+        "B04",
+        "C11"
+      ],
+      "changed": 359,
+      "visible_marks": [
+        340,
+        288
+      ],
+      "outside_changed": 0,
+      "protected_changed": 0
+    },
+    {
+      "id": "F03",
+      "components": [
+        "E09",
+        "S09",
+        "N08",
+        "B09",
+        "C03"
+      ],
+      "changed": 359,
+      "visible_marks": [
+        340,
+        288
+      ],
+      "outside_changed": 0,
+      "protected_changed": 0
+    },
+    {
+      "id": "F04",
+      "components": [
+        "E05",
+        "S05",
+        "N03",
+        "B06",
+        "C05"
+      ],
+      "changed": 359,
+      "visible_marks": [
+        340,
+        288
+      ],
+      "outside_changed": 0,
+      "protected_changed": 0
+    }
+  ],
+  "inputs": {
+    "assets/portraits/species/human/male/base/human-male-base-original.png": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844",
+    "assets/portraits/species/human/male/sources/markings/scars/SC03-v2/native.png": "74ba9f026b79966e0d4639631f571d9ed4b996e858c46dcc947fb38c6c1066a5",
+    "assets/portraits/species/human/male/sources/markings/scars/SC01-v1/native.png": "2f262dca4a073239773e73e06428563c3febc1f3097b4a3d8f5282bc24284b82",
+    "assets/portraits/species/human/male/parts/eyes/E01-layer.png": "94203294a39ce4f2d1bbfea6d99afb9e5d1d18b87dec34c78c9e3f047a0a5439",
+    "assets/portraits/species/human/male/parts/eyebrows/S01-layer.png": "af4a539564b2f6fed1deb8b2fd4c7da9613eab8e41e08d723984aaf4add58f0c",
+    "assets/portraits/species/human/male/parts/noses/N02-layer.png": "337829b9bfc7cf42f26915011c843b506efebcbba7eedf5dd94e31bedb677c0c",
+    "assets/portraits/species/human/male/parts/mouths/B02-layer.png": "ccb8207bb2313cff0752526986f5b775e02780a0405072b01140024326aab377",
+    "assets/portraits/species/human/male/parts/hair/C02-layer.png": "dc1c301563c7cb1de3e2622bcada40f0cf4be1c5988d049cf81a5d5b69b0d2df",
+    "assets/portraits/species/human/male/parts/eyes/E07-layer.png": "78cc3baea4fe676abc1e25807bd8cc5aa8949cdd7ca7e1666101a849f6fc4960",
+    "assets/portraits/species/human/male/parts/eyebrows/S04-layer.png": "890fd584a230d92b54307d4af941d64ba102c0f4c830df7a526d3d8ef8573135",
+    "assets/portraits/species/human/male/parts/noses/N06-layer.png": "063c0c749e84134e501740c61576370bee4de56012fa36cad6cf17688c1c83e1",
+    "assets/portraits/species/human/male/parts/mouths/B04-layer.png": "abae53aa5b26767e1e8987213157fc6023eeca95ad25561a8d0a341842724bfa",
+    "assets/portraits/species/human/male/parts/hair/C11-layer.png": "3a0c1f2b42fd25b8c17b6c3b2899edc317cfb9a0fc741f736a00333d8d377fdd",
+    "assets/portraits/species/human/male/parts/eyes/E09-layer.png": "f56bc0de62d94680928916d702e6f496b0f08b0797c6a27bf874ad909f030570",
+    "assets/portraits/species/human/male/parts/eyebrows/S09-layer.png": "48d7a84608db610a10a22300e399faebf1019815e87632326daadb5c44ffd17c",
+    "assets/portraits/species/human/male/parts/noses/N08-layer.png": "0da11c1502b3a7873a38fd1ea405b2d33236fa63f1a25b904952df90b46aa731",
+    "assets/portraits/species/human/male/parts/mouths/B09-layer.png": "39298f6ce02474c048cb4490d1b1f40b4d57d20ca343a0c080820ec5cfb7f567",
+    "assets/portraits/species/human/male/parts/hair/C03-layer.png": "129d87e0b33be6b0a4261ee05f8337c9dfd78aab8fc9ca3472f3eeb250680484",
+    "assets/portraits/species/human/male/parts/eyes/E05-layer.png": "cc8959d17ebd9258d65a0a2ed328e01b4796de39346cf5190ef8ac7bb3323515",
+    "assets/portraits/species/human/male/parts/eyebrows/S05-layer.png": "c75e48d0459cda8e6e38c28f71b3622799712f3252eff60805771ed0337fb184",
+    "assets/portraits/species/human/male/parts/noses/N03-layer.png": "4aae5866882d9473ee99142b436e0615c5aba0c8c29922665cd856010f886ace",
+    "assets/portraits/species/human/male/parts/mouths/B06-layer.png": "e09f1da2379024a790356fc912fdc413869810d2a953adfd2df6a6d294b70dc8",
+    "assets/portraits/species/human/male/parts/hair/C05-layer.png": "4e2af121b83df21d9b44af67d7a9ad4416a5792021889840d641d82674711c87"
+  }
+}
