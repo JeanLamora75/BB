@@ -1,0 +1,27 @@
+{
+  "method": "source original, masks manuels, recalage par oeil, interpolation bilineaire unique",
+  "base_unchanged": true,
+  "hair_shift": -10,
+  "checks": [
+    {
+      "eyes": 1,
+      "brows": 1,
+      "overlap_alpha_gt32": 0
+    },
+    {
+      "eyes": 1,
+      "brows": 2,
+      "overlap_alpha_gt32": 0
+    },
+    {
+      "eyes": 2,
+      "brows": 1,
+      "overlap_alpha_gt32": 0
+    },
+    {
+      "eyes": 2,
+      "brows": 2,
+      "overlap_alpha_gt32": 0
+    }
+  ]
+}

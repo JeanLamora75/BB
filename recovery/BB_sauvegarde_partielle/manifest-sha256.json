@@ -1,0 +1,22 @@
+[
+  {
+    "path": "assets/portraits/species/human/male/base/human-male-base-original.png",
+    "source": "BB-base-transfer.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGBA",
+    "sha256": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844"
+  },
+  {
+    "path": "assets/portraits/species/human/male/parts/hair/C06-v2-layer.png",
+    "source": "BB-transfert-test.png",
+    "size": [
+      512,
+      512
+    ],
+    "mode": "RGBA",
+    "sha256": "5ef73035a5051c046c71d8e02356ee7ce8e5a654b306790769926e792c38a04d"
+  }
+]

@@ -1,0 +1,83 @@
+{
+  "canvas": [
+    512,
+    512
+  ],
+  "source": "a_detailed_comic_book_style_portrait_illustration.png",
+  "order": [
+    "base",
+    "rides",
+    "yeux",
+    "sourcils",
+    "nez",
+    "barbe",
+    "bouche",
+    "peintures",
+    "cicatrices",
+    "coiffure",
+    "armure"
+  ],
+  "transforms_normalized_source": {
+    "yeux": [
+      0.715,
+      0.715,
+      72.96000000000001,
+      108
+    ],
+    "sourcils": [
+      0.715,
+      0.715,
+      72.96000000000001,
+      108
+    ],
+    "nez": [
+      0.715,
+      0.715,
+      72.96000000000001,
+      108
+    ],
+    "bouche": [
+      0.715,
+      0.715,
+      72.96000000000001,
+      108
+    ],
+    "rides": [
+      0.715,
+      0.715,
+      72.96000000000001,
+      108
+    ],
+    "barbe": [
+      0.715,
+      0.715,
+      72.96000000000001,
+      108
+    ],
+    "cicatrices": [
+      0.715,
+      0.715,
+      72.96000000000001,
+      108
+    ],
+    "peintures": [
+      0.715,
+      0.715,
+      72.96000000000001,
+      108
+    ],
+    "coiffure": [
+      0.715,
+      0.715,
+      72.96000000000001,
+      108
+    ],
+    "armure": [
+      1.0,
+      0.73,
+      0,
+      138
+    ]
+  },
+  "limitations": "Masques polygonaux manuels adoucis, transformations bicubiques; pas de pixels inventés, zones occultées non reconstructibles, chevauchements et raccords non homologués."
+}

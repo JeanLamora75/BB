@@ -1,0 +1,133 @@
+{
+  "base_identical": true,
+  "hair_identical_to_lot_B": true,
+  "eye_brow_overlap_alpha_gt32": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "combinations": [
+    {
+      "portrait": 1,
+      "eyes": 1,
+      "brows": 1,
+      "nose": 1,
+      "mouth": 1,
+      "beard": 0,
+      "wrinkles": 0,
+      "hair": 0
+    },
+    {
+      "portrait": 2,
+      "eyes": 2,
+      "brows": 1,
+      "nose": 2,
+      "mouth": 2,
+      "beard": 2,
+      "wrinkles": 0,
+      "hair": 0
+    },
+    {
+      "portrait": 3,
+      "eyes": 1,
+      "brows": 2,
+      "nose": 2,
+      "mouth": 2,
+      "beard": 0,
+      "wrinkles": 1,
+      "hair": 0
+    },
+    {
+      "portrait": 4,
+      "eyes": 2,
+      "brows": 2,
+      "nose": 1,
+      "mouth": 1,
+      "beard": 1,
+      "wrinkles": 2,
+      "hair": 0
+    },
+    {
+      "portrait": 5,
+      "eyes": 1,
+      "brows": 1,
+      "nose": 1,
+      "mouth": 1,
+      "beard": 0,
+      "wrinkles": 0,
+      "hair": 1
+    },
+    {
+      "portrait": 6,
+      "eyes": 2,
+      "brows": 1,
+      "nose": 2,
+      "mouth": 2,
+      "beard": 2,
+      "wrinkles": 0,
+      "hair": 1
+    },
+    {
+      "portrait": 7,
+      "eyes": 1,
+      "brows": 2,
+      "nose": 2,
+      "mouth": 2,
+      "beard": 0,
+      "wrinkles": 1,
+      "hair": 1
+    },
+    {
+      "portrait": 8,
+      "eyes": 2,
+      "brows": 2,
+      "nose": 1,
+      "mouth": 1,
+      "beard": 1,
+      "wrinkles": 2,
+      "hair": 1
+    },
+    {
+      "portrait": 9,
+      "eyes": 1,
+      "brows": 1,
+      "nose": 1,
+      "mouth": 1,
+      "beard": 0,
+      "wrinkles": 0,
+      "hair": 2
+    },
+    {
+      "portrait": 10,
+      "eyes": 2,
+      "brows": 1,
+      "nose": 2,
+      "mouth": 2,
+      "beard": 2,
+      "wrinkles": 0,
+      "hair": 2
+    },
+    {
+      "portrait": 11,
+      "eyes": 1,
+      "brows": 2,
+      "nose": 2,
+      "mouth": 2,
+      "beard": 0,
+      "wrinkles": 1,
+      "hair": 2
+    },
+    {
+      "portrait": 12,
+      "eyes": 2,
+      "brows": 2,
+      "nose": 1,
+      "mouth": 1,
+      "beard": 1,
+      "wrinkles": 2,
+      "hair": 2
+    }
+  ],
+  "limitations": "Masks manual, eye skin transitions feathered, brow 2 dark-pixel filtering and local hole repair, no artistic approval; no recoloration or armor."
+}

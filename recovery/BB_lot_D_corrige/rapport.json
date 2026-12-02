@@ -1,0 +1,55 @@
+{
+  "method": "Composition alpha et transfert de texture locale; aucun générateur IA",
+  "base_identical": true,
+  "portraits": [
+    {
+      "id": 1,
+      "source_lot_C": 1,
+      "armure": "rouge",
+      "pixels_visage_y0_280_identiques": true
+    },
+    {
+      "id": 2,
+      "source_lot_C": 6,
+      "armure": "bleue",
+      "pixels_visage_y0_280_identiques": true
+    },
+    {
+      "id": 3,
+      "source_lot_C": 11,
+      "armure": "rouge",
+      "pixels_visage_y0_280_identiques": true
+    },
+    {
+      "id": 4,
+      "source_lot_C": 8,
+      "armure": "bleue",
+      "pixels_visage_y0_280_identiques": true
+    },
+    {
+      "id": 5,
+      "source_lot_C": 2,
+      "armure": "rouge",
+      "pixels_visage_y0_280_identiques": true
+    },
+    {
+      "id": 6,
+      "source_lot_C": 5,
+      "armure": "bleue",
+      "pixels_visage_y0_280_identiques": true
+    },
+    {
+      "id": 7,
+      "source_lot_C": 12,
+      "armure": "rouge",
+      "pixels_visage_y0_280_identiques": true
+    },
+    {
+      "id": 8,
+      "source_lot_C": 7,
+      "armure": "bleue",
+      "pixels_visage_y0_280_identiques": true
+    }
+  ],
+  "limitations": "Masques chromatiques candidats; texture reconstruite localement, pas une restauration exacte. Visages du lot C conservés."
+}

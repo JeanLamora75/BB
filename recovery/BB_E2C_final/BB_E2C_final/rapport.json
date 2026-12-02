@@ -1,0 +1,67 @@
+{
+  "corrections": [
+    {
+      "id": 9,
+      "dy": 0,
+      "ecartement_local_max": 0,
+      "avant": 0,
+      "apres": 0
+    },
+    {
+      "id": 10,
+      "dy": -8,
+      "ecartement_local_max": 0,
+      "avant": 10,
+      "apres": 0
+    },
+    {
+      "id": 11,
+      "dy": -4,
+      "ecartement_local_max": 12,
+      "avant": 171,
+      "apres": 0
+    },
+    {
+      "id": 12,
+      "dy": -6,
+      "ecartement_local_max": 0,
+      "avant": 26,
+      "apres": 0
+    },
+    {
+      "id": 13,
+      "dy": 0,
+      "ecartement_local_max": 0,
+      "avant": 0,
+      "apres": 0
+    },
+    {
+      "id": 14,
+      "dy": -6,
+      "ecartement_local_max": 8,
+      "avant": 52,
+      "apres": 0
+    }
+  ],
+  "assemblages": 42,
+  "sources_sha256": {
+    "nez-0002.png": "58648370c8f1482054d3833c69cf1d34225fdae9f16426cd470b916d2863d26f",
+    "armure-bleue.png": "54b63e60e6ba8ea9429603590175dda2a7ad84fc978198ae17f667da15e5f4e2",
+    "yeux.png": "ab5b6e52816591a61c6f207880972806e5956de0f3a88fa6efdb1a5711c54736",
+    "bouche-0002.png": "7d3a19e1f1d64298c174b873b1188655004dae1e4233ada829191f583fb7feb0",
+    "sourcils-0001.png": "dc7df9b9b0b5f003438ebed52bd9b0e28a02fc858a019d7ef2f499b43fc71b4d",
+    "human-male-eyes-0006.png": "f1d1eb246e6b97336de319294871a0e562d659807a9a528c8a9532fc5692cc65",
+    "planche.png": "a24ec05d48a407eebf8f130f02b155bf6b449a316091cbed1c217d4f9b181c87",
+    "sourcils-0002.png": "b8bffd8ecdae6b013be92ac34d46f839d6c63a02a5e17f791409079585569ded",
+    "armure-rouge.png": "54b5bd8e60374d111c223e0ba24b23597c40413f8b00d07dd4cd57b4b75cea46",
+    "nez-0001.png": "005c6c1ad588643f7808264e5cc9ab3da37ee0cf8671e2e4de6b78edabe7bfa8",
+    "barbe-0002.png": "4c8917f2819d65626c6517da5b5302a9e84ed8af5e87fab02980f1ddf0f4cf8a",
+    "human-male-eyes-0004.png": "817d712536a1e73dc68cf45b7034f5062f6e3bf6f3af5f291b2f12544ce87e25",
+    "human-male-eyes-0005.png": "597a3ad7313124a0e176b1bd83e8c7d7a3abadcdcc09af506ea718f73b25024f",
+    "bouche-0001.png": "8fb0aafc4fb7005ca8dd8b281a427995edf03751f15da233447ae5e6eec68a30",
+    "base.png": "e075a92fd4fd53ac69404697aab8fa9f1f420198b6e10ea36bc62a7fdf90f48f",
+    "rides-0001.png": "687f9680341570dbcc06677df6b57d910b1c506c82916d735b4f570122c53286"
+  },
+  "seuil_alpha": 32,
+  "limites": "Déformation horizontale locale des mèches 11 et 14; masques de couleur transformés mais non homologués. Pas de génération IA."
+}

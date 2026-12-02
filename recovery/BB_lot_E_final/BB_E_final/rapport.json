@@ -1,0 +1,485 @@
+{
+  "source_sha256": {
+    "bouche-0002.png": "7d3a19e1f1d64298c174b873b1188655004dae1e4233ada829191f583fb7feb0",
+    "armure-rouge.png": "54b5bd8e60374d111c223e0ba24b23597c40413f8b00d07dd4cd57b4b75cea46",
+    "rides-0001.png": "687f9680341570dbcc06677df6b57d910b1c506c82916d735b4f570122c53286",
+    "sourcils-0002.png": "b8bffd8ecdae6b013be92ac34d46f839d6c63a02a5e17f791409079585569ded",
+    "yeux-0002.png": "cad30d3995fe8ab8c7ef73ed63973ab09f8268f15497a3f72bd78b93e29e91cc",
+    "nez-0001.png": "005c6c1ad588643f7808264e5cc9ab3da37ee0cf8671e2e4de6b78edabe7bfa8",
+    "bouche-0001.png": "8fb0aafc4fb7005ca8dd8b281a427995edf03751f15da233447ae5e6eec68a30",
+    "base.png": "e075a92fd4fd53ac69404697aab8fa9f1f420198b6e10ea36bc62a7fdf90f48f",
+    "coiffure-0001.png": "f18b6f664ea0f1eaa3d5a1921a92bc80f3fa97c862d77488bf4acfda4784bc8f",
+    "barbe-0001.png": "ab590054b865e38bb88b2d49b59a21662921f4304b842da90c3efe09050bf9ec",
+    "cicatrices-0002.png": "93a53122ede6ad18f84e5d3135ecafb2169e33bcd972280d17c7141369334bfe",
+    "barbe-0002.png": "4c8917f2819d65626c6517da5b5302a9e84ed8af5e87fab02980f1ddf0f4cf8a",
+    "armure-bleue.png": "54b63e60e6ba8ea9429603590175dda2a7ad84fc978198ae17f667da15e5f4e2",
+    "nez-0002.png": "58648370c8f1482054d3833c69cf1d34225fdae9f16426cd470b916d2863d26f",
+    "coiffure-0002.png": "d55603d8c42f9fcc5b5e1fe058a51edc980134df0d73507ec4f40e17ec80e138",
+    "sourcils-0001.png": "dc7df9b9b0b5f003438ebed52bd9b0e28a02fc858a019d7ef2f499b43fc71b4d",
+    "cicatrices-0001.png": "5bd57c402c6804407e610ae6a7cf6bc9679157776bd793af0be1af6a6530be5b",
+    "fond-capillaire-0001.png": "408dbb05dcd330e5f8cab3df6f953fd41378ed09262200be1604d49549897134",
+    "yeux-0001.png": "1117eea9e60fea2b1207eb89aef5565173fd86c5197ed7a67cae0779a4595974",
+    "rides-0002.png": "060f135108c416efe3c8b18b66aa04d24bdb52025ba695be94babe459d7601db",
+    "peintures-0002.png": "bf378a3e70ce7ceff62ad3bf3ee61fee25209f3e00f3344f3b6aecce7fff0150",
+    "peintures-0001.png": "73bcd7f4eab38a219e14539416e6ae0b405dd254f8da2dd5304e518fbaae97bb"
+  },
+  "tests": {
+    "skin": 15,
+    "hair": 12,
+    "iris": 8,
+    "armor": 8,
+    "mixed": 6,
+    "alpha_preserved": true,
+    "team_independence": true
+  },
+  "palettes": [
+    {
+      "test": "carnations",
+      "palette": "F8E1D2",
+      "args": [
+        "F8E1D2",
+        "563D2C",
+        "956C43",
+        "A83B35",
+        "E7D8B8"
+      ]
+    },
+    {
+      "test": "carnations",
+      "palette": "F2CEB4",
+      "args": [
+        "F2CEB4",
+        "563D2C",
+        "956C43",
+        "A83B35",
+        "E7D8B8"
+      ]
+    },
+    {
+      "test": "carnations",
+      "palette": "E8C2AD",
+      "args": [
+        "E8C2AD",
+        "563D2C",
+        "956C43",
+        "A83B35",
+        "E7D8B8"
+      ]
+    },
+    {
+      "test": "carnations",
+      "palette": "E9BA93",
+      "args": [
+        "E9BA93",
+        "563D2C",
+        "956C43",
+        "A83B35",
+        "E7D8B8"
+      ]
+    },
+    {
+      "test": "carnations",
+      "palette": "E0AF88",
+      "args": [
+        "E0AF88",
+        "563D2C",
+        "956C43",
+        "A83B35",
+        "E7D8B8"
+      ]
+    },
+    {
+      "test": "carnations",
+      "palette": "D5A981",
+      "args": [
+        "D5A981",
+        "563D2C",
+        "956C43",
+        "A83B35",
+        "E7D8B8"
+      ]
+    },
+    {
+      "test": "carnations",
+      "palette": "C99B73",
+      "args": [
+        "C99B73",
+        "563D2C",
+        "956C43",
+        "A83B35",
+        "E7D8B8"
+      ]
+    },
+    {
+      "test": "carnations",
+      "palette": "BD905F",
+      "args": [
+        "BD905F",
+        "563D2C",
+        "956C43",
+        "A83B35",
+        "E7D8B8"
+      ]
+    },
+    {
+      "test": "carnations",
+      "palette": "B68156",
+      "args": [
+        "B68156",
+        "563D2C",
+        "956C43",
+        "A83B35",
+        "E7D8B8"
+      ]
+    },
+    {
+      "test": "carnations",
+      "palette": "A8734C",
+      "args": [
+        "A8734C",
+        "563D2C",
+        "956C43",
+        "A83B35",
+        "E7D8B8"
+      ]
+    },
+    {
+      "test": "carnations",
+      "palette": "96613F",
+      "args": [
+        "96613F",
+        "563D2C",
+        "956C43",
+        "A83B35",
+        "E7D8B8"
+      ]
+    },
+    {
+      "test": "carnations",
+      "palette": "845638",
+      "args": [
+        "845638",
+        "563D2C",
+        "956C43",
+        "A83B35",
+        "E7D8B8"
+      ]
+    },
+    {
+      "test": "carnations",
+      "palette": "714831",
+      "args": [
+        "714831",
+        "563D2C",
+        "956C43",
+        "A83B35",
+        "E7D8B8"
+      ]
+    },
+    {
+      "test": "carnations",
+      "palette": "583A2B",
+      "args": [
+        "583A2B",
+        "563D2C",
+        "956C43",
+        "A83B35",
+        "E7D8B8"
+      ]
+    },
+    {
+      "test": "carnations",
+      "palette": "402B24",
+      "args": [
+        "402B24",
+        "563D2C",
+        "956C43",
+        "A83B35",
+        "E7D8B8"
+      ]
+    },
+    {
+      "test": "cheveux",
+      "palette": "211E21",
+      "args": [
+        "C99B73",
+        "211E21",
+        "956C43",
+        "A83B35",
+        "E7D8B8"
+      ]
+    },
+    {
+      "test": "cheveux",
+      "palette": "382922",
+      "args": [
+        "C99B73",
+        "382922",
+        "956C43",
+        "A83B35",
+        "E7D8B8"
+      ]
+    },
+    {
+      "test": "cheveux",
+      "palette": "563D2C",
+      "args": [
+        "C99B73",
+        "563D2C",
+        "956C43",
+        "A83B35",
+        "E7D8B8"
+      ]
+    },
+    {
+      "test": "cheveux",
+      "palette": "795237",
+      "args": [
+        "C99B73",
+        "795237",
+        "956C43",
+        "A83B35",
+        "E7D8B8"
+      ]
+    },
+    {
+      "test": "cheveux",
+      "palette": "A37C50",
+      "args": [
+        "C99B73",
+        "A37C50",
+        "956C43",
+        "A83B35",
+        "E7D8B8"
+      ]
+    },
+    {
+      "test": "cheveux",
+      "palette": "B79A5F",
+      "args": [
+        "C99B73",
+        "B79A5F",
+        "956C43",
+        "A83B35",
+        "E7D8B8"
+      ]
+    },
+    {
+      "test": "cheveux",
+      "palette": "D9BE83",
+      "args": [
+        "C99B73",
+        "D9BE83",
+        "956C43",
+        "A83B35",
+        "E7D8B8"
+      ]
+    },
+    {
+      "test": "cheveux",
+      "palette": "A94F2F",
+      "args": [
+        "C99B73",
+        "A94F2F",
+        "956C43",
+        "A83B35",
+        "E7D8B8"
+      ]
+    },
+    {
+      "test": "cheveux",
+      "palette": "C27643",
+      "args": [
+        "C99B73",
+        "C27643",
+        "956C43",
+        "A83B35",
+        "E7D8B8"
+      ]
+    },
+    {
+      "test": "cheveux",
+      "palette": "8B8584",
+      "args": [
+        "C99B73",
+        "8B8584",
+        "956C43",
+        "A83B35",
+        "E7D8B8"
+      ]
+    },
+    {
+      "test": "cheveux",
+      "palette": "E1DDD4",
+      "args": [
+        "C99B73",
+        "E1DDD4",
+        "956C43",
+        "A83B35",
+        "E7D8B8"
+      ]
+    },
+    {
+      "test": "cheveux",
+      "palette": "686362",
+      "args": [
+        "C99B73",
+        "686362",
+        "956C43",
+        "A83B35",
+        "E7D8B8"
+      ]
+    },
+    {
+      "test": "iris",
+      "palette": "493127",
+      "args": [
+        "C99B73",
+        "563D2C",
+        "493127",
+        "A83B35",
+        "E7D8B8"
+      ]
+    },
+    {
+      "test": "iris",
+      "palette": "956C43",
+      "args": [
+        "C99B73",
+        "563D2C",
+        "956C43",
+        "A83B35",
+        "E7D8B8"
+      ]
+    },
+    {
+      "test": "iris",
+      "palette": "76503A",
+      "args": [
+        "C99B73",
+        "563D2C",
+        "76503A",
+        "A83B35",
+        "E7D8B8"
+      ]
+    },
+    {
+      "test": "iris",
+      "palette": "688A57",
+      "args": [
+        "C99B73",
+        "563D2C",
+        "688A57",
+        "A83B35",
+        "E7D8B8"
+      ]
+    },
+    {
+      "test": "iris",
+      "palette": "5B86B3",
+      "args": [
+        "C99B73",
+        "563D2C",
+        "5B86B3",
+        "A83B35",
+        "E7D8B8"
+      ]
+    },
+    {
+      "test": "iris",
+      "palette": "8B969E",
+      "args": [
+        "C99B73",
+        "563D2C",
+        "8B969E",
+        "A83B35",
+        "E7D8B8"
+      ]
+    },
+    {
+      "test": "iris",
+      "palette": "C48D35",
+      "args": [
+        "C99B73",
+        "563D2C",
+        "C48D35",
+        "A83B35",
+        "E7D8B8"
+      ]
+    },
+    {
+      "test": "iris",
+      "palette": "8DB7CB",
+      "args": [
+        "C99B73",
+        "563D2C",
+        "8DB7CB",
+        "A83B35",
+        "E7D8B8"
+      ]
+    }
+  ],
+  "mask_pixels": {
+    "base.png": {
+      "skin": 98534
+    },
+    "rides-0001.png": {
+      "skin": 241
+    },
+    "rides-0002.png": {
+      "skin": 142
+    },
+    "yeux-0001.png": {
+      "iris": 99,
+      "skin": 2920
+    },
+    "yeux-0002.png": {
+      "iris": 59,
+      "skin": 1575
+    },
+    "sourcils-0001.png": {
+      "hair": 1455
+    },
+    "sourcils-0002.png": {
+      "hair": 650
+    },
+    "nez-0001.png": {
+      "skin": 1302
+    },
+    "nez-0002.png": {
+      "skin": 1200
+    },
+    "bouche-0001.png": {
+      "skin": 1192
+    },
+    "bouche-0002.png": {
+      "skin": 726
+    },
+    "barbe-0001.png": {
+      "hair": 1901,
+      "skin": 4110
+    },
+    "barbe-0002.png": {
+      "hair": 3973,
+      "skin": 1964
+    },
+    "cicatrices-0001.png": {
+      "skin": 767
+    },
+    "cicatrices-0002.png": {
+      "skin": 572
+    },
+    "peintures-0001.png": {},
+    "peintures-0002.png": {},
+    "coiffure-0001.png": {
+      "hair": 11712
+    },
+    "coiffure-0002.png": {
+      "hair": 8094
+    },
+    "fond-capillaire-0001.png": {
+      "hair": 6001
+    }
+  },
+  "limitations": "Estimated pigment masks; secondary armor zones deliberately restricted; no guarantee every rivet excluded. Original facial seams remain; no texture synthesis or geometry change. No helmet assets in source. No runtime or GitHub."
+}

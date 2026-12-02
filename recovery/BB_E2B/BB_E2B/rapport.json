@@ -1,0 +1,161 @@
+{
+  "base_sha256_rgba": "72791b681615e7af09bbde9ec3748437e4c3d45ffdca769643654613c0b0fb8a",
+  "nouveaux_calques": 8,
+  "assemblages": 24,
+  "source": "planche graphique générée précédemment",
+  "note": "Extraction et assemblage Pillow réels; masques iris candidats; sourcils et raccords à contrôler visuellement. Le regard méfiant conserve son décalage pupillaire intentionnel. Aucun changement de source ni génération IA pendant le traitement.",
+  "composants": [
+    {
+      "id": "human-male-eyes-0003",
+      "nom": "Neutre",
+      "source_panel": 1,
+      "crop": [
+        235,
+        186,
+        715,
+        276
+      ],
+      "bbox": [
+        200,
+        202,
+        311,
+        221
+      ],
+      "iris_mask_pixels": 116,
+      "sha256_rgba": "5b83efd7f1deef82cd3b6935147af6c0f24deae791cdb5acb6c9dfc1f4cd7d54"
+    },
+    {
+      "id": "human-male-eyes-0004",
+      "nom": "Déterminé",
+      "source_panel": 3,
+      "crop": [
+        235,
+        526,
+        715,
+        616
+      ],
+      "bbox": [
+        200,
+        203,
+        313,
+        221
+      ],
+      "iris_mask_pixels": 113,
+      "sha256_rgba": "e4c22b2a43f2938b4136fb2f8eb866cb9ad53f63be453a2492a119425f588e92"
+    },
+    {
+      "id": "human-male-eyes-0005",
+      "nom": "Rond",
+      "source_panel": 4,
+      "crop": [
+        235,
+        694,
+        715,
+        784
+      ],
+      "bbox": [
+        200,
+        202,
+        312,
+        222
+      ],
+      "iris_mask_pixels": 170,
+      "sha256_rgba": "0511443f2eb2c733e48dd905dda24ef6c318a5d31105b9135ad2288bed9f64b6"
+    },
+    {
+      "id": "human-male-eyes-0006",
+      "nom": "Amande",
+      "source_panel": 5,
+      "crop": [
+        235,
+        865,
+        715,
+        955
+      ],
+      "bbox": [
+        199,
+        202,
+        313,
+        222
+      ],
+      "iris_mask_pixels": 106,
+      "sha256_rgba": "97e1e77584735267786b614d3182baae1d95864141377bd1e248a9b8e43c7db9"
+    },
+    {
+      "id": "human-male-eyes-0007",
+      "nom": "Plissé",
+      "source_panel": 6,
+      "crop": [
+        1005,
+        186,
+        1485,
+        276
+      ],
+      "bbox": [
+        200,
+        206,
+        313,
+        217
+      ],
+      "iris_mask_pixels": 42,
+      "sha256_rgba": "2be3124ac14545450284ba5ae459f0624c7a3d7a3975a8c70b84bfff11bc9f41"
+    },
+    {
+      "id": "human-male-eyes-0008",
+      "nom": "Fatigué",
+      "source_panel": 7,
+      "crop": [
+        1005,
+        357,
+        1485,
+        447
+      ],
+      "bbox": [
+        200,
+        203,
+        313,
+        221
+      ],
+      "iris_mask_pixels": 82,
+      "sha256_rgba": "b56f816d510f62e4581055ac4fae85bc818cc1eafcde8a180684885fc884aaaf"
+    },
+    {
+      "id": "human-male-eyes-0009",
+      "nom": "Méfiant",
+      "source_panel": 8,
+      "crop": [
+        1005,
+        526,
+        1485,
+        616
+      ],
+      "bbox": [
+        201,
+        204,
+        313,
+        220
+      ],
+      "iris_mask_pixels": 64,
+      "sha256_rgba": "3c006f2dc06de379a9408a9c4ca9d0ab986ca69fd777a2a8af48cea658c9c7d5"
+    },
+    {
+      "id": "human-male-eyes-0010",
+      "nom": "Paupières tombantes",
+      "source_panel": 10,
+      "crop": [
+        1005,
+        865,
+        1485,
+        955
+      ],
+      "bbox": [
+        200,
+        202,
+        313,
+        221
+      ],
+      "iris_mask_pixels": 89,
+      "sha256_rgba": "34d0f47b07267bfbcaee8ca1d0ce525af5a0356e7f15b882bff749618537dbaf"
+    }
+  ]
+}

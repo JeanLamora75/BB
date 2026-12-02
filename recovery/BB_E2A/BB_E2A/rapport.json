@@ -1,0 +1,197 @@
+{
+  "base_sha256_rgba": "72791b681615e7af09bbde9ec3748437e4c3d45ffdca769643654613c0b0fb8a",
+  "source_dimensions": [
+    1536,
+    1024
+  ],
+  "assemblages": 12,
+  "calques": [
+    {
+      "id": 3,
+      "nom": "Crâne rasé",
+      "source_crop": [
+        0,
+        0,
+        512,
+        440
+      ],
+      "source_alpha_bbox": [
+        78,
+        68,
+        433,
+        358
+      ],
+      "size": [
+        148,
+        121
+      ],
+      "position": [
+        182,
+        116
+      ],
+      "alpha_bbox": [
+        182,
+        116,
+        330,
+        237
+      ],
+      "sha256": "4f99b81bc629d5cde79d017f7fdbf705d9852b89c799238c45b4ddaaba8e1a53"
+    },
+    {
+      "id": 4,
+      "nom": "Brosse",
+      "source_crop": [
+        512,
+        0,
+        1024,
+        440
+      ],
+      "source_alpha_bbox": [
+        58,
+        22,
+        450,
+        367
+      ],
+      "size": [
+        163,
+        143
+      ],
+      "position": [
+        174,
+        105
+      ],
+      "alpha_bbox": [
+        174,
+        105,
+        337,
+        248
+      ],
+      "sha256": "8a05667e63c3046f636b303670ae7f5b1a29ac77c6d47ea5d69456cbf4dc5f07"
+    },
+    {
+      "id": 5,
+      "nom": "Raie latérale",
+      "source_crop": [
+        1024,
+        0,
+        1536,
+        440
+      ],
+      "source_alpha_bbox": [
+        53,
+        30,
+        462,
+        378
+      ],
+      "size": [
+        165,
+        140
+      ],
+      "position": [
+        174,
+        103
+      ],
+      "alpha_bbox": [
+        174,
+        103,
+        339,
+        243
+      ],
+      "sha256": "9830a5d26cca4cbd37f8fe1db58dde8dded842c954d9ee23a44866dd7428883f"
+    },
+    {
+      "id": 6,
+      "nom": "Boucles courtes",
+      "source_crop": [
+        0,
+        440,
+        512,
+        1024
+      ],
+      "source_alpha_bbox": [
+        67,
+        49,
+        481,
+        387
+      ],
+      "size": [
+        177,
+        145
+      ],
+      "position": [
+        168,
+        106
+      ],
+      "alpha_bbox": [
+        168,
+        106,
+        345,
+        251
+      ],
+      "sha256": "2a7eaf16d284229b9550e6845bbf19ca21faa732bb40486e2874623cf952b620"
+    },
+    {
+      "id": 7,
+      "nom": "Crête",
+      "source_crop": [
+        512,
+        440,
+        1024,
+        1024
+      ],
+      "source_alpha_bbox": [
+        96,
+        11,
+        417,
+        383
+      ],
+      "size": [
+        145,
+        168
+      ],
+      "position": [
+        184,
+        67
+      ],
+      "alpha_bbox": [
+        184,
+        67,
+        329,
+        235
+      ],
+      "sha256": "dbc90c2466f6374ae3cd65b86e0cfe5285bc7a2b0dec5fa0de8e06aafa10df91"
+    },
+    {
+      "id": 8,
+      "nom": "Cheveux longs",
+      "source_crop": [
+        1024,
+        440,
+        1536,
+        1024
+      ],
+      "source_alpha_bbox": [
+        7,
+        40,
+        506,
+        565
+      ],
+      "size": [
+        206,
+        217
+      ],
+      "position": [
+        153,
+        102
+      ],
+      "alpha_bbox": [
+        153,
+        102,
+        359,
+        319
+      ],
+      "sha256": "c2dc6f0a20b0a2595ed3b0fb2afebd874bb648dc5f6e8dc1a0c4ede81ba407d9"
+    }
+  ],
+  "note": "Masques de recoloration candidats; pas de validation artistique automatique. Aucune génération IA pendant le traitement."
+}

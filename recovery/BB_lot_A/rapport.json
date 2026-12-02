@@ -1,0 +1,6 @@
+{
+  "added_underlay_pixels_alpha_gt32_hair_alpha_lt223": 200,
+  "base_unchanged": true,
+  "hair_unchanged": true,
+  "method": "nearest existing hair texture, darkened, clipped to upper scalp polygon; no compression; manually chosen region; not complete artistic validation"
+}
