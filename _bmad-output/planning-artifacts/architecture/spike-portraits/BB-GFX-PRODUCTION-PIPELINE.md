@@ -1,0 +1,18 @@
+# BB-GFX Production Pipeline — architecture et reprise
+Statut : implémentation initiale candidate ; CI et récupération des preuves à vérifier sur le commit réel. Décision Winston, implémentation Amelia, contrôle Murat (rôles BMAD, non processus autonomes).
+## Décision
+GitHub Actions exécute Python/Pillow depuis un checkout du dépôt. Aucun transfert manuel des 36 PNG vers ChatGPT, aucun uv. Le pipeline pilote le compositeur exploratoire historique lot1-v2, qui protège également le nez ; il ne remplace pas le contrat ADAPTIVE-COMPOSITOR ni ne prétend homologuer les candidats.
+## Procédure obligatoire
+1. Avant toute édition artistique, lire GRAPHICS-PRODUCTION-PROTOCOL et vérifier le véritable gabarit, les ressources et la capacité de présentation des preuves. Ne pas générer si bloqué.
+2. Publier la source artistique et les calques extraits, masques et preuves de comparaison ; un composant à la fois. Le pipeline ne réalise pas la génération ni l'extraction artistique. Les profils de recalage sont préparés hors composition ; aucun redimensionnement runtime.
+3. Copier le manifeste scripts/portraits/production-manifests/P06-v2.json vers un identifiant candidat distinct et adapter les chemins. Quatre visages, un slot, gabarit SHA-256, calques 512 RGBA et masques L. B07-v2 obligatoire pour le cas B07. Les manifestes sont relatifs à la racine du dépôt. La V1 cible la pilosité humaine masculine et le gabarit natif 1254x1254 ; autres genres, espèces, sourcils et matrice complète nécessitent des extensions.
+4. Commit sur la branche graphique. Le workflow BB-GFX Production Pipeline tourne sur push des ressources/scripts ou lancement manuel si disponible. Il refuse les fichiers manquants, formats invalides, empreinte du gabarit incorrecte, masque couleur hors alpha, composant invisible, pixels protégés ou hors support modifiés, et écrasement de sortie. L'audit contient les SHA-256 des entrées et sorties. Le ZIP de preuve CI est directement décompressable à la racine, distinct du ZIP homologué BB-GFX-42.
+5. Contrôler le run du commit exact, les jobs, les logs, puis télécharger l'artefact bb-gfx-production-<SHA>. Présenter les vrais PNG/planche, sans IA ; si la lecture binaire dans ChatGPT échoue, signaler le blocage de présentation et fournir le lien du run, ne pas inventer d'image. Ne pas demander une nouvelle publication de fichiers déjà présents.
+6. La CI verte ne constitue jamais une validation artistique ni une certification BB-GFX-01 à 46. Sally contrôle l'extraction, les textures et le rendu natif/512 ; le porteur valide le composant ; Murat vérifie la compatibilité séparément. Publier durablement les preuves et ressources candidates, vérifier leur présence et SHA ; les artefacts CI expirent après 30 jours et ne suffisent pas à BB-GFX-45/46. La sauvegarde définitive et le passage au composant suivant restent bloqués sans validation humaine et publication vérifiée. Le pipeline V1 n'automatise pas cette publication durable.
+## Critères QA
+- P06-v2 sert de régression réelle avec les quatre calques versionnés existants, pas de nouvelle P07.
+- Test positif : quatre portraits, témoins, audit, archive intègre.
+- Tests négatifs : gabarit incorrect, fichier manquant, sortie déjà existante.
+- Non-régression : tests existants du compositeur ; état CI réel à consigner séparément.
+## Reprise
+Ne jamais dépendre de chemins /mnt/data historiques pour une production CI. Si le transfert d'une nouvelle source artistique vers GitHub échoue, arrêter avant assemblage et inventorier les fichiers concernés. L'accès aux artefacts et la sauvegarde pérenne doivent être vérifiés avant de déclarer la chaîne opérationnelle de bout en bout.

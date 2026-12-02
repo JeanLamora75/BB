@@ -10,3 +10,6 @@ Les masques et le compositeur adaptatif sont définis dans le contrat ADAPTIVE-C
 
 ## Sauvegarde autonome — tous les agents BMAD
 Mandat permanent du porteur du projet (2 décembre 2026) : sauvegarder spontanément sur GitHub les ressources utiles à chaque mission (sources, calques, masques, scripts, décisions, rapports et preuves), dans les emplacements du référentiel ; vérifier le commit et les fichiers après publication. Ne pas attendre une demande supplémentaire. Conserver les candidats séparés des homologués ; respecter BB-GFX-42 (ZIP par lot complet ou sur demande). Signaler immédiatement toute impossibilité de transfert, écriture ou vérification, avec liste des éléments non sauvegardés. Ne jamais prétendre avoir publié ou testé sans preuve. Ne change pas les règles d'autorisation Jira ni de validation artistique/fonctionnelle. Branches dédiées par défaut.
+
+## Chaîne BB-GFX obligatoire
+Pour les assemblages de pilosité, utiliser le pipeline du dépôt et suivre [la procédure BMAD](_bmad-output/planning-artifacts/architecture/spike-portraits/BB-GFX-PRODUCTION-PIPELINE.md). Vérifier les prérequis, le run du commit exact, les preuves réelles, la validation artistique et la sauvegarde durable. Ne jamais présenter une génération IA comme un assemblage ni déclarer une livraison sans preuve.
