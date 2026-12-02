@@ -101,3 +101,16 @@ Le [contrat de composition adaptative](ADAPTIVE-COMPOSITOR.md) précise les entr
 | BB-GFX-41 | Effectuer les adaptations et assemblages exclusivement avec Python/Pillow, sans IA graphique. |
 
 Le prototype S01 utilise onze profils manuels et des rotations rigides. L’homologation reste bloquée tant que les profils et les combinaisons n’ont pas été validés artistiquement et que les ressources sources ne sont pas homologuées. Aucun test géométrique ne vaut validation artistique.
+
+
+## Sauvegarde pérenne — règles approuvées le 2 décembre 2026
+
+| ID | Règle obligatoire |
+|---|---|
+| BB-GFX-42 | Produire une sauvegarde ZIP après validation artistique d'un lot complet (yeux, nez, sourcils, coiffures, etc.) ou sur demande explicite du porteur du projet. |
+| BB-GFX-43 | Archiver les calques, masques, sources, scripts reproductibles, audits et assemblages. |
+| BB-GFX-44 | Produire un manifeste SHA-256 des ressources validées. |
+| BB-GFX-45 | Vérifier la présence effective des ressources sur GitHub après publication. |
+| BB-GFX-46 | Ne considérer aucun composant comme livré tant que sa sauvegarde pérenne n'est pas vérifiée. |
+
+La validation artistique individuelle reste obligatoire avant de passer au composant suivant ; la fréquence de production du ZIP ne modifie pas cette règle. Les ressources historiques et candidates restent séparées des ressources homologuées. Aucun fichier manquant ne doit être remplacé silencieusement par une version antérieure.
