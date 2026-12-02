@@ -1,0 +1,2290 @@
+{
+  "base_sha256": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844",
+  "source_integrity": true,
+  "eyebrow_tests": [
+    {
+      "brow": "S01",
+      "color": "Noir",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S01",
+      "color": "Brun foncé",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S01",
+      "color": "Châtain",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S01",
+      "color": "Châtain clair",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S01",
+      "color": "Blond foncé",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S01",
+      "color": "Blond doré",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S01",
+      "color": "Blond platine",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S01",
+      "color": "Roux",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S01",
+      "color": "Auburn",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S01",
+      "color": "Poivre et sel",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S01",
+      "color": "Gris argenté",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S01",
+      "color": "Blanc",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S01",
+      "color": "Rouge",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S01",
+      "color": "Bleu",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S01",
+      "color": "Vert",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S01",
+      "color": "Violet",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S02",
+      "color": "Noir",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S02",
+      "color": "Brun foncé",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S02",
+      "color": "Châtain",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S02",
+      "color": "Châtain clair",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S02",
+      "color": "Blond foncé",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S02",
+      "color": "Blond doré",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S02",
+      "color": "Blond platine",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S02",
+      "color": "Roux",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S02",
+      "color": "Auburn",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S02",
+      "color": "Poivre et sel",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S02",
+      "color": "Gris argenté",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S02",
+      "color": "Blanc",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S02",
+      "color": "Rouge",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S02",
+      "color": "Bleu",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S02",
+      "color": "Vert",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S02",
+      "color": "Violet",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S03",
+      "color": "Noir",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S03",
+      "color": "Brun foncé",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S03",
+      "color": "Châtain",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S03",
+      "color": "Châtain clair",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S03",
+      "color": "Blond foncé",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S03",
+      "color": "Blond doré",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S03",
+      "color": "Blond platine",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S03",
+      "color": "Roux",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S03",
+      "color": "Auburn",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S03",
+      "color": "Poivre et sel",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S03",
+      "color": "Gris argenté",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S03",
+      "color": "Blanc",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S03",
+      "color": "Rouge",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S03",
+      "color": "Bleu",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S03",
+      "color": "Vert",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S03",
+      "color": "Violet",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S04",
+      "color": "Noir",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S04",
+      "color": "Brun foncé",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S04",
+      "color": "Châtain",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S04",
+      "color": "Châtain clair",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S04",
+      "color": "Blond foncé",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S04",
+      "color": "Blond doré",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S04",
+      "color": "Blond platine",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S04",
+      "color": "Roux",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S04",
+      "color": "Auburn",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S04",
+      "color": "Poivre et sel",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S04",
+      "color": "Gris argenté",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S04",
+      "color": "Blanc",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S04",
+      "color": "Rouge",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S04",
+      "color": "Bleu",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S04",
+      "color": "Vert",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S04",
+      "color": "Violet",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S05",
+      "color": "Noir",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S05",
+      "color": "Brun foncé",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S05",
+      "color": "Châtain",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S05",
+      "color": "Châtain clair",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S05",
+      "color": "Blond foncé",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S05",
+      "color": "Blond doré",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S05",
+      "color": "Blond platine",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S05",
+      "color": "Roux",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S05",
+      "color": "Auburn",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S05",
+      "color": "Poivre et sel",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S05",
+      "color": "Gris argenté",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S05",
+      "color": "Blanc",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S05",
+      "color": "Rouge",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S05",
+      "color": "Bleu",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S05",
+      "color": "Vert",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S05",
+      "color": "Violet",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S06",
+      "color": "Noir",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S06",
+      "color": "Brun foncé",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S06",
+      "color": "Châtain",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S06",
+      "color": "Châtain clair",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S06",
+      "color": "Blond foncé",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S06",
+      "color": "Blond doré",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S06",
+      "color": "Blond platine",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S06",
+      "color": "Roux",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S06",
+      "color": "Auburn",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S06",
+      "color": "Poivre et sel",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S06",
+      "color": "Gris argenté",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S06",
+      "color": "Blanc",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S06",
+      "color": "Rouge",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S06",
+      "color": "Bleu",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S06",
+      "color": "Vert",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S06",
+      "color": "Violet",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S07",
+      "color": "Noir",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S07",
+      "color": "Brun foncé",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S07",
+      "color": "Châtain",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S07",
+      "color": "Châtain clair",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S07",
+      "color": "Blond foncé",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S07",
+      "color": "Blond doré",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S07",
+      "color": "Blond platine",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S07",
+      "color": "Roux",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S07",
+      "color": "Auburn",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S07",
+      "color": "Poivre et sel",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S07",
+      "color": "Gris argenté",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S07",
+      "color": "Blanc",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S07",
+      "color": "Rouge",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S07",
+      "color": "Bleu",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S07",
+      "color": "Vert",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S07",
+      "color": "Violet",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S08",
+      "color": "Noir",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S08",
+      "color": "Brun foncé",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S08",
+      "color": "Châtain",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S08",
+      "color": "Châtain clair",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S08",
+      "color": "Blond foncé",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S08",
+      "color": "Blond doré",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S08",
+      "color": "Blond platine",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S08",
+      "color": "Roux",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S08",
+      "color": "Auburn",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S08",
+      "color": "Poivre et sel",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S08",
+      "color": "Gris argenté",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S08",
+      "color": "Blanc",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S08",
+      "color": "Rouge",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S08",
+      "color": "Bleu",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S08",
+      "color": "Vert",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S08",
+      "color": "Violet",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S09",
+      "color": "Noir",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S09",
+      "color": "Brun foncé",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S09",
+      "color": "Châtain",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S09",
+      "color": "Châtain clair",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S09",
+      "color": "Blond foncé",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S09",
+      "color": "Blond doré",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S09",
+      "color": "Blond platine",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S09",
+      "color": "Roux",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S09",
+      "color": "Auburn",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S09",
+      "color": "Poivre et sel",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S09",
+      "color": "Gris argenté",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S09",
+      "color": "Blanc",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S09",
+      "color": "Rouge",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S09",
+      "color": "Bleu",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S09",
+      "color": "Vert",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S09",
+      "color": "Violet",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S10",
+      "color": "Noir",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S10",
+      "color": "Brun foncé",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S10",
+      "color": "Châtain",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S10",
+      "color": "Châtain clair",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S10",
+      "color": "Blond foncé",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S10",
+      "color": "Blond doré",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S10",
+      "color": "Blond platine",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S10",
+      "color": "Roux",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S10",
+      "color": "Auburn",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S10",
+      "color": "Poivre et sel",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S10",
+      "color": "Gris argenté",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S10",
+      "color": "Blanc",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S10",
+      "color": "Rouge",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S10",
+      "color": "Bleu",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S10",
+      "color": "Vert",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    },
+    {
+      "brow": "S10",
+      "color": "Violet",
+      "outside_mask_changed": 0,
+      "alpha_unchanged": true
+    }
+  ],
+  "synchronized_tests": [
+    {
+      "hair": "C01",
+      "brow": "S01",
+      "color": "Noir",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C01",
+      "brow": "S01",
+      "color": "Brun foncé",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C01",
+      "brow": "S01",
+      "color": "Châtain",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C01",
+      "brow": "S01",
+      "color": "Châtain clair",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C01",
+      "brow": "S01",
+      "color": "Blond foncé",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C01",
+      "brow": "S01",
+      "color": "Blond doré",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C01",
+      "brow": "S01",
+      "color": "Blond platine",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C01",
+      "brow": "S01",
+      "color": "Roux",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C01",
+      "brow": "S01",
+      "color": "Auburn",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C01",
+      "brow": "S01",
+      "color": "Poivre et sel",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C01",
+      "brow": "S01",
+      "color": "Gris argenté",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C01",
+      "brow": "S01",
+      "color": "Blanc",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C01",
+      "brow": "S01",
+      "color": "Rouge",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C01",
+      "brow": "S01",
+      "color": "Bleu",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C01",
+      "brow": "S01",
+      "color": "Vert",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C01",
+      "brow": "S01",
+      "color": "Violet",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C02",
+      "brow": "S01",
+      "color": "Noir",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C02",
+      "brow": "S01",
+      "color": "Brun foncé",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C02",
+      "brow": "S01",
+      "color": "Châtain",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C02",
+      "brow": "S01",
+      "color": "Châtain clair",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C02",
+      "brow": "S01",
+      "color": "Blond foncé",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C02",
+      "brow": "S01",
+      "color": "Blond doré",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C02",
+      "brow": "S01",
+      "color": "Blond platine",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C02",
+      "brow": "S01",
+      "color": "Roux",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C02",
+      "brow": "S01",
+      "color": "Auburn",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C02",
+      "brow": "S01",
+      "color": "Poivre et sel",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C02",
+      "brow": "S01",
+      "color": "Gris argenté",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C02",
+      "brow": "S01",
+      "color": "Blanc",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C02",
+      "brow": "S01",
+      "color": "Rouge",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C02",
+      "brow": "S01",
+      "color": "Bleu",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C02",
+      "brow": "S01",
+      "color": "Vert",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C02",
+      "brow": "S01",
+      "color": "Violet",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C03",
+      "brow": "S01",
+      "color": "Noir",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C03",
+      "brow": "S01",
+      "color": "Brun foncé",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C03",
+      "brow": "S01",
+      "color": "Châtain",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C03",
+      "brow": "S01",
+      "color": "Châtain clair",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C03",
+      "brow": "S01",
+      "color": "Blond foncé",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C03",
+      "brow": "S01",
+      "color": "Blond doré",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C03",
+      "brow": "S01",
+      "color": "Blond platine",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C03",
+      "brow": "S01",
+      "color": "Roux",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C03",
+      "brow": "S01",
+      "color": "Auburn",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C03",
+      "brow": "S01",
+      "color": "Poivre et sel",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C03",
+      "brow": "S01",
+      "color": "Gris argenté",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C03",
+      "brow": "S01",
+      "color": "Blanc",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C03",
+      "brow": "S01",
+      "color": "Rouge",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C03",
+      "brow": "S01",
+      "color": "Bleu",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C03",
+      "brow": "S01",
+      "color": "Vert",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C03",
+      "brow": "S01",
+      "color": "Violet",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C04",
+      "brow": "S01",
+      "color": "Noir",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C04",
+      "brow": "S01",
+      "color": "Brun foncé",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C04",
+      "brow": "S01",
+      "color": "Châtain",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C04",
+      "brow": "S01",
+      "color": "Châtain clair",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C04",
+      "brow": "S01",
+      "color": "Blond foncé",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C04",
+      "brow": "S01",
+      "color": "Blond doré",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C04",
+      "brow": "S01",
+      "color": "Blond platine",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C04",
+      "brow": "S01",
+      "color": "Roux",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C04",
+      "brow": "S01",
+      "color": "Auburn",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C04",
+      "brow": "S01",
+      "color": "Poivre et sel",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C04",
+      "brow": "S01",
+      "color": "Gris argenté",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C04",
+      "brow": "S01",
+      "color": "Blanc",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C04",
+      "brow": "S01",
+      "color": "Rouge",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C04",
+      "brow": "S01",
+      "color": "Bleu",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C04",
+      "brow": "S01",
+      "color": "Vert",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C04",
+      "brow": "S01",
+      "color": "Violet",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C05",
+      "brow": "S01",
+      "color": "Noir",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C05",
+      "brow": "S01",
+      "color": "Brun foncé",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C05",
+      "brow": "S01",
+      "color": "Châtain",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C05",
+      "brow": "S01",
+      "color": "Châtain clair",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C05",
+      "brow": "S01",
+      "color": "Blond foncé",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C05",
+      "brow": "S01",
+      "color": "Blond doré",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C05",
+      "brow": "S01",
+      "color": "Blond platine",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C05",
+      "brow": "S01",
+      "color": "Roux",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C05",
+      "brow": "S01",
+      "color": "Auburn",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C05",
+      "brow": "S01",
+      "color": "Poivre et sel",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C05",
+      "brow": "S01",
+      "color": "Gris argenté",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C05",
+      "brow": "S01",
+      "color": "Blanc",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C05",
+      "brow": "S01",
+      "color": "Rouge",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C05",
+      "brow": "S01",
+      "color": "Bleu",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C05",
+      "brow": "S01",
+      "color": "Vert",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C05",
+      "brow": "S01",
+      "color": "Violet",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C06-v2",
+      "brow": "S01",
+      "color": "Noir",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C06-v2",
+      "brow": "S01",
+      "color": "Brun foncé",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C06-v2",
+      "brow": "S01",
+      "color": "Châtain",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C06-v2",
+      "brow": "S01",
+      "color": "Châtain clair",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C06-v2",
+      "brow": "S01",
+      "color": "Blond foncé",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C06-v2",
+      "brow": "S01",
+      "color": "Blond doré",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C06-v2",
+      "brow": "S01",
+      "color": "Blond platine",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C06-v2",
+      "brow": "S01",
+      "color": "Roux",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C06-v2",
+      "brow": "S01",
+      "color": "Auburn",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C06-v2",
+      "brow": "S01",
+      "color": "Poivre et sel",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C06-v2",
+      "brow": "S01",
+      "color": "Gris argenté",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C06-v2",
+      "brow": "S01",
+      "color": "Blanc",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C06-v2",
+      "brow": "S01",
+      "color": "Rouge",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C06-v2",
+      "brow": "S01",
+      "color": "Bleu",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C06-v2",
+      "brow": "S01",
+      "color": "Vert",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C06-v2",
+      "brow": "S01",
+      "color": "Violet",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C07-v4",
+      "brow": "S01",
+      "color": "Noir",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C07-v4",
+      "brow": "S01",
+      "color": "Brun foncé",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C07-v4",
+      "brow": "S01",
+      "color": "Châtain",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C07-v4",
+      "brow": "S01",
+      "color": "Châtain clair",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C07-v4",
+      "brow": "S01",
+      "color": "Blond foncé",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C07-v4",
+      "brow": "S01",
+      "color": "Blond doré",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C07-v4",
+      "brow": "S01",
+      "color": "Blond platine",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C07-v4",
+      "brow": "S01",
+      "color": "Roux",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C07-v4",
+      "brow": "S01",
+      "color": "Auburn",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C07-v4",
+      "brow": "S01",
+      "color": "Poivre et sel",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C07-v4",
+      "brow": "S01",
+      "color": "Gris argenté",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C07-v4",
+      "brow": "S01",
+      "color": "Blanc",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C07-v4",
+      "brow": "S01",
+      "color": "Rouge",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C07-v4",
+      "brow": "S01",
+      "color": "Bleu",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C07-v4",
+      "brow": "S01",
+      "color": "Vert",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C07-v4",
+      "brow": "S01",
+      "color": "Violet",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C08-v8",
+      "brow": "S01",
+      "color": "Noir",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C08-v8",
+      "brow": "S01",
+      "color": "Brun foncé",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C08-v8",
+      "brow": "S01",
+      "color": "Châtain",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C08-v8",
+      "brow": "S01",
+      "color": "Châtain clair",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C08-v8",
+      "brow": "S01",
+      "color": "Blond foncé",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C08-v8",
+      "brow": "S01",
+      "color": "Blond doré",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C08-v8",
+      "brow": "S01",
+      "color": "Blond platine",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C08-v8",
+      "brow": "S01",
+      "color": "Roux",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C08-v8",
+      "brow": "S01",
+      "color": "Auburn",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C08-v8",
+      "brow": "S01",
+      "color": "Poivre et sel",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C08-v8",
+      "brow": "S01",
+      "color": "Gris argenté",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C08-v8",
+      "brow": "S01",
+      "color": "Blanc",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C08-v8",
+      "brow": "S01",
+      "color": "Rouge",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C08-v8",
+      "brow": "S01",
+      "color": "Bleu",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C08-v8",
+      "brow": "S01",
+      "color": "Vert",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C08-v8",
+      "brow": "S01",
+      "color": "Violet",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C09",
+      "brow": "S01",
+      "color": "Noir",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C09",
+      "brow": "S01",
+      "color": "Brun foncé",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C09",
+      "brow": "S01",
+      "color": "Châtain",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C09",
+      "brow": "S01",
+      "color": "Châtain clair",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C09",
+      "brow": "S01",
+      "color": "Blond foncé",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C09",
+      "brow": "S01",
+      "color": "Blond doré",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C09",
+      "brow": "S01",
+      "color": "Blond platine",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C09",
+      "brow": "S01",
+      "color": "Roux",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C09",
+      "brow": "S01",
+      "color": "Auburn",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C09",
+      "brow": "S01",
+      "color": "Poivre et sel",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C09",
+      "brow": "S01",
+      "color": "Gris argenté",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C09",
+      "brow": "S01",
+      "color": "Blanc",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C09",
+      "brow": "S01",
+      "color": "Rouge",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C09",
+      "brow": "S01",
+      "color": "Bleu",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C09",
+      "brow": "S01",
+      "color": "Vert",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C09",
+      "brow": "S01",
+      "color": "Violet",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C10-v2",
+      "brow": "S01",
+      "color": "Noir",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C10-v2",
+      "brow": "S01",
+      "color": "Brun foncé",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C10-v2",
+      "brow": "S01",
+      "color": "Châtain",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C10-v2",
+      "brow": "S01",
+      "color": "Châtain clair",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C10-v2",
+      "brow": "S01",
+      "color": "Blond foncé",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C10-v2",
+      "brow": "S01",
+      "color": "Blond doré",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C10-v2",
+      "brow": "S01",
+      "color": "Blond platine",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C10-v2",
+      "brow": "S01",
+      "color": "Roux",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C10-v2",
+      "brow": "S01",
+      "color": "Auburn",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C10-v2",
+      "brow": "S01",
+      "color": "Poivre et sel",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C10-v2",
+      "brow": "S01",
+      "color": "Gris argenté",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C10-v2",
+      "brow": "S01",
+      "color": "Blanc",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C10-v2",
+      "brow": "S01",
+      "color": "Rouge",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C10-v2",
+      "brow": "S01",
+      "color": "Bleu",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C10-v2",
+      "brow": "S01",
+      "color": "Vert",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C10-v2",
+      "brow": "S01",
+      "color": "Violet",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C11",
+      "brow": "S01",
+      "color": "Noir",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C11",
+      "brow": "S01",
+      "color": "Brun foncé",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C11",
+      "brow": "S01",
+      "color": "Châtain",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C11",
+      "brow": "S01",
+      "color": "Châtain clair",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C11",
+      "brow": "S01",
+      "color": "Blond foncé",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C11",
+      "brow": "S01",
+      "color": "Blond doré",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C11",
+      "brow": "S01",
+      "color": "Blond platine",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C11",
+      "brow": "S01",
+      "color": "Roux",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C11",
+      "brow": "S01",
+      "color": "Auburn",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C11",
+      "brow": "S01",
+      "color": "Poivre et sel",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C11",
+      "brow": "S01",
+      "color": "Gris argenté",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C11",
+      "brow": "S01",
+      "color": "Blanc",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C11",
+      "brow": "S01",
+      "color": "Rouge",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C11",
+      "brow": "S01",
+      "color": "Bleu",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C11",
+      "brow": "S01",
+      "color": "Vert",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C11",
+      "brow": "S01",
+      "color": "Violet",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C12-v6",
+      "brow": "S01",
+      "color": "Noir",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C12-v6",
+      "brow": "S01",
+      "color": "Brun foncé",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C12-v6",
+      "brow": "S01",
+      "color": "Châtain",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C12-v6",
+      "brow": "S01",
+      "color": "Châtain clair",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C12-v6",
+      "brow": "S01",
+      "color": "Blond foncé",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C12-v6",
+      "brow": "S01",
+      "color": "Blond doré",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C12-v6",
+      "brow": "S01",
+      "color": "Blond platine",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C12-v6",
+      "brow": "S01",
+      "color": "Roux",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C12-v6",
+      "brow": "S01",
+      "color": "Auburn",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C12-v6",
+      "brow": "S01",
+      "color": "Poivre et sel",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C12-v6",
+      "brow": "S01",
+      "color": "Gris argenté",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C12-v6",
+      "brow": "S01",
+      "color": "Blanc",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C12-v6",
+      "brow": "S01",
+      "color": "Rouge",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C12-v6",
+      "brow": "S01",
+      "color": "Bleu",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C12-v6",
+      "brow": "S01",
+      "color": "Vert",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C12-v6",
+      "brow": "S01",
+      "color": "Violet",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C13",
+      "brow": "S01",
+      "color": "Noir",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C13",
+      "brow": "S01",
+      "color": "Brun foncé",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C13",
+      "brow": "S01",
+      "color": "Châtain",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C13",
+      "brow": "S01",
+      "color": "Châtain clair",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C13",
+      "brow": "S01",
+      "color": "Blond foncé",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C13",
+      "brow": "S01",
+      "color": "Blond doré",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C13",
+      "brow": "S01",
+      "color": "Blond platine",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C13",
+      "brow": "S01",
+      "color": "Roux",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C13",
+      "brow": "S01",
+      "color": "Auburn",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C13",
+      "brow": "S01",
+      "color": "Poivre et sel",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C13",
+      "brow": "S01",
+      "color": "Gris argenté",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C13",
+      "brow": "S01",
+      "color": "Blanc",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C13",
+      "brow": "S01",
+      "color": "Rouge",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C13",
+      "brow": "S01",
+      "color": "Bleu",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C13",
+      "brow": "S01",
+      "color": "Vert",
+      "outside_union_changed": 0
+    },
+    {
+      "hair": "C13",
+      "brow": "S01",
+      "color": "Violet",
+      "outside_union_changed": 0
+    }
+  ],
+  "independent_examples": 6,
+  "masks": [
+    {
+      "brow": "S01",
+      "mask_origin": "existing mask copied",
+      "source_sha256": "af4a539564b2f6fed1deb8b2fd4c7da9613eab8e41e08d723984aaf4add58f0c",
+      "mask_pixels": 750,
+      "overlap_opaque_eyes_E01": 0
+    },
+    {
+      "brow": "S02",
+      "mask_origin": "existing mask copied",
+      "source_sha256": "0755d4fb2ecfb5a3fbfa4156bab47af6c6476241f894898d66a6758f64ee4dd3",
+      "mask_pixels": 1072,
+      "overlap_opaque_eyes_E01": 0
+    },
+    {
+      "brow": "S03",
+      "mask_origin": "existing mask copied",
+      "source_sha256": "b92c1cc924c3037ca7a327817300cf41096a4b30279b40639d1665e20bfcf371",
+      "mask_pixels": 482,
+      "overlap_opaque_eyes_E01": 0
+    },
+    {
+      "brow": "S04",
+      "mask_origin": "existing mask copied",
+      "source_sha256": "890fd584a230d92b54307d4af941d64ba102c0f4c830df7a526d3d8ef8573135",
+      "mask_pixels": 593,
+      "overlap_opaque_eyes_E01": 0
+    },
+    {
+      "brow": "S05",
+      "mask_origin": "existing mask copied",
+      "source_sha256": "c75e48d0459cda8e6e38c28f71b3622799712f3252eff60805771ed0337fb184",
+      "mask_pixels": 885,
+      "overlap_opaque_eyes_E01": 0
+    },
+    {
+      "brow": "S06",
+      "mask_origin": "existing mask copied",
+      "source_sha256": "3125c4f91f6027a6ba49d01d10d18d9d1ab296c824f0cc0fecffece9c6c38d53",
+      "mask_pixels": 781,
+      "overlap_opaque_eyes_E01": 0
+    },
+    {
+      "brow": "S07",
+      "mask_origin": "candidate alpha support; semantic review required",
+      "source_sha256": "665da3151f4d3371faab06191d549c729409660289ce185dc34aadec3a20ce7e",
+      "mask_pixels": 441,
+      "overlap_opaque_eyes_E01": 0
+    },
+    {
+      "brow": "S08",
+      "mask_origin": "existing mask copied",
+      "source_sha256": "2076e2a38d46fb4bb4e25bb0c89b9e4c2ea937909aede6d941ad92a2cb20288f",
+      "mask_pixels": 716,
+      "overlap_opaque_eyes_E01": 0
+    },
+    {
+      "brow": "S09",
+      "mask_origin": "existing mask copied",
+      "source_sha256": "48d7a84608db610a10a22300e399faebf1019815e87632326daadb5c44ffd17c",
+      "mask_pixels": 717,
+      "overlap_opaque_eyes_E01": 0
+    },
+    {
+      "brow": "S10",
+      "mask_origin": "candidate alpha support; semantic review required",
+      "source_sha256": "df48cda21c40b44411e8a5e18001e765d5016a50f141ec999ab5a55c7eee7791",
+      "mask_pixels": 846,
+      "overlap_opaque_eyes_E01": 0
+    }
+  ],
+  "scope": "Candidate masks; no full eye/brow geometry audit, semantic skin certification, facial hair recoloring or game runtime integration. S07/S10 use alpha support only. No generated imagery."
+}

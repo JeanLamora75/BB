@@ -1,0 +1,1542 @@
+{
+  "base_sha256": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844",
+  "tests": [
+    {
+      "hair": "C01",
+      "color": "Noir",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 2870
+    },
+    {
+      "hair": "C01",
+      "color": "Brun foncé",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 2908
+    },
+    {
+      "hair": "C01",
+      "color": "Châtain",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 2923
+    },
+    {
+      "hair": "C01",
+      "color": "Châtain clair",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 2937
+    },
+    {
+      "hair": "C01",
+      "color": "Blond foncé",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 2947
+    },
+    {
+      "hair": "C01",
+      "color": "Blond doré",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 2947
+    },
+    {
+      "hair": "C01",
+      "color": "Blond platine",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 2947
+    },
+    {
+      "hair": "C01",
+      "color": "Roux",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 2924
+    },
+    {
+      "hair": "C01",
+      "color": "Auburn",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 2918
+    },
+    {
+      "hair": "C01",
+      "color": "Poivre et sel",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 2943
+    },
+    {
+      "hair": "C01",
+      "color": "Gris argenté",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 2947
+    },
+    {
+      "hair": "C01",
+      "color": "Blanc",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 2947
+    },
+    {
+      "hair": "C01",
+      "color": "Rouge",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 2908
+    },
+    {
+      "hair": "C01",
+      "color": "Bleu",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 2947
+    },
+    {
+      "hair": "C01",
+      "color": "Vert",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 2942
+    },
+    {
+      "hair": "C01",
+      "color": "Violet",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 2946
+    },
+    {
+      "hair": "C02",
+      "color": "Noir",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 8428
+    },
+    {
+      "hair": "C02",
+      "color": "Brun foncé",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 8394
+    },
+    {
+      "hair": "C02",
+      "color": "Châtain",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 8411
+    },
+    {
+      "hair": "C02",
+      "color": "Châtain clair",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 8437
+    },
+    {
+      "hair": "C02",
+      "color": "Blond foncé",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 8442
+    },
+    {
+      "hair": "C02",
+      "color": "Blond doré",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 8443
+    },
+    {
+      "hair": "C02",
+      "color": "Blond platine",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 8457
+    },
+    {
+      "hair": "C02",
+      "color": "Roux",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 8422
+    },
+    {
+      "hair": "C02",
+      "color": "Auburn",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 8390
+    },
+    {
+      "hair": "C02",
+      "color": "Poivre et sel",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 8429
+    },
+    {
+      "hair": "C02",
+      "color": "Gris argenté",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 8461
+    },
+    {
+      "hair": "C02",
+      "color": "Blanc",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 8466
+    },
+    {
+      "hair": "C02",
+      "color": "Rouge",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 8393
+    },
+    {
+      "hair": "C02",
+      "color": "Bleu",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 8472
+    },
+    {
+      "hair": "C02",
+      "color": "Vert",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 8464
+    },
+    {
+      "hair": "C02",
+      "color": "Violet",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 8428
+    },
+    {
+      "hair": "C03",
+      "color": "Noir",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 6947
+    },
+    {
+      "hair": "C03",
+      "color": "Brun foncé",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 6925
+    },
+    {
+      "hair": "C03",
+      "color": "Châtain",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 6891
+    },
+    {
+      "hair": "C03",
+      "color": "Châtain clair",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 6921
+    },
+    {
+      "hair": "C03",
+      "color": "Blond foncé",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 6925
+    },
+    {
+      "hair": "C03",
+      "color": "Blond doré",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 6925
+    },
+    {
+      "hair": "C03",
+      "color": "Blond platine",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 6954
+    },
+    {
+      "hair": "C03",
+      "color": "Roux",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 6890
+    },
+    {
+      "hair": "C03",
+      "color": "Auburn",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 6898
+    },
+    {
+      "hair": "C03",
+      "color": "Poivre et sel",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 6936
+    },
+    {
+      "hair": "C03",
+      "color": "Gris argenté",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 6961
+    },
+    {
+      "hair": "C03",
+      "color": "Blanc",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 6964
+    },
+    {
+      "hair": "C03",
+      "color": "Rouge",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 6899
+    },
+    {
+      "hair": "C03",
+      "color": "Bleu",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 6967
+    },
+    {
+      "hair": "C03",
+      "color": "Vert",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 6958
+    },
+    {
+      "hair": "C03",
+      "color": "Violet",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 6927
+    },
+    {
+      "hair": "C04",
+      "color": "Noir",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 9892
+    },
+    {
+      "hair": "C04",
+      "color": "Brun foncé",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 9855
+    },
+    {
+      "hair": "C04",
+      "color": "Châtain",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 9854
+    },
+    {
+      "hair": "C04",
+      "color": "Châtain clair",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 9876
+    },
+    {
+      "hair": "C04",
+      "color": "Blond foncé",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 9890
+    },
+    {
+      "hair": "C04",
+      "color": "Blond doré",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 9890
+    },
+    {
+      "hair": "C04",
+      "color": "Blond platine",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 9903
+    },
+    {
+      "hair": "C04",
+      "color": "Roux",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 9846
+    },
+    {
+      "hair": "C04",
+      "color": "Auburn",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 9827
+    },
+    {
+      "hair": "C04",
+      "color": "Poivre et sel",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 9900
+    },
+    {
+      "hair": "C04",
+      "color": "Gris argenté",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 9906
+    },
+    {
+      "hair": "C04",
+      "color": "Blanc",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 9905
+    },
+    {
+      "hair": "C04",
+      "color": "Rouge",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 9814
+    },
+    {
+      "hair": "C04",
+      "color": "Bleu",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 9915
+    },
+    {
+      "hair": "C04",
+      "color": "Vert",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 9910
+    },
+    {
+      "hair": "C04",
+      "color": "Violet",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 9880
+    },
+    {
+      "hair": "C05",
+      "color": "Noir",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 6607
+    },
+    {
+      "hair": "C05",
+      "color": "Brun foncé",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 6589
+    },
+    {
+      "hair": "C05",
+      "color": "Châtain",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 6598
+    },
+    {
+      "hair": "C05",
+      "color": "Châtain clair",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 6601
+    },
+    {
+      "hair": "C05",
+      "color": "Blond foncé",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 6619
+    },
+    {
+      "hair": "C05",
+      "color": "Blond doré",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 6614
+    },
+    {
+      "hair": "C05",
+      "color": "Blond platine",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 6619
+    },
+    {
+      "hair": "C05",
+      "color": "Roux",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 6579
+    },
+    {
+      "hair": "C05",
+      "color": "Auburn",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 6587
+    },
+    {
+      "hair": "C05",
+      "color": "Poivre et sel",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 6616
+    },
+    {
+      "hair": "C05",
+      "color": "Gris argenté",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 6621
+    },
+    {
+      "hair": "C05",
+      "color": "Blanc",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 6619
+    },
+    {
+      "hair": "C05",
+      "color": "Rouge",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 6574
+    },
+    {
+      "hair": "C05",
+      "color": "Bleu",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 6628
+    },
+    {
+      "hair": "C05",
+      "color": "Vert",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 6623
+    },
+    {
+      "hair": "C05",
+      "color": "Violet",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 6622
+    },
+    {
+      "hair": "C06-v2",
+      "color": "Noir",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 17838
+    },
+    {
+      "hair": "C06-v2",
+      "color": "Brun foncé",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 17815
+    },
+    {
+      "hair": "C06-v2",
+      "color": "Châtain",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 17783
+    },
+    {
+      "hair": "C06-v2",
+      "color": "Châtain clair",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 17784
+    },
+    {
+      "hair": "C06-v2",
+      "color": "Blond foncé",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 17816
+    },
+    {
+      "hair": "C06-v2",
+      "color": "Blond doré",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 17819
+    },
+    {
+      "hair": "C06-v2",
+      "color": "Blond platine",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 17839
+    },
+    {
+      "hair": "C06-v2",
+      "color": "Roux",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 17743
+    },
+    {
+      "hair": "C06-v2",
+      "color": "Auburn",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 17775
+    },
+    {
+      "hair": "C06-v2",
+      "color": "Poivre et sel",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 17825
+    },
+    {
+      "hair": "C06-v2",
+      "color": "Gris argenté",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 17838
+    },
+    {
+      "hair": "C06-v2",
+      "color": "Blanc",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 17860
+    },
+    {
+      "hair": "C06-v2",
+      "color": "Rouge",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 17732
+    },
+    {
+      "hair": "C06-v2",
+      "color": "Bleu",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 17856
+    },
+    {
+      "hair": "C06-v2",
+      "color": "Vert",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 17846
+    },
+    {
+      "hair": "C06-v2",
+      "color": "Violet",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 17801
+    },
+    {
+      "hair": "C07-v4",
+      "color": "Noir",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 38133
+    },
+    {
+      "hair": "C07-v4",
+      "color": "Brun foncé",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 37974
+    },
+    {
+      "hair": "C07-v4",
+      "color": "Châtain",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 38055
+    },
+    {
+      "hair": "C07-v4",
+      "color": "Châtain clair",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 38143
+    },
+    {
+      "hair": "C07-v4",
+      "color": "Blond foncé",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 38159
+    },
+    {
+      "hair": "C07-v4",
+      "color": "Blond doré",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 38174
+    },
+    {
+      "hair": "C07-v4",
+      "color": "Blond platine",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 38194
+    },
+    {
+      "hair": "C07-v4",
+      "color": "Roux",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 38045
+    },
+    {
+      "hair": "C07-v4",
+      "color": "Auburn",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 38037
+    },
+    {
+      "hair": "C07-v4",
+      "color": "Poivre et sel",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 38168
+    },
+    {
+      "hair": "C07-v4",
+      "color": "Gris argenté",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 38192
+    },
+    {
+      "hair": "C07-v4",
+      "color": "Blanc",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 38199
+    },
+    {
+      "hair": "C07-v4",
+      "color": "Rouge",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 37966
+    },
+    {
+      "hair": "C07-v4",
+      "color": "Bleu",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 38185
+    },
+    {
+      "hair": "C07-v4",
+      "color": "Vert",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 38171
+    },
+    {
+      "hair": "C07-v4",
+      "color": "Violet",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 38150
+    },
+    {
+      "hair": "C08-v8",
+      "color": "Noir",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 12733
+    },
+    {
+      "hair": "C08-v8",
+      "color": "Brun foncé",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 12657
+    },
+    {
+      "hair": "C08-v8",
+      "color": "Châtain",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 12727
+    },
+    {
+      "hair": "C08-v8",
+      "color": "Châtain clair",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 12766
+    },
+    {
+      "hair": "C08-v8",
+      "color": "Blond foncé",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 12773
+    },
+    {
+      "hair": "C08-v8",
+      "color": "Blond doré",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 12774
+    },
+    {
+      "hair": "C08-v8",
+      "color": "Blond platine",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 12776
+    },
+    {
+      "hair": "C08-v8",
+      "color": "Roux",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 12713
+    },
+    {
+      "hair": "C08-v8",
+      "color": "Auburn",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 12715
+    },
+    {
+      "hair": "C08-v8",
+      "color": "Poivre et sel",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 12771
+    },
+    {
+      "hair": "C08-v8",
+      "color": "Gris argenté",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 12776
+    },
+    {
+      "hair": "C08-v8",
+      "color": "Blanc",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 12776
+    },
+    {
+      "hair": "C08-v8",
+      "color": "Rouge",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 12695
+    },
+    {
+      "hair": "C08-v8",
+      "color": "Bleu",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 12775
+    },
+    {
+      "hair": "C08-v8",
+      "color": "Vert",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 12770
+    },
+    {
+      "hair": "C08-v8",
+      "color": "Violet",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 12765
+    },
+    {
+      "hair": "C09",
+      "color": "Noir",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 4070
+    },
+    {
+      "hair": "C09",
+      "color": "Brun foncé",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 3925
+    },
+    {
+      "hair": "C09",
+      "color": "Châtain",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 4069
+    },
+    {
+      "hair": "C09",
+      "color": "Châtain clair",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 4089
+    },
+    {
+      "hair": "C09",
+      "color": "Blond foncé",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 4100
+    },
+    {
+      "hair": "C09",
+      "color": "Blond doré",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 4101
+    },
+    {
+      "hair": "C09",
+      "color": "Blond platine",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 4107
+    },
+    {
+      "hair": "C09",
+      "color": "Roux",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 4080
+    },
+    {
+      "hair": "C09",
+      "color": "Auburn",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 4059
+    },
+    {
+      "hair": "C09",
+      "color": "Poivre et sel",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 4096
+    },
+    {
+      "hair": "C09",
+      "color": "Gris argenté",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 4109
+    },
+    {
+      "hair": "C09",
+      "color": "Blanc",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 4110
+    },
+    {
+      "hair": "C09",
+      "color": "Rouge",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 4068
+    },
+    {
+      "hair": "C09",
+      "color": "Bleu",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 4107
+    },
+    {
+      "hair": "C09",
+      "color": "Vert",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 4097
+    },
+    {
+      "hair": "C09",
+      "color": "Violet",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 4091
+    },
+    {
+      "hair": "C10-v2",
+      "color": "Noir",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 10036
+    },
+    {
+      "hair": "C10-v2",
+      "color": "Brun foncé",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 9978
+    },
+    {
+      "hair": "C10-v2",
+      "color": "Châtain",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 10023
+    },
+    {
+      "hair": "C10-v2",
+      "color": "Châtain clair",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 10094
+    },
+    {
+      "hair": "C10-v2",
+      "color": "Blond foncé",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 10095
+    },
+    {
+      "hair": "C10-v2",
+      "color": "Blond doré",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 10098
+    },
+    {
+      "hair": "C10-v2",
+      "color": "Blond platine",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 10110
+    },
+    {
+      "hair": "C10-v2",
+      "color": "Roux",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 10023
+    },
+    {
+      "hair": "C10-v2",
+      "color": "Auburn",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 10014
+    },
+    {
+      "hair": "C10-v2",
+      "color": "Poivre et sel",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 10077
+    },
+    {
+      "hair": "C10-v2",
+      "color": "Gris argenté",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 10114
+    },
+    {
+      "hair": "C10-v2",
+      "color": "Blanc",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 10115
+    },
+    {
+      "hair": "C10-v2",
+      "color": "Rouge",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 10005
+    },
+    {
+      "hair": "C10-v2",
+      "color": "Bleu",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 10113
+    },
+    {
+      "hair": "C10-v2",
+      "color": "Vert",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 10089
+    },
+    {
+      "hair": "C10-v2",
+      "color": "Violet",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 10084
+    },
+    {
+      "hair": "C11",
+      "color": "Noir",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 9589
+    },
+    {
+      "hair": "C11",
+      "color": "Brun foncé",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 9242
+    },
+    {
+      "hair": "C11",
+      "color": "Châtain",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 9564
+    },
+    {
+      "hair": "C11",
+      "color": "Châtain clair",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 9616
+    },
+    {
+      "hair": "C11",
+      "color": "Blond foncé",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 9622
+    },
+    {
+      "hair": "C11",
+      "color": "Blond doré",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 9622
+    },
+    {
+      "hair": "C11",
+      "color": "Blond platine",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 9622
+    },
+    {
+      "hair": "C11",
+      "color": "Roux",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 9566
+    },
+    {
+      "hair": "C11",
+      "color": "Auburn",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 9555
+    },
+    {
+      "hair": "C11",
+      "color": "Poivre et sel",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 9616
+    },
+    {
+      "hair": "C11",
+      "color": "Gris argenté",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 9625
+    },
+    {
+      "hair": "C11",
+      "color": "Blanc",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 9624
+    },
+    {
+      "hair": "C11",
+      "color": "Rouge",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 9541
+    },
+    {
+      "hair": "C11",
+      "color": "Bleu",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 9626
+    },
+    {
+      "hair": "C11",
+      "color": "Vert",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 9618
+    },
+    {
+      "hair": "C11",
+      "color": "Violet",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 9616
+    },
+    {
+      "hair": "C12-v6",
+      "color": "Noir",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 8242
+    },
+    {
+      "hair": "C12-v6",
+      "color": "Brun foncé",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 8204
+    },
+    {
+      "hair": "C12-v6",
+      "color": "Châtain",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 8212
+    },
+    {
+      "hair": "C12-v6",
+      "color": "Châtain clair",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 8239
+    },
+    {
+      "hair": "C12-v6",
+      "color": "Blond foncé",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 8243
+    },
+    {
+      "hair": "C12-v6",
+      "color": "Blond doré",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 8245
+    },
+    {
+      "hair": "C12-v6",
+      "color": "Blond platine",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 8250
+    },
+    {
+      "hair": "C12-v6",
+      "color": "Roux",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 8210
+    },
+    {
+      "hair": "C12-v6",
+      "color": "Auburn",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 8206
+    },
+    {
+      "hair": "C12-v6",
+      "color": "Poivre et sel",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 8241
+    },
+    {
+      "hair": "C12-v6",
+      "color": "Gris argenté",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 8248
+    },
+    {
+      "hair": "C12-v6",
+      "color": "Blanc",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 8250
+    },
+    {
+      "hair": "C12-v6",
+      "color": "Rouge",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 8200
+    },
+    {
+      "hair": "C12-v6",
+      "color": "Bleu",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 8247
+    },
+    {
+      "hair": "C12-v6",
+      "color": "Vert",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 8248
+    },
+    {
+      "hair": "C12-v6",
+      "color": "Violet",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 8234
+    },
+    {
+      "hair": "C13",
+      "color": "Noir",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 24017
+    },
+    {
+      "hair": "C13",
+      "color": "Brun foncé",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 24018
+    },
+    {
+      "hair": "C13",
+      "color": "Châtain",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 24040
+    },
+    {
+      "hair": "C13",
+      "color": "Châtain clair",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 24017
+    },
+    {
+      "hair": "C13",
+      "color": "Blond foncé",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 24049
+    },
+    {
+      "hair": "C13",
+      "color": "Blond doré",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 24050
+    },
+    {
+      "hair": "C13",
+      "color": "Blond platine",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 24050
+    },
+    {
+      "hair": "C13",
+      "color": "Roux",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 24003
+    },
+    {
+      "hair": "C13",
+      "color": "Auburn",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 24024
+    },
+    {
+      "hair": "C13",
+      "color": "Poivre et sel",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 24042
+    },
+    {
+      "hair": "C13",
+      "color": "Gris argenté",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 24050
+    },
+    {
+      "hair": "C13",
+      "color": "Blanc",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 24050
+    },
+    {
+      "hair": "C13",
+      "color": "Rouge",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 23994
+    },
+    {
+      "hair": "C13",
+      "color": "Bleu",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 24050
+    },
+    {
+      "hair": "C13",
+      "color": "Vert",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 24047
+    },
+    {
+      "hair": "C13",
+      "color": "Violet",
+      "alpha_unchanged": true,
+      "outside_mask_changed": 0,
+      "changed_pixels": 24049
+    }
+  ],
+  "masks": [
+    {
+      "hair": "C01",
+      "sha256": "ba3878cee51c418d38a2326fdeb0b5731bf3da7f5118e7934cf379c2400e382e",
+      "mask_pixels": 3125,
+      "excluded_pixels": 0
+    },
+    {
+      "hair": "C02",
+      "sha256": "dc1c301563c7cb1de3e2622bcada40f0cf4be1c5988d049cf81a5d5b69b0d2df",
+      "mask_pixels": 8676,
+      "excluded_pixels": 7
+    },
+    {
+      "hair": "C03",
+      "sha256": "129d87e0b33be6b0a4261ee05f8337c9dfd78aab8fc9ca3472f3eeb250680484",
+      "mask_pixels": 7049,
+      "excluded_pixels": 106
+    },
+    {
+      "hair": "C04",
+      "sha256": "9666072533257bcf24ea3716865375c70d0f6f66edf8fd4fb0ad35745f6abb0a",
+      "mask_pixels": 10201,
+      "excluded_pixels": 0
+    },
+    {
+      "hair": "C05",
+      "sha256": "4e2af121b83df21d9b44af67d7a9ad4416a5792021889840d641d82674711c87",
+      "mask_pixels": 6736,
+      "excluded_pixels": 0
+    },
+    {
+      "hair": "C06-v2",
+      "sha256": "5ef73035a5051c046c71d8e02356ee7ce8e5a654b306790769926e792c38a04d",
+      "mask_pixels": 18682,
+      "excluded_pixels": 0
+    },
+    {
+      "hair": "C07-v4",
+      "sha256": "38ddf203a76f1e7d9b88ba549369cfbd9f2da9674f6dbc7ec9fe1f40ad781e48",
+      "mask_pixels": 41018,
+      "excluded_pixels": 0
+    },
+    {
+      "hair": "C08-v8",
+      "sha256": "166933f17e116f1ccdc5091e5d875a6acc0f528f22898b57102378095cf979e9",
+      "mask_pixels": 13312,
+      "excluded_pixels": 0
+    },
+    {
+      "hair": "C09",
+      "sha256": "10e5b25ff1ba67407b7b2a23fef375ac14c2751d8ce34efb3bceedb9b48da037",
+      "mask_pixels": 4480,
+      "excluded_pixels": 981
+    },
+    {
+      "hair": "C10-v2",
+      "sha256": "e549a892a1ab4673694dad801bb2dd3a18b4d8f069b5cc79b946454f97f6a802",
+      "mask_pixels": 10708,
+      "excluded_pixels": 1321
+    },
+    {
+      "hair": "C11",
+      "sha256": "3a0c1f2b42fd25b8c17b6c3b2899edc317cfb9a0fc741f736a00333d8d377fdd",
+      "mask_pixels": 10155,
+      "excluded_pixels": 1795
+    },
+    {
+      "hair": "C12-v6",
+      "sha256": "915146c406043d1b6249b23580755d4a2bd26e5d0999c47ba305aa87455d14b5",
+      "mask_pixels": 8550,
+      "excluded_pixels": 0
+    },
+    {
+      "hair": "C13",
+      "sha256": "8941da5915aa84ebfc21fbd6c2b8a1dc27761172f05a37a96f6faf6b5a2a2180",
+      "mask_pixels": 24752,
+      "excluded_pixels": 0
+    }
+  ],
+  "scope": "Exploratory; no semantic skin certification, eyebrow sync or game runtime integration. Salt and pepper is procedural grouped variation, not actual strand segmentation."
+}
