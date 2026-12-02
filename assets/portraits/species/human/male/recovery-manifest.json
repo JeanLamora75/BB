@@ -1,7 +1,7 @@
 {
   "source_commit": "3fed6ba5b1eab7fa0a88c7f59d2534787f2fe76b",
   "scope": "Other_files-2 plus critical sources from Other_files and partial backup",
-  "note": "Originals preserved. Git blob SHA, not SHA-256. No runtime homologation or visual/alpha audit implied. C06 and S10 legacy masks quarantined; missing B03 B10 E04 and S07 mask. P10-B03 is a composite, not a component.",
+  "note": "Originals preserved. Git blob SHA, not SHA-256. No runtime homologation or visual/alpha audit implied. C06 and S10 legacy masks quarantined; missing B03 and S07 mask. P10-B03 is a composite, not a component.",
   "files": [
     {
       "source": "recovery/Other_files-2/B04-layer(1).png",
@@ -597,6 +597,23 @@
       "git_blob_sha": "efbea9ebf7535a9f5ab863573e0d791bbadce1b8",
       "bytes": 242932,
       "status": "alternate-base-not-original"
+    },
+    {
+      "source": "recovery/Other_files-2/B10-layer.png",
+      "destination": "assets/portraits/species/human/male/parts/mouths/B10-layer.png",
+      "git_blob_sha": "13c95e0bc705cd471f0abacb2dff630e1a900749",
+      "bytes": 6686,
+      "status": "recovered-artistic-version-candidate",
+      "png_header": "512x512 RGBA 8-bit"
+    },
+    {
+      "source": "recovery/Other_files-2/E04-layer.png",
+      "destination": "assets/portraits/species/human/male/parts/eyes/E04-layer.png",
+      "git_blob_sha": "60ddb495c5a858418b8a7499e96172b3059c4968",
+      "bytes": 6632,
+      "status": "recovered-artistic-version-candidate",
+      "png_header": "512x512 RGBA 8-bit"
     }
-  ]
+  ],
+  "latest_recovery_source_commit": "9bf5238c1bc4da5b39af7be482b5a6f403b16e52"
 }
