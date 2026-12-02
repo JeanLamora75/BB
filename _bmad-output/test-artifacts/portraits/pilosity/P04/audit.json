@@ -1,0 +1,99 @@
+{
+  "status": "candidate isolated AI source; native alpha cleanup and proportional offline registration; original-reference edit not certified",
+  "source_sha256": {
+    "/mnt/data/C07_assembly/human-male-base-original.png": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844",
+    "/mnt/data/a_clean_isolated_digital_illustration_on_a_transpa.png": "3fa1b8f7b36c863cd270a1a74cde38455ef144930c97ddba9f5b2edbefd5623e",
+    "/mnt/data/BB_CI_2/inputs/assets/portraits/species/human/male/parts/eyes/E01-layer.png": "94203294a39ce4f2d1bbfea6d99afb9e5d1d18b87dec34c78c9e3f047a0a5439",
+    "/mnt/data/BB_CI_2/inputs/assets/portraits/species/human/male/parts/eyebrows/S01-layer.png": "af4a539564b2f6fed1deb8b2fd4c7da9613eab8e41e08d723984aaf4add58f0c",
+    "/mnt/data/BB_CI_2/inputs/assets/portraits/species/human/male/parts/noses/N01-layer.png": "f74cccb5cf97417b48326bf4a390370c31613b004e7485a5b64270d681392891",
+    "/mnt/data/BB_CI_2/inputs/assets/portraits/species/human/male/parts/mouths/B01-layer.png": "7f5eac45c4d7542f300788fcaa086a298b7f0fed705996541147cb4bfd9d574f",
+    "/mnt/data/BB-PILO-lot1-v3/masks/B01-essential.png": "07ef21c4c56714c26f14ff51b17a8e09a33268cfe4a738f270f15266e526673a",
+    "/mnt/data/BB-PILO-lot1-v3/masks/B01-opening.png": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6",
+    "/mnt/data/BB-PILO-lot1-v3/masks/B01-clearance.png": "bcc38696653c323aaf80e01024e712eed8a946273ce9039a51ff9c0152263b0e",
+    "/mnt/data/BB-PILO-lot1-v3/masks/N01-protection.png": "9865fd3f3542514712af94e4aaa0de0fe7205227c2b40bf24c533b001b46ab82",
+    "/mnt/data/BB-lot-coiffures-13/assets/portraits/species/human/male/parts/hair/C02-layer.png": "dc1c301563c7cb1de3e2622bcada40f0cf4be1c5988d049cf81a5d5b69b0d2df",
+    "/mnt/data/BB_CI_2/inputs/assets/portraits/species/human/male/parts/eyes/E04-layer.png": "7e67451eacfe45ef427286632a43a76331cf0f385c67eac8be45d10052869aba",
+    "/mnt/data/BB_CI_2/inputs/assets/portraits/species/human/male/parts/eyebrows/S03-layer.png": "b92c1cc924c3037ca7a327817300cf41096a4b30279b40639d1665e20bfcf371",
+    "/mnt/data/BB_CI_2/inputs/assets/portraits/species/human/male/parts/noses/N05-layer.png": "52a2c1d862ddb26c6e85422f7bfc78f3d4e29cd260795fe19b93b5f3d282fb88",
+    "/mnt/data/B03_reduced/B03-layer.png": "f12b4c63d60fe5310d3d8c43e6b85a0d82861dea176eb3d69626511a71eba7b8",
+    "/mnt/data/BB-PILO-lot1-v3/masks/B03-essential.png": "48f1aa2f61da99b845c1013f488ef8e9c36df890c8a89ebbd41dd1fae7963b25",
+    "/mnt/data/BB-PILO-lot1-v3/masks/B03-opening.png": "dbc02a24db970706752551589d53f4f23b602a1bcaee408a3f49ec667622b331",
+    "/mnt/data/BB-PILO-lot1-v3/masks/B03-clearance.png": "b9d0508642e1ee61b342209e9e7840e86a5678090f8c181889e28fe740473ca4",
+    "/mnt/data/BB-PILO-lot1-v3/masks/N05-protection.png": "ca9d4ebd621e106ff6a7c3f31e681cdf8ab6b291540fa2b6c5d3de0b1fe65844",
+    "/mnt/data/BB-lot-coiffures-13/assets/portraits/species/human/male/parts/hair/C07-v4-layer.png": "38ddf203a76f1e7d9b88ba549369cfbd9f2da9674f6dbc7ec9fe1f40ad781e48",
+    "/mnt/data/BB_CI_2/inputs/assets/portraits/species/human/male/parts/eyes/E03-layer.png": "db9cc0b2c036f9c2f86b95f1fc1436231eecbc94f03303d03907c6fa379a63e7",
+    "/mnt/data/BB_CI_2/inputs/assets/portraits/species/human/male/parts/eyebrows/S06-layer.png": "3125c4f91f6027a6ba49d01d10d18d9d1ab296c824f0cc0fecffece9c6c38d53",
+    "/mnt/data/BB_CI_2/inputs/assets/portraits/species/human/male/parts/noses/N09-layer.png": "02c6e9e4b576f5740f65c0cad413283b37794db1ecdf4b8da39761f9ab3a0da2",
+    "/mnt/data/BB-PILO-corrections/B07-v2-layer.png": "716c3776f9d379d08d84cbbbc9f04e6221024d267a142a86a0121fd52f406b5a",
+    "/mnt/data/BB-PILO-corrections/B07-v2-essential.png": "34d9620725d84e5ac186330dd3da46df1b9da4a64e5deed86ff64e302eb1d6ad",
+    "/mnt/data/BB-PILO-corrections/B07-v2-opening.png": "2e1daafb7cbe1675517de326275283086a40242f7623caaaebb71339b3ce9baf",
+    "/mnt/data/BB-PILO-corrections/B07-v2-clearance.png": "b4aa39d4b0a31ebb43c0805930e4ab5e715a339e98e158d8c6793d9d8e164bcd",
+    "/mnt/data/BB-PILO-lot1-v3/masks/N09-protection.png": "f02df5f05dba40db2c002097751ffb2b529f8fca05740606538f33ec57ea0707",
+    "/mnt/data/BB-lot-coiffures-13/assets/portraits/species/human/male/parts/hair/C11-layer.png": "3a0c1f2b42fd25b8c17b6c3b2899edc317cfb9a0fc741f736a00333d8d377fdd",
+    "/mnt/data/BB_CI_2/inputs/assets/portraits/species/human/male/parts/eyes/E06-layer.png": "9d02a90182f2afaca82bf91040c0e1240b251c2030ee122fe555ca7d6c0f9b8f",
+    "/mnt/data/BB_CI_2/inputs/assets/portraits/species/human/male/parts/eyebrows/S08-layer.png": "2076e2a38d46fb4bb4e25bb0c89b9e4c2ea937909aede6d941ad92a2cb20288f",
+    "/mnt/data/BB_CI_2/inputs/assets/portraits/species/human/male/parts/noses/N10-layer.png": "e5c06afb3e11541415214df2768446b5f30962ec4dc356f120266f7e318559a0",
+    "/mnt/data/BB_CI_2/inputs/assets/portraits/species/human/male/parts/mouths/B10-layer.png": "660a0d49f22c6c3b27153dd8ba0f816a040ab1956512c1b4af9695ecb4670aa9",
+    "/mnt/data/BB-PILO-lot1-v3/masks/B10-essential.png": "706f8d171edc8e85a2a3ade2adbc6a396a65b2c897cd1bfea7c9a5f514fb6121",
+    "/mnt/data/BB-PILO-lot1-v3/masks/B10-opening.png": "053ed530d2b2f42e56fb2f7dc577b32608f8f176930eaeb807f11b8dfb89b31f",
+    "/mnt/data/BB-PILO-lot1-v3/masks/B10-clearance.png": "03f9fbc6a3cda443ed8ab3b2971232667f371004cd4283bcb9c2cca47813d35b",
+    "/mnt/data/BB-PILO-lot1-v3/masks/N10-protection.png": "08f5f25334f21821b0b2ab44d14b968a58a95bcbbd019b01b669a4632a03b4f6",
+    "/mnt/data/BB-lot-coiffures-13/assets/portraits/species/human/male/parts/hair/C12-v6-layer.png": "915146c406043d1b6249b23580755d4a2bd26e5d0999c47ba305aa87455d14b5"
+  },
+  "tests": [
+    {
+      "face": [
+        "E01",
+        "N01",
+        "S01",
+        "B01",
+        "C02"
+      ],
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "face": [
+        "E04",
+        "N05",
+        "S03",
+        "B03",
+        "C07-v4"
+      ],
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 2203
+    },
+    {
+      "face": [
+        "E03",
+        "N09",
+        "S06",
+        "B07",
+        "C11"
+      ],
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 2059
+    },
+    {
+      "face": [
+        "E06",
+        "N10",
+        "S08",
+        "B10",
+        "C12-v6"
+      ],
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1823
+    }
+  ],
+  "alpha_bbox": [
+    189,
+    228,
+    323,
+    390
+  ]
+}

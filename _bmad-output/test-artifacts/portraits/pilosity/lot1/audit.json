@@ -1,0 +1,326 @@
+{
+  "base_sha256": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844",
+  "scope": "exploratory; no semantic homologation; synthetic occluder only; closed mouths assumed",
+  "mouths": [
+    {
+      "id": "B01",
+      "source_sha256": "7f5eac45c4d7542f300788fcaa086a298b7f0fed705996541147cb4bfd9d574f",
+      "anchors": {
+        "mouth-center": [
+          255,
+          274
+        ],
+        "mouth-corner-image-left": [
+          226,
+          276
+        ],
+        "mouth-corner-image-right": [
+          284,
+          276
+        ],
+        "lip-upper-center": [
+          255,
+          267
+        ],
+        "lip-lower-center": [
+          255,
+          283
+        ]
+      },
+      "opening_pixels": 0,
+      "strict_pixels": 0,
+      "nonopaque_opening_pixels": 0,
+      "protected_pixels_changed": 0,
+      "status": "candidate",
+      "essential_method": "full source alpha support; semantic lip-only review pending"
+    },
+    {
+      "id": "B02",
+      "source_sha256": "ccb8207bb2313cff0752526986f5b775e02780a0405072b01140024326aab377",
+      "anchors": {
+        "mouth-center": [
+          256,
+          274
+        ],
+        "mouth-corner-image-left": [
+          224,
+          271
+        ],
+        "mouth-corner-image-right": [
+          291,
+          269
+        ],
+        "lip-upper-center": [
+          256,
+          269
+        ],
+        "lip-lower-center": [
+          256,
+          284
+        ]
+      },
+      "opening_pixels": 0,
+      "strict_pixels": 0,
+      "nonopaque_opening_pixels": 0,
+      "protected_pixels_changed": 0,
+      "status": "candidate",
+      "essential_method": "full source alpha support; semantic lip-only review pending"
+    },
+    {
+      "id": "B03",
+      "source_sha256": "f12b4c63d60fe5310d3d8c43e6b85a0d82861dea176eb3d69626511a71eba7b8",
+      "anchors": {
+        "mouth-center": [
+          255,
+          275
+        ],
+        "mouth-corner-image-left": [
+          219,
+          262
+        ],
+        "mouth-corner-image-right": [
+          292,
+          260
+        ],
+        "lip-upper-center": [
+          255,
+          259
+        ],
+        "lip-lower-center": [
+          255,
+          296
+        ]
+      },
+      "opening_pixels": 1061,
+      "strict_pixels": 26,
+      "nonopaque_opening_pixels": 1035,
+      "protected_pixels_changed": 0,
+      "status": "candidate",
+      "essential_method": "full source alpha support; semantic lip-only review pending"
+    },
+    {
+      "id": "B04",
+      "source_sha256": "abae53aa5b26767e1e8987213157fc6023eeca95ad25561a8d0a341842724bfa",
+      "anchors": {
+        "mouth-center": [
+          256,
+          275
+        ],
+        "mouth-corner-image-left": [
+          218,
+          277
+        ],
+        "mouth-corner-image-right": [
+          295,
+          276
+        ],
+        "lip-upper-center": [
+          256,
+          260
+        ],
+        "lip-lower-center": [
+          256,
+          291
+        ]
+      },
+      "opening_pixels": 1074,
+      "strict_pixels": 1052,
+      "nonopaque_opening_pixels": 22,
+      "protected_pixels_changed": 0,
+      "status": "candidate",
+      "essential_method": "full source alpha support; semantic lip-only review pending"
+    },
+    {
+      "id": "B05",
+      "source_sha256": "c234c4041f04d5f8d5b9050318b4a8efc57991a606ced4c22b943767abfe6834",
+      "anchors": {
+        "mouth-center": [
+          256,
+          275
+        ],
+        "mouth-corner-image-left": [
+          225,
+          282
+        ],
+        "mouth-corner-image-right": [
+          286,
+          281
+        ],
+        "lip-upper-center": [
+          256,
+          267
+        ],
+        "lip-lower-center": [
+          256,
+          286
+        ]
+      },
+      "opening_pixels": 0,
+      "strict_pixels": 0,
+      "nonopaque_opening_pixels": 0,
+      "protected_pixels_changed": 0,
+      "status": "candidate",
+      "essential_method": "full source alpha support; semantic lip-only review pending"
+    },
+    {
+      "id": "B06",
+      "source_sha256": "e09f1da2379024a790356fc912fdc413869810d2a953adfd2df6a6d294b70dc8",
+      "anchors": {
+        "mouth-center": [
+          256,
+          275
+        ],
+        "mouth-corner-image-left": [
+          223,
+          274
+        ],
+        "mouth-corner-image-right": [
+          290,
+          268
+        ],
+        "lip-upper-center": [
+          256,
+          269
+        ],
+        "lip-lower-center": [
+          256,
+          285
+        ]
+      },
+      "opening_pixels": 0,
+      "strict_pixels": 0,
+      "nonopaque_opening_pixels": 0,
+      "protected_pixels_changed": 0,
+      "status": "candidate",
+      "essential_method": "full source alpha support; semantic lip-only review pending"
+    },
+    {
+      "id": "B07",
+      "source_sha256": "74bd415062436cc2cf27ef0375278b6715654745eb15b09660157765723d56ca",
+      "anchors": {
+        "mouth-center": [
+          256,
+          269
+        ],
+        "mouth-corner-image-left": [
+          225,
+          262
+        ],
+        "mouth-corner-image-right": [
+          287,
+          262
+        ],
+        "lip-upper-center": [
+          256,
+          239
+        ],
+        "lip-lower-center": [
+          256,
+          305
+        ]
+      },
+      "opening_pixels": 2001,
+      "strict_pixels": 0,
+      "nonopaque_opening_pixels": 2001,
+      "protected_pixels_changed": 0,
+      "status": "candidate",
+      "essential_method": "full source alpha support; semantic lip-only review pending"
+    },
+    {
+      "id": "B08",
+      "source_sha256": "473e30e031170220a77e839999d8ccf8fbf26572caa55921a66f1f6c12ad1d88",
+      "anchors": {
+        "mouth-center": [
+          256,
+          275
+        ],
+        "mouth-corner-image-left": [
+          227,
+          274
+        ],
+        "mouth-corner-image-right": [
+          285,
+          274
+        ],
+        "lip-upper-center": [
+          256,
+          264
+        ],
+        "lip-lower-center": [
+          256,
+          291
+        ]
+      },
+      "opening_pixels": 411,
+      "strict_pixels": 0,
+      "nonopaque_opening_pixels": 411,
+      "protected_pixels_changed": 0,
+      "status": "candidate",
+      "essential_method": "full source alpha support; semantic lip-only review pending"
+    },
+    {
+      "id": "B09",
+      "source_sha256": "39298f6ce02474c048cb4490d1b1f40b4d57d20ca343a0c080820ec5cfb7f567",
+      "anchors": {
+        "mouth-center": [
+          256,
+          277
+        ],
+        "mouth-corner-image-left": [
+          225,
+          280
+        ],
+        "mouth-corner-image-right": [
+          287,
+          280
+        ],
+        "lip-upper-center": [
+          256,
+          270
+        ],
+        "lip-lower-center": [
+          256,
+          282
+        ]
+      },
+      "opening_pixels": 0,
+      "strict_pixels": 0,
+      "nonopaque_opening_pixels": 0,
+      "protected_pixels_changed": 0,
+      "status": "candidate",
+      "essential_method": "full source alpha support; semantic lip-only review pending"
+    },
+    {
+      "id": "B10",
+      "source_sha256": "660a0d49f22c6c3b27153dd8ba0f816a040ab1956512c1b4af9695ecb4670aa9",
+      "anchors": {
+        "mouth-center": [
+          256,
+          276
+        ],
+        "mouth-corner-image-left": [
+          226,
+          276
+        ],
+        "mouth-corner-image-right": [
+          286,
+          276
+        ],
+        "lip-upper-center": [
+          256,
+          262
+        ],
+        "lip-lower-center": [
+          256,
+          291
+        ]
+      },
+      "opening_pixels": 442,
+      "strict_pixels": 0,
+      "nonopaque_opening_pixels": 442,
+      "protected_pixels_changed": 0,
+      "status": "candidate",
+      "essential_method": "full source alpha support; semantic lip-only review pending"
+    }
+  ]
+}

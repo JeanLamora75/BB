@@ -1,0 +1,1034 @@
+{
+  "scope": "exploratory, historical fused assets, candidate full-alpha masks, N01 only; no artistic homologation",
+  "source_sha256": {
+    "/mnt/data/BB_CI_2/inputs/assets/portraits/species/human/male/base/human-male-base-original.png": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844",
+    "/mnt/data/BB_CI_2/inputs/assets/portraits/species/human/male/parts/eyes/E01-layer.png": "94203294a39ce4f2d1bbfea6d99afb9e5d1d18b87dec34c78c9e3f047a0a5439",
+    "/mnt/data/BB_CI_2/inputs/assets/portraits/species/human/male/parts/eyebrows/S01-layer.png": "af4a539564b2f6fed1deb8b2fd4c7da9613eab8e41e08d723984aaf4add58f0c",
+    "/mnt/data/BB_CI_2/inputs/assets/portraits/species/human/male/parts/noses/N01-layer.png": "f74cccb5cf97417b48326bf4a390370c31613b004e7485a5b64270d681392891",
+    "/mnt/data/BB_CI_2/inputs/assets/portraits/species/human/male/parts/mouths/B01-layer.png": "7f5eac45c4d7542f300788fcaa086a298b7f0fed705996541147cb4bfd9d574f",
+    "/mnt/data/BB-PILO-lot1/masks/B01-essential-candidate.png": "c60c9bec5875caf350c889eb7b0063357a14162224afad03b3006ecef1ecbc0f",
+    "/mnt/data/BB-PILO-lot1/masks/B01-opening-candidate.png": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6",
+    "/mnt/data/BB_CI_2/inputs/assets/portraits/species/human/male/parts/facial-hair/historical/v3/03-jours.png": "79c9c4211d1b511c20bfcddcf724eaeed72a3eba14e94ca0108f92e68bab1050",
+    "/mnt/data/BB_CI_2/inputs/assets/portraits/species/human/male/parts/facial-hair/historical/v3/barbe-moustache-entretien.png": "ace42548599034957c5f4b2d563226e38898b801416f411780c95b7a82ac689b",
+    "/mnt/data/BB_CI_2/inputs/assets/portraits/species/human/male/parts/facial-hair/historical/v3/barbe-moustache-epaisse.png": "967de5a707c7db20f16d17295ee31be1ef6c3e61e75c76c5ebc6454064208bc5",
+    "/mnt/data/BB_CI_2/inputs/assets/portraits/species/human/male/parts/facial-hair/historical/v3/bouc.png": "089bae80ed797770bdf9173a907c4c009743bc11f7b22f5f556a2a18e92e355f",
+    "/mnt/data/BB_CI_2/inputs/assets/portraits/species/human/male/parts/facial-hair/historical/v3/complete.png": "ac7843782c2cc3f9368a71251fdcc40baef4780fa80971e864497e2fc3f0d01e",
+    "/mnt/data/BB_CI_2/inputs/assets/portraits/species/human/male/parts/facial-hair/historical/v3/courte.png": "e7f3852619f4bb8a9179dc76ae412e70ddc4f3c4f44ed3efad03fadc11c4cfc0",
+    "/mnt/data/BB_CI_2/inputs/assets/portraits/species/human/male/parts/facial-hair/historical/v3/favoris-courts.png": "5638836ec41f92dcb4b8fa66b5405fff2dae20ea6a2154cc8d58b216ecfe50cb",
+    "/mnt/data/BB_CI_2/inputs/assets/portraits/species/human/male/parts/facial-hair/historical/v3/favoris-longs.png": "387eeb49e0bbfa0faf3784ff432e91d073db3baad74915960054d209de6504ea",
+    "/mnt/data/BB_CI_2/inputs/assets/portraits/species/human/male/parts/facial-hair/historical/v3/longue.png": "4bb992ff3aa550677e260fbdf57b0082b33b10bdb911c88b91f00b9d180701cc",
+    "/mnt/data/BB_CI_2/inputs/assets/portraits/species/human/male/parts/facial-hair/historical/v3/moustache-classique.png": "88ffca8d535aa66e46e45ee9d786a955f29516b9f52eac19428089d1312cc00a",
+    "/mnt/data/BB_CI_2/inputs/assets/portraits/species/human/male/parts/facial-hair/historical/v3/moustache-epaisse.png": "466875811f5554e93b9b62144778f0a46ac7750cad6b8a99c35ece474e1a9f19",
+    "/mnt/data/BB_CI_2/inputs/assets/portraits/species/human/male/parts/facial-hair/historical/v3/moustache-fine.png": "c01490f6702d6b6895bfa2fe29d59313c768fdaaaee9dcc0eb3521585d885524",
+    "/mnt/data/BB_CI_2/inputs/assets/portraits/species/human/male/parts/facial-hair/historical/v3/tressee.png": "e11c5acc0d04975128a42ed7243e628ca550896bd537a1b05333020fd0749ec7",
+    "/mnt/data/BB_CI_2/inputs/assets/portraits/species/human/male/parts/mouths/B02-layer.png": "ccb8207bb2313cff0752526986f5b775e02780a0405072b01140024326aab377",
+    "/mnt/data/BB-PILO-lot1/masks/B02-essential-candidate.png": "22b5d3cfdbddf5e680045af65d1f466de4bd3259d89e93e83425255016579ab9",
+    "/mnt/data/BB-PILO-lot1/masks/B02-opening-candidate.png": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6",
+    "/mnt/data/B03_reduced/B03-layer.png": "f12b4c63d60fe5310d3d8c43e6b85a0d82861dea176eb3d69626511a71eba7b8",
+    "/mnt/data/BB-PILO-lot1/masks/B03-essential-candidate.png": "b019e5a8923cc3bf380c4ae118384afd4ecef8c248d9a2f59194c5c3d1c5dcd9",
+    "/mnt/data/BB-PILO-lot1/masks/B03-opening-candidate.png": "d3dd36e3be0f646a2aee4d27ee859e2385bd0922f09325793fc3676c6ea74a92",
+    "/mnt/data/BB_CI_2/inputs/assets/portraits/species/human/male/parts/mouths/B04-layer.png": "abae53aa5b26767e1e8987213157fc6023eeca95ad25561a8d0a341842724bfa",
+    "/mnt/data/BB-PILO-lot1/masks/B04-essential-candidate.png": "0969cc43723c21a596d89957fe4f2fc5ea47b6ff4043dd661ea78b874d326104",
+    "/mnt/data/BB-PILO-lot1/masks/B04-opening-candidate.png": "056298295fbd438515926015b51947286737c81c6d584c7015b6eb51b138892e",
+    "/mnt/data/BB_CI_2/inputs/assets/portraits/species/human/male/parts/mouths/B05-layer.png": "c234c4041f04d5f8d5b9050318b4a8efc57991a606ced4c22b943767abfe6834",
+    "/mnt/data/BB-PILO-lot1/masks/B05-essential-candidate.png": "7d9f2c5ade3a239aa60ece4c21a649c6e5d44a88f09bf1046c955ddbaa068efe",
+    "/mnt/data/BB-PILO-lot1/masks/B05-opening-candidate.png": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6",
+    "/mnt/data/BB_CI_2/inputs/assets/portraits/species/human/male/parts/mouths/B06-layer.png": "e09f1da2379024a790356fc912fdc413869810d2a953adfd2df6a6d294b70dc8",
+    "/mnt/data/BB-PILO-lot1/masks/B06-essential-candidate.png": "68763d6bbe09c312f79d8c03e940858402b90f07797af4ef9f9bb03725604982",
+    "/mnt/data/BB-PILO-lot1/masks/B06-opening-candidate.png": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6",
+    "/mnt/data/BB_CI_2/inputs/assets/portraits/species/human/male/parts/mouths/B07-layer.png": "74bd415062436cc2cf27ef0375278b6715654745eb15b09660157765723d56ca",
+    "/mnt/data/BB-PILO-lot1/masks/B07-essential-candidate.png": "0fd7b52498ff265e07b356db738afe8a52cef0fe2302eda9b911a53477660b03",
+    "/mnt/data/BB-PILO-lot1/masks/B07-opening-candidate.png": "efe9b51e3b7b3b2925b853511dcc6b815e052a20dca6f1e973fa2ceada5ac9d0",
+    "/mnt/data/BB_CI_2/inputs/assets/portraits/species/human/male/parts/mouths/B08-layer.png": "473e30e031170220a77e839999d8ccf8fbf26572caa55921a66f1f6c12ad1d88",
+    "/mnt/data/BB-PILO-lot1/masks/B08-essential-candidate.png": "b4eca06bd0dc26f548156ef31c505c0f07ea852d96fd51e63543a45fd54d1cfb",
+    "/mnt/data/BB-PILO-lot1/masks/B08-opening-candidate.png": "dc217ee30191831e558e800308778360865b799bf56c6e22269c4d82cab93ab2",
+    "/mnt/data/BB_CI_2/inputs/assets/portraits/species/human/male/parts/mouths/B09-layer.png": "39298f6ce02474c048cb4490d1b1f40b4d57d20ca343a0c080820ec5cfb7f567",
+    "/mnt/data/BB-PILO-lot1/masks/B09-essential-candidate.png": "427ca6d43ffe6681908423d3331c1995da913c8ff7c5eb8e52cdd8d92c9572d4",
+    "/mnt/data/BB-PILO-lot1/masks/B09-opening-candidate.png": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6",
+    "/mnt/data/BB_CI_2/inputs/assets/portraits/species/human/male/parts/mouths/B10-layer.png": "660a0d49f22c6c3b27153dd8ba0f816a040ab1956512c1b4af9695ecb4670aa9",
+    "/mnt/data/BB-PILO-lot1/masks/B10-essential-candidate.png": "341418b09d1a5dc76747c07886e741a275689a76c493b74a98d3d0844ac2119c",
+    "/mnt/data/BB-PILO-lot1/masks/B10-opening-candidate.png": "3088abf8c32492b9c3a080865d7e6f3382536d970f62dfee0e8c26cd8b53421f"
+  },
+  "tests": [
+    {
+      "mouth": "B01",
+      "style": "rase",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B01",
+      "style": "03-jours",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B01",
+      "style": "barbe-moustache-entretien",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B01",
+      "style": "barbe-moustache-epaisse",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B01",
+      "style": "bouc",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B01",
+      "style": "complete",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B01",
+      "style": "courte",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B01",
+      "style": "favoris-courts",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B01",
+      "style": "favoris-longs",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B01",
+      "style": "longue",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B01",
+      "style": "moustache-classique",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B01",
+      "style": "moustache-epaisse",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B01",
+      "style": "moustache-fine",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B01",
+      "style": "tressee",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B02",
+      "style": "rase",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B02",
+      "style": "03-jours",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B02",
+      "style": "barbe-moustache-entretien",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B02",
+      "style": "barbe-moustache-epaisse",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B02",
+      "style": "bouc",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B02",
+      "style": "complete",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B02",
+      "style": "courte",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B02",
+      "style": "favoris-courts",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B02",
+      "style": "favoris-longs",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B02",
+      "style": "longue",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B02",
+      "style": "moustache-classique",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B02",
+      "style": "moustache-epaisse",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B02",
+      "style": "moustache-fine",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B02",
+      "style": "tressee",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B03",
+      "style": "rase",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 2491
+    },
+    {
+      "mouth": "B03",
+      "style": "03-jours",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 2491
+    },
+    {
+      "mouth": "B03",
+      "style": "barbe-moustache-entretien",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 2491
+    },
+    {
+      "mouth": "B03",
+      "style": "barbe-moustache-epaisse",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 2491
+    },
+    {
+      "mouth": "B03",
+      "style": "bouc",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 2491
+    },
+    {
+      "mouth": "B03",
+      "style": "complete",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 2491
+    },
+    {
+      "mouth": "B03",
+      "style": "courte",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 2491
+    },
+    {
+      "mouth": "B03",
+      "style": "favoris-courts",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 2491
+    },
+    {
+      "mouth": "B03",
+      "style": "favoris-longs",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 2491
+    },
+    {
+      "mouth": "B03",
+      "style": "longue",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 2491
+    },
+    {
+      "mouth": "B03",
+      "style": "moustache-classique",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 2491
+    },
+    {
+      "mouth": "B03",
+      "style": "moustache-epaisse",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 2491
+    },
+    {
+      "mouth": "B03",
+      "style": "moustache-fine",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 2491
+    },
+    {
+      "mouth": "B03",
+      "style": "tressee",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 2491
+    },
+    {
+      "mouth": "B04",
+      "style": "rase",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 2504
+    },
+    {
+      "mouth": "B04",
+      "style": "03-jours",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 2504
+    },
+    {
+      "mouth": "B04",
+      "style": "barbe-moustache-entretien",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 2504
+    },
+    {
+      "mouth": "B04",
+      "style": "barbe-moustache-epaisse",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 2504
+    },
+    {
+      "mouth": "B04",
+      "style": "bouc",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 2504
+    },
+    {
+      "mouth": "B04",
+      "style": "complete",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 2504
+    },
+    {
+      "mouth": "B04",
+      "style": "courte",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 2504
+    },
+    {
+      "mouth": "B04",
+      "style": "favoris-courts",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 2504
+    },
+    {
+      "mouth": "B04",
+      "style": "favoris-longs",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 2504
+    },
+    {
+      "mouth": "B04",
+      "style": "longue",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 2504
+    },
+    {
+      "mouth": "B04",
+      "style": "moustache-classique",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 2504
+    },
+    {
+      "mouth": "B04",
+      "style": "moustache-epaisse",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 2504
+    },
+    {
+      "mouth": "B04",
+      "style": "moustache-fine",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 2504
+    },
+    {
+      "mouth": "B04",
+      "style": "tressee",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 2504
+    },
+    {
+      "mouth": "B05",
+      "style": "rase",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B05",
+      "style": "03-jours",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B05",
+      "style": "barbe-moustache-entretien",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B05",
+      "style": "barbe-moustache-epaisse",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B05",
+      "style": "bouc",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B05",
+      "style": "complete",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B05",
+      "style": "courte",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B05",
+      "style": "favoris-courts",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B05",
+      "style": "favoris-longs",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B05",
+      "style": "longue",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B05",
+      "style": "moustache-classique",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B05",
+      "style": "moustache-epaisse",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B05",
+      "style": "moustache-fine",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B05",
+      "style": "tressee",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B06",
+      "style": "rase",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B06",
+      "style": "03-jours",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B06",
+      "style": "barbe-moustache-entretien",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B06",
+      "style": "barbe-moustache-epaisse",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B06",
+      "style": "bouc",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B06",
+      "style": "complete",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B06",
+      "style": "courte",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B06",
+      "style": "favoris-courts",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B06",
+      "style": "favoris-longs",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B06",
+      "style": "longue",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B06",
+      "style": "moustache-classique",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B06",
+      "style": "moustache-epaisse",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B06",
+      "style": "moustache-fine",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B06",
+      "style": "tressee",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B07",
+      "style": "rase",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 3152
+    },
+    {
+      "mouth": "B07",
+      "style": "03-jours",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 3152
+    },
+    {
+      "mouth": "B07",
+      "style": "barbe-moustache-entretien",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 3152
+    },
+    {
+      "mouth": "B07",
+      "style": "barbe-moustache-epaisse",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 3152
+    },
+    {
+      "mouth": "B07",
+      "style": "bouc",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 3152
+    },
+    {
+      "mouth": "B07",
+      "style": "complete",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 3152
+    },
+    {
+      "mouth": "B07",
+      "style": "courte",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 3152
+    },
+    {
+      "mouth": "B07",
+      "style": "favoris-courts",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 3152
+    },
+    {
+      "mouth": "B07",
+      "style": "favoris-longs",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 3152
+    },
+    {
+      "mouth": "B07",
+      "style": "longue",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 3152
+    },
+    {
+      "mouth": "B07",
+      "style": "moustache-classique",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 3152
+    },
+    {
+      "mouth": "B07",
+      "style": "moustache-epaisse",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 3152
+    },
+    {
+      "mouth": "B07",
+      "style": "moustache-fine",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 3152
+    },
+    {
+      "mouth": "B07",
+      "style": "tressee",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 3152
+    },
+    {
+      "mouth": "B08",
+      "style": "rase",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1841
+    },
+    {
+      "mouth": "B08",
+      "style": "03-jours",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1841
+    },
+    {
+      "mouth": "B08",
+      "style": "barbe-moustache-entretien",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1841
+    },
+    {
+      "mouth": "B08",
+      "style": "barbe-moustache-epaisse",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1841
+    },
+    {
+      "mouth": "B08",
+      "style": "bouc",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1841
+    },
+    {
+      "mouth": "B08",
+      "style": "complete",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1841
+    },
+    {
+      "mouth": "B08",
+      "style": "courte",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1841
+    },
+    {
+      "mouth": "B08",
+      "style": "favoris-courts",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1841
+    },
+    {
+      "mouth": "B08",
+      "style": "favoris-longs",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1841
+    },
+    {
+      "mouth": "B08",
+      "style": "longue",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1841
+    },
+    {
+      "mouth": "B08",
+      "style": "moustache-classique",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1841
+    },
+    {
+      "mouth": "B08",
+      "style": "moustache-epaisse",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1841
+    },
+    {
+      "mouth": "B08",
+      "style": "moustache-fine",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1841
+    },
+    {
+      "mouth": "B08",
+      "style": "tressee",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1841
+    },
+    {
+      "mouth": "B09",
+      "style": "rase",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B09",
+      "style": "03-jours",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B09",
+      "style": "barbe-moustache-entretien",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B09",
+      "style": "barbe-moustache-epaisse",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B09",
+      "style": "bouc",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B09",
+      "style": "complete",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B09",
+      "style": "courte",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B09",
+      "style": "favoris-courts",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B09",
+      "style": "favoris-longs",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B09",
+      "style": "longue",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B09",
+      "style": "moustache-classique",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B09",
+      "style": "moustache-epaisse",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B09",
+      "style": "moustache-fine",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B09",
+      "style": "tressee",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1430
+    },
+    {
+      "mouth": "B10",
+      "style": "rase",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1872
+    },
+    {
+      "mouth": "B10",
+      "style": "03-jours",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1872
+    },
+    {
+      "mouth": "B10",
+      "style": "barbe-moustache-entretien",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1872
+    },
+    {
+      "mouth": "B10",
+      "style": "barbe-moustache-epaisse",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1872
+    },
+    {
+      "mouth": "B10",
+      "style": "bouc",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1872
+    },
+    {
+      "mouth": "B10",
+      "style": "complete",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1872
+    },
+    {
+      "mouth": "B10",
+      "style": "courte",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1872
+    },
+    {
+      "mouth": "B10",
+      "style": "favoris-courts",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1872
+    },
+    {
+      "mouth": "B10",
+      "style": "favoris-longs",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1872
+    },
+    {
+      "mouth": "B10",
+      "style": "longue",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1872
+    },
+    {
+      "mouth": "B10",
+      "style": "moustache-classique",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1872
+    },
+    {
+      "mouth": "B10",
+      "style": "moustache-epaisse",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1872
+    },
+    {
+      "mouth": "B10",
+      "style": "moustache-fine",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1872
+    },
+    {
+      "mouth": "B10",
+      "style": "tressee",
+      "protected_changed": 0,
+      "outside_changed": 0,
+      "protected_pixels": 1872
+    }
+  ]
+}
