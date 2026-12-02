@@ -1,7 +1,7 @@
 {
   "source_commit": "3fed6ba5b1eab7fa0a88c7f59d2534787f2fe76b",
   "scope": "Other_files-2 plus critical sources from Other_files and partial backup",
-  "note": "Originals preserved. Git blob SHA, not SHA-256. No runtime homologation or visual/alpha audit implied. C06 and S10 legacy masks quarantined; missing B03 and S07 mask. P10-B03 is a composite, not a component.",
+  "note": "Originals preserved. Git blob SHA, not SHA-256. No runtime homologation or visual/alpha audit implied. C06 and S10 legacy masks quarantined; missing B03 and S07 mask. P10-B03 is a composite, not a component. Historical facial hair V3 and armor candidates classified; not substitutes for P01–P10. B03 rebuilt locally, not yet published. SHA-256 and pixel audit pending.",
   "files": [
     {
       "source": "recovery/Other_files-2/B04-layer(1).png",
@@ -613,6 +613,132 @@
       "bytes": 6632,
       "status": "recovered-artistic-version-candidate",
       "png_header": "512x512 RGBA 8-bit"
+    },
+    {
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/03-jours.png",
+      "destination": "assets/portraits/species/human/male/parts/facial-hair/historical/v3/03-jours.png",
+      "git_blob_sha": "d023d1f47cafde8c84d167ca03e0e2e51975a90a",
+      "bytes": 14815,
+      "status": "historical-not-homologated"
+    },
+    {
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/courte.png",
+      "destination": "assets/portraits/species/human/male/parts/facial-hair/historical/v3/courte.png",
+      "git_blob_sha": "70a414c8b6d6ab98eae709fc10cf3292d773fa50",
+      "bytes": 15854,
+      "status": "historical-not-homologated"
+    },
+    {
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/complete.png",
+      "destination": "assets/portraits/species/human/male/parts/facial-hair/historical/v3/complete.png",
+      "git_blob_sha": "3cc752006ca8f218d5510d378259805bfe641ca2",
+      "bytes": 16369,
+      "status": "historical-not-homologated"
+    },
+    {
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/longue.png",
+      "destination": "assets/portraits/species/human/male/parts/facial-hair/historical/v3/longue.png",
+      "git_blob_sha": "e7f213717ba0d74f839c811e8598afc6b4d5c261",
+      "bytes": 35087,
+      "status": "historical-not-homologated"
+    },
+    {
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/tressee.png",
+      "destination": "assets/portraits/species/human/male/parts/facial-hair/historical/v3/tressee.png",
+      "git_blob_sha": "060ce2fb3e3baf5b5781d1173a2d7347d19110bd",
+      "bytes": 32681,
+      "status": "historical-not-homologated"
+    },
+    {
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/bouc.png",
+      "destination": "assets/portraits/species/human/male/parts/facial-hair/historical/v3/bouc.png",
+      "git_blob_sha": "0477b4ff0fbaf5623ba7ac839337299fb673ed0b",
+      "bytes": 7009,
+      "status": "historical-not-homologated"
+    },
+    {
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/moustache-fine.png",
+      "destination": "assets/portraits/species/human/male/parts/facial-hair/historical/v3/moustache-fine.png",
+      "git_blob_sha": "452953b318b870e8c16b97e7559b1397b5a7310a",
+      "bytes": 2675,
+      "status": "historical-not-homologated"
+    },
+    {
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/moustache-classique.png",
+      "destination": "assets/portraits/species/human/male/parts/facial-hair/historical/v3/moustache-classique.png",
+      "git_blob_sha": "ff06b130aec4156ccfec6835a0385964a1f3be49",
+      "bytes": 3272,
+      "status": "historical-not-homologated"
+    },
+    {
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/moustache-epaisse.png",
+      "destination": "assets/portraits/species/human/male/parts/facial-hair/historical/v3/moustache-epaisse.png",
+      "git_blob_sha": "fe2ab988c59bedd460403ccca11ed61a33db5464",
+      "bytes": 3998,
+      "status": "historical-not-homologated"
+    },
+    {
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/favoris-courts.png",
+      "destination": "assets/portraits/species/human/male/parts/facial-hair/historical/v3/favoris-courts.png",
+      "git_blob_sha": "1e6d6458c97e0bada7aaa880f6c8f9a0ff47735a",
+      "bytes": 6916,
+      "status": "historical-not-homologated"
+    },
+    {
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/favoris-longs.png",
+      "destination": "assets/portraits/species/human/male/parts/facial-hair/historical/v3/favoris-longs.png",
+      "git_blob_sha": "bd0e2edae60599b6175b118704374aea98c3c6f5",
+      "bytes": 9265,
+      "status": "historical-not-homologated"
+    },
+    {
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/barbe-moustache-entretien.png",
+      "destination": "assets/portraits/species/human/male/parts/facial-hair/historical/v3/barbe-moustache-entretien.png",
+      "git_blob_sha": "105f352f2cafdd46def6919ba038028dbade1b7d",
+      "bytes": 17282,
+      "status": "historical-not-homologated"
+    },
+    {
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/barbe-moustache-epaisse.png",
+      "destination": "assets/portraits/species/human/male/parts/facial-hair/historical/v3/barbe-moustache-epaisse.png",
+      "git_blob_sha": "49b4ff33bbcb6d87ebc677ab124f074484627e91",
+      "bytes": 37001,
+      "status": "historical-not-homologated"
+    },
+    {
+      "source": "recovery/BB_E2C_final/BB_E2C_final/sources/armure-rouge.png",
+      "destination": "assets/portraits/species/human/male/parts/equipment/candidates/armure-rouge.png",
+      "git_blob_sha": "5f922fbf29881c729d0687c123d1701e3587a071",
+      "bytes": 237555,
+      "status": "historical-equipment-candidate"
+    },
+    {
+      "source": "recovery/BB_E2C_final/BB_E2C_final/sources/armure-bleue.png",
+      "destination": "assets/portraits/species/human/male/parts/equipment/candidates/armure-bleue.png",
+      "git_blob_sha": "c00826f85e22acb9ad47204f5fe95d1051c1b21f",
+      "bytes": 244997,
+      "status": "historical-equipment-candidate"
+    },
+    {
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/reproduction.py",
+      "destination": "scripts/portraits/recovered/reproduction_pilosite_v3.py",
+      "git_blob_sha": "43aaeeab24fc44ecd632bc9c783c02d974fd69b0",
+      "bytes": 3200,
+      "status": "historical-script-unexecuted"
+    },
+    {
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/assemblages-1.png",
+      "destination": "_bmad-output/test-artifacts/portraits/recovered/pilosite-v3-assemblages-1.png",
+      "git_blob_sha": "875c111f34bbe69100e5303bcabc2adebebc4dbe",
+      "bytes": 600910,
+      "status": "historical-composite-not-layer"
+    },
+    {
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/assemblages-2.png",
+      "destination": "_bmad-output/test-artifacts/portraits/recovered/pilosite-v3-assemblages-2.png",
+      "git_blob_sha": "15977386624eb3e6496d8c8c7106f393f5f476e8",
+      "bytes": 601390,
+      "status": "historical-composite-not-layer"
     }
   ],
   "latest_recovery_source_commit": "9bf5238c1bc4da5b39af7be482b5a6f403b16e52"

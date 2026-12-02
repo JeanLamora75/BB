@@ -114,3 +114,6 @@ Le prototype S01 utilise onze profils manuels et des rotations rigides. L’homo
 | BB-GFX-46 | Ne considérer aucun composant comme livré tant que sa sauvegarde pérenne n'est pas vérifiée. |
 
 La validation artistique individuelle reste obligatoire avant de passer au composant suivant ; la fréquence de production du ZIP ne modifie pas cette règle. Les ressources historiques et candidates restent séparées des ressources homologuées. Aucun fichier manquant ne doit être remplacé silencieusement par une version antérieure.
+
+### Publication autonome
+Tous les rôles BMAD sont autorisés et tenus de publier spontanément les ressources utiles, y compris les candidats explicitement identifiés. La publication individuelle ne déclenche pas automatiquement un ZIP : BB-GFX-42 reste applicable. Si une ressource ne peut être transférée ou vérifiée, signaler immédiatement le blocage, son impact et les fichiers concernés. Voir AGENTS.md et le contrat de référentiel.
