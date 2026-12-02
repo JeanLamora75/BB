@@ -1,0 +1,30 @@
+[
+  {
+    "name": "1k",
+    "bytes": 1108,
+    "sha": "9f50a17d9a51787db695e1506230877ccbda656c",
+    "path": "_bmad-output/test-artifacts/portraits/transfer/connector-1k.png",
+    "status": "created"
+  },
+  {
+    "name": "10k",
+    "bytes": 10118,
+    "sha": "da4743c9b8c95da1c50aa00df5ce7b1db468c331",
+    "path": "_bmad-output/test-artifacts/portraits/transfer/connector-10k.png",
+    "status": "created"
+  },
+  {
+    "name": "100k",
+    "bytes": 102633,
+    "sha": "5f463f92713119202077e656238fe91814c574fe",
+    "path": "_bmad-output/test-artifacts/portraits/transfer/connector-100k.png",
+    "status": "created"
+  },
+  {
+    "name": "3m",
+    "bytes": 3000983,
+    "sha": "97539efda18f51fa8b8781a88b7167551abece91",
+    "path": "_bmad-output/test-artifacts/portraits/transfer/connector-3m.png",
+    "status": "created"
+  }
+]
