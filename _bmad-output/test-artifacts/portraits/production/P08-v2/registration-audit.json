@@ -1,0 +1,21 @@
+{
+  "source": "assets/portraits/species/human/male/sources/facial-hair/P08-v1/P08-v1-native.png",
+  "source_sha256": "8234f726a94d6aed40e2580de6afc577eb391fc675c33271d9171b2cd0816229",
+  "placements_width_top": {
+    "B01": [
+      65,
+      255
+    ],
+    "B03": [
+      65,
+      248
+    ],
+    "B07": [
+      57,
+      249
+    ]
+  },
+  "B10": "identical PNG and layer to V1",
+  "status": "candidate; B07 central gap constrained by original masks",
+  "artistic_validation": "pending"
+}

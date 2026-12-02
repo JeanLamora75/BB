@@ -1,0 +1,28 @@
+{
+  "source_version": "P10-v5",
+  "source_status": "V4 isolated artistic source, not direct template edit",
+  "cut_columns": [
+    215,
+    296
+  ],
+  "method": "alpha only, two pixel antialias at tips, no geometry change",
+  "changes": {
+    "B01": {
+      "prior_sha256": "a172c98abfb9c38576e8d8e2087a2f8d349afe3748b6b9539a496b4b5d5feb66",
+      "removed_alpha_pixels": 700
+    },
+    "B03": {
+      "prior_sha256": "a172c98abfb9c38576e8d8e2087a2f8d349afe3748b6b9539a496b4b5d5feb66",
+      "removed_alpha_pixels": 700
+    },
+    "B07": {
+      "prior_sha256": "5831bceb1b3f2e26b5412b66b09d77a394a8f49c5a9e770e2135cafd383f6235",
+      "removed_alpha_pixels": 700
+    },
+    "B10": {
+      "prior_sha256": "5831bceb1b3f2e26b5412b66b09d77a394a8f49c5a9e770e2135cafd383f6235",
+      "removed_alpha_pixels": 700
+    }
+  },
+  "artistic_validation": "pending"
+}

@@ -1,0 +1,27 @@
+{
+  "source_sha256": "ed4692faded973dd1ed66a9266dddc1b0001ab1d5db4121bc52ac51db7951c42",
+  "source_status": "new isolated artistic source inspired by supplied photo; not direct template edit, candidate exception requiring approval",
+  "alpha_cleanup_max": 5,
+  "RGB_threshold": false,
+  "placement": [
+    [
+      190,
+      210,
+      33,
+      59
+    ],
+    [
+      289,
+      208,
+      33,
+      61
+    ]
+  ],
+  "upper_trim_pixels": {
+    "B01": 0,
+    "B03": 0,
+    "B07": 8,
+    "B10": 8
+  },
+  "artistic_validation": "pending"
+}

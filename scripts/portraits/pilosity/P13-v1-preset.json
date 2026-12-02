@@ -1,0 +1,96 @@
+{
+  "component": "P13-v1",
+  "status": "candidate",
+  "base": "assets/portraits/species/human/male/base/human-male-base-original.png",
+  "base_sha256": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844",
+  "faces": [
+    {
+      "id": "B01",
+      "eyes": "assets/portraits/species/human/male/parts/eyes/E01-layer.png",
+      "nose": "assets/portraits/species/human/male/parts/noses/N01-layer.png",
+      "eyebrows": "assets/portraits/species/human/male/parts/eyebrows/S01-layer.png",
+      "mouth": "assets/portraits/species/human/male/parts/mouths/B01-layer.png",
+      "hair": "assets/portraits/species/human/male/parts/hair/C02-layer.png",
+      "essential": "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B01-essential.png",
+      "opening": "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B01-opening.png",
+      "clearance": "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B01-clearance.png",
+      "nose_protection": "assets/portraits/species/human/male/masks/noses/candidates/lot1-v3/N01-protection.png",
+      "slots": {
+        "beard": {
+          "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P03-v2/P03-v2-layer.png",
+          "color_mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P03-v2/P03-v2-color-mask.png"
+        },
+        "mustache": {
+          "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P08-v2/P08-v2-B01-layer.png",
+          "color_mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P08-v2/P08-v2-B01-color-mask.png"
+        }
+      }
+    },
+    {
+      "id": "B03",
+      "eyes": "assets/portraits/species/human/male/parts/eyes/E04-layer.png",
+      "nose": "assets/portraits/species/human/male/parts/noses/N05-layer.png",
+      "eyebrows": "assets/portraits/species/human/male/parts/eyebrows/S03-layer.png",
+      "mouth": "assets/portraits/species/human/male/parts/mouths/B03-layer.png",
+      "hair": "assets/portraits/species/human/male/parts/hair/C07-v4-layer.png",
+      "essential": "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B03-essential.png",
+      "opening": "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B03-opening.png",
+      "clearance": "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B03-clearance.png",
+      "nose_protection": "assets/portraits/species/human/male/masks/noses/candidates/lot1-v3/N05-protection.png",
+      "slots": {
+        "beard": {
+          "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P03-v2/P03-v2-layer.png",
+          "color_mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P03-v2/P03-v2-color-mask.png"
+        },
+        "mustache": {
+          "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P08-v2/P08-v2-B03-layer.png",
+          "color_mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P08-v2/P08-v2-B03-color-mask.png"
+        }
+      }
+    },
+    {
+      "id": "B07",
+      "eyes": "assets/portraits/species/human/male/parts/eyes/E03-layer.png",
+      "nose": "assets/portraits/species/human/male/parts/noses/N09-layer.png",
+      "eyebrows": "assets/portraits/species/human/male/parts/eyebrows/S06-layer.png",
+      "mouth": "assets/portraits/species/human/male/parts/mouths/candidates/corrections/B07-v2-layer.png",
+      "hair": "assets/portraits/species/human/male/parts/hair/C11-layer.png",
+      "essential": "assets/portraits/species/human/male/masks/mouths/candidates/corrections/B07-v2-essential.png",
+      "opening": "assets/portraits/species/human/male/masks/mouths/candidates/corrections/B07-v2-opening.png",
+      "clearance": "assets/portraits/species/human/male/masks/mouths/candidates/corrections/B07-v2-clearance.png",
+      "nose_protection": "assets/portraits/species/human/male/masks/noses/candidates/lot1-v3/N09-protection.png",
+      "slots": {
+        "beard": {
+          "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P03-v2/P03-v2-layer.png",
+          "color_mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P03-v2/P03-v2-color-mask.png"
+        },
+        "mustache": {
+          "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P08-v2/P08-v2-B07-layer.png",
+          "color_mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P08-v2/P08-v2-B07-color-mask.png"
+        }
+      }
+    },
+    {
+      "id": "B10",
+      "eyes": "assets/portraits/species/human/male/parts/eyes/E06-layer.png",
+      "nose": "assets/portraits/species/human/male/parts/noses/N10-layer.png",
+      "eyebrows": "assets/portraits/species/human/male/parts/eyebrows/S08-layer.png",
+      "mouth": "assets/portraits/species/human/male/parts/mouths/B10-layer.png",
+      "hair": "assets/portraits/species/human/male/parts/hair/C12-v6-layer.png",
+      "essential": "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B10-essential.png",
+      "opening": "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B10-opening.png",
+      "clearance": "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B10-clearance.png",
+      "nose_protection": "assets/portraits/species/human/male/masks/noses/candidates/lot1-v3/N10-protection.png",
+      "slots": {
+        "beard": {
+          "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P03-v2/P03-v2-layer.png",
+          "color_mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P03-v2/P03-v2-color-mask.png"
+        },
+        "mustache": {
+          "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P08-v2/P08-v2-B10-layer.png",
+          "color_mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P08-v2/P08-v2-B10-color-mask.png"
+        }
+      }
+    }
+  ]
+}

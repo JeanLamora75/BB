@@ -1,0 +1,44 @@
+{
+  "source_sha256": "8f5185cc877d13db90ac697f4cc6bc7634aea5231c0f797020d46414a8e94184",
+  "source_path": "assets/portraits/species/human/male/sources/facial-hair/P10-v4/P10-v4-native.png",
+  "source_status": "isolated V4 source, not direct template edit",
+  "placement": [
+    [
+      193,
+      210,
+      39,
+      96
+    ],
+    [
+      280,
+      210,
+      39,
+      96
+    ]
+  ],
+  "jaw_landmarks": [
+    [
+      200,
+      290
+    ],
+    [
+      231,
+      307
+    ],
+    [
+      312,
+      290
+    ],
+    [
+      281,
+      307
+    ]
+  ],
+  "upper_trim_pixels": {
+    "B01": 0,
+    "B03": 0,
+    "B07": 8,
+    "B10": 8
+  },
+  "artistic_validation": "pending"
+}
