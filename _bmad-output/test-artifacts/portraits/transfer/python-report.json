@@ -1,0 +1,45 @@
+[
+  {
+    "file": "connector-1k.png",
+    "size": 1108,
+    "dimensions": [
+      16,
+      16
+    ],
+    "sha256": "c8e07912fde97b9aa154a8a4b22464b1a07671eb48dcf1e83e2ba851005234d9"
+  },
+  {
+    "file": "connector-10k.png",
+    "size": 10118,
+    "dimensions": [
+      50,
+      50
+    ],
+    "sha256": "838b74743d6fc8eeb75985b81ee6828183161a0bc08295215f28e9731e6c1995"
+  },
+  {
+    "file": "connector-100k.png",
+    "size": 102633,
+    "dimensions": [
+      160,
+      160
+    ],
+    "sha256": "5491e5dc54fc7fcc98d1fb5256ba1cb6cd6426672158831b504026687e6958c1"
+  },
+  {
+    "file": "connector-3m.png",
+    "size": 3000983,
+    "dimensions": [
+      866,
+      866
+    ],
+    "sha256": "a3067da30a71d3aac613e9c4f4a7e38c6b6d0d717da1f7a7d0a8ee1e88898d85"
+  },
+  {
+    "file": "python-B03-roundtrip.png",
+    "size": 9568,
+    "sha256": "f12b4c63d60fe5310d3d8c43e6b85a0d82861dea176eb3d69626511a71eba7b8",
+    "pixel_identity": true,
+    "source_sha256": "f12b4c63d60fe5310d3d8c43e6b85a0d82861dea176eb3d69626511a71eba7b8"
+  }
+]
