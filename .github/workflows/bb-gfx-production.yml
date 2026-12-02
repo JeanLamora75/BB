@@ -8,11 +8,15 @@ on:
       - '.github/workflows/bb-gfx-production.yml'
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
+concurrency:
+  group: bb-gfx-production-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   production:
+    if: github.ref == 'refs/heads/docs/spike-portraits-architecture'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -27,13 +31,31 @@ jobs:
           set -euo pipefail
           for manifest in scripts/portraits/production-manifests/*.json; do
             name="$(basename "$manifest" .json)"
-            python scripts/portraits/production_pipeline.py "$manifest" "_bmad-output/test-artifacts/portraits/production/$name"
+            python scripts/portraits/production_pipeline.py "$manifest" "$RUNNER_TEMP/bb-gfx/$name"
           done
       - name: Vérifier les sources Git immuables
         run: git diff --exit-code
       - uses: actions/upload-artifact@v4
         with:
           name: bb-gfx-production-${{ github.sha }}
-          path: _bmad-output/test-artifacts/portraits/production/
+          path: ${{ runner.temp }}/bb-gfx/
           if-no-files-found: error
           retention-days: 30
+      - name: Publier durablement les preuves candidates
+        shell: bash
+        run: |
+          set -euo pipefail
+          dest="_bmad-output/test-artifacts/portraits/production/runs/$GITHUB_SHA"
+          test ! -e "$dest"
+          mkdir -p "$dest"
+          cp -a "$RUNNER_TEMP/bb-gfx/." "$dest/"
+          (cd "$dest" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS && sha256sum -c SHA256SUMS)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f -- "$dest"
+          git commit -m "docs: archive BB-GFX candidate evidence $GITHUB_SHA"
+          git push origin HEAD:refs/heads/docs/spike-portraits-architecture
+          git fetch origin docs/spike-portraits-architecture
+          git merge-base --is-ancestor HEAD FETCH_HEAD
+          git diff --exit-code HEAD FETCH_HEAD -- "$dest"
+          echo "Evidence commit: $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
