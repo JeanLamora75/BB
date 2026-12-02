@@ -1,0 +1,28 @@
+{
+  "base_sha256": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844",
+  "layer_sha256": "166933f17e116f1ccdc5091e5d875a6acc0f528f22898b57102378095cf979e9",
+  "v5_reproduced_exactly": true,
+  "translation_from_v7": [
+    -4,
+    0
+  ],
+  "ear_alpha_pixels_masked": 43,
+  "tests": [
+    {
+      "portrait": 1,
+      "outside_changed": 0,
+      "ear_changed": 0
+    },
+    {
+      "portrait": 2,
+      "outside_changed": 0,
+      "ear_changed": 0
+    },
+    {
+      "portrait": 3,
+      "outside_changed": 0,
+      "ear_changed": 0
+    }
+  ],
+  "color_mask_status": "pending"
+}

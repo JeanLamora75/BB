@@ -1,0 +1,44 @@
+{
+  "base_sha256": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844",
+  "source_sha256": "0a9f87b05b39eee49594caeb47ed67fc5f0209be4f09a8dad7bec2ed7d00813b",
+  "layer_sha256": "10e5b25ff1ba67407b7b2a23fef375ac14c2751d8ce34efb3bceedb9b48da037",
+  "width": 165,
+  "y": 120,
+  "tests": [
+    {
+      "ids": [
+        "E01",
+        "N01",
+        "S01",
+        "B03"
+      ],
+      "outside": 0,
+      "ear_changed": 0,
+      "feature_overlap": 0
+    },
+    {
+      "ids": [
+        "E04",
+        "N05",
+        "S03",
+        "B10"
+      ],
+      "outside": 0,
+      "ear_changed": 0,
+      "feature_overlap": 0
+    },
+    {
+      "ids": [
+        "E03",
+        "N09",
+        "S06",
+        "B08"
+      ],
+      "outside": 0,
+      "ear_changed": 0,
+      "feature_overlap": 0
+    }
+  ],
+  "color_mask": "pending",
+  "source": "standalone generated hair; not a verified local edit of original"
+}

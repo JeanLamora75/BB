@@ -1,0 +1,60 @@
+{
+  "base_sha256_before_after": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844",
+  "source_sha256": "1a21486c953742c23117bac483df685dce966ce0d0b84fa9b66e40850ee4a7bd",
+  "layer_sha256": "8941da5915aa84ebfc21fbd6c2b8a1dc27761172f05a37a96f6faf6b5a2a2180",
+  "size": [
+    512,
+    512
+  ],
+  "mode": "RGBA",
+  "bbox": [
+    136,
+    92,
+    376,
+    283
+  ],
+  "placement": {
+    "width": 240,
+    "top": 92
+  },
+  "tests": [
+    {
+      "portrait": 1,
+      "parts": [
+        "S01",
+        "E01",
+        "N01",
+        "B03"
+      ],
+      "outside_hair_changed": 0,
+      "feature_pixels_covered": 0
+    },
+    {
+      "portrait": 2,
+      "parts": [
+        "S03",
+        "E04",
+        "N05",
+        "B10"
+      ],
+      "outside_hair_changed": 0,
+      "feature_pixels_covered": 0
+    },
+    {
+      "portrait": 3,
+      "parts": [
+        "S06",
+        "E03",
+        "N09",
+        "B08"
+      ],
+      "outside_hair_changed": 0,
+      "feature_pixels_covered": 0
+    }
+  ],
+  "limitations": [
+    "source generated separately, local edit of original not demonstrated",
+    "ears intentionally covered by hairstyle",
+    "colorization mask not qualified"
+  ]
+}

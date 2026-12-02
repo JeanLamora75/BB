@@ -1,0 +1,21 @@
+{
+  "base_before": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844",
+  "base_after": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844",
+  "checks": [
+    {
+      "outside": 0,
+      "ear": 0
+    },
+    {
+      "outside": 0,
+      "ear": 0
+    },
+    {
+      "outside": 0,
+      "ear": 0
+    }
+  ],
+  "width": 152,
+  "top": 112,
+  "skin_exclusion": "visual only, not certified"
+}

@@ -1,0 +1,31 @@
+{
+  "base_sha256": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844",
+  "source_sha256": "737a8059cf7d5534dd2bcfd9c7bfd1b27fe6e1a8a9233dc54572f5ae9eacc463",
+  "tests": [
+    {
+      "outside": 0,
+      "ear_pixels_changed": 0
+    },
+    {
+      "outside": 0,
+      "ear_pixels_changed": 0
+    },
+    {
+      "outside": 0,
+      "ear_pixels_changed": 0
+    },
+    {
+      "outside": 0,
+      "ear_pixels_changed": 0
+    },
+    {
+      "outside": 0,
+      "ear_pixels_changed": 0
+    },
+    {
+      "outside": 0,
+      "ear_pixels_changed": 0
+    }
+  ],
+  "status": "exploratory; isolated AI artwork, manual placement and ear mask"
+}

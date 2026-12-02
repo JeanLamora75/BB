@@ -1,0 +1,30 @@
+{
+  "base_sha256": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844",
+  "layer_sha256": "e549a892a1ab4673694dad801bb2dd3a18b4d8f069b5cc79b946454f97f6a802",
+  "upper_shift_y": 5,
+  "braids_shift_x": [
+    -6,
+    6
+  ],
+  "checks": [
+    {
+      "portrait": 1,
+      "outside_changed": 0,
+      "ear_changed": 0,
+      "protected_overlap": 0
+    },
+    {
+      "portrait": 2,
+      "outside_changed": 0,
+      "ear_changed": 0,
+      "protected_overlap": 0
+    },
+    {
+      "portrait": 3,
+      "outside_changed": 0,
+      "ear_changed": 0,
+      "protected_overlap": 0
+    }
+  ],
+  "limitations": "Manual rear occlusion envelope; source skin exclusion not certified; tint mask and armor tests pending."
+}

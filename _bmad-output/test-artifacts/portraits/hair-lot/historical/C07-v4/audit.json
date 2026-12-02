@@ -1,0 +1,24 @@
+{
+  "base_sha256_before": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844",
+  "base_sha256_after": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844",
+  "source_sha256": "6a222a5371bb19626a464e747e419f0378f7af6164497612ac5e7b3859e012ec",
+  "layer_sha256": "38ddf203a76f1e7d9b88ba549369cfbd9f2da9674f6dbc7ec9fe1f40ad781e48",
+  "dimensions": [
+    512,
+    512
+  ],
+  "mode": "RGBA",
+  "source_resize": [
+    358,
+    358
+  ],
+  "placement": [
+    77,
+    75
+  ],
+  "outside_hair_changed": 0,
+  "ear_overlap_opaque": 0,
+  "features_overlap_opaque": 0,
+  "status": "candidate; tint mask and other faces not tested",
+  "method": "uniform proportional resize from original source, alpha protection, Pillow composition"
+}

@@ -1,0 +1,423 @@
+{
+  "base_before": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844",
+  "base_after": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844",
+  "tests": [
+    {
+      "id": "C01",
+      "sha256": "ba3878cee51c418d38a2326fdeb0b5731bf3da7f5118e7934cf379c2400e382e",
+      "bbox": [
+        188,
+        122,
+        323,
+        216
+      ],
+      "checks": [
+        {
+          "face": 1,
+          "outside": 0,
+          "feature_overlap": 0,
+          "ear_changed": 0
+        },
+        {
+          "face": 2,
+          "outside": 0,
+          "feature_overlap": 0,
+          "ear_changed": 0
+        },
+        {
+          "face": 3,
+          "outside": 0,
+          "feature_overlap": 0,
+          "ear_changed": 0
+        }
+      ],
+      "artistic": "validated",
+      "technical": "partial"
+    },
+    {
+      "id": "C02",
+      "sha256": "dc1c301563c7cb1de3e2622bcada40f0cf4be1c5988d049cf81a5d5b69b0d2df",
+      "bbox": [
+        182,
+        103,
+        330,
+        223
+      ],
+      "checks": [
+        {
+          "face": 1,
+          "outside": 0,
+          "feature_overlap": 0,
+          "ear_changed": 0
+        },
+        {
+          "face": 2,
+          "outside": 0,
+          "feature_overlap": 0,
+          "ear_changed": 0
+        },
+        {
+          "face": 3,
+          "outside": 0,
+          "feature_overlap": 0,
+          "ear_changed": 0
+        }
+      ],
+      "artistic": "validated",
+      "technical": "partial"
+    },
+    {
+      "id": "C03",
+      "sha256": "129d87e0b33be6b0a4261ee05f8337c9dfd78aab8fc9ca3472f3eeb250680484",
+      "bbox": [
+        186,
+        109,
+        326,
+        217
+      ],
+      "checks": [
+        {
+          "face": 1,
+          "outside": 0,
+          "feature_overlap": 0,
+          "ear_changed": 0
+        },
+        {
+          "face": 2,
+          "outside": 0,
+          "feature_overlap": 0,
+          "ear_changed": 0
+        },
+        {
+          "face": 3,
+          "outside": 0,
+          "feature_overlap": 0,
+          "ear_changed": 0
+        }
+      ],
+      "artistic": "validated",
+      "technical": "partial"
+    },
+    {
+      "id": "C04",
+      "sha256": "9666072533257bcf24ea3716865375c70d0f6f66edf8fd4fb0ad35745f6abb0a",
+      "bbox": [
+        174,
+        96,
+        337,
+        220
+      ],
+      "checks": [
+        {
+          "face": 1,
+          "outside": 0,
+          "feature_overlap": 0,
+          "ear_changed": 3
+        },
+        {
+          "face": 2,
+          "outside": 0,
+          "feature_overlap": 0,
+          "ear_changed": 3
+        },
+        {
+          "face": 3,
+          "outside": 0,
+          "feature_overlap": 0,
+          "ear_changed": 3
+        }
+      ],
+      "artistic": "validated",
+      "technical": "partial"
+    },
+    {
+      "id": "C05",
+      "sha256": "4e2af121b83df21d9b44af67d7a9ad4416a5792021889840d641d82674711c87",
+      "bbox": [
+        217,
+        41,
+        295,
+        175
+      ],
+      "checks": [
+        {
+          "face": 1,
+          "outside": 0,
+          "feature_overlap": 0,
+          "ear_changed": 0
+        },
+        {
+          "face": 2,
+          "outside": 0,
+          "feature_overlap": 0,
+          "ear_changed": 0
+        },
+        {
+          "face": 3,
+          "outside": 0,
+          "feature_overlap": 0,
+          "ear_changed": 0
+        }
+      ],
+      "artistic": "validated",
+      "technical": "partial"
+    },
+    {
+      "id": "C06-v2",
+      "sha256": "5ef73035a5051c046c71d8e02356ee7ce8e5a654b306790769926e792c38a04d",
+      "bbox": [
+        153,
+        86,
+        358,
+        281
+      ],
+      "checks": [
+        {
+          "face": 1,
+          "outside": 0,
+          "feature_overlap": 209,
+          "ear_changed": 0
+        },
+        {
+          "face": 2,
+          "outside": 0,
+          "feature_overlap": 159,
+          "ear_changed": 0
+        },
+        {
+          "face": 3,
+          "outside": 0,
+          "feature_overlap": 268,
+          "ear_changed": 0
+        }
+      ],
+      "artistic": "validated",
+      "technical": "partial"
+    },
+    {
+      "id": "C07-v4",
+      "sha256": "38ddf203a76f1e7d9b88ba549369cfbd9f2da9674f6dbc7ec9fe1f40ad781e48",
+      "bbox": [
+        84,
+        81,
+        429,
+        424
+      ],
+      "checks": [
+        {
+          "face": 1,
+          "outside": 0,
+          "feature_overlap": 206,
+          "ear_changed": 0
+        },
+        {
+          "face": 2,
+          "outside": 0,
+          "feature_overlap": 181,
+          "ear_changed": 0
+        },
+        {
+          "face": 3,
+          "outside": 0,
+          "feature_overlap": 238,
+          "ear_changed": 0
+        }
+      ],
+      "artistic": "validated",
+      "technical": "partial"
+    },
+    {
+      "id": "C08-v8",
+      "sha256": "166933f17e116f1ccdc5091e5d875a6acc0f528f22898b57102378095cf979e9",
+      "bbox": [
+        174,
+        112,
+        369,
+        354
+      ],
+      "checks": [
+        {
+          "face": 1,
+          "outside": 0,
+          "feature_overlap": 20,
+          "ear_changed": 0
+        },
+        {
+          "face": 2,
+          "outside": 0,
+          "feature_overlap": 12,
+          "ear_changed": 0
+        },
+        {
+          "face": 3,
+          "outside": 0,
+          "feature_overlap": 24,
+          "ear_changed": 0
+        }
+      ],
+      "artistic": "validated",
+      "technical": "partial"
+    },
+    {
+      "id": "C09",
+      "sha256": "10e5b25ff1ba67407b7b2a23fef375ac14c2751d8ce34efb3bceedb9b48da037",
+      "bbox": [
+        173,
+        120,
+        338,
+        238
+      ],
+      "checks": [
+        {
+          "face": 1,
+          "outside": 0,
+          "feature_overlap": 0,
+          "ear_changed": 0
+        },
+        {
+          "face": 2,
+          "outside": 0,
+          "feature_overlap": 0,
+          "ear_changed": 0
+        },
+        {
+          "face": 3,
+          "outside": 0,
+          "feature_overlap": 0,
+          "ear_changed": 0
+        }
+      ],
+      "artistic": "validated",
+      "technical": "partial"
+    },
+    {
+      "id": "C10-v2",
+      "sha256": "e549a892a1ab4673694dad801bb2dd3a18b4d8f069b5cc79b946454f97f6a802",
+      "bbox": [
+        169,
+        101,
+        343,
+        339
+      ],
+      "checks": [
+        {
+          "face": 1,
+          "outside": 0,
+          "feature_overlap": 0,
+          "ear_changed": 0
+        },
+        {
+          "face": 2,
+          "outside": 0,
+          "feature_overlap": 0,
+          "ear_changed": 0
+        },
+        {
+          "face": 3,
+          "outside": 0,
+          "feature_overlap": 0,
+          "ear_changed": 0
+        }
+      ],
+      "artistic": "validated",
+      "technical": "partial"
+    },
+    {
+      "id": "C11",
+      "sha256": "3a0c1f2b42fd25b8c17b6c3b2899edc317cfb9a0fc741f736a00333d8d377fdd",
+      "bbox": [
+        171,
+        101,
+        341,
+        263
+      ],
+      "checks": [
+        {
+          "face": 1,
+          "outside": 0,
+          "feature_overlap": 0,
+          "ear_changed": 0
+        },
+        {
+          "face": 2,
+          "outside": 0,
+          "feature_overlap": 0,
+          "ear_changed": 0
+        },
+        {
+          "face": 3,
+          "outside": 0,
+          "feature_overlap": 0,
+          "ear_changed": 0
+        }
+      ],
+      "artistic": "validated",
+      "technical": "partial"
+    },
+    {
+      "id": "C12-v6",
+      "sha256": "915146c406043d1b6249b23580755d4a2bd26e5d0999c47ba305aa87455d14b5",
+      "bbox": [
+        180,
+        112,
+        332,
+        198
+      ],
+      "checks": [
+        {
+          "face": 1,
+          "outside": 0,
+          "feature_overlap": 0,
+          "ear_changed": 0
+        },
+        {
+          "face": 2,
+          "outside": 0,
+          "feature_overlap": 0,
+          "ear_changed": 0
+        },
+        {
+          "face": 3,
+          "outside": 0,
+          "feature_overlap": 0,
+          "ear_changed": 0
+        }
+      ],
+      "artistic": "validated",
+      "technical": "partial"
+    },
+    {
+      "id": "C13",
+      "sha256": "8941da5915aa84ebfc21fbd6c2b8a1dc27761172f05a37a96f6faf6b5a2a2180",
+      "bbox": [
+        136,
+        92,
+        376,
+        283
+      ],
+      "checks": [
+        {
+          "face": 1,
+          "outside": 0,
+          "feature_overlap": 0,
+          "ear_changed": 1543
+        },
+        {
+          "face": 2,
+          "outside": 0,
+          "feature_overlap": 0,
+          "ear_changed": 1543
+        },
+        {
+          "face": 3,
+          "outside": 0,
+          "feature_overlap": 0,
+          "ear_changed": 1543
+        }
+      ],
+      "artistic": "validated",
+      "technical": "partial"
+    }
+  ],
+  "scope": "39 exploratory combinations; ear coverage may be intentional; no full compatibility or tint certification"
+}

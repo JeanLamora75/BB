@@ -1,0 +1,57 @@
+{
+  "base_sha256": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844",
+  "source_sha256": "b00b20b222bc5b7bd7dff161e391e11ca1aeb73365d9783273dc40d242772e85",
+  "layer_sha256": "3a0c1f2b42fd25b8c17b6c3b2899edc317cfb9a0fc741f736a00333d8d377fdd",
+  "size": [
+    512,
+    512
+  ],
+  "mode": "RGBA",
+  "placement": {
+    "width": 170,
+    "y": 101
+  },
+  "checks": [
+    {
+      "portrait": 1,
+      "parts": [
+        "E01",
+        "N01",
+        "S01",
+        "B03"
+      ],
+      "outside_hair_changed": 0,
+      "ear_changed": 0,
+      "feature_overlap": 0
+    },
+    {
+      "portrait": 2,
+      "parts": [
+        "E04",
+        "N05",
+        "S03",
+        "B10"
+      ],
+      "outside_hair_changed": 0,
+      "ear_changed": 0,
+      "feature_overlap": 0
+    },
+    {
+      "portrait": 3,
+      "parts": [
+        "E03",
+        "N09",
+        "S06",
+        "B08"
+      ],
+      "outside_hair_changed": 0,
+      "ear_changed": 0,
+      "feature_overlap": 0
+    }
+  ],
+  "limitations": [
+    "source generated separately; local edit of original not proven",
+    "skin-like pixels in shaved sides not ruled out",
+    "alpha mask only; color mask and armor compatibility pending"
+  ]
+}
