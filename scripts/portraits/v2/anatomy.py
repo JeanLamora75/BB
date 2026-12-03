@@ -25,6 +25,10 @@ def validate_geometry(template, profile, required_anchors):
     bounds=profile.get('bounds')
     if not isinstance(bounds,list) or len(bounds)!=4 or any(type(v)!=int for v in bounds) or not (0<=bounds[0]<bounds[2]<=512 and 0<=bounds[1]<bounds[3]<=512):
         raise ValueError('Invalid anatomical bounds')
+    for name in required_anchors:
+        x,y=points[name]
+        if not (bounds[0]<=x<bounds[2] and bounds[1]<=y<bounds[3]):
+            raise ValueError('Required anchor outside declared bounds: '+name)
     return {'geometryStatus':'PASS','artisticStatus':'PENDING_HUMAN'}
 
 def gate(template, profile, component, category):
