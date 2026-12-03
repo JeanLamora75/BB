@@ -9,6 +9,7 @@ import subprocess
 from PIL import Image, __version__ as pillow_version
 from .contracts import validate, ContractError
 from .registry import load_registry_data
+from .anatomy import gate
 
 class ResolutionError(ValueError):
     pass
@@ -100,7 +101,10 @@ def resolve(root, commit, manifest, catalogue_path):
         profiles = {}
         for name, identifier in (("anchor", template["anchorProfileId"]), ("mask", template["maskProfileId"]), ("palette", template["paletteProfileId"]), ("scenario", manifest["scenarioProfileId"])):
             profiles[name] = _select(catalogue.get(name, []), "profileId", identifier)
-        return dict(manifest, sourceCommit=commit, cataloguePath=catalogue_path, template=template, component=component,
+        geometry = {'geometryStatus':'NOT_RUN','artisticStatus':'PENDING_HUMAN'}
+        if category.family_id == 'fantasy-anatomy' or template['speciesId'] != 'human' or 'coordinateSpace' in profiles['anchor']:
+            geometry = gate(template, profiles['anchor'], component, category)
+        return dict(manifest, geometry=geometry, sourceCommit=commit, cataloguePath=catalogue_path, template=template, component=component,
                     compatibility=profile, profiles=profiles, pythonVersion=platform.python_version(),
                     pillowVersion=pillow_version, pipelineVersion="2.0.0")
     except (ContractError, KeyError, TypeError, ValueError) as exc:
