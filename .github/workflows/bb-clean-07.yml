@@ -1,7 +1,7 @@
-name: BB CLEAN-07 global qualification
+name: BB CLEAN-07 global qualification (main and clean)
 on:
   push:
-    branches: [chore/bb-clean]
+    branches: [main, chore/bb-clean]
     paths:
       - '.github/workflows/bb-clean-07.yml'
       - 'scripts/bb-clean-07-audit.py'
@@ -10,12 +10,23 @@ on:
       - '_bmad-output/**'
       - 'README.md'
       - 'AGENTS.md'
+      - 'src/**'
+      - 'dist/**'
+      - 'lab/**'
+      - 'assets/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'tsconfig.json'
+      - '.agents/**'
+      - '.gitattributes'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   audit:
-    if: github.ref == 'refs/heads/chore/bb-clean'
+    if: github.ref == 'refs/heads/chore/bb-clean' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -39,7 +50,7 @@ jobs:
           path: ${{ runner.temp }}/clean07/
           if-no-files-found: warn
   fresh-clone:
-    if: github.ref == 'refs/heads/chore/bb-clean'
+    if: github.ref == 'refs/heads/chore/bb-clean' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
