@@ -102,7 +102,9 @@ def resolve(root, commit, manifest, catalogue_path):
         for name, identifier in (("anchor", template["anchorProfileId"]), ("mask", template["maskProfileId"]), ("palette", template["paletteProfileId"]), ("scenario", manifest["scenarioProfileId"])):
             profiles[name] = _select(catalogue.get(name, []), "profileId", identifier)
         geometry = {'geometryStatus':'NOT_RUN','artisticStatus':'PENDING_HUMAN'}
-        if category.family_id == 'fantasy-anatomy' or template['speciesId'] != 'human' or 'coordinateSpace' in profiles['anchor']:
+        if (category.family_id == 'fantasy-anatomy' or template['speciesId'] != 'human' or
+                category.required_anchors or component.get('anchors') or
+                category.composition_strategy == 'anchored-overlay' or 'coordinateSpace' in profiles['anchor']):
             geometry = gate(template, profiles['anchor'], component, category)
         return dict(manifest, geometry=geometry, sourceCommit=commit, cataloguePath=catalogue_path, template=template, component=component,
                     compatibility=profile, profiles=profiles, pythonVersion=platform.python_version(),
