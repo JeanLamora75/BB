@@ -109,3 +109,37 @@ class StrategyIntegrationTests(unittest.TestCase):
         self.run_candidate()
         with Image.open(self.output/'s0-candidate.png') as im:
             self.assertEqual(im.getpixel((10,20)),(240,10,20,255))
+
+    def test_shaved_control_and_candidate(self):
+        import copy
+        import json
+        self.category('mustache','facial-hair',['hair'])
+        self.geometry({'mouth-center':[10,10]})
+        mouth=self.pixel('mouth.png','RGBA',[((10,10),(220,210,200,255))])
+        self.s['strategyParameters']={'mouth':mouth,
+            'essential':self.pixel('essential.png','L',[((10,10),255)]),
+            'opening':self.pixel('opening.png','L',[((10,10),255)]),
+            'noseProtection':self.pixel('nose.png','L',[]),'clearance':{}}
+        self.s['matrixCase']=['B01','T03']
+        self.s['matrixResources']={'mouth':{'componentId':'B01','revision':1},
+                                   'facialHair':{'componentId':'T03','revision':1}}
+        item=copy.deepcopy(self.c)
+        item.update(componentId='B01',categoryId='mouth',compositionStrategy='standard-overlay',
+                    colorRoles=[],layers=[dict(mouth,slot='mouth')],anchors=[],masks=[])
+        self.f.catalogue['components'].append(item)
+        control=copy.deepcopy(self.s)
+        control.update(scenarioId='shaved',matrixCase=['B01','shaved'],
+                       matrixResources={'mouth':{'componentId':'B01','revision':1}})
+        self.p.update(requiredCount=2,scenarios=[self.s,control],
+                      matrix={'profileId':'hair-test','revision':1,'kind':'facial-hair',
+                              'mouths':['B01'],'states':['shaved','T03']})
+        self.run_candidate()
+        with Image.open(self.output/'shaved-shaved-control.png') as shaved, Image.open(self.output/'s0-witness.png') as witness:
+            self.assertEqual(shaved.tobytes(),witness.tobytes())
+        with Image.open(self.output/'s0-candidate.png') as im:
+            self.assertEqual(im.getpixel((10,20)),(240,10,20,255))
+        audit=json.loads((self.output/'composition-evidence.json').read_text())
+        self.assertEqual(audit['shavedControlCount'],1)
+        self.assertEqual(audit['scenarioCount'],1)
+        self.assertEqual(audit['matrix']['resourceBindingStatus'],'PASS')
+        self.assertIn('shaved-shaved-control.png',audit['outputHashes'])
