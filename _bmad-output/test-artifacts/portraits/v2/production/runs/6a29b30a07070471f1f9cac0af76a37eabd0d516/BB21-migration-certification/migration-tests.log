@@ -1,0 +1,12 @@
+test_archive_roundtrip_and_existing_destination (test_migrated_catalogue.MigratedCatalogueTests.test_archive_roundtrip_and_existing_destination) ... ok
+test_changed_source (test_migrated_catalogue.MigratedCatalogueTests.test_changed_source) ... ok
+test_false_approval (test_migrated_catalogue.MigratedCatalogueTests.test_false_approval) ... ok
+test_homologation_request (test_migrated_catalogue.MigratedCatalogueTests.test_homologation_request) ... ok
+test_nested_references (test_migrated_catalogue.MigratedCatalogueTests.test_nested_references) ... ok
+test_scoped_candidate_status (test_migrated_catalogue.MigratedCatalogueTests.test_scoped_candidate_status) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.007s
+
+OK
+MIGRATED_CATALOGUES 4
