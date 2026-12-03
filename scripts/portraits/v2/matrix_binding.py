@@ -19,6 +19,8 @@ def bind(root,commit,resolved,scenarios,load):
     categories={'eyes':'eyes','eyebrows':'eyebrows','nose':'nose','mouth':'mouth','hair':'hair'}
     def checked(identifier,axis,bindings):
         ref=bindings[axis]
+        if type(ref.get('revision')) is not int or ref['revision'] < 1:
+            raise ValueError('Exact matrix resource revision required')
         if ref['componentId']!=identifier:
             raise ValueError('Matrix identity mismatch: '+axis)
         item=validate('component',_select(catalogue['components'],'componentId',identifier,ref['revision']))
@@ -37,11 +39,14 @@ def bind(root,commit,resolved,scenarios,load):
         return item
     def pairs(refs):
         return {(r['path'],r['sha256']) for r in refs}
+    present = [scenario.get('matrixResources') is not None for scenario in scenarios]
+    if not any(present):
+        if required: raise ValueError('Missing matrix resource bindings')
+        return {'resourceBindingStatus':'NOT_RUN'}
+    if not all(present):
+        raise ValueError('Partially bound matrix is not permitted')
     for scenario in scenarios:
-        bindings=scenario.get('matrixResources')
-        if bindings is None:
-            if required: raise ValueError('Missing matrix resource bindings')
-            return {'resourceBindingStatus':'NOT_RUN'}
+        bindings=scenario['matrixResources']
         params=scenario.get('strategyParameters',{})
         context=scenario['before']+scenario['after']
         if kind=='tattoo':
