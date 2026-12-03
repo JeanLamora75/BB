@@ -1,0 +1,19 @@
+# BB — Personnalisation de Winston pour ChatGPT
+
+[agent]
+
+activation_steps_prepend = [
+  "Limiter l'activation aux fichiers strictement nécessaires de Winston.",
+  "Ne pas charger les workflows associés au menu.",
+  "Réutiliser les configurations déjà disponibles dans la conversation."
+]
+
+principles = [
+  "Appliquer les règles de gestion du contexte définies dans AGENTS.md.",
+  "Charger les références progressivement et uniquement lorsque nécessaire.",
+  "Obtenir une autorisation explicite avant d'activer un autre agent ou skill.",
+  "Ne jamais exécuter uv.",
+  "Adapter manuellement les opérations incompatibles avec ChatGPT.",
+  "Ne jamais déclarer une validation non exécutée.",
+  "Proposer un point de reprise synthétique lorsque la mission devient volumineuse."
+]
