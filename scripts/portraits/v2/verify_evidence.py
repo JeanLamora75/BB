@@ -22,6 +22,9 @@ def verify(root, directory, source):
     expected=set(inventory)|{'composition-evidence.json','audit-summary.json'}
     if {p.name for p in directory.iterdir()}!=expected:
         raise ValueError('Unexpected or missing evidence file')
+    for path in directory.iterdir():
+        if path.is_symlink() or not path.is_file():
+            raise ValueError('Nonregular evidence file: '+path.name)
     for name,sha in inventory.items():
         path=directory/name
         if Path(name).name!=name or path.is_symlink() or not path.is_file() or digest(path.read_bytes())!=sha:
@@ -36,7 +39,10 @@ def verify(root, directory, source):
     for key in ('componentId','componentRevision'):
         if proof[key]!=manifest[key]:
             raise ValueError('Candidate identity mismatch')
-    if proof['sourceSha256']!=manifest['template']['source']['sha256']:
+    source_ref=manifest['template']['source']
+    if audit['inputHashes'].get(source_ref['path'])!=source_ref['sha256']:
+        raise ValueError('Missing committed template evidence')
+    if proof['sourceSha256']!=source_ref['sha256']:
         raise ValueError('Template identity mismatch')
     checks=audit['ruleStatuses']
     if set(checks)!=set(RULES):
