@@ -14,6 +14,7 @@ from .contracts import read_json
 from .occlusion import Layer, assemble
 from .context_packet import summarize
 from .matrix import validate_production_matrix, rule_report
+from .strategies import anchored_candidate, palette_candidate
 
 
 def produce(root, commit, manifest, catalogue_path, output):
@@ -65,7 +66,10 @@ def produce(root, commit, manifest, catalogue_path, output):
         if not isinstance(sid, str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]*', sid) or sid in ids:
             raise CompositionError('Invalid or duplicate scenario ID')
         ids.add(sid)
-        if any(key in scenario for key in ('edges', 'protected')):
+        strategy = component['compositionStrategy']
+        if strategy == 'anchored-overlay':
+            witness, result = anchored_candidate(base, layers, support, resolved, scenario, load)
+        elif any(key in scenario for key in ('edges', 'protected')):
             if 'edges' not in scenario or 'protected' not in scenario:
                 raise CompositionError('Graph edges and protected mask required together')
             if component['compositionStrategy'] not in ('standard-overlay', 'skin-overlay'):
@@ -87,7 +91,10 @@ def produce(root, commit, manifest, catalogue_path, output):
             context = base.copy()
             for ref in scenario['before']:
                 context = Image.alpha_composite(context, load(ref, 'RGBA', (512, 512)))
-            witness, result = compose(context, layers, support, component['compositionStrategy'])
+            if strategy == 'palette-transform':
+                witness, result = palette_candidate(context, layers, support, resolved, scenario, load)
+            else:
+                witness, result = compose(context, layers, support, strategy)
             for ref in scenario['after']:
                 overlay = load(ref, 'RGBA', (512, 512))
                 witness = Image.alpha_composite(witness, overlay)
