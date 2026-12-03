@@ -1,0 +1,29 @@
+{
+  "artistic": "PENDING",
+  "baseShaUnchanged": null,
+  "blockedChecks": [
+    "base immutability not independently verified",
+    "full QA pending",
+    "remote publication pending"
+  ],
+  "compatibility": "UNVERIFIED",
+  "component": {
+    "id": "SC01-B01",
+    "preview": {
+      "path": "component.png",
+      "sha256": "9bb9dcb34306405d3514e6ca33bc1a5b932af1faccee64c4085814cd07bd3f3f"
+    },
+    "revision": 1
+  },
+  "failedChecks": [],
+  "pixelsOutsideAllowedArea": 0,
+  "portraitsProduced": 1,
+  "preview": {
+    "path": "assemblages.png",
+    "sha256": "6c7a392911839564235a9499f55bb52263ba660d50f5d0a3c0d5b9274986fead"
+  },
+  "productionId": "SC01-B01-v2-replay",
+  "publication": "UNVERIFIED",
+  "sourceCommit": "dff7a0a432b1fe418bd3500bf0865e0fbe606447",
+  "technical": "CANDIDATE_COMPOSED"
+}
