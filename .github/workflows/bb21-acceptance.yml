@@ -77,6 +77,9 @@ jobs:
       - name: Derive mouth opacity revision candidates
         if: always()
         run: python -m scripts.portraits.v2.mouth_repair --commit "$GITHUB_SHA" --output "$RUNNER_TEMP/mouth-repair"
+      - name: Replay repaired mouth candidates in strict matrix
+        if: always()
+        run: python -m scripts.portraits.v2.hair_matrix_replay --repair-candidates --commit "$GITHUB_SHA" --output "$RUNNER_TEMP/hair-matrix-repaired"
       - name: Check tracked sources
         if: always()
         run: git diff --exit-code
@@ -95,4 +98,5 @@ jobs:
             ${{ runner.temp }}/hair-matrix/
             ${{ runner.temp }}/brow-preflight/
             ${{ runner.temp }}/mouth-repair/
+            ${{ runner.temp }}/hair-matrix-repaired/
           if-no-files-found: error
