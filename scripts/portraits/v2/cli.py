@@ -1,0 +1,123 @@
+"""Produce deterministic candidate evidence from committed PNG resources."""
+import argparse
+import hashlib
+import io
+import json
+from pathlib import Path
+import re
+import shutil
+import tempfile
+from PIL import Image, ImageChops
+from .compositor import compose, contact_sheet, CompositionError
+from .resolver import resolve, _blob, write_resolved
+from .contracts import read_json
+
+
+def produce(root, commit, manifest, catalogue_path, output):
+    output = Path(output)
+    if output.exists() or output.is_symlink():
+        raise FileExistsError(output)
+    if manifest.get('mode') not in ('candidate', 'exploratory'):
+        raise CompositionError('Homologation requires independent approval')
+    resolved = resolve(root, commit, manifest, catalogue_path)
+    component = resolved['component']
+    hashes = {}
+
+    def load(ref, mode, size):
+        path = ref['path']
+        data = _blob(root, commit, path)
+        digest = hashlib.sha256(data).hexdigest()
+        if digest != ref['sha256']:
+            raise CompositionError(f'SHA-256 mismatch: {path}')
+        hashes[path] = digest
+        with Image.open(io.BytesIO(data)) as image:
+            if image.format != 'PNG' or image.mode != mode or image.size != size:
+                raise CompositionError(f'Invalid image: {path}')
+            return image.copy()
+
+    source = resolved['template']['source']
+    native = load(source, 'RGBA', (source['nativeWidth'], source['nativeHeight']))
+    if native.size == (512, 512):
+        base = native.copy()
+    elif (native.width == native.height and
+          resolved['profiles']['anchor'].get('normalization') == 'resize-square-lanczos'):
+        base = native.resize((512, 512), Image.Resampling.LANCZOS)
+    else:
+        raise CompositionError('Explicit supported normalization required')
+    layers = [load(ref, 'RGBA', (512, 512)) for ref in component['layers']]
+    masks = [ref for ref in component['masks'] if ref['maskId'] == 'support']
+    if len(masks) != 1:
+        raise CompositionError('Exactly one explicit support mask required')
+    support = load(masks[0], 'L', (512, 512))
+    profile = resolved['profiles']['scenario']
+    scenarios = profile.get('scenarios', [])
+    count = profile.get('requiredCount')
+    if type(count) is not int or count < 1 or len(scenarios) != count:
+        raise CompositionError('Incorrect scenario count')
+    ids = set()
+    results = []
+    for scenario in scenarios:
+        sid = scenario['scenarioId']
+        if not isinstance(sid, str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]*', sid) or sid in ids:
+            raise CompositionError('Invalid or duplicate scenario ID')
+        ids.add(sid)
+        context = base.copy()
+        for ref in scenario['before']:
+            context = Image.alpha_composite(context, load(ref, 'RGBA', (512, 512)))
+        witness, result = compose(context, layers, support, component['compositionStrategy'])
+        for ref in scenario['after']:
+            overlay = load(ref, 'RGBA', (512, 512))
+            witness = Image.alpha_composite(witness, overlay)
+            result = Image.alpha_composite(result, overlay)
+        forbidden = support.point(lambda x: 255 if x == 0 else 0)
+        if any(ImageChops.multiply(ch, forbidden).getbbox() for ch in ImageChops.difference(witness, result).split()):
+            raise CompositionError('RGBA difference outside support')
+        if witness.tobytes() == result.tobytes():
+            raise CompositionError('Candidate not visible in scenario')
+        results.append((sid, witness, result))
+    if len({w.tobytes() for _, w, _ in results}) != count:
+        raise CompositionError('Scenario witnesses must be distinct')
+    for path, digest in hashes.items():
+        if hashlib.sha256(_blob(root, commit, path)).hexdigest() != digest:
+            raise CompositionError('Committed source changed')
+    sheet = contact_sheet([r for _, _, r in results], count)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    # Stage all files before claiming the destination; never overwrite existing evidence.
+    with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
+        stage = Path(tmp)
+        for sid, witness, result in results:
+            witness.save(stage / f'{sid}-witness.png')
+            result.save(stage / f'{sid}-candidate.png')
+        sheet.save(stage / 'assemblages.png')
+        write_resolved(resolved, stage / 'manifest.resolved.json')
+        evidence = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(stage.iterdir())}
+        (stage / 'composition-evidence.json').write_text(json.dumps({'sourceCommit': commit, 'inputHashes': hashes, 'outputHashes': evidence, 'scenarioCount': count, 'outsideSupport': 'PASS', 'artisticStatus': 'PENDING_HUMAN'}, sort_keys=True, indent=2)+'\n', encoding='utf-8')
+        output.mkdir()
+        try:
+            for path in stage.iterdir():
+                shutil.move(str(path), str(output / path.name))
+        except Exception:
+            shutil.rmtree(output)
+            raise
+    return output
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest='command', required=True)
+    p = commands.add_parser('produce')
+    p.add_argument('--root', default='.')
+    p.add_argument('--commit', required=True)
+    p.add_argument('--manifest', required=True)
+    p.add_argument('--catalogue', required=True)
+    p.add_argument('--output', required=True)
+    args = parser.parse_args(argv)
+    try:
+        produce(args.root, args.commit, read_json(args.manifest), args.catalogue, args.output)
+    except (ValueError, OSError, KeyError, TypeError) as exc:
+        parser.exit(1, f'Production rejected: {exc}\n')
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
