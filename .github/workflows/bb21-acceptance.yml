@@ -21,6 +21,9 @@ jobs:
         run: |
           set -o pipefail
           python -m unittest discover -s scripts/portraits/v2/tests -v 2>&1 | tee "$RUNNER_TEMP/bb21-tests.log"
+      - name: Measure real PNG geometry
+        if: always()
+        run: python -m scripts.portraits.v2.geometry_inventory --commit "$GITHUB_SHA" --output "$RUNNER_TEMP/bb21-geometry.json"
       - name: Historical regression
         if: always()
         run: python -m scripts.portraits.v2.compatibility --root . --manifest scripts/portraits/production-manifests/P06-v2.json --reference _bmad-output/test-artifacts/portraits/production/runs/600555f0ac08f929fd421a801ae953b0e16b20d5/P06-v2 --output "$RUNNER_TEMP/bb21-regression"
@@ -36,5 +39,6 @@ jobs:
           name: bb21-technical-evidence
           path: |
             ${{ runner.temp }}/bb21-tests.log
+            ${{ runner.temp }}/bb21-geometry.json
             ${{ runner.temp }}/bb21-regression/compatibility.json
           if-no-files-found: error
