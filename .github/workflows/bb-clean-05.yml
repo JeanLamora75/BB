@@ -2,6 +2,18 @@ name: BB CLEAN-05 qualification
 on:
   push:
     branches: ['chore/bb-clean']
+    paths:
+      - 'src/**'
+      - 'dist/**'
+      - 'lab/**'
+      - 'tests/*.test.mjs'
+      - 'scripts/*.mjs'
+      - 'Test-BB-Lab*.bat'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'tsconfig.json'
+      - '.gitattributes'
+      - '.github/workflows/bb-clean-05.yml'
   workflow_dispatch:
 permissions:
   contents: read
