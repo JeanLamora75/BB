@@ -1,0 +1,20 @@
+{
+  "artisticStatus": "PENDING_HUMAN",
+  "comparisonStatus": "PASS",
+  "comparisons": {
+    "B07-candidate.png": {
+      "actualSha256": "00d042c08c46900db2b54c57c26ceb36a3024391cdd6d65f567371f80709aa50",
+      "changedPixels": 0,
+      "reference": "_bmad-output/test-artifacts/portraits/production/SC01-v1/SC01-B07.png",
+      "referenceSha256": "00d042c08c46900db2b54c57c26ceb36a3024391cdd6d65f567371f80709aa50"
+    },
+    "B07-witness.png": {
+      "actualSha256": "3b78e822b6ec65d1d014e0b5f04221fe52a81cee2e392e655c9a1020a187abfd",
+      "changedPixels": 0,
+      "reference": "_bmad-output/test-artifacts/portraits/production/SC01-v1/SC01-B07-reference.png",
+      "referenceSha256": "3b78e822b6ec65d1d014e0b5f04221fe52a81cee2e392e655c9a1020a187abfd"
+    }
+  },
+  "scope": "SC01 B07 exploratory historical comparison",
+  "sourceCommit": "545bc63a5e0ef3b64df834dbb5efd6bc7babbdb5"
+}

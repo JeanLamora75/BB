@@ -1,0 +1,34 @@
+{
+  "checks": {
+    "artisticApproval": false,
+    "candidateLayersRGBA512": true,
+    "committedInputsRehashed": true,
+    "pillowCompositionExecuted": true,
+    "remotePublicationVerified": false,
+    "singleCandidate": true,
+    "zeroRGBAOutsideDeclaredSupport": true
+  },
+  "componentId": "SC01-B10",
+  "componentRevision": 1,
+  "inputHashes": {
+    "assets/portraits/species/human/male/base/human-male-base-original.png": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844",
+    "assets/portraits/species/human/male/masks/markings/scars/candidates/SC01-v1/SC01-B10-alpha.png": "06942c5f6d2e441931b8b5453741dea4f80ff599f1a023577e6e2e08358201ea",
+    "assets/portraits/species/human/male/parts/eyebrows/S08-layer.png": "2076e2a38d46fb4bb4e25bb0c89b9e4c2ea937909aede6d941ad92a2cb20288f",
+    "assets/portraits/species/human/male/parts/eyes/E06-layer.png": "9d02a90182f2afaca82bf91040c0e1240b251c2030ee122fe555ca7d6c0f9b8f",
+    "assets/portraits/species/human/male/parts/hair/C12-v6-layer.png": "915146c406043d1b6249b23580755d4a2bd26e5d0999c47ba305aa87455d14b5",
+    "assets/portraits/species/human/male/parts/markings/scars/candidates/SC01-v1/SC01-B10-layer.png": "79eabd8fb62ae47f4e2629355b6b39127be439186e46f9add6a45a748a68d089",
+    "assets/portraits/species/human/male/parts/mouths/B10-layer.png": "660a0d49f22c6c3b27153dd8ba0f816a040ab1956512c1b4af9695ecb4670aa9",
+    "assets/portraits/species/human/male/parts/noses/N10-layer.png": "e5c06afb3e11541415214df2768446b5f30962ec4dc356f120266f7e318559a0"
+  },
+  "outputHashes": {
+    "B10-candidate.png": "e01eb79e59810fa9b5382853aa51675347cb19371920f08d9df120f00293e29e",
+    "B10-witness.png": "2139345ae680b2613d0a74c0d5fc34203df04d99135602fff632bb3292f5a848",
+    "assemblages.png": "e01eb79e59810fa9b5382853aa51675347cb19371920f08d9df120f00293e29e",
+    "component.png": "164d396561f3f6c0f327748dc5b4551b780d471197030f69e0ea1ecb3c11951a",
+    "manifest.resolved.json": "3f35a8e9e9b50e13906f6df69498c99713a0f3d6afaabad51264bd7a45f0cb1f"
+  },
+  "scenarioCount": 1,
+  "shavedControlCount": 0,
+  "sourceCommit": "545bc63a5e0ef3b64df834dbb5efd6bc7babbdb5",
+  "sourceSha256": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844"
+}

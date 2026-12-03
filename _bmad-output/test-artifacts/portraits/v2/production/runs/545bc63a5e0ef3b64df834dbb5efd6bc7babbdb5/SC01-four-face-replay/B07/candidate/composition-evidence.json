@@ -1,0 +1,199 @@
+{
+  "artisticStatus": "PENDING_HUMAN",
+  "inputHashes": {
+    "assets/portraits/species/human/male/base/human-male-base-original.png": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844",
+    "assets/portraits/species/human/male/masks/markings/scars/candidates/SC01-v1/SC01-B07-alpha.png": "584012710f4c967be3b14accf2773f6610ce9740c904294915190ed9618c2cc1",
+    "assets/portraits/species/human/male/parts/eyebrows/S06-layer.png": "3125c4f91f6027a6ba49d01d10d18d9d1ab296c824f0cc0fecffece9c6c38d53",
+    "assets/portraits/species/human/male/parts/eyes/E03-layer.png": "db9cc0b2c036f9c2f86b95f1fc1436231eecbc94f03303d03907c6fa379a63e7",
+    "assets/portraits/species/human/male/parts/hair/C11-layer.png": "3a0c1f2b42fd25b8c17b6c3b2899edc317cfb9a0fc741f736a00333d8d377fdd",
+    "assets/portraits/species/human/male/parts/markings/scars/candidates/SC01-v1/SC01-B07-layer.png": "4d0095fd09872ed9f3e09af8df635af453bf849aa8fe58857d724af3087b1318",
+    "assets/portraits/species/human/male/parts/mouths/candidates/corrections/B07-v2-layer.png": "716c3776f9d379d08d84cbbbc9f04e6221024d267a142a86a0121fd52f406b5a",
+    "assets/portraits/species/human/male/parts/noses/N09-layer.png": "02c6e9e4b576f5740f65c0cad413283b37794db1ecdf4b8da39761f9ab3a0da2"
+  },
+  "matrix": {
+    "compatibilityStatus": "PENDING_HUMAN",
+    "coverageStatus": "PASS",
+    "plannedCases": 1,
+    "profileId": "sc01-b07-targeted",
+    "resourceBindingStatus": "NOT_RUN",
+    "revision": 1
+  },
+  "outputHashes": {
+    "B07-candidate.png": "00d042c08c46900db2b54c57c26ceb36a3024391cdd6d65f567371f80709aa50",
+    "B07-witness.png": "3b78e822b6ec65d1d014e0b5f04221fe52a81cee2e392e655c9a1020a187abfd",
+    "assemblages.png": "00d042c08c46900db2b54c57c26ceb36a3024391cdd6d65f567371f80709aa50",
+    "component.png": "9bb9dcb34306405d3514e6ca33bc1a5b932af1faccee64c4085814cd07bd3f3f",
+    "manifest.resolved.json": "7304e1a7a01aba002ff19b06c1cb1f231561df6d3349f4bed6e3d1e366bf8328",
+    "technical-rule-evidence.json": "32420b16f41935fdcd9325b8ca5cd82b17b589cf6ef6c58ebdf1bd1b032c7673"
+  },
+  "outsideSupport": "PASS",
+  "ruleStatuses": {
+    "BB-GFX-01": {
+      "status": "NOT_RUN"
+    },
+    "BB-GFX-02": {
+      "status": "NOT_RUN"
+    },
+    "BB-GFX-03": {
+      "evidencePath": "technical-rule-evidence.json",
+      "evidenceSha256": "32420b16f41935fdcd9325b8ca5cd82b17b589cf6ef6c58ebdf1bd1b032c7673",
+      "scope": "One declared candidate component and revision",
+      "status": "PASS"
+    },
+    "BB-GFX-04": {
+      "reason": "Independent visual or artistic approval required",
+      "status": "PENDING_HUMAN"
+    },
+    "BB-GFX-05": {
+      "reason": "Independent visual or artistic approval required",
+      "status": "PENDING_HUMAN"
+    },
+    "BB-GFX-06": {
+      "reason": "Independent visual or artistic approval required",
+      "status": "PENDING_HUMAN"
+    },
+    "BB-GFX-07": {
+      "status": "NOT_RUN"
+    },
+    "BB-GFX-08": {
+      "reason": "Independent visual or artistic approval required",
+      "status": "PENDING_HUMAN"
+    },
+    "BB-GFX-09": {
+      "status": "NOT_RUN"
+    },
+    "BB-GFX-10": {
+      "evidencePath": "technical-rule-evidence.json",
+      "evidenceSha256": "32420b16f41935fdcd9325b8ca5cd82b17b589cf6ef6c58ebdf1bd1b032c7673",
+      "scope": "Actual Python/Pillow candidate composition",
+      "status": "PASS"
+    },
+    "BB-GFX-11": {
+      "status": "NOT_RUN"
+    },
+    "BB-GFX-12": {
+      "reason": "Independent visual or artistic approval required",
+      "status": "PENDING_HUMAN"
+    },
+    "BB-GFX-13": {
+      "evidencePath": "technical-rule-evidence.json",
+      "evidenceSha256": "32420b16f41935fdcd9325b8ca5cd82b17b589cf6ef6c58ebdf1bd1b032c7673",
+      "scope": "Generated assembly files produced by Python/Pillow",
+      "status": "PASS"
+    },
+    "BB-GFX-14": {
+      "status": "NOT_RUN"
+    },
+    "BB-GFX-15": {
+      "status": "NOT_RUN"
+    },
+    "BB-GFX-16": {
+      "status": "NOT_RUN"
+    },
+    "BB-GFX-17": {
+      "evidencePath": "technical-rule-evidence.json",
+      "evidenceSha256": "32420b16f41935fdcd9325b8ca5cd82b17b589cf6ef6c58ebdf1bd1b032c7673",
+      "scope": "Original committed PNG SHA-256 checked before and after",
+      "status": "PASS"
+    },
+    "BB-GFX-18": {
+      "status": "NOT_RUN"
+    },
+    "BB-GFX-19": {
+      "status": "NOT_RUN"
+    },
+    "BB-GFX-20": {
+      "reason": "Independent visual or artistic approval required",
+      "status": "PENDING_HUMAN"
+    },
+    "BB-GFX-21": {
+      "reason": "Independent visual or artistic approval required",
+      "status": "PENDING_HUMAN"
+    },
+    "BB-GFX-22": {
+      "status": "NOT_RUN"
+    },
+    "BB-GFX-23": {
+      "reason": "Independent visual or artistic approval required",
+      "status": "PENDING_HUMAN"
+    },
+    "BB-GFX-24": {
+      "reason": "Independent visual or artistic approval required",
+      "status": "PENDING_HUMAN"
+    },
+    "BB-GFX-25": {
+      "status": "NOT_RUN"
+    },
+    "BB-GFX-26": {
+      "status": "NOT_RUN"
+    },
+    "BB-GFX-27": {
+      "status": "NOT_RUN"
+    },
+    "BB-GFX-28": {
+      "status": "NOT_RUN"
+    },
+    "BB-GFX-29": {
+      "status": "NOT_RUN"
+    },
+    "BB-GFX-30": {
+      "status": "NOT_RUN"
+    },
+    "BB-GFX-31": {
+      "status": "NOT_RUN"
+    },
+    "BB-GFX-32": {
+      "status": "NOT_RUN"
+    },
+    "BB-GFX-33": {
+      "status": "NOT_RUN"
+    },
+    "BB-GFX-34": {
+      "status": "NOT_RUN"
+    },
+    "BB-GFX-35": {
+      "evidencePath": "technical-rule-evidence.json",
+      "evidenceSha256": "32420b16f41935fdcd9325b8ca5cd82b17b589cf6ef6c58ebdf1bd1b032c7673",
+      "scope": "Technical evidence separated from artistic approval and compatibility",
+      "status": "PASS"
+    },
+    "BB-GFX-36": {
+      "status": "NOT_RUN"
+    },
+    "BB-GFX-37": {
+      "status": "NOT_RUN"
+    },
+    "BB-GFX-38": {
+      "status": "NOT_RUN"
+    },
+    "BB-GFX-39": {
+      "status": "NOT_RUN"
+    },
+    "BB-GFX-40": {
+      "status": "NOT_RUN"
+    },
+    "BB-GFX-41": {
+      "status": "NOT_RUN"
+    },
+    "BB-GFX-42": {
+      "status": "NOT_RUN"
+    },
+    "BB-GFX-43": {
+      "status": "NOT_RUN"
+    },
+    "BB-GFX-44": {
+      "status": "NOT_RUN"
+    },
+    "BB-GFX-45": {
+      "reason": "Remote publication and verified backup are not performed by candidate composition",
+      "status": "BLOCKED"
+    },
+    "BB-GFX-46": {
+      "reason": "Remote publication and verified backup are not performed by candidate composition",
+      "status": "BLOCKED"
+    }
+  },
+  "scenarioCount": 1,
+  "shavedControlCount": 0,
+  "sourceCommit": "545bc63a5e0ef3b64df834dbb5efd6bc7babbdb5"
+}

@@ -1,0 +1,166 @@
+{
+  "cataloguePath": "scripts/portraits/v2/catalogues/sc01-b03.json",
+  "compatibility": {
+    "categories": [
+      "scar"
+    ],
+    "coverage": "targeted",
+    "evidence": [
+      {
+        "path": "_bmad-output/test-artifacts/portraits/production/SC01-v1/audit.json",
+        "sha256": "91ea36c661cf0bba588909f9a50101e9fc4a284fbd066b4433a8cd95c1eb0a18"
+      }
+    ],
+    "exclusions": [
+      {
+        "reason": "Single historical face variant; other variants, skin residue and artistic compatibility not certified."
+      }
+    ],
+    "expectedResults": [],
+    "profileId": "sc01-b03-compat",
+    "requiresApprovedResources": false,
+    "revision": 1,
+    "rules": [],
+    "scenarios": [],
+    "schemaVersion": 2,
+    "templates": [
+      {
+        "revision": 1,
+        "sha256": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844",
+        "templateId": "human-male-png-v1"
+      }
+    ],
+    "variationAxes": []
+  },
+  "compatibilityProfileId": "sc01-b03-compat",
+  "component": {
+    "categoryId": "scar",
+    "colorRoles": [],
+    "compatibleTemplates": [
+      {
+        "revision": 1,
+        "sha256": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844",
+        "templateId": "human-male-png-v1"
+      }
+    ],
+    "componentId": "SC01-B03",
+    "compositionStrategy": "skin-overlay",
+    "layers": [
+      {
+        "path": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC01-v1/SC01-B03-layer.png",
+        "sha256": "b7a3b4b1742f71266a16eca77817829495f5ff8b1308aabf69b79b1bb897dab5",
+        "slot": "scar"
+      }
+    ],
+    "masks": [
+      {
+        "maskId": "support",
+        "path": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC01-v1/SC01-B03-alpha.png",
+        "sha256": "1e9f3b4ec0353fa80def7e2b6893f1d69d6e80135ca64dbbeb9a1d2f260dcd49"
+      }
+    ],
+    "revision": 1,
+    "schemaVersion": 2,
+    "status": "candidate",
+    "validationProfile": "rgba-layer"
+  },
+  "componentId": "SC01-B03",
+  "componentRevision": 1,
+  "geometry": {
+    "artisticStatus": "PENDING_HUMAN",
+    "geometryStatus": "NOT_RUN"
+  },
+  "mode": "exploratory",
+  "outputProfile": "standard",
+  "pillowVersion": "11.3.0",
+  "pipelineVersion": "2.0.0",
+  "productionId": "SC01-B03-v2-replay",
+  "profiles": {
+    "anchor": {
+      "normalization": "resize-square-lanczos",
+      "profileId": "sc01-b03-anchor",
+      "revision": 1
+    },
+    "mask": {
+      "profileId": "sc01-b03-mask",
+      "revision": 1
+    },
+    "palette": {
+      "profileId": "sc01-b03-palette",
+      "revision": 1
+    },
+    "scenario": {
+      "matrix": {
+        "kind": "targeted",
+        "profileId": "sc01-b03-targeted",
+        "revision": 1,
+        "scenarioIds": [
+          "B03"
+        ]
+      },
+      "profileId": "sc01-b03-scenario",
+      "requiredCount": 1,
+      "revision": 1,
+      "scenarios": [
+        {
+          "after": [
+            {
+              "path": "assets/portraits/species/human/male/parts/hair/C07-v4-layer.png",
+              "sha256": "38ddf203a76f1e7d9b88ba549369cfbd9f2da9674f6dbc7ec9fe1f40ad781e48"
+            }
+          ],
+          "before": [
+            {
+              "path": "assets/portraits/species/human/male/parts/eyes/E04-layer.png",
+              "sha256": "7e67451eacfe45ef427286632a43a76331cf0f385c67eac8be45d10052869aba"
+            },
+            {
+              "path": "assets/portraits/species/human/male/parts/eyebrows/S03-layer.png",
+              "sha256": "b92c1cc924c3037ca7a327817300cf41096a4b30279b40639d1665e20bfcf371"
+            },
+            {
+              "path": "assets/portraits/species/human/male/parts/noses/N05-layer.png",
+              "sha256": "52a2c1d862ddb26c6e85422f7bfc78f3d4e29cd260795fe19b93b5f3d282fb88"
+            },
+            {
+              "path": "assets/portraits/species/human/male/parts/mouths/B03-layer.png",
+              "sha256": "f12b4c63d60fe5310d3d8c43e6b85a0d82861dea176eb3d69626511a71eba7b8"
+            }
+          ],
+          "matrixCase": [
+            "B03"
+          ],
+          "scenarioId": "B03"
+        }
+      ]
+    }
+  },
+  "publicationPolicy": "candidate-evidence",
+  "pythonVersion": "3.12.16",
+  "scenarioProfileId": "sc01-b03-scenario",
+  "schemaVersion": 2,
+  "sourceCommit": "545bc63a5e0ef3b64df834dbb5efd6bc7babbdb5",
+  "template": {
+    "anchorProfileId": "sc01-b03-anchor",
+    "canvas": {
+      "height": 512,
+      "width": 512
+    },
+    "gender": "male",
+    "maskProfileId": "sc01-b03-mask",
+    "paletteProfileId": "sc01-b03-palette",
+    "revision": 1,
+    "schemaVersion": 2,
+    "source": {
+      "nativeHeight": 1254,
+      "nativeWidth": 1254,
+      "path": "assets/portraits/species/human/male/base/human-male-base-original.png",
+      "sha256": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844"
+    },
+    "speciesId": "human",
+    "status": "candidate",
+    "templateId": "human-male-png-v1"
+  },
+  "templateId": "human-male-png-v1",
+  "templateRevision": 1
+}
