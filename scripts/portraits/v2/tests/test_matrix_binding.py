@@ -14,9 +14,25 @@ class MatrixBindingTests(unittest.TestCase):
         self.f=f.fixture
         self.output=f.output
         self.profile=self.f.catalogue['scenario'][0]
+        # Use an opaque committed template so palette masks affect real pixels.
+        base=Image.new('RGBA',(1254,1254),(200,180,160,255))
+        base.save(self.f.root/'original.png')
+        source=self.f.catalogue['templates'][0]['source']
+        source['sha256']=hashlib.sha256((self.f.root/'original.png').read_bytes()).hexdigest()
+        self.f.reference['sha256']=source['sha256']
+        mask=Image.new('L',(512,512))
+        mask.putpixel((80,80),255)
+        mask.save(self.f.root/'skin.png')
+        self.skin_mask=dict(path='skin.png',sha256=hashlib.sha256((self.f.root/'skin.png').read_bytes()).hexdigest())
+        self.palettes=[]
+        self.f.catalogue['palette'][0]['skinPalettes']=self.palettes
         rows=[]
         for i,s in enumerate(self.profile['scenarios']):
             row=dict(scenarioId=s['scenarioId'],skinDepth=('light','medium','tan','dark')[i])
+            palette=dict(paletteId='skin-'+row['skinDepth'],revision=1,skinDepth=row['skinDepth'],algorithm='luminance-tint-v1',
+                         status='candidate',templateSha256=source['sha256'],mask=self.skin_mask,color=[160-i*30,140-i*25,120-i*20])
+            self.palettes.append(palette)
+            s['skinPalette']={'paletteId':palette['paletteId'],'revision':1}
             bindings={}
             for axis in ('eyes','eyebrows','nose','mouth','hair'):
                 name=f'{axis}-{i}'
@@ -42,6 +58,17 @@ class MatrixBindingTests(unittest.TestCase):
         audit=json.loads((self.output/'composition-evidence.json').read_text())
         self.assertEqual(audit['matrix']['resourceBindingStatus'],'PASS')
         self.assertEqual(audit['matrix']['boundCases'],4)
+        self.assertEqual(audit['matrix']['approvalBindingStatus'],'BLOCKED')
+        self.assertEqual(audit['matrix']['compatibilityStatus'],'BLOCKED')
+        self.assertEqual(len(audit['matrix']['skinDepthBindings']),4)
+        colors=[]
+        for i in range(4):
+            with Image.open(self.output/f's{i}-witness.png') as witness, Image.open(self.output/f's{i}-candidate.png') as candidate:
+                colors.append(witness.getpixel((80,80)))
+                self.assertEqual(witness.getpixel((80,80)),candidate.getpixel((80,80)))
+                self.assertEqual(witness.getpixel((81,80)),(200,180,160,255))
+        self.assertEqual(len(set(colors)),4)
+        self.assertNotIn((200,180,160,255),colors)
     def test_partial_binding(self):
         del self.profile['scenarios'][0]['matrixResources']
         with self.assertRaisesRegex(ValueError,'Partially bound'):
@@ -62,4 +89,30 @@ class MatrixBindingTests(unittest.TestCase):
     def test_wrong_sha(self):
         self.f.catalogue['components'][1]['layers'][0]['sha256']='0'*64
         with self.assertRaisesRegex(ValueError,'SHA-256 mismatch'):
+            self.run_candidate()
+
+    def test_missing_skin_palette(self):
+        del self.profile['scenarios'][0]['skinPalette']
+        with self.assertRaisesRegex(ValueError,'Exact skin palette binding'):
+            self.run_candidate()
+        self.assertFalse(self.output.exists())
+    def test_wrong_skin_depth(self):
+        self.profile['scenarios'][0]['skinPalette']['paletteId']='skin-dark'
+        with self.assertRaisesRegex(ValueError,'Skin depth palette mismatch'):
+            self.run_candidate()
+    def test_wrong_skin_palette_sha(self):
+        self.palettes[0]['mask']=dict(self.skin_mask,sha256='0'*64)
+        with self.assertRaisesRegex(ValueError,'SHA-256 mismatch'):
+            self.run_candidate()
+    def test_duplicate_skin_colors(self):
+        self.palettes[1]['color']=self.palettes[0]['color']
+        with self.assertRaisesRegex(ValueError,'Skin depth palettes must have distinct colors'):
+            self.run_candidate()
+    def test_wrong_skin_template(self):
+        self.palettes[0]['templateSha256']='0'*64
+        with self.assertRaisesRegex(ValueError,'Skin palette template mismatch'):
+            self.run_candidate()
+    def test_wrong_palette_revision(self):
+        self.profile['scenarios'][0]['skinPalette']['revision']=2
+        with self.assertRaisesRegex(ValueError,'Missing or ambiguous reference'):
             self.run_candidate()
