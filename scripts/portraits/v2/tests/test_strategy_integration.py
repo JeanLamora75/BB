@@ -144,3 +144,49 @@ class StrategyIntegrationTests(unittest.TestCase):
         self.assertEqual(audit['scenarioCount'],1)
         self.assertEqual(audit['matrix']['resourceBindingStatus'],'PASS')
         self.assertIn('shaved-shaved-control.png',audit['outputHashes'])
+
+    def helmet_with_context(self):
+        self.category('helmet','equipment',['team-primary','team-secondary'])
+        self.geometry({'skull-top':[10,20]})
+        t=self.f.catalogue['templates'][0]
+        self.c['layers'][0].update(self.pixel('layer.png','RGBA',[((10,20),(180,180,180,255)),((11,20),(120,120,120,255))]))
+        self.c['masks'][0].update(self.pixel('mask.png','L',[((10,20),255),((11,20),255)]))
+        for name,xy in [('primary',(10,20)),('secondary',(11,20))]:
+            self.c['masks'].append(dict(self.pixel(name+'.png','L',[(xy,255)]),maskId=name))
+        hair=dict(self.pixel('hair.png','RGBA',[((10,20),(30,60,90,255)),((11,20),(40,60,90,255))]),id='hair',category='hair',support=self.c['masks'][0])
+        self.s['before']=[hair]
+        self.s['edges']=[['hair','candidate-0']]
+        self.s['protected']=self.pixel('protected.png','L',[])
+        self.s['strategyParameters']={'position':'blocker','mapping':{'blocker':'heavy'},'variants':[{'profile':'heavy','templateId':t['templateId'],'templateRevision':t['revision'],'templateSha256':t['source']['sha256'],'componentId':self.c['componentId'],'componentRevision':self.c['revision']}],'helmetVisible':True,'helmetLayers':['candidate-0'],'occludedLayers':['hair'],'teamColors':{'colors':{'team-primary':[255,0,0],'team-secondary':[0,0,255]},'slots':{'helmet':{'team-primary':'primary','team-secondary':'secondary'}}}}
+    def test_equipment_tinted_cli_and_removal_witness(self):
+        self.helmet_with_context()
+        self.run_candidate()
+        with Image.open(self.output/'s0-candidate.png') as im, Image.open(self.output/'s0-witness.png') as witness:
+            self.assertEqual(im.getpixel((10,20)),(180,0,0,255))
+            self.assertEqual(im.getpixel((11,20)),(0,0,120,255))
+            self.assertEqual(witness.getpixel((10,20)),(30,60,90,255))
+            self.assertEqual(witness.getpixel((11,20)),(40,60,90,255))
+    def test_equipment_invalid_tint_cli(self):
+        self.helmet_with_context()
+        self.s['strategyParameters']['teamColors']['slots']['helmet']['team-secondary']='primary'
+        with self.assertRaises(ValueError): self.run_candidate()
+        self.assertFalse(self.output.exists())
+    def translated_eyebrows(self):
+        self.category('eyebrows','adaptive-eyebrows',[])
+        self.geometry({'brow-inner-image-left':[12,18],'brow-inner-image-right':[29,17]})
+        self.c['layers'][0].update(self.pixel('layer.png','RGBA',[((10,20),(240,10,20,255)),((30,20),(20,30,240,255))]))
+        self.c['masks'][0].update(self.pixel('mask.png','L',[((12,18),255),((29,17),255)]))
+        self.s['strategyParameters']={'leftMask':self.pixel('left.png','L',[((10,20),255)]),'rightMask':self.pixel('right.png','L',[((30,20),255)]),'eyes':self.pixel('eyes.png','RGBA',[((10,20),(10,10,10,255)),((30,20),(20,20,20,255))]),'left':{'source':[10,20],'angle':0},'right':{'source':[30,20],'angle':0}}
+    def test_independent_eyebrow_translations_cli(self):
+        self.translated_eyebrows()
+        self.run_candidate()
+        with Image.open(self.output/'s0-candidate.png') as im, Image.open(self.output/'s0-witness.png') as witness:
+            self.assertEqual(im.getpixel((12,18)),(240,10,20,255))
+            self.assertEqual(im.getpixel((29,17)),(20,30,240,255))
+            for xy in ((10,20),(30,20)):
+                self.assertEqual(im.getpixel(xy),witness.getpixel(xy))
+    def test_eyebrow_collision_after_translation_cli(self):
+        self.translated_eyebrows()
+        self.s['strategyParameters']['eyes']=self.pixel('eyes.png','RGBA',[((12,18),(10,10,10,255))])
+        with self.assertRaises(ValueError): self.run_candidate()
+        self.assertFalse(self.output.exists())
