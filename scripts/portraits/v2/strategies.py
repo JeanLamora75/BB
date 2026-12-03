@@ -81,6 +81,15 @@ def eyebrow_candidate(context,layers,support,resolved,scenario,load):
     parts=[]
     transforms=[]
     points=resolved['profiles']['anchor']['points']
+    if 'gazeGeometry' in data:
+        from .anatomy import validate_geometry
+        profile=data['gazeGeometry']
+        validate_geometry(resolved['template'],profile,('brow-inner-image-left','brow-inner-image-right'))
+        if profile.get('gazeSha256')!=data['eyes']['sha256']:
+            raise CompositionError('Gaze geometry PNG mismatch')
+        points=profile['points']
+    elif scenario.get('matrixResources') is not None:
+        raise CompositionError('Bound eyebrow scenario requires gaze geometry')
     for side,mask in zip(('left','right'),masks):
         part=source.copy()
         part.putalpha(ImageChops.multiply(source.getchannel('A'),mask))
