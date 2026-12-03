@@ -1,0 +1,629 @@
+{
+  "artisticStatus": "PENDING_HUMAN",
+  "certificationStatus": "INCOMPLETE",
+  "compatibilityStatus": "BLOCKED",
+  "evidenceCommit": "8fc0b326a038100e033464be1ce9aa9dd9ddc1b8",
+  "matrixCounts": {
+    "correctedOverlaps": 23,
+    "eyebrows": 110,
+    "facialHair": 140
+  },
+  "protocolPath": "_bmad-output/planning-artifacts/architecture/spike-portraits/GRAPHICS-PRODUCTION-PROTOCOL.md",
+  "protocolSha256": "f4d332a2916af7c2f54153f9cbdfb9e523f240ce3cd8a1ee6cc490135e84448a",
+  "publishedFiles": 539,
+  "rules": {
+    "BB-GFX-01": {
+      "control": "PNG source inventory",
+      "evidence": [],
+      "reason": "Full normative control not yet demonstrated",
+      "requirement": "Original template identity",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "NOT_RUN",
+      "technicalEvidenceStatus": "NOT_RUN"
+    },
+    "BB-GFX-02": {
+      "control": "Source provenance",
+      "evidence": [],
+      "reason": "Full normative control not yet demonstrated",
+      "requirement": "No AI mannequin recreation",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "NOT_RUN",
+      "technicalEvidenceStatus": "NOT_RUN"
+    },
+    "BB-GFX-03": {
+      "control": "Resolved component identity",
+      "evidence": [],
+      "reason": "Full normative control not yet demonstrated",
+      "requirement": "Single candidate",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "NOT_RUN",
+      "technicalEvidenceStatus": "NOT_RUN"
+    },
+    "BB-GFX-04": {
+      "control": "Locality and visual review",
+      "evidence": [],
+      "reason": "Human or semantic review is still required",
+      "requirement": "No anatomical alterations",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "PENDING_HUMAN",
+      "technicalEvidenceStatus": "NOT_RUN"
+    },
+    "BB-GFX-05": {
+      "control": "Isolated layer visual review",
+      "evidence": [],
+      "reason": "Human or semantic review is still required",
+      "requirement": "No additional elements",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "PENDING_HUMAN",
+      "technicalEvidenceStatus": "NOT_RUN"
+    },
+    "BB-GFX-06": {
+      "control": "Native and normalized comparison",
+      "evidence": [],
+      "reason": "Human or semantic review is still required",
+      "requirement": "Framing and proportions",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "PENDING_HUMAN",
+      "technicalEvidenceStatus": "NOT_RUN"
+    },
+    "BB-GFX-07": {
+      "control": "RGBA witness comparison",
+      "evidence": [],
+      "reason": "Full normative control not yet demonstrated",
+      "requirement": "Computer comparison with original",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "NOT_RUN",
+      "technicalEvidenceStatus": "NOT_RUN"
+    },
+    "BB-GFX-08": {
+      "control": "Isolation and visual review",
+      "evidence": [],
+      "reason": "Human or semantic review is still required",
+      "requirement": "Only target extracted",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "PENDING_HUMAN",
+      "technicalEvidenceStatus": "NOT_RUN"
+    },
+    "BB-GFX-09": {
+      "control": "PNG mode, size and alpha",
+      "evidence": [],
+      "reason": "Full normative control not yet demonstrated",
+      "requirement": "Transparent PNG 512x512",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "NOT_RUN",
+      "technicalEvidenceStatus": "NOT_RUN"
+    },
+    "BB-GFX-10": {
+      "control": "Deterministic replay",
+      "evidence": [],
+      "reason": "Full normative control not yet demonstrated",
+      "requirement": "Python assemblies",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "NOT_RUN",
+      "technicalEvidenceStatus": "NOT_RUN"
+    },
+    "BB-GFX-11": {
+      "control": "Conversation display evidence",
+      "evidence": [],
+      "reason": "Human or semantic review is still required",
+      "requirement": "Direct display of actual assemblies",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "PENDING_HUMAN",
+      "technicalEvidenceStatus": "NOT_RUN"
+    },
+    "BB-GFX-12": {
+      "control": "Explicit human approval",
+      "evidence": [],
+      "reason": "Human or semantic review is still required",
+      "requirement": "Individual artistic approval",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "PENDING_HUMAN",
+      "technicalEvidenceStatus": "NOT_RUN"
+    },
+    "BB-GFX-13": {
+      "control": "Deterministic replay and provenance",
+      "evidence": [],
+      "reason": "Full normative control not yet demonstrated",
+      "requirement": "No AI assembly misrepresentation",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "NOT_RUN",
+      "technicalEvidenceStatus": "NOT_RUN"
+    },
+    "BB-GFX-14": {
+      "control": "Negative contract tests",
+      "evidence": [],
+      "reason": "Full normative control not yet demonstrated",
+      "requirement": "Reject invalid resources",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "NOT_RUN",
+      "technicalEvidenceStatus": "NOT_RUN"
+    },
+    "BB-GFX-15": {
+      "control": "Source provenance and visual review",
+      "evidence": [],
+      "reason": "Human or semantic review is still required",
+      "requirement": "Local source editing",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "PENDING_HUMAN",
+      "technicalEvidenceStatus": "NOT_RUN"
+    },
+    "BB-GFX-16": {
+      "control": "Deterministic replay and provenance",
+      "evidence": [],
+      "reason": "Full normative control not yet demonstrated",
+      "requirement": "No AI final portrait",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "NOT_RUN",
+      "technicalEvidenceStatus": "NOT_RUN"
+    },
+    "BB-GFX-17": {
+      "control": "Committed source hashes",
+      "evidence": [
+        {
+          "commit": "8fc0b326a038100e033464be1ce9aa9dd9ddc1b8",
+          "path": "_bmad-output/test-artifacts/portraits/v2/production/runs/7846b75f2742b4fe9d0f992cde1a0583e2d22841/BB21-matrix-candidates/hair-matrix-complete/matrix.json",
+          "sha256": "f83911e971995714ab4218ac9338d863edc866b6794c50e00fc392aefa747fb8"
+        },
+        {
+          "commit": "8fc0b326a038100e033464be1ce9aa9dd9ddc1b8",
+          "path": "_bmad-output/test-artifacts/portraits/v2/production/runs/7846b75f2742b4fe9d0f992cde1a0583e2d22841/BB21-matrix-candidates/brow-preflight/matrix.json",
+          "sha256": "541037c7ebe3d5746813644711d89a561bc80468a8a3e411d8b35e64acd9933e"
+        }
+      ],
+      "reason": "Full normative control not yet demonstrated",
+      "requirement": "Original SHA256 before and after",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "NOT_RUN",
+      "technicalEvidenceStatus": "AVAILABLE"
+    },
+    "BB-GFX-18": {
+      "control": "Outside-support comparison and visual review",
+      "evidence": [
+        {
+          "commit": "8fc0b326a038100e033464be1ce9aa9dd9ddc1b8",
+          "path": "_bmad-output/test-artifacts/portraits/v2/production/runs/7846b75f2742b4fe9d0f992cde1a0583e2d22841/BB21-matrix-candidates/hair-matrix-complete/matrix.json",
+          "sha256": "f83911e971995714ab4218ac9338d863edc866b6794c50e00fc392aefa747fb8"
+        },
+        {
+          "commit": "8fc0b326a038100e033464be1ce9aa9dd9ddc1b8",
+          "path": "_bmad-output/test-artifacts/portraits/v2/production/runs/7846b75f2742b4fe9d0f992cde1a0583e2d22841/BB21-matrix-candidates/brow-preflight/matrix.json",
+          "sha256": "541037c7ebe3d5746813644711d89a561bc80468a8a3e411d8b35e64acd9933e"
+        }
+      ],
+      "reason": "Full normative control not yet demonstrated",
+      "requirement": "Local RGBA equality",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "NOT_RUN",
+      "technicalEvidenceStatus": "AVAILABLE"
+    },
+    "BB-GFX-19": {
+      "control": "Conversation evidence and approval",
+      "evidence": [],
+      "reason": "Human or semantic review is still required",
+      "requirement": "Display isolated and composed PNG",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "PENDING_HUMAN",
+      "technicalEvidenceStatus": "NOT_RUN"
+    },
+    "BB-GFX-20": {
+      "control": "Artistic source review",
+      "evidence": [],
+      "reason": "Human or semantic review is still required",
+      "requirement": "No procedural art replacement",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "PENDING_HUMAN",
+      "technicalEvidenceStatus": "NOT_RUN"
+    },
+    "BB-GFX-21": {
+      "control": "Native visual review",
+      "evidence": [],
+      "reason": "Human or semantic review is still required",
+      "requirement": "Preserved textures and volume",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "PENDING_HUMAN",
+      "technicalEvidenceStatus": "NOT_RUN"
+    },
+    "BB-GFX-22": {
+      "control": "Rigid geometry and immutable base",
+      "evidence": [
+        {
+          "commit": "8fc0b326a038100e033464be1ce9aa9dd9ddc1b8",
+          "path": "_bmad-output/test-artifacts/portraits/v2/production/runs/7846b75f2742b4fe9d0f992cde1a0583e2d22841/BB21-matrix-candidates/brow-preflight/matrix.json",
+          "sha256": "541037c7ebe3d5746813644711d89a561bc80468a8a3e411d8b35e64acd9933e"
+        }
+      ],
+      "reason": "Full normative control not yet demonstrated",
+      "requirement": "Only extracted component repositioned",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "NOT_RUN",
+      "technicalEvidenceStatus": "AVAILABLE"
+    },
+    "BB-GFX-23": {
+      "control": "Human visual review",
+      "evidence": [],
+      "reason": "Human or semantic review is still required",
+      "requirement": "Native and 512 quality",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "PENDING_HUMAN",
+      "technicalEvidenceStatus": "NOT_RUN"
+    },
+    "BB-GFX-24": {
+      "control": "Human visual review",
+      "evidence": [],
+      "reason": "Human or semantic review is still required",
+      "requirement": "Reject artistic degradation",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "PENDING_HUMAN",
+      "technicalEvidenceStatus": "NOT_RUN"
+    },
+    "BB-GFX-25": {
+      "control": "Approval binding and blocked status",
+      "evidence": [
+        {
+          "commit": "8fc0b326a038100e033464be1ce9aa9dd9ddc1b8",
+          "path": "_bmad-output/test-artifacts/portraits/v2/production/runs/7846b75f2742b4fe9d0f992cde1a0583e2d22841/BB21-matrix-candidates/hair-matrix-complete/matrix.json",
+          "sha256": "f83911e971995714ab4218ac9338d863edc866b6794c50e00fc392aefa747fb8"
+        },
+        {
+          "commit": "8fc0b326a038100e033464be1ce9aa9dd9ddc1b8",
+          "path": "_bmad-output/test-artifacts/portraits/v2/production/runs/7846b75f2742b4fe9d0f992cde1a0583e2d22841/BB21-matrix-candidates/brow-preflight/matrix.json",
+          "sha256": "541037c7ebe3d5746813644711d89a561bc80468a8a3e411d8b35e64acd9933e"
+        }
+      ],
+      "reason": "Exploratory resources only; approval or complete delivery evidence is missing",
+      "requirement": "Approved compatibility resources",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "BLOCKED",
+      "technicalEvidenceStatus": "AVAILABLE"
+    },
+    "BB-GFX-26": {
+      "control": "Per-slot visibility and references",
+      "evidence": [
+        {
+          "commit": "8fc0b326a038100e033464be1ce9aa9dd9ddc1b8",
+          "path": "_bmad-output/test-artifacts/portraits/v2/production/runs/7846b75f2742b4fe9d0f992cde1a0583e2d22841/BB21-matrix-candidates/hair-matrix-complete/matrix.json",
+          "sha256": "f83911e971995714ab4218ac9338d863edc866b6794c50e00fc392aefa747fb8"
+        }
+      ],
+      "reason": "Full normative control not yet demonstrated",
+      "requirement": "Independent facial hair slots",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "NOT_RUN",
+      "technicalEvidenceStatus": "AVAILABLE"
+    },
+    "BB-GFX-27": {
+      "control": "Versioned semantic anchor profile",
+      "evidence": [],
+      "reason": "Human or semantic review is still required",
+      "requirement": "Mouth anchors in PNG coordinates",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "PENDING_HUMAN",
+      "technicalEvidenceStatus": "NOT_RUN"
+    },
+    "BB-GFX-28": {
+      "control": "Committed mask checks",
+      "evidence": [
+        {
+          "commit": "8fc0b326a038100e033464be1ce9aa9dd9ddc1b8",
+          "path": "_bmad-output/test-artifacts/portraits/v2/production/runs/7846b75f2742b4fe9d0f992cde1a0583e2d22841/BB21-matrix-candidates/hair-matrix-complete/matrix.json",
+          "sha256": "f83911e971995714ab4218ac9338d863edc866b6794c50e00fc392aefa747fb8"
+        }
+      ],
+      "reason": "Full normative control not yet demonstrated",
+      "requirement": "Essential and opening masks",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "NOT_RUN",
+      "technicalEvidenceStatus": "AVAILABLE"
+    },
+    "BB-GFX-29": {
+      "control": "Strict facial hair replay",
+      "evidence": [
+        {
+          "commit": "8fc0b326a038100e033464be1ce9aa9dd9ddc1b8",
+          "path": "_bmad-output/test-artifacts/portraits/v2/production/runs/7846b75f2742b4fe9d0f992cde1a0583e2d22841/BB21-matrix-candidates/hair-matrix-complete/matrix.json",
+          "sha256": "f83911e971995714ab4218ac9338d863edc866b6794c50e00fc392aefa747fb8"
+        }
+      ],
+      "reason": "Full normative control not yet demonstrated",
+      "requirement": "Local mouth and slot occlusion",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "NOT_RUN",
+      "technicalEvidenceStatus": "AVAILABLE"
+    },
+    "BB-GFX-30": {
+      "control": "Strict facial hair replay",
+      "evidence": [
+        {
+          "commit": "8fc0b326a038100e033464be1ce9aa9dd9ddc1b8",
+          "path": "_bmad-output/test-artifacts/portraits/v2/production/runs/7846b75f2742b4fe9d0f992cde1a0583e2d22841/BB21-matrix-candidates/hair-matrix-complete/matrix.json",
+          "sha256": "f83911e971995714ab4218ac9338d863edc866b6794c50e00fc392aefa747fb8"
+        }
+      ],
+      "reason": "Full normative control not yet demonstrated",
+      "requirement": "Peripheral skin does not erase hair",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "NOT_RUN",
+      "technicalEvidenceStatus": "AVAILABLE"
+    },
+    "BB-GFX-31": {
+      "control": "140 cases and blocked homologation",
+      "evidence": [
+        {
+          "commit": "8fc0b326a038100e033464be1ce9aa9dd9ddc1b8",
+          "path": "_bmad-output/test-artifacts/portraits/v2/production/runs/7846b75f2742b4fe9d0f992cde1a0583e2d22841/BB21-matrix-candidates/hair-matrix-complete/matrix.json",
+          "sha256": "f83911e971995714ab4218ac9338d863edc866b6794c50e00fc392aefa747fb8"
+        }
+      ],
+      "reason": "Exploratory resources only; approval or complete delivery evidence is missing",
+      "requirement": "Cartesian hair matrix",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "BLOCKED",
+      "technicalEvidenceStatus": "AVAILABLE"
+    },
+    "BB-GFX-32": {
+      "control": "Donor comparison and mask checks",
+      "evidence": [
+        {
+          "commit": "8fc0b326a038100e033464be1ce9aa9dd9ddc1b8",
+          "path": "_bmad-output/test-artifacts/portraits/v2/production/runs/7846b75f2742b4fe9d0f992cde1a0583e2d22841/BB21-matrix-candidates/hair-matrix-complete/matrix.json",
+          "sha256": "f83911e971995714ab4218ac9338d863edc866b6794c50e00fc392aefa747fb8"
+        }
+      ],
+      "reason": "Full normative control not yet demonstrated",
+      "requirement": "RGB preserved, alpha-only adaptation",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "NOT_RUN",
+      "technicalEvidenceStatus": "AVAILABLE"
+    },
+    "BB-GFX-33": {
+      "control": "Geometry and visual review",
+      "evidence": [
+        {
+          "commit": "8fc0b326a038100e033464be1ce9aa9dd9ddc1b8",
+          "path": "_bmad-output/test-artifacts/portraits/v2/production/runs/7846b75f2742b4fe9d0f992cde1a0583e2d22841/BB21-matrix-candidates/hair-matrix-complete/matrix.json",
+          "sha256": "f83911e971995714ab4218ac9338d863edc866b6794c50e00fc392aefa747fb8"
+        },
+        {
+          "commit": "8fc0b326a038100e033464be1ce9aa9dd9ddc1b8",
+          "path": "_bmad-output/test-artifacts/portraits/v2/production/runs/7846b75f2742b4fe9d0f992cde1a0583e2d22841/BB21-matrix-candidates/brow-preflight/matrix.json",
+          "sha256": "541037c7ebe3d5746813644711d89a561bc80468a8a3e411d8b35e64acd9933e"
+        }
+      ],
+      "reason": "Full normative control not yet demonstrated",
+      "requirement": "No global deformation or resizing",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "NOT_RUN",
+      "technicalEvidenceStatus": "AVAILABLE"
+    },
+    "BB-GFX-34": {
+      "control": "Strict facial hair replay",
+      "evidence": [
+        {
+          "commit": "8fc0b326a038100e033464be1ce9aa9dd9ddc1b8",
+          "path": "_bmad-output/test-artifacts/portraits/v2/production/runs/7846b75f2742b4fe9d0f992cde1a0583e2d22841/BB21-matrix-candidates/hair-matrix-complete/matrix.json",
+          "sha256": "f83911e971995714ab4218ac9338d863edc866b6794c50e00fc392aefa747fb8"
+        }
+      ],
+      "reason": "Scoped to the pinned exploratory matrices and their verified publication",
+      "requirement": "Python hair adaptation",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "PASS",
+      "technicalEvidenceStatus": "AVAILABLE"
+    },
+    "BB-GFX-35": {
+      "control": "Verified resume state",
+      "evidence": [
+        {
+          "commit": "8f5461da9579b46a60658e24c6c9077996e73f27",
+          "path": "_bmad-output/test-artifacts/portraits/v2/production/runs/7846b75f2742b4fe9d0f992cde1a0583e2d22841/BB21-matrix-candidates/resume.json",
+          "sha256": "9b28aabe7160a5fe76666ee2316a009dc07cb8c3e16a8ae4e2cbb945c814415c"
+        }
+      ],
+      "reason": "Scoped to the pinned exploratory matrices and their verified publication",
+      "requirement": "Separate artistic and compatibility states",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "PASS",
+      "technicalEvidenceStatus": "AVAILABLE"
+    },
+    "BB-GFX-36": {
+      "control": "Versioned anchor review",
+      "evidence": [],
+      "reason": "Human or semantic review is still required",
+      "requirement": "Gaze-specific semantic anchors",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "PENDING_HUMAN",
+      "technicalEvidenceStatus": "NOT_RUN"
+    },
+    "BB-GFX-37": {
+      "control": "110 candidate translations",
+      "evidence": [
+        {
+          "commit": "8fc0b326a038100e033464be1ce9aa9dd9ddc1b8",
+          "path": "_bmad-output/test-artifacts/portraits/v2/production/runs/7846b75f2742b4fe9d0f992cde1a0583e2d22841/BB21-matrix-candidates/brow-preflight/matrix.json",
+          "sha256": "541037c7ebe3d5746813644711d89a561bc80468a8a3e411d8b35e64acd9933e"
+        }
+      ],
+      "reason": "Full normative control not yet demonstrated",
+      "requirement": "Independent rigid brow transforms",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "NOT_RUN",
+      "technicalEvidenceStatus": "AVAILABLE"
+    },
+    "BB-GFX-38": {
+      "control": "Source hashes and texture comparison",
+      "evidence": [
+        {
+          "commit": "8fc0b326a038100e033464be1ce9aa9dd9ddc1b8",
+          "path": "_bmad-output/test-artifacts/portraits/v2/production/runs/7846b75f2742b4fe9d0f992cde1a0583e2d22841/BB21-matrix-candidates/brow-preflight/matrix.json",
+          "sha256": "541037c7ebe3d5746813644711d89a561bc80468a8a3e411d8b35e64acd9933e"
+        }
+      ],
+      "reason": "Full normative control not yet demonstrated",
+      "requirement": "Original brow texture and sources",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "NOT_RUN",
+      "technicalEvidenceStatus": "AVAILABLE"
+    },
+    "BB-GFX-39": {
+      "control": "Collision checks and human review",
+      "evidence": [
+        {
+          "commit": "8fc0b326a038100e033464be1ce9aa9dd9ddc1b8",
+          "path": "_bmad-output/test-artifacts/portraits/v2/production/runs/7846b75f2742b4fe9d0f992cde1a0583e2d22841/BB21-matrix-candidates/brow-preflight/matrix.json",
+          "sha256": "541037c7ebe3d5746813644711d89a561bc80468a8a3e411d8b35e64acd9933e"
+        }
+      ],
+      "reason": "Human or semantic review is still required",
+      "requirement": "Opaque eye protection and visual review",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "PENDING_HUMAN",
+      "technicalEvidenceStatus": "AVAILABLE"
+    },
+    "BB-GFX-40": {
+      "control": "110 cases and blocked homologation",
+      "evidence": [
+        {
+          "commit": "8fc0b326a038100e033464be1ce9aa9dd9ddc1b8",
+          "path": "_bmad-output/test-artifacts/portraits/v2/production/runs/7846b75f2742b4fe9d0f992cde1a0583e2d22841/BB21-matrix-candidates/brow-preflight/matrix.json",
+          "sha256": "541037c7ebe3d5746813644711d89a561bc80468a8a3e411d8b35e64acd9933e"
+        }
+      ],
+      "reason": "Exploratory resources only; approval or complete delivery evidence is missing",
+      "requirement": "Eleven gazes per eyebrow",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "BLOCKED",
+      "technicalEvidenceStatus": "AVAILABLE"
+    },
+    "BB-GFX-41": {
+      "control": "Brow candidate replay",
+      "evidence": [
+        {
+          "commit": "8fc0b326a038100e033464be1ce9aa9dd9ddc1b8",
+          "path": "_bmad-output/test-artifacts/portraits/v2/production/runs/7846b75f2742b4fe9d0f992cde1a0583e2d22841/BB21-matrix-candidates/brow-preflight/matrix.json",
+          "sha256": "541037c7ebe3d5746813644711d89a561bc80468a8a3e411d8b35e64acd9933e"
+        }
+      ],
+      "reason": "Scoped to the pinned exploratory matrices and their verified publication",
+      "requirement": "Python brow adaptation",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "PASS",
+      "technicalEvidenceStatus": "AVAILABLE"
+    },
+    "BB-GFX-42": {
+      "control": "Approval or request and archive evidence",
+      "evidence": [
+        {
+          "commit": "8f5461da9579b46a60658e24c6c9077996e73f27",
+          "path": "_bmad-output/test-artifacts/portraits/v2/production/runs/7846b75f2742b4fe9d0f992cde1a0583e2d22841/BB21-matrix-candidates/resume.json",
+          "sha256": "9b28aabe7160a5fe76666ee2316a009dc07cb8c3e16a8ae4e2cbb945c814415c"
+        },
+        {
+          "commit": "8fc0b326a038100e033464be1ce9aa9dd9ddc1b8",
+          "path": "_bmad-output/test-artifacts/portraits/v2/production/runs/7846b75f2742b4fe9d0f992cde1a0583e2d22841/BB21-matrix-candidates/hair-matrix-complete-archive-inventory.json",
+          "sha256": "55614b31de0e523bd2c64712689450db3f2ba3e0799680de95f0414972784cf2"
+        },
+        {
+          "commit": "8fc0b326a038100e033464be1ce9aa9dd9ddc1b8",
+          "path": "_bmad-output/test-artifacts/portraits/v2/production/runs/7846b75f2742b4fe9d0f992cde1a0583e2d22841/BB21-matrix-candidates/brow-preflight-archive-inventory.json",
+          "sha256": "a6bc999ea94b5ab1743f89f37f3815df3a95e23d1c0b4aed969434054ccb0f6e"
+        }
+      ],
+      "reason": "Exploratory resources only; approval or complete delivery evidence is missing",
+      "requirement": "ZIP after approval or explicit request",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "BLOCKED",
+      "technicalEvidenceStatus": "AVAILABLE"
+    },
+    "BB-GFX-43": {
+      "control": "Sources, masks, scripts, audits, assemblies",
+      "evidence": [
+        {
+          "commit": "8f5461da9579b46a60658e24c6c9077996e73f27",
+          "path": "_bmad-output/test-artifacts/portraits/v2/production/runs/7846b75f2742b4fe9d0f992cde1a0583e2d22841/BB21-matrix-candidates/resume.json",
+          "sha256": "9b28aabe7160a5fe76666ee2316a009dc07cb8c3e16a8ae4e2cbb945c814415c"
+        },
+        {
+          "commit": "8fc0b326a038100e033464be1ce9aa9dd9ddc1b8",
+          "path": "_bmad-output/test-artifacts/portraits/v2/production/runs/7846b75f2742b4fe9d0f992cde1a0583e2d22841/BB21-matrix-candidates/hair-matrix-complete-archive-inventory.json",
+          "sha256": "55614b31de0e523bd2c64712689450db3f2ba3e0799680de95f0414972784cf2"
+        },
+        {
+          "commit": "8fc0b326a038100e033464be1ce9aa9dd9ddc1b8",
+          "path": "_bmad-output/test-artifacts/portraits/v2/production/runs/7846b75f2742b4fe9d0f992cde1a0583e2d22841/BB21-matrix-candidates/brow-preflight-archive-inventory.json",
+          "sha256": "a6bc999ea94b5ab1743f89f37f3815df3a95e23d1c0b4aed969434054ccb0f6e"
+        }
+      ],
+      "reason": "Exploratory resources only; approval or complete delivery evidence is missing",
+      "requirement": "Complete archive inventory",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "BLOCKED",
+      "technicalEvidenceStatus": "AVAILABLE"
+    },
+    "BB-GFX-44": {
+      "control": "Approval-linked manifest",
+      "evidence": [
+        {
+          "commit": "8f5461da9579b46a60658e24c6c9077996e73f27",
+          "path": "_bmad-output/test-artifacts/portraits/v2/production/runs/7846b75f2742b4fe9d0f992cde1a0583e2d22841/BB21-matrix-candidates/resume.json",
+          "sha256": "9b28aabe7160a5fe76666ee2316a009dc07cb8c3e16a8ae4e2cbb945c814415c"
+        },
+        {
+          "commit": "8fc0b326a038100e033464be1ce9aa9dd9ddc1b8",
+          "path": "_bmad-output/test-artifacts/portraits/v2/production/runs/7846b75f2742b4fe9d0f992cde1a0583e2d22841/BB21-matrix-candidates/hair-matrix-complete-archive-inventory.json",
+          "sha256": "55614b31de0e523bd2c64712689450db3f2ba3e0799680de95f0414972784cf2"
+        },
+        {
+          "commit": "8fc0b326a038100e033464be1ce9aa9dd9ddc1b8",
+          "path": "_bmad-output/test-artifacts/portraits/v2/production/runs/7846b75f2742b4fe9d0f992cde1a0583e2d22841/BB21-matrix-candidates/brow-preflight-archive-inventory.json",
+          "sha256": "a6bc999ea94b5ab1743f89f37f3815df3a95e23d1c0b4aed969434054ccb0f6e"
+        }
+      ],
+      "reason": "Exploratory resources only; approval or complete delivery evidence is missing",
+      "requirement": "Approved resource SHA256 manifest",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "BLOCKED",
+      "technicalEvidenceStatus": "AVAILABLE"
+    },
+    "BB-GFX-45": {
+      "control": "Verified remote resume state",
+      "evidence": [
+        {
+          "commit": "8f5461da9579b46a60658e24c6c9077996e73f27",
+          "path": "_bmad-output/test-artifacts/portraits/v2/production/runs/7846b75f2742b4fe9d0f992cde1a0583e2d22841/BB21-matrix-candidates/resume.json",
+          "sha256": "9b28aabe7160a5fe76666ee2316a009dc07cb8c3e16a8ae4e2cbb945c814415c"
+        }
+      ],
+      "reason": "Scoped to the pinned exploratory matrices and their verified publication",
+      "requirement": "Remote resource presence",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "PASS",
+      "technicalEvidenceStatus": "AVAILABLE"
+    },
+    "BB-GFX-46": {
+      "control": "Delivery gate and complete backup",
+      "evidence": [
+        {
+          "commit": "8f5461da9579b46a60658e24c6c9077996e73f27",
+          "path": "_bmad-output/test-artifacts/portraits/v2/production/runs/7846b75f2742b4fe9d0f992cde1a0583e2d22841/BB21-matrix-candidates/resume.json",
+          "sha256": "9b28aabe7160a5fe76666ee2316a009dc07cb8c3e16a8ae4e2cbb945c814415c"
+        },
+        {
+          "commit": "8fc0b326a038100e033464be1ce9aa9dd9ddc1b8",
+          "path": "_bmad-output/test-artifacts/portraits/v2/production/runs/7846b75f2742b4fe9d0f992cde1a0583e2d22841/BB21-matrix-candidates/hair-matrix-complete-archive-inventory.json",
+          "sha256": "55614b31de0e523bd2c64712689450db3f2ba3e0799680de95f0414972784cf2"
+        },
+        {
+          "commit": "8fc0b326a038100e033464be1ce9aa9dd9ddc1b8",
+          "path": "_bmad-output/test-artifacts/portraits/v2/production/runs/7846b75f2742b4fe9d0f992cde1a0583e2d22841/BB21-matrix-candidates/brow-preflight-archive-inventory.json",
+          "sha256": "a6bc999ea94b5ab1743f89f37f3815df3a95e23d1c0b4aed969434054ccb0f6e"
+        }
+      ],
+      "reason": "Exploratory resources only; approval or complete delivery evidence is missing",
+      "requirement": "Delivery only after verified backup",
+      "scope": "Exploratory human male matrix candidates only",
+      "status": "BLOCKED",
+      "technicalEvidenceStatus": "AVAILABLE"
+    }
+  },
+  "sourceCommit": "7846b75f2742b4fe9d0f992cde1a0583e2d22841"
+}
