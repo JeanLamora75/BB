@@ -1,0 +1,22 @@
+{
+  "artistic": "PENDING_HUMAN",
+  "blockers": [],
+  "compatibility": "PENDING",
+  "evidenceCommit": "b392db26a913348021471246e0ae16d755744fc0",
+  "evidencePath": "_bmad-output/test-artifacts/portraits/v2/production/runs/dff7a0a432b1fe418bd3500bf0865e0fbe606447/SC01-B01-v2-replay",
+  "hashes": {
+    "B01-candidate.png": "6c7a392911839564235a9499f55bb52263ba660d50f5d0a3c0d5b9274986fead",
+    "B01-witness.png": "73bc633b6e0b2958680c0719420ff027187f4a3cf2f639d68a41f7e716108216",
+    "assemblages.png": "6c7a392911839564235a9499f55bb52263ba660d50f5d0a3c0d5b9274986fead",
+    "audit-summary.json": "c4647dfae2b15ca7bd233ea71dc665e6b89ee8719ec135a3a31d6a85f53c822b",
+    "component.png": "9bb9dcb34306405d3514e6ca33bc1a5b932af1faccee64c4085814cd07bd3f3f",
+    "composition-evidence.json": "003a319f5bc33d298c8f073187a558f904eadee34c616eafaf96b626fa9887f5",
+    "manifest.resolved.json": "f73823133f72e60d38ef032e70a90e83c0492a5d909bb13ecbec692638d62743",
+    "technical-rule-evidence.json": "c25b1acdcaae00d8ed03c6fe7a70e46f4d37840b55543a972c5b4dc16b74feb4"
+  },
+  "nextAction": "QA review",
+  "productionId": "SC01-B01-v2-replay",
+  "publication": "VERIFIED",
+  "sourceCommit": "dff7a0a432b1fe418bd3500bf0865e0fbe606447",
+  "technical": "CANDIDATE_COMPOSED"
+}
