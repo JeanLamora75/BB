@@ -11,6 +11,7 @@ from PIL import Image, ImageChops
 from .compositor import compose, contact_sheet, CompositionError
 from .resolver import resolve, _blob, write_resolved
 from .contracts import read_json
+from .occlusion import Layer, assemble
 
 
 def produce(root, commit, manifest, catalogue_path, output):
@@ -61,14 +62,33 @@ def produce(root, commit, manifest, catalogue_path, output):
         if not isinstance(sid, str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]*', sid) or sid in ids:
             raise CompositionError('Invalid or duplicate scenario ID')
         ids.add(sid)
-        context = base.copy()
-        for ref in scenario['before']:
-            context = Image.alpha_composite(context, load(ref, 'RGBA', (512, 512)))
-        witness, result = compose(context, layers, support, component['compositionStrategy'])
-        for ref in scenario['after']:
-            overlay = load(ref, 'RGBA', (512, 512))
-            witness = Image.alpha_composite(witness, overlay)
-            result = Image.alpha_composite(result, overlay)
+        if any(key in scenario for key in ('edges', 'protected')):
+            if 'edges' not in scenario or 'protected' not in scenario:
+                raise CompositionError('Graph edges and protected mask required together')
+            if component['compositionStrategy'] not in ('standard-overlay', 'skin-overlay'):
+                raise CompositionError('Unsupported strategy')
+            protected = load(scenario['protected'], 'L', (512, 512))
+            context_layers = [Layer(ref['id'], ref['category'],
+                                    load(ref, 'RGBA', (512, 512)),
+                                    load(ref['support'], 'L', (512, 512)))
+                              for ref in scenario['before'] + scenario['after']]
+            candidate_layers = [Layer(f'candidate-{i}', component['categoryId'], image, support)
+                                for i, image in enumerate(layers)]
+            result, order = assemble(base, context_layers + candidate_layers,
+                                     scenario['edges'], protected)
+            context_ids = {layer.id for layer in context_layers}
+            witness_order = [key for key in order if key in context_ids]
+            witness, _ = assemble(base, context_layers,
+                                  list(zip(witness_order, witness_order[1:])), protected)
+        else:
+            context = base.copy()
+            for ref in scenario['before']:
+                context = Image.alpha_composite(context, load(ref, 'RGBA', (512, 512)))
+            witness, result = compose(context, layers, support, component['compositionStrategy'])
+            for ref in scenario['after']:
+                overlay = load(ref, 'RGBA', (512, 512))
+                witness = Image.alpha_composite(witness, overlay)
+                result = Image.alpha_composite(result, overlay)
         forbidden = support.point(lambda x: 255 if x == 0 else 0)
         if any(ImageChops.multiply(ch, forbidden).getbbox() for ch in ImageChops.difference(witness, result).split()):
             raise CompositionError('RGBA difference outside support')
