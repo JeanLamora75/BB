@@ -49,6 +49,9 @@ jobs:
           verify('.',root/'sc01-restored',source)
           print('SC01 B01 real candidate archive and restoration verified:',len(hashes),'files')
           PY
+      - name: Compare SC01 replay with historical RGBA references
+        if: always()
+        run: python -m scripts.portraits.v2.sc01_regression --commit "$GITHUB_SHA" --directory "$RUNNER_TEMP/sc01-replay" --output "$RUNNER_TEMP/sc01-comparison.json"
       - name: Check tracked sources
         if: always()
         run: git diff --exit-code
@@ -62,4 +65,5 @@ jobs:
             ${{ runner.temp }}/bb21-regression/compatibility.json
             ${{ runner.temp }}/sc01-replay/
             ${{ runner.temp }}/sc01-replay.zip
+            ${{ runner.temp }}/sc01-comparison.json
           if-no-files-found: error
