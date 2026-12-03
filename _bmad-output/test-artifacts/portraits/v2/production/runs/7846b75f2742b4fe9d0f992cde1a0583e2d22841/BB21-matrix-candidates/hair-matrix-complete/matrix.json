@@ -1,0 +1,3586 @@
+{
+  "cases": [
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 0,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B01",
+      "mouthRepair": null,
+      "output": "B01-shaved.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "13fff3763d5a3663aa6a3ff238d8535cca59f8ed832ad20f1f1116d304a37a0a",
+      "state": "shaved",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 2754,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B01",
+      "mouthRepair": null,
+      "output": "B01-P01.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "8b5d78cb66024f4f8257066c0bc198d5adc9ff8b07673102f10ba10693bd8ecc",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P01-python/P01-layer.png"
+      },
+      "state": "P01",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 2163,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B01",
+      "mouthRepair": null,
+      "output": "B01-P02.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "d8a8dee7d01aa2be8b98deb8a47fbe13ee9108e71414681ade136e22890e598a",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P02/P02-layer.png"
+      },
+      "state": "P02",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 5894,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B01",
+      "mouthRepair": null,
+      "output": "B01-P03.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "d73fafbda07c7d5aac05410bb8c603361fe4ea8c1d1179964cf56b3e64f7e1c1",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P03-v2/P03-v2-layer.png"
+      },
+      "state": "P03",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 11100,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B01",
+      "mouthRepair": null,
+      "output": "B01-P04.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "7265aa84faabe20f6fa03760b529a12f11590bde6c367cb9391a721e37619f9c",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P04/P04-layer.png"
+      },
+      "state": "P04",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 13454,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B01",
+      "mouthRepair": null,
+      "output": "B01-P05.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "2a0ddd4fbbadaf6b989d0560720027b110c624c8aa2e8ffd52b2ae9223eb7297",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P05/P05-layer.png"
+      },
+      "state": "P05",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 304,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B01",
+      "mouthRepair": null,
+      "output": "B01-P06.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P06-v2",
+      "sha256": "9cca4a2924ff5a8bad51c38fb1fdaa21cb1676ecd01d6164862ed3fe9348ede8",
+      "slotPaths": {
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P06-v2/P06-B01-layer.png"
+      },
+      "state": "P06",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 672,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B01",
+      "mouthRepair": null,
+      "output": "B01-P07.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P07-v2",
+      "sha256": "6bc050bf144740dfd6e5745a442d9bdfe9cec5bb25c37f3210e7e8973c082243",
+      "slotPaths": {
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P07-v2/P07-v2-B01-layer.png"
+      },
+      "state": "P07",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 1235,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B01",
+      "mouthRepair": null,
+      "output": "B01-P08.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P08-v2",
+      "sha256": "00fdf655bbab1729bfc451abc5403f8316f953bbd40e1f79d08251d2fa54eac3",
+      "slotPaths": {
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P08-v2/P08-v2-B01-layer.png"
+      },
+      "state": "P08",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 637,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B01",
+      "mouthRepair": null,
+      "output": "B01-P09.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P09-v1",
+      "sha256": "1e194522a7de8422752a75a8ea4264688c6100259f671fb7a0c9ae1a14f64a67",
+      "slotPaths": {
+        "sideburns": "assets/portraits/species/human/male/parts/facial-hair/candidates/P09-v1/P09-v1-B01-layer.png"
+      },
+      "state": "P09",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 2378,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B01",
+      "mouthRepair": null,
+      "output": "B01-P10.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P10-v6",
+      "sha256": "ee4f5676eb6acec1af94e7deebb4e4b7781a04828cf420d6d52abf6aba79e30f",
+      "slotPaths": {
+        "sideburns": "assets/portraits/species/human/male/parts/facial-hair/candidates/P10-v6/P10-v6-B01-layer.png"
+      },
+      "state": "P10",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 1429,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B01",
+      "mouthRepair": null,
+      "output": "B01-P11.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P11-v1",
+      "sha256": "e4498670915d77b48af4caabe4cbbb7c47d1813ca630d7135786d30581d3a641",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P11-v1/P11-v1-B01-layer.png"
+      },
+      "state": "P11",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 2835,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B01",
+      "mouthRepair": null,
+      "output": "B01-P12.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P12-v1",
+      "sha256": "6439a3902d21a9da23ebab7f2cc63c71737c7a3673a72dd92adab83735c2ae81",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P02/P02-layer.png",
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P07-v2/P07-v2-B01-layer.png"
+      },
+      "state": "P12",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 7123,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B01",
+      "mouthRepair": null,
+      "output": "B01-P13.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P13-v1",
+      "sha256": "fc2a5811dcb585446f1b8fc41cc7bf84570e9e029fc545e094d76a4eadba892e",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P03-v2/P03-v2-layer.png",
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P08-v2/P08-v2-B01-layer.png"
+      },
+      "state": "P13",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 0,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B02",
+      "mouthRepair": null,
+      "output": "B02-shaved.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "c89651ab5e1776a07f44592f25db61f70adf8576dbb478a2242b118a0c0dd2f8",
+      "state": "shaved",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 2754,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B02",
+      "mouthRepair": null,
+      "output": "B02-P01.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "846dd7026815bdb453d71496e1f69485ffd3ae9c149aeecf1dbbfe7ef9d2353a",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P01-python/P01-layer.png"
+      },
+      "state": "P01",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 2163,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B02",
+      "mouthRepair": null,
+      "output": "B02-P02.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "2616de7e8ad5988579a22ff1c6103b99a3f3b198eb07a8dc1088158cf2656977",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P02/P02-layer.png"
+      },
+      "state": "P02",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 5894,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B02",
+      "mouthRepair": null,
+      "output": "B02-P03.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "adc24a387acff31c9925b561164662c3dae2c2be51408591715d9574af2a8437",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P03-v2/P03-v2-layer.png"
+      },
+      "state": "P03",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 11100,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B02",
+      "mouthRepair": null,
+      "output": "B02-P04.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "ac6dd06f22ed39b4ae2f20f1418e7aa4ca697c9dc6cfdeae3e4bfffb0293928c",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P04/P04-layer.png"
+      },
+      "state": "P04",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 13455,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B02",
+      "mouthRepair": null,
+      "output": "B02-P05.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "2162192f681c29dc0702d4f112f6a8eb3ee65b82679614d63cd46f6e4510b6d6",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P05/P05-layer.png"
+      },
+      "state": "P05",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 306,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "mustache": {
+          "path": "B02-P06-mustache-derived.png",
+          "sha256": "3dd7307b1de34b803ff6214f3097d49d67a04799800e8b15e5833614a8017449"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B02",
+      "mouthRepair": null,
+      "output": "B02-P06.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P06-v2",
+      "sha256": "d282d94b53abdd8f2a461b0a5d55a00702bb2c7a51aadabf4b90915113ed3d8c",
+      "slotPaths": {
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P06-v2/P06-B01-layer.png"
+      },
+      "state": "P06",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 677,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "mustache": {
+          "path": "B02-P07-mustache-derived.png",
+          "sha256": "6045bac74e4147cc9f2130e1c6a28573f8acd45ebc63d5bb91e1c7a7fbaf4db2"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B02",
+      "mouthRepair": null,
+      "output": "B02-P07.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P07-v2",
+      "sha256": "7dcc0d0ad6a6525342434564491c718e82604b08a25c969af6ea8168a44dc6a2",
+      "slotPaths": {
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P07-v2/P07-v2-B01-layer.png"
+      },
+      "state": "P07",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 1235,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "mustache": {
+          "path": "B02-P08-mustache-derived.png",
+          "sha256": "21b9b9c0034a77280399f5e3082354402495ff0ae450b2c9597a9512852c971c"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B02",
+      "mouthRepair": null,
+      "output": "B02-P08.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P08-v2",
+      "sha256": "8d0078c5b0f6a5bf6c32083ddb255c945567cab34f3049d266c365909f512b30",
+      "slotPaths": {
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P08-v2/P08-v2-B01-layer.png"
+      },
+      "state": "P08",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 637,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "sideburns": {
+          "path": "B02-P09-sideburns-derived.png",
+          "sha256": "c1b6138fdb4910c97ab40dca86a940a9c37b632171e5bf34cc437ed838caaf79"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B02",
+      "mouthRepair": null,
+      "output": "B02-P09.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P09-v1",
+      "sha256": "a9ca8bfe6890c07887b5a52a386fd1d612560722c87b84995b5bd483efaad7fb",
+      "slotPaths": {
+        "sideburns": "assets/portraits/species/human/male/parts/facial-hair/candidates/P09-v1/P09-v1-B01-layer.png"
+      },
+      "state": "P09",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 2378,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "sideburns": {
+          "path": "B02-P10-sideburns-derived.png",
+          "sha256": "3cae75f0b82b66655ca262e5e7277198e13ffaa018eb76a1ff0bdd52eecac8a3"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B02",
+      "mouthRepair": null,
+      "output": "B02-P10.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P10-v6",
+      "sha256": "259d1143ac47bcc0b8bacc450249de744ffd7572674226d7c049524f9c50f17f",
+      "slotPaths": {
+        "sideburns": "assets/portraits/species/human/male/parts/facial-hair/candidates/P10-v6/P10-v6-B01-layer.png"
+      },
+      "state": "P10",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 1429,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "beard": {
+          "path": "B02-P11-beard-derived.png",
+          "sha256": "5f66b8828e9cdafbb0da0f1f66db1e4c711377c52cbf433e398e90a11de4679c"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B02",
+      "mouthRepair": null,
+      "output": "B02-P11.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P11-v1",
+      "sha256": "164e6970ea13bd26947695ad528a45018f526d3cf67335bea7d2bae5a54c3310",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P11-v1/P11-v1-B01-layer.png"
+      },
+      "state": "P11",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 2840,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "beard": {
+          "path": "B02-P12-beard-derived.png",
+          "sha256": "c20e4cdf368096bc706519a4a0192ce68bfa6f6135497fbe57ca2cf20e347a38"
+        },
+        "mustache": {
+          "path": "B02-P12-mustache-derived.png",
+          "sha256": "6045bac74e4147cc9f2130e1c6a28573f8acd45ebc63d5bb91e1c7a7fbaf4db2"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B02",
+      "mouthRepair": null,
+      "output": "B02-P12.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P12-v1",
+      "sha256": "e3aa53ca799a27b26965aa6ac2809d8f64f8262f05192cf3193afc282bc22341",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P02/P02-layer.png",
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P07-v2/P07-v2-B01-layer.png"
+      },
+      "state": "P12",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 7123,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "beard": {
+          "path": "B02-P13-beard-derived.png",
+          "sha256": "2c2b84ec8a4355b603653ac8dab1546a8178d7347a43e0214ea832ad24d817ec"
+        },
+        "mustache": {
+          "path": "B02-P13-mustache-derived.png",
+          "sha256": "21b9b9c0034a77280399f5e3082354402495ff0ae450b2c9597a9512852c971c"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B02",
+      "mouthRepair": null,
+      "output": "B02-P13.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P13-v1",
+      "sha256": "78d1c0e71bb246768bdf9a91a3b125cbdcd784da9eb970fa6c89263d7cb46bc0",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P03-v2/P03-v2-layer.png",
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P08-v2/P08-v2-B01-layer.png"
+      },
+      "state": "P13",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 0,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B03",
+      "mouth": "B03",
+      "mouthRepair": {
+        "changedAlphaPixels": 1046,
+        "path": "B03-opacity-candidate.png",
+        "sha256": "ef901048ae5f62363564b4bfa4a0888d6f4f4924b58dbc27edc54df2cf50f480",
+        "status": "CANDIDATE"
+      },
+      "output": "B03-shaved.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "8ad4b2e43921302b34793029af8d5af08e8b0ec818c3845a572c2c9fb6e98de4",
+      "state": "shaved",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 2611,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B03",
+      "mouth": "B03",
+      "mouthRepair": {
+        "changedAlphaPixels": 1046,
+        "path": "B03-opacity-candidate.png",
+        "sha256": "ef901048ae5f62363564b4bfa4a0888d6f4f4924b58dbc27edc54df2cf50f480",
+        "status": "CANDIDATE"
+      },
+      "output": "B03-P01.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "5649824c9db10748d2239a0617366d7bde963d2ce8e78ee16875298a94196e3e",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P01-python/P01-layer.png"
+      },
+      "state": "P01",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 2111,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B03",
+      "mouth": "B03",
+      "mouthRepair": {
+        "changedAlphaPixels": 1046,
+        "path": "B03-opacity-candidate.png",
+        "sha256": "ef901048ae5f62363564b4bfa4a0888d6f4f4924b58dbc27edc54df2cf50f480",
+        "status": "CANDIDATE"
+      },
+      "output": "B03-P02.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "495edb5b497832231ca151c8ca094cf64e7fbfae3e047e5a3e0c1066ffa0c866",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P02/P02-layer.png"
+      },
+      "state": "P02",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 5661,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B03",
+      "mouth": "B03",
+      "mouthRepair": {
+        "changedAlphaPixels": 1046,
+        "path": "B03-opacity-candidate.png",
+        "sha256": "ef901048ae5f62363564b4bfa4a0888d6f4f4924b58dbc27edc54df2cf50f480",
+        "status": "CANDIDATE"
+      },
+      "output": "B03-P03.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "5746ba6b1baa103993f51646ab18222158b12d770532057b533bc4bd0df20d72",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P03-v2/P03-v2-layer.png"
+      },
+      "state": "P03",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 10574,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B03",
+      "mouth": "B03",
+      "mouthRepair": {
+        "changedAlphaPixels": 1046,
+        "path": "B03-opacity-candidate.png",
+        "sha256": "ef901048ae5f62363564b4bfa4a0888d6f4f4924b58dbc27edc54df2cf50f480",
+        "status": "CANDIDATE"
+      },
+      "output": "B03-P04.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "ada306ce28c773d9203f669dc48fb25c292b55cc686d9d06208f9eb5ec22a263",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P04/P04-layer.png"
+      },
+      "state": "P04",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 12357,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B03",
+      "mouth": "B03",
+      "mouthRepair": {
+        "changedAlphaPixels": 1046,
+        "path": "B03-opacity-candidate.png",
+        "sha256": "ef901048ae5f62363564b4bfa4a0888d6f4f4924b58dbc27edc54df2cf50f480",
+        "status": "CANDIDATE"
+      },
+      "output": "B03-P05.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "0dae3f5c7db2f9322fc15acfb9fc0a6a4caa0fdd60db318744fcb833c0e97d71",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P05/P05-layer.png"
+      },
+      "state": "P05",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 473,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B03",
+      "mouth": "B03",
+      "mouthRepair": {
+        "changedAlphaPixels": 1046,
+        "path": "B03-opacity-candidate.png",
+        "sha256": "ef901048ae5f62363564b4bfa4a0888d6f4f4924b58dbc27edc54df2cf50f480",
+        "status": "CANDIDATE"
+      },
+      "output": "B03-P06.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P06-v2",
+      "sha256": "77acb6afb12a5861f836afbf6151de1b84ddc1e4b37f301b451333237b050e69",
+      "slotPaths": {
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P06-v2/P06-B03-layer.png"
+      },
+      "state": "P06",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 854,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B03",
+      "mouth": "B03",
+      "mouthRepair": {
+        "changedAlphaPixels": 1046,
+        "path": "B03-opacity-candidate.png",
+        "sha256": "ef901048ae5f62363564b4bfa4a0888d6f4f4924b58dbc27edc54df2cf50f480",
+        "status": "CANDIDATE"
+      },
+      "output": "B03-P07.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P07-v2",
+      "sha256": "c7157845f8fa3274d5bbefdc0088ced110f7b5ae35925e1a99d98ead5a6b9c65",
+      "slotPaths": {
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P07-v2/P07-v2-B03-layer.png"
+      },
+      "state": "P07",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 711,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B03",
+      "mouth": "B03",
+      "mouthRepair": {
+        "changedAlphaPixels": 1046,
+        "path": "B03-opacity-candidate.png",
+        "sha256": "ef901048ae5f62363564b4bfa4a0888d6f4f4924b58dbc27edc54df2cf50f480",
+        "status": "CANDIDATE"
+      },
+      "output": "B03-P08.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P08-v2",
+      "sha256": "5a96527b7ccd76105340015da092757e588f4c6df1166e78810fcf1b1099d184",
+      "slotPaths": {
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P08-v2/P08-v2-B03-layer.png"
+      },
+      "state": "P08",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 550,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B03",
+      "mouth": "B03",
+      "mouthRepair": {
+        "changedAlphaPixels": 1046,
+        "path": "B03-opacity-candidate.png",
+        "sha256": "ef901048ae5f62363564b4bfa4a0888d6f4f4924b58dbc27edc54df2cf50f480",
+        "status": "CANDIDATE"
+      },
+      "output": "B03-P09.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P09-v1",
+      "sha256": "3dc7fddf1b4230a498b08a4d7afd3f9db70f26a781434045f1420eb405fe14db",
+      "slotPaths": {
+        "sideburns": "assets/portraits/species/human/male/parts/facial-hair/candidates/P09-v1/P09-v1-B03-layer.png"
+      },
+      "state": "P09",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 2131,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B03",
+      "mouth": "B03",
+      "mouthRepair": {
+        "changedAlphaPixels": 1046,
+        "path": "B03-opacity-candidate.png",
+        "sha256": "ef901048ae5f62363564b4bfa4a0888d6f4f4924b58dbc27edc54df2cf50f480",
+        "status": "CANDIDATE"
+      },
+      "output": "B03-P10.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P10-v6",
+      "sha256": "eb89b95170986d438623abfa998165075277043ae1ba076304282575cfcf54e2",
+      "slotPaths": {
+        "sideburns": "assets/portraits/species/human/male/parts/facial-hair/candidates/P10-v6/P10-v6-B03-layer.png"
+      },
+      "state": "P10",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 1383,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B03",
+      "mouth": "B03",
+      "mouthRepair": {
+        "changedAlphaPixels": 1046,
+        "path": "B03-opacity-candidate.png",
+        "sha256": "ef901048ae5f62363564b4bfa4a0888d6f4f4924b58dbc27edc54df2cf50f480",
+        "status": "CANDIDATE"
+      },
+      "output": "B03-P11.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P11-v1",
+      "sha256": "a3233652a092f9ecd9d08e81c2931965df47f32a533fc847db3faaab6aff0421",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P11-v1/P11-v1-B03-layer.png"
+      },
+      "state": "P11",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 2965,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B03",
+      "mouth": "B03",
+      "mouthRepair": {
+        "changedAlphaPixels": 1046,
+        "path": "B03-opacity-candidate.png",
+        "sha256": "ef901048ae5f62363564b4bfa4a0888d6f4f4924b58dbc27edc54df2cf50f480",
+        "status": "CANDIDATE"
+      },
+      "output": "B03-P12.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P12-v1",
+      "sha256": "36c7ac1df38d0e3b99d3f4d01877c7374680a5ebca53812c8897534968a44436",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P02/P02-layer.png",
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P07-v2/P07-v2-B03-layer.png"
+      },
+      "state": "P12",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 6370,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B03",
+      "mouth": "B03",
+      "mouthRepair": {
+        "changedAlphaPixels": 1046,
+        "path": "B03-opacity-candidate.png",
+        "sha256": "ef901048ae5f62363564b4bfa4a0888d6f4f4924b58dbc27edc54df2cf50f480",
+        "status": "CANDIDATE"
+      },
+      "output": "B03-P13.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P13-v1",
+      "sha256": "287fd0ba3c3fc7747de65d148e8db0c92c85f9b4492a1f00927a0e5a68ce86a5",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P03-v2/P03-v2-layer.png",
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P08-v2/P08-v2-B03-layer.png"
+      },
+      "state": "P13",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 0,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B04",
+      "mouthRepair": {
+        "changedAlphaPixels": 70,
+        "path": "B04-opacity-candidate.png",
+        "sha256": "082ccc1296fe860527aab7ada4d493dab476288c1e0f6b9f0be81b9abc6c419b",
+        "status": "CANDIDATE"
+      },
+      "output": "B04-shaved.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "ca843daf32a6369db0c1412e909e55e148b4d2b6cc44f6736551cff0decdf75d",
+      "state": "shaved",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 2704,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B04",
+      "mouthRepair": {
+        "changedAlphaPixels": 70,
+        "path": "B04-opacity-candidate.png",
+        "sha256": "082ccc1296fe860527aab7ada4d493dab476288c1e0f6b9f0be81b9abc6c419b",
+        "status": "CANDIDATE"
+      },
+      "output": "B04-P01.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "78b681b8eb567a1c9c882d214c9577bc93dc76676d6d07a41704267c2de8eafb",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P01-python/P01-layer.png"
+      },
+      "state": "P01",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 2152,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B04",
+      "mouthRepair": {
+        "changedAlphaPixels": 70,
+        "path": "B04-opacity-candidate.png",
+        "sha256": "082ccc1296fe860527aab7ada4d493dab476288c1e0f6b9f0be81b9abc6c419b",
+        "status": "CANDIDATE"
+      },
+      "output": "B04-P02.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "e4de8f13920cf0a1916e5a0d51ab121ae6f9a77dc8d24486e4c4abe3a3a9f192",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P02/P02-layer.png"
+      },
+      "state": "P02",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 5844,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B04",
+      "mouthRepair": {
+        "changedAlphaPixels": 70,
+        "path": "B04-opacity-candidate.png",
+        "sha256": "082ccc1296fe860527aab7ada4d493dab476288c1e0f6b9f0be81b9abc6c419b",
+        "status": "CANDIDATE"
+      },
+      "output": "B04-P03.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "a1781ceadc600aa7a0f467228c182acb40ea8143228e7a0ea52e075e01c08345",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P03-v2/P03-v2-layer.png"
+      },
+      "state": "P03",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 11029,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B04",
+      "mouthRepair": {
+        "changedAlphaPixels": 70,
+        "path": "B04-opacity-candidate.png",
+        "sha256": "082ccc1296fe860527aab7ada4d493dab476288c1e0f6b9f0be81b9abc6c419b",
+        "status": "CANDIDATE"
+      },
+      "output": "B04-P04.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "c0e99099cec902282b4fda7f2740131685d87ea3692e7b4cb9ee436684f2be05",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P04/P04-layer.png"
+      },
+      "state": "P04",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 12755,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B04",
+      "mouthRepair": {
+        "changedAlphaPixels": 70,
+        "path": "B04-opacity-candidate.png",
+        "sha256": "082ccc1296fe860527aab7ada4d493dab476288c1e0f6b9f0be81b9abc6c419b",
+        "status": "CANDIDATE"
+      },
+      "output": "B04-P05.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "fda7f9448fdffff696a4c3ae42c769ec862fc3fb0812c3178081518ffc050797",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P05/P05-layer.png"
+      },
+      "state": "P05",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 63,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "mustache": {
+          "path": "B04-P06-mustache-derived.png",
+          "sha256": "df05c68b2644857ab7d5da0b4448c9c971a8a0ef3942db5e49e5c7bfb7fe9ee4"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B04",
+      "mouthRepair": {
+        "changedAlphaPixels": 70,
+        "path": "B04-opacity-candidate.png",
+        "sha256": "082ccc1296fe860527aab7ada4d493dab476288c1e0f6b9f0be81b9abc6c419b",
+        "status": "CANDIDATE"
+      },
+      "output": "B04-P06.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P06-v2",
+      "sha256": "579fb683a91023ec64d698901f2e7bee3de6ff1c3b2cb5f290a48e8e949f3c19",
+      "slotPaths": {
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P06-v2/P06-B01-layer.png"
+      },
+      "state": "P06",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 367,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "mustache": {
+          "path": "B04-P07-mustache-derived.png",
+          "sha256": "aaa00856fcce250f48f6acce228c153dadf8ca7e9e788fd33bd328ec327cc7c9"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B04",
+      "mouthRepair": {
+        "changedAlphaPixels": 70,
+        "path": "B04-opacity-candidate.png",
+        "sha256": "082ccc1296fe860527aab7ada4d493dab476288c1e0f6b9f0be81b9abc6c419b",
+        "status": "CANDIDATE"
+      },
+      "output": "B04-P07.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P07-v2",
+      "sha256": "615ff608561a0f5fe35d360a78a0f0346bd4e4a739d694122c9f3d4b48d7fc58",
+      "slotPaths": {
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P07-v2/P07-v2-B01-layer.png"
+      },
+      "state": "P07",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 418,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "mustache": {
+          "path": "B04-P08-mustache-derived.png",
+          "sha256": "e7e9cde7aa482c3c4c7a8488091efaa28e9802a2a92f9abb8e4aa223884f4b5c"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B04",
+      "mouthRepair": {
+        "changedAlphaPixels": 70,
+        "path": "B04-opacity-candidate.png",
+        "sha256": "082ccc1296fe860527aab7ada4d493dab476288c1e0f6b9f0be81b9abc6c419b",
+        "status": "CANDIDATE"
+      },
+      "output": "B04-P08.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P08-v2",
+      "sha256": "f386f75eacf38993770e17fb0c205d19499a2adf629f0302588a02816cb3aafc",
+      "slotPaths": {
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P08-v2/P08-v2-B01-layer.png"
+      },
+      "state": "P08",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 637,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "sideburns": {
+          "path": "B04-P09-sideburns-derived.png",
+          "sha256": "c1b6138fdb4910c97ab40dca86a940a9c37b632171e5bf34cc437ed838caaf79"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B04",
+      "mouthRepair": {
+        "changedAlphaPixels": 70,
+        "path": "B04-opacity-candidate.png",
+        "sha256": "082ccc1296fe860527aab7ada4d493dab476288c1e0f6b9f0be81b9abc6c419b",
+        "status": "CANDIDATE"
+      },
+      "output": "B04-P09.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P09-v1",
+      "sha256": "ca3aac2329e53262894d19149ab27d9feaed7cb3ab3ce93601e408841a62c751",
+      "slotPaths": {
+        "sideburns": "assets/portraits/species/human/male/parts/facial-hair/candidates/P09-v1/P09-v1-B01-layer.png"
+      },
+      "state": "P09",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 2378,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "sideburns": {
+          "path": "B04-P10-sideburns-derived.png",
+          "sha256": "3cae75f0b82b66655ca262e5e7277198e13ffaa018eb76a1ff0bdd52eecac8a3"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B04",
+      "mouthRepair": {
+        "changedAlphaPixels": 70,
+        "path": "B04-opacity-candidate.png",
+        "sha256": "082ccc1296fe860527aab7ada4d493dab476288c1e0f6b9f0be81b9abc6c419b",
+        "status": "CANDIDATE"
+      },
+      "output": "B04-P10.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P10-v6",
+      "sha256": "1c7545325570ddcbcb22f1c45d481b5ede8c5a6e805583be95b232a55befa3b8",
+      "slotPaths": {
+        "sideburns": "assets/portraits/species/human/male/parts/facial-hair/candidates/P10-v6/P10-v6-B01-layer.png"
+      },
+      "state": "P10",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 1394,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "beard": {
+          "path": "B04-P11-beard-derived.png",
+          "sha256": "5f66b8828e9cdafbb0da0f1f66db1e4c711377c52cbf433e398e90a11de4679c"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B04",
+      "mouthRepair": {
+        "changedAlphaPixels": 70,
+        "path": "B04-opacity-candidate.png",
+        "sha256": "082ccc1296fe860527aab7ada4d493dab476288c1e0f6b9f0be81b9abc6c419b",
+        "status": "CANDIDATE"
+      },
+      "output": "B04-P11.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P11-v1",
+      "sha256": "c78f519bfe13d4bb8805a33980ad729b038f24503bed2759c51dc702ca19a462",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P11-v1/P11-v1-B01-layer.png"
+      },
+      "state": "P11",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 2519,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "beard": {
+          "path": "B04-P12-beard-derived.png",
+          "sha256": "c20e4cdf368096bc706519a4a0192ce68bfa6f6135497fbe57ca2cf20e347a38"
+        },
+        "mustache": {
+          "path": "B04-P12-mustache-derived.png",
+          "sha256": "aaa00856fcce250f48f6acce228c153dadf8ca7e9e788fd33bd328ec327cc7c9"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B04",
+      "mouthRepair": {
+        "changedAlphaPixels": 70,
+        "path": "B04-opacity-candidate.png",
+        "sha256": "082ccc1296fe860527aab7ada4d493dab476288c1e0f6b9f0be81b9abc6c419b",
+        "status": "CANDIDATE"
+      },
+      "output": "B04-P12.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P12-v1",
+      "sha256": "3c6c421b423099f82c1e7dc294b8db9b92f59155c64dcaa747dd8d0003ed787e",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P02/P02-layer.png",
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P07-v2/P07-v2-B01-layer.png"
+      },
+      "state": "P12",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 6262,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "beard": {
+          "path": "B04-P13-beard-derived.png",
+          "sha256": "d8c0f7e1f74ce13c43c6565f7142a1263d5fa68caac4f7b5aeb5b7882b72f7ed"
+        },
+        "mustache": {
+          "path": "B04-P13-mustache-derived.png",
+          "sha256": "e7e9cde7aa482c3c4c7a8488091efaa28e9802a2a92f9abb8e4aa223884f4b5c"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B04",
+      "mouthRepair": {
+        "changedAlphaPixels": 70,
+        "path": "B04-opacity-candidate.png",
+        "sha256": "082ccc1296fe860527aab7ada4d493dab476288c1e0f6b9f0be81b9abc6c419b",
+        "status": "CANDIDATE"
+      },
+      "output": "B04-P13.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P13-v1",
+      "sha256": "78f57fdad88a71e0a243719ab3b4badca9074733748db1fdbfee353d6366be97",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P03-v2/P03-v2-layer.png",
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P08-v2/P08-v2-B01-layer.png"
+      },
+      "state": "P13",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 0,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B05",
+      "mouthRepair": null,
+      "output": "B05-shaved.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "56451cd8c968c03d643c10680f9008e7d37f75b26a0a65637f808e8a322f48a4",
+      "state": "shaved",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 2752,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B05",
+      "mouthRepair": null,
+      "output": "B05-P01.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "55841fcd69bf5e3f6a8b02d69e2b3c0dba2671c3d67037201e9f0c32eab1aa61",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P01-python/P01-layer.png"
+      },
+      "state": "P01",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 2163,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B05",
+      "mouthRepair": null,
+      "output": "B05-P02.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "0907202e2c57798ad888bc4de523b5106c12195bf62023dad80a7ca5c4f59b34",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P02/P02-layer.png"
+      },
+      "state": "P02",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 5893,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B05",
+      "mouthRepair": null,
+      "output": "B05-P03.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "ef4edd064e16003b850da811276b966c1d3052d6d7fbea45790332cbce007c75",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P03-v2/P03-v2-layer.png"
+      },
+      "state": "P03",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 11097,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B05",
+      "mouthRepair": null,
+      "output": "B05-P04.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "20f3d4c6c05b2af3726e765771527baa20f9dea3dc9e28f912fd045e972174fe",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P04/P04-layer.png"
+      },
+      "state": "P04",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 13460,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B05",
+      "mouthRepair": null,
+      "output": "B05-P05.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "f31d10b4eb44c53dc3ecc0685f666a40c605d894901f951112a88c235abb92b8",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P05/P05-layer.png"
+      },
+      "state": "P05",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 307,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "mustache": {
+          "path": "B05-P06-mustache-derived.png",
+          "sha256": "3dd7307b1de34b803ff6214f3097d49d67a04799800e8b15e5833614a8017449"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B05",
+      "mouthRepair": null,
+      "output": "B05-P06.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P06-v2",
+      "sha256": "872b7054cf4ca67849c6bd82dd18db1bc80dbfa9f4aa223fa660c019a29d2d96",
+      "slotPaths": {
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P06-v2/P06-B01-layer.png"
+      },
+      "state": "P06",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 673,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "mustache": {
+          "path": "B05-P07-mustache-derived.png",
+          "sha256": "6045bac74e4147cc9f2130e1c6a28573f8acd45ebc63d5bb91e1c7a7fbaf4db2"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B05",
+      "mouthRepair": null,
+      "output": "B05-P07.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P07-v2",
+      "sha256": "107b83308d0c4317ccff20399a9c27c6993f3a037bdbdab84c10bdaef6bdd759",
+      "slotPaths": {
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P07-v2/P07-v2-B01-layer.png"
+      },
+      "state": "P07",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 1229,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "mustache": {
+          "path": "B05-P08-mustache-derived.png",
+          "sha256": "21b9b9c0034a77280399f5e3082354402495ff0ae450b2c9597a9512852c971c"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B05",
+      "mouthRepair": null,
+      "output": "B05-P08.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P08-v2",
+      "sha256": "c5d310d2e6316b2c423f01d0f446244682d0c40926181032f9cd76c019e4606f",
+      "slotPaths": {
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P08-v2/P08-v2-B01-layer.png"
+      },
+      "state": "P08",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 637,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "sideburns": {
+          "path": "B05-P09-sideburns-derived.png",
+          "sha256": "c1b6138fdb4910c97ab40dca86a940a9c37b632171e5bf34cc437ed838caaf79"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B05",
+      "mouthRepair": null,
+      "output": "B05-P09.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P09-v1",
+      "sha256": "346c29ec31cd492d3ce6c28e5e5e091017b6b13c269eba3be47e8b29ed17225c",
+      "slotPaths": {
+        "sideburns": "assets/portraits/species/human/male/parts/facial-hair/candidates/P09-v1/P09-v1-B01-layer.png"
+      },
+      "state": "P09",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 2378,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "sideburns": {
+          "path": "B05-P10-sideburns-derived.png",
+          "sha256": "3cae75f0b82b66655ca262e5e7277198e13ffaa018eb76a1ff0bdd52eecac8a3"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B05",
+      "mouthRepair": null,
+      "output": "B05-P10.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P10-v6",
+      "sha256": "65f9239ab205c19b257e81e5602fef8d85b4287d1833ac88e49b458f1c0a3aeb",
+      "slotPaths": {
+        "sideburns": "assets/portraits/species/human/male/parts/facial-hair/candidates/P10-v6/P10-v6-B01-layer.png"
+      },
+      "state": "P10",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 1427,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "beard": {
+          "path": "B05-P11-beard-derived.png",
+          "sha256": "5f66b8828e9cdafbb0da0f1f66db1e4c711377c52cbf433e398e90a11de4679c"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B05",
+      "mouthRepair": null,
+      "output": "B05-P11.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P11-v1",
+      "sha256": "a62be7f8b52e95505a4a98ead63392cfb376ef588b38e23b7c5e608dc11b52cc",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P11-v1/P11-v1-B01-layer.png"
+      },
+      "state": "P11",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 2836,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "beard": {
+          "path": "B05-P12-beard-derived.png",
+          "sha256": "c20e4cdf368096bc706519a4a0192ce68bfa6f6135497fbe57ca2cf20e347a38"
+        },
+        "mustache": {
+          "path": "B05-P12-mustache-derived.png",
+          "sha256": "6045bac74e4147cc9f2130e1c6a28573f8acd45ebc63d5bb91e1c7a7fbaf4db2"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B05",
+      "mouthRepair": null,
+      "output": "B05-P12.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P12-v1",
+      "sha256": "6cca1213bb8032c3ba4aac521b1c53c1e5d57bf5cb033e4effcea04b50746740",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P02/P02-layer.png",
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P07-v2/P07-v2-B01-layer.png"
+      },
+      "state": "P12",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 7116,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "beard": {
+          "path": "B05-P13-beard-derived.png",
+          "sha256": "2c2b84ec8a4355b603653ac8dab1546a8178d7347a43e0214ea832ad24d817ec"
+        },
+        "mustache": {
+          "path": "B05-P13-mustache-derived.png",
+          "sha256": "21b9b9c0034a77280399f5e3082354402495ff0ae450b2c9597a9512852c971c"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B05",
+      "mouthRepair": null,
+      "output": "B05-P13.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P13-v1",
+      "sha256": "c6e8d8d5b59d44e51347214ce54aff6bf93d10a32dec375a1abe58eac1e238ea",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P03-v2/P03-v2-layer.png",
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P08-v2/P08-v2-B01-layer.png"
+      },
+      "state": "P13",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 0,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B06",
+      "mouthRepair": null,
+      "output": "B06-shaved.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "d372c34a672b02c98827065a4f1191e369617b20a741434764b00656a1c44048",
+      "state": "shaved",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 2754,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B06",
+      "mouthRepair": null,
+      "output": "B06-P01.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "18f9b13abc1a10e31fd5e91da3a187da53a846e846231b3ed10028d106cef4a7",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P01-python/P01-layer.png"
+      },
+      "state": "P01",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 2163,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B06",
+      "mouthRepair": null,
+      "output": "B06-P02.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "28e69898888732bb0f0b92a32b4f99db156dee881299edb2ba4697d18578ccea",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P02/P02-layer.png"
+      },
+      "state": "P02",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 5893,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B06",
+      "mouthRepair": null,
+      "output": "B06-P03.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "668a01a61bd26ea97ede425299ccf93c21539a691891ec2a865f6f7b2e5cdf29",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P03-v2/P03-v2-layer.png"
+      },
+      "state": "P03",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 11100,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B06",
+      "mouthRepair": null,
+      "output": "B06-P04.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "ddc55fec33debe0459d391e69bc34a633ad36609e520a4240de714f8541bfce4",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P04/P04-layer.png"
+      },
+      "state": "P04",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 13474,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B06",
+      "mouthRepair": null,
+      "output": "B06-P05.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "18769e54714e281ee3b1c273d7f29a38e1708cdd22b892c837899a364ffe5c7e",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P05/P05-layer.png"
+      },
+      "state": "P05",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 310,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "mustache": {
+          "path": "B06-P06-mustache-derived.png",
+          "sha256": "3dd7307b1de34b803ff6214f3097d49d67a04799800e8b15e5833614a8017449"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B06",
+      "mouthRepair": null,
+      "output": "B06-P06.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P06-v2",
+      "sha256": "d8b68580b85e96b3fa0f31dcf312904612c069c87f3e8c99e73efe93793e40e4",
+      "slotPaths": {
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P06-v2/P06-B01-layer.png"
+      },
+      "state": "P06",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 694,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "mustache": {
+          "path": "B06-P07-mustache-derived.png",
+          "sha256": "6045bac74e4147cc9f2130e1c6a28573f8acd45ebc63d5bb91e1c7a7fbaf4db2"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B06",
+      "mouthRepair": null,
+      "output": "B06-P07.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P07-v2",
+      "sha256": "05b5991245172b99c38bfd678246894e541abc5ad7b46a07c9cc34fdd31630c1",
+      "slotPaths": {
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P07-v2/P07-v2-B01-layer.png"
+      },
+      "state": "P07",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 1235,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "mustache": {
+          "path": "B06-P08-mustache-derived.png",
+          "sha256": "21b9b9c0034a77280399f5e3082354402495ff0ae450b2c9597a9512852c971c"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B06",
+      "mouthRepair": null,
+      "output": "B06-P08.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P08-v2",
+      "sha256": "3083f0f1c7bb31c37b1fdcdd44e8ac97ac8d3bd7815f80f8a875d987a2e9fb17",
+      "slotPaths": {
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P08-v2/P08-v2-B01-layer.png"
+      },
+      "state": "P08",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 637,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "sideburns": {
+          "path": "B06-P09-sideburns-derived.png",
+          "sha256": "c1b6138fdb4910c97ab40dca86a940a9c37b632171e5bf34cc437ed838caaf79"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B06",
+      "mouthRepair": null,
+      "output": "B06-P09.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P09-v1",
+      "sha256": "50362cc699adf99827d1774999bc661422406f243bb11f64d4a7d5e5b54471b9",
+      "slotPaths": {
+        "sideburns": "assets/portraits/species/human/male/parts/facial-hair/candidates/P09-v1/P09-v1-B01-layer.png"
+      },
+      "state": "P09",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 2378,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "sideburns": {
+          "path": "B06-P10-sideburns-derived.png",
+          "sha256": "3cae75f0b82b66655ca262e5e7277198e13ffaa018eb76a1ff0bdd52eecac8a3"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B06",
+      "mouthRepair": null,
+      "output": "B06-P10.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P10-v6",
+      "sha256": "7a7c58173f5a9b5418a5a39b00bf3edea6b2a44674d6c6ec141f270dabb80498",
+      "slotPaths": {
+        "sideburns": "assets/portraits/species/human/male/parts/facial-hair/candidates/P10-v6/P10-v6-B01-layer.png"
+      },
+      "state": "P10",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 1429,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "beard": {
+          "path": "B06-P11-beard-derived.png",
+          "sha256": "5f66b8828e9cdafbb0da0f1f66db1e4c711377c52cbf433e398e90a11de4679c"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B06",
+      "mouthRepair": null,
+      "output": "B06-P11.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P11-v1",
+      "sha256": "66214e40b076808d325d1f707cd0cce2ac48bbba8da44a42f9a380f4243332b1",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P11-v1/P11-v1-B01-layer.png"
+      },
+      "state": "P11",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 2857,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "beard": {
+          "path": "B06-P12-beard-derived.png",
+          "sha256": "c20e4cdf368096bc706519a4a0192ce68bfa6f6135497fbe57ca2cf20e347a38"
+        },
+        "mustache": {
+          "path": "B06-P12-mustache-derived.png",
+          "sha256": "6045bac74e4147cc9f2130e1c6a28573f8acd45ebc63d5bb91e1c7a7fbaf4db2"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B06",
+      "mouthRepair": null,
+      "output": "B06-P12.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P12-v1",
+      "sha256": "a83c70ac0846fe194aa59a47be5c54acc5dae84408e0001d06956973b63f975a",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P02/P02-layer.png",
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P07-v2/P07-v2-B01-layer.png"
+      },
+      "state": "P12",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 7123,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "beard": {
+          "path": "B06-P13-beard-derived.png",
+          "sha256": "2c2b84ec8a4355b603653ac8dab1546a8178d7347a43e0214ea832ad24d817ec"
+        },
+        "mustache": {
+          "path": "B06-P13-mustache-derived.png",
+          "sha256": "21b9b9c0034a77280399f5e3082354402495ff0ae450b2c9597a9512852c971c"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B06",
+      "mouthRepair": null,
+      "output": "B06-P13.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P13-v1",
+      "sha256": "6c0e3eb95ac097ec5de8177cad7f79604bbd6fdd94e83bda7cbd545a6c736a25",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P03-v2/P03-v2-layer.png",
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P08-v2/P08-v2-B01-layer.png"
+      },
+      "state": "P13",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 0,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B07",
+      "mouth": "B07",
+      "mouthRepair": {
+        "changedAlphaPixels": 1089,
+        "path": "B07-opacity-candidate.png",
+        "sha256": "5ad5214f64dcbc7ec834adb86a4f27fd55184fc3fd35df826218120ab7efea64",
+        "status": "CANDIDATE"
+      },
+      "output": "B07-shaved.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "ba56b32fc9bce4f3dd98354644513c000683211d6e1e4fc03e36e5ebb67da2f0",
+      "state": "shaved",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 2618,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B07",
+      "mouth": "B07",
+      "mouthRepair": {
+        "changedAlphaPixels": 1089,
+        "path": "B07-opacity-candidate.png",
+        "sha256": "5ad5214f64dcbc7ec834adb86a4f27fd55184fc3fd35df826218120ab7efea64",
+        "status": "CANDIDATE"
+      },
+      "output": "B07-P01.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "71f54d5c0417d4e41a5bc76502ae260564ed3ace916f85700c2155a9e73fbea7",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P01-python/P01-layer.png"
+      },
+      "state": "P01",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 2109,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B07",
+      "mouth": "B07",
+      "mouthRepair": {
+        "changedAlphaPixels": 1089,
+        "path": "B07-opacity-candidate.png",
+        "sha256": "5ad5214f64dcbc7ec834adb86a4f27fd55184fc3fd35df826218120ab7efea64",
+        "status": "CANDIDATE"
+      },
+      "output": "B07-P02.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "cb830521e5da175871d905212716ddcba3457f00fd543dc29042e5f5f21f92d1",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P02/P02-layer.png"
+      },
+      "state": "P02",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 5832,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B07",
+      "mouth": "B07",
+      "mouthRepair": {
+        "changedAlphaPixels": 1089,
+        "path": "B07-opacity-candidate.png",
+        "sha256": "5ad5214f64dcbc7ec834adb86a4f27fd55184fc3fd35df826218120ab7efea64",
+        "status": "CANDIDATE"
+      },
+      "output": "B07-P03.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "45173e9a1bb2bc9c60eb6949c82129cb015d1d08b46183b91732fe873c048435",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P03-v2/P03-v2-layer.png"
+      },
+      "state": "P03",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 10956,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B07",
+      "mouth": "B07",
+      "mouthRepair": {
+        "changedAlphaPixels": 1089,
+        "path": "B07-opacity-candidate.png",
+        "sha256": "5ad5214f64dcbc7ec834adb86a4f27fd55184fc3fd35df826218120ab7efea64",
+        "status": "CANDIDATE"
+      },
+      "output": "B07-P04.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "f0991f7df8714ab7f88eb411cda824d6a920a7582f9cfbf18c1b760deb0f9e72",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P04/P04-layer.png"
+      },
+      "state": "P04",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 12836,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B07",
+      "mouth": "B07",
+      "mouthRepair": {
+        "changedAlphaPixels": 1089,
+        "path": "B07-opacity-candidate.png",
+        "sha256": "5ad5214f64dcbc7ec834adb86a4f27fd55184fc3fd35df826218120ab7efea64",
+        "status": "CANDIDATE"
+      },
+      "output": "B07-P05.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "e3c032bf75def4e69174fe5d3e6fc58137702463d5308cf8cf59a10824bcbf1a",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P05/P05-layer.png"
+      },
+      "state": "P05",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 72,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B07",
+      "mouth": "B07",
+      "mouthRepair": {
+        "changedAlphaPixels": 1089,
+        "path": "B07-opacity-candidate.png",
+        "sha256": "5ad5214f64dcbc7ec834adb86a4f27fd55184fc3fd35df826218120ab7efea64",
+        "status": "CANDIDATE"
+      },
+      "output": "B07-P06.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P06-v2",
+      "sha256": "b2479a376d7f34b3dcd931a3b9ee0967a7fe2dcbcdd9a1df595978a2c8cb3d4d",
+      "slotPaths": {
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P06-v2/P06-B07-layer.png"
+      },
+      "state": "P06",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 123,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B07",
+      "mouth": "B07",
+      "mouthRepair": {
+        "changedAlphaPixels": 1089,
+        "path": "B07-opacity-candidate.png",
+        "sha256": "5ad5214f64dcbc7ec834adb86a4f27fd55184fc3fd35df826218120ab7efea64",
+        "status": "CANDIDATE"
+      },
+      "output": "B07-P07.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P07-v2",
+      "sha256": "46093c286355bc02925472b4ba3ca3e3ba03a552bf5b6cc98a95ffe72f71dc42",
+      "slotPaths": {
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P07-v2/P07-v2-B07-layer.png"
+      },
+      "state": "P07",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 496,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B07",
+      "mouth": "B07",
+      "mouthRepair": {
+        "changedAlphaPixels": 1089,
+        "path": "B07-opacity-candidate.png",
+        "sha256": "5ad5214f64dcbc7ec834adb86a4f27fd55184fc3fd35df826218120ab7efea64",
+        "status": "CANDIDATE"
+      },
+      "output": "B07-P08.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P08-v2",
+      "sha256": "36794249f482d06fede588c56a39c9b93575f8e9ff0e1e85de41b6c7851c4ede",
+      "slotPaths": {
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P08-v2/P08-v2-B07-layer.png"
+      },
+      "state": "P08",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 653,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B07",
+      "mouth": "B07",
+      "mouthRepair": {
+        "changedAlphaPixels": 1089,
+        "path": "B07-opacity-candidate.png",
+        "sha256": "5ad5214f64dcbc7ec834adb86a4f27fd55184fc3fd35df826218120ab7efea64",
+        "status": "CANDIDATE"
+      },
+      "output": "B07-P09.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P09-v1",
+      "sha256": "68e94ff8c69fbc903c0c0585ad4e32e5639ba441e4c707093b5df7a05d342bed",
+      "slotPaths": {
+        "sideburns": "assets/portraits/species/human/male/parts/facial-hair/candidates/P09-v1/P09-v1-B07-layer.png"
+      },
+      "state": "P09",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 2251,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B07",
+      "mouth": "B07",
+      "mouthRepair": {
+        "changedAlphaPixels": 1089,
+        "path": "B07-opacity-candidate.png",
+        "sha256": "5ad5214f64dcbc7ec834adb86a4f27fd55184fc3fd35df826218120ab7efea64",
+        "status": "CANDIDATE"
+      },
+      "output": "B07-P10.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P10-v6",
+      "sha256": "fe8653406915872c791fd7d2f9f005e5f1089025876f754411328d721b5d3f57",
+      "slotPaths": {
+        "sideburns": "assets/portraits/species/human/male/parts/facial-hair/candidates/P10-v6/P10-v6-B07-layer.png"
+      },
+      "state": "P10",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 1240,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B07",
+      "mouth": "B07",
+      "mouthRepair": {
+        "changedAlphaPixels": 1089,
+        "path": "B07-opacity-candidate.png",
+        "sha256": "5ad5214f64dcbc7ec834adb86a4f27fd55184fc3fd35df826218120ab7efea64",
+        "status": "CANDIDATE"
+      },
+      "output": "B07-P11.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P11-v1",
+      "sha256": "c9a205ef1a7265860b28c35cfb6f088e1f493419c657cfd9ec57a97c5f08d471",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P11-v1/P11-v1-B07-layer.png"
+      },
+      "state": "P11",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 2232,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B07",
+      "mouth": "B07",
+      "mouthRepair": {
+        "changedAlphaPixels": 1089,
+        "path": "B07-opacity-candidate.png",
+        "sha256": "5ad5214f64dcbc7ec834adb86a4f27fd55184fc3fd35df826218120ab7efea64",
+        "status": "CANDIDATE"
+      },
+      "output": "B07-P12.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P12-v1",
+      "sha256": "6c1c35ccb6ed28a9861c48afc32b2fe085ae813d6f102e073504cc65732b955b",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P02/P02-layer.png",
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P07-v2/P07-v2-B07-layer.png"
+      },
+      "state": "P12",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 6328,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B07",
+      "mouth": "B07",
+      "mouthRepair": {
+        "changedAlphaPixels": 1089,
+        "path": "B07-opacity-candidate.png",
+        "sha256": "5ad5214f64dcbc7ec834adb86a4f27fd55184fc3fd35df826218120ab7efea64",
+        "status": "CANDIDATE"
+      },
+      "output": "B07-P13.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P13-v1",
+      "sha256": "88fa15dcddcbbc060a976209e8d48547e34ea1da02074e916c7654009000af9e",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P03-v2/P03-v2-layer.png",
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P08-v2/P08-v2-B07-layer.png"
+      },
+      "state": "P13",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 0,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B08",
+      "mouthRepair": {
+        "changedAlphaPixels": 428,
+        "path": "B08-opacity-candidate.png",
+        "sha256": "f89ad6155b367744e060693ea5e22c34ae6e0399af545e59827fdd618ba0c62f",
+        "status": "CANDIDATE"
+      },
+      "output": "B08-shaved.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "23ff1795070c522167a0b7250839bc4cc0247c67864fa7f05f4156bb632f2609",
+      "state": "shaved",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 2740,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B08",
+      "mouthRepair": {
+        "changedAlphaPixels": 428,
+        "path": "B08-opacity-candidate.png",
+        "sha256": "f89ad6155b367744e060693ea5e22c34ae6e0399af545e59827fdd618ba0c62f",
+        "status": "CANDIDATE"
+      },
+      "output": "B08-P01.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "e8369787b28a9464e0cbe5ecbdcec31387d4a5ec9704508a75ff2a95c0bb404f",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P01-python/P01-layer.png"
+      },
+      "state": "P01",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 2157,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B08",
+      "mouthRepair": {
+        "changedAlphaPixels": 428,
+        "path": "B08-opacity-candidate.png",
+        "sha256": "f89ad6155b367744e060693ea5e22c34ae6e0399af545e59827fdd618ba0c62f",
+        "status": "CANDIDATE"
+      },
+      "output": "B08-P02.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "f3a2f962acc6c5c28a2af481eec199fdc8def54e5a56ea46cc41cea638ed0b48",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P02/P02-layer.png"
+      },
+      "state": "P02",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 5892,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B08",
+      "mouthRepair": {
+        "changedAlphaPixels": 428,
+        "path": "B08-opacity-candidate.png",
+        "sha256": "f89ad6155b367744e060693ea5e22c34ae6e0399af545e59827fdd618ba0c62f",
+        "status": "CANDIDATE"
+      },
+      "output": "B08-P03.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "4fb1e53f21f9e082bbbdf4edb3a837851c81e043abc4d21ee7510e40f6ff8bba",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P03-v2/P03-v2-layer.png"
+      },
+      "state": "P03",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 11076,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B08",
+      "mouthRepair": {
+        "changedAlphaPixels": 428,
+        "path": "B08-opacity-candidate.png",
+        "sha256": "f89ad6155b367744e060693ea5e22c34ae6e0399af545e59827fdd618ba0c62f",
+        "status": "CANDIDATE"
+      },
+      "output": "B08-P04.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "96fee8f2430c0f44adf3ef119a5c8f19c7632a2fdb52d7065ea4f14cc27d764b",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P04/P04-layer.png"
+      },
+      "state": "P04",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 13077,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B08",
+      "mouthRepair": {
+        "changedAlphaPixels": 428,
+        "path": "B08-opacity-candidate.png",
+        "sha256": "f89ad6155b367744e060693ea5e22c34ae6e0399af545e59827fdd618ba0c62f",
+        "status": "CANDIDATE"
+      },
+      "output": "B08-P05.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "7c855e45f0f4a65d1d056d94cf55f2f29f50a54ae534fd4dad747113ddab580e",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P05/P05-layer.png"
+      },
+      "state": "P05",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 294,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "mustache": {
+          "path": "B08-P06-mustache-derived.png",
+          "sha256": "876fd32cccc9c081bbc74e90f37d8f37948363edff83151078dff79c8081b514"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B08",
+      "mouthRepair": {
+        "changedAlphaPixels": 428,
+        "path": "B08-opacity-candidate.png",
+        "sha256": "f89ad6155b367744e060693ea5e22c34ae6e0399af545e59827fdd618ba0c62f",
+        "status": "CANDIDATE"
+      },
+      "output": "B08-P06.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P06-v2",
+      "sha256": "80423e1619a18fdfaa3091c64b5d35af260a6a6ad4f6ea7889362a51e999aa9e",
+      "slotPaths": {
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P06-v2/P06-B01-layer.png"
+      },
+      "state": "P06",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 666,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "mustache": {
+          "path": "B08-P07-mustache-derived.png",
+          "sha256": "6045bac74e4147cc9f2130e1c6a28573f8acd45ebc63d5bb91e1c7a7fbaf4db2"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B08",
+      "mouthRepair": {
+        "changedAlphaPixels": 428,
+        "path": "B08-opacity-candidate.png",
+        "sha256": "f89ad6155b367744e060693ea5e22c34ae6e0399af545e59827fdd618ba0c62f",
+        "status": "CANDIDATE"
+      },
+      "output": "B08-P07.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P07-v2",
+      "sha256": "84991363cc20951ceb6fe675233ce791be287b6941dbed21d1670107779ce46a",
+      "slotPaths": {
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P07-v2/P07-v2-B01-layer.png"
+      },
+      "state": "P07",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 1066,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "mustache": {
+          "path": "B08-P08-mustache-derived.png",
+          "sha256": "f2ff68afc5aa28b1834cdbee2d039e4a2b8698f0c640306ac7cbbdaba37a5560"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B08",
+      "mouthRepair": {
+        "changedAlphaPixels": 428,
+        "path": "B08-opacity-candidate.png",
+        "sha256": "f89ad6155b367744e060693ea5e22c34ae6e0399af545e59827fdd618ba0c62f",
+        "status": "CANDIDATE"
+      },
+      "output": "B08-P08.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P08-v2",
+      "sha256": "9e629a79dd196dfa901d659af7875bc95f75f97cde1c815686885e15a4e8648a",
+      "slotPaths": {
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P08-v2/P08-v2-B01-layer.png"
+      },
+      "state": "P08",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 637,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "sideburns": {
+          "path": "B08-P09-sideburns-derived.png",
+          "sha256": "c1b6138fdb4910c97ab40dca86a940a9c37b632171e5bf34cc437ed838caaf79"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B08",
+      "mouthRepair": {
+        "changedAlphaPixels": 428,
+        "path": "B08-opacity-candidate.png",
+        "sha256": "f89ad6155b367744e060693ea5e22c34ae6e0399af545e59827fdd618ba0c62f",
+        "status": "CANDIDATE"
+      },
+      "output": "B08-P09.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P09-v1",
+      "sha256": "9ab210459b0f6bffbda600990a8d2038c51d7655b9b5c52199f8cfebdfec4b91",
+      "slotPaths": {
+        "sideburns": "assets/portraits/species/human/male/parts/facial-hair/candidates/P09-v1/P09-v1-B01-layer.png"
+      },
+      "state": "P09",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 2378,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "sideburns": {
+          "path": "B08-P10-sideburns-derived.png",
+          "sha256": "3cae75f0b82b66655ca262e5e7277198e13ffaa018eb76a1ff0bdd52eecac8a3"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B08",
+      "mouthRepair": {
+        "changedAlphaPixels": 428,
+        "path": "B08-opacity-candidate.png",
+        "sha256": "f89ad6155b367744e060693ea5e22c34ae6e0399af545e59827fdd618ba0c62f",
+        "status": "CANDIDATE"
+      },
+      "output": "B08-P10.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P10-v6",
+      "sha256": "af86951c631bfe1f8d86034158bc094756a13acaaa9fb01a557c9bc80e700478",
+      "slotPaths": {
+        "sideburns": "assets/portraits/species/human/male/parts/facial-hair/candidates/P10-v6/P10-v6-B01-layer.png"
+      },
+      "state": "P10",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 1410,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "beard": {
+          "path": "B08-P11-beard-derived.png",
+          "sha256": "5f66b8828e9cdafbb0da0f1f66db1e4c711377c52cbf433e398e90a11de4679c"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B08",
+      "mouthRepair": {
+        "changedAlphaPixels": 428,
+        "path": "B08-opacity-candidate.png",
+        "sha256": "f89ad6155b367744e060693ea5e22c34ae6e0399af545e59827fdd618ba0c62f",
+        "status": "CANDIDATE"
+      },
+      "output": "B08-P11.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P11-v1",
+      "sha256": "548c1c7a2c974456471997026a2005a2efe0f053aadeecd7830956b324815335",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P11-v1/P11-v1-B01-layer.png"
+      },
+      "state": "P11",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 2823,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "beard": {
+          "path": "B08-P12-beard-derived.png",
+          "sha256": "c20e4cdf368096bc706519a4a0192ce68bfa6f6135497fbe57ca2cf20e347a38"
+        },
+        "mustache": {
+          "path": "B08-P12-mustache-derived.png",
+          "sha256": "6045bac74e4147cc9f2130e1c6a28573f8acd45ebc63d5bb91e1c7a7fbaf4db2"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B08",
+      "mouthRepair": {
+        "changedAlphaPixels": 428,
+        "path": "B08-opacity-candidate.png",
+        "sha256": "f89ad6155b367744e060693ea5e22c34ae6e0399af545e59827fdd618ba0c62f",
+        "status": "CANDIDATE"
+      },
+      "output": "B08-P12.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P12-v1",
+      "sha256": "b437011b199fe294eebcd7e4bbf2f6ff99b31406748afef7e0b7ad9230829242",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P02/P02-layer.png",
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P07-v2/P07-v2-B01-layer.png"
+      },
+      "state": "P12",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 6952,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "beard": {
+          "path": "B08-P13-beard-derived.png",
+          "sha256": "2c2b84ec8a4355b603653ac8dab1546a8178d7347a43e0214ea832ad24d817ec"
+        },
+        "mustache": {
+          "path": "B08-P13-mustache-derived.png",
+          "sha256": "f2ff68afc5aa28b1834cdbee2d039e4a2b8698f0c640306ac7cbbdaba37a5560"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B08",
+      "mouthRepair": {
+        "changedAlphaPixels": 428,
+        "path": "B08-opacity-candidate.png",
+        "sha256": "f89ad6155b367744e060693ea5e22c34ae6e0399af545e59827fdd618ba0c62f",
+        "status": "CANDIDATE"
+      },
+      "output": "B08-P13.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P13-v1",
+      "sha256": "447ee0c32216d0fb869d5c071fc806f3da4485da0ff306e0c290247f90a8a762",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P03-v2/P03-v2-layer.png",
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P08-v2/P08-v2-B01-layer.png"
+      },
+      "state": "P13",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 0,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B09",
+      "mouthRepair": null,
+      "output": "B09-shaved.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "e9a4d4bbd2243295c0152eaf9e60652954fe4921a7d2ae7fa7d8cd252268f7ee",
+      "state": "shaved",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 2752,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B09",
+      "mouthRepair": null,
+      "output": "B09-P01.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "6b79b69c3dd13eccf47b167160d7628f5bd888998b53c61a4cc7aa339fe79940",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P01-python/P01-layer.png"
+      },
+      "state": "P01",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 2163,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B09",
+      "mouthRepair": null,
+      "output": "B09-P02.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "000766c084cfc42d52e13b67996111055f9ebd7cbf001078b8e08c1cf6e53edd",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P02/P02-layer.png"
+      },
+      "state": "P02",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 5893,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B09",
+      "mouthRepair": null,
+      "output": "B09-P03.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "7a6fc79e641d61b9715ea2dde2b72da49fcd572ff17d5e80c481e8135d556592",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P03-v2/P03-v2-layer.png"
+      },
+      "state": "P03",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 11097,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B09",
+      "mouthRepair": null,
+      "output": "B09-P04.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "e6a641e85d2e0b65d5742045f807ce988747629e32d9b6f650c05441c2aa90ec",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P04/P04-layer.png"
+      },
+      "state": "P04",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 13470,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "mouth": "B09",
+      "mouthRepair": null,
+      "output": "B09-P05.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "f752c4448beffb52331d5bad49a4db183a53e7845559a2d45975e7daa6eedb6f",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P05/P05-layer.png"
+      },
+      "state": "P05",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 311,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "mustache": {
+          "path": "B09-P06-mustache-derived.png",
+          "sha256": "3dd7307b1de34b803ff6214f3097d49d67a04799800e8b15e5833614a8017449"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B09",
+      "mouthRepair": null,
+      "output": "B09-P06.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P06-v2",
+      "sha256": "62e4a743117fb4a21bd67fe990f79352cafdf640f2faff13cc6febf09043c8f5",
+      "slotPaths": {
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P06-v2/P06-B01-layer.png"
+      },
+      "state": "P06",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 686,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "mustache": {
+          "path": "B09-P07-mustache-derived.png",
+          "sha256": "6045bac74e4147cc9f2130e1c6a28573f8acd45ebc63d5bb91e1c7a7fbaf4db2"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B09",
+      "mouthRepair": null,
+      "output": "B09-P07.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P07-v2",
+      "sha256": "ee78388062db2ae72e10409dcd0eebcdc36765ad4e72b4e0c98f7e2a766638e8",
+      "slotPaths": {
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P07-v2/P07-v2-B01-layer.png"
+      },
+      "state": "P07",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 1232,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "mustache": {
+          "path": "B09-P08-mustache-derived.png",
+          "sha256": "21b9b9c0034a77280399f5e3082354402495ff0ae450b2c9597a9512852c971c"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B09",
+      "mouthRepair": null,
+      "output": "B09-P08.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P08-v2",
+      "sha256": "daee4783aeb4bdb08f0ee6d4c7bfefde6be5b22c4f3dd94836b99ab9822e9aba",
+      "slotPaths": {
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P08-v2/P08-v2-B01-layer.png"
+      },
+      "state": "P08",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 637,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "sideburns": {
+          "path": "B09-P09-sideburns-derived.png",
+          "sha256": "c1b6138fdb4910c97ab40dca86a940a9c37b632171e5bf34cc437ed838caaf79"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B09",
+      "mouthRepair": null,
+      "output": "B09-P09.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P09-v1",
+      "sha256": "d359bf3d9d11c409b6f8ce874df08f43e5df50535bf9f1358cf742848bcf8183",
+      "slotPaths": {
+        "sideburns": "assets/portraits/species/human/male/parts/facial-hair/candidates/P09-v1/P09-v1-B01-layer.png"
+      },
+      "state": "P09",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 2378,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "sideburns": {
+          "path": "B09-P10-sideburns-derived.png",
+          "sha256": "3cae75f0b82b66655ca262e5e7277198e13ffaa018eb76a1ff0bdd52eecac8a3"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B09",
+      "mouthRepair": null,
+      "output": "B09-P10.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P10-v6",
+      "sha256": "8320d3b59d0227b189f3b76f455089465aac63c1424b45b0356653dbaa4a6a02",
+      "slotPaths": {
+        "sideburns": "assets/portraits/species/human/male/parts/facial-hair/candidates/P10-v6/P10-v6-B01-layer.png"
+      },
+      "state": "P10",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 1429,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "beard": {
+          "path": "B09-P11-beard-derived.png",
+          "sha256": "5f66b8828e9cdafbb0da0f1f66db1e4c711377c52cbf433e398e90a11de4679c"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B09",
+      "mouthRepair": null,
+      "output": "B09-P11.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P11-v1",
+      "sha256": "5eaedba5c16530c0992fa5037f12ccec250b46a1f2d004fc263e003d22777ca0",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P11-v1/P11-v1-B01-layer.png"
+      },
+      "state": "P11",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 2849,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "beard": {
+          "path": "B09-P12-beard-derived.png",
+          "sha256": "c20e4cdf368096bc706519a4a0192ce68bfa6f6135497fbe57ca2cf20e347a38"
+        },
+        "mustache": {
+          "path": "B09-P12-mustache-derived.png",
+          "sha256": "6045bac74e4147cc9f2130e1c6a28573f8acd45ebc63d5bb91e1c7a7fbaf4db2"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B09",
+      "mouthRepair": null,
+      "output": "B09-P12.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P12-v1",
+      "sha256": "dc0f6c51aabe669da638b9d59e041bbebb9c7058511ee0dd23af6d45edf391ca",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P02/P02-layer.png",
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P07-v2/P07-v2-B01-layer.png"
+      },
+      "state": "P12",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 7119,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B01",
+      "derivedSlots": {
+        "beard": {
+          "path": "B09-P13-beard-derived.png",
+          "sha256": "2c2b84ec8a4355b603653ac8dab1546a8178d7347a43e0214ea832ad24d817ec"
+        },
+        "mustache": {
+          "path": "B09-P13-mustache-derived.png",
+          "sha256": "21b9b9c0034a77280399f5e3082354402495ff0ae450b2c9597a9512852c971c"
+        }
+      },
+      "donorMouth": "B01",
+      "mouth": "B09",
+      "mouthRepair": null,
+      "output": "B09-P13.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P13-v1",
+      "sha256": "aa4c0c7961eaa764606b255276fe42b9e54132bfcf2107658960f73521b2b635",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P03-v2/P03-v2-layer.png",
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P08-v2/P08-v2-B01-layer.png"
+      },
+      "state": "P13",
+      "status": "PASS",
+      "variantStatus": "EXPLORATORY_DERIVED"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 0,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B10",
+      "mouth": "B10",
+      "mouthRepair": {
+        "changedAlphaPixels": 530,
+        "path": "B10-opacity-candidate.png",
+        "sha256": "717987bedc2dc27e82d6606250775e6ad72f73d8c71be63732ac74e1cdaa5447",
+        "status": "CANDIDATE"
+      },
+      "output": "B10-shaved.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "dedb6421b725c1906c3084f82860784fe5879f21c21883d36602626aa211be44",
+      "state": "shaved",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 2741,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B10",
+      "mouth": "B10",
+      "mouthRepair": {
+        "changedAlphaPixels": 530,
+        "path": "B10-opacity-candidate.png",
+        "sha256": "717987bedc2dc27e82d6606250775e6ad72f73d8c71be63732ac74e1cdaa5447",
+        "status": "CANDIDATE"
+      },
+      "output": "B10-P01.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "3bd8350b2614bcc734a0e080dbf6593235ab3888264aaebd9d57105d388dd685",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P01-python/P01-layer.png"
+      },
+      "state": "P01",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 2157,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B10",
+      "mouth": "B10",
+      "mouthRepair": {
+        "changedAlphaPixels": 530,
+        "path": "B10-opacity-candidate.png",
+        "sha256": "717987bedc2dc27e82d6606250775e6ad72f73d8c71be63732ac74e1cdaa5447",
+        "status": "CANDIDATE"
+      },
+      "output": "B10-P02.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "5f1a7fe06f30ade2fb72d4310e713ca24ad5174ce021076a7d6e9859e7391954",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P02/P02-layer.png"
+      },
+      "state": "P02",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 5892,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B10",
+      "mouth": "B10",
+      "mouthRepair": {
+        "changedAlphaPixels": 530,
+        "path": "B10-opacity-candidate.png",
+        "sha256": "717987bedc2dc27e82d6606250775e6ad72f73d8c71be63732ac74e1cdaa5447",
+        "status": "CANDIDATE"
+      },
+      "output": "B10-P03.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "780bea3b8bbf573b6645f6ba8b30d14994e95768c3d399f611f872d90ec341fb",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P03-v2/P03-v2-layer.png"
+      },
+      "state": "P03",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 11076,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B10",
+      "mouth": "B10",
+      "mouthRepair": {
+        "changedAlphaPixels": 530,
+        "path": "B10-opacity-candidate.png",
+        "sha256": "717987bedc2dc27e82d6606250775e6ad72f73d8c71be63732ac74e1cdaa5447",
+        "status": "CANDIDATE"
+      },
+      "output": "B10-P04.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "1091ee7000b66293d4d39232ea3dbbe70e52108a634e8c873f9f8e67e685398c",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P04/P04-layer.png"
+      },
+      "state": "P04",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 12964,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B10",
+      "mouth": "B10",
+      "mouthRepair": {
+        "changedAlphaPixels": 530,
+        "path": "B10-opacity-candidate.png",
+        "sha256": "717987bedc2dc27e82d6606250775e6ad72f73d8c71be63732ac74e1cdaa5447",
+        "status": "CANDIDATE"
+      },
+      "output": "B10-P05.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "sha256": "4249f3ccbac80d9825daba8fa524fb0f7cd1f0b469fa58aadafd8250e727ae8f",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P05/P05-layer.png"
+      },
+      "state": "P05",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 303,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B10",
+      "mouth": "B10",
+      "mouthRepair": {
+        "changedAlphaPixels": 530,
+        "path": "B10-opacity-candidate.png",
+        "sha256": "717987bedc2dc27e82d6606250775e6ad72f73d8c71be63732ac74e1cdaa5447",
+        "status": "CANDIDATE"
+      },
+      "output": "B10-P06.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P06-v2",
+      "sha256": "5909a011708104decba7caa2ef885f1be4a0335d9aad3c78d4c7d5e2b6199347",
+      "slotPaths": {
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P06-v2/P06-B10-layer.png"
+      },
+      "state": "P06",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 772,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B10",
+      "mouth": "B10",
+      "mouthRepair": {
+        "changedAlphaPixels": 530,
+        "path": "B10-opacity-candidate.png",
+        "sha256": "717987bedc2dc27e82d6606250775e6ad72f73d8c71be63732ac74e1cdaa5447",
+        "status": "CANDIDATE"
+      },
+      "output": "B10-P07.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P07-v2",
+      "sha256": "304630e03b5d34fdcfe4d0e6fd44c31bbfce79c2e71ef3f98e82fe26625c900b",
+      "slotPaths": {
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P07-v2/P07-v2-B10-layer.png"
+      },
+      "state": "P07",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 1063,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B10",
+      "mouth": "B10",
+      "mouthRepair": {
+        "changedAlphaPixels": 530,
+        "path": "B10-opacity-candidate.png",
+        "sha256": "717987bedc2dc27e82d6606250775e6ad72f73d8c71be63732ac74e1cdaa5447",
+        "status": "CANDIDATE"
+      },
+      "output": "B10-P08.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P08-v2",
+      "sha256": "f39e452c2ed5c7534cf3ae02840322ec18f1654a600171cd47c0305d6d26fb83",
+      "slotPaths": {
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P08-v2/P08-v2-B10-layer.png"
+      },
+      "state": "P08",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 655,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B10",
+      "mouth": "B10",
+      "mouthRepair": {
+        "changedAlphaPixels": 530,
+        "path": "B10-opacity-candidate.png",
+        "sha256": "717987bedc2dc27e82d6606250775e6ad72f73d8c71be63732ac74e1cdaa5447",
+        "status": "CANDIDATE"
+      },
+      "output": "B10-P09.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P09-v1",
+      "sha256": "807bac593fc44f2c4b307a06e1b69d78a5b8d07186d53487392cbf585a34a8df",
+      "slotPaths": {
+        "sideburns": "assets/portraits/species/human/male/parts/facial-hair/candidates/P09-v1/P09-v1-B10-layer.png"
+      },
+      "state": "P09",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 2251,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B10",
+      "mouth": "B10",
+      "mouthRepair": {
+        "changedAlphaPixels": 530,
+        "path": "B10-opacity-candidate.png",
+        "sha256": "717987bedc2dc27e82d6606250775e6ad72f73d8c71be63732ac74e1cdaa5447",
+        "status": "CANDIDATE"
+      },
+      "output": "B10-P10.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P10-v6",
+      "sha256": "b8bde25d7943c2cf31b7cdc3121ee4b243c1d05d8c16ebcc4aa5f767c1bda843",
+      "slotPaths": {
+        "sideburns": "assets/portraits/species/human/male/parts/facial-hair/candidates/P10-v6/P10-v6-B10-layer.png"
+      },
+      "state": "P10",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 1404,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B10",
+      "mouth": "B10",
+      "mouthRepair": {
+        "changedAlphaPixels": 530,
+        "path": "B10-opacity-candidate.png",
+        "sha256": "717987bedc2dc27e82d6606250775e6ad72f73d8c71be63732ac74e1cdaa5447",
+        "status": "CANDIDATE"
+      },
+      "output": "B10-P11.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P11-v1",
+      "sha256": "41a53dbd0860aaaeb4a4d76723e229800e86e5d04dd1fad06a1a5b853ad8ba80",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P11-v1/P11-v1-B10-layer.png"
+      },
+      "state": "P11",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 2929,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B10",
+      "mouth": "B10",
+      "mouthRepair": {
+        "changedAlphaPixels": 530,
+        "path": "B10-opacity-candidate.png",
+        "sha256": "717987bedc2dc27e82d6606250775e6ad72f73d8c71be63732ac74e1cdaa5447",
+        "status": "CANDIDATE"
+      },
+      "output": "B10-P12.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P12-v1",
+      "sha256": "3539aa3c8f6a3fb17eb9986a20ab19af8eb02f68bfb9fb96f368857f09953e4f",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P02/P02-layer.png",
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P07-v2/P07-v2-B10-layer.png"
+      },
+      "state": "P12",
+      "status": "PASS"
+    },
+    {
+      "artisticStatus": "PENDING_HUMAN",
+      "changedPixels": 6951,
+      "compatibilityStatus": "BLOCKED",
+      "contextFace": "B10",
+      "mouth": "B10",
+      "mouthRepair": {
+        "changedAlphaPixels": 530,
+        "path": "B10-opacity-candidate.png",
+        "sha256": "717987bedc2dc27e82d6606250775e6ad72f73d8c71be63732ac74e1cdaa5447",
+        "status": "CANDIDATE"
+      },
+      "output": "B10-P13.png",
+      "outsideChanged": 0,
+      "protectedChanged": 0,
+      "revision": "P13-v1",
+      "sha256": "1aed36ecab8ff5c2a5d0b0b50bd0c2a187f25a52f1fe79b290f402a981c51602",
+      "slotPaths": {
+        "beard": "assets/portraits/species/human/male/parts/facial-hair/candidates/P03-v2/P03-v2-layer.png",
+        "mustache": "assets/portraits/species/human/male/parts/facial-hair/candidates/P08-v2/P08-v2-B10-layer.png"
+      },
+      "state": "P13",
+      "status": "PASS"
+    }
+  ],
+  "compatibilityStatus": "BLOCKED",
+  "counts": {
+    "BLOCKED": 0,
+    "FAIL": 0,
+    "NOT_RUN": 0,
+    "PASS": 140
+  },
+  "inputHashes": {
+    "assets/portraits/species/human/male/base/human-male-base-original.png": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844",
+    "assets/portraits/species/human/male/masks/facial-hair/candidates/P02/P02-color-mask.png": "856d2dc51bd85fba63a5cf047c9c731925497640a38784c3a135db8b40695f50",
+    "assets/portraits/species/human/male/masks/facial-hair/candidates/P03-v2/P03-v2-color-mask.png": "b953d499465e29b120ab239a5eaa3ae489ced601614f6b98d04cc004eda17c6b",
+    "assets/portraits/species/human/male/masks/facial-hair/candidates/P06-v2/P06-B01-color-mask.png": "70efe6aeb64c9d7b4e8ab7e86257d3e1accec954f449b0c8c9bbbe988a60b9df",
+    "assets/portraits/species/human/male/masks/facial-hair/candidates/P06-v2/P06-B03-color-mask.png": "ecb4050efe61fa8bd34fa4fe93360e1bb17f5412e7c516fa01008a9736ee5fff",
+    "assets/portraits/species/human/male/masks/facial-hair/candidates/P06-v2/P06-B07-color-mask.png": "39e4bffdac75da825f6a4ffcf4bb87fba7ab2b01cdbf2e1032a1651f84d0372d",
+    "assets/portraits/species/human/male/masks/facial-hair/candidates/P06-v2/P06-B10-color-mask.png": "b4bdf0b21d793110a0593937f952955de3b8344ab0aeb25d92eb92f1348e3dcd",
+    "assets/portraits/species/human/male/masks/facial-hair/candidates/P07-v2/P07-v2-B01-color-mask.png": "a74fd301945eaaf677094a0a6d149dd8811ab28f1d9f09b3f24c1462f8458496",
+    "assets/portraits/species/human/male/masks/facial-hair/candidates/P07-v2/P07-v2-B03-color-mask.png": "b69d29e205c1a87c5907427aafae08cacc45de295e02b692b29738f749df7e09",
+    "assets/portraits/species/human/male/masks/facial-hair/candidates/P07-v2/P07-v2-B07-color-mask.png": "a4fe9b523fcfc9a7fca932a0e2fdf8761659d6a2f8a82bfb7a841372f0db02b2",
+    "assets/portraits/species/human/male/masks/facial-hair/candidates/P07-v2/P07-v2-B10-color-mask.png": "144294c1e46534bce5cd8766f6f5c9b0796262f7d2b0b7be308c3cf5c539b8a7",
+    "assets/portraits/species/human/male/masks/facial-hair/candidates/P08-v2/P08-v2-B01-color-mask.png": "f2db886d708e1d42bdf713b4649a5a6baa9792e45f6881286ac876f2ad565bd3",
+    "assets/portraits/species/human/male/masks/facial-hair/candidates/P08-v2/P08-v2-B03-color-mask.png": "00f79a15a9eed6613449dd947fafc6bcfd467577948779a835632daa88fc4f99",
+    "assets/portraits/species/human/male/masks/facial-hair/candidates/P08-v2/P08-v2-B07-color-mask.png": "baed1acc10693d3c44bd1a658c0464caa71d3a7224e916294761a6e36350de66",
+    "assets/portraits/species/human/male/masks/facial-hair/candidates/P08-v2/P08-v2-B10-color-mask.png": "a95f609074f41df33a5329d23edddb3ba5c648729d39d1ee3d51c9b9324bf3d8",
+    "assets/portraits/species/human/male/masks/facial-hair/candidates/P09-v1/P09-v1-B01-color-mask.png": "9246fd5eef7278d22199ca4f1a9dcb0abb180bd66e4e96989552f808353f0033",
+    "assets/portraits/species/human/male/masks/facial-hair/candidates/P09-v1/P09-v1-B03-color-mask.png": "9246fd5eef7278d22199ca4f1a9dcb0abb180bd66e4e96989552f808353f0033",
+    "assets/portraits/species/human/male/masks/facial-hair/candidates/P09-v1/P09-v1-B07-color-mask.png": "9246fd5eef7278d22199ca4f1a9dcb0abb180bd66e4e96989552f808353f0033",
+    "assets/portraits/species/human/male/masks/facial-hair/candidates/P09-v1/P09-v1-B10-color-mask.png": "9246fd5eef7278d22199ca4f1a9dcb0abb180bd66e4e96989552f808353f0033",
+    "assets/portraits/species/human/male/masks/facial-hair/candidates/P10-v6/P10-v6-B01-color-mask.png": "9c86257725a381a944b1a075223433dd2d67e679f01aadab68bde71ad2e8e92f",
+    "assets/portraits/species/human/male/masks/facial-hair/candidates/P10-v6/P10-v6-B03-color-mask.png": "9c86257725a381a944b1a075223433dd2d67e679f01aadab68bde71ad2e8e92f",
+    "assets/portraits/species/human/male/masks/facial-hair/candidates/P10-v6/P10-v6-B07-color-mask.png": "c302feebe9f0d6b9eca1e53d33abd69bb6e11e18d6c5b441f265f803511817da",
+    "assets/portraits/species/human/male/masks/facial-hair/candidates/P10-v6/P10-v6-B10-color-mask.png": "c302feebe9f0d6b9eca1e53d33abd69bb6e11e18d6c5b441f265f803511817da",
+    "assets/portraits/species/human/male/masks/facial-hair/candidates/P11-v1/P11-v1-B01-color-mask.png": "bad8a0a6d5e404ccc40822c770a9c07a1e59f25ef2f21cee86d3043a01e383af",
+    "assets/portraits/species/human/male/masks/facial-hair/candidates/P11-v1/P11-v1-B03-color-mask.png": "bad8a0a6d5e404ccc40822c770a9c07a1e59f25ef2f21cee86d3043a01e383af",
+    "assets/portraits/species/human/male/masks/facial-hair/candidates/P11-v1/P11-v1-B07-color-mask.png": "bad8a0a6d5e404ccc40822c770a9c07a1e59f25ef2f21cee86d3043a01e383af",
+    "assets/portraits/species/human/male/masks/facial-hair/candidates/P11-v1/P11-v1-B10-color-mask.png": "bad8a0a6d5e404ccc40822c770a9c07a1e59f25ef2f21cee86d3043a01e383af",
+    "assets/portraits/species/human/male/masks/mouths/candidates/corrections/B07-v2-clearance.png": "b4aa39d4b0a31ebb43c0805930e4ab5e715a339e98e158d8c6793d9d8e164bcd",
+    "assets/portraits/species/human/male/masks/mouths/candidates/corrections/B07-v2-essential.png": "34d9620725d84e5ac186330dd3da46df1b9da4a64e5deed86ff64e302eb1d6ad",
+    "assets/portraits/species/human/male/masks/mouths/candidates/corrections/B07-v2-opening.png": "2e1daafb7cbe1675517de326275283086a40242f7623caaaebb71339b3ce9baf",
+    "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B01-clearance.png": "bcc38696653c323aaf80e01024e712eed8a946273ce9039a51ff9c0152263b0e",
+    "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B01-essential.png": "07ef21c4c56714c26f14ff51b17a8e09a33268cfe4a738f270f15266e526673a",
+    "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B01-opening.png": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6",
+    "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B02-clearance.png": "f574cf51c160cde079689a9fc4770ba6d096b231e9df4d84641b4167dc6a4c67",
+    "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B02-essential.png": "f158ad7d7e58ad12c00efaef6353863ff173eb4fc10e9382bd0f9e61a9428be7",
+    "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B02-opening.png": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6",
+    "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B03-clearance.png": "b9d0508642e1ee61b342209e9e7840e86a5678090f8c181889e28fe740473ca4",
+    "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B03-essential.png": "48f1aa2f61da99b845c1013f488ef8e9c36df890c8a89ebbd41dd1fae7963b25",
+    "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B03-opening.png": "dbc02a24db970706752551589d53f4f23b602a1bcaee408a3f49ec667622b331",
+    "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B04-clearance.png": "2ebd16c31ac3f61424774a13ddb0dccde0a4ac9ae40d089c081ec08847a532f8",
+    "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B04-essential.png": "395d3551f51227355e828808ab87efd5660a9340261f1e59dc295782022ad576",
+    "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B04-opening.png": "0727893a731b101a0033abe23c067f5fb15cfe940cee127f8b9ec6d081443b3d",
+    "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B05-clearance.png": "2719a43b24ae947872e7215e5732564bd5dd555a87040eaf78249d66caed745f",
+    "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B05-essential.png": "bbb7aa8081bcb836ffc87e521f151d5630a1f10c102e1e076400f0bcfb58d5ba",
+    "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B05-opening.png": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6",
+    "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B06-clearance.png": "3da9847f1ddef6f738bccbaf1e8b385cb600d20941fee12b20d69ed80b5044a3",
+    "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B06-essential.png": "aa90d41987bb8b0e2a0424a757bec24e55e503b87468040810f674c84a032ba0",
+    "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B06-opening.png": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6",
+    "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B08-clearance.png": "90ada6dbdb4038d0889116af13b6b6ee18c9c3feb3546638a89733b76f6a8722",
+    "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B08-essential.png": "1f5b445c9a0641f6d231f02fa2063ec46c9fb86465a3e7dc45ae6f54d1b196d2",
+    "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B08-opening.png": "78cd35e0c48cce0b82b8e06f6ecaad5d4ef13022a94163fa0d0807ff1cbbf2da",
+    "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B09-clearance.png": "6e5b0def244fdd8a5458d3fa81d3257a8241bdf2ddc63aa3564e800bcd75d2dd",
+    "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B09-essential.png": "af2d1f86e8bf75d97281461574d371643ab8731b4191c99dbcfe74f17c9c97aa",
+    "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B09-opening.png": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6",
+    "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B10-clearance.png": "03f9fbc6a3cda443ed8ab3b2971232667f371004cd4283bcb9c2cca47813d35b",
+    "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B10-essential.png": "706f8d171edc8e85a2a3ade2adbc6a396a65b2c897cd1bfea7c9a5f514fb6121",
+    "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B10-opening.png": "053ed530d2b2f42e56fb2f7dc577b32608f8f176930eaeb807f11b8dfb89b31f",
+    "assets/portraits/species/human/male/masks/noses/candidates/lot1-v3/N01-protection.png": "9865fd3f3542514712af94e4aaa0de0fe7205227c2b40bf24c533b001b46ab82",
+    "assets/portraits/species/human/male/masks/noses/candidates/lot1-v3/N05-protection.png": "ca9d4ebd621e106ff6a7c3f31e681cdf8ab6b291540fa2b6c5d3de0b1fe65844",
+    "assets/portraits/species/human/male/masks/noses/candidates/lot1-v3/N09-protection.png": "f02df5f05dba40db2c002097751ffb2b529f8fca05740606538f33ec57ea0707",
+    "assets/portraits/species/human/male/masks/noses/candidates/lot1-v3/N10-protection.png": "08f5f25334f21821b0b2ab44d14b968a58a95bcbbd019b01b669a4632a03b4f6",
+    "assets/portraits/species/human/male/parts/eyebrows/S01-layer.png": "af4a539564b2f6fed1deb8b2fd4c7da9613eab8e41e08d723984aaf4add58f0c",
+    "assets/portraits/species/human/male/parts/eyebrows/S03-layer.png": "b92c1cc924c3037ca7a327817300cf41096a4b30279b40639d1665e20bfcf371",
+    "assets/portraits/species/human/male/parts/eyebrows/S06-layer.png": "3125c4f91f6027a6ba49d01d10d18d9d1ab296c824f0cc0fecffece9c6c38d53",
+    "assets/portraits/species/human/male/parts/eyebrows/S08-layer.png": "2076e2a38d46fb4bb4e25bb0c89b9e4c2ea937909aede6d941ad92a2cb20288f",
+    "assets/portraits/species/human/male/parts/eyes/E01-layer.png": "94203294a39ce4f2d1bbfea6d99afb9e5d1d18b87dec34c78c9e3f047a0a5439",
+    "assets/portraits/species/human/male/parts/eyes/E03-layer.png": "db9cc0b2c036f9c2f86b95f1fc1436231eecbc94f03303d03907c6fa379a63e7",
+    "assets/portraits/species/human/male/parts/eyes/E04-layer.png": "7e67451eacfe45ef427286632a43a76331cf0f385c67eac8be45d10052869aba",
+    "assets/portraits/species/human/male/parts/eyes/E06-layer.png": "9d02a90182f2afaca82bf91040c0e1240b251c2030ee122fe555ca7d6c0f9b8f",
+    "assets/portraits/species/human/male/parts/facial-hair/candidates/P01-python/P01-layer.png": "2024917c024b785431b7e475782bb1886a88efa0aac28ca835de4ad16b0fcb2d",
+    "assets/portraits/species/human/male/parts/facial-hair/candidates/P02/P02-layer.png": "c20e4cdf368096bc706519a4a0192ce68bfa6f6135497fbe57ca2cf20e347a38",
+    "assets/portraits/species/human/male/parts/facial-hair/candidates/P03-v2/P03-v2-layer.png": "2c2b84ec8a4355b603653ac8dab1546a8178d7347a43e0214ea832ad24d817ec",
+    "assets/portraits/species/human/male/parts/facial-hair/candidates/P04/P04-layer.png": "127155e594f61f78571ee9451b62c55fec8fd0b8dfa89352baea2f6b1d01ffd4",
+    "assets/portraits/species/human/male/parts/facial-hair/candidates/P05/P05-layer.png": "e23263cdb792448b852102a889d1a946b7c30efc0c0a6f2262832c0ab0e877fe",
+    "assets/portraits/species/human/male/parts/facial-hair/candidates/P06-v2/P06-B01-layer.png": "3dd7307b1de34b803ff6214f3097d49d67a04799800e8b15e5833614a8017449",
+    "assets/portraits/species/human/male/parts/facial-hair/candidates/P06-v2/P06-B03-layer.png": "640605bef6d1590e28f36cb92ea4e6a74cf09b4039b656fe7afea173b953b56b",
+    "assets/portraits/species/human/male/parts/facial-hair/candidates/P06-v2/P06-B07-layer.png": "7831f361225cbea3f7d6a2ac55627de7ea34de861ffe0cd32814b2a76089c9ac",
+    "assets/portraits/species/human/male/parts/facial-hair/candidates/P06-v2/P06-B10-layer.png": "db9164fc401bc32104443ac3b1e72aa88411f764112db17305588e8e4eeae706",
+    "assets/portraits/species/human/male/parts/facial-hair/candidates/P07-v2/P07-v2-B01-layer.png": "1b9617dacc3d98fabcafc41a9ea6c9711a53fd2e93a94874a38250eb9f1bd405",
+    "assets/portraits/species/human/male/parts/facial-hair/candidates/P07-v2/P07-v2-B03-layer.png": "4dd744e4e0e7d1d09f2bd5e1274eb1821da01afc571bb40ddf95875970412e17",
+    "assets/portraits/species/human/male/parts/facial-hair/candidates/P07-v2/P07-v2-B07-layer.png": "fbf8b66586cfa1228fabafaccacdec7d076322111e53379dc2138da7f80dd908",
+    "assets/portraits/species/human/male/parts/facial-hair/candidates/P07-v2/P07-v2-B10-layer.png": "3b5d265f7cd689394ecf2111806b5858e361259426e97d8bc76db4f326b4c117",
+    "assets/portraits/species/human/male/parts/facial-hair/candidates/P08-v2/P08-v2-B01-layer.png": "a8c35adee563b14177eee8db2359374453260ea58722fb44ac17ab3cd11f19ed",
+    "assets/portraits/species/human/male/parts/facial-hair/candidates/P08-v2/P08-v2-B03-layer.png": "2aa2a4bdb6764cff1fa99ee593cd6b592e7a08a74dd6ec4c4dcdb50bbe6bc277",
+    "assets/portraits/species/human/male/parts/facial-hair/candidates/P08-v2/P08-v2-B07-layer.png": "5fa1a2c6797bdcdfea753b818b4ec0e07d5f4867675db09ce2328d048e13636d",
+    "assets/portraits/species/human/male/parts/facial-hair/candidates/P08-v2/P08-v2-B10-layer.png": "cb2a7ae67d7ed4a47c6957be0517a9f5468b6ae26e5ad49c87451a348de737f8",
+    "assets/portraits/species/human/male/parts/facial-hair/candidates/P09-v1/P09-v1-B01-layer.png": "c1b6138fdb4910c97ab40dca86a940a9c37b632171e5bf34cc437ed838caaf79",
+    "assets/portraits/species/human/male/parts/facial-hair/candidates/P09-v1/P09-v1-B03-layer.png": "c1b6138fdb4910c97ab40dca86a940a9c37b632171e5bf34cc437ed838caaf79",
+    "assets/portraits/species/human/male/parts/facial-hair/candidates/P09-v1/P09-v1-B07-layer.png": "c1b6138fdb4910c97ab40dca86a940a9c37b632171e5bf34cc437ed838caaf79",
+    "assets/portraits/species/human/male/parts/facial-hair/candidates/P09-v1/P09-v1-B10-layer.png": "c1b6138fdb4910c97ab40dca86a940a9c37b632171e5bf34cc437ed838caaf79",
+    "assets/portraits/species/human/male/parts/facial-hair/candidates/P10-v6/P10-v6-B01-layer.png": "3cae75f0b82b66655ca262e5e7277198e13ffaa018eb76a1ff0bdd52eecac8a3",
+    "assets/portraits/species/human/male/parts/facial-hair/candidates/P10-v6/P10-v6-B03-layer.png": "3cae75f0b82b66655ca262e5e7277198e13ffaa018eb76a1ff0bdd52eecac8a3",
+    "assets/portraits/species/human/male/parts/facial-hair/candidates/P10-v6/P10-v6-B07-layer.png": "b41b6d7fbafc4f1fc2a170ce31548cc9440dbe961dc3f3ff88c097438c00b63a",
+    "assets/portraits/species/human/male/parts/facial-hair/candidates/P10-v6/P10-v6-B10-layer.png": "b41b6d7fbafc4f1fc2a170ce31548cc9440dbe961dc3f3ff88c097438c00b63a",
+    "assets/portraits/species/human/male/parts/facial-hair/candidates/P11-v1/P11-v1-B01-layer.png": "5f66b8828e9cdafbb0da0f1f66db1e4c711377c52cbf433e398e90a11de4679c",
+    "assets/portraits/species/human/male/parts/facial-hair/candidates/P11-v1/P11-v1-B03-layer.png": "5f66b8828e9cdafbb0da0f1f66db1e4c711377c52cbf433e398e90a11de4679c",
+    "assets/portraits/species/human/male/parts/facial-hair/candidates/P11-v1/P11-v1-B07-layer.png": "5f66b8828e9cdafbb0da0f1f66db1e4c711377c52cbf433e398e90a11de4679c",
+    "assets/portraits/species/human/male/parts/facial-hair/candidates/P11-v1/P11-v1-B10-layer.png": "5f66b8828e9cdafbb0da0f1f66db1e4c711377c52cbf433e398e90a11de4679c",
+    "assets/portraits/species/human/male/parts/hair/C02-layer.png": "dc1c301563c7cb1de3e2622bcada40f0cf4be1c5988d049cf81a5d5b69b0d2df",
+    "assets/portraits/species/human/male/parts/hair/C07-v4-layer.png": "38ddf203a76f1e7d9b88ba549369cfbd9f2da9674f6dbc7ec9fe1f40ad781e48",
+    "assets/portraits/species/human/male/parts/hair/C11-layer.png": "3a0c1f2b42fd25b8c17b6c3b2899edc317cfb9a0fc741f736a00333d8d377fdd",
+    "assets/portraits/species/human/male/parts/hair/C12-v6-layer.png": "915146c406043d1b6249b23580755d4a2bd26e5d0999c47ba305aa87455d14b5",
+    "assets/portraits/species/human/male/parts/mouths/B01-layer.png": "7f5eac45c4d7542f300788fcaa086a298b7f0fed705996541147cb4bfd9d574f",
+    "assets/portraits/species/human/male/parts/mouths/B02-layer.png": "ccb8207bb2313cff0752526986f5b775e02780a0405072b01140024326aab377",
+    "assets/portraits/species/human/male/parts/mouths/B03-layer.png": "f12b4c63d60fe5310d3d8c43e6b85a0d82861dea176eb3d69626511a71eba7b8",
+    "assets/portraits/species/human/male/parts/mouths/B04-layer.png": "abae53aa5b26767e1e8987213157fc6023eeca95ad25561a8d0a341842724bfa",
+    "assets/portraits/species/human/male/parts/mouths/B05-layer.png": "c234c4041f04d5f8d5b9050318b4a8efc57991a606ced4c22b943767abfe6834",
+    "assets/portraits/species/human/male/parts/mouths/B06-layer.png": "e09f1da2379024a790356fc912fdc413869810d2a953adfd2df6a6d294b70dc8",
+    "assets/portraits/species/human/male/parts/mouths/B08-layer.png": "473e30e031170220a77e839999d8ccf8fbf26572caa55921a66f1f6c12ad1d88",
+    "assets/portraits/species/human/male/parts/mouths/B09-layer.png": "39298f6ce02474c048cb4490d1b1f40b4d57d20ca343a0c080820ec5cfb7f567",
+    "assets/portraits/species/human/male/parts/mouths/B10-layer.png": "660a0d49f22c6c3b27153dd8ba0f816a040ab1956512c1b4af9695ecb4670aa9",
+    "assets/portraits/species/human/male/parts/mouths/candidates/corrections/B07-v2-layer.png": "716c3776f9d379d08d84cbbbc9f04e6221024d267a142a86a0121fd52f406b5a",
+    "assets/portraits/species/human/male/parts/noses/N01-layer.png": "f74cccb5cf97417b48326bf4a390370c31613b004e7485a5b64270d681392891",
+    "assets/portraits/species/human/male/parts/noses/N05-layer.png": "52a2c1d862ddb26c6e85422f7bfc78f3d4e29cd260795fe19b93b5f3d282fb88",
+    "assets/portraits/species/human/male/parts/noses/N09-layer.png": "02c6e9e4b576f5740f65c0cad413283b37794db1ecdf4b8da39761f9ab3a0da2",
+    "assets/portraits/species/human/male/parts/noses/N10-layer.png": "e5c06afb3e11541415214df2768446b5f30962ec4dc356f120266f7e318559a0",
+    "scripts/portraits/pilosity/P12-v1-preset.json": "ad4faab8e1045adc92794e3a21abb47464f8732d216b4a69120224b58169d496",
+    "scripts/portraits/pilosity/P13-v1-preset.json": "2a4855688d393765ce3d868540d7cb6dfc44a959c7a15263e443c69aa1ca7436",
+    "scripts/portraits/production-manifests/P06-v2.json": "af574cd5b538d218d07bd28502e546e65645013e8f4ab516ba37e9e3288f2eb8",
+    "scripts/portraits/production-manifests/P07-v2.json": "0aa042a0218909bd0da8bcd490427fcb33dad06dcbbcccb190241db89d3b91e8",
+    "scripts/portraits/production-manifests/P08-v2.json": "aaf33d17a1bdc63bd49b81ff6024922774eabed06821296866e676689bbc934a",
+    "scripts/portraits/production-manifests/P09-v1.json": "524ef2707f2dac593fa7bab327edb754a2326f1ffe442bc606b6b189c4b62fe7",
+    "scripts/portraits/production-manifests/P10-v6.json": "f7c6bb0008e055d41f39dbe60b69c2374fc96e0ca282a29c02be2ed05e7de833",
+    "scripts/portraits/production-manifests/P11-v1.json": "b9d4ec25752ddf974df575b39b84f4aa49e753a535c2de076a1d94be025c55a1"
+  },
+  "mouthDiagnostics": {
+    "B01": {
+      "nonopaqueEssentialPixels": 0,
+      "nonopaqueMouthPixels": 0,
+      "openingPixels": 0,
+      "outsideEssentialPixels": 0,
+      "resourceHashes": {
+        "clearance": "bcc38696653c323aaf80e01024e712eed8a946273ce9039a51ff9c0152263b0e",
+        "essential": "07ef21c4c56714c26f14ff51b17a8e09a33268cfe4a738f270f15266e526673a",
+        "mouth": "7f5eac45c4d7542f300788fcaa086a298b7f0fed705996541147cb4bfd9d574f",
+        "opening": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6"
+      },
+      "resourcePaths": {
+        "clearance": "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B01-clearance.png",
+        "essential": "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B01-essential.png",
+        "mouth": "assets/portraits/species/human/male/parts/mouths/B01-layer.png",
+        "opening": "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B01-opening.png"
+      }
+    },
+    "B02": {
+      "nonopaqueEssentialPixels": 0,
+      "nonopaqueMouthPixels": 0,
+      "openingPixels": 0,
+      "outsideEssentialPixels": 0,
+      "resourceHashes": {
+        "clearance": "f574cf51c160cde079689a9fc4770ba6d096b231e9df4d84641b4167dc6a4c67",
+        "essential": "f158ad7d7e58ad12c00efaef6353863ff173eb4fc10e9382bd0f9e61a9428be7",
+        "mouth": "ccb8207bb2313cff0752526986f5b775e02780a0405072b01140024326aab377",
+        "opening": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6"
+      },
+      "resourcePaths": {
+        "clearance": "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B02-clearance.png",
+        "essential": "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B02-essential.png",
+        "mouth": "assets/portraits/species/human/male/parts/mouths/B02-layer.png",
+        "opening": "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B02-opening.png"
+      }
+    },
+    "B03": {
+      "nonopaqueEssentialPixels": 0,
+      "nonopaqueMouthPixels": 1046,
+      "openingPixels": 1073,
+      "outsideEssentialPixels": 0,
+      "resourceHashes": {
+        "clearance": "b9d0508642e1ee61b342209e9e7840e86a5678090f8c181889e28fe740473ca4",
+        "essential": "48f1aa2f61da99b845c1013f488ef8e9c36df890c8a89ebbd41dd1fae7963b25",
+        "mouth": "f12b4c63d60fe5310d3d8c43e6b85a0d82861dea176eb3d69626511a71eba7b8",
+        "opening": "dbc02a24db970706752551589d53f4f23b602a1bcaee408a3f49ec667622b331"
+      },
+      "resourcePaths": {
+        "clearance": "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B03-clearance.png",
+        "essential": "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B03-essential.png",
+        "mouth": "assets/portraits/species/human/male/parts/mouths/B03-layer.png",
+        "opening": "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B03-opening.png"
+      }
+    },
+    "B04": {
+      "nonopaqueEssentialPixels": 0,
+      "nonopaqueMouthPixels": 70,
+      "openingPixels": 1227,
+      "outsideEssentialPixels": 0,
+      "resourceHashes": {
+        "clearance": "2ebd16c31ac3f61424774a13ddb0dccde0a4ac9ae40d089c081ec08847a532f8",
+        "essential": "395d3551f51227355e828808ab87efd5660a9340261f1e59dc295782022ad576",
+        "mouth": "abae53aa5b26767e1e8987213157fc6023eeca95ad25561a8d0a341842724bfa",
+        "opening": "0727893a731b101a0033abe23c067f5fb15cfe940cee127f8b9ec6d081443b3d"
+      },
+      "resourcePaths": {
+        "clearance": "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B04-clearance.png",
+        "essential": "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B04-essential.png",
+        "mouth": "assets/portraits/species/human/male/parts/mouths/B04-layer.png",
+        "opening": "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B04-opening.png"
+      }
+    },
+    "B05": {
+      "nonopaqueEssentialPixels": 0,
+      "nonopaqueMouthPixels": 0,
+      "openingPixels": 0,
+      "outsideEssentialPixels": 0,
+      "resourceHashes": {
+        "clearance": "2719a43b24ae947872e7215e5732564bd5dd555a87040eaf78249d66caed745f",
+        "essential": "bbb7aa8081bcb836ffc87e521f151d5630a1f10c102e1e076400f0bcfb58d5ba",
+        "mouth": "c234c4041f04d5f8d5b9050318b4a8efc57991a606ced4c22b943767abfe6834",
+        "opening": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6"
+      },
+      "resourcePaths": {
+        "clearance": "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B05-clearance.png",
+        "essential": "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B05-essential.png",
+        "mouth": "assets/portraits/species/human/male/parts/mouths/B05-layer.png",
+        "opening": "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B05-opening.png"
+      }
+    },
+    "B06": {
+      "nonopaqueEssentialPixels": 0,
+      "nonopaqueMouthPixels": 0,
+      "openingPixels": 0,
+      "outsideEssentialPixels": 0,
+      "resourceHashes": {
+        "clearance": "3da9847f1ddef6f738bccbaf1e8b385cb600d20941fee12b20d69ed80b5044a3",
+        "essential": "aa90d41987bb8b0e2a0424a757bec24e55e503b87468040810f674c84a032ba0",
+        "mouth": "e09f1da2379024a790356fc912fdc413869810d2a953adfd2df6a6d294b70dc8",
+        "opening": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6"
+      },
+      "resourcePaths": {
+        "clearance": "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B06-clearance.png",
+        "essential": "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B06-essential.png",
+        "mouth": "assets/portraits/species/human/male/parts/mouths/B06-layer.png",
+        "opening": "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B06-opening.png"
+      }
+    },
+    "B07": {
+      "nonopaqueEssentialPixels": 0,
+      "nonopaqueMouthPixels": 1089,
+      "openingPixels": 1093,
+      "outsideEssentialPixels": 0,
+      "resourceHashes": {
+        "clearance": "b4aa39d4b0a31ebb43c0805930e4ab5e715a339e98e158d8c6793d9d8e164bcd",
+        "essential": "34d9620725d84e5ac186330dd3da46df1b9da4a64e5deed86ff64e302eb1d6ad",
+        "mouth": "716c3776f9d379d08d84cbbbc9f04e6221024d267a142a86a0121fd52f406b5a",
+        "opening": "2e1daafb7cbe1675517de326275283086a40242f7623caaaebb71339b3ce9baf"
+      },
+      "resourcePaths": {
+        "clearance": "assets/portraits/species/human/male/masks/mouths/candidates/corrections/B07-v2-clearance.png",
+        "essential": "assets/portraits/species/human/male/masks/mouths/candidates/corrections/B07-v2-essential.png",
+        "mouth": "assets/portraits/species/human/male/parts/mouths/candidates/corrections/B07-v2-layer.png",
+        "opening": "assets/portraits/species/human/male/masks/mouths/candidates/corrections/B07-v2-opening.png"
+      }
+    },
+    "B08": {
+      "nonopaqueEssentialPixels": 0,
+      "nonopaqueMouthPixels": 428,
+      "openingPixels": 428,
+      "outsideEssentialPixels": 0,
+      "resourceHashes": {
+        "clearance": "90ada6dbdb4038d0889116af13b6b6ee18c9c3feb3546638a89733b76f6a8722",
+        "essential": "1f5b445c9a0641f6d231f02fa2063ec46c9fb86465a3e7dc45ae6f54d1b196d2",
+        "mouth": "473e30e031170220a77e839999d8ccf8fbf26572caa55921a66f1f6c12ad1d88",
+        "opening": "78cd35e0c48cce0b82b8e06f6ecaad5d4ef13022a94163fa0d0807ff1cbbf2da"
+      },
+      "resourcePaths": {
+        "clearance": "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B08-clearance.png",
+        "essential": "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B08-essential.png",
+        "mouth": "assets/portraits/species/human/male/parts/mouths/B08-layer.png",
+        "opening": "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B08-opening.png"
+      }
+    },
+    "B09": {
+      "nonopaqueEssentialPixels": 0,
+      "nonopaqueMouthPixels": 0,
+      "openingPixels": 0,
+      "outsideEssentialPixels": 0,
+      "resourceHashes": {
+        "clearance": "6e5b0def244fdd8a5458d3fa81d3257a8241bdf2ddc63aa3564e800bcd75d2dd",
+        "essential": "af2d1f86e8bf75d97281461574d371643ab8731b4191c99dbcfe74f17c9c97aa",
+        "mouth": "39298f6ce02474c048cb4490d1b1f40b4d57d20ca343a0c080820ec5cfb7f567",
+        "opening": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6"
+      },
+      "resourcePaths": {
+        "clearance": "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B09-clearance.png",
+        "essential": "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B09-essential.png",
+        "mouth": "assets/portraits/species/human/male/parts/mouths/B09-layer.png",
+        "opening": "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B09-opening.png"
+      }
+    },
+    "B10": {
+      "nonopaqueEssentialPixels": 0,
+      "nonopaqueMouthPixels": 530,
+      "openingPixels": 530,
+      "outsideEssentialPixels": 0,
+      "resourceHashes": {
+        "clearance": "03f9fbc6a3cda443ed8ab3b2971232667f371004cd4283bcb9c2cca47813d35b",
+        "essential": "706f8d171edc8e85a2a3ade2adbc6a396a65b2c897cd1bfea7c9a5f514fb6121",
+        "mouth": "660a0d49f22c6c3b27153dd8ba0f816a040ab1956512c1b4af9695ecb4670aa9",
+        "opening": "053ed530d2b2f42e56fb2f7dc577b32608f8f176930eaeb807f11b8dfb89b31f"
+      },
+      "resourcePaths": {
+        "clearance": "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B10-clearance.png",
+        "essential": "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B10-essential.png",
+        "mouth": "assets/portraits/species/human/male/parts/mouths/B10-layer.png",
+        "opening": "assets/portraits/species/human/male/masks/mouths/candidates/lot1-v3/B10-opening.png"
+      }
+    }
+  },
+  "mouthRepairs": {
+    "B03": {
+      "changedAlphaPixels": 1046,
+      "path": "B03-opacity-candidate.png",
+      "sha256": "ef901048ae5f62363564b4bfa4a0888d6f4f4924b58dbc27edc54df2cf50f480",
+      "status": "CANDIDATE"
+    },
+    "B04": {
+      "changedAlphaPixels": 70,
+      "path": "B04-opacity-candidate.png",
+      "sha256": "082ccc1296fe860527aab7ada4d493dab476288c1e0f6b9f0be81b9abc6c419b",
+      "status": "CANDIDATE"
+    },
+    "B07": {
+      "changedAlphaPixels": 1089,
+      "path": "B07-opacity-candidate.png",
+      "sha256": "5ad5214f64dcbc7ec834adb86a4f27fd55184fc3fd35df826218120ab7efea64",
+      "status": "CANDIDATE"
+    },
+    "B08": {
+      "changedAlphaPixels": 428,
+      "path": "B08-opacity-candidate.png",
+      "sha256": "f89ad6155b367744e060693ea5e22c34ae6e0399af545e59827fdd618ba0c62f",
+      "status": "CANDIDATE"
+    },
+    "B10": {
+      "changedAlphaPixels": 530,
+      "path": "B10-opacity-candidate.png",
+      "sha256": "717987bedc2dc27e82d6606250775e6ad72f73d8c71be63732ac74e1cdaa5447",
+      "status": "CANDIDATE"
+    }
+  },
+  "plannedCases": 140,
+  "scope": "Exploratory V2 real PNG facial hair matrix",
+  "sourceCommit": "7846b75f2742b4fe9d0f992cde1a0583e2d22841"
+}

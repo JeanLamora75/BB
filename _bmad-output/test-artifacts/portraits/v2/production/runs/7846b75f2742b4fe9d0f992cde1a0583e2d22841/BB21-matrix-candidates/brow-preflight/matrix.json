@@ -1,0 +1,2896 @@
+{
+  "adaptationStatus": "BLOCKED",
+  "candidatePass": 110,
+  "cases": [
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E01-S01-adapted-layer.png",
+      "adaptedLayerSha256": "af4a539564b2f6fed1deb8b2fd4c7da9613eab8e41e08d723984aaf4add58f0c",
+      "adaptedPortrait": "E01-S01-adapted.png",
+      "adaptedPortraitSha256": "e1ae15c33af9b33729d3071db49f3b81426a826fc8de874f60fbe3cda7cb2d1e",
+      "brow": "S01",
+      "candidateStatus": "PASS",
+      "gaze": "E01",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E01-S01.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "e1ae15c33af9b33729d3071db49f3b81426a826fc8de874f60fbe3cda7cb2d1e",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E02-S01-adapted-layer.png",
+      "adaptedLayerSha256": "af4a539564b2f6fed1deb8b2fd4c7da9613eab8e41e08d723984aaf4add58f0c",
+      "adaptedPortrait": "E02-S01-adapted.png",
+      "adaptedPortraitSha256": "e634c7c2effa6f4cc813fb637dee0dd17626fa8dd1f811e58817125488954638",
+      "brow": "S01",
+      "candidateStatus": "PASS",
+      "gaze": "E02",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E02-S01.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "e634c7c2effa6f4cc813fb637dee0dd17626fa8dd1f811e58817125488954638",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E03-S01-adapted-layer.png",
+      "adaptedLayerSha256": "af4a539564b2f6fed1deb8b2fd4c7da9613eab8e41e08d723984aaf4add58f0c",
+      "adaptedPortrait": "E03-S01-adapted.png",
+      "adaptedPortraitSha256": "fe531d361319d84dcdb1a67f4f7091c4d4868dea5842d53eaeb1803f47785003",
+      "brow": "S01",
+      "candidateStatus": "PASS",
+      "gaze": "E03",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E03-S01.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "fe531d361319d84dcdb1a67f4f7091c4d4868dea5842d53eaeb1803f47785003",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E04-S01-adapted-layer.png",
+      "adaptedLayerSha256": "af4a539564b2f6fed1deb8b2fd4c7da9613eab8e41e08d723984aaf4add58f0c",
+      "adaptedPortrait": "E04-S01-adapted.png",
+      "adaptedPortraitSha256": "ec6be59be1666f9a54eae9d3b7059f76c06673054a2e041bf0b978284aa6f593",
+      "brow": "S01",
+      "candidateStatus": "PASS",
+      "gaze": "E04",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E04-S01.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "ec6be59be1666f9a54eae9d3b7059f76c06673054a2e041bf0b978284aa6f593",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E05-S01-adapted-layer.png",
+      "adaptedLayerSha256": "af4a539564b2f6fed1deb8b2fd4c7da9613eab8e41e08d723984aaf4add58f0c",
+      "adaptedPortrait": "E05-S01-adapted.png",
+      "adaptedPortraitSha256": "228cd30402f75b4a12e35252b7e3f5b317558d7bbe574ad3ade72fc2ade1ecf5",
+      "brow": "S01",
+      "candidateStatus": "PASS",
+      "gaze": "E05",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E05-S01.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "228cd30402f75b4a12e35252b7e3f5b317558d7bbe574ad3ade72fc2ade1ecf5",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E06-S01-adapted-layer.png",
+      "adaptedLayerSha256": "af4a539564b2f6fed1deb8b2fd4c7da9613eab8e41e08d723984aaf4add58f0c",
+      "adaptedPortrait": "E06-S01-adapted.png",
+      "adaptedPortraitSha256": "49870882b2504cdad9dc9e6f3e1e2ed75d81c05e8bc0a6dc340900f3caac2e11",
+      "brow": "S01",
+      "candidateStatus": "PASS",
+      "gaze": "E06",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E06-S01.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "49870882b2504cdad9dc9e6f3e1e2ed75d81c05e8bc0a6dc340900f3caac2e11",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E07-S01-adapted-layer.png",
+      "adaptedLayerSha256": "8449f94bfaf6e5ecd9aefe9a7856f6399546c7f857f2cb22cd342958b5019293",
+      "adaptedPortrait": "E07-S01-adapted.png",
+      "adaptedPortraitSha256": "9807bde938952271941ea2717ee5442eecb0fb0da04740ff08eb8df9104c26f3",
+      "brow": "S01",
+      "candidateStatus": "PASS",
+      "gaze": "E07",
+      "opaqueEyeOverlapPixels": 2,
+      "output": "E07-S01.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "24d8e624664da34e387e492caf00156de7306aa3a89f288f295725d0655e9495",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -1
+        ]
+      ],
+      "unadaptedStatus": "FAIL"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E08-S01-adapted-layer.png",
+      "adaptedLayerSha256": "af4a539564b2f6fed1deb8b2fd4c7da9613eab8e41e08d723984aaf4add58f0c",
+      "adaptedPortrait": "E08-S01-adapted.png",
+      "adaptedPortraitSha256": "efa170612433823cb45392b2918a5222e2c2cf74cf0ac38f0c556e2d86195926",
+      "brow": "S01",
+      "candidateStatus": "PASS",
+      "gaze": "E08",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E08-S01.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "efa170612433823cb45392b2918a5222e2c2cf74cf0ac38f0c556e2d86195926",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E09-S01-adapted-layer.png",
+      "adaptedLayerSha256": "af4a539564b2f6fed1deb8b2fd4c7da9613eab8e41e08d723984aaf4add58f0c",
+      "adaptedPortrait": "E09-S01-adapted.png",
+      "adaptedPortraitSha256": "3ea5dea8848772873f1039907e0df0ecfc85f3cd0229f910aea2e9a857dacd2c",
+      "brow": "S01",
+      "candidateStatus": "PASS",
+      "gaze": "E09",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E09-S01.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "3ea5dea8848772873f1039907e0df0ecfc85f3cd0229f910aea2e9a857dacd2c",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E10-S01-adapted-layer.png",
+      "adaptedLayerSha256": "af4a539564b2f6fed1deb8b2fd4c7da9613eab8e41e08d723984aaf4add58f0c",
+      "adaptedPortrait": "E10-S01-adapted.png",
+      "adaptedPortraitSha256": "097cef63dd36f1e5be74f6c7e8c74cbd0205fd908aa4ce8b0fcb1a9696710684",
+      "brow": "S01",
+      "candidateStatus": "PASS",
+      "gaze": "E10",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E10-S01.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "097cef63dd36f1e5be74f6c7e8c74cbd0205fd908aa4ce8b0fcb1a9696710684",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E11-S01-adapted-layer.png",
+      "adaptedLayerSha256": "af4a539564b2f6fed1deb8b2fd4c7da9613eab8e41e08d723984aaf4add58f0c",
+      "adaptedPortrait": "E11-S01-adapted.png",
+      "adaptedPortraitSha256": "b92d02e8dd97d8ff346d7b2c1195497c9dc87334044fafd0d6f401e7a2b7953e",
+      "brow": "S01",
+      "candidateStatus": "PASS",
+      "gaze": "E11",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E11-S01.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "b92d02e8dd97d8ff346d7b2c1195497c9dc87334044fafd0d6f401e7a2b7953e",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E01-S02-adapted-layer.png",
+      "adaptedLayerSha256": "0755d4fb2ecfb5a3fbfa4156bab47af6c6476241f894898d66a6758f64ee4dd3",
+      "adaptedPortrait": "E01-S02-adapted.png",
+      "adaptedPortraitSha256": "fc8346ba7cdc9960d0f3c706e00a0b796d7e154b438028ff838ce5b0ea8bb029",
+      "brow": "S02",
+      "candidateStatus": "PASS",
+      "gaze": "E01",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E01-S02.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "fc8346ba7cdc9960d0f3c706e00a0b796d7e154b438028ff838ce5b0ea8bb029",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E02-S02-adapted-layer.png",
+      "adaptedLayerSha256": "0755d4fb2ecfb5a3fbfa4156bab47af6c6476241f894898d66a6758f64ee4dd3",
+      "adaptedPortrait": "E02-S02-adapted.png",
+      "adaptedPortraitSha256": "1c0d262c08139982eab58b6ee9b3f8a1d2f29ac4314e671e7498e4c5cfc84950",
+      "brow": "S02",
+      "candidateStatus": "PASS",
+      "gaze": "E02",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E02-S02.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "1c0d262c08139982eab58b6ee9b3f8a1d2f29ac4314e671e7498e4c5cfc84950",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E03-S02-adapted-layer.png",
+      "adaptedLayerSha256": "0755d4fb2ecfb5a3fbfa4156bab47af6c6476241f894898d66a6758f64ee4dd3",
+      "adaptedPortrait": "E03-S02-adapted.png",
+      "adaptedPortraitSha256": "84ca14be4f459776f91764f572f1eea089ccc1782eeff14d5f889e6c1ecdccb9",
+      "brow": "S02",
+      "candidateStatus": "PASS",
+      "gaze": "E03",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E03-S02.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "84ca14be4f459776f91764f572f1eea089ccc1782eeff14d5f889e6c1ecdccb9",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E04-S02-adapted-layer.png",
+      "adaptedLayerSha256": "0755d4fb2ecfb5a3fbfa4156bab47af6c6476241f894898d66a6758f64ee4dd3",
+      "adaptedPortrait": "E04-S02-adapted.png",
+      "adaptedPortraitSha256": "e1c62950fd30eaa7b0edfc1bfb21d7f3cf9abf306ecfd78cdf21b6d9474cbb53",
+      "brow": "S02",
+      "candidateStatus": "PASS",
+      "gaze": "E04",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E04-S02.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "e1c62950fd30eaa7b0edfc1bfb21d7f3cf9abf306ecfd78cdf21b6d9474cbb53",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E05-S02-adapted-layer.png",
+      "adaptedLayerSha256": "0755d4fb2ecfb5a3fbfa4156bab47af6c6476241f894898d66a6758f64ee4dd3",
+      "adaptedPortrait": "E05-S02-adapted.png",
+      "adaptedPortraitSha256": "b6826981a7eb697897684b4723ef874e653f7e239342ca09f149de62aaf1bce9",
+      "brow": "S02",
+      "candidateStatus": "PASS",
+      "gaze": "E05",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E05-S02.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "b6826981a7eb697897684b4723ef874e653f7e239342ca09f149de62aaf1bce9",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E06-S02-adapted-layer.png",
+      "adaptedLayerSha256": "3bd79e3372d29074c0f4112bd38ab34267f8b09913fadb317b0bf380a391b12e",
+      "adaptedPortrait": "E06-S02-adapted.png",
+      "adaptedPortraitSha256": "ecfcf183bc9a76519832338a2126cd1cf2b1e04c6c86a9ed014f900a5cb22ef0",
+      "brow": "S02",
+      "candidateStatus": "PASS",
+      "gaze": "E06",
+      "opaqueEyeOverlapPixels": 1,
+      "output": "E06-S02.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "01d137b5ad1a407fbde235305ab884fcb21fcde7d164b67572ca248cc4a3662e",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -1
+        ]
+      ],
+      "unadaptedStatus": "FAIL"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E07-S02-adapted-layer.png",
+      "adaptedLayerSha256": "84c0f2dfa5604ef99372122c5165616e0d8da620e90ecd05910d5e6645c341d3",
+      "adaptedPortrait": "E07-S02-adapted.png",
+      "adaptedPortraitSha256": "6345aeca1602138be4384ba7efedc4dfb311302f705e4206b2fe820696095089",
+      "brow": "S02",
+      "candidateStatus": "PASS",
+      "gaze": "E07",
+      "opaqueEyeOverlapPixels": 13,
+      "output": "E07-S02.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "21c49dbc623a039f48bbe3b37c66ce9582d93c87ab0d35da764cb90c0f618c02",
+      "translations": [
+        [
+          0,
+          -3
+        ],
+        [
+          2,
+          -2
+        ]
+      ],
+      "unadaptedStatus": "FAIL"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E08-S02-adapted-layer.png",
+      "adaptedLayerSha256": "6fb744e56d2cf4364dfa3722581b6d98f1427c9e8c2bdf91d25daed432bf260e",
+      "adaptedPortrait": "E08-S02-adapted.png",
+      "adaptedPortraitSha256": "1515f2c304c81bae15fca13ca75eae46429337aeb2f7b5d3863d0a8d0b783ecf",
+      "brow": "S02",
+      "candidateStatus": "PASS",
+      "gaze": "E08",
+      "opaqueEyeOverlapPixels": 10,
+      "output": "E08-S02.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "6094a298770c18a88a0f7df7230b24f21799a9c54a1960852cf4d35f4ab2e445",
+      "translations": [
+        [
+          -2,
+          -2
+        ],
+        [
+          1,
+          -2
+        ]
+      ],
+      "unadaptedStatus": "FAIL"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E09-S02-adapted-layer.png",
+      "adaptedLayerSha256": "0755d4fb2ecfb5a3fbfa4156bab47af6c6476241f894898d66a6758f64ee4dd3",
+      "adaptedPortrait": "E09-S02-adapted.png",
+      "adaptedPortraitSha256": "aebb2b59daea2f83ec0016202cab53f3fce48d4105a3af69fa0edd5f52c5ac8c",
+      "brow": "S02",
+      "candidateStatus": "PASS",
+      "gaze": "E09",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E09-S02.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "aebb2b59daea2f83ec0016202cab53f3fce48d4105a3af69fa0edd5f52c5ac8c",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E10-S02-adapted-layer.png",
+      "adaptedLayerSha256": "4550b5dc63531fa4d37a2f84916b59f98987ee387a6f8d16497790630d94cb36",
+      "adaptedPortrait": "E10-S02-adapted.png",
+      "adaptedPortraitSha256": "21f996b5100a342f80c958ca8cb6dbe3ce43ee1aaec8367d59df3db71b91a8c5",
+      "brow": "S02",
+      "candidateStatus": "PASS",
+      "gaze": "E10",
+      "opaqueEyeOverlapPixels": 5,
+      "output": "E10-S02.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "bd82f197c699708e976ec55e172827df36a82778befe0dcaa69b3d10af9f6168",
+      "translations": [
+        [
+          0,
+          -1
+        ],
+        [
+          1,
+          -1
+        ]
+      ],
+      "unadaptedStatus": "FAIL"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E11-S02-adapted-layer.png",
+      "adaptedLayerSha256": "0fd0cf54d505973501f48bd2d5650a7c598fb504da4a63b73a1fc76b1cf883ca",
+      "adaptedPortrait": "E11-S02-adapted.png",
+      "adaptedPortraitSha256": "d9891c721b5894b8d6b75b4b7c32a28d30d6778c6883c1135b105884d3beff4b",
+      "brow": "S02",
+      "candidateStatus": "PASS",
+      "gaze": "E11",
+      "opaqueEyeOverlapPixels": 7,
+      "output": "E11-S02.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "0bd719712b9479b0c69b6984b24cc731b0c50642e46179be1fb08746f4aa4170",
+      "translations": [
+        [
+          1,
+          -1
+        ],
+        [
+          0,
+          -1
+        ]
+      ],
+      "unadaptedStatus": "FAIL"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E01-S03-adapted-layer.png",
+      "adaptedLayerSha256": "b92c1cc924c3037ca7a327817300cf41096a4b30279b40639d1665e20bfcf371",
+      "adaptedPortrait": "E01-S03-adapted.png",
+      "adaptedPortraitSha256": "bb1afb8ec58269bbc1061dfff7ddb4cfcae367a4280ef30ab68fefc4377b8ebb",
+      "brow": "S03",
+      "candidateStatus": "PASS",
+      "gaze": "E01",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E01-S03.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "bb1afb8ec58269bbc1061dfff7ddb4cfcae367a4280ef30ab68fefc4377b8ebb",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E02-S03-adapted-layer.png",
+      "adaptedLayerSha256": "b92c1cc924c3037ca7a327817300cf41096a4b30279b40639d1665e20bfcf371",
+      "adaptedPortrait": "E02-S03-adapted.png",
+      "adaptedPortraitSha256": "16bf3a96452371a124842ef69707656c98ab4fb5967bce36886a12b8b0502a41",
+      "brow": "S03",
+      "candidateStatus": "PASS",
+      "gaze": "E02",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E02-S03.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "16bf3a96452371a124842ef69707656c98ab4fb5967bce36886a12b8b0502a41",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E03-S03-adapted-layer.png",
+      "adaptedLayerSha256": "b92c1cc924c3037ca7a327817300cf41096a4b30279b40639d1665e20bfcf371",
+      "adaptedPortrait": "E03-S03-adapted.png",
+      "adaptedPortraitSha256": "e8d9b660a396ab2aaf4d3eaa8f98774615a994abba36b7a7ad6fb59fc01bc231",
+      "brow": "S03",
+      "candidateStatus": "PASS",
+      "gaze": "E03",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E03-S03.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "e8d9b660a396ab2aaf4d3eaa8f98774615a994abba36b7a7ad6fb59fc01bc231",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E04-S03-adapted-layer.png",
+      "adaptedLayerSha256": "b92c1cc924c3037ca7a327817300cf41096a4b30279b40639d1665e20bfcf371",
+      "adaptedPortrait": "E04-S03-adapted.png",
+      "adaptedPortraitSha256": "7a8aed801be865ad53af1d9b2cad4df346e39959d88872a6b423238553d04c6b",
+      "brow": "S03",
+      "candidateStatus": "PASS",
+      "gaze": "E04",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E04-S03.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "7a8aed801be865ad53af1d9b2cad4df346e39959d88872a6b423238553d04c6b",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E05-S03-adapted-layer.png",
+      "adaptedLayerSha256": "b92c1cc924c3037ca7a327817300cf41096a4b30279b40639d1665e20bfcf371",
+      "adaptedPortrait": "E05-S03-adapted.png",
+      "adaptedPortraitSha256": "ebf5a96032f383ea55002b05f67393f3686b9410e96dcca042461aaa53c9e1ce",
+      "brow": "S03",
+      "candidateStatus": "PASS",
+      "gaze": "E05",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E05-S03.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "ebf5a96032f383ea55002b05f67393f3686b9410e96dcca042461aaa53c9e1ce",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E06-S03-adapted-layer.png",
+      "adaptedLayerSha256": "b92c1cc924c3037ca7a327817300cf41096a4b30279b40639d1665e20bfcf371",
+      "adaptedPortrait": "E06-S03-adapted.png",
+      "adaptedPortraitSha256": "6421b8c94f6723f179cb643ff818f252dc1926e44d5d581226689c6386358644",
+      "brow": "S03",
+      "candidateStatus": "PASS",
+      "gaze": "E06",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E06-S03.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "6421b8c94f6723f179cb643ff818f252dc1926e44d5d581226689c6386358644",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E07-S03-adapted-layer.png",
+      "adaptedLayerSha256": "b92c1cc924c3037ca7a327817300cf41096a4b30279b40639d1665e20bfcf371",
+      "adaptedPortrait": "E07-S03-adapted.png",
+      "adaptedPortraitSha256": "a3abd89770ce355c5e5616fa6ea3d9fe4f8a50df92d54507789da1b4236ecb5e",
+      "brow": "S03",
+      "candidateStatus": "PASS",
+      "gaze": "E07",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E07-S03.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "a3abd89770ce355c5e5616fa6ea3d9fe4f8a50df92d54507789da1b4236ecb5e",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E08-S03-adapted-layer.png",
+      "adaptedLayerSha256": "b92c1cc924c3037ca7a327817300cf41096a4b30279b40639d1665e20bfcf371",
+      "adaptedPortrait": "E08-S03-adapted.png",
+      "adaptedPortraitSha256": "d0ac8c3b73b398bab8cbfd82b1481ab2498e41bf56a781a1720437f9eedef741",
+      "brow": "S03",
+      "candidateStatus": "PASS",
+      "gaze": "E08",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E08-S03.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "d0ac8c3b73b398bab8cbfd82b1481ab2498e41bf56a781a1720437f9eedef741",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E09-S03-adapted-layer.png",
+      "adaptedLayerSha256": "b92c1cc924c3037ca7a327817300cf41096a4b30279b40639d1665e20bfcf371",
+      "adaptedPortrait": "E09-S03-adapted.png",
+      "adaptedPortraitSha256": "232adb8720de95439364624590ecabc1a7a8919f3c3388107a5fc03705f71d44",
+      "brow": "S03",
+      "candidateStatus": "PASS",
+      "gaze": "E09",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E09-S03.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "232adb8720de95439364624590ecabc1a7a8919f3c3388107a5fc03705f71d44",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E10-S03-adapted-layer.png",
+      "adaptedLayerSha256": "b92c1cc924c3037ca7a327817300cf41096a4b30279b40639d1665e20bfcf371",
+      "adaptedPortrait": "E10-S03-adapted.png",
+      "adaptedPortraitSha256": "3d55fc86b681d2f6268d8640cefe99159bd4ef2f0d13c550abbe973938016d07",
+      "brow": "S03",
+      "candidateStatus": "PASS",
+      "gaze": "E10",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E10-S03.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "3d55fc86b681d2f6268d8640cefe99159bd4ef2f0d13c550abbe973938016d07",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E11-S03-adapted-layer.png",
+      "adaptedLayerSha256": "b92c1cc924c3037ca7a327817300cf41096a4b30279b40639d1665e20bfcf371",
+      "adaptedPortrait": "E11-S03-adapted.png",
+      "adaptedPortraitSha256": "8f736f357463cf1d8194460624e0a35f016a2503b0919c346dfcc309c4815d3a",
+      "brow": "S03",
+      "candidateStatus": "PASS",
+      "gaze": "E11",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E11-S03.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "8f736f357463cf1d8194460624e0a35f016a2503b0919c346dfcc309c4815d3a",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E01-S04-adapted-layer.png",
+      "adaptedLayerSha256": "890fd584a230d92b54307d4af941d64ba102c0f4c830df7a526d3d8ef8573135",
+      "adaptedPortrait": "E01-S04-adapted.png",
+      "adaptedPortraitSha256": "77cb810755920b0cb9b7c3eeb56cf505ee0aa45a236c89eec4cd3abe23e9acbb",
+      "brow": "S04",
+      "candidateStatus": "PASS",
+      "gaze": "E01",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E01-S04.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "77cb810755920b0cb9b7c3eeb56cf505ee0aa45a236c89eec4cd3abe23e9acbb",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E02-S04-adapted-layer.png",
+      "adaptedLayerSha256": "890fd584a230d92b54307d4af941d64ba102c0f4c830df7a526d3d8ef8573135",
+      "adaptedPortrait": "E02-S04-adapted.png",
+      "adaptedPortraitSha256": "219a63dce29176e2f320a4559e7d7c4ae7ecd00a1e96acb177cbeb862241a5a8",
+      "brow": "S04",
+      "candidateStatus": "PASS",
+      "gaze": "E02",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E02-S04.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "219a63dce29176e2f320a4559e7d7c4ae7ecd00a1e96acb177cbeb862241a5a8",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E03-S04-adapted-layer.png",
+      "adaptedLayerSha256": "890fd584a230d92b54307d4af941d64ba102c0f4c830df7a526d3d8ef8573135",
+      "adaptedPortrait": "E03-S04-adapted.png",
+      "adaptedPortraitSha256": "b83f3088705aee375e504b7455c0adf3a2f91e8b48903c4f79a18c7cab838c4a",
+      "brow": "S04",
+      "candidateStatus": "PASS",
+      "gaze": "E03",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E03-S04.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "b83f3088705aee375e504b7455c0adf3a2f91e8b48903c4f79a18c7cab838c4a",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E04-S04-adapted-layer.png",
+      "adaptedLayerSha256": "890fd584a230d92b54307d4af941d64ba102c0f4c830df7a526d3d8ef8573135",
+      "adaptedPortrait": "E04-S04-adapted.png",
+      "adaptedPortraitSha256": "cb09200360847f7c282c119a0da4792d07634dad45ca1b5d00a4ab6c800412de",
+      "brow": "S04",
+      "candidateStatus": "PASS",
+      "gaze": "E04",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E04-S04.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "cb09200360847f7c282c119a0da4792d07634dad45ca1b5d00a4ab6c800412de",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E05-S04-adapted-layer.png",
+      "adaptedLayerSha256": "890fd584a230d92b54307d4af941d64ba102c0f4c830df7a526d3d8ef8573135",
+      "adaptedPortrait": "E05-S04-adapted.png",
+      "adaptedPortraitSha256": "54983a311d9fea8d1f83eded053989675278dc8572a7d4456f50abbadd34a86d",
+      "brow": "S04",
+      "candidateStatus": "PASS",
+      "gaze": "E05",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E05-S04.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "54983a311d9fea8d1f83eded053989675278dc8572a7d4456f50abbadd34a86d",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E06-S04-adapted-layer.png",
+      "adaptedLayerSha256": "890fd584a230d92b54307d4af941d64ba102c0f4c830df7a526d3d8ef8573135",
+      "adaptedPortrait": "E06-S04-adapted.png",
+      "adaptedPortraitSha256": "5631dbfa04160fd1b00bddd517b949865c5c17433d1b3904b2f47cd692fcc988",
+      "brow": "S04",
+      "candidateStatus": "PASS",
+      "gaze": "E06",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E06-S04.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "5631dbfa04160fd1b00bddd517b949865c5c17433d1b3904b2f47cd692fcc988",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E07-S04-adapted-layer.png",
+      "adaptedLayerSha256": "890fd584a230d92b54307d4af941d64ba102c0f4c830df7a526d3d8ef8573135",
+      "adaptedPortrait": "E07-S04-adapted.png",
+      "adaptedPortraitSha256": "cdc39e75f560f0a51b17e74b89270c6c76a2ca1f26797dfb2fafd85e3a2e2a2f",
+      "brow": "S04",
+      "candidateStatus": "PASS",
+      "gaze": "E07",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E07-S04.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "cdc39e75f560f0a51b17e74b89270c6c76a2ca1f26797dfb2fafd85e3a2e2a2f",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E08-S04-adapted-layer.png",
+      "adaptedLayerSha256": "890fd584a230d92b54307d4af941d64ba102c0f4c830df7a526d3d8ef8573135",
+      "adaptedPortrait": "E08-S04-adapted.png",
+      "adaptedPortraitSha256": "0d1622ebfb30204564cc77feb68519e006043527fb2006f6597c1571830f2d52",
+      "brow": "S04",
+      "candidateStatus": "PASS",
+      "gaze": "E08",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E08-S04.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "0d1622ebfb30204564cc77feb68519e006043527fb2006f6597c1571830f2d52",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E09-S04-adapted-layer.png",
+      "adaptedLayerSha256": "890fd584a230d92b54307d4af941d64ba102c0f4c830df7a526d3d8ef8573135",
+      "adaptedPortrait": "E09-S04-adapted.png",
+      "adaptedPortraitSha256": "92a5fba5291acefe3b20406e4a72b5b9e035e2931f2e4f857f2eaa26f26ddcb5",
+      "brow": "S04",
+      "candidateStatus": "PASS",
+      "gaze": "E09",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E09-S04.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "92a5fba5291acefe3b20406e4a72b5b9e035e2931f2e4f857f2eaa26f26ddcb5",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E10-S04-adapted-layer.png",
+      "adaptedLayerSha256": "890fd584a230d92b54307d4af941d64ba102c0f4c830df7a526d3d8ef8573135",
+      "adaptedPortrait": "E10-S04-adapted.png",
+      "adaptedPortraitSha256": "9e9fc8b168887605b99907bf377cfeda3ab2054effeed423aba4ea3a22406e84",
+      "brow": "S04",
+      "candidateStatus": "PASS",
+      "gaze": "E10",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E10-S04.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "9e9fc8b168887605b99907bf377cfeda3ab2054effeed423aba4ea3a22406e84",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E11-S04-adapted-layer.png",
+      "adaptedLayerSha256": "890fd584a230d92b54307d4af941d64ba102c0f4c830df7a526d3d8ef8573135",
+      "adaptedPortrait": "E11-S04-adapted.png",
+      "adaptedPortraitSha256": "a0586245d529fcd3e5344dfc0cdf76e9c91750e77f4f3015120a4f0fec337961",
+      "brow": "S04",
+      "candidateStatus": "PASS",
+      "gaze": "E11",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E11-S04.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "a0586245d529fcd3e5344dfc0cdf76e9c91750e77f4f3015120a4f0fec337961",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E01-S05-adapted-layer.png",
+      "adaptedLayerSha256": "c75e48d0459cda8e6e38c28f71b3622799712f3252eff60805771ed0337fb184",
+      "adaptedPortrait": "E01-S05-adapted.png",
+      "adaptedPortraitSha256": "699af7ba57393796c8b1e55c64dec724a78fa33504ad9528553f94928fb0502b",
+      "brow": "S05",
+      "candidateStatus": "PASS",
+      "gaze": "E01",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E01-S05.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "699af7ba57393796c8b1e55c64dec724a78fa33504ad9528553f94928fb0502b",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E02-S05-adapted-layer.png",
+      "adaptedLayerSha256": "e7523cd33d73052eb7d45b088bc82607ed91aeec0b709c5ac22753ddcf6ddf63",
+      "adaptedPortrait": "E02-S05-adapted.png",
+      "adaptedPortraitSha256": "787f4b7c16cfec80fed4a3faec37603b0e67add65abab108b0944180b1eeb1be",
+      "brow": "S05",
+      "candidateStatus": "PASS",
+      "gaze": "E02",
+      "opaqueEyeOverlapPixels": 7,
+      "output": "E02-S05.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "86bb2937dc11e9325568decd3be05c57662e58d39b9f73e395e6d35ee56401b5",
+      "translations": [
+        [
+          0,
+          -1
+        ],
+        [
+          0,
+          -1
+        ]
+      ],
+      "unadaptedStatus": "FAIL"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E03-S05-adapted-layer.png",
+      "adaptedLayerSha256": "66c66cf9eb391cf60441d96f04fceef6c4aad9543cf75ebaaf172392a4d6b57e",
+      "adaptedPortrait": "E03-S05-adapted.png",
+      "adaptedPortraitSha256": "d9eb067621b7d2cf1610fdbfb754748f1373982820980a42b9212264647edd7b",
+      "brow": "S05",
+      "candidateStatus": "PASS",
+      "gaze": "E03",
+      "opaqueEyeOverlapPixels": 3,
+      "output": "E03-S05.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "8d00d94a66b684eeb8d0613fa333ec0c205ace5159670982f6eab085e95fe870",
+      "translations": [
+        [
+          0,
+          -2
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "FAIL"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E04-S05-adapted-layer.png",
+      "adaptedLayerSha256": "88a6c22ac4c8a7a3c8c770e7748ac204b26f25b2604a0b15b7cb334ad99713c7",
+      "adaptedPortrait": "E04-S05-adapted.png",
+      "adaptedPortraitSha256": "6b0ec426070f06c4de6013a4a64d9c7dc12bf6a14272d7cfc94ebbe4892d267d",
+      "brow": "S05",
+      "candidateStatus": "PASS",
+      "gaze": "E04",
+      "opaqueEyeOverlapPixels": 4,
+      "output": "E04-S05.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "3086aa7f20d8262566c7820a619140d70a1ec4a43025ad409568e938dd9e5d80",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -2
+        ]
+      ],
+      "unadaptedStatus": "FAIL"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E05-S05-adapted-layer.png",
+      "adaptedLayerSha256": "66c66cf9eb391cf60441d96f04fceef6c4aad9543cf75ebaaf172392a4d6b57e",
+      "adaptedPortrait": "E05-S05-adapted.png",
+      "adaptedPortraitSha256": "2d26c1e5553e77f77b316efa01b65c0bbd8be9132cf8cf5b61faf6eb1c1a2cf1",
+      "brow": "S05",
+      "candidateStatus": "PASS",
+      "gaze": "E05",
+      "opaqueEyeOverlapPixels": 4,
+      "output": "E05-S05.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "0ed2a147c93ea35d6e49bbd12ef37c2805bf5865587eda9d2d74ab1e46cc8706",
+      "translations": [
+        [
+          0,
+          -2
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "FAIL"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E06-S05-adapted-layer.png",
+      "adaptedLayerSha256": "21b5f3a4a52cfa0d6c8e9f3c5c47d9a36457d5c85caad25f684a18ce7a7c09fe",
+      "adaptedPortrait": "E06-S05-adapted.png",
+      "adaptedPortraitSha256": "799fabaa25dbc741d3adf41b51218528add1216d09a8fba5b42659eede1fa0f9",
+      "brow": "S05",
+      "candidateStatus": "PASS",
+      "gaze": "E06",
+      "opaqueEyeOverlapPixels": 4,
+      "output": "E06-S05.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "6be4264bb6b8e0c4b04398ac606c42a080875455ae2be8cce57eef03a68eb934",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          -1,
+          -1
+        ]
+      ],
+      "unadaptedStatus": "FAIL"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E07-S05-adapted-layer.png",
+      "adaptedLayerSha256": "c75e48d0459cda8e6e38c28f71b3622799712f3252eff60805771ed0337fb184",
+      "adaptedPortrait": "E07-S05-adapted.png",
+      "adaptedPortraitSha256": "49c28a5017ab54658a1ad3da5a5fb5b3bb57ac65ebe7d68e6fb1df707cfd5e33",
+      "brow": "S05",
+      "candidateStatus": "PASS",
+      "gaze": "E07",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E07-S05.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "49c28a5017ab54658a1ad3da5a5fb5b3bb57ac65ebe7d68e6fb1df707cfd5e33",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E08-S05-adapted-layer.png",
+      "adaptedLayerSha256": "17ed3f3a96a02e8ddece27b3324c91c8ad18687a96ffde5e33fac5b3f3b827cd",
+      "adaptedPortrait": "E08-S05-adapted.png",
+      "adaptedPortraitSha256": "cef3d55c72fad2c0dc67ba0b9e4c85c94da03d0db1985ac976330be95c5cee4a",
+      "brow": "S05",
+      "candidateStatus": "PASS",
+      "gaze": "E08",
+      "opaqueEyeOverlapPixels": 13,
+      "output": "E08-S05.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "77aa82728534e2a3f0bc31b41d81dae436483cbd2f72b679149004b5e598caba",
+      "translations": [
+        [
+          0,
+          -2
+        ],
+        [
+          0,
+          -1
+        ]
+      ],
+      "unadaptedStatus": "FAIL"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E09-S05-adapted-layer.png",
+      "adaptedLayerSha256": "e7523cd33d73052eb7d45b088bc82607ed91aeec0b709c5ac22753ddcf6ddf63",
+      "adaptedPortrait": "E09-S05-adapted.png",
+      "adaptedPortraitSha256": "f9c73c9ca8fc09f12f10a98f9789c5428db53d6d77d376980a4bb124f7d191c9",
+      "brow": "S05",
+      "candidateStatus": "PASS",
+      "gaze": "E09",
+      "opaqueEyeOverlapPixels": 2,
+      "output": "E09-S05.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "995c8a416611b342bdbc4c98eafc0b4272886421a27980edb2cc4fb273fa2e9d",
+      "translations": [
+        [
+          0,
+          -1
+        ],
+        [
+          0,
+          -1
+        ]
+      ],
+      "unadaptedStatus": "FAIL"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E10-S05-adapted-layer.png",
+      "adaptedLayerSha256": "17ed3f3a96a02e8ddece27b3324c91c8ad18687a96ffde5e33fac5b3f3b827cd",
+      "adaptedPortrait": "E10-S05-adapted.png",
+      "adaptedPortraitSha256": "c7c482b2a27ab7de2241c428855e7d1a584fb80fa56f83cad9c2286c2c558ad5",
+      "brow": "S05",
+      "candidateStatus": "PASS",
+      "gaze": "E10",
+      "opaqueEyeOverlapPixels": 11,
+      "output": "E10-S05.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "4b4f30ac850f2f1282455fed4ea09dfcd63f3ef9c06d1423ea35df1632c41b84",
+      "translations": [
+        [
+          0,
+          -2
+        ],
+        [
+          0,
+          -1
+        ]
+      ],
+      "unadaptedStatus": "FAIL"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E11-S05-adapted-layer.png",
+      "adaptedLayerSha256": "e32c1c775006045b59b161923eb2791a05d143a71775dd0f076c03eed61ed543",
+      "adaptedPortrait": "E11-S05-adapted.png",
+      "adaptedPortraitSha256": "8ff7192cdb40a1b7e201015bf35bba9fbd41fd97cb4b383950c6f007417d09c0",
+      "brow": "S05",
+      "candidateStatus": "PASS",
+      "gaze": "E11",
+      "opaqueEyeOverlapPixels": 10,
+      "output": "E11-S05.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "250eb7b72f43bd9eb4db6c8d0ac442858c807160a3f03a1fafe3f60a1f5c0793",
+      "translations": [
+        [
+          0,
+          -2
+        ],
+        [
+          0,
+          -2
+        ]
+      ],
+      "unadaptedStatus": "FAIL"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E01-S06-adapted-layer.png",
+      "adaptedLayerSha256": "3125c4f91f6027a6ba49d01d10d18d9d1ab296c824f0cc0fecffece9c6c38d53",
+      "adaptedPortrait": "E01-S06-adapted.png",
+      "adaptedPortraitSha256": "1d6965bb4477b3f902d99c32c2cb121f5ee893cc3c5cec841e327af14a671b1f",
+      "brow": "S06",
+      "candidateStatus": "PASS",
+      "gaze": "E01",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E01-S06.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "1d6965bb4477b3f902d99c32c2cb121f5ee893cc3c5cec841e327af14a671b1f",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E02-S06-adapted-layer.png",
+      "adaptedLayerSha256": "3125c4f91f6027a6ba49d01d10d18d9d1ab296c824f0cc0fecffece9c6c38d53",
+      "adaptedPortrait": "E02-S06-adapted.png",
+      "adaptedPortraitSha256": "8e578f7c4f8dca72cdfcc3c26aa9ae3b7ba17e6aae688aa18a60fe6becfef058",
+      "brow": "S06",
+      "candidateStatus": "PASS",
+      "gaze": "E02",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E02-S06.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "8e578f7c4f8dca72cdfcc3c26aa9ae3b7ba17e6aae688aa18a60fe6becfef058",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E03-S06-adapted-layer.png",
+      "adaptedLayerSha256": "3125c4f91f6027a6ba49d01d10d18d9d1ab296c824f0cc0fecffece9c6c38d53",
+      "adaptedPortrait": "E03-S06-adapted.png",
+      "adaptedPortraitSha256": "3f82df421818f118f084b6ef495fd0b5f44835f788d64e8426cfd1de1c5f3dd2",
+      "brow": "S06",
+      "candidateStatus": "PASS",
+      "gaze": "E03",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E03-S06.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "3f82df421818f118f084b6ef495fd0b5f44835f788d64e8426cfd1de1c5f3dd2",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E04-S06-adapted-layer.png",
+      "adaptedLayerSha256": "3125c4f91f6027a6ba49d01d10d18d9d1ab296c824f0cc0fecffece9c6c38d53",
+      "adaptedPortrait": "E04-S06-adapted.png",
+      "adaptedPortraitSha256": "2c82dab541ba5aaa442e4366c430a0a18104ee22944204161eb7ee3160e91f16",
+      "brow": "S06",
+      "candidateStatus": "PASS",
+      "gaze": "E04",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E04-S06.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "2c82dab541ba5aaa442e4366c430a0a18104ee22944204161eb7ee3160e91f16",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E05-S06-adapted-layer.png",
+      "adaptedLayerSha256": "8c023c3d3d801ca433a15de64b4a140d05263022ab710579d3173619baefe796",
+      "adaptedPortrait": "E05-S06-adapted.png",
+      "adaptedPortraitSha256": "b5cb10bfbf58f0813bf30befbf6d4d03792bc581c4ffd6a3009f6043d8fd52f2",
+      "brow": "S06",
+      "candidateStatus": "PASS",
+      "gaze": "E05",
+      "opaqueEyeOverlapPixels": 4,
+      "output": "E05-S06.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "4394c1887c32cd5d0c847a43a6397371a11a559da2c124ed17dc42d5be6759d6",
+      "translations": [
+        [
+          0,
+          -1
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "FAIL"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E06-S06-adapted-layer.png",
+      "adaptedLayerSha256": "7af896323d7113cd1b65e06461a5fdcb0aa10fa46280d10505d6ea290df14d11",
+      "adaptedPortrait": "E06-S06-adapted.png",
+      "adaptedPortraitSha256": "54240093f119841cc18ac4b503222475a55c0b4cf58969bfed98d8bdbda809bd",
+      "brow": "S06",
+      "candidateStatus": "PASS",
+      "gaze": "E06",
+      "opaqueEyeOverlapPixels": 7,
+      "output": "E06-S06.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "d90557d13f16abed3d2c3d82707751022e170e9a620f508f1041ad8430aa55f0",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -1
+        ]
+      ],
+      "unadaptedStatus": "FAIL"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E07-S06-adapted-layer.png",
+      "adaptedLayerSha256": "a6173cdc5fe03390695fc545e9187d916f438c2f69fe2fb46ae76c2ce214d484",
+      "adaptedPortrait": "E07-S06-adapted.png",
+      "adaptedPortraitSha256": "1d858b4defed947ef4291c61fb76f82931043da2c738079a6c777ea154abd8bd",
+      "brow": "S06",
+      "candidateStatus": "PASS",
+      "gaze": "E07",
+      "opaqueEyeOverlapPixels": 9,
+      "output": "E07-S06.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "049e34a2b0ff2e8f6ec9f125939cc3b1640312753563a871aecedb165de4d40f",
+      "translations": [
+        [
+          0,
+          -3
+        ],
+        [
+          1,
+          -3
+        ]
+      ],
+      "unadaptedStatus": "FAIL"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E08-S06-adapted-layer.png",
+      "adaptedLayerSha256": "eaf3f2f4bb920feb7a9b6f4b54fef39b692b0ccecb7dad7c1019a8e953beea55",
+      "adaptedPortrait": "E08-S06-adapted.png",
+      "adaptedPortraitSha256": "4fd3fed8f3be286684dd0d0f73b063ac0980637b8984c9090b3c49e9c8714da2",
+      "brow": "S06",
+      "candidateStatus": "PASS",
+      "gaze": "E08",
+      "opaqueEyeOverlapPixels": 18,
+      "output": "E08-S06.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "bd76769c7b951d0ffb8a94fecd5c2535cef191aaa6c28d6aff2f81e6be8905a0",
+      "translations": [
+        [
+          -2,
+          -2
+        ],
+        [
+          2,
+          -2
+        ]
+      ],
+      "unadaptedStatus": "FAIL"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E09-S06-adapted-layer.png",
+      "adaptedLayerSha256": "3125c4f91f6027a6ba49d01d10d18d9d1ab296c824f0cc0fecffece9c6c38d53",
+      "adaptedPortrait": "E09-S06-adapted.png",
+      "adaptedPortraitSha256": "040c32f7e8f9a0f195d3b1b4aa2ba9c2e5097ee7bbddba592e3a6913758f8e15",
+      "brow": "S06",
+      "candidateStatus": "PASS",
+      "gaze": "E09",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E09-S06.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "040c32f7e8f9a0f195d3b1b4aa2ba9c2e5097ee7bbddba592e3a6913758f8e15",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E10-S06-adapted-layer.png",
+      "adaptedLayerSha256": "8e431f3b262e5f87def17a58fb9be75822448722ffcf35c441efa92e247f0ef2",
+      "adaptedPortrait": "E10-S06-adapted.png",
+      "adaptedPortraitSha256": "a72766a332b885feb8e3ef64aa867e140a41d0cf3d7930051d16eb6d3fd19185",
+      "brow": "S06",
+      "candidateStatus": "PASS",
+      "gaze": "E10",
+      "opaqueEyeOverlapPixels": 1,
+      "output": "E10-S06.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "0a5a15dfcb4380446b6f0d96c37fd09f2c7f33287836182392d982bdfafa436b",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "unadaptedStatus": "FAIL"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E11-S06-adapted-layer.png",
+      "adaptedLayerSha256": "3125c4f91f6027a6ba49d01d10d18d9d1ab296c824f0cc0fecffece9c6c38d53",
+      "adaptedPortrait": "E11-S06-adapted.png",
+      "adaptedPortraitSha256": "0da04e84d3b739130e6bde5a918a3a6e6505714b9c36462f187a659fb934a137",
+      "brow": "S06",
+      "candidateStatus": "PASS",
+      "gaze": "E11",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E11-S06.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "0da04e84d3b739130e6bde5a918a3a6e6505714b9c36462f187a659fb934a137",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E01-S07-adapted-layer.png",
+      "adaptedLayerSha256": "665da3151f4d3371faab06191d549c729409660289ce185dc34aadec3a20ce7e",
+      "adaptedPortrait": "E01-S07-adapted.png",
+      "adaptedPortraitSha256": "76456941c80d1b4065b9dc217eb5e8e3b55e46fea4598759fd8859ca71009925",
+      "brow": "S07",
+      "candidateStatus": "PASS",
+      "gaze": "E01",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E01-S07.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "76456941c80d1b4065b9dc217eb5e8e3b55e46fea4598759fd8859ca71009925",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E02-S07-adapted-layer.png",
+      "adaptedLayerSha256": "665da3151f4d3371faab06191d549c729409660289ce185dc34aadec3a20ce7e",
+      "adaptedPortrait": "E02-S07-adapted.png",
+      "adaptedPortraitSha256": "ceb8ae66c8bf16bb9efc8f45b5c3c77b2210e003f40088df30b3990d6ea244f2",
+      "brow": "S07",
+      "candidateStatus": "PASS",
+      "gaze": "E02",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E02-S07.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "ceb8ae66c8bf16bb9efc8f45b5c3c77b2210e003f40088df30b3990d6ea244f2",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E03-S07-adapted-layer.png",
+      "adaptedLayerSha256": "665da3151f4d3371faab06191d549c729409660289ce185dc34aadec3a20ce7e",
+      "adaptedPortrait": "E03-S07-adapted.png",
+      "adaptedPortraitSha256": "10bf786e0c59bb4aebb7de484d6b306de6ded7eab03477d3693f4aa2041bda5f",
+      "brow": "S07",
+      "candidateStatus": "PASS",
+      "gaze": "E03",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E03-S07.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "10bf786e0c59bb4aebb7de484d6b306de6ded7eab03477d3693f4aa2041bda5f",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E04-S07-adapted-layer.png",
+      "adaptedLayerSha256": "665da3151f4d3371faab06191d549c729409660289ce185dc34aadec3a20ce7e",
+      "adaptedPortrait": "E04-S07-adapted.png",
+      "adaptedPortraitSha256": "bcecaf413c6da6dd9da5006f1f9341c08d35b057ee6f9d0c32bc8f336c7b8531",
+      "brow": "S07",
+      "candidateStatus": "PASS",
+      "gaze": "E04",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E04-S07.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "bcecaf413c6da6dd9da5006f1f9341c08d35b057ee6f9d0c32bc8f336c7b8531",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E05-S07-adapted-layer.png",
+      "adaptedLayerSha256": "665da3151f4d3371faab06191d549c729409660289ce185dc34aadec3a20ce7e",
+      "adaptedPortrait": "E05-S07-adapted.png",
+      "adaptedPortraitSha256": "88931fe13ee2242f08b989d159ffb0a4ce0d6110153d05792e9f0311e33a79c8",
+      "brow": "S07",
+      "candidateStatus": "PASS",
+      "gaze": "E05",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E05-S07.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "88931fe13ee2242f08b989d159ffb0a4ce0d6110153d05792e9f0311e33a79c8",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E06-S07-adapted-layer.png",
+      "adaptedLayerSha256": "665da3151f4d3371faab06191d549c729409660289ce185dc34aadec3a20ce7e",
+      "adaptedPortrait": "E06-S07-adapted.png",
+      "adaptedPortraitSha256": "8f2ac5c10ce68cdb57babd5d9e71097315c5ac56b0574cc98d6c693048d2d1ec",
+      "brow": "S07",
+      "candidateStatus": "PASS",
+      "gaze": "E06",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E06-S07.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "8f2ac5c10ce68cdb57babd5d9e71097315c5ac56b0574cc98d6c693048d2d1ec",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E07-S07-adapted-layer.png",
+      "adaptedLayerSha256": "665da3151f4d3371faab06191d549c729409660289ce185dc34aadec3a20ce7e",
+      "adaptedPortrait": "E07-S07-adapted.png",
+      "adaptedPortraitSha256": "4b74640ce2f71b44814364231e5303d608b05ac39c3aa40223386c8a9e02b3c9",
+      "brow": "S07",
+      "candidateStatus": "PASS",
+      "gaze": "E07",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E07-S07.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "4b74640ce2f71b44814364231e5303d608b05ac39c3aa40223386c8a9e02b3c9",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E08-S07-adapted-layer.png",
+      "adaptedLayerSha256": "665da3151f4d3371faab06191d549c729409660289ce185dc34aadec3a20ce7e",
+      "adaptedPortrait": "E08-S07-adapted.png",
+      "adaptedPortraitSha256": "61169bddb93a175e65665a0c3dd8240d58fc1615e553b1c3e011a707b52c857f",
+      "brow": "S07",
+      "candidateStatus": "PASS",
+      "gaze": "E08",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E08-S07.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "61169bddb93a175e65665a0c3dd8240d58fc1615e553b1c3e011a707b52c857f",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E09-S07-adapted-layer.png",
+      "adaptedLayerSha256": "665da3151f4d3371faab06191d549c729409660289ce185dc34aadec3a20ce7e",
+      "adaptedPortrait": "E09-S07-adapted.png",
+      "adaptedPortraitSha256": "b1eaf5683aee158c47b22162dab9ef324de6976fc38c1bb7e7d4e55bcbb58553",
+      "brow": "S07",
+      "candidateStatus": "PASS",
+      "gaze": "E09",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E09-S07.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "b1eaf5683aee158c47b22162dab9ef324de6976fc38c1bb7e7d4e55bcbb58553",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E10-S07-adapted-layer.png",
+      "adaptedLayerSha256": "665da3151f4d3371faab06191d549c729409660289ce185dc34aadec3a20ce7e",
+      "adaptedPortrait": "E10-S07-adapted.png",
+      "adaptedPortraitSha256": "fa37884250a0c1f8b3156f97d9a0d2b18f5483505c62ea932199cbb228568b8a",
+      "brow": "S07",
+      "candidateStatus": "PASS",
+      "gaze": "E10",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E10-S07.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "fa37884250a0c1f8b3156f97d9a0d2b18f5483505c62ea932199cbb228568b8a",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E11-S07-adapted-layer.png",
+      "adaptedLayerSha256": "665da3151f4d3371faab06191d549c729409660289ce185dc34aadec3a20ce7e",
+      "adaptedPortrait": "E11-S07-adapted.png",
+      "adaptedPortraitSha256": "2a5a608bb3bdc624f1cb27c5faedd7b860c6dc2f4903cc58cd6dddd2e1df16bc",
+      "brow": "S07",
+      "candidateStatus": "PASS",
+      "gaze": "E11",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E11-S07.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "2a5a608bb3bdc624f1cb27c5faedd7b860c6dc2f4903cc58cd6dddd2e1df16bc",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E01-S08-adapted-layer.png",
+      "adaptedLayerSha256": "2076e2a38d46fb4bb4e25bb0c89b9e4c2ea937909aede6d941ad92a2cb20288f",
+      "adaptedPortrait": "E01-S08-adapted.png",
+      "adaptedPortraitSha256": "d611dc2d80d8f9fc023071137fdb6b40d3c8a29f15627d1badb48dd301ed1ee4",
+      "brow": "S08",
+      "candidateStatus": "PASS",
+      "gaze": "E01",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E01-S08.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "d611dc2d80d8f9fc023071137fdb6b40d3c8a29f15627d1badb48dd301ed1ee4",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E02-S08-adapted-layer.png",
+      "adaptedLayerSha256": "2076e2a38d46fb4bb4e25bb0c89b9e4c2ea937909aede6d941ad92a2cb20288f",
+      "adaptedPortrait": "E02-S08-adapted.png",
+      "adaptedPortraitSha256": "2ffdf6b3378d4e125e44206ef75f04d5cab6e7083d2a6f49f879f7d3460f744d",
+      "brow": "S08",
+      "candidateStatus": "PASS",
+      "gaze": "E02",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E02-S08.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "2ffdf6b3378d4e125e44206ef75f04d5cab6e7083d2a6f49f879f7d3460f744d",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E03-S08-adapted-layer.png",
+      "adaptedLayerSha256": "2076e2a38d46fb4bb4e25bb0c89b9e4c2ea937909aede6d941ad92a2cb20288f",
+      "adaptedPortrait": "E03-S08-adapted.png",
+      "adaptedPortraitSha256": "b6d75ba8f9f557cf1ab3aab4a23fc8c49b8a8f809309ff172fb4f88deed49cfd",
+      "brow": "S08",
+      "candidateStatus": "PASS",
+      "gaze": "E03",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E03-S08.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "b6d75ba8f9f557cf1ab3aab4a23fc8c49b8a8f809309ff172fb4f88deed49cfd",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E04-S08-adapted-layer.png",
+      "adaptedLayerSha256": "2076e2a38d46fb4bb4e25bb0c89b9e4c2ea937909aede6d941ad92a2cb20288f",
+      "adaptedPortrait": "E04-S08-adapted.png",
+      "adaptedPortraitSha256": "15888b2b596041d7786a4ca770aa13338306a261c9d55da90632ae682566ec44",
+      "brow": "S08",
+      "candidateStatus": "PASS",
+      "gaze": "E04",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E04-S08.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "15888b2b596041d7786a4ca770aa13338306a261c9d55da90632ae682566ec44",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E05-S08-adapted-layer.png",
+      "adaptedLayerSha256": "2076e2a38d46fb4bb4e25bb0c89b9e4c2ea937909aede6d941ad92a2cb20288f",
+      "adaptedPortrait": "E05-S08-adapted.png",
+      "adaptedPortraitSha256": "84c571adf7618dbd63fc56f39e37cf74dd4f109fc6c56128f167c6a9959ecccc",
+      "brow": "S08",
+      "candidateStatus": "PASS",
+      "gaze": "E05",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E05-S08.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "84c571adf7618dbd63fc56f39e37cf74dd4f109fc6c56128f167c6a9959ecccc",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E06-S08-adapted-layer.png",
+      "adaptedLayerSha256": "2076e2a38d46fb4bb4e25bb0c89b9e4c2ea937909aede6d941ad92a2cb20288f",
+      "adaptedPortrait": "E06-S08-adapted.png",
+      "adaptedPortraitSha256": "60b1474f09502169e7ce2b3f718224b54706f34fb8410314d23a8f361f400c08",
+      "brow": "S08",
+      "candidateStatus": "PASS",
+      "gaze": "E06",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E06-S08.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "60b1474f09502169e7ce2b3f718224b54706f34fb8410314d23a8f361f400c08",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E07-S08-adapted-layer.png",
+      "adaptedLayerSha256": "82fae0b466f11b8a4cf9e75381daa1b94b3c9d8282f0a049ed9b74227e396a1d",
+      "adaptedPortrait": "E07-S08-adapted.png",
+      "adaptedPortraitSha256": "c2ce5a20b24936b2d9e1b75dde98ca928cf14d73a564c49a2213f705f440308f",
+      "brow": "S08",
+      "candidateStatus": "PASS",
+      "gaze": "E07",
+      "opaqueEyeOverlapPixels": 2,
+      "output": "E07-S08.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "97520b65fe3ab176519778bb31ffbe8e464bc6cbee2361a23d72469f2c704153",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -1
+        ]
+      ],
+      "unadaptedStatus": "FAIL"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E08-S08-adapted-layer.png",
+      "adaptedLayerSha256": "2076e2a38d46fb4bb4e25bb0c89b9e4c2ea937909aede6d941ad92a2cb20288f",
+      "adaptedPortrait": "E08-S08-adapted.png",
+      "adaptedPortraitSha256": "ab0b308379f605a0d15f3038323ab3ed71925167f3600554ca70b97a7b5bafda",
+      "brow": "S08",
+      "candidateStatus": "PASS",
+      "gaze": "E08",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E08-S08.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "ab0b308379f605a0d15f3038323ab3ed71925167f3600554ca70b97a7b5bafda",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E09-S08-adapted-layer.png",
+      "adaptedLayerSha256": "2076e2a38d46fb4bb4e25bb0c89b9e4c2ea937909aede6d941ad92a2cb20288f",
+      "adaptedPortrait": "E09-S08-adapted.png",
+      "adaptedPortraitSha256": "484484006e2f5c5ac907cbed4affef7f5c1768d8a1325c3b4625e7ddce6589d8",
+      "brow": "S08",
+      "candidateStatus": "PASS",
+      "gaze": "E09",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E09-S08.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "484484006e2f5c5ac907cbed4affef7f5c1768d8a1325c3b4625e7ddce6589d8",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E10-S08-adapted-layer.png",
+      "adaptedLayerSha256": "2076e2a38d46fb4bb4e25bb0c89b9e4c2ea937909aede6d941ad92a2cb20288f",
+      "adaptedPortrait": "E10-S08-adapted.png",
+      "adaptedPortraitSha256": "fea40a7b553b3313770829a5aac9fcd9a253c420b88f81b23f827a1d6f0df36c",
+      "brow": "S08",
+      "candidateStatus": "PASS",
+      "gaze": "E10",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E10-S08.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "fea40a7b553b3313770829a5aac9fcd9a253c420b88f81b23f827a1d6f0df36c",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E11-S08-adapted-layer.png",
+      "adaptedLayerSha256": "2076e2a38d46fb4bb4e25bb0c89b9e4c2ea937909aede6d941ad92a2cb20288f",
+      "adaptedPortrait": "E11-S08-adapted.png",
+      "adaptedPortraitSha256": "5b9728f570aaf2bd94eddad3642df702b41c2e52d59f4a9c610e569cc79ffa4f",
+      "brow": "S08",
+      "candidateStatus": "PASS",
+      "gaze": "E11",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E11-S08.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "5b9728f570aaf2bd94eddad3642df702b41c2e52d59f4a9c610e569cc79ffa4f",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E01-S09-adapted-layer.png",
+      "adaptedLayerSha256": "24a28d86fd55224d458555ce246a9cba14105e6e639cf5e8358d6314e9befbff",
+      "adaptedPortrait": "E01-S09-adapted.png",
+      "adaptedPortraitSha256": "f62a92d39e51b11ac62601d775d16ed85fee2207a170c13a588dec78b11d5d65",
+      "brow": "S09",
+      "candidateStatus": "PASS",
+      "gaze": "E01",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E01-S09.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "f62a92d39e51b11ac62601d775d16ed85fee2207a170c13a588dec78b11d5d65",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E02-S09-adapted-layer.png",
+      "adaptedLayerSha256": "24a28d86fd55224d458555ce246a9cba14105e6e639cf5e8358d6314e9befbff",
+      "adaptedPortrait": "E02-S09-adapted.png",
+      "adaptedPortraitSha256": "2fae5d31f1b3a1a834e54109250a6f23dae1ed9fbb84b475def5f1b2d359f4a1",
+      "brow": "S09",
+      "candidateStatus": "PASS",
+      "gaze": "E02",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E02-S09.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "2fae5d31f1b3a1a834e54109250a6f23dae1ed9fbb84b475def5f1b2d359f4a1",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E03-S09-adapted-layer.png",
+      "adaptedLayerSha256": "24a28d86fd55224d458555ce246a9cba14105e6e639cf5e8358d6314e9befbff",
+      "adaptedPortrait": "E03-S09-adapted.png",
+      "adaptedPortraitSha256": "e440d05337531c5260c0ab7ed29cf425cc514f10a1a61a1624a8c04dc69bef0c",
+      "brow": "S09",
+      "candidateStatus": "PASS",
+      "gaze": "E03",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E03-S09.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "e440d05337531c5260c0ab7ed29cf425cc514f10a1a61a1624a8c04dc69bef0c",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E04-S09-adapted-layer.png",
+      "adaptedLayerSha256": "24a28d86fd55224d458555ce246a9cba14105e6e639cf5e8358d6314e9befbff",
+      "adaptedPortrait": "E04-S09-adapted.png",
+      "adaptedPortraitSha256": "029af19e8de11d6553be7ebc1f5add2f525902f8f5dffb4649c67b5bba7454f6",
+      "brow": "S09",
+      "candidateStatus": "PASS",
+      "gaze": "E04",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E04-S09.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "029af19e8de11d6553be7ebc1f5add2f525902f8f5dffb4649c67b5bba7454f6",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E05-S09-adapted-layer.png",
+      "adaptedLayerSha256": "24a28d86fd55224d458555ce246a9cba14105e6e639cf5e8358d6314e9befbff",
+      "adaptedPortrait": "E05-S09-adapted.png",
+      "adaptedPortraitSha256": "bf81a6742795fe6fb2476e3329001e6dc8a6a3dec1ba8b0f87021459396c99c1",
+      "brow": "S09",
+      "candidateStatus": "PASS",
+      "gaze": "E05",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E05-S09.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "bf81a6742795fe6fb2476e3329001e6dc8a6a3dec1ba8b0f87021459396c99c1",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E06-S09-adapted-layer.png",
+      "adaptedLayerSha256": "24a28d86fd55224d458555ce246a9cba14105e6e639cf5e8358d6314e9befbff",
+      "adaptedPortrait": "E06-S09-adapted.png",
+      "adaptedPortraitSha256": "57cc128a906f83d26c4b5aa3c1468cae058a0e526e5ab395ef2dfcc263948c4e",
+      "brow": "S09",
+      "candidateStatus": "PASS",
+      "gaze": "E06",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E06-S09.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "57cc128a906f83d26c4b5aa3c1468cae058a0e526e5ab395ef2dfcc263948c4e",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E07-S09-adapted-layer.png",
+      "adaptedLayerSha256": "dd5a1e576ec27977ef5673c28137333f41ff0d55d6b3c27a8526426610a430a0",
+      "adaptedPortrait": "E07-S09-adapted.png",
+      "adaptedPortraitSha256": "d24b34ad8e3e3cf2632b18f73e496fbcfb6f161de415ea6bb8f2238bb9df4f24",
+      "brow": "S09",
+      "candidateStatus": "PASS",
+      "gaze": "E07",
+      "opaqueEyeOverlapPixels": 2,
+      "output": "E07-S09.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "ebfb14304652351f4ccf5a4674d73665d60af17f3e7fb3b7766e3b4c3be3e0f1",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -1
+        ]
+      ],
+      "unadaptedStatus": "FAIL"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E08-S09-adapted-layer.png",
+      "adaptedLayerSha256": "24a28d86fd55224d458555ce246a9cba14105e6e639cf5e8358d6314e9befbff",
+      "adaptedPortrait": "E08-S09-adapted.png",
+      "adaptedPortraitSha256": "ebdd395265766f4ab0b64d519a5050a90a968c9df681756d18be1596427dbe74",
+      "brow": "S09",
+      "candidateStatus": "PASS",
+      "gaze": "E08",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E08-S09.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "ebdd395265766f4ab0b64d519a5050a90a968c9df681756d18be1596427dbe74",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E09-S09-adapted-layer.png",
+      "adaptedLayerSha256": "24a28d86fd55224d458555ce246a9cba14105e6e639cf5e8358d6314e9befbff",
+      "adaptedPortrait": "E09-S09-adapted.png",
+      "adaptedPortraitSha256": "c470ced94ced40d3768680c43bcfcf0a57f0504160602d0aaba203cd743c6fc2",
+      "brow": "S09",
+      "candidateStatus": "PASS",
+      "gaze": "E09",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E09-S09.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "c470ced94ced40d3768680c43bcfcf0a57f0504160602d0aaba203cd743c6fc2",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E10-S09-adapted-layer.png",
+      "adaptedLayerSha256": "24a28d86fd55224d458555ce246a9cba14105e6e639cf5e8358d6314e9befbff",
+      "adaptedPortrait": "E10-S09-adapted.png",
+      "adaptedPortraitSha256": "ab50c2bcba68584a0c2a5b881f1d661d90062b7c9c9a689a83f2a89698ac9921",
+      "brow": "S09",
+      "candidateStatus": "PASS",
+      "gaze": "E10",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E10-S09.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "ab50c2bcba68584a0c2a5b881f1d661d90062b7c9c9a689a83f2a89698ac9921",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E11-S09-adapted-layer.png",
+      "adaptedLayerSha256": "24a28d86fd55224d458555ce246a9cba14105e6e639cf5e8358d6314e9befbff",
+      "adaptedPortrait": "E11-S09-adapted.png",
+      "adaptedPortraitSha256": "66bd2845734a4759d0c8a8707d60fa6cdc6795e624463683fa3b29684568cab1",
+      "brow": "S09",
+      "candidateStatus": "PASS",
+      "gaze": "E11",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E11-S09.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "66bd2845734a4759d0c8a8707d60fa6cdc6795e624463683fa3b29684568cab1",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E01-S10-adapted-layer.png",
+      "adaptedLayerSha256": "df48cda21c40b44411e8a5e18001e765d5016a50f141ec999ab5a55c7eee7791",
+      "adaptedPortrait": "E01-S10-adapted.png",
+      "adaptedPortraitSha256": "f3a50c6e4cf25e9009483a8a2b0df9f36ee38fddb37cf890d7dfe47ff7a6965f",
+      "brow": "S10",
+      "candidateStatus": "PASS",
+      "gaze": "E01",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E01-S10.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "f3a50c6e4cf25e9009483a8a2b0df9f36ee38fddb37cf890d7dfe47ff7a6965f",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E02-S10-adapted-layer.png",
+      "adaptedLayerSha256": "df48cda21c40b44411e8a5e18001e765d5016a50f141ec999ab5a55c7eee7791",
+      "adaptedPortrait": "E02-S10-adapted.png",
+      "adaptedPortraitSha256": "d94e078f70190c3e713eea261631d62f9e213babd9d7d84ee0ffb6ac124dc784",
+      "brow": "S10",
+      "candidateStatus": "PASS",
+      "gaze": "E02",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E02-S10.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "d94e078f70190c3e713eea261631d62f9e213babd9d7d84ee0ffb6ac124dc784",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E03-S10-adapted-layer.png",
+      "adaptedLayerSha256": "df48cda21c40b44411e8a5e18001e765d5016a50f141ec999ab5a55c7eee7791",
+      "adaptedPortrait": "E03-S10-adapted.png",
+      "adaptedPortraitSha256": "37a7acf9c40d9a704d5c25fb7d5a5118d785a0c9a3c07d7ea57940ae951d1e3f",
+      "brow": "S10",
+      "candidateStatus": "PASS",
+      "gaze": "E03",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E03-S10.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "37a7acf9c40d9a704d5c25fb7d5a5118d785a0c9a3c07d7ea57940ae951d1e3f",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E04-S10-adapted-layer.png",
+      "adaptedLayerSha256": "df48cda21c40b44411e8a5e18001e765d5016a50f141ec999ab5a55c7eee7791",
+      "adaptedPortrait": "E04-S10-adapted.png",
+      "adaptedPortraitSha256": "e6a0f11dca2fb41acdb2f0d4df57f1f33958d32626eaeb75af69a91f3513ead0",
+      "brow": "S10",
+      "candidateStatus": "PASS",
+      "gaze": "E04",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E04-S10.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "e6a0f11dca2fb41acdb2f0d4df57f1f33958d32626eaeb75af69a91f3513ead0",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E05-S10-adapted-layer.png",
+      "adaptedLayerSha256": "df48cda21c40b44411e8a5e18001e765d5016a50f141ec999ab5a55c7eee7791",
+      "adaptedPortrait": "E05-S10-adapted.png",
+      "adaptedPortraitSha256": "56d9a59f734859988f745c92b1d7203ace7d2d241fe0e66d5301e70e989f4afc",
+      "brow": "S10",
+      "candidateStatus": "PASS",
+      "gaze": "E05",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E05-S10.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "56d9a59f734859988f745c92b1d7203ace7d2d241fe0e66d5301e70e989f4afc",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E06-S10-adapted-layer.png",
+      "adaptedLayerSha256": "df48cda21c40b44411e8a5e18001e765d5016a50f141ec999ab5a55c7eee7791",
+      "adaptedPortrait": "E06-S10-adapted.png",
+      "adaptedPortraitSha256": "17bbc34fa21b632e7613268304667ebbc24075d96af9dee53cb5c661dda2391f",
+      "brow": "S10",
+      "candidateStatus": "PASS",
+      "gaze": "E06",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E06-S10.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "17bbc34fa21b632e7613268304667ebbc24075d96af9dee53cb5c661dda2391f",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E07-S10-adapted-layer.png",
+      "adaptedLayerSha256": "37042282e5ed350b7cfb0f83266d8893b0c403783edffa680a0ab9b56982c95a",
+      "adaptedPortrait": "E07-S10-adapted.png",
+      "adaptedPortraitSha256": "3ad8ea3d0b8b9c8a43d4ed04a8e3d96d84ff0da1c71886e7bd398f2101648134",
+      "brow": "S10",
+      "candidateStatus": "PASS",
+      "gaze": "E07",
+      "opaqueEyeOverlapPixels": 2,
+      "output": "E07-S10.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "5a2318cdf38899c8913d67dd2962d4045f096beb82304a34f3b7ea02b64f4569",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -1
+        ]
+      ],
+      "unadaptedStatus": "FAIL"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E08-S10-adapted-layer.png",
+      "adaptedLayerSha256": "df48cda21c40b44411e8a5e18001e765d5016a50f141ec999ab5a55c7eee7791",
+      "adaptedPortrait": "E08-S10-adapted.png",
+      "adaptedPortraitSha256": "346b3875bdd65dc3cd6eb9b3d9b031a79be302cf4a80d0d7945075cfa2d375d9",
+      "brow": "S10",
+      "candidateStatus": "PASS",
+      "gaze": "E08",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E08-S10.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "346b3875bdd65dc3cd6eb9b3d9b031a79be302cf4a80d0d7945075cfa2d375d9",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E09-S10-adapted-layer.png",
+      "adaptedLayerSha256": "df48cda21c40b44411e8a5e18001e765d5016a50f141ec999ab5a55c7eee7791",
+      "adaptedPortrait": "E09-S10-adapted.png",
+      "adaptedPortraitSha256": "35172afdb34db6a239165678b2e52453d7c0e1a94b2ab8b42cf53e1a9a12e848",
+      "brow": "S10",
+      "candidateStatus": "PASS",
+      "gaze": "E09",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E09-S10.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "35172afdb34db6a239165678b2e52453d7c0e1a94b2ab8b42cf53e1a9a12e848",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E10-S10-adapted-layer.png",
+      "adaptedLayerSha256": "df48cda21c40b44411e8a5e18001e765d5016a50f141ec999ab5a55c7eee7791",
+      "adaptedPortrait": "E10-S10-adapted.png",
+      "adaptedPortraitSha256": "97ae1c33a2f65b14d64d99967e5294e8107fb80ac36876bfc7d8523f5bcd14ac",
+      "brow": "S10",
+      "candidateStatus": "PASS",
+      "gaze": "E10",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E10-S10.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "97ae1c33a2f65b14d64d99967e5294e8107fb80ac36876bfc7d8523f5bcd14ac",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    },
+    {
+      "adaptationStatus": "BLOCKED",
+      "adaptedLayer": "E11-S10-adapted-layer.png",
+      "adaptedLayerSha256": "df48cda21c40b44411e8a5e18001e765d5016a50f141ec999ab5a55c7eee7791",
+      "adaptedPortrait": "E11-S10-adapted.png",
+      "adaptedPortraitSha256": "fe4691082dbf210a8d3ef601771e87880b78ee385cf8babf23bd848af7a79259",
+      "brow": "S10",
+      "candidateStatus": "PASS",
+      "gaze": "E11",
+      "opaqueEyeOverlapPixels": 0,
+      "output": "E11-S10.png",
+      "reason": "Gaze-specific semantic anchors not validated",
+      "remainingOverlap": 0,
+      "sha256": "fe4691082dbf210a8d3ef601771e87880b78ee385cf8babf23bd848af7a79259",
+      "translations": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unadaptedStatus": "PASS"
+    }
+  ],
+  "correctedOverlapCases": 23,
+  "executedDiagnostics": 110,
+  "inputHashes": {
+    "assets/portraits/species/human/male/base/human-male-base-original.png": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844",
+    "assets/portraits/species/human/male/parts/eyebrows/S01-layer.png": "af4a539564b2f6fed1deb8b2fd4c7da9613eab8e41e08d723984aaf4add58f0c",
+    "assets/portraits/species/human/male/parts/eyebrows/S02-layer.png": "0755d4fb2ecfb5a3fbfa4156bab47af6c6476241f894898d66a6758f64ee4dd3",
+    "assets/portraits/species/human/male/parts/eyebrows/S03-layer.png": "b92c1cc924c3037ca7a327817300cf41096a4b30279b40639d1665e20bfcf371",
+    "assets/portraits/species/human/male/parts/eyebrows/S04-layer.png": "890fd584a230d92b54307d4af941d64ba102c0f4c830df7a526d3d8ef8573135",
+    "assets/portraits/species/human/male/parts/eyebrows/S05-layer.png": "c75e48d0459cda8e6e38c28f71b3622799712f3252eff60805771ed0337fb184",
+    "assets/portraits/species/human/male/parts/eyebrows/S06-layer.png": "3125c4f91f6027a6ba49d01d10d18d9d1ab296c824f0cc0fecffece9c6c38d53",
+    "assets/portraits/species/human/male/parts/eyebrows/S07-layer.png": "665da3151f4d3371faab06191d549c729409660289ce185dc34aadec3a20ce7e",
+    "assets/portraits/species/human/male/parts/eyebrows/S08-layer.png": "2076e2a38d46fb4bb4e25bb0c89b9e4c2ea937909aede6d941ad92a2cb20288f",
+    "assets/portraits/species/human/male/parts/eyebrows/S09-layer.png": "48d7a84608db610a10a22300e399faebf1019815e87632326daadb5c44ffd17c",
+    "assets/portraits/species/human/male/parts/eyebrows/S10-layer.png": "df48cda21c40b44411e8a5e18001e765d5016a50f141ec999ab5a55c7eee7791",
+    "assets/portraits/species/human/male/parts/eyes/E01-layer.png": "94203294a39ce4f2d1bbfea6d99afb9e5d1d18b87dec34c78c9e3f047a0a5439",
+    "assets/portraits/species/human/male/parts/eyes/E02-layer.png": "08a436b52e3659c0c04d6297330d372be48de304212902068b53d2d069b8adae",
+    "assets/portraits/species/human/male/parts/eyes/E03-layer.png": "db9cc0b2c036f9c2f86b95f1fc1436231eecbc94f03303d03907c6fa379a63e7",
+    "assets/portraits/species/human/male/parts/eyes/E04-layer.png": "7e67451eacfe45ef427286632a43a76331cf0f385c67eac8be45d10052869aba",
+    "assets/portraits/species/human/male/parts/eyes/E05-layer.png": "cc8959d17ebd9258d65a0a2ed328e01b4796de39346cf5190ef8ac7bb3323515",
+    "assets/portraits/species/human/male/parts/eyes/E06-layer.png": "9d02a90182f2afaca82bf91040c0e1240b251c2030ee122fe555ca7d6c0f9b8f",
+    "assets/portraits/species/human/male/parts/eyes/E07-layer.png": "78cc3baea4fe676abc1e25807bd8cc5aa8949cdd7ca7e1666101a849f6fc4960",
+    "assets/portraits/species/human/male/parts/eyes/E08-layer.png": "84a4dc8d23d98ac98aa2c73fd87d19fa122185e801290a780a226f7437ce8740",
+    "assets/portraits/species/human/male/parts/eyes/E09-layer.png": "f56bc0de62d94680928916d702e6f496b0f08b0797c6a27bf874ad909f030570",
+    "assets/portraits/species/human/male/parts/eyes/E10-layer.png": "95be3a471babc488c084ea1b6a244a140e1c70220ca1a0bc258019e9a596c88c",
+    "assets/portraits/species/human/male/parts/eyes/E11-layer.png": "c55be52b85584967880b0e8cee54095549ae0ca6c7648835f68258513b0c1839"
+  },
+  "overlapCases": 23,
+  "plannedCases": 110,
+  "scope": "Unadapted exploratory overlap diagnostic, not adaptive compatibility",
+  "sourceCommit": "7846b75f2742b4fe9d0f992cde1a0583e2d22841"
+}
