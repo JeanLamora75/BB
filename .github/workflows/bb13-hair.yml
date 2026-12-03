@@ -1,0 +1,24 @@
+name: BB-13 hair acceptance
+on:
+  push:
+    branches: [docs/spike-portraits-architecture]
+    paths:
+      - '.github/workflows/bb13-hair.yml'
+      - 'scripts/portraits/v2/hair.py'
+      - 'scripts/portraits/v2/tests/test_hair.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt
+      - run: python -m unittest discover -s scripts/portraits/v2/tests -p test_hair.py -v
+      - name: Historical regression
+        run: python -m scripts.portraits.v2.compatibility --root . --manifest scripts/portraits/production-manifests/P06-v2.json --reference _bmad-output/test-artifacts/portraits/production/runs/600555f0ac08f929fd421a801ae953b0e16b20d5/P06-v2 --output "$RUNNER_TEMP/bb13"
+      - run: git diff --exit-code
