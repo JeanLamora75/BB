@@ -53,7 +53,8 @@ def bind(root,commit,resolved,scenarios,load):
     registry=load_registry_data(validate('registry',_json_blob(root,commit,'scripts/portraits/v2/registry.json')))
     skin_depths={}
     bound_slots=[]
-    categories={'eyes':'eyes','eyebrows':'eyebrows','nose':'nose','mouth':'mouth','hair':'hair'}
+    head_hair={}
+    categories={'eyes':'eyes','eyebrows':'eyebrows','nose':'nose','mouth':'mouth','hair':'hair-front','hairBack':'hair-back'}
     def checked(identifier,axis,bindings):
         ref=bindings[axis]
         if type(ref.get('revision')) is not int or ref['revision'] < 1:
@@ -92,16 +93,31 @@ def bind(root,commit,resolved,scenarios,load):
         params=scenario.get('strategyParameters',{})
         context=scenario['before']+scenario['after']
         if kind=='tattoo':
+            if 'hairBack' not in scenario['variation']:
+                raise ValueError('Explicit front and back hair bindings required')
             expected={axis:scenario['variation'][axis] for axis in categories}
             if set(bindings)!=set(expected): raise ValueError('Incomplete tattoo bindings')
             skin_depths[scenario['scenarioId']]=bind_skin_depth(resolved,scenario,load)
             if skin_depths[scenario['scenarioId']]['status']!='approved':
                 unapproved.add(skin_depths[scenario['scenarioId']]['paletteId'])
                 if required: raise ValueError('Approved skin palette required')
+            items={}
             for axis,identifier in expected.items():
                 item=checked(identifier,axis,bindings)
                 if not pairs(item['layers'])<=pairs(context):
                     raise ValueError('Declared matrix layer not used: '+axis)
+                items[axis]=item
+            front,back=items['hair'],items['hairBack']
+            if front['componentId']==back['componentId'] or pairs(front['layers']) & pairs(back['layers']):
+                raise ValueError('Distinct front and back hair resources required')
+            if len(front['layers'])!=1 or len(back['layers'])!=1:
+                raise ValueError('Exactly one front and one back hair layer required')
+            # Keep the physical rear layer behind the anatomical base. The front
+            # layer stays in the declared context order. No implicit slot alias.
+            rear=back['layers'][0]
+            if sum((r['path'],r['sha256'])==(rear['path'],rear['sha256']) for r in context)!=1:
+                raise ValueError('Rear hair layer must occur exactly once')
+            head_hair[scenario['scenarioId']]=dict(front=front['layers'][0],back=rear)
         elif kind=='eyebrows':
             brow,eye=scenario['matrixCase']
             if set(bindings)!={'eyebrows','eyes'}: raise ValueError('Incomplete eyebrow bindings')
@@ -132,6 +148,8 @@ def bind(root,commit,resolved,scenarios,load):
     result={'resourceBindingStatus':'PASS','boundCases':len(scenarios),
             'approvalBindingStatus':'BLOCKED' if unapproved else 'PASS',
             'unapprovedResources':sorted(unapproved),'skinDepthBindings':skin_depths,'hairSlotBindings':bound_slots}
+    if head_hair:
+        result['headHairBindings']=head_hair
     if unapproved:
         result.update(compatibilityStatus='BLOCKED',compatibilityReason='One or more bound resources are not approved')
     return result

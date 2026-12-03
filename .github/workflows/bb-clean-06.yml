@@ -6,7 +6,8 @@ on:
       - '.github/workflows/bb-clean-06.yml'
       - 'assets/portraits/**'
       - 'tests/portraits/**'
-      - 'scripts/portraits/v2/**'
+      - 'scripts/portraits/**'
+      - '_bmad-output/planning-artifacts/architecture/spike-portraits/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -87,6 +88,9 @@ jobs:
       - name: Execute all 140 derived facial hair cases
         if: always()
         run: python -m scripts.portraits.v2.hair_matrix_replay --repair-candidates --derive-variants --commit "$GITHUB_SHA" --output "$RUNNER_TEMP/hair-matrix-complete"
+      - name: Verify compact historical provenance
+        if: always()
+        run: python -m scripts.portraits.v2.migration_inventory --commit "$GITHUB_SHA" --output "$RUNNER_TEMP/clean06-provenance.json"
       - name: Scoped migration and restored production replay
         if: always()
         run: python -m scripts.portraits.v2.migration_archive --commit "$GITHUB_SHA" --output "$RUNNER_TEMP/clean06-migration"
@@ -111,4 +115,5 @@ jobs:
             ${{ runner.temp }}/hair-matrix-repaired/
             ${{ runner.temp }}/hair-matrix-complete/
             ${{ runner.temp }}/clean06-migration/
+            ${{ runner.temp }}/clean06-provenance.json
           if-no-files-found: error

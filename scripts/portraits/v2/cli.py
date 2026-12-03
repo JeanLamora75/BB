@@ -80,6 +80,15 @@ def produce(root, commit, manifest, catalogue_path, output):
         scenario_base = base
         if sid in matrix_status.get('skinDepthBindings', {}):
             scenario_base = apply_skin_depth(base, resolved, scenario, load)
+        head_hair=matrix_status.get('headHairBindings',{}).get(sid)
+        rear_ref=None
+        if head_hair is not None:
+            if strategy not in ('standard-overlay','skin-overlay') or 'edges' in scenario or 'protected' in scenario:
+                raise CompositionError('Paired head hair requires the ordered overlay context')
+            rear_ref=head_hair['back']
+            scenario_base=Image.alpha_composite(load(rear_ref,'RGBA',(512,512)),scenario_base)
+        def is_rear(ref):
+            return rear_ref is not None and (ref['path'],ref['sha256'])==(rear_ref['path'],rear_ref['sha256'])
         if strategy == 'anchored-overlay':
             witness, result = anchored_candidate(scenario_base, layers, support, resolved, scenario, load)
         elif strategy == 'equipment':
@@ -105,7 +114,8 @@ def produce(root, commit, manifest, catalogue_path, output):
         else:
             context = scenario_base.copy()
             for ref in scenario['before']:
-                context = Image.alpha_composite(context, load(ref, 'RGBA', (512, 512)))
+                if not is_rear(ref):
+                    context = Image.alpha_composite(context, load(ref, 'RGBA', (512, 512)))
             if strategy == 'palette-transform':
                 witness, result = palette_candidate(context, layers, support, resolved, scenario, load)
             elif strategy == 'facial-hair':
@@ -115,6 +125,8 @@ def produce(root, commit, manifest, catalogue_path, output):
             else:
                 witness, result = compose(context, layers, support, strategy)
             for ref in scenario['after']:
+                if is_rear(ref):
+                    continue
                 overlay = load(ref, 'RGBA', (512, 512))
                 witness = Image.alpha_composite(witness, overlay)
                 result = Image.alpha_composite(result, overlay)

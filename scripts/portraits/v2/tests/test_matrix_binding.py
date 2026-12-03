@@ -34,7 +34,7 @@ class MatrixBindingTests(unittest.TestCase):
             self.palettes.append(palette)
             s['skinPalette']={'paletteId':palette['paletteId'],'revision':1}
             bindings={}
-            for axis in ('eyes','eyebrows','nose','mouth','hair'):
+            for axis in ('eyes','eyebrows','nose','mouth','hair','hairBack'):
                 name=f'{axis}-{i}'
                 row[axis]=name
                 path=name+'.png'
@@ -43,7 +43,8 @@ class MatrixBindingTests(unittest.TestCase):
                 im.save(self.f.root/path)
                 ref=dict(path=path,sha256=hashlib.sha256((self.f.root/path).read_bytes()).hexdigest())
                 item=copy.deepcopy(self.f.catalogue['components'][0])
-                item.update(componentId=name,categoryId=axis,layers=[dict(ref,slot=axis)],masks=[],colorRoles=[])
+                category={'hair':'hair-front','hairBack':'hair-back'}.get(axis,axis)
+                item.update(componentId=name,categoryId=category,layers=[dict(ref,slot=category)],masks=[],colorRoles=[])
                 self.f.catalogue['components'].append(item)
                 bindings[axis]={'componentId':name,'revision':1}
                 s['before'].append(ref)
@@ -61,6 +62,7 @@ class MatrixBindingTests(unittest.TestCase):
         self.assertEqual(audit['matrix']['approvalBindingStatus'],'BLOCKED')
         self.assertEqual(audit['matrix']['compatibilityStatus'],'BLOCKED')
         self.assertEqual(len(audit['matrix']['skinDepthBindings']),4)
+        self.assertEqual(len(audit['matrix']['headHairBindings']),4)
         colors=[]
         for i in range(4):
             with Image.open(self.output/f's{i}-witness.png') as witness, Image.open(self.output/f's{i}-candidate.png') as candidate:
@@ -115,4 +117,21 @@ class MatrixBindingTests(unittest.TestCase):
     def test_wrong_palette_revision(self):
         self.profile['scenarios'][0]['skinPalette']['revision']=2
         with self.assertRaisesRegex(ValueError,'Missing or ambiguous reference'):
+            self.run_candidate()
+
+    def test_missing_rear_binding(self):
+        del self.profile['scenarios'][0]['matrixResources']['hairBack']
+        with self.assertRaisesRegex(ValueError,'Incomplete tattoo bindings'):
+            self.run_candidate()
+        self.assertFalse(self.output.exists())
+
+    def test_legacy_hair_category_rejected(self):
+        next(c for c in self.f.catalogue['components'] if c['componentId']=='hair-0')['categoryId']='hair'
+        with self.assertRaisesRegex(ValueError,'Matrix category mismatch'):
+            self.run_candidate()
+
+    def test_duplicate_rear_resource_rejected(self):
+        s=self.profile['scenarios'][0]
+        s['before'].append(s['before'][-1])
+        with self.assertRaisesRegex(ValueError,'Rear hair layer must occur exactly once'):
             self.run_candidate()

@@ -1,0 +1,3175 @@
+{
+  "schemaVersion": 1,
+  "historicalCommit": "41e5d89d67a091d599f5b05fdc5e7394120630c3",
+  "historicalRootTree": "71fcae84342b1e9d96181af1cc498bab557bf4d7",
+  "manifestGitBlob": "22617dce4c5536f92b4117b78b00570359304a62",
+  "trees": {
+    "": {
+      "sha": "71fcae84342b1e9d96181af1cc498bab557bf4d7",
+      "entries": [
+        {
+          "name": ".agents",
+          "mode": "040000",
+          "sha": "41869ac56293e2fbcba7824f3afe608841d005d5"
+        },
+        {
+          "name": ".github",
+          "mode": "040000",
+          "sha": "59c153b9e72bbf029a7dd0a555af872afb3a0fa3"
+        },
+        {
+          "name": ".gitignore",
+          "mode": "100644",
+          "sha": "8a9aa9034bc0b00b0a2e4d292e7d0822cb33fe8e"
+        },
+        {
+          "name": "AGENTS.md",
+          "mode": "100644",
+          "sha": "3081d60d529aca5d6c871c2ad908b8f30ae4152e"
+        },
+        {
+          "name": "_bmad-output",
+          "mode": "040000",
+          "sha": "5bfc0beeeb6a9ea012d708938fa3902eb16cf584"
+        },
+        {
+          "name": "_bmad",
+          "mode": "040000",
+          "sha": "e0e1ed86778916d8cbc2d704af251efb2a2fb145"
+        },
+        {
+          "name": "assets",
+          "mode": "040000",
+          "sha": "bb17ee15d0f5103ee9820297614b40750cdce9c8"
+        },
+        {
+          "name": "docs",
+          "mode": "040000",
+          "sha": "10f25a9cb5fb8e463014bdd44ec5d637468bb2d9"
+        },
+        {
+          "name": "experiments",
+          "mode": "040000",
+          "sha": "ad9d9e69a4998ae2074488af5a9f7effebc410ef"
+        },
+        {
+          "name": "recovery",
+          "mode": "040000",
+          "sha": "6083cbfc7eaa730f464ae677ddc63d616bcc9dba"
+        },
+        {
+          "name": "scripts",
+          "mode": "040000",
+          "sha": "65b9c275d098fd1ea5a5429c0e4dda5e16181e6a"
+        }
+      ]
+    },
+    "_bmad-output": {
+      "sha": "5bfc0beeeb6a9ea012d708938fa3902eb16cf584",
+      "entries": [
+        {
+          "name": "implementation-artifacts",
+          "mode": "040000",
+          "sha": "91770d6c295f4457297d67cc27fd16ab9bb378ff"
+        },
+        {
+          "name": "planning-artifacts",
+          "mode": "040000",
+          "sha": "112120b026a08e6a92afb954534cce0e1fc4b06f"
+        },
+        {
+          "name": "test-artifacts",
+          "mode": "040000",
+          "sha": "cb7eb0a468c28c6f47aae66d3143ba6cdb83f7a9"
+        }
+      ]
+    },
+    "_bmad-output/test-artifacts": {
+      "sha": "cb7eb0a468c28c6f47aae66d3143ba6cdb83f7a9",
+      "entries": [
+        {
+          "name": "README.md",
+          "mode": "100644",
+          "sha": "7c80b86c00e6e428b3880cecf331d2b76019ec48"
+        },
+        {
+          "name": "portraits",
+          "mode": "040000",
+          "sha": "6f907fb4863a388db1e2708dc3431cd276112307"
+        }
+      ]
+    },
+    "_bmad-output/test-artifacts/portraits": {
+      "sha": "6f907fb4863a388db1e2708dc3431cd276112307",
+      "entries": [
+        {
+          "name": "BB-GFX-PIPELINE-CERTIFICATION.md",
+          "mode": "100644",
+          "sha": "69f4c6498fab3b6996ecef5f30fc68634ba00580"
+        },
+        {
+          "name": "color-sync",
+          "mode": "040000",
+          "sha": "e33c33c9b8b1446b9ee82d01733714e39ece4275"
+        },
+        {
+          "name": "color",
+          "mode": "040000",
+          "sha": "47ba1fbfb38d509bbc23fbee89a91f805b8ebc59"
+        },
+        {
+          "name": "hair-lot",
+          "mode": "040000",
+          "sha": "8645a6afec0453ef736ea5b73b981df193532b42"
+        },
+        {
+          "name": "pilosity",
+          "mode": "040000",
+          "sha": "13919d35bfd9a02c71482c7e763efa20558e9c21"
+        },
+        {
+          "name": "production",
+          "mode": "040000",
+          "sha": "cc96bfe48f2db3ecf93957abad5d840945ce921f"
+        },
+        {
+          "name": "recovered",
+          "mode": "040000",
+          "sha": "b032579b0c7a5d6ce402774414b2d7b62f3e08bb"
+        },
+        {
+          "name": "transfer",
+          "mode": "040000",
+          "sha": "18f01d4cedd9b5de0fdfcd6f7c77ede990582752"
+        },
+        {
+          "name": "v2",
+          "mode": "040000",
+          "sha": "22563f37175c27569cf85d41158a613ac43b18b3"
+        }
+      ]
+    },
+    "_bmad-output/test-artifacts/portraits/recovered": {
+      "sha": "b032579b0c7a5d6ce402774414b2d7b62f3e08bb",
+      "entries": [
+        {
+          "name": "C06-v2-audit.json",
+          "mode": "100644",
+          "sha": "243a53cfb05d496fed549a16d2d39c21c4a0907d"
+        },
+        {
+          "name": "P10-B03.png",
+          "mode": "100644",
+          "sha": "fda944c0b63bcd415fdced577a695eeec21ad290"
+        },
+        {
+          "name": "pilosite-v3-assemblages-1.png",
+          "mode": "100644",
+          "sha": "875c111f34bbe69100e5303bcabc2adebebc4dbe"
+        },
+        {
+          "name": "pilosite-v3-assemblages-2.png",
+          "mode": "100644",
+          "sha": "15977386624eb3e6496d8c8c7106f393f5f476e8"
+        }
+      ]
+    },
+    "assets": {
+      "sha": "bb17ee15d0f5103ee9820297614b40750cdce9c8",
+      "entries": [
+        {
+          "name": "portraits",
+          "mode": "040000",
+          "sha": "ac063df20aadb56c686d2b40ac9feed66abb9175"
+        }
+      ]
+    },
+    "assets/portraits": {
+      "sha": "ac063df20aadb56c686d2b40ac9feed66abb9175",
+      "entries": [
+        {
+          "name": "catalog",
+          "mode": "040000",
+          "sha": "742b616dd400e67eb4cac8091126dcd8e7d61c9c"
+        },
+        {
+          "name": "palettes",
+          "mode": "040000",
+          "sha": "f52aafe24be1c7ce8ba95b8ff293557aeda353c5"
+        },
+        {
+          "name": "schemas",
+          "mode": "040000",
+          "sha": "0d814ac0795acc96ab5cdf6e2942a9b8b66c7240"
+        },
+        {
+          "name": "species",
+          "mode": "040000",
+          "sha": "df9970b0326e610530c9800a9d26628d64ea0e30"
+        }
+      ]
+    },
+    "assets/portraits/species": {
+      "sha": "df9970b0326e610530c9800a9d26628d64ea0e30",
+      "entries": [
+        {
+          "name": "human",
+          "mode": "040000",
+          "sha": "9adc51398db02d14f45b3e76df306d92b76babb7"
+        }
+      ]
+    },
+    "assets/portraits/species/human": {
+      "sha": "9adc51398db02d14f45b3e76df306d92b76babb7",
+      "entries": [
+        {
+          "name": "female",
+          "mode": "040000",
+          "sha": "cb05efa8c4b403a50d0fcbdec7429aa787a8a85b"
+        },
+        {
+          "name": "male",
+          "mode": "040000",
+          "sha": "e1052771ce7904b91cbf912e4f5c63fb2b51c596"
+        },
+        {
+          "name": "palettes.json",
+          "mode": "100644",
+          "sha": "a2547a7d7fc9f616d0a71d6e18b3b9234c630681"
+        },
+        {
+          "name": "shared",
+          "mode": "040000",
+          "sha": "f0b9cf2e2c306023823c47ae9a187aeae24d3e47"
+        }
+      ]
+    },
+    "assets/portraits/species/human/male": {
+      "sha": "e1052771ce7904b91cbf912e4f5c63fb2b51c596",
+      "entries": [
+        {
+          "name": "base",
+          "mode": "040000",
+          "sha": "ee48213d2ee3ded4ce58278e5cdd31535584a17c"
+        },
+        {
+          "name": "guides",
+          "mode": "040000",
+          "sha": "0e7a1d5a863ec3e033c04033aa3d09469fd10862"
+        },
+        {
+          "name": "masks",
+          "mode": "040000",
+          "sha": "6b60f16a610ba25eed05802865e7af5eb5db54df"
+        },
+        {
+          "name": "parts",
+          "mode": "040000",
+          "sha": "2aae4b3369313c3af7c76805bd504f768d1fa5a7"
+        },
+        {
+          "name": "recovery-manifest.json",
+          "mode": "100644",
+          "sha": "22617dce4c5536f92b4117b78b00570359304a62"
+        },
+        {
+          "name": "sources",
+          "mode": "040000",
+          "sha": "cd20ca941169f395c38d0d2ec8eda93abb0cbe4e"
+        },
+        {
+          "name": "template.json",
+          "mode": "100644",
+          "sha": "175dc2092d3238c14fb155903f4bd872a025121e"
+        }
+      ]
+    },
+    "assets/portraits/species/human/male/base": {
+      "sha": "ee48213d2ee3ded4ce58278e5cdd31535584a17c",
+      "entries": [
+        {
+          "name": "candidates",
+          "mode": "040000",
+          "sha": "e730e1ff11db2fcb233eb192a1dc1a3216c4d6a5"
+        },
+        {
+          "name": "human-male-base-0001.svg",
+          "mode": "100644",
+          "sha": "f5723747440e5da6446d69e51304a62e8cfc8aa0"
+        },
+        {
+          "name": "human-male-base-original.png",
+          "mode": "100644",
+          "sha": "0c7a9218217bf09fb4339e338b8bc6ac70a14901"
+        },
+        {
+          "name": "human-male-ears-0001.svg",
+          "mode": "100644",
+          "sha": "f6cfffa3872e9321cbdc93233cd34ee53e08ef33"
+        },
+        {
+          "name": "human-male-face-base-0001.svg",
+          "mode": "100644",
+          "sha": "cd88f7f0c037ff4800f89252b964b67248fd6c50"
+        },
+        {
+          "name": "human-male-neck-0001.svg",
+          "mode": "100644",
+          "sha": "62d66fd4fed93598f2fe3e7ed8c3c53763987d15"
+        }
+      ]
+    },
+    "assets/portraits/species/human/male/base/candidates": {
+      "sha": "e730e1ff11db2fcb233eb192a1dc1a3216c4d6a5",
+      "entries": [
+        {
+          "name": "human-male-base-0001.png",
+          "mode": "100644",
+          "sha": "efbea9ebf7535a9f5ab863573e0d791bbadce1b8"
+        }
+      ]
+    },
+    "assets/portraits/species/human/male/masks": {
+      "sha": "6b60f16a610ba25eed05802865e7af5eb5db54df",
+      "entries": [
+        {
+          "name": "eyebrows",
+          "mode": "040000",
+          "sha": "a5d20d9f0da3781401524682b14222b292a58f19"
+        },
+        {
+          "name": "facial-hair",
+          "mode": "040000",
+          "sha": "a8b88181832361e7e9c5c666258728b21727ec67"
+        },
+        {
+          "name": "hair",
+          "mode": "040000",
+          "sha": "f00305ffad243191a6cc7e2ead06d6576b93e7d5"
+        },
+        {
+          "name": "markings",
+          "mode": "040000",
+          "sha": "2f7722bd93b8680024e30935514197ee6c9604bd"
+        },
+        {
+          "name": "mouths",
+          "mode": "040000",
+          "sha": "b66a0d019722a705e3353a84cca33fc6aa68db8e"
+        },
+        {
+          "name": "noses",
+          "mode": "040000",
+          "sha": "48a2ae045c07c0b6b7285c48f90643cacdfcf84b"
+        }
+      ]
+    },
+    "assets/portraits/species/human/male/masks/eyebrows": {
+      "sha": "a5d20d9f0da3781401524682b14222b292a58f19",
+      "entries": [
+        {
+          "name": "S01-color-mask.png",
+          "mode": "100644",
+          "sha": "2345ff809dac9c91994fe62f222967259b19d596"
+        },
+        {
+          "name": "S02-color-mask.png",
+          "mode": "100644",
+          "sha": "e027cd50cc27371ef231f81911e17cfa9ba23863"
+        },
+        {
+          "name": "S03-color-mask.png",
+          "mode": "100644",
+          "sha": "7ab0e67175c1e9032460b296f0bcd3a90db6da79"
+        },
+        {
+          "name": "S04-color-mask.png",
+          "mode": "100644",
+          "sha": "b7ad88335263077aa91ae5506d3c96ac4f75628d"
+        },
+        {
+          "name": "S05-color-mask.png",
+          "mode": "100644",
+          "sha": "ba7dea75edf313e7afd3fd6e14ba47413100a89e"
+        },
+        {
+          "name": "S06-color-mask.png",
+          "mode": "100644",
+          "sha": "0c3cfe7151c3d2df2b7ad70d4dc44cd274d36683"
+        },
+        {
+          "name": "S08-color-mask.png",
+          "mode": "100644",
+          "sha": "9bf9ea7b2d899c4019b6ff7af0aaf088bf291fe1"
+        },
+        {
+          "name": "S09-color-mask.png",
+          "mode": "100644",
+          "sha": "9aa97ccab1bea65f309d09404712e55e5cbc58d7"
+        },
+        {
+          "name": "candidates",
+          "mode": "040000",
+          "sha": "f52cb3c0a52de44e2a4e6330e8a7064f2d6e78c4"
+        },
+        {
+          "name": "color-candidates",
+          "mode": "040000",
+          "sha": "0b491515b107cbf82ecbfff8a1a09acfc4868a79"
+        }
+      ]
+    },
+    "assets/portraits/species/human/male/masks/eyebrows/candidates": {
+      "sha": "f52cb3c0a52de44e2a4e6330e8a7064f2d6e78c4",
+      "entries": [
+        {
+          "name": "S10-legacy-color-mask.png",
+          "mode": "100644",
+          "sha": "03dbb22505430e1869b21adc0bc71af3a4fdc71c"
+        }
+      ]
+    },
+    "assets/portraits/species/human/male/masks/hair": {
+      "sha": "f00305ffad243191a6cc7e2ead06d6576b93e7d5",
+      "entries": [
+        {
+          "name": "C01-alpha-mask.png",
+          "mode": "100644",
+          "sha": "d19f658577fea625828d31abd46488237e360d1a"
+        },
+        {
+          "name": "C01-color-mask.png",
+          "mode": "100644",
+          "sha": "d19f658577fea625828d31abd46488237e360d1a"
+        },
+        {
+          "name": "C02-alpha-mask.png",
+          "mode": "100644",
+          "sha": "cf774ee14dc30748d620009252599e16c9583110"
+        },
+        {
+          "name": "C02-color-mask.png",
+          "mode": "100644",
+          "sha": "cf774ee14dc30748d620009252599e16c9583110"
+        },
+        {
+          "name": "C03-alpha-mask.png",
+          "mode": "100644",
+          "sha": "681c780dfe98e2775964fe487b068b92e7c9dc7e"
+        },
+        {
+          "name": "C03-color-mask.png",
+          "mode": "100644",
+          "sha": "681c780dfe98e2775964fe487b068b92e7c9dc7e"
+        },
+        {
+          "name": "C04-alpha-mask.png",
+          "mode": "100644",
+          "sha": "f847a5114e0f73d2a23b3b282fea69417961d194"
+        },
+        {
+          "name": "C04-color-mask.png",
+          "mode": "100644",
+          "sha": "f847a5114e0f73d2a23b3b282fea69417961d194"
+        },
+        {
+          "name": "C05-alpha-mask.png",
+          "mode": "100644",
+          "sha": "fa3ecc03ca0aa75a050916ca3392c47d7d56ce12"
+        },
+        {
+          "name": "C05-color-mask.png",
+          "mode": "100644",
+          "sha": "fa3ecc03ca0aa75a050916ca3392c47d7d56ce12"
+        },
+        {
+          "name": "C06-v2-alpha-mask.png",
+          "mode": "100644",
+          "sha": "f9e169ce7223e002a0ae214b61cc0f67c28903bf"
+        },
+        {
+          "name": "C06-v2-ear-mask.png",
+          "mode": "100644",
+          "sha": "0c823a217fdd54ab849ec17f9612befd1c6ef3c4"
+        },
+        {
+          "name": "C07-v4-alpha-mask.png",
+          "mode": "100644",
+          "sha": "ad14f088d048ae753ceeb1eca99eee1f7c8420d0"
+        },
+        {
+          "name": "C08-v8-alpha-mask.png",
+          "mode": "100644",
+          "sha": "3f82ff405fb449e7c7b497de924af3f69191bcb7"
+        },
+        {
+          "name": "C09-alpha-mask.png",
+          "mode": "100644",
+          "sha": "4b277a27d9facc9816a3655d2c978f6f1f4c8e29"
+        },
+        {
+          "name": "C10-v2-alpha-mask.png",
+          "mode": "100644",
+          "sha": "ad3c25abe05d53a376d31270dec9fa6780d62f28"
+        },
+        {
+          "name": "C11-alpha-mask.png",
+          "mode": "100644",
+          "sha": "d60f8a5b524b78f7165a5046d2ede7ab07c48be5"
+        },
+        {
+          "name": "C12-v6-alpha-mask.png",
+          "mode": "100644",
+          "sha": "9db663d806d135cb734d9e1eeac3cd9305e6b3b7"
+        },
+        {
+          "name": "C13-alpha-mask.png",
+          "mode": "100644",
+          "sha": "59d3bdb315e6be40620ba6a88a108953e7dc5ce1"
+        },
+        {
+          "name": "candidates",
+          "mode": "040000",
+          "sha": "d1976410761903b7662a6264b4bcfb3179c8457d"
+        },
+        {
+          "name": "color-candidates",
+          "mode": "040000",
+          "sha": "9ff26e234eb53e97ef30b7c1a6bf86e897fd30d3"
+        }
+      ]
+    },
+    "assets/portraits/species/human/male/masks/hair/candidates": {
+      "sha": "d1976410761903b7662a6264b4bcfb3179c8457d",
+      "entries": [
+        {
+          "name": "C06-legacy-color-mask.png",
+          "mode": "100644",
+          "sha": "3225c0528ea62b5d5beb2d79eeff8da9291470a8"
+        }
+      ]
+    },
+    "assets/portraits/species/human/male/parts": {
+      "sha": "2aae4b3369313c3af7c76805bd504f768d1fa5a7",
+      "entries": [
+        {
+          "name": "equipment",
+          "mode": "040000",
+          "sha": "01b4f8a5558b108389f32558d4bde9a86528fbce"
+        },
+        {
+          "name": "eyebrows",
+          "mode": "040000",
+          "sha": "6a0dd58b9f949605b6108939c81648f994d33795"
+        },
+        {
+          "name": "eyes",
+          "mode": "040000",
+          "sha": "de2c81312b74605385797377b0b189e78e91e43b"
+        },
+        {
+          "name": "facial-hair",
+          "mode": "040000",
+          "sha": "cbd715c30e4597128c72656323ca54bcfe3d75b8"
+        },
+        {
+          "name": "hair",
+          "mode": "040000",
+          "sha": "fc905d6167486594d477092df946d58a1e41300a"
+        },
+        {
+          "name": "markings",
+          "mode": "040000",
+          "sha": "89bcd36f67ac6926aa414d86da0e14e2a7f2332f"
+        },
+        {
+          "name": "mouths",
+          "mode": "040000",
+          "sha": "63485650a44519237c61e3b7bd8178635af539e5"
+        },
+        {
+          "name": "noses",
+          "mode": "040000",
+          "sha": "e1204be88b511f247d0461de09f4af878643dadc"
+        }
+      ]
+    },
+    "assets/portraits/species/human/male/parts/equipment": {
+      "sha": "01b4f8a5558b108389f32558d4bde9a86528fbce",
+      "entries": [
+        {
+          "name": "armor",
+          "mode": "040000",
+          "sha": "6926fb633805632fd711618f9d796dd4353ca254"
+        },
+        {
+          "name": "candidates",
+          "mode": "040000",
+          "sha": "a44ee456e0b88d684a3efc90abaf7f0971026cb1"
+        }
+      ]
+    },
+    "assets/portraits/species/human/male/parts/equipment/candidates": {
+      "sha": "a44ee456e0b88d684a3efc90abaf7f0971026cb1",
+      "entries": [
+        {
+          "name": "armure-bleue.png",
+          "mode": "100644",
+          "sha": "c00826f85e22acb9ad47204f5fe95d1051c1b21f"
+        },
+        {
+          "name": "armure-rouge.png",
+          "mode": "100644",
+          "sha": "5f922fbf29881c729d0687c123d1701e3587a071"
+        }
+      ]
+    },
+    "assets/portraits/species/human/male/parts/eyebrows": {
+      "sha": "6a0dd58b9f949605b6108939c81648f994d33795",
+      "entries": [
+        {
+          "name": "S01-layer.png",
+          "mode": "100644",
+          "sha": "6fa94fa511c945cecdbe21c828996aeeed6792cd"
+        },
+        {
+          "name": "S02-layer.png",
+          "mode": "100644",
+          "sha": "31dc0684c2ee6f93b1751ab7a21513a9226dda15"
+        },
+        {
+          "name": "S03-layer.png",
+          "mode": "100644",
+          "sha": "632db0356486ca449c83ec98db2c3e69f97447f1"
+        },
+        {
+          "name": "S04-layer.png",
+          "mode": "100644",
+          "sha": "8a44cea619e6a6791b3edd5e385d8dd2e21f0c72"
+        },
+        {
+          "name": "S05-layer.png",
+          "mode": "100644",
+          "sha": "0d30cf5c66e9a698eae43b6e0f3b29ff17394ca2"
+        },
+        {
+          "name": "S06-layer.png",
+          "mode": "100644",
+          "sha": "0513ad074e97c6b763db85ca67eea2d12c87cf0d"
+        },
+        {
+          "name": "S07-layer.png",
+          "mode": "100644",
+          "sha": "710b41d412adbb7604a69d33c9b3fe76dc9b1ad1"
+        },
+        {
+          "name": "S08-layer.png",
+          "mode": "100644",
+          "sha": "f501a4649aa3cf47a74c0e24eddc6a69c6595e76"
+        },
+        {
+          "name": "S09-layer.png",
+          "mode": "100644",
+          "sha": "74cc2e901aa2fe3290ef6245711dca71c0b3b686"
+        },
+        {
+          "name": "S10-layer.png",
+          "mode": "100644",
+          "sha": "1fc87624ec64cce1a19abc27028097c6b1d6d04a"
+        },
+        {
+          "name": "compatibility",
+          "mode": "040000",
+          "sha": "d759002905518f111a348ae5485ae7346d390baa"
+        }
+      ]
+    },
+    "assets/portraits/species/human/male/parts/eyebrows/compatibility": {
+      "sha": "d759002905518f111a348ae5485ae7346d390baa",
+      "entries": [
+        {
+          "name": "E01-S07-layer.png",
+          "mode": "100644",
+          "sha": "35e7cb6603e3003af3acd746b9d62e83c51e3179"
+        }
+      ]
+    },
+    "assets/portraits/species/human/male/parts/eyes": {
+      "sha": "de2c81312b74605385797377b0b189e78e91e43b",
+      "entries": [
+        {
+          "name": "E01-layer.png",
+          "mode": "100644",
+          "sha": "427b0b9b19411480f6cbdc4dfc45ffdc7d6b2cfc"
+        },
+        {
+          "name": "E02-layer.png",
+          "mode": "100644",
+          "sha": "e7c7da4f4870ff8af55e4188dc5f24de3765178d"
+        },
+        {
+          "name": "E03-layer.png",
+          "mode": "100644",
+          "sha": "c8ecd602804071048f3a7c96be1dc80f500ce281"
+        },
+        {
+          "name": "E04-layer.png",
+          "mode": "100644",
+          "sha": "60ddb495c5a858418b8a7499e96172b3059c4968"
+        },
+        {
+          "name": "E05-layer.png",
+          "mode": "100644",
+          "sha": "4512fe99b3da90f5a74770b8b89357e57f673c63"
+        },
+        {
+          "name": "E06-layer.png",
+          "mode": "100644",
+          "sha": "c5578b652a257fb4448e6a3348e0bff6111ab7ca"
+        },
+        {
+          "name": "E07-layer.png",
+          "mode": "100644",
+          "sha": "a0800f91dbf2d3668794f1b3298917c448f7c7dc"
+        },
+        {
+          "name": "E08-layer.png",
+          "mode": "100644",
+          "sha": "68805e8de985c96e43ee9c916428ad7c786d345d"
+        },
+        {
+          "name": "E09-layer.png",
+          "mode": "100644",
+          "sha": "baa6f9c8d6ff5af93b29b3c8011dc87cb6fd891c"
+        },
+        {
+          "name": "E10-layer.png",
+          "mode": "100644",
+          "sha": "6591e0eab78e5e29f6fd6b943ece3c89c6a5dae7"
+        },
+        {
+          "name": "E11-layer.png",
+          "mode": "100644",
+          "sha": "b0434026c271eb9b6339a3f1712ffabb04d4dee4"
+        }
+      ]
+    },
+    "assets/portraits/species/human/male/parts/facial-hair": {
+      "sha": "cbd715c30e4597128c72656323ca54bcfe3d75b8",
+      "entries": [
+        {
+          "name": "candidates",
+          "mode": "040000",
+          "sha": "54d020467ff8ef88e30f553b53e76bd9ec44618d"
+        },
+        {
+          "name": "historical",
+          "mode": "040000",
+          "sha": "ece697e66df42ee32150b910ee5be9df3ce52081"
+        },
+        {
+          "name": "human-male-beard-0001.svg",
+          "mode": "100644",
+          "sha": "90c4b5d1513360e8d07284357d0775d055668879"
+        },
+        {
+          "name": "human-male-beard-0002.svg",
+          "mode": "100644",
+          "sha": "f6a1542726696f8471aa3bc540cf9db963a7d10b"
+        },
+        {
+          "name": "human-male-beard-0003.svg",
+          "mode": "100644",
+          "sha": "e38023843aced92fb7e165136fd53c1f7381c501"
+        },
+        {
+          "name": "human-male-beard-0004.svg",
+          "mode": "100644",
+          "sha": "e65e5d18cad06886657fbea32ba2851f86115212"
+        },
+        {
+          "name": "human-male-beard-0005.svg",
+          "mode": "100644",
+          "sha": "ac8fd813d1c09859b76b81b1bf94496e055c506a"
+        },
+        {
+          "name": "human-male-beard-0006.svg",
+          "mode": "100644",
+          "sha": "9648f74657332382c935c5ec7daf24eefa5d43c0"
+        },
+        {
+          "name": "human-male-mustache-0001.svg",
+          "mode": "100644",
+          "sha": "daeaf0447f834d4dfeca103a4ac1a8a7819b9bd1"
+        },
+        {
+          "name": "human-male-mustache-0002.svg",
+          "mode": "100644",
+          "sha": "89320ce11e6f62595213b97723f33e36bb7f0f3f"
+        },
+        {
+          "name": "human-male-mustache-0003.svg",
+          "mode": "100644",
+          "sha": "f4c7c7d86caad3431f879b78f8149ce8b96ebbf4"
+        },
+        {
+          "name": "human-male-mustache-0004.svg",
+          "mode": "100644",
+          "sha": "7309d417e1872bc3d0566480230f2cb0659af0c4"
+        }
+      ]
+    },
+    "assets/portraits/species/human/male/parts/facial-hair/historical": {
+      "sha": "ece697e66df42ee32150b910ee5be9df3ce52081",
+      "entries": [
+        {
+          "name": "v3",
+          "mode": "040000",
+          "sha": "e7112800abd5d4737186287da0b4a82f78889bb5"
+        }
+      ]
+    },
+    "assets/portraits/species/human/male/parts/facial-hair/historical/v3": {
+      "sha": "e7112800abd5d4737186287da0b4a82f78889bb5",
+      "entries": [
+        {
+          "name": "03-jours.png",
+          "mode": "100644",
+          "sha": "d023d1f47cafde8c84d167ca03e0e2e51975a90a"
+        },
+        {
+          "name": "barbe-moustache-entretien.png",
+          "mode": "100644",
+          "sha": "105f352f2cafdd46def6919ba038028dbade1b7d"
+        },
+        {
+          "name": "barbe-moustache-epaisse.png",
+          "mode": "100644",
+          "sha": "49b4ff33bbcb6d87ebc677ab124f074484627e91"
+        },
+        {
+          "name": "bouc.png",
+          "mode": "100644",
+          "sha": "0477b4ff0fbaf5623ba7ac839337299fb673ed0b"
+        },
+        {
+          "name": "complete.png",
+          "mode": "100644",
+          "sha": "3cc752006ca8f218d5510d378259805bfe641ca2"
+        },
+        {
+          "name": "courte.png",
+          "mode": "100644",
+          "sha": "70a414c8b6d6ab98eae709fc10cf3292d773fa50"
+        },
+        {
+          "name": "favoris-courts.png",
+          "mode": "100644",
+          "sha": "1e6d6458c97e0bada7aaa880f6c8f9a0ff47735a"
+        },
+        {
+          "name": "favoris-longs.png",
+          "mode": "100644",
+          "sha": "bd0e2edae60599b6175b118704374aea98c3c6f5"
+        },
+        {
+          "name": "longue.png",
+          "mode": "100644",
+          "sha": "e7f213717ba0d74f839c811e8598afc6b4d5c261"
+        },
+        {
+          "name": "moustache-classique.png",
+          "mode": "100644",
+          "sha": "ff06b130aec4156ccfec6835a0385964a1f3be49"
+        },
+        {
+          "name": "moustache-epaisse.png",
+          "mode": "100644",
+          "sha": "fe2ab988c59bedd460403ccca11ed61a33db5464"
+        },
+        {
+          "name": "moustache-fine.png",
+          "mode": "100644",
+          "sha": "452953b318b870e8c16b97e7559b1397b5a7310a"
+        },
+        {
+          "name": "tressee.png",
+          "mode": "100644",
+          "sha": "060ce2fb3e3baf5b5781d1173a2d7347d19110bd"
+        }
+      ]
+    },
+    "assets/portraits/species/human/male/parts/hair": {
+      "sha": "fc905d6167486594d477092df946d58a1e41300a",
+      "entries": [
+        {
+          "name": "C01-layer.png",
+          "mode": "100644",
+          "sha": "13521b8fad8db42a0d6deeb044310d586185370b"
+        },
+        {
+          "name": "C02-layer.png",
+          "mode": "100644",
+          "sha": "8b40f6e3a7f09855ce08d7c5ec605d335fb9f0cf"
+        },
+        {
+          "name": "C03-layer.png",
+          "mode": "100644",
+          "sha": "4cdec99ee01bcd0ccab17400d4b22871945712a7"
+        },
+        {
+          "name": "C04-layer.png",
+          "mode": "100644",
+          "sha": "55c596c53c873eded3637eb9482f24b1fae37016"
+        },
+        {
+          "name": "C05-layer.png",
+          "mode": "100644",
+          "sha": "6d6af7b8e926b768bb39c156d0011230fa3153a4"
+        },
+        {
+          "name": "C06-v2-layer.png",
+          "mode": "100644",
+          "sha": "d2000e33ded7c87029600e9d915bf09adc26f468"
+        },
+        {
+          "name": "C07-v4-layer.png",
+          "mode": "100644",
+          "sha": "0d3e1a63592a6fe05148eda4652e1b1b5f647674"
+        },
+        {
+          "name": "C08-v8-layer.png",
+          "mode": "100644",
+          "sha": "6f44a443590e78314d602158078b0c4f507b9f6e"
+        },
+        {
+          "name": "C09-layer.png",
+          "mode": "100644",
+          "sha": "30fde33e05faa246d8e2f03e4139fabfb43bc66c"
+        },
+        {
+          "name": "C10-v2-layer.png",
+          "mode": "100644",
+          "sha": "1b5800780b8eb34d6dd12b1464031b1ddfd2b0ab"
+        },
+        {
+          "name": "C11-layer.png",
+          "mode": "100644",
+          "sha": "4a4bc0b1286e8102d5c98b585492983717e5fc5f"
+        },
+        {
+          "name": "C12-v6-layer.png",
+          "mode": "100644",
+          "sha": "cb67f7a51ae294527e827c8eee9e0deffa7382e3"
+        },
+        {
+          "name": "C13-layer.png",
+          "mode": "100644",
+          "sha": "2bbb0e7043518d1fe6996df9617085c7a7a7537e"
+        }
+      ]
+    },
+    "assets/portraits/species/human/male/parts/mouths": {
+      "sha": "63485650a44519237c61e3b7bd8178635af539e5",
+      "entries": [
+        {
+          "name": "B01-layer.png",
+          "mode": "100644",
+          "sha": "e4f7cf09e7fbadb6341556abbf98acd4666a017e"
+        },
+        {
+          "name": "B02-layer.png",
+          "mode": "100644",
+          "sha": "65daf36f07dfaf830ccec1cf6a44ee5c86c13e9e"
+        },
+        {
+          "name": "B03-layer.png",
+          "mode": "100644",
+          "sha": "b60e95e59f5c10c1ddd89c179e77cd43370d65cc"
+        },
+        {
+          "name": "B04-layer.png",
+          "mode": "100644",
+          "sha": "015b4616c698fea5c9883c4fae0f1e03691caa6f"
+        },
+        {
+          "name": "B05-layer.png",
+          "mode": "100644",
+          "sha": "7b62a908ab3a7d8a00040f76384ee863e1448659"
+        },
+        {
+          "name": "B06-layer.png",
+          "mode": "100644",
+          "sha": "aca45ec2c19b5971e98862551f778e0e87740eef"
+        },
+        {
+          "name": "B07-layer.png",
+          "mode": "100644",
+          "sha": "862ab59de03ae3a7dd16411faba158bc57bc06e9"
+        },
+        {
+          "name": "B08-layer.png",
+          "mode": "100644",
+          "sha": "6e7000aa89de0a331a5e5f26bfd71dfed6e11843"
+        },
+        {
+          "name": "B09-layer.png",
+          "mode": "100644",
+          "sha": "bfdf7c088c69eab6a02b1fefd14e98da597ef5ea"
+        },
+        {
+          "name": "B10-layer.png",
+          "mode": "100644",
+          "sha": "13c95e0bc705cd471f0abacb2dff630e1a900749"
+        },
+        {
+          "name": "candidates",
+          "mode": "040000",
+          "sha": "c36987a2dc56278c541ea518b3f0b29db081a83f"
+        }
+      ]
+    },
+    "assets/portraits/species/human/male/parts/noses": {
+      "sha": "e1204be88b511f247d0461de09f4af878643dadc",
+      "entries": [
+        {
+          "name": "N01-layer.png",
+          "mode": "100644",
+          "sha": "44f59c35be4f061f7c30317ff7d7d6276191e2d4"
+        },
+        {
+          "name": "N02-layer.png",
+          "mode": "100644",
+          "sha": "baf3a5a67f7128d538c390b168d3f62c51814a18"
+        },
+        {
+          "name": "N03-layer.png",
+          "mode": "100644",
+          "sha": "28984f7c6dfedbd4a753b85a58cef182e33be0b7"
+        },
+        {
+          "name": "N04-layer.png",
+          "mode": "100644",
+          "sha": "83d97ced5302bf71ec021df5a17e928030fd81bf"
+        },
+        {
+          "name": "N05-layer.png",
+          "mode": "100644",
+          "sha": "c7443bf29e6aa8abdb834aabba3b0d2b9b91040e"
+        },
+        {
+          "name": "N06-layer.png",
+          "mode": "100644",
+          "sha": "6bc9e74fa5823b6deaffc68fba6f9a6dcdc33d6e"
+        },
+        {
+          "name": "N07-layer.png",
+          "mode": "100644",
+          "sha": "eb42c21e4e4e20bad42775b51d0316d760645444"
+        },
+        {
+          "name": "N08-layer.png",
+          "mode": "100644",
+          "sha": "0a04d92fc0805e79e6c7551df8802b5490889d94"
+        },
+        {
+          "name": "N09-layer.png",
+          "mode": "100644",
+          "sha": "7ccdae65573ccc3e66c129545cc6a2727b2876a2"
+        },
+        {
+          "name": "N10-layer.png",
+          "mode": "100644",
+          "sha": "897633c78d248a7b1167a4171d5ffb6449466c39"
+        }
+      ]
+    },
+    "recovery": {
+      "sha": "6083cbfc7eaa730f464ae677ddc63d616bcc9dba",
+      "entries": [
+        {
+          "name": "BB_E2A",
+          "mode": "040000",
+          "sha": "20b0a1902948beb9ed7bc83689d689382cbe3db8"
+        },
+        {
+          "name": "BB_E2B",
+          "mode": "040000",
+          "sha": "551b5d4cacdc96e492d6043e57bbd216b0539af8"
+        },
+        {
+          "name": "BB_E2C_final",
+          "mode": "040000",
+          "sha": "1fa3030c5429f1bd533cb0ac96710336f0b4df93"
+        },
+        {
+          "name": "BB_calques_chauve",
+          "mode": "040000",
+          "sha": "5efdac2d626e03fd2fec2d01d5589173cdfbae63"
+        },
+        {
+          "name": "BB_calques_originaux",
+          "mode": "040000",
+          "sha": "631fdb00701fd6a6cabe14ce9168fa47c63386bd"
+        },
+        {
+          "name": "BB_joueur_bleu_calques",
+          "mode": "040000",
+          "sha": "99cd653b2fa0d96015dc9f767822b154653fd00c"
+        },
+        {
+          "name": "BB_lot_A",
+          "mode": "040000",
+          "sha": "b13f4a12a40ffbeab992f4ddd4ff0b9f27df5406"
+        },
+        {
+          "name": "BB_lot_B",
+          "mode": "040000",
+          "sha": "e26f3a22af92b5e478c30abb260d56a1f361c113"
+        },
+        {
+          "name": "BB_lot_C",
+          "mode": "040000",
+          "sha": "3955ebc20bf05b1b37f072d348c3b4889a5b6fd9"
+        },
+        {
+          "name": "BB_lot_D_corrige",
+          "mode": "040000",
+          "sha": "238106ea6924915b6c64434f0798493a9e1f8392"
+        },
+        {
+          "name": "BB_lot_E_final",
+          "mode": "040000",
+          "sha": "cbc1107fb36b9e04b4bcdb786d6720954e77912b"
+        },
+        {
+          "name": "BB_pilosite_14",
+          "mode": "040000",
+          "sha": "7d7ed5475b41adda655b0fa2ee56f319eeec835f"
+        },
+        {
+          "name": "BB_pilosite_reprise",
+          "mode": "040000",
+          "sha": "efd628d86e38839f8a8eebb63258a8a68c0a5ba3"
+        },
+        {
+          "name": "BB_pilosite_v3",
+          "mode": "040000",
+          "sha": "5b8632336c14e904294634c4ad0c60d5cf74527f"
+        },
+        {
+          "name": "BB_sauvegarde_partielle",
+          "mode": "040000",
+          "sha": "396bdbb297372319f6edcf4d87b6e7165837833f"
+        },
+        {
+          "name": "Other_files-2",
+          "mode": "040000",
+          "sha": "408a73c1f637bf07f7ad562066e4d95e17869000"
+        },
+        {
+          "name": "Other_files",
+          "mode": "040000",
+          "sha": "5575bb1b564b27294da393abc07a59b69ee10a4e"
+        }
+      ]
+    },
+    "recovery/BB_E2C_final": {
+      "sha": "1fa3030c5429f1bd533cb0ac96710336f0b4df93",
+      "entries": [
+        {
+          "name": "BB_E2C_final",
+          "mode": "040000",
+          "sha": "531b135dc0cf72d6175c3683a55d6131e44e1b96"
+        }
+      ]
+    },
+    "recovery/BB_E2C_final/BB_E2C_final": {
+      "sha": "531b135dc0cf72d6175c3683a55d6131e44e1b96",
+      "entries": [
+        {
+          "name": "bleue.png",
+          "mode": "100644",
+          "sha": "a67c36d4bfe490e89bf811287e7f19a197814135"
+        },
+        {
+          "name": "calques",
+          "mode": "040000",
+          "sha": "ac26ece69996845c09c9d84864f4701c1e6f2685"
+        },
+        {
+          "name": "croises.png",
+          "mode": "100644",
+          "sha": "7d0f7b5161db77696219acae93c5a48a894e2501"
+        },
+        {
+          "name": "entrees",
+          "mode": "040000",
+          "sha": "14f37919621e32298c26c30db6890dec2e0a3acf"
+        },
+        {
+          "name": "portraits",
+          "mode": "040000",
+          "sha": "91ea62946e787ee58fb10b3cefd99f640e907014"
+        },
+        {
+          "name": "rapport.json",
+          "mode": "100644",
+          "sha": "763e04d0eedcd6ff96bc395ec57028cb89791176"
+        },
+        {
+          "name": "reproduction.py",
+          "mode": "100644",
+          "sha": "541a1041eeaec17121f33ebdb918b360ba8fb6c2"
+        },
+        {
+          "name": "rouge.png",
+          "mode": "100644",
+          "sha": "85591508fd64cae0f69a421906e730a2fccf5813"
+        },
+        {
+          "name": "sources",
+          "mode": "040000",
+          "sha": "5589b62a1857c987e0a2f379f9166c8ce8d26c35"
+        },
+        {
+          "name": "visages.png",
+          "mode": "100644",
+          "sha": "588aee98e3c0dccaaaefe2d959a0044007157439"
+        }
+      ]
+    },
+    "recovery/BB_E2C_final/BB_E2C_final/sources": {
+      "sha": "5589b62a1857c987e0a2f379f9166c8ce8d26c35",
+      "entries": [
+        {
+          "name": "armure-bleue.png",
+          "mode": "100644",
+          "sha": "c00826f85e22acb9ad47204f5fe95d1051c1b21f"
+        },
+        {
+          "name": "armure-rouge.png",
+          "mode": "100644",
+          "sha": "5f922fbf29881c729d0687c123d1701e3587a071"
+        },
+        {
+          "name": "barbe-0002.png",
+          "mode": "100644",
+          "sha": "3a3ec60942e75365cef33d3397b5b5e01d9a6c6b"
+        },
+        {
+          "name": "base.png",
+          "mode": "100644",
+          "sha": "d987251b5c5423dfc14df79b1323dd6ae6422035"
+        },
+        {
+          "name": "bouche-0001.png",
+          "mode": "100644",
+          "sha": "5aa5165548e49d65a2ac435b153f7b64a0aeb8f2"
+        },
+        {
+          "name": "bouche-0002.png",
+          "mode": "100644",
+          "sha": "bd7d813db7ca70ab24d3924b82378a719cb0128e"
+        },
+        {
+          "name": "human-male-eyes-0004.png",
+          "mode": "100644",
+          "sha": "f0e64cdc7826f43f94970574313d9b4012c6fea6"
+        },
+        {
+          "name": "human-male-eyes-0005.png",
+          "mode": "100644",
+          "sha": "1a6e5954a1961c4a61d18f67e3f589d401d2cd00"
+        },
+        {
+          "name": "human-male-eyes-0006.png",
+          "mode": "100644",
+          "sha": "9c75955a23eb6e437d483512137bc0b77242ead8"
+        },
+        {
+          "name": "nez-0001.png",
+          "mode": "100644",
+          "sha": "df8d44285b8c1b5db57d70a4e538dc1525637e0f"
+        },
+        {
+          "name": "nez-0002.png",
+          "mode": "100644",
+          "sha": "93e304a520c1e4da15e1c1cb59e86f62c1780760"
+        },
+        {
+          "name": "planche.png",
+          "mode": "100644",
+          "sha": "100163887a7ec686079af968378a82c8967e16c8"
+        },
+        {
+          "name": "rides-0001.png",
+          "mode": "100644",
+          "sha": "b2c8b0ea920b04556ace705af2c7280652931b25"
+        },
+        {
+          "name": "sourcils-0001.png",
+          "mode": "100644",
+          "sha": "ce76188578268d6e13e1f1f8662cfe17b54de522"
+        },
+        {
+          "name": "sourcils-0002.png",
+          "mode": "100644",
+          "sha": "77fec740c507aea3600cc55fada17e3f51bec4be"
+        },
+        {
+          "name": "yeux.png",
+          "mode": "100644",
+          "sha": "9c1ecbefcc9bda820f21eca280dc96ce94616f98"
+        }
+      ]
+    },
+    "recovery/BB_pilosite_v3": {
+      "sha": "5b8632336c14e904294634c4ad0c60d5cf74527f",
+      "entries": [
+        {
+          "name": "BB_pilosite_v3",
+          "mode": "040000",
+          "sha": "42557892eace5a575e8fd9a2fa6385d9c6be6eb9"
+        },
+        {
+          "name": "mnt",
+          "mode": "040000",
+          "sha": "3cfb7fc64608c7851f34bc533ef40faf1cfef5b6"
+        }
+      ]
+    },
+    "recovery/BB_pilosite_v3/BB_pilosite_v3": {
+      "sha": "42557892eace5a575e8fd9a2fa6385d9c6be6eb9",
+      "entries": [
+        {
+          "name": "03-jours.png",
+          "mode": "100644",
+          "sha": "d023d1f47cafde8c84d167ca03e0e2e51975a90a"
+        },
+        {
+          "name": "anciens",
+          "mode": "040000",
+          "sha": "9ae458f621bb0be08812b1845e1e488a00dcc382"
+        },
+        {
+          "name": "assemblages-1.png",
+          "mode": "100644",
+          "sha": "875c111f34bbe69100e5303bcabc2adebebc4dbe"
+        },
+        {
+          "name": "assemblages-2.png",
+          "mode": "100644",
+          "sha": "15977386624eb3e6496d8c8c7106f393f5f476e8"
+        },
+        {
+          "name": "barbe-moustache-entretien.png",
+          "mode": "100644",
+          "sha": "105f352f2cafdd46def6919ba038028dbade1b7d"
+        },
+        {
+          "name": "barbe-moustache-epaisse.png",
+          "mode": "100644",
+          "sha": "49b4ff33bbcb6d87ebc677ab124f074484627e91"
+        },
+        {
+          "name": "bouc.png",
+          "mode": "100644",
+          "sha": "0477b4ff0fbaf5623ba7ac839337299fb673ed0b"
+        },
+        {
+          "name": "complete.png",
+          "mode": "100644",
+          "sha": "3cc752006ca8f218d5510d378259805bfe641ca2"
+        },
+        {
+          "name": "courte.png",
+          "mode": "100644",
+          "sha": "70a414c8b6d6ab98eae709fc10cf3292d773fa50"
+        },
+        {
+          "name": "favoris-courts.png",
+          "mode": "100644",
+          "sha": "1e6d6458c97e0bada7aaa880f6c8f9a0ff47735a"
+        },
+        {
+          "name": "favoris-longs.png",
+          "mode": "100644",
+          "sha": "bd0e2edae60599b6175b118704374aea98c3c6f5"
+        },
+        {
+          "name": "longue.png",
+          "mode": "100644",
+          "sha": "e7f213717ba0d74f839c811e8598afc6b4d5c261"
+        },
+        {
+          "name": "moustache-classique.png",
+          "mode": "100644",
+          "sha": "ff06b130aec4156ccfec6835a0385964a1f3be49"
+        },
+        {
+          "name": "moustache-epaisse.png",
+          "mode": "100644",
+          "sha": "fe2ab988c59bedd460403ccca11ed61a33db5464"
+        },
+        {
+          "name": "moustache-fine.png",
+          "mode": "100644",
+          "sha": "452953b318b870e8c16b97e7559b1397b5a7310a"
+        },
+        {
+          "name": "portrait-1-03-jours.png",
+          "mode": "100644",
+          "sha": "f003120edb4094ab34cf63f3d4c5ad755ed6849f"
+        },
+        {
+          "name": "portrait-1-barbe-moustache-entretien.png",
+          "mode": "100644",
+          "sha": "4eab206d3abddf46ea5bbc3fa3206c9c2b1e0775"
+        },
+        {
+          "name": "portrait-1-barbe-moustache-epaisse.png",
+          "mode": "100644",
+          "sha": "29fb8ff7b9756458674aedfbf5fab869af5e9458"
+        },
+        {
+          "name": "portrait-1-bouc.png",
+          "mode": "100644",
+          "sha": "a0f73b8508969938bd41fc4e6c0e72c66ca9dfdf"
+        },
+        {
+          "name": "portrait-1-complete.png",
+          "mode": "100644",
+          "sha": "d0122cdff270f668c0b4375b08796bf1f5042a21"
+        },
+        {
+          "name": "portrait-1-courte.png",
+          "mode": "100644",
+          "sha": "94dab09b305c2781cd121efb127328f140564120"
+        },
+        {
+          "name": "portrait-1-favoris-courts.png",
+          "mode": "100644",
+          "sha": "ed5b1b2a5b23f1c2d34783c45399f2832e46de8a"
+        },
+        {
+          "name": "portrait-1-favoris-longs.png",
+          "mode": "100644",
+          "sha": "1b9fdd412d93cd4f6bd8e50a9d965f296b2ced03"
+        },
+        {
+          "name": "portrait-1-longue.png",
+          "mode": "100644",
+          "sha": "955f598d46976d91020b5022b1c9e581451c6b2a"
+        },
+        {
+          "name": "portrait-1-moustache-classique.png",
+          "mode": "100644",
+          "sha": "a21943304f48500c8917e27c46d71eb250d0c445"
+        },
+        {
+          "name": "portrait-1-moustache-epaisse.png",
+          "mode": "100644",
+          "sha": "21fd99029df64ee3070ded07bc25fb6a892de33d"
+        },
+        {
+          "name": "portrait-1-moustache-fine.png",
+          "mode": "100644",
+          "sha": "9a848db7240f90f2244691badefea2e31a12c2cb"
+        },
+        {
+          "name": "portrait-1-rase.png",
+          "mode": "100644",
+          "sha": "0eb7ebe78d7a0168163825c2de3128cf08f9c19f"
+        },
+        {
+          "name": "portrait-1-tressee.png",
+          "mode": "100644",
+          "sha": "50da6a41a3219c91e436566315109f36224df446"
+        },
+        {
+          "name": "portrait-2-03-jours.png",
+          "mode": "100644",
+          "sha": "185f7b440cb12cc1c8ecacfcf303915136c5fef1"
+        },
+        {
+          "name": "portrait-2-barbe-moustache-entretien.png",
+          "mode": "100644",
+          "sha": "d2cd015ad89629279ea304c0253b603ae167e4ee"
+        },
+        {
+          "name": "portrait-2-barbe-moustache-epaisse.png",
+          "mode": "100644",
+          "sha": "2b3afd7fb1fd1551ef4ccc552c42176f16bdf984"
+        },
+        {
+          "name": "portrait-2-bouc.png",
+          "mode": "100644",
+          "sha": "31552fd93441a4b21aebf77fdafa416a4a25e111"
+        },
+        {
+          "name": "portrait-2-complete.png",
+          "mode": "100644",
+          "sha": "6a51c991a2edff7c3e3239223a7e63250386cbac"
+        },
+        {
+          "name": "portrait-2-courte.png",
+          "mode": "100644",
+          "sha": "b5fb71405bf2b5d9fad9595fb06d6e353450e127"
+        },
+        {
+          "name": "portrait-2-favoris-courts.png",
+          "mode": "100644",
+          "sha": "564f9ec08f510fc46eaa3ba8c5662722b0ee04e3"
+        },
+        {
+          "name": "portrait-2-favoris-longs.png",
+          "mode": "100644",
+          "sha": "030e3d188ed16f0d0b7d32166422eda0cf8e5d0a"
+        },
+        {
+          "name": "portrait-2-longue.png",
+          "mode": "100644",
+          "sha": "e8aa206ba26b0179c69506407aa201dcb1768945"
+        },
+        {
+          "name": "portrait-2-moustache-classique.png",
+          "mode": "100644",
+          "sha": "ed19bf0c510dc10fae1b1752e7493214ea4bb96a"
+        },
+        {
+          "name": "portrait-2-moustache-epaisse.png",
+          "mode": "100644",
+          "sha": "9d1bb5371e37ff975efc134208b9c2d52cd99cbc"
+        },
+        {
+          "name": "portrait-2-moustache-fine.png",
+          "mode": "100644",
+          "sha": "86ce86342b752f830cfbfd3e30c63671994c8a60"
+        },
+        {
+          "name": "portrait-2-rase.png",
+          "mode": "100644",
+          "sha": "edd6f9b5fcca9fe4b9b54c94444d7a2208844e3f"
+        },
+        {
+          "name": "portrait-2-tressee.png",
+          "mode": "100644",
+          "sha": "20d584ba0885cfdf8f9ad2c69148755760095f8d"
+        },
+        {
+          "name": "reproduction.py",
+          "mode": "100644",
+          "sha": "43aaeeab24fc44ecd632bc9c783c02d974fd69b0"
+        },
+        {
+          "name": "sources",
+          "mode": "040000",
+          "sha": "9f29bc4b746a8ec6efde7e8078e23a6898b1cc81"
+        },
+        {
+          "name": "tressee.png",
+          "mode": "100644",
+          "sha": "060ce2fb3e3baf5b5781d1173a2d7347d19110bd"
+        }
+      ]
+    },
+    "recovery/BB_sauvegarde_partielle": {
+      "sha": "396bdbb297372319f6edcf4d87b6e7165837833f",
+      "entries": [
+        {
+          "name": "README-RECUPERATION.md",
+          "mode": "100644",
+          "sha": "6210d5e2884e729120a6bd3ec93d1ec1ba356826"
+        },
+        {
+          "name": "assets",
+          "mode": "040000",
+          "sha": "eb051056ffacf15602b434c22c0007346d4dba07"
+        },
+        {
+          "name": "manifest-sha256.json",
+          "mode": "100644",
+          "sha": "30e2639a0440f553c09107e31b3faa1a7145ef4e"
+        },
+        {
+          "name": "sources-transfert",
+          "mode": "040000",
+          "sha": "c37507fdf4807c0c05e2978921cb46141de80ab4"
+        }
+      ]
+    },
+    "recovery/BB_sauvegarde_partielle/assets": {
+      "sha": "eb051056ffacf15602b434c22c0007346d4dba07",
+      "entries": [
+        {
+          "name": "portraits",
+          "mode": "040000",
+          "sha": "943af9eb0ca67d57b1f5830e55af7ff85e0ad23e"
+        }
+      ]
+    },
+    "recovery/BB_sauvegarde_partielle/assets/portraits": {
+      "sha": "943af9eb0ca67d57b1f5830e55af7ff85e0ad23e",
+      "entries": [
+        {
+          "name": "species",
+          "mode": "040000",
+          "sha": "c96ac2899661df14663e0fc930a2dd3bed61d80f"
+        }
+      ]
+    },
+    "recovery/BB_sauvegarde_partielle/assets/portraits/species": {
+      "sha": "c96ac2899661df14663e0fc930a2dd3bed61d80f",
+      "entries": [
+        {
+          "name": "human",
+          "mode": "040000",
+          "sha": "6cf4e65c7f36990206069945f6aee5b2815f346b"
+        }
+      ]
+    },
+    "recovery/BB_sauvegarde_partielle/assets/portraits/species/human": {
+      "sha": "6cf4e65c7f36990206069945f6aee5b2815f346b",
+      "entries": [
+        {
+          "name": "male",
+          "mode": "040000",
+          "sha": "dbfdb99e90a3e18a3c5cf23732251b14a988858e"
+        }
+      ]
+    },
+    "recovery/BB_sauvegarde_partielle/assets/portraits/species/human/male": {
+      "sha": "dbfdb99e90a3e18a3c5cf23732251b14a988858e",
+      "entries": [
+        {
+          "name": "base",
+          "mode": "040000",
+          "sha": "89f96bd80740d65f45d12cc45555cd97419707d5"
+        },
+        {
+          "name": "parts",
+          "mode": "040000",
+          "sha": "416a22cf3f9a2f7cbd7d517228b4611231ac389d"
+        }
+      ]
+    },
+    "recovery/BB_sauvegarde_partielle/assets/portraits/species/human/male/base": {
+      "sha": "89f96bd80740d65f45d12cc45555cd97419707d5",
+      "entries": [
+        {
+          "name": "human-male-base-original.png",
+          "mode": "100644",
+          "sha": "0c7a9218217bf09fb4339e338b8bc6ac70a14901"
+        }
+      ]
+    },
+    "recovery/Other_files": {
+      "sha": "5575bb1b564b27294da393abc07a59b69ee10a4e",
+      "entries": [
+        {
+          "name": "C06-layer(3).png",
+          "mode": "100644",
+          "sha": "d2000e33ded7c87029600e9d915bf09adc26f468"
+        },
+        {
+          "name": "audit.json",
+          "mode": "100644",
+          "sha": "243a53cfb05d496fed549a16d2d39c21c4a0907d"
+        },
+        {
+          "name": "compose.py",
+          "mode": "100644",
+          "sha": "ef753e0a58cee8264d6d078a8dd457f4c956f871"
+        },
+        {
+          "name": "ear-mask.png",
+          "mode": "100644",
+          "sha": "0c823a217fdd54ab849ec17f9612befd1c6ef3c4"
+        },
+        {
+          "name": "human-male-base-0001.png",
+          "mode": "100644",
+          "sha": "efbea9ebf7535a9f5ab863573e0d791bbadce1b8"
+        }
+      ]
+    },
+    "recovery/Other_files-2": {
+      "sha": "408a73c1f637bf07f7ad562066e4d95e17869000",
+      "entries": [
+        {
+          "name": "B04-layer(1).png",
+          "mode": "100644",
+          "sha": "015b4616c698fea5c9883c4fae0f1e03691caa6f"
+        },
+        {
+          "name": "B05-layer(1).png",
+          "mode": "100644",
+          "sha": "7b62a908ab3a7d8a00040f76384ee863e1448659"
+        },
+        {
+          "name": "B06-layer(2).png",
+          "mode": "100644",
+          "sha": "aca45ec2c19b5971e98862551f778e0e87740eef"
+        },
+        {
+          "name": "B07-layer.png",
+          "mode": "100644",
+          "sha": "862ab59de03ae3a7dd16411faba158bc57bc06e9"
+        },
+        {
+          "name": "B08-layer.png",
+          "mode": "100644",
+          "sha": "6e7000aa89de0a331a5e5f26bfd71dfed6e11843"
+        },
+        {
+          "name": "B09-layer.png",
+          "mode": "100644",
+          "sha": "bfdf7c088c69eab6a02b1fefd14e98da597ef5ea"
+        },
+        {
+          "name": "B10-layer.png",
+          "mode": "100644",
+          "sha": "13c95e0bc705cd471f0abacb2dff630e1a900749"
+        },
+        {
+          "name": "BB_B01_v3_layer_512.png",
+          "mode": "100644",
+          "sha": "e4f7cf09e7fbadb6341556abbf98acd4666a017e"
+        },
+        {
+          "name": "BB_B02_layer_512.png",
+          "mode": "100644",
+          "sha": "65daf36f07dfaf830ccec1cf6a44ee5c86c13e9e"
+        },
+        {
+          "name": "BB_assemble_stubble_mouth.py",
+          "mode": "100644",
+          "sha": "302be6a67f346a7cf1f437e00742202cbea7abad"
+        },
+        {
+          "name": "BB_extract_B01_v3.py",
+          "mode": "100644",
+          "sha": "7c461052e42a70cfb4fad3dcbb19c9365fe5f04a"
+        },
+        {
+          "name": "BB_extract_B02.py",
+          "mode": "100644",
+          "sha": "181f2d95b082c19a2eea080f7c3acb6bf95705cc"
+        },
+        {
+          "name": "BB_full_beard_extraction.py",
+          "mode": "100644",
+          "sha": "887329e53305ec4073f5d876ccadaa6315e13a11"
+        },
+        {
+          "name": "C01-color-mask.png",
+          "mode": "100644",
+          "sha": "d19f658577fea625828d31abd46488237e360d1a"
+        },
+        {
+          "name": "C01-layer.png",
+          "mode": "100644",
+          "sha": "13521b8fad8db42a0d6deeb044310d586185370b"
+        },
+        {
+          "name": "C02-color-mask.png",
+          "mode": "100644",
+          "sha": "cf774ee14dc30748d620009252599e16c9583110"
+        },
+        {
+          "name": "C02-layer.png",
+          "mode": "100644",
+          "sha": "8b40f6e3a7f09855ce08d7c5ec605d335fb9f0cf"
+        },
+        {
+          "name": "C03-color-mask.png",
+          "mode": "100644",
+          "sha": "681c780dfe98e2775964fe487b068b92e7c9dc7e"
+        },
+        {
+          "name": "C03-layer.png",
+          "mode": "100644",
+          "sha": "4cdec99ee01bcd0ccab17400d4b22871945712a7"
+        },
+        {
+          "name": "C04-color-mask.png",
+          "mode": "100644",
+          "sha": "f847a5114e0f73d2a23b3b282fea69417961d194"
+        },
+        {
+          "name": "C04-layer.png",
+          "mode": "100644",
+          "sha": "55c596c53c873eded3637eb9482f24b1fae37016"
+        },
+        {
+          "name": "C05-color-mask.png",
+          "mode": "100644",
+          "sha": "fa3ecc03ca0aa75a050916ca3392c47d7d56ce12"
+        },
+        {
+          "name": "C05-layer.png",
+          "mode": "100644",
+          "sha": "6d6af7b8e926b768bb39c156d0011230fa3153a4"
+        },
+        {
+          "name": "C06-color-mask.png",
+          "mode": "100644",
+          "sha": "3225c0528ea62b5d5beb2d79eeff8da9291470a8"
+        },
+        {
+          "name": "E01-S07-layer (1).png",
+          "mode": "100644",
+          "sha": "35e7cb6603e3003af3acd746b9d62e83c51e3179"
+        },
+        {
+          "name": "E01-S07-layer.png",
+          "mode": "100644",
+          "sha": "35e7cb6603e3003af3acd746b9d62e83c51e3179"
+        },
+        {
+          "name": "E01-layer(2).png",
+          "mode": "100644",
+          "sha": "427b0b9b19411480f6cbdc4dfc45ffdc7d6b2cfc"
+        },
+        {
+          "name": "E02-layer.png",
+          "mode": "100644",
+          "sha": "e7c7da4f4870ff8af55e4188dc5f24de3765178d"
+        },
+        {
+          "name": "E03-layer(1).png",
+          "mode": "100644",
+          "sha": "c8ecd602804071048f3a7c96be1dc80f500ce281"
+        },
+        {
+          "name": "E04-layer.png",
+          "mode": "100644",
+          "sha": "60ddb495c5a858418b8a7499e96172b3059c4968"
+        },
+        {
+          "name": "E05-layer.png",
+          "mode": "100644",
+          "sha": "4512fe99b3da90f5a74770b8b89357e57f673c63"
+        },
+        {
+          "name": "E06-layer.png",
+          "mode": "100644",
+          "sha": "c5578b652a257fb4448e6a3348e0bff6111ab7ca"
+        },
+        {
+          "name": "E07-layer.png",
+          "mode": "100644",
+          "sha": "a0800f91dbf2d3668794f1b3298917c448f7c7dc"
+        },
+        {
+          "name": "E08-layer.png",
+          "mode": "100644",
+          "sha": "68805e8de985c96e43ee9c916428ad7c786d345d"
+        },
+        {
+          "name": "E09-layer.png",
+          "mode": "100644",
+          "sha": "baa6f9c8d6ff5af93b29b3c8011dc87cb6fd891c"
+        },
+        {
+          "name": "E10-layer.png",
+          "mode": "100644",
+          "sha": "6591e0eab78e5e29f6fd6b943ece3c89c6a5dae7"
+        },
+        {
+          "name": "E11-layer(2).png",
+          "mode": "100644",
+          "sha": "b0434026c271eb9b6339a3f1712ffabb04d4dee4"
+        },
+        {
+          "name": "N01-layer(3).png",
+          "mode": "100644",
+          "sha": "44f59c35be4f061f7c30317ff7d7d6276191e2d4"
+        },
+        {
+          "name": "N02-layer(5).png",
+          "mode": "100644",
+          "sha": "baf3a5a67f7128d538c390b168d3f62c51814a18"
+        },
+        {
+          "name": "N03-layer(1).png",
+          "mode": "100644",
+          "sha": "28984f7c6dfedbd4a753b85a58cef182e33be0b7"
+        },
+        {
+          "name": "N04-layer (1).png",
+          "mode": "100644",
+          "sha": "83d97ced5302bf71ec021df5a17e928030fd81bf"
+        },
+        {
+          "name": "N04-layer.png",
+          "mode": "100644",
+          "sha": "83d97ced5302bf71ec021df5a17e928030fd81bf"
+        },
+        {
+          "name": "N05-layer(1).png",
+          "mode": "100644",
+          "sha": "c7443bf29e6aa8abdb834aabba3b0d2b9b91040e"
+        },
+        {
+          "name": "N06-layer.png",
+          "mode": "100644",
+          "sha": "6bc9e74fa5823b6deaffc68fba6f9a6dcdc33d6e"
+        },
+        {
+          "name": "N07-layer.png",
+          "mode": "100644",
+          "sha": "eb42c21e4e4e20bad42775b51d0316d760645444"
+        },
+        {
+          "name": "N08-layer.png",
+          "mode": "100644",
+          "sha": "0a04d92fc0805e79e6c7551df8802b5490889d94"
+        },
+        {
+          "name": "N09-layer.png",
+          "mode": "100644",
+          "sha": "7ccdae65573ccc3e66c129545cc6a2727b2876a2"
+        },
+        {
+          "name": "N10-layer.png",
+          "mode": "100644",
+          "sha": "897633c78d248a7b1167a4171d5ffb6449466c39"
+        },
+        {
+          "name": "P10-B03.png",
+          "mode": "100644",
+          "sha": "fda944c0b63bcd415fdced577a695eeec21ad290"
+        },
+        {
+          "name": "S01-color-mask.png",
+          "mode": "100644",
+          "sha": "2345ff809dac9c91994fe62f222967259b19d596"
+        },
+        {
+          "name": "S01-layer.png",
+          "mode": "100644",
+          "sha": "6fa94fa511c945cecdbe21c828996aeeed6792cd"
+        },
+        {
+          "name": "S02-color-mask.png",
+          "mode": "100644",
+          "sha": "e027cd50cc27371ef231f81911e17cfa9ba23863"
+        },
+        {
+          "name": "S02-layer.png",
+          "mode": "100644",
+          "sha": "31dc0684c2ee6f93b1751ab7a21513a9226dda15"
+        },
+        {
+          "name": "S03-color-mask.png",
+          "mode": "100644",
+          "sha": "7ab0e67175c1e9032460b296f0bcd3a90db6da79"
+        },
+        {
+          "name": "S03-layer.png",
+          "mode": "100644",
+          "sha": "632db0356486ca449c83ec98db2c3e69f97447f1"
+        },
+        {
+          "name": "S04-color-mask.png",
+          "mode": "100644",
+          "sha": "b7ad88335263077aa91ae5506d3c96ac4f75628d"
+        },
+        {
+          "name": "S04-layer.png",
+          "mode": "100644",
+          "sha": "8a44cea619e6a6791b3edd5e385d8dd2e21f0c72"
+        },
+        {
+          "name": "S05-color-mask.png",
+          "mode": "100644",
+          "sha": "ba7dea75edf313e7afd3fd6e14ba47413100a89e"
+        },
+        {
+          "name": "S05-layer.png",
+          "mode": "100644",
+          "sha": "0d30cf5c66e9a698eae43b6e0f3b29ff17394ca2"
+        },
+        {
+          "name": "S06-color-mask.png",
+          "mode": "100644",
+          "sha": "0c3cfe7151c3d2df2b7ad70d4dc44cd274d36683"
+        },
+        {
+          "name": "S06-layer.png",
+          "mode": "100644",
+          "sha": "0513ad074e97c6b763db85ca67eea2d12c87cf0d"
+        },
+        {
+          "name": "S07-layer(1).png",
+          "mode": "100644",
+          "sha": "710b41d412adbb7604a69d33c9b3fe76dc9b1ad1"
+        },
+        {
+          "name": "S08-color-mask.png",
+          "mode": "100644",
+          "sha": "9bf9ea7b2d899c4019b6ff7af0aaf088bf291fe1"
+        },
+        {
+          "name": "S08-layer.png",
+          "mode": "100644",
+          "sha": "f501a4649aa3cf47a74c0e24eddc6a69c6595e76"
+        },
+        {
+          "name": "S09-color-mask.png",
+          "mode": "100644",
+          "sha": "9aa97ccab1bea65f309d09404712e55e5cbc58d7"
+        },
+        {
+          "name": "S09-layer.png",
+          "mode": "100644",
+          "sha": "74cc2e901aa2fe3290ef6245711dca71c0b3b686"
+        },
+        {
+          "name": "S10-color-mask.png",
+          "mode": "100644",
+          "sha": "03dbb22505430e1869b21adc0bc71af3a4fdc71c"
+        },
+        {
+          "name": "S10-layer(2).png",
+          "mode": "100644",
+          "sha": "1fc87624ec64cce1a19abc27028097c6b1d6d04a"
+        },
+        {
+          "name": "extract_short_beard.py",
+          "mode": "100644",
+          "sha": "7e19309ba87a37e4fd2fd8192733d478c1e48cd3"
+        },
+        {
+          "name": "produce.py",
+          "mode": "100644",
+          "sha": "95d2f87b3a620c47a2947b650bec6fbfd17aa075"
+        },
+        {
+          "name": "produce_b08.py",
+          "mode": "100644",
+          "sha": "6d268b65322d801cee5a78b3dff5bfa1c7ea4f6f"
+        },
+        {
+          "name": "produce_b09_v2.py",
+          "mode": "100644",
+          "sha": "551541a48d87421db6d3064cfa3ecebd880d5423"
+        },
+        {
+          "name": "produce_p04.py",
+          "mode": "100644",
+          "sha": "1bb6a1dd5b980594b8f5a12b62d218c15dbea7e2"
+        },
+        {
+          "name": "produce_p05.py",
+          "mode": "100644",
+          "sha": "e8930f11ffa29faf158c7c9367c635f489737143"
+        },
+        {
+          "name": "produce_p06_v2.py",
+          "mode": "100644",
+          "sha": "47ebc8a42d4129a5b35c41a98ef47af0aa9933c0"
+        },
+        {
+          "name": "produce_p08_v3.py",
+          "mode": "100644",
+          "sha": "1246d14ac9c4461b56ff25757dce510eca68a0cd"
+        },
+        {
+          "name": "produce_p10_v3.py",
+          "mode": "100644",
+          "sha": "3fa09653fbcb3ed8d67e4c62552ca23e44687e05"
+        },
+        {
+          "name": "real_matrix.py",
+          "mode": "100644",
+          "sha": "7afbd3f3d84ebbd81305b79f34d3d6d137b4123b"
+        },
+        {
+          "name": "refine_b04 (1).py",
+          "mode": "100644",
+          "sha": "27b005110ce8231f4f7aaf7764bc8af200523499"
+        },
+        {
+          "name": "refine_b04.py",
+          "mode": "100644",
+          "sha": "27b005110ce8231f4f7aaf7764bc8af200523499"
+        },
+        {
+          "name": "refine_b05_pout.py",
+          "mode": "100644",
+          "sha": "f58a49a6a02ff9bf5fb4306a89de177bf5e48619"
+        },
+        {
+          "name": "refine_b06_v3.py",
+          "mode": "100644",
+          "sha": "82ae9e0206698ccf960e5e7faa0630f611df8b6d"
+        },
+        {
+          "name": "refine_b07.py",
+          "mode": "100644",
+          "sha": "886397d96c01a55d6f88ab4fe1cc8f4dd31724d6"
+        },
+        {
+          "name": "test_b07_compact.py",
+          "mode": "100644",
+          "sha": "25889add60361753288d470f1e7216ee3f12ec76"
+        }
+      ]
+    },
+    "scripts": {
+      "sha": "65b9c275d098fd1ea5a5429c0e4dda5e16181e6a",
+      "entries": [
+        {
+          "name": "portraits",
+          "mode": "040000",
+          "sha": "6e398a08b216f5fe9cc5544251cdd199f0a425be"
+        }
+      ]
+    },
+    "scripts/portraits": {
+      "sha": "6e398a08b216f5fe9cc5544251cdd199f0a425be",
+      "entries": [
+        {
+          "name": "adaptive_compositor.py",
+          "mode": "100644",
+          "sha": "85a519a84f58b12a19a7ae48c0d3fa4901dd15d3"
+        },
+        {
+          "name": "audit_recovery.py",
+          "mode": "100644",
+          "sha": "d60eade0dd2486f303f1c0ca85a547e9f831a56a"
+        },
+        {
+          "name": "color",
+          "mode": "040000",
+          "sha": "43a9771584e39ec0a155a5a4cbd8b031fed25ee3"
+        },
+        {
+          "name": "hair-lot",
+          "mode": "040000",
+          "sha": "8fed76cb8a452e4b5a952e785f05e9491e3dcf93"
+        },
+        {
+          "name": "pilosity",
+          "mode": "040000",
+          "sha": "a0181d9135754c41c59b8c5818047471538e78fb"
+        },
+        {
+          "name": "prepare_p07.py",
+          "mode": "100644",
+          "sha": "01bcc96f86ff5aecd77e39a03c9e46034bdcd58f"
+        },
+        {
+          "name": "prepare_p08.py",
+          "mode": "100644",
+          "sha": "5e4eff54cf03063ed31cc3f9b02ffeabe54ba75d"
+        },
+        {
+          "name": "prepare_p08_v2.py",
+          "mode": "100644",
+          "sha": "eba6c5c87f7c4d9c9cc68ac56cafd796ce7fa9c0"
+        },
+        {
+          "name": "prepare_p09.py",
+          "mode": "100644",
+          "sha": "e7b58b9f56a4c1b31d1b1b26ce86c2fb58318031"
+        },
+        {
+          "name": "prepare_p10.py",
+          "mode": "100644",
+          "sha": "2866357ee5ff5778b8c7ec8fadfc18db9da9e2b6"
+        },
+        {
+          "name": "prepare_p10_v3.py",
+          "mode": "100644",
+          "sha": "8d0a1401f2d15896deb8268778a36c5f50544459"
+        },
+        {
+          "name": "prepare_p10_v4.py",
+          "mode": "100644",
+          "sha": "787d6ca392f1a5791185aa673e2f0758f4173cd6"
+        },
+        {
+          "name": "prepare_p10_v5.py",
+          "mode": "100644",
+          "sha": "011c37a1568570b0a05f024ec527fafe185ececa"
+        },
+        {
+          "name": "prepare_p10_v6.py",
+          "mode": "100644",
+          "sha": "a4e9795e0ea6e8017f865e798ed10db59f241b85"
+        },
+        {
+          "name": "prepare_p11.py",
+          "mode": "100644",
+          "sha": "8f0a9695b4d7a9b80afcd3d4c572cfb4b019ecf0"
+        },
+        {
+          "name": "prepare_p12.py",
+          "mode": "100644",
+          "sha": "9114ac8b70f0cd378cbe0108226e49364853de60"
+        },
+        {
+          "name": "prepare_p13.py",
+          "mode": "100644",
+          "sha": "1c0af9af29185ba390c9a5b980a7ec13f8381615"
+        },
+        {
+          "name": "prepare_sc01.py",
+          "mode": "100644",
+          "sha": "1011e4336a1fbb3bade14d837bbc87443c6a0b37"
+        },
+        {
+          "name": "prepare_sc02.py",
+          "mode": "100644",
+          "sha": "3c2f123a4af9da224e68211960285a7c33052da3"
+        },
+        {
+          "name": "prepare_sc03.py",
+          "mode": "100644",
+          "sha": "af38032d8e14ae8e9084818d1c8904896d48b596"
+        },
+        {
+          "name": "prepare_sc04.py",
+          "mode": "100644",
+          "sha": "97e9ea969b3caa43d4c32dc4a05e5fe8fb3a104f"
+        },
+        {
+          "name": "prepare_sc05.py",
+          "mode": "100644",
+          "sha": "36aac1c0f1e9afbb373f33f1b8742c0c589896a8"
+        },
+        {
+          "name": "prepare_sc06.py",
+          "mode": "100644",
+          "sha": "bd7897b9c77ccc1f51ff6bafb6191ac2921ce1cc"
+        },
+        {
+          "name": "prepare_sc07_v3.py",
+          "mode": "100644",
+          "sha": "8755ac1a45821b092d5cfe68982e7bd23de43e78"
+        },
+        {
+          "name": "prepare_sc08.py",
+          "mode": "100644",
+          "sha": "1281dde64f1e3e2965007357d203bbd2446e6da6"
+        },
+        {
+          "name": "prepare_sc12.py",
+          "mode": "100644",
+          "sha": "a1ce0b67ce97ec1d6b2627f9a69050714199839c"
+        },
+        {
+          "name": "prepare_sc13_v2.py",
+          "mode": "100644",
+          "sha": "ce416e0a6bb9623c21d490c14fe98df0d1d1a906"
+        },
+        {
+          "name": "prepare_sc14_v2.py",
+          "mode": "100644",
+          "sha": "887c6189dbb290c26724e6580f7c288b77a49ea0"
+        },
+        {
+          "name": "prepare_sc15.py",
+          "mode": "100644",
+          "sha": "b4d73df59fdbe1979b799bc40094ea1ed50116d8"
+        },
+        {
+          "name": "prepare_sc16_v2.py",
+          "mode": "100644",
+          "sha": "7302ca944fb63a9cc6fdc6c5601cb679d3a43d28"
+        },
+        {
+          "name": "prepare_sc16_v3.py",
+          "mode": "100644",
+          "sha": "3d4d05c7298a972d96be825492ee19179720a297"
+        },
+        {
+          "name": "production-manifests",
+          "mode": "040000",
+          "sha": "34319d2b0d7c61ce01dce61e5e370a9c4b34b6de"
+        },
+        {
+          "name": "production_pipeline.py",
+          "mode": "100644",
+          "sha": "d8886875035d9cf50a77eeb623755762550a096a"
+        },
+        {
+          "name": "recovered",
+          "mode": "040000",
+          "sha": "d9b5dbe53879583fa72a9f8571108d0928a57f39"
+        },
+        {
+          "name": "test_adaptive_compositor.py",
+          "mode": "100644",
+          "sha": "49c1aa72e6130227e01bc8836e5bc67b89dee915"
+        },
+        {
+          "name": "test_production_pipeline.py",
+          "mode": "100644",
+          "sha": "e01261856c72dfda78c0be443ced1c09a4825ac1"
+        },
+        {
+          "name": "transfer_spike.py",
+          "mode": "100644",
+          "sha": "b6d60da1ad7de6e3ede830e4ee5641b8582ead0b"
+        },
+        {
+          "name": "v2",
+          "mode": "040000",
+          "sha": "b33a11315d850c412695de1343bc47216f8fe363"
+        }
+      ]
+    },
+    "scripts/portraits/recovered": {
+      "sha": "d9b5dbe53879583fa72a9f8571108d0928a57f39",
+      "entries": [
+        {
+          "name": "BB_assemble_stubble_mouth.py",
+          "mode": "100644",
+          "sha": "302be6a67f346a7cf1f437e00742202cbea7abad"
+        },
+        {
+          "name": "BB_extract_B01_v3.py",
+          "mode": "100644",
+          "sha": "7c461052e42a70cfb4fad3dcbb19c9365fe5f04a"
+        },
+        {
+          "name": "BB_extract_B02.py",
+          "mode": "100644",
+          "sha": "181f2d95b082c19a2eea080f7c3acb6bf95705cc"
+        },
+        {
+          "name": "BB_full_beard_extraction.py",
+          "mode": "100644",
+          "sha": "887329e53305ec4073f5d876ccadaa6315e13a11"
+        },
+        {
+          "name": "compose_c06_v2.py",
+          "mode": "100644",
+          "sha": "ef753e0a58cee8264d6d078a8dd457f4c956f871"
+        },
+        {
+          "name": "extract_short_beard.py",
+          "mode": "100644",
+          "sha": "7e19309ba87a37e4fd2fd8192733d478c1e48cd3"
+        },
+        {
+          "name": "produce.py",
+          "mode": "100644",
+          "sha": "95d2f87b3a620c47a2947b650bec6fbfd17aa075"
+        },
+        {
+          "name": "produce_b08.py",
+          "mode": "100644",
+          "sha": "6d268b65322d801cee5a78b3dff5bfa1c7ea4f6f"
+        },
+        {
+          "name": "produce_b09_v2.py",
+          "mode": "100644",
+          "sha": "551541a48d87421db6d3064cfa3ecebd880d5423"
+        },
+        {
+          "name": "produce_p04.py",
+          "mode": "100644",
+          "sha": "1bb6a1dd5b980594b8f5a12b62d218c15dbea7e2"
+        },
+        {
+          "name": "produce_p05.py",
+          "mode": "100644",
+          "sha": "e8930f11ffa29faf158c7c9367c635f489737143"
+        },
+        {
+          "name": "produce_p06_v2.py",
+          "mode": "100644",
+          "sha": "47ebc8a42d4129a5b35c41a98ef47af0aa9933c0"
+        },
+        {
+          "name": "produce_p08_v3.py",
+          "mode": "100644",
+          "sha": "1246d14ac9c4461b56ff25757dce510eca68a0cd"
+        },
+        {
+          "name": "produce_p10_v3.py",
+          "mode": "100644",
+          "sha": "3fa09653fbcb3ed8d67e4c62552ca23e44687e05"
+        },
+        {
+          "name": "real_matrix.py",
+          "mode": "100644",
+          "sha": "7afbd3f3d84ebbd81305b79f34d3d6d137b4123b"
+        },
+        {
+          "name": "refine_b04.py",
+          "mode": "100644",
+          "sha": "27b005110ce8231f4f7aaf7764bc8af200523499"
+        },
+        {
+          "name": "refine_b05_pout.py",
+          "mode": "100644",
+          "sha": "f58a49a6a02ff9bf5fb4306a89de177bf5e48619"
+        },
+        {
+          "name": "refine_b06_v3.py",
+          "mode": "100644",
+          "sha": "82ae9e0206698ccf960e5e7faa0630f611df8b6d"
+        },
+        {
+          "name": "refine_b07.py",
+          "mode": "100644",
+          "sha": "886397d96c01a55d6f88ab4fe1cc8f4dd31724d6"
+        },
+        {
+          "name": "reproduction_pilosite_v3.py",
+          "mode": "100644",
+          "sha": "43aaeeab24fc44ecd632bc9c783c02d974fd69b0"
+        },
+        {
+          "name": "test_b07_compact.py",
+          "mode": "100644",
+          "sha": "25889add60361753288d470f1e7216ee3f12ec76"
+        }
+      ]
+    }
+  },
+  "records": [
+    {
+      "destination": "assets/portraits/species/human/male/parts/mouths/B04-layer.png",
+      "source": "recovery/Other_files-2/B04-layer(1).png",
+      "gitBlobSha": "015b4616c698fea5c9883c4fae0f1e03691caa6f",
+      "bytes": 8731,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/mouths/B05-layer.png",
+      "source": "recovery/Other_files-2/B05-layer(1).png",
+      "gitBlobSha": "7b62a908ab3a7d8a00040f76384ee863e1448659",
+      "bytes": 4303,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/mouths/B06-layer.png",
+      "source": "recovery/Other_files-2/B06-layer(2).png",
+      "gitBlobSha": "aca45ec2c19b5971e98862551f778e0e87740eef",
+      "bytes": 4323,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/mouths/B07-layer.png",
+      "source": "recovery/Other_files-2/B07-layer.png",
+      "gitBlobSha": "862ab59de03ae3a7dd16411faba158bc57bc06e9",
+      "bytes": 12767,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/mouths/B08-layer.png",
+      "source": "recovery/Other_files-2/B08-layer.png",
+      "gitBlobSha": "6e7000aa89de0a331a5e5f26bfd71dfed6e11843",
+      "bytes": 6267,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/mouths/B09-layer.png",
+      "source": "recovery/Other_files-2/B09-layer.png",
+      "gitBlobSha": "bfdf7c088c69eab6a02b1fefd14e98da597ef5ea",
+      "bytes": 4460,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/mouths/B01-layer.png",
+      "source": "recovery/Other_files-2/BB_B01_v3_layer_512.png",
+      "gitBlobSha": "e4f7cf09e7fbadb6341556abbf98acd4666a017e",
+      "bytes": 3876,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/mouths/B02-layer.png",
+      "source": "recovery/Other_files-2/BB_B02_layer_512.png",
+      "gitBlobSha": "65daf36f07dfaf830ccec1cf6a44ee5c86c13e9e",
+      "bytes": 4120,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "scripts/portraits/recovered/BB_assemble_stubble_mouth.py",
+      "source": "recovery/Other_files-2/BB_assemble_stubble_mouth.py",
+      "gitBlobSha": "302be6a67f346a7cf1f437e00742202cbea7abad",
+      "bytes": 2645,
+      "disposition": "ARCHIVE_ONLY"
+    },
+    {
+      "destination": "scripts/portraits/recovered/BB_extract_B01_v3.py",
+      "source": "recovery/Other_files-2/BB_extract_B01_v3.py",
+      "gitBlobSha": "7c461052e42a70cfb4fad3dcbb19c9365fe5f04a",
+      "bytes": 2783,
+      "disposition": "ARCHIVE_ONLY"
+    },
+    {
+      "destination": "scripts/portraits/recovered/BB_extract_B02.py",
+      "source": "recovery/Other_files-2/BB_extract_B02.py",
+      "gitBlobSha": "181f2d95b082c19a2eea080f7c3acb6bf95705cc",
+      "bytes": 2163,
+      "disposition": "ARCHIVE_ONLY"
+    },
+    {
+      "destination": "scripts/portraits/recovered/BB_full_beard_extraction.py",
+      "source": "recovery/Other_files-2/BB_full_beard_extraction.py",
+      "gitBlobSha": "887329e53305ec4073f5d876ccadaa6315e13a11",
+      "bytes": 2966,
+      "disposition": "ARCHIVE_ONLY"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/masks/hair/C01-color-mask.png",
+      "source": "recovery/Other_files-2/C01-color-mask.png",
+      "gitBlobSha": "d19f658577fea625828d31abd46488237e360d1a",
+      "bytes": 4538,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/hair/C01-layer.png",
+      "source": "recovery/Other_files-2/C01-layer.png",
+      "gitBlobSha": "13521b8fad8db42a0d6deeb044310d586185370b",
+      "bytes": 13805,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/masks/hair/C02-color-mask.png",
+      "source": "recovery/Other_files-2/C02-color-mask.png",
+      "gitBlobSha": "cf774ee14dc30748d620009252599e16c9583110",
+      "bytes": 3371,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/hair/C02-layer.png",
+      "source": "recovery/Other_files-2/C02-layer.png",
+      "gitBlobSha": "8b40f6e3a7f09855ce08d7c5ec605d335fb9f0cf",
+      "bytes": 27583,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/masks/hair/C03-color-mask.png",
+      "source": "recovery/Other_files-2/C03-color-mask.png",
+      "gitBlobSha": "681c780dfe98e2775964fe487b068b92e7c9dc7e",
+      "bytes": 3734,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/hair/C03-layer.png",
+      "source": "recovery/Other_files-2/C03-layer.png",
+      "gitBlobSha": "4cdec99ee01bcd0ccab17400d4b22871945712a7",
+      "bytes": 24503,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/masks/hair/C04-color-mask.png",
+      "source": "recovery/Other_files-2/C04-color-mask.png",
+      "gitBlobSha": "f847a5114e0f73d2a23b3b282fea69417961d194",
+      "bytes": 5616,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/hair/C04-layer.png",
+      "source": "recovery/Other_files-2/C04-layer.png",
+      "gitBlobSha": "55c596c53c873eded3637eb9482f24b1fae37016",
+      "bytes": 33237,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/masks/hair/C05-color-mask.png",
+      "source": "recovery/Other_files-2/C05-color-mask.png",
+      "gitBlobSha": "fa3ecc03ca0aa75a050916ca3392c47d7d56ce12",
+      "bytes": 2901,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/hair/C05-layer.png",
+      "source": "recovery/Other_files-2/C05-layer.png",
+      "gitBlobSha": "6d6af7b8e926b768bb39c156d0011230fa3153a4",
+      "bytes": 21579,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/masks/hair/candidates/C06-legacy-color-mask.png",
+      "source": "recovery/Other_files-2/C06-color-mask.png",
+      "gitBlobSha": "3225c0528ea62b5d5beb2d79eeff8da9291470a8",
+      "bytes": 5746,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/eyebrows/compatibility/E01-S07-layer.png",
+      "source": "recovery/Other_files-2/E01-S07-layer.png",
+      "gitBlobSha": "35e7cb6603e3003af3acd746b9d62e83c51e3179",
+      "bytes": 4277,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/eyes/E01-layer.png",
+      "source": "recovery/Other_files-2/E01-layer(2).png",
+      "gitBlobSha": "427b0b9b19411480f6cbdc4dfc45ffdc7d6b2cfc",
+      "bytes": 6321,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/eyes/E02-layer.png",
+      "source": "recovery/Other_files-2/E02-layer.png",
+      "gitBlobSha": "e7c7da4f4870ff8af55e4188dc5f24de3765178d",
+      "bytes": 7833,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/eyes/E03-layer.png",
+      "source": "recovery/Other_files-2/E03-layer(1).png",
+      "gitBlobSha": "c8ecd602804071048f3a7c96be1dc80f500ce281",
+      "bytes": 6667,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/eyes/E05-layer.png",
+      "source": "recovery/Other_files-2/E05-layer.png",
+      "gitBlobSha": "4512fe99b3da90f5a74770b8b89357e57f673c63",
+      "bytes": 7570,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/eyes/E06-layer.png",
+      "source": "recovery/Other_files-2/E06-layer.png",
+      "gitBlobSha": "c5578b652a257fb4448e6a3348e0bff6111ab7ca",
+      "bytes": 7520,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/eyes/E07-layer.png",
+      "source": "recovery/Other_files-2/E07-layer.png",
+      "gitBlobSha": "a0800f91dbf2d3668794f1b3298917c448f7c7dc",
+      "bytes": 6695,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/eyes/E08-layer.png",
+      "source": "recovery/Other_files-2/E08-layer.png",
+      "gitBlobSha": "68805e8de985c96e43ee9c916428ad7c786d345d",
+      "bytes": 7243,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/eyes/E09-layer.png",
+      "source": "recovery/Other_files-2/E09-layer.png",
+      "gitBlobSha": "baa6f9c8d6ff5af93b29b3c8011dc87cb6fd891c",
+      "bytes": 8334,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/eyes/E10-layer.png",
+      "source": "recovery/Other_files-2/E10-layer.png",
+      "gitBlobSha": "6591e0eab78e5e29f6fd6b943ece3c89c6a5dae7",
+      "bytes": 7786,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/eyes/E11-layer.png",
+      "source": "recovery/Other_files-2/E11-layer(2).png",
+      "gitBlobSha": "b0434026c271eb9b6339a3f1712ffabb04d4dee4",
+      "bytes": 8159,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/noses/N01-layer.png",
+      "source": "recovery/Other_files-2/N01-layer(3).png",
+      "gitBlobSha": "44f59c35be4f061f7c30317ff7d7d6276191e2d4",
+      "bytes": 5928,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/noses/N02-layer.png",
+      "source": "recovery/Other_files-2/N02-layer(5).png",
+      "gitBlobSha": "baf3a5a67f7128d538c390b168d3f62c51814a18",
+      "bytes": 6349,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/noses/N03-layer.png",
+      "source": "recovery/Other_files-2/N03-layer(1).png",
+      "gitBlobSha": "28984f7c6dfedbd4a753b85a58cef182e33be0b7",
+      "bytes": 5359,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/noses/N04-layer.png",
+      "source": "recovery/Other_files-2/N04-layer.png",
+      "gitBlobSha": "83d97ced5302bf71ec021df5a17e928030fd81bf",
+      "bytes": 5520,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/noses/N05-layer.png",
+      "source": "recovery/Other_files-2/N05-layer(1).png",
+      "gitBlobSha": "c7443bf29e6aa8abdb834aabba3b0d2b9b91040e",
+      "bytes": 5195,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/noses/N06-layer.png",
+      "source": "recovery/Other_files-2/N06-layer.png",
+      "gitBlobSha": "6bc9e74fa5823b6deaffc68fba6f9a6dcdc33d6e",
+      "bytes": 7403,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/noses/N07-layer.png",
+      "source": "recovery/Other_files-2/N07-layer.png",
+      "gitBlobSha": "eb42c21e4e4e20bad42775b51d0316d760645444",
+      "bytes": 7469,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/noses/N08-layer.png",
+      "source": "recovery/Other_files-2/N08-layer.png",
+      "gitBlobSha": "0a04d92fc0805e79e6c7551df8802b5490889d94",
+      "bytes": 6544,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/noses/N09-layer.png",
+      "source": "recovery/Other_files-2/N09-layer.png",
+      "gitBlobSha": "7ccdae65573ccc3e66c129545cc6a2727b2876a2",
+      "bytes": 4794,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/noses/N10-layer.png",
+      "source": "recovery/Other_files-2/N10-layer.png",
+      "gitBlobSha": "897633c78d248a7b1167a4171d5ffb6449466c39",
+      "bytes": 6008,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "_bmad-output/test-artifacts/portraits/recovered/P10-B03.png",
+      "source": "recovery/Other_files-2/P10-B03.png",
+      "gitBlobSha": "fda944c0b63bcd415fdced577a695eeec21ad290",
+      "bytes": 399897,
+      "disposition": "ARCHIVE_ONLY"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/masks/eyebrows/S01-color-mask.png",
+      "source": "recovery/Other_files-2/S01-color-mask.png",
+      "gitBlobSha": "2345ff809dac9c91994fe62f222967259b19d596",
+      "bytes": 1211,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/eyebrows/S01-layer.png",
+      "source": "recovery/Other_files-2/S01-layer.png",
+      "gitBlobSha": "6fa94fa511c945cecdbe21c828996aeeed6792cd",
+      "bytes": 4175,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/masks/eyebrows/S02-color-mask.png",
+      "source": "recovery/Other_files-2/S02-color-mask.png",
+      "gitBlobSha": "e027cd50cc27371ef231f81911e17cfa9ba23863",
+      "bytes": 1474,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/eyebrows/S02-layer.png",
+      "source": "recovery/Other_files-2/S02-layer.png",
+      "gitBlobSha": "31dc0684c2ee6f93b1751ab7a21513a9226dda15",
+      "bytes": 5211,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/masks/eyebrows/S03-color-mask.png",
+      "source": "recovery/Other_files-2/S03-color-mask.png",
+      "gitBlobSha": "7ab0e67175c1e9032460b296f0bcd3a90db6da79",
+      "bytes": 990,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/eyebrows/S03-layer.png",
+      "source": "recovery/Other_files-2/S03-layer.png",
+      "gitBlobSha": "632db0356486ca449c83ec98db2c3e69f97447f1",
+      "bytes": 3023,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/masks/eyebrows/S04-color-mask.png",
+      "source": "recovery/Other_files-2/S04-color-mask.png",
+      "gitBlobSha": "b7ad88335263077aa91ae5506d3c96ac4f75628d",
+      "bytes": 972,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/eyebrows/S04-layer.png",
+      "source": "recovery/Other_files-2/S04-layer.png",
+      "gitBlobSha": "8a44cea619e6a6791b3edd5e385d8dd2e21f0c72",
+      "bytes": 3363,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/masks/eyebrows/S05-color-mask.png",
+      "source": "recovery/Other_files-2/S05-color-mask.png",
+      "gitBlobSha": "ba7dea75edf313e7afd3fd6e14ba47413100a89e",
+      "bytes": 1393,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/eyebrows/S05-layer.png",
+      "source": "recovery/Other_files-2/S05-layer.png",
+      "gitBlobSha": "0d30cf5c66e9a698eae43b6e0f3b29ff17394ca2",
+      "bytes": 4802,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/masks/eyebrows/S06-color-mask.png",
+      "source": "recovery/Other_files-2/S06-color-mask.png",
+      "gitBlobSha": "0c3cfe7151c3d2df2b7ad70d4dc44cd274d36683",
+      "bytes": 1261,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/eyebrows/S06-layer.png",
+      "source": "recovery/Other_files-2/S06-layer.png",
+      "gitBlobSha": "0513ad074e97c6b763db85ca67eea2d12c87cf0d",
+      "bytes": 4147,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/eyebrows/S07-layer.png",
+      "source": "recovery/Other_files-2/S07-layer(1).png",
+      "gitBlobSha": "710b41d412adbb7604a69d33c9b3fe76dc9b1ad1",
+      "bytes": 2994,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/masks/eyebrows/S08-color-mask.png",
+      "source": "recovery/Other_files-2/S08-color-mask.png",
+      "gitBlobSha": "9bf9ea7b2d899c4019b6ff7af0aaf088bf291fe1",
+      "bytes": 1200,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/eyebrows/S08-layer.png",
+      "source": "recovery/Other_files-2/S08-layer.png",
+      "gitBlobSha": "f501a4649aa3cf47a74c0e24eddc6a69c6595e76",
+      "bytes": 4161,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/masks/eyebrows/S09-color-mask.png",
+      "source": "recovery/Other_files-2/S09-color-mask.png",
+      "gitBlobSha": "9aa97ccab1bea65f309d09404712e55e5cbc58d7",
+      "bytes": 1199,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/eyebrows/S09-layer.png",
+      "source": "recovery/Other_files-2/S09-layer.png",
+      "gitBlobSha": "74cc2e901aa2fe3290ef6245711dca71c0b3b686",
+      "bytes": 4194,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/masks/eyebrows/candidates/S10-legacy-color-mask.png",
+      "source": "recovery/Other_files-2/S10-color-mask.png",
+      "gitBlobSha": "03dbb22505430e1869b21adc0bc71af3a4fdc71c",
+      "bytes": 1492,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/eyebrows/S10-layer.png",
+      "source": "recovery/Other_files-2/S10-layer(2).png",
+      "gitBlobSha": "1fc87624ec64cce1a19abc27028097c6b1d6d04a",
+      "bytes": 4498,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "scripts/portraits/recovered/extract_short_beard.py",
+      "source": "recovery/Other_files-2/extract_short_beard.py",
+      "gitBlobSha": "7e19309ba87a37e4fd2fd8192733d478c1e48cd3",
+      "bytes": 1601,
+      "disposition": "ARCHIVE_ONLY"
+    },
+    {
+      "destination": "scripts/portraits/recovered/produce.py",
+      "source": "recovery/Other_files-2/produce.py",
+      "gitBlobSha": "95d2f87b3a620c47a2947b650bec6fbfd17aa075",
+      "bytes": 1881,
+      "disposition": "ARCHIVE_ONLY"
+    },
+    {
+      "destination": "scripts/portraits/recovered/produce_b08.py",
+      "source": "recovery/Other_files-2/produce_b08.py",
+      "gitBlobSha": "6d268b65322d801cee5a78b3dff5bfa1c7ea4f6f",
+      "bytes": 2238,
+      "disposition": "ARCHIVE_ONLY"
+    },
+    {
+      "destination": "scripts/portraits/recovered/produce_b09_v2.py",
+      "source": "recovery/Other_files-2/produce_b09_v2.py",
+      "gitBlobSha": "551541a48d87421db6d3064cfa3ecebd880d5423",
+      "bytes": 2294,
+      "disposition": "ARCHIVE_ONLY"
+    },
+    {
+      "destination": "scripts/portraits/recovered/produce_p04.py",
+      "source": "recovery/Other_files-2/produce_p04.py",
+      "gitBlobSha": "1bb6a1dd5b980594b8f5a12b62d218c15dbea7e2",
+      "bytes": 2478,
+      "disposition": "ARCHIVE_ONLY"
+    },
+    {
+      "destination": "scripts/portraits/recovered/produce_p05.py",
+      "source": "recovery/Other_files-2/produce_p05.py",
+      "gitBlobSha": "e8930f11ffa29faf158c7c9367c635f489737143",
+      "bytes": 2473,
+      "disposition": "ARCHIVE_ONLY"
+    },
+    {
+      "destination": "scripts/portraits/recovered/produce_p06_v2.py",
+      "source": "recovery/Other_files-2/produce_p06_v2.py",
+      "gitBlobSha": "47ebc8a42d4129a5b35c41a98ef47af0aa9933c0",
+      "bytes": 2783,
+      "disposition": "ARCHIVE_ONLY"
+    },
+    {
+      "destination": "scripts/portraits/recovered/produce_p08_v3.py",
+      "source": "recovery/Other_files-2/produce_p08_v3.py",
+      "gitBlobSha": "1246d14ac9c4461b56ff25757dce510eca68a0cd",
+      "bytes": 2034,
+      "disposition": "ARCHIVE_ONLY"
+    },
+    {
+      "destination": "scripts/portraits/recovered/produce_p10_v3.py",
+      "source": "recovery/Other_files-2/produce_p10_v3.py",
+      "gitBlobSha": "3fa09653fbcb3ed8d67e4c62552ca23e44687e05",
+      "bytes": 3313,
+      "disposition": "ARCHIVE_ONLY"
+    },
+    {
+      "destination": "scripts/portraits/recovered/real_matrix.py",
+      "source": "recovery/Other_files-2/real_matrix.py",
+      "gitBlobSha": "7afbd3f3d84ebbd81305b79f34d3d6d137b4123b",
+      "bytes": 3481,
+      "disposition": "ARCHIVE_ONLY"
+    },
+    {
+      "destination": "scripts/portraits/recovered/refine_b04.py",
+      "source": "recovery/Other_files-2/refine_b04.py",
+      "gitBlobSha": "27b005110ce8231f4f7aaf7764bc8af200523499",
+      "bytes": 2943,
+      "disposition": "ARCHIVE_ONLY"
+    },
+    {
+      "destination": "scripts/portraits/recovered/refine_b05_pout.py",
+      "source": "recovery/Other_files-2/refine_b05_pout.py",
+      "gitBlobSha": "f58a49a6a02ff9bf5fb4306a89de177bf5e48619",
+      "bytes": 2472,
+      "disposition": "ARCHIVE_ONLY"
+    },
+    {
+      "destination": "scripts/portraits/recovered/refine_b06_v3.py",
+      "source": "recovery/Other_files-2/refine_b06_v3.py",
+      "gitBlobSha": "82ae9e0206698ccf960e5e7faa0630f611df8b6d",
+      "bytes": 2693,
+      "disposition": "ARCHIVE_ONLY"
+    },
+    {
+      "destination": "scripts/portraits/recovered/refine_b07.py",
+      "source": "recovery/Other_files-2/refine_b07.py",
+      "gitBlobSha": "886397d96c01a55d6f88ab4fe1cc8f4dd31724d6",
+      "bytes": 3400,
+      "disposition": "ARCHIVE_ONLY"
+    },
+    {
+      "destination": "scripts/portraits/recovered/test_b07_compact.py",
+      "source": "recovery/Other_files-2/test_b07_compact.py",
+      "gitBlobSha": "25889add60361753288d470f1e7216ee3f12ec76",
+      "bytes": 2424,
+      "disposition": "ARCHIVE_ONLY"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/hair/C06-v2-layer.png",
+      "source": "recovery/Other_files/C06-layer(3).png",
+      "gitBlobSha": "d2000e33ded7c87029600e9d915bf09adc26f468",
+      "bytes": 60799,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/masks/hair/C06-v2-ear-mask.png",
+      "source": "recovery/Other_files/ear-mask.png",
+      "gitBlobSha": "0c823a217fdd54ab849ec17f9612befd1c6ef3c4",
+      "bytes": 666,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "scripts/portraits/recovered/compose_c06_v2.py",
+      "source": "recovery/Other_files/compose.py",
+      "gitBlobSha": "ef753e0a58cee8264d6d078a8dd457f4c956f871",
+      "bytes": 2264,
+      "disposition": "ARCHIVE_ONLY"
+    },
+    {
+      "destination": "_bmad-output/test-artifacts/portraits/recovered/C06-v2-audit.json",
+      "source": "recovery/Other_files/audit.json",
+      "gitBlobSha": "243a53cfb05d496fed549a16d2d39c21c4a0907d",
+      "bytes": 648,
+      "disposition": "ARCHIVE_ONLY"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/base/human-male-base-original.png",
+      "source": "recovery/BB_sauvegarde_partielle/assets/portraits/species/human/male/base/human-male-base-original.png",
+      "gitBlobSha": "0c7a9218217bf09fb4339e338b8bc6ac70a14901",
+      "bytes": 2898088,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/base/candidates/human-male-base-0001.png",
+      "source": "recovery/Other_files/human-male-base-0001.png",
+      "gitBlobSha": "efbea9ebf7535a9f5ab863573e0d791bbadce1b8",
+      "bytes": 242932,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/mouths/B10-layer.png",
+      "source": "recovery/Other_files-2/B10-layer.png",
+      "gitBlobSha": "13c95e0bc705cd471f0abacb2dff630e1a900749",
+      "bytes": 6686,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/eyes/E04-layer.png",
+      "source": "recovery/Other_files-2/E04-layer.png",
+      "gitBlobSha": "60ddb495c5a858418b8a7499e96172b3059c4968",
+      "bytes": 6632,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/facial-hair/historical/v3/03-jours.png",
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/03-jours.png",
+      "gitBlobSha": "d023d1f47cafde8c84d167ca03e0e2e51975a90a",
+      "bytes": 14815,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/facial-hair/historical/v3/courte.png",
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/courte.png",
+      "gitBlobSha": "70a414c8b6d6ab98eae709fc10cf3292d773fa50",
+      "bytes": 15854,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/facial-hair/historical/v3/complete.png",
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/complete.png",
+      "gitBlobSha": "3cc752006ca8f218d5510d378259805bfe641ca2",
+      "bytes": 16369,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/facial-hair/historical/v3/longue.png",
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/longue.png",
+      "gitBlobSha": "e7f213717ba0d74f839c811e8598afc6b4d5c261",
+      "bytes": 35087,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/facial-hair/historical/v3/tressee.png",
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/tressee.png",
+      "gitBlobSha": "060ce2fb3e3baf5b5781d1173a2d7347d19110bd",
+      "bytes": 32681,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/facial-hair/historical/v3/bouc.png",
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/bouc.png",
+      "gitBlobSha": "0477b4ff0fbaf5623ba7ac839337299fb673ed0b",
+      "bytes": 7009,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/facial-hair/historical/v3/moustache-fine.png",
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/moustache-fine.png",
+      "gitBlobSha": "452953b318b870e8c16b97e7559b1397b5a7310a",
+      "bytes": 2675,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/facial-hair/historical/v3/moustache-classique.png",
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/moustache-classique.png",
+      "gitBlobSha": "ff06b130aec4156ccfec6835a0385964a1f3be49",
+      "bytes": 3272,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/facial-hair/historical/v3/moustache-epaisse.png",
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/moustache-epaisse.png",
+      "gitBlobSha": "fe2ab988c59bedd460403ccca11ed61a33db5464",
+      "bytes": 3998,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/facial-hair/historical/v3/favoris-courts.png",
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/favoris-courts.png",
+      "gitBlobSha": "1e6d6458c97e0bada7aaa880f6c8f9a0ff47735a",
+      "bytes": 6916,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/facial-hair/historical/v3/favoris-longs.png",
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/favoris-longs.png",
+      "gitBlobSha": "bd0e2edae60599b6175b118704374aea98c3c6f5",
+      "bytes": 9265,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/facial-hair/historical/v3/barbe-moustache-entretien.png",
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/barbe-moustache-entretien.png",
+      "gitBlobSha": "105f352f2cafdd46def6919ba038028dbade1b7d",
+      "bytes": 17282,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/facial-hair/historical/v3/barbe-moustache-epaisse.png",
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/barbe-moustache-epaisse.png",
+      "gitBlobSha": "49b4ff33bbcb6d87ebc677ab124f074484627e91",
+      "bytes": 37001,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/equipment/candidates/armure-rouge.png",
+      "source": "recovery/BB_E2C_final/BB_E2C_final/sources/armure-rouge.png",
+      "gitBlobSha": "5f922fbf29881c729d0687c123d1701e3587a071",
+      "bytes": 237555,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "assets/portraits/species/human/male/parts/equipment/candidates/armure-bleue.png",
+      "source": "recovery/BB_E2C_final/BB_E2C_final/sources/armure-bleue.png",
+      "gitBlobSha": "c00826f85e22acb9ad47204f5fe95d1051c1b21f",
+      "bytes": 244997,
+      "disposition": "ACTIVE"
+    },
+    {
+      "destination": "scripts/portraits/recovered/reproduction_pilosite_v3.py",
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/reproduction.py",
+      "gitBlobSha": "43aaeeab24fc44ecd632bc9c783c02d974fd69b0",
+      "bytes": 3200,
+      "disposition": "ARCHIVE_ONLY"
+    },
+    {
+      "destination": "_bmad-output/test-artifacts/portraits/recovered/pilosite-v3-assemblages-1.png",
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/assemblages-1.png",
+      "gitBlobSha": "875c111f34bbe69100e5303bcabc2adebebc4dbe",
+      "bytes": 600910,
+      "disposition": "ARCHIVE_ONLY"
+    },
+    {
+      "destination": "_bmad-output/test-artifacts/portraits/recovered/pilosite-v3-assemblages-2.png",
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/assemblages-2.png",
+      "gitBlobSha": "15977386624eb3e6496d8c8c7106f393f5f476e8",
+      "bytes": 601390,
+      "disposition": "ARCHIVE_ONLY"
+    }
+  ]
+}

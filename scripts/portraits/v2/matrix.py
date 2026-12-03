@@ -31,6 +31,10 @@ def plan(profile):
             raise ValueError('Four tattoo scenarios required')
         for axis in AXES:
             _ids([row[axis] for row in rows])
+        if any('hairBack' in row for row in rows):
+            if not all('hairBack' in row for row in rows):
+                raise ValueError('Incomplete rear hair matrix declaration')
+            _ids([row['hairBack'] for row in rows])
         if set(row['skinDepth'] for row in rows)!={'light','medium','tan','dark'}:
             raise ValueError('Four skin depth classes required')
         return tuple((v,) for v in _ids([row['scenarioId'] for row in rows]))
@@ -80,7 +84,8 @@ def validate_production_matrix(resolved, scenarios):
         rows={r['scenarioId']:r for r in profile['rows']}
         for scenario in scenarios:
             row=rows[scenario['matrixCase'][0]]
-            if scenario['scenarioId']!=row['scenarioId'] or any(scenario.get('variation',{}).get(k)!=row[k] for k in (*AXES,'skinDepth')):
+            variation=scenario.get('variation',{})
+            if scenario['scenarioId']!=row['scenarioId'] or any(variation.get(k)!=row.get(k) for k in (*AXES,'skinDepth','hairBack')):
                 raise ValueError('Scenario variation mismatch')
     return {'coverageStatus':'PASS','plannedCases':count,'compatibilityStatus':'PENDING_HUMAN',
             'profileId':profile['profileId'],'revision':profile['revision']}
