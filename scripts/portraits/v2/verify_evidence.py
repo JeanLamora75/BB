@@ -1,6 +1,9 @@
 """Verify a candidate evidence bundle before durable publication."""
 import hashlib
 from pathlib import Path
+import tempfile
+from PIL import Image
+from .contracts import validate
 from .contracts import read_json
 from .matrix import RULES, rule_report
 from .resolver import _blob
@@ -8,7 +11,7 @@ from .resolver import _blob
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
-def verify(root, directory, source):
+def verify(root, directory, source, *, expected_manifest=None, expected_catalogue=None):
     directory=Path(directory)
     manifest=read_json(directory/'manifest.resolved.json')
     audit=read_json(directory/'composition-evidence.json')
@@ -63,4 +66,29 @@ def verify(root, directory, source):
         raise ValueError('Premature approval')
     if any(checks[r]['status']!='BLOCKED' for r in ('BB-GFX-45','BB-GFX-46')):
         raise ValueError('Premature publication certification')
+    # Rebuild from the immutable catalogue, not the bundle's resolved profiles.
+    from .cli import produce
+    manifest_keys=('schemaVersion','productionId','componentId','componentRevision',
+                   'templateId','templateRevision','mode','scenarioProfileId',
+                   'compatibilityProfileId','outputProfile','publicationPolicy')
+    request={key:manifest[key] for key in manifest_keys if key in manifest}
+    validate('production-manifest',request)
+    catalogue=manifest['cataloguePath']
+    if expected_manifest is not None and request!=expected_manifest:
+        raise ValueError('Evidence request does not match trusted manifest')
+    if expected_catalogue is not None and catalogue!=expected_catalogue:
+        raise ValueError('Evidence catalogue does not match trusted catalogue')
+    with tempfile.TemporaryDirectory() as tmp:
+        rebuilt=Path(tmp)/'recomputed'
+        produce(root,source,request,catalogue,rebuilt)
+        if {p.name for p in rebuilt.iterdir()}!=expected:
+            raise ValueError('Recomposition inventory mismatch')
+        for path in directory.iterdir():
+            other=rebuilt/path.name
+            if path.suffix=='.png':
+                with Image.open(path) as a, Image.open(other) as b:
+                    if a.format!=b.format or a.mode!=b.mode or a.size!=b.size or a.tobytes()!=b.tobytes():
+                        raise ValueError('Recomposition pixel mismatch: '+path.name)
+            elif read_json(path)!=read_json(other):
+                raise ValueError('Recomposition report mismatch: '+path.name)
     return audit
