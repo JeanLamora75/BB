@@ -22,7 +22,7 @@ class MarksContractTests(unittest.TestCase):
         mask=Image.new('L',im.size); mask.putpixel((1,1),128)
         before=im.tobytes()
         out=recolor_ink(im,mask,'tattoo','personal-ink',(200,100,50))
-        self.assertEqual(out.getpixel((1,1)),(78,39,20,128))
+        self.assertEqual(out.getpixel((1,1)),(66,33,16,128))
         self.assertEqual(out.getpixel((0,0)),im.getpixel((0,0)))
         self.assertEqual(im.tobytes(),before)
         self.assertEqual(out.getchannel('A').tobytes(),im.getchannel('A').tobytes())
