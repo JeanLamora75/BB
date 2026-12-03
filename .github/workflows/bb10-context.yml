@@ -1,0 +1,23 @@
+name: BB-10 context acceptance
+on:
+  push:
+    branches: [docs/spike-portraits-architecture]
+    paths:
+      - '.github/workflows/bb10-context.yml'
+      - 'scripts/portraits/v2/context_packet.py'
+      - 'scripts/portraits/v2/cli.py'
+      - 'scripts/portraits/v2/tests/test_context*.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt
+      - run: python -m unittest discover -s scripts/portraits/v2/tests -p 'test_context*.py' -v
+      - run: python -m unittest discover -s scripts/portraits/v2/tests -p test_publication.py -v
