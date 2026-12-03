@@ -13,7 +13,8 @@ from .resolver import resolve, _blob, write_resolved
 from .contracts import read_json
 from .occlusion import Layer, assemble
 from .context_packet import summarize
-from .matrix import validate_production_matrix, rule_report
+from .matrix import validate_production_matrix
+from .rule_evidence import write_rule_evidence
 from .matrix_binding import bind
 from .strategies import (anchored_candidate, palette_candidate, facial_hair_candidate,
                          eyebrow_candidate, equipment_candidate)
@@ -146,9 +147,11 @@ def produce(root, commit, manifest, catalogue_path, output):
             isolated = Image.alpha_composite(isolated, layer)
         isolated.save(stage / 'component.png')
         evidence = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(stage.iterdir())}
+        rule_statuses, rule_path, rule_digest = write_rule_evidence(stage, resolved, hashes, evidence, len(results), len(controls))
+        evidence[rule_path] = rule_digest
         audit = {'sourceCommit': commit, 'inputHashes': hashes, 'outputHashes': evidence,
                  'scenarioCount': len(results), 'shavedControlCount': len(controls), 'outsideSupport': 'PASS', 'artisticStatus': 'PENDING_HUMAN',
-                 'matrix': matrix_status, 'ruleStatuses': rule_report({})}
+                 'matrix': matrix_status, 'ruleStatuses': rule_statuses}
         (stage / 'composition-evidence.json').write_text(json.dumps(audit, sort_keys=True, indent=2)+'\n', encoding='utf-8')
         summary = summarize(stage, resolved, audit)
         summary['component']['preview'] = {'path': 'component.png', 'sha256': evidence['component.png']}
