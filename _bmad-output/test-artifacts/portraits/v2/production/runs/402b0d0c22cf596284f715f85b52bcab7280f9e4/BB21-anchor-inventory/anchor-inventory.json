@@ -1,0 +1,501 @@
+{
+  "categories": [
+    {
+      "categoryId": "base",
+      "componentSpecificAnchorsRequired": false,
+      "familyId": "anatomy",
+      "missingSemanticEvidence": [],
+      "reason": "No explicit anchor requirement in registry; other geometry checks still apply",
+      "requiredAnchors": [],
+      "semanticStatus": "NOT_APPLICABLE"
+    },
+    {
+      "categoryId": "face-base",
+      "componentSpecificAnchorsRequired": false,
+      "familyId": "anatomy",
+      "missingSemanticEvidence": [],
+      "reason": "No explicit anchor requirement in registry; other geometry checks still apply",
+      "requiredAnchors": [],
+      "semanticStatus": "NOT_APPLICABLE"
+    },
+    {
+      "categoryId": "ears",
+      "componentSpecificAnchorsRequired": false,
+      "familyId": "anatomy",
+      "missingSemanticEvidence": [
+        "ear-image-left",
+        "ear-image-right"
+      ],
+      "reason": "No approved semantic landmarks established by geometric replay",
+      "requiredAnchors": [
+        "ear-image-left",
+        "ear-image-right"
+      ],
+      "semanticStatus": "BLOCKED"
+    },
+    {
+      "categoryId": "neck",
+      "componentSpecificAnchorsRequired": false,
+      "familyId": "anatomy",
+      "missingSemanticEvidence": [
+        "neck-image-left",
+        "neck-image-right"
+      ],
+      "reason": "No approved semantic landmarks established by geometric replay",
+      "requiredAnchors": [
+        "neck-image-left",
+        "neck-image-right"
+      ],
+      "semanticStatus": "BLOCKED"
+    },
+    {
+      "categoryId": "torso",
+      "componentSpecificAnchorsRequired": false,
+      "familyId": "anatomy",
+      "missingSemanticEvidence": [
+        "chest-center"
+      ],
+      "reason": "No approved semantic landmarks established by geometric replay",
+      "requiredAnchors": [
+        "chest-center"
+      ],
+      "semanticStatus": "BLOCKED"
+    },
+    {
+      "categoryId": "eyes",
+      "componentSpecificAnchorsRequired": false,
+      "familyId": "face",
+      "missingSemanticEvidence": [
+        "eye-image-left",
+        "eye-image-right"
+      ],
+      "reason": "No approved semantic landmarks established by geometric replay",
+      "requiredAnchors": [
+        "eye-image-left",
+        "eye-image-right"
+      ],
+      "semanticStatus": "BLOCKED"
+    },
+    {
+      "categoryId": "eyebrows",
+      "componentSpecificAnchorsRequired": false,
+      "familyId": "face",
+      "missingSemanticEvidence": [
+        "brow-inner-image-left",
+        "brow-inner-image-right"
+      ],
+      "reason": "No approved semantic landmarks established by geometric replay",
+      "requiredAnchors": [
+        "brow-inner-image-left",
+        "brow-inner-image-right"
+      ],
+      "semanticStatus": "BLOCKED"
+    },
+    {
+      "categoryId": "nose",
+      "componentSpecificAnchorsRequired": false,
+      "familyId": "face",
+      "missingSemanticEvidence": [
+        "nose-tip"
+      ],
+      "reason": "No approved semantic landmarks established by geometric replay",
+      "requiredAnchors": [
+        "nose-tip"
+      ],
+      "semanticStatus": "BLOCKED"
+    },
+    {
+      "categoryId": "mouth",
+      "componentSpecificAnchorsRequired": false,
+      "familyId": "face",
+      "missingSemanticEvidence": [
+        "mouth-center"
+      ],
+      "reason": "No approved semantic landmarks established by geometric replay",
+      "requiredAnchors": [
+        "mouth-center"
+      ],
+      "semanticStatus": "BLOCKED"
+    },
+    {
+      "categoryId": "hair-front",
+      "componentSpecificAnchorsRequired": false,
+      "familyId": "hair",
+      "missingSemanticEvidence": [
+        "hairline-center"
+      ],
+      "reason": "No approved semantic landmarks established by geometric replay",
+      "requiredAnchors": [
+        "hairline-center"
+      ],
+      "semanticStatus": "BLOCKED"
+    },
+    {
+      "categoryId": "hair-back",
+      "componentSpecificAnchorsRequired": false,
+      "familyId": "hair",
+      "missingSemanticEvidence": [
+        "skull-top"
+      ],
+      "reason": "No approved semantic landmarks established by geometric replay",
+      "requiredAnchors": [
+        "skull-top"
+      ],
+      "semanticStatus": "BLOCKED"
+    },
+    {
+      "categoryId": "beard",
+      "componentSpecificAnchorsRequired": false,
+      "familyId": "facial-hair",
+      "missingSemanticEvidence": [
+        "chin-center"
+      ],
+      "reason": "No approved semantic landmarks established by geometric replay",
+      "requiredAnchors": [
+        "chin-center"
+      ],
+      "semanticStatus": "BLOCKED"
+    },
+    {
+      "categoryId": "mustache",
+      "componentSpecificAnchorsRequired": false,
+      "familyId": "facial-hair",
+      "missingSemanticEvidence": [
+        "mouth-center"
+      ],
+      "reason": "No approved semantic landmarks established by geometric replay",
+      "requiredAnchors": [
+        "mouth-center"
+      ],
+      "semanticStatus": "BLOCKED"
+    },
+    {
+      "categoryId": "sideburns",
+      "componentSpecificAnchorsRequired": false,
+      "familyId": "facial-hair",
+      "missingSemanticEvidence": [
+        "cheek-image-left",
+        "cheek-image-right"
+      ],
+      "reason": "No approved semantic landmarks established by geometric replay",
+      "requiredAnchors": [
+        "cheek-image-left",
+        "cheek-image-right"
+      ],
+      "semanticStatus": "BLOCKED"
+    },
+    {
+      "categoryId": "scar",
+      "componentSpecificAnchorsRequired": false,
+      "familyId": "marks",
+      "missingSemanticEvidence": [],
+      "reason": "No explicit anchor requirement in registry; other geometry checks still apply",
+      "requiredAnchors": [],
+      "semanticStatus": "NOT_APPLICABLE"
+    },
+    {
+      "categoryId": "tattoo",
+      "componentSpecificAnchorsRequired": false,
+      "familyId": "marks",
+      "missingSemanticEvidence": [],
+      "reason": "No explicit anchor requirement in registry; other geometry checks still apply",
+      "requiredAnchors": [],
+      "semanticStatus": "NOT_APPLICABLE"
+    },
+    {
+      "categoryId": "aging",
+      "componentSpecificAnchorsRequired": false,
+      "familyId": "marks",
+      "missingSemanticEvidence": [],
+      "reason": "No explicit anchor requirement in registry; other geometry checks still apply",
+      "requiredAnchors": [],
+      "semanticStatus": "NOT_APPLICABLE"
+    },
+    {
+      "categoryId": "warpaint",
+      "componentSpecificAnchorsRequired": false,
+      "familyId": "paint",
+      "missingSemanticEvidence": [],
+      "reason": "No explicit anchor requirement in registry; other geometry checks still apply",
+      "requiredAnchors": [],
+      "semanticStatus": "NOT_APPLICABLE"
+    },
+    {
+      "categoryId": "makeup",
+      "componentSpecificAnchorsRequired": false,
+      "familyId": "paint",
+      "missingSemanticEvidence": [],
+      "reason": "No explicit anchor requirement in registry; other geometry checks still apply",
+      "requiredAnchors": [],
+      "semanticStatus": "NOT_APPLICABLE"
+    },
+    {
+      "categoryId": "earrings",
+      "componentSpecificAnchorsRequired": true,
+      "familyId": "ornaments",
+      "missingSemanticEvidence": [],
+      "reason": "No approved semantic landmarks established by geometric replay",
+      "requiredAnchors": [],
+      "semanticStatus": "BLOCKED"
+    },
+    {
+      "categoryId": "piercing",
+      "componentSpecificAnchorsRequired": true,
+      "familyId": "ornaments",
+      "missingSemanticEvidence": [],
+      "reason": "No approved semantic landmarks established by geometric replay",
+      "requiredAnchors": [],
+      "semanticStatus": "BLOCKED"
+    },
+    {
+      "categoryId": "jewelry",
+      "componentSpecificAnchorsRequired": true,
+      "familyId": "ornaments",
+      "missingSemanticEvidence": [],
+      "reason": "No approved semantic landmarks established by geometric replay",
+      "requiredAnchors": [],
+      "semanticStatus": "BLOCKED"
+    },
+    {
+      "categoryId": "headband",
+      "componentSpecificAnchorsRequired": true,
+      "familyId": "ornaments",
+      "missingSemanticEvidence": [],
+      "reason": "No approved semantic landmarks established by geometric replay",
+      "requiredAnchors": [],
+      "semanticStatus": "BLOCKED"
+    },
+    {
+      "categoryId": "armor",
+      "componentSpecificAnchorsRequired": false,
+      "familyId": "equipment",
+      "missingSemanticEvidence": [
+        "chest-center"
+      ],
+      "reason": "No approved semantic landmarks established by geometric replay",
+      "requiredAnchors": [
+        "chest-center"
+      ],
+      "semanticStatus": "BLOCKED"
+    },
+    {
+      "categoryId": "helmet",
+      "componentSpecificAnchorsRequired": false,
+      "familyId": "equipment",
+      "missingSemanticEvidence": [
+        "skull-top"
+      ],
+      "reason": "No approved semantic landmarks established by geometric replay",
+      "requiredAnchors": [
+        "skull-top"
+      ],
+      "semanticStatus": "BLOCKED"
+    },
+    {
+      "categoryId": "jersey",
+      "componentSpecificAnchorsRequired": false,
+      "familyId": "equipment",
+      "missingSemanticEvidence": [
+        "chest-center"
+      ],
+      "reason": "No approved semantic landmarks established by geometric replay",
+      "requiredAnchors": [
+        "chest-center"
+      ],
+      "semanticStatus": "BLOCKED"
+    },
+    {
+      "categoryId": "visor",
+      "componentSpecificAnchorsRequired": false,
+      "familyId": "protection",
+      "missingSemanticEvidence": [],
+      "reason": "No explicit anchor requirement in registry; other geometry checks still apply",
+      "requiredAnchors": [],
+      "semanticStatus": "NOT_APPLICABLE"
+    },
+    {
+      "categoryId": "face-mask",
+      "componentSpecificAnchorsRequired": false,
+      "familyId": "protection",
+      "missingSemanticEvidence": [],
+      "reason": "No explicit anchor requirement in registry; other geometry checks still apply",
+      "requiredAnchors": [],
+      "semanticStatus": "NOT_APPLICABLE"
+    },
+    {
+      "categoryId": "shoulder-guard",
+      "componentSpecificAnchorsRequired": false,
+      "familyId": "protection",
+      "missingSemanticEvidence": [],
+      "reason": "No explicit anchor requirement in registry; other geometry checks still apply",
+      "requiredAnchors": [],
+      "semanticStatus": "NOT_APPLICABLE"
+    },
+    {
+      "categoryId": "emblem",
+      "componentSpecificAnchorsRequired": true,
+      "familyId": "sports-identity",
+      "missingSemanticEvidence": [
+        "chest-center"
+      ],
+      "reason": "No approved semantic landmarks established by geometric replay",
+      "requiredAnchors": [
+        "chest-center"
+      ],
+      "semanticStatus": "BLOCKED"
+    },
+    {
+      "categoryId": "badge",
+      "componentSpecificAnchorsRequired": true,
+      "familyId": "sports-identity",
+      "missingSemanticEvidence": [],
+      "reason": "No approved semantic landmarks established by geometric replay",
+      "requiredAnchors": [],
+      "semanticStatus": "BLOCKED"
+    },
+    {
+      "categoryId": "number",
+      "componentSpecificAnchorsRequired": true,
+      "familyId": "sports-identity",
+      "missingSemanticEvidence": [
+        "chest-center"
+      ],
+      "reason": "No approved semantic landmarks established by geometric replay",
+      "requiredAnchors": [
+        "chest-center"
+      ],
+      "semanticStatus": "BLOCKED"
+    },
+    {
+      "categoryId": "horn",
+      "componentSpecificAnchorsRequired": true,
+      "familyId": "fantasy-anatomy",
+      "missingSemanticEvidence": [],
+      "reason": "No approved semantic landmarks established by geometric replay",
+      "requiredAnchors": [],
+      "semanticStatus": "BLOCKED"
+    },
+    {
+      "categoryId": "tusk",
+      "componentSpecificAnchorsRequired": true,
+      "familyId": "fantasy-anatomy",
+      "missingSemanticEvidence": [],
+      "reason": "No approved semantic landmarks established by geometric replay",
+      "requiredAnchors": [],
+      "semanticStatus": "BLOCKED"
+    },
+    {
+      "categoryId": "muzzle",
+      "componentSpecificAnchorsRequired": true,
+      "familyId": "fantasy-anatomy",
+      "missingSemanticEvidence": [],
+      "reason": "No approved semantic landmarks established by geometric replay",
+      "requiredAnchors": [],
+      "semanticStatus": "BLOCKED"
+    },
+    {
+      "categoryId": "background",
+      "componentSpecificAnchorsRequired": false,
+      "familyId": "presentation",
+      "missingSemanticEvidence": [],
+      "reason": "No explicit anchor requirement in registry; other geometry checks still apply",
+      "requiredAnchors": [],
+      "semanticStatus": "NOT_APPLICABLE"
+    },
+    {
+      "categoryId": "frame",
+      "componentSpecificAnchorsRequired": false,
+      "familyId": "presentation",
+      "missingSemanticEvidence": [],
+      "reason": "No explicit anchor requirement in registry; other geometry checks still apply",
+      "requiredAnchors": [],
+      "semanticStatus": "NOT_APPLICABLE"
+    },
+    {
+      "categoryId": "skin-palette",
+      "componentSpecificAnchorsRequired": false,
+      "familyId": "colors",
+      "missingSemanticEvidence": [],
+      "reason": "No explicit anchor requirement in registry; other geometry checks still apply",
+      "requiredAnchors": [],
+      "semanticStatus": "NOT_APPLICABLE"
+    },
+    {
+      "categoryId": "hair-palette",
+      "componentSpecificAnchorsRequired": false,
+      "familyId": "colors",
+      "missingSemanticEvidence": [],
+      "reason": "No explicit anchor requirement in registry; other geometry checks still apply",
+      "requiredAnchors": [],
+      "semanticStatus": "NOT_APPLICABLE"
+    },
+    {
+      "categoryId": "iris-palette",
+      "componentSpecificAnchorsRequired": false,
+      "familyId": "colors",
+      "missingSemanticEvidence": [],
+      "reason": "No explicit anchor requirement in registry; other geometry checks still apply",
+      "requiredAnchors": [],
+      "semanticStatus": "NOT_APPLICABLE"
+    },
+    {
+      "categoryId": "team-palette",
+      "componentSpecificAnchorsRequired": false,
+      "familyId": "colors",
+      "missingSemanticEvidence": [],
+      "reason": "No explicit anchor requirement in registry; other geometry checks still apply",
+      "requiredAnchors": [],
+      "semanticStatus": "NOT_APPLICABLE"
+    },
+    {
+      "categoryId": "material-palette",
+      "componentSpecificAnchorsRequired": false,
+      "familyId": "colors",
+      "missingSemanticEvidence": [],
+      "reason": "No explicit anchor requirement in registry; other geometry checks still apply",
+      "requiredAnchors": [],
+      "semanticStatus": "NOT_APPLICABLE"
+    }
+  ],
+  "certificationStatus": "BLOCKED",
+  "families": [
+    "anatomy",
+    "face",
+    "hair",
+    "facial-hair",
+    "marks",
+    "paint",
+    "ornaments",
+    "equipment",
+    "protection",
+    "sports-identity",
+    "fantasy-anatomy",
+    "presentation",
+    "colors"
+  ],
+  "geometricReplayStatus": "PASS",
+  "profilesPath": "_bmad-output/test-artifacts/portraits/v2/production/runs/d3c510898fd18ae62e3813951c0347aa5e8a6c13/BB21-anchor-replay/profiles.json",
+  "profilesSha256": "9f35a06e068f5a387c54385c687cbe4b9a14b33971ff7f8cbd368de7646bbae2",
+  "registrySha256": "4994d53b748e483a3aedc29cc136f3f990d4c80c60c7c736df6f0851d55dfe45",
+  "requiredAnchorIds": [
+    "brow-inner-image-left",
+    "brow-inner-image-right",
+    "cheek-image-left",
+    "cheek-image-right",
+    "chest-center",
+    "chin-center",
+    "ear-image-left",
+    "ear-image-right",
+    "eye-image-left",
+    "eye-image-right",
+    "hairline-center",
+    "mouth-center",
+    "neck-image-left",
+    "neck-image-right",
+    "nose-tip",
+    "skull-top"
+  ],
+  "scope": "Registry requirements and pinned human male candidate replay; not an audit of every resource revision",
+  "semanticStatus": "PENDING_HUMAN",
+  "sourceCommit": "402b0d0c22cf596284f715f85b52bcab7280f9e4"
+}

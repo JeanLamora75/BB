@@ -1,0 +1,14 @@
+test_exact_partition_hidden_rgb (test_anchor_replay.AnchorReplayTests.test_exact_partition_hidden_rgb) ... ok
+test_excessive_translation (test_anchor_replay.AnchorReplayTests.test_excessive_translation) ... ok
+test_fractional_translation (test_anchor_replay.AnchorReplayTests.test_fractional_translation) ... ok
+test_independent_translation (test_anchor_replay.AnchorReplayTests.test_independent_translation) ... ok
+test_missing_half (test_anchor_replay.AnchorReplayTests.test_missing_half) ... ok
+test_opaque_eye_collision (test_anchor_replay.AnchorReplayTests.test_opaque_eye_collision) ... ok
+test_registry_complete (test_anchor_replay.AnchorReplayTests.test_registry_complete) ... ok
+test_wrong_pivot (test_anchor_replay.AnchorReplayTests.test_wrong_pivot) ... ok
+test_wrong_template (test_anchor_replay.AnchorReplayTests.test_wrong_template) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.060s
+
+OK
