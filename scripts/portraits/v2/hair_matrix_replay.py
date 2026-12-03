@@ -25,7 +25,7 @@ def delta(a,b):
         d=ImageChops.lighter(d,channel)
     return d
 
-def run(root,commit,out,*,repair_candidates=False):
+def run(root,commit,out,*,repair_candidates=False, derive_variants=False):
     out=Path(out)
     out.mkdir(parents=True,exist_ok=False)
     geometry=inventory(root,commit)
@@ -99,11 +99,16 @@ def run(root,commit,out,*,repair_candidates=False):
                     name=next(n for n in MONO+MULTI if n.startswith(state+'-'))
                     cfg=(mono|multi)[name]
                     face=next((x for x in cfg['faces'] if x['id']==mouth_id),None)
-                    if face is None:
-                        row.update(status='BLOCKED',reason='No historical mouth-specific variant',revision=name)
-                        rows.append(row)
-                        continue
-                    if any(face[k]!=mouth_refs[k]['path'] for k in ('mouth','essential','opening','clearance')):
+                    derived=face is None
+                    if derived:
+                        if not derive_variants:
+                            row.update(status='BLOCKED',reason='No historical mouth-specific variant',revision=name)
+                            rows.append(row)
+                            continue
+                        # Explicit donor: same B01 context for the six new mouths.
+                        face=next(x for x in cfg['faces'] if x['id']=='B01')
+                        row.update(variantStatus='EXPLORATORY_DERIVED',donorMouth='B01')
+                    if not derived and any(face[k]!=mouth_refs[k]['path'] for k in ('mouth','essential','opening','clearance')):
                         raise ValueError('Mouth revision differs from historical preset')
                     refs=face['slots'] if name in multi else {cfg['slot']:{'layer':face['component'],'color_mask':face['color_mask']}}
                     row.update(revision=name,slotPaths={k:v['layer'] for k,v in refs.items()})
@@ -118,6 +123,16 @@ def run(root,commit,out,*,repair_candidates=False):
                     rows.append(row)
                     continue
                 row['mouthRepair']=repairs.get(mouth_id)
+                if row.get('variantStatus')=='EXPLORATORY_DERIVED':
+                    from .facial_hair_derivation import derive
+                    derived_refs={}
+                    for slot,im in slots.items():
+                        adapted=derive(im,inputs['opening'],nose,inputs['clearance'])
+                        target=out/f'{mouth_id}-{state}-{slot}-derived.png'
+                        adapted.save(target)
+                        derived_refs[slot]=dict(path=target.name,sha256=hashlib.sha256(target.read_bytes()).hexdigest())
+                        slots[slot]=adapted
+                    row['derivedSlots']=derived_refs
                 witness=compose_facial_hair(*args,{},nose,{})
                 result=compose_facial_hair(*args,slots,nose,{k:inputs['clearance'] for k in slots})
                 witness.alpha_composite(hair)
@@ -169,8 +184,9 @@ def main():
     parser.add_argument('--commit',required=True)
     parser.add_argument('--output',required=True)
     parser.add_argument('--repair-candidates',action='store_true')
+    parser.add_argument('--derive-variants',action='store_true')
     args=parser.parse_args()
-    report=run(args.root,args.commit,args.output,repair_candidates=args.repair_candidates)
+    report=run(args.root,args.commit,args.output,repair_candidates=args.repair_candidates,derive_variants=args.derive_variants)
     if report['counts']['FAIL']:
         raise SystemExit(1)
 
