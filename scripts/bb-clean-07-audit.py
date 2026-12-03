@@ -1,10 +1,7 @@
-"""Read-only qualification of a pinned clean checkout and its logical backup."""
-import csv, hashlib, io, json, posixpath, re, subprocess, sys, tomllib
+"""Read-only qualification of main; historical archive availability is not certified."""
+import hashlib, json, posixpath, re, subprocess, sys, tomllib
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
-BACKUP='52d8d495027285c50dd9329b6196305781c5461f'
-ANCHOR='ca665744002c77171a60a9339da0b3f4846883d9'
-GRAPH='41e5d89d67a091d599f5b05fdc5e7394120630c3'
 ASSET_TREE='bb17ee15d0f5103ee9820297614b40750cdce9c8'
 def git(*args):
     return subprocess.check_output(['git',*args])
@@ -26,39 +23,38 @@ def main(out):
     out.mkdir(parents=True,exist_ok=True)
     head=git('rev-parse','HEAD').decode().strip()
     clean=tree(head,True)
-    assert git('rev-parse',head+':assets').decode().strip()==ASSET_TREE
+    # Compare protected baseline assets by path and blob; permit new assets.
+    baseline=json.loads(blob(head,'scripts/bb-main-assets-baseline.json'))
+    assert baseline['tree']==ASSET_TREE and len(baseline['files'])==615
+    for path,sha in baseline['files'].items():
+        assert path in clean and clean[path][1]==sha, 'Protected asset changed: '+path
     assert git('status','--porcelain','--untracked-files=no')==b''
     volume={'commit':head,'files':len(clean),'bytes':sum(x[2] for x in clean.values()),'uniqueBlobBytes':sum(dict((x[1],x[2]) for x in clean.values()).values())}
-    assert git('rev-parse','refs/remotes/origin/backup/bb-clean-2026-12-03').decode().strip()==BACKUP
-    assert git('cat-file','-p',BACKUP).decode().split('\n\n',1)[0].splitlines().count('parent '+ANCHOR)==1
-    sources=json.loads(blob(BACKUP,'sources.json'))['branches']
-    parent_lines=git('cat-file','-p',ANCHOR).decode().split('\n\n',1)[0].splitlines()
-    assert {x.split()[1] for x in parent_lines if x.startswith('parent ')}=={s['sha'] for s in sources}
-    indices=[json.loads(blob(BACKUP,'manifests/index-graphics.json'))]+json.loads(blob(BACKUP,'manifests/index-non-graphics.json'))
-    assert {(x['name'],x['sha']) for x in indices}=={(x['name'],x['sha']) for x in sources}
-    backup_checks=[]
-    for idx in indices:
-        actual=tree(idx['sha'])
-        rows={}
-        total=0
-        for chunk in idx['chunks']:
-            for row in csv.DictReader(io.StringIO(blob(BACKUP,chunk).decode('utf-8')),delimiter='\t',quoting=csv.QUOTE_NONE):
-                p=row['sourcePath']
-                assert p not in rows
-                rows[p]=(row['mode'],row['gitObjectSha'],None)
-                total+=int(row['bytes'])
-        assert rows==actual, 'Manifest/tree mismatch '+idx['name']
-        assert len(rows)==idx['files'] and total==idx['bytes']
-        backup_checks.append(dict(name=idx['name'],commit=idx['sha'],files=len(rows),manifestBytes=total,status='TREE_IDENTITY_VERIFIED'))
-    proof=json.loads(blob(head,'scripts/portraits/v2/provenance/recovery-tree-proof.json'))
-    restored=[]
-    for row in proof['records']:
-        if row['disposition']!='ARCHIVE_ONLY': continue
-        data=blob(GRAPH,row['source'])
-        assert len(data)==row['bytes'] and git_blob(data)==row['gitBlobSha']
-        assert git('rev-parse',GRAPH+':'+row['destination']).decode().strip()==row['gitBlobSha']
-        restored.append(dict(path=row['source'],bytes=len(data),gitBlobSha=git_blob(data),sha256=hashlib.sha256(data).hexdigest()))
-    assert len(restored)==25
+    # The compact proof is pinned by migration_inventory and verifies the historical
+    # tree hashes and membership, plus actual bytes of every active recovery record.
+    # Archived bytes are not asserted available merely because their Git IDs survive.
+    from scripts.portraits.v2.migration_inventory import inventory
+    provenance=inventory('.',head)
+    assert provenance['activeCount']==80 and provenance['archivedCount']==25
+    assert len(provenance['records'])==105
+    assert all(r['provenanceStatus']=='ACTIVE_BYTES_VERIFIED' and r['sha256']
+               for r in provenance['records'] if r['disposition']=='ACTIVE')
+    assert all(r['provenanceStatus']=='HISTORICAL_TREE_PROVENANCE_ONLY' and r['sha256'] is None
+               for r in provenance['records'] if r['disposition']=='ARCHIVE_ONLY')
+    (out/'recovery-provenance.json').write_text(json.dumps(provenance,indent=2,sort_keys=True)+'\n')
+    # Verify the committed production resume evidence at HEAD, independently of
+    # archive-only history. The full ancestry check belongs to the deep-clone job.
+    resumes=[p for p in clean if p.startswith('_bmad-output/test-artifacts/portraits/v2/production/runs/') and p.endswith('/resume.json')]
+    assert resumes, 'No production resume state'
+    resume_checks=[]
+    for path in resumes:
+        state=json.loads(blob(head,path))
+        assert path==state['evidencePath']+'/resume.json'
+        assert state['hashes'] and state['publication']=='VERIFIED'
+        for name,digest in state['hashes'].items():
+            assert Path(name).name==name and re.fullmatch('[a-f0-9]{64}',digest)
+            assert hashlib.sha256(blob(head,state['evidencePath']+'/'+name)).hexdigest()==digest
+        resume_checks.append(dict(path=path,hashes=len(state['hashes']),status='HEAD_BYTES_VERIFIED'))
     config=tomllib.loads(blob(head,'_bmad/config.toml').decode())
     tomllib.loads(blob(head,'_bmad/custom/config.toml').decode())
     assert config['core']['project_name']=='BB'
@@ -83,11 +79,11 @@ def main(out):
             checked+=1
             if target not in clean and target not in dirs:
                 missing.append(dict(document=path,target=target,link=dest))
-    result=dict(volume=volume,assetsTree=ASSET_TREE,backupCommit=BACKUP,backupAnchor=ANCHOR,
-        backupChecks=backup_checks,restoredExcluded=restored,bmad=dict(versionDeclared='6.12.4',officialInstallCertified=False,configuredAgents=len(config.get('agents',{}))),
+    result=dict(volume=volume,assetsTree=git('rev-parse',head+':assets').decode().strip(),protectedAssetsVerified=615,archiveAvailability='NOT_VERIFIED',
+        activeRecoveryVerified=80,archiveTreeMembershipVerified=25,resumeChecks=resume_checks,bmad=dict(versionDeclared='6.12.4',officialInstallCertified=False,configuredAgents=len(config.get('agents',{}))),
         links=dict(documents=len(docs),relativeLinksChecked=checked,missing=missing),
-        limitations=['Logical GitHub backup, not independent off-site backup','Backup manifest sizes not re-read for all archived blobs','Remote links and anchor fragments not tested','No BMAD workflow executed'])
+        limitations=['Historical full backup manifest coverage and restoration are not rerun; archive bytes availability NOT_VERIFIED','Remote links and anchor fragments not tested','Resume ancestry checked separately in full main checkout','No BMAD workflow executed'])
     (out/'global-audit.json').write_text(json.dumps(result,indent=2,ensure_ascii=False)+'\n')
-    print('GLOBAL AUDIT',json.dumps(dict(volume=volume,backupBranches=len(backup_checks),manifestFiles=sum(x['files'] for x in backup_checks),restored=len(restored),relativeLinks=checked,missing=missing),ensure_ascii=False))
+    print('GLOBAL AUDIT',json.dumps(dict(volume=volume,activeRecoveryVerified=80,archiveTreeMembershipVerified=25,resumeChecks=len(resume_checks),relativeLinks=checked,missing=missing),ensure_ascii=False))
     if missing: raise SystemExit('Broken relative documentation links: review required')
 if __name__=='__main__': main(sys.argv[1])

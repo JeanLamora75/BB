@@ -14,16 +14,11 @@ on:
         description: Committed catalogue path
         required: true
         type: string
-  push:
-    branches: [chore/bb-clean]
-    paths:
-      - '.github/workflows/bb-clean-06-publication.yml'
-      - 'scripts/portraits/v2/certification/bb8-clean-request.json'
 permissions:
   contents: read
 jobs:
   request:
-    if: github.ref == 'refs/heads/chore/bb-clean'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     outputs:
       enabled: ${{ steps.request.outputs.enabled }}
@@ -61,7 +56,7 @@ jobs:
             echo enabled=false >> "$GITHUB_OUTPUT"
           fi
   acceptance:
-    if: github.ref == 'refs/heads/chore/bb-clean'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -74,7 +69,7 @@ jobs:
       - run: python -m unittest discover -s scripts/portraits/v2/tests -p test_ci_selection.py -v
       - run: python -m unittest discover -s scripts/portraits/v2/tests -p test_cli.py -v
   produce:
-    if: needs.request.outputs.enabled == 'true' && github.ref == 'refs/heads/chore/bb-clean'
+    if: needs.request.outputs.enabled == 'true' && github.ref == 'refs/heads/main'
     needs: [request, acceptance]
     runs-on: ubuntu-latest
     steps:
@@ -118,7 +113,7 @@ jobs:
           path: ${{ runner.temp }}/bb8/
           if-no-files-found: error
   publish:
-    if: needs.request.outputs.enabled == 'true' && github.ref == 'refs/heads/chore/bb-clean'
+    if: needs.request.outputs.enabled == 'true' && github.ref == 'refs/heads/main'
     needs: [request, produce]
     outputs:
       evidence_path: ${{ steps.publication.outputs.evidence_path }}
@@ -131,7 +126,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: chore/bb-clean
+          ref: main
           fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
@@ -151,8 +146,8 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin chore/bb-clean
-          git merge --ff-only origin/chore/bb-clean
+          git fetch origin main
+          git merge --ff-only origin/main
           git merge-base --is-ancestor "$SOURCE" HEAD
           python - "$SOURCE" "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/state.json" <<'PY'
           import hashlib, json, pathlib, re, sys, shutil
@@ -181,35 +176,35 @@ jobs:
           git add -f -- "$dest"
           git commit -m "docs: archive V2 candidate evidence"
           evidence="$(git rev-parse HEAD)"
-          git push origin HEAD:refs/heads/chore/bb-clean
-          git fetch origin chore/bb-clean
+          git push origin HEAD:refs/heads/main
+          git fetch origin main
           python - "$RUNNER_TEMP/state.json" "$evidence" <<'PY'
           import json, sys
           from pathlib import Path
           from scripts.portraits.v2.resume import verify_state, write_state
           state=json.loads(Path(sys.argv[1]).read_text())
           state['evidenceCommit']=sys.argv[2]
-          verify_state('.',state,'origin/chore/bb-clean')
+          verify_state('.',state,'origin/main')
           state['publication']='VERIFIED'
           state['artistic']='PENDING_HUMAN'
           write_state(state,Path(state['evidencePath'])/'resume.json')
           PY
           git add -f -- "$dest/resume.json"
           git commit -m "docs: record verified V2 resume state"
-          git push origin HEAD:refs/heads/chore/bb-clean
-          git fetch origin chore/bb-clean
-          git merge-base --is-ancestor HEAD origin/chore/bb-clean
-          git diff --exit-code HEAD origin/chore/bb-clean -- "$dest"
+          git push origin HEAD:refs/heads/main
+          git fetch origin main
+          git merge-base --is-ancestor HEAD origin/main
+          git diff --exit-code HEAD origin/main -- "$dest"
           printf 'evidence_path=%s\n' "$dest" >> "$GITHUB_OUTPUT"
 
   resume:
-    if: github.ref == 'refs/heads/chore/bb-clean' && needs.request.outputs.enabled == 'true'
+    if: github.ref == 'refs/heads/main' && needs.request.outputs.enabled == 'true'
     needs: [request, publish]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: chore/bb-clean
+          ref: main
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v5

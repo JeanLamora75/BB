@@ -1,10 +1,11 @@
-name: BB CLEAN-07 global qualification (main and clean)
+name: BB main global qualification
 on:
   push:
-    branches: [main, chore/bb-clean]
+    branches: [main]
     paths:
       - '.github/workflows/bb-clean-07.yml'
       - 'scripts/bb-clean-07-audit.py'
+      - 'scripts/bb-main-assets-baseline.json'
       - 'docs/**'
       - '_bmad/**'
       - '_bmad-output/**'
@@ -26,7 +27,7 @@ permissions:
   contents: read
 jobs:
   audit:
-    if: github.ref == 'refs/heads/chore/bb-clean' || github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -36,13 +37,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Fetch logical backup metadata without bulk historical binaries
-        run: |
-          git config remote.origin.promisor true
-          git config remote.origin.partialclonefilter blob:none
-          git fetch --depth=3 --filter=blob:none origin refs/heads/backup/bb-clean-2026-12-03:refs/remotes/origin/backup/bb-clean-2026-12-03
-      - name: Verify manifest coverage and restore excluded resources
-        run: python scripts/bb-clean-07-audit.py "$RUNNER_TEMP/clean07"
+      - name: Install declared graphical dependencies
+        run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt
+      - name: Verify protected assets, compact provenance and documentation
+        run: PYTHONPATH=. python scripts/bb-clean-07-audit.py "$RUNNER_TEMP/clean07"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -50,7 +48,7 @@ jobs:
           path: ${{ runner.temp }}/clean07/
           if-no-files-found: warn
   fresh-clone:
-    if: github.ref == 'refs/heads/chore/bb-clean' || github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -105,3 +103,37 @@ jobs:
             ${{ runner.temp }}/fresh-migration/archive-proof.json
             ${{ runner.temp }}/fresh-migration/migration/migration-index.json
           if-no-files-found: warn
+  resume-integrity:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt
+      - name: Verify published resume ancestry and evidence at both revisions
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from scripts.portraits.v2.resume import verify_state
+          root=Path('_bmad-output/test-artifacts/portraits/v2/production/runs')
+          paths=sorted(root.rglob('resume.json'))
+          assert paths
+          report=[]
+          for path in paths:
+              state=json.loads(path.read_text())
+              verify_state('.',state,os.environ['GITHUB_SHA'])
+              report.append(dict(path=path.as_posix(),hashes=len(state['hashes']),status='PASS'))
+          (Path(os.environ['RUNNER_TEMP'])/'resume-integrity.json').write_text(json.dumps(report,indent=2)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bb-main-resume-integrity
+          path: ${{ runner.temp }}/resume-integrity.json
+          if-no-files-found: error

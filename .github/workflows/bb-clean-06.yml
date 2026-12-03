@@ -1,7 +1,7 @@
 name: BB CLEAN-06 graphical qualification
 on:
   push:
-    branches: [chore/bb-clean]
+    branches: [main]
     paths:
       - '.github/workflows/bb-clean-06.yml'
       - 'assets/portraits/**'
@@ -13,7 +13,7 @@ permissions:
   contents: read
 jobs:
   acceptance:
-    if: github.ref == 'refs/heads/chore/bb-clean'
+    if: github.ref == 'refs/heads/main'
     timeout-minutes: 30
     runs-on: ubuntu-latest
     steps:

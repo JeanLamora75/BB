@@ -1,7 +1,7 @@
 name: BB CLEAN-05 qualification
 on:
   push:
-    branches: ['chore/bb-clean']
+    branches: ['main']
     paths:
       - 'src/**'
       - 'dist/**'
@@ -19,7 +19,7 @@ permissions:
   contents: read
 jobs:
   portable:
-    if: github.ref == 'refs/heads/chore/bb-clean'
+    if: github.ref == 'refs/heads/main'
     strategy:
       fail-fast: false
       matrix:
@@ -56,7 +56,7 @@ jobs:
         shell: cmd
         run: Test-BB-Lab.bat --check
   browser:
-    if: github.ref == 'refs/heads/chore/bb-clean'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:

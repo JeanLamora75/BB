@@ -12,7 +12,7 @@ Les 46 règles BB-GFX du [protocole de production](../_bmad-output/planning-arti
 - [CI CLEAN-08-F 47200755707](https://github.com/JeanLamora75/BB/actions/runs/47200755707) : completed/success sur ce commit ; rapport historique : 304 tests match, 9 V1, 253 V2 réussis ; migration/restauration ciblée et clone neuf qualifiés.
 - V2 : code, registre, schémas, catalogues candidats, résolution de ressources immuables, composition Pillow, contrôles et preuves présents dans main.
 - Catalogue graphique historique préservé lors de BB-CLEAN. La validation artistique individuelle et la compatibilité des combinaisons restent indépendantes.
-- La CI historique bb-clean-07 possède encore un job audit qui récupère explicitement refs/heads/backup/bb-clean-2026-12-03. Cette branche a été supprimée ; le job risque donc d'échouer au prochain déclenchement. Ne pas présenter l'ancienne preuve comme une nouvelle réussite. La qualification autonome future et la politique d'archives nécessitent une correction distincte. Aucune modification CI dans cette décision.
+- La CI permanente sur main contrôle le catalogue protégé, la provenance compacte (80 contenus actifs et 25 preuves d'appartenance historique), les liens, les deux moteurs, la restauration ciblée et l'intégrité de reprise. La restauration des 25 ressources historiques et la couverture intégrale de l'ancien backup ne sont plus certifiées en CI ; la disponibilité d'une archive externe reste inconnue. La publication nominale avec écriture est réservée au déclenchement manuel.
 
 ## Environnement et contrôles
 Depuis la racine d'un clone de main, utiliser Python 3.12 (version CI), Git et un environnement virtuel. Aucun uv.
