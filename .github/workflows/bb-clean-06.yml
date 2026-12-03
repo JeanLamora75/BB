@@ -73,9 +73,26 @@ jobs:
             python -m scripts.portraits.v2.sc01_regression --commit "$GITHUB_SHA" --face "$face" --directory "$out" --output "$RUNNER_TEMP/sc01-variants/$face-comparison.json" || failed=1
           done
           exit "$failed"
-      - name: Execute real facial hair matrix
+      - name: Verify known historical facial hair baseline
         if: always()
-        run: python -m scripts.portraits.v2.hair_matrix_replay --commit "$GITHUB_SHA" --output "$RUNNER_TEMP/hair-matrix"
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from scripts.portraits.v2.hair_matrix_replay import run
+          report=run('.',os.environ['GITHUB_SHA'],Path(os.environ['RUNNER_TEMP'])/'hair-matrix')
+          assert report['counts']==dict(PASS=38,FAIL=54,BLOCKED=48,NOT_RUN=0)
+          expected={'B03':1046,'B04':70,'B07':1089,'B08':428,'B10':530}
+          actual={k:v['nonopaqueMouthPixels'] for k,v in report['mouthDiagnostics'].items() if v['nonopaqueMouthPixels']}
+          assert actual==expected
+          for row in report['cases']:
+              if row['status']=='FAIL':
+                  assert row['mouth'] in expected and row.get('failureClass')=='MOUTH_RESOURCE_CONTRACT'
+              if row['status']=='BLOCKED':
+                  assert row['reason']=='No historical mouth-specific variant'
+          print('Historical baseline reproduced; 54 known failures retained, not approved')
+          PY
       - name: Diagnose all real eyebrow and gaze combinations
         if: always()
         run: python -m scripts.portraits.v2.brow_matrix_preflight --commit "$GITHUB_SHA" --output "$RUNNER_TEMP/brow-preflight"
@@ -88,6 +105,18 @@ jobs:
       - name: Execute all 140 derived facial hair cases
         if: always()
         run: python -m scripts.portraits.v2.hair_matrix_replay --repair-candidates --derive-variants --commit "$GITHUB_SHA" --output "$RUNNER_TEMP/hair-matrix-complete"
+      - name: Require strict corrected matrix coverage
+        if: always()
+        run: |
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          root=Path(os.environ['RUNNER_TEMP'])
+          for name,expected in [('hair-matrix-repaired',dict(PASS=92,FAIL=0,BLOCKED=48,NOT_RUN=0)),('hair-matrix-complete',dict(PASS=140,FAIL=0,BLOCKED=0,NOT_RUN=0))]:
+              report=json.loads((root/name/'matrix.json').read_text())
+              assert report['counts']==expected
+              assert report['compatibilityStatus']=='BLOCKED'
+          PY
       - name: Verify compact historical provenance
         if: always()
         run: python -m scripts.portraits.v2.migration_inventory --commit "$GITHUB_SHA" --output "$RUNNER_TEMP/clean06-provenance.json"
