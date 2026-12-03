@@ -12,6 +12,7 @@ from .compositor import compose, contact_sheet, CompositionError
 from .resolver import resolve, _blob, write_resolved
 from .contracts import read_json
 from .occlusion import Layer, assemble
+from .context_packet import summarize
 
 
 def produce(root, commit, manifest, catalogue_path, output):
@@ -110,8 +111,18 @@ def produce(root, commit, manifest, catalogue_path, output):
             result.save(stage / f'{sid}-candidate.png')
         sheet.save(stage / 'assemblages.png')
         write_resolved(resolved, stage / 'manifest.resolved.json')
+        isolated = Image.new('RGBA', (512, 512))
+        for layer in layers:
+            isolated = Image.alpha_composite(isolated, layer)
+        isolated.save(stage / 'component.png')
         evidence = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(stage.iterdir())}
-        (stage / 'composition-evidence.json').write_text(json.dumps({'sourceCommit': commit, 'inputHashes': hashes, 'outputHashes': evidence, 'scenarioCount': count, 'outsideSupport': 'PASS', 'artisticStatus': 'PENDING_HUMAN'}, sort_keys=True, indent=2)+'\n', encoding='utf-8')
+        audit = {'sourceCommit': commit, 'inputHashes': hashes, 'outputHashes': evidence,
+                 'scenarioCount': count, 'outsideSupport': 'PASS', 'artisticStatus': 'PENDING_HUMAN'}
+        (stage / 'composition-evidence.json').write_text(json.dumps(audit, sort_keys=True, indent=2)+'\n', encoding='utf-8')
+        summary = summarize(stage, resolved, audit)
+        summary['component']['preview'] = {'path': 'component.png', 'sha256': evidence['component.png']}
+        summary['blockedChecks'].remove('isolated component preview pending')
+        (stage / 'audit-summary.json').write_text(json.dumps(summary, sort_keys=True, indent=2)+'\n', encoding='utf-8')
         output.mkdir()
         try:
             for path in stage.iterdir():
