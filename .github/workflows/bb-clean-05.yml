@@ -1,0 +1,66 @@
+name: BB CLEAN-05 qualification
+on:
+  push:
+    branches: ['chore/bb-clean']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  portable:
+    if: github.ref == 'refs/heads/chore/bb-clean'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Verify published build before installing dependencies
+        run: node scripts/bb-lab-check-build.mjs
+      - name: Verify Windows portable launcher
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: Test-BB-Lab-Portable.bat --check
+      - name: Test precompiled engine
+        run: npm test
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm build
+      - name: Verify reproducible precompiled output
+        run: git diff --exit-code -- dist lab/offline-assets.js pnpm-lock.yaml
+      - run: node scripts/bb-lab-check-build.mjs
+      - run: pnpm test
+      - name: Rebuild without precompiled output
+        run: node -e "require('fs').rmSync('dist',{recursive:true,force:true})"
+      - run: node scripts/bb-lab-start.mjs --check
+      - run: node scripts/bb-lab-check-build.mjs
+      - name: Verify Windows rebuild launcher
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: Test-BB-Lab.bat --check
+  browser:
+    if: github.ref == 'refs/heads/chore/bb-clean'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - run: node scripts/bb-lab-check-build.mjs
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/bb-browser" --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/bb-browser/node_modules/.bin/playwright" install --with-deps chrome firefox
+          echo "PLAYWRIGHT_MODULE=$RUNNER_TEMP/bb-browser/node_modules/playwright/index.mjs" >> "$GITHUB_ENV"
+      - run: node scripts/bb-lab-e2e.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bb-clean-05-browser
+          path: lab-e2e-results/
+          if-no-files-found: warn
