@@ -14,6 +14,7 @@ from .contracts import read_json
 from .occlusion import Layer, assemble
 from .context_packet import summarize
 from .matrix import validate_production_matrix, rule_report
+from .matrix_binding import bind
 from .strategies import (anchored_candidate, palette_candidate, facial_hair_candidate,
                          eyebrow_candidate, equipment_candidate)
 
@@ -60,6 +61,7 @@ def produce(root, commit, manifest, catalogue_path, output):
     if type(count) is not int or count < 1 or len(scenarios) != count:
         raise CompositionError('Incorrect scenario count')
     matrix_status = validate_production_matrix(resolved, scenarios)
+    matrix_status.update(bind(root, commit, resolved, scenarios, load))
     ids = set()
     results = []
     for scenario in scenarios:
