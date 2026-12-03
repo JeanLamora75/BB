@@ -1,0 +1,55 @@
+name: BB-21 historical migration staging
+on:
+  push:
+    branches: [docs/spike-portraits-architecture]
+    paths: ['.github/workflows/bb21-historical-staging.yml','scripts/portraits/v2/historical_catalogue.py']
+permissions:
+  contents: read
+jobs:
+  staging:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: bb-gfx-v2-publication
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: docs/spike-portraits-architecture
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt
+      - name: Validate, publish and verify all historical staging records
+        run: |
+          set -euo pipefail
+          git fetch origin docs/spike-portraits-architecture
+          git merge --ff-only origin/docs/spike-portraits-architecture
+          ref="$(git rev-parse HEAD)"
+          python -m scripts.portraits.v2.historical_catalogue --commit "$ref" --output "$RUNNER_TEMP/staging.json"
+          python -m scripts.portraits.v2.historical_catalogue --commit "$ref" --output "$RUNNER_TEMP/staging-repeat.json"
+          cmp "$RUNNER_TEMP/staging.json" "$RUNNER_TEMP/staging-repeat.json"
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          r=json.loads((Path(os.environ['RUNNER_TEMP'])/'staging.json').read_text())
+          manifest=json.loads(Path('assets/portraits/species/human/male/recovery-manifest.json').read_text())
+          assert {e['path'] for e in r['records']}=={e['destination'] for e in manifest['files']}
+          assert len(r['records'])==len(manifest['files'])
+          assert all(e['productionStatus'] in ('BLOCKED','NOT_APPLICABLE') for e in r['records'])
+          print('Complete historical staging:',len(r['records']))
+          PY
+          dest="_bmad-output/test-artifacts/portraits/v2/production/runs/$ref/BB21-historical-staging"
+          mkdir -p "$dest"
+          cp "$RUNNER_TEMP/staging.json" "$dest/"
+          (cd "$dest" && sha256sum staging.json > SHA256SUMS.txt)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f -- "$dest"
+          git commit -m "docs: publish historical migration staging catalogue"
+          git push origin HEAD:refs/heads/docs/spike-portraits-architecture
+          git fetch origin docs/spike-portraits-architecture
+          git diff --exit-code HEAD origin/docs/spike-portraits-architecture -- "$dest"
+          echo "VERIFIED HISTORICAL STAGING $dest"
