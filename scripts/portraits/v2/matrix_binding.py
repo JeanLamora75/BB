@@ -2,6 +2,17 @@
 from .resolver import _json_blob, _select
 from .contracts import validate
 
+def bind_mouth_masks(component, params, *, shaved=False):
+    """Require the actual mask references to belong to the selected mouth revision."""
+    declared={mask['maskId']: (mask['path'],mask['sha256']) for mask in component['masks']}
+    def check(role,ref):
+        if declared.get(role)!=(ref['path'],ref['sha256']):
+            raise ValueError('Mouth matrix mask mismatch: '+role)
+    for role in ('essential','opening'):
+        check(role,params[role])
+    for slot,ref in params.get('clearance',{}).items():
+        check('clearance',ref)
+
 def bind(root,commit,resolved,scenarios,load):
     profile=resolved['profiles']['scenario'].get('matrix')
     required=resolved['compatibility']['requiresApprovedResources']
@@ -71,10 +82,12 @@ def bind(root,commit,resolved,scenarios,load):
                 m=checked(mouth,'mouth',bindings)
                 if pairs(m['layers'])!=pairs([params['mouth']]):
                     raise ValueError('Shaved witness mouth mismatch')
+                bind_mouth_masks(m,params,shaved=True)
                 continue
             if set(bindings)!={'mouth','facialHair'}: raise ValueError('Incomplete facial hair bindings')
             m=checked(mouth,'mouth',bindings)
             h=checked(state,'facialHair',bindings)
             if (h['componentId'],h['revision'])!=(candidate['componentId'],candidate['revision']) or pairs(m['layers'])!=pairs([params['mouth']]):
                 raise ValueError('Facial hair matrix inputs mismatch')
+            bind_mouth_masks(m,params)
     return {'resourceBindingStatus':'PASS','boundCases':len(scenarios)}
