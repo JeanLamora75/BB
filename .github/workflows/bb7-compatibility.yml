@@ -1,0 +1,32 @@
+name: BB-7 P06 compatibility
+on:
+  push:
+    branches: [docs/spike-portraits-architecture]
+    paths:
+      - '.github/workflows/bb7-compatibility.yml'
+      - 'scripts/portraits/v2/compatibility.py'
+      - 'scripts/portraits/v2/tests/test_compatibility.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow==11.3.0
+      - run: python -m unittest discover -s scripts/portraits/v2/tests -p test_compatibility.py -v
+      - name: Compare historical P06 pixels
+        run: |
+          python -m scripts.portraits.v2.compatibility --root . --manifest scripts/portraits/production-manifests/P06-v2.json --reference _bmad-output/test-artifacts/portraits/production/runs/600555f0ac08f929fd421a801ae953b0e16b20d5/P06-v2 --output "$RUNNER_TEMP/bb7"
+          cat "$RUNNER_TEMP/bb7/compatibility.json" >> "$GITHUB_STEP_SUMMARY"
+          git diff --exit-code
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bb7-p06-comparison
+          path: ${{ runner.temp }}/bb7/
+          if-no-files-found: warn
