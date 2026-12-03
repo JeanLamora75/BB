@@ -13,6 +13,23 @@ def bind_mouth_masks(component, params, *, shaved=False):
     for slot,ref in params.get('clearance',{}).items():
         check('clearance',ref)
 
+def bind_gaze_geometry(template, eyes, params):
+    """Validate a gaze-specific geometry profile against its actual PNG revision."""
+    from .anatomy import validate_geometry
+    profile=params.get('gazeGeometry')
+    if not isinstance(profile,dict):
+        raise ValueError('Missing gaze-specific geometry')
+    if (profile.get('gazeId'),profile.get('gazeRevision'),profile.get('gazeSha256')) != (
+            eyes['componentId'],eyes['revision'],params['eyes']['sha256']):
+        raise ValueError('Gaze geometry identity mismatch')
+    if type(profile['gazeRevision']) is not int:
+        raise ValueError('Exact gaze revision required')
+    if not any((layer['path'],layer['sha256'])==(params['eyes']['path'],params['eyes']['sha256'])
+               for layer in eyes['layers']):
+        raise ValueError('Gaze geometry PNG mismatch')
+    validate_geometry(template,profile,('brow-inner-image-left','brow-inner-image-right'))
+    return profile['points']
+
 def bind(root,commit,resolved,scenarios,load):
     profile=resolved['profiles']['scenario'].get('matrix')
     required=resolved['compatibility']['requiresApprovedResources']
@@ -74,6 +91,7 @@ def bind(root,commit,resolved,scenarios,load):
             e=checked(eye,'eyes',bindings)
             if (b['componentId'],b['revision'])!=(candidate['componentId'],candidate['revision']) or pairs(e['layers'])!=pairs([params['eyes']]):
                 raise ValueError('Eyebrow matrix inputs mismatch')
+            bind_gaze_geometry(template,e,params)
         elif kind=='facial-hair':
             mouth,state=scenario['matrixCase']
             if state=='shaved':
