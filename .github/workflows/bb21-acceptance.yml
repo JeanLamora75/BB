@@ -74,6 +74,9 @@ jobs:
       - name: Diagnose all real eyebrow and gaze combinations
         if: always()
         run: python -m scripts.portraits.v2.brow_matrix_preflight --commit "$GITHUB_SHA" --output "$RUNNER_TEMP/brow-preflight"
+      - name: Derive mouth opacity revision candidates
+        if: always()
+        run: python -m scripts.portraits.v2.mouth_repair --commit "$GITHUB_SHA" --output "$RUNNER_TEMP/mouth-repair"
       - name: Check tracked sources
         if: always()
         run: git diff --exit-code
@@ -91,4 +94,5 @@ jobs:
             ${{ runner.temp }}/sc01-variants/
             ${{ runner.temp }}/hair-matrix/
             ${{ runner.temp }}/brow-preflight/
+            ${{ runner.temp }}/mouth-repair/
           if-no-files-found: error
