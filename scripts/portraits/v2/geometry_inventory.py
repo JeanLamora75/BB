@@ -43,6 +43,17 @@ def inventory(root,commit):
                          allow_empty=key in ('opening','clearance'))
              for key in ('mouth','essential','opening','clearance')}
         mouths[face['id']]=row
+    # Complete the historical mouth inventory without inferring approval.
+    for i in range(1,11):
+        identifier=f'B{i:02}'
+        if identifier in mouths:
+            continue
+        mouth=BASE+'parts/mouths/'+identifier+'-layer.png'
+        masks=BASE+'masks/mouths/candidates/lot1-v3/'+identifier
+        mouths[identifier]={'mouth':measure(root,commit,mouth,'RGBA',(512,512))}
+        for kind in ('essential','opening','clearance'):
+            mouths[identifier][kind]=measure(root,commit,masks+'-'+kind+'.png','L',(512,512),
+                                              allow_empty=kind in ('opening','clearance'))
     return dict(schemaVersion=1,sourceCommit=commit,templateId='human-male-png-v1',
                 templateRevision=1,source=source,coordinateSpace='png-512',
                 normalization='resize-square-lanczos',gazes=gaze,mouths=mouths,
