@@ -47,3 +47,39 @@ class PublicationEvidenceTests(unittest.TestCase):
         expected=create_archive(self.output,archive)
         self.assertEqual(restore_archive(archive,restored),expected)
         self.assertEqual(verify(self.root,restored,self.commit),self.verify())
+
+    def test_coherent_pixel_tampering(self):
+        import hashlib
+        from PIL import Image
+        target=self.output/'s0-candidate.png'
+        with Image.open(target) as im:
+            changed=im.copy()
+        changed.putpixel((10,20),(1,2,3,255))
+        changed.save(target)
+        digest=lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+        proof_path=self.output/'technical-rule-evidence.json'
+        proof=json.loads(proof_path.read_text())
+        proof['outputHashes'][target.name]=digest(target)
+        proof_path.write_text(json.dumps(proof))
+        def change(audit):
+            audit['outputHashes'][target.name]=digest(target)
+            audit['outputHashes'][proof_path.name]=digest(proof_path)
+            for check in audit['ruleStatuses'].values():
+                if check['status']=='PASS':
+                    check['evidenceSha256']=digest(proof_path)
+        self.edit_audit(change)
+        with self.assertRaisesRegex(ValueError,'Recomposition'):
+            self.verify()
+    def test_unhashed_summary_tampering(self):
+        p=self.output/'audit-summary.json'
+        summary=json.loads(p.read_text())
+        summary['forgedApproval']=True
+        p.write_text(json.dumps(summary))
+        with self.assertRaisesRegex(ValueError,'Recomposition report mismatch'):
+            self.verify()
+    def test_trusted_catalogue_mismatch(self):
+        with self.assertRaisesRegex(ValueError,'trusted catalogue'):
+            verify(self.root,self.output,self.commit,expected_catalogue='other.json')
+    def test_trusted_request_mismatch(self):
+        with self.assertRaisesRegex(ValueError,'trusted manifest'):
+            verify(self.root,self.output,self.commit,expected_manifest={})
