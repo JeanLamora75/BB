@@ -1,0 +1,85 @@
+name: BB-21 migration certification
+on:
+  push:
+    branches: [docs/spike-portraits-architecture]
+    paths: ['.github/workflows/bb21-migration-certification.yml','scripts/portraits/v2/tests/test_migrated_catalogue.py']
+permissions:
+  contents: read
+jobs:
+  certify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: bb-gfx-v2-publication
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: docs/spike-portraits-architecture
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt
+      - name: Run migration negative controls
+        run: |
+          set -o pipefail
+          python -m unittest discover -s scripts/portraits/v2/tests -p test_migrated_catalogue.py -v 2>&1 | tee "$RUNNER_TEMP/migration-tests.log"
+      - name: Consolidate pinned remote evidence
+        run: |
+          set -euo pipefail
+          git fetch origin docs/spike-portraits-architecture
+          git merge --ff-only origin/docs/spike-portraits-architecture
+          export REF="$(git rev-parse HEAD)"
+          echo "CERT_REF=$REF" >> "$GITHUB_ENV"
+          python - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          from scripts.portraits.v2.resolver import _blob
+          from scripts.portraits.v2.resume import verify_state
+          base='_bmad-output/test-artifacts/portraits/v2/production/runs/d3a4938c8c24caa24dd41bdebb745f86ccd00499/BB21-migration-archive'
+          ref=os.environ['REF']
+          state=json.loads(_blob('.',ref,base+'/resume.json'))
+          verify_state('.',state,ref)
+          assert state['publication']=='VERIFIED' and state['artistic']=='PENDING_HUMAN'
+          proof=json.loads(_blob('.',ref,base+'/archive-proof.json'))
+          index=json.loads(_blob('.',ref,base+'/migration/migration-index.json'))
+          assert proof['replayStatus']=='PASS' and proof['restorationStatus']=='PASS' and proof['pixelDifferences']==0
+          assert len(index['entries'])==4 and all(e['productionStatus']=='CANDIDATE' for e in index['entries'])
+          assert proof['archiveSha256']==state['hashes']['production.zip']
+          log=Path(os.environ['RUNNER_TEMP'])/'migration-tests.log'
+          report=dict(sourceCommit=ref,evidenceCommit=state['evidenceCommit'],
+              evidencePath=base,evidenceHashes=state['hashes'],testLogSha256=hashlib.sha256(log.read_bytes()).hexdigest(),
+              historicalRecords=len(index['historicalInventory']['records']),migratedCatalogues=4,
+              restoredSourceCount=proof['restoredSourceCount'],replayedPNGs=proof['replayedPNGs'],pixelDifferences=0,
+              corrections={'C01':'PARTIAL','C02':'PASS_SCOPED','C03':'PASS_SCOPED','C04':'PASS_SCOPED',
+              'C05':'BLOCKED_NOMINAL_BB8_NOT_EXECUTED','C06':'PASS_TECHNICAL_ONLY','C07':'PASS_SCOPED','C08':'PENDING_PUBLICATION'},
+              certificationStatus='INCOMPLETE',blockers=['Remaining historical resources not converted into production entries',
+              'Nominal BB8 dispatch not demonstrated','Actual new conversation resume not demonstrated','Artistic approval pending'])
+          (Path(os.environ['RUNNER_TEMP'])/'migration-certification.json').write_text(json.dumps(report,indent=2,sort_keys=True)+'\n')
+          print('QA05 scoped evidence verified')
+          PY
+      - name: Publish and remotely verify consolidated report
+        run: |
+          set -euo pipefail
+          dest="_bmad-output/test-artifacts/portraits/v2/production/runs/$CERT_REF/BB21-migration-certification"
+          mkdir -p "$dest"
+          cp "$RUNNER_TEMP/migration-certification.json" "$RUNNER_TEMP/migration-tests.log" "$dest/"
+          (cd "$dest" && sha256sum migration-certification.json migration-tests.log > SHA256SUMS.txt)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f -- "$dest"
+          git commit -m "docs: publish scoped QA05 migration certification"
+          git push origin HEAD:refs/heads/docs/spike-portraits-architecture
+          git fetch origin docs/spike-portraits-architecture
+          git merge-base --is-ancestor HEAD origin/docs/spike-portraits-architecture
+          git diff --exit-code HEAD origin/docs/spike-portraits-architecture -- "$dest"
+          echo "VERIFIED QA05 CERTIFICATION $dest"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bb21-migration-certification
+          path: |
+            ${{ runner.temp }}/migration-certification.json
+            ${{ runner.temp }}/migration-tests.log
