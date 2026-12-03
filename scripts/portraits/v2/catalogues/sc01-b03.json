@@ -132,13 +132,14 @@
             {
               "path": "assets/portraits/species/human/male/parts/mouths/B03-layer.png",
               "sha256": "f12b4c63d60fe5310d3d8c43e6b85a0d82861dea176eb3d69626511a71eba7b8"
-            },
+            }
+          ],
+          "after": [
             {
               "path": "assets/portraits/species/human/male/parts/hair/C07-v4-layer.png",
               "sha256": "38ddf203a76f1e7d9b88ba549369cfbd9f2da9674f6dbc7ec9fe1f40ad781e48"
             }
           ],
-          "after": [],
           "matrixCase": [
             "B03"
           ]
