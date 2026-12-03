@@ -9,3 +9,6 @@ Base CLEAN-04 : 97f9b0cb89e777957ddeedf45898e80dd0d8d9f6. Référence R5 : 452f5
 - Dépendances d'exécution npm : aucune ; TypeScript 5.8.3 seul pour construire le moteur. Les dépendances graphiques restent hors périmètre.
 - Recette à exécuter sur clone propre : node scripts/bb-lab-check-build.mjs ; node --test tests/*.test.mjs ; Test-BB-Lab-Portable.bat --check ; lancer le laboratoire puis suivre le guide de recette Windows.
 - Qualification opérationnelle ouverte : aucun test nouveau exécuté, aucun workflow activé. Les preuves historiques ne valent pas validation du nouveau commit.
+
+## Qualification CI initiale — 47186374594
+Commit 48ba79bcf581e68ea4777c35685474dbe27b2c81. Linux et navigateur réussis ; Windows : 304/304 tests précompilés, empreinte et lanceur réussis, compilation réussie ; échec du diff limité à la version du cache hors ligne (84f6f92c... -> 1785da70...), liste de 40 ressources inchangée. Les avertissements LF/CRLF indiquent une cause probable : hash brut des ressources texte après checkout Windows. Correction : imposer LF aux fichiers texte du laboratoire et aux sources/compilés TS, sans modifier le moteur ni le calcul d'empreinte. Nouvelle CI requise. Statut ouvert. Preuves : https://github.com/JeanLamora75/BB/actions/runs/47186374594 ; job Windows 144539362547.

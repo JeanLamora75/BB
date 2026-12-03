@@ -1,0 +1,9 @@
+# Canonical text bytes for reproducible BB match laboratory builds.
+/src/**/*.ts text eol=lf
+/dist/**/*.js text eol=lf
+/dist/**/*.ts text eol=lf
+/dist/BB-BUILD.sha256 text eol=lf
+/lab/**/*.js text eol=lf
+/lab/**/*.mjs text eol=lf
+/lab/**/*.css text eol=lf
+/lab/**/*.html text eol=lf
