@@ -15,7 +15,7 @@ from .occlusion import Layer, assemble
 from .context_packet import summarize
 from .matrix import validate_production_matrix
 from .rule_evidence import write_rule_evidence
-from .matrix_binding import bind
+from .matrix_binding import bind, apply_skin_depth
 from .strategies import (anchored_candidate, palette_candidate, facial_hair_candidate,
                          eyebrow_candidate, equipment_candidate)
 
@@ -77,10 +77,13 @@ def produce(root, commit, manifest, catalogue_path, output):
         strategy = component['compositionStrategy']
         shaved = (strategy == 'facial-hair' and len(scenario.get('matrixCase', [])) == 2
                   and scenario['matrixCase'][1] == 'shaved')
+        scenario_base = base
+        if sid in matrix_status.get('skinDepthBindings', {}):
+            scenario_base = apply_skin_depth(base, resolved, scenario, load)
         if strategy == 'anchored-overlay':
-            witness, result = anchored_candidate(base, layers, support, resolved, scenario, load)
+            witness, result = anchored_candidate(scenario_base, layers, support, resolved, scenario, load)
         elif strategy == 'equipment':
-            witness, result = equipment_candidate(base, layers, support, resolved, scenario, load)
+            witness, result = equipment_candidate(scenario_base, layers, support, resolved, scenario, load)
         elif any(key in scenario for key in ('edges', 'protected')):
             if 'edges' not in scenario or 'protected' not in scenario:
                 raise CompositionError('Graph edges and protected mask required together')
@@ -93,14 +96,14 @@ def produce(root, commit, manifest, catalogue_path, output):
                               for ref in scenario['before'] + scenario['after']]
             candidate_layers = [Layer(f'candidate-{i}', component['categoryId'], image, support)
                                 for i, image in enumerate(layers)]
-            result, order = assemble(base, context_layers + candidate_layers,
+            result, order = assemble(scenario_base, context_layers + candidate_layers,
                                      scenario['edges'], protected)
             context_ids = {layer.id for layer in context_layers}
             witness_order = [key for key in order if key in context_ids]
             witness, _ = assemble(base, context_layers,
                                   list(zip(witness_order, witness_order[1:])), protected)
         else:
-            context = base.copy()
+            context = scenario_base.copy()
             for ref in scenario['before']:
                 context = Image.alpha_composite(context, load(ref, 'RGBA', (512, 512)))
             if strategy == 'palette-transform':
