@@ -1,0 +1,26 @@
+{
+  "artistic": "PENDING_HUMAN",
+  "blockers": [
+    "Exploratory single face; no homologation"
+  ],
+  "compatibility": "PENDING_HUMAN",
+  "evidenceCommit": "669d5e8bd922370737d24b66cbeadd778ae4bb59",
+  "evidencePath": "_bmad-output/test-artifacts/portraits/v2/production/runs/06cda9d26e543bdbcbecf0039a3c3860a448c4e1/SC01-B01-v2-replay",
+  "hashes": {
+    "candidate.zip": "a9937bc5535ea941b8e3792877328aa573984eb4b9a9dd4ee20164d0a45dcd92",
+    "candidate/B01-candidate.png": "6c7a392911839564235a9499f55bb52263ba660d50f5d0a3c0d5b9274986fead",
+    "candidate/B01-witness.png": "73bc633b6e0b2958680c0719420ff027187f4a3cf2f639d68a41f7e716108216",
+    "candidate/assemblages.png": "6c7a392911839564235a9499f55bb52263ba660d50f5d0a3c0d5b9274986fead",
+    "candidate/audit-summary.json": "9ad7d1144707a158997529ed690b93c7398f50769c944e288bc9974d3288b510",
+    "candidate/component.png": "9bb9dcb34306405d3514e6ca33bc1a5b932af1faccee64c4085814cd07bd3f3f",
+    "candidate/composition-evidence.json": "afe564f7f6c904fbaa8e7ec3b1c1df5817798a9700d6c5d5dd43d2770aa09f02",
+    "candidate/manifest.resolved.json": "fd091fa2808f2d1ec2c001c92d31362773b0231af83024f607e3ce85ace379ba",
+    "candidate/technical-rule-evidence.json": "a00fc5a601c1c7266a71332143c7dd7b084557c14132ddac55a1349c2532a81b",
+    "sc01-comparison.json": "959617877a0ebc43ce9a59dc6c3f2684e5098ba6e80326e9ef24abbcb57f88a5"
+  },
+  "nextAction": "Independent QA and visual review",
+  "productionId": "SC01-B01-v2-replay",
+  "publication": "VERIFIED",
+  "sourceCommit": "06cda9d26e543bdbcbecf0039a3c3860a448c4e1",
+  "technical": "CANDIDATE_COMPOSED"
+}
