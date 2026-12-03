@@ -66,3 +66,46 @@ class StrategyIntegrationTests(unittest.TestCase):
         self.s['strategyParameters']['colors']={'hair':[100,80,60]}
         with self.assertRaises(ValueError): self.run_candidate()
         self.assertFalse(self.output.exists())
+
+    def geometry(self,points):
+        self.c['anchors']=list(points)
+        t=self.f.catalogue['templates'][0]
+        self.f.catalogue['anchor'][0].update(templateId=t['templateId'],templateRevision=t['revision'],sourceSha256=t['source']['sha256'],coordinateSpace='png-512',points=points,bounds=[0,0,512,512])
+    def pixel(self,name,mode,points):
+        im=Image.new(mode,(512,512))
+        for xy,color in points:
+            im.putpixel(xy,color)
+        return self.png(name,im)
+    def test_facial_hair_cli(self):
+        self.category('mustache','facial-hair',['hair'])
+        self.geometry({'mouth-center':[10,10]})
+        self.s['strategyParameters']={
+            'mouth':self.pixel('mouth.png','RGBA',[((10,10),(220,210,200,255))]),
+            'essential':self.pixel('essential.png','L',[((10,10),255)]),
+            'opening':self.pixel('opening.png','L',[((10,10),255)]),
+            'noseProtection':self.pixel('nose.png','L',[]),'clearance':{}}
+        self.run_candidate()
+        with Image.open(self.output/'s0-candidate.png') as im:
+            self.assertEqual(im.getpixel((10,20)),(240,10,20,255))
+            self.assertEqual(im.getpixel((10,10)),(220,210,200,255))
+    def test_eyebrow_cli(self):
+        self.category('eyebrows','adaptive-eyebrows',[])
+        self.geometry({'brow-inner-image-left':[10,20],'brow-inner-image-right':[30,20]})
+        self.c['layers'][0].update(self.pixel('layer.png','RGBA',[((10,20),(240,10,20,255)),((30,20),(240,10,20,255))]))
+        self.c['masks'][0].update(self.pixel('mask.png','L',[((10,20),255),((30,20),255)]))
+        self.s['strategyParameters']={'leftMask':self.pixel('left.png','L',[((10,20),255)]),'rightMask':self.pixel('right.png','L',[((30,20),255)]),'eyes':self.pixel('eyes.png','RGBA',[((10,22),(10,10,10,255))]),'left':{'source':[10,20],'angle':0},'right':{'source':[30,20],'angle':0}}
+        self.run_candidate()
+        with Image.open(self.output/'s0-candidate.png') as im:
+            self.assertEqual(im.getpixel((30,20)),(240,10,20,255))
+            self.assertEqual(im.getpixel((10,22)),(10,10,10,255))
+    def test_equipment_cli(self):
+        self.category('helmet','equipment',[])
+        self.geometry({'skull-top':[10,20]})
+        t=self.f.catalogue['templates'][0]
+        self.s['before']=[]
+        self.s['edges']=[]
+        self.s['protected']=self.pixel('protected.png','L',[])
+        self.s['strategyParameters']={'position':'blocker','mapping':{'blocker':'heavy'},'variants':[{'profile':'heavy','templateId':t['templateId'],'templateRevision':t['revision'],'templateSha256':t['source']['sha256'],'componentId':self.c['componentId'],'componentRevision':self.c['revision']}],'helmetVisible':True,'helmetLayers':['candidate-0'],'occludedLayers':[]}
+        self.run_candidate()
+        with Image.open(self.output/'s0-candidate.png') as im:
+            self.assertEqual(im.getpixel((10,20)),(240,10,20,255))
