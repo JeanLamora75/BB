@@ -49,5 +49,6 @@ class MatrixTests(unittest.TestCase):
         produce(fixture.root,fixture.commit(),fixture.manifest,'catalogue.json',f.output)
         report=json.loads((f.output/'composition-evidence.json').read_text())
         self.assertEqual(report['matrix']['coverageStatus'],'PASS')
-        self.assertEqual(report['matrix']['compatibilityStatus'],'PENDING_HUMAN')
+        self.assertEqual(report['matrix']['compatibilityStatus'],'BLOCKED')
+        self.assertEqual(report['matrix']['resourceBindingStatus'],'NOT_RUN')
         self.assertEqual(len(report['ruleStatuses']),46)
