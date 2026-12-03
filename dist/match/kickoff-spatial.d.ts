@@ -1,0 +1,11 @@
+import { type Side, type Rng } from '../index.js';
+import type { Placement } from './drive.js';
+type Setup = readonly [readonly Placement[], readonly Placement[]];
+type Dice = Pick<Rng, 'die' | 'uniform'>;
+export declare function kickoffScatter(physical: Side, target: number, rng: Dice): number | null;
+export declare function kickoffBounce(physical: Side, origin: number, rng: Dice): number | null;
+export declare function perfectDefence(setup: Setup, kicker: Side, physical: Side, replacement: readonly Placement[]): Setup;
+export declare function quickSnap(setup: Setup, receiver: Side, moves: readonly Placement[]): Setup;
+export declare function highKick(setup: Setup, receiver: Side, landing: number | null, id: number): Setup;
+export declare function touchbackRecipient(setup: Setup, receiver: Side, id: number): number;
+export {};
