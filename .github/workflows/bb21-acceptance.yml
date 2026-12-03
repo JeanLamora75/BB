@@ -71,6 +71,9 @@ jobs:
       - name: Execute real facial hair matrix
         if: always()
         run: python -m scripts.portraits.v2.hair_matrix_replay --commit "$GITHUB_SHA" --output "$RUNNER_TEMP/hair-matrix"
+      - name: Diagnose all real eyebrow and gaze combinations
+        if: always()
+        run: python -m scripts.portraits.v2.brow_matrix_preflight --commit "$GITHUB_SHA" --output "$RUNNER_TEMP/brow-preflight"
       - name: Check tracked sources
         if: always()
         run: git diff --exit-code
@@ -87,4 +90,5 @@ jobs:
             ${{ runner.temp }}/sc01-comparison.json
             ${{ runner.temp }}/sc01-variants/
             ${{ runner.temp }}/hair-matrix/
+            ${{ runner.temp }}/brow-preflight/
           if-no-files-found: error
