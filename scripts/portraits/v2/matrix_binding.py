@@ -1,5 +1,5 @@
 """Bind matrix declarations to immutable catalogue components and actual inputs."""
-from .resolver import _json_blob, _resource, _select
+from .resolver import _json_blob, _select
 from .contracts import validate
 
 def bind(root,commit,resolved,scenarios,load):
@@ -66,7 +66,12 @@ def bind(root,commit,resolved,scenarios,load):
         elif kind=='facial-hair':
             mouth,state=scenario['matrixCase']
             if state=='shaved':
-                raise ValueError('Shaved witness must be evaluated separately from candidate production')
+                if set(bindings)!={'mouth'}:
+                    raise ValueError('Shaved witness must bind only the mouth')
+                m=checked(mouth,'mouth',bindings)
+                if pairs(m['layers'])!=pairs([params['mouth']]):
+                    raise ValueError('Shaved witness mouth mismatch')
+                continue
             if set(bindings)!={'mouth','facialHair'}: raise ValueError('Incomplete facial hair bindings')
             m=checked(mouth,'mouth',bindings)
             h=checked(state,'facialHair',bindings)
