@@ -8,7 +8,7 @@ import re
 import subprocess
 from PIL import Image, __version__ as pillow_version
 from .contracts import validate, ContractError
-from .registry import load_registry
+from .registry import load_registry_data
 
 class ResolutionError(ValueError):
     pass
@@ -19,15 +19,18 @@ def _git(root, *args):
     except (OSError, subprocess.CalledProcessError) as exc:
         raise ResolutionError(f"Git resource unavailable: {args}") from exc
 
-def _resource(root, commit, resource, mode, size):
-    path = resource["path"]
+def _blob(root, commit, path):
     parts = PurePosixPath(path)
     if not path or parts.is_absolute() or ".." in path.split("/") or "\\" in path or ":" in path or any(p in ("", ".") for p in path.split("/")):
         raise ResolutionError(f"Unsafe resource path: {path}")
     entry = _git(root, "ls-tree", commit, "--", path).decode().splitlines()
     if len(entry) != 1 or not entry[0].startswith(("100644 blob ", "100755 blob ")):
         raise ResolutionError(f"Missing or nonregular resource: {path}")
-    data = _git(root, "show", f"{commit}:{path}")
+    return _git(root, "show", f"{commit}:{path}")
+
+def _resource(root, commit, resource, mode, size):
+    path = resource["path"]
+    data = _blob(root, commit, path)
     if hashlib.sha256(data).hexdigest() != resource["sha256"]:
         raise ResolutionError(f"SHA-256 mismatch: {path}")
     try:
@@ -39,6 +42,16 @@ def _resource(root, commit, resource, mode, size):
         raise ResolutionError(f"Invalid PNG: {path}") from exc
     return dict(resource)
 
+def _json_blob(root, commit, path):
+    def pairs(items):
+        result = {}
+        for key, value in items:
+            if key in result:
+                raise ResolutionError(f"Duplicate JSON key: {key}")
+            result[key] = value
+        return result
+    return json.loads(_blob(root, commit, path), object_pairs_hook=pairs)
+
 def _select(items, key, identifier, revision=None):
     matches = [item for item in items if item.get(key) == identifier and
                (revision is None or item.get("revision") == revision)]
@@ -46,14 +59,17 @@ def _select(items, key, identifier, revision=None):
         raise ResolutionError(f"Missing or ambiguous reference: {identifier}")
     return matches[0]
 
-def resolve(root, commit, manifest, catalogue):
+def resolve(root, commit, manifest, catalogue_path):
     try:
         validate("production-manifest", manifest)
         if not re.fullmatch(r"[a-f0-9]{40}", commit) or _git(root, "rev-parse", commit + "^{commit}").decode().strip() != commit:
             raise ResolutionError("Exact commit required")
+        if not isinstance(catalogue_path, str):
+            raise ResolutionError("Catalogue must be a committed JSON path")
+        catalogue = _json_blob(root, commit, catalogue_path)
         template = validate("template", _select(catalogue.get("templates", []), "templateId", manifest["templateId"], manifest.get("templateRevision")))
         component = validate("component", _select(catalogue.get("components", []), "componentId", manifest["componentId"], manifest["componentRevision"]))
-        category = load_registry().get(component["categoryId"])
+        category = load_registry_data(validate("registry", _json_blob(root, commit, "scripts/portraits/v2/registry.json"))).get(component["categoryId"])
         if component["compositionStrategy"] != category.composition_strategy:
             raise ResolutionError("Strategy incompatible with registry")
         source = template["source"]
@@ -71,12 +87,20 @@ def resolve(root, commit, manifest, catalogue):
             if layer["slot"] not in category.allowed_slots:
                 raise ResolutionError("Invalid layer slot")
             _resource(root, commit, layer, "RGBA", (512, 512))
+        if component["validationProfile"] != category.validation_profile:
+            raise ResolutionError("Validation profile mismatch")
+        if not set(category.required_anchors).issubset(component.get("anchors", [])):
+            raise ResolutionError("Required anchors missing")
+        if not set(category.required_masks).issubset(m["maskId"] for m in component["masks"]):
+            raise ResolutionError("Required masks missing")
+        if not set(component["colorRoles"]).issubset(category.color_roles):
+            raise ResolutionError("Unknown color role")
         for mask in component["masks"]:
             _resource(root, commit, mask, "L", (512, 512))
         profiles = {}
         for name, identifier in (("anchor", template["anchorProfileId"]), ("mask", template["maskProfileId"]), ("palette", template["paletteProfileId"]), ("scenario", manifest["scenarioProfileId"])):
             profiles[name] = _select(catalogue.get(name, []), "profileId", identifier)
-        return dict(manifest, sourceCommit=commit, template=template, component=component,
+        return dict(manifest, sourceCommit=commit, cataloguePath=catalogue_path, template=template, component=component,
                     compatibility=profile, profiles=profiles, pythonVersion=platform.python_version(),
                     pillowVersion=pillow_version, pipelineVersion="2.0.0")
     except (ContractError, KeyError, TypeError, ValueError) as exc:
