@@ -1,5 +1,5 @@
 """Explicit equipment selection, reversible visibility and masked team colors."""
-from PIL import Image, ImageChops
+from .palette import recolor
 import re
 
 def resolve_variant(position, mapping, variants, template):
@@ -24,21 +24,6 @@ def visible_layers(layers, helmet_visible, helmet_layers, occluded_layers):
     return tuple(layer for layer in layers if layer not in hidden)
 
 def tint_team(image,primary,secondary,primary_color,secondary_color):
-    if image.mode!='RGBA' or image.size!=(512,512):
-        raise ValueError('Invalid equipment image')
-    alpha=image.getchannel('A')
-    for mask in (primary,secondary):
-        if mask.mode!='L' or mask.size!=image.size or ImageChops.subtract(mask,alpha).getbbox():
-            raise ValueError('Invalid chromatic mask')
-    if ImageChops.multiply(primary.point([0]+[255]*255),secondary.point([0]+[255]*255)).getbbox():
-        raise ValueError('Overlapping team masks')
-    result=image.convert('RGB')
-    luminance=image.convert('L')
-    for mask,color in ((primary,primary_color),(secondary,secondary_color)):
-        if len(color)!=3 or any(type(c)!=int or not 0<=c<=255 for c in color):
-            raise ValueError('Invalid team color')
-        tint=Image.merge('RGB',tuple(luminance.point([round(i*c/255) for i in range(256)]) for c in color))
-        result=Image.composite(tint,result,mask.point([0]+[255]*255))
-    result=result.convert('RGBA')
-    result.putalpha(alpha)
-    return result
+    return recolor(image,{'team-primary':primary,'team-secondary':secondary},
+                   {'team-primary':primary_color,'team-secondary':secondary_color},
+                   ('team-primary','team-secondary'))
