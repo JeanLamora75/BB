@@ -46,7 +46,7 @@ def palette_candidate(context,layers,support,resolved,scenario,load):
     result=recolor(context,masks,data['colors'],component['colorRoles'],algorithm=data['algorithm'])
     return context.copy(),result
 
-def facial_hair_candidate(context,layers,support,resolved,scenario,load):
+def facial_hair_candidate(context,layers,support,resolved,scenario,load,*,control_only=False):
     from .hair import compose_facial_hair
     data=scenario['strategyParameters']
     slots={ref['slot']:image for ref,image in zip(resolved['component']['layers'],layers)}
@@ -62,8 +62,10 @@ def facial_hair_candidate(context,layers,support,resolved,scenario,load):
     clearance={key:load(ref,'L',(512,512)) for key,ref in data['clearance'].items()}
     if not set(clearance)<=set(slots):
         raise CompositionError('Unknown clearance slot')
-    return (compose_facial_hair(context,mouth,essential,opening,{},nose,{}),
-            compose_facial_hair(context,mouth,essential,opening,slots,nose,clearance))
+    witness=compose_facial_hair(context,mouth,essential,opening,{},nose,{})
+    if control_only:
+        return witness,witness.copy()
+    return witness,compose_facial_hair(context,mouth,essential,opening,slots,nose,clearance)
 
 def eyebrow_candidate(context,layers,support,resolved,scenario,load):
     from .eyebrows import adapt, rigid
