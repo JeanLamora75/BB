@@ -1,0 +1,82 @@
+name: BB-21 migration archive and restored replay
+on:
+  push:
+    branches: [docs/spike-portraits-architecture]
+    paths: ['.github/workflows/bb21-migration-archive.yml','scripts/portraits/v2/migrated_catalogue.py','scripts/portraits/v2/migration_archive.py']
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: bb-gfx-v2-publication
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: docs/spike-portraits-architecture
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt
+      - name: Execute migration, candidate production and restored replay
+        run: |
+          set -euo pipefail
+          git fetch origin docs/spike-portraits-architecture
+          git merge --ff-only origin/docs/spike-portraits-architecture
+          ref="$(git rev-parse HEAD)"
+          echo "SOURCE_REF=$ref" >> "$GITHUB_ENV"
+          python -m scripts.portraits.v2.migration_archive --commit "$ref" --output "$RUNNER_TEMP/migration-proof"
+      - name: Publish archive and verify remote evidence
+        run: |
+          set -euo pipefail
+          dest="_bmad-output/test-artifacts/portraits/v2/production/runs/$SOURCE_REF/BB21-migration-archive"
+          export DEST="$dest"
+          mkdir -p "$dest"
+          cp -a "$RUNNER_TEMP/migration-proof/." "$dest/"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f -- "$dest"
+          git commit -m "docs: publish scoped migration archive and restored production proof"
+          git push origin HEAD:refs/heads/docs/spike-portraits-architecture
+          git fetch origin docs/spike-portraits-architecture
+          export EVIDENCE_COMMIT="$(git rev-parse HEAD)"
+          python - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          from scripts.portraits.v2.resume import verify_state,write_state
+          root=Path(os.environ['DEST'])
+          proof=json.loads((root/'archive-proof.json').read_text())
+          assert proof['replayStatus']=='PASS' and proof['restorationStatus']=='PASS'
+          assert proof['pixelDifferences']==0
+          state=dict(productionId='SC01-B01-migration-archive',sourceCommit=os.environ['SOURCE_REF'],
+              evidenceCommit=os.environ['EVIDENCE_COMMIT'],evidencePath=root.as_posix(),
+              hashes={p.relative_to(root).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in root.rglob('*') if p.is_file()},
+              technical='CANDIDATE_COMPOSED',artistic='PENDING_HUMAN',compatibility='BLOCKED',
+              publication='VERIFIED',nextAction='Independent QA and visual review',
+              blockers=['Historical catalogue coverage incomplete','Artistic approval pending'])
+          verify_state('.',state,'origin/docs/spike-portraits-architecture')
+          write_state(state,root/'resume.json')
+          PY
+          git add -f -- "$dest/resume.json"
+          git commit -m "docs: record remotely verified migration resume state"
+          git push origin HEAD:refs/heads/docs/spike-portraits-architecture
+          git fetch origin docs/spike-portraits-architecture
+          python - <<'PY'
+          import json,os
+          from scripts.portraits.v2.resume import verify_state
+          from scripts.portraits.v2.resolver import _blob
+          ref='origin/docs/spike-portraits-architecture'
+          state=json.loads(_blob('.',ref,os.environ['DEST']+'/resume.json'))
+          verify_state('.',state,ref)
+          print('VERIFIED MIGRATION RESUME',state['evidencePath'],len(state['hashes']))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bb21-migration-archive
+          path: ${{ runner.temp }}/migration-proof/
+          if-no-files-found: error
