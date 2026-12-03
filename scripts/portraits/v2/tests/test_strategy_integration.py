@@ -125,7 +125,8 @@ class StrategyIntegrationTests(unittest.TestCase):
                                    'facialHair':{'componentId':'T03','revision':1}}
         item=copy.deepcopy(self.c)
         item.update(componentId='B01',categoryId='mouth',compositionStrategy='standard-overlay',
-                    colorRoles=[],layers=[dict(mouth,slot='mouth')],anchors=[],masks=[])
+                    colorRoles=[],layers=[dict(mouth,slot='mouth')],anchors=[],
+                    masks=[dict(self.s['strategyParameters'][role],maskId=role) for role in ('essential','opening')])
         self.f.catalogue['components'].append(item)
         control=copy.deepcopy(self.s)
         control.update(scenarioId='shaved',matrixCase=['B01','shaved'],
