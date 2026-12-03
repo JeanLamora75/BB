@@ -1,6 +1,9 @@
 """Bind matrix declarations to immutable catalogue components and actual inputs."""
 from .resolver import _json_blob, _select
 from .contracts import validate
+from .registry import load_registry_data
+from PIL import ImageChops
+from .palette import recolor, ALGORITHM
 
 def bind_mouth_masks(component, params, *, shaved=False):
     """Require the actual mask references to belong to the selected mouth revision."""
@@ -44,6 +47,12 @@ def bind(root,commit,resolved,scenarios,load):
     template=resolved['template']
     identity=dict(templateId=template['templateId'],revision=template['revision'],sha256=template['source']['sha256'])
     candidate=resolved['component']
+    unapproved=set()
+    for item in (template,candidate):
+        if item['status']!='approved': unapproved.add(item.get('componentId',item.get('templateId')))
+    registry=load_registry_data(validate('registry',_json_blob(root,commit,'scripts/portraits/v2/registry.json')))
+    skin_depths={}
+    bound_slots=[]
     categories={'eyes':'eyes','eyebrows':'eyebrows','nose':'nose','mouth':'mouth','hair':'hair'}
     def checked(identifier,axis,bindings):
         ref=bindings[axis]
@@ -60,6 +69,11 @@ def bind(root,commit,resolved,scenarios,load):
             raise ValueError('Matrix category mismatch: '+axis)
         if axis=='facialHair' and item['categoryId'] not in ('beard','mustache','sideburns'):
             raise ValueError('Matrix hair category mismatch')
+        if item['status']!='approved': unapproved.add(identifier)
+        category=registry.get(item['categoryId'])
+        slots=[layer['slot'] for layer in item['layers']]
+        if len(set(slots))!=len(slots) or not set(slots)<=set(category.allowed_slots):
+            raise ValueError('Invalid or duplicate matrix layer slot: '+identifier)
         for layer in item['layers']:
             load(layer,'RGBA',(512,512))
         for mask in item['masks']:
@@ -80,6 +94,10 @@ def bind(root,commit,resolved,scenarios,load):
         if kind=='tattoo':
             expected={axis:scenario['variation'][axis] for axis in categories}
             if set(bindings)!=set(expected): raise ValueError('Incomplete tattoo bindings')
+            skin_depths[scenario['scenarioId']]=bind_skin_depth(resolved,scenario,load)
+            if skin_depths[scenario['scenarioId']]['status']!='approved':
+                unapproved.add(skin_depths[scenario['scenarioId']]['paletteId'])
+                if required: raise ValueError('Approved skin palette required')
             for axis,identifier in expected.items():
                 item=checked(identifier,axis,bindings)
                 if not pairs(item['layers'])<=pairs(context):
@@ -108,4 +126,63 @@ def bind(root,commit,resolved,scenarios,load):
             if (h['componentId'],h['revision'])!=(candidate['componentId'],candidate['revision']) or pairs(m['layers'])!=pairs([params['mouth']]):
                 raise ValueError('Facial hair matrix inputs mismatch')
             bind_mouth_masks(m,params)
-    return {'resourceBindingStatus':'PASS','boundCases':len(scenarios)}
+            bound_slots.append(dict(scenarioId=scenario['scenarioId'],slots=bind_hair_slots(h,candidate,params,required)))
+    if skin_depths and len({tuple(v['color']) for v in skin_depths.values()})!=len(skin_depths):
+        raise ValueError('Skin depth palettes must have distinct colors')
+    result={'resourceBindingStatus':'PASS','boundCases':len(scenarios),
+            'approvalBindingStatus':'BLOCKED' if unapproved else 'PASS',
+            'unapprovedResources':sorted(unapproved),'skinDepthBindings':skin_depths,'hairSlotBindings':bound_slots}
+    if unapproved:
+        result.update(compatibilityStatus='BLOCKED',compatibilityReason='One or more bound resources are not approved')
+    return result
+
+def bind_skin_depth(resolved,scenario,load):
+    """Select a versioned skin palette and verify its actual source mask."""
+    profile=resolved['profiles']['palette']
+    data=scenario.get('skinPalette')
+    if not isinstance(data,dict) or set(data)!={'paletteId','revision'} or type(data['revision']) is not int or data['revision']<1:
+        raise ValueError('Exact skin palette binding required')
+    palette=_select(profile.get('skinPalettes',[]),'paletteId',data['paletteId'],data['revision'])
+    if palette['skinDepth']!=scenario['variation']['skinDepth'] or palette.get('algorithm')!=ALGORITHM:
+        raise ValueError('Skin depth palette mismatch')
+    if palette.get('status') not in ('candidate','approved'):
+        raise ValueError('Invalid skin palette status')
+    if palette.get('templateSha256')!=resolved['template']['source']['sha256']:
+        raise ValueError('Skin palette template mismatch')
+    mask=load(palette['mask'],'L',(512,512))
+    if not mask.getbbox():
+        raise ValueError('Empty skin palette mask')
+    color=palette['color']
+    if not isinstance(color,list) or len(color)!=3 or any(type(v) is not int or not 0<=v<=255 for v in color):
+        raise ValueError('Invalid skin palette color')
+    return dict(paletteId=data['paletteId'],revision=data['revision'],skinDepth=palette['skinDepth'],
+                mask=palette['mask'],color=color,status=palette['status'])
+
+def apply_skin_depth(base,resolved,scenario,load):
+    binding=bind_skin_depth(resolved,scenario,load)
+    result=recolor(base,{'skin':load(binding['mask'],'L',(512,512))},
+                   {'skin':binding['color']},('skin',))
+    if result.tobytes()==base.tobytes():
+        raise ValueError('Skin palette did not change actual pixels')
+    return result
+
+def bind_hair_slots(hair,candidate,params,required=False):
+    """Bind every consumed slot, without allowing aliases or substitutions."""
+    def index(item):
+        slots={r['slot']:(r['path'],r['sha256']) for r in item['layers']}
+        if len(slots)!=len(item['layers']) or len(set(slots.values()))!=len(slots):
+            raise ValueError('Duplicate facial hair slot or resource')
+        return slots
+    slots=index(hair)
+    if slots!=index(candidate):
+        raise ValueError('Facial hair slot resources mismatch')
+    if not set(params.get('clearance',{}))<=set(slots):
+        raise ValueError('Clearance references unknown facial hair slot')
+    declared=params.get('hairSlots')
+    if declared is None and (required or len(slots)>1):
+        raise ValueError('Explicit facial hair slot binding required')
+    if declared is not None:
+        if set(declared)!=set(slots) or any((r['path'],r['sha256'])!=slots[s] for s,r in declared.items()):
+            raise ValueError('Declared facial hair slot mismatch')
+    return {s:dict(path=p,sha256=h) for s,(p,h) in slots.items()}
+
