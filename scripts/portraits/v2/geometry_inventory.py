@@ -10,7 +10,7 @@ BASE='assets/portraits/species/human/male/'
 ORIGINAL_SHA='17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844'
 PRESET='scripts/portraits/pilosity/P12-v1-preset.json'
 
-def measure(root,commit,path,mode,size):
+def measure(root,commit,path,mode,size,*,allow_empty=False):
     data=_blob(root,commit,path)
     with Image.open(io.BytesIO(data)) as im:
         im.load()
@@ -18,10 +18,11 @@ def measure(root,commit,path,mode,size):
             raise ValueError('Invalid geometry resource: '+path)
         support=im.getchannel('A') if mode=='RGBA' else im
         box=support.getbbox()
-        if box is None:
+        if box is None and not allow_empty:
             raise ValueError('Empty support: '+path)
         return dict(path=path,sha256=hashlib.sha256(data).hexdigest(),
-                    mode=mode,size=list(size),bounds=list(box))
+                    mode=mode,size=list(size),bounds=list(box) if box is not None else None,
+                    emptySupport=box is None)
 
 def inventory(root,commit):
     if len(commit)!=40 or _git(root,'rev-parse',commit+'^{commit}').decode().strip()!=commit:
@@ -38,7 +39,8 @@ def inventory(root,commit):
         raise ValueError('Preset template mismatch')
     mouths={}
     for face in preset['faces']:
-        row={key:measure(root,commit,face[key],'RGBA' if key=='mouth' else 'L',(512,512))
+        row={key:measure(root,commit,face[key],'RGBA' if key=='mouth' else 'L',(512,512),
+                         allow_empty=key in ('opening','clearance'))
              for key in ('mouth','essential','opening','clearance')}
         mouths[face['id']]=row
     return dict(schemaVersion=1,sourceCommit=commit,templateId='human-male-png-v1',
