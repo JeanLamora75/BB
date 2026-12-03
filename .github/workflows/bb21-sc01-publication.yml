@@ -1,0 +1,90 @@
+name: BB-21 SC01 B01 verified evidence publication
+on:
+  push:
+    branches: [docs/spike-portraits-architecture]
+    paths: ['.github/workflows/bb21-sc01-publication.yml']
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    concurrency:
+      group: bb-gfx-v2-publication
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: docs/spike-portraits-architecture
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: bb21-technical-evidence
+          run-id: 47144874329
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/sc01-download
+      - name: Verify and preserve the pinned exploratory replay
+        env:
+          SOURCE: 06cda9d26e543bdbcbecf0039a3c3860a448c4e1
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin docs/spike-portraits-architecture
+          git merge --ff-only origin/docs/spike-portraits-architecture
+          git merge-base --is-ancestor "$SOURCE" HEAD
+          python - <<'PY'
+          import hashlib, json, os, shutil
+          from pathlib import Path
+          from scripts.portraits.v2.verify_evidence import verify
+          from scripts.portraits.v2.archive import verify_archive
+          from scripts.portraits.v2.sc01_regression import measure
+          root=Path(os.environ['RUNNER_TEMP'])
+          source=os.environ['SOURCE']
+          incoming=root/'sc01-download'
+          candidate=incoming/'sc01-replay'
+          archive=incoming/'sc01-replay.zip'
+          audit=verify('.',candidate,source)
+          hashes={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in candidate.iterdir()}
+          if verify_archive(archive)!=hashes:
+              raise ValueError('Archive differs from candidate evidence')
+          comparison=measure('.',source,candidate)
+          if comparison['comparisonStatus']!='PASS' or comparison!=json.loads((incoming/'sc01-comparison.json').read_text()):
+              raise ValueError('Historical comparison mismatch')
+          dest=Path('_bmad-output/test-artifacts/portraits/v2/production/runs')/source/'SC01-B01-v2-replay'
+          dest.mkdir(parents=True,exist_ok=False)
+          shutil.copytree(candidate,dest/'candidate')
+          shutil.copy2(archive,dest/'candidate.zip')
+          shutil.copy2(incoming/'sc01-comparison.json',dest/'sc01-comparison.json')
+          inventory={p.relative_to(dest).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in dest.rglob('*') if p.is_file()}
+          state=dict(productionId='SC01-B01-v2-replay',sourceCommit=source,evidencePath=dest.as_posix(),hashes=inventory,technical='CANDIDATE_COMPOSED',artistic='PENDING_HUMAN',compatibility='PENDING_HUMAN',publication='PENDING',nextAction='Independent QA and visual review',blockers=['Exploratory single face; no homologation'])
+          (root/'sc01-state.json').write_text(json.dumps(state))
+          PY
+          dest="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["evidencePath"])' "$RUNNER_TEMP/sc01-state.json")"
+          git add -f -- "$dest"
+          git commit -m "docs: preserve verified SC01 B01 exploratory evidence"
+          evidence="$(git rev-parse HEAD)"
+          git push origin HEAD:refs/heads/docs/spike-portraits-architecture
+          git fetch origin docs/spike-portraits-architecture
+          python - "$evidence" <<'PY'
+          import json, os, sys
+          from pathlib import Path
+          from scripts.portraits.v2.resume import verify_state, write_state
+          state=json.loads((Path(os.environ['RUNNER_TEMP'])/'sc01-state.json').read_text())
+          state['evidenceCommit']=sys.argv[1]
+          verify_state('.',state,'origin/docs/spike-portraits-architecture')
+          state['publication']='VERIFIED'
+          write_state(state,Path(state['evidencePath'])/'resume.json')
+          PY
+          git add -f -- "$dest/resume.json"
+          git commit -m "docs: record SC01 B01 verified remote resume state"
+          git push origin HEAD:refs/heads/docs/spike-portraits-architecture
+          git fetch origin docs/spike-portraits-architecture
+          git merge-base --is-ancestor HEAD origin/docs/spike-portraits-architecture
+          git diff --exit-code HEAD origin/docs/spike-portraits-architecture -- "$dest"
