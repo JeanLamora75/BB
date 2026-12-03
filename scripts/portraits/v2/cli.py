@@ -13,6 +13,7 @@ from .resolver import resolve, _blob, write_resolved
 from .contracts import read_json
 from .occlusion import Layer, assemble
 from .context_packet import summarize
+from .matrix import validate_production_matrix, rule_report
 
 
 def produce(root, commit, manifest, catalogue_path, output):
@@ -56,6 +57,7 @@ def produce(root, commit, manifest, catalogue_path, output):
     count = profile.get('requiredCount')
     if type(count) is not int or count < 1 or len(scenarios) != count:
         raise CompositionError('Incorrect scenario count')
+    matrix_status = validate_production_matrix(resolved, scenarios)
     ids = set()
     results = []
     for scenario in scenarios:
@@ -117,7 +119,8 @@ def produce(root, commit, manifest, catalogue_path, output):
         isolated.save(stage / 'component.png')
         evidence = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(stage.iterdir())}
         audit = {'sourceCommit': commit, 'inputHashes': hashes, 'outputHashes': evidence,
-                 'scenarioCount': count, 'outsideSupport': 'PASS', 'artisticStatus': 'PENDING_HUMAN'}
+                 'scenarioCount': count, 'outsideSupport': 'PASS', 'artisticStatus': 'PENDING_HUMAN',
+                 'matrix': matrix_status, 'ruleStatuses': rule_report({})}
         (stage / 'composition-evidence.json').write_text(json.dumps(audit, sort_keys=True, indent=2)+'\n', encoding='utf-8')
         summary = summarize(stage, resolved, audit)
         summary['component']['preview'] = {'path': 'component.png', 'sha256': evidence['component.png']}
