@@ -113,6 +113,8 @@ jobs:
           import hashlib, json, pathlib, re, sys, shutil
           source, incoming, state = sys.argv[1:]
           incoming = pathlib.Path(incoming)
+          from scripts.portraits.v2.verify_evidence import verify
+          verify('.', incoming, source)
           manifest = json.loads((incoming/'manifest.resolved.json').read_text())
           production = manifest['productionId']
           if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]*', production) or manifest['sourceCommit'] != source:
