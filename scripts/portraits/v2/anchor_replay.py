@@ -38,8 +38,13 @@ def split(layer):
         part.paste(layer.crop((a,0,b,512)),(a,0))
         if not part.getchannel('A').getbbox(): raise ValueError('Empty eyebrow half')
         parts.append(part)
-    if Image.alpha_composite(*parts).tobytes()!=Image.alpha_composite(Image.new('RGBA',(512,512)),layer).tobytes():
-        raise ValueError('Eyebrow partition changed visible source')
+    # Reconstruct the exact source by disjoint rectangular copies.
+    # Alpha compositing is not a valid equality test for hidden RGB at alpha=0.
+    rebuilt=Image.new('RGBA',(512,512))
+    rebuilt.paste(parts[0].crop((0,0,256,512)),(0,0))
+    rebuilt.paste(parts[1].crop((256,0,512,512)),(256,0))
+    if rebuilt.tobytes()!=layer.tobytes():
+        raise ValueError('Eyebrow partition changed source pixels')
     return parts
 
 def replay_case(base,eyes,layer,profile,template):
