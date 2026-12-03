@@ -132,13 +132,14 @@
             {
               "path": "assets/portraits/species/human/male/parts/mouths/candidates/corrections/B07-v2-layer.png",
               "sha256": "716c3776f9d379d08d84cbbbc9f04e6221024d267a142a86a0121fd52f406b5a"
-            },
+            }
+          ],
+          "after": [
             {
               "path": "assets/portraits/species/human/male/parts/hair/C11-layer.png",
               "sha256": "3a0c1f2b42fd25b8c17b6c3b2899edc317cfb9a0fc741f736a00333d8d377fdd"
             }
           ],
-          "after": [],
           "matrixCase": [
             "B07"
           ]
