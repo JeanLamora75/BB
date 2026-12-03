@@ -68,6 +68,9 @@ jobs:
             python -m scripts.portraits.v2.sc01_regression --commit "$GITHUB_SHA" --face "$face" --directory "$out" --output "$RUNNER_TEMP/sc01-variants/$face-comparison.json" || failed=1
           done
           exit "$failed"
+      - name: Execute real facial hair matrix
+        if: always()
+        run: python -m scripts.portraits.v2.hair_matrix_replay --commit "$GITHUB_SHA" --output "$RUNNER_TEMP/hair-matrix"
       - name: Check tracked sources
         if: always()
         run: git diff --exit-code
@@ -83,4 +86,5 @@ jobs:
             ${{ runner.temp }}/sc01-replay.zip
             ${{ runner.temp }}/sc01-comparison.json
             ${{ runner.temp }}/sc01-variants/
+            ${{ runner.temp }}/hair-matrix/
           if-no-files-found: error
