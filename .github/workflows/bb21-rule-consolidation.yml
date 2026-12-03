@@ -1,0 +1,65 @@
+name: BB-21 consolidated normative evidence
+on:
+  push:
+    branches: [docs/spike-portraits-architecture]
+    paths: ['.github/workflows/bb21-rule-consolidation.yml', 'scripts/portraits/v2/consolidated_rules.py', 'scripts/portraits/v2/tests/test_consolidated_rules.py']
+permissions:
+  contents: read
+jobs:
+  consolidate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: bb-gfx-v2-publication
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: docs/spike-portraits-architecture
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt
+      - name: Generate and verify consolidated rule report
+        run: |
+          set -euo pipefail
+          git fetch origin docs/spike-portraits-architecture
+          git merge --ff-only origin/docs/spike-portraits-architecture
+          ref="$(git rev-parse origin/docs/spike-portraits-architecture)"
+          base="_bmad-output/test-artifacts/portraits/v2/production/runs/7846b75f2742b4fe9d0f992cde1a0583e2d22841/BB21-matrix-candidates"
+          python -m scripts.portraits.v2.consolidated_rules --remote-ref "$ref" --state "$base/resume.json" --output "$RUNNER_TEMP/rules.json"
+          python -m scripts.portraits.v2.consolidated_rules --remote-ref "$ref" --state "$base/resume.json" --output "$RUNNER_TEMP/rules-repeat.json"
+          cmp "$RUNNER_TEMP/rules.json" "$RUNNER_TEMP/rules-repeat.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from scripts.portraits.v2.matrix import RULES
+          r=json.loads((Path(os.environ['RUNNER_TEMP'])/'rules.json').read_text())
+          assert set(r['rules'])==set(RULES)
+          assert all(v['reason'] and v['control'] for v in r['rules'].values())
+          assert all(v['evidence'] for v in r['rules'].values() if v['status']=='PASS')
+          assert r['certificationStatus']=='INCOMPLETE'
+          print('46 justified rule statuses verified')
+          PY
+          dest="_bmad-output/test-artifacts/portraits/v2/production/runs/$ref/BB21-rule-consolidation"
+          mkdir -p "$dest"
+          cp "$RUNNER_TEMP/rules.json" "$dest/rules.json"
+          (cd "$dest" && sha256sum rules.json > SHA256SUMS.txt)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f -- "$dest"
+          git commit -m "docs: publish scoped 46-rule consolidated evidence"
+          git push origin HEAD:refs/heads/docs/spike-portraits-architecture
+          git fetch origin docs/spike-portraits-architecture
+          git diff --exit-code HEAD origin/docs/spike-portraits-architecture -- "$dest"
+          git show "origin/docs/spike-portraits-architecture:$dest/rules.json" > "$RUNNER_TEMP/remote-rules.json"
+          cmp "$RUNNER_TEMP/rules.json" "$RUNNER_TEMP/remote-rules.json"
+          echo "Verified remote report: $dest/rules.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bb21-consolidated-rules
+          path: ${{ runner.temp }}/rules.json
+          if-no-files-found: error
