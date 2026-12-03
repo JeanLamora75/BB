@@ -1,0 +1,24 @@
+name: BB-19 anatomy acceptance
+on:
+  push:
+    branches: [docs/spike-portraits-architecture]
+    paths:
+      - '.github/workflows/bb19-anatomy.yml'
+      - 'scripts/portraits/v2/anatomy.py'
+      - 'scripts/portraits/v2/resolver.py'
+      - 'scripts/portraits/v2/tests/test_anatomy.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt
+      - run: python -m unittest discover -s scripts/portraits/v2/tests -p test_anatomy.py -v
+      - run: python -m unittest discover -s scripts/portraits/v2/tests -p test_resolution.py -v
+      - run: git diff --exit-code
