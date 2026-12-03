@@ -45,3 +45,76 @@ def palette_candidate(context,layers,support,resolved,scenario,load):
         masks[role]=mask
     result=recolor(context,masks,data['colors'],component['colorRoles'],algorithm=data['algorithm'])
     return context.copy(),result
+
+def facial_hair_candidate(context,layers,support,resolved,scenario,load):
+    from .hair import compose_facial_hair
+    data=scenario['strategyParameters']
+    slots={ref['slot']:image for ref,image in zip(resolved['component']['layers'],layers)}
+    if len(slots)!=len(layers):
+        raise CompositionError('Duplicate facial hair slots')
+    for layer in layers:
+        if ImageChops.multiply(layer.getchannel('A'),support.point([255]+[0]*255)).getbbox():
+            raise CompositionError('Facial hair outside support')
+    mouth=load(data['mouth'],'RGBA',(512,512))
+    essential=load(data['essential'],'L',(512,512))
+    opening=load(data['opening'],'L',(512,512))
+    nose=load(data['noseProtection'],'L',(512,512))
+    clearance={key:load(ref,'L',(512,512)) for key,ref in data['clearance'].items()}
+    if not set(clearance)<=set(slots):
+        raise CompositionError('Unknown clearance slot')
+    return (compose_facial_hair(context,mouth,essential,opening,{},nose,{}),
+            compose_facial_hair(context,mouth,essential,opening,slots,nose,clearance))
+
+def eyebrow_candidate(context,layers,support,resolved,scenario,load):
+    from .eyebrows import adapt, rigid
+    data=scenario['strategyParameters']
+    if len(layers)!=1:
+        raise CompositionError('One declared eyebrow pair required')
+    source=layers[0]
+    masks=[load(data[side+'Mask'],'L',(512,512)) for side in ('left','right')]
+    if any(any(value not in (0,255) for value in mask.getdata()) for mask in masks):
+        raise CompositionError('Binary eyebrow partition required')
+    if ImageChops.multiply(*masks).getbbox() or ImageChops.multiply(source.getchannel('A'),ImageChops.invert(ImageChops.lighter(*masks))).getbbox():
+        raise CompositionError('Invalid eyebrow partition')
+    parts=[]
+    transforms=[]
+    points=resolved['profiles']['anchor']['points']
+    for side,mask in zip(('left','right'),masks):
+        part=source.copy()
+        part.putalpha(ImageChops.multiply(source.getchannel('A'),mask))
+        params=data[side]
+        transform=(params['source'],points['brow-inner-image-'+side],params['angle'])
+        if ImageChops.multiply(rigid(part,*transform).getchannel('A'),support.point([255]+[0]*255)).getbbox():
+            raise CompositionError('Transformed eyebrow outside support')
+        parts.append(part)
+        transforms.append(transform)
+    eyes=load(data['eyes'],'RGBA',(512,512))
+    return Image.alpha_composite(context,eyes),adapt(context,eyes,*parts,*transforms)
+
+def equipment_candidate(base,layers,support,resolved,scenario,load):
+    from .equipment import resolve_variant,visible_layers
+    from .occlusion import assemble
+    data=scenario['strategyParameters']
+    component=resolved['component']
+    template=resolved['template']
+    identity=(template['templateId'],template['revision'],template['source']['sha256'])
+    variant=resolve_variant(data['position'],data['mapping'],data['variants'],identity)
+    if (variant.get('componentId'),variant.get('componentRevision'))!=(component['componentId'],component['revision']):
+        raise CompositionError('Equipment variant does not match candidate')
+    context=[Layer(ref['id'],ref['category'],load(ref,'RGBA',(512,512)),load(ref['support'],'L',(512,512))) for ref in scenario['before']+scenario['after']]
+    candidates=[Layer(f'candidate-{i}',component['categoryId'],image,support) for i,image in enumerate(layers)]
+    all_layers=context+candidates
+    ids=[layer.id for layer in all_layers]
+    active=set(visible_layers(ids,data['helmetVisible'],data['helmetLayers'],data['occludedLayers']))
+    candidate_ids={layer.id for layer in candidates}
+    if not candidate_ids<=active:
+        raise CompositionError('Candidate hidden in requested equipment state')
+    protected=load(scenario['protected'],'L',(512,512))
+    edges=scenario['edges']
+    if any(a not in ids or b not in ids or a==b for a,b in edges):
+        raise CompositionError('Invalid equipment graph edge')
+    result,_=assemble(base,[layer for layer in all_layers if layer.id in active],[(a,b) for a,b in edges if a in active and b in active],protected)
+    witness_ids=set(ids)-candidate_ids
+    witness_active=witness_ids-set(data['helmetLayers']) if component['categoryId']=='helmet' else witness_ids & active
+    witness,_=assemble(base,[layer for layer in context if layer.id in witness_active],[(a,b) for a,b in edges if a in witness_active and b in witness_active],protected)
+    return witness,result
