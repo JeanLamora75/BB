@@ -55,6 +55,22 @@ class RegistryTests(unittest.TestCase):
         with self.assertRaises(RegistryError):
             registry.get("ribbon").validate_count(3)
 
+    def test_config_file_can_add_category_without_python_changes(self):
+        config = copy.deepcopy(self.configuration)
+        category = copy.deepcopy(config["categories"][0])
+        category.update(categoryId="ribbon", familyId="ornaments",
+                        resourceType="layer", allowedSlots=["ribbon"],
+                        compositionStrategy="anchored-overlay")
+        config["categories"].append(category)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "custom-registry.json"
+            path.write_text(json.dumps(config), encoding="utf-8")
+            self.assertEqual(load_registry(path).get("ribbon").category_id, "ribbon")
+            config["categories"][-1]["compositionStrategy"] = "runtime-plugin"
+            path.write_text(json.dumps(config), encoding="utf-8")
+            with self.assertRaisesRegex(RegistryError, "compositionStrategy"):
+                load_registry(path)
+
     def test_unknown_strategy_rejected(self):
         with self.assertRaisesRegex(RegistryError, "compositionStrategy"):
             load_registry_data(self.modified(compositionStrategy="import-malicious-plugin"))
