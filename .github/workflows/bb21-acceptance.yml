@@ -30,6 +30,25 @@ jobs:
       - name: V1 unit tests
         if: always()
         run: python -m unittest discover -s scripts/portraits -p 'test_*.py' -v
+      - name: Replay real SC01 B01 candidate and verify archive
+        if: always()
+        run: |
+          set -euo pipefail
+          python -m scripts.portraits.v2.cli produce --commit "$GITHUB_SHA" --manifest scripts/portraits/v2/manifests/sc01-b01.json --catalogue scripts/portraits/v2/catalogues/sc01-b01.json --output "$RUNNER_TEMP/sc01-replay"
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from scripts.portraits.v2.verify_evidence import verify
+          from scripts.portraits.v2.archive import create_archive, restore_archive
+          root=Path(os.environ['RUNNER_TEMP'])
+          source=os.environ['GITHUB_SHA']
+          candidate=root/'sc01-replay'
+          verify('.',candidate,source)
+          hashes=create_archive(candidate,root/'sc01-replay.zip')
+          assert restore_archive(root/'sc01-replay.zip',root/'sc01-restored')==hashes
+          verify('.',root/'sc01-restored',source)
+          print('SC01 B01 real candidate archive and restoration verified:',len(hashes),'files')
+          PY
       - name: Check tracked sources
         if: always()
         run: git diff --exit-code
@@ -41,4 +60,6 @@ jobs:
             ${{ runner.temp }}/bb21-tests.log
             ${{ runner.temp }}/bb21-geometry.json
             ${{ runner.temp }}/bb21-regression/compatibility.json
+            ${{ runner.temp }}/sc01-replay/
+            ${{ runner.temp }}/sc01-replay.zip
           if-no-files-found: error
