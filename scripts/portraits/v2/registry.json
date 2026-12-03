@@ -1,0 +1,894 @@
+{
+  "schemaVersion": 2,
+  "registryVersion": "2.0.0",
+  "families": [
+    "anatomy",
+    "face",
+    "hair",
+    "facial-hair",
+    "marks",
+    "paint",
+    "ornaments",
+    "equipment",
+    "protection",
+    "sports-identity",
+    "fantasy-anatomy",
+    "presentation",
+    "colors"
+  ],
+  "categories": [
+    {
+      "categoryId": "base",
+      "familyId": "anatomy",
+      "resourceType": "template",
+      "allowedSlots": [
+        "base"
+      ],
+      "requiredAnchors": [],
+      "requiredMasks": [],
+      "colorRoles": [],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "template-source",
+      "compositionStrategy": "standard-overlay",
+      "visibilityPolicy": "default",
+      "multiplicity": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "categoryId": "face-base",
+      "familyId": "anatomy",
+      "resourceType": "layer",
+      "allowedSlots": [
+        "face-base"
+      ],
+      "requiredAnchors": [],
+      "requiredMasks": [],
+      "colorRoles": [],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "rgba-layer",
+      "compositionStrategy": "standard-overlay",
+      "visibilityPolicy": "default",
+      "multiplicity": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "categoryId": "ears",
+      "familyId": "anatomy",
+      "resourceType": "layer",
+      "allowedSlots": [
+        "ears"
+      ],
+      "requiredAnchors": [
+        "ear-image-left",
+        "ear-image-right"
+      ],
+      "requiredMasks": [],
+      "colorRoles": [],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "rgba-layer",
+      "compositionStrategy": "standard-overlay",
+      "visibilityPolicy": "default",
+      "multiplicity": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "categoryId": "neck",
+      "familyId": "anatomy",
+      "resourceType": "layer",
+      "allowedSlots": [
+        "neck"
+      ],
+      "requiredAnchors": [
+        "neck-image-left",
+        "neck-image-right"
+      ],
+      "requiredMasks": [],
+      "colorRoles": [],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "rgba-layer",
+      "compositionStrategy": "standard-overlay",
+      "visibilityPolicy": "default",
+      "multiplicity": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "categoryId": "torso",
+      "familyId": "anatomy",
+      "resourceType": "layer",
+      "allowedSlots": [
+        "torso"
+      ],
+      "requiredAnchors": [
+        "chest-center"
+      ],
+      "requiredMasks": [],
+      "colorRoles": [],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "rgba-layer",
+      "compositionStrategy": "standard-overlay",
+      "visibilityPolicy": "default",
+      "multiplicity": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "categoryId": "eyes",
+      "familyId": "face",
+      "resourceType": "layer",
+      "allowedSlots": [
+        "eyes"
+      ],
+      "requiredAnchors": [
+        "eye-image-left",
+        "eye-image-right"
+      ],
+      "requiredMasks": [],
+      "colorRoles": [
+        "iris"
+      ],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "rgba-layer",
+      "compositionStrategy": "standard-overlay",
+      "visibilityPolicy": "default",
+      "multiplicity": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "categoryId": "eyebrows",
+      "familyId": "face",
+      "resourceType": "layer",
+      "allowedSlots": [
+        "eyebrows"
+      ],
+      "requiredAnchors": [
+        "brow-inner-image-left",
+        "brow-inner-image-right"
+      ],
+      "requiredMasks": [],
+      "colorRoles": [],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "rgba-layer",
+      "compositionStrategy": "adaptive-eyebrows",
+      "visibilityPolicy": "default",
+      "multiplicity": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "categoryId": "nose",
+      "familyId": "face",
+      "resourceType": "layer",
+      "allowedSlots": [
+        "nose"
+      ],
+      "requiredAnchors": [
+        "nose-tip"
+      ],
+      "requiredMasks": [],
+      "colorRoles": [],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "rgba-layer",
+      "compositionStrategy": "standard-overlay",
+      "visibilityPolicy": "default",
+      "multiplicity": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "categoryId": "mouth",
+      "familyId": "face",
+      "resourceType": "layer",
+      "allowedSlots": [
+        "mouth"
+      ],
+      "requiredAnchors": [
+        "mouth-center"
+      ],
+      "requiredMasks": [],
+      "colorRoles": [],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "rgba-layer",
+      "compositionStrategy": "standard-overlay",
+      "visibilityPolicy": "default",
+      "multiplicity": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "categoryId": "hair-front",
+      "familyId": "hair",
+      "resourceType": "layer",
+      "allowedSlots": [
+        "hair-front"
+      ],
+      "requiredAnchors": [
+        "hairline-center"
+      ],
+      "requiredMasks": [],
+      "colorRoles": [
+        "hair"
+      ],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "rgba-layer",
+      "compositionStrategy": "standard-overlay",
+      "visibilityPolicy": "linked-pair",
+      "multiplicity": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "categoryId": "hair-back",
+      "familyId": "hair",
+      "resourceType": "layer",
+      "allowedSlots": [
+        "hair-back"
+      ],
+      "requiredAnchors": [
+        "skull-top"
+      ],
+      "requiredMasks": [],
+      "colorRoles": [
+        "hair"
+      ],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "rgba-layer",
+      "compositionStrategy": "standard-overlay",
+      "visibilityPolicy": "linked-pair",
+      "multiplicity": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "categoryId": "beard",
+      "familyId": "facial-hair",
+      "resourceType": "layer",
+      "allowedSlots": [
+        "beard"
+      ],
+      "requiredAnchors": [
+        "chin-center"
+      ],
+      "requiredMasks": [],
+      "colorRoles": [
+        "hair"
+      ],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "rgba-layer",
+      "compositionStrategy": "facial-hair",
+      "visibilityPolicy": "default",
+      "multiplicity": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "categoryId": "mustache",
+      "familyId": "facial-hair",
+      "resourceType": "layer",
+      "allowedSlots": [
+        "mustache"
+      ],
+      "requiredAnchors": [
+        "mouth-center"
+      ],
+      "requiredMasks": [],
+      "colorRoles": [
+        "hair"
+      ],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "rgba-layer",
+      "compositionStrategy": "facial-hair",
+      "visibilityPolicy": "default",
+      "multiplicity": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "categoryId": "sideburns",
+      "familyId": "facial-hair",
+      "resourceType": "layer",
+      "allowedSlots": [
+        "sideburns"
+      ],
+      "requiredAnchors": [
+        "cheek-image-left",
+        "cheek-image-right"
+      ],
+      "requiredMasks": [],
+      "colorRoles": [
+        "hair"
+      ],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "rgba-layer",
+      "compositionStrategy": "facial-hair",
+      "visibilityPolicy": "default",
+      "multiplicity": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "categoryId": "scar",
+      "familyId": "marks",
+      "resourceType": "layer",
+      "allowedSlots": [
+        "scar"
+      ],
+      "requiredAnchors": [],
+      "requiredMasks": [],
+      "colorRoles": [],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "rgba-layer",
+      "compositionStrategy": "skin-overlay",
+      "visibilityPolicy": "default",
+      "multiplicity": {
+        "min": 0,
+        "max": null
+      }
+    },
+    {
+      "categoryId": "tattoo",
+      "familyId": "marks",
+      "resourceType": "layer",
+      "allowedSlots": [
+        "tattoo"
+      ],
+      "requiredAnchors": [],
+      "requiredMasks": [],
+      "colorRoles": [
+        "personal-ink"
+      ],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "rgba-layer",
+      "compositionStrategy": "skin-overlay",
+      "visibilityPolicy": "default",
+      "multiplicity": {
+        "min": 0,
+        "max": null
+      }
+    },
+    {
+      "categoryId": "aging",
+      "familyId": "marks",
+      "resourceType": "layer",
+      "allowedSlots": [
+        "aging"
+      ],
+      "requiredAnchors": [],
+      "requiredMasks": [],
+      "colorRoles": [],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "rgba-layer",
+      "compositionStrategy": "skin-overlay",
+      "visibilityPolicy": "default",
+      "multiplicity": {
+        "min": 0,
+        "max": null
+      }
+    },
+    {
+      "categoryId": "warpaint",
+      "familyId": "paint",
+      "resourceType": "layer",
+      "allowedSlots": [
+        "warpaint"
+      ],
+      "requiredAnchors": [],
+      "requiredMasks": [],
+      "colorRoles": [
+        "personal-ink"
+      ],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "rgba-layer",
+      "compositionStrategy": "skin-overlay",
+      "visibilityPolicy": "default",
+      "multiplicity": {
+        "min": 0,
+        "max": null
+      }
+    },
+    {
+      "categoryId": "makeup",
+      "familyId": "paint",
+      "resourceType": "layer",
+      "allowedSlots": [
+        "makeup"
+      ],
+      "requiredAnchors": [],
+      "requiredMasks": [],
+      "colorRoles": [],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "rgba-layer",
+      "compositionStrategy": "skin-overlay",
+      "visibilityPolicy": "default",
+      "multiplicity": {
+        "min": 0,
+        "max": null
+      }
+    },
+    {
+      "categoryId": "earrings",
+      "familyId": "ornaments",
+      "resourceType": "layer",
+      "allowedSlots": [
+        "earrings"
+      ],
+      "requiredAnchors": [],
+      "requiredMasks": [],
+      "colorRoles": [],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "rgba-layer",
+      "compositionStrategy": "anchored-overlay",
+      "visibilityPolicy": "default",
+      "multiplicity": {
+        "min": 0,
+        "max": 2
+      }
+    },
+    {
+      "categoryId": "piercing",
+      "familyId": "ornaments",
+      "resourceType": "layer",
+      "allowedSlots": [
+        "piercing"
+      ],
+      "requiredAnchors": [],
+      "requiredMasks": [],
+      "colorRoles": [],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "rgba-layer",
+      "compositionStrategy": "anchored-overlay",
+      "visibilityPolicy": "default",
+      "multiplicity": {
+        "min": 0,
+        "max": null
+      }
+    },
+    {
+      "categoryId": "jewelry",
+      "familyId": "ornaments",
+      "resourceType": "layer",
+      "allowedSlots": [
+        "jewelry"
+      ],
+      "requiredAnchors": [],
+      "requiredMasks": [],
+      "colorRoles": [],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "rgba-layer",
+      "compositionStrategy": "anchored-overlay",
+      "visibilityPolicy": "default",
+      "multiplicity": {
+        "min": 0,
+        "max": null
+      }
+    },
+    {
+      "categoryId": "headband",
+      "familyId": "ornaments",
+      "resourceType": "layer",
+      "allowedSlots": [
+        "headband"
+      ],
+      "requiredAnchors": [],
+      "requiredMasks": [],
+      "colorRoles": [],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "rgba-layer",
+      "compositionStrategy": "anchored-overlay",
+      "visibilityPolicy": "default",
+      "multiplicity": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "categoryId": "armor",
+      "familyId": "equipment",
+      "resourceType": "layer",
+      "allowedSlots": [
+        "armor"
+      ],
+      "requiredAnchors": [
+        "chest-center"
+      ],
+      "requiredMasks": [],
+      "colorRoles": [
+        "team-primary",
+        "team-secondary"
+      ],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "rgba-layer",
+      "compositionStrategy": "equipment",
+      "visibilityPolicy": "equipment-occlusion",
+      "multiplicity": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "categoryId": "helmet",
+      "familyId": "equipment",
+      "resourceType": "layer",
+      "allowedSlots": [
+        "helmet"
+      ],
+      "requiredAnchors": [
+        "skull-top"
+      ],
+      "requiredMasks": [],
+      "colorRoles": [
+        "team-primary",
+        "team-secondary"
+      ],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "rgba-layer",
+      "compositionStrategy": "equipment",
+      "visibilityPolicy": "equipment-occlusion",
+      "multiplicity": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "categoryId": "jersey",
+      "familyId": "equipment",
+      "resourceType": "layer",
+      "allowedSlots": [
+        "jersey"
+      ],
+      "requiredAnchors": [
+        "chest-center"
+      ],
+      "requiredMasks": [],
+      "colorRoles": [
+        "team-primary",
+        "team-secondary"
+      ],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "rgba-layer",
+      "compositionStrategy": "equipment",
+      "visibilityPolicy": "equipment-occlusion",
+      "multiplicity": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "categoryId": "visor",
+      "familyId": "protection",
+      "resourceType": "layer",
+      "allowedSlots": [
+        "visor"
+      ],
+      "requiredAnchors": [],
+      "requiredMasks": [],
+      "colorRoles": [],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "rgba-layer",
+      "compositionStrategy": "equipment",
+      "visibilityPolicy": "equipment-occlusion",
+      "multiplicity": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "categoryId": "face-mask",
+      "familyId": "protection",
+      "resourceType": "layer",
+      "allowedSlots": [
+        "face-mask"
+      ],
+      "requiredAnchors": [],
+      "requiredMasks": [],
+      "colorRoles": [],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "rgba-layer",
+      "compositionStrategy": "equipment",
+      "visibilityPolicy": "equipment-occlusion",
+      "multiplicity": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "categoryId": "shoulder-guard",
+      "familyId": "protection",
+      "resourceType": "layer",
+      "allowedSlots": [
+        "shoulder-guard"
+      ],
+      "requiredAnchors": [],
+      "requiredMasks": [],
+      "colorRoles": [],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "rgba-layer",
+      "compositionStrategy": "equipment",
+      "visibilityPolicy": "equipment-occlusion",
+      "multiplicity": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "categoryId": "emblem",
+      "familyId": "sports-identity",
+      "resourceType": "layer",
+      "allowedSlots": [
+        "emblem"
+      ],
+      "requiredAnchors": [
+        "chest-center"
+      ],
+      "requiredMasks": [],
+      "colorRoles": [],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "rgba-layer",
+      "compositionStrategy": "anchored-overlay",
+      "visibilityPolicy": "default",
+      "multiplicity": {
+        "min": 0,
+        "max": null
+      }
+    },
+    {
+      "categoryId": "badge",
+      "familyId": "sports-identity",
+      "resourceType": "layer",
+      "allowedSlots": [
+        "badge"
+      ],
+      "requiredAnchors": [],
+      "requiredMasks": [],
+      "colorRoles": [],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "rgba-layer",
+      "compositionStrategy": "anchored-overlay",
+      "visibilityPolicy": "default",
+      "multiplicity": {
+        "min": 0,
+        "max": null
+      }
+    },
+    {
+      "categoryId": "number",
+      "familyId": "sports-identity",
+      "resourceType": "layer",
+      "allowedSlots": [
+        "number"
+      ],
+      "requiredAnchors": [
+        "chest-center"
+      ],
+      "requiredMasks": [],
+      "colorRoles": [],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "rgba-layer",
+      "compositionStrategy": "anchored-overlay",
+      "visibilityPolicy": "default",
+      "multiplicity": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "categoryId": "horn",
+      "familyId": "fantasy-anatomy",
+      "resourceType": "layer",
+      "allowedSlots": [
+        "horn"
+      ],
+      "requiredAnchors": [],
+      "requiredMasks": [],
+      "colorRoles": [],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "rgba-layer",
+      "compositionStrategy": "anchored-overlay",
+      "visibilityPolicy": "default",
+      "multiplicity": {
+        "min": 0,
+        "max": 2
+      }
+    },
+    {
+      "categoryId": "tusk",
+      "familyId": "fantasy-anatomy",
+      "resourceType": "layer",
+      "allowedSlots": [
+        "tusk"
+      ],
+      "requiredAnchors": [],
+      "requiredMasks": [],
+      "colorRoles": [],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "rgba-layer",
+      "compositionStrategy": "anchored-overlay",
+      "visibilityPolicy": "default",
+      "multiplicity": {
+        "min": 0,
+        "max": 2
+      }
+    },
+    {
+      "categoryId": "muzzle",
+      "familyId": "fantasy-anatomy",
+      "resourceType": "layer",
+      "allowedSlots": [
+        "muzzle"
+      ],
+      "requiredAnchors": [],
+      "requiredMasks": [],
+      "colorRoles": [],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "rgba-layer",
+      "compositionStrategy": "anchored-overlay",
+      "visibilityPolicy": "default",
+      "multiplicity": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "categoryId": "background",
+      "familyId": "presentation",
+      "resourceType": "presentation",
+      "allowedSlots": [
+        "background"
+      ],
+      "requiredAnchors": [],
+      "requiredMasks": [],
+      "colorRoles": [],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "rgba-presentation",
+      "compositionStrategy": "standard-overlay",
+      "visibilityPolicy": "presentation-only",
+      "multiplicity": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "categoryId": "frame",
+      "familyId": "presentation",
+      "resourceType": "presentation",
+      "allowedSlots": [
+        "frame"
+      ],
+      "requiredAnchors": [],
+      "requiredMasks": [],
+      "colorRoles": [],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "rgba-presentation",
+      "compositionStrategy": "standard-overlay",
+      "visibilityPolicy": "presentation-only",
+      "multiplicity": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "categoryId": "skin-palette",
+      "familyId": "colors",
+      "resourceType": "palette",
+      "allowedSlots": [
+        "skin-palette"
+      ],
+      "requiredAnchors": [],
+      "requiredMasks": [],
+      "colorRoles": [
+        "skin"
+      ],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "palette-mask",
+      "compositionStrategy": "palette-transform",
+      "visibilityPolicy": "default",
+      "multiplicity": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "categoryId": "hair-palette",
+      "familyId": "colors",
+      "resourceType": "palette",
+      "allowedSlots": [
+        "hair-palette"
+      ],
+      "requiredAnchors": [],
+      "requiredMasks": [],
+      "colorRoles": [
+        "hair"
+      ],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "palette-mask",
+      "compositionStrategy": "palette-transform",
+      "visibilityPolicy": "default",
+      "multiplicity": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "categoryId": "iris-palette",
+      "familyId": "colors",
+      "resourceType": "palette",
+      "allowedSlots": [
+        "iris-palette"
+      ],
+      "requiredAnchors": [],
+      "requiredMasks": [],
+      "colorRoles": [
+        "iris"
+      ],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "palette-mask",
+      "compositionStrategy": "palette-transform",
+      "visibilityPolicy": "default",
+      "multiplicity": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "categoryId": "team-palette",
+      "familyId": "colors",
+      "resourceType": "palette",
+      "allowedSlots": [
+        "team-palette"
+      ],
+      "requiredAnchors": [],
+      "requiredMasks": [],
+      "colorRoles": [
+        "team-primary",
+        "team-secondary"
+      ],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "palette-mask",
+      "compositionStrategy": "palette-transform",
+      "visibilityPolicy": "default",
+      "multiplicity": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "categoryId": "material-palette",
+      "familyId": "colors",
+      "resourceType": "palette",
+      "allowedSlots": [
+        "material-palette"
+      ],
+      "requiredAnchors": [],
+      "requiredMasks": [],
+      "colorRoles": [
+        "material"
+      ],
+      "compatibilityProfile": "explicit-template",
+      "validationProfile": "palette-mask",
+      "compositionStrategy": "palette-transform",
+      "visibilityPolicy": "default",
+      "multiplicity": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ]
+}

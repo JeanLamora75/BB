@@ -1,0 +1,304 @@
+{
+  "date": "2026-12-02",
+  "scope": "P07-P13, archive import additionnelle",
+  "versions": {
+    "P07-v2": {
+      "inputs_verified": 46,
+      "outputs_verified": 17,
+      "faces": [
+        {
+          "id": "B01",
+          "protected_changed": 0,
+          "outside_changed": 0,
+          "protected_pixels": 1430,
+          "changed_pixels": 672
+        },
+        {
+          "id": "B03",
+          "protected_changed": 0,
+          "outside_changed": 0,
+          "protected_pixels": 2203,
+          "changed_pixels": 854
+        },
+        {
+          "id": "B07",
+          "protected_changed": 0,
+          "outside_changed": 0,
+          "protected_pixels": 2059,
+          "changed_pixels": 123
+        },
+        {
+          "id": "B10",
+          "protected_changed": 0,
+          "outside_changed": 0,
+          "protected_pixels": 1823,
+          "changed_pixels": 772
+        }
+      ],
+      "evidence_crc": "OK",
+      "artistic_validation": "approved_by_user",
+      "technical_compatibility": "not_homologated"
+    },
+    "P08-v2": {
+      "inputs_verified": 46,
+      "outputs_verified": 17,
+      "faces": [
+        {
+          "id": "B01",
+          "protected_changed": 0,
+          "outside_changed": 0,
+          "protected_pixels": 1430,
+          "changed_pixels": 1235
+        },
+        {
+          "id": "B03",
+          "protected_changed": 0,
+          "outside_changed": 0,
+          "protected_pixels": 2203,
+          "changed_pixels": 711
+        },
+        {
+          "id": "B07",
+          "protected_changed": 0,
+          "outside_changed": 0,
+          "protected_pixels": 2059,
+          "changed_pixels": 496
+        },
+        {
+          "id": "B10",
+          "protected_changed": 0,
+          "outside_changed": 0,
+          "protected_pixels": 1823,
+          "changed_pixels": 1063
+        }
+      ],
+      "evidence_crc": "OK",
+      "artistic_validation": "approved_by_user",
+      "technical_compatibility": "not_homologated"
+    },
+    "P09-v1": {
+      "inputs_verified": 46,
+      "outputs_verified": 17,
+      "faces": [
+        {
+          "id": "B01",
+          "protected_changed": 0,
+          "outside_changed": 0,
+          "protected_pixels": 1430,
+          "changed_pixels": 637
+        },
+        {
+          "id": "B03",
+          "protected_changed": 0,
+          "outside_changed": 0,
+          "protected_pixels": 2203,
+          "changed_pixels": 550
+        },
+        {
+          "id": "B07",
+          "protected_changed": 0,
+          "outside_changed": 0,
+          "protected_pixels": 2059,
+          "changed_pixels": 653
+        },
+        {
+          "id": "B10",
+          "protected_changed": 0,
+          "outside_changed": 0,
+          "protected_pixels": 1823,
+          "changed_pixels": 655
+        }
+      ],
+      "evidence_crc": "OK",
+      "artistic_validation": "approved_by_user",
+      "technical_compatibility": "not_homologated"
+    },
+    "P10-v6": {
+      "inputs_verified": 46,
+      "outputs_verified": 17,
+      "faces": [
+        {
+          "id": "B01",
+          "protected_changed": 0,
+          "outside_changed": 0,
+          "protected_pixels": 1430,
+          "changed_pixels": 2378
+        },
+        {
+          "id": "B03",
+          "protected_changed": 0,
+          "outside_changed": 0,
+          "protected_pixels": 2203,
+          "changed_pixels": 2131
+        },
+        {
+          "id": "B07",
+          "protected_changed": 0,
+          "outside_changed": 0,
+          "protected_pixels": 2059,
+          "changed_pixels": 2251
+        },
+        {
+          "id": "B10",
+          "protected_changed": 0,
+          "outside_changed": 0,
+          "protected_pixels": 1823,
+          "changed_pixels": 2251
+        }
+      ],
+      "evidence_crc": "OK",
+      "artistic_validation": "approved_by_user",
+      "technical_compatibility": "not_homologated"
+    },
+    "P11-v1": {
+      "inputs_verified": 46,
+      "outputs_verified": 17,
+      "faces": [
+        {
+          "id": "B01",
+          "protected_changed": 0,
+          "outside_changed": 0,
+          "protected_pixels": 1430,
+          "changed_pixels": 1429
+        },
+        {
+          "id": "B03",
+          "protected_changed": 0,
+          "outside_changed": 0,
+          "protected_pixels": 2203,
+          "changed_pixels": 1383
+        },
+        {
+          "id": "B07",
+          "protected_changed": 0,
+          "outside_changed": 0,
+          "protected_pixels": 2059,
+          "changed_pixels": 1240
+        },
+        {
+          "id": "B10",
+          "protected_changed": 0,
+          "outside_changed": 0,
+          "protected_pixels": 1823,
+          "changed_pixels": 1404
+        }
+      ],
+      "evidence_crc": "OK",
+      "artistic_validation": "approved_by_user",
+      "technical_compatibility": "not_homologated"
+    },
+    "P12-v1": {
+      "inputs_verified": 52,
+      "outputs_verified": 25,
+      "faces": [
+        {
+          "id": "B01",
+          "protected_changed": 0,
+          "outside_changed": 0,
+          "protected_pixels": 1430,
+          "visible_changed_by_slot": {
+            "beard": 2163,
+            "mustache": 672
+          }
+        },
+        {
+          "id": "B03",
+          "protected_changed": 0,
+          "outside_changed": 0,
+          "protected_pixels": 2203,
+          "visible_changed_by_slot": {
+            "beard": 2111,
+            "mustache": 854
+          }
+        },
+        {
+          "id": "B07",
+          "protected_changed": 0,
+          "outside_changed": 0,
+          "protected_pixels": 2059,
+          "visible_changed_by_slot": {
+            "beard": 2109,
+            "mustache": 123
+          }
+        },
+        {
+          "id": "B10",
+          "protected_changed": 0,
+          "outside_changed": 0,
+          "protected_pixels": 1823,
+          "visible_changed_by_slot": {
+            "beard": 2157,
+            "mustache": 772
+          }
+        }
+      ],
+      "evidence_crc": "OK",
+      "artistic_validation": "approved_by_user",
+      "technical_compatibility": "not_homologated"
+    },
+    "P13-v1": {
+      "inputs_verified": 52,
+      "outputs_verified": 25,
+      "faces": [
+        {
+          "id": "B01",
+          "protected_changed": 0,
+          "outside_changed": 0,
+          "protected_pixels": 1430,
+          "visible_changed_by_slot": {
+            "beard": 5894,
+            "mustache": 1234
+          }
+        },
+        {
+          "id": "B03",
+          "protected_changed": 0,
+          "outside_changed": 0,
+          "protected_pixels": 2203,
+          "visible_changed_by_slot": {
+            "beard": 5661,
+            "mustache": 711
+          }
+        },
+        {
+          "id": "B07",
+          "protected_changed": 0,
+          "outside_changed": 0,
+          "protected_pixels": 2059,
+          "visible_changed_by_slot": {
+            "beard": 5832,
+            "mustache": 496
+          }
+        },
+        {
+          "id": "B10",
+          "protected_changed": 0,
+          "outside_changed": 0,
+          "protected_pixels": 1823,
+          "visible_changed_by_slot": {
+            "beard": 5891,
+            "mustache": 1063
+          }
+        }
+      ],
+      "evidence_crc": "OK",
+      "artistic_validation": "approved_by_user",
+      "technical_compatibility": "not_homologated"
+    }
+  },
+  "previous_versions_already_on_github": [
+    "P01 V2",
+    "P02",
+    "P03 V2",
+    "P04",
+    "P05",
+    "P06 V2"
+  ],
+  "limitations": [
+    "P10 V6: source artistique isolée V4, écart édition sur gabarit; validation artistique utilisateur acquise.",
+    "CI distante P07-P13 non exécutée; compatibilité exhaustive et BB-COLOR V3 non réaudités.",
+    "Les scripts historiques de préparation peuvent utiliser /mnt/data; les manifestes de composition finale utilisent des chemins relatifs.",
+    "P12/P13: presets à deux slots, hors runner CI mono-slot.",
+    "Publication GitHub à effectuer puis vérifier."
+  ]
+}

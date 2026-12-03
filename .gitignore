@@ -6,3 +6,12 @@ dist/
 *.log
 .DS_Store
 _bmad/custom/*.user.toml
+lab/offline-assets.js
+lab-e2e-results/
+determinism-results/
+campaign-results/
+campaign-input/
+__pycache__/
+*.py[cod]
+.venv/
+.bb-build-*/

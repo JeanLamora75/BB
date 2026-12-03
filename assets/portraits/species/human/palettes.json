@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "paletteVersion": 1,
+  "speciesId": "human",
+  "status": "candidate",
+  "defaultSkinPaletteId": "hum-07",
+  "skinPalettes": [
+    {
+      "id": "hum-01",
+      "labelFr": "Très claire rosée",
+      "depth": "very-light",
+      "undertone": "cool",
+      "colors": {
+        "skin-base": "#F8E1D2",
+        "skin-shadow": "#CBA394",
+        "skin-highlight": "#FFF1E7"
+      }
+    },
+    {
+      "id": "hum-02",
+      "labelFr": "Très claire pêche",
+      "depth": "very-light",
+      "undertone": "warm",
+      "colors": {
+        "skin-base": "#F2CEB4",
+        "skin-shadow": "#C4987D",
+        "skin-highlight": "#FBE5D2"
+      }
+    },
+    {
+      "id": "hum-03",
+      "labelFr": "Très claire neutre",
+      "depth": "very-light",
+      "undertone": "neutral",
+      "colors": {
+        "skin-base": "#E8C2AD",
+        "skin-shadow": "#B88C78",
+        "skin-highlight": "#F7DFCF"
+      }
+    },
+    {
+      "id": "hum-04",
+      "labelFr": "Claire dorée",
+      "depth": "light",
+      "undertone": "warm",
+      "colors": {
+        "skin-base": "#E9BA93",
+        "skin-shadow": "#B48661",
+        "skin-highlight": "#F8D8B8"
+      }
+    },
+    {
+      "id": "hum-05",
+      "labelFr": "Claire neutre",
+      "depth": "light",
+      "undertone": "neutral",
+      "colors": {
+        "skin-base": "#E0AF88",
+        "skin-shadow": "#AC7958",
+        "skin-highlight": "#F1CBA9"
+      }
+    },
+    {
+      "id": "hum-06",
+      "labelFr": "Claire olive",
+      "depth": "light",
+      "undertone": "olive",
+      "colors": {
+        "skin-base": "#D5A981",
+        "skin-shadow": "#A07E56",
+        "skin-highlight": "#E9C9A0"
+      }
+    },
+    {
+      "id": "hum-07",
+      "labelFr": "Intermédiaire neutre",
+      "depth": "medium",
+      "undertone": "neutral",
+      "colors": {
+        "skin-base": "#C99B73",
+        "skin-shadow": "#986747",
+        "skin-highlight": "#E4BC95"
+      }
+    },
+    {
+      "id": "hum-08",
+      "labelFr": "Intermédiaire dorée",
+      "depth": "medium",
+      "undertone": "warm",
+      "colors": {
+        "skin-base": "#BD905F",
+        "skin-shadow": "#8C613D",
+        "skin-highlight": "#DDB482"
+      }
+    },
+    {
+      "id": "hum-09",
+      "labelFr": "Intermédiaire chaude",
+      "depth": "medium",
+      "undertone": "warm",
+      "colors": {
+        "skin-base": "#B68156",
+        "skin-shadow": "#825337",
+        "skin-highlight": "#D6A77A"
+      }
+    },
+    {
+      "id": "hum-10",
+      "labelFr": "Mate dorée",
+      "depth": "tan",
+      "undertone": "warm",
+      "colors": {
+        "skin-base": "#A8734C",
+        "skin-shadow": "#76492F",
+        "skin-highlight": "#C99768"
+      }
+    },
+    {
+      "id": "hum-11",
+      "labelFr": "Mate neutre",
+      "depth": "tan",
+      "undertone": "neutral",
+      "colors": {
+        "skin-base": "#96613F",
+        "skin-shadow": "#67402E",
+        "skin-highlight": "#B98558"
+      }
+    },
+    {
+      "id": "hum-12",
+      "labelFr": "Mate olive",
+      "depth": "tan",
+      "undertone": "olive",
+      "colors": {
+        "skin-base": "#845638",
+        "skin-shadow": "#593B29",
+        "skin-highlight": "#A77B51"
+      }
+    },
+    {
+      "id": "hum-13",
+      "labelFr": "Foncée chaude",
+      "depth": "dark",
+      "undertone": "warm",
+      "colors": {
+        "skin-base": "#714831",
+        "skin-shadow": "#4B2D22",
+        "skin-highlight": "#986C4D"
+      }
+    },
+    {
+      "id": "hum-14",
+      "labelFr": "Foncée neutre",
+      "depth": "dark",
+      "undertone": "neutral",
+      "colors": {
+        "skin-base": "#583A2B",
+        "skin-shadow": "#39251E",
+        "skin-highlight": "#80543C"
+      }
+    },
+    {
+      "id": "hum-15",
+      "labelFr": "Très foncée froide",
+      "depth": "dark",
+      "undertone": "cool",
+      "colors": {
+        "skin-base": "#402B24",
+        "skin-shadow": "#281B19",
+        "skin-highlight": "#69493F"
+      }
+    }
+  ]
+}

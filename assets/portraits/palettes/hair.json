@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "paletteVersion": 1,
+  "status": "candidate",
+  "defaultHairPaletteId": "hair-03",
+  "hairPalettes": [
+    {
+      "id": "hair-01",
+      "labelFr": "Noir",
+      "colors": {
+        "hair-base": "#211E21",
+        "hair-shadow": "#111014",
+        "hair-highlight": "#51494F"
+      }
+    },
+    {
+      "id": "hair-02",
+      "labelFr": "Brun très foncé",
+      "colors": {
+        "hair-base": "#382922",
+        "hair-shadow": "#201915",
+        "hair-highlight": "#705044"
+      }
+    },
+    {
+      "id": "hair-03",
+      "labelFr": "Brun",
+      "colors": {
+        "hair-base": "#563D2C",
+        "hair-shadow": "#30251D",
+        "hair-highlight": "#96704D"
+      }
+    },
+    {
+      "id": "hair-04",
+      "labelFr": "Châtain",
+      "colors": {
+        "hair-base": "#795237",
+        "hair-shadow": "#493020",
+        "hair-highlight": "#B58B58"
+      }
+    },
+    {
+      "id": "hair-05",
+      "labelFr": "Châtain clair",
+      "colors": {
+        "hair-base": "#A37C50",
+        "hair-shadow": "#67472C",
+        "hair-highlight": "#D1AD72"
+      }
+    },
+    {
+      "id": "hair-06",
+      "labelFr": "Blond foncé",
+      "colors": {
+        "hair-base": "#B79A5F",
+        "hair-shadow": "#80673D",
+        "hair-highlight": "#E1C58A"
+      }
+    },
+    {
+      "id": "hair-07",
+      "labelFr": "Blond clair",
+      "colors": {
+        "hair-base": "#D9BE83",
+        "hair-shadow": "#A68A50",
+        "hair-highlight": "#F5E0AC"
+      }
+    },
+    {
+      "id": "hair-08",
+      "labelFr": "Roux",
+      "colors": {
+        "hair-base": "#A94F2F",
+        "hair-shadow": "#6C2C20",
+        "hair-highlight": "#DC8B51"
+      }
+    },
+    {
+      "id": "hair-09",
+      "labelFr": "Cuivré",
+      "colors": {
+        "hair-base": "#C27643",
+        "hair-shadow": "#81452A",
+        "hair-highlight": "#EDA76B"
+      }
+    },
+    {
+      "id": "hair-10",
+      "labelFr": "Gris",
+      "colors": {
+        "hair-base": "#8B8584",
+        "hair-shadow": "#595456",
+        "hair-highlight": "#C5C0BE"
+      }
+    },
+    {
+      "id": "hair-11",
+      "labelFr": "Blanc",
+      "colors": {
+        "hair-base": "#E1DDD4",
+        "hair-shadow": "#9B9896",
+        "hair-highlight": "#FFF7ED"
+      }
+    },
+    {
+      "id": "hair-12",
+      "labelFr": "Poivre et sel",
+      "colors": {
+        "hair-base": "#686362",
+        "hair-shadow": "#393638",
+        "hair-highlight": "#B2ADAA"
+      }
+    }
+  ]
+}

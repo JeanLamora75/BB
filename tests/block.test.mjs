@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {cell,SKILLS,Rng} from '../dist/index.js';
+import {blockPlan,eligibleAssists,rollBlock,chooseBlock,blockOutcome} from '../dist/match/block.js';
+const p=(id,side,x,y,strength=3,standing=true,tackle=true,skills=[])=>({id,side,cell:cell(x,y),strength,standing,tackle,skills});
+const a=p(0,0,10,7),b=p(16,1,11,7);
+test('equal strength one die; double exactly two; greater than double three',()=>{for(const [s,d] of [[3,1],[4,2],[6,2],[7,3]]){const plan=blockPlan([a,{...b,strength:s}],0,16);assert.equal(plan.dice,d);assert.equal(plan.chooser,s===3?0:1);}});
+test('stronger attacker chooses and dice are rolled once',()=>{const plan=blockPlan([{...a,strength:7},b],0,16);const r=new Rng([1,2,3,4]);const faces=rollBlock(plan,r);assert.equal(faces.length,3);assert.equal(chooseBlock(plan,faces,0,1),faces[1]);assert.throws(()=>chooseBlock(plan,faces,1,1));});
+test('offensive and defensive assists add one each',()=>{const players=[a,b,p(1,0,12,6),p(17,1,9,8)];const plan=blockPlan(players,0,16);assert.deepEqual(plan.offensive,[1]);assert.deepEqual(plan.defensive,[17]);assert.equal(plan.attackerStrength,4);assert.equal(plan.defenderStrength,4);});
+test('marked, prone and no-tackle assistants excluded',()=>{const players=[a,b,p(1,0,12,6),p(2,0,12,7,3,false),p(3,0,12,8,3,true,false),p(17,1,13,5)];assert.deepEqual(eligibleAssists(players,a,b),[]);assert.throws(()=>blockPlan(players,0,16,[1]));});
+test('assists may be declined but not duplicated',()=>{const players=[a,b,p(1,0,12,6)];assert.equal(blockPlan(players,0,16,[]).dice,1);assert.equal(blockPlan(players,0,16,[1]).dice,2);assert.throws(()=>blockPlan(players,0,16,[1,1]));});
+test('illegal targets rejected',()=>{assert.throws(()=>blockPlan([a,{...b,standing:false}],0,16));assert.throws(()=>blockPlan([a,{...b,cell:cell(20,7)}],0,16));assert.throws(()=>blockPlan([a,{...b,side:0}],0,16));});
+test('five outcomes and both-down skill combinations',()=>{assert.deepEqual(blockOutcome(0,[],[]),{push:false,attackerDown:true,defenderDown:false,turnover:true});for(const ab of [false,true])for(const bb of [false,true])assert.deepEqual(blockOutcome(1,ab?[SKILLS.Block]:[],bb?[SKILLS.Block]:[]),{push:false,attackerDown:!ab,defenderDown:!bb,turnover:!ab});assert.deepEqual(blockOutcome(2,[],[]),{push:true,attackerDown:false,defenderDown:false,turnover:false});assert.equal(blockOutcome(3,[],[]).defenderDown,true);assert.equal(blockOutcome(3,[],[SKILLS.Dodge]).defenderDown,false);assert.equal(blockOutcome(4,[],[SKILLS.Dodge]).defenderDown,true);});
+test('optional skills can be declined',()=>{assert.equal(blockOutcome(1,[SKILLS.Block],[],{attackerBlock:false}).attackerDown,true);assert.equal(blockOutcome(3,[],[SKILLS.Dodge],{defenderDodge:false}).defenderDown,true);});

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 2,
+  "productionId": "SC01-B07-v2-replay",
+  "componentId": "SC01-B07",
+  "componentRevision": 1,
+  "templateId": "human-male-png-v1",
+  "templateRevision": 1,
+  "mode": "exploratory",
+  "scenarioProfileId": "sc01-b07-scenario",
+  "compatibilityProfileId": "sc01-b07-compat",
+  "outputProfile": "standard",
+  "publicationPolicy": "candidate-evidence"
+}

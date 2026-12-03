@@ -1,0 +1,745 @@
+{
+  "source_commit": "3fed6ba5b1eab7fa0a88c7f59d2534787f2fe76b",
+  "scope": "Other_files-2 plus critical sources from Other_files and partial backup",
+  "note": "Originals preserved. Git blob SHA, not SHA-256. No runtime homologation or visual/alpha audit implied. C06 and S10 legacy masks quarantined; missing B03 and S07 mask. P10-B03 is a composite, not a component. Historical facial hair V3 and armor candidates classified; not substitutes for P01–P10. B03 rebuilt locally, not yet published. SHA-256 and pixel audit pending.",
+  "files": [
+    {
+      "source": "recovery/Other_files-2/B04-layer(1).png",
+      "destination": "assets/portraits/species/human/male/parts/mouths/B04-layer.png",
+      "git_blob_sha": "015b4616c698fea5c9883c4fae0f1e03691caa6f",
+      "bytes": 8731,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/B05-layer(1).png",
+      "destination": "assets/portraits/species/human/male/parts/mouths/B05-layer.png",
+      "git_blob_sha": "7b62a908ab3a7d8a00040f76384ee863e1448659",
+      "bytes": 4303,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/B06-layer(2).png",
+      "destination": "assets/portraits/species/human/male/parts/mouths/B06-layer.png",
+      "git_blob_sha": "aca45ec2c19b5971e98862551f778e0e87740eef",
+      "bytes": 4323,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/B07-layer.png",
+      "destination": "assets/portraits/species/human/male/parts/mouths/B07-layer.png",
+      "git_blob_sha": "862ab59de03ae3a7dd16411faba158bc57bc06e9",
+      "bytes": 12767,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/B08-layer.png",
+      "destination": "assets/portraits/species/human/male/parts/mouths/B08-layer.png",
+      "git_blob_sha": "6e7000aa89de0a331a5e5f26bfd71dfed6e11843",
+      "bytes": 6267,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/B09-layer.png",
+      "destination": "assets/portraits/species/human/male/parts/mouths/B09-layer.png",
+      "git_blob_sha": "bfdf7c088c69eab6a02b1fefd14e98da597ef5ea",
+      "bytes": 4460,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/BB_B01_v3_layer_512.png",
+      "destination": "assets/portraits/species/human/male/parts/mouths/B01-layer.png",
+      "git_blob_sha": "e4f7cf09e7fbadb6341556abbf98acd4666a017e",
+      "bytes": 3876,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/BB_B02_layer_512.png",
+      "destination": "assets/portraits/species/human/male/parts/mouths/B02-layer.png",
+      "git_blob_sha": "65daf36f07dfaf830ccec1cf6a44ee5c86c13e9e",
+      "bytes": 4120,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/BB_assemble_stubble_mouth.py",
+      "destination": "scripts/portraits/recovered/BB_assemble_stubble_mouth.py",
+      "git_blob_sha": "302be6a67f346a7cf1f437e00742202cbea7abad",
+      "bytes": 2645,
+      "status": "historical-script-unexecuted"
+    },
+    {
+      "source": "recovery/Other_files-2/BB_extract_B01_v3.py",
+      "destination": "scripts/portraits/recovered/BB_extract_B01_v3.py",
+      "git_blob_sha": "7c461052e42a70cfb4fad3dcbb19c9365fe5f04a",
+      "bytes": 2783,
+      "status": "historical-script-unexecuted"
+    },
+    {
+      "source": "recovery/Other_files-2/BB_extract_B02.py",
+      "destination": "scripts/portraits/recovered/BB_extract_B02.py",
+      "git_blob_sha": "181f2d95b082c19a2eea080f7c3acb6bf95705cc",
+      "bytes": 2163,
+      "status": "historical-script-unexecuted"
+    },
+    {
+      "source": "recovery/Other_files-2/BB_full_beard_extraction.py",
+      "destination": "scripts/portraits/recovered/BB_full_beard_extraction.py",
+      "git_blob_sha": "887329e53305ec4073f5d876ccadaa6315e13a11",
+      "bytes": 2966,
+      "status": "historical-script-unexecuted"
+    },
+    {
+      "source": "recovery/Other_files-2/C01-color-mask.png",
+      "destination": "assets/portraits/species/human/male/masks/hair/C01-color-mask.png",
+      "git_blob_sha": "d19f658577fea625828d31abd46488237e360d1a",
+      "bytes": 4538,
+      "status": "mask-compatibility-unverified"
+    },
+    {
+      "source": "recovery/Other_files-2/C01-layer.png",
+      "destination": "assets/portraits/species/human/male/parts/hair/C01-layer.png",
+      "git_blob_sha": "13521b8fad8db42a0d6deeb044310d586185370b",
+      "bytes": 13805,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/C02-color-mask.png",
+      "destination": "assets/portraits/species/human/male/masks/hair/C02-color-mask.png",
+      "git_blob_sha": "cf774ee14dc30748d620009252599e16c9583110",
+      "bytes": 3371,
+      "status": "mask-compatibility-unverified"
+    },
+    {
+      "source": "recovery/Other_files-2/C02-layer.png",
+      "destination": "assets/portraits/species/human/male/parts/hair/C02-layer.png",
+      "git_blob_sha": "8b40f6e3a7f09855ce08d7c5ec605d335fb9f0cf",
+      "bytes": 27583,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/C03-color-mask.png",
+      "destination": "assets/portraits/species/human/male/masks/hair/C03-color-mask.png",
+      "git_blob_sha": "681c780dfe98e2775964fe487b068b92e7c9dc7e",
+      "bytes": 3734,
+      "status": "mask-compatibility-unverified"
+    },
+    {
+      "source": "recovery/Other_files-2/C03-layer.png",
+      "destination": "assets/portraits/species/human/male/parts/hair/C03-layer.png",
+      "git_blob_sha": "4cdec99ee01bcd0ccab17400d4b22871945712a7",
+      "bytes": 24503,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/C04-color-mask.png",
+      "destination": "assets/portraits/species/human/male/masks/hair/C04-color-mask.png",
+      "git_blob_sha": "f847a5114e0f73d2a23b3b282fea69417961d194",
+      "bytes": 5616,
+      "status": "mask-compatibility-unverified"
+    },
+    {
+      "source": "recovery/Other_files-2/C04-layer.png",
+      "destination": "assets/portraits/species/human/male/parts/hair/C04-layer.png",
+      "git_blob_sha": "55c596c53c873eded3637eb9482f24b1fae37016",
+      "bytes": 33237,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/C05-color-mask.png",
+      "destination": "assets/portraits/species/human/male/masks/hair/C05-color-mask.png",
+      "git_blob_sha": "fa3ecc03ca0aa75a050916ca3392c47d7d56ce12",
+      "bytes": 2901,
+      "status": "mask-compatibility-unverified"
+    },
+    {
+      "source": "recovery/Other_files-2/C05-layer.png",
+      "destination": "assets/portraits/species/human/male/parts/hair/C05-layer.png",
+      "git_blob_sha": "6d6af7b8e926b768bb39c156d0011230fa3153a4",
+      "bytes": 21579,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/C06-color-mask.png",
+      "destination": "assets/portraits/species/human/male/masks/hair/candidates/C06-legacy-color-mask.png",
+      "git_blob_sha": "3225c0528ea62b5d5beb2d79eeff8da9291470a8",
+      "bytes": 5746,
+      "status": "mask-compatibility-unverified"
+    },
+    {
+      "source": "recovery/Other_files-2/E01-S07-layer.png",
+      "destination": "assets/portraits/species/human/male/parts/eyebrows/compatibility/E01-S07-layer.png",
+      "git_blob_sha": "35e7cb6603e3003af3acd746b9d62e83c51e3179",
+      "bytes": 4277,
+      "status": "specific-combination-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/E01-layer(2).png",
+      "destination": "assets/portraits/species/human/male/parts/eyes/E01-layer.png",
+      "git_blob_sha": "427b0b9b19411480f6cbdc4dfc45ffdc7d6b2cfc",
+      "bytes": 6321,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/E02-layer.png",
+      "destination": "assets/portraits/species/human/male/parts/eyes/E02-layer.png",
+      "git_blob_sha": "e7c7da4f4870ff8af55e4188dc5f24de3765178d",
+      "bytes": 7833,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/E03-layer(1).png",
+      "destination": "assets/portraits/species/human/male/parts/eyes/E03-layer.png",
+      "git_blob_sha": "c8ecd602804071048f3a7c96be1dc80f500ce281",
+      "bytes": 6667,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/E05-layer.png",
+      "destination": "assets/portraits/species/human/male/parts/eyes/E05-layer.png",
+      "git_blob_sha": "4512fe99b3da90f5a74770b8b89357e57f673c63",
+      "bytes": 7570,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/E06-layer.png",
+      "destination": "assets/portraits/species/human/male/parts/eyes/E06-layer.png",
+      "git_blob_sha": "c5578b652a257fb4448e6a3348e0bff6111ab7ca",
+      "bytes": 7520,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/E07-layer.png",
+      "destination": "assets/portraits/species/human/male/parts/eyes/E07-layer.png",
+      "git_blob_sha": "a0800f91dbf2d3668794f1b3298917c448f7c7dc",
+      "bytes": 6695,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/E08-layer.png",
+      "destination": "assets/portraits/species/human/male/parts/eyes/E08-layer.png",
+      "git_blob_sha": "68805e8de985c96e43ee9c916428ad7c786d345d",
+      "bytes": 7243,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/E09-layer.png",
+      "destination": "assets/portraits/species/human/male/parts/eyes/E09-layer.png",
+      "git_blob_sha": "baa6f9c8d6ff5af93b29b3c8011dc87cb6fd891c",
+      "bytes": 8334,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/E10-layer.png",
+      "destination": "assets/portraits/species/human/male/parts/eyes/E10-layer.png",
+      "git_blob_sha": "6591e0eab78e5e29f6fd6b943ece3c89c6a5dae7",
+      "bytes": 7786,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/E11-layer(2).png",
+      "destination": "assets/portraits/species/human/male/parts/eyes/E11-layer.png",
+      "git_blob_sha": "b0434026c271eb9b6339a3f1712ffabb04d4dee4",
+      "bytes": 8159,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/N01-layer(3).png",
+      "destination": "assets/portraits/species/human/male/parts/noses/N01-layer.png",
+      "git_blob_sha": "44f59c35be4f061f7c30317ff7d7d6276191e2d4",
+      "bytes": 5928,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/N02-layer(5).png",
+      "destination": "assets/portraits/species/human/male/parts/noses/N02-layer.png",
+      "git_blob_sha": "baf3a5a67f7128d538c390b168d3f62c51814a18",
+      "bytes": 6349,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/N03-layer(1).png",
+      "destination": "assets/portraits/species/human/male/parts/noses/N03-layer.png",
+      "git_blob_sha": "28984f7c6dfedbd4a753b85a58cef182e33be0b7",
+      "bytes": 5359,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/N04-layer.png",
+      "destination": "assets/portraits/species/human/male/parts/noses/N04-layer.png",
+      "git_blob_sha": "83d97ced5302bf71ec021df5a17e928030fd81bf",
+      "bytes": 5520,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/N05-layer(1).png",
+      "destination": "assets/portraits/species/human/male/parts/noses/N05-layer.png",
+      "git_blob_sha": "c7443bf29e6aa8abdb834aabba3b0d2b9b91040e",
+      "bytes": 5195,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/N06-layer.png",
+      "destination": "assets/portraits/species/human/male/parts/noses/N06-layer.png",
+      "git_blob_sha": "6bc9e74fa5823b6deaffc68fba6f9a6dcdc33d6e",
+      "bytes": 7403,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/N07-layer.png",
+      "destination": "assets/portraits/species/human/male/parts/noses/N07-layer.png",
+      "git_blob_sha": "eb42c21e4e4e20bad42775b51d0316d760645444",
+      "bytes": 7469,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/N08-layer.png",
+      "destination": "assets/portraits/species/human/male/parts/noses/N08-layer.png",
+      "git_blob_sha": "0a04d92fc0805e79e6c7551df8802b5490889d94",
+      "bytes": 6544,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/N09-layer.png",
+      "destination": "assets/portraits/species/human/male/parts/noses/N09-layer.png",
+      "git_blob_sha": "7ccdae65573ccc3e66c129545cc6a2727b2876a2",
+      "bytes": 4794,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/N10-layer.png",
+      "destination": "assets/portraits/species/human/male/parts/noses/N10-layer.png",
+      "git_blob_sha": "897633c78d248a7b1167a4171d5ffb6449466c39",
+      "bytes": 6008,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/P10-B03.png",
+      "destination": "_bmad-output/test-artifacts/portraits/recovered/P10-B03.png",
+      "git_blob_sha": "fda944c0b63bcd415fdced577a695eeec21ad290",
+      "bytes": 399897,
+      "status": "historical-composite-not-layer"
+    },
+    {
+      "source": "recovery/Other_files-2/S01-color-mask.png",
+      "destination": "assets/portraits/species/human/male/masks/eyebrows/S01-color-mask.png",
+      "git_blob_sha": "2345ff809dac9c91994fe62f222967259b19d596",
+      "bytes": 1211,
+      "status": "mask-compatibility-unverified"
+    },
+    {
+      "source": "recovery/Other_files-2/S01-layer.png",
+      "destination": "assets/portraits/species/human/male/parts/eyebrows/S01-layer.png",
+      "git_blob_sha": "6fa94fa511c945cecdbe21c828996aeeed6792cd",
+      "bytes": 4175,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/S02-color-mask.png",
+      "destination": "assets/portraits/species/human/male/masks/eyebrows/S02-color-mask.png",
+      "git_blob_sha": "e027cd50cc27371ef231f81911e17cfa9ba23863",
+      "bytes": 1474,
+      "status": "mask-compatibility-unverified"
+    },
+    {
+      "source": "recovery/Other_files-2/S02-layer.png",
+      "destination": "assets/portraits/species/human/male/parts/eyebrows/S02-layer.png",
+      "git_blob_sha": "31dc0684c2ee6f93b1751ab7a21513a9226dda15",
+      "bytes": 5211,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/S03-color-mask.png",
+      "destination": "assets/portraits/species/human/male/masks/eyebrows/S03-color-mask.png",
+      "git_blob_sha": "7ab0e67175c1e9032460b296f0bcd3a90db6da79",
+      "bytes": 990,
+      "status": "mask-compatibility-unverified"
+    },
+    {
+      "source": "recovery/Other_files-2/S03-layer.png",
+      "destination": "assets/portraits/species/human/male/parts/eyebrows/S03-layer.png",
+      "git_blob_sha": "632db0356486ca449c83ec98db2c3e69f97447f1",
+      "bytes": 3023,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/S04-color-mask.png",
+      "destination": "assets/portraits/species/human/male/masks/eyebrows/S04-color-mask.png",
+      "git_blob_sha": "b7ad88335263077aa91ae5506d3c96ac4f75628d",
+      "bytes": 972,
+      "status": "mask-compatibility-unverified"
+    },
+    {
+      "source": "recovery/Other_files-2/S04-layer.png",
+      "destination": "assets/portraits/species/human/male/parts/eyebrows/S04-layer.png",
+      "git_blob_sha": "8a44cea619e6a6791b3edd5e385d8dd2e21f0c72",
+      "bytes": 3363,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/S05-color-mask.png",
+      "destination": "assets/portraits/species/human/male/masks/eyebrows/S05-color-mask.png",
+      "git_blob_sha": "ba7dea75edf313e7afd3fd6e14ba47413100a89e",
+      "bytes": 1393,
+      "status": "mask-compatibility-unverified"
+    },
+    {
+      "source": "recovery/Other_files-2/S05-layer.png",
+      "destination": "assets/portraits/species/human/male/parts/eyebrows/S05-layer.png",
+      "git_blob_sha": "0d30cf5c66e9a698eae43b6e0f3b29ff17394ca2",
+      "bytes": 4802,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/S06-color-mask.png",
+      "destination": "assets/portraits/species/human/male/masks/eyebrows/S06-color-mask.png",
+      "git_blob_sha": "0c3cfe7151c3d2df2b7ad70d4dc44cd274d36683",
+      "bytes": 1261,
+      "status": "mask-compatibility-unverified"
+    },
+    {
+      "source": "recovery/Other_files-2/S06-layer.png",
+      "destination": "assets/portraits/species/human/male/parts/eyebrows/S06-layer.png",
+      "git_blob_sha": "0513ad074e97c6b763db85ca67eea2d12c87cf0d",
+      "bytes": 4147,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/S07-layer(1).png",
+      "destination": "assets/portraits/species/human/male/parts/eyebrows/S07-layer.png",
+      "git_blob_sha": "710b41d412adbb7604a69d33c9b3fe76dc9b1ad1",
+      "bytes": 2994,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/S08-color-mask.png",
+      "destination": "assets/portraits/species/human/male/masks/eyebrows/S08-color-mask.png",
+      "git_blob_sha": "9bf9ea7b2d899c4019b6ff7af0aaf088bf291fe1",
+      "bytes": 1200,
+      "status": "mask-compatibility-unverified"
+    },
+    {
+      "source": "recovery/Other_files-2/S08-layer.png",
+      "destination": "assets/portraits/species/human/male/parts/eyebrows/S08-layer.png",
+      "git_blob_sha": "f501a4649aa3cf47a74c0e24eddc6a69c6595e76",
+      "bytes": 4161,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/S09-color-mask.png",
+      "destination": "assets/portraits/species/human/male/masks/eyebrows/S09-color-mask.png",
+      "git_blob_sha": "9aa97ccab1bea65f309d09404712e55e5cbc58d7",
+      "bytes": 1199,
+      "status": "mask-compatibility-unverified"
+    },
+    {
+      "source": "recovery/Other_files-2/S09-layer.png",
+      "destination": "assets/portraits/species/human/male/parts/eyebrows/S09-layer.png",
+      "git_blob_sha": "74cc2e901aa2fe3290ef6245711dca71c0b3b686",
+      "bytes": 4194,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/S10-color-mask.png",
+      "destination": "assets/portraits/species/human/male/masks/eyebrows/candidates/S10-legacy-color-mask.png",
+      "git_blob_sha": "03dbb22505430e1869b21adc0bc71af3a4fdc71c",
+      "bytes": 1492,
+      "status": "mask-compatibility-unverified"
+    },
+    {
+      "source": "recovery/Other_files-2/S10-layer(2).png",
+      "destination": "assets/portraits/species/human/male/parts/eyebrows/S10-layer.png",
+      "git_blob_sha": "1fc87624ec64cce1a19abc27028097c6b1d6d04a",
+      "bytes": 4498,
+      "status": "recovered-artistic-version-candidate"
+    },
+    {
+      "source": "recovery/Other_files-2/extract_short_beard.py",
+      "destination": "scripts/portraits/recovered/extract_short_beard.py",
+      "git_blob_sha": "7e19309ba87a37e4fd2fd8192733d478c1e48cd3",
+      "bytes": 1601,
+      "status": "historical-script-unexecuted"
+    },
+    {
+      "source": "recovery/Other_files-2/produce.py",
+      "destination": "scripts/portraits/recovered/produce.py",
+      "git_blob_sha": "95d2f87b3a620c47a2947b650bec6fbfd17aa075",
+      "bytes": 1881,
+      "status": "historical-script-unexecuted"
+    },
+    {
+      "source": "recovery/Other_files-2/produce_b08.py",
+      "destination": "scripts/portraits/recovered/produce_b08.py",
+      "git_blob_sha": "6d268b65322d801cee5a78b3dff5bfa1c7ea4f6f",
+      "bytes": 2238,
+      "status": "historical-script-unexecuted"
+    },
+    {
+      "source": "recovery/Other_files-2/produce_b09_v2.py",
+      "destination": "scripts/portraits/recovered/produce_b09_v2.py",
+      "git_blob_sha": "551541a48d87421db6d3064cfa3ecebd880d5423",
+      "bytes": 2294,
+      "status": "historical-script-unexecuted"
+    },
+    {
+      "source": "recovery/Other_files-2/produce_p04.py",
+      "destination": "scripts/portraits/recovered/produce_p04.py",
+      "git_blob_sha": "1bb6a1dd5b980594b8f5a12b62d218c15dbea7e2",
+      "bytes": 2478,
+      "status": "historical-script-unexecuted"
+    },
+    {
+      "source": "recovery/Other_files-2/produce_p05.py",
+      "destination": "scripts/portraits/recovered/produce_p05.py",
+      "git_blob_sha": "e8930f11ffa29faf158c7c9367c635f489737143",
+      "bytes": 2473,
+      "status": "historical-script-unexecuted"
+    },
+    {
+      "source": "recovery/Other_files-2/produce_p06_v2.py",
+      "destination": "scripts/portraits/recovered/produce_p06_v2.py",
+      "git_blob_sha": "47ebc8a42d4129a5b35c41a98ef47af0aa9933c0",
+      "bytes": 2783,
+      "status": "historical-script-unexecuted"
+    },
+    {
+      "source": "recovery/Other_files-2/produce_p08_v3.py",
+      "destination": "scripts/portraits/recovered/produce_p08_v3.py",
+      "git_blob_sha": "1246d14ac9c4461b56ff25757dce510eca68a0cd",
+      "bytes": 2034,
+      "status": "historical-script-unexecuted"
+    },
+    {
+      "source": "recovery/Other_files-2/produce_p10_v3.py",
+      "destination": "scripts/portraits/recovered/produce_p10_v3.py",
+      "git_blob_sha": "3fa09653fbcb3ed8d67e4c62552ca23e44687e05",
+      "bytes": 3313,
+      "status": "historical-script-unexecuted"
+    },
+    {
+      "source": "recovery/Other_files-2/real_matrix.py",
+      "destination": "scripts/portraits/recovered/real_matrix.py",
+      "git_blob_sha": "7afbd3f3d84ebbd81305b79f34d3d6d137b4123b",
+      "bytes": 3481,
+      "status": "historical-script-unexecuted"
+    },
+    {
+      "source": "recovery/Other_files-2/refine_b04.py",
+      "destination": "scripts/portraits/recovered/refine_b04.py",
+      "git_blob_sha": "27b005110ce8231f4f7aaf7764bc8af200523499",
+      "bytes": 2943,
+      "status": "historical-script-unexecuted"
+    },
+    {
+      "source": "recovery/Other_files-2/refine_b05_pout.py",
+      "destination": "scripts/portraits/recovered/refine_b05_pout.py",
+      "git_blob_sha": "f58a49a6a02ff9bf5fb4306a89de177bf5e48619",
+      "bytes": 2472,
+      "status": "historical-script-unexecuted"
+    },
+    {
+      "source": "recovery/Other_files-2/refine_b06_v3.py",
+      "destination": "scripts/portraits/recovered/refine_b06_v3.py",
+      "git_blob_sha": "82ae9e0206698ccf960e5e7faa0630f611df8b6d",
+      "bytes": 2693,
+      "status": "historical-script-unexecuted"
+    },
+    {
+      "source": "recovery/Other_files-2/refine_b07.py",
+      "destination": "scripts/portraits/recovered/refine_b07.py",
+      "git_blob_sha": "886397d96c01a55d6f88ab4fe1cc8f4dd31724d6",
+      "bytes": 3400,
+      "status": "historical-script-unexecuted"
+    },
+    {
+      "source": "recovery/Other_files-2/test_b07_compact.py",
+      "destination": "scripts/portraits/recovered/test_b07_compact.py",
+      "git_blob_sha": "25889add60361753288d470f1e7216ee3f12ec76",
+      "bytes": 2424,
+      "status": "historical-script-unexecuted"
+    },
+    {
+      "source": "recovery/Other_files/C06-layer(3).png",
+      "destination": "assets/portraits/species/human/male/parts/hair/C06-v2-layer.png",
+      "git_blob_sha": "d2000e33ded7c87029600e9d915bf09adc26f468",
+      "bytes": 60799,
+      "status": "artistic-validated-user-technical-pending"
+    },
+    {
+      "source": "recovery/Other_files/ear-mask.png",
+      "destination": "assets/portraits/species/human/male/masks/hair/C06-v2-ear-mask.png",
+      "git_blob_sha": "0c823a217fdd54ab849ec17f9612befd1c6ef3c4",
+      "bytes": 666,
+      "status": "mask-compatibility-unverified"
+    },
+    {
+      "source": "recovery/Other_files/compose.py",
+      "destination": "scripts/portraits/recovered/compose_c06_v2.py",
+      "git_blob_sha": "ef753e0a58cee8264d6d078a8dd457f4c956f871",
+      "bytes": 2264,
+      "status": "historical-script-unexecuted"
+    },
+    {
+      "source": "recovery/Other_files/audit.json",
+      "destination": "_bmad-output/test-artifacts/portraits/recovered/C06-v2-audit.json",
+      "git_blob_sha": "243a53cfb05d496fed549a16d2d39c21c4a0907d",
+      "bytes": 648,
+      "status": "historical-audit-not-rerun"
+    },
+    {
+      "source": "recovery/BB_sauvegarde_partielle/assets/portraits/species/human/male/base/human-male-base-original.png",
+      "destination": "assets/portraits/species/human/male/base/human-male-base-original.png",
+      "git_blob_sha": "0c7a9218217bf09fb4339e338b8bc6ac70a14901",
+      "bytes": 2898088,
+      "status": "original-native-hash-to-recheck"
+    },
+    {
+      "source": "recovery/Other_files/human-male-base-0001.png",
+      "destination": "assets/portraits/species/human/male/base/candidates/human-male-base-0001.png",
+      "git_blob_sha": "efbea9ebf7535a9f5ab863573e0d791bbadce1b8",
+      "bytes": 242932,
+      "status": "alternate-base-not-original"
+    },
+    {
+      "source": "recovery/Other_files-2/B10-layer.png",
+      "destination": "assets/portraits/species/human/male/parts/mouths/B10-layer.png",
+      "git_blob_sha": "13c95e0bc705cd471f0abacb2dff630e1a900749",
+      "bytes": 6686,
+      "status": "recovered-artistic-version-candidate",
+      "png_header": "512x512 RGBA 8-bit"
+    },
+    {
+      "source": "recovery/Other_files-2/E04-layer.png",
+      "destination": "assets/portraits/species/human/male/parts/eyes/E04-layer.png",
+      "git_blob_sha": "60ddb495c5a858418b8a7499e96172b3059c4968",
+      "bytes": 6632,
+      "status": "recovered-artistic-version-candidate",
+      "png_header": "512x512 RGBA 8-bit"
+    },
+    {
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/03-jours.png",
+      "destination": "assets/portraits/species/human/male/parts/facial-hair/historical/v3/03-jours.png",
+      "git_blob_sha": "d023d1f47cafde8c84d167ca03e0e2e51975a90a",
+      "bytes": 14815,
+      "status": "historical-not-homologated"
+    },
+    {
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/courte.png",
+      "destination": "assets/portraits/species/human/male/parts/facial-hair/historical/v3/courte.png",
+      "git_blob_sha": "70a414c8b6d6ab98eae709fc10cf3292d773fa50",
+      "bytes": 15854,
+      "status": "historical-not-homologated"
+    },
+    {
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/complete.png",
+      "destination": "assets/portraits/species/human/male/parts/facial-hair/historical/v3/complete.png",
+      "git_blob_sha": "3cc752006ca8f218d5510d378259805bfe641ca2",
+      "bytes": 16369,
+      "status": "historical-not-homologated"
+    },
+    {
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/longue.png",
+      "destination": "assets/portraits/species/human/male/parts/facial-hair/historical/v3/longue.png",
+      "git_blob_sha": "e7f213717ba0d74f839c811e8598afc6b4d5c261",
+      "bytes": 35087,
+      "status": "historical-not-homologated"
+    },
+    {
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/tressee.png",
+      "destination": "assets/portraits/species/human/male/parts/facial-hair/historical/v3/tressee.png",
+      "git_blob_sha": "060ce2fb3e3baf5b5781d1173a2d7347d19110bd",
+      "bytes": 32681,
+      "status": "historical-not-homologated"
+    },
+    {
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/bouc.png",
+      "destination": "assets/portraits/species/human/male/parts/facial-hair/historical/v3/bouc.png",
+      "git_blob_sha": "0477b4ff0fbaf5623ba7ac839337299fb673ed0b",
+      "bytes": 7009,
+      "status": "historical-not-homologated"
+    },
+    {
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/moustache-fine.png",
+      "destination": "assets/portraits/species/human/male/parts/facial-hair/historical/v3/moustache-fine.png",
+      "git_blob_sha": "452953b318b870e8c16b97e7559b1397b5a7310a",
+      "bytes": 2675,
+      "status": "historical-not-homologated"
+    },
+    {
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/moustache-classique.png",
+      "destination": "assets/portraits/species/human/male/parts/facial-hair/historical/v3/moustache-classique.png",
+      "git_blob_sha": "ff06b130aec4156ccfec6835a0385964a1f3be49",
+      "bytes": 3272,
+      "status": "historical-not-homologated"
+    },
+    {
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/moustache-epaisse.png",
+      "destination": "assets/portraits/species/human/male/parts/facial-hair/historical/v3/moustache-epaisse.png",
+      "git_blob_sha": "fe2ab988c59bedd460403ccca11ed61a33db5464",
+      "bytes": 3998,
+      "status": "historical-not-homologated"
+    },
+    {
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/favoris-courts.png",
+      "destination": "assets/portraits/species/human/male/parts/facial-hair/historical/v3/favoris-courts.png",
+      "git_blob_sha": "1e6d6458c97e0bada7aaa880f6c8f9a0ff47735a",
+      "bytes": 6916,
+      "status": "historical-not-homologated"
+    },
+    {
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/favoris-longs.png",
+      "destination": "assets/portraits/species/human/male/parts/facial-hair/historical/v3/favoris-longs.png",
+      "git_blob_sha": "bd0e2edae60599b6175b118704374aea98c3c6f5",
+      "bytes": 9265,
+      "status": "historical-not-homologated"
+    },
+    {
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/barbe-moustache-entretien.png",
+      "destination": "assets/portraits/species/human/male/parts/facial-hair/historical/v3/barbe-moustache-entretien.png",
+      "git_blob_sha": "105f352f2cafdd46def6919ba038028dbade1b7d",
+      "bytes": 17282,
+      "status": "historical-not-homologated"
+    },
+    {
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/barbe-moustache-epaisse.png",
+      "destination": "assets/portraits/species/human/male/parts/facial-hair/historical/v3/barbe-moustache-epaisse.png",
+      "git_blob_sha": "49b4ff33bbcb6d87ebc677ab124f074484627e91",
+      "bytes": 37001,
+      "status": "historical-not-homologated"
+    },
+    {
+      "source": "recovery/BB_E2C_final/BB_E2C_final/sources/armure-rouge.png",
+      "destination": "assets/portraits/species/human/male/parts/equipment/candidates/armure-rouge.png",
+      "git_blob_sha": "5f922fbf29881c729d0687c123d1701e3587a071",
+      "bytes": 237555,
+      "status": "historical-equipment-candidate"
+    },
+    {
+      "source": "recovery/BB_E2C_final/BB_E2C_final/sources/armure-bleue.png",
+      "destination": "assets/portraits/species/human/male/parts/equipment/candidates/armure-bleue.png",
+      "git_blob_sha": "c00826f85e22acb9ad47204f5fe95d1051c1b21f",
+      "bytes": 244997,
+      "status": "historical-equipment-candidate"
+    },
+    {
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/reproduction.py",
+      "destination": "scripts/portraits/recovered/reproduction_pilosite_v3.py",
+      "git_blob_sha": "43aaeeab24fc44ecd632bc9c783c02d974fd69b0",
+      "bytes": 3200,
+      "status": "historical-script-unexecuted"
+    },
+    {
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/assemblages-1.png",
+      "destination": "_bmad-output/test-artifacts/portraits/recovered/pilosite-v3-assemblages-1.png",
+      "git_blob_sha": "875c111f34bbe69100e5303bcabc2adebebc4dbe",
+      "bytes": 600910,
+      "status": "historical-composite-not-layer"
+    },
+    {
+      "source": "recovery/BB_pilosite_v3/BB_pilosite_v3/assemblages-2.png",
+      "destination": "_bmad-output/test-artifacts/portraits/recovered/pilosite-v3-assemblages-2.png",
+      "git_blob_sha": "15977386624eb3e6496d8c8c7106f393f5f476e8",
+      "bytes": 601390,
+      "status": "historical-composite-not-layer"
+    }
+  ],
+  "latest_recovery_source_commit": "9bf5238c1bc4da5b39af7be482b5a6f403b16e52"
+}

@@ -1,0 +1,882 @@
+{
+  "schemaVersion": 1,
+  "status": "candidate",
+  "hairstyles": [
+    {
+      "id": "human-hair-0001",
+      "labelFr": "Court classique",
+      "frontId": "human-hair-front-0001",
+      "backId": null,
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ]
+    },
+    {
+      "id": "human-hair-0002",
+      "labelFr": "Brosse",
+      "frontId": "human-hair-front-0002",
+      "backId": null,
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ]
+    },
+    {
+      "id": "human-hair-0003",
+      "labelFr": "Boucles courtes",
+      "frontId": "human-hair-front-0003",
+      "backId": null,
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ]
+    },
+    {
+      "id": "human-hair-0004",
+      "labelFr": "Dégradé",
+      "frontId": "human-hair-front-0004",
+      "backId": null,
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ]
+    },
+    {
+      "id": "human-hair-0005",
+      "labelFr": "Raie latérale",
+      "frontId": "human-hair-front-0005",
+      "backId": "human-hair-back-0005",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ]
+    },
+    {
+      "id": "human-hair-0006",
+      "labelFr": "Carré",
+      "frontId": "human-hair-front-0006",
+      "backId": "human-hair-back-0006",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ]
+    },
+    {
+      "id": "human-hair-0007",
+      "labelFr": "Ondulations",
+      "frontId": "human-hair-front-0007",
+      "backId": "human-hair-back-0007",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ]
+    },
+    {
+      "id": "human-hair-0008",
+      "labelFr": "Mi-long ramené",
+      "frontId": "human-hair-front-0008",
+      "backId": "human-hair-back-0008",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ]
+    },
+    {
+      "id": "human-hair-0009",
+      "labelFr": "Long droit",
+      "frontId": "human-hair-front-0009",
+      "backId": "human-hair-back-0009",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ]
+    },
+    {
+      "id": "human-hair-0010",
+      "labelFr": "Long ondulé",
+      "frontId": "human-hair-front-0010",
+      "backId": "human-hair-back-0010",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ]
+    },
+    {
+      "id": "human-hair-0011",
+      "labelFr": "Queue attachée",
+      "frontId": "human-hair-front-0011",
+      "backId": "human-hair-back-0011",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ]
+    },
+    {
+      "id": "human-hair-0012",
+      "labelFr": "Tresses longues",
+      "frontId": "human-hair-front-0012",
+      "backId": "human-hair-back-0012",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ]
+    },
+    {
+      "id": "human-hair-0013",
+      "labelFr": "Crête",
+      "frontId": "human-hair-front-0013",
+      "backId": null,
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ]
+    },
+    {
+      "id": "human-hair-0014",
+      "labelFr": "Sportive attachée",
+      "frontId": "human-hair-front-0014",
+      "backId": "human-hair-back-0014",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ]
+    }
+  ],
+  "components": [
+    {
+      "id": "human-hair-front-0001",
+      "slot": "hair-front",
+      "path": "species/human/shared/hair/front/human-hair-front-0001.svg",
+      "labelFr": "Court classique",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "skull-top",
+        "hairline-center",
+        "temple-image-left",
+        "temple-image-right"
+      ],
+      "colorRoles": [
+        "hair-base",
+        "ink",
+        "hair-shadow",
+        "hair-highlight"
+      ]
+    },
+    {
+      "id": "human-hair-front-0002",
+      "slot": "hair-front",
+      "path": "species/human/shared/hair/front/human-hair-front-0002.svg",
+      "labelFr": "Brosse",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "skull-top",
+        "hairline-center",
+        "temple-image-left",
+        "temple-image-right"
+      ],
+      "colorRoles": [
+        "hair-base",
+        "ink",
+        "hair-shadow",
+        "hair-highlight"
+      ]
+    },
+    {
+      "id": "human-hair-front-0003",
+      "slot": "hair-front",
+      "path": "species/human/shared/hair/front/human-hair-front-0003.svg",
+      "labelFr": "Boucles courtes",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "skull-top",
+        "hairline-center",
+        "temple-image-left",
+        "temple-image-right"
+      ],
+      "colorRoles": [
+        "hair-base",
+        "ink",
+        "hair-shadow",
+        "hair-highlight"
+      ]
+    },
+    {
+      "id": "human-hair-front-0004",
+      "slot": "hair-front",
+      "path": "species/human/shared/hair/front/human-hair-front-0004.svg",
+      "labelFr": "Dégradé",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "skull-top",
+        "hairline-center",
+        "temple-image-left",
+        "temple-image-right"
+      ],
+      "colorRoles": [
+        "hair-base",
+        "ink",
+        "hair-shadow",
+        "hair-highlight"
+      ]
+    },
+    {
+      "id": "human-hair-back-0005",
+      "slot": "hair-back",
+      "path": "species/human/shared/hair/back/human-hair-back-0005.svg",
+      "labelFr": "Raie latérale",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "skull-top",
+        "hairline-center",
+        "temple-image-left",
+        "temple-image-right"
+      ],
+      "colorRoles": [
+        "hair-base",
+        "ink"
+      ]
+    },
+    {
+      "id": "human-hair-front-0005",
+      "slot": "hair-front",
+      "path": "species/human/shared/hair/front/human-hair-front-0005.svg",
+      "labelFr": "Raie latérale",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "skull-top",
+        "hairline-center",
+        "temple-image-left",
+        "temple-image-right"
+      ],
+      "colorRoles": [
+        "hair-base",
+        "ink",
+        "hair-shadow",
+        "hair-highlight"
+      ]
+    },
+    {
+      "id": "human-hair-back-0006",
+      "slot": "hair-back",
+      "path": "species/human/shared/hair/back/human-hair-back-0006.svg",
+      "labelFr": "Carré",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "skull-top",
+        "hairline-center",
+        "temple-image-left",
+        "temple-image-right"
+      ],
+      "colorRoles": [
+        "hair-base",
+        "ink"
+      ]
+    },
+    {
+      "id": "human-hair-front-0006",
+      "slot": "hair-front",
+      "path": "species/human/shared/hair/front/human-hair-front-0006.svg",
+      "labelFr": "Carré",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "skull-top",
+        "hairline-center",
+        "temple-image-left",
+        "temple-image-right"
+      ],
+      "colorRoles": [
+        "hair-base",
+        "ink",
+        "hair-shadow",
+        "hair-highlight"
+      ]
+    },
+    {
+      "id": "human-hair-back-0007",
+      "slot": "hair-back",
+      "path": "species/human/shared/hair/back/human-hair-back-0007.svg",
+      "labelFr": "Ondulations",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "skull-top",
+        "hairline-center",
+        "temple-image-left",
+        "temple-image-right"
+      ],
+      "colorRoles": [
+        "hair-base",
+        "ink"
+      ]
+    },
+    {
+      "id": "human-hair-front-0007",
+      "slot": "hair-front",
+      "path": "species/human/shared/hair/front/human-hair-front-0007.svg",
+      "labelFr": "Ondulations",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "skull-top",
+        "hairline-center",
+        "temple-image-left",
+        "temple-image-right"
+      ],
+      "colorRoles": [
+        "hair-base",
+        "ink",
+        "hair-shadow",
+        "hair-highlight"
+      ]
+    },
+    {
+      "id": "human-hair-back-0008",
+      "slot": "hair-back",
+      "path": "species/human/shared/hair/back/human-hair-back-0008.svg",
+      "labelFr": "Mi-long ramené",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "skull-top",
+        "hairline-center",
+        "temple-image-left",
+        "temple-image-right"
+      ],
+      "colorRoles": [
+        "hair-base",
+        "ink"
+      ]
+    },
+    {
+      "id": "human-hair-front-0008",
+      "slot": "hair-front",
+      "path": "species/human/shared/hair/front/human-hair-front-0008.svg",
+      "labelFr": "Mi-long ramené",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "skull-top",
+        "hairline-center",
+        "temple-image-left",
+        "temple-image-right"
+      ],
+      "colorRoles": [
+        "hair-base",
+        "ink",
+        "hair-shadow",
+        "hair-highlight"
+      ]
+    },
+    {
+      "id": "human-hair-back-0009",
+      "slot": "hair-back",
+      "path": "species/human/shared/hair/back/human-hair-back-0009.svg",
+      "labelFr": "Long droit",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "skull-top",
+        "hairline-center",
+        "temple-image-left",
+        "temple-image-right"
+      ],
+      "colorRoles": [
+        "hair-base",
+        "ink"
+      ]
+    },
+    {
+      "id": "human-hair-front-0009",
+      "slot": "hair-front",
+      "path": "species/human/shared/hair/front/human-hair-front-0009.svg",
+      "labelFr": "Long droit",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "skull-top",
+        "hairline-center",
+        "temple-image-left",
+        "temple-image-right"
+      ],
+      "colorRoles": [
+        "hair-base",
+        "ink",
+        "hair-shadow",
+        "hair-highlight"
+      ]
+    },
+    {
+      "id": "human-hair-back-0010",
+      "slot": "hair-back",
+      "path": "species/human/shared/hair/back/human-hair-back-0010.svg",
+      "labelFr": "Long ondulé",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "skull-top",
+        "hairline-center",
+        "temple-image-left",
+        "temple-image-right"
+      ],
+      "colorRoles": [
+        "hair-base",
+        "ink"
+      ]
+    },
+    {
+      "id": "human-hair-front-0010",
+      "slot": "hair-front",
+      "path": "species/human/shared/hair/front/human-hair-front-0010.svg",
+      "labelFr": "Long ondulé",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "skull-top",
+        "hairline-center",
+        "temple-image-left",
+        "temple-image-right"
+      ],
+      "colorRoles": [
+        "hair-base",
+        "ink",
+        "hair-shadow",
+        "hair-highlight"
+      ]
+    },
+    {
+      "id": "human-hair-back-0011",
+      "slot": "hair-back",
+      "path": "species/human/shared/hair/back/human-hair-back-0011.svg",
+      "labelFr": "Queue attachée",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "skull-top",
+        "hairline-center",
+        "temple-image-left",
+        "temple-image-right"
+      ],
+      "colorRoles": [
+        "hair-base",
+        "ink"
+      ]
+    },
+    {
+      "id": "human-hair-front-0011",
+      "slot": "hair-front",
+      "path": "species/human/shared/hair/front/human-hair-front-0011.svg",
+      "labelFr": "Queue attachée",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "skull-top",
+        "hairline-center",
+        "temple-image-left",
+        "temple-image-right"
+      ],
+      "colorRoles": [
+        "hair-base",
+        "ink",
+        "hair-shadow",
+        "hair-highlight"
+      ]
+    },
+    {
+      "id": "human-hair-back-0012",
+      "slot": "hair-back",
+      "path": "species/human/shared/hair/back/human-hair-back-0012.svg",
+      "labelFr": "Tresses longues",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "skull-top",
+        "hairline-center",
+        "temple-image-left",
+        "temple-image-right"
+      ],
+      "colorRoles": [
+        "hair-base",
+        "ink"
+      ]
+    },
+    {
+      "id": "human-hair-front-0012",
+      "slot": "hair-front",
+      "path": "species/human/shared/hair/front/human-hair-front-0012.svg",
+      "labelFr": "Tresses longues",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "skull-top",
+        "hairline-center",
+        "temple-image-left",
+        "temple-image-right"
+      ],
+      "colorRoles": [
+        "hair-base",
+        "ink",
+        "hair-shadow",
+        "hair-highlight"
+      ]
+    },
+    {
+      "id": "human-hair-front-0013",
+      "slot": "hair-front",
+      "path": "species/human/shared/hair/front/human-hair-front-0013.svg",
+      "labelFr": "Crête",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "skull-top",
+        "hairline-center",
+        "temple-image-left",
+        "temple-image-right"
+      ],
+      "colorRoles": [
+        "hair-base",
+        "ink",
+        "hair-shadow",
+        "hair-highlight"
+      ]
+    },
+    {
+      "id": "human-hair-back-0014",
+      "slot": "hair-back",
+      "path": "species/human/shared/hair/back/human-hair-back-0014.svg",
+      "labelFr": "Sportive attachée",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "skull-top",
+        "hairline-center",
+        "temple-image-left",
+        "temple-image-right"
+      ],
+      "colorRoles": [
+        "hair-base",
+        "ink"
+      ]
+    },
+    {
+      "id": "human-hair-front-0014",
+      "slot": "hair-front",
+      "path": "species/human/shared/hair/front/human-hair-front-0014.svg",
+      "labelFr": "Sportive attachée",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "skull-top",
+        "hairline-center",
+        "temple-image-left",
+        "temple-image-right"
+      ],
+      "colorRoles": [
+        "hair-base",
+        "ink",
+        "hair-shadow",
+        "hair-highlight"
+      ]
+    },
+    {
+      "id": "human-male-beard-0001",
+      "slot": "facial-hair",
+      "path": "species/human/male/parts/facial-hair/human-male-beard-0001.svg",
+      "labelFr": "Courte",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2"
+      ],
+      "requiredAnchors": [
+        "jaw-image-left",
+        "jaw-image-right",
+        "chin-center"
+      ],
+      "colorRoles": [
+        "hair-base",
+        "ink"
+      ]
+    },
+    {
+      "id": "human-male-beard-0002",
+      "slot": "facial-hair",
+      "path": "species/human/male/parts/facial-hair/human-male-beard-0002.svg",
+      "labelFr": "Pleine",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2"
+      ],
+      "requiredAnchors": [
+        "jaw-image-left",
+        "jaw-image-right",
+        "chin-center"
+      ],
+      "colorRoles": [
+        "hair-base",
+        "ink"
+      ]
+    },
+    {
+      "id": "human-male-beard-0003",
+      "slot": "facial-hair",
+      "path": "species/human/male/parts/facial-hair/human-male-beard-0003.svg",
+      "labelFr": "Longue",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2"
+      ],
+      "requiredAnchors": [
+        "jaw-image-left",
+        "jaw-image-right",
+        "chin-center"
+      ],
+      "colorRoles": [
+        "hair-base",
+        "ink"
+      ]
+    },
+    {
+      "id": "human-male-beard-0004",
+      "slot": "facial-hair",
+      "path": "species/human/male/parts/facial-hair/human-male-beard-0004.svg",
+      "labelFr": "Bouc",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2"
+      ],
+      "requiredAnchors": [
+        "jaw-image-left",
+        "jaw-image-right",
+        "chin-center"
+      ],
+      "colorRoles": [
+        "hair-base",
+        "ink"
+      ]
+    },
+    {
+      "id": "human-male-beard-0005",
+      "slot": "facial-hair",
+      "path": "species/human/male/parts/facial-hair/human-male-beard-0005.svg",
+      "labelFr": "Carrée",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2"
+      ],
+      "requiredAnchors": [
+        "jaw-image-left",
+        "jaw-image-right",
+        "chin-center"
+      ],
+      "colorRoles": [
+        "hair-base",
+        "ink"
+      ]
+    },
+    {
+      "id": "human-male-beard-0006",
+      "slot": "facial-hair",
+      "path": "species/human/male/parts/facial-hair/human-male-beard-0006.svg",
+      "labelFr": "Favoris",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2"
+      ],
+      "requiredAnchors": [
+        "jaw-image-left",
+        "jaw-image-right",
+        "chin-center"
+      ],
+      "colorRoles": [
+        "hair-base",
+        "ink"
+      ]
+    },
+    {
+      "id": "human-male-mustache-0001",
+      "slot": "facial-hair",
+      "path": "species/human/male/parts/facial-hair/human-male-mustache-0001.svg",
+      "labelFr": "Classique",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2"
+      ],
+      "requiredAnchors": [
+        "nose-tip",
+        "mouth-center"
+      ],
+      "colorRoles": [
+        "hair-base",
+        "ink"
+      ]
+    },
+    {
+      "id": "human-male-mustache-0002",
+      "slot": "facial-hair",
+      "path": "species/human/male/parts/facial-hair/human-male-mustache-0002.svg",
+      "labelFr": "Épaisse",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2"
+      ],
+      "requiredAnchors": [
+        "nose-tip",
+        "mouth-center"
+      ],
+      "colorRoles": [
+        "hair-base",
+        "ink"
+      ]
+    },
+    {
+      "id": "human-male-mustache-0003",
+      "slot": "facial-hair",
+      "path": "species/human/male/parts/facial-hair/human-male-mustache-0003.svg",
+      "labelFr": "Fine",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2"
+      ],
+      "requiredAnchors": [
+        "nose-tip",
+        "mouth-center"
+      ],
+      "colorRoles": [
+        "hair-base",
+        "ink"
+      ]
+    },
+    {
+      "id": "human-male-mustache-0004",
+      "slot": "facial-hair",
+      "path": "species/human/male/parts/facial-hair/human-male-mustache-0004.svg",
+      "labelFr": "Retroussée",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2"
+      ],
+      "requiredAnchors": [
+        "nose-tip",
+        "mouth-center"
+      ],
+      "colorRoles": [
+        "hair-base",
+        "ink"
+      ]
+    }
+  ],
+  "none": {
+    "hairstyle": null,
+    "facialHair": null
+  }
+}

@@ -1,0 +1,570 @@
+{
+  "schemaVersion": 1,
+  "status": "candidate",
+  "components": [
+    {
+      "id": "human-eyes-0001",
+      "slot": "eyes",
+      "path": "species/human/shared/eyes/human-eyes-0001.svg",
+      "labelFr": "Neutres",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "eye-image-left",
+        "eye-image-right",
+        "eye-inner-image-left",
+        "eye-inner-image-right",
+        "eye-outer-image-left",
+        "eye-outer-image-right"
+      ],
+      "colorRoles": [
+        "ink",
+        "iris-base"
+      ]
+    },
+    {
+      "id": "human-eyes-0002",
+      "slot": "eyes",
+      "path": "species/human/shared/eyes/human-eyes-0002.svg",
+      "labelFr": "Déterminés",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "eye-image-left",
+        "eye-image-right",
+        "eye-inner-image-left",
+        "eye-inner-image-right",
+        "eye-outer-image-left",
+        "eye-outer-image-right"
+      ],
+      "colorRoles": [
+        "ink",
+        "iris-base"
+      ]
+    },
+    {
+      "id": "human-eyes-0003",
+      "slot": "eyes",
+      "path": "species/human/shared/eyes/human-eyes-0003.svg",
+      "labelFr": "Grands ouverts",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "eye-image-left",
+        "eye-image-right",
+        "eye-inner-image-left",
+        "eye-inner-image-right",
+        "eye-outer-image-left",
+        "eye-outer-image-right"
+      ],
+      "colorRoles": [
+        "ink",
+        "iris-base"
+      ]
+    },
+    {
+      "id": "human-eyes-0004",
+      "slot": "eyes",
+      "path": "species/human/shared/eyes/human-eyes-0004.svg",
+      "labelFr": "Plissés",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "eye-image-left",
+        "eye-image-right",
+        "eye-inner-image-left",
+        "eye-inner-image-right",
+        "eye-outer-image-left",
+        "eye-outer-image-right"
+      ],
+      "colorRoles": [
+        "ink",
+        "iris-base"
+      ]
+    },
+    {
+      "id": "human-eyes-0005",
+      "slot": "eyes",
+      "path": "species/human/shared/eyes/human-eyes-0005.svg",
+      "labelFr": "Fatigués",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "eye-image-left",
+        "eye-image-right",
+        "eye-inner-image-left",
+        "eye-inner-image-right",
+        "eye-outer-image-left",
+        "eye-outer-image-right"
+      ],
+      "colorRoles": [
+        "ink",
+        "iris-base"
+      ]
+    },
+    {
+      "id": "human-eyes-0006",
+      "slot": "eyes",
+      "path": "species/human/shared/eyes/human-eyes-0006.svg",
+      "labelFr": "Anguleux",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "eye-image-left",
+        "eye-image-right",
+        "eye-inner-image-left",
+        "eye-inner-image-right",
+        "eye-outer-image-left",
+        "eye-outer-image-right"
+      ],
+      "colorRoles": [
+        "ink",
+        "iris-base"
+      ]
+    },
+    {
+      "id": "human-eyebrows-0001",
+      "slot": "eyebrows",
+      "path": "species/human/shared/eyebrows/human-eyebrows-0001.svg",
+      "labelFr": "Droites",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "brow-inner-image-left",
+        "brow-inner-image-right",
+        "brow-outer-image-left",
+        "brow-outer-image-right",
+        "brow-peak-image-left",
+        "brow-peak-image-right"
+      ],
+      "colorRoles": [
+        "ink",
+        "hair-base"
+      ]
+    },
+    {
+      "id": "human-eyebrows-0002",
+      "slot": "eyebrows",
+      "path": "species/human/shared/eyebrows/human-eyebrows-0002.svg",
+      "labelFr": "Franches",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "brow-inner-image-left",
+        "brow-inner-image-right",
+        "brow-outer-image-left",
+        "brow-outer-image-right",
+        "brow-peak-image-left",
+        "brow-peak-image-right"
+      ],
+      "colorRoles": [
+        "ink",
+        "hair-base"
+      ]
+    },
+    {
+      "id": "human-eyebrows-0003",
+      "slot": "eyebrows",
+      "path": "species/human/shared/eyebrows/human-eyebrows-0003.svg",
+      "labelFr": "Arquées",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "brow-inner-image-left",
+        "brow-inner-image-right",
+        "brow-outer-image-left",
+        "brow-outer-image-right",
+        "brow-peak-image-left",
+        "brow-peak-image-right"
+      ],
+      "colorRoles": [
+        "ink",
+        "hair-base"
+      ]
+    },
+    {
+      "id": "human-eyebrows-0004",
+      "slot": "eyebrows",
+      "path": "species/human/shared/eyebrows/human-eyebrows-0004.svg",
+      "labelFr": "Épaisses",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "brow-inner-image-left",
+        "brow-inner-image-right",
+        "brow-outer-image-left",
+        "brow-outer-image-right",
+        "brow-peak-image-left",
+        "brow-peak-image-right"
+      ],
+      "colorRoles": [
+        "ink",
+        "hair-base"
+      ]
+    },
+    {
+      "id": "human-eyebrows-0005",
+      "slot": "eyebrows",
+      "path": "species/human/shared/eyebrows/human-eyebrows-0005.svg",
+      "labelFr": "Fines",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "brow-inner-image-left",
+        "brow-inner-image-right",
+        "brow-outer-image-left",
+        "brow-outer-image-right",
+        "brow-peak-image-left",
+        "brow-peak-image-right"
+      ],
+      "colorRoles": [
+        "ink",
+        "hair-base"
+      ]
+    },
+    {
+      "id": "human-eyebrows-0006",
+      "slot": "eyebrows",
+      "path": "species/human/shared/eyebrows/human-eyebrows-0006.svg",
+      "labelFr": "Brisées",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "brow-inner-image-left",
+        "brow-inner-image-right",
+        "brow-outer-image-left",
+        "brow-outer-image-right",
+        "brow-peak-image-left",
+        "brow-peak-image-right"
+      ],
+      "colorRoles": [
+        "ink",
+        "hair-base"
+      ]
+    },
+    {
+      "id": "human-nose-0001",
+      "slot": "nose",
+      "path": "species/human/shared/noses/human-nose-0001.svg",
+      "labelFr": "Droit",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "nose-root",
+        "nose-tip",
+        "nostril-image-left",
+        "nostril-image-right"
+      ],
+      "colorRoles": [
+        "ink",
+        "skin-shadow",
+        "skin-highlight"
+      ]
+    },
+    {
+      "id": "human-nose-0002",
+      "slot": "nose",
+      "path": "species/human/shared/noses/human-nose-0002.svg",
+      "labelFr": "Large",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "nose-root",
+        "nose-tip",
+        "nostril-image-left",
+        "nostril-image-right"
+      ],
+      "colorRoles": [
+        "ink",
+        "skin-shadow",
+        "skin-highlight"
+      ]
+    },
+    {
+      "id": "human-nose-0003",
+      "slot": "nose",
+      "path": "species/human/shared/noses/human-nose-0003.svg",
+      "labelFr": "Fin",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "nose-root",
+        "nose-tip",
+        "nostril-image-left",
+        "nostril-image-right"
+      ],
+      "colorRoles": [
+        "ink",
+        "skin-shadow",
+        "skin-highlight"
+      ]
+    },
+    {
+      "id": "human-nose-0004",
+      "slot": "nose",
+      "path": "species/human/shared/noses/human-nose-0004.svg",
+      "labelFr": "Cassé",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "nose-root",
+        "nose-tip",
+        "nostril-image-left",
+        "nostril-image-right"
+      ],
+      "colorRoles": [
+        "ink",
+        "skin-shadow",
+        "skin-highlight"
+      ]
+    },
+    {
+      "id": "human-nose-0005",
+      "slot": "nose",
+      "path": "species/human/shared/noses/human-nose-0005.svg",
+      "labelFr": "Arrondi",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "nose-root",
+        "nose-tip",
+        "nostril-image-left",
+        "nostril-image-right"
+      ],
+      "colorRoles": [
+        "ink",
+        "skin-shadow",
+        "skin-highlight"
+      ]
+    },
+    {
+      "id": "human-nose-0006",
+      "slot": "nose",
+      "path": "species/human/shared/noses/human-nose-0006.svg",
+      "labelFr": "Anguleux",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "nose-root",
+        "nose-tip",
+        "nostril-image-left",
+        "nostril-image-right"
+      ],
+      "colorRoles": [
+        "ink",
+        "skin-shadow",
+        "skin-highlight"
+      ]
+    },
+    {
+      "id": "human-mouth-0001",
+      "slot": "mouth",
+      "path": "species/human/shared/mouths/human-mouth-0001.svg",
+      "labelFr": "Neutre",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "lip-lower-center",
+        "lip-upper-center",
+        "mouth-center",
+        "mouth-corner-image-left",
+        "mouth-corner-image-right"
+      ],
+      "colorRoles": [
+        "ink",
+        "skin-shadow"
+      ]
+    },
+    {
+      "id": "human-mouth-0002",
+      "slot": "mouth",
+      "path": "species/human/shared/mouths/human-mouth-0002.svg",
+      "labelFr": "Sourire",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "lip-lower-center",
+        "lip-upper-center",
+        "mouth-center",
+        "mouth-corner-image-left",
+        "mouth-corner-image-right"
+      ],
+      "colorRoles": [
+        "ink",
+        "skin-shadow"
+      ]
+    },
+    {
+      "id": "human-mouth-0003",
+      "slot": "mouth",
+      "path": "species/human/shared/mouths/human-mouth-0003.svg",
+      "labelFr": "Grimace",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "lip-lower-center",
+        "lip-upper-center",
+        "mouth-center",
+        "mouth-corner-image-left",
+        "mouth-corner-image-right"
+      ],
+      "colorRoles": [
+        "ink",
+        "skin-shadow"
+      ]
+    },
+    {
+      "id": "human-mouth-0004",
+      "slot": "mouth",
+      "path": "species/human/shared/mouths/human-mouth-0004.svg",
+      "labelFr": "Serrée",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "lip-lower-center",
+        "lip-upper-center",
+        "mouth-center",
+        "mouth-corner-image-left",
+        "mouth-corner-image-right"
+      ],
+      "colorRoles": [
+        "ink",
+        "skin-shadow"
+      ]
+    },
+    {
+      "id": "human-mouth-0005",
+      "slot": "mouth",
+      "path": "species/human/shared/mouths/human-mouth-0005.svg",
+      "labelFr": "Ricanement",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "lip-lower-center",
+        "lip-upper-center",
+        "mouth-center",
+        "mouth-corner-image-left",
+        "mouth-corner-image-right"
+      ],
+      "colorRoles": [
+        "ink",
+        "skin-shadow"
+      ]
+    },
+    {
+      "id": "human-mouth-0006",
+      "slot": "mouth",
+      "path": "species/human/shared/mouths/human-mouth-0006.svg",
+      "labelFr": "Ouverte",
+      "revision": 1,
+      "status": "candidate",
+      "compatibleTemplates": [
+        "human-male-v2",
+        "human-female-v2"
+      ],
+      "requiredAnchors": [
+        "lip-lower-center",
+        "lip-upper-center",
+        "mouth-center",
+        "mouth-corner-image-left",
+        "mouth-corner-image-right"
+      ],
+      "colorRoles": [
+        "ink",
+        "skin-shadow"
+      ]
+    }
+  ]
+}
