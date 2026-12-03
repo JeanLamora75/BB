@@ -1,0 +1,114 @@
+name: BB CLEAN-06 graphical qualification
+on:
+  push:
+    branches: [chore/bb-clean]
+    paths:
+      - '.github/workflows/bb-clean-06.yml'
+      - 'assets/portraits/**'
+      - 'tests/portraits/**'
+      - 'scripts/portraits/v2/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    if: github.ref == 'refs/heads/chore/bb-clean'
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt
+      - name: V2 full suite
+        run: |
+          set -o pipefail
+          python -m unittest discover -s scripts/portraits/v2/tests -v 2>&1 | tee "$RUNNER_TEMP/bb21-tests.log"
+      - name: Measure real PNG geometry
+        if: always()
+        run: python -m scripts.portraits.v2.geometry_inventory --commit "$GITHUB_SHA" --output "$RUNNER_TEMP/bb21-geometry.json"
+      - name: Historical regression
+        if: always()
+        run: python -m scripts.portraits.v2.compatibility --root . --manifest scripts/portraits/production-manifests/P06-v2.json --reference _bmad-output/test-artifacts/portraits/production/runs/600555f0ac08f929fd421a801ae953b0e16b20d5/P06-v2 --output "$RUNNER_TEMP/bb21-regression"
+      - name: V1 unit tests
+        if: always()
+        run: python -m unittest discover -s scripts/portraits -p 'test_*.py' -v
+      - name: Replay real SC01 B01 candidate and verify archive
+        if: always()
+        run: |
+          set -euo pipefail
+          python -m scripts.portraits.v2.cli produce --commit "$GITHUB_SHA" --manifest scripts/portraits/v2/manifests/sc01-b01.json --catalogue scripts/portraits/v2/catalogues/sc01-b01.json --output "$RUNNER_TEMP/sc01-replay"
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from scripts.portraits.v2.verify_evidence import verify
+          from scripts.portraits.v2.archive import create_archive, restore_archive
+          root=Path(os.environ['RUNNER_TEMP'])
+          source=os.environ['GITHUB_SHA']
+          candidate=root/'sc01-replay'
+          verify('.',candidate,source)
+          hashes=create_archive(candidate,root/'sc01-replay.zip')
+          assert restore_archive(root/'sc01-replay.zip',root/'sc01-restored')==hashes
+          verify('.',root/'sc01-restored',source)
+          print('SC01 B01 real candidate archive and restoration verified:',len(hashes),'files')
+          PY
+      - name: Compare SC01 replay with historical RGBA references
+        if: always()
+        run: python -m scripts.portraits.v2.sc01_regression --commit "$GITHUB_SHA" --directory "$RUNNER_TEMP/sc01-replay" --output "$RUNNER_TEMP/sc01-comparison.json"
+      - name: Replay remaining SC01 variants and verify historical comparisons
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/sc01-variants"
+          failed=0
+          for face in B03 B07 B10; do
+            lower="${face,,}"
+            out="$RUNNER_TEMP/sc01-variants/$face"
+            if ! python -m scripts.portraits.v2.cli produce --commit "$GITHUB_SHA" --manifest "scripts/portraits/v2/manifests/sc01-$lower.json" --catalogue "scripts/portraits/v2/catalogues/sc01-$lower.json" --output "$out"; then
+              failed=1
+              continue
+            fi
+            python -m scripts.portraits.v2.sc01_regression --commit "$GITHUB_SHA" --face "$face" --directory "$out" --output "$RUNNER_TEMP/sc01-variants/$face-comparison.json" || failed=1
+          done
+          exit "$failed"
+      - name: Execute real facial hair matrix
+        if: always()
+        run: python -m scripts.portraits.v2.hair_matrix_replay --commit "$GITHUB_SHA" --output "$RUNNER_TEMP/hair-matrix"
+      - name: Diagnose all real eyebrow and gaze combinations
+        if: always()
+        run: python -m scripts.portraits.v2.brow_matrix_preflight --commit "$GITHUB_SHA" --output "$RUNNER_TEMP/brow-preflight"
+      - name: Derive mouth opacity revision candidates
+        if: always()
+        run: python -m scripts.portraits.v2.mouth_repair --commit "$GITHUB_SHA" --output "$RUNNER_TEMP/mouth-repair"
+      - name: Replay repaired mouth candidates in strict matrix
+        if: always()
+        run: python -m scripts.portraits.v2.hair_matrix_replay --repair-candidates --commit "$GITHUB_SHA" --output "$RUNNER_TEMP/hair-matrix-repaired"
+      - name: Execute all 140 derived facial hair cases
+        if: always()
+        run: python -m scripts.portraits.v2.hair_matrix_replay --repair-candidates --derive-variants --commit "$GITHUB_SHA" --output "$RUNNER_TEMP/hair-matrix-complete"
+      - name: Scoped migration and restored production replay
+        if: always()
+        run: python -m scripts.portraits.v2.migration_archive --commit "$GITHUB_SHA" --output "$RUNNER_TEMP/clean06-migration"
+      - name: Check tracked sources
+        if: always()
+        run: git diff --exit-code
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bb-clean-06-technical-evidence
+          path: |
+            ${{ runner.temp }}/bb21-tests.log
+            ${{ runner.temp }}/bb21-geometry.json
+            ${{ runner.temp }}/bb21-regression/compatibility.json
+            ${{ runner.temp }}/sc01-replay/
+            ${{ runner.temp }}/sc01-replay.zip
+            ${{ runner.temp }}/sc01-comparison.json
+            ${{ runner.temp }}/sc01-variants/
+            ${{ runner.temp }}/hair-matrix/
+            ${{ runner.temp }}/brow-preflight/
+            ${{ runner.temp }}/mouth-repair/
+            ${{ runner.temp }}/hair-matrix-repaired/
+            ${{ runner.temp }}/hair-matrix-complete/
+            ${{ runner.temp }}/clean06-migration/
+          if-no-files-found: error
