@@ -10,11 +10,12 @@ class RuleEvidenceTests(unittest.TestCase):
         f=Fixture('test_four_assemblies_and_unchanged_files')
         f.setUp()
         self.addCleanup(f.doCleanups)
+        self.commit=f.commit
         self.f=f.fixture
         self.output=f.output
 
     def test_scoped_evidence_is_hashed(self):
-        produce(self.f.root,self.f.commit(),self.f.manifest,'catalogue.json',self.output)
+        produce(self.f.root,self.commit,self.f.manifest,'catalogue.json',self.output)
         audit=json.loads((self.output/'composition-evidence.json').read_text())
         checks=audit['ruleStatuses']
         self.assertEqual(len(checks),46)
