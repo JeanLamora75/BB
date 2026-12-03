@@ -8,6 +8,8 @@ on:
       - 'scripts/portraits/v2/body_marks.py'
       - 'scripts/portraits/v2/equipment.py'
       - 'scripts/portraits/v2/tests/test_palette.py'
+      - 'scripts/portraits/v2/tests/test_marks_contract.py'
+      - 'scripts/portraits/v2/tests/test_equipment.py'
   workflow_dispatch:
 permissions:
   contents: read
