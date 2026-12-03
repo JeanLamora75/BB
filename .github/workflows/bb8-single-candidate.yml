@@ -18,10 +18,48 @@ on:
     branches: [docs/spike-portraits-architecture]
     paths:
       - '.github/workflows/bb8-single-candidate.yml'
+      - 'scripts/portraits/v2/certification/bb8-request.json'
       - 'scripts/portraits/v2/**'
 permissions:
   contents: read
 jobs:
+  request:
+    runs-on: ubuntu-latest
+    outputs:
+      enabled: ${{ steps.request.outputs.enabled }}
+      source: ${{ steps.request.outputs.source }}
+      manifest: ${{ steps.request.outputs.manifest }}
+      catalogue: ${{ steps.request.outputs.catalogue }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: request
+        env:
+          EVENT: ${{ github.event_name }}
+          SOURCE: ${{ inputs.source_commit }}
+          MANIFEST: ${{ inputs.manifest }}
+          CATALOGUE: ${{ inputs.catalogue }}
+          BEFORE: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = workflow_dispatch ]; then
+            printf 'enabled=true\nsource=%s\nmanifest=%s\ncatalogue=%s\n' "$SOURCE" "$MANIFEST" "$CATALOGUE" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "$BEFORE" "$HEAD_SHA" | grep -Fxq 'scripts/portraits/v2/certification/bb8-request.json' && [ -f scripts/portraits/v2/certification/bb8-request.json ]; then
+            python - <<'PY'
+          import json,os,re
+          from pathlib import Path
+          r=json.loads(Path('scripts/portraits/v2/certification/bb8-request.json').read_text())
+          assert set(r)=={'manifest','catalogue'}
+          for v in r.values():
+              assert re.fullmatch(r'scripts/portraits/v2/(manifests|catalogues)/[a-z0-9-]+\.json',v)
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              f.write('enabled=true\nsource='+os.environ['HEAD_SHA']+'\nmanifest='+r['manifest']+'\ncatalogue='+r['catalogue']+'\n')
+          PY
+          else
+            echo enabled=false >> "$GITHUB_OUTPUT"
+          fi
   acceptance:
     runs-on: ubuntu-latest
     steps:
@@ -35,18 +73,18 @@ jobs:
       - run: python -m unittest discover -s scripts/portraits/v2/tests -p test_ci_selection.py -v
       - run: python -m unittest discover -s scripts/portraits/v2/tests -p test_cli.py -v
   produce:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/docs/spike-portraits-architecture'
-    needs: acceptance
+    if: needs.request.outputs.enabled == 'true' && github.ref == 'refs/heads/docs/spike-portraits-architecture'
+    needs: [request, acceptance]
     runs-on: ubuntu-latest
     steps:
       - name: Validate source commit
         env:
-          SOURCE: ${{ inputs.source_commit }}
+          SOURCE: ${{ needs.request.outputs.source }}
         run: |
           [[ "$SOURCE" =~ ^[0-9a-f]{40}$ ]]
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.source_commit }}
+          ref: ${{ needs.request.outputs.source }}
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -55,9 +93,9 @@ jobs:
       - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt
       - name: Produce exactly one candidate
         env:
-          SOURCE: ${{ inputs.source_commit }}
-          MANIFEST: ${{ inputs.manifest }}
-          CATALOGUE: ${{ inputs.catalogue }}
+          SOURCE: ${{ needs.request.outputs.source }}
+          MANIFEST: ${{ needs.request.outputs.manifest }}
+          CATALOGUE: ${{ needs.request.outputs.catalogue }}
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SOURCE"
@@ -78,8 +116,8 @@ jobs:
           path: ${{ runner.temp }}/bb8/
           if-no-files-found: error
   publish:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/docs/spike-portraits-architecture'
-    needs: produce
+    if: needs.request.outputs.enabled == 'true' && github.ref == 'refs/heads/docs/spike-portraits-architecture'
+    needs: [request, produce]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -101,7 +139,9 @@ jobs:
           path: ${{ runner.temp }}/candidate
       - name: Publish immutable candidate evidence
         env:
-          SOURCE: ${{ inputs.source_commit }}
+          SOURCE: ${{ needs.request.outputs.source }}
+          MANIFEST: ${{ needs.request.outputs.manifest }}
+          CATALOGUE: ${{ needs.request.outputs.catalogue }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -114,7 +154,9 @@ jobs:
           source, incoming, state = sys.argv[1:]
           incoming = pathlib.Path(incoming)
           from scripts.portraits.v2.verify_evidence import verify
-          verify('.', incoming, source)
+          import os
+          from scripts.portraits.v2.resolver import _json_blob
+          verify('.', incoming, source, expected_manifest=_json_blob('.',source,os.environ['MANIFEST']), expected_catalogue=os.environ['CATALOGUE'])
           manifest = json.loads((incoming/'manifest.resolved.json').read_text())
           production = manifest['productionId']
           if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]*', production) or manifest['sourceCommit'] != source:
