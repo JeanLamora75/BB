@@ -1,7 +1,8 @@
-# Références de règles
-Documents fournis dans le projet ChatGPT BB :
-- blood-bowl-rules-2nd-ed.pdf — deuxième édition, anglais.
-- LRB_4.0.pdf — Living Rulebook 4, anglais.
-- LRB6.pdf — Living Rulebook 6.0, anglais.
-- ob_2ce116_blood-bowl-regles-bbcr-lrb6.pdf — traduction française non officielle, correctif 16 du 23/01/2013.
-Les PDF restent dans le projet ChatGPT ; ils ne sont pas republiés dans le dépôt public. Mary doit citer l'édition et la page, distinguer les divergences et soumettre les adaptations au porteur. Aucune licence de republication n'est présumée.
+# Référence des règles Blood Bowl
+
+La seule référence des règles originales de Blood Bowl pour le projet BB est **LRB6.pdf**, *Blood Bowl Living Rulebook 6.0*, en anglais, fourni dans le projet ChatGPT BB.
+
+- Consulter ce document uniquement lorsque la mission nécessite les règles Blood Bowl, et seulement les sections pertinentes ; ne pas le charger intégralement par défaut.
+- Pour toute règle utilisée, citer les pages correspondantes du LRB6.
+- Distinguer explicitement les règles originales du LRB6 des adaptations fonctionnelles propres à BB. Les adaptations ou divergences fonctionnelles importantes sont soumises à validation du porteur du projet.
+- Le PDF reste dans le projet ChatGPT BB : ne pas le republier sur GitHub. Aucun droit de republication n'est présumé.
