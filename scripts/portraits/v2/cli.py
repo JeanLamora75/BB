@@ -64,12 +64,15 @@ def produce(root, commit, manifest, catalogue_path, output):
     matrix_status.update(bind(root, commit, resolved, scenarios, load))
     ids = set()
     results = []
+    controls = []
     for scenario in scenarios:
         sid = scenario['scenarioId']
         if not isinstance(sid, str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]*', sid) or sid in ids:
             raise CompositionError('Invalid or duplicate scenario ID')
         ids.add(sid)
         strategy = component['compositionStrategy']
+        shaved = (strategy == 'facial-hair' and len(scenario.get('matrixCase', [])) == 2
+                  and scenario['matrixCase'][1] == 'shaved')
         if strategy == 'anchored-overlay':
             witness, result = anchored_candidate(base, layers, support, resolved, scenario, load)
         elif strategy == 'equipment':
@@ -99,7 +102,7 @@ def produce(root, commit, manifest, catalogue_path, output):
             if strategy == 'palette-transform':
                 witness, result = palette_candidate(context, layers, support, resolved, scenario, load)
             elif strategy == 'facial-hair':
-                witness, result = facial_hair_candidate(context, layers, support, resolved, scenario, load)
+                witness, result = facial_hair_candidate(context, layers, support, resolved, scenario, load, control_only=shaved)
             elif strategy == 'adaptive-eyebrows':
                 witness, result = eyebrow_candidate(context, layers, support, resolved, scenario, load)
             else:
@@ -111,15 +114,22 @@ def produce(root, commit, manifest, catalogue_path, output):
         forbidden = support.point(lambda x: 255 if x == 0 else 0)
         if any(ImageChops.multiply(ch, forbidden).getbbox() for ch in ImageChops.difference(witness, result).split()):
             raise CompositionError('RGBA difference outside support')
+        if shaved:
+            if witness.tobytes() != result.tobytes():
+                raise CompositionError('Shaved control differs from witness')
+            controls.append((sid, witness))
+            continue
         if witness.tobytes() == result.tobytes():
             raise CompositionError('Candidate not visible in scenario')
         results.append((sid, witness, result))
-    if len({w.tobytes() for _, w, _ in results}) != count:
+    if not results:
+        raise CompositionError('Candidate production requires at least one visible candidate')
+    if len({w.tobytes() for _, w, _ in results}) != len(results):
         raise CompositionError('Scenario witnesses must be distinct')
     for path, digest in hashes.items():
         if hashlib.sha256(_blob(root, commit, path)).hexdigest() != digest:
             raise CompositionError('Committed source changed')
-    sheet = contact_sheet([r for _, _, r in results], count)
+    sheet = contact_sheet([r for _, _, r in results], len(results))
     output.parent.mkdir(parents=True, exist_ok=True)
     # Stage all files before claiming the destination; never overwrite existing evidence.
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
@@ -127,6 +137,8 @@ def produce(root, commit, manifest, catalogue_path, output):
         for sid, witness, result in results:
             witness.save(stage / f'{sid}-witness.png')
             result.save(stage / f'{sid}-candidate.png')
+        for sid, witness in controls:
+            witness.save(stage / f'{sid}-shaved-control.png')
         sheet.save(stage / 'assemblages.png')
         write_resolved(resolved, stage / 'manifest.resolved.json')
         isolated = Image.new('RGBA', (512, 512))
@@ -135,7 +147,7 @@ def produce(root, commit, manifest, catalogue_path, output):
         isolated.save(stage / 'component.png')
         evidence = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(stage.iterdir())}
         audit = {'sourceCommit': commit, 'inputHashes': hashes, 'outputHashes': evidence,
-                 'scenarioCount': count, 'outsideSupport': 'PASS', 'artisticStatus': 'PENDING_HUMAN',
+                 'scenarioCount': len(results), 'shavedControlCount': len(controls), 'outsideSupport': 'PASS', 'artisticStatus': 'PENDING_HUMAN',
                  'matrix': matrix_status, 'ruleStatuses': rule_report({})}
         (stage / 'composition-evidence.json').write_text(json.dumps(audit, sort_keys=True, indent=2)+'\n', encoding='utf-8')
         summary = summarize(stage, resolved, audit)
