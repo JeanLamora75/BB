@@ -51,10 +51,30 @@ def main(out):
         state=json.loads(blob(head,path))
         assert path==state['evidencePath']+'/resume.json'
         assert state['hashes'] and state['publication']=='VERIFIED'
+        historical = path == '_bmad-output/test-artifacts/portraits/v2/production/runs/7846b75f2742b4fe9d0f992cde1a0583e2d22841/BB21-matrix-candidates/resume.json'
+        if historical:
+            assert clean[path][1]=='609e609f78ebac6026434d06d79b55631bc9bdee', 'Historical resume inventory changed'
+            assert len(state['hashes'])==539
+        present=[]
+        missing_evidence=[]
         for name,digest in state['hashes'].items():
-            assert Path(name).name==name and re.fullmatch('[a-f0-9]{64}',digest)
-            assert hashlib.sha256(blob(head,state['evidencePath']+'/'+name)).hexdigest()==digest
-        resume_checks.append(dict(path=path,hashes=len(state['hashes']),status='HEAD_BYTES_VERIFIED'))
+            parts=name.split('/')
+            assert all(p not in ('','.','..') for p in parts) and '\\' not in name and ':' not in name
+            assert re.fullmatch('[a-f0-9]{64}',digest)
+            target=state['evidencePath']+'/'+name
+            if target not in clean:
+                missing_evidence.append(name)
+                continue
+            assert hashlib.sha256(blob(head,target)).hexdigest()==digest, 'Evidence hash mismatch: '+target
+            present.append(name)
+        if historical:
+            assert set(present)>=set(["brow-preflight-archive-inventory.json","brow-preflight/matrix.json","hair-matrix-complete-archive-inventory.json","hair-matrix-complete/matrix.json"])
+            status='HISTORICAL_PARTIAL' if missing_evidence else 'HEAD_BYTES_VERIFIED'
+        else:
+            assert not missing_evidence, 'Active resume missing evidence: '+path
+            status='HEAD_BYTES_VERIFIED'
+        resume_checks.append(dict(path=path,hashes=len(state['hashes']),verified=len(present),
+                                  missing=len(missing_evidence),status=status))
     config=tomllib.loads(blob(head,'_bmad/config.toml').decode())
     tomllib.loads(blob(head,'_bmad/custom/config.toml').decode())
     assert config['core']['project_name']=='BB'

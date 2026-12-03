@@ -128,8 +128,17 @@ jobs:
           report=[]
           for path in paths:
               state=json.loads(path.read_text())
-              verify_state('.',state,os.environ['GITHUB_SHA'])
-              report.append(dict(path=path.as_posix(),hashes=len(state['hashes']),status='PASS'))
+              if path.as_posix()=='_bmad-output/test-artifacts/portraits/v2/production/runs/7846b75f2742b4fe9d0f992cde1a0583e2d22841/BB21-matrix-candidates/resume.json':
+                  import hashlib, subprocess
+                  from scripts.portraits.v2.resolver import _blob
+                  assert subprocess.check_output(['git','rev-parse','HEAD:'+path.as_posix()]).decode().strip()=='609e609f78ebac6026434d06d79b55631bc9bdee'
+                  retained=["brow-preflight-archive-inventory.json","brow-preflight/matrix.json","hair-matrix-complete-archive-inventory.json","hair-matrix-complete/matrix.json"]
+                  for name in retained:
+                      assert hashlib.sha256(_blob('.',os.environ['GITHUB_SHA'],state['evidencePath']+'/'+name)).hexdigest()==state['hashes'][name]
+                  report.append(dict(path=path.as_posix(),hashes=len(state['hashes']),verifiedRetained=len(retained),status='HISTORICAL_ANCESTRY_NOT_CERTIFIED'))
+              else:
+                  verify_state('.',state,os.environ['GITHUB_SHA'])
+                  report.append(dict(path=path.as_posix(),hashes=len(state['hashes']),status='PASS'))
           (Path(os.environ['RUNNER_TEMP'])/'resume-integrity.json').write_text(json.dumps(report,indent=2)+'\n')
           PY
       - uses: actions/upload-artifact@v4

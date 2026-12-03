@@ -1,0 +1,7 @@
+# Qualification autonome de main — suivi CI
+
+3 décembre 2026. Commit initial 19ae0363a16c54c8274c225130f47525475fcddc. Exécutions : [match](https://github.com/JeanLamora75/BB/actions/runs/47213162183), [graphique](https://github.com/JeanLamora75/BB/actions/runs/47213162188), [globale](https://github.com/JeanLamora75/BB/actions/runs/47213162542).
+
+Les jobs audit et resume-integrity ont échoué sur le dossier historique BB21-matrix-candidates : noms de preuves imbriqués (contrôle initial trop restrictif), et commits source/preuve hors ascendance de main. Son manifeste historique contient 539 empreintes ; 4 fichiers sont présents dans main, 535 absents. Le manifeste original reste inchangé et épinglé par son blob Git. Les quatre preuves restantes sont vérifiées en SHA-256 ; l'ascendance et la restauration intégrale historiques ne sont pas certifiées. Toute autre reprise reste soumise à la vérification exhaustive et bloquante des preuves et de l'ascendance. SC01-B01 : huit preuves présentes, commits source et preuve ancêtres de main. La nouvelle CI doit confirmer leurs SHA-256. Les nouveaux contrôles ne remplacent pas une sauvegarde externe.
+
+Au moment de la correction, les suites V1/V2, les quatre variantes SC01 et la régression historique de pilosité ont réussi dans la CI graphique ; les conclusions finales des trois exécutions restent à vérifier. Aucune modification du moteur, des assets ou de Jira. Qualification de la correction en attente de CI.
