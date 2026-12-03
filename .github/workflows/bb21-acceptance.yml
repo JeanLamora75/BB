@@ -57,12 +57,17 @@ jobs:
         run: |
           set -euo pipefail
           mkdir "$RUNNER_TEMP/sc01-variants"
+          failed=0
           for face in B03 B07 B10; do
             lower="${face,,}"
             out="$RUNNER_TEMP/sc01-variants/$face"
-            python -m scripts.portraits.v2.cli produce --commit "$GITHUB_SHA" --manifest "scripts/portraits/v2/manifests/sc01-$lower.json" --catalogue "scripts/portraits/v2/catalogues/sc01-$lower.json" --output "$out"
-            python -m scripts.portraits.v2.sc01_regression --commit "$GITHUB_SHA" --face "$face" --directory "$out" --output "$RUNNER_TEMP/sc01-variants/$face-comparison.json"
+            if ! python -m scripts.portraits.v2.cli produce --commit "$GITHUB_SHA" --manifest "scripts/portraits/v2/manifests/sc01-$lower.json" --catalogue "scripts/portraits/v2/catalogues/sc01-$lower.json" --output "$out"; then
+              failed=1
+              continue
+            fi
+            python -m scripts.portraits.v2.sc01_regression --commit "$GITHUB_SHA" --face "$face" --directory "$out" --output "$RUNNER_TEMP/sc01-variants/$face-comparison.json" || failed=1
           done
+          exit "$failed"
       - name: Check tracked sources
         if: always()
         run: git diff --exit-code
