@@ -1,0 +1,24 @@
+name: BB-9 archive acceptance
+on:
+  push:
+    branches: [docs/spike-portraits-architecture]
+    paths:
+      - '.github/workflows/bb9-archive.yml'
+      - 'scripts/portraits/v2/archive.py'
+      - 'scripts/portraits/v2/resume.py'
+      - 'scripts/portraits/v2/tests/test_archive.py'
+      - 'scripts/portraits/v2/tests/test_publication.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt
+      - run: python -m unittest discover -s scripts/portraits/v2/tests -p test_archive.py -v
+      - run: python -m unittest discover -s scripts/portraits/v2/tests -p test_publication.py -v
