@@ -1,0 +1,70 @@
+"""Bind matrix declarations to immutable catalogue components and actual inputs."""
+from .resolver import _json_blob, _resource, _select
+from .contracts import validate
+
+def bind(root,commit,resolved,scenarios,load):
+    profile=resolved['profiles']['scenario'].get('matrix')
+    required=resolved['compatibility']['requiresApprovedResources']
+    if not profile:
+        if required: raise ValueError('Approved compatibility requires explicit matrix')
+        return {'resourceBindingStatus':'NOT_RUN'}
+    kind=profile['kind']
+    if kind=='targeted':
+        if required: raise ValueError('Targeted approval binding not implemented')
+        return {'resourceBindingStatus':'NOT_RUN'}
+    catalogue=_json_blob(root,commit,resolved['cataloguePath'])
+    template=resolved['template']
+    identity=dict(templateId=template['templateId'],revision=template['revision'],sha256=template['source']['sha256'])
+    candidate=resolved['component']
+    categories={'eyes':'eyes','eyebrows':'eyebrows','nose':'nose','mouth':'mouth','hair':'hair'}
+    def checked(identifier,axis,bindings):
+        ref=bindings[axis]
+        if ref['componentId']!=identifier:
+            raise ValueError('Matrix identity mismatch: '+axis)
+        item=validate('component',_select(catalogue['components'],'componentId',identifier,ref['revision']))
+        if identity not in item['compatibleTemplates']:
+            raise ValueError('Matrix template mismatch')
+        if required and item['status']!='approved':
+            raise ValueError('Unapproved matrix component: '+identifier)
+        if axis in categories and item['categoryId']!=categories[axis]:
+            raise ValueError('Matrix category mismatch: '+axis)
+        if axis=='facialHair' and item['categoryId'] not in ('beard','mustache','sideburns'):
+            raise ValueError('Matrix hair category mismatch')
+        for layer in item['layers']:
+            load(layer,'RGBA',(512,512))
+        for mask in item['masks']:
+            load(mask,'L',(512,512))
+        return item
+    def pairs(refs):
+        return {(r['path'],r['sha256']) for r in refs}
+    for scenario in scenarios:
+        bindings=scenario.get('matrixResources')
+        if bindings is None:
+            if required: raise ValueError('Missing matrix resource bindings')
+            return {'resourceBindingStatus':'NOT_RUN'}
+        params=scenario.get('strategyParameters',{})
+        context=scenario['before']+scenario['after']
+        if kind=='tattoo':
+            expected={axis:scenario['variation'][axis] for axis in categories}
+            if set(bindings)!=set(expected): raise ValueError('Incomplete tattoo bindings')
+            for axis,identifier in expected.items():
+                item=checked(identifier,axis,bindings)
+                if not pairs(item['layers'])<=pairs(context):
+                    raise ValueError('Declared matrix layer not used: '+axis)
+        elif kind=='eyebrows':
+            brow,eye=scenario['matrixCase']
+            if set(bindings)!={'eyebrows','eyes'}: raise ValueError('Incomplete eyebrow bindings')
+            b=checked(brow,'eyebrows',bindings)
+            e=checked(eye,'eyes',bindings)
+            if (b['componentId'],b['revision'])!=(candidate['componentId'],candidate['revision']) or pairs(e['layers'])!=pairs([params['eyes']]):
+                raise ValueError('Eyebrow matrix inputs mismatch')
+        elif kind=='facial-hair':
+            mouth,state=scenario['matrixCase']
+            if state=='shaved':
+                raise ValueError('Shaved witness must be evaluated separately from candidate production')
+            if set(bindings)!={'mouth','facialHair'}: raise ValueError('Incomplete facial hair bindings')
+            m=checked(mouth,'mouth',bindings)
+            h=checked(state,'facialHair',bindings)
+            if (h['componentId'],h['revision'])!=(candidate['componentId'],candidate['revision']) or pairs(m['layers'])!=pairs([params['mouth']]):
+                raise ValueError('Facial hair matrix inputs mismatch')
+    return {'resourceBindingStatus':'PASS','boundCases':len(scenarios)}
