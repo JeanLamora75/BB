@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/bb20-migration.yml'
       - 'scripts/portraits/v2/migration.py'
+      - 'scripts/portraits/v2/migration_inventory.py'
       - 'scripts/portraits/v2/tests/test_migration.py'
   workflow_dispatch:
 permissions:
@@ -21,4 +22,11 @@ jobs:
       - run: python -m unittest discover -s scripts/portraits/v2/tests -p test_migration.py -v
       - name: Historical regression
         run: python -m scripts.portraits.v2.compatibility --root . --manifest scripts/portraits/production-manifests/P06-v2.json --reference _bmad-output/test-artifacts/portraits/production/runs/600555f0ac08f929fd421a801ae953b0e16b20d5/P06-v2 --output "$RUNNER_TEMP/bb20"
+      - name: Generate verified historical index
+        run: python -m scripts.portraits.v2.migration_inventory --commit "$GITHUB_SHA" --output "$RUNNER_TEMP/migration-index.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bb20-migration-index
+          path: ${{ runner.temp }}/migration-index.json
+          if-no-files-found: error
       - run: git diff --exit-code
