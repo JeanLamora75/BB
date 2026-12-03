@@ -25,7 +25,7 @@ def delta(a,b):
         d=ImageChops.lighter(d,channel)
     return d
 
-def run(root,commit,out):
+def run(root,commit,out,*,repair_candidates=False):
     out=Path(out)
     out.mkdir(parents=True,exist_ok=False)
     geometry=inventory(root,commit)
@@ -54,6 +54,7 @@ def run(root,commit,out):
     base=load(source['path'],'RGBA',(1254,1254),source['sha256']).resize(SIZE,Image.Resampling.LANCZOS)
     rows=[]
     mouthDiagnostics={}
+    repairs={}
     for mouth_id,mouth_refs in sorted(geometry['mouths'].items()):
         # Six new mouths use one explicitly fixed context, not a fictional historical face.
         f=contexts.get(mouth_id,contexts['B01'])
@@ -75,6 +76,17 @@ def run(root,commit,out):
                         resourcePaths={k:v['path'] for k,v in mouth_refs.items()},
                         resourceHashes={k:v['sha256'] for k,v in mouth_refs.items()})
         mouthDiagnostics[mouth_id]=diagnostic
+        if repair_candidates and diagnostic['nonopaqueMouthPixels']:
+            from .mouth_repair import repair
+            try:
+                fixed,count=repair(inputs['mouth'],inputs['essential'],inputs['opening'])
+                target=out/f'{mouth_id}-opacity-candidate.png'
+                fixed.save(target)
+                repairs[mouth_id]=dict(status='CANDIDATE',changedAlphaPixels=count,
+                    path=target.name,sha256=hashlib.sha256(target.read_bytes()).hexdigest())
+                args=(context,fixed,inputs['essential'],inputs['opening'])
+            except ValueError as exc:
+                repairs[mouth_id]=dict(status='BLOCKED',reason=str(exc))
         for state in ['shaved']+[f'P{i:02}' for i in range(1,14)]:
             row=dict(mouth=mouth_id,state=state,contextFace=f['id'],status='NOT_RUN',
                      artisticStatus='PENDING_HUMAN',compatibilityStatus='BLOCKED')
@@ -100,11 +112,12 @@ def run(root,commit,out):
                         color=load(v['color_mask'],'L')
                         if ImageChops.subtract(color,slots[k].getchannel('A')).getbbox():
                             raise ValueError('Color mask outside slot alpha')
-                if any(diagnostic[k] for k in ('outsideEssentialPixels','nonopaqueEssentialPixels','nonopaqueMouthPixels')):
+                if any(diagnostic[k] for k in ('outsideEssentialPixels','nonopaqueEssentialPixels','nonopaqueMouthPixels')) and repairs.get(mouth_id,{}).get('status')!='CANDIDATE':
                     row.update(status='FAIL',failureClass='MOUTH_RESOURCE_CONTRACT',
                                reason='Opening must be opaque and inside essential mask')
                     rows.append(row)
                     continue
+                row['mouthRepair']=repairs.get(mouth_id)
                 witness=compose_facial_hair(*args,{},nose,{})
                 result=compose_facial_hair(*args,slots,nose,{k:inputs['clearance'] for k in slots})
                 witness.alpha_composite(hair)
@@ -141,7 +154,7 @@ def run(root,commit,out):
     counts={status:sum(r['status']==status for r in rows) for status in ('PASS','FAIL','BLOCKED','NOT_RUN')}
     report=dict(sourceCommit=commit,scope='Exploratory V2 real PNG facial hair matrix',
                 plannedCases=140,counts=counts,compatibilityStatus='BLOCKED',
-                inputHashes=hashes,mouthDiagnostics=mouthDiagnostics,cases=rows)
+                inputHashes=hashes,mouthDiagnostics=mouthDiagnostics,mouthRepairs=repairs,cases=rows)
     (out/'matrix.json').write_text(json.dumps(report,indent=2,sort_keys=True)+'\n')
     print(json.dumps(counts,sort_keys=True))
     for mouth_id,diagnostic in mouthDiagnostics.items():
@@ -155,8 +168,9 @@ def main():
     parser.add_argument('--root',default='.')
     parser.add_argument('--commit',required=True)
     parser.add_argument('--output',required=True)
+    parser.add_argument('--repair-candidates',action='store_true')
     args=parser.parse_args()
-    report=run(args.root,args.commit,args.output)
+    report=run(args.root,args.commit,args.output,repair_candidates=args.repair_candidates)
     if report['counts']['FAIL']:
         raise SystemExit(1)
 
