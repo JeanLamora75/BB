@@ -113,6 +113,10 @@ def equipment_candidate(base,layers,support,resolved,scenario,load):
     if (variant.get('componentId'),variant.get('componentRevision'))!=(component['componentId'],component['revision']):
         raise CompositionError('Equipment variant does not match candidate')
     context=[Layer(ref['id'],ref['category'],load(ref,'RGBA',(512,512)),load(ref['support'],'L',(512,512))) for ref in scenario['before']+scenario['after']]
+    if 'teamColors' in data:
+        layers=tint_equipment_layers(layers,support,component,data['teamColors'],load)
+    elif resolved['compatibility']['requiresApprovedResources'] and set(component['colorRoles']) & {'team-primary','team-secondary'}:
+        raise CompositionError('Approved equipment requires explicit team color binding')
     candidates=[Layer(f'candidate-{i}',component['categoryId'],image,support) for i,image in enumerate(layers)]
     all_layers=context+candidates
     ids=[layer.id for layer in all_layers]
@@ -129,3 +133,33 @@ def equipment_candidate(base,layers,support,resolved,scenario,load):
     witness_active=witness_ids-set(data['helmetLayers']) if component['categoryId']=='helmet' else witness_ids & active
     witness,_=assemble(base,[layer for layer in context if layer.id in witness_active],[(a,b) for a,b in edges if a in witness_active and b in witness_active],protected)
     return witness,result
+
+def tint_equipment_layers(layers,support,component,config,load):
+    """Apply only committed, slot-specific masks; retain original alpha."""
+    from .equipment import tint_team
+    if set(config)!={'colors','slots'} or set(config['colors'])!={'team-primary','team-secondary'}:
+        raise CompositionError('Explicit team palette required')
+    if not {'team-primary','team-secondary'}<=set(component['colorRoles']):
+        raise CompositionError('Team colors not authorized')
+    declared={r['maskId']:r for r in component['masks']}
+    slots=[r['slot'] for r in component['layers']]
+    if len(slots)!=len(layers) or len(set(slots))!=len(slots) or set(config['slots'])!=set(slots):
+        raise CompositionError('Exact equipment slots required')
+    result=[]
+    used=set()
+    for slot,layer in zip(slots,layers):
+        mapping=config['slots'][slot]
+        if set(mapping)!={'team-primary','team-secondary'}:
+            raise CompositionError('Both team masks required per colored slot')
+        masks=[]
+        for role in ('team-primary','team-secondary'):
+            name=mapping[role]
+            if name=='support' or name not in declared or name in used:
+                raise CompositionError('Distinct committed team masks required')
+            used.add(name)
+            mask=load(declared[name],'L',(512,512))
+            if ImageChops.multiply(mask,support.point([255]+[0]*255)).getbbox():
+                raise CompositionError('Team mask outside support')
+            masks.append(mask)
+        result.append(tint_team(layer,*masks,config['colors']['team-primary'],config['colors']['team-secondary']))
+    return result
