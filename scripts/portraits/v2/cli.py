@@ -63,6 +63,9 @@ def produce(root, commit, manifest, catalogue_path, output):
         raise CompositionError('Incorrect scenario count')
     matrix_status = validate_production_matrix(resolved, scenarios)
     matrix_status.update(bind(root, commit, resolved, scenarios, load))
+    if matrix_status.get('coverageStatus') == 'PASS' and matrix_status.get('resourceBindingStatus') != 'PASS':
+        matrix_status['compatibilityStatus'] = 'BLOCKED'
+        matrix_status['compatibilityReason'] = 'Actual immutable resource bindings not established'
     ids = set()
     results = []
     controls = []
