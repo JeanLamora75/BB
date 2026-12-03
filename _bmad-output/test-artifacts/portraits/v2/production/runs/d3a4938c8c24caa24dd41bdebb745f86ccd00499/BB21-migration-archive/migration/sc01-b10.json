@@ -1,0 +1,158 @@
+{
+  "templates": [
+    {
+      "schemaVersion": 2,
+      "templateId": "human-male-png-v1",
+      "speciesId": "human",
+      "gender": "male",
+      "revision": 1,
+      "source": {
+        "path": "assets/portraits/species/human/male/base/human-male-base-original.png",
+        "sha256": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844",
+        "nativeWidth": 1254,
+        "nativeHeight": 1254
+      },
+      "canvas": {
+        "width": 512,
+        "height": 512
+      },
+      "anchorProfileId": "sc01-b10-anchor",
+      "maskProfileId": "sc01-b10-mask",
+      "paletteProfileId": "sc01-b10-palette",
+      "status": "candidate"
+    }
+  ],
+  "components": [
+    {
+      "schemaVersion": 2,
+      "componentId": "SC01-B10",
+      "revision": 1,
+      "categoryId": "scar",
+      "status": "candidate",
+      "compatibleTemplates": [
+        {
+          "templateId": "human-male-png-v1",
+          "revision": 1,
+          "sha256": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844"
+        }
+      ],
+      "layers": [
+        {
+          "slot": "scar",
+          "path": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC01-v1/SC01-B10-layer.png",
+          "sha256": "79eabd8fb62ae47f4e2629355b6b39127be439186e46f9add6a45a748a68d089"
+        }
+      ],
+      "masks": [
+        {
+          "maskId": "support",
+          "path": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC01-v1/SC01-B10-alpha.png",
+          "sha256": "06942c5f6d2e441931b8b5453741dea4f80ff599f1a023577e6e2e08358201ea"
+        }
+      ],
+      "colorRoles": [],
+      "compositionStrategy": "skin-overlay",
+      "validationProfile": "rgba-layer"
+    }
+  ],
+  "compatibility": [
+    {
+      "schemaVersion": 2,
+      "profileId": "sc01-b10-compat",
+      "revision": 1,
+      "categories": [
+        "scar"
+      ],
+      "templates": [
+        {
+          "templateId": "human-male-png-v1",
+          "revision": 1,
+          "sha256": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844"
+        }
+      ],
+      "scenarios": [],
+      "variationAxes": [],
+      "coverage": "targeted",
+      "exclusions": [
+        {
+          "reason": "Single historical face variant; other variants, skin residue and artistic compatibility not certified."
+        }
+      ],
+      "requiresApprovedResources": false,
+      "rules": [],
+      "expectedResults": [],
+      "evidence": [
+        {
+          "path": "_bmad-output/test-artifacts/portraits/production/SC01-v1/audit.json",
+          "sha256": "91ea36c661cf0bba588909f9a50101e9fc4a284fbd066b4433a8cd95c1eb0a18"
+        }
+      ]
+    }
+  ],
+  "anchor": [
+    {
+      "profileId": "sc01-b10-anchor",
+      "revision": 1,
+      "normalization": "resize-square-lanczos"
+    }
+  ],
+  "mask": [
+    {
+      "profileId": "sc01-b10-mask",
+      "revision": 1
+    }
+  ],
+  "palette": [
+    {
+      "profileId": "sc01-b10-palette",
+      "revision": 1
+    }
+  ],
+  "scenario": [
+    {
+      "profileId": "sc01-b10-scenario",
+      "revision": 1,
+      "requiredCount": 1,
+      "scenarios": [
+        {
+          "scenarioId": "B10",
+          "before": [
+            {
+              "path": "assets/portraits/species/human/male/parts/eyes/E06-layer.png",
+              "sha256": "9d02a90182f2afaca82bf91040c0e1240b251c2030ee122fe555ca7d6c0f9b8f"
+            },
+            {
+              "path": "assets/portraits/species/human/male/parts/eyebrows/S08-layer.png",
+              "sha256": "2076e2a38d46fb4bb4e25bb0c89b9e4c2ea937909aede6d941ad92a2cb20288f"
+            },
+            {
+              "path": "assets/portraits/species/human/male/parts/noses/N10-layer.png",
+              "sha256": "e5c06afb3e11541415214df2768446b5f30962ec4dc356f120266f7e318559a0"
+            },
+            {
+              "path": "assets/portraits/species/human/male/parts/mouths/B10-layer.png",
+              "sha256": "660a0d49f22c6c3b27153dd8ba0f816a040ab1956512c1b4af9695ecb4670aa9"
+            }
+          ],
+          "after": [
+            {
+              "path": "assets/portraits/species/human/male/parts/hair/C12-v6-layer.png",
+              "sha256": "915146c406043d1b6249b23580755d4a2bd26e5d0999c47ba305aa87455d14b5"
+            }
+          ],
+          "matrixCase": [
+            "B10"
+          ]
+        }
+      ],
+      "matrix": {
+        "profileId": "sc01-b10-targeted",
+        "revision": 1,
+        "kind": "targeted",
+        "scenarioIds": [
+          "B10"
+        ]
+      }
+    }
+  ]
+}
