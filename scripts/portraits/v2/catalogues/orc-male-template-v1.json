@@ -1,0 +1,131 @@
+{
+  "templates": [
+    {
+      "schemaVersion": 2,
+      "templateId": "orc-male-png-v1",
+      "speciesId": "orc",
+      "gender": "male",
+      "revision": 1,
+      "source": {
+        "path": "assets/portraits/species/orc/male/base/orc-male-base-original.png",
+        "sha256": "4f94b586ed1b4aeb47b08f46625adf50b676188b98d80b83cf3953ccb1751f7a",
+        "nativeWidth": 1254,
+        "nativeHeight": 1254
+      },
+      "canvas": {
+        "width": 512,
+        "height": 512
+      },
+      "anchorProfileId": "orc-male-anchor-v1",
+      "maskProfileId": "orc-male-mask-v1",
+      "paletteProfileId": "orc-male-palette-v1",
+      "status": "candidate"
+    }
+  ],
+  "components": [],
+  "compatibility": [],
+  "anchor": [
+    {
+      "profileId": "orc-male-anchor-v1",
+      "revision": 1,
+      "templateId": "orc-male-png-v1",
+      "templateRevision": 1,
+      "sourceSha256": "4f94b586ed1b4aeb47b08f46625adf50b676188b98d80b83cf3953ccb1751f7a",
+      "coordinateSpace": "png-512",
+      "normalization": "resize-square-lanczos",
+      "bounds": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "points": {
+        "skull-top": [
+          256,
+          117
+        ],
+        "hairline-center": [
+          256,
+          171
+        ],
+        "eye-image-left": [
+          222,
+          211
+        ],
+        "eye-image-right": [
+          290,
+          211
+        ],
+        "brow-inner-image-left": [
+          244,
+          196
+        ],
+        "brow-inner-image-right": [
+          268,
+          196
+        ],
+        "nose-tip": [
+          256,
+          235
+        ],
+        "mouth-center": [
+          256,
+          268
+        ],
+        "chin-center": [
+          256,
+          318
+        ],
+        "ear-image-left": [
+          177,
+          229
+        ],
+        "ear-image-right": [
+          335,
+          229
+        ],
+        "cheek-image-left": [
+          202,
+          247
+        ],
+        "cheek-image-right": [
+          310,
+          247
+        ],
+        "neck-image-left": [
+          181,
+          311
+        ],
+        "neck-image-right": [
+          331,
+          311
+        ],
+        "chest-center": [
+          256,
+          405
+        ],
+        "tusk-root-image-left": [
+          222,
+          275
+        ],
+        "tusk-root-image-right": [
+          290,
+          275
+        ]
+      }
+    }
+  ],
+  "mask": [
+    {
+      "profileId": "orc-male-mask-v1",
+      "revision": 1
+    }
+  ],
+  "palette": [
+    {
+      "profileId": "orc-male-palette-v1",
+      "revision": 1
+    }
+  ],
+  "scenario": []
+}
