@@ -33,3 +33,6 @@ Branche dérivée du commit 2ea2f0ce25e728b4358e6f12a7e3a032c5b0a6da, sans color
 
 ## Filtre artistique contextuel
 Le registre pilosité/cicatrices du 4 décembre fixe les définitions et empreintes des ressources qualifiées. Le filtre des deux onglets reconnaît désormais ces 13 modèles et 48 variantes uniquement si les octets et les définitions correspondent. Les nouvelles ressources non approuvées restent exclues. Une validation artistique ne garantit pas la compatibilité de toutes les combinaisons. Cette évolution ne concerne pas les carnations.
+
+## Correction chromatique validée — 4 décembre 2026
+Le Portrait Lab utilise désormais le moteur candidat isolé `lab-hair-three-stop-v2` pour cheveux, sourcils et pilosité. Les 12 palettes existantes sont appliquées avec trois nuances (ombre, base, reflet), normalisation de la luminosité source et conservation de l'alpha et du support chromatique. `palette.py` et les assets originaux restent inchangés. Le porteur du projet valide les 432 rendus réels (156 cheveux, 120 sourcils, 156 pilosité), sans remarque. Voir le [registre de validation chromatique](portraits/chromatic/20261204/inventory.json) et la CI 47331347157. La qualification est ciblée, non exhaustive ; le poivre et sel reste une approximation tonale. Le chantier carnation demeure reporté et à reprendre de zéro.

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "decision": "validated_by_user",
+  "date": "2026-12-04",
+  "scope": "432 native Pillow renders of hair, eyebrows and facial hair, twelve palettes per model",
+  "remarks": "Aucune",
+  "algorithm": "lab-hair-three-stop-v2",
+  "qualifiedCommit": "63bc9997ba750a285072d4b5dcbd3ab0718cafb7",
+  "runId": 47331347157,
+  "artifactId": 15838558898,
+  "archiveSha256": "8fd8732aea66ed72a88ed98f5d3f728232effba0a040464f859045bd6695dbfd",
+  "counts": {
+    "hair": 156,
+    "eyebrows": 120,
+    "pilosity": 156,
+    "total": 432,
+    "models": 36,
+    "palettes": 12
+  },
+  "qualification": {
+    "v2Tests": 279,
+    "contrastFailures": 0,
+    "individualPngSha256Verified": 432
+  },
+  "skin": "original",
+  "limitations": [
+    "Targeted independent-color matrix; not exhaustive combinations",
+    "Salt-and-pepper palette is a tonal approximation, not strand-by-strand mixing",
+    "Windows browser interactive test not certified"
+  ],
+  "excluded": "Skin recoloring; separate historical branch retained"
+}
