@@ -1,5 +1,9 @@
 name: BB CLEAN-06 nominal publication and resume
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/portraits/v2/certification/bb8-clean-request.json'
   workflow_dispatch:
     inputs:
       source_commit:
@@ -39,22 +43,7 @@ jobs:
           HEAD_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          if [ "$EVENT" = workflow_dispatch ]; then
-            printf 'enabled=true\nsource=%s\nmanifest=%s\ncatalogue=%s\n' "$SOURCE" "$MANIFEST" "$CATALOGUE" >> "$GITHUB_OUTPUT"
-          elif git diff --name-only "$BEFORE" "$HEAD_SHA" | grep -Fxq 'scripts/portraits/v2/certification/bb8-clean-request.json' && [ -f scripts/portraits/v2/certification/bb8-clean-request.json ]; then
-            python - <<'PY'
-          import json,os,re
-          from pathlib import Path
-          r=json.loads(Path('scripts/portraits/v2/certification/bb8-clean-request.json').read_text())
-          assert set(r)=={'manifest','catalogue'}
-          for v in r.values():
-              assert re.fullmatch(r'scripts/portraits/v2/(manifests|catalogues)/[a-z0-9-]+\.json',v)
-          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
-              f.write('enabled=true\nsource='+os.environ['HEAD_SHA']+'\nmanifest='+r['manifest']+'\ncatalogue='+r['catalogue']+'\n')
-          PY
-          else
-            echo enabled=false >> "$GITHUB_OUTPUT"
-          fi
+          python -m scripts.portraits.ci_request
   acceptance:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -66,6 +55,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt
+      - run: python -m unittest discover -s scripts/portraits/v2/tests -p test_orchestration_request.py -v
       - run: python -m unittest discover -s scripts/portraits/v2/tests -p test_ci_selection.py -v
       - run: python -m unittest discover -s scripts/portraits/v2/tests -p test_cli.py -v
   produce:
@@ -167,6 +157,8 @@ jobs:
           for name, digest in audit['outputHashes'].items():
               if pathlib.PurePosixPath(name).name != name or hashlib.sha256((incoming/name).read_bytes()).hexdigest() != digest:
                   raise ValueError('Invalid evidence')
+          from scripts.portraits.ci_request import ensure_new
+          ensure_new('.', production)
           dest = pathlib.Path('_bmad-output/test-artifacts/portraits/v2/production/runs') / source / production
           shutil.copytree(incoming, dest)
           hashes = {p.relative_to(dest).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in dest.rglob('*') if p.is_file()}
