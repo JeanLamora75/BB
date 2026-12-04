@@ -56,3 +56,30 @@ class PortraitLabTests(unittest.TestCase):
         entries = {"mouths": {"B07-v2": Path("a"), "B07-v10": Path("b")}}
         verified = {("mouths", k) for k in entries["mouths"]}
         self.assertEqual(list(preferred(entries, verified)["mouths"]), ["B07-v10"])
+
+    def test_owner_confirmed_inventory(self):
+        verified = approvals(ROOT, self.entries)
+        pool = preferred(self.entries, verified, True)
+        for slot, count in {"eyes": 11, "eyebrows": 10, "noses": 10, "mouths": 10, "hair": 13}.items():
+            self.assertEqual(len([key for key in pool[slot] if key]), count)
+        self.assertIn("B07-v3", pool["mouths"])
+        self.assertNotIn("B07-v2", pool["mouths"])
+        self.assertEqual(len(batch(pool, 50, seed=5)), 50)
+
+    def test_owner_approval_is_bound_to_bytes(self):
+        import json
+        from scripts.portraits.v2.lab_catalog import git_blob_digest
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            asset = root / "B01-layer.png"
+            asset.write_bytes(b"original")
+            folder = root / "docs/portraits/facial/confirmed"
+            folder.mkdir(parents=True)
+            data = {"type": "owner_confirmed_artistic_inventory", "items": [
+                {"id": "B01", "slot": "mouths", "artistic": "validated_by_user",
+                 "layer": asset.name, "git_blob_sha": git_blob_digest(asset)}]}
+            (folder / "inventory.json").write_text(json.dumps(data), encoding="utf-8")
+            entries = {"mouths": {"B01": asset}}
+            self.assertEqual(approvals(root, entries), {("mouths", "B01")})
+            asset.write_bytes(b"modified")
+            self.assertEqual(approvals(root, entries), set())

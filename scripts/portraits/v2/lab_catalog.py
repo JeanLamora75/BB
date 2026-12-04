@@ -38,8 +38,12 @@ def discover(assets):
         result[slot] = entries
     return result
 
+def git_blob_digest(path):
+    data = path.read_bytes()
+    return hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
+
 def approvals(root, entries):
-    """Read the two documented inventory formats; require exact layer and hash."""
+    """Read documented inventories; require exact layer and SHA-256 or Git blob identity."""
     approved = set()
     index = {p.relative_to(root).as_posix(): (slot, key, p)
              for slot, options in entries.items() for key, p in options.items() if p is not None}
@@ -59,6 +63,12 @@ def approvals(root, entries):
         for item in data.get("items", []):
             if item.get("artistic") == "validated_by_user":
                 records.append((item.get("layer"), item.get("sha256_layer")))
+                if data.get("type") == "owner_confirmed_artistic_inventory":
+                    layer, expected = item.get("layer"), item.get("git_blob_sha")
+                    if layer in index and isinstance(expected, str) and re.fullmatch(r"[0-9a-f]{40}", expected):
+                        slot, key, asset = index[layer]
+                        if item.get("slot") == slot and item.get("id") == key and git_blob_digest(asset) == expected:
+                            approved.add((slot, key))
         for layer, expected in records:
             if layer in index and expected:
                 slot, key, asset = index[layer]

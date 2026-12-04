@@ -1,0 +1,549 @@
+{
+  "schemaVersion": 1,
+  "type": "owner_confirmed_artistic_inventory",
+  "sourceCommit": "437a694e44802721c60cb392e126f7f965b3df03",
+  "validatedOn": "2026-12-04",
+  "decision": "Confirmation explicite du porteur du projet : les cinq familles ont été validées artistiquement ; enregistrement des dernières révisions disponibles sur main à sa demande. Pas de nouvelle validation visuelle ni homologation technique.",
+  "items": [
+    {
+      "id": "S01",
+      "slot": "eyebrows",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/eyebrows/S01-layer.png",
+      "git_blob_sha": "6fa94fa511c945cecdbe21c828996aeeed6792cd",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "S02",
+      "slot": "eyebrows",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/eyebrows/S02-layer.png",
+      "git_blob_sha": "31dc0684c2ee6f93b1751ab7a21513a9226dda15",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "S03",
+      "slot": "eyebrows",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/eyebrows/S03-layer.png",
+      "git_blob_sha": "632db0356486ca449c83ec98db2c3e69f97447f1",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "S04",
+      "slot": "eyebrows",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/eyebrows/S04-layer.png",
+      "git_blob_sha": "8a44cea619e6a6791b3edd5e385d8dd2e21f0c72",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "S05",
+      "slot": "eyebrows",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/eyebrows/S05-layer.png",
+      "git_blob_sha": "0d30cf5c66e9a698eae43b6e0f3b29ff17394ca2",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "S06",
+      "slot": "eyebrows",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/eyebrows/S06-layer.png",
+      "git_blob_sha": "0513ad074e97c6b763db85ca67eea2d12c87cf0d",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "S07",
+      "slot": "eyebrows",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/eyebrows/S07-layer.png",
+      "git_blob_sha": "710b41d412adbb7604a69d33c9b3fe76dc9b1ad1",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "S08",
+      "slot": "eyebrows",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/eyebrows/S08-layer.png",
+      "git_blob_sha": "f501a4649aa3cf47a74c0e24eddc6a69c6595e76",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "S09",
+      "slot": "eyebrows",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/eyebrows/S09-layer.png",
+      "git_blob_sha": "74cc2e901aa2fe3290ef6245711dca71c0b3b686",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "S10",
+      "slot": "eyebrows",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/eyebrows/S10-layer.png",
+      "git_blob_sha": "1fc87624ec64cce1a19abc27028097c6b1d6d04a",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "E01",
+      "slot": "eyes",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/eyes/E01-layer.png",
+      "git_blob_sha": "427b0b9b19411480f6cbdc4dfc45ffdc7d6b2cfc",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "E02",
+      "slot": "eyes",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/eyes/E02-layer.png",
+      "git_blob_sha": "e7c7da4f4870ff8af55e4188dc5f24de3765178d",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "E03",
+      "slot": "eyes",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/eyes/E03-layer.png",
+      "git_blob_sha": "c8ecd602804071048f3a7c96be1dc80f500ce281",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "E04",
+      "slot": "eyes",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/eyes/E04-layer.png",
+      "git_blob_sha": "60ddb495c5a858418b8a7499e96172b3059c4968",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "E05",
+      "slot": "eyes",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/eyes/E05-layer.png",
+      "git_blob_sha": "4512fe99b3da90f5a74770b8b89357e57f673c63",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "E06",
+      "slot": "eyes",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/eyes/E06-layer.png",
+      "git_blob_sha": "c5578b652a257fb4448e6a3348e0bff6111ab7ca",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "E07",
+      "slot": "eyes",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/eyes/E07-layer.png",
+      "git_blob_sha": "a0800f91dbf2d3668794f1b3298917c448f7c7dc",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "E08",
+      "slot": "eyes",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/eyes/E08-layer.png",
+      "git_blob_sha": "68805e8de985c96e43ee9c916428ad7c786d345d",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "E09",
+      "slot": "eyes",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/eyes/E09-layer.png",
+      "git_blob_sha": "baa6f9c8d6ff5af93b29b3c8011dc87cb6fd891c",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "E10",
+      "slot": "eyes",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/eyes/E10-layer.png",
+      "git_blob_sha": "6591e0eab78e5e29f6fd6b943ece3c89c6a5dae7",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "E11",
+      "slot": "eyes",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/eyes/E11-layer.png",
+      "git_blob_sha": "b0434026c271eb9b6339a3f1712ffabb04d4dee4",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "C01",
+      "slot": "hair",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/hair/C01-layer.png",
+      "git_blob_sha": "13521b8fad8db42a0d6deeb044310d586185370b",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "C02",
+      "slot": "hair",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/hair/C02-layer.png",
+      "git_blob_sha": "8b40f6e3a7f09855ce08d7c5ec605d335fb9f0cf",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "C03",
+      "slot": "hair",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/hair/C03-layer.png",
+      "git_blob_sha": "4cdec99ee01bcd0ccab17400d4b22871945712a7",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "C04",
+      "slot": "hair",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/hair/C04-layer.png",
+      "git_blob_sha": "55c596c53c873eded3637eb9482f24b1fae37016",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "C05",
+      "slot": "hair",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/hair/C05-layer.png",
+      "git_blob_sha": "6d6af7b8e926b768bb39c156d0011230fa3153a4",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "C06-v2",
+      "slot": "hair",
+      "version": 2,
+      "layer": "assets/portraits/species/human/male/parts/hair/C06-v2-layer.png",
+      "git_blob_sha": "d2000e33ded7c87029600e9d915bf09adc26f468",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "C07-v4",
+      "slot": "hair",
+      "version": 4,
+      "layer": "assets/portraits/species/human/male/parts/hair/C07-v4-layer.png",
+      "git_blob_sha": "0d3e1a63592a6fe05148eda4652e1b1b5f647674",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "C08-v8",
+      "slot": "hair",
+      "version": 8,
+      "layer": "assets/portraits/species/human/male/parts/hair/C08-v8-layer.png",
+      "git_blob_sha": "6f44a443590e78314d602158078b0c4f507b9f6e",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "C09",
+      "slot": "hair",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/hair/C09-layer.png",
+      "git_blob_sha": "30fde33e05faa246d8e2f03e4139fabfb43bc66c",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "C10-v2",
+      "slot": "hair",
+      "version": 2,
+      "layer": "assets/portraits/species/human/male/parts/hair/C10-v2-layer.png",
+      "git_blob_sha": "1b5800780b8eb34d6dd12b1464031b1ddfd2b0ab",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "C11",
+      "slot": "hair",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/hair/C11-layer.png",
+      "git_blob_sha": "4a4bc0b1286e8102d5c98b585492983717e5fc5f",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "C12-v6",
+      "slot": "hair",
+      "version": 6,
+      "layer": "assets/portraits/species/human/male/parts/hair/C12-v6-layer.png",
+      "git_blob_sha": "cb67f7a51ae294527e827c8eee9e0deffa7382e3",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "C13",
+      "slot": "hair",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/hair/C13-layer.png",
+      "git_blob_sha": "2bbb0e7043518d1fe6996df9617085c7a7a7537e",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "B01",
+      "slot": "mouths",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/mouths/B01-layer.png",
+      "git_blob_sha": "e4f7cf09e7fbadb6341556abbf98acd4666a017e",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "B02",
+      "slot": "mouths",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/mouths/B02-layer.png",
+      "git_blob_sha": "65daf36f07dfaf830ccec1cf6a44ee5c86c13e9e",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "B03",
+      "slot": "mouths",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/mouths/B03-layer.png",
+      "git_blob_sha": "b60e95e59f5c10c1ddd89c179e77cd43370d65cc",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "B04",
+      "slot": "mouths",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/mouths/B04-layer.png",
+      "git_blob_sha": "015b4616c698fea5c9883c4fae0f1e03691caa6f",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "B05",
+      "slot": "mouths",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/mouths/B05-layer.png",
+      "git_blob_sha": "7b62a908ab3a7d8a00040f76384ee863e1448659",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "B06",
+      "slot": "mouths",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/mouths/B06-layer.png",
+      "git_blob_sha": "aca45ec2c19b5971e98862551f778e0e87740eef",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "B07-v3",
+      "slot": "mouths",
+      "version": 3,
+      "layer": "assets/portraits/species/human/male/parts/mouths/candidates/corrections/B07-v3-layer.png",
+      "git_blob_sha": "530644ccc93c05deab656b426b82f88340862e67",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "B08",
+      "slot": "mouths",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/mouths/B08-layer.png",
+      "git_blob_sha": "6e7000aa89de0a331a5e5f26bfd71dfed6e11843",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "B09",
+      "slot": "mouths",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/mouths/B09-layer.png",
+      "git_blob_sha": "bfdf7c088c69eab6a02b1fefd14e98da597ef5ea",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "B10",
+      "slot": "mouths",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/mouths/B10-layer.png",
+      "git_blob_sha": "13c95e0bc705cd471f0abacb2dff630e1a900749",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "N01",
+      "slot": "noses",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/noses/N01-layer.png",
+      "git_blob_sha": "44f59c35be4f061f7c30317ff7d7d6276191e2d4",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "N02",
+      "slot": "noses",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/noses/N02-layer.png",
+      "git_blob_sha": "baf3a5a67f7128d538c390b168d3f62c51814a18",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "N03",
+      "slot": "noses",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/noses/N03-layer.png",
+      "git_blob_sha": "28984f7c6dfedbd4a753b85a58cef182e33be0b7",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "N04",
+      "slot": "noses",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/noses/N04-layer.png",
+      "git_blob_sha": "83d97ced5302bf71ec021df5a17e928030fd81bf",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "N05",
+      "slot": "noses",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/noses/N05-layer.png",
+      "git_blob_sha": "c7443bf29e6aa8abdb834aabba3b0d2b9b91040e",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "N06",
+      "slot": "noses",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/noses/N06-layer.png",
+      "git_blob_sha": "6bc9e74fa5823b6deaffc68fba6f9a6dcdc33d6e",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "N07",
+      "slot": "noses",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/noses/N07-layer.png",
+      "git_blob_sha": "eb42c21e4e4e20bad42775b51d0316d760645444",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "N08",
+      "slot": "noses",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/noses/N08-layer.png",
+      "git_blob_sha": "0a04d92fc0805e79e6c7551df8802b5490889d94",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "N09",
+      "slot": "noses",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/noses/N09-layer.png",
+      "git_blob_sha": "7ccdae65573ccc3e66c129545cc6a2727b2876a2",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    },
+    {
+      "id": "N10",
+      "slot": "noses",
+      "version": 1,
+      "layer": "assets/portraits/species/human/male/parts/noses/N10-layer.png",
+      "git_blob_sha": "897633c78d248a7b1167a4171d5ffb6449466c39",
+      "artistic": "validated_by_user",
+      "technical": "not_certified",
+      "compatibility": "not_certified"
+    }
+  ]
+}
