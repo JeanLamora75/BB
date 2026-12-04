@@ -17,3 +17,10 @@ Le résolveur exige un PNG RGBA aux dimensions natives déclarées et une emprei
 ## Correction du format source
 
 CI initiales 47340935455 et 47340942465 : échec du contrôle RGBA ; intégrité, contrat et ancrages réussis. Original RGB conservé sans modification. Copie de production : `assets/portraits/species/orc/male/base/orc-male-base-rgba-v1.png` ; SHA-256 `e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed`. Conversion Pillow 11.3.0 RGB vers RGBA, alpha 255, identité de tous les pixels RGB vérifiée, dimensions 1254 × 1254 inchangées. Le catalogue et le profil anatomique sont reliés à cette copie, sans changement des 18 coordonnées validées. Qualification finale conditionnée aux tests CI.
+
+## Clôture de la qualification du gabarit seul — 4 décembre 2026
+
+- Commit corrigé et testé avant push : `7e29571c26db271fc60667cb5f7776665679e33e`.
+- CI [47341268802](https://github.com/JeanLamora75/BB/actions/runs/47341268802) : success ; 4/4 tests (contrat, intégrité, RGBA, ancrages), identité pixel et push réussis. Vérification distante : original blob `ca52a96893d82a8dc300101753117f5b2b4b1405`, dérivé blob `a94f9058cf995e62d272ea4a380c437948ddcbac` (2387831 octets), catalogue et ancrages liés au SHA-256 du dérivé.
+- CI 47341268653 : failure sur le commit antérieur à la correction ; CI PR 47341324980 : action_required sur le commit corrigé, pas de succès indépendant déclaré. Qualification du gabarit seul acquise via le job de correction ; contrôle PR indépendant restant avant fusion.
+- Aucun composant ni compatibilité homologué ; statut catalogue candidate conservé. Aucune fusion ni modification Jira. Autorisation explicite requise avant fusion.
