@@ -1,7 +1,7 @@
-name: Portrait Lab contextual resources qualification
+name: Portrait Lab pilosity and scars qualification
 on:
   push:
-    branches: [feat/portrait-lab-contextual-assets]
+    branches: [feat/portrait-lab-contextual-assets, feat/portrait-lab-pilosity-scars]
 permissions:
   contents: read
 jobs:
@@ -21,3 +21,10 @@ jobs:
       - run: |
           python -c "from pathlib import Path; s=Path('tools/portrait-lab/index.html').read_text(); Path('/tmp/lab.js').write_text(s.split('<script>')[1].split('</script>')[0])"
           node --check /tmp/lab.js
+      - name: Real pilosity and scar matrix on original skin
+        run: python -m scripts.portraits.v2.lab_pilosity_matrix --output "$RUNNER_TEMP/pilosity-evidence"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portrait-lab-pilosity-scars
+          path: ${{ runner.temp }}/pilosity-evidence/
+          if-no-files-found: error
