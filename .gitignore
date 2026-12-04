@@ -15,3 +15,5 @@ __pycache__/
 *.py[cod]
 .venv/
 .bb-build-*/
+.bb-portrait-runtime/
+.venv-portrait-lab/
