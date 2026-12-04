@@ -10,7 +10,7 @@ from urllib.parse import parse_qs, urlsplit
 from PIL import Image, ImageChops
 from .compositor import compose
 from .palette import recolor
-from .lab_context import inventory, pilosity_layers, safe_pilosity, scar_options, apply_scar
+from .lab_context import inventory, render_pilosity, scar_options, apply_scar
 from .lab_catalog import discover, approvals, preferred, identity
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -67,9 +67,8 @@ def render(selection, entries, base_path=BASE):
             mouth_path = entries["mouths"][selection["mouths"]]
             nose_path = ASSETS / "masks/noses/candidates/lot1-v3" / (selection["noses"] + "-protection.png")
             rgb = hair_palettes()[beard_color][1] if beard_color else None
-            layers = pilosity_layers(ROOT, pilosity, mouth_path, rgb)
             with Image.open(mouth_path) as mouth, Image.open(nose_path) as nose:
-                result = safe_pilosity(result, mouth, nose, layers)
+                result = render_pilosity(ROOT, result, pilosity, mouth_path, mouth, nose, rgb)
         key = selection[slot]
         if key not in entries[slot]:
             raise ValueError(f"Asset inconnu : {slot}")

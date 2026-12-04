@@ -24,3 +24,6 @@ Les 13 modèles P01–P13 et les 48 variantes des 12 cicatrices sont accessibles
 
 ## Livraison indépendante pilosité et cicatrices
 Branche dérivée du commit 2ea2f0ce25e728b4358e6f12a7e3a032c5b0a6da, sans coloration de peau. La branche de carnation reste préservée. Qualification ciblée : 130 associations pilosité/bouche, 156 associations pilosité/couleur, 48 variantes de cicatrices, 24 configurations aléatoires synchronisées ou indépendantes, contrôle HTTP et empreintes des PNG. La revue visuelle reste nécessaire ; aucune homologation exhaustive des autres axes ni test navigateur Windows implicite.
+
+### Diagnostic CI 47323045941
+357/358 rendus réussis ; P06-v2/B04/N02 entièrement occulté par protection conservatrice. Correction candidate : essayer les donneurs P06-v2 existants à empreintes vérifiées, dans un ordre déterministe, uniquement pour B04 si le donneur initial est invisible. Protection intégrale bouche et nez inchangée ; aucun donneur invisible accepté. Ce repli reste exploratoire et doit être validé visuellement. Les 12 couleurs et l'original sont testés pour la paire bloquée.

@@ -67,3 +67,28 @@ def scar_options(root):
 def apply_scar(root, base, key):
     layer, mask = load_pair(root, scar_options(root)[key])
     return compose(base, [layer], mask, "skin-overlay")[1]
+
+def render_pilosity(root, base, model, mouth_path, mouth, nose_mask, rgb=None):
+    """Use a visible, byte-bound alternate donor only for the documented blocked pair.
+    No protection is weakened and no original resource is edited.
+    """
+    layers = pilosity_layers(root, model, mouth_path, rgb)
+    try:
+        return safe_pilosity(base, mouth, nose_mask, layers)
+    except ValueError as exc:
+        if str(exc) != "Derived slot entirely invisible" or model != "P06-v2" or mouth_path.name != "B04-layer.png":
+            raise
+    spec = inventory(root)["pilosity"][model]["faces"]
+    for donor in sorted(spec):
+        if donor.endswith("/B01-layer.png"):
+            continue
+        alternate = []
+        for ref in spec[donor]:
+            layer, mask = load_pair(root, ref)
+            alternate.append(colored_pilosity(layer, mask, rgb) if rgb is not None else layer)
+        try:
+            return safe_pilosity(base, mouth, nose_mask, alternate)
+        except ValueError as exc:
+            if str(exc) != "Derived slot entirely invisible":
+                raise
+    raise ValueError("P06-v2/B04: no visible protected donor; artistic adaptation required")

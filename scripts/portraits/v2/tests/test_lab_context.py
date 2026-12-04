@@ -43,3 +43,16 @@ class LabContextTests(unittest.TestCase):
         for scar in scar_options(ROOT):
             with self.subTest(scar=scar):
                 self.assertEqual(render(dict(choice,scar=scar),entries).size,(512,512))
+
+    def test_p06_b04_alternate_preserves_protection(self):
+        entries = catalog()
+        choice = dict(eyes="E02",eyebrows="S02",noses="N02",mouths="B04",tattoo="",hair="")
+        base = render(choice,entries)
+        with Image.open(entries["mouths"]["B04"]) as mouth, Image.open(ASSETS/"masks/noses/candidates/lot1-v3/N02-protection.png") as nose:
+            protected=ImageChops.lighter(mouth.getchannel("A"),nose).point([0]+[255]*255)
+            for color in ("", *hair_palettes()):
+                with self.subTest(color=color):
+                    result=render(dict(choice,pilosity="P06-v2",beard_color=color),entries)
+                    self.assertNotEqual(base.tobytes(),result.tobytes())
+                    for diff in ImageChops.difference(base,result).split():
+                        self.assertFalse(ImageChops.multiply(diff,protected).getbbox())
