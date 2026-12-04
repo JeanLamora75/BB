@@ -10,7 +10,7 @@ from urllib.parse import parse_qs, urlsplit
 from PIL import Image, ImageChops
 from .compositor import compose
 from .palette import recolor
-from .lab_context import inventory, render_pilosity, scar_options, apply_scar
+from .lab_context import inventory, render_pilosity, scar_options, apply_scar, approved_context
 from .lab_catalog import discover, approvals, preferred, identity
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -142,7 +142,7 @@ def handler(entries=None):
                     self.json([{"key": k, "label": SLOTS[k], "options": list(v), "preferred": list(defaults[k]),
                                 "validated": [key for key in v if (k, key) in approved]} for k, v in active.items()])
                 elif url.path == "/api/context" and not params:
-                    self.json({"pilosity": list(inventory(ROOT)["pilosity"]), "scars": list(scar_options(ROOT))})
+                    self.json({"pilosity": list(inventory(ROOT)["pilosity"]), "scars": list(scar_options(ROOT)), "validated": approved_context(ROOT)})
                 elif url.path == "/api/colors" and not params:
                     self.json([{"id": k, "label": v[0], "rgb": v[1]} for k,v in hair_palettes().items()])
                 elif url.path == "/api/random" and "count" in params and set(params) <= {"count", "validated", "colors", "sync", "pilosity", "scars"}:
@@ -155,15 +155,14 @@ def handler(entries=None):
                         for row in rows:
                             row["hair_color"] = random.choice(colors)
                             row["brow_color"] = row["hair_color"] if params.get("sync") == "1" else random.choice(colors)
-                    # Contextual variants are exploratory even when the source model was artistically validated.
-                    if params.get("validated") != "1":
-                        for row in rows:
-                            if params.get("pilosity") == "1":
-                                row["pilosity"] = random.choice(["", *inventory(ROOT)["pilosity"]])
-                                row["beard_color"] = (row.get("hair_color", "") if params.get("sync") == "1"
-                                                      else random.choice(list(hair_palettes()))) if params.get("colors") == "1" else ""
-                            if params.get("scars") == "1":
-                                row["scar"] = random.choice(["", *scar_options(ROOT)])
+                    contextual = approved_context(ROOT) if params.get("validated") == "1" else {"pilosity": list(inventory(ROOT)["pilosity"]), "scars": list(scar_options(ROOT))}
+                    for row in rows:
+                        if params.get("pilosity") == "1":
+                            row["pilosity"] = random.choice(["", *contextual["pilosity"]])
+                            row["beard_color"] = (row.get("hair_color", "") if params.get("sync") == "1"
+                                                  else random.choice(list(hair_palettes()))) if params.get("colors") == "1" else ""
+                        if params.get("scars") == "1":
+                            row["scar"] = random.choice(["", *contextual["scars"]])
                     self.json(rows)
                 elif url.path == "/api/render":
                     image = render(params, active)

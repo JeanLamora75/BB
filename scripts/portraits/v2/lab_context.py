@@ -92,3 +92,35 @@ def render_pilosity(root, base, model, mouth_path, mouth, nose_mask, rgb=None):
             if str(exc) != "Derived slot entirely invisible":
                 raise
     raise ValueError("P06-v2/B04: no visible protected donor; artistic adaptation required")
+
+def approved_context(root):
+    """Recognize only the exact owner-approved model definitions and resource bytes."""
+    path = root / "docs/portraits/pilosity-scars/20261204/inventory.json"
+    result = {"pilosity": [], "scars": []}
+    try:
+        record = json.loads(path.read_text(encoding="utf-8"))
+        if record.get("decision") != "validated_by_user" or record.get("skin") != "original":
+            return result
+        approved = record["approvedResources"]
+        active = inventory(root)
+    except (OSError, ValueError, KeyError, TypeError):
+        return result
+    def valid(refs):
+        try:
+            return all(git_blob_digest(root / ref[field]) == ref[field+"Blob"]
+                       for ref in refs for field in ("layer","mask"))
+        except (OSError, KeyError, TypeError):
+            return False
+    for model, spec in active["pilosity"].items():
+        if approved["pilosity"].get(model) != spec:
+            continue
+        groups = [spec["common"]] if "common" in spec else spec["faces"].values()
+        if all(valid(group) for group in groups):
+            result["pilosity"].append(model)
+    options = scar_options(root)
+    for model, refs in active["scars"].items():
+        old = approved["scars"].get(model, [])
+        for key, ref in options.items():
+            if ref in refs and ref in old and valid([ref]):
+                result["scars"].append(key)
+    return result

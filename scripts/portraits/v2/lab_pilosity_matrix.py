@@ -80,7 +80,11 @@ def run(output):
                     continue
                 case(choice,kind)
         strict=json.loads(request("/api/random?count=3&validated=1&pilosity=1&scars=1"))
-        assert all("pilosity" not in x and "scar" not in x for x in strict)
+        assert len(ctx["validated"]["pilosity"])==13 and len(ctx["validated"]["scars"])==48
+        assert all(x["pilosity"] in ["",*ctx["validated"]["pilosity"]] and x["scar"] in ["",*ctx["validated"]["scars"]] for x in strict)
+        for choice in strict:
+            with Image.open(io.BytesIO(request("/api/render?"+urlencode(choice)))) as im:
+                assert im.size==(512,512)
     finally:
         server.shutdown();worker.join();server.server_close()
     # Compare RGB explicitly: RGBA getbbox can hide RGB-only differences.

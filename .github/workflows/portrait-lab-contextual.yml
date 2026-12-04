@@ -1,7 +1,7 @@
 name: Portrait Lab pilosity and scars qualification
 on:
   push:
-    branches: [feat/portrait-lab-contextual-assets, feat/portrait-lab-pilosity-scars]
+    branches: [feat/portrait-lab-contextual-assets, feat/portrait-lab-pilosity-scars, fix/portrait-lab-artistic-context]
 permissions:
   contents: read
 jobs:
