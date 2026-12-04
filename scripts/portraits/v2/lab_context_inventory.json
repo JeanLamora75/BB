@@ -1,0 +1,711 @@
+{
+  "sourceCommit": "5a020dff7531d325b0b08515593f1871c1715ae2",
+  "artisticStatus": "historically_validated_models_not_new_combinations",
+  "pilosity": {
+    "P01-v2": {
+      "common": [
+        {
+          "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/corrections/P01-v2-layer.png",
+          "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/corrections/P01-v2-color-mask.png",
+          "layerBlob": "ba1f709f771aa1e0d27116e28a38933268cadff4",
+          "maskBlob": "fff12e97470f1543bccc777be849d9ac6981bc19"
+        }
+      ]
+    },
+    "P02": {
+      "common": [
+        {
+          "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P02/P02-layer.png",
+          "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P02/P02-color-mask.png",
+          "layerBlob": "a8b2923d0189769ddbd3ea2c4a89bde19603f3f6",
+          "maskBlob": "960b2ab1ddae2375b3fa1801c2d286c7b136d642"
+        }
+      ]
+    },
+    "P03-v2": {
+      "common": [
+        {
+          "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P03-v2/P03-v2-layer.png",
+          "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P03-v2/P03-v2-color-mask.png",
+          "layerBlob": "3ecb4bf18b7674221fd1b28760647cf443cd17cb",
+          "maskBlob": "07d13f7fa0b47e003ce5216d38f0be377d12da6f"
+        }
+      ]
+    },
+    "P04": {
+      "common": [
+        {
+          "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P04/P04-layer.png",
+          "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P04/P04-color-mask.png",
+          "layerBlob": "214b762dad66b2fa1c2af5f9ee46afa316bee23e",
+          "maskBlob": "a0f09b31e3eb9e95d246ca2ab38e2242f3f70b05"
+        }
+      ]
+    },
+    "P05": {
+      "common": [
+        {
+          "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P05/P05-layer.png",
+          "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P05/P05-color-mask.png",
+          "layerBlob": "3f84df141818ea09c6d5abafaf93d139f4b70a21",
+          "maskBlob": "557ed5d6ecb06f0eefdc3fe347e31caa84187b46"
+        }
+      ]
+    },
+    "P06-v2": {
+      "faces": {
+        "assets/portraits/species/human/male/parts/mouths/B01-layer.png": [
+          {
+            "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P06-v2/P06-B01-layer.png",
+            "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P06-v2/P06-B01-color-mask.png",
+            "layerBlob": "91ad6802ddcbd0c36cd18698b5e4eacb52ee5eb0",
+            "maskBlob": "bf14b86dd786e4e7bdde2ea58c9e83bf6e0a2e31"
+          }
+        ],
+        "assets/portraits/species/human/male/parts/mouths/B03-layer.png": [
+          {
+            "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P06-v2/P06-B03-layer.png",
+            "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P06-v2/P06-B03-color-mask.png",
+            "layerBlob": "56c1bbba5139295d4a5e110537b48c97fff67274",
+            "maskBlob": "e2b530d1cc518b9a809b2128a640e54fc1b9f024"
+          }
+        ],
+        "assets/portraits/species/human/male/parts/mouths/candidates/corrections/B07-v2-layer.png": [
+          {
+            "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P06-v2/P06-B07-layer.png",
+            "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P06-v2/P06-B07-color-mask.png",
+            "layerBlob": "6995b8b6cee86fe264bdd97b676fd6c99f4ff8e5",
+            "maskBlob": "3d9ee8c83d991fd603ef7cb585439f8f61338dba"
+          }
+        ],
+        "assets/portraits/species/human/male/parts/mouths/B10-layer.png": [
+          {
+            "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P06-v2/P06-B10-layer.png",
+            "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P06-v2/P06-B10-color-mask.png",
+            "layerBlob": "82a5191045838db42b3939668868479264a54d94",
+            "maskBlob": "4010bd4ddca4d412610eca52324b2f095ca4e2cd"
+          }
+        ]
+      }
+    },
+    "P07-v2": {
+      "faces": {
+        "assets/portraits/species/human/male/parts/mouths/B01-layer.png": [
+          {
+            "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P07-v2/P07-v2-B01-layer.png",
+            "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P07-v2/P07-v2-B01-color-mask.png",
+            "layerBlob": "a2006a09ea2768b8d5fadc7a03cda2aec74b845c",
+            "maskBlob": "a6578332d1fed8ad9b03f756d8d4cfd9ccdb753e"
+          }
+        ],
+        "assets/portraits/species/human/male/parts/mouths/B03-layer.png": [
+          {
+            "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P07-v2/P07-v2-B03-layer.png",
+            "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P07-v2/P07-v2-B03-color-mask.png",
+            "layerBlob": "86ae5348dfc9204d7a7c787b9ae4351e1cd75ffa",
+            "maskBlob": "3b4191d4b2e36635773ce9f12274b133c7364e6c"
+          }
+        ],
+        "assets/portraits/species/human/male/parts/mouths/candidates/corrections/B07-v2-layer.png": [
+          {
+            "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P07-v2/P07-v2-B07-layer.png",
+            "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P07-v2/P07-v2-B07-color-mask.png",
+            "layerBlob": "c187514b37fa832c5a100983d6a5fd8af4672435",
+            "maskBlob": "457889bb6be4d32807aab026e6f128653fec84e4"
+          }
+        ],
+        "assets/portraits/species/human/male/parts/mouths/B10-layer.png": [
+          {
+            "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P07-v2/P07-v2-B10-layer.png",
+            "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P07-v2/P07-v2-B10-color-mask.png",
+            "layerBlob": "66470c2197927a32d590acba50ea9b8c42d5a090",
+            "maskBlob": "611e7bae33b3ec99385b576ed9fa8a2b938160ac"
+          }
+        ]
+      }
+    },
+    "P08-v2": {
+      "faces": {
+        "assets/portraits/species/human/male/parts/mouths/B01-layer.png": [
+          {
+            "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P08-v2/P08-v2-B01-layer.png",
+            "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P08-v2/P08-v2-B01-color-mask.png",
+            "layerBlob": "4a321c92fb01ede7f80ccfe37ed6da12f6912f67",
+            "maskBlob": "92ad8ec6370707e4c63bea783485bfd7e92a018b"
+          }
+        ],
+        "assets/portraits/species/human/male/parts/mouths/B03-layer.png": [
+          {
+            "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P08-v2/P08-v2-B03-layer.png",
+            "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P08-v2/P08-v2-B03-color-mask.png",
+            "layerBlob": "7ebeb8bbb5cc6adfbdde91475c6b35545f948b2e",
+            "maskBlob": "e7a319aa9d36d1de088ee0b65f8cedfd5ce3f079"
+          }
+        ],
+        "assets/portraits/species/human/male/parts/mouths/candidates/corrections/B07-v2-layer.png": [
+          {
+            "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P08-v2/P08-v2-B07-layer.png",
+            "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P08-v2/P08-v2-B07-color-mask.png",
+            "layerBlob": "ba6f6435e5e399d053e82cfb8b05a2cb5f0d883e",
+            "maskBlob": "b10f940a7d88d03561d3a913b31028ef6e1f3792"
+          }
+        ],
+        "assets/portraits/species/human/male/parts/mouths/B10-layer.png": [
+          {
+            "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P08-v2/P08-v2-B10-layer.png",
+            "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P08-v2/P08-v2-B10-color-mask.png",
+            "layerBlob": "c560a1416892a4e8ae8691f48332dda5e043304e",
+            "maskBlob": "8c606a22fa03653f06f1513a86dd5a70771f57f8"
+          }
+        ]
+      }
+    },
+    "P09-v1": {
+      "faces": {
+        "assets/portraits/species/human/male/parts/mouths/B01-layer.png": [
+          {
+            "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P09-v1/P09-v1-B01-layer.png",
+            "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P09-v1/P09-v1-B01-color-mask.png",
+            "layerBlob": "13ce1b51ec996536df7c7ede4f8647b7be67bd96",
+            "maskBlob": "29b972fad8d5ba4ea483f49eecf59b73fb6f9b70"
+          }
+        ],
+        "assets/portraits/species/human/male/parts/mouths/B03-layer.png": [
+          {
+            "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P09-v1/P09-v1-B03-layer.png",
+            "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P09-v1/P09-v1-B03-color-mask.png",
+            "layerBlob": "13ce1b51ec996536df7c7ede4f8647b7be67bd96",
+            "maskBlob": "29b972fad8d5ba4ea483f49eecf59b73fb6f9b70"
+          }
+        ],
+        "assets/portraits/species/human/male/parts/mouths/candidates/corrections/B07-v2-layer.png": [
+          {
+            "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P09-v1/P09-v1-B07-layer.png",
+            "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P09-v1/P09-v1-B07-color-mask.png",
+            "layerBlob": "13ce1b51ec996536df7c7ede4f8647b7be67bd96",
+            "maskBlob": "29b972fad8d5ba4ea483f49eecf59b73fb6f9b70"
+          }
+        ],
+        "assets/portraits/species/human/male/parts/mouths/B10-layer.png": [
+          {
+            "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P09-v1/P09-v1-B10-layer.png",
+            "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P09-v1/P09-v1-B10-color-mask.png",
+            "layerBlob": "13ce1b51ec996536df7c7ede4f8647b7be67bd96",
+            "maskBlob": "29b972fad8d5ba4ea483f49eecf59b73fb6f9b70"
+          }
+        ]
+      }
+    },
+    "P10-v6": {
+      "faces": {
+        "assets/portraits/species/human/male/parts/mouths/B01-layer.png": [
+          {
+            "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P10-v6/P10-v6-B01-layer.png",
+            "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P10-v6/P10-v6-B01-color-mask.png",
+            "layerBlob": "7a63542876a0e1136b111b41dc98da6cd380ec41",
+            "maskBlob": "ae0008765d228a1a532187576a514a58cb05d443"
+          }
+        ],
+        "assets/portraits/species/human/male/parts/mouths/B03-layer.png": [
+          {
+            "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P10-v6/P10-v6-B03-layer.png",
+            "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P10-v6/P10-v6-B03-color-mask.png",
+            "layerBlob": "7a63542876a0e1136b111b41dc98da6cd380ec41",
+            "maskBlob": "ae0008765d228a1a532187576a514a58cb05d443"
+          }
+        ],
+        "assets/portraits/species/human/male/parts/mouths/candidates/corrections/B07-v2-layer.png": [
+          {
+            "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P10-v6/P10-v6-B07-layer.png",
+            "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P10-v6/P10-v6-B07-color-mask.png",
+            "layerBlob": "6768ded850cba8c41b55e13d6ba761c702bbb386",
+            "maskBlob": "51d1893a64fa31c6ae057e42954e2f39ec88fb28"
+          }
+        ],
+        "assets/portraits/species/human/male/parts/mouths/B10-layer.png": [
+          {
+            "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P10-v6/P10-v6-B10-layer.png",
+            "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P10-v6/P10-v6-B10-color-mask.png",
+            "layerBlob": "6768ded850cba8c41b55e13d6ba761c702bbb386",
+            "maskBlob": "51d1893a64fa31c6ae057e42954e2f39ec88fb28"
+          }
+        ]
+      }
+    },
+    "P11-v1": {
+      "faces": {
+        "assets/portraits/species/human/male/parts/mouths/B01-layer.png": [
+          {
+            "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P11-v1/P11-v1-B01-layer.png",
+            "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P11-v1/P11-v1-B01-color-mask.png",
+            "layerBlob": "59c0af74b4daee518a466e297aece9cec983c4f6",
+            "maskBlob": "745032d4c602d5aba2998097d0f78a5c05bd234b"
+          }
+        ],
+        "assets/portraits/species/human/male/parts/mouths/B03-layer.png": [
+          {
+            "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P11-v1/P11-v1-B03-layer.png",
+            "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P11-v1/P11-v1-B03-color-mask.png",
+            "layerBlob": "59c0af74b4daee518a466e297aece9cec983c4f6",
+            "maskBlob": "745032d4c602d5aba2998097d0f78a5c05bd234b"
+          }
+        ],
+        "assets/portraits/species/human/male/parts/mouths/candidates/corrections/B07-v2-layer.png": [
+          {
+            "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P11-v1/P11-v1-B07-layer.png",
+            "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P11-v1/P11-v1-B07-color-mask.png",
+            "layerBlob": "59c0af74b4daee518a466e297aece9cec983c4f6",
+            "maskBlob": "745032d4c602d5aba2998097d0f78a5c05bd234b"
+          }
+        ],
+        "assets/portraits/species/human/male/parts/mouths/B10-layer.png": [
+          {
+            "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P11-v1/P11-v1-B10-layer.png",
+            "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P11-v1/P11-v1-B10-color-mask.png",
+            "layerBlob": "59c0af74b4daee518a466e297aece9cec983c4f6",
+            "maskBlob": "745032d4c602d5aba2998097d0f78a5c05bd234b"
+          }
+        ]
+      }
+    },
+    "P12-v1": {
+      "faces": {
+        "assets/portraits/species/human/male/parts/mouths/B01-layer.png": [
+          {
+            "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P02/P02-layer.png",
+            "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P02/P02-color-mask.png",
+            "layerBlob": "a8b2923d0189769ddbd3ea2c4a89bde19603f3f6",
+            "maskBlob": "960b2ab1ddae2375b3fa1801c2d286c7b136d642"
+          },
+          {
+            "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P07-v2/P07-v2-B01-layer.png",
+            "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P07-v2/P07-v2-B01-color-mask.png",
+            "layerBlob": "a2006a09ea2768b8d5fadc7a03cda2aec74b845c",
+            "maskBlob": "a6578332d1fed8ad9b03f756d8d4cfd9ccdb753e"
+          }
+        ],
+        "assets/portraits/species/human/male/parts/mouths/B03-layer.png": [
+          {
+            "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P02/P02-layer.png",
+            "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P02/P02-color-mask.png",
+            "layerBlob": "a8b2923d0189769ddbd3ea2c4a89bde19603f3f6",
+            "maskBlob": "960b2ab1ddae2375b3fa1801c2d286c7b136d642"
+          },
+          {
+            "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P07-v2/P07-v2-B03-layer.png",
+            "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P07-v2/P07-v2-B03-color-mask.png",
+            "layerBlob": "86ae5348dfc9204d7a7c787b9ae4351e1cd75ffa",
+            "maskBlob": "3b4191d4b2e36635773ce9f12274b133c7364e6c"
+          }
+        ],
+        "assets/portraits/species/human/male/parts/mouths/candidates/corrections/B07-v2-layer.png": [
+          {
+            "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P02/P02-layer.png",
+            "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P02/P02-color-mask.png",
+            "layerBlob": "a8b2923d0189769ddbd3ea2c4a89bde19603f3f6",
+            "maskBlob": "960b2ab1ddae2375b3fa1801c2d286c7b136d642"
+          },
+          {
+            "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P07-v2/P07-v2-B07-layer.png",
+            "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P07-v2/P07-v2-B07-color-mask.png",
+            "layerBlob": "c187514b37fa832c5a100983d6a5fd8af4672435",
+            "maskBlob": "457889bb6be4d32807aab026e6f128653fec84e4"
+          }
+        ],
+        "assets/portraits/species/human/male/parts/mouths/B10-layer.png": [
+          {
+            "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P02/P02-layer.png",
+            "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P02/P02-color-mask.png",
+            "layerBlob": "a8b2923d0189769ddbd3ea2c4a89bde19603f3f6",
+            "maskBlob": "960b2ab1ddae2375b3fa1801c2d286c7b136d642"
+          },
+          {
+            "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P07-v2/P07-v2-B10-layer.png",
+            "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P07-v2/P07-v2-B10-color-mask.png",
+            "layerBlob": "66470c2197927a32d590acba50ea9b8c42d5a090",
+            "maskBlob": "611e7bae33b3ec99385b576ed9fa8a2b938160ac"
+          }
+        ]
+      }
+    },
+    "P13-v1": {
+      "faces": {
+        "assets/portraits/species/human/male/parts/mouths/B01-layer.png": [
+          {
+            "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P03-v2/P03-v2-layer.png",
+            "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P03-v2/P03-v2-color-mask.png",
+            "layerBlob": "3ecb4bf18b7674221fd1b28760647cf443cd17cb",
+            "maskBlob": "07d13f7fa0b47e003ce5216d38f0be377d12da6f"
+          },
+          {
+            "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P08-v2/P08-v2-B01-layer.png",
+            "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P08-v2/P08-v2-B01-color-mask.png",
+            "layerBlob": "4a321c92fb01ede7f80ccfe37ed6da12f6912f67",
+            "maskBlob": "92ad8ec6370707e4c63bea783485bfd7e92a018b"
+          }
+        ],
+        "assets/portraits/species/human/male/parts/mouths/B03-layer.png": [
+          {
+            "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P03-v2/P03-v2-layer.png",
+            "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P03-v2/P03-v2-color-mask.png",
+            "layerBlob": "3ecb4bf18b7674221fd1b28760647cf443cd17cb",
+            "maskBlob": "07d13f7fa0b47e003ce5216d38f0be377d12da6f"
+          },
+          {
+            "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P08-v2/P08-v2-B03-layer.png",
+            "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P08-v2/P08-v2-B03-color-mask.png",
+            "layerBlob": "7ebeb8bbb5cc6adfbdde91475c6b35545f948b2e",
+            "maskBlob": "e7a319aa9d36d1de088ee0b65f8cedfd5ce3f079"
+          }
+        ],
+        "assets/portraits/species/human/male/parts/mouths/candidates/corrections/B07-v2-layer.png": [
+          {
+            "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P03-v2/P03-v2-layer.png",
+            "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P03-v2/P03-v2-color-mask.png",
+            "layerBlob": "3ecb4bf18b7674221fd1b28760647cf443cd17cb",
+            "maskBlob": "07d13f7fa0b47e003ce5216d38f0be377d12da6f"
+          },
+          {
+            "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P08-v2/P08-v2-B07-layer.png",
+            "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P08-v2/P08-v2-B07-color-mask.png",
+            "layerBlob": "ba6f6435e5e399d053e82cfb8b05a2cb5f0d883e",
+            "maskBlob": "b10f940a7d88d03561d3a913b31028ef6e1f3792"
+          }
+        ],
+        "assets/portraits/species/human/male/parts/mouths/B10-layer.png": [
+          {
+            "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P03-v2/P03-v2-layer.png",
+            "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P03-v2/P03-v2-color-mask.png",
+            "layerBlob": "3ecb4bf18b7674221fd1b28760647cf443cd17cb",
+            "maskBlob": "07d13f7fa0b47e003ce5216d38f0be377d12da6f"
+          },
+          {
+            "layer": "assets/portraits/species/human/male/parts/facial-hair/candidates/P08-v2/P08-v2-B10-layer.png",
+            "mask": "assets/portraits/species/human/male/masks/facial-hair/candidates/P08-v2/P08-v2-B10-color-mask.png",
+            "layerBlob": "c560a1416892a4e8ae8691f48332dda5e043304e",
+            "maskBlob": "8c606a22fa03653f06f1513a86dd5a70771f57f8"
+          }
+        ]
+      }
+    }
+  },
+  "scars": {
+    "SC01-v1": [
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC01-v1/SC01-B01-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC01-v1/SC01-B01-alpha.png",
+        "layerBlob": "a8ea90e708a15ac171af95c7672f1f3ac1fd4820",
+        "maskBlob": "dc9c1736dbf200051bae4d1d5cb48a5095e7fea7"
+      },
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC01-v1/SC01-B03-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC01-v1/SC01-B03-alpha.png",
+        "layerBlob": "0cf21c6896c74350cc586dc7dc98b51eadf1fd93",
+        "maskBlob": "a4b12e2009ddd5785893b6f8dcf695fc3344d856"
+      },
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC01-v1/SC01-B07-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC01-v1/SC01-B07-alpha.png",
+        "layerBlob": "a8ea90e708a15ac171af95c7672f1f3ac1fd4820",
+        "maskBlob": "dc9c1736dbf200051bae4d1d5cb48a5095e7fea7"
+      },
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC01-v1/SC01-B10-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC01-v1/SC01-B10-alpha.png",
+        "layerBlob": "349296c5e0d38e4bb5faad5d41c6abee3fcc1d23",
+        "maskBlob": "32df5a5028f3f979653334eb0bacfe6f67a5c709"
+      }
+    ],
+    "SC02-v1": [
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC02-v1/SC02-B01-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC02-v1/SC02-B01-alpha.png",
+        "layerBlob": "53c713efb0b5172f3c93581e7b2057ff3276a3de",
+        "maskBlob": "62dae59f5ae6422240303547d6b1e11a42faed52"
+      },
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC02-v1/SC02-B03-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC02-v1/SC02-B03-alpha.png",
+        "layerBlob": "53c713efb0b5172f3c93581e7b2057ff3276a3de",
+        "maskBlob": "62dae59f5ae6422240303547d6b1e11a42faed52"
+      },
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC02-v1/SC02-B07-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC02-v1/SC02-B07-alpha.png",
+        "layerBlob": "f5c4e509dd38cee15be360109777ab24774d857b",
+        "maskBlob": "0d8eb0681a3f97797291ba72f27216fef134792d"
+      },
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC02-v1/SC02-B10-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC02-v1/SC02-B10-alpha.png",
+        "layerBlob": "53c713efb0b5172f3c93581e7b2057ff3276a3de",
+        "maskBlob": "62dae59f5ae6422240303547d6b1e11a42faed52"
+      }
+    ],
+    "SC03-v2": [
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC03-v2/SC03-B01-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC03-v2/SC03-B01-alpha.png",
+        "layerBlob": "45cd46b9b539ac5def3f7dda83999bfd4e90e057",
+        "maskBlob": "852f5b9aba2bb67fdaab08935d7fa4f1045b0d54"
+      },
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC03-v2/SC03-B03-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC03-v2/SC03-B03-alpha.png",
+        "layerBlob": "45cd46b9b539ac5def3f7dda83999bfd4e90e057",
+        "maskBlob": "852f5b9aba2bb67fdaab08935d7fa4f1045b0d54"
+      },
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC03-v2/SC03-B07-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC03-v2/SC03-B07-alpha.png",
+        "layerBlob": "45cd46b9b539ac5def3f7dda83999bfd4e90e057",
+        "maskBlob": "852f5b9aba2bb67fdaab08935d7fa4f1045b0d54"
+      },
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC03-v2/SC03-B10-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC03-v2/SC03-B10-alpha.png",
+        "layerBlob": "45cd46b9b539ac5def3f7dda83999bfd4e90e057",
+        "maskBlob": "852f5b9aba2bb67fdaab08935d7fa4f1045b0d54"
+      }
+    ],
+    "SC04-v1": [
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC04-v1/SC04-B01-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC04-v1/SC04-B01-alpha.png",
+        "layerBlob": "5bc711040b5e329579a2eba580a1339cbac3d659",
+        "maskBlob": "3254bd05874e53f31f46ae06ed3f63808e670c42"
+      },
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC04-v1/SC04-B03-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC04-v1/SC04-B03-alpha.png",
+        "layerBlob": "5bc711040b5e329579a2eba580a1339cbac3d659",
+        "maskBlob": "3254bd05874e53f31f46ae06ed3f63808e670c42"
+      },
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC04-v1/SC04-B07-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC04-v1/SC04-B07-alpha.png",
+        "layerBlob": "5bc711040b5e329579a2eba580a1339cbac3d659",
+        "maskBlob": "3254bd05874e53f31f46ae06ed3f63808e670c42"
+      },
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC04-v1/SC04-B10-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC04-v1/SC04-B10-alpha.png",
+        "layerBlob": "5bc711040b5e329579a2eba580a1339cbac3d659",
+        "maskBlob": "3254bd05874e53f31f46ae06ed3f63808e670c42"
+      }
+    ],
+    "SC05-v1": [
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC05-v1/SC05-F01-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC05-v1/SC05-F01-alpha.png",
+        "layerBlob": "aedd8cdb8ac46f88a8c1e1a3f496bbb655fa1d10",
+        "maskBlob": "30bcb32f23fbaf843f11821f490544cbda316564"
+      },
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC05-v1/SC05-F02-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC05-v1/SC05-F02-alpha.png",
+        "layerBlob": "c86a2c97725412103a8ad5d52ad8c3764cbf0ea1",
+        "maskBlob": "31fb4e64450d18b76aecd516145613a4e486a314"
+      },
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC05-v1/SC05-F03-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC05-v1/SC05-F03-alpha.png",
+        "layerBlob": "4b73238da9b8c36cb6a3f7bf9206d513cc56f2d7",
+        "maskBlob": "9969e1d5e54f7e2d10cf348dab45047e42779916"
+      },
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC05-v1/SC05-F04-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC05-v1/SC05-F04-alpha.png",
+        "layerBlob": "b5bcb0e302713fa358827fb40a46ea75eb3f7bad",
+        "maskBlob": "3326ab335e02fa3edc9025ddd69587c7c0309e82"
+      }
+    ],
+    "SC06-v1": [
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC06-v1/SC06-F01-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC06-v1/SC06-F01-alpha.png",
+        "layerBlob": "6c6661e9017aef95a76fedd3b2be7ab575a4d41a",
+        "maskBlob": "3b3710de204fd39285b80eaef52c29400f4e520b"
+      },
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC06-v1/SC06-F02-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC06-v1/SC06-F02-alpha.png",
+        "layerBlob": "6c6661e9017aef95a76fedd3b2be7ab575a4d41a",
+        "maskBlob": "3b3710de204fd39285b80eaef52c29400f4e520b"
+      },
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC06-v1/SC06-F03-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC06-v1/SC06-F03-alpha.png",
+        "layerBlob": "6854d8dfb69e65a7e450a03b8e68108533ca776c",
+        "maskBlob": "bb32df3d004a15a1267db1c1b6734d93f556cea1"
+      },
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC06-v1/SC06-F04-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC06-v1/SC06-F04-alpha.png",
+        "layerBlob": "6d5936ab2732c9ef89cc9bdac353c12847eac54d",
+        "maskBlob": "a5c942de8860127f300d6cfa9b5d6b4a17a70f3f"
+      }
+    ],
+    "SC07-v3": [
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC07-v3/SC07-F01-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC07-v3/SC07-F01-alpha.png",
+        "layerBlob": "40948b04699ee93e50b1c23e34a2095f37159610",
+        "maskBlob": "0a72398350cb13de7369423c1b53c84ce5a34fd7"
+      },
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC07-v3/SC07-F02-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC07-v3/SC07-F02-alpha.png",
+        "layerBlob": "5e96097b51219bbb2b6509926ef80be40aa61152",
+        "maskBlob": "ed8831918f681ef30ba7cc2a00c2fbfa5f80c96c"
+      },
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC07-v3/SC07-F03-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC07-v3/SC07-F03-alpha.png",
+        "layerBlob": "5e96097b51219bbb2b6509926ef80be40aa61152",
+        "maskBlob": "ed8831918f681ef30ba7cc2a00c2fbfa5f80c96c"
+      },
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC07-v3/SC07-F04-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC07-v3/SC07-F04-alpha.png",
+        "layerBlob": "5e96097b51219bbb2b6509926ef80be40aa61152",
+        "maskBlob": "ed8831918f681ef30ba7cc2a00c2fbfa5f80c96c"
+      }
+    ],
+    "SC08-v1": [
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC08-v1/SC08-F01-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC08-v1/SC08-F01-alpha.png",
+        "layerBlob": "c3dc6382d39e831dbd9e871d1b9b6c0e02a09837",
+        "maskBlob": "de672f2c2a00fa8300b957b1cf0538b642130a7d"
+      },
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC08-v1/SC08-F02-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC08-v1/SC08-F02-alpha.png",
+        "layerBlob": "c3dc6382d39e831dbd9e871d1b9b6c0e02a09837",
+        "maskBlob": "de672f2c2a00fa8300b957b1cf0538b642130a7d"
+      },
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC08-v1/SC08-F03-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC08-v1/SC08-F03-alpha.png",
+        "layerBlob": "c3dc6382d39e831dbd9e871d1b9b6c0e02a09837",
+        "maskBlob": "de672f2c2a00fa8300b957b1cf0538b642130a7d"
+      },
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC08-v1/SC08-F04-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC08-v1/SC08-F04-alpha.png",
+        "layerBlob": "c3dc6382d39e831dbd9e871d1b9b6c0e02a09837",
+        "maskBlob": "de672f2c2a00fa8300b957b1cf0538b642130a7d"
+      }
+    ],
+    "SC12-v1": [
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC12-v1/SC12-F01-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC12-v1/SC12-F01-alpha.png",
+        "layerBlob": "c3a02783eb058cd58a89045649ccdad946fc17c0",
+        "maskBlob": "969487f5c95f56d24ca9383a699334a6b29abc9f"
+      },
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC12-v1/SC12-F02-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC12-v1/SC12-F02-alpha.png",
+        "layerBlob": "fdcb0d3493c00267e31f425db547516ba8fabfd5",
+        "maskBlob": "e65278751bf88972e5873b4b2a808b20027450a1"
+      },
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC12-v1/SC12-F03-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC12-v1/SC12-F03-alpha.png",
+        "layerBlob": "c3a02783eb058cd58a89045649ccdad946fc17c0",
+        "maskBlob": "969487f5c95f56d24ca9383a699334a6b29abc9f"
+      },
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC12-v1/SC12-F04-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC12-v1/SC12-F04-alpha.png",
+        "layerBlob": "c3a02783eb058cd58a89045649ccdad946fc17c0",
+        "maskBlob": "969487f5c95f56d24ca9383a699334a6b29abc9f"
+      }
+    ],
+    "SC14-v2": [
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC14-v2/SC14-F01-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC14-v2/SC14-F01-alpha.png",
+        "layerBlob": "609087cafaabb66d3965c4bec6c9f5d119e0e171",
+        "maskBlob": "5ca3105099fa841af4188531ba01c8e92c9e2696"
+      },
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC14-v2/SC14-F02-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC14-v2/SC14-F02-alpha.png",
+        "layerBlob": "609087cafaabb66d3965c4bec6c9f5d119e0e171",
+        "maskBlob": "5ca3105099fa841af4188531ba01c8e92c9e2696"
+      },
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC14-v2/SC14-F03-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC14-v2/SC14-F03-alpha.png",
+        "layerBlob": "609087cafaabb66d3965c4bec6c9f5d119e0e171",
+        "maskBlob": "5ca3105099fa841af4188531ba01c8e92c9e2696"
+      },
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC14-v2/SC14-F04-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC14-v2/SC14-F04-alpha.png",
+        "layerBlob": "609087cafaabb66d3965c4bec6c9f5d119e0e171",
+        "maskBlob": "5ca3105099fa841af4188531ba01c8e92c9e2696"
+      }
+    ],
+    "SC15-v1": [
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC15-v1/SC15-F01-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC15-v1/SC15-F01-alpha.png",
+        "layerBlob": "28856a344fa1fd0ec8aa678b7d27ae2b19325185",
+        "maskBlob": "f1600e9c9a18acb48edd23a88bbae6474faf7e43"
+      },
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC15-v1/SC15-F02-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC15-v1/SC15-F02-alpha.png",
+        "layerBlob": "28856a344fa1fd0ec8aa678b7d27ae2b19325185",
+        "maskBlob": "f1600e9c9a18acb48edd23a88bbae6474faf7e43"
+      },
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC15-v1/SC15-F03-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC15-v1/SC15-F03-alpha.png",
+        "layerBlob": "28856a344fa1fd0ec8aa678b7d27ae2b19325185",
+        "maskBlob": "f1600e9c9a18acb48edd23a88bbae6474faf7e43"
+      },
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC15-v1/SC15-F04-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC15-v1/SC15-F04-alpha.png",
+        "layerBlob": "28856a344fa1fd0ec8aa678b7d27ae2b19325185",
+        "maskBlob": "f1600e9c9a18acb48edd23a88bbae6474faf7e43"
+      }
+    ],
+    "SC16-v3": [
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC16-v3/SC16-F01-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC16-v3/SC16-F01-alpha.png",
+        "layerBlob": "f790f4d4eeb77ceeff0ad0631bfb926cb1728b00",
+        "maskBlob": "387405213a143d0e97c4317719c42455f202cd6f"
+      },
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC16-v3/SC16-F02-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC16-v3/SC16-F02-alpha.png",
+        "layerBlob": "a552a5da147dee8ed68d5595fb0a44e5ab6eeb4e",
+        "maskBlob": "110612d355105c4430658e8932716f8b48bfa10d"
+      },
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC16-v3/SC16-F03-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC16-v3/SC16-F03-alpha.png",
+        "layerBlob": "b3018d23c4ed2951d4fe942aa452a53cc78e6d0f",
+        "maskBlob": "2b212e97c0a1d591cef28f5b139de22c96d48380"
+      },
+      {
+        "layer": "assets/portraits/species/human/male/parts/markings/scars/candidates/SC16-v3/SC16-F04-layer.png",
+        "mask": "assets/portraits/species/human/male/masks/markings/scars/candidates/SC16-v3/SC16-F04-alpha.png",
+        "layerBlob": "76fd745b5b4236c57d8b464b47da3693d4c1a870",
+        "maskBlob": "0c2e178c1a685d02c68c6ae2353d3e55461c6947"
+      }
+    ]
+  },
+  "limitations": [
+    "No F01-F04 face binding established",
+    "B07-v3 semantic opening and clearance not available",
+    "No skin semantic mask available"
+  ]
+}

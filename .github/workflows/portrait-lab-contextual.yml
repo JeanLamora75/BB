@@ -1,0 +1,17 @@
+name: Portrait Lab contextual resources qualification
+on:
+  push:
+    branches: [feat/portrait-lab-contextual-assets]
+permissions:
+  contents: read
+jobs:
+  pillow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt
+      - run: python -m unittest scripts.portraits.v2.tests.test_lab_context -v
+      - run: python -m unittest discover -s scripts/portraits/v2/tests -v

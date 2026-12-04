@@ -1,0 +1,45 @@
+"""Read-only, byte-bound preparation of exploratory contextual resources."""
+import json
+from PIL import Image, ImageChops
+from .lab_catalog import git_blob_digest
+from .palette import recolor
+from .facial_hair_derivation import derive
+from .compositor import compose
+
+def inventory(root):
+    return json.loads((root / "scripts/portraits/v2/lab_context_inventory.json").read_text(encoding="utf-8"))
+
+def load_pair(root, ref):
+    images = []
+    for field, mode in (("layer", "RGBA"), ("mask", "L")):
+        path = root / ref[field]
+        if git_blob_digest(path) != ref[field + "Blob"]:
+            raise ValueError("Contextual resource identity mismatch: " + ref[field])
+        with Image.open(path) as image:
+            if image.format != "PNG" or image.mode != mode or image.size != (512,512):
+                raise ValueError("Invalid contextual PNG: " + ref[field])
+            images.append(image.copy())
+    return images
+
+def protected_mouth_candidate(mouth):
+    """Conservative exploratory protection, NOT an independent semantic opening mask."""
+    if mouth.mode != "RGBA" or mouth.size != (512,512):
+        raise ValueError("Invalid mouth")
+    return mouth.getchannel("A").point([0]+[255]*255)
+
+def safe_pilosity(base, mouth, nose_mask, layers):
+    """Protect the entire visible mouth and declared nose; never alter donor RGB."""
+    protection = protected_mouth_candidate(mouth)
+    protected = ImageChops.lighter(protection, nose_mask.point([0]+[255]*255))
+    result = base.copy()
+    for layer in layers:
+        adapted = derive(layer, protection, nose_mask, Image.new("L", (512,512)))
+        _, result = compose(result, [adapted], adapted.getchannel("A"), "standard-overlay")
+    for channel in ImageChops.difference(base,result).split():
+        if ImageChops.multiply(channel, protected).getbbox():
+            raise ValueError("Protected mouth or nose changed")
+    return result
+
+def colored_pilosity(layer, mask, rgb):
+    return recolor(layer, {"hair":ImageChops.darker(mask,layer.getchannel("A"))},
+                   {"hair":rgb}, ("hair",))
