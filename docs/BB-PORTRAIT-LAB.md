@@ -27,3 +27,6 @@ Le Lab propose les 15 palettes historiques en mode exploratoire. Le masque candi
 
 ## Validation artistique du 4 décembre 2026
 Les 15 rendus anatomiques HUM-01 à HUM-15 sont validés par le porteur du projet sans réserve artistique. Le registre `portraits/skin/HUM-20261204/inventory.json` fixe les SHA-256 des rendus, du masque candidat et de l'archive CI. La validation ne couvre ni les nouvelles combinaisons faciales ni l'homologation sémantique du masque. La qualification complète reproduit les empreintes approuvées et exporte 15 portraits contrôlés et 60 combinaisons tournantes pour revue. Les carnations demeurent exploratoires en mode strict jusqu'à qualification des assemblages.
+
+## Correction chromatique après revue des 75 portraits
+La CI 47317732525 a réussi mais la revue visuelle a détecté des traits orange sur les carnations. Le Lab applique désormais une segmentation chromatique candidate aux yeux, nez et bouches avant assemblage, sans modifier les PNG sources ni les 15 rendus anatomiques approuvés. Cette correction est exploratoire : iris chauds, lèvres, transitions et ombres exigent une revue visuelle ; les masques ne sont pas homologués. La fusion reste suspendue jusqu'à qualification et revue des nouveaux rendus.

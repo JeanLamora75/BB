@@ -31,3 +31,22 @@ class LabSkinTests(unittest.TestCase):
                 result=render(dict(choice,skin_color=key,pilosity="P02",beard_color="hair-07"),entries)
                 self.assertEqual(result.size,(512,512))
                 self.assertNotEqual(result.tobytes(),original.tobytes())
+
+    def test_feature_color_candidates(self):
+        entries=catalog()
+        count=0
+        for slot in ("eyes","noses","mouths"):
+            for name,path in entries[slot].items():
+                with Image.open(path) as layer:
+                    mask=lab_skin.feature_mask(layer,slot)
+                    outside=mask.point([255]+[0]*255)
+                    for key in lab_skin.palettes(ROOT):
+                        with self.subTest(slot=slot,asset=name,palette=key):
+                            result=lab_skin.tint_feature(ROOT,layer,slot,key)
+                            self.assertEqual(result.getchannel("A").tobytes(),layer.getchannel("A").tobytes())
+                            for diff in ImageChops.difference(layer,result).split():
+                                self.assertIsNone(ImageChops.multiply(diff,outside).getbbox())
+                            if mask.getbbox():
+                                self.assertNotEqual(result.tobytes(),layer.tobytes())
+                            count+=1
+        self.assertGreaterEqual(count,465)

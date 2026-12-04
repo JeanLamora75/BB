@@ -82,6 +82,8 @@ def render(selection, entries, base_path=BASE):
         with Image.open(path) as layer:
             if layer.format != "PNG" or layer.mode != "RGBA" or layer.size != (512, 512):
                 raise ValueError(f"Calque incompatible : {path.name}")
+            if skin_color and slot in ("eyes", "noses", "mouths"):
+                layer = lab_skin.tint_feature(ROOT, layer, slot, skin_color)
             if slot in ("hair", "eyebrows"):
                 color = hair_color if slot == "hair" else brow_color
                 layer = tint_hair(layer, path, slot, color)

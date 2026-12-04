@@ -52,3 +52,23 @@ if __name__ == "__main__":
     p=argparse.ArgumentParser()
     p.add_argument("--output",type=Path,required=True)
     evidence(Path(__file__).resolve().parents[3],p.parse_args().output)
+
+def feature_mask(layer, slot):
+    """Exploratory chromatic mask of skin-bearing feature PNGs, not an artistic approval.
+    Preserve neutral ink, whites and dark pixels. Mouth reds and non-warm iris hues
+    are excluded conservatively; warm iris / lip boundaries still need visual review.
+    """
+    if slot not in ("eyes","noses","mouths") or layer.mode!="RGBA" or layer.size!=(512,512):
+        raise ValueError("Invalid skin-bearing feature")
+    data=bytes(a if a and r>=45 and r-g>=8 and g-b>=3 and r-b>=18
+               and (slot!="mouths" or (g>=0.58*r and b>=0.30*r))
+               else 0 for r,g,b,a in layer.getdata())
+    return Image.frombytes("L",layer.size,data)
+
+def tint_feature(root, layer, slot, key):
+    if not key:
+        return layer
+    mask=feature_mask(layer,slot)
+    if not mask.getbbox():
+        return layer
+    return recolor(layer,{"skin":mask},{"skin":palettes(root)[key][1]},("skin",))
