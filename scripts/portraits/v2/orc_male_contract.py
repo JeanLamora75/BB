@@ -12,6 +12,7 @@ import subprocess
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw
 from .occlusion import Layer, assemble
+from .ornaments import AnchorProfile, Ornament, compose_ornaments
 from .orc_male_qualification import CATALOGUE, ORIGINAL, ORIGINAL_SHA, PROTOCOL, from_commit
 
 REFERENCE_COMMIT = "8dc9fd7bbec86d9a17545ec0a6ee2708ce5a8bc0"
@@ -124,11 +125,22 @@ def main():
     nodes={k:Layer(k,"tusk" if k.startswith("T") else "eyes" if k.startswith("E") else "nose" if k.startswith("N") else "mouth",im,im.getchannel("A")) for k,im in graph_images.items()}
     protected=Image.new("L",SIZE)
     rows=[]
+    template=catalogue["templates"][0]
+    identity=(template["templateId"],template["revision"],template["source"]["sha256"])
+    contacts={"tusk-contact-image-left":registration["L"]["visibleContact"],"tusk-contact-image-right":registration["R"]["visibleContact"]}
+    profile=AnchorProfile(*identity,contacts)
+    official_tusk_count=0
     for e,n,b,t in itertools.product(range(1,7),range(1,7),range(1,7),(False,True)):
         e,n,b=f"E{e:02}",f"N{n:02}",f"B{b:02}"
         seq=order(e,n,b,t)
         rendered,actual=assemble(base,[nodes[k] for k in seq],list(zip(seq,seq[1:])),protected)
         if tuple(seq)!=actual:raise ValueError("Graph order drift")
+        if t:
+            ornaments=[Ornament(nodes["T01-L"],"tusk-contact-image-left",tuple(contacts["tusk-contact-image-left"])),Ornament(nodes["T01-R"],"tusk-contact-image-right",tuple(contacts["tusk-contact-image-right"]))]
+            witness,official,official_order=compose_ornaments(base,[nodes[k] for k in seq[:3]],ornaments,list(zip(seq,seq[1:])),protected,profile,identity)
+            if official.tobytes()!=rendered.tobytes() or official_order!=actual:
+                raise ValueError("Official anchored composition differs")
+            official_tusk_count+=1
         original=base.copy()
         for k in seq[:3]+(["T01"] if t else []):original=Image.alpha_composite(original,images[k])
         if rendered.tobytes()!=original.tobytes():raise ValueError("Visual change")
@@ -136,11 +148,12 @@ def main():
         rows.append({"case":case,"rgbaSha256":sha(rendered.tobytes()),"order":seq})
     matrix_sha=sha("".join(f"{r['case']}:{r['rgbaSha256']}\n" for r in sorted(rows,key=lambda r:r["case"])).encode())
     if len(rows)!=432 or matrix_sha!=REFERENCE_MATRIX: raise ValueError("Historical 432 pixel fingerprints mismatch: "+matrix_sha)
-    report={"sourceCommit":a.commit,"referenceCommit":REFERENCE_COMMIT,"matrixSha256":matrix_sha,"identicalCases":432,
+    if official_tusk_count!=216: raise ValueError("Incomplete official anchor coverage")
+    report={"officialAnchoredCases":official_tusk_count,"sourceCommit":a.commit,"referenceCommit":REFERENCE_COMMIT,"matrixSha256":matrix_sha,"identicalCases":432,
             "sourcePngsPreserved":19,"mouthMasks":masks,"tuskRegistration":registration,
             "approval":{"individualAssets":"CONFIRMED_BY_OWNER","presentedAssemblies":"CONFIRMED_BY_OWNER","all432ArtisticReview":"NOT_CLAIMED"},
             "status":"TECHNICAL_REPLAY_PASS_NORMATIVE_REVIEW_INCOMPLETE",
-            "limitations":["Independent semantic traces are not a guarantee of opaque mouth openings.","T01 registration adapter is scoped to the orc graph; official generic anchored-overlay manifest is still pending.","Historical provenance BB-GFX-03/15/18/22 remains unresolved.","No facial hair or eyebrows introduced.","No permanent backup verified yet."]}
+            "limitations":["Independent semantic traces are not a guarantee of opaque mouth openings.","T01 uses the official compose_ornaments primitive in 216 cases; generic catalogue manifest and resolver binding remain pending.","Historical provenance BB-GFX-03/15/18/22 remains unresolved.","No facial hair or eyebrows introduced.","No permanent backup verified yet."]}
     (out/"matrix-432.json").write_text(json.dumps(rows,indent=2)+"\n")
     (out/"contract-report.json").write_text(json.dumps(report,indent=2,sort_keys=True)+"\n")
     files={p.relative_to(out).as_posix():sha(p.read_bytes()) for p in sorted(out.rglob("*")) if p.is_file()}
