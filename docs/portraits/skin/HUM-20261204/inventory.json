@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "scope": "anatomical_skin_renders_only",
+  "decision": "validated_by_user",
+  "date": "2026-12-04",
+  "sourceCommit": "2cfd1b25a1caea31e54c4f7f5e646a9d8fae8204",
+  "runId": 47316832314,
+  "artifactId": 15831955749,
+  "archiveSha256": "3bfe24c39176025a08f15024d48bd75a474d2d42ff42a02a98258fd107c91042",
+  "baseSha256": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844",
+  "maskSha256": "93718cc55016aeea19640daa60e7b42f59bede3d1a0aeaece4b18dc9b9abae76",
+  "items": [
+    {
+      "id": "hum-01",
+      "artistic": "validated_by_user",
+      "sha256": "c3db2691669a2050521a41111efc7a679c611563104ff1704dc725618e999f54"
+    },
+    {
+      "id": "hum-02",
+      "artistic": "validated_by_user",
+      "sha256": "5edf2e6caab928d7bb9cf4aeb328b31c21809ca95e75c5ea539f57a59db604ee"
+    },
+    {
+      "id": "hum-03",
+      "artistic": "validated_by_user",
+      "sha256": "605ea9882d88aaf1a308a0d65882df376b03847024e26ec3550c6fe779359139"
+    },
+    {
+      "id": "hum-04",
+      "artistic": "validated_by_user",
+      "sha256": "81f80311a7d62b92f575fe916b55e41890a46bf718395611fa1b3c2ffd638567"
+    },
+    {
+      "id": "hum-05",
+      "artistic": "validated_by_user",
+      "sha256": "f2469ffd6167e13f07922117bcf961f429b52bf793f30c398003ec10a19aaedc"
+    },
+    {
+      "id": "hum-06",
+      "artistic": "validated_by_user",
+      "sha256": "e9fa94df6c3d6becc214d444947986adfbfda086aecb97e9078bf11e1d22641a"
+    },
+    {
+      "id": "hum-07",
+      "artistic": "validated_by_user",
+      "sha256": "6e8f6d7dc65d059014713126082f416612b9f6d998f558772acd95ced6452c17"
+    },
+    {
+      "id": "hum-08",
+      "artistic": "validated_by_user",
+      "sha256": "cc3b1c7d5b55c38a3f256a82a8efa9693999baf5fb00f537ab24bf516900ffdf"
+    },
+    {
+      "id": "hum-09",
+      "artistic": "validated_by_user",
+      "sha256": "e5fdce2c3f0bbf9017b920d5e9f0accc4bb42f949855024d03b2a7969ce365b7"
+    },
+    {
+      "id": "hum-10",
+      "artistic": "validated_by_user",
+      "sha256": "2deb1ce5f971201739ab86f9d47f9a414e50039732d859cce8cae6605d19d247"
+    },
+    {
+      "id": "hum-11",
+      "artistic": "validated_by_user",
+      "sha256": "87e590f5f22778e441f8ac2c9c1097aabf0f0e3fd4cb7f2cdea39b47e323eea9"
+    },
+    {
+      "id": "hum-12",
+      "artistic": "validated_by_user",
+      "sha256": "1661d1f0978a5efe0a3c8748dcc46aa81e5a78538accf197c79690a06b88b0af"
+    },
+    {
+      "id": "hum-13",
+      "artistic": "validated_by_user",
+      "sha256": "9693525d339e6c4bda528bb8824a2adb0feb035ef7caba74dbb7bd27ea874a4f"
+    },
+    {
+      "id": "hum-14",
+      "artistic": "validated_by_user",
+      "sha256": "f4ecb9526427bcf732574f94715d9b0a0b7b341d460c8f974a095f71b8f68ab5"
+    },
+    {
+      "id": "hum-15",
+      "artistic": "validated_by_user",
+      "sha256": "f9bb8740033b085a5c1001bfcbcf657977522297f16c84c87c4068f67f2fbd4a"
+    }
+  ],
+  "compatibility": "pending_complete_portrait_review",
+  "semanticMask": "candidate"
+}

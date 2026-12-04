@@ -28,3 +28,10 @@ jobs:
           name: portrait-lab-skin-candidate
           path: ${{ runner.temp }}/skin-evidence/
           if-no-files-found: error
+      - name: Qualify complete portraits and reproduce approved skin hashes
+        run: python -m scripts.portraits.v2.lab_full_matrix --output "$RUNNER_TEMP/full-portraits"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portrait-lab-full-portraits
+          path: ${{ runner.temp }}/full-portraits/
+          if-no-files-found: error

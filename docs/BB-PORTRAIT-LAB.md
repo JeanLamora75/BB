@@ -24,3 +24,6 @@ Les 13 modèles P01–P13 et les 48 variantes des 12 cicatrices sont accessibles
 
 ## Carnations candidates
 Le Lab propose les 15 palettes historiques en mode exploratoire. Le masque candidat est dérivé déterministement des pixels chromatiques chauds du PNG anatomique immuable, avant les traits. Il exclut les pixels neutres mais n'est pas une segmentation sémantique homologuée ; les ombres et transitions nécessitent une revue visuelle. Le moteur palette V2 conserve alpha et pixels hors masque. La CI exporte le masque réel, les 15 rendus anatomiques et leurs SHA-256. Aucune coloration implicite des calques de traits. Le mode strict exclut les carnations candidates.
+
+## Validation artistique du 4 décembre 2026
+Les 15 rendus anatomiques HUM-01 à HUM-15 sont validés par le porteur du projet sans réserve artistique. Le registre `portraits/skin/HUM-20261204/inventory.json` fixe les SHA-256 des rendus, du masque candidat et de l'archive CI. La validation ne couvre ni les nouvelles combinaisons faciales ni l'homologation sémantique du masque. La qualification complète reproduit les empreintes approuvées et exporte 15 portraits contrôlés et 60 combinaisons tournantes pour revue. Les carnations demeurent exploratoires en mode strict jusqu'à qualification des assemblages.
