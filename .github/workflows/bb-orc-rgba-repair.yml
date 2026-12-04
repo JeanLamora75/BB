@@ -1,0 +1,73 @@
+name: BB orc RGB to RGBA repair
+on:
+  push:
+    branches: [feat/orc-male-template-v1]
+    paths: ['.github/workflows/bb-orc-rgba-repair.yml']
+permissions:
+  contents: write
+jobs:
+  repair:
+    if: github.ref == 'refs/heads/feat/orc-male-template-v1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/orc-male-template-v1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt
+      - name: Produce immutable RGBA derivative
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          from PIL import Image, __version__
+          original = Path('assets/portraits/species/orc/male/base/orc-male-base-original.png')
+          derived = original.with_name('orc-male-base-rgba-v1.png')
+          cat = Path('scripts/portraits/v2/catalogues/orc-male-template-v1.json')
+          doc = Path('docs/BB-GFX-V2-ORC-MALE-TEMPLATE.md')
+          old = '4f94b586ed1b4aeb47b08f46625adf50b676188b98d80b83cf3953ccb1751f7a'
+          assert hashlib.sha256(original.read_bytes()).hexdigest() == old
+          assert not derived.exists()
+          with Image.open(original) as im:
+              assert (im.format, im.mode, im.size) == ('PNG', 'RGB', (1254, 1254))
+              expected = im.convert('RGBA')
+              with derived.open('xb') as f:
+                  expected.save(f, format='PNG')
+          with Image.open(derived) as im:
+              assert (im.format, im.mode, im.size) == ('PNG', 'RGBA', (1254, 1254))
+              assert im.tobytes() == expected.tobytes()
+              assert im.getchannel('A').getextrema() == (255, 255)
+          new = hashlib.sha256(derived.read_bytes()).hexdigest()
+          assert hashlib.sha256(original.read_bytes()).hexdigest() == old
+          data = json.loads(cat.read_text())
+          t, = data['templates']
+          a, = data['anchor']
+          assert t['source']['path'] == original.as_posix() and t['source']['sha256'] == old
+          assert a['sourceSha256'] == old
+          t['source']['path'] = derived.as_posix()
+          t['source']['sha256'] = new
+          a['sourceSha256'] = new
+          cat.write_text(json.dumps(data, indent=2) + '\n')
+          with doc.open('a', encoding='utf-8') as f:
+              f.write('\n## Correction du format source\n\n')
+              f.write('CI initiales 47340935455 et 47340942465 : échec du contrôle RGBA ; intégrité, contrat et ancrages réussis. Original RGB conservé sans modification. Copie de production : `'+derived.as_posix()+'` ; SHA-256 `'+new+'`. Conversion Pillow '+__version__+' RGB vers RGBA, alpha 255, identité de tous les pixels RGB vérifiée, dimensions 1254 × 1254 inchangées. Le catalogue et le profil anatomique sont reliés à cette copie, sans changement des 18 coordonnées validées. Qualification finale conditionnée aux tests CI.\n')
+          print('ORIGINAL SHA256', old)
+          print('DERIVED SHA256', new)
+          print('RGBA PIXEL IDENTITY PASS')
+          PY
+      - name: Commit and qualify before pushing
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- assets/portraits/species/orc/male/base/orc-male-base-rgba-v1.png scripts/portraits/v2/catalogues/orc-male-template-v1.json docs/BB-GFX-V2-ORC-MALE-TEMPLATE.md
+          git commit -m "fix(gfx): preserve original orc RGB and bind identical RGBA derivative"
+          python -m unittest discover -s scripts/portraits/v2/tests -p test_orc_male_template.py -v
+          git diff --exit-code
+          git push origin HEAD:refs/heads/feat/orc-male-template-v1
+          git rev-parse HEAD
