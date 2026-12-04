@@ -21,7 +21,8 @@ def run(output):
     fixed=dict(eyes="E02",eyebrows="S02",noses="N02",mouths="B07-v3",tattoo="",hair="")
     output.mkdir(parents=True,exist_ok=False)
     rows=[]
-    def case(choice,kind,save=True):
+    failures=[]
+    def checked_case(choice,kind):
         im=render(choice,entries)
         assert im.mode=="RGBA" and im.size==(512,512)
         if kind in ("pilosity-mouth","pilosity-color"):
@@ -35,6 +36,12 @@ def run(output):
         name=f"{len(rows)+1:03}-{kind}.png"
         im.save(output/name)
         rows.append(dict(kind=kind,selection=choice,file=name,sha256=hashlib.sha256((output/name).read_bytes()).hexdigest()))
+    def case(choice,kind):
+        try:
+            checked_case(choice,kind)
+        except (ValueError, AssertionError, OSError) as exc:
+            failures.append(dict(kind=kind,selection=choice,error=str(exc)))
+            print('BLOCKED',json.dumps(failures[-1]),flush=True)
     for model in models:
         for mouth in mouths:
             case(dict(fixed,pilosity=model,mouths=mouth),"pilosity-mouth")
@@ -61,16 +68,23 @@ def run(output):
             for choice in configurations:
                 if sync:
                     assert choice["hair_color"]==choice["brow_color"]==choice["beard_color"]
-                blob=request("/api/render?"+urlencode(choice))
-                with Image.open(io.BytesIO(blob)) as im:
-                    assert im.size==(512,512)
-                case(choice,"random-sync" if sync else "random-independent")
+                kind="random-sync" if sync else "random-independent"
+                try:
+                    blob=request("/api/render?"+urlencode(choice))
+                    with Image.open(io.BytesIO(blob)) as im:
+                        assert im.size==(512,512)
+                except (OSError,ValueError,AssertionError) as exc:
+                    failures.append(dict(kind=kind,selection=choice,error=str(exc)))
+                    continue
+                case(choice,kind)
         strict=json.loads(request("/api/random?count=3&validated=1&pilosity=1&scars=1"))
         assert all("pilosity" not in x and "scar" not in x for x in strict)
     finally:
         server.shutdown();worker.join();server.server_close()
-    (output/"audit.json").write_text(json.dumps({"status":"technical_candidate","skin":"original","cases":rows},indent=2),encoding="utf-8")
-    print(f"PASS {len(rows)} real portraits; HTTP endpoints verified; visual review pending")
+    (output/"audit.json").write_text(json.dumps({"status":"blocked" if failures else "technical_candidate","skin":"original","cases":rows,"failures":failures},indent=2),encoding="utf-8")
+    print(f"Rendered {len(rows)} real portraits; {len(failures)} blocked cases")
+    if failures:
+        raise SystemExit(1)
 if __name__=="__main__":
     import argparse
     parser=argparse.ArgumentParser()

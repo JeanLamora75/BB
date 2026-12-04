@@ -24,6 +24,7 @@ jobs:
       - name: Real pilosity and scar matrix on original skin
         run: python -m scripts.portraits.v2.lab_pilosity_matrix --output "$RUNNER_TEMP/pilosity-evidence"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: portrait-lab-pilosity-scars
           path: ${{ runner.temp }}/pilosity-evidence/
