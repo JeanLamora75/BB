@@ -125,6 +125,7 @@ def main():
     nodes={k:Layer(k,"tusk" if k.startswith("T") else "eyes" if k.startswith("E") else "nose" if k.startswith("N") else "mouth",im,im.getchannel("A")) for k,im in graph_images.items()}
     protected=Image.new("L",SIZE)
     rows=[]
+    full=out/"assemblies";full.mkdir()
     template=catalogue["templates"][0]
     identity=(template["templateId"],template["revision"],template["source"]["sha256"])
     contacts={"tusk-contact-image-left":registration["L"]["visibleContact"],"tusk-contact-image-right":registration["R"]["visibleContact"]}
@@ -145,6 +146,7 @@ def main():
         for k in seq[:3]+(["T01"] if t else []):original=Image.alpha_composite(original,images[k])
         if rendered.tobytes()!=original.tobytes():raise ValueError("Visual change")
         case=f"{e}-{n}-{b}"+("-T01" if t else "-NO-TUSK")
+        rendered.save(full/(case+".png"))
         rows.append({"case":case,"rgbaSha256":sha(rendered.tobytes()),"order":seq})
     matrix_sha=sha("".join(f"{r['case']}:{r['rgbaSha256']}\n" for r in sorted(rows,key=lambda r:r["case"])).encode())
     if len(rows)!=432 or matrix_sha!=REFERENCE_MATRIX: raise ValueError("Historical 432 pixel fingerprints mismatch: "+matrix_sha)
@@ -156,6 +158,10 @@ def main():
             "limitations":["Independent semantic traces are not a guarantee of opaque mouth openings.","T01 uses the official compose_ornaments primitive in 216 cases; generic catalogue manifest and resolver binding remain pending.","Historical provenance BB-GFX-03/15/18/22 remains unresolved.","No facial hair or eyebrows introduced.","No permanent backup verified yet."]}
     (out/"matrix-432.json").write_text(json.dumps(rows,indent=2)+"\n")
     (out/"contract-report.json").write_text(json.dumps(report,indent=2,sort_keys=True)+"\n")
+    import shutil
+    source_dir=out/"immutable-inputs"
+    for path in sorted(set(input_hashes)|{ORIGINAL,template["source"]["path"],CATALOGUE,PROTOCOL,"scripts/portraits/v2/orc_male_contract.py","scripts/portraits/v2/orc_male_qualification.py","docs/BB-GFX-V2-ORC-MALE-19-CONSOLIDATION.md"}):
+        target=source_dir/path;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(from_commit(root,a.commit,path))
     files={p.relative_to(out).as_posix():sha(p.read_bytes()) for p in sorted(out.rglob("*")) if p.is_file()}
     (out/"EVIDENCE-SHA256.json").write_text(json.dumps(files,indent=2,sort_keys=True)+"\n")
     print(json.dumps(report,indent=2,sort_keys=True))
