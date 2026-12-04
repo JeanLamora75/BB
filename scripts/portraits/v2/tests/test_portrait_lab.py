@@ -1,4 +1,8 @@
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from scripts.portraits.v2.lab_catalog import discover, approvals, preferred
+from scripts.portraits.v2.portrait_lab import ROOT
 from scripts.portraits.v2.portrait_lab import BASE, catalog, render, batch
 
 class PortraitLabTests(unittest.TestCase):
@@ -27,3 +31,28 @@ class PortraitLabTests(unittest.TestCase):
         choice["eyes"] = "../../unknown"
         with self.assertRaises(ValueError):
             render(choice, self.entries)
+
+    def test_b07_versions_and_approval(self):
+        for key in ("B07", "B07-v2", "B07-v3"):
+            self.assertIn(key, self.entries["mouths"])
+        verified = approvals(ROOT, self.entries)
+        self.assertIn(("mouths", "B07-v3"), verified)
+        pool = preferred(self.entries, verified)
+        self.assertIn("B07-v3", pool["mouths"])
+        self.assertNotIn("B07", pool["mouths"])
+        self.assertNotIn("B07-v2", pool["mouths"])
+        choice = dict(eyes="E02", eyebrows="S02", noses="N02", mouths="B07-v3", tattoo="T04-v2", hair="C04")
+        self.assertEqual(render(choice, self.entries).size, (512, 512))
+        old = render(dict(choice, mouths="B07"), self.entries)
+        self.assertNotEqual(old.tobytes(), render(choice, self.entries).tobytes())
+
+    def test_unapproved_new_revision_does_not_replace_baseline(self):
+        entries = {"mouths": {"B07": Path("parts/mouths/B07-layer.png"),
+                              "B07-v9": Path("parts/mouths/candidates/B07-v9-layer.png")}}
+        self.assertEqual(list(preferred(entries, set())["mouths"]), ["B07"])
+        self.assertEqual(preferred(entries, set(), True)["mouths"], {})
+
+    def test_numeric_version_order(self):
+        entries = {"mouths": {"B07-v2": Path("a"), "B07-v10": Path("b")}}
+        verified = {("mouths", k) for k in entries["mouths"]}
+        self.assertEqual(list(preferred(entries, verified)["mouths"]), ["B07-v10"])

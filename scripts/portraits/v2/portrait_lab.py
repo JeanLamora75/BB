@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 from PIL import Image
 from .compositor import compose
+from .lab_catalog import discover, approvals, preferred, identity
 
 ROOT = Path(__file__).resolve().parents[3]
 ASSETS = ROOT / "assets/portraits/species/human/male"
@@ -18,19 +19,7 @@ SLOTS = {"eyes": "Yeux", "eyebrows": "Sourcils", "noses": "Nez",
          "mouths": "Bouche", "tattoo": "Tatouage", "hair": "Cheveux"}
 
 def catalog(assets=ASSETS):
-    result = {}
-    for slot in SLOTS:
-        if slot == "tattoo":
-            paths = (assets / "parts/markings/tattoos/candidates").glob("T*/T*-layer.png")
-        else:
-            paths = (assets / "parts" / slot).glob("*-layer.png")
-        result[slot] = {p.stem.removesuffix("-layer") if slot != "tattoo" else p.parent.name: p
-                        for p in sorted(paths) if p.is_file()}
-        if slot in ("tattoo", "hair"):
-            result[slot] = {"": None, **result[slot]}
-        if not result[slot]:
-            raise ValueError(f"Catalogue vide : {slot}")
-    return result
+    return discover(assets)
 
 def render(selection, entries, base_path=BASE):
     if set(selection) != set(entries):
@@ -80,7 +69,7 @@ def batch(entries, count, seed=None):
         rows.append(row)
     return rows
 
-def handler(entries):
+def handler(entries=None):
     class Handler(BaseHTTPRequestHandler):
         def send_bytes(self, status, mime, body):
             self.send_response(status)
@@ -96,6 +85,9 @@ def handler(entries):
 
         def do_GET(self):
             try:
+                active = catalog() if entries is None else entries
+                approved = approvals(ROOT, active) if entries is None else set()
+                defaults = preferred(active, approved)
                 url = urlsplit(self.path)
                 query = parse_qs(url.query, keep_blank_values=True, strict_parsing=True)
                 if any(len(v) != 1 for v in query.values()):
@@ -104,11 +96,15 @@ def handler(entries):
                 if url.path == "/" and not params:
                     self.send_bytes(200, "text/html; charset=utf-8", UI.read_bytes())
                 elif url.path == "/api/catalog" and not params:
-                    self.json([{"key": k, "label": SLOTS[k], "options": list(v)} for k, v in entries.items()])
-                elif url.path == "/api/random" and set(params) == {"count"}:
-                    self.json(batch(entries, int(params["count"])))
+                    self.json([{"key": k, "label": SLOTS[k], "options": list(v), "preferred": list(defaults[k]),
+                                "validated": [key for key in v if (k, key) in approved]} for k, v in active.items()])
+                elif url.path == "/api/random" and set(params) in ({"count"}, {"count", "validated"}):
+                    pool = preferred(active, approved, params.get("validated") == "1")
+                    if any(not v for v in pool.values()):
+                        raise ValueError("Catalogue valide incomplet : utiliser le mode exploratoire")
+                    self.json(batch(pool, int(params["count"])))
                 elif url.path == "/api/render":
-                    image = render(params, entries)
+                    image = render(params, active)
                     output = io.BytesIO()
                     image.save(output, format="PNG")
                     self.send_bytes(200, "image/png", output.getvalue())
@@ -123,8 +119,8 @@ def main():
     parser.add_argument("--port", type=int, default=3017)
     parser.add_argument("--open", action="store_true")
     args = parser.parse_args()
-    entries = catalog()
-    with HTTPServer(("127.0.0.1", args.port), handler(entries)) as server:
+    catalog()
+    with HTTPServer(("127.0.0.1", args.port), handler()) as server:
         url = f"http://127.0.0.1:{server.server_port}/"
         print(f"BB Portrait Lab : {url}", flush=True)
         if args.open:
