@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "scope": "Portrait Lab pilosity and scars on original skin, including P06-v2/B04 adaptation and 12 colors",
+  "decision": "validated_by_user",
+  "date": "2026-12-04",
+  "qualifiedCommit": "901aa09a398aeca14518303d2eb5cba3417957b1",
+  "runId": 47327442596,
+  "artifactId": 15838300664,
+  "archiveSha256": "7934badd2ceaafe88de3483f05783950768503491603827beef42b7b79f22a7f",
+  "tests": {
+    "v2": 279,
+    "assemblies": 370,
+    "blocked": 0,
+    "pilosityMouth": 130,
+    "pilosityColor": 156,
+    "p06B04Color": 12,
+    "scarVariants": 48,
+    "random": 24
+  },
+  "skin": "original",
+  "excluded": "skin recoloring and its separate branch",
+  "limitations": [
+    "Targeted matrix, not exhaustive cross-product",
+    "Contextual variants remain exploratory in strict mode",
+    "No Windows browser end-to-end certification"
+  ]
+}
