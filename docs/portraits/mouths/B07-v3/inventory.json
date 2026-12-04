@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "componentType": "mouth",
+  "componentId": "B07-v3",
+  "status": "artistically_validated_candidate",
+  "sourceComponent": "B07",
+  "expression": "rictus de mepris",
+  "validation": {
+    "artistic": "validated_by_user",
+    "publication": "not_published_by_assistant",
+    "validatedOn": "2026-12-04"
+  },
+  "files": {
+    "layer": "assets/portraits/species/human/male/parts/mouths/candidates/corrections/B07-v3-layer.png",
+    "assembly": "_bmad-output/test-artifacts/portraits/v2/production/mouths/B07-v3/assemblages/C04-T04-v2-B07-v3-N02-S02-E02.png"
+  },
+  "testCombination": {
+    "hair": "C04",
+    "tattoo": "T04-v2",
+    "nose": "N02",
+    "eyebrows": "S02",
+    "eyes": "E02"
+  }
+}

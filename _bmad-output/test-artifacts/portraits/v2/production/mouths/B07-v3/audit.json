@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "componentId": "B07-v3",
+  "status": "artistically_validated_candidate",
+  "expression": "rictus de mepris",
+  "validatedByUser": true,
+  "validatedOn": "2026-12-04",
+  "files": {
+    "layer": "assets/portraits/species/human/male/parts/mouths/candidates/corrections/B07-v3-layer.png",
+    "assembly": "_bmad-output/test-artifacts/portraits/v2/production/mouths/B07-v3/assemblages/C04-T04-v2-B07-v3-N02-S02-E02.png"
+  },
+  "layer": {
+    "mode": "RGBA",
+    "size": [
+      512,
+      512
+    ],
+    "bbox": [
+      224,
+      263,
+      288,
+      284
+    ],
+    "alphaExtrema": [
+      0,
+      255
+    ]
+  },
+  "testCombination": {
+    "hair": "C04",
+    "tattoo": "T04-v2",
+    "nose": "N02",
+    "eyebrows": "S02",
+    "eyes": "E02"
+  },
+  "notes": [
+    "Véritable assemblage Python/Pillow.",
+    "Aucune publication GitHub effectuée par l assistant.",
+    "Candidat destiné à un envoi manuel sur GitHub."
+  ]
+}
