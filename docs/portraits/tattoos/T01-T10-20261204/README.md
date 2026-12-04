@@ -1,6 +1,6 @@
 # Lot T01–T10 — export de candidats BB-GFX V2
 
-Validation artistique globale donnée par le porteur le 4 décembre 2026. T09 : référence IA approuvée, reconstruction Pillow distincte à revoir visuellement. Les neuf autres compositions sont reproduites pixel pour pixel.
+Validation artistique globale donnée par le porteur le 4 décembre 2026. T09 : référence IA approuvée, puis reconstruction Pillow distincte validée artistiquement par le porteur le 4 décembre 2026. Les dix assemblages publiés ont été recomposés pixel pour pixel depuis le témoin et leurs calques.
 
 Décompresser à la racine d'un clone de la branche `tatouage`, vérifier les collisions et examiner les fichiers avant commit. Ne pas fusionner sur main. Les chemins tattoos/candidates reprennent la convention scars/candidates du dépôt ; cette famille de dossiers est nouvelle. Aucun registre ou catalogue existant n'est écrasé. `inventory.json` est un inventaire local, pas un catalogue nominal validé par le schéma V2.
 

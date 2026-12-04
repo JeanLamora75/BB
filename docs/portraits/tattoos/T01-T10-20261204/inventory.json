@@ -269,7 +269,7 @@
       "categoryId": "tattoo",
       "slot": "tattoo",
       "status": "candidate",
-      "artistic": "validated_reference_reconstruction_pending",
+      "artistic": "validated_by_user",
       "technical": "local_overlay_verified",
       "compatibility": "pending_full_matrix",
       "publication": "not_published",
@@ -287,11 +287,11 @@
         270
       ],
       "outside_alpha_changed": 0,
-      "exact_approved_composition": null,
+      "exact_approved_composition": true,
       "limitations": [
         "RGB ink depends on witness for some layers; compatibility across skin tones not demonstrated",
         "Nominal V2 from individual assets not executed",
-        "T09 reconstruction requires visual confirmation"
+        "T09 Pillow reconstruction visually approved by project owner on 2026-12-04; reference IA retained separately"
       ]
     },
     {

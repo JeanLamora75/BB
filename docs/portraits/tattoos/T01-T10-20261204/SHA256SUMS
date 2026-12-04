@@ -38,7 +38,7 @@ a720415b4e53a2712682bd1e28bcce4857130a85fb815bcc76aa754fbe483333  _bmad-output/t
 802bf64fcfef58e96b5f9c1197afa0c52cc036070df2c3991025ba8733e7c529  _bmad-output/test-artifacts/portraits/v2/production/tattoos/T01-T10-20261204/T08/original-calque.png
 c5a74fbd4dc3a2319178fbe35e32df76386b55d8daeff7a75b427d0f7ffbc178  _bmad-output/test-artifacts/portraits/v2/production/tattoos/T01-T10-20261204/T08/source/image(20261204-081005).png
 b079b4aacc743d084f44da19c62b85739745da85e16f97240d03dd7c94b22a0d  _bmad-output/test-artifacts/portraits/v2/production/tattoos/T01-T10-20261204/T09/assemblage.png
-2faae66d7ac7a40c831eba2b6507612e409f2e83dd15cfcec496c421a6e5b311  _bmad-output/test-artifacts/portraits/v2/production/tattoos/T01-T10-20261204/T09/audit.json
+70e78cd29ac54fb24ac85aea901ab5f88eaf58e05643e6e39a84cdb25ca2d39f  _bmad-output/test-artifacts/portraits/v2/production/tattoos/T01-T10-20261204/T09/audit.json
 43d713476bd883ec8479169ef2eb029d8d5188999775415fac0cfe30956ba289  _bmad-output/test-artifacts/portraits/v2/production/tattoos/T01-T10-20261204/T09/reference-artistique-IA-NON-ASSEMBLAGE.png
 673a4f4faa38b66bddd62526b8c73eebae58bae09db9b0f2828ab0fad202e13a  _bmad-output/test-artifacts/portraits/v2/production/tattoos/T01-T10-20261204/T09/source/image(20261204-081207).png
 b09f01bd06ba8a2df1e0a4f34ff0354c04e7a8f76dd002938ff69f54d320243a  _bmad-output/test-artifacts/portraits/v2/production/tattoos/T01-T10-20261204/T10/assemblage.png
@@ -69,6 +69,6 @@ dfee007a5342578e6d56272f704fc0ff08b076da0d4ed0a12ee984ab1de207c7  assets/portrai
 40454ac8e2f6433e131d1e893855760351c3698c06eca48bd805373b8bab08a8  assets/portraits/species/human/male/parts/markings/tattoos/candidates/T08-v1/T08-layer.png
 108308891522626153f4c974748f0eeb31fbc7060cd810c49a8172bd4b4bfe82  assets/portraits/species/human/male/parts/markings/tattoos/candidates/T09-v2-reconstruction/T09-layer.png
 837bfc6e74ab9fc5b2314287da16b80b6ce5753b97b7d3d58068d863a20723a1  assets/portraits/species/human/male/parts/markings/tattoos/candidates/T10-v4/T10-layer.png
-80b9b0d20aebd860b4df9aacad80a0c4f5e6dd49f02a4483fab717071c6013da  docs/portraits/tattoos/T01-T10-20261204/README.md
-c59c56333ca47e88309db3675ad2381e055c6cea375060210563f0b80e21df9d  docs/portraits/tattoos/T01-T10-20261204/inventory.json
+4381f98e7b0b27f4d1ff01841273a8f976aabe4fa9603561d4d69fcb428a45c9  docs/portraits/tattoos/T01-T10-20261204/README.md
+6296d5017820bfcf695f8b4303fec6802304bda96fa5cf804f537c0c2be0ef9f  docs/portraits/tattoos/T01-T10-20261204/inventory.json
 3f08ab119ad7f104a4a0c68e4202ed04f9001f31e517f5641751a8d30306728e  scripts/portraits/v2/tattoos/verify_tattoo_export.py
