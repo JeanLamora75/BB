@@ -1,0 +1,56 @@
+name: BB orc male 19 assets qualification
+
+on:
+  push:
+    branches:
+      - chore/orc-male-19-assets-qualification-20261204
+    paths:
+      - 'scripts/portraits/v2/orc_male_qualification.py'
+      - '.github/workflows/bb-orc-male-19-qualification.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  qualify-19:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned BB-GFX V2 contracts and Pillow
+        run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt
+      - name: Validate published inventory and real 432-image preflight
+        run: |
+          set -o pipefail
+          python _bmad-output/test-artifacts/portraits/v2/orc-male-face-v1/verify_import.py 2>&1 | tee "$RUNNER_TEMP/orc-import.log"
+      - name: Run existing official orc template tests
+        run: |
+          set -o pipefail
+          python -m unittest discover -s scripts/portraits/v2/tests -p 'test_orc_male_template.py' -v 2>&1 | tee "$RUNNER_TEMP/orc-template.log"
+      - name: Run 18 official V2 candidates and 432 real Pillow assemblies
+        run: |
+          set -o pipefail
+          python -m scripts.portraits.v2.orc_male_qualification \
+            --root . --commit "$GITHUB_SHA" --output "$RUNNER_TEMP/orc-male-qualification" \
+            2>&1 | tee "$RUNNER_TEMP/orc-qualification.log"
+      - name: Ensure tracked validated inputs remain unchanged
+        if: always()
+        run: git diff --exit-code
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: orc-male-19-assets-432-evidence
+          path: |
+            ${{ runner.temp }}/orc-import.log
+            ${{ runner.temp }}/orc-template.log
+            ${{ runner.temp }}/orc-qualification.log
+            ${{ runner.temp }}/orc-male-qualification/
+          if-no-files-found: warn
+          retention-days: 30
