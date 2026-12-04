@@ -21,3 +21,10 @@ jobs:
       - run: |
           python -c "from pathlib import Path; s=Path('tools/portrait-lab/index.html').read_text(); Path('/tmp/lab.js').write_text(s.split('<script>')[1].split('</script>')[0])"
           node --check /tmp/lab.js
+      - name: Produce candidate skin evidence
+        run: python -m scripts.portraits.v2.lab_skin --output "$RUNNER_TEMP/skin-evidence"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portrait-lab-skin-candidate
+          path: ${{ runner.temp }}/skin-evidence/
+          if-no-files-found: error

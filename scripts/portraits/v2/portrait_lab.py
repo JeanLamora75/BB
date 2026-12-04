@@ -10,6 +10,7 @@ from urllib.parse import parse_qs, urlsplit
 from PIL import Image, ImageChops
 from .compositor import compose
 from .palette import recolor
+from . import lab_skin
 from .lab_context import inventory, pilosity_layers, safe_pilosity, scar_options, apply_scar
 from .lab_catalog import discover, approvals, preferred, identity
 
@@ -47,6 +48,7 @@ def tint_hair(layer, path, slot, palette_id):
 
 def render(selection, entries, base_path=BASE):
     selection = dict(selection)
+    skin_color = selection.pop("skin_color", "")
     pilosity = selection.pop("pilosity", "")
     scar = selection.pop("scar", "")
     beard_color = selection.pop("beard_color", "")
@@ -60,6 +62,7 @@ def render(selection, entries, base_path=BASE):
         if source.format != "PNG" or source.mode != "RGBA" or source.width != source.height:
             raise ValueError("Gabarit PNG RGBA carre requis")
         result = source.resize((512, 512), Image.Resampling.LANCZOS)
+    result = lab_skin.tint(ROOT, base_path, result, skin_color)
     for slot in SLOTS:
         if slot == "tattoo" and scar:
             result = apply_scar(ROOT, result, scar)
@@ -144,9 +147,11 @@ def handler(entries=None):
                                 "validated": [key for key in v if (k, key) in approved]} for k, v in active.items()])
                 elif url.path == "/api/context" and not params:
                     self.json({"pilosity": list(inventory(ROOT)["pilosity"]), "scars": list(scar_options(ROOT))})
+                elif url.path == "/api/skin-colors" and not params:
+                    self.json([{"id": k, "label": v[0], "rgb": v[1]} for k,v in lab_skin.palettes(ROOT).items()])
                 elif url.path == "/api/colors" and not params:
                     self.json([{"id": k, "label": v[0], "rgb": v[1]} for k,v in hair_palettes().items()])
-                elif url.path == "/api/random" and "count" in params and set(params) <= {"count", "validated", "colors", "sync", "pilosity", "scars"}:
+                elif url.path == "/api/random" and "count" in params and set(params) <= {"count", "validated", "colors", "sync", "pilosity", "scars", "skin"}:
                     pool = preferred(active, approved, params.get("validated") == "1")
                     if any(not v for v in pool.values()):
                         raise ValueError("Catalogue valide incomplet : utiliser le mode exploratoire")
@@ -159,6 +164,8 @@ def handler(entries=None):
                     # Contextual variants are exploratory even when the source model was artistically validated.
                     if params.get("validated") != "1":
                         for row in rows:
+                            if params.get("skin") == "1":
+                                row["skin_color"] = random.choice(list(lab_skin.palettes(ROOT)))
                             if params.get("pilosity") == "1":
                                 row["pilosity"] = random.choice(["", *inventory(ROOT)["pilosity"]])
                                 row["beard_color"] = (row.get("hair_color", "") if params.get("sync") == "1"
