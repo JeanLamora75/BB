@@ -13,3 +13,7 @@
 ## Revue technique
 
 Le résolveur exige un PNG RGBA aux dimensions natives déclarées et une empreinte SHA-256 exacte. Le catalogue ne contient encore aucun composant, scénario ou profil de compatibilité de production : une résolution complète ne peut pas être déclarée réussie. Les profils masque et palette restent réservés. La validation artistique ne vaut pas homologation technique. Ne pas fusionner main sans accord explicite du porteur.
+
+## Correction du format source
+
+CI initiales 47340935455 et 47340942465 : échec du contrôle RGBA ; intégrité, contrat et ancrages réussis. Original RGB conservé sans modification. Copie de production : `assets/portraits/species/orc/male/base/orc-male-base-rgba-v1.png` ; SHA-256 `e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed`. Conversion Pillow 11.3.0 RGB vers RGBA, alpha 255, identité de tous les pixels RGB vérifiée, dimensions 1254 × 1254 inchangées. Le catalogue et le profil anatomique sont reliés à cette copie, sans changement des 18 coordonnées validées. Qualification finale conditionnée aux tests CI.

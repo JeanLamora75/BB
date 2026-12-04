@@ -7,8 +7,8 @@
       "gender": "male",
       "revision": 1,
       "source": {
-        "path": "assets/portraits/species/orc/male/base/orc-male-base-original.png",
-        "sha256": "4f94b586ed1b4aeb47b08f46625adf50b676188b98d80b83cf3953ccb1751f7a",
+        "path": "assets/portraits/species/orc/male/base/orc-male-base-rgba-v1.png",
+        "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed",
         "nativeWidth": 1254,
         "nativeHeight": 1254
       },
@@ -30,7 +30,7 @@
       "revision": 1,
       "templateId": "orc-male-png-v1",
       "templateRevision": 1,
-      "sourceSha256": "4f94b586ed1b4aeb47b08f46625adf50b676188b98d80b83cf3953ccb1751f7a",
+      "sourceSha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed",
       "coordinateSpace": "png-512",
       "normalization": "resize-square-lanczos",
       "bounds": [
