@@ -1,0 +1,32 @@
+{
+  "id": "T08",
+  "name": "Crâne ailé",
+  "revision": "1",
+  "categoryId": "tattoo",
+  "slot": "tattoo",
+  "status": "candidate",
+  "artistic": "validated_by_user",
+  "technical": "local_overlay_verified",
+  "compatibility": "pending_full_matrix",
+  "publication": "not_published",
+  "layer": "assets/portraits/species/human/male/parts/markings/tattoos/candidates/T08-v1/T08-layer.png",
+  "mask": "assets/portraits/species/human/male/masks/markings/tattoos/candidates/T08-v1/T08-alpha.png",
+  "assembly": "_bmad-output/test-artifacts/portraits/v2/production/tattoos/T01-T10-20261204/T08/assemblage.png",
+  "sha256_layer": "40454ac8e2f6433e131d1e893855760351c3698c06eca48bd805373b8bab08a8",
+  "sha256_mask": "cd20302c479af2af1831956eb5f1e23643f043edd443860f34820e3ffe1b4faa",
+  "sha256_assembly": "a720415b4e53a2712682bd1e28bcce4857130a85fb815bcc76aa754fbe483333",
+  "alpha_pixels": 1321,
+  "bbox": [
+    221,
+    159,
+    291,
+    198
+  ],
+  "outside_alpha_changed": 0,
+  "exact_approved_composition": true,
+  "limitations": [
+    "RGB ink depends on witness for some layers; compatibility across skin tones not demonstrated",
+    "Nominal V2 from individual assets not executed",
+    "Original approved pixels reproduced"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "T07",
+  "name": "XIII barbelé",
+  "revision": "2",
+  "categoryId": "tattoo",
+  "slot": "tattoo",
+  "status": "candidate",
+  "artistic": "validated_by_user",
+  "technical": "local_overlay_verified",
+  "compatibility": "pending_full_matrix",
+  "publication": "not_published",
+  "layer": "assets/portraits/species/human/male/parts/markings/tattoos/candidates/T07-v2/T07-layer.png",
+  "mask": "assets/portraits/species/human/male/masks/markings/tattoos/candidates/T07-v2/T07-alpha.png",
+  "assembly": "_bmad-output/test-artifacts/portraits/v2/production/tattoos/T01-T10-20261204/T07/assemblage.png",
+  "sha256_layer": "4a6edac1b8d86255cdb0e7bd78f98c1a0d81ff1df269c218f9be46e043960d1b",
+  "sha256_mask": "74b9dc75297e7d8e0c5b6fe232d398bfa63b9802c3c1a3fd0753c4204e0106cf",
+  "sha256_assembly": "5a765d50ed8cc7cce26905f1b8945761edf354f2b87f5329b55f0de3dd77effe",
+  "alpha_pixels": 508,
+  "bbox": [
+    274,
+    238,
+    312,
+    270
+  ],
+  "outside_alpha_changed": 0,
+  "exact_approved_composition": true,
+  "limitations": [
+    "RGB ink depends on witness for some layers; compatibility across skin tones not demonstrated",
+    "Nominal V2 from individual assets not executed",
+    "Original approved pixels reproduced"
+  ]
+}

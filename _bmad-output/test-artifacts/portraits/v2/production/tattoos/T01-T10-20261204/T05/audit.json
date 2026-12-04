@@ -1,0 +1,32 @@
+{
+  "id": "T05",
+  "name": "Ballon à pointes",
+  "revision": "2",
+  "categoryId": "tattoo",
+  "slot": "tattoo",
+  "status": "candidate",
+  "artistic": "validated_by_user",
+  "technical": "local_overlay_verified",
+  "compatibility": "pending_full_matrix",
+  "publication": "not_published",
+  "layer": "assets/portraits/species/human/male/parts/markings/tattoos/candidates/T05-v2/T05-layer.png",
+  "mask": "assets/portraits/species/human/male/masks/markings/tattoos/candidates/T05-v2/T05-alpha.png",
+  "assembly": "_bmad-output/test-artifacts/portraits/v2/production/tattoos/T01-T10-20261204/T05/assemblage.png",
+  "sha256_layer": "dfee007a5342578e6d56272f704fc0ff08b076da0d4ed0a12ee984ab1de207c7",
+  "sha256_mask": "38b183f3449a69ca9f45680d52b82a171a1018a9cbcaaccd2d8cc6d67ea36def",
+  "sha256_assembly": "468f67ef8e92135763a385128456d2313e81e28347221878fa10820a4417ba55",
+  "alpha_pixels": 551,
+  "bbox": [
+    280,
+    250,
+    314,
+    290
+  ],
+  "outside_alpha_changed": 0,
+  "exact_approved_composition": true,
+  "limitations": [
+    "RGB ink depends on witness for some layers; compatibility across skin tones not demonstrated",
+    "Nominal V2 from individual assets not executed",
+    "Original approved pixels reproduced"
+  ]
+}

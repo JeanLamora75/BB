@@ -1,0 +1,32 @@
+{
+  "id": "T06",
+  "name": "Dés de Nuffle",
+  "revision": "4",
+  "categoryId": "tattoo",
+  "slot": "tattoo",
+  "status": "candidate",
+  "artistic": "validated_by_user",
+  "technical": "local_overlay_verified",
+  "compatibility": "pending_full_matrix",
+  "publication": "not_published",
+  "layer": "assets/portraits/species/human/male/parts/markings/tattoos/candidates/T06-v4/T06-layer.png",
+  "mask": "assets/portraits/species/human/male/masks/markings/tattoos/candidates/T06-v4/T06-alpha.png",
+  "assembly": "_bmad-output/test-artifacts/portraits/v2/production/tattoos/T01-T10-20261204/T06/assemblage.png",
+  "sha256_layer": "212294bb6adce875246663fd237632238f2e13776232669c89bcc240c9d08ff9",
+  "sha256_mask": "f6b03a85e32372276decf33f8829a8b9408131eb6f0b5fcad86f956f767f706f",
+  "sha256_assembly": "cc59e9b965a759429f6155fe148531ef87c966b58248fef34af431ce73fd0bd8",
+  "alpha_pixels": 583,
+  "bbox": [
+    197,
+    249,
+    234,
+    277
+  ],
+  "outside_alpha_changed": 0,
+  "exact_approved_composition": true,
+  "limitations": [
+    "RGB ink depends on witness for some layers; compatibility across skin tones not demonstrated",
+    "Nominal V2 from individual assets not executed",
+    "Original approved pixels reproduced"
+  ]
+}

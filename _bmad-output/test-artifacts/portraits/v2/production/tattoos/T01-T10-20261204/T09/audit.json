@@ -1,0 +1,32 @@
+{
+  "id": "T09",
+  "name": "Éclairs noirs",
+  "revision": "2-reconstruction",
+  "categoryId": "tattoo",
+  "slot": "tattoo",
+  "status": "candidate",
+  "artistic": "validated_reference_reconstruction_pending",
+  "technical": "local_overlay_verified",
+  "compatibility": "pending_full_matrix",
+  "publication": "not_published",
+  "layer": "assets/portraits/species/human/male/parts/markings/tattoos/candidates/T09-v2-reconstruction/T09-layer.png",
+  "mask": "assets/portraits/species/human/male/masks/markings/tattoos/candidates/T09-v2-reconstruction/T09-alpha.png",
+  "assembly": "_bmad-output/test-artifacts/portraits/v2/production/tattoos/T01-T10-20261204/T09/assemblage.png",
+  "sha256_layer": "108308891522626153f4c974748f0eeb31fbc7060cd810c49a8172bd4b4bfe82",
+  "sha256_mask": "0d0f7a9eb7670bd0881cfa1e3f1ab1eb9bb6ea05a8dfe28d9b703770ddc3c902",
+  "sha256_assembly": "b079b4aacc743d084f44da19c62b85739745da85e16f97240d03dd7c94b22a0d",
+  "alpha_pixels": 730,
+  "bbox": [
+    201,
+    235,
+    312,
+    270
+  ],
+  "outside_alpha_changed": 0,
+  "exact_approved_composition": null,
+  "limitations": [
+    "RGB ink depends on witness for some layers; compatibility across skin tones not demonstrated",
+    "Nominal V2 from individual assets not executed",
+    "T09 reconstruction requires visual confirmation"
+  ]
+}

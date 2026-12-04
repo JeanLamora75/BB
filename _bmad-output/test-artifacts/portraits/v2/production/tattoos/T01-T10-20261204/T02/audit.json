@@ -1,0 +1,32 @@
+{
+  "id": "T02",
+  "name": "Tribal",
+  "revision": "4",
+  "categoryId": "tattoo",
+  "slot": "tattoo",
+  "status": "candidate",
+  "artistic": "validated_by_user",
+  "technical": "local_overlay_verified",
+  "compatibility": "pending_full_matrix",
+  "publication": "not_published",
+  "layer": "assets/portraits/species/human/male/parts/markings/tattoos/candidates/T02-v4/T02-layer.png",
+  "mask": "assets/portraits/species/human/male/masks/markings/tattoos/candidates/T02-v4/T02-alpha.png",
+  "assembly": "_bmad-output/test-artifacts/portraits/v2/production/tattoos/T01-T10-20261204/T02/assemblage.png",
+  "sha256_layer": "f2ed1368eae68e0cd7a4fad1cce04ddd51e4cc8dfa9349f692f6af13ad45824c",
+  "sha256_mask": "7f9a0adaeb55d059c0c83dda17a2acc67d23b7dd0350ff2f61b17e117b7eb964",
+  "sha256_assembly": "0d67d1fa629c831ef87caebe3ca6ea223bd948f848189681a93b24c4e92454f3",
+  "alpha_pixels": 1338,
+  "bbox": [
+    203,
+    223,
+    237,
+    292
+  ],
+  "outside_alpha_changed": 0,
+  "exact_approved_composition": true,
+  "limitations": [
+    "RGB ink depends on witness for some layers; compatibility across skin tones not demonstrated",
+    "Nominal V2 from individual assets not executed",
+    "Original approved pixels reproduced"
+  ]
+}

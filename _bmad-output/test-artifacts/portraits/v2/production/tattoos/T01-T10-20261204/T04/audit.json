@@ -1,0 +1,32 @@
+{
+  "id": "T04",
+  "name": "Fil barbelé",
+  "revision": "2",
+  "categoryId": "tattoo",
+  "slot": "tattoo",
+  "status": "candidate",
+  "artistic": "validated_by_user",
+  "technical": "local_overlay_verified",
+  "compatibility": "pending_full_matrix",
+  "publication": "not_published",
+  "layer": "assets/portraits/species/human/male/parts/markings/tattoos/candidates/T04-v2/T04-layer.png",
+  "mask": "assets/portraits/species/human/male/masks/markings/tattoos/candidates/T04-v2/T04-alpha.png",
+  "assembly": "_bmad-output/test-artifacts/portraits/v2/production/tattoos/T01-T10-20261204/T04/assemblage.png",
+  "sha256_layer": "c20b058790f9507008385e2c5f70b4bfab95ccaff18214d78a70b113ab7c04e4",
+  "sha256_mask": "9778c3163aa993b1c6495a0630e61d91dd58400fd1c305ca94dbd559c3a8d445",
+  "sha256_assembly": "8f7eb0103a830ad6168ee89b91677581c7a0d7e723a77daaf4fc63e2de13d39e",
+  "alpha_pixels": 1086,
+  "bbox": [
+    197,
+    165,
+    315,
+    192
+  ],
+  "outside_alpha_changed": 0,
+  "exact_approved_composition": true,
+  "limitations": [
+    "RGB ink depends on witness for some layers; compatibility across skin tones not demonstrated",
+    "Nominal V2 from individual assets not executed",
+    "Original approved pixels reproduced"
+  ]
+}

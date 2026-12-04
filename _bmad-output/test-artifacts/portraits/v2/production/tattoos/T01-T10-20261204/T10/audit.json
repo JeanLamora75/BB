@@ -1,0 +1,32 @@
+{
+  "id": "T10",
+  "name": "Os croisés",
+  "revision": "4",
+  "categoryId": "tattoo",
+  "slot": "tattoo",
+  "status": "candidate",
+  "artistic": "validated_by_user",
+  "technical": "local_overlay_verified",
+  "compatibility": "pending_full_matrix",
+  "publication": "not_published",
+  "layer": "assets/portraits/species/human/male/parts/markings/tattoos/candidates/T10-v4/T10-layer.png",
+  "mask": "assets/portraits/species/human/male/masks/markings/tattoos/candidates/T10-v4/T10-alpha.png",
+  "assembly": "_bmad-output/test-artifacts/portraits/v2/production/tattoos/T01-T10-20261204/T10/assemblage.png",
+  "sha256_layer": "837bfc6e74ab9fc5b2314287da16b80b6ce5753b97b7d3d58068d863a20723a1",
+  "sha256_mask": "147750e9da2ace275a63e4ee9428ddcfd1a704fccbfbcbcd572eb0a540abc80c",
+  "sha256_assembly": "b09f01bd06ba8a2df1e0a4f34ff0354c04e7a8f76dd002938ff69f54d320243a",
+  "alpha_pixels": 1358,
+  "bbox": [
+    200,
+    239,
+    312,
+    277
+  ],
+  "outside_alpha_changed": 0,
+  "exact_approved_composition": true,
+  "limitations": [
+    "RGB ink depends on witness for some layers; compatibility across skin tones not demonstrated",
+    "Nominal V2 from individual assets not executed",
+    "Original approved pixels reproduced"
+  ]
+}

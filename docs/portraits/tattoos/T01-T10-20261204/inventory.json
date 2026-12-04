@@ -1,0 +1,330 @@
+{
+  "type": "local_candidate_inventory_not_nominal_v2_catalogue",
+  "templateId": "human-male-png-v1",
+  "template_sha256": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844",
+  "witness_sha256": "73bc633b6e0b2958680c0719420ff027187f4a3cf2f639d68a41f7e716108216",
+  "source_run": 47281233711,
+  "user_validation": "T01 through T10",
+  "items": [
+    {
+      "id": "T01",
+      "name": "M",
+      "revision": "1",
+      "categoryId": "tattoo",
+      "slot": "tattoo",
+      "status": "candidate",
+      "artistic": "validated_by_user",
+      "technical": "local_overlay_verified",
+      "compatibility": "pending_full_matrix",
+      "publication": "not_published",
+      "layer": "assets/portraits/species/human/male/parts/markings/tattoos/candidates/T01-v1/T01-layer.png",
+      "mask": "assets/portraits/species/human/male/masks/markings/tattoos/candidates/T01-v1/T01-alpha.png",
+      "assembly": "_bmad-output/test-artifacts/portraits/v2/production/tattoos/T01-T10-20261204/T01/assemblage.png",
+      "sha256_layer": "74d403c51abe0d5efdba068e0c5e987a9d1b8f64a0600278b5221cb93ac0fd5c",
+      "sha256_mask": "c26d20ff0430e940eecd1db5e9368cc252e2c29c865cd21608d35bdbbc80254a",
+      "sha256_assembly": "63af7fc38eea170c00fd965df6aad0c8244c7699d1939eb1b16f884eefa184e2",
+      "alpha_pixels": 767,
+      "bbox": [
+        233,
+        166,
+        279,
+        195
+      ],
+      "outside_alpha_changed": 0,
+      "exact_approved_composition": true,
+      "limitations": [
+        "RGB ink depends on witness for some layers; compatibility across skin tones not demonstrated",
+        "Nominal V2 from individual assets not executed",
+        "Original approved pixels reproduced"
+      ]
+    },
+    {
+      "id": "T02",
+      "name": "Tribal",
+      "revision": "4",
+      "categoryId": "tattoo",
+      "slot": "tattoo",
+      "status": "candidate",
+      "artistic": "validated_by_user",
+      "technical": "local_overlay_verified",
+      "compatibility": "pending_full_matrix",
+      "publication": "not_published",
+      "layer": "assets/portraits/species/human/male/parts/markings/tattoos/candidates/T02-v4/T02-layer.png",
+      "mask": "assets/portraits/species/human/male/masks/markings/tattoos/candidates/T02-v4/T02-alpha.png",
+      "assembly": "_bmad-output/test-artifacts/portraits/v2/production/tattoos/T01-T10-20261204/T02/assemblage.png",
+      "sha256_layer": "f2ed1368eae68e0cd7a4fad1cce04ddd51e4cc8dfa9349f692f6af13ad45824c",
+      "sha256_mask": "7f9a0adaeb55d059c0c83dda17a2acc67d23b7dd0350ff2f61b17e117b7eb964",
+      "sha256_assembly": "0d67d1fa629c831ef87caebe3ca6ea223bd948f848189681a93b24c4e92454f3",
+      "alpha_pixels": 1338,
+      "bbox": [
+        203,
+        223,
+        237,
+        292
+      ],
+      "outside_alpha_changed": 0,
+      "exact_approved_composition": true,
+      "limitations": [
+        "RGB ink depends on witness for some layers; compatibility across skin tones not demonstrated",
+        "Nominal V2 from individual assets not executed",
+        "Original approved pixels reproduced"
+      ]
+    },
+    {
+      "id": "T03",
+      "name": "Pentacle",
+      "revision": "6",
+      "categoryId": "tattoo",
+      "slot": "tattoo",
+      "status": "candidate",
+      "artistic": "validated_by_user",
+      "technical": "local_overlay_verified",
+      "compatibility": "pending_full_matrix",
+      "publication": "not_published",
+      "layer": "assets/portraits/species/human/male/parts/markings/tattoos/candidates/T03-v6/T03-layer.png",
+      "mask": "assets/portraits/species/human/male/masks/markings/tattoos/candidates/T03-v6/T03-alpha.png",
+      "assembly": "_bmad-output/test-artifacts/portraits/v2/production/tattoos/T01-T10-20261204/T03/assemblage.png",
+      "sha256_layer": "22a46a9a1811f5613485f098cf76ea26124587656574fce2a870515fe43dd5f4",
+      "sha256_mask": "c14d18f55c4ce94eb21b64ba6063f15bf6abb450b84f0b4a95c8b95e6cfa9366",
+      "sha256_assembly": "1c7754404cc886f4adf3fcb1140520f684380f14061b1d7844acccdc5ae327c7",
+      "alpha_pixels": 645,
+      "bbox": [
+        281,
+        245,
+        308,
+        276
+      ],
+      "outside_alpha_changed": 0,
+      "exact_approved_composition": true,
+      "limitations": [
+        "RGB ink depends on witness for some layers; compatibility across skin tones not demonstrated",
+        "Nominal V2 from individual assets not executed",
+        "Original approved pixels reproduced"
+      ]
+    },
+    {
+      "id": "T04",
+      "name": "Fil barbelé",
+      "revision": "2",
+      "categoryId": "tattoo",
+      "slot": "tattoo",
+      "status": "candidate",
+      "artistic": "validated_by_user",
+      "technical": "local_overlay_verified",
+      "compatibility": "pending_full_matrix",
+      "publication": "not_published",
+      "layer": "assets/portraits/species/human/male/parts/markings/tattoos/candidates/T04-v2/T04-layer.png",
+      "mask": "assets/portraits/species/human/male/masks/markings/tattoos/candidates/T04-v2/T04-alpha.png",
+      "assembly": "_bmad-output/test-artifacts/portraits/v2/production/tattoos/T01-T10-20261204/T04/assemblage.png",
+      "sha256_layer": "c20b058790f9507008385e2c5f70b4bfab95ccaff18214d78a70b113ab7c04e4",
+      "sha256_mask": "9778c3163aa993b1c6495a0630e61d91dd58400fd1c305ca94dbd559c3a8d445",
+      "sha256_assembly": "8f7eb0103a830ad6168ee89b91677581c7a0d7e723a77daaf4fc63e2de13d39e",
+      "alpha_pixels": 1086,
+      "bbox": [
+        197,
+        165,
+        315,
+        192
+      ],
+      "outside_alpha_changed": 0,
+      "exact_approved_composition": true,
+      "limitations": [
+        "RGB ink depends on witness for some layers; compatibility across skin tones not demonstrated",
+        "Nominal V2 from individual assets not executed",
+        "Original approved pixels reproduced"
+      ]
+    },
+    {
+      "id": "T05",
+      "name": "Ballon à pointes",
+      "revision": "2",
+      "categoryId": "tattoo",
+      "slot": "tattoo",
+      "status": "candidate",
+      "artistic": "validated_by_user",
+      "technical": "local_overlay_verified",
+      "compatibility": "pending_full_matrix",
+      "publication": "not_published",
+      "layer": "assets/portraits/species/human/male/parts/markings/tattoos/candidates/T05-v2/T05-layer.png",
+      "mask": "assets/portraits/species/human/male/masks/markings/tattoos/candidates/T05-v2/T05-alpha.png",
+      "assembly": "_bmad-output/test-artifacts/portraits/v2/production/tattoos/T01-T10-20261204/T05/assemblage.png",
+      "sha256_layer": "dfee007a5342578e6d56272f704fc0ff08b076da0d4ed0a12ee984ab1de207c7",
+      "sha256_mask": "38b183f3449a69ca9f45680d52b82a171a1018a9cbcaaccd2d8cc6d67ea36def",
+      "sha256_assembly": "468f67ef8e92135763a385128456d2313e81e28347221878fa10820a4417ba55",
+      "alpha_pixels": 551,
+      "bbox": [
+        280,
+        250,
+        314,
+        290
+      ],
+      "outside_alpha_changed": 0,
+      "exact_approved_composition": true,
+      "limitations": [
+        "RGB ink depends on witness for some layers; compatibility across skin tones not demonstrated",
+        "Nominal V2 from individual assets not executed",
+        "Original approved pixels reproduced"
+      ]
+    },
+    {
+      "id": "T06",
+      "name": "Dés de Nuffle",
+      "revision": "4",
+      "categoryId": "tattoo",
+      "slot": "tattoo",
+      "status": "candidate",
+      "artistic": "validated_by_user",
+      "technical": "local_overlay_verified",
+      "compatibility": "pending_full_matrix",
+      "publication": "not_published",
+      "layer": "assets/portraits/species/human/male/parts/markings/tattoos/candidates/T06-v4/T06-layer.png",
+      "mask": "assets/portraits/species/human/male/masks/markings/tattoos/candidates/T06-v4/T06-alpha.png",
+      "assembly": "_bmad-output/test-artifacts/portraits/v2/production/tattoos/T01-T10-20261204/T06/assemblage.png",
+      "sha256_layer": "212294bb6adce875246663fd237632238f2e13776232669c89bcc240c9d08ff9",
+      "sha256_mask": "f6b03a85e32372276decf33f8829a8b9408131eb6f0b5fcad86f956f767f706f",
+      "sha256_assembly": "cc59e9b965a759429f6155fe148531ef87c966b58248fef34af431ce73fd0bd8",
+      "alpha_pixels": 583,
+      "bbox": [
+        197,
+        249,
+        234,
+        277
+      ],
+      "outside_alpha_changed": 0,
+      "exact_approved_composition": true,
+      "limitations": [
+        "RGB ink depends on witness for some layers; compatibility across skin tones not demonstrated",
+        "Nominal V2 from individual assets not executed",
+        "Original approved pixels reproduced"
+      ]
+    },
+    {
+      "id": "T07",
+      "name": "XIII barbelé",
+      "revision": "2",
+      "categoryId": "tattoo",
+      "slot": "tattoo",
+      "status": "candidate",
+      "artistic": "validated_by_user",
+      "technical": "local_overlay_verified",
+      "compatibility": "pending_full_matrix",
+      "publication": "not_published",
+      "layer": "assets/portraits/species/human/male/parts/markings/tattoos/candidates/T07-v2/T07-layer.png",
+      "mask": "assets/portraits/species/human/male/masks/markings/tattoos/candidates/T07-v2/T07-alpha.png",
+      "assembly": "_bmad-output/test-artifacts/portraits/v2/production/tattoos/T01-T10-20261204/T07/assemblage.png",
+      "sha256_layer": "4a6edac1b8d86255cdb0e7bd78f98c1a0d81ff1df269c218f9be46e043960d1b",
+      "sha256_mask": "74b9dc75297e7d8e0c5b6fe232d398bfa63b9802c3c1a3fd0753c4204e0106cf",
+      "sha256_assembly": "5a765d50ed8cc7cce26905f1b8945761edf354f2b87f5329b55f0de3dd77effe",
+      "alpha_pixels": 508,
+      "bbox": [
+        274,
+        238,
+        312,
+        270
+      ],
+      "outside_alpha_changed": 0,
+      "exact_approved_composition": true,
+      "limitations": [
+        "RGB ink depends on witness for some layers; compatibility across skin tones not demonstrated",
+        "Nominal V2 from individual assets not executed",
+        "Original approved pixels reproduced"
+      ]
+    },
+    {
+      "id": "T08",
+      "name": "Crâne ailé",
+      "revision": "1",
+      "categoryId": "tattoo",
+      "slot": "tattoo",
+      "status": "candidate",
+      "artistic": "validated_by_user",
+      "technical": "local_overlay_verified",
+      "compatibility": "pending_full_matrix",
+      "publication": "not_published",
+      "layer": "assets/portraits/species/human/male/parts/markings/tattoos/candidates/T08-v1/T08-layer.png",
+      "mask": "assets/portraits/species/human/male/masks/markings/tattoos/candidates/T08-v1/T08-alpha.png",
+      "assembly": "_bmad-output/test-artifacts/portraits/v2/production/tattoos/T01-T10-20261204/T08/assemblage.png",
+      "sha256_layer": "40454ac8e2f6433e131d1e893855760351c3698c06eca48bd805373b8bab08a8",
+      "sha256_mask": "cd20302c479af2af1831956eb5f1e23643f043edd443860f34820e3ffe1b4faa",
+      "sha256_assembly": "a720415b4e53a2712682bd1e28bcce4857130a85fb815bcc76aa754fbe483333",
+      "alpha_pixels": 1321,
+      "bbox": [
+        221,
+        159,
+        291,
+        198
+      ],
+      "outside_alpha_changed": 0,
+      "exact_approved_composition": true,
+      "limitations": [
+        "RGB ink depends on witness for some layers; compatibility across skin tones not demonstrated",
+        "Nominal V2 from individual assets not executed",
+        "Original approved pixels reproduced"
+      ]
+    },
+    {
+      "id": "T09",
+      "name": "Éclairs noirs",
+      "revision": "2-reconstruction",
+      "categoryId": "tattoo",
+      "slot": "tattoo",
+      "status": "candidate",
+      "artistic": "validated_reference_reconstruction_pending",
+      "technical": "local_overlay_verified",
+      "compatibility": "pending_full_matrix",
+      "publication": "not_published",
+      "layer": "assets/portraits/species/human/male/parts/markings/tattoos/candidates/T09-v2-reconstruction/T09-layer.png",
+      "mask": "assets/portraits/species/human/male/masks/markings/tattoos/candidates/T09-v2-reconstruction/T09-alpha.png",
+      "assembly": "_bmad-output/test-artifacts/portraits/v2/production/tattoos/T01-T10-20261204/T09/assemblage.png",
+      "sha256_layer": "108308891522626153f4c974748f0eeb31fbc7060cd810c49a8172bd4b4bfe82",
+      "sha256_mask": "0d0f7a9eb7670bd0881cfa1e3f1ab1eb9bb6ea05a8dfe28d9b703770ddc3c902",
+      "sha256_assembly": "b079b4aacc743d084f44da19c62b85739745da85e16f97240d03dd7c94b22a0d",
+      "alpha_pixels": 730,
+      "bbox": [
+        201,
+        235,
+        312,
+        270
+      ],
+      "outside_alpha_changed": 0,
+      "exact_approved_composition": null,
+      "limitations": [
+        "RGB ink depends on witness for some layers; compatibility across skin tones not demonstrated",
+        "Nominal V2 from individual assets not executed",
+        "T09 reconstruction requires visual confirmation"
+      ]
+    },
+    {
+      "id": "T10",
+      "name": "Os croisés",
+      "revision": "4",
+      "categoryId": "tattoo",
+      "slot": "tattoo",
+      "status": "candidate",
+      "artistic": "validated_by_user",
+      "technical": "local_overlay_verified",
+      "compatibility": "pending_full_matrix",
+      "publication": "not_published",
+      "layer": "assets/portraits/species/human/male/parts/markings/tattoos/candidates/T10-v4/T10-layer.png",
+      "mask": "assets/portraits/species/human/male/masks/markings/tattoos/candidates/T10-v4/T10-alpha.png",
+      "assembly": "_bmad-output/test-artifacts/portraits/v2/production/tattoos/T01-T10-20261204/T10/assemblage.png",
+      "sha256_layer": "837bfc6e74ab9fc5b2314287da16b80b6ce5753b97b7d3d58068d863a20723a1",
+      "sha256_mask": "147750e9da2ace275a63e4ee9428ddcfd1a704fccbfbcbcd572eb0a540abc80c",
+      "sha256_assembly": "b09f01bd06ba8a2df1e0a4f34ff0354c04e7a8f76dd002938ff69f54d320243a",
+      "alpha_pixels": 1358,
+      "bbox": [
+        200,
+        239,
+        312,
+        277
+      ],
+      "outside_alpha_changed": 0,
+      "exact_approved_composition": true,
+      "limitations": [
+        "RGB ink depends on witness for some layers; compatibility across skin tones not demonstrated",
+        "Nominal V2 from individual assets not executed",
+        "Original approved pixels reproduced"
+      ]
+    }
+  ]
+}

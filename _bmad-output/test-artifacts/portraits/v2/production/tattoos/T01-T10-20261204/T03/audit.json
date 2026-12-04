@@ -1,0 +1,32 @@
+{
+  "id": "T03",
+  "name": "Pentacle",
+  "revision": "6",
+  "categoryId": "tattoo",
+  "slot": "tattoo",
+  "status": "candidate",
+  "artistic": "validated_by_user",
+  "technical": "local_overlay_verified",
+  "compatibility": "pending_full_matrix",
+  "publication": "not_published",
+  "layer": "assets/portraits/species/human/male/parts/markings/tattoos/candidates/T03-v6/T03-layer.png",
+  "mask": "assets/portraits/species/human/male/masks/markings/tattoos/candidates/T03-v6/T03-alpha.png",
+  "assembly": "_bmad-output/test-artifacts/portraits/v2/production/tattoos/T01-T10-20261204/T03/assemblage.png",
+  "sha256_layer": "22a46a9a1811f5613485f098cf76ea26124587656574fce2a870515fe43dd5f4",
+  "sha256_mask": "c14d18f55c4ce94eb21b64ba6063f15bf6abb450b84f0b4a95c8b95e6cfa9366",
+  "sha256_assembly": "1c7754404cc886f4adf3fcb1140520f684380f14061b1d7844acccdc5ae327c7",
+  "alpha_pixels": 645,
+  "bbox": [
+    281,
+    245,
+    308,
+    276
+  ],
+  "outside_alpha_changed": 0,
+  "exact_approved_composition": true,
+  "limitations": [
+    "RGB ink depends on witness for some layers; compatibility across skin tones not demonstrated",
+    "Nominal V2 from individual assets not executed",
+    "Original approved pixels reproduced"
+  ]
+}

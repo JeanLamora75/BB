@@ -1,0 +1,32 @@
+{
+  "id": "T01",
+  "name": "M",
+  "revision": "1",
+  "categoryId": "tattoo",
+  "slot": "tattoo",
+  "status": "candidate",
+  "artistic": "validated_by_user",
+  "technical": "local_overlay_verified",
+  "compatibility": "pending_full_matrix",
+  "publication": "not_published",
+  "layer": "assets/portraits/species/human/male/parts/markings/tattoos/candidates/T01-v1/T01-layer.png",
+  "mask": "assets/portraits/species/human/male/masks/markings/tattoos/candidates/T01-v1/T01-alpha.png",
+  "assembly": "_bmad-output/test-artifacts/portraits/v2/production/tattoos/T01-T10-20261204/T01/assemblage.png",
+  "sha256_layer": "74d403c51abe0d5efdba068e0c5e987a9d1b8f64a0600278b5221cb93ac0fd5c",
+  "sha256_mask": "c26d20ff0430e940eecd1db5e9368cc252e2c29c865cd21608d35bdbbc80254a",
+  "sha256_assembly": "63af7fc38eea170c00fd965df6aad0c8244c7699d1939eb1b16f884eefa184e2",
+  "alpha_pixels": 767,
+  "bbox": [
+    233,
+    166,
+    279,
+    195
+  ],
+  "outside_alpha_changed": 0,
+  "exact_approved_composition": true,
+  "limitations": [
+    "RGB ink depends on witness for some layers; compatibility across skin tones not demonstrated",
+    "Nominal V2 from individual assets not executed",
+    "Original approved pixels reproduced"
+  ]
+}
