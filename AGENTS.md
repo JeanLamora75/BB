@@ -19,6 +19,13 @@
 - Ne jamais lire intégralement un répertoire de skills ou charger systématiquement `_bmad/README.md`, `docs/cadrage.md` ou d'autres documents.
 - Toute activation d'un autre agent, skill ou workflow requiert l'autorisation explicite de l'utilisateur.
 
+## Production graphique : aiguillage obligatoire V2
+
+- Pour toute nouvelle production graphique, lire en premier `docs/BB-GFX-V2-REFERENCE.md`, puis uniquement les sections applicables de `GRAPHICS-PRODUCTION-PROTOCOL.md`. Les 46 règles restent normatives ; V1 est réservée à la régression et à la reproduction historique, jamais à une nouvelle production.
+- Avant composition, déclarer moteur V2, commit source complet, manifeste et catalogue V2 ; résoudre les ressources depuis ce commit. Ne jamais substituer V1 ou une génération IA en cas de blocage.
+- Utiliser Python/Pillow V2 dans un checkout ou GitHub Actions ; zéro PNG/Base64 dans le contexte textuel. Récupérer les preuves par transfert binaire d'artefact, présenter les véritables assemblages et attendre validation humaine. Ne charger aucun catalogue intégral ni document historique sans nécessité.
+- Le workflow nominal est `.github/workflows/bb-clean-06-publication.yml`, déclenchement manuel sur main, avec écriture de preuves sur main : obtenir l'autorisation de publication avant exécution. Si le déclenchement ou le transfert binaire est indisponible, signaler le blocage et ne pas basculer vers V1. Voir `docs/BB-GFX-V2-TATTOO-REPRISE.md` pour le test de reprise.
+
 ## Exécution ciblée
 
 - Charger uniquement le workflow explicitement sélectionné et ses dépendances strictement nécessaires.
