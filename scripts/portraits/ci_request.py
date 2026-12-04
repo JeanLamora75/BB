@@ -2,7 +2,6 @@
 import json
 import re
 import subprocess
-import sys
 from pathlib import Path
 
 REQUEST = "scripts/portraits/v2/certification/bb8-clean-request.json"
@@ -52,14 +51,30 @@ def select(event, head, before, source, manifest, catalogue, changed, raw):
 
 def production_id(raw):
     obj = json.loads(raw, object_pairs_hook=unique_object)
+    if not isinstance(obj, dict):
+        raise ValueError("Invalid production manifest")
     value = obj.get("productionId")
     if obj.get("schemaVersion") != 2 or not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", value):
         raise ValueError("Invalid V2 production identity")
     return value
 
-def ensure_new(root, identity):
-    # Reject reuse even across source commits; partial publications also block.
-    if any(p.is_dir() for p in (Path(root) / RUNS).glob("*/" + identity)):
+def ensure_new(root, identity, ref=None):
+    if not isinstance(identity, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", identity):
+        raise ValueError("Invalid production identity")
+    # Check committed paths, including partial historical publications, at the fresh ref.
+    if ref is None:
+        duplicate = any(p.exists() or p.is_symlink() for p in (Path(root) / RUNS).glob("*/" + identity))
+    else:
+        entries = subprocess.check_output(
+            ["git", "-C", str(root), "ls-tree", "-r", "--name-only", "-z", ref, "--", RUNS]
+        ).decode("utf-8").split("\0")
+        prefix = RUNS + "/"
+        duplicate = any(
+            path.startswith(prefix) and len(path[len(prefix):].split("/")) >= 2
+            and path[len(prefix):].split("/")[1] == identity
+            for path in entries
+        )
+    if duplicate:
         raise ValueError("Production identity already published; inspect evidence, do not overwrite")
 
 def main():
@@ -83,7 +98,9 @@ def main():
         data = subprocess.check_output(["git", "show", source + ":" + manifest], text=True)
         subprocess.run(["git", "cat-file", "-e", source + ":" + catalogue], check=True)
         identity = production_id(data)
-        ensure_new(".", identity)
+        subprocess.run(["git", "fetch", "origin", "refs/heads/main:refs/remotes/origin/main"], check=True)
+        subprocess.run(["git", "merge-base", "--is-ancestor", source, "origin/main"], check=True)
+        ensure_new(".", identity, "origin/main")
         out.write(f"enabled=true\nsource={source}\nmanifest={manifest}\ncatalogue={catalogue}\n")
 
 if __name__ == "__main__":

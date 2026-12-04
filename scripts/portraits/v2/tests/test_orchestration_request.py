@@ -31,7 +31,7 @@ class OrchestrationRequestTests(unittest.TestCase):
 
     def test_production_identity(self):
         self.assertEqual(production_id('{"schemaVersion":2,"productionId":"T-M01"}'),"T-M01")
-        for raw in ['{"schemaVersion":1,"productionId":"T-M01"}','{"schemaVersion":2,"productionId":"../x"}']:
+        for raw in ['[]','{"schemaVersion":1,"productionId":"T-M01"}','{"schemaVersion":2,"productionId":"../x"}']:
             with self.assertRaises(ValueError):
                 production_id(raw)
 

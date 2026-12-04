@@ -4,6 +4,12 @@ on:
     branches: [main]
     paths:
       - 'scripts/portraits/v2/certification/bb8-clean-request.json'
+  pull_request:
+    paths:
+      - '.github/workflows/bb-clean-06-publication.yml'
+      - 'scripts/portraits/ci_request.py'
+      - 'scripts/portraits/ci_publication.py'
+      - 'scripts/portraits/v2/tests/test_orchestration*.py'
   workflow_dispatch:
     inputs:
       source_commit:
@@ -20,6 +26,11 @@ on:
         type: string
 permissions:
   contents: read
+# One active production; GitHub retains at most one pending run in a group.
+# Operators submit one command at a time and inspect canceled runs.
+concurrency:
+  group: bb-gfx-v2-orchestration-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: false
 jobs:
   request:
     if: github.ref == 'refs/heads/main'
@@ -33,6 +44,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - id: request
         env:
           EVENT: ${{ github.event_name }}
@@ -45,7 +59,7 @@ jobs:
           set -euo pipefail
           python -m scripts.portraits.ci_request
   acceptance:
-    if: github.ref == 'refs/heads/main'
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -55,7 +69,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt
-      - run: python -m unittest discover -s scripts/portraits/v2/tests -p test_orchestration_request.py -v
+      - run: python -m unittest discover -s scripts/portraits/v2/tests -p 'test_orchestration*.py' -v
       - run: python -m unittest discover -s scripts/portraits/v2/tests -p test_ci_selection.py -v
       - run: python -m unittest discover -s scripts/portraits/v2/tests -p test_cli.py -v
   produce:
@@ -100,6 +114,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: bb8-candidate-${{ github.run_id }}
+          overwrite: true
           path: ${{ runner.temp }}/bb8/
           if-no-files-found: error
   publish:
@@ -110,9 +125,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    concurrency:
-      group: bb-gfx-v2-publication
-      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
         with:
@@ -158,35 +170,19 @@ jobs:
               if pathlib.PurePosixPath(name).name != name or hashlib.sha256((incoming/name).read_bytes()).hexdigest() != digest:
                   raise ValueError('Invalid evidence')
           from scripts.portraits.ci_request import ensure_new
-          ensure_new('.', production)
+          ensure_new('.', production, 'HEAD')
           dest = pathlib.Path('_bmad-output/test-artifacts/portraits/v2/production/runs') / source / production
           shutil.copytree(incoming, dest)
           hashes = {p.relative_to(dest).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in dest.rglob('*') if p.is_file()}
           pathlib.Path(state).write_text(json.dumps(dict(productionId=production,sourceCommit=source,evidencePath=dest.as_posix(),hashes=hashes,technical='CANDIDATE_COMPOSED',artistic='PENDING',compatibility='PENDING',publication='PENDING',nextAction='QA review',blockers=[])))
           PY
           dest="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["evidencePath"])' "$RUNNER_TEMP/state.json")"
-          git add -f -- "$dest"
-          git commit -m "docs: archive V2 candidate evidence"
-          evidence="$(git rev-parse HEAD)"
-          git push origin HEAD:refs/heads/main
-          git fetch origin main
-          python - "$RUNNER_TEMP/state.json" "$evidence" <<'PY'
-          import json, sys
-          from pathlib import Path
+          python - "$RUNNER_TEMP/state.json" <<'PY'
+          import sys
+          from scripts.portraits.ci_publication import publish_atomic
           from scripts.portraits.v2.resume import verify_state, write_state
-          state=json.loads(Path(sys.argv[1]).read_text())
-          state['evidenceCommit']=sys.argv[2]
-          verify_state('.',state,'origin/main')
-          state['publication']='VERIFIED'
-          state['artistic']='PENDING_HUMAN'
-          write_state(state,Path(state['evidencePath'])/'resume.json')
+          publish_atomic('.', sys.argv[1], verify_state, write_state)
           PY
-          git add -f -- "$dest/resume.json"
-          git commit -m "docs: record verified V2 resume state"
-          git push origin HEAD:refs/heads/main
-          git fetch origin main
-          git merge-base --is-ancestor HEAD origin/main
-          git diff --exit-code HEAD origin/main -- "$dest"
           printf 'evidence_path=%s\n' "$dest" >> "$GITHUB_OUTPUT"
 
   resume:
