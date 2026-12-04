@@ -155,6 +155,7 @@ def main():
     rows = []
     order_counts = {"standard":0,"N03-B01":0,"E05":0}
     overlaps = 0
+    overlap_cases = 0
     outside_failures = 0
     for tusks in (False, True):
         for eye in range(1, 7):
@@ -175,12 +176,16 @@ def main():
                     order.append("T01")
                 union = Image.new("L", (512,512))
                 current = base.copy()
+                case_has_overlap = False
                 for identifier in order:
                     alpha = layers[identifier].getchannel("A")
                     if ImageChops.multiply(union.point(lambda v: 255 if v else 0), alpha).getbbox():
                         overlaps += 1
+                        case_has_overlap = True
                     union = ImageChops.lighter(union, alpha)
                     current = Image.alpha_composite(current, layers[identifier])
+                if case_has_overlap:
+                    overlap_cases += 1
                 forbidden = union.point(lambda x: 0 if x else 255)
                 if any(ImageChops.multiply(ch, forbidden).getbbox() for ch in ImageChops.difference(current, base).split()):
                     outside_failures += 1
@@ -225,7 +230,8 @@ def main():
         "anchorAlphaAtRoots":anchor_check, "blockedAnchorComponents":bad_anchors,
         "mouthMissingMasks":missing_mouth,
         "layerOrderPolicy":"Exploratory, not an approved global occlusion policy",
-        "orderCases":order_counts, "casesWithLayerOverlaps":overlaps,
+        "orderCases":order_counts, "casesWithLayerOverlaps":overlap_cases,
+        "layerOverlapEvents":overlaps,
         "matrix": {"facesWithoutT01":216,"facesWithT01":216,"total":len(rows),
                    "distinctRGBA":len(fingerprints),"outsideUnionFailures":outside_failures,
                    "fullResolutionSampleCount":len(list((out/"samples").glob("*.png"))),
