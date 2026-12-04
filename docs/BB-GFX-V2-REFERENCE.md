@@ -12,7 +12,7 @@ Les 46 règles BB-GFX du [protocole de production](../_bmad-output/planning-arti
 - [CI CLEAN-08-F 47200755707](https://github.com/JeanLamora75/BB/actions/runs/47200755707) : completed/success sur ce commit ; rapport historique : 304 tests match, 9 V1, 253 V2 réussis ; migration/restauration ciblée et clone neuf qualifiés.
 - V2 : code, registre, schémas, catalogues candidats, résolution de ressources immuables, composition Pillow, contrôles et preuves présents dans main.
 - Catalogue graphique historique préservé lors de BB-CLEAN. La validation artistique individuelle et la compatibilité des combinaisons restent indépendantes.
-- La CI permanente sur main contrôle le catalogue protégé, la provenance compacte (80 contenus actifs et 25 preuves d'appartenance historique), les liens, les deux moteurs, la restauration ciblée et l'intégrité de reprise. La restauration des 25 ressources historiques et la couverture intégrale de l'ancien backup ne sont plus certifiées en CI ; la disponibilité d'une archive externe reste inconnue. La publication nominale avec écriture est réservée au déclenchement manuel.
+- La CI permanente sur main contrôle le catalogue protégé, la provenance compacte (80 contenus actifs et 25 preuves d'appartenance historique), les liens, les deux moteurs, la restauration ciblée et l'intégrité de reprise. La restauration des 25 ressources historiques et la couverture intégrale de l'ancien backup ne sont plus certifiées en CI ; la disponibilité d'une archive externe reste inconnue. La publication nominale avec écriture est déclenchée par commande autorisée sur main ou manuellement.
 
 ## Environnement et contrôles
 Depuis la racine d'un clone de main, utiliser Python 3.12 (version CI), Git et un environnement virtuel. Aucun uv.
@@ -32,7 +32,7 @@ python -m unittest discover -s scripts/portraits/v2/tests -v
 Dépendances verrouillées : Pillow 11.3.0 et jsonschema 4.25.1. Les commandes ci-dessus reprennent la recette CI ; elles ne sont pas déclarées réexécutées lors de la publication documentaire.
 
 ## Aiguillage et exécution depuis ChatGPT
-Lire ce document avant tout ancien protocole technique. Le workflow nominal [CLEAN-06 publication](../.github/workflows/bb-clean-06-publication.yml) est manuel sur main ; fournir `source_commit`, `manifest`, `catalogue` et obtenir l'autorisation d'écriture des preuves. La qualification CLEAN-06 ne constitue pas un déclencheur de production libre. Ne jamais transférer de PNG en Base64 dans le contexte ; utiliser le ZIP d'artefact et un environnement Python. Si l'interface ne permet pas de lancer le workflow ou de matérialiser son artefact, arrêter et signaler précisément le blocage. Voir [test de reprise tatouage](BB-GFX-V2-TATTOO-REPRISE.md).
+Lire ce document avant tout ancien protocole technique. Le workflow nominal [CLEAN-06 publication](../.github/workflows/bb-clean-06-publication.yml) accepte une commande JSON sur main ou un déclenchement manuel ; fournir `source_commit`, `manifest`, `catalogue` en mode manuel et obtenir l'autorisation d'écriture des preuves. La qualification CLEAN-06 ne constitue pas un déclencheur de production libre. Ne jamais transférer de PNG en Base64 dans le contexte ; utiliser le ZIP d'artefact et un environnement Python. Si l'interface ne permet pas de lancer le workflow ou de matérialiser son artefact, arrêter et signaler précisément le blocage. Voir [test de reprise tatouage](BB-GFX-V2-TATTOO-REPRISE.md).
 
 ## Production nominale V2
 1. Partir du PNG anatomique original immuable ; vérifier son SHA-256, le gabarit et les versions des composants. Produire un seul composant, conserver la source, le calque et les masques nécessaires.
@@ -59,3 +59,9 @@ Le fichier de reprise fixe le commit source, le commit de preuve, huit empreinte
 - Les matrices réelles de compatibilité, les ancrages sémantiques et les profils de certaines familles restent à compléter ; les tests automatisés ne remplacent pas la validation humaine.
 - Les sauvegardes historiques supprimées ne sont pas présumées récupérables ; l'existence d'une archive externe n'est pas certifiée.
 - V1 conservée pour régression ; aucune suppression, modification moteur, ressource ou Jira dans cette publication.
+
+## Orchestration depuis ChatGPT
+
+Depuis ChatGPT, ne pas tenter une connexion réseau GitHub dans Python. Après autorisation, publier sur main les ressources et contrats nécessaires puis modifier via le connecteur `scripts/portraits/v2/certification/bb8-clean-request.json` avec exactement `manifest` et `catalogue` (chemins V2 distincts, identifiant de production inédit). Relever le SHA du commit de commande, chercher son run push nominal, vérifier la conclusion, récupérer uniquement `bb8-candidate-<run_id>` via le téléchargement binaire du connecteur et ouvrir le ZIP matérialisé avec Pillow. En cas d'échec ou de commande déjà publiée, inspecter le run et les preuves ; ne pas relancer aveuglément. Aucun Base64 dans le contexte.
+
+Une seule commande à la fois : vérifier la fin du run nominal précédent avant tout nouveau dépôt. GitHub Actions sérialise les productions mais peut annuler une exécution en attente si une troisième commande arrive ; inspecter les runs annulés. Les deux commits de preuve et de reprise sont publiés ensemble en une seule mise à jour distante, sans force-push. En cas d'échec, vérifier l'état distant avant toute relance.
