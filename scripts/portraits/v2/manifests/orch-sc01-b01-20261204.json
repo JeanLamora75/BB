@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 2,
+  "productionId": "ORCH-SC01-B01-20261204",
+  "componentId": "SC01-B01",
+  "componentRevision": 1,
+  "templateId": "human-male-png-v1",
+  "templateRevision": 1,
+  "mode": "exploratory",
+  "scenarioProfileId": "sc01-b01-scenario",
+  "compatibilityProfileId": "sc01-b01-compat",
+  "outputProfile": "standard",
+  "publicationPolicy": "candidate-evidence"
+}
