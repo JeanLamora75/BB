@@ -1,0 +1,37 @@
+name: BB orc template qualification
+on:
+  push:
+    branches: [feat/orc-male-template-v1]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'assets/portraits/species/orc/**'
+      - 'scripts/portraits/v2/catalogues/orc-male-template-v1.json'
+      - 'scripts/portraits/v2/tests/test_orc_male_template.py'
+      - '.github/workflows/bb-orc-template.yml'
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt
+      - name: Validate orc template
+        run: |
+          set -o pipefail
+          python -m unittest discover -s scripts/portraits/v2/tests -p test_orc_male_template.py -v 2>&1 | tee "$RUNNER_TEMP/orc-template-tests.log"
+      - name: Verify unchanged tracked resources
+        run: git diff --exit-code
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: orc-template-qualification
+          path: ${{ runner.temp }}/orc-template-tests.log
+          if-no-files-found: warn
