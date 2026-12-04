@@ -43,3 +43,27 @@ def safe_pilosity(base, mouth, nose_mask, layers):
 def colored_pilosity(layer, mask, rgb):
     return recolor(layer, {"hair":ImageChops.darker(mask,layer.getchannel("A"))},
                    {"hair":rgb}, ("hair",))
+
+def pilosity_layers(root, model, mouth_path, rgb=None):
+    spec = inventory(root)["pilosity"][model]
+    if "common" in spec:
+        refs = spec["common"]
+    else:
+        key = mouth_path.relative_to(root).as_posix()
+        # Explicit exploratory donor policy, not a claim of mouth-specific approval.
+        donor = key if key in spec["faces"] else next(k for k in spec["faces"] if k.endswith("/B01-layer.png"))
+        refs = spec["faces"][donor]
+    out = []
+    for ref in refs:
+        layer, mask = load_pair(root, ref)
+        out.append(colored_pilosity(layer, mask, rgb) if rgb is not None else layer)
+    return out
+
+def scar_options(root):
+    # Explicit variant selection; F01-F04 do not imply a known face binding.
+    return {ref["layer"].split("/")[-2] + "/" + ref["layer"].split("/")[-1].removesuffix("-layer.png"): ref
+            for refs in inventory(root)["scars"].values() for ref in refs}
+
+def apply_scar(root, base, key):
+    layer, mask = load_pair(root, scar_options(root)[key])
+    return compose(base, [layer], mask, "skin-overlay")[1]

@@ -10,6 +10,7 @@ from urllib.parse import parse_qs, urlsplit
 from PIL import Image, ImageChops
 from .compositor import compose
 from .palette import recolor
+from .lab_context import inventory, pilosity_layers, safe_pilosity, scar_options, apply_scar
 from .lab_catalog import discover, approvals, preferred, identity
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -46,9 +47,12 @@ def tint_hair(layer, path, slot, palette_id):
 
 def render(selection, entries, base_path=BASE):
     selection = dict(selection)
+    pilosity = selection.pop("pilosity", "")
+    scar = selection.pop("scar", "")
+    beard_color = selection.pop("beard_color", "")
     hair_color = selection.pop("hair_color", "")
     brow_color = selection.pop("brow_color", hair_color)
-    if any(v and v not in hair_palettes() for v in (hair_color, brow_color)):
+    if any(v and v not in hair_palettes() for v in (hair_color, brow_color, beard_color)):
         raise ValueError("Palette de pilosite inconnue")
     if set(selection) != set(entries):
         raise ValueError("Selection incomplete ou inconnue")
@@ -57,6 +61,15 @@ def render(selection, entries, base_path=BASE):
             raise ValueError("Gabarit PNG RGBA carre requis")
         result = source.resize((512, 512), Image.Resampling.LANCZOS)
     for slot in SLOTS:
+        if slot == "tattoo" and scar:
+            result = apply_scar(ROOT, result, scar)
+        if slot == "hair" and pilosity:
+            mouth_path = entries["mouths"][selection["mouths"]]
+            nose_path = ASSETS / "masks/noses/candidates/lot1-v3" / (selection["noses"] + "-protection.png")
+            rgb = hair_palettes()[beard_color][1] if beard_color else None
+            layers = pilosity_layers(ROOT, pilosity, mouth_path, rgb)
+            with Image.open(mouth_path) as mouth, Image.open(nose_path) as nose:
+                result = safe_pilosity(result, mouth, nose, layers)
         key = selection[slot]
         if key not in entries[slot]:
             raise ValueError(f"Asset inconnu : {slot}")
@@ -129,9 +142,11 @@ def handler(entries=None):
                 elif url.path == "/api/catalog" and not params:
                     self.json([{"key": k, "label": SLOTS[k], "options": list(v), "preferred": list(defaults[k]),
                                 "validated": [key for key in v if (k, key) in approved]} for k, v in active.items()])
+                elif url.path == "/api/context" and not params:
+                    self.json({"pilosity": list(inventory(ROOT)["pilosity"]), "scars": list(scar_options(ROOT))})
                 elif url.path == "/api/colors" and not params:
                     self.json([{"id": k, "label": v[0], "rgb": v[1]} for k,v in hair_palettes().items()])
-                elif url.path == "/api/random" and "count" in params and set(params) <= {"count", "validated", "colors", "sync"}:
+                elif url.path == "/api/random" and "count" in params and set(params) <= {"count", "validated", "colors", "sync", "pilosity", "scars"}:
                     pool = preferred(active, approved, params.get("validated") == "1")
                     if any(not v for v in pool.values()):
                         raise ValueError("Catalogue valide incomplet : utiliser le mode exploratoire")
@@ -141,6 +156,15 @@ def handler(entries=None):
                         for row in rows:
                             row["hair_color"] = random.choice(colors)
                             row["brow_color"] = row["hair_color"] if params.get("sync") == "1" else random.choice(colors)
+                    # Contextual variants are exploratory even when the source model was artistically validated.
+                    if params.get("validated") != "1":
+                        for row in rows:
+                            if params.get("pilosity") == "1":
+                                row["pilosity"] = random.choice(["", *inventory(ROOT)["pilosity"]])
+                                row["beard_color"] = (row.get("hair_color", "") if params.get("sync") == "1"
+                                                      else random.choice(list(hair_palettes()))) if params.get("colors") == "1" else ""
+                            if params.get("scars") == "1":
+                                row["scar"] = random.choice(["", *scar_options(ROOT)])
                     self.json(rows)
                 elif url.path == "/api/render":
                     image = render(params, active)

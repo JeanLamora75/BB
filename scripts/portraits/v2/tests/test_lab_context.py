@@ -31,3 +31,15 @@ class LabContextTests(unittest.TestCase):
             layer, _ = load_pair(ROOT,inventory(ROOT)["pilosity"]["P02"]["common"][0])
             result = safe_pilosity(base,mouth,nose,[layer])
             self.assertNotEqual(base.tobytes(),result.tobytes())
+
+    def test_render_contextual_models(self):
+        from scripts.portraits.v2.lab_context import scar_options
+        entries = catalog()
+        choice = dict(eyes="E02",eyebrows="S02",noses="N02",mouths="B07-v3",tattoo="",hair="")
+        for model in inventory(ROOT)["pilosity"]:
+            with self.subTest(model=model):
+                result = render(dict(choice,pilosity=model,beard_color="hair-07"),entries)
+                self.assertEqual(result.size,(512,512))
+        for scar in scar_options(ROOT):
+            with self.subTest(scar=scar):
+                self.assertEqual(render(dict(choice,scar=scar),entries).size,(512,512))
