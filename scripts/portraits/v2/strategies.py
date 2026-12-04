@@ -11,6 +11,35 @@ def anchored_candidate(base, layers, support, resolved, scenario, load):
     profile=resolved['profiles']['anchor']
     data=scenario['strategyParameters']
     names=data['layerAnchors']
+    # Orc T01 is an immutable paired illustration, with two anatomical roots.
+    # Partition only its alpha; visible contacts are registration points, not
+    # replacements for the versioned anatomical roots.
+    if (template['speciesId']=='orc' and template.get('gender')=='male' and
+            component['componentId']=='ORC-T01' and component['revision']==1):
+        if len(layers)!=1 or names!=['tusk-root-image-left','tusk-root-image-right']:
+            raise CompositionError('Invalid paired T01 contract')
+        if layers[0].getchannel('A').tobytes()!=support.tobytes():
+            raise CompositionError('T01 alpha/support mismatch')
+        points=dict(profile['points'])
+        split=[]
+        for name,lo,hi in zip(names,(0,256),(256,512)):
+            x,y=points[name]
+            if type(x)!=int or type(y)!=int:
+                raise CompositionError('Integer T01 root required')
+            alpha=Image.new('L',(512,512))
+            alpha.paste(support.crop((lo,0,hi,512)),(lo,0))
+            candidates=[((px-x)**2+(py-y)**2,-alpha.getpixel((px,py)),py,px)
+                        for py in range(max(0,y-24),min(512,y+25))
+                        for px in range(max(lo,x-24),min(hi,x+25)) if alpha.getpixel((px,py))]
+            if not candidates or min(candidates)[0]>24**2:
+                raise CompositionError('T01 contact missing within bounded radius')
+            _,_,py,px=min(candidates)
+            points[name]=[px,py]
+            part=layers[0].copy();part.putalpha(alpha);split.append(part)
+        if ImageChops.lighter(split[0].getchannel('A'),split[1].getchannel('A')).tobytes()!=support.tobytes():
+            raise CompositionError('T01 partition lost alpha')
+        layers=split
+        profile=dict(profile,points=points)
     if len(names)!=len(layers) or set(names)!=set(component['anchors']):
         raise CompositionError('Explicit anchor per candidate layer required')
     if scenario.get('protected') is None or 'edges' not in scenario:
