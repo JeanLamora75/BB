@@ -7,7 +7,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
-from PIL import Image
+from PIL import Image, ImageChops
 from .compositor import compose
 from .palette import recolor
 from .lab_catalog import discover, approvals, preferred, identity
@@ -34,7 +34,14 @@ def tint_hair(layer, path, slot, palette_id):
     if palette_id not in palettes:
         raise ValueError("Palette de pilosite inconnue")
     mask_path = ASSETS / "masks" / slot / "color-candidates" / path.name.replace("-layer", "-color-mask")
-    with Image.open(mask_path) as mask:
+    with Image.open(mask_path) as source:
+        if source.size != layer.size or source.mode != "L":
+            raise ValueError(f"Masque chromatique incompatible : {path.name} ({source.mode}, {source.size})")
+        # Candidate masks may encode binary support on partially opaque edges.
+        # Intersect with the actual alpha, never extend the declared support.
+        mask = ImageChops.darker(source, layer.getchannel("A"))
+        if not mask.getbbox():
+            raise ValueError(f"Masque chromatique vide : {path.name}")
         return recolor(layer, {"hair": mask}, {"hair": palettes[palette_id][1]}, ("hair",))
 
 def render(selection, entries, base_path=BASE):

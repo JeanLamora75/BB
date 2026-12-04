@@ -92,3 +92,32 @@ class PortraitLabTests(unittest.TestCase):
         self.assertEqual(original.tobytes(), render(dict(choice, hair_color="", brow_color=""), self.entries).tobytes())
         with self.assertRaises(ValueError):
             render(dict(choice, hair_color="unknown"), self.entries)
+
+    def test_real_color_matrix(self):
+        from PIL import Image, ImageChops
+        from scripts.portraits.v2.portrait_lab import ASSETS, hair_palettes, tint_hair
+        total = 0
+        for slot, expected in (("hair", 13), ("eyebrows", 10)):
+            assets = [p for p in self.entries[slot].values() if p is not None]
+            self.assertEqual(len(assets), expected)
+            for path in assets:
+                with Image.open(path) as original:
+                    mask_path = ASSETS / "masks" / slot / "color-candidates" / path.name.replace("-layer", "-color-mask")
+                    with Image.open(mask_path) as raw:
+                        self.assertEqual((raw.mode, raw.size), ("L", (512,512)), str(mask_path))
+                        support = ImageChops.darker(raw, original.getchannel("A")).point([0]+[255]*255)
+                    for color in hair_palettes():
+                        with self.subTest(asset=path.name, color=color):
+                            result = tint_hair(original, path, slot, color)
+                            self.assertEqual(result.getchannel("A").tobytes(), original.getchannel("A").tobytes())
+                            for diff in ImageChops.difference(original, result).split():
+                                self.assertIsNone(ImageChops.multiply(diff, ImageChops.invert(support)).getbbox())
+                            self.assertNotEqual(original.tobytes(), result.tobytes())
+                            total += 1
+        self.assertEqual(total, 276)
+
+    def test_reported_color_regression(self):
+        choice = dict(eyes="E01", eyebrows="S01", noses="N01", mouths="B01", tattoo="", hair="C02")
+        original = render(choice, self.entries)
+        colored = render(dict(choice, hair_color="hair-07", brow_color="hair-07"), self.entries)
+        self.assertNotEqual(original.tobytes(), colored.tobytes())
