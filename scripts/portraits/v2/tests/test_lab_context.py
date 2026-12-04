@@ -1,6 +1,6 @@
 import unittest
 from PIL import Image, ImageChops
-from scripts.portraits.v2.portrait_lab import ROOT, catalog, render, hair_palettes, ASSETS
+from scripts.portraits.v2.portrait_lab import ROOT, catalog, render, hair_palettes, ASSETS, palette_stops
 from scripts.portraits.v2.lab_context import inventory, load_pair, safe_pilosity, colored_pilosity
 
 class LabContextTests(unittest.TestCase):
@@ -14,8 +14,8 @@ class LabContextTests(unittest.TestCase):
                 for ref in group:
                     with self.subTest(model=key, layer=ref["layer"]):
                         layer, mask = load_pair(ROOT,ref)
-                        for _, rgb in hair_palettes().values():
-                            result = colored_pilosity(layer,mask,rgb)
+                        for color in hair_palettes():
+                            result = colored_pilosity(layer,mask,palette_stops(color))
                             self.assertEqual(result.getchannel("A").tobytes(),layer.getchannel("A").tobytes())
         for key, refs in data["scars"].items():
             for ref in refs:

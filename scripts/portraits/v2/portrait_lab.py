@@ -9,7 +9,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 from PIL import Image, ImageChops
 from .compositor import compose
-from .palette import recolor
+from .lab_chromatic import tint
 from .lab_context import inventory, render_pilosity, scar_options, apply_scar, approved_context
 from .lab_catalog import discover, approvals, preferred, identity
 
@@ -28,6 +28,11 @@ def hair_palettes():
     return {p["id"]: (p["labelFr"], tuple(bytes.fromhex(p["colors"]["hair-base"].lstrip("#"))))
             for p in data["hairPalettes"]}
 
+def palette_stops(palette_id):
+    data = json.loads((ROOT / "assets/portraits/palettes/hair.json").read_text(encoding="utf-8"))
+    p=next(p for p in data["hairPalettes"] if p["id"]==palette_id)
+    return tuple(tuple(bytes.fromhex(p["colors"][role].lstrip("#"))) for role in ("hair-shadow","hair-base","hair-highlight"))
+
 def tint_hair(layer, path, slot, palette_id):
     if not palette_id:
         return layer
@@ -43,7 +48,7 @@ def tint_hair(layer, path, slot, palette_id):
         mask = ImageChops.darker(source, layer.getchannel("A"))
         if not mask.getbbox():
             raise ValueError(f"Masque chromatique vide : {path.name}")
-        return recolor(layer, {"hair": mask}, {"hair": palettes[palette_id][1]}, ("hair",))
+        return tint(layer, mask, palette_stops(palette_id))
 
 def render(selection, entries, base_path=BASE):
     selection = dict(selection)
@@ -66,7 +71,7 @@ def render(selection, entries, base_path=BASE):
         if slot == "hair" and pilosity:
             mouth_path = entries["mouths"][selection["mouths"]]
             nose_path = ASSETS / "masks/noses/candidates/lot1-v3" / (selection["noses"] + "-protection.png")
-            rgb = hair_palettes()[beard_color][1] if beard_color else None
+            rgb = palette_stops(beard_color) if beard_color else None
             with Image.open(mouth_path) as mouth, Image.open(nose_path) as nose:
                 result = render_pilosity(ROOT, result, pilosity, mouth_path, mouth, nose, rgb)
         key = selection[slot]

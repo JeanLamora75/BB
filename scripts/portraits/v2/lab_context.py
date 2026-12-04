@@ -2,7 +2,7 @@
 import json
 from PIL import Image, ImageChops
 from .lab_catalog import git_blob_digest
-from .palette import recolor
+from .lab_chromatic import tint
 from .facial_hair_derivation import derive
 from .compositor import compose
 
@@ -41,8 +41,7 @@ def safe_pilosity(base, mouth, nose_mask, layers):
     return result
 
 def colored_pilosity(layer, mask, rgb):
-    return recolor(layer, {"hair":ImageChops.darker(mask,layer.getchannel("A"))},
-                   {"hair":rgb}, ("hair",))
+    return tint(layer, mask, rgb)
 
 def pilosity_layers(root, model, mouth_path, rgb=None):
     spec = inventory(root)["pilosity"][model]
