@@ -25,7 +25,7 @@ def run(output):
     def checked_case(choice,kind):
         im=render(choice,entries)
         assert im.mode=="RGBA" and im.size==(512,512)
-        if kind in ("pilosity-mouth","pilosity-color"):
+        if kind in ("pilosity-mouth","pilosity-color","p06-b04-color"):
             witness=render(dict(choice,pilosity=""),entries)
             assert im.tobytes()!=witness.tobytes(),choice
             with Image.open(entries["mouths"][choice["mouths"]]) as m, Image.open(ASSETS/"masks/noses/candidates/lot1-v3/N02-protection.png") as n:
@@ -47,6 +47,8 @@ def run(output):
             case(dict(fixed,pilosity=model,mouths=mouth),"pilosity-mouth")
         for color in colors:
             case(dict(fixed,pilosity=model,beard_color=color),"pilosity-color")
+    for color in colors:
+        case(dict(fixed,pilosity="P06-v2",mouths="B04",beard_color=color),"p06-b04-color")
     for scar in scars:
         case(dict(fixed,scar=scar),"scar")
     server=HTTPServer(("127.0.0.1",0),handler())
@@ -81,6 +83,23 @@ def run(output):
         assert all("pilosity" not in x and "scar" not in x for x in strict)
     finally:
         server.shutdown();worker.join();server.server_close()
+    # Compare RGB explicitly: RGBA getbbox can hide RGB-only differences.
+    for model in models:
+        for mouth,kind in [("B07-v3","pilosity-color")]+([("B04","p06-b04-color")] if model=="P06-v2" else []):
+            selection=dict(fixed,pilosity=model,mouths=mouth)
+            original=render(selection,entries).convert("RGB")
+            group=[r for r in rows if r["kind"]==kind and r["selection"].get("pilosity")==model]
+            unique=set()
+            for row in group:
+                with Image.open(output/row["file"]) as img:
+                    rgb=img.convert("RGB")
+                    changed=ImageChops.difference(original,rgb).getbbox()
+                    row["color_changed_bbox"]=changed
+                    unique.add(hashlib.sha256(rgb.tobytes()).hexdigest())
+                    if not changed:
+                        failures.append(dict(kind="ineffective-color",selection=row["selection"],error="No RGB change versus original"))
+            if len(unique)!=12:
+                failures.append(dict(kind="palette-distinctness",selection=selection,error=f"{len(unique)} distinct RGB renders instead of 12"))
     (output/"audit.json").write_text(json.dumps({"status":"blocked" if failures else "technical_candidate","skin":"original","cases":rows,"failures":failures},indent=2),encoding="utf-8")
     print(f"Rendered {len(rows)} real portraits; {len(failures)} blocked cases")
     if failures:
