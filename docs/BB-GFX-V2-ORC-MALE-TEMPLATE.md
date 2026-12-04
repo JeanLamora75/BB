@@ -1,0 +1,11 @@
+# BB-GFX V2 — gabarit orc masculin v1 (candidat)
+
+- Validation artistique du PNG original donnée par le porteur le 4 décembre 2026 dans ChatGPT.
+- Source main contrôlée : 5690a3a8c323b23b78113154afb831a2cb606783.
+- PNG : assets/portraits/species/orc/male/base/orc-male-base-original.png.
+- 1254 × 1254, 2312306 octets ; blob Git ca52a96893d82a8dc300101753117f5b2b4b1405 ; SHA-256 4f94b586ed1b4aeb47b08f46625adf50b676188b98d80b83cf3953ccb1751f7a. Calcul local sur le PNG validé, concordance de taille et blob avec GitHub.
+- Catalogue candidat : scripts/portraits/v2/catalogues/orc-male-template-v1.json. Original immuable, repère png-512, normalisation Lanczos.
+- Les 16 ancrages requis par le registre et deux racines de défenses sont des propositions visuelles, non des mesures certifiées. Sur le visage lisse, yeux, sourcils, nez, bouche et défenses restent hypothétiques jusqu'aux premiers calques. Gauche/droite désignent l'image. Les profils masque et palette sont des réservations d'identité sans homologation.
+- Décisions à valider : position des traits, défenses en calques séparés (catégorie tusk existante), oreilles intégrées au gabarit, carnation originale comme référence sans palette supplémentaire approuvée.
+- Aucun composant humain compatible par défaut ; aucune modification des humains, du moteur, de Jira ou de la commande de publication. Les règles BB-GFX 10–18, 27, 36 et les autres règles applicables restent normatives. Aucun assemblage produit dans cette étape de définition du gabarit.
+- Statuts : original validé artistiquement, intégrité contrôlée, ancrages en attente de validation humaine, compatibilité non testée, catalogue candidat non fusionné. Avant production, vérifier les contrats et la CI, établir les profils nécessaires et utiliser un manifeste et une commande V2 autorisés.
