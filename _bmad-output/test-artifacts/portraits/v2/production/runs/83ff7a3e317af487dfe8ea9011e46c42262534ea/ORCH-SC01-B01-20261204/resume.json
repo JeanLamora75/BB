@@ -1,0 +1,22 @@
+{
+  "artistic": "PENDING_HUMAN",
+  "blockers": [],
+  "compatibility": "PENDING",
+  "evidenceCommit": "459157ae5ea2687c85f82baea9ea5d1cd7fa1ac4",
+  "evidencePath": "_bmad-output/test-artifacts/portraits/v2/production/runs/83ff7a3e317af487dfe8ea9011e46c42262534ea/ORCH-SC01-B01-20261204",
+  "hashes": {
+    "B01-candidate.png": "6c7a392911839564235a9499f55bb52263ba660d50f5d0a3c0d5b9274986fead",
+    "B01-witness.png": "73bc633b6e0b2958680c0719420ff027187f4a3cf2f639d68a41f7e716108216",
+    "assemblages.png": "6c7a392911839564235a9499f55bb52263ba660d50f5d0a3c0d5b9274986fead",
+    "audit-summary.json": "5092b6ac83718ed5391acd7331ee689e28848dbf2a658c33abc5f6ddaf52eb43",
+    "component.png": "9bb9dcb34306405d3514e6ca33bc1a5b932af1faccee64c4085814cd07bd3f3f",
+    "composition-evidence.json": "34439fba0f484356e560d4096cf24bebbaf476378ed51581ebedb1c7dce0f7be",
+    "manifest.resolved.json": "a20745ee7ab4f594fd56108dba5f004d53fe2c0fa7c6dba8bf1038e4f176bef0",
+    "technical-rule-evidence.json": "433bef673021e8bb8719acb9b42d60234fc5f379169f0371a9984b6343f6935c"
+  },
+  "nextAction": "QA review",
+  "productionId": "ORCH-SC01-B01-20261204",
+  "publication": "VERIFIED",
+  "sourceCommit": "83ff7a3e317af487dfe8ea9011e46c42262534ea",
+  "technical": "CANDIDATE_COMPOSED"
+}
