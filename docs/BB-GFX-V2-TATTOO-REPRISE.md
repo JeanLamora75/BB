@@ -1,0 +1,17 @@
+# Test de reprise indépendant — tatouage BB-GFX V2
+
+Statut : protocole proposé, non exécuté. À réaliser après validation et intégration des corrections sur main.
+
+## Message à transmettre dans une nouvelle conversation
+
+Activer Sally uniquement, sans workflow automatique ni historique. Lire docs/BB-GFX-V2-REFERENCE.md sur main et les règles BB-GFX-10 à 16 dans le protocole normatif. Produire un seul candidat de tatouage M sur le front humain masculin, avec gabarit original, yeux, nez, bouche et cheveux existants. Ne jamais utiliser V1 ni une génération IA comme assemblage. Respecter toutes les autres règles applicables. Avant production, déclarer moteur, SHA source, manifeste, catalogue, disponibilité du déclenchement et du transfert binaire. Demander l'autorisation avant toute écriture sur main ou publication de preuves ; arrêter si un prérequis manque.
+
+## Exécution et preuves
+
+1. Vérifier la référence V2 et les ressources au commit choisi ; créer uniquement le candidat et les contrats nécessaires après autorisation. Ne pas présumer que la famille tatouage est certifiée.
+2. Utiliser la CLI V2 dans un checkout ou le workflow manuel bb-clean-06-publication.yml sur main (source_commit, manifest, catalogue). Ne pas lancer un ancien workflow V1.
+3. Récupérer uniquement l'artefact binaire nécessaire, vérifier CRC et SHA-256, afficher le vrai calque et les assemblages Pillow. Ne jamais renvoyer les chaînes Base64 dans le contexte textuel.
+4. Fournir un résumé compact : moteur, commit, run, manifeste, catalogue, empreintes, états des règles 10 à 16, autres règles applicables, technique, artistique, compatibilité, publication, blocages et prochaine action. Attendre la validation humaine.
+5. Mesurer appels, volumes textuels observables, images exposées et nombre d'échanges avant interruption ; distinguer mesures et estimations. Continuer avec des échanges successifs sur le même candidat ; comparer au symptôme initial de deux à trois échanges. Une conversation sans interruption ne garantit pas la résolution universelle.
+
+Critères : V2 démontrée, aucune substitution V1/IA, aucun Base64 textuel, véritable assemblage visible, validation humaine séparée, aucune saturation pendant le scénario effectivement testé. En cas d'échec, noter l'étape exacte et le dernier outil utilisé ; ne pas prétendre avoir prouvé la cause interne de ChatGPT.

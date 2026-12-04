@@ -31,6 +31,9 @@ python -m unittest discover -s scripts/portraits/v2/tests -v
 
 Dépendances verrouillées : Pillow 11.3.0 et jsonschema 4.25.1. Les commandes ci-dessus reprennent la recette CI ; elles ne sont pas déclarées réexécutées lors de la publication documentaire.
 
+## Aiguillage et exécution depuis ChatGPT
+Lire ce document avant tout ancien protocole technique. Le workflow nominal [CLEAN-06 publication](../.github/workflows/bb-clean-06-publication.yml) est manuel sur main ; fournir `source_commit`, `manifest`, `catalogue` et obtenir l'autorisation d'écriture des preuves. La qualification CLEAN-06 ne constitue pas un déclencheur de production libre. Ne jamais transférer de PNG en Base64 dans le contexte ; utiliser le ZIP d'artefact et un environnement Python. Si l'interface ne permet pas de lancer le workflow ou de matérialiser son artefact, arrêter et signaler précisément le blocage. Voir [test de reprise tatouage](BB-GFX-V2-TATTOO-REPRISE.md).
+
 ## Production nominale V2
 1. Partir du PNG anatomique original immuable ; vérifier son SHA-256, le gabarit et les versions des composants. Produire un seul composant, conserver la source, le calque et les masques nécessaires.
 2. Préparer un manifeste et un catalogue conformes aux schémas V2, les publier sur main avant résolution ; utiliser un SHA de commit complet et les ressources de ce commit. Ne pas substituer de version ou de source silencieusement.

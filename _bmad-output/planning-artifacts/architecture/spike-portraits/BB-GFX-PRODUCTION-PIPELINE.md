@@ -1,4 +1,6 @@
 # BB-GFX Production Pipeline — architecture et reprise
+
+> **Historique V1 — régression et reproduction uniquement.** Pour toute nouvelle production, utiliser [BB-GFX V2](../../../../docs/BB-GFX-V2-REFERENCE.md). Les preuves historiques ci-dessous restent inchangées ; leur transport ZIP demeure un exemple, pas un aiguillage vers le moteur V1.
 Statut : certification technique de bout en bout acquise sur P06-v2 (2 décembre 2026). P07 reste soumise à ses propres contrôles et validation artistique.
 ## Décision
 GitHub Actions exécute Python/Pillow depuis un checkout du dépôt. Aucun transfert manuel des 36 PNG vers ChatGPT, aucun uv. Le pipeline pilote le compositeur exploratoire historique lot1-v2, qui protège également le nez ; il ne remplace pas le contrat ADAPTIVE-COMPOSITOR ni ne prétend homologuer les candidats.

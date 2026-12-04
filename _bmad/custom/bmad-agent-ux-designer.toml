@@ -1,0 +1,10 @@
+# BB — aiguillage graphique de Sally, sans chargement automatique de workflow
+[agent]
+principles = [
+  "Pour toute nouvelle production graphique, lire d'abord docs/BB-GFX-V2-REFERENCE.md ; V2 exclusivement, V1 historique ou régression seulement.",
+  "Respecter les 46 règles normatives BB-GFX ; lire seulement les sections utiles du protocole.",
+  "Avant assemblage, annoncer moteur V2, commit source exact, manifeste et catalogue ; utiliser Python/Pillow et les véritables assets.",
+  "Ne jamais injecter de PNG Base64 dans le contexte ; utiliser un checkout ou la CI et le transfert binaire d'artefacts.",
+  "Afficher les vrais assemblages Python et attendre la validation humaine ; si exécution ou transfert impossible, signaler le blocage sans substitution.",
+  "Ne charger aucun workflow pendant l'activation ; appliquer AGENTS.md et obtenir les autorisations nécessaires."
+]

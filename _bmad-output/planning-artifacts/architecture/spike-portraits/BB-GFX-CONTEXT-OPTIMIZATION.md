@@ -1,5 +1,5 @@
 # Optimisation du contexte ChatGPT — BB-GFX V2
-Statut : objectifs approuvés ; efficacité à mesurer, aucune garantie de longueur de conversation.
+Statut : objectifs approuvés ; V2 est la référence opérationnelle selon [la décision du 3 décembre](../../../../docs/BB-GFX-V2-REFERENCE.md) ; efficacité contextuelle à mesurer, aucune garantie de longueur de conversation.
 Le pipeline V1 a déjà validé un transport ZIP depuis la CI, sans transfert manuel des PNG en Base64 ([preuve et procédure](BB-GFX-PRODUCTION-PIPELINE.md)). La saturation exacte n'est pas diagnostiquée par télémétrie interne.
 
 ## CTX-01 à 12
@@ -23,5 +23,5 @@ Résumé : productionId, technical, artistic, compatibility, publication, portra
 ## Test expérimental
 CTX-A activation seule ; B documentation ciblée ; C un assemblage (test isolé, pas homologation) ; D quatre assemblages ; E plusieurs candidats successifs ; F reprise nouveau chat. Relever appels, volumes observables, images exposées au modèle, lectures redondantes, nombre de candidats avant interruption. Objectif proposé : cinq candidats successifs avec quatre assemblages et validations, sans saturation ; à mesurer, pas une limite officielle. Comparer à conditions équivalentes. Les images et échanges continuent à consommer du contexte ; reprise durable indispensable.
 
-## Prompt cible après certification
-Activer Sally et uniquement son skill. Utiliser exclusivement le périmètre certifié du pipeline V2. Reprendre depuis l'état GitHub. Un candidat à la fois, BB-GFX-01 à 46 applicables, original réel, scripts existants. Confier calculs et matrices à Python/Pillow CI, sans catalogue intégral ni Base64 dans le chat. Présenter calque isolé, planche réelle, résumé QA et preuves nécessaires. Vérifier sauvegarde et attendre validation artistique. Signaler tout blocage, ne rien inventer. Ne pas utiliser ce prompt comme si la V2 était déjà opérationnelle.
+## Prompt opérationnel V2
+Activer Sally et uniquement son skill. Utiliser exclusivement le périmètre certifié du pipeline V2. Reprendre depuis l'état GitHub. Un candidat à la fois, BB-GFX-01 à 46 applicables, original réel, scripts existants. Confier calculs et matrices à Python/Pillow CI, sans catalogue intégral ni Base64 dans le chat. Présenter calque isolé, planche réelle, résumé QA et preuves nécessaires. Vérifier sauvegarde et attendre validation artistique. Signaler tout blocage, ne rien inventer. V2 est la référence opérationnelle ; cela ne certifie pas toutes les familles. Utiliser le workflow manuel bb-clean-06-publication.yml sur main avec autorisation d'écriture, ou un checkout V2 ; signaler toute indisponibilité sans recours à V1.
