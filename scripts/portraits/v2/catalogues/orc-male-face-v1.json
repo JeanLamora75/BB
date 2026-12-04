@@ -1,0 +1,1855 @@
+{
+  "templates": [
+    {
+      "schemaVersion": 2,
+      "templateId": "orc-male-png-v1",
+      "speciesId": "orc",
+      "gender": "male",
+      "revision": 1,
+      "source": {
+        "path": "assets/portraits/species/orc/male/base/orc-male-base-rgba-v1.png",
+        "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed",
+        "nativeWidth": 1254,
+        "nativeHeight": 1254
+      },
+      "canvas": {
+        "width": 512,
+        "height": 512
+      },
+      "anchorProfileId": "orc-male-anchor-v1",
+      "maskProfileId": "orc-male-mask-v1",
+      "paletteProfileId": "orc-male-palette-v1",
+      "status": "candidate"
+    }
+  ],
+  "components": [
+    {
+      "schemaVersion": 2,
+      "componentId": "ORC-B01",
+      "revision": 1,
+      "categoryId": "mouth",
+      "status": "candidate",
+      "compatibleTemplates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "layers": [
+        {
+          "slot": "mouth",
+          "path": "assets/portraits/species/orc/male/parts/mouths/B01-layer.png",
+          "sha256": "cb6bcf74637b025c5cd8b97188ed6ebd68258002b0cd222a2d2e4dd29264648b"
+        }
+      ],
+      "masks": [
+        {
+          "maskId": "support",
+          "path": "assets/portraits/species/orc/male/masks/mouths/B01-support.png",
+          "sha256": "ff277cb7eccd2c9da545cf7024d047e198944272c58f2366fc29a87b5454e13b"
+        }
+      ],
+      "colorRoles": [],
+      "compositionStrategy": "standard-overlay",
+      "validationProfile": "rgba-layer",
+      "anchors": [
+        "mouth-center"
+      ]
+    },
+    {
+      "schemaVersion": 2,
+      "componentId": "ORC-B02",
+      "revision": 1,
+      "categoryId": "mouth",
+      "status": "candidate",
+      "compatibleTemplates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "layers": [
+        {
+          "slot": "mouth",
+          "path": "assets/portraits/species/orc/male/parts/mouths/B02-layer.png",
+          "sha256": "9260c192fdc8e1cb8708a51a2e0350d8c558fc823b87ec7b8a9d8336f025058d"
+        }
+      ],
+      "masks": [
+        {
+          "maskId": "support",
+          "path": "assets/portraits/species/orc/male/masks/mouths/B02-support.png",
+          "sha256": "6d821f46e19a151d1b051df88763a317d89f0a660454d458aab0a4ac52438bdf"
+        }
+      ],
+      "colorRoles": [],
+      "compositionStrategy": "standard-overlay",
+      "validationProfile": "rgba-layer",
+      "anchors": [
+        "mouth-center"
+      ]
+    },
+    {
+      "schemaVersion": 2,
+      "componentId": "ORC-B03",
+      "revision": 1,
+      "categoryId": "mouth",
+      "status": "candidate",
+      "compatibleTemplates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "layers": [
+        {
+          "slot": "mouth",
+          "path": "assets/portraits/species/orc/male/parts/mouths/B03-layer.png",
+          "sha256": "215f22a2c62496abf1b05fb15df73fefce9570d926cfdecd0e510033db456256"
+        }
+      ],
+      "masks": [
+        {
+          "maskId": "support",
+          "path": "assets/portraits/species/orc/male/masks/mouths/B03-support.png",
+          "sha256": "a1c39bb9292d42828bc19cfbdbb87d9f49fa7c4d84b7314b91fdda6900b2c5fc"
+        }
+      ],
+      "colorRoles": [],
+      "compositionStrategy": "standard-overlay",
+      "validationProfile": "rgba-layer",
+      "anchors": [
+        "mouth-center"
+      ]
+    },
+    {
+      "schemaVersion": 2,
+      "componentId": "ORC-B04",
+      "revision": 1,
+      "categoryId": "mouth",
+      "status": "candidate",
+      "compatibleTemplates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "layers": [
+        {
+          "slot": "mouth",
+          "path": "assets/portraits/species/orc/male/parts/mouths/B04-layer.png",
+          "sha256": "f7f090b7407209f7c11a54fe798610c2e867aad5c8a53c8bc709b5f8e40c4dbf"
+        }
+      ],
+      "masks": [
+        {
+          "maskId": "support",
+          "path": "assets/portraits/species/orc/male/masks/mouths/B04-support.png",
+          "sha256": "c7e73c147c6fdaf4a7ee2288ee3b7802b1ee1e0404dbd2616ab97f4279e4727d"
+        }
+      ],
+      "colorRoles": [],
+      "compositionStrategy": "standard-overlay",
+      "validationProfile": "rgba-layer",
+      "anchors": [
+        "mouth-center"
+      ]
+    },
+    {
+      "schemaVersion": 2,
+      "componentId": "ORC-B05",
+      "revision": 1,
+      "categoryId": "mouth",
+      "status": "candidate",
+      "compatibleTemplates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "layers": [
+        {
+          "slot": "mouth",
+          "path": "assets/portraits/species/orc/male/parts/mouths/B05-layer.png",
+          "sha256": "a4504556930c9319dfa6041ced46f4f3162de1ddf375b1b051831131607e4e85"
+        }
+      ],
+      "masks": [
+        {
+          "maskId": "support",
+          "path": "assets/portraits/species/orc/male/masks/mouths/B05-support.png",
+          "sha256": "8fa11214602a1cd828ecfad0877b2a8a26c2ee82d8b22ef49f7d3b98b15cc73a"
+        }
+      ],
+      "colorRoles": [],
+      "compositionStrategy": "standard-overlay",
+      "validationProfile": "rgba-layer",
+      "anchors": [
+        "mouth-center"
+      ]
+    },
+    {
+      "schemaVersion": 2,
+      "componentId": "ORC-B06",
+      "revision": 1,
+      "categoryId": "mouth",
+      "status": "candidate",
+      "compatibleTemplates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "layers": [
+        {
+          "slot": "mouth",
+          "path": "assets/portraits/species/orc/male/parts/mouths/B06-layer.png",
+          "sha256": "bebc6eefbd41af231766e4e60a9616a27daf0ccc38faa36ec7b6ac90f8788fe6"
+        }
+      ],
+      "masks": [
+        {
+          "maskId": "support",
+          "path": "assets/portraits/species/orc/male/masks/mouths/B06-support.png",
+          "sha256": "533dab9ccc1741de0f06637a86d715570758cf1b30a8c6087b0b7cc41f5467cc"
+        }
+      ],
+      "colorRoles": [],
+      "compositionStrategy": "standard-overlay",
+      "validationProfile": "rgba-layer",
+      "anchors": [
+        "mouth-center"
+      ]
+    },
+    {
+      "schemaVersion": 2,
+      "componentId": "ORC-E01",
+      "revision": 1,
+      "categoryId": "eyes",
+      "status": "candidate",
+      "compatibleTemplates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "layers": [
+        {
+          "slot": "eyes",
+          "path": "assets/portraits/species/orc/male/parts/eyes/E01-layer.png",
+          "sha256": "d815912dc5a5fb3c5d910efe9d7b54bfc9ff6614d77435cb121f7b070a5bb8e0"
+        }
+      ],
+      "masks": [
+        {
+          "maskId": "support",
+          "path": "assets/portraits/species/orc/male/masks/eyes/E01-support.png",
+          "sha256": "10aeea08a19738d6f067013aa58e4c84de42c274eb493964596fef9b2925e9a0"
+        }
+      ],
+      "colorRoles": [],
+      "compositionStrategy": "standard-overlay",
+      "validationProfile": "rgba-layer",
+      "anchors": [
+        "eye-image-left",
+        "eye-image-right"
+      ]
+    },
+    {
+      "schemaVersion": 2,
+      "componentId": "ORC-E02",
+      "revision": 1,
+      "categoryId": "eyes",
+      "status": "candidate",
+      "compatibleTemplates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "layers": [
+        {
+          "slot": "eyes",
+          "path": "assets/portraits/species/orc/male/parts/eyes/E02-layer.png",
+          "sha256": "50cb2f81ba589b17fc4c8892caa56de6f3d8dff52617c4b9177861c16e8d35f8"
+        }
+      ],
+      "masks": [
+        {
+          "maskId": "support",
+          "path": "assets/portraits/species/orc/male/masks/eyes/E02-support.png",
+          "sha256": "82827a65da5404adcaf301d9a5addc684e7304f8bbf89793530f14043b1360c0"
+        }
+      ],
+      "colorRoles": [],
+      "compositionStrategy": "standard-overlay",
+      "validationProfile": "rgba-layer",
+      "anchors": [
+        "eye-image-left",
+        "eye-image-right"
+      ]
+    },
+    {
+      "schemaVersion": 2,
+      "componentId": "ORC-E03",
+      "revision": 1,
+      "categoryId": "eyes",
+      "status": "candidate",
+      "compatibleTemplates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "layers": [
+        {
+          "slot": "eyes",
+          "path": "assets/portraits/species/orc/male/parts/eyes/E03-layer.png",
+          "sha256": "7e22c4c05a43a55356c01fc4046766b89a0969bc4aee767e4a8313d5157bfd33"
+        }
+      ],
+      "masks": [
+        {
+          "maskId": "support",
+          "path": "assets/portraits/species/orc/male/masks/eyes/E03-support.png",
+          "sha256": "9f9935892b2a843c3137617f92298b83a74965356e612650148943ac378d57d3"
+        }
+      ],
+      "colorRoles": [],
+      "compositionStrategy": "standard-overlay",
+      "validationProfile": "rgba-layer",
+      "anchors": [
+        "eye-image-left",
+        "eye-image-right"
+      ]
+    },
+    {
+      "schemaVersion": 2,
+      "componentId": "ORC-E04",
+      "revision": 1,
+      "categoryId": "eyes",
+      "status": "candidate",
+      "compatibleTemplates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "layers": [
+        {
+          "slot": "eyes",
+          "path": "assets/portraits/species/orc/male/parts/eyes/E04-layer.png",
+          "sha256": "d22889a6efef50e2e5631007c5b4474de0cc89e9823c319de26821976fa8bf1c"
+        }
+      ],
+      "masks": [
+        {
+          "maskId": "support",
+          "path": "assets/portraits/species/orc/male/masks/eyes/E04-support.png",
+          "sha256": "b4884a718954b8c41321647746559b15cecc44e71b72ccd7a94839a7d967d915"
+        }
+      ],
+      "colorRoles": [],
+      "compositionStrategy": "standard-overlay",
+      "validationProfile": "rgba-layer",
+      "anchors": [
+        "eye-image-left",
+        "eye-image-right"
+      ]
+    },
+    {
+      "schemaVersion": 2,
+      "componentId": "ORC-E05",
+      "revision": 1,
+      "categoryId": "eyes",
+      "status": "candidate",
+      "compatibleTemplates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "layers": [
+        {
+          "slot": "eyes",
+          "path": "assets/portraits/species/orc/male/parts/eyes/E05-layer.png",
+          "sha256": "7b9bbff8bffbabeb0f4627838e7929b91030a29eb0e41c19351d77953875651e"
+        }
+      ],
+      "masks": [
+        {
+          "maskId": "support",
+          "path": "assets/portraits/species/orc/male/masks/eyes/E05-support.png",
+          "sha256": "2cf2615598601eb6d76508e69e1b77e23e81ea74b392ed1c3338102868250ba4"
+        }
+      ],
+      "colorRoles": [],
+      "compositionStrategy": "standard-overlay",
+      "validationProfile": "rgba-layer",
+      "anchors": [
+        "eye-image-left",
+        "eye-image-right"
+      ]
+    },
+    {
+      "schemaVersion": 2,
+      "componentId": "ORC-E06",
+      "revision": 1,
+      "categoryId": "eyes",
+      "status": "candidate",
+      "compatibleTemplates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "layers": [
+        {
+          "slot": "eyes",
+          "path": "assets/portraits/species/orc/male/parts/eyes/E06-layer.png",
+          "sha256": "01364d0f328982b0b3d8a272c174945b420436481720962d0382f72262660892"
+        }
+      ],
+      "masks": [
+        {
+          "maskId": "support",
+          "path": "assets/portraits/species/orc/male/masks/eyes/E06-support.png",
+          "sha256": "0c96af82fff62d0aed6f8302870b9fb9ccf855d148e674be54483eab9771bf53"
+        }
+      ],
+      "colorRoles": [],
+      "compositionStrategy": "standard-overlay",
+      "validationProfile": "rgba-layer",
+      "anchors": [
+        "eye-image-left",
+        "eye-image-right"
+      ]
+    },
+    {
+      "schemaVersion": 2,
+      "componentId": "ORC-N01",
+      "revision": 1,
+      "categoryId": "nose",
+      "status": "candidate",
+      "compatibleTemplates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "layers": [
+        {
+          "slot": "nose",
+          "path": "assets/portraits/species/orc/male/parts/noses/N01-layer.png",
+          "sha256": "dffaedbc5f80d668b4c21cc31a524924fc0b42eca8f935ca282ed2179c553227"
+        }
+      ],
+      "masks": [
+        {
+          "maskId": "support",
+          "path": "assets/portraits/species/orc/male/masks/noses/N01-support.png",
+          "sha256": "548ed3baf3ccf4223194c7c24e59a1476dce002937057b58b0ef670eeb1450bc"
+        }
+      ],
+      "colorRoles": [],
+      "compositionStrategy": "standard-overlay",
+      "validationProfile": "rgba-layer",
+      "anchors": [
+        "nose-tip"
+      ]
+    },
+    {
+      "schemaVersion": 2,
+      "componentId": "ORC-N02",
+      "revision": 1,
+      "categoryId": "nose",
+      "status": "candidate",
+      "compatibleTemplates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "layers": [
+        {
+          "slot": "nose",
+          "path": "assets/portraits/species/orc/male/parts/noses/N02-layer.png",
+          "sha256": "01a9739a3921557886b45bbcc7c6806fdcb706f09a3817929a237600df39a880"
+        }
+      ],
+      "masks": [
+        {
+          "maskId": "support",
+          "path": "assets/portraits/species/orc/male/masks/noses/N02-support.png",
+          "sha256": "e9b6cb58f9089876b011601a386a0c21380e73ae7cf5f3ef1c7462156ec7439d"
+        }
+      ],
+      "colorRoles": [],
+      "compositionStrategy": "standard-overlay",
+      "validationProfile": "rgba-layer",
+      "anchors": [
+        "nose-tip"
+      ]
+    },
+    {
+      "schemaVersion": 2,
+      "componentId": "ORC-N03",
+      "revision": 1,
+      "categoryId": "nose",
+      "status": "candidate",
+      "compatibleTemplates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "layers": [
+        {
+          "slot": "nose",
+          "path": "assets/portraits/species/orc/male/parts/noses/N03-layer.png",
+          "sha256": "ec0b82a769999f9c07bb423e2eeb125cff2042e2603932978974815d7e722fdd"
+        }
+      ],
+      "masks": [
+        {
+          "maskId": "support",
+          "path": "assets/portraits/species/orc/male/masks/noses/N03-support.png",
+          "sha256": "1418e0a16365db701f1bc4aa65c6861a202f48ac9d16a8bdce6564fb253921f9"
+        }
+      ],
+      "colorRoles": [],
+      "compositionStrategy": "standard-overlay",
+      "validationProfile": "rgba-layer",
+      "anchors": [
+        "nose-tip"
+      ]
+    },
+    {
+      "schemaVersion": 2,
+      "componentId": "ORC-N04",
+      "revision": 1,
+      "categoryId": "nose",
+      "status": "candidate",
+      "compatibleTemplates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "layers": [
+        {
+          "slot": "nose",
+          "path": "assets/portraits/species/orc/male/parts/noses/N04-layer.png",
+          "sha256": "f0a832aca4de323c6fdb17a6aac6fcca257c5547815f69e0d0a2191c1e3a1fe5"
+        }
+      ],
+      "masks": [
+        {
+          "maskId": "support",
+          "path": "assets/portraits/species/orc/male/masks/noses/N04-support.png",
+          "sha256": "dedd0cc58202ad54918c44ce0d6fa1c2f109f653c473dfef5bf8cd98428d1fba"
+        }
+      ],
+      "colorRoles": [],
+      "compositionStrategy": "standard-overlay",
+      "validationProfile": "rgba-layer",
+      "anchors": [
+        "nose-tip"
+      ]
+    },
+    {
+      "schemaVersion": 2,
+      "componentId": "ORC-N05",
+      "revision": 1,
+      "categoryId": "nose",
+      "status": "candidate",
+      "compatibleTemplates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "layers": [
+        {
+          "slot": "nose",
+          "path": "assets/portraits/species/orc/male/parts/noses/N05-layer.png",
+          "sha256": "101fce1fe763eefc22541849a005aa47ab43442ac36f34c4d9e411ecc94a88fc"
+        }
+      ],
+      "masks": [
+        {
+          "maskId": "support",
+          "path": "assets/portraits/species/orc/male/masks/noses/N05-support.png",
+          "sha256": "962dcfeab51db1c7a946af022eab2061a663b4550a5c621ed877a1615bce9368"
+        }
+      ],
+      "colorRoles": [],
+      "compositionStrategy": "standard-overlay",
+      "validationProfile": "rgba-layer",
+      "anchors": [
+        "nose-tip"
+      ]
+    },
+    {
+      "schemaVersion": 2,
+      "componentId": "ORC-N06",
+      "revision": 1,
+      "categoryId": "nose",
+      "status": "candidate",
+      "compatibleTemplates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "layers": [
+        {
+          "slot": "nose",
+          "path": "assets/portraits/species/orc/male/parts/noses/N06-layer.png",
+          "sha256": "f5f2a749c3c5a41a7c31ce845f2aab58536a9df4bb3f39e51d3b37c809c07803"
+        }
+      ],
+      "masks": [
+        {
+          "maskId": "support",
+          "path": "assets/portraits/species/orc/male/masks/noses/N06-support.png",
+          "sha256": "68bb6036e18fb22202dcbabcd9aac9622bc62c74761fb01032a63d83369feefc"
+        }
+      ],
+      "colorRoles": [],
+      "compositionStrategy": "standard-overlay",
+      "validationProfile": "rgba-layer",
+      "anchors": [
+        "nose-tip"
+      ]
+    },
+    {
+      "schemaVersion": 2,
+      "componentId": "ORC-T01",
+      "revision": 1,
+      "categoryId": "tusk",
+      "status": "candidate",
+      "compatibleTemplates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "layers": [
+        {
+          "slot": "tusk",
+          "path": "assets/portraits/species/orc/male/parts/tusks/T01-layer.png",
+          "sha256": "053df535bcc527e721d91f16e0a259b74d5ea8596f2a56316608f66f2768fa0d"
+        }
+      ],
+      "masks": [
+        {
+          "maskId": "support",
+          "path": "assets/portraits/species/orc/male/masks/tusks/T01-support.png",
+          "sha256": "5c083f5d97e57519b0693e0230a2b87cb281974257df202607a3b3c340a296d3"
+        }
+      ],
+      "colorRoles": [],
+      "compositionStrategy": "anchored-overlay",
+      "validationProfile": "rgba-layer",
+      "anchors": [
+        "tusk-root-image-left",
+        "tusk-root-image-right"
+      ]
+    }
+  ],
+  "compatibility": [
+    {
+      "schemaVersion": 2,
+      "profileId": "orc-b01-compat",
+      "revision": 1,
+      "categories": [
+        "mouth"
+      ],
+      "templates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "scenarios": [],
+      "variationAxes": [],
+      "coverage": "targeted",
+      "exclusions": [
+        {
+          "reason": "Exploratory candidate only; complete compatibility, approved resources and artistic review not certified."
+        }
+      ],
+      "requiresApprovedResources": false,
+      "rules": [],
+      "expectedResults": [],
+      "evidence": []
+    },
+    {
+      "schemaVersion": 2,
+      "profileId": "orc-b02-compat",
+      "revision": 1,
+      "categories": [
+        "mouth"
+      ],
+      "templates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "scenarios": [],
+      "variationAxes": [],
+      "coverage": "targeted",
+      "exclusions": [
+        {
+          "reason": "Exploratory candidate only; complete compatibility, approved resources and artistic review not certified."
+        }
+      ],
+      "requiresApprovedResources": false,
+      "rules": [],
+      "expectedResults": [],
+      "evidence": []
+    },
+    {
+      "schemaVersion": 2,
+      "profileId": "orc-b03-compat",
+      "revision": 1,
+      "categories": [
+        "mouth"
+      ],
+      "templates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "scenarios": [],
+      "variationAxes": [],
+      "coverage": "targeted",
+      "exclusions": [
+        {
+          "reason": "Exploratory candidate only; complete compatibility, approved resources and artistic review not certified."
+        }
+      ],
+      "requiresApprovedResources": false,
+      "rules": [],
+      "expectedResults": [],
+      "evidence": []
+    },
+    {
+      "schemaVersion": 2,
+      "profileId": "orc-b04-compat",
+      "revision": 1,
+      "categories": [
+        "mouth"
+      ],
+      "templates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "scenarios": [],
+      "variationAxes": [],
+      "coverage": "targeted",
+      "exclusions": [
+        {
+          "reason": "Exploratory candidate only; complete compatibility, approved resources and artistic review not certified."
+        }
+      ],
+      "requiresApprovedResources": false,
+      "rules": [],
+      "expectedResults": [],
+      "evidence": []
+    },
+    {
+      "schemaVersion": 2,
+      "profileId": "orc-b05-compat",
+      "revision": 1,
+      "categories": [
+        "mouth"
+      ],
+      "templates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "scenarios": [],
+      "variationAxes": [],
+      "coverage": "targeted",
+      "exclusions": [
+        {
+          "reason": "Exploratory candidate only; complete compatibility, approved resources and artistic review not certified."
+        }
+      ],
+      "requiresApprovedResources": false,
+      "rules": [],
+      "expectedResults": [],
+      "evidence": []
+    },
+    {
+      "schemaVersion": 2,
+      "profileId": "orc-b06-compat",
+      "revision": 1,
+      "categories": [
+        "mouth"
+      ],
+      "templates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "scenarios": [],
+      "variationAxes": [],
+      "coverage": "targeted",
+      "exclusions": [
+        {
+          "reason": "Exploratory candidate only; complete compatibility, approved resources and artistic review not certified."
+        }
+      ],
+      "requiresApprovedResources": false,
+      "rules": [],
+      "expectedResults": [],
+      "evidence": []
+    },
+    {
+      "schemaVersion": 2,
+      "profileId": "orc-e01-compat",
+      "revision": 1,
+      "categories": [
+        "eyes"
+      ],
+      "templates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "scenarios": [],
+      "variationAxes": [],
+      "coverage": "targeted",
+      "exclusions": [
+        {
+          "reason": "Exploratory candidate only; complete compatibility, approved resources and artistic review not certified."
+        }
+      ],
+      "requiresApprovedResources": false,
+      "rules": [],
+      "expectedResults": [],
+      "evidence": []
+    },
+    {
+      "schemaVersion": 2,
+      "profileId": "orc-e02-compat",
+      "revision": 1,
+      "categories": [
+        "eyes"
+      ],
+      "templates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "scenarios": [],
+      "variationAxes": [],
+      "coverage": "targeted",
+      "exclusions": [
+        {
+          "reason": "Exploratory candidate only; complete compatibility, approved resources and artistic review not certified."
+        }
+      ],
+      "requiresApprovedResources": false,
+      "rules": [],
+      "expectedResults": [],
+      "evidence": []
+    },
+    {
+      "schemaVersion": 2,
+      "profileId": "orc-e03-compat",
+      "revision": 1,
+      "categories": [
+        "eyes"
+      ],
+      "templates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "scenarios": [],
+      "variationAxes": [],
+      "coverage": "targeted",
+      "exclusions": [
+        {
+          "reason": "Exploratory candidate only; complete compatibility, approved resources and artistic review not certified."
+        }
+      ],
+      "requiresApprovedResources": false,
+      "rules": [],
+      "expectedResults": [],
+      "evidence": []
+    },
+    {
+      "schemaVersion": 2,
+      "profileId": "orc-e04-compat",
+      "revision": 1,
+      "categories": [
+        "eyes"
+      ],
+      "templates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "scenarios": [],
+      "variationAxes": [],
+      "coverage": "targeted",
+      "exclusions": [
+        {
+          "reason": "Exploratory candidate only; complete compatibility, approved resources and artistic review not certified."
+        }
+      ],
+      "requiresApprovedResources": false,
+      "rules": [],
+      "expectedResults": [],
+      "evidence": []
+    },
+    {
+      "schemaVersion": 2,
+      "profileId": "orc-e05-compat",
+      "revision": 1,
+      "categories": [
+        "eyes"
+      ],
+      "templates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "scenarios": [],
+      "variationAxes": [],
+      "coverage": "targeted",
+      "exclusions": [
+        {
+          "reason": "Exploratory candidate only; complete compatibility, approved resources and artistic review not certified."
+        }
+      ],
+      "requiresApprovedResources": false,
+      "rules": [],
+      "expectedResults": [],
+      "evidence": []
+    },
+    {
+      "schemaVersion": 2,
+      "profileId": "orc-e06-compat",
+      "revision": 1,
+      "categories": [
+        "eyes"
+      ],
+      "templates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "scenarios": [],
+      "variationAxes": [],
+      "coverage": "targeted",
+      "exclusions": [
+        {
+          "reason": "Exploratory candidate only; complete compatibility, approved resources and artistic review not certified."
+        }
+      ],
+      "requiresApprovedResources": false,
+      "rules": [],
+      "expectedResults": [],
+      "evidence": []
+    },
+    {
+      "schemaVersion": 2,
+      "profileId": "orc-n01-compat",
+      "revision": 1,
+      "categories": [
+        "nose"
+      ],
+      "templates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "scenarios": [],
+      "variationAxes": [],
+      "coverage": "targeted",
+      "exclusions": [
+        {
+          "reason": "Exploratory candidate only; complete compatibility, approved resources and artistic review not certified."
+        }
+      ],
+      "requiresApprovedResources": false,
+      "rules": [],
+      "expectedResults": [],
+      "evidence": []
+    },
+    {
+      "schemaVersion": 2,
+      "profileId": "orc-n02-compat",
+      "revision": 1,
+      "categories": [
+        "nose"
+      ],
+      "templates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "scenarios": [],
+      "variationAxes": [],
+      "coverage": "targeted",
+      "exclusions": [
+        {
+          "reason": "Exploratory candidate only; complete compatibility, approved resources and artistic review not certified."
+        }
+      ],
+      "requiresApprovedResources": false,
+      "rules": [],
+      "expectedResults": [],
+      "evidence": []
+    },
+    {
+      "schemaVersion": 2,
+      "profileId": "orc-n03-compat",
+      "revision": 1,
+      "categories": [
+        "nose"
+      ],
+      "templates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "scenarios": [],
+      "variationAxes": [],
+      "coverage": "targeted",
+      "exclusions": [
+        {
+          "reason": "Exploratory candidate only; complete compatibility, approved resources and artistic review not certified."
+        }
+      ],
+      "requiresApprovedResources": false,
+      "rules": [],
+      "expectedResults": [],
+      "evidence": []
+    },
+    {
+      "schemaVersion": 2,
+      "profileId": "orc-n04-compat",
+      "revision": 1,
+      "categories": [
+        "nose"
+      ],
+      "templates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "scenarios": [],
+      "variationAxes": [],
+      "coverage": "targeted",
+      "exclusions": [
+        {
+          "reason": "Exploratory candidate only; complete compatibility, approved resources and artistic review not certified."
+        }
+      ],
+      "requiresApprovedResources": false,
+      "rules": [],
+      "expectedResults": [],
+      "evidence": []
+    },
+    {
+      "schemaVersion": 2,
+      "profileId": "orc-n05-compat",
+      "revision": 1,
+      "categories": [
+        "nose"
+      ],
+      "templates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "scenarios": [],
+      "variationAxes": [],
+      "coverage": "targeted",
+      "exclusions": [
+        {
+          "reason": "Exploratory candidate only; complete compatibility, approved resources and artistic review not certified."
+        }
+      ],
+      "requiresApprovedResources": false,
+      "rules": [],
+      "expectedResults": [],
+      "evidence": []
+    },
+    {
+      "schemaVersion": 2,
+      "profileId": "orc-n06-compat",
+      "revision": 1,
+      "categories": [
+        "nose"
+      ],
+      "templates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "scenarios": [],
+      "variationAxes": [],
+      "coverage": "targeted",
+      "exclusions": [
+        {
+          "reason": "Exploratory candidate only; complete compatibility, approved resources and artistic review not certified."
+        }
+      ],
+      "requiresApprovedResources": false,
+      "rules": [],
+      "expectedResults": [],
+      "evidence": []
+    }
+  ],
+  "anchor": [
+    {
+      "profileId": "orc-male-anchor-v1",
+      "revision": 1,
+      "templateId": "orc-male-png-v1",
+      "templateRevision": 1,
+      "sourceSha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed",
+      "coordinateSpace": "png-512",
+      "normalization": "resize-square-lanczos",
+      "bounds": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "points": {
+        "skull-top": [
+          256,
+          117
+        ],
+        "hairline-center": [
+          256,
+          171
+        ],
+        "eye-image-left": [
+          222,
+          211
+        ],
+        "eye-image-right": [
+          290,
+          211
+        ],
+        "brow-inner-image-left": [
+          244,
+          196
+        ],
+        "brow-inner-image-right": [
+          268,
+          196
+        ],
+        "nose-tip": [
+          256,
+          235
+        ],
+        "mouth-center": [
+          256,
+          268
+        ],
+        "chin-center": [
+          256,
+          318
+        ],
+        "ear-image-left": [
+          177,
+          229
+        ],
+        "ear-image-right": [
+          335,
+          229
+        ],
+        "cheek-image-left": [
+          202,
+          247
+        ],
+        "cheek-image-right": [
+          310,
+          247
+        ],
+        "neck-image-left": [
+          181,
+          311
+        ],
+        "neck-image-right": [
+          331,
+          311
+        ],
+        "chest-center": [
+          256,
+          405
+        ],
+        "tusk-root-image-left": [
+          222,
+          275
+        ],
+        "tusk-root-image-right": [
+          290,
+          275
+        ]
+      }
+    }
+  ],
+  "mask": [
+    {
+      "profileId": "orc-male-mask-v1",
+      "revision": 1
+    }
+  ],
+  "palette": [
+    {
+      "profileId": "orc-male-palette-v1",
+      "revision": 1
+    }
+  ],
+  "scenario": [
+    {
+      "profileId": "orc-b01-scenario",
+      "revision": 1,
+      "requiredCount": 1,
+      "scenarios": [
+        {
+          "scenarioId": "reference",
+          "before": [
+            {
+              "path": "assets/portraits/species/orc/male/parts/eyes/E01-layer.png",
+              "sha256": "d815912dc5a5fb3c5d910efe9d7b54bfc9ff6614d77435cb121f7b070a5bb8e0"
+            },
+            {
+              "path": "assets/portraits/species/orc/male/parts/noses/N01-layer.png",
+              "sha256": "dffaedbc5f80d668b4c21cc31a524924fc0b42eca8f935ca282ed2179c553227"
+            }
+          ],
+          "after": [],
+          "matrixCase": [
+            "reference"
+          ]
+        }
+      ],
+      "matrix": {
+        "profileId": "orc-b01-targeted",
+        "revision": 1,
+        "kind": "targeted",
+        "scenarioIds": [
+          "reference"
+        ]
+      }
+    },
+    {
+      "profileId": "orc-b02-scenario",
+      "revision": 1,
+      "requiredCount": 1,
+      "scenarios": [
+        {
+          "scenarioId": "reference",
+          "before": [
+            {
+              "path": "assets/portraits/species/orc/male/parts/eyes/E01-layer.png",
+              "sha256": "d815912dc5a5fb3c5d910efe9d7b54bfc9ff6614d77435cb121f7b070a5bb8e0"
+            },
+            {
+              "path": "assets/portraits/species/orc/male/parts/noses/N01-layer.png",
+              "sha256": "dffaedbc5f80d668b4c21cc31a524924fc0b42eca8f935ca282ed2179c553227"
+            }
+          ],
+          "after": [],
+          "matrixCase": [
+            "reference"
+          ]
+        }
+      ],
+      "matrix": {
+        "profileId": "orc-b02-targeted",
+        "revision": 1,
+        "kind": "targeted",
+        "scenarioIds": [
+          "reference"
+        ]
+      }
+    },
+    {
+      "profileId": "orc-b03-scenario",
+      "revision": 1,
+      "requiredCount": 1,
+      "scenarios": [
+        {
+          "scenarioId": "reference",
+          "before": [
+            {
+              "path": "assets/portraits/species/orc/male/parts/eyes/E01-layer.png",
+              "sha256": "d815912dc5a5fb3c5d910efe9d7b54bfc9ff6614d77435cb121f7b070a5bb8e0"
+            },
+            {
+              "path": "assets/portraits/species/orc/male/parts/noses/N01-layer.png",
+              "sha256": "dffaedbc5f80d668b4c21cc31a524924fc0b42eca8f935ca282ed2179c553227"
+            }
+          ],
+          "after": [],
+          "matrixCase": [
+            "reference"
+          ]
+        }
+      ],
+      "matrix": {
+        "profileId": "orc-b03-targeted",
+        "revision": 1,
+        "kind": "targeted",
+        "scenarioIds": [
+          "reference"
+        ]
+      }
+    },
+    {
+      "profileId": "orc-b04-scenario",
+      "revision": 1,
+      "requiredCount": 1,
+      "scenarios": [
+        {
+          "scenarioId": "reference",
+          "before": [
+            {
+              "path": "assets/portraits/species/orc/male/parts/eyes/E01-layer.png",
+              "sha256": "d815912dc5a5fb3c5d910efe9d7b54bfc9ff6614d77435cb121f7b070a5bb8e0"
+            },
+            {
+              "path": "assets/portraits/species/orc/male/parts/noses/N01-layer.png",
+              "sha256": "dffaedbc5f80d668b4c21cc31a524924fc0b42eca8f935ca282ed2179c553227"
+            }
+          ],
+          "after": [],
+          "matrixCase": [
+            "reference"
+          ]
+        }
+      ],
+      "matrix": {
+        "profileId": "orc-b04-targeted",
+        "revision": 1,
+        "kind": "targeted",
+        "scenarioIds": [
+          "reference"
+        ]
+      }
+    },
+    {
+      "profileId": "orc-b05-scenario",
+      "revision": 1,
+      "requiredCount": 1,
+      "scenarios": [
+        {
+          "scenarioId": "reference",
+          "before": [
+            {
+              "path": "assets/portraits/species/orc/male/parts/eyes/E01-layer.png",
+              "sha256": "d815912dc5a5fb3c5d910efe9d7b54bfc9ff6614d77435cb121f7b070a5bb8e0"
+            },
+            {
+              "path": "assets/portraits/species/orc/male/parts/noses/N01-layer.png",
+              "sha256": "dffaedbc5f80d668b4c21cc31a524924fc0b42eca8f935ca282ed2179c553227"
+            }
+          ],
+          "after": [],
+          "matrixCase": [
+            "reference"
+          ]
+        }
+      ],
+      "matrix": {
+        "profileId": "orc-b05-targeted",
+        "revision": 1,
+        "kind": "targeted",
+        "scenarioIds": [
+          "reference"
+        ]
+      }
+    },
+    {
+      "profileId": "orc-b06-scenario",
+      "revision": 1,
+      "requiredCount": 1,
+      "scenarios": [
+        {
+          "scenarioId": "reference",
+          "before": [
+            {
+              "path": "assets/portraits/species/orc/male/parts/eyes/E01-layer.png",
+              "sha256": "d815912dc5a5fb3c5d910efe9d7b54bfc9ff6614d77435cb121f7b070a5bb8e0"
+            },
+            {
+              "path": "assets/portraits/species/orc/male/parts/noses/N01-layer.png",
+              "sha256": "dffaedbc5f80d668b4c21cc31a524924fc0b42eca8f935ca282ed2179c553227"
+            }
+          ],
+          "after": [],
+          "matrixCase": [
+            "reference"
+          ]
+        }
+      ],
+      "matrix": {
+        "profileId": "orc-b06-targeted",
+        "revision": 1,
+        "kind": "targeted",
+        "scenarioIds": [
+          "reference"
+        ]
+      }
+    },
+    {
+      "profileId": "orc-e01-scenario",
+      "revision": 1,
+      "requiredCount": 1,
+      "scenarios": [
+        {
+          "scenarioId": "reference",
+          "before": [],
+          "after": [
+            {
+              "path": "assets/portraits/species/orc/male/parts/noses/N01-layer.png",
+              "sha256": "dffaedbc5f80d668b4c21cc31a524924fc0b42eca8f935ca282ed2179c553227"
+            },
+            {
+              "path": "assets/portraits/species/orc/male/parts/mouths/B01-layer.png",
+              "sha256": "cb6bcf74637b025c5cd8b97188ed6ebd68258002b0cd222a2d2e4dd29264648b"
+            }
+          ],
+          "matrixCase": [
+            "reference"
+          ]
+        }
+      ],
+      "matrix": {
+        "profileId": "orc-e01-targeted",
+        "revision": 1,
+        "kind": "targeted",
+        "scenarioIds": [
+          "reference"
+        ]
+      }
+    },
+    {
+      "profileId": "orc-e02-scenario",
+      "revision": 1,
+      "requiredCount": 1,
+      "scenarios": [
+        {
+          "scenarioId": "reference",
+          "before": [],
+          "after": [
+            {
+              "path": "assets/portraits/species/orc/male/parts/noses/N01-layer.png",
+              "sha256": "dffaedbc5f80d668b4c21cc31a524924fc0b42eca8f935ca282ed2179c553227"
+            },
+            {
+              "path": "assets/portraits/species/orc/male/parts/mouths/B01-layer.png",
+              "sha256": "cb6bcf74637b025c5cd8b97188ed6ebd68258002b0cd222a2d2e4dd29264648b"
+            }
+          ],
+          "matrixCase": [
+            "reference"
+          ]
+        }
+      ],
+      "matrix": {
+        "profileId": "orc-e02-targeted",
+        "revision": 1,
+        "kind": "targeted",
+        "scenarioIds": [
+          "reference"
+        ]
+      }
+    },
+    {
+      "profileId": "orc-e03-scenario",
+      "revision": 1,
+      "requiredCount": 1,
+      "scenarios": [
+        {
+          "scenarioId": "reference",
+          "before": [],
+          "after": [
+            {
+              "path": "assets/portraits/species/orc/male/parts/noses/N01-layer.png",
+              "sha256": "dffaedbc5f80d668b4c21cc31a524924fc0b42eca8f935ca282ed2179c553227"
+            },
+            {
+              "path": "assets/portraits/species/orc/male/parts/mouths/B01-layer.png",
+              "sha256": "cb6bcf74637b025c5cd8b97188ed6ebd68258002b0cd222a2d2e4dd29264648b"
+            }
+          ],
+          "matrixCase": [
+            "reference"
+          ]
+        }
+      ],
+      "matrix": {
+        "profileId": "orc-e03-targeted",
+        "revision": 1,
+        "kind": "targeted",
+        "scenarioIds": [
+          "reference"
+        ]
+      }
+    },
+    {
+      "profileId": "orc-e04-scenario",
+      "revision": 1,
+      "requiredCount": 1,
+      "scenarios": [
+        {
+          "scenarioId": "reference",
+          "before": [],
+          "after": [
+            {
+              "path": "assets/portraits/species/orc/male/parts/noses/N01-layer.png",
+              "sha256": "dffaedbc5f80d668b4c21cc31a524924fc0b42eca8f935ca282ed2179c553227"
+            },
+            {
+              "path": "assets/portraits/species/orc/male/parts/mouths/B01-layer.png",
+              "sha256": "cb6bcf74637b025c5cd8b97188ed6ebd68258002b0cd222a2d2e4dd29264648b"
+            }
+          ],
+          "matrixCase": [
+            "reference"
+          ]
+        }
+      ],
+      "matrix": {
+        "profileId": "orc-e04-targeted",
+        "revision": 1,
+        "kind": "targeted",
+        "scenarioIds": [
+          "reference"
+        ]
+      }
+    },
+    {
+      "profileId": "orc-e05-scenario",
+      "revision": 1,
+      "requiredCount": 1,
+      "scenarios": [
+        {
+          "scenarioId": "reference",
+          "before": [
+            {
+              "path": "assets/portraits/species/orc/male/parts/noses/N01-layer.png",
+              "sha256": "dffaedbc5f80d668b4c21cc31a524924fc0b42eca8f935ca282ed2179c553227"
+            }
+          ],
+          "after": [
+            {
+              "path": "assets/portraits/species/orc/male/parts/mouths/B01-layer.png",
+              "sha256": "cb6bcf74637b025c5cd8b97188ed6ebd68258002b0cd222a2d2e4dd29264648b"
+            }
+          ],
+          "matrixCase": [
+            "reference"
+          ]
+        }
+      ],
+      "matrix": {
+        "profileId": "orc-e05-targeted",
+        "revision": 1,
+        "kind": "targeted",
+        "scenarioIds": [
+          "reference"
+        ]
+      }
+    },
+    {
+      "profileId": "orc-e06-scenario",
+      "revision": 1,
+      "requiredCount": 1,
+      "scenarios": [
+        {
+          "scenarioId": "reference",
+          "before": [],
+          "after": [
+            {
+              "path": "assets/portraits/species/orc/male/parts/noses/N01-layer.png",
+              "sha256": "dffaedbc5f80d668b4c21cc31a524924fc0b42eca8f935ca282ed2179c553227"
+            },
+            {
+              "path": "assets/portraits/species/orc/male/parts/mouths/B01-layer.png",
+              "sha256": "cb6bcf74637b025c5cd8b97188ed6ebd68258002b0cd222a2d2e4dd29264648b"
+            }
+          ],
+          "matrixCase": [
+            "reference"
+          ]
+        }
+      ],
+      "matrix": {
+        "profileId": "orc-e06-targeted",
+        "revision": 1,
+        "kind": "targeted",
+        "scenarioIds": [
+          "reference"
+        ]
+      }
+    },
+    {
+      "profileId": "orc-n01-scenario",
+      "revision": 1,
+      "requiredCount": 1,
+      "scenarios": [
+        {
+          "scenarioId": "reference",
+          "before": [
+            {
+              "path": "assets/portraits/species/orc/male/parts/eyes/E01-layer.png",
+              "sha256": "d815912dc5a5fb3c5d910efe9d7b54bfc9ff6614d77435cb121f7b070a5bb8e0"
+            }
+          ],
+          "after": [
+            {
+              "path": "assets/portraits/species/orc/male/parts/mouths/B01-layer.png",
+              "sha256": "cb6bcf74637b025c5cd8b97188ed6ebd68258002b0cd222a2d2e4dd29264648b"
+            }
+          ],
+          "matrixCase": [
+            "reference"
+          ]
+        }
+      ],
+      "matrix": {
+        "profileId": "orc-n01-targeted",
+        "revision": 1,
+        "kind": "targeted",
+        "scenarioIds": [
+          "reference"
+        ]
+      }
+    },
+    {
+      "profileId": "orc-n02-scenario",
+      "revision": 1,
+      "requiredCount": 1,
+      "scenarios": [
+        {
+          "scenarioId": "reference",
+          "before": [
+            {
+              "path": "assets/portraits/species/orc/male/parts/eyes/E01-layer.png",
+              "sha256": "d815912dc5a5fb3c5d910efe9d7b54bfc9ff6614d77435cb121f7b070a5bb8e0"
+            }
+          ],
+          "after": [
+            {
+              "path": "assets/portraits/species/orc/male/parts/mouths/B01-layer.png",
+              "sha256": "cb6bcf74637b025c5cd8b97188ed6ebd68258002b0cd222a2d2e4dd29264648b"
+            }
+          ],
+          "matrixCase": [
+            "reference"
+          ]
+        }
+      ],
+      "matrix": {
+        "profileId": "orc-n02-targeted",
+        "revision": 1,
+        "kind": "targeted",
+        "scenarioIds": [
+          "reference"
+        ]
+      }
+    },
+    {
+      "profileId": "orc-n03-scenario",
+      "revision": 1,
+      "requiredCount": 1,
+      "scenarios": [
+        {
+          "scenarioId": "reference",
+          "before": [
+            {
+              "path": "assets/portraits/species/orc/male/parts/eyes/E01-layer.png",
+              "sha256": "d815912dc5a5fb3c5d910efe9d7b54bfc9ff6614d77435cb121f7b070a5bb8e0"
+            },
+            {
+              "path": "assets/portraits/species/orc/male/parts/mouths/B01-layer.png",
+              "sha256": "cb6bcf74637b025c5cd8b97188ed6ebd68258002b0cd222a2d2e4dd29264648b"
+            }
+          ],
+          "after": [],
+          "matrixCase": [
+            "reference"
+          ]
+        }
+      ],
+      "matrix": {
+        "profileId": "orc-n03-targeted",
+        "revision": 1,
+        "kind": "targeted",
+        "scenarioIds": [
+          "reference"
+        ]
+      }
+    },
+    {
+      "profileId": "orc-n04-scenario",
+      "revision": 1,
+      "requiredCount": 1,
+      "scenarios": [
+        {
+          "scenarioId": "reference",
+          "before": [
+            {
+              "path": "assets/portraits/species/orc/male/parts/eyes/E01-layer.png",
+              "sha256": "d815912dc5a5fb3c5d910efe9d7b54bfc9ff6614d77435cb121f7b070a5bb8e0"
+            }
+          ],
+          "after": [
+            {
+              "path": "assets/portraits/species/orc/male/parts/mouths/B01-layer.png",
+              "sha256": "cb6bcf74637b025c5cd8b97188ed6ebd68258002b0cd222a2d2e4dd29264648b"
+            }
+          ],
+          "matrixCase": [
+            "reference"
+          ]
+        }
+      ],
+      "matrix": {
+        "profileId": "orc-n04-targeted",
+        "revision": 1,
+        "kind": "targeted",
+        "scenarioIds": [
+          "reference"
+        ]
+      }
+    },
+    {
+      "profileId": "orc-n05-scenario",
+      "revision": 1,
+      "requiredCount": 1,
+      "scenarios": [
+        {
+          "scenarioId": "reference",
+          "before": [
+            {
+              "path": "assets/portraits/species/orc/male/parts/eyes/E01-layer.png",
+              "sha256": "d815912dc5a5fb3c5d910efe9d7b54bfc9ff6614d77435cb121f7b070a5bb8e0"
+            }
+          ],
+          "after": [
+            {
+              "path": "assets/portraits/species/orc/male/parts/mouths/B01-layer.png",
+              "sha256": "cb6bcf74637b025c5cd8b97188ed6ebd68258002b0cd222a2d2e4dd29264648b"
+            }
+          ],
+          "matrixCase": [
+            "reference"
+          ]
+        }
+      ],
+      "matrix": {
+        "profileId": "orc-n05-targeted",
+        "revision": 1,
+        "kind": "targeted",
+        "scenarioIds": [
+          "reference"
+        ]
+      }
+    },
+    {
+      "profileId": "orc-n06-scenario",
+      "revision": 1,
+      "requiredCount": 1,
+      "scenarios": [
+        {
+          "scenarioId": "reference",
+          "before": [
+            {
+              "path": "assets/portraits/species/orc/male/parts/eyes/E01-layer.png",
+              "sha256": "d815912dc5a5fb3c5d910efe9d7b54bfc9ff6614d77435cb121f7b070a5bb8e0"
+            }
+          ],
+          "after": [
+            {
+              "path": "assets/portraits/species/orc/male/parts/mouths/B01-layer.png",
+              "sha256": "cb6bcf74637b025c5cd8b97188ed6ebd68258002b0cd222a2d2e4dd29264648b"
+            }
+          ],
+          "matrixCase": [
+            "reference"
+          ]
+        }
+      ],
+      "matrix": {
+        "profileId": "orc-n06-targeted",
+        "revision": 1,
+        "kind": "targeted",
+        "scenarioIds": [
+          "reference"
+        ]
+      }
+    }
+  ]
+}

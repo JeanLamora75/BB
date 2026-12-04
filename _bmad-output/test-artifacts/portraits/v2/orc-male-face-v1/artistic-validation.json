@@ -1,0 +1,75 @@
+{
+  "status": "ARTISTIC_APPROVAL_RECORDED_IN_CHAT",
+  "date": "2026-12-04",
+  "scope": "19 individually approved components; selected combinations only; not technical homologation",
+  "source_hashes": {
+    "B01": "cb6bcf74637b025c5cd8b97188ed6ebd68258002b0cd222a2d2e4dd29264648b",
+    "B02": "9260c192fdc8e1cb8708a51a2e0350d8c558fc823b87ec7b8a9d8336f025058d",
+    "B03": "215f22a2c62496abf1b05fb15df73fefce9570d926cfdecd0e510033db456256",
+    "B04": "f7f090b7407209f7c11a54fe798610c2e867aad5c8a53c8bc709b5f8e40c4dbf",
+    "B05": "a4504556930c9319dfa6041ced46f4f3162de1ddf375b1b051831131607e4e85",
+    "B06": "bebc6eefbd41af231766e4e60a9616a27daf0ccc38faa36ec7b6ac90f8788fe6",
+    "E01": "d815912dc5a5fb3c5d910efe9d7b54bfc9ff6614d77435cb121f7b070a5bb8e0",
+    "E02": "50cb2f81ba589b17fc4c8892caa56de6f3d8dff52617c4b9177861c16e8d35f8",
+    "E03": "7e22c4c05a43a55356c01fc4046766b89a0969bc4aee767e4a8313d5157bfd33",
+    "E04": "d22889a6efef50e2e5631007c5b4474de0cc89e9823c319de26821976fa8bf1c",
+    "E05": "7b9bbff8bffbabeb0f4627838e7929b91030a29eb0e41c19351d77953875651e",
+    "E06": "01364d0f328982b0b3d8a272c174945b420436481720962d0382f72262660892",
+    "N01": "dffaedbc5f80d668b4c21cc31a524924fc0b42eca8f935ca282ed2179c553227",
+    "N02": "01a9739a3921557886b45bbcc7c6806fdcb706f09a3817929a237600df39a880",
+    "N03": "ec0b82a769999f9c07bb423e2eeb125cff2042e2603932978974815d7e722fdd",
+    "N04": "f0a832aca4de323c6fdb17a6aac6fcca257c5547815f69e0d0a2191c1e3a1fe5",
+    "N05": "101fce1fe763eefc22541849a005aa47ab43442ac36f34c4d9e411ecc94a88fc",
+    "N06": "f5f2a749c3c5a41a7c31ce845f2aab58536a9df4bb3f39e51d3b37c809c07803",
+    "T01": "053df535bcc527e721d91f16e0a259b74d5ea8596f2a56316608f66f2768fa0d"
+  },
+  "groups": [
+    {
+      "assets": [
+        "ORC-E01",
+        "ORC-N01",
+        "ORC-B01",
+        "ORC-E02",
+        "ORC-N02",
+        "ORC-B02",
+        "ORC-T01"
+      ],
+      "review": "8 facial combinations then 8 with T01"
+    },
+    {
+      "assets": [
+        "ORC-E03",
+        "ORC-N03",
+        "ORC-B03"
+      ],
+      "review": "27 corrected combinations"
+    },
+    {
+      "assets": [
+        "ORC-E04",
+        "ORC-N04",
+        "ORC-B04"
+      ],
+      "review": "64 corrected combinations"
+    },
+    {
+      "assets": [
+        "ORC-E05",
+        "ORC-N05",
+        "ORC-B05"
+      ],
+      "review": "15 corrected samples"
+    },
+    {
+      "assets": [
+        "ORC-E06",
+        "ORC-N06",
+        "ORC-B06"
+      ],
+      "review": "15 corrected samples"
+    }
+  ],
+  "technical_status": "PENDING_OFFICIAL_V2",
+  "compatibility_status": "PARTIAL_ARTISTIC_NOT_EXHAUSTIVE",
+  "publication_status": "PENDING_USER_UPLOAD"
+}

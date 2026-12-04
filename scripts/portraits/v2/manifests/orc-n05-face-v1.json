@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 2,
+  "productionId": "orc-n05-face-v1-candidate",
+  "componentId": "ORC-N05",
+  "componentRevision": 1,
+  "templateId": "orc-male-png-v1",
+  "templateRevision": 1,
+  "mode": "exploratory",
+  "scenarioProfileId": "orc-n05-scenario",
+  "compatibilityProfileId": "orc-n05-compat",
+  "outputProfile": "standard",
+  "publicationPolicy": "candidate-evidence"
+}

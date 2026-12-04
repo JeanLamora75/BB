@@ -1,0 +1,30 @@
+{
+  "template": {
+    "count": 1,
+    "structural_validation": "PASS",
+    "reconstructed_schema_git_blob": "c8223154cfccf3ef846e97e9d235728a85d3e8c6",
+    "github_schema_git_blob": "c8223154cfccf3ef846e97e9d235728a85d3e8c6",
+    "exact_schema_blob_match": true
+  },
+  "component": {
+    "count": 19,
+    "structural_validation": "PASS",
+    "reconstructed_schema_git_blob": "d370cd2667293624af9c3d459f591f744f96d211",
+    "github_schema_git_blob": "d370cd2667293624af9c3d459f591f744f96d211",
+    "exact_schema_blob_match": true
+  },
+  "compatibility": {
+    "count": 18,
+    "structural_validation": "PASS",
+    "reconstructed_schema_git_blob": "7852ff469175d8bb36bb69fbbf7217bd6bd9ad88",
+    "github_schema_git_blob": "7852ff469175d8bb36bb69fbbf7217bd6bd9ad88",
+    "exact_schema_blob_match": true
+  },
+  "production-manifest": {
+    "count": 18,
+    "structural_validation": "PASS",
+    "reconstructed_schema_git_blob": "16d9b72a5e59f70b4add8a3047673fb80891bf24",
+    "github_schema_git_blob": "16d9b72a5e59f70b4add8a3047673fb80891bf24",
+    "exact_schema_blob_match": true
+  }
+}
