@@ -12,6 +12,7 @@ from scripts.portraits.v2.resolver import _resource, _blob
 ROOT = Path(__file__).resolve().parents[4]
 CAT = "scripts/portraits/v2/catalogues/orc-male-template-v1.json"
 SOURCE = "assets/portraits/species/orc/male/base/orc-male-base-original.png"
+DERIVED = "assets/portraits/species/orc/male/base/orc-male-base-rgba-v1.png"
 EXPECTED = "4f94b586ed1b4aeb47b08f46625adf50b676188b98d80b83cf3953ccb1751f7a"
 BLOB = "ca52a96893d82a8dc300101753117f5b2b4b1405"
 
@@ -29,7 +30,7 @@ class OrcTemplateQualification(unittest.TestCase):
         t = validate("template", self.template)
         self.assertEqual((t["templateId"], t["speciesId"], t["gender"], t["revision"]),
                          ("orc-male-png-v1", "orc", "male", 1))
-        self.assertEqual(t["source"], dict(path=SOURCE, sha256=EXPECTED,
+        self.assertEqual(t["source"], dict(path=DERIVED, sha256=t["source"]["sha256"],
                                            nativeWidth=1254, nativeHeight=1254))
         self.assertEqual(t["canvas"], dict(width=512, height=512))
         self.assertEqual(t["status"], "candidate")
@@ -46,11 +47,18 @@ class OrcTemplateQualification(unittest.TestCase):
 
     def test_png_rgba(self):
         _resource(ROOT, self.commit, self.template["source"], "RGBA", (1254, 1254))
+        derived = _blob(ROOT, self.commit, DERIVED)
+        self.assertEqual((ROOT / DERIVED).read_bytes(), derived)
+        self.assertEqual(hashlib.sha256(derived).hexdigest(), self.template["source"]["sha256"])
         with Image.open(io.BytesIO(self.raw)) as im:
             im.verify()
         with Image.open(io.BytesIO(self.raw)) as im:
             im.load()
-            self.assertEqual((im.format, im.mode, im.size), ("PNG", "RGBA", (1254, 1254)))
+            self.assertEqual((im.format, im.mode, im.size), ("PNG", "RGB", (1254, 1254)))
+            with Image.open(io.BytesIO(derived)) as rgba:
+                rgba.load()
+                self.assertEqual(rgba.tobytes(), im.convert("RGBA").tobytes())
+                self.assertEqual(rgba.getchannel("A").getextrema(), (255, 255))
             self.assertEqual(im.resize((512, 512), Image.Resampling.LANCZOS).size, (512, 512))
         self.assertEqual(hashlib.sha256((ROOT / SOURCE).read_bytes()).hexdigest(), EXPECTED)
 
