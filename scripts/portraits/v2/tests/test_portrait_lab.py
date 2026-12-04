@@ -83,3 +83,12 @@ class PortraitLabTests(unittest.TestCase):
             self.assertEqual(approvals(root, entries), {("mouths", "B01")})
             asset.write_bytes(b"modified")
             self.assertEqual(approvals(root, entries), set())
+
+    def test_hair_palette_and_original(self):
+        from scripts.portraits.v2.portrait_lab import hair_palettes
+        self.assertEqual(len(hair_palettes()), 12)
+        choice = dict(eyes="E01", eyebrows="S01", noses="N01", mouths="B01", tattoo="", hair="C02")
+        original = render(choice, self.entries)
+        self.assertEqual(original.tobytes(), render(dict(choice, hair_color="", brow_color=""), self.entries).tobytes())
+        with self.assertRaises(ValueError):
+            render(dict(choice, hair_color="unknown"), self.entries)

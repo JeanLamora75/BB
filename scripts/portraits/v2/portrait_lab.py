@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 from PIL import Image
 from .compositor import compose
+from .palette import recolor
 from .lab_catalog import discover, approvals, preferred, identity
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -21,7 +22,27 @@ SLOTS = {"eyes": "Yeux", "eyebrows": "Sourcils", "noses": "Nez",
 def catalog(assets=ASSETS):
     return discover(assets)
 
+def hair_palettes():
+    data = json.loads((ROOT / "assets/portraits/palettes/hair.json").read_text(encoding="utf-8"))
+    return {p["id"]: (p["labelFr"], tuple(bytes.fromhex(p["colors"]["hair-base"].lstrip("#"))))
+            for p in data["hairPalettes"]}
+
+def tint_hair(layer, path, slot, palette_id):
+    if not palette_id:
+        return layer
+    palettes = hair_palettes()
+    if palette_id not in palettes:
+        raise ValueError("Palette de pilosite inconnue")
+    mask_path = ASSETS / "masks" / slot / "color-candidates" / path.name.replace("-layer", "-color-mask")
+    with Image.open(mask_path) as mask:
+        return recolor(layer, {"hair": mask}, {"hair": palettes[palette_id][1]}, ("hair",))
+
 def render(selection, entries, base_path=BASE):
+    selection = dict(selection)
+    hair_color = selection.pop("hair_color", "")
+    brow_color = selection.pop("brow_color", hair_color)
+    if any(v and v not in hair_palettes() for v in (hair_color, brow_color)):
+        raise ValueError("Palette de pilosite inconnue")
     if set(selection) != set(entries):
         raise ValueError("Selection incomplete ou inconnue")
     with Image.open(base_path) as source:
@@ -38,6 +59,9 @@ def render(selection, entries, base_path=BASE):
         with Image.open(path) as layer:
             if layer.format != "PNG" or layer.mode != "RGBA" or layer.size != (512, 512):
                 raise ValueError(f"Calque incompatible : {path.name}")
+            if slot in ("hair", "eyebrows"):
+                color = hair_color if slot == "hair" else brow_color
+                layer = tint_hair(layer, path, slot, color)
             # Exploratory alpha footprint only; not an independently authorized support mask.
             support = layer.getchannel("A")
             if slot == "tattoo":
@@ -98,11 +122,19 @@ def handler(entries=None):
                 elif url.path == "/api/catalog" and not params:
                     self.json([{"key": k, "label": SLOTS[k], "options": list(v), "preferred": list(defaults[k]),
                                 "validated": [key for key in v if (k, key) in approved]} for k, v in active.items()])
-                elif url.path == "/api/random" and set(params) in ({"count"}, {"count", "validated"}):
+                elif url.path == "/api/colors" and not params:
+                    self.json([{"id": k, "label": v[0], "rgb": v[1]} for k,v in hair_palettes().items()])
+                elif url.path == "/api/random" and "count" in params and set(params) <= {"count", "validated", "colors", "sync"}:
                     pool = preferred(active, approved, params.get("validated") == "1")
                     if any(not v for v in pool.values()):
                         raise ValueError("Catalogue valide incomplet : utiliser le mode exploratoire")
-                    self.json(batch(pool, int(params["count"])))
+                    rows = batch(pool, int(params["count"]))
+                    if params.get("colors") == "1":
+                        colors = list(hair_palettes())
+                        for row in rows:
+                            row["hair_color"] = random.choice(colors)
+                            row["brow_color"] = row["hair_color"] if params.get("sync") == "1" else random.choice(colors)
+                    self.json(rows)
                 elif url.path == "/api/render":
                     image = render(params, active)
                     output = io.BytesIO()
