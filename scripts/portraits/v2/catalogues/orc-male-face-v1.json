@@ -48,6 +48,16 @@
           "maskId": "support",
           "path": "assets/portraits/species/orc/male/masks/mouths/B01-support.png",
           "sha256": "ff277cb7eccd2c9da545cf7024d047e198944272c58f2366fc29a87b5454e13b"
+        },
+        {
+          "maskId": "essential",
+          "path": "assets/portraits/species/orc/male/masks/mouths/B01-essential.png",
+          "sha256": "99067ac9cc04354fa04183ebfbf7de9c4e2595ff66b425459445fa8b915a6d2d"
+        },
+        {
+          "maskId": "opening",
+          "path": "assets/portraits/species/orc/male/masks/mouths/B01-opening.png",
+          "sha256": "e11281a654ca8943f8a4f1f0449de103474ba6ad354c5d3067eb4c420b4b9536"
         }
       ],
       "colorRoles": [],
@@ -82,6 +92,16 @@
           "maskId": "support",
           "path": "assets/portraits/species/orc/male/masks/mouths/B02-support.png",
           "sha256": "6d821f46e19a151d1b051df88763a317d89f0a660454d458aab0a4ac52438bdf"
+        },
+        {
+          "maskId": "essential",
+          "path": "assets/portraits/species/orc/male/masks/mouths/B02-essential.png",
+          "sha256": "9631dcd876f37cacfc1c83a2a191051f1c7b7f17b076444ba39fca1d6133adcf"
+        },
+        {
+          "maskId": "opening",
+          "path": "assets/portraits/species/orc/male/masks/mouths/B02-opening.png",
+          "sha256": "9dd22948e9dfea30851df52234fa915e79273d3447a4931e5ddfef56061c1c49"
         }
       ],
       "colorRoles": [],
@@ -116,6 +136,16 @@
           "maskId": "support",
           "path": "assets/portraits/species/orc/male/masks/mouths/B03-support.png",
           "sha256": "a1c39bb9292d42828bc19cfbdbb87d9f49fa7c4d84b7314b91fdda6900b2c5fc"
+        },
+        {
+          "maskId": "essential",
+          "path": "assets/portraits/species/orc/male/masks/mouths/B03-essential.png",
+          "sha256": "ee3dec4df2b60bdc48a69049c9ea7fc43b8c863f378357826ab63d9f4f773409"
+        },
+        {
+          "maskId": "opening",
+          "path": "assets/portraits/species/orc/male/masks/mouths/B03-opening.png",
+          "sha256": "95299ff9009bca8bb1035d36b62fd925cbf323f06a543755d6967bd28bbe677b"
         }
       ],
       "colorRoles": [],
@@ -150,6 +180,16 @@
           "maskId": "support",
           "path": "assets/portraits/species/orc/male/masks/mouths/B04-support.png",
           "sha256": "c7e73c147c6fdaf4a7ee2288ee3b7802b1ee1e0404dbd2616ab97f4279e4727d"
+        },
+        {
+          "maskId": "essential",
+          "path": "assets/portraits/species/orc/male/masks/mouths/B04-essential.png",
+          "sha256": "3b7db4be1891b7b082f4603976289ebc9617ea0b264269587a0858798ebf8263"
+        },
+        {
+          "maskId": "opening",
+          "path": "assets/portraits/species/orc/male/masks/mouths/B04-opening.png",
+          "sha256": "247df716cb2cdd913f7378428a356e529050c46e4e62eb663129bffdbb5242cd"
         }
       ],
       "colorRoles": [],
@@ -184,6 +224,16 @@
           "maskId": "support",
           "path": "assets/portraits/species/orc/male/masks/mouths/B05-support.png",
           "sha256": "8fa11214602a1cd828ecfad0877b2a8a26c2ee82d8b22ef49f7d3b98b15cc73a"
+        },
+        {
+          "maskId": "essential",
+          "path": "assets/portraits/species/orc/male/masks/mouths/B05-essential.png",
+          "sha256": "396fb9c7ada143d4a0705a68c40e7105077531f2097c3244461208370d702cbc"
+        },
+        {
+          "maskId": "opening",
+          "path": "assets/portraits/species/orc/male/masks/mouths/B05-opening.png",
+          "sha256": "edb3cf16b69f58ad81007c230f61ee1b0be329a210a284b0d0e07193618c771d"
         }
       ],
       "colorRoles": [],
@@ -218,6 +268,16 @@
           "maskId": "support",
           "path": "assets/portraits/species/orc/male/masks/mouths/B06-support.png",
           "sha256": "533dab9ccc1741de0f06637a86d715570758cf1b30a8c6087b0b7cc41f5467cc"
+        },
+        {
+          "maskId": "essential",
+          "path": "assets/portraits/species/orc/male/masks/mouths/B06-essential.png",
+          "sha256": "1972c5d9329b54166687a4d7be1d6efd5b8a8aa0122806ed9e2aa37ec57064ce"
+        },
+        {
+          "maskId": "opening",
+          "path": "assets/portraits/species/orc/male/masks/mouths/B06-opening.png",
+          "sha256": "1d0b3053f1fbc709c031a9e5cc595cda4ab12123f477715ffa978b20ffdb839f"
         }
       ],
       "colorRoles": [],
