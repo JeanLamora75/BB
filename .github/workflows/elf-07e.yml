@@ -1,0 +1,173 @@
+name: ELF-07E exhaustive anatomy
+on:
+  push:
+    branches: ['qual/elf-07e']
+    paths: ['.github/workflows/elf-07e.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 14
+      matrix:
+        eye: [E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14]
+    env:
+      EYE: ${{ matrix.eye }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt
+      - name: Exhaustive Pillow composition and diagnostics
+        run: |
+          python - <<'PY'
+          import hashlib,json,csv,gzip,os,itertools,subprocess
+          from pathlib import Path
+          from PIL import Image,ImageChops,ImageDraw
+          from scripts.portraits.v2.compositor import compose
+          root=Path('assets/portraits/species/elf/male')
+          eye=os.environ['EYE']
+          out=Path('elf-07e-results');out.mkdir()
+          sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          before={str(p):sha(p) for p in sorted(root.rglob('*.png'))}
+          assert len(before)==154
+          tree=subprocess.check_output(['git','rev-parse','HEAD:assets/portraits/species/elf/male'],text=True).strip()
+          assert tree=='732357d350fc6381457081e688f678e762dfa9eb'
+          base=Image.open(root/'base/elf-male-base-original.png').convert('RGBA').resize((512,512),Image.Resampling.LANCZOS)
+          groups={'eyes':[eye],'eyebrows':[f'S{i:02}' for i in range(1,15)],'noses':[f'N{i:02}' for i in range(1,11)],'mouths':[f'B{i:02}' for i in range(1,10)],'hair':[f'H{i:02}' for i in list(range(1,20))+[22]]}
+          def load(g,i):
+              im=Image.open(root/'parts'/g/(i+'-layer.png'));im.load()
+              assert im.mode=='RGBA' and im.size==(512,512)
+              return im
+          layers={(g,i):load(g,i) for g,ids in groups.items() for i in ids}
+          def mask(g,i,suffix):
+              m=Image.open(root/'masks'/g/(i+'-'+suffix+'.png'));m.load()
+              assert m.mode=='L' and m.size==(512,512)
+              return m.point([0]+[255]*255)
+          iris=mask('eyes',eye,'iris')
+          essential={b:mask('mouths',b,'essential') for b in groups['mouths']}
+          alphas={k:v.getchannel('A') for k,v in layers.items()}
+          opaque={k:a.point([0]*255+[255]) for k,a in alphas.items()}
+          def overlay(b,keys):
+              support=Image.new('L',b.size)
+              for k in keys:support=ImageChops.lighter(support,alphas[k])
+              return compose(b,[layers[k] for k in keys],support,'standard-overlay')[1]
+          def changed(a,b,m):
+              d=ImageChops.difference(a,b)
+              v=Image.new('L',a.size)
+              for c in d.split():v=ImageChops.lighter(v,c)
+              v=v.point([0]+[255]*255)
+              return ImageChops.multiply(v,m).histogram()[255]
+          def union(keys):
+              m=Image.new('L',base.size)
+              for k in keys:m=ImageChops.lighter(m,opaque[k])
+              return m
+          def n(m):return m.histogram()[255]
+          eye_ref=overlay(base,[('eyes',eye)])
+          totals=dict(combinations=0,with_hair=0,without_hair=0,structural_failures=0,iris_review=0,mouth_review=0,face_iris_review=0,hair_iris_review=0,hair_mouth_review=0)
+          top=[];samples=[];seq=hashlib.sha256()
+          fields=['id','eye','brow','nose','mouth','hair','rgba_sha256','iris_face_changed','iris_hair_changed','mouth_hair_changed','iris_opaque_overlap','mouth_opaque_overlap','review']
+          with gzip.open(out/'matrix.csv.gz','wt',newline='') as f:
+              w=csv.DictWriter(f,fieldnames=fields);w.writeheader()
+              for s,nose,b in itertools.product(groups['eyebrows'],groups['noses'],groups['mouths']):
+                  keys=[('eyes',eye),('eyebrows',s),('noses',nose),('mouths',b)]
+                  face=overlay(base,keys)
+                  face_eye=changed(eye_ref,face,iris)
+                  face_cover=union(keys[1:])
+                  for h in ['NONE']+groups['hair']:
+                      ident='-'.join([eye,s,nose,b,h])
+                      im=face if h=='NONE' else overlay(face,[('hair',h)])
+                      hi=0 if h=='NONE' else changed(face,im,iris)
+                      hm=0 if h=='NONE' else changed(face,im,essential[b])
+                      cover=face_cover if h=='NONE' else ImageChops.lighter(face_cover,opaque['hair',h])
+                      io=n(ImageChops.multiply(iris,cover))
+                      mo=0 if h=='NONE' else n(ImageChops.multiply(essential[b],opaque['hair',h]))
+                      digest=hashlib.sha256(im.tobytes()).hexdigest()
+                      review=bool(face_eye or hi or hm)
+                      row=dict(id=ident,eye=eye,brow=s,nose=nose,mouth=b,hair=h,rgba_sha256=digest,iris_face_changed=face_eye,iris_hair_changed=hi,mouth_hair_changed=hm,iris_opaque_overlap=io,mouth_opaque_overlap=mo,review=int(review))
+                      w.writerow(row);seq.update((ident+':'+digest+'\n').encode())
+                      totals['combinations']+=1
+                      totals['with_hair' if h!='NONE' else 'without_hair']+=1
+                      totals['iris_review']+=bool(face_eye or hi)
+                      totals['mouth_review']+=bool(hm)
+                      totals['face_iris_review']+=bool(face_eye)
+                      totals['hair_iris_review']+=bool(hi)
+                      totals['hair_mouth_review']+=bool(hm)
+                      score=face_eye+hi+hm
+                      if score and (len(top)<24 or score>top[-1][0]):
+                          top.append((score,ident,im.copy(),row));top.sort(key=lambda t:(-t[0],t[1]));top=top[:24]
+                      if s=='S01' and nose=='N01' and b=='B01':
+                          samples.append((ident,im.copy()))
+                  if totals['combinations']%2646==0:print(eye,totals['combinations'],flush=True)
+          assert totals['combinations']==26460 and totals['with_hair']==25200 and totals['without_hair']==1260
+          assert before=={str(p):sha(p) for p in sorted(root.rglob('*.png'))}
+          def sheet(items,name):
+              if not items:return
+              board=Image.new('RGB',(5*256,((len(items)+4)//5)*282),'#eeeae6');d=ImageDraw.Draw(board)
+              for i,(ident,im) in enumerate(items):
+                  x,y=i%5*256,i//5*282
+                  bg=Image.new('RGBA',im.size,'#eeeae6');bg.alpha_composite(im)
+                  board.paste(bg.convert('RGB').resize((256,256),Image.Resampling.LANCZOS),(x,y))
+                  d.text((x+4,y+258),ident,fill='black')
+              board.save(out/name)
+          sheet(samples,'reference.png')
+          sheet([(t[1],t[2]) for t in top],'priority.png')
+          for _,ident,im,_ in top:im.save(out/(ident+'.png'))
+          report=dict(eye=eye,commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),assets_tree=tree,scope='exhaustive anatomy at original skin; no color expansion; V2 primitive composition, not catalogue certification',order=['eyes','eyebrows','noses','mouths','hair'],ear_policy='original hair, no clipping',totals=totals,originals_unchanged=True,original_sha256=before,sequence_sha256=seq.hexdigest(),matrix_sha256=sha(out/'matrix.csv.gz'),priority=[t[3] for t in top],limitations='Iris and essential mouth mask diagnostics only; pixel changes are review flags, not incompatibility verdicts; brow/nose geometry not independently certified.',files={p.name:sha(p) for p in sorted(out.iterdir()) if p.is_file()})
+          (out/'audit.json').write_text(json.dumps(report,indent=2)+'\n')
+          print(json.dumps(totals),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: elf-07e-${{ matrix.eye }}
+          path: elf-07e-results/
+          if-no-files-found: error
+  aggregate:
+    needs: qualify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: elf-07e-E*
+          path: shards
+      - name: Verify all shard matrices and aggregate coverage
+        run: |
+          python - <<'PY'
+          import json,hashlib,gzip,csv,itertools
+          from pathlib import Path
+          root=Path('shards')
+          reports=[];totals={};seen=set()
+          for eye in [f'E{i:02}' for i in range(1,15)]:
+              p=root/('elf-07e-'+eye)
+              r=json.loads((p/'audit.json').read_text())
+              assert r['eye']==eye and r['originals_unchanged']
+              assert r['assets_tree']=='732357d350fc6381457081e688f678e762dfa9eb'
+              for name,d in r['files'].items():assert hashlib.sha256((p/name).read_bytes()).hexdigest()==d
+              expected={'-'.join([eye,s,n,b,h]) for s,n,b,h in itertools.product([f'S{i:02}' for i in range(1,15)],[f'N{i:02}' for i in range(1,11)],[f'B{i:02}' for i in range(1,10)],['NONE']+[f'H{i:02}' for i in list(range(1,20))+[22]])}
+              local=set();seq=hashlib.sha256()
+              with gzip.open(p/'matrix.csv.gz','rt') as f:
+                  for row in csv.DictReader(f):
+                      ident=row['id'];d=row['rgba_sha256']
+                      assert ident not in local and ident not in seen and len(d)==64
+                      int(d,16);local.add(ident);seq.update((ident+':'+d+'\n').encode())
+              assert local==expected and seq.hexdigest()==r['sequence_sha256']
+              seen.update(local)
+              for k,v in r['totals'].items():totals[k]=totals.get(k,0)+v
+              reports.append(dict(eye=eye,totals=r['totals'],sequence_sha256=r['sequence_sha256'],matrix_sha256=r['matrix_sha256']))
+          assert len(seen)==370440 and totals['combinations']==370440 and totals['with_hair']==352800 and totals['without_hair']==17640 and totals['structural_failures']==0
+          result=dict(coverage=len(seen),totals=totals,shards=reports,status='technical composition coverage verified; artistic compatibility pending')
+          Path('aggregate.json').write_text(json.dumps(result,indent=2)+'\n')
+          print(json.dumps(result,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: elf-07e-aggregate
+          path: aggregate.json
