@@ -1,0 +1,117 @@
+name: ELF-REC-05 context witnesses
+on:
+  push:
+    branches: ['qual/elf-rec-05']
+    paths: ['.github/workflows/elf-rec-05-context.yml']
+permissions:
+  contents: read
+jobs:
+  context:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt
+      - name: Compose 520 contextual witnesses with V2
+        run: |
+          python - <<'PY'
+          import hashlib,json,subprocess
+          from pathlib import Path
+          from PIL import Image,ImageChops,ImageDraw,ImageStat
+          from scripts.portraits.v2.compositor import compose
+          from scripts.portraits.v2.palette import recolor
+          from scripts.portraits.v2.lab_chromatic import tint
+          root=Path('assets/portraits/species/elf/male')
+          palettes=Path('assets/portraits/palettes')
+          out=Path('elf-rec-05-context');out.mkdir()
+          sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          before={str(p):sha(p) for p in sorted(root.rglob('*.png'))}
+          assert len(before)==154
+          tree=subprocess.check_output(['git','rev-parse','HEAD:assets/portraits/species/elf/male'],text=True).strip()
+          assert tree=='732357d350fc6381457081e688f678e762dfa9eb'
+          base=Image.open(root/'base/elf-male-base-original.png').convert('RGBA').resize((512,512),Image.Resampling.LANCZOS)
+          rgb=lambda s:tuple(bytes.fromhex(s.lstrip('#')))
+          hair=json.loads((palettes/'hair.json').read_text())['hairPalettes']
+          iris=json.loads((palettes/'iris.json').read_text())['irisPalettes']
+          assert len(hair)==12 and len(iris)==8
+          order=['eyes','eyebrows','noses','mouths','hair']
+          fixed=dict(eyes='E01',eyebrows='S01',noses='N01',mouths='B01',hair='H01')
+          def load(group,ident):
+              im=Image.open(root/'parts'/group/(ident+'-layer.png'));im.load()
+              assert im.mode=='RGBA' and im.size==(512,512)
+              return im
+          def render(layers):
+              support=Image.new('L',base.size)
+              for layer in layers:
+                  support=ImageChops.lighter(support,layer.getchannel('A'))
+              return compose(base,layers,support,'standard-overlay')[1]
+          records=[]; models=[]; failures=[]
+          for group,ids,colors,suffix in [
+              ('eyes',[f'E{i:02}' for i in range(1,15)],iris,'iris'),
+              ('eyebrows',[f'S{i:02}' for i in range(1,15)],hair,'recolor'),
+              ('hair',[f'H{i:02}' for i in list(range(1,20))+[22]],hair,'recolor')]:
+              for ident in ids:
+                  selection=dict(fixed,**{group:ident})
+                  layers=[load(g,selection[g]) for g in order]
+                  idx=order.index(group); original=layers[idx]
+                  mask=Image.open(root/'masks'/group/(ident+'-'+suffix+'.png'));mask.load()
+                  support=mask.point([0]+[255]*255)
+                  witness=render(layers)
+                  sheet=Image.new('RGB',(4*384,((len(colors)+3)//4)*410),'#e7e7e7')
+                  draw=ImageDraw.Draw(sheet); hashes=set(); renders={}
+                  for i,p in enumerate(colors):
+                      if group=='eyes':
+                          candidate=recolor(original,{'iris':mask},{'iris':rgb(p['colors']['iris-base'])},{'iris'})
+                      else:
+                          candidate=tint(original,mask,[rgb(p['colors']['hair-'+k]) for k in ('shadow','base','highlight')])
+                      variant=layers.copy();variant[idx]=candidate
+                      im=render(variant)
+                      diff=ImageChops.difference(witness,im)
+                      outside=any(ImageChops.multiply(ch,ImageChops.invert(support)).getbbox() for ch in diff.split())
+                      alpha_ok=im.getchannel('A').tobytes()==witness.getchannel('A').tobytes()
+                      visible=ImageChops.lighter(ImageChops.lighter(diff.getchannel('R'),diff.getchannel('G')),diff.getchannel('B')).point([0]+[255]*255)
+                      changed=visible.histogram()[255]
+                      protection_ok=True
+                      if group=='hair':
+                          protection=Image.open(root/'masks/hair'/(ident+'-protection.png'))
+                          protection_ok=not any(ImageChops.multiply(ch,protection).getbbox() for ch in diff.split())
+                      ok=not outside and alpha_ok and protection_ok and changed>0
+                      name=f'{group}-{ident}-{p["id"]}.png'
+                      im.save(out/name)
+                      h=hashlib.sha256(im.tobytes()).hexdigest();hashes.add(h);renders[p['id']]=im
+                      row=dict(group=group,model=ident,color=p['id'],selection=selection,file=name,sha256=sha(out/name),pixel_sha256=h,changed_pixels=changed,alpha_unchanged=alpha_ok,outside_mask_unchanged=not outside,protected_pixels_unchanged=protection_ok,status='PASS' if ok else 'FAIL')
+                      records.append(row)
+                      if not ok: failures.append(row)
+                      preview=Image.new('RGBA',im.size,'#e7e7e7');preview.alpha_composite(im)
+                      x,y=i%4*384,i//4*410
+                      sheet.paste(preview.convert('RGB').resize((384,384),Image.Resampling.LANCZOS),(x,y))
+                      draw.text((x+8,y+386),ident+' / '+p['id'],fill='black')
+                  sheet.save(out/f'sheet-{group}-{ident}.png')
+                  summary=dict(group=group,model=ident,expected=len(colors),distinct=len(hashes))
+                  if len(hashes)!=len(colors): failures.append(dict(**summary,error='colors not distinct in context'))
+                  if group!='eyes':
+                      dark,light=renders['hair-01'],renders['hair-11']
+                      d=ImageChops.difference(dark,light)
+                      visible=ImageChops.lighter(ImageChops.lighter(d.getchannel('R'),d.getchannel('G')),d.getchannel('B')).point([0]+[255]*255)
+                      delta=ImageStat.Stat(light.convert('L'),visible).mean[0]-ImageStat.Stat(dark.convert('L'),visible).mean[0] if visible.getbbox() else 0
+                      summary['white_minus_black']=delta
+                      if delta<25: failures.append(dict(**summary,error='context contrast below 25'))
+                  models.append(summary);print(json.dumps(summary),flush=True)
+          assert len(records)==520
+          assert before=={str(p):sha(p) for p in sorted(root.rglob('*.png'))}
+          report=dict(commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),assets_tree=tree,scope='exploratory contextual witnesses using official V2 primitives; not nominal catalogue production',algorithms=['luminance-tint-v1','lab-hair-three-stop-v2'],skin='original only',tattoo='none: no elf tattoo in source inventory',order=order,fixed=fixed,originals_unchanged=True,original_sha256=before,total=len(records),passed=sum(r['status']=='PASS' for r in records),failed=sum(r['status']=='FAIL' for r in records),models=models,failures=failures,cases=records)
+          (out/'audit.json').write_text(json.dumps(report,indent=2)+'\n')
+          print(json.dumps({k:v for k,v in report.items() if k not in ('cases','original_sha256','models','failures')},indent=2),flush=True)
+          print('Failure count:',len(failures),flush=True)
+          if failures: raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: elf-rec-05-context
+          path: elf-rec-05-context/
+          if-no-files-found: error
