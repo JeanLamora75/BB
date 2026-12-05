@@ -735,6 +735,181 @@
         "tusk-root-image-left",
         "tusk-root-image-right"
       ]
+    },
+    {
+      "schemaVersion": 2,
+      "componentId": "ORC-T02",
+      "revision": 1,
+      "categoryId": "tusk",
+      "status": "candidate",
+      "compatibleTemplates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "layers": [
+        {
+          "slot": "tusk",
+          "path": "assets/portraits/species/orc/male/parts/tusks/T02-layer.png",
+          "sha256": "ccd68694b4e003176e907b812e6e568f0831d31ca20bcc30bfa9ef14b6ed0bd5"
+        }
+      ],
+      "masks": [
+        {
+          "maskId": "support",
+          "path": "assets/portraits/species/orc/male/masks/tusks/T02-support.png",
+          "sha256": "46f1cee03dbc44988c0478669e56172353ce812400c302f78a1768c7ff38aa98"
+        }
+      ],
+      "colorRoles": [],
+      "compositionStrategy": "anchored-overlay",
+      "validationProfile": "rgba-layer",
+      "anchors": [
+        "tusk-root-image-left",
+        "tusk-root-image-right"
+      ]
+    },
+    {
+      "schemaVersion": 2,
+      "componentId": "ORC-T03",
+      "revision": 1,
+      "categoryId": "tusk",
+      "status": "candidate",
+      "compatibleTemplates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "layers": [
+        {
+          "slot": "tusk",
+          "path": "assets/portraits/species/orc/male/parts/tusks/T03-layer.png",
+          "sha256": "5e3cdaff356a17a39fecd8971bb95e913da534313dc899d0ac3d32200541569e"
+        }
+      ],
+      "masks": [
+        {
+          "maskId": "support",
+          "path": "assets/portraits/species/orc/male/masks/tusks/T03-support.png",
+          "sha256": "9f31bcf0f142933493c231a70f7a809b8e4edc64c5153cc09dc212342bcfa2be"
+        }
+      ],
+      "colorRoles": [],
+      "compositionStrategy": "anchored-overlay",
+      "validationProfile": "rgba-layer",
+      "anchors": [
+        "tusk-root-image-left",
+        "tusk-root-image-right"
+      ]
+    },
+    {
+      "schemaVersion": 2,
+      "componentId": "ORC-T04",
+      "revision": 1,
+      "categoryId": "tusk",
+      "status": "candidate",
+      "compatibleTemplates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "layers": [
+        {
+          "slot": "tusk",
+          "path": "assets/portraits/species/orc/male/parts/tusks/T04-layer.png",
+          "sha256": "294a42bfa29c796c87b97af04199b1690a61e76734dccde14a5df2e3cf411b0e"
+        }
+      ],
+      "masks": [
+        {
+          "maskId": "support",
+          "path": "assets/portraits/species/orc/male/masks/tusks/T04-support.png",
+          "sha256": "321622926ff4572759e7198d459dee0d1d9497c529bec6d14d319c0ad325fcd7"
+        }
+      ],
+      "colorRoles": [],
+      "compositionStrategy": "anchored-overlay",
+      "validationProfile": "rgba-layer",
+      "anchors": [
+        "tusk-root-image-left",
+        "tusk-root-image-right"
+      ]
+    },
+    {
+      "schemaVersion": 2,
+      "componentId": "ORC-T05",
+      "revision": 1,
+      "categoryId": "tusk",
+      "status": "candidate",
+      "compatibleTemplates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "layers": [
+        {
+          "slot": "tusk",
+          "path": "assets/portraits/species/orc/male/parts/tusks/T05-layer.png",
+          "sha256": "82f5e5858c449b6f3ea79c9ebc5ff87c2d1ba29ac84e42d92e90d2c2c7ef5998"
+        }
+      ],
+      "masks": [
+        {
+          "maskId": "support",
+          "path": "assets/portraits/species/orc/male/masks/tusks/T05-support.png",
+          "sha256": "24188f468d1577b1790852257fdc79d3563f0d6e48756c1d70a6c34013c66af7"
+        }
+      ],
+      "colorRoles": [],
+      "compositionStrategy": "anchored-overlay",
+      "validationProfile": "rgba-layer",
+      "anchors": [
+        "tusk-root-image-left",
+        "tusk-root-image-right"
+      ]
+    },
+    {
+      "schemaVersion": 2,
+      "componentId": "ORC-T06",
+      "revision": 1,
+      "categoryId": "tusk",
+      "status": "candidate",
+      "compatibleTemplates": [
+        {
+          "templateId": "orc-male-png-v1",
+          "revision": 1,
+          "sha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed"
+        }
+      ],
+      "layers": [
+        {
+          "slot": "tusk",
+          "path": "assets/portraits/species/orc/male/parts/tusks/T06-layer.png",
+          "sha256": "f3d1a759a810fb0567f5bdbe6390305220e0610f02bd7fbe9d824088f06c00ad"
+        }
+      ],
+      "masks": [
+        {
+          "maskId": "support",
+          "path": "assets/portraits/species/orc/male/masks/tusks/T06-support.png",
+          "sha256": "b78584b97a566d3f488e9f177309d12d8d5a0c7a0a5f21363df490f123896248"
+        }
+      ],
+      "colorRoles": [],
+      "compositionStrategy": "anchored-overlay",
+      "validationProfile": "rgba-layer",
+      "anchors": [
+        "tusk-root-image-left",
+        "tusk-root-image-right"
+      ]
     }
   ],
   "compatibility": [
