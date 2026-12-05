@@ -1,0 +1,513 @@
+{
+  "algorithm": "elf-skin-v1",
+  "status": "candidate",
+  "templateSha256": "79b05586c83bcbc02d421ed9c9fb20f18a101d654e5f93ac53af69ef07c995a7",
+  "colors": {
+    "C00": null,
+    "C01": [
+      255,
+      244,
+      232
+    ],
+    "C02": [
+      255,
+      219,
+      218
+    ],
+    "C03": [
+      255,
+      211,
+      154
+    ],
+    "C04": [
+      224,
+      157,
+      111
+    ],
+    "C05": [
+      173,
+      111,
+      80
+    ]
+  },
+  "baseMask": {
+    "path": "assets/portraits/species/elf/male-skin-v1/skin-mask.png",
+    "sha256": "e3ee4cf3c0d734109d9c6f8e7958e68cd7ca9c9229f33076f67155d1400e6506",
+    "mode": "L",
+    "size": [
+      512,
+      512
+    ]
+  },
+  "maskPixelSha256": "bbdb6957330d59c7bcdf57aa6c7126abd569741469cc5836cbdf8c51cb89c96d",
+  "basePixelSha256": {
+    "C00": "af2d77ac9bbdb6c1d866fa538ebeb285e942d0b77f58c6cf9a928f0cfb69ff3c",
+    "C01": "a95d0f8b58fa81890128b0db79f7503408715bcb044d2671226d2b3d913d0da8",
+    "C02": "6fe75cdbeb5dd5cc5e55fc0aca45d92449d851ec5c2bb8baa45dc0b42c2ed1b7",
+    "C03": "fdf6dde06519c423e557aa3284f5e55b8363dfa2baf991d5175be884e3adc604",
+    "C04": "5ea11c6c14be6a38337243e00794a28f63f1fa0a46f64023355f24e34944b0e9",
+    "C05": "e3f3596b5f6559f2d1f5a4675a5ce29ca5feb5782dc079f05a4d8605af3aebcf"
+  },
+  "localMasks": {
+    "E01": {
+      "path": "assets/portraits/species/elf/male-skin-v1/E01-skin-mask.png",
+      "sha256": "c1ccf2a2e3d4e07ccd4a4912689190cb2cc833cb07804c3254273c67b3c27ce5",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "E02": {
+      "path": "assets/portraits/species/elf/male-skin-v1/E02-skin-mask.png",
+      "sha256": "36914267d20b20d2542e9e053e50815fb0f67d522dc2b3952120fbf879dee52a",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "E03": {
+      "path": "assets/portraits/species/elf/male-skin-v1/E03-skin-mask.png",
+      "sha256": "6c55aa37fe2cb334059cff24c2aadecf910963724ee5b0ecf7b9b29f55c7ca26",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "E04": {
+      "path": "assets/portraits/species/elf/male-skin-v1/E04-skin-mask.png",
+      "sha256": "ca5ae40a952499e0da210696eebc662fc35142ffd03345ec7783c01b10826d6e",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "E05": {
+      "path": "assets/portraits/species/elf/male-skin-v1/E05-skin-mask.png",
+      "sha256": "bbab77f4ca2343275b4e841226f2209373e4759d9a1ddae7ccd383a24a5285e8",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "E06": {
+      "path": "assets/portraits/species/elf/male-skin-v1/E06-skin-mask.png",
+      "sha256": "71daf9071fbe2592b68d0f77f565547004f128b25ceab5ffd9dd227ec43e401d",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "E07": {
+      "path": "assets/portraits/species/elf/male-skin-v1/E07-skin-mask.png",
+      "sha256": "fd64051fa884d207fae5d026d2dfd617be5e267671f5e104beec8c0f00a47bed",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "E08": {
+      "path": "assets/portraits/species/elf/male-skin-v1/E08-skin-mask.png",
+      "sha256": "41e1333d4f0dd24a6484f8f5c25f47dbb91432229ed2258f22ea444d991dec9a",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "E09": {
+      "path": "assets/portraits/species/elf/male-skin-v1/E09-skin-mask.png",
+      "sha256": "3192cf3846880daf61f1e9c5bc6fecdc94d2ff0500357b2895260a7fc4a2ade8",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "E10": {
+      "path": "assets/portraits/species/elf/male-skin-v1/E10-skin-mask.png",
+      "sha256": "401dfce033f215efb8eb056ee1622a2921c2fe809bc00ba01fb232b446c2e129",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "E11": {
+      "path": "assets/portraits/species/elf/male-skin-v1/E11-skin-mask.png",
+      "sha256": "f7026d24c1639a847d536518dbd9e6d932264c68d911e53a2ed8945fc708700a",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "E12": {
+      "path": "assets/portraits/species/elf/male-skin-v1/E12-skin-mask.png",
+      "sha256": "28b3c4aacc09fc15e9da6e84295c5725fe0751b23a0950b5b76b491b171e4ca8",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "E13": {
+      "path": "assets/portraits/species/elf/male-skin-v1/E13-skin-mask.png",
+      "sha256": "139e1d5e8df76c5c02ec8dd588563c0f23f6399e9ea953e7eab0e25a881b9f17",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "E14": {
+      "path": "assets/portraits/species/elf/male-skin-v1/E14-skin-mask.png",
+      "sha256": "1b8faeefd3ec9b7397f471c955cca9b323ff14d6d0a5f6da416c7dbfefa052d3",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "N01": {
+      "path": "assets/portraits/species/elf/male-skin-v1/N01-skin-mask.png",
+      "sha256": "8f5cf06c83b748d4f69b9bab726e597c6711787dcde84a150fc1de77eb44d643",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "N02": {
+      "path": "assets/portraits/species/elf/male-skin-v1/N02-skin-mask.png",
+      "sha256": "71f0750b65f6506887802022e5863559b1214919409a07c695081124076e82ab",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "N03": {
+      "path": "assets/portraits/species/elf/male-skin-v1/N03-skin-mask.png",
+      "sha256": "330956ca81ebc2b6df4be31f275a7882aae522f0d08b4eaa19bdeca62e21db99",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "N04": {
+      "path": "assets/portraits/species/elf/male-skin-v1/N04-skin-mask.png",
+      "sha256": "3bd50546503a1c5dc9265b256492aa5cd6b2905aee86c11f51a878efa3c96eb5",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "N05": {
+      "path": "assets/portraits/species/elf/male-skin-v1/N05-skin-mask.png",
+      "sha256": "b9e37a71f2661905d55b76e8e0fd751cfad3b166706320a808f2fdd4db784444",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "N06": {
+      "path": "assets/portraits/species/elf/male-skin-v1/N06-skin-mask.png",
+      "sha256": "52632209a96b46409a742ab3aca60e290c203f4ae9e0572a439bf96fa203d018",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "N07": {
+      "path": "assets/portraits/species/elf/male-skin-v1/N07-skin-mask.png",
+      "sha256": "ab6c0c1627b4c09720936c640e28b9f45afefb6e8bd6e9fdbb6564cbdf538b0e",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "N08": {
+      "path": "assets/portraits/species/elf/male-skin-v1/N08-skin-mask.png",
+      "sha256": "558d91d3c2455228feb6fe59e58257bb4c48ca30730c2a0ee3506afff4934ed7",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "N09": {
+      "path": "assets/portraits/species/elf/male-skin-v1/N09-skin-mask.png",
+      "sha256": "465ed1f83dd1f1ee01268f1fb5b67d1a1c8a28f4448ddd5829f22448b40e63fb",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "N10": {
+      "path": "assets/portraits/species/elf/male-skin-v1/N10-skin-mask.png",
+      "sha256": "fb871506910cb44580a553efa37b9deef9666aa2f10505974224442d0f80e1e5",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "B01": {
+      "path": "assets/portraits/species/elf/male-skin-v1/B01-skin-mask.png",
+      "sha256": "02dc5ad72349747535f10060c9165cf2cdcfa215de955e380c0f0a26d7e4bc52",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "B02": {
+      "path": "assets/portraits/species/elf/male-skin-v1/B02-skin-mask.png",
+      "sha256": "af0be97c880e6f8d5d51ebb836e529148309044a52db36d77e7ddafd4c50878c",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "B03": {
+      "path": "assets/portraits/species/elf/male-skin-v1/B03-skin-mask.png",
+      "sha256": "b190631c9110588d5636939b788a0a3b5e0fa858ea553da0660ce23c2cd11ca1",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "B04": {
+      "path": "assets/portraits/species/elf/male-skin-v1/B04-skin-mask.png",
+      "sha256": "349529124516663800475629dde9c68d1cb3472fa196c0a56f3acaba248190c6",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "B05": {
+      "path": "assets/portraits/species/elf/male-skin-v1/B05-skin-mask.png",
+      "sha256": "b72984d209f2197f72a7f1ea198ce7ffd42930cf090c9b87dab5002ec89fb5e3",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "B06": {
+      "path": "assets/portraits/species/elf/male-skin-v1/B06-skin-mask.png",
+      "sha256": "d9aacc3af62f9306d01828bad880f75abbd1faf695f6190e9f3141ce4715e77f",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "B07": {
+      "path": "assets/portraits/species/elf/male-skin-v1/B07-skin-mask.png",
+      "sha256": "a1f1c92be4058f91f3ac5fa950b37be0945d38a5eb610238f87930ab9cdc8397",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "B08": {
+      "path": "assets/portraits/species/elf/male-skin-v1/B08-skin-mask.png",
+      "sha256": "e07bb770b882f0ea32438a1ab3ce58c91b652942dee578f0cc3c2a52b6089dd0",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "B09": {
+      "path": "assets/portraits/species/elf/male-skin-v1/B09-skin-mask.png",
+      "sha256": "90571a147b56ade4ac6526798cce5679928952aa938cc4e4d187d13c4f0fd70d",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    }
+  },
+  "lipMasks": {
+    "B01": {
+      "path": "assets/portraits/species/elf/male-skin-v1/B01-lip-mask.png",
+      "sha256": "f4168bd4398485293ac6dfa4dbc935780f679f15ab253d6cd077b3fc5ece5703",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "B02": {
+      "path": "assets/portraits/species/elf/male-skin-v1/B02-lip-mask.png",
+      "sha256": "4182604053f3ec534bd3aaea0ae144a9cff6255fa56bbe76d406cf7482967459",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "B03": {
+      "path": "assets/portraits/species/elf/male-skin-v1/B03-lip-mask.png",
+      "sha256": "7687705eb3f5b6ad6b754cd4d7d2c3e1f8196bf91f143af38ee6d4fac05d47b7",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "B04": {
+      "path": "assets/portraits/species/elf/male-skin-v1/B04-lip-mask.png",
+      "sha256": "216c5b9c8679864db321d50fe3f4c39f155171cfb28b8dadda3d71707dd1ed1f",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "B05": {
+      "path": "assets/portraits/species/elf/male-skin-v1/B05-lip-mask.png",
+      "sha256": "d2752d201f4cc6c748b412fd5ee623352da96a6b71c6032b80b5a6b55a8dd15e",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "B06": {
+      "path": "assets/portraits/species/elf/male-skin-v1/B06-lip-mask.png",
+      "sha256": "c84e7473547f4f7cbc5f2c71660c12d5624acaaa835fb94a2dbaa74cc84c64d3",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "B07": {
+      "path": "assets/portraits/species/elf/male-skin-v1/B07-lip-mask.png",
+      "sha256": "35078d27449621d2376b3b9d3d72791f61f4d433d8f501441425fe0df897bf07",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "B08": {
+      "path": "assets/portraits/species/elf/male-skin-v1/B08-lip-mask.png",
+      "sha256": "46a1ae9268f6bbbe72862dc9e82b74bfaab6d19ce22f8424148e75f8a35553c9",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "B09": {
+      "path": "assets/portraits/species/elf/male-skin-v1/B09-lip-mask.png",
+      "sha256": "66932e44a267d5a87c0dba30baa6120cc7e74df8b80eba0ce842c24a0615f730",
+      "mode": "L",
+      "size": [
+        512,
+        512
+      ]
+    }
+  },
+  "lipStrengths": {
+    "B01": {
+      "C00": 0,
+      "C01": 0.55,
+      "C02": 0.55,
+      "C03": 0.55,
+      "C04": 0.55,
+      "C05": 1.0
+    },
+    "B02": {
+      "C00": 0,
+      "C01": 0.55,
+      "C02": 0.55,
+      "C03": 0.55,
+      "C04": 0.55,
+      "C05": 0.55
+    },
+    "B03": {
+      "C00": 0,
+      "C01": 0.55,
+      "C02": 0.55,
+      "C03": 0.55,
+      "C04": 0.55,
+      "C05": 1.0
+    },
+    "B04": {
+      "C00": 0,
+      "C01": 0.55,
+      "C02": 0.55,
+      "C03": 0.55,
+      "C04": 0.55,
+      "C05": 1.0
+    },
+    "B05": {
+      "C00": 0,
+      "C01": 0.55,
+      "C02": 0.55,
+      "C03": 0.55,
+      "C04": 0.55,
+      "C05": 0.55
+    },
+    "B06": {
+      "C00": 0,
+      "C01": 0.55,
+      "C02": 0.55,
+      "C03": 0.55,
+      "C04": 0.55,
+      "C05": 1.0
+    },
+    "B07": {
+      "C00": 0,
+      "C01": 0.55,
+      "C02": 0.55,
+      "C03": 0.55,
+      "C04": 0.55,
+      "C05": 1.0
+    },
+    "B08": {
+      "C00": 0,
+      "C01": 0.55,
+      "C02": 0.55,
+      "C03": 0.55,
+      "C04": 0.55,
+      "C05": 1.0
+    },
+    "B09": {
+      "C00": 0,
+      "C01": 0.55,
+      "C02": 0.55,
+      "C03": 0.55,
+      "C04": 0.55,
+      "C05": 1.0
+    }
+  },
+  "approval": {
+    "sourceRun": 47565920857,
+    "portraits": 372,
+    "remarks": "none",
+    "scope": "human artistic approval of representative portraits and six skin tones"
+  }
+}
