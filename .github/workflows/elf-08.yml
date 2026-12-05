@@ -1,0 +1,89 @@
+name: ELF-08 candidate integration inventory
+on:
+  push:
+    branches: ['qual/elf-08']
+    paths: ['.github/workflows/elf-08.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt
+      - name: Build candidate inventory and exact ELF-07F rule selection
+        run: |
+          python - <<'PY'
+          import hashlib,json,subprocess
+          from pathlib import Path
+          from PIL import Image,ImageChops
+          from scripts.portraits.v2.compositor import compose
+          root=Path('assets/portraits/species/elf/male')
+          out=Path('elf-08-candidate');out.mkdir()
+          sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          tree=subprocess.check_output(['git','rev-parse','HEAD:assets/portraits/species/elf/male'],text=True).strip()
+          assert tree=='732357d350fc6381457081e688f678e762dfa9eb'
+          assets={}
+          for p in sorted(root.rglob('*.png')):
+              with Image.open(p) as im:
+                  im.load()
+                  assets[str(p)]={'sha256':sha(p),'mode':im.mode,'size':list(im.size)}
+          assert len(assets)==154
+          history=Path('_bmad-output/test-artifacts/portraits/elf-male/recovery/reference/elf_ELF07D/policies.json')
+          assert sha(history)=='2e9629267fda13f6421185a9775cbc451104f68fbf357bcbb861ef93b566d9d3'
+          policies=json.loads(history.read_text())
+          base=Image.open(root/'base/elf-male-base-original.png').convert('RGBA').resize((512,512),Image.Resampling.LANCZOS)
+          def load(g,i):
+              im=Image.open(root/'parts'/g/(i+'-layer.png'));im.load()
+              assert im.mode=='RGBA' and im.size==(512,512)
+              return im
+          def binary(m):return m.point([0]+[255]*255)
+          def overlay(b,layers):
+              support=Image.new('L',b.size)
+              for layer in layers:support=ImageChops.lighter(support,layer.getchannel('A'))
+              return compose(b,layers,support,'standard-overlay')[1]
+          def metric(a,b,m):
+              d=Image.new('L',a.size)
+              for c in ImageChops.difference(a,b).split():d=ImageChops.lighter(d,c)
+              return ImageChops.multiply(binary(d),m).histogram()[255]
+          rules={};counts={'eyebrows':0,'noses':0};decisions={}
+          for e in [f'E{i:02}' for i in range(1,15)]:
+              eye=load('eyes',e)
+              iris=binary(Image.open(root/'masks/eyes'/(e+'-iris.png')))
+              protected=ImageChops.lighter(iris,eye.getchannel('A').point([0]*255+[255]))
+              witness=overlay(base,[eye])
+              for g,ids in [('eyebrows',[f'S{i:02}' for i in range(1,15)]),('noses',[f'N{i:02}' for i in range(1,11)])]:
+                  for i in ids:
+                      key=e+'_'+i;layer=load(g,i);original=overlay(base,[eye,layer])
+                      if g=='eyebrows':
+                          p=policies[key];adjusted=Image.new('RGBA',(512,512))
+                          for x,dy in [(0,p['dy_image_left']),(256,p['dy_image_right'])]:
+                              adjusted.paste(layer.crop((x,0,x+256,512)),(x,dy))
+                          candidate=overlay(base,[eye,adjusted])
+                          rule={'dy_image_left':p['dy_image_left'],'dy_image_right':p['dy_image_right']}
+                      else:
+                          candidate=overlay(base,[layer,eye]);rule={'order':'N,E'}
+                      ib,ia=metric(witness,original,iris),metric(witness,candidate,iris)
+                      pb,pa=metric(witness,original,protected),metric(witness,candidate,protected)
+                      accept=ia<=ib and pa<pb
+                      decisions[key]={'accepted':accept,'iris_before':ib,'iris_after':ia,'protected_before':pb,'protected_after':pa}
+                      if accept:rules[key]=rule;counts[g]+=1
+          assert counts=={'eyebrows':55,'noses':124}
+          assert len(decisions)==336 and len(rules)==179
+          assert all(sha(Path(p))==a['sha256'] for p,a in assets.items())
+          inventory={'schemaVersion':2,'status':'candidate-inventory-not-resolver-catalogue','speciesId':'elf','gender':'male','assetsTree':tree,'assets':assets,'qualification':'ELF-08 staging; transparency and other skin tones pending'}
+          compatibility={'schemaVersion':2,'status':'artistically accepted pairwise; combined runtime pending','sourceRun':47549301318,'sourcePolicySha256':sha(history),'earPolicy':'original hair without clipping','rules':rules,'default':'original composition','decisions':decisions}
+          (out/'inventory.json').write_text(json.dumps(inventory,indent=2)+'\n')
+          (out/'compatibility.json').write_text(json.dumps(compatibility,indent=2)+'\n')
+          print('INVENTORY',len(assets),'RULES',counts)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: elf-08-candidate-inventory
+          path: elf-08-candidate/
