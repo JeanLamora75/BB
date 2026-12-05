@@ -2,7 +2,7 @@ name: ELF-08 final chromatic and CLI qualification
 on:
   push:
     branches: ['qual/elf-08']
-    paths: ['.github/workflows/elf-08-final.yml']
+    paths: ['.github/workflows/elf-08-final.yml', 'scripts/portraits/v2/cli.py', 'scripts/portraits/v2/elf_male.py', 'scripts/portraits/v2/catalogues/elf-male-face-v1.json']
   workflow_dispatch:
 permissions:
   contents: read
