@@ -1,0 +1,112 @@
+name: ELF-REC-05 chromatic qualification
+on:
+  push:
+    branches: ['qual/elf-rec-05']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt
+      - name: Run 520 chromatic cases using V2 primitives
+        run: |
+          python - <<'PY'
+          import hashlib, json, subprocess
+          from pathlib import Path
+          from PIL import Image, ImageChops, ImageDraw, ImageStat
+          from scripts.portraits.v2.palette import recolor
+          from scripts.portraits.v2.lab_chromatic import tint
+          root=Path('assets/portraits/species/elf/male')
+          palettes=Path('assets/portraits/palettes')
+          out=Path('elf-rec-05-results')
+          out.mkdir()
+          sha=lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+          before={str(p):sha(p) for p in sorted(root.rglob('*.png'))}
+          assert len(before)==154
+          rgb=lambda s: tuple(bytes.fromhex(s.lstrip('#')))
+          hair=json.loads((palettes/'hair.json').read_text())['hairPalettes']
+          iris=json.loads((palettes/'iris.json').read_text())['irisPalettes']
+          assert len(hair)==12 and len(iris)==8
+          records=[]; models=[]; failures=[]
+          for group,ids,colors,suffix in [
+              ('eyes', [f'E{i:02}' for i in range(1,15)], iris,'iris'),
+              ('eyebrows',[f'S{i:02}' for i in range(1,15)],hair,'recolor'),
+              ('hair',[f'H{i:02}' for i in list(range(1,20))+[22]],hair,'recolor')]:
+              for ident in ids:
+                  layer_path=root/'parts'/group/(ident+'-layer.png')
+                  mask_path=root/'masks'/group/(ident+'-'+suffix+'.png')
+                  layer=Image.open(layer_path); layer.load()
+                  mask=Image.open(mask_path); mask.load()
+                  protection=None
+                  if group=='hair':
+                      protection=Image.open(root/'masks/hair'/(ident+'-protection.png')); protection.load()
+                  sheet=Image.new('RGB',(4*256,((len(colors)+3)//4)*282),'#e7e7e7')
+                  draw=ImageDraw.Draw(sheet)
+                  hashes=set(); renders={}
+                  for i,p in enumerate(colors):
+                      row=dict(group=group,model=ident,color=p['id'])
+                      try:
+                          assert layer.mode=='RGBA' and layer.size==(512,512),'layer must be RGBA 512x512'
+                          assert mask.mode=='L' and mask.size==layer.size,'mask must be L 512x512'
+                          alpha=layer.getchannel('A')
+                          assert mask.getbbox(),'empty mask'
+                          assert not ImageChops.subtract(mask,alpha).getbbox(),'mask exceeds alpha'
+                          support=mask.point([0]+[255]*255)
+                          if protection is not None:
+                              assert protection.mode=='L' and protection.size==layer.size,'invalid protection mask'
+                              assert not ImageChops.multiply(support,protection).getbbox(),'recolor and protection overlap'
+                          if group=='eyes':
+                              result=recolor(layer,{'iris':mask},{'iris':rgb(p['colors']['iris-base'])},{'iris'})
+                          else:
+                              stops=[rgb(p['colors']['hair-'+k]) for k in ('shadow','base','highlight')]
+                              result=tint(layer,mask,stops)
+                          assert result.getchannel('A').tobytes()==alpha.tobytes(),'alpha changed'
+                          diff=ImageChops.difference(layer,result)
+                          assert not any(ImageChops.multiply(c,ImageChops.invert(support)).getbbox() for c in diff.split()),'outside mask changed'
+                          if protection is not None:
+                              assert not any(ImageChops.multiply(c,protection).getbbox() for c in diff.split()),'protected pixels changed'
+                          h=hashlib.sha256(result.tobytes()).hexdigest()
+                          hashes.add(h); renders[p['id']]=result
+                          row.update(status='PASS',pixel_sha256=h,changed=any(c.getbbox() for c in diff.split()[:3]))
+                          name=f'{group}-{ident}-{p["id"]}.png'
+                          result.save(out/name)
+                          row.update(file=name,sha256=sha(out/name))
+                          preview=Image.new('RGBA',layer.size,'#e7e7e7'); preview.alpha_composite(result)
+                          sheet.paste(preview.convert('RGB').resize((256,256)),(i%4*256,i//4*282))
+                      except Exception as e:
+                          row.update(status='FAIL',error=str(e)); failures.append(row.copy())
+                      records.append(row)
+                      draw.text((i%4*256+8,i//4*282+258),p['id'],fill='black')
+                  sheet.save(out/f'sheet-{group}-{ident}.png')
+                  summary=dict(group=group,model=ident,expected=len(colors),distinct=len(hashes))
+                  if len(hashes)!=len(colors):
+                      failures.append(dict(**summary,error='not all colors produce distinct pixels'))
+                  if group!='eyes' and 'hair-01' in renders and 'hair-11' in renders:
+                      dark,light=renders['hair-01'],renders['hair-11']
+                      delta=ImageStat.Stat(light.convert('L'),support).mean[0]-ImageStat.Stat(dark.convert('L'),support).mean[0]
+                      summary['white_minus_black']=delta
+                      if delta<25: failures.append(dict(**summary,error='white minus black below 25'))
+                  models.append(summary)
+                  print(json.dumps(summary),flush=True)
+          after={str(p):sha(p) for p in sorted(root.rglob('*.png'))}
+          assert before==after,'original assets changed'
+          assert len(records)==520
+          report=dict(commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),assets_tree=subprocess.check_output(['git','rev-parse','HEAD:assets/portraits/species/elf/male'],text=True).strip(),algorithms=['luminance-tint-v1','lab-hair-three-stop-v2'],skin='original unchanged; no alternate skin certification',scope='isolated component recoloration; no portrait compatibility certification',originals_unchanged=True,original_sha256=before,total=len(records),passed=sum(r['status']=='PASS' for r in records),failed=sum(r['status']=='FAIL' for r in records),models=models,failures=failures,cases=records)
+          (out/'audit.json').write_text(json.dumps(report,indent=2)+'\n')
+          print(json.dumps({k:v for k,v in report.items() if k not in ('cases','original_sha256','models')},indent=2),flush=True)
+          if failures: raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: elf-rec-05-chromatic
+          path: elf-rec-05-results/
+          if-no-files-found: error
