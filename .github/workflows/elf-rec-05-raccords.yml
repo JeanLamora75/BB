@@ -44,11 +44,11 @@ jobs:
           h=mask.histogram()
           assert (h[0],sum(h[1:255]),h[255])==(174990,1541,85613)
           # Pixel hash is independent of PNG compression; exact validated pixel hash bound below.
-          expected_mask='REPLACE_MASK'
+          expected_mask='bbdb6957330d59c7bcdf57aa6c7126abd569741469cc5836cbdf8c51cb89c96d'
           assert sha(mask.tobytes())==expected_mask
           colors={'C00':None,'C01':[255,244,232],'C02':[255,219,218],'C03':[255,211,154],'C04':[224,157,111],'C05':[173,111,80]}
           bases={k:base.copy() if v is None else recolor(base,{'skin':mask},{'skin':v},{'skin'}) for k,v in colors.items()}
-          expected_bases=REPLACE_BASE
+          expected_bases={"C00":"af2d77ac9bbdb6c1d866fa538ebeb285e942d0b77f58c6cf9a928f0cfb69ff3c","C01":"a95d0f8b58fa81890128b0db79f7503408715bcb044d2671226d2b3d913d0da8","C02":"6fe75cdbeb5dd5cc5e55fc0aca45d92449d851ec5c2bb8baa45dc0b42c2ed1b7","C03":"fdf6dde06519c423e557aa3284f5e55b8363dfa2baf991d5175be884e3adc604","C04":"5ea11c6c14be6a38337243e00794a28f63f1fa0a46f64023355f24e34944b0e9","C05":"e3f3596b5f6559f2d1f5a4675a5ce29ca5feb5782dc079f05a4d8605af3aebcf"}
           assert {k:sha(v.tobytes()) for k,v in bases.items()}==expected_bases
           binary=lambda m:m.point([0]+[255]*255)
           records=[]; models=[]
