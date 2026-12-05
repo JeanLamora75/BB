@@ -1,0 +1,82 @@
+{
+  "status": "candidate_pending_review",
+  "method": "inverse composition from historical ELF07 unscaled crops, historical ELF04 polygons, opaque fallback where alpha ambiguous",
+  "limitations": "original transparency not guaranteed; opening is closed seam proxy; no official V2 qualification",
+  "records": [
+    {
+      "id": "B04",
+      "historical_comparisons": 24,
+      "max_diff_pixels": 4,
+      "min_diff_pixels": 0,
+      "essential_pixels": 666,
+      "opening_pixels": 140,
+      "files": {
+        "layer": {
+          "sha256": "b8be3ac186f4f87d840a77a106bfd8a0140279da2c7459a91c827e1b70e371d8",
+          "historical_sha256": "46dc4874324d4d9dc3f98a9f52bf61ab2d5193e9ab8e6ff79f18653540bb2e73",
+          "exact": false
+        },
+        "essential": {
+          "sha256": "28858d6521c0b7ccd324bbd4d7b400a390bde0c0c7fddd331590b04ce4f8069b",
+          "historical_sha256": "dd00661b725a34128fba5cec0854e236e2c726443891be4dd5cab3e44abf1d5b",
+          "exact": false
+        },
+        "opening": {
+          "sha256": "c06515467c6d059502e0b470decf82a1f1f6c4e2750092f4a8544c39172d5c01",
+          "historical_sha256": "620ef50993ea9e0ca993cdd1faf2fb0111414ae995eae795beb6496a7b2927b0",
+          "exact": false
+        }
+      }
+    },
+    {
+      "id": "B05",
+      "historical_comparisons": 24,
+      "max_diff_pixels": 1,
+      "min_diff_pixels": 0,
+      "essential_pixels": 689,
+      "opening_pixels": 117,
+      "files": {
+        "layer": {
+          "sha256": "71ad31ee3b2f37583f6af7bcd17b91ce00e59398c6b37d2840f7aa87c135ed51",
+          "historical_sha256": "2a737a10acbb1743fca8bc6e9871727890f09cb0c360adff94810238be3400a4",
+          "exact": false
+        },
+        "essential": {
+          "sha256": "d3eebcf40a4ca81a9abd97ac791ca39d3d12600709a78d26c6ec80f51278e067",
+          "historical_sha256": "4a1ffb50c9b6e8636ac4a2e65f42102db4237ca2eb60b196ccd880d3aec09f22",
+          "exact": false
+        },
+        "opening": {
+          "sha256": "a9e5992d7de375a4a6263094ec924a6976bd8de0c5073ee6452c13df67201899",
+          "historical_sha256": "862a21b22da3a89be107c8e5e1faed921f4a7ff8780724c09dc4684d94b817d6",
+          "exact": false
+        }
+      }
+    },
+    {
+      "id": "B06",
+      "historical_comparisons": 24,
+      "max_diff_pixels": 5,
+      "min_diff_pixels": 0,
+      "essential_pixels": 704,
+      "opening_pixels": 137,
+      "files": {
+        "layer": {
+          "sha256": "4b5abf67472095f883fb94f28dd0fafa7e63654bcdf1bfb49a7970d2a5794bb7",
+          "historical_sha256": "57ce4fcc5a46414b020f257bceafa578b8678b2655eb1a3933fbc52452749b39",
+          "exact": false
+        },
+        "essential": {
+          "sha256": "67624fe18cfbef308a2a30294c0f64d65e03eaa08534acc37c578ea45cc7f896",
+          "historical_sha256": "304f7071dddd3772710cdf19325f9a4c7ecd5c4774f71e7a260066d25d435cd9",
+          "exact": false
+        },
+        "opening": {
+          "sha256": "33dfffc245370189fd3345f8e35ac051255df0bc63816f559c63b2f24c525ce4",
+          "historical_sha256": "4a59d53c57ba69aff49b287f7d2fc52b7532d971b28e38b210e6782c5130b560",
+          "exact": false
+        }
+      }
+    }
+  ]
+}
