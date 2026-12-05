@@ -141,7 +141,21 @@ def handler(entries=None):
                 if any(len(v) != 1 for v in query.values()):
                     raise ValueError("Parametre repete")
                 params = {k: v[0] for k, v in query.items()}
-                if url.path == "/" and not params:
+                if url.path == "/elf" and not params:
+                    self.send_bytes(200, "text/html; charset=utf-8", (UI.parent / "elf.html").read_bytes())
+                elif url.path.startswith("/api/elf/"):
+                    from . import lab_elf
+                    if url.path == "/api/elf/catalog" and not params:
+                        self.json(lab_elf.catalog(ROOT))
+                    elif url.path == "/api/elf/random":
+                        self.json(lab_elf.random_rows(ROOT, params))
+                    elif url.path == "/api/elf/render":
+                        output = io.BytesIO()
+                        lab_elf.render_selection(ROOT, params).save(output, format="PNG")
+                        self.send_bytes(200, "image/png", output.getvalue())
+                    else:
+                        self.json({"error": "Route elfique inconnue"}, 404)
+                elif url.path == "/" and not params:
                     self.send_bytes(200, "text/html; charset=utf-8", UI.read_bytes())
                 elif url.path == "/api/catalog" and not params:
                     self.json([{"key": k, "label": SLOTS[k], "options": list(v), "preferred": list(defaults[k]),
