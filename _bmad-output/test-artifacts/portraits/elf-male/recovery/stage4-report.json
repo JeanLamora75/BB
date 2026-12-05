@@ -1,0 +1,65 @@
+{
+  "checked": 1516,
+  "new_exact": {
+    "masques/E01_iris.png": {
+      "sha256": "618b8a09dcd59bb60bb1a0940b04808ed909f55454058750208cfd95c0edb492",
+      "source": "ELF02 replay initial E01"
+    },
+    "masques/E02_iris.png": {
+      "sha256": "28c993104e8ca1f788a5e782a956ba7a63a914cf742f2c1e98e8a51da0600793",
+      "source": "ELF02 replay initial E02"
+    },
+    "masques/E03_iris.png": {
+      "sha256": "ad6e90729bbe437c84d5e4261f22de47f0f454658d7b759c4bfc8a4ca6115abf",
+      "source": "ELF02 replay initial E03"
+    },
+    "masques/E04_iris.png": {
+      "sha256": "2a1577adce29bdcec14b9290254855252f60cf05143ec483e96620aee94e5393",
+      "source": "ELF02 replay initial E04"
+    },
+    "masques/E05_iris.png": {
+      "sha256": "18f2d0f8f87430db87665be7f6d3bb4e75561c1a5779636aa285982f41c3bf26",
+      "source": "ELF02 replay initial E05"
+    }
+  },
+  "remaining": {
+    "calques/B04.png": "46dc4874324d4d9dc3f98a9f52bf61ab2d5193e9ab8e6ff79f18653540bb2e73",
+    "calques/B05.png": "2a737a10acbb1743fca8bc6e9871727890f09cb0c360adff94810238be3400a4",
+    "calques/B06.png": "57ce4fcc5a46414b020f257bceafa578b8678b2655eb1a3933fbc52452749b39",
+    "calques/E01.png": "731d4d7bdd3ad899609188a76738b15283b32c027f6e89e8467054b5ac7f1f1a",
+    "calques/E02.png": "d7b691196d3ec2735c256fc507bfde00a844ddd7f7c3d51770fea4affa8dc8c6",
+    "calques/E03.png": "470769cbd6234544915aa9704d693bf586b0a32834df605560abc4f106c7b12b",
+    "calques/E04.png": "827998429f45f22426f0a317f4fc62996c767b313c79884d8b352f2258e1dcdb",
+    "calques/E05.png": "da3e7fe7fb5f048ab6bde19b4a6a9d9959165fd30806b735448e03eff89f7317",
+    "calques/E06.png": "3895531974f590ae3b17db7bda55f08e43a1b3340534917d23378d46e99313d5",
+    "calques/E07.png": "b393de3c0442acef1feea25def78ccb00cd8c7944c56766a6b79275e942bd9d7",
+    "calques/E08.png": "89ee190b7730eccf67d509e6e550d330644d6675ba07df3e1c87664600c4495b",
+    "calques/E09.png": "de694dd5e72329bb7e8fb998b2445316a5451666e46164884b382cc87a47fbbf",
+    "calques/E10.png": "a67e243b20408342601c22b61019ba68d8b2d6e9b0e71672db9cb67a7650a8d9",
+    "calques/N04.png": "50c6b04b3124d948fa4b5f006ba4ea28e2f7b57dbf55192b12a1f1e55551feff",
+    "calques/N05.png": "5b3c82b9125b4d4b3457274bdddedcc615f1502454522bab6639890be7d8fb4a",
+    "calques/N06.png": "ffb6931c25981751ca8edec8cb355bfa9a82f6d348dbbf74416b7ada7b477236",
+    "calques/N07.png": "d8982f951c858427a89a3c1fdae4f928d9b16176f6b0179dbbf1bad544752fb8",
+    "calques/S06.png": "c9923fdb5268240c2dc3a76abc33bfcdc3af05352652013c8ebbb83f5cd49ddc",
+    "calques/S07.png": "601fc2d5eca3ab76b0731f8b8e8d8bb6518a4f488b492304cbc098e2e4b969a5",
+    "calques/S08.png": "0888d76dfed4a765380d8b71c9e451094df432278f652dfc53a913378a6a1578",
+    "calques/S09.png": "a85ea3c1e3f8cec0598447a10e7eada994917b9cea59d4241e65627fd5cc99bf",
+    "calques/S10.png": "82b4c00f78674d73b13f48297863c9d50536b1ba00dde6a289e4941437ae7782",
+    "masques/B04_essential.png": "dd00661b725a34128fba5cec0854e236e2c726443891be4dd5cab3e44abf1d5b",
+    "masques/B04_opening.png": "620ef50993ea9e0ca993cdd1faf2fb0111414ae995eae795beb6496a7b2927b0",
+    "masques/B05_essential.png": "4a1ffb50c9b6e8636ac4a2e65f42102db4237ca2eb60b196ccd880d3aec09f22",
+    "masques/B05_opening.png": "862a21b22da3a89be107c8e5e1faed921f4a7ff8780724c09dc4684d94b817d6",
+    "masques/B06_essential.png": "304f7071dddd3772710cdf19325f9a4c7ecd5c4774f71e7a260066d25d435cd9",
+    "masques/B06_opening.png": "4a59d53c57ba69aff49b287f7d2fc52b7532d971b28e38b210e6782c5130b560",
+    "masques/E06_iris.png": "e662f390383a7bbdcce51a7513b9e08f971365207aa5759dcb7b1fb0034af248",
+    "masques/E07_iris.png": "016c1648e9536caa6197816fb6ceb412fb29376b2b750547aedb9f73c01e7d1d",
+    "masques/E08_iris.png": "2921c2c0f1cc32fcb6f3f88dcd288b0e08e37edae66fcf0a1e6e95161135cdf5",
+    "masques/E09_iris.png": "391d9d3e58c82ea92ebe441d26d3cb312567fb3dc66f2fee414a6f6dfd9003d7",
+    "masques/E10_iris.png": "ebb662f33c9b8e8875e1df4ae84afce8ebb67ce68762587204cf33cae5fb9e70",
+    "masques/S06_recolor.png": "d6dd906bb1d74ffd3ca68417228d8318685266935d9a35412db0ac6fe39807dc",
+    "masques/S07_recolor.png": "99aa255de83516779e157e3a5fece45077ed2fd0ae2468c385700d75ee260418",
+    "masques/S08_recolor.png": "a2ae3d36c2c20505a8c521977db2914831755be50a8b4bce9aeb5713e14a8f49",
+    "masques/S09_recolor.png": "f4256917346d4296a4d2c2d2c8093f72c8bbfc564f39f522d1c4117d800ef182",
+    "masques/S10_recolor.png": "2265c574d249b7fc1f1e96e90edfe494d5ecbf39fe985050528c74693de6443f"
+  }
+}
