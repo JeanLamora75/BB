@@ -1,0 +1,95 @@
+name: ELF-07B.5 ear protection witnesses
+on:
+  push:
+    branches: ['qual/elf-07b5']
+    paths: ['.github/workflows/elf-07b5.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt
+      - name: Compare original and historical ear policies using V2
+        run: |
+          python - <<'PY'
+          import hashlib,json,subprocess
+          from pathlib import Path
+          from PIL import Image,ImageChops,ImageDraw,ImageFilter
+          from scripts.portraits.v2.compositor import compose
+          root=Path('assets/portraits/species/elf/male')
+          history=Path('_bmad-output/test-artifacts/portraits/elf-male/recovery/reference')
+          out=Path('elf-07b5-results');out.mkdir()
+          sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          before={str(p):sha(p) for p in sorted(root.rglob('*.png'))}
+          assert len(before)==154
+          tree=subprocess.check_output(['git','rev-parse','HEAD:assets/portraits/species/elf/male'],text=True).strip()
+          assert tree=='732357d350fc6381457081e688f678e762dfa9eb'
+          paths={'dilated':history/'elf_ELF07B5/ear_protection.png','contour':history/'elf_ELF07B6/ear_candidate.png'}
+          assert sha(paths['dilated'])=='bb429c7c3835a544c752a84c204ac1e71ce2e16ab08b6991224c970b49054efc'
+          assert sha(paths['contour'])=='23b0238a245fa8b53a6e9c786c09979fbf05265c3f21fa14aad1cac7ab23b622'
+          masks={k:Image.open(p).convert('L') for k,p in paths.items()}
+          assert all(m.size==(512,512) and set(m.getdata())<={0,255} and m.getbbox() for m in masks.values())
+          assert masks['contour'].filter(ImageFilter.MaxFilter(3)).tobytes()==masks['dilated'].tobytes()
+          base=Image.open(root/'base/elf-male-base-original.png').convert('RGBA').resize((512,512),Image.Resampling.LANCZOS)
+          fixed={'eyes':'E01','eyebrows':'S01','noses':'N01','mouths':'B01'}
+          def load(group,ident):
+              im=Image.open(root/'parts'/group/(ident+'-layer.png'));im.load()
+              assert im.mode=='RGBA' and im.size==(512,512)
+              return im
+          def overlay(b,layers):
+              support=Image.new('L',b.size)
+              for layer in layers: support=ImageChops.lighter(support,layer.getchannel('A'))
+              return compose(b,layers,support,'standard-overlay')[1]
+          def diffmask(a,b):
+              d=ImageChops.difference(a,b)
+              m=Image.new('L',a.size)
+              for ch in d.split(): m=ImageChops.lighter(m,ch)
+              return m.point([0]+[255]*255)
+          def count(m):return m.histogram()[255]
+          face=overlay(base,[load(g,i) for g,i in fixed.items()])
+          rows=[];failures=[]; boards=[]
+          for context,background in [('base',base),('face',face)]:
+              for ident in [f'H{i:02}' for i in list(range(1,20))+[22]]:
+                  hair=load('hair',ident)
+                  original=overlay(background,[hair])
+                  variants={'original':original}
+                  for policy,mask in masks.items():
+                      clipped=hair.copy()
+                      clipped.putalpha(ImageChops.multiply(hair.getchannel('A'),ImageChops.invert(mask)))
+                      rendered=overlay(background,[clipped])
+                      change=diffmask(original,rendered)
+                      residual=count(ImageChops.multiply(diffmask(background,rendered),mask))
+                      outside=count(ImageChops.multiply(change,ImageChops.invert(mask)))
+                      protected_ornament=Image.open(root/'masks/hair'/(ident+'-protection.png')).convert('L')
+                      ornament_overlap=count(ImageChops.multiply(mask,protected_ornament.point([0]+[255]*255)))
+                      row=dict(context=context,hair=ident,policy=policy,ear_pixels_before=count(ImageChops.multiply(diffmask(background,original),mask)),ear_pixels_after=residual,outside_changed=outside,protected_ornament_overlap=ornament_overlap,changed_pixels=count(change))
+                      if residual or outside: failures.append(row)
+                      rows.append(row);variants[policy]=rendered
+                  panel=Image.new('RGB',(3*512,512+32),'#eeeae6');draw=ImageDraw.Draw(panel)
+                  for i,(policy,im) in enumerate(variants.items()):
+                      name=f'{context}-{ident}-{policy}.png';im.save(out/name)
+                      preview=Image.new('RGBA',im.size,'#eeeae6');preview.alpha_composite(im)
+                      panel.paste(preview.convert('RGB'),(i*512,32))
+                      draw.text((i*512+10,8),ident+' / '+context+' / '+policy,fill='black')
+                  panel.save(out/f'comparison-{context}-{ident}.png')
+          assert len(rows)==80 and before=={str(p):sha(p) for p in sorted(root.rglob('*.png'))}
+          files={p.name:sha(p) for p in sorted(out.glob('*.png'))}
+          report=dict(commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),assets_tree=tree,scope='exploratory V2 primitive composition; historical manual masks, not semantic ground truth',fixed=fixed,originals_unchanged=True,mask_sha256={k:sha(p) for k,p in paths.items()},renders=120,comparisons=40,records=rows,failures=failures,files=files)
+          (out/'audit.json').write_text(json.dumps(report,indent=2)+'\n')
+          print(json.dumps({k:v for k,v in report.items() if k not in ('files','records')},indent=2))
+          print(json.dumps(rows,indent=2))
+          if failures: raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: elf-07b5-ear-witnesses
+          path: elf-07b5-results/
+          if-no-files-found: error
