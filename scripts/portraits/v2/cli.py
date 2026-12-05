@@ -199,6 +199,7 @@ def main(argv=None):
     elf.add_argument('--commit', required=True)
     elf.add_argument('--selection', required=True, help='JSON object with five component IDs')
     elf.add_argument('--colors', default='{}', help='JSON object with explicit RGB palette values')
+    elf.add_argument('--skin', default='C00', choices=['C00','C01','C02','C03','C04','C05'])
     elf.add_argument('--output', required=True)
     args = parser.parse_args(argv)
     try:
@@ -208,7 +209,7 @@ def main(argv=None):
             if not re.fullmatch(r'[a-f0-9]{40}', args.commit) or _git(args.root,'rev-parse',args.commit+'^{commit}').decode().strip()!=args.commit:
                 raise ValueError('Exact commit required')
             cat = _json_blob(args.root,args.commit,CAT)
-            image = render(args.root,args.commit,cat,json.loads(args.selection),json.loads(args.colors))
+            image = render(args.root,args.commit,cat,json.loads(args.selection),json.loads(args.colors),skin=args.skin)
             with Path(args.output).open('xb') as handle:
                 image.save(handle,format='PNG')
             return 0
