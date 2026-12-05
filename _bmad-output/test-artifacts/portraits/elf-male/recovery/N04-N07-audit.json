@@ -1,0 +1,93 @@
+{
+  "status": "candidate_pending_artistic_and_technical_validation",
+  "method": "unscaled flattened historical ELF-07 crops, multi-context inverse alpha estimation within historical alpha bbox; opaque fallback for invariant background",
+  "limitations": "original alpha not restored; other eye contexts may differ; no official V2 qualification",
+  "references": {
+    "E11": "278982d581d9b7b70e628d369a49eeb398a14a8fe96a88828caf7216b29cedb7",
+    "E12": "3b22d15ff267e74b0594c903b27f0a23cbef7d8217eeabd0bfd8e374bece2a21",
+    "E13": "397c977c1b7a089f6b06fefd35b196a3271d891f8a6d20178e2355bb4780618f",
+    "E14": "d25cb589136de28cbda10f601bae0bfe3bd61bea005f94f2d6fee589423997bc"
+  },
+  "records": [
+    {
+      "id": "N04",
+      "sha256": "d55d748265f7a5d83e14d6b4c9ee13ad2203528432cbdb3d939bcaeff2808111",
+      "historical_sha256": "50c6b04b3124d948fa4b5f006ba4ea28e2f7b57dbf55192b12a1f1e55551feff",
+      "exact": false,
+      "bbox": [
+        229,
+        202,
+        281,
+        269
+      ],
+      "support_pixels": 2326,
+      "reference_diff_pixels": 18,
+      "other_reference_diff_pixels": {
+        "E11": 18,
+        "E12": 19,
+        "E13": 12,
+        "E14": 12
+      }
+    },
+    {
+      "id": "N05",
+      "sha256": "fc00a81ccf9ca4396e9c3fde5a29a621a263f051f614d876e0082c1ce5c38b4a",
+      "historical_sha256": "5b3c82b9125b4d4b3457274bdddedcc615f1502454522bab6639890be7d8fb4a",
+      "exact": false,
+      "bbox": [
+        229,
+        202,
+        281,
+        269
+      ],
+      "support_pixels": 2322,
+      "reference_diff_pixels": 10,
+      "other_reference_diff_pixels": {
+        "E11": 10,
+        "E12": 10,
+        "E13": 12,
+        "E14": 10
+      }
+    },
+    {
+      "id": "N06",
+      "sha256": "23ff929eaa9b9c6b8f955fb4998e5896de3b6cf9f6a24aeaede3857825cdfd51",
+      "historical_sha256": "ffb6931c25981751ca8edec8cb355bfa9a82f6d348dbbf74416b7ada7b477236",
+      "exact": false,
+      "bbox": [
+        229,
+        202,
+        281,
+        269
+      ],
+      "support_pixels": 2362,
+      "reference_diff_pixels": 13,
+      "other_reference_diff_pixels": {
+        "E11": 13,
+        "E12": 11,
+        "E13": 12,
+        "E14": 10
+      }
+    },
+    {
+      "id": "N07",
+      "sha256": "90d4e088ff9df2bf132736896f5afe63110ad727d4d1804f855c82e9516a04dd",
+      "historical_sha256": "d8982f951c858427a89a3c1fdae4f928d9b16176f6b0179dbbf1bad544752fb8",
+      "exact": false,
+      "bbox": [
+        230,
+        202,
+        282,
+        269
+      ],
+      "support_pixels": 2325,
+      "reference_diff_pixels": 11,
+      "other_reference_diff_pixels": {
+        "E11": 11,
+        "E12": 13,
+        "E13": 11,
+        "E14": 10
+      }
+    }
+  ]
+}
