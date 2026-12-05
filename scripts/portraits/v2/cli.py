@@ -194,8 +194,24 @@ def main(argv=None):
     p.add_argument('--manifest', required=True)
     p.add_argument('--catalogue', required=True)
     p.add_argument('--output', required=True)
+    elf = commands.add_parser('produce-elf', help='Exploratory full-face elf male candidate')
+    elf.add_argument('--root', default='.')
+    elf.add_argument('--commit', required=True)
+    elf.add_argument('--selection', required=True, help='JSON object with five component IDs')
+    elf.add_argument('--colors', default='{}', help='JSON object with explicit RGB palette values')
+    elf.add_argument('--output', required=True)
     args = parser.parse_args(argv)
     try:
+        if args.command == 'produce-elf':
+            from .elf_male import CAT, render
+            from .resolver import _json_blob, _git
+            if not re.fullmatch(r'[a-f0-9]{40}', args.commit) or _git(args.root,args.commit+'^{commit}').decode().strip()!=args.commit:
+                raise ValueError('Exact commit required')
+            cat = _json_blob(args.root,args.commit,CAT)
+            image = render(args.root,args.commit,cat,json.loads(args.selection),json.loads(args.colors))
+            with Path(args.output).open('xb') as handle:
+                image.save(handle,format='PNG')
+            return 0
         produce(args.root, args.commit, read_json(args.manifest), args.catalogue, args.output)
     except (ValueError, OSError, KeyError, TypeError) as exc:
         parser.exit(1, f'Production rejected: {exc}\n')
