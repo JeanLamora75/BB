@@ -1,0 +1,156 @@
+name: ELF-08 final chromatic and CLI qualification
+on:
+  push:
+    branches: ['qual/elf-08']
+    paths: ['.github/workflows/elf-08-final.yml', 'scripts/portraits/v2/cli.py', 'scripts/portraits/v2/elf_male.py', 'scripts/portraits/v2/catalogues/elf-male-face-v1.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chromatic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt
+      - name: Validate 520 contextual recolorations through committed V2 CLI
+        run: |
+          python - <<'PY'
+          import hashlib,json,subprocess
+          from pathlib import Path
+          from PIL import Image,ImageChops,ImageStat,ImageDraw
+          from scripts.portraits.v2.elf_male import CAT,IDS,read_ref,shift,render
+          from scripts.portraits.v2.resolver import _json_blob
+          from scripts.portraits.v2.cli import main
+          commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+          cat=_json_blob('.',commit,CAT)
+          root=Path('assets/portraits/species/elf/male')
+          before={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in root.rglob('*.png')}
+          assert len(before)==154
+          palettes=Path('assets/portraits/palettes')
+          hair=_json_blob('.',commit,str(palettes/'hair.json'))['hairPalettes']
+          iris=_json_blob('.',commit,str(palettes/'iris.json'))['irisPalettes']
+          assert len(hair)==12 and len(iris)==8
+          rgb=lambda s:list(bytes.fromhex(s.lstrip('#')))
+          out=Path('elf-08-final');out.mkdir()
+          fixed=dict(eyes='E01',eyebrows='S01',noses='N01',mouths='B01',hair='H01')
+          records=[];models=[];failures=[];used=set()
+          def diff_rgb(a,b):
+              d=ImageChops.difference(a,b)
+              return ImageChops.lighter(ImageChops.lighter(d.getchannel('R'),d.getchannel('G')),d.getchannel('B')).point([0]+[255]*255)
+          def cli_render(selection,colors,path):
+              assert main(['produce-elf','--commit',commit,'--selection',json.dumps(selection),'--colors',json.dumps(colors),'--output',str(path)])==0
+              with Image.open(path) as im:return im.copy()
+          for group in ('eyes','eyebrows','hair'):
+              for ident in IDS[group]:
+                  selection=dict(fixed,**{group:ident})
+                  # For each eye or eyebrow choose an approved adaptation where available.
+                  if group=='eyes':
+                      candidates=[s for s in IDS['eyebrows'] if ident+'_'+s in cat['compatibility']]
+                      if candidates:selection['eyebrows']=candidates[0]
+                  if group=='eyebrows':
+                      candidates=[e for e in IDS['eyes'] if e+'_'+ident in cat['compatibility']]
+                      if candidates:selection['eyes']=candidates[0]
+                  e,s=selection['eyes'],selection['eyebrows']
+                  noses=[n for n in IDS['noses'] if e+'_'+n in cat['compatibility']]
+                  if noses:selection['noses']=noses[0]
+                  br=cat['compatibility'].get(e+'_'+s)
+                  for k in (e+'_'+s,e+'_'+selection['noses']):
+                      if k in cat['compatibility']:used.add(k)
+                  witness=render('.',commit,cat,selection)
+                  refs=cat['components'][group][ident]['masks']
+                  mask=read_ref('.',commit,refs['iris' if group=='eyes' else 'recolor'])
+                  if group=='eyebrows' and br:mask=shift(mask,br)
+                  support=mask.point([0]+[255]*255)
+                  protect=read_ref('.',commit,refs['protection']) if group=='hair' else None
+                  if protect is not None:support=ImageChops.multiply(support,ImageChops.invert(protect.point([0]+[255]*255)))
+                  colors=iris if group=='eyes' else hair
+                  hashes=set();rendered={}
+                  sheet=Image.new('RGB',(4*320,((len(colors)+3)//4)*344),'#e7e7e7');draw=ImageDraw.Draw(sheet)
+                  for i,p in enumerate(colors):
+                      value=rgb(p['colors']['iris-base']) if group=='eyes' else [rgb(p['colors']['hair-'+k]) for k in ('shadow','base','highlight')]
+                      path=out/f'{group}-{ident}-{p["id"]}.png'
+                      im=cli_render(selection,{group:value},path)
+                      d=ImageChops.difference(witness,im)
+                      outside=any(ImageChops.multiply(ch,ImageChops.invert(support)).getbbox() for ch in d.split())
+                      alpha_ok=im.getchannel('A').tobytes()==witness.getchannel('A').tobytes()
+                      protection_ok=protect is None or not any(ImageChops.multiply(ch,protect).getbbox() for ch in d.split())
+                      changed=diff_rgb(witness,im).histogram()[255]
+                      h=hashlib.sha256(im.tobytes()).hexdigest();hashes.add(h);rendered[p['id']]=im
+                      row=dict(group=group,model=ident,color=p['id'],selection=selection,changed_pixels=changed,alpha_unchanged=alpha_ok,outside_mask_unchanged=not outside,protected_pixels_unchanged=protection_ok,sha256=hashlib.sha256(path.read_bytes()).hexdigest(),status='PASS' if alpha_ok and not outside and protection_ok and changed>0 else 'FAIL')
+                      records.append(row)
+                      if row['status']=='FAIL':failures.append(row)
+                      x,y=i%4*320,i//4*344
+                      sheet.paste(im.convert('RGB').resize((320,320),Image.Resampling.LANCZOS),(x,y));draw.text((x+4,y+322),ident+' '+p['id'],fill='black')
+                  sheet.save(out/f'sheet-{group}-{ident}.png')
+                  model=dict(group=group,model=ident,distinct=len(hashes),expected=len(colors))
+                  if len(hashes)!=len(colors):failures.append(dict(model,error='indistinct colors'))
+                  if group!='eyes':
+                      dark,light=rendered['hair-01'],rendered['hair-11']
+                      visible=diff_rgb(dark,light)
+                      delta=ImageStat.Stat(light.convert('L'),visible).mean[0]-ImageStat.Stat(dark.convert('L'),visible).mean[0] if visible.getbbox() else 0
+                      model['white_minus_black']=delta
+                      if delta<25:failures.append(dict(model,error='contrast below 25'))
+                  models.append(model)
+          assert len(records)==520 and len(models)==48
+          assert before=={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in root.rglob('*.png')}
+          report=dict(commit=commit,total=len(records),passed=sum(r['status']=='PASS' for r in records),failed=sum(r['status']=='FAIL' for r in records),models=models,failures=failures,context_rules_exercised=sorted(used),originals_unchanged=True,scope='520 contextual CLI recolors, original skin; targeted combined rules; candidate only',cases=records)
+          (out/'audit.json').write_text(json.dumps(report,indent=2)+'\n')
+          print('ELF FINAL',report['total'],report['passed'],'failures',len(failures),'context rules',len(used),flush=True)
+          print(json.dumps(failures[:20]),flush=True)
+          if failures:raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: elf-08-final-chromatic
+          path: elf-08-final/
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt
+      - name: Preserve original assets and unrelated code
+        run: |
+          git diff --exit-code 97ea1ee5645e5dee9815a25edacd9b9a8bafb68c HEAD -- assets
+          python - <<'PY'
+          import subprocess
+          paths=subprocess.check_output(['git','diff','--name-only','97ea1ee5645e5dee9815a25edacd9b9a8bafb68c','HEAD'],text=True).splitlines()
+          assert set(paths)<={'scripts/portraits/v2/elf_male.py','scripts/portraits/v2/catalogues/elf-male-face-v1.json','scripts/portraits/v2/cli.py','.github/workflows/elf-08.yml','.github/workflows/elf-08-regression.yml','.github/workflows/elf-08-final.yml'}
+          PY
+      - run: python -m unittest discover -s scripts/portraits/v2/tests -v
+      - name: CLI candidate contract and rejection tests
+        run: |
+          python - <<'PY'
+          import json,subprocess,tempfile
+          from pathlib import Path
+          from PIL import Image
+          from scripts.portraits.v2.cli import main
+          from scripts.portraits.v2.elf_male import CAT,render
+          from scripts.portraits.v2.resolver import _json_blob
+          c=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+          cat=_json_blob('.',c,CAT)
+          with tempfile.TemporaryDirectory() as d:
+              p=Path(d)/'elf.png'
+              selection=dict(eyes='E06',eyebrows='S03',noses='N01',mouths='B09',hair='NONE')
+              args=['produce-elf','--commit',c,'--selection',json.dumps(selection),'--output',str(p)]
+              assert main(args)==0
+              with Image.open(p) as im:assert im.tobytes()==render('.',c,cat,selection).tobytes()
+              original=p.read_bytes()
+              for invalid in [args,args[:2]+['main']+args[3:],['produce-elf','--commit',c,'--selection','{}','--output',str(Path(d)/'bad.png')]]:
+                  try:main(invalid)
+                  except SystemExit as exc:assert exc.code==1
+                  else:raise AssertionError('Invalid request accepted')
+              assert p.read_bytes()==original and not (Path(d)/'bad.png').exists()
+          print('CLI contract PASS')
+          PY

@@ -1,0 +1,2263 @@
+{
+  "approvalScope": "pairwise artistic approval; combined and chromatic runtime qualification pending",
+  "assetsTree": "732357d350fc6381457081e688f678e762dfa9eb",
+  "base": {
+    "mode": "RGB",
+    "path": "assets/portraits/species/elf/male/base/elf-male-base-original.png",
+    "sha256": "79b05586c83bcbc02d421ed9c9fb20f18a101d654e5f93ac53af69ef07c995a7",
+    "size": [
+      1254,
+      1254
+    ]
+  },
+  "catalogueType": "elf-male-full-face-candidate",
+  "compatibility": {
+    "E01_N01": {
+      "order": "N,E"
+    },
+    "E01_N02": {
+      "order": "N,E"
+    },
+    "E01_N03": {
+      "order": "N,E"
+    },
+    "E01_N04": {
+      "order": "N,E"
+    },
+    "E01_N05": {
+      "order": "N,E"
+    },
+    "E01_N06": {
+      "order": "N,E"
+    },
+    "E01_N07": {
+      "order": "N,E"
+    },
+    "E02_N01": {
+      "order": "N,E"
+    },
+    "E02_N02": {
+      "order": "N,E"
+    },
+    "E02_N03": {
+      "order": "N,E"
+    },
+    "E02_N05": {
+      "order": "N,E"
+    },
+    "E02_N06": {
+      "order": "N,E"
+    },
+    "E03_N01": {
+      "order": "N,E"
+    },
+    "E03_N02": {
+      "order": "N,E"
+    },
+    "E03_N03": {
+      "order": "N,E"
+    },
+    "E03_N04": {
+      "order": "N,E"
+    },
+    "E03_N05": {
+      "order": "N,E"
+    },
+    "E03_N06": {
+      "order": "N,E"
+    },
+    "E03_N07": {
+      "order": "N,E"
+    },
+    "E03_N08": {
+      "order": "N,E"
+    },
+    "E03_N09": {
+      "order": "N,E"
+    },
+    "E04_N01": {
+      "order": "N,E"
+    },
+    "E04_N02": {
+      "order": "N,E"
+    },
+    "E04_N03": {
+      "order": "N,E"
+    },
+    "E04_N04": {
+      "order": "N,E"
+    },
+    "E04_N05": {
+      "order": "N,E"
+    },
+    "E04_N06": {
+      "order": "N,E"
+    },
+    "E04_N07": {
+      "order": "N,E"
+    },
+    "E05_N01": {
+      "order": "N,E"
+    },
+    "E05_N02": {
+      "order": "N,E"
+    },
+    "E05_N03": {
+      "order": "N,E"
+    },
+    "E05_N04": {
+      "order": "N,E"
+    },
+    "E05_N05": {
+      "order": "N,E"
+    },
+    "E05_N06": {
+      "order": "N,E"
+    },
+    "E06_N01": {
+      "order": "N,E"
+    },
+    "E06_N02": {
+      "order": "N,E"
+    },
+    "E06_N03": {
+      "order": "N,E"
+    },
+    "E06_N04": {
+      "order": "N,E"
+    },
+    "E06_N05": {
+      "order": "N,E"
+    },
+    "E06_N06": {
+      "order": "N,E"
+    },
+    "E06_N07": {
+      "order": "N,E"
+    },
+    "E06_N08": {
+      "order": "N,E"
+    },
+    "E06_N09": {
+      "order": "N,E"
+    },
+    "E06_N10": {
+      "order": "N,E"
+    },
+    "E06_S01": {
+      "dy_image_left": -2,
+      "dy_image_right": -3
+    },
+    "E06_S02": {
+      "dy_image_left": -3,
+      "dy_image_right": -3
+    },
+    "E06_S03": {
+      "dy_image_left": -5,
+      "dy_image_right": -4
+    },
+    "E06_S04": {
+      "dy_image_left": -2,
+      "dy_image_right": -2
+    },
+    "E06_S05": {
+      "dy_image_left": -2,
+      "dy_image_right": -2
+    },
+    "E06_S06": {
+      "dy_image_left": 0,
+      "dy_image_right": -1
+    },
+    "E06_S08": {
+      "dy_image_left": -1,
+      "dy_image_right": 0
+    },
+    "E06_S11": {
+      "dy_image_left": -3,
+      "dy_image_right": -4
+    },
+    "E06_S12": {
+      "dy_image_left": -5,
+      "dy_image_right": -4
+    },
+    "E06_S13": {
+      "dy_image_left": -4,
+      "dy_image_right": -4
+    },
+    "E06_S14": {
+      "dy_image_left": -2,
+      "dy_image_right": -4
+    },
+    "E07_N01": {
+      "order": "N,E"
+    },
+    "E07_N02": {
+      "order": "N,E"
+    },
+    "E07_N03": {
+      "order": "N,E"
+    },
+    "E07_N04": {
+      "order": "N,E"
+    },
+    "E07_N05": {
+      "order": "N,E"
+    },
+    "E07_N06": {
+      "order": "N,E"
+    },
+    "E07_N07": {
+      "order": "N,E"
+    },
+    "E07_N08": {
+      "order": "N,E"
+    },
+    "E07_N09": {
+      "order": "N,E"
+    },
+    "E07_N10": {
+      "order": "N,E"
+    },
+    "E07_S01": {
+      "dy_image_left": 0,
+      "dy_image_right": -1
+    },
+    "E07_S03": {
+      "dy_image_left": -2,
+      "dy_image_right": -2
+    },
+    "E07_S05": {
+      "dy_image_left": 0,
+      "dy_image_right": -1
+    },
+    "E07_S11": {
+      "dy_image_left": 0,
+      "dy_image_right": -2
+    },
+    "E07_S12": {
+      "dy_image_left": -3,
+      "dy_image_right": -3
+    },
+    "E07_S13": {
+      "dy_image_left": -2,
+      "dy_image_right": -3
+    },
+    "E07_S14": {
+      "dy_image_left": 0,
+      "dy_image_right": -3
+    },
+    "E08_N01": {
+      "order": "N,E"
+    },
+    "E08_N02": {
+      "order": "N,E"
+    },
+    "E08_N03": {
+      "order": "N,E"
+    },
+    "E08_N04": {
+      "order": "N,E"
+    },
+    "E08_N05": {
+      "order": "N,E"
+    },
+    "E08_N06": {
+      "order": "N,E"
+    },
+    "E08_N07": {
+      "order": "N,E"
+    },
+    "E08_N08": {
+      "order": "N,E"
+    },
+    "E08_N09": {
+      "order": "N,E"
+    },
+    "E08_N10": {
+      "order": "N,E"
+    },
+    "E08_S01": {
+      "dy_image_left": -2,
+      "dy_image_right": -3
+    },
+    "E08_S02": {
+      "dy_image_left": -2,
+      "dy_image_right": -2
+    },
+    "E08_S03": {
+      "dy_image_left": -4,
+      "dy_image_right": -4
+    },
+    "E08_S04": {
+      "dy_image_left": -1,
+      "dy_image_right": -1
+    },
+    "E08_S05": {
+      "dy_image_left": -2,
+      "dy_image_right": -3
+    },
+    "E08_S06": {
+      "dy_image_left": 0,
+      "dy_image_right": -2
+    },
+    "E08_S07": {
+      "dy_image_left": -1,
+      "dy_image_right": 0
+    },
+    "E08_S08": {
+      "dy_image_left": -1,
+      "dy_image_right": -2
+    },
+    "E08_S09": {
+      "dy_image_left": -1,
+      "dy_image_right": -1
+    },
+    "E08_S10": {
+      "dy_image_left": -1,
+      "dy_image_right": -2
+    },
+    "E08_S11": {
+      "dy_image_left": -3,
+      "dy_image_right": -4
+    },
+    "E08_S12": {
+      "dy_image_left": -5,
+      "dy_image_right": -5
+    },
+    "E08_S13": {
+      "dy_image_left": -4,
+      "dy_image_right": -5
+    },
+    "E08_S14": {
+      "dy_image_left": -5,
+      "dy_image_right": -5
+    },
+    "E09_N01": {
+      "order": "N,E"
+    },
+    "E09_N02": {
+      "order": "N,E"
+    },
+    "E09_N03": {
+      "order": "N,E"
+    },
+    "E09_N04": {
+      "order": "N,E"
+    },
+    "E09_N05": {
+      "order": "N,E"
+    },
+    "E09_N06": {
+      "order": "N,E"
+    },
+    "E09_N07": {
+      "order": "N,E"
+    },
+    "E09_N08": {
+      "order": "N,E"
+    },
+    "E09_N09": {
+      "order": "N,E"
+    },
+    "E09_N10": {
+      "order": "N,E"
+    },
+    "E09_S01": {
+      "dy_image_left": -2,
+      "dy_image_right": -3
+    },
+    "E09_S02": {
+      "dy_image_left": -2,
+      "dy_image_right": -2
+    },
+    "E09_S03": {
+      "dy_image_left": -4,
+      "dy_image_right": -4
+    },
+    "E09_S04": {
+      "dy_image_left": -1,
+      "dy_image_right": 0
+    },
+    "E09_S05": {
+      "dy_image_left": -2,
+      "dy_image_right": -2
+    },
+    "E09_S06": {
+      "dy_image_left": 0,
+      "dy_image_right": -2
+    },
+    "E09_S08": {
+      "dy_image_left": -1,
+      "dy_image_right": -1
+    },
+    "E09_S09": {
+      "dy_image_left": 0,
+      "dy_image_right": -1
+    },
+    "E09_S10": {
+      "dy_image_left": -1,
+      "dy_image_right": -2
+    },
+    "E09_S11": {
+      "dy_image_left": -4,
+      "dy_image_right": -4
+    },
+    "E09_S12": {
+      "dy_image_left": -5,
+      "dy_image_right": -5
+    },
+    "E09_S13": {
+      "dy_image_left": -4,
+      "dy_image_right": -5
+    },
+    "E09_S14": {
+      "dy_image_left": -3,
+      "dy_image_right": -5
+    },
+    "E10_N01": {
+      "order": "N,E"
+    },
+    "E10_N02": {
+      "order": "N,E"
+    },
+    "E10_N03": {
+      "order": "N,E"
+    },
+    "E10_N04": {
+      "order": "N,E"
+    },
+    "E10_N05": {
+      "order": "N,E"
+    },
+    "E10_N06": {
+      "order": "N,E"
+    },
+    "E10_N07": {
+      "order": "N,E"
+    },
+    "E10_N08": {
+      "order": "N,E"
+    },
+    "E10_N09": {
+      "order": "N,E"
+    },
+    "E10_N10": {
+      "order": "N,E"
+    },
+    "E10_S01": {
+      "dy_image_left": -1,
+      "dy_image_right": -2
+    },
+    "E10_S02": {
+      "dy_image_left": -1,
+      "dy_image_right": -1
+    },
+    "E10_S03": {
+      "dy_image_left": -3,
+      "dy_image_right": -3
+    },
+    "E10_S05": {
+      "dy_image_left": -1,
+      "dy_image_right": -1
+    },
+    "E10_S11": {
+      "dy_image_left": -1,
+      "dy_image_right": -3
+    },
+    "E10_S12": {
+      "dy_image_left": -4,
+      "dy_image_right": -3
+    },
+    "E10_S13": {
+      "dy_image_left": -2,
+      "dy_image_right": -3
+    },
+    "E10_S14": {
+      "dy_image_left": -1,
+      "dy_image_right": -3
+    },
+    "E11_N01": {
+      "order": "N,E"
+    },
+    "E11_N02": {
+      "order": "N,E"
+    },
+    "E11_N03": {
+      "order": "N,E"
+    },
+    "E11_N04": {
+      "order": "N,E"
+    },
+    "E11_N05": {
+      "order": "N,E"
+    },
+    "E11_N06": {
+      "order": "N,E"
+    },
+    "E11_N07": {
+      "order": "N,E"
+    },
+    "E11_N08": {
+      "order": "N,E"
+    },
+    "E11_N09": {
+      "order": "N,E"
+    },
+    "E11_N10": {
+      "order": "N,E"
+    },
+    "E11_S01": {
+      "dy_image_left": 0,
+      "dy_image_right": -1
+    },
+    "E11_S03": {
+      "dy_image_left": -1,
+      "dy_image_right": -1
+    },
+    "E12_N01": {
+      "order": "N,E"
+    },
+    "E12_N02": {
+      "order": "N,E"
+    },
+    "E12_N03": {
+      "order": "N,E"
+    },
+    "E12_N04": {
+      "order": "N,E"
+    },
+    "E12_N05": {
+      "order": "N,E"
+    },
+    "E12_N06": {
+      "order": "N,E"
+    },
+    "E12_N07": {
+      "order": "N,E"
+    },
+    "E12_N08": {
+      "order": "N,E"
+    },
+    "E12_N09": {
+      "order": "N,E"
+    },
+    "E12_N10": {
+      "order": "N,E"
+    },
+    "E13_N01": {
+      "order": "N,E"
+    },
+    "E13_N02": {
+      "order": "N,E"
+    },
+    "E13_N03": {
+      "order": "N,E"
+    },
+    "E13_N04": {
+      "order": "N,E"
+    },
+    "E13_N05": {
+      "order": "N,E"
+    },
+    "E13_N06": {
+      "order": "N,E"
+    },
+    "E13_N07": {
+      "order": "N,E"
+    },
+    "E13_N08": {
+      "order": "N,E"
+    },
+    "E13_N09": {
+      "order": "N,E"
+    },
+    "E13_N10": {
+      "order": "N,E"
+    },
+    "E14_N01": {
+      "order": "N,E"
+    },
+    "E14_N02": {
+      "order": "N,E"
+    },
+    "E14_N03": {
+      "order": "N,E"
+    },
+    "E14_N04": {
+      "order": "N,E"
+    },
+    "E14_N05": {
+      "order": "N,E"
+    },
+    "E14_N06": {
+      "order": "N,E"
+    },
+    "E14_N07": {
+      "order": "N,E"
+    },
+    "E14_N08": {
+      "order": "N,E"
+    },
+    "E14_N09": {
+      "order": "N,E"
+    },
+    "E14_N10": {
+      "order": "N,E"
+    }
+  },
+  "components": {
+    "eyebrows": {
+      "S01": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/eyebrows/S01-layer.png",
+          "sha256": "dbd9ffefaf3f457d2716bc0955bd1099830dbe6bbc9fd30a8d0b6c4c0cca0ac3",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "recolor": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/eyebrows/S01-recolor.png",
+            "sha256": "37f097863aa33ab692e1f2ecf939515a5d20e0e0e646cc9670ee17bca2bc7448",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "S02": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/eyebrows/S02-layer.png",
+          "sha256": "0a6ef68ce8f8847a8ba16bfa06cac73638a4dab4b2bcc46cfdf065a95398b2d9",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "recolor": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/eyebrows/S02-recolor.png",
+            "sha256": "8fb8c971b8e4e3b9d67865db326311f8e2d0254d080d676d888faac3ce513c1f",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "S03": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/eyebrows/S03-layer.png",
+          "sha256": "d7cd25f04d644a8ee651c86baccb0614c8c23678f55aec3b0d45d85b9bf6e512",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "recolor": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/eyebrows/S03-recolor.png",
+            "sha256": "ef4bf4c549194a6fb84808634edde3e6c7bb53c11e4ebcb38092b79ce8e6709a",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "S04": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/eyebrows/S04-layer.png",
+          "sha256": "86d6b39f0caf7ef3bfc02172b4351ceb2e71c658f0389bea0e23856a4400fb26",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "recolor": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/eyebrows/S04-recolor.png",
+            "sha256": "3f2b9a69aba55ead8603202d3d6174834142545e00a63da99bf87b1ecd2b203c",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "S05": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/eyebrows/S05-layer.png",
+          "sha256": "de36699a71e1f70416b19a8c18b3aa986f57fc8e4b5ecaa815ea940cbac08604",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "recolor": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/eyebrows/S05-recolor.png",
+            "sha256": "194fa25d45e9bb6b1fded95b61e8f68c9dffe3c026e9b654641233952f1b82e9",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "S06": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/eyebrows/S06-layer.png",
+          "sha256": "685b5dadafda1bca15000353ad00b25e8b7c3a4a600760e607611483430a4bb8",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "recolor": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/eyebrows/S06-recolor.png",
+            "sha256": "9bcf51832bcb4e65bdde4c9e0cbda1c3bd3e6e52f59d78afdb3277fcce292853",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "S07": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/eyebrows/S07-layer.png",
+          "sha256": "257b5279726b00f7ac825155995161bcca5bda45ec976a596731c66b462567cf",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "recolor": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/eyebrows/S07-recolor.png",
+            "sha256": "f98a8c8be550ff4bd83bc5576a6a4b0d84ae36de563ee485e18def15bf94bf84",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "S08": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/eyebrows/S08-layer.png",
+          "sha256": "f6d997493d77f2cc5fd7adcd48a566e9a9b3925e8aefeb17d0d8d6622fa1f2c3",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "recolor": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/eyebrows/S08-recolor.png",
+            "sha256": "8715fc4e20444982c98e4152612331ea0688f85a0560b562a61f4f3475df767a",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "S09": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/eyebrows/S09-layer.png",
+          "sha256": "6284c4ef4a91e660685ff38fc3cdb9794fd7f4701d19b64d0d8959894303dbba",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "recolor": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/eyebrows/S09-recolor.png",
+            "sha256": "e5275f7191cc618f9c6af9dd9d4370c1b8e35cdb6467275e85fc2efb000c8766",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "S10": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/eyebrows/S10-layer.png",
+          "sha256": "f83c10f1654dbe0c99bbb07470a08cec2a94cddabf17d47b134a111a174f9880",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "recolor": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/eyebrows/S10-recolor.png",
+            "sha256": "1a61996dfb8c9144b24c7c99914df5128786aa436cdd04db56de020948fb2fd1",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "S11": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/eyebrows/S11-layer.png",
+          "sha256": "843a402e1a48d4b8344cae47eaac6913641482b97b39266af5661d2a78a21c84",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "recolor": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/eyebrows/S11-recolor.png",
+            "sha256": "906862d74d75c737df2eac2377322d69d74a2fc4ef9f575df3f9065ccc719e7a",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "S12": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/eyebrows/S12-layer.png",
+          "sha256": "1e6e7f251e6715daab618e4ea96e9f1c16a29f99df728899a51b934ced93f43c",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "recolor": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/eyebrows/S12-recolor.png",
+            "sha256": "c86c60d6858747a971da6b01fb33aeaa729ff2259397d158399f80e78f19f639",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "S13": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/eyebrows/S13-layer.png",
+          "sha256": "ca33e27e48cf46247505dfce1ec2028a64dd8069bc0b6684b25b041e7609c882",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "recolor": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/eyebrows/S13-recolor.png",
+            "sha256": "3216b82a6cb0ce277b23d1268e69daafc15c39c50e1f36b9ed779249bc5d160a",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "S14": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/eyebrows/S14-layer.png",
+          "sha256": "1219d53f3573016ec56cdd35029c807df470c9d66a0d3815eaf0eed679390873",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "recolor": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/eyebrows/S14-recolor.png",
+            "sha256": "fbfe53a643711ce185ed5873fa8ef83121eb410f69b6dd723290ff8f0e5afc33",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      }
+    },
+    "eyes": {
+      "E01": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/eyes/E01-layer.png",
+          "sha256": "091ba1af8471d79b993376170c841795365f9dbfe588f5f732f9f2384f84195f",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "iris": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/eyes/E01-iris.png",
+            "sha256": "618b8a09dcd59bb60bb1a0940b04808ed909f55454058750208cfd95c0edb492",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "E02": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/eyes/E02-layer.png",
+          "sha256": "8a739d160007b7cfb331fa52ee217ad529c66a202c9fd8d6edf96b6a68e960cd",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "iris": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/eyes/E02-iris.png",
+            "sha256": "28c993104e8ca1f788a5e782a956ba7a63a914cf742f2c1e98e8a51da0600793",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "E03": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/eyes/E03-layer.png",
+          "sha256": "c03805b52c454347064f6b8d7487c9d519661bef1b0f8452c54b5ab7fa2dce4c",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "iris": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/eyes/E03-iris.png",
+            "sha256": "ad6e90729bbe437c84d5e4261f22de47f0f454658d7b759c4bfc8a4ca6115abf",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "E04": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/eyes/E04-layer.png",
+          "sha256": "59670253f37773c6b7df8a9c87450e616421faa736d46eac12c8fbfeb283edfb",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "iris": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/eyes/E04-iris.png",
+            "sha256": "2a1577adce29bdcec14b9290254855252f60cf05143ec483e96620aee94e5393",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "E05": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/eyes/E05-layer.png",
+          "sha256": "6eaf5bcc35416241ee786df29c6af27c1f70f7fcfa051a27eda1d2fca75dc64b",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "iris": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/eyes/E05-iris.png",
+            "sha256": "18f2d0f8f87430db87665be7f6d3bb4e75561c1a5779636aa285982f41c3bf26",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "E06": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/eyes/E06-layer.png",
+          "sha256": "2f4dbddf7c5b06ddcafeea02d03db23d11edec81a45fab0389ae56f4b2d1adff",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "iris": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/eyes/E06-iris.png",
+            "sha256": "e662f390383a7bbdcce51a7513b9e08f971365207aa5759dcb7b1fb0034af248",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "E07": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/eyes/E07-layer.png",
+          "sha256": "d34da2c5147148afbc40a9dcd093bbb7870a6099884f29ea4e3b41d8bfb30936",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "iris": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/eyes/E07-iris.png",
+            "sha256": "016c1648e9536caa6197816fb6ceb412fb29376b2b750547aedb9f73c01e7d1d",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "E08": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/eyes/E08-layer.png",
+          "sha256": "b2e7fcc7d7fae2aa0757c2d1d13b8a2b08f13571b66f182fcad52fc15c5d8d10",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "iris": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/eyes/E08-iris.png",
+            "sha256": "2921c2c0f1cc32fcb6f3f88dcd288b0e08e37edae66fcf0a1e6e95161135cdf5",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "E09": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/eyes/E09-layer.png",
+          "sha256": "28ca8756f7e9afc9b56157a10a7396d25aee8b12ff17cabe0b6613b519a090a1",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "iris": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/eyes/E09-iris.png",
+            "sha256": "391d9d3e58c82ea92ebe441d26d3cb312567fb3dc66f2fee414a6f6dfd9003d7",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "E10": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/eyes/E10-layer.png",
+          "sha256": "e3c757bbf0a4d9a9de73344ef61c04e2f6a7cb6f29f686e098de271845044460",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "iris": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/eyes/E10-iris.png",
+            "sha256": "ebb662f33c9b8e8875e1df4ae84afce8ebb67ce68762587204cf33cae5fb9e70",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "E11": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/eyes/E11-layer.png",
+          "sha256": "e5ebbb526d8992eeb9abfc84c267181ad86c4c4bae46a05992e495218be1c52f",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "iris": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/eyes/E11-iris.png",
+            "sha256": "78e96c4faf3c17d51f6e412452d146f71660c753b167465be8be5ce3bb42e13a",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "E12": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/eyes/E12-layer.png",
+          "sha256": "c77027dc5c63e94b9b7226a9d6d876b15cfd0355ff78498e1124f9425c5d5aa8",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "iris": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/eyes/E12-iris.png",
+            "sha256": "b159c30b07ac027efa027d53e9730f3520058f0432871582d83f1782cdbf9181",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "E13": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/eyes/E13-layer.png",
+          "sha256": "800421df4fd36b52759829422fd11f56929fa97193fd6e543dcc9c6602ed2653",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "iris": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/eyes/E13-iris.png",
+            "sha256": "f5d35052010181bb2e7da87e378682aad01376f30f15d9d3dd1fa5de9bdafdcb",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "E14": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/eyes/E14-layer.png",
+          "sha256": "c1ab93fd4cb70fc720ef077564abf1e95f2ec5e0e51114ad8413ab486c4dfdd5",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "iris": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/eyes/E14-iris.png",
+            "sha256": "7e010281c5c2c2d35cf1f98041862644ae4198c8401c14c740972de9215085cd",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      }
+    },
+    "hair": {
+      "H01": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/hair/H01-layer.png",
+          "sha256": "8c1e9aaf8c457d22a929e15c0dcd9ec75ac4ca483966e005e35f1266e78207a4",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "protection": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/hair/H01-protection.png",
+            "sha256": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6",
+            "size": [
+              512,
+              512
+            ]
+          },
+          "recolor": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/hair/H01-recolor.png",
+            "sha256": "b55295339ebc8a7a2d10dae5ea7e506ffbb1a6bdeb8ba5d3c64acd9598f25a4f",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "H02": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/hair/H02-layer.png",
+          "sha256": "a1d24fcb3ba6b34885e9cac9886f050dccd3a0cb3791c3d0728dd62aab03add6",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "protection": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/hair/H02-protection.png",
+            "sha256": "5c834a2b329843b1c2078fd2f723dada0b2dd7c498b1d6b3b183c325d2d313b1",
+            "size": [
+              512,
+              512
+            ]
+          },
+          "recolor": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/hair/H02-recolor.png",
+            "sha256": "c3d3e3666b14afc1455c50c033bf8900700aeebbfd406a09a2b7654ee78aa374",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "H03": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/hair/H03-layer.png",
+          "sha256": "80e6765dc4295df6e82f25d8e7b4f1b6659fed99e79563787fbb9f7cd3f22aba",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "protection": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/hair/H03-protection.png",
+            "sha256": "c2ed70a3c815c44ef1ff6891d9c5f64c9726c211192a15a338bef450df39b082",
+            "size": [
+              512,
+              512
+            ]
+          },
+          "recolor": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/hair/H03-recolor.png",
+            "sha256": "37350ff733ab0a645b69919169f835a3da2fd67936c6785ad840612bd61e753a",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "H04": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/hair/H04-layer.png",
+          "sha256": "8f55a9a9ac80ff5703f5b62402d9dd161f87612e5734e791f6e40614394451a3",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "protection": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/hair/H04-protection.png",
+            "sha256": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6",
+            "size": [
+              512,
+              512
+            ]
+          },
+          "recolor": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/hair/H04-recolor.png",
+            "sha256": "67070e2c19057634301f008913ecbccec32965eebe79a27e3ca4fcc1c0b654c1",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "H05": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/hair/H05-layer.png",
+          "sha256": "77ae891e78778780e81d8774770da02715e1dde368077d38f4f1fa5fe15e2055",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "protection": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/hair/H05-protection.png",
+            "sha256": "804e8cc07179c7c3bf2a8a65ec98da7e4f90b72752573cd2ce9556a4502c6b39",
+            "size": [
+              512,
+              512
+            ]
+          },
+          "recolor": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/hair/H05-recolor.png",
+            "sha256": "c7d5cb327eebe80bf3ee59721bbfd60b05d21d7889ef32e2fb18f80b1b03c60b",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "H06": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/hair/H06-layer.png",
+          "sha256": "36eb142d20c064b84271cb22a6bf3dc6bba1b48dfed1d3f81162eb4c5b27f69b",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "protection": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/hair/H06-protection.png",
+            "sha256": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6",
+            "size": [
+              512,
+              512
+            ]
+          },
+          "recolor": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/hair/H06-recolor.png",
+            "sha256": "b8ae0f6a99b431106a001e3352be2db3c669e1a60e6a6c07efe369639ba68afd",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "H07": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/hair/H07-layer.png",
+          "sha256": "63073b4810d8c3b466c7984fad35ced1498256b8455ae91ada02c0ec802d6783",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "protection": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/hair/H07-protection.png",
+            "sha256": "3573efa215a578f16a26c89d287a0eb644acc8e8efae9c231bd3c4894f9f8b7b",
+            "size": [
+              512,
+              512
+            ]
+          },
+          "recolor": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/hair/H07-recolor.png",
+            "sha256": "c0b03e909b8579533738e0d5c7603b15e01fcdd0efd59f61c003cb700db31741",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "H08": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/hair/H08-layer.png",
+          "sha256": "8555087844b20a0d21a1588ddee17e6d12eef3fd112247d4227efffac151bd32",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "protection": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/hair/H08-protection.png",
+            "sha256": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6",
+            "size": [
+              512,
+              512
+            ]
+          },
+          "recolor": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/hair/H08-recolor.png",
+            "sha256": "03ed1495fb8ddee83da9fe09decbbcf5b836b85b10fa87c32874724e4b18080f",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "H09": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/hair/H09-layer.png",
+          "sha256": "4f8021a332db454366a9fd75972b2ced4dfab741a51de12cf35df3f6c9ea9817",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "protection": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/hair/H09-protection.png",
+            "sha256": "a859f921a94a4c09d30476ecdb9674dd184d264b7bfbfc4ce4ad978441a624ed",
+            "size": [
+              512,
+              512
+            ]
+          },
+          "recolor": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/hair/H09-recolor.png",
+            "sha256": "28ae147a9593c80f17833771a57781156cec76302c7ad87a43f361d681a6b533",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "H10": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/hair/H10-layer.png",
+          "sha256": "62525072b7cb92a7495598bf44e39c77a8dbd48225508d254e4b161822ef830e",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "protection": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/hair/H10-protection.png",
+            "sha256": "74753f576469dd120610f65d8b0b9e6a421fa198598a77f54507140323a1b5c3",
+            "size": [
+              512,
+              512
+            ]
+          },
+          "recolor": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/hair/H10-recolor.png",
+            "sha256": "7ef14f114cce3636ed6ef1cdcbb42154cd4c4c8d6a90eece5e3cc4f09a7c6683",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "H11": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/hair/H11-layer.png",
+          "sha256": "f38d5b8e9ed2b35582b4d3c30e9ccc5cbf8a9c70712fa14c4779767400d184eb",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "protection": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/hair/H11-protection.png",
+            "sha256": "cea37f3c44b62edefec77bcc38cdf5a7fce4e83d503e2317116b17701a445e0e",
+            "size": [
+              512,
+              512
+            ]
+          },
+          "recolor": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/hair/H11-recolor.png",
+            "sha256": "a73a2d66e4c33559035787f5b479e52c70277929d8c39535b6f63a11b4f9a18a",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "H12": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/hair/H12-layer.png",
+          "sha256": "a260055979e3d8d28c169f6e837aae2885488d77929e2eac78a6b83ad9440cab",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "protection": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/hair/H12-protection.png",
+            "sha256": "73b2e2fc6e135318b4a6e17151789b83ec58d244879d8cb0abdbda4c23ca2aed",
+            "size": [
+              512,
+              512
+            ]
+          },
+          "recolor": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/hair/H12-recolor.png",
+            "sha256": "99e345a551fcbc9494383622bb8d052a5bdd1e0bb0428f45d183926b546b9946",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "H13": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/hair/H13-layer.png",
+          "sha256": "4b047d1bcb25191a1b14af215348e89424f5dc5de8a57cc474267f3002d3df1a",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "protection": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/hair/H13-protection.png",
+            "sha256": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6",
+            "size": [
+              512,
+              512
+            ]
+          },
+          "recolor": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/hair/H13-recolor.png",
+            "sha256": "39ad3cbe54e425b588ac5d9994149278253b8b2f5eedca96cf7ad4d39b66ba33",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "H14": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/hair/H14-layer.png",
+          "sha256": "ae525bdef9b912756e4866243e9e82787b48cfd7cec5865299814a634b9efd23",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "protection": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/hair/H14-protection.png",
+            "sha256": "2470888141b0591c998702f6e733c8daf1e129ee816c3e0414ba203166916e38",
+            "size": [
+              512,
+              512
+            ]
+          },
+          "recolor": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/hair/H14-recolor.png",
+            "sha256": "d2e370232bed13e86f25f364f62cd32bfd644284ebd52cd148778105225da04f",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "H15": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/hair/H15-layer.png",
+          "sha256": "23e45066e47e41fcbeb933178feb9d9ae1ff29fd777f360e25cc7e7584f76cf0",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "protection": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/hair/H15-protection.png",
+            "sha256": "4af81b34382a385f0ededd48f2af810b6f2ee92da2d65a5286a02489333eb519",
+            "size": [
+              512,
+              512
+            ]
+          },
+          "recolor": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/hair/H15-recolor.png",
+            "sha256": "d6906d232ab00ecfac6ed84212ffb1de7c26f01f01f4c21e751e9b2c1ee7a1cf",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "H16": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/hair/H16-layer.png",
+          "sha256": "99832a0a05a0934db08328406f1c3d23ee3faf16e2dd19d9fa53ee038a56fdf8",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "protection": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/hair/H16-protection.png",
+            "sha256": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6",
+            "size": [
+              512,
+              512
+            ]
+          },
+          "recolor": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/hair/H16-recolor.png",
+            "sha256": "64e399148aa5ee6a6b38c95b8f593b3841edda3d9471f14a913a03c12001473e",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "H17": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/hair/H17-layer.png",
+          "sha256": "280db7a2cf530d19b6ee6e044a0f3563a2864e8bad918e374f5270153dd6dba1",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "protection": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/hair/H17-protection.png",
+            "sha256": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6",
+            "size": [
+              512,
+              512
+            ]
+          },
+          "recolor": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/hair/H17-recolor.png",
+            "sha256": "0154ec314dc0c952c0c42830b9a8acbb36fb6669f0f629ae5748a67d5f6d39cd",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "H18": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/hair/H18-layer.png",
+          "sha256": "0b786f173d17db4dffc1067b9bfba06ddc787ae2f4bb8370c7fdcde65600ed61",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "protection": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/hair/H18-protection.png",
+            "sha256": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6",
+            "size": [
+              512,
+              512
+            ]
+          },
+          "recolor": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/hair/H18-recolor.png",
+            "sha256": "2e19960aa993c0962d3fa579b573d4f7b3ebe2f74f79e8503bc9f5840ec02bcc",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "H19": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/hair/H19-layer.png",
+          "sha256": "6a30f299807df637a0e2bff47c019a3eb74cded4a8a151a466cf8e755d8bd191",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "protection": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/hair/H19-protection.png",
+            "sha256": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6",
+            "size": [
+              512,
+              512
+            ]
+          },
+          "recolor": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/hair/H19-recolor.png",
+            "sha256": "bbecb11ccf85cbe561b0c5a17870e79a8feba6c8b606cfe9bdeb5225d669997d",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "H22": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/hair/H22-layer.png",
+          "sha256": "07bd56047589dbba22c03df4acec7c83e9b752a9e94df41eb1f3075cb8d1dd04",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "protection": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/hair/H22-protection.png",
+            "sha256": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6",
+            "size": [
+              512,
+              512
+            ]
+          },
+          "recolor": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/hair/H22-recolor.png",
+            "sha256": "551ba62b450adca5a0f74e858b9bd583dcdc60a266daec8e0def2987a60da27e",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      }
+    },
+    "mouths": {
+      "B01": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/mouths/B01-layer.png",
+          "sha256": "e4bacd47aa313ae90ec14c5aafce80a32533983cb1e24db66fc31552cd2a4d43",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "essential": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/mouths/B01-essential.png",
+            "sha256": "5c07968b6a419d048d7d9bbe20b238ab4d7f030f8bf8162c3751889be9536ae1",
+            "size": [
+              512,
+              512
+            ]
+          },
+          "opening": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/mouths/B01-opening.png",
+            "sha256": "a3d35ceb134683c649e2de3ab44d22b6e2ee40767dae6564cf102d92d312652f",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "B02": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/mouths/B02-layer.png",
+          "sha256": "dc3ef1e2ff761b66e8d99f500eb01c0992cff03d718dca1f40d5fbf65883ee0e",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "essential": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/mouths/B02-essential.png",
+            "sha256": "4a208b39f7e4d47f6bf78463cf5ec1c7ba37661114b990be33378a49596c5172",
+            "size": [
+              512,
+              512
+            ]
+          },
+          "opening": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/mouths/B02-opening.png",
+            "sha256": "5f078bf81e83e702c0eeacbefbcd10dd1cbd8ae1812512c6818bcbb13fd0a47d",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "B03": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/mouths/B03-layer.png",
+          "sha256": "44834ca602402f29ad245a168f1bb63b9ab98d64c080a8dee7d0d8acd97a826e",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "essential": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/mouths/B03-essential.png",
+            "sha256": "eee2c8fbe98c4af4f3a813e6303f2a397db266e5a3fa16558412177c491ab852",
+            "size": [
+              512,
+              512
+            ]
+          },
+          "opening": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/mouths/B03-opening.png",
+            "sha256": "7a6f5d9873154513fca616e5e4d053ca888b20abe4261606cf6b3e461299e6fc",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "B04": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/mouths/B04-layer.png",
+          "sha256": "b8be3ac186f4f87d840a77a106bfd8a0140279da2c7459a91c827e1b70e371d8",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "essential": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/mouths/B04-essential.png",
+            "sha256": "28858d6521c0b7ccd324bbd4d7b400a390bde0c0c7fddd331590b04ce4f8069b",
+            "size": [
+              512,
+              512
+            ]
+          },
+          "opening": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/mouths/B04-opening.png",
+            "sha256": "c06515467c6d059502e0b470decf82a1f1f6c4e2750092f4a8544c39172d5c01",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "B05": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/mouths/B05-layer.png",
+          "sha256": "71ad31ee3b2f37583f6af7bcd17b91ce00e59398c6b37d2840f7aa87c135ed51",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "essential": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/mouths/B05-essential.png",
+            "sha256": "d3eebcf40a4ca81a9abd97ac791ca39d3d12600709a78d26c6ec80f51278e067",
+            "size": [
+              512,
+              512
+            ]
+          },
+          "opening": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/mouths/B05-opening.png",
+            "sha256": "a9e5992d7de375a4a6263094ec924a6976bd8de0c5073ee6452c13df67201899",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "B06": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/mouths/B06-layer.png",
+          "sha256": "4b5abf67472095f883fb94f28dd0fafa7e63654bcdf1bfb49a7970d2a5794bb7",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "essential": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/mouths/B06-essential.png",
+            "sha256": "67624fe18cfbef308a2a30294c0f64d65e03eaa08534acc37c578ea45cc7f896",
+            "size": [
+              512,
+              512
+            ]
+          },
+          "opening": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/mouths/B06-opening.png",
+            "sha256": "33dfffc245370189fd3345f8e35ac051255df0bc63816f559c63b2f24c525ce4",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "B07": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/mouths/B07-layer.png",
+          "sha256": "d787112c42b249d9ee94e9ca7b63b02f7f706f66a080b6d784fa6505fa037950",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "essential": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/mouths/B07-essential.png",
+            "sha256": "0682ff51287052c5fc2db84d59c1ae2c93b004be557e263c80005c7a39511b37",
+            "size": [
+              512,
+              512
+            ]
+          },
+          "opening": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/mouths/B07-opening.png",
+            "sha256": "9309611ec839f2d33a37385002d593bf9ef3d38dae2d02b43a9e14a08d8a63b8",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "B08": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/mouths/B08-layer.png",
+          "sha256": "19a94da899e1f7185f0a360f7bec230204ba62f2b9eb99de4aecb89b84d5ba67",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "essential": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/mouths/B08-essential.png",
+            "sha256": "24b6701e4053b4ef988bc9406ad57dc699257bdfb928d27a47d6a9ac13762788",
+            "size": [
+              512,
+              512
+            ]
+          },
+          "opening": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/mouths/B08-opening.png",
+            "sha256": "de64bf9d58b17996cf7a5c64286d17770010d3c03c865dc526f4c2bbda68e2ab",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "B09": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/mouths/B09-layer.png",
+          "sha256": "c7a165f6f4317a02bec35d3236bb261b6798c68ff64af33a3a5fba26c8aefaab",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {
+          "essential": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/mouths/B09-essential.png",
+            "sha256": "462836c754ff3513cc36f49e023f4bb597f96aabfa82e70e3aaf5e6b796abc41",
+            "size": [
+              512,
+              512
+            ]
+          },
+          "opening": {
+            "mode": "L",
+            "path": "assets/portraits/species/elf/male/masks/mouths/B09-opening.png",
+            "sha256": "14cfde2285219c21e3f13499d6704088b11f6e91dae38b23cda1ccf98d3a4a73",
+            "size": [
+              512,
+              512
+            ]
+          }
+        }
+      }
+    },
+    "noses": {
+      "N01": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/noses/N01-layer.png",
+          "sha256": "f4735112703ac08bb4626684eac1959e066cc6ea6fba81fb9dd48e8bac6a6e28",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {}
+      },
+      "N02": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/noses/N02-layer.png",
+          "sha256": "10096028bc3d93f023ef567eb709342485ad07b97beeffb6b3429afd638997dd",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {}
+      },
+      "N03": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/noses/N03-layer.png",
+          "sha256": "142f7df5f3fead6bc5c00b5d53c5bc4dd8d469f9ca13c2d5b448d16d3f5b100a",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {}
+      },
+      "N04": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/noses/N04-layer.png",
+          "sha256": "d55d748265f7a5d83e14d6b4c9ee13ad2203528432cbdb3d939bcaeff2808111",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {}
+      },
+      "N05": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/noses/N05-layer.png",
+          "sha256": "fc00a81ccf9ca4396e9c3fde5a29a621a263f051f614d876e0082c1ce5c38b4a",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {}
+      },
+      "N06": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/noses/N06-layer.png",
+          "sha256": "23ff929eaa9b9c6b8f955fb4998e5896de3b6cf9f6a24aeaede3857825cdfd51",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {}
+      },
+      "N07": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/noses/N07-layer.png",
+          "sha256": "90d4e088ff9df2bf132736896f5afe63110ad727d4d1804f855c82e9516a04dd",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {}
+      },
+      "N08": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/noses/N08-layer.png",
+          "sha256": "f1e85563f8cd898690bcaedeacecdc4fa75d7ba3664c379708d08d479ea3b8dc",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {}
+      },
+      "N09": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/noses/N09-layer.png",
+          "sha256": "6ee4cbd83ff92c0390ed7cfa1b817d1ebb5daa8963550ddfa6e289a372cbb21b",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {}
+      },
+      "N10": {
+        "layer": {
+          "mode": "RGBA",
+          "path": "assets/portraits/species/elf/male/parts/noses/N10-layer.png",
+          "sha256": "182d4cb75edcebe023119b3384895e18eb9cce77d8296f599d3ab2a5c8aac3a2",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "masks": {}
+      }
+    }
+  },
+  "earPolicy": "original hair without clipping",
+  "gender": "male",
+  "normalization": "RGB to RGBA then resize-square-lanczos",
+  "schemaVersion": 2,
+  "skin": "original",
+  "sourceRun": 47549301318,
+  "speciesId": "elf",
+  "status": "candidate"
+}

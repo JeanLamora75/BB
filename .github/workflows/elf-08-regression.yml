@@ -1,0 +1,37 @@
+name: ELF-08 V2 non-regression
+on:
+  push:
+    branches: ['qual/elf-08']
+    paths: ['.github/workflows/elf-08-regression.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt
+      - name: Verify unchanged original resources and existing V2 code
+        run: |
+          git diff --exit-code 97ea1ee5645e5dee9815a25edacd9b9a8bafb68c HEAD -- assets
+          python - <<'PY'
+          import subprocess
+          paths=subprocess.check_output(['git','diff','--name-only','97ea1ee5645e5dee9815a25edacd9b9a8bafb68c','HEAD'],text=True).splitlines()
+          assert set(paths)<={'scripts/portraits/v2/elf_male.py','scripts/portraits/v2/catalogues/elf-male-face-v1.json','.github/workflows/elf-08.yml','.github/workflows/elf-08-regression.yml'}
+          PY
+      - name: Official V2 regression suite
+        run: python -m unittest discover -s scripts/portraits/v2/tests -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Portrait Lab JavaScript syntax
+        run: |
+          python -c "from pathlib import Path; s=Path('tools/portrait-lab/index.html').read_text(); Path('/tmp/lab.js').write_text(s.split('<script>')[1].split('</script>')[0])"
+          node --check /tmp/lab.js
