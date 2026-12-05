@@ -1,0 +1,116 @@
+name: ELF-07B.6 hair compatibility witnesses
+on:
+  push:
+    branches: ['qual/elf-07b6']
+    paths: ['.github/workflows/elf-07b6.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt
+      - name: Compose 940 real hair-face pairs
+        run: |
+          python - <<'PY'
+          import hashlib,json,csv,subprocess
+          from pathlib import Path
+          from PIL import Image,ImageChops,ImageDraw
+          from scripts.portraits.v2.compositor import compose
+          root=Path('assets/portraits/species/elf/male')
+          out=Path('elf-07b6-results');out.mkdir()
+          (out/'renders').mkdir();(out/'sheets').mkdir()
+          sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          before={str(p):sha(p) for p in sorted(root.rglob('*.png'))}
+          assert len(before)==154
+          tree=subprocess.check_output(['git','rev-parse','HEAD:assets/portraits/species/elf/male'],text=True).strip()
+          assert tree=='732357d350fc6381457081e688f678e762dfa9eb'
+          base=Image.open(root/'base/elf-male-base-original.png').convert('RGBA').resize((512,512),Image.Resampling.LANCZOS)
+          groups={'eyes':[f'E{i:02}' for i in range(1,15)],'eyebrows':[f'S{i:02}' for i in range(1,15)],'noses':[f'N{i:02}' for i in range(1,11)],'mouths':[f'B{i:02}' for i in range(1,10)]}
+          hairs=[f'H{i:02}' for i in list(range(1,20))+[22]]
+          fixed={'eyes':'E01','eyebrows':'S01','noses':'N01','mouths':'B01'}
+          def load(group,ident):
+              im=Image.open(root/'parts'/group/(ident+'-layer.png'));im.load()
+              assert im.mode=='RGBA' and im.size==(512,512)
+              return im
+          def binary(m):return m.point([0]+[255]*255)
+          def count(m):return m.histogram()[255]
+          def delta(a,b):
+              m=Image.new('L',a.size)
+              for ch in ImageChops.difference(a,b).split():m=ImageChops.lighter(m,ch)
+              return binary(m)
+          def overlay(b,layers):
+              support=Image.new('L',b.size)
+              for layer in layers:support=ImageChops.lighter(support,layer.getchannel('A'))
+              return compose(b,layers,support,'standard-overlay')[1]
+          def readmask(group,ident,suffix):
+              m=Image.open(root/'masks'/group/(ident+'-'+suffix+'.png'));m.load()
+              assert m.mode=='L' and m.size==(512,512)
+              return binary(m)
+          layers={(g,i):load(g,i) for g,ids in groups.items() for i in ids}
+          hair_layers={i:load('hair',i) for i in hairs}
+          rows=[];failures=[];sheet_files=[]
+          for group,ids in groups.items():
+              for ident in ids:
+                  selection=dict(fixed,**{group:ident})
+                  face=overlay(base,[layers[g,i] for g,i in selection.items()])
+                  without=overlay(base,[layers[g,i] for g,i in selection.items() if g!=group])
+                  visible=delta(face,without)
+                  support=binary(layers[group,ident].getchannel('A'))
+                  if group=='eyes':semantic=readmask(group,ident,'iris');semantic_name='iris'
+                  elif group=='mouths':semantic=readmask(group,ident,'essential');semantic_name='mouth_essential'
+                  else:semantic=support;semantic_name='layer_alpha_proxy'
+                  semantic_visible=ImageChops.multiply(semantic,visible)
+                  witness=out/'renders'/f'witness-{ident}.png';face.save(witness)
+                  sheet=Image.new('RGB',(5*256,5*282),'#eeeae6');draw=ImageDraw.Draw(sheet)
+                  def tile(im,index,label):
+                      x,y=index%5*256,index//5*282
+                      preview=Image.new('RGBA',im.size,'#eeeae6');preview.alpha_composite(im)
+                      sheet.paste(preview.convert('RGB').resize((256,256),Image.Resampling.LANCZOS),(x,y))
+                      draw.text((x+4,y+258),label,fill='black')
+                  tile(face,0,ident+' / sans cheveux')
+                  for n,h in enumerate(hairs,1):
+                      hair=hair_layers[h];ha=hair.getchannel('A');hs=binary(ha)
+                      result=overlay(face,[hair])
+                      changed=delta(face,result)
+                      outside=count(ImageChops.multiply(changed,ImageChops.invert(hs)))
+                      overlap=count(ImageChops.multiply(support,hs))
+                      visible_overlap=count(ImageChops.multiply(visible,changed))
+                      semantic_overlap=count(ImageChops.multiply(semantic_visible,changed))
+                      strong=count(ImageChops.multiply(semantic_visible,ha.point([0]*128+[255]*128)))
+                      opaque=count(ImageChops.multiply(semantic_visible,ha.point([0]*255+[255])))
+                      denom=count(semantic_visible)
+                      pct=round(100*semantic_overlap/denom,3) if denom else None
+                      flag='REVIEW' if semantic_overlap or not denom else 'CLEAR_PROXY'
+                      path=out/'renders'/f'{ident}-{h}.png';result.save(path)
+                      row=dict(group=group,face=ident,hair=h,selection=selection,semantic=semantic_name,semantic_visible_pixels=denom,alpha_overlap_pixels=overlap,visible_feature_changed_pixels=visible_overlap,semantic_changed_pixels=semantic_overlap,semantic_changed_percent=pct,semantic_alpha128_overlap=strong,semantic_alpha255_overlap=opaque,outside_hair_changed=outside,review=flag,file=str(path.relative_to(out)),sha256=sha(path))
+                      if outside:failures.append(row)
+                      rows.append(row)
+                      tile(result,n,h+' / '+flag+' / '+(str(pct)+'%' if pct is not None else 'n/a'))
+                  p=out/'sheets'/f'{ident}-all-hair.png';sheet.save(p);sheet_files.append(str(p.relative_to(out)))
+          assert len(rows)==940 and len({(r['face'],r['hair']) for r in rows})==940
+          assert before=={str(p):sha(p) for p in sorted(root.rglob('*.png'))}
+          totals={g:{'pairs':sum(r['group']==g for r in rows),'review':sum(r['group']==g and r['review']=='REVIEW' for r in rows)} for g in groups}
+          per_hair={h:{'review':sum(r['hair']==h and r['review']=='REVIEW' for r in rows),'max_semantic_changed_percent':max((r['semantic_changed_percent'] or 0) for r in rows if r['hair']==h)} for h in hairs}
+          files={str(p.relative_to(out)):sha(p) for p in sorted(out.rglob('*.png'))}
+          report=dict(commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),assets_tree=tree,scope='exploratory pairwise V2 composition; fixed other features; not exhaustive combinations or artistic verdict',skin='original',ear_policy='original hairstyles, no extra clipping',order=list(fixed)+['hair'],fixed=fixed,originals_unchanged=True,original_sha256=before,total=len(rows),witnesses=47,sheets=len(sheet_files),groups=totals,per_hair=per_hair,failures=failures,records=rows,files=files)
+          (out/'audit.json').write_text(json.dumps(report,indent=2)+'\n')
+          with (out/'matrix.csv').open('w',newline='') as f:
+              fields=[k for k in rows[0] if k!='selection'];w=csv.DictWriter(f,fieldnames=fields,extrasaction='ignore');w.writeheader();w.writerows(rows)
+          print(json.dumps({k:v for k,v in report.items() if k not in ('records','files','original_sha256','failures')},indent=2),flush=True)
+          print('Structural failures:',len(failures),flush=True)
+          if failures:raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: elf-07b6-hair-compatibility
+          path: elf-07b6-results/
+          if-no-files-found: error
