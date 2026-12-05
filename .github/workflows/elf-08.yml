@@ -5,14 +5,14 @@ on:
     paths: ['.github/workflows/elf-08.yml']
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   prepare:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false
+          persist-credentials: true
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -87,3 +87,52 @@ jobs:
         with:
           name: elf-08-candidate-inventory
           path: elf-08-candidate/
+      - name: Build and publish exact candidate catalogue on dedicated branch
+        if: github.ref == 'refs/heads/qual/elf-08'
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from scripts.portraits.v2.elf_male import build,CAT
+          p=Path('elf-08-candidate')
+          cat=build(json.loads((p/'inventory.json').read_text()),json.loads((p/'compatibility.json').read_text()))
+          Path(CAT).write_text(json.dumps(cat,indent=2,sort_keys=True)+'\n')
+          PY
+          git add scripts/portraits/v2/catalogues/elf-male-face-v1.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'data: pin elf candidate catalogue and 179 approved pairwise rules'
+          git push origin HEAD:refs/heads/qual/elf-08
+      - name: Exercise committed catalogue and combined rules
+        run: |
+          python - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          from scripts.portraits.v2.elf_male import CAT,render,IDS
+          from scripts.portraits.v2.resolver import _json_blob
+          commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+          cat=_json_blob('.',commit,CAT)
+          out=Path('elf-08-runtime');out.mkdir()
+          used=set()
+          for e in IDS['eyes']:
+              for s in IDS['eyebrows']:
+                  for n in IDS['noses']:
+                      # All 1960 eye/brow/nose combinations, with a fixed mouth and hair.
+                      selection=dict(eyes=e,eyebrows=s,noses=n,mouths='B01',hair='H01')
+                      im=render('.',commit,cat,selection)
+                      assert im.mode=='RGBA' and im.size==(512,512)
+                      used.update(k for k in (e+'_'+s,e+'_'+n) if k in cat['compatibility'])
+                      if s=='S01' and n=='N01':im.save(out/(e+'.png'))
+          assert used==set(cat['compatibility'])
+          for g in ('mouths','hair'):
+              for i in IDS[g]:
+                  selection=dict(eyes='E01',eyebrows='S01',noses='N01',mouths='B01',hair='H01')
+                  selection[g]=i
+                  render('.',commit,cat,selection).save(out/(i+'.png'))
+          selection=dict(eyes='E06',eyebrows='S03',noses='N01',mouths='B09',hair='H19')
+          render('.',commit,cat,selection,{'eyes':[80,130,220],'eyebrows':[[20,10,5],[120,70,30],[240,180,90]],'hair':[[20,10,5],[120,70,30],[240,180,90]]}).save(out/'chromatic-smoke.png')
+          (out/'report.json').write_text(json.dumps({'commit':commit,'combined_cases':1960,'rules_exercised':len(used),'status':'candidate smoke tests; not homologation'},indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: elf-08-runtime
+          path: elf-08-runtime/
