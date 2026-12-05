@@ -205,7 +205,7 @@ def main(argv=None):
         if args.command == 'produce-elf':
             from .elf_male import CAT, render
             from .resolver import _json_blob, _git
-            if not re.fullmatch(r'[a-f0-9]{40}', args.commit) or _git(args.root,args.commit+'^{commit}').decode().strip()!=args.commit:
+            if not re.fullmatch(r'[a-f0-9]{40}', args.commit) or _git(args.root,'rev-parse',args.commit+'^{commit}').decode().strip()!=args.commit:
                 raise ValueError('Exact commit required')
             cat = _json_blob(args.root,args.commit,CAT)
             image = render(args.root,args.commit,cat,json.loads(args.selection),json.loads(args.colors))
