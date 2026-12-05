@@ -1,0 +1,142 @@
+name: ELF-07F facial compatibility
+on:
+  push:
+    branches: ['qual/elf-07f']
+    paths: ['.github/workflows/elf-07f.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt
+      - name: Produce and compare 672 V2 Pillow witnesses
+        run: |
+          python - <<'PY'
+          import hashlib,json,csv,subprocess
+          from pathlib import Path
+          from PIL import Image,ImageChops,ImageDraw
+          from scripts.portraits.v2.compositor import compose
+          root=Path('assets/portraits/species/elf/male')
+          history=Path('_bmad-output/test-artifacts/portraits/elf-male/recovery/reference/elf_ELF07D/policies.json')
+          policies=json.loads(history.read_text())
+          out=Path('elf-07f-results');out.mkdir()
+          (out/'renders').mkdir();(out/'sheets').mkdir()
+          sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          before={str(p):sha(p) for p in sorted(root.rglob('*.png'))}
+          assert len(before)==154
+          tree=subprocess.check_output(['git','rev-parse','HEAD:assets/portraits/species/elf/male'],text=True).strip()
+          assert tree=='732357d350fc6381457081e688f678e762dfa9eb'
+          base=Image.open(root/'base/elf-male-base-original.png').convert('RGBA').resize((512,512),Image.Resampling.LANCZOS)
+          eyes=[f'E{i:02}' for i in range(1,15)]
+          brows=[f'S{i:02}' for i in range(1,15)]
+          noses=[f'N{i:02}' for i in range(1,11)]
+          assert set(policies)=={e+'_'+x for e in eyes for x in brows+noses}
+          def load(group,ident):
+              im=Image.open(root/'parts'/group/(ident+'-layer.png'));im.load()
+              assert im.mode=='RGBA' and im.size==(512,512)
+              return im
+          def binary(m):return m.point([0]+[255]*255)
+          def count(m):return m.histogram()[255]
+          def delta(a,b):
+              m=Image.new('L',a.size)
+              for ch in ImageChops.difference(a,b).split():m=ImageChops.lighter(m,ch)
+              return binary(m)
+          def overlay(b,layers):
+              support=Image.new('L',b.size)
+              for layer in layers:support=ImageChops.lighter(support,layer.getchannel('A'))
+              return compose(b,layers,support,'standard-overlay')[1]
+          def masked_delta(a,b,m):return count(ImageChops.multiply(delta(a,b),m))
+          def translate_half(layer,side,dy):
+              # Historical B.7D split at x=256; no wraparound, scaling, or source modification.
+              assert isinstance(dy,int) and -5<=dy<=0
+              x0=0 if side==0 else 256
+              half=layer.crop((x0,0,x0+256,512))
+              result=Image.new('RGBA',(512,512))
+              result.paste(half,(x0,dy))
+              assert sum(half.getchannel('A').histogram()[1:])==sum(result.getchannel('A').histogram()[1:]),'translation clipped alpha'
+              return result
+          rows=[]; candidates={}; render_hashes={}; structural=[]
+          for e in eyes:
+              eye=load('eyes',e)
+              iris=Image.open(root/'masks/eyes'/(e+'-iris.png'));iris.load()
+              assert iris.mode=='L' and iris.size==(512,512)
+              iris=binary(iris)
+              protected=ImageChops.lighter(iris,eye.getchannel('A').point([0]*255+[255]))
+              witness=overlay(base,[eye])
+              for group,ids in [('eyebrows',brows),('noses',noses)]:
+                  board=Image.new('RGB',(4*512,((len(ids)+1)//2)*538),'#eeeae6');draw=ImageDraw.Draw(board)
+                  for j,ident in enumerate(ids):
+                      key=e+'_'+ident;policy=policies[key];layer=load(group,ident)
+                      original=overlay(base,[eye,layer])
+                      if group=='eyebrows':
+                          dl=policy['dy_image_left'];dr=policy['dy_image_right']
+                          adjusted=Image.alpha_composite(translate_half(layer,0,dl),translate_half(layer,1,dr))
+                          candidate=overlay(base,[eye,adjusted])
+                          rule={'dy_image_left':dl,'dy_image_right':dr}
+                          # Check visible shift of the chromatic support with the same rigid split.
+                          color_mask=Image.open(root/'masks/eyebrows'/(ident+'-recolor.png'));color_mask.load()
+                          assert color_mask.mode=='L' and color_mask.size==(512,512)
+                          shifted=Image.new('L',(512,512))
+                          for side,dy in [(0,dl),(1,dr)]:
+                              x=side*256;shifted.paste(color_mask.crop((x,0,x+256,512)),(x,dy))
+                          chromatic_ok=not ImageChops.subtract(shifted,adjusted.getchannel('A')).getbbox() and shifted.histogram()==color_mask.histogram()
+                          if not chromatic_ok:structural.append({'pair':key,'error':'shifted recolor mask invalid'})
+                      else:
+                          # Always compare both orders, even if the historical rule retained E,N.
+                          candidate=overlay(base,[layer,eye])
+                          adjusted=layer
+                          rule={'historical_order':policy['order'],'compared_order':'N,E'}
+                          chromatic_ok=True
+                      orig_iris=masked_delta(witness,original,iris)
+                      cand_iris=masked_delta(witness,candidate,iris)
+                      orig_protected=masked_delta(witness,original,protected)
+                      cand_protected=masked_delta(witness,candidate,protected)
+                      affected=delta(original,candidate)
+                      support=ImageChops.lighter(binary(layer.getchannel('A')),binary(adjusted.getchannel('A')))
+                      outside=count(ImageChops.multiply(affected,ImageChops.invert(support)))
+                      if outside:structural.append({'pair':key,'error':'change outside component support','pixels':outside})
+                      feature_ref=overlay(base,[layer])
+                      feature_visible=delta(base,feature_ref)
+                      feature_loss_before=masked_delta(feature_ref,original,feature_visible)
+                      feature_loss_after=masked_delta(feature_ref,candidate,feature_visible)
+                      if original.tobytes()==candidate.tobytes():decision='UNCHANGED'
+                      elif cand_iris<=orig_iris and cand_protected<orig_protected:decision='IMPROVES_EYE_PROTECTION_REVIEW'
+                      elif cand_iris>orig_iris or cand_protected>orig_protected:decision='REGRESSION_REVIEW'
+                      else:decision='EQUIVALENT_EYE_METRICS_REVIEW'
+                      row=dict(pair=key,group=group,eye=e,component=ident,rule=rule,iris_before=orig_iris,iris_after=cand_iris,protected_before=orig_protected,protected_after=cand_protected,component_difference_before=feature_loss_before,component_difference_after=feature_loss_after,changed_pixels=count(affected),outside_support_changed=outside,chromatic_mask_preserved=chromatic_ok,decision=decision)
+                      rows.append(row);candidates[key]=row
+                      for i,(label,im) in enumerate([('original',original),('candidate',candidate)]):
+                          p=out/'renders'/f'{key}-{label}.png';im.save(p)
+                          render_hashes[str(p.relative_to(out))]=sha(p)
+                          x=(j%2*2+i)*512;y=j//2*538
+                          preview=Image.new('RGBA',im.size,'#eeeae6');preview.alpha_composite(im)
+                          board.paste(preview.convert('RGB'),(x,y+26))
+                          draw.text((x+5,y+5),key+' '+label+' iris='+str(orig_iris if i==0 else cand_iris),fill='black')
+                  board.save(out/'sheets'/f'{e}-{group}.png')
+          assert len(rows)==336 and len(render_hashes)==672
+          assert before=={str(p):sha(p) for p in sorted(root.rglob('*.png'))}
+          counts={}
+          for group in ('eyebrows','noses'):
+              part=[r for r in rows if r['group']==group]
+              counts[group]={'pairs':len(part),'decisions':{d:sum(r['decision']==d for r in part) for d in sorted({r['decision'] for r in part})},'iris_before':sum(r['iris_before'] for r in part),'iris_after':sum(r['iris_after'] for r in part),'protected_before':sum(r['protected_before'] for r in part),'protected_after':sum(r['protected_after'] for r in part)}
+          report=dict(commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),assets_tree=tree,history_sha256=sha(history),scope='exploratory pairwise V2 compositor; historical eyebrow shifts applied to current unadapted layers, not reproduction of historical pre-adaptation; no final artistic decisions',skin='original',ear_policy='no clipping',originals_unchanged=True,original_sha256=before,pairs=len(rows),renders=len(render_hashes),counts=counts,structural_failures=structural,records=rows,files={str(p.relative_to(out)):sha(p) for p in sorted(out.rglob('*.png'))})
+          (out/'audit.json').write_text(json.dumps(report,indent=2)+'\n')
+          with (out/'matrix.csv').open('w',newline='') as f:
+              fields=[k for k in rows[0] if k!='rule'];w=csv.DictWriter(f,fieldnames=fields,extrasaction='ignore');w.writeheader();w.writerows(rows)
+          print(json.dumps({k:v for k,v in report.items() if k not in ('records','files','original_sha256')},indent=2),flush=True)
+          if structural:raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: elf-07f-facial-compatibility
+          path: elf-07f-results/
+          if-no-files-found: error
