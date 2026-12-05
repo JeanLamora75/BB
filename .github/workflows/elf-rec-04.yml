@@ -1,0 +1,129 @@
+name: ELF-REC-04 transparency qualification
+on:
+  push:
+    branches: ['qual/elf-rec-04']
+    paths: ['.github/workflows/elf-rec-04.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  alpha:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt
+      - name: Audit 33 reconstructed resources and their associated masks
+        run: |
+          python - <<'PY'
+          import hashlib,json,subprocess
+          from pathlib import Path
+          from PIL import Image,ImageChops,ImageDraw,ImageFilter
+          from scripts.portraits.v2.compositor import compose
+          from scripts.portraits.v2.elf_male import CAT
+          root=Path('assets/portraits/species/elf/male')
+          out=Path('elf-rec-04-results');out.mkdir()
+          sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          before={str(p):sha(p) for p in root.rglob('*.png')}
+          assert len(before)==154
+          assert subprocess.check_output(['git','rev-parse','HEAD:assets/portraits/species/elf/male'],text=True).strip()=='732357d350fc6381457081e688f678e762dfa9eb'
+          cat=json.loads(Path(CAT).read_text())
+          references=[cat['base']]+[r for g in cat['components'].values() for c in g.values() for r in [c['layer'],*c['masks'].values()]]
+          assert {r['path']:r['sha256'] for r in references}==before
+          history=json.loads(Path('_bmad-output/test-artifacts/portraits/elf-male/recovery/stage4-report.json').read_text())
+          groups={'E':'eyes','S':'eyebrows','N':'noses','B':'mouths'}
+          changed={}
+          for key,expected in history['remaining'].items():
+              folder,name=key.split('/');stem=Path(name).stem
+              g=groups[stem[0]]
+              p=root/('parts' if folder=='calques' else 'masks')/g/(stem+'-layer.png' if folder=='calques' else stem.replace('_','-')+'.png')
+              if sha(p)!=expected:changed[str(p)]=expected
+          layers=[p for p in changed if '/parts/' in p];masks=[p for p in changed if '/masks/' in p]
+          assert len(changed)==33 and len(layers)==22 and len(masks)==11
+          def load(ref):
+              p=Path(ref['path'])
+              with Image.open(p) as im:
+                  assert im.format=='PNG' and im.mode==ref['mode'] and list(im.size)==ref['size']
+                  return im.copy()
+          def binary(im):return im.point([0]+[255]*255)
+          def pixels(im):return binary(im).histogram()[255]
+          def stats(im):
+              h=im.histogram()
+              return dict(bbox=im.getbbox(),zero=h[0],partial=sum(h[1:255]),opaque=h[255])
+          base=load(cat['base']).convert('RGBA').resize((512,512),Image.Resampling.LANCZOS)
+          fixed={'eyes':'E01','eyebrows':'S01','noses':'N01','mouths':'B01','hair':'H01'}
+          rows=[];alerts=[];failures=[];previews=[]
+          for group,components in cat['components'].items():
+              for ident,c in components.items():
+                  if c['layer']['path'] not in changed:continue
+                  im=load(c['layer']);a=im.getchannel('A');support=binary(a)
+                  st=stats(a);bbox=a.getbbox()
+                  row=dict(id=ident,group=group,path=c['layer']['path'],historical_sha256=changed[c['layer']['path']],sha256=c['layer']['sha256'],alpha=st,mask_checks=[])
+                  if not bbox or not st['zero'] or not (st['opaque']+st['partial']):failures.append(dict(id=ident,reason='invalid alpha support'))
+                  border=Image.new('L',(512,512),255);ImageDraw.Draw(border).rectangle((1,1,510,510),fill=0)
+                  row['canvas_border_alpha_pixels']=pixels(ImageChops.multiply(support,border))
+                  if row['canvas_border_alpha_pixels']:alerts.append(dict(id=ident,reason='alpha touches canvas border'))
+                  rgb=im.convert('RGB')
+                  hidden=ImageChops.multiply(ImageChops.lighter(ImageChops.lighter(*rgb.split()[:2]),rgb.split()[2]),ImageChops.invert(support))
+                  row['hidden_rgb_pixels']=pixels(hidden)
+                  # Diagnostic only: weak-alpha contour and possible isolated pixels.
+                  low=a.point([0]+[255]*31+[0]*224)
+                  row['weak_alpha_pixels']=pixels(low)
+                  strong=a.point([0]*32+[255]*224)
+                  row['weak_alpha_far_from_strong']=pixels(ImageChops.multiply(low,ImageChops.invert(strong.filter(ImageFilter.MaxFilter(5)))))
+                  if row['weak_alpha_far_from_strong']:alerts.append(dict(id=ident,reason='weak alpha away from stronger support',pixels=row['weak_alpha_far_from_strong']))
+                  for name,ref in c['masks'].items():
+                      m=load(ref)
+                      outside=pixels(ImageChops.multiply(binary(m),ImageChops.invert(support)))
+                      excess=pixels(ImageChops.subtract(m,a))
+                      mr=dict(name=name,path=ref['path'],reconstructed=ref['path'] in changed,stats=stats(m),outside_alpha=outside,exceeds_alpha=excess)
+                      row['mask_checks'].append(mr)
+                      if not m.getbbox() and name!='opening':failures.append(dict(id=ident,mask=name,reason='empty required mask'))
+                      if outside or excess:alerts.append(dict(id=ident,mask=name,reason='semantic mask extends beyond alpha or exceeds opacity',outside=outside,excess=excess))
+                  if group=='mouths':
+                      essential=load(c['masks']['essential']);opening=load(c['masks']['opening'])
+                      outside=pixels(ImageChops.multiply(binary(opening),ImageChops.invert(binary(essential))))
+                      row['opening_outside_essential']=outside
+                      if outside:alerts.append(dict(id=ident,reason='opening outside essential',pixels=outside))
+                  witness,candidate=compose(base,[im],support,'standard-overlay')
+                  d=ImageChops.difference(witness,candidate)
+                  assert not any(ImageChops.multiply(ch,ImageChops.invert(support)).getbbox() for ch in d.split())
+                  assert any(ch.getbbox() for ch in d.split())
+                  row['outside_support_unchanged']=True
+                  # Three contrasting backgrounds, alpha and actual V2 assembly.
+                  from scripts.portraits.v2.elf_male import render
+                  commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+                  selection=dict(fixed,**{group:ident})
+                  portrait=render('.',commit,cat,selection)
+                  tile=Image.new('RGB',(5*256,286),'#e7e7e7');draw=ImageDraw.Draw(tile)
+                  images=[]
+                  for color in ('#ffffff','#151515','#b96f90'):
+                      bg=Image.new('RGBA',im.size,color);bg.alpha_composite(im);images.append(bg.convert('RGB'))
+                  images.extend([a.convert('RGB'),portrait.convert('RGB')])
+                  for i,view in enumerate(images):
+                      tile.paste(view.resize((256,256),Image.Resampling.LANCZOS),(i*256,0))
+                      draw.text((i*256+5,260),ident+' / '+['white','dark','rose','alpha','V2 portrait'][i],fill='black')
+                  tile.save(out/(ident+'-alpha-review.png'))
+                  previews.append(tile);rows.append(row)
+          assert len(rows)==22 and sum(m['reconstructed'] for r in rows for m in r['mask_checks'])==11
+          for i in range(0,len(previews),6):
+              chunk=previews[i:i+6];sheet=Image.new('RGB',(1280,286*len(chunk)))
+              for y,tile in enumerate(chunk):sheet.paste(tile,(0,y*286))
+              sheet.save(out/f'review-{i//6+1}.png')
+          assert before=={str(p):sha(p) for p in root.rglob('*.png')}
+          report=dict(commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),reconstructed=33,layers=22,masks=11,originals_unchanged=True,structural_failures=failures,review_alerts=alerts,rows=rows,scope='alpha structure and mask diagnostics; halos and anatomy require visual review; no historical pixel identity claim')
+          (out/'audit.json').write_text(json.dumps(report,indent=2)+'\n')
+          print('ELF-REC-04',len(rows),'layers',len(masks),'masks',len(failures),'structural failures',len(alerts),'review alerts',flush=True)
+          print(json.dumps(alerts,indent=2),flush=True)
+          if failures:raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: elf-rec-04-transparency
+          path: elf-rec-04-results/
+          if-no-files-found: error
