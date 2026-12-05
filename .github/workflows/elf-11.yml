@@ -1,0 +1,109 @@
+name: ELF-11 Portrait Lab qualification
+on:
+  push:
+    branches: ['qual/elf-11']
+    paths: ['.github/workflows/elf-11.yml','scripts/portraits/v2/lab_elf.py','scripts/portraits/v2/portrait_lab.py','tools/portrait-lab/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt
+      - name: Existing V2 tests
+        run: python -m unittest discover -s scripts/portraits/v2/tests -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check both embedded scripts
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          for name in ('index','elf'):
+              s=Path(f'tools/portrait-lab/{name}.html').read_text()
+              Path(f'/tmp/{name}.js').write_text(s.split('<script>')[1].split('</script>')[0])
+          PY
+          node --check /tmp/index.js
+          node --check /tmp/elf.js
+      - name: Real HTTP API and CLI pixel parity
+        run: |
+          python - <<'PY'
+          import hashlib,io,json,subprocess,tempfile,threading
+          from pathlib import Path
+          from urllib.request import urlopen
+          from urllib.parse import urlencode
+          from urllib.error import HTTPError
+          from http.server import HTTPServer
+          from PIL import Image,ImageDraw
+          from scripts.portraits.v2.portrait_lab import handler
+          from scripts.portraits.v2.cli import main
+          from scripts.portraits.v2.resolver import _json_blob
+          commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+          assert subprocess.check_output(['git','rev-parse','HEAD:assets/portraits/species/elf/male'],text=True).strip()=='732357d350fc6381457081e688f678e762dfa9eb'
+          server=HTTPServer(('127.0.0.1',0),handler())
+          t=threading.Thread(target=server.serve_forever,daemon=True);t.start()
+          base=f'http://127.0.0.1:{server.server_port}'
+          def get(path,params=None):
+              with urlopen(base+path+('?' + urlencode(params) if params else ''),timeout=30) as r:return r.read()
+          def data(path,params=None):return json.loads(get(path,params))
+          out=Path('elf-11-results');out.mkdir()
+          try:
+              assert b'/elf' in get('/') and b'Carnation' in get('/elf')
+              assert isinstance(data('/api/catalog'),list)
+              cat=data('/api/elf/catalog')
+              assert [len(s['options']) for s in cat['slots']]==[14,14,10,9,21]
+              assert len(cat['skins'])==6 and len(cat['hair'])==12 and len(cat['iris'])==8
+              hair=_json_blob('.',commit,'assets/portraits/palettes/hair.json')['hairPalettes']
+              iris=_json_blob('.',commit,'assets/portraits/palettes/iris.json')['irisPalettes']
+              rgb=lambda s:list(bytes.fromhex(s.lstrip('#')))
+              rows=data('/api/elf/random',dict(count=50,colors=1,sync=1,vary_skin=1))
+              assert len(rows)==50 and len({tuple(r[k] for k in ('eyes','eyebrows','noses','mouths','hair')) for r in rows})==50
+              assert all(r['hair_color']==r['brow_color'] for r in rows)
+              fixed=data('/api/elf/random',dict(count=8,skin='C05',vary_skin=0))
+              assert all(r['skin']=='C05' for r in fixed)
+              selection=dict(eyes='E06',eyebrows='S03',noses='N01',mouths='B09',hair='H19')
+              manual=[dict(selection,skin=s['id'],iris_color=iris[0]['id'],hair_color=hair[0]['id'],brow_color=hair[10]['id']) for s in cat['skins']]
+              manual.append(dict(manual[-1],hair='NONE'))
+              records=[]
+              with tempfile.TemporaryDirectory() as d:
+                  p=Path(d)/'cli.png'
+                  for i,row in enumerate(manual+rows):
+                      im=Image.open(io.BytesIO(get('/api/elf/render',row)));im.load()
+                      assert im.mode=='RGBA' and im.size==(512,512)
+                      sel={k:row[k] for k in selection}
+                      colors={}
+                      if row.get('iris_color'):colors['eyes']=rgb(next(p for p in iris if p['id']==row['iris_color'])['colors']['iris-base'])
+                      for group,key in [('hair','hair_color'),('eyebrows','brow_color')]:
+                          if row.get(key) and not(group=='hair' and sel['hair']=='NONE'):
+                              pal=next(p for p in hair if p['id']==row[key])
+                              colors[group]=[rgb(pal['colors']['hair-'+k]) for k in ('shadow','base','highlight')]
+                      assert main(['produce-elf','--commit',commit,'--selection',json.dumps(sel),'--skin',row['skin'],'--colors',json.dumps(colors),'--output',str(p)])==0
+                      with Image.open(p) as ref:assert im.tobytes()==ref.tobytes()
+                      p.unlink()
+                      im.save(out/f'{i:02}.png')
+                      records.append(dict(index=i,selection=row,pixel_sha256=hashlib.sha256(im.tobytes()).hexdigest()))
+              for path,params in [('/api/elf/render',dict(manual[0],skin='C99')),('/api/elf/render',dict(manual[0],eyes='E99')),('/api/elf/random',{'count':51})]:
+                  try:get(path,params)
+                  except HTTPError as e:assert e.code==400
+                  else:raise AssertionError('Invalid request accepted')
+              sheet=Image.new('RGB',(6*256,280),'#e7e7e7');draw=ImageDraw.Draw(sheet)
+              for i in range(6):
+                  with Image.open(out/f'{i:02}.png') as im:sheet.paste(im.convert('RGB').resize((256,256)),(i*256,0))
+                  draw.text((i*256+4,260),f'C{i:02}',fill='black')
+              sheet.save(out/'six-carnations.png')
+              (out/'audit.json').write_text(json.dumps(dict(commit=commit,api_cli_pixel_matches=len(records),manual_cases=7,random_cases=50,records=records),indent=2))
+              print('ELF-11 API CLI PASS',len(records),flush=True)
+          finally:server.shutdown();server.server_close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: elf-11-results
+          path: elf-11-results/
