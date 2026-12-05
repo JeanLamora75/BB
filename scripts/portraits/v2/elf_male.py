@@ -54,7 +54,7 @@ def shift(im,rule):
     b=result.getchannel('A') if im.mode=='RGBA' else result
     if a.histogram()!=b.histogram():raise ValueError('Shift clipped support')
     return result
-def render(root,commit,cat,selection,colors=None):
+def render(root,commit,cat,selection,colors=None,skin='C00'):
     if cat['catalogueType']!='elf-male-full-face-candidate' or cat['status']!='candidate' or cat['assetsTree']!=TREE:raise ValueError('Wrong catalogue')
     if set(selection)!=set(IDS):raise ValueError('Exact selection required')
     if any(v not in IDS[g] and not(g=='hair' and v=='NONE') for g,v in selection.items()):raise ValueError('Unknown component')
@@ -68,6 +68,9 @@ def render(root,commit,cat,selection,colors=None):
         item=cat['components'][g][i]
         layers[g]=read_ref(root,commit,item['layer'])
         masks[g]={k:read_ref(root,commit,v) for k,v in item['masks'].items()}
+    if skin!='C00':
+        from .elf_skin import apply
+        base,layers=apply(root,commit,cat,base,layers,selection,skin)
     e=selection['eyes'];s=selection['eyebrows'];n=selection['noses']
     rules=cat['compatibility']
     br=rules.get(e+'_'+s)
@@ -95,8 +98,9 @@ def main():
     p.add_argument('--output',required=True)
     p.add_argument('--colors',default='{}')
     p.add_argument('--catalogue',default=CAT)
+    p.add_argument('--skin',default='C00',choices=['C00','C01','C02','C03','C04','C05'])
     a=p.parse_args()
     cat=_json_blob(a.root,a.commit,a.catalogue)
-    im=render(a.root,a.commit,cat,json.loads(a.selection),json.loads(a.colors))
+    im=render(a.root,a.commit,cat,json.loads(a.selection),json.loads(a.colors),skin=a.skin)
     with open(a.output,'xb') as f:im.save(f,format='PNG')
 if __name__=='__main__':main()

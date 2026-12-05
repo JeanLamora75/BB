@@ -1,0 +1,97 @@
+name: ELF-REC-05.3 facial skin junctions
+on:
+  push:
+    branches: ['qual/elf-rec-05-skin']
+    paths: ['.github/workflows/elf-rec-05-raccords.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt
+      - name: Compare original layers and targeted skin tint candidates
+        run: |
+          python - <<'PY'
+          import hashlib,json,subprocess
+          from pathlib import Path
+          from PIL import Image,ImageChops,ImageDraw
+          from scripts.portraits.v2.elf_male import CAT,read_ref
+          from scripts.portraits.v2.palette import recolor
+          from scripts.portraits.v2.compositor import compose
+          root=Path('assets/portraits/species/elf/male')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          before={str(p):sha(p.read_bytes()) for p in root.rglob('*.png')}
+          assert len(before)==154
+          commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+          cat=json.loads(Path(CAT).read_text())
+          base=read_ref('.',commit,cat['base']).convert('RGBA').resize((512,512),Image.Resampling.LANCZOS)
+          out=Path('elf-rec-05-raccords');out.mkdir()
+          poly=[(255,118),(282,121),(310,142),(326,171),(326,203),(357,182),(345,218),(333,247),(315,261),(312,318),(319,334),(345,355),(389,381),(428,391),(453,417),(469,449),(474,475),(482,511),(26,511),(36,487),(34,459),(42,430),(63,403),(93,390),(126,378),(165,355),(190,335),(198,318),(195,261),(176,248),(163,220),(152,182),(185,203),(185,173),(200,143),(228,124)]
+          envelope=Image.new('L',base.size);ImageDraw.Draw(envelope).polygon(poly,fill=255)
+          def ramp(v,lo,hi):return max(0,min(1,(v-lo)/(hi-lo)))
+          def weight(r,g,b):return round(255*ramp(r-b,18,40)*ramp(r-g,8,22)*ramp(r,20,65))
+          mask=Image.new('L',base.size)
+          mask.putdata([weight(r,g,b) if e else 0 for (r,g,b,a),e in zip(base.getdata(),envelope.getdata())])
+          mask.save(out/'skin-mask.png')
+          h=mask.histogram()
+          assert (h[0],sum(h[1:255]),h[255])==(174990,1541,85613)
+          # Pixel hash is independent of PNG compression; exact validated pixel hash bound below.
+          expected_mask='bbdb6957330d59c7bcdf57aa6c7126abd569741469cc5836cbdf8c51cb89c96d'
+          assert sha(mask.tobytes())==expected_mask
+          colors={'C00':None,'C01':[255,244,232],'C02':[255,219,218],'C03':[255,211,154],'C04':[224,157,111],'C05':[173,111,80]}
+          bases={k:base.copy() if v is None else recolor(base,{'skin':mask},{'skin':v},{'skin'}) for k,v in colors.items()}
+          expected_bases={"C00":"af2d77ac9bbdb6c1d866fa538ebeb285e942d0b77f58c6cf9a928f0cfb69ff3c","C01":"a95d0f8b58fa81890128b0db79f7503408715bcb044d2671226d2b3d913d0da8","C02":"6fe75cdbeb5dd5cc5e55fc0aca45d92449d851ec5c2bb8baa45dc0b42c2ed1b7","C03":"fdf6dde06519c423e557aa3284f5e55b8363dfa2baf991d5175be884e3adc604","C04":"5ea11c6c14be6a38337243e00794a28f63f1fa0a46f64023355f24e34944b0e9","C05":"e3f3596b5f6559f2d1f5a4675a5ce29ca5feb5782dc079f05a4d8605af3aebcf"}
+          assert {k:sha(v.tobytes()) for k,v in bases.items()}==expected_bases
+          binary=lambda m:m.point([0]+[255]*255)
+          records=[]; models=[]
+          for group,components in cat['components'].items():
+              for ident,c in components.items():
+                  im=read_ref('.',commit,c['layer']);a=im.getchannel('A');support=binary(a)
+                  # Diagnostic candidate only: skin-like warm pixels within validated skin region.
+                  # Exclude semantic iris and mouth essential/opening; protect brows and hair entirely.
+                  local=Image.new('L',im.size)
+                  if group in ('eyes','noses','mouths'):
+                      local.putdata([min(a,weight(r,g,b)) if s else 0 for (r,g,b,a),s in zip(im.getdata(),mask.getdata())])
+                      for role in ('iris','essential','opening'):
+                          if role in c['masks']:
+                              protected=binary(read_ref('.',commit,c['masks'][role]))
+                              local=ImageChops.multiply(local,ImageChops.invert(protected))
+                  selected=binary(local)
+                  assert not ImageChops.subtract(local,a).getbbox()
+                  local.save(out/f'{ident}-candidate-mask.png')
+                  sheet=Image.new('RGB',(6*256,2*280),'#e7e7e7');draw=ImageDraw.Draw(sheet)
+                  n=selected.histogram()[255]
+                  for i,(cid,color) in enumerate(colors.items()):
+                      b=bases[cid]
+                      adapted=recolor(im,{'skin':local},{'skin':color},{'skin'}) if color and n else im.copy()
+                      assert adapted.getchannel('A').tobytes()==a.tobytes()
+                      assert not any(ImageChops.multiply(ch,ImageChops.invert(selected)).getbbox() for ch in ImageChops.difference(im,adapted).split())
+                      orig=compose(b,[im],support,'standard-overlay')[1]
+                      cand=compose(b,[adapted],support,'standard-overlay')[1]
+                      diff=ImageChops.difference(orig,cand)
+                      changed=ImageChops.lighter(ImageChops.lighter(diff.getchannel('R'),diff.getchannel('G')),diff.getchannel('B')).point([0]+[255]*255).histogram()[255]
+                      assert not any(ImageChops.multiply(ch,ImageChops.invert(selected)).getbbox() for ch in diff.split())
+                      for row,pic,label in [(0,orig,'original'),(1,cand,'candidate')]:
+                          sheet.paste(pic.convert('RGB').resize((256,256),Image.Resampling.LANCZOS),(i*256,row*280))
+                          draw.text((i*256+4,row*280+260),f'{ident} {cid} {label}',fill='black')
+                      records.append(dict(group=group,id=ident,carnation=cid,skin_like_support=n,changed_pixels=changed,original_pixel_sha256=sha(orig.tobytes()),candidate_pixel_sha256=sha(cand.tobytes())))
+                  sheet.save(out/f'{ident}-comparison.png')
+                  models.append(dict(group=group,id=ident,candidate_pixels=n))
+          assert len(records)==402 and len(models)==67
+          assert before=={str(p):sha(p.read_bytes()) for p in root.rglob('*.png')}
+          (out/'audit.json').write_text(json.dumps(dict(commit=commit,mask_pixel_sha256=expected_mask,base_pixel_sha256=expected_bases,models=models,cases=records,scope='isolated component diagnostic; no adaptation approved; warm pixel heuristic may miss skin or include non-skin',originals_unchanged=True),indent=2))
+          print('ELF-REC-05.3',len(records),'pairs',len(models),'models',sum(m['candidate_pixels']>0 for m in models),'candidate masks',flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: elf-rec-05-raccords
+          path: elf-rec-05-raccords/

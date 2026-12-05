@@ -1,0 +1,48 @@
+name: ELF-REC-05 skin template inspection
+on:
+  push:
+    branches: ['qual/elf-rec-05-skin']
+    paths: ['.github/workflows/elf-rec-05-skin.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt
+      - name: Produce exact normalized source and coordinate witness
+        run: |
+          python - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          from PIL import Image,ImageDraw
+          p=Path('assets/portraits/species/elf/male/base/elf-male-base-original.png')
+          h=hashlib.sha256(p.read_bytes()).hexdigest()
+          assert h=='79b05586c83bcbc02d421ed9c9fb20f18a101d654e5f93ac53af69ef07c995a7'
+          out=Path('elf-skin-source');out.mkdir()
+          with Image.open(p) as im:
+              assert im.mode=='RGB' and im.size==(1254,1254)
+              base=im.convert('RGBA').resize((512,512),Image.Resampling.LANCZOS)
+          base.save(out/'base-512.png')
+          grid=base.copy();d=ImageDraw.Draw(grid)
+          for x in range(0,512,32):
+              d.line((x,0,x,511),fill=(255,0,180,255),width=1)
+              d.text((x+1,2),str(x),fill='white',stroke_width=1,stroke_fill='black')
+          for y in range(0,512,32):
+              d.line((0,y,511,y),fill=(255,0,180,255),width=1)
+              d.text((1,y+2),str(y),fill='white',stroke_width=1,stroke_fill='black')
+          grid.save(out/'grid-512.png')
+          (out/'source.json').write_text(json.dumps({'source_sha256':h,'normalization':'RGBA LANCZOS 512','normalized_sha256':hashlib.sha256((out/'base-512.png').read_bytes()).hexdigest()},indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: elf-skin-source
+          path: elf-skin-source/
+          if-no-files-found: error
