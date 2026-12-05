@@ -76,3 +76,69 @@ Le statut technique candidate du catalogue reste distinct de l'approbation artis
 Ordre de composition des ressources Orc Male actuellement qualifiées en exploration : E,N,B ; pour N03+B01, E,B,N ; pour E05, N,E,B (prioritaire sur N03+B01) ; T01 facultatif en dernier. Ne pas changer les PNG ni le gabarit pour obtenir ces assemblages. Le manifeste officiel T01 et l'intégration catalogue des masques essentiels et d'ouverture restent à finaliser ; la bouche B05 ne satisfait pas encore le contrat strict d'opacité pour la future pilosité. Ne pas annoncer une homologation normative complète, ni transformer le statut candidate en approved sans résoudre les réserves applicables. Les 46 règles restent inchangées.
 
 Prochaine production artistique : oreilles Orc Male, avec Sally, sur le gabarit original et les 19 assets artistiquement validés. Un seul nouveau composant à la fois, véritables assemblages Pillow, validation artistique avant poursuite. Les futures compatibilités de pilosité et de sourcils restent distinctes du lot actuel. Aucune modification humaine ou Jira.
+
+
+## Elf Male — référentiel opérationnel (5 décembre 2026)
+
+Le lot elfique masculin est artistiquement validé par le porteur du projet, sans remarque, dans le périmètre des ressources, adaptations et assemblages présentés. La publication sur main ne transforme pas le statut technique `candidate` en homologation normative générale. Les 46 règles BB-GFX restent inchangées.
+
+### Inventaire et sources immuables
+
+- [Ressources originales](../assets/portraits/species/elf/male/) : 154 PNG, arbre Git `732357d350fc6381457081e688f678e762dfa9eb`. Gabarit RGB 1254 × 1254, normalisé RGBA 512 × 512 par LANCZOS.
+- 67 calques : E01–E14, S01–S14, N01–N10, B01–B09, H01–H19 et H22. L'option NONE représente l'absence de cheveux, pas un PNG supplémentaire.
+- 86 masques initiaux : 14 iris, 14 sourcils, 20 recolorations capillaires, 20 protections capillaires, 9 masques essentiels de bouche et 9 ouvertures.
+- [43 masques chromatiques dérivés](../assets/portraits/species/elf/male-skin-v1/) : un masque général, 14 yeux, 10 nez, 9 périphéries de bouche et 9 masques labiaux. Total : 197 PNG, sans modification des 154 originaux.
+- [Catalogue facial](../scripts/portraits/v2/catalogues/elf-male-face-v1.json), [profil cutané](../scripts/portraits/v2/catalogues/elf-male-skin-v1.json), [adaptateur elfique](../scripts/portraits/v2/elf_male.py), [adaptation chromatique](../scripts/portraits/v2/elf_skin.py). Utiliser ces références exactes et leurs SHA-256, non les anciens dossiers de reconstruction.
+
+### Composition et couleurs
+
+Les 179 adaptations anatomiques validées comprennent 55 règles yeux/sourcils (déplacements verticaux par demi-image, masque de recoloration déplacé identiquement) et 124 règles yeux/nez (nez placé avant les yeux). Ordre nominal : yeux, sourcils, nez, bouche, cheveux. Si une règle yeux/nez acceptée existe : nez, yeux, sourcils, bouche, cheveux. Les coiffures originales sont conservées sans détourage supplémentaire des oreilles. Aucun changement de gabarit ni ajout de tatouage, de cicatrice ou de pilosité non qualifiés.
+
+| Carnation | Identifiant | Teinte de recoloration |
+|---|---|---|
+| Originale | C00 | Aucune |
+| Ivoire | C01 | #FFF4E8 |
+| Rosée | C02 | #FFDBDA |
+| Dorée | C03 | #FFD39A |
+| Cuivrée | C04 | #E09D6F |
+| Brune | C05 | #AD6F50 |
+
+Les teintes sont des paramètres de recoloration, non des couleurs uniformes du portrait. C00 est le chemin historique par défaut. Les masques locaux préservent iris, ouvertures et alpha ; les lèvres sont adaptées uniquement en RGB dans leur masque dédié. Traitement périphérique B pour les neuf bouches ; traitement labial D (55 %) pour C01–C04 et pour B02/B05 sur C05 ; traitement E (100 %) pour B01/B03/B04/B06/B07/B08/B09 sur C05. Total : 38 D, 7 E. Les palettes existantes proposent huit couleurs d'iris et douze palettes capillaires utilisables indépendamment pour les cheveux et sourcils. Les protections capillaires sont respectées.
+
+### Exécution reproductible
+
+Depuis un clone Git contenant le commit de publication des carnations `f21651ba4bf53d10f15872c17cb59a6ea1742e72`, avec les dépendances V2 installées :
+
+```bash
+python -m scripts.portraits.v2.cli produce-elf --root . --commit f21651ba4bf53d10f15872c17cb59a6ea1742e72 --selection '{"eyes":"E01","eyebrows":"S01","noses":"N01","mouths":"B01","hair":"H01"}' --skin C05 --output elf-example.png
+```
+
+La sortie doit être inexistante. Le paramètre facultatif `--colors` accepte les valeurs RGB explicites du moteur : eyes (RGB), eyebrows et hair (trois triplets RGB ombre/base/lumière). Ne pas fournir une couleur de cheveux avec NONE. Ce CLI compose un portrait complet candidat ; il ne remplace ni le protocole nominal de création d'un composant ni la certification des 46 règles.
+
+### Portrait Lab — ELF-11
+
+Publié par [PR 12](https://github.com/JeanLamora75/BB/pull/12), commit `f0e76bbd6dcbfb85d3e018709781522f875fa509`. Depuis un clone à jour :
+
+```bash
+python -m scripts.portraits.v2.portrait_lab --open
+```
+
+Interface humaine à http://127.0.0.1:3017/ et interface elfique à http://127.0.0.1:3017/elf ; serveur local uniquement. Assemblage manuel, génération de 1 à 50 sélections distinctes, carnation fixe ou variable, palettes indépendantes ou synchronisées pour cheveux/sourcils, export PNG 512 × 512. Les routes /api/elf/ utilisent le moteur officiel et les ressources au HEAD Git du clone, pas les modifications d'assets non commitées. L'interface humaine reste indépendante. Le contrôle interactif dans un navigateur n'a pas été effectué lors de cette qualification.
+
+### Qualification et validations acquises
+
+| Étape | Résultat et preuve |
+|---|---|
+| ELF-REC-03 | 154 empreintes : 121 conformes aux références historiques, 33 reconstructions différentes ; [CI](https://github.com/JeanLamora75/BB/actions/runs/47540225352) |
+| ELF-REC-04 | 33 ressources reconstruites contrôlées, transparences acceptées par le porteur ; [CI](https://github.com/JeanLamora75/BB/actions/runs/47562487224) |
+| Recolorations | 520 rendus contextuels validés ; [CI](https://github.com/JeanLamora75/BB/actions/runs/47543384113) |
+| ELF-07B.5 / B.6 | Coiffures originales sans protection supplémentaire, 940 assemblages de compatibilité acceptés ; [CI B.6](https://github.com/JeanLamora75/BB/actions/runs/47545663262) |
+| ELF-07E | 370 440 assemblages anatomiques à couleurs originales, qualification technique et validation du porteur ; [CI](https://github.com/JeanLamora75/BB/actions/runs/47547382201) |
+| ELF-07F | 672 comparatifs, 179 adaptations retenues et validées ; [CI](https://github.com/JeanLamora75/BB/actions/runs/47549301318) |
+| ELF-08 | Catalogue facial et CLI publiés ; [PR 10](https://github.com/JeanLamora75/BB/pull/10) |
+| ELF-REC-05.4 | 2 964 portraits, 247 contextes, 179 règles et 67 composants couverts ; [CI](https://github.com/JeanLamora75/BB/actions/runs/47565064738) |
+| ELF-REC-05.5 | 372 portraits représentatifs, six carnations validées sans remarque ; [CI](https://github.com/JeanLamora75/BB/actions/runs/47565920857) |
+| ELF-REC-05.6 | 372 correspondances pixel à pixel avec la reproduction de référence et 283 tests V2 ; [CI](https://github.com/JeanLamora75/BB/actions/runs/47566427941), [PR 11](https://github.com/JeanLamora75/BB/pull/11) |
+| ELF-11 | 57 rendus HTTP identiques au CLI, 283 tests V2 et syntaxe JS vérifiée ; [CI](https://github.com/JeanLamora75/BB/actions/runs/47567402883) |
+
+La qualification chromatique est représentative, non exhaustive du produit cartésien de toutes les couleurs et tous les composants. Les validations artistiques acquises ne doivent pas être redemandées pour les ressources et traitements inchangés. Pour tout nouveau composant ou changement de traitement, appliquer les règles BB-GFX et obtenir une validation artistique spécifique. Ne pas confondre publication Git, qualification technique, validation artistique et homologation normative. Les archives volumineuses peuvent dépasser la limite de transfert du connecteur : produire alors un lot de revue ciblé et documenter la reproduction, sans prétendre avoir comparé une archive non récupérée. Jira reste inchangé.
