@@ -1,0 +1,70 @@
+name: ELF-REC-03 SHA-256 qualification
+on:
+  push:
+    branches: ['qual/elf-rec-03']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Hash and compare all 154 resources
+        run: |
+          python - <<'PY'
+          import hashlib, json, subprocess, re
+          from pathlib import Path
+          root = Path('assets/portraits/species/elf/male')
+          history = Path('_bmad-output/test-artifacts/portraits/elf-male/recovery')
+          out = Path('elf-rec-03-results')
+          out.mkdir()
+          initial = {x['path']:x['sha256'] for x in json.loads((history/'SHA256-manifest.json').read_text())['files']}
+          stage = json.loads((history/'stage4-report.json').read_text())
+          legacy = dict(stage['remaining'])
+          legacy.update({k:v['sha256'] for k,v in stage['new_exact'].items()})
+          families = {'E':'eyes','S':'eyebrows','N':'noses','B':'mouths','H':'hair'}
+          def normalized(key):
+              folder, name = key.split('/')
+              stem = Path(name).stem
+              if folder == 'calques':
+                  return str(root/'parts'/families[stem[0]]/(stem+'-layer.png'))
+              if folder == 'masques':
+                  return str(root/'masks'/families[stem[0]]/(stem.replace('_','-')+'.png'))
+              raise ValueError(key)
+          prior = {normalized(k):v for k,v in legacy.items()}
+          expected = {str(root/'base/elf-male-base-original.png')}
+          for prefix, nums in [('E',range(1,15)),('S',range(1,15)),('N',range(1,11)),('B',range(1,10)),('H',list(range(1,20))+[22])]:
+              for i in nums:
+                  ident = f'{prefix}{i:02}'
+                  expected.add(str(root/'parts'/families[prefix]/(ident+'-layer.png')))
+                  for suffix in {'E':['iris'],'S':['recolor'],'N':[],'B':['essential','opening'],'H':['protection','recolor']}[prefix]:
+                      expected.add(str(root/'masks'/families[prefix]/(ident+'-'+suffix+'.png')))
+          actual = {str(p) for p in root.rglob('*.png')}
+          rows=[]
+          for path in sorted(actual):
+              b=Path(path).read_bytes()
+              digest=hashlib.sha256(b).hexdigest()
+              original=initial.get(path)
+              historical=prior.get(path)
+              ref=original or historical
+              rows.append(dict(path=path,bytes=len(b),sha256=digest,initial_sha256=original,stage4_sha256=historical,status='MATCH' if digest==ref else 'DIFFERENT' if ref else 'NO_REFERENCE',reference_source='initial' if original else 'stage4' if historical else None,png_signature=b.startswith(bytes.fromhex('89504e470d0a1a0a'))))
+          initial_mismatch=[r['path'] for r in rows if r['initial_sha256'] and r['sha256']!=r['initial_sha256']]
+          historical_differences=[r['path'] for r in rows if r['status']=='DIFFERENT' and not r['initial_sha256']]
+          missing=sorted(expected-actual)
+          extra=sorted(actual-expected)
+          invalid=[r['path'] for r in rows if not r['png_signature']]
+          report=dict(commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),assets_tree=subprocess.check_output(['git','rev-parse','HEAD:assets/portraits/species/elf/male'],text=True).strip(),count=len(rows),missing=missing,extra=extra,invalid_png_signature=invalid,initial_mismatch=initial_mismatch,stage4_differences=historical_differences,counts={s:sum(r['status']==s for r in rows) for s in ['MATCH','DIFFERENT','NO_REFERENCE']},files=rows)
+          (out/'SHA256-manifest.json').write_text(json.dumps(report,indent=2)+'\n')
+          (out/'SHA256SUMS').write_text(''.join(r['sha256']+'  '+r['path']+'\n' for r in rows))
+          print(json.dumps({k:v for k,v in report.items() if k!='files'},indent=2))
+          assert len(rows)==154 and not missing and not extra and not invalid and not initial_mismatch
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: elf-rec-03-sha256
+          path: elf-rec-03-results/
+          if-no-files-found: error
