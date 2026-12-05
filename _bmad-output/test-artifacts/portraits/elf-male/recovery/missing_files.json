@@ -1,0 +1,61 @@
+{
+  "eyes": [
+    "E01.png",
+    "E02.png",
+    "E03.png",
+    "E04.png",
+    "E05.png",
+    "E06.png",
+    "E07.png",
+    "E08.png",
+    "E09.png",
+    "E10.png"
+  ],
+  "eyebrows": [
+    "S06.png",
+    "S07.png",
+    "S08.png",
+    "S09.png",
+    "S10.png"
+  ],
+  "noses": [
+    "N04.png",
+    "N05.png",
+    "N06.png",
+    "N07.png"
+  ],
+  "mouths": [
+    "B04.png",
+    "B05.png",
+    "B06.png"
+  ],
+  "eye_masks": [
+    "E01_iris.png",
+    "E02_iris.png",
+    "E03_iris.png",
+    "E04_iris.png",
+    "E05_iris.png",
+    "E06_iris.png",
+    "E07_iris.png",
+    "E08_iris.png",
+    "E09_iris.png",
+    "E10_iris.png"
+  ],
+  "brow_masks": [
+    "S06_recolor.png",
+    "S07_recolor.png",
+    "S08_recolor.png",
+    "S09_recolor.png",
+    "S10_recolor.png"
+  ],
+  "mouth_masks_essential": [
+    "B04_essential.png",
+    "B05_essential.png",
+    "B06_essential.png"
+  ],
+  "mouth_masks_opening": [
+    "B04_opening.png",
+    "B05_opening.png",
+    "B06_opening.png"
+  ]
+}

@@ -1,0 +1,267 @@
+{
+  "status": "exploratory_pending_semantic_review",
+  "method": "manual polygon annotations clipped to source alpha; semantic coverage pending review; contrast compression 28% except dark ink",
+  "assets": [
+    {
+      "id": "H01",
+      "source_sha256": "8c1e9aaf8c457d22a929e15c0dcd9ec75ac4ca483966e005e35f1266e78207a4",
+      "protected_pixels": 0,
+      "recolor_pixels": 24498,
+      "tests": [
+        "Blond",
+        "Auburn",
+        "Argent\u00e9"
+      ],
+      "protection_sha256": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6",
+      "recolor_sha256": "b55295339ebc8a7a2d10dae5ea7e506ffbb1a6bdeb8ba5d3c64acd9598f25a4f"
+    },
+    {
+      "id": "H02",
+      "source_sha256": "a1d24fcb3ba6b34885e9cac9886f050dccd3a0cb3791c3d0728dd62aab03add6",
+      "protected_pixels": 213,
+      "recolor_pixels": 10247,
+      "tests": [
+        "Blond",
+        "Auburn",
+        "Argent\u00e9"
+      ],
+      "protection_sha256": "5c834a2b329843b1c2078fd2f723dada0b2dd7c498b1d6b3b183c325d2d313b1",
+      "recolor_sha256": "c3d3e3666b14afc1455c50c033bf8900700aeebbfd406a09a2b7654ee78aa374"
+    },
+    {
+      "id": "H03",
+      "source_sha256": "80e6765dc4295df6e82f25d8e7b4f1b6659fed99e79563787fbb9f7cd3f22aba",
+      "protected_pixels": 604,
+      "recolor_pixels": 13399,
+      "tests": [
+        "Blond",
+        "Auburn",
+        "Argent\u00e9"
+      ],
+      "protection_sha256": "c2ed70a3c815c44ef1ff6891d9c5f64c9726c211192a15a338bef450df39b082",
+      "recolor_sha256": "37350ff733ab0a645b69919169f835a3da2fd67936c6785ad840612bd61e753a"
+    },
+    {
+      "id": "H04",
+      "source_sha256": "8f55a9a9ac80ff5703f5b62402d9dd161f87612e5734e791f6e40614394451a3",
+      "protected_pixels": 0,
+      "recolor_pixels": 22594,
+      "tests": [
+        "Blond",
+        "Auburn",
+        "Argent\u00e9"
+      ],
+      "protection_sha256": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6",
+      "recolor_sha256": "67070e2c19057634301f008913ecbccec32965eebe79a27e3ca4fcc1c0b654c1"
+    },
+    {
+      "id": "H05",
+      "source_sha256": "77ae891e78778780e81d8774770da02715e1dde368077d38f4f1fa5fe15e2055",
+      "protected_pixels": 467,
+      "recolor_pixels": 28555,
+      "tests": [
+        "Blond",
+        "Auburn",
+        "Argent\u00e9"
+      ],
+      "protection_sha256": "804e8cc07179c7c3bf2a8a65ec98da7e4f90b72752573cd2ce9556a4502c6b39",
+      "recolor_sha256": "c7d5cb327eebe80bf3ee59721bbfd60b05d21d7889ef32e2fb18f80b1b03c60b"
+    },
+    {
+      "id": "H06",
+      "source_sha256": "36eb142d20c064b84271cb22a6bf3dc6bba1b48dfed1d3f81162eb4c5b27f69b",
+      "protected_pixels": 0,
+      "recolor_pixels": 16364,
+      "tests": [
+        "Blond",
+        "Auburn",
+        "Argent\u00e9"
+      ],
+      "protection_sha256": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6",
+      "recolor_sha256": "b8ae0f6a99b431106a001e3352be2db3c669e1a60e6a6c07efe369639ba68afd"
+    },
+    {
+      "id": "H07",
+      "source_sha256": "63073b4810d8c3b466c7984fad35ced1498256b8455ae91ada02c0ec802d6783",
+      "protected_pixels": 503,
+      "recolor_pixels": 20437,
+      "tests": [
+        "Blond",
+        "Auburn",
+        "Argent\u00e9"
+      ],
+      "protection_sha256": "3573efa215a578f16a26c89d287a0eb644acc8e8efae9c231bd3c4894f9f8b7b",
+      "recolor_sha256": "c0b03e909b8579533738e0d5c7603b15e01fcdd0efd59f61c003cb700db31741"
+    },
+    {
+      "id": "H08",
+      "source_sha256": "8555087844b20a0d21a1588ddee17e6d12eef3fd112247d4227efffac151bd32",
+      "protected_pixels": 0,
+      "recolor_pixels": 23145,
+      "tests": [
+        "Blond",
+        "Auburn",
+        "Argent\u00e9"
+      ],
+      "protection_sha256": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6",
+      "recolor_sha256": "03ed1495fb8ddee83da9fe09decbbcf5b836b85b10fa87c32874724e4b18080f"
+    },
+    {
+      "id": "H09",
+      "source_sha256": "4f8021a332db454366a9fd75972b2ced4dfab741a51de12cf35df3f6c9ea9817",
+      "protected_pixels": 494,
+      "recolor_pixels": 21331,
+      "tests": [
+        "Blond",
+        "Auburn",
+        "Argent\u00e9"
+      ],
+      "protection_sha256": "a859f921a94a4c09d30476ecdb9674dd184d264b7bfbfc4ce4ad978441a624ed",
+      "recolor_sha256": "28ae147a9593c80f17833771a57781156cec76302c7ad87a43f361d681a6b533"
+    },
+    {
+      "id": "H10",
+      "source_sha256": "62525072b7cb92a7495598bf44e39c77a8dbd48225508d254e4b161822ef830e",
+      "protected_pixels": 985,
+      "recolor_pixels": 28930,
+      "tests": [
+        "Blond",
+        "Auburn",
+        "Argent\u00e9"
+      ],
+      "protection_sha256": "74753f576469dd120610f65d8b0b9e6a421fa198598a77f54507140323a1b5c3",
+      "recolor_sha256": "7ef14f114cce3636ed6ef1cdcbb42154cd4c4c8d6a90eece5e3cc4f09a7c6683"
+    },
+    {
+      "id": "H11",
+      "source_sha256": "f38d5b8e9ed2b35582b4d3c30e9ccc5cbf8a9c70712fa14c4779767400d184eb",
+      "protected_pixels": 231,
+      "recolor_pixels": 22753,
+      "tests": [
+        "Blond",
+        "Auburn",
+        "Argent\u00e9"
+      ],
+      "protection_sha256": "cea37f3c44b62edefec77bcc38cdf5a7fce4e83d503e2317116b17701a445e0e",
+      "recolor_sha256": "a73a2d66e4c33559035787f5b479e52c70277929d8c39535b6f63a11b4f9a18a"
+    },
+    {
+      "id": "H12",
+      "source_sha256": "a260055979e3d8d28c169f6e837aae2885488d77929e2eac78a6b83ad9440cab",
+      "protected_pixels": 740,
+      "recolor_pixels": 19801,
+      "tests": [
+        "Blond",
+        "Auburn",
+        "Argent\u00e9"
+      ],
+      "protection_sha256": "73b2e2fc6e135318b4a6e17151789b83ec58d244879d8cb0abdbda4c23ca2aed",
+      "recolor_sha256": "99e345a551fcbc9494383622bb8d052a5bdd1e0bb0428f45d183926b546b9946"
+    },
+    {
+      "id": "H13",
+      "source_sha256": "4b047d1bcb25191a1b14af215348e89424f5dc5de8a57cc474267f3002d3df1a",
+      "protected_pixels": 0,
+      "recolor_pixels": 10293,
+      "tests": [
+        "Blond",
+        "Auburn",
+        "Argent\u00e9"
+      ],
+      "protection_sha256": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6",
+      "recolor_sha256": "39ad3cbe54e425b588ac5d9994149278253b8b2f5eedca96cf7ad4d39b66ba33"
+    },
+    {
+      "id": "H14",
+      "source_sha256": "ae525bdef9b912756e4866243e9e82787b48cfd7cec5865299814a634b9efd23",
+      "protected_pixels": 465,
+      "recolor_pixels": 24190,
+      "tests": [
+        "Blond",
+        "Auburn",
+        "Argent\u00e9"
+      ],
+      "protection_sha256": "2470888141b0591c998702f6e733c8daf1e129ee816c3e0414ba203166916e38",
+      "recolor_sha256": "d2e370232bed13e86f25f364f62cd32bfd644284ebd52cd148778105225da04f"
+    },
+    {
+      "id": "H15",
+      "source_sha256": "23e45066e47e41fcbeb933178feb9d9ae1ff29fd777f360e25cc7e7584f76cf0",
+      "protected_pixels": 270,
+      "recolor_pixels": 33607,
+      "tests": [
+        "Blond",
+        "Auburn",
+        "Argent\u00e9"
+      ],
+      "protection_sha256": "4af81b34382a385f0ededd48f2af810b6f2ee92da2d65a5286a02489333eb519",
+      "recolor_sha256": "d6906d232ab00ecfac6ed84212ffb1de7c26f01f01f4c21e751e9b2c1ee7a1cf"
+    },
+    {
+      "id": "H16",
+      "source_sha256": "99832a0a05a0934db08328406f1c3d23ee3faf16e2dd19d9fa53ee038a56fdf8",
+      "protected_pixels": 0,
+      "recolor_pixels": 8967,
+      "tests": [
+        "Blond",
+        "Auburn",
+        "Argent\u00e9"
+      ],
+      "protection_sha256": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6",
+      "recolor_sha256": "64e399148aa5ee6a6b38c95b8f593b3841edda3d9471f14a913a03c12001473e"
+    },
+    {
+      "id": "H17",
+      "source_sha256": "280db7a2cf530d19b6ee6e044a0f3563a2864e8bad918e374f5270153dd6dba1",
+      "protected_pixels": 0,
+      "recolor_pixels": 31416,
+      "tests": [
+        "Blond",
+        "Auburn",
+        "Argent\u00e9"
+      ],
+      "protection_sha256": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6",
+      "recolor_sha256": "0154ec314dc0c952c0c42830b9a8acbb36fb6669f0f629ae5748a67d5f6d39cd"
+    },
+    {
+      "id": "H18",
+      "source_sha256": "0b786f173d17db4dffc1067b9bfba06ddc787ae2f4bb8370c7fdcde65600ed61",
+      "protected_pixels": 0,
+      "recolor_pixels": 22108,
+      "tests": [
+        "Blond",
+        "Auburn",
+        "Argent\u00e9"
+      ],
+      "protection_sha256": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6",
+      "recolor_sha256": "2e19960aa993c0962d3fa579b573d4f7b3ebe2f74f79e8503bc9f5840ec02bcc"
+    },
+    {
+      "id": "H19",
+      "source_sha256": "6a30f299807df637a0e2bff47c019a3eb74cded4a8a151a466cf8e755d8bd191",
+      "protected_pixels": 0,
+      "recolor_pixels": 22635,
+      "tests": [
+        "Blond",
+        "Auburn",
+        "Argent\u00e9"
+      ],
+      "protection_sha256": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6",
+      "recolor_sha256": "bbecb11ccf85cbe561b0c5a17870e79a8feba6c8b606cfe9bdeb5225d669997d"
+    },
+    {
+      "id": "H22",
+      "source_sha256": "07bd56047589dbba22c03df4acec7c83e9b752a9e94df41eb1f3075cb8d1dd04",
+      "protected_pixels": 0,
+      "recolor_pixels": 19514,
+      "tests": [
+        "Blond",
+        "Auburn",
+        "Argent\u00e9"
+      ],
+      "protection_sha256": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6",
+      "recolor_sha256": "551ba62b450adca5a0f74e858b9bd583dcdc60a266daec8e0def2987a60da27e"
+    }
+  ],
+  "tests": 60
+}

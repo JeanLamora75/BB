@@ -1,0 +1,91 @@
+{
+  "renders": 240,
+  "unique": 240,
+  "face_overlap_pairs": 231,
+  "strong_overlap_pairs": 208,
+  "ear_policy_differences": 240,
+  "per_hair": {
+    "H01": {
+      "overlap_pairs": 12,
+      "max_pixels": 249
+    },
+    "H02": {
+      "overlap_pairs": 4,
+      "max_pixels": 87
+    },
+    "H03": {
+      "overlap_pairs": 12,
+      "max_pixels": 498
+    },
+    "H04": {
+      "overlap_pairs": 12,
+      "max_pixels": 824
+    },
+    "H05": {
+      "overlap_pairs": 12,
+      "max_pixels": 481
+    },
+    "H06": {
+      "overlap_pairs": 12,
+      "max_pixels": 87
+    },
+    "H07": {
+      "overlap_pairs": 12,
+      "max_pixels": 150
+    },
+    "H08": {
+      "overlap_pairs": 12,
+      "max_pixels": 230
+    },
+    "H09": {
+      "overlap_pairs": 11,
+      "max_pixels": 131
+    },
+    "H10": {
+      "overlap_pairs": 12,
+      "max_pixels": 689
+    },
+    "H11": {
+      "overlap_pairs": 12,
+      "max_pixels": 161
+    },
+    "H12": {
+      "overlap_pairs": 12,
+      "max_pixels": 196
+    },
+    "H13": {
+      "overlap_pairs": 12,
+      "max_pixels": 135
+    },
+    "H14": {
+      "overlap_pairs": 12,
+      "max_pixels": 131
+    },
+    "H15": {
+      "overlap_pairs": 12,
+      "max_pixels": 374
+    },
+    "H16": {
+      "overlap_pairs": 12,
+      "max_pixels": 138
+    },
+    "H17": {
+      "overlap_pairs": 12,
+      "max_pixels": 1181
+    },
+    "H18": {
+      "overlap_pairs": 12,
+      "max_pixels": 109
+    },
+    "H19": {
+      "overlap_pairs": 12,
+      "max_pixels": 1012
+    },
+    "H22": {
+      "overlap_pairs": 12,
+      "max_pixels": 1024
+    }
+  },
+  "sources_unchanged": 34,
+  "limitations": "Historical flattened faces; face delta is proxy not semantic mask; undilated ear candidate not certified; no V2 engine."
+}

@@ -1,0 +1,7832 @@
+{
+  "status": "local_support_checks_passed_pending_semantic_review",
+  "template": {
+    "path": "portrait_d_elfe_sans_visage_aux_oreilles_pointues.png",
+    "sha256": "79b05586c83bcbc02d421ed9c9fb20f18a101d654e5f93ac53af69ef07c995a7",
+    "original_size": [
+      1254,
+      1254
+    ],
+    "composition_size": [
+      512,
+      512
+    ],
+    "coordinate_convention": "pixel centers; image left/right"
+  },
+  "assets": {
+    "B01": {
+      "source": "elf_mouth_revision/calques/B01.png",
+      "sha256": "5c66e6778e038ad852b65bf4f1fe994897c757575606dedbe7cb5da34c612e93",
+      "alpha_bbox_512_exclusive": [
+        220,
+        264,
+        290,
+        299
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "image_left_commissure": {
+          "px512": [
+            229,
+            278
+          ],
+          "normalized_pixel_center": [
+            0.448242188,
+            0.543945312
+          ],
+          "original_pixel_center": [
+            561.596,
+            681.607
+          ]
+        },
+        "image_right_commissure": {
+          "px512": [
+            282,
+            278
+          ],
+          "normalized_pixel_center": [
+            0.551757812,
+            0.543945312
+          ],
+          "original_pixel_center": [
+            691.404,
+            681.607
+          ]
+        },
+        "seam_center": {
+          "px512": [
+            256,
+            277
+          ],
+          "normalized_pixel_center": [
+            0.500976562,
+            0.541992188
+          ],
+          "original_pixel_center": [
+            627.725,
+            679.158
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "mask_sha256": "a3d35ceb134683c649e2de3ab44d22b6e2ee40767dae6564cf102d92d312652f",
+      "geometric_reference": {
+        "closed_seam_center": {
+          "px512": [
+            256.052,
+            276.825
+          ],
+          "normalized_pixel_center": [
+            0.501077535,
+            0.54165037
+          ],
+          "original_pixel_center": [
+            627.851,
+            678.73
+          ]
+        },
+        "seam_left_extreme": {
+          "px512": [
+            229.0,
+            278.0
+          ],
+          "normalized_pixel_center": [
+            0.448242188,
+            0.543945312
+          ],
+          "original_pixel_center": [
+            561.596,
+            681.607
+          ]
+        },
+        "seam_right_extreme": {
+          "px512": [
+            283.0,
+            277.5
+          ],
+          "normalized_pixel_center": [
+            0.553710938,
+            0.54296875
+          ],
+          "original_pixel_center": [
+            693.854,
+            680.383
+          ]
+        }
+      },
+      "annotation_method": "visual grid annotation; approximate native pixel locations; no claim of anatomical ground truth"
+    },
+    "B02": {
+      "source": "elf_mouth_revision/calques/B02.png",
+      "sha256": "73d1dbf898ba0a7471e77ef9d8a1d2dc7ef04e3b0a9f6dbd32815c4fe5ee248e",
+      "alpha_bbox_512_exclusive": [
+        221,
+        264,
+        290,
+        299
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "image_left_commissure": {
+          "px512": [
+            229,
+            278
+          ],
+          "normalized_pixel_center": [
+            0.448242188,
+            0.543945312
+          ],
+          "original_pixel_center": [
+            561.596,
+            681.607
+          ]
+        },
+        "image_right_commissure": {
+          "px512": [
+            282,
+            278
+          ],
+          "normalized_pixel_center": [
+            0.551757812,
+            0.543945312
+          ],
+          "original_pixel_center": [
+            691.404,
+            681.607
+          ]
+        },
+        "seam_center": {
+          "px512": [
+            256,
+            278
+          ],
+          "normalized_pixel_center": [
+            0.500976562,
+            0.543945312
+          ],
+          "original_pixel_center": [
+            627.725,
+            681.607
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "mask_sha256": "5f078bf81e83e702c0eeacbefbcd10dd1cbd8ae1812512c6818bcbb13fd0a47d",
+      "geometric_reference": {
+        "closed_seam_center": {
+          "px512": [
+            256.796,
+            276.653
+          ],
+          "normalized_pixel_center": [
+            0.502531918,
+            0.541314628
+          ],
+          "original_pixel_center": [
+            629.675,
+            678.309
+          ]
+        },
+        "seam_left_extreme": {
+          "px512": [
+            230.0,
+            277.5
+          ],
+          "normalized_pixel_center": [
+            0.450195312,
+            0.54296875
+          ],
+          "original_pixel_center": [
+            564.045,
+            680.383
+          ]
+        },
+        "seam_right_extreme": {
+          "px512": [
+            284.0,
+            277.5
+          ],
+          "normalized_pixel_center": [
+            0.555664062,
+            0.54296875
+          ],
+          "original_pixel_center": [
+            696.303,
+            680.383
+          ]
+        }
+      },
+      "annotation_method": "visual grid annotation; approximate native pixel locations; no claim of anatomical ground truth"
+    },
+    "B03": {
+      "source": "elf_mouth_revision/calques/B03.png",
+      "sha256": "d76372b96a75d9866d257299e2d6acecff53a144902ebfa5a63684e9a1fb5bb2",
+      "alpha_bbox_512_exclusive": [
+        220,
+        264,
+        289,
+        299
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "image_left_commissure": {
+          "px512": [
+            228,
+            277
+          ],
+          "normalized_pixel_center": [
+            0.446289062,
+            0.541992188
+          ],
+          "original_pixel_center": [
+            559.146,
+            679.158
+          ]
+        },
+        "image_right_commissure": {
+          "px512": [
+            282,
+            277
+          ],
+          "normalized_pixel_center": [
+            0.551757812,
+            0.541992188
+          ],
+          "original_pixel_center": [
+            691.404,
+            679.158
+          ]
+        },
+        "seam_center": {
+          "px512": [
+            256,
+            277
+          ],
+          "normalized_pixel_center": [
+            0.500976562,
+            0.541992188
+          ],
+          "original_pixel_center": [
+            627.725,
+            679.158
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "mask_sha256": "7a6f5d9873154513fca616e5e4d053ca888b20abe4261606cf6b3e461299e6fc",
+      "geometric_reference": {
+        "closed_seam_center": {
+          "px512": [
+            255.653,
+            275.74
+          ],
+          "normalized_pixel_center": [
+            0.500298435,
+            0.539531217
+          ],
+          "original_pixel_center": [
+            626.874,
+            676.072
+          ]
+        },
+        "seam_left_extreme": {
+          "px512": [
+            229.0,
+            276.5
+          ],
+          "normalized_pixel_center": [
+            0.448242188,
+            0.541015625
+          ],
+          "original_pixel_center": [
+            561.596,
+            677.934
+          ]
+        },
+        "seam_right_extreme": {
+          "px512": [
+            283.0,
+            276.5
+          ],
+          "normalized_pixel_center": [
+            0.553710938,
+            0.541015625
+          ],
+          "original_pixel_center": [
+            693.854,
+            677.934
+          ]
+        }
+      },
+      "annotation_method": "visual grid annotation; approximate native pixel locations; no claim of anatomical ground truth"
+    },
+    "B04": {
+      "source": "elf_mouth_revision/calques/B04.png",
+      "sha256": "b7f3d1b0168b82dbce9c48e106e8066d9099d397167036d5f4f2efda5ef3090a",
+      "alpha_bbox_512_exclusive": [
+        214,
+        262,
+        296,
+        300
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "image_left_commissure": {
+          "px512": [
+            222,
+            277
+          ],
+          "normalized_pixel_center": [
+            0.434570312,
+            0.541992188
+          ],
+          "original_pixel_center": [
+            544.451,
+            679.158
+          ]
+        },
+        "image_right_commissure": {
+          "px512": [
+            288,
+            277
+          ],
+          "normalized_pixel_center": [
+            0.563476562,
+            0.541992188
+          ],
+          "original_pixel_center": [
+            706.1,
+            679.158
+          ]
+        },
+        "seam_center": {
+          "px512": [
+            256,
+            275
+          ],
+          "normalized_pixel_center": [
+            0.500976562,
+            0.538085938
+          ],
+          "original_pixel_center": [
+            627.725,
+            674.26
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "mask_sha256": "620ef50993ea9e0ca993cdd1faf2fb0111414ae995eae795beb6496a7b2927b0",
+      "geometric_reference": {
+        "closed_seam_center": {
+          "px512": [
+            255.178,
+            276.23
+          ],
+          "normalized_pixel_center": [
+            0.499371143,
+            0.540488132
+          ],
+          "original_pixel_center": [
+            625.711,
+            677.272
+          ]
+        },
+        "seam_left_extreme": {
+          "px512": [
+            223.0,
+            277.0
+          ],
+          "normalized_pixel_center": [
+            0.436523438,
+            0.541992188
+          ],
+          "original_pixel_center": [
+            546.9,
+            679.158
+          ]
+        },
+        "seam_right_extreme": {
+          "px512": [
+            288.0,
+            277.5
+          ],
+          "normalized_pixel_center": [
+            0.563476562,
+            0.54296875
+          ],
+          "original_pixel_center": [
+            706.1,
+            680.383
+          ]
+        }
+      },
+      "annotation_method": "visual grid annotation; approximate native pixel locations; no claim of anatomical ground truth"
+    },
+    "B05": {
+      "source": "elf_mouth_revision/calques/B05.png",
+      "sha256": "17619de88a00ff8593cd3e188bf9b7efa9546530413e85bde879b1d0c8f9a2f3",
+      "alpha_bbox_512_exclusive": [
+        218,
+        265,
+        292,
+        297
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "image_left_commissure": {
+          "px512": [
+            225,
+            277
+          ],
+          "normalized_pixel_center": [
+            0.440429688,
+            0.541992188
+          ],
+          "original_pixel_center": [
+            551.799,
+            679.158
+          ]
+        },
+        "image_right_commissure": {
+          "px512": [
+            283,
+            277
+          ],
+          "normalized_pixel_center": [
+            0.553710938,
+            0.541992188
+          ],
+          "original_pixel_center": [
+            693.854,
+            679.158
+          ]
+        },
+        "seam_center": {
+          "px512": [
+            256,
+            276
+          ],
+          "normalized_pixel_center": [
+            0.500976562,
+            0.540039062
+          ],
+          "original_pixel_center": [
+            627.725,
+            676.709
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "mask_sha256": "862a21b22da3a89be107c8e5e1faed921f4a7ff8780724c09dc4684d94b817d6",
+      "geometric_reference": {
+        "closed_seam_center": {
+          "px512": [
+            254.684,
+            276.254
+          ],
+          "normalized_pixel_center": [
+            0.49840633,
+            0.540534431
+          ],
+          "original_pixel_center": [
+            624.502,
+            677.33
+          ]
+        },
+        "seam_left_extreme": {
+          "px512": [
+            225.0,
+            277.5
+          ],
+          "normalized_pixel_center": [
+            0.440429688,
+            0.54296875
+          ],
+          "original_pixel_center": [
+            551.799,
+            680.383
+          ]
+        },
+        "seam_right_extreme": {
+          "px512": [
+            285.0,
+            278.0
+          ],
+          "normalized_pixel_center": [
+            0.557617188,
+            0.543945312
+          ],
+          "original_pixel_center": [
+            698.752,
+            681.607
+          ]
+        }
+      },
+      "annotation_method": "visual grid annotation; approximate native pixel locations; no claim of anatomical ground truth"
+    },
+    "B06": {
+      "source": "elf_mouth_revision/calques/B06.png",
+      "sha256": "43dd725967c0381bde2187850cd30665112f5cf6d4eb0ceb19a3852007821666",
+      "alpha_bbox_512_exclusive": [
+        214,
+        262,
+        296,
+        300
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "image_left_commissure": {
+          "px512": [
+            221,
+            276
+          ],
+          "normalized_pixel_center": [
+            0.432617188,
+            0.540039062
+          ],
+          "original_pixel_center": [
+            542.002,
+            676.709
+          ]
+        },
+        "image_right_commissure": {
+          "px512": [
+            286,
+            277
+          ],
+          "normalized_pixel_center": [
+            0.559570312,
+            0.541992188
+          ],
+          "original_pixel_center": [
+            701.201,
+            679.158
+          ]
+        },
+        "seam_center": {
+          "px512": [
+            255,
+            273
+          ],
+          "normalized_pixel_center": [
+            0.499023438,
+            0.534179688
+          ],
+          "original_pixel_center": [
+            625.275,
+            669.361
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "mask_sha256": "4a59d53c57ba69aff49b287f7d2fc52b7532d971b28e38b210e6782c5130b560",
+      "geometric_reference": {
+        "closed_seam_center": {
+          "px512": [
+            255.625,
+            274.936
+          ],
+          "normalized_pixel_center": [
+            0.500244857,
+            0.537960176
+          ],
+          "original_pixel_center": [
+            626.807,
+            674.102
+          ]
+        },
+        "seam_left_extreme": {
+          "px512": [
+            223.0,
+            277.0
+          ],
+          "normalized_pixel_center": [
+            0.436523438,
+            0.541992188
+          ],
+          "original_pixel_center": [
+            546.9,
+            679.158
+          ]
+        },
+        "seam_right_extreme": {
+          "px512": [
+            288.0,
+            277.0
+          ],
+          "normalized_pixel_center": [
+            0.563476562,
+            0.541992188
+          ],
+          "original_pixel_center": [
+            706.1,
+            679.158
+          ]
+        }
+      },
+      "annotation_method": "visual grid annotation; approximate native pixel locations; no claim of anatomical ground truth"
+    },
+    "B07": {
+      "source": "elf_lot3_revision/calques/B07.png",
+      "sha256": "30d25947690ad99c3c720b0bcd716607c49a43e3da64f03c1a11e943cfc0a655",
+      "alpha_bbox_512_exclusive": [
+        211,
+        263,
+        299,
+        302
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "image_left_commissure": {
+          "px512": [
+            224,
+            278
+          ],
+          "normalized_pixel_center": [
+            0.438476562,
+            0.543945312
+          ],
+          "original_pixel_center": [
+            549.35,
+            681.607
+          ]
+        },
+        "image_right_commissure": {
+          "px512": [
+            288,
+            278
+          ],
+          "normalized_pixel_center": [
+            0.563476562,
+            0.543945312
+          ],
+          "original_pixel_center": [
+            706.1,
+            681.607
+          ]
+        },
+        "seam_center": {
+          "px512": [
+            256,
+            275
+          ],
+          "normalized_pixel_center": [
+            0.500976562,
+            0.538085938
+          ],
+          "original_pixel_center": [
+            627.725,
+            674.26
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "mask_sha256": "9309611ec839f2d33a37385002d593bf9ef3d38dae2d02b43a9e14a08d8a63b8",
+      "geometric_reference": {
+        "closed_seam_center": {
+          "px512": [
+            254.351,
+            276.264
+          ],
+          "normalized_pixel_center": [
+            0.497756099,
+            0.540554618
+          ],
+          "original_pixel_center": [
+            623.686,
+            677.355
+          ]
+        },
+        "seam_left_extreme": {
+          "px512": [
+            223.0,
+            279.5
+          ],
+          "normalized_pixel_center": [
+            0.436523438,
+            0.546875
+          ],
+          "original_pixel_center": [
+            546.9,
+            685.281
+          ]
+        },
+        "seam_right_extreme": {
+          "px512": [
+            287.0,
+            279.5
+          ],
+          "normalized_pixel_center": [
+            0.561523438,
+            0.546875
+          ],
+          "original_pixel_center": [
+            703.65,
+            685.281
+          ]
+        }
+      },
+      "annotation_method": "visual grid annotation; approximate native pixel locations; no claim of anatomical ground truth"
+    },
+    "B08": {
+      "source": "elf_lot3_revision/calques/B08.png",
+      "sha256": "7120a5caf5f353ebbce5323a34837a0072691c2bd317d37fe4abbedfe9897fd5",
+      "alpha_bbox_512_exclusive": [
+        211,
+        263,
+        299,
+        302
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "image_left_commissure": {
+          "px512": [
+            224,
+            277
+          ],
+          "normalized_pixel_center": [
+            0.438476562,
+            0.541992188
+          ],
+          "original_pixel_center": [
+            549.35,
+            679.158
+          ]
+        },
+        "image_right_commissure": {
+          "px512": [
+            286,
+            277
+          ],
+          "normalized_pixel_center": [
+            0.559570312,
+            0.541992188
+          ],
+          "original_pixel_center": [
+            701.201,
+            679.158
+          ]
+        },
+        "seam_center": {
+          "px512": [
+            256,
+            271
+          ],
+          "normalized_pixel_center": [
+            0.500976562,
+            0.530273438
+          ],
+          "original_pixel_center": [
+            627.725,
+            664.463
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "mask_sha256": "de64bf9d58b17996cf7a5c64286d17770010d3c03c865dc526f4c2bbda68e2ab",
+      "geometric_reference": {
+        "closed_seam_center": {
+          "px512": [
+            255.864,
+            273.549
+          ],
+          "normalized_pixel_center": [
+            0.500710996,
+            0.53525287
+          ],
+          "original_pixel_center": [
+            627.392,
+            670.707
+          ]
+        },
+        "seam_left_extreme": {
+          "px512": [
+            225.0,
+            277.5
+          ],
+          "normalized_pixel_center": [
+            0.440429688,
+            0.54296875
+          ],
+          "original_pixel_center": [
+            551.799,
+            680.383
+          ]
+        },
+        "seam_right_extreme": {
+          "px512": [
+            288.0,
+            277.5
+          ],
+          "normalized_pixel_center": [
+            0.563476562,
+            0.54296875
+          ],
+          "original_pixel_center": [
+            706.1,
+            680.383
+          ]
+        }
+      },
+      "annotation_method": "visual grid annotation; approximate native pixel locations; no claim of anatomical ground truth"
+    },
+    "B09": {
+      "source": "elf_lot3_revision/calques/B09.png",
+      "sha256": "cf8cc197c601adb3bcaa19856c7b846c0ccf0ce066e7dd30766a065aefc013a7",
+      "alpha_bbox_512_exclusive": [
+        216,
+        263,
+        299,
+        299
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "image_left_commissure": {
+          "px512": [
+            222,
+            278
+          ],
+          "normalized_pixel_center": [
+            0.434570312,
+            0.543945312
+          ],
+          "original_pixel_center": [
+            544.451,
+            681.607
+          ]
+        },
+        "image_right_commissure": {
+          "px512": [
+            290,
+            265
+          ],
+          "normalized_pixel_center": [
+            0.567382812,
+            0.518554688
+          ],
+          "original_pixel_center": [
+            710.998,
+            649.768
+          ]
+        },
+        "seam_center": {
+          "px512": [
+            256,
+            275
+          ],
+          "normalized_pixel_center": [
+            0.500976562,
+            0.538085938
+          ],
+          "original_pixel_center": [
+            627.725,
+            674.26
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "mask_sha256": "14cfde2285219c21e3f13499d6704088b11f6e91dae38b23cda1ccf98d3a4a73",
+      "geometric_reference": {
+        "closed_seam_center": {
+          "px512": [
+            256.359,
+            274.014
+          ],
+          "normalized_pixel_center": [
+            0.501677232,
+            0.53615921
+          ],
+          "original_pixel_center": [
+            628.603,
+            671.844
+          ]
+        },
+        "seam_left_extreme": {
+          "px512": [
+            223.0,
+            278.5
+          ],
+          "normalized_pixel_center": [
+            0.436523438,
+            0.544921875
+          ],
+          "original_pixel_center": [
+            546.9,
+            682.832
+          ]
+        },
+        "seam_right_extreme": {
+          "px512": [
+            293.0,
+            264.5
+          ],
+          "normalized_pixel_center": [
+            0.573242188,
+            0.517578125
+          ],
+          "original_pixel_center": [
+            718.346,
+            648.543
+          ]
+        }
+      },
+      "annotation_method": "visual grid annotation; approximate native pixel locations; no claim of anatomical ground truth"
+    },
+    "E01": {
+      "source": "elf_mouth_revision/calques/E01.png",
+      "sha256": "731d4d7bdd3ad899609188a76738b15283b32c027f6e89e8467054b5ac7f1f1a",
+      "alpha_bbox_512_exclusive": [
+        204,
+        205,
+        307,
+        229
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "image_left_outer_canthus": {
+          "px512": [
+            210,
+            210
+          ],
+          "normalized_pixel_center": [
+            0.411132812,
+            0.411132812
+          ],
+          "original_pixel_center": [
+            515.061,
+            515.061
+          ]
+        },
+        "image_left_inner_canthus": {
+          "px512": [
+            240,
+            214
+          ],
+          "normalized_pixel_center": [
+            0.469726562,
+            0.418945312
+          ],
+          "original_pixel_center": [
+            588.537,
+            524.857
+          ]
+        },
+        "image_right_outer_canthus": {
+          "px512": [
+            300,
+            210
+          ],
+          "normalized_pixel_center": [
+            0.586914062,
+            0.411132812
+          ],
+          "original_pixel_center": [
+            735.49,
+            515.061
+          ]
+        },
+        "image_right_inner_canthus": {
+          "px512": [
+            270,
+            214
+          ],
+          "normalized_pixel_center": [
+            0.528320312,
+            0.418945312
+          ],
+          "original_pixel_center": [
+            662.014,
+            524.857
+          ]
+        },
+        "image_left_canthal_midpoint": {
+          "px512": [
+            225.0,
+            212.0
+          ],
+          "normalized_pixel_center": [
+            0.440429688,
+            0.415039062
+          ],
+          "original_pixel_center": [
+            551.799,
+            519.959
+          ]
+        },
+        "image_left_iris_mask_center": {
+          "px512": [
+            225.5,
+            213.786
+          ],
+          "normalized_pixel_center": [
+            0.44140625,
+            0.418526786
+          ],
+          "original_pixel_center": [
+            553.023,
+            524.333
+          ]
+        },
+        "image_right_canthal_midpoint": {
+          "px512": [
+            285.0,
+            212.0
+          ],
+          "normalized_pixel_center": [
+            0.557617188,
+            0.415039062
+          ],
+          "original_pixel_center": [
+            698.752,
+            519.959
+          ]
+        },
+        "image_right_iris_mask_center": {
+          "px512": [
+            286.412,
+            213.118
+          ],
+          "normalized_pixel_center": [
+            0.56037454,
+            0.417221967
+          ],
+          "original_pixel_center": [
+            702.21,
+            522.696
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "mask_sha256": "618b8a09dcd59bb60bb1a0940b04808ed909f55454058750208cfd95c0edb492",
+      "geometric_reference": {
+        "image_left_mask_center": {
+          "px512": [
+            225.5,
+            213.786
+          ],
+          "normalized_pixel_center": [
+            0.44140625,
+            0.418526786
+          ],
+          "original_pixel_center": [
+            553.023,
+            524.333
+          ]
+        },
+        "image_right_mask_center": {
+          "px512": [
+            286.412,
+            213.118
+          ],
+          "normalized_pixel_center": [
+            0.56037454,
+            0.417221967
+          ],
+          "original_pixel_center": [
+            702.21,
+            522.696
+          ]
+        }
+      },
+      "image_left_axis_degrees": 7.595,
+      "image_right_axis_degrees": 172.405,
+      "annotation_method": "visual grid annotation; approximate native pixel locations; no claim of anatomical ground truth"
+    },
+    "E02": {
+      "source": "elf_mouth_revision/calques/E02.png",
+      "sha256": "d7b691196d3ec2735c256fc507bfde00a844ddd7f7c3d51770fea4affa8dc8c6",
+      "alpha_bbox_512_exclusive": [
+        204,
+        206,
+        308,
+        227
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "image_left_outer_canthus": {
+          "px512": [
+            210,
+            210
+          ],
+          "normalized_pixel_center": [
+            0.411132812,
+            0.411132812
+          ],
+          "original_pixel_center": [
+            515.061,
+            515.061
+          ]
+        },
+        "image_left_inner_canthus": {
+          "px512": [
+            240,
+            213
+          ],
+          "normalized_pixel_center": [
+            0.469726562,
+            0.416992188
+          ],
+          "original_pixel_center": [
+            588.537,
+            522.408
+          ]
+        },
+        "image_right_outer_canthus": {
+          "px512": [
+            300,
+            210
+          ],
+          "normalized_pixel_center": [
+            0.586914062,
+            0.411132812
+          ],
+          "original_pixel_center": [
+            735.49,
+            515.061
+          ]
+        },
+        "image_right_inner_canthus": {
+          "px512": [
+            270,
+            214
+          ],
+          "normalized_pixel_center": [
+            0.528320312,
+            0.418945312
+          ],
+          "original_pixel_center": [
+            662.014,
+            524.857
+          ]
+        },
+        "image_left_canthal_midpoint": {
+          "px512": [
+            225.0,
+            211.5
+          ],
+          "normalized_pixel_center": [
+            0.440429688,
+            0.4140625
+          ],
+          "original_pixel_center": [
+            551.799,
+            518.734
+          ]
+        },
+        "image_left_iris_mask_center": {
+          "px512": [
+            224.4,
+            213.2
+          ],
+          "normalized_pixel_center": [
+            0.439257813,
+            0.417382812
+          ],
+          "original_pixel_center": [
+            550.329,
+            522.898
+          ]
+        },
+        "image_right_canthal_midpoint": {
+          "px512": [
+            285.0,
+            212.0
+          ],
+          "normalized_pixel_center": [
+            0.557617188,
+            0.415039062
+          ],
+          "original_pixel_center": [
+            698.752,
+            519.959
+          ]
+        },
+        "image_right_iris_mask_center": {
+          "px512": [
+            282.4,
+            212.8
+          ],
+          "normalized_pixel_center": [
+            0.552539062,
+            0.416601563
+          ],
+          "original_pixel_center": [
+            692.384,
+            521.918
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "mask_sha256": "28c993104e8ca1f788a5e782a956ba7a63a914cf742f2c1e98e8a51da0600793",
+      "geometric_reference": {
+        "image_left_mask_center": {
+          "px512": [
+            224.4,
+            213.2
+          ],
+          "normalized_pixel_center": [
+            0.439257813,
+            0.417382812
+          ],
+          "original_pixel_center": [
+            550.329,
+            522.898
+          ]
+        },
+        "image_right_mask_center": {
+          "px512": [
+            282.4,
+            212.8
+          ],
+          "normalized_pixel_center": [
+            0.552539062,
+            0.416601563
+          ],
+          "original_pixel_center": [
+            692.384,
+            521.918
+          ]
+        }
+      },
+      "image_left_axis_degrees": 5.711,
+      "image_right_axis_degrees": 172.405,
+      "annotation_method": "visual grid annotation; approximate native pixel locations; no claim of anatomical ground truth"
+    },
+    "E03": {
+      "source": "elf_mouth_revision/calques/E03.png",
+      "sha256": "470769cbd6234544915aa9704d693bf586b0a32834df605560abc4f106c7b12b",
+      "alpha_bbox_512_exclusive": [
+        205,
+        205,
+        310,
+        228
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "image_left_outer_canthus": {
+          "px512": [
+            210,
+            210
+          ],
+          "normalized_pixel_center": [
+            0.411132812,
+            0.411132812
+          ],
+          "original_pixel_center": [
+            515.061,
+            515.061
+          ]
+        },
+        "image_left_inner_canthus": {
+          "px512": [
+            240,
+            213
+          ],
+          "normalized_pixel_center": [
+            0.469726562,
+            0.416992188
+          ],
+          "original_pixel_center": [
+            588.537,
+            522.408
+          ]
+        },
+        "image_right_outer_canthus": {
+          "px512": [
+            300,
+            210
+          ],
+          "normalized_pixel_center": [
+            0.586914062,
+            0.411132812
+          ],
+          "original_pixel_center": [
+            735.49,
+            515.061
+          ]
+        },
+        "image_right_inner_canthus": {
+          "px512": [
+            270,
+            213
+          ],
+          "normalized_pixel_center": [
+            0.528320312,
+            0.416992188
+          ],
+          "original_pixel_center": [
+            662.014,
+            522.408
+          ]
+        },
+        "image_left_canthal_midpoint": {
+          "px512": [
+            225.0,
+            211.5
+          ],
+          "normalized_pixel_center": [
+            0.440429688,
+            0.4140625
+          ],
+          "original_pixel_center": [
+            551.799,
+            518.734
+          ]
+        },
+        "image_left_iris_mask_center": {
+          "px512": [
+            227.25,
+            212.25
+          ],
+          "normalized_pixel_center": [
+            0.444824219,
+            0.415527344
+          ],
+          "original_pixel_center": [
+            557.31,
+            520.571
+          ]
+        },
+        "image_right_canthal_midpoint": {
+          "px512": [
+            285.0,
+            211.5
+          ],
+          "normalized_pixel_center": [
+            0.557617188,
+            0.4140625
+          ],
+          "original_pixel_center": [
+            698.752,
+            518.734
+          ]
+        },
+        "image_right_iris_mask_center": {
+          "px512": [
+            285.625,
+            212.25
+          ],
+          "normalized_pixel_center": [
+            0.558837891,
+            0.415527344
+          ],
+          "original_pixel_center": [
+            700.283,
+            520.571
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "mask_sha256": "ad6e90729bbe437c84d5e4261f22de47f0f454658d7b759c4bfc8a4ca6115abf",
+      "geometric_reference": {
+        "image_left_mask_center": {
+          "px512": [
+            227.25,
+            212.25
+          ],
+          "normalized_pixel_center": [
+            0.444824219,
+            0.415527344
+          ],
+          "original_pixel_center": [
+            557.31,
+            520.571
+          ]
+        },
+        "image_right_mask_center": {
+          "px512": [
+            285.625,
+            212.25
+          ],
+          "normalized_pixel_center": [
+            0.558837891,
+            0.415527344
+          ],
+          "original_pixel_center": [
+            700.283,
+            520.571
+          ]
+        }
+      },
+      "image_left_axis_degrees": 5.711,
+      "image_right_axis_degrees": 174.289,
+      "annotation_method": "visual grid annotation; approximate native pixel locations; no claim of anatomical ground truth"
+    },
+    "E04": {
+      "source": "elf_mouth_revision/calques/E04.png",
+      "sha256": "827998429f45f22426f0a317f4fc62996c767b313c79884d8b352f2258e1dcdb",
+      "alpha_bbox_512_exclusive": [
+        202,
+        205,
+        308,
+        227
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "image_left_outer_canthus": {
+          "px512": [
+            210,
+            208
+          ],
+          "normalized_pixel_center": [
+            0.411132812,
+            0.407226562
+          ],
+          "original_pixel_center": [
+            515.061,
+            510.162
+          ]
+        },
+        "image_left_inner_canthus": {
+          "px512": [
+            240,
+            213
+          ],
+          "normalized_pixel_center": [
+            0.469726562,
+            0.416992188
+          ],
+          "original_pixel_center": [
+            588.537,
+            522.408
+          ]
+        },
+        "image_right_outer_canthus": {
+          "px512": [
+            300,
+            208
+          ],
+          "normalized_pixel_center": [
+            0.586914062,
+            0.407226562
+          ],
+          "original_pixel_center": [
+            735.49,
+            510.162
+          ]
+        },
+        "image_right_inner_canthus": {
+          "px512": [
+            270,
+            213
+          ],
+          "normalized_pixel_center": [
+            0.528320312,
+            0.416992188
+          ],
+          "original_pixel_center": [
+            662.014,
+            522.408
+          ]
+        },
+        "image_left_canthal_midpoint": {
+          "px512": [
+            225.0,
+            210.5
+          ],
+          "normalized_pixel_center": [
+            0.440429688,
+            0.412109375
+          ],
+          "original_pixel_center": [
+            551.799,
+            516.285
+          ]
+        },
+        "image_left_iris_mask_center": {
+          "px512": [
+            226.21,
+            211.006
+          ],
+          "normalized_pixel_center": [
+            0.442793107,
+            0.413097463
+          ],
+          "original_pixel_center": [
+            554.763,
+            517.524
+          ]
+        },
+        "image_right_canthal_midpoint": {
+          "px512": [
+            285.0,
+            210.5
+          ],
+          "normalized_pixel_center": [
+            0.557617188,
+            0.412109375
+          ],
+          "original_pixel_center": [
+            698.752,
+            516.285
+          ]
+        },
+        "image_right_iris_mask_center": {
+          "px512": [
+            285.855,
+            211.429
+          ],
+          "normalized_pixel_center": [
+            0.559287854,
+            0.413924555
+          ],
+          "original_pixel_center": [
+            700.847,
+            518.561
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "mask_sha256": "2a1577adce29bdcec14b9290254855252f60cf05143ec483e96620aee94e5393",
+      "geometric_reference": {
+        "image_left_mask_center": {
+          "px512": [
+            226.21,
+            211.006
+          ],
+          "normalized_pixel_center": [
+            0.442793107,
+            0.413097463
+          ],
+          "original_pixel_center": [
+            554.763,
+            517.524
+          ]
+        },
+        "image_right_mask_center": {
+          "px512": [
+            285.855,
+            211.429
+          ],
+          "normalized_pixel_center": [
+            0.559287854,
+            0.413924555
+          ],
+          "original_pixel_center": [
+            700.847,
+            518.561
+          ]
+        }
+      },
+      "image_left_axis_degrees": 9.462,
+      "image_right_axis_degrees": 170.538,
+      "annotation_method": "visual grid annotation; approximate native pixel locations; no claim of anatomical ground truth"
+    },
+    "E05": {
+      "source": "elf_mouth_revision/calques/E05.png",
+      "sha256": "da3e7fe7fb5f048ab6bde19b4a6a9d9959165fd30806b735448e03eff89f7317",
+      "alpha_bbox_512_exclusive": [
+        203,
+        205,
+        309,
+        227
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "image_left_outer_canthus": {
+          "px512": [
+            210,
+            208
+          ],
+          "normalized_pixel_center": [
+            0.411132812,
+            0.407226562
+          ],
+          "original_pixel_center": [
+            515.061,
+            510.162
+          ]
+        },
+        "image_left_inner_canthus": {
+          "px512": [
+            240,
+            214
+          ],
+          "normalized_pixel_center": [
+            0.469726562,
+            0.418945312
+          ],
+          "original_pixel_center": [
+            588.537,
+            524.857
+          ]
+        },
+        "image_right_outer_canthus": {
+          "px512": [
+            300,
+            208
+          ],
+          "normalized_pixel_center": [
+            0.586914062,
+            0.407226562
+          ],
+          "original_pixel_center": [
+            735.49,
+            510.162
+          ]
+        },
+        "image_right_inner_canthus": {
+          "px512": [
+            270,
+            214
+          ],
+          "normalized_pixel_center": [
+            0.528320312,
+            0.418945312
+          ],
+          "original_pixel_center": [
+            662.014,
+            524.857
+          ]
+        },
+        "image_left_canthal_midpoint": {
+          "px512": [
+            225.0,
+            211.0
+          ],
+          "normalized_pixel_center": [
+            0.440429688,
+            0.413085938
+          ],
+          "original_pixel_center": [
+            551.799,
+            517.51
+          ]
+        },
+        "image_left_iris_mask_center": {
+          "px512": [
+            225.778,
+            213.0
+          ],
+          "normalized_pixel_center": [
+            0.441948785,
+            0.416992188
+          ],
+          "original_pixel_center": [
+            553.704,
+            522.408
+          ]
+        },
+        "image_right_canthal_midpoint": {
+          "px512": [
+            285.0,
+            211.0
+          ],
+          "normalized_pixel_center": [
+            0.557617188,
+            0.413085938
+          ],
+          "original_pixel_center": [
+            698.752,
+            517.51
+          ]
+        },
+        "image_right_iris_mask_center": {
+          "px512": [
+            286.2,
+            211.8
+          ],
+          "normalized_pixel_center": [
+            0.559960937,
+            0.414648438
+          ],
+          "original_pixel_center": [
+            701.691,
+            519.469
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "mask_sha256": "18f2d0f8f87430db87665be7f6d3bb4e75561c1a5779636aa285982f41c3bf26",
+      "geometric_reference": {
+        "image_left_mask_center": {
+          "px512": [
+            225.778,
+            213.0
+          ],
+          "normalized_pixel_center": [
+            0.441948785,
+            0.416992188
+          ],
+          "original_pixel_center": [
+            553.704,
+            522.408
+          ]
+        },
+        "image_right_mask_center": {
+          "px512": [
+            286.2,
+            211.8
+          ],
+          "normalized_pixel_center": [
+            0.559960937,
+            0.414648438
+          ],
+          "original_pixel_center": [
+            701.691,
+            519.469
+          ]
+        }
+      },
+      "image_left_axis_degrees": 11.31,
+      "image_right_axis_degrees": 168.69,
+      "annotation_method": "visual grid annotation; approximate native pixel locations; no claim of anatomical ground truth"
+    },
+    "E06": {
+      "source": "elf_mouth_revision/calques/E06.png",
+      "sha256": "3895531974f590ae3b17db7bda55f08e43a1b3340534917d23378d46e99313d5",
+      "alpha_bbox_512_exclusive": [
+        201,
+        191,
+        310,
+        220
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "image_left_outer_canthus": {
+          "px512": [
+            210,
+            203
+          ],
+          "normalized_pixel_center": [
+            0.411132812,
+            0.397460938
+          ],
+          "original_pixel_center": [
+            515.061,
+            497.916
+          ]
+        },
+        "image_left_inner_canthus": {
+          "px512": [
+            240,
+            209
+          ],
+          "normalized_pixel_center": [
+            0.469726562,
+            0.409179688
+          ],
+          "original_pixel_center": [
+            588.537,
+            512.611
+          ]
+        },
+        "image_right_outer_canthus": {
+          "px512": [
+            300,
+            203
+          ],
+          "normalized_pixel_center": [
+            0.586914062,
+            0.397460938
+          ],
+          "original_pixel_center": [
+            735.49,
+            497.916
+          ]
+        },
+        "image_right_inner_canthus": {
+          "px512": [
+            270,
+            209
+          ],
+          "normalized_pixel_center": [
+            0.528320312,
+            0.409179688
+          ],
+          "original_pixel_center": [
+            662.014,
+            512.611
+          ]
+        },
+        "image_left_canthal_midpoint": {
+          "px512": [
+            225.0,
+            206.0
+          ],
+          "normalized_pixel_center": [
+            0.440429688,
+            0.403320312
+          ],
+          "original_pixel_center": [
+            551.799,
+            505.264
+          ]
+        },
+        "image_left_iris_mask_center": {
+          "px512": [
+            227.769,
+            207.077
+          ],
+          "normalized_pixel_center": [
+            0.445838341,
+            0.405423678
+          ],
+          "original_pixel_center": [
+            558.581,
+            507.901
+          ]
+        },
+        "image_right_canthal_midpoint": {
+          "px512": [
+            285.0,
+            206.0
+          ],
+          "normalized_pixel_center": [
+            0.557617188,
+            0.403320312
+          ],
+          "original_pixel_center": [
+            698.752,
+            505.264
+          ]
+        },
+        "image_right_iris_mask_center": {
+          "px512": [
+            286.077,
+            207.077
+          ],
+          "normalized_pixel_center": [
+            0.559720553,
+            0.405423678
+          ],
+          "original_pixel_center": [
+            701.39,
+            507.901
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "mask_sha256": "e662f390383a7bbdcce51a7513b9e08f971365207aa5759dcb7b1fb0034af248",
+      "geometric_reference": {
+        "image_left_mask_center": {
+          "px512": [
+            227.769,
+            207.077
+          ],
+          "normalized_pixel_center": [
+            0.445838341,
+            0.405423678
+          ],
+          "original_pixel_center": [
+            558.581,
+            507.901
+          ]
+        },
+        "image_right_mask_center": {
+          "px512": [
+            286.077,
+            207.077
+          ],
+          "normalized_pixel_center": [
+            0.559720553,
+            0.405423678
+          ],
+          "original_pixel_center": [
+            701.39,
+            507.901
+          ]
+        }
+      },
+      "image_left_axis_degrees": 11.31,
+      "image_right_axis_degrees": 168.69,
+      "annotation_method": "visual grid annotation; approximate native pixel locations; no claim of anatomical ground truth"
+    },
+    "E07": {
+      "source": "elf_mouth_revision/calques/E07.png",
+      "sha256": "b393de3c0442acef1feea25def78ccb00cd8c7944c56766a6b79275e942bd9d7",
+      "alpha_bbox_512_exclusive": [
+        202,
+        191,
+        308,
+        220
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "image_left_outer_canthus": {
+          "px512": [
+            210,
+            202
+          ],
+          "normalized_pixel_center": [
+            0.411132812,
+            0.395507812
+          ],
+          "original_pixel_center": [
+            515.061,
+            495.467
+          ]
+        },
+        "image_left_inner_canthus": {
+          "px512": [
+            240,
+            209
+          ],
+          "normalized_pixel_center": [
+            0.469726562,
+            0.409179688
+          ],
+          "original_pixel_center": [
+            588.537,
+            512.611
+          ]
+        },
+        "image_right_outer_canthus": {
+          "px512": [
+            300,
+            202
+          ],
+          "normalized_pixel_center": [
+            0.586914062,
+            0.395507812
+          ],
+          "original_pixel_center": [
+            735.49,
+            495.467
+          ]
+        },
+        "image_right_inner_canthus": {
+          "px512": [
+            270,
+            209
+          ],
+          "normalized_pixel_center": [
+            0.528320312,
+            0.409179688
+          ],
+          "original_pixel_center": [
+            662.014,
+            512.611
+          ]
+        },
+        "image_left_canthal_midpoint": {
+          "px512": [
+            225.0,
+            205.5
+          ],
+          "normalized_pixel_center": [
+            0.440429688,
+            0.40234375
+          ],
+          "original_pixel_center": [
+            551.799,
+            504.039
+          ]
+        },
+        "image_left_iris_mask_center": {
+          "px512": [
+            226.545,
+            207.727
+          ],
+          "normalized_pixel_center": [
+            0.443448153,
+            0.406693892
+          ],
+          "original_pixel_center": [
+            555.584,
+            509.494
+          ]
+        },
+        "image_right_canthal_midpoint": {
+          "px512": [
+            285.0,
+            205.5
+          ],
+          "normalized_pixel_center": [
+            0.557617188,
+            0.40234375
+          ],
+          "original_pixel_center": [
+            698.752,
+            504.039
+          ]
+        },
+        "image_right_iris_mask_center": {
+          "px512": [
+            285.0,
+            208.091
+          ],
+          "normalized_pixel_center": [
+            0.557617188,
+            0.407404119
+          ],
+          "original_pixel_center": [
+            698.752,
+            510.385
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "mask_sha256": "016c1648e9536caa6197816fb6ceb412fb29376b2b750547aedb9f73c01e7d1d",
+      "geometric_reference": {
+        "image_left_mask_center": {
+          "px512": [
+            226.545,
+            207.727
+          ],
+          "normalized_pixel_center": [
+            0.443448153,
+            0.406693892
+          ],
+          "original_pixel_center": [
+            555.584,
+            509.494
+          ]
+        },
+        "image_right_mask_center": {
+          "px512": [
+            285.0,
+            208.091
+          ],
+          "normalized_pixel_center": [
+            0.557617188,
+            0.407404119
+          ],
+          "original_pixel_center": [
+            698.752,
+            510.385
+          ]
+        }
+      },
+      "image_left_axis_degrees": 13.134,
+      "image_right_axis_degrees": 166.866,
+      "annotation_method": "visual grid annotation; approximate native pixel locations; no claim of anatomical ground truth"
+    },
+    "E08": {
+      "source": "elf_mouth_revision/calques/E08.png",
+      "sha256": "89ee190b7730eccf67d509e6e550d330644d6675ba07df3e1c87664600c4495b",
+      "alpha_bbox_512_exclusive": [
+        203,
+        191,
+        308,
+        220
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "image_left_outer_canthus": {
+          "px512": [
+            210,
+            203
+          ],
+          "normalized_pixel_center": [
+            0.411132812,
+            0.397460938
+          ],
+          "original_pixel_center": [
+            515.061,
+            497.916
+          ]
+        },
+        "image_left_inner_canthus": {
+          "px512": [
+            240,
+            211
+          ],
+          "normalized_pixel_center": [
+            0.469726562,
+            0.413085938
+          ],
+          "original_pixel_center": [
+            588.537,
+            517.51
+          ]
+        },
+        "image_right_outer_canthus": {
+          "px512": [
+            300,
+            203
+          ],
+          "normalized_pixel_center": [
+            0.586914062,
+            0.397460938
+          ],
+          "original_pixel_center": [
+            735.49,
+            497.916
+          ]
+        },
+        "image_right_inner_canthus": {
+          "px512": [
+            270,
+            211
+          ],
+          "normalized_pixel_center": [
+            0.528320312,
+            0.413085938
+          ],
+          "original_pixel_center": [
+            662.014,
+            517.51
+          ]
+        },
+        "image_left_canthal_midpoint": {
+          "px512": [
+            225.0,
+            207.0
+          ],
+          "normalized_pixel_center": [
+            0.440429688,
+            0.405273438
+          ],
+          "original_pixel_center": [
+            551.799,
+            507.713
+          ]
+        },
+        "image_left_iris_mask_center": {
+          "px512": [
+            227.0,
+            207.714
+          ],
+          "normalized_pixel_center": [
+            0.444335938,
+            0.406668527
+          ],
+          "original_pixel_center": [
+            556.697,
+            509.462
+          ]
+        },
+        "image_right_canthal_midpoint": {
+          "px512": [
+            285.0,
+            207.0
+          ],
+          "normalized_pixel_center": [
+            0.557617188,
+            0.405273438
+          ],
+          "original_pixel_center": [
+            698.752,
+            507.713
+          ]
+        },
+        "image_right_iris_mask_center": {
+          "px512": [
+            286.0,
+            207.571
+          ],
+          "normalized_pixel_center": [
+            0.559570312,
+            0.406389509
+          ],
+          "original_pixel_center": [
+            701.201,
+            509.112
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "mask_sha256": "2921c2c0f1cc32fcb6f3f88dcd288b0e08e37edae66fcf0a1e6e95161135cdf5",
+      "geometric_reference": {
+        "image_left_mask_center": {
+          "px512": [
+            227.0,
+            207.714
+          ],
+          "normalized_pixel_center": [
+            0.444335938,
+            0.406668527
+          ],
+          "original_pixel_center": [
+            556.697,
+            509.462
+          ]
+        },
+        "image_right_mask_center": {
+          "px512": [
+            286.0,
+            207.571
+          ],
+          "normalized_pixel_center": [
+            0.559570312,
+            0.406389509
+          ],
+          "original_pixel_center": [
+            701.201,
+            509.112
+          ]
+        }
+      },
+      "image_left_axis_degrees": 14.931,
+      "image_right_axis_degrees": 165.069,
+      "annotation_method": "visual grid annotation; approximate native pixel locations; no claim of anatomical ground truth"
+    },
+    "E09": {
+      "source": "elf_mouth_revision/calques/E09.png",
+      "sha256": "de694dd5e72329bb7e8fb998b2445316a5451666e46164884b382cc87a47fbbf",
+      "alpha_bbox_512_exclusive": [
+        202,
+        191,
+        308,
+        220
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "image_left_outer_canthus": {
+          "px512": [
+            210,
+            202
+          ],
+          "normalized_pixel_center": [
+            0.411132812,
+            0.395507812
+          ],
+          "original_pixel_center": [
+            515.061,
+            495.467
+          ]
+        },
+        "image_left_inner_canthus": {
+          "px512": [
+            240,
+            211
+          ],
+          "normalized_pixel_center": [
+            0.469726562,
+            0.413085938
+          ],
+          "original_pixel_center": [
+            588.537,
+            517.51
+          ]
+        },
+        "image_right_outer_canthus": {
+          "px512": [
+            300,
+            202
+          ],
+          "normalized_pixel_center": [
+            0.586914062,
+            0.395507812
+          ],
+          "original_pixel_center": [
+            735.49,
+            495.467
+          ]
+        },
+        "image_right_inner_canthus": {
+          "px512": [
+            270,
+            211
+          ],
+          "normalized_pixel_center": [
+            0.528320312,
+            0.413085938
+          ],
+          "original_pixel_center": [
+            662.014,
+            517.51
+          ]
+        },
+        "image_left_canthal_midpoint": {
+          "px512": [
+            225.0,
+            206.5
+          ],
+          "normalized_pixel_center": [
+            0.440429688,
+            0.404296875
+          ],
+          "original_pixel_center": [
+            551.799,
+            506.488
+          ]
+        },
+        "image_left_iris_mask_center": {
+          "px512": [
+            226.429,
+            207.429
+          ],
+          "normalized_pixel_center": [
+            0.443219866,
+            0.406110491
+          ],
+          "original_pixel_center": [
+            555.298,
+            508.763
+          ]
+        },
+        "image_right_canthal_midpoint": {
+          "px512": [
+            285.0,
+            206.5
+          ],
+          "normalized_pixel_center": [
+            0.557617188,
+            0.404296875
+          ],
+          "original_pixel_center": [
+            698.752,
+            506.488
+          ]
+        },
+        "image_right_iris_mask_center": {
+          "px512": [
+            284.9,
+            207.5
+          ],
+          "normalized_pixel_center": [
+            0.557421875,
+            0.40625
+          ],
+          "original_pixel_center": [
+            698.507,
+            508.938
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "mask_sha256": "391d9d3e58c82ea92ebe441d26d3cb312567fb3dc66f2fee414a6f6dfd9003d7",
+      "geometric_reference": {
+        "image_left_mask_center": {
+          "px512": [
+            226.429,
+            207.429
+          ],
+          "normalized_pixel_center": [
+            0.443219866,
+            0.406110491
+          ],
+          "original_pixel_center": [
+            555.298,
+            508.763
+          ]
+        },
+        "image_right_mask_center": {
+          "px512": [
+            284.9,
+            207.5
+          ],
+          "normalized_pixel_center": [
+            0.557421875,
+            0.40625
+          ],
+          "original_pixel_center": [
+            698.507,
+            508.938
+          ]
+        }
+      },
+      "image_left_axis_degrees": 16.699,
+      "image_right_axis_degrees": 163.301,
+      "annotation_method": "visual grid annotation; approximate native pixel locations; no claim of anatomical ground truth"
+    },
+    "E10": {
+      "source": "elf_mouth_revision/calques/E10.png",
+      "sha256": "a67e243b20408342601c22b61019ba68d8b2d6e9b0e71672db9cb67a7650a8d9",
+      "alpha_bbox_512_exclusive": [
+        202,
+        191,
+        309,
+        220
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "image_left_outer_canthus": {
+          "px512": [
+            210,
+            203
+          ],
+          "normalized_pixel_center": [
+            0.411132812,
+            0.397460938
+          ],
+          "original_pixel_center": [
+            515.061,
+            497.916
+          ]
+        },
+        "image_left_inner_canthus": {
+          "px512": [
+            240,
+            209
+          ],
+          "normalized_pixel_center": [
+            0.469726562,
+            0.409179688
+          ],
+          "original_pixel_center": [
+            588.537,
+            512.611
+          ]
+        },
+        "image_right_outer_canthus": {
+          "px512": [
+            300,
+            203
+          ],
+          "normalized_pixel_center": [
+            0.586914062,
+            0.397460938
+          ],
+          "original_pixel_center": [
+            735.49,
+            497.916
+          ]
+        },
+        "image_right_inner_canthus": {
+          "px512": [
+            270,
+            209
+          ],
+          "normalized_pixel_center": [
+            0.528320312,
+            0.409179688
+          ],
+          "original_pixel_center": [
+            662.014,
+            512.611
+          ]
+        },
+        "image_left_canthal_midpoint": {
+          "px512": [
+            225.0,
+            206.0
+          ],
+          "normalized_pixel_center": [
+            0.440429688,
+            0.403320312
+          ],
+          "original_pixel_center": [
+            551.799,
+            505.264
+          ]
+        },
+        "image_left_iris_mask_center": {
+          "px512": [
+            226.25,
+            208.125
+          ],
+          "normalized_pixel_center": [
+            0.442871094,
+            0.407470703
+          ],
+          "original_pixel_center": [
+            554.86,
+            510.468
+          ]
+        },
+        "image_right_canthal_midpoint": {
+          "px512": [
+            285.0,
+            206.0
+          ],
+          "normalized_pixel_center": [
+            0.557617188,
+            0.403320312
+          ],
+          "original_pixel_center": [
+            698.752,
+            505.264
+          ]
+        },
+        "image_right_iris_mask_center": {
+          "px512": [
+            285.375,
+            208.0
+          ],
+          "normalized_pixel_center": [
+            0.558349609,
+            0.407226562
+          ],
+          "original_pixel_center": [
+            699.67,
+            510.162
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "mask_sha256": "ebb662f33c9b8e8875e1df4ae84afce8ebb67ce68762587204cf33cae5fb9e70",
+      "geometric_reference": {
+        "image_left_mask_center": {
+          "px512": [
+            226.25,
+            208.125
+          ],
+          "normalized_pixel_center": [
+            0.442871094,
+            0.407470703
+          ],
+          "original_pixel_center": [
+            554.86,
+            510.468
+          ]
+        },
+        "image_right_mask_center": {
+          "px512": [
+            285.375,
+            208.0
+          ],
+          "normalized_pixel_center": [
+            0.558349609,
+            0.407226562
+          ],
+          "original_pixel_center": [
+            699.67,
+            510.162
+          ]
+        }
+      },
+      "image_left_axis_degrees": 11.31,
+      "image_right_axis_degrees": 168.69,
+      "annotation_method": "visual grid annotation; approximate native pixel locations; no claim of anatomical ground truth"
+    },
+    "E11": {
+      "source": "elf_lot3_revision/calques/E11.png",
+      "sha256": "e5ebbb526d8992eeb9abfc84c267181ad86c4c4bae46a05992e495218be1c52f",
+      "alpha_bbox_512_exclusive": [
+        200,
+        202,
+        313,
+        232
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "image_left_outer_canthus": {
+          "px512": [
+            204,
+            213
+          ],
+          "normalized_pixel_center": [
+            0.399414062,
+            0.416992188
+          ],
+          "original_pixel_center": [
+            500.365,
+            522.408
+          ]
+        },
+        "image_left_inner_canthus": {
+          "px512": [
+            244,
+            215
+          ],
+          "normalized_pixel_center": [
+            0.477539062,
+            0.420898438
+          ],
+          "original_pixel_center": [
+            598.334,
+            527.307
+          ]
+        },
+        "image_right_outer_canthus": {
+          "px512": [
+            308,
+            213
+          ],
+          "normalized_pixel_center": [
+            0.602539062,
+            0.416992188
+          ],
+          "original_pixel_center": [
+            755.084,
+            522.408
+          ]
+        },
+        "image_right_inner_canthus": {
+          "px512": [
+            267,
+            215
+          ],
+          "normalized_pixel_center": [
+            0.522460938,
+            0.420898438
+          ],
+          "original_pixel_center": [
+            654.666,
+            527.307
+          ]
+        },
+        "image_left_canthal_midpoint": {
+          "px512": [
+            224.0,
+            214.0
+          ],
+          "normalized_pixel_center": [
+            0.438476562,
+            0.418945312
+          ],
+          "original_pixel_center": [
+            549.35,
+            524.857
+          ]
+        },
+        "image_left_iris_mask_center": {
+          "px512": [
+            227.0,
+            213.25
+          ],
+          "normalized_pixel_center": [
+            0.444335938,
+            0.417480469
+          ],
+          "original_pixel_center": [
+            556.697,
+            523.021
+          ]
+        },
+        "image_right_canthal_midpoint": {
+          "px512": [
+            287.5,
+            214.0
+          ],
+          "normalized_pixel_center": [
+            0.5625,
+            0.418945312
+          ],
+          "original_pixel_center": [
+            704.875,
+            524.857
+          ]
+        },
+        "image_right_iris_mask_center": {
+          "px512": [
+            287.0,
+            213.5
+          ],
+          "normalized_pixel_center": [
+            0.561523438,
+            0.41796875
+          ],
+          "original_pixel_center": [
+            703.65,
+            523.633
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "mask_sha256": "78e96c4faf3c17d51f6e412452d146f71660c753b167465be8be5ce3bb42e13a",
+      "geometric_reference": {
+        "image_left_mask_center": {
+          "px512": [
+            227.0,
+            213.25
+          ],
+          "normalized_pixel_center": [
+            0.444335938,
+            0.417480469
+          ],
+          "original_pixel_center": [
+            556.697,
+            523.021
+          ]
+        },
+        "image_right_mask_center": {
+          "px512": [
+            287.0,
+            213.5
+          ],
+          "normalized_pixel_center": [
+            0.561523438,
+            0.41796875
+          ],
+          "original_pixel_center": [
+            703.65,
+            523.633
+          ]
+        }
+      },
+      "image_left_axis_degrees": 2.862,
+      "image_right_axis_degrees": 177.207,
+      "annotation_method": "visual grid annotation; approximate native pixel locations; no claim of anatomical ground truth"
+    },
+    "E12": {
+      "source": "elf_lot3_revision/calques/E12.png",
+      "sha256": "c77027dc5c63e94b9b7226a9d6d876b15cfd0355ff78498e1124f9425c5d5aa8",
+      "alpha_bbox_512_exclusive": [
+        200,
+        202,
+        313,
+        232
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "image_left_outer_canthus": {
+          "px512": [
+            207,
+            206
+          ],
+          "normalized_pixel_center": [
+            0.405273438,
+            0.403320312
+          ],
+          "original_pixel_center": [
+            507.713,
+            505.264
+          ]
+        },
+        "image_left_inner_canthus": {
+          "px512": [
+            246,
+            216
+          ],
+          "normalized_pixel_center": [
+            0.481445312,
+            0.422851562
+          ],
+          "original_pixel_center": [
+            603.232,
+            529.756
+          ]
+        },
+        "image_right_outer_canthus": {
+          "px512": [
+            306,
+            206
+          ],
+          "normalized_pixel_center": [
+            0.598632812,
+            0.403320312
+          ],
+          "original_pixel_center": [
+            750.186,
+            505.264
+          ]
+        },
+        "image_right_inner_canthus": {
+          "px512": [
+            265,
+            216
+          ],
+          "normalized_pixel_center": [
+            0.518554688,
+            0.422851562
+          ],
+          "original_pixel_center": [
+            649.768,
+            529.756
+          ]
+        },
+        "image_left_canthal_midpoint": {
+          "px512": [
+            226.5,
+            211.0
+          ],
+          "normalized_pixel_center": [
+            0.443359375,
+            0.413085938
+          ],
+          "original_pixel_center": [
+            555.473,
+            517.51
+          ]
+        },
+        "image_left_iris_mask_center": {
+          "px512": [
+            227.5,
+            212.0
+          ],
+          "normalized_pixel_center": [
+            0.4453125,
+            0.415039062
+          ],
+          "original_pixel_center": [
+            557.922,
+            519.959
+          ]
+        },
+        "image_right_canthal_midpoint": {
+          "px512": [
+            285.5,
+            211.0
+          ],
+          "normalized_pixel_center": [
+            0.55859375,
+            0.413085938
+          ],
+          "original_pixel_center": [
+            699.977,
+            517.51
+          ]
+        },
+        "image_right_iris_mask_center": {
+          "px512": [
+            286.0,
+            211.8
+          ],
+          "normalized_pixel_center": [
+            0.559570312,
+            0.414648438
+          ],
+          "original_pixel_center": [
+            701.201,
+            519.469
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "mask_sha256": "b159c30b07ac027efa027d53e9730f3520058f0432871582d83f1782cdbf9181",
+      "geometric_reference": {
+        "image_left_mask_center": {
+          "px512": [
+            227.5,
+            212.0
+          ],
+          "normalized_pixel_center": [
+            0.4453125,
+            0.415039062
+          ],
+          "original_pixel_center": [
+            557.922,
+            519.959
+          ]
+        },
+        "image_right_mask_center": {
+          "px512": [
+            286.0,
+            211.8
+          ],
+          "normalized_pixel_center": [
+            0.559570312,
+            0.414648438
+          ],
+          "original_pixel_center": [
+            701.201,
+            519.469
+          ]
+        }
+      },
+      "image_left_axis_degrees": 14.381,
+      "image_right_axis_degrees": 166.293,
+      "annotation_method": "visual grid annotation; approximate native pixel locations; no claim of anatomical ground truth"
+    },
+    "E13": {
+      "source": "elf_lot3_revision/calques/E13.png",
+      "sha256": "800421df4fd36b52759829422fd11f56929fa97193fd6e543dcc9c6602ed2653",
+      "alpha_bbox_512_exclusive": [
+        200,
+        202,
+        313,
+        232
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "image_left_outer_canthus": {
+          "px512": [
+            207,
+            206
+          ],
+          "normalized_pixel_center": [
+            0.405273438,
+            0.403320312
+          ],
+          "original_pixel_center": [
+            507.713,
+            505.264
+          ]
+        },
+        "image_left_inner_canthus": {
+          "px512": [
+            245,
+            216
+          ],
+          "normalized_pixel_center": [
+            0.479492188,
+            0.422851562
+          ],
+          "original_pixel_center": [
+            600.783,
+            529.756
+          ]
+        },
+        "image_right_outer_canthus": {
+          "px512": [
+            305,
+            206
+          ],
+          "normalized_pixel_center": [
+            0.596679688,
+            0.403320312
+          ],
+          "original_pixel_center": [
+            747.736,
+            505.264
+          ]
+        },
+        "image_right_inner_canthus": {
+          "px512": [
+            265,
+            216
+          ],
+          "normalized_pixel_center": [
+            0.518554688,
+            0.422851562
+          ],
+          "original_pixel_center": [
+            649.768,
+            529.756
+          ]
+        },
+        "image_left_canthal_midpoint": {
+          "px512": [
+            226.0,
+            211.0
+          ],
+          "normalized_pixel_center": [
+            0.442382812,
+            0.413085938
+          ],
+          "original_pixel_center": [
+            554.248,
+            517.51
+          ]
+        },
+        "image_left_iris_mask_center": {
+          "px512": [
+            225.5,
+            212.5
+          ],
+          "normalized_pixel_center": [
+            0.44140625,
+            0.416015625
+          ],
+          "original_pixel_center": [
+            553.023,
+            521.184
+          ]
+        },
+        "image_right_canthal_midpoint": {
+          "px512": [
+            285.0,
+            211.0
+          ],
+          "normalized_pixel_center": [
+            0.557617188,
+            0.413085938
+          ],
+          "original_pixel_center": [
+            698.752,
+            517.51
+          ]
+        },
+        "image_right_iris_mask_center": {
+          "px512": [
+            286.333,
+            211.333
+          ],
+          "normalized_pixel_center": [
+            0.560221354,
+            0.413736979
+          ],
+          "original_pixel_center": [
+            702.018,
+            518.326
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "mask_sha256": "f5d35052010181bb2e7da87e378682aad01376f30f15d9d3dd1fa5de9bdafdcb",
+      "geometric_reference": {
+        "image_left_mask_center": {
+          "px512": [
+            225.5,
+            212.5
+          ],
+          "normalized_pixel_center": [
+            0.44140625,
+            0.416015625
+          ],
+          "original_pixel_center": [
+            553.023,
+            521.184
+          ]
+        },
+        "image_right_mask_center": {
+          "px512": [
+            286.333,
+            211.333
+          ],
+          "normalized_pixel_center": [
+            0.560221354,
+            0.413736979
+          ],
+          "original_pixel_center": [
+            702.018,
+            518.326
+          ]
+        }
+      },
+      "image_left_axis_degrees": 14.744,
+      "image_right_axis_degrees": 165.964,
+      "annotation_method": "visual grid annotation; approximate native pixel locations; no claim of anatomical ground truth"
+    },
+    "E14": {
+      "source": "elf_lot3_revision/calques/E14.png",
+      "sha256": "c1ab93fd4cb70fc720ef077564abf1e95f2ec5e0e51114ad8413ab486c4dfdd5",
+      "alpha_bbox_512_exclusive": [
+        200,
+        202,
+        313,
+        232
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "image_left_outer_canthus": {
+          "px512": [
+            205,
+            211
+          ],
+          "normalized_pixel_center": [
+            0.401367188,
+            0.413085938
+          ],
+          "original_pixel_center": [
+            502.814,
+            517.51
+          ]
+        },
+        "image_left_inner_canthus": {
+          "px512": [
+            247,
+            214
+          ],
+          "normalized_pixel_center": [
+            0.483398438,
+            0.418945312
+          ],
+          "original_pixel_center": [
+            605.682,
+            524.857
+          ]
+        },
+        "image_right_outer_canthus": {
+          "px512": [
+            305,
+            207
+          ],
+          "normalized_pixel_center": [
+            0.596679688,
+            0.405273438
+          ],
+          "original_pixel_center": [
+            747.736,
+            507.713
+          ]
+        },
+        "image_right_inner_canthus": {
+          "px512": [
+            265,
+            212
+          ],
+          "normalized_pixel_center": [
+            0.518554688,
+            0.415039062
+          ],
+          "original_pixel_center": [
+            649.768,
+            519.959
+          ]
+        },
+        "image_left_canthal_midpoint": {
+          "px512": [
+            226.0,
+            212.5
+          ],
+          "normalized_pixel_center": [
+            0.442382812,
+            0.416015625
+          ],
+          "original_pixel_center": [
+            554.248,
+            521.184
+          ]
+        },
+        "image_left_iris_mask_center": {
+          "px512": [
+            227.0,
+            214.091
+          ],
+          "normalized_pixel_center": [
+            0.444335938,
+            0.419122869
+          ],
+          "original_pixel_center": [
+            556.697,
+            525.08
+          ]
+        },
+        "image_right_canthal_midpoint": {
+          "px512": [
+            285.0,
+            209.5
+          ],
+          "normalized_pixel_center": [
+            0.557617188,
+            0.41015625
+          ],
+          "original_pixel_center": [
+            698.752,
+            513.836
+          ]
+        },
+        "image_right_iris_mask_center": {
+          "px512": [
+            286.917,
+            211.5
+          ],
+          "normalized_pixel_center": [
+            0.561360677,
+            0.4140625
+          ],
+          "original_pixel_center": [
+            703.446,
+            518.734
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "mask_sha256": "7e010281c5c2c2d35cf1f98041862644ae4198c8401c14c740972de9215085cd",
+      "geometric_reference": {
+        "image_left_mask_center": {
+          "px512": [
+            227.0,
+            214.091
+          ],
+          "normalized_pixel_center": [
+            0.444335938,
+            0.419122869
+          ],
+          "original_pixel_center": [
+            556.697,
+            525.08
+          ]
+        },
+        "image_right_mask_center": {
+          "px512": [
+            286.917,
+            211.5
+          ],
+          "normalized_pixel_center": [
+            0.561360677,
+            0.4140625
+          ],
+          "original_pixel_center": [
+            703.446,
+            518.734
+          ]
+        }
+      },
+      "image_left_axis_degrees": 4.086,
+      "image_right_axis_degrees": 172.875,
+      "annotation_method": "visual grid annotation; approximate native pixel locations; no claim of anatomical ground truth"
+    },
+    "N01": {
+      "source": "elf_mouth_revision/calques/N01.png",
+      "sha256": "f4735112703ac08bb4626684eac1959e066cc6ea6fba81fb9dd48e8bac6a6e28",
+      "alpha_bbox_512_exclusive": [
+        232,
+        198,
+        278,
+        268
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "bridge": {
+          "px512": [
+            255,
+            217
+          ],
+          "normalized_pixel_center": [
+            0.499023438,
+            0.424804688
+          ],
+          "original_pixel_center": [
+            625.275,
+            532.205
+          ]
+        },
+        "tip": {
+          "px512": [
+            255,
+            241
+          ],
+          "normalized_pixel_center": [
+            0.499023438,
+            0.471679688
+          ],
+          "original_pixel_center": [
+            625.275,
+            590.986
+          ]
+        },
+        "image_left_nostril": {
+          "px512": [
+            243,
+            245
+          ],
+          "normalized_pixel_center": [
+            0.475585938,
+            0.479492188
+          ],
+          "original_pixel_center": [
+            595.885,
+            600.783
+          ]
+        },
+        "image_right_nostril": {
+          "px512": [
+            265,
+            245
+          ],
+          "normalized_pixel_center": [
+            0.518554688,
+            0.479492188
+          ],
+          "original_pixel_center": [
+            649.768,
+            600.783
+          ]
+        },
+        "subnasale": {
+          "px512": [
+            255,
+            251
+          ],
+          "normalized_pixel_center": [
+            0.499023438,
+            0.491210938
+          ],
+          "original_pixel_center": [
+            625.275,
+            615.479
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "note": "Bounding-box proxies, not anatomical tip/nostril annotations.",
+      "geometric_reference": {
+        "support_center": {
+          "px512": [
+            254.46,
+            234.811
+          ],
+          "normalized_pixel_center": [
+            0.49796958,
+            0.459591736
+          ],
+          "original_pixel_center": [
+            623.954,
+            575.828
+          ]
+        },
+        "bridge_proxy": {
+          "px512": [
+            254.5,
+            208.5
+          ],
+          "normalized_pixel_center": [
+            0.498046875,
+            0.408203125
+          ],
+          "original_pixel_center": [
+            624.051,
+            511.387
+          ]
+        },
+        "base_proxy": {
+          "px512": [
+            254.5,
+            257.5
+          ],
+          "normalized_pixel_center": [
+            0.498046875,
+            0.50390625
+          ],
+          "original_pixel_center": [
+            624.051,
+            631.398
+          ]
+        }
+      },
+      "annotation_method": "visual grid annotation; approximate native pixel locations; no claim of anatomical ground truth"
+    },
+    "N02": {
+      "source": "elf_mouth_revision/calques/N02.png",
+      "sha256": "10096028bc3d93f023ef567eb709342485ad07b97beeffb6b3429afd638997dd",
+      "alpha_bbox_512_exclusive": [
+        230,
+        198,
+        281,
+        268
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "bridge": {
+          "px512": [
+            255,
+            217
+          ],
+          "normalized_pixel_center": [
+            0.499023438,
+            0.424804688
+          ],
+          "original_pixel_center": [
+            625.275,
+            532.205
+          ]
+        },
+        "tip": {
+          "px512": [
+            255,
+            242
+          ],
+          "normalized_pixel_center": [
+            0.499023438,
+            0.473632812
+          ],
+          "original_pixel_center": [
+            625.275,
+            593.436
+          ]
+        },
+        "image_left_nostril": {
+          "px512": [
+            244,
+            246
+          ],
+          "normalized_pixel_center": [
+            0.477539062,
+            0.481445312
+          ],
+          "original_pixel_center": [
+            598.334,
+            603.232
+          ]
+        },
+        "image_right_nostril": {
+          "px512": [
+            267,
+            246
+          ],
+          "normalized_pixel_center": [
+            0.522460938,
+            0.481445312
+          ],
+          "original_pixel_center": [
+            654.666,
+            603.232
+          ]
+        },
+        "subnasale": {
+          "px512": [
+            255,
+            252
+          ],
+          "normalized_pixel_center": [
+            0.499023438,
+            0.493164062
+          ],
+          "original_pixel_center": [
+            625.275,
+            617.928
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "note": "Bounding-box proxies, not anatomical tip/nostril annotations.",
+      "geometric_reference": {
+        "support_center": {
+          "px512": [
+            254.955,
+            234.813
+          ],
+          "normalized_pixel_center": [
+            0.49893598,
+            0.459594793
+          ],
+          "original_pixel_center": [
+            625.166,
+            575.832
+          ]
+        },
+        "bridge_proxy": {
+          "px512": [
+            255.0,
+            208.5
+          ],
+          "normalized_pixel_center": [
+            0.499023438,
+            0.408203125
+          ],
+          "original_pixel_center": [
+            625.275,
+            511.387
+          ]
+        },
+        "base_proxy": {
+          "px512": [
+            255.0,
+            257.5
+          ],
+          "normalized_pixel_center": [
+            0.499023438,
+            0.50390625
+          ],
+          "original_pixel_center": [
+            625.275,
+            631.398
+          ]
+        }
+      },
+      "annotation_method": "visual grid annotation; approximate native pixel locations; no claim of anatomical ground truth"
+    },
+    "N03": {
+      "source": "elf_mouth_revision/calques/N03.png",
+      "sha256": "142f7df5f3fead6bc5c00b5d53c5bc4dd8d469f9ca13c2d5b448d16d3f5b100a",
+      "alpha_bbox_512_exclusive": [
+        226,
+        198,
+        285,
+        268
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "bridge": {
+          "px512": [
+            255,
+            217
+          ],
+          "normalized_pixel_center": [
+            0.499023438,
+            0.424804688
+          ],
+          "original_pixel_center": [
+            625.275,
+            532.205
+          ]
+        },
+        "tip": {
+          "px512": [
+            255,
+            242
+          ],
+          "normalized_pixel_center": [
+            0.499023438,
+            0.473632812
+          ],
+          "original_pixel_center": [
+            625.275,
+            593.436
+          ]
+        },
+        "image_left_nostril": {
+          "px512": [
+            241,
+            246
+          ],
+          "normalized_pixel_center": [
+            0.471679688,
+            0.481445312
+          ],
+          "original_pixel_center": [
+            590.986,
+            603.232
+          ]
+        },
+        "image_right_nostril": {
+          "px512": [
+            271,
+            246
+          ],
+          "normalized_pixel_center": [
+            0.530273438,
+            0.481445312
+          ],
+          "original_pixel_center": [
+            664.463,
+            603.232
+          ]
+        },
+        "subnasale": {
+          "px512": [
+            255,
+            252
+          ],
+          "normalized_pixel_center": [
+            0.499023438,
+            0.493164062
+          ],
+          "original_pixel_center": [
+            625.275,
+            617.928
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "note": "Bounding-box proxies, not anatomical tip/nostril annotations.",
+      "geometric_reference": {
+        "support_center": {
+          "px512": [
+            255.193,
+            234.812
+          ],
+          "normalized_pixel_center": [
+            0.499401264,
+            0.459593593
+          ],
+          "original_pixel_center": [
+            625.749,
+            575.83
+          ]
+        },
+        "bridge_proxy": {
+          "px512": [
+            255.0,
+            208.5
+          ],
+          "normalized_pixel_center": [
+            0.499023438,
+            0.408203125
+          ],
+          "original_pixel_center": [
+            625.275,
+            511.387
+          ]
+        },
+        "base_proxy": {
+          "px512": [
+            255.0,
+            257.5
+          ],
+          "normalized_pixel_center": [
+            0.499023438,
+            0.50390625
+          ],
+          "original_pixel_center": [
+            625.275,
+            631.398
+          ]
+        }
+      },
+      "annotation_method": "visual grid annotation; approximate native pixel locations; no claim of anatomical ground truth"
+    },
+    "N04": {
+      "source": "elf_mouth_revision/calques/N04.png",
+      "sha256": "50c6b04b3124d948fa4b5f006ba4ea28e2f7b57dbf55192b12a1f1e55551feff",
+      "alpha_bbox_512_exclusive": [
+        229,
+        202,
+        281,
+        269
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "bridge": {
+          "px512": [
+            256,
+            218
+          ],
+          "normalized_pixel_center": [
+            0.500976562,
+            0.426757812
+          ],
+          "original_pixel_center": [
+            627.725,
+            534.654
+          ]
+        },
+        "tip": {
+          "px512": [
+            256,
+            243
+          ],
+          "normalized_pixel_center": [
+            0.500976562,
+            0.475585938
+          ],
+          "original_pixel_center": [
+            627.725,
+            595.885
+          ]
+        },
+        "image_left_nostril": {
+          "px512": [
+            244,
+            248
+          ],
+          "normalized_pixel_center": [
+            0.477539062,
+            0.485351562
+          ],
+          "original_pixel_center": [
+            598.334,
+            608.131
+          ]
+        },
+        "image_right_nostril": {
+          "px512": [
+            271,
+            248
+          ],
+          "normalized_pixel_center": [
+            0.530273438,
+            0.485351562
+          ],
+          "original_pixel_center": [
+            664.463,
+            608.131
+          ]
+        },
+        "subnasale": {
+          "px512": [
+            256,
+            256
+          ],
+          "normalized_pixel_center": [
+            0.500976562,
+            0.500976562
+          ],
+          "original_pixel_center": [
+            627.725,
+            627.725
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "note": "Bounding-box proxies, not anatomical tip/nostril annotations.",
+      "geometric_reference": {
+        "support_center": {
+          "px512": [
+            254.774,
+            239.363
+          ],
+          "normalized_pixel_center": [
+            0.498582065,
+            0.468481725
+          ],
+          "original_pixel_center": [
+            624.722,
+            586.976
+          ]
+        },
+        "bridge_proxy": {
+          "px512": [
+            254.5,
+            212.05
+          ],
+          "normalized_pixel_center": [
+            0.498046875,
+            0.415136719
+          ],
+          "original_pixel_center": [
+            624.051,
+            520.081
+          ]
+        },
+        "base_proxy": {
+          "px512": [
+            254.5,
+            258.95
+          ],
+          "normalized_pixel_center": [
+            0.498046875,
+            0.506738281
+          ],
+          "original_pixel_center": [
+            624.051,
+            634.95
+          ]
+        }
+      },
+      "annotation_method": "visual grid annotation; approximate native pixel locations; no claim of anatomical ground truth"
+    },
+    "N05": {
+      "source": "elf_mouth_revision/calques/N05.png",
+      "sha256": "5b3c82b9125b4d4b3457274bdddedcc615f1502454522bab6639890be7d8fb4a",
+      "alpha_bbox_512_exclusive": [
+        229,
+        202,
+        281,
+        269
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "bridge": {
+          "px512": [
+            256,
+            218
+          ],
+          "normalized_pixel_center": [
+            0.500976562,
+            0.426757812
+          ],
+          "original_pixel_center": [
+            627.725,
+            534.654
+          ]
+        },
+        "tip": {
+          "px512": [
+            256,
+            242
+          ],
+          "normalized_pixel_center": [
+            0.500976562,
+            0.473632812
+          ],
+          "original_pixel_center": [
+            627.725,
+            593.436
+          ]
+        },
+        "image_left_nostril": {
+          "px512": [
+            244,
+            247
+          ],
+          "normalized_pixel_center": [
+            0.477539062,
+            0.483398438
+          ],
+          "original_pixel_center": [
+            598.334,
+            605.682
+          ]
+        },
+        "image_right_nostril": {
+          "px512": [
+            270,
+            247
+          ],
+          "normalized_pixel_center": [
+            0.528320312,
+            0.483398438
+          ],
+          "original_pixel_center": [
+            662.014,
+            605.682
+          ]
+        },
+        "subnasale": {
+          "px512": [
+            256,
+            256
+          ],
+          "normalized_pixel_center": [
+            0.500976562,
+            0.500976562
+          ],
+          "original_pixel_center": [
+            627.725,
+            627.725
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "note": "Bounding-box proxies, not anatomical tip/nostril annotations.",
+      "geometric_reference": {
+        "support_center": {
+          "px512": [
+            254.258,
+            239.396
+          ],
+          "normalized_pixel_center": [
+            0.497573974,
+            0.468547764
+          ],
+          "original_pixel_center": [
+            623.458,
+            587.059
+          ]
+        },
+        "bridge_proxy": {
+          "px512": [
+            254.5,
+            212.05
+          ],
+          "normalized_pixel_center": [
+            0.498046875,
+            0.415136719
+          ],
+          "original_pixel_center": [
+            624.051,
+            520.081
+          ]
+        },
+        "base_proxy": {
+          "px512": [
+            254.5,
+            258.95
+          ],
+          "normalized_pixel_center": [
+            0.498046875,
+            0.506738281
+          ],
+          "original_pixel_center": [
+            624.051,
+            634.95
+          ]
+        }
+      },
+      "annotation_method": "visual grid annotation; approximate native pixel locations; no claim of anatomical ground truth"
+    },
+    "N06": {
+      "source": "elf_mouth_revision/calques/N06.png",
+      "sha256": "ffb6931c25981751ca8edec8cb355bfa9a82f6d348dbbf74416b7ada7b477236",
+      "alpha_bbox_512_exclusive": [
+        229,
+        202,
+        281,
+        269
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "bridge": {
+          "px512": [
+            256,
+            218
+          ],
+          "normalized_pixel_center": [
+            0.500976562,
+            0.426757812
+          ],
+          "original_pixel_center": [
+            627.725,
+            534.654
+          ]
+        },
+        "tip": {
+          "px512": [
+            256,
+            243
+          ],
+          "normalized_pixel_center": [
+            0.500976562,
+            0.475585938
+          ],
+          "original_pixel_center": [
+            627.725,
+            595.885
+          ]
+        },
+        "image_left_nostril": {
+          "px512": [
+            246,
+            247
+          ],
+          "normalized_pixel_center": [
+            0.481445312,
+            0.483398438
+          ],
+          "original_pixel_center": [
+            603.232,
+            605.682
+          ]
+        },
+        "image_right_nostril": {
+          "px512": [
+            269,
+            247
+          ],
+          "normalized_pixel_center": [
+            0.526367188,
+            0.483398438
+          ],
+          "original_pixel_center": [
+            659.564,
+            605.682
+          ]
+        },
+        "subnasale": {
+          "px512": [
+            256,
+            255
+          ],
+          "normalized_pixel_center": [
+            0.500976562,
+            0.499023438
+          ],
+          "original_pixel_center": [
+            627.725,
+            625.275
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "note": "Bounding-box proxies, not anatomical tip/nostril annotations.",
+      "geometric_reference": {
+        "support_center": {
+          "px512": [
+            254.721,
+            239.33
+          ],
+          "normalized_pixel_center": [
+            0.498479145,
+            0.468418527
+          ],
+          "original_pixel_center": [
+            624.593,
+            586.897
+          ]
+        },
+        "bridge_proxy": {
+          "px512": [
+            254.5,
+            212.05
+          ],
+          "normalized_pixel_center": [
+            0.498046875,
+            0.415136719
+          ],
+          "original_pixel_center": [
+            624.051,
+            520.081
+          ]
+        },
+        "base_proxy": {
+          "px512": [
+            254.5,
+            258.95
+          ],
+          "normalized_pixel_center": [
+            0.498046875,
+            0.506738281
+          ],
+          "original_pixel_center": [
+            624.051,
+            634.95
+          ]
+        }
+      },
+      "annotation_method": "visual grid annotation; approximate native pixel locations; no claim of anatomical ground truth"
+    },
+    "N07": {
+      "source": "elf_mouth_revision/calques/N07.png",
+      "sha256": "d8982f951c858427a89a3c1fdae4f928d9b16176f6b0179dbbf1bad544752fb8",
+      "alpha_bbox_512_exclusive": [
+        230,
+        202,
+        282,
+        269
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "bridge": {
+          "px512": [
+            256,
+            218
+          ],
+          "normalized_pixel_center": [
+            0.500976562,
+            0.426757812
+          ],
+          "original_pixel_center": [
+            627.725,
+            534.654
+          ]
+        },
+        "tip": {
+          "px512": [
+            256,
+            242
+          ],
+          "normalized_pixel_center": [
+            0.500976562,
+            0.473632812
+          ],
+          "original_pixel_center": [
+            627.725,
+            593.436
+          ]
+        },
+        "image_left_nostril": {
+          "px512": [
+            240,
+            247
+          ],
+          "normalized_pixel_center": [
+            0.469726562,
+            0.483398438
+          ],
+          "original_pixel_center": [
+            588.537,
+            605.682
+          ]
+        },
+        "image_right_nostril": {
+          "px512": [
+            270,
+            247
+          ],
+          "normalized_pixel_center": [
+            0.528320312,
+            0.483398438
+          ],
+          "original_pixel_center": [
+            662.014,
+            605.682
+          ]
+        },
+        "subnasale": {
+          "px512": [
+            256,
+            255
+          ],
+          "normalized_pixel_center": [
+            0.500976562,
+            0.499023438
+          ],
+          "original_pixel_center": [
+            627.725,
+            625.275
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "note": "Bounding-box proxies, not anatomical tip/nostril annotations.",
+      "geometric_reference": {
+        "support_center": {
+          "px512": [
+            255.219,
+            239.351
+          ],
+          "normalized_pixel_center": [
+            0.49945105,
+            0.468458022
+          ],
+          "original_pixel_center": [
+            625.812,
+            586.946
+          ]
+        },
+        "bridge_proxy": {
+          "px512": [
+            255.5,
+            212.05
+          ],
+          "normalized_pixel_center": [
+            0.5,
+            0.415136719
+          ],
+          "original_pixel_center": [
+            626.5,
+            520.081
+          ]
+        },
+        "base_proxy": {
+          "px512": [
+            255.5,
+            258.95
+          ],
+          "normalized_pixel_center": [
+            0.5,
+            0.506738281
+          ],
+          "original_pixel_center": [
+            626.5,
+            634.95
+          ]
+        }
+      },
+      "annotation_method": "visual grid annotation; approximate native pixel locations; no claim of anatomical ground truth"
+    },
+    "N08": {
+      "source": "elf_lot3_revision/calques/N08.png",
+      "sha256": "f1e85563f8cd898690bcaedeacecdc4fa75d7ba3664c379708d08d479ea3b8dc",
+      "alpha_bbox_512_exclusive": [
+        232,
+        199,
+        278,
+        265
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "bridge": {
+          "px512": [
+            255,
+            218
+          ],
+          "normalized_pixel_center": [
+            0.499023438,
+            0.426757812
+          ],
+          "original_pixel_center": [
+            625.275,
+            534.654
+          ]
+        },
+        "tip": {
+          "px512": [
+            255,
+            239
+          ],
+          "normalized_pixel_center": [
+            0.499023438,
+            0.467773438
+          ],
+          "original_pixel_center": [
+            625.275,
+            586.088
+          ]
+        },
+        "image_left_nostril": {
+          "px512": [
+            244,
+            243
+          ],
+          "normalized_pixel_center": [
+            0.477539062,
+            0.475585938
+          ],
+          "original_pixel_center": [
+            598.334,
+            595.885
+          ]
+        },
+        "image_right_nostril": {
+          "px512": [
+            267,
+            243
+          ],
+          "normalized_pixel_center": [
+            0.522460938,
+            0.475585938
+          ],
+          "original_pixel_center": [
+            654.666,
+            595.885
+          ]
+        },
+        "subnasale": {
+          "px512": [
+            255,
+            250
+          ],
+          "normalized_pixel_center": [
+            0.499023438,
+            0.489257812
+          ],
+          "original_pixel_center": [
+            625.275,
+            613.029
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "note": "Bounding-box proxies, not anatomical tip/nostril annotations.",
+      "geometric_reference": {
+        "support_center": {
+          "px512": [
+            254.612,
+            234.358
+          ],
+          "normalized_pixel_center": [
+            0.498265423,
+            0.458707852
+          ],
+          "original_pixel_center": [
+            624.325,
+            574.72
+          ]
+        },
+        "bridge_proxy": {
+          "px512": [
+            254.5,
+            208.9
+          ],
+          "normalized_pixel_center": [
+            0.498046875,
+            0.408984375
+          ],
+          "original_pixel_center": [
+            624.051,
+            512.366
+          ]
+        },
+        "base_proxy": {
+          "px512": [
+            254.5,
+            255.1
+          ],
+          "normalized_pixel_center": [
+            0.498046875,
+            0.49921875
+          ],
+          "original_pixel_center": [
+            624.051,
+            625.52
+          ]
+        }
+      },
+      "annotation_method": "visual grid annotation; approximate native pixel locations; no claim of anatomical ground truth"
+    },
+    "N09": {
+      "source": "elf_lot3_revision/calques/N09.png",
+      "sha256": "6ee4cbd83ff92c0390ed7cfa1b817d1ebb5daa8963550ddfa6e289a372cbb21b",
+      "alpha_bbox_512_exclusive": [
+        232,
+        199,
+        278,
+        265
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "bridge": {
+          "px512": [
+            255,
+            218
+          ],
+          "normalized_pixel_center": [
+            0.499023438,
+            0.426757812
+          ],
+          "original_pixel_center": [
+            625.275,
+            534.654
+          ]
+        },
+        "tip": {
+          "px512": [
+            255,
+            242
+          ],
+          "normalized_pixel_center": [
+            0.499023438,
+            0.473632812
+          ],
+          "original_pixel_center": [
+            625.275,
+            593.436
+          ]
+        },
+        "image_left_nostril": {
+          "px512": [
+            246,
+            246
+          ],
+          "normalized_pixel_center": [
+            0.481445312,
+            0.481445312
+          ],
+          "original_pixel_center": [
+            603.232,
+            603.232
+          ]
+        },
+        "image_right_nostril": {
+          "px512": [
+            265,
+            246
+          ],
+          "normalized_pixel_center": [
+            0.518554688,
+            0.481445312
+          ],
+          "original_pixel_center": [
+            649.768,
+            603.232
+          ]
+        },
+        "subnasale": {
+          "px512": [
+            255,
+            256
+          ],
+          "normalized_pixel_center": [
+            0.499023438,
+            0.500976562
+          ],
+          "original_pixel_center": [
+            625.275,
+            627.725
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "note": "Bounding-box proxies, not anatomical tip/nostril annotations.",
+      "geometric_reference": {
+        "support_center": {
+          "px512": [
+            254.612,
+            234.358
+          ],
+          "normalized_pixel_center": [
+            0.498265423,
+            0.458707852
+          ],
+          "original_pixel_center": [
+            624.325,
+            574.72
+          ]
+        },
+        "bridge_proxy": {
+          "px512": [
+            254.5,
+            208.9
+          ],
+          "normalized_pixel_center": [
+            0.498046875,
+            0.408984375
+          ],
+          "original_pixel_center": [
+            624.051,
+            512.366
+          ]
+        },
+        "base_proxy": {
+          "px512": [
+            254.5,
+            255.1
+          ],
+          "normalized_pixel_center": [
+            0.498046875,
+            0.49921875
+          ],
+          "original_pixel_center": [
+            624.051,
+            625.52
+          ]
+        }
+      },
+      "annotation_method": "visual grid annotation; approximate native pixel locations; no claim of anatomical ground truth"
+    },
+    "N10": {
+      "source": "elf_lot3_revision/calques/N10.png",
+      "sha256": "182d4cb75edcebe023119b3384895e18eb9cce77d8296f599d3ab2a5c8aac3a2",
+      "alpha_bbox_512_exclusive": [
+        234,
+        203,
+        275,
+        265
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "bridge": {
+          "px512": [
+            255,
+            218
+          ],
+          "normalized_pixel_center": [
+            0.499023438,
+            0.426757812
+          ],
+          "original_pixel_center": [
+            625.275,
+            534.654
+          ]
+        },
+        "tip": {
+          "px512": [
+            255,
+            241
+          ],
+          "normalized_pixel_center": [
+            0.499023438,
+            0.471679688
+          ],
+          "original_pixel_center": [
+            625.275,
+            590.986
+          ]
+        },
+        "image_left_nostril": {
+          "px512": [
+            244,
+            246
+          ],
+          "normalized_pixel_center": [
+            0.477539062,
+            0.481445312
+          ],
+          "original_pixel_center": [
+            598.334,
+            603.232
+          ]
+        },
+        "image_right_nostril": {
+          "px512": [
+            268,
+            246
+          ],
+          "normalized_pixel_center": [
+            0.524414062,
+            0.481445312
+          ],
+          "original_pixel_center": [
+            657.115,
+            603.232
+          ]
+        },
+        "subnasale": {
+          "px512": [
+            255,
+            253
+          ],
+          "normalized_pixel_center": [
+            0.499023438,
+            0.495117188
+          ],
+          "original_pixel_center": [
+            625.275,
+            620.377
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "note": "Bounding-box proxies, not anatomical tip/nostril annotations.",
+      "geometric_reference": {
+        "support_center": {
+          "px512": [
+            254.099,
+            236.186
+          ],
+          "normalized_pixel_center": [
+            0.497263759,
+            0.462277964
+          ],
+          "original_pixel_center": [
+            623.069,
+            579.197
+          ]
+        },
+        "bridge_proxy": {
+          "px512": [
+            254.0,
+            212.3
+          ],
+          "normalized_pixel_center": [
+            0.497070312,
+            0.415625
+          ],
+          "original_pixel_center": [
+            622.826,
+            520.694
+          ]
+        },
+        "base_proxy": {
+          "px512": [
+            254.0,
+            255.7
+          ],
+          "normalized_pixel_center": [
+            0.497070312,
+            0.500390625
+          ],
+          "original_pixel_center": [
+            622.826,
+            626.99
+          ]
+        }
+      },
+      "annotation_method": "visual grid annotation; approximate native pixel locations; no claim of anatomical ground truth"
+    },
+    "S01": {
+      "source": "elf_qualification_step01/calques/S01.png",
+      "sha256": "dbd9ffefaf3f457d2716bc0955bd1099830dbe6bbc9fd30a8d0b6c4c0cca0ac3",
+      "alpha_bbox_512_exclusive": [
+        209,
+        191,
+        304,
+        208
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "image_left_outer": {
+          "px512": [
+            211,
+            199
+          ],
+          "normalized_pixel_center": [
+            0.413085938,
+            0.389648438
+          ],
+          "original_pixel_center": [
+            517.51,
+            488.119
+          ]
+        },
+        "image_left_inner": {
+          "px512": [
+            253,
+            202
+          ],
+          "normalized_pixel_center": [
+            0.495117188,
+            0.395507812
+          ],
+          "original_pixel_center": [
+            620.377,
+            495.467
+          ]
+        },
+        "image_right_outer": {
+          "px512": [
+            302.0,
+            199.0
+          ],
+          "normalized_pixel_center": [
+            0.590820312,
+            0.389648438
+          ],
+          "original_pixel_center": [
+            740.389,
+            488.119
+          ]
+        },
+        "image_right_inner": {
+          "px512": [
+            259,
+            202
+          ],
+          "normalized_pixel_center": [
+            0.506835938,
+            0.395507812
+          ],
+          "original_pixel_center": [
+            635.072,
+            495.467
+          ]
+        },
+        "image_left_pivot": {
+          "px512": [
+            232.0,
+            200.5
+          ],
+          "normalized_pixel_center": [
+            0.454101562,
+            0.392578125
+          ],
+          "original_pixel_center": [
+            568.943,
+            491.793
+          ]
+        },
+        "image_right_pivot": {
+          "px512": [
+            280.0,
+            200.0
+          ],
+          "normalized_pixel_center": [
+            0.547851562,
+            0.391601562
+          ],
+          "original_pixel_center": [
+            686.506,
+            490.568
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "mask_sha256": "37f097863aa33ab692e1f2ecf939515a5d20e0e0e646cc9670ee17bca2bc7448",
+      "geometric_reference": {
+        "image_left_mask_center": {
+          "px512": [
+            235.411,
+            199.021
+          ],
+          "normalized_pixel_center": [
+            0.460763721,
+            0.389688531
+          ],
+          "original_pixel_center": [
+            577.298,
+            488.169
+          ]
+        },
+        "image_left_span_left": {
+          "px512": [
+            209.0,
+            201.0
+          ],
+          "normalized_pixel_center": [
+            0.409179688,
+            0.393554688
+          ],
+          "original_pixel_center": [
+            512.611,
+            493.018
+          ]
+        },
+        "image_left_span_right": {
+          "px512": [
+            255.0,
+            204.0
+          ],
+          "normalized_pixel_center": [
+            0.499023438,
+            0.399414062
+          ],
+          "original_pixel_center": [
+            625.275,
+            500.365
+          ]
+        },
+        "image_right_mask_center": {
+          "px512": [
+            276.865,
+            199.579
+          ],
+          "normalized_pixel_center": [
+            0.541729433,
+            0.390779466
+          ],
+          "original_pixel_center": [
+            678.829,
+            489.537
+          ]
+        },
+        "image_right_span_left": {
+          "px512": [
+            257.0,
+            205.0
+          ],
+          "normalized_pixel_center": [
+            0.502929688,
+            0.401367188
+          ],
+          "original_pixel_center": [
+            630.174,
+            502.814
+          ]
+        },
+        "image_right_span_right": {
+          "px512": [
+            303.0,
+            201.0
+          ],
+          "normalized_pixel_center": [
+            0.592773438,
+            0.393554688
+          ],
+          "original_pixel_center": [
+            742.838,
+            493.018
+          ]
+        }
+      },
+      "image_left_axis_degrees": 4.086,
+      "image_right_axis_degrees": 176.009,
+      "annotation_method": "visual annotation with nearest visible same-side pixel correction; pivot nearest visible axis midpoint; local candidate"
+    },
+    "S02": {
+      "source": "elf_qualification_step01/calques/S02.png",
+      "sha256": "0a6ef68ce8f8847a8ba16bfa06cac73638a4dab4b2bcc46cfdf065a95398b2d9",
+      "alpha_bbox_512_exclusive": [
+        209,
+        192,
+        304,
+        206
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "image_left_outer": {
+          "px512": [
+            211,
+            197
+          ],
+          "normalized_pixel_center": [
+            0.413085938,
+            0.385742188
+          ],
+          "original_pixel_center": [
+            517.51,
+            483.221
+          ]
+        },
+        "image_left_inner": {
+          "px512": [
+            253,
+            202
+          ],
+          "normalized_pixel_center": [
+            0.495117188,
+            0.395507812
+          ],
+          "original_pixel_center": [
+            620.377,
+            495.467
+          ]
+        },
+        "image_right_outer": {
+          "px512": [
+            303,
+            197
+          ],
+          "normalized_pixel_center": [
+            0.592773438,
+            0.385742188
+          ],
+          "original_pixel_center": [
+            742.838,
+            483.221
+          ]
+        },
+        "image_right_inner": {
+          "px512": [
+            259,
+            202
+          ],
+          "normalized_pixel_center": [
+            0.506835938,
+            0.395507812
+          ],
+          "original_pixel_center": [
+            635.072,
+            495.467
+          ]
+        },
+        "image_left_pivot": {
+          "px512": [
+            232.0,
+            199.5
+          ],
+          "normalized_pixel_center": [
+            0.454101562,
+            0.390625
+          ],
+          "original_pixel_center": [
+            568.943,
+            489.344
+          ]
+        },
+        "image_right_pivot": {
+          "px512": [
+            281.0,
+            199.0
+          ],
+          "normalized_pixel_center": [
+            0.549804688,
+            0.389648438
+          ],
+          "original_pixel_center": [
+            688.955,
+            488.119
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "mask_sha256": "8fb8c971b8e4e3b9d67865db326311f8e2d0254d080d676d888faac3ce513c1f",
+      "geometric_reference": {
+        "image_left_mask_center": {
+          "px512": [
+            235.167,
+            198.24
+          ],
+          "normalized_pixel_center": [
+            0.460287016,
+            0.388164094
+          ],
+          "original_pixel_center": [
+            576.7,
+            486.258
+          ]
+        },
+        "image_left_span_left": {
+          "px512": [
+            209.0,
+            200.0
+          ],
+          "normalized_pixel_center": [
+            0.409179688,
+            0.391601562
+          ],
+          "original_pixel_center": [
+            512.611,
+            490.568
+          ]
+        },
+        "image_left_span_right": {
+          "px512": [
+            255.0,
+            203.0
+          ],
+          "normalized_pixel_center": [
+            0.499023438,
+            0.397460938
+          ],
+          "original_pixel_center": [
+            625.275,
+            497.916
+          ]
+        },
+        "image_right_mask_center": {
+          "px512": [
+            276.299,
+            198.27
+          ],
+          "normalized_pixel_center": [
+            0.540623128,
+            0.388222188
+          ],
+          "original_pixel_center": [
+            677.441,
+            486.331
+          ]
+        },
+        "image_right_span_left": {
+          "px512": [
+            257.0,
+            203.0
+          ],
+          "normalized_pixel_center": [
+            0.502929688,
+            0.397460938
+          ],
+          "original_pixel_center": [
+            630.174,
+            497.916
+          ]
+        },
+        "image_right_span_right": {
+          "px512": [
+            303.0,
+            200.5
+          ],
+          "normalized_pixel_center": [
+            0.592773438,
+            0.392578125
+          ],
+          "original_pixel_center": [
+            742.838,
+            491.793
+          ]
+        }
+      },
+      "image_left_axis_degrees": 6.789,
+      "image_right_axis_degrees": 173.517,
+      "annotation_method": "visual annotation with nearest visible same-side pixel correction; pivot nearest visible axis midpoint; local candidate"
+    },
+    "S03": {
+      "source": "elf_qualification_step01/calques/S03.png",
+      "sha256": "d7cd25f04d644a8ee651c86baccb0614c8c23678f55aec3b0d45d85b9bf6e512",
+      "alpha_bbox_512_exclusive": [
+        209,
+        190,
+        304,
+        209
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "image_left_outer": {
+          "px512": [
+            209,
+            197
+          ],
+          "normalized_pixel_center": [
+            0.409179688,
+            0.385742188
+          ],
+          "original_pixel_center": [
+            512.611,
+            483.221
+          ]
+        },
+        "image_left_inner": {
+          "px512": [
+            253,
+            202
+          ],
+          "normalized_pixel_center": [
+            0.495117188,
+            0.395507812
+          ],
+          "original_pixel_center": [
+            620.377,
+            495.467
+          ]
+        },
+        "image_right_outer": {
+          "px512": [
+            303,
+            199
+          ],
+          "normalized_pixel_center": [
+            0.592773438,
+            0.389648438
+          ],
+          "original_pixel_center": [
+            742.838,
+            488.119
+          ]
+        },
+        "image_right_inner": {
+          "px512": [
+            259,
+            202
+          ],
+          "normalized_pixel_center": [
+            0.506835938,
+            0.395507812
+          ],
+          "original_pixel_center": [
+            635.072,
+            495.467
+          ]
+        },
+        "image_left_pivot": {
+          "px512": [
+            231.0,
+            199.5
+          ],
+          "normalized_pixel_center": [
+            0.452148438,
+            0.390625
+          ],
+          "original_pixel_center": [
+            566.494,
+            489.344
+          ]
+        },
+        "image_right_pivot": {
+          "px512": [
+            281.0,
+            200.5
+          ],
+          "normalized_pixel_center": [
+            0.549804688,
+            0.392578125
+          ],
+          "original_pixel_center": [
+            688.955,
+            491.793
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "mask_sha256": "ef4bf4c549194a6fb84808634edde3e6c7bb53c11e4ebcb38092b79ce8e6709a",
+      "geometric_reference": {
+        "image_left_mask_center": {
+          "px512": [
+            232.719,
+            200.426
+          ],
+          "normalized_pixel_center": [
+            0.455505429,
+            0.392433956
+          ],
+          "original_pixel_center": [
+            570.704,
+            491.612
+          ]
+        },
+        "image_left_span_left": {
+          "px512": [
+            209.0,
+            198.0
+          ],
+          "normalized_pixel_center": [
+            0.409179688,
+            0.387695312
+          ],
+          "original_pixel_center": [
+            512.611,
+            485.67
+          ]
+        },
+        "image_left_span_right": {
+          "px512": [
+            255.0,
+            206.5
+          ],
+          "normalized_pixel_center": [
+            0.499023438,
+            0.404296875
+          ],
+          "original_pixel_center": [
+            625.275,
+            506.488
+          ]
+        },
+        "image_right_mask_center": {
+          "px512": [
+            278.594,
+            201.433
+          ],
+          "normalized_pixel_center": [
+            0.545104964,
+            0.394401031
+          ],
+          "original_pixel_center": [
+            683.062,
+            494.079
+          ]
+        },
+        "image_right_span_left": {
+          "px512": [
+            257.0,
+            206.667
+          ],
+          "normalized_pixel_center": [
+            0.502929688,
+            0.404622396
+          ],
+          "original_pixel_center": [
+            630.174,
+            506.896
+          ]
+        },
+        "image_right_span_right": {
+          "px512": [
+            303.0,
+            200.5
+          ],
+          "normalized_pixel_center": [
+            0.592773438,
+            0.392578125
+          ],
+          "original_pixel_center": [
+            742.838,
+            491.793
+          ]
+        }
+      },
+      "image_left_axis_degrees": 6.483,
+      "image_right_axis_degrees": 176.1,
+      "annotation_method": "visual annotation with nearest visible same-side pixel correction; pivot nearest visible axis midpoint; local candidate"
+    },
+    "S04": {
+      "source": "elf_qualification_step01/calques/S04.png",
+      "sha256": "86d6b39f0caf7ef3bfc02172b4351ceb2e71c658f0389bea0e23856a4400fb26",
+      "alpha_bbox_512_exclusive": [
+        209,
+        192,
+        304,
+        207
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "image_left_outer": {
+          "px512": [
+            211,
+            197
+          ],
+          "normalized_pixel_center": [
+            0.413085938,
+            0.385742188
+          ],
+          "original_pixel_center": [
+            517.51,
+            483.221
+          ]
+        },
+        "image_left_inner": {
+          "px512": [
+            250,
+            203
+          ],
+          "normalized_pixel_center": [
+            0.489257812,
+            0.397460938
+          ],
+          "original_pixel_center": [
+            613.029,
+            497.916
+          ]
+        },
+        "image_right_outer": {
+          "px512": [
+            303,
+            199
+          ],
+          "normalized_pixel_center": [
+            0.592773438,
+            0.389648438
+          ],
+          "original_pixel_center": [
+            742.838,
+            488.119
+          ]
+        },
+        "image_right_inner": {
+          "px512": [
+            263,
+            203
+          ],
+          "normalized_pixel_center": [
+            0.514648438,
+            0.397460938
+          ],
+          "original_pixel_center": [
+            644.869,
+            497.916
+          ]
+        },
+        "image_left_pivot": {
+          "px512": [
+            230.5,
+            200.0
+          ],
+          "normalized_pixel_center": [
+            0.451171875,
+            0.391601562
+          ],
+          "original_pixel_center": [
+            565.27,
+            490.568
+          ]
+        },
+        "image_right_pivot": {
+          "px512": [
+            283.0,
+            201.0
+          ],
+          "normalized_pixel_center": [
+            0.553710938,
+            0.393554688
+          ],
+          "original_pixel_center": [
+            693.854,
+            493.018
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "mask_sha256": "3f2b9a69aba55ead8603202d3d6174834142545e00a63da99bf87b1ecd2b203c",
+      "geometric_reference": {
+        "image_left_mask_center": {
+          "px512": [
+            226.45,
+            198.613
+          ],
+          "normalized_pixel_center": [
+            0.443262208,
+            0.388892248
+          ],
+          "original_pixel_center": [
+            555.351,
+            487.171
+          ]
+        },
+        "image_left_span_left": {
+          "px512": [
+            209.0,
+            198.5
+          ],
+          "normalized_pixel_center": [
+            0.409179688,
+            0.388671875
+          ],
+          "original_pixel_center": [
+            512.611,
+            486.895
+          ]
+        },
+        "image_left_span_right": {
+          "px512": [
+            255.0,
+            197.0
+          ],
+          "normalized_pixel_center": [
+            0.499023438,
+            0.385742188
+          ],
+          "original_pixel_center": [
+            625.275,
+            483.221
+          ]
+        },
+        "image_right_mask_center": {
+          "px512": [
+            286.093,
+            199.474
+          ],
+          "normalized_pixel_center": [
+            0.55975107,
+            0.390574914
+          ],
+          "original_pixel_center": [
+            701.428,
+            489.281
+          ]
+        },
+        "image_right_span_left": {
+          "px512": [
+            257.0,
+            197.0
+          ],
+          "normalized_pixel_center": [
+            0.502929688,
+            0.385742188
+          ],
+          "original_pixel_center": [
+            630.174,
+            483.221
+          ]
+        },
+        "image_right_span_right": {
+          "px512": [
+            303.0,
+            196.5
+          ],
+          "normalized_pixel_center": [
+            0.592773438,
+            0.384765625
+          ],
+          "original_pixel_center": [
+            742.838,
+            481.996
+          ]
+        }
+      },
+      "image_left_axis_degrees": 8.746,
+      "image_right_axis_degrees": 174.289,
+      "annotation_method": "visual annotation with nearest visible same-side pixel correction; pivot nearest visible axis midpoint; local candidate"
+    },
+    "S05": {
+      "source": "elf_qualification_step01/calques/S05.png",
+      "sha256": "de36699a71e1f70416b19a8c18b3aa986f57fc8e4b5ecaa815ea940cbac08604",
+      "alpha_bbox_512_exclusive": [
+        210,
+        192,
+        303,
+        207
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "image_left_outer": {
+          "px512": [
+            211,
+            197
+          ],
+          "normalized_pixel_center": [
+            0.413085938,
+            0.385742188
+          ],
+          "original_pixel_center": [
+            517.51,
+            483.221
+          ]
+        },
+        "image_left_inner": {
+          "px512": [
+            253,
+            201
+          ],
+          "normalized_pixel_center": [
+            0.495117188,
+            0.393554688
+          ],
+          "original_pixel_center": [
+            620.377,
+            493.018
+          ]
+        },
+        "image_right_outer": {
+          "px512": [
+            302.0,
+            198.0
+          ],
+          "normalized_pixel_center": [
+            0.590820312,
+            0.387695312
+          ],
+          "original_pixel_center": [
+            740.389,
+            485.67
+          ]
+        },
+        "image_right_inner": {
+          "px512": [
+            259,
+            201
+          ],
+          "normalized_pixel_center": [
+            0.506835938,
+            0.393554688
+          ],
+          "original_pixel_center": [
+            635.072,
+            493.018
+          ]
+        },
+        "image_left_pivot": {
+          "px512": [
+            232.0,
+            199.0
+          ],
+          "normalized_pixel_center": [
+            0.454101562,
+            0.389648438
+          ],
+          "original_pixel_center": [
+            568.943,
+            488.119
+          ]
+        },
+        "image_right_pivot": {
+          "px512": [
+            280.0,
+            199.0
+          ],
+          "normalized_pixel_center": [
+            0.547851562,
+            0.389648438
+          ],
+          "original_pixel_center": [
+            686.506,
+            488.119
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "mask_sha256": "194fa25d45e9bb6b1fded95b61e8f68c9dffe3c026e9b654641233952f1b82e9",
+      "geometric_reference": {
+        "image_left_mask_center": {
+          "px512": [
+            235.026,
+            199.113
+          ],
+          "normalized_pixel_center": [
+            0.460012208,
+            0.38986969
+          ],
+          "original_pixel_center": [
+            576.355,
+            488.397
+          ]
+        },
+        "image_left_span_left": {
+          "px512": [
+            210.0,
+            198.5
+          ],
+          "normalized_pixel_center": [
+            0.411132812,
+            0.388671875
+          ],
+          "original_pixel_center": [
+            515.061,
+            486.895
+          ]
+        },
+        "image_left_span_right": {
+          "px512": [
+            254.0,
+            203.5
+          ],
+          "normalized_pixel_center": [
+            0.497070312,
+            0.3984375
+          ],
+          "original_pixel_center": [
+            622.826,
+            499.141
+          ]
+        },
+        "image_right_mask_center": {
+          "px512": [
+            276.766,
+            199.092
+          ],
+          "normalized_pixel_center": [
+            0.541535325,
+            0.389827166
+          ],
+          "original_pixel_center": [
+            678.585,
+            488.343
+          ]
+        },
+        "image_right_span_left": {
+          "px512": [
+            258.0,
+            203.5
+          ],
+          "normalized_pixel_center": [
+            0.504882812,
+            0.3984375
+          ],
+          "original_pixel_center": [
+            632.623,
+            499.141
+          ]
+        },
+        "image_right_span_right": {
+          "px512": [
+            302.0,
+            199.0
+          ],
+          "normalized_pixel_center": [
+            0.590820312,
+            0.389648438
+          ],
+          "original_pixel_center": [
+            740.389,
+            488.119
+          ]
+        }
+      },
+      "image_left_axis_degrees": 5.44,
+      "image_right_axis_degrees": 176.009,
+      "annotation_method": "visual annotation with nearest visible same-side pixel correction; pivot nearest visible axis midpoint; local candidate"
+    },
+    "S06": {
+      "source": "elf_mouth_revision/calques/S06.png",
+      "sha256": "c9923fdb5268240c2dc3a76abc33bfcdc3af05352652013c8ebbb83f5cd49ddc",
+      "alpha_bbox_512_exclusive": [
+        203,
+        183,
+        308,
+        202
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "image_left_outer": {
+          "px512": [
+            203.0,
+            190.0
+          ],
+          "normalized_pixel_center": [
+            0.397460938,
+            0.372070312
+          ],
+          "original_pixel_center": [
+            497.916,
+            466.076
+          ]
+        },
+        "image_left_inner": {
+          "px512": [
+            244,
+            197
+          ],
+          "normalized_pixel_center": [
+            0.477539062,
+            0.385742188
+          ],
+          "original_pixel_center": [
+            598.334,
+            483.221
+          ]
+        },
+        "image_right_outer": {
+          "px512": [
+            307.0,
+            190.0
+          ],
+          "normalized_pixel_center": [
+            0.600585938,
+            0.372070312
+          ],
+          "original_pixel_center": [
+            752.635,
+            466.076
+          ]
+        },
+        "image_right_inner": {
+          "px512": [
+            265,
+            197
+          ],
+          "normalized_pixel_center": [
+            0.518554688,
+            0.385742188
+          ],
+          "original_pixel_center": [
+            649.768,
+            483.221
+          ]
+        },
+        "image_left_pivot": {
+          "px512": [
+            224.0,
+            193.0
+          ],
+          "normalized_pixel_center": [
+            0.438476562,
+            0.377929688
+          ],
+          "original_pixel_center": [
+            549.35,
+            473.424
+          ]
+        },
+        "image_right_pivot": {
+          "px512": [
+            286.0,
+            193.0
+          ],
+          "normalized_pixel_center": [
+            0.559570312,
+            0.377929688
+          ],
+          "original_pixel_center": [
+            701.201,
+            473.424
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "mask_sha256": "d6dd906bb1d74ffd3ca68417228d8318685266935d9a35412db0ac6fe39807dc",
+      "geometric_reference": {
+        "image_left_mask_center": {
+          "px512": [
+            228.21,
+            190.482
+          ],
+          "normalized_pixel_center": [
+            0.446699231,
+            0.373011771
+          ],
+          "original_pixel_center": [
+            559.661,
+            467.257
+          ]
+        },
+        "image_left_span_left": {
+          "px512": [
+            203.0,
+            194.5
+          ],
+          "normalized_pixel_center": [
+            0.397460938,
+            0.380859375
+          ],
+          "original_pixel_center": [
+            497.916,
+            477.098
+          ]
+        },
+        "image_left_span_right": {
+          "px512": [
+            250.0,
+            200.0
+          ],
+          "normalized_pixel_center": [
+            0.489257812,
+            0.391601562
+          ],
+          "original_pixel_center": [
+            613.029,
+            490.568
+          ]
+        },
+        "image_right_mask_center": {
+          "px512": [
+            283.983,
+            190.409
+          ],
+          "normalized_pixel_center": [
+            0.555630189,
+            0.372868423
+          ],
+          "original_pixel_center": [
+            696.26,
+            467.077
+          ]
+        },
+        "image_right_span_left": {
+          "px512": [
+            263.0,
+            200.5
+          ],
+          "normalized_pixel_center": [
+            0.514648438,
+            0.392578125
+          ],
+          "original_pixel_center": [
+            644.869,
+            491.793
+          ]
+        },
+        "image_right_span_right": {
+          "px512": [
+            307.0,
+            193.5
+          ],
+          "normalized_pixel_center": [
+            0.600585938,
+            0.37890625
+          ],
+          "original_pixel_center": [
+            752.635,
+            474.648
+          ]
+        }
+      },
+      "image_left_axis_degrees": 9.689,
+      "image_right_axis_degrees": 170.538,
+      "annotation_method": "visual annotation with nearest visible same-side pixel correction; pivot nearest visible axis midpoint; local candidate"
+    },
+    "S07": {
+      "source": "elf_mouth_revision/calques/S07.png",
+      "sha256": "601fc2d5eca3ab76b0731f8b8e8d8bb6518a4f488b492304cbc098e2e4b969a5",
+      "alpha_bbox_512_exclusive": [
+        204,
+        185,
+        307,
+        199
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "image_left_outer": {
+          "px512": [
+            204.0,
+            188.0
+          ],
+          "normalized_pixel_center": [
+            0.399414062,
+            0.368164062
+          ],
+          "original_pixel_center": [
+            500.365,
+            461.178
+          ]
+        },
+        "image_left_inner": {
+          "px512": [
+            247,
+            196
+          ],
+          "normalized_pixel_center": [
+            0.483398438,
+            0.383789062
+          ],
+          "original_pixel_center": [
+            605.682,
+            480.771
+          ]
+        },
+        "image_right_outer": {
+          "px512": [
+            304.0,
+            188.0
+          ],
+          "normalized_pixel_center": [
+            0.594726562,
+            0.368164062
+          ],
+          "original_pixel_center": [
+            745.287,
+            461.178
+          ]
+        },
+        "image_right_inner": {
+          "px512": [
+            265,
+            195
+          ],
+          "normalized_pixel_center": [
+            0.518554688,
+            0.381835938
+          ],
+          "original_pixel_center": [
+            649.768,
+            478.322
+          ]
+        },
+        "image_left_pivot": {
+          "px512": [
+            226.0,
+            191.0
+          ],
+          "normalized_pixel_center": [
+            0.442382812,
+            0.374023438
+          ],
+          "original_pixel_center": [
+            554.248,
+            468.525
+          ]
+        },
+        "image_right_pivot": {
+          "px512": [
+            284.0,
+            191.0
+          ],
+          "normalized_pixel_center": [
+            0.555664062,
+            0.374023438
+          ],
+          "original_pixel_center": [
+            696.303,
+            468.525
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "mask_sha256": "99aa255de83516779e157e3a5fece45077ed2fd0ae2468c385700d75ee260418",
+      "geometric_reference": {
+        "image_left_mask_center": {
+          "px512": [
+            228.031,
+            189.814
+          ],
+          "normalized_pixel_center": [
+            0.446348658,
+            0.371707807
+          ],
+          "original_pixel_center": [
+            559.221,
+            465.622
+          ]
+        },
+        "image_left_span_left": {
+          "px512": [
+            204.0,
+            188.5
+          ],
+          "normalized_pixel_center": [
+            0.399414062,
+            0.369140625
+          ],
+          "original_pixel_center": [
+            500.365,
+            462.402
+          ]
+        },
+        "image_left_span_right": {
+          "px512": [
+            248.0,
+            197.5
+          ],
+          "normalized_pixel_center": [
+            0.485351562,
+            0.38671875
+          ],
+          "original_pixel_center": [
+            608.131,
+            484.445
+          ]
+        },
+        "image_right_mask_center": {
+          "px512": [
+            282.305,
+            189.691
+          ],
+          "normalized_pixel_center": [
+            0.552353137,
+            0.371466987
+          ],
+          "original_pixel_center": [
+            692.151,
+            465.32
+          ]
+        },
+        "image_right_span_left": {
+          "px512": [
+            262.0,
+            198.0
+          ],
+          "normalized_pixel_center": [
+            0.512695312,
+            0.387695312
+          ],
+          "original_pixel_center": [
+            642.42,
+            485.67
+          ]
+        },
+        "image_right_span_right": {
+          "px512": [
+            306.0,
+            189.5
+          ],
+          "normalized_pixel_center": [
+            0.598632812,
+            0.37109375
+          ],
+          "original_pixel_center": [
+            750.186,
+            464.852
+          ]
+        }
+      },
+      "image_left_axis_degrees": 10.539,
+      "image_right_axis_degrees": 169.824,
+      "annotation_method": "visual annotation with nearest visible same-side pixel correction; pivot nearest visible axis midpoint; local candidate"
+    },
+    "S08": {
+      "source": "elf_mouth_revision/calques/S08.png",
+      "sha256": "0888d76dfed4a765380d8b71c9e451094df432278f652dfc53a913378a6a1578",
+      "alpha_bbox_512_exclusive": [
+        203,
+        183,
+        308,
+        202
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "image_left_outer": {
+          "px512": [
+            203.0,
+            187.0
+          ],
+          "normalized_pixel_center": [
+            0.397460938,
+            0.366210938
+          ],
+          "original_pixel_center": [
+            497.916,
+            458.729
+          ]
+        },
+        "image_left_inner": {
+          "px512": [
+            244,
+            197
+          ],
+          "normalized_pixel_center": [
+            0.477539062,
+            0.385742188
+          ],
+          "original_pixel_center": [
+            598.334,
+            483.221
+          ]
+        },
+        "image_right_outer": {
+          "px512": [
+            307,
+            188
+          ],
+          "normalized_pixel_center": [
+            0.600585938,
+            0.368164062
+          ],
+          "original_pixel_center": [
+            752.635,
+            461.178
+          ]
+        },
+        "image_right_inner": {
+          "px512": [
+            262,
+            197
+          ],
+          "normalized_pixel_center": [
+            0.512695312,
+            0.385742188
+          ],
+          "original_pixel_center": [
+            642.42,
+            483.221
+          ]
+        },
+        "image_left_pivot": {
+          "px512": [
+            224.0,
+            192.0
+          ],
+          "normalized_pixel_center": [
+            0.438476562,
+            0.375976562
+          ],
+          "original_pixel_center": [
+            549.35,
+            470.975
+          ]
+        },
+        "image_right_pivot": {
+          "px512": [
+            284.5,
+            192.5
+          ],
+          "normalized_pixel_center": [
+            0.556640625,
+            0.376953125
+          ],
+          "original_pixel_center": [
+            697.527,
+            472.199
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "mask_sha256": "a2ae3d36c2c20505a8c521977db2914831755be50a8b4bce9aeb5713e14a8f49",
+      "geometric_reference": {
+        "image_left_mask_center": {
+          "px512": [
+            229.461,
+            190.724
+          ],
+          "normalized_pixel_center": [
+            0.449143217,
+            0.373485248
+          ],
+          "original_pixel_center": [
+            562.726,
+            467.851
+          ]
+        },
+        "image_left_span_left": {
+          "px512": [
+            203.0,
+            191.5
+          ],
+          "normalized_pixel_center": [
+            0.397460938,
+            0.375
+          ],
+          "original_pixel_center": [
+            497.916,
+            469.75
+          ]
+        },
+        "image_left_span_right": {
+          "px512": [
+            253.0,
+            196.5
+          ],
+          "normalized_pixel_center": [
+            0.495117188,
+            0.384765625
+          ],
+          "original_pixel_center": [
+            620.377,
+            481.996
+          ]
+        },
+        "image_right_mask_center": {
+          "px512": [
+            282.566,
+            190.783
+          ],
+          "normalized_pixel_center": [
+            0.552863989,
+            0.373600255
+          ],
+          "original_pixel_center": [
+            692.791,
+            467.995
+          ]
+        },
+        "image_right_span_left": {
+          "px512": [
+            260.0,
+            196.5
+          ],
+          "normalized_pixel_center": [
+            0.508789062,
+            0.384765625
+          ],
+          "original_pixel_center": [
+            637.521,
+            481.996
+          ]
+        },
+        "image_right_span_right": {
+          "px512": [
+            307.0,
+            189.5
+          ],
+          "normalized_pixel_center": [
+            0.600585938,
+            0.37109375
+          ],
+          "original_pixel_center": [
+            752.635,
+            464.852
+          ]
+        }
+      },
+      "image_left_axis_degrees": 13.707,
+      "image_right_axis_degrees": 168.69,
+      "annotation_method": "visual annotation with nearest visible same-side pixel correction; pivot nearest visible axis midpoint; local candidate"
+    },
+    "S09": {
+      "source": "elf_mouth_revision/calques/S09.png",
+      "sha256": "a85ea3c1e3f8cec0598447a10e7eada994917b9cea59d4241e65627fd5cc99bf",
+      "alpha_bbox_512_exclusive": [
+        203,
+        184,
+        308,
+        201
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "image_left_outer": {
+          "px512": [
+            203.0,
+            188.0
+          ],
+          "normalized_pixel_center": [
+            0.397460938,
+            0.368164062
+          ],
+          "original_pixel_center": [
+            497.916,
+            461.178
+          ]
+        },
+        "image_left_inner": {
+          "px512": [
+            246,
+            197
+          ],
+          "normalized_pixel_center": [
+            0.481445312,
+            0.385742188
+          ],
+          "original_pixel_center": [
+            603.232,
+            483.221
+          ]
+        },
+        "image_right_outer": {
+          "px512": [
+            305.0,
+            188.0
+          ],
+          "normalized_pixel_center": [
+            0.596679688,
+            0.368164062
+          ],
+          "original_pixel_center": [
+            747.736,
+            461.178
+          ]
+        },
+        "image_right_inner": {
+          "px512": [
+            264,
+            197
+          ],
+          "normalized_pixel_center": [
+            0.516601562,
+            0.385742188
+          ],
+          "original_pixel_center": [
+            647.318,
+            483.221
+          ]
+        },
+        "image_left_pivot": {
+          "px512": [
+            225.0,
+            192.0
+          ],
+          "normalized_pixel_center": [
+            0.440429688,
+            0.375976562
+          ],
+          "original_pixel_center": [
+            551.799,
+            470.975
+          ]
+        },
+        "image_right_pivot": {
+          "px512": [
+            284.0,
+            192.0
+          ],
+          "normalized_pixel_center": [
+            0.555664062,
+            0.375976562
+          ],
+          "original_pixel_center": [
+            696.303,
+            470.975
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "mask_sha256": "f4256917346d4296a4d2c2d2c8093f72c8bbfc564f39f522d1c4117d800ef182",
+      "geometric_reference": {
+        "image_left_mask_center": {
+          "px512": [
+            228.861,
+            190.833
+          ],
+          "normalized_pixel_center": [
+            0.447970593,
+            0.373697189
+          ],
+          "original_pixel_center": [
+            561.255,
+            468.116
+          ]
+        },
+        "image_left_span_left": {
+          "px512": [
+            203.0,
+            190.5
+          ],
+          "normalized_pixel_center": [
+            0.397460938,
+            0.373046875
+          ],
+          "original_pixel_center": [
+            497.916,
+            467.301
+          ]
+        },
+        "image_left_span_right": {
+          "px512": [
+            250.0,
+            199.5
+          ],
+          "normalized_pixel_center": [
+            0.489257812,
+            0.390625
+          ],
+          "original_pixel_center": [
+            613.029,
+            489.344
+          ]
+        },
+        "image_right_mask_center": {
+          "px512": [
+            282.417,
+            190.749
+          ],
+          "normalized_pixel_center": [
+            0.552572278,
+            0.37353295
+          ],
+          "original_pixel_center": [
+            692.426,
+            467.91
+          ]
+        },
+        "image_right_span_left": {
+          "px512": [
+            262.0,
+            199.5
+          ],
+          "normalized_pixel_center": [
+            0.512695312,
+            0.390625
+          ],
+          "original_pixel_center": [
+            642.42,
+            489.344
+          ]
+        },
+        "image_right_span_right": {
+          "px512": [
+            307.0,
+            190.5
+          ],
+          "normalized_pixel_center": [
+            0.600585938,
+            0.373046875
+          ],
+          "original_pixel_center": [
+            752.635,
+            467.301
+          ]
+        }
+      },
+      "image_left_axis_degrees": 11.821,
+      "image_right_axis_degrees": 167.619,
+      "annotation_method": "visual annotation with nearest visible same-side pixel correction; pivot nearest visible axis midpoint; local candidate"
+    },
+    "S10": {
+      "source": "elf_mouth_revision/calques/S10.png",
+      "sha256": "82b4c00f78674d73b13f48297863c9d50536b1ba00dde6a289e4941437ae7782",
+      "alpha_bbox_512_exclusive": [
+        203,
+        184,
+        308,
+        201
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "image_left_outer": {
+          "px512": [
+            204.0,
+            188.0
+          ],
+          "normalized_pixel_center": [
+            0.399414062,
+            0.368164062
+          ],
+          "original_pixel_center": [
+            500.365,
+            461.178
+          ]
+        },
+        "image_left_inner": {
+          "px512": [
+            246,
+            196
+          ],
+          "normalized_pixel_center": [
+            0.481445312,
+            0.383789062
+          ],
+          "original_pixel_center": [
+            603.232,
+            480.771
+          ]
+        },
+        "image_right_outer": {
+          "px512": [
+            306.0,
+            188.0
+          ],
+          "normalized_pixel_center": [
+            0.598632812,
+            0.368164062
+          ],
+          "original_pixel_center": [
+            750.186,
+            461.178
+          ]
+        },
+        "image_right_inner": {
+          "px512": [
+            264,
+            196
+          ],
+          "normalized_pixel_center": [
+            0.516601562,
+            0.383789062
+          ],
+          "original_pixel_center": [
+            647.318,
+            480.771
+          ]
+        },
+        "image_left_pivot": {
+          "px512": [
+            225.0,
+            192.0
+          ],
+          "normalized_pixel_center": [
+            0.440429688,
+            0.375976562
+          ],
+          "original_pixel_center": [
+            551.799,
+            470.975
+          ]
+        },
+        "image_right_pivot": {
+          "px512": [
+            285.0,
+            192.0
+          ],
+          "normalized_pixel_center": [
+            0.557617188,
+            0.375976562
+          ],
+          "original_pixel_center": [
+            698.752,
+            470.975
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "mask_sha256": "2265c574d249b7fc1f1e96e90edfe494d5ecbf39fe985050528c74693de6443f",
+      "geometric_reference": {
+        "image_left_mask_center": {
+          "px512": [
+            228.075,
+            190.359
+          ],
+          "normalized_pixel_center": [
+            0.446436313,
+            0.372772013
+          ],
+          "original_pixel_center": [
+            559.331,
+            466.956
+          ]
+        },
+        "image_left_span_left": {
+          "px512": [
+            203.0,
+            191.5
+          ],
+          "normalized_pixel_center": [
+            0.397460938,
+            0.375
+          ],
+          "original_pixel_center": [
+            497.916,
+            469.75
+          ]
+        },
+        "image_left_span_right": {
+          "px512": [
+            250.0,
+            199.0
+          ],
+          "normalized_pixel_center": [
+            0.489257812,
+            0.389648438
+          ],
+          "original_pixel_center": [
+            613.029,
+            488.119
+          ]
+        },
+        "image_right_mask_center": {
+          "px512": [
+            282.813,
+            190.318
+          ],
+          "normalized_pixel_center": [
+            0.553346623,
+            0.372692375
+          ],
+          "original_pixel_center": [
+            693.397,
+            466.856
+          ]
+        },
+        "image_right_span_left": {
+          "px512": [
+            261.0,
+            199.5
+          ],
+          "normalized_pixel_center": [
+            0.510742188,
+            0.390625
+          ],
+          "original_pixel_center": [
+            639.971,
+            489.344
+          ]
+        },
+        "image_right_span_right": {
+          "px512": [
+            307.0,
+            191.5
+          ],
+          "normalized_pixel_center": [
+            0.600585938,
+            0.375
+          ],
+          "original_pixel_center": [
+            752.635,
+            469.75
+          ]
+        }
+      },
+      "image_left_axis_degrees": 10.784,
+      "image_right_axis_degrees": 169.216,
+      "annotation_method": "visual annotation with nearest visible same-side pixel correction; pivot nearest visible axis midpoint; local candidate"
+    },
+    "S11": {
+      "source": "elf_lot3_revision/calques/S11.png",
+      "sha256": "843a402e1a48d4b8344cae47eaac6913641482b97b39266af5661d2a78a21c84",
+      "alpha_bbox_512_exclusive": [
+        201,
+        182,
+        311,
+        209
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "image_left_outer": {
+          "px512": [
+            202,
+            196
+          ],
+          "normalized_pixel_center": [
+            0.395507812,
+            0.383789062
+          ],
+          "original_pixel_center": [
+            495.467,
+            480.771
+          ]
+        },
+        "image_left_inner": {
+          "px512": [
+            248,
+            201
+          ],
+          "normalized_pixel_center": [
+            0.485351562,
+            0.393554688
+          ],
+          "original_pixel_center": [
+            608.131,
+            493.018
+          ]
+        },
+        "image_right_outer": {
+          "px512": [
+            308,
+            196
+          ],
+          "normalized_pixel_center": [
+            0.602539062,
+            0.383789062
+          ],
+          "original_pixel_center": [
+            755.084,
+            480.771
+          ]
+        },
+        "image_right_inner": {
+          "px512": [
+            260,
+            201
+          ],
+          "normalized_pixel_center": [
+            0.508789062,
+            0.393554688
+          ],
+          "original_pixel_center": [
+            637.521,
+            493.018
+          ]
+        },
+        "image_left_pivot": {
+          "px512": [
+            225.0,
+            198.5
+          ],
+          "normalized_pixel_center": [
+            0.440429688,
+            0.388671875
+          ],
+          "original_pixel_center": [
+            551.799,
+            486.895
+          ]
+        },
+        "image_right_pivot": {
+          "px512": [
+            284.0,
+            198.5
+          ],
+          "normalized_pixel_center": [
+            0.555664062,
+            0.388671875
+          ],
+          "original_pixel_center": [
+            696.303,
+            486.895
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "mask_sha256": "906862d74d75c737df2eac2377322d69d74a2fc4ef9f575df3f9065ccc719e7a",
+      "geometric_reference": {
+        "image_left_mask_center": {
+          "px512": [
+            226.736,
+            195.731
+          ],
+          "normalized_pixel_center": [
+            0.443821027,
+            0.383262758
+          ],
+          "original_pixel_center": [
+            556.052,
+            480.111
+          ]
+        },
+        "image_left_span_left": {
+          "px512": [
+            204.0,
+            198.5
+          ],
+          "normalized_pixel_center": [
+            0.399414062,
+            0.388671875
+          ],
+          "original_pixel_center": [
+            500.365,
+            486.895
+          ]
+        },
+        "image_left_span_right": {
+          "px512": [
+            248.0,
+            199.5
+          ],
+          "normalized_pixel_center": [
+            0.485351562,
+            0.390625
+          ],
+          "original_pixel_center": [
+            608.131,
+            489.344
+          ]
+        },
+        "image_right_mask_center": {
+          "px512": [
+            285.669,
+            195.67
+          ],
+          "normalized_pixel_center": [
+            0.558923288,
+            0.38314397
+          ],
+          "original_pixel_center": [
+            700.39,
+            479.963
+          ]
+        },
+        "image_right_span_left": {
+          "px512": [
+            264.0,
+            199.0
+          ],
+          "normalized_pixel_center": [
+            0.516601562,
+            0.389648438
+          ],
+          "original_pixel_center": [
+            647.318,
+            488.119
+          ]
+        },
+        "image_right_span_right": {
+          "px512": [
+            308.0,
+            200.0
+          ],
+          "normalized_pixel_center": [
+            0.602539062,
+            0.391601562
+          ],
+          "original_pixel_center": [
+            755.084,
+            490.568
+          ]
+        }
+      },
+      "image_left_axis_degrees": 6.203,
+      "image_right_axis_degrees": 174.053,
+      "annotation_method": "visual annotation with nearest visible same-side pixel correction; pivot nearest visible axis midpoint; local candidate"
+    },
+    "S12": {
+      "source": "elf_lot3_revision/calques/S12.png",
+      "sha256": "1e6e7f251e6715daab618e4ea96e9f1c16a29f99df728899a51b934ced93f43c",
+      "alpha_bbox_512_exclusive": [
+        201,
+        181,
+        311,
+        210
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "image_left_outer": {
+          "px512": [
+            202,
+            190
+          ],
+          "normalized_pixel_center": [
+            0.395507812,
+            0.372070312
+          ],
+          "original_pixel_center": [
+            495.467,
+            466.076
+          ]
+        },
+        "image_left_inner": {
+          "px512": [
+            246,
+            202
+          ],
+          "normalized_pixel_center": [
+            0.481445312,
+            0.395507812
+          ],
+          "original_pixel_center": [
+            603.232,
+            495.467
+          ]
+        },
+        "image_right_outer": {
+          "px512": [
+            306,
+            190
+          ],
+          "normalized_pixel_center": [
+            0.598632812,
+            0.372070312
+          ],
+          "original_pixel_center": [
+            750.186,
+            466.076
+          ]
+        },
+        "image_right_inner": {
+          "px512": [
+            265,
+            202
+          ],
+          "normalized_pixel_center": [
+            0.518554688,
+            0.395507812
+          ],
+          "original_pixel_center": [
+            649.768,
+            495.467
+          ]
+        },
+        "image_left_pivot": {
+          "px512": [
+            224.0,
+            196.0
+          ],
+          "normalized_pixel_center": [
+            0.438476562,
+            0.383789062
+          ],
+          "original_pixel_center": [
+            549.35,
+            480.771
+          ]
+        },
+        "image_right_pivot": {
+          "px512": [
+            285.5,
+            196.0
+          ],
+          "normalized_pixel_center": [
+            0.55859375,
+            0.383789062
+          ],
+          "original_pixel_center": [
+            699.977,
+            480.771
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "mask_sha256": "c86c60d6858747a971da6b01fb33aeaa729ff2259397d158399f80e78f19f639",
+      "geometric_reference": {
+        "image_left_mask_center": {
+          "px512": [
+            227.312,
+            196.629
+          ],
+          "normalized_pixel_center": [
+            0.44494452,
+            0.385017336
+          ],
+          "original_pixel_center": [
+            557.46,
+            482.312
+          ]
+        },
+        "image_left_span_left": {
+          "px512": [
+            203.0,
+            191.5
+          ],
+          "normalized_pixel_center": [
+            0.397460938,
+            0.375
+          ],
+          "original_pixel_center": [
+            497.916,
+            469.75
+          ]
+        },
+        "image_left_span_right": {
+          "px512": [
+            251.0,
+            201.0
+          ],
+          "normalized_pixel_center": [
+            0.491210938,
+            0.393554688
+          ],
+          "original_pixel_center": [
+            615.479,
+            493.018
+          ]
+        },
+        "image_right_mask_center": {
+          "px512": [
+            284.191,
+            196.03
+          ],
+          "normalized_pixel_center": [
+            0.556036861,
+            0.383847751
+          ],
+          "original_pixel_center": [
+            696.77,
+            480.845
+          ]
+        },
+        "image_right_span_left": {
+          "px512": [
+            261.0,
+            201.5
+          ],
+          "normalized_pixel_center": [
+            0.510742188,
+            0.39453125
+          ],
+          "original_pixel_center": [
+            639.971,
+            494.242
+          ]
+        },
+        "image_right_span_right": {
+          "px512": [
+            308.0,
+            191.5
+          ],
+          "normalized_pixel_center": [
+            0.602539062,
+            0.375
+          ],
+          "original_pixel_center": [
+            755.084,
+            469.75
+          ]
+        }
+      },
+      "image_left_axis_degrees": 15.255,
+      "image_right_axis_degrees": 163.686,
+      "annotation_method": "visual annotation with nearest visible same-side pixel correction; pivot nearest visible axis midpoint; local candidate"
+    },
+    "S13": {
+      "source": "elf_lot3_revision/calques/S13.png",
+      "sha256": "ca33e27e48cf46247505dfce1ec2028a64dd8069bc0b6684b25b041e7609c882",
+      "alpha_bbox_512_exclusive": [
+        201,
+        184,
+        311,
+        209
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "image_left_outer": {
+          "px512": [
+            202,
+            190
+          ],
+          "normalized_pixel_center": [
+            0.395507812,
+            0.372070312
+          ],
+          "original_pixel_center": [
+            495.467,
+            466.076
+          ]
+        },
+        "image_left_inner": {
+          "px512": [
+            248,
+            201
+          ],
+          "normalized_pixel_center": [
+            0.485351562,
+            0.393554688
+          ],
+          "original_pixel_center": [
+            608.131,
+            493.018
+          ]
+        },
+        "image_right_outer": {
+          "px512": [
+            306,
+            190
+          ],
+          "normalized_pixel_center": [
+            0.598632812,
+            0.372070312
+          ],
+          "original_pixel_center": [
+            750.186,
+            466.076
+          ]
+        },
+        "image_right_inner": {
+          "px512": [
+            264,
+            201
+          ],
+          "normalized_pixel_center": [
+            0.516601562,
+            0.393554688
+          ],
+          "original_pixel_center": [
+            647.318,
+            493.018
+          ]
+        },
+        "image_left_pivot": {
+          "px512": [
+            225.0,
+            195.5
+          ],
+          "normalized_pixel_center": [
+            0.440429688,
+            0.3828125
+          ],
+          "original_pixel_center": [
+            551.799,
+            479.547
+          ]
+        },
+        "image_right_pivot": {
+          "px512": [
+            285.0,
+            195.5
+          ],
+          "normalized_pixel_center": [
+            0.557617188,
+            0.3828125
+          ],
+          "original_pixel_center": [
+            698.752,
+            479.547
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "mask_sha256": "3216b82a6cb0ce277b23d1268e69daafc15c39c50e1f36b9ed779249bc5d160a",
+      "geometric_reference": {
+        "image_left_mask_center": {
+          "px512": [
+            225.676,
+            195.999
+          ],
+          "normalized_pixel_center": [
+            0.441749332,
+            0.383787224
+          ],
+          "original_pixel_center": [
+            553.454,
+            480.769
+          ]
+        },
+        "image_left_span_left": {
+          "px512": [
+            203.0,
+            193.0
+          ],
+          "normalized_pixel_center": [
+            0.397460938,
+            0.377929688
+          ],
+          "original_pixel_center": [
+            497.916,
+            473.424
+          ]
+        },
+        "image_left_span_right": {
+          "px512": [
+            250.0,
+            206.0
+          ],
+          "normalized_pixel_center": [
+            0.489257812,
+            0.403320312
+          ],
+          "original_pixel_center": [
+            613.029,
+            505.264
+          ]
+        },
+        "image_right_mask_center": {
+          "px512": [
+            285.692,
+            196.005
+          ],
+          "normalized_pixel_center": [
+            0.55896818,
+            0.38379947
+          ],
+          "original_pixel_center": [
+            700.446,
+            480.785
+          ]
+        },
+        "image_right_span_left": {
+          "px512": [
+            262.0,
+            206.5
+          ],
+          "normalized_pixel_center": [
+            0.512695312,
+            0.404296875
+          ],
+          "original_pixel_center": [
+            642.42,
+            506.488
+          ]
+        },
+        "image_right_span_right": {
+          "px512": [
+            308.0,
+            192.5
+          ],
+          "normalized_pixel_center": [
+            0.602539062,
+            0.376953125
+          ],
+          "original_pixel_center": [
+            755.084,
+            472.199
+          ]
+        }
+      },
+      "image_left_axis_degrees": 13.449,
+      "image_right_axis_degrees": 165.324,
+      "annotation_method": "visual annotation with nearest visible same-side pixel correction; pivot nearest visible axis midpoint; local candidate"
+    },
+    "S14": {
+      "source": "elf_lot3_revision/calques/S14.png",
+      "sha256": "1219d53f3573016ec56cdd35029c807df470c9d66a0d3815eaf0eed679390873",
+      "alpha_bbox_512_exclusive": [
+        201,
+        183,
+        311,
+        209
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "image_left_outer": {
+          "px512": [
+            203.0,
+            195.0
+          ],
+          "normalized_pixel_center": [
+            0.397460938,
+            0.381835938
+          ],
+          "original_pixel_center": [
+            497.916,
+            478.322
+          ]
+        },
+        "image_left_inner": {
+          "px512": [
+            246,
+            201
+          ],
+          "normalized_pixel_center": [
+            0.481445312,
+            0.393554688
+          ],
+          "original_pixel_center": [
+            603.232,
+            493.018
+          ]
+        },
+        "image_right_outer": {
+          "px512": [
+            306,
+            194
+          ],
+          "normalized_pixel_center": [
+            0.598632812,
+            0.379882812
+          ],
+          "original_pixel_center": [
+            750.186,
+            475.873
+          ]
+        },
+        "image_right_inner": {
+          "px512": [
+            264,
+            201
+          ],
+          "normalized_pixel_center": [
+            0.516601562,
+            0.393554688
+          ],
+          "original_pixel_center": [
+            647.318,
+            493.018
+          ]
+        },
+        "image_left_pivot": {
+          "px512": [
+            225.0,
+            196.0
+          ],
+          "normalized_pixel_center": [
+            0.440429688,
+            0.383789062
+          ],
+          "original_pixel_center": [
+            551.799,
+            480.771
+          ]
+        },
+        "image_right_pivot": {
+          "px512": [
+            285.0,
+            197.5
+          ],
+          "normalized_pixel_center": [
+            0.557617188,
+            0.38671875
+          ],
+          "original_pixel_center": [
+            698.752,
+            484.445
+          ]
+        }
+      },
+      "status": "local_visual_annotation_pending_review",
+      "mask_sha256": "fbfe53a643711ce185ed5873fa8ef83121eb410f69b6dd723290ff8f0e5afc33",
+      "geometric_reference": {
+        "image_left_mask_center": {
+          "px512": [
+            227.725,
+            193.212
+          ],
+          "normalized_pixel_center": [
+            0.445751475,
+            0.378344452
+          ],
+          "original_pixel_center": [
+            558.472,
+            473.944
+          ]
+        },
+        "image_left_span_left": {
+          "px512": [
+            203.0,
+            200.5
+          ],
+          "normalized_pixel_center": [
+            0.397460938,
+            0.392578125
+          ],
+          "original_pixel_center": [
+            497.916,
+            491.793
+          ]
+        },
+        "image_left_span_right": {
+          "px512": [
+            247.0,
+            202.5
+          ],
+          "normalized_pixel_center": [
+            0.483398438,
+            0.396484375
+          ],
+          "original_pixel_center": [
+            605.682,
+            496.691
+          ]
+        },
+        "image_right_mask_center": {
+          "px512": [
+            283.846,
+            197.519
+          ],
+          "normalized_pixel_center": [
+            0.555362607,
+            0.386756298
+          ],
+          "original_pixel_center": [
+            695.925,
+            484.492
+          ]
+        },
+        "image_right_span_left": {
+          "px512": [
+            263.0,
+            201.5
+          ],
+          "normalized_pixel_center": [
+            0.514648438,
+            0.39453125
+          ],
+          "original_pixel_center": [
+            644.869,
+            494.242
+          ]
+        },
+        "image_right_span_right": {
+          "px512": [
+            308.0,
+            193.5
+          ],
+          "normalized_pixel_center": [
+            0.602539062,
+            0.37890625
+          ],
+          "original_pixel_center": [
+            755.084,
+            474.648
+          ]
+        }
+      },
+      "image_left_axis_degrees": 7.943,
+      "image_right_axis_degrees": 170.538,
+      "annotation_method": "visual annotation with nearest visible same-side pixel correction; pivot nearest visible axis midpoint; local candidate"
+    }
+  },
+  "paired_brow_offsets": [
+    {
+      "eye": "E01",
+      "eyebrow": "S01",
+      "observed_offset_512": {
+        "image_left": [
+          9.911,
+          -14.765
+        ],
+        "image_right": [
+          -9.547,
+          -13.539
+        ]
+      },
+      "target_status": "observed_reference_pair_not_cross_pair_qualified",
+      "rigid_reference": {
+        "image_left": {
+          "pivot_512": [
+            232.0,
+            200.5
+          ],
+          "offset_from_canthal_midpoint_512": [
+            7.0,
+            -11.5
+          ],
+          "brow_axis_degrees": 4.086,
+          "eye_axis_degrees": 7.595
+        },
+        "image_right": {
+          "pivot_512": [
+            280.0,
+            200.0
+          ],
+          "offset_from_canthal_midpoint_512": [
+            -5.0,
+            -12.0
+          ],
+          "brow_axis_degrees": 176.009,
+          "eye_axis_degrees": 172.405
+        }
+      }
+    },
+    {
+      "eye": "E02",
+      "eyebrow": "S02",
+      "observed_offset_512": {
+        "image_left": [
+          10.767,
+          -14.96
+        ],
+        "image_right": [
+          -6.101,
+          -14.53
+        ]
+      },
+      "target_status": "observed_reference_pair_not_cross_pair_qualified",
+      "rigid_reference": {
+        "image_left": {
+          "pivot_512": [
+            232.0,
+            199.5
+          ],
+          "offset_from_canthal_midpoint_512": [
+            7.0,
+            -12.0
+          ],
+          "brow_axis_degrees": 6.789,
+          "eye_axis_degrees": 5.711
+        },
+        "image_right": {
+          "pivot_512": [
+            281.0,
+            199.0
+          ],
+          "offset_from_canthal_midpoint_512": [
+            -4.0,
+            -13.0
+          ],
+          "brow_axis_degrees": 173.517,
+          "eye_axis_degrees": 172.405
+        }
+      }
+    },
+    {
+      "eye": "E03",
+      "eyebrow": "S03",
+      "observed_offset_512": {
+        "image_left": [
+          5.469,
+          -11.824
+        ],
+        "image_right": [
+          -7.031,
+          -10.817
+        ]
+      },
+      "target_status": "observed_reference_pair_not_cross_pair_qualified",
+      "rigid_reference": {
+        "image_left": {
+          "pivot_512": [
+            231.0,
+            199.5
+          ],
+          "offset_from_canthal_midpoint_512": [
+            6.0,
+            -12.0
+          ],
+          "brow_axis_degrees": 6.483,
+          "eye_axis_degrees": 5.711
+        },
+        "image_right": {
+          "pivot_512": [
+            281.0,
+            200.5
+          ],
+          "offset_from_canthal_midpoint_512": [
+            -4.0,
+            -11.0
+          ],
+          "brow_axis_degrees": 176.1,
+          "eye_axis_degrees": 174.289
+        }
+      }
+    },
+    {
+      "eye": "E04",
+      "eyebrow": "S04",
+      "observed_offset_512": {
+        "image_left": [
+          0.24,
+          -12.393
+        ],
+        "image_right": [
+          0.238,
+          -11.955
+        ]
+      },
+      "target_status": "observed_reference_pair_not_cross_pair_qualified",
+      "rigid_reference": {
+        "image_left": {
+          "pivot_512": [
+            230.5,
+            200.0
+          ],
+          "offset_from_canthal_midpoint_512": [
+            5.5,
+            -10.5
+          ],
+          "brow_axis_degrees": 8.746,
+          "eye_axis_degrees": 9.462
+        },
+        "image_right": {
+          "pivot_512": [
+            283.0,
+            201.0
+          ],
+          "offset_from_canthal_midpoint_512": [
+            -2.0,
+            -9.5
+          ],
+          "brow_axis_degrees": 174.289,
+          "eye_axis_degrees": 170.538
+        }
+      }
+    },
+    {
+      "eye": "E05",
+      "eyebrow": "S05",
+      "observed_offset_512": {
+        "image_left": [
+          9.248,
+          -13.887
+        ],
+        "image_right": [
+          -9.434,
+          -12.708
+        ]
+      },
+      "target_status": "observed_reference_pair_not_cross_pair_qualified",
+      "rigid_reference": {
+        "image_left": {
+          "pivot_512": [
+            232.0,
+            199.0
+          ],
+          "offset_from_canthal_midpoint_512": [
+            7.0,
+            -12.0
+          ],
+          "brow_axis_degrees": 5.44,
+          "eye_axis_degrees": 11.31
+        },
+        "image_right": {
+          "pivot_512": [
+            280.0,
+            199.0
+          ],
+          "offset_from_canthal_midpoint_512": [
+            -5.0,
+            -12.0
+          ],
+          "brow_axis_degrees": 176.009,
+          "eye_axis_degrees": 168.69
+        }
+      }
+    },
+    {
+      "eye": "E06",
+      "eyebrow": "S06",
+      "observed_offset_512": {
+        "image_left": [
+          0.441,
+          -16.595
+        ],
+        "image_right": [
+          -2.094,
+          -16.668
+        ]
+      },
+      "target_status": "observed_reference_pair_not_cross_pair_qualified",
+      "rigid_reference": {
+        "image_left": {
+          "pivot_512": [
+            224.0,
+            193.0
+          ],
+          "offset_from_canthal_midpoint_512": [
+            -1.0,
+            -13.0
+          ],
+          "brow_axis_degrees": 9.689,
+          "eye_axis_degrees": 11.31
+        },
+        "image_right": {
+          "pivot_512": [
+            286.0,
+            193.0
+          ],
+          "offset_from_canthal_midpoint_512": [
+            1.0,
+            -13.0
+          ],
+          "brow_axis_degrees": 170.538,
+          "eye_axis_degrees": 168.69
+        }
+      }
+    },
+    {
+      "eye": "E07",
+      "eyebrow": "S07",
+      "observed_offset_512": {
+        "image_left": [
+          1.486,
+          -17.913
+        ],
+        "image_right": [
+          -2.695,
+          -18.4
+        ]
+      },
+      "target_status": "observed_reference_pair_not_cross_pair_qualified",
+      "rigid_reference": {
+        "image_left": {
+          "pivot_512": [
+            226.0,
+            191.0
+          ],
+          "offset_from_canthal_midpoint_512": [
+            1.0,
+            -14.5
+          ],
+          "brow_axis_degrees": 10.539,
+          "eye_axis_degrees": 13.134
+        },
+        "image_right": {
+          "pivot_512": [
+            284.0,
+            191.0
+          ],
+          "offset_from_canthal_midpoint_512": [
+            -1.0,
+            -14.5
+          ],
+          "brow_axis_degrees": 169.824,
+          "eye_axis_degrees": 166.866
+        }
+      }
+    },
+    {
+      "eye": "E08",
+      "eyebrow": "S08",
+      "observed_offset_512": {
+        "image_left": [
+          2.461,
+          -16.99
+        ],
+        "image_right": [
+          -3.434,
+          -16.788
+        ]
+      },
+      "target_status": "observed_reference_pair_not_cross_pair_qualified",
+      "rigid_reference": {
+        "image_left": {
+          "pivot_512": [
+            224.0,
+            192.0
+          ],
+          "offset_from_canthal_midpoint_512": [
+            -1.0,
+            -15.0
+          ],
+          "brow_axis_degrees": 13.707,
+          "eye_axis_degrees": 14.931
+        },
+        "image_right": {
+          "pivot_512": [
+            284.5,
+            192.5
+          ],
+          "offset_from_canthal_midpoint_512": [
+            -0.5,
+            -14.5
+          ],
+          "brow_axis_degrees": 168.69,
+          "eye_axis_degrees": 165.069
+        }
+      }
+    },
+    {
+      "eye": "E09",
+      "eyebrow": "S09",
+      "observed_offset_512": {
+        "image_left": [
+          2.432,
+          -16.596
+        ],
+        "image_right": [
+          -2.483,
+          -16.751
+        ]
+      },
+      "target_status": "observed_reference_pair_not_cross_pair_qualified",
+      "rigid_reference": {
+        "image_left": {
+          "pivot_512": [
+            225.0,
+            192.0
+          ],
+          "offset_from_canthal_midpoint_512": [
+            0.0,
+            -14.5
+          ],
+          "brow_axis_degrees": 11.821,
+          "eye_axis_degrees": 16.699
+        },
+        "image_right": {
+          "pivot_512": [
+            284.0,
+            192.0
+          ],
+          "offset_from_canthal_midpoint_512": [
+            -1.0,
+            -14.5
+          ],
+          "brow_axis_degrees": 167.619,
+          "eye_axis_degrees": 163.301
+        }
+      }
+    },
+    {
+      "eye": "E10",
+      "eyebrow": "S10",
+      "observed_offset_512": {
+        "image_left": [
+          1.825,
+          -17.766
+        ],
+        "image_right": [
+          -2.562,
+          -17.682
+        ]
+      },
+      "target_status": "observed_reference_pair_not_cross_pair_qualified",
+      "rigid_reference": {
+        "image_left": {
+          "pivot_512": [
+            225.0,
+            192.0
+          ],
+          "offset_from_canthal_midpoint_512": [
+            0.0,
+            -14.0
+          ],
+          "brow_axis_degrees": 10.784,
+          "eye_axis_degrees": 11.31
+        },
+        "image_right": {
+          "pivot_512": [
+            285.0,
+            192.0
+          ],
+          "offset_from_canthal_midpoint_512": [
+            0.0,
+            -14.0
+          ],
+          "brow_axis_degrees": 169.216,
+          "eye_axis_degrees": 168.69
+        }
+      }
+    },
+    {
+      "eye": "E11",
+      "eyebrow": "S11",
+      "observed_offset_512": {
+        "image_left": [
+          -0.264,
+          -17.519
+        ],
+        "image_right": [
+          -1.331,
+          -17.83
+        ]
+      },
+      "target_status": "observed_reference_pair_not_cross_pair_qualified",
+      "rigid_reference": {
+        "image_left": {
+          "pivot_512": [
+            225.0,
+            198.5
+          ],
+          "offset_from_canthal_midpoint_512": [
+            1.0,
+            -15.5
+          ],
+          "brow_axis_degrees": 6.203,
+          "eye_axis_degrees": 2.862
+        },
+        "image_right": {
+          "pivot_512": [
+            284.0,
+            198.5
+          ],
+          "offset_from_canthal_midpoint_512": [
+            -3.5,
+            -15.5
+          ],
+          "brow_axis_degrees": 174.053,
+          "eye_axis_degrees": 177.207
+        }
+      }
+    },
+    {
+      "eye": "E12",
+      "eyebrow": "S12",
+      "observed_offset_512": {
+        "image_left": [
+          -0.188,
+          -15.371
+        ],
+        "image_right": [
+          -1.809,
+          -15.77
+        ]
+      },
+      "target_status": "observed_reference_pair_not_cross_pair_qualified",
+      "rigid_reference": {
+        "image_left": {
+          "pivot_512": [
+            224.0,
+            196.0
+          ],
+          "offset_from_canthal_midpoint_512": [
+            -2.5,
+            -15.0
+          ],
+          "brow_axis_degrees": 15.255,
+          "eye_axis_degrees": 14.381
+        },
+        "image_right": {
+          "pivot_512": [
+            285.5,
+            196.0
+          ],
+          "offset_from_canthal_midpoint_512": [
+            0.0,
+            -15.0
+          ],
+          "brow_axis_degrees": 163.686,
+          "eye_axis_degrees": 166.293
+        }
+      }
+    },
+    {
+      "eye": "E13",
+      "eyebrow": "S13",
+      "observed_offset_512": {
+        "image_left": [
+          0.176,
+          -16.501
+        ],
+        "image_right": [
+          -0.641,
+          -15.328
+        ]
+      },
+      "target_status": "observed_reference_pair_not_cross_pair_qualified",
+      "rigid_reference": {
+        "image_left": {
+          "pivot_512": [
+            225.0,
+            195.5
+          ],
+          "offset_from_canthal_midpoint_512": [
+            -1.0,
+            -15.5
+          ],
+          "brow_axis_degrees": 13.449,
+          "eye_axis_degrees": 14.744
+        },
+        "image_right": {
+          "pivot_512": [
+            285.0,
+            195.5
+          ],
+          "offset_from_canthal_midpoint_512": [
+            0.0,
+            -15.5
+          ],
+          "brow_axis_degrees": 165.324,
+          "eye_axis_degrees": 165.964
+        }
+      }
+    },
+    {
+      "eye": "E14",
+      "eyebrow": "S14",
+      "observed_offset_512": {
+        "image_left": [
+          0.725,
+          -20.879
+        ],
+        "image_right": [
+          -3.071,
+          -13.981
+        ]
+      },
+      "target_status": "observed_reference_pair_not_cross_pair_qualified",
+      "rigid_reference": {
+        "image_left": {
+          "pivot_512": [
+            225.0,
+            196.0
+          ],
+          "offset_from_canthal_midpoint_512": [
+            -1.0,
+            -16.5
+          ],
+          "brow_axis_degrees": 7.943,
+          "eye_axis_degrees": 4.086
+        },
+        "image_right": {
+          "pivot_512": [
+            285.0,
+            197.5
+          ],
+          "offset_from_canthal_midpoint_512": [
+            0.0,
+            -12.0
+          ],
+          "brow_axis_degrees": 170.538,
+          "eye_axis_degrees": 172.875
+        }
+      }
+    }
+  ],
+  "limitations": [
+    "Visual annotation precision limited by native resolution",
+    "S01-S05 candidate ELF-01 pending explicit validation",
+    "No cross-pair adaptation or official V2 schema validation",
+    "Coiffures not yet included"
+  ],
+  "out_of_support_annotations": []
+}

@@ -1,0 +1,1317 @@
+{
+  "status": "local_landmarks_pending_semantic_review",
+  "template": {
+    "sha256": "79b05586c83bcbc02d421ed9c9fb20f18a101d654e5f93ac53af69ef07c995a7",
+    "original_size": [
+      1254,
+      1254
+    ],
+    "composition_size": [
+      512,
+      512
+    ]
+  },
+  "assets": {
+    "H01": {
+      "source": "elf_hair_align6/H01_hair.png",
+      "sha256": "8c1e9aaf8c457d22a929e15c0dcd9ec75ac4ca483966e005e35f1266e78207a4",
+      "historical_hash_match": true,
+      "alpha_bbox": [
+        148,
+        95,
+        367,
+        389
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "frontal_root": {
+          "px512": [
+            256,
+            157
+          ],
+          "normalized_pixel_center": [
+            0.5009765625,
+            0.3076171875
+          ],
+          "original_pixel_center": [
+            627.724609375,
+            385.251953125
+          ],
+          "alpha": 197,
+          "snap_distance_px": 0.0
+        },
+        "image_left_temple": {
+          "px512": [
+            204,
+            185
+          ],
+          "normalized_pixel_center": [
+            0.3994140625,
+            0.3623046875
+          ],
+          "original_pixel_center": [
+            500.365234375,
+            453.830078125
+          ],
+          "alpha": 246,
+          "snap_distance_px": 0.0
+        },
+        "image_right_temple": {
+          "px512": [
+            310,
+            185
+          ],
+          "normalized_pixel_center": [
+            0.6064453125,
+            0.3623046875
+          ],
+          "original_pixel_center": [
+            759.982421875,
+            453.830078125
+          ],
+          "alpha": 242,
+          "snap_distance_px": 0.0
+        }
+      }
+    },
+    "H02": {
+      "source": "elf_hair_align6/H02_hair.png",
+      "sha256": "a1d24fcb3ba6b34885e9cac9886f050dccd3a0cb3791c3d0728dd62aab03add6",
+      "historical_hash_match": true,
+      "alpha_bbox": [
+        183,
+        62,
+        329,
+        210
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "frontal_root": {
+          "px512": [
+            259,
+            163
+          ],
+          "normalized_pixel_center": [
+            0.5068359375,
+            0.3193359375
+          ],
+          "original_pixel_center": [
+            635.072265625,
+            399.947265625
+          ],
+          "alpha": 201,
+          "snap_distance_px": 0.0
+        },
+        "image_left_temple": {
+          "px512": [
+            197,
+            185
+          ],
+          "normalized_pixel_center": [
+            0.3857421875,
+            0.3623046875
+          ],
+          "original_pixel_center": [
+            483.220703125,
+            453.830078125
+          ],
+          "alpha": 195,
+          "snap_distance_px": 2.0
+        },
+        "image_right_temple": {
+          "px512": [
+            322,
+            183
+          ],
+          "normalized_pixel_center": [
+            0.6298828125,
+            0.3583984375
+          ],
+          "original_pixel_center": [
+            789.373046875,
+            448.931640625
+          ],
+          "alpha": 249,
+          "snap_distance_px": 0.0
+        }
+      }
+    },
+    "H03": {
+      "source": "elf_hair_align6/H03_hair.png",
+      "sha256": "80e6765dc4295df6e82f25d8e7b4f1b6659fed99e79563787fbb9f7cd3f22aba",
+      "historical_hash_match": true,
+      "alpha_bbox": [
+        182,
+        97,
+        334,
+        381
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "frontal_root": {
+          "px512": [
+            256,
+            157
+          ],
+          "normalized_pixel_center": [
+            0.5009765625,
+            0.3076171875
+          ],
+          "original_pixel_center": [
+            627.724609375,
+            385.251953125
+          ],
+          "alpha": 202,
+          "snap_distance_px": 0.0
+        },
+        "image_left_temple": {
+          "px512": [
+            206,
+            183
+          ],
+          "normalized_pixel_center": [
+            0.4033203125,
+            0.3583984375
+          ],
+          "original_pixel_center": [
+            505.263671875,
+            448.931640625
+          ],
+          "alpha": 246,
+          "snap_distance_px": 0.0
+        },
+        "image_right_temple": {
+          "px512": [
+            316,
+            183
+          ],
+          "normalized_pixel_center": [
+            0.6181640625,
+            0.3583984375
+          ],
+          "original_pixel_center": [
+            774.677734375,
+            448.931640625
+          ],
+          "alpha": 253,
+          "snap_distance_px": 0.0
+        }
+      }
+    },
+    "H04": {
+      "source": "elf_hair_align6/H04_hair.png",
+      "sha256": "8f55a9a9ac80ff5703f5b62402d9dd161f87612e5734e791f6e40614394451a3",
+      "historical_hash_match": true,
+      "alpha_bbox": [
+        160,
+        103,
+        356,
+        379
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "frontal_root": {
+          "px512": [
+            257,
+            158
+          ],
+          "normalized_pixel_center": [
+            0.5029296875,
+            0.3095703125
+          ],
+          "original_pixel_center": [
+            630.173828125,
+            387.701171875
+          ],
+          "alpha": 226,
+          "snap_distance_px": 0.0
+        },
+        "image_left_temple": {
+          "px512": [
+            199,
+            188
+          ],
+          "normalized_pixel_center": [
+            0.3896484375,
+            0.3681640625
+          ],
+          "original_pixel_center": [
+            488.119140625,
+            461.177734375
+          ],
+          "alpha": 252,
+          "snap_distance_px": 0.0
+        },
+        "image_right_temple": {
+          "px512": [
+            318,
+            188
+          ],
+          "normalized_pixel_center": [
+            0.6220703125,
+            0.3681640625
+          ],
+          "original_pixel_center": [
+            779.576171875,
+            461.177734375
+          ],
+          "alpha": 252,
+          "snap_distance_px": 0.0
+        }
+      }
+    },
+    "H05": {
+      "source": "elf_hair_align6/H05_hair.png",
+      "sha256": "77ae891e78778780e81d8774770da02715e1dde368077d38f4f1fa5fe15e2055",
+      "historical_hash_match": true,
+      "alpha_bbox": [
+        138,
+        71,
+        376,
+        334
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "frontal_root": {
+          "px512": [
+            256,
+            149
+          ],
+          "normalized_pixel_center": [
+            0.5009765625,
+            0.2919921875
+          ],
+          "original_pixel_center": [
+            627.724609375,
+            365.658203125
+          ],
+          "alpha": 72,
+          "snap_distance_px": 4.24
+        },
+        "image_left_temple": {
+          "px512": [
+            192,
+            188
+          ],
+          "normalized_pixel_center": [
+            0.3759765625,
+            0.3681640625
+          ],
+          "original_pixel_center": [
+            470.974609375,
+            461.177734375
+          ],
+          "alpha": 252,
+          "snap_distance_px": 0.0
+        },
+        "image_right_temple": {
+          "px512": [
+            328,
+            190
+          ],
+          "normalized_pixel_center": [
+            0.6416015625,
+            0.3720703125
+          ],
+          "original_pixel_center": [
+            804.068359375,
+            466.076171875
+          ],
+          "alpha": 253,
+          "snap_distance_px": 0.0
+        }
+      }
+    },
+    "H06": {
+      "source": "elf_hair_align6/H06_hair.png",
+      "sha256": "36eb142d20c064b84271cb22a6bf3dc6bba1b48dfed1d3f81162eb4c5b27f69b",
+      "historical_hash_match": true,
+      "alpha_bbox": [
+        166,
+        57,
+        317,
+        328
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "frontal_root": {
+          "px512": [
+            256,
+            168
+          ],
+          "normalized_pixel_center": [
+            0.5009765625,
+            0.3291015625
+          ],
+          "original_pixel_center": [
+            627.724609375,
+            412.193359375
+          ],
+          "alpha": 195,
+          "snap_distance_px": 0.0
+        },
+        "image_left_temple": {
+          "px512": [
+            194,
+            197
+          ],
+          "normalized_pixel_center": [
+            0.3798828125,
+            0.3857421875
+          ],
+          "original_pixel_center": [
+            475.873046875,
+            483.220703125
+          ],
+          "alpha": 217,
+          "snap_distance_px": 3.0
+        },
+        "image_right_temple": {
+          "px512": [
+            313,
+            195
+          ],
+          "normalized_pixel_center": [
+            0.6123046875,
+            0.3818359375
+          ],
+          "original_pixel_center": [
+            767.330078125,
+            478.322265625
+          ],
+          "alpha": 249,
+          "snap_distance_px": 0.0
+        }
+      }
+    },
+    "H07": {
+      "source": "elf_hair_align6/H07_hair.png",
+      "sha256": "63073b4810d8c3b466c7984fad35ced1498256b8455ae91ada02c0ec802d6783",
+      "historical_hash_match": true,
+      "alpha_bbox": [
+        141,
+        72,
+        335,
+        388
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "frontal_root": {
+          "px512": [
+            262,
+            165
+          ],
+          "normalized_pixel_center": [
+            0.5126953125,
+            0.3232421875
+          ],
+          "original_pixel_center": [
+            642.419921875,
+            404.845703125
+          ],
+          "alpha": 92,
+          "snap_distance_px": 0.0
+        },
+        "image_left_temple": {
+          "px512": [
+            202,
+            197
+          ],
+          "normalized_pixel_center": [
+            0.3955078125,
+            0.3857421875
+          ],
+          "original_pixel_center": [
+            495.466796875,
+            483.220703125
+          ],
+          "alpha": 187,
+          "snap_distance_px": 0.0
+        },
+        "image_right_temple": {
+          "px512": [
+            319,
+            195
+          ],
+          "normalized_pixel_center": [
+            0.6240234375,
+            0.3818359375
+          ],
+          "original_pixel_center": [
+            782.025390625,
+            478.322265625
+          ],
+          "alpha": 242,
+          "snap_distance_px": 0.0
+        }
+      }
+    },
+    "H08": {
+      "source": "elf_hair_align6/H08_hair.png",
+      "sha256": "8555087844b20a0d21a1588ddee17e6d12eef3fd112247d4227efffac151bd32",
+      "historical_hash_match": true,
+      "alpha_bbox": [
+        147,
+        99,
+        362,
+        379
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "frontal_root": {
+          "px512": [
+            256,
+            158
+          ],
+          "normalized_pixel_center": [
+            0.5009765625,
+            0.3095703125
+          ],
+          "original_pixel_center": [
+            627.724609375,
+            387.701171875
+          ],
+          "alpha": 217,
+          "snap_distance_px": 0.0
+        },
+        "image_left_temple": {
+          "px512": [
+            199,
+            188
+          ],
+          "normalized_pixel_center": [
+            0.3896484375,
+            0.3681640625
+          ],
+          "original_pixel_center": [
+            488.119140625,
+            461.177734375
+          ],
+          "alpha": 249,
+          "snap_distance_px": 0.0
+        },
+        "image_right_temple": {
+          "px512": [
+            313,
+            188
+          ],
+          "normalized_pixel_center": [
+            0.6123046875,
+            0.3681640625
+          ],
+          "original_pixel_center": [
+            767.330078125,
+            461.177734375
+          ],
+          "alpha": 250,
+          "snap_distance_px": 0.0
+        }
+      }
+    },
+    "H09": {
+      "source": "elf_hair_align6/H09_hair.png",
+      "sha256": "4f8021a332db454366a9fd75972b2ced4dfab741a51de12cf35df3f6c9ea9817",
+      "historical_hash_match": true,
+      "alpha_bbox": [
+        153,
+        89,
+        359,
+        393
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "frontal_root": {
+          "px512": [
+            256,
+            158
+          ],
+          "normalized_pixel_center": [
+            0.5009765625,
+            0.3095703125
+          ],
+          "original_pixel_center": [
+            627.724609375,
+            387.701171875
+          ],
+          "alpha": 245,
+          "snap_distance_px": 0.0
+        },
+        "image_left_temple": {
+          "px512": [
+            200,
+            187
+          ],
+          "normalized_pixel_center": [
+            0.3916015625,
+            0.3662109375
+          ],
+          "original_pixel_center": [
+            490.568359375,
+            458.728515625
+          ],
+          "alpha": 67,
+          "snap_distance_px": 1.0
+        },
+        "image_right_temple": {
+          "px512": [
+            315,
+            188
+          ],
+          "normalized_pixel_center": [
+            0.6162109375,
+            0.3681640625
+          ],
+          "original_pixel_center": [
+            772.228515625,
+            461.177734375
+          ],
+          "alpha": 243,
+          "snap_distance_px": 0.0
+        }
+      }
+    },
+    "H10": {
+      "source": "elf_hair_align6/H10_hair.png",
+      "sha256": "62525072b7cb92a7495598bf44e39c77a8dbd48225508d254e4b161822ef830e",
+      "historical_hash_match": true,
+      "alpha_bbox": [
+        135,
+        109,
+        390,
+        380
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "frontal_root": {
+          "px512": [
+            265,
+            168
+          ],
+          "normalized_pixel_center": [
+            0.5185546875,
+            0.3291015625
+          ],
+          "original_pixel_center": [
+            649.767578125,
+            412.193359375
+          ],
+          "alpha": 192,
+          "snap_distance_px": 0.0
+        },
+        "image_left_temple": {
+          "px512": [
+            210,
+            197
+          ],
+          "normalized_pixel_center": [
+            0.4111328125,
+            0.3857421875
+          ],
+          "original_pixel_center": [
+            515.060546875,
+            483.220703125
+          ],
+          "alpha": 255,
+          "snap_distance_px": 0.0
+        },
+        "image_right_temple": {
+          "px512": [
+            322,
+            197
+          ],
+          "normalized_pixel_center": [
+            0.6298828125,
+            0.3857421875
+          ],
+          "original_pixel_center": [
+            789.373046875,
+            483.220703125
+          ],
+          "alpha": 252,
+          "snap_distance_px": 0.0
+        }
+      }
+    },
+    "H11": {
+      "source": "elf_hair_align6/H11_hair.png",
+      "sha256": "f38d5b8e9ed2b35582b4d3c30e9ccc5cbf8a9c70712fa14c4779767400d184eb",
+      "historical_hash_match": true,
+      "alpha_bbox": [
+        170,
+        69,
+        371,
+        369
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "frontal_root": {
+          "px512": [
+            256,
+            163
+          ],
+          "normalized_pixel_center": [
+            0.5009765625,
+            0.3193359375
+          ],
+          "original_pixel_center": [
+            627.724609375,
+            399.947265625
+          ],
+          "alpha": 237,
+          "snap_distance_px": 0.0
+        },
+        "image_left_temple": {
+          "px512": [
+            198,
+            195
+          ],
+          "normalized_pixel_center": [
+            0.3876953125,
+            0.3818359375
+          ],
+          "original_pixel_center": [
+            485.669921875,
+            478.322265625
+          ],
+          "alpha": 87,
+          "snap_distance_px": 2.0
+        },
+        "image_right_temple": {
+          "px512": [
+            320,
+            195
+          ],
+          "normalized_pixel_center": [
+            0.6259765625,
+            0.3818359375
+          ],
+          "original_pixel_center": [
+            784.474609375,
+            478.322265625
+          ],
+          "alpha": 252,
+          "snap_distance_px": 0.0
+        }
+      }
+    },
+    "H12": {
+      "source": "elf_hair_align6/H12_hair.png",
+      "sha256": "a260055979e3d8d28c169f6e837aae2885488d77929e2eac78a6b83ad9440cab",
+      "historical_hash_match": true,
+      "alpha_bbox": [
+        159,
+        94,
+        355,
+        364
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "frontal_root": {
+          "px512": [
+            256,
+            155
+          ],
+          "normalized_pixel_center": [
+            0.5009765625,
+            0.3037109375
+          ],
+          "original_pixel_center": [
+            627.724609375,
+            380.353515625
+          ],
+          "alpha": 186,
+          "snap_distance_px": 0.0
+        },
+        "image_left_temple": {
+          "px512": [
+            203,
+            187
+          ],
+          "normalized_pixel_center": [
+            0.3974609375,
+            0.3662109375
+          ],
+          "original_pixel_center": [
+            497.916015625,
+            458.728515625
+          ],
+          "alpha": 106,
+          "snap_distance_px": 0.0
+        },
+        "image_right_temple": {
+          "px512": [
+            313,
+            187
+          ],
+          "normalized_pixel_center": [
+            0.6123046875,
+            0.3662109375
+          ],
+          "original_pixel_center": [
+            767.330078125,
+            458.728515625
+          ],
+          "alpha": 251,
+          "snap_distance_px": 0.0
+        }
+      }
+    },
+    "H13": {
+      "source": "elf_hair_align6/H13_hair.png",
+      "sha256": "4b047d1bcb25191a1b14af215348e89424f5dc5de8a57cc474267f3002d3df1a",
+      "historical_hash_match": true,
+      "alpha_bbox": [
+        181,
+        86,
+        332,
+        215
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "frontal_root": {
+          "px512": [
+            256,
+            159
+          ],
+          "normalized_pixel_center": [
+            0.5009765625,
+            0.3115234375
+          ],
+          "original_pixel_center": [
+            627.724609375,
+            390.150390625
+          ],
+          "alpha": 170,
+          "snap_distance_px": 1.0
+        },
+        "image_left_temple": {
+          "px512": [
+            199,
+            185
+          ],
+          "normalized_pixel_center": [
+            0.3896484375,
+            0.3623046875
+          ],
+          "original_pixel_center": [
+            488.119140625,
+            453.830078125
+          ],
+          "alpha": 247,
+          "snap_distance_px": 0.0
+        },
+        "image_right_temple": {
+          "px512": [
+            313,
+            185
+          ],
+          "normalized_pixel_center": [
+            0.6123046875,
+            0.3623046875
+          ],
+          "original_pixel_center": [
+            767.330078125,
+            453.830078125
+          ],
+          "alpha": 248,
+          "snap_distance_px": 0.0
+        }
+      }
+    },
+    "H14": {
+      "source": "elf_hair_align6/H14_hair.png",
+      "sha256": "ae525bdef9b912756e4866243e9e82787b48cfd7cec5865299814a634b9efd23",
+      "historical_hash_match": true,
+      "alpha_bbox": [
+        157,
+        66,
+        357,
+        388
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "frontal_root": {
+          "px512": [
+            256,
+            154
+          ],
+          "normalized_pixel_center": [
+            0.5009765625,
+            0.3017578125
+          ],
+          "original_pixel_center": [
+            627.724609375,
+            377.904296875
+          ],
+          "alpha": 109,
+          "snap_distance_px": 1.0
+        },
+        "image_left_temple": {
+          "px512": [
+            196,
+            183
+          ],
+          "normalized_pixel_center": [
+            0.3837890625,
+            0.3583984375
+          ],
+          "original_pixel_center": [
+            480.771484375,
+            448.931640625
+          ],
+          "alpha": 76,
+          "snap_distance_px": 5.0
+        },
+        "image_right_temple": {
+          "px512": [
+            316,
+            187
+          ],
+          "normalized_pixel_center": [
+            0.6181640625,
+            0.3662109375
+          ],
+          "original_pixel_center": [
+            774.677734375,
+            458.728515625
+          ],
+          "alpha": 247,
+          "snap_distance_px": 0.0
+        }
+      }
+    },
+    "H15": {
+      "source": "elf_hair_align6/H15_hair.png",
+      "sha256": "23e45066e47e41fcbeb933178feb9d9ae1ff29fd777f360e25cc7e7584f76cf0",
+      "historical_hash_match": true,
+      "alpha_bbox": [
+        122,
+        100,
+        389,
+        384
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "frontal_root": {
+          "px512": [
+            256,
+            167
+          ],
+          "normalized_pixel_center": [
+            0.5009765625,
+            0.3271484375
+          ],
+          "original_pixel_center": [
+            627.724609375,
+            409.744140625
+          ],
+          "alpha": 223,
+          "snap_distance_px": 0.0
+        },
+        "image_left_temple": {
+          "px512": [
+            199,
+            197
+          ],
+          "normalized_pixel_center": [
+            0.3896484375,
+            0.3857421875
+          ],
+          "original_pixel_center": [
+            488.119140625,
+            483.220703125
+          ],
+          "alpha": 251,
+          "snap_distance_px": 0.0
+        },
+        "image_right_temple": {
+          "px512": [
+            318,
+            197
+          ],
+          "normalized_pixel_center": [
+            0.6220703125,
+            0.3857421875
+          ],
+          "original_pixel_center": [
+            779.576171875,
+            483.220703125
+          ],
+          "alpha": 251,
+          "snap_distance_px": 0.0
+        }
+      }
+    },
+    "H16": {
+      "source": "elf_hair_lot2_revision3/H16_hair.png",
+      "sha256": "99832a0a05a0934db08328406f1c3d23ee3faf16e2dd19d9fa53ee038a56fdf8",
+      "historical_hash_match": true,
+      "alpha_bbox": [
+        187,
+        89,
+        326,
+        222
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "frontal_root": {
+          "px512": [
+            256,
+            163
+          ],
+          "normalized_pixel_center": [
+            0.5009765625,
+            0.3193359375
+          ],
+          "original_pixel_center": [
+            627.724609375,
+            399.947265625
+          ],
+          "alpha": 246,
+          "snap_distance_px": 0.0
+        },
+        "image_left_temple": {
+          "px512": [
+            190,
+            192
+          ],
+          "normalized_pixel_center": [
+            0.3720703125,
+            0.3759765625
+          ],
+          "original_pixel_center": [
+            466.076171875,
+            470.974609375
+          ],
+          "alpha": 219,
+          "snap_distance_px": 0.0
+        },
+        "image_right_temple": {
+          "px512": [
+            320,
+            192
+          ],
+          "normalized_pixel_center": [
+            0.6259765625,
+            0.3759765625
+          ],
+          "original_pixel_center": [
+            784.474609375,
+            470.974609375
+          ],
+          "alpha": 250,
+          "snap_distance_px": 0.0
+        }
+      }
+    },
+    "H17": {
+      "source": "elf_hair_lot2_revision3/H17_hair.png",
+      "sha256": "280db7a2cf530d19b6ee6e044a0f3563a2864e8bad918e374f5270153dd6dba1",
+      "historical_hash_match": true,
+      "alpha_bbox": [
+        150,
+        64,
+        381,
+        371
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "frontal_root": {
+          "px512": [
+            243,
+            147
+          ],
+          "normalized_pixel_center": [
+            0.4755859375,
+            0.2880859375
+          ],
+          "original_pixel_center": [
+            595.884765625,
+            360.759765625
+          ],
+          "alpha": 252,
+          "snap_distance_px": 0.0
+        },
+        "image_left_temple": {
+          "px512": [
+            194,
+            183
+          ],
+          "normalized_pixel_center": [
+            0.3798828125,
+            0.3583984375
+          ],
+          "original_pixel_center": [
+            475.873046875,
+            448.931640625
+          ],
+          "alpha": 251,
+          "snap_distance_px": 0.0
+        },
+        "image_right_temple": {
+          "px512": [
+            319,
+            188
+          ],
+          "normalized_pixel_center": [
+            0.6240234375,
+            0.3681640625
+          ],
+          "original_pixel_center": [
+            782.025390625,
+            461.177734375
+          ],
+          "alpha": 251,
+          "snap_distance_px": 0.0
+        }
+      }
+    },
+    "H18": {
+      "source": "h18_candidate_1.png",
+      "sha256": "0b786f173d17db4dffc1067b9bfba06ddc787ae2f4bb8370c7fdcde65600ed61",
+      "historical_hash_match": null,
+      "alpha_bbox": [
+        157,
+        39,
+        364,
+        220
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "frontal_root": {
+          "px512": [
+            256,
+            160
+          ],
+          "normalized_pixel_center": [
+            0.5009765625,
+            0.3134765625
+          ],
+          "original_pixel_center": [
+            627.724609375,
+            392.599609375
+          ],
+          "alpha": 255,
+          "snap_distance_px": 0.0
+        },
+        "image_left_temple": {
+          "px512": [
+            194,
+            195
+          ],
+          "normalized_pixel_center": [
+            0.3798828125,
+            0.3818359375
+          ],
+          "original_pixel_center": [
+            475.873046875,
+            478.322265625
+          ],
+          "alpha": 255,
+          "snap_distance_px": 0.0
+        },
+        "image_right_temple": {
+          "px512": [
+            320,
+            195
+          ],
+          "normalized_pixel_center": [
+            0.6259765625,
+            0.3818359375
+          ],
+          "original_pixel_center": [
+            784.474609375,
+            478.322265625
+          ],
+          "alpha": 255,
+          "snap_distance_px": 0.0
+        }
+      },
+      "approved_render_pixel_match": true
+    },
+    "H19": {
+      "source": "elf_hair_lot2_revision3/H19_hair.png",
+      "sha256": "6a30f299807df637a0e2bff47c019a3eb74cded4a8a151a466cf8e755d8bd191",
+      "historical_hash_match": true,
+      "alpha_bbox": [
+        186,
+        69,
+        364,
+        378
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "frontal_root": {
+          "px512": [
+            256,
+            163
+          ],
+          "normalized_pixel_center": [
+            0.5009765625,
+            0.3193359375
+          ],
+          "original_pixel_center": [
+            627.724609375,
+            399.947265625
+          ],
+          "alpha": 251,
+          "snap_distance_px": 0.0
+        },
+        "image_left_temple": {
+          "px512": [
+            196,
+            193
+          ],
+          "normalized_pixel_center": [
+            0.3837890625,
+            0.3779296875
+          ],
+          "original_pixel_center": [
+            480.771484375,
+            473.423828125
+          ],
+          "alpha": 252,
+          "snap_distance_px": 0.0
+        },
+        "image_right_temple": {
+          "px512": [
+            316,
+            190
+          ],
+          "normalized_pixel_center": [
+            0.6181640625,
+            0.3720703125
+          ],
+          "original_pixel_center": [
+            774.677734375,
+            466.076171875
+          ],
+          "alpha": 252,
+          "snap_distance_px": 0.0
+        }
+      }
+    },
+    "H22": {
+      "source": "elf_hair_lot2_revision3/H22_hair.png",
+      "sha256": "07bd56047589dbba22c03df4acec7c83e9b752a9e94df41eb1f3075cb8d1dd04",
+      "historical_hash_match": true,
+      "alpha_bbox": [
+        159,
+        56,
+        345,
+        333
+      ],
+      "placement_512": [
+        0,
+        0
+      ],
+      "anchors": {
+        "frontal_root": {
+          "px512": [
+            256,
+            160
+          ],
+          "normalized_pixel_center": [
+            0.5009765625,
+            0.3134765625
+          ],
+          "original_pixel_center": [
+            627.724609375,
+            392.599609375
+          ],
+          "alpha": 233,
+          "snap_distance_px": 0.0
+        },
+        "image_left_temple": {
+          "px512": [
+            204,
+            195
+          ],
+          "normalized_pixel_center": [
+            0.3994140625,
+            0.3818359375
+          ],
+          "original_pixel_center": [
+            500.365234375,
+            478.322265625
+          ],
+          "alpha": 214,
+          "snap_distance_px": 2.0
+        },
+        "image_right_temple": {
+          "px512": [
+            315,
+            195
+          ],
+          "normalized_pixel_center": [
+            0.6162109375,
+            0.3818359375
+          ],
+          "original_pixel_center": [
+            772.228515625,
+            478.322265625
+          ],
+          "alpha": 250,
+          "snap_distance_px": 0.0
+        }
+      }
+    }
+  }
+}

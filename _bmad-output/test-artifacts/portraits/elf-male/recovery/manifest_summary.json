@@ -1,0 +1,54 @@
+{
+  "eyes": {
+    "present": 4,
+    "expected": 14
+  },
+  "eyebrows": {
+    "present": 9,
+    "expected": 14
+  },
+  "noses": {
+    "present": 6,
+    "expected": 10
+  },
+  "mouths": {
+    "present": 6,
+    "expected": 9
+  },
+  "hair": {
+    "present": 20,
+    "expected": 20
+  },
+  "eye_masks": {
+    "present": 4,
+    "expected": 14
+  },
+  "brow_masks": {
+    "present": 9,
+    "expected": 14
+  },
+  "mouth_masks_essential": {
+    "present": 6,
+    "expected": 9
+  },
+  "mouth_masks_opening": {
+    "present": 6,
+    "expected": 9
+  },
+  "hair_recolor": {
+    "present": 20,
+    "expected": 20
+  },
+  "hair_protection": {
+    "present": 20,
+    "expected": 20
+  },
+  "scripts": {
+    "present": 7,
+    "expected": "n/a"
+  },
+  "reports": {
+    "present": 3,
+    "expected": "n/a"
+  }
+}

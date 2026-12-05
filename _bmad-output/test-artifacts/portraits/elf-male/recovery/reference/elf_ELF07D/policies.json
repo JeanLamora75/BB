@@ -1,0 +1,1822 @@
+{
+  "E01_S01": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E01_S02": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E01_S03": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E01_S04": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E01_S05": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E01_S06": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E01_S07": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E01_S08": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E01_S09": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E01_S10": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E01_S11": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E01_S12": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E01_S13": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E01_S14": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E02_S01": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E02_S02": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E02_S03": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E02_S04": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E02_S05": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E02_S06": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E02_S07": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E02_S08": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E02_S09": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E02_S10": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E02_S11": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E02_S12": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E02_S13": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E02_S14": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E03_S01": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E03_S02": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E03_S03": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E03_S04": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E03_S05": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E03_S06": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E03_S07": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E03_S08": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E03_S09": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E03_S10": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E03_S11": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E03_S12": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E03_S13": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E03_S14": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E04_S01": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E04_S02": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E04_S03": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E04_S04": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E04_S05": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E04_S06": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E04_S07": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E04_S08": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E04_S09": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E04_S10": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E04_S11": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E04_S12": {
+    "dy_image_left": 0,
+    "dy_image_right": -1,
+    "status": "protected_pixels_clear"
+  },
+  "E04_S13": {
+    "dy_image_left": 0,
+    "dy_image_right": -1,
+    "status": "protected_pixels_clear"
+  },
+  "E04_S14": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E05_S01": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E05_S02": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E05_S03": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E05_S04": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E05_S05": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E05_S06": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E05_S07": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E05_S08": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E05_S09": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E05_S10": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E05_S11": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E05_S12": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E05_S13": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E05_S14": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E06_S01": {
+    "dy_image_left": -2,
+    "dy_image_right": -3,
+    "status": "protected_pixels_clear"
+  },
+  "E06_S02": {
+    "dy_image_left": -3,
+    "dy_image_right": -3,
+    "status": "protected_pixels_clear"
+  },
+  "E06_S03": {
+    "dy_image_left": -5,
+    "dy_image_right": -4,
+    "status": "protected_pixels_clear"
+  },
+  "E06_S04": {
+    "dy_image_left": -2,
+    "dy_image_right": -2,
+    "status": "protected_pixels_clear"
+  },
+  "E06_S05": {
+    "dy_image_left": -2,
+    "dy_image_right": -2,
+    "status": "protected_pixels_clear"
+  },
+  "E06_S06": {
+    "dy_image_left": 0,
+    "dy_image_right": -1,
+    "status": "protected_pixels_clear"
+  },
+  "E06_S07": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E06_S08": {
+    "dy_image_left": -1,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E06_S09": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E06_S10": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E06_S11": {
+    "dy_image_left": -3,
+    "dy_image_right": -4,
+    "status": "protected_pixels_clear"
+  },
+  "E06_S12": {
+    "dy_image_left": -5,
+    "dy_image_right": -4,
+    "status": "protected_pixels_clear"
+  },
+  "E06_S13": {
+    "dy_image_left": -4,
+    "dy_image_right": -4,
+    "status": "protected_pixels_clear"
+  },
+  "E06_S14": {
+    "dy_image_left": -2,
+    "dy_image_right": -4,
+    "status": "protected_pixels_clear"
+  },
+  "E07_S01": {
+    "dy_image_left": 0,
+    "dy_image_right": -1,
+    "status": "protected_pixels_clear"
+  },
+  "E07_S02": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E07_S03": {
+    "dy_image_left": -2,
+    "dy_image_right": -2,
+    "status": "protected_pixels_clear"
+  },
+  "E07_S04": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E07_S05": {
+    "dy_image_left": 0,
+    "dy_image_right": -1,
+    "status": "protected_pixels_clear"
+  },
+  "E07_S06": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E07_S07": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E07_S08": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E07_S09": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E07_S10": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E07_S11": {
+    "dy_image_left": 0,
+    "dy_image_right": -2,
+    "status": "protected_pixels_clear"
+  },
+  "E07_S12": {
+    "dy_image_left": -3,
+    "dy_image_right": -3,
+    "status": "protected_pixels_clear"
+  },
+  "E07_S13": {
+    "dy_image_left": -2,
+    "dy_image_right": -3,
+    "status": "protected_pixels_clear"
+  },
+  "E07_S14": {
+    "dy_image_left": 0,
+    "dy_image_right": -3,
+    "status": "protected_pixels_clear"
+  },
+  "E08_S01": {
+    "dy_image_left": -2,
+    "dy_image_right": -3,
+    "status": "protected_pixels_clear"
+  },
+  "E08_S02": {
+    "dy_image_left": -2,
+    "dy_image_right": -2,
+    "status": "protected_pixels_clear"
+  },
+  "E08_S03": {
+    "dy_image_left": -4,
+    "dy_image_right": -4,
+    "status": "protected_pixels_clear"
+  },
+  "E08_S04": {
+    "dy_image_left": -1,
+    "dy_image_right": -1,
+    "status": "protected_pixels_clear"
+  },
+  "E08_S05": {
+    "dy_image_left": -2,
+    "dy_image_right": -3,
+    "status": "protected_pixels_clear"
+  },
+  "E08_S06": {
+    "dy_image_left": 0,
+    "dy_image_right": -2,
+    "status": "protected_pixels_clear"
+  },
+  "E08_S07": {
+    "dy_image_left": -1,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E08_S08": {
+    "dy_image_left": -1,
+    "dy_image_right": -2,
+    "status": "protected_pixels_clear"
+  },
+  "E08_S09": {
+    "dy_image_left": -1,
+    "dy_image_right": -1,
+    "status": "protected_pixels_clear"
+  },
+  "E08_S10": {
+    "dy_image_left": -1,
+    "dy_image_right": -2,
+    "status": "protected_pixels_clear"
+  },
+  "E08_S11": {
+    "dy_image_left": -3,
+    "dy_image_right": -4,
+    "status": "protected_pixels_clear"
+  },
+  "E08_S12": {
+    "dy_image_left": -5,
+    "dy_image_right": -5,
+    "status": "protected_pixels_clear"
+  },
+  "E08_S13": {
+    "dy_image_left": -4,
+    "dy_image_right": -5,
+    "status": "protected_pixels_clear"
+  },
+  "E08_S14": {
+    "dy_image_left": -5,
+    "dy_image_right": -5,
+    "status": "protected_pixels_clear"
+  },
+  "E09_S01": {
+    "dy_image_left": -2,
+    "dy_image_right": -3,
+    "status": "protected_pixels_clear"
+  },
+  "E09_S02": {
+    "dy_image_left": -2,
+    "dy_image_right": -2,
+    "status": "protected_pixels_clear"
+  },
+  "E09_S03": {
+    "dy_image_left": -4,
+    "dy_image_right": -4,
+    "status": "protected_pixels_clear"
+  },
+  "E09_S04": {
+    "dy_image_left": -1,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E09_S05": {
+    "dy_image_left": -2,
+    "dy_image_right": -2,
+    "status": "protected_pixels_clear"
+  },
+  "E09_S06": {
+    "dy_image_left": 0,
+    "dy_image_right": -2,
+    "status": "protected_pixels_clear"
+  },
+  "E09_S07": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E09_S08": {
+    "dy_image_left": -1,
+    "dy_image_right": -1,
+    "status": "protected_pixels_clear"
+  },
+  "E09_S09": {
+    "dy_image_left": 0,
+    "dy_image_right": -1,
+    "status": "protected_pixels_clear"
+  },
+  "E09_S10": {
+    "dy_image_left": -1,
+    "dy_image_right": -2,
+    "status": "protected_pixels_clear"
+  },
+  "E09_S11": {
+    "dy_image_left": -4,
+    "dy_image_right": -4,
+    "status": "protected_pixels_clear"
+  },
+  "E09_S12": {
+    "dy_image_left": -5,
+    "dy_image_right": -5,
+    "status": "protected_pixels_clear"
+  },
+  "E09_S13": {
+    "dy_image_left": -4,
+    "dy_image_right": -5,
+    "status": "protected_pixels_clear"
+  },
+  "E09_S14": {
+    "dy_image_left": -3,
+    "dy_image_right": -5,
+    "status": "protected_pixels_clear"
+  },
+  "E10_S01": {
+    "dy_image_left": -1,
+    "dy_image_right": -2,
+    "status": "protected_pixels_clear"
+  },
+  "E10_S02": {
+    "dy_image_left": -1,
+    "dy_image_right": -1,
+    "status": "protected_pixels_clear"
+  },
+  "E10_S03": {
+    "dy_image_left": -3,
+    "dy_image_right": -3,
+    "status": "protected_pixels_clear"
+  },
+  "E10_S04": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E10_S05": {
+    "dy_image_left": -1,
+    "dy_image_right": -1,
+    "status": "protected_pixels_clear"
+  },
+  "E10_S06": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E10_S07": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E10_S08": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E10_S09": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E10_S10": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E10_S11": {
+    "dy_image_left": -1,
+    "dy_image_right": -3,
+    "status": "protected_pixels_clear"
+  },
+  "E10_S12": {
+    "dy_image_left": -4,
+    "dy_image_right": -3,
+    "status": "protected_pixels_clear"
+  },
+  "E10_S13": {
+    "dy_image_left": -2,
+    "dy_image_right": -3,
+    "status": "protected_pixels_clear"
+  },
+  "E10_S14": {
+    "dy_image_left": -1,
+    "dy_image_right": -3,
+    "status": "protected_pixels_clear"
+  },
+  "E11_S01": {
+    "dy_image_left": 0,
+    "dy_image_right": -1,
+    "status": "protected_pixels_clear"
+  },
+  "E11_S02": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E11_S03": {
+    "dy_image_left": -1,
+    "dy_image_right": -1,
+    "status": "protected_pixels_clear"
+  },
+  "E11_S04": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E11_S05": {
+    "dy_image_left": -1,
+    "dy_image_right": -1,
+    "status": "protected_pixels_clear"
+  },
+  "E11_S06": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E11_S07": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E11_S08": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E11_S09": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E11_S10": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E11_S11": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E11_S12": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E11_S13": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E11_S14": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E12_S01": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E12_S02": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E12_S03": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E12_S04": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E12_S05": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E12_S06": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E12_S07": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E12_S08": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E12_S09": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E12_S10": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E12_S11": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E12_S12": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E12_S13": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E12_S14": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E13_S01": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E13_S02": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E13_S03": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E13_S04": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E13_S05": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E13_S06": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E13_S07": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E13_S08": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E13_S09": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E13_S10": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E13_S11": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E13_S12": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E13_S13": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E13_S14": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E14_S01": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E14_S02": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E14_S03": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E14_S04": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E14_S05": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E14_S06": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E14_S07": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E14_S08": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E14_S09": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E14_S10": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E14_S11": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E14_S12": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E14_S13": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E14_S14": {
+    "dy_image_left": 0,
+    "dy_image_right": 0,
+    "status": "protected_pixels_clear"
+  },
+  "E01_N01": {
+    "order": "N,E",
+    "protected_eye_changed_before": 15,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E01_N02": {
+    "order": "N,E",
+    "protected_eye_changed_before": 51,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E01_N03": {
+    "order": "N,E",
+    "protected_eye_changed_before": 111,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E01_N04": {
+    "order": "N,E",
+    "protected_eye_changed_before": 7,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E01_N05": {
+    "order": "N,E",
+    "protected_eye_changed_before": 6,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E01_N06": {
+    "order": "N,E",
+    "protected_eye_changed_before": 6,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E01_N07": {
+    "order": "N,E",
+    "protected_eye_changed_before": 6,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E01_N08": {
+    "order": "E,N",
+    "protected_eye_changed_before": 0,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E01_N09": {
+    "order": "E,N",
+    "protected_eye_changed_before": 0,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E01_N10": {
+    "order": "E,N",
+    "protected_eye_changed_before": 0,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E02_N01": {
+    "order": "N,E",
+    "protected_eye_changed_before": 4,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E02_N02": {
+    "order": "N,E",
+    "protected_eye_changed_before": 26,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E02_N03": {
+    "order": "N,E",
+    "protected_eye_changed_before": 75,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E02_N04": {
+    "order": "N,E",
+    "protected_eye_changed_before": 3,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E02_N05": {
+    "order": "N,E",
+    "protected_eye_changed_before": 6,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E02_N06": {
+    "order": "N,E",
+    "protected_eye_changed_before": 2,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E02_N07": {
+    "order": "N,E",
+    "protected_eye_changed_before": 1,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E02_N08": {
+    "order": "E,N",
+    "protected_eye_changed_before": 0,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E02_N09": {
+    "order": "E,N",
+    "protected_eye_changed_before": 0,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E02_N10": {
+    "order": "E,N",
+    "protected_eye_changed_before": 0,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E03_N01": {
+    "order": "N,E",
+    "protected_eye_changed_before": 22,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E03_N02": {
+    "order": "N,E",
+    "protected_eye_changed_before": 36,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E03_N03": {
+    "order": "N,E",
+    "protected_eye_changed_before": 90,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E03_N04": {
+    "order": "N,E",
+    "protected_eye_changed_before": 17,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E03_N05": {
+    "order": "N,E",
+    "protected_eye_changed_before": 18,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E03_N06": {
+    "order": "N,E",
+    "protected_eye_changed_before": 15,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E03_N07": {
+    "order": "N,E",
+    "protected_eye_changed_before": 10,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E03_N08": {
+    "order": "N,E",
+    "protected_eye_changed_before": 4,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 6
+  },
+  "E03_N09": {
+    "order": "N,E",
+    "protected_eye_changed_before": 4,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 6
+  },
+  "E03_N10": {
+    "order": "E,N",
+    "protected_eye_changed_before": 0,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E04_N01": {
+    "order": "N,E",
+    "protected_eye_changed_before": 15,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E04_N02": {
+    "order": "N,E",
+    "protected_eye_changed_before": 44,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E04_N03": {
+    "order": "N,E",
+    "protected_eye_changed_before": 90,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E04_N04": {
+    "order": "N,E",
+    "protected_eye_changed_before": 13,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E04_N05": {
+    "order": "N,E",
+    "protected_eye_changed_before": 10,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E04_N06": {
+    "order": "N,E",
+    "protected_eye_changed_before": 14,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E04_N07": {
+    "order": "N,E",
+    "protected_eye_changed_before": 19,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E04_N08": {
+    "order": "E,N",
+    "protected_eye_changed_before": 0,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E04_N09": {
+    "order": "E,N",
+    "protected_eye_changed_before": 0,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E04_N10": {
+    "order": "E,N",
+    "protected_eye_changed_before": 0,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E05_N01": {
+    "order": "N,E",
+    "protected_eye_changed_before": 2,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E05_N02": {
+    "order": "N,E",
+    "protected_eye_changed_before": 20,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E05_N03": {
+    "order": "N,E",
+    "protected_eye_changed_before": 72,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E05_N04": {
+    "order": "N,E",
+    "protected_eye_changed_before": 2,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E05_N05": {
+    "order": "N,E",
+    "protected_eye_changed_before": 2,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E05_N06": {
+    "order": "N,E",
+    "protected_eye_changed_before": 2,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E05_N07": {
+    "order": "N,E",
+    "protected_eye_changed_before": 1,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E05_N08": {
+    "order": "E,N",
+    "protected_eye_changed_before": 0,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E05_N09": {
+    "order": "E,N",
+    "protected_eye_changed_before": 0,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E05_N10": {
+    "order": "E,N",
+    "protected_eye_changed_before": 0,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E06_N01": {
+    "order": "N,E",
+    "protected_eye_changed_before": 13,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E06_N02": {
+    "order": "N,E",
+    "protected_eye_changed_before": 37,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 1
+  },
+  "E06_N03": {
+    "order": "N,E",
+    "protected_eye_changed_before": 73,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 3
+  },
+  "E06_N04": {
+    "order": "N,E",
+    "protected_eye_changed_before": 9,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E06_N05": {
+    "order": "N,E",
+    "protected_eye_changed_before": 6,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E06_N06": {
+    "order": "N,E",
+    "protected_eye_changed_before": 8,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E06_N07": {
+    "order": "N,E",
+    "protected_eye_changed_before": 4,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E06_N08": {
+    "order": "E,N",
+    "protected_eye_changed_before": 0,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E06_N09": {
+    "order": "E,N",
+    "protected_eye_changed_before": 0,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E06_N10": {
+    "order": "E,N",
+    "protected_eye_changed_before": 0,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E07_N01": {
+    "order": "N,E",
+    "protected_eye_changed_before": 36,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 7
+  },
+  "E07_N02": {
+    "order": "N,E",
+    "protected_eye_changed_before": 69,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 13
+  },
+  "E07_N03": {
+    "order": "N,E",
+    "protected_eye_changed_before": 112,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 19
+  },
+  "E07_N04": {
+    "order": "N,E",
+    "protected_eye_changed_before": 25,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E07_N05": {
+    "order": "N,E",
+    "protected_eye_changed_before": 23,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E07_N06": {
+    "order": "N,E",
+    "protected_eye_changed_before": 31,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E07_N07": {
+    "order": "N,E",
+    "protected_eye_changed_before": 23,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E07_N08": {
+    "order": "N,E",
+    "protected_eye_changed_before": 4,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 51
+  },
+  "E07_N09": {
+    "order": "N,E",
+    "protected_eye_changed_before": 6,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 51
+  },
+  "E07_N10": {
+    "order": "N,E",
+    "protected_eye_changed_before": 1,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 13
+  },
+  "E08_N01": {
+    "order": "N,E",
+    "protected_eye_changed_before": 44,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 11
+  },
+  "E08_N02": {
+    "order": "N,E",
+    "protected_eye_changed_before": 84,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 17
+  },
+  "E08_N03": {
+    "order": "N,E",
+    "protected_eye_changed_before": 120,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 23
+  },
+  "E08_N04": {
+    "order": "N,E",
+    "protected_eye_changed_before": 35,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E08_N05": {
+    "order": "N,E",
+    "protected_eye_changed_before": 39,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E08_N06": {
+    "order": "N,E",
+    "protected_eye_changed_before": 41,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E08_N07": {
+    "order": "N,E",
+    "protected_eye_changed_before": 41,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E08_N08": {
+    "order": "N,E",
+    "protected_eye_changed_before": 8,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 59
+  },
+  "E08_N09": {
+    "order": "N,E",
+    "protected_eye_changed_before": 10,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 59
+  },
+  "E08_N10": {
+    "order": "N,E",
+    "protected_eye_changed_before": 3,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 17
+  },
+  "E09_N01": {
+    "order": "N,E",
+    "protected_eye_changed_before": 36,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 7
+  },
+  "E09_N02": {
+    "order": "N,E",
+    "protected_eye_changed_before": 73,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 13
+  },
+  "E09_N03": {
+    "order": "N,E",
+    "protected_eye_changed_before": 110,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 18
+  },
+  "E09_N04": {
+    "order": "N,E",
+    "protected_eye_changed_before": 27,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E09_N05": {
+    "order": "N,E",
+    "protected_eye_changed_before": 27,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E09_N06": {
+    "order": "N,E",
+    "protected_eye_changed_before": 34,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E09_N07": {
+    "order": "N,E",
+    "protected_eye_changed_before": 26,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E09_N08": {
+    "order": "N,E",
+    "protected_eye_changed_before": 5,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 50
+  },
+  "E09_N09": {
+    "order": "N,E",
+    "protected_eye_changed_before": 5,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 50
+  },
+  "E09_N10": {
+    "order": "N,E",
+    "protected_eye_changed_before": 1,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 12
+  },
+  "E10_N01": {
+    "order": "N,E",
+    "protected_eye_changed_before": 28,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 5
+  },
+  "E10_N02": {
+    "order": "N,E",
+    "protected_eye_changed_before": 63,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 10
+  },
+  "E10_N03": {
+    "order": "N,E",
+    "protected_eye_changed_before": 98,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 14
+  },
+  "E10_N04": {
+    "order": "N,E",
+    "protected_eye_changed_before": 18,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E10_N05": {
+    "order": "N,E",
+    "protected_eye_changed_before": 19,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E10_N06": {
+    "order": "N,E",
+    "protected_eye_changed_before": 22,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E10_N07": {
+    "order": "N,E",
+    "protected_eye_changed_before": 18,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E10_N08": {
+    "order": "N,E",
+    "protected_eye_changed_before": 3,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 43
+  },
+  "E10_N09": {
+    "order": "N,E",
+    "protected_eye_changed_before": 3,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 43
+  },
+  "E10_N10": {
+    "order": "E,N",
+    "protected_eye_changed_before": 0,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E11_N01": {
+    "order": "N,E",
+    "protected_eye_changed_before": 104,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 50
+  },
+  "E11_N02": {
+    "order": "N,E",
+    "protected_eye_changed_before": 161,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 64
+  },
+  "E11_N03": {
+    "order": "N,E",
+    "protected_eye_changed_before": 252,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 79
+  },
+  "E11_N04": {
+    "order": "N,E",
+    "protected_eye_changed_before": 88,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E11_N05": {
+    "order": "N,E",
+    "protected_eye_changed_before": 86,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E11_N06": {
+    "order": "N,E",
+    "protected_eye_changed_before": 91,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E11_N07": {
+    "order": "N,E",
+    "protected_eye_changed_before": 82,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E11_N08": {
+    "order": "N,E",
+    "protected_eye_changed_before": 40,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 99
+  },
+  "E11_N09": {
+    "order": "N,E",
+    "protected_eye_changed_before": 38,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 99
+  },
+  "E11_N10": {
+    "order": "N,E",
+    "protected_eye_changed_before": 20,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 67
+  },
+  "E12_N01": {
+    "order": "N,E",
+    "protected_eye_changed_before": 107,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 50
+  },
+  "E12_N02": {
+    "order": "N,E",
+    "protected_eye_changed_before": 164,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 64
+  },
+  "E12_N03": {
+    "order": "N,E",
+    "protected_eye_changed_before": 250,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 79
+  },
+  "E12_N04": {
+    "order": "N,E",
+    "protected_eye_changed_before": 96,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E12_N05": {
+    "order": "N,E",
+    "protected_eye_changed_before": 100,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E12_N06": {
+    "order": "N,E",
+    "protected_eye_changed_before": 100,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E12_N07": {
+    "order": "N,E",
+    "protected_eye_changed_before": 97,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E12_N08": {
+    "order": "N,E",
+    "protected_eye_changed_before": 44,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 99
+  },
+  "E12_N09": {
+    "order": "N,E",
+    "protected_eye_changed_before": 43,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 99
+  },
+  "E12_N10": {
+    "order": "N,E",
+    "protected_eye_changed_before": 20,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 67
+  },
+  "E13_N01": {
+    "order": "N,E",
+    "protected_eye_changed_before": 114,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 50
+  },
+  "E13_N02": {
+    "order": "N,E",
+    "protected_eye_changed_before": 169,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 64
+  },
+  "E13_N03": {
+    "order": "N,E",
+    "protected_eye_changed_before": 250,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 79
+  },
+  "E13_N04": {
+    "order": "N,E",
+    "protected_eye_changed_before": 106,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E13_N05": {
+    "order": "N,E",
+    "protected_eye_changed_before": 100,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E13_N06": {
+    "order": "N,E",
+    "protected_eye_changed_before": 105,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E13_N07": {
+    "order": "N,E",
+    "protected_eye_changed_before": 97,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E13_N08": {
+    "order": "N,E",
+    "protected_eye_changed_before": 47,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 99
+  },
+  "E13_N09": {
+    "order": "N,E",
+    "protected_eye_changed_before": 47,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 99
+  },
+  "E13_N10": {
+    "order": "N,E",
+    "protected_eye_changed_before": 20,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 67
+  },
+  "E14_N01": {
+    "order": "N,E",
+    "protected_eye_changed_before": 103,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 50
+  },
+  "E14_N02": {
+    "order": "N,E",
+    "protected_eye_changed_before": 156,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 64
+  },
+  "E14_N03": {
+    "order": "N,E",
+    "protected_eye_changed_before": 239,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 79
+  },
+  "E14_N04": {
+    "order": "N,E",
+    "protected_eye_changed_before": 90,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E14_N05": {
+    "order": "N,E",
+    "protected_eye_changed_before": 90,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E14_N06": {
+    "order": "N,E",
+    "protected_eye_changed_before": 89,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E14_N07": {
+    "order": "N,E",
+    "protected_eye_changed_before": 83,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 0
+  },
+  "E14_N08": {
+    "order": "N,E",
+    "protected_eye_changed_before": 45,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 99
+  },
+  "E14_N09": {
+    "order": "N,E",
+    "protected_eye_changed_before": 42,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 99
+  },
+  "E14_N10": {
+    "order": "N,E",
+    "protected_eye_changed_before": 20,
+    "protected_eye_changed_after": 0,
+    "opaque_nose_pixels_under_eye_support": 67
+  }
+}
