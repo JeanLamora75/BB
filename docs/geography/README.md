@@ -4,7 +4,7 @@ Source unique : carte Warhammer fournie par BB, fichier SHDMotWOW (1).pdf, page 
 
 ## Registre
 `localities.csv` (UTF-8) : une entrée par localité ou site nommé ; continent, pays/région, subdivision, nom original, type, secteur source et statut.
-- 1 113 entrées provisoires : Vieux Monde 1 048, Terres Sombres 24, Terres du Sud 41 (complément 10).
+- 1 129 entrées provisoires : Vieux Monde 1 048, Terres Sombres 25, Terres du Sud 56 (complément 11).
 - Les types non établis restent à préciser ; les types déduits des mots du nom et les rattachements géographiques restent indicatifs.
 - Les motifs de secteur (*), plutôt que des fichiers précis, signalent les références approximatives à affiner.
 - Les sites tribaux, souterrains et ruines sont distingués des localités bâties. Ne pas traiter chaque entrée comme une ville.
@@ -48,3 +48,8 @@ Six nouveaux extraits natifs de 2200 × 1700 pixels sont livrés dans `BB-geogra
 
 ## Complément 10
 24 ajouts (Terres Sombres 9, Terres du Sud 15), par lecture directe des JPEG de l'archive complément 09. Quatre graphies rectifiées après agrandissement natif : Seep-Gore, Tirzor, Argigil, Lashiek (Carion City). Les graphies imprimées sont conservées sans correction par des sources externes. Les sites naturels sont distingués des implantations bâties ; les rattachements aux sous-régions et frontières restent indicatifs. Les secteurs adjacents des Montagnes des Larmes et de Gnoblar Country ont été observés mais leurs implantations ne sont pas ajoutées aux Terres Sombres. Aucun nouveau JPEG : réutilisation des extraits existants. Certaines zones restent à découper, notamment le littoral et les limites méridionales de la Terre des Morts et les espaces intercalaires. Le total de 124 extraits préparés cumulés est repris du complément 09 ; présence distante non vérifiée. Exhaustivité non acquise.
+
+## Complément 11 — cités méridionales et détroit de Nagash
+16 ajouts (Terres du Sud 15, Terres Sombres 1) issus de la lecture des libellés natifs agrandis, dont Lahmia, Lybaras, Mahrak, Quatar, Rasetra, Bhagar, Ka-Sabar, Al-Qehm et Cripple Peak - Nagashizzar. Le rattachement de Nagashizzar à la bordure des Terres Sombres est un choix de classement provisoire. Les sites naturels sont distingués des implantations bâties. Les Îles du Sorcier ont été examinées sur les nouveaux extraits sans localité nommée identifiée ; ne pas inventer de ville. La carte ne couvre pas la totalité du continent méridional.
+
+27 nouveaux JPEG issus directement du raster 29 952 × 22 528 du PDF : 2 600 × 2 650 px maximum, découpes réduites au bord inférieur. Archive `BB-geography-reference-complement-11.zip` vérifiée, 72 445 656 octets, sous `docs/geography/reference/southlands/complement-11/` (22) et `docs/geography/reference/darklands/complement-11/` (5). Les coordonnées du nom de fichier désignent l'origine sur le raster. 151 extraits préparés cumulés ; certaines découpes se recouvrent, toutes ne sont pas encore dépouillées à pleine résolution et la présence distante des JPEG n'est pas vérifiée. Transfert binaire manuel requis. Prochain relevé : secteurs intercalaires restants puis Montagnes des Larmes et Îles du Dragon, séparées des Terres Sombres. Aucun recours à Internet.
