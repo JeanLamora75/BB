@@ -185,6 +185,13 @@ def handler(entries=None):
                         self.json({"error": "Route orc inconnue"}, 404)
                 elif url.path == "/" and not params:
                     self.send_bytes(200, "text/html; charset=utf-8", (UI.parent / "unified.html").read_bytes())
+                elif url.path == "/api/species" and params == {"list": "1"}:
+                    from .species_catalog import INDEX
+                    index = json.loads((ROOT / INDEX).read_text(encoding="utf-8"))
+                    self.json({"species": [
+                        {k: item[k] for k in ("speciesId", "label", "page")}
+                        for item in index["species"]
+                    ]})
                 elif url.path == "/api/species" and set(params) <= {"species"}:
                     from .species_catalog import catalog as species_catalog
                     self.json(species_catalog(ROOT, params.get("species")))
@@ -221,6 +228,8 @@ def handler(entries=None):
                     self.send_bytes(200, "image/png", output.getvalue())
                 else:
                     self.json({"error": "Route inconnue"}, 404)
+            except ImportError as exc:
+                self.json({"error": f"Dépendance Python manquante ou incompatible : {exc}. Relancer Test-BB-Portrait-Lab.bat après mise à jour."}, 503)
             except (ValueError, KeyError, OSError) as exc:
                 self.json({"error": str(exc)}, 400)
     return Handler
