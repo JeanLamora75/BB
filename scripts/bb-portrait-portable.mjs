@@ -38,15 +38,17 @@ async function download(url, limit) {
   }
   return Buffer.concat(chunks);
 }
-async function prepare() {
+async function prepare(allowDownload=false) {
   if(ready()) return;
-  if(!stdin.isTTY) throw Error('Preparation initiale interactive requise');
+  if(!allowDownload && !stdin.isTTY) throw Error('Preparation initiale interactive requise');
   console.log('[BB] Le runtime graphique V2 complet est absent. Aucune installation Windows ni modification du PATH.');
   console.log('[BB] Telechargement officiel dans le dossier du projet uniquement. Respecter les restrictions de votre PC.');
-  const prompt=createInterface({input:stdin,output:stdout});
-  let answer;
-  try {answer=await prompt.question('Autoriser le telechargement et execution du runtime portable ? [o/N] ');} finally {prompt.close();}
-  if(!/^o(ui)?$/i.test(answer.trim())) throw Error('Preparation refusee');
+  if(!allowDownload){
+    const prompt=createInterface({input:stdin,output:stdout});
+    let answer;
+    try {answer=await prompt.question('Autoriser le telechargement et execution du runtime portable ? [o/N] ');} finally {prompt.close();}
+    if(!/^o(ui)?$/i.test(answer.trim())) throw Error('Preparation refusee');
+  }
   await mkdir(cache,{recursive:true});
   const stage=await mkdtemp(join(cache,'stage-'));
   try {
@@ -95,9 +97,13 @@ async function gitEnvironment() {
 try {
   if(process.platform!=='win32' || process.arch!=='x64') throw Error('Ce lanceur portable cible Windows x64.');
   const env=await gitEnvironment();
-  await prepare();
+  const verify=process.argv.includes('--verify-runtime');
+  await prepare(verify);
   const entry="import sys,runpy; root=sys.argv.pop(1); sys.path.insert(0,root); runpy.run_module('scripts.portraits.v2.portrait_lab',run_name='__main__')";
-  run(python,['-c',entry,root,'--open'],false,env);
+  if(verify){
+    const smoke="import sys; sys.path.insert(0,sys.argv[1]); from scripts.portraits.v2.species_catalog import catalog; from pathlib import Path; data=catalog(Path(sys.argv[1])); assert {s['speciesId'] for s in data['species']}=={'human','orc','elf','dwarf'}; print('Portable V2 : 4 catalogues OK')";
+    run(python,['-c',smoke,root],false,env);
+  }else run(python,['-c',entry,root,'--open'],false,env);
 } catch(error) {
   console.error('[BB] '+error.message);
   console.error('[BB] Si les logiciels portables ou les telechargements sont interdits, ne pas contourner ces restrictions.');
