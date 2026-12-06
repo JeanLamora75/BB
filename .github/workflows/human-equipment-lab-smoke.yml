@@ -72,6 +72,22 @@ jobs:
                       page.locator(selector).press("Tab")
                   assert response.value.ok
                   expect(page.locator("#save")).to_be_enabled(timeout=30000)
+              # Collapsing a section must not reset its controls or the preview.
+              before = page.locator("#portrait").get_attribute("src")
+              for section, control in (("equipmentSection", "position"), ("traitsSection", "eyes"), ("colorsSection", "hair_color")):
+                  panel = page.locator("#" + section)
+                  field = page.locator("#" + control)
+                  value = field.input_value()
+                  if not panel.evaluate("(el) => el.open"):
+                      panel.locator("summary").click()
+                  expect(field).to_be_visible()
+                  panel.locator("summary").click()
+                  expect(field).not_to_be_visible()
+                  panel.locator("summary").click()
+                  expect(field).to_have_value(value)
+              assert page.locator("#portrait").get_attribute("src") == before
+              page.locator("#equipmentSection summary").click()
+              expect(page.locator("#position")).not_to_be_visible()
               page.locator("#randomTab").click()
               page.locator("#count").fill("2")
               page.locator("#generate").click()
@@ -82,6 +98,8 @@ jobs:
               expect(page.locator("#helmet_visible")).to_have_value("0")
               expect(page.locator("#team_primary")).to_have_value("#2454A4")
               expect(page.locator("#team_secondary")).to_have_value("#E6AD25")
+              page.locator("#equipmentSection summary").click()
+              expect(page.locator("#position")).to_be_visible()
               expect(page.locator("#save")).to_be_enabled(timeout=30000)
               page.locator("#species").select_option("orc")
               expect(page.locator("#position")).to_have_count(0)
