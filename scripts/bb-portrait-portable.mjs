@@ -57,7 +57,7 @@ async function prepare(allowDownload=false) {
     console.log('[BB] Telechargement Python portable '+version);
     await writeFile(zip,await download('https://www.python.org/ftp/python/'+version+'/python-'+version+'-embed-amd64.zip',40*1024*1024));
     // Windows built-in ZIP extraction; no installer or elevated privileges.
-    run('powershell.exe',['-NoProfile','-NonInteractive','-Command','Expand-Archive -LiteralPath $env:BB_ZIP -DestinationPath $env:BB_DEST -ErrorAction Stop'],false,{...process.env,BB_ZIP:zip,BB_DEST:target});
+    run('powershell.exe',['-NoProfile','-NonInteractive','-Command','$ErrorActionPreference = \'Stop\'; Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::ExtractToDirectory($env:BB_ZIP, $env:BB_DEST)'],false,{...process.env,BB_ZIP:zip,BB_DEST:target});
     const embedded=join(target,'python.exe');
     for (const [name, release] of packages) {
       console.log('[BB] Telechargement '+name+' '+release);
