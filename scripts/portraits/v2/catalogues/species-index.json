@@ -10,7 +10,8 @@
       "catalogueType": "discovered",
       "sources": [
         "assets/portraits/species/human/male",
-        "scripts/portraits/v2/lab_context_inventory.json"
+        "scripts/portraits/v2/lab_context_inventory.json",
+        "scripts/portraits/v2/catalogues/human-male-equipment-staging.json"
       ],
       "adapter": "portrait_lab",
       "page": "/",
