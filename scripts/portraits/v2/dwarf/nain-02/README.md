@@ -1,0 +1,5 @@
+# NAIN-02G — sauvegarde différentielle des masques candidats
+
+Décompresser à la racine du dépôt BB. Aucun fichier existant du ZIP de référence n'est remplacé. Les 98 masques sont conservés octet pour octet. Les scripts historiques utilisent leurs arguments d'origine (souvent le ZIP source et un répertoire de sortie) et sont archivés sans modification. Les comparatifs sont exploratoires, pas une exécution du moteur officiel V2.
+
+Contrôle en lecture seule : `python scripts/portraits/v2/dwarf/nain-02/verify.py --root .` (Pillow et NumPy). Inventaire et réserves : `inventory.json`. Les validations explicites concernent C, D et F ; A, B et E ont reçu un accord de poursuite, non une validation nominative. Les six masques essentiels de bouche ont des pixels sources non opaques ; H04 a un chevauchement recoloration/protection. Les barbes fusionnées restent candidates selon BB-GFX-26. Ne pas homologuer ou modifier les ressources sans revue. Le registre historique global n'est pas remplacé ; ce lot possède son propre SHA256SUMS.txt.

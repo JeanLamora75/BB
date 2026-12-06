@@ -1,0 +1,56 @@
+[
+  {
+    "id": "N01",
+    "git_blob": "fe65206a6d98cdab3bc58ffc810a6ea75afd353c",
+    "mask_sha256": "73867d28ec0937162ff3aea6c15ded49d5027b278f17e405c57744c8294132d2",
+    "mask_nonzero": 3750,
+    "alpha_preserved": true,
+    "outside_mask_changed": 0,
+    "variants": 3
+  },
+  {
+    "id": "N02",
+    "git_blob": "475d69c9ecd582150b4a5664128081a0cd2210b6",
+    "mask_sha256": "64b4cb926ff2111d265b32fe8de89965d75d7145d39fbece3a85cf1f71f1a248",
+    "mask_nonzero": 2940,
+    "alpha_preserved": true,
+    "outside_mask_changed": 0,
+    "variants": 3
+  },
+  {
+    "id": "N04",
+    "git_blob": "f95ce8ee8f68905dad54ac28a56a6f08168e3235",
+    "mask_sha256": "26b9792998e6c3cb293160af9af0a477f3428c1e4017c80a8f5f1d0ea650dcd9",
+    "mask_nonzero": 3755,
+    "alpha_preserved": true,
+    "outside_mask_changed": 0,
+    "variants": 3
+  },
+  {
+    "id": "N05",
+    "git_blob": "79fae0582c0e4aa0824113d7c02f62a827906c99",
+    "mask_sha256": "0f275bf23c4b05468d77e63055a816247878a52c208b2dc8d7e84c01f72c517a",
+    "mask_nonzero": 3722,
+    "alpha_preserved": true,
+    "outside_mask_changed": 0,
+    "variants": 3
+  },
+  {
+    "id": "N11",
+    "git_blob": "303c05a0585788c09320bf89a3d6090c56b50129",
+    "mask_sha256": "e6d32b37d9fe8ad813b78069ae7f11d60ab6b5ec482c51df16d7a25c719bb738",
+    "mask_nonzero": 4135,
+    "alpha_preserved": true,
+    "outside_mask_changed": 0,
+    "variants": 3
+  },
+  {
+    "id": "N12",
+    "git_blob": "fe648553177b124fd1c7e586ef5d7abf9c322145",
+    "mask_sha256": "8d9e8d3e15899390dea088595d71563e8fe152ceb816093966a9a34ef33c7207",
+    "mask_nonzero": 3722,
+    "alpha_preserved": true,
+    "outside_mask_changed": 0,
+    "variants": 3
+  }
+]

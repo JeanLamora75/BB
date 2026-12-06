@@ -1,0 +1,148 @@
+{
+  "status": "candidate",
+  "source_commit": "314fcaa384157a5e494d58ad7ac2e680aa277b35",
+  "source_integrity_verified_files": 48,
+  "masks": 24,
+  "recolorations": 6,
+  "witnesses": 6,
+  "assets": [
+    {
+      "id": "B01",
+      "source_git_blob": "5c2ac73bbe407dc449c2b93c8fcc4f5168025834",
+      "source_sha256": "945fccbdb8c453d88b8012411236d0ba572909ea72c6d2b6c75f53e23f312843",
+      "masks_sha256": {
+        "lips": "b24107a96efe0c6cbb9d1eaa7d804cbd60eb7120e0562964f4350b9c41214eba",
+        "opening": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6",
+        "essential": "b24107a96efe0c6cbb9d1eaa7d804cbd60eb7120e0562964f4350b9c41214eba",
+        "skin-peripheral": "5f34ec80ccaf288d985d755da8778e0a30b1bfee1cf8fa26b5ba76d2f28df0f5"
+      },
+      "mask_pixels": {
+        "lips": 927,
+        "opening": 0,
+        "essential": 927,
+        "skin-peripheral": 1917
+      },
+      "essential_not_fully_opaque_pixels": 612,
+      "opening": "empty: no exposed cavity observed; lip seam retained in lips",
+      "witness_sha256": "9fe589de7b6dabde2ea158f3f7b1f46215b5a8f22c93160552b316b729861fb4",
+      "alpha_unchanged": true,
+      "changed_outside_support": 0
+    },
+    {
+      "id": "B02",
+      "source_git_blob": "149ba9877f94651339684a1adb53ffbd1d0f43e3",
+      "source_sha256": "2a7608dbaf5b8c3be680727fcf09b34b3d6121218664ecea2b085eaf80fb31cf",
+      "masks_sha256": {
+        "lips": "2054e036e3f2a6fce7113a97eb28d14ea52975db5a938ea6fa0538312333db47",
+        "opening": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6",
+        "essential": "2054e036e3f2a6fce7113a97eb28d14ea52975db5a938ea6fa0538312333db47",
+        "skin-peripheral": "8c8d26594da2d6f9645e948c25ca68dd315856ed2db8c4a1d6ee016f40745f22"
+      },
+      "mask_pixels": {
+        "lips": 1465,
+        "opening": 0,
+        "essential": 1465,
+        "skin-peripheral": 1738
+      },
+      "essential_not_fully_opaque_pixels": 695,
+      "opening": "empty: no exposed cavity observed; lip seam retained in lips",
+      "witness_sha256": "d10196b421854208219fd88b69200075ae526a6f45385ca4f2f4a874a3b53512",
+      "alpha_unchanged": true,
+      "changed_outside_support": 0
+    },
+    {
+      "id": "B06",
+      "source_git_blob": "3ae32749623ec0eee82397784e228817f795ff50",
+      "source_sha256": "e6f2e46f114fbd89155c9993be2825123ca47c76eb1d4c8c5f113053c547b8f0",
+      "masks_sha256": {
+        "lips": "62f6c9cbe3b413097aae22adec7900308d936bacb4b9eccaf2d4060dd5266cee",
+        "opening": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6",
+        "essential": "62f6c9cbe3b413097aae22adec7900308d936bacb4b9eccaf2d4060dd5266cee",
+        "skin-peripheral": "17996e216a9ad48f37a596308c331ff9b6cef81a792e0b9dbb45f056fbc1d5d2"
+      },
+      "mask_pixels": {
+        "lips": 1179,
+        "opening": 0,
+        "essential": 1179,
+        "skin-peripheral": 1979
+      },
+      "essential_not_fully_opaque_pixels": 605,
+      "opening": "empty: no exposed cavity observed; lip seam retained in lips",
+      "witness_sha256": "dc09bcf70e42e2034a473fdc2ead059cdaa16f1ce97640b11cd2d02c53e06496",
+      "alpha_unchanged": true,
+      "changed_outside_support": 0
+    },
+    {
+      "id": "B08",
+      "source_git_blob": "0f7fb106d965738fb9977f97afa9689907dab348",
+      "source_sha256": "57a4ffbce45ff4232477893bd06634177cc695d1606a9ecefbf5ac36692a148b",
+      "masks_sha256": {
+        "lips": "aa06dfc17ff3b04e8b226537ecfcb9dbc1ce23cf876d9a57595ae0328d48cd74",
+        "opening": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6",
+        "essential": "aa06dfc17ff3b04e8b226537ecfcb9dbc1ce23cf876d9a57595ae0328d48cd74",
+        "skin-peripheral": "f46c4422bc1fc174d7d4fb355068c8bd60e13309f5c1e48af99c190834e999f5"
+      },
+      "mask_pixels": {
+        "lips": 843,
+        "opening": 0,
+        "essential": 843,
+        "skin-peripheral": 1880
+      },
+      "essential_not_fully_opaque_pixels": 592,
+      "opening": "empty: no exposed cavity observed; lip seam retained in lips",
+      "witness_sha256": "07bf7458a6e7b23a65b96c4493a8b417123cbada42d213e86820bfe68150b712",
+      "alpha_unchanged": true,
+      "changed_outside_support": 0
+    },
+    {
+      "id": "B10",
+      "source_git_blob": "719197ed6d4df90e763b6386e355877754ec6ac1",
+      "source_sha256": "f0f5d8b49a6dd9e1825ba3ff1f775942f90ed35bb8a6256692bf430182578d9e",
+      "masks_sha256": {
+        "lips": "f4568baa4362c59cdcb7d32fc2388a3fb5f2b41ead119cb39b19dedaeaa9b523",
+        "opening": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6",
+        "essential": "f4568baa4362c59cdcb7d32fc2388a3fb5f2b41ead119cb39b19dedaeaa9b523",
+        "skin-peripheral": "e76a69731610a761b7996b73e128454d4f6a0f598fe77c9309a7da333509d1a7"
+      },
+      "mask_pixels": {
+        "lips": 1140,
+        "opening": 0,
+        "essential": 1140,
+        "skin-peripheral": 1836
+      },
+      "essential_not_fully_opaque_pixels": 612,
+      "opening": "empty: no exposed cavity observed; lip seam retained in lips",
+      "witness_sha256": "d511129937d333d81b849fdc2a344a764a452cd83eaaf8b28281fefc30f577c9",
+      "alpha_unchanged": true,
+      "changed_outside_support": 0
+    },
+    {
+      "id": "B11",
+      "source_git_blob": "33aefaa0ffd89c211c1925eb6b5fedf1a4c2fbba",
+      "source_sha256": "0679d53594ff0bbaae4e20508eb41a6eed37405423d40c3e83f41572f1e68e09",
+      "masks_sha256": {
+        "lips": "534c0131a988b655dd9e5cc74004b517017f4124ea63f6ef34611c7169afb1af",
+        "opening": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6",
+        "essential": "534c0131a988b655dd9e5cc74004b517017f4124ea63f6ef34611c7169afb1af",
+        "skin-peripheral": "b1b7b916cf811b3c018c5783a3c3caa87c22ac214683823f35f9036d8299ed25"
+      },
+      "mask_pixels": {
+        "lips": 1244,
+        "opening": 0,
+        "essential": 1244,
+        "skin-peripheral": 1298
+      },
+      "essential_not_fully_opaque_pixels": 556,
+      "opening": "empty: no exposed cavity observed; lip seam retained in lips",
+      "witness_sha256": "76fdbd9a77425db8c3d9d1f894c62e3bfc0e03567a47ffdf46fb3b9014f653c7",
+      "alpha_unchanged": true,
+      "changed_outside_support": 0
+    }
+  ],
+  "limitations": [
+    "closed-mouth interpretation to confirm artistically",
+    "manual lip tracing",
+    "official V2 mask contract and mouth-beard compatibility pending",
+    "no changes to input resources"
+  ]
+}
