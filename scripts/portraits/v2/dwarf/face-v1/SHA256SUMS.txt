@@ -69,11 +69,11 @@ f942ca94a57fae0b63c7becc90687bd62bb474c28ea82d169c7bac009a382696  assets/portrai
 77440012faf42247c2c8cf1da4ff61e7e641b3c96e00e565a4aca0f9546d4b58  assets/portraits/species/dwarf/male/sources/face-v1/S06_A08.png
 c63fccf82eca9bb57fcf2bd0f6ba36e53a2c1ae12140d33ba85d4d216447aea7  assets/portraits/species/dwarf/male/sources/face-v1/S07_B03.png
 8017ca5f4859519297ac367dea2b54fffd0a4877580331bd902233b5fdb3d574  assets/portraits/species/dwarf/male/sources/face-v1/S09_D05.png
-ec5c4b29be5fc00f0d2a8be65a681b89dfdc1ff293bd33a1fcf71726b8f18f1a  assets/portraits/species/dwarf/male/sources/face-v1/boards/Image ChatGPT 5 déc. 2026, 22_17_27-1.png
-d487c985e97d42b35c545c93ac4e43acb960bc05bcd592b3470c22682c63dbbc  assets/portraits/species/dwarf/male/sources/face-v1/boards/Image ChatGPT 5 déc. 2026, 22_17_28-2.png
-4fc97e247273e6f84710389e077322ad8ec2625ebfb50730abc980f6815135e2  assets/portraits/species/dwarf/male/sources/face-v1/boards/Image ChatGPT 5 déc. 2026, 22_17_29-3.png
-18a622f1facad3293226e2d7f78f77af304c9ff17c44ca7859bc0431d2ab9a2f  assets/portraits/species/dwarf/male/sources/face-v1/boards/Image ChatGPT 5 déc. 2026, 22_17_29-4.png
-1d9866296b6548e731ab6104149f799283ac00d299a12f63ae5d3724972a17d0  assets/portraits/species/dwarf/male/sources/face-v1/selection.json
+ec5c4b29be5fc00f0d2a8be65a681b89dfdc1ff293bd33a1fcf71726b8f18f1a  assets/portraits/species/dwarf/male/sources/face-v1/boards/dwarf-face-source-1.png
+d487c985e97d42b35c545c93ac4e43acb960bc05bcd592b3470c22682c63dbbc  assets/portraits/species/dwarf/male/sources/face-v1/boards/dwarf-face-source-2.png
+4fc97e247273e6f84710389e077322ad8ec2625ebfb50730abc980f6815135e2  assets/portraits/species/dwarf/male/sources/face-v1/boards/dwarf-face-source-3.png
+18a622f1facad3293226e2d7f78f77af304c9ff17c44ca7859bc0431d2ab9a2f  assets/portraits/species/dwarf/male/sources/face-v1/boards/dwarf-face-source-4.png
+ce0a4d3a70708f9d7dcde1205cfb0256fdc10cd9b012f9ed98fe2b3ec55c43d4  assets/portraits/species/dwarf/male/sources/face-v1/selection.json
 7af720d4f5dac81aab9f23c6b9f726d9a89f78aaaf3df747e5ca561c76b3d351  scripts/portraits/v2/dwarf/face-v1/README.md
 811c0bcdc5fcdb08edc0ff1aaea001f53e8007a095b438e2d05ed1e7e2b23ff9  scripts/portraits/v2/dwarf/face-v1/face-v1.json
 266b2aa207838d1223c5a079d2607a2626c8449e31024eb844725248da12dbd3  scripts/portraits/v2/dwarf/face-v1/historical/detourage_E02.py
