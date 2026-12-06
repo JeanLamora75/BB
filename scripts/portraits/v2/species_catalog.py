@@ -5,6 +5,7 @@ from pathlib import Path
 from .registry import load_registry
 from .lab_catalog import discover, approvals, preferred
 from .lab_context import inventory, scar_options, approved_context
+from .lab_cache import session_cached
 
 INDEX = "scripts/portraits/v2/catalogues/species-index.json"
 
@@ -28,6 +29,7 @@ def _human(root):
     return {"slots":slots,"hair":[{"id":p["id"],"label":p["labelFr"]} for p in palettes["hairPalettes"]],
             "status":"exploratory"}
 
+@session_cached
 def catalog(root, species=None):
     root = Path(root)
     index = json.loads((root / INDEX).read_text(encoding="utf-8"))

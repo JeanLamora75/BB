@@ -3,6 +3,7 @@ import argparse, hashlib, io, json
 import numpy as np
 from PIL import Image, ImageChops, ImageFilter
 from .resolver import _blob, _json_blob
+from .lab_cache import open_image, sha256
 from .palette import recolor
 from .lab_chromatic import tint
 
@@ -18,9 +19,9 @@ def render(root, commit, cat, selection, colors=None, skin='C00'):
         raise ValueError('Unknown color group')
     def image(path, mode, digest=None):
         data = _blob(root, commit, path)
-        if digest and hashlib.sha256(data).hexdigest() != digest:
+        if digest and sha256(data) != digest:
             raise ValueError('Resource hash mismatch: '+path)
-        with Image.open(io.BytesIO(data)) as im:
+        with open_image(io.BytesIO(data)) as im:
             if im.format != 'PNG' or im.size != (512,512):
                 raise ValueError('Invalid resource: '+path)
             return im.convert(mode)

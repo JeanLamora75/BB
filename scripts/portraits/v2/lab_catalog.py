@@ -3,6 +3,7 @@ import hashlib
 import json
 import re
 from pathlib import Path
+from .lab_cache import cached, file_bytes, session_cached, sha256
 
 PATTERNS = {"eyes": "E", "eyebrows": "S", "noses": "N", "mouths": "B", "hair": "C", "tattoo": "T"}
 
@@ -13,8 +14,9 @@ def identity(key):
     return match[1], int(match[2] or 1)
 
 def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    return sha256(file_bytes(path))
 
+@session_cached
 def discover(assets):
     result = {}
     for slot, prefix in PATTERNS.items():
@@ -39,10 +41,14 @@ def discover(assets):
     return result
 
 def git_blob_digest(path):
-    data = path.read_bytes()
-    return hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
+    data = file_bytes(path)
+    return cached("git-digests", data, lambda: hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest(), 512)
 
 def approvals(root, entries):
+    key = (root, tuple((slot, tuple(options.items())) for slot, options in entries.items()))
+    return cached("approvals", key, lambda: _approvals(root, entries), 8)
+
+def _approvals(root, entries):
     """Read documented inventories; require exact layer and SHA-256 or Git blob identity."""
     approved = set()
     index = {p.relative_to(root).as_posix(): (slot, key, p)

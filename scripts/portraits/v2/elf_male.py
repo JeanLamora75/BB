@@ -7,6 +7,7 @@ import argparse, hashlib, io, json
 from pathlib import Path
 from PIL import Image, ImageChops
 from .resolver import _blob, _json_blob
+from .lab_cache import open_image, sha256
 from .compositor import compose
 from .palette import recolor
 from .lab_chromatic import tint
@@ -18,7 +19,7 @@ GROUPS={'eyes':('E',14),'eyebrows':('S',14),'noses':('N',10),'mouths':('B',9),'h
 IDS={g:[f'{p}{i:02}' for i in range(1,n+1)] for g,(p,n) in GROUPS.items()}
 IDS['hair'].append('H22')
 MASKS={'eyes':['iris'],'eyebrows':['recolor'],'noses':[],'mouths':['essential','opening'],'hair':['recolor','protection']}
-def digest(data):return hashlib.sha256(data).hexdigest()
+def digest(data):return sha256(data)
 def build(inventory,compatibility):
     if inventory['assetsTree']!=TREE or len(inventory['assets'])!=154:raise ValueError('Wrong inventory')
     assets=inventory['assets'];rules=compatibility['rules']
@@ -41,7 +42,7 @@ def build(inventory,compatibility):
 def read_ref(root,commit,ref):
     data=_blob(root,commit,ref['path'])
     if digest(data)!=ref['sha256']:raise ValueError('Resource hash mismatch')
-    with Image.open(io.BytesIO(data)) as im:
+    with open_image(io.BytesIO(data)) as im:
         if im.format!='PNG' or im.mode!=ref['mode'] or list(im.size)!=ref['size']:raise ValueError('Resource contract mismatch')
         return im.copy()
 def shift(im,rule):

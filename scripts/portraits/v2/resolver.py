@@ -10,11 +10,14 @@ from PIL import Image, __version__ as pillow_version
 from .contracts import validate, ContractError
 from .registry import load_registry_data
 from .anatomy import gate
+from .lab_cache import LOCAL, local_root, local_blob, session_cached
 
 class ResolutionError(ValueError):
     pass
 
 def _git(root, *args):
+    if local_root(root) and args == ("rev-parse", "HEAD"):
+        return LOCAL.encode()
     try:
         return subprocess.check_output(["git", "-C", str(root), *args], stderr=subprocess.PIPE)
     except (OSError, subprocess.CalledProcessError) as exc:
@@ -24,6 +27,8 @@ def _blob(root, commit, path):
     parts = PurePosixPath(path)
     if not path or parts.is_absolute() or ".." in path.split("/") or "\\" in path or ":" in path or any(p in ("", ".") for p in path.split("/")):
         raise ResolutionError(f"Unsafe resource path: {path}")
+    if commit == LOCAL:
+        return local_blob(root, path)
     entry = _git(root, "ls-tree", commit, "--", path).decode().splitlines()
     if len(entry) != 1 or not entry[0].startswith(("100644 blob ", "100755 blob ")):
         raise ResolutionError(f"Missing or nonregular resource: {path}")
@@ -43,6 +48,7 @@ def _resource(root, commit, resource, mode, size):
         raise ResolutionError(f"Invalid PNG: {path}") from exc
     return dict(resource)
 
+@session_cached
 def _json_blob(root, commit, path):
     def pairs(items):
         result = {}

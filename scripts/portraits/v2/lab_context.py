@@ -5,7 +5,9 @@ from .lab_catalog import git_blob_digest
 from .lab_chromatic import tint
 from .facial_hair_derivation import derive
 from .compositor import compose
+from .lab_cache import session_cached, open_image
 
+@session_cached
 def inventory(root):
     return json.loads((root / "scripts/portraits/v2/lab_context_inventory.json").read_text(encoding="utf-8"))
 
@@ -15,7 +17,7 @@ def load_pair(root, ref):
         path = root / ref[field]
         if git_blob_digest(path) != ref[field + "Blob"]:
             raise ValueError("Contextual resource identity mismatch: " + ref[field])
-        with Image.open(path) as image:
+        with open_image(path) as image:
             if image.format != "PNG" or image.mode != mode or image.size != (512,512):
                 raise ValueError("Invalid contextual PNG: " + ref[field])
             images.append(image.copy())
@@ -58,6 +60,7 @@ def pilosity_layers(root, model, mouth_path, rgb=None):
         out.append(colored_pilosity(layer, mask, rgb) if rgb is not None else layer)
     return out
 
+@session_cached
 def scar_options(root):
     # Explicit variant selection; F01-F04 do not imply a known face binding.
     return {ref["layer"].split("/")[-2] + "/" + ref["layer"].split("/")[-1].removesuffix("-layer.png"): ref
@@ -92,6 +95,7 @@ def render_pilosity(root, base, model, mouth_path, mouth, nose_mask, rgb=None):
                 raise
     raise ValueError("P06-v2/B04: no visible protected donor; artistic adaptation required")
 
+@session_cached
 def approved_context(root):
     """Recognize only the exact owner-approved model definitions and resource bytes."""
     path = root / "docs/portraits/pilosity-scars/20261204/inventory.json"
