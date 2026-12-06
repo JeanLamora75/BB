@@ -1,0 +1,57 @@
+name: Portrait Lab unified smoke
+on:
+  push:
+    branches: [feat/portrait-lab-unified]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r scripts/portraits/v2/requirements-contracts.txt numpy
+      - run: python -m unittest scripts.portraits.v2.tests.test_species_catalog -v
+      - run: |
+          python - <<'PY'
+          from pathlib import Path
+          from scripts.portraits.v2.portrait_lab import handler
+          from http.server import HTTPServer
+          from threading import Thread
+          from urllib.request import urlopen
+          from urllib.parse import urlencode
+          from PIL import Image
+          import json, io
+          server=HTTPServer(('127.0.0.1',0),handler())
+          Thread(target=server.serve_forever,daemon=True).start()
+          base=f'http://127.0.0.1:{server.server_port}'
+          def get(path,params=None):
+              with urlopen(base+path+('?' + urlencode(params) if params else '')) as r:return r.read()
+          try:
+              species=json.loads(get('/api/species'))['species']
+              for s in species:
+                  assert get(s['page'])==Path('tools/portrait-lab/unified.html').read_bytes()
+                  c=s['controls']; p=s['palettes']; prefix=s['apiPrefix']
+                  row={slot['key']:next((o['nativeId'] for o in slot['options'] if o['ref']),slot['options'][0]['nativeId']) for slot in s['slots']}
+                  if c['contextRandom']: row.update(pilosity='',scar='',tattoo='',hair='C02')
+                  if c['skin']: row['skin']='C05'
+                  if c['iris']: row['iris_color']=p['iris'][0]['id']
+                  if c['hair']: row.update(hair_color=p['hair'][0]['id'],brow_color=p['hair'][0]['id'])
+                  if c['beard']: row['beard_color']=p['hair'][0]['id']
+                  if s['speciesId']=='orc': row['tusks']='T06'
+                  def render(row):
+                      with Image.open(io.BytesIO(get(prefix+'/render',row))) as im:assert im.size==(512,512) and im.mode=='RGBA'
+                  render(row)
+                  params={'count':2}
+                  if c['skin']:params.update(skin='C00',vary_skin='0')
+                  if c['hair']:params.update(colors='1',sync='1')
+                  if c['validatedFilter']:params.update(validated='1',pilosity='0',scars='0')
+                  for r in json.loads(get(prefix+'/random',params)):render(r)
+                  print(s['speciesId'], 'HTTP page + manual + 2 random renders OK')
+          finally:server.shutdown()
+          PY
+      - run: |
+          python -c "from pathlib import Path; Path('/tmp/unified.js').write_text(Path('tools/portrait-lab/unified.html').read_text().split('<script>')[1].split('</script>')[0])"
+          node --check /tmp/unified.js
