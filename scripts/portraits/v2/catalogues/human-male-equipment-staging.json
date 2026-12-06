@@ -1,6 +1,6 @@
 {
   "schema": "bb-equipment-spike-staging-v1",
-  "status": "candidate_pending_official_v2_integration",
+  "status": "portrait_lab_integrated_candidate",
   "speciesId": "human",
   "gender": "male",
   "templateId": "human-male-png-v1",

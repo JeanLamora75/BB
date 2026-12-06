@@ -172,3 +172,23 @@ Interface humaine à http://127.0.0.1:3017/ et interface elfique à http://127.0
 | ELF-11 | 57 rendus HTTP identiques au CLI, 283 tests V2 et syntaxe JS vérifiée ; [CI](https://github.com/JeanLamora75/BB/actions/runs/47567402883) |
 
 La qualification chromatique est représentative, non exhaustive du produit cartésien de toutes les couleurs et tous les composants. Les validations artistiques acquises ne doivent pas être redemandées pour les ressources et traitements inchangés. Pour tout nouveau composant ou changement de traitement, appliquer les règles BB-GFX et obtenir une validation artistique spécifique. Ne pas confondre publication Git, qualification technique, validation artistique et homologation normative. Les archives volumineuses peuvent dépasser la limite de transfert du connecteur : produire alors un lot de revue ciblé et documenter la reproduction, sans prétendre avoir comparé une archive non récupérée. Jira reste inchangé.
+
+## Humain masculin — équipements par poste (6 décembre 2026)
+
+Le [catalogue des équipements humains](../scripts/portraits/v2/catalogues/human-male-equipment-staging.json) est référencé dans l'index commun V2. Les dix calques neutres et vingt masques de recoloration sont stockés sous `assets/portraits/species/human/male/` (calques : `parts/equipment/{armor,helmets}/` ; masques : `masks/equipment/{armor,helmets}/`). Ils sont associés au gabarit immuable `human-male-png-v1`, révision 1, par empreinte SHA-256. Les fichiers candidats historiques ne sont pas utilisés par ce catalogue.
+
+| Poste | Armure | Casque |
+|---|---|---|
+| Trois-quarts | TQ-A01 | TQ-C01 |
+| Bloqueur | BLQ-A01 | BLQ-C01 |
+| Blitzer | BLZ-A01 | BLZ-C01 (coque lisse) |
+| Lanceur | LAN-A01 | LAN-C01 |
+| Receveur | REC-A01 | REC-C01 |
+
+L'[adaptateur local](../scripts/portraits/v2/lab_equipment.py) vérifie les empreintes des ressources, leurs modes PNG (RGBA pour les calques, L pour les masques), la taille 512 × 512 et les supports de recoloration disjoints et inclus dans l'alpha. Il conserve l'alpha lors de la recoloration, puis compose l'armure et le casque dans cet ordre sur le portrait facial au moyen du compositeur V2. Le cache de session reste local ; aucune lecture réseau pendant le rendu. L'interface commune n'expose l'équipement que pour l'Humain masculin.
+
+`/api/species?species=human` expose le mapping des postes. Les routes humaines `/api/render` et `/api/random` acceptent `position` (vide = sans équipement), `helmet_visible` (0 ou 1), `team_primary` et `team_secondary` (hexadécimal #RRGGBB, vide = acier neutre). La galerie conserve le poste et les couleurs choisis dans Composition. Les sélections faciales historiques sans ces paramètres restent compatibles. Les moteurs Orc, Elfe et Nain sont inchangés.
+
+Qualification ciblée : [PR 19](https://github.com/JeanLamora75/BB/pull/19), [tests équipement](../scripts/portraits/v2/tests/test_lab_equipment.py) et [workflow dédié](../.github/workflows/human-equipment-lab-smoke.yml). Reproduction : `python -m unittest scripts.portraits.v2.tests.test_lab_equipment scripts.portraits.v2.tests.test_portrait_lab -v`. Le workflow couvre les ressources, les rendus Pillow, les routes HTTP locales et le parcours de l'interface Chromium.
+
+Statut : intégration exploratoire Portrait Lab ; les validations artistiques initiales et la direction des textures ont été acquises au cours du spike. La finition harmonisée du Trois-quarts et le rendu sur poste utilisateur restent soumis à appréciation visuelle. Les masques d'occultation spécifiques aux coiffures sous les casques et l'homologation nominale des composants au regard des 46 règles BB-GFX restent distincts et ne sont pas déclarés acquis par cette intégration. Aucun effet gameplay n'est introduit.
