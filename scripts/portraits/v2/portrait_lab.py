@@ -142,7 +142,7 @@ def handler(entries=None):
                     raise ValueError("Parametre repete")
                 params = {k: v[0] for k, v in query.items()}
                 if url.path == "/elf" and not params:
-                    self.send_bytes(200, "text/html; charset=utf-8", (UI.parent / "elf.html").read_bytes())
+                    self.send_bytes(200, "text/html; charset=utf-8", (UI.parent / "unified.html").read_bytes())
                 elif url.path.startswith("/api/elf/"):
                     from . import lab_elf
                     if url.path == "/api/elf/catalog" and not params:
@@ -156,7 +156,7 @@ def handler(entries=None):
                     else:
                         self.json({"error": "Route elfique inconnue"}, 404)
                 elif url.path == "/dwarf" and not params:
-                    self.send_bytes(200, "text/html; charset=utf-8", (UI.parent / "dwarf.html").read_bytes())
+                    self.send_bytes(200, "text/html; charset=utf-8", (UI.parent / "unified.html").read_bytes())
                 elif url.path.startswith("/api/dwarf/"):
                     from . import lab_dwarf
                     if url.path == "/api/dwarf/catalog" and not params:
@@ -170,7 +170,7 @@ def handler(entries=None):
                     else:
                         self.json({"error": "Route nain inconnue"}, 404)
                 elif url.path == "/orc" and not params:
-                    self.send_bytes(200, "text/html; charset=utf-8", (UI.parent / "orc.html").read_bytes())
+                    self.send_bytes(200, "text/html; charset=utf-8", (UI.parent / "unified.html").read_bytes())
                 elif url.path.startswith("/api/orc/"):
                     from . import lab_orc
                     if url.path == "/api/orc/catalog" and not params:
@@ -184,7 +184,7 @@ def handler(entries=None):
                     else:
                         self.json({"error": "Route orc inconnue"}, 404)
                 elif url.path == "/" and not params:
-                    self.send_bytes(200, "text/html; charset=utf-8", UI.read_bytes())
+                    self.send_bytes(200, "text/html; charset=utf-8", (UI.parent / "unified.html").read_bytes())
                 elif url.path == "/api/species" and set(params) <= {"species"}:
                     from .species_catalog import catalog as species_catalog
                     self.json(species_catalog(ROOT, params.get("species")))
