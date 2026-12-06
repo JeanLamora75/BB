@@ -185,6 +185,9 @@ def handler(entries=None):
                         self.json({"error": "Route orc inconnue"}, 404)
                 elif url.path == "/" and not params:
                     self.send_bytes(200, "text/html; charset=utf-8", UI.read_bytes())
+                elif url.path == "/api/species" and set(params) <= {"species"}:
+                    from .species_catalog import catalog as species_catalog
+                    self.json(species_catalog(ROOT, params.get("species")))
                 elif url.path == "/api/catalog" and not params:
                     self.json([{"key": k, "label": SLOTS[k], "options": list(v), "preferred": list(defaults[k]),
                                 "validated": [key for key in v if (k, key) in approved]} for k, v in active.items()])

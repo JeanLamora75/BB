@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 2,
+  "indexVersion": "1.0.0",
+  "categoryRegistry": "scripts/portraits/v2/registry.json",
+  "species": [
+    {
+      "speciesId": "human",
+      "gender": "male",
+      "label": "Humain masculin",
+      "catalogueType": "discovered",
+      "sources": [
+        "assets/portraits/species/human/male",
+        "scripts/portraits/v2/lab_context_inventory.json"
+      ],
+      "adapter": "portrait_lab",
+      "page": "/",
+      "apiPrefix": "/api",
+      "resourcePolicy": "working-tree-with-evidenced-approvals"
+    },
+    {
+      "speciesId": "orc",
+      "gender": "male",
+      "label": "Orc masculin",
+      "catalogueType": "component-contracts",
+      "sources": [
+        "scripts/portraits/v2/catalogues/orc-male-face-v1.json"
+      ],
+      "adapter": "lab_orc",
+      "page": "/orc",
+      "apiPrefix": "/api/orc",
+      "resourcePolicy": "committed-candidate"
+    },
+    {
+      "speciesId": "elf",
+      "gender": "male",
+      "label": "Elfe masculin",
+      "catalogueType": "full-face",
+      "sources": [
+        "scripts/portraits/v2/catalogues/elf-male-face-v1.json",
+        "scripts/portraits/v2/catalogues/elf-male-skin-v1.json"
+      ],
+      "adapter": "lab_elf",
+      "page": "/elf",
+      "apiPrefix": "/api/elf",
+      "resourcePolicy": "committed-candidate"
+    },
+    {
+      "speciesId": "dwarf",
+      "gender": "male",
+      "label": "Nain masculin",
+      "catalogueType": "full-face",
+      "sources": [
+        "scripts/portraits/v2/catalogues/dwarf-male-face-v1.json"
+      ],
+      "adapter": "lab_dwarf",
+      "page": "/dwarf",
+      "apiPrefix": "/api/dwarf",
+      "resourcePolicy": "committed-candidate"
+    }
+  ],
+  "slotCategories": {
+    "eyes": [
+      "eyes"
+    ],
+    "eyebrows": [
+      "eyebrows"
+    ],
+    "noses": [
+      "nose"
+    ],
+    "mouths": [
+      "mouth"
+    ],
+    "hair": [
+      "hair-front"
+    ],
+    "tattoo": [
+      "tattoo"
+    ],
+    "tusks": [
+      "tusk"
+    ],
+    "facial-hair": [
+      "beard"
+    ],
+    "pilosity": [
+      "beard",
+      "mustache",
+      "sideburns"
+    ],
+    "scar": [
+      "scar"
+    ]
+  }
+}
