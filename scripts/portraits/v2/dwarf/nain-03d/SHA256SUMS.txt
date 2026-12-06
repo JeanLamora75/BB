@@ -1,0 +1,10 @@
+c6c0cbea8f5cb39d07713660d9da755a91381d844a8ecc99be685a2c34141801  scripts/portraits/v2/dwarf/nain-03d/README.md
+5cfb6ae3bb92a3649cc09da59dbe7fe47f92fdde9a2663b9a2dc050b7095343a  scripts/portraits/v2/dwarf/nain-03d/audit.json
+042649a60dec99f903a00dc02e11f2b04fe589fdbeec02c34662b35c0f411374  scripts/portraits/v2/dwarf/nain-03d/comparatifs-1.png
+5e4298acea6fe4f18dde3799194741c2ab27a40dcebaec7a49094163e9b54bba  scripts/portraits/v2/dwarf/nain-03d/comparatifs-2.png
+bb400b5a32acf509b061b0dc1cb9da59b9cd7771db5258e89d9681b061178633  scripts/portraits/v2/dwarf/nain-03d/comparatifs-3.png
+1c48ec62bc3ac2a502da59786e4c8055a7c8b612b04f59309055a26a511a1575  scripts/portraits/v2/dwarf/nain-03d/mouth-selection-source.json
+891ac364f474f45dfe203148d481e0443cceba45a7572d0666895a0984d896f6  scripts/portraits/v2/dwarf/nain-03d/nose-selection-source.json
+4cefb9e4346450e7ca7db3929db9838776ef77a27a078a21e2b8c7e6bee73e8f  scripts/portraits/v2/dwarf/nain-03d/portraits.csv
+ce580afaf4147eac94dd47173c1217f59ff684ad250e919aa3dd257026c4ba7a  scripts/portraits/v2/dwarf/nain-03d/rules.json
+b0a48f5422e463b4762a9c71ae1f7f50a45fd00c0a4283c35856f16cbd044672  scripts/portraits/v2/dwarf/nain-03d/verify.py

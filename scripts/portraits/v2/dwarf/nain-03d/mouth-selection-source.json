@@ -1,0 +1,604 @@
+{
+  "source_commit": "ae40223fb957160e14e7b44a3d27ada592b00509",
+  "status": "exploratory_proposal_not_approved",
+  "faces_verified": 1080,
+  "contexts": 11880,
+  "rules": [
+    {
+      "beard": "P01",
+      "mouth": "B01",
+      "method": "A",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P01",
+      "mouth": "B02",
+      "method": "C",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 180,
+      "max_changed": 283
+    },
+    {
+      "beard": "P01",
+      "mouth": "B06",
+      "method": "C",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 180,
+      "max_changed": 289
+    },
+    {
+      "beard": "P01",
+      "mouth": "B08",
+      "method": "A",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P01",
+      "mouth": "B10",
+      "method": "C",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 180,
+      "max_changed": 227
+    },
+    {
+      "beard": "P01",
+      "mouth": "B11",
+      "method": "C",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 180,
+      "max_changed": 257
+    },
+    {
+      "beard": "P02",
+      "mouth": "B01",
+      "method": "C",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 180,
+      "max_changed": 162
+    },
+    {
+      "beard": "P02",
+      "mouth": "B02",
+      "method": "A",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P02",
+      "mouth": "B06",
+      "method": "A",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P02",
+      "mouth": "B08",
+      "method": "C",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 180,
+      "max_changed": 146
+    },
+    {
+      "beard": "P02",
+      "mouth": "B10",
+      "method": "A",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P02",
+      "mouth": "B11",
+      "method": "A",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P03",
+      "mouth": "B01",
+      "method": "A",
+      "status": "review_required",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P03",
+      "mouth": "B02",
+      "method": "A",
+      "status": "review_required",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P03",
+      "mouth": "B06",
+      "method": "A",
+      "status": "review_required",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P03",
+      "mouth": "B08",
+      "method": "A",
+      "status": "review_required",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P03",
+      "mouth": "B10",
+      "method": "A",
+      "status": "review_required",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P03",
+      "mouth": "B11",
+      "method": "A",
+      "status": "review_required",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P04",
+      "mouth": "B01",
+      "method": "C",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 180,
+      "max_changed": 186
+    },
+    {
+      "beard": "P04",
+      "mouth": "B02",
+      "method": "A",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P04",
+      "mouth": "B06",
+      "method": "A",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P04",
+      "mouth": "B08",
+      "method": "C",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 180,
+      "max_changed": 170
+    },
+    {
+      "beard": "P04",
+      "mouth": "B10",
+      "method": "A",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P04",
+      "mouth": "B11",
+      "method": "A",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P05",
+      "mouth": "B01",
+      "method": "A",
+      "status": "review_required",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P05",
+      "mouth": "B02",
+      "method": "A",
+      "status": "review_required",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P05",
+      "mouth": "B06",
+      "method": "A",
+      "status": "review_required",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P05",
+      "mouth": "B08",
+      "method": "A",
+      "status": "review_required",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P05",
+      "mouth": "B10",
+      "method": "A",
+      "status": "review_required",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P05",
+      "mouth": "B11",
+      "method": "A",
+      "status": "review_required",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P06",
+      "mouth": "B01",
+      "method": "A",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P06",
+      "mouth": "B02",
+      "method": "A",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P06",
+      "mouth": "B06",
+      "method": "A",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P06",
+      "mouth": "B08",
+      "method": "A",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P06",
+      "mouth": "B10",
+      "method": "A",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P06",
+      "mouth": "B11",
+      "method": "A",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P07",
+      "mouth": "B01",
+      "method": "A",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P07",
+      "mouth": "B02",
+      "method": "A",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P07",
+      "mouth": "B06",
+      "method": "A",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P07",
+      "mouth": "B08",
+      "method": "A",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P07",
+      "mouth": "B10",
+      "method": "A",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P07",
+      "mouth": "B11",
+      "method": "A",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P08",
+      "mouth": "B01",
+      "method": "A",
+      "status": "review_required",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P08",
+      "mouth": "B02",
+      "method": "A",
+      "status": "review_required",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P08",
+      "mouth": "B06",
+      "method": "A",
+      "status": "review_required",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P08",
+      "mouth": "B08",
+      "method": "A",
+      "status": "review_required",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P08",
+      "mouth": "B10",
+      "method": "A",
+      "status": "review_required",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P08",
+      "mouth": "B11",
+      "method": "A",
+      "status": "review_required",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P09",
+      "mouth": "B01",
+      "method": "A",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P09",
+      "mouth": "B02",
+      "method": "C",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 180,
+      "max_changed": 306
+    },
+    {
+      "beard": "P09",
+      "mouth": "B06",
+      "method": "C",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 180,
+      "max_changed": 319
+    },
+    {
+      "beard": "P09",
+      "mouth": "B08",
+      "method": "A",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P09",
+      "mouth": "B10",
+      "method": "C",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 180,
+      "max_changed": 305
+    },
+    {
+      "beard": "P09",
+      "mouth": "B11",
+      "method": "C",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 180,
+      "max_changed": 303
+    },
+    {
+      "beard": "P10",
+      "mouth": "B01",
+      "method": "A",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P10",
+      "mouth": "B02",
+      "method": "A",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P10",
+      "mouth": "B06",
+      "method": "A",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P10",
+      "mouth": "B08",
+      "method": "A",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P10",
+      "mouth": "B10",
+      "method": "A",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P10",
+      "mouth": "B11",
+      "method": "A",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P11",
+      "mouth": "B01",
+      "method": "A",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P11",
+      "mouth": "B02",
+      "method": "A",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P11",
+      "mouth": "B06",
+      "method": "A",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P11",
+      "mouth": "B08",
+      "method": "A",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P11",
+      "mouth": "B10",
+      "method": "A",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    },
+    {
+      "beard": "P11",
+      "mouth": "B11",
+      "method": "A",
+      "status": "proposed",
+      "contexts": 180,
+      "changed_contexts": 0,
+      "max_changed": 0
+    }
+  ],
+  "checksum_exception": "self-reference NAIN-02H excluded",
+  "checks": "zero changes outside essential, zero changes on opaque beard, identical final alpha for C"
+}

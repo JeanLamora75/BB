@@ -1,0 +1,671 @@
+{
+  "status": "proposal_pending_human",
+  "source_commit": "ae40223fb957160e14e7b44a3d27ada592b00509",
+  "source_archive_sha256": "7d1f429c9c3e1dffab416410b25e7d23ae8aed2684b348bc97582c16539c7200",
+  "visual_context": "E02/B01/S01",
+  "method": "opaque nose intersection, feather 1px, exclude mouth support and ornament protection",
+  "mouth_rules_preserved": "12 C + 18 D",
+  "new_pillow_compositions": 0,
+  "rules": {
+    "P01/N01": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 314,
+        "overlap": 1408
+      }
+    },
+    "P01/N02": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 215,
+        "overlap": 1136
+      }
+    },
+    "P01/N04": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 311,
+        "overlap": 1445
+      }
+    },
+    "P01/N05": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 315,
+        "overlap": 1374
+      }
+    },
+    "P01/N11": {
+      "method": "N",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 410,
+        "overlap": 1517
+      }
+    },
+    "P01/N12": {
+      "method": "N",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 450,
+        "overlap": 1441
+      }
+    },
+    "P02/N01": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 388,
+        "overlap": 1357
+      }
+    },
+    "P02/N02": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 322,
+        "overlap": 1162
+      }
+    },
+    "P02/N04": {
+      "method": "N",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 405,
+        "overlap": 1394
+      }
+    },
+    "P02/N05": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 401,
+        "overlap": 1325
+      }
+    },
+    "P02/N11": {
+      "method": "N",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 437,
+        "overlap": 1461
+      }
+    },
+    "P02/N12": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 534,
+        "overlap": 1391
+      }
+    },
+    "P03/N01": {
+      "method": "N",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 661,
+        "overlap": 1827
+      }
+    },
+    "P03/N02": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 432,
+        "overlap": 1450
+      }
+    },
+    "P03/N04": {
+      "method": "N",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 648,
+        "overlap": 1859
+      }
+    },
+    "P03/N05": {
+      "method": "N",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 668,
+        "overlap": 1794
+      }
+    },
+    "P03/N11": {
+      "method": "N",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 842,
+        "overlap": 1945
+      }
+    },
+    "P03/N12": {
+      "method": "N",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 761,
+        "overlap": 1860
+      }
+    },
+    "P04/N01": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 588,
+        "overlap": 1700
+      }
+    },
+    "P04/N02": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 408,
+        "overlap": 1403
+      }
+    },
+    "P04/N04": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 580,
+        "overlap": 1737
+      }
+    },
+    "P04/N05": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 591,
+        "overlap": 1665
+      }
+    },
+    "P04/N11": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 713,
+        "overlap": 1809
+      }
+    },
+    "P04/N12": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 708,
+        "overlap": 1733
+      }
+    },
+    "P05/N01": {
+      "method": "N",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 674,
+        "overlap": 1945
+      }
+    },
+    "P05/N02": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 444,
+        "overlap": 1523
+      }
+    },
+    "P05/N04": {
+      "method": "N",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 660,
+        "overlap": 1968
+      }
+    },
+    "P05/N05": {
+      "method": "N",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 681,
+        "overlap": 1911
+      }
+    },
+    "P05/N11": {
+      "method": "N",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 869,
+        "overlap": 2069
+      }
+    },
+    "P05/N12": {
+      "method": "N",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 788,
+        "overlap": 1972
+      }
+    },
+    "P06/N01": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 82,
+        "overlap": 974
+      }
+    },
+    "P06/N02": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 100,
+        "overlap": 819
+      }
+    },
+    "P06/N04": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 87,
+        "overlap": 1014
+      }
+    },
+    "P06/N05": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 117,
+        "overlap": 947
+      }
+    },
+    "P06/N11": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 106,
+        "overlap": 1075
+      }
+    },
+    "P06/N12": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 226,
+        "overlap": 1011
+      }
+    },
+    "P07/N01": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 137,
+        "overlap": 1054
+      }
+    },
+    "P07/N02": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 150,
+        "overlap": 884
+      }
+    },
+    "P07/N04": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 144,
+        "overlap": 1093
+      }
+    },
+    "P07/N05": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 168,
+        "overlap": 1025
+      }
+    },
+    "P07/N11": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 162,
+        "overlap": 1156
+      }
+    },
+    "P07/N12": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 273,
+        "overlap": 1090
+      }
+    },
+    "P08/N01": {
+      "method": "N",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 677,
+        "overlap": 1837
+      }
+    },
+    "P08/N02": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 431,
+        "overlap": 1392
+      }
+    },
+    "P08/N04": {
+      "method": "N",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 660,
+        "overlap": 1857
+      }
+    },
+    "P08/N05": {
+      "method": "N",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 683,
+        "overlap": 1801
+      }
+    },
+    "P08/N11": {
+      "method": "N",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 875,
+        "overlap": 1960
+      }
+    },
+    "P08/N12": {
+      "method": "N",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 757,
+        "overlap": 1861
+      }
+    },
+    "P09/N01": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 430,
+        "overlap": 1497
+      }
+    },
+    "P09/N02": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 340,
+        "overlap": 1238
+      }
+    },
+    "P09/N04": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 441,
+        "overlap": 1534
+      }
+    },
+    "P09/N05": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 441,
+        "overlap": 1463
+      }
+    },
+    "P09/N11": {
+      "method": "N",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 508,
+        "overlap": 1602
+      }
+    },
+    "P09/N12": {
+      "method": "N",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 570,
+        "overlap": 1530
+      }
+    },
+    "P10/N01": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 544,
+        "overlap": 1615
+      }
+    },
+    "P10/N02": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 407,
+        "overlap": 1366
+      }
+    },
+    "P10/N04": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 548,
+        "overlap": 1652
+      }
+    },
+    "P10/N05": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 555,
+        "overlap": 1581
+      }
+    },
+    "P10/N11": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 623,
+        "overlap": 1723
+      }
+    },
+    "P10/N12": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 681,
+        "overlap": 1648
+      }
+    },
+    "P11/N01": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 84,
+        "overlap": 967
+      }
+    },
+    "P11/N02": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 110,
+        "overlap": 809
+      }
+    },
+    "P11/N04": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 86,
+        "overlap": 1006
+      }
+    },
+    "P11/N05": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 120,
+        "overlap": 938
+      }
+    },
+    "P11/N11": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 101,
+        "overlap": 1067
+      }
+    },
+    "P11/N12": {
+      "method": "reference",
+      "review": "proposed_pending_human",
+      "prior_audit": {
+        "contexts": 180,
+        "changed_contexts": 180,
+        "max_changed": 214,
+        "overlap": 1003
+      }
+    }
+  }
+}

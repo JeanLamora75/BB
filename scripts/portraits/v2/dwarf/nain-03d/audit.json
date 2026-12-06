@@ -1,0 +1,2401 @@
+{
+  "status": "exploratory_checks_passed",
+  "source_commit": "ae40223fb957160e14e7b44a3d27ada592b00509",
+  "faces_verified": 1080,
+  "original_layers_verified": 46,
+  "verified_file_count": 181,
+  "checksum_exceptions": [
+    "scripts/portraits/v2/dwarf/nain-02h/SHA256SUMS.txt"
+  ],
+  "counts": {
+    "total": 11880,
+    "mouth_A": 6480,
+    "nose_reference": 8100,
+    "mouth_changed": 5400,
+    "nose_changed": 3780,
+    "both_rules": 3300,
+    "both_changed": 3300,
+    "mouth_C": 2160,
+    "mouth_D": 3240,
+    "nose_N": 3780
+  },
+  "violations": {},
+  "contexts_by_triple": {
+    "P01/N01/B01": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P02/N01/B01": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P03/N01/B01": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P04/N01/B01": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P05/N01/B01": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P06/N01/B01": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P07/N01/B01": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P08/N01/B01": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P09/N01/B01": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P10/N01/B01": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P11/N01/B01": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P01/N01/B02": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P02/N01/B02": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P03/N01/B02": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P04/N01/B02": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P05/N01/B02": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P06/N01/B02": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P07/N01/B02": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P08/N01/B02": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P09/N01/B02": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P10/N01/B02": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P11/N01/B02": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P01/N01/B06": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P02/N01/B06": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P03/N01/B06": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P04/N01/B06": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P05/N01/B06": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P06/N01/B06": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P07/N01/B06": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P08/N01/B06": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P09/N01/B06": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P10/N01/B06": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P11/N01/B06": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P01/N01/B08": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P02/N01/B08": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P03/N01/B08": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P04/N01/B08": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P05/N01/B08": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P06/N01/B08": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P07/N01/B08": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P08/N01/B08": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P09/N01/B08": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P10/N01/B08": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P11/N01/B08": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P01/N01/B10": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P02/N01/B10": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P03/N01/B10": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P04/N01/B10": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P05/N01/B10": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P06/N01/B10": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P07/N01/B10": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P08/N01/B10": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P09/N01/B10": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P10/N01/B10": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P11/N01/B10": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P01/N01/B11": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P02/N01/B11": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P03/N01/B11": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P04/N01/B11": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P05/N01/B11": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P06/N01/B11": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P07/N01/B11": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P08/N01/B11": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P09/N01/B11": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P10/N01/B11": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P11/N01/B11": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P01/N02/B01": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P02/N02/B01": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P03/N02/B01": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P04/N02/B01": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P05/N02/B01": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P06/N02/B01": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P07/N02/B01": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P08/N02/B01": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P09/N02/B01": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P10/N02/B01": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P11/N02/B01": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P01/N02/B02": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P02/N02/B02": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P03/N02/B02": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P04/N02/B02": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P05/N02/B02": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P06/N02/B02": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P07/N02/B02": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P08/N02/B02": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P09/N02/B02": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P10/N02/B02": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P11/N02/B02": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P01/N02/B06": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P02/N02/B06": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P03/N02/B06": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P04/N02/B06": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P05/N02/B06": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P06/N02/B06": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P07/N02/B06": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P08/N02/B06": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P09/N02/B06": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P10/N02/B06": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P11/N02/B06": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P01/N02/B08": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P02/N02/B08": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P03/N02/B08": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P04/N02/B08": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P05/N02/B08": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P06/N02/B08": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P07/N02/B08": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P08/N02/B08": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P09/N02/B08": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P10/N02/B08": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P11/N02/B08": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P01/N02/B10": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P02/N02/B10": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P03/N02/B10": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P04/N02/B10": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P05/N02/B10": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P06/N02/B10": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P07/N02/B10": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P08/N02/B10": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P09/N02/B10": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P10/N02/B10": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P11/N02/B10": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P01/N02/B11": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P02/N02/B11": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P03/N02/B11": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P04/N02/B11": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P05/N02/B11": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P06/N02/B11": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P07/N02/B11": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P08/N02/B11": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P09/N02/B11": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P10/N02/B11": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P11/N02/B11": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P01/N04/B01": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P02/N04/B01": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P03/N04/B01": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P04/N04/B01": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P05/N04/B01": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P06/N04/B01": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P07/N04/B01": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P08/N04/B01": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P09/N04/B01": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P10/N04/B01": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P11/N04/B01": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P01/N04/B02": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P02/N04/B02": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P03/N04/B02": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P04/N04/B02": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P05/N04/B02": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P06/N04/B02": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P07/N04/B02": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P08/N04/B02": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P09/N04/B02": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P10/N04/B02": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P11/N04/B02": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P01/N04/B06": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P02/N04/B06": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P03/N04/B06": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P04/N04/B06": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P05/N04/B06": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P06/N04/B06": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P07/N04/B06": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P08/N04/B06": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P09/N04/B06": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P10/N04/B06": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P11/N04/B06": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P01/N04/B08": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P02/N04/B08": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P03/N04/B08": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P04/N04/B08": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P05/N04/B08": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P06/N04/B08": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P07/N04/B08": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P08/N04/B08": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P09/N04/B08": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P10/N04/B08": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P11/N04/B08": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P01/N04/B10": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P02/N04/B10": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P03/N04/B10": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P04/N04/B10": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P05/N04/B10": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P06/N04/B10": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P07/N04/B10": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P08/N04/B10": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P09/N04/B10": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P10/N04/B10": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P11/N04/B10": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P01/N04/B11": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P02/N04/B11": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P03/N04/B11": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P04/N04/B11": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P05/N04/B11": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P06/N04/B11": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P07/N04/B11": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P08/N04/B11": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P09/N04/B11": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P10/N04/B11": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P11/N04/B11": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P01/N05/B01": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P02/N05/B01": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P03/N05/B01": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P04/N05/B01": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P05/N05/B01": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P06/N05/B01": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P07/N05/B01": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P08/N05/B01": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P09/N05/B01": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P10/N05/B01": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P11/N05/B01": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P01/N05/B02": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P02/N05/B02": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P03/N05/B02": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P04/N05/B02": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P05/N05/B02": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P06/N05/B02": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P07/N05/B02": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P08/N05/B02": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P09/N05/B02": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P10/N05/B02": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P11/N05/B02": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P01/N05/B06": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P02/N05/B06": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P03/N05/B06": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P04/N05/B06": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P05/N05/B06": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P06/N05/B06": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P07/N05/B06": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P08/N05/B06": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P09/N05/B06": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P10/N05/B06": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P11/N05/B06": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P01/N05/B08": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P02/N05/B08": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P03/N05/B08": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P04/N05/B08": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P05/N05/B08": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P06/N05/B08": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P07/N05/B08": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P08/N05/B08": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P09/N05/B08": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P10/N05/B08": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P11/N05/B08": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P01/N05/B10": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P02/N05/B10": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P03/N05/B10": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P04/N05/B10": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P05/N05/B10": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P06/N05/B10": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P07/N05/B10": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P08/N05/B10": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P09/N05/B10": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P10/N05/B10": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P11/N05/B10": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P01/N05/B11": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P02/N05/B11": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P03/N05/B11": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P04/N05/B11": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P05/N05/B11": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P06/N05/B11": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P07/N05/B11": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P08/N05/B11": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P09/N05/B11": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P10/N05/B11": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P11/N05/B11": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P01/N11/B01": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P02/N11/B01": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P03/N11/B01": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P04/N11/B01": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P05/N11/B01": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P06/N11/B01": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P07/N11/B01": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P08/N11/B01": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P09/N11/B01": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P10/N11/B01": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P11/N11/B01": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P01/N11/B02": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P02/N11/B02": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P03/N11/B02": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P04/N11/B02": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P05/N11/B02": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P06/N11/B02": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P07/N11/B02": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P08/N11/B02": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P09/N11/B02": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P10/N11/B02": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P11/N11/B02": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P01/N11/B06": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P02/N11/B06": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P03/N11/B06": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P04/N11/B06": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P05/N11/B06": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P06/N11/B06": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P07/N11/B06": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P08/N11/B06": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P09/N11/B06": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P10/N11/B06": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P11/N11/B06": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P01/N11/B08": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P02/N11/B08": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P03/N11/B08": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P04/N11/B08": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P05/N11/B08": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P06/N11/B08": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P07/N11/B08": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P08/N11/B08": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P09/N11/B08": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P10/N11/B08": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P11/N11/B08": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P01/N11/B10": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P02/N11/B10": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P03/N11/B10": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P04/N11/B10": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P05/N11/B10": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P06/N11/B10": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P07/N11/B10": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P08/N11/B10": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P09/N11/B10": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P10/N11/B10": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P11/N11/B10": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P01/N11/B11": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P02/N11/B11": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P03/N11/B11": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P04/N11/B11": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P05/N11/B11": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P06/N11/B11": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P07/N11/B11": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P08/N11/B11": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P09/N11/B11": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P10/N11/B11": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P11/N11/B11": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P01/N12/B01": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P02/N12/B01": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P03/N12/B01": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P04/N12/B01": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P05/N12/B01": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P06/N12/B01": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P07/N12/B01": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P08/N12/B01": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P09/N12/B01": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P10/N12/B01": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P11/N12/B01": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P01/N12/B02": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P02/N12/B02": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P03/N12/B02": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P04/N12/B02": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P05/N12/B02": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P06/N12/B02": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P07/N12/B02": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P08/N12/B02": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P09/N12/B02": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P10/N12/B02": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P11/N12/B02": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P01/N12/B06": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P02/N12/B06": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P03/N12/B06": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P04/N12/B06": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P05/N12/B06": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P06/N12/B06": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P07/N12/B06": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P08/N12/B06": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P09/N12/B06": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P10/N12/B06": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P11/N12/B06": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P01/N12/B08": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P02/N12/B08": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P03/N12/B08": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P04/N12/B08": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P05/N12/B08": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P06/N12/B08": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P07/N12/B08": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P08/N12/B08": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P09/N12/B08": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P10/N12/B08": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P11/N12/B08": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P01/N12/B10": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P02/N12/B10": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P03/N12/B10": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P04/N12/B10": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P05/N12/B10": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P06/N12/B10": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P07/N12/B10": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P08/N12/B10": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P09/N12/B10": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P10/N12/B10": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P11/N12/B10": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P01/N12/B11": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P02/N12/B11": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P03/N12/B11": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P04/N12/B11": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P05/N12/B11": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P06/N12/B11": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P07/N12/B11": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P08/N12/B11": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P09/N12/B11": {
+      "contexts": 30,
+      "mouth_changed": 30,
+      "nose_changed": 30,
+      "protected_changed": 0
+    },
+    "P10/N12/B11": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    },
+    "P11/N12/B11": {
+      "contexts": 30,
+      "mouth_changed": 0,
+      "nose_changed": 0,
+      "protected_changed": 0
+    }
+  }
+}
