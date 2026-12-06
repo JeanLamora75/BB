@@ -1,0 +1,1 @@
+NAIN-06D — masques capillaires versionnés, exclusion du support cutané validé et des protections. 720 essais isolés et 40 paires de portraits. Exécuter verify.py avec les arguments root, skinroot (archive résidus extraite), out, prior (archive NAIN-06D extraite). Aucun remplacement de source.
