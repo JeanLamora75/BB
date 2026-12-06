@@ -4,7 +4,7 @@ Source unique : carte Warhammer fournie par BB, fichier SHDMotWOW (1).pdf, page 
 
 ## Registre
 `localities.csv` (UTF-8) : une entrée par localité ou site nommé ; continent, pays/région, subdivision, nom original, type, secteur source et statut.
-- 848 entrées provisoires : 658 reprises du relevé antérieur (non revérifiées), 79 lues lors du premier complément, 111 lors du deuxième complément.
+- 910 entrées provisoires : 658 reprises du relevé antérieur (non revérifiées), 79 lues lors du premier complément, 111 lors du deuxième complément, 62 lors du troisième complément.
 - Les types non établis restent à préciser ; les types déduits des mots du nom et les rattachements géographiques restent indicatifs.
 - Les motifs de secteur (*), plutôt que des fichiers précis, signalent les références approximatives à affiner.
 - Les sites tribaux, souterrains et ruines sont distingués des localités bâties. Ne pas traiter chaque entrée comme une ville.
@@ -20,3 +20,6 @@ Poursuivre les Principautés Frontalières, les royaumes nains, Athel Loren, les
 111 entrées ajoutées à partir des extraits de la carte : Principautés Frontalières (10), montagnes (19), Terres Arides (15), Pays des Trolls (16), Norsca (11), Kislev (5), Empire (35). Un nom déjà enregistré a été écarté ; les variantes orthographiques (dont Brovsk/Brovska) restent à rapprocher. Des tribus portant le même nom figurent à plusieurs emplacements distincts sur la carte ; ne pas les assimiler automatiquement à une ville ni les fusionner entre territoires. Les rattachements restent indicatifs.
 
 Le complément `BB-geography-reference-complement-02.zip` contient cinq nouveaux JPEG sous `docs/geography/reference/old-world/central-old-world/` (93 extraits préparés cumulés). À importer sur cette branche avec le premier ZIP si nécessaire ; transfert binaire non effectué par le connecteur. La couverture n'est pas exhaustive : compléter les espaces intercalaires restants, la Norsca et le Kislev notamment.
+
+## Complément 03
+62 entrées ajoutées à partir de onze extraits JPEG existants : Norsca (51), Kislev (5), montagnes du Bord du Monde (5), Pays des Trolls (1). Les libellés, types et rattachements restent provisoires ; les sites nains sont identifiés par le symbole d'enclume. Les secteurs situés à l'est des montagnes, dans les Terres Sombres, sont exclus de ce complément. Aucune nouvelle découpe nécessaire pour cette étape (93 images préparées cumulées, transfert binaire toujours non vérifié). Poursuivre les secteurs intercalaires, les Terres Arides et Athel Loren, puis vérifier les transcriptions antérieures.
