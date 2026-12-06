@@ -1,0 +1,37 @@
+name: Dwarf Portrait Lab smoke
+on:
+  push:
+    branches: [qual/nain-07]
+  pull_request:
+    paths:
+      - 'scripts/portraits/v2/**'
+      - 'tools/portrait-lab/**'
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r scripts/portraits/v2/requirements-contracts.txt numpy
+      - run: |
+          python - <<'PY'
+          from pathlib import Path
+          from scripts.portraits.v2 import lab_dwarf
+          root=Path('.')
+          c=lab_dwarf.catalog(root)
+          assert sum(len(s['options']) for s in c['slots'])==46
+          assert len(c['skins'])==6
+          for skin in ('C00','C05'):
+              rows=lab_dwarf.random_rows(root,{'count':'3','skin':skin,'colors':'1','sync':'1'})
+              for row in rows:
+                  im=lab_dwarf.render_selection(root,row)
+                  assert im.size==(512,512) and im.mode=='RGBA'
+          PY
+      - run: python -m unittest scripts.portraits.v2.tests.test_portrait_lab -v
+      - run: |
+          python -c "from pathlib import Path; Path('/tmp/dwarf.js').write_text(Path('tools/portrait-lab/dwarf.html').read_text().split('<script>')[1].split('</script>')[0])"
+          node --check /tmp/dwarf.js
