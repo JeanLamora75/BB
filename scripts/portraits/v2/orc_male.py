@@ -51,7 +51,10 @@ def render(root, commit, cat, selection):
     # The pair is one pre-positioned PNG; one supported root identifies it.
     anchor = next((k for k in ("tusk-root-image-left","tusk-root-image-right") if tusk.support.getpixel(tuple(profile.points[k]))),None)
     if anchor is None:
-        raise ValueError("Tusk support does not contain a declared root")
+        # Exploratory pre-positioned overlay: no invented anchor or repositioning.
+        for item in context:
+            _,base=compose(base,[item.image],item.support,"standard-overlay")
+        return compose(base,[tusk.image],tusk.support,"standard-overlay")[1]
     chain = (*order,"tusks")
     _,result,_ = compose_ornaments(base,context,[Ornament(tusk,anchor,tuple(profile.points[anchor]))],list(zip(chain,chain[1:])),Image.new("L",(512,512)),profile,(template["templateId"],template["revision"],src["sha256"]))
     return result
