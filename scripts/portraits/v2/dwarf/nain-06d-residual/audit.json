@@ -1,0 +1,318 @@
+{
+  "source_commit": "ecf3211086392974b1ed693311fb6c52ed882229",
+  "status": "candidate_pending_artistic_review",
+  "counts": {
+    "total": 3168,
+    "changed": 1920,
+    "changed_pixels": 1518368,
+    "C00_identical": 528
+  },
+  "layers": {
+    "H01": {
+      "mask_pixels": 0,
+      "overlap_legacy_hair_color_mask": 0,
+      "protected_overlap": 0,
+      "palettes": {
+        "C00": 0,
+        "C01": 0,
+        "C02": 0,
+        "C03": 0,
+        "C04": 0,
+        "C05": 0
+      }
+    },
+    "H02": {
+      "mask_pixels": 1050,
+      "overlap_legacy_hair_color_mask": 1050,
+      "protected_overlap": 0,
+      "palettes": {
+        "C00": 0,
+        "C01": 1050,
+        "C02": 1050,
+        "C03": 1050,
+        "C04": 1050,
+        "C05": 1050
+      }
+    },
+    "H03": {
+      "mask_pixels": 749,
+      "overlap_legacy_hair_color_mask": 749,
+      "protected_overlap": 0,
+      "palettes": {
+        "C00": 0,
+        "C01": 749,
+        "C02": 749,
+        "C03": 749,
+        "C04": 749,
+        "C05": 749
+      }
+    },
+    "H04": {
+      "mask_pixels": 227,
+      "overlap_legacy_hair_color_mask": 227,
+      "protected_overlap": 0,
+      "palettes": {
+        "C00": 0,
+        "C01": 227,
+        "C02": 227,
+        "C03": 227,
+        "C04": 227,
+        "C05": 227
+      }
+    },
+    "H05": {
+      "mask_pixels": 221,
+      "overlap_legacy_hair_color_mask": 221,
+      "protected_overlap": 0,
+      "palettes": {
+        "C00": 0,
+        "C01": 221,
+        "C02": 221,
+        "C03": 221,
+        "C04": 221,
+        "C05": 221
+      }
+    },
+    "H06": {
+      "mask_pixels": 119,
+      "overlap_legacy_hair_color_mask": 119,
+      "protected_overlap": 0,
+      "palettes": {
+        "C00": 0,
+        "C01": 119,
+        "C02": 119,
+        "C03": 119,
+        "C04": 119,
+        "C05": 119
+      }
+    },
+    "H07": {
+      "mask_pixels": 0,
+      "overlap_legacy_hair_color_mask": 0,
+      "protected_overlap": 0,
+      "palettes": {
+        "C00": 0,
+        "C01": 0,
+        "C02": 0,
+        "C03": 0,
+        "C04": 0,
+        "C05": 0
+      }
+    },
+    "H08": {
+      "mask_pixels": 410,
+      "overlap_legacy_hair_color_mask": 410,
+      "protected_overlap": 0,
+      "palettes": {
+        "C00": 0,
+        "C01": 410,
+        "C02": 410,
+        "C03": 410,
+        "C04": 410,
+        "C05": 410
+      }
+    },
+    "H09": {
+      "mask_pixels": 0,
+      "overlap_legacy_hair_color_mask": 0,
+      "protected_overlap": 0,
+      "palettes": {
+        "C00": 0,
+        "C01": 0,
+        "C02": 0,
+        "C03": 0,
+        "C04": 0,
+        "C05": 0
+      }
+    },
+    "H10": {
+      "mask_pixels": 0,
+      "overlap_legacy_hair_color_mask": 0,
+      "protected_overlap": 0,
+      "palettes": {
+        "C00": 0,
+        "C01": 0,
+        "C02": 0,
+        "C03": 0,
+        "C04": 0,
+        "C05": 0
+      }
+    },
+    "H11": {
+      "mask_pixels": 320,
+      "overlap_legacy_hair_color_mask": 320,
+      "protected_overlap": 0,
+      "palettes": {
+        "C00": 0,
+        "C01": 320,
+        "C02": 320,
+        "C03": 320,
+        "C04": 320,
+        "C05": 320
+      }
+    },
+    "H12": {
+      "mask_pixels": 561,
+      "overlap_legacy_hair_color_mask": 561,
+      "protected_overlap": 0,
+      "palettes": {
+        "C00": 0,
+        "C01": 561,
+        "C02": 561,
+        "C03": 561,
+        "C04": 561,
+        "C05": 561
+      }
+    },
+    "P01": {
+      "mask_pixels": 0,
+      "overlap_legacy_hair_color_mask": 0,
+      "protected_overlap": 0,
+      "palettes": {
+        "C00": 0,
+        "C01": 0,
+        "C02": 0,
+        "C03": 0,
+        "C04": 0,
+        "C05": 0
+      }
+    },
+    "P02": {
+      "mask_pixels": 0,
+      "overlap_legacy_hair_color_mask": 0,
+      "protected_overlap": 0,
+      "palettes": {
+        "C00": 0,
+        "C01": 0,
+        "C02": 0,
+        "C03": 0,
+        "C04": 0,
+        "C05": 0
+      }
+    },
+    "P03": {
+      "mask_pixels": 0,
+      "overlap_legacy_hair_color_mask": 0,
+      "protected_overlap": 0,
+      "palettes": {
+        "C00": 0,
+        "C01": 0,
+        "C02": 0,
+        "C03": 0,
+        "C04": 0,
+        "C05": 0
+      }
+    },
+    "P04": {
+      "mask_pixels": 0,
+      "overlap_legacy_hair_color_mask": 0,
+      "protected_overlap": 0,
+      "palettes": {
+        "C00": 0,
+        "C01": 0,
+        "C02": 0,
+        "C03": 0,
+        "C04": 0,
+        "C05": 0
+      }
+    },
+    "P05": {
+      "mask_pixels": 0,
+      "overlap_legacy_hair_color_mask": 0,
+      "protected_overlap": 0,
+      "palettes": {
+        "C00": 0,
+        "C01": 0,
+        "C02": 0,
+        "C03": 0,
+        "C04": 0,
+        "C05": 0
+      }
+    },
+    "P06": {
+      "mask_pixels": 0,
+      "overlap_legacy_hair_color_mask": 0,
+      "protected_overlap": 0,
+      "palettes": {
+        "C00": 0,
+        "C01": 0,
+        "C02": 0,
+        "C03": 0,
+        "C04": 0,
+        "C05": 0
+      }
+    },
+    "P07": {
+      "mask_pixels": 0,
+      "overlap_legacy_hair_color_mask": 0,
+      "protected_overlap": 0,
+      "palettes": {
+        "C00": 0,
+        "C01": 0,
+        "C02": 0,
+        "C03": 0,
+        "C04": 0,
+        "C05": 0
+      }
+    },
+    "P08": {
+      "mask_pixels": 2063,
+      "overlap_legacy_hair_color_mask": 783,
+      "protected_overlap": 0,
+      "palettes": {
+        "C00": 0,
+        "C01": 2063,
+        "C02": 2063,
+        "C03": 2063,
+        "C04": 2063,
+        "C05": 2063
+      }
+    },
+    "P09": {
+      "mask_pixels": 0,
+      "overlap_legacy_hair_color_mask": 0,
+      "protected_overlap": 0,
+      "palettes": {
+        "C00": 0,
+        "C01": 0,
+        "C02": 0,
+        "C03": 0,
+        "C04": 0,
+        "C05": 0
+      }
+    },
+    "P10": {
+      "mask_pixels": 942,
+      "overlap_legacy_hair_color_mask": 0,
+      "protected_overlap": 0,
+      "palettes": {
+        "C00": 0,
+        "C01": 942,
+        "C02": 942,
+        "C03": 942,
+        "C04": 942,
+        "C05": 942
+      }
+    },
+    "P11": {
+      "mask_pixels": 0,
+      "overlap_legacy_hair_color_mask": 0,
+      "protected_overlap": 0,
+      "palettes": {
+        "C00": 0,
+        "C01": 0,
+        "C02": 0,
+        "C03": 0,
+        "C04": 0,
+        "C05": 0
+      }
+    }
+  },
+  "method": "manual conservative polygons intersected with chromatic skin heuristic and source alpha; exclude existing hair protection and beard metal; apply exact NAIN-06 skin transfer",
+  "caveats": [
+    "semantic segmentation provisional; uncertain regions untouched",
+    "legacy chromatic masks overlap some skin candidates; require independent revision and rerun NAIN-05 before combined coloration",
+    "NAIN-02H self-referential checksum excluded"
+  ],
+  "assets_verified": 46
+}
