@@ -1,5 +1,12 @@
 """Targeted integration tests for the five human equipment profiles."""
 import unittest
+import io
+import json
+from threading import Thread
+from http.server import HTTPServer
+from urllib.parse import urlencode
+from urllib.request import urlopen
+from urllib.error import HTTPError
 from pathlib import Path
 from PIL import Image, ImageChops
 from scripts.portraits.v2 import lab_equipment, portrait_lab
@@ -51,6 +58,50 @@ class EquipmentLabTest(unittest.TestCase):
         equipped = portrait_lab.render({**selection, "position": "bloqueur",
                                        "helmet_visible": "0"}, entries, self.base_path)
         self.assertNotEqual(legacy.tobytes(), equipped.tobytes())
+
+    def test_http_integration(self):
+        server = HTTPServer(("127.0.0.1", 0), portrait_lab.handler())
+        worker = Thread(target=server.serve_forever, daemon=True)
+        worker.start()
+        origin = "http://127.0.0.1:" + str(server.server_port)
+
+        def get(path, params=None):
+            with urlopen(origin + path + ("?" + urlencode(params) if params else ""), timeout=30) as response:
+                return response.read()
+
+        try:
+            species = json.loads(get("/api/species", {"species": "human"}))["species"][0]
+            self.assertEqual(len(species["equipment"]["positions"]), 5)
+            for name in ("orc", "elf", "dwarf"):
+                other = json.loads(get("/api/species", {"species": name}))["species"][0]
+                self.assertNotIn("equipment", other)
+            choice = dict(eyes="E01", eyebrows="S01", noses="N01", mouths="B01", tattoo="", hair="C02")
+            def render(params):
+                with Image.open(io.BytesIO(get("/api/render", params))) as image:
+                    self.assertEqual((image.mode, image.size), ("RGBA", (512, 512)))
+                    return image.copy()
+            bare = render(choice)
+            for position in self.data["positions"]:
+                selected = dict(position=position, team_primary="#2454A4", team_secondary="#E6AD25")
+                for visible in ("0", "1"):
+                    params = dict(selected, helmet_visible=visible)
+                    expected = lab_equipment.apply_equipment(ROOT, bare, self.base_path, params)
+                    self.assertEqual(render(dict(choice, **params)).tobytes(), expected.tobytes())
+                rows = json.loads(get("/api/random", dict(count=2, **selected)))
+                self.assertEqual(len(rows), 2)
+                for row in rows:
+                    self.assertEqual(row["position"], position)
+                    self.assertEqual(row["team_primary"], selected["team_primary"])
+                    render(row)
+            self.assertEqual(render(choice).tobytes(), bare.tobytes())
+            with self.assertRaises(HTTPError) as error:
+                get("/api/render", dict(choice, position="inconnu"))
+            self.assertEqual(error.exception.code, 400)
+            self.assertIn(b"equipmentFields", get("/"))
+        finally:
+            server.shutdown()
+            worker.join(timeout=5)
+            server.server_close()
 
     def test_invalid_inputs(self):
         for params in ({"position": "unknown"}, {"helmet_visible": "yes"},
