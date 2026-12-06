@@ -1,0 +1,43 @@
+{
+  "status": "exploratory_pending_artistic_review",
+  "source_commit": "1cb457d022e52b747751e3e3ccd429075c706708",
+  "faces_verified": 1080,
+  "counts": {
+    "bearded_reference_verified": 4320,
+    "target_contexts": 5400,
+    "changed_contexts": 5400
+  },
+  "stats": {
+    "H05/P03": {
+      "contexts": 1080,
+      "changed_contexts": 1080,
+      "changed_pixels": 630720
+    },
+    "H05/P05": {
+      "contexts": 1080,
+      "changed_contexts": 1080,
+      "changed_pixels": 629640
+    },
+    "H05/P09": {
+      "contexts": 1080,
+      "changed_contexts": 1080,
+      "changed_pixels": 626400
+    },
+    "H06/P10": {
+      "contexts": 1080,
+      "changed_contexts": 1080,
+      "changed_pixels": 19440
+    },
+    "H11/P10": {
+      "contexts": 1080,
+      "changed_contexts": 1080,
+      "changed_pixels": 42120
+    }
+  },
+  "unchanged_contexts_by_rule_identity": 137160,
+  "not_individually_rendered_unchanged_contexts": 137160,
+  "checksum_exceptions": [
+    "scripts/portraits/v2/dwarf/nain-02h/SHA256SUMS.txt"
+  ],
+  "violations": 0
+}

@@ -1,0 +1,7 @@
+3872b507a13d23eab0847f194ac22c9496ed9c574c7fec1b2741565ace550370  scripts/portraits/v2/dwarf/nain-04d/verify.py
+1de064c4938ced1c30590201217eed57d696429b9e4e9bc8e87bb13847dfa14b  scripts/portraits/v2/dwarf/nain-04d/rules.json
+f11f7cae286e7f8e2bdb6e0663f55f9f97ba0043200bd21928a4a4d843636501  scripts/portraits/v2/dwarf/nain-04d/audit.json
+2f99354b35f639b2facca65b4016ad4dafa9609815e2d9f5b6639c1d0719b8ec  scripts/portraits/v2/dwarf/nain-04d/README.md
+f7eb6a61a3a63a3a2376e8d1998270ca057ccc136f7c4e62db9f364124098c54  scripts/portraits/v2/dwarf/nain-04d/portraits-cibles.csv
+fdbc5dbadb6fb096f6e225b0ec71193409ac400108d4478839acab3d27aeb0b9  scripts/portraits/v2/dwarf/nain-04d/comparatifs-1.png
+290feb5492f101783ff45c6c8cf576d20620691c255107999f38469b86eb429e  scripts/portraits/v2/dwarf/nain-04d/comparatifs-2.png

@@ -1,0 +1,13 @@
+{
+  "status": "pending_artistic_review",
+  "default": "A",
+  "overrides": {
+    "H05/P03": "B",
+    "H05/P05": "B",
+    "H05/P09": "B",
+    "H06/P10": "P",
+    "H11/P10": "P"
+  },
+  "B": "round(hair_alpha*(1-0.8*beard_alpha/255)) within overlap outside hair protection",
+  "P": "hair_alpha=0 within beard general protection outside hair protection"
+}
