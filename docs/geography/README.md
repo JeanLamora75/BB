@@ -4,7 +4,7 @@ Source unique : carte Warhammer fournie par BB, fichier SHDMotWOW (1).pdf, page 
 
 ## Registre
 `localities.csv` (UTF-8) : une entrée par localité ou site nommé ; continent, pays/région, subdivision, nom original, type, secteur source et statut.
-- 910 entrées provisoires : 658 reprises du relevé antérieur (non revérifiées), 79 lues lors du premier complément, 111 lors du deuxième complément, 62 lors du troisième complément.
+- 952 entrées provisoires : 910 avant le quatrième complément, 43 ajouts et un doublon supprimé. Les entrées antérieures ne sont pas toutes revérifiées.
 - Les types non établis restent à préciser ; les types déduits des mots du nom et les rattachements géographiques restent indicatifs.
 - Les motifs de secteur (*), plutôt que des fichiers précis, signalent les références approximatives à affiner.
 - Les sites tribaux, souterrains et ruines sont distingués des localités bâties. Ne pas traiter chaque entrée comme une ville.
@@ -23,3 +23,6 @@ Le complément `BB-geography-reference-complement-02.zip` contient cinq nouveaux
 
 ## Complément 03
 62 entrées ajoutées à partir de onze extraits JPEG existants : Norsca (51), Kislev (5), montagnes du Bord du Monde (5), Pays des Trolls (1). Les libellés, types et rattachements restent provisoires ; les sites nains sont identifiés par le symbole d'enclume. Les secteurs situés à l'est des montagnes, dans les Terres Sombres, sont exclus de ce complément. Aucune nouvelle découpe nécessaire pour cette étape (93 images préparées cumulées, transfert binaire toujours non vérifié). Poursuivre les secteurs intercalaires, les Terres Arides et Athel Loren, puis vérifier les transcriptions antérieures.
+
+## Complément 04
+43 ajouts : Athel Loren (9), Bretonnie (6), montagnes (16), Empire (9), Estalie (2), Terres Arides (1). Les sites naturels nommés sont explicitement distingués des localités bâties. Fusion de Brovsk/Brovska (lecture Brovska sur la carte), trois graphies précisées (Dreiflussen, Khazid Hafak, Sanglac Castle) et références de Rusty Daggaz et Floating Village actualisées. Total : 952 entrées. Deux nouveaux extraits natifs de 2200 × 1700 pixels, `south_13000_15200.jpg` (remplace pour la lecture `central_13000_15200.jpg`, partiellement gris) et `south_15100_15200.jpg`, ont été inspectés et sont dans `BB-geography-reference-complement-04.zip` sous `docs/geography/reference/old-world/central-old-world/`. 95 images préparées cumulées, dont une ancienne découpe à remplacer pour l'exploitation. Transfert binaire sur GitHub non effectué ni vérifié. Couverture et rattachements encore provisoires ; ne pas assimiler le total à un nombre de villes. Poursuivre la vérification des secteurs et des entrées anciennes, notamment les limites méridionales et les libellés de Kislev et de Norsca.
