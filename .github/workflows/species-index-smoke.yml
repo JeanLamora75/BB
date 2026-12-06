@@ -1,0 +1,16 @@
+name: BB-GFX species index smoke
+on:
+  push:
+    branches: [feat/bb-gfx-species-index]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r scripts/portraits/v2/requirements-contracts.txt numpy
+      - run: python -m unittest scripts.portraits.v2.tests.test_species_catalog -v
