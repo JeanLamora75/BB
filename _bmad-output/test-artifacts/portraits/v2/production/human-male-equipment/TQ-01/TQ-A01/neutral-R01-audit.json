@@ -1,0 +1,19 @@
+{
+  "status": "exploratory_candidate_pending_artistic_review",
+  "template_sha256": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844",
+  "alpha_identical_to_validated_layer": true,
+  "outside_support_pixels": 174926,
+  "outside_support_changed": 0,
+  "mask_overlap": 0,
+  "sha256": {
+    "TQ-A01-neutral-R01-team-primary-draft.png": "3772988b7a658b79a9d18721272fb82ef60493b7a733d21effe08ea914c44b29",
+    "TQ-A01-neutral-R01-Pillow.png": "3a8ff0b7c9ea6f4d603562db844b77bb3607e8087d4860a75c3d8babf89db1db",
+    "TQ-A01-neutral-R01-layer.png": "5e8dcf376d10cfa589e9f5c5396929ff25f7a196b96f9cd2fa66c4bc4a2c25fd",
+    "TQ-A01-neutral-R01-team-secondary-draft.png": "92c003aba67cc6bcc2d9df1f4831dc174eeabf33cb49456157ec3b3657775613"
+  },
+  "limitations": [
+    "Local texture reconstruction on former emblems, not exact recovery of original hidden pixels.",
+    "Draft color masks; no nominal V2 run, native-resolution neutralization or facial compatibility certification.",
+    "Residual warm hardware patina retained intentionally."
+  ]
+}

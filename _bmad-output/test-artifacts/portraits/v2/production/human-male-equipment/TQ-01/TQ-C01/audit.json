@@ -1,0 +1,30 @@
+{
+  "status": "exploratory_candidate_pending_artistic_review",
+  "template_sha256": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844",
+  "source_sha256": "cf1e039c7cd8d51cbddaeaf2c84c8550435b430b866b70f080742dd8ab61d109",
+  "validated_armor_sha256": "5e8dcf376d10cfa589e9f5c5396929ff25f7a196b96f9cd2fa66c4bc4a2c25fd",
+  "canvas": [
+    512,
+    512
+  ],
+  "alpha_identical_colored_neutral": true,
+  "outside_support_pixels": 236470,
+  "outside_support_changed": 0,
+  "mask_overlap": 0,
+  "transparent_openings": 8,
+  "recalage": "x+3; y=1.18*y-1; component only",
+  "limitations": [
+    "Manual extraction from combined IA source; nominal V2 run not executed.",
+    "Emblem reconstructed with mirrored actual shell texture; original hidden pixels unavailable.",
+    "Draft color masks; no full-face or hairstyle compatibility test."
+  ],
+  "sha256": {
+    "TQ-C01-colored-layer.png": "49bbd8f6c582c73243628b826ddfe5942f7fd187c6a70fe2a1f0470d371350d1",
+    "TQ-C01-team-primary-draft.png": "d6ad08bd64e72fea8bddbae1e190956df51eb9dc1f2eaa1e1ff845265313e823",
+    "TQ-C01-helmet-only-Pillow.png": "d46d78f5aa5f5df5037fa469a2ff1eee62eed1ae12c9418afe13b325ef84cb76",
+    "TQ-C01-team-secondary-draft.png": "e7ce0e1f079cfd56122e2d6d316ba19a6f08ebd41d1014094a5fb45fece7b1d9",
+    "TQ-C01-neutral-layer.png": "b6b63a99e14e7edaa05514b14d49628eaac84aa0eec8ad7b9c749db859b6aacd",
+    "TQ-C01-neutral-Pillow.png": "5a5ea193399ca4c0fb64787e2dee76ebe1a92df209240791175a05794ec69903",
+    "TQ-C01-support.png": "bf9123aa280987ac2fd71d2a5acc880810dbf502076d00639fae2588e0075c15"
+  }
+}

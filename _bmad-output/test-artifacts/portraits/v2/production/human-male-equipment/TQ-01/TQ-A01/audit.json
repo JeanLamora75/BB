@@ -1,0 +1,33 @@
+{
+  "status": "exploratory_candidate_pending_artistic_review",
+  "template_sha256": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844",
+  "source_sha256": "cf1e039c7cd8d51cbddaeaf2c84c8550435b430b866b70f080742dd8ab61d109",
+  "native_size": [
+    1254,
+    1254
+  ],
+  "output_size": [
+    512,
+    512
+  ],
+  "alignment": {
+    "translation_native_px": [
+      0,
+      90
+    ]
+  },
+  "outside_alpha_pixels": 174926,
+  "outside_alpha_changed": 0,
+  "alpha_nonzero": 87218,
+  "alpha_zero_rgb_clean": true,
+  "color_masks": "draft, not validated; may require semantic corrections",
+  "limitations": [
+    "Source was generated with helmet and armor together prior to extraction; not a nominal one-component AI edit.",
+    "No approved facial compatibility test or official V2 manifest execution performed.",
+    "Visual review required for edges and any skin or background residue."
+  ],
+  "native_outside_alpha_pixels": 1060838,
+  "native_outside_alpha_changed": 0,
+  "draft_color_mask_overlap": 0,
+  "draft_color_mask_outside_support": 0
+}

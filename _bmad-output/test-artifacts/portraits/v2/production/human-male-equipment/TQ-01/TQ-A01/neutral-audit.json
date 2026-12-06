@@ -1,0 +1,14 @@
+{
+  "status": "neutralization_exploratory_pending_artistic_review",
+  "source_layer_sha256": "d52f44759f64b2b9c91916997a8b480ecc025538ef0daf6d2a1b2435724da41b",
+  "template_sha256": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844",
+  "alpha_identical": true,
+  "outside_support_changed": 0,
+  "primary_secondary_overlap": 0,
+  "removed_emblem_pixels": 11460,
+  "limitations": [
+    "Local inpainting of painted emblems reconstructs texture approximately; visual review required.",
+    "Color masks are draft, not qualified.",
+    "No official V2 manifest or face compatibility test."
+  ]
+}

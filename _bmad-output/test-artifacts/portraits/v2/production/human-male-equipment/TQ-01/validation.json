@@ -1,0 +1,55 @@
+{
+  "speciesId": "human",
+  "gender": "male",
+  "template": {
+    "path": "assets/portraits/species/human/male/base/human-male-base-original.png",
+    "sha256": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844",
+    "nativeSize": [
+      1254,
+      1254
+    ],
+    "canvas": [
+      512,
+      512
+    ]
+  },
+  "components": [
+    {
+      "componentId": "TQ-A01",
+      "position": "three-quarter",
+      "categoryId": "armor",
+      "layer": "assets/portraits/species/human/male/parts/equipment/armor/candidates/TQ-A01/TQ-A01-neutral-R01-layer.png",
+      "sha256": "5e8dcf376d10cfa589e9f5c5396929ff25f7a196b96f9cd2fa66c4bc4a2c25fd",
+      "support": "assets/portraits/species/human/male/masks/equipment/armor/candidates/TQ-A01/TQ-A01-support.png",
+      "colorMasksDraft": {
+        "team-primary": "assets/portraits/species/human/male/masks/equipment/armor/candidates/TQ-A01/TQ-A01-neutral-R01-team-primary-draft.png",
+        "team-secondary": "assets/portraits/species/human/male/masks/equipment/armor/candidates/TQ-A01/TQ-A01-neutral-R01-team-secondary-draft.png"
+      },
+      "source": "assets/portraits/species/human/male/sources/equipment/three-quarter/TQ-01-source.png",
+      "artisticStatus": "validated_by_user",
+      "remarks": "Aucune",
+      "technicalStatus": "exploratory",
+      "compatibilityStatus": "pending",
+      "publicationStatus": "zip_prepared_not_verified_on_github"
+    },
+    {
+      "componentId": "TQ-C01",
+      "position": "three-quarter",
+      "categoryId": "helmet",
+      "layer": "assets/portraits/species/human/male/parts/equipment/helmets/candidates/TQ-C01/TQ-C01-neutral-layer.png",
+      "sha256": "b6b63a99e14e7edaa05514b14d49628eaac84aa0eec8ad7b9c749db859b6aacd",
+      "support": "assets/portraits/species/human/male/masks/equipment/helmets/candidates/TQ-C01/TQ-C01-support.png",
+      "colorMasksDraft": {
+        "team-primary": "assets/portraits/species/human/male/masks/equipment/helmets/candidates/TQ-C01/TQ-C01-team-primary-draft.png",
+        "team-secondary": "assets/portraits/species/human/male/masks/equipment/helmets/candidates/TQ-C01/TQ-C01-team-secondary-draft.png"
+      },
+      "source": "assets/portraits/species/human/male/sources/equipment/three-quarter/TQ-01-source.png",
+      "artisticStatus": "validated_by_user",
+      "remarks": "Aucune",
+      "technicalStatus": "exploratory",
+      "compatibilityStatus": "pending",
+      "publicationStatus": "zip_prepared_not_verified_on_github"
+    }
+  ],
+  "note": "Inventaire de reprise, non catalogue runtime V2. Masques non validés artistiquement."
+}
