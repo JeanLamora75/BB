@@ -72,6 +72,26 @@ jobs:
                       page.locator(selector).press("Tab")
                   assert response.value.ok
                   expect(page.locator("#save")).to_be_enabled(timeout=30000)
+              for role, color in (("primary", "#2454A4"), ("secondary", "#E6AD25")):
+                  field = page.locator("#team_" + role)
+                  picker = page.locator("#team_" + role + "_picker")
+                  expect(picker).to_have_value(color.lower())
+                  with page.expect_response(lambda r: "/api/render?" in r.url, timeout=30000) as response:
+                      picker.fill("#A03560")
+                  assert response.value.ok
+                  expect(field).to_have_value("#A03560")
+                  expect(page.locator("#save")).to_be_enabled(timeout=30000)
+                  with page.expect_response(lambda r: "/api/render?" in r.url, timeout=30000) as response:
+                      page.locator("#team_" + role + "_neutral").click()
+                  assert response.value.ok
+                  expect(field).to_have_value("")
+                  expect(picker).to_have_value("#808080")
+                  expect(page.locator("#save")).to_be_enabled(timeout=30000)
+                  with page.expect_response(lambda r: "/api/render?" in r.url, timeout=30000) as response:
+                      picker.fill(color)
+                  assert response.value.ok
+                  expect(field).to_have_value(color)
+                  expect(page.locator("#save")).to_be_enabled(timeout=30000)
               # Collapsing a section must not reset its controls or the preview.
               before = page.locator("#portrait").get_attribute("src")
               for section, control in (("equipmentSection", "position"), ("traitsSection", "eyes"), ("colorsSection", "hair_color")):
@@ -98,6 +118,8 @@ jobs:
               expect(page.locator("#helmet_visible")).to_have_value("0")
               expect(page.locator("#team_primary")).to_have_value("#2454A4")
               expect(page.locator("#team_secondary")).to_have_value("#E6AD25")
+              expect(page.locator("#team_primary_picker")).to_have_value("#2454a4")
+              expect(page.locator("#team_secondary_picker")).to_have_value("#e6ad25")
               page.locator("#equipmentSection summary").click()
               expect(page.locator("#position")).to_be_visible()
               expect(page.locator("#save")).to_be_enabled(timeout=30000)
