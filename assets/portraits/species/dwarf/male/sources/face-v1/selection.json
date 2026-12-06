@@ -1,0 +1,743 @@
+{
+  "status": "source_candidates_only",
+  "selected": [
+    {
+      "id": "E02",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_28-2.png",
+      "portrait": 2,
+      "box": [
+        478,
+        83,
+        608,
+        122
+      ],
+      "description": "Amande, regard direct",
+      "file": "E02_A02.png",
+      "sha256": "5c04269ef11ecb6c55325d96cf8361e19c461ed78d7b886695f870cc8d0a7298",
+      "morphologie": "Amande, ouverture moyenne"
+    },
+    {
+      "id": "E05",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_28-2.png",
+      "portrait": 9,
+      "box": [
+        116,
+        626,
+        246,
+        665
+      ],
+      "description": "Paupières lourdes",
+      "file": "E05_A09.png",
+      "sha256": "a35fba1484d7b31ed6bad171ce527ca23cd7fba9bb5255a1b01aeb0a6955cf28",
+      "morphologie": "Paupières lourdes"
+    },
+    {
+      "id": "E07",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_27-1.png",
+      "portrait": 3,
+      "box": [
+        840,
+        83,
+        970,
+        122
+      ],
+      "description": "Enfoncés, sévères",
+      "file": "E07_B03.png",
+      "sha256": "d6b7ab410672355b8fc93100b9a9e3815fb107030cebe9122a52deaf4840307f",
+      "morphologie": "Orbites profondes, cernes"
+    },
+    {
+      "id": "E09",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_27-1.png",
+      "portrait": 11,
+      "box": [
+        840,
+        626,
+        970,
+        665
+      ],
+      "description": "Très plissés",
+      "file": "E09_B11.png",
+      "sha256": "7f91610eae2edb6fa57b1067cb4bf186415500a972cd88a75c0299bbc62e167a",
+      "morphologie": "Très plissés"
+    },
+    {
+      "id": "E10",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_29-4.png",
+      "portrait": 2,
+      "box": [
+        478,
+        83,
+        608,
+        122
+      ],
+      "description": "Ouverts, arrondis",
+      "file": "E10_C02.png",
+      "sha256": "dacb5206cba375e872127edd147eb11bea8446884bd35b7fcacb4eb9e39a4eb8",
+      "morphologie": "Ouverts, arrondis"
+    },
+    {
+      "id": "N01",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_28-2.png",
+      "portrait": 1,
+      "box": [
+        146,
+        97,
+        217,
+        147
+      ],
+      "description": "Bulbeux, court",
+      "file": "N01_A01.png",
+      "sha256": "61aed9e687502a076f3ea98810e83e71734a8a2be94e99429c8da57f8404f26a",
+      "morphologie": "Bulbeux, court"
+    },
+    {
+      "id": "N02",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_28-2.png",
+      "portrait": 2,
+      "box": [
+        508,
+        97,
+        579,
+        147
+      ],
+      "description": "Fin et allongé",
+      "file": "N02_A02.png",
+      "sha256": "91e20cc401b11cc2dd1c3e4bb25ac8e8a38fe87ac7d68daea1f93b7d1664aece",
+      "morphologie": "Fin et allongé"
+    },
+    {
+      "id": "N04",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_28-2.png",
+      "portrait": 6,
+      "box": [
+        508,
+        368,
+        579,
+        419
+      ],
+      "description": "Rond, compact",
+      "file": "N04_A06.png",
+      "sha256": "1e6ab9a98f8fa368b7f17ad6ff6882349817394877f110824d543cc6d59b8583",
+      "morphologie": "Rond, compact"
+    },
+    {
+      "id": "N05",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_28-2.png",
+      "portrait": 7,
+      "box": [
+        870,
+        368,
+        941,
+        419
+      ],
+      "description": "Massif, arête marquée",
+      "file": "N05_A07.png",
+      "sha256": "520ebd5eee58ac311191ed8592c4a381e50c20e7ddb3553623a2922d2f30d2b8",
+      "morphologie": "Massif, pointe basse et large"
+    },
+    {
+      "id": "N11",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_27-1.png",
+      "portrait": 13,
+      "box": [
+        146,
+        911,
+        217,
+        962
+      ],
+      "description": "Écrasé, très large",
+      "file": "N11_B13.png",
+      "sha256": "6d82d5b2b054a51dbf6ee14b4ce76ecf9e50fc845371edc3772da2b89a053fb3",
+      "morphologie": "Écrasé, très large"
+    },
+    {
+      "id": "N12",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_29-4.png",
+      "portrait": 5,
+      "box": [
+        146,
+        368,
+        217,
+        419
+      ],
+      "description": "Long, pointe basse",
+      "file": "N12_C05.png",
+      "sha256": "6bcc805d08327b94922175a89c39c5216c9d523a144f69c762d434460d4a2c01",
+      "morphologie": "Long, pointe anguleuse"
+    },
+    {
+      "id": "B01",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_28-2.png",
+      "portrait": 1,
+      "box": [
+        136,
+        141,
+        227,
+        184
+      ],
+      "description": "Fines, commissures basses",
+      "file": "B01_A01.png",
+      "sha256": "783e292155b7607766fc037231361e6a5202a82a4dfc15a20a87162e9344dd70",
+      "morphologie": "Fines, commissures basses"
+    },
+    {
+      "id": "B02",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_28-2.png",
+      "portrait": 3,
+      "box": [
+        860,
+        141,
+        951,
+        184
+      ],
+      "description": "Très charnues, larges",
+      "file": "B02_A03.png",
+      "sha256": "29abfeb9aeb2b06483c257a132c707eb5122cfd96d1714385f2352ace68b3a4f",
+      "morphologie": "Très charnues, larges"
+    },
+    {
+      "id": "B06",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_28-2.png",
+      "portrait": 10,
+      "box": [
+        498,
+        684,
+        589,
+        727
+      ],
+      "description": "Charnues, horizontales",
+      "file": "B06_A10.png",
+      "sha256": "fb64c9095973ff88d212dab4863b50e4184e1e93282aa4f5559ce360580036dd",
+      "morphologie": "Charnues, horizontales"
+    },
+    {
+      "id": "B08",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_27-1.png",
+      "portrait": 7,
+      "box": [
+        860,
+        412,
+        951,
+        456
+      ],
+      "description": "Très fine, horizontale",
+      "file": "B08_B07.png",
+      "sha256": "57515c73d52fc975d762439022669442036b7396f57d1926dd2dcb22231a19e8",
+      "morphologie": "Très fines, horizontales"
+    },
+    {
+      "id": "B10",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_29-4.png",
+      "portrait": 6,
+      "box": [
+        498,
+        412,
+        589,
+        456
+      ],
+      "description": "Commissures tombantes",
+      "file": "B10_C06.png",
+      "sha256": "1643e71afd95b42d232d13c58dad1db5880a6d895b5397aeaf5817493be058df",
+      "morphologie": "Commissures tombantes"
+    },
+    {
+      "id": "B11",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_29-3.png",
+      "portrait": 7,
+      "box": [
+        860,
+        412,
+        951,
+        456
+      ],
+      "description": "Pincée, petite",
+      "file": "B11_D07.png",
+      "sha256": "fe59eb8bfc1c7d6df65965c2c2671a06c2c9d7d1859b2441f51cf626cda10e5e",
+      "morphologie": "Petite, pincée"
+    },
+    {
+      "id": "S01",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_28-2.png",
+      "portrait": 1,
+      "box": [
+        114,
+        65,
+        248,
+        102
+      ],
+      "description": "Épais, arqués",
+      "file": "S01_A01.png",
+      "sha256": "ae6604b42a8158897d974e641702337ad450313e538640934c5961e12fc567b2",
+      "morphologie": "Épais, arqués"
+    },
+    {
+      "id": "S02",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_28-2.png",
+      "portrait": 2,
+      "box": [
+        476,
+        65,
+        610,
+        102
+      ],
+      "description": "Anguleux, nets",
+      "file": "S02_A02.png",
+      "sha256": "f942ca94a57fae0b63c7becc90687bd62bb474c28ea82d169c7bac009a382696",
+      "morphologie": "Anguleux, nets"
+    },
+    {
+      "id": "S03",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_28-2.png",
+      "portrait": 3,
+      "box": [
+        838,
+        65,
+        972,
+        102
+      ],
+      "description": "Droits, courts",
+      "file": "S03_A03.png",
+      "sha256": "48386fc4c5f101e8f8bea230ecdb17c158d460c8cd3f0d0b4a6e3f0920905d61",
+      "morphologie": "Droits, courts"
+    },
+    {
+      "id": "S06",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_28-2.png",
+      "portrait": 8,
+      "box": [
+        1200,
+        336,
+        1334,
+        373
+      ],
+      "description": "Fins, arqués",
+      "file": "S06_A08.png",
+      "sha256": "77440012faf42247c2c8cf1da4ff61e7e641b3c96e00e565a4aca0f9546d4b58",
+      "morphologie": "Fins, arqués"
+    },
+    {
+      "id": "S07",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_27-1.png",
+      "portrait": 3,
+      "box": [
+        838,
+        65,
+        972,
+        102
+      ],
+      "description": "Très denses, hérissés",
+      "file": "S07_B03.png",
+      "sha256": "c63fccf82eca9bb57fcf2bd0f6ba36e53a2c1ae12140d33ba85d4d216447aea7",
+      "morphologie": "Hérissés, très denses"
+    },
+    {
+      "id": "S09",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_29-3.png",
+      "portrait": 5,
+      "box": [
+        114,
+        336,
+        248,
+        373
+      ],
+      "description": "Rectangulaires, courts",
+      "file": "S09_D05.png",
+      "sha256": "8017ca5f4859519297ac367dea2b54fffd0a4877580331bd902233b5fdb3d574",
+      "morphologie": "Rectangulaires, courts"
+    }
+  ],
+  "excluded": [
+    {
+      "id": "E01",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_28-2.png",
+      "portrait": 1,
+      "box": [
+        116,
+        83,
+        246,
+        122
+      ],
+      "description": "Paupières marquées",
+      "file": "E01_A01.png",
+      "sha256": "b84f18527f75393e5462275bec537c869fd9f332b73ce82891848cfb0ddaac1d",
+      "representant": "E10"
+    },
+    {
+      "id": "E03",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_28-2.png",
+      "portrait": 5,
+      "box": [
+        116,
+        355,
+        246,
+        394
+      ],
+      "description": "Arcade anguleuse",
+      "file": "E03_A05.png",
+      "sha256": "11f4ca444eb8ec3759ee81da2a4ec1e25e858d0cf177c1e0c0259e4b78ab39c8",
+      "representant": "E02"
+    },
+    {
+      "id": "E04",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_28-2.png",
+      "portrait": 6,
+      "box": [
+        478,
+        355,
+        608,
+        394
+      ],
+      "description": "Ouverts, cernes légers",
+      "file": "E04_A06.png",
+      "sha256": "2dcb7c4b60ecc6d19240ce6f2b711057b31080f2794fa158a6affbdd9411650b",
+      "representant": "E10"
+    },
+    {
+      "id": "E06",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_28-2.png",
+      "portrait": 13,
+      "box": [
+        116,
+        898,
+        246,
+        937
+      ],
+      "description": "Étroit, horizontal",
+      "file": "E06_A13.png",
+      "sha256": "bd44799323208786a6810a4a1bc576ea20edf3ce15294f8134254be6263f97b1",
+      "representant": "E05"
+    },
+    {
+      "id": "E08",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_27-1.png",
+      "portrait": 7,
+      "box": [
+        840,
+        355,
+        970,
+        394
+      ],
+      "description": "Ronds, paupière basse",
+      "file": "E08_B07.png",
+      "sha256": "a1fb44f9a0c1217e29d3985af401778ddb842842eeef255fffd1b8e4b16d2e9d",
+      "representant": "E07"
+    },
+    {
+      "id": "E11",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_29-4.png",
+      "portrait": 8,
+      "box": [
+        1202,
+        355,
+        1332,
+        394
+      ],
+      "description": "Tombants, lourds",
+      "file": "E11_C08.png",
+      "sha256": "3ed0fc89ebb377a9f3861fd661d3e65035e394e7fac60b1ffcfa0b112ad1090d",
+      "representant": "E05"
+    },
+    {
+      "id": "E12",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_29-3.png",
+      "portrait": 5,
+      "box": [
+        116,
+        355,
+        246,
+        394
+      ],
+      "description": "Relâchés, regard doux",
+      "file": "E12_D05.png",
+      "sha256": "8b89ab5cfbe176d9077a2ed4b287e05c92b8a1c005fd9e7c9d10f4e415ba6283",
+      "representant": "E05"
+    },
+    {
+      "id": "N03",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_28-2.png",
+      "portrait": 3,
+      "box": [
+        870,
+        97,
+        941,
+        147
+      ],
+      "description": "Très large, aplati",
+      "file": "N03_A03.png",
+      "sha256": "db9367a40dcf6121566ffbe2af6c7fc9c299eef6c5673e0f719cf323d7d4af83",
+      "representant": "N11"
+    },
+    {
+      "id": "N06",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_28-2.png",
+      "portrait": 10,
+      "box": [
+        508,
+        640,
+        579,
+        690
+      ],
+      "description": "Large, horizontal",
+      "file": "N06_A10.png",
+      "sha256": "70da218befab1b7b5a22f38d0e8c9ba811f0283b2a9beebc39cf311abd2ffee6",
+      "representant": "N11"
+    },
+    {
+      "id": "N07",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_28-2.png",
+      "portrait": 11,
+      "box": [
+        870,
+        640,
+        941,
+        690
+      ],
+      "description": "Droit, étroit",
+      "file": "N07_A11.png",
+      "sha256": "dd60c00b789d33dcd6ada1083eb0a29ec85fc3a4329fd047bd8ada02aacc3528",
+      "representant": "N02"
+    },
+    {
+      "id": "N08",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_27-1.png",
+      "portrait": 5,
+      "box": [
+        146,
+        368,
+        217,
+        419
+      ],
+      "description": "Crochu, massif",
+      "file": "N08_B05.png",
+      "sha256": "342ddc09042198c24f0548b55854503d310aed3f7a254b2a797198a60a014cc6",
+      "representant": "N05"
+    },
+    {
+      "id": "N09",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_27-1.png",
+      "portrait": 9,
+      "box": [
+        146,
+        640,
+        217,
+        690
+      ],
+      "description": "Anguleux, long",
+      "file": "N09_B09.png",
+      "sha256": "30d072cc11398635b70869acfb6740eddaf62057adfe1d5a9a7613b3528564cf",
+      "representant": "N05"
+    },
+    {
+      "id": "N10",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_27-1.png",
+      "portrait": 12,
+      "box": [
+        1232,
+        640,
+        1303,
+        690
+      ],
+      "description": "Petit, arrondi",
+      "file": "N10_B12.png",
+      "sha256": "1ee54a3b4428f2e82d86af1fd1da29a129e5845c1d3bfa67a75977284bb2933e",
+      "representant": "N04"
+    },
+    {
+      "id": "N13",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_29-4.png",
+      "portrait": 7,
+      "box": [
+        870,
+        368,
+        941,
+        419
+      ],
+      "description": "Asymétrique, arête",
+      "file": "N13_C07.png",
+      "sha256": "40ff005af0c320e75502266cf03adc4c9ea9d2cec355fd61c6b522b63f8e5f30",
+      "representant": "N02"
+    },
+    {
+      "id": "N14",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_29-3.png",
+      "portrait": 3,
+      "box": [
+        870,
+        97,
+        941,
+        147
+      ],
+      "description": "Aquilin, pointe large",
+      "file": "N14_D03.png",
+      "sha256": "0ab701ccc911f5c529589ba239d0687e70c2a6378db5d58b62dbd962b2192be5",
+      "representant": "N12"
+    },
+    {
+      "id": "N15",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_29-3.png",
+      "portrait": 6,
+      "box": [
+        508,
+        368,
+        579,
+        419
+      ],
+      "description": "Épaté, ailes larges",
+      "file": "N15_D06.png",
+      "sha256": "79375c5a207a4e180919a3af2b6bc464f2f2bd8ad96fd1e69d6d50d126f97a9f",
+      "representant": "N05"
+    },
+    {
+      "id": "B03",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_28-2.png",
+      "portrait": 5,
+      "box": [
+        136,
+        412,
+        227,
+        456
+      ],
+      "description": "Lèvres moyennes, dessin net",
+      "file": "B03_A05.png",
+      "sha256": "9fe1818e764574418310c9fd9125aef79318169c2675a028d48a4496646ef93d",
+      "representant": "B06"
+    },
+    {
+      "id": "B04",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_28-2.png",
+      "portrait": 7,
+      "box": [
+        860,
+        412,
+        951,
+        456
+      ],
+      "description": "Fines, larges",
+      "file": "B04_A07.png",
+      "sha256": "34886ee93f183f67962020472cc3c4f9718ebdf75019940fde22029a48019a7e",
+      "representant": "B01"
+    },
+    {
+      "id": "B05",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_28-2.png",
+      "portrait": 9,
+      "box": [
+        136,
+        684,
+        227,
+        727
+      ],
+      "description": "Rectiligne, inférieure légère",
+      "file": "B05_A09.png",
+      "sha256": "8d7b7a161371e4c738cfa5ed4ce4b1cd09c45a9cd3fc0cd8971167bfe8bfc549",
+      "representant": "B08"
+    },
+    {
+      "id": "B07",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_27-1.png",
+      "portrait": 2,
+      "box": [
+        498,
+        141,
+        589,
+        184
+      ],
+      "description": "Moyennes, arc discret",
+      "file": "B07_B02.png",
+      "sha256": "b9f9bd84f21853062aa8a0c3e4a36a2c401211922dfafec49278fa7e63075dd3",
+      "representant": "B01"
+    },
+    {
+      "id": "B09",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_27-1.png",
+      "portrait": 12,
+      "box": [
+        1222,
+        684,
+        1313,
+        727
+      ],
+      "description": "Pleine, étroite",
+      "file": "B09_B12.png",
+      "sha256": "1606f9288ab8e274f4c66dae4ab51d5e8d14c6877a298d62166a65a533e48d4d",
+      "representant": "B11"
+    },
+    {
+      "id": "B12",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_29-3.png",
+      "portrait": 10,
+      "box": [
+        498,
+        684,
+        589,
+        727
+      ],
+      "description": "Arrondie, lèvre inférieure pleine",
+      "file": "B12_D10.png",
+      "sha256": "bfc2d5e09f1c58f5f21134ec47ae03b287dbbab2e14ab7e0440a99d47912ca4a",
+      "representant": "B02"
+    },
+    {
+      "id": "S04",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_28-2.png",
+      "portrait": 6,
+      "box": [
+        476,
+        336,
+        610,
+        373
+      ],
+      "description": "Arrondis, doux",
+      "file": "S04_A06.png",
+      "sha256": "29fcb596c8262bb2648cb39520fd1e8f473197c6df742f1a310a214f5893433f",
+      "representant": "S01"
+    },
+    {
+      "id": "S05",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_28-2.png",
+      "portrait": 7,
+      "box": [
+        838,
+        336,
+        972,
+        373
+      ],
+      "description": "Broussailleux, obliques",
+      "file": "S05_A07.png",
+      "sha256": "54ef227844669a7ae601500d82a782aec900c04ca9e561b2fa4f6e6a48862769",
+      "representant": "S07"
+    },
+    {
+      "id": "S08",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_29-4.png",
+      "portrait": 5,
+      "box": [
+        114,
+        336,
+        248,
+        373
+      ],
+      "description": "Épais, pointes externes",
+      "file": "S08_C05.png",
+      "sha256": "64c1caebdfd7d85d930230ea0ebd21a54d0f84f3264ec56d0095c81c3239d4d2",
+      "representant": "S07"
+    },
+    {
+      "id": "S10",
+      "source": "Image ChatGPT 5 déc. 2026, 22_17_29-3.png",
+      "portrait": 11,
+      "box": [
+        838,
+        608,
+        972,
+        645
+      ],
+      "description": "Massifs, convergents",
+      "file": "S10_D11.png",
+      "sha256": "5bbb793dca9cfd52ff8f212a760ac13fb82cdccb3ef55656c4cd6b079804d003",
+      "representant": "S07"
+    }
+  ],
+  "verification": "SHA-256 et égalité pixel par pixel avec les recadrages originaux pour les 23 retenus"
+}
