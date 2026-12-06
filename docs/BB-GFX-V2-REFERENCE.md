@@ -14,6 +14,37 @@ Les 46 règles BB-GFX du [protocole de production](../_bmad-output/planning-arti
 - Catalogue graphique historique préservé lors de BB-CLEAN. La validation artistique individuelle et la compatibilité des combinaisons restent indépendantes.
 - La CI permanente sur main contrôle le catalogue protégé, la provenance compacte (80 contenus actifs et 25 preuves d'appartenance historique), les liens, les deux moteurs, la restauration ciblée et l'intégrité de reprise. La restauration des 25 ressources historiques et la couverture intégrale de l'ancien backup ne sont plus certifiées en CI ; la disponibilité d'une archive externe reste inconnue. La publication nominale avec écriture est déclenchée par commande autorisée sur main ou manuellement.
 
+## Référencement commun et Portrait Lab — quatre espèces masculines (6 décembre 2026)
+
+Le socle opérationnel du spike est désormais commun aux Humains, Orcs, Elfes et Nains. Les moteurs natifs et les ressources originales sont conservés. Le [registre des catégories](../scripts/portraits/v2/registry.json) et les 46 règles BB-GFX restent inchangés. L'[index des espèces](../scripts/portraits/v2/catalogues/species-index.json) référence les sources, les adaptateurs, les routes et les catégories ; la [façade species_catalog](../scripts/portraits/v2/species_catalog.py) expose les options et palettes dans un format commun. Les identifiants sont qualifiés par espèce/genre/slot/identifiant, par exemple `orc/male/tusks/T06`. L'absence de composant est représentée par NONE dans le format commun ; nativeId conserve la valeur attendue par le moteur. Aucun asset n'est dupliqué. Les statuts artistiques non renseignés dans la façade ne constituent ni un rejet ni une nouvelle validation.
+
+| Espèce | Sources natives et particularités | Carnations | Palettes disponibles dans Portrait Lab |
+|---|---|---|---|
+| Humain | [Découverte](../scripts/portraits/v2/lab_catalog.py), [inventaire contextuel](../scripts/portraits/v2/lab_context_inventory.json) : yeux, sourcils, nez, bouches, cheveux, tatouages, pilosité, cicatrices ; versions et filtre artistique documentés | Originale | Cheveux, sourcils et pilosité : 12 palettes |
+| Orc | [Catalogue facial](../scripts/portraits/v2/catalogues/orc-male-face-v1.json) : 6 yeux, 6 nez, 6 bouches, 6 défenses facultatives | Originale | Aucune palette Orc exposée |
+| Elfe | [Catalogue facial](../scripts/portraits/v2/catalogues/elf-male-face-v1.json) et [profil cutané](../scripts/portraits/v2/catalogues/elf-male-skin-v1.json) : 67 calques, cheveux facultatifs, 179 adaptations anatomiques | C00–C05 | 8 iris ; 12 palettes cheveux/sourcils |
+| Nain | [Catalogue facial](../scripts/portraits/v2/catalogues/dwarf-male-face-v1.json) : 5 yeux, 6 nez, 6 bouches, 6 sourcils, 12 coiffures, 11 pilosités (46 calques) ; adaptations anatomiques et chromatiques | C00–C05 | 8 iris ; 12 palettes cheveux/sourcils/barbe |
+
+L'[interface unique](../tools/portrait-lab/unified.html) est desservie aux quatre adresses historiques : / (Humain), /orc, /elf et /dwarf. Elle propose un sélecteur d'espèce, assemblage manuel, génération de 1 à 50 configurations distinctes, retour de la galerie vers l'assemblage et export PNG 512 × 512. Les contrôles sont déterminés par les capacités exposées par `/api/species` (filtrable par `?species=orc`, par exemple). Les routes natives de catalogue, rendu et génération sont maintenues. Les anciennes pages HTML sont conservées mais ne sont plus desservies. Les Orcs, Elfes et Nains lisent les ressources du HEAD Git ; l'Humain conserve sa découverte du dossier de travail et les validations liées aux ressources.
+
+Depuis un clone à jour, avec les dépendances ci-dessus :
+
+```bash
+git pull origin main
+python -m scripts.portraits.v2.portrait_lab --open
+```
+
+Serveur local : http://127.0.0.1:3017/. Aucun accès externe ni publication d'images par Portrait Lab. Pour ajouter une espèce, fournir un catalogue et un adaptateur natifs puis les référencer dans l'index, avec les catégories et contrôles applicables. Ne pas réécrire les moteurs existants pour uniformiser leur format interne.
+
+| Livraison | Preuve |
+|---|---|
+| NAIN-07 — catalogue, moteur et Portrait Lab | [PR 13](https://github.com/JeanLamora75/BB/pull/13), [CI 47658027505](https://github.com/JeanLamora75/BB/actions/runs/47658027505) |
+| Orc — moteur et T01–T06 | [PR 14](https://github.com/JeanLamora75/BB/pull/14), [CI 47659775096](https://github.com/JeanLamora75/BB/actions/runs/47659775096) |
+| Index commun des espèces | [PR 15](https://github.com/JeanLamora75/BB/pull/15), [CI 47660242355](https://github.com/JeanLamora75/BB/actions/runs/47660242355) |
+| Portrait Lab unifié | [PR 16](https://github.com/JeanLamora75/BB/pull/16), [CI 47660617100](https://github.com/JeanLamora75/BB/actions/runs/47660617100) : 4 routes HTTP, 4 rendus manuels et 8 aléatoires Pillow, syntaxe JS |
+
+Ces tests sont fonctionnels et représentatifs, pas une certification exhaustive. Aucun test interactif dans un navigateur n'a été exécuté à cette date. Les validations artistiques acquises sont préservées ; le statut des variantes Orc T02–T06 reste à confirmer et le statut technique des catalogues candidats n'est pas promu. Aucune modification de Jira. Pour le spike, privilégier les tests ciblés lors d'une intégration ; pour une nouvelle production artistique, appliquer le protocole normatif des 46 règles et les validations requises.
+
 ## Environnement et contrôles
 Depuis la racine d'un clone de main, utiliser Python 3.12 (version CI), Git et un environnement virtuel. Aucun uv.
 
@@ -23,13 +54,13 @@ python -m venv .venv
 source .venv/bin/activate
 # Windows PowerShell, à la place de source :
 # .\.venv\Scripts\Activate.ps1
-python -m pip install -r scripts/portraits/v2/requirements-contracts.txt
+python -m pip install -r scripts/portraits/v2/requirements-contracts.txt numpy
 python -m pip check
 python -m unittest discover -s scripts/portraits -p 'test_*.py' -v
 python -m unittest discover -s scripts/portraits/v2/tests -v
 ```
 
-Dépendances verrouillées : Pillow 11.3.0 et jsonschema 4.25.1. Les commandes ci-dessus reprennent la recette CI ; elles ne sont pas déclarées réexécutées lors de la publication documentaire.
+Dépendances verrouillées du contrat : Pillow 11.3.0 et jsonschema 4.25.1. NumPy est également nécessaire au moteur Nains ; il est installé séparément dans les CI de ce spike. Les commandes ci-dessus reprennent la recette CI ; elles ne sont pas déclarées réexécutées lors de la publication documentaire.
 
 ## Aiguillage et exécution depuis ChatGPT
 Lire ce document avant tout ancien protocole technique. Le workflow nominal [CLEAN-06 publication](../.github/workflows/bb-clean-06-publication.yml) accepte une commande JSON sur main ou un déclenchement manuel ; fournir `source_commit`, `manifest`, `catalogue` en mode manuel et obtenir l'autorisation d'écriture des preuves. La qualification CLEAN-06 ne constitue pas un déclencheur de production libre. Ne jamais transférer de PNG en Base64 dans le contexte ; utiliser le ZIP d'artefact et un environnement Python. Si l'interface ne permet pas de lancer le workflow ou de matérialiser son artefact, arrêter et signaler précisément le blocage. Voir [test de reprise tatouage](BB-GFX-V2-TATTOO-REPRISE.md).
@@ -67,16 +98,15 @@ Depuis ChatGPT, ne pas tenter une connexion réseau GitHub dans Python. Après a
 Une seule commande à la fois : vérifier la fin du run nominal précédent avant tout nouveau dépôt. GitHub Actions sérialise les productions mais peut annuler une exécution en attente si une troisième commande arrive ; inspecter les runs annulés. Les deux commits de preuve et de reprise sont publiés ensemble en une seule mise à jour distante, sans force-push. En cas d'échec, vérifier l'état distant avant toute relance.
 
 
-## Orc Male — lot de référence artistique (4 décembre 2026)
+## Orc Male — référentiel opérationnel (actualisé le 6 décembre 2026)
 
-Le [catalogue Orc Male V1](../scripts/portraits/v2/catalogues/orc-male-face-v1.json) de BB-GFX V2 référence les 19 assets présents sur main : E01–E06 (yeux), N01–N06 (nez), B01–B06 (bouches), T01 (paire de défenses). Le porteur du projet a confirmé définitivement leur validation artistique individuelle et celle des assemblages présentés par Sally. Ne pas redemander cette validation pour des rendus inchangés.
+Le [catalogue Orc Male](../scripts/portraits/v2/catalogues/orc-male-face-v1.json) référence 24 composants sur main : E01–E06 (yeux), N01–N06 (nez), B01–B06 (bouches), T01–T06 (défenses). Les 19 composants initiaux, dont T01, ont été validés artistiquement par le porteur du projet ; ne pas redemander cette validation pour des rendus inchangés. T02–T06 sont disponibles en exploration, sans validation artistique confirmée dans cette reprise. Le catalogue conserve son statut technique candidate.
 
-Le statut technique candidate du catalogue reste distinct de l'approbation artistique. Les 18 manifestes existants permettent la production exploratoire officielle V2. Les contrôles de la branche de qualification ont établi 432 rendus identiques après adaptation, 216 assemblages T01 via la primitive officielle compose_ornaments et 283 tests V2 réussis ([CI 47378122860](https://github.com/JeanLamora75/BB/actions/runs/47378122860)). Ces résultats ne signifient pas que les adaptations de la branche sont déjà intégrées au moteur sur main.
+Les douze masques essentiels et d'ouverture des bouches sont référencés. La réserve historique d'opacité stricte de B05 pour une future pilosité n'est pas levée par cette intégration. Les oreilles restent celles du gabarit original ; aucune nouvelle production d'oreilles, de sourcils ou de pilosité n'est requise pour le périmètre actuel du spike.
 
-Ordre de composition des ressources Orc Male actuellement qualifiées en exploration : E,N,B ; pour N03+B01, E,B,N ; pour E05, N,E,B (prioritaire sur N03+B01) ; T01 facultatif en dernier. Ne pas changer les PNG ni le gabarit pour obtenir ces assemblages. Le manifeste officiel T01 et l'intégration catalogue des masques essentiels et d'ouverture restent à finaliser ; la bouche B05 ne satisfait pas encore le contrat strict d'opacité pour la future pilosité. Ne pas annoncer une homologation normative complète, ni transformer le statut candidate en approved sans résoudre les réserves applicables. Les 46 règles restent inchangées.
+L'[adaptateur Orc V2](../scripts/portraits/v2/orc_male.py) est publié par [PR 14](https://github.com/JeanLamora75/BB/pull/14), commit `d98db1932bb0b8d42f66fa5c19f7e5a0cccf586c`. Ordre : E,N,B ; pour N03+B01, E,B,N ; pour E05, N,E,B (prioritaire). Défenses facultatives en dernier, sans modification ni déplacement des PNG. La primitive compose_ornaments est utilisée lorsque le support contient un ancrage déclaré ; sinon, superposition V2 exploratoire du calque prépositionné avec contrôle du support, sans inventer d'ancrage. Ce repli n'est pas une qualification normative des ancrages.
 
-Prochaine production artistique : oreilles Orc Male, avec Sally, sur le gabarit original et les 19 assets artistiquement validés. Un seul nouveau composant à la fois, véritables assemblages Pillow, validation artistique avant poursuite. Les futures compatibilités de pilosité et de sourcils restent distinctes du lot actuel. Aucune modification humaine ou Jira.
-
+Qualification historique : 432 rendus identiques après adaptation, 216 assemblages T01 via compose_ornaments et 283 tests V2 ([CI 47378122860](https://github.com/JeanLamora75/BB/actions/runs/47378122860)). Intégration actuelle : 24 compositions Pillow réussies, comprenant les six défenses dans les trois ordres anatomiques, témoins sans défenses et génération aléatoire ; syntaxe JavaScript vérifiée ([CI 47659775096](https://github.com/JeanLamora75/BB/actions/runs/47659775096)). Portrait Lab expose le catalogue, le rendu et la génération aléatoire sous /api/orc/. Carnation originale uniquement ; aucune palette chromatique Orc n'est exposée. Ne pas confondre intégration exploratoire et homologation normative.
 
 ## Elf Male — référentiel opérationnel (5 décembre 2026)
 
@@ -123,7 +153,7 @@ Publié par [PR 12](https://github.com/JeanLamora75/BB/pull/12), commit `f0e76bb
 python -m scripts.portraits.v2.portrait_lab --open
 ```
 
-Interface humaine à http://127.0.0.1:3017/ et interface elfique à http://127.0.0.1:3017/elf ; serveur local uniquement. Assemblage manuel, génération de 1 à 50 sélections distinctes, carnation fixe ou variable, palettes indépendantes ou synchronisées pour cheveux/sourcils, export PNG 512 × 512. Les routes /api/elf/ utilisent le moteur officiel et les ressources au HEAD Git du clone, pas les modifications d'assets non commitées. L'interface humaine reste indépendante. Le contrôle interactif dans un navigateur n'a pas été effectué lors de cette qualification.
+Interface humaine à http://127.0.0.1:3017/ et interface elfique à http://127.0.0.1:3017/elf ; serveur local uniquement. Assemblage manuel, génération de 1 à 50 sélections distinctes, carnation fixe ou variable, palettes indépendantes ou synchronisées pour cheveux/sourcils, export PNG 512 × 512. Les routes /api/elf/ utilisent le moteur officiel et les ressources au HEAD Git du clone, pas les modifications d'assets non commitées. Depuis le 6 décembre, cette route dessert l'interface commune aux quatre espèces (voir ci-dessous). Le contrôle interactif dans un navigateur n'a pas été effectué lors de cette qualification.
 
 ### Qualification et validations acquises
 
