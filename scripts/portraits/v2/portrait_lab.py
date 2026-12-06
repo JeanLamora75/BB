@@ -155,6 +155,20 @@ def handler(entries=None):
                         self.send_bytes(200, "image/png", output.getvalue())
                     else:
                         self.json({"error": "Route elfique inconnue"}, 404)
+                elif url.path == "/dwarf" and not params:
+                    self.send_bytes(200, "text/html; charset=utf-8", (UI.parent / "dwarf.html").read_bytes())
+                elif url.path.startswith("/api/dwarf/"):
+                    from . import lab_dwarf
+                    if url.path == "/api/dwarf/catalog" and not params:
+                        self.json(lab_dwarf.catalog(ROOT))
+                    elif url.path == "/api/dwarf/random":
+                        self.json(lab_dwarf.random_rows(ROOT, params))
+                    elif url.path == "/api/dwarf/render":
+                        output = io.BytesIO()
+                        lab_dwarf.render_selection(ROOT, params).save(output, format="PNG")
+                        self.send_bytes(200, "image/png", output.getvalue())
+                    else:
+                        self.json({"error": "Route nain inconnue"}, 404)
                 elif url.path == "/" and not params:
                     self.send_bytes(200, "text/html; charset=utf-8", UI.read_bytes())
                 elif url.path == "/api/catalog" and not params:
