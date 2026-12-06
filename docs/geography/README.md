@@ -4,7 +4,7 @@ Source unique : carte Warhammer fournie par BB, fichier SHDMotWOW (1).pdf, page 
 
 ## Registre
 `localities.csv` (UTF-8) : une entrée par localité ou site nommé ; continent, pays/région, subdivision, nom original, type, secteur source et statut.
-- 1 038 entrées provisoires : 984 avant le septième complément et 54 ajouts. Les entrées antérieures ne sont pas toutes revérifiées.
+- 1 046 entrées provisoires : 1 038 avant le huitième complément et 8 ajouts. Les entrées antérieures ne sont pas toutes revérifiées.
 - Les types non établis restent à préciser ; les types déduits des mots du nom et les rattachements géographiques restent indicatifs.
 - Les motifs de secteur (*), plutôt que des fichiers précis, signalent les références approximatives à affiner.
 - Les sites tribaux, souterrains et ruines sont distingués des localités bâties. Ne pas traiter chaque entrée comme une ville.
@@ -37,3 +37,6 @@ Six nouveaux extraits natifs de 2200 × 1700 pixels sont livrés dans `BB-geogra
 
 ## Complément 07
 54 ajouts (Empire 48, montagnes 2, Pays Perdu 1, Principautés Frontalières 3). Relecture de 239 lignes dans huit extraits existants : secteurs centraux et orientaux de l'Empire, Bretonnie, Estalie et Tilée. Trois graphies proposées à partir des inscriptions (Gerdouen, Sternieste, Julbach) restent à revérifier. Le type générique « Localité (type à préciser) » passe de 452 à 235 lignes ; cela ne signifie pas que les 803 autres types sont définitivement validés. Les rattachements provinciaux restent indicatifs, en particulier à la frontière Empire/Kislev. Aucune nouvelle découpe ; transfert des 101 JPEG antérieurs non vérifié. Total : 1 038 entrées provisoires. Poursuivre la relecture des secteurs non contrôlés et la qualification des types.
+
+## Complément 08
+8 ajouts (Empire 2, Estalie 1, Kislev 1, Bretonnie 2, Norsca 2). Relecture des 235 entrées qui portaient le type générique « Localité (type à préciser) » : 233 qualifications par symbole visible, 2 graphies proposées avec qualification (Eicheschatten et Svatinevo). Parmi les 233 qualifications, Zurin remplace Zurrin. Deux implantations distinctes de Bernloch sont conservées sur l'extrait empire_13600_8800.jpg, à l'ouest en Averland et à l'est près du Black Fire Pass. Le total est de 1 046 entrées, dont 821 classées « Localité bâtie » : ce libellé décrit le symbole, non un rang de ville ou village. Le type générique initial est éliminé, mais cinq autres types contiennent encore une réserve explicite (à préciser/indicatif). Huit entrées conservent le statut « relevé antérieur à contrôler » ; d'autres graphies, rattachements et références demeurent provisoires. Réutilisation des extraits existants, sans nouveau ZIP. Transfert des 101 JPEG préparés non vérifié. Exhaustivité non démontrée.
