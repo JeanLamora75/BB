@@ -53,6 +53,7 @@ def catalog(root, species=None):
                 absent = value in ("", "NONE")
                 options.append({"id":"NONE" if absent else value,
                                 "nativeId":value,
+                                "preferred":value in slot.get("preferred",[]),
                                 "ref":None if absent else f'{spec["speciesId"]}/{spec["gender"]}/{key}/{value}',
                                 "artisticStatus":("not-applicable" if absent else
                                     "validated" if value in slot.get("validated",[]) else
@@ -61,5 +62,11 @@ def catalog(root, species=None):
                           "options":options,"optional":any(o["ref"] is None for o in options)})
         result.append({**spec,"status":native["status"],"slots":slots,
                        "palettes":{k:native.get(k,[]) for k in ("skins","hair","iris")},
-                       "capabilities":{"manual":True,"random":True,"png":True}})
+                       "capabilities":{"manual":True,"random":True,"png":True},
+                       "controls":{"validatedFilter":spec["speciesId"]=="human",
+                                   "contextRandom":spec["speciesId"]=="human",
+                                   "skin":bool(native.get("skins")),
+                                   "iris":bool(native.get("iris")),
+                                   "hair":bool(native.get("hair")),
+                                   "beard":bool(native.get("hair")) and any(s["key"] in ("facial-hair","pilosity") for s in slots)}})
     return {"schemaVersion":2,"indexVersion":index["indexVersion"],"species":result}
