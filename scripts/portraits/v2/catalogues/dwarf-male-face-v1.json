@@ -1,0 +1,781 @@
+{
+  "schemaVersion": 2,
+  "catalogueType": "dwarf-male-full-face-candidate",
+  "status": "candidate",
+  "speciesId": "dwarf",
+  "gender": "male",
+  "base": {
+    "path": "assets/portraits/species/dwarf/male/base/dwarf-male-base-512-v1.png",
+    "sha256": "64dccbb8f2d8300f9cbcc23b9185fcd178f15569c024eb525016670e26b7bcb6",
+    "skinMask": "assets/portraits/species/dwarf/male-skin-v1/skin-mask.png"
+  },
+  "components": {
+    "eyes": {
+      "E07": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/eyes/E07-layer.png",
+          "sha256": "37b9df1275198eb0c9beea525c397b3c561fa58b02baa97d5b9ab3bd8569409d"
+        },
+        "masks": {
+          "iris": "assets/portraits/species/dwarf/male/masks/eyes/E07-iris-candidate.png",
+          "skin": "assets/portraits/species/dwarf/male-skin-v1/E07-skin-mask.png"
+        }
+      },
+      "E05": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/eyes/E05-layer.png",
+          "sha256": "c90a177af9c79a3f3c253e58cc903087b5328d42b8c1fa013bff6c3c502532ed"
+        },
+        "masks": {
+          "iris": "assets/portraits/species/dwarf/male/masks/eyes/E05-iris-candidate.png",
+          "skin": "assets/portraits/species/dwarf/male-skin-v1/E05-skin-mask.png"
+        }
+      },
+      "E09": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/eyes/E09-layer.png",
+          "sha256": "de9b88a845e5fb4d1fbbdfcbdd4b2b48c88511c216b3863c0cf3f3715f396a68"
+        },
+        "masks": {
+          "iris": "assets/portraits/species/dwarf/male/masks/eyes/E09-iris-candidate.png",
+          "skin": "assets/portraits/species/dwarf/male-skin-v1/E09-skin-mask.png"
+        }
+      },
+      "E10": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/eyes/E10-layer.png",
+          "sha256": "13f230d069bb90cddf85d8941f1b8ab0404db6a6ae8f20e08acc7b1471d4c8fd"
+        },
+        "masks": {
+          "iris": "assets/portraits/species/dwarf/male/masks/eyes/E10-iris-candidate.png",
+          "skin": "assets/portraits/species/dwarf/male-skin-v1/E10-skin-mask.png"
+        }
+      },
+      "E02": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/eyes/E02-layer.png",
+          "sha256": "f2397924987f735783d92307cf6d1f1e147cb702bb56b48509f45a111d6250af"
+        },
+        "masks": {
+          "iris": "assets/portraits/species/dwarf/male/masks/eyes/E02-iris-candidate.png",
+          "skin": "assets/portraits/species/dwarf/male-skin-v1/E02-skin-mask.png"
+        }
+      }
+    },
+    "noses": {
+      "N05": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/noses/N05-layer.png",
+          "sha256": "a18a53d29f9618bcf8d988b0f6070e4c3ac5fd29462f6b33848d4af40e8803b1"
+        },
+        "masks": {
+          "skin": "assets/portraits/species/dwarf/male-skin-v1/N05-skin-mask.png"
+        }
+      },
+      "N01": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/noses/N01-layer.png",
+          "sha256": "fefbfc823235369381f726250d1b60296edd451718c7e0cc3f5c4be639acc500"
+        },
+        "masks": {
+          "skin": "assets/portraits/species/dwarf/male-skin-v1/N01-skin-mask.png"
+        }
+      },
+      "N04": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/noses/N04-layer.png",
+          "sha256": "91d63348f49388e8b418b03ad17a3e6000582f11f60c2db35bd2e50bf7d1fa01"
+        },
+        "masks": {
+          "skin": "assets/portraits/species/dwarf/male-skin-v1/N04-skin-mask.png"
+        }
+      },
+      "N12": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/noses/N12-layer.png",
+          "sha256": "407f112402e7e354d67a93140e47845d43607b0d3965c3c26609e6513bbdd360"
+        },
+        "masks": {
+          "skin": "assets/portraits/species/dwarf/male-skin-v1/N12-skin-mask.png"
+        }
+      },
+      "N11": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/noses/N11-layer.png",
+          "sha256": "5e1b244e595e7bf3c60231ec597f41a78cc9b1aee4624e5794039b321058e552"
+        },
+        "masks": {
+          "skin": "assets/portraits/species/dwarf/male-skin-v1/N11-skin-mask.png"
+        }
+      },
+      "N02": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/noses/N02-layer.png",
+          "sha256": "966183e919184adc79378b06e53320e9ba59305634a2cd07293aff15dd36e7a6"
+        },
+        "masks": {
+          "skin": "assets/portraits/species/dwarf/male-skin-v1/N02-skin-mask.png"
+        }
+      }
+    },
+    "mouths": {
+      "B01": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/mouths/B01-layer.png",
+          "sha256": "945fccbdb8c453d88b8012411236d0ba572909ea72c6d2b6c75f53e23f312843"
+        },
+        "masks": {
+          "skin": "assets/portraits/species/dwarf/male-skin-v1/B01-skin-mask.png",
+          "lip": "assets/portraits/species/dwarf/male-skin-v1/B01-lip-mask.png",
+          "essential": "assets/portraits/species/dwarf/male/masks/mouths/B01-essential-nain02h.png"
+        }
+      },
+      "B08": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/mouths/B08-layer.png",
+          "sha256": "57a4ffbce45ff4232477893bd06634177cc695d1606a9ecefbf5ac36692a148b"
+        },
+        "masks": {
+          "skin": "assets/portraits/species/dwarf/male-skin-v1/B08-skin-mask.png",
+          "lip": "assets/portraits/species/dwarf/male-skin-v1/B08-lip-mask.png",
+          "essential": "assets/portraits/species/dwarf/male/masks/mouths/B08-essential-nain02h.png"
+        }
+      },
+      "B02": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/mouths/B02-layer.png",
+          "sha256": "2a7608dbaf5b8c3be680727fcf09b34b3d6121218664ecea2b085eaf80fb31cf"
+        },
+        "masks": {
+          "skin": "assets/portraits/species/dwarf/male-skin-v1/B02-skin-mask.png",
+          "lip": "assets/portraits/species/dwarf/male-skin-v1/B02-lip-mask.png",
+          "essential": "assets/portraits/species/dwarf/male/masks/mouths/B02-essential-nain02h.png"
+        }
+      },
+      "B11": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/mouths/B11-layer.png",
+          "sha256": "0679d53594ff0bbaae4e20508eb41a6eed37405423d40c3e83f41572f1e68e09"
+        },
+        "masks": {
+          "skin": "assets/portraits/species/dwarf/male-skin-v1/B11-skin-mask.png",
+          "lip": "assets/portraits/species/dwarf/male-skin-v1/B11-lip-mask.png",
+          "essential": "assets/portraits/species/dwarf/male/masks/mouths/B11-essential-nain02h.png"
+        }
+      },
+      "B10": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/mouths/B10-layer.png",
+          "sha256": "f0f5d8b49a6dd9e1825ba3ff1f775942f90ed35bb8a6256692bf430182578d9e"
+        },
+        "masks": {
+          "skin": "assets/portraits/species/dwarf/male-skin-v1/B10-skin-mask.png",
+          "lip": "assets/portraits/species/dwarf/male-skin-v1/B10-lip-mask.png",
+          "essential": "assets/portraits/species/dwarf/male/masks/mouths/B10-essential-nain02h.png"
+        }
+      },
+      "B06": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/mouths/B06-layer.png",
+          "sha256": "e6f2e46f114fbd89155c9993be2825123ca47c76eb1d4c8c5f113053c547b8f0"
+        },
+        "masks": {
+          "skin": "assets/portraits/species/dwarf/male-skin-v1/B06-skin-mask.png",
+          "lip": "assets/portraits/species/dwarf/male-skin-v1/B06-lip-mask.png",
+          "essential": "assets/portraits/species/dwarf/male/masks/mouths/B06-essential-nain02h.png"
+        }
+      }
+    },
+    "eyebrows": {
+      "S01": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/eyebrows/S01-layer.png",
+          "sha256": "2b0c0425c8b6fc87915cf9980a8d399cd16aad075272f1db58b85b4c6ef024f8"
+        },
+        "masks": {
+          "recolor": "assets/portraits/species/dwarf/male/masks/eyebrows/S01-recolor-candidate.png"
+        }
+      },
+      "S09": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/eyebrows/S09-layer.png",
+          "sha256": "145ac24bddc015fbd4cbf0ec27577d6f77722c2a097e31ef40cb35ffc8a725dc"
+        },
+        "masks": {
+          "recolor": "assets/portraits/species/dwarf/male/masks/eyebrows/S09-recolor-candidate.png"
+        }
+      },
+      "S07": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/eyebrows/S07-layer.png",
+          "sha256": "32394dfe9ba5e514a09b3a5d895aecec533d4f7c2229b2a303a0273638c2c69c"
+        },
+        "masks": {
+          "recolor": "assets/portraits/species/dwarf/male/masks/eyebrows/S07-recolor-candidate.png"
+        }
+      },
+      "S03": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/eyebrows/S03-layer.png",
+          "sha256": "8c12625086d0e098fda41df8d0358d8a460a7d9b060e876d3a686ee06316ce00"
+        },
+        "masks": {
+          "recolor": "assets/portraits/species/dwarf/male/masks/eyebrows/S03-recolor-candidate.png"
+        }
+      },
+      "S06": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/eyebrows/S06-layer.png",
+          "sha256": "c5dbf53ad339223b8c1157cf733908b50ed74a11e7efe525e8731495d080e352"
+        },
+        "masks": {
+          "recolor": "assets/portraits/species/dwarf/male/masks/eyebrows/S06-recolor-candidate.png"
+        }
+      },
+      "S02": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/eyebrows/S02-layer.png",
+          "sha256": "1df9973012cd405d925c9398dde7ed8e137c188d3a8fd2813406db80633f3991"
+        },
+        "masks": {
+          "recolor": "assets/portraits/species/dwarf/male/masks/eyebrows/S02-recolor-candidate.png"
+        }
+      }
+    },
+    "hair": {
+      "H01": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/hair/H01-layer.png",
+          "sha256": "e3e3b88be22f8955d0e324936de72a6a3fbe810eaf39c96ce6b769c538b82fa8"
+        },
+        "masks": {
+          "recolor": "assets/portraits/species/dwarf/male/masks/hair/H01-recolor-candidate.png",
+          "protection": "assets/portraits/species/dwarf/male/masks/hair/H01-protection-candidate.png"
+        }
+      },
+      "H02": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/hair/H02-layer.png",
+          "sha256": "f24f13e21adde44c3d7ac15ed848da837573f6886dd99dbd4dd6a02b5141601d"
+        },
+        "masks": {
+          "recolor": "assets/portraits/species/dwarf/male/masks/hair/H02-recolor-nain06d.png",
+          "protection": "assets/portraits/species/dwarf/male/masks/hair/H02-protection-candidate.png",
+          "skin": "assets/portraits/species/dwarf/male-skin-v1/H02-residual-skin-nain06d.png"
+        }
+      },
+      "H03": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/hair/H03-layer.png",
+          "sha256": "722a5c16eaefb28691caad1016cd687277f6498f42c8c4f34adc8a73b695d9b5"
+        },
+        "masks": {
+          "recolor": "assets/portraits/species/dwarf/male/masks/hair/H03-recolor-nain06d.png",
+          "protection": "assets/portraits/species/dwarf/male/masks/hair/H03-protection-candidate.png",
+          "skin": "assets/portraits/species/dwarf/male-skin-v1/H03-residual-skin-nain06d.png"
+        }
+      },
+      "H04": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/hair/H04-layer.png",
+          "sha256": "ab759c550fee909b849774cf538535f301f2192c2fd98ae4027dd5ef410408ba"
+        },
+        "masks": {
+          "recolor": "assets/portraits/species/dwarf/male/masks/hair/H04-recolor-nain06d.png",
+          "protection": "assets/portraits/species/dwarf/male/masks/hair/H04-protection-candidate.png",
+          "skin": "assets/portraits/species/dwarf/male-skin-v1/H04-residual-skin-nain06d.png"
+        }
+      },
+      "H05": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/hair/H05-layer.png",
+          "sha256": "f6a066c19bf55d014de640c86608b7b02b15297b6e10f3303bb938e84fcb4e06"
+        },
+        "masks": {
+          "recolor": "assets/portraits/species/dwarf/male/masks/hair/H05-recolor-nain06d.png",
+          "protection": "assets/portraits/species/dwarf/male/masks/hair/H05-protection-candidate.png",
+          "skin": "assets/portraits/species/dwarf/male-skin-v1/H05-residual-skin-nain06d.png"
+        }
+      },
+      "H06": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/hair/H06-layer.png",
+          "sha256": "928661d4887e5d1ee590833be223b3ea293f1ccf17b19935c683f6685aeba4d6"
+        },
+        "masks": {
+          "recolor": "assets/portraits/species/dwarf/male/masks/hair/H06-recolor-nain06d.png",
+          "protection": "assets/portraits/species/dwarf/male/masks/hair/H06-protection-candidate.png",
+          "skin": "assets/portraits/species/dwarf/male-skin-v1/H06-residual-skin-nain06d.png"
+        }
+      },
+      "H07": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/hair/H07-layer.png",
+          "sha256": "ea31e1059689ce65a0fe581351a3566e8289cc0f4b26c122a8f3cf449994ffb5"
+        },
+        "masks": {
+          "recolor": "assets/portraits/species/dwarf/male/masks/hair/H07-recolor-candidate.png",
+          "protection": "assets/portraits/species/dwarf/male/masks/hair/H07-protection-candidate.png"
+        }
+      },
+      "H08": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/hair/H08-layer.png",
+          "sha256": "91eb57e6f212a8becf9bc797485cca185b648852c83956893b134261f81e0421"
+        },
+        "masks": {
+          "recolor": "assets/portraits/species/dwarf/male/masks/hair/H08-recolor-nain06d.png",
+          "protection": "assets/portraits/species/dwarf/male/masks/hair/H08-protection-candidate.png",
+          "skin": "assets/portraits/species/dwarf/male-skin-v1/H08-residual-skin-nain06d.png"
+        }
+      },
+      "H09": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/hair/H09-layer.png",
+          "sha256": "a93db13b5cfc70a6a7fac4d349a9775529bf5eb215c9af6c97d0079609730270"
+        },
+        "masks": {
+          "recolor": "assets/portraits/species/dwarf/male/masks/hair/H09-recolor-candidate.png",
+          "protection": "assets/portraits/species/dwarf/male/masks/hair/H09-protection-candidate.png"
+        }
+      },
+      "H10": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/hair/H10-layer.png",
+          "sha256": "ba72cd58876e052b8721457a138d9d58a6b95e11ef4d9c9efbb85f394ba074b2"
+        },
+        "masks": {
+          "recolor": "assets/portraits/species/dwarf/male/masks/hair/H10-recolor-candidate.png",
+          "protection": "assets/portraits/species/dwarf/male/masks/hair/H10-protection-candidate.png"
+        }
+      },
+      "H11": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/hair/H11-layer.png",
+          "sha256": "f6c3f29551151bd63aed2343137fc2a30133e41c07e01ac2094f9e0bd88b1d67"
+        },
+        "masks": {
+          "recolor": "assets/portraits/species/dwarf/male/masks/hair/H11-recolor-nain06d.png",
+          "protection": "assets/portraits/species/dwarf/male/masks/hair/H11-protection-candidate.png",
+          "skin": "assets/portraits/species/dwarf/male-skin-v1/H11-residual-skin-nain06d.png"
+        }
+      },
+      "H12": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/hair/H12-layer.png",
+          "sha256": "90f9317300a43774433f00c9ae3e5987a38b99fd7df42213038a334cc581086a"
+        },
+        "masks": {
+          "recolor": "assets/portraits/species/dwarf/male/masks/hair/H12-recolor-nain06d.png",
+          "protection": "assets/portraits/species/dwarf/male/masks/hair/H12-protection-candidate.png",
+          "skin": "assets/portraits/species/dwarf/male-skin-v1/H12-residual-skin-nain06d.png"
+        }
+      }
+    },
+    "facial-hair": {
+      "P01": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/facial-hair/P01-layer.png",
+          "sha256": "d0707b70a0eef5e3880daf286ed39a1983a209700a8ea77f99349d4918f1d4ff"
+        },
+        "masks": {
+          "recolor": "assets/portraits/species/dwarf/male/masks/facial-hair/P01-recolor-nain02f.png",
+          "protection": "assets/portraits/species/dwarf/male/masks/facial-hair/P01-protection-nain02f.png",
+          "metal": "assets/portraits/species/dwarf/male/masks/facial-hair/P01-metal-nain02f.png"
+        }
+      },
+      "P02": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/facial-hair/P02-layer.png",
+          "sha256": "1033eb40ca06e3e79a867e30740f47c38d0158919c2290b3529bae532e919f9a"
+        },
+        "masks": {
+          "recolor": "assets/portraits/species/dwarf/male/masks/facial-hair/P02-recolor-nain02f.png",
+          "protection": "assets/portraits/species/dwarf/male/masks/facial-hair/P02-protection-nain02f.png",
+          "metal": "assets/portraits/species/dwarf/male/masks/facial-hair/P02-metal-nain02f.png"
+        }
+      },
+      "P03": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/facial-hair/P03-layer.png",
+          "sha256": "29638bbe501116cec81fa828e2b1ee7828b0d7aebf7d0dc4e72700479d9e70b6"
+        },
+        "masks": {
+          "recolor": "assets/portraits/species/dwarf/male/masks/facial-hair/P03-recolor-nain02f.png",
+          "protection": "assets/portraits/species/dwarf/male/masks/facial-hair/P03-protection-nain02f.png",
+          "metal": "assets/portraits/species/dwarf/male/masks/facial-hair/P03-metal-nain02f.png"
+        }
+      },
+      "P04": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/facial-hair/P04-layer.png",
+          "sha256": "aca84839ad9791ce7de3ad57862269c96e465899e9d516481a2c57412cf70290"
+        },
+        "masks": {
+          "recolor": "assets/portraits/species/dwarf/male/masks/facial-hair/P04-recolor-nain02f.png",
+          "protection": "assets/portraits/species/dwarf/male/masks/facial-hair/P04-protection-nain02f.png",
+          "metal": "assets/portraits/species/dwarf/male/masks/facial-hair/P04-metal-nain02f.png"
+        }
+      },
+      "P05": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/facial-hair/P05-layer.png",
+          "sha256": "bdb4504eb6818c50b808d53a17ee39da55fc927f2c6f545ec3f91401e678ec95"
+        },
+        "masks": {
+          "recolor": "assets/portraits/species/dwarf/male/masks/facial-hair/P05-recolor-nain02f.png",
+          "protection": "assets/portraits/species/dwarf/male/masks/facial-hair/P05-protection-nain02f.png",
+          "metal": "assets/portraits/species/dwarf/male/masks/facial-hair/P05-metal-nain02f.png"
+        }
+      },
+      "P06": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/facial-hair/P06-layer.png",
+          "sha256": "1bbb8eee477cefcafbfc8aee66a884bffe594286e5b65b192aa4295bb672e659"
+        },
+        "masks": {
+          "recolor": "assets/portraits/species/dwarf/male/masks/facial-hair/P06-recolor-nain02f.png",
+          "protection": "assets/portraits/species/dwarf/male/masks/facial-hair/P06-protection-nain02f.png",
+          "metal": "assets/portraits/species/dwarf/male/masks/facial-hair/P06-metal-nain02f.png"
+        }
+      },
+      "P07": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/facial-hair/P07-layer.png",
+          "sha256": "07d85ca0d5fe89da09e2f2582100f563c2ea27a0df9601f0edb154c403bb65ed"
+        },
+        "masks": {
+          "recolor": "assets/portraits/species/dwarf/male/masks/facial-hair/P07-recolor-nain02f.png",
+          "protection": "assets/portraits/species/dwarf/male/masks/facial-hair/P07-protection-nain02f.png",
+          "metal": "assets/portraits/species/dwarf/male/masks/facial-hair/P07-metal-nain02f.png"
+        }
+      },
+      "P08": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/facial-hair/P08-layer.png",
+          "sha256": "ef62228d4dc221a5c8db2090e1f2ca1dfcec48e29aa22b94427ad230da7d0496"
+        },
+        "masks": {
+          "recolor": "assets/portraits/species/dwarf/male/masks/facial-hair/P08-recolor-nain06d.png",
+          "protection": "assets/portraits/species/dwarf/male/masks/facial-hair/P08-protection-nain02f.png",
+          "metal": "assets/portraits/species/dwarf/male/masks/facial-hair/P08-metal-nain02f.png",
+          "skin": "assets/portraits/species/dwarf/male-skin-v1/P08-residual-skin-nain06d.png"
+        }
+      },
+      "P09": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/facial-hair/P09-layer.png",
+          "sha256": "680e42591d7137d2b66ed13db65691a11f8825c5993a21d356b64380bcbaa14d"
+        },
+        "masks": {
+          "recolor": "assets/portraits/species/dwarf/male/masks/facial-hair/P09-recolor-nain02f.png",
+          "protection": "assets/portraits/species/dwarf/male/masks/facial-hair/P09-protection-nain02f.png",
+          "metal": "assets/portraits/species/dwarf/male/masks/facial-hair/P09-metal-nain02f.png"
+        }
+      },
+      "P10": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/facial-hair/P10-layer.png",
+          "sha256": "d8a7b0d5ad309d8fcc8c9597ca6b9db52a1e676a044824b936a9f29002095e3e"
+        },
+        "masks": {
+          "recolor": "assets/portraits/species/dwarf/male/masks/facial-hair/P10-recolor-nain06d.png",
+          "protection": "assets/portraits/species/dwarf/male/masks/facial-hair/P10-protection-nain02f.png",
+          "metal": "assets/portraits/species/dwarf/male/masks/facial-hair/P10-metal-nain02f.png",
+          "skin": "assets/portraits/species/dwarf/male-skin-v1/P10-residual-skin-nain06d.png"
+        }
+      },
+      "P11": {
+        "layer": {
+          "path": "assets/portraits/species/dwarf/male/parts/facial-hair/P11-layer.png",
+          "sha256": "627d9621edfff6c7d457a081320c7a3199c21d4cd9139079431d376f41cb5514"
+        },
+        "masks": {
+          "recolor": "assets/portraits/species/dwarf/male/masks/facial-hair/P11-recolor-nain02f.png",
+          "protection": "assets/portraits/species/dwarf/male/masks/facial-hair/P11-protection-nain02f.png",
+          "metal": "assets/portraits/species/dwarf/male/masks/facial-hair/P11-metal-nain02f.png"
+        }
+      }
+    }
+  },
+  "compatibility": {
+    "orders": {
+      "E02/N01": "NE",
+      "E02/N02": "NE",
+      "E02/N04": "NE",
+      "E02/N05": "NE",
+      "E02/N11": "NE",
+      "E02/N12": "NE",
+      "E05/N01": "EN",
+      "E05/N02": "EN",
+      "E05/N04": "EN",
+      "E05/N05": "EN",
+      "E05/N11": "NE",
+      "E05/N12": "EN",
+      "E07/N01": "EN",
+      "E07/N02": "EN",
+      "E07/N04": "EN",
+      "E07/N05": "NE",
+      "E07/N11": "NE",
+      "E07/N12": "EN",
+      "E09/N01": "EN",
+      "E09/N02": "EN",
+      "E09/N04": "EN",
+      "E09/N05": "EN",
+      "E09/N11": "NE",
+      "E09/N12": "EN",
+      "E10/N01": "EN",
+      "E10/N02": "EN",
+      "E10/N04": "EN",
+      "E10/N05": "NE",
+      "E10/N11": "NE",
+      "E10/N12": "EN"
+    },
+    "browOffsets": {
+      "E02/S01": 0,
+      "E02/S02": 2,
+      "E02/S03": 6,
+      "E02/S06": 6,
+      "E02/S07": 0,
+      "E02/S09": 6,
+      "E05/S01": 0,
+      "E05/S02": 0,
+      "E05/S03": 4,
+      "E05/S06": 4,
+      "E05/S07": 0,
+      "E05/S09": 4,
+      "E07/S01": 0,
+      "E07/S02": 2,
+      "E07/S03": 6,
+      "E07/S06": 6,
+      "E07/S07": 0,
+      "E07/S09": 6,
+      "E09/S01": 2,
+      "E09/S02": 4,
+      "E09/S03": 7,
+      "E09/S06": 7,
+      "E09/S07": 1,
+      "E09/S09": 7,
+      "E10/S01": 0,
+      "E10/S02": 1,
+      "E10/S03": 5,
+      "E10/S06": 5,
+      "E10/S07": 0,
+      "E10/S09": 5
+    },
+    "mouthOffsets": {
+      "N01/B01": -8,
+      "N01/B02": -5,
+      "N01/B06": -6,
+      "N01/B08": -5,
+      "N01/B10": -6,
+      "N01/B11": -11,
+      "N02/B01": -8,
+      "N02/B02": -5,
+      "N02/B06": -6,
+      "N02/B08": -4,
+      "N02/B10": -6,
+      "N02/B11": -11,
+      "N04/B01": -9,
+      "N04/B02": -6,
+      "N04/B06": -7,
+      "N04/B08": -6,
+      "N04/B10": -7,
+      "N04/B11": -12,
+      "N05/B01": -8,
+      "N05/B02": -5,
+      "N05/B06": -6,
+      "N05/B08": -5,
+      "N05/B10": -6,
+      "N05/B11": -11,
+      "N11/B01": -9,
+      "N11/B02": -6,
+      "N11/B06": -7,
+      "N11/B08": -6,
+      "N11/B10": -7,
+      "N11/B11": -12,
+      "N12/B01": -8,
+      "N12/B02": -5,
+      "N12/B06": -6,
+      "N12/B08": -4,
+      "N12/B10": -6,
+      "N12/B11": -11
+    },
+    "beardMouth": {
+      "P01/B01": "A",
+      "P01/B02": "C",
+      "P01/B06": "C",
+      "P01/B08": "A",
+      "P01/B10": "C",
+      "P01/B11": "C",
+      "P02/B01": "C",
+      "P02/B02": "A",
+      "P02/B06": "A",
+      "P02/B08": "C",
+      "P02/B10": "A",
+      "P02/B11": "A",
+      "P03/B01": "D",
+      "P03/B02": "D",
+      "P03/B06": "D",
+      "P03/B08": "D",
+      "P03/B10": "D",
+      "P03/B11": "D",
+      "P04/B01": "C",
+      "P04/B02": "A",
+      "P04/B06": "A",
+      "P04/B08": "C",
+      "P04/B10": "A",
+      "P04/B11": "A",
+      "P05/B01": "D",
+      "P05/B02": "D",
+      "P05/B06": "D",
+      "P05/B08": "D",
+      "P05/B10": "D",
+      "P05/B11": "D",
+      "P06/B01": "A",
+      "P06/B02": "A",
+      "P06/B06": "A",
+      "P06/B08": "A",
+      "P06/B10": "A",
+      "P06/B11": "A",
+      "P07/B01": "A",
+      "P07/B02": "A",
+      "P07/B06": "A",
+      "P07/B08": "A",
+      "P07/B10": "A",
+      "P07/B11": "A",
+      "P08/B01": "D",
+      "P08/B02": "D",
+      "P08/B06": "D",
+      "P08/B08": "D",
+      "P08/B10": "D",
+      "P08/B11": "D",
+      "P09/B01": "A",
+      "P09/B02": "C",
+      "P09/B06": "C",
+      "P09/B08": "A",
+      "P09/B10": "C",
+      "P09/B11": "C",
+      "P10/B01": "A",
+      "P10/B02": "A",
+      "P10/B06": "A",
+      "P10/B08": "A",
+      "P10/B10": "A",
+      "P10/B11": "A",
+      "P11/B01": "A",
+      "P11/B02": "A",
+      "P11/B06": "A",
+      "P11/B08": "A",
+      "P11/B10": "A",
+      "P11/B11": "A"
+    },
+    "beardNose": {
+      "P01/N01": "reference",
+      "P01/N02": "reference",
+      "P01/N04": "reference",
+      "P01/N05": "reference",
+      "P01/N11": "N",
+      "P01/N12": "N",
+      "P02/N01": "reference",
+      "P02/N02": "reference",
+      "P02/N04": "N",
+      "P02/N05": "reference",
+      "P02/N11": "N",
+      "P02/N12": "reference",
+      "P03/N01": "N",
+      "P03/N02": "reference",
+      "P03/N04": "N",
+      "P03/N05": "N",
+      "P03/N11": "N",
+      "P03/N12": "N",
+      "P04/N01": "reference",
+      "P04/N02": "reference",
+      "P04/N04": "reference",
+      "P04/N05": "reference",
+      "P04/N11": "reference",
+      "P04/N12": "reference",
+      "P05/N01": "N",
+      "P05/N02": "reference",
+      "P05/N04": "N",
+      "P05/N05": "N",
+      "P05/N11": "N",
+      "P05/N12": "N",
+      "P06/N01": "reference",
+      "P06/N02": "reference",
+      "P06/N04": "reference",
+      "P06/N05": "reference",
+      "P06/N11": "reference",
+      "P06/N12": "reference",
+      "P07/N01": "reference",
+      "P07/N02": "reference",
+      "P07/N04": "reference",
+      "P07/N05": "reference",
+      "P07/N11": "reference",
+      "P07/N12": "reference",
+      "P08/N01": "N",
+      "P08/N02": "reference",
+      "P08/N04": "N",
+      "P08/N05": "N",
+      "P08/N11": "N",
+      "P08/N12": "N",
+      "P09/N01": "reference",
+      "P09/N02": "reference",
+      "P09/N04": "reference",
+      "P09/N05": "reference",
+      "P09/N11": "N",
+      "P09/N12": "N",
+      "P10/N01": "reference",
+      "P10/N02": "reference",
+      "P10/N04": "reference",
+      "P10/N05": "reference",
+      "P10/N11": "reference",
+      "P10/N12": "reference",
+      "P11/N01": "reference",
+      "P11/N02": "reference",
+      "P11/N04": "reference",
+      "P11/N05": "reference",
+      "P11/N11": "reference",
+      "P11/N12": "reference"
+    },
+    "hairBeard": {
+      "H05/P03": "B",
+      "H05/P05": "B",
+      "H05/P09": "B",
+      "H06/P10": "P",
+      "H11/P10": "P"
+    }
+  },
+  "skins": {
+    "C00": null,
+    "C01": [
+      255,
+      244,
+      232
+    ],
+    "C02": [
+      255,
+      219,
+      218
+    ],
+    "C03": [
+      255,
+      211,
+      154
+    ],
+    "C04": [
+      224,
+      157,
+      111
+    ],
+    "C05": [
+      173,
+      111,
+      80
+    ]
+  },
+  "palettes": {
+    "iris": "assets/portraits/palettes/iris.json",
+    "hair": "assets/portraits/palettes/hair.json"
+  },
+  "notes": "Spike candidate; full beards retained; no production homologation."
+}
