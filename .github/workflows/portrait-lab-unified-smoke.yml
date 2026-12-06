@@ -1,7 +1,7 @@
 name: Portrait Lab unified smoke
 on:
   push:
-    branches: [feat/portrait-lab-unified]
+    branches: [feat/portrait-lab-unified, fix/portrait-lab-portable-ux, main]
 permissions:
   contents: read
 jobs:
@@ -30,7 +30,10 @@ jobs:
           def get(path,params=None):
               with urlopen(base+path+('?' + urlencode(params) if params else '')) as r:return r.read()
           try:
+              index=json.loads(get('/api/species',{'list':'1'}))['species']
+              assert {s['speciesId'] for s in index}=={'human','orc','elf','dwarf'}
               species=json.loads(get('/api/species'))['species']
+              assert [s['speciesId'] for s in index]==[s['speciesId'] for s in species]
               for s in species:
                   assert get(s['page'])==Path('tools/portrait-lab/unified.html').read_bytes()
                   c=s['controls']; p=s['palettes']; prefix=s['apiPrefix']
@@ -55,3 +58,45 @@ jobs:
       - run: |
           python -c "from pathlib import Path; Path('/tmp/unified.js').write_text(Path('tools/portrait-lab/unified.html').read_text().split('<script>')[1].split('</script>')[0])"
           node --check /tmp/unified.js
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: |
+          python - <<'PY'
+          from scripts.portraits.v2.portrait_lab import handler
+          from http.server import HTTPServer
+          from threading import Thread
+          from playwright.sync_api import sync_playwright
+          server=HTTPServer(('127.0.0.1',0),handler())
+          Thread(target=server.serve_forever,daemon=True).start()
+          try:
+              with sync_playwright() as p:
+                  browser=p.chromium.launch()
+                  page=browser.new_page(viewport={'width':1280,'height':900})
+                  errors=[]
+                  page.on('pageerror',lambda e: errors.append(str(e)))
+                  page.goto(f'http://127.0.0.1:{server.server_port}/')
+                  for species in ('human','orc','elf','dwarf'):
+                      page.locator('#species').select_option(species)
+                      page.wait_for_function("!document.querySelector('#save').disabled",timeout=120000)
+                      assert page.locator('#portrait').evaluate("(img) => !!img.src")
+                      page.locator('#randomTab').click()
+                      page.locator('#count').fill('2')
+                      page.locator('#generate').click()
+                      page.wait_for_function("!document.querySelector('#generate').disabled",timeout=120000)
+                      assert page.locator('#grid article button:enabled').count()==2
+                      page.locator('#grid article button').first.click()
+                      page.wait_for_function("!document.querySelector('#save').disabled",timeout=120000)
+                      assert page.locator('#editor').is_visible()
+                  assert not errors,errors
+                  browser.close()
+          finally:server.shutdown()
+          PY
+  portable-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check scripts/bb-portrait-portable.mjs
+      - run: node scripts/bb-portrait-portable.mjs --verify-runtime
