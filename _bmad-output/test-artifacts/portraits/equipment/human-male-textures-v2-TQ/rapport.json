@@ -1,0 +1,63 @@
+{
+  "source_commit_verified": "36f27b528cfb96b16866a1cd86bb200bfee89bcc",
+  "base_sha256": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844",
+  "official_cli_executed": false,
+  "runtime_integration": false,
+  "new_files_published": false,
+  "components": {
+    "TQ-A01": {
+      "source_path": "assets/portraits/species/human/male/parts/equipment/armor/candidates/TQ-A01/TQ-A01-neutral-R01-layer.png",
+      "source_sha256": "5e8dcf376d10cfa589e9f5c5396929ff25f7a196b96f9cd2fa66c4bc4a2c25fd",
+      "source_git_blobs_verified": [
+        "67cb938a67245cd89d3a8ae26253a3e5f5dd3c09",
+        "1cf03320c1827e397ef2a165187da1cee11933e3",
+        "ec2bf05cf3214ca99746e460ea6548f7717af914"
+      ],
+      "result_sha256": "c24de47bbcc6a4fa91c00b42a74f09020da17780e690d53af672d470da36642a",
+      "donor": "armure_en_acier_patiné_détaillée.png",
+      "donor_sha256": "39cccd8a4d513678f002ce73de326285ded38b377a99290650996d2e219e1332",
+      "changed_rgb": 30835,
+      "alpha_identical": true,
+      "changed_outside_metal_support": 0,
+      "mask_overlap": 0,
+      "mask_outside_alpha": 0,
+      "mask_pixels_adjusted": [
+        3486,
+        3349
+      ]
+    },
+    "TQ-C01": {
+      "source_path": "assets/portraits/species/human/male/parts/equipment/helmets/candidates/TQ-C01/TQ-C01-neutral-layer.png",
+      "source_sha256": "b6b63a99e14e7edaa05514b14d49628eaac84aa0eec8ad7b9c749db859b6aacd",
+      "source_git_blobs_verified": [
+        "fa9e0c19746bdf947ac82646fe96b1e5c0a61ada",
+        "1dbec406dc203547b75ee1a2bf9f4e7206d07c73",
+        "a426ca51516a77ad5ff3cc3c73abdebabd1a6cad"
+      ],
+      "result_sha256": "d3a025df92e6e972c311df2285c494a29fb0368265be517ce6738e8ad79a3919",
+      "donor": "casque_médiéval_en_acier_brossé.png",
+      "donor_sha256": "9782457d6a40756e8a6e7d84bf8ae89f48f77cf61b0a7ca60c4adc5cc36aa8b8",
+      "changed_rgb": 8341,
+      "alpha_identical": true,
+      "changed_outside_metal_support": 0,
+      "mask_overlap": 0,
+      "mask_outside_alpha": 0,
+      "mask_pixels_adjusted": [
+        627,
+        216
+      ]
+    }
+  },
+  "prior_components_local_sha256_verified": [
+    "BLQ-A01",
+    "BLQ-C01",
+    "BLZ-A01",
+    "BLZ-C01",
+    "LAN-A01",
+    "LAN-C01",
+    "REC-A01",
+    "REC-C01"
+  ],
+  "base_unchanged": true,
+  "assemblages_tq": 4
+}

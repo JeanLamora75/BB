@@ -1,0 +1,11 @@
+68418541c59da68f9932a46ccf9cf791610fbe9c3a98b48d22af6c735d1d5008  _bmad-output/test-artifacts/portraits/equipment/human-male-textures-v2-TQ/README.md
+c544ac9befde7c65a7dbcc278937ce6e4e78735de75ab3461d468d5fe39f8cc5  _bmad-output/test-artifacts/portraits/equipment/human-male-textures-v2-TQ/TQ-comparatif.png
+ee22e816d780011472b79050e39a7ec9fbdcd778177b9db4ce469d98edcaa918  _bmad-output/test-artifacts/portraits/equipment/human-male-textures-v2-TQ/complete_TQ.py
+ec9c361c2a5e8ee85143f6861093e9221fa6d797838b4d4e9e057b167b6c1863  _bmad-output/test-artifacts/portraits/equipment/human-male-textures-v2-TQ/rapport.json
+85178123c7c535b7d8651d5aed95a0c7f73f77cd327b9ccc136eee732eaf742f  assets/portraits/species/human/male/masks/equipment/armor/TQ-A01-team-primary-mask.png
+485fc0b0855a11155e282d9987f50b9753d46a17b3541addacd9e6ce06d302ac  assets/portraits/species/human/male/masks/equipment/armor/TQ-A01-team-secondary-mask.png
+3c8b55d8e8c462cbf828204928d22b6bd3a342e3a5eafc866eb7e69c872690b6  assets/portraits/species/human/male/masks/equipment/helmets/TQ-C01-team-primary-mask.png
+98bfe6da5bb4734fb953936769a62b83f7384e70c8d063d9b0dcda2be09a2df2  assets/portraits/species/human/male/masks/equipment/helmets/TQ-C01-team-secondary-mask.png
+c24de47bbcc6a4fa91c00b42a74f09020da17780e690d53af672d470da36642a  assets/portraits/species/human/male/parts/equipment/armor/TQ-A01-layer.png
+d3a025df92e6e972c311df2285c494a29fb0368265be517ce6738e8ad79a3919  assets/portraits/species/human/male/parts/equipment/helmets/TQ-C01-layer.png
+f658cbe89eb88eae628e8f747534af77bdc8d47c7849d97edf673f890f3ea690  scripts/portraits/v2/catalogues/human-male-equipment-staging.json

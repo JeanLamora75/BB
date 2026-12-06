@@ -12,9 +12,9 @@
   ],
   "positions": {
     "trois-quarts": {
-      "armor": null,
-      "helmet": null,
-      "status": "missing_sources"
+      "armor": "TQ-A01",
+      "helmet": "TQ-C01",
+      "status": "candidate"
     },
     "bloqueur": {
       "armor": "BLQ-A01",
@@ -38,6 +38,40 @@
     }
   },
   "components": [
+    {
+      "id": "TQ-A01",
+      "slot": "armor",
+      "path": "assets/portraits/species/human/male/parts/equipment/armor/TQ-A01-layer.png",
+      "sha256": "c24de47bbcc6a4fa91c00b42a74f09020da17780e690d53af672d470da36642a",
+      "colorRoles": {
+        "team-primary": {
+          "path": "assets/portraits/species/human/male/masks/equipment/armor/TQ-A01-team-primary-mask.png",
+          "sha256": "85178123c7c535b7d8651d5aed95a0c7f73f77cd327b9ccc136eee732eaf742f"
+        },
+        "team-secondary": {
+          "path": "assets/portraits/species/human/male/masks/equipment/armor/TQ-A01-team-secondary-mask.png",
+          "sha256": "485fc0b0855a11155e282d9987f50b9753d46a17b3541addacd9e6ce06d302ac"
+        }
+      },
+      "status": "texture_candidate"
+    },
+    {
+      "id": "TQ-C01",
+      "slot": "helmet",
+      "path": "assets/portraits/species/human/male/parts/equipment/helmets/TQ-C01-layer.png",
+      "sha256": "d3a025df92e6e972c311df2285c494a29fb0368265be517ce6738e8ad79a3919",
+      "colorRoles": {
+        "team-primary": {
+          "path": "assets/portraits/species/human/male/masks/equipment/helmets/TQ-C01-team-primary-mask.png",
+          "sha256": "3c8b55d8e8c462cbf828204928d22b6bd3a342e3a5eafc866eb7e69c872690b6"
+        },
+        "team-secondary": {
+          "path": "assets/portraits/species/human/male/masks/equipment/helmets/TQ-C01-team-secondary-mask.png",
+          "sha256": "98bfe6da5bb4734fb953936769a62b83f7384e70c8d063d9b0dcda2be09a2df2"
+        }
+      },
+      "status": "texture_candidate"
+    },
     {
       "id": "BLQ-A01",
       "slot": "armor",
