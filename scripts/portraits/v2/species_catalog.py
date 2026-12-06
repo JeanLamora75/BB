@@ -6,6 +6,7 @@ from .registry import load_registry
 from .lab_catalog import discover, approvals, preferred
 from .lab_context import inventory, scar_options, approved_context
 from .lab_cache import session_cached
+from . import lab_equipment
 
 INDEX = "scripts/portraits/v2/catalogues/species-index.json"
 
@@ -27,7 +28,8 @@ def _human(root):
     ])
     palettes = json.loads((root / "assets/portraits/palettes/hair.json").read_text(encoding="utf-8"))
     return {"slots":slots,"hair":[{"id":p["id"],"label":p["labelFr"]} for p in palettes["hairPalettes"]],
-            "status":"exploratory"}
+            "status":"exploratory",
+            "equipment":lab_equipment.options(root) if (root / lab_equipment.CATALOGUE).is_file() else None}
 
 @session_cached
 def catalog(root, species=None):
@@ -65,6 +67,7 @@ def catalog(root, species=None):
         result.append({**spec,"status":native["status"],"slots":slots,
                        "palettes":{k:native.get(k,[]) for k in ("skins","hair","iris")},
                        "capabilities":{"manual":True,"random":True,"png":True},
+                       **({"equipment":native["equipment"]} if native.get("equipment") else {}),
                        "controls":{"validatedFilter":spec["speciesId"]=="human",
                                    "contextRandom":spec["speciesId"]=="human",
                                    "skin":bool(native.get("skins")),
