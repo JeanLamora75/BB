@@ -4,7 +4,7 @@ Source unique : carte Warhammer fournie par BB, fichier SHDMotWOW (1).pdf, page 
 
 ## Registre
 `localities.csv` (UTF-8) : une entrée par localité ou site nommé ; continent, pays/région, subdivision, nom original, type, secteur source et statut.
-- 737 entrées provisoires : 658 reprises du relevé antérieur (non revérifiées dans cette étape), 79 lues sur trois extraits supplémentaires.
+- 848 entrées provisoires : 658 reprises du relevé antérieur (non revérifiées), 79 lues lors du premier complément, 111 lors du deuxième complément.
 - Les types non établis restent à préciser ; les types déduits des mots du nom et les rattachements géographiques restent indicatifs.
 - Les motifs de secteur (*), plutôt que des fichiers précis, signalent les références approximatives à affiner.
 - Les sites tribaux, souterrains et ruines sont distingués des localités bâties. Ne pas traiter chaque entrée comme une ville.
@@ -15,3 +15,8 @@ Importer le ZIP BB-geography-reference.zip à la racine de cette branche. Il con
 
 ## Suite
 Poursuivre les Principautés Frontalières, les royaumes nains, Athel Loren, les Terres Arides, le Pays des Trolls, la Norsca et le Kislev ; vérifier ensuite les secteurs déjà relevés. Aucun ajout issu du web. Ne pas fusionner sur main sans autorisation.
+
+## Complément 02
+111 entrées ajoutées à partir des extraits de la carte : Principautés Frontalières (10), montagnes (19), Terres Arides (15), Pays des Trolls (16), Norsca (11), Kislev (5), Empire (35). Un nom déjà enregistré a été écarté ; les variantes orthographiques (dont Brovsk/Brovska) restent à rapprocher. Des tribus portant le même nom figurent à plusieurs emplacements distincts sur la carte ; ne pas les assimiler automatiquement à une ville ni les fusionner entre territoires. Les rattachements restent indicatifs.
+
+Le complément `BB-geography-reference-complement-02.zip` contient cinq nouveaux JPEG sous `docs/geography/reference/old-world/central-old-world/` (93 extraits préparés cumulés). À importer sur cette branche avec le premier ZIP si nécessaire ; transfert binaire non effectué par le connecteur. La couverture n'est pas exhaustive : compléter les espaces intercalaires restants, la Norsca et le Kislev notamment.
