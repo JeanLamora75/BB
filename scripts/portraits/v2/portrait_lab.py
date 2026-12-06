@@ -12,6 +12,7 @@ from .compositor import compose
 from .lab_chromatic import tint
 from .lab_context import inventory, render_pilosity, scar_options, apply_scar, approved_context
 from .lab_catalog import discover, approvals, preferred, identity
+from .lab_cache import LabCache, local_session, session_cached, open_image
 
 ROOT = Path(__file__).resolve().parents[3]
 ASSETS = ROOT / "assets/portraits/species/human/male"
@@ -23,11 +24,13 @@ SLOTS = {"eyes": "Yeux", "eyebrows": "Sourcils", "noses": "Nez",
 def catalog(assets=ASSETS):
     return discover(assets)
 
+@session_cached
 def hair_palettes():
     data = json.loads((ROOT / "assets/portraits/palettes/hair.json").read_text(encoding="utf-8"))
     return {p["id"]: (p["labelFr"], tuple(bytes.fromhex(p["colors"]["hair-base"].lstrip("#"))))
             for p in data["hairPalettes"]}
 
+@session_cached
 def palette_stops(palette_id):
     data = json.loads((ROOT / "assets/portraits/palettes/hair.json").read_text(encoding="utf-8"))
     p=next(p for p in data["hairPalettes"] if p["id"]==palette_id)
@@ -40,7 +43,7 @@ def tint_hair(layer, path, slot, palette_id):
     if palette_id not in palettes:
         raise ValueError("Palette de pilosite inconnue")
     mask_path = ASSETS / "masks" / slot / "color-candidates" / path.name.replace("-layer", "-color-mask")
-    with Image.open(mask_path) as source:
+    with open_image(mask_path) as source:
         if source.size != layer.size or source.mode != "L":
             raise ValueError(f"Masque chromatique incompatible : {path.name} ({source.mode}, {source.size})")
         # Candidate masks may encode binary support on partially opaque edges.
@@ -61,7 +64,7 @@ def render(selection, entries, base_path=BASE):
         raise ValueError("Palette de pilosite inconnue")
     if set(selection) != set(entries):
         raise ValueError("Selection incomplete ou inconnue")
-    with Image.open(base_path) as source:
+    with open_image(base_path) as source:
         if source.format != "PNG" or source.mode != "RGBA" or source.width != source.height:
             raise ValueError("Gabarit PNG RGBA carre requis")
         result = source.resize((512, 512), Image.Resampling.LANCZOS)
@@ -72,7 +75,7 @@ def render(selection, entries, base_path=BASE):
             mouth_path = entries["mouths"][selection["mouths"]]
             nose_path = ASSETS / "masks/noses/candidates/lot1-v3" / (selection["noses"] + "-protection.png")
             rgb = palette_stops(beard_color) if beard_color else None
-            with Image.open(mouth_path) as mouth, Image.open(nose_path) as nose:
+            with open_image(mouth_path) as mouth, open_image(nose_path) as nose:
                 result = render_pilosity(ROOT, result, pilosity, mouth_path, mouth, nose, rgb)
         key = selection[slot]
         if key not in entries[slot]:
@@ -80,7 +83,7 @@ def render(selection, entries, base_path=BASE):
         path = entries[slot][key]
         if path is None:
             continue
-        with Image.open(path) as layer:
+        with open_image(path) as layer:
             if layer.format != "PNG" or layer.mode != "RGBA" or layer.size != (512, 512):
                 raise ValueError(f"Calque incompatible : {path.name}")
             if slot in ("hair", "eyebrows"):
@@ -90,7 +93,7 @@ def render(selection, entries, base_path=BASE):
             support = layer.getchannel("A")
             if slot == "tattoo":
                 mask = path.parents[5] / "masks/markings/tattoos/candidates" / path.parent.name / path.name.replace("-layer", "-alpha")
-                with Image.open(mask) as declared:
+                with open_image(mask) as declared:
                     if declared.mode != "L" or declared.size != (512, 512):
                         raise ValueError("Masque tatouage incompatible")
                     support = declared.copy()
@@ -118,6 +121,8 @@ def batch(entries, count, seed=None):
     return rows
 
 def handler(entries=None):
+    cache = LabCache(ROOT)
+
     class Handler(BaseHTTPRequestHandler):
         def send_bytes(self, status, mime, body):
             self.send_response(status)
@@ -132,15 +137,23 @@ def handler(entries=None):
             self.send_bytes(status, "application/json; charset=utf-8", json.dumps(data, ensure_ascii=False).encode())
 
         def do_GET(self):
+            with local_session(cache):
+                self.dispatch()
+
+        def dispatch(self):
             try:
-                active = catalog() if entries is None else entries
-                approved = approvals(ROOT, active) if entries is None else set()
-                defaults = preferred(active, approved)
                 url = urlsplit(self.path)
                 query = parse_qs(url.query, keep_blank_values=True, strict_parsing=True)
                 if any(len(v) != 1 for v in query.values()):
                     raise ValueError("Parametre repete")
                 params = {k: v[0] for k, v in query.items()}
+                if url.path == "/api/species" and params.pop("refresh", None) == "1":
+                    cache.clear()
+                if url.path in ("/api/catalog", "/api/render", "/api/random"):
+                    active = catalog() if entries is None else entries
+                    if url.path != "/api/render":
+                        approved = approvals(ROOT, active) if entries is None else set()
+                        defaults = preferred(active, approved)
                 if url.path == "/elf" and not params:
                     self.send_bytes(200, "text/html; charset=utf-8", (UI.parent / "unified.html").read_bytes())
                 elif url.path.startswith("/api/elf/"):
@@ -239,7 +252,6 @@ def main():
     parser.add_argument("--port", type=int, default=3017)
     parser.add_argument("--open", action="store_true")
     args = parser.parse_args()
-    catalog()
     with HTTPServer(("127.0.0.1", args.port), handler()) as server:
         url = f"http://127.0.0.1:{server.server_port}/"
         print(f"BB Portrait Lab : {url}", flush=True)

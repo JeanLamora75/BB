@@ -3,6 +3,7 @@ import hashlib
 import io
 from PIL import Image
 from .resolver import _blob, _json_blob, _git
+from .lab_cache import open_image, sha256
 from .compositor import compose
 from .occlusion import Layer
 from .ornaments import AnchorProfile, Ornament, compose_ornaments
@@ -25,9 +26,9 @@ def render(root, commit, cat, selection):
         raise ValueError("Selection orc inconnue ou incomplete")
     def read(ref, mode, size):
         data = _blob(root, commit, ref["path"])
-        if hashlib.sha256(data).hexdigest() != ref["sha256"]:
+        if sha256(data) != ref["sha256"]:
             raise ValueError("Resource hash mismatch: "+ref["path"])
-        with Image.open(io.BytesIO(data)) as im:
+        with open_image(io.BytesIO(data)) as im:
             if im.format != "PNG" or im.mode != mode or im.size != size:
                 raise ValueError("Invalid resource: "+ref["path"])
             return im.copy()

@@ -3,9 +3,11 @@ import random
 from .elf_male import CAT,render,IDS
 from .elf_skin import PROFILE
 from .resolver import _git,_json_blob
+from .lab_cache import session_cached
 
 LABELS={'eyes':'Yeux','eyebrows':'Sourcils','noses':'Nez','mouths':'Bouche','hair':'Cheveux'}
 SKINS={'C00':'Originale','C01':'Ivoire','C02':'Rosée','C03':'Dorée','C04':'Cuivrée','C05':'Brune'}
+@session_cached
 def load(root):
     commit=_git(root,'rev-parse','HEAD').decode().strip()
     cat=_json_blob(root,commit,CAT)

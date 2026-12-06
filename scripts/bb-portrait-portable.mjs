@@ -1,6 +1,6 @@
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {mkdir, mkdtemp, writeFile, rename, rm, readdir} from 'node:fs/promises';
+import {mkdir, mkdtemp, writeFile, rename, rm} from 'node:fs/promises';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createInterface} from 'node:readline/promises';
@@ -83,27 +83,15 @@ async function prepare(allowDownload=false) {
   } finally {await rm(stage,{recursive:true,force:true});}
   if(!ready()) throw Error('Runtime portable invalide');
 }
-async function gitEnvironment() {
-  const valid=env=>{try {run('git',['rev-parse','--verify','HEAD'],true,env);return true;}catch{return false;}};
-  if(valid(process.env))return process.env;
-  const desktop=join(process.env.LOCALAPPDATA||'', 'GitHubDesktop');
-  for(const name of (await readdir(desktop).catch(()=>[])).filter(n=>n.startsWith('app-')).sort().reverse()){
-    const bin=join(desktop,name,'resources','app','git','cmd');
-    const env={...process.env,PATH:bin+';'+(process.env.PATH||'')};
-    if(valid(env))return env;
-  }
-  throw Error('Git introuvable ou dossier sans commit HEAD. Ouvrir le clone complet du projet avec Git ou GitHub Desktop.');
-}
 try {
   if(process.platform!=='win32' || process.arch!=='x64') throw Error('Ce lanceur portable cible Windows x64.');
-  const env=await gitEnvironment();
   const verify=process.argv.includes('--verify-runtime');
   await prepare(verify);
   const entry="import sys,runpy; root=sys.argv.pop(1); sys.path.insert(0,root); runpy.run_module('scripts.portraits.v2.portrait_lab',run_name='__main__')";
   if(verify){
-    const smoke="import sys; sys.path.insert(0,sys.argv[1]); from scripts.portraits.v2.species_catalog import catalog; from pathlib import Path; data=catalog(Path(sys.argv[1])); assert {s['speciesId'] for s in data['species']}=={'human','orc','elf','dwarf'}; print('Portable V2 : 4 catalogues OK')";
-    run(python,['-c',smoke,root],false,env);
-  }else run(python,['-c',entry,root,'--open'],false,env);
+    const smoke="import sys; sys.path.insert(0,sys.argv[1]); from scripts.portraits.v2.species_catalog import catalog; from scripts.portraits.v2.lab_cache import LabCache, local_session; from pathlib import Path; ctx=local_session(LabCache(Path(sys.argv[1]))); ctx.__enter__(); data=catalog(Path(sys.argv[1])); ctx.__exit__(None,None,None); assert {s['speciesId'] for s in data['species']}=={'human','orc','elf','dwarf'}; print('Portable V2 : 4 catalogues OK')";
+    run(python,['-c',smoke,root]);
+  }else run(python,['-c',entry,root,'--open']);
 } catch(error) {
   console.error('[BB] '+error.message);
   console.error('[BB] Si les logiciels portables ou les telechargements sont interdits, ne pas contourner ces restrictions.');
