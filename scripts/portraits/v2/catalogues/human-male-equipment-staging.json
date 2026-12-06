@@ -1,0 +1,178 @@
+{
+  "schema": "bb-equipment-spike-staging-v1",
+  "status": "candidate_pending_official_v2_integration",
+  "speciesId": "human",
+  "gender": "male",
+  "templateId": "human-male-png-v1",
+  "templateRevision": 1,
+  "templateSha256": "17da55f4c3f1b67b21267e7365f88835566f1639ae77896da072980e58624844",
+  "canvas": [
+    512,
+    512
+  ],
+  "positions": {
+    "trois-quarts": {
+      "armor": null,
+      "helmet": null,
+      "status": "missing_sources"
+    },
+    "bloqueur": {
+      "armor": "BLQ-A01",
+      "helmet": "BLQ-C01",
+      "status": "candidate"
+    },
+    "blitzer": {
+      "armor": "BLZ-A01",
+      "helmet": "BLZ-C01",
+      "status": "candidate"
+    },
+    "lanceur": {
+      "armor": "LAN-A01",
+      "helmet": "LAN-C01",
+      "status": "candidate"
+    },
+    "receveur": {
+      "armor": "REC-A01",
+      "helmet": "REC-C01",
+      "status": "candidate"
+    }
+  },
+  "components": [
+    {
+      "id": "BLQ-A01",
+      "slot": "armor",
+      "path": "assets/portraits/species/human/male/parts/equipment/armor/BLQ-A01-layer.png",
+      "sha256": "35c535505267afa1ce75cff2eb2916d76a35d69d103701da66d17ca99137b54f",
+      "colorRoles": {
+        "team-primary": {
+          "path": "assets/portraits/species/human/male/masks/equipment/armor/BLQ-A01-team-primary-mask.png",
+          "sha256": "29180ea466f34795fc2a54f48a4ac27cb532d4e2ef34688cfc1024290404294d"
+        },
+        "team-secondary": {
+          "path": "assets/portraits/species/human/male/masks/equipment/armor/BLQ-A01-team-secondary-mask.png",
+          "sha256": "6c3b4f84c557ff71f8fd3b1cd11563597b39f4ad55f626bad4b5097cced98c99"
+        }
+      },
+      "status": "texture_candidate"
+    },
+    {
+      "id": "BLQ-C01",
+      "slot": "helmet",
+      "path": "assets/portraits/species/human/male/parts/equipment/helmets/BLQ-C01-layer.png",
+      "sha256": "4976783a9e0c60d72fedb71b130fd37652a4cbe504ed103ed11731d2c05701d5",
+      "colorRoles": {
+        "team-primary": {
+          "path": "assets/portraits/species/human/male/masks/equipment/helmets/BLQ-C01-team-primary-mask.png",
+          "sha256": "755a64fe898e6a2692e8ca024e99e7680c97e29865f1297e7d5ac2b71da36b3c"
+        },
+        "team-secondary": {
+          "path": "assets/portraits/species/human/male/masks/equipment/helmets/BLQ-C01-team-secondary-mask.png",
+          "sha256": "3f4f406bc62376a564c0b88b5e665c1ca8571735319047a50da60380266f94be"
+        }
+      },
+      "status": "texture_candidate"
+    },
+    {
+      "id": "BLZ-A01",
+      "slot": "armor",
+      "path": "assets/portraits/species/human/male/parts/equipment/armor/BLZ-A01-layer.png",
+      "sha256": "567d84e8cfc4bcf5b0d506e29519deadf84a157cf72bd2c7367822451b4f8823",
+      "colorRoles": {
+        "team-primary": {
+          "path": "assets/portraits/species/human/male/masks/equipment/armor/BLZ-A01-team-primary-mask.png",
+          "sha256": "0d35a7ec5a643d987c74027e8fdc6046858b420f60066b06a22f5ee02941891c"
+        },
+        "team-secondary": {
+          "path": "assets/portraits/species/human/male/masks/equipment/armor/BLZ-A01-team-secondary-mask.png",
+          "sha256": "c52b8d7fb4baf849204493b3b94d6fc0a161eb2cd1a3be8c1ca8e3a8f68515b5"
+        }
+      },
+      "status": "texture_candidate"
+    },
+    {
+      "id": "BLZ-C01",
+      "slot": "helmet",
+      "path": "assets/portraits/species/human/male/parts/equipment/helmets/BLZ-C01-layer.png",
+      "sha256": "c0de98dcfcc3686dec02b3a0b618e206a8062e92c035c251cdcecb37cc6f0fb7",
+      "colorRoles": {
+        "team-primary": {
+          "path": "assets/portraits/species/human/male/masks/equipment/helmets/BLZ-C01-team-primary-mask.png",
+          "sha256": "5dbfcea9a06b39a4772cd2a0d27d64e742a985d4b1d2b22b46b57b670979fbef"
+        },
+        "team-secondary": {
+          "path": "assets/portraits/species/human/male/masks/equipment/helmets/BLZ-C01-team-secondary-mask.png",
+          "sha256": "d348a169fa9ac2b634b9308511ab2ceb20bd3b8da72464a698c91d131de71ab2"
+        }
+      },
+      "status": "texture_candidate"
+    },
+    {
+      "id": "LAN-A01",
+      "slot": "armor",
+      "path": "assets/portraits/species/human/male/parts/equipment/armor/LAN-A01-layer.png",
+      "sha256": "3b7560f4b428c16a7910d90b0938fe97852f6a4b97c8753e270bbb63a5fc8fe8",
+      "colorRoles": {
+        "team-primary": {
+          "path": "assets/portraits/species/human/male/masks/equipment/armor/LAN-A01-team-primary-mask.png",
+          "sha256": "71ff79d4d9d3da87281db912b2fa535d1a3a9048b0fa28142c8be604991b0297"
+        },
+        "team-secondary": {
+          "path": "assets/portraits/species/human/male/masks/equipment/armor/LAN-A01-team-secondary-mask.png",
+          "sha256": "95479313d8304aafd925b64e586e6c290d101a30e51d17ea25d929540e9b02b2"
+        }
+      },
+      "status": "texture_candidate"
+    },
+    {
+      "id": "LAN-C01",
+      "slot": "helmet",
+      "path": "assets/portraits/species/human/male/parts/equipment/helmets/LAN-C01-layer.png",
+      "sha256": "9c70f7fa9254eb2c881d988bdfe0bf90fae97281d50e571b6d90f1d6c274b9ba",
+      "colorRoles": {
+        "team-primary": {
+          "path": "assets/portraits/species/human/male/masks/equipment/helmets/LAN-C01-team-primary-mask.png",
+          "sha256": "06704ae308a01603b043c081f22eaff332aaae663e77bc3f91c1a85fd20f5197"
+        },
+        "team-secondary": {
+          "path": "assets/portraits/species/human/male/masks/equipment/helmets/LAN-C01-team-secondary-mask.png",
+          "sha256": "214cef05de8d8d6c56f0030dbd11be44cbc7234a9c3291bc656131f2a462e563"
+        }
+      },
+      "status": "texture_candidate"
+    },
+    {
+      "id": "REC-A01",
+      "slot": "armor",
+      "path": "assets/portraits/species/human/male/parts/equipment/armor/REC-A01-layer.png",
+      "sha256": "ae4d6ac9e263ebe07fe4c69b007e358df886716775b21bde13a791280dd87770",
+      "colorRoles": {
+        "team-primary": {
+          "path": "assets/portraits/species/human/male/masks/equipment/armor/REC-A01-team-primary-mask.png",
+          "sha256": "8bb7435766fca9e2da1131272788ece02cc90ab32673dacf28f9d2f5e6584054"
+        },
+        "team-secondary": {
+          "path": "assets/portraits/species/human/male/masks/equipment/armor/REC-A01-team-secondary-mask.png",
+          "sha256": "bc296c3a2c3a6f4eda6fecedbc472bd6cf7451165e6b36de7ee85c8c7809cf56"
+        }
+      },
+      "status": "texture_candidate"
+    },
+    {
+      "id": "REC-C01",
+      "slot": "helmet",
+      "path": "assets/portraits/species/human/male/parts/equipment/helmets/REC-C01-layer.png",
+      "sha256": "58d0c5b1a007b4cfb686c343469a26f6495debb7d7a79129efe4ca82de88efc7",
+      "colorRoles": {
+        "team-primary": {
+          "path": "assets/portraits/species/human/male/masks/equipment/helmets/REC-C01-team-primary-mask.png",
+          "sha256": "0dbd5a57f58229930d4c70136a964231ec6893454faabe3e10fb3e52dd71dcde"
+        },
+        "team-secondary": {
+          "path": "assets/portraits/species/human/male/masks/equipment/helmets/REC-C01-team-secondary-mask.png",
+          "sha256": "4601970aaa17c3bac47170251314693ad5a875bab4857437e35aca1676e83a57"
+        }
+      },
+      "status": "texture_candidate"
+    }
+  ]
+}
