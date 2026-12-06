@@ -1,0 +1,13 @@
+9cb54ce114e4d3c87e5586b081a372291af4f52b192a19bc075d4a27e319d88b  assets/portraits/species/dwarf/male/masks/hair/H04-recolor-nain02h.png
+c7e2484fd8da6881ca5e9b3f752cabb1932f103227560c9acc7a2abea5176891  assets/portraits/species/dwarf/male/masks/mouths/B01-essential-nain02h.png
+4911634ccf24926885cbd95def16e8495b0b1f0e32d40325ee3ef4ccd82ae9e6  assets/portraits/species/dwarf/male/masks/mouths/B02-essential-nain02h.png
+037774540d26f99747e2c80ff36724cfadfdbcb725b58ab352508fbe48a07c51  assets/portraits/species/dwarf/male/masks/mouths/B06-essential-nain02h.png
+b066323e6694e00e92a300bc81056481292df3af62c2801a4421d8d8f84ace1b  assets/portraits/species/dwarf/male/masks/mouths/B08-essential-nain02h.png
+23ed6e1183c345cd85c926c70b6d886f1f246a89cff446f01be12042c20ddecf  assets/portraits/species/dwarf/male/masks/mouths/B10-essential-nain02h.png
+d6e81fe292301be9388a6e79dcaa6556c73cfde8217bff23592ed5dee2cc6b55  assets/portraits/species/dwarf/male/masks/mouths/B11-essential-nain02h.png
+8cbd33465422afb6ec7fcf419dde084a380a488bc455384ecde4e5603d83c6ca  scripts/portraits/v2/dwarf/nain-02h/H04-avant-apres.png
+61e1c83f947149be16707398328006168e950d88ed3a41a526a363c767bbff1b  scripts/portraits/v2/dwarf/nain-02h/README.md
+80734b095ddf029aec4ff94cd1d5978547c31498aa696f758356b655641c1734  scripts/portraits/v2/dwarf/nain-02h/SHA256SUMS.txt
+9d1062dea209a6af3a440e0b5d2bee9abc961a525bcfcdf50aa91afbfbbaac0c  scripts/portraits/v2/dwarf/nain-02h/audit.json
+a96afd357403f375882f1411f3746391018edd8699e4ec6dffe7f359ae42079d  scripts/portraits/v2/dwarf/nain-02h/bouches-avant-apres.png
+77a7f17c2845bdf3ae1a848cc32f71e5fa6f1e1b294f04a467346e0b5a261fb1  scripts/portraits/v2/dwarf/nain-02h/produce.py

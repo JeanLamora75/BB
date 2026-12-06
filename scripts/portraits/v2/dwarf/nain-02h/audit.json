@@ -1,0 +1,71 @@
+{
+  "status": "candidate",
+  "source_commit": "a80b412a14d12f72523fd0d9365981cd29538a36",
+  "masks": [
+    {
+      "id": "B01",
+      "source_git": "5c2ac73bbe407dc449c2b93c8fcc4f5168025834",
+      "old_sha256": "b24107a96efe0c6cbb9d1eaa7d804cbd60eb7120e0562964f4350b9c41214eba",
+      "new_sha256": "c7e2484fd8da6881ca5e9b3f752cabb1932f103227560c9acc7a2abea5176891",
+      "removed": 498,
+      "remaining": 429,
+      "path": "assets/portraits/species/dwarf/male/masks/mouths/B01-essential-nain02h.png"
+    },
+    {
+      "id": "B02",
+      "source_git": "149ba9877f94651339684a1adb53ffbd1d0f43e3",
+      "old_sha256": "2054e036e3f2a6fce7113a97eb28d14ea52975db5a938ea6fa0538312333db47",
+      "new_sha256": "4911634ccf24926885cbd95def16e8495b0b1f0e32d40325ee3ef4ccd82ae9e6",
+      "removed": 573,
+      "remaining": 892,
+      "path": "assets/portraits/species/dwarf/male/masks/mouths/B02-essential-nain02h.png"
+    },
+    {
+      "id": "B06",
+      "source_git": "3ae32749623ec0eee82397784e228817f795ff50",
+      "old_sha256": "62f6c9cbe3b413097aae22adec7900308d936bacb4b9eccaf2d4060dd5266cee",
+      "new_sha256": "037774540d26f99747e2c80ff36724cfadfdbcb725b58ab352508fbe48a07c51",
+      "removed": 452,
+      "remaining": 727,
+      "path": "assets/portraits/species/dwarf/male/masks/mouths/B06-essential-nain02h.png"
+    },
+    {
+      "id": "B08",
+      "source_git": "0f7fb106d965738fb9977f97afa9689907dab348",
+      "old_sha256": "aa06dfc17ff3b04e8b226537ecfcb9dbc1ce23cf876d9a57595ae0328d48cd74",
+      "new_sha256": "b066323e6694e00e92a300bc81056481292df3af62c2801a4421d8d8f84ace1b",
+      "removed": 479,
+      "remaining": 364,
+      "path": "assets/portraits/species/dwarf/male/masks/mouths/B08-essential-nain02h.png"
+    },
+    {
+      "id": "B10",
+      "source_git": "719197ed6d4df90e763b6386e355877754ec6ac1",
+      "old_sha256": "f4568baa4362c59cdcb7d32fc2388a3fb5f2b41ead119cb39b19dedaeaa9b523",
+      "new_sha256": "23ed6e1183c345cd85c926c70b6d886f1f246a89cff446f01be12042c20ddecf",
+      "removed": 496,
+      "remaining": 644,
+      "path": "assets/portraits/species/dwarf/male/masks/mouths/B10-essential-nain02h.png"
+    },
+    {
+      "id": "B11",
+      "source_git": "33aefaa0ffd89c211c1925eb6b5fedf1a4c2fbba",
+      "old_sha256": "534c0131a988b655dd9e5cc74004b517017f4124ea63f6ef34611c7169afb1af",
+      "new_sha256": "d6e81fe292301be9388a6e79dcaa6556c73cfde8217bff23592ed5dee2cc6b55",
+      "removed": 496,
+      "remaining": 748,
+      "path": "assets/portraits/species/dwarf/male/masks/mouths/B11-essential-nain02h.png"
+    },
+    {
+      "id": "H04",
+      "source_git": "04398aa7ac4863ff2edca7c13ecfb80bb4f3bcc7",
+      "old_sha256": "9df8634f2afa30b559eff2d4bfadf0fd4bb857bac07d52949a9cccbc7135ce2f",
+      "new_sha256": "9cb54ce114e4d3c87e5586b081a372291af4f52b192a19bc075d4a27e319d88b",
+      "removed": 301,
+      "remaining": 9807,
+      "path": "assets/portraits/species/dwarf/male/masks/hair/H04-recolor-nain02h.png"
+    }
+  ],
+  "prior_registry_verified": 121,
+  "note": "Mouth essential only: original lips and peripheral masks retained for chromatic use; removed essential pixels are not automatically assigned to skin. No official engine qualification."
+}
