@@ -169,6 +169,20 @@ def handler(entries=None):
                         self.send_bytes(200, "image/png", output.getvalue())
                     else:
                         self.json({"error": "Route nain inconnue"}, 404)
+                elif url.path == "/orc" and not params:
+                    self.send_bytes(200, "text/html; charset=utf-8", (UI.parent / "orc.html").read_bytes())
+                elif url.path.startswith("/api/orc/"):
+                    from . import lab_orc
+                    if url.path == "/api/orc/catalog" and not params:
+                        self.json(lab_orc.catalog(ROOT))
+                    elif url.path == "/api/orc/random":
+                        self.json(lab_orc.random_rows(ROOT, params))
+                    elif url.path == "/api/orc/render":
+                        output = io.BytesIO()
+                        lab_orc.render_selection(ROOT, params).save(output, format="PNG")
+                        self.send_bytes(200, "image/png", output.getvalue())
+                    else:
+                        self.json({"error": "Route orc inconnue"}, 404)
                 elif url.path == "/" and not params:
                     self.send_bytes(200, "text/html; charset=utf-8", UI.read_bytes())
                 elif url.path == "/api/catalog" and not params:

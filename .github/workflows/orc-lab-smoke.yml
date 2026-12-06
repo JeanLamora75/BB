@@ -1,0 +1,37 @@
+name: Orc Portrait Lab smoke
+on:
+  push:
+    branches: [feat/orc-portrait-lab-v2]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r scripts/portraits/v2/requirements-contracts.txt numpy
+      - run: |
+          python - <<'PY'
+          from pathlib import Path
+          from scripts.portraits.v2 import lab_orc
+          from PIL import ImageChops
+          root=Path('.')
+          c=lab_orc.catalog(root)
+          assert [len(s['options']) for s in c['slots']]==[6,6,6,7]
+          for e,n,b in [('E01','N01','B01'),('E05','N03','B01'),('E02','N03','B01')]:
+              row=dict(eyes=e,noses=n,mouths=b,tusks='NONE')
+              base=lab_orc.render_selection(root,row)
+              for i in range(1,7):
+                  im=lab_orc.render_selection(root,dict(row,tusks=f'T{i:02}'))
+                  assert im.size==(512,512) and im.mode=='RGBA'
+                  assert ImageChops.difference(base,im).convert('RGB').getbbox()
+          for row in lab_orc.random_rows(root,{'count':'3'}):
+              assert lab_orc.render_selection(root,row).size==(512,512)
+          print('24 compositions Pillow: OK')
+          PY
+      - run: |
+          python -c "from pathlib import Path; Path('/tmp/orc.js').write_text(Path('tools/portrait-lab/orc.html').read_text().split('<script>')[1].split('</script>')[0])"
+          node --check /tmp/orc.js
