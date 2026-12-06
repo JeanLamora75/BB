@@ -13,6 +13,7 @@ from .lab_chromatic import tint
 from .lab_context import inventory, render_pilosity, scar_options, apply_scar, approved_context
 from .lab_catalog import discover, approvals, preferred, identity
 from .lab_cache import LabCache, local_session, session_cached, open_image
+from . import lab_equipment
 
 ROOT = Path(__file__).resolve().parents[3]
 ASSETS = ROOT / "assets/portraits/species/human/male"
@@ -55,6 +56,7 @@ def tint_hair(layer, path, slot, palette_id):
 
 def render(selection, entries, base_path=BASE):
     selection = dict(selection)
+    equipment = {key: selection.pop(key) for key in lab_equipment.KEYS if key in selection}
     pilosity = selection.pop("pilosity", "")
     scar = selection.pop("scar", "")
     beard_color = selection.pop("beard_color", "")
@@ -98,7 +100,7 @@ def render(selection, entries, base_path=BASE):
                         raise ValueError("Masque tatouage incompatible")
                     support = declared.copy()
             _, result = compose(result, [layer], support, "skin-overlay" if slot == "tattoo" else "standard-overlay")
-    return result
+    return lab_equipment.apply_equipment(ROOT, result, base_path, equipment)
 
 def batch(entries, count, seed=None):
     if type(count) is not int or not 1 <= count <= 50:
@@ -215,7 +217,7 @@ def handler(entries=None):
                     self.json({"pilosity": list(inventory(ROOT)["pilosity"]), "scars": list(scar_options(ROOT)), "validated": approved_context(ROOT)})
                 elif url.path == "/api/colors" and not params:
                     self.json([{"id": k, "label": v[0], "rgb": v[1]} for k,v in hair_palettes().items()])
-                elif url.path == "/api/random" and "count" in params and set(params) <= {"count", "validated", "colors", "sync", "pilosity", "scars"}:
+                elif url.path == "/api/random" and "count" in params and set(params) <= {"count", "validated", "colors", "sync", "pilosity", "scars", *lab_equipment.KEYS}:
                     pool = preferred(active, approved, params.get("validated") == "1")
                     if any(not v for v in pool.values()):
                         raise ValueError("Catalogue valide incomplet : utiliser le mode exploratoire")
@@ -233,6 +235,10 @@ def handler(entries=None):
                                                   else random.choice(list(hair_palettes()))) if params.get("colors") == "1" else ""
                         if params.get("scars") == "1":
                             row["scar"] = random.choice(["", *contextual["scars"]])
+                    if any(key in params for key in lab_equipment.KEYS):
+                        equipment = lab_equipment.selection(ROOT, params)
+                        for row in rows:
+                            row.update(equipment)
                     self.json(rows)
                 elif url.path == "/api/render":
                     image = render(params, active)
