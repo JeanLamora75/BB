@@ -4,7 +4,7 @@ Source unique : carte Warhammer fournie par BB, fichier SHDMotWOW (1).pdf, page 
 
 ## Registre
 `localities.csv` (UTF-8) : une entrée par localité ou site nommé ; continent, pays/région, subdivision, nom original, type, secteur source et statut.
-- 984 entrées provisoires : 962 avant le sixième complément et 22 ajouts. Les entrées antérieures ne sont pas toutes revérifiées.
+- 1 038 entrées provisoires : 984 avant le septième complément et 54 ajouts. Les entrées antérieures ne sont pas toutes revérifiées.
 - Les types non établis restent à préciser ; les types déduits des mots du nom et les rattachements géographiques restent indicatifs.
 - Les motifs de secteur (*), plutôt que des fichiers précis, signalent les références approximatives à affiner.
 - Les sites tribaux, souterrains et ruines sont distingués des localités bâties. Ne pas traiter chaque entrée comme une ville.
@@ -34,3 +34,6 @@ Six nouveaux extraits natifs de 2200 × 1700 pixels sont livrés dans `BB-geogra
 
 ## Complément 06
 22 nouvelles entrées (Empire 13, Kislev 6, montagnes 2, Pays Perdu 1), 202 lignes anciennes reprises avec type et référence précise d'extrait, deux graphies corrigées (Vinteerholm, Novehozny). Les 7 localités bâties ou fortifiées d'Albion ont été revues sur les deux extraits natifs. Les contrôles portent sur le libellé et le symbole visible, non sur la frontière politique ni le rang exact de ville/village. 452 lignes conservent le type générique « Localité (type à préciser) ». Les nouveaux relevés et rattachements restent provisoires. Réutilisation des JPEG existants ; aucune nouvelle archive. Total : 984 entrées. Poursuivre la relecture des secteurs restants et vérifier le transfert des images.
+
+## Complément 07
+54 ajouts (Empire 48, montagnes 2, Pays Perdu 1, Principautés Frontalières 3). Relecture de 239 lignes dans huit extraits existants : secteurs centraux et orientaux de l'Empire, Bretonnie, Estalie et Tilée. Trois graphies proposées à partir des inscriptions (Gerdouen, Sternieste, Julbach) restent à revérifier. Le type générique « Localité (type à préciser) » passe de 452 à 235 lignes ; cela ne signifie pas que les 803 autres types sont définitivement validés. Les rattachements provinciaux restent indicatifs, en particulier à la frontière Empire/Kislev. Aucune nouvelle découpe ; transfert des 101 JPEG antérieurs non vérifié. Total : 1 038 entrées provisoires. Poursuivre la relecture des secteurs non contrôlés et la qualification des types.
