@@ -4,7 +4,7 @@ Source unique : carte Warhammer fournie par BB, fichier SHDMotWOW (1).pdf, page 
 
 ## Registre
 `localities.csv` (UTF-8) : une entrée par localité ou site nommé ; continent, pays/région, subdivision, nom original, type, secteur source et statut.
-- 962 entrées provisoires : 952 avant le cinquième complément et 10 ajouts. Les entrées antérieures ne sont pas toutes revérifiées.
+- 984 entrées provisoires : 962 avant le sixième complément et 22 ajouts. Les entrées antérieures ne sont pas toutes revérifiées.
 - Les types non établis restent à préciser ; les types déduits des mots du nom et les rattachements géographiques restent indicatifs.
 - Les motifs de secteur (*), plutôt que des fichiers précis, signalent les références approximatives à affiner.
 - Les sites tribaux, souterrains et ruines sont distingués des localités bâties. Ne pas traiter chaque entrée comme une ville.
@@ -31,3 +31,6 @@ Le complément `BB-geography-reference-complement-02.zip` contient cinq nouveaux
 10 entrées ajoutées à la bordure méridionale : Terres Arides (5), montagnes (5). Contrôle des homonymes Blue Face et Crooked Moon : deux symboles distincts sur leurs extraits respectifs, conservés. Broken Tooth : deux implantations distinctes dans les Terres Arides, désormais distinguées ; une troisième implantation à l'est des montagnes, dans les Terres Sombres, non incluse. Certains nouveaux sites se trouvent à la limite du périmètre continental ; leur rattachement est explicitement provisoire. Khemri, Numas et Cripple Peak - Nagashizzar ont été observés mais ne sont pas intégrés à ce complément du Vieux Monde, pour éviter d'étendre silencieusement le périmètre.
 
 Six nouveaux extraits natifs de 2200 × 1700 pixels sont livrés dans `BB-geography-reference-complement-05.zip` sous `docs/geography/reference/old-world/southern-boundary/` (101 JPEG préparés cumulés selon les archives ; transfert GitHub non vérifié). Les découpes anciennes tronquées restent à contrôler. Les sites naturels sont distincts des villes et localités bâties. Total : 962 entrées provisoires, sans prétention d'exhaustivité.
+
+## Complément 06
+22 nouvelles entrées (Empire 13, Kislev 6, montagnes 2, Pays Perdu 1), 202 lignes anciennes reprises avec type et référence précise d'extrait, deux graphies corrigées (Vinteerholm, Novehozny). Les 7 localités bâties ou fortifiées d'Albion ont été revues sur les deux extraits natifs. Les contrôles portent sur le libellé et le symbole visible, non sur la frontière politique ni le rang exact de ville/village. 452 lignes conservent le type générique « Localité (type à préciser) ». Les nouveaux relevés et rattachements restent provisoires. Réutilisation des JPEG existants ; aucune nouvelle archive. Total : 984 entrées. Poursuivre la relecture des secteurs restants et vérifier le transfert des images.
