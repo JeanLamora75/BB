@@ -4,7 +4,7 @@ Source unique : carte Warhammer fournie par BB, fichier SHDMotWOW (1).pdf, page 
 
 ## Registre
 `localities.csv` (UTF-8) : une entrée par localité ou site nommé ; continent, pays/région, subdivision, nom original, type, secteur source et statut.
-- 1 046 entrées provisoires : 1 038 avant le huitième complément et 8 ajouts. Les entrées antérieures ne sont pas toutes revérifiées.
+- 1 089 entrées provisoires : Vieux Monde 1 048, Terres Sombres 15, Terres du Sud 26 (complément 09).
 - Les types non établis restent à préciser ; les types déduits des mots du nom et les rattachements géographiques restent indicatifs.
 - Les motifs de secteur (*), plutôt que des fichiers précis, signalent les références approximatives à affiner.
 - Les sites tribaux, souterrains et ruines sont distingués des localités bâties. Ne pas traiter chaque entrée comme une ville.
@@ -40,3 +40,8 @@ Six nouveaux extraits natifs de 2200 × 1700 pixels sont livrés dans `BB-geogra
 
 ## Complément 08
 8 ajouts (Empire 2, Estalie 1, Kislev 1, Bretonnie 2, Norsca 2). Relecture des 235 entrées qui portaient le type générique « Localité (type à préciser) » : 233 qualifications par symbole visible, 2 graphies proposées avec qualification (Eicheschatten et Svatinevo). Parmi les 233 qualifications, Zurin remplace Zurrin. Deux implantations distinctes de Bernloch sont conservées sur l'extrait empire_13600_8800.jpg, à l'ouest en Averland et à l'est près du Black Fire Pass. Le total est de 1 046 entrées, dont 821 classées « Localité bâtie » : ce libellé décrit le symbole, non un rang de ville ou village. Le type générique initial est éliminé, mais cinq autres types contiennent encore une réserve explicite (à préciser/indicatif). Huit entrées conservent le statut « relevé antérieur à contrôler » ; d'autres graphies, rattachements et références demeurent provisoires. Réutilisation des extraits existants, sans nouveau ZIP. Transfert des 101 JPEG préparés non vérifié. Exhaustivité non démontrée.
+
+## Complément 09 — ouverture des Terres Sombres et du Sud
+43 ajouts (Vieux Monde 2, Terres Sombres 15, Terres du Sud 26). Les huit lignes encore marquées « relevé antérieur à contrôler » ont été relues, et les cinq types explicitement réservés ont été précisés d'après les symboles ou libellés, sans inventer la fonction de Vaul's Anvil ni l'occupation de Karak Ungor. Le rang exact des localités et les frontières restent indicatifs ; clôture du premier contrôle, non de l'exhaustivité. Les valeurs de la colonne continent désignent ici des macro-zones cartographiques de travail, non une nouvelle définition canonique des continents. Les rattachements de la bordure des Terres Arides et du delta oriental restent à examiner. Les nouvelles graphies sont provisoires. Ne pas compter les sites naturels ou tribus comme villes.
+
+23 JPEG natifs de 2250 × 2650 px ont été extraits de l'image du PDF original (29 952 × 22 528) et emballés dans `BB-geography-reference-complement-09.zip` sous `docs/geography/reference/darklands/` (12) et `docs/geography/reference/southlands/` (11). Les coordonnées du nom de fichier sont l'origine de découpe sur l'image native. L'archive est vérifiée ; transfert binaire sur GitHub non effectué. Certains nouveaux extraits sont préparés pour la suite, mais non encore dépouillés. Prochain relevé : secteurs intercalaires des Terres Sombres, Arabie, Terre des Morts et bordure méridionale de la carte. Ne pas intégrer les Royaumes Ogres en tant que Terres Sombres sans distinguer le périmètre. Aucun recours à Internet.
