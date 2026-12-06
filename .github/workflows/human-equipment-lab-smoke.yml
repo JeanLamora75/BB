@@ -1,0 +1,91 @@
+name: Human equipment Lab smoke
+on:
+  pull_request:
+    paths:
+      - 'scripts/portraits/v2/**'
+      - 'assets/portraits/species/human/male/**'
+      - 'tools/portrait-lab/**'
+      - 'docs/BB-GFX-V2-REFERENCE.md'
+      - '.github/workflows/human-equipment-lab-smoke.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/portraits/v2/**'
+      - 'assets/portraits/species/human/male/**'
+      - 'tools/portrait-lab/**'
+      - '.github/workflows/human-equipment-lab-smoke.yml'
+jobs:
+  equipment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r scripts/portraits/v2/requirements-contracts.txt numpy
+      - run: python -m unittest scripts.portraits.v2.tests.test_lab_equipment scripts.portraits.v2.tests.test_portrait_lab -v
+      - name: Check unified interface JavaScript
+        run: |
+          python -c "from pathlib import Path; Path('/tmp/unified.js').write_text(Path('tools/portrait-lab/unified.html').read_text(encoding='utf-8').split('<script>')[1].split('</script>')[0])"
+          node --check /tmp/unified.js
+      - name: Install browser for UI smoke
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Exercise local Portrait Lab in Chromium
+        run: |
+          python -m scripts.portraits.v2.portrait_lab --port 3017 > /tmp/portrait-lab.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          python - <<'PY'
+          import time
+          from urllib.request import urlopen
+          from playwright.sync_api import sync_playwright, expect
+          url = "http://127.0.0.1:3017"
+          for attempt in range(60):
+              try:
+                  with urlopen(url, timeout=1):
+                      break
+              except OSError:
+                  time.sleep(0.5)
+          else:
+              raise RuntimeError("Lab did not start")
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              page = browser.new_page()
+              errors = []
+              page.on("pageerror", lambda error: errors.append(str(error)))
+              page.goto(url)
+              expect(page.locator("#position")).to_be_visible(timeout=30000)
+              expect(page.locator("#position option")).to_have_count(6)
+              def change_and_render(selector, value):
+                  with page.expect_response(lambda r: "/api/render?" in r.url, timeout=30000) as response:
+                      page.locator(selector).select_option(value)
+                  assert response.value.ok, response.value.status
+                  expect(page.locator("#save")).to_be_enabled(timeout=30000)
+              for position in ("trois-quarts", "bloqueur", "blitzer", "lanceur", "receveur"):
+                  change_and_render("#position", position)
+              change_and_render("#helmet_visible", "0")
+              for selector, color in (("#team_primary", "#2454A4"), ("#team_secondary", "#E6AD25")):
+                  with page.expect_response(lambda r: "/api/render?" in r.url, timeout=30000) as response:
+                      page.locator(selector).fill(color)
+                      page.locator(selector).press("Tab")
+                  assert response.value.ok
+                  expect(page.locator("#save")).to_be_enabled(timeout=30000)
+              page.locator("#randomTab").click()
+              page.locator("#count").fill("2")
+              page.locator("#generate").click()
+              expect(page.locator("#grid article")).to_have_count(2, timeout=30000)
+              expect(page.locator("#grid article button").last).to_be_enabled(timeout=30000)
+              page.locator("#grid article button").first.click()
+              expect(page.locator("#position")).to_have_value("receveur")
+              expect(page.locator("#helmet_visible")).to_have_value("0")
+              expect(page.locator("#team_primary")).to_have_value("#2454A4")
+              expect(page.locator("#team_secondary")).to_have_value("#E6AD25")
+              expect(page.locator("#save")).to_be_enabled(timeout=30000)
+              page.locator("#species").select_option("orc")
+              expect(page.locator("#position")).to_have_count(0)
+              expect(page.locator("#save")).to_be_enabled(timeout=30000)
+              assert not errors, errors
+              browser.close()
+          PY
