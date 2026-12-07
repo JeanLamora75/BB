@@ -19,7 +19,7 @@ assets/teams/banners/
       wear-mask.png
     b02/ ... b08/
   motifs/
-    m01.json ... m08.json
+    m01.json ... m10.json
   emblems/
     e01/
       source.png
@@ -47,15 +47,20 @@ Huit formes universelles : rectangle classique, queue d’aronde, double queue, 
 - Emblèmes : PNG RGBA indépendant, tint-mask facultatif, placement proportionnel dans la zone sûre ; conserver proportions et relief. Peinture ou couture simple, usure cohérente avec le tissu.
 - Couleurs de l'équipe : primary et secondary (#RRGGBB). Les matériaux neutres ne constituent pas une troisième couleur d'équipe. Pas de duplication d'assets par couleur.
 - Ordre de composition Pillow : tissu recoloré A/B selon motif, modulation textile, galons, emblème modulé par plis et wear-mask, découpé par le masque textile, métal/attaches. Aucun rendu final IA présenté comme assemblage Pillow.
-- Identifiants logiques stables B01–B08, M01–M08, E01–E24 ; chemins en minuscules ASCII ; révision dans catalogue. Un seul catalogue, état planned/candidate/approved explicite et distinct du résultat de test.
+- Identifiants logiques stables B01–B08, M01–M10, E01–E24 ; chemins en minuscules ASCII ; révision dans catalogue. Un seul catalogue, état planned/candidate/approved explicite et distinct du résultat de test.
+
+## Dix schémas de composition
+Périmètre validé par le porteur le 2026-12-07 : M01 uni, M02 bordure, M03 bande verticale (gauche/droite), M04 bande horizontale (haut/bas), M05 diagonale, M06 chevron, M07 croix/croix élargie, M08 pointe centrale/losange, M09 damier, M10 un tiers/deux tiers.
+Ces dix familles sont déclaratives, réutilisables sur les huit silhouettes. Calculer la répartition des couleurs dans le repère textile normalisé, intersecter avec fabric-mask et conserver les trous, fibres et matières fixes. Aucun découpage chromatique historique bleu/beige ne doit subsister sur le tissu neutralisé. La bordure du motif est distincte des coutures/galons matériels. Uni : couleur A sur tout le champ, B disponible pour l'emblème et les finitions recolorables. L'emblème doit rester lisible sur toutes les compositions ; dimensions et variantes à valider visuellement. Ne pas dupliquer les PNG par motif ou couleur.
+Contrôles prévus : 80 couples forme/motif sur une palette contrastée, contrôle visuel des cas représentatifs et palettes supplémentaires ; pas de certification exhaustive. Aucun motif ni moteur produit à ce stade.
 
 ## Intégration future
 Onglets Portraits et Bannières dans Portrait Lab. Page dédiée et routes locales proposées /banners, /api/banners/catalogue, /api/banners/render. Réutiliser le serveur local existant, sans réécrire les moteurs portraits ni consulter GitHub au rendu. Aperçu direct, sections pliables, deux sélecteurs HEX, forme/motif/emblème, export PNG, aléatoire. La configuration persistée d'une bannière contient les IDs et révisions du catalogue ; la palette provient de l'équipe (saisie libre en Lab).
 
 ## Production et contrôles proportionnés
 1. B01 : référence artistique IA puis validation humaine.
-2. Détourage, neutralisation, masques et test réel Pillow ; puis sept autres formes et harmonisation ciblée.
-3. Motifs et emblèmes ; sauvegarde régulière sur spike/team-banners.
+2. Détourage et harmonisation des huit formes (H02 validée artistiquement le 2026-12-07 ; publication des PNG en attente).
+3. Neutralisation, masques textiles et test réel Pillow ; production des dix schémas de composition ; ensuite emblèmes et assemblages ; sauvegarde régulière sur spike/team-banners.
 4. Avant intégration : vérifier dimensions/transparence, existence des ressources, débordements A/B, deux palettes contrastées et une palette claire/sombre, lisibilité miniature, régression ciblée de Portrait Lab.
 5. Les 46 règles BB-GFX restent normatives ; identifier leurs dispositions spécifiques aux portraits et les adaptations nécessaires avant production nominale de bannières. Aucun nouveau gate lourd ni workflow automatique créé. Ne pas déclencher CLEAN-06 ni écrire sur main sans autorisation.
 6. Revue puis publication sur main après validation. Aucun changement Jira.
