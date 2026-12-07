@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogueVersion": 4,
+  "catalogueVersion": 5,
   "status": "planned",
   "canvas": {
     "width": 1024,
@@ -567,7 +567,7 @@
       "family": "sport",
       "revision": 1,
       "status": "candidate",
-      "conceptStatus": "selected_for_consolidation",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P01",
@@ -583,12 +583,28 @@
         "printedNumber": 1
       },
       "expectedPath": "emblems/e001/emblem.png",
-      "pilotReview": {
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P01-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e001/source.png",
+        "cutout": "assets/teams/banners/emblems/e001/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      },
+      "historicalPilotReview": {
         "stage": "EP02",
         "status": "approved",
         "date": "2026-12-07",
         "publication": "pending",
-        "note": "Validation artistique humaine du pilote et autorisation de poursuivre selon un niveau de finition proportionné au spike. Pas de perfectionnement supplémentaire systématique."
+        "note": "Validation artistique humaine du pilote et autorisation de poursuivre selon un niveau de finition proportionné au spike. Pas de perfectionnement supplémentaire systématique.",
+        "appliesTo": "ancienne version EP02, remplacée graphiquement par D02"
       }
     },
     {
@@ -596,8 +612,8 @@
       "label": "Ballon ailé",
       "family": "sport",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P01",
@@ -612,15 +628,30 @@
         "column": 2,
         "printedNumber": 2
       },
-      "expectedPath": "emblems/e002/emblem.png"
+      "expectedPath": "emblems/e002/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P01-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e002/source.png",
+        "cutout": "assets/teams/banners/emblems/e002/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E003",
       "label": "Ballon clouté",
       "family": "sport",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P01",
@@ -635,15 +666,30 @@
         "column": 3,
         "printedNumber": 3
       },
-      "expectedPath": "emblems/e003/emblem.png"
+      "expectedPath": "emblems/e003/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P01-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e003/source.png",
+        "cutout": "assets/teams/banners/emblems/e003/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E004",
       "label": "Coupe",
       "family": "sport",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P01",
@@ -658,15 +704,30 @@
         "column": 4,
         "printedNumber": 4
       },
-      "expectedPath": "emblems/e004/emblem.png"
+      "expectedPath": "emblems/e004/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P01-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e004/source.png",
+        "cutout": "assets/teams/banners/emblems/e004/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E005",
       "label": "Casque de jeu",
       "family": "sport",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P01",
@@ -681,15 +742,30 @@
         "column": 1,
         "printedNumber": 5
       },
-      "expectedPath": "emblems/e005/emblem.png"
+      "expectedPath": "emblems/e005/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P01-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e005/source.png",
+        "cutout": "assets/teams/banners/emblems/e005/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E006",
       "label": "Poing levé",
       "family": "combat",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P01",
@@ -704,15 +780,30 @@
         "column": 2,
         "printedNumber": 6
       },
-      "expectedPath": "emblems/e006/emblem.png"
+      "expectedPath": "emblems/e006/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P01-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e006/source.png",
+        "cutout": "assets/teams/banners/emblems/e006/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E007",
       "label": "Haches croisées",
       "family": "combat",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P01",
@@ -727,15 +818,30 @@
         "column": 3,
         "printedNumber": 7
       },
-      "expectedPath": "emblems/e007/emblem.png"
+      "expectedPath": "emblems/e007/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P01-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e007/source.png",
+        "cutout": "assets/teams/banners/emblems/e007/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E008",
       "label": "Bouclier",
       "family": "combat",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P01",
@@ -750,7 +856,22 @@
         "column": 4,
         "printedNumber": 8
       },
-      "expectedPath": "emblems/e008/emblem.png"
+      "expectedPath": "emblems/e008/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P01-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e008/source.png",
+        "cutout": "assets/teams/banners/emblems/e008/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E009",
@@ -758,7 +879,7 @@
       "family": "combat",
       "revision": 1,
       "status": "candidate",
-      "conceptStatus": "selected_for_consolidation",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P01",
@@ -774,12 +895,28 @@
         "printedNumber": 9
       },
       "expectedPath": "emblems/e009/emblem.png",
-      "pilotReview": {
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P01-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e009/source.png",
+        "cutout": "assets/teams/banners/emblems/e009/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      },
+      "historicalPilotReview": {
         "stage": "EP02",
         "status": "approved",
         "date": "2026-12-07",
         "publication": "pending",
-        "note": "Validation artistique humaine du pilote et autorisation de poursuivre selon un niveau de finition proportionné au spike. Pas de perfectionnement supplémentaire systématique."
+        "note": "Validation artistique humaine du pilote et autorisation de poursuivre selon un niveau de finition proportionné au spike. Pas de perfectionnement supplémentaire systématique.",
+        "appliesTo": "ancienne version EP02, remplacée graphiquement par D02"
       }
     },
     {
@@ -787,8 +924,8 @@
       "label": "Crâne et ballon",
       "family": "sport",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P01",
@@ -803,15 +940,30 @@
         "column": 2,
         "printedNumber": 10
       },
-      "expectedPath": "emblems/e010/emblem.png"
+      "expectedPath": "emblems/e010/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P01-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e010/source.png",
+        "cutout": "assets/teams/banners/emblems/e010/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E011",
       "label": "Os croisés",
       "family": "combat",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P01",
@@ -826,15 +978,30 @@
         "column": 3,
         "printedNumber": 11
       },
-      "expectedPath": "emblems/e011/emblem.png"
+      "expectedPath": "emblems/e011/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P01-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e011/source.png",
+        "cutout": "assets/teams/banners/emblems/e011/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E012",
       "label": "Mâchoire",
       "family": "combat",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P01",
@@ -849,15 +1016,30 @@
         "column": 4,
         "printedNumber": 12
       },
-      "expectedPath": "emblems/e012/emblem.png"
+      "expectedPath": "emblems/e012/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P01-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e012/source.png",
+        "cutout": "assets/teams/banners/emblems/e012/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E013",
       "label": "Œil furieux",
       "family": "combat",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P01",
@@ -872,15 +1054,30 @@
         "column": 1,
         "printedNumber": 13
       },
-      "expectedPath": "emblems/e013/emblem.png"
+      "expectedPath": "emblems/e013/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P01-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e013/source.png",
+        "cutout": "assets/teams/banners/emblems/e013/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E014",
       "label": "Trace de griffe",
       "family": "combat",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P01",
@@ -895,15 +1092,30 @@
         "column": 2,
         "printedNumber": 14
       },
-      "expectedPath": "emblems/e014/emblem.png"
+      "expectedPath": "emblems/e014/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P01-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e014/source.png",
+        "cutout": "assets/teams/banners/emblems/e014/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E015",
       "label": "Impact de choc",
       "family": "sport",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P01",
@@ -918,15 +1130,30 @@
         "column": 3,
         "printedNumber": 15
       },
-      "expectedPath": "emblems/e015/emblem.png"
+      "expectedPath": "emblems/e015/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P01-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e015/source.png",
+        "cutout": "assets/teams/banners/emblems/e015/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E016",
       "label": "Goutte de sang",
       "family": "combat",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P01",
@@ -941,15 +1168,30 @@
         "column": 4,
         "printedNumber": 16
       },
-      "expectedPath": "emblems/e016/emblem.png"
+      "expectedPath": "emblems/e016/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P01-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e016/source.png",
+        "cutout": "assets/teams/banners/emblems/e016/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E017",
       "label": "Couronne",
       "family": "heraldique",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P02",
@@ -964,15 +1206,30 @@
         "column": 1,
         "printedNumber": 17
       },
-      "expectedPath": "emblems/e017/emblem.png"
+      "expectedPath": "emblems/e017/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P02-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e017/source.png",
+        "cutout": "assets/teams/banners/emblems/e017/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E018",
       "label": "Couronne et lauriers",
       "family": "heraldique",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P02",
@@ -988,15 +1245,30 @@
         "printedNumber": 18
       },
       "expectedPath": "emblems/e018/emblem.png",
-      "productionNote": "Le dessin réel représente une couronne entourée de lauriers, non deux couronnes."
+      "productionNote": "Le dessin réel représente une couronne entourée de lauriers, non deux couronnes.",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P02-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e018/source.png",
+        "cutout": "assets/teams/banners/emblems/e018/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E019",
       "label": "Épée",
       "family": "combat",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P02",
@@ -1011,15 +1283,30 @@
         "column": 3,
         "printedNumber": 19
       },
-      "expectedPath": "emblems/e019/emblem.png"
+      "expectedPath": "emblems/e019/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P02-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e019/source.png",
+        "cutout": "assets/teams/banners/emblems/e019/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E020",
       "label": "Épées croisées",
       "family": "combat",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P02",
@@ -1034,15 +1321,30 @@
         "column": 4,
         "printedNumber": 20
       },
-      "expectedPath": "emblems/e020/emblem.png"
+      "expectedPath": "emblems/e020/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P02-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e020/source.png",
+        "cutout": "assets/teams/banners/emblems/e020/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E021",
       "label": "Marteau de guerre",
       "family": "combat",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P02",
@@ -1057,15 +1359,30 @@
         "column": 1,
         "printedNumber": 21
       },
-      "expectedPath": "emblems/e021/emblem.png"
+      "expectedPath": "emblems/e021/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P02-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e021/source.png",
+        "cutout": "assets/teams/banners/emblems/e021/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E022",
       "label": "Lance",
       "family": "combat",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P02",
@@ -1080,15 +1397,30 @@
         "column": 2,
         "printedNumber": 22
       },
-      "expectedPath": "emblems/e022/emblem.png"
+      "expectedPath": "emblems/e022/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P02-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e022/source.png",
+        "cutout": "assets/teams/banners/emblems/e022/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E023",
       "label": "Flèches",
       "family": "combat",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P02",
@@ -1103,15 +1435,30 @@
         "column": 3,
         "printedNumber": 23
       },
-      "expectedPath": "emblems/e023/emblem.png"
+      "expectedPath": "emblems/e023/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P02-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e023/source.png",
+        "cutout": "assets/teams/banners/emblems/e023/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E024",
       "label": "Rune de guerre",
       "family": "heraldique",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P02",
@@ -1126,15 +1473,30 @@
         "column": 4,
         "printedNumber": 24
       },
-      "expectedPath": "emblems/e024/emblem.png"
+      "expectedPath": "emblems/e024/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P02-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e024/source.png",
+        "cutout": "assets/teams/banners/emblems/e024/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E025",
       "label": "Chaîne brisée",
       "family": "combat",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P02",
@@ -1149,15 +1511,30 @@
         "column": 1,
         "printedNumber": 25
       },
-      "expectedPath": "emblems/e025/emblem.png"
+      "expectedPath": "emblems/e025/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P02-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e025/source.png",
+        "cutout": "assets/teams/banners/emblems/e025/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E026",
       "label": "Éclair",
       "family": "heraldique",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P02",
@@ -1172,15 +1549,30 @@
         "column": 2,
         "printedNumber": 26
       },
-      "expectedPath": "emblems/e026/emblem.png"
+      "expectedPath": "emblems/e026/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P02-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e026/source.png",
+        "cutout": "assets/teams/banners/emblems/e026/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E027",
       "label": "Flamme",
       "family": "heraldique",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P02",
@@ -1195,15 +1587,30 @@
         "column": 3,
         "printedNumber": 27
       },
-      "expectedPath": "emblems/e027/emblem.png"
+      "expectedPath": "emblems/e027/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P02-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e027/source.png",
+        "cutout": "assets/teams/banners/emblems/e027/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E028",
       "label": "Masque brutal",
       "family": "combat",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P02",
@@ -1218,15 +1625,30 @@
         "column": 4,
         "printedNumber": 28
       },
-      "expectedPath": "emblems/e028/emblem.png"
+      "expectedPath": "emblems/e028/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P02-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e028/source.png",
+        "cutout": "assets/teams/banners/emblems/e028/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E029",
       "label": "Tête de taureau",
       "family": "bestiaire",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P02",
@@ -1241,15 +1663,30 @@
         "column": 1,
         "printedNumber": 29
       },
-      "expectedPath": "emblems/e029/emblem.png"
+      "expectedPath": "emblems/e029/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P02-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e029/source.png",
+        "cutout": "assets/teams/banners/emblems/e029/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E030",
       "label": "Loup grondant",
       "family": "bestiaire",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P02",
@@ -1264,15 +1701,30 @@
         "column": 2,
         "printedNumber": 30
       },
-      "expectedPath": "emblems/e030/emblem.png"
+      "expectedPath": "emblems/e030/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P02-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e030/source.png",
+        "cutout": "assets/teams/banners/emblems/e030/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E031",
       "label": "Tête de dragon",
       "family": "bestiaire",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P02",
@@ -1287,15 +1739,30 @@
         "column": 3,
         "printedNumber": 31
       },
-      "expectedPath": "emblems/e031/emblem.png"
+      "expectedPath": "emblems/e031/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P02-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e031/source.png",
+        "cutout": "assets/teams/banners/emblems/e031/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E032",
       "label": "Griffes croisées",
       "family": "combat",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P02",
@@ -1310,15 +1777,30 @@
         "column": 4,
         "printedNumber": 32
       },
-      "expectedPath": "emblems/e032/emblem.png"
+      "expectedPath": "emblems/e032/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P02-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e032/source.png",
+        "cutout": "assets/teams/banners/emblems/e032/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E033",
       "label": "Crâne orc",
       "family": "combat",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P03",
@@ -1333,15 +1815,30 @@
         "column": 1,
         "printedNumber": 33
       },
-      "expectedPath": "emblems/e033/emblem.png"
+      "expectedPath": "emblems/e033/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P03-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e033/source.png",
+        "cutout": "assets/teams/banners/emblems/e033/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E034",
       "label": "Barbe naine",
       "family": "heraldique",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P03",
@@ -1356,15 +1853,30 @@
         "column": 2,
         "printedNumber": 34
       },
-      "expectedPath": "emblems/e034/emblem.png"
+      "expectedPath": "emblems/e034/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P03-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e034/source.png",
+        "cutout": "assets/teams/banners/emblems/e034/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E035",
       "label": "Arbre elfique",
       "family": "heraldique",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P03",
@@ -1379,15 +1891,30 @@
         "column": 3,
         "printedNumber": 35
       },
-      "expectedPath": "emblems/e035/emblem.png"
+      "expectedPath": "emblems/e035/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P03-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e035/source.png",
+        "cutout": "assets/teams/banners/emblems/e035/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E036",
       "label": "Aigle impérial",
       "family": "heraldique",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P03",
@@ -1402,15 +1929,30 @@
         "column": 4,
         "printedNumber": 36
       },
-      "expectedPath": "emblems/e036/emblem.png"
+      "expectedPath": "emblems/e036/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P03-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e036/source.png",
+        "cutout": "assets/teams/banners/emblems/e036/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E037",
       "label": "Griffon",
       "family": "bestiaire",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P03",
@@ -1425,15 +1967,30 @@
         "column": 1,
         "printedNumber": 37
       },
-      "expectedPath": "emblems/e037/emblem.png"
+      "expectedPath": "emblems/e037/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P03-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e037/source.png",
+        "cutout": "assets/teams/banners/emblems/e037/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E038",
       "label": "Étoile du Chaos",
       "family": "heraldique",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P03",
@@ -1448,15 +2005,30 @@
         "column": 2,
         "printedNumber": 38
       },
-      "expectedPath": "emblems/e038/emblem.png"
+      "expectedPath": "emblems/e038/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P03-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e038/source.png",
+        "cutout": "assets/teams/banners/emblems/e038/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E039",
       "label": "Rat",
       "family": "bestiaire",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P03",
@@ -1471,15 +2043,30 @@
         "column": 3,
         "printedNumber": 39
       },
-      "expectedPath": "emblems/e039/emblem.png"
+      "expectedPath": "emblems/e039/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P03-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e039/source.png",
+        "cutout": "assets/teams/banners/emblems/e039/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E040",
       "label": "Serpent",
       "family": "bestiaire",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P03",
@@ -1494,15 +2081,30 @@
         "column": 4,
         "printedNumber": 40
       },
-      "expectedPath": "emblems/e040/emblem.png"
+      "expectedPath": "emblems/e040/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P03-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e040/source.png",
+        "cutout": "assets/teams/banners/emblems/e040/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E041",
       "label": "Sanglier",
       "family": "bestiaire",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P03",
@@ -1518,15 +2120,30 @@
         "printedNumber": 41
       },
       "expectedPath": "emblems/e041/emblem.png",
-      "productionNote": "Concept initial de sanglier. À différencier de E080 lors du pilote (silhouette entière proposée si nécessaire)."
+      "productionNote": "Concept initial de sanglier. À différencier de E080 lors du pilote (silhouette entière proposée si nécessaire).",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P03-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e041/source.png",
+        "cutout": "assets/teams/banners/emblems/e041/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E042",
       "label": "Tentacules",
       "family": "bestiaire",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P03",
@@ -1541,15 +2158,30 @@
         "column": 2,
         "printedNumber": 42
       },
-      "expectedPath": "emblems/e042/emblem.png"
+      "expectedPath": "emblems/e042/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P03-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e042/source.png",
+        "cutout": "assets/teams/banners/emblems/e042/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E043",
       "label": "Champignon",
       "family": "satire",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P03",
@@ -1564,15 +2196,30 @@
         "column": 3,
         "printedNumber": 43
       },
-      "expectedPath": "emblems/e043/emblem.png"
+      "expectedPath": "emblems/e043/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P03-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e043/source.png",
+        "cutout": "assets/teams/banners/emblems/e043/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E044",
       "label": "Enclume",
       "family": "satire",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P03",
@@ -1587,15 +2234,30 @@
         "column": 4,
         "printedNumber": 44
       },
-      "expectedPath": "emblems/e044/emblem.png"
+      "expectedPath": "emblems/e044/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P03-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e044/source.png",
+        "cutout": "assets/teams/banners/emblems/e044/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E045",
       "label": "Chope",
       "family": "satire",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P03",
@@ -1610,15 +2272,30 @@
         "column": 1,
         "printedNumber": 45
       },
-      "expectedPath": "emblems/e045/emblem.png"
+      "expectedPath": "emblems/e045/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P03-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e045/source.png",
+        "cutout": "assets/teams/banners/emblems/e045/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E046",
       "label": "Balance",
       "family": "satire",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P03",
@@ -1633,15 +2310,30 @@
         "column": 2,
         "printedNumber": 46
       },
-      "expectedPath": "emblems/e046/emblem.png"
+      "expectedPath": "emblems/e046/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P03-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e046/source.png",
+        "cutout": "assets/teams/banners/emblems/e046/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E047",
       "label": "Bourse",
       "family": "satire",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P03",
@@ -1656,15 +2348,30 @@
         "column": 3,
         "printedNumber": 47
       },
-      "expectedPath": "emblems/e047/emblem.png"
+      "expectedPath": "emblems/e047/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P03-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e047/source.png",
+        "cutout": "assets/teams/banners/emblems/e047/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E048",
       "label": "Stade",
       "family": "sport",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P03",
@@ -1679,7 +2386,22 @@
         "column": 4,
         "printedNumber": 48
       },
-      "expectedPath": "emblems/e048/emblem.png"
+      "expectedPath": "emblems/e048/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P03-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e048/source.png",
+        "cutout": "assets/teams/banners/emblems/e048/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E049",
@@ -1687,7 +2409,7 @@
       "family": "heraldique",
       "revision": 1,
       "status": "candidate",
-      "conceptStatus": "selected_for_consolidation",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P04",
@@ -1709,21 +2431,64 @@
         "printedNumber": 49
       },
       "expectedPath": "emblems/e049/emblem.png",
-      "pilotReview": {
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P04-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e049/source.png",
+        "cutout": "assets/teams/banners/emblems/e049/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      },
+      "historicalPilotReview": {
         "stage": "EP02",
         "status": "approved",
         "date": "2026-12-07",
         "publication": "pending",
-        "note": "Validation artistique humaine du pilote et autorisation de poursuivre selon un niveau de finition proportionné au spike. Pas de perfectionnement supplémentaire systématique."
-      }
+        "note": "Validation artistique humaine du pilote et autorisation de poursuivre selon un niveau de finition proportionné au spike. Pas de perfectionnement supplémentaire systématique.",
+        "appliesTo": "ancienne version EP02, remplacée graphiquement par D02"
+      },
+      "variants": [
+        {
+          "id": "E049v",
+          "subjectId": "E049",
+          "reference": {
+            "plate": "P06",
+            "row": 3,
+            "column": 1,
+            "printedNumber": 79
+          },
+          "cutoutReview": {
+            "stage": "P06-D02",
+            "status": "approved",
+            "date": "2026-12-07",
+            "scope": "détourage artistique des dessins peints",
+            "publication": "pending"
+          },
+          "technicalStatus": "cutout_only",
+          "assets": {
+            "source": "_bmad-output/test-artifacts/teams/banners/variants/p06/e049/source.png",
+            "cutout": "_bmad-output/test-artifacts/teams/banners/variants/p06/e049/cutout.png",
+            "publication": "pending",
+            "neutralization": "pending",
+            "tintMask": "pending"
+          }
+        }
+      ]
     },
     {
       "id": "E050",
       "label": "Hermine bretonne",
       "family": "heraldique",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P04",
@@ -1739,21 +2504,63 @@
         }
       ],
       "preferredReference": {
-        "plate": "P06",
-        "row": 3,
+        "plate": "P04",
+        "row": 1,
         "column": 2,
-        "printedNumber": 80
+        "printedNumber": 50
       },
       "expectedPath": "emblems/e050/emblem.png",
-      "productionNote": "Retenir la moucheture héraldique bretonne, variante P06 plus canonique visuellement."
+      "productionNote": "Retenir la moucheture héraldique bretonne, variante P06 plus canonique visuellement.",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P04-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e050/source.png",
+        "cutout": "assets/teams/banners/emblems/e050/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      },
+      "variants": [
+        {
+          "id": "E050v",
+          "subjectId": "E050",
+          "reference": {
+            "plate": "P06",
+            "row": 3,
+            "column": 2,
+            "printedNumber": 80
+          },
+          "cutoutReview": {
+            "stage": "P06-D02",
+            "status": "approved",
+            "date": "2026-12-07",
+            "scope": "détourage artistique des dessins peints",
+            "publication": "pending"
+          },
+          "technicalStatus": "cutout_only",
+          "assets": {
+            "source": "_bmad-output/test-artifacts/teams/banners/variants/p06/e050/source.png",
+            "cutout": "_bmad-output/test-artifacts/teams/banners/variants/p06/e050/cutout.png",
+            "publication": "pending",
+            "neutralization": "pending",
+            "tintMask": "pending"
+          }
+        }
+      ]
     },
     {
       "id": "E051",
       "label": "Fleur de lys",
       "family": "heraldique",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P04",
@@ -1774,15 +2581,57 @@
         "column": 3,
         "printedNumber": 51
       },
-      "expectedPath": "emblems/e051/emblem.png"
+      "expectedPath": "emblems/e051/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P04-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e051/source.png",
+        "cutout": "assets/teams/banners/emblems/e051/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      },
+      "variants": [
+        {
+          "id": "E051v",
+          "subjectId": "E051",
+          "reference": {
+            "plate": "P06",
+            "row": 3,
+            "column": 3,
+            "printedNumber": 81
+          },
+          "cutoutReview": {
+            "stage": "P06-D02",
+            "status": "approved",
+            "date": "2026-12-07",
+            "scope": "détourage artistique des dessins peints",
+            "publication": "pending"
+          },
+          "technicalStatus": "cutout_only",
+          "assets": {
+            "source": "_bmad-output/test-artifacts/teams/banners/variants/p06/e051/source.png",
+            "cutout": "_bmad-output/test-artifacts/teams/banners/variants/p06/e051/cutout.png",
+            "publication": "pending",
+            "neutralization": "pending",
+            "tintMask": "pending"
+          }
+        }
+      ]
     },
     {
       "id": "E052",
       "label": "Lion marchant",
       "family": "heraldique",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P04",
@@ -1803,15 +2652,57 @@
         "column": 4,
         "printedNumber": 52
       },
-      "expectedPath": "emblems/e052/emblem.png"
+      "expectedPath": "emblems/e052/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P04-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e052/source.png",
+        "cutout": "assets/teams/banners/emblems/e052/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      },
+      "variants": [
+        {
+          "id": "E052v",
+          "subjectId": "E052",
+          "reference": {
+            "plate": "P06",
+            "row": 3,
+            "column": 4,
+            "printedNumber": 82
+          },
+          "cutoutReview": {
+            "stage": "P06-D02",
+            "status": "approved",
+            "date": "2026-12-07",
+            "scope": "détourage artistique des dessins peints",
+            "publication": "pending"
+          },
+          "technicalStatus": "cutout_only",
+          "assets": {
+            "source": "_bmad-output/test-artifacts/teams/banners/variants/p06/e052/source.png",
+            "cutout": "_bmad-output/test-artifacts/teams/banners/variants/p06/e052/cutout.png",
+            "publication": "pending",
+            "neutralization": "pending",
+            "tintMask": "pending"
+          }
+        }
+      ]
     },
     {
       "id": "E053",
       "label": "Cheval cabré",
       "family": "heraldique",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P04",
@@ -1833,15 +2724,57 @@
         "printedNumber": 53
       },
       "expectedPath": "emblems/e053/emblem.png",
-      "productionNote": "Cheval cabré original, clin d’œil automobile sans reproduction exacte du logo."
+      "productionNote": "Cheval cabré original, clin d’œil automobile sans reproduction exacte du logo.",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P04-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e053/source.png",
+        "cutout": "assets/teams/banners/emblems/e053/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      },
+      "variants": [
+        {
+          "id": "E053v",
+          "subjectId": "E053",
+          "reference": {
+            "plate": "P06",
+            "row": 3,
+            "column": 5,
+            "printedNumber": 83
+          },
+          "cutoutReview": {
+            "stage": "P06-D02",
+            "status": "approved",
+            "date": "2026-12-07",
+            "scope": "détourage artistique des dessins peints",
+            "publication": "pending"
+          },
+          "technicalStatus": "cutout_only",
+          "assets": {
+            "source": "_bmad-output/test-artifacts/teams/banners/variants/p06/e053/source.png",
+            "cutout": "_bmad-output/test-artifacts/teams/banners/variants/p06/e053/cutout.png",
+            "publication": "pending",
+            "neutralization": "pending",
+            "tintMask": "pending"
+          }
+        }
+      ]
     },
     {
       "id": "E054",
       "label": "Triple rayon de paix",
       "family": "postapo",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P04",
@@ -1863,15 +2796,57 @@
         "printedNumber": 54
       },
       "expectedPath": "emblems/e054/emblem.png",
-      "productionNote": "Triple rayon inspiré du clin d’œil Mercedes demandé ; différencier du symbole pacifiste ☮ et créer une variante originale."
+      "productionNote": "Triple rayon inspiré du clin d’œil Mercedes demandé ; différencier du symbole pacifiste ☮ et créer une variante originale.",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P04-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e054/source.png",
+        "cutout": "assets/teams/banners/emblems/e054/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      },
+      "variants": [
+        {
+          "id": "E054v",
+          "subjectId": "E054",
+          "reference": {
+            "plate": "P06",
+            "row": 4,
+            "column": 1,
+            "printedNumber": 84
+          },
+          "cutoutReview": {
+            "stage": "P06-D02",
+            "status": "approved",
+            "date": "2026-12-07",
+            "scope": "détourage artistique des dessins peints",
+            "publication": "pending"
+          },
+          "technicalStatus": "cutout_only",
+          "assets": {
+            "source": "_bmad-output/test-artifacts/teams/banners/variants/p06/e054/source.png",
+            "cutout": "_bmad-output/test-artifacts/teams/banners/variants/p06/e054/cutout.png",
+            "publication": "pending",
+            "neutralization": "pending",
+            "tintMask": "pending"
+          }
+        }
+      ]
     },
     {
       "id": "E055",
       "label": "Patte d’ours",
       "family": "bestiaire",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P04",
@@ -1892,15 +2867,57 @@
         "column": 2,
         "printedNumber": 55
       },
-      "expectedPath": "emblems/e055/emblem.png"
+      "expectedPath": "emblems/e055/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P04-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e055/source.png",
+        "cutout": "assets/teams/banners/emblems/e055/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      },
+      "variants": [
+        {
+          "id": "E055v",
+          "subjectId": "E055",
+          "reference": {
+            "plate": "P06",
+            "row": 2,
+            "column": 4,
+            "printedNumber": 77
+          },
+          "cutoutReview": {
+            "stage": "P06-D02",
+            "status": "approved",
+            "date": "2026-12-07",
+            "scope": "détourage artistique des dessins peints",
+            "publication": "pending"
+          },
+          "technicalStatus": "cutout_only",
+          "assets": {
+            "source": "_bmad-output/test-artifacts/teams/banners/variants/p06/e055/source.png",
+            "cutout": "_bmad-output/test-artifacts/teams/banners/variants/p06/e055/cutout.png",
+            "publication": "pending",
+            "neutralization": "pending",
+            "tintMask": "pending"
+          }
+        }
+      ]
     },
     {
       "id": "E056",
       "label": "Tête d’ours hurlant",
       "family": "bestiaire",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P04",
@@ -1921,15 +2938,57 @@
         "column": 3,
         "printedNumber": 56
       },
-      "expectedPath": "emblems/e056/emblem.png"
+      "expectedPath": "emblems/e056/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P04-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e056/source.png",
+        "cutout": "assets/teams/banners/emblems/e056/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      },
+      "variants": [
+        {
+          "id": "E056v",
+          "subjectId": "E056",
+          "reference": {
+            "plate": "P06",
+            "row": 2,
+            "column": 5,
+            "printedNumber": 78
+          },
+          "cutoutReview": {
+            "stage": "P06-D02",
+            "status": "approved",
+            "date": "2026-12-07",
+            "scope": "détourage artistique des dessins peints",
+            "publication": "pending"
+          },
+          "technicalStatus": "cutout_only",
+          "assets": {
+            "source": "_bmad-output/test-artifacts/teams/banners/variants/p06/e056/source.png",
+            "cutout": "_bmad-output/test-artifacts/teams/banners/variants/p06/e056/cutout.png",
+            "publication": "pending",
+            "neutralization": "pending",
+            "tintMask": "pending"
+          }
+        }
+      ]
     },
     {
       "id": "E057",
       "label": "Crâne et cubitus croisés",
       "family": "combat",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P04",
@@ -1950,15 +3009,57 @@
         "column": 4,
         "printedNumber": 57
       },
-      "expectedPath": "emblems/e057/emblem.png"
+      "expectedPath": "emblems/e057/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P04-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e057/source.png",
+        "cutout": "assets/teams/banners/emblems/e057/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      },
+      "variants": [
+        {
+          "id": "E057v",
+          "subjectId": "E057",
+          "reference": {
+            "plate": "P06",
+            "row": 4,
+            "column": 3,
+            "printedNumber": 86
+          },
+          "cutoutReview": {
+            "stage": "P06-D02",
+            "status": "approved",
+            "date": "2026-12-07",
+            "scope": "détourage artistique des dessins peints",
+            "publication": "pending"
+          },
+          "technicalStatus": "cutout_only",
+          "assets": {
+            "source": "_bmad-output/test-artifacts/teams/banners/variants/p06/e057/source.png",
+            "cutout": "_bmad-output/test-artifacts/teams/banners/variants/p06/e057/cutout.png",
+            "publication": "pending",
+            "neutralization": "pending",
+            "tintMask": "pending"
+          }
+        }
+      ]
     },
     {
       "id": "E058",
       "label": "Rond calligraphique asiatique",
       "family": "heraldique",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P04",
@@ -1980,15 +3081,57 @@
         "printedNumber": 58
       },
       "expectedPath": "emblems/e058/emblem.png",
-      "productionNote": "Sceau rond avec caractère asiatique lisible et vérifié avant production ; clin d’œil manga, sans copie exacte d’un insigne existant."
+      "productionNote": "Sceau rond avec caractère asiatique lisible et vérifié avant production ; clin d’œil manga, sans copie exacte d’un insigne existant.",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P04-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e058/source.png",
+        "cutout": "assets/teams/banners/emblems/e058/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      },
+      "variants": [
+        {
+          "id": "E058v",
+          "subjectId": "E058",
+          "reference": {
+            "plate": "P06",
+            "row": 4,
+            "column": 2,
+            "printedNumber": 85
+          },
+          "cutoutReview": {
+            "stage": "P06-D02",
+            "status": "approved",
+            "date": "2026-12-07",
+            "scope": "détourage artistique des dessins peints",
+            "publication": "pending"
+          },
+          "technicalStatus": "cutout_only",
+          "assets": {
+            "source": "_bmad-output/test-artifacts/teams/banners/variants/p06/e058/source.png",
+            "cutout": "_bmad-output/test-artifacts/teams/banners/variants/p06/e058/cutout.png",
+            "publication": "pending",
+            "neutralization": "pending",
+            "tintMask": "pending"
+          }
+        }
+      ]
     },
     {
       "id": "E059",
       "label": "Cochon rôti",
       "family": "satire",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P05",
@@ -2003,15 +3146,30 @@
         "column": 1,
         "printedNumber": 49
       },
-      "expectedPath": "emblems/e059/emblem.png"
+      "expectedPath": "emblems/e059/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P05-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e059/source.png",
+        "cutout": "assets/teams/banners/emblems/e059/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E060",
       "label": "Bretzel clouté",
       "family": "satire",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P05",
@@ -2026,15 +3184,30 @@
         "column": 2,
         "printedNumber": 50
       },
-      "expectedPath": "emblems/e060/emblem.png"
+      "expectedPath": "emblems/e060/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P05-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e060/source.png",
+        "cutout": "assets/teams/banners/emblems/e060/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E061",
       "label": "Hachoir de boucher",
       "family": "satire",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P05",
@@ -2049,15 +3222,30 @@
         "column": 3,
         "printedNumber": 51
       },
-      "expectedPath": "emblems/e061/emblem.png"
+      "expectedPath": "emblems/e061/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P05-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e061/source.png",
+        "cutout": "assets/teams/banners/emblems/e061/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E062",
       "label": "Saucisse en spirale",
       "family": "satire",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P05",
@@ -2072,15 +3260,30 @@
         "column": 4,
         "printedNumber": 52
       },
-      "expectedPath": "emblems/e062/emblem.png"
+      "expectedPath": "emblems/e062/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P05-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e062/source.png",
+        "cutout": "assets/teams/banners/emblems/e062/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E063",
       "label": "Deux dés croisés",
       "family": "jeu",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P05",
@@ -2096,15 +3299,30 @@
         "printedNumber": 53
       },
       "expectedPath": "emblems/e063/emblem.png",
-      "productionNote": "Deux dés entrecroisés ou superposés de manière lisible ; la planche les juxtapose."
+      "productionNote": "Deux dés entrecroisés ou superposés de manière lisible ; la planche les juxtapose.",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P05-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e063/source.png",
+        "cutout": "assets/teams/banners/emblems/e063/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E064",
       "label": "Pièce frappée d’un crâne",
       "family": "jeu",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P05",
@@ -2119,15 +3337,30 @@
         "column": 1,
         "printedNumber": 54
       },
-      "expectedPath": "emblems/e064/emblem.png"
+      "expectedPath": "emblems/e064/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P05-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e064/source.png",
+        "cutout": "assets/teams/banners/emblems/e064/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E065",
       "label": "Matraque",
       "family": "combat",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P05",
@@ -2142,15 +3375,30 @@
         "column": 2,
         "printedNumber": 55
       },
-      "expectedPath": "emblems/e065/emblem.png"
+      "expectedPath": "emblems/e065/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P05-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e065/source.png",
+        "cutout": "assets/teams/banners/emblems/e065/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E066",
       "label": "Poing américain",
       "family": "combat",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P05",
@@ -2165,15 +3413,30 @@
         "column": 3,
         "printedNumber": 56
       },
-      "expectedPath": "emblems/e066/emblem.png"
+      "expectedPath": "emblems/e066/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P05-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e066/source.png",
+        "cutout": "assets/teams/banners/emblems/e066/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E067",
       "label": "Baril radioactif",
       "family": "postapo",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P05",
@@ -2188,15 +3451,30 @@
         "column": 4,
         "printedNumber": 57
       },
-      "expectedPath": "emblems/e067/emblem.png"
+      "expectedPath": "emblems/e067/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P05-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e067/source.png",
+        "cutout": "assets/teams/banners/emblems/e067/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E068",
       "label": "Masque à gaz",
       "family": "postapo",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P05",
@@ -2211,15 +3489,30 @@
         "column": 5,
         "printedNumber": 58
       },
-      "expectedPath": "emblems/e068/emblem.png"
+      "expectedPath": "emblems/e068/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P05-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e068/source.png",
+        "cutout": "assets/teams/banners/emblems/e068/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E069",
       "label": "Panneau de danger",
       "family": "postapo",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P05",
@@ -2234,15 +3527,30 @@
         "column": 1,
         "printedNumber": 59
       },
-      "expectedPath": "emblems/e069/emblem.png"
+      "expectedPath": "emblems/e069/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P05-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e069/source.png",
+        "cutout": "assets/teams/banners/emblems/e069/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E070",
       "label": "Tour de transmission",
       "family": "postapo",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P05",
@@ -2257,15 +3565,30 @@
         "column": 2,
         "printedNumber": 60
       },
-      "expectedPath": "emblems/e070/emblem.png"
+      "expectedPath": "emblems/e070/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P05-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e070/source.png",
+        "cutout": "assets/teams/banners/emblems/e070/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E071",
       "label": "Bidon d’essence",
       "family": "postapo",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P05",
@@ -2280,15 +3603,30 @@
         "column": 3,
         "printedNumber": 61
       },
-      "expectedPath": "emblems/e071/emblem.png"
+      "expectedPath": "emblems/e071/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P05-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e071/source.png",
+        "cutout": "assets/teams/banners/emblems/e071/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E072",
       "label": "Rune de communication (Bluetooth détourné)",
       "family": "postapo",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P05",
@@ -2304,15 +3642,30 @@
         "printedNumber": 62
       },
       "expectedPath": "emblems/e072/emblem.png",
-      "productionNote": "Détournement runique du signe Bluetooth ; éviter la reproduction de l’identité de marque."
+      "productionNote": "Détournement runique du signe Bluetooth ; éviter la reproduction de l’identité de marque.",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P05-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e072/source.png",
+        "cutout": "assets/teams/banners/emblems/e072/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E073",
       "label": "Fourchette et couteau croisés",
       "family": "satire",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P05",
@@ -2327,15 +3680,30 @@
         "column": 5,
         "printedNumber": 63
       },
-      "expectedPath": "emblems/e073/emblem.png"
+      "expectedPath": "emblems/e073/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P05-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e073/source.png",
+        "cutout": "assets/teams/banners/emblems/e073/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E074",
       "label": "Main au couteau pointé vers le bas",
       "family": "combat",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P05",
@@ -2350,15 +3718,30 @@
         "column": 1,
         "printedNumber": 64
       },
-      "expectedPath": "emblems/e074/emblem.png"
+      "expectedPath": "emblems/e074/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P05-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e074/source.png",
+        "cutout": "assets/teams/banners/emblems/e074/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E075",
       "label": "Croissant de lune et étoile",
       "family": "heraldique",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P05",
@@ -2373,7 +3756,22 @@
         "column": 2,
         "printedNumber": 65
       },
-      "expectedPath": "emblems/e075/emblem.png"
+      "expectedPath": "emblems/e075/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P05-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e075/source.png",
+        "cutout": "assets/teams/banners/emblems/e075/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E076",
@@ -2381,7 +3779,7 @@
       "family": "jeu",
       "revision": 1,
       "status": "candidate",
-      "conceptStatus": "selected_for_consolidation",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P05",
@@ -2398,12 +3796,28 @@
       },
       "expectedPath": "emblems/e076/emblem.png",
       "productionNote": "Dé en mouvement, avec crâne sur une face et points sur les autres.",
-      "pilotReview": {
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P05-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e076/source.png",
+        "cutout": "assets/teams/banners/emblems/e076/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      },
+      "historicalPilotReview": {
         "stage": "EP02",
         "status": "approved",
         "date": "2026-12-07",
         "publication": "pending",
-        "note": "Validation artistique humaine du pilote et autorisation de poursuivre selon un niveau de finition proportionné au spike. Pas de perfectionnement supplémentaire systématique."
+        "note": "Validation artistique humaine du pilote et autorisation de poursuivre selon un niveau de finition proportionné au spike. Pas de perfectionnement supplémentaire systématique.",
+        "appliesTo": "ancienne version EP02, remplacée graphiquement par D02"
       }
     },
     {
@@ -2411,8 +3825,8 @@
       "label": "Faucille",
       "family": "combat",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P05",
@@ -2427,15 +3841,30 @@
         "column": 4,
         "printedNumber": 67
       },
-      "expectedPath": "emblems/e077/emblem.png"
+      "expectedPath": "emblems/e077/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P05-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e077/source.png",
+        "cutout": "assets/teams/banners/emblems/e077/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E078",
       "label": "Symbole nucléaire",
       "family": "postapo",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P05",
@@ -2450,15 +3879,30 @@
         "column": 5,
         "printedNumber": 68
       },
-      "expectedPath": "emblems/e078/emblem.png"
+      "expectedPath": "emblems/e078/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P05-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e078/source.png",
+        "cutout": "assets/teams/banners/emblems/e078/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E079",
       "label": "Aigle bicéphale caricatural",
       "family": "heraldique",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P06",
@@ -2474,15 +3918,30 @@
         "printedNumber": 69
       },
       "expectedPath": "emblems/e079/emblem.png",
-      "productionNote": "Caricature bicéphale à accentuer si nécessaire."
+      "productionNote": "Caricature bicéphale à accentuer si nécessaire.",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P06-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e079/source.png",
+        "cutout": "assets/teams/banners/emblems/e079/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E080",
       "label": "Tête de sanglier",
       "family": "bestiaire",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P06",
@@ -2498,15 +3957,30 @@
         "printedNumber": 70
       },
       "expectedPath": "emblems/e080/emblem.png",
-      "productionNote": "Tête de sanglier en profil, à distinguer d’E041."
+      "productionNote": "Tête de sanglier en profil, à distinguer d’E041.",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P06-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e080/source.png",
+        "cutout": "assets/teams/banners/emblems/e080/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E081",
       "label": "Corbeau",
       "family": "bestiaire",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P06",
@@ -2521,15 +3995,30 @@
         "column": 3,
         "printedNumber": 71
       },
-      "expectedPath": "emblems/e081/emblem.png"
+      "expectedPath": "emblems/e081/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P06-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e081/source.png",
+        "cutout": "assets/teams/banners/emblems/e081/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E082",
       "label": "Bélier",
       "family": "bestiaire",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P06",
@@ -2544,15 +4033,30 @@
         "column": 4,
         "printedNumber": 72
       },
-      "expectedPath": "emblems/e082/emblem.png"
+      "expectedPath": "emblems/e082/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P06-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e082/source.png",
+        "cutout": "assets/teams/banners/emblems/e082/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E083",
       "label": "Corne de taureau",
       "family": "bestiaire",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P06",
@@ -2568,15 +4072,30 @@
         "printedNumber": 73
       },
       "expectedPath": "emblems/e083/emblem.png",
-      "productionNote": "Mettre l’accent sur la ou les cornes seules pour distinguer de E029 (la planche montre encore un crâne de taureau)."
+      "productionNote": "Mettre l’accent sur la ou les cornes seules pour distinguer de E029 (la planche montre encore un crâne de taureau).",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P06-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e083/source.png",
+        "cutout": "assets/teams/banners/emblems/e083/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E084",
       "label": "Loup hurlant",
       "family": "bestiaire",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P06",
@@ -2591,15 +4110,30 @@
         "column": 1,
         "printedNumber": 74
       },
-      "expectedPath": "emblems/e084/emblem.png"
+      "expectedPath": "emblems/e084/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P06-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e084/source.png",
+        "cutout": "assets/teams/banners/emblems/e084/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E085",
       "label": "Serre d’aigle",
       "family": "bestiaire",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P06",
@@ -2614,15 +4148,30 @@
         "column": 2,
         "printedNumber": 75
       },
-      "expectedPath": "emblems/e085/emblem.png"
+      "expectedPath": "emblems/e085/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P06-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e085/source.png",
+        "cutout": "assets/teams/banners/emblems/e085/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     },
     {
       "id": "E086",
       "label": "Scorpion",
       "family": "bestiaire",
       "revision": 1,
-      "status": "planned",
-      "conceptStatus": "selected_for_consolidation",
+      "status": "candidate",
+      "conceptStatus": "painted_cutout_approved",
       "references": [
         {
           "plate": "P06",
@@ -2637,7 +4186,98 @@
         "column": 3,
         "printedNumber": 76
       },
-      "expectedPath": "emblems/e086/emblem.png"
+      "expectedPath": "emblems/e086/emblem.png",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P06-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e086/source.png",
+        "cutout": "assets/teams/banners/emblems/e086/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
+    },
+    {
+      "id": "E087",
+      "label": "Dé à six faces simple",
+      "family": "jeu",
+      "revision": 1,
+      "status": "candidate",
+      "references": [
+        {
+          "plate": "P06",
+          "row": 4,
+          "column": 4,
+          "printedNumber": 87
+        }
+      ],
+      "preferredReference": {
+        "plate": "P06",
+        "row": 4,
+        "column": 4,
+        "printedNumber": 87
+      },
+      "expectedPath": "emblems/e087/emblem.png",
+      "conceptStatus": "painted_cutout_approved",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P06-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e087/source.png",
+        "cutout": "assets/teams/banners/emblems/e087/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
+    },
+    {
+      "id": "E088",
+      "label": "Faucon stylisé",
+      "family": "bestiaire",
+      "revision": 1,
+      "status": "candidate",
+      "references": [
+        {
+          "plate": "P06",
+          "row": 4,
+          "column": 5,
+          "printedNumber": 88
+        }
+      ],
+      "preferredReference": {
+        "plate": "P06",
+        "row": 4,
+        "column": 5,
+        "printedNumber": 88
+      },
+      "expectedPath": "emblems/e088/emblem.png",
+      "conceptStatus": "painted_cutout_approved",
+      "technicalStatus": "cutout_only",
+      "cutoutReview": {
+        "stage": "P06-D02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "scope": "détourage artistique des dessins peints",
+        "publication": "pending"
+      },
+      "assets": {
+        "source": "assets/teams/banners/emblems/e088/source.png",
+        "cutout": "assets/teams/banners/emblems/e088/cutout.png",
+        "publication": "pending",
+        "neutralization": "pending",
+        "tintMask": "pending"
+      }
     }
   ],
   "artDirectionReview": {
@@ -2671,12 +4311,12 @@
     }
   },
   "emblemDesign": {
-    "status": "consolidated_pending_isolated_art_review",
+    "status": "cutouts_approved_neutralization_pending",
     "date": "2026-12-07",
-    "activeCount": 86,
+    "activeCount": 88,
     "previousCatalogueCommit": "ee189ed601a026991949fd6c6b6dea63a1d83ee8",
     "previousIds": "E01–E24 (planned, never published; replaced by E001–E086)",
-    "direction": "Symboles sportifs, guerriers, bestiaire, héraldique, jeu et satire post-apocalyptique. Universels, peinture rustique, silhouettes fortes, pas de fond ni de texte sauf calligraphie intrinsèque du symbole. Pas de style par espèce.",
+    "direction": "Peinture artisanale médiévale mate, silhouettes des six planches validées, universelle sans style par espèce ; aucun redessin non autorisé.",
     "plates": [
       {
         "id": "P01",
@@ -2685,7 +4325,17 @@
         "printedStart": 1,
         "sourceFilename": "a_high_detail_concept_art_sheet_for_blood_bowl_sty.png",
         "sha256": "595a3910c19be5c432eb8093d88c1d0037b2441ecd262fee209fb5bbb7633af1",
-        "publication": "pending"
+        "publication": "pending",
+        "paintedPath": "_bmad-output/test-artifacts/teams/banners/references/p01/painted.png",
+        "conceptBackupPath": "_bmad-output/test-artifacts/teams/banners/references/p01/concept.png",
+        "paintedSha256": "202342601f3d023d06df9218d6d193810345e9d375c2853779cf016583cd21ee",
+        "cutoutReview": {
+          "stage": "P01-D02",
+          "status": "approved",
+          "date": "2026-12-07",
+          "scope": "détourage artistique des dessins peints",
+          "publication": "pending"
+        }
       },
       {
         "id": "P02",
@@ -2694,7 +4344,17 @@
         "printedStart": 17,
         "sourceFilename": "a_high_detail_catalogue_emblèmes_lot_2_concept.png",
         "sha256": "d16104d0904c57623b2ee307da285ba76019429db1efbe1c6e44cb801b3a5b17",
-        "publication": "pending"
+        "publication": "pending",
+        "paintedPath": "_bmad-output/test-artifacts/teams/banners/references/p02/painted.png",
+        "conceptBackupPath": "_bmad-output/test-artifacts/teams/banners/references/p02/concept.png",
+        "paintedSha256": "0f28210b21b7a481a11947422756a321fc144c509dc2362bb7744400e6c9bb26",
+        "cutoutReview": {
+          "stage": "P02-D02",
+          "status": "approved",
+          "date": "2026-12-07",
+          "scope": "détourage artistique des dessins peints",
+          "publication": "pending"
+        }
       },
       {
         "id": "P03",
@@ -2703,7 +4363,17 @@
         "printedStart": 33,
         "sourceFilename": "a_detailed_high_detail_illustrated_concept_sheet.png",
         "sha256": "657b59c280af48f15bc7cd13b470bf477c746c510b70a3b05765f49128078810",
-        "publication": "pending"
+        "publication": "pending",
+        "paintedPath": "_bmad-output/test-artifacts/teams/banners/references/p03/painted.png",
+        "conceptBackupPath": "_bmad-output/test-artifacts/teams/banners/references/p03/concept.png",
+        "paintedSha256": "607608d75981ce380b191d1e141b8c431ea4c05230ecb176c0d6bb63405707fe",
+        "cutoutReview": {
+          "stage": "P03-D02",
+          "status": "approved",
+          "date": "2026-12-07",
+          "scope": "détourage artistique des dessins peints",
+          "publication": "pending"
+        }
       },
       {
         "id": "P04",
@@ -2712,7 +4382,17 @@
         "printedStart": 49,
         "sourceFilename": "catalogue_blood_bowl_emblèmes_49_58.png",
         "sha256": "681ec7246cc0bedd186530f6c96440efd53ceb529c0ca89f4188a37be0393863",
-        "publication": "pending"
+        "publication": "pending",
+        "paintedPath": "_bmad-output/test-artifacts/teams/banners/references/p04/painted.png",
+        "conceptBackupPath": "_bmad-output/test-artifacts/teams/banners/references/p04/concept.png",
+        "paintedSha256": "3a7caaea8a14c072d3067669aa889fef46b1545340f8d9a2f254b334f9294309",
+        "cutoutReview": {
+          "stage": "P04-D02",
+          "status": "approved",
+          "date": "2026-12-07",
+          "scope": "détourage artistique des dessins peints",
+          "publication": "pending"
+        }
       },
       {
         "id": "P05",
@@ -2721,7 +4401,17 @@
         "printedStart": 49,
         "sourceFilename": "a_detailed_illustrated_concept_sheet_in_the_same_b.png",
         "sha256": "6e0649c435a3cbaf9d6ef4b5013893bd28e35ca96288a31abc9aa918f2b8a4a2",
-        "publication": "pending"
+        "publication": "pending",
+        "paintedPath": "_bmad-output/test-artifacts/teams/banners/references/p05/painted.png",
+        "conceptBackupPath": "_bmad-output/test-artifacts/teams/banners/references/p05/concept.png",
+        "paintedSha256": "f640eff95925e9b679cdd9dd62b427ed2b22feb18cdd862581b77e9e23ba58bf",
+        "cutoutReview": {
+          "stage": "P05-D02",
+          "status": "approved",
+          "date": "2026-12-07",
+          "scope": "détourage artistique des dessins peints",
+          "publication": "pending"
+        }
       },
       {
         "id": "P06",
@@ -2730,34 +4420,25 @@
         "printedStart": 69,
         "sourceFilename": "a_detailed_high_detail_illustrated_poster_board_i.png",
         "sha256": "2eae07afbdf9ac1e1e9c86fea5eb27fafd5dbd5045d690ec623f20c31a8ba64b",
-        "publication": "pending"
+        "publication": "pending",
+        "paintedPath": "_bmad-output/test-artifacts/teams/banners/references/p06/painted.png",
+        "conceptBackupPath": "_bmad-output/test-artifacts/teams/banners/references/p06/concept.png",
+        "paintedSha256": "76fc14beec37c1b7cfc4bdc24ff8e05258fc149fc759a4c1b9c862a7566054ce",
+        "cutoutReview": {
+          "stage": "P06-D02",
+          "status": "approved",
+          "date": "2026-12-07",
+          "scope": "détourage artistique des dessins peints",
+          "publication": "pending"
+        }
       }
     ],
     "consolidation": {
       "tileCount": 98,
-      "repeatedTiles": 10,
-      "activeCount": 86,
-      "reserve": [
-        {
-          "label": "Dé à six faces simple",
-          "reference": {
-            "plate": "P06",
-            "row": 4,
-            "column": 4,
-            "printedNumber": 87
-          }
-        },
-        {
-          "label": "Faucon stylisé",
-          "reference": {
-            "plate": "P06",
-            "row": 4,
-            "column": 5,
-            "printedNumber": 88
-          }
-        }
-      ],
-      "notes": "Les numéros imprimés des planches P05/P06 ne sont pas des identifiants. Dix répétitions P06 sont rattachées aux concepts P04. E041/E080 et E029/E083 conservés comme intentions distinctes ; distinctions à confirmer en production. Aucun PNG isolé ni validation technique. Les concepts effectivement visibles priment sur les listes annoncées avant génération."
+      "activeCount": 88,
+      "variantCount": 10,
+      "reserve": [],
+      "notes": "E087 dé simple et E088 faucon réintégrés. Dix variantes P06 rattachées à E049–E058, conservées séparément dans les chemins de sauvegarde existants. Aucun écrasement P04. Les variantes ne sont pas encore des assets runtime ; leur rangement final sera défini avant intégration. Les numéros imprimés des planches ne sont pas des identifiants. Les distinctions E041/E080 et E029/E083 restent des intentions distinctes validées ; pas de suppression ni redessin."
     },
     "families": {
       "sport": "Sport et compétition",
@@ -2774,7 +4455,9 @@
       "E049",
       "E076"
     ],
-    "pilotReview": {
+    "variantCount": 10,
+    "drawingCount": 98,
+    "historicalPilotReview": {
       "stage": "EP02",
       "status": "approved",
       "date": "2026-12-07",
@@ -2786,7 +4469,22 @@
       ],
       "remaining": 82,
       "productionPolicy": "Production en lots ; privilégier lisibilité, fidélité aux concepts et fonctionnement des masques. Retouches uniquement en cas de défaut significatif. Pas de troisième passe systématique.",
-      "publication": "pending"
+      "publication": "pending",
+      "appliesTo": "prototype technique EP02 ; pas aux nouveaux PNG peints"
+    },
+    "nextStage": "Neutralisation et masques de recoloration sur les nouveaux dessins D02 ; adapter le prototype EP02 ; ne pas renommer cutout.png en emblem.png avant production.",
+    "backup": {
+      "archive": "BB-bannieres-sauvegarde-complete-2026-12-07.zip",
+      "sha256": "9b02922b331a70c02bc789dd82191f181596c85f9ebe66ef03f48ced66892b89",
+      "manifest": "_bmad-output/test-artifacts/teams/banners/manifest-sauvegarde-2026-12-07.json",
+      "manifestSha256": "324cb66196f2ec6a4243f8000bc4deaf04a0412351a37fc0d97862a9d08280b5",
+      "publication": "pending",
+      "verification": {
+        "inventoryFiles": 380,
+        "cutouts": 98,
+        "rgbMatches": 98,
+        "zipIntegrity": "passed"
+      }
     }
   }
 }
