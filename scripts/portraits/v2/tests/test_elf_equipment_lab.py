@@ -10,6 +10,13 @@ class ElfEquipmentTests(unittest.TestCase):
         self.assertEqual(len(lab_elf.catalog(ROOT)['equipment']['positions']),5)
         selection={'eyes':'E01','eyebrows':'S01','noses':'N01','mouths':'B01','hair':'NONE'}
         bare=lab_elf.render_selection(ROOT,selection)
+        data,components=lab_equipment.equipment_catalogue(ROOT,'elf')
+        self.assertEqual(len(components),10)
+        for item in components.values():
+            neutral=lab_equipment.component_layer(ROOT,item,("",""),'elf')
+            colored=lab_equipment.component_layer(ROOT,item,("#224488","#ddaa22"),'elf')
+            self.assertEqual(neutral.getchannel("A").tobytes(),colored.getchannel("A").tobytes())
+            self.assertNotEqual(neutral.tobytes(),colored.tobytes())
         for pos in lab_equipment.LABELS:
             for helmet in ('0','1'):
                 for skin in ('C00','C05'):
