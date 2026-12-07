@@ -53,7 +53,8 @@
       "label": "Nain masculin",
       "catalogueType": "full-face",
       "sources": [
-        "scripts/portraits/v2/catalogues/dwarf-male-face-v1.json"
+        "scripts/portraits/v2/catalogues/dwarf-male-face-v1.json",
+        "scripts/portraits/v2/catalogues/dwarf-male-equipment-staging.json"
       ],
       "adapter": "lab_dwarf",
       "page": "/dwarf",

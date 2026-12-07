@@ -1,0 +1,212 @@
+{
+  "schema": "bb-equipment-spike-staging-v1",
+  "status": "portrait_lab_integrated_candidate",
+  "speciesId": "dwarf",
+  "gender": "male",
+  "templateId": "dwarf-male-png-v1",
+  "templateRevision": 1,
+  "templateSha256": "64dccbb8f2d8300f9cbcc23b9185fcd178f15569c024eb525016670e26b7bcb6",
+  "canvas": [
+    512,
+    512
+  ],
+  "positions": {
+    "trois-quarts": {
+      "armor": "TQ-A01",
+      "helmet": "TQ-C01",
+      "status": "candidate"
+    },
+    "bloqueur": {
+      "armor": "BLQ-A01",
+      "helmet": "BLQ-C01",
+      "status": "candidate"
+    },
+    "blitzer": {
+      "armor": "BLZ-A01",
+      "helmet": "BLZ-C01",
+      "status": "candidate"
+    },
+    "lanceur": {
+      "armor": "LAN-A01",
+      "helmet": "LAN-C01",
+      "status": "candidate"
+    },
+    "receveur": {
+      "armor": "REC-A01",
+      "helmet": "REC-C01",
+      "status": "candidate"
+    }
+  },
+  "components": [
+    {
+      "id": "BLQ-A01",
+      "slot": "armor",
+      "path": "assets/portraits/species/dwarf/male/parts/equipment/armor/BLQ-A01-layer.png",
+      "sha256": "69c6a0ba8b4b54970cedeb685e4bfaa1235981764ee0a44b1100fa77d1541c91",
+      "colorRoles": {
+        "team-primary": {
+          "path": "assets/portraits/species/dwarf/male/masks/equipment/armor/BLQ-A01-team-primary-mask.png",
+          "sha256": "0eb89a3a9306f416d0c32310c5fb51b2871ffc201865ec9c694bf6dbdd1aa12b"
+        },
+        "team-secondary": {
+          "path": "assets/portraits/species/dwarf/male/masks/equipment/armor/BLQ-A01-team-secondary-mask.png",
+          "sha256": "4c11d40aaf7331c578894098a34a823a62a2519f3bee54e94dbfafe2a5c46491"
+        }
+      },
+      "status": "texture_candidate"
+    },
+    {
+      "id": "BLZ-A01",
+      "slot": "armor",
+      "path": "assets/portraits/species/dwarf/male/parts/equipment/armor/BLZ-A01-layer.png",
+      "sha256": "abca1060f1e2849e92b6a6059b720e3f595d43f761216d20f8dd58d3fd7ea662",
+      "colorRoles": {
+        "team-primary": {
+          "path": "assets/portraits/species/dwarf/male/masks/equipment/armor/BLZ-A01-team-primary-mask.png",
+          "sha256": "c8cbcdc420ec0f548165dc5149218530d41c7108a1c3a067473c634c63ffd0dd"
+        },
+        "team-secondary": {
+          "path": "assets/portraits/species/dwarf/male/masks/equipment/armor/BLZ-A01-team-secondary-mask.png",
+          "sha256": "a608b333ea992d54c6c42e04a1fdac25c0d11f9707e7a2ce6999c5862e3b379e"
+        }
+      },
+      "status": "texture_candidate"
+    },
+    {
+      "id": "LAN-A01",
+      "slot": "armor",
+      "path": "assets/portraits/species/dwarf/male/parts/equipment/armor/LAN-A01-layer.png",
+      "sha256": "972055b54ed8a8f9d607613a9d484433987eb4f6fc0e5e8db14231b2d6375133",
+      "colorRoles": {
+        "team-primary": {
+          "path": "assets/portraits/species/dwarf/male/masks/equipment/armor/LAN-A01-team-primary-mask.png",
+          "sha256": "221ae8ba3de7c16595b67abb8db17a424d8ea87b2e6a171d5d356581343498ae"
+        },
+        "team-secondary": {
+          "path": "assets/portraits/species/dwarf/male/masks/equipment/armor/LAN-A01-team-secondary-mask.png",
+          "sha256": "c0f7678acd45152ac9e31903475a370bb1aa65c0d5e8d4aa5aece8423dec9b95"
+        }
+      },
+      "status": "texture_candidate"
+    },
+    {
+      "id": "REC-A01",
+      "slot": "armor",
+      "path": "assets/portraits/species/dwarf/male/parts/equipment/armor/REC-A01-layer.png",
+      "sha256": "b7fc96facbf8e6d55e66d74f41c7210c053470292b9a1984844ce025c4ecd3db",
+      "colorRoles": {
+        "team-primary": {
+          "path": "assets/portraits/species/dwarf/male/masks/equipment/armor/REC-A01-team-primary-mask.png",
+          "sha256": "37cb425d20bbd632e5032e569fdcdd9229bccfa99c904b45f73ceb9f82253637"
+        },
+        "team-secondary": {
+          "path": "assets/portraits/species/dwarf/male/masks/equipment/armor/REC-A01-team-secondary-mask.png",
+          "sha256": "7badf365b132caca2ddfde560bc464e8b01d1553085c6e70cf759d51a5628e44"
+        }
+      },
+      "status": "texture_candidate"
+    },
+    {
+      "id": "TQ-A01",
+      "slot": "armor",
+      "path": "assets/portraits/species/dwarf/male/parts/equipment/armor/TQ-A01-layer.png",
+      "sha256": "36695cecae8ef0ed59dd56d69dbc3fe93a8720b56f5135d925baf415ad739798",
+      "colorRoles": {
+        "team-primary": {
+          "path": "assets/portraits/species/dwarf/male/masks/equipment/armor/TQ-A01-team-primary-mask.png",
+          "sha256": "e2506015b96253f43d6bf3b8f36fe42282f203006525fa2748b2c4cce63bc3b6"
+        },
+        "team-secondary": {
+          "path": "assets/portraits/species/dwarf/male/masks/equipment/armor/TQ-A01-team-secondary-mask.png",
+          "sha256": "fe8616ccaca866ec914bd5ecb89ea4f329ae8c021f3e553631b838c7c745f5a7"
+        }
+      },
+      "status": "texture_candidate"
+    },
+    {
+      "id": "BLQ-C01",
+      "slot": "helmet",
+      "path": "assets/portraits/species/dwarf/male/parts/equipment/helmets/BLQ-C01-layer.png",
+      "sha256": "c51b1993cafd827e916959a4aa1722e3a646438667245d995a9e1bd1ac58da06",
+      "colorRoles": {
+        "team-primary": {
+          "path": "assets/portraits/species/dwarf/male/masks/equipment/helmets/BLQ-C01-team-primary-mask.png",
+          "sha256": "491f24c4cc16af2534d9fd8f951f9d0fd9c4f217bd3e00400bd4309928981bdb"
+        },
+        "team-secondary": {
+          "path": "assets/portraits/species/dwarf/male/masks/equipment/helmets/BLQ-C01-team-secondary-mask.png",
+          "sha256": "1b62fcc073c3893aa12dcbcda0f9058cea5584352a9e4d36d8207a147f1fe38d"
+        }
+      },
+      "status": "texture_candidate"
+    },
+    {
+      "id": "BLZ-C01",
+      "slot": "helmet",
+      "path": "assets/portraits/species/dwarf/male/parts/equipment/helmets/BLZ-C01-layer.png",
+      "sha256": "75261a9f84486d3d9df9752481d82c8bd0a9d85f9b3a84fe1d09c3245f7056a9",
+      "colorRoles": {
+        "team-primary": {
+          "path": "assets/portraits/species/dwarf/male/masks/equipment/helmets/BLZ-C01-team-primary-mask.png",
+          "sha256": "7d725b649adcdb4f8c6ea205fbcde407d073e09a7f2c97e3f1176763448df9f8"
+        },
+        "team-secondary": {
+          "path": "assets/portraits/species/dwarf/male/masks/equipment/helmets/BLZ-C01-team-secondary-mask.png",
+          "sha256": "021101271e087d84269c7509acfa3cdb977a1a76841314cbfed5509fc94a7a58"
+        }
+      },
+      "status": "texture_candidate"
+    },
+    {
+      "id": "LAN-C01",
+      "slot": "helmet",
+      "path": "assets/portraits/species/dwarf/male/parts/equipment/helmets/LAN-C01-layer.png",
+      "sha256": "a77020499504dc7dbb92e912df5ba948381402a4d6e379df25de7c579f75226d",
+      "colorRoles": {
+        "team-primary": {
+          "path": "assets/portraits/species/dwarf/male/masks/equipment/helmets/LAN-C01-team-primary-mask.png",
+          "sha256": "c98b84cd1273929d83f5b98a77c132cd492fd09481bd6ad601842d96e1136864"
+        },
+        "team-secondary": {
+          "path": "assets/portraits/species/dwarf/male/masks/equipment/helmets/LAN-C01-team-secondary-mask.png",
+          "sha256": "01c84fc73ac8c86d15e580b2e7f76be866c8cb22a6e649f0ce95dc66b4b68958"
+        }
+      },
+      "status": "texture_candidate"
+    },
+    {
+      "id": "REC-C01",
+      "slot": "helmet",
+      "path": "assets/portraits/species/dwarf/male/parts/equipment/helmets/REC-C01-layer.png",
+      "sha256": "3360369c51aef06751ed8238ba3729fe2ae6ea17e19392b5e7bb90cc6fadc756",
+      "colorRoles": {
+        "team-primary": {
+          "path": "assets/portraits/species/dwarf/male/masks/equipment/helmets/REC-C01-team-primary-mask.png",
+          "sha256": "e246bb8b1308c099f925336559895fbb474929e617bbca426d811cd825414dab"
+        },
+        "team-secondary": {
+          "path": "assets/portraits/species/dwarf/male/masks/equipment/helmets/REC-C01-team-secondary-mask.png",
+          "sha256": "89ac93ecac002b0f9dd727a91c038f577e3eda8f225892898c22897749622427"
+        }
+      },
+      "status": "texture_candidate"
+    },
+    {
+      "id": "TQ-C01",
+      "slot": "helmet",
+      "path": "assets/portraits/species/dwarf/male/parts/equipment/helmets/TQ-C01-layer.png",
+      "sha256": "040f433ddbd496cdb09c36071d3aab74706e185d0bb565252b54fee306feaf9c",
+      "colorRoles": {
+        "team-primary": {
+          "path": "assets/portraits/species/dwarf/male/masks/equipment/helmets/TQ-C01-team-primary-mask.png",
+          "sha256": "29c63716cb36640fbe37064a4d6488c2d487ae066cd57cf05d578ac49192039a"
+        },
+        "team-secondary": {
+          "path": "assets/portraits/species/dwarf/male/masks/equipment/helmets/TQ-C01-team-secondary-mask.png",
+          "sha256": "bc31eb6cdf77f21fe0458c7f2c16a6471f0e42f5298bac4f36a661ac44ca8d3d"
+        }
+      },
+      "status": "texture_candidate"
+    }
+  ]
+}

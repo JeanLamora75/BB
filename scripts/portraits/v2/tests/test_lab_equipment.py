@@ -74,7 +74,7 @@ class EquipmentLabTest(unittest.TestCase):
             self.assertEqual(len(species["equipment"]["positions"]), 5)
             for name in ("orc", "dwarf"):
                 other = json.loads(get("/api/species", {"species": name}))["species"][0]
-                self.assertNotIn("equipment", other)
+                self.assertEqual(len(other["equipment"]["positions"]), 5)
             elf = json.loads(get("/api/species", {"species": "elf"}))["species"][0]
             self.assertEqual(len(elf["equipment"]["positions"]), 5)
             elf_choice = dict(eyes="E01", eyebrows="S01", noses="N01", mouths="B01", hair="NONE")
@@ -90,6 +90,17 @@ class EquipmentLabTest(unittest.TestCase):
                     self.assertEqual(row["team_primary"], params["team_primary"])
                     with Image.open(io.BytesIO(get("/api/elf/render", row))) as image:
                         self.assertEqual(image.size, (512, 512))
+            for position in self.data["positions"]:
+                params = dict(position=position, team_primary="#2454A4", team_secondary="#E6AD25")
+                rows = json.loads(get("/api/dwarf/random", dict(count=2, **params)))
+                self.assertEqual(len(rows), 2)
+                for row in rows:
+                    self.assertEqual(row["position"], position)
+                    self.assertEqual(row["team_primary"], params["team_primary"])
+                    self.assertEqual(row["team_secondary"], params["team_secondary"])
+                    for visible in ("0", "1"):
+                        with Image.open(io.BytesIO(get("/api/dwarf/render", dict(row, helmet_visible=visible)))) as image:
+                            self.assertEqual((image.mode, image.size), ("RGBA", (512, 512)))
             choice = dict(eyes="E01", eyebrows="S01", noses="N01", mouths="B01", tattoo="", hair="C02")
             def render(params):
                 with Image.open(io.BytesIO(get("/api/render", params))) as image:
