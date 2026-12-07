@@ -38,7 +38,8 @@
       "catalogueType": "full-face",
       "sources": [
         "scripts/portraits/v2/catalogues/elf-male-face-v1.json",
-        "scripts/portraits/v2/catalogues/elf-male-skin-v1.json"
+        "scripts/portraits/v2/catalogues/elf-male-skin-v1.json",
+        "scripts/portraits/v2/catalogues/elf-male-equipment-staging.json"
       ],
       "adapter": "lab_elf",
       "page": "/elf",

@@ -1,5 +1,7 @@
 """Exploratory elf Portrait Lab endpoints, isolated from the human lab."""
 import random
+from pathlib import Path
+from . import lab_equipment
 from .elf_male import CAT,render,IDS
 from .elf_skin import PROFILE
 from .resolver import _git,_json_blob
@@ -21,8 +23,10 @@ def catalog(root):
                 skins=[dict(id=k,label=v) for k,v in SKINS.items()],
                 hair=[dict(id=p['id'],label=p['labelFr']) for p in hair],
                 iris=[dict(id=p['id'],label=p.get('labelFr',p['id'])) for p in iris],
-                status='candidate')
+                status='candidate', equipment=lab_equipment.options(root, 'elf') if (Path(root) / lab_equipment.CATALOGUE.replace('human-male','elf-male')).is_file() else None)
 def render_selection(root,params):
+    params=dict(params)
+    equipment={key:params.pop(key) for key in lab_equipment.KEYS if key in params}
     commit,cat,profile,hair,iris=load(root)
     if set(params)-set(LABELS)-{'skin','iris_color','hair_color','brow_color'}:raise ValueError('Paramètre elfique inconnu')
     selection={g:params[g] for g in LABELS}
@@ -41,8 +45,11 @@ def render_selection(root,params):
             p=find(hair,params[key])
             if group=='hair' and selection['hair']=='NONE':continue
             colors[group]=[rgb(p['colors']['hair-'+k]) for k in ('shadow','base','highlight')]
-    return render(root,commit,cat,selection,colors,skin=skin)
+    image=render(root,commit,cat,selection,colors,skin=skin)
+    return lab_equipment.apply_equipment(root,image,Path(root)/cat['base']['path'],equipment,'elf')
 def random_rows(root,params):
+    params=dict(params)
+    equipment={key:params.pop(key) for key in lab_equipment.KEYS if key in params}
     from .portrait_lab import batch
     if set(params)-{'count','colors','sync','skin','vary_skin'}:raise ValueError('Paramètre elfique inconnu')
     count=int(params['count'])
@@ -56,4 +63,7 @@ def random_rows(root,params):
             row['iris_color']=random.choice(iris)['id']
             row['hair_color']=random.choice(hair)['id']
             row['brow_color']=row['hair_color'] if params.get('sync')=='1' else random.choice(hair)['id']
+    if equipment:
+        selected=lab_equipment.selection(root,equipment,'elf')
+        for row in rows:row.update(selected)
     return rows
