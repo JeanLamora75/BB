@@ -566,7 +566,7 @@
       "label": "Ballon ovale",
       "family": "sport",
       "revision": 1,
-      "status": "planned",
+      "status": "candidate",
       "conceptStatus": "selected_for_consolidation",
       "references": [
         {
@@ -582,7 +582,14 @@
         "column": 1,
         "printedNumber": 1
       },
-      "expectedPath": "emblems/e001/emblem.png"
+      "expectedPath": "emblems/e001/emblem.png",
+      "pilotReview": {
+        "stage": "EP02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "publication": "pending",
+        "note": "Validation artistique humaine du pilote et autorisation de poursuivre selon un niveau de finition proportionné au spike. Pas de perfectionnement supplémentaire systématique."
+      }
     },
     {
       "id": "E002",
@@ -750,7 +757,7 @@
       "label": "Crâne",
       "family": "combat",
       "revision": 1,
-      "status": "planned",
+      "status": "candidate",
       "conceptStatus": "selected_for_consolidation",
       "references": [
         {
@@ -766,7 +773,14 @@
         "column": 1,
         "printedNumber": 9
       },
-      "expectedPath": "emblems/e009/emblem.png"
+      "expectedPath": "emblems/e009/emblem.png",
+      "pilotReview": {
+        "stage": "EP02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "publication": "pending",
+        "note": "Validation artistique humaine du pilote et autorisation de poursuivre selon un niveau de finition proportionné au spike. Pas de perfectionnement supplémentaire systématique."
+      }
     },
     {
       "id": "E010",
@@ -1672,7 +1686,7 @@
       "label": "Triskell",
       "family": "heraldique",
       "revision": 1,
-      "status": "planned",
+      "status": "candidate",
       "conceptStatus": "selected_for_consolidation",
       "references": [
         {
@@ -1694,7 +1708,14 @@
         "column": 1,
         "printedNumber": 49
       },
-      "expectedPath": "emblems/e049/emblem.png"
+      "expectedPath": "emblems/e049/emblem.png",
+      "pilotReview": {
+        "stage": "EP02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "publication": "pending",
+        "note": "Validation artistique humaine du pilote et autorisation de poursuivre selon un niveau de finition proportionné au spike. Pas de perfectionnement supplémentaire systématique."
+      }
     },
     {
       "id": "E050",
@@ -2359,7 +2380,7 @@
       "label": "Dé à six faces roulant, face crâne",
       "family": "jeu",
       "revision": 1,
-      "status": "planned",
+      "status": "candidate",
       "conceptStatus": "selected_for_consolidation",
       "references": [
         {
@@ -2376,7 +2397,14 @@
         "printedNumber": 66
       },
       "expectedPath": "emblems/e076/emblem.png",
-      "productionNote": "Dé en mouvement, avec crâne sur une face et points sur les autres."
+      "productionNote": "Dé en mouvement, avec crâne sur une face et points sur les autres.",
+      "pilotReview": {
+        "stage": "EP02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "publication": "pending",
+        "note": "Validation artistique humaine du pilote et autorisation de poursuivre selon un niveau de finition proportionné au spike. Pas de perfectionnement supplémentaire systématique."
+      }
     },
     {
       "id": "E077",
@@ -2745,6 +2773,20 @@
       "E009",
       "E049",
       "E076"
-    ]
+    ],
+    "pilotReview": {
+      "stage": "EP02",
+      "status": "approved",
+      "date": "2026-12-07",
+      "ids": [
+        "E001",
+        "E009",
+        "E049",
+        "E076"
+      ],
+      "remaining": 82,
+      "productionPolicy": "Production en lots ; privilégier lisibilité, fidélité aux concepts et fonctionnement des masques. Retouches uniquement en cas de défaut significatif. Pas de troisième passe systématique.",
+      "publication": "pending"
+    }
   }
 }
