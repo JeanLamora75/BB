@@ -82,7 +82,16 @@
       "id": "B05",
       "label": "Pennon long",
       "revision": 2,
-      "status": "planned"
+      "status": "candidate",
+      "artisticReference": {
+        "status": "approved",
+        "date": "2026-12-07",
+        "revision": 2,
+        "description": "Version élargie validée : pennon à découpe inférieure oblique, largeur visuelle comparable à B01, toile bleu délavé et beige, coutures et bords effilochés, trous et patine, traverse en bois vieilli, embouts métalliques et trois attaches cuir rivetées. Sans emblème. Première version étroite écartée.",
+        "sourceExpectedPath": "shapes/b05/source.png",
+        "sourcePublication": "pending"
+      },
+      "technicalStatus": "not_tested"
     },
     {
       "id": "B06",
