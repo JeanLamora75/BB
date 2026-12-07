@@ -24,7 +24,8 @@
       "label": "Orc masculin",
       "catalogueType": "component-contracts",
       "sources": [
-        "scripts/portraits/v2/catalogues/orc-male-face-v1.json"
+        "scripts/portraits/v2/catalogues/orc-male-face-v1.json",
+        "scripts/portraits/v2/catalogues/orc-male-equipment-staging.json"
       ],
       "adapter": "lab_orc",
       "page": "/orc",
