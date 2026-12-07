@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogueVersion": 1,
+  "catalogueVersion": 2,
   "status": "planned",
   "canvas": {
     "width": 1024,
@@ -15,102 +15,65 @@
   "shapes": [
     {
       "id": "B01",
-      "label": "La Classique",
-      "revision": 1,
+      "label": "Rectangle classique",
+      "revision": 2,
       "status": "candidate",
       "artisticReference": {
         "status": "approved",
         "date": "2026-12-07",
-        "revision": 1,
-        "description": "Concept IA rectangulaire à bord inférieur droit, tissu carmin, galons et franges dorés, hampe ouvragée, griffon noir brodé. Validation artistique du porteur uniquement ; emblème et ornements centraux à séparer.",
+        "revision": 2,
+        "description": "Toile éprouvée bicolore bleu délavé et beige, sans emblème, couture et bordures textiles simples, trous et effilochage, traverse en bois, embouts métalliques patinés et trois attaches cuir rivetées.",
         "sourceExpectedPath": "shapes/b01/source.png",
         "sourcePublication": "pending",
-        "sourceSha256": "5ebc7c26cc968baef405d43ad7d5691758af535a78e07bd81c0519eb0aa8d25e",
+        "sourceSha256": "7f3190587dcc0bad079844ff4017ecd094d6984afb2d54483c2d69a6df19797b",
         "sourceDimensions": [
-          1086,
-          1448
+          1024,
+          1536
         ]
       },
       "technicalStatus": "not_tested"
     },
     {
       "id": "B02",
-      "label": "L’Hirondelle",
-      "revision": 1,
-      "status": "candidate",
-      "artisticReference": {
-        "status": "approved",
-        "date": "2026-12-07",
-        "revision": 1,
-        "description": "Concept IA en queue d'aronde symétrique, tissu carmin, galons et franges dorés, trois pompons, hampe ouvragée et griffon noir brodé ; cohérence stylistique B01.",
-        "sourceExpectedPath": "shapes/b02/source.png",
-        "sourcePublication": "pending",
-        "sourceDimensions": [
-          1086,
-          1448
-        ]
-      },
-      "technicalStatus": "not_tested"
+      "label": "Queue d’aronde",
+      "revision": 2,
+      "status": "planned"
     },
     {
       "id": "B03",
-      "label": "La Souveraine",
-      "revision": 1,
-      "status": "candidate",
-      "artisticReference": {
-        "status": "approved",
-        "date": "2026-12-07",
-        "revision": 1,
-        "description": "Concept IA validé : tissu bleu royal et ivoire, griffon doré sur écu bleu, galons et ornements dorés, trois pointes inférieures séparées par deux encoches, trois pompons inférieurs. La silhouette validée diffère du croquis initial à deux pointes.",
-        "sourceExpectedPath": "shapes/b03/source.png",
-        "sourcePublication": "pending"
-      },
-      "technicalStatus": "not_tested"
+      "label": "Double queue",
+      "revision": 2,
+      "status": "planned"
     },
     {
       "id": "B04",
-      "label": "L’Écu",
-      "revision": 1,
-      "status": "candidate",
-      "artisticReference": {
-        "status": "approved",
-        "date": "2026-12-07",
-        "revision": 1,
-        "description": "Concept IA validé : bannière carmin en forme d'écu, côtés arrondis vers une pointe centrale unique, griffon noir et or sur écu noir, galons et lauriers dorés, hampe ouvragée et deux cabochons bleus.",
-        "sourceExpectedPath": "shapes/b04/source.png",
-        "sourcePublication": "pending"
-      },
-      "technicalStatus": "not_tested"
+      "label": "Écu",
+      "revision": 2,
+      "status": "planned"
     },
     {
       "id": "B05",
-      "label": "Le Pennon",
-      "revision": 1,
-      "status": "candidate",
-      "artisticReference": {
-        "status": "approved",
-        "date": "2026-12-07",
-        "revision": 1,
-        "description": "Seconde proposition IA validée : pennon étroit à pointe centrale droite et allongée, toile bleu royal et ivoire légèrement usée, galons dorés, griffon doré sur écu bleu, lauriers, traverse métallique avec cabochon. Première proposition à tissu spiralé rejetée car trop complexe et peu adaptée à l'univers médiéval fantastique BB.",
-        "sourceExpectedPath": "shapes/b05/source.png",
-        "sourcePublication": "pending"
-      },
-      "technicalStatus": "not_tested"
+      "label": "Pennon long",
+      "revision": 2,
+      "status": "planned"
     },
     {
       "id": "B06",
-      "label": "La Conquérante",
+      "label": "Crénelé",
+      "revision": 2,
+      "status": "planned"
+    },
+    {
+      "id": "B07",
+      "label": "Arrondi",
       "revision": 1,
-      "status": "candidate",
-      "artisticReference": {
-        "status": "approved",
-        "date": "2026-12-07",
-        "revision": 1,
-        "description": "Concept IA validé : silhouette large à trois pans anguleux, pan central plus long, toile bleu et ivoire, griffon doré, renforts rivetés, déchirures, galons et ornements dorés. Réserve du porteur sur le niveau de sophistication de l'ensemble de la gamme et sa cohérence avec les cultures humaines, orques, elfiques et naines de BB.",
-        "sourceExpectedPath": "shapes/b06/source.png",
-        "sourcePublication": "pending"
-      },
-      "technicalStatus": "not_tested"
+      "status": "planned"
+    },
+    {
+      "id": "B08",
+      "label": "Déchiré de guerre",
+      "revision": 1,
+      "status": "planned"
     }
   ],
   "motifs": [
@@ -310,7 +273,18 @@
     }
   ],
   "artDirectionReview": {
-    "status": "pending",
-    "note": "Revoir la cohérence médiévale fantastique de la collection pour les quatre espèces avant la neutralisation et production des calques. Les validations de concepts restent acquises ; aucune nouvelle direction artistique n'est approuvée."
+    "status": "approved",
+    "date": "2026-12-07",
+    "note": "B01 nouvelle direction approuvée : universelle, artisanat rustique, usure éprouvée unique, simplicité, qualité des matières. Aucun style par espèce."
+  },
+  "previousConceptCatalogue": {
+    "commit": "9dc35129c8409915046f66643cf14d55c1588277",
+    "status": "superseded",
+    "note": "Six concepts luxueux abandonnés par le porteur ; aucune ressource runtime publiée."
+  },
+  "wear": {
+    "mode": "fixed",
+    "id": "U03",
+    "label": "Éprouvée"
   }
 }
