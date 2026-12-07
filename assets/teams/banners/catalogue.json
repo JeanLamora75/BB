@@ -71,7 +71,16 @@
       "id": "B04",
       "label": "L’Écu",
       "revision": 1,
-      "status": "planned"
+      "status": "candidate",
+      "artisticReference": {
+        "status": "approved",
+        "date": "2026-12-07",
+        "revision": 1,
+        "description": "Concept IA validé : bannière carmin en forme d'écu, côtés arrondis vers une pointe centrale unique, griffon noir et or sur écu noir, galons et lauriers dorés, hampe ouvragée et deux cabochons bleus.",
+        "sourceExpectedPath": "shapes/b04/source.png",
+        "sourcePublication": "pending"
+      },
+      "technicalStatus": "not_tested"
     },
     {
       "id": "B05",
