@@ -1,0 +1,212 @@
+{
+  "schema": "bb-equipment-spike-staging-v1",
+  "status": "portrait_lab_integrated_candidate",
+  "speciesId": "orc",
+  "gender": "male",
+  "templateId": "orc-male-png-v1",
+  "templateRevision": 1,
+  "templateSha256": "e061e17de86eb7276fe0868da34260718dee02608da9add40aff9bc9be30caed",
+  "canvas": [
+    512,
+    512
+  ],
+  "positions": {
+    "trois-quarts": {
+      "armor": "TQ-A01",
+      "helmet": "TQ-C01",
+      "status": "candidate"
+    },
+    "bloqueur": {
+      "armor": "BLQ-A01",
+      "helmet": "BLQ-C01",
+      "status": "candidate"
+    },
+    "blitzer": {
+      "armor": "BLZ-A01",
+      "helmet": "BLZ-C01",
+      "status": "candidate"
+    },
+    "lanceur": {
+      "armor": "LAN-A01",
+      "helmet": "LAN-C01",
+      "status": "candidate"
+    },
+    "receveur": {
+      "armor": "REC-A01",
+      "helmet": "REC-C01",
+      "status": "candidate"
+    }
+  },
+  "components": [
+    {
+      "id": "BLQ-A01",
+      "slot": "armor",
+      "path": "assets/portraits/species/orc/male/parts/equipment/armor/BLQ-A01-layer.png",
+      "sha256": "7eb40c83f31c39934f6833b72e6638e16c9f547f6a7d12df1a14163b6a5a2573",
+      "colorRoles": {
+        "team-primary": {
+          "path": "assets/portraits/species/orc/male/masks/equipment/armor/BLQ-A01-team-primary-mask.png",
+          "sha256": "f7a7063eaf389c9912178f8f3c6cc32889863c372ed2eee4f139dc3bda8813e9"
+        },
+        "team-secondary": {
+          "path": "assets/portraits/species/orc/male/masks/equipment/armor/BLQ-A01-team-secondary-mask.png",
+          "sha256": "9127aac1dbeb590aaa48f3e45f668cb59e302967bc7fc179a9d4075d30ee67d4"
+        }
+      },
+      "status": "texture_candidate"
+    },
+    {
+      "id": "BLZ-A01",
+      "slot": "armor",
+      "path": "assets/portraits/species/orc/male/parts/equipment/armor/BLZ-A01-layer.png",
+      "sha256": "caf907fb368cbf3e94d705762e3e5c4bf7afd6008e87ba2864e35a9383ce912f",
+      "colorRoles": {
+        "team-primary": {
+          "path": "assets/portraits/species/orc/male/masks/equipment/armor/BLZ-A01-team-primary-mask.png",
+          "sha256": "9f1ab5b401b347212a174b0502bb64b7aef8dde8e13bcbfe9bee7459eeaffcd9"
+        },
+        "team-secondary": {
+          "path": "assets/portraits/species/orc/male/masks/equipment/armor/BLZ-A01-team-secondary-mask.png",
+          "sha256": "787940133a23913b1babf2fbdf0d9622c28d7e43af81f85060182b05ebde995a"
+        }
+      },
+      "status": "texture_candidate"
+    },
+    {
+      "id": "LAN-A01",
+      "slot": "armor",
+      "path": "assets/portraits/species/orc/male/parts/equipment/armor/LAN-A01-layer.png",
+      "sha256": "122b080cdd0bba44e4db5cb66e9bc8bff7416a902c91c7893263f8824360e5ed",
+      "colorRoles": {
+        "team-primary": {
+          "path": "assets/portraits/species/orc/male/masks/equipment/armor/LAN-A01-team-primary-mask.png",
+          "sha256": "74f7310155163de4a37c9cfe6f782439aa8545861be96c4dae8dd83affbfbcdc"
+        },
+        "team-secondary": {
+          "path": "assets/portraits/species/orc/male/masks/equipment/armor/LAN-A01-team-secondary-mask.png",
+          "sha256": "4da844edde3d1a0271190c564e3c0215a3316d594b60d231d0fda74fbc705f7d"
+        }
+      },
+      "status": "texture_candidate"
+    },
+    {
+      "id": "REC-A01",
+      "slot": "armor",
+      "path": "assets/portraits/species/orc/male/parts/equipment/armor/REC-A01-layer.png",
+      "sha256": "324f0a7efbc1fa27a4f2ee20d9c6d2517573083d796481435b93eabbc90de2ee",
+      "colorRoles": {
+        "team-primary": {
+          "path": "assets/portraits/species/orc/male/masks/equipment/armor/REC-A01-team-primary-mask.png",
+          "sha256": "e60c7907a3fff98b6231da8eb9836a643a059d2229754ab8ab7336417667c927"
+        },
+        "team-secondary": {
+          "path": "assets/portraits/species/orc/male/masks/equipment/armor/REC-A01-team-secondary-mask.png",
+          "sha256": "c74c64e96d849207cc1f9c888bb99d946b4d3efa5263689509153c3ecb70d2e0"
+        }
+      },
+      "status": "texture_candidate"
+    },
+    {
+      "id": "TQ-A01",
+      "slot": "armor",
+      "path": "assets/portraits/species/orc/male/parts/equipment/armor/TQ-A01-layer.png",
+      "sha256": "111150dafc63cd9539156d065abf15814335cbea547ebb2340db4c4a88c539ce",
+      "colorRoles": {
+        "team-primary": {
+          "path": "assets/portraits/species/orc/male/masks/equipment/armor/TQ-A01-team-primary-mask.png",
+          "sha256": "f32b11fe2cfa9c40fa0cc47ff07ee0dd584d91432551b8268a9eae6ed7a80237"
+        },
+        "team-secondary": {
+          "path": "assets/portraits/species/orc/male/masks/equipment/armor/TQ-A01-team-secondary-mask.png",
+          "sha256": "d322c30b81dfbab44e7f1cd211f6075b2c67d5357ec89fc094ff9a71718f36d3"
+        }
+      },
+      "status": "texture_candidate"
+    },
+    {
+      "id": "BLQ-C01",
+      "slot": "helmet",
+      "path": "assets/portraits/species/orc/male/parts/equipment/helmets/BLQ-C01-layer.png",
+      "sha256": "8dc9d8eded87a4e8f51dce648588e4ad24c38165bd4442e2fbd4de6965731c5c",
+      "colorRoles": {
+        "team-primary": {
+          "path": "assets/portraits/species/orc/male/masks/equipment/helmets/BLQ-C01-team-primary-mask.png",
+          "sha256": "c1f94e314ac7c410b092b0a196025caf8d8460874616049c4bf922533a017dbe"
+        },
+        "team-secondary": {
+          "path": "assets/portraits/species/orc/male/masks/equipment/helmets/BLQ-C01-team-secondary-mask.png",
+          "sha256": "e452c2fb1225c7961ec0b3e6676e8c4b8f3246b8912f86a232486572ad64b317"
+        }
+      },
+      "status": "texture_candidate"
+    },
+    {
+      "id": "BLZ-C01",
+      "slot": "helmet",
+      "path": "assets/portraits/species/orc/male/parts/equipment/helmets/BLZ-C01-layer.png",
+      "sha256": "c75414953356ac55b5e4c6a410916ef6a72f121b11269f10a48e0daeca58f344",
+      "colorRoles": {
+        "team-primary": {
+          "path": "assets/portraits/species/orc/male/masks/equipment/helmets/BLZ-C01-team-primary-mask.png",
+          "sha256": "51eeb32b87d4347d1852b0d9d4c08b39b7030d401b3ab5be1c53bf5f852b3c4d"
+        },
+        "team-secondary": {
+          "path": "assets/portraits/species/orc/male/masks/equipment/helmets/BLZ-C01-team-secondary-mask.png",
+          "sha256": "041b396aecae3a2e582415501805720257c9b81f1c759fc506f0263832fdaa0f"
+        }
+      },
+      "status": "texture_candidate"
+    },
+    {
+      "id": "LAN-C01",
+      "slot": "helmet",
+      "path": "assets/portraits/species/orc/male/parts/equipment/helmets/LAN-C01-layer.png",
+      "sha256": "cef8e56f2d7e6d5dfd9e5f4ed101f080e7333b4f0db2c605265e603c01b446cb",
+      "colorRoles": {
+        "team-primary": {
+          "path": "assets/portraits/species/orc/male/masks/equipment/helmets/LAN-C01-team-primary-mask.png",
+          "sha256": "b61ebf60840d52a2ba2a0faf24b5268e4a322beeb062ac3a998784529d8775a1"
+        },
+        "team-secondary": {
+          "path": "assets/portraits/species/orc/male/masks/equipment/helmets/LAN-C01-team-secondary-mask.png",
+          "sha256": "7df1426851904fe12cae6c66a91d97f8364c9911a2ec4ae1499c5b36216ce022"
+        }
+      },
+      "status": "texture_candidate"
+    },
+    {
+      "id": "REC-C01",
+      "slot": "helmet",
+      "path": "assets/portraits/species/orc/male/parts/equipment/helmets/REC-C01-layer.png",
+      "sha256": "fb8e226e97b67bebfe1a30dffd709f9436421e0de5d8763337979b9ab595c517",
+      "colorRoles": {
+        "team-primary": {
+          "path": "assets/portraits/species/orc/male/masks/equipment/helmets/REC-C01-team-primary-mask.png",
+          "sha256": "1f09a94ddf3c5b043993dcc1858a1f3768ab16cdb18e3eb96c54ba04a4e775c7"
+        },
+        "team-secondary": {
+          "path": "assets/portraits/species/orc/male/masks/equipment/helmets/REC-C01-team-secondary-mask.png",
+          "sha256": "491e2f07ecc7db2b03f2e8a35d10f85ef300c5fa9518d7fb29020a12cf9cd355"
+        }
+      },
+      "status": "texture_candidate"
+    },
+    {
+      "id": "TQ-C01",
+      "slot": "helmet",
+      "path": "assets/portraits/species/orc/male/parts/equipment/helmets/TQ-C01-layer.png",
+      "sha256": "c1288dca4faffc881cec3e1dc451a47838ff0039ae32bdfb28ce12173f02cf6d",
+      "colorRoles": {
+        "team-primary": {
+          "path": "assets/portraits/species/orc/male/masks/equipment/helmets/TQ-C01-team-primary-mask.png",
+          "sha256": "ce702187e33c866e12e6e169cca8d8cd80dc6dd80880f254cebfea0d25cae2c6"
+        },
+        "team-secondary": {
+          "path": "assets/portraits/species/orc/male/masks/equipment/helmets/TQ-C01-team-secondary-mask.png",
+          "sha256": "92f353bb4f46787366e6d726cb02dfeaee2e3a7d5a2100d8f13fc560bf41415d"
+        }
+      },
+      "status": "texture_candidate"
+    }
+  ]
+}
