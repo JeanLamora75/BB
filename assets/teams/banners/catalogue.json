@@ -86,7 +86,16 @@
       "id": "B05",
       "label": "Le Pennon",
       "revision": 1,
-      "status": "planned"
+      "status": "candidate",
+      "artisticReference": {
+        "status": "approved",
+        "date": "2026-12-07",
+        "revision": 1,
+        "description": "Seconde proposition IA validée : pennon étroit à pointe centrale droite et allongée, toile bleu royal et ivoire légèrement usée, galons dorés, griffon doré sur écu bleu, lauriers, traverse métallique avec cabochon. Première proposition à tissu spiralé rejetée car trop complexe et peu adaptée à l'univers médiéval fantastique BB.",
+        "sourceExpectedPath": "shapes/b05/source.png",
+        "sourcePublication": "pending"
+      },
+      "technicalStatus": "not_tested"
     },
     {
       "id": "B06",
