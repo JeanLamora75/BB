@@ -52,7 +52,16 @@
       "id": "B03",
       "label": "Double queue",
       "revision": 2,
-      "status": "planned"
+      "status": "candidate",
+      "artisticReference": {
+        "status": "approved",
+        "date": "2026-12-07",
+        "revision": 2,
+        "description": "Nouvelle direction rustique : double encoche en V, trois pointes inférieures dont la centrale légèrement plus longue, toile bleu délavé et beige, coutures et bords effilochés, trous et patine, traverse en bois vieilli, embouts métalliques et trois attaches cuir rivetées. Sans emblème.",
+        "sourceExpectedPath": "shapes/b03/source.png",
+        "sourcePublication": "pending"
+      },
+      "technicalStatus": "not_tested"
     },
     {
       "id": "B04",
