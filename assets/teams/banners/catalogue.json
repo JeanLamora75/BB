@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogueVersion": 3,
+  "catalogueVersion": 4,
   "status": "planned",
   "canvas": {
     "width": 1024,
@@ -392,217 +392,2224 @@
       "id": "M01",
       "label": "Uni",
       "kind": "primary",
-      "revision": 1,
-      "status": "planned"
+      "revision": 2,
+      "status": "candidate",
+      "parameters": {},
+      "compositionReview": {
+        "stage": "C02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "publication": "pending",
+        "expectedPath": "motifs/m01.json"
+      }
     },
     {
       "id": "M02",
       "label": "Bordure",
       "kind": "border",
-      "revision": 1,
-      "status": "planned"
+      "revision": 2,
+      "status": "candidate",
+      "parameters": {
+        "width": 0.1
+      },
+      "compositionReview": {
+        "stage": "C02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "publication": "pending",
+        "expectedPath": "motifs/m02.json"
+      }
     },
     {
       "id": "M03",
       "label": "Bande verticale",
       "kind": "vertical",
-      "revision": 1,
-      "status": "planned"
+      "revision": 2,
+      "status": "candidate",
+      "parameters": {
+        "split": 0.5
+      },
+      "compositionReview": {
+        "stage": "C02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "publication": "pending",
+        "expectedPath": "motifs/m03.json"
+      }
     },
     {
       "id": "M04",
       "label": "Bande horizontale",
       "kind": "horizontal",
-      "revision": 1,
-      "status": "planned"
+      "revision": 2,
+      "status": "candidate",
+      "parameters": {
+        "split": 0.5
+      },
+      "compositionReview": {
+        "stage": "C02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "publication": "pending",
+        "expectedPath": "motifs/m04.json"
+      }
     },
     {
       "id": "M05",
       "label": "Diagonale",
       "kind": "diagonal",
-      "revision": 1,
-      "status": "planned"
+      "revision": 2,
+      "status": "candidate",
+      "parameters": {},
+      "compositionReview": {
+        "stage": "C02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "publication": "pending",
+        "expectedPath": "motifs/m05.json"
+      }
     },
     {
       "id": "M06",
       "label": "Chevron",
       "kind": "chevron",
-      "revision": 1,
-      "status": "planned"
+      "revision": 2,
+      "status": "candidate",
+      "parameters": {
+        "height": 0.28,
+        "thickness": 0.19,
+        "top": 0.22
+      },
+      "compositionReview": {
+        "stage": "C02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "publication": "pending",
+        "expectedPath": "motifs/m06.json"
+      }
     },
     {
       "id": "M07",
       "label": "Croix / croix élargie",
       "kind": "cross",
-      "revision": 2,
-      "status": "planned"
+      "revision": 3,
+      "status": "candidate",
+      "parameters": {
+        "width": 0.28,
+        "height": 0.2
+      },
+      "compositionReview": {
+        "stage": "C02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "publication": "pending",
+        "expectedPath": "motifs/m07.json"
+      }
     },
     {
       "id": "M08",
       "label": "Pointe centrale / losange",
       "kind": "central-diamond",
-      "revision": 2,
-      "status": "planned"
+      "revision": 3,
+      "status": "candidate",
+      "parameters": {
+        "half_width": 0.46,
+        "half_height": 0.46
+      },
+      "compositionReview": {
+        "stage": "C02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "publication": "pending",
+        "expectedPath": "motifs/m08.json"
+      }
     },
     {
       "id": "M09",
       "label": "À damier",
       "kind": "checkerboard",
-      "revision": 1,
-      "status": "planned"
+      "revision": 2,
+      "status": "candidate",
+      "parameters": {
+        "columns": 4,
+        "rows": 6
+      },
+      "compositionReview": {
+        "stage": "C02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "publication": "pending",
+        "expectedPath": "motifs/m09.json"
+      }
     },
     {
       "id": "M10",
       "label": "Un tiers / deux tiers",
       "kind": "thirds",
-      "revision": 1,
-      "status": "planned"
+      "revision": 2,
+      "status": "candidate",
+      "parameters": {
+        "split": 0.3333333333333333
+      },
+      "compositionReview": {
+        "stage": "C02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "publication": "pending",
+        "expectedPath": "motifs/m10.json"
+      }
     }
   ],
   "emblems": [
     {
-      "id": "E01",
-      "label": "Loup",
+      "id": "E001",
+      "label": "Ballon ovale",
+      "family": "sport",
       "revision": 1,
-      "status": "planned"
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P01",
+          "row": 1,
+          "column": 1,
+          "printedNumber": 1
+        }
+      ],
+      "preferredReference": {
+        "plate": "P01",
+        "row": 1,
+        "column": 1,
+        "printedNumber": 1
+      },
+      "expectedPath": "emblems/e001/emblem.png"
     },
     {
-      "id": "E02",
-      "label": "Dragon",
-      "revision": 1,
-      "status": "planned"
-    },
-    {
-      "id": "E03",
-      "label": "Corbeau",
-      "revision": 1,
-      "status": "planned"
-    },
-    {
-      "id": "E04",
-      "label": "Griffon",
-      "revision": 1,
-      "status": "planned"
-    },
-    {
-      "id": "E05",
-      "label": "Sanglier",
-      "revision": 1,
-      "status": "planned"
-    },
-    {
-      "id": "E06",
-      "label": "Taureau",
-      "revision": 1,
-      "status": "planned"
-    },
-    {
-      "id": "E07",
-      "label": "Crâne",
-      "revision": 1,
-      "status": "planned"
-    },
-    {
-      "id": "E08",
-      "label": "Hache",
-      "revision": 1,
-      "status": "planned"
-    },
-    {
-      "id": "E09",
-      "label": "Poing",
-      "revision": 1,
-      "status": "planned"
-    },
-    {
-      "id": "E10",
-      "label": "Casque",
-      "revision": 1,
-      "status": "planned"
-    },
-    {
-      "id": "E11",
-      "label": "Épée",
-      "revision": 1,
-      "status": "planned"
-    },
-    {
-      "id": "E12",
-      "label": "Bouclier",
-      "revision": 1,
-      "status": "planned"
-    },
-    {
-      "id": "E13",
-      "label": "Couronne",
-      "revision": 1,
-      "status": "planned"
-    },
-    {
-      "id": "E14",
-      "label": "Soleil",
-      "revision": 1,
-      "status": "planned"
-    },
-    {
-      "id": "E15",
-      "label": "Lune",
-      "revision": 1,
-      "status": "planned"
-    },
-    {
-      "id": "E16",
-      "label": "Étoile",
-      "revision": 1,
-      "status": "planned"
-    },
-    {
-      "id": "E17",
-      "label": "Flamme",
-      "revision": 1,
-      "status": "planned"
-    },
-    {
-      "id": "E18",
-      "label": "Éclair",
-      "revision": 1,
-      "status": "planned"
-    },
-    {
-      "id": "E19",
-      "label": "Ballon",
-      "revision": 1,
-      "status": "planned"
-    },
-    {
-      "id": "E20",
+      "id": "E002",
       "label": "Ballon ailé",
+      "family": "sport",
       "revision": 1,
-      "status": "planned"
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P01",
+          "row": 1,
+          "column": 2,
+          "printedNumber": 2
+        }
+      ],
+      "preferredReference": {
+        "plate": "P01",
+        "row": 1,
+        "column": 2,
+        "printedNumber": 2
+      },
+      "expectedPath": "emblems/e002/emblem.png"
     },
     {
-      "id": "E21",
-      "label": "Mâchoire",
+      "id": "E003",
+      "label": "Ballon clouté",
+      "family": "sport",
       "revision": 1,
-      "status": "planned"
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P01",
+          "row": 1,
+          "column": 3,
+          "printedNumber": 3
+        }
+      ],
+      "preferredReference": {
+        "plate": "P01",
+        "row": 1,
+        "column": 3,
+        "printedNumber": 3
+      },
+      "expectedPath": "emblems/e003/emblem.png"
     },
     {
-      "id": "E22",
-      "label": "Griffes",
+      "id": "E004",
+      "label": "Coupe",
+      "family": "sport",
       "revision": 1,
-      "status": "planned"
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P01",
+          "row": 1,
+          "column": 4,
+          "printedNumber": 4
+        }
+      ],
+      "preferredReference": {
+        "plate": "P01",
+        "row": 1,
+        "column": 4,
+        "printedNumber": 4
+      },
+      "expectedPath": "emblems/e004/emblem.png"
     },
     {
-      "id": "E23",
+      "id": "E005",
+      "label": "Casque de jeu",
+      "family": "sport",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P01",
+          "row": 2,
+          "column": 1,
+          "printedNumber": 5
+        }
+      ],
+      "preferredReference": {
+        "plate": "P01",
+        "row": 2,
+        "column": 1,
+        "printedNumber": 5
+      },
+      "expectedPath": "emblems/e005/emblem.png"
+    },
+    {
+      "id": "E006",
+      "label": "Poing levé",
+      "family": "combat",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P01",
+          "row": 2,
+          "column": 2,
+          "printedNumber": 6
+        }
+      ],
+      "preferredReference": {
+        "plate": "P01",
+        "row": 2,
+        "column": 2,
+        "printedNumber": 6
+      },
+      "expectedPath": "emblems/e006/emblem.png"
+    },
+    {
+      "id": "E007",
+      "label": "Haches croisées",
+      "family": "combat",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P01",
+          "row": 2,
+          "column": 3,
+          "printedNumber": 7
+        }
+      ],
+      "preferredReference": {
+        "plate": "P01",
+        "row": 2,
+        "column": 3,
+        "printedNumber": 7
+      },
+      "expectedPath": "emblems/e007/emblem.png"
+    },
+    {
+      "id": "E008",
+      "label": "Bouclier",
+      "family": "combat",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P01",
+          "row": 2,
+          "column": 4,
+          "printedNumber": 8
+        }
+      ],
+      "preferredReference": {
+        "plate": "P01",
+        "row": 2,
+        "column": 4,
+        "printedNumber": 8
+      },
+      "expectedPath": "emblems/e008/emblem.png"
+    },
+    {
+      "id": "E009",
+      "label": "Crâne",
+      "family": "combat",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P01",
+          "row": 3,
+          "column": 1,
+          "printedNumber": 9
+        }
+      ],
+      "preferredReference": {
+        "plate": "P01",
+        "row": 3,
+        "column": 1,
+        "printedNumber": 9
+      },
+      "expectedPath": "emblems/e009/emblem.png"
+    },
+    {
+      "id": "E010",
+      "label": "Crâne et ballon",
+      "family": "sport",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P01",
+          "row": 3,
+          "column": 2,
+          "printedNumber": 10
+        }
+      ],
+      "preferredReference": {
+        "plate": "P01",
+        "row": 3,
+        "column": 2,
+        "printedNumber": 10
+      },
+      "expectedPath": "emblems/e010/emblem.png"
+    },
+    {
+      "id": "E011",
       "label": "Os croisés",
+      "family": "combat",
       "revision": 1,
-      "status": "planned"
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P01",
+          "row": 3,
+          "column": 3,
+          "printedNumber": 11
+        }
+      ],
+      "preferredReference": {
+        "plate": "P01",
+        "row": 3,
+        "column": 3,
+        "printedNumber": 11
+      },
+      "expectedPath": "emblems/e011/emblem.png"
     },
     {
-      "id": "E24",
-      "label": "Ballon couronné",
+      "id": "E012",
+      "label": "Mâchoire",
+      "family": "combat",
       "revision": 1,
-      "status": "planned"
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P01",
+          "row": 3,
+          "column": 4,
+          "printedNumber": 12
+        }
+      ],
+      "preferredReference": {
+        "plate": "P01",
+        "row": 3,
+        "column": 4,
+        "printedNumber": 12
+      },
+      "expectedPath": "emblems/e012/emblem.png"
+    },
+    {
+      "id": "E013",
+      "label": "Œil furieux",
+      "family": "combat",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P01",
+          "row": 4,
+          "column": 1,
+          "printedNumber": 13
+        }
+      ],
+      "preferredReference": {
+        "plate": "P01",
+        "row": 4,
+        "column": 1,
+        "printedNumber": 13
+      },
+      "expectedPath": "emblems/e013/emblem.png"
+    },
+    {
+      "id": "E014",
+      "label": "Trace de griffe",
+      "family": "combat",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P01",
+          "row": 4,
+          "column": 2,
+          "printedNumber": 14
+        }
+      ],
+      "preferredReference": {
+        "plate": "P01",
+        "row": 4,
+        "column": 2,
+        "printedNumber": 14
+      },
+      "expectedPath": "emblems/e014/emblem.png"
+    },
+    {
+      "id": "E015",
+      "label": "Impact de choc",
+      "family": "sport",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P01",
+          "row": 4,
+          "column": 3,
+          "printedNumber": 15
+        }
+      ],
+      "preferredReference": {
+        "plate": "P01",
+        "row": 4,
+        "column": 3,
+        "printedNumber": 15
+      },
+      "expectedPath": "emblems/e015/emblem.png"
+    },
+    {
+      "id": "E016",
+      "label": "Goutte de sang",
+      "family": "combat",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P01",
+          "row": 4,
+          "column": 4,
+          "printedNumber": 16
+        }
+      ],
+      "preferredReference": {
+        "plate": "P01",
+        "row": 4,
+        "column": 4,
+        "printedNumber": 16
+      },
+      "expectedPath": "emblems/e016/emblem.png"
+    },
+    {
+      "id": "E017",
+      "label": "Couronne",
+      "family": "heraldique",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P02",
+          "row": 1,
+          "column": 1,
+          "printedNumber": 17
+        }
+      ],
+      "preferredReference": {
+        "plate": "P02",
+        "row": 1,
+        "column": 1,
+        "printedNumber": 17
+      },
+      "expectedPath": "emblems/e017/emblem.png"
+    },
+    {
+      "id": "E018",
+      "label": "Couronne et lauriers",
+      "family": "heraldique",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P02",
+          "row": 1,
+          "column": 2,
+          "printedNumber": 18
+        }
+      ],
+      "preferredReference": {
+        "plate": "P02",
+        "row": 1,
+        "column": 2,
+        "printedNumber": 18
+      },
+      "expectedPath": "emblems/e018/emblem.png",
+      "productionNote": "Le dessin réel représente une couronne entourée de lauriers, non deux couronnes."
+    },
+    {
+      "id": "E019",
+      "label": "Épée",
+      "family": "combat",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P02",
+          "row": 1,
+          "column": 3,
+          "printedNumber": 19
+        }
+      ],
+      "preferredReference": {
+        "plate": "P02",
+        "row": 1,
+        "column": 3,
+        "printedNumber": 19
+      },
+      "expectedPath": "emblems/e019/emblem.png"
+    },
+    {
+      "id": "E020",
+      "label": "Épées croisées",
+      "family": "combat",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P02",
+          "row": 1,
+          "column": 4,
+          "printedNumber": 20
+        }
+      ],
+      "preferredReference": {
+        "plate": "P02",
+        "row": 1,
+        "column": 4,
+        "printedNumber": 20
+      },
+      "expectedPath": "emblems/e020/emblem.png"
+    },
+    {
+      "id": "E021",
+      "label": "Marteau de guerre",
+      "family": "combat",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P02",
+          "row": 2,
+          "column": 1,
+          "printedNumber": 21
+        }
+      ],
+      "preferredReference": {
+        "plate": "P02",
+        "row": 2,
+        "column": 1,
+        "printedNumber": 21
+      },
+      "expectedPath": "emblems/e021/emblem.png"
+    },
+    {
+      "id": "E022",
+      "label": "Lance",
+      "family": "combat",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P02",
+          "row": 2,
+          "column": 2,
+          "printedNumber": 22
+        }
+      ],
+      "preferredReference": {
+        "plate": "P02",
+        "row": 2,
+        "column": 2,
+        "printedNumber": 22
+      },
+      "expectedPath": "emblems/e022/emblem.png"
+    },
+    {
+      "id": "E023",
+      "label": "Flèches",
+      "family": "combat",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P02",
+          "row": 2,
+          "column": 3,
+          "printedNumber": 23
+        }
+      ],
+      "preferredReference": {
+        "plate": "P02",
+        "row": 2,
+        "column": 3,
+        "printedNumber": 23
+      },
+      "expectedPath": "emblems/e023/emblem.png"
+    },
+    {
+      "id": "E024",
+      "label": "Rune de guerre",
+      "family": "heraldique",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P02",
+          "row": 2,
+          "column": 4,
+          "printedNumber": 24
+        }
+      ],
+      "preferredReference": {
+        "plate": "P02",
+        "row": 2,
+        "column": 4,
+        "printedNumber": 24
+      },
+      "expectedPath": "emblems/e024/emblem.png"
+    },
+    {
+      "id": "E025",
+      "label": "Chaîne brisée",
+      "family": "combat",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P02",
+          "row": 3,
+          "column": 1,
+          "printedNumber": 25
+        }
+      ],
+      "preferredReference": {
+        "plate": "P02",
+        "row": 3,
+        "column": 1,
+        "printedNumber": 25
+      },
+      "expectedPath": "emblems/e025/emblem.png"
+    },
+    {
+      "id": "E026",
+      "label": "Éclair",
+      "family": "heraldique",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P02",
+          "row": 3,
+          "column": 2,
+          "printedNumber": 26
+        }
+      ],
+      "preferredReference": {
+        "plate": "P02",
+        "row": 3,
+        "column": 2,
+        "printedNumber": 26
+      },
+      "expectedPath": "emblems/e026/emblem.png"
+    },
+    {
+      "id": "E027",
+      "label": "Flamme",
+      "family": "heraldique",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P02",
+          "row": 3,
+          "column": 3,
+          "printedNumber": 27
+        }
+      ],
+      "preferredReference": {
+        "plate": "P02",
+        "row": 3,
+        "column": 3,
+        "printedNumber": 27
+      },
+      "expectedPath": "emblems/e027/emblem.png"
+    },
+    {
+      "id": "E028",
+      "label": "Masque brutal",
+      "family": "combat",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P02",
+          "row": 3,
+          "column": 4,
+          "printedNumber": 28
+        }
+      ],
+      "preferredReference": {
+        "plate": "P02",
+        "row": 3,
+        "column": 4,
+        "printedNumber": 28
+      },
+      "expectedPath": "emblems/e028/emblem.png"
+    },
+    {
+      "id": "E029",
+      "label": "Tête de taureau",
+      "family": "bestiaire",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P02",
+          "row": 4,
+          "column": 1,
+          "printedNumber": 29
+        }
+      ],
+      "preferredReference": {
+        "plate": "P02",
+        "row": 4,
+        "column": 1,
+        "printedNumber": 29
+      },
+      "expectedPath": "emblems/e029/emblem.png"
+    },
+    {
+      "id": "E030",
+      "label": "Loup grondant",
+      "family": "bestiaire",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P02",
+          "row": 4,
+          "column": 2,
+          "printedNumber": 30
+        }
+      ],
+      "preferredReference": {
+        "plate": "P02",
+        "row": 4,
+        "column": 2,
+        "printedNumber": 30
+      },
+      "expectedPath": "emblems/e030/emblem.png"
+    },
+    {
+      "id": "E031",
+      "label": "Tête de dragon",
+      "family": "bestiaire",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P02",
+          "row": 4,
+          "column": 3,
+          "printedNumber": 31
+        }
+      ],
+      "preferredReference": {
+        "plate": "P02",
+        "row": 4,
+        "column": 3,
+        "printedNumber": 31
+      },
+      "expectedPath": "emblems/e031/emblem.png"
+    },
+    {
+      "id": "E032",
+      "label": "Griffes croisées",
+      "family": "combat",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P02",
+          "row": 4,
+          "column": 4,
+          "printedNumber": 32
+        }
+      ],
+      "preferredReference": {
+        "plate": "P02",
+        "row": 4,
+        "column": 4,
+        "printedNumber": 32
+      },
+      "expectedPath": "emblems/e032/emblem.png"
+    },
+    {
+      "id": "E033",
+      "label": "Crâne orc",
+      "family": "combat",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P03",
+          "row": 1,
+          "column": 1,
+          "printedNumber": 33
+        }
+      ],
+      "preferredReference": {
+        "plate": "P03",
+        "row": 1,
+        "column": 1,
+        "printedNumber": 33
+      },
+      "expectedPath": "emblems/e033/emblem.png"
+    },
+    {
+      "id": "E034",
+      "label": "Barbe naine",
+      "family": "heraldique",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P03",
+          "row": 1,
+          "column": 2,
+          "printedNumber": 34
+        }
+      ],
+      "preferredReference": {
+        "plate": "P03",
+        "row": 1,
+        "column": 2,
+        "printedNumber": 34
+      },
+      "expectedPath": "emblems/e034/emblem.png"
+    },
+    {
+      "id": "E035",
+      "label": "Arbre elfique",
+      "family": "heraldique",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P03",
+          "row": 1,
+          "column": 3,
+          "printedNumber": 35
+        }
+      ],
+      "preferredReference": {
+        "plate": "P03",
+        "row": 1,
+        "column": 3,
+        "printedNumber": 35
+      },
+      "expectedPath": "emblems/e035/emblem.png"
+    },
+    {
+      "id": "E036",
+      "label": "Aigle impérial",
+      "family": "heraldique",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P03",
+          "row": 1,
+          "column": 4,
+          "printedNumber": 36
+        }
+      ],
+      "preferredReference": {
+        "plate": "P03",
+        "row": 1,
+        "column": 4,
+        "printedNumber": 36
+      },
+      "expectedPath": "emblems/e036/emblem.png"
+    },
+    {
+      "id": "E037",
+      "label": "Griffon",
+      "family": "bestiaire",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P03",
+          "row": 2,
+          "column": 1,
+          "printedNumber": 37
+        }
+      ],
+      "preferredReference": {
+        "plate": "P03",
+        "row": 2,
+        "column": 1,
+        "printedNumber": 37
+      },
+      "expectedPath": "emblems/e037/emblem.png"
+    },
+    {
+      "id": "E038",
+      "label": "Étoile du Chaos",
+      "family": "heraldique",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P03",
+          "row": 2,
+          "column": 2,
+          "printedNumber": 38
+        }
+      ],
+      "preferredReference": {
+        "plate": "P03",
+        "row": 2,
+        "column": 2,
+        "printedNumber": 38
+      },
+      "expectedPath": "emblems/e038/emblem.png"
+    },
+    {
+      "id": "E039",
+      "label": "Rat",
+      "family": "bestiaire",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P03",
+          "row": 2,
+          "column": 3,
+          "printedNumber": 39
+        }
+      ],
+      "preferredReference": {
+        "plate": "P03",
+        "row": 2,
+        "column": 3,
+        "printedNumber": 39
+      },
+      "expectedPath": "emblems/e039/emblem.png"
+    },
+    {
+      "id": "E040",
+      "label": "Serpent",
+      "family": "bestiaire",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P03",
+          "row": 2,
+          "column": 4,
+          "printedNumber": 40
+        }
+      ],
+      "preferredReference": {
+        "plate": "P03",
+        "row": 2,
+        "column": 4,
+        "printedNumber": 40
+      },
+      "expectedPath": "emblems/e040/emblem.png"
+    },
+    {
+      "id": "E041",
+      "label": "Sanglier",
+      "family": "bestiaire",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P03",
+          "row": 3,
+          "column": 1,
+          "printedNumber": 41
+        }
+      ],
+      "preferredReference": {
+        "plate": "P03",
+        "row": 3,
+        "column": 1,
+        "printedNumber": 41
+      },
+      "expectedPath": "emblems/e041/emblem.png",
+      "productionNote": "Concept initial de sanglier. À différencier de E080 lors du pilote (silhouette entière proposée si nécessaire)."
+    },
+    {
+      "id": "E042",
+      "label": "Tentacules",
+      "family": "bestiaire",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P03",
+          "row": 3,
+          "column": 2,
+          "printedNumber": 42
+        }
+      ],
+      "preferredReference": {
+        "plate": "P03",
+        "row": 3,
+        "column": 2,
+        "printedNumber": 42
+      },
+      "expectedPath": "emblems/e042/emblem.png"
+    },
+    {
+      "id": "E043",
+      "label": "Champignon",
+      "family": "satire",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P03",
+          "row": 3,
+          "column": 3,
+          "printedNumber": 43
+        }
+      ],
+      "preferredReference": {
+        "plate": "P03",
+        "row": 3,
+        "column": 3,
+        "printedNumber": 43
+      },
+      "expectedPath": "emblems/e043/emblem.png"
+    },
+    {
+      "id": "E044",
+      "label": "Enclume",
+      "family": "satire",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P03",
+          "row": 3,
+          "column": 4,
+          "printedNumber": 44
+        }
+      ],
+      "preferredReference": {
+        "plate": "P03",
+        "row": 3,
+        "column": 4,
+        "printedNumber": 44
+      },
+      "expectedPath": "emblems/e044/emblem.png"
+    },
+    {
+      "id": "E045",
+      "label": "Chope",
+      "family": "satire",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P03",
+          "row": 4,
+          "column": 1,
+          "printedNumber": 45
+        }
+      ],
+      "preferredReference": {
+        "plate": "P03",
+        "row": 4,
+        "column": 1,
+        "printedNumber": 45
+      },
+      "expectedPath": "emblems/e045/emblem.png"
+    },
+    {
+      "id": "E046",
+      "label": "Balance",
+      "family": "satire",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P03",
+          "row": 4,
+          "column": 2,
+          "printedNumber": 46
+        }
+      ],
+      "preferredReference": {
+        "plate": "P03",
+        "row": 4,
+        "column": 2,
+        "printedNumber": 46
+      },
+      "expectedPath": "emblems/e046/emblem.png"
+    },
+    {
+      "id": "E047",
+      "label": "Bourse",
+      "family": "satire",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P03",
+          "row": 4,
+          "column": 3,
+          "printedNumber": 47
+        }
+      ],
+      "preferredReference": {
+        "plate": "P03",
+        "row": 4,
+        "column": 3,
+        "printedNumber": 47
+      },
+      "expectedPath": "emblems/e047/emblem.png"
+    },
+    {
+      "id": "E048",
+      "label": "Stade",
+      "family": "sport",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P03",
+          "row": 4,
+          "column": 4,
+          "printedNumber": 48
+        }
+      ],
+      "preferredReference": {
+        "plate": "P03",
+        "row": 4,
+        "column": 4,
+        "printedNumber": 48
+      },
+      "expectedPath": "emblems/e048/emblem.png"
+    },
+    {
+      "id": "E049",
+      "label": "Triskell",
+      "family": "heraldique",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P04",
+          "row": 1,
+          "column": 1,
+          "printedNumber": 49
+        },
+        {
+          "plate": "P06",
+          "row": 3,
+          "column": 1,
+          "printedNumber": 79
+        }
+      ],
+      "preferredReference": {
+        "plate": "P04",
+        "row": 1,
+        "column": 1,
+        "printedNumber": 49
+      },
+      "expectedPath": "emblems/e049/emblem.png"
+    },
+    {
+      "id": "E050",
+      "label": "Hermine bretonne",
+      "family": "heraldique",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P04",
+          "row": 1,
+          "column": 2,
+          "printedNumber": 50
+        },
+        {
+          "plate": "P06",
+          "row": 3,
+          "column": 2,
+          "printedNumber": 80
+        }
+      ],
+      "preferredReference": {
+        "plate": "P06",
+        "row": 3,
+        "column": 2,
+        "printedNumber": 80
+      },
+      "expectedPath": "emblems/e050/emblem.png",
+      "productionNote": "Retenir la moucheture héraldique bretonne, variante P06 plus canonique visuellement."
+    },
+    {
+      "id": "E051",
+      "label": "Fleur de lys",
+      "family": "heraldique",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P04",
+          "row": 1,
+          "column": 3,
+          "printedNumber": 51
+        },
+        {
+          "plate": "P06",
+          "row": 3,
+          "column": 3,
+          "printedNumber": 81
+        }
+      ],
+      "preferredReference": {
+        "plate": "P04",
+        "row": 1,
+        "column": 3,
+        "printedNumber": 51
+      },
+      "expectedPath": "emblems/e051/emblem.png"
+    },
+    {
+      "id": "E052",
+      "label": "Lion marchant",
+      "family": "heraldique",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P04",
+          "row": 1,
+          "column": 4,
+          "printedNumber": 52
+        },
+        {
+          "plate": "P06",
+          "row": 3,
+          "column": 4,
+          "printedNumber": 82
+        }
+      ],
+      "preferredReference": {
+        "plate": "P04",
+        "row": 1,
+        "column": 4,
+        "printedNumber": 52
+      },
+      "expectedPath": "emblems/e052/emblem.png"
+    },
+    {
+      "id": "E053",
+      "label": "Cheval cabré",
+      "family": "heraldique",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P04",
+          "row": 1,
+          "column": 5,
+          "printedNumber": 53
+        },
+        {
+          "plate": "P06",
+          "row": 3,
+          "column": 5,
+          "printedNumber": 83
+        }
+      ],
+      "preferredReference": {
+        "plate": "P04",
+        "row": 1,
+        "column": 5,
+        "printedNumber": 53
+      },
+      "expectedPath": "emblems/e053/emblem.png",
+      "productionNote": "Cheval cabré original, clin d’œil automobile sans reproduction exacte du logo."
+    },
+    {
+      "id": "E054",
+      "label": "Triple rayon de paix",
+      "family": "postapo",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P04",
+          "row": 2,
+          "column": 1,
+          "printedNumber": 54
+        },
+        {
+          "plate": "P06",
+          "row": 4,
+          "column": 1,
+          "printedNumber": 84
+        }
+      ],
+      "preferredReference": {
+        "plate": "P04",
+        "row": 2,
+        "column": 1,
+        "printedNumber": 54
+      },
+      "expectedPath": "emblems/e054/emblem.png",
+      "productionNote": "Triple rayon inspiré du clin d’œil Mercedes demandé ; différencier du symbole pacifiste ☮ et créer une variante originale."
+    },
+    {
+      "id": "E055",
+      "label": "Patte d’ours",
+      "family": "bestiaire",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P04",
+          "row": 2,
+          "column": 2,
+          "printedNumber": 55
+        },
+        {
+          "plate": "P06",
+          "row": 2,
+          "column": 4,
+          "printedNumber": 77
+        }
+      ],
+      "preferredReference": {
+        "plate": "P04",
+        "row": 2,
+        "column": 2,
+        "printedNumber": 55
+      },
+      "expectedPath": "emblems/e055/emblem.png"
+    },
+    {
+      "id": "E056",
+      "label": "Tête d’ours hurlant",
+      "family": "bestiaire",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P04",
+          "row": 2,
+          "column": 3,
+          "printedNumber": 56
+        },
+        {
+          "plate": "P06",
+          "row": 2,
+          "column": 5,
+          "printedNumber": 78
+        }
+      ],
+      "preferredReference": {
+        "plate": "P04",
+        "row": 2,
+        "column": 3,
+        "printedNumber": 56
+      },
+      "expectedPath": "emblems/e056/emblem.png"
+    },
+    {
+      "id": "E057",
+      "label": "Crâne et cubitus croisés",
+      "family": "combat",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P04",
+          "row": 2,
+          "column": 4,
+          "printedNumber": 57
+        },
+        {
+          "plate": "P06",
+          "row": 4,
+          "column": 3,
+          "printedNumber": 86
+        }
+      ],
+      "preferredReference": {
+        "plate": "P04",
+        "row": 2,
+        "column": 4,
+        "printedNumber": 57
+      },
+      "expectedPath": "emblems/e057/emblem.png"
+    },
+    {
+      "id": "E058",
+      "label": "Rond calligraphique asiatique",
+      "family": "heraldique",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P04",
+          "row": 2,
+          "column": 5,
+          "printedNumber": 58
+        },
+        {
+          "plate": "P06",
+          "row": 4,
+          "column": 2,
+          "printedNumber": 85
+        }
+      ],
+      "preferredReference": {
+        "plate": "P04",
+        "row": 2,
+        "column": 5,
+        "printedNumber": 58
+      },
+      "expectedPath": "emblems/e058/emblem.png",
+      "productionNote": "Sceau rond avec caractère asiatique lisible et vérifié avant production ; clin d’œil manga, sans copie exacte d’un insigne existant."
+    },
+    {
+      "id": "E059",
+      "label": "Cochon rôti",
+      "family": "satire",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P05",
+          "row": 1,
+          "column": 1,
+          "printedNumber": 49
+        }
+      ],
+      "preferredReference": {
+        "plate": "P05",
+        "row": 1,
+        "column": 1,
+        "printedNumber": 49
+      },
+      "expectedPath": "emblems/e059/emblem.png"
+    },
+    {
+      "id": "E060",
+      "label": "Bretzel clouté",
+      "family": "satire",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P05",
+          "row": 1,
+          "column": 2,
+          "printedNumber": 50
+        }
+      ],
+      "preferredReference": {
+        "plate": "P05",
+        "row": 1,
+        "column": 2,
+        "printedNumber": 50
+      },
+      "expectedPath": "emblems/e060/emblem.png"
+    },
+    {
+      "id": "E061",
+      "label": "Hachoir de boucher",
+      "family": "satire",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P05",
+          "row": 1,
+          "column": 3,
+          "printedNumber": 51
+        }
+      ],
+      "preferredReference": {
+        "plate": "P05",
+        "row": 1,
+        "column": 3,
+        "printedNumber": 51
+      },
+      "expectedPath": "emblems/e061/emblem.png"
+    },
+    {
+      "id": "E062",
+      "label": "Saucisse en spirale",
+      "family": "satire",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P05",
+          "row": 1,
+          "column": 4,
+          "printedNumber": 52
+        }
+      ],
+      "preferredReference": {
+        "plate": "P05",
+        "row": 1,
+        "column": 4,
+        "printedNumber": 52
+      },
+      "expectedPath": "emblems/e062/emblem.png"
+    },
+    {
+      "id": "E063",
+      "label": "Deux dés croisés",
+      "family": "jeu",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P05",
+          "row": 1,
+          "column": 5,
+          "printedNumber": 53
+        }
+      ],
+      "preferredReference": {
+        "plate": "P05",
+        "row": 1,
+        "column": 5,
+        "printedNumber": 53
+      },
+      "expectedPath": "emblems/e063/emblem.png",
+      "productionNote": "Deux dés entrecroisés ou superposés de manière lisible ; la planche les juxtapose."
+    },
+    {
+      "id": "E064",
+      "label": "Pièce frappée d’un crâne",
+      "family": "jeu",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P05",
+          "row": 2,
+          "column": 1,
+          "printedNumber": 54
+        }
+      ],
+      "preferredReference": {
+        "plate": "P05",
+        "row": 2,
+        "column": 1,
+        "printedNumber": 54
+      },
+      "expectedPath": "emblems/e064/emblem.png"
+    },
+    {
+      "id": "E065",
+      "label": "Matraque",
+      "family": "combat",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P05",
+          "row": 2,
+          "column": 2,
+          "printedNumber": 55
+        }
+      ],
+      "preferredReference": {
+        "plate": "P05",
+        "row": 2,
+        "column": 2,
+        "printedNumber": 55
+      },
+      "expectedPath": "emblems/e065/emblem.png"
+    },
+    {
+      "id": "E066",
+      "label": "Poing américain",
+      "family": "combat",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P05",
+          "row": 2,
+          "column": 3,
+          "printedNumber": 56
+        }
+      ],
+      "preferredReference": {
+        "plate": "P05",
+        "row": 2,
+        "column": 3,
+        "printedNumber": 56
+      },
+      "expectedPath": "emblems/e066/emblem.png"
+    },
+    {
+      "id": "E067",
+      "label": "Baril radioactif",
+      "family": "postapo",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P05",
+          "row": 2,
+          "column": 4,
+          "printedNumber": 57
+        }
+      ],
+      "preferredReference": {
+        "plate": "P05",
+        "row": 2,
+        "column": 4,
+        "printedNumber": 57
+      },
+      "expectedPath": "emblems/e067/emblem.png"
+    },
+    {
+      "id": "E068",
+      "label": "Masque à gaz",
+      "family": "postapo",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P05",
+          "row": 2,
+          "column": 5,
+          "printedNumber": 58
+        }
+      ],
+      "preferredReference": {
+        "plate": "P05",
+        "row": 2,
+        "column": 5,
+        "printedNumber": 58
+      },
+      "expectedPath": "emblems/e068/emblem.png"
+    },
+    {
+      "id": "E069",
+      "label": "Panneau de danger",
+      "family": "postapo",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P05",
+          "row": 3,
+          "column": 1,
+          "printedNumber": 59
+        }
+      ],
+      "preferredReference": {
+        "plate": "P05",
+        "row": 3,
+        "column": 1,
+        "printedNumber": 59
+      },
+      "expectedPath": "emblems/e069/emblem.png"
+    },
+    {
+      "id": "E070",
+      "label": "Tour de transmission",
+      "family": "postapo",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P05",
+          "row": 3,
+          "column": 2,
+          "printedNumber": 60
+        }
+      ],
+      "preferredReference": {
+        "plate": "P05",
+        "row": 3,
+        "column": 2,
+        "printedNumber": 60
+      },
+      "expectedPath": "emblems/e070/emblem.png"
+    },
+    {
+      "id": "E071",
+      "label": "Bidon d’essence",
+      "family": "postapo",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P05",
+          "row": 3,
+          "column": 3,
+          "printedNumber": 61
+        }
+      ],
+      "preferredReference": {
+        "plate": "P05",
+        "row": 3,
+        "column": 3,
+        "printedNumber": 61
+      },
+      "expectedPath": "emblems/e071/emblem.png"
+    },
+    {
+      "id": "E072",
+      "label": "Rune de communication (Bluetooth détourné)",
+      "family": "postapo",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P05",
+          "row": 3,
+          "column": 4,
+          "printedNumber": 62
+        }
+      ],
+      "preferredReference": {
+        "plate": "P05",
+        "row": 3,
+        "column": 4,
+        "printedNumber": 62
+      },
+      "expectedPath": "emblems/e072/emblem.png",
+      "productionNote": "Détournement runique du signe Bluetooth ; éviter la reproduction de l’identité de marque."
+    },
+    {
+      "id": "E073",
+      "label": "Fourchette et couteau croisés",
+      "family": "satire",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P05",
+          "row": 3,
+          "column": 5,
+          "printedNumber": 63
+        }
+      ],
+      "preferredReference": {
+        "plate": "P05",
+        "row": 3,
+        "column": 5,
+        "printedNumber": 63
+      },
+      "expectedPath": "emblems/e073/emblem.png"
+    },
+    {
+      "id": "E074",
+      "label": "Main au couteau pointé vers le bas",
+      "family": "combat",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P05",
+          "row": 4,
+          "column": 1,
+          "printedNumber": 64
+        }
+      ],
+      "preferredReference": {
+        "plate": "P05",
+        "row": 4,
+        "column": 1,
+        "printedNumber": 64
+      },
+      "expectedPath": "emblems/e074/emblem.png"
+    },
+    {
+      "id": "E075",
+      "label": "Croissant de lune et étoile",
+      "family": "heraldique",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P05",
+          "row": 4,
+          "column": 2,
+          "printedNumber": 65
+        }
+      ],
+      "preferredReference": {
+        "plate": "P05",
+        "row": 4,
+        "column": 2,
+        "printedNumber": 65
+      },
+      "expectedPath": "emblems/e075/emblem.png"
+    },
+    {
+      "id": "E076",
+      "label": "Dé à six faces roulant, face crâne",
+      "family": "jeu",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P05",
+          "row": 4,
+          "column": 3,
+          "printedNumber": 66
+        }
+      ],
+      "preferredReference": {
+        "plate": "P05",
+        "row": 4,
+        "column": 3,
+        "printedNumber": 66
+      },
+      "expectedPath": "emblems/e076/emblem.png",
+      "productionNote": "Dé en mouvement, avec crâne sur une face et points sur les autres."
+    },
+    {
+      "id": "E077",
+      "label": "Faucille",
+      "family": "combat",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P05",
+          "row": 4,
+          "column": 4,
+          "printedNumber": 67
+        }
+      ],
+      "preferredReference": {
+        "plate": "P05",
+        "row": 4,
+        "column": 4,
+        "printedNumber": 67
+      },
+      "expectedPath": "emblems/e077/emblem.png"
+    },
+    {
+      "id": "E078",
+      "label": "Symbole nucléaire",
+      "family": "postapo",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P05",
+          "row": 4,
+          "column": 5,
+          "printedNumber": 68
+        }
+      ],
+      "preferredReference": {
+        "plate": "P05",
+        "row": 4,
+        "column": 5,
+        "printedNumber": 68
+      },
+      "expectedPath": "emblems/e078/emblem.png"
+    },
+    {
+      "id": "E079",
+      "label": "Aigle bicéphale caricatural",
+      "family": "heraldique",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P06",
+          "row": 1,
+          "column": 1,
+          "printedNumber": 69
+        }
+      ],
+      "preferredReference": {
+        "plate": "P06",
+        "row": 1,
+        "column": 1,
+        "printedNumber": 69
+      },
+      "expectedPath": "emblems/e079/emblem.png",
+      "productionNote": "Caricature bicéphale à accentuer si nécessaire."
+    },
+    {
+      "id": "E080",
+      "label": "Tête de sanglier",
+      "family": "bestiaire",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P06",
+          "row": 1,
+          "column": 2,
+          "printedNumber": 70
+        }
+      ],
+      "preferredReference": {
+        "plate": "P06",
+        "row": 1,
+        "column": 2,
+        "printedNumber": 70
+      },
+      "expectedPath": "emblems/e080/emblem.png",
+      "productionNote": "Tête de sanglier en profil, à distinguer d’E041."
+    },
+    {
+      "id": "E081",
+      "label": "Corbeau",
+      "family": "bestiaire",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P06",
+          "row": 1,
+          "column": 3,
+          "printedNumber": 71
+        }
+      ],
+      "preferredReference": {
+        "plate": "P06",
+        "row": 1,
+        "column": 3,
+        "printedNumber": 71
+      },
+      "expectedPath": "emblems/e081/emblem.png"
+    },
+    {
+      "id": "E082",
+      "label": "Bélier",
+      "family": "bestiaire",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P06",
+          "row": 1,
+          "column": 4,
+          "printedNumber": 72
+        }
+      ],
+      "preferredReference": {
+        "plate": "P06",
+        "row": 1,
+        "column": 4,
+        "printedNumber": 72
+      },
+      "expectedPath": "emblems/e082/emblem.png"
+    },
+    {
+      "id": "E083",
+      "label": "Corne de taureau",
+      "family": "bestiaire",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P06",
+          "row": 1,
+          "column": 5,
+          "printedNumber": 73
+        }
+      ],
+      "preferredReference": {
+        "plate": "P06",
+        "row": 1,
+        "column": 5,
+        "printedNumber": 73
+      },
+      "expectedPath": "emblems/e083/emblem.png",
+      "productionNote": "Mettre l’accent sur la ou les cornes seules pour distinguer de E029 (la planche montre encore un crâne de taureau)."
+    },
+    {
+      "id": "E084",
+      "label": "Loup hurlant",
+      "family": "bestiaire",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P06",
+          "row": 2,
+          "column": 1,
+          "printedNumber": 74
+        }
+      ],
+      "preferredReference": {
+        "plate": "P06",
+        "row": 2,
+        "column": 1,
+        "printedNumber": 74
+      },
+      "expectedPath": "emblems/e084/emblem.png"
+    },
+    {
+      "id": "E085",
+      "label": "Serre d’aigle",
+      "family": "bestiaire",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P06",
+          "row": 2,
+          "column": 2,
+          "printedNumber": 75
+        }
+      ],
+      "preferredReference": {
+        "plate": "P06",
+        "row": 2,
+        "column": 2,
+        "printedNumber": 75
+      },
+      "expectedPath": "emblems/e085/emblem.png"
+    },
+    {
+      "id": "E086",
+      "label": "Scorpion",
+      "family": "bestiaire",
+      "revision": 1,
+      "status": "planned",
+      "conceptStatus": "selected_for_consolidation",
+      "references": [
+        {
+          "plate": "P06",
+          "row": 2,
+          "column": 3,
+          "printedNumber": 76
+        }
+      ],
+      "preferredReference": {
+        "plate": "P06",
+        "row": 2,
+        "column": 3,
+        "printedNumber": 76
+      },
+      "expectedPath": "emblems/e086/emblem.png"
     }
   ],
   "artDirectionReview": {
@@ -621,9 +2628,123 @@
     "label": "Éprouvée"
   },
   "motifDesign": {
-    "status": "approved_scope",
+    "status": "approved",
     "date": "2026-12-07",
-    "note": "Dix familles demandées, motifs calculés dans la zone textile et indépendants de la forme. Dimensions, variantes et rendus à valider. M07 écartelé abandonné au profit de la croix ; M08 élargi à pointe centrale/losange. Aucune ressource motif déjà produite.",
-    "previousCatalogueCommit": "7d9589ce770d5f7283e9c8396e95f96d57305953"
+    "note": "Dix compositions C02 validées artistiquement. Croix élargie, losange seul, damier 4×6, tiers secondaire à gauche. M02 : rectangle nominal avant déchirure B08, angles droits B06. Déplacement relief approximatif. Définitions et moteur produits localement mais non publiés.",
+    "previousCatalogueCommit": "7d9589ce770d5f7283e9c8396e95f96d57305953",
+    "stage": "C02",
+    "technicalEvidence": {
+      "archive": "BB-bannieres-compositions-C02.zip",
+      "sha256": "a20e325a1db0a88656c0eabb529dd81ae89d0e8f778f0f03238bd578c08d914d",
+      "mainTests": 80,
+      "additionalPaletteTests": 40,
+      "report": "_bmad-output/test-artifacts/teams/banners/rapport-c02.json",
+      "publication": "pending"
+    }
+  },
+  "emblemDesign": {
+    "status": "consolidated_pending_isolated_art_review",
+    "date": "2026-12-07",
+    "activeCount": 86,
+    "previousCatalogueCommit": "ee189ed601a026991949fd6c6b6dea63a1d83ee8",
+    "previousIds": "E01–E24 (planned, never published; replaced by E001–E086)",
+    "direction": "Symboles sportifs, guerriers, bestiaire, héraldique, jeu et satire post-apocalyptique. Universels, peinture rustique, silhouettes fortes, pas de fond ni de texte sauf calligraphie intrinsèque du symbole. Pas de style par espèce.",
+    "plates": [
+      {
+        "id": "P01",
+        "columns": 4,
+        "rows": 4,
+        "printedStart": 1,
+        "sourceFilename": "a_high_detail_concept_art_sheet_for_blood_bowl_sty.png",
+        "sha256": "595a3910c19be5c432eb8093d88c1d0037b2441ecd262fee209fb5bbb7633af1",
+        "publication": "pending"
+      },
+      {
+        "id": "P02",
+        "columns": 4,
+        "rows": 4,
+        "printedStart": 17,
+        "sourceFilename": "a_high_detail_catalogue_emblèmes_lot_2_concept.png",
+        "sha256": "d16104d0904c57623b2ee307da285ba76019429db1efbe1c6e44cb801b3a5b17",
+        "publication": "pending"
+      },
+      {
+        "id": "P03",
+        "columns": 4,
+        "rows": 4,
+        "printedStart": 33,
+        "sourceFilename": "a_detailed_high_detail_illustrated_concept_sheet.png",
+        "sha256": "657b59c280af48f15bc7cd13b470bf477c746c510b70a3b05765f49128078810",
+        "publication": "pending"
+      },
+      {
+        "id": "P04",
+        "columns": 5,
+        "rows": 2,
+        "printedStart": 49,
+        "sourceFilename": "catalogue_blood_bowl_emblèmes_49_58.png",
+        "sha256": "681ec7246cc0bedd186530f6c96440efd53ceb529c0ca89f4188a37be0393863",
+        "publication": "pending"
+      },
+      {
+        "id": "P05",
+        "columns": 5,
+        "rows": 4,
+        "printedStart": 49,
+        "sourceFilename": "a_detailed_illustrated_concept_sheet_in_the_same_b.png",
+        "sha256": "6e0649c435a3cbaf9d6ef4b5013893bd28e35ca96288a31abc9aa918f2b8a4a2",
+        "publication": "pending"
+      },
+      {
+        "id": "P06",
+        "columns": 5,
+        "rows": 4,
+        "printedStart": 69,
+        "sourceFilename": "a_detailed_high_detail_illustrated_poster_board_i.png",
+        "sha256": "2eae07afbdf9ac1e1e9c86fea5eb27fafd5dbd5045d690ec623f20c31a8ba64b",
+        "publication": "pending"
+      }
+    ],
+    "consolidation": {
+      "tileCount": 98,
+      "repeatedTiles": 10,
+      "activeCount": 86,
+      "reserve": [
+        {
+          "label": "Dé à six faces simple",
+          "reference": {
+            "plate": "P06",
+            "row": 4,
+            "column": 4,
+            "printedNumber": 87
+          }
+        },
+        {
+          "label": "Faucon stylisé",
+          "reference": {
+            "plate": "P06",
+            "row": 4,
+            "column": 5,
+            "printedNumber": 88
+          }
+        }
+      ],
+      "notes": "Les numéros imprimés des planches P05/P06 ne sont pas des identifiants. Dix répétitions P06 sont rattachées aux concepts P04. E041/E080 et E029/E083 conservés comme intentions distinctes ; distinctions à confirmer en production. Aucun PNG isolé ni validation technique. Les concepts effectivement visibles priment sur les listes annoncées avant génération."
+    },
+    "families": {
+      "sport": "Sport et compétition",
+      "combat": "Combat et brutalité",
+      "bestiaire": "Bestiaire",
+      "heraldique": "Héraldique et culture",
+      "satire": "Satire populaire",
+      "jeu": "Jeu et hasard",
+      "postapo": "Vestiges post-apocalyptiques"
+    },
+    "pilotRecommended": [
+      "E001",
+      "E009",
+      "E049",
+      "E076"
+    ]
   }
 }
