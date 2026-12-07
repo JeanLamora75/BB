@@ -153,7 +153,7 @@ Publié par [PR 12](https://github.com/JeanLamora75/BB/pull/12), commit `f0e76bb
 python -m scripts.portraits.v2.portrait_lab --open
 ```
 
-Interface humaine à http://127.0.0.1:3017/ et interface elfique à http://127.0.0.1:3017/elf ; serveur local uniquement. Assemblage manuel, génération de 1 à 50 sélections distinctes, carnation fixe ou variable, palettes indépendantes ou synchronisées pour cheveux/sourcils, export PNG 512 × 512. Les routes /api/elf/ utilisent le moteur officiel et les ressources au HEAD Git du clone, pas les modifications d'assets non commitées. Depuis le 6 décembre, cette route dessert l'interface commune aux quatre espèces (voir ci-dessous). Le contrôle interactif dans un navigateur n'a pas été effectué lors de cette qualification.
+Interface humaine à http://127.0.0.1:3017/ et interface elfique à http://127.0.0.1:3017/elf ; serveur local uniquement. Assemblage manuel, génération de 1 à 50 sélections distinctes, carnation fixe ou variable, palettes indépendantes ou synchronisées pour cheveux/sourcils, export PNG 512 × 512. Les routes /api/elf/ utilisent le moteur officiel ; dans le Lab, les ressources sont résolues localement avec le cache de session, conformément au référencement commun. Depuis le 6 décembre, cette route dessert l'interface commune aux quatre espèces (voir ci-dessous). Le contrôle interactif dans un navigateur n'a pas été effectué lors de cette qualification.
 
 ### Qualification et validations acquises
 
@@ -185,10 +185,27 @@ Le [catalogue des équipements humains](../scripts/portraits/v2/catalogues/human
 | Lanceur | LAN-A01 | LAN-C01 |
 | Receveur | REC-A01 | REC-C01 |
 
-L'[adaptateur local](../scripts/portraits/v2/lab_equipment.py) vérifie les empreintes des ressources, leurs modes PNG (RGBA pour les calques, L pour les masques), la taille 512 × 512 et les supports de recoloration disjoints et inclus dans l'alpha. Il conserve l'alpha lors de la recoloration, puis compose l'armure et le casque dans cet ordre sur le portrait facial au moyen du compositeur V2. Le cache de session reste local ; aucune lecture réseau pendant le rendu. L'interface commune n'expose l'équipement que pour l'Humain masculin.
+L'[adaptateur local](../scripts/portraits/v2/lab_equipment.py) vérifie les empreintes des ressources, leurs modes PNG (RGBA pour les calques, L pour les masques), la taille 512 × 512 et les supports de recoloration disjoints et inclus dans l'alpha. Il conserve l'alpha lors de la recoloration, puis compose l'armure et le casque dans cet ordre sur le portrait facial au moyen du compositeur V2. Le cache de session reste local ; aucune lecture réseau pendant le rendu. L'interface commune expose l'équipement pour l'Humain et l'Elfe masculins.
 
-`/api/species?species=human` expose le mapping des postes. Les routes humaines `/api/render` et `/api/random` acceptent `position` (vide = sans équipement), `helmet_visible` (0 ou 1), `team_primary` et `team_secondary` (hexadécimal #RRGGBB, vide = acier neutre). La galerie conserve le poste et les couleurs choisis dans Composition. Les sélections faciales historiques sans ces paramètres restent compatibles. Les moteurs Orc, Elfe et Nain sont inchangés.
+`/api/species?species=human` expose le mapping des postes. Les routes humaines `/api/render` et `/api/random` acceptent `position` (vide = sans équipement), `helmet_visible` (0 ou 1), `team_primary` et `team_secondary` (hexadécimal #RRGGBB, vide = acier neutre). La galerie conserve le poste et les couleurs choisis dans Composition. Les sélections faciales historiques sans ces paramètres restent compatibles. Les moteurs faciaux Orc, Elfe et Nain sont inchangés. L'adaptateur Lab elfique utilise désormais le même contrat équipement.
 
 Qualification ciblée : [PR 19](https://github.com/JeanLamora75/BB/pull/19), [tests équipement](../scripts/portraits/v2/tests/test_lab_equipment.py) et [workflow dédié](../.github/workflows/human-equipment-lab-smoke.yml). Reproduction : `python -m unittest scripts.portraits.v2.tests.test_lab_equipment scripts.portraits.v2.tests.test_portrait_lab -v`. Le workflow couvre les ressources, les rendus Pillow, les routes HTTP locales et le parcours de l'interface Chromium.
 
 Statut : intégration exploratoire Portrait Lab ; les validations artistiques initiales et la direction des textures ont été acquises au cours du spike. La finition harmonisée du Trois-quarts et le rendu sur poste utilisateur restent soumis à appréciation visuelle. Les masques d'occultation spécifiques aux coiffures sous les casques et l'homologation nominale des composants au regard des 46 règles BB-GFX restent distincts et ne sont pas déclarés acquis par cette intégration. Aucun effet gameplay n'est introduit.
+
+
+## Elfe masculin — équipements par poste (7 décembre 2026)
+
+Le [catalogue elfique](../scripts/portraits/v2/catalogues/elf-male-equipment-staging.json) référence les cinq armures et cinq casques artistiquement validés, avec vingt masques indépendants. Les fichiers PNG 512 × 512 sont sous `assets/portraits/species/elf/male/parts/equipment/{armor,helmets}/` et `masks/equipment/{armor,helmets}/`. Le catalogue est lié par SHA-256 au gabarit original elfique (1254 × 1254, normalisé en 512 × 512 lors du rendu facial).
+
+| Poste | Armure | Casque |
+|---|---|---|
+| Trois-quarts | TQ-A01 | TQ-C01 |
+| Blitzer | BLZ-A01 | BLZ-C01 |
+| Bloqueur | BLQ-A01 | BLQ-C01 |
+| Lanceur | LAN-A01 | LAN-C01 |
+| Receveur | REC-A01 | REC-C01 |
+
+Le Lab expose ces postes via `/api/species?species=elf`. Les routes `/api/elf/render` et `/api/elf/random` acceptent les mêmes paramètres équipement que les Humains. L'adaptateur partagé conserve l'alpha, applique les deux masques disjoints et compose après les traits faciaux. Les six carnations et les palettes existantes restent disponibles. Aucun changement de PNG, de moteur facial ou de règle BB-GFX.
+
+Qualification : [PR 20](https://github.com/JeanLamora75/BB/pull/20), [tests elfiques](../scripts/portraits/v2/tests/test_elf_equipment_lab.py), [tests HTTP communs](../scripts/portraits/v2/tests/test_lab_equipment.py) et workflow équipement. Statut exploratoire `candidate` ; l'occultation spécifique des coiffures et l'homologation normative restent hors périmètre.

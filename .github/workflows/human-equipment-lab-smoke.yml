@@ -4,6 +4,7 @@ on:
     paths:
       - 'scripts/portraits/v2/**'
       - 'assets/portraits/species/human/male/**'
+      - 'assets/portraits/species/elf/male/**'
       - 'tools/portrait-lab/**'
       - 'docs/BB-GFX-V2-REFERENCE.md'
       - '.github/workflows/human-equipment-lab-smoke.yml'
@@ -12,6 +13,7 @@ on:
     paths:
       - 'scripts/portraits/v2/**'
       - 'assets/portraits/species/human/male/**'
+      - 'assets/portraits/species/elf/male/**'
       - 'tools/portrait-lab/**'
       - '.github/workflows/human-equipment-lab-smoke.yml'
 jobs:
@@ -24,7 +26,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r scripts/portraits/v2/requirements-contracts.txt numpy
-      - run: python -m unittest scripts.portraits.v2.tests.test_lab_equipment scripts.portraits.v2.tests.test_portrait_lab -v
+      - run: python -m unittest scripts.portraits.v2.tests.test_lab_equipment scripts.portraits.v2.tests.test_portrait_lab scripts.portraits.v2.tests.test_elf_equipment_lab -v
       - name: Check unified interface JavaScript
         run: |
           python -c "from pathlib import Path; Path('/tmp/unified.js').write_text(Path('tools/portrait-lab/unified.html').read_text(encoding='utf-8').split('<script>')[1].split('</script>')[0])"
@@ -126,6 +128,19 @@ jobs:
               page.locator("#species").select_option("orc")
               expect(page.locator("#position")).to_have_count(0)
               expect(page.locator("#save")).to_be_enabled(timeout=30000)
+              page.locator("#species").select_option("elf")
+              expect(page.locator("#position option")).to_have_count(6, timeout=30000)
+              expect(page.locator("#save")).to_be_enabled(timeout=30000)
+              for position in ("trois-quarts", "bloqueur", "blitzer", "lanceur", "receveur"):
+                  with page.expect_response(lambda r: "/api/elf/render?" in r.url, timeout=30000) as response:
+                      page.locator("#position").select_option(position)
+                  assert response.value.ok
+                  expect(page.locator("#save")).to_be_enabled(timeout=30000)
+              for selector, color in (("#team_primary_picker", "#2454A4"), ("#team_secondary_picker", "#E6AD25")):
+                  with page.expect_response(lambda r: "/api/elf/render?" in r.url, timeout=30000) as response:
+                      page.locator(selector).fill(color)
+                  assert response.value.ok
+                  expect(page.locator("#save")).to_be_enabled(timeout=30000)
               assert not errors, errors
               browser.close()
           PY

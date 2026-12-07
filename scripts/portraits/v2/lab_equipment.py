@@ -1,4 +1,4 @@
-"""Local equipment adapter for the V2 human portrait Lab (candidate catalogue)."""
+"""Local equipment adapter for the V2 human and elf portrait Lab (candidate catalogue)."""
 import re
 import json
 from pathlib import Path
@@ -16,12 +16,14 @@ SIZE = (512, 512)
 
 
 @session_cached
-def equipment_catalogue(root):
+def equipment_catalogue(root, species='human'):
     root = Path(root)
-    data = json.loads(file_bytes(root / CATALOGUE))
+    if species not in ('human', 'elf'):
+        raise ValueError('Espèce équipement inconnue')
+    data = json.loads(file_bytes(root / CATALOGUE.replace('human-male', species + '-male')))
     if (data["schema"] != "bb-equipment-spike-staging-v1"
-            or data["speciesId"] != "human" or data["gender"] != "male"
-            or data["templateId"] != "human-male-png-v1"
+            or data["speciesId"] != species or data["gender"] != "male"
+            or data["templateId"] != species + "-male-png-v1"
             or data["templateRevision"] != 1 or data["canvas"] != [512, 512]):
         raise ValueError("Catalogue équipement incompatible")
     components = {item["id"]: item for item in data["components"]}
@@ -41,19 +43,19 @@ def equipment_catalogue(root):
     return data, components
 
 
-def options(root):
-    data, components = equipment_catalogue(Path(root))
+def options(root, species='human'):
+    data, components = equipment_catalogue(Path(root), species)
     return {"status": data["status"], "positions": [
         {"id": key, "label": label,
-         "armor": "human/male/armor/" + data["positions"][key]["armor"],
-         "helmet": "human/male/helmet/" + data["positions"][key]["helmet"]}
+         "armor": species + "/male/armor/" + data["positions"][key]["armor"],
+         "helmet": species + "/male/helmet/" + data["positions"][key]["helmet"]}
         for key, label in LABELS.items()]}
 
 
-def selection(root, params):
+def selection(root, params, species='human'):
     position = params.get("position", "")
     helmet = params.get("helmet_visible", "1")
-    if position and position not in equipment_catalogue(Path(root))[0]["positions"]:
+    if position and position not in equipment_catalogue(Path(root), species)[0]["positions"]:
         raise ValueError("Poste équipement inconnu")
     if helmet not in ("0", "1"):
         raise ValueError("Visibilité casque invalide")
@@ -64,18 +66,19 @@ def selection(root, params):
 
 
 @session_cached
-def checked_path(root, relative, digest):
+def checked_path(root, relative, digest, species='human'):
     root = Path(root).resolve()
+    prefix = PREFIX.replace('/human/', '/' + species + '/')
     target = (root / relative).resolve()
-    if not relative.startswith(PREFIX) or not target.is_relative_to(root / PREFIX):
+    if not relative.startswith(prefix) or not target.is_relative_to(root / prefix):
         raise ValueError("Chemin équipement invalide")
     if sha256(file_bytes(target)) != digest:
         raise ValueError("Empreinte équipement invalide : " + relative)
     return target
 
 
-def read_resource(root, entry, mode):
-    path = checked_path(root, entry["path"], entry["sha256"])
+def read_resource(root, entry, mode, species='human'):
+    path = checked_path(root, entry["path"], entry["sha256"], species)
     with open_image(path) as image:
         if image.format != "PNG" or image.mode != mode or image.size != SIZE:
             raise ValueError("PNG équipement incompatible : " + path.name)
@@ -95,13 +98,13 @@ def recolor(layer, mask, color):
     return result
 
 
-def component_layer(root, item, colors):
-    layer = read_resource(root, item, "RGBA")
+def component_layer(root, item, colors, species='human'):
+    layer = read_resource(root, item, "RGBA", species)
     alpha = layer.getchannel("A")
     support = alpha.point(lambda a: 255 if a else 0)
     if not support.getbbox():
         raise ValueError("Calque équipement vide")
-    masks = [read_resource(root, item["colorRoles"][role], "L") for role in ROLES]
+    masks = [read_resource(root, item["colorRoles"][role], "L", species) for role in ROLES]
     binary = [mask.point(lambda a: 255 if a else 0) for mask in masks]
     if (any(not m.getbbox() or ImageChops.multiply(m, ImageChops.invert(support)).getbbox()
             for m in binary) or ImageChops.multiply(*binary).getbbox()):
@@ -111,19 +114,19 @@ def component_layer(root, item, colors):
     return layer
 
 
-def apply_equipment(root, base, base_path, params):
+def apply_equipment(root, base, base_path, params, species='human'):
     root = Path(root)
-    selected = selection(root, params)
+    selected = selection(root, params, species)
     position = selected["position"]
     if not position:
         return base
-    data, components = equipment_catalogue(root)
+    data, components = equipment_catalogue(root, species)
     if sha256(file_bytes(Path(base_path))) != data["templateSha256"]:
         raise ValueError("Gabarit incompatible avec les équipements")
     colors = (selected["team_primary"], selected["team_secondary"])
     slots = ["armor"] + (["helmet"] if selected["helmet_visible"] == "1" else [])
     result = base
     for slot in slots:
-        layer = component_layer(root, components[data["positions"][position][slot]], colors)
+        layer = component_layer(root, components[data["positions"][position][slot]], colors, species)
         _, result = compose(result, [layer], layer.getchannel("A"), "standard-overlay")
     return result
