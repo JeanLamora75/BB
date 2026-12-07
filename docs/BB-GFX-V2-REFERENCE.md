@@ -209,3 +209,20 @@ Le [catalogue elfique](../scripts/portraits/v2/catalogues/elf-male-equipment-sta
 Le Lab expose ces postes via `/api/species?species=elf`. Les routes `/api/elf/render` et `/api/elf/random` acceptent les mêmes paramètres équipement que les Humains. L'adaptateur partagé conserve l'alpha, applique les deux masques disjoints et compose après les traits faciaux. Les six carnations et les palettes existantes restent disponibles. Aucun changement de PNG, de moteur facial ou de règle BB-GFX.
 
 Qualification : [PR 20](https://github.com/JeanLamora75/BB/pull/20), [tests elfiques](../scripts/portraits/v2/tests/test_elf_equipment_lab.py), [tests HTTP communs](../scripts/portraits/v2/tests/test_lab_equipment.py) et workflow équipement. Statut exploratoire `candidate` ; l'occultation spécifique des coiffures et l'homologation normative restent hors périmètre.
+
+
+## Orc masculin — équipements par poste (7 décembre 2026)
+
+Le [catalogue Orc](../scripts/portraits/v2/catalogues/orc-male-equipment-staging.json) référence les cinq armures et cinq casques artistiquement validés avec vingt masques de recoloration indépendants. Les trente PNG 512 × 512 se trouvent sous `assets/portraits/species/orc/male/`, dans `parts/equipment/{armor,helmets}/` et `masks/equipment/{armor,helmets}/`. Le catalogue est lié par SHA-256 au gabarit `orc-male-png-v1`, révision 1. Les trente empreintes de blob Git du dépôt initial ont été comparées à l'archive de livraison.
+
+| Poste | Armure | Casque |
+|---|---|---|
+| Trois-quarts | TQ-A01 | TQ-C01 |
+| Blitzer | BLZ-A01 | BLZ-C01 |
+| Bloqueur | BLQ-A01 | BLQ-C01 |
+| Lanceur | LAN-A01 | LAN-C01 |
+| Receveur | REC-A01 | REC-C01 |
+
+L'adaptateur partagé `lab_equipment.py` est réutilisé par `lab_orc.py` après le rendu facial natif, sans changement du moteur `orc_male.py`. Le catalogue commun expose les cinq postes et l'interface existante permet de sélectionner le casque et les deux couleurs d'équipe. Les routes `/api/orc/render` et `/api/orc/random` acceptent `position`, `helmet_visible`, `team_primary` et `team_secondary`, sans obligation de les fournir. Le rendu reste local.
+
+Test ciblé : `python -m unittest scripts.portraits.v2.tests.test_orc_equipment_lab -v`. Statut exploratoire : intégration du code publiée, exécution des tests de bout en bout et validation sur le poste utilisateur à confirmer. Aucune homologation normative des 46 règles BB-GFX ni occultation supplémentaire n'est déclarée acquise.
