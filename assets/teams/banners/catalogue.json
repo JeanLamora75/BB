@@ -37,7 +37,16 @@
       "id": "B02",
       "label": "Queue d’aronde",
       "revision": 2,
-      "status": "planned"
+      "status": "candidate",
+      "artisticReference": {
+        "status": "approved",
+        "date": "2026-12-07",
+        "revision": 2,
+        "description": "Nouvelle direction rustique : queue d’aronde à deux pans et encoche centrale en V, toile bleu délavé et beige, coutures et bords effilochés, trous et patine, traverse en bois vieilli, embouts métalliques et trois attaches cuir rivetées. Sans emblème ni ornement superflu.",
+        "sourceExpectedPath": "shapes/b02/source.png",
+        "sourcePublication": "pending"
+      },
+      "technicalStatus": "not_tested"
     },
     {
       "id": "B03",
