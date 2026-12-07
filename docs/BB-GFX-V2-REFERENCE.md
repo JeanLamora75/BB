@@ -226,3 +226,17 @@ Le [catalogue Orc](../scripts/portraits/v2/catalogues/orc-male-equipment-staging
 L'adaptateur partagé `lab_equipment.py` est réutilisé par `lab_orc.py` après le rendu facial natif, sans changement du moteur `orc_male.py`. Le catalogue commun expose les cinq postes et l'interface existante permet de sélectionner le casque et les deux couleurs d'équipe. Les routes `/api/orc/render` et `/api/orc/random` acceptent `position`, `helmet_visible`, `team_primary` et `team_secondary`, sans obligation de les fournir. Le rendu reste local.
 
 Test ciblé : `python -m unittest scripts.portraits.v2.tests.test_orc_equipment_lab -v`. Statut exploratoire : intégration du code publiée, exécution des tests de bout en bout et validation sur le poste utilisateur à confirmer. Aucune homologation normative des 46 règles BB-GFX ni occultation supplémentaire n'est déclarée acquise.
+
+## Nain masculin — équipements par poste (7 décembre 2026)
+
+Le [catalogue nain](../scripts/portraits/v2/catalogues/dwarf-male-equipment-staging.json) référence les cinq armures et cinq casques H02 validés artistiquement et les vingt masques R04 corrigés. Les trente fichiers déposés sur main au commit `b63acf46f17d4a637126b281967511d563924703` correspondent aux empreintes Git de l'archive de livraison R04. Ils sont conservés sans changement sous `assets/portraits/species/dwarf/male/parts/equipment/{armor,helmets}/` et `masks/equipment/{armor,helmets}/`. Le catalogue est lié par SHA-256 au gabarit 512 × 512 du catalogue facial nain existant. Les empreintes de fichier du gabarit original fourni dans la conversation et de l'original Git ne sont pas identiques ; l'identité pixel à pixel de ces deux originaux n'est pas établie.
+
+| Poste | Armure | Casque |
+|---|---|---|
+| Trois-quarts | TQ-A01 | TQ-C01 |
+| Blitzer | BLZ-A01 | BLZ-C01 |
+| Bloqueur | BLQ-A01 | BLQ-C01 |
+| Lanceur | LAN-A01 | LAN-C01 |
+| Receveur | REC-A01 | REC-C01 |
+
+L'adaptateur partagé `lab_equipment.py` est réutilisé après le rendu facial nain, sans modification de `dwarf_male.py`. L'index commun expose les cinq postes ; `/api/dwarf/render` et `/api/dwarf/random` acceptent `position`, `helmet_visible`, `team_primary` et `team_secondary`. Les six carnations et les palettes existantes restent disponibles. La composition et les recolorations restent locales. Les masques R04 sont non vides, disjoints et inclus dans le support alpha des calques (contrôles locaux sur l'archive). Les tests ciblés `python -m unittest scripts.portraits.v2.tests.test_dwarf_equipment_lab scripts.portraits.v2.tests.test_lab_equipment -v` et le workflow équipement contrôlent l'intégration ; leur résultat doit être consulté dans Actions. Le statut reste exploratoire candidate : l'occultation spécifique des coiffures, barbes et casques, la revue sur le poste utilisateur et l'homologation normative des 46 règles BB-GFX restent distinctes. Aucun effet gameplay ni changement Jira.

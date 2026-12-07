@@ -1,4 +1,4 @@
-"""Local equipment adapter for the V2 human, elf and orc portrait Lab (candidate catalogue)."""
+"""Local equipment adapter for the V2 human, elf, orc and dwarf portrait Lab (candidate catalogue)."""
 import re
 import json
 from pathlib import Path
@@ -18,7 +18,7 @@ SIZE = (512, 512)
 @session_cached
 def equipment_catalogue(root, species='human'):
     root = Path(root)
-    if species not in ('human', 'elf', 'orc'):
+    if species not in ('human', 'elf', 'orc', 'dwarf'):
         raise ValueError('Espèce équipement inconnue')
     data = json.loads(file_bytes(root / CATALOGUE.replace('human-male', species + '-male')))
     if (data["schema"] != "bb-equipment-spike-staging-v1"

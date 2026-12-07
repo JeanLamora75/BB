@@ -1,5 +1,7 @@
 """Exploratory dwarf Portrait Lab endpoints, isolated from the human lab."""
 import random
+from pathlib import Path
+from . import lab_equipment
 from .dwarf_male import CAT,render
 from .resolver import _git,_json_blob
 from .lab_cache import session_cached
@@ -20,8 +22,10 @@ def catalog(root):
                 skins=[dict(id=k,label=v) for k,v in SKINS.items()],
                 hair=[dict(id=p['id'],label=p['labelFr']) for p in hair],
                 iris=[dict(id=p['id'],label=p.get('labelFr',p['id'])) for p in iris],
-                status='candidate')
+                status='candidate', equipment=lab_equipment.options(root, 'dwarf') if (Path(root) / lab_equipment.CATALOGUE.replace('human-male','dwarf-male')).is_file() else None)
 def render_selection(root,params):
+    params=dict(params)
+    equipment={key:params.pop(key) for key in lab_equipment.KEYS if key in params}
     commit,cat,profile,hair,iris=load(root)
     if set(params)-set(LABELS)-{'skin','iris_color','hair_color','brow_color','beard_color'}:raise ValueError('Paramètre nain inconnu')
     selection={g:params[g] for g in LABELS}
@@ -39,8 +43,11 @@ def render_selection(root,params):
         if params.get(key):
             p=find(hair,params[key])
             colors[group]=[rgb(p['colors']['hair-'+k]) for k in ('shadow','base','highlight')]
-    return render(root,commit,cat,selection,colors,skin=skin)
+    image=render(root,commit,cat,selection,colors,skin=skin)
+    return lab_equipment.apply_equipment(root,image,Path(root)/cat['base']['path'],equipment,'dwarf')
 def random_rows(root,params):
+    params=dict(params)
+    equipment={key:params.pop(key) for key in lab_equipment.KEYS if key in params}
     from .portrait_lab import batch
     if set(params)-{'count','colors','sync','skin','vary_skin'}:raise ValueError('Paramètre nain inconnu')
     count=int(params['count'])
@@ -55,4 +62,7 @@ def random_rows(root,params):
             row['hair_color']=random.choice(hair)['id']
             row['brow_color']=row['hair_color'] if params.get('sync')=='1' else random.choice(hair)['id']
             row['beard_color']=row['hair_color'] if params.get('sync')=='1' else random.choice(hair)['id']
+    if equipment:
+        selected=lab_equipment.selection(root,equipment,'dwarf')
+        for row in rows:row.update(selected)
     return rows
