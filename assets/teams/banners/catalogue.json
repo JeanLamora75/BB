@@ -101,7 +101,16 @@
       "id": "B06",
       "label": "La Conquérante",
       "revision": 1,
-      "status": "planned"
+      "status": "candidate",
+      "artisticReference": {
+        "status": "approved",
+        "date": "2026-12-07",
+        "revision": 1,
+        "description": "Concept IA validé : silhouette large à trois pans anguleux, pan central plus long, toile bleu et ivoire, griffon doré, renforts rivetés, déchirures, galons et ornements dorés. Réserve du porteur sur le niveau de sophistication de l'ensemble de la gamme et sa cohérence avec les cultures humaines, orques, elfiques et naines de BB.",
+        "sourceExpectedPath": "shapes/b06/source.png",
+        "sourcePublication": "pending"
+      },
+      "technicalStatus": "not_tested"
     }
   ],
   "motifs": [
@@ -299,5 +308,9 @@
       "revision": 1,
       "status": "planned"
     }
-  ]
+  ],
+  "artDirectionReview": {
+    "status": "pending",
+    "note": "Revoir la cohérence médiévale fantastique de la collection pour les quatre espèces avant la neutralisation et production des calques. Les validations de concepts restent acquises ; aucune nouvelle direction artistique n'est approuvée."
+  }
 }
