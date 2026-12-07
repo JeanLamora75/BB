@@ -97,7 +97,16 @@
       "id": "B06",
       "label": "Crénelé",
       "revision": 2,
-      "status": "planned"
+      "status": "candidate",
+      "artisticReference": {
+        "status": "approved",
+        "date": "2026-12-07",
+        "revision": 2,
+        "description": "Nouvelle direction rustique : quatre pans rectangulaires séparés par trois encoches crénelées, largeur comparable à B01, toile bleu délavé et beige, coutures et bords effilochés, trous et patine, traverse en bois vieilli, embouts métalliques et trois attaches cuir rivetées. Sans emblème.",
+        "sourceExpectedPath": "shapes/b06/source.png",
+        "sourcePublication": "pending"
+      },
+      "technicalStatus": "not_tested"
     },
     {
       "id": "B07",
