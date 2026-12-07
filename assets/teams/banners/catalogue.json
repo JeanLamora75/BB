@@ -31,7 +31,14 @@
           1536
         ]
       },
-      "technicalStatus": "not_tested"
+      "technicalStatus": "not_tested",
+      "cutoutReview": {
+        "status": "approved",
+        "date": "2026-12-07",
+        "revision": 2,
+        "note": "Validation humaine de la planche de détourage sur fonds clair et sombre, à partir des sources validées. Ressource intermédiaire cutout.png ; publication binaire non vérifiée.",
+        "publication": "pending"
+      }
     },
     {
       "id": "B02",
@@ -46,7 +53,14 @@
         "sourceExpectedPath": "shapes/b02/source.png",
         "sourcePublication": "pending"
       },
-      "technicalStatus": "not_tested"
+      "technicalStatus": "not_tested",
+      "cutoutReview": {
+        "status": "approved",
+        "date": "2026-12-07",
+        "revision": 2,
+        "note": "Validation humaine de la planche de détourage sur fonds clair et sombre, à partir des sources validées. Ressource intermédiaire cutout.png ; publication binaire non vérifiée.",
+        "publication": "pending"
+      }
     },
     {
       "id": "B03",
@@ -61,7 +75,14 @@
         "sourceExpectedPath": "shapes/b03/source.png",
         "sourcePublication": "pending"
       },
-      "technicalStatus": "not_tested"
+      "technicalStatus": "not_tested",
+      "cutoutReview": {
+        "status": "approved",
+        "date": "2026-12-07",
+        "revision": 2,
+        "note": "Validation humaine de la planche de détourage sur fonds clair et sombre, à partir des sources validées. Ressource intermédiaire cutout.png ; publication binaire non vérifiée.",
+        "publication": "pending"
+      }
     },
     {
       "id": "B04",
@@ -76,7 +97,14 @@
         "sourceExpectedPath": "shapes/b04/source.png",
         "sourcePublication": "pending"
       },
-      "technicalStatus": "not_tested"
+      "technicalStatus": "not_tested",
+      "cutoutReview": {
+        "status": "approved",
+        "date": "2026-12-07",
+        "revision": 2,
+        "note": "Validation humaine de la planche de détourage sur fonds clair et sombre, à partir des sources validées. Ressource intermédiaire cutout.png ; publication binaire non vérifiée.",
+        "publication": "pending"
+      }
     },
     {
       "id": "B05",
@@ -91,7 +119,14 @@
         "sourceExpectedPath": "shapes/b05/source.png",
         "sourcePublication": "pending"
       },
-      "technicalStatus": "not_tested"
+      "technicalStatus": "not_tested",
+      "cutoutReview": {
+        "status": "approved",
+        "date": "2026-12-07",
+        "revision": 2,
+        "note": "Validation humaine de la planche de détourage sur fonds clair et sombre, à partir des sources validées. Ressource intermédiaire cutout.png ; publication binaire non vérifiée.",
+        "publication": "pending"
+      }
     },
     {
       "id": "B06",
@@ -106,7 +141,14 @@
         "sourceExpectedPath": "shapes/b06/source.png",
         "sourcePublication": "pending"
       },
-      "technicalStatus": "not_tested"
+      "technicalStatus": "not_tested",
+      "cutoutReview": {
+        "status": "approved",
+        "date": "2026-12-07",
+        "revision": 2,
+        "note": "Validation humaine de la planche de détourage sur fonds clair et sombre, à partir des sources validées. Ressource intermédiaire cutout.png ; publication binaire non vérifiée.",
+        "publication": "pending"
+      }
     },
     {
       "id": "B07",
@@ -121,7 +163,14 @@
         "sourceExpectedPath": "shapes/b07/source.png",
         "sourcePublication": "pending"
       },
-      "technicalStatus": "not_tested"
+      "technicalStatus": "not_tested",
+      "cutoutReview": {
+        "status": "approved",
+        "date": "2026-12-07",
+        "revision": 1,
+        "note": "Validation humaine de la planche de détourage sur fonds clair et sombre, à partir des sources validées. Ressource intermédiaire cutout.png ; publication binaire non vérifiée.",
+        "publication": "pending"
+      }
     },
     {
       "id": "B08",
@@ -136,7 +185,14 @@
         "sourceExpectedPath": "shapes/b08/source.png",
         "sourcePublication": "pending"
       },
-      "technicalStatus": "not_tested"
+      "technicalStatus": "not_tested",
+      "cutoutReview": {
+        "status": "approved",
+        "date": "2026-12-07",
+        "revision": 1,
+        "note": "Validation humaine de la planche de détourage sur fonds clair et sombre, à partir des sources validées. Ressource intermédiaire cutout.png ; publication binaire non vérifiée.",
+        "publication": "pending"
+      }
     }
   ],
   "motifs": [
