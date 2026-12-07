@@ -127,7 +127,16 @@
       "id": "B08",
       "label": "Déchiré de guerre",
       "revision": 1,
-      "status": "planned"
+      "status": "candidate",
+      "artisticReference": {
+        "status": "approved",
+        "date": "2026-12-07",
+        "revision": 1,
+        "description": "Direction rustique validée : silhouette déchirée de guerre, bas asymétrique en lambeaux et fibres effilochées, trous multiples, toile bleu délavé et beige, patine prononcée, surface centrale préservée pour emblème, traverse en bois vieilli, embouts métalliques et trois attaches cuir rivetées. Sans emblème.",
+        "sourceExpectedPath": "shapes/b08/source.png",
+        "sourcePublication": "pending"
+      },
+      "technicalStatus": "not_tested"
     }
   ],
   "motifs": [
