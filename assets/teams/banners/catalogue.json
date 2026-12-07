@@ -112,7 +112,16 @@
       "id": "B07",
       "label": "Arrondi",
       "revision": 1,
-      "status": "planned"
+      "status": "candidate",
+      "artisticReference": {
+        "status": "approved",
+        "date": "2026-12-07",
+        "revision": 1,
+        "description": "Nouvelle direction rustique : bas arrondi en demi-cercle sans pointe centrale, largeur comparable à B01, toile bleu délavé et beige, coutures et bords effilochés, trous et patine, traverse en bois vieilli, embouts métalliques et trois attaches cuir rivetées. Sans emblème.",
+        "sourceExpectedPath": "shapes/b07/source.png",
+        "sourcePublication": "pending"
+      },
+      "technicalStatus": "not_tested"
     },
     {
       "id": "B08",
