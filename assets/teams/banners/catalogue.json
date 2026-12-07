@@ -56,7 +56,16 @@
       "id": "B03",
       "label": "La Souveraine",
       "revision": 1,
-      "status": "planned"
+      "status": "candidate",
+      "artisticReference": {
+        "status": "approved",
+        "date": "2026-12-07",
+        "revision": 1,
+        "description": "Concept IA validé : tissu bleu royal et ivoire, griffon doré sur écu bleu, galons et ornements dorés, trois pointes inférieures séparées par deux encoches, trois pompons inférieurs. La silhouette validée diffère du croquis initial à deux pointes.",
+        "sourceExpectedPath": "shapes/b03/source.png",
+        "sourcePublication": "pending"
+      },
+      "technicalStatus": "not_tested"
     },
     {
       "id": "B04",
