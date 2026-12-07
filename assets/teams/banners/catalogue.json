@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogueVersion": 2,
+  "catalogueVersion": 3,
   "status": "planned",
   "canvas": {
     "width": 1024,
@@ -38,6 +38,14 @@
         "revision": 2,
         "note": "Validation humaine de la planche de détourage sur fonds clair et sombre, à partir des sources validées. Ressource intermédiaire cutout.png ; publication binaire non vérifiée.",
         "publication": "pending"
+      },
+      "harmonizationReview": {
+        "stage": "H02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "revision": 2,
+        "publication": "pending",
+        "note": "Validation humaine de la seconde passe ; calques harmonisés intermédiaires, alpha conservé selon rapport H02."
       }
     },
     {
@@ -60,6 +68,14 @@
         "revision": 2,
         "note": "Validation humaine de la planche de détourage sur fonds clair et sombre, à partir des sources validées. Ressource intermédiaire cutout.png ; publication binaire non vérifiée.",
         "publication": "pending"
+      },
+      "harmonizationReview": {
+        "stage": "H02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "revision": 2,
+        "publication": "pending",
+        "note": "Validation humaine de la seconde passe ; calques harmonisés intermédiaires, alpha conservé selon rapport H02."
       }
     },
     {
@@ -82,6 +98,14 @@
         "revision": 2,
         "note": "Validation humaine de la planche de détourage sur fonds clair et sombre, à partir des sources validées. Ressource intermédiaire cutout.png ; publication binaire non vérifiée.",
         "publication": "pending"
+      },
+      "harmonizationReview": {
+        "stage": "H02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "revision": 2,
+        "publication": "pending",
+        "note": "Validation humaine de la seconde passe ; calques harmonisés intermédiaires, alpha conservé selon rapport H02."
       }
     },
     {
@@ -104,6 +128,14 @@
         "revision": 2,
         "note": "Validation humaine de la planche de détourage sur fonds clair et sombre, à partir des sources validées. Ressource intermédiaire cutout.png ; publication binaire non vérifiée.",
         "publication": "pending"
+      },
+      "harmonizationReview": {
+        "stage": "H02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "revision": 2,
+        "publication": "pending",
+        "note": "Validation humaine de la seconde passe ; calques harmonisés intermédiaires, alpha conservé selon rapport H02."
       }
     },
     {
@@ -126,6 +158,14 @@
         "revision": 2,
         "note": "Validation humaine de la planche de détourage sur fonds clair et sombre, à partir des sources validées. Ressource intermédiaire cutout.png ; publication binaire non vérifiée.",
         "publication": "pending"
+      },
+      "harmonizationReview": {
+        "stage": "H02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "revision": 2,
+        "publication": "pending",
+        "note": "Validation humaine de la seconde passe ; calques harmonisés intermédiaires, alpha conservé selon rapport H02."
       }
     },
     {
@@ -148,6 +188,14 @@
         "revision": 2,
         "note": "Validation humaine de la planche de détourage sur fonds clair et sombre, à partir des sources validées. Ressource intermédiaire cutout.png ; publication binaire non vérifiée.",
         "publication": "pending"
+      },
+      "harmonizationReview": {
+        "stage": "H02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "revision": 2,
+        "publication": "pending",
+        "note": "Validation humaine de la seconde passe ; calques harmonisés intermédiaires, alpha conservé selon rapport H02."
       }
     },
     {
@@ -170,6 +218,14 @@
         "revision": 1,
         "note": "Validation humaine de la planche de détourage sur fonds clair et sombre, à partir des sources validées. Ressource intermédiaire cutout.png ; publication binaire non vérifiée.",
         "publication": "pending"
+      },
+      "harmonizationReview": {
+        "stage": "H02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "revision": 1,
+        "publication": "pending",
+        "note": "Validation humaine de la seconde passe ; calques harmonisés intermédiaires, alpha conservé selon rapport H02."
       }
     },
     {
@@ -192,6 +248,14 @@
         "revision": 1,
         "note": "Validation humaine de la planche de détourage sur fonds clair et sombre, à partir des sources validées. Ressource intermédiaire cutout.png ; publication binaire non vérifiée.",
         "publication": "pending"
+      },
+      "harmonizationReview": {
+        "stage": "H02",
+        "status": "approved",
+        "date": "2026-12-07",
+        "revision": 1,
+        "publication": "pending",
+        "note": "Validation humaine de la seconde passe ; calques harmonisés intermédiaires, alpha conservé selon rapport H02."
       }
     }
   ],
@@ -199,48 +263,70 @@
     {
       "id": "M01",
       "label": "Uni",
+      "kind": "primary",
       "revision": 1,
       "status": "planned"
     },
     {
       "id": "M02",
       "label": "Bordure",
+      "kind": "border",
       "revision": 1,
       "status": "planned"
     },
     {
       "id": "M03",
-      "label": "Vertical",
+      "label": "Bande verticale",
+      "kind": "vertical",
       "revision": 1,
       "status": "planned"
     },
     {
       "id": "M04",
-      "label": "Horizontal",
+      "label": "Bande horizontale",
+      "kind": "horizontal",
       "revision": 1,
       "status": "planned"
     },
     {
       "id": "M05",
       "label": "Diagonale",
+      "kind": "diagonal",
       "revision": 1,
       "status": "planned"
     },
     {
       "id": "M06",
       "label": "Chevron",
+      "kind": "chevron",
       "revision": 1,
       "status": "planned"
     },
     {
       "id": "M07",
-      "label": "Écartelé",
-      "revision": 1,
+      "label": "Croix / croix élargie",
+      "kind": "cross",
+      "revision": 2,
       "status": "planned"
     },
     {
       "id": "M08",
-      "label": "Losange",
+      "label": "Pointe centrale / losange",
+      "kind": "central-diamond",
+      "revision": 2,
+      "status": "planned"
+    },
+    {
+      "id": "M09",
+      "label": "À damier",
+      "kind": "checkerboard",
+      "revision": 1,
+      "status": "planned"
+    },
+    {
+      "id": "M10",
+      "label": "Un tiers / deux tiers",
+      "kind": "thirds",
       "revision": 1,
       "status": "planned"
     }
@@ -405,5 +491,11 @@
     "mode": "fixed",
     "id": "U03",
     "label": "Éprouvée"
+  },
+  "motifDesign": {
+    "status": "approved_scope",
+    "date": "2026-12-07",
+    "note": "Dix familles demandées, motifs calculés dans la zone textile et indépendants de la forme. Dimensions, variantes et rendus à valider. M07 écartelé abandonné au profit de la croix ; M08 élargi à pointe centrale/losange. Aucune ressource motif déjà produite.",
+    "previousCatalogueCommit": "7d9589ce770d5f7283e9c8396e95f96d57305953"
   }
 }
