@@ -37,7 +37,20 @@
       "id": "B02",
       "label": "L’Hirondelle",
       "revision": 1,
-      "status": "planned"
+      "status": "candidate",
+      "artisticReference": {
+        "status": "approved",
+        "date": "2026-12-07",
+        "revision": 1,
+        "description": "Concept IA en queue d'aronde symétrique, tissu carmin, galons et franges dorés, trois pompons, hampe ouvragée et griffon noir brodé ; cohérence stylistique B01.",
+        "sourceExpectedPath": "shapes/b02/source.png",
+        "sourcePublication": "pending",
+        "sourceDimensions": [
+          1086,
+          1448
+        ]
+      },
+      "technicalStatus": "not_tested"
     },
     {
       "id": "B03",
