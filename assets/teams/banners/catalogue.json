@@ -17,7 +17,21 @@
       "id": "B01",
       "label": "La Classique",
       "revision": 1,
-      "status": "planned"
+      "status": "candidate",
+      "artisticReference": {
+        "status": "approved",
+        "date": "2026-12-07",
+        "revision": 1,
+        "description": "Concept IA rectangulaire à bord inférieur droit, tissu carmin, galons et franges dorés, hampe ouvragée, griffon noir brodé. Validation artistique du porteur uniquement ; emblème et ornements centraux à séparer.",
+        "sourceExpectedPath": "shapes/b01/source.png",
+        "sourcePublication": "pending",
+        "sourceSha256": "5ebc7c26cc968baef405d43ad7d5691758af535a78e07bd81c0519eb0aa8d25e",
+        "sourceDimensions": [
+          1086,
+          1448
+        ]
+      },
+      "technicalStatus": "not_tested"
     },
     {
       "id": "B02",
