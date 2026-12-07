@@ -67,7 +67,16 @@
       "id": "B04",
       "label": "Écu",
       "revision": 2,
-      "status": "planned"
+      "status": "candidate",
+      "artisticReference": {
+        "status": "approved",
+        "date": "2026-12-07",
+        "revision": 2,
+        "description": "Nouvelle direction rustique : écu textile, côtés arrondis vers une pointe centrale unique, toile bleu délavé et beige, coutures et bords effilochés, trous et patine, traverse en bois vieilli, embouts métalliques et trois attaches cuir rivetées. Sans emblème.",
+        "sourceExpectedPath": "shapes/b04/source.png",
+        "sourcePublication": "pending"
+      },
+      "technicalStatus": "not_tested"
     },
     {
       "id": "B05",
