@@ -1,0 +1,249 @@
+{
+  "schemaVersion": 1,
+  "catalogueVersion": 1,
+  "status": "planned",
+  "canvas": {
+    "width": 1024,
+    "height": 1024,
+    "previewSize": 512,
+    "thumbnailSize": 128
+  },
+  "colorRoles": [
+    "primary",
+    "secondary"
+  ],
+  "shapes": [
+    {
+      "id": "B01",
+      "label": "La Classique",
+      "revision": 1,
+      "status": "planned"
+    },
+    {
+      "id": "B02",
+      "label": "L’Hirondelle",
+      "revision": 1,
+      "status": "planned"
+    },
+    {
+      "id": "B03",
+      "label": "La Souveraine",
+      "revision": 1,
+      "status": "planned"
+    },
+    {
+      "id": "B04",
+      "label": "L’Écu",
+      "revision": 1,
+      "status": "planned"
+    },
+    {
+      "id": "B05",
+      "label": "Le Pennon",
+      "revision": 1,
+      "status": "planned"
+    },
+    {
+      "id": "B06",
+      "label": "La Conquérante",
+      "revision": 1,
+      "status": "planned"
+    }
+  ],
+  "motifs": [
+    {
+      "id": "M01",
+      "label": "Uni",
+      "revision": 1,
+      "status": "planned"
+    },
+    {
+      "id": "M02",
+      "label": "Bordure",
+      "revision": 1,
+      "status": "planned"
+    },
+    {
+      "id": "M03",
+      "label": "Vertical",
+      "revision": 1,
+      "status": "planned"
+    },
+    {
+      "id": "M04",
+      "label": "Horizontal",
+      "revision": 1,
+      "status": "planned"
+    },
+    {
+      "id": "M05",
+      "label": "Diagonale",
+      "revision": 1,
+      "status": "planned"
+    },
+    {
+      "id": "M06",
+      "label": "Chevron",
+      "revision": 1,
+      "status": "planned"
+    },
+    {
+      "id": "M07",
+      "label": "Écartelé",
+      "revision": 1,
+      "status": "planned"
+    },
+    {
+      "id": "M08",
+      "label": "Losange",
+      "revision": 1,
+      "status": "planned"
+    }
+  ],
+  "emblems": [
+    {
+      "id": "E01",
+      "label": "Loup",
+      "revision": 1,
+      "status": "planned"
+    },
+    {
+      "id": "E02",
+      "label": "Dragon",
+      "revision": 1,
+      "status": "planned"
+    },
+    {
+      "id": "E03",
+      "label": "Corbeau",
+      "revision": 1,
+      "status": "planned"
+    },
+    {
+      "id": "E04",
+      "label": "Griffon",
+      "revision": 1,
+      "status": "planned"
+    },
+    {
+      "id": "E05",
+      "label": "Sanglier",
+      "revision": 1,
+      "status": "planned"
+    },
+    {
+      "id": "E06",
+      "label": "Taureau",
+      "revision": 1,
+      "status": "planned"
+    },
+    {
+      "id": "E07",
+      "label": "Crâne",
+      "revision": 1,
+      "status": "planned"
+    },
+    {
+      "id": "E08",
+      "label": "Hache",
+      "revision": 1,
+      "status": "planned"
+    },
+    {
+      "id": "E09",
+      "label": "Poing",
+      "revision": 1,
+      "status": "planned"
+    },
+    {
+      "id": "E10",
+      "label": "Casque",
+      "revision": 1,
+      "status": "planned"
+    },
+    {
+      "id": "E11",
+      "label": "Épée",
+      "revision": 1,
+      "status": "planned"
+    },
+    {
+      "id": "E12",
+      "label": "Bouclier",
+      "revision": 1,
+      "status": "planned"
+    },
+    {
+      "id": "E13",
+      "label": "Couronne",
+      "revision": 1,
+      "status": "planned"
+    },
+    {
+      "id": "E14",
+      "label": "Soleil",
+      "revision": 1,
+      "status": "planned"
+    },
+    {
+      "id": "E15",
+      "label": "Lune",
+      "revision": 1,
+      "status": "planned"
+    },
+    {
+      "id": "E16",
+      "label": "Étoile",
+      "revision": 1,
+      "status": "planned"
+    },
+    {
+      "id": "E17",
+      "label": "Flamme",
+      "revision": 1,
+      "status": "planned"
+    },
+    {
+      "id": "E18",
+      "label": "Éclair",
+      "revision": 1,
+      "status": "planned"
+    },
+    {
+      "id": "E19",
+      "label": "Ballon",
+      "revision": 1,
+      "status": "planned"
+    },
+    {
+      "id": "E20",
+      "label": "Ballon ailé",
+      "revision": 1,
+      "status": "planned"
+    },
+    {
+      "id": "E21",
+      "label": "Mâchoire",
+      "revision": 1,
+      "status": "planned"
+    },
+    {
+      "id": "E22",
+      "label": "Griffes",
+      "revision": 1,
+      "status": "planned"
+    },
+    {
+      "id": "E23",
+      "label": "Os croisés",
+      "revision": 1,
+      "status": "planned"
+    },
+    {
+      "id": "E24",
+      "label": "Ballon couronné",
+      "revision": 1,
+      "status": "planned"
+    }
+  ]
+}
