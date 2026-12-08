@@ -1,0 +1,27 @@
+{
+  "id": "E038",
+  "label": "Étoile du Chaos",
+  "plate": 3,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e038",
+  "neutral_sha256": "432ce96055b8dcb07e398f92f2fbeb4fcae8cc6256d4c5c395b4144ec773f8f2",
+  "mask_sha256": {
+    "primary": "e7eb8f9e01731f371142bb765cba9968919a61f511a1cb2ad8904ae36ce56449",
+    "secondary": "833f50d439a4f206c42916a53dbc9395d482587ed5195f63c6a99f60edfba316",
+    "protected": "3b7d64c2a87cf125717d0513c34b063c60e8dfa1804bb81441000080d44cc6b0"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.3861,
+    "secondary": 0.5382,
+    "protected": 0.0757
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

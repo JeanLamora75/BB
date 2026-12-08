@@ -1,0 +1,27 @@
+{
+  "id": "E035",
+  "label": "Arbre elfique",
+  "plate": 3,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e035",
+  "neutral_sha256": "f4c703539ab9eb42d126f96262c618d4c778a363f4e4cca17ce29982f0bc2abd",
+  "mask_sha256": {
+    "primary": "4ad7864477eb8af8eea5ee5a43ac2b5acabd4ac0765f53f388469eb80ab1840e",
+    "secondary": "196b62b7e8766eced0c1c84835b4a045570be6eca71f3b973f0cffadde01e3ca",
+    "protected": "f763b5910098a789f05b9b55cd07475c4acd4eeb37637ff7110ee16509f54a09"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02; pigment principal sombre recolorable; motif monochrome conservé",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.914,
+    "secondary": 0.0,
+    "protected": 0.086
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

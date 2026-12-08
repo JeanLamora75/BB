@@ -1,0 +1,27 @@
+{
+  "id": "E053",
+  "label": "Cheval cabré",
+  "plate": 4,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e053",
+  "neutral_sha256": "73f1d58b3ee453e62db25c50a8f24ae472535494f143b00fc7dadfcf848783f3",
+  "mask_sha256": {
+    "primary": "81a8f00aa63ea6955d050464b99f7da23c8da059e84668acab9fb1869dd5b039",
+    "secondary": "38675b5337a900fe0ce8df0cfa6b72959417b0e76e4053aa9f41857e2195bb98",
+    "protected": "d4a6e77432723db7c78973b1070563aa496a78c1bc60ee7cb7a24f6079e33bbc"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02; motif monochrome conservé",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.9999,
+    "secondary": 0.0,
+    "protected": 0.0001
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

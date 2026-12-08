@@ -1,0 +1,34 @@
+{
+  "id": "E033",
+  "label": "Crâne orc",
+  "plate": 3,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e033",
+  "neutral_sha256": "4a4f2e2a9d165db8f1f417f551ecccab6a65c8355f7390fd04b83636e8e7539f",
+  "mask_sha256": {
+    "primary": "6b5cf60bc2b17b38227efbf20dc08dba1eab325e9548cdd2b711539182696214",
+    "secondary": "9d9d5c9a7126904504dc123db9d3b6bc87f0819be1b30817fb9141c74912c3dc",
+    "protected": "6d3cfb0659b11a4904d7e5759c5af4495a91c59a575fa6c74e05627808cd993d"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.6952,
+    "secondary": 0.0576,
+    "protected": 0.2472
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true,
+  "assembly": {
+    "shape": "b01",
+    "motif": "m01",
+    "changed_pixels": 37409,
+    "alpha_exact": true,
+    "nontextile_exact": true
+  }
+}

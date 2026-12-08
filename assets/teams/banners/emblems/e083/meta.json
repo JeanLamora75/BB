@@ -1,0 +1,27 @@
+{
+  "id": "E083",
+  "label": "Corne de taureau",
+  "plate": 6,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e083",
+  "neutral_sha256": "fb1757e7c3a97c2341a4d4c017fda4678c0fb51ab2cf07042e404c73ee1b2589",
+  "mask_sha256": {
+    "primary": "6f1bb075f6d9e18fcd15273a7a46812eda5d3e19e135e2a8b8c0a8aa57703c72",
+    "secondary": "861956a515f387dd1c00f7f114fd4b3459b55a1f0b8f7d0a9eef88dd8d501fba",
+    "protected": "2a689bcdf209bb4222a0eff09ba814fe3d2de4d9885effd0025508c79e1cc63e"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.5347,
+    "secondary": 0.3128,
+    "protected": 0.1525
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

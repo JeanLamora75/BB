@@ -1,0 +1,27 @@
+{
+  "id": "E034",
+  "label": "Barbe naine",
+  "plate": 3,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e034",
+  "neutral_sha256": "4130805e09bd6918a3dc33b1e3355be1f5500878a84350af6ac2a3389a56d2cc",
+  "mask_sha256": {
+    "primary": "07d2b0bec2abb12a7c8f38deaf0975d3e3ae2bdce00281b126cd85108697310a",
+    "secondary": "14fa11e836f62815f5c837b5705c09e1640c78a272ce4d478c61ff47cdd7130e",
+    "protected": "e4f66dc587cb2bb945968af2fb09ef480a1d6959c1be6df9263ade65d0614886"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.7144,
+    "secondary": 0.0039,
+    "protected": 0.2817
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}
