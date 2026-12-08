@@ -1,0 +1,27 @@
+{
+  "id": "E042",
+  "label": "Tentacules",
+  "plate": 3,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e042",
+  "neutral_sha256": "9612b06f7ce0b8e9b8acfc6681e79b429a61c3e32d10ba5d2a47b9a98641db0d",
+  "mask_sha256": {
+    "primary": "6bb636b4847e1b28a6c5ce4e87c40f1ab1c0dc7db62047cc2243e0a98e34a4aa",
+    "secondary": "4686c109df955ec9a9fe546a34b9717cb49b7dd5b2d6e48ff801d36711c913ec",
+    "protected": "be01178082beacca816312f67ac4de3172339337ac5284e46bef2187a7bc4e90"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.8334,
+    "secondary": 0.0387,
+    "protected": 0.1279
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

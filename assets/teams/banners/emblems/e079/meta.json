@@ -1,0 +1,34 @@
+{
+  "id": "E079",
+  "label": "Aigle bicéphale",
+  "plate": 6,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e079",
+  "neutral_sha256": "39d7d8c08f930d89b98a28b740331fa204b8f3a546453312d2807c5cacdc4a0f",
+  "mask_sha256": {
+    "primary": "63ffd499e120d32180fc5dd7555e81786ebccd8e18fb0b7afb90bd8d1407e139",
+    "secondary": "2eb1c102df14c69fe6e7ae0db637d2d5031a4e246bfd4e0b6ae3e33262fbfc52",
+    "protected": "756e119852ef00e4742636ec69509313e6dc00afd6306de6391ad7c77c1683fc"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02; composants détachés en accent",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.8738,
+    "secondary": 0.126,
+    "protected": 0.0002
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true,
+  "assembly": {
+    "shape": "b01",
+    "motif": "m01",
+    "changed_pixels": 50045,
+    "alpha_exact": true,
+    "nontextile_exact": true
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "id": "E023",
+  "label": "Flèches",
+  "plate": 2,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e023",
+  "neutral_sha256": "f69431d2e2925a8714026959b779ae34978f03a0a7838a494bc66f97a932ce71",
+  "mask_sha256": {
+    "primary": "33c541d4673bab88ccf7bdc5a57ce877896d18585d82696c9aa561376c1f34c9",
+    "secondary": "3ae476f267d50ea007d35dc3a0e5072203db8278b1f6e20bfd833753bb4aa83e",
+    "protected": "5ad8f532a702998a12837afa722352892f864f32d4cc854109103465213ea863"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.9647,
+    "secondary": 0.0212,
+    "protected": 0.0141
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true,
+  "assembly": {
+    "shape": "b01",
+    "motif": "m01",
+    "changed_pixels": 29115,
+    "alpha_exact": true,
+    "nontextile_exact": true
+  }
+}

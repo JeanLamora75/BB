@@ -1,0 +1,27 @@
+{
+  "id": "E065",
+  "label": "Matraque",
+  "plate": 5,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e065",
+  "neutral_sha256": "8d5cea56b263f4ebc5c99aaf60a37724206620fc604956e437f46f6040c2c4f1",
+  "mask_sha256": {
+    "primary": "c2f7cd92c52107339751d64e06c2db5957a5663db62f5bf37fee557bcdef336d",
+    "secondary": "7f85f2d7ec9b19bee2ccc24eb14d6da386d4a32c83a4aef73c774be9a43773f1",
+    "protected": "c856681228bc7e0a153750e94d8f260d9092e41c87bce0a9c2c499d95f2b5ee6"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02; séparation des pigments chauds",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.3378,
+    "secondary": 0.5029,
+    "protected": 0.1593
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

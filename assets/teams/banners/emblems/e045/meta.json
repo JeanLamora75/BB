@@ -1,0 +1,27 @@
+{
+  "id": "E045",
+  "label": "Chope",
+  "plate": 3,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e045",
+  "neutral_sha256": "cf60861c582b8fd76cdaf7e32c171d6d80969aa3acc77d1bbe147555c5c7e746",
+  "mask_sha256": {
+    "primary": "7a8ba0bf15954fb9a6364c1c7514c8b172f5555cca529a930f7ec32b40da1757",
+    "secondary": "a6c33c85e60bc351aa188652ebc738d54e404e3b49200f9c601ee87726673565",
+    "protected": "6a43dd6d5f63e2dc2d649222529a0ec01e9c2290c068402445bb588eb6772e21"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.6477,
+    "secondary": 0.1505,
+    "protected": 0.2017
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

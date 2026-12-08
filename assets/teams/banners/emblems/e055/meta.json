@@ -1,0 +1,27 @@
+{
+  "id": "E055",
+  "label": "Patte d’ours",
+  "plate": 4,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e055",
+  "neutral_sha256": "f9606a58b012cd0c7f07556e984a66f9cdc3800d0da1deb42f2492045bd01dfb",
+  "mask_sha256": {
+    "primary": "40957c258ce26bd2728cc8fa19902632fadce867df0f17d88c354ab52a256335",
+    "secondary": "5234586c6feb0b127ac13e59a02dcd89f1b169e2aa68490c8ec304592b89354c",
+    "protected": "7bec2ae020ed7a8c9ba7c83d7e74c227bb43db7119621d0d2a9e8b1ef15663d0"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02; pigment principal sombre recolorable",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.0247,
+    "secondary": 0.9753,
+    "protected": 0.0
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

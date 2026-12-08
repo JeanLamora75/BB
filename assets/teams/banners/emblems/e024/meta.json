@@ -1,0 +1,34 @@
+{
+  "id": "E024",
+  "label": "Rune de guerre",
+  "plate": 2,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e024",
+  "neutral_sha256": "632cfc9a9b906c7f436776094ff558a3c71f4528aeda7bb16ae995c7c8b889e1",
+  "mask_sha256": {
+    "primary": "c6d172fd59db16367e8b02ab151fa2112bd35abc618c9dcdcc0301e0cdebbaf6",
+    "secondary": "dd7e1ff0422e13a696af9e7b43300b32c50bef9d7e19fb6cdfd2a947c7408d16",
+    "protected": "dd7e1ff0422e13a696af9e7b43300b32c50bef9d7e19fb6cdfd2a947c7408d16"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02; pigment principal sombre recolorable; motif monochrome conservé",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 1.0,
+    "secondary": 0.0,
+    "protected": 0.0
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true,
+  "assembly": {
+    "shape": "b02",
+    "motif": "m03",
+    "changed_pixels": 41187,
+    "alpha_exact": true,
+    "nontextile_exact": true
+  }
+}

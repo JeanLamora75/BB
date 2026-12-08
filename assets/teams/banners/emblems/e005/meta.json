@@ -1,0 +1,34 @@
+{
+  "id": "E005",
+  "label": "Casque",
+  "plate": 1,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "pilot_approved",
+  "path": "assets/teams/banners/emblems/e005",
+  "neutral_sha256": "fda5aed5eede2ddbe9cc4d582c92e2add010f9dc9abab768b9f0aade25098e1a",
+  "mask_sha256": {
+    "primary": "cb633e3ec224d65aaa5e94a5d2ad699fd74f880a4322193c65a8cc9002ebdc8a",
+    "secondary": "677c235c23723fe40cac550cc387371de74bcdb08d17034a1e75d226bf542ad9",
+    "protected": "d934e9e2d2f9e9ea37afc1f7f10bce2ac387be071d416da57fa4c8fa9453aeae"
+  },
+  "rule": "R03-PILOT-02 validé, identique octet pour octet",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.4827,
+    "secondary": 0.1199,
+    "protected": 0.3974
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": true,
+  "preview_alpha_exact": true,
+  "assembly": {
+    "shape": "b02",
+    "motif": "m03",
+    "changed_pixels": 51624,
+    "alpha_exact": true,
+    "nontextile_exact": true
+  }
+}

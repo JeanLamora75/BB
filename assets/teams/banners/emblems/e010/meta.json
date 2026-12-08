@@ -1,0 +1,34 @@
+{
+  "id": "E010",
+  "label": "Crâne et ballon",
+  "plate": 1,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "pilot_approved",
+  "path": "assets/teams/banners/emblems/e010",
+  "neutral_sha256": "17d5e55ffcc079465b58956f664960e395d1f8c62597b326ee84d29314bc4a07",
+  "mask_sha256": {
+    "primary": "7149b3950118d80faf4a2d53cdbdded721e7a244753c9c5db4d860d6a346c21a",
+    "secondary": "14c13592c42d6f887b263b75a354cd0b176e3a31d5163dc9c16329ec9b6d9b28",
+    "protected": "7ec84e246691f6994003f71ac779790186d5f6df3442cc21c10a69d40964f48c"
+  },
+  "rule": "R03-PILOT-02 validé, identique octet pour octet",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.6322,
+    "secondary": 0.1347,
+    "protected": 0.2331
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": true,
+  "preview_alpha_exact": true,
+  "assembly": {
+    "shape": "b01",
+    "motif": "m01",
+    "changed_pixels": 39895,
+    "alpha_exact": true,
+    "nontextile_exact": true
+  }
+}

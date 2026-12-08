@@ -1,0 +1,27 @@
+{
+  "id": "E072",
+  "label": "Rune de communication",
+  "plate": 5,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e072",
+  "neutral_sha256": "7d345c0fc9b65d58ba5f00402427ff4a2483dc33011af56d15cbe0e68151eea2",
+  "mask_sha256": {
+    "primary": "70c55e58915d6bdac959e90670a71b6b34bb1b0a1081b6312edf6eeb3ca103d3",
+    "secondary": "a66bb8de28f14afa369481630325647873cb692d63e2b20c1be6b605f215507d",
+    "protected": "c632e2823ffaca2cb1996f7fab4f6168de3dab7117588bb581f21ede9201b46e"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02; pigment principal sombre recolorable; motif monochrome conservé",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.9994,
+    "secondary": 0.0,
+    "protected": 0.0006
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

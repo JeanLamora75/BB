@@ -1,0 +1,27 @@
+{
+  "id": "E070",
+  "label": "Tour de transmission",
+  "plate": 5,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e070",
+  "neutral_sha256": "89d3f5877cff8e72b3a77a0022adba4eaa2ac8c34d35dd7c46ffb11d79edeee6",
+  "mask_sha256": {
+    "primary": "ccaf8e0cd1ef797b72ec827fde808fd3c16f50b080db42fbd16f84336fa5f5a5",
+    "secondary": "ffdab1e0e0f8e3d01e58ca848eff04f71d6cf451586095e2ee7b5c836b78d2be",
+    "protected": "ed6f61b7c1dad5a48860736213da437b9e83fd2b2b083f559bb7ea5e401f5fcc"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02; composants détachés en accent",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.4762,
+    "secondary": 0.5107,
+    "protected": 0.0131
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

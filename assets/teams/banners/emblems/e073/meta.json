@@ -1,0 +1,27 @@
+{
+  "id": "E073",
+  "label": "Fourchette et couteau",
+  "plate": 5,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e073",
+  "neutral_sha256": "c9e2d850c363a43530c01f034fb68ab65931d0609c993bf3404064e4e564ec24",
+  "mask_sha256": {
+    "primary": "df61208cf3e0e345e10ba100fe2f7bcbe9f6d2d7927db1e248b71612e4df3997",
+    "secondary": "739770750eace438d850bd2352b5b70e7b4fce51fc0be00eea118fe9ef674afd",
+    "protected": "c637ceb7efaee0982c196e236edb299bc04db1529f32df4f6f6a292155bdc21b"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.9802,
+    "secondary": 0.0001,
+    "protected": 0.0198
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

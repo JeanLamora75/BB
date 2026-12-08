@@ -1,0 +1,34 @@
+{
+  "id": "E078",
+  "label": "Symbole nucléaire",
+  "plate": 5,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "pilot_approved",
+  "path": "assets/teams/banners/emblems/e078",
+  "neutral_sha256": "6fa9cde34e4acc692a8a58d5d7fa48ea8b1e7d2de6b3c37e2e7ae5ed2893c25a",
+  "mask_sha256": {
+    "primary": "bdd8e45b10abab90205f104cd4bf9e99a3e79a52ac5cec64d266a50015c0f3a0",
+    "secondary": "b2e2da47e43ceb29355356cca0c46bf594eb8fea3044bd296f9fe987d9af021d",
+    "protected": "648b76853917195e8376ac59bb9e25b6adbec50904deb5347b4dad799820be25"
+  },
+  "rule": "R03-PILOT-02 validé, identique octet pour octet",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.5112,
+    "secondary": 0.3496,
+    "protected": 0.1392
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": true,
+  "preview_alpha_exact": true,
+  "assembly": {
+    "shape": "b04",
+    "motif": "m09",
+    "changed_pixels": 70453,
+    "alpha_exact": true,
+    "nontextile_exact": true
+  }
+}

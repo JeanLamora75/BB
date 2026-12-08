@@ -1,0 +1,34 @@
+{
+  "id": "E048",
+  "label": "Stade",
+  "plate": 3,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e048",
+  "neutral_sha256": "91b9164a844fd8eaa8b7654ff47ce90a89374c6695318ec07386a381f4a709ae",
+  "mask_sha256": {
+    "primary": "8ae2ef5ae0d8cbda20f0ace48bfd8e4a7f7f5e7a62f91e29b60cc8224877470a",
+    "secondary": "3bcf69c95039b9d09a26f5b394189eec970d711d456f6c13d7d12a5e8b6764d1",
+    "protected": "0a7ccdb6e8b7539ec367b76e0b66bc0e806cbadc8ab0c9a8aa1fff8a6ff92a8e"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.6188,
+    "secondary": 0.2058,
+    "protected": 0.1754
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true,
+  "assembly": {
+    "shape": "b04",
+    "motif": "m09",
+    "changed_pixels": 58066,
+    "alpha_exact": true,
+    "nontextile_exact": true
+  }
+}

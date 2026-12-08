@@ -1,0 +1,27 @@
+{
+  "id": "E043",
+  "label": "Champignon",
+  "plate": 3,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "pilot_approved",
+  "path": "assets/teams/banners/emblems/e043",
+  "neutral_sha256": "cb34b39f34fa9c73e3b7962a77db10e0b2ee571a37cbd15a2af540f2865ea694",
+  "mask_sha256": {
+    "primary": "b675cf811de8f553800c43fe3f36f3ff5aae86b0e026e6aaa7219f01bb92da50",
+    "secondary": "345fad6a82afedd0cb3249e03300ea7e281e5c912e0c142df41b6ff1366efad1",
+    "protected": "73ad88352997dee6f49d72e7fc20b8db618db5911039389409d62baf30502898"
+  },
+  "rule": "R03-PILOT-02 validé, identique octet pour octet",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.5436,
+    "secondary": 0.2558,
+    "protected": 0.2006
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": true,
+  "preview_alpha_exact": true
+}

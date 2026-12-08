@@ -1,0 +1,375 @@
+{
+  "stage": "P05-D02",
+  "status": "candidate_pending_review",
+  "source": "a_detailed_description_a_textured_hand_painted_m.png",
+  "source_sha256": "f640eff95925e9b679cdd9dd62b427ed2b22feb18cdd862581b77e9e23ba58bf",
+  "method": "Local alpha refinement; no RGB edits, same crops, no generative edits.",
+  "results": [
+    {
+      "id": "E059",
+      "label": "Cochon rôti",
+      "source_bbox": [
+        14,
+        27,
+        305,
+        288
+      ],
+      "size": [
+        291,
+        261
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.3935,
+      "alpha_changed_pixels": 2561,
+      "note": "Restauration des traits sombres du corps, des pattes et de la broche ; vapeur et flammes préservées."
+    },
+    {
+      "id": "E060",
+      "label": "Bretzel clouté",
+      "source_bbox": [
+        317,
+        65,
+        565,
+        265
+      ],
+      "size": [
+        248,
+        200
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.6117,
+      "alpha_changed_pixels": 6085,
+      "note": "Récupération des traits peints aux jonctions des branches du bretzel ; ouvertures préservées."
+    },
+    {
+      "id": "E061",
+      "label": "Hachoir de boucher",
+      "source_bbox": [
+        573,
+        24,
+        836,
+        291
+      ],
+      "size": [
+        263,
+        267
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.3592,
+      "alpha_changed_pixels": 0,
+      "note": "Inchangé, vérifié octet par octet."
+    },
+    {
+      "id": "E062",
+      "label": "Saucisse en spirale",
+      "source_bbox": [
+        847,
+        21,
+        1097,
+        294
+      ],
+      "size": [
+        250,
+        273
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.3688,
+      "alpha_changed_pixels": 0,
+      "note": "Inchangé, vérifié octet par octet."
+    },
+    {
+      "id": "E063",
+      "label": "Deux dés croisés",
+      "source_bbox": [
+        1118,
+        49,
+        1367,
+        292
+      ],
+      "size": [
+        249,
+        243
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.5396,
+      "alpha_changed_pixels": 4380,
+      "note": "Récupération des contours sombres des deux dés et fermeture locale des interruptions."
+    },
+    {
+      "id": "E064",
+      "label": "Pièce au crâne",
+      "source_bbox": [
+        25,
+        317,
+        295,
+        552
+      ],
+      "size": [
+        270,
+        235
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.4865,
+      "alpha_changed_pixels": 0,
+      "note": "Inchangé, vérifié octet par octet."
+    },
+    {
+      "id": "E065",
+      "label": "Matraque",
+      "source_bbox": [
+        327,
+        309,
+        560,
+        549
+      ],
+      "size": [
+        233,
+        240
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.2948,
+      "alpha_changed_pixels": 5033,
+      "note": "Restauration des contours des pointes, rivets et bandes du manche."
+    },
+    {
+      "id": "E066",
+      "label": "Poing américain",
+      "source_bbox": [
+        575,
+        348,
+        831,
+        515
+      ],
+      "size": [
+        256,
+        167
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.3747,
+      "alpha_changed_pixels": 0,
+      "note": "Inchangé, vérifié octet par octet."
+    },
+    {
+      "id": "E067",
+      "label": "Baril radioactif",
+      "source_bbox": [
+        891,
+        315,
+        1064,
+        557
+      ],
+      "size": [
+        173,
+        242
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.8056,
+      "alpha_changed_pixels": 0,
+      "note": "Inchangé, vérifié octet par octet."
+    },
+    {
+      "id": "E068",
+      "label": "Masque à gaz",
+      "source_bbox": [
+        1132,
+        303,
+        1373,
+        560
+      ],
+      "size": [
+        241,
+        257
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.6392,
+      "alpha_changed_pixels": 0,
+      "note": "Inchangé, vérifié octet par octet."
+    },
+    {
+      "id": "E069",
+      "label": "Panneau de danger",
+      "source_bbox": [
+        28,
+        571,
+        291,
+        805
+      ],
+      "size": [
+        263,
+        234
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.5343,
+      "alpha_changed_pixels": 0,
+      "note": "Inchangé, vérifié octet par octet."
+    },
+    {
+      "id": "E070",
+      "label": "Tour de transmission",
+      "source_bbox": [
+        319,
+        572,
+        560,
+        812
+      ],
+      "size": [
+        241,
+        240
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.3116,
+      "alpha_changed_pixels": 0,
+      "note": "Inchangé, vérifié octet par octet."
+    },
+    {
+      "id": "E071",
+      "label": "Bidon d’essence",
+      "source_bbox": [
+        610,
+        570,
+        808,
+        810
+      ],
+      "size": [
+        198,
+        240
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.8367,
+      "alpha_changed_pixels": 0,
+      "note": "Inchangé, vérifié octet par octet."
+    },
+    {
+      "id": "E072",
+      "label": "Rune de communication",
+      "source_bbox": [
+        846,
+        578,
+        1098,
+        798
+      ],
+      "size": [
+        252,
+        220
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.2749,
+      "alpha_changed_pixels": 0,
+      "note": "Inchangé, vérifié octet par octet."
+    },
+    {
+      "id": "E073",
+      "label": "Fourchette et couteau",
+      "source_bbox": [
+        1141,
+        574,
+        1358,
+        800
+      ],
+      "size": [
+        217,
+        226
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.3324,
+      "alpha_changed_pixels": 0,
+      "note": "Inchangé, vérifié octet par octet."
+    },
+    {
+      "id": "E074",
+      "label": "Main au couteau",
+      "source_bbox": [
+        50,
+        814,
+        228,
+        1102
+      ],
+      "size": [
+        178,
+        288
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.4635,
+      "alpha_changed_pixels": 1587,
+      "note": "Réduction des franges rouges du support en périphérie de la main ; pigment rouge de la lame conservé."
+    },
+    {
+      "id": "E075",
+      "label": "Croissant et étoile",
+      "source_bbox": [
+        328,
+        841,
+        555,
+        1067
+      ],
+      "size": [
+        227,
+        226
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.3554,
+      "alpha_changed_pixels": 0,
+      "note": "Inchangé, vérifié octet par octet."
+    },
+    {
+      "id": "E076",
+      "label": "Dé à tête de crâne",
+      "source_bbox": [
+        591,
+        839,
+        805,
+        1069
+      ],
+      "size": [
+        214,
+        230
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.7193,
+      "alpha_changed_pixels": 2754,
+      "note": "Resserrement du masque sur les arêtes du dé, sans supprimer les traits sombres."
+    },
+    {
+      "id": "E077",
+      "label": "Faucille",
+      "source_bbox": [
+        862,
+        822,
+        1070,
+        1092
+      ],
+      "size": [
+        208,
+        270
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.2736,
+      "alpha_changed_pixels": 0,
+      "note": "Inchangé, vérifié octet par octet."
+    },
+    {
+      "id": "E078",
+      "label": "Symbole nucléaire",
+      "source_bbox": [
+        1116,
+        819,
+        1382,
+        1090
+      ],
+      "size": [
+        266,
+        271
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.7261,
+      "alpha_changed_pixels": 0,
+      "note": "Inchangé, vérifié octet par octet."
+    }
+  ],
+  "limitations": [
+    "E060 has studs but no external spikes",
+    "E064 no external coin rim",
+    "E076 static die, no motion strokes",
+    "Some dark pigment and cloth are difficult to separate; minor edge irregularities remain."
+  ]
+}

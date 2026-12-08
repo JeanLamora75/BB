@@ -1,0 +1,27 @@
+{
+  "id": "E063",
+  "label": "Deux dés croisés",
+  "plate": 5,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e063",
+  "neutral_sha256": "7c0516dffe6661c6c8d712effacbdac988ed1764ef97beecd609d34337caf441",
+  "mask_sha256": {
+    "primary": "c43b3d0beb498c04c969a83870c44cacc09450894ff3144a40d5c01ec11d3a6f",
+    "secondary": "f5229305201e27b52502aa08831e4e2a30300a791d22426f22cf6f781315063a",
+    "protected": "ba516c4df6dad7c4849da2d1b4b6666bf5adae635b90b5590f36743864dbcdac"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.8255,
+    "secondary": 0.0102,
+    "protected": 0.1643
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

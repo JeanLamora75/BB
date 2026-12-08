@@ -1,0 +1,312 @@
+{
+  "stage": "H04",
+  "status": "candidate",
+  "summary": {
+    "bases_verified": 98,
+    "masks_verified": 294,
+    "pairs": 9,
+    "neutral_active": 5,
+    "unchanged": 4,
+    "h03_reference_exact": 1,
+    "alpha_nontextile_exact": 9,
+    "mean_edge_delta_h03_active": 11.934572711586952,
+    "mean_edge_delta_h04_active": 110.41882781982422,
+    "shapes_tested": 8,
+    "motifs_tested": 7,
+    "render_pairs": 9,
+    "render_count": 18
+  },
+  "results": [
+    {
+      "id": "E070",
+      "shape": "b07",
+      "motif": "m06",
+      "palette": [
+        "#704440",
+        "#92615b"
+      ],
+      "h03": {
+        "neutral_used": false,
+        "neutral_value": null,
+        "weak_fraction": 0.9585870889159561,
+        "palette_luma_gap": 29.91859996318817,
+        "edge_sample_pixels": 8210,
+        "edge_mean_luma_delta": 21.231969833374023,
+        "edge_median_luma_delta": 23.70600128173828
+      },
+      "h04": {
+        "neutral_used": true,
+        "neutral_value": 224,
+        "weak_fraction": 0.9585870889159561,
+        "palette_luma_gap": 29.91859996318817,
+        "edge_sample_pixels": 8210,
+        "edge_mean_luma_delta": 102.74037170410156,
+        "edge_median_luma_delta": 104.07880401611328
+      },
+      "h03_reference_exact": null,
+      "alpha_exact": true,
+      "nontextile_exact": true,
+      "unchanged": false
+    },
+    {
+      "id": "E081",
+      "shape": "b08",
+      "motif": "m08",
+      "palette": [
+        "#485b70",
+        "#607489"
+      ],
+      "h03": {
+        "neutral_used": false,
+        "neutral_value": null,
+        "weak_fraction": 0.979491173416407,
+        "palette_luma_gap": 24.787400007247925,
+        "edge_sample_pixels": 3852,
+        "edge_mean_luma_delta": 16.500301361083984,
+        "edge_median_luma_delta": 18.859603881835938
+      },
+      "h04": {
+        "neutral_used": true,
+        "neutral_value": 224,
+        "weak_fraction": 0.979491173416407,
+        "palette_luma_gap": 24.787400007247925,
+        "edge_sample_pixels": 3852,
+        "edge_mean_luma_delta": 83.98583221435547,
+        "edge_median_luma_delta": 88.17420196533203
+      },
+      "h03_reference_exact": null,
+      "alpha_exact": true,
+      "nontextile_exact": true,
+      "unchanged": false
+    },
+    {
+      "id": "E012",
+      "shape": "b04",
+      "motif": "m09",
+      "palette": [
+        "#3b4441",
+        "#4b5550"
+      ],
+      "h03": {
+        "neutral_used": false,
+        "neutral_value": null,
+        "weak_fraction": 0.9929386203150462,
+        "palette_luma_gap": 16.64300000667572,
+        "edge_sample_pixels": 1841,
+        "edge_mean_luma_delta": 10.081588745117188,
+        "edge_median_luma_delta": 12.642997741699219
+      },
+      "h04": {
+        "neutral_used": true,
+        "neutral_value": 224,
+        "weak_fraction": 0.9929386203150462,
+        "palette_luma_gap": 16.64300000667572,
+        "edge_sample_pixels": 1841,
+        "edge_mean_luma_delta": 114.35962677001953,
+        "edge_median_luma_delta": 117.63259887695312
+      },
+      "h03_reference_exact": null,
+      "alpha_exact": true,
+      "nontextile_exact": true,
+      "unchanged": false
+    },
+    {
+      "id": "E057",
+      "shape": "b06",
+      "motif": "m09",
+      "palette": [
+        "#c4b8a1",
+        "#d8cbb1"
+      ],
+      "h03": {
+        "neutral_used": false,
+        "neutral_value": null,
+        "weak_fraction": 0.9614190687361419,
+        "palette_luma_gap": 18.99599999189377,
+        "edge_sample_pixels": 4510,
+        "edge_mean_luma_delta": 11.669817924499512,
+        "edge_median_luma_delta": 14.068206787109375
+      },
+      "h04": {
+        "neutral_used": true,
+        "neutral_value": 38,
+        "weak_fraction": 0.9614190687361419,
+        "palette_luma_gap": 18.99599999189377,
+        "edge_sample_pixels": 4510,
+        "edge_mean_luma_delta": 119.21942901611328,
+        "edge_median_luma_delta": 122.75419616699219
+      },
+      "h03_reference_exact": null,
+      "alpha_exact": true,
+      "nontextile_exact": true,
+      "unchanged": false
+    },
+    {
+      "id": "E001",
+      "shape": "b01",
+      "motif": "m01",
+      "palette": [
+        "#78302e",
+        "#dac39a"
+      ],
+      "h03": {
+        "neutral_used": false,
+        "neutral_value": null,
+        "weak_fraction": 0.0,
+        "palette_luma_gap": 133.76680034399033,
+        "edge_sample_pixels": 1372,
+        "edge_mean_luma_delta": 101.24801635742188,
+        "edge_median_luma_delta": 105.47039794921875
+      },
+      "h04": {
+        "neutral_used": false,
+        "neutral_value": null,
+        "weak_fraction": 0.0,
+        "palette_luma_gap": 133.76680034399033,
+        "edge_sample_pixels": 1372,
+        "edge_mean_luma_delta": 101.24801635742188,
+        "edge_median_luma_delta": 105.47039794921875
+      },
+      "h03_reference_exact": true,
+      "alpha_exact": true,
+      "nontextile_exact": true,
+      "unchanged": true
+    },
+    {
+      "id": "E018",
+      "shape": "b02",
+      "motif": "m03",
+      "palette": [
+        "#304e75",
+        "#d4ad54"
+      ],
+      "h03": {
+        "neutral_used": false,
+        "neutral_value": null,
+        "weak_fraction": 0.0044231478068558795,
+        "palette_luma_gap": 100.4277994632721,
+        "edge_sample_pixels": 5426,
+        "edge_mean_luma_delta": 78.66317749023438,
+        "edge_median_luma_delta": 81.39680480957031
+      },
+      "h04": {
+        "neutral_used": false,
+        "neutral_value": null,
+        "weak_fraction": 0.0044231478068558795,
+        "palette_luma_gap": 100.4277994632721,
+        "edge_sample_pixels": 5426,
+        "edge_mean_luma_delta": 78.66317749023438,
+        "edge_median_luma_delta": 81.39680480957031
+      },
+      "h03_reference_exact": null,
+      "alpha_exact": true,
+      "nontextile_exact": true,
+      "unchanged": true
+    },
+    {
+      "id": "E035",
+      "shape": "b03",
+      "motif": "m07",
+      "palette": [
+        "#304e75",
+        "#d4ad54"
+      ],
+      "h03": {
+        "neutral_used": false,
+        "neutral_value": null,
+        "weak_fraction": 0.00434949469105795,
+        "palette_luma_gap": 100.4277994632721,
+        "edge_sample_pixels": 7817,
+        "edge_mean_luma_delta": 77.05726623535156,
+        "edge_median_luma_delta": 79.40079498291016
+      },
+      "h04": {
+        "neutral_used": false,
+        "neutral_value": null,
+        "weak_fraction": 0.00434949469105795,
+        "palette_luma_gap": 100.4277994632721,
+        "edge_sample_pixels": 7817,
+        "edge_mean_luma_delta": 77.05726623535156,
+        "edge_median_luma_delta": 79.40079498291016
+      },
+      "h03_reference_exact": null,
+      "alpha_exact": true,
+      "nontextile_exact": true,
+      "unchanged": true
+    },
+    {
+      "id": "E049",
+      "shape": "b05",
+      "motif": "m02",
+      "palette": [
+        "#78302e",
+        "#dac39a"
+      ],
+      "h03": {
+        "neutral_used": false,
+        "neutral_value": null,
+        "weak_fraction": 0.00017642907551164433,
+        "palette_luma_gap": 133.76680034399033,
+        "edge_sample_pixels": 5668,
+        "edge_mean_luma_delta": 102.6729965209961,
+        "edge_median_luma_delta": 106.47039031982422
+      },
+      "h04": {
+        "neutral_used": false,
+        "neutral_value": null,
+        "weak_fraction": 0.00017642907551164433,
+        "palette_luma_gap": 133.76680034399033,
+        "edge_sample_pixels": 5668,
+        "edge_mean_luma_delta": 102.6729965209961,
+        "edge_median_luma_delta": 106.47039031982422
+      },
+      "h03_reference_exact": null,
+      "alpha_exact": true,
+      "nontextile_exact": true,
+      "unchanged": true
+    },
+    {
+      "id": "E001",
+      "shape": "b01",
+      "motif": "m01",
+      "palette": [
+        "#323232",
+        "#323232"
+      ],
+      "h03": {
+        "neutral_used": false,
+        "neutral_value": null,
+        "weak_fraction": 0.9963556851311953,
+        "palette_luma_gap": 0.0,
+        "edge_sample_pixels": 1372,
+        "edge_mean_luma_delta": 0.18918569386005402,
+        "edge_median_luma_delta": 0.0
+      },
+      "h04": {
+        "neutral_used": true,
+        "neutral_value": 224,
+        "weak_fraction": 0.9963556851311953,
+        "palette_luma_gap": 0.0,
+        "edge_sample_pixels": 1372,
+        "edge_mean_luma_delta": 131.78887939453125,
+        "edge_median_luma_delta": 137.0
+      },
+      "h03_reference_exact": null,
+      "alpha_exact": true,
+      "nontextile_exact": true,
+      "unchanged": false
+    }
+  ],
+  "limitations": [
+    "Edge delta is a mean absolute sRGB luma difference vs unpainted banner on sampled contour pixels, not a standardized visibility score.",
+    "Neutral outline is conditional and follows existing cloth relief/wear; no extra user-selectable team colour.",
+    "Representative render tests, not exhaustive. Equal team colours can still erase internal colour distinctions."
+  ],
+  "preserved": {
+    "R02_calques": 48,
+    "C02_motifs": 10,
+    "C02_engine_exact": true,
+    "H03_placement_and_reference_exact": true,
+    "H03_placement_sha256": "a5b2dcb44d682b2d642a72ca625f7c5a9afd8942d5343a4b0b6afbf73ba0671c"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "E039",
+  "label": "Rat",
+  "plate": 3,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e039",
+  "neutral_sha256": "e2ca83c443476b6112c9149dcac06e3678ca6af434b93fc5be761ee069532c74",
+  "mask_sha256": {
+    "primary": "ced7baef1798072b000ac579b59adb319ad075e761213246d65dfe23948a8ea0",
+    "secondary": "ee1acd55865c7152a72c556533cfc86a6dc36a8aa2a1c0c715341ed30a6c7477",
+    "protected": "2f54b70eb73aabdbf6ab190ca3fac4af581e851474e003e4933028028e88e884"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.7771,
+    "secondary": 0.1742,
+    "protected": 0.0487
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

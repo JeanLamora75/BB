@@ -1,0 +1,34 @@
+{
+  "id": "E001",
+  "label": "Ballon ovale",
+  "plate": 1,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "pilot_approved",
+  "path": "assets/teams/banners/emblems/e001",
+  "neutral_sha256": "0a1f4aaf250b883e65594729ee7d3d3f1a579163e12a09a1849a613a1a5b2284",
+  "mask_sha256": {
+    "primary": "b11ffe7619b9dcc996389c264ca55eddfd6b308eb323889ec54ab4236c078637",
+    "secondary": "f33a5b43ba6754782f71382d6742c7cd03d4d2dff9b8cf68451b90073439ac33",
+    "protected": "feebf4cb14ea9d55dcf21c04c1686b66e1e0a99a5879d4f88c6dd3e774ac671a"
+  },
+  "rule": "R03-PILOT-02 validé, identique octet pour octet",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.6768,
+    "secondary": 0.3228,
+    "protected": 0.0004
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": true,
+  "preview_alpha_exact": true,
+  "assembly": {
+    "shape": "b01",
+    "motif": "m01",
+    "changed_pixels": 39249,
+    "alpha_exact": true,
+    "nontextile_exact": true
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "E056V",
+  "label": "Ours hurlant",
+  "plate": 6,
+  "variant_of": "E056",
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e056",
+  "neutral_sha256": "383b43a5a16cff3281c04f6c17d54fff86fb592af814793ac5287e3d498f8f04",
+  "mask_sha256": {
+    "primary": "ab88485118f8791a17b6658930cbf097ac3918d302957a07cc8c6bcac2cfca9d",
+    "secondary": "8d7a4bffe9f359c85d5e89cd6ba43717c75052f95901c1e23598bd818a7a472e",
+    "protected": "c64251579cf1f1ae5ddd3cf2e5f192c12914a859f9d21f5e1f58cc43ec984de3"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.7662,
+    "secondary": 0.0038,
+    "protected": 0.23
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

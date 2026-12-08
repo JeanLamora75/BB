@@ -1,0 +1,34 @@
+{
+  "id": "E020",
+  "label": "Épées croisées",
+  "plate": 2,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e020",
+  "neutral_sha256": "5ecd22a6cb6cd77f1cc2dbae6fdab9b3976f65e943f057081b5e5357908d52fc",
+  "mask_sha256": {
+    "primary": "803b74d31c15c7be3fb47a5274f1f0dfbd84efb54f817fd814a73653d28d99ba",
+    "secondary": "84f82f54518285b9e8b951c7a2dca524c4b990eab77769ce431460ad947ffe71",
+    "protected": "555ff8ccb5ac0b1b57de8d3becf39ff3026effbfd8d8c7fd942bea667a9265f0"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.9155,
+    "secondary": 0.0202,
+    "protected": 0.0643
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true,
+  "assembly": {
+    "shape": "b01",
+    "motif": "m01",
+    "changed_pixels": 33747,
+    "alpha_exact": true,
+    "nontextile_exact": true
+  }
+}

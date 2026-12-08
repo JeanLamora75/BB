@@ -1,0 +1,34 @@
+{
+  "id": "E007",
+  "label": "Haches croisées",
+  "plate": 1,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e007",
+  "neutral_sha256": "bc9212896fba27b314fe3ddf72e0356561f2f706db99b416db3f776072c7be2b",
+  "mask_sha256": {
+    "primary": "01e9845c2f8471ee0dc7f413bebb9f68a8a3f71b9ba17ab77c33cae662d16232",
+    "secondary": "322689580d0e03c58dff0d618240cd355f64f4b6876f5aba3b44d7d5fdb2673d",
+    "protected": "02a6aee27f686b991a3786b543c247aa5f099d69c5dc046baaca78e10799193e"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.8633,
+    "secondary": 0.0192,
+    "protected": 0.1175
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true,
+  "assembly": {
+    "shape": "b01",
+    "motif": "m01",
+    "changed_pixels": 31990,
+    "alpha_exact": true,
+    "nontextile_exact": true
+  }
+}

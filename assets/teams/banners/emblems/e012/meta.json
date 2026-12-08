@@ -1,0 +1,34 @@
+{
+  "id": "E012",
+  "label": "Mâchoire",
+  "plate": 1,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e012",
+  "neutral_sha256": "3699ecfdc236f933f1b5d22742b89d63753357425ce1d88dfa7a234c918fac03",
+  "mask_sha256": {
+    "primary": "9fa538322be2bdf72c7fea72133f26daeba902215798412f043049d4dcbf7a90",
+    "secondary": "5b5cca2dfe352a0eb7accad50aa6344f203e5ce644098e7bd99c0efb99bebcf9",
+    "protected": "5eef803f5f61da333d88c1531b2ab430d16475b1e3361657065f4c2b557c6638"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.3986,
+    "secondary": 0.4405,
+    "protected": 0.1609
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true,
+  "assembly": {
+    "shape": "b04",
+    "motif": "m09",
+    "changed_pixels": 69237,
+    "alpha_exact": true,
+    "nontextile_exact": true
+  }
+}

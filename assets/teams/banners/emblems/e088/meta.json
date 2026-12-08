@@ -1,0 +1,34 @@
+{
+  "id": "E088",
+  "label": "Faucon stylisé",
+  "plate": 6,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e088",
+  "neutral_sha256": "33e5d57c6e147f66635746c62180bc20067a83422fa686458a4ebab4f03d7ebb",
+  "mask_sha256": {
+    "primary": "76a58250d28bcafab3dca27d949a2ca54b7b68b049552122a774ec12f72e15f6",
+    "secondary": "36e1e39b47dbff9e7980fe6693764b36ccba197f8acbaa4d6eaf4d029a6c5f73",
+    "protected": "b1f7845d79aa194dd8912eb7ca84ba1d7f26f460384c7ee6c64f25c9eee7ec05"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.7322,
+    "secondary": 0.2102,
+    "protected": 0.0576
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true,
+  "assembly": {
+    "shape": "b04",
+    "motif": "m09",
+    "changed_pixels": 58310,
+    "alpha_exact": true,
+    "nontextile_exact": true
+  }
+}

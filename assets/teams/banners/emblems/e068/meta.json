@@ -1,0 +1,27 @@
+{
+  "id": "E068",
+  "label": "Masque à gaz",
+  "plate": 5,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e068",
+  "neutral_sha256": "fe351b3e1e24c0481d4dc145d16059bbadc5a7edb4e081035005ad00f0006143",
+  "mask_sha256": {
+    "primary": "1cc0708df10679f245e0bd78046c3fba1f4fe1a20d28e88fb572c08c6a401221",
+    "secondary": "7bc3d98533214bfa5962db7bb6171e4617665bfb068bef3f2c785114b9bdd066",
+    "protected": "8fea9dc037f3db7951ff4afec9e6187c15491df8f07003a5c071b21e2e47a711"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02; séparation des pigments chauds",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.5027,
+    "secondary": 0.2474,
+    "protected": 0.25
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

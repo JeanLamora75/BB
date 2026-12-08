@@ -1,0 +1,190 @@
+{
+  "stage": "P04-N02",
+  "status": "candidate",
+  "inputs": {
+    "n01": "BB-P04-emblemes-peints-N01.zip",
+    "d02": "BB-P04-emblemes-peints-D02.zip"
+  },
+  "method": "Courbes tonales par emblème, accent pondéré par le masque préparatoire N01. Aucun redessin, aucun changement alpha, aucun rééchantillonnage des PNG.",
+  "checks": {
+    "count": 10,
+    "alpha_exact": 10,
+    "gray_exact": 10,
+    "unchanged_png": 5,
+    "corrected_png": 5,
+    "draft_masks_unchanged": 10
+  },
+  "results": [
+    {
+      "id": "E049",
+      "label": "Triskell",
+      "correction": "Luminosité des spirales harmonisée par une courbe douce.",
+      "size": [
+        299,
+        304
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 37214,
+      "mean_visible_delta": 9.15,
+      "source_sha256": "cd74c2160b97b37423cdbe19783b7966391079a5eec936e96fc4866b8731cce4",
+      "n01_sha256": "95d0658eb0440bfa0aef36cde16855f7fd0ceddc9a7751b1cebe0853d8452fee",
+      "n02_sha256": "889b59c5e1da22604de1f6002ebea4880e49624617a5de3a3df86c487aedbb3c",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E050",
+      "label": "Hermine bretonne",
+      "correction": "Inchangé",
+      "size": [
+        201,
+        374
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "2ff14108d0a95010b91c4fa44a314e990e09283ae4436ab24ec18597978aaf02",
+      "n01_sha256": "ac84bc0a8b050e3e1a1028d4e4162b0ddcfbd15ef0e67e39b8e26c5a51b77239",
+      "n02_sha256": "ac84bc0a8b050e3e1a1028d4e4162b0ddcfbd15ef0e67e39b8e26c5a51b77239",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E051",
+      "label": "Fleur de lys",
+      "correction": "Inchangé",
+      "size": [
+        290,
+        380
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "0cf9642077e0ea94ebf41e46c5a8c7fbb6ef6064e98792955c4b958d3815f804",
+      "n01_sha256": "6dbc2bee453428c868cabc37f4e1768741bb694d5c05ee0650fc95e7a2fd1564",
+      "n02_sha256": "6dbc2bee453428c868cabc37f4e1768741bb694d5c05ee0650fc95e7a2fd1564",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E052",
+      "label": "Lion marchant",
+      "correction": "Contraste du lion rapproché de la collection, avec des noirs préservés.",
+      "size": [
+        316,
+        267
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 46750,
+      "mean_visible_delta": 1.27,
+      "source_sha256": "9112df9cfe7217187bbfc7a2c21f23421ab739829cf0152e6b117126d97a20ef",
+      "n01_sha256": "c6d379d0e71b793a35e7ec75fb39b0bbda53027eb979d43b6b8be18c09726810",
+      "n02_sha256": "608914ec2199292cd403ab86d7ac3975d8f404da41b49c8350e67e7266645e3b",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E053",
+      "label": "Cheval cabré",
+      "correction": "Inchangé",
+      "size": [
+        297,
+        367
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "8a561d548240fce851db6ece64b71ccf08c8b38c908f0d5d960c39e6827a5db8",
+      "n01_sha256": "73f1d58b3ee453e62db25c50a8f24ae472535494f143b00fc7dadfcf848783f3",
+      "n02_sha256": "73f1d58b3ee453e62db25c50a8f24ae472535494f143b00fc7dadfcf848783f3",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E054",
+      "label": "Triple rayon de paix",
+      "correction": "Inchangé",
+      "size": [
+        306,
+        326
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "09b05e04df137557e83b90d6b6fab1eed3b148ab346ad0f6a712028e96f8581b",
+      "n01_sha256": "6933076b550a31d146abfa220962ba713955ddd44c9238367b13266c8216ffc5",
+      "n02_sha256": "6933076b550a31d146abfa220962ba713955ddd44c9238367b13266c8216ffc5",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E055",
+      "label": "Patte d’ours",
+      "correction": "Anciens pigments rouges éclaircis, sans effacer les traces de pinceau.",
+      "size": [
+        313,
+        389
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 45350,
+      "mean_visible_delta": 42.5,
+      "source_sha256": "78c8c289a66819a866409f650badc3b5ccacba989527c735a4b2d654e5d490be",
+      "n01_sha256": "0732b2204a88561cb2d65e8ffe91fb32929d3064a24db95f55116588910b56b9",
+      "n02_sha256": "f9606a58b012cd0c7f07556e984a66f9cdc3800d0da1deb42f2492045bd01dfb",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E056",
+      "label": "Ours hurlant",
+      "correction": "Contraste du pelage renforcé.",
+      "size": [
+        301,
+        321
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 44971,
+      "mean_visible_delta": 3.04,
+      "source_sha256": "387c19d7aa07617325a9d5a668f3a1a0e167c51c17195c92fe81019472d66464",
+      "n01_sha256": "430f1ff138c6f4274185a824ae8d27818ed6b12cc5d10fd9820a71679fed35c3",
+      "n02_sha256": "8bd6bb19ea041ee0da5cbf3d15b05dcc6895fd2c87e52eb302d6157de45267e8",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E057",
+      "label": "Crâne et cubitus",
+      "correction": "Lisibilité des détails internes du crâne et des os renforcée.",
+      "size": [
+        304,
+        356
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 36654,
+      "mean_visible_delta": -1.14,
+      "source_sha256": "44f71aec529ff38542d0af6458741d5e2dfc4eb0272d87a0fe54cb25e5dbf182",
+      "n01_sha256": "01e4d3acb36c8f06af8918c053e8377f24eab8f9be28d7ff720c74a2c3d85ff3",
+      "n02_sha256": "0757d8b382284be5a531f8bc83d4c85416b1f371cca9a342b93a19b6cd8dbd21",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E058",
+      "label": "Rond oriental",
+      "correction": "Inchangé",
+      "size": [
+        326,
+        380
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "54ae03a8b6a324fc32b0da6e2c75c4d9f605205b67a685e30a1965399cfc3f69",
+      "n01_sha256": "28290b82fc151633c500ebea1f8b8c7b27085d40039df8cf6945208ccd204bdb",
+      "n02_sha256": "28290b82fc151633c500ebea1f8b8c7b27085d40039df8cf6945208ccd204bdb",
+      "role_draft_unchanged": true
+    }
+  ],
+  "limitations": "Les masques restent préparatoires, aucun test de recoloration définitive. Les défauts de détourage D02 sont inchangés. Le contraste ne permet pas de récupérer les détails rendus transparents lors du détourage."
+}

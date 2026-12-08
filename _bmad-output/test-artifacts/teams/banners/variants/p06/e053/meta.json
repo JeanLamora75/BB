@@ -1,0 +1,27 @@
+{
+  "id": "E053V",
+  "label": "Cheval cabré",
+  "plate": 6,
+  "variant_of": "E053",
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e053",
+  "neutral_sha256": "93da3497f1d13c0e56c6b2c1afbc9d0fca8b9f7bdac32406075c726047c72ae6",
+  "mask_sha256": {
+    "primary": "64092c6929f4c15473ffaf89c4ab5cc66e0a0d3bc26fd73def08ec1fe9969363",
+    "secondary": "dc637b4b4ec45b1aa83914dae9061db5d4aa071c25f5b43d96d1ed7870ca7112",
+    "protected": "51b9b6f4c39f1c447c727d3b51219a95645e509c0b4d0c7dd2f84218982cef4e"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02; motif monochrome conservé",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.9296,
+    "secondary": 0.0,
+    "protected": 0.0704
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

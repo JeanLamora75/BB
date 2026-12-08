@@ -1,0 +1,14 @@
+{
+  "id": "M08",
+  "label": "Pointe centrale / losange",
+  "kind": "central-diamond",
+  "revision": 3,
+  "parameters": {
+    "half_width": 0.46,
+    "half_height": 0.46
+  },
+  "status": "candidate",
+  "coordinate_space": "normalized_textile",
+  "color_b": "secondary",
+  "render_pass": "C02"
+}
