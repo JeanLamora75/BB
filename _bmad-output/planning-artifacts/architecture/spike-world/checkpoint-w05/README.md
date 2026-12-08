@@ -1,0 +1,9 @@
+# BB World Lab — W05 — gabarit maître candidat
+
+W04.4 validé par le porteur : 222 surfaces, 50 États inspirés, 4 autonomies, DC sans géométrie. W05 soumis à validation humaine. Le SVG maître conserve le texte des calques visibles d’origine et ajoute un calque transparent de 222 chemins fermés, regroupés par 54 entités. `data-territory` et `data-surface` sont les identifiants stables. Aucun nom, ville, relief ni décoration ajouté. Les couleurs du SVG de contrôle ne font pas partie du maître.
+
+## Certification locale
+Polygonisation vectorielle Shapely/GEOS, reconstruction even-odd des côtes, 34 raccords numériques dans le seul réseau dérivé (tolérance 0,01 px, maximum 0,003329 px). Les 261 faces brutes incluent 39 faces sans ancre historique (24,655 px²) rattachées à la surface partageant le bord le plus long ; choix candidat détaillé dans le journal. Quatre arêtes de coupure et deux pendantes ne séparent pas de faces, conservées visuellement. Les 222 polygones sont valides, la couverture est valide, aucun chevauchement surfacique, différence symétrique inférieure à 1e-8 px². Les superficies raster historiques sont préservées comme métadonnées et ne sont pas des superficies vectorielles. Les trois micro-surfaces sont valides mais ne doivent pas devenir des cibles tactiles indépendantes. Aucun test navigateur ou runtime, aucune certification artistique ou publication GitHub.
+
+## Reproduction
+Python avec shapely 2.1.2 (GEOS 3.13.1), cairosvg 2.8.2, Pillow et police DejaVu Sans. Exécuter `python polygoniser.py sources sortie` ; comparer les empreintes des fichiers générés avec reproductibilite.json. Le maître et la source sont rendus pixel pour pixel à 1× et 2× par CairoSVG. Les fichiers sources W04.4 sont inclus. Archive locale du spike, non arborescence d’intégration approuvée par Winston.
