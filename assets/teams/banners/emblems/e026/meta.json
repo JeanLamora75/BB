@@ -1,0 +1,34 @@
+{
+  "id": "E026",
+  "label": "Éclair",
+  "plate": 2,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e026",
+  "neutral_sha256": "270494c0457bf8e5109e1f20d705f162b8da9fd0641aff714d04812c9edb40af",
+  "mask_sha256": {
+    "primary": "d068b9ef569df45b45652f0c56c825027d89e3b47dd81e53b9b3f3c62cda9742",
+    "secondary": "b814a3cd72e97a985b0d631fccc02e24102078711ef9cbde1d73ed5091e02bc8",
+    "protected": "23ce69f63aaf83ea42ad65f2e4b6258f6779f16fbfe23e072eb214a32173860e"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02; composants détachés en accent",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.6394,
+    "secondary": 0.3567,
+    "protected": 0.0039
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true,
+  "assembly": {
+    "shape": "b01",
+    "motif": "m01",
+    "changed_pixels": 31569,
+    "alpha_exact": true,
+    "nontextile_exact": true
+  }
+}

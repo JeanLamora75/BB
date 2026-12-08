@@ -1,0 +1,34 @@
+{
+  "id": "E025",
+  "label": "Chaîne brisée",
+  "plate": 2,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "pilot_approved",
+  "path": "assets/teams/banners/emblems/e025",
+  "neutral_sha256": "2f31d42cd24a35bcac4a3d469dac2480c9cdb1d6562ed9fe4464eb95be5642b9",
+  "mask_sha256": {
+    "primary": "a1a5d5eba1e5595d6b1a305ab1aa29a6cfced5b801240a8a2c0d8025512d52ca",
+    "secondary": "57f299a8be6d8fb2c0f82a4463aa4e25c57fff5fac0f093b62cf105afa775620",
+    "protected": "2b3b4339189af8ffe2ad25d074ad8db8b9cbd7f0f4db3820ed15cdabc136af21"
+  },
+  "rule": "R03-PILOT-02 validé, identique octet pour octet",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.437,
+    "secondary": 0.1915,
+    "protected": 0.3715
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": true,
+  "preview_alpha_exact": true,
+  "assembly": {
+    "shape": "b04",
+    "motif": "m09",
+    "changed_pixels": 45480,
+    "alpha_exact": true,
+    "nontextile_exact": true
+  }
+}

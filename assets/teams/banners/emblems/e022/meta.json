@@ -1,0 +1,34 @@
+{
+  "id": "E022",
+  "label": "Lance",
+  "plate": 2,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e022",
+  "neutral_sha256": "c24410cdb1da216a580d65256c9b7780b9f3f8b0255484df117b88b04239b87f",
+  "mask_sha256": {
+    "primary": "532a0283428c769a19d041b51fb235ced09d9ec2fd07c4fba0087114abc54747",
+    "secondary": "82daaa0b110203752ec2bcb42b1f382b70a0cb40b6356381d005a112d6cfd3a3",
+    "protected": "e8491bbfb7203e9048aa6edbb19d4b3f85d703826df1c7e63afb8119e42acd6a"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.2813,
+    "secondary": 0.6,
+    "protected": 0.1187
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true,
+  "assembly": {
+    "shape": "b04",
+    "motif": "m09",
+    "changed_pixels": 46311,
+    "alpha_exact": true,
+    "nontextile_exact": true
+  }
+}
