@@ -149,6 +149,10 @@ def handler(entries=None):
                 if any(len(v) != 1 for v in query.values()):
                     raise ValueError("Parametre repete")
                 params = {k: v[0] for k, v in query.items()}
+                if url.path == "/banners" or url.path.startswith("/api/banners/"):
+                    from . import lab_banners
+                    lab_banners.dispatch(self, ROOT, url.path, params)
+                    return
                 if url.path == "/api/species" and params.pop("refresh", None) == "1":
                     cache.clear()
                 if url.path in ("/api/catalog", "/api/render", "/api/random"):

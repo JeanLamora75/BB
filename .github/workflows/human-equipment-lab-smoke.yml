@@ -8,6 +8,9 @@ on:
       - 'assets/portraits/species/orc/male/**'
       - 'assets/portraits/species/dwarf/male/**'
       - 'tools/portrait-lab/**'
+      - 'assets/teams/banners/**'
+      - 'scripts/teams/banners/**'
+      - 'scripts/bb-portrait-portable.mjs'
       - 'docs/BB-GFX-V2-REFERENCE.md'
       - '.github/workflows/human-equipment-lab-smoke.yml'
   push:
@@ -19,6 +22,9 @@ on:
       - 'assets/portraits/species/orc/male/**'
       - 'assets/portraits/species/dwarf/male/**'
       - 'tools/portrait-lab/**'
+      - 'assets/teams/banners/**'
+      - 'scripts/teams/banners/**'
+      - 'scripts/bb-portrait-portable.mjs'
       - '.github/workflows/human-equipment-lab-smoke.yml'
 jobs:
   equipment:
@@ -29,12 +35,21 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -r scripts/portraits/v2/requirements-contracts.txt numpy
+      - run: pip install -r scripts/portraits/v2/requirements-contracts.txt numpy==2.2.6 scipy==1.15.3
       - run: python -m unittest scripts.portraits.v2.tests.test_lab_equipment scripts.portraits.v2.tests.test_portrait_lab scripts.portraits.v2.tests.test_elf_equipment_lab scripts.portraits.v2.tests.test_orc_equipment_lab scripts.portraits.v2.tests.test_dwarf_equipment_lab -v
+      - name: Check H04 assets and banner adapter
+        run: |
+          python -m unittest scripts.portraits.v2.tests.test_lab_banners -v
+          if [ -f scripts/teams/banners/renderer.py ]; then
+            python scripts/teams/banners/test_banners.py
+          fi
       - name: Check unified interface JavaScript
         run: |
           python -c "from pathlib import Path; Path('/tmp/unified.js').write_text(Path('tools/portrait-lab/unified.html').read_text(encoding='utf-8').split('<script>')[1].split('</script>')[0])"
           node --check /tmp/unified.js
+          python -c "from pathlib import Path; Path('/tmp/banners.js').write_text(Path('tools/portrait-lab/banners.html').read_text(encoding='utf-8').split('<script>')[1].split('</script>')[0])"
+          node --check /tmp/banners.js
+          node --check scripts/bb-portrait-portable.mjs
       - name: Install browser for UI smoke
         run: |
           pip install playwright
@@ -153,6 +168,28 @@ jobs:
                       page.locator("#position").select_option(position)
                   assert response.value.ok
                   expect(page.locator("#save")).to_be_enabled(timeout=30000)
+              # H04 workspace uses the same server, but no species-dependent engine.
+              page.locator("#bannersTab").click()
+              expect(page.locator("#shape option")).to_have_count(8, timeout=60000)
+              expect(page.locator("#motif option")).to_have_count(10)
+              expect(page.locator("#emblem option")).to_have_count(99)
+              expect(page.locator("#save")).to_be_enabled(timeout=60000)
+              for selector, value in (("#shape", "B08"), ("#motif", "M09"), ("#emblem", "E049v"), ("#primary", "#343b51"), ("#secondary", "#383e50")):
+                  with page.expect_response(lambda r: "/api/banners/render?" in r.url, timeout=60000) as response:
+                      if selector in ("#primary", "#secondary"):
+                          page.locator(selector).fill(value)
+                      else:
+                          page.locator(selector).select_option(value)
+                  assert response.value.ok
+                  expect(page.locator("#save")).to_be_enabled(timeout=60000)
+              with page.expect_download(timeout=30000) as download:
+                  page.locator("#save").click()
+              from PIL import Image
+              with Image.open(download.value.path()) as banner:
+                  assert banner.mode == "RGBA" and banner.size == (1024, 1024)
+              page.locator("#portraits").click()
+              expect(page.locator("#species")).to_have_value("dwarf", timeout=60000)
+              expect(page.locator("#save")).to_be_enabled(timeout=60000)
               assert not errors, errors
               browser.close()
           PY

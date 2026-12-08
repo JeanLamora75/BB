@@ -9,14 +9,14 @@ import {stdin, stdout} from 'node:process';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const version = '3.12.10';
 const packages = [
-  ['Pillow','11.3.0'], ['numpy','2.2.6'], ['jsonschema','4.25.1'],
+  ['Pillow','11.3.0'], ['numpy','2.2.6'], ['scipy','1.15.3'], ['jsonschema','4.25.1'],
   ['attrs','25.3.0'], ['referencing','0.36.2'], ['rpds-py','0.27.1'],
   ['jsonschema-specifications','2025.4.1'], ['typing-extensions','4.14.1']
 ];
 const cache = join(root, '.bb-portrait-runtime');
-const runtime = join(cache, 'python-' + version + '-gfx-v2-20261206-amd64');
+const runtime = join(cache, 'python-' + version + '-gfx-v2-h04-amd64');
 const python = join(runtime, 'python.exe');
-const check = "import sys; from PIL import Image; import PIL; assert sys.version_info[:3] == (3,12,10); assert PIL.__version__ == '11.3.0'; Image.new('RGBA',(1,1)).resize((2,2),Image.Resampling.LANCZOS); import numpy, jsonschema; from importlib.metadata import version; assert numpy.__version__ == '2.2.6'; assert version('jsonschema') == '4.25.1'; jsonschema.Draft202012Validator({'type':'integer'}).validate(1)";
+const check = "import sys; from PIL import Image; import PIL; assert sys.version_info[:3] == (3,12,10); assert PIL.__version__ == '11.3.0'; Image.new('RGBA',(1,1)).resize((2,2),Image.Resampling.LANCZOS); import numpy, jsonschema, scipy; from scipy import ndimage; assert scipy.__version__ == '1.15.3'; assert ndimage.distance_transform_edt(numpy.array([0,1])).tolist() == [0.0,1.0]; from importlib.metadata import version; assert numpy.__version__ == '2.2.6'; assert version('jsonschema') == '4.25.1'; jsonschema.Draft202012Validator({'type':'integer'}).validate(1)";
 function run(exe,args,quiet=false,env=process.env) {
   const result=spawnSync(exe,args,{cwd:root,stdio:quiet?'ignore':'inherit',env,windowsHide:true});
   if(result.error) throw result.error;
