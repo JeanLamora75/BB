@@ -1,0 +1,193 @@
+{
+  "stage": "P04-D02",
+  "status": "candidate_pending_review",
+  "source": "BB-P04-peinture-candidat.png",
+  "source_sha256": "3a7caaea8a14c072d3067669aa889fef46b1545340f8d9a2f254b334f9294309",
+  "method": "Local alpha refinement; no RGB edits, same crops, no generative edits.",
+  "results": [
+    {
+      "id": "E049",
+      "label": "Triskell",
+      "source_bbox": [
+        34,
+        94,
+        333,
+        398
+      ],
+      "size": [
+        299,
+        304
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.4114,
+      "alpha_changed_pixels": 0,
+      "note": "Inchangé, vérifié octet par octet."
+    },
+    {
+      "id": "E050",
+      "label": "Hermine bretonne",
+      "source_bbox": [
+        408,
+        66,
+        609,
+        440
+      ],
+      "size": [
+        201,
+        374
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.2899,
+      "alpha_changed_pixels": 0,
+      "note": "Inchangé, vérifié octet par octet."
+    },
+    {
+      "id": "E051",
+      "label": "Fleur de lys",
+      "source_bbox": [
+        688,
+        62,
+        978,
+        442
+      ],
+      "size": [
+        290,
+        380
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.3281,
+      "alpha_changed_pixels": 11,
+      "note": "Affinage local des bords peints et du bandeau, espaces entre pétales conservés."
+    },
+    {
+      "id": "E052",
+      "label": "Lion marchant",
+      "source_bbox": [
+        1006,
+        126,
+        1322,
+        393
+      ],
+      "size": [
+        316,
+        267
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.6145,
+      "alpha_changed_pixels": 3379,
+      "note": "Resserrement chromatique des franges externes du contour noir."
+    },
+    {
+      "id": "E053",
+      "label": "Cheval cabré",
+      "source_bbox": [
+        1347,
+        66,
+        1644,
+        433
+      ],
+      "size": [
+        297,
+        367
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.36,
+      "alpha_changed_pixels": 3973,
+      "note": "Restauration de la patte arrière gauche, présente sur la source mais absente du masque D01."
+    },
+    {
+      "id": "E054",
+      "label": "Triple rayon de paix",
+      "source_bbox": [
+        31,
+        506,
+        337,
+        832
+      ],
+      "size": [
+        306,
+        326
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.333,
+      "alpha_changed_pixels": 0,
+      "note": "Inchangé, vérifié octet par octet."
+    },
+    {
+      "id": "E055",
+      "label": "Patte d’ours",
+      "source_bbox": [
+        350,
+        482,
+        663,
+        871
+      ],
+      "size": [
+        313,
+        389
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.3958,
+      "alpha_changed_pixels": 8867,
+      "note": "Suppression des franges beige du support, préservation des griffures rouges."
+    },
+    {
+      "id": "E056",
+      "label": "Tête d’ours hurlant",
+      "source_bbox": [
+        671,
+        531,
+        972,
+        852
+      ],
+      "size": [
+        301,
+        321
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.4777,
+      "alpha_changed_pixels": 1157,
+      "note": "Restauration de l’œil et des dents supérieures, espaces de la gueule conservés."
+    },
+    {
+      "id": "E057",
+      "label": "Crâne et cubitus",
+      "source_bbox": [
+        1005,
+        494,
+        1309,
+        850
+      ],
+      "size": [
+        304,
+        356
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.3522,
+      "alpha_changed_pixels": 341,
+      "note": "Récupération des traits internes des os, sans remplir les orbites ni les intervalles des doigts."
+    },
+    {
+      "id": "E058",
+      "label": "Rond calligraphique asiatique",
+      "source_bbox": [
+        1330,
+        487,
+        1656,
+        867
+      ],
+      "size": [
+        326,
+        380
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.3118,
+      "alpha_changed_pixels": 0,
+      "note": "Inchangé, vérifié octet par octet."
+    }
+  ],
+  "limitations": [
+    "Dark ink and original fabric are not fully separable at the lion outline; small residuals may remain.",
+    "Some negative spaces intentionally remain transparent."
+  ]
+}

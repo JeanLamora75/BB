@@ -1,0 +1,27 @@
+{
+  "id": "E062",
+  "label": "Saucisse en spirale",
+  "plate": 5,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e062",
+  "neutral_sha256": "47f81bd7928695795f25a56b31ade50b9107e9c619b66a1bd0a10b298e742991",
+  "mask_sha256": {
+    "primary": "b06ed1ff4cbdf823065ebbb246dd8ff838cc490c08294808147a92b4fec3e850",
+    "secondary": "f0ea3786ab54c7308c1ae315fd425df50320108da18967a9e8433b411cad7f39",
+    "protected": "206a03761f23fcc52f09b647561f968aa3b88a323ab1bf1a8e6183891a49f064"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02; séparation des pigments chauds",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.0937,
+    "secondary": 0.8881,
+    "protected": 0.0182
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

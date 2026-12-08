@@ -1,0 +1,34 @@
+{
+  "id": "E008",
+  "label": "Bouclier",
+  "plate": 1,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e008",
+  "neutral_sha256": "bc772b0a86ba61c4a2067d930937ef4b1ce8fa3cc5987b513d7332cf2e625e9d",
+  "mask_sha256": {
+    "primary": "6805177a354be59d25513347f9018f2934386d970abe416d9be6c9b29800a56a",
+    "secondary": "c4d48a6649173feef1c2f2cad36adfbed5885f7383bb953e25b2a8c395b0dc39",
+    "protected": "2a06938529a322a7508d6dae9105fadbbdf29939f4d7186a9eef906032bc2572"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.6051,
+    "secondary": 0.3196,
+    "protected": 0.0753
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true,
+  "assembly": {
+    "shape": "b02",
+    "motif": "m03",
+    "changed_pixels": 55870,
+    "alpha_exact": true,
+    "nontextile_exact": true
+  }
+}

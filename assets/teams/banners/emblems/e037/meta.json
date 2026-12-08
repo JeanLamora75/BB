@@ -1,0 +1,27 @@
+{
+  "id": "E037",
+  "label": "Griffon",
+  "plate": 3,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e037",
+  "neutral_sha256": "fac1677bfb6b48b3c734016aab0aba069385788c8fff612ccc358cc5e8edfac6",
+  "mask_sha256": {
+    "primary": "3f9d2ce585181b11599a3546639900ee9972d96928901dad4e865a0a4f5d0191",
+    "secondary": "6cd54fbc94ffa2d42b7d8b6cde8f44e58e56d1f2e30ad31314a793ad1857c754",
+    "protected": "cff92184e30e2ea69105b402f9b78ed9c481ce83d2c5da105b250a3a65a12ccd"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.7682,
+    "secondary": 0.0015,
+    "protected": 0.2302
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

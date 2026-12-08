@@ -1,0 +1,34 @@
+{
+  "id": "E018",
+  "label": "Couronne et lauriers",
+  "plate": 2,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "pilot_approved",
+  "path": "assets/teams/banners/emblems/e018",
+  "neutral_sha256": "9fcd3e566f3118a3d2dcd20a48b4723fff0285da8e75bd66d4eefeffb7c7445a",
+  "mask_sha256": {
+    "primary": "157be976d893cb5d60740ec9b2b48fc69503514714dc30c66d0a2a2dddab4b0f",
+    "secondary": "bf646bf87334288efd37e375e95577a086dd1fd69847ffd6548186d26fa974e5",
+    "protected": "f909436f892ce4c70bd660cef96044accee58c53a24db6cfde3ac64c98ed06da"
+  },
+  "rule": "R03-PILOT-02 validé, identique octet pour octet",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.3816,
+    "secondary": 0.5648,
+    "protected": 0.0536
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": true,
+  "preview_alpha_exact": true,
+  "assembly": {
+    "shape": "b02",
+    "motif": "m03",
+    "changed_pixels": 38445,
+    "alpha_exact": true,
+    "nontextile_exact": true
+  }
+}

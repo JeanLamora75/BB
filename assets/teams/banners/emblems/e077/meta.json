@@ -1,0 +1,27 @@
+{
+  "id": "E077",
+  "label": "Faucille",
+  "plate": 5,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e077",
+  "neutral_sha256": "9cfb56b68e956c945d8395080bb958985a44a3eef8b47808ed0d23fc9ca7e7ac",
+  "mask_sha256": {
+    "primary": "aa4eb7552ee051a91ce0c7851f0c2164df4f337da5a5f7cebdc0d500c93f3df3",
+    "secondary": "cb714ec17c323c6a86d1e057f575a0b555465818b44c5813ffc53ae235921e27",
+    "protected": "7233f1714bc6adf327cb25c34be7477b56d2ccf8c61277571c6fbc645e92ce0e"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02; séparation des pigments chauds",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.4485,
+    "secondary": 0.5262,
+    "protected": 0.0253
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

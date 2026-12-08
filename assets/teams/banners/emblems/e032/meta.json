@@ -1,0 +1,34 @@
+{
+  "id": "E032",
+  "label": "Griffes croisées",
+  "plate": 2,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e032",
+  "neutral_sha256": "063434594ff78cab9d8491b3f3598bd850a76fd70c46e944ebf5258f8685966f",
+  "mask_sha256": {
+    "primary": "4049bdf06c21c1bee8434de0530e61c780032b3d4a77953e8bdf9bed4257a0ad",
+    "secondary": "78476a3a7f60279e8bc336618d27b7876aa84b13b3a4273bd8776ecae48ee7f2",
+    "protected": "3b9e50569785a7a9336d27b373b22b94a29a57ac50b23ac92989dbbad1f36521"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.5076,
+    "secondary": 0.4914,
+    "protected": 0.0009
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true,
+  "assembly": {
+    "shape": "b01",
+    "motif": "m01",
+    "changed_pixels": 46672,
+    "alpha_exact": true,
+    "nontextile_exact": true
+  }
+}

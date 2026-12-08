@@ -1,0 +1,34 @@
+{
+  "id": "E013",
+  "label": "Œil furieux",
+  "plate": 1,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e013",
+  "neutral_sha256": "e24ced2dc21f843b1f4a57224d7d16993c7152e92718cbeb205831a4d645c7cf",
+  "mask_sha256": {
+    "primary": "a354660e858d05cb36a1611d36965eb4b4471b1dc9f9adf980213f69c517dc10",
+    "secondary": "530c78bcebcdf725bac3095d22b4ddd180007fda2099b712c99e98d6b2bab8eb",
+    "protected": "1425923b791203ed1ef58106056c29eef16795d87630bb5419c09fcc60bab9db"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.4667,
+    "secondary": 0.2572,
+    "protected": 0.2761
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true,
+  "assembly": {
+    "shape": "b01",
+    "motif": "m01",
+    "changed_pixels": 35345,
+    "alpha_exact": true,
+    "nontextile_exact": true
+  }
+}

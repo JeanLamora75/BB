@@ -1,0 +1,306 @@
+{
+  "source": "bannière_médiévale_aux_seize_emblèmes.png",
+  "sha256": "607608d75981ce380b191d1e141b8c431ea4c05230ecb176c0d6bb63405707fe",
+  "status": "candidate_pending_review",
+  "method": "localized alpha edits only; no RGB edits, no generation",
+  "source_choice": "first painted P03 version retains double-headed eagle, chaos star and original stadium better than later variants",
+  "results": [
+    {
+      "id": "E033",
+      "label": "Crâne orc",
+      "source_bbox": [
+        64,
+        11,
+        374,
+        268
+      ],
+      "size": [
+        310,
+        257
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.4002,
+      "changed_alpha_pixels": 7017,
+      "correction": "Retrait du fond rouge entre les pointes et autour du casque."
+    },
+    {
+      "id": "E034",
+      "label": "Barbe naine",
+      "source_bbox": [
+        398,
+        23,
+        721,
+        276
+      ],
+      "size": [
+        323,
+        253
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.5455,
+      "changed_alpha_pixels": 0,
+      "correction": "inchangé"
+    },
+    {
+      "id": "E035",
+      "label": "Arbre elfique",
+      "source_bbox": [
+        749,
+        11,
+        1066,
+        275
+      ],
+      "size": [
+        317,
+        264
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.3153,
+      "changed_alpha_pixels": 0,
+      "correction": "inchangé"
+    },
+    {
+      "id": "E036",
+      "label": "Aigle impérial",
+      "source_bbox": [
+        1083,
+        37,
+        1428,
+        266
+      ],
+      "size": [
+        345,
+        229
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.4055,
+      "changed_alpha_pixels": 0,
+      "correction": "inchangé"
+    },
+    {
+      "id": "E037",
+      "label": "Griffon",
+      "source_bbox": [
+        52,
+        280,
+        363,
+        518
+      ],
+      "size": [
+        311,
+        238
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.543,
+      "changed_alpha_pixels": 0,
+      "correction": "inchangé"
+    },
+    {
+      "id": "E038",
+      "label": "Étoile du Chaos",
+      "source_bbox": [
+        397,
+        273,
+        721,
+        523
+      ],
+      "size": [
+        324,
+        250
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.4419,
+      "changed_alpha_pixels": 0,
+      "correction": "inchangé"
+    },
+    {
+      "id": "E039",
+      "label": "Rat",
+      "source_bbox": [
+        737,
+        285,
+        1066,
+        504
+      ],
+      "size": [
+        329,
+        219
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.4267,
+      "changed_alpha_pixels": 6815,
+      "correction": "Affinage du halo rouge et restauration de l’œil peint."
+    },
+    {
+      "id": "E040",
+      "label": "Serpent",
+      "source_bbox": [
+        1093,
+        284,
+        1395,
+        522
+      ],
+      "size": [
+        302,
+        238
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.4834,
+      "changed_alpha_pixels": 5663,
+      "correction": "Raccord des bandes sombres du corps et des écailles."
+    },
+    {
+      "id": "E041",
+      "label": "Sanglier",
+      "source_bbox": [
+        30,
+        524,
+        385,
+        769
+      ],
+      "size": [
+        355,
+        245
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.6179,
+      "changed_alpha_pixels": 0,
+      "correction": "inchangé"
+    },
+    {
+      "id": "E042",
+      "label": "Tentacules",
+      "source_bbox": [
+        398,
+        528,
+        708,
+        768
+      ],
+      "size": [
+        310,
+        240
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.4334,
+      "changed_alpha_pixels": 0,
+      "correction": "inchangé"
+    },
+    {
+      "id": "E043",
+      "label": "Champignon",
+      "source_bbox": [
+        758,
+        527,
+        1040,
+        769
+      ],
+      "size": [
+        282,
+        242
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.5784,
+      "changed_alpha_pixels": 0,
+      "correction": "inchangé"
+    },
+    {
+      "id": "E044",
+      "label": "Enclume",
+      "source_bbox": [
+        1083,
+        523,
+        1414,
+        770
+      ],
+      "size": [
+        331,
+        247
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.4938,
+      "changed_alpha_pixels": 751,
+      "correction": "Suppression des petits résidus isolés de toile."
+    },
+    {
+      "id": "E045",
+      "label": "Chope",
+      "source_bbox": [
+        91,
+        776,
+        340,
+        1039
+      ],
+      "size": [
+        249,
+        263
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.7606,
+      "changed_alpha_pixels": 0,
+      "correction": "inchangé"
+    },
+    {
+      "id": "E046",
+      "label": "Balance",
+      "source_bbox": [
+        393,
+        777,
+        711,
+        1054
+      ],
+      "size": [
+        318,
+        277
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.5279,
+      "changed_alpha_pixels": 0,
+      "correction": "inchangé"
+    },
+    {
+      "id": "E047",
+      "label": "Bourse",
+      "source_bbox": [
+        749,
+        782,
+        1027,
+        1038
+      ],
+      "size": [
+        278,
+        256
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.6187,
+      "changed_alpha_pixels": 0,
+      "correction": "inchangé"
+    },
+    {
+      "id": "E048",
+      "label": "Stade",
+      "source_bbox": [
+        1081,
+        791,
+        1425,
+        1032
+      ],
+      "size": [
+        344,
+        241
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.5461,
+      "changed_alpha_pixels": 327,
+      "correction": "Nettoyage périphérique et restauration locale des pigments sombres des tribunes."
+    }
+  ],
+  "stage": "D02",
+  "corrected": [
+    33,
+    39,
+    40,
+    44,
+    48
+  ],
+  "unchanged": 11
+}

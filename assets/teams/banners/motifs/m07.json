@@ -1,0 +1,14 @@
+{
+  "id": "M07",
+  "label": "Croix / croix élargie",
+  "kind": "cross",
+  "revision": 3,
+  "parameters": {
+    "width": 0.28,
+    "height": 0.2
+  },
+  "status": "candidate",
+  "coordinate_space": "normalized_textile",
+  "color_b": "secondary",
+  "render_pass": "C02"
+}

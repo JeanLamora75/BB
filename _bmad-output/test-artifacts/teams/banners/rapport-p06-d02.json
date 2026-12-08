@@ -1,0 +1,472 @@
+{
+  "source": "a_detailed_flat_painted_heraldic_patchwork_image.png",
+  "sha256": "76fc14beec37c1b7cfc4bdc24ff8e05258fc149fc759a4c1b9c862a7566054ce",
+  "status": "candidate_pending_art_review",
+  "method": "local alpha-mask refinement on D01, all source RGB unchanged",
+  "source_limitations": [
+    "P06 painted sheet, not original concept board",
+    "E083 is a horned skull, as drawn in the source",
+    "variants of ten P04 emblems stored separately, no overwrite",
+    "E087/E088 provisional until catalogue consolidation"
+  ],
+  "results": [
+    {
+      "id": "E079",
+      "printed_number": 69,
+      "label": "Aigle bicéphale",
+      "variant_of": null,
+      "provisional_id": false,
+      "source_bbox": [
+        32,
+        9,
+        314,
+        262
+      ],
+      "size": [
+        282,
+        253
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.4171,
+      "path": "assets/teams/banners/emblems/e079"
+    },
+    {
+      "id": "E080",
+      "printed_number": 70,
+      "label": "Tête de sanglier",
+      "variant_of": null,
+      "provisional_id": false,
+      "source_bbox": [
+        341,
+        22,
+        619,
+        249
+      ],
+      "size": [
+        278,
+        227
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.5151,
+      "path": "assets/teams/banners/emblems/e080"
+    },
+    {
+      "id": "E081",
+      "printed_number": 71,
+      "label": "Corbeau",
+      "variant_of": null,
+      "provisional_id": false,
+      "source_bbox": [
+        638,
+        9,
+        902,
+        253
+      ],
+      "size": [
+        264,
+        244
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.4376,
+      "path": "assets/teams/banners/emblems/e081"
+    },
+    {
+      "id": "E082",
+      "printed_number": 72,
+      "label": "Bélier",
+      "variant_of": null,
+      "provisional_id": false,
+      "source_bbox": [
+        926,
+        26,
+        1205,
+        248
+      ],
+      "size": [
+        279,
+        222
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.4995,
+      "path": "assets/teams/banners/emblems/e082"
+    },
+    {
+      "id": "E083",
+      "printed_number": 73,
+      "label": "Corne de taureau",
+      "variant_of": null,
+      "provisional_id": false,
+      "source_bbox": [
+        1232,
+        7,
+        1515,
+        257
+      ],
+      "size": [
+        283,
+        250
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.5105,
+      "path": "assets/teams/banners/emblems/e083"
+    },
+    {
+      "id": "E084",
+      "printed_number": 74,
+      "label": "Loup hurlant",
+      "variant_of": null,
+      "provisional_id": false,
+      "source_bbox": [
+        23,
+        268,
+        290,
+        511
+      ],
+      "size": [
+        267,
+        243
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.6038,
+      "path": "assets/teams/banners/emblems/e084"
+    },
+    {
+      "id": "E085",
+      "printed_number": 75,
+      "label": "Serre d’aigle",
+      "variant_of": null,
+      "provisional_id": false,
+      "source_bbox": [
+        352,
+        266,
+        607,
+        498
+      ],
+      "size": [
+        255,
+        232
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.4619,
+      "path": "assets/teams/banners/emblems/e085"
+    },
+    {
+      "id": "E086",
+      "printed_number": 76,
+      "label": "Scorpion",
+      "variant_of": null,
+      "provisional_id": false,
+      "source_bbox": [
+        636,
+        269,
+        906,
+        501
+      ],
+      "size": [
+        270,
+        232
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.3639,
+      "path": "assets/teams/banners/emblems/e086"
+    },
+    {
+      "id": "E055",
+      "printed_number": 77,
+      "label": "Patte d’ours",
+      "variant_of": "E055",
+      "provisional_id": false,
+      "source_bbox": [
+        975,
+        269,
+        1173,
+        504
+      ],
+      "size": [
+        198,
+        235
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.4137,
+      "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e055"
+    },
+    {
+      "id": "E056",
+      "printed_number": 78,
+      "label": "Ours hurlant",
+      "variant_of": "E056",
+      "provisional_id": false,
+      "source_bbox": [
+        1248,
+        281,
+        1507,
+        508
+      ],
+      "size": [
+        259,
+        227
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.6488,
+      "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e056"
+    },
+    {
+      "id": "E049",
+      "printed_number": 79,
+      "label": "Triskell",
+      "variant_of": "E049",
+      "provisional_id": false,
+      "source_bbox": [
+        45,
+        520,
+        282,
+        726
+      ],
+      "size": [
+        237,
+        206
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.3993,
+      "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e049"
+    },
+    {
+      "id": "E050",
+      "printed_number": 80,
+      "label": "Hermine",
+      "variant_of": "E050",
+      "provisional_id": false,
+      "source_bbox": [
+        338,
+        512,
+        598,
+        743
+      ],
+      "size": [
+        260,
+        231
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.2334,
+      "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e050"
+    },
+    {
+      "id": "E051",
+      "printed_number": 81,
+      "label": "Fleur de lys",
+      "variant_of": "E051",
+      "provisional_id": false,
+      "source_bbox": [
+        663,
+        516,
+        873,
+        740
+      ],
+      "size": [
+        210,
+        224
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.3516,
+      "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e051"
+    },
+    {
+      "id": "E052",
+      "printed_number": 82,
+      "label": "Lion marchant",
+      "variant_of": "E052",
+      "provisional_id": false,
+      "source_bbox": [
+        924,
+        535,
+        1218,
+        723
+      ],
+      "size": [
+        294,
+        188
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.5999,
+      "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e052"
+    },
+    {
+      "id": "E053",
+      "printed_number": 83,
+      "label": "Cheval cabré",
+      "variant_of": "E053",
+      "provisional_id": false,
+      "source_bbox": [
+        1269,
+        510,
+        1513,
+        741
+      ],
+      "size": [
+        244,
+        231
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.3789,
+      "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e053"
+    },
+    {
+      "id": "E054",
+      "printed_number": 84,
+      "label": "Triple rayon de paix",
+      "variant_of": "E054",
+      "provisional_id": false,
+      "source_bbox": [
+        47,
+        751,
+        285,
+        996
+      ],
+      "size": [
+        238,
+        245
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.3205,
+      "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e054"
+    },
+    {
+      "id": "E058",
+      "printed_number": 85,
+      "label": "Symbole oriental",
+      "variant_of": "E058",
+      "provisional_id": false,
+      "source_bbox": [
+        333,
+        750,
+        598,
+        1010
+      ],
+      "size": [
+        265,
+        260
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.4122,
+      "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e058"
+    },
+    {
+      "id": "E057",
+      "printed_number": 86,
+      "label": "Crâne et cubitus",
+      "variant_of": "E057",
+      "provisional_id": false,
+      "source_bbox": [
+        648,
+        758,
+        875,
+        996
+      ],
+      "size": [
+        227,
+        238
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.4382,
+      "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e057"
+    },
+    {
+      "id": "E087",
+      "printed_number": 87,
+      "label": "Dé à six faces",
+      "variant_of": null,
+      "provisional_id": true,
+      "source_bbox": [
+        963,
+        762,
+        1166,
+        992
+      ],
+      "size": [
+        203,
+        230
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.6945,
+      "path": "assets/teams/banners/emblems/e087"
+    },
+    {
+      "id": "E088",
+      "printed_number": 88,
+      "label": "Faucon stylisé",
+      "variant_of": null,
+      "provisional_id": true,
+      "source_bbox": [
+        1238,
+        764,
+        1514,
+        1000
+      ],
+      "size": [
+        276,
+        236
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.5511,
+      "path": "assets/teams/banners/emblems/e088"
+    }
+  ],
+  "stage": "D02",
+  "changes": [
+    {
+      "id": "E081",
+      "variant_of": null,
+      "correction": "Récupération des griffures peintes sous le bec et nettoyage des extrémités des plumes.",
+      "alpha_pixels_changed": 2899,
+      "alpha_pixels_added": 1350,
+      "alpha_pixels_removed": 329
+    },
+    {
+      "id": "E084",
+      "variant_of": null,
+      "correction": "Nettoyage des résidus clairs de la couture inférieure, sans reconstituer les pointes tronquées de la source.",
+      "alpha_pixels_changed": 127,
+      "alpha_pixels_added": 0,
+      "alpha_pixels_removed": 28
+    },
+    {
+      "id": "E085",
+      "variant_of": null,
+      "correction": "Suppression de la frange rouge autour des griffures ocre, maintien du contour sombre de la serre.",
+      "alpha_pixels_changed": 124,
+      "alpha_pixels_added": 0,
+      "alpha_pixels_removed": 61
+    },
+    {
+      "id": "E086",
+      "variant_of": null,
+      "correction": "Récupération locale des jonctions de la queue et des pattes.",
+      "alpha_pixels_changed": 1201,
+      "alpha_pixels_added": 380,
+      "alpha_pixels_removed": 0
+    },
+    {
+      "id": "E058",
+      "variant_of": "E058",
+      "correction": "Nettoyage des résidus beiges sur le cercle et les traits du caractère.",
+      "alpha_pixels_changed": 3536,
+      "alpha_pixels_added": 0,
+      "alpha_pixels_removed": 782
+    },
+    {
+      "id": "E088",
+      "variant_of": null,
+      "correction": "Réduction de la frange rouge externe, conservation des marques internes et de la silhouette.",
+      "alpha_pixels_changed": 4271,
+      "alpha_pixels_added": 0,
+      "alpha_pixels_removed": 2257
+    }
+  ],
+  "unchanged_count": 14,
+  "source_count": 20,
+  "notes": [
+    "Original painted reference includes truncated lower wolf tufts and upper talon; no reconstruction.",
+    "Some dark blue at scorpion joints and red contour at falcon remain because of source paint ambiguity.",
+    "E058v and other variants remain in proof/variants/p06; E087/E088 provisional."
+  ]
+}

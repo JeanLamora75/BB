@@ -1,0 +1,27 @@
+{
+  "id": "E051",
+  "label": "Fleur de lys",
+  "plate": 4,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e051",
+  "neutral_sha256": "6dbc2bee453428c868cabc37f4e1768741bb694d5c05ee0650fc95e7a2fd1564",
+  "mask_sha256": {
+    "primary": "d95763a0e31a06684197aba07d3e3305ee16ee6aa5bc4fae09f390815fdc928e",
+    "secondary": "828eba3b5422d05465c319bc2e9c6e24a33cffc97df6f3f915dfb1aad899b32e",
+    "protected": "786aeb549000af0ba2faa45b3e20155cf29837b8a9c1bb01053da92d4cacf019"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02; motif monochrome conservé",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.9969,
+    "secondary": 0.0,
+    "protected": 0.0031
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

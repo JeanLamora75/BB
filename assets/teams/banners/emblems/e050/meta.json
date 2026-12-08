@@ -1,0 +1,27 @@
+{
+  "id": "E050",
+  "label": "Hermine bretonne",
+  "plate": 4,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e050",
+  "neutral_sha256": "ac84bc0a8b050e3e1a1028d4e4162b0ddcfbd15ef0e67e39b8e26c5a51b77239",
+  "mask_sha256": {
+    "primary": "9d7a634435ee8c865daf0bb8d17163f2c1a644b169302003264fb2ed3fc5b95a",
+    "secondary": "dc6452689f867ef395ae26918cc4b7f2d69563ef5e371f93f2b4a596b957be09",
+    "protected": "fbb3d9f22a7ff36711d60fccc1feab8e9e46d00d8164b79bb1755c720e0294d6"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02; motif monochrome conservé",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.9916,
+    "secondary": 0.0,
+    "protected": 0.0084
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

@@ -1,0 +1,27 @@
+{
+  "id": "E054V",
+  "label": "Triple rayon de paix",
+  "plate": 6,
+  "variant_of": "E054",
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e054",
+  "neutral_sha256": "d15401cf9392485859e01aac31403023fdc2ef9e2e25fbe19d7caff448827684",
+  "mask_sha256": {
+    "primary": "0d90e6f7d735ae2eaaecb194e6bdde77a9e1dfbb425c1588e7c1b44223c36e47",
+    "secondary": "9b6d53a2050448766ff1d1ed1b897c1f5ec2f29731dbc9e649e1e69d51fa6b0b",
+    "protected": "9b6d53a2050448766ff1d1ed1b897c1f5ec2f29731dbc9e649e1e69d51fa6b0b"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02; motif monochrome conservé",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 1.0,
+    "secondary": 0.0,
+    "protected": 0.0
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

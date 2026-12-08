@@ -1,0 +1,34 @@
+{
+  "id": "E006",
+  "label": "Poing",
+  "plate": 1,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e006",
+  "neutral_sha256": "e51ba0d62717fc5cff54aff27a44c5b0fca765e17c75144719efb0c763bd6278",
+  "mask_sha256": {
+    "primary": "36cca2b0c8fc7ff94c86c091059886ace33efbc3b14d2b23bc29cdf4916f129f",
+    "secondary": "acdc1ef26fcd8c2c0c73706aba19560c75d34e7b7b6128b925d13c1a70708d5c",
+    "protected": "a3f194ebefe1e63101e970a60e07161f9a33a888f8104623eccbc211a5451390"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.4004,
+    "secondary": 0.329,
+    "protected": 0.2706
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true,
+  "assembly": {
+    "shape": "b04",
+    "motif": "m09",
+    "changed_pixels": 47419,
+    "alpha_exact": true,
+    "nontextile_exact": true
+  }
+}

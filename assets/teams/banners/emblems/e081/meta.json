@@ -1,0 +1,27 @@
+{
+  "id": "E081",
+  "label": "Corbeau",
+  "plate": 6,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e081",
+  "neutral_sha256": "a208572a349f07a967f98514aa69b4c6c5a5df78477425553d6a57b56c942611",
+  "mask_sha256": {
+    "primary": "da993c3efb1d149a27ceb9e092cfdf6fbc9035f22d2934931df106da58e48a79",
+    "secondary": "d749444c7665cb91f7311dbc9497f1ec939989d407e0a0089952a9e5094af617",
+    "protected": "e175f14d2460e4101d5d34d72e8dfea995e90c173f1ffffbb00c4819bfbdcc9c"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02; pigment principal sombre recolorable",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.8521,
+    "secondary": 0.1478,
+    "protected": 0.0002
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

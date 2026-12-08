@@ -1,0 +1,27 @@
+{
+  "id": "E080",
+  "label": "Tête de sanglier",
+  "plate": 6,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e080",
+  "neutral_sha256": "87404e7400e8360b2f3003d85832bedc59dbed942dc61a8c4ad3396e5d54fc62",
+  "mask_sha256": {
+    "primary": "a4c1a00bf45f9e661c0415c4692ea5e1196475461b65bd3c47d07365c7d249b4",
+    "secondary": "23ee276e054fffdc8c03efc6cfb05eab885a51b6125926f87f2ae54a3332e600",
+    "protected": "7d3175f0912862d5d09666afa85a361780d32bc3070099fecff0596771829009"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.8334,
+    "secondary": 0.0029,
+    "protected": 0.1637
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

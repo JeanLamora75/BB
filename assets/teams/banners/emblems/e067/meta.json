@@ -1,0 +1,27 @@
+{
+  "id": "E067",
+  "label": "Baril radioactif",
+  "plate": 5,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e067",
+  "neutral_sha256": "ddedbe1269f4501095291fe6cde0953c7efe2194321bcae03ab4578ec44c8375",
+  "mask_sha256": {
+    "primary": "403ac3029c0b7dfb6956a09fb02ad52c07ae2d765b859c3e1f073b30d7d0d0e1",
+    "secondary": "73477090611a5e49575c7f9a42c34489fc22eaf613460eb9b5a0613706911923",
+    "protected": "b41662b5445fd4a7ed0da747dd28b065bd39dca01a2c0f3e8b4f60130c3d0f47"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02; détails foncés recolorables",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.6451,
+    "secondary": 0.1713,
+    "protected": 0.1836
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

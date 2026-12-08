@@ -1,0 +1,27 @@
+{
+  "id": "E047",
+  "label": "Bourse",
+  "plate": 3,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e047",
+  "neutral_sha256": "4bc5068e3788895a3734c5885d246f07b8667fab0e0d473fc8f2211e05bebc17",
+  "mask_sha256": {
+    "primary": "ea3ad0f58bec3d6c8ade5c43dec1a1dfd578ec621127e2b50e6c88fae1df7744",
+    "secondary": "cc08bcc59f2f8fc67ec8e8c0e0ea60e3c35bdf71ade1bd4cecb5cc4c9dcfe47b",
+    "protected": "d0713cfec50fcc9427f184c370e518d7c2bee9c5221b65d18167dc8c1dccf223"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.7022,
+    "secondary": 0.0468,
+    "protected": 0.251
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

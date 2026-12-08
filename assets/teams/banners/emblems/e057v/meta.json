@@ -1,0 +1,27 @@
+{
+  "id": "E057V",
+  "label": "Crâne et cubitus",
+  "plate": 6,
+  "variant_of": "E057",
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e057",
+  "neutral_sha256": "b80ea1c8e2d0b990b62c5e284e97bf1a478144b7f420d7e55f54df2ccc228f51",
+  "mask_sha256": {
+    "primary": "5652a95cf3c9c9eeddb868fc6751aff038f59471b6e731fd965323bed01e90a4",
+    "secondary": "d6334db189e67710db46213ea605794f7f1838bbcda8fc259c0c98b627e14e56",
+    "protected": "023a2a59e20f041d39ecbfc011ab4d91513ea64f83a67a7cbb17c392411db837"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02; composants détachés en accent",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.499,
+    "secondary": 0.4159,
+    "protected": 0.0852
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

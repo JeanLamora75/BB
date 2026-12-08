@@ -1,0 +1,27 @@
+{
+  "id": "E075",
+  "label": "Croissant et étoile",
+  "plate": 5,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e075",
+  "neutral_sha256": "c0282e57716aefcd9dd8c5c6a64f73cf06e392b7432f5f268b621dc2374d3d76",
+  "mask_sha256": {
+    "primary": "b1a4918c77f1fda6e50f2a5b87d525063738f3261ce22eebf43e48ec07dbb4b1",
+    "secondary": "fa62631d87176a0b73062347691a4fba4284592d5b9809ab522531c986304f1a",
+    "protected": "cbb768701edea8643b47831893fdfbf890679e6e21011d84c9d667a3303a971b"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02; motif monochrome conservé",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.9948,
+    "secondary": 0.0,
+    "protected": 0.0052
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

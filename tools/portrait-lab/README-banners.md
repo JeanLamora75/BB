@@ -1,0 +1,26 @@
+# Portrait Lab — Bannières H04
+
+Intégration exploratoire sur spike/team-banners. La page /banners est accessible depuis l'espace Portraits ; le bouton de retour conserve l'espèce précédente. Le moteur de portraits et ses routes restent inchangés hors ajout de la délégation bannière.
+
+## Installation
+1. Récupérer la branche spike/team-banners.
+2. Extraire BB-bannieres-livraison-complete-H04.zip à la racine du dépôt. Le catalogue V6, les 8 formes, les 10 motifs, les 98 dessins et le moteur H04 sont contenus dans cette livraison. Ne pas remplacer le code du Lab par les archives intermédiaires.
+3. Relancer le Lab existant : python -m scripts.portraits.v2.portrait_lab --open.
+4. Ouvrir Bannières puis, si nécessaire, Actualiser le catalogue.
+
+Avant l'installation, la page s'ouvre et explique les ressources manquantes ; aucun rendu fictif n'est présenté. La publication sur main est distincte.
+
+## Contrat local
+- GET /banners : interface indépendante, sections pliables.
+- GET /api/banners/catalogue : métadonnées et état ready, sans accès réseau externe.
+- GET /api/banners/emblem?id=E001 : miniature neutre transparente, 128 px maximum.
+- GET /api/banners/render?shape=B01&motif=M01&primary=%23812d29&secondary=%23c6aa75&emblem=E001 : PNG RGBA 1024 × 1024. Emblème facultatif (vide = aucun). Les variantes conservent leurs identifiants V6 (ex. E049v).
+- Le moteur H04 est importé à la demande ; seuls les fichiers du dépôt local sont utilisés.
+
+La galerie filtre par famille et recherche, la génération au hasard conserve les couleurs d'équipe, et l'export utilise le dernier rendu réussi. Le rendu automatique est temporisé et les réponses obsolètes ignorées.
+
+## Contrôles
+Commande de smoke test : python -m unittest scripts.portraits.v2.tests.test_lab_banners -v.
+Les tests sans livraison restent exécutables ; les essais graphiques V6 sont ignorés si les assets manquent.
+
+Contrôles réalisés le 8 décembre 2026 : syntaxe JavaScript des deux pages et du nouveau bouton vérifiée ; adaptateur Python reproduit localement avec blob Git c21d2e31fc27bba831ac5874816eb01e547df21d vérifié. Sur la livraison H04 locale : 8 formes, 10 motifs, 98 dessins (10 variantes), 3 miniatures RGBA, 3 rendus PNG RGBA 1024 × 1024 (B01/M01/E001, B08/M09/E049v, B04/M07 sans emblème), 4 cas d'absence/V5, 4 paramètres invalides et route inconnue contrôlés. Les appels ont été testés sur l'adaptateur, pas à travers le serveur complet Portrait Lab. Tests navigateur, non-régression des quatre espèces et déploiement sur le poste du porteur restent à réaliser après installation ; pas de certification BB-GFX nominale.

@@ -1,0 +1,27 @@
+{
+  "id": "E044",
+  "label": "Enclume",
+  "plate": 3,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e044",
+  "neutral_sha256": "2afc9e527ad412f008304d68c6b4edb250fbfbc133860ee43d256130e315b0b8",
+  "mask_sha256": {
+    "primary": "7346b68c51278086805955e55bc6841f5d7a44ba113f5710af267c9f94a62c2f",
+    "secondary": "5203041fa69fd6a00ca2c3ce96febffe64ea32346fb2e166c81485087cae2bde",
+    "protected": "572bd33db40f3b9b17a968abed0991f3cf697620097b3a8e42c525771341e807"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.47,
+    "secondary": 0.174,
+    "protected": 0.356
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

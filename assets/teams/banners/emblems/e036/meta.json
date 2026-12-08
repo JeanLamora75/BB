@@ -1,0 +1,27 @@
+{
+  "id": "E036",
+  "label": "Aigle impérial",
+  "plate": 3,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e036",
+  "neutral_sha256": "10825f2b05105abb5ab982f2b3908e306430cf4a04de90bc2ea9a0eb3f3b65c8",
+  "mask_sha256": {
+    "primary": "676cba27cb00150e12032f72c0c5e686e5b3cd96be848fe2bf3e0da0e05e9944",
+    "secondary": "d1759c51d876f7305e2c673842740997a947634751c8ed5c03426ccea4419272",
+    "protected": "c316a8ad943571549d87c1665a641712fb7ac5dee0bc8eb221f1db5c50f88ae1"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.9468,
+    "secondary": 0.0021,
+    "protected": 0.0511
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

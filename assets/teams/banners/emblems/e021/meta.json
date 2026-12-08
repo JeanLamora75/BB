@@ -1,0 +1,34 @@
+{
+  "id": "E021",
+  "label": "Marteau de guerre",
+  "plate": 2,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e021",
+  "neutral_sha256": "12b4146411f4ccbe734bccb5478725719f19f39b008ed178f08aa4bdcd9af911",
+  "mask_sha256": {
+    "primary": "4070a0b3ab9c2a261e9b4bd5596ebc05b684646b831cae6cf8e813e727728f20",
+    "secondary": "98f67ffd69289e60c830e5b11bb95af73b9f1ba7f6a2595d11867a3a17d1ceef",
+    "protected": "3e2b48610093f57b22d2c407a681c6a4d8f697cf4953311ac1434a97b3623663"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.7712,
+    "secondary": 0.0149,
+    "protected": 0.2139
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true,
+  "assembly": {
+    "shape": "b02",
+    "motif": "m03",
+    "changed_pixels": 42747,
+    "alpha_exact": true,
+    "nontextile_exact": true
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "E082",
+  "label": "Bélier",
+  "plate": 6,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e082",
+  "neutral_sha256": "c02d010e7c3b19a8ee9785e4ca1cdf79241b0a0e878de90abd99087980117419",
+  "mask_sha256": {
+    "primary": "b4fbc897eaf25874daad8ee7fd75f99f7a3f7be656b0b1823df2086021af5645",
+    "secondary": "1ae3b82bdeeb46980d4fb73714fb0d5fe51a2bf1c15405e1ad35d771579ed33c",
+    "protected": "b6d5c38aa3991fdde80cedff96de7d003260341e9adecc08b12602e3bdea81e0"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.8015,
+    "secondary": 0.007,
+    "protected": 0.1916
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

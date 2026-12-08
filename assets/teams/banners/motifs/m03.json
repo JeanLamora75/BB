@@ -1,0 +1,13 @@
+{
+  "id": "M03",
+  "label": "Bande verticale",
+  "kind": "vertical",
+  "revision": 2,
+  "parameters": {
+    "split": 0.5
+  },
+  "status": "candidate",
+  "coordinate_space": "normalized_textile",
+  "color_b": "secondary",
+  "render_pass": "C02"
+}

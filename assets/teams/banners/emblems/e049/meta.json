@@ -1,0 +1,34 @@
+{
+  "id": "E049",
+  "label": "Triskell",
+  "plate": 4,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e049",
+  "neutral_sha256": "889b59c5e1da22604de1f6002ebea4880e49624617a5de3a3df86c487aedbb3c",
+  "mask_sha256": {
+    "primary": "f31b8f612c4458d995ecdab4a4b61d3da44d832fbc9d2c79e02aa39f8dfeb006",
+    "secondary": "6b7d1591acee0e4976f3bad10e49727e2dec9d7d6a9225aebd81bdbdbebaece8",
+    "protected": "827a9f05f0ab8a1076bcae4275f231248a2f34332605b51dbc2c4858d58e8f27"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02; motif monochrome conservé",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.9999,
+    "secondary": 0.0,
+    "protected": 0.0001
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true,
+  "assembly": {
+    "shape": "b01",
+    "motif": "m01",
+    "changed_pixels": 57437,
+    "alpha_exact": true,
+    "nontextile_exact": true
+  }
+}

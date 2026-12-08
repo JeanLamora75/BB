@@ -1,0 +1,34 @@
+{
+  "id": "E054",
+  "label": "Triple rayon de paix",
+  "plate": 4,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e054",
+  "neutral_sha256": "6933076b550a31d146abfa220962ba713955ddd44c9238367b13266c8216ffc5",
+  "mask_sha256": {
+    "primary": "85ef696b4f90df77aa632565223532d2962808802c46f88703172232f8a7a753",
+    "secondary": "4189420f0c2824e31655abf6385efa6eec9410dca9c2c3d9a611cb5afc4c1c03",
+    "protected": "20b1d8e76d77dc422dc1ecf7968f1e1e8231a374989c08d0e03b0310da11b28a"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02; motif monochrome conservé",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.9831,
+    "secondary": 0.0,
+    "protected": 0.0169
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true,
+  "assembly": {
+    "shape": "b02",
+    "motif": "m03",
+    "changed_pixels": 42732,
+    "alpha_exact": true,
+    "nontextile_exact": true
+  }
+}

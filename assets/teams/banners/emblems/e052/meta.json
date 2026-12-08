@@ -1,0 +1,27 @@
+{
+  "id": "E052",
+  "label": "Lion marchant",
+  "plate": 4,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e052",
+  "neutral_sha256": "608914ec2199292cd403ab86d7ac3975d8f404da41b49c8350e67e7266645e3b",
+  "mask_sha256": {
+    "primary": "a5d27bdc39f6ad5b49114d5471f7c6d6b8543fbae127eab71b4aa4aaf3e15a5a",
+    "secondary": "3610f821aca1fc6ee20568f102cba981938da6af82afbc5f0760db4bcfc0c11b",
+    "protected": "ca01d02d48f4935053c6395fb169fc1ac893b3d244358105bcf3a6777ea19e88"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.7012,
+    "secondary": 0.0,
+    "protected": 0.2988
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

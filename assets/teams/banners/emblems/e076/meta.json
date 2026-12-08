@@ -1,0 +1,27 @@
+{
+  "id": "E076",
+  "label": "Dé à tête de crâne",
+  "plate": 5,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e076",
+  "neutral_sha256": "b4c90acf66bd35dd7a7bed6c7d6c5a07cfc2fa0bf09f75d1e1a9e79b7812ebb6",
+  "mask_sha256": {
+    "primary": "5234bff8706bfd02bb1b2b60a88db6c2c426fad5d7d6739666e54abf8eb9a1bd",
+    "secondary": "38a9e30c27f7ad56ae26015e1e87e0b4b6f2558d428c12306c6d84924f2bef02",
+    "protected": "6bd81edd1d74738fe9262e86b10e37f2939ff759bf80184b7f850bf819e13064"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02; détails foncés recolorables",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.6349,
+    "secondary": 0.2067,
+    "protected": 0.1584
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

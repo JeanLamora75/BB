@@ -1,0 +1,34 @@
+{
+  "id": "E029",
+  "label": "Tête de taureau",
+  "plate": 2,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e029",
+  "neutral_sha256": "6baf3cd71347eb2d526bd4344f6bdb824d318b8a11171f40c6770ab3ee0204a2",
+  "mask_sha256": {
+    "primary": "df4caaa4ff86679817adb3514834b4ef432d00102ecf243689ceae5cfb8ada8b",
+    "secondary": "9448dc4f3b416aab7097eb61b85f12a4345f9a74871861eebbf847bf8bc0d066",
+    "protected": "397ed68465c3ddff52aca4397835944c4dc5025e5685e6f50ff39499709536a1"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.7736,
+    "secondary": 0.0462,
+    "protected": 0.1803
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true,
+  "assembly": {
+    "shape": "b01",
+    "motif": "m01",
+    "changed_pixels": 35579,
+    "alpha_exact": true,
+    "nontextile_exact": true
+  }
+}

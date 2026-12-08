@@ -1,0 +1,5184 @@
+{
+  "title": "BB – sauvegarde de la production bannières",
+  "date": "2026-12-07",
+  "branch": "spike/team-banners",
+  "catalogue_base_blob_sha": "df721606e8878c71e0e87c1fc13d95f062815fde",
+  "catalogue_base_commit": "d550763f207fa29e2d1a275f27ae00720ba390ad",
+  "status": "backup_before_emblem_neutralization",
+  "counts": {
+    "shapes": 8,
+    "motifs": 10,
+    "distinct_emblems": 88,
+    "variants": 10,
+    "cutouts": 98
+  },
+  "shapes": [
+    {
+      "id": "B01",
+      "folder": "assets/teams/banners/shapes/b01",
+      "files": [
+        "source.png",
+        "cutout.png",
+        "harmonized.png",
+        "neutralized.png",
+        "base.png",
+        "fabric-mask.png",
+        "trim-mask.png",
+        "lighting.png",
+        "hardware.png",
+        "wear-mask.png"
+      ],
+      "artistic_review": "approved_R02",
+      "runtime_layers_verified": true
+    },
+    {
+      "id": "B02",
+      "folder": "assets/teams/banners/shapes/b02",
+      "files": [
+        "source.png",
+        "cutout.png",
+        "harmonized.png",
+        "neutralized.png",
+        "base.png",
+        "fabric-mask.png",
+        "trim-mask.png",
+        "lighting.png",
+        "hardware.png",
+        "wear-mask.png"
+      ],
+      "artistic_review": "approved_R02",
+      "runtime_layers_verified": true
+    },
+    {
+      "id": "B03",
+      "folder": "assets/teams/banners/shapes/b03",
+      "files": [
+        "source.png",
+        "cutout.png",
+        "harmonized.png",
+        "neutralized.png",
+        "base.png",
+        "fabric-mask.png",
+        "trim-mask.png",
+        "lighting.png",
+        "hardware.png",
+        "wear-mask.png"
+      ],
+      "artistic_review": "approved_R02",
+      "runtime_layers_verified": true
+    },
+    {
+      "id": "B04",
+      "folder": "assets/teams/banners/shapes/b04",
+      "files": [
+        "source.png",
+        "cutout.png",
+        "harmonized.png",
+        "neutralized.png",
+        "base.png",
+        "fabric-mask.png",
+        "trim-mask.png",
+        "lighting.png",
+        "hardware.png",
+        "wear-mask.png"
+      ],
+      "artistic_review": "approved_R02",
+      "runtime_layers_verified": true
+    },
+    {
+      "id": "B05",
+      "folder": "assets/teams/banners/shapes/b05",
+      "files": [
+        "source.png",
+        "cutout.png",
+        "harmonized.png",
+        "neutralized.png",
+        "base.png",
+        "fabric-mask.png",
+        "trim-mask.png",
+        "lighting.png",
+        "hardware.png",
+        "wear-mask.png"
+      ],
+      "artistic_review": "approved_R02",
+      "runtime_layers_verified": true
+    },
+    {
+      "id": "B06",
+      "folder": "assets/teams/banners/shapes/b06",
+      "files": [
+        "source.png",
+        "cutout.png",
+        "harmonized.png",
+        "neutralized.png",
+        "base.png",
+        "fabric-mask.png",
+        "trim-mask.png",
+        "lighting.png",
+        "hardware.png",
+        "wear-mask.png"
+      ],
+      "artistic_review": "approved_R02",
+      "runtime_layers_verified": true
+    },
+    {
+      "id": "B07",
+      "folder": "assets/teams/banners/shapes/b07",
+      "files": [
+        "source.png",
+        "cutout.png",
+        "harmonized.png",
+        "neutralized.png",
+        "base.png",
+        "fabric-mask.png",
+        "trim-mask.png",
+        "lighting.png",
+        "hardware.png",
+        "wear-mask.png"
+      ],
+      "artistic_review": "approved_R02",
+      "runtime_layers_verified": true
+    },
+    {
+      "id": "B08",
+      "folder": "assets/teams/banners/shapes/b08",
+      "files": [
+        "source.png",
+        "cutout.png",
+        "harmonized.png",
+        "neutralized.png",
+        "base.png",
+        "fabric-mask.png",
+        "trim-mask.png",
+        "lighting.png",
+        "hardware.png",
+        "wear-mask.png"
+      ],
+      "artistic_review": "approved_R02",
+      "runtime_layers_verified": true
+    }
+  ],
+  "motifs": [
+    {
+      "id": "M01",
+      "path": "assets/teams/banners/motifs/m01.json",
+      "definition": {
+        "id": "M01",
+        "label": "Uni",
+        "kind": "primary",
+        "revision": 2,
+        "parameters": {},
+        "status": "candidate",
+        "coordinate_space": "normalized_textile",
+        "color_b": "secondary",
+        "render_pass": "C02"
+      },
+      "artistic_review": "approved_C02"
+    },
+    {
+      "id": "M02",
+      "path": "assets/teams/banners/motifs/m02.json",
+      "definition": {
+        "id": "M02",
+        "label": "Bordure",
+        "kind": "border",
+        "revision": 2,
+        "parameters": {
+          "width": 0.1
+        },
+        "status": "candidate",
+        "coordinate_space": "normalized_textile",
+        "color_b": "secondary",
+        "render_pass": "C02"
+      },
+      "artistic_review": "approved_C02"
+    },
+    {
+      "id": "M03",
+      "path": "assets/teams/banners/motifs/m03.json",
+      "definition": {
+        "id": "M03",
+        "label": "Bande verticale",
+        "kind": "vertical",
+        "revision": 2,
+        "parameters": {
+          "split": 0.5
+        },
+        "status": "candidate",
+        "coordinate_space": "normalized_textile",
+        "color_b": "secondary",
+        "render_pass": "C02"
+      },
+      "artistic_review": "approved_C02"
+    },
+    {
+      "id": "M04",
+      "path": "assets/teams/banners/motifs/m04.json",
+      "definition": {
+        "id": "M04",
+        "label": "Bande horizontale",
+        "kind": "horizontal",
+        "revision": 2,
+        "parameters": {
+          "split": 0.5
+        },
+        "status": "candidate",
+        "coordinate_space": "normalized_textile",
+        "color_b": "secondary",
+        "render_pass": "C02"
+      },
+      "artistic_review": "approved_C02"
+    },
+    {
+      "id": "M05",
+      "path": "assets/teams/banners/motifs/m05.json",
+      "definition": {
+        "id": "M05",
+        "label": "Diagonale",
+        "kind": "diagonal",
+        "revision": 2,
+        "parameters": {},
+        "status": "candidate",
+        "coordinate_space": "normalized_textile",
+        "color_b": "secondary",
+        "render_pass": "C02"
+      },
+      "artistic_review": "approved_C02"
+    },
+    {
+      "id": "M06",
+      "path": "assets/teams/banners/motifs/m06.json",
+      "definition": {
+        "id": "M06",
+        "label": "Chevron",
+        "kind": "chevron",
+        "revision": 2,
+        "parameters": {
+          "height": 0.28,
+          "thickness": 0.19,
+          "top": 0.22
+        },
+        "status": "candidate",
+        "coordinate_space": "normalized_textile",
+        "color_b": "secondary",
+        "render_pass": "C02"
+      },
+      "artistic_review": "approved_C02"
+    },
+    {
+      "id": "M07",
+      "path": "assets/teams/banners/motifs/m07.json",
+      "definition": {
+        "id": "M07",
+        "label": "Croix / croix élargie",
+        "kind": "cross",
+        "revision": 3,
+        "parameters": {
+          "width": 0.28,
+          "height": 0.2
+        },
+        "status": "candidate",
+        "coordinate_space": "normalized_textile",
+        "color_b": "secondary",
+        "render_pass": "C02"
+      },
+      "artistic_review": "approved_C02"
+    },
+    {
+      "id": "M08",
+      "path": "assets/teams/banners/motifs/m08.json",
+      "definition": {
+        "id": "M08",
+        "label": "Pointe centrale / losange",
+        "kind": "central-diamond",
+        "revision": 3,
+        "parameters": {
+          "half_width": 0.46,
+          "half_height": 0.46
+        },
+        "status": "candidate",
+        "coordinate_space": "normalized_textile",
+        "color_b": "secondary",
+        "render_pass": "C02"
+      },
+      "artistic_review": "approved_C02"
+    },
+    {
+      "id": "M09",
+      "path": "assets/teams/banners/motifs/m09.json",
+      "definition": {
+        "id": "M09",
+        "label": "À damier",
+        "kind": "checkerboard",
+        "revision": 2,
+        "parameters": {
+          "columns": 4,
+          "rows": 6
+        },
+        "status": "candidate",
+        "coordinate_space": "normalized_textile",
+        "color_b": "secondary",
+        "render_pass": "C02"
+      },
+      "artistic_review": "approved_C02"
+    },
+    {
+      "id": "M10",
+      "path": "assets/teams/banners/motifs/m10.json",
+      "definition": {
+        "id": "M10",
+        "label": "Un tiers / deux tiers",
+        "kind": "thirds",
+        "revision": 2,
+        "parameters": {
+          "split": 0.3333333333333333
+        },
+        "status": "candidate",
+        "coordinate_space": "normalized_textile",
+        "color_b": "secondary",
+        "render_pass": "C02"
+      },
+      "artistic_review": "approved_C02"
+    }
+  ],
+  "plates": [
+    {
+      "id": "P01",
+      "concept": "_bmad-output/test-artifacts/teams/banners/references/p01/concept.png",
+      "painted": "_bmad-output/test-artifacts/teams/banners/references/p01/painted.png",
+      "painted_sha256": "202342601f3d023d06df9218d6d193810345e9d375c2853779cf016583cd21ee",
+      "report": "_bmad-output/test-artifacts/teams/banners/rapport-p01-d02.json",
+      "artistic_review": {
+        "status": "approved",
+        "stage": "P01-D02",
+        "date": "2026-12-07",
+        "basis": "validation explicite dans la conversation"
+      }
+    },
+    {
+      "id": "P02",
+      "concept": "_bmad-output/test-artifacts/teams/banners/references/p02/concept.png",
+      "painted": "_bmad-output/test-artifacts/teams/banners/references/p02/painted.png",
+      "painted_sha256": "0f28210b21b7a481a11947422756a321fc144c509dc2362bb7744400e6c9bb26",
+      "report": "_bmad-output/test-artifacts/teams/banners/rapport-p02-d02.json",
+      "artistic_review": {
+        "status": "approved",
+        "stage": "P02-D02",
+        "date": "2026-12-07",
+        "basis": "validation explicite dans la conversation"
+      }
+    },
+    {
+      "id": "P03",
+      "concept": "_bmad-output/test-artifacts/teams/banners/references/p03/concept.png",
+      "painted": "_bmad-output/test-artifacts/teams/banners/references/p03/painted.png",
+      "painted_sha256": "607608d75981ce380b191d1e141b8c431ea4c05230ecb176c0d6bb63405707fe",
+      "report": "_bmad-output/test-artifacts/teams/banners/rapport-p03-d02.json",
+      "artistic_review": {
+        "status": "approved",
+        "stage": "P03-D02",
+        "date": "2026-12-07",
+        "basis": "validation explicite dans la conversation"
+      }
+    },
+    {
+      "id": "P04",
+      "concept": "_bmad-output/test-artifacts/teams/banners/references/p04/concept.png",
+      "painted": "_bmad-output/test-artifacts/teams/banners/references/p04/painted.png",
+      "painted_sha256": "3a7caaea8a14c072d3067669aa889fef46b1545340f8d9a2f254b334f9294309",
+      "report": "_bmad-output/test-artifacts/teams/banners/rapport-p04-d02.json",
+      "artistic_review": {
+        "status": "approved",
+        "stage": "P04-D02",
+        "date": "2026-12-07",
+        "basis": "validation explicite dans la conversation"
+      }
+    },
+    {
+      "id": "P05",
+      "concept": "_bmad-output/test-artifacts/teams/banners/references/p05/concept.png",
+      "painted": "_bmad-output/test-artifacts/teams/banners/references/p05/painted.png",
+      "painted_sha256": "f640eff95925e9b679cdd9dd62b427ed2b22feb18cdd862581b77e9e23ba58bf",
+      "report": "_bmad-output/test-artifacts/teams/banners/rapport-p05-d02.json",
+      "artistic_review": {
+        "status": "approved",
+        "stage": "P05-D02",
+        "date": "2026-12-07",
+        "basis": "validation explicite dans la conversation"
+      }
+    },
+    {
+      "id": "P06",
+      "concept": "_bmad-output/test-artifacts/teams/banners/references/p06/concept.png",
+      "painted": "_bmad-output/test-artifacts/teams/banners/references/p06/painted.png",
+      "painted_sha256": "76fc14beec37c1b7cfc4bdc24ff8e05258fc149fc759a4c1b9c862a7566054ce",
+      "report": "_bmad-output/test-artifacts/teams/banners/rapport-p06-d02.json",
+      "artistic_review": {
+        "status": "approved",
+        "stage": "P06-D02",
+        "date": "2026-12-07",
+        "basis": "validation explicite dans la conversation"
+      }
+    }
+  ],
+  "emblems": [
+    {
+      "id": "E001",
+      "subject_id": "E001",
+      "label": "Ballon ovale",
+      "plate": "P01",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e001",
+      "source": "assets/teams/banners/emblems/e001/source.png",
+      "cutout": "assets/teams/banners/emblems/e001/cutout.png",
+      "size": [
+        252,
+        168
+      ],
+      "source_bbox": [
+        100,
+        40,
+        352,
+        208
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E002",
+      "subject_id": "E002",
+      "label": "Ballon ailé",
+      "plate": "P01",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e002",
+      "source": "assets/teams/banners/emblems/e002/source.png",
+      "cutout": "assets/teams/banners/emblems/e002/cutout.png",
+      "size": [
+        332,
+        208
+      ],
+      "source_bbox": [
+        422,
+        16,
+        754,
+        224
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E003",
+      "subject_id": "E003",
+      "label": "Ballon clouté",
+      "plate": "P01",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e003",
+      "source": "assets/teams/banners/emblems/e003/source.png",
+      "cutout": "assets/teams/banners/emblems/e003/cutout.png",
+      "size": [
+        296,
+        241
+      ],
+      "source_bbox": [
+        820,
+        7,
+        1116,
+        248
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E004",
+      "subject_id": "E004",
+      "label": "Coupe",
+      "plate": "P01",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e004",
+      "source": "assets/teams/banners/emblems/e004/source.png",
+      "cutout": "assets/teams/banners/emblems/e004/cutout.png",
+      "size": [
+        319,
+        212
+      ],
+      "source_bbox": [
+        1176,
+        27,
+        1495,
+        239
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E005",
+      "subject_id": "E005",
+      "label": "Casque",
+      "plate": "P01",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e005",
+      "source": "assets/teams/banners/emblems/e005/source.png",
+      "cutout": "assets/teams/banners/emblems/e005/cutout.png",
+      "size": [
+        264,
+        228
+      ],
+      "source_bbox": [
+        77,
+        255,
+        341,
+        483
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E006",
+      "subject_id": "E006",
+      "label": "Poing",
+      "plate": "P01",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e006",
+      "source": "assets/teams/banners/emblems/e006/source.png",
+      "cutout": "assets/teams/banners/emblems/e006/cutout.png",
+      "size": [
+        336,
+        246
+      ],
+      "source_bbox": [
+        416,
+        252,
+        752,
+        498
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E007",
+      "subject_id": "E007",
+      "label": "Haches croisées",
+      "plate": "P01",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e007",
+      "source": "assets/teams/banners/emblems/e007/source.png",
+      "cutout": "assets/teams/banners/emblems/e007/cutout.png",
+      "size": [
+        305,
+        220
+      ],
+      "source_bbox": [
+        805,
+        265,
+        1110,
+        485
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E008",
+      "subject_id": "E008",
+      "label": "Bouclier",
+      "plate": "P01",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e008",
+      "source": "assets/teams/banners/emblems/e008/source.png",
+      "cutout": "assets/teams/banners/emblems/e008/cutout.png",
+      "size": [
+        205,
+        230
+      ],
+      "source_bbox": [
+        1237,
+        261,
+        1442,
+        491
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E009",
+      "subject_id": "E009",
+      "label": "Crâne",
+      "plate": "P01",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e009",
+      "source": "assets/teams/banners/emblems/e009/source.png",
+      "cutout": "assets/teams/banners/emblems/e009/cutout.png",
+      "size": [
+        210,
+        230
+      ],
+      "source_bbox": [
+        111,
+        505,
+        321,
+        735
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E010",
+      "subject_id": "E010",
+      "label": "Crâne et ballon",
+      "plate": "P01",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e010",
+      "source": "assets/teams/banners/emblems/e010/source.png",
+      "cutout": "assets/teams/banners/emblems/e010/cutout.png",
+      "size": [
+        314,
+        225
+      ],
+      "source_bbox": [
+        425,
+        512,
+        739,
+        737
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E011",
+      "subject_id": "E011",
+      "label": "Os croisés",
+      "plate": "P01",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e011",
+      "source": "assets/teams/banners/emblems/e011/source.png",
+      "cutout": "assets/teams/banners/emblems/e011/cutout.png",
+      "size": [
+        258,
+        214
+      ],
+      "source_bbox": [
+        835,
+        517,
+        1093,
+        731
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E012",
+      "subject_id": "E012",
+      "label": "Mâchoire",
+      "plate": "P01",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e012",
+      "source": "assets/teams/banners/emblems/e012/source.png",
+      "cutout": "assets/teams/banners/emblems/e012/cutout.png",
+      "size": [
+        267,
+        235
+      ],
+      "source_bbox": [
+        1192,
+        509,
+        1459,
+        744
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E013",
+      "subject_id": "E013",
+      "label": "Œil furieux",
+      "plate": "P01",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e013",
+      "source": "assets/teams/banners/emblems/e013/source.png",
+      "cutout": "assets/teams/banners/emblems/e013/cutout.png",
+      "size": [
+        324,
+        246
+      ],
+      "source_bbox": [
+        49,
+        761,
+        373,
+        1007
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E014",
+      "subject_id": "E014",
+      "label": "Trace de griffe",
+      "plate": "P01",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e014",
+      "source": "assets/teams/banners/emblems/e014/source.png",
+      "cutout": "assets/teams/banners/emblems/e014/cutout.png",
+      "size": [
+        308,
+        262
+      ],
+      "source_bbox": [
+        429,
+        745,
+        737,
+        1007
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E015",
+      "subject_id": "E015",
+      "label": "Impact de choc",
+      "plate": "P01",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e015",
+      "source": "assets/teams/banners/emblems/e015/source.png",
+      "cutout": "assets/teams/banners/emblems/e015/cutout.png",
+      "size": [
+        329,
+        223
+      ],
+      "source_bbox": [
+        798,
+        748,
+        1127,
+        971
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E016",
+      "subject_id": "E016",
+      "label": "Goutte de sang",
+      "plate": "P01",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e016",
+      "source": "assets/teams/banners/emblems/e016/source.png",
+      "cutout": "assets/teams/banners/emblems/e016/cutout.png",
+      "size": [
+        144,
+        232
+      ],
+      "source_bbox": [
+        1267,
+        752,
+        1411,
+        984
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E017",
+      "subject_id": "E017",
+      "label": "Couronne",
+      "plate": "P02",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e017",
+      "source": "assets/teams/banners/emblems/e017/source.png",
+      "cutout": "assets/teams/banners/emblems/e017/cutout.png",
+      "size": [
+        318,
+        182
+      ],
+      "source_bbox": [
+        53,
+        45,
+        371,
+        227
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E018",
+      "subject_id": "E018",
+      "label": "Couronne et lauriers",
+      "plate": "P02",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e018",
+      "source": "assets/teams/banners/emblems/e018/source.png",
+      "cutout": "assets/teams/banners/emblems/e018/cutout.png",
+      "size": [
+        348,
+        213
+      ],
+      "source_bbox": [
+        410,
+        32,
+        758,
+        245
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E019",
+      "subject_id": "E019",
+      "label": "Épée",
+      "plate": "P02",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e019",
+      "source": "assets/teams/banners/emblems/e019/source.png",
+      "cutout": "assets/teams/banners/emblems/e019/cutout.png",
+      "size": [
+        340,
+        251
+      ],
+      "source_bbox": [
+        793,
+        8,
+        1133,
+        259
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E020",
+      "subject_id": "E020",
+      "label": "Épées croisées",
+      "plate": "P02",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e020",
+      "source": "assets/teams/banners/emblems/e020/source.png",
+      "cutout": "assets/teams/banners/emblems/e020/cutout.png",
+      "size": [
+        279,
+        225
+      ],
+      "source_bbox": [
+        1198,
+        25,
+        1477,
+        250
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E021",
+      "subject_id": "E021",
+      "label": "Marteau de guerre",
+      "plate": "P02",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e021",
+      "source": "assets/teams/banners/emblems/e021/source.png",
+      "cutout": "assets/teams/banners/emblems/e021/cutout.png",
+      "size": [
+        287,
+        231
+      ],
+      "source_bbox": [
+        43,
+        262,
+        330,
+        493
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E022",
+      "subject_id": "E022",
+      "label": "Lance",
+      "plate": "P02",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e022",
+      "source": "assets/teams/banners/emblems/e022/source.png",
+      "cutout": "assets/teams/banners/emblems/e022/cutout.png",
+      "size": [
+        323,
+        250
+      ],
+      "source_bbox": [
+        414,
+        256,
+        737,
+        506
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E023",
+      "subject_id": "E023",
+      "label": "Flèches",
+      "plate": "P02",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e023",
+      "source": "assets/teams/banners/emblems/e023/source.png",
+      "cutout": "assets/teams/banners/emblems/e023/cutout.png",
+      "size": [
+        313,
+        224
+      ],
+      "source_bbox": [
+        810,
+        268,
+        1123,
+        492
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E024",
+      "subject_id": "E024",
+      "label": "Rune de guerre",
+      "plate": "P02",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e024",
+      "source": "assets/teams/banners/emblems/e024/source.png",
+      "cutout": "assets/teams/banners/emblems/e024/cutout.png",
+      "size": [
+        227,
+        223
+      ],
+      "source_bbox": [
+        1213,
+        267,
+        1440,
+        490
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E025",
+      "subject_id": "E025",
+      "label": "Chaîne brisée",
+      "plate": "P02",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e025",
+      "source": "assets/teams/banners/emblems/e025/source.png",
+      "cutout": "assets/teams/banners/emblems/e025/cutout.png",
+      "size": [
+        342,
+        223
+      ],
+      "source_bbox": [
+        34,
+        507,
+        376,
+        730
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E026",
+      "subject_id": "E026",
+      "label": "Éclair",
+      "plate": "P02",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e026",
+      "source": "assets/teams/banners/emblems/e026/source.png",
+      "cutout": "assets/teams/banners/emblems/e026/cutout.png",
+      "size": [
+        323,
+        221
+      ],
+      "source_bbox": [
+        416,
+        507,
+        739,
+        728
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E027",
+      "subject_id": "E027",
+      "label": "Flamme",
+      "plate": "P02",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e027",
+      "source": "assets/teams/banners/emblems/e027/source.png",
+      "cutout": "assets/teams/banners/emblems/e027/cutout.png",
+      "size": [
+        289,
+        230
+      ],
+      "source_bbox": [
+        817,
+        501,
+        1106,
+        731
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E028",
+      "subject_id": "E028",
+      "label": "Masque brutal",
+      "plate": "P02",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e028",
+      "source": "assets/teams/banners/emblems/e028/source.png",
+      "cutout": "assets/teams/banners/emblems/e028/cutout.png",
+      "size": [
+        298,
+        232
+      ],
+      "source_bbox": [
+        1191,
+        500,
+        1489,
+        732
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E029",
+      "subject_id": "E029",
+      "label": "Tête de taureau",
+      "plate": "P02",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e029",
+      "source": "assets/teams/banners/emblems/e029/source.png",
+      "cutout": "assets/teams/banners/emblems/e029/cutout.png",
+      "size": [
+        328,
+        260
+      ],
+      "source_bbox": [
+        41,
+        736,
+        369,
+        996
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E030",
+      "subject_id": "E030",
+      "label": "Tête de loup",
+      "plate": "P02",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e030",
+      "source": "assets/teams/banners/emblems/e030/source.png",
+      "cutout": "assets/teams/banners/emblems/e030/cutout.png",
+      "size": [
+        325,
+        252
+      ],
+      "source_bbox": [
+        410,
+        735,
+        735,
+        987
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E031",
+      "subject_id": "E031",
+      "label": "Tête de dragon",
+      "plate": "P02",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e031",
+      "source": "assets/teams/banners/emblems/e031/source.png",
+      "cutout": "assets/teams/banners/emblems/e031/cutout.png",
+      "size": [
+        351,
+        271
+      ],
+      "source_bbox": [
+        780,
+        730,
+        1131,
+        1001
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E032",
+      "subject_id": "E032",
+      "label": "Griffes croisées",
+      "plate": "P02",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e032",
+      "source": "assets/teams/banners/emblems/e032/source.png",
+      "cutout": "assets/teams/banners/emblems/e032/cutout.png",
+      "size": [
+        315,
+        255
+      ],
+      "source_bbox": [
+        1165,
+        739,
+        1480,
+        994
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E033",
+      "subject_id": "E033",
+      "label": "Crâne orc",
+      "plate": "P03",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e033",
+      "source": "assets/teams/banners/emblems/e033/source.png",
+      "cutout": "assets/teams/banners/emblems/e033/cutout.png",
+      "size": [
+        310,
+        257
+      ],
+      "source_bbox": [
+        64,
+        11,
+        374,
+        268
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E034",
+      "subject_id": "E034",
+      "label": "Barbe naine",
+      "plate": "P03",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e034",
+      "source": "assets/teams/banners/emblems/e034/source.png",
+      "cutout": "assets/teams/banners/emblems/e034/cutout.png",
+      "size": [
+        323,
+        253
+      ],
+      "source_bbox": [
+        398,
+        23,
+        721,
+        276
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E035",
+      "subject_id": "E035",
+      "label": "Arbre elfique",
+      "plate": "P03",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e035",
+      "source": "assets/teams/banners/emblems/e035/source.png",
+      "cutout": "assets/teams/banners/emblems/e035/cutout.png",
+      "size": [
+        317,
+        264
+      ],
+      "source_bbox": [
+        749,
+        11,
+        1066,
+        275
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E036",
+      "subject_id": "E036",
+      "label": "Aigle impérial",
+      "plate": "P03",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e036",
+      "source": "assets/teams/banners/emblems/e036/source.png",
+      "cutout": "assets/teams/banners/emblems/e036/cutout.png",
+      "size": [
+        345,
+        229
+      ],
+      "source_bbox": [
+        1083,
+        37,
+        1428,
+        266
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E037",
+      "subject_id": "E037",
+      "label": "Griffon",
+      "plate": "P03",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e037",
+      "source": "assets/teams/banners/emblems/e037/source.png",
+      "cutout": "assets/teams/banners/emblems/e037/cutout.png",
+      "size": [
+        311,
+        238
+      ],
+      "source_bbox": [
+        52,
+        280,
+        363,
+        518
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E038",
+      "subject_id": "E038",
+      "label": "Étoile du Chaos",
+      "plate": "P03",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e038",
+      "source": "assets/teams/banners/emblems/e038/source.png",
+      "cutout": "assets/teams/banners/emblems/e038/cutout.png",
+      "size": [
+        324,
+        250
+      ],
+      "source_bbox": [
+        397,
+        273,
+        721,
+        523
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E039",
+      "subject_id": "E039",
+      "label": "Rat",
+      "plate": "P03",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e039",
+      "source": "assets/teams/banners/emblems/e039/source.png",
+      "cutout": "assets/teams/banners/emblems/e039/cutout.png",
+      "size": [
+        329,
+        219
+      ],
+      "source_bbox": [
+        737,
+        285,
+        1066,
+        504
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E040",
+      "subject_id": "E040",
+      "label": "Serpent",
+      "plate": "P03",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e040",
+      "source": "assets/teams/banners/emblems/e040/source.png",
+      "cutout": "assets/teams/banners/emblems/e040/cutout.png",
+      "size": [
+        302,
+        238
+      ],
+      "source_bbox": [
+        1093,
+        284,
+        1395,
+        522
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E041",
+      "subject_id": "E041",
+      "label": "Sanglier",
+      "plate": "P03",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e041",
+      "source": "assets/teams/banners/emblems/e041/source.png",
+      "cutout": "assets/teams/banners/emblems/e041/cutout.png",
+      "size": [
+        355,
+        245
+      ],
+      "source_bbox": [
+        30,
+        524,
+        385,
+        769
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E042",
+      "subject_id": "E042",
+      "label": "Tentacules",
+      "plate": "P03",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e042",
+      "source": "assets/teams/banners/emblems/e042/source.png",
+      "cutout": "assets/teams/banners/emblems/e042/cutout.png",
+      "size": [
+        310,
+        240
+      ],
+      "source_bbox": [
+        398,
+        528,
+        708,
+        768
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E043",
+      "subject_id": "E043",
+      "label": "Champignon",
+      "plate": "P03",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e043",
+      "source": "assets/teams/banners/emblems/e043/source.png",
+      "cutout": "assets/teams/banners/emblems/e043/cutout.png",
+      "size": [
+        282,
+        242
+      ],
+      "source_bbox": [
+        758,
+        527,
+        1040,
+        769
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E044",
+      "subject_id": "E044",
+      "label": "Enclume",
+      "plate": "P03",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e044",
+      "source": "assets/teams/banners/emblems/e044/source.png",
+      "cutout": "assets/teams/banners/emblems/e044/cutout.png",
+      "size": [
+        331,
+        247
+      ],
+      "source_bbox": [
+        1083,
+        523,
+        1414,
+        770
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E045",
+      "subject_id": "E045",
+      "label": "Chope",
+      "plate": "P03",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e045",
+      "source": "assets/teams/banners/emblems/e045/source.png",
+      "cutout": "assets/teams/banners/emblems/e045/cutout.png",
+      "size": [
+        249,
+        263
+      ],
+      "source_bbox": [
+        91,
+        776,
+        340,
+        1039
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E046",
+      "subject_id": "E046",
+      "label": "Balance",
+      "plate": "P03",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e046",
+      "source": "assets/teams/banners/emblems/e046/source.png",
+      "cutout": "assets/teams/banners/emblems/e046/cutout.png",
+      "size": [
+        318,
+        277
+      ],
+      "source_bbox": [
+        393,
+        777,
+        711,
+        1054
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E047",
+      "subject_id": "E047",
+      "label": "Bourse",
+      "plate": "P03",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e047",
+      "source": "assets/teams/banners/emblems/e047/source.png",
+      "cutout": "assets/teams/banners/emblems/e047/cutout.png",
+      "size": [
+        278,
+        256
+      ],
+      "source_bbox": [
+        749,
+        782,
+        1027,
+        1038
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E048",
+      "subject_id": "E048",
+      "label": "Stade",
+      "plate": "P03",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e048",
+      "source": "assets/teams/banners/emblems/e048/source.png",
+      "cutout": "assets/teams/banners/emblems/e048/cutout.png",
+      "size": [
+        344,
+        241
+      ],
+      "source_bbox": [
+        1081,
+        791,
+        1425,
+        1032
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E049",
+      "subject_id": "E049",
+      "label": "Triskell",
+      "plate": "P04",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e049",
+      "source": "assets/teams/banners/emblems/e049/source.png",
+      "cutout": "assets/teams/banners/emblems/e049/cutout.png",
+      "size": [
+        299,
+        304
+      ],
+      "source_bbox": [
+        34,
+        94,
+        333,
+        398
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E050",
+      "subject_id": "E050",
+      "label": "Hermine bretonne",
+      "plate": "P04",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e050",
+      "source": "assets/teams/banners/emblems/e050/source.png",
+      "cutout": "assets/teams/banners/emblems/e050/cutout.png",
+      "size": [
+        201,
+        374
+      ],
+      "source_bbox": [
+        408,
+        66,
+        609,
+        440
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E051",
+      "subject_id": "E051",
+      "label": "Fleur de lys",
+      "plate": "P04",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e051",
+      "source": "assets/teams/banners/emblems/e051/source.png",
+      "cutout": "assets/teams/banners/emblems/e051/cutout.png",
+      "size": [
+        290,
+        380
+      ],
+      "source_bbox": [
+        688,
+        62,
+        978,
+        442
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E052",
+      "subject_id": "E052",
+      "label": "Lion marchant",
+      "plate": "P04",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e052",
+      "source": "assets/teams/banners/emblems/e052/source.png",
+      "cutout": "assets/teams/banners/emblems/e052/cutout.png",
+      "size": [
+        316,
+        267
+      ],
+      "source_bbox": [
+        1006,
+        126,
+        1322,
+        393
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E053",
+      "subject_id": "E053",
+      "label": "Cheval cabré",
+      "plate": "P04",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e053",
+      "source": "assets/teams/banners/emblems/e053/source.png",
+      "cutout": "assets/teams/banners/emblems/e053/cutout.png",
+      "size": [
+        297,
+        367
+      ],
+      "source_bbox": [
+        1347,
+        66,
+        1644,
+        433
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E054",
+      "subject_id": "E054",
+      "label": "Triple rayon de paix",
+      "plate": "P04",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e054",
+      "source": "assets/teams/banners/emblems/e054/source.png",
+      "cutout": "assets/teams/banners/emblems/e054/cutout.png",
+      "size": [
+        306,
+        326
+      ],
+      "source_bbox": [
+        31,
+        506,
+        337,
+        832
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E055",
+      "subject_id": "E055",
+      "label": "Patte d’ours",
+      "plate": "P04",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e055",
+      "source": "assets/teams/banners/emblems/e055/source.png",
+      "cutout": "assets/teams/banners/emblems/e055/cutout.png",
+      "size": [
+        313,
+        389
+      ],
+      "source_bbox": [
+        350,
+        482,
+        663,
+        871
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E056",
+      "subject_id": "E056",
+      "label": "Tête d’ours hurlant",
+      "plate": "P04",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e056",
+      "source": "assets/teams/banners/emblems/e056/source.png",
+      "cutout": "assets/teams/banners/emblems/e056/cutout.png",
+      "size": [
+        301,
+        321
+      ],
+      "source_bbox": [
+        671,
+        531,
+        972,
+        852
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E057",
+      "subject_id": "E057",
+      "label": "Crâne et cubitus",
+      "plate": "P04",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e057",
+      "source": "assets/teams/banners/emblems/e057/source.png",
+      "cutout": "assets/teams/banners/emblems/e057/cutout.png",
+      "size": [
+        304,
+        356
+      ],
+      "source_bbox": [
+        1005,
+        494,
+        1309,
+        850
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E058",
+      "subject_id": "E058",
+      "label": "Rond calligraphique asiatique",
+      "plate": "P04",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e058",
+      "source": "assets/teams/banners/emblems/e058/source.png",
+      "cutout": "assets/teams/banners/emblems/e058/cutout.png",
+      "size": [
+        326,
+        380
+      ],
+      "source_bbox": [
+        1330,
+        487,
+        1656,
+        867
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E059",
+      "subject_id": "E059",
+      "label": "Cochon rôti",
+      "plate": "P05",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e059",
+      "source": "assets/teams/banners/emblems/e059/source.png",
+      "cutout": "assets/teams/banners/emblems/e059/cutout.png",
+      "size": [
+        291,
+        261
+      ],
+      "source_bbox": [
+        14,
+        27,
+        305,
+        288
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E060",
+      "subject_id": "E060",
+      "label": "Bretzel clouté",
+      "plate": "P05",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e060",
+      "source": "assets/teams/banners/emblems/e060/source.png",
+      "cutout": "assets/teams/banners/emblems/e060/cutout.png",
+      "size": [
+        248,
+        200
+      ],
+      "source_bbox": [
+        317,
+        65,
+        565,
+        265
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E061",
+      "subject_id": "E061",
+      "label": "Hachoir de boucher",
+      "plate": "P05",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e061",
+      "source": "assets/teams/banners/emblems/e061/source.png",
+      "cutout": "assets/teams/banners/emblems/e061/cutout.png",
+      "size": [
+        263,
+        267
+      ],
+      "source_bbox": [
+        573,
+        24,
+        836,
+        291
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E062",
+      "subject_id": "E062",
+      "label": "Saucisse en spirale",
+      "plate": "P05",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e062",
+      "source": "assets/teams/banners/emblems/e062/source.png",
+      "cutout": "assets/teams/banners/emblems/e062/cutout.png",
+      "size": [
+        250,
+        273
+      ],
+      "source_bbox": [
+        847,
+        21,
+        1097,
+        294
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E063",
+      "subject_id": "E063",
+      "label": "Deux dés croisés",
+      "plate": "P05",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e063",
+      "source": "assets/teams/banners/emblems/e063/source.png",
+      "cutout": "assets/teams/banners/emblems/e063/cutout.png",
+      "size": [
+        249,
+        243
+      ],
+      "source_bbox": [
+        1118,
+        49,
+        1367,
+        292
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E064",
+      "subject_id": "E064",
+      "label": "Pièce au crâne",
+      "plate": "P05",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e064",
+      "source": "assets/teams/banners/emblems/e064/source.png",
+      "cutout": "assets/teams/banners/emblems/e064/cutout.png",
+      "size": [
+        270,
+        235
+      ],
+      "source_bbox": [
+        25,
+        317,
+        295,
+        552
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E065",
+      "subject_id": "E065",
+      "label": "Matraque",
+      "plate": "P05",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e065",
+      "source": "assets/teams/banners/emblems/e065/source.png",
+      "cutout": "assets/teams/banners/emblems/e065/cutout.png",
+      "size": [
+        233,
+        240
+      ],
+      "source_bbox": [
+        327,
+        309,
+        560,
+        549
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E066",
+      "subject_id": "E066",
+      "label": "Poing américain",
+      "plate": "P05",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e066",
+      "source": "assets/teams/banners/emblems/e066/source.png",
+      "cutout": "assets/teams/banners/emblems/e066/cutout.png",
+      "size": [
+        256,
+        167
+      ],
+      "source_bbox": [
+        575,
+        348,
+        831,
+        515
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E067",
+      "subject_id": "E067",
+      "label": "Baril radioactif",
+      "plate": "P05",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e067",
+      "source": "assets/teams/banners/emblems/e067/source.png",
+      "cutout": "assets/teams/banners/emblems/e067/cutout.png",
+      "size": [
+        173,
+        242
+      ],
+      "source_bbox": [
+        891,
+        315,
+        1064,
+        557
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E068",
+      "subject_id": "E068",
+      "label": "Masque à gaz",
+      "plate": "P05",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e068",
+      "source": "assets/teams/banners/emblems/e068/source.png",
+      "cutout": "assets/teams/banners/emblems/e068/cutout.png",
+      "size": [
+        241,
+        257
+      ],
+      "source_bbox": [
+        1132,
+        303,
+        1373,
+        560
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E069",
+      "subject_id": "E069",
+      "label": "Panneau de danger",
+      "plate": "P05",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e069",
+      "source": "assets/teams/banners/emblems/e069/source.png",
+      "cutout": "assets/teams/banners/emblems/e069/cutout.png",
+      "size": [
+        263,
+        234
+      ],
+      "source_bbox": [
+        28,
+        571,
+        291,
+        805
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E070",
+      "subject_id": "E070",
+      "label": "Tour de transmission",
+      "plate": "P05",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e070",
+      "source": "assets/teams/banners/emblems/e070/source.png",
+      "cutout": "assets/teams/banners/emblems/e070/cutout.png",
+      "size": [
+        241,
+        240
+      ],
+      "source_bbox": [
+        319,
+        572,
+        560,
+        812
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E071",
+      "subject_id": "E071",
+      "label": "Bidon d’essence",
+      "plate": "P05",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e071",
+      "source": "assets/teams/banners/emblems/e071/source.png",
+      "cutout": "assets/teams/banners/emblems/e071/cutout.png",
+      "size": [
+        198,
+        240
+      ],
+      "source_bbox": [
+        610,
+        570,
+        808,
+        810
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E072",
+      "subject_id": "E072",
+      "label": "Rune de communication",
+      "plate": "P05",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e072",
+      "source": "assets/teams/banners/emblems/e072/source.png",
+      "cutout": "assets/teams/banners/emblems/e072/cutout.png",
+      "size": [
+        252,
+        220
+      ],
+      "source_bbox": [
+        846,
+        578,
+        1098,
+        798
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E073",
+      "subject_id": "E073",
+      "label": "Fourchette et couteau",
+      "plate": "P05",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e073",
+      "source": "assets/teams/banners/emblems/e073/source.png",
+      "cutout": "assets/teams/banners/emblems/e073/cutout.png",
+      "size": [
+        217,
+        226
+      ],
+      "source_bbox": [
+        1141,
+        574,
+        1358,
+        800
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E074",
+      "subject_id": "E074",
+      "label": "Main au couteau",
+      "plate": "P05",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e074",
+      "source": "assets/teams/banners/emblems/e074/source.png",
+      "cutout": "assets/teams/banners/emblems/e074/cutout.png",
+      "size": [
+        178,
+        288
+      ],
+      "source_bbox": [
+        50,
+        814,
+        228,
+        1102
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E075",
+      "subject_id": "E075",
+      "label": "Croissant et étoile",
+      "plate": "P05",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e075",
+      "source": "assets/teams/banners/emblems/e075/source.png",
+      "cutout": "assets/teams/banners/emblems/e075/cutout.png",
+      "size": [
+        227,
+        226
+      ],
+      "source_bbox": [
+        328,
+        841,
+        555,
+        1067
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E076",
+      "subject_id": "E076",
+      "label": "Dé à tête de crâne",
+      "plate": "P05",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e076",
+      "source": "assets/teams/banners/emblems/e076/source.png",
+      "cutout": "assets/teams/banners/emblems/e076/cutout.png",
+      "size": [
+        214,
+        230
+      ],
+      "source_bbox": [
+        591,
+        839,
+        805,
+        1069
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E077",
+      "subject_id": "E077",
+      "label": "Faucille",
+      "plate": "P05",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e077",
+      "source": "assets/teams/banners/emblems/e077/source.png",
+      "cutout": "assets/teams/banners/emblems/e077/cutout.png",
+      "size": [
+        208,
+        270
+      ],
+      "source_bbox": [
+        862,
+        822,
+        1070,
+        1092
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E078",
+      "subject_id": "E078",
+      "label": "Symbole nucléaire",
+      "plate": "P05",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e078",
+      "source": "assets/teams/banners/emblems/e078/source.png",
+      "cutout": "assets/teams/banners/emblems/e078/cutout.png",
+      "size": [
+        266,
+        271
+      ],
+      "source_bbox": [
+        1116,
+        819,
+        1382,
+        1090
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E079",
+      "subject_id": "E079",
+      "label": "Aigle bicéphale",
+      "plate": "P06",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e079",
+      "source": "assets/teams/banners/emblems/e079/source.png",
+      "cutout": "assets/teams/banners/emblems/e079/cutout.png",
+      "size": [
+        282,
+        253
+      ],
+      "source_bbox": [
+        32,
+        9,
+        314,
+        262
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E080",
+      "subject_id": "E080",
+      "label": "Tête de sanglier",
+      "plate": "P06",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e080",
+      "source": "assets/teams/banners/emblems/e080/source.png",
+      "cutout": "assets/teams/banners/emblems/e080/cutout.png",
+      "size": [
+        278,
+        227
+      ],
+      "source_bbox": [
+        341,
+        22,
+        619,
+        249
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E081",
+      "subject_id": "E081",
+      "label": "Corbeau",
+      "plate": "P06",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e081",
+      "source": "assets/teams/banners/emblems/e081/source.png",
+      "cutout": "assets/teams/banners/emblems/e081/cutout.png",
+      "size": [
+        264,
+        244
+      ],
+      "source_bbox": [
+        638,
+        9,
+        902,
+        253
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E082",
+      "subject_id": "E082",
+      "label": "Bélier",
+      "plate": "P06",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e082",
+      "source": "assets/teams/banners/emblems/e082/source.png",
+      "cutout": "assets/teams/banners/emblems/e082/cutout.png",
+      "size": [
+        279,
+        222
+      ],
+      "source_bbox": [
+        926,
+        26,
+        1205,
+        248
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E083",
+      "subject_id": "E083",
+      "label": "Corne de taureau",
+      "plate": "P06",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e083",
+      "source": "assets/teams/banners/emblems/e083/source.png",
+      "cutout": "assets/teams/banners/emblems/e083/cutout.png",
+      "size": [
+        283,
+        250
+      ],
+      "source_bbox": [
+        1232,
+        7,
+        1515,
+        257
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E084",
+      "subject_id": "E084",
+      "label": "Loup hurlant",
+      "plate": "P06",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e084",
+      "source": "assets/teams/banners/emblems/e084/source.png",
+      "cutout": "assets/teams/banners/emblems/e084/cutout.png",
+      "size": [
+        267,
+        243
+      ],
+      "source_bbox": [
+        23,
+        268,
+        290,
+        511
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E085",
+      "subject_id": "E085",
+      "label": "Serre d’aigle",
+      "plate": "P06",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e085",
+      "source": "assets/teams/banners/emblems/e085/source.png",
+      "cutout": "assets/teams/banners/emblems/e085/cutout.png",
+      "size": [
+        255,
+        232
+      ],
+      "source_bbox": [
+        352,
+        266,
+        607,
+        498
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E086",
+      "subject_id": "E086",
+      "label": "Scorpion",
+      "plate": "P06",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e086",
+      "source": "assets/teams/banners/emblems/e086/source.png",
+      "cutout": "assets/teams/banners/emblems/e086/cutout.png",
+      "size": [
+        270,
+        232
+      ],
+      "source_bbox": [
+        636,
+        269,
+        906,
+        501
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E055v",
+      "subject_id": "E055",
+      "label": "Patte d’ours",
+      "plate": "P06",
+      "variant": true,
+      "folder": "_bmad-output/test-artifacts/teams/banners/variants/p06/e055",
+      "source": "_bmad-output/test-artifacts/teams/banners/variants/p06/e055/source.png",
+      "cutout": "_bmad-output/test-artifacts/teams/banners/variants/p06/e055/cutout.png",
+      "size": [
+        198,
+        235
+      ],
+      "source_bbox": [
+        975,
+        269,
+        1173,
+        504
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E056v",
+      "subject_id": "E056",
+      "label": "Ours hurlant",
+      "plate": "P06",
+      "variant": true,
+      "folder": "_bmad-output/test-artifacts/teams/banners/variants/p06/e056",
+      "source": "_bmad-output/test-artifacts/teams/banners/variants/p06/e056/source.png",
+      "cutout": "_bmad-output/test-artifacts/teams/banners/variants/p06/e056/cutout.png",
+      "size": [
+        259,
+        227
+      ],
+      "source_bbox": [
+        1248,
+        281,
+        1507,
+        508
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E049v",
+      "subject_id": "E049",
+      "label": "Triskell",
+      "plate": "P06",
+      "variant": true,
+      "folder": "_bmad-output/test-artifacts/teams/banners/variants/p06/e049",
+      "source": "_bmad-output/test-artifacts/teams/banners/variants/p06/e049/source.png",
+      "cutout": "_bmad-output/test-artifacts/teams/banners/variants/p06/e049/cutout.png",
+      "size": [
+        237,
+        206
+      ],
+      "source_bbox": [
+        45,
+        520,
+        282,
+        726
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E050v",
+      "subject_id": "E050",
+      "label": "Hermine",
+      "plate": "P06",
+      "variant": true,
+      "folder": "_bmad-output/test-artifacts/teams/banners/variants/p06/e050",
+      "source": "_bmad-output/test-artifacts/teams/banners/variants/p06/e050/source.png",
+      "cutout": "_bmad-output/test-artifacts/teams/banners/variants/p06/e050/cutout.png",
+      "size": [
+        260,
+        231
+      ],
+      "source_bbox": [
+        338,
+        512,
+        598,
+        743
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E051v",
+      "subject_id": "E051",
+      "label": "Fleur de lys",
+      "plate": "P06",
+      "variant": true,
+      "folder": "_bmad-output/test-artifacts/teams/banners/variants/p06/e051",
+      "source": "_bmad-output/test-artifacts/teams/banners/variants/p06/e051/source.png",
+      "cutout": "_bmad-output/test-artifacts/teams/banners/variants/p06/e051/cutout.png",
+      "size": [
+        210,
+        224
+      ],
+      "source_bbox": [
+        663,
+        516,
+        873,
+        740
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E052v",
+      "subject_id": "E052",
+      "label": "Lion marchant",
+      "plate": "P06",
+      "variant": true,
+      "folder": "_bmad-output/test-artifacts/teams/banners/variants/p06/e052",
+      "source": "_bmad-output/test-artifacts/teams/banners/variants/p06/e052/source.png",
+      "cutout": "_bmad-output/test-artifacts/teams/banners/variants/p06/e052/cutout.png",
+      "size": [
+        294,
+        188
+      ],
+      "source_bbox": [
+        924,
+        535,
+        1218,
+        723
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E053v",
+      "subject_id": "E053",
+      "label": "Cheval cabré",
+      "plate": "P06",
+      "variant": true,
+      "folder": "_bmad-output/test-artifacts/teams/banners/variants/p06/e053",
+      "source": "_bmad-output/test-artifacts/teams/banners/variants/p06/e053/source.png",
+      "cutout": "_bmad-output/test-artifacts/teams/banners/variants/p06/e053/cutout.png",
+      "size": [
+        244,
+        231
+      ],
+      "source_bbox": [
+        1269,
+        510,
+        1513,
+        741
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E054v",
+      "subject_id": "E054",
+      "label": "Triple rayon de paix",
+      "plate": "P06",
+      "variant": true,
+      "folder": "_bmad-output/test-artifacts/teams/banners/variants/p06/e054",
+      "source": "_bmad-output/test-artifacts/teams/banners/variants/p06/e054/source.png",
+      "cutout": "_bmad-output/test-artifacts/teams/banners/variants/p06/e054/cutout.png",
+      "size": [
+        238,
+        245
+      ],
+      "source_bbox": [
+        47,
+        751,
+        285,
+        996
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E058v",
+      "subject_id": "E058",
+      "label": "Symbole oriental",
+      "plate": "P06",
+      "variant": true,
+      "folder": "_bmad-output/test-artifacts/teams/banners/variants/p06/e058",
+      "source": "_bmad-output/test-artifacts/teams/banners/variants/p06/e058/source.png",
+      "cutout": "_bmad-output/test-artifacts/teams/banners/variants/p06/e058/cutout.png",
+      "size": [
+        265,
+        260
+      ],
+      "source_bbox": [
+        333,
+        750,
+        598,
+        1010
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E057v",
+      "subject_id": "E057",
+      "label": "Crâne et cubitus",
+      "plate": "P06",
+      "variant": true,
+      "folder": "_bmad-output/test-artifacts/teams/banners/variants/p06/e057",
+      "source": "_bmad-output/test-artifacts/teams/banners/variants/p06/e057/source.png",
+      "cutout": "_bmad-output/test-artifacts/teams/banners/variants/p06/e057/cutout.png",
+      "size": [
+        227,
+        238
+      ],
+      "source_bbox": [
+        648,
+        758,
+        875,
+        996
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E087",
+      "subject_id": "E087",
+      "label": "Dé à six faces",
+      "plate": "P06",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e087",
+      "source": "assets/teams/banners/emblems/e087/source.png",
+      "cutout": "assets/teams/banners/emblems/e087/cutout.png",
+      "size": [
+        203,
+        230
+      ],
+      "source_bbox": [
+        963,
+        762,
+        1166,
+        992
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    },
+    {
+      "id": "E088",
+      "subject_id": "E088",
+      "label": "Faucon stylisé",
+      "plate": "P06",
+      "variant": false,
+      "folder": "assets/teams/banners/emblems/e088",
+      "source": "assets/teams/banners/emblems/e088/source.png",
+      "cutout": "assets/teams/banners/emblems/e088/cutout.png",
+      "size": [
+        276,
+        236
+      ],
+      "source_bbox": [
+        1238,
+        764,
+        1514,
+        1000
+      ],
+      "artistic_review": "approved",
+      "technical_status": "cutout_only",
+      "publication": "pending",
+      "neutralization": "pending",
+      "tint_mask": "pending"
+    }
+  ],
+  "publication": "not_performed",
+  "catalogue_update_required": "Conserver le catalogue GitHub existant. Réconcilier E087/E088 et les variantes E049–E058 avec les 98 détourages validés. Remplacer le statut EP02 des anciens dessins par D02. Les cutout.png ne sont pas des emblem.png neutralisés.",
+  "remaining": [
+    "neutralisation des 98 emblèmes",
+    "masques de recoloration",
+    "harmonisation du format",
+    "assemblages Pillow sur les assets définitifs",
+    "consolidation du catalogue runtime",
+    "intégration Portrait Lab",
+    "publication"
+  ],
+  "pilot_note": "scripts/teams/banners/emblems.py est le prototype EP02 monochrome, pas un moteur homologué pour les nouveaux emblèmes bicolores. Ses anciens PNG sont conservés dans les preuves, pas en production.",
+  "input_archives_sha256": {
+    "BB-bannieres-detourage-B01-B08.zip": "d596e197bb33a869b38a814aa852b62bdd49b4d7d18ef54f22f42a3d27dfd44b",
+    "BB-bannieres-harmonisation-H02.zip": "426428b1bb8a38951c9f131beac910ec77d37fe4774ab6dcdda5fec6e6e8245a",
+    "BB-bannieres-neutralisation-N02.zip": "f41909c34a12842e62e41a984d1a4ecd2beaf3afc07a2b701580105f7291f4e6",
+    "BB-bannieres-masques-R02.zip": "c1fc315d257d8ed48fc7523fde8309768683674d52d134a6c316d2abaa5edabc",
+    "BB-bannieres-compositions-C02.zip": "a20e325a1db0a88656c0eabb529dd81ae89d0e8f778f0f03238bd578c08d914d",
+    "BB-P01-emblemes-peints-detourage-D02.zip": "6ab8b90781822896f8b2d204bf385eb378f6dbcb321cebe7baae05c57db91422",
+    "BB-P02-emblemes-peints-D02.zip": "fd0f27839186964ed1982a2ce9d5b8264487dcb9d573615a32144f4fd64db4b1",
+    "BB-P03-emblemes-peints-D02.zip": "93b328ac7dd2a3789d9c98f98ee4bffacf765548414e6e774e177100cfff3357",
+    "BB-P04-emblemes-peints-D02.zip": "6a48f571739034cfef95cf3a456a5d89171bf1b9c460aae86a67a73b17c9caa3",
+    "BB-P05-emblemes-peints-D02.zip": "670561169dd20548c22c799500ea9dcb4c5fe7d873ac1bd01260fabb3b1efe7a",
+    "BB-P06-emblemes-peints-D02.zip": "882e6744f263c633916dad9e44dd602f4a7305cfbfc80b7138bc1f589fc71993",
+    "BB-bannieres-emblemes-pilote-EP02.zip": "92319cd0401cef2cf352a3dc1c1dfc05b5d1ffd3a7ae59e4612afbb3dc3d2a18"
+  },
+  "inventory": [
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/c02-comparaison.jpg",
+      "sha256": "38021a401f69048b86c9dcd7e58ffb660f1ae8a3e451c81bfe14d249a66dc02c",
+      "bytes": 572466,
+      "origin": "BB-bannieres-compositions-C02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/c02-m01-m02.jpg",
+      "sha256": "4f0065da4d0f05c0c3f771e48153ebf527ffad81decbb47d0b2d4cb3f1f58c39",
+      "bytes": 467460,
+      "origin": "BB-bannieres-compositions-C02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/c02-m03-m04.jpg",
+      "sha256": "4db2547dccf88047294d86fc4429b4dafb258dd2b97998f2f5d339a5531a6843",
+      "bytes": 473167,
+      "origin": "BB-bannieres-compositions-C02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/c02-m05-m06.jpg",
+      "sha256": "560eb64adc5435f2838bed7e559a8146faa28ccdf75e3693ee738cd9a89ef9f8",
+      "bytes": 478631,
+      "origin": "BB-bannieres-compositions-C02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/c02-m07-m08.jpg",
+      "sha256": "16c7ddcab0c15c9d0e335d6cb1b6598b06caea1698f169c23b51fccd40ca3383",
+      "bytes": 490481,
+      "origin": "BB-bannieres-compositions-C02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/c02-m09-m10.jpg",
+      "sha256": "b0c43ec908f3f33d98a74548e9eeaea3f5bb73fe552fd4e72e0a8105192c9ca0",
+      "bytes": 490161,
+      "origin": "BB-bannieres-compositions-C02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/c02-palettes.jpg",
+      "sha256": "d3a9b085527ecb8ee197f791f8065a75a4e2780d7b67d1079ce6c48ecb91d1e8",
+      "bytes": 392460,
+      "origin": "BB-bannieres-compositions-C02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/detourage-clair.jpg",
+      "sha256": "f9381374af2e087a8a9837a7d6ff438a35880e28831438613adc9211e782f917",
+      "bytes": 403323,
+      "origin": "BB-bannieres-detourage-B01-B08.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/detourage-sombre.jpg",
+      "sha256": "47ac5e12e35d6ef4e3b6e7e1ecd25cb882643e86cf2995ac8ccccc5d9f18b494",
+      "bytes": 395131,
+      "origin": "BB-bannieres-detourage-B01-B08.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/ep02-assemblages.jpg",
+      "sha256": "cc64ac922215dc471c675e97123843b4ec4a1deb7677ddb61e40d10bc7f001f3",
+      "bytes": 643126,
+      "origin": "BB-bannieres-emblemes-pilote-EP02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/ep02-b08-e076.png",
+      "sha256": "65e6e8c3a6c9cac1dfd2708a518993c09d865f7edf6866a1942b496fd7a8af29",
+      "bytes": 910976,
+      "origin": "BB-bannieres-emblemes-pilote-EP02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/ep02-comparaison.jpg",
+      "sha256": "0c0a759cd3beede4f118a0ce370ea63d79fb6a28fc09ece5464795f9c145d566",
+      "bytes": 815762,
+      "origin": "BB-bannieres-emblemes-pilote-EP02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/ep02-symboles.jpg",
+      "sha256": "993e6b59923ac6ae84419571047674b2ac9f1901b09f481af91a8b1abb553c00",
+      "bytes": 422778,
+      "origin": "BB-bannieres-emblemes-pilote-EP02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/h02-clair.jpg",
+      "sha256": "f8b40978f486c0f5129b7361dd6b08e460586702b656a5f634c2f1d78087a950",
+      "bytes": 621961,
+      "origin": "BB-bannieres-harmonisation-H02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/h02-details.jpg",
+      "sha256": "6188e290d2adf032a0fa093e20b1b88566b3109434e26814f631f12cc9b9ea0b",
+      "bytes": 617301,
+      "origin": "BB-bannieres-harmonisation-H02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/h02-sombre.jpg",
+      "sha256": "4948a01f19c40b1445fb05ec89ff5ae3e0a95bbfbd038c11406c7b3511562fde",
+      "bytes": 617372,
+      "origin": "BB-bannieres-harmonisation-H02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/n02-clair.jpg",
+      "sha256": "1edc964c3d2863d686c1e249e31e046b7b6164647e7feb4a3ba6f9294959f6e8",
+      "bytes": 524058,
+      "origin": "BB-bannieres-neutralisation-N02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/n02-details.jpg",
+      "sha256": "a3b412d8d2617ae4d614e6256845ba9b1732fa42df15939f7522e3f53d529ebd",
+      "bytes": 594166,
+      "origin": "BB-bannieres-neutralisation-N02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/n02-sombre.jpg",
+      "sha256": "592822a99c672e0c36b8078d8dd0ff7186fdeeae7f3b2607f5b57526f0a3fa2d",
+      "bytes": 521351,
+      "origin": "BB-bannieres-neutralisation-N02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/p01-d02-clair.jpg",
+      "sha256": "52582546116f1dfc6f3036967da4039363f1c055055515f7980c32211b90c4df",
+      "bytes": 732081,
+      "origin": "BB-P01-emblemes-peints-detourage-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/p01-d02-comparaison.jpg",
+      "sha256": "e229800c87e4627500ece2348c3475fa7e971b5289365e2ee20c02c15ba587dc",
+      "bytes": 361268,
+      "origin": "BB-P01-emblemes-peints-detourage-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/p01-d02-sombre.jpg",
+      "sha256": "8988f741d2658ed34c3ddb42dc57c917a8c3eb5967698bc9ef782d62906eccf4",
+      "bytes": 726814,
+      "origin": "BB-P01-emblemes-peints-detourage-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/p02-d02-clair.jpg",
+      "sha256": "e772a063fafa04d5b521552fd598a71bef81a6afa6bc62dd92c49c163d90c4c0",
+      "bytes": 672347,
+      "origin": "BB-P02-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/p02-d02-comparaison.jpg",
+      "sha256": "ce4182d28c612ac35db7d76641445805a75a3221079d915644701a0e4e2131ad",
+      "bytes": 369898,
+      "origin": "BB-P02-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/p02-d02-sombre.jpg",
+      "sha256": "fcab7ccb2b379a417151dced15ba4ecac782270581c023821bba71b201976cb4",
+      "bytes": 674146,
+      "origin": "BB-P02-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/p03-d02-clair.jpg",
+      "sha256": "f350777f3688aeff984e20726104219eb272c15894083aa5b6e82643c6ed13b4",
+      "bytes": 792118,
+      "origin": "BB-P03-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/p03-d02-comparaison.jpg",
+      "sha256": "4fc4276f763cdedf6a59ac27f5ab750ac3f5a44aa76f8769fc686789bf159087",
+      "bytes": 515312,
+      "origin": "BB-P03-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/p03-d02-sombre.jpg",
+      "sha256": "b452e411f73c47725bb0694e63518c91eee8214e0294995688113ddab6dd2887",
+      "bytes": 770071,
+      "origin": "BB-P03-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/p04-d02-clair.jpg",
+      "sha256": "671cba30ebbd30da8238b42da6d66aed2e001d6deb3373c90d71d7101a66cec6",
+      "bytes": 490494,
+      "origin": "BB-P04-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/p04-d02-comparaison.jpg",
+      "sha256": "e91e2edbce35eec6dcbd5e07926f79f515d97ae1b64f836ddb4a28a6c5f56f9f",
+      "bytes": 502478,
+      "origin": "BB-P04-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/p04-d02-sombre.jpg",
+      "sha256": "0393e36b2d7768330b9eefd57e7242feec7372ee3769d496dcf28abc66810aac",
+      "bytes": 511040,
+      "origin": "BB-P04-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/p05-d02-clair.jpg",
+      "sha256": "c006a4d1c62fa96df4d6a0c2bca15d0a1fad1a9b8b11cc63d9a81cbf5dc0f630",
+      "bytes": 770012,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/p05-d02-comparaison.jpg",
+      "sha256": "cc62321282bfde77220f9f0baae560271a4b5e8fa7f0c981a2d4c72c59aac003",
+      "bytes": 441777,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/p05-d02-sombre.jpg",
+      "sha256": "1fb1d9971223d5ecce2de401bf9c0cad94dd261ea838361b1b611a9239483e1f",
+      "bytes": 777743,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/p06-d02-clair.jpg",
+      "sha256": "d4ea5bb9288ee0e5651fdd7e09341921cd79b6d52102ef3511e1a03c3875aa0e",
+      "bytes": 813859,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/p06-d02-comparaison.jpg",
+      "sha256": "86f833ff53b287b20917e2f4f1fc5c786d2ab78e2dfa89a38303aa98f94d06ab",
+      "bytes": 575806,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/p06-d02-sombre.jpg",
+      "sha256": "61cbb0ebf7a52a47c9849cc298664e10fb6fe0758e056a0244e452670b12d975",
+      "bytes": 798873,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/pilot/ep02/emblems/e001/emblem.png",
+      "sha256": "608cfd83141759c122220f6c98616d3eccdcfd564ca06a93f6ebfd55a62b13be",
+      "bytes": 24128,
+      "origin": "BB-bannieres-emblemes-pilote-EP02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/pilot/ep02/emblems/e001/source.png",
+      "sha256": "4206f8f2862afc4f02f881adff25fdb2c7c188ffa563f7bb489fb5c6766f0127",
+      "bytes": 125983,
+      "origin": "BB-bannieres-emblemes-pilote-EP02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/pilot/ep02/emblems/e001/tint-mask.png",
+      "sha256": "8de1e474fe43a65d663a939bc8af718fcb937567759fef1df745a4dee76ca367",
+      "bytes": 12241,
+      "origin": "BB-bannieres-emblemes-pilote-EP02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/pilot/ep02/emblems/e009/emblem.png",
+      "sha256": "dd913c50d051a91c7fd6375cf0c9b2e3da1bce0cb13ede280e562ab62f7cd452",
+      "bytes": 31733,
+      "origin": "BB-bannieres-emblemes-pilote-EP02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/pilot/ep02/emblems/e009/source.png",
+      "sha256": "f6b9118d57c41b5670bb22b1b575cfa17f6ed37f8b6464ef17bde0ebe4f8307c",
+      "bytes": 140582,
+      "origin": "BB-bannieres-emblemes-pilote-EP02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/pilot/ep02/emblems/e009/tint-mask.png",
+      "sha256": "ce6ba2df57253dbc12a4fec4bf65ccf606da54c38649520a2e8f8a0bef1bbc40",
+      "bytes": 18907,
+      "origin": "BB-bannieres-emblemes-pilote-EP02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/pilot/ep02/emblems/e049/emblem.png",
+      "sha256": "bbafeb33fb881d11e8408ec9bf40135a3f0c33424807c5254bfe7eba2f486565",
+      "bytes": 37680,
+      "origin": "BB-bannieres-emblemes-pilote-EP02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/pilot/ep02/emblems/e049/source.png",
+      "sha256": "3b6a3345f13ebbcb3b591bf5b959a594b2181c9e391bf8f1457c0e050b951f20",
+      "bytes": 182820,
+      "origin": "BB-bannieres-emblemes-pilote-EP02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/pilot/ep02/emblems/e049/tint-mask.png",
+      "sha256": "28d69f2fe546ffa4109e0f4f7a32f80a9c0ccc33a5c13ba4765332d4fbd587d5",
+      "bytes": 24284,
+      "origin": "BB-bannieres-emblemes-pilote-EP02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/pilot/ep02/emblems/e076/emblem.png",
+      "sha256": "314aa226efcffce67365407d285a7a7393b290633924be1e0d3e9475389fdc16",
+      "bytes": 36414,
+      "origin": "BB-bannieres-emblemes-pilote-EP02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/pilot/ep02/emblems/e076/source.png",
+      "sha256": "61be6cdf87269f14d9cb9d8f939ffd9947efc0b63f45a51a8516ab9ffb873eb2",
+      "bytes": 120866,
+      "origin": "BB-bannieres-emblemes-pilote-EP02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/pilot/ep02/emblems/e076/tint-mask.png",
+      "sha256": "5ad3de4bf8eb37ea8e2e8f3c113b90279abc2a287ab17425393ff584434df0c9",
+      "bytes": 19347,
+      "origin": "BB-bannieres-emblemes-pilote-EP02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/r02-clair.jpg",
+      "sha256": "977f0541e0d86af9dc2a79d6d86c6bda924b39d7d6cf8dd384b41f826428be22",
+      "bytes": 487352,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/r02-details.jpg",
+      "sha256": "3e2eb988ff432ebeea7d15d1fbc05b4f9b6ea528e90d5b974f13c8cb58f0ac5c",
+      "bytes": 277781,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/r02-duo.jpg",
+      "sha256": "88ec4b04939b32a0b35be08fac4f8c9e364a2ff6f774631a6b49e40d0a3c8844",
+      "bytes": 554955,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/r02-masques.jpg",
+      "sha256": "a9a3475c4c411dc7546a880290ecfeeeae70cb10e234d63ac1e62b57c7bd10a5",
+      "bytes": 295698,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/r02-sombre.jpg",
+      "sha256": "dbdcabe92872ef3c49b80061ec2fc1b31643097d4607ba1f38a46ed9f2d647c1",
+      "bytes": 417837,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/r02-uni.jpg",
+      "sha256": "e712ece2ea0c14ca054c803adef9f78a029d6d3165f65927f0855c3449543a7a",
+      "bytes": 506113,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/rapport-c02.json",
+      "sha256": "3ce91470022654acf096ecffa4188937f74ce7bc544fe909c6d2aaaf4a485ca7",
+      "bytes": 14103,
+      "origin": "BB-bannieres-compositions-C02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/rapport-detourage.json",
+      "sha256": "049c5bc2d40be6f31f405af5963d44f7208a3a93c02be97e0c25226a5e740a4f",
+      "bytes": 4125,
+      "origin": "BB-bannieres-detourage-B01-B08.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/rapport-ep02.json",
+      "sha256": "e9881ad8855e7f95429b9f3189e107c001a9a46cd8fd136bb35f27b3344b5d30",
+      "bytes": 9686,
+      "origin": "BB-bannieres-emblemes-pilote-EP02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/rapport-h02.json",
+      "sha256": "7203dd80e88eada1e71f835d38325ccd4bb3bae733a5595b33beb447f4022b49",
+      "bytes": 3837,
+      "origin": "BB-bannieres-harmonisation-H02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/rapport-n02.json",
+      "sha256": "e02d98279968a239389c33502ad005cb2fe2e067a15055c39e5812728c733610",
+      "bytes": 5042,
+      "origin": "BB-bannieres-neutralisation-N02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/rapport-p01-d02.json",
+      "sha256": "d33dad5b37a9e691059050a8cc56ef7b0f5fab9754872de1309202efec178e64",
+      "bytes": 8184,
+      "origin": "BB-P01-emblemes-peints-detourage-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/rapport-p02-d02.json",
+      "sha256": "c6b5bcdf2329bba87661eae71f72c133a624025d84f85c3440c4de18fc04b61e",
+      "bytes": 5520,
+      "origin": "BB-P02-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/rapport-p03-d02.json",
+      "sha256": "f298402990634f3542fd43db4c1f48b19bac2fee4a0b1e4d5988d9a258990ffe",
+      "bytes": 5835,
+      "origin": "BB-P03-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/rapport-p04-d02.json",
+      "sha256": "fe6f7cdbc05acbe397d2e778f2442d6e12ae55dacfaae22f2944fccc3306fa60",
+      "bytes": 4235,
+      "origin": "BB-P04-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/rapport-p05-d02.json",
+      "sha256": "5f97cb501e8a2989fd5128e53ccb0006a6ab47f00a1bbb4ced8701c4be7bbe84",
+      "bytes": 7816,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/rapport-p06-d02.json",
+      "sha256": "df761606c743b16a428bf392798862bce8249b589a9c6f88b83f67eaef12e944",
+      "bytes": 10665,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/rapport-r02.json",
+      "sha256": "153a7d0338b7942a73237ba848ca054d178da6af81e56f3362ce8c9dbccc5a97",
+      "bytes": 7577,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/references/p01/concept.png",
+      "sha256": "d76a54207120bafc8ec584d9e113a381c621765a2ac0ef03c670555804aab0dc",
+      "bytes": 4208888,
+      "origin": "Emblèmes Blood Bowl en tissu usé(1).png"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/references/p01/painted.png",
+      "sha256": "202342601f3d023d06df9218d6d193810345e9d375c2853779cf016583cd21ee",
+      "bytes": 4241114,
+      "origin": "a_detailed_textured_illustration_a_grid_like_coll.png"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/references/p02/concept.png",
+      "sha256": "f7537c8b035d5ffd80037068251471c6ce90f3215d68c45146cc155738020c87",
+      "bytes": 4200300,
+      "origin": "Planche d’emblèmes Blood Bowl 17–32(1).png"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/references/p02/painted.png",
+      "sha256": "0f28210b21b7a481a11947422756a321fc144c509dc2362bb7744400e6c9bb26",
+      "bytes": 3941420,
+      "origin": "a_detailed_illustration_of_a_4x4_grid_panel_of_med.png"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/references/p03/concept.png",
+      "sha256": "b8cec7695295929d2df3379728743e4d1bd0bf6a1f088de35096621c519d6cb0",
+      "bytes": 4282746,
+      "origin": "Emblèmes Blood Bowl _ concepts 33 à 48.png"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/references/p03/painted.png",
+      "sha256": "607608d75981ce380b191d1e141b8c431ea4c05230ecb176c0d6bb63405707fe",
+      "bytes": 4149741,
+      "origin": "bannière_médiévale_aux_seize_emblèmes.png"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/references/p04/concept.png",
+      "sha256": "0540c8784fd62c7dbf22f59ec7ff14564610d7e4368c0bfa3bafcbdfb45a6074",
+      "bytes": 4105932,
+      "origin": "Catalogue Blood Bowl _ Emblèmes 49–58.png"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/references/p04/painted.png",
+      "sha256": "3a7caaea8a14c072d3067669aa889fef46b1545340f8d9a2f254b334f9294309",
+      "bytes": 3490596,
+      "origin": "BB-P04-peinture-candidat.png"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/references/p05/concept.png",
+      "sha256": "1f73ec8755dc94c632ab916e37c764a75ad59d9efa5f791d0ca9577fa57fac98",
+      "bytes": 4292792,
+      "origin": "Planche d’emblèmes Blood Bowl 49–68(1).png"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/references/p05/painted.png",
+      "sha256": "f640eff95925e9b679cdd9dd62b427ed2b22feb18cdd862581b77e9e23ba58bf",
+      "bytes": 4087502,
+      "origin": "a_detailed_description_a_textured_hand_painted_m.png"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/references/p06/concept.png",
+      "sha256": "53b1ffa7a7fcec9f7a3e98fbe13b897219defd1dbdc8091fb64747170dd99ffc",
+      "bytes": 4257197,
+      "origin": "Catalogue d’emblèmes Blood Bowl 69–88(1).png"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/references/p06/painted.png",
+      "sha256": "76fc14beec37c1b7cfc4bdc24ff8e05258fc149fc759a4c1b9c862a7566054ce",
+      "bytes": 3895488,
+      "origin": "a_detailed_flat_painted_heraldic_patchwork_image.png"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/reproduction/p01_extract.py",
+      "sha256": "b2b1042b8b54fe584787ab5f5cb85abceba31fd7aa354e4a6a00bc900d2d53fa",
+      "bytes": 11354,
+      "origin": "p01_extract.py"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/reproduction/p01_refine.py",
+      "sha256": "2af6e8aaff3d9b589fab0022cbbe285f6083d75ecf546459b8bcdddd004c43e7",
+      "bytes": 5324,
+      "origin": "p01_refine.py"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/reproduction/p02_d01_final.py",
+      "sha256": "d2f1da6779c223bc60f27d748a46112efe2aea8ad3ba8644d8aece2d8de65b7a",
+      "bytes": 13901,
+      "origin": "p02_d01_final.py"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/reproduction/p02_d02.py",
+      "sha256": "a4bf9536078d11b459d3cc6971499ea60a17ee850ca40b6b73a79e0ed4c4aded",
+      "bytes": 6329,
+      "origin": "p02_d02.py"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/reproduction/p03_d02.py",
+      "sha256": "7b598ee4a63269f5efcbe8a92334723528d0bdf6c54acc2f709f610c76730d2b",
+      "bytes": 7316,
+      "origin": "p03_d02.py"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/reproduction/p03_extract.py",
+      "sha256": "a71b153ad88493099375c9da63f6858c325e35dc8688d8b1f37176ff4ef1c273",
+      "bytes": 13497,
+      "origin": "p03_extract.py"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/reproduction/p04_d02.py",
+      "sha256": "51dc60ebb42c88d800769e35bf5565fe1e3f1160147b64e5bd85f18c8ae4ca19",
+      "bytes": 6622,
+      "origin": "p04_d02.py"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/reproduction/p04_extract.py",
+      "sha256": "e35e1aa4ba2b4f39b6d129d1daf97d95be6f25b5b3c63e65ffcb539c9ca22018",
+      "bytes": 7569,
+      "origin": "p04_extract.py"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/reproduction/p05_d02.py",
+      "sha256": "76d73ebb20cb68c1b97d61d4fb7968ffd4dfc6765875a9737b631f3ee574003a",
+      "bytes": 7259,
+      "origin": "p05_d02.py"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/reproduction/p05_extract.py",
+      "sha256": "28d25f6b4da5e70329b91fb7e5178a9920459e4ef10269dec059546418c45e47",
+      "bytes": 9020,
+      "origin": "p05_extract.py"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/reproduction/p06_d02.py",
+      "sha256": "cde71ffd51de2ea3a46eec49626c7ca3d692da94bc72b54e5c727947805a37a4",
+      "bytes": 9020,
+      "origin": "p06_d02.py"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/reproduction/p06_extract.py",
+      "sha256": "5bc9783d6d9de0b39e4bcb5c30cefe3ca7dcff50c5b2dc8318cc69dbddeb8875",
+      "bytes": 7303,
+      "origin": "p06_extract.py"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/reproduction/p06_refine_initial.py",
+      "sha256": "f9fc5f88175afdea4fdd10fb68be4915c491aca771b09bd4b2b554481bb43ab7",
+      "bytes": 2647,
+      "origin": "p06_refine_initial.py"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e049/cutout.png",
+      "sha256": "23cec0433d5395b20d647c02f3ea8fa8a5784249325999ce234b6424df9f7877",
+      "bytes": 122921,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e049/source.png",
+      "sha256": "4f36e034341d86c688687758fd67d99c0e116a768bfb68ae49617396ab841c32",
+      "bytes": 105874,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e050/cutout.png",
+      "sha256": "f0154a917b1dd6b33b96f6d191b3c27113551f30fe65dced2aa9d8821dcbd43b",
+      "bytes": 158314,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e050/source.png",
+      "sha256": "dc59c2d9c10bde266b5d65c7ac1cbe5496bc89ccbddff0b6cbc166fe93eeedad",
+      "bytes": 135389,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e051/cutout.png",
+      "sha256": "c9ba650e9ae815041765b9b9645143eb832104f765a73f38cd53e76e1bcc80f8",
+      "bytes": 119399,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e051/source.png",
+      "sha256": "23c43be64ac62832e6a184d9aa8b61d1b747bcbb462d672419588dce93cf919d",
+      "bytes": 103150,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e052/cutout.png",
+      "sha256": "38f1bccbe2074ab6eb814e6af80f5224ef76c24805248dc73feabed04de61450",
+      "bytes": 142332,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e052/source.png",
+      "sha256": "ad29f4057e6d394eda12f1bbf2cf2967b446923e81630535540377b970048714",
+      "bytes": 122061,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e053/cutout.png",
+      "sha256": "9ba5f010ffffebb9525aaa0090e73c337e627ba673849f31e206f35b614771a9",
+      "bytes": 144695,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e053/source.png",
+      "sha256": "e151d4cffc4c6bae8a49b4b5fbd4c35fb55aa0f890f157032c8ad66cfb7cd9fd",
+      "bytes": 125083,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e054/cutout.png",
+      "sha256": "dee090c3cfe7b522fe19ef4a985091cc09fe3c608b7f430d6a3a0b0fdee75665",
+      "bytes": 145848,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e054/source.png",
+      "sha256": "f0347b949a81e40b0338d6ddc85d2b2ce967dc985681378df9a6fb7417adbced",
+      "bytes": 125029,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e055/cutout.png",
+      "sha256": "401486eebf299c82b771005247957497b6e66c3adc5ce483ffcf3b78256e20ca",
+      "bytes": 121932,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e055/source.png",
+      "sha256": "8247490ca9932df94f05364294255606be50aad0b2c44f945dbfe697dd2e51c0",
+      "bytes": 104158,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e056/cutout.png",
+      "sha256": "ca4680384774051484482addd53f2c54c46b5731257cf9b25c5f5be1dc63aec9",
+      "bytes": 154104,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e056/source.png",
+      "sha256": "72269e1015c37739aeef7a9404a2fbaf7b9ddced9db43062db6cadef56e6f2ca",
+      "bytes": 133472,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e057/cutout.png",
+      "sha256": "e0666d63f97f52040aeb285bcea3ee303705e749d9847b483f3a0eac46c0e41e",
+      "bytes": 136635,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e057/source.png",
+      "sha256": "7b06f18a2086096f7292a711d5e5a6f10ca614f319958648c9b7f52035712057",
+      "bytes": 118145,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e058/cutout.png",
+      "sha256": "ba84436e0d53be36fe259195b4cadeec30781d0cd8758a370c12125b7aaca2ac",
+      "bytes": 184391,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e058/source.png",
+      "sha256": "69ce4e3cb96c504d1b89242d1eb59bccefb4a9f387e9b89dccc99ca99cbd6f11",
+      "bytes": 155377,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e001/cutout.png",
+      "sha256": "9bf1fb786e586b9c367072952885f950c9f059660e76770037a9290db291b014",
+      "bytes": 109960,
+      "origin": "BB-P01-emblemes-peints-detourage-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e001/source.png",
+      "sha256": "7ef5aaf0a3a4c1688c4e81350193d15952e52bf5377a8a6fad297e6dc89baf3a",
+      "bytes": 96077,
+      "origin": "BB-P01-emblemes-peints-detourage-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e002/cutout.png",
+      "sha256": "7dc9a6349aa6780a6afdc98ebd41976c0ef0a45c2164d816c271d4e0ce9a569d",
+      "bytes": 176583,
+      "origin": "BB-P01-emblemes-peints-detourage-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e002/source.png",
+      "sha256": "8de97b4d35fd8a77153a82de0c843821acd6b569b6d888c01578e30fe46d4112",
+      "bytes": 154073,
+      "origin": "BB-P01-emblemes-peints-detourage-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e003/cutout.png",
+      "sha256": "954c088b8490379f59b5bab5e3dec53e1e9508cb0767b9db2763972203f03314",
+      "bytes": 193913,
+      "origin": "BB-P01-emblemes-peints-detourage-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e003/source.png",
+      "sha256": "64bf47c4d17f7136044448836f2d3662867ee1ef411c96a5c4f1829f75dd4a37",
+      "bytes": 169377,
+      "origin": "BB-P01-emblemes-peints-detourage-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e004/cutout.png",
+      "sha256": "10b735bae04a0874e690a99fe185124a55dfe93530e99bedef3695a65a924bb2",
+      "bytes": 176834,
+      "origin": "BB-P01-emblemes-peints-detourage-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e004/source.png",
+      "sha256": "8e850bc01fe4199dfc3b58282224b091b686cbe203c17d2646b8a7c1e85dc6bb",
+      "bytes": 152803,
+      "origin": "BB-P01-emblemes-peints-detourage-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e005/cutout.png",
+      "sha256": "551dd631a74bfdfe3c17ee501dd2a47a6a344b22d37027704e7dd1d5f3d5cc28",
+      "bytes": 154785,
+      "origin": "BB-P01-emblemes-peints-detourage-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e005/source.png",
+      "sha256": "7d28e6b2488c3e04c71a8213f3165a00724ec597f1efd84fa141c2b7db02e6e7",
+      "bytes": 135923,
+      "origin": "BB-P01-emblemes-peints-detourage-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e006/cutout.png",
+      "sha256": "8f3afb10b2bded1c857dacc5d3ac185b57b585b797105a116cdbbff60371ac64",
+      "bytes": 225181,
+      "origin": "BB-P01-emblemes-peints-detourage-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e006/source.png",
+      "sha256": "9e2baad39e41d8cd6f15a6a36ed1e82a7ec5d22f34d7cd6a205f31dea3689e77",
+      "bytes": 194970,
+      "origin": "BB-P01-emblemes-peints-detourage-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e007/cutout.png",
+      "sha256": "6b5807a2d85c1402b3cd1c74d71e57d2bed638f21a419b4ee9d84f300757571b",
+      "bytes": 172093,
+      "origin": "BB-P01-emblemes-peints-detourage-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e007/source.png",
+      "sha256": "05ef127d431adbb70cda6f4fd5d77af1f358909ba6b8e353812ccc5f70957ee3",
+      "bytes": 149634,
+      "origin": "BB-P01-emblemes-peints-detourage-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e008/cutout.png",
+      "sha256": "a7c4a44577a4e464b00edf5216a6d4fee340f37282548dba06fdbded4b4a5f32",
+      "bytes": 121840,
+      "origin": "BB-P01-emblemes-peints-detourage-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e008/source.png",
+      "sha256": "46474ce0b5a412dce1301f387f4ee9d62f42088b7f47e5354c7cac5932ce073d",
+      "bytes": 106534,
+      "origin": "BB-P01-emblemes-peints-detourage-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e009/cutout.png",
+      "sha256": "f5a16ae54ef2ca00db0cb350125fe259d1f5f3a38ffa5acee5deb8877041cadd",
+      "bytes": 129709,
+      "origin": "BB-P01-emblemes-peints-detourage-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e009/source.png",
+      "sha256": "13308b22980c8f3d2360d0b5797430c8e38cbed12163dd0a1e2e91ae89206e1d",
+      "bytes": 113542,
+      "origin": "BB-P01-emblemes-peints-detourage-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e010/cutout.png",
+      "sha256": "78089e20f7837627e8d31c5b65654d32f882f1f7d7bf67d8884acd3509953e01",
+      "bytes": 181778,
+      "origin": "BB-P01-emblemes-peints-detourage-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e010/source.png",
+      "sha256": "f833a98d6392250c156f9f2c20b388b31afa3205a4bb439df2f288d566df5803",
+      "bytes": 158904,
+      "origin": "BB-P01-emblemes-peints-detourage-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e011/cutout.png",
+      "sha256": "5555aa4578f8f27fa8516d289f113dc61f0cdfd409c3700881b9ec7a327ec347",
+      "bytes": 141812,
+      "origin": "BB-P01-emblemes-peints-detourage-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e011/source.png",
+      "sha256": "83057787d3683efaee24bec524ee434cdaa15e15793e9a81fb24e6f43c7099db",
+      "bytes": 122944,
+      "origin": "BB-P01-emblemes-peints-detourage-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e012/cutout.png",
+      "sha256": "3900c10e81d6be4b46112345120c38e8d357d71554ba89d4a078cb8c7bc8d302",
+      "bytes": 164690,
+      "origin": "BB-P01-emblemes-peints-detourage-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e012/source.png",
+      "sha256": "d613e62e18561481380a6bdf038f79ec31507d178a55d9a893ef4029b806e5cb",
+      "bytes": 143060,
+      "origin": "BB-P01-emblemes-peints-detourage-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e013/cutout.png",
+      "sha256": "3fd23f4ca7ed60b0346f26b1e9473c1331f1d223d68d7354b02a2bb691ecc052",
+      "bytes": 197285,
+      "origin": "BB-P01-emblemes-peints-detourage-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e013/source.png",
+      "sha256": "ae9070de2d7e4be8b6943ad0eca7f4a11493c9261209424a4c63050c294a3d9e",
+      "bytes": 172023,
+      "origin": "BB-P01-emblemes-peints-detourage-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e014/cutout.png",
+      "sha256": "a1044d44be8e4038558235f25bc91ac9f9950934495a134bc485d456937e602b",
+      "bytes": 218119,
+      "origin": "BB-P01-emblemes-peints-detourage-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e014/source.png",
+      "sha256": "5e0b73e22073a20a05b7e7ead31d332f3e43eb81b53d79522989011104b7b712",
+      "bytes": 187877,
+      "origin": "BB-P01-emblemes-peints-detourage-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e015/cutout.png",
+      "sha256": "2c3857d25e02b942f909ba556ae04b1e1dceb0018f811ba083788804b7218cd9",
+      "bytes": 189765,
+      "origin": "BB-P01-emblemes-peints-detourage-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e015/source.png",
+      "sha256": "e3ffa2a5c67da6131542a5f34ba1257730f924d0ea3beb2822d3a254b50d60c0",
+      "bytes": 164226,
+      "origin": "BB-P01-emblemes-peints-detourage-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e016/cutout.png",
+      "sha256": "74d87cd2382d9898f24d70eea9a7fb387162fb493548ff8e68df855a9bc11849",
+      "bytes": 83458,
+      "origin": "BB-P01-emblemes-peints-detourage-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e016/source.png",
+      "sha256": "b9c46cf539fba0dbdb027f2bebc6f280ac68292e8693b845ca0596dcd0fae500",
+      "bytes": 72795,
+      "origin": "BB-P01-emblemes-peints-detourage-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e017/cutout.png",
+      "sha256": "5ecac57b70e0bc46e52a8e1361b023e0715e41069e4f510defa60372e90e521f",
+      "bytes": 146061,
+      "origin": "BB-P02-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e017/source.png",
+      "sha256": "6ba128896a565118adda4f48d4061742a3513f5cb6cc2552bd78cccef1600f74",
+      "bytes": 126583,
+      "origin": "BB-P02-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e018/cutout.png",
+      "sha256": "4807c0ca9ea94ee9b23b51dcb5cc82c587d6db884eb2fcd5df9b4804e8891f77",
+      "bytes": 191417,
+      "origin": "BB-P02-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e018/source.png",
+      "sha256": "1f1a152f30716673519e7c8091cbcdf6fb9636e250972c1c2e850e082c48f142",
+      "bytes": 164522,
+      "origin": "BB-P02-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e019/cutout.png",
+      "sha256": "d843466c351574b6451f81f29b56055a728348db21eb3fa8fedc5a998327622f",
+      "bytes": 228578,
+      "origin": "BB-P02-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e019/source.png",
+      "sha256": "012132064329aa2ad94f06d09449838d242d82e4ca2946b1f3c81c420ed2e5b9",
+      "bytes": 195595,
+      "origin": "BB-P02-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e020/cutout.png",
+      "sha256": "11834bebc445d03b24a482251e154f80acae956e95836a9331abecbfbb7782d7",
+      "bytes": 161870,
+      "origin": "BB-P02-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e020/source.png",
+      "sha256": "4ba51db98653533e9fe7448885d3f6fa7cee68bc2ac5acbb8d5e4fed8382d05c",
+      "bytes": 140291,
+      "origin": "BB-P02-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e021/cutout.png",
+      "sha256": "ea0cdc3ddc7124477e911394890a46e12a10c24e82ad9819bf2aed6221db91d5",
+      "bytes": 170082,
+      "origin": "BB-P02-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e021/source.png",
+      "sha256": "ab76197acb6bb687f1e6fab494fd82e193da95651d910d8182541d1e7b20dd17",
+      "bytes": 147936,
+      "origin": "BB-P02-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e022/cutout.png",
+      "sha256": "81c23e04bdb1cc132cdb7d9a65661e211e2a6fa8a0aac5ab58c7c5d694ef2b83",
+      "bytes": 222744,
+      "origin": "BB-P02-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e022/source.png",
+      "sha256": "e8563f4209ecf284204d6205e398e81a2b1f0f186f95315d2066c7029b9ce720",
+      "bytes": 191208,
+      "origin": "BB-P02-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e023/cutout.png",
+      "sha256": "2cbb5418c6c825c8cf954e6ced88f9a006d5a2b35671a8e0e216477b0639da08",
+      "bytes": 173954,
+      "origin": "BB-P02-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e023/source.png",
+      "sha256": "4b1de26b60f42c693e9f57be46b6230d25988208acc8a30e33b1b3f8a926f58d",
+      "bytes": 151486,
+      "origin": "BB-P02-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e024/cutout.png",
+      "sha256": "29aa88e883479de398aada1f87d42e94853e74d01f20609f15a852cba41b4096",
+      "bytes": 126262,
+      "origin": "BB-P02-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e024/source.png",
+      "sha256": "17d867701797a49da7a0d3d54f4c31914b3df4c668b75420e701a586c45faf0d",
+      "bytes": 108750,
+      "origin": "BB-P02-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e025/cutout.png",
+      "sha256": "c15a0c01c1d0c39922efe02439995faefab8bea9513bb6373bfc1a7ee6c6228c",
+      "bytes": 213615,
+      "origin": "BB-P02-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e025/source.png",
+      "sha256": "3ed7cab15eff004d900f9bd1ae26f11f8c7a772ec50ac8d444b21abc39b7dedd",
+      "bytes": 182453,
+      "origin": "BB-P02-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e026/cutout.png",
+      "sha256": "7ddcf02ee77b9473b617da10b3c9ec330ada25cf3adea27a4f1d297fac1a4281",
+      "bytes": 184621,
+      "origin": "BB-P02-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e026/source.png",
+      "sha256": "6819e266c332d35af36de0cd143826c9a5fa6d2a23dbd362a7394e0d181f8389",
+      "bytes": 159094,
+      "origin": "BB-P02-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e027/cutout.png",
+      "sha256": "1be177286006a374fcdb4c8836a82ff1e2530ceda4b51ef775f2acfc752aa4d4",
+      "bytes": 170512,
+      "origin": "BB-P02-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e027/source.png",
+      "sha256": "444c973984ec3b366be410ad2b5aff375fd0ac7e5888d2b1a8332716d02b84b1",
+      "bytes": 146681,
+      "origin": "BB-P02-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e028/cutout.png",
+      "sha256": "273e4d9f735be02c1ef6dc6398afc16da599e914b6bc0541609b125d35ea333f",
+      "bytes": 174772,
+      "origin": "BB-P02-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e028/source.png",
+      "sha256": "8455b044267a693d4178294ac884e5cee6031b67c0c292dbcc332217b3bb3fce",
+      "bytes": 152561,
+      "origin": "BB-P02-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e029/cutout.png",
+      "sha256": "31169d2f04a2289c3a9a7e291d1e8116a5b9f91b13e1edea1017b1981ad20eeb",
+      "bytes": 218026,
+      "origin": "BB-P02-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e029/source.png",
+      "sha256": "c751a49e4e588d15774f25e9706de37ae15c04bdc892d82087d9489901b149f9",
+      "bytes": 189861,
+      "origin": "BB-P02-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e030/cutout.png",
+      "sha256": "21df4945d2ac189f037fd6cdc304a1645d47047aa1e08b66721666ee473d0eb1",
+      "bytes": 211704,
+      "origin": "BB-P02-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e030/source.png",
+      "sha256": "e385ecce0b8cc2aa05a75d9fe9b6ddf770f51cef9ef37b3be77d66893e4fcd7f",
+      "bytes": 183408,
+      "origin": "BB-P02-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e031/cutout.png",
+      "sha256": "ff5db9b3c57c0e145c905e9f58de12ded03e492db6af9147a1ad4e49f5051f7b",
+      "bytes": 261772,
+      "origin": "BB-P02-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e031/source.png",
+      "sha256": "e6a404b6d9bd8b2f36fadb17892fd173d91438c1ddc1533fb175b6ee9b77d5cd",
+      "bytes": 226631,
+      "origin": "BB-P02-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e032/cutout.png",
+      "sha256": "65d22cae173c7d70381ecd30cb05388dd9561f88fee5af505dd084f4ff360e82",
+      "bytes": 207107,
+      "origin": "BB-P02-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e032/source.png",
+      "sha256": "5e9ee3363083add6ec3a3ee38bca2223395efa095bf1ca7c4c77cf9c878c744f",
+      "bytes": 177838,
+      "origin": "BB-P02-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e033/cutout.png",
+      "sha256": "952d6d3a3ee9128dc54dbb1ca3a3ad10922591af20d6fcba8b6c5fb63272d39e",
+      "bytes": 207159,
+      "origin": "BB-P03-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e033/source.png",
+      "sha256": "a26fa29bddea3e7caa0c4b92b6390bfbc70f478854cbf1a2f789380fe259c07b",
+      "bytes": 179222,
+      "origin": "BB-P03-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e034/cutout.png",
+      "sha256": "93a8259e355ae5b14930400550178308a063820f6080c492869d25f126881d09",
+      "bytes": 217600,
+      "origin": "BB-P03-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e034/source.png",
+      "sha256": "ef0f72e0365bee77624dcfd1afb7692a28b9431741961d287ec05976d73cdab3",
+      "bytes": 188940,
+      "origin": "BB-P03-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e035/cutout.png",
+      "sha256": "79832d7bc4401774013c9165eb722b6aa793381116853fa6bad830aad3145c77",
+      "bytes": 240845,
+      "origin": "BB-P03-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e035/source.png",
+      "sha256": "1117da359e87d7a18c2554a9ac0bca91d9e349e92a507283a519fab11ead1351",
+      "bytes": 205082,
+      "origin": "BB-P03-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e036/cutout.png",
+      "sha256": "61f3bf56f325292b8ca57b9e50868e4dcae9fa1d55cdd3736cc33aaf44feea7f",
+      "bytes": 212416,
+      "origin": "BB-P03-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e036/source.png",
+      "sha256": "b67d984f0c6e8f9ce6fd174618bf579ffe47e11ce4d91422c45cf2cd5b938a86",
+      "bytes": 182734,
+      "origin": "BB-P03-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e037/cutout.png",
+      "sha256": "44334817e48bfc7b71b3165e8a5c9f7d30d97cfc13331f33c81d3dd6d5a58316",
+      "bytes": 197181,
+      "origin": "BB-P03-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e037/source.png",
+      "sha256": "404efe4833120bbcf7300b8541b4d8de55d20c1d79fb8bd3f117fa8b61a01f7c",
+      "bytes": 171009,
+      "origin": "BB-P03-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e038/cutout.png",
+      "sha256": "3c2ac1f002d12a5252bd3c8091250d9cf85880558b920cb8abdfa8ebfdfd2f6a",
+      "bytes": 225677,
+      "origin": "BB-P03-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e038/source.png",
+      "sha256": "7bc8e40a8c2cbadaedb44e869c9a52584f77e657f10a261e17b8a22d4c99715f",
+      "bytes": 195025,
+      "origin": "BB-P03-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e039/cutout.png",
+      "sha256": "92516f1628a730c98ba1f89269b485fa99e1b5bdf878a7a45331a5ee1cab5787",
+      "bytes": 187565,
+      "origin": "BB-P03-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e039/source.png",
+      "sha256": "029a85c07cea3459af977fb4dd42cedfe386355d5ab1772600521c925ed503eb",
+      "bytes": 161089,
+      "origin": "BB-P03-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e040/cutout.png",
+      "sha256": "d91e40f4628438bbf9f9669c2d1d545352ef015f3c61e4e2b83583a9a7e45ac9",
+      "bytes": 190880,
+      "origin": "BB-P03-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e040/source.png",
+      "sha256": "4b36a9489450e2cafb566b293b9f165e2410f2d9a28d83f566ce70cac24fb3ff",
+      "bytes": 165417,
+      "origin": "BB-P03-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e041/cutout.png",
+      "sha256": "ac62c018998d864d35ab434300ad9dffb6cb9e4eb50ac5b24e674a80d9c41ae6",
+      "bytes": 244904,
+      "origin": "BB-P03-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e041/source.png",
+      "sha256": "4ba29bd1ee3e2cff0ca755bd25effb2df725f648051c0fdea621111112737b67",
+      "bytes": 211224,
+      "origin": "BB-P03-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e042/cutout.png",
+      "sha256": "b1f4ae0cbcf0e503db0e2b3720dd1e87dca2e339512e545a4f90ce4d37d7e78d",
+      "bytes": 200639,
+      "origin": "BB-P03-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e042/source.png",
+      "sha256": "ffbafbe8f357924fe7517b25a81d4464f2755a0e457c71c0071f8a8ad1bf8870",
+      "bytes": 172525,
+      "origin": "BB-P03-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e043/cutout.png",
+      "sha256": "5548e5cc9a5516cba2267c0649be49e27175618d1f3ff96f90e048e0f0bfa38a",
+      "bytes": 177917,
+      "origin": "BB-P03-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e043/source.png",
+      "sha256": "74433e9ae753bf3fa0cd0dc81cbe3a304dc37d03b5d56b78d46be82a3014f701",
+      "bytes": 154117,
+      "origin": "BB-P03-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e044/cutout.png",
+      "sha256": "28c832d614f2205919e7d4bda9eb6c784bac117b3c5f1a8db37474f7b1161640",
+      "bytes": 230776,
+      "origin": "BB-P03-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e044/source.png",
+      "sha256": "af4256505f02d35e783bb7091ace7edf1df0be2967591ef4825fcd4593a3f3d6",
+      "bytes": 198774,
+      "origin": "BB-P03-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e045/cutout.png",
+      "sha256": "d352d91e06b160900e49edcd7cd8c30a48dd40bac8f1706b39e4e4f4bd23cc87",
+      "bytes": 169758,
+      "origin": "BB-P03-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e045/source.png",
+      "sha256": "d608ccb7ea998bf628cd00e6a2f13977ee170fd8c97de5f10ac8d6455027f5c6",
+      "bytes": 147127,
+      "origin": "BB-P03-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e046/cutout.png",
+      "sha256": "38ff6f140c27c01269f48110810cef69157b4263576417d9875d7704815c49cd",
+      "bytes": 248833,
+      "origin": "BB-P03-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e046/source.png",
+      "sha256": "a7a828b1f6530bc6aa88e6cd01bf0302cf79fff9abcfadaa82a7c92f236772cc",
+      "bytes": 211751,
+      "origin": "BB-P03-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e047/cutout.png",
+      "sha256": "ce3053b046fe83fbdaa64a4cef3d1edf9562deaa0c32404212ba25949b260451",
+      "bytes": 187061,
+      "origin": "BB-P03-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e047/source.png",
+      "sha256": "a268a8af8572177fffb598dec9fdaed382360c3c08950e0b8cd3cd8960a89428",
+      "bytes": 162147,
+      "origin": "BB-P03-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e048/cutout.png",
+      "sha256": "c2852a8e00243c3d29d3bd8db4d62cac09dddf02d5ef7ec81e9b9e185e6305c8",
+      "bytes": 216722,
+      "origin": "BB-P03-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e048/source.png",
+      "sha256": "3c48e041bd02fca8b73c6c2ecad7c9ddb03940e47b9785a5e640c036b5aead71",
+      "bytes": 186201,
+      "origin": "BB-P03-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e049/cutout.png",
+      "sha256": "cd74c2160b97b37423cdbe19783b7966391079a5eec936e96fc4866b8731cce4",
+      "bytes": 227828,
+      "origin": "BB-P04-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e049/source.png",
+      "sha256": "17510fd9f0106cc6cb39e7173b91e61552e33c7aec4050812939894181a7ebec",
+      "bytes": 195381,
+      "origin": "BB-P04-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e050/cutout.png",
+      "sha256": "2ff14108d0a95010b91c4fa44a314e990e09283ae4436ab24ec18597978aaf02",
+      "bytes": 183868,
+      "origin": "BB-P04-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e050/source.png",
+      "sha256": "5d6cfde9da37bfe5c02223ff9fb50e48035b1b27b5caa9c5d70c4450a204605a",
+      "bytes": 159918,
+      "origin": "BB-P04-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e051/cutout.png",
+      "sha256": "0cf9642077e0ea94ebf41e46c5a8c7fbb6ef6064e98792955c4b958d3815f804",
+      "bytes": 277609,
+      "origin": "BB-P04-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e051/source.png",
+      "sha256": "ce161d557bc015d158ddeed169460a4772a9b765a4ab85e4082cc65b7f490106",
+      "bytes": 241058,
+      "origin": "BB-P04-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e052/cutout.png",
+      "sha256": "9112df9cfe7217187bbfc7a2c21f23421ab739829cf0152e6b117126d97a20ef",
+      "bytes": 207069,
+      "origin": "BB-P04-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e052/source.png",
+      "sha256": "7c533057a534767d4a792eb954a974b98c37de714bc6ca6e9e1f8e65d7a48194",
+      "bytes": 179940,
+      "origin": "BB-P04-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e053/cutout.png",
+      "sha256": "8a561d548240fce851db6ece64b71ccf08c8b38c908f0d5d960c39e6827a5db8",
+      "bytes": 271998,
+      "origin": "BB-P04-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e053/source.png",
+      "sha256": "ea1b309293252391058c7bce89c8846dfaeae7414d30baae61d60ac41ef28969",
+      "bytes": 233756,
+      "origin": "BB-P04-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e054/cutout.png",
+      "sha256": "09b05e04df137557e83b90d6b6fab1eed3b148ab346ad0f6a712028e96f8581b",
+      "bytes": 251110,
+      "origin": "BB-P04-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e054/source.png",
+      "sha256": "b1953b8ff6674ef01b3dc22987a282154a8be74562bb53fbf048c6b1fc544134",
+      "bytes": 217834,
+      "origin": "BB-P04-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e055/cutout.png",
+      "sha256": "78c8c289a66819a866409f650badc3b5ccacba989527c735a4b2d654e5d490be",
+      "bytes": 324720,
+      "origin": "BB-P04-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e055/source.png",
+      "sha256": "55147fb538c1cd9f837fa5a564c8aa70b61a44e0a5d0fffb208f491b798b6267",
+      "bytes": 277402,
+      "origin": "BB-P04-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e056/cutout.png",
+      "sha256": "387c19d7aa07617325a9d5a668f3a1a0e167c51c17195c92fe81019472d66464",
+      "bytes": 247900,
+      "origin": "BB-P04-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e056/source.png",
+      "sha256": "97c24ebf9524feb99de780a37b59706da721b0f9935bce92e0a7dc6d7d642c0a",
+      "bytes": 212394,
+      "origin": "BB-P04-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e057/cutout.png",
+      "sha256": "44f71aec529ff38542d0af6458741d5e2dfc4eb0272d87a0fe54cb25e5dbf182",
+      "bytes": 280235,
+      "origin": "BB-P04-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e057/source.png",
+      "sha256": "88bde4249a8bd1f6a670dbd808bf6a4fbf12b25eddfe1afade0dfc0d7d19a7e0",
+      "bytes": 241467,
+      "origin": "BB-P04-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e058/cutout.png",
+      "sha256": "54ae03a8b6a324fc32b0da6e2c75c4d9f605205b67a685e30a1965399cfc3f69",
+      "bytes": 319108,
+      "origin": "BB-P04-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e058/source.png",
+      "sha256": "f193da74f9cdea28d8a52ece54673131c74ac0bed7b613f92b40b7836a8e41a2",
+      "bytes": 274105,
+      "origin": "BB-P04-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e059/cutout.png",
+      "sha256": "33e7cefe1657f44ef212c5985f0ae50727c12037f86605ced6bb32ad66dac0f4",
+      "bytes": 195605,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e059/source.png",
+      "sha256": "9128fe5daed5592c673945652f132349c29aae1201d716a746a4b1f79253bb70",
+      "bytes": 167557,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e060/cutout.png",
+      "sha256": "1bf3e0c8797c7551f434b1c95e7b3cf2d3fd4c2d6968abbdf75c369bed914014",
+      "bytes": 131845,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e060/source.png",
+      "sha256": "f8148d1b65546d5f7fc59e884fa886fc02fbaaf82074d1a1906e2427f6692af6",
+      "bytes": 112837,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e061/cutout.png",
+      "sha256": "c698e31b1e39e3bae1e471f00768b966d81addc6b0f8848e71d0eaa2226af9c5",
+      "bytes": 195158,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e061/source.png",
+      "sha256": "d74d95c49a87b26d710840adef36b0ca2bdbb0ac44fe1660cca7162074335895",
+      "bytes": 169345,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e062/cutout.png",
+      "sha256": "eb8c4af3f9a756c954bf80eec23a4e9127a475e4a7c680937513afbd4c0e502b",
+      "bytes": 175980,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e062/source.png",
+      "sha256": "94f91fbe0970c21f16e13e201d473a4cbb5547353d0f1912434f8d9925de9fa2",
+      "bytes": 151754,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e063/cutout.png",
+      "sha256": "207c47f66c248fc092fe622bbc9c14523c1949a5a9d1bd44849eef82a159c4a0",
+      "bytes": 155274,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e063/source.png",
+      "sha256": "4bab253c531c17a40ca634a23224b3e226c7fea322adb2e3f764d6469561bf39",
+      "bytes": 134478,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e064/cutout.png",
+      "sha256": "c64a468eea47c6f86d7368f3006453ffdc6abddb11c7050ed91f712dc144f1d6",
+      "bytes": 172530,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e064/source.png",
+      "sha256": "8ed0eb87260190beff4869cffa67d38b00b71c6f1905fd7b2c28ce61b629cc93",
+      "bytes": 146993,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e065/cutout.png",
+      "sha256": "ebdefbced9e347fc147d844a9d3f68a5b5021b5d9d15318823ae7650c098a51d",
+      "bytes": 143584,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e065/source.png",
+      "sha256": "7466f7d6e89cb4826df7440e3503daf266e246bb642d0c95354d101ce4d5a0b8",
+      "bytes": 124395,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e066/cutout.png",
+      "sha256": "66d051640d3de2a983e6aff1fb265fde79550e1b5ef54c7a91c21e887b4a31c8",
+      "bytes": 113550,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e066/source.png",
+      "sha256": "7fcffb0f18ad3d329f6cf92e6803b1a9c8c3d6beeabcffd0013a7d1eaed136a8",
+      "bytes": 97074,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e067/cutout.png",
+      "sha256": "469b4352b99181a157b26629cecbebd8c8a2103cd1604de24fc03040393de968",
+      "bytes": 108595,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e067/source.png",
+      "sha256": "dd2c0835db330add0c78cc138ed7214641cd628a437c5d09d89ae99357b23b63",
+      "bytes": 94000,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e068/cutout.png",
+      "sha256": "84962cf3f16824e6940c70f44673c4fa5cf5444aa5a734e4eab84aac2cb2341e",
+      "bytes": 170138,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e068/source.png",
+      "sha256": "d5785d21d42595e03007f4d6c80dd7fc54fd9b6457ab0d70fc5757853de1e74d",
+      "bytes": 147418,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e069/cutout.png",
+      "sha256": "f5a97d9c0d4d77df46abf9779265f16877c5784b93b7be274e673cba786a9f94",
+      "bytes": 160255,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e069/source.png",
+      "sha256": "8f2bf159a677cef99edd51802d4a802574c1bf01810e46b6d51d34bcb3d8904e",
+      "bytes": 139398,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e070/cutout.png",
+      "sha256": "658a0d25d5d28bbc9f298c4d4f3b81259f621e41dffa189a8996f69dbd0a049e",
+      "bytes": 155805,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e070/source.png",
+      "sha256": "04f27e6fdbac3cc3effef158a154176b39b14e920602f2278432339fc5640e24",
+      "bytes": 132632,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e071/cutout.png",
+      "sha256": "4d6eac5d6045a9ad1c4841ceed81d10f82e13286fa2d03a85aa3c033f610ab63",
+      "bytes": 125795,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e071/source.png",
+      "sha256": "94e0f38e70536c12e1a7c3b964df78b01852d227cbd89cbef598f46c7183983f",
+      "bytes": 109205,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e072/cutout.png",
+      "sha256": "b7b357301b3d2c97a85113212811ea8b6fc650d1761a6d38ddf4d928654f2c3e",
+      "bytes": 146723,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e072/source.png",
+      "sha256": "c41235eac58a8fcd721ad0a014f104906fcaa746b10f894cb7f6649ef84f3b6c",
+      "bytes": 125784,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e073/cutout.png",
+      "sha256": "b67aae3eedbe92a37cb6159648fa031bb5e4413107085272ab40a1835f0dd749",
+      "bytes": 130717,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e073/source.png",
+      "sha256": "a12a54706c8560b7ff9c20686f94ae993e355fe4423ff8c9198946625967c8f6",
+      "bytes": 112308,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e074/cutout.png",
+      "sha256": "d630280089d96112bbfa5cac6ba609b7189199cc980d26644c0508e5d7fd9163",
+      "bytes": 130750,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e074/source.png",
+      "sha256": "b2579326585773913cc574e3a81ffc121057c3e38d213cb8a64bfee0a0dbebf8",
+      "bytes": 113543,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e075/cutout.png",
+      "sha256": "228e32ca9faa1602f9ae33613e69a00087e8324463b8c651d1b320260c16f164",
+      "bytes": 133741,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e075/source.png",
+      "sha256": "c79f6debbbdf645fb114021923e87568c528226b0cca965fb95e6f0439f9073b",
+      "bytes": 115743,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e076/cutout.png",
+      "sha256": "c316517726132ee6519b40d0bd552bcf1bd78c9b3323d389f43894e587f973dd",
+      "bytes": 128593,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e076/source.png",
+      "sha256": "c586ee743cc36f24c87e7a533076e072b293baefb95c10fb75967566d4a2eedd",
+      "bytes": 111290,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e077/cutout.png",
+      "sha256": "5f6d6c5f9620c5093b689a3e7ed1861e5bc397d3299ef0f96cbf5f0ad9665113",
+      "bytes": 145660,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e077/source.png",
+      "sha256": "1baa193dd0e7f037b6243eb007d9c1d45644540f00cf746bc29ee9e4299f2473",
+      "bytes": 126297,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e078/cutout.png",
+      "sha256": "2935d316d713e1a36923dafbf3e898c4bebed3401eab44975b5d6dbcc4baffec",
+      "bytes": 191782,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e078/source.png",
+      "sha256": "ed12c4b9e1b07da1b57681bf1e0c47d63c3cdaac4506a9d11b5f347d307ea177",
+      "bytes": 166323,
+      "origin": "BB-P05-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e079/cutout.png",
+      "sha256": "41eba04acd0c46519470e08dd01e0ecce19a7db4491626d2bbddbdc6e75f0d17",
+      "bytes": 182990,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e079/source.png",
+      "sha256": "fb48df5d0417c0462949b318123b776b95ce3800d6efcda6e7ffc5880d67a3da",
+      "bytes": 156460,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e080/cutout.png",
+      "sha256": "6e8c58c985bcca4c1f1e0d45498969c1c74067bcbe5bf99914925926d757ac78",
+      "bytes": 164379,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e080/source.png",
+      "sha256": "116917c1e383d2f74af2e4cf1b9438b86a759aa76323cbbb5f1442a2748e7afa",
+      "bytes": 142291,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e081/cutout.png",
+      "sha256": "cd785e61e3f24f3a9d450fb7e808003df31fb9c335102f383e2b5fa6a8d44f37",
+      "bytes": 170286,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e081/source.png",
+      "sha256": "cb2d9950a7340d851ebf904f787f7f1087bc19b1eddf37901ff513971ba4d527",
+      "bytes": 145437,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e082/cutout.png",
+      "sha256": "3ce9462106e15d75ccb9bedd2af20c5cb9cec6a8fa6cf31d85c87806e558110b",
+      "bytes": 160854,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e082/source.png",
+      "sha256": "c40c63db0a00ff9325036ae6f7537f357785ab34c2819ec582e4abf860887940",
+      "bytes": 139156,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e083/cutout.png",
+      "sha256": "1fb50a6204699ab280888366be907c4d922004b3b270373f4bb4a641b133c7cc",
+      "bytes": 174129,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e083/source.png",
+      "sha256": "41da38e828c9cfd1062bc35692cb1a4560a970190a721efadc78fb68a6d2602f",
+      "bytes": 149449,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e084/cutout.png",
+      "sha256": "1b47cced61b5fb536844783bcc72beacfc03f888cc51e33963a62a895c1100eb",
+      "bytes": 170640,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e084/source.png",
+      "sha256": "ccd0201710af23ea3f0700149317d88d5e71cbd3e2608127abed9a3bf216a3ae",
+      "bytes": 147995,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e085/cutout.png",
+      "sha256": "66d35574484bee78d12975155cff29b78c2a11080b8a054effd398de7d8f98d2",
+      "bytes": 148771,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e085/source.png",
+      "sha256": "44139f47aeefbfe93b57edd27ee147d1a49b65aabb4db4e8f68f75741fdbfefa",
+      "bytes": 126997,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e086/cutout.png",
+      "sha256": "999f7fd3525b93285c03058b8594367bedd1313ba94d8c2264e0aa66dfb3901c",
+      "bytes": 156035,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e086/source.png",
+      "sha256": "c111afc9d6b5163cd80a8f57050316411f2d505fa4dc8fc43acc1d8d48a86d64",
+      "bytes": 135034,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e087/cutout.png",
+      "sha256": "25c77b594d8212751c4f54127a3d7e4cb8c7554eae3612c79c2ec4b0b9360b9d",
+      "bytes": 119787,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e087/source.png",
+      "sha256": "3bf3a1970ca955443d7f91c2901ca7699583d46f02376eb14e6330a96b9fa55b",
+      "bytes": 103923,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e088/cutout.png",
+      "sha256": "cd32a72a7eebf739460805706c7c0b274bac3a3ca5981f0a46685107d296d446",
+      "bytes": 166379,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/emblems/e088/source.png",
+      "sha256": "157b9fa725b5b4987609e07cda41d218f430e5d8aa6a5e22097f204c9082799e",
+      "bytes": 143998,
+      "origin": "BB-P06-emblemes-peints-D02.zip"
+    },
+    {
+      "path": "assets/teams/banners/motifs/m01.json",
+      "sha256": "1b3fec35e2c92ab6dc06d81844d7e2a5f08c98a84376f58098d2cdba38bdab08",
+      "bytes": 213,
+      "origin": "BB-bannieres-compositions-C02.zip"
+    },
+    {
+      "path": "assets/teams/banners/motifs/m02.json",
+      "sha256": "90c0f41a104e8f17e7c841105d9be8dcadc3bccdbd53a4c1396ba87280320f26",
+      "bytes": 236,
+      "origin": "BB-bannieres-compositions-C02.zip"
+    },
+    {
+      "path": "assets/teams/banners/motifs/m03.json",
+      "sha256": "d1125b6a9c6decbe57baa5f983ea8e3fad247fd94f7692ddac3139edec703306",
+      "bytes": 246,
+      "origin": "BB-bannieres-compositions-C02.zip"
+    },
+    {
+      "path": "assets/teams/banners/motifs/m04.json",
+      "sha256": "246f39781a2a4eba680c30abb6de4fb4102e64c745311e47a10a2491c8609ecb",
+      "bytes": 250,
+      "origin": "BB-bannieres-compositions-C02.zip"
+    },
+    {
+      "path": "assets/teams/banners/motifs/m05.json",
+      "sha256": "cdbc0b1dd5cc150539775d5c9a1cfa03f6191278e1af7217aa6524f74ed45ac2",
+      "bytes": 220,
+      "origin": "BB-bannieres-compositions-C02.zip"
+    },
+    {
+      "path": "assets/teams/banners/motifs/m06.json",
+      "sha256": "2cfcb79f52cf826fc7a85ebba54af04203a0a572a7f4f438418537ee5e6ac17d",
+      "bytes": 279,
+      "origin": "BB-bannieres-compositions-C02.zip"
+    },
+    {
+      "path": "assets/teams/banners/motifs/m07.json",
+      "sha256": "ab1abdd5f7925fc0eff1eb40af7326a9358b1304ce8893e3b2a47ecb02294e58",
+      "bytes": 270,
+      "origin": "BB-bannieres-compositions-C02.zip"
+    },
+    {
+      "path": "assets/teams/banners/motifs/m08.json",
+      "sha256": "3b24e928b9b55dc94d133c0d15bcf38ead9ca72fd6daefa3ccfd00269d3f77bd",
+      "bytes": 294,
+      "origin": "BB-bannieres-compositions-C02.zip"
+    },
+    {
+      "path": "assets/teams/banners/motifs/m09.json",
+      "sha256": "64b516480e15bfcaded6aa15d3ade811bffa0504052aba26ba35f41b420eeb37",
+      "bytes": 259,
+      "origin": "BB-bannieres-compositions-C02.zip"
+    },
+    {
+      "path": "assets/teams/banners/motifs/m10.json",
+      "sha256": "ac5fdebb7d23c73d3aef96c8bd84219c1058e0b63d20def35385137231d8c2fb",
+      "bytes": 265,
+      "origin": "BB-bannieres-compositions-C02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b01/base.png",
+      "sha256": "d6e75558e880c3791e26b2996cb8d7280fda97af25837e6531dfe85658173d5d",
+      "bytes": 865175,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b01/cutout.png",
+      "sha256": "a35fde2a048bb42b008da3badca91245ed11492c3d613fdcee3f2855e8ee0220",
+      "bytes": 2117772,
+      "origin": "BB-bannieres-detourage-B01-B08.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b01/fabric-mask.png",
+      "sha256": "14a0940ba40406ac2e44e456cbaecf8be1641314db6e5385065fb2db41eeae0d",
+      "bytes": 23783,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b01/hardware.png",
+      "sha256": "ca9f8708832fef75857f3997cb42e7af2fdb03a663129dedd456d9eb84973628",
+      "bytes": 108006,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b01/harmonized.png",
+      "sha256": "b902ef18c50da8e08945d723a88bacf935a351679a8db93e5f3169e08fafee22",
+      "bytes": 2238169,
+      "origin": "BB-bannieres-harmonisation-H02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b01/lighting.png",
+      "sha256": "679c9e2e87db1fd4e742a242165a0a3061401cd5520d258b95dc823939920e5f",
+      "bytes": 298754,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b01/neutralized.png",
+      "sha256": "8fbc399d48397441a805d7e7512a27b9198fbc4eb2a726449870b469c4c12e1b",
+      "bytes": 2271490,
+      "origin": "BB-bannieres-neutralisation-N02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b01/source.png",
+      "sha256": "7f3190587dcc0bad079844ff4017ecd094d6984afb2d54483c2d69a6df19797b",
+      "bytes": 3222024,
+      "origin": "BB-bannieres-detourage-B01-B08.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b01/trim-mask.png",
+      "sha256": "782fde363366a3a45fdecf3952a4abc3e51efad66356ac1a051d273f1489e164",
+      "bytes": 38379,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b01/wear-mask.png",
+      "sha256": "b79ece07e6a9ef2aeb7f7fb8d74b0a73af57c943544ef382425462071756f926",
+      "bytes": 294931,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b02/base.png",
+      "sha256": "f988c4786e88111efb7794b28d10deef340a93174c1878ad68324d02b971678d",
+      "bytes": 723801,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b02/cutout.png",
+      "sha256": "5f43277c621f7eb3771e7cdcff28888fb66fa1ebbb9d140dce995d8a33603baa",
+      "bytes": 1952042,
+      "origin": "BB-bannieres-detourage-B01-B08.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b02/fabric-mask.png",
+      "sha256": "bb112d8e5dc01ce2cf527e00d042905c2550223674a7d40d1a02e807ba2788f8",
+      "bytes": 27146,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b02/hardware.png",
+      "sha256": "75b0ef23bbb60c33e233c8fafcf5ce035f49f260095e6256ce2741351417a0d1",
+      "bytes": 108536,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b02/harmonized.png",
+      "sha256": "6b41b4c2fd9ebf1a7645a78ec008dc4eeb1f469938267e22782d9e6914b865e4",
+      "bytes": 1876581,
+      "origin": "BB-bannieres-harmonisation-H02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b02/lighting.png",
+      "sha256": "6bf295ede2ee1a34a9ea99ca43cdaf1e39b8246ade5da37f3a4720e9520ac437",
+      "bytes": 255662,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b02/neutralized.png",
+      "sha256": "4463681a614a2ec889fe48e9a9d4d31a471cb3f0d2dadb38e5d9a73aeeb249c8",
+      "bytes": 1860334,
+      "origin": "BB-bannieres-neutralisation-N02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b02/source.png",
+      "sha256": "0365ce6ee88b805790a02dcf81cb293fcc021c479da90ed67a50ad530df495d7",
+      "bytes": 2818283,
+      "origin": "BB-bannieres-detourage-B01-B08.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b02/trim-mask.png",
+      "sha256": "c1bcce2fd25bd618896de84306a647d935e959441b45711f4d190044584fd983",
+      "bytes": 41729,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b02/wear-mask.png",
+      "sha256": "5cbb2ee7156deaf4f2004410ed6ef89446dc5befcfdbf982c027d5535f044c2f",
+      "bytes": 247094,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b03/base.png",
+      "sha256": "153ae4b605fae300f6e31d10a20428cc56ea034a316931394b0b1a053b61e6f0",
+      "bytes": 727516,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b03/cutout.png",
+      "sha256": "e47e4a254b91171fb105971f52d52b33212b7546fdad72fddef0ba52b66e4c80",
+      "bytes": 1934703,
+      "origin": "BB-bannieres-detourage-B01-B08.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b03/fabric-mask.png",
+      "sha256": "8f00020d9dc76ce7ecbfa502e2905928aa0d24484185aaca25009f7d4a8748d0",
+      "bytes": 31435,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b03/hardware.png",
+      "sha256": "f86f98442ebcd1534bc778c1f2dd3eebb7deacb4f92c57131fed1ffbb72d72b5",
+      "bytes": 107780,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b03/harmonized.png",
+      "sha256": "b1b9edab9fc111c12e1fc403283b3e6ce48bbe759d39124f9c2d635404db8c68",
+      "bytes": 1863944,
+      "origin": "BB-bannieres-harmonisation-H02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b03/lighting.png",
+      "sha256": "16afd35e01aee3717d1c4d82c4d1eb31105e7b0d8b008cd96ce8d96e50be044c",
+      "bytes": 259710,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b03/neutralized.png",
+      "sha256": "1d9a51c99a702e63052badb7628e4b5cd3c07a666925def0aa146eb35d2b6c10",
+      "bytes": 1831638,
+      "origin": "BB-bannieres-neutralisation-N02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b03/source.png",
+      "sha256": "4303c1c4193520b569d96fc74f618d87e2579a4e3ce2d731e9ff45b7591c8734",
+      "bytes": 2711942,
+      "origin": "BB-bannieres-detourage-B01-B08.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b03/trim-mask.png",
+      "sha256": "d6575f96596e693f18458759526558eeff58d34a7488d9184e5889dce33dfe24",
+      "bytes": 49760,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b03/wear-mask.png",
+      "sha256": "1ec78bbbc3d6d5e919bcb65373ce1bf4aec88010f02dd5f3f1e464d95092c040",
+      "bytes": 248553,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b04/base.png",
+      "sha256": "c11acf9080559066bf2bbab489e9e1e2d76a5a13ea9fe51f06beea0b20ca696d",
+      "bytes": 772561,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b04/cutout.png",
+      "sha256": "174af8509a6c883660ac66053889af307a6919686df89abeeaad610a31abeeab",
+      "bytes": 2069936,
+      "origin": "BB-bannieres-detourage-B01-B08.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b04/fabric-mask.png",
+      "sha256": "1eb09353532219e87a316e43a772b7ca51888a60f5e618dd56ad7eca8b9f5d73",
+      "bytes": 25871,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b04/hardware.png",
+      "sha256": "f552166b8a2b6c07dea1896718758d6882e8935baba6c3c889e10eab48b0b251",
+      "bytes": 108496,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b04/harmonized.png",
+      "sha256": "c4b3fd620a2897de6c8a6308e0d996b8417ca25beb22acf453f4db9bce2cf76b",
+      "bytes": 1988222,
+      "origin": "BB-bannieres-harmonisation-H02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b04/lighting.png",
+      "sha256": "503459dba9e72b3a2a5a7d1ceade2377c6c6b73ca3176592d4e3447af1258769",
+      "bytes": 275076,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b04/neutralized.png",
+      "sha256": "71de2116ffd50e5ae314ff123a4615340a9c3d4032f30f6267838261023c69d6",
+      "bytes": 1949198,
+      "origin": "BB-bannieres-neutralisation-N02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b04/source.png",
+      "sha256": "51e79c75520b22aea11d49a97e65151acd8dff7f8bf4a67ccb3094bff9932421",
+      "bytes": 2770857,
+      "origin": "BB-bannieres-detourage-B01-B08.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b04/trim-mask.png",
+      "sha256": "db92b9a7539e3c91a4ae73aad4d080bcfa386d9305dde2b4417acc2685c49f7b",
+      "bytes": 41631,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b04/wear-mask.png",
+      "sha256": "2e0eca2fde2fd51eef0890b43ad6bb9f8204f806900fdba6917cfb00adb429e3",
+      "bytes": 264973,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b05/base.png",
+      "sha256": "29b23e0ed01395979a0dcc0cdc76cca690997c020669d7e91640035096d7a84b",
+      "bytes": 771525,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b05/cutout.png",
+      "sha256": "db5c723af6d28b43f03ce705bb80f43f462570d654367f262516d4909b1f0eac",
+      "bytes": 2046664,
+      "origin": "BB-bannieres-detourage-B01-B08.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b05/fabric-mask.png",
+      "sha256": "ca25c6118d93519194e3240f9d59b1200c48fc613e065965347146d004b03d0a",
+      "bytes": 27168,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b05/hardware.png",
+      "sha256": "0f604b9b503698ceea1e505a207c4f960ad80c93164322e2ad64ae5703f61acd",
+      "bytes": 109482,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b05/harmonized.png",
+      "sha256": "b9026e5ee322fe6e564620d051ebbb5934f6297bdd012004a18d3f30c1929f05",
+      "bytes": 1965313,
+      "origin": "BB-bannieres-harmonisation-H02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b05/lighting.png",
+      "sha256": "1d2e4f37c6f04e52df90a7a571736d445283aee1fde4dab4a6f16cb3f548120d",
+      "bytes": 275785,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b05/neutralized.png",
+      "sha256": "0df1f7b40e2e84f12e0da9fe0aa54cc16f3bc1c8859c4fdbbf90694d9236a61b",
+      "bytes": 1917554,
+      "origin": "BB-bannieres-neutralisation-N02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b05/source.png",
+      "sha256": "b05542717aa3b8bb96b69ad84832485bb276ae3bd406885712982e9bc7daedf3",
+      "bytes": 2752910,
+      "origin": "BB-bannieres-detourage-B01-B08.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b05/trim-mask.png",
+      "sha256": "7e908ab4752b34c6575cc6bd3577e2e37811a02d5053a84f63b1af2eb5bcf521",
+      "bytes": 41632,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b05/wear-mask.png",
+      "sha256": "141592fd094f7a777fdbab9bf3929a8793ca2a5a73228f7cce3fee36ee17c9a4",
+      "bytes": 264281,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b06/base.png",
+      "sha256": "210bae6c6b055e1dcce2dcc67f298973351e4664b2e09bf94a30763b7d99ebef",
+      "bytes": 802988,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b06/cutout.png",
+      "sha256": "c300884227189fd0fcb7fcba792ab6290fee9c7fec280169d941924d861de1fa",
+      "bytes": 2121720,
+      "origin": "BB-bannieres-detourage-B01-B08.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b06/fabric-mask.png",
+      "sha256": "388277c8aa3a91780b9b2dc17c4f3cdb3adfb9106efc1c1418cd1d552e8d4d4e",
+      "bytes": 30794,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b06/hardware.png",
+      "sha256": "4649a9965867b7cb0de8b590488af786be7a85ad3dc0b27ed0ee4224f48964fa",
+      "bytes": 108043,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b06/harmonized.png",
+      "sha256": "1b33677538523df41082e98955d9e00b2442ba19a7b1c5f401f2225064640439",
+      "bytes": 2043465,
+      "origin": "BB-bannieres-harmonisation-H02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b06/lighting.png",
+      "sha256": "a4a7e263308b8facdbe0617485af13eb0bf0e47b036937413e6f3f752cb40b7b",
+      "bytes": 289451,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b06/neutralized.png",
+      "sha256": "6ec5a6981ab249b64947ed7347cb53b00f2eb969d182a9ef48e901ea377ca309",
+      "bytes": 1984592,
+      "origin": "BB-bannieres-neutralisation-N02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b06/source.png",
+      "sha256": "011e5b675786d2b7d2cf24a648b797bcbcccedd6f317d202c75cb127ba9ebdc5",
+      "bytes": 2746795,
+      "origin": "BB-bannieres-detourage-B01-B08.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b06/trim-mask.png",
+      "sha256": "aba2f7dbbfb0ffb27dd693764b478cd79bd98d4cdb9fdf4fa9df546a73a226ab",
+      "bytes": 48216,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b06/wear-mask.png",
+      "sha256": "ad1307de1a06d37680c45c4cc6f99b57bfab7f30f2f08fbab4f7991616d08591",
+      "bytes": 274517,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b07/base.png",
+      "sha256": "c75b36a08ba090289224e431fc72674d71df0c39bbb443fe26ca8caecf138ded",
+      "bytes": 809110,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b07/cutout.png",
+      "sha256": "cb2230a4bf4dc35adf4bd0531e2c2be3e49bef1e9659419cdb354042ab1e0dd3",
+      "bytes": 2151650,
+      "origin": "BB-bannieres-detourage-B01-B08.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b07/fabric-mask.png",
+      "sha256": "401eb67447c0f29b224523ecdb3c56302497aa2b34c74a222bacc3ac9273e55e",
+      "bytes": 26850,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b07/hardware.png",
+      "sha256": "48af244f6c2de1ae33a31f36154c531b4c05cb473425e936280747a43c3bc362",
+      "bytes": 109434,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b07/harmonized.png",
+      "sha256": "aa8751c8015eaa4ad9de9e6acf381d1f0bdcbaa2b6c2e4f52ff699792f79e840",
+      "bytes": 2079375,
+      "origin": "BB-bannieres-harmonisation-H02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b07/lighting.png",
+      "sha256": "8e5beef3de8b5409cc7d60fe326f124421bf1524fc760f40b3003d00c91d9d8f",
+      "bytes": 292693,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b07/neutralized.png",
+      "sha256": "025f403eae36b1465423b84376d7f4165ce3d918df4646fba698db9a92b798d3",
+      "bytes": 2020239,
+      "origin": "BB-bannieres-neutralisation-N02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b07/source.png",
+      "sha256": "07a2ed368237e9e6916d7370f88b2af16005207006d4fb443d777d573fc8e5f8",
+      "bytes": 2751799,
+      "origin": "BB-bannieres-detourage-B01-B08.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b07/trim-mask.png",
+      "sha256": "78b5180a58962e9e717a514f3fdeaf5543e10cf8efa0d67a2cf5467ffb649c24",
+      "bytes": 42635,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b07/wear-mask.png",
+      "sha256": "6947c13b9caf30fdf673ab88da5096da18c03f0f4a282dd4b3e5d6df9c23ecad",
+      "bytes": 279153,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b08/base.png",
+      "sha256": "e23efd199dc1eab00b463dc1475b3d5d002293ec67fff3df407625acc63e18bf",
+      "bytes": 758329,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b08/cutout.png",
+      "sha256": "a03b747edd6d0e2bd9dcf65034072a18456bccdba3d4e07418f03d0de7e7f534",
+      "bytes": 1945424,
+      "origin": "BB-bannieres-detourage-B01-B08.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b08/fabric-mask.png",
+      "sha256": "31676509e7f295fd4628b235027ca87c9c668dd5eb161eb2e52d1431352e66a4",
+      "bytes": 35623,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b08/hardware.png",
+      "sha256": "c2c3f6bc86272e747e28b6260442adc6f8ebb84a322dc21117f8fb20f4e39ae9",
+      "bytes": 108296,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b08/harmonized.png",
+      "sha256": "8ca4d65ae4856c5dfec1879cf7510227c6edf4927e33c112f18ad81b906e4091",
+      "bytes": 1879922,
+      "origin": "BB-bannieres-harmonisation-H02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b08/lighting.png",
+      "sha256": "33a24197c0a3e4a535f8e50ef8efc9bffebdd82bd9a25530adb0fe3264609801",
+      "bytes": 270745,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b08/neutralized.png",
+      "sha256": "792aed9c133cbcae7f3b8953afc1262080eb46ca0a17716d6f5c9693dffb6ea8",
+      "bytes": 1832319,
+      "origin": "BB-bannieres-neutralisation-N02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b08/source.png",
+      "sha256": "7a46f6f3231e1a0cd01787793623e70108306fd1d6369b89b0ada494dbc9f2e3",
+      "bytes": 2591977,
+      "origin": "BB-bannieres-detourage-B01-B08.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b08/trim-mask.png",
+      "sha256": "17fa048a3f504e0cc31c283622341fb349b112ba3f801fb6630d175d093bca43",
+      "bytes": 29331,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "assets/teams/banners/shapes/b08/wear-mask.png",
+      "sha256": "1b8a2e964854954097d32e3676287f3b2c3a7aa7670c7fbacca95e956e66f209",
+      "bytes": 256902,
+      "origin": "BB-bannieres-masques-R02.zip"
+    },
+    {
+      "path": "scripts/teams/banners/emblems.py",
+      "sha256": "ee0a7bbac22bf403321b396622274b97d48f418584d2042cf4b32ec50676063c",
+      "bytes": 3111,
+      "origin": "BB-bannieres-emblemes-pilote-EP02.zip"
+    },
+    {
+      "path": "scripts/teams/banners/motifs.py",
+      "sha256": "b4b4ecc770dc2f4c00aa011f91e34ab96392d8c3214884c2a59f094b862c8404",
+      "bytes": 6088,
+      "origin": "BB-bannieres-compositions-C02.zip"
+    }
+  ]
+}

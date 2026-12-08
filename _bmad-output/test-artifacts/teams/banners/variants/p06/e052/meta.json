@@ -1,0 +1,27 @@
+{
+  "id": "E052V",
+  "label": "Lion marchant",
+  "plate": 6,
+  "variant_of": "E052",
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e052",
+  "neutral_sha256": "dca81c75e5d8a6d8333aef16d75eeee0f9d54e44a01bf7d0feafc07e616458a3",
+  "mask_sha256": {
+    "primary": "691a89c846cd8d077442910dd16a857447f0afb89240fe63e9f66e90baa86ce0",
+    "secondary": "23ba927c686a93257bc26a270ee7759b1df55efa27a49b5e59845e2c7843b041",
+    "protected": "fa1da8d61eb0bb57ccf0df8a88226a0ec063b1d435ca6c30e1c464c00351a3b2"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.6673,
+    "secondary": 0.3307,
+    "protected": 0.002
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

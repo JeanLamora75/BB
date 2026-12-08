@@ -1,0 +1,27 @@
+{
+  "id": "E057",
+  "label": "Crâne et cubitus",
+  "plate": 4,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "pilot_approved",
+  "path": "assets/teams/banners/emblems/e057",
+  "neutral_sha256": "0757d8b382284be5a531f8bc83d4c85416b1f371cca9a342b93a19b6cd8dbd21",
+  "mask_sha256": {
+    "primary": "aecc03c087055336a13f5084b70067a063204382ef09bbb08718445b493127a0",
+    "secondary": "7ac283ceb16a92f0559d448c5a88c352fba079499f0b95a8fe05bc7bf1a318a5",
+    "protected": "6a00dc443fe913b4d5fe949da958c736b8481db42f1b5943101dec308a47551a"
+  },
+  "rule": "R03-PILOT-02 validé, identique octet pour octet",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.4684,
+    "secondary": 0.4876,
+    "protected": 0.044
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": true,
+  "preview_alpha_exact": true
+}

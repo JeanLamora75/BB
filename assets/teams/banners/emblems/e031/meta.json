@@ -1,0 +1,34 @@
+{
+  "id": "E031",
+  "label": "Tête de dragon",
+  "plate": 2,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e031",
+  "neutral_sha256": "c6965f2486edecd5555f1df90c2d0a5048ad9b1c9b3f36f9ae6634d26d3ffcc7",
+  "mask_sha256": {
+    "primary": "73255a0f07439fc401f48af0b7669ed4a729ad436611eca4c1126a760f3014ff",
+    "secondary": "235d0a180f6967851f0594d605c70b99724bbf2dcbc868a09ce3cd90c5f7b73b",
+    "protected": "fd7576989ee9aef4706f861cbd83e40c43075396b3a5c3133e3f1b8c18474660"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.5161,
+    "secondary": 0.2842,
+    "protected": 0.1997
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true,
+  "assembly": {
+    "shape": "b04",
+    "motif": "m09",
+    "changed_pixels": 54000,
+    "alpha_exact": true,
+    "nontextile_exact": true
+  }
+}

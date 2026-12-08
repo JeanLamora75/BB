@@ -1,0 +1,34 @@
+{
+  "id": "E019",
+  "label": "Épée",
+  "plate": 2,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e019",
+  "neutral_sha256": "af66a19861631ba8f7d6ff771b0e693a454102a5049cef88075c9f4f9a45cd49",
+  "mask_sha256": {
+    "primary": "1c3e245be409b0de46de5ce201cbf18a68ed7b2a8bc2b73cbc1ea09e650e9796",
+    "secondary": "9bff2ea313836c23c190091d06ad31d03207b279ca8a1d23d665cbd33f66a0ad",
+    "protected": "8af0d47a5220c887d9393185367e4bcafefdfc61d8cd5a20227969761af5e9df"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.2031,
+    "secondary": 0.7452,
+    "protected": 0.0517
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true,
+  "assembly": {
+    "shape": "b04",
+    "motif": "m09",
+    "changed_pixels": 48485,
+    "alpha_exact": true,
+    "nontextile_exact": true
+  }
+}

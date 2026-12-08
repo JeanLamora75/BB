@@ -1,0 +1,2984 @@
+{
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "checks": {
+    "drawings": 98,
+    "subjects": 88,
+    "variants": 10,
+    "new_drawings": 90,
+    "masks": 294,
+    "new_masks": 270,
+    "pilots_preserved": 8,
+    "neutral_exact": 98,
+    "alpha_exact": 98,
+    "partition_exact": 98,
+    "preview_alpha_exact": 196,
+    "assemblies": 44,
+    "assembly_alpha_exact": 44,
+    "assembly_nontextile_exact": 44
+  },
+  "limitations": [
+    "Les 90 nouveaux masques sont des candidats : segmentation semi-automatique par pigments et quelques règles par dessin, pas de retouche manuelle exhaustive.",
+    "Certains emblèmes sont volontairement monochromes ; les masques secondaires peuvent être vides.",
+    "44 assemblages sur 3 formes et 3 motifs, 32 pour P01/P02 et 3 par planche P03–P06 ; pas de couverture exhaustive.",
+    "Le damier reste difficile, notamment E009 et E012. Les palettes proches ne sont pas éprouvées.",
+    "Les variantes restent dans les chemins de sauvegarde existants, pas de migration runtime.",
+    "Pas de publication GitHub."
+  ],
+  "results": [
+    {
+      "id": "E001",
+      "label": "Ballon ovale",
+      "plate": 1,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "pilot_approved",
+      "path": "assets/teams/banners/emblems/e001",
+      "neutral_sha256": "0a1f4aaf250b883e65594729ee7d3d3f1a579163e12a09a1849a613a1a5b2284",
+      "mask_sha256": {
+        "primary": "b11ffe7619b9dcc996389c264ca55eddfd6b308eb323889ec54ab4236c078637",
+        "secondary": "f33a5b43ba6754782f71382d6742c7cd03d4d2dff9b8cf68451b90073439ac33",
+        "protected": "feebf4cb14ea9d55dcf21c04c1686b66e1e0a99a5879d4f88c6dd3e774ac671a"
+      },
+      "rule": "R03-PILOT-02 validé, identique octet pour octet",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.6768,
+        "secondary": 0.3228,
+        "protected": 0.0004
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": true,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b01",
+        "motif": "m01",
+        "changed_pixels": 39249,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E002",
+      "label": "Ballon ailé",
+      "plate": 1,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e002",
+      "neutral_sha256": "38b8a06ba5166f59690f71116d9da00225dee1581ca6c71740b87d6739090bdd",
+      "mask_sha256": {
+        "primary": "58d5cba12a24ae5aa0c8fd3ed5539f66ef0256c77a2d4b88b81108f695606100",
+        "secondary": "ec7dca4d3c09a35a2d3c75e80f8a2c4ae33bf17fa24c3920ba64cd37d10bde31",
+        "protected": "4033d4996c50e2f83334d1305ecd8dfb27930dcc90671ea179891051e6d40dd1"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02; composants détachés en accent",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.3349,
+        "secondary": 0.5253,
+        "protected": 0.1398
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b02",
+        "motif": "m03",
+        "changed_pixels": 30855,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E003",
+      "label": "Ballon clouté",
+      "plate": 1,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e003",
+      "neutral_sha256": "73de45d4473b467e22b424347468d8f1e6e2c703436bd32d024fb4a47c626767",
+      "mask_sha256": {
+        "primary": "a0074b3cbe7695387d68a9f34af514636b477c43edf1761aa140114eece11ff9",
+        "secondary": "d297db137c30aa1789ca6ae00c299a4f023a3d79b0e92bac17bb2710683823b8",
+        "protected": "67697a32e3880b390bec599d19ffca69bdda6e6f09b8ccb394ed7e8d1ad2f6ec"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.3638,
+        "secondary": 0.1634,
+        "protected": 0.4728
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b04",
+        "motif": "m09",
+        "changed_pixels": 49977,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E004",
+      "label": "Coupe",
+      "plate": 1,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e004",
+      "neutral_sha256": "b7c99cb13864e4b79a3510304695f5c521a771112e0ad5d716c703f8b80ed4a4",
+      "mask_sha256": {
+        "primary": "48aa68d10cb3574a243dc77f49b82b8951163d498c64486ad38001769c5a59de",
+        "secondary": "1f7bdb78320df035535fa0104dfcafeaffa106b33c8fc030882d7b54d76aee2b",
+        "protected": "4a8b3d528f61b5e71d277f94c4658c27cbe5beb734d0d0ab0c04ec58fd3e3d55"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02; composants détachés en accent",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.2948,
+        "secondary": 0.6902,
+        "protected": 0.0151
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b01",
+        "motif": "m01",
+        "changed_pixels": 42798,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E005",
+      "label": "Casque",
+      "plate": 1,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "pilot_approved",
+      "path": "assets/teams/banners/emblems/e005",
+      "neutral_sha256": "fda5aed5eede2ddbe9cc4d582c92e2add010f9dc9abab768b9f0aade25098e1a",
+      "mask_sha256": {
+        "primary": "cb633e3ec224d65aaa5e94a5d2ad699fd74f880a4322193c65a8cc9002ebdc8a",
+        "secondary": "677c235c23723fe40cac550cc387371de74bcdb08d17034a1e75d226bf542ad9",
+        "protected": "d934e9e2d2f9e9ea37afc1f7f10bce2ac387be071d416da57fa4c8fa9453aeae"
+      },
+      "rule": "R03-PILOT-02 validé, identique octet pour octet",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.4827,
+        "secondary": 0.1199,
+        "protected": 0.3974
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": true,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b02",
+        "motif": "m03",
+        "changed_pixels": 51624,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E006",
+      "label": "Poing",
+      "plate": 1,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e006",
+      "neutral_sha256": "e51ba0d62717fc5cff54aff27a44c5b0fca765e17c75144719efb0c763bd6278",
+      "mask_sha256": {
+        "primary": "36cca2b0c8fc7ff94c86c091059886ace33efbc3b14d2b23bc29cdf4916f129f",
+        "secondary": "acdc1ef26fcd8c2c0c73706aba19560c75d34e7b7b6128b925d13c1a70708d5c",
+        "protected": "a3f194ebefe1e63101e970a60e07161f9a33a888f8104623eccbc211a5451390"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.4004,
+        "secondary": 0.329,
+        "protected": 0.2706
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b04",
+        "motif": "m09",
+        "changed_pixels": 47419,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E007",
+      "label": "Haches croisées",
+      "plate": 1,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e007",
+      "neutral_sha256": "bc9212896fba27b314fe3ddf72e0356561f2f706db99b416db3f776072c7be2b",
+      "mask_sha256": {
+        "primary": "01e9845c2f8471ee0dc7f413bebb9f68a8a3f71b9ba17ab77c33cae662d16232",
+        "secondary": "322689580d0e03c58dff0d618240cd355f64f4b6876f5aba3b44d7d5fdb2673d",
+        "protected": "02a6aee27f686b991a3786b543c247aa5f099d69c5dc046baaca78e10799193e"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.8633,
+        "secondary": 0.0192,
+        "protected": 0.1175
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b01",
+        "motif": "m01",
+        "changed_pixels": 31990,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E008",
+      "label": "Bouclier",
+      "plate": 1,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e008",
+      "neutral_sha256": "bc772b0a86ba61c4a2067d930937ef4b1ce8fa3cc5987b513d7332cf2e625e9d",
+      "mask_sha256": {
+        "primary": "6805177a354be59d25513347f9018f2934386d970abe416d9be6c9b29800a56a",
+        "secondary": "c4d48a6649173feef1c2f2cad36adfbed5885f7383bb953e25b2a8c395b0dc39",
+        "protected": "2a06938529a322a7508d6dae9105fadbbdf29939f4d7186a9eef906032bc2572"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.6051,
+        "secondary": 0.3196,
+        "protected": 0.0753
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b02",
+        "motif": "m03",
+        "changed_pixels": 55870,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E009",
+      "label": "Crâne",
+      "plate": 1,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e009",
+      "neutral_sha256": "51b78331ff39a533df5452fe95efb52ed65ea98a73f11460c58b8cd70a7ebad3",
+      "mask_sha256": {
+        "primary": "fa6e55544ec9da822c977262aa559b90d4829b575b8d1894ef2f5edc539ab365",
+        "secondary": "d4d7f9169024b6efae05b874124644ce219d234d5cb9d66da21dd6d55952fc4b",
+        "protected": "76ace660c779673b2240c3d5bc5c302097c21708b77a267ffe1133d78ab8e312"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.5416,
+        "secondary": 0.1105,
+        "protected": 0.3479
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b04",
+        "motif": "m09",
+        "changed_pixels": 63120,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E010",
+      "label": "Crâne et ballon",
+      "plate": 1,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "pilot_approved",
+      "path": "assets/teams/banners/emblems/e010",
+      "neutral_sha256": "17d5e55ffcc079465b58956f664960e395d1f8c62597b326ee84d29314bc4a07",
+      "mask_sha256": {
+        "primary": "7149b3950118d80faf4a2d53cdbdded721e7a244753c9c5db4d860d6a346c21a",
+        "secondary": "14c13592c42d6f887b263b75a354cd0b176e3a31d5163dc9c16329ec9b6d9b28",
+        "protected": "7ec84e246691f6994003f71ac779790186d5f6df3442cc21c10a69d40964f48c"
+      },
+      "rule": "R03-PILOT-02 validé, identique octet pour octet",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.6322,
+        "secondary": 0.1347,
+        "protected": 0.2331
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": true,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b01",
+        "motif": "m01",
+        "changed_pixels": 39895,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E011",
+      "label": "Os croisés",
+      "plate": 1,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e011",
+      "neutral_sha256": "8e66f30d11e0286bda58f9de62cd3e1aa6f20742a849d538d586e18dd0d712e5",
+      "mask_sha256": {
+        "primary": "9a2c9bff7b201d0683c716e2beb92d36d7524c079fceeb06e10d7f20dcbfab9c",
+        "secondary": "6321312fe61c0c03f05a7736a084e8febfc09f8975d54035003436e4cc61401d",
+        "protected": "bcd68d81ad7112b3a0bf5fcec12f85167fb1c1342e54fc1778e458799c3f4f7f"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.77,
+        "secondary": 0.216,
+        "protected": 0.0139
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b02",
+        "motif": "m03",
+        "changed_pixels": 44804,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E012",
+      "label": "Mâchoire",
+      "plate": 1,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e012",
+      "neutral_sha256": "3699ecfdc236f933f1b5d22742b89d63753357425ce1d88dfa7a234c918fac03",
+      "mask_sha256": {
+        "primary": "9fa538322be2bdf72c7fea72133f26daeba902215798412f043049d4dcbf7a90",
+        "secondary": "5b5cca2dfe352a0eb7accad50aa6344f203e5ce644098e7bd99c0efb99bebcf9",
+        "protected": "5eef803f5f61da333d88c1531b2ab430d16475b1e3361657065f4c2b557c6638"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.3986,
+        "secondary": 0.4405,
+        "protected": 0.1609
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b04",
+        "motif": "m09",
+        "changed_pixels": 69237,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E013",
+      "label": "Œil furieux",
+      "plate": 1,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e013",
+      "neutral_sha256": "e24ced2dc21f843b1f4a57224d7d16993c7152e92718cbeb205831a4d645c7cf",
+      "mask_sha256": {
+        "primary": "a354660e858d05cb36a1611d36965eb4b4471b1dc9f9adf980213f69c517dc10",
+        "secondary": "530c78bcebcdf725bac3095d22b4ddd180007fda2099b712c99e98d6b2bab8eb",
+        "protected": "1425923b791203ed1ef58106056c29eef16795d87630bb5419c09fcc60bab9db"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.4667,
+        "secondary": 0.2572,
+        "protected": 0.2761
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b01",
+        "motif": "m01",
+        "changed_pixels": 35345,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E014",
+      "label": "Trace de griffe",
+      "plate": 1,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e014",
+      "neutral_sha256": "da652279414f37e525a8e2917fced7813020c51c46758532227fa8c29970a6e7",
+      "mask_sha256": {
+        "primary": "a20aed22a71bfc64877fe0e3f2dd98739b6c25cb092e09004dfccf56de0a2478",
+        "secondary": "f175717144a596067bb7ee61be59c5c8504043cbb602f606d1d78ba93277b239",
+        "protected": "adfae7019e9ee06626509bbaece54248ef4e5bd020b285c96570c81d189eb685"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02; pigment principal sombre recolorable; motif monochrome conservé",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 1.0,
+        "secondary": 0.0,
+        "protected": 0.0
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b02",
+        "motif": "m03",
+        "changed_pixels": 35853,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E015",
+      "label": "Impact de choc",
+      "plate": 1,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e015",
+      "neutral_sha256": "045a24655194d66ee1c090248a88b2cb459000505a8fb1c5fad539f189d6aa43",
+      "mask_sha256": {
+        "primary": "6b69912e34dac5838911dfe364658ab16ffaa427adec3bb808cc09bd7fcd2a76",
+        "secondary": "d395630b9e066f3e26083ff55f1400c4e8a13068c1d32d2eb1c5b27c42b5470a",
+        "protected": "ace286ea7feb04ab6b92aef3be74e9073bed3971dfb699bba5ccb5b0b64ea79f"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.6476,
+        "secondary": 0.345,
+        "protected": 0.0075
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b04",
+        "motif": "m09",
+        "changed_pixels": 46792,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E016",
+      "label": "Goutte de sang",
+      "plate": 1,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e016",
+      "neutral_sha256": "dbe9c4bc5445fb78d22053bbe8029d5d6a43582e486ffadc180d61b65973c579",
+      "mask_sha256": {
+        "primary": "db204d5631d073fe98ae505c3f8eaa3eb7d669b48b7bbc50422c1000017b5433",
+        "secondary": "68dd634edee27aeca6a94a3c804ce3379281fa8e4fa3edc7bff7575f064a660b",
+        "protected": "ca24c77e2b40fcd643d06aaa497bd7894cea326e37249b6b64d472470bb39f19"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.4537,
+        "secondary": 0.546,
+        "protected": 0.0004
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b01",
+        "motif": "m01",
+        "changed_pixels": 37201,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E017",
+      "label": "Couronne",
+      "plate": 2,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e017",
+      "neutral_sha256": "7f9d269fffa106369483b9366980486573c120d93a98dda786102fea6a2d2527",
+      "mask_sha256": {
+        "primary": "400ba65e07044df73a47898ec617ced69d6b4dc192b5fc4e236786e4091602cc",
+        "secondary": "559ff22c53c37623df1062bee48efcf253ab8b3c6f0cbe1b15a65f41ad923e97",
+        "protected": "54c2a923f5a32159f0f331cf8ae9cf86b6506d557cb547565968a9eed28548e5"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.7716,
+        "secondary": 0.2284,
+        "protected": 0.0
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b01",
+        "motif": "m01",
+        "changed_pixels": 28100,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E018",
+      "label": "Couronne et lauriers",
+      "plate": 2,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "pilot_approved",
+      "path": "assets/teams/banners/emblems/e018",
+      "neutral_sha256": "9fcd3e566f3118a3d2dcd20a48b4723fff0285da8e75bd66d4eefeffb7c7445a",
+      "mask_sha256": {
+        "primary": "157be976d893cb5d60740ec9b2b48fc69503514714dc30c66d0a2a2dddab4b0f",
+        "secondary": "bf646bf87334288efd37e375e95577a086dd1fd69847ffd6548186d26fa974e5",
+        "protected": "f909436f892ce4c70bd660cef96044accee58c53a24db6cfde3ac64c98ed06da"
+      },
+      "rule": "R03-PILOT-02 validé, identique octet pour octet",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.3816,
+        "secondary": 0.5648,
+        "protected": 0.0536
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": true,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b02",
+        "motif": "m03",
+        "changed_pixels": 38445,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E019",
+      "label": "Épée",
+      "plate": 2,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e019",
+      "neutral_sha256": "af66a19861631ba8f7d6ff771b0e693a454102a5049cef88075c9f4f9a45cd49",
+      "mask_sha256": {
+        "primary": "1c3e245be409b0de46de5ce201cbf18a68ed7b2a8bc2b73cbc1ea09e650e9796",
+        "secondary": "9bff2ea313836c23c190091d06ad31d03207b279ca8a1d23d665cbd33f66a0ad",
+        "protected": "8af0d47a5220c887d9393185367e4bcafefdfc61d8cd5a20227969761af5e9df"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.2031,
+        "secondary": 0.7452,
+        "protected": 0.0517
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b04",
+        "motif": "m09",
+        "changed_pixels": 48485,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E020",
+      "label": "Épées croisées",
+      "plate": 2,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e020",
+      "neutral_sha256": "5ecd22a6cb6cd77f1cc2dbae6fdab9b3976f65e943f057081b5e5357908d52fc",
+      "mask_sha256": {
+        "primary": "803b74d31c15c7be3fb47a5274f1f0dfbd84efb54f817fd814a73653d28d99ba",
+        "secondary": "84f82f54518285b9e8b951c7a2dca524c4b990eab77769ce431460ad947ffe71",
+        "protected": "555ff8ccb5ac0b1b57de8d3becf39ff3026effbfd8d8c7fd942bea667a9265f0"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.9155,
+        "secondary": 0.0202,
+        "protected": 0.0643
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b01",
+        "motif": "m01",
+        "changed_pixels": 33747,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E021",
+      "label": "Marteau de guerre",
+      "plate": 2,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e021",
+      "neutral_sha256": "12b4146411f4ccbe734bccb5478725719f19f39b008ed178f08aa4bdcd9af911",
+      "mask_sha256": {
+        "primary": "4070a0b3ab9c2a261e9b4bd5596ebc05b684646b831cae6cf8e813e727728f20",
+        "secondary": "98f67ffd69289e60c830e5b11bb95af73b9f1ba7f6a2595d11867a3a17d1ceef",
+        "protected": "3e2b48610093f57b22d2c407a681c6a4d8f697cf4953311ac1434a97b3623663"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.7712,
+        "secondary": 0.0149,
+        "protected": 0.2139
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b02",
+        "motif": "m03",
+        "changed_pixels": 42747,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E022",
+      "label": "Lance",
+      "plate": 2,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e022",
+      "neutral_sha256": "c24410cdb1da216a580d65256c9b7780b9f3f8b0255484df117b88b04239b87f",
+      "mask_sha256": {
+        "primary": "532a0283428c769a19d041b51fb235ced09d9ec2fd07c4fba0087114abc54747",
+        "secondary": "82daaa0b110203752ec2bcb42b1f382b70a0cb40b6356381d005a112d6cfd3a3",
+        "protected": "e8491bbfb7203e9048aa6edbb19d4b3f85d703826df1c7e63afb8119e42acd6a"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.2813,
+        "secondary": 0.6,
+        "protected": 0.1187
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b04",
+        "motif": "m09",
+        "changed_pixels": 46311,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E023",
+      "label": "Flèches",
+      "plate": 2,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e023",
+      "neutral_sha256": "f69431d2e2925a8714026959b779ae34978f03a0a7838a494bc66f97a932ce71",
+      "mask_sha256": {
+        "primary": "33c541d4673bab88ccf7bdc5a57ce877896d18585d82696c9aa561376c1f34c9",
+        "secondary": "3ae476f267d50ea007d35dc3a0e5072203db8278b1f6e20bfd833753bb4aa83e",
+        "protected": "5ad8f532a702998a12837afa722352892f864f32d4cc854109103465213ea863"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.9647,
+        "secondary": 0.0212,
+        "protected": 0.0141
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b01",
+        "motif": "m01",
+        "changed_pixels": 29115,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E024",
+      "label": "Rune de guerre",
+      "plate": 2,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e024",
+      "neutral_sha256": "632cfc9a9b906c7f436776094ff558a3c71f4528aeda7bb16ae995c7c8b889e1",
+      "mask_sha256": {
+        "primary": "c6d172fd59db16367e8b02ab151fa2112bd35abc618c9dcdcc0301e0cdebbaf6",
+        "secondary": "dd7e1ff0422e13a696af9e7b43300b32c50bef9d7e19fb6cdfd2a947c7408d16",
+        "protected": "dd7e1ff0422e13a696af9e7b43300b32c50bef9d7e19fb6cdfd2a947c7408d16"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02; pigment principal sombre recolorable; motif monochrome conservé",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 1.0,
+        "secondary": 0.0,
+        "protected": 0.0
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b02",
+        "motif": "m03",
+        "changed_pixels": 41187,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E025",
+      "label": "Chaîne brisée",
+      "plate": 2,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "pilot_approved",
+      "path": "assets/teams/banners/emblems/e025",
+      "neutral_sha256": "2f31d42cd24a35bcac4a3d469dac2480c9cdb1d6562ed9fe4464eb95be5642b9",
+      "mask_sha256": {
+        "primary": "a1a5d5eba1e5595d6b1a305ab1aa29a6cfced5b801240a8a2c0d8025512d52ca",
+        "secondary": "57f299a8be6d8fb2c0f82a4463aa4e25c57fff5fac0f093b62cf105afa775620",
+        "protected": "2b3b4339189af8ffe2ad25d074ad8db8b9cbd7f0f4db3820ed15cdabc136af21"
+      },
+      "rule": "R03-PILOT-02 validé, identique octet pour octet",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.437,
+        "secondary": 0.1915,
+        "protected": 0.3715
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": true,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b04",
+        "motif": "m09",
+        "changed_pixels": 45480,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E026",
+      "label": "Éclair",
+      "plate": 2,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e026",
+      "neutral_sha256": "270494c0457bf8e5109e1f20d705f162b8da9fd0641aff714d04812c9edb40af",
+      "mask_sha256": {
+        "primary": "d068b9ef569df45b45652f0c56c825027d89e3b47dd81e53b9b3f3c62cda9742",
+        "secondary": "b814a3cd72e97a985b0d631fccc02e24102078711ef9cbde1d73ed5091e02bc8",
+        "protected": "23ce69f63aaf83ea42ad65f2e4b6258f6779f16fbfe23e072eb214a32173860e"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02; composants détachés en accent",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.6394,
+        "secondary": 0.3567,
+        "protected": 0.0039
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b01",
+        "motif": "m01",
+        "changed_pixels": 31569,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E027",
+      "label": "Flamme",
+      "plate": 2,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e027",
+      "neutral_sha256": "1902607f0d829465480a03935a4cc68a2e9eb59b308a378eca8995b3e2884ad0",
+      "mask_sha256": {
+        "primary": "31b66db72b8c99bb936be4e9a3ca3102a26ca323f77ad18f6a7df722dc7f0cbd",
+        "secondary": "e6ca3854d5d14ba57ae6f5d936d4ae2ddef542cd9bf0f9327b70e35c1353ef0f",
+        "protected": "baf4abfeabf0bd8d768c4920183a2354b7d3142608c48449fb7d6b415e17be43"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02; motif monochrome conservé",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 1.0,
+        "secondary": 0.0,
+        "protected": 0.0
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b02",
+        "motif": "m03",
+        "changed_pixels": 42034,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E028",
+      "label": "Masque brutal",
+      "plate": 2,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e028",
+      "neutral_sha256": "33b89f72c9bc13e69923755914143405f60695b3b39d9dde18fcde819abc226a",
+      "mask_sha256": {
+        "primary": "23515072b613cc8eab60477c23ffbe7d17655b6438749b5e61425262c2724b1d",
+        "secondary": "05ea8c2e7162c81ded71692300dbb36dab29f231f30dd2997ef98852cd8531c6",
+        "protected": "f4993555ee41465ab582f1145ad30d06460c091615aa74dbb2e898096c44c4c9"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.7515,
+        "secondary": 0.0125,
+        "protected": 0.236
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b04",
+        "motif": "m09",
+        "changed_pixels": 47745,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E029",
+      "label": "Tête de taureau",
+      "plate": 2,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e029",
+      "neutral_sha256": "6baf3cd71347eb2d526bd4344f6bdb824d318b8a11171f40c6770ab3ee0204a2",
+      "mask_sha256": {
+        "primary": "df4caaa4ff86679817adb3514834b4ef432d00102ecf243689ceae5cfb8ada8b",
+        "secondary": "9448dc4f3b416aab7097eb61b85f12a4345f9a74871861eebbf847bf8bc0d066",
+        "protected": "397ed68465c3ddff52aca4397835944c4dc5025e5685e6f50ff39499709536a1"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.7736,
+        "secondary": 0.0462,
+        "protected": 0.1803
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b01",
+        "motif": "m01",
+        "changed_pixels": 35579,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E030",
+      "label": "Tête de loup",
+      "plate": 2,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e030",
+      "neutral_sha256": "410e5117a3ab1736feea57cf08d54cffd97fd0bb29e024cfc9df0ba0c9763466",
+      "mask_sha256": {
+        "primary": "b1f32f2d89b6a205aab84ca0861354af180018f4738871c358bbfc54df2a290e",
+        "secondary": "53a011cd2284f7cf7ae4617791add008791bd35e35c6923bc4af44c7db5af639",
+        "protected": "47c9c62183d4ea506d305d1328c3486274317450b507bd877c3ee12ca8bc846a"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.6208,
+        "secondary": 0.1242,
+        "protected": 0.255
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b02",
+        "motif": "m03",
+        "changed_pixels": 47170,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E031",
+      "label": "Tête de dragon",
+      "plate": 2,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e031",
+      "neutral_sha256": "c6965f2486edecd5555f1df90c2d0a5048ad9b1c9b3f36f9ae6634d26d3ffcc7",
+      "mask_sha256": {
+        "primary": "73255a0f07439fc401f48af0b7669ed4a729ad436611eca4c1126a760f3014ff",
+        "secondary": "235d0a180f6967851f0594d605c70b99724bbf2dcbc868a09ce3cd90c5f7b73b",
+        "protected": "fd7576989ee9aef4706f861cbd83e40c43075396b3a5c3133e3f1b8c18474660"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.5161,
+        "secondary": 0.2842,
+        "protected": 0.1997
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b04",
+        "motif": "m09",
+        "changed_pixels": 54000,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E032",
+      "label": "Griffes croisées",
+      "plate": 2,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e032",
+      "neutral_sha256": "063434594ff78cab9d8491b3f3598bd850a76fd70c46e944ebf5258f8685966f",
+      "mask_sha256": {
+        "primary": "4049bdf06c21c1bee8434de0530e61c780032b3d4a77953e8bdf9bed4257a0ad",
+        "secondary": "78476a3a7f60279e8bc336618d27b7876aa84b13b3a4273bd8776ecae48ee7f2",
+        "protected": "3b9e50569785a7a9336d27b373b22b94a29a57ac50b23ac92989dbbad1f36521"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.5076,
+        "secondary": 0.4914,
+        "protected": 0.0009
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b01",
+        "motif": "m01",
+        "changed_pixels": 46672,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E033",
+      "label": "Crâne orc",
+      "plate": 3,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e033",
+      "neutral_sha256": "4a4f2e2a9d165db8f1f417f551ecccab6a65c8355f7390fd04b83636e8e7539f",
+      "mask_sha256": {
+        "primary": "6b5cf60bc2b17b38227efbf20dc08dba1eab325e9548cdd2b711539182696214",
+        "secondary": "9d9d5c9a7126904504dc123db9d3b6bc87f0819be1b30817fb9141c74912c3dc",
+        "protected": "6d3cfb0659b11a4904d7e5759c5af4495a91c59a575fa6c74e05627808cd993d"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.6952,
+        "secondary": 0.0576,
+        "protected": 0.2472
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b01",
+        "motif": "m01",
+        "changed_pixels": 37409,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E034",
+      "label": "Barbe naine",
+      "plate": 3,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e034",
+      "neutral_sha256": "4130805e09bd6918a3dc33b1e3355be1f5500878a84350af6ac2a3389a56d2cc",
+      "mask_sha256": {
+        "primary": "07d2b0bec2abb12a7c8f38deaf0975d3e3ae2bdce00281b126cd85108697310a",
+        "secondary": "14fa11e836f62815f5c837b5705c09e1640c78a272ce4d478c61ff47cdd7130e",
+        "protected": "e4f66dc587cb2bb945968af2fb09ef480a1d6959c1be6df9263ade65d0614886"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.7144,
+        "secondary": 0.0039,
+        "protected": 0.2817
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E035",
+      "label": "Arbre elfique",
+      "plate": 3,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e035",
+      "neutral_sha256": "f4c703539ab9eb42d126f96262c618d4c778a363f4e4cca17ce29982f0bc2abd",
+      "mask_sha256": {
+        "primary": "4ad7864477eb8af8eea5ee5a43ac2b5acabd4ac0765f53f388469eb80ab1840e",
+        "secondary": "196b62b7e8766eced0c1c84835b4a045570be6eca71f3b973f0cffadde01e3ca",
+        "protected": "f763b5910098a789f05b9b55cd07475c4acd4eeb37637ff7110ee16509f54a09"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02; pigment principal sombre recolorable; motif monochrome conservé",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.914,
+        "secondary": 0.0,
+        "protected": 0.086
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E036",
+      "label": "Aigle impérial",
+      "plate": 3,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e036",
+      "neutral_sha256": "10825f2b05105abb5ab982f2b3908e306430cf4a04de90bc2ea9a0eb3f3b65c8",
+      "mask_sha256": {
+        "primary": "676cba27cb00150e12032f72c0c5e686e5b3cd96be848fe2bf3e0da0e05e9944",
+        "secondary": "d1759c51d876f7305e2c673842740997a947634751c8ed5c03426ccea4419272",
+        "protected": "c316a8ad943571549d87c1665a641712fb7ac5dee0bc8eb221f1db5c50f88ae1"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.9468,
+        "secondary": 0.0021,
+        "protected": 0.0511
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E037",
+      "label": "Griffon",
+      "plate": 3,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e037",
+      "neutral_sha256": "fac1677bfb6b48b3c734016aab0aba069385788c8fff612ccc358cc5e8edfac6",
+      "mask_sha256": {
+        "primary": "3f9d2ce585181b11599a3546639900ee9972d96928901dad4e865a0a4f5d0191",
+        "secondary": "6cd54fbc94ffa2d42b7d8b6cde8f44e58e56d1f2e30ad31314a793ad1857c754",
+        "protected": "cff92184e30e2ea69105b402f9b78ed9c481ce83d2c5da105b250a3a65a12ccd"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.7682,
+        "secondary": 0.0015,
+        "protected": 0.2302
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E038",
+      "label": "Étoile du Chaos",
+      "plate": 3,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e038",
+      "neutral_sha256": "432ce96055b8dcb07e398f92f2fbeb4fcae8cc6256d4c5c395b4144ec773f8f2",
+      "mask_sha256": {
+        "primary": "e7eb8f9e01731f371142bb765cba9968919a61f511a1cb2ad8904ae36ce56449",
+        "secondary": "833f50d439a4f206c42916a53dbc9395d482587ed5195f63c6a99f60edfba316",
+        "protected": "3b7d64c2a87cf125717d0513c34b063c60e8dfa1804bb81441000080d44cc6b0"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.3861,
+        "secondary": 0.5382,
+        "protected": 0.0757
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E039",
+      "label": "Rat",
+      "plate": 3,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e039",
+      "neutral_sha256": "e2ca83c443476b6112c9149dcac06e3678ca6af434b93fc5be761ee069532c74",
+      "mask_sha256": {
+        "primary": "ced7baef1798072b000ac579b59adb319ad075e761213246d65dfe23948a8ea0",
+        "secondary": "ee1acd55865c7152a72c556533cfc86a6dc36a8aa2a1c0c715341ed30a6c7477",
+        "protected": "2f54b70eb73aabdbf6ab190ca3fac4af581e851474e003e4933028028e88e884"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.7771,
+        "secondary": 0.1742,
+        "protected": 0.0487
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E040",
+      "label": "Serpent",
+      "plate": 3,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e040",
+      "neutral_sha256": "728f689de9a3683b26d0c9cd6bd33ed7d38cc4b489ddd315eed71a7b098a3fc5",
+      "mask_sha256": {
+        "primary": "47d0eee5ad26ad838cca0e7538f0cd8e561d70729d30ac89922f72056358e4ac",
+        "secondary": "399d0b368a44776c012ea6c8237aea69e8b9e9808852f2b3d3e2ea04008cea0a",
+        "protected": "42e90acbc1f4e970bbc03d1e4c65c844ac77580e42c469683363295e9c584701"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.6822,
+        "secondary": 0.0027,
+        "protected": 0.3151
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E041",
+      "label": "Sanglier",
+      "plate": 3,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e041",
+      "neutral_sha256": "e4e421fffbfd51ff7d39780262232429752cdcc1675ddb720a150397e9979160",
+      "mask_sha256": {
+        "primary": "cabe136411290ef3e2cdda9181a5ef09073bebca9823c557471f11bf195c0c2f",
+        "secondary": "7892021ad98f31c77c95c3b2699d3c54fe2e24b9de59c22f17cdd85583208e9b",
+        "protected": "f381d6ea9eeee2d72aaa2ebddca0cf3ab4f48e6fc163c1dee37a22a9c84585ca"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.4378,
+        "secondary": 0.1112,
+        "protected": 0.451
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b02",
+        "motif": "m03",
+        "changed_pixels": 50879,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E042",
+      "label": "Tentacules",
+      "plate": 3,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e042",
+      "neutral_sha256": "9612b06f7ce0b8e9b8acfc6681e79b429a61c3e32d10ba5d2a47b9a98641db0d",
+      "mask_sha256": {
+        "primary": "6bb636b4847e1b28a6c5ce4e87c40f1ab1c0dc7db62047cc2243e0a98e34a4aa",
+        "secondary": "4686c109df955ec9a9fe546a34b9717cb49b7dd5b2d6e48ff801d36711c913ec",
+        "protected": "be01178082beacca816312f67ac4de3172339337ac5284e46bef2187a7bc4e90"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.8334,
+        "secondary": 0.0387,
+        "protected": 0.1279
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E043",
+      "label": "Champignon",
+      "plate": 3,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "pilot_approved",
+      "path": "assets/teams/banners/emblems/e043",
+      "neutral_sha256": "cb34b39f34fa9c73e3b7962a77db10e0b2ee571a37cbd15a2af540f2865ea694",
+      "mask_sha256": {
+        "primary": "b675cf811de8f553800c43fe3f36f3ff5aae86b0e026e6aaa7219f01bb92da50",
+        "secondary": "345fad6a82afedd0cb3249e03300ea7e281e5c912e0c142df41b6ff1366efad1",
+        "protected": "73ad88352997dee6f49d72e7fc20b8db618db5911039389409d62baf30502898"
+      },
+      "rule": "R03-PILOT-02 validé, identique octet pour octet",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.5436,
+        "secondary": 0.2558,
+        "protected": 0.2006
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": true,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E044",
+      "label": "Enclume",
+      "plate": 3,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e044",
+      "neutral_sha256": "2afc9e527ad412f008304d68c6b4edb250fbfbc133860ee43d256130e315b0b8",
+      "mask_sha256": {
+        "primary": "7346b68c51278086805955e55bc6841f5d7a44ba113f5710af267c9f94a62c2f",
+        "secondary": "5203041fa69fd6a00ca2c3ce96febffe64ea32346fb2e166c81485087cae2bde",
+        "protected": "572bd33db40f3b9b17a968abed0991f3cf697620097b3a8e42c525771341e807"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.47,
+        "secondary": 0.174,
+        "protected": 0.356
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E045",
+      "label": "Chope",
+      "plate": 3,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e045",
+      "neutral_sha256": "cf60861c582b8fd76cdaf7e32c171d6d80969aa3acc77d1bbe147555c5c7e746",
+      "mask_sha256": {
+        "primary": "7a8ba0bf15954fb9a6364c1c7514c8b172f5555cca529a930f7ec32b40da1757",
+        "secondary": "a6c33c85e60bc351aa188652ebc738d54e404e3b49200f9c601ee87726673565",
+        "protected": "6a43dd6d5f63e2dc2d649222529a0ec01e9c2290c068402445bb588eb6772e21"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.6477,
+        "secondary": 0.1505,
+        "protected": 0.2017
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E046",
+      "label": "Balance",
+      "plate": 3,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e046",
+      "neutral_sha256": "3ef2b3452d24f18b30ecded75b29a12a58784f453b1acb3b64a0839b7858d579",
+      "mask_sha256": {
+        "primary": "7885c25ca27f78d281e9fb82a612a886bd795e4567125598e7e4aca4768fbfa2",
+        "secondary": "40fa03efcc2dedfe6eba82a36840bc83215053cb7a9079909ca865c8c29925c2",
+        "protected": "75d0686da2057bc42220d382397146716fb8aa85b93fa4ca86fd5409a14c31bd"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.3733,
+        "secondary": 0.2972,
+        "protected": 0.3296
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E047",
+      "label": "Bourse",
+      "plate": 3,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e047",
+      "neutral_sha256": "4bc5068e3788895a3734c5885d246f07b8667fab0e0d473fc8f2211e05bebc17",
+      "mask_sha256": {
+        "primary": "ea3ad0f58bec3d6c8ade5c43dec1a1dfd578ec621127e2b50e6c88fae1df7744",
+        "secondary": "cc08bcc59f2f8fc67ec8e8c0e0ea60e3c35bdf71ade1bd4cecb5cc4c9dcfe47b",
+        "protected": "d0713cfec50fcc9427f184c370e518d7c2bee9c5221b65d18167dc8c1dccf223"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.7022,
+        "secondary": 0.0468,
+        "protected": 0.251
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E048",
+      "label": "Stade",
+      "plate": 3,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e048",
+      "neutral_sha256": "91b9164a844fd8eaa8b7654ff47ce90a89374c6695318ec07386a381f4a709ae",
+      "mask_sha256": {
+        "primary": "8ae2ef5ae0d8cbda20f0ace48bfd8e4a7f7f5e7a62f91e29b60cc8224877470a",
+        "secondary": "3bcf69c95039b9d09a26f5b394189eec970d711d456f6c13d7d12a5e8b6764d1",
+        "protected": "0a7ccdb6e8b7539ec367b76e0b66bc0e806cbadc8ab0c9a8aa1fff8a6ff92a8e"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.6188,
+        "secondary": 0.2058,
+        "protected": 0.1754
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b04",
+        "motif": "m09",
+        "changed_pixels": 58066,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E049",
+      "label": "Triskell",
+      "plate": 4,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e049",
+      "neutral_sha256": "889b59c5e1da22604de1f6002ebea4880e49624617a5de3a3df86c487aedbb3c",
+      "mask_sha256": {
+        "primary": "f31b8f612c4458d995ecdab4a4b61d3da44d832fbc9d2c79e02aa39f8dfeb006",
+        "secondary": "6b7d1591acee0e4976f3bad10e49727e2dec9d7d6a9225aebd81bdbdbebaece8",
+        "protected": "827a9f05f0ab8a1076bcae4275f231248a2f34332605b51dbc2c4858d58e8f27"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02; motif monochrome conservé",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.9999,
+        "secondary": 0.0,
+        "protected": 0.0001
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b01",
+        "motif": "m01",
+        "changed_pixels": 57437,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E050",
+      "label": "Hermine bretonne",
+      "plate": 4,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e050",
+      "neutral_sha256": "ac84bc0a8b050e3e1a1028d4e4162b0ddcfbd15ef0e67e39b8e26c5a51b77239",
+      "mask_sha256": {
+        "primary": "9d7a634435ee8c865daf0bb8d17163f2c1a644b169302003264fb2ed3fc5b95a",
+        "secondary": "dc6452689f867ef395ae26918cc4b7f2d69563ef5e371f93f2b4a596b957be09",
+        "protected": "fbb3d9f22a7ff36711d60fccc1feab8e9e46d00d8164b79bb1755c720e0294d6"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02; motif monochrome conservé",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.9916,
+        "secondary": 0.0,
+        "protected": 0.0084
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E051",
+      "label": "Fleur de lys",
+      "plate": 4,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e051",
+      "neutral_sha256": "6dbc2bee453428c868cabc37f4e1768741bb694d5c05ee0650fc95e7a2fd1564",
+      "mask_sha256": {
+        "primary": "d95763a0e31a06684197aba07d3e3305ee16ee6aa5bc4fae09f390815fdc928e",
+        "secondary": "828eba3b5422d05465c319bc2e9c6e24a33cffc97df6f3f915dfb1aad899b32e",
+        "protected": "786aeb549000af0ba2faa45b3e20155cf29837b8a9c1bb01053da92d4cacf019"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02; motif monochrome conservé",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.9969,
+        "secondary": 0.0,
+        "protected": 0.0031
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E052",
+      "label": "Lion marchant",
+      "plate": 4,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e052",
+      "neutral_sha256": "608914ec2199292cd403ab86d7ac3975d8f404da41b49c8350e67e7266645e3b",
+      "mask_sha256": {
+        "primary": "a5d27bdc39f6ad5b49114d5471f7c6d6b8543fbae127eab71b4aa4aaf3e15a5a",
+        "secondary": "3610f821aca1fc6ee20568f102cba981938da6af82afbc5f0760db4bcfc0c11b",
+        "protected": "ca01d02d48f4935053c6395fb169fc1ac893b3d244358105bcf3a6777ea19e88"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.7012,
+        "secondary": 0.0,
+        "protected": 0.2988
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E053",
+      "label": "Cheval cabré",
+      "plate": 4,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e053",
+      "neutral_sha256": "73f1d58b3ee453e62db25c50a8f24ae472535494f143b00fc7dadfcf848783f3",
+      "mask_sha256": {
+        "primary": "81a8f00aa63ea6955d050464b99f7da23c8da059e84668acab9fb1869dd5b039",
+        "secondary": "38675b5337a900fe0ce8df0cfa6b72959417b0e76e4053aa9f41857e2195bb98",
+        "protected": "d4a6e77432723db7c78973b1070563aa496a78c1bc60ee7cb7a24f6079e33bbc"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02; motif monochrome conservé",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.9999,
+        "secondary": 0.0,
+        "protected": 0.0001
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E054",
+      "label": "Triple rayon de paix",
+      "plate": 4,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e054",
+      "neutral_sha256": "6933076b550a31d146abfa220962ba713955ddd44c9238367b13266c8216ffc5",
+      "mask_sha256": {
+        "primary": "85ef696b4f90df77aa632565223532d2962808802c46f88703172232f8a7a753",
+        "secondary": "4189420f0c2824e31655abf6385efa6eec9410dca9c2c3d9a611cb5afc4c1c03",
+        "protected": "20b1d8e76d77dc422dc1ecf7968f1e1e8231a374989c08d0e03b0310da11b28a"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02; motif monochrome conservé",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.9831,
+        "secondary": 0.0,
+        "protected": 0.0169
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b02",
+        "motif": "m03",
+        "changed_pixels": 42732,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E055",
+      "label": "Patte d’ours",
+      "plate": 4,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e055",
+      "neutral_sha256": "f9606a58b012cd0c7f07556e984a66f9cdc3800d0da1deb42f2492045bd01dfb",
+      "mask_sha256": {
+        "primary": "40957c258ce26bd2728cc8fa19902632fadce867df0f17d88c354ab52a256335",
+        "secondary": "5234586c6feb0b127ac13e59a02dcd89f1b169e2aa68490c8ec304592b89354c",
+        "protected": "7bec2ae020ed7a8c9ba7c83d7e74c227bb43db7119621d0d2a9e8b1ef15663d0"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02; pigment principal sombre recolorable",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.0247,
+        "secondary": 0.9753,
+        "protected": 0.0
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E056",
+      "label": "Ours hurlant",
+      "plate": 4,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e056",
+      "neutral_sha256": "8bd6bb19ea041ee0da5cbf3d15b05dcc6895fd2c87e52eb302d6157de45267e8",
+      "mask_sha256": {
+        "primary": "be1bf2913f9b3219e58d66bcd25261678c8328de9dd4aceaf2441bfc18263498",
+        "secondary": "0d2605810bf7bf333d53891405697cab4545e456a938c49cd0f4ad19a6a85460",
+        "protected": "671b494e1de51752193adfec71f6005c33626082c58cf7c79c3f307c1805b903"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.9508,
+        "secondary": 0.0486,
+        "protected": 0.0006
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E057",
+      "label": "Crâne et cubitus",
+      "plate": 4,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "pilot_approved",
+      "path": "assets/teams/banners/emblems/e057",
+      "neutral_sha256": "0757d8b382284be5a531f8bc83d4c85416b1f371cca9a342b93a19b6cd8dbd21",
+      "mask_sha256": {
+        "primary": "aecc03c087055336a13f5084b70067a063204382ef09bbb08718445b493127a0",
+        "secondary": "7ac283ceb16a92f0559d448c5a88c352fba079499f0b95a8fe05bc7bf1a318a5",
+        "protected": "6a00dc443fe913b4d5fe949da958c736b8481db42f1b5943101dec308a47551a"
+      },
+      "rule": "R03-PILOT-02 validé, identique octet pour octet",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.4684,
+        "secondary": 0.4876,
+        "protected": 0.044
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": true,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E058",
+      "label": "Rond oriental",
+      "plate": 4,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e058",
+      "neutral_sha256": "28290b82fc151633c500ebea1f8b8c7b27085d40039df8cf6945208ccd204bdb",
+      "mask_sha256": {
+        "primary": "0014a5cb77598eb38b818ab165ed11ef83b07ba5da30e136e19daa2fa8e4d8d9",
+        "secondary": "5eaab07227c2ccf843df610fdf2d94c65efa5979be5a137d0059e8511bfcbe0d",
+        "protected": "f4c39aa33923b97028176b8dc500565a9b8af632764af424fbeb64f955af75e8"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.984,
+        "secondary": 0.0123,
+        "protected": 0.0037
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b04",
+        "motif": "m09",
+        "changed_pixels": 45748,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E059",
+      "label": "Cochon rôti",
+      "plate": 5,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e059",
+      "neutral_sha256": "fa4904d3ced14a787243092d921a318bf376e8e11bdfca1540e7e77de168b3c9",
+      "mask_sha256": {
+        "primary": "a9b9fb4f358c216049e213acc197e0044a95db0f22d9fdc6edf60a0539d3bf83",
+        "secondary": "d727b72b4021a0c79fb7e5a7c4255159da7cd62d4011116217ec06114fb8c096",
+        "protected": "30cf14f9f0ac159a27313fe8bd31f801261eb04e5653cbc692f4aafea9beb4cb"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02; séparation des pigments chauds",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.2001,
+        "secondary": 0.7621,
+        "protected": 0.0378
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b01",
+        "motif": "m01",
+        "changed_pixels": 50520,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E060",
+      "label": "Bretzel clouté",
+      "plate": 5,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e060",
+      "neutral_sha256": "033fb68f018b55f06e0b61705932483fe565fc843819d3c1fa4fff81b55d1f92",
+      "mask_sha256": {
+        "primary": "96a6ddc8b7d9f75c8edef7976dab77b85c144190cdc82fc728253c95e80cb9ad",
+        "secondary": "1a00d3e734cf26915049735de39e75ded6713bc9059748f4664e70fc6cc5d1da",
+        "protected": "162c37ac8e0e395e5f30fadf783ca74bd6f013abd00d159e8c0468d7d9ebde85"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.5524,
+        "secondary": 0.3225,
+        "protected": 0.1251
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E061",
+      "label": "Hachoir de boucher",
+      "plate": 5,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e061",
+      "neutral_sha256": "67ee453784da52573e5efe01ecbdeedbc5945d10fe6817ce5d1a0fa2655ba3f6",
+      "mask_sha256": {
+        "primary": "f4b5e1d906b010d9a3384f3da6badf36a9698dc700d15c09cc85cf7cbe28fee4",
+        "secondary": "366216cd2fe006b7906748d0569e5ccc92b63fa1f2c3ee0c43c425187aea40c7",
+        "protected": "36fc270521e61e02fe078eed53fabab21472d8dc70002d26e7b17487384315a3"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.6965,
+        "secondary": 0.1463,
+        "protected": 0.1573
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E062",
+      "label": "Saucisse en spirale",
+      "plate": 5,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e062",
+      "neutral_sha256": "47f81bd7928695795f25a56b31ade50b9107e9c619b66a1bd0a10b298e742991",
+      "mask_sha256": {
+        "primary": "b06ed1ff4cbdf823065ebbb246dd8ff838cc490c08294808147a92b4fec3e850",
+        "secondary": "f0ea3786ab54c7308c1ae315fd425df50320108da18967a9e8433b411cad7f39",
+        "protected": "206a03761f23fcc52f09b647561f968aa3b88a323ab1bf1a8e6183891a49f064"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02; séparation des pigments chauds",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.0937,
+        "secondary": 0.8881,
+        "protected": 0.0182
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E063",
+      "label": "Deux dés croisés",
+      "plate": 5,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e063",
+      "neutral_sha256": "7c0516dffe6661c6c8d712effacbdac988ed1764ef97beecd609d34337caf441",
+      "mask_sha256": {
+        "primary": "c43b3d0beb498c04c969a83870c44cacc09450894ff3144a40d5c01ec11d3a6f",
+        "secondary": "f5229305201e27b52502aa08831e4e2a30300a791d22426f22cf6f781315063a",
+        "protected": "ba516c4df6dad7c4849da2d1b4b6666bf5adae635b90b5590f36743864dbcdac"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.8255,
+        "secondary": 0.0102,
+        "protected": 0.1643
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E064",
+      "label": "Pièce au crâne",
+      "plate": 5,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e064",
+      "neutral_sha256": "bb6f0a75d523af4f1a63a9afc8dd8b40c662aa90894a57a6bdd4b13ef472aeea",
+      "mask_sha256": {
+        "primary": "efe78a22fbf32ae6306d7196f729c773f99c7e9b8a2c07fe293b126e60b6039b",
+        "secondary": "b12f504c39bda37599b35ea00875a2b32415a4b85f9a245b2ca2e16e44e23423",
+        "protected": "4c5ed9a4b6596e077d3559f41ffbefb6050174b4c5d08da14e57b78558d8c602"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.9249,
+        "secondary": 0.0004,
+        "protected": 0.0747
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E065",
+      "label": "Matraque",
+      "plate": 5,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e065",
+      "neutral_sha256": "8d5cea56b263f4ebc5c99aaf60a37724206620fc604956e437f46f6040c2c4f1",
+      "mask_sha256": {
+        "primary": "c2f7cd92c52107339751d64e06c2db5957a5663db62f5bf37fee557bcdef336d",
+        "secondary": "7f85f2d7ec9b19bee2ccc24eb14d6da386d4a32c83a4aef73c774be9a43773f1",
+        "protected": "c856681228bc7e0a153750e94d8f260d9092e41c87bce0a9c2c499d95f2b5ee6"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02; séparation des pigments chauds",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.3378,
+        "secondary": 0.5029,
+        "protected": 0.1593
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E066",
+      "label": "Poing américain",
+      "plate": 5,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e066",
+      "neutral_sha256": "c7fd0e4b3995731cb3ec3f7ecf5c65c8860f36316bf4e866be2fa9de98e1445a",
+      "mask_sha256": {
+        "primary": "1c7bd9ca9e5d62ee7d343fa7d1efcf45b3f2e27bd74c184d251d5dbe313b039a",
+        "secondary": "9b4eb03db2cadb90ceb27224dafa793508147a5ac5b654882ffce4eaffca14f9",
+        "protected": "539473c236ac2d428e395c0bfd27da785f931602890440e54e58e228ba2f1702"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.9941,
+        "secondary": 0.0012,
+        "protected": 0.0047
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E067",
+      "label": "Baril radioactif",
+      "plate": 5,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e067",
+      "neutral_sha256": "ddedbe1269f4501095291fe6cde0953c7efe2194321bcae03ab4578ec44c8375",
+      "mask_sha256": {
+        "primary": "403ac3029c0b7dfb6956a09fb02ad52c07ae2d765b859c3e1f073b30d7d0d0e1",
+        "secondary": "73477090611a5e49575c7f9a42c34489fc22eaf613460eb9b5a0613706911923",
+        "protected": "b41662b5445fd4a7ed0da747dd28b065bd39dca01a2c0f3e8b4f60130c3d0f47"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02; détails foncés recolorables",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.6451,
+        "secondary": 0.1713,
+        "protected": 0.1836
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E068",
+      "label": "Masque à gaz",
+      "plate": 5,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e068",
+      "neutral_sha256": "fe351b3e1e24c0481d4dc145d16059bbadc5a7edb4e081035005ad00f0006143",
+      "mask_sha256": {
+        "primary": "1cc0708df10679f245e0bd78046c3fba1f4fe1a20d28e88fb572c08c6a401221",
+        "secondary": "7bc3d98533214bfa5962db7bb6171e4617665bfb068bef3f2c785114b9bdd066",
+        "protected": "8fea9dc037f3db7951ff4afec9e6187c15491df8f07003a5c071b21e2e47a711"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02; séparation des pigments chauds",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.5027,
+        "secondary": 0.2474,
+        "protected": 0.25
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E069",
+      "label": "Panneau de danger",
+      "plate": 5,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e069",
+      "neutral_sha256": "d126fb7ac94bf6cf1c148353983237c072c30f47e8a902326d1055a9f58dd2d1",
+      "mask_sha256": {
+        "primary": "5a56b4ed3b71aa09b2ae7e31a8e6234557ecf507f74550e3b930acb4331da7a0",
+        "secondary": "ba92df41294aab94fc3b978a095f939cb54756d5ea219e3a7f590b5f676626cf",
+        "protected": "ee474c06f77952603ab710dfcaf756ec09c09f1f11d2a57667dcc2199bf83dcd"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02; détails foncés recolorables",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.4958,
+        "secondary": 0.3977,
+        "protected": 0.1066
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b02",
+        "motif": "m03",
+        "changed_pixels": 48444,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E070",
+      "label": "Tour de transmission",
+      "plate": 5,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e070",
+      "neutral_sha256": "89d3f5877cff8e72b3a77a0022adba4eaa2ac8c34d35dd7c46ffb11d79edeee6",
+      "mask_sha256": {
+        "primary": "ccaf8e0cd1ef797b72ec827fde808fd3c16f50b080db42fbd16f84336fa5f5a5",
+        "secondary": "ffdab1e0e0f8e3d01e58ca848eff04f71d6cf451586095e2ee7b5c836b78d2be",
+        "protected": "ed6f61b7c1dad5a48860736213da437b9e83fd2b2b083f559bb7ea5e401f5fcc"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02; composants détachés en accent",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.4762,
+        "secondary": 0.5107,
+        "protected": 0.0131
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E071",
+      "label": "Bidon d’essence",
+      "plate": 5,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e071",
+      "neutral_sha256": "4fdc7971f0f8e00aca9bf7910ebcf861fa5ced7a1a18c7812fce918008ac87a1",
+      "mask_sha256": {
+        "primary": "240d1741cfceeb9cd4c523850b517c7c6832a1ccbc639ec80b928c1e06ce7cbb",
+        "secondary": "ebfad8228b62b4c867860207a71edec559938cf315af52f43f21c176c9ba862c",
+        "protected": "0599a38eeceac83b53b701dda9a715d82ccf7789da83e9c6b088f334fcb4968e"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02; séparation des pigments chauds",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.0997,
+        "secondary": 0.7874,
+        "protected": 0.1128
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E072",
+      "label": "Rune de communication",
+      "plate": 5,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e072",
+      "neutral_sha256": "7d345c0fc9b65d58ba5f00402427ff4a2483dc33011af56d15cbe0e68151eea2",
+      "mask_sha256": {
+        "primary": "70c55e58915d6bdac959e90670a71b6b34bb1b0a1081b6312edf6eeb3ca103d3",
+        "secondary": "a66bb8de28f14afa369481630325647873cb692d63e2b20c1be6b605f215507d",
+        "protected": "c632e2823ffaca2cb1996f7fab4f6168de3dab7117588bb581f21ede9201b46e"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02; pigment principal sombre recolorable; motif monochrome conservé",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.9994,
+        "secondary": 0.0,
+        "protected": 0.0006
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E073",
+      "label": "Fourchette et couteau",
+      "plate": 5,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e073",
+      "neutral_sha256": "c9e2d850c363a43530c01f034fb68ab65931d0609c993bf3404064e4e564ec24",
+      "mask_sha256": {
+        "primary": "df61208cf3e0e345e10ba100fe2f7bcbe9f6d2d7927db1e248b71612e4df3997",
+        "secondary": "739770750eace438d850bd2352b5b70e7b4fce51fc0be00eea118fe9ef674afd",
+        "protected": "c637ceb7efaee0982c196e236edb299bc04db1529f32df4f6f6a292155bdc21b"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.9802,
+        "secondary": 0.0001,
+        "protected": 0.0198
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E074",
+      "label": "Main au couteau",
+      "plate": 5,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e074",
+      "neutral_sha256": "7bc412cb7f4d190f837162e8d372889860b3fdf92fa291f1362de4f3f6ceec04",
+      "mask_sha256": {
+        "primary": "053c956a7ba3005caae3f55b3e687929662adfb2423f36b6457defa4aafb3f56",
+        "secondary": "6fcd1eb11e62bd892cda29d5e38ec02d0131abc15472cf5cd610577aac80a4ab",
+        "protected": "3815d4bf410b2220965aacdaddfc6b1e2236946d5b05de8da1b384612bba2f82"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02; séparation des pigments chauds",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.2272,
+        "secondary": 0.5564,
+        "protected": 0.2164
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E075",
+      "label": "Croissant et étoile",
+      "plate": 5,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e075",
+      "neutral_sha256": "c0282e57716aefcd9dd8c5c6a64f73cf06e392b7432f5f268b621dc2374d3d76",
+      "mask_sha256": {
+        "primary": "b1a4918c77f1fda6e50f2a5b87d525063738f3261ce22eebf43e48ec07dbb4b1",
+        "secondary": "fa62631d87176a0b73062347691a4fba4284592d5b9809ab522531c986304f1a",
+        "protected": "cbb768701edea8643b47831893fdfbf890679e6e21011d84c9d667a3303a971b"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02; motif monochrome conservé",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.9948,
+        "secondary": 0.0,
+        "protected": 0.0052
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E076",
+      "label": "Dé à tête de crâne",
+      "plate": 5,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e076",
+      "neutral_sha256": "b4c90acf66bd35dd7a7bed6c7d6c5a07cfc2fa0bf09f75d1e1a9e79b7812ebb6",
+      "mask_sha256": {
+        "primary": "5234bff8706bfd02bb1b2b60a88db6c2c426fad5d7d6739666e54abf8eb9a1bd",
+        "secondary": "38a9e30c27f7ad56ae26015e1e87e0b4b6f2558d428c12306c6d84924f2bef02",
+        "protected": "6bd81edd1d74738fe9262e86b10e37f2939ff759bf80184b7f850bf819e13064"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02; détails foncés recolorables",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.6349,
+        "secondary": 0.2067,
+        "protected": 0.1584
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E077",
+      "label": "Faucille",
+      "plate": 5,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e077",
+      "neutral_sha256": "9cfb56b68e956c945d8395080bb958985a44a3eef8b47808ed0d23fc9ca7e7ac",
+      "mask_sha256": {
+        "primary": "aa4eb7552ee051a91ce0c7851f0c2164df4f337da5a5f7cebdc0d500c93f3df3",
+        "secondary": "cb714ec17c323c6a86d1e057f575a0b555465818b44c5813ffc53ae235921e27",
+        "protected": "7233f1714bc6adf327cb25c34be7477b56d2ccf8c61277571c6fbc645e92ce0e"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02; séparation des pigments chauds",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.4485,
+        "secondary": 0.5262,
+        "protected": 0.0253
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E078",
+      "label": "Symbole nucléaire",
+      "plate": 5,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "pilot_approved",
+      "path": "assets/teams/banners/emblems/e078",
+      "neutral_sha256": "6fa9cde34e4acc692a8a58d5d7fa48ea8b1e7d2de6b3c37e2e7ae5ed2893c25a",
+      "mask_sha256": {
+        "primary": "bdd8e45b10abab90205f104cd4bf9e99a3e79a52ac5cec64d266a50015c0f3a0",
+        "secondary": "b2e2da47e43ceb29355356cca0c46bf594eb8fea3044bd296f9fe987d9af021d",
+        "protected": "648b76853917195e8376ac59bb9e25b6adbec50904deb5347b4dad799820be25"
+      },
+      "rule": "R03-PILOT-02 validé, identique octet pour octet",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.5112,
+        "secondary": 0.3496,
+        "protected": 0.1392
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": true,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b04",
+        "motif": "m09",
+        "changed_pixels": 70453,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E079",
+      "label": "Aigle bicéphale",
+      "plate": 6,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e079",
+      "neutral_sha256": "39d7d8c08f930d89b98a28b740331fa204b8f3a546453312d2807c5cacdc4a0f",
+      "mask_sha256": {
+        "primary": "63ffd499e120d32180fc5dd7555e81786ebccd8e18fb0b7afb90bd8d1407e139",
+        "secondary": "2eb1c102df14c69fe6e7ae0db637d2d5031a4e246bfd4e0b6ae3e33262fbfc52",
+        "protected": "756e119852ef00e4742636ec69509313e6dc00afd6306de6391ad7c77c1683fc"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02; composants détachés en accent",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.8738,
+        "secondary": 0.126,
+        "protected": 0.0002
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b01",
+        "motif": "m01",
+        "changed_pixels": 50045,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E080",
+      "label": "Tête de sanglier",
+      "plate": 6,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e080",
+      "neutral_sha256": "87404e7400e8360b2f3003d85832bedc59dbed942dc61a8c4ad3396e5d54fc62",
+      "mask_sha256": {
+        "primary": "a4c1a00bf45f9e661c0415c4692ea5e1196475461b65bd3c47d07365c7d249b4",
+        "secondary": "23ee276e054fffdc8c03efc6cfb05eab885a51b6125926f87f2ae54a3332e600",
+        "protected": "7d3175f0912862d5d09666afa85a361780d32bc3070099fecff0596771829009"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.8334,
+        "secondary": 0.0029,
+        "protected": 0.1637
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E081",
+      "label": "Corbeau",
+      "plate": 6,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e081",
+      "neutral_sha256": "a208572a349f07a967f98514aa69b4c6c5a5df78477425553d6a57b56c942611",
+      "mask_sha256": {
+        "primary": "da993c3efb1d149a27ceb9e092cfdf6fbc9035f22d2934931df106da58e48a79",
+        "secondary": "d749444c7665cb91f7311dbc9497f1ec939989d407e0a0089952a9e5094af617",
+        "protected": "e175f14d2460e4101d5d34d72e8dfea995e90c173f1ffffbb00c4819bfbdcc9c"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02; pigment principal sombre recolorable",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.8521,
+        "secondary": 0.1478,
+        "protected": 0.0002
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E082",
+      "label": "Bélier",
+      "plate": 6,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e082",
+      "neutral_sha256": "c02d010e7c3b19a8ee9785e4ca1cdf79241b0a0e878de90abd99087980117419",
+      "mask_sha256": {
+        "primary": "b4fbc897eaf25874daad8ee7fd75f99f7a3f7be656b0b1823df2086021af5645",
+        "secondary": "1ae3b82bdeeb46980d4fb73714fb0d5fe51a2bf1c15405e1ad35d771579ed33c",
+        "protected": "b6d5c38aa3991fdde80cedff96de7d003260341e9adecc08b12602e3bdea81e0"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.8015,
+        "secondary": 0.007,
+        "protected": 0.1916
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E083",
+      "label": "Corne de taureau",
+      "plate": 6,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e083",
+      "neutral_sha256": "fb1757e7c3a97c2341a4d4c017fda4678c0fb51ab2cf07042e404c73ee1b2589",
+      "mask_sha256": {
+        "primary": "6f1bb075f6d9e18fcd15273a7a46812eda5d3e19e135e2a8b8c0a8aa57703c72",
+        "secondary": "861956a515f387dd1c00f7f114fd4b3459b55a1f0b8f7d0a9eef88dd8d501fba",
+        "protected": "2a689bcdf209bb4222a0eff09ba814fe3d2de4d9885effd0025508c79e1cc63e"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.5347,
+        "secondary": 0.3128,
+        "protected": 0.1525
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E084",
+      "label": "Loup hurlant",
+      "plate": 6,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e084",
+      "neutral_sha256": "ce3f6cf88bb1fe67d21c2710134b2bafea495a3acd13eca2e04fd731390637da",
+      "mask_sha256": {
+        "primary": "081b637d1b0318bb72b11437cd27df556c568e02c7ab959863d462de417bfba7",
+        "secondary": "74993fee8905c24b6f6d5b531f58f5fdbb3f6bf9b3f574685f16f288ef23a912",
+        "protected": "d66f0c6688bff9241a48a161ba73e2bc7031b83065bf3ac1d714257de2816e8b"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.8653,
+        "secondary": 0.0112,
+        "protected": 0.1235
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E085",
+      "label": "Serre d’aigle",
+      "plate": 6,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e085",
+      "neutral_sha256": "025b48852a81d79c057d32c4553a0e13f190a2f21b2b5934e5107c672b6b924d",
+      "mask_sha256": {
+        "primary": "81fa1afb99b6442d8869467c759f56c8aed75715a2ccdd8519e188de789296a9",
+        "secondary": "5f4bf38ae8c272c9ca42b9c60ac9d1d8c718ed748d023efab05499a8164a2abc",
+        "protected": "0cbe6e6fdc4d5336b93793f0364f152c2abada353d1752b7b59dccd71f796a13"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02; séparation des pigments chauds",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.1258,
+        "secondary": 0.6807,
+        "protected": 0.1935
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E086",
+      "label": "Scorpion",
+      "plate": 6,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e086",
+      "neutral_sha256": "f9e6bced692f3fbb62efdb7d27f77f28321df5d21b0fc1c371e3f56829336d7f",
+      "mask_sha256": {
+        "primary": "4f904dcba977394da9d975d0c99d86b6ebe340f21d9e8b1d7f656dc4b88bcb62",
+        "secondary": "29077f1a3e00790e2720fa4fcd6ad0252fb87702cb9f0a35a849d394f3e37dc9",
+        "protected": "db5e66586c23be178791e6c50079cfdf81a324b6faf3784b1ea350bff3ecb65f"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.8345,
+        "secondary": 0.0074,
+        "protected": 0.1582
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E055V",
+      "label": "Patte d’ours",
+      "plate": 6,
+      "variant_of": "E055",
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e055",
+      "neutral_sha256": "5d47c9d9e699f7d016e9e77267398073fad32624f394b871ed2b347845636ca1",
+      "mask_sha256": {
+        "primary": "f863a8c31f98174e75da817705d57b75720092f2dc5e7f5daf6a21058b574737",
+        "secondary": "cdd8a24c4d1a0ee6ef73877b946491f786b320408486a45b80e56bc8d62af819",
+        "protected": "f9f52f24b2c5a420c52a8e1f11f83e66d65d51896a75174dc1f85e29673cbcde"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02; pigment principal sombre recolorable",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.8526,
+        "secondary": 0.1473,
+        "protected": 0.0001
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E056V",
+      "label": "Ours hurlant",
+      "plate": 6,
+      "variant_of": "E056",
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e056",
+      "neutral_sha256": "383b43a5a16cff3281c04f6c17d54fff86fb592af814793ac5287e3d498f8f04",
+      "mask_sha256": {
+        "primary": "ab88485118f8791a17b6658930cbf097ac3918d302957a07cc8c6bcac2cfca9d",
+        "secondary": "8d7a4bffe9f359c85d5e89cd6ba43717c75052f95901c1e23598bd818a7a472e",
+        "protected": "c64251579cf1f1ae5ddd3cf2e5f192c12914a859f9d21f5e1f58cc43ec984de3"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.7662,
+        "secondary": 0.0038,
+        "protected": 0.23
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E049V",
+      "label": "Triskell",
+      "plate": 6,
+      "variant_of": "E049",
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e049",
+      "neutral_sha256": "59ca91771ab14e4a5fba3255c0ad1109c4dc28b4519c4a264d2c35f87e707c03",
+      "mask_sha256": {
+        "primary": "0a60c6380a545448df00215eafd2047605490ca9dcf4b909788cbf14af6c18e0",
+        "secondary": "ac094d5d2c805b5d7a595b3edaa4370a926ce08c3e276aa8cd5cb75d5053e17d",
+        "protected": "dc3c6c309eac14bb81eaf7b812daf67705d0615386f2a6a6557a63a03794e4cf"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02; motif monochrome conservé",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.9958,
+        "secondary": 0.0,
+        "protected": 0.0042
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b02",
+        "motif": "m03",
+        "changed_pixels": 47309,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    },
+    {
+      "id": "E050V",
+      "label": "Hermine",
+      "plate": 6,
+      "variant_of": "E050",
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e050",
+      "neutral_sha256": "8f4a849f3611c6e4952593361807c5eb5ec125909bea7843a9045a74f3cae068",
+      "mask_sha256": {
+        "primary": "b25cdbe10488097d340539a337a7926e05dd6f0f6faf1328d7a1d6212d0066bf",
+        "secondary": "ffc7872bdf34d2ff146ea625b355b7aaccac6153f7306ec85c8267420c9e85a4",
+        "protected": "94fd5e11510388c9780f7ba7a142bed1969ee28118ee33a0bffc26b3aa537e44"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02; pigment principal sombre recolorable",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.7529,
+        "secondary": 0.247,
+        "protected": 0.0001
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E051V",
+      "label": "Fleur de lys",
+      "plate": 6,
+      "variant_of": "E051",
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e051",
+      "neutral_sha256": "4f8a50722dbcf3aeb7b724759e7d6e270ee4f58bbe73ef9f629661c18154fe3b",
+      "mask_sha256": {
+        "primary": "8e05341e18da8019931264cb5501c5308c120ecce38a68d6483f6001ec347465",
+        "secondary": "d9d696b62eb3e2aed4c209d6fc1174f313bef1254df049893430f6c47812f365",
+        "protected": "012aec2aaa86994138ac1a74a0b6d4582cb8bd0a63ac8f09e5db43c1f2930e85"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02; motif monochrome conservé",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.9977,
+        "secondary": 0.0,
+        "protected": 0.0023
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E052V",
+      "label": "Lion marchant",
+      "plate": 6,
+      "variant_of": "E052",
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e052",
+      "neutral_sha256": "dca81c75e5d8a6d8333aef16d75eeee0f9d54e44a01bf7d0feafc07e616458a3",
+      "mask_sha256": {
+        "primary": "691a89c846cd8d077442910dd16a857447f0afb89240fe63e9f66e90baa86ce0",
+        "secondary": "23ba927c686a93257bc26a270ee7759b1df55efa27a49b5e59845e2c7843b041",
+        "protected": "fa1da8d61eb0bb57ccf0df8a88226a0ec063b1d435ca6c30e1c464c00351a3b2"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.6673,
+        "secondary": 0.3307,
+        "protected": 0.002
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E053V",
+      "label": "Cheval cabré",
+      "plate": 6,
+      "variant_of": "E053",
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e053",
+      "neutral_sha256": "93da3497f1d13c0e56c6b2c1afbc9d0fca8b9f7bdac32406075c726047c72ae6",
+      "mask_sha256": {
+        "primary": "64092c6929f4c15473ffaf89c4ab5cc66e0a0d3bc26fd73def08ec1fe9969363",
+        "secondary": "dc637b4b4ec45b1aa83914dae9061db5d4aa071c25f5b43d96d1ed7870ca7112",
+        "protected": "51b9b6f4c39f1c447c727d3b51219a95645e509c0b4d0c7dd2f84218982cef4e"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02; motif monochrome conservé",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.9296,
+        "secondary": 0.0,
+        "protected": 0.0704
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E054V",
+      "label": "Triple rayon de paix",
+      "plate": 6,
+      "variant_of": "E054",
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e054",
+      "neutral_sha256": "d15401cf9392485859e01aac31403023fdc2ef9e2e25fbe19d7caff448827684",
+      "mask_sha256": {
+        "primary": "0d90e6f7d735ae2eaaecb194e6bdde77a9e1dfbb425c1588e7c1b44223c36e47",
+        "secondary": "9b6d53a2050448766ff1d1ed1b897c1f5ec2f29731dbc9e649e1e69d51fa6b0b",
+        "protected": "9b6d53a2050448766ff1d1ed1b897c1f5ec2f29731dbc9e649e1e69d51fa6b0b"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02; motif monochrome conservé",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 1.0,
+        "secondary": 0.0,
+        "protected": 0.0
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E058V",
+      "label": "Symbole oriental",
+      "plate": 6,
+      "variant_of": "E058",
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e058",
+      "neutral_sha256": "409010025466c70452c3e9b122467d5b6418bb8adcce19fa94d58a1b6bd7f7b9",
+      "mask_sha256": {
+        "primary": "b4f82cca797916e3b6e812994c24e827c41e775b98bf251e8fc92a18c8392e24",
+        "secondary": "dd23f7da441cc6c13086aeb4dccda9848aed63dae1d966074bc063796975741b",
+        "protected": "dd23f7da441cc6c13086aeb4dccda9848aed63dae1d966074bc063796975741b"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02; pigment principal sombre recolorable; motif monochrome conservé",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 1.0,
+        "secondary": 0.0,
+        "protected": 0.0
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E057V",
+      "label": "Crâne et cubitus",
+      "plate": 6,
+      "variant_of": "E057",
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e057",
+      "neutral_sha256": "b80ea1c8e2d0b990b62c5e284e97bf1a478144b7f420d7e55f54df2ccc228f51",
+      "mask_sha256": {
+        "primary": "5652a95cf3c9c9eeddb868fc6751aff038f59471b6e731fd965323bed01e90a4",
+        "secondary": "d6334db189e67710db46213ea605794f7f1838bbcda8fc259c0c98b627e14e56",
+        "protected": "023a2a59e20f041d39ecbfc011ab4d91513ea64f83a67a7cbb17c392411db837"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02; composants détachés en accent",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.499,
+        "secondary": 0.4159,
+        "protected": 0.0852
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E087",
+      "label": "Dé à six faces",
+      "plate": 6,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e087",
+      "neutral_sha256": "39345973ac60d248348efe8bc76f3d4ac20bdeb004642659a1cc71bfcb5a2a53",
+      "mask_sha256": {
+        "primary": "66f5108276d247ea13642af9ebdb4deea1c150367fc2d00adb682ae5f1604787",
+        "secondary": "e556672991bfabb549e9f4dc52d170e75f8a6375493c4cc08a408637f3ae2655",
+        "protected": "3c67c50938f951c2083b54a82fe91e56d1a01ed78c5c6aeb6ee3646bad977569"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02; détails foncés recolorables",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.7996,
+        "secondary": 0.1063,
+        "protected": 0.0941
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true
+    },
+    {
+      "id": "E088",
+      "label": "Faucon stylisé",
+      "plate": 6,
+      "variant_of": null,
+      "stage": "R03-COLLECTION",
+      "status": "candidate",
+      "path": "assets/teams/banners/emblems/e088",
+      "neutral_sha256": "33e5d57c6e147f66635746c62180bc20067a83422fa686458a4ebab4f03d7ebb",
+      "mask_sha256": {
+        "primary": "76a58250d28bcafab3dca27d949a2ca54b7b68b049552122a774ec12f72e15f6",
+        "secondary": "36e1e39b47dbff9e7980fe6693764b36ccba197f8acbaa4d6eaf4d029a6c5f73",
+        "protected": "b1f7845d79aa194dd8912eb7ca84ba1d7f26f460384c7ee6c64f25c9eee7ec05"
+      },
+      "rule": "Pigments D02 et masque préparatoire N02",
+      "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+      "coverage": {
+        "primary": 0.7322,
+        "secondary": 0.2102,
+        "protected": 0.0576
+      },
+      "alpha_exact": true,
+      "gray_exact": true,
+      "partition_exact": true,
+      "pilot_preserved": false,
+      "preview_alpha_exact": true,
+      "assembly": {
+        "shape": "b04",
+        "motif": "m09",
+        "changed_pixels": 58310,
+        "alpha_exact": true,
+        "nontextile_exact": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "E046",
+  "label": "Balance",
+  "plate": 3,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e046",
+  "neutral_sha256": "3ef2b3452d24f18b30ecded75b29a12a58784f453b1acb3b64a0839b7858d579",
+  "mask_sha256": {
+    "primary": "7885c25ca27f78d281e9fb82a612a886bd795e4567125598e7e4aca4768fbfa2",
+    "secondary": "40fa03efcc2dedfe6eba82a36840bc83215053cb7a9079909ca865c8c29925c2",
+    "protected": "75d0686da2057bc42220d382397146716fb8aa85b93fa4ca86fd5409a14c31bd"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.3733,
+    "secondary": 0.2972,
+    "protected": 0.3296
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

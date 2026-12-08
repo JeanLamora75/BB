@@ -1,0 +1,34 @@
+{
+  "id": "E016",
+  "label": "Goutte de sang",
+  "plate": 1,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e016",
+  "neutral_sha256": "dbe9c4bc5445fb78d22053bbe8029d5d6a43582e486ffadc180d61b65973c579",
+  "mask_sha256": {
+    "primary": "db204d5631d073fe98ae505c3f8eaa3eb7d669b48b7bbc50422c1000017b5433",
+    "secondary": "68dd634edee27aeca6a94a3c804ce3379281fa8e4fa3edc7bff7575f064a660b",
+    "protected": "ca24c77e2b40fcd643d06aaa497bd7894cea326e37249b6b64d472470bb39f19"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.4537,
+    "secondary": 0.546,
+    "protected": 0.0004
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true,
+  "assembly": {
+    "shape": "b01",
+    "motif": "m01",
+    "changed_pixels": 37201,
+    "alpha_exact": true,
+    "nontextile_exact": true
+  }
+}

@@ -1,0 +1,384 @@
+{
+  "stage": "EP02",
+  "status": "candidate_pending_human_review",
+  "emblems": [
+    {
+      "id": "E001",
+      "method": "reprise manuelle des courbes et détails du concept source",
+      "dimensions": [
+        512,
+        512
+      ],
+      "alpha_bbox": [
+        40,
+        114,
+        472,
+        397
+      ],
+      "files": {
+        "source.png": "4206f8f2862afc4f02f881adff25fdb2c7c188ffa563f7bb489fb5c6766f0127",
+        "tint-mask.png": "8de1e474fe43a65d663a939bc8af718fcb937567759fef1df745a4dee76ca367",
+        "emblem.png": "608cfd83141759c122220f6c98616d3eccdcfd564ca06a93f6ebfd55a62b13be"
+      }
+    },
+    {
+      "id": "E009",
+      "method": "reprise manuelle des courbes et détails du concept source",
+      "dimensions": [
+        512,
+        512
+      ],
+      "alpha_bbox": [
+        54,
+        40,
+        457,
+        472
+      ],
+      "files": {
+        "source.png": "f6b9118d57c41b5670bb22b1b575cfa17f6ed37f8b6464ef17bde0ebe4f8307c",
+        "tint-mask.png": "ce6ba2df57253dbc12a4fec4bf65ccf606da54c38649520a2e8f8a0bef1bbc40",
+        "emblem.png": "dd913c50d051a91c7fd6375cf0c9b2e3da1bce0cb13ede280e562ab62f7cd452"
+      }
+    },
+    {
+      "id": "E049",
+      "method": "nettoyage des spirales du masque original, sans redessin complet",
+      "dimensions": [
+        512,
+        512
+      ],
+      "alpha_bbox": [
+        40,
+        56,
+        472,
+        455
+      ],
+      "files": {
+        "source.png": "3b6a3345f13ebbcb3b591bf5b959a594b2181c9e391bf8f1457c0e050b951f20",
+        "tint-mask.png": "28d69f2fe546ffa4109e0f4f7a32f80a9c0ccc33a5c13ba4765332d4fbd587d5",
+        "emblem.png": "bbafeb33fb881d11e8408ec9bf40135a3f0c33424807c5254bfe7eba2f486565"
+      }
+    },
+    {
+      "id": "E076",
+      "method": "reprise manuelle des courbes et détails du concept source",
+      "dimensions": [
+        512,
+        512
+      ],
+      "alpha_bbox": [
+        40,
+        96,
+        472,
+        416
+      ],
+      "files": {
+        "source.png": "61be6cdf87269f14d9cb9d8f939ffd9947efc0b63f45a51a8516ab9ffb873eb2",
+        "tint-mask.png": "5ad3de4bf8eb37ea8e2e8f3c113b90279abc2a287ab17425393ff584434df0c9",
+        "emblem.png": "314aa226efcffce67365407d285a7a7393b290633924be1e0d3e9475389fdc16"
+      }
+    }
+  ],
+  "dependencies_verified_against_archives": {
+    "BB-bannieres-masques-R02.zip": 48,
+    "BB-bannieres-compositions-C02.zip": 10
+  },
+  "motifs_engine_unchanged": true,
+  "tests": [
+    {
+      "shape": "b01",
+      "motif": "m01",
+      "emblem": "e001",
+      "palette": "normal",
+      "alpha_identical": true,
+      "nontextile_pixels_identical": true,
+      "changed_pixels": 29377
+    },
+    {
+      "shape": "b01",
+      "motif": "m01",
+      "emblem": "e009",
+      "palette": "normal",
+      "alpha_identical": true,
+      "nontextile_pixels_identical": true,
+      "changed_pixels": 52704
+    },
+    {
+      "shape": "b01",
+      "motif": "m01",
+      "emblem": "e049",
+      "palette": "normal",
+      "alpha_identical": true,
+      "nontextile_pixels_identical": true,
+      "changed_pixels": 36641
+    },
+    {
+      "shape": "b01",
+      "motif": "m01",
+      "emblem": "e076",
+      "palette": "normal",
+      "alpha_identical": true,
+      "nontextile_pixels_identical": true,
+      "changed_pixels": 27342
+    },
+    {
+      "shape": "b01",
+      "motif": "m01",
+      "emblem": "e001",
+      "palette": "inverted",
+      "alpha_identical": true,
+      "nontextile_pixels_identical": true,
+      "changed_pixels": 29383
+    },
+    {
+      "shape": "b01",
+      "motif": "m01",
+      "emblem": "e009",
+      "palette": "inverted",
+      "alpha_identical": true,
+      "nontextile_pixels_identical": true,
+      "changed_pixels": 52717
+    },
+    {
+      "shape": "b01",
+      "motif": "m01",
+      "emblem": "e049",
+      "palette": "inverted",
+      "alpha_identical": true,
+      "nontextile_pixels_identical": true,
+      "changed_pixels": 36645
+    },
+    {
+      "shape": "b01",
+      "motif": "m01",
+      "emblem": "e076",
+      "palette": "inverted",
+      "alpha_identical": true,
+      "nontextile_pixels_identical": true,
+      "changed_pixels": 27351
+    },
+    {
+      "shape": "b04",
+      "motif": "m03",
+      "emblem": "e001",
+      "palette": "normal",
+      "alpha_identical": true,
+      "nontextile_pixels_identical": true,
+      "changed_pixels": 37793
+    },
+    {
+      "shape": "b04",
+      "motif": "m03",
+      "emblem": "e009",
+      "palette": "normal",
+      "alpha_identical": true,
+      "nontextile_pixels_identical": true,
+      "changed_pixels": 57411
+    },
+    {
+      "shape": "b04",
+      "motif": "m03",
+      "emblem": "e049",
+      "palette": "normal",
+      "alpha_identical": true,
+      "nontextile_pixels_identical": true,
+      "changed_pixels": 50247
+    },
+    {
+      "shape": "b04",
+      "motif": "m03",
+      "emblem": "e076",
+      "palette": "normal",
+      "alpha_identical": true,
+      "nontextile_pixels_identical": true,
+      "changed_pixels": 46256
+    },
+    {
+      "shape": "b04",
+      "motif": "m03",
+      "emblem": "e001",
+      "palette": "inverted",
+      "alpha_identical": true,
+      "nontextile_pixels_identical": true,
+      "changed_pixels": 37985
+    },
+    {
+      "shape": "b04",
+      "motif": "m03",
+      "emblem": "e009",
+      "palette": "inverted",
+      "alpha_identical": true,
+      "nontextile_pixels_identical": true,
+      "changed_pixels": 57600
+    },
+    {
+      "shape": "b04",
+      "motif": "m03",
+      "emblem": "e049",
+      "palette": "inverted",
+      "alpha_identical": true,
+      "nontextile_pixels_identical": true,
+      "changed_pixels": 50537
+    },
+    {
+      "shape": "b04",
+      "motif": "m03",
+      "emblem": "e076",
+      "palette": "inverted",
+      "alpha_identical": true,
+      "nontextile_pixels_identical": true,
+      "changed_pixels": 46551
+    },
+    {
+      "shape": "b06",
+      "motif": "m07",
+      "emblem": "e001",
+      "palette": "normal",
+      "alpha_identical": true,
+      "nontextile_pixels_identical": true,
+      "changed_pixels": 38021
+    },
+    {
+      "shape": "b06",
+      "motif": "m07",
+      "emblem": "e009",
+      "palette": "normal",
+      "alpha_identical": true,
+      "nontextile_pixels_identical": true,
+      "changed_pixels": 54316
+    },
+    {
+      "shape": "b06",
+      "motif": "m07",
+      "emblem": "e049",
+      "palette": "normal",
+      "alpha_identical": true,
+      "nontextile_pixels_identical": true,
+      "changed_pixels": 45555
+    },
+    {
+      "shape": "b06",
+      "motif": "m07",
+      "emblem": "e076",
+      "palette": "normal",
+      "alpha_identical": true,
+      "nontextile_pixels_identical": true,
+      "changed_pixels": 41589
+    },
+    {
+      "shape": "b06",
+      "motif": "m07",
+      "emblem": "e001",
+      "palette": "inverted",
+      "alpha_identical": true,
+      "nontextile_pixels_identical": true,
+      "changed_pixels": 37784
+    },
+    {
+      "shape": "b06",
+      "motif": "m07",
+      "emblem": "e009",
+      "palette": "inverted",
+      "alpha_identical": true,
+      "nontextile_pixels_identical": true,
+      "changed_pixels": 54261
+    },
+    {
+      "shape": "b06",
+      "motif": "m07",
+      "emblem": "e049",
+      "palette": "inverted",
+      "alpha_identical": true,
+      "nontextile_pixels_identical": true,
+      "changed_pixels": 44971
+    },
+    {
+      "shape": "b06",
+      "motif": "m07",
+      "emblem": "e076",
+      "palette": "inverted",
+      "alpha_identical": true,
+      "nontextile_pixels_identical": true,
+      "changed_pixels": 41466
+    },
+    {
+      "shape": "b08",
+      "motif": "m09",
+      "emblem": "e001",
+      "palette": "normal",
+      "alpha_identical": true,
+      "nontextile_pixels_identical": true,
+      "changed_pixels": 38005
+    },
+    {
+      "shape": "b08",
+      "motif": "m09",
+      "emblem": "e009",
+      "palette": "normal",
+      "alpha_identical": true,
+      "nontextile_pixels_identical": true,
+      "changed_pixels": 60339
+    },
+    {
+      "shape": "b08",
+      "motif": "m09",
+      "emblem": "e049",
+      "palette": "normal",
+      "alpha_identical": true,
+      "nontextile_pixels_identical": true,
+      "changed_pixels": 50694
+    },
+    {
+      "shape": "b08",
+      "motif": "m09",
+      "emblem": "e076",
+      "palette": "normal",
+      "alpha_identical": true,
+      "nontextile_pixels_identical": true,
+      "changed_pixels": 44030
+    },
+    {
+      "shape": "b08",
+      "motif": "m09",
+      "emblem": "e001",
+      "palette": "inverted",
+      "alpha_identical": true,
+      "nontextile_pixels_identical": true,
+      "changed_pixels": 38176
+    },
+    {
+      "shape": "b08",
+      "motif": "m09",
+      "emblem": "e009",
+      "palette": "inverted",
+      "alpha_identical": true,
+      "nontextile_pixels_identical": true,
+      "changed_pixels": 60426
+    },
+    {
+      "shape": "b08",
+      "motif": "m09",
+      "emblem": "e049",
+      "palette": "inverted",
+      "alpha_identical": true,
+      "nontextile_pixels_identical": true,
+      "changed_pixels": 51055
+    },
+    {
+      "shape": "b08",
+      "motif": "m09",
+      "emblem": "e076",
+      "palette": "inverted",
+      "alpha_identical": true,
+      "nontextile_pixels_identical": true,
+      "changed_pixels": 44243
+    }
+  ],
+  "limitations": [
+    "Ballon, crâne et dé retracés manuellement à partir des concepts, non extractions pixel à pixel.",
+    "Triskell nettoyé, non redessiné.",
+    "Sous-couche contrastée proposée sur motifs complexes ; mêmes deux couleurs, contraste limité si elles sont proches.",
+    "Usure et déformation du pigment approximées à partir des calques R02.",
+    "Pas de publication GitHub."
+  ]
+}

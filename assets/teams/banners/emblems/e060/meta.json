@@ -1,0 +1,27 @@
+{
+  "id": "E060",
+  "label": "Bretzel clouté",
+  "plate": 5,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e060",
+  "neutral_sha256": "033fb68f018b55f06e0b61705932483fe565fc843819d3c1fa4fff81b55d1f92",
+  "mask_sha256": {
+    "primary": "96a6ddc8b7d9f75c8edef7976dab77b85c144190cdc82fc728253c95e80cb9ad",
+    "secondary": "1a00d3e734cf26915049735de39e75ded6713bc9059748f4664e70fc6cc5d1da",
+    "protected": "162c37ac8e0e395e5f30fadf783ca74bd6f013abd00d159e8c0468d7d9ebde85"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.5524,
+    "secondary": 0.3225,
+    "protected": 0.1251
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

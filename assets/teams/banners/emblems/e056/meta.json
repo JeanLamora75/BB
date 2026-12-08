@@ -1,0 +1,27 @@
+{
+  "id": "E056",
+  "label": "Ours hurlant",
+  "plate": 4,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e056",
+  "neutral_sha256": "8bd6bb19ea041ee0da5cbf3d15b05dcc6895fd2c87e52eb302d6157de45267e8",
+  "mask_sha256": {
+    "primary": "be1bf2913f9b3219e58d66bcd25261678c8328de9dd4aceaf2441bfc18263498",
+    "secondary": "0d2605810bf7bf333d53891405697cab4545e456a938c49cd0f4ad19a6a85460",
+    "protected": "671b494e1de51752193adfec71f6005c33626082c58cf7c79c3f307c1805b903"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.9508,
+    "secondary": 0.0486,
+    "protected": 0.0006
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

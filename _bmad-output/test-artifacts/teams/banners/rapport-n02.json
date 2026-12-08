@@ -1,0 +1,144 @@
+{
+  "stage": "N02",
+  "method": "Neutralisation chromatique avec rééquilibrage de la luminance basse fréquence du tissu, conversion vers un lin neutre, conservation des détails et des matériaux non recolorables ; alpha inchangé",
+  "status": "candidate_pending_human_review",
+  "source": "H02 harmonized.png",
+  "results": [
+    {
+      "id": "B01",
+      "input_sha256": "b902ef18c50da8e08945d723a88bacf935a351679a8db93e5f3169e08fafee22",
+      "output_sha256": "8fbc399d48397441a805d7e7512a27b9198fbc4eb2a726449870b469c4c12e1b",
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "alpha_identical": true,
+      "mean_rgb_delta_opaque": 27.903,
+      "cloth_chroma_gap_before": 24.181,
+      "cloth_chroma_gap_after": 0.341,
+      "cloth_chroma_gap_reduction_pct": 98.59,
+      "cloth_luma_gap_before": 89.391,
+      "cloth_luma_gap_after": 19.869,
+      "cloth_luma_gap_reduction_pct": 77.77
+    },
+    {
+      "id": "B02",
+      "input_sha256": "6b41b4c2fd9ebf1a7645a78ec008dc4eeb1f469938267e22782d9e6914b865e4",
+      "output_sha256": "4463681a614a2ec889fe48e9a9d4d31a471cb3f0d2dadb38e5d9a73aeeb249c8",
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "alpha_identical": true,
+      "mean_rgb_delta_opaque": 28.892,
+      "cloth_chroma_gap_before": 30.733,
+      "cloth_chroma_gap_after": 0.342,
+      "cloth_chroma_gap_reduction_pct": 98.89,
+      "cloth_luma_gap_before": 90.486,
+      "cloth_luma_gap_after": 21.083,
+      "cloth_luma_gap_reduction_pct": 76.7
+    },
+    {
+      "id": "B03",
+      "input_sha256": "b1b9edab9fc111c12e1fc403283b3e6ce48bbe759d39124f9c2d635404db8c68",
+      "output_sha256": "1d9a51c99a702e63052badb7628e4b5cd3c07a666925def0aa146eb35d2b6c10",
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "alpha_identical": true,
+      "mean_rgb_delta_opaque": 28.3,
+      "cloth_chroma_gap_before": 30.871,
+      "cloth_chroma_gap_after": 0.361,
+      "cloth_chroma_gap_reduction_pct": 98.83,
+      "cloth_luma_gap_before": 91.821,
+      "cloth_luma_gap_after": 24.601,
+      "cloth_luma_gap_reduction_pct": 73.21
+    },
+    {
+      "id": "B04",
+      "input_sha256": "c4b3fd620a2897de6c8a6308e0d996b8417ca25beb22acf453f4db9bce2cf76b",
+      "output_sha256": "71de2116ffd50e5ae314ff123a4615340a9c3d4032f30f6267838261023c69d6",
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "alpha_identical": true,
+      "mean_rgb_delta_opaque": 28.413,
+      "cloth_chroma_gap_before": 30.128,
+      "cloth_chroma_gap_after": 0.341,
+      "cloth_chroma_gap_reduction_pct": 98.87,
+      "cloth_luma_gap_before": 93.448,
+      "cloth_luma_gap_after": 22.702,
+      "cloth_luma_gap_reduction_pct": 75.71
+    },
+    {
+      "id": "B05",
+      "input_sha256": "b9026e5ee322fe6e564620d051ebbb5934f6297bdd012004a18d3f30c1929f05",
+      "output_sha256": "0df1f7b40e2e84f12e0da9fe0aa54cc16f3bc1c8859c4fdbbf90694d9236a61b",
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "alpha_identical": true,
+      "mean_rgb_delta_opaque": 28.631,
+      "cloth_chroma_gap_before": 30.222,
+      "cloth_chroma_gap_after": 0.356,
+      "cloth_chroma_gap_reduction_pct": 98.82,
+      "cloth_luma_gap_before": 88.935,
+      "cloth_luma_gap_after": 17.946,
+      "cloth_luma_gap_reduction_pct": 79.82
+    },
+    {
+      "id": "B06",
+      "input_sha256": "1b33677538523df41082e98955d9e00b2442ba19a7b1c5f401f2225064640439",
+      "output_sha256": "6ec5a6981ab249b64947ed7347cb53b00f2eb969d182a9ef48e901ea377ca309",
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "alpha_identical": true,
+      "mean_rgb_delta_opaque": 29.667,
+      "cloth_chroma_gap_before": 31.77,
+      "cloth_chroma_gap_after": 0.367,
+      "cloth_chroma_gap_reduction_pct": 98.85,
+      "cloth_luma_gap_before": 88.832,
+      "cloth_luma_gap_after": 18.372,
+      "cloth_luma_gap_reduction_pct": 79.32
+    },
+    {
+      "id": "B07",
+      "input_sha256": "aa8751c8015eaa4ad9de9e6acf381d1f0bdcbaa2b6c2e4f52ff699792f79e840",
+      "output_sha256": "025f403eae36b1465423b84376d7f4165ce3d918df4646fba698db9a92b798d3",
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "alpha_identical": true,
+      "mean_rgb_delta_opaque": 29.195,
+      "cloth_chroma_gap_before": 32.334,
+      "cloth_chroma_gap_after": 0.375,
+      "cloth_chroma_gap_reduction_pct": 98.84,
+      "cloth_luma_gap_before": 92.045,
+      "cloth_luma_gap_after": 22.338,
+      "cloth_luma_gap_reduction_pct": 75.73
+    },
+    {
+      "id": "B08",
+      "input_sha256": "8ca4d65ae4856c5dfec1879cf7510227c6edf4927e33c112f18ad81b906e4091",
+      "output_sha256": "792aed9c133cbcae7f3b8953afc1262080eb46ca0a17716d6f5c9693dffb6ea8",
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "alpha_identical": true,
+      "mean_rgb_delta_opaque": 29.382,
+      "cloth_chroma_gap_before": 30.929,
+      "cloth_chroma_gap_after": 0.372,
+      "cloth_chroma_gap_reduction_pct": 98.8,
+      "cloth_luma_gap_before": 89.695,
+      "cloth_luma_gap_after": 17.261,
+      "cloth_luma_gap_reduction_pct": 80.76
+    }
+  ]
+}

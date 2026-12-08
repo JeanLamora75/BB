@@ -1,0 +1,27 @@
+{
+  "id": "E051V",
+  "label": "Fleur de lys",
+  "plate": 6,
+  "variant_of": "E051",
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e051",
+  "neutral_sha256": "4f8a50722dbcf3aeb7b724759e7d6e270ee4f58bbe73ef9f629661c18154fe3b",
+  "mask_sha256": {
+    "primary": "8e05341e18da8019931264cb5501c5308c120ecce38a68d6483f6001ec347465",
+    "secondary": "d9d696b62eb3e2aed4c209d6fc1174f313bef1254df049893430f6c47812f365",
+    "protected": "012aec2aaa86994138ac1a74a0b6d4582cb8bd0a63ac8f09e5db43c1f2930e85"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02; motif monochrome conservé",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.9977,
+    "secondary": 0.0,
+    "protected": 0.0023
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

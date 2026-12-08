@@ -1,0 +1,34 @@
+{
+  "id": "E028",
+  "label": "Masque brutal",
+  "plate": 2,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e028",
+  "neutral_sha256": "33b89f72c9bc13e69923755914143405f60695b3b39d9dde18fcde819abc226a",
+  "mask_sha256": {
+    "primary": "23515072b613cc8eab60477c23ffbe7d17655b6438749b5e61425262c2724b1d",
+    "secondary": "05ea8c2e7162c81ded71692300dbb36dab29f231f30dd2997ef98852cd8531c6",
+    "protected": "f4993555ee41465ab582f1145ad30d06460c091615aa74dbb2e898096c44c4c9"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.7515,
+    "secondary": 0.0125,
+    "protected": 0.236
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true,
+  "assembly": {
+    "shape": "b04",
+    "motif": "m09",
+    "changed_pixels": 47745,
+    "alpha_exact": true,
+    "nontextile_exact": true
+  }
+}

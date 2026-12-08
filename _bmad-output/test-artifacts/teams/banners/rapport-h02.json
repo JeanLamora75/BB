@@ -1,0 +1,112 @@
+{
+  "stage": "H02",
+  "method": "Pillow + NumPy + OpenCV, réduction ciblée de la trame ornementale sur B02-B08, renforcement limité des matières dures, aucune déformation ni modification alpha",
+  "status": "candidate_pending_human_review",
+  "source": "H01 harmonized.png validés pour poursuite; transparence strictement conservée",
+  "results": [
+    {
+      "id": "B01",
+      "input_sha256": "fb49f40c03ad84c03ee8e164615df37c89bbaa41a45e6231428f7363833e4ab0",
+      "output_sha256": "b902ef18c50da8e08945d723a88bacf935a351679a8db93e5f3169e08fafee22",
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "alpha_identical": true,
+      "rgb_mean_absolute_delta_opaque": 2.161,
+      "center_highpass_std_before": 17.815,
+      "center_highpass_std_after": 18.617
+    },
+    {
+      "id": "B02",
+      "input_sha256": "33d85203c19968e5f986bfd7aefe99afae70008631a0305f3b20e715b7a86e71",
+      "output_sha256": "6b41b4c2fd9ebf1a7645a78ec008dc4eeb1f469938267e22782d9e6914b865e4",
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "alpha_identical": true,
+      "rgb_mean_absolute_delta_opaque": 4.834,
+      "center_highpass_std_before": 19.107,
+      "center_highpass_std_after": 13.746
+    },
+    {
+      "id": "B03",
+      "input_sha256": "c97c0704b64b1a6f61c18f9df945ca2040dfa4c125fe45b92efd664c583b0fc8",
+      "output_sha256": "b1b9edab9fc111c12e1fc403283b3e6ce48bbe759d39124f9c2d635404db8c68",
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "alpha_identical": true,
+      "rgb_mean_absolute_delta_opaque": 4.577,
+      "center_highpass_std_before": 17.366,
+      "center_highpass_std_after": 12.597
+    },
+    {
+      "id": "B04",
+      "input_sha256": "4baa88f94060ad587bc528cd6223e66160b04bedaa7c5d05699119bd4e9bf18e",
+      "output_sha256": "c4b3fd620a2897de6c8a6308e0d996b8417ca25beb22acf453f4db9bce2cf76b",
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "alpha_identical": true,
+      "rgb_mean_absolute_delta_opaque": 4.66,
+      "center_highpass_std_before": 18.736,
+      "center_highpass_std_after": 13.64
+    },
+    {
+      "id": "B05",
+      "input_sha256": "03fd96180d96c39709f9fb448f2eb22ad5f18e3cd0af8c8d853ae4b2e00b3e57",
+      "output_sha256": "b9026e5ee322fe6e564620d051ebbb5934f6297bdd012004a18d3f30c1929f05",
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "alpha_identical": true,
+      "rgb_mean_absolute_delta_opaque": 4.426,
+      "center_highpass_std_before": 17.107,
+      "center_highpass_std_after": 12.434
+    },
+    {
+      "id": "B06",
+      "input_sha256": "2888d8fe82b64b0986be97d2696a3a9582bc3234aa2fe557887bf4bed7cbc820",
+      "output_sha256": "1b33677538523df41082e98955d9e00b2442ba19a7b1c5f401f2225064640439",
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "alpha_identical": true,
+      "rgb_mean_absolute_delta_opaque": 4.291,
+      "center_highpass_std_before": 16.017,
+      "center_highpass_std_after": 11.714
+    },
+    {
+      "id": "B07",
+      "input_sha256": "39efe4fc41bee594200a2d05d9f77b839409a614c93b5b00a1986d287ae54cc9",
+      "output_sha256": "aa8751c8015eaa4ad9de9e6acf381d1f0bdcbaa2b6c2e4f52ff699792f79e840",
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "alpha_identical": true,
+      "rgb_mean_absolute_delta_opaque": 4.247,
+      "center_highpass_std_before": 16.235,
+      "center_highpass_std_after": 11.902
+    },
+    {
+      "id": "B08",
+      "input_sha256": "cf43c78deb475cc940e8ffeb1ef153a25f381a547b3e2c055e3c7bdabb5be148",
+      "output_sha256": "8ca4d65ae4856c5dfec1879cf7510227c6edf4927e33c112f18ad81b906e4091",
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "alpha_identical": true,
+      "rgb_mean_absolute_delta_opaque": 4.09,
+      "center_highpass_std_before": 15.609,
+      "center_highpass_std_after": 11.506
+    }
+  ]
+}

@@ -1,0 +1,588 @@
+{
+  "stage": "C02",
+  "status": "candidate_pending_human_review",
+  "source": "R02 local approved assets, unchanged",
+  "main_tests": 80,
+  "additional_palette_tests": 40,
+  "decisions": [
+    "M07 broad cross",
+    "M08 diamond only",
+    "M09 4 by 6 checkerboard",
+    "M10 secondary left third",
+    "stitches follow underlying colours; no extra border except M02",
+    "no emblem yet",
+    "C02: nominal rectangular border before tearing for B08; square inset for B06.",
+    "Relief-derived displacement limited to 3px horizontally and 4px vertically; existing wear map modulates colour junctions.",
+    "Original motif proportions retained; no emblems added."
+  ],
+  "limitations": [
+    "Small relief-derived displacement approximates folds; not physical cloth simulation.",
+    "B06 uses a square inset; B08 reconstructs the nominal rectangle before damage, clipped to real textile alpha. Top occlusion estimated.",
+    "Only opaque hardware RGB is tested; mixed edge pixels naturally blend.",
+    "Not published to GitHub."
+  ],
+  "results": [
+    {
+      "shape": "B01",
+      "motif": "M01",
+      "secondary_fraction": 0.0,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B01",
+      "motif": "M02",
+      "secondary_fraction": 0.2863,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B01",
+      "motif": "M03",
+      "secondary_fraction": 0.5006,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B01",
+      "motif": "M04",
+      "secondary_fraction": 0.5012,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B01",
+      "motif": "M05",
+      "secondary_fraction": 0.5026,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B01",
+      "motif": "M06",
+      "secondary_fraction": 0.1958,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B01",
+      "motif": "M07",
+      "secondary_fraction": 0.4283,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B01",
+      "motif": "M08",
+      "secondary_fraction": 0.4337,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B01",
+      "motif": "M09",
+      "secondary_fraction": 0.4987,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B01",
+      "motif": "M10",
+      "secondary_fraction": 0.3291,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B02",
+      "motif": "M01",
+      "secondary_fraction": 0.0,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B02",
+      "motif": "M02",
+      "secondary_fraction": 0.3559,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B02",
+      "motif": "M03",
+      "secondary_fraction": 0.5009,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B02",
+      "motif": "M04",
+      "secondary_fraction": 0.4338,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B02",
+      "motif": "M05",
+      "secondary_fraction": 0.4363,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B02",
+      "motif": "M06",
+      "secondary_fraction": 0.2277,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B02",
+      "motif": "M07",
+      "secondary_fraction": 0.4122,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B02",
+      "motif": "M08",
+      "secondary_fraction": 0.4559,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B02",
+      "motif": "M09",
+      "secondary_fraction": 0.4975,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B02",
+      "motif": "M10",
+      "secondary_fraction": 0.3481,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B03",
+      "motif": "M01",
+      "secondary_fraction": 0.0,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B03",
+      "motif": "M02",
+      "secondary_fraction": 0.3784,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B03",
+      "motif": "M03",
+      "secondary_fraction": 0.5012,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B03",
+      "motif": "M04",
+      "secondary_fraction": 0.4392,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B03",
+      "motif": "M05",
+      "secondary_fraction": 0.4461,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B03",
+      "motif": "M06",
+      "secondary_fraction": 0.2226,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B03",
+      "motif": "M07",
+      "secondary_fraction": 0.4559,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B03",
+      "motif": "M08",
+      "secondary_fraction": 0.4906,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B03",
+      "motif": "M09",
+      "secondary_fraction": 0.4993,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B03",
+      "motif": "M10",
+      "secondary_fraction": 0.3253,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B04",
+      "motif": "M01",
+      "secondary_fraction": 0.0,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B04",
+      "motif": "M02",
+      "secondary_fraction": 0.2977,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B04",
+      "motif": "M03",
+      "secondary_fraction": 0.5004,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B04",
+      "motif": "M04",
+      "secondary_fraction": 0.4347,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B04",
+      "motif": "M05",
+      "secondary_fraction": 0.468,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B04",
+      "motif": "M06",
+      "secondary_fraction": 0.2233,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B04",
+      "motif": "M07",
+      "secondary_fraction": 0.4808,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B04",
+      "motif": "M08",
+      "secondary_fraction": 0.4931,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B04",
+      "motif": "M09",
+      "secondary_fraction": 0.5021,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B04",
+      "motif": "M10",
+      "secondary_fraction": 0.3122,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B05",
+      "motif": "M01",
+      "secondary_fraction": 0.0,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B05",
+      "motif": "M02",
+      "secondary_fraction": 0.3167,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B05",
+      "motif": "M03",
+      "secondary_fraction": 0.4522,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B05",
+      "motif": "M04",
+      "secondary_fraction": 0.4236,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B05",
+      "motif": "M05",
+      "secondary_fraction": 0.463,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B05",
+      "motif": "M06",
+      "secondary_fraction": 0.23,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B05",
+      "motif": "M07",
+      "secondary_fraction": 0.4478,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B05",
+      "motif": "M08",
+      "secondary_fraction": 0.49,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B05",
+      "motif": "M09",
+      "secondary_fraction": 0.4971,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B05",
+      "motif": "M10",
+      "secondary_fraction": 0.3746,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B06",
+      "motif": "M01",
+      "secondary_fraction": 0.0,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B06",
+      "motif": "M02",
+      "secondary_fraction": 0.3892,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B06",
+      "motif": "M03",
+      "secondary_fraction": 0.4995,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B06",
+      "motif": "M04",
+      "secondary_fraction": 0.4903,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B06",
+      "motif": "M05",
+      "secondary_fraction": 0.489,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B06",
+      "motif": "M06",
+      "secondary_fraction": 0.2034,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B06",
+      "motif": "M07",
+      "secondary_fraction": 0.4281,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B06",
+      "motif": "M08",
+      "secondary_fraction": 0.4393,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B06",
+      "motif": "M09",
+      "secondary_fraction": 0.4983,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B06",
+      "motif": "M10",
+      "secondary_fraction": 0.3309,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B07",
+      "motif": "M01",
+      "secondary_fraction": 0.0,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B07",
+      "motif": "M02",
+      "secondary_fraction": 0.2871,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B07",
+      "motif": "M03",
+      "secondary_fraction": 0.4999,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B07",
+      "motif": "M04",
+      "secondary_fraction": 0.4734,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B07",
+      "motif": "M05",
+      "secondary_fraction": 0.4888,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B07",
+      "motif": "M06",
+      "secondary_fraction": 0.2114,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B07",
+      "motif": "M07",
+      "secondary_fraction": 0.4534,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B07",
+      "motif": "M08",
+      "secondary_fraction": 0.4584,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B07",
+      "motif": "M09",
+      "secondary_fraction": 0.5,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B07",
+      "motif": "M10",
+      "secondary_fraction": 0.3192,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B08",
+      "motif": "M01",
+      "secondary_fraction": 0.0,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B08",
+      "motif": "M02",
+      "secondary_fraction": 0.2113,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B08",
+      "motif": "M03",
+      "secondary_fraction": 0.5001,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B08",
+      "motif": "M04",
+      "secondary_fraction": 0.4086,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B08",
+      "motif": "M05",
+      "secondary_fraction": 0.4435,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B08",
+      "motif": "M06",
+      "secondary_fraction": 0.2377,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B08",
+      "motif": "M07",
+      "secondary_fraction": 0.4875,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B08",
+      "motif": "M08",
+      "secondary_fraction": 0.5173,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B08",
+      "motif": "M09",
+      "secondary_fraction": 0.4944,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    },
+    {
+      "shape": "B08",
+      "motif": "M10",
+      "secondary_fraction": 0.3151,
+      "alpha_exact": true,
+      "opaque_hardware_rgb_exact": true
+    }
+  ],
+  "verified_r02_files_unchanged": 48,
+  "integration_note": "For C02 rendering pass shape_id (B01–B08) and the existing wear-mask as an L array to render(); or precompute geometry(f,h,lighting,shape_id) and pass geo, wear. The Portrait Lab integration is not yet implemented."
+}
