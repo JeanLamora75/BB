@@ -1,0 +1,27 @@
+{
+  "id": "E087",
+  "label": "Dé à six faces",
+  "plate": 6,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e087",
+  "neutral_sha256": "39345973ac60d248348efe8bc76f3d4ac20bdeb004642659a1cc71bfcb5a2a53",
+  "mask_sha256": {
+    "primary": "66f5108276d247ea13642af9ebdb4deea1c150367fc2d00adb682ae5f1604787",
+    "secondary": "e556672991bfabb549e9f4dc52d170e75f8a6375493c4cc08a408637f3ae2655",
+    "protected": "3c67c50938f951c2083b54a82fe91e56d1a01ed78c5c6aeb6ee3646bad977569"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02; détails foncés recolorables",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.7996,
+    "secondary": 0.1063,
+    "protected": 0.0941
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}
