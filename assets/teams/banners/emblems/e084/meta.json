@@ -1,0 +1,27 @@
+{
+  "id": "E084",
+  "label": "Loup hurlant",
+  "plate": 6,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e084",
+  "neutral_sha256": "ce3f6cf88bb1fe67d21c2710134b2bafea495a3acd13eca2e04fd731390637da",
+  "mask_sha256": {
+    "primary": "081b637d1b0318bb72b11437cd27df556c568e02c7ab959863d462de417bfba7",
+    "secondary": "74993fee8905c24b6f6d5b531f58f5fdbb3f6bf9b3f574685f16f288ef23a912",
+    "protected": "d66f0c6688bff9241a48a161ba73e2bc7031b83065bf3ac1d714257de2816e8b"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.8653,
+    "secondary": 0.0112,
+    "protected": 0.1235
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

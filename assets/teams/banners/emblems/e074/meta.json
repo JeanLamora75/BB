@@ -1,0 +1,27 @@
+{
+  "id": "E074",
+  "label": "Main au couteau",
+  "plate": 5,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e074",
+  "neutral_sha256": "7bc412cb7f4d190f837162e8d372889860b3fdf92fa291f1362de4f3f6ceec04",
+  "mask_sha256": {
+    "primary": "053c956a7ba3005caae3f55b3e687929662adfb2423f36b6457defa4aafb3f56",
+    "secondary": "6fcd1eb11e62bd892cda29d5e38ec02d0131abc15472cf5cd610577aac80a4ab",
+    "protected": "3815d4bf410b2220965aacdaddfc6b1e2236946d5b05de8da1b384612bba2f82"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02; séparation des pigments chauds",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.2272,
+    "secondary": 0.5564,
+    "protected": 0.2164
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

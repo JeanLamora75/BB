@@ -1,0 +1,27 @@
+{
+  "id": "E064",
+  "label": "Pièce au crâne",
+  "plate": 5,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e064",
+  "neutral_sha256": "bb6f0a75d523af4f1a63a9afc8dd8b40c662aa90894a57a6bdd4b13ef472aeea",
+  "mask_sha256": {
+    "primary": "efe78a22fbf32ae6306d7196f729c773f99c7e9b8a2c07fe293b126e60b6039b",
+    "secondary": "b12f504c39bda37599b35ea00875a2b32415a4b85f9a245b2ca2e16e44e23423",
+    "protected": "4c5ed9a4b6596e077d3559f41ffbefb6050174b4c5d08da14e57b78558d8c602"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.9249,
+    "secondary": 0.0004,
+    "protected": 0.0747
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}
