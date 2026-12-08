@@ -1,0 +1,292 @@
+{
+  "stage": "P03-N02",
+  "status": "candidate",
+  "inputs": {
+    "n01": "BB-P03-emblemes-peints-N01.zip",
+    "d02": "BB-P03-emblemes-peints-D02.zip"
+  },
+  "method": "Courbes tonales par emblème, accent pondéré par le masque préparatoire N01. Aucun redessin, aucun changement alpha, aucun rééchantillonnage des PNG.",
+  "checks": {
+    "count": 16,
+    "alpha_exact": 16,
+    "gray_exact": 16,
+    "unchanged_png": 11,
+    "corrected_png": 5,
+    "draft_masks_unchanged": 16
+  },
+  "results": [
+    {
+      "id": "E033",
+      "label": "Crâne orc",
+      "correction": "Inchangé",
+      "size": [
+        310,
+        257
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "952d6d3a3ee9128dc54dbb1ca3a3ad10922591af20d6fcba8b6c5fb63272d39e",
+      "n01_sha256": "4a4f2e2a9d165db8f1f417f551ecccab6a65c8355f7390fd04b83636e8e7539f",
+      "n02_sha256": "4a4f2e2a9d165db8f1f417f551ecccab6a65c8355f7390fd04b83636e8e7539f",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E034",
+      "label": "Barbe naine",
+      "correction": "Inchangé",
+      "size": [
+        323,
+        253
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "93a8259e355ae5b14930400550178308a063820f6080c492869d25f126881d09",
+      "n01_sha256": "4130805e09bd6918a3dc33b1e3355be1f5500878a84350af6ac2a3389a56d2cc",
+      "n02_sha256": "4130805e09bd6918a3dc33b1e3355be1f5500878a84350af6ac2a3389a56d2cc",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E035",
+      "label": "Arbre elfique",
+      "correction": "Inchangé",
+      "size": [
+        317,
+        264
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "79832d7bc4401774013c9165eb722b6aa793381116853fa6bad830aad3145c77",
+      "n01_sha256": "f4c703539ab9eb42d126f96262c618d4c778a363f4e4cca17ce29982f0bc2abd",
+      "n02_sha256": "f4c703539ab9eb42d126f96262c618d4c778a363f4e4cca17ce29982f0bc2abd",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E036",
+      "label": "Aigle impérial",
+      "correction": "Contraste du plumage renforcé, sans modifier la transparence.",
+      "size": [
+        345,
+        229
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 30824,
+      "mean_visible_delta": -0.75,
+      "source_sha256": "61f3bf56f325292b8ca57b9e50868e4dcae9fa1d55cdd3736cc33aaf44feea7f",
+      "n01_sha256": "f60ac550af8757d55620310f97b1401a795a253f14e001e078e4df39a184eb62",
+      "n02_sha256": "10825f2b05105abb5ab982f2b3908e306430cf4a04de90bc2ea9a0eb3f3b65c8",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E037",
+      "label": "Griffon",
+      "correction": "Inchangé",
+      "size": [
+        311,
+        238
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "44334817e48bfc7b71b3165e8a5c9f7d30d97cfc13331f33c81d3dd6d5a58316",
+      "n01_sha256": "fac1677bfb6b48b3c734016aab0aba069385788c8fff612ccc358cc5e8edfac6",
+      "n02_sha256": "fac1677bfb6b48b3c734016aab0aba069385788c8fff612ccc358cc5e8edfac6",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E038",
+      "label": "Étoile du Chaos",
+      "correction": "Séparation tonale accrue entre les deux pigments de l’étoile.",
+      "size": [
+        324,
+        250
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 32172,
+      "mean_visible_delta": -1.52,
+      "source_sha256": "3c2ac1f002d12a5252bd3c8091250d9cf85880558b920cb8abdfa8ebfdfd2f6a",
+      "n01_sha256": "dac7a5934595182f8a3f65f58dfe58e36724bbc055432a2870a5061d9f0f54c1",
+      "n02_sha256": "432ce96055b8dcb07e398f92f2fbeb4fcae8cc6256d4c5c395b4144ec773f8f2",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E039",
+      "label": "Rat",
+      "correction": "Inchangé",
+      "size": [
+        329,
+        219
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "92516f1628a730c98ba1f89269b485fa99e1b5bdf878a7a45331a5ee1cab5787",
+      "n01_sha256": "e2ca83c443476b6112c9149dcac06e3678ca6af434b93fc5be761ee069532c74",
+      "n02_sha256": "e2ca83c443476b6112c9149dcac06e3678ca6af434b93fc5be761ee069532c74",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E040",
+      "label": "Serpent",
+      "correction": "Inchangé",
+      "size": [
+        302,
+        238
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "d91e40f4628438bbf9f9669c2d1d545352ef015f3c61e4e2b83583a9a7e45ac9",
+      "n01_sha256": "728f689de9a3683b26d0c9cd6bd33ed7d38cc4b489ddd315eed71a7b098a3fc5",
+      "n02_sha256": "728f689de9a3683b26d0c9cd6bd33ed7d38cc4b489ddd315eed71a7b098a3fc5",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E041",
+      "label": "Sanglier",
+      "correction": "Inchangé",
+      "size": [
+        355,
+        245
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "ac62c018998d864d35ab434300ad9dffb6cb9e4eb50ac5b24e674a80d9c41ae6",
+      "n01_sha256": "e4e421fffbfd51ff7d39780262232429752cdcc1675ddb720a150397e9979160",
+      "n02_sha256": "e4e421fffbfd51ff7d39780262232429752cdcc1675ddb720a150397e9979160",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E042",
+      "label": "Tentacules",
+      "correction": "Contraste local des ventouses renforcé.",
+      "size": [
+        310,
+        240
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 31653,
+      "mean_visible_delta": 0.09,
+      "source_sha256": "b1f4ae0cbcf0e503db0e2b3720dd1e87dca2e339512e545a4f90ce4d37d7e78d",
+      "n01_sha256": "ae8ce9d52cf406c7287c3e234ca51af576b15f0c3ab0463c8d4ef2dd05ab056c",
+      "n02_sha256": "9612b06f7ce0b8e9b8acfc6681e79b429a61c3e32d10ba5d2a47b9a98641db0d",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E043",
+      "label": "Champignon",
+      "correction": "Harmonisation du gris du chapeau et du pied.",
+      "size": [
+        282,
+        242
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 28634,
+      "mean_visible_delta": 6.28,
+      "source_sha256": "5548e5cc9a5516cba2267c0649be49e27175618d1f3ff96f90e048e0f0bfa38a",
+      "n01_sha256": "dbcd1030305010513680bf1a8ffed637364513a8b56888c940df4f444b47f258",
+      "n02_sha256": "cb34b39f34fa9c73e3b7962a77db10e0b2ee571a37cbd15a2af540f2865ea694",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E044",
+      "label": "Enclume",
+      "correction": "Inchangé",
+      "size": [
+        331,
+        247
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "28c832d614f2205919e7d4bda9eb6c784bac117b3c5f1a8db37474f7b1161640",
+      "n01_sha256": "2afc9e527ad412f008304d68c6b4edb250fbfbc133860ee43d256130e315b0b8",
+      "n02_sha256": "2afc9e527ad412f008304d68c6b4edb250fbfbc133860ee43d256130e315b0b8",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E045",
+      "label": "Chope",
+      "correction": "Inchangé",
+      "size": [
+        249,
+        263
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "d352d91e06b160900e49edcd7cd8c30a48dd40bac8f1706b39e4e4f4bd23cc87",
+      "n01_sha256": "cf60861c582b8fd76cdaf7e32c171d6d80969aa3acc77d1bbe147555c5c7e746",
+      "n02_sha256": "cf60861c582b8fd76cdaf7e32c171d6d80969aa3acc77d1bbe147555c5c7e746",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E046",
+      "label": "Balance",
+      "correction": "Inchangé",
+      "size": [
+        318,
+        277
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "38ff6f140c27c01269f48110810cef69157b4263576417d9875d7704815c49cd",
+      "n01_sha256": "3ef2b3452d24f18b30ecded75b29a12a58784f453b1acb3b64a0839b7858d579",
+      "n02_sha256": "3ef2b3452d24f18b30ecded75b29a12a58784f453b1acb3b64a0839b7858d579",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E047",
+      "label": "Bourse",
+      "correction": "Inchangé",
+      "size": [
+        278,
+        256
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "ce3053b046fe83fbdaa64a4cef3d1edf9562deaa0c32404212ba25949b260451",
+      "n01_sha256": "4bc5068e3788895a3734c5885d246f07b8667fab0e0d473fc8f2211e05bebc17",
+      "n02_sha256": "4bc5068e3788895a3734c5885d246f07b8667fab0e0d473fc8f2211e05bebc17",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E048",
+      "label": "Stade",
+      "correction": "Contraste des projecteurs et du terrain renforcé.",
+      "size": [
+        344,
+        241
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 24728,
+      "mean_visible_delta": 1.85,
+      "source_sha256": "c2852a8e00243c3d29d3bd8db4d62cac09dddf02d5ef7ec81e9b9e185e6305c8",
+      "n01_sha256": "fb2b85dd2ffbbd6b507be22a624cdca618b49d80b6ce9dc6b532c7ca3ce933a2",
+      "n02_sha256": "91b9164a844fd8eaa8b7654ff47ce90a89374c6695318ec07386a381f4a709ae",
+      "role_draft_unchanged": true
+    }
+  ],
+  "limitations": "Les masques restent préparatoires, aucun test de recoloration définitive. Les défauts de détourage D02 sont inchangés. Le contraste ne permet pas de récupérer les détails rendus transparents lors du détourage."
+}

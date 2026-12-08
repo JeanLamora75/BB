@@ -1,0 +1,158 @@
+{
+  "stage": "R02",
+  "status": "candidate_pending_human_review",
+  "source": "R01 + H02 original approved; no generative edits",
+  "method": "Geometric strap traces, refined perimeter trim, local seam compensation, alpha partition and palette rendering",
+  "limitations": [
+    "Masks traced and refined with heuristics, not semantic segmentation; visual approval required.",
+    "Wear mask still needs tests with final emblems.",
+    "Vertical split and border used for palette tests only; ten motif definitions not yet produced.",
+    "No GitHub publication."
+  ],
+  "results": [
+    {
+      "id": "B01",
+      "alpha_exact_r01_and_h02_square": true,
+      "hardware_rgb_exact_h02_square": true,
+      "trim_subset_fabric": true,
+      "palette_tests": 4,
+      "changed_hardware_mask_pixels": 2272,
+      "trim_coverage_r01": 0.1269,
+      "trim_coverage_r02": 0.1097,
+      "files": {
+        "base.png": "d6e75558e880c3791e26b2996cb8d7280fda97af25837e6531dfe85658173d5d",
+        "fabric-mask.png": "14a0940ba40406ac2e44e456cbaecf8be1641314db6e5385065fb2db41eeae0d",
+        "hardware.png": "ca9f8708832fef75857f3997cb42e7af2fdb03a663129dedd456d9eb84973628",
+        "lighting.png": "679c9e2e87db1fd4e742a242165a0a3061401cd5520d258b95dc823939920e5f",
+        "trim-mask.png": "782fde363366a3a45fdecf3952a4abc3e51efad66356ac1a051d273f1489e164",
+        "wear-mask.png": "b79ece07e6a9ef2aeb7f7fb8d74b0a73af57c943544ef382425462071756f926"
+      }
+    },
+    {
+      "id": "B02",
+      "alpha_exact_r01_and_h02_square": true,
+      "hardware_rgb_exact_h02_square": true,
+      "trim_subset_fabric": true,
+      "palette_tests": 4,
+      "changed_hardware_mask_pixels": 2240,
+      "trim_coverage_r01": 0.1671,
+      "trim_coverage_r02": 0.1445,
+      "files": {
+        "base.png": "f988c4786e88111efb7794b28d10deef340a93174c1878ad68324d02b971678d",
+        "fabric-mask.png": "bb112d8e5dc01ce2cf527e00d042905c2550223674a7d40d1a02e807ba2788f8",
+        "hardware.png": "75b0ef23bbb60c33e233c8fafcf5ce035f49f260095e6256ce2741351417a0d1",
+        "lighting.png": "6bf295ede2ee1a34a9ea99ca43cdaf1e39b8246ade5da37f3a4720e9520ac437",
+        "trim-mask.png": "c1bcce2fd25bd618896de84306a647d935e959441b45711f4d190044584fd983",
+        "wear-mask.png": "5cbb2ee7156deaf4f2004410ed6ef89446dc5befcfdbf982c027d5535f044c2f"
+      }
+    },
+    {
+      "id": "B03",
+      "alpha_exact_r01_and_h02_square": true,
+      "hardware_rgb_exact_h02_square": true,
+      "trim_subset_fabric": true,
+      "palette_tests": 4,
+      "changed_hardware_mask_pixels": 2401,
+      "trim_coverage_r01": 0.1827,
+      "trim_coverage_r02": 0.159,
+      "files": {
+        "base.png": "153ae4b605fae300f6e31d10a20428cc56ea034a316931394b0b1a053b61e6f0",
+        "fabric-mask.png": "8f00020d9dc76ce7ecbfa502e2905928aa0d24484185aaca25009f7d4a8748d0",
+        "hardware.png": "f86f98442ebcd1534bc778c1f2dd3eebb7deacb4f92c57131fed1ffbb72d72b5",
+        "lighting.png": "16afd35e01aee3717d1c4d82c4d1eb31105e7b0d8b008cd96ce8d96e50be044c",
+        "trim-mask.png": "d6575f96596e693f18458759526558eeff58d34a7488d9184e5889dce33dfe24",
+        "wear-mask.png": "1ec78bbbc3d6d5e919bcb65373ce1bf4aec88010f02dd5f3f1e464d95092c040"
+      }
+    },
+    {
+      "id": "B04",
+      "alpha_exact_r01_and_h02_square": true,
+      "hardware_rgb_exact_h02_square": true,
+      "trim_subset_fabric": true,
+      "palette_tests": 4,
+      "changed_hardware_mask_pixels": 2357,
+      "trim_coverage_r01": 0.1351,
+      "trim_coverage_r02": 0.1131,
+      "files": {
+        "base.png": "c11acf9080559066bf2bbab489e9e1e2d76a5a13ea9fe51f06beea0b20ca696d",
+        "fabric-mask.png": "1eb09353532219e87a316e43a772b7ca51888a60f5e618dd56ad7eca8b9f5d73",
+        "hardware.png": "f552166b8a2b6c07dea1896718758d6882e8935baba6c3c889e10eab48b0b251",
+        "lighting.png": "503459dba9e72b3a2a5a7d1ceade2377c6c6b73ca3176592d4e3447af1258769",
+        "trim-mask.png": "db92b9a7539e3c91a4ae73aad4d080bcfa386d9305dde2b4417acc2685c49f7b",
+        "wear-mask.png": "2e0eca2fde2fd51eef0890b43ad6bb9f8204f806900fdba6917cfb00adb429e3"
+      }
+    },
+    {
+      "id": "B05",
+      "alpha_exact_r01_and_h02_square": true,
+      "hardware_rgb_exact_h02_square": true,
+      "trim_subset_fabric": true,
+      "palette_tests": 4,
+      "changed_hardware_mask_pixels": 2178,
+      "trim_coverage_r01": 0.1432,
+      "trim_coverage_r02": 0.1207,
+      "files": {
+        "base.png": "29b23e0ed01395979a0dcc0cdc76cca690997c020669d7e91640035096d7a84b",
+        "fabric-mask.png": "ca25c6118d93519194e3240f9d59b1200c48fc613e065965347146d004b03d0a",
+        "hardware.png": "0f604b9b503698ceea1e505a207c4f960ad80c93164322e2ad64ae5703f61acd",
+        "lighting.png": "1d2e4f37c6f04e52df90a7a571736d445283aee1fde4dab4a6f16cb3f548120d",
+        "trim-mask.png": "7e908ab4752b34c6575cc6bd3577e2e37811a02d5053a84f63b1af2eb5bcf521",
+        "wear-mask.png": "141592fd094f7a777fdbab9bf3929a8793ca2a5a73228f7cce3fee36ee17c9a4"
+      }
+    },
+    {
+      "id": "B06",
+      "alpha_exact_r01_and_h02_square": true,
+      "hardware_rgb_exact_h02_square": true,
+      "trim_subset_fabric": true,
+      "palette_tests": 4,
+      "changed_hardware_mask_pixels": 2151,
+      "trim_coverage_r01": 0.1585,
+      "trim_coverage_r02": 0.134,
+      "files": {
+        "base.png": "210bae6c6b055e1dcce2dcc67f298973351e4664b2e09bf94a30763b7d99ebef",
+        "fabric-mask.png": "388277c8aa3a91780b9b2dc17c4f3cdb3adfb9106efc1c1418cd1d552e8d4d4e",
+        "hardware.png": "4649a9965867b7cb0de8b590488af786be7a85ad3dc0b27ed0ee4224f48964fa",
+        "lighting.png": "a4a7e263308b8facdbe0617485af13eb0bf0e47b036937413e6f3f752cb40b7b",
+        "trim-mask.png": "aba2f7dbbfb0ffb27dd693764b478cd79bd98d4cdb9fdf4fa9df546a73a226ab",
+        "wear-mask.png": "ad1307de1a06d37680c45c4cc6f99b57bfab7f30f2f08fbab4f7991616d08591"
+      }
+    },
+    {
+      "id": "B07",
+      "alpha_exact_r01_and_h02_square": true,
+      "hardware_rgb_exact_h02_square": true,
+      "trim_subset_fabric": true,
+      "palette_tests": 4,
+      "changed_hardware_mask_pixels": 2386,
+      "trim_coverage_r01": 0.1296,
+      "trim_coverage_r02": 0.1079,
+      "files": {
+        "base.png": "c75b36a08ba090289224e431fc72674d71df0c39bbb443fe26ca8caecf138ded",
+        "fabric-mask.png": "401eb67447c0f29b224523ecdb3c56302497aa2b34c74a222bacc3ac9273e55e",
+        "hardware.png": "48af244f6c2de1ae33a31f36154c531b4c05cb473425e936280747a43c3bc362",
+        "lighting.png": "8e5beef3de8b5409cc7d60fe326f124421bf1524fc760f40b3003d00c91d9d8f",
+        "trim-mask.png": "78b5180a58962e9e717a514f3fdeaf5543e10cf8efa0d67a2cf5467ffb649c24",
+        "wear-mask.png": "6947c13b9caf30fdf673ab88da5096da18c03f0f4a282dd4b3e5d6df9c23ecad"
+      }
+    },
+    {
+      "id": "B08",
+      "alpha_exact_r01_and_h02_square": true,
+      "hardware_rgb_exact_h02_square": true,
+      "trim_subset_fabric": true,
+      "palette_tests": 4,
+      "changed_hardware_mask_pixels": 2127,
+      "trim_coverage_r01": 0.0894,
+      "trim_coverage_r02": 0.0705,
+      "files": {
+        "base.png": "e23efd199dc1eab00b463dc1475b3d5d002293ec67fff3df407625acc63e18bf",
+        "fabric-mask.png": "31676509e7f295fd4628b235027ca87c9c668dd5eb161eb2e52d1431352e66a4",
+        "hardware.png": "c2c3f6bc86272e747e28b6260442adc6f8ebb84a322dc21117f8fb20f4e39ae9",
+        "lighting.png": "33a24197c0a3e4a535f8e50ef8efc9bffebdd82bd9a25530adb0fe3264609801",
+        "trim-mask.png": "17fa048a3f504e0cc31c283622341fb349b112ba3f801fb6630d175d093bca43",
+        "wear-mask.png": "1b8a2e964854954097d32e3676287f3b2c3a7aa7670c7fbacca95e956e66f209"
+      }
+    }
+  ]
+}

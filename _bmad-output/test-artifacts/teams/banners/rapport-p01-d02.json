@@ -1,0 +1,376 @@
+{
+  "stage": "D02",
+  "source": "a_detailed_textured_illustration_a_grid_like_coll.png",
+  "sha256": "202342601f3d023d06df9218d6d193810345e9d375c2853779cf016583cd21ee",
+  "status": "candidate",
+  "results": [
+    {
+      "id": "E001",
+      "label": "Ballon ovale",
+      "source_bbox": [
+        100,
+        40,
+        352,
+        208
+      ],
+      "size": [
+        252,
+        168
+      ],
+      "nonzero_alpha": 24929,
+      "method": "mask on source pixels",
+      "status": "candidate",
+      "rgb_identical_to_source_crop": true,
+      "pass": "D02",
+      "changed_alpha_pixels": 0,
+      "visible_pixels_before": 24363,
+      "visible_pixels_after": 24363,
+      "rgb_identical": true
+    },
+    {
+      "id": "E002",
+      "label": "Ballon ailé",
+      "source_bbox": [
+        422,
+        16,
+        754,
+        224
+      ],
+      "size": [
+        332,
+        208
+      ],
+      "nonzero_alpha": 28183,
+      "method": "mask on source pixels",
+      "status": "candidate",
+      "rgb_identical_to_source_crop": true,
+      "pass": "D02",
+      "changed_alpha_pixels": 0,
+      "visible_pixels_before": 26409,
+      "visible_pixels_after": 26409,
+      "rgb_identical": true
+    },
+    {
+      "id": "E003",
+      "label": "Ballon clouté",
+      "source_bbox": [
+        820,
+        7,
+        1116,
+        248
+      ],
+      "size": [
+        296,
+        241
+      ],
+      "nonzero_alpha": 35802,
+      "method": "mask on source pixels",
+      "status": "candidate",
+      "rgb_identical_to_source_crop": true,
+      "pass": "D02",
+      "changed_alpha_pixels": 4336,
+      "visible_pixels_before": 34666,
+      "visible_pixels_after": 34266,
+      "rgb_identical": true
+    },
+    {
+      "id": "E004",
+      "label": "Coupe",
+      "source_bbox": [
+        1176,
+        27,
+        1495,
+        239
+      ],
+      "size": [
+        319,
+        212
+      ],
+      "nonzero_alpha": 29652,
+      "method": "mask on source pixels",
+      "status": "candidate",
+      "rgb_identical_to_source_crop": true,
+      "pass": "D02",
+      "changed_alpha_pixels": 0,
+      "visible_pixels_before": 25776,
+      "visible_pixels_after": 25776,
+      "rgb_identical": true
+    },
+    {
+      "id": "E005",
+      "label": "Casque",
+      "source_bbox": [
+        77,
+        255,
+        341,
+        483
+      ],
+      "size": [
+        264,
+        228
+      ],
+      "nonzero_alpha": 35413,
+      "method": "mask on source pixels",
+      "status": "candidate",
+      "rgb_identical_to_source_crop": true,
+      "pass": "D02",
+      "changed_alpha_pixels": 6641,
+      "visible_pixels_before": 34243,
+      "visible_pixels_after": 33800,
+      "rgb_identical": true
+    },
+    {
+      "id": "E006",
+      "label": "Poing",
+      "source_bbox": [
+        416,
+        252,
+        752,
+        498
+      ],
+      "size": [
+        336,
+        246
+      ],
+      "nonzero_alpha": 41116,
+      "method": "mask on source pixels",
+      "status": "candidate",
+      "rgb_identical_to_source_crop": true,
+      "pass": "D02",
+      "changed_alpha_pixels": 0,
+      "visible_pixels_before": 39264,
+      "visible_pixels_after": 39264,
+      "rgb_identical": true
+    },
+    {
+      "id": "E007",
+      "label": "Haches croisées",
+      "source_bbox": [
+        805,
+        265,
+        1110,
+        485
+      ],
+      "size": [
+        305,
+        220
+      ],
+      "nonzero_alpha": 22538,
+      "method": "mask on source pixels",
+      "status": "candidate",
+      "rgb_identical_to_source_crop": true,
+      "pass": "D02",
+      "changed_alpha_pixels": 0,
+      "visible_pixels_before": 20921,
+      "visible_pixels_after": 20921,
+      "rgb_identical": true
+    },
+    {
+      "id": "E008",
+      "label": "Bouclier",
+      "source_bbox": [
+        1237,
+        261,
+        1442,
+        491
+      ],
+      "size": [
+        205,
+        230
+      ],
+      "nonzero_alpha": 30741,
+      "method": "mask on source pixels",
+      "status": "candidate",
+      "rgb_identical_to_source_crop": true,
+      "pass": "D02",
+      "changed_alpha_pixels": 0,
+      "visible_pixels_before": 30142,
+      "visible_pixels_after": 30142,
+      "rgb_identical": true
+    },
+    {
+      "id": "E009",
+      "label": "Crâne",
+      "source_bbox": [
+        111,
+        505,
+        321,
+        735
+      ],
+      "size": [
+        210,
+        230
+      ],
+      "nonzero_alpha": 33590,
+      "method": "mask on source pixels",
+      "status": "candidate",
+      "rgb_identical_to_source_crop": true,
+      "pass": "D02",
+      "changed_alpha_pixels": 0,
+      "visible_pixels_before": 32955,
+      "visible_pixels_after": 32955,
+      "rgb_identical": true
+    },
+    {
+      "id": "E010",
+      "label": "Crâne et ballon",
+      "source_bbox": [
+        425,
+        512,
+        739,
+        737
+      ],
+      "size": [
+        314,
+        225
+      ],
+      "nonzero_alpha": 37445,
+      "method": "mask on source pixels",
+      "status": "candidate",
+      "rgb_identical_to_source_crop": true,
+      "pass": "D02",
+      "changed_alpha_pixels": 0,
+      "visible_pixels_before": 36321,
+      "visible_pixels_after": 36321,
+      "rgb_identical": true
+    },
+    {
+      "id": "E011",
+      "label": "Os croisés",
+      "source_bbox": [
+        835,
+        517,
+        1093,
+        731
+      ],
+      "size": [
+        258,
+        214
+      ],
+      "nonzero_alpha": 24402,
+      "method": "mask on source pixels",
+      "status": "candidate",
+      "rgb_identical_to_source_crop": true,
+      "pass": "D02",
+      "changed_alpha_pixels": 0,
+      "visible_pixels_before": 22749,
+      "visible_pixels_after": 22749,
+      "rgb_identical": true
+    },
+    {
+      "id": "E012",
+      "label": "Mâchoire",
+      "source_bbox": [
+        1192,
+        509,
+        1459,
+        744
+      ],
+      "size": [
+        267,
+        235
+      ],
+      "nonzero_alpha": 44080,
+      "method": "mask on source pixels",
+      "status": "candidate",
+      "rgb_identical_to_source_crop": true,
+      "pass": "D02",
+      "changed_alpha_pixels": 6548,
+      "visible_pixels_before": 43145,
+      "visible_pixels_after": 42204,
+      "rgb_identical": true
+    },
+    {
+      "id": "E013",
+      "label": "Œil furieux",
+      "source_bbox": [
+        49,
+        761,
+        373,
+        1007
+      ],
+      "size": [
+        324,
+        246
+      ],
+      "nonzero_alpha": 34085,
+      "method": "mask on source pixels",
+      "status": "candidate",
+      "rgb_identical_to_source_crop": true,
+      "pass": "D02",
+      "changed_alpha_pixels": 95,
+      "visible_pixels_before": 32774,
+      "visible_pixels_after": 32801,
+      "rgb_identical": true
+    },
+    {
+      "id": "E014",
+      "label": "Trace de griffe",
+      "source_bbox": [
+        429,
+        745,
+        737,
+        1007
+      ],
+      "size": [
+        308,
+        262
+      ],
+      "nonzero_alpha": 21734,
+      "method": "mask on source pixels",
+      "status": "candidate",
+      "rgb_identical_to_source_crop": true,
+      "pass": "D02",
+      "changed_alpha_pixels": 0,
+      "visible_pixels_before": 19427,
+      "visible_pixels_after": 19427,
+      "rgb_identical": true
+    },
+    {
+      "id": "E015",
+      "label": "Impact de choc",
+      "source_bbox": [
+        798,
+        748,
+        1127,
+        971
+      ],
+      "size": [
+        329,
+        223
+      ],
+      "nonzero_alpha": 32719,
+      "method": "mask on source pixels",
+      "status": "candidate",
+      "rgb_identical_to_source_crop": true,
+      "pass": "D02",
+      "changed_alpha_pixels": 3499,
+      "visible_pixels_before": 30867,
+      "visible_pixels_after": 33180,
+      "rgb_identical": true
+    },
+    {
+      "id": "E016",
+      "label": "Goutte de sang",
+      "source_bbox": [
+        1267,
+        752,
+        1411,
+        984
+      ],
+      "size": [
+        144,
+        232
+      ],
+      "nonzero_alpha": 18672,
+      "method": "mask on source pixels",
+      "status": "candidate",
+      "rgb_identical_to_source_crop": true,
+      "pass": "D02",
+      "changed_alpha_pixels": 0,
+      "visible_pixels_before": 18162,
+      "visible_pixels_after": 18162,
+      "rgb_identical": true
+    }
+  ]
+}

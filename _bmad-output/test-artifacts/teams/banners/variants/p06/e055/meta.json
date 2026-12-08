@@ -1,0 +1,27 @@
+{
+  "id": "E055V",
+  "label": "Patte d’ours",
+  "plate": 6,
+  "variant_of": "E055",
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e055",
+  "neutral_sha256": "5d47c9d9e699f7d016e9e77267398073fad32624f394b871ed2b347845636ca1",
+  "mask_sha256": {
+    "primary": "f863a8c31f98174e75da817705d57b75720092f2dc5e7f5daf6a21058b574737",
+    "secondary": "cdd8a24c4d1a0ee6ef73877b946491f786b320408486a45b80e56bc8d62af819",
+    "protected": "f9f52f24b2c5a420c52a8e1f11f83e66d65d51896a75174dc1f85e29673cbcde"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02; pigment principal sombre recolorable",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.8526,
+    "secondary": 0.1473,
+    "protected": 0.0001
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

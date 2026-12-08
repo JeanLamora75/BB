@@ -1,0 +1,292 @@
+{
+  "stage": "P02-N02",
+  "status": "candidate",
+  "inputs": {
+    "n01": "BB-P02-emblemes-peints-N01.zip",
+    "d02": "BB-P02-emblemes-peints-D02.zip"
+  },
+  "method": "Courbes tonales par emblème, accent pondéré par le masque préparatoire N01. Aucun redessin, aucun changement alpha, aucun rééchantillonnage des PNG.",
+  "checks": {
+    "count": 16,
+    "alpha_exact": 16,
+    "gray_exact": 16,
+    "unchanged_png": 12,
+    "corrected_png": 4,
+    "draft_masks_unchanged": 16
+  },
+  "results": [
+    {
+      "id": "E017",
+      "label": "Couronne",
+      "correction": "Inchangé",
+      "size": [
+        318,
+        182
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "5ecac57b70e0bc46e52a8e1361b023e0715e41069e4f510defa60372e90e521f",
+      "n01_sha256": "7f9d269fffa106369483b9366980486573c120d93a98dda786102fea6a2d2527",
+      "n02_sha256": "7f9d269fffa106369483b9366980486573c120d93a98dda786102fea6a2d2527",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E018",
+      "label": "Couronne et lauriers",
+      "correction": "Inchangé",
+      "size": [
+        348,
+        213
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "4807c0ca9ea94ee9b23b51dcb5cc82c587d6db884eb2fcd5df9b4804e8891f77",
+      "n01_sha256": "9fcd3e566f3118a3d2dcd20a48b4723fff0285da8e75bd66d4eefeffb7c7445a",
+      "n02_sha256": "9fcd3e566f3118a3d2dcd20a48b4723fff0285da8e75bd66d4eefeffb7c7445a",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E019",
+      "label": "Épée",
+      "correction": "Éclaircissement sélectif de l’impact périphérique, encre sombre préservée.",
+      "size": [
+        340,
+        251
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 31635,
+      "mean_visible_delta": 18.85,
+      "source_sha256": "d843466c351574b6451f81f29b56055a728348db21eb3fa8fedc5a998327622f",
+      "n01_sha256": "0ae882ba9049c33143699939d636573ac78026bfed19fb54ad2993b1a66c5bb4",
+      "n02_sha256": "af66a19861631ba8f7d6ff771b0e693a454102a5049cef88075c9f4f9a45cd49",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E020",
+      "label": "Épées croisées",
+      "correction": "Inchangé",
+      "size": [
+        279,
+        225
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "11834bebc445d03b24a482251e154f80acae956e95836a9331abecbfbb7782d7",
+      "n01_sha256": "5ecd22a6cb6cd77f1cc2dbae6fdab9b3976f65e943f057081b5e5357908d52fc",
+      "n02_sha256": "5ecd22a6cb6cd77f1cc2dbae6fdab9b3976f65e943f057081b5e5357908d52fc",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E021",
+      "label": "Marteau de guerre",
+      "correction": "Inchangé",
+      "size": [
+        287,
+        231
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "ea0cdc3ddc7124477e911394890a46e12a10c24e82ad9819bf2aed6221db91d5",
+      "n01_sha256": "12b4146411f4ccbe734bccb5478725719f19f39b008ed178f08aa4bdcd9af911",
+      "n02_sha256": "12b4146411f4ccbe734bccb5478725719f19f39b008ed178f08aa4bdcd9af911",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E022",
+      "label": "Lance",
+      "correction": "Éclaircissement de l’anneau et léger renforcement des parties claires de la lance.",
+      "size": [
+        323,
+        250
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 26770,
+      "mean_visible_delta": 14.29,
+      "source_sha256": "81c23e04bdb1cc132cdb7d9a65661e211e2a6fa8a0aac5ab58c7c5d694ef2b83",
+      "n01_sha256": "1d06ce8cc68e5b70d2d3d4c66a33a267729921d1a63bb27d8fea308f945a8e2e",
+      "n02_sha256": "c24410cdb1da216a580d65256c9b7780b9f3f8b0255484df117b88b04239b87f",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E023",
+      "label": "Flèches",
+      "correction": "Inchangé",
+      "size": [
+        313,
+        224
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "2cbb5418c6c825c8cf954e6ced88f9a006d5a2b35671a8e0e216477b0639da08",
+      "n01_sha256": "f69431d2e2925a8714026959b779ae34978f03a0a7838a494bc66f97a932ce71",
+      "n02_sha256": "f69431d2e2925a8714026959b779ae34978f03a0a7838a494bc66f97a932ce71",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E024",
+      "label": "Rune de guerre",
+      "correction": "Inchangé",
+      "size": [
+        227,
+        223
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "29aa88e883479de398aada1f87d42e94853e74d01f20609f15a852cba41b4096",
+      "n01_sha256": "632cfc9a9b906c7f436776094ff558a3c71f4528aeda7bb16ae995c7c8b889e1",
+      "n02_sha256": "632cfc9a9b906c7f436776094ff558a3c71f4528aeda7bb16ae995c7c8b889e1",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E025",
+      "label": "Chaîne brisée",
+      "correction": "Contraste renforcé sur les maillons et éclaircissement modéré des éclats.",
+      "size": [
+        342,
+        223
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 30226,
+      "mean_visible_delta": 1.2,
+      "source_sha256": "c15a0c01c1d0c39922efe02439995faefab8bea9513bb6373bfc1a7ee6c6228c",
+      "n01_sha256": "5b2cbc565086432f0e1c0ec18cd2b6b7cd0a49a8b6886d430fe2035e8890c786",
+      "n02_sha256": "2f31d42cd24a35bcac4a3d469dac2480c9cdb1d6562ed9fe4464eb95be5642b9",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E026",
+      "label": "Éclair",
+      "correction": "Inchangé",
+      "size": [
+        323,
+        221
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "7ddcf02ee77b9473b617da10b3c9ec330ada25cf3adea27a4f1d297fac1a4281",
+      "n01_sha256": "270494c0457bf8e5109e1f20d705f162b8da9fd0641aff714d04812c9edb40af",
+      "n02_sha256": "270494c0457bf8e5109e1f20d705f162b8da9fd0641aff714d04812c9edb40af",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E027",
+      "label": "Flamme",
+      "correction": "Inchangé",
+      "size": [
+        289,
+        230
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "1be177286006a374fcdb4c8836a82ff1e2530ceda4b51ef775f2acfc752aa4d4",
+      "n01_sha256": "1902607f0d829465480a03935a4cc68a2e9eb59b308a378eca8995b3e2884ad0",
+      "n02_sha256": "1902607f0d829465480a03935a4cc68a2e9eb59b308a378eca8995b3e2884ad0",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E028",
+      "label": "Masque brutal",
+      "correction": "Inchangé",
+      "size": [
+        298,
+        232
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "273e4d9f735be02c1ef6dc6398afc16da599e914b6bc0541609b125d35ea333f",
+      "n01_sha256": "33b89f72c9bc13e69923755914143405f60695b3b39d9dde18fcde819abc226a",
+      "n02_sha256": "33b89f72c9bc13e69923755914143405f60695b3b39d9dde18fcde819abc226a",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E029",
+      "label": "Tête de taureau",
+      "correction": "Inchangé",
+      "size": [
+        328,
+        260
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "31169d2f04a2289c3a9a7e291d1e8116a5b9f91b13e1edea1017b1981ad20eeb",
+      "n01_sha256": "6baf3cd71347eb2d526bd4344f6bdb824d318b8a11171f40c6770ab3ee0204a2",
+      "n02_sha256": "6baf3cd71347eb2d526bd4344f6bdb824d318b8a11171f40c6770ab3ee0204a2",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E030",
+      "label": "Tête de loup",
+      "correction": "Inchangé",
+      "size": [
+        325,
+        252
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "21df4945d2ac189f037fd6cdc304a1645d47047aa1e08b66721666ee473d0eb1",
+      "n01_sha256": "410e5117a3ab1736feea57cf08d54cffd97fd0bb29e024cfc9df0ba0c9763466",
+      "n02_sha256": "410e5117a3ab1736feea57cf08d54cffd97fd0bb29e024cfc9df0ba0c9763466",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E031",
+      "label": "Tête de dragon",
+      "correction": "Inchangé",
+      "size": [
+        351,
+        271
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "ff5db9b3c57c0e145c905e9f58de12ded03e492db6af9147a1ad4e49f5051f7b",
+      "n01_sha256": "c6965f2486edecd5555f1df90c2d0a5048ad9b1c9b3f36f9ae6634d26d3ffcc7",
+      "n02_sha256": "c6965f2486edecd5555f1df90c2d0a5048ad9b1c9b3f36f9ae6634d26d3ffcc7",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E032",
+      "label": "Griffes croisées",
+      "correction": "Harmonisation des deux pigments, sans effacer leur différence de valeur.",
+      "size": [
+        315,
+        255
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 35602,
+      "mean_visible_delta": 11.22,
+      "source_sha256": "65d22cae173c7d70381ecd30cb05388dd9561f88fee5af505dd084f4ff360e82",
+      "n01_sha256": "dd31c588fd9c10e6427ef46cfa2370c4c1ea7fea68d26c8f60c2f8f60ada050a",
+      "n02_sha256": "063434594ff78cab9d8491b3f3598bd850a76fd70c46e944ebf5258f8685966f",
+      "role_draft_unchanged": true
+    }
+  ],
+  "limitations": "Les masques restent préparatoires, aucun test de recoloration définitive. Les défauts de détourage D02 sont inchangés. La flamme reste limitée aux pigments clairs détourés."
+}

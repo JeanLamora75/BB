@@ -1,0 +1,174 @@
+{
+  "status": "candidate_pending_visual_approval",
+  "note": "Sources et detourages intermediaires, avant normalisation du canevas et separation des calques. Aucune publication GitHub.",
+  "shapes": [
+    {
+      "id": "B01",
+      "source_sha256": "7f3190587dcc0bad079844ff4017ecd094d6984afb2d54483c2d69a6df19797b",
+      "source_dimensions": [
+        1024,
+        1536
+      ],
+      "cutout_dimensions": [
+        1024,
+        1536
+      ],
+      "transparent_pixels": 764881,
+      "partial_alpha_pixels": 5491,
+      "bbox": [
+        33,
+        96,
+        995,
+        1414
+      ],
+      "cutout_sha256": "a35fde2a048bb42b008da3badca91245ed11492c3d613fdcee3f2855e8ee0220"
+    },
+    {
+      "id": "B02",
+      "source_sha256": "0365ce6ee88b805790a02dcf81cb293fcc021c479da90ed67a50ad530df495d7",
+      "source_dimensions": [
+        1024,
+        1536
+      ],
+      "cutout_dimensions": [
+        1024,
+        1536
+      ],
+      "transparent_pixels": 858884,
+      "partial_alpha_pixels": 3030,
+      "bbox": [
+        35,
+        98,
+        993,
+        1413
+      ],
+      "cutout_sha256": "5f43277c621f7eb3771e7cdcff28888fb66fa1ebbb9d140dce995d8a33603baa"
+    },
+    {
+      "id": "B03",
+      "source_sha256": "4303c1c4193520b569d96fc74f618d87e2579a4e3ce2d731e9ff45b7591c8734",
+      "source_dimensions": [
+        1024,
+        1536
+      ],
+      "cutout_dimensions": [
+        1024,
+        1536
+      ],
+      "transparent_pixels": 845045,
+      "partial_alpha_pixels": 3558,
+      "bbox": [
+        33,
+        97,
+        994,
+        1426
+      ],
+      "cutout_sha256": "e47e4a254b91171fb105971f52d52b33212b7546fdad72fddef0ba52b66e4c80"
+    },
+    {
+      "id": "B04",
+      "source_sha256": "51e79c75520b22aea11d49a97e65151acd8dff7f8bf4a67ccb3094bff9932421",
+      "source_dimensions": [
+        1024,
+        1536
+      ],
+      "cutout_dimensions": [
+        1024,
+        1536
+      ],
+      "transparent_pixels": 797805,
+      "partial_alpha_pixels": 2484,
+      "bbox": [
+        35,
+        99,
+        994,
+        1443
+      ],
+      "cutout_sha256": "174af8509a6c883660ac66053889af307a6919686df89abeeaad610a31abeeab"
+    },
+    {
+      "id": "B05",
+      "source_sha256": "b05542717aa3b8bb96b69ad84832485bb276ae3bd406885712982e9bc7daedf3",
+      "source_dimensions": [
+        1024,
+        1536
+      ],
+      "cutout_dimensions": [
+        1024,
+        1536
+      ],
+      "transparent_pixels": 792302,
+      "partial_alpha_pixels": 2879,
+      "bbox": [
+        33,
+        97,
+        994,
+        1478
+      ],
+      "cutout_sha256": "db5c723af6d28b43f03ce705bb80f43f462570d654367f262516d4909b1f0eac"
+    },
+    {
+      "id": "B06",
+      "source_sha256": "011e5b675786d2b7d2cf24a648b797bcbcccedd6f317d202c75cb127ba9ebdc5",
+      "source_dimensions": [
+        1024,
+        1536
+      ],
+      "cutout_dimensions": [
+        1024,
+        1536
+      ],
+      "transparent_pixels": 751534,
+      "partial_alpha_pixels": 3314,
+      "bbox": [
+        35,
+        99,
+        993,
+        1352
+      ],
+      "cutout_sha256": "c300884227189fd0fcb7fcba792ab6290fee9c7fec280169d941924d861de1fa"
+    },
+    {
+      "id": "B07",
+      "source_sha256": "07a2ed368237e9e6916d7370f88b2af16005207006d4fb443d777d573fc8e5f8",
+      "source_dimensions": [
+        1024,
+        1536
+      ],
+      "cutout_dimensions": [
+        1024,
+        1536
+      ],
+      "transparent_pixels": 731537,
+      "partial_alpha_pixels": 3089,
+      "bbox": [
+        34,
+        97,
+        994,
+        1430
+      ],
+      "cutout_sha256": "cb2230a4bf4dc35adf4bd0531e2c2be3e49bef1e9659419cdb354042ab1e0dd3"
+    },
+    {
+      "id": "B08",
+      "source_sha256": "7a46f6f3231e1a0cd01787793623e70108306fd1d6369b89b0ada494dbc9f2e3",
+      "source_dimensions": [
+        1024,
+        1536
+      ],
+      "cutout_dimensions": [
+        1024,
+        1536
+      ],
+      "transparent_pixels": 813063,
+      "partial_alpha_pixels": 3965,
+      "bbox": [
+        35,
+        98,
+        994,
+        1491
+      ],
+      "cutout_sha256": "a03b747edd6d0e2bd9dcf65034072a18456bccdba3d4e07418f03d0de7e7f534"
+    }
+  ]
+}

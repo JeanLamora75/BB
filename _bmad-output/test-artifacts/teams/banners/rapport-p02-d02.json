@@ -1,0 +1,297 @@
+{
+  "stage": "P02-D02",
+  "source": "a_detailed_illustration_of_a_4x4_grid_panel_of_med.png",
+  "sha256": "0f28210b21b7a481a11947422756a321fc144c509dc2362bb7744400e6c9bb26",
+  "status": "candidate",
+  "method": "alpha only; RGB unchanged; red-on-red ambiguity in flame remains",
+  "results": [
+    {
+      "id": "E017",
+      "label": "Couronne",
+      "source_bbox": [
+        53,
+        45,
+        371,
+        227
+      ],
+      "size": [
+        318,
+        182
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.4009,
+      "correction": "raccord des bandes de la couronne et conservation des losanges",
+      "changed_pixels": 2734
+    },
+    {
+      "id": "E018",
+      "label": "Couronne et lauriers",
+      "source_bbox": [
+        410,
+        32,
+        758,
+        245
+      ],
+      "size": [
+        348,
+        213
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.3698,
+      "correction": "petites lacunes de peinture et raccord de la bande",
+      "changed_pixels": 828
+    },
+    {
+      "id": "E019",
+      "label": "Épée",
+      "source_bbox": [
+        793,
+        8,
+        1133,
+        259
+      ],
+      "size": [
+        340,
+        251
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.4697,
+      "correction": "inchangé",
+      "changed_pixels": 0
+    },
+    {
+      "id": "E020",
+      "label": "Épées croisées",
+      "source_bbox": [
+        1198,
+        25,
+        1477,
+        250
+      ],
+      "size": [
+        279,
+        225
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.3057,
+      "correction": "récupération des traits internes et segments des poignées",
+      "changed_pixels": 1378
+    },
+    {
+      "id": "E021",
+      "label": "Marteau de guerre",
+      "source_bbox": [
+        43,
+        262,
+        330,
+        493
+      ],
+      "size": [
+        287,
+        231
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.4199,
+      "correction": "inchangé",
+      "changed_pixels": 0
+    },
+    {
+      "id": "E022",
+      "label": "Lance",
+      "source_bbox": [
+        414,
+        256,
+        737,
+        506
+      ],
+      "size": [
+        323,
+        250
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.3894,
+      "correction": "récupération de la moitié manquante de l’anneau rouge",
+      "changed_pixels": 8173
+    },
+    {
+      "id": "E023",
+      "label": "Flèches",
+      "source_bbox": [
+        810,
+        268,
+        1123,
+        492
+      ],
+      "size": [
+        313,
+        224
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.2368,
+      "correction": "inchangé",
+      "changed_pixels": 0
+    },
+    {
+      "id": "E024",
+      "label": "Rune de guerre",
+      "source_bbox": [
+        1213,
+        267,
+        1440,
+        490
+      ],
+      "size": [
+        227,
+        223
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.3236,
+      "correction": "inchangé",
+      "changed_pixels": 0
+    },
+    {
+      "id": "E025",
+      "label": "Chaîne brisée",
+      "source_bbox": [
+        34,
+        507,
+        376,
+        730
+      ],
+      "size": [
+        342,
+        223
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.3992,
+      "correction": "inchangé",
+      "changed_pixels": 0
+    },
+    {
+      "id": "E026",
+      "label": "Éclair",
+      "source_bbox": [
+        416,
+        507,
+        739,
+        728
+      ],
+      "size": [
+        323,
+        221
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.2878,
+      "correction": "inchangé",
+      "changed_pixels": 0
+    },
+    {
+      "id": "E027",
+      "label": "Flamme",
+      "source_bbox": [
+        817,
+        501,
+        1106,
+        731
+      ],
+      "size": [
+        289,
+        230
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.3488,
+      "correction": "inchangé",
+      "changed_pixels": 0
+    },
+    {
+      "id": "E028",
+      "label": "Masque brutal",
+      "source_bbox": [
+        1191,
+        500,
+        1489,
+        732
+      ],
+      "size": [
+        298,
+        232
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.4936,
+      "correction": "inchangé",
+      "changed_pixels": 0
+    },
+    {
+      "id": "E029",
+      "label": "Tête de taureau",
+      "source_bbox": [
+        41,
+        736,
+        369,
+        996
+      ],
+      "size": [
+        328,
+        260
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.4038,
+      "correction": "inchangé",
+      "changed_pixels": 0
+    },
+    {
+      "id": "E030",
+      "label": "Tête de loup",
+      "source_bbox": [
+        410,
+        735,
+        735,
+        987
+      ],
+      "size": [
+        325,
+        252
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.5551,
+      "correction": "inchangé",
+      "changed_pixels": 0
+    },
+    {
+      "id": "E031",
+      "label": "Tête de dragon",
+      "source_bbox": [
+        780,
+        730,
+        1131,
+        1001
+      ],
+      "size": [
+        351,
+        271
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.5464,
+      "correction": "inchangé",
+      "changed_pixels": 0
+    },
+    {
+      "id": "E032",
+      "label": "Griffes croisées",
+      "source_bbox": [
+        1165,
+        739,
+        1480,
+        994
+      ],
+      "size": [
+        315,
+        255
+      ],
+      "rgb_exact": true,
+      "alpha_coverage": 0.4505,
+      "correction": "inchangé",
+      "changed_pixels": 0
+    }
+  ]
+}

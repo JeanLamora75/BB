@@ -1,0 +1,360 @@
+{
+  "stage": "P05-N02",
+  "status": "candidate",
+  "inputs": {
+    "n01": "BB-P05-emblemes-peints-N01.zip",
+    "d02": "BB-P05-emblemes-peints-D02.zip"
+  },
+  "method": "Courbes tonales par emblème, poids des pigments rouges et jaunes calculés à partir de D02 et du masque préparatoire N01. Aucun redessin, aucun changement alpha, aucun rééchantillonnage des PNG.",
+  "checks": {
+    "count": 20,
+    "alpha_exact": 20,
+    "gray_exact": 20,
+    "unchanged_png": 14,
+    "corrected_png": 6,
+    "draft_masks_unchanged": 20
+  },
+  "results": [
+    {
+      "id": "E059",
+      "label": "Cochon rôti",
+      "correction": "Flammes éclaircies par rapport au corps, traits sombres préservés.",
+      "size": [
+        291,
+        261
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 24872,
+      "mean_visible_delta": 0.72,
+      "source_sha256": "33e7cefe1657f44ef212c5985f0ae50727c12037f86605ced6bb32ad66dac0f4",
+      "n01_sha256": "9b8addbc09cd904c4376094d5a4e4a96a814306d0be3ae313dc9dd73ab625299",
+      "n02_sha256": "fa4904d3ced14a787243092d921a318bf376e8e11bdfca1540e7e77de168b3c9",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E060",
+      "label": "Bretzel clouté",
+      "correction": "Inchangé",
+      "size": [
+        248,
+        200
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "1bf3e0c8797c7551f434b1c95e7b3cf2d3fd4c2d6968abbdf75c369bed914014",
+      "n01_sha256": "033fb68f018b55f06e0b61705932483fe565fc843819d3c1fa4fff81b55d1f92",
+      "n02_sha256": "033fb68f018b55f06e0b61705932483fe565fc843819d3c1fa4fff81b55d1f92",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E061",
+      "label": "Hachoir de boucher",
+      "correction": "Inchangé",
+      "size": [
+        263,
+        267
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "c698e31b1e39e3bae1e471f00768b966d81addc6b0f8848e71d0eaa2226af9c5",
+      "n01_sha256": "67ee453784da52573e5efe01ecbdeedbc5945d10fe6817ce5d1a0fa2655ba3f6",
+      "n02_sha256": "67ee453784da52573e5efe01ecbdeedbc5945d10fe6817ce5d1a0fa2655ba3f6",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E062",
+      "label": "Saucisse en spirale",
+      "correction": "Contraste des détails internes de la spirale renforcé.",
+      "size": [
+        250,
+        273
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 24419,
+      "mean_visible_delta": 7.2,
+      "source_sha256": "eb8c4af3f9a756c954bf80eec23a4e9127a475e4a7c680937513afbd4c0e502b",
+      "n01_sha256": "b46371f3f70fa02bdaff3bcad5afaed3c577b107d68bee80279ad5e5f5ad7175",
+      "n02_sha256": "47f81bd7928695795f25a56b31ade50b9107e9c619b66a1bd0a10b298e742991",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E063",
+      "label": "Deux dés croisés",
+      "correction": "Inchangé",
+      "size": [
+        249,
+        243
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "207c47f66c248fc092fe622bbc9c14523c1949a5a9d1bd44849eef82a159c4a0",
+      "n01_sha256": "7c0516dffe6661c6c8d712effacbdac988ed1764ef97beecd609d34337caf441",
+      "n02_sha256": "7c0516dffe6661c6c8d712effacbdac988ed1764ef97beecd609d34337caf441",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E064",
+      "label": "Pièce au crâne",
+      "correction": "Inchangé",
+      "size": [
+        270,
+        235
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "c64a468eea47c6f86d7368f3006453ffdc6abddb11c7050ed91f712dc144f1d6",
+      "n01_sha256": "bb6f0a75d523af4f1a63a9afc8dd8b40c662aa90894a57a6bdd4b13ef472aeea",
+      "n02_sha256": "bb6f0a75d523af4f1a63a9afc8dd8b40c662aa90894a57a6bdd4b13ef472aeea",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E065",
+      "label": "Matraque",
+      "correction": "Inchangé",
+      "size": [
+        233,
+        240
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "ebdefbced9e347fc147d844a9d3f68a5b5021b5d9d15318823ae7650c098a51d",
+      "n01_sha256": "8d5cea56b263f4ebc5c99aaf60a37724206620fc604956e437f46f6040c2c4f1",
+      "n02_sha256": "8d5cea56b263f4ebc5c99aaf60a37724206620fc604956e437f46f6040c2c4f1",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E066",
+      "label": "Poing américain",
+      "correction": "Inchangé",
+      "size": [
+        256,
+        167
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "66d051640d3de2a983e6aff1fb265fde79550e1b5ef54c7a91c21e887b4a31c8",
+      "n01_sha256": "c7fd0e4b3995731cb3ec3f7ecf5c65c8860f36316bf4e866be2fa9de98e1445a",
+      "n02_sha256": "c7fd0e4b3995731cb3ec3f7ecf5c65c8860f36316bf4e866be2fa9de98e1445a",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E067",
+      "label": "Baril radioactif",
+      "correction": "Pigments jaunes du baril éclaircis, symbole sombre préservé.",
+      "size": [
+        173,
+        242
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 33614,
+      "mean_visible_delta": 10.65,
+      "source_sha256": "469b4352b99181a157b26629cecbebd8c8a2103cd1604de24fc03040393de968",
+      "n01_sha256": "5139875cad46fb80adda5e044a44ab2e333ad7d366233fca1a889ae41acbdf14",
+      "n02_sha256": "ddedbe1269f4501095291fe6cde0953c7efe2194321bcae03ab4578ec44c8375",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E068",
+      "label": "Masque à gaz",
+      "correction": "Surfaces intermédiaires du masque à gaz éclaircies, contours noirs protégés.",
+      "size": [
+        241,
+        257
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 39073,
+      "mean_visible_delta": 22.81,
+      "source_sha256": "84962cf3f16824e6940c70f44673c4fa5cf5444aa5a734e4eab84aac2cb2341e",
+      "n01_sha256": "416a9d7f1f000ec200c178e4fbdef5cf7945abe2e7ecff88a9b3e4f0cf6734a8",
+      "n02_sha256": "fe351b3e1e24c0481d4dc145d16059bbadc5a7edb4e081035005ad00f0006143",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E069",
+      "label": "Panneau de danger",
+      "correction": "Champ jaune éclairci, bordure rouge assombrie modérément.",
+      "size": [
+        263,
+        234
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 26555,
+      "mean_visible_delta": 7.9,
+      "source_sha256": "f5a97d9c0d4d77df46abf9779265f16877c5784b93b7be274e673cba786a9f94",
+      "n01_sha256": "af069eec3d28939868319c0ab4e98e14d38a0debec285c83cb2ec4e926e46442",
+      "n02_sha256": "d126fb7ac94bf6cf1c148353983237c072c30f47e8a902326d1055a9f58dd2d1",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E070",
+      "label": "Tour de transmission",
+      "correction": "Inchangé",
+      "size": [
+        241,
+        240
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "658a0d25d5d28bbc9f298c4d4f3b81259f621e41dffa189a8996f69dbd0a049e",
+      "n01_sha256": "89d3f5877cff8e72b3a77a0022adba4eaa2ac8c34d35dd7c46ffb11d79edeee6",
+      "n02_sha256": "89d3f5877cff8e72b3a77a0022adba4eaa2ac8c34d35dd7c46ffb11d79edeee6",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E071",
+      "label": "Bidon d’essence",
+      "correction": "Pigments rouges du bidon éclaircis, relief peint et contours sombres conservés.",
+      "size": [
+        198,
+        240
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 34920,
+      "mean_visible_delta": 33.0,
+      "source_sha256": "4d6eac5d6045a9ad1c4841ceed81d10f82e13286fa2d03a85aa3c033f610ab63",
+      "n01_sha256": "ef28aa635487b366e84dd43b3301e568d4203494c2c3a3da256050fe216c8463",
+      "n02_sha256": "4fdc7971f0f8e00aca9bf7910ebcf861fa5ced7a1a18c7812fce918008ac87a1",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E072",
+      "label": "Rune de communication",
+      "correction": "Inchangé",
+      "size": [
+        252,
+        220
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "b7b357301b3d2c97a85113212811ea8b6fc650d1761a6d38ddf4d928654f2c3e",
+      "n01_sha256": "7d345c0fc9b65d58ba5f00402427ff4a2483dc33011af56d15cbe0e68151eea2",
+      "n02_sha256": "7d345c0fc9b65d58ba5f00402427ff4a2483dc33011af56d15cbe0e68151eea2",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E073",
+      "label": "Fourchette et couteau",
+      "correction": "Inchangé",
+      "size": [
+        217,
+        226
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "b67aae3eedbe92a37cb6159648fa031bb5e4413107085272ab40a1835f0dd749",
+      "n01_sha256": "c9e2d850c363a43530c01f034fb68ab65931d0609c993bf3404064e4e564ec24",
+      "n02_sha256": "c9e2d850c363a43530c01f034fb68ab65931d0609c993bf3404064e4e564ec24",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E074",
+      "label": "Main au couteau",
+      "correction": "Inchangé",
+      "size": [
+        178,
+        288
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "d630280089d96112bbfa5cac6ba609b7189199cc980d26644c0508e5d7fd9163",
+      "n01_sha256": "7bc412cb7f4d190f837162e8d372889860b3fdf92fa291f1362de4f3f6ceec04",
+      "n02_sha256": "7bc412cb7f4d190f837162e8d372889860b3fdf92fa291f1362de4f3f6ceec04",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E075",
+      "label": "Croissant et étoile",
+      "correction": "Inchangé",
+      "size": [
+        227,
+        226
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "228e32ca9faa1602f9ae33613e69a00087e8324463b8c651d1b320260c16f164",
+      "n01_sha256": "c0282e57716aefcd9dd8c5c6a64f73cf06e392b7432f5f268b621dc2374d3d76",
+      "n02_sha256": "c0282e57716aefcd9dd8c5c6a64f73cf06e392b7432f5f268b621dc2374d3d76",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E076",
+      "label": "Dé à tête de crâne",
+      "correction": "Inchangé",
+      "size": [
+        214,
+        230
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "c316517726132ee6519b40d0bd552bcf1bd78c9b3323d389f43894e587f973dd",
+      "n01_sha256": "b4c90acf66bd35dd7a7bed6c7d6c5a07cfc2fa0bf09f75d1e1a9e79b7812ebb6",
+      "n02_sha256": "b4c90acf66bd35dd7a7bed6c7d6c5a07cfc2fa0bf09f75d1e1a9e79b7812ebb6",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E077",
+      "label": "Faucille",
+      "correction": "Inchangé",
+      "size": [
+        208,
+        270
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "5f6d6c5f9620c5093b689a3e7ed1861e5bc397d3299ef0f96cbf5f0ad9665113",
+      "n01_sha256": "9cfb56b68e956c945d8395080bb958985a44a3eef8b47808ed0d23fc9ca7e7ac",
+      "n02_sha256": "9cfb56b68e956c945d8395080bb958985a44a3eef8b47808ed0d23fc9ca7e7ac",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E078",
+      "label": "Symbole nucléaire",
+      "correction": "Inchangé",
+      "size": [
+        266,
+        271
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "2935d316d713e1a36923dafbf3e898c4bebed3401eab44975b5d6dbcc4baffec",
+      "n01_sha256": "6fa9cde34e4acc692a8a58d5d7fa48ea8b1e7d2de6b3c37e2e7ae5ed2893c25a",
+      "n02_sha256": "6fa9cde34e4acc692a8a58d5d7fa48ea8b1e7d2de6b3c37e2e7ae5ed2893c25a",
+      "role_draft_unchanged": true
+    }
+  ],
+  "limitations": "Les masques restent préparatoires, aucun test de recoloration définitive. Les défauts de détourage D02 sont inchangés. Les poids jaunes servent uniquement à la correction tonale, pas à un masque final."
+}

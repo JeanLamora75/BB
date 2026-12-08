@@ -1,0 +1,27 @@
+{
+  "id": "E050V",
+  "label": "Hermine",
+  "plate": 6,
+  "variant_of": "E050",
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e050",
+  "neutral_sha256": "8f4a849f3611c6e4952593361807c5eb5ec125909bea7843a9045a74f3cae068",
+  "mask_sha256": {
+    "primary": "b25cdbe10488097d340539a337a7926e05dd6f0f6faf1328d7a1d6212d0066bf",
+    "secondary": "ffc7872bdf34d2ff146ea625b355b7aaccac6153f7306ec85c8267420c9e85a4",
+    "protected": "94fd5e11510388c9780f7ba7a142bed1969ee28118ee33a0bffc26b3aa537e44"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02; pigment principal sombre recolorable",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.7529,
+    "secondary": 0.247,
+    "protected": 0.0001
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

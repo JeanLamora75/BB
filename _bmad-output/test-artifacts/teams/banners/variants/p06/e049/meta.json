@@ -1,0 +1,34 @@
+{
+  "id": "E049V",
+  "label": "Triskell",
+  "plate": 6,
+  "variant_of": "E049",
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e049",
+  "neutral_sha256": "59ca91771ab14e4a5fba3255c0ad1109c4dc28b4519c4a264d2c35f87e707c03",
+  "mask_sha256": {
+    "primary": "0a60c6380a545448df00215eafd2047605490ca9dcf4b909788cbf14af6c18e0",
+    "secondary": "ac094d5d2c805b5d7a595b3edaa4370a926ce08c3e276aa8cd5cb75d5053e17d",
+    "protected": "dc3c6c309eac14bb81eaf7b812daf67705d0615386f2a6a6557a63a03794e4cf"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02; motif monochrome conservé",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.9958,
+    "secondary": 0.0,
+    "protected": 0.0042
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true,
+  "assembly": {
+    "shape": "b02",
+    "motif": "m03",
+    "changed_pixels": 47309,
+    "alpha_exact": true,
+    "nontextile_exact": true
+  }
+}

@@ -1,0 +1,401 @@
+{
+  "stage": "P06-N02",
+  "status": "candidate",
+  "inputs": {
+    "n01": "BB-P06-emblemes-peints-N01.zip",
+    "d02": "BB-P06-emblemes-peints-D02.zip"
+  },
+  "method": "Courbes tonales par emblème, poids de pigment calculés à partir de D02 et du masque préparatoire N01. Aucun redessin ni changement alpha ni rééchantillonnage.",
+  "checks": {
+    "count": 20,
+    "alpha_exact": 20,
+    "gray_exact": 20,
+    "unchanged_png": 14,
+    "corrected_png": 6,
+    "draft_masks_unchanged": 20,
+    "variants": 10
+  },
+  "results": [
+    {
+      "id": "E079",
+      "label": "Aigle bicéphale",
+      "variant_of": null,
+      "output_path": "assets/teams/banners/emblems/e079/emblem.png",
+      "correction": "Inchangé",
+      "size": [
+        282,
+        253
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "41eba04acd0c46519470e08dd01e0ecce19a7db4491626d2bbddbdc6e75f0d17",
+      "n01_sha256": "39d7d8c08f930d89b98a28b740331fa204b8f3a546453312d2807c5cacdc4a0f",
+      "n02_sha256": "39d7d8c08f930d89b98a28b740331fa204b8f3a546453312d2807c5cacdc4a0f",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E080",
+      "label": "Tête de sanglier",
+      "variant_of": null,
+      "output_path": "assets/teams/banners/emblems/e080/emblem.png",
+      "correction": "Inchangé",
+      "size": [
+        278,
+        227
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "6e8c58c985bcca4c1f1e0d45498969c1c74067bcbe5bf99914925926d757ac78",
+      "n01_sha256": "87404e7400e8360b2f3003d85832bedc59dbed942dc61a8c4ad3396e5d54fc62",
+      "n02_sha256": "87404e7400e8360b2f3003d85832bedc59dbed942dc61a8c4ad3396e5d54fc62",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E081",
+      "label": "Corbeau",
+      "variant_of": null,
+      "output_path": "assets/teams/banners/emblems/e081/emblem.png",
+      "correction": "Plumage noir éclairci, griffures distinguées.",
+      "size": [
+        264,
+        244
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 26483,
+      "mean_visible_delta": 57.38,
+      "source_sha256": "cd785e61e3f24f3a9d450fb7e808003df31fb9c335102f383e2b5fa6a8d44f37",
+      "n01_sha256": "62b20151251cf1fe1d7253508f39c5b3cf9429325aba34e444ee557be7981f74",
+      "n02_sha256": "a208572a349f07a967f98514aa69b4c6c5a5df78477425553d6a57b56c942611",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E082",
+      "label": "Bélier",
+      "variant_of": null,
+      "output_path": "assets/teams/banners/emblems/e082/emblem.png",
+      "correction": "Inchangé",
+      "size": [
+        279,
+        222
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "3ce9462106e15d75ccb9bedd2af20c5cb9cec6a8fa6cf31d85c87806e558110b",
+      "n01_sha256": "c02d010e7c3b19a8ee9785e4ca1cdf79241b0a0e878de90abd99087980117419",
+      "n02_sha256": "c02d010e7c3b19a8ee9785e4ca1cdf79241b0a0e878de90abd99087980117419",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E083",
+      "label": "Corne de taureau",
+      "variant_of": null,
+      "output_path": "assets/teams/banners/emblems/e083/emblem.png",
+      "correction": "Rayons assombris modérément, crâne éclairci.",
+      "size": [
+        283,
+        250
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 30282,
+      "mean_visible_delta": -8.61,
+      "source_sha256": "1fb50a6204699ab280888366be907c4d922004b3b270373f4bb4a641b133c7cc",
+      "n01_sha256": "1d42b4de09dea119e9c9d6a0cd6e28e761f14977f7b143229b87202112d6b490",
+      "n02_sha256": "fb1757e7c3a97c2341a4d4c017fda4678c0fb51ab2cf07042e404c73ee1b2589",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E084",
+      "label": "Loup hurlant",
+      "variant_of": null,
+      "output_path": "assets/teams/banners/emblems/e084/emblem.png",
+      "correction": "Inchangé",
+      "size": [
+        267,
+        243
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "1b47cced61b5fb536844783bcc72beacfc03f888cc51e33963a62a895c1100eb",
+      "n01_sha256": "ce3f6cf88bb1fe67d21c2710134b2bafea495a3acd13eca2e04fd731390637da",
+      "n02_sha256": "ce3f6cf88bb1fe67d21c2710134b2bafea495a3acd13eca2e04fd731390637da",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E085",
+      "label": "Serre d’aigle",
+      "variant_of": null,
+      "output_path": "assets/teams/banners/emblems/e085/emblem.png",
+      "correction": "Griffures harmonisées et contraste de la serre renforcé.",
+      "size": [
+        255,
+        232
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 21705,
+      "mean_visible_delta": -1.11,
+      "source_sha256": "66d35574484bee78d12975155cff29b78c2a11080b8a054effd398de7d8f98d2",
+      "n01_sha256": "c16a5fa672506ddade390e3c46036cdec10e9a78ebf2cef0323586931acf4807",
+      "n02_sha256": "025b48852a81d79c057d32c4553a0e13f190a2f21b2b5934e5107c672b6b924d",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E086",
+      "label": "Scorpion",
+      "variant_of": null,
+      "output_path": "assets/teams/banners/emblems/e086/emblem.png",
+      "correction": "Inchangé",
+      "size": [
+        270,
+        232
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "999f7fd3525b93285c03058b8594367bedd1313ba94d8c2264e0aa66dfb3901c",
+      "n01_sha256": "f9e6bced692f3fbb62efdb7d27f77f28321df5d21b0fc1c371e3f56829336d7f",
+      "n02_sha256": "f9e6bced692f3fbb62efdb7d27f77f28321df5d21b0fc1c371e3f56829336d7f",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E055V",
+      "label": "Patte d’ours",
+      "variant_of": "E055",
+      "output_path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e055/emblem.png",
+      "correction": "Pigment noir de la patte éclairci.",
+      "size": [
+        198,
+        235
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 15228,
+      "mean_visible_delta": 65.68,
+      "source_sha256": "401486eebf299c82b771005247957497b6e66c3adc5ce483ffcf3b78256e20ca",
+      "n01_sha256": "9efb7cc2b20f012e343d59ea65384a952c5dc8e773fc6cbeb3b799388ffb2452",
+      "n02_sha256": "5d47c9d9e699f7d016e9e77267398073fad32624f394b871ed2b347845636ca1",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E056V",
+      "label": "Ours hurlant",
+      "variant_of": "E056",
+      "output_path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e056/emblem.png",
+      "correction": "Inchangé",
+      "size": [
+        259,
+        227
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "ca4680384774051484482addd53f2c54c46b5731257cf9b25c5f5be1dc63aec9",
+      "n01_sha256": "383b43a5a16cff3281c04f6c17d54fff86fb592af814793ac5287e3d498f8f04",
+      "n02_sha256": "383b43a5a16cff3281c04f6c17d54fff86fb592af814793ac5287e3d498f8f04",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E049V",
+      "label": "Triskell",
+      "variant_of": "E049",
+      "output_path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e049/emblem.png",
+      "correction": "Inchangé",
+      "size": [
+        237,
+        206
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "23cec0433d5395b20d647c02f3ea8fa8a5784249325999ce234b6424df9f7877",
+      "n01_sha256": "59ca91771ab14e4a5fba3255c0ad1109c4dc28b4519c4a264d2c35f87e707c03",
+      "n02_sha256": "59ca91771ab14e4a5fba3255c0ad1109c4dc28b4519c4a264d2c35f87e707c03",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E050V",
+      "label": "Hermine",
+      "variant_of": "E050",
+      "output_path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e050/emblem.png",
+      "correction": "Pigment principal de l’hermine éclairci.",
+      "size": [
+        260,
+        231
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 9478,
+      "mean_visible_delta": 54.68,
+      "source_sha256": "f0154a917b1dd6b33b96f6d191b3c27113551f30fe65dced2aa9d8821dcbd43b",
+      "n01_sha256": "4afc52cde50cee8fc2757de0a70809ac325bb15ffb5d314204ddbf7b8e62ebbc",
+      "n02_sha256": "8f4a849f3611c6e4952593361807c5eb5ec125909bea7843a9045a74f3cae068",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E051V",
+      "label": "Fleur de lys",
+      "variant_of": "E051",
+      "output_path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e051/emblem.png",
+      "correction": "Inchangé",
+      "size": [
+        210,
+        224
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "c9ba650e9ae815041765b9b9645143eb832104f765a73f38cd53e76e1bcc80f8",
+      "n01_sha256": "4f8a50722dbcf3aeb7b724759e7d6e270ee4f58bbe73ef9f629661c18154fe3b",
+      "n02_sha256": "4f8a50722dbcf3aeb7b724759e7d6e270ee4f58bbe73ef9f629661c18154fe3b",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E052V",
+      "label": "Lion marchant",
+      "variant_of": "E052",
+      "output_path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e052/emblem.png",
+      "correction": "Inchangé",
+      "size": [
+        294,
+        188
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "38f1bccbe2074ab6eb814e6af80f5224ef76c24805248dc73feabed04de61450",
+      "n01_sha256": "dca81c75e5d8a6d8333aef16d75eeee0f9d54e44a01bf7d0feafc07e616458a3",
+      "n02_sha256": "dca81c75e5d8a6d8333aef16d75eeee0f9d54e44a01bf7d0feafc07e616458a3",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E053V",
+      "label": "Cheval cabré",
+      "variant_of": "E053",
+      "output_path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e053/emblem.png",
+      "correction": "Inchangé",
+      "size": [
+        244,
+        231
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "9ba5f010ffffebb9525aaa0090e73c337e627ba673849f31e206f35b614771a9",
+      "n01_sha256": "93da3497f1d13c0e56c6b2c1afbc9d0fca8b9f7bdac32406075c726047c72ae6",
+      "n02_sha256": "93da3497f1d13c0e56c6b2c1afbc9d0fca8b9f7bdac32406075c726047c72ae6",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E054V",
+      "label": "Triple rayon de paix",
+      "variant_of": "E054",
+      "output_path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e054/emblem.png",
+      "correction": "Inchangé",
+      "size": [
+        238,
+        245
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "dee090c3cfe7b522fe19ef4a985091cc09fe3c608b7f430d6a3a0b0fdee75665",
+      "n01_sha256": "d15401cf9392485859e01aac31403023fdc2ef9e2e25fbe19d7caff448827684",
+      "n02_sha256": "d15401cf9392485859e01aac31403023fdc2ef9e2e25fbe19d7caff448827684",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E058V",
+      "label": "Symbole oriental",
+      "variant_of": "E058",
+      "output_path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e058/emblem.png",
+      "correction": "Pigments rouges du sceau éclaircis.",
+      "size": [
+        265,
+        260
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 28403,
+      "mean_visible_delta": 32.52,
+      "source_sha256": "ba84436e0d53be36fe259195b4cadeec30781d0cd8758a370c12125b7aaca2ac",
+      "n01_sha256": "7bb5cf9d297124bc0d763e9ffc2fb1256a83f1c6b2ef10b361d8a1d184992d9f",
+      "n02_sha256": "409010025466c70452c3e9b122467d5b6418bb8adcce19fa94d58a1b6bd7f7b9",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E057V",
+      "label": "Crâne et cubitus",
+      "variant_of": "E057",
+      "output_path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e057/emblem.png",
+      "correction": "Inchangé",
+      "size": [
+        227,
+        238
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "e0666d63f97f52040aeb285bcea3ee303705e749d9847b483f3a0eac46c0e41e",
+      "n01_sha256": "b80ea1c8e2d0b990b62c5e284e97bf1a478144b7f420d7e55f54df2ccc228f51",
+      "n02_sha256": "b80ea1c8e2d0b990b62c5e284e97bf1a478144b7f420d7e55f54df2ccc228f51",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E087",
+      "label": "Dé à six faces",
+      "variant_of": null,
+      "output_path": "assets/teams/banners/emblems/e087/emblem.png",
+      "correction": "Inchangé",
+      "size": [
+        203,
+        230
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "25c77b594d8212751c4f54127a3d7e4cb8c7554eae3612c79c2ec4b0b9360b9d",
+      "n01_sha256": "39345973ac60d248348efe8bc76f3d4ac20bdeb004642659a1cc71bfcb5a2a53",
+      "n02_sha256": "39345973ac60d248348efe8bc76f3d4ac20bdeb004642659a1cc71bfcb5a2a53",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E088",
+      "label": "Faucon stylisé",
+      "variant_of": null,
+      "output_path": "assets/teams/banners/emblems/e088/emblem.png",
+      "correction": "Inchangé",
+      "size": [
+        276,
+        236
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "cd32a72a7eebf739460805706c7c0b274bac3a3ca5981f0a46685107d296d446",
+      "n01_sha256": "33e5d57c6e147f66635746c62180bc20067a83422fa686458a4ebab4f03d7ebb",
+      "n02_sha256": "33e5d57c6e147f66635746c62180bc20067a83422fa686458a4ebab4f03d7ebb",
+      "role_draft_unchanged": true
+    }
+  ],
+  "limitations": "Les masques restent préparatoires. Aucun test de recoloration définitive. Les défauts de détourage D02 sont inchangés. Les variantes restent séparées sous les chemins existants."
+}

@@ -1,0 +1,292 @@
+{
+  "stage": "P01-N02",
+  "status": "candidate",
+  "inputs": {
+    "n01": "BB-P01-emblemes-peints-N01.zip",
+    "d02": "BB-P01-emblemes-peints-detourage-D02.zip"
+  },
+  "method": "Courbes tonales locales par emblème, accent pondéré par le masque préparatoire N01. Aucun redessin, aucun changement alpha, aucun rééchantillonnage des PNG.",
+  "checks": {
+    "count": 16,
+    "alpha_exact": 16,
+    "gray_exact": 16,
+    "unchanged_png": 11,
+    "corrected_png": 5,
+    "draft_masks_unchanged": 16
+  },
+  "results": [
+    {
+      "id": "E001",
+      "label": "Ballon ovale",
+      "correction": "Inchangé",
+      "size": [
+        252,
+        168
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "9bf1fb786e586b9c367072952885f950c9f059660e76770037a9290db291b014",
+      "n01_sha256": "0a1f4aaf250b883e65594729ee7d3d3f1a579163e12a09a1849a613a1a5b2284",
+      "n02_sha256": "0a1f4aaf250b883e65594729ee7d3d3f1a579163e12a09a1849a613a1a5b2284",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E002",
+      "label": "Ballon ailé",
+      "correction": "Inchangé",
+      "size": [
+        332,
+        208
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "7dc9a6349aa6780a6afdc98ebd41976c0ef0a45c2164d816c271d4e0ce9a569d",
+      "n01_sha256": "38b8a06ba5166f59690f71116d9da00225dee1581ca6c71740b87d6739090bdd",
+      "n02_sha256": "38b8a06ba5166f59690f71116d9da00225dee1581ca6c71740b87d6739090bdd",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E003",
+      "label": "Ballon clouté",
+      "correction": "Éclaircissement sélectif du cuir brun et des accents rouges, contours noirs protégés.",
+      "size": [
+        296,
+        241
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 17524,
+      "mean_visible_delta": 8.14,
+      "source_sha256": "954c088b8490379f59b5bab5e3dec53e1e9508cb0767b9db2763972203f03314",
+      "n01_sha256": "1aa5c53ebd814b5ddf73cdc50d1f019286f6982b41c6e9b99c684e2faed2c18a",
+      "n02_sha256": "73de45d4473b467e22b424347468d8f1e6e2c703436bd32d024fb4a47c626767",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E004",
+      "label": "Coupe",
+      "correction": "Inchangé",
+      "size": [
+        319,
+        212
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "10b735bae04a0874e690a99fe185124a55dfe93530e99bedef3695a65a924bb2",
+      "n01_sha256": "b7c99cb13864e4b79a3510304695f5c521a771112e0ad5d716c703f8b80ed4a4",
+      "n02_sha256": "b7c99cb13864e4b79a3510304695f5c521a771112e0ad5d716c703f8b80ed4a4",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E005",
+      "label": "Casque",
+      "correction": "Inchangé",
+      "size": [
+        264,
+        228
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "551dd631a74bfdfe3c17ee501dd2a47a6a344b22d37027704e7dd1d5f3d5cc28",
+      "n01_sha256": "fda5aed5eede2ddbe9cc4d582c92e2add010f9dc9abab768b9f0aade25098e1a",
+      "n02_sha256": "fda5aed5eede2ddbe9cc4d582c92e2add010f9dc9abab768b9f0aade25098e1a",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E006",
+      "label": "Poing",
+      "correction": "Inchangé",
+      "size": [
+        336,
+        246
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "8f3afb10b2bded1c857dacc5d3ac185b57b585b797105a116cdbbff60371ac64",
+      "n01_sha256": "e51ba0d62717fc5cff54aff27a44c5b0fca765e17c75144719efb0c763bd6278",
+      "n02_sha256": "e51ba0d62717fc5cff54aff27a44c5b0fca765e17c75144719efb0c763bd6278",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E007",
+      "label": "Haches croisées",
+      "correction": "Contraste accru des détails des lames et des manches par courbe tonale douce.",
+      "size": [
+        305,
+        220
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 21849,
+      "mean_visible_delta": -0.08,
+      "source_sha256": "6b5807a2d85c1402b3cd1c74d71e57d2bed638f21a419b4ee9d84f300757571b",
+      "n01_sha256": "69f1e0bdb394483c4ffdcd0ee20b481a62ff74d3ba1aa12923bed79ebd10dbba",
+      "n02_sha256": "bc9212896fba27b314fe3ddf72e0356561f2f706db99b416db3f776072c7be2b",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E008",
+      "label": "Bouclier",
+      "correction": "Inchangé",
+      "size": [
+        205,
+        230
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "a7c4a44577a4e464b00edf5216a6d4fee340f37282548dba06fdbded4b4a5f32",
+      "n01_sha256": "bc772b0a86ba61c4a2067d930937ef4b1ce8fa3cc5987b513d7332cf2e625e9d",
+      "n02_sha256": "bc772b0a86ba61c4a2067d930937ef4b1ce8fa3cc5987b513d7332cf2e625e9d",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E009",
+      "label": "Crâne",
+      "correction": "Inchangé",
+      "size": [
+        210,
+        230
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "f5a16ae54ef2ca00db0cb350125fe259d1f5f3a38ffa5acee5deb8877041cadd",
+      "n01_sha256": "51b78331ff39a533df5452fe95efb52ed65ea98a73f11460c58b8cd70a7ebad3",
+      "n02_sha256": "51b78331ff39a533df5452fe95efb52ed65ea98a73f11460c58b8cd70a7ebad3",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E010",
+      "label": "Crâne et ballon",
+      "correction": "Inchangé",
+      "size": [
+        314,
+        225
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "78089e20f7837627e8d31c5b65654d32f882f1f7d7bf67d8884acd3509953e01",
+      "n01_sha256": "17d5e55ffcc079465b58956f664960e395d1f8c62597b326ee84d29314bc4a07",
+      "n02_sha256": "17d5e55ffcc079465b58956f664960e395d1f8c62597b326ee84d29314bc4a07",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E011",
+      "label": "Os croisés",
+      "correction": "Inchangé",
+      "size": [
+        258,
+        214
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "5555aa4578f8f27fa8516d289f113dc61f0cdfd409c3700881b9ec7a327ec347",
+      "n01_sha256": "8e66f30d11e0286bda58f9de62cd3e1aa6f20742a849d538d586e18dd0d712e5",
+      "n02_sha256": "8e66f30d11e0286bda58f9de62cd3e1aa6f20742a849d538d586e18dd0d712e5",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E012",
+      "label": "Mâchoire",
+      "correction": "Séparation des accents rouges et de l’encre sombre, dents préservées.",
+      "size": [
+        267,
+        235
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 24328,
+      "mean_visible_delta": 11.48,
+      "source_sha256": "3900c10e81d6be4b46112345120c38e8d357d71554ba89d4a078cb8c7bc8d302",
+      "n01_sha256": "982b7b1c08717f24bc22f557c01865cff387825451fe28009d47e07bf780d867",
+      "n02_sha256": "3699ecfdc236f933f1b5d22742b89d63753357425ce1d88dfa7a234c918fac03",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E013",
+      "label": "Œil furieux",
+      "correction": "Inchangé",
+      "size": [
+        324,
+        246
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "3fd23f4ca7ed60b0346f26b1e9473c1331f1d223d68d7354b02a2bb691ecc052",
+      "n01_sha256": "e24ced2dc21f843b1f4a57224d7d16993c7152e92718cbeb205831a4d645c7cf",
+      "n02_sha256": "e24ced2dc21f843b1f4a57224d7d16993c7152e92718cbeb205831a4d645c7cf",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E014",
+      "label": "Trace de griffe",
+      "correction": "Éclaircissement des griffures sans lissage.",
+      "size": [
+        308,
+        262
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 20265,
+      "mean_visible_delta": 38.18,
+      "source_sha256": "a1044d44be8e4038558235f25bc91ac9f9950934495a134bc485d456937e602b",
+      "n01_sha256": "9005f5d1f1f166e266fa8211b45790d6246957d5e8a1ffdfa74242e9891cb8cc",
+      "n02_sha256": "da652279414f37e525a8e2917fced7813020c51c46758532227fa8c29970a6e7",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E015",
+      "label": "Impact de choc",
+      "correction": "Inchangé",
+      "size": [
+        329,
+        223
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 0,
+      "mean_visible_delta": 0.0,
+      "source_sha256": "2c3857d25e02b942f909ba556ae04b1e1dceb0018f811ba083788804b7218cd9",
+      "n01_sha256": "045a24655194d66ee1c090248a88b2cb459000505a8fb1c5fad539f189d6aa43",
+      "n02_sha256": "045a24655194d66ee1c090248a88b2cb459000505a8fb1c5fad539f189d6aa43",
+      "role_draft_unchanged": true
+    },
+    {
+      "id": "E016",
+      "label": "Goutte de sang",
+      "correction": "Séparation du bord clair et du cœur gris, en conservant la patine.",
+      "size": [
+        144,
+        232
+      ],
+      "alpha_identical": true,
+      "gray_exact": true,
+      "changed_visible_pixels": 18609,
+      "mean_visible_delta": 15.73,
+      "source_sha256": "74d87cd2382d9898f24d70eea9a7fb387162fb493548ff8e68df855a9bc11849",
+      "n01_sha256": "4cad3b077a17a63671ffbe236610202bad674a35bb99a278063419a498bed68a",
+      "n02_sha256": "dbe9c4bc5445fb78d22053bbe8029d5d6a43582e486ffadc180d61b65973c579",
+      "role_draft_unchanged": true
+    }
+  ],
+  "limitations": "Les masques restent préparatoires, aucun test de recoloration définitive. Les défauts de détourage D02 sont inchangés."
+}
