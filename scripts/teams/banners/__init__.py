@@ -1,0 +1,1 @@
+"""Local BB banner rendering."""
