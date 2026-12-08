@@ -66,5 +66,42 @@ class BannerLabTest(unittest.TestCase):
             with Image.open(io.BytesIO(data)) as im:
                 self.assertEqual((im.mode, im.size), ("RGBA", (1024, 1024)))
 
+    def test_perf01_pixel_equivalence_and_refresh(self):
+        if not call(ROOT, "/api/banners/catalogue")[2]["ready"]:
+            self.skipTest("H04 non installé localement")
+        from scripts.teams.banners.renderer import BannerRenderer
+        from scripts.teams.banners.perf_cache import CachedBannerRenderer
+        reference = BannerRenderer(ROOT)
+        cached = CachedBannerRenderer(ROOT)
+        for args in (
+            ("B01", "M09", "#812d29", "#c6aa75", "E001"),
+            ("B01", "M09", "#802d29", "#c6aa75", "E001"),
+            ("B01", "M09", "#802d29", "#c6aa75", "E049v"),
+            ("B08", "M05", "#343b51", "#383e50", "E058v"),
+            ("B08", "M05", "#343b51", "#383e50", None),
+        ):
+            a = reference.render(*args)
+            b = cached.render(*args)
+            self.assertEqual(a.tobytes(), b.tobytes())
+            self.assertEqual(cached.render(*args).tobytes(), a.tobytes())
+            # The cached image cannot be modified by a caller.
+            b.putpixel((0, 0), (1, 2, 3, 4))
+            self.assertEqual(cached.render(*args).tobytes(), a.tobytes())
+        self.assertGreater(cached._result.cache_info().hits, 0)
+        self.assertLessEqual(cached._shape.cache_info().currsize, 2)
+        cached.clear()
+        self.assertEqual(cached._result.cache_info().currsize, 0)
+        p = {"shape": "B01", "motif": "M09", "primary": "#812d29", "secondary": "#c6aa75", "emblem": "E001"}
+        first = call(ROOT, "/api/banners/render", p)
+        self.assertEqual(first[0], 200)
+        hits = lab.render_png.cache_info().hits
+        self.assertEqual(first, call(ROOT, "/api/banners/render", p))
+        self.assertEqual(lab.render_png.cache_info().hits, hits + 1)
+        self.assertEqual(call(ROOT, "/api/banners/emblem", {"id": "E001"})[0], 200)
+        self.assertEqual(call(ROOT, "/api/banners/catalogue")[2]["ready"], True)
+        self.assertEqual(lab.render_png.cache_info().currsize, 0)
+        self.assertEqual(lab.thumbnail.cache_info().currsize, 0)
+        self.assertEqual(lab.session_renderer.cache_info().currsize, 0)
+
 if __name__ == "__main__":
     unittest.main()
