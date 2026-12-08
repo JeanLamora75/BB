@@ -1,0 +1,34 @@
+{
+  "id": "E069",
+  "label": "Panneau de danger",
+  "plate": 5,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e069",
+  "neutral_sha256": "d126fb7ac94bf6cf1c148353983237c072c30f47e8a902326d1055a9f58dd2d1",
+  "mask_sha256": {
+    "primary": "5a56b4ed3b71aa09b2ae7e31a8e6234557ecf507f74550e3b930acb4331da7a0",
+    "secondary": "ba92df41294aab94fc3b978a095f939cb54756d5ea219e3a7f590b5f676626cf",
+    "protected": "ee474c06f77952603ab710dfcaf756ec09c09f1f11d2a57667dcc2199bf83dcd"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02; détails foncés recolorables",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.4958,
+    "secondary": 0.3977,
+    "protected": 0.1066
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true,
+  "assembly": {
+    "shape": "b02",
+    "motif": "m03",
+    "changed_pixels": 48444,
+    "alpha_exact": true,
+    "nontextile_exact": true
+  }
+}

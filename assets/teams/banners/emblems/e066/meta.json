@@ -1,0 +1,27 @@
+{
+  "id": "E066",
+  "label": "Poing américain",
+  "plate": 5,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e066",
+  "neutral_sha256": "c7fd0e4b3995731cb3ec3f7ecf5c65c8860f36316bf4e866be2fa9de98e1445a",
+  "mask_sha256": {
+    "primary": "1c7bd9ca9e5d62ee7d343fa7d1efcf45b3f2e27bd74c184d251d5dbe313b039a",
+    "secondary": "9b4eb03db2cadb90ceb27224dafa793508147a5ac5b654882ffce4eaffca14f9",
+    "protected": "539473c236ac2d428e395c0bfd27da785f931602890440e54e58e228ba2f1702"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.9941,
+    "secondary": 0.0012,
+    "protected": 0.0047
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

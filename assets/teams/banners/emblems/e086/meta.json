@@ -1,0 +1,27 @@
+{
+  "id": "E086",
+  "label": "Scorpion",
+  "plate": 6,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e086",
+  "neutral_sha256": "f9e6bced692f3fbb62efdb7d27f77f28321df5d21b0fc1c371e3f56829336d7f",
+  "mask_sha256": {
+    "primary": "4f904dcba977394da9d975d0c99d86b6ebe340f21d9e8b1d7f656dc4b88bcb62",
+    "secondary": "29077f1a3e00790e2720fa4fcd6ad0252fb87702cb9f0a35a849d394f3e37dc9",
+    "protected": "db5e66586c23be178791e6c50079cfdf81a324b6faf3784b1ea350bff3ecb65f"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.8345,
+    "secondary": 0.0074,
+    "protected": 0.1582
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}
