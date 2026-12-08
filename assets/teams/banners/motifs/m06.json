@@ -1,0 +1,15 @@
+{
+  "id": "M06",
+  "label": "Chevron",
+  "kind": "chevron",
+  "revision": 2,
+  "parameters": {
+    "height": 0.28,
+    "thickness": 0.19,
+    "top": 0.22
+  },
+  "status": "candidate",
+  "coordinate_space": "normalized_textile",
+  "color_b": "secondary",
+  "render_pass": "C02"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "M10",
+  "label": "Un tiers / deux tiers",
+  "kind": "thirds",
+  "revision": 2,
+  "parameters": {
+    "split": 0.3333333333333333
+  },
+  "status": "candidate",
+  "coordinate_space": "normalized_textile",
+  "color_b": "secondary",
+  "render_pass": "C02"
+}

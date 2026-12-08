@@ -1,0 +1,14 @@
+{
+  "id": "M09",
+  "label": "À damier",
+  "kind": "checkerboard",
+  "revision": 2,
+  "parameters": {
+    "columns": 4,
+    "rows": 6
+  },
+  "status": "candidate",
+  "coordinate_space": "normalized_textile",
+  "color_b": "secondary",
+  "render_pass": "C02"
+}
