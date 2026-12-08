@@ -1,0 +1,42 @@
+{
+  "DC": {
+    "geometrie": null,
+    "numero_carte": null,
+    "statut": "validé sans géométrie"
+  },
+  "couverture_valide": true,
+  "source_commit": "f656b5b3b8b1220fa26a265401fad28d0f9bc78d",
+  "source_git_blobs": {
+    "W05-controle.svg": "47c857a83891b00fd4f01289916c867de965cc64",
+    "W05-maitre.svg": "bfbb99474943bd144cf90d0a69814dfd9a62683f",
+    "catalogue-55-entites.json": "302f5573a95c01e447c11de967f91fbf8f31c35c",
+    "surfaces-222.csv": "9e154bd073fb2d8aa5d178611ff360ddeb6045d2"
+  },
+  "statut": "CANDIDAT_W06_VALIDATION_HUMAINE",
+  "surface_count": 222,
+  "surfaces": {
+    "ancres_dans_surface": true,
+    "chevauchements_etiquettes": 0,
+    "croisements_guides": 0,
+    "externes": 147,
+    "geometrie_source_inchangee": true,
+    "guides_traversant_autre_etiquette": 0,
+    "internes": 75,
+    "numeros": 222
+  },
+  "territoire_count": 54,
+  "territoires": {
+    "ancres_dans_surface": true,
+    "chevauchements_etiquettes": 0,
+    "croisements_guides": 0,
+    "externes": 11,
+    "geometrie_source_inchangee": true,
+    "guides_traversant_autre_etiquette": 0,
+    "internes": 43,
+    "numeros": 54
+  },
+  "versions": {
+    "cairosvg": "2.8.2",
+    "shapely": "2.1.2"
+  }
+}

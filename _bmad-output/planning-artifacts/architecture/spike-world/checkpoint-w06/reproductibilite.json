@@ -1,0 +1,38 @@
+{
+  "total": 8,
+  "identiques": 8,
+  "fichiers": {
+    "W06-surfaces.png": {
+      "sha256": "67c5771766ec92cec9d26d1e4348885bd8e4c786f6178e1957bfc9bc03aa3149",
+      "identique": true
+    },
+    "W06-surfaces.svg": {
+      "sha256": "571fbe508d59f750f08f92e9305d0589f0afa3a44c888f0ae42068a199cd4070",
+      "identique": true
+    },
+    "W06-territoires.png": {
+      "sha256": "d27343eeb86058e215825e30544bf2cbbfc2bf8a69d18ef8d881dcb91adb1e55",
+      "identique": true
+    },
+    "W06-territoires.svg": {
+      "sha256": "4f20b290c3e3ebb450533b35ed7c253afed1734563474d20e5616e1f36a6e7fd",
+      "identique": true
+    },
+    "audit.json": {
+      "sha256": "9afcea18f2d49d3a02d02f1925ba44af531d2330d23ec9f65f1a7b49cdfa24b0",
+      "identique": true
+    },
+    "correspondance-222-surfaces.csv": {
+      "sha256": "5c375299bc99e8b7c11b371f6957245586c83dcba990f4246783b99dfc5b3559",
+      "identique": true
+    },
+    "correspondance-54-territoires.csv": {
+      "sha256": "6da942888c18c1a139f6698425b98979c1245a3a14aad2575d6880dc15e92bab",
+      "identique": true
+    },
+    "verification-export.json": {
+      "sha256": "10c517a157f5a001545262c284621b74cd8c74ba6aed6bcf02cf9847a385cab8",
+      "identique": true
+    }
+  }
+}

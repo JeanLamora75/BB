@@ -1,0 +1,28 @@
+{
+  "territoires": {
+    "numeros": 54,
+    "externes": 11,
+    "chevauchements": 0,
+    "croisements": 0,
+    "traverses": 0,
+    "ancres_valides": true,
+    "svg_source_identique_hors_calque_numeros": true,
+    "png_dimensions": [
+      4344,
+      3258
+    ]
+  },
+  "surfaces": {
+    "numeros": 222,
+    "externes": 147,
+    "chevauchements": 0,
+    "croisements": 0,
+    "traverses": 0,
+    "ancres_valides": true,
+    "svg_source_identique_hors_calque_numeros": true,
+    "png_dimensions": [
+      4344,
+      3258
+    ]
+  }
+}
