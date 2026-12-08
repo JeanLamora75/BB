@@ -1,0 +1,27 @@
+{
+  "id": "E071",
+  "label": "Bidon d’essence",
+  "plate": 5,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e071",
+  "neutral_sha256": "4fdc7971f0f8e00aca9bf7910ebcf861fa5ced7a1a18c7812fce918008ac87a1",
+  "mask_sha256": {
+    "primary": "240d1741cfceeb9cd4c523850b517c7c6832a1ccbc639ec80b928c1e06ce7cbb",
+    "secondary": "ebfad8228b62b4c867860207a71edec559938cf315af52f43f21c176c9ba862c",
+    "protected": "0599a38eeceac83b53b701dda9a715d82ccf7789da83e9c6b088f334fcb4968e"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02; séparation des pigments chauds",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.0997,
+    "secondary": 0.7874,
+    "protected": 0.1128
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

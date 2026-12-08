@@ -1,0 +1,34 @@
+{
+  "id": "E011",
+  "label": "Os croisés",
+  "plate": 1,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e011",
+  "neutral_sha256": "8e66f30d11e0286bda58f9de62cd3e1aa6f20742a849d538d586e18dd0d712e5",
+  "mask_sha256": {
+    "primary": "9a2c9bff7b201d0683c716e2beb92d36d7524c079fceeb06e10d7f20dcbfab9c",
+    "secondary": "6321312fe61c0c03f05a7736a084e8febfc09f8975d54035003436e4cc61401d",
+    "protected": "bcd68d81ad7112b3a0bf5fcec12f85167fb1c1342e54fc1778e458799c3f4f7f"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.77,
+    "secondary": 0.216,
+    "protected": 0.0139
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true,
+  "assembly": {
+    "shape": "b02",
+    "motif": "m03",
+    "changed_pixels": 44804,
+    "alpha_exact": true,
+    "nontextile_exact": true
+  }
+}

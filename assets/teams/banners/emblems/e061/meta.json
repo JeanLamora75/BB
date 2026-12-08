@@ -1,0 +1,27 @@
+{
+  "id": "E061",
+  "label": "Hachoir de boucher",
+  "plate": 5,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e061",
+  "neutral_sha256": "67ee453784da52573e5efe01ecbdeedbc5945d10fe6817ce5d1a0fa2655ba3f6",
+  "mask_sha256": {
+    "primary": "f4b5e1d906b010d9a3384f3da6badf36a9698dc700d15c09cc85cf7cbe28fee4",
+    "secondary": "366216cd2fe006b7906748d0569e5ccc92b63fa1f2c3ee0c43c425187aea40c7",
+    "protected": "36fc270521e61e02fe078eed53fabab21472d8dc70002d26e7b17487384315a3"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.6965,
+    "secondary": 0.1463,
+    "protected": 0.1573
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

@@ -1,0 +1,34 @@
+{
+  "id": "E041",
+  "label": "Sanglier",
+  "plate": 3,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e041",
+  "neutral_sha256": "e4e421fffbfd51ff7d39780262232429752cdcc1675ddb720a150397e9979160",
+  "mask_sha256": {
+    "primary": "cabe136411290ef3e2cdda9181a5ef09073bebca9823c557471f11bf195c0c2f",
+    "secondary": "7892021ad98f31c77c95c3b2699d3c54fe2e24b9de59c22f17cdd85583208e9b",
+    "protected": "f381d6ea9eeee2d72aaa2ebddca0cf3ab4f48e6fc163c1dee37a22a9c84585ca"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.4378,
+    "secondary": 0.1112,
+    "protected": 0.451
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true,
+  "assembly": {
+    "shape": "b02",
+    "motif": "m03",
+    "changed_pixels": 50879,
+    "alpha_exact": true,
+    "nontextile_exact": true
+  }
+}

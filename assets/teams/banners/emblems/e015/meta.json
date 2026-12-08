@@ -1,0 +1,34 @@
+{
+  "id": "E015",
+  "label": "Impact de choc",
+  "plate": 1,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e015",
+  "neutral_sha256": "045a24655194d66ee1c090248a88b2cb459000505a8fb1c5fad539f189d6aa43",
+  "mask_sha256": {
+    "primary": "6b69912e34dac5838911dfe364658ab16ffaa427adec3bb808cc09bd7fcd2a76",
+    "secondary": "d395630b9e066f3e26083ff55f1400c4e8a13068c1d32d2eb1c5b27c42b5470a",
+    "protected": "ace286ea7feb04ab6b92aef3be74e9073bed3971dfb699bba5ccb5b0b64ea79f"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.6476,
+    "secondary": 0.345,
+    "protected": 0.0075
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true,
+  "assembly": {
+    "shape": "b04",
+    "motif": "m09",
+    "changed_pixels": 46792,
+    "alpha_exact": true,
+    "nontextile_exact": true
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "id": "E017",
+  "label": "Couronne",
+  "plate": 2,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e017",
+  "neutral_sha256": "7f9d269fffa106369483b9366980486573c120d93a98dda786102fea6a2d2527",
+  "mask_sha256": {
+    "primary": "400ba65e07044df73a47898ec617ced69d6b4dc192b5fc4e236786e4091602cc",
+    "secondary": "559ff22c53c37623df1062bee48efcf253ab8b3c6f0cbe1b15a65f41ad923e97",
+    "protected": "54c2a923f5a32159f0f331cf8ae9cf86b6506d557cb547565968a9eed28548e5"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.7716,
+    "secondary": 0.2284,
+    "protected": 0.0
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true,
+  "assembly": {
+    "shape": "b01",
+    "motif": "m01",
+    "changed_pixels": 28100,
+    "alpha_exact": true,
+    "nontextile_exact": true
+  }
+}
