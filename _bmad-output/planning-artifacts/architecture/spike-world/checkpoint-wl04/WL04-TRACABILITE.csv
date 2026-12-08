@@ -1,0 +1,143 @@
+﻿critere;exigence;controles;statut
+AC01;Gabarit maître inchangé;Q01;NON_EXECUTE
+AC02;Ensemble des géométries certifiées correctement exploité;Q02;NON_EXECUTE
+AC03;Référentiel final des 55 entités préservé (54 avec géométrie et DC sans géométrie);Q02;NON_EXECUTE
+AC04;222 surfaces conformes à la source;Q02;NON_EXECUTE
+AC05;Aucun rattachement géographique modifié;Q02,Q03,Q05;NON_EXECUTE
+AC06;Monde entièrement visible au démarrage;Q06;NON_EXECUTE
+AC07;Distinction immédiate entre cartes accessibles et verrouillées;Q07;NON_EXECUTE
+AC08;Destination atteinte en deux sélections depuis le monde, hors zoom/déplacement;Q08,Q23;NON_EXECUTE
+AC09;Aucun écran intermédiaire pays/État;Q09;NON_EXECUTE
+AC10;Consultation des équipes d’une destination;Q11;NON_EXECUTE
+AC11;Déclenchement simulé du match;Q11;NON_EXECUTE
+AC12;Retour sans perte du contexte cartographique;Q10;NON_EXECUTE
+AC13;Exploitation d’environ 1000 destinations au palier final;Q26;NON_EXECUTE
+AC14;Identifiants uniques;Q05;NON_EXECUTE
+AC15;Rattachement géographique cohérent;Q05;NON_EXECUTE
+AC16;Inspiration majoritairement américaine;Q04,Q26;NON_EXECUTE
+AC17;Position approximativement fidèle, adaptée à la géographie fracturée;Q04,Q26;NON_EXECUTE
+AC18;Répartition territoriale équilibrée et justifiée;Q26;NON_EXECUTE
+AC19;Toute destination déverrouillée sélectionnable;Q23;NON_EXECUTE
+AC20;Identité médiévale portulan;Q14;NON_EXECUTE
+AC21;Cohérence visuelle monde/régions;Q14;NON_EXECUTE
+AC22;Frontières, noms et destinations lisibles;Q14,Q24;NON_EXECUTE
+AC23;Types de destinations distinguables;Q14,Q24;NON_EXECUTE
+AC24;États d’accessibilité distinguables;Q07,Q23;NON_EXECUTE
+AC25;Habillage indépendant de la géométrie maître;Q01,Q13,Q15;NON_EXECUTE
+AC26;Chargement initial à froid ≤3 s;Q27;NON_EXECUTE
+AC27;Transition régionale ≤500 ms (précisée par D66 : en cache);Q28;NON_EXECUTE
+AC28;Transition vers équipes ≤300 ms;Q28;NON_EXECUTE
+AC29;Fluidité cible 60 FPS;Q29;NON_EXECUTE
+AC30;Fluidité minimale acceptable 30 FPS;Q29;NON_EXECUTE
+AC31;Largeur minimale testée 360 px CSS;Q21;NON_EXECUTE
+AC32;Zone tactile ≥44×44 px CSS;Q20,Q23;NON_EXECUTE
+AC33;Zéro erreur bloquante durant les parcours;Q35,Q36;NON_EXECUTE
+AC-GFX01;Aucun changement du gabarit maître W05;Q01;NON_EXECUTE
+AC-GFX02;Conservation des ressources originales WL03;Q12;NON_EXECUTE
+AC-GFX03;Traçabilité des révisions R1;Q12;NON_EXECUTE
+AC-GFX04;Fidélité visuelle à C05-V2;Q14;NON_EXECUTE
+AC-GFX05;Alignement des ressources avec le référentiel maître;Q15;NON_EXECUTE
+AC-GFX06;Absence de déplacement des destinations WL02;Q04;NON_EXECUTE
+AC-GFX07;Identification unique des ressources;Q05,Q16;NON_EXECUTE
+AC-GFX08;Manifeste complet et cohérent;Q16;NON_EXECUTE
+AC-GFX09;Génération reproductible des ressources runtime;Q13;NON_EXECUTE
+AC-GFX10;Sélection d’un profil graphique compatible;Q16,Q30;NON_EXECUTE
+AC-GFX11;Absence de chargement systématique des 13 cartes;Q32;NON_EXECUTE
+AC-GFX12;Gestion explicite des ressources manquantes;Q35;NON_EXECUTE
+AC-GFX13;Indépendance des fonds et des états d’accessibilité;Q07,Q13;NON_EXECUTE
+AC-GFX14;Aucun marqueur de destination sur la carte mondiale;Q06;NON_EXECUTE
+AC-GFX15;Respect des budgets graphiques retenus après expérimentation;Q30;NON_EXECUTE
+AC-COORD01;Conservation du référentiel maître 1448×1086;Q01,Q17;NON_EXECUTE
+AC-COORD02;Conservation des 50 positions WL02;Q04;NON_EXECUTE
+AC-COORD03;Conservation des 12 regroupements régionaux;Q03;NON_EXECUTE
+AC-COORD04;Transformation maître-écran déterministe;Q17;NON_EXECUTE
+AC-COORD05;Transformation inverse fonctionnelle;Q17;NON_EXECUTE
+AC-COORD06;Absence de déformation des proportions;Q17,Q18;NON_EXECUTE
+AC-COORD07;Alignement des fonds artistiques et du SVG;Q15;NON_EXECUTE
+AC-COORD08;Cadrage initial complet du monde;Q06,Q18;NON_EXECUTE
+AC-COORD09;Cadrage de toutes les surfaces d’une région;Q18;NON_EXECUTE
+AC-COORD10;Conservation de l’ancrage pendant le zoom, hors contraintes de bord;Q18;NON_EXECUTE
+AC-COORD11;Conservation du contexte après redimensionnement;Q10,Q21;NON_EXECUTE
+AC-COORD12;Indépendance vis-à-vis du DPR;Q21;NON_EXECUTE
+AC-COORD13;Absence de dérive numérique significative;Q17;NON_EXECUTE
+AC-COORD14;Refus explicite des transformations invalides ou non inversibles;Q17,Q35;NON_EXECUTE
+AC-INT01;Les 12 régions sont identifiables et sélectionnables selon leur disponibilité;Q07;NON_EXECUTE
+AC-INT02;Toutes les surfaces d’une région renvoient vers le même identifiant régional;Q03,Q07;NON_EXECUTE
+AC-INT03;Les régions verrouillées restent visibles;Q07;NON_EXECUTE
+AC-INT04;Une région verrouillée ne déclenche pas de navigation;Q07;NON_EXECUTE
+AC-INT05;Aucun marqueur de destination sur la carte mondiale;Q06;NON_EXECUTE
+AC-INT06;Une destination accessible ouvre directement ses équipes;Q08,Q11;NON_EXECUTE
+AC-INT07;Aucun écran intermédiaire de sélection d’État;Q09;NON_EXECUTE
+AC-INT08;Zone tactile minimale de 44×44 px CSS ou solution de sélection équivalente pour les cibles trop proches;Q20,Q23;NON_EXECUTE
+AC-INT09;Aucun déclenchement de sélection pendant un déplacement;Q19;NON_EXECUTE
+AC-INT10;Aucun déclenchement involontaire de sélection après un pincement;Q19;NON_EXECUTE
+AC-INT11;Zoom ancré sur le curseur ou le centre du geste, hors contraintes de bord;Q18;NON_EXECUTE
+AC-INT12;Conservation des proportions de la carte;Q17,Q18;NON_EXECUTE
+AC-INT13;Respect des limites de déplacement;Q18;NON_EXECUTE
+AC-INT14;Recentrage reproductible;Q18;NON_EXECUTE
+AC-INT15;Retour avec conservation du contexte cartographique;Q10;NON_EXECUTE
+AC-INT16;Conservation des coordonnées et rattachements WL02;Q04,Q05;NON_EXECUTE
+AC-INT17;Navigation accessible au clavier et par liste complémentaire;Q20;NON_EXECUTE
+AC-INT18;Aucun conflit d’interaction entre panneaux et carte;Q19,Q21;NON_EXECUTE
+AC-INT19;Séparation des interactions joueur et laboratoire;Q09,Q11,Q19;NON_EXECUTE
+AC-INT20;Aucune modification du SVG maître par les interactions;Q01;NON_EXECUTE
+AC-DEN01;Conservation des 50 destinations WL02;Q04;NON_EXECUTE
+AC-DEN02;Aucune modification des coordonnées maître;Q04;NON_EXECUTE
+AC-DEN03;Aucun regroupement entre régions différentes;Q22;NON_EXECUTE
+AC-DEN04;Aucune destination comptabilisée deux fois;Q22;NON_EXECUTE
+AC-DEN05;Nombre exact de membres par regroupement;Q22;NON_EXECUTE
+AC-DEN06;Détection des collisions dans l’espace écran;Q22,Q23;NON_EXECUTE
+AC-DEN07;Regroupements déterministes à état initial identique;Q22;NON_EXECUTE
+AC-DEN08;Stabilité autour des seuils de regroupement;Q24;NON_EXECUTE
+AC-DEN09;Séparation des groupes lorsque le zoom le permet;Q23;NON_EXECUTE
+AC-DEN10;Liste accessible lorsque le zoom ne suffit pas;Q20,Q23;NON_EXECUTE
+AC-DEN11;Sélection possible de Jamestown et Fort Adams;Q25;NON_EXECUTE
+AC-DEN12;Affichage progressif des libellés;Q24;NON_EXECUTE
+AC-DEN13;Aucun masquage définitif d’une destination;Q23,Q24;NON_EXECUTE
+AC-DEN14;Conservation des états d’accessibilité;Q07,Q22,Q23;NON_EXECUTE
+AC-DEN15;Distinction entre groupes accessibles, mixtes et verrouillés;Q23,Q24;NON_EXECUTE
+AC-DEN16;Navigation possible dans les régions sans destination;Q11,Q26;NON_EXECUTE
+AC-DEN17;Conservation du contexte après résolution d’un groupe;Q10,Q23;NON_EXECUTE
+AC-DEN18;Zones interactives résiduelles sans ambiguïté;Q22,Q23;NON_EXECUTE
+AC-DEN19;Compatibilité avec les quatre paliers de simulation;Q26;NON_EXECUTE
+AC-DEN20;Aucune dépendance à une modification de la géographie;Q01,Q04;NON_EXECUTE
+AC-PERF01;Moteur commun PC et mobile;Q21,Q36;NON_EXECUTE
+AC-PERF02;Trois profils graphiques exploitables;Q30;NON_EXECUTE
+AC-PERF03;Aucun agrandissement matriciel inutile;Q13,Q30;NON_EXECUTE
+AC-PERF04;Respect des invariants géographiques pour tous les profils;Q01,Q04,Q15,Q30;NON_EXECUTE
+AC-PERF05;Chargement initial à froid conforme à AC26;Q27;NON_EXECUTE
+AC-PERF06;Transition régionale en cache conforme à AC27;Q28;NON_EXECUTE
+AC-PERF07;Retour visuel rapide lors d’un chargement à froid;Q28;NON_EXECUTE
+AC-PERF08;Consultation des équipes conforme à AC28;Q28;NON_EXECUTE
+AC-PERF09;Fluidité cible de 60 FPS;Q29;NON_EXECUTE
+AC-PERF10;Fluidité minimale acceptable de 30 FPS;Q29;NON_EXECUTE
+AC-PERF11;Fonctionnement à partir de 360 px CSS;Q21;NON_EXECUTE
+AC-PERF12;Conservation des zones tactiles de 44×44 px ou de leur alternative de sélection;Q20,Q23;NON_EXECUTE
+AC-PERF13;Deux fonds cartographiques actifs maximum pendant une transition;Q30,Q31;NON_EXECUTE
+AC-PERF14;Respect des budgets graphiques expérimentaux retenus;Q30;NON_EXECUTE
+AC-PERF15;Absence d’accumulation injustifiée des ressources;Q31;NON_EXECUTE
+AC-PERF16;Qualification des quatre paliers de destinations;Q26,Q29;NON_EXECUTE
+AC-PERF17;Dégradation graphique sans perte fonctionnelle;Q08,Q20,Q30;NON_EXECUTE
+AC-PERF18;Essais sur appareils physiques Android et iOS;Q21,Q29;NON_EXECUTE
+AC-PERF19;Diagnostics reproductibles et exportables;Q27,Q28,Q29,Q30,Q31,Q32,Q33,Q34,Q35;NON_EXECUTE
+AC-PERF20;Zéro erreur bloquante durant les parcours qualifiés;Q35,Q36;NON_EXECUTE
+AC-CACHE01;Aucun chargement intégral obligatoire de l’atlas;Q32;NON_EXECUTE
+AC-CACHE02;Carte mondiale utilisable indépendamment des cartes régionales;Q06,Q32;NON_EXECUTE
+AC-CACHE03;Chargement régional à la demande;Q32;NON_EXECUTE
+AC-CACHE04;Préchargement facultatif et limité;Q32;NON_EXECUTE
+AC-CACHE05;Priorité aux demandes explicites du joueur;Q32,Q34;NON_EXECUTE
+AC-CACHE06;Aucun préchargement automatique des régions verrouillées;Q32;NON_EXECUTE
+AC-CACHE07;Déduplication des demandes identiques;Q34;NON_EXECUTE
+AC-CACHE08;Annulation ou neutralisation des demandes obsolètes;Q34;NON_EXECUTE
+AC-CACHE09;Cache persistant des ressources compressées;Q33;NON_EXECUTE
+AC-CACHE10;Séparation du cache et de la mémoire graphique;Q30,Q33;NON_EXECUTE
+AC-CACHE11;Respect des budgets de stockage retenus;Q33;NON_EXECUTE
+AC-CACHE12;Nettoyage ciblé des ressources inutilisées;Q33;NON_EXECUTE
+AC-CACHE13;Conservation d’un ensemble de versions compatible;Q16,Q34;NON_EXECUTE
+AC-CACHE14;Détection des ressources invalides ou incompatibles;Q16,Q34,Q35;NON_EXECUTE
+AC-CACHE15;Fonctionnement hors ligne lorsque les dépendances sont disponibles;Q35;NON_EXECUTE
+AC-CACHE16;Gestion explicite des ressources absentes;Q35;NON_EXECUTE
+AC-CACHE17;Respect des objectifs de transition validés en D66;Q28;NON_EXECUTE
+AC-CACHE18;Indépendance entre accessibilité fonctionnelle et cache;Q07,Q35;NON_EXECUTE
+AC-CACHE19;Diagnostics de chargement reproductibles;Q32,Q33,Q34,Q35;NON_EXECUTE
+AC-CACHE20;Aucune régression du Simulation Lab existant;Q36;NON_EXECUTE
