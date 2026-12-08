@@ -1,0 +1,27 @@
+{
+  "id": "E040",
+  "label": "Serpent",
+  "plate": 3,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e040",
+  "neutral_sha256": "728f689de9a3683b26d0c9cd6bd33ed7d38cc4b489ddd315eed71a7b098a3fc5",
+  "mask_sha256": {
+    "primary": "47d0eee5ad26ad838cca0e7538f0cd8e561d70729d30ac89922f72056358e4ac",
+    "secondary": "399d0b368a44776c012ea6c8237aea69e8b9e9808852f2b3d3e2ea04008cea0a",
+    "protected": "42e90acbc1f4e970bbc03d1e4c65c844ac77580e42c469683363295e9c584701"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.6822,
+    "secondary": 0.0027,
+    "protected": 0.3151
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

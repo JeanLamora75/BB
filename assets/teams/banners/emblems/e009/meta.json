@@ -1,0 +1,34 @@
+{
+  "id": "E009",
+  "label": "Crâne",
+  "plate": 1,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e009",
+  "neutral_sha256": "51b78331ff39a533df5452fe95efb52ed65ea98a73f11460c58b8cd70a7ebad3",
+  "mask_sha256": {
+    "primary": "fa6e55544ec9da822c977262aa559b90d4829b575b8d1894ef2f5edc539ab365",
+    "secondary": "d4d7f9169024b6efae05b874124644ce219d234d5cb9d66da21dd6d55952fc4b",
+    "protected": "76ace660c779673b2240c3d5bc5c302097c21708b77a267ffe1133d78ab8e312"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.5416,
+    "secondary": 0.1105,
+    "protected": 0.3479
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true,
+  "assembly": {
+    "shape": "b04",
+    "motif": "m09",
+    "changed_pixels": 63120,
+    "alpha_exact": true,
+    "nontextile_exact": true
+  }
+}

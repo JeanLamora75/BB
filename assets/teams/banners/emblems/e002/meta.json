@@ -1,0 +1,34 @@
+{
+  "id": "E002",
+  "label": "Ballon ailé",
+  "plate": 1,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e002",
+  "neutral_sha256": "38b8a06ba5166f59690f71116d9da00225dee1581ca6c71740b87d6739090bdd",
+  "mask_sha256": {
+    "primary": "58d5cba12a24ae5aa0c8fd3ed5539f66ef0256c77a2d4b88b81108f695606100",
+    "secondary": "ec7dca4d3c09a35a2d3c75e80f8a2c4ae33bf17fa24c3920ba64cd37d10bde31",
+    "protected": "4033d4996c50e2f83334d1305ecd8dfb27930dcc90671ea179891051e6d40dd1"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02; composants détachés en accent",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.3349,
+    "secondary": 0.5253,
+    "protected": 0.1398
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true,
+  "assembly": {
+    "shape": "b02",
+    "motif": "m03",
+    "changed_pixels": 30855,
+    "alpha_exact": true,
+    "nontextile_exact": true
+  }
+}
