@@ -1,0 +1,27 @@
+{
+  "id": "E085",
+  "label": "Serre d’aigle",
+  "plate": 6,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e085",
+  "neutral_sha256": "025b48852a81d79c057d32c4553a0e13f190a2f21b2b5934e5107c672b6b924d",
+  "mask_sha256": {
+    "primary": "81fa1afb99b6442d8869467c759f56c8aed75715a2ccdd8519e188de789296a9",
+    "secondary": "5f4bf38ae8c272c9ca42b9c60ac9d1d8c718ed748d023efab05499a8164a2abc",
+    "protected": "0cbe6e6fdc4d5336b93793f0364f152c2abada353d1752b7b59dccd71f796a13"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02; séparation des pigments chauds",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.1258,
+    "secondary": 0.6807,
+    "protected": 0.1935
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

@@ -1,0 +1,27 @@
+{
+  "id": "E058V",
+  "label": "Symbole oriental",
+  "plate": 6,
+  "variant_of": "E058",
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "_bmad-output/test-artifacts/teams/banners/variants/p06/e058",
+  "neutral_sha256": "409010025466c70452c3e9b122467d5b6418bb8adcce19fa94d58a1b6bd7f7b9",
+  "mask_sha256": {
+    "primary": "b4f82cca797916e3b6e812994c24e827c41e775b98bf251e8fc92a18c8392e24",
+    "secondary": "dd23f7da441cc6c13086aeb4dccda9848aed63dae1d966074bc063796975741b",
+    "protected": "dd23f7da441cc6c13086aeb4dccda9848aed63dae1d966074bc063796975741b"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02; pigment principal sombre recolorable; motif monochrome conservé",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 1.0,
+    "secondary": 0.0,
+    "protected": 0.0
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true
+}

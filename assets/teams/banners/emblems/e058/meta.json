@@ -1,0 +1,34 @@
+{
+  "id": "E058",
+  "label": "Rond oriental",
+  "plate": 4,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e058",
+  "neutral_sha256": "28290b82fc151633c500ebea1f8b8c7b27085d40039df8cf6945208ccd204bdb",
+  "mask_sha256": {
+    "primary": "0014a5cb77598eb38b818ab165ed11ef83b07ba5da30e136e19daa2fa8e4d8d9",
+    "secondary": "5eaab07227c2ccf843df610fdf2d94c65efa5979be5a137d0059e8511bfcbe0d",
+    "protected": "f4c39aa33923b97028176b8dc500565a9b8af632764af424fbeb64f955af75e8"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.984,
+    "secondary": 0.0123,
+    "protected": 0.0037
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true,
+  "assembly": {
+    "shape": "b04",
+    "motif": "m09",
+    "changed_pixels": 45748,
+    "alpha_exact": true,
+    "nontextile_exact": true
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "id": "E059",
+  "label": "Cochon rôti",
+  "plate": 5,
+  "variant_of": null,
+  "stage": "R03-COLLECTION",
+  "status": "candidate",
+  "path": "assets/teams/banners/emblems/e059",
+  "neutral_sha256": "fa4904d3ced14a787243092d921a318bf376e8e11bdfca1540e7e77de168b3c9",
+  "mask_sha256": {
+    "primary": "a9b9fb4f358c216049e213acc197e0044a95db0f22d9fdc6edf60a0539d3bf83",
+    "secondary": "d727b72b4021a0c79fb7e5a7c4255159da7cd62d4011116217ec06114fb8c096",
+    "protected": "30cf14f9f0ac159a27313fe8bd31f801261eb04e5653cbc692f4aafea9beb4cb"
+  },
+  "rule": "Pigments D02 et masque préparatoire N02; séparation des pigments chauds",
+  "mask_semantics": "Relative role weights, sum=255 on alpha>0, 0 outside. Multiply by source alpha once.",
+  "coverage": {
+    "primary": 0.2001,
+    "secondary": 0.7621,
+    "protected": 0.0378
+  },
+  "alpha_exact": true,
+  "gray_exact": true,
+  "partition_exact": true,
+  "pilot_preserved": false,
+  "preview_alpha_exact": true,
+  "assembly": {
+    "shape": "b01",
+    "motif": "m01",
+    "changed_pixels": 50520,
+    "alpha_exact": true,
+    "nontextile_exact": true
+  }
+}
