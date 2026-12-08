@@ -1,0 +1,77 @@
+{
+  "DC_sans_geometrie": true,
+  "aire_chevauchement_px2": 0.0,
+  "aire_faces_sans_ancre_px2": 24.654966456732556,
+  "aire_raster_historique_px2": 496881.5,
+  "aire_reference_vectorielle_px2": 509553.0,
+  "aire_union_px2": 509553.0000000003,
+  "calque_visible_source_preserve": true,
+  "coverage_is_valid": true,
+  "difference_symetrique_px2": 6.158576771518815e-12,
+  "entites": 55,
+  "entites_avec_geometrie": 54,
+  "faces_brutes": 261,
+  "faces_sans_ancre_rattachees": 39,
+  "frontieres_source": 92,
+  "lecture_svg_recontrolee": true,
+  "limites": "Les 39 micro-faces sont rattachées selon le bord commun maximal, décision topologique candidate. Les traits non séparateurs sont conservés visuellement. Aucun test navigateur ou moteur runtime.",
+  "micro_surfaces": {
+    "S148": {
+      "aire_raster_px2": 126.75,
+      "aire_vectorielle_px2": 117.5,
+      "bounds": [
+        860.0,
+        285.0,
+        871.0,
+        306.0
+      ],
+      "territoire": "WI",
+      "validite": true
+    },
+    "S182": {
+      "aire_raster_px2": 67.0,
+      "aire_vectorielle_px2": 70.99999999999997,
+      "bounds": [
+        875.0,
+        301.0,
+        887.0,
+        311.0
+      ],
+      "territoire": "IN",
+      "validite": true
+    },
+    "S218": {
+      "aire_raster_px2": 2.25,
+      "aire_vectorielle_px2": 5.846153846153811,
+      "bounds": [
+        1018.0,
+        293.0769230769231,
+        1022.0,
+        296.0
+      ],
+      "territoire": "NY",
+      "validite": true
+    }
+  },
+  "paires_chevauchantes": 0,
+  "polygones_valides": 222,
+  "raccord_longueur_totale_px": 0.01896881808129954,
+  "raccord_max_px": 0.0033282011773357353,
+  "raccords_topologiques": 34,
+  "source_sha256": {
+    "W04.4-geometrie.svg": "f244e9fe97a9895ff16e681d62ab87e3170e4d0e134781978b2708a079cba69e",
+    "catalogue-territorial-candidat.json": "8f9bf92b0f0a666529841faa79051a49e4ee8b7389acc4fb10ffa8aea8f64885"
+  },
+  "statut": "CANDIDAT_TECHNIQUE_W05_VALIDATION_HUMAINE_REQUISE",
+  "surface_ids": 222,
+  "tolerance_aire_px2": 1e-08,
+  "traits_non_separateurs": {
+    "cuts": 4,
+    "dangles": 2
+  },
+  "versions": {
+    "GEOS": "3.13.1",
+    "cairosvg": "2.8.2",
+    "shapely": "2.1.2"
+  }
+}

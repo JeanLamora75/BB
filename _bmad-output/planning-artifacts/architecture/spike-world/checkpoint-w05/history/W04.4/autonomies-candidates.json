@@ -1,0 +1,41 @@
+[
+  {
+    "code": "IND-01",
+    "statut": "CANDIDAT_AUTONOMIE",
+    "surfaces": [
+      "S033"
+    ],
+    "aire_px2": 5827.0,
+    "nom": null
+  },
+  {
+    "code": "IND-02",
+    "statut": "CANDIDAT_AUTONOMIE",
+    "surfaces": [
+      "S073"
+    ],
+    "aire_px2": 1427.75,
+    "nom": null
+  },
+  {
+    "code": "IND-03",
+    "statut": "CANDIDAT_AUTONOMIE",
+    "surfaces": [
+      "S091",
+      "S099",
+      "S103"
+    ],
+    "aire_px2": 1491.25,
+    "nom": null
+  },
+  {
+    "code": "IND-04",
+    "statut": "CANDIDAT_AUTONOMIE",
+    "surfaces": [
+      "S190",
+      "S197"
+    ],
+    "aire_px2": 111.0,
+    "nom": null
+  }
+]

@@ -1,0 +1,223 @@
+﻿surface;parent_W03;aire_px2;ancre_x;ancre_y;classe_W03;territoire;statut;alternatives_distance_px;motif;statut_W04_3;proposition_W04_4;confiance_W04_4;motif_W04_4
+S001;S001;17497.0;212.0;416.0;bordee_majeure;CA;CANDIDAT_W03;;"Hypothèse W03 conservée ; confiance forte.";CANDIDAT_W03;;;
+S002;S002;15417.25;256.5;775.0;bordee_majeure;AK;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S003-OR;S003;7890.25;239;218;bordee_majeure;OR;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S003-WA;S003;6860.75;250;140;bordee_majeure;WA;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S004;S004;13276.5;579.5;570.5;bordee_majeure;TX;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S005;S005;13258.25;429.5;156.0;bordee_majeure;MT;CANDIDAT_W03;;"Hypothèse W03 conservée ; confiance moyenne.";CANDIDAT_W03;;;
+S006;S006;13082.5;629.0;182.0;bordee_majeure;ND;CANDIDAT_W03;;"Hypothèse W03 conservée ; confiance moyenne.";CANDIDAT_W03;;;
+S007;S007;12081.5;673.0;264.0;bordee_majeure;SD;CANDIDAT_W03;;"Hypothèse W03 conservée ; confiance forte.";CANDIDAT_W03;;;
+S008;S008;11947.0;309.0;830.0;bordee_majeure;AK;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S009;S009;10549.0;817.5;213.5;bordee_majeure;WI;CANDIDAT_W03;;"Hypothèse W03 conservée ; confiance moyenne.";CANDIDAT_W03;;;
+S010;S010;10292.75;371.5;305.5;bordee_majeure;UT;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S011;S011;9763.75;755.0;152.5;bordee_majeure;MN;CANDIDAT_W03;;"Hypothèse W03 conservée ; confiance moyenne.";CANDIDAT_W03;;;
+S012;S012;9676.5;1013.5;336.5;bordee_majeure;OH;CANDIDAT_W03;;"Hypothèse W03 conservée ; confiance forte.";CANDIDAT_W03;;;
+S013;S013;9352.25;691.0;336.5;bordee_majeure;NE;CANDIDAT_W03;;"Hypothèse W03 conservée ; confiance forte.";CANDIDAT_W03;;;
+S014;S014;9124.5;363.5;495.5;bordee_majeure;NM;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S015;S015;8649.25;445.0;268.5;bordee_majeure;WY;CANDIDAT_W03;;"Hypothèse W03 conservée ; confiance moyenne.";CANDIDAT_W03;;;
+S016;S016;8593.25;515.5;442.0;bordee_majeure;OK;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S017;S017;8550.5;580.5;508.0;bordee_majeure;TX;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S018;S018;7920.25;362.5;418.5;bordee_majeure;CO;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S019;S019;7858.25;754.5;301.0;bordee_majeure;IA;CANDIDAT_W03;;"Hypothèse W03 conservée ; confiance moyenne.";CANDIDAT_W03;;;
+S020;S020;7792.5;276.5;304.0;bordee_majeure;NV;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S021;S021;7706.75;933.5;279.0;bordee_majeure;MI;CANDIDAT_W03;;"Hypothèse W03 conservée ; confiance moyenne.";CANDIDAT_W03;;;
+S022;S022;7461.75;645.0;510.5;bordee_majeure;OK;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S023;S023;7451.25;360.5;237.0;bordee_majeure;ID;CANDIDAT_W03;;"Hypothèse W03 conservée ; confiance faible.";CANDIDAT_W03;;;
+S024;S024;7310.0;371.0;580.0;bordee_majeure;NM;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S025;S025;7172.0;624.0;659.5;bordee_majeure;TX;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S026;S026;7141.25;1088.0;693.5;bordee_majeure;FL;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S027;S027;6911.75;472.0;347.5;bordee_majeure;CO;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S028;S028;6812.5;1119.5;305.5;bordee_majeure;PA;CANDIDAT_W03;;"Hypothèse W03 conservée ; confiance moyenne.";CANDIDAT_W03;;;
+S029;S029;6744.5;305.0;157.0;bordee_majeure;ID;CANDIDAT_W03;;"Hypothèse W03 conservée ; confiance faible.";CANDIDAT_W03;;;
+S030;S030;6106.25;1013.0;565.0;bordee_majeure;GA;CANDIDAT_W03;;"Hypothèse W03 conservée ; confiance forte.";CANDIDAT_W03;;;
+S031;S031;5967.0;798.5;524.5;bordee_majeure;AR;CANDIDAT_W03;;"Hypothèse W03 conservée ; confiance moyenne.";CANDIDAT_W03;;;
+S032;S032;5909.25;675.0;450.5;bordee_majeure;MO;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S033;S033;5827.0;842.0;110.0;sans_contact_frontiere;IND-01;CANDIDAT_AUTONOMIE_W04_4;MN:3.16|WI:6.71|MI:61.40;"Pas de rattachement suffisamment robuste selon la règle de proximité ; conserver sans propriétaire.";NON_ATTRIBUE;IND-01;FAIBLE;"Grande île entre MN et WI ; distance minimale MN mais majorité du bord WI. Autonomie proposée."
+S034;S034;5645.5;876.0;552.0;bordee_majeure;MS;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S035;S035;5623.5;288.0;447.0;bordee_majeure;AZ;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S036;S036;5562.75;984.0;441.5;bordee_majeure;KY;CANDIDAT_W03;;"Hypothèse W03 conservée ; confiance forte.";CANDIDAT_W03;;;
+S037;S037;5328.5;1298.0;146.0;bordee_majeure;ME;CANDIDAT_W03;;"Hypothèse W03 conservée ; confiance forte.";CANDIDAT_W03;;;
+S038;S038;5146.25;707.0;400.0;bordee_majeure;MO;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S039;S039;5074.5;939.5;570.0;bordee_majeure;AL;CANDIDAT_W03;;"Hypothèse W03 conservée ; confiance moyenne.";CANDIDAT_W03;;;
+S040;S040;4990.5;787.0;459.5;bordee_majeure;MO;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S041;S041;4889.75;210.5;297.0;bordee_majeure;NV;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S042;S042;4873.75;1191.5;238.5;bordee_majeure;NY;CANDIDAT_W03;;"Hypothèse W03 conservée ; confiance forte.";CANDIDAT_W03;;;
+S043;S043;4768.75;615.5;731.0;bordee_majeure;TX;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S044;S044;4755.75;1097.5;433.0;bordee_majeure;VA;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S045;S045;4687.5;800.5;595.5;bordee_majeure;LA;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S046;S046;4655.25;521.0;569.0;bordee_majeure;TX;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S047;S047;4568.0;1049.5;390.5;bordee_majeure;WV;CANDIDAT_W03;;"Hypothèse W03 conservée ; confiance forte.";CANDIDAT_W03;;;
+S048-A;S048;849.75;1238;277;bordee_majeure;CT;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S048-B1;S048;1575.5;1200;338;bordee_majeure;NJ;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S048-B2;S048;1729.0;1177.5;378.5;bordee_majeure;DE;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S048-B3;S048;348.25;1169;420;bordee_majeure;VA;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S049;S049;4510.5;966.5;621.5;bordee_majeure;FL;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S050;S050;4467.75;1069.0;472.5;bordee_majeure;NC;CANDIDAT_W03;;"Hypothèse W03 conservée ; confiance moyenne.";CANDIDAT_W03;;;
+S051;S051;4434.5;1062.0;520.0;bordee_majeure;SC;CANDIDAT_W03;;"Hypothèse W03 conservée ; confiance forte.";CANDIDAT_W03;;;
+S052;S052;4432.25;555.5;385.5;bordee_majeure;KS;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S053;S053;4136.0;907.5;492.0;bordee_majeure;TN;CANDIDAT_W03;;"Hypothèse W03 conservée ; confiance moyenne.";CANDIDAT_W03;;;
+S054;S054;4012.75;615.0;387.5;bordee_majeure;KS;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S055;S055;3947.25;253.0;550.5;bordee_majeure;CA;CANDIDAT_W03;;"Hypothèse W03 conservée ; confiance forte.";CANDIDAT_W03;;;
+S056;S056;3634.75;909.0;336.0;bordee_majeure;IN;CANDIDAT_W03;;"Hypothèse W03 conservée ; confiance moyenne.";CANDIDAT_W03;;;
+S057;S057;3501.0;844.5;630.0;bordee_majeure;MS;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S058;S058;3484.0;1104.0;236.0;bordee_majeure;NY;CANDIDAT_ANALYSE;;"Au nord de la Pennsylvanie et dans le prolongement occidental de NY ; autre hypothèse PA, chenal séparateur.";CANDIDAT_ANALYSE;;;
+S059;S059;3453.0;523.0;230.5;bordee_majeure;SD;CANDIDAT_RATTACHEMENT_W04_4;SD:2.24|ND:2.50|WY:6.18;"Contacts historiques avec ND (S006), SD (S007) et S090 ; subdivision non tranchée.";NON_ATTRIBUE;SD;FAIBLE;"Contacts avec ND et SD et S090 déjà candidate SD ; subdivision occidentale proposée, WY domine une partie du bord."
+S060;S060;3185.5;1122.0;355.0;bordee_majeure;MD;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S061;S061;3155.75;591.5;127.0;bordee_majeure;ND;CANDIDAT_W03;;"Hypothèse W03 conservée ; confiance moyenne.";CANDIDAT_W03;;;
+S062;S062;3104.5;743.0;590.0;bordee_majeure;LA;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S063;S063;2935.0;1299.5;957.5;sans_contact_frontiere;HI;CANDIDAT_W03;;"Hypothèse W03 conservée ; confiance forte.";CANDIDAT_W03;;;
+S064;S064;2744.75;724.0;634.5;bordee_majeure;LA;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S065;S065;2630.5;981.5;486.0;bordee_majeure;TN;CANDIDAT_W03;;"Hypothèse W03 conservée ; confiance moyenne.";CANDIDAT_W03;;;
+S066;S066;2357.75;240.5;76.0;sans_contact_frontiere;WA;CANDIDAT_RATTACHEMENT_W04_4;WA:4.03|ID:8.25|MT:8.94;"Pas de rattachement suffisamment robuste selon la règle de proximité ; conserver sans propriétaire.";NON_ATTRIBUE;WA;FORTE;"95 % du bord le plus proche de WA ; continuité insulaire nord-ouest."
+S067;S067;2191.5;775.5;407.5;bordee_majeure;IL;CANDIDAT_W03;;"Hypothèse W03 conservée ; confiance faible.";CANDIDAT_W03;;;
+S068;S068;2176.0;1246.5;417.5;sans_contact_frontiere;DE;CANDIDAT_RATTACHEMENT_W04_4;NJ:39.00|VA:39.12|DE:39.60;"Pas de rattachement suffisamment robuste selon la règle de proximité ; conserver sans propriétaire.";NON_ATTRIBUE;DE;MOYENNE;"DE devient le plus proche en incluant les îles déjà candidates ; 69 % du bord."
+S069;S069;2014.25;1167.5;495.0;sans_contact_frontiere;NC;CANDIDAT_RATTACHEMENT_W04_4;NC:9.18|VA:13.65|SC:35.56;"Pas de rattachement suffisamment robuste selon la règle de proximité ; conserver sans propriétaire.";NON_ATTRIBUE;NC;FORTE;NC domine la distance et 81 % du bord.
+S070;S070;1918.0;1252.5;223.5;bordee_majeure;NH;CANDIDAT_W03;;"Hypothèse W03 conservée ; confiance forte.";CANDIDAT_W03;;;
+S071;S071;1729.5;1168.0;684.5;sans_contact_frontiere;FL;CANDIDAT_ANALYSE;FL:34.93|GA:79.20|SC:90.43;Île côtière importante : 34.93 px du noyau FL, 79.20 px de GA. Attribution proposée, non prouvée.;CANDIDAT_ANALYSE;;;
+S072;S072;1661.75;1061.0;331.0;bordee_majeure;PA;CANDIDAT_W03;;"Hypothèse W03 conservée ; confiance moyenne.";CANDIDAT_W03;;;
+S073;S073;1427.75;439.0;482.0;sans_contact_frontiere;IND-02;CANDIDAT_AUTONOMIE_W04_4;OK:5.83|NM:7.07|CO:9.43;"Pas de rattachement suffisamment robuste selon la règle de proximité ; conserver sans propriétaire.";NON_ATTRIBUE;IND-02;FAIBLE;"Île intérieure entre OK, NM et CO ; aucune domination nette. Autonomie proposée."
+S074;S074;1192.0;1033.5;232.5;sans_contact_frontiere;NY;CANDIDAT_RATTACHEMENT_W04_4;NY:8.00|MI:16.00|OH:30.08;"Pas de rattachement suffisamment robuste selon la règle de proximité ; conserver sans propriétaire.";NON_ATTRIBUE;NY;FORTE;NY domine le minimum et 83 % du bord.
+S075;S075;1144.75;1249.5;251.5;bordee_majeure;MA;CANDIDAT_W03;;"Hypothèse W03 conservée ; confiance forte.";CANDIDAT_W03;;;
+S076;S076;1076.75;213.5;601.0;sans_contact_frontiere;CA;CANDIDAT_ANALYSE;CA:15.81|NM:76.03|AZ:96.25;Île côtière importante : 15.81 px du noyau CA, 76.03 px de NM. Attribution proposée, non prouvée.;CANDIDAT_ANALYSE;;;
+S077;S077;1009.5;1003.0;715.5;sans_contact_frontiere;FL;CANDIDAT_ANALYSE;FL:27.07|GA:89.74|AL:104.04;Île côtière importante : 27.07 px du noyau FL, 89.74 px de GA. Attribution proposée, non prouvée.;CANDIDAT_ANALYSE;;;
+S078;S078;922.0;1228.5;201.5;bordee_majeure;VT;CANDIDAT_W03;;"Hypothèse W03 conservée ; confiance forte.";CANDIDAT_W03;;;
+S079;S079;908.0;1264.0;78.5;sans_contact_frontiere;ME;CANDIDAT_PROXIMITE;ME:14.14|NH:37.95|VT:83.01;"Proximité géométrique : 14.14 px contre 37.95 px (NH) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S080;S080;877.25;163.5;105.0;sans_contact_frontiere;WA;CANDIDAT_PROXIMITE;WA:7.07|OR:36.80|CA:95.19;"Proximité géométrique : 7.07 px contre 36.80 px (OR) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S081;S081;871.75;755.5;633.0;bordee_majeure;LA;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S082;S082;865.0;815.0;709.5;sans_contact_frontiere;MS;CANDIDAT_PROXIMITE;MS:16.00|LA:34.44|AL:98.23;"Proximité géométrique : 16.00 px contre 34.44 px (LA) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S083;S083;820.5;1116.5;568.0;sans_contact_frontiere;FL;CANDIDAT_RATTACHEMENT_W04_4;FL:4.24|GA:11.66|SC:23.82;"Pas de rattachement suffisamment robuste selon la règle de proximité ; conserver sans propriétaire.";NON_ATTRIBUE;FL;MOYENNE;FL domine le minimum et 75 % du bord.
+S084;S084;798.5;705.0;86.5;sans_contact_frontiere;ND;CANDIDAT_RATTACHEMENT_W04_4;MN:13.15|ND:16.28|WI:109.60;"Pas de rattachement suffisamment robuste selon la règle de proximité ; conserver sans propriétaire.";NON_ATTRIBUE;ND;MOYENNE;ND domine le minimum et 61 % du bord en incluant les îles candidates.
+S085;S085;768.25;1126.0;646.5;sans_contact_frontiere;FL;CANDIDAT_PROXIMITE;FL:14.21|GA:49.24|SC:62.24;"Proximité géométrique : 14.21 px contre 49.24 px (GA) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S086;S086;755.75;1258.5;913.0;sans_contact_frontiere;HI;CANDIDAT_W03;;"Hypothèse W03 conservée ; confiance forte.";CANDIDAT_W03;;;
+S087;S087;711.0;160.5;494.5;sans_contact_frontiere;CA;CANDIDAT_PROXIMITE;CA:19.65|AZ:85.51|NV:114.48;"Proximité géométrique : 19.65 px contre 85.51 px (AZ) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S088;S088;701.25;1283.5;269.5;sans_contact_frontiere;MA;CANDIDAT_RATTACHEMENT_W04_4;MA:6.04|RI:8.60|CT:16.03;"Pas de rattachement suffisamment robuste selon la règle de proximité ; conserver sans propriétaire.";NON_ATTRIBUE;MA;MOYENNE;"MA domine le minimum et 61 % du bord ; RI reste plausible."
+S089;S089;695.75;1067.0;778.5;sans_contact_frontiere;FL;CANDIDAT_PROXIMITE;FL:5.00|GA:166.40|MS:187.90;"Proximité géométrique : 5.00 px contre 166.40 px (GA) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S090;S090;675.0;533.5;272.5;bordee_majeure;SD;CANDIDAT_ANALYSE;;"Contact frontalier S007 (SD) et S059 ; subdivision occidentale plausible.";CANDIDAT_ANALYSE;;;
+S091;S091;623.0;1292.5;387.0;sans_contact_frontiere;IND-03;CANDIDAT_AUTONOMIE_W04_4;NJ:74.85|DE:76.69|VA:92.40;"Pas de rattachement suffisamment robuste selon la règle de proximité ; conserver sans propriétaire.";NON_ATTRIBUE;IND-03;FAIBLE;"Île atlantique éloignée (65 px du plus proche territoire) ; autonomie proposée avec S099 et S103 dans un groupe maritime de jeu."
+S092;S092;619.25;1233.0;320.0;sans_contact_frontiere;CT;CANDIDAT_RATTACHEMENT_W04_4;NJ:7.78|CT:9.00|RI:14.87;"Pas de rattachement suffisamment robuste selon la règle de proximité ; conserver sans propriétaire.";NON_ATTRIBUE;CT;FAIBLE;CT domine 59 % du bord mais NJ est plus proche au point minimal.
+S093;S093;617.25;276.0;920.0;sans_contact_frontiere;AK;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S094;S094;604.5;1197.5;122.5;sans_contact_frontiere;NH;CANDIDAT_PROXIMITE;NH:26.40|ME:47.64|VT:64.44;"Proximité géométrique : 26.40 px contre 47.64 px (ME) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S095;S095;541.75;194.5;545.0;sans_contact_frontiere;CA;CANDIDAT_PROXIMITE;CA:15.13|AZ:73.54|NM:84.00;"Proximité géométrique : 15.13 px contre 73.54 px (AZ) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S096;S096;535.0;1137.5;765.5;sans_contact_frontiere;FL;CANDIDAT_PROXIMITE;FL:21.02|GA:168.61|SC:194.05;"Proximité géométrique : 21.02 px contre 168.61 px (GA) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S097;S097;525.0;115.0;209.5;sans_contact_frontiere;CA;CANDIDAT_PROXIMITE;CA:16.49|OR:25.71|WA:70.68;"Proximité géométrique : 16.49 px contre 25.71 px (OR) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S098;S098;512.75;660.0;828.0;sans_contact_frontiere;TX;CANDIDAT_PROXIMITE;TX:9.55|LA:108.09|MS:189.50;"Proximité géométrique : 9.55 px contre 108.09 px (LA) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S099;S099;477.75;1330.0;302.0;sans_contact_frontiere;IND-03;CANDIDAT_AUTONOMIE_W04_4;RI:54.59|CT:61.75|MA:62.93;"Pas de rattachement suffisamment robuste selon la règle de proximité ; conserver sans propriétaire.";NON_ATTRIBUE;IND-03;FAIBLE;"Île au large, à plus de 54 px du territoire le plus proche ; regroupement maritime proposé."
+S100;S100;417.75;120.5;431.5;sans_contact_frontiere;CA;CANDIDAT_PROXIMITE;CA:19.70|NV:107.00|AZ:120.01;"Proximité géométrique : 19.70 px contre 107.00 px (NV) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S101;S101;405.25;473.0;943.5;sans_contact_frontiere;AK;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S102;S102;395.25;114.0;105.0;sans_contact_frontiere;WA;CANDIDAT_RATTACHEMENT_W04_4;WA:58.94|OR:82.73|CA:120.01;"Pas de rattachement suffisamment robuste selon la règle de proximité ; conserver sans propriétaire.";NON_ATTRIBUE;WA;FORTE;"WA domine tout le bord ; proximité avec ses îles candidates."
+S103;S103;390.5;1310.0;283.5;sans_contact_frontiere;IND-03;CANDIDAT_AUTONOMIE_W04_4;RI:37.12|MA:37.80|CT:46.22;"Pas de rattachement suffisamment robuste selon la règle de proximité ; conserver sans propriétaire.";NON_ATTRIBUE;IND-03;FAIBLE;"RI et MA presque à égalité ; île au large, regroupement maritime proposé."
+S104;S104;382.75;1336.5;97.5;sans_contact_frontiere;ME;CANDIDAT_PROXIMITE;ME:16.97|NH:84.30|VT:124.99;"Proximité géométrique : 16.97 px contre 84.30 px (NH) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S105;S105;377.0;1123.0;856.0;sans_contact_frontiere;HI;CANDIDAT_W03;;"Hypothèse W03 conservée ; confiance forte.";CANDIDAT_W03;;;
+S106;S106;348.25;379.5;843.5;sans_contact_frontiere;AK;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S107;S107;347.25;138.0;183.5;sans_contact_frontiere;OR;CANDIDAT_PROXIMITE;OR:18.38|WA:29.43|CA:48.01;"Proximité géométrique : 18.38 px contre 29.43 px (WA) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S108;S108;343.75;444.5;905.0;sans_contact_frontiere;AK;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S109;S109;340.75;676.0;755.0;sans_contact_frontiere;TX;CANDIDAT_PROXIMITE;TX:23.85|LA:48.99|MS:142.43;"Proximité géométrique : 23.85 px contre 48.99 px (LA) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S110;S110;330.0;221.0;649.5;sans_contact_frontiere;CA;CANDIDAT_RATTACHEMENT_W04_4;CA:45.31|NM:97.58|AZ:156.95;"Pas de rattachement suffisamment robuste selon la règle de proximité ; conserver sans propriétaire.";NON_ATTRIBUE;CA;FORTE;CA domine tout le bord en incluant les fragments candidats.
+S111;S111;312.25;1171.0;879.0;sans_contact_frontiere;HI;CANDIDAT_ENCART;;Appartenance à l’encart Hawaï, identité insulaire réelle non déterminée.;CANDIDAT_ENCART;;;
+S112;S112;308.75;106.5;830.0;sans_contact_frontiere;AK;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S113;S113;306.75;270.0;631.0;sans_contact_frontiere;CA;CANDIDAT_PROXIMITE;CA:11.05|NM:56.64|AZ:129.19;"Proximité géométrique : 11.05 px contre 56.64 px (NM) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S114;S114;296.25;652.0;89.5;sans_contact_frontiere;ND;CANDIDAT_PROXIMITE;ND:10.30|MN:63.12|MT:99.40;"Proximité géométrique : 10.30 px contre 63.12 px (MN) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S115;S115;291.5;988.0;688.0;sans_contact_frontiere;FL;CANDIDAT_PROXIMITE;FL:33.81|GA:74.24|AL:81.62;"Proximité géométrique : 33.81 px contre 74.24 px (GA) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S116;S116;289.75;140.0;818.0;sans_contact_frontiere;AK;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S117;S117;280.25;596.0;793.0;sans_contact_frontiere;TX;CANDIDAT_PROXIMITE;TX:7.78|LA:135.18|OK:213.15;"Proximité géométrique : 7.78 px contre 135.18 px (LA) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S118;S118;274.0;1075.0;216.5;sans_contact_frontiere;NY;CANDIDAT_PROXIMITE;NY:8.25|PA:42.00|OH:63.11;"Proximité géométrique : 8.25 px contre 42.00 px (PA) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S119;S119;273.5;428.0;923.5;sans_contact_frontiere;AK;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S120;S120;252.75;1158.5;126.0;sans_contact_frontiere;NH;CANDIDAT_RATTACHEMENT_W04_4;NY:60.01|NH:67.05|VT:85.95;"Pas de rattachement suffisamment robuste selon la règle de proximité ; conserver sans propriétaire.";NON_ATTRIBUE;NH;FAIBLE;"NH est le plus proche en incluant les îles ; NY domine légèrement le bord. Choix de conception."
+S121;S121;252.25;400.5;898.5;sans_contact_frontiere;AK;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S122;S122;244.75;1223.0;889.0;sans_contact_frontiere;HI;CANDIDAT_ENCART;;Appartenance à l’encart Hawaï, identité insulaire réelle non déterminée.;CANDIDAT_ENCART;;;
+S123;S123;240.25;147.0;898.0;sans_contact_frontiere;AK;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S124;S124;239.0;182.5;522.5;sans_contact_frontiere;CA;CANDIDAT_PROXIMITE;CA:22.36|AZ:74.69|NM:103.45;"Proximité géométrique : 22.36 px contre 74.69 px (AZ) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S125;S125;236.75;1039.0;686.5;sans_contact_frontiere;FL;CANDIDAT_PROXIMITE;FL:3.00|GA:70.95|AL:100.97;"Proximité géométrique : 3.00 px contre 70.95 px (GA) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S126;S126;236.25;451.5;956.5;sans_contact_frontiere;AK;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S127;S127;225.0;746.5;701.5;sans_contact_frontiere;LA;CANDIDAT_RATTACHEMENT_W04_4;LA:29.97|TX:40.64|MS:60.72;"Pas de rattachement suffisamment robuste selon la règle de proximité ; conserver sans propriétaire.";NON_ATTRIBUE;LA;MOYENNE;LA domine le minimum et 91 % du bord.
+S128;S128;212.25;797.0;690.5;sans_contact_frontiere;MS;CANDIDAT_RATTACHEMENT_W04_4;LA:19.00|MS:22.41|TX:85.50;"Pas de rattachement suffisamment robuste selon la règle de proximité ; conserver sans propriétaire.";NON_ATTRIBUE;MS;MOYENNE;"MS devient le plus proche en incluant les fragments candidats ; 57 % du bord."
+S129;S129;192.5;170.0;144.5;sans_contact_frontiere;WA;CANDIDAT_PROXIMITE;WA:6.02|OR:16.40|CA:85.44;"Proximité géométrique : 6.02 px contre 16.40 px (OR) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S130;S130;187.25;894.5;666.0;sans_contact_frontiere;MS;CANDIDAT_PROXIMITE;MS:16.62|AL:33.89|FL:37.44;"Proximité géométrique : 16.62 px contre 33.89 px (AL) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S131;S131;185.5;308.0;538.0;bordee_mineure;NM;CANDIDAT_ANALYSE;;Petit fragment bordé au contact de S014, déjà validée NM.;CANDIDAT_ANALYSE;;;
+S132;S132;182.25;88.0;290.5;sans_contact_frontiere;CA;CANDIDAT_PROXIMITE;CA:8.54|OR:86.27|NV:89.40;"Proximité géométrique : 8.54 px contre 86.27 px (OR) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S133;S133;180.25;155.5;949.5;sans_contact_frontiere;AK;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S134;S134;175.0;1211.5;379.5;sans_contact_frontiere;DE;CANDIDAT_RATTACHEMENT_W04_4;DE:8.25|NJ:9.96|VA:35.30;"Pas de rattachement suffisamment robuste selon la règle de proximité ; conserver sans propriétaire.";NON_ATTRIBUE;DE;FAIBLE;"DE le plus proche, mais NJ domine 61 % du bord ; choix de rattachement à la péninsule."
+S135;S135;171.5;151.5;518.0;sans_contact_frontiere;CA;CANDIDAT_PROXIMITE;CA:43.71|AZ:105.08|NM:134.84;"Proximité géométrique : 43.71 px contre 105.08 px (AZ) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S136;S136;171.25;841.5;439.0;sans_contact_frontiere;MO;CANDIDAT_PROXIMITE;MO:8.49|IL:17.68|KY:25.50;"Proximité géométrique : 8.49 px contre 17.68 px (IL) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S137;S137;165.75;164.5;566.0;sans_contact_frontiere;CA;CANDIDAT_RATTACHEMENT_W04_4;CA:54.01|AZ:115.11|NM:123.07;"Pas de rattachement suffisamment robuste selon la règle de proximité ; conserver sans propriétaire.";NON_ATTRIBUE;CA;FORTE;CA domine tout le bord en incluant les fragments candidats.
+S138;S138;161.5;1158.0;178.5;sans_contact_frontiere;NY;CANDIDAT_PROXIMITE;NY:17.89|VT:56.27|NH:65.92;"Proximité géométrique : 17.89 px contre 56.27 px (VT) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S139;S139;154.0;86.5;846.0;sans_contact_frontiere;AK;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S140;S140;149.75;1328.5;188.0;sans_contact_frontiere;ME;CANDIDAT_PROXIMITE;ME:12.17|NH:57.14|MA:61.91;"Proximité géométrique : 12.17 px contre 57.14 px (NH) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S141;S141;149.25;1104.5;608.5;sans_contact_frontiere;FL;CANDIDAT_PROXIMITE;FL:20.02|GA:33.24|SC:45.96;"Proximité géométrique : 20.02 px contre 33.24 px (GA) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S142;S142;145.0;1052.0;735.5;sans_contact_frontiere;FL;CANDIDAT_PROXIMITE;FL:9.49|GA:121.39|AL:148.18;"Proximité géométrique : 9.49 px contre 121.39 px (GA) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S143;S143;131.75;1132.0;541.0;sans_contact_frontiere;NC;CANDIDAT_RATTACHEMENT_W04_4;NC:19.72|SC:21.91|GA:55.49;"Pas de rattachement suffisamment robuste selon la règle de proximité ; conserver sans propriétaire.";NON_ATTRIBUE;NC;FORTE;NC domine 97 % du bord malgré la proximité de SC.
+S144;S144;131.25;1229.5;118.0;sans_contact_frontiere;ME;CANDIDAT_RATTACHEMENT_W04_4;NH:21.10|ME:29.36|VT:65.38;"Pas de rattachement suffisamment robuste selon la règle de proximité ; conserver sans propriétaire.";NON_ATTRIBUE;ME;FAIBLE;ME domine 58 % du bord, NH le minimum de peu.
+S145;S145;130.5;1306.0;215.0;sans_contact_frontiere;ME;CANDIDAT_PROXIMITE;ME:19.46|NH:32.64|MA:33.02;"Proximité géométrique : 19.46 px contre 32.64 px (NH) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S146;S146;129.0;571.0;749.5;sans_contact_frontiere;TX;CANDIDAT_PROXIMITE;TX:8.00|LA:130.21|NM:179.13;"Proximité géométrique : 8.00 px contre 130.21 px (LA) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S147;S147;127.0;181.0;955.0;sans_contact_frontiere;AK;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S148;S148;126.75;866.0;294.5;bordee_mineure;WI;CANDIDAT_RATTACHEMENT_W04_4;WI:9.22|IN:18.03|MI:30.52;"Pas de rattachement suffisamment robuste selon la règle de proximité ; conserver sans propriétaire.";NON_ATTRIBUE;WI;MOYENNE;"WI domine tout le bord mais petite surface bordée ; contrôle W05 requis."
+S149;S149;125.75;418.5;896.5;sans_contact_frontiere;AK;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S150;S150;125.5;810.5;680.5;sans_contact_frontiere;MS;CANDIDAT_RATTACHEMENT_W04_4;MS:8.28|LA:13.44|AL:100.67;"Pas de rattachement suffisamment robuste selon la règle de proximité ; conserver sans propriétaire.";NON_ATTRIBUE;MS;FORTE;MS domine 99 % du bord.
+S151;S151;122.0;283.5;374.5;sans_contact_frontiere;AZ;CANDIDAT_RATTACHEMENT_W04_4;AZ:5.39|NV:7.16|CA:35.42;"Pas de rattachement suffisamment robuste selon la règle de proximité ; conserver sans propriétaire.";NON_ATTRIBUE;AZ;MOYENNE;AZ domine le minimum et 63 % du bord.
+S152;S152;121.25;1195.5;685.0;sans_contact_frontiere;FL;CANDIDAT_RATTACHEMENT_W04_4;FL:67.00|GA:151.43|SC:166.21;"Pas de rattachement suffisamment robuste selon la règle de proximité ; conserver sans propriétaire.";NON_ATTRIBUE;FL;FORTE;FL domine tout le bord en incluant les fragments candidats.
+S153;S153;120.5;1154.5;731.5;sans_contact_frontiere;FL;CANDIDAT_PROXIMITE;FL:30.00|GA:154.20|SC:176.69;"Proximité géométrique : 30.00 px contre 154.20 px (GA) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S154;S154;117.25;1251.0;359.0;sans_contact_frontiere;NJ;CANDIDAT_RATTACHEMENT_W04_4;NJ:36.36|DE:48.08|CT:59.54;"Pas de rattachement suffisamment robuste selon la règle de proximité ; conserver sans propriétaire.";NON_ATTRIBUE;NJ;MOYENNE;"NJ domine tout le bord ; distance minimale 36 px."
+S155;S155;110.5;1017.5;673.5;sans_contact_frontiere;FL;CANDIDAT_PROXIMITE;FL:11.05|GA:59.17|AL:79.58;"Proximité géométrique : 11.05 px contre 59.17 px (GA) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S156;S156;110.25;884.5;643.5;sans_contact_frontiere;MS;CANDIDAT_PROXIMITE;MS:8.54|AL:22.90|FL:33.37;"Proximité géométrique : 8.54 px contre 22.90 px (AL) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S157;S157;109.75;934.0;659.0;sans_contact_frontiere;FL;CANDIDAT_PROXIMITE;FL:8.25|AL:34.12|MS:37.91;"Proximité géométrique : 8.25 px contre 34.12 px (AL) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S158;S158;108.25;1134.0;685.0;sans_contact_frontiere;FL;CANDIDAT_PROXIMITE;FL:10.30|GA:102.07|SC:123.85;"Proximité géométrique : 10.30 px contre 102.07 px (GA) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S159;S159;105.25;126.0;956.0;sans_contact_frontiere;AK;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S160;S160;103.25;565.5;725.0;sans_contact_frontiere;TX;CANDIDAT_PROXIMITE;TX:5.10|LA:125.75|NM:161.03;"Proximité géométrique : 5.10 px contre 125.75 px (LA) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S161;S161;99.0;204.0;80.0;sans_contact_frontiere;WA;CANDIDAT_PROXIMITE;WA:17.56|OR:73.55|ID:84.08;"Proximité géométrique : 17.56 px contre 73.55 px (OR) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S162;S162;98.0;498.0;974.0;sans_contact_frontiere;AK;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S163;S163;92.75;493.5;945.5;sans_contact_frontiere;AK;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S164;S164;90.25;1165.0;157.0;sans_contact_frontiere;NY;CANDIDAT_PROXIMITE;NY:42.54|NH:57.71|VT:60.91;"Proximité géométrique : 42.54 px contre 57.71 px (NH) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S165;S165;89.5;132.0;866.5;sans_contact_frontiere;AK;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S166;S166;86.5;665.5;783.0;sans_contact_frontiere;TX;CANDIDAT_PROXIMITE;TX:16.97|LA:93.93|MS:182.39;"Proximité géométrique : 16.97 px contre 93.93 px (LA) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S167;S167;83.5;901.0;228.5;sans_contact_frontiere;MI;CANDIDAT_PROXIMITE;MI:4.00|WI:22.36|IN:72.51;"Proximité géométrique : 4.00 px contre 22.36 px (WI) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S168;S168;82.75;1096.5;781.0;sans_contact_frontiere;FL;CANDIDAT_PROXIMITE;FL:17.26|GA:179.64|SC:208.74;"Proximité géométrique : 17.26 px contre 179.64 px (GA) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S169;S169;82.5;1258.5;276.0;bordee_mineure;RI;CANDIDAT_W03;;"Hypothèse W03 conservée ; confiance moyenne.";CANDIDAT_W03;;;
+S170;S170;78.75;687.5;727.0;sans_contact_frontiere;TX;CANDIDAT_PROXIMITE;TX:17.00|LA:31.60|MS:128.15;"Proximité géométrique : 17.00 px contre 31.60 px (LA) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S171;S171;77.75;420.5;943.5;sans_contact_frontiere;AK;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S172;S172;77.25;1180.0;713.0;sans_contact_frontiere;FL;CANDIDAT_RATTACHEMENT_W04_4;FL:53.01|GA:157.68|SC:176.73;"Pas de rattachement suffisamment robuste selon la règle de proximité ; conserver sans propriétaire.";NON_ATTRIBUE;FL;FORTE;FL domine tout le bord en incluant les fragments candidats.
+S173;S173;77.25;114.0;801.0;sans_contact_frontiere;AK;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S174;S174;77.25;450.5;930.0;sans_contact_frontiere;AK;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S175;S175;76.25;1070.0;753.0;sans_contact_frontiere;FL;CANDIDAT_PROXIMITE;FL:8.94|GA:147.21|AL:175.80;"Proximité géométrique : 8.94 px contre 147.21 px (GA) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S176;S176;76.25;136.5;968.5;sans_contact_frontiere;AK;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S177;S177;75.75;1211.5;905.0;sans_contact_frontiere;HI;CANDIDAT_ENCART;;Appartenance à l’encart Hawaï, identité insulaire réelle non déterminée.;CANDIDAT_ENCART;;;
+S178;S178;74.75;102.5;332.0;sans_contact_frontiere;CA;CANDIDAT_PROXIMITE;CA:7.76|NV:73.33|OR:106.04;"Proximité géométrique : 7.76 px contre 73.33 px (NV) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S179;S179;73.75;93.5;976.5;sans_contact_frontiere;AK;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S180;S180;73.25;1140.0;188.0;sans_contact_frontiere;NY;CANDIDAT_PROXIMITE;NY:10.51|VT:73.49|PA:80.58;"Proximité géométrique : 10.51 px contre 73.49 px (VT) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S181;S181;68.75;129.5;415.0;sans_contact_frontiere;CA;CANDIDAT_PROXIMITE;CA:12.00|NV:91.92|AZ:129.55;"Proximité géométrique : 12.00 px contre 91.92 px (NV) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S182;S182;67.0;882.0;305.5;bordee_mineure;IN;CANDIDAT_RATTACHEMENT_W04_4;IN:9.60|MI:12.37|WI:25.63;"Pas de rattachement suffisamment robuste selon la règle de proximité ; conserver sans propriétaire.";NON_ATTRIBUE;IN;MOYENNE;"IN domine 94 % du bord mais petite surface bordée ; contrôle W05 requis."
+S183;S183;64.5;1127.5;597.5;sans_contact_frontiere;FL;CANDIDAT_RATTACHEMENT_W04_4;FL:48.85|GA:54.19|SC:58.41;"Pas de rattachement suffisamment robuste selon la règle de proximité ; conserver sans propriétaire.";NON_ATTRIBUE;FL;FORTE;FL domine tout le bord en incluant les fragments candidats.
+S184;S184;64.25;862.5;697.5;sans_contact_frontiere;MS;CANDIDAT_PROXIMITE;MS:8.06|LA:66.37|AL:79.24;"Proximité géométrique : 8.06 px contre 66.37 px (LA) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S185;S185;63.25;1021.0;776.5;sans_contact_frontiere;FL;CANDIDAT_RATTACHEMENT_W04_4;FL:56.92|MS:163.37|GA:166.00;"Pas de rattachement suffisamment robuste selon la règle de proximité ; conserver sans propriétaire.";NON_ATTRIBUE;FL;FORTE;FL domine tout le bord en incluant les fragments candidats.
+S186;S186;62.75;1111.5;657.0;sans_contact_frontiere;FL;CANDIDAT_PROXIMITE;FL:7.78|GA:65.95|SC:88.81;"Proximité géométrique : 7.78 px contre 65.95 px (GA) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S187;S187;62.5;158.0;971.5;sans_contact_frontiere;AK;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S188;S188;61.0;1203.5;397.0;sans_contact_frontiere;DE;CANDIDAT_PROXIMITE;DE:10.00|VA:20.59|NJ:24.19;"Proximité géométrique : 10.00 px contre 20.59 px (VA) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S189;S189;60.25;161.5;538.0;sans_contact_frontiere;CA;CANDIDAT_RATTACHEMENT_W04_4;CA:51.74|AZ:105.48|NM:126.44;"Pas de rattachement suffisamment robuste selon la règle de proximité ; conserver sans propriétaire.";NON_ATTRIBUE;CA;FORTE;CA domine tout le bord en incluant les fragments candidats.
+S190;S190;59.75;1212.5;487.5;sans_contact_frontiere;IND-04;CANDIDAT_AUTONOMIE_W04_4;NC:63.79|VA:66.07|DE:85.09;"Pas de rattachement suffisamment robuste selon la règle de proximité ; conserver sans propriétaire.";NON_ATTRIBUE;IND-04;FAIBLE;"Îlot éloigné, VA et NC concurrents ; autonomie maritime proposée avec S197."
+S191;S191;59.5;141.0;431.5;sans_contact_frontiere;CA;CANDIDAT_PROXIMITE;CA:7.21|NV:96.17|AZ:113.69;"Proximité géométrique : 7.21 px contre 96.17 px (NV) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S192;S192;58.25;172.0;896.5;sans_contact_frontiere;AK;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S193;S193;58.0;149.5;874.5;sans_contact_frontiere;AK;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S194;S194;54.75;74.5;978.5;sans_contact_frontiere;AK;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S195;S195;54.0;1074.5;870.5;sans_contact_frontiere;HI;CANDIDAT_ENCART;;Appartenance à l’encart Hawaï, identité insulaire réelle non déterminée.;CANDIDAT_ENCART;;;
+S196;S196;51.5;1151.5;166.5;sans_contact_frontiere;NY;CANDIDAT_PROXIMITE;NY:32.56|VT:68.66|NH:72.37;"Proximité géométrique : 32.56 px contre 68.66 px (VT) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S197;S197;51.25;1203.0;505.0;sans_contact_frontiere;IND-04;CANDIDAT_AUTONOMIE_W04_4;NC:61.73|VA:71.61|SC:95.50;"Pas de rattachement suffisamment robuste selon la règle de proximité ; conserver sans propriétaire.";NON_ATTRIBUE;IND-04;FAIBLE;"Îlot au large à plus de 61 px de NC ; autonomie maritime proposée avec S190."
+S198;S198;50.0;179.0;474.5;sans_contact_frontiere;CA;CANDIDAT_PROXIMITE;CA:5.83|AZ:73.44|NV:103.48;"Proximité géométrique : 5.83 px contre 73.44 px (AZ) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S199;S199;48.5;120.5;894.5;sans_contact_frontiere;AK;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S200;S200;45.0;1038.5;203.0;sans_contact_frontiere;NY;CANDIDAT_RATTACHEMENT_W04_4;NY:42.05|WI:42.52|MI:50.33;"Pas de rattachement suffisamment robuste selon la règle de proximité ; conserver sans propriétaire.";NON_ATTRIBUE;NY;MOYENNE;NY domine tout le bord en incluant ses fragments candidats.
+S201;S201;44.25;1238.0;929.5;sans_contact_frontiere;HI;CANDIDAT_ENCART;;Appartenance à l’encart Hawaï, identité insulaire réelle non déterminée.;CANDIDAT_ENCART;;;
+S202;S202;43.75;126.0;795.5;sans_contact_frontiere;AK;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S203;S203;42.5;153.0;806.0;sans_contact_frontiere;AK;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S204;S204;41.25;926.0;674.0;sans_contact_frontiere;FL;CANDIDAT_PROXIMITE;FL:27.80|MS:40.02|AL:45.85;"Proximité géométrique : 27.80 px contre 40.02 px (MS) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S205;S205;41.25;1087.5;863.0;sans_contact_frontiere;HI;CANDIDAT_ENCART;;Appartenance à l’encart Hawaï, identité insulaire réelle non déterminée.;CANDIDAT_ENCART;;;
+S206;S206;41.0;784.5;676.5;sans_contact_frontiere;LA;CANDIDAT_PROXIMITE;LA:7.07|MS:20.41|TX:88.86;"Proximité géométrique : 7.07 px contre 20.41 px (MS) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S207;S207;38.25;182.0;580.0;sans_contact_frontiere;CA;CANDIDAT_PROXIMITE;CA:42.25|NM:109.75|AZ:116.78;"Proximité géométrique : 42.25 px contre 109.75 px (NM) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S208;S208;38.0;818.5;438.5;sans_contact_frontiere;MO;CANDIDAT_RATTACHEMENT_W04_4;MO:6.36|IL:8.06|AR:46.50;"Pas de rattachement suffisamment robuste selon la règle de proximité ; conserver sans propriétaire.";NON_ATTRIBUE;MO;MOYENNE;MO domine le minimum et 64 % du bord.
+S209;S209;37.75;915.0;196.5;sans_contact_frontiere;MI;CANDIDAT_RATTACHEMENT_W04_4;MI:9.18|WI:13.44|IN:108.96;"Pas de rattachement suffisamment robuste selon la règle de proximité ; conserver sans propriétaire.";NON_ATTRIBUE;MI;FORTE;MI domine le minimum et 82 % du bord.
+S210;S210;36.75;239.0;939.0;sans_contact_frontiere;AK;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S211;S211;36.0;279.5;645.0;sans_contact_frontiere;CA;CANDIDAT_PROXIMITE;CA:32.31|NM:64.41|TX:148.56;"Proximité géométrique : 32.31 px contre 64.41 px (NM) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S212;S212;33.75;416.5;880.0;sans_contact_frontiere;AK;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S213;S213;30.25;178.0;826.0;sans_contact_frontiere;AK;VALIDE;;Décision A01–A05b validée par le porteur.;VALIDE;;;
+S214;S214;21.75;1224.5;905.5;sans_contact_frontiere;HI;CANDIDAT_ENCART;;Appartenance à l’encart Hawaï, identité insulaire réelle non déterminée.;CANDIDAT_ENCART;;;
+S215;S215;19.75;906.5;212.0;sans_contact_frontiere;MI;CANDIDAT_PROXIMITE;MI:13.42|WI:21.84|IN:92.94;"Proximité géométrique : 13.42 px contre 21.84 px (WI) ; attribution non validée.";CANDIDAT_PROXIMITE;;;
+S216;S216;16.5;1147.0;395.5;sans_contact_frontiere;MD;CANDIDAT_RATTACHEMENT_W04_4;MD:5.83|DE:8.49|VA:13.21;"Pas de rattachement suffisamment robuste selon la règle de proximité ; conserver sans propriétaire.";NON_ATTRIBUE;MD;MOYENNE;MD domine le minimum et 87 % du bord.
+S217;S217;8.25;1297.5;237.0;sans_contact_frontiere;ME;CANDIDAT_RATTACHEMENT_W04_4;MA:21.02|NH:28.46|ME:28.74;"Pas de rattachement suffisamment robuste selon la règle de proximité ; conserver sans propriétaire.";NON_ATTRIBUE;ME;MOYENNE;ME domine tout le bord en incluant les fragments candidats.
+S218;S218;2.25;1020.0;295.5;bordee_mineure;NY;CANDIDAT_RATTACHEMENT_W04_4;NY:2.92|OH:4.72|PA:24.50;"Pas de rattachement suffisamment robuste selon la règle de proximité ; conserver sans propriétaire.";NON_ATTRIBUE;NY;FAIBLE;"NY domine les échantillons, mais micro-surface bordée de 2,25 px² potentiellement artefact de segmentation ; ne pas créer de zone cliquable avant W05."

@@ -1,0 +1,151 @@
+{
+  "A01": {
+    "statut": "VALIDÉ",
+    "note": "Raccord A01-C01 conservé dans le SVG",
+    "WA": [
+      "S003-WA"
+    ],
+    "OR": [
+      "S003-OR"
+    ],
+    "note_identifiants": "Suffixes stables introduits W04.3 pour les deux zones déjà validées."
+  },
+  "A02": {
+    "statut": "VALIDÉ",
+    "AK": [
+      "S002",
+      "S008",
+      "S093",
+      "S101",
+      "S106",
+      "S108",
+      "S112",
+      "S116",
+      "S119",
+      "S121",
+      "S123",
+      "S126",
+      "S133",
+      "S139",
+      "S147",
+      "S149",
+      "S159",
+      "S162",
+      "S163",
+      "S165",
+      "S171",
+      "S173",
+      "S174",
+      "S176",
+      "S179",
+      "S187",
+      "S192",
+      "S193",
+      "S194",
+      "S199",
+      "S202",
+      "S203",
+      "S210",
+      "S212",
+      "S213"
+    ],
+    "subdivision": "F084"
+  },
+  "A03_A03b": {
+    "statut": "VALIDÉ",
+    "CT": [
+      "S048-A"
+    ],
+    "NJ": [
+      "S048-B1"
+    ],
+    "DE": [
+      "S048-B2"
+    ],
+    "MD": [
+      "S060"
+    ],
+    "VA": [
+      "S044",
+      "S048-B3"
+    ],
+    "note": "Attributions DE, MD, VA explicitement confirmées ; CT et NJ issus du découpage validé."
+  },
+  "A04": {
+    "statut": "VALIDÉ",
+    "territoires": {
+      "NV": [
+        "S041",
+        "S020"
+      ],
+      "UT": [
+        "S010"
+      ],
+      "CO": [
+        "S027",
+        "S018"
+      ],
+      "AZ": [
+        "S035"
+      ],
+      "NM": [
+        "S014",
+        "S024"
+      ]
+    }
+  },
+  "A05": {
+    "statut": "VALIDÉ",
+    "territoires": {
+      "TX": [
+        "S004",
+        "S046",
+        "S017",
+        "S025",
+        "S043"
+      ],
+      "OK": [
+        "S022"
+      ],
+      "LA": [
+        "S045",
+        "S062",
+        "S064",
+        "S081"
+      ],
+      "MS": [
+        "S034",
+        "S057"
+      ],
+      "FL": [
+        "S026",
+        "S049"
+      ]
+    }
+  },
+  "A05b": {
+    "statut": "VALIDÉ",
+    "territoires": {
+      "OK": [
+        "S022",
+        "S016"
+      ],
+      "KS": [
+        "S052",
+        "S054"
+      ],
+      "MO": [
+        "S038",
+        "S032",
+        "S040"
+      ]
+    },
+    "note": "Validation utilisateur ; A05b complète les attributions A05 pour OK."
+  },
+  "A06": {
+    "statut": "VALIDÉ",
+    "DC": [],
+    "geometrie": null,
+    "interaction_carte": false
+  }
+}

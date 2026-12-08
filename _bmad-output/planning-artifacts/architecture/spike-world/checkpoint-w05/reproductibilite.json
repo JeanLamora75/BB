@@ -1,0 +1,56 @@
+{
+  "fichiers": {
+    "W05-controle.png": {
+      "sha256": "ef06fc73d6bb4bd2e5920b35d393d74815e00aa0d63df1ed934666e1859b849e",
+      "identique": true
+    },
+    "W05-controle.svg": {
+      "sha256": "34045bff5a89620ae163b9fcb1dccef997c4c207ce20f1c7aae3f6ad977a5ac4",
+      "identique": true
+    },
+    "W05-maitre.svg": {
+      "sha256": "67f162f1aa504666a19b7e40dbe447cbd6bdad056cdf5e887fe9ecdb0c4f36c2",
+      "identique": true
+    },
+    "W05-micro-surfaces.png": {
+      "sha256": "00cbfb90fe952986e8970ef750ce287a991c2d936ee17d9a76e664e0b3bf2c61",
+      "identique": true
+    },
+    "audit.json": {
+      "sha256": "d052fd45f7e5256de8c86cbcf2894358119f3ef9b14a93f8648ea94ea152b2fb",
+      "identique": true
+    },
+    "catalogue-55-entites.json": {
+      "sha256": "1ac47bbe0f8b8a25d450e95fc856f6e6f78887cfb4d03874dc21486a17d79c94",
+      "identique": true
+    },
+    "journal-topologie.json": {
+      "sha256": "f755bbf687dfc5addba3a1747f0249450a29dcd5272e63c8c8a4fe77a56c795a",
+      "identique": true
+    },
+    "surfaces-222.csv": {
+      "sha256": "dde0ed0bdd6a77e0b6eb101723c701f1fa3d13bf5781e87783c103768c853fe7",
+      "identique": true
+    }
+  },
+  "total": 8,
+  "identiques": 8,
+  "rendu_source_maitre": [
+    {
+      "echelle": 1,
+      "dimensions": [
+        1448,
+        1086
+      ],
+      "pixels_RGBA_identiques": true
+    },
+    {
+      "echelle": 2,
+      "dimensions": [
+        2896,
+        2172
+      ],
+      "pixels_RGBA_identiques": true
+    }
+  ]
+}
