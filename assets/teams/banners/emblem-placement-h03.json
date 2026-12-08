@@ -1,0 +1,1673 @@
+{
+  "stage": "H03",
+  "status": "approved",
+  "units": "source pixels; frame in R02 canvas pixels",
+  "profiles": [
+    {
+      "id": "E001",
+      "path": "assets/teams/banners/emblems/e001",
+      "profile": {
+        "bbox": [
+          3,
+          3,
+          249,
+          165
+        ],
+        "width": 246,
+        "height": 162,
+        "mass": 24363.011764705883,
+        "cx": 0.5072484237119419,
+        "cy": 0.5051508192449266
+      }
+    },
+    {
+      "id": "E002",
+      "path": "assets/teams/banners/emblems/e002",
+      "profile": {
+        "bbox": [
+          3,
+          3,
+          329,
+          205
+        ],
+        "width": 326,
+        "height": 202,
+        "mass": 26408.972549019607,
+        "cx": 0.4974417616071024,
+        "cy": 0.5638037380528949
+      }
+    },
+    {
+      "id": "E003",
+      "path": "assets/teams/banners/emblems/e003",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          292,
+          236
+        ],
+        "width": 288,
+        "height": 232,
+        "mass": 34265.882352941175,
+        "cx": 0.5030730315093299,
+        "cy": 0.5030022120497467
+      }
+    },
+    {
+      "id": "E004",
+      "path": "assets/teams/banners/emblems/e004",
+      "profile": {
+        "bbox": [
+          3,
+          3,
+          316,
+          209
+        ],
+        "width": 313,
+        "height": 206,
+        "mass": 25775.89803921569,
+        "cx": 0.502930158131832,
+        "cy": 0.4688060510936862
+      }
+    },
+    {
+      "id": "E005",
+      "path": "assets/teams/banners/emblems/e005",
+      "profile": {
+        "bbox": [
+          0,
+          4,
+          264,
+          227
+        ],
+        "width": 264,
+        "height": 223,
+        "mass": 33800.12156862745,
+        "cx": 0.5042666038131554,
+        "cy": 0.531393264530476
+      }
+    },
+    {
+      "id": "E006",
+      "path": "assets/teams/banners/emblems/e006",
+      "profile": {
+        "bbox": [
+          3,
+          3,
+          333,
+          243
+        ],
+        "width": 330,
+        "height": 240,
+        "mass": 39263.7568627451,
+        "cx": 0.5077371134221248,
+        "cy": 0.5153042292424612
+      }
+    },
+    {
+      "id": "E007",
+      "path": "assets/teams/banners/emblems/e007",
+      "profile": {
+        "bbox": [
+          3,
+          3,
+          302,
+          217
+        ],
+        "width": 299,
+        "height": 214,
+        "mass": 20920.843137254902,
+        "cx": 0.5055320603234881,
+        "cy": 0.4375956204491705
+      }
+    },
+    {
+      "id": "E008",
+      "path": "assets/teams/banners/emblems/e008",
+      "profile": {
+        "bbox": [
+          3,
+          3,
+          202,
+          227
+        ],
+        "width": 199,
+        "height": 224,
+        "mass": 30142.003921568627,
+        "cx": 0.4938230355292996,
+        "cy": 0.4584540596349377
+      }
+    },
+    {
+      "id": "E009",
+      "path": "assets/teams/banners/emblems/e009",
+      "profile": {
+        "bbox": [
+          3,
+          3,
+          207,
+          227
+        ],
+        "width": 204,
+        "height": 224,
+        "mass": 32955.015686274506,
+        "cx": 0.49442551800815693,
+        "cy": 0.4690263908451012
+      }
+    },
+    {
+      "id": "E010",
+      "path": "assets/teams/banners/emblems/e010",
+      "profile": {
+        "bbox": [
+          3,
+          3,
+          311,
+          222
+        ],
+        "width": 308,
+        "height": 219,
+        "mass": 36321.01960784313,
+        "cx": 0.5107183990784046,
+        "cy": 0.548009531247247
+      }
+    },
+    {
+      "id": "E011",
+      "path": "assets/teams/banners/emblems/e011",
+      "profile": {
+        "bbox": [
+          3,
+          3,
+          255,
+          211
+        ],
+        "width": 252,
+        "height": 208,
+        "mass": 22748.925490196078,
+        "cx": 0.5060734491126463,
+        "cy": 0.5000797868059019
+      }
+    },
+    {
+      "id": "E012",
+      "path": "assets/teams/banners/emblems/e012",
+      "profile": {
+        "bbox": [
+          0,
+          0,
+          266,
+          234
+        ],
+        "width": 266,
+        "height": 234,
+        "mass": 42204.05098039216,
+        "cx": 0.5137570593485198,
+        "cy": 0.4747697189256557
+      }
+    },
+    {
+      "id": "E013",
+      "path": "assets/teams/banners/emblems/e013",
+      "profile": {
+        "bbox": [
+          3,
+          3,
+          321,
+          243
+        ],
+        "width": 318,
+        "height": 240,
+        "mass": 32800.839215686276,
+        "cx": 0.5289573833921904,
+        "cy": 0.42509792213191416
+      }
+    },
+    {
+      "id": "E014",
+      "path": "assets/teams/banners/emblems/e014",
+      "profile": {
+        "bbox": [
+          3,
+          3,
+          305,
+          259
+        ],
+        "width": 302,
+        "height": 256,
+        "mass": 19426.61176470588,
+        "cx": 0.48428052926797094,
+        "cy": 0.45401805511103027
+      }
+    },
+    {
+      "id": "E015",
+      "path": "assets/teams/banners/emblems/e015",
+      "profile": {
+        "bbox": [
+          3,
+          3,
+          326,
+          220
+        ],
+        "width": 323,
+        "height": 217,
+        "mass": 33179.86274509804,
+        "cx": 0.4778692873439981,
+        "cy": 0.5271094292602656
+      }
+    },
+    {
+      "id": "E016",
+      "path": "assets/teams/banners/emblems/e016",
+      "profile": {
+        "bbox": [
+          3,
+          3,
+          141,
+          229
+        ],
+        "width": 138,
+        "height": 226,
+        "mass": 18162.007843137253,
+        "cx": 0.4965583687482205,
+        "cy": 0.6041542852544685
+      }
+    },
+    {
+      "id": "E017",
+      "path": "assets/teams/banners/emblems/e017",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          314,
+          178
+        ],
+        "width": 310,
+        "height": 174,
+        "mass": 22013.964705882354,
+        "cx": 0.49716585885616127,
+        "cy": 0.6247263090670742
+      }
+    },
+    {
+      "id": "E018",
+      "path": "assets/teams/banners/emblems/e018",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          344,
+          209
+        ],
+        "width": 340,
+        "height": 205,
+        "mass": 23824.831372549022,
+        "cx": 0.4914233048353184,
+        "cy": 0.5414164522302609
+      }
+    },
+    {
+      "id": "E019",
+      "path": "assets/teams/banners/emblems/e019",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          336,
+          247
+        ],
+        "width": 332,
+        "height": 243,
+        "mass": 37227.921568627455,
+        "cx": 0.5145227826122801,
+        "cy": 0.5152030613324922
+      }
+    },
+    {
+      "id": "E020",
+      "path": "assets/teams/banners/emblems/e020",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          275,
+          221
+        ],
+        "width": 271,
+        "height": 217,
+        "mass": 17759.08235294118,
+        "cx": 0.49845279745153576,
+        "cy": 0.5172542254253358
+      }
+    },
+    {
+      "id": "E021",
+      "path": "assets/teams/banners/emblems/e021",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          283,
+          227
+        ],
+        "width": 279,
+        "height": 223,
+        "mass": 26277.843137254902,
+        "cx": 0.5513828125854574,
+        "cy": 0.454001198094439
+      }
+    },
+    {
+      "id": "E022",
+      "path": "assets/teams/banners/emblems/e022",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          319,
+          246
+        ],
+        "width": 315,
+        "height": 242,
+        "mass": 29005.87843137255,
+        "cx": 0.5005635012602497,
+        "cy": 0.5339820585924089
+      }
+    },
+    {
+      "id": "E023",
+      "path": "assets/teams/banners/emblems/e023",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          309,
+          220
+        ],
+        "width": 305,
+        "height": 216,
+        "mass": 14449.698039215687,
+        "cx": 0.5069955537082537,
+        "cy": 0.5044239031724318
+      }
+    },
+    {
+      "id": "E024",
+      "path": "assets/teams/banners/emblems/e024",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          223,
+          219
+        ],
+        "width": 219,
+        "height": 215,
+        "mass": 15059.011764705881,
+        "cx": 0.5510356812606053,
+        "cy": 0.45940027614964885
+      }
+    },
+    {
+      "id": "E025",
+      "path": "assets/teams/banners/emblems/e025",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          338,
+          219
+        ],
+        "width": 334,
+        "height": 215,
+        "mass": 27360.592156862745,
+        "cx": 0.4867382200445215,
+        "cy": 0.4735202096159196
+      }
+    },
+    {
+      "id": "E026",
+      "path": "assets/teams/banners/emblems/e026",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          319,
+          217
+        ],
+        "width": 315,
+        "height": 213,
+        "mass": 18367.909803921568,
+        "cx": 0.5058020715305148,
+        "cy": 0.4288471267005766
+      }
+    },
+    {
+      "id": "E027",
+      "path": "assets/teams/banners/emblems/e027",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          285,
+          226
+        ],
+        "width": 281,
+        "height": 222,
+        "mass": 20784.764705882353,
+        "cx": 0.4999818616706776,
+        "cy": 0.5621720527345688
+      }
+    },
+    {
+      "id": "E028",
+      "path": "assets/teams/banners/emblems/e028",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          294,
+          228
+        ],
+        "width": 290,
+        "height": 224,
+        "mass": 33076.945098039214,
+        "cx": 0.5090347605463817,
+        "cy": 0.47988118675016433
+      }
+    },
+    {
+      "id": "E029",
+      "path": "assets/teams/banners/emblems/e029",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          324,
+          256
+        ],
+        "width": 320,
+        "height": 252,
+        "mass": 33239.9568627451,
+        "cx": 0.5009238005207883,
+        "cy": 0.4307245087685005
+      }
+    },
+    {
+      "id": "E030",
+      "path": "assets/teams/banners/emblems/e030",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          321,
+          248
+        ],
+        "width": 317,
+        "height": 244,
+        "mass": 43845.05098039216,
+        "cx": 0.45223472206944426,
+        "cy": 0.48649792578923884
+      }
+    },
+    {
+      "id": "E031",
+      "path": "assets/teams/banners/emblems/e031",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          347,
+          267
+        ],
+        "width": 343,
+        "height": 263,
+        "mass": 50157.94117647059,
+        "cx": 0.5252500658284741,
+        "cy": 0.4808802601947164
+      }
+    },
+    {
+      "id": "E032",
+      "path": "assets/teams/banners/emblems/e032",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          311,
+          251
+        ],
+        "width": 307,
+        "height": 247,
+        "mass": 33526.84705882353,
+        "cx": 0.5341366588148212,
+        "cy": 0.4810722766547938
+      }
+    },
+    {
+      "id": "E033",
+      "path": "assets/teams/banners/emblems/e033",
+      "profile": {
+        "bbox": [
+          10,
+          8,
+          303,
+          248
+        ],
+        "width": 293,
+        "height": 240,
+        "mass": 30646.70980392157,
+        "cx": 0.5000404778836279,
+        "cy": 0.5237566159849207
+      }
+    },
+    {
+      "id": "E034",
+      "path": "assets/teams/banners/emblems/e034",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          319,
+          249
+        ],
+        "width": 315,
+        "height": 245,
+        "mass": 42689.80392156863,
+        "cx": 0.5092534204359593,
+        "cy": 0.5209529608699963
+      }
+    },
+    {
+      "id": "E035",
+      "path": "assets/teams/banners/emblems/e035",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          313,
+          260
+        ],
+        "width": 309,
+        "height": 256,
+        "mass": 21818.07450980392,
+        "cx": 0.4954867907878527,
+        "cy": 0.47523791190720366
+      }
+    },
+    {
+      "id": "E036",
+      "path": "assets/teams/banners/emblems/e036",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          341,
+          225
+        ],
+        "width": 337,
+        "height": 221,
+        "mass": 29085.933333333334,
+        "cx": 0.4994700015326787,
+        "cy": 0.42478368930858623
+      }
+    },
+    {
+      "id": "E037",
+      "path": "assets/teams/banners/emblems/e037",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          307,
+          234
+        ],
+        "width": 303,
+        "height": 230,
+        "mass": 38306.933333333334,
+        "cx": 0.5330270588108528,
+        "cy": 0.47981752752893336
+      }
+    },
+    {
+      "id": "E038",
+      "path": "assets/teams/banners/emblems/e038",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          320,
+          246
+        ],
+        "width": 316,
+        "height": 242,
+        "mass": 34443.7568627451,
+        "cx": 0.5073995911813283,
+        "cy": 0.48909432853909834
+      }
+    },
+    {
+      "id": "E039",
+      "path": "assets/teams/banners/emblems/e039",
+      "profile": {
+        "bbox": [
+          5,
+          5,
+          324,
+          213
+        ],
+        "width": 319,
+        "height": 208,
+        "mass": 28729.85490196078,
+        "cx": 0.5481536988129276,
+        "cy": 0.48651966083777726
+      }
+    },
+    {
+      "id": "E040",
+      "path": "assets/teams/banners/emblems/e040",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          298,
+          234
+        ],
+        "width": 294,
+        "height": 230,
+        "mass": 32802.93725490196,
+        "cx": 0.5746781025148913,
+        "cy": 0.4647961605979113
+      }
+    },
+    {
+      "id": "E041",
+      "path": "assets/teams/banners/emblems/e041",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          351,
+          241
+        ],
+        "width": 347,
+        "height": 237,
+        "mass": 51071.470588235294,
+        "cx": 0.5309915388747158,
+        "cy": 0.5183731137327987
+      }
+    },
+    {
+      "id": "E042",
+      "path": "assets/teams/banners/emblems/e042",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          306,
+          236
+        ],
+        "width": 302,
+        "height": 232,
+        "mass": 29646.796078431376,
+        "cx": 0.5099534719587895,
+        "cy": 0.5612717483739604
+      }
+    },
+    {
+      "id": "E043",
+      "path": "assets/teams/banners/emblems/e043",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          278,
+          238
+        ],
+        "width": 274,
+        "height": 234,
+        "mass": 37872.901960784315,
+        "cx": 0.5063514916443731,
+        "cy": 0.5007378373661784
+      }
+    },
+    {
+      "id": "E044",
+      "path": "assets/teams/banners/emblems/e044",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          327,
+          238
+        ],
+        "width": 323,
+        "height": 234,
+        "mass": 37811.10196078431,
+        "cx": 0.4889656959620178,
+        "cy": 0.5232716861071217
+      }
+    },
+    {
+      "id": "E045",
+      "path": "assets/teams/banners/emblems/e045",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          245,
+          259
+        ],
+        "width": 241,
+        "height": 255,
+        "mass": 48691.850980392155,
+        "cx": 0.4653533276016077,
+        "cy": 0.5214614657657637
+      }
+    },
+    {
+      "id": "E046",
+      "path": "assets/teams/banners/emblems/e046",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          314,
+          273
+        ],
+        "width": 310,
+        "height": 269,
+        "mass": 41845.674509803925,
+        "cx": 0.5039562396822587,
+        "cy": 0.5152129833799847
+      }
+    },
+    {
+      "id": "E047",
+      "path": "assets/teams/banners/emblems/e047",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          274,
+          252
+        ],
+        "width": 270,
+        "height": 248,
+        "mass": 42887.890196078435,
+        "cx": 0.5260727792218833,
+        "cy": 0.570064974087214
+      }
+    },
+    {
+      "id": "E048",
+      "path": "assets/teams/banners/emblems/e048",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          331,
+          237
+        ],
+        "width": 327,
+        "height": 233,
+        "mass": 41486.09019607843,
+        "cx": 0.5009686609780991,
+        "cy": 0.5501719766438719
+      }
+    },
+    {
+      "id": "E049",
+      "path": "assets/teams/banners/emblems/e049",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          295,
+          300
+        ],
+        "width": 291,
+        "height": 296,
+        "mass": 34256.737254901964,
+        "cx": 0.5098023734489816,
+        "cy": 0.5702363535552897
+      }
+    },
+    {
+      "id": "E050",
+      "path": "assets/teams/banners/emblems/e050",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          197,
+          370
+        ],
+        "width": 193,
+        "height": 366,
+        "mass": 20135.827450980392,
+        "cx": 0.491979140934266,
+        "cy": 0.5298254864402155
+      }
+    },
+    {
+      "id": "E051",
+      "path": "assets/teams/banners/emblems/e051",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          286,
+          376
+        ],
+        "width": 282,
+        "height": 372,
+        "mass": 33839.79215686274,
+        "cx": 0.5057502944989607,
+        "cy": 0.48918987006840686
+      }
+    },
+    {
+      "id": "E052",
+      "path": "assets/teams/banners/emblems/e052",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          312,
+          262
+        ],
+        "width": 308,
+        "height": 258,
+        "mass": 49364.98039215687,
+        "cx": 0.49467018189630146,
+        "cy": 0.5185817237082165
+      }
+    },
+    {
+      "id": "E053",
+      "path": "assets/teams/banners/emblems/e053",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          293,
+          363
+        ],
+        "width": 289,
+        "height": 359,
+        "mass": 36114.83921568627,
+        "cx": 0.5386909020495309,
+        "cy": 0.4780811373999686
+      }
+    },
+    {
+      "id": "E054",
+      "path": "assets/teams/banners/emblems/e054",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          302,
+          322
+        ],
+        "width": 298,
+        "height": 318,
+        "mass": 30530.70980392157,
+        "cx": 0.4993907956665489,
+        "cy": 0.5394350559836798
+      }
+    },
+    {
+      "id": "E055",
+      "path": "assets/teams/banners/emblems/e055",
+      "profile": {
+        "bbox": [
+          3,
+          3,
+          310,
+          386
+        ],
+        "width": 307,
+        "height": 383,
+        "mass": 43568.38823529412,
+        "cx": 0.4936921674206174,
+        "cy": 0.5363544679832192
+      }
+    },
+    {
+      "id": "E056",
+      "path": "assets/teams/banners/emblems/e056",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          297,
+          317
+        ],
+        "width": 293,
+        "height": 313,
+        "mass": 42453.67843137255,
+        "cx": 0.4602829130297424,
+        "cy": 0.40144970101324007
+      }
+    },
+    {
+      "id": "E057",
+      "path": "assets/teams/banners/emblems/e057",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          300,
+          352
+        ],
+        "width": 296,
+        "height": 348,
+        "mass": 34190.49411764706,
+        "cx": 0.4928702089653172,
+        "cy": 0.48801608514810296
+      }
+    },
+    {
+      "id": "E058",
+      "path": "assets/teams/banners/emblems/e058",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          322,
+          376
+        ],
+        "width": 318,
+        "height": 372,
+        "mass": 33755.66274509804,
+        "cx": 0.5118743210449371,
+        "cy": 0.5011519751355433
+      }
+    },
+    {
+      "id": "E059",
+      "path": "assets/teams/banners/emblems/e059",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          287,
+          257
+        ],
+        "width": 283,
+        "height": 253,
+        "mass": 26913.678431372544,
+        "cx": 0.5102416428652952,
+        "cy": 0.5998709389169803
+      }
+    },
+    {
+      "id": "E060",
+      "path": "assets/teams/banners/emblems/e060",
+      "profile": {
+        "bbox": [
+          3,
+          4,
+          246,
+          196
+        ],
+        "width": 243,
+        "height": 192,
+        "mass": 28932.090196078432,
+        "cx": 0.5074114735015876,
+        "cy": 0.4887709717349607
+      }
+    },
+    {
+      "id": "E061",
+      "path": "assets/teams/banners/emblems/e061",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          259,
+          263
+        ],
+        "width": 255,
+        "height": 259,
+        "mass": 24594.980392156864,
+        "cx": 0.5366689945767136,
+        "cy": 0.5074512027231537
+      }
+    },
+    {
+      "id": "E062",
+      "path": "assets/teams/banners/emblems/e062",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          246,
+          269
+        ],
+        "width": 242,
+        "height": 265,
+        "mass": 23592.003921568627,
+        "cx": 0.4891541345233108,
+        "cy": 0.475518420678742
+      }
+    },
+    {
+      "id": "E063",
+      "path": "assets/teams/banners/emblems/e063",
+      "profile": {
+        "bbox": [
+          3,
+          4,
+          244,
+          239
+        ],
+        "width": 241,
+        "height": 235,
+        "mass": 31898.964705882354,
+        "cx": 0.5077874701855158,
+        "cy": 0.5086114666611172
+      }
+    },
+    {
+      "id": "E064",
+      "path": "assets/teams/banners/emblems/e064",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          266,
+          231
+        ],
+        "width": 262,
+        "height": 227,
+        "mass": 27685.713725490197,
+        "cx": 0.4978569157533062,
+        "cy": 0.4863433719111177
+      }
+    },
+    {
+      "id": "E065",
+      "path": "assets/teams/banners/emblems/e065",
+      "profile": {
+        "bbox": [
+          4,
+          3,
+          231,
+          237
+        ],
+        "width": 227,
+        "height": 234,
+        "mass": 15625.941176470587,
+        "cx": 0.5353987327724017,
+        "cy": 0.44997844272636195
+      }
+    },
+    {
+      "id": "E066",
+      "path": "assets/teams/banners/emblems/e066",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          252,
+          163
+        ],
+        "width": 248,
+        "height": 159,
+        "mass": 14425.141176470588,
+        "cx": 0.4981135794118886,
+        "cy": 0.502220624902759
+      }
+    },
+    {
+      "id": "E067",
+      "path": "assets/teams/banners/emblems/e067",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          169,
+          238
+        ],
+        "width": 165,
+        "height": 234,
+        "mass": 33001.96862745099,
+        "cx": 0.4933314905580849,
+        "cy": 0.5007377674867979
+      }
+    },
+    {
+      "id": "E068",
+      "path": "assets/teams/banners/emblems/e068",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          237,
+          253
+        ],
+        "width": 233,
+        "height": 249,
+        "mass": 38672.00784313725,
+        "cx": 0.4994437317855527,
+        "cy": 0.526152338257007
+      }
+    },
+    {
+      "id": "E069",
+      "path": "assets/teams/banners/emblems/e069",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          259,
+          230
+        ],
+        "width": 255,
+        "height": 226,
+        "mass": 32170.960784313727,
+        "cx": 0.5026717205963349,
+        "cy": 0.6302224054080932
+      }
+    },
+    {
+      "id": "E070",
+      "path": "assets/teams/banners/emblems/e070",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          237,
+          236
+        ],
+        "width": 233,
+        "height": 232,
+        "mass": 15082.992156862745,
+        "cx": 0.493809395763681,
+        "cy": 0.4999024537235394
+      }
+    },
+    {
+      "id": "E071",
+      "path": "assets/teams/banners/emblems/e071",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          194,
+          236
+        ],
+        "width": 190,
+        "height": 232,
+        "mass": 38859.0,
+        "cx": 0.5064113669565746,
+        "cy": 0.5214654343321056
+      }
+    },
+    {
+      "id": "E072",
+      "path": "assets/teams/banners/emblems/e072",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          248,
+          216
+        ],
+        "width": 244,
+        "height": 212,
+        "mass": 13364.058823529413,
+        "cx": 0.5175573726716113,
+        "cy": 0.4978658315710929
+      }
+    },
+    {
+      "id": "E073",
+      "path": "assets/teams/banners/emblems/e073",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          213,
+          222
+        ],
+        "width": 209,
+        "height": 218,
+        "mass": 15018.019607843136,
+        "cx": 0.5239647800652225,
+        "cy": 0.5045883615666308
+      }
+    },
+    {
+      "id": "E074",
+      "path": "assets/teams/banners/emblems/e074",
+      "profile": {
+        "bbox": [
+          5,
+          4,
+          175,
+          284
+        ],
+        "width": 170,
+        "height": 280,
+        "mass": 22984.972549019607,
+        "cx": 0.5553611769571405,
+        "cy": 0.40163789026351066
+      }
+    },
+    {
+      "id": "E075",
+      "path": "assets/teams/banners/emblems/e075",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          223,
+          222
+        ],
+        "width": 219,
+        "height": 218,
+        "mass": 17042.941176470587,
+        "cx": 0.3950034591067599,
+        "cy": 0.5246636439219854
+      }
+    },
+    {
+      "id": "E076",
+      "path": "assets/teams/banners/emblems/e076",
+      "profile": {
+        "bbox": [
+          5,
+          4,
+          207,
+          225
+        ],
+        "width": 202,
+        "height": 221,
+        "mass": 34680.03529411765,
+        "cx": 0.5059913219433863,
+        "cy": 0.4926909786533257
+      }
+    },
+    {
+      "id": "E077",
+      "path": "assets/teams/banners/emblems/e077",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          204,
+          266
+        ],
+        "width": 200,
+        "height": 262,
+        "mass": 14318.98431372549,
+        "cx": 0.5981289429007041,
+        "cy": 0.40257380990534375
+      }
+    },
+    {
+      "id": "E078",
+      "path": "assets/teams/banners/emblems/e078",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          262,
+          267
+        ],
+        "width": 258,
+        "height": 263,
+        "mass": 51570.894117647054,
+        "cx": 0.503909330923729,
+        "cy": 0.49873224731199167
+      }
+    },
+    {
+      "id": "E079",
+      "path": "assets/teams/banners/emblems/e079",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          278,
+          249
+        ],
+        "width": 274,
+        "height": 245,
+        "mass": 26850.760784313727,
+        "cx": 0.5021068155625609,
+        "cy": 0.5181350854170436
+      }
+    },
+    {
+      "id": "E080",
+      "path": "assets/teams/banners/emblems/e080",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          274,
+          223
+        ],
+        "width": 270,
+        "height": 219,
+        "mass": 30953.870588235295,
+        "cx": 0.5781114706171878,
+        "cy": 0.5245490795723411
+      }
+    },
+    {
+      "id": "E081",
+      "path": "assets/teams/banners/emblems/e081",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          260,
+          242
+        ],
+        "width": 256,
+        "height": 238,
+        "mass": 25834.30980392157,
+        "cx": 0.5522860807495663,
+        "cy": 0.5099141657817087
+      }
+    },
+    {
+      "id": "E082",
+      "path": "assets/teams/banners/emblems/e082",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          275,
+          218
+        ],
+        "width": 271,
+        "height": 214,
+        "mass": 29470.0,
+        "cx": 0.5025075025496258,
+        "cy": 0.3984701238588094
+      }
+    },
+    {
+      "id": "E083",
+      "path": "assets/teams/banners/emblems/e083",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          279,
+          246
+        ],
+        "width": 275,
+        "height": 242,
+        "mass": 34281.82745098039,
+        "cx": 0.5003579976257616,
+        "cy": 0.5038941073293517
+      }
+    },
+    {
+      "id": "E084",
+      "path": "assets/teams/banners/emblems/e084",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          263,
+          239
+        ],
+        "width": 259,
+        "height": 235,
+        "mass": 38127.03921568628,
+        "cx": 0.5430412393758873,
+        "cy": 0.512271967441522
+      }
+    },
+    {
+      "id": "E085",
+      "path": "assets/teams/banners/emblems/e085",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          251,
+          228
+        ],
+        "width": 247,
+        "height": 224,
+        "mass": 25237.823529411766,
+        "cx": 0.5274020789884429,
+        "cy": 0.47055815105612114
+      }
+    },
+    {
+      "id": "E086",
+      "path": "assets/teams/banners/emblems/e086",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          266,
+          228
+        ],
+        "width": 262,
+        "height": 224,
+        "mass": 20957.211764705884,
+        "cx": 0.5454226365981966,
+        "cy": 0.560944460001241
+      }
+    },
+    {
+      "id": "E055v",
+      "path": "assets/teams/banners/emblems/e055v",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          194,
+          231
+        ],
+        "width": 190,
+        "height": 227,
+        "mass": 17372.41176470588,
+        "cx": 0.4877718144024781,
+        "cy": 0.6297930780382107
+      }
+    },
+    {
+      "id": "E056v",
+      "path": "assets/teams/banners/emblems/e056v",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          255,
+          223
+        ],
+        "width": 251,
+        "height": 219,
+        "mass": 36414.86666666667,
+        "cx": 0.4896628110523253,
+        "cy": 0.4481209039787376
+      }
+    },
+    {
+      "id": "E049v",
+      "path": "assets/teams/banners/emblems/e049v",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          233,
+          202
+        ],
+        "width": 229,
+        "height": 198,
+        "mass": 17791.945098039214,
+        "cx": 0.5070500938729504,
+        "cy": 0.581521325917336
+      }
+    },
+    {
+      "id": "E050v",
+      "path": "assets/teams/banners/emblems/e050v",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          256,
+          227
+        ],
+        "width": 252,
+        "height": 223,
+        "mass": 12329.650980392156,
+        "cx": 0.5244164182353122,
+        "cy": 0.5657423117951663
+      }
+    },
+    {
+      "id": "E051v",
+      "path": "assets/teams/banners/emblems/e051v",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          206,
+          220
+        ],
+        "width": 202,
+        "height": 216,
+        "mass": 15219.945098039218,
+        "cx": 0.49905773030977146,
+        "cy": 0.49773289400612775
+      }
+    },
+    {
+      "id": "E052v",
+      "path": "assets/teams/banners/emblems/e052v",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          290,
+          184
+        ],
+        "width": 286,
+        "height": 180,
+        "mass": 31418.87843137255,
+        "cx": 0.5067409609327956,
+        "cy": 0.49724010068131885
+      }
+    },
+    {
+      "id": "E053v",
+      "path": "assets/teams/banners/emblems/e053v",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          240,
+          227
+        ],
+        "width": 236,
+        "height": 223,
+        "mass": 19636.91764705882,
+        "cx": 0.5368238332133317,
+        "cy": 0.47523652108026426
+      }
+    },
+    {
+      "id": "E054v",
+      "path": "assets/teams/banners/emblems/e054v",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          234,
+          241
+        ],
+        "width": 230,
+        "height": 237,
+        "mass": 16782.933333333334,
+        "cx": 0.5028170652881,
+        "cy": 0.5343927088778594
+      }
+    },
+    {
+      "id": "E058v",
+      "path": "assets/teams/banners/emblems/e058v",
+      "profile": {
+        "bbox": [
+          4,
+          5,
+          260,
+          256
+        ],
+        "width": 256,
+        "height": 251,
+        "mass": 24907.62745098039,
+        "cx": 0.49039687124101283,
+        "cy": 0.5054501290996181
+      }
+    },
+    {
+      "id": "E057v",
+      "path": "assets/teams/banners/emblems/e057v",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          223,
+          234
+        ],
+        "width": 219,
+        "height": 230,
+        "mass": 22172.91764705882,
+        "cx": 0.5008201468200939,
+        "cy": 0.4772167865559394
+      }
+    },
+    {
+      "id": "E087",
+      "path": "assets/teams/banners/emblems/e087",
+      "profile": {
+        "bbox": [
+          4,
+          4,
+          199,
+          226
+        ],
+        "width": 195,
+        "height": 222,
+        "mass": 31817.98431372549,
+        "cx": 0.4957398709920714,
+        "cy": 0.4999081204077983
+      }
+    },
+    {
+      "id": "E088",
+      "path": "assets/teams/banners/emblems/e088",
+      "profile": {
+        "bbox": [
+          6,
+          6,
+          270,
+          230
+        ],
+        "width": 264,
+        "height": 224,
+        "mass": 34887.92941176471,
+        "cx": 0.5076658406076402,
+        "cy": 0.47269512987115175
+      }
+    }
+  ]
+}
