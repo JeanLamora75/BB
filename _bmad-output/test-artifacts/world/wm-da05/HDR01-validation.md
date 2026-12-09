@@ -1,0 +1,3 @@
+# HDR01-RB — validation et raccordement Monde
+
+Le porteur a validé le visuel héraldique avec ballon à pointes et initiales RB. Le master généré par IA et son export réduit sont livrés dans BB-WM-DA05-HDR01-RB.zip ; déposer les deux PNG dans assets/world/ornaments sur la branche dédiée. Les empreintes sont dans scripts/world/spike/HDR01-manifest.json. Le code est prêt, avec repli textuel RB si l'image manque ou en couleurs forcées. Aucun remplacement de l'asset par une approximation. Aucun changement de carte, de navigation, de main ou Jira. Validation artistique du visuel source acquise, qualification de l'intégration et certification BB-GFX V2 non acquises.

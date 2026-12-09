@@ -1,0 +1,29 @@
+{
+  "id": "HDR01",
+  "variant": "RB",
+  "status": "ARTISTIC_VALIDATED",
+  "validation": "Yes je valide, c'est très réussi",
+  "origin": "Image générée par IA, approuvée par le porteur ; hors certification BB-GFX V2 et hors assemblage Pillow V2.",
+  "source": {
+    "path": "assets/world/ornaments/HDR01-RB-atlas-du-monde-source.png",
+    "width": 2172,
+    "height": 724,
+    "mode": "RGBA",
+    "sha256": "5e80a3dac3e7c3ae9011fc8bdb0c1cda79ae76e852058b5cca04ce0ceaa101f4"
+  },
+  "runtime": {
+    "path": "assets/world/ornaments/HDR01-RB-atlas-du-monde.png",
+    "width": 720,
+    "height": 240,
+    "mode": "RGBA",
+    "sha256": "188365eca5a5e587ec7cf560863c64a2ce757e786987d30abd1098b168cee123",
+    "derivation": "Pillow LANCZOS resize, PNG optimize, no artistic changes"
+  },
+  "binary_publication": "PENDING_MANUAL_UPLOAD",
+  "integration": "Code committed; fallback RB until PNG uploaded. World player only; accessible HTML title retained. Browser qualification pending.",
+  "notes": [
+    "Initiales RB, projet BB inchangé",
+    "Le PNG source inclut la typographie du lockup approuvé ; texte HTML accessible conservé.",
+    "Le serveur expose uniquement la version runtime, pas le master."
+  ]
+}

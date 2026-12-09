@@ -12,7 +12,7 @@
 </head>
 <body class="wm-medieval" data-view="world" data-mode="player">
   <header>
-    <div class="wm-brand"><span class="wm-brand-mark" aria-hidden="true">BB</span><div class="wm-brand-copy"><h1 class="wm-title"><span class="wm-lab-title">BB World Lab</span><span class="wm-atlas-title">Atlas du Monde</span></h1><p><span class="wm-lab-title">Spike · Cartographie RUN candidate</span><span class="wm-atlas-title">BB · Campagne simulée</span></p></div></div>
+    <div class="wm-brand"><img id="wm-hdr01" class="wm-hdr01" alt="" width="720" height="240" hidden><span class="wm-brand-mark" aria-hidden="true">RB</span><div class="wm-brand-copy"><h1 class="wm-title"><span class="wm-lab-title">BB World Lab</span><span class="wm-atlas-title">Atlas du Monde</span></h1><p><span class="wm-lab-title">Spike · Cartographie RUN candidate</span><span class="wm-atlas-title">Campagne simulée</span></p></div></div>
     <label>Mode <select id="mode"><option value="player">Joueur</option><option value="lab">Laboratoire</option></select></label>
     <label class="wm-technical">Profil <select id="profile"><option value="auto">Auto</option><option value="eco">Économique</option><option value="standard">Standard</option><option value="hd">HD</option></select></label>
     <label class="wm-technical"><input id="frame" type="checkbox"> Cadre décoratif</label>
@@ -46,6 +46,7 @@
       <div id="panel-body"></div>
     </aside>
   </main>
+  <script type="module" src="./wm-da05-header.mjs"></script>
   <script type="module" src="./app.mjs"></script>
 </body>
 </html>
