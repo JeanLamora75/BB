@@ -1,0 +1,793 @@
+{
+  "schemaVersion": 1,
+  "version": "world-lab-run-v1",
+  "status": "candidate-not-activated",
+  "engine": {
+    "name": "world-lab-spike",
+    "referenceCommit": "cfcc8cdc6bc1d9207c0a006589f6bc14d7ab19fa"
+  },
+  "geometryVersion": "W05-bfbb99474943bd144cf90d0a69814dfd9a62683f",
+  "sourceCommit": "2c201b10c87d6c2d2ae0abf02f466fed92142c1e",
+  "approvalCommit": "cfcc8cdc6bc1d9207c0a006589f6bc14d7ab19fa",
+  "sources": {
+    "master": {
+      "path": "data/checkpoint-w05/W05-maitre.svg",
+      "gitBlob": "bfbb99474943bd144cf90d0a69814dfd9a62683f",
+      "sha256": "67f162f1aa504666a19b7e40dbe447cbd6bdad056cdf5e887fe9ecdb0c4f36c2",
+      "bytes": 284136
+    },
+    "territories": {
+      "path": "data/checkpoint-w05/catalogue-55-entites.json",
+      "gitBlob": "302f5573a95c01e447c11de967f91fbf8f31c35c",
+      "sha256": "1ac47bbe0f8b8a25d450e95fc856f6e6f78887cfb4d03874dc21486a17d79c94",
+      "bytes": 92966
+    },
+    "surfaces": {
+      "path": "data/checkpoint-w05/surfaces-222.csv",
+      "gitBlob": "9e154bd073fb2d8aa5d178611ff360ddeb6045d2",
+      "sha256": "dde0ed0bdd6a77e0b6eb101723c701f1fa3d13bf5781e87783c103768c853fe7",
+      "bytes": 18095
+    },
+    "destinations": {
+      "path": "data/checkpoint-wl02/WL02-destinations-50.csv",
+      "gitBlob": "8addd47bd141ab9e81735614e9026ca3dc0da8db",
+      "sha256": "500e0c49ac57e458eb8678380d56551f3603ffc34230d9af3fcfeeab74a903cc",
+      "bytes": 2035
+    },
+    "regions": {
+      "path": "data/checkpoint-wl03/WL03-1b-regions.svg",
+      "gitBlob": "41a7ab80cd53ae33e05e8fcb6f3902d2f3498c7c",
+      "sha256": "c1e9be699de315c19f0d02b9a6ff031cd0856443cfb30fb2f92201d5e5441f13",
+      "bytes": 260160
+    }
+  },
+  "artReference": "C05-V2 / WL05.5b–f",
+  "encodingArtifacts": {
+    "baseline": {
+      "run": 48290896146,
+      "id": 16277985746,
+      "zipSha256": "3cfd0f1e3e2996fe622676be48aac01adee094e008912b808edfd131c74d2d6d"
+    },
+    "supplement": {
+      "run": 48291847813,
+      "id": 16278820756,
+      "zipSha256": "79beaf9909feb3f482e1f06585bcad9890ec4d93f6e0d8e1a6e061143596ba78"
+    }
+  },
+  "catalogue": {
+    "path": "run-catalogue.json",
+    "sha256": "950ee85afb7aac17c1e0a57bc6c611be0da8012b722704a1aaec783370751039"
+  },
+  "world": {
+    "viewBox": [
+      0,
+      0,
+      1448,
+      1086
+    ],
+    "territoryCount": 55,
+    "surfaceCount": 222,
+    "destinationCount": 50,
+    "mapId": "R00",
+    "showDestinationMarkers": false
+  },
+  "regions": [
+    {
+      "id": "R01",
+      "name": "Pacifique",
+      "territoryIds": [
+        "WA",
+        "OR",
+        "CA",
+        "NV"
+      ]
+    },
+    {
+      "id": "R02",
+      "name": "Rocheuses",
+      "territoryIds": [
+        "ID",
+        "MT",
+        "WY",
+        "UT",
+        "CO"
+      ]
+    },
+    {
+      "id": "R03",
+      "name": "Sud-Ouest",
+      "territoryIds": [
+        "AZ",
+        "NM",
+        "IND-02"
+      ]
+    },
+    {
+      "id": "R04",
+      "name": "Grandes Plaines",
+      "territoryIds": [
+        "ND",
+        "SD",
+        "NE",
+        "KS",
+        "OK"
+      ]
+    },
+    {
+      "id": "R05",
+      "name": "Golfe du Mexique",
+      "territoryIds": [
+        "TX",
+        "LA",
+        "MS",
+        "AL"
+      ]
+    },
+    {
+      "id": "R06",
+      "name": "Grands Lacs",
+      "territoryIds": [
+        "MN",
+        "WI",
+        "MI",
+        "IL",
+        "IN",
+        "OH",
+        "IND-01"
+      ]
+    },
+    {
+      "id": "R07",
+      "name": "Centre-Est",
+      "territoryIds": [
+        "IA",
+        "MO",
+        "AR",
+        "KY",
+        "TN"
+      ]
+    },
+    {
+      "id": "R08",
+      "name": "Sud-Est",
+      "territoryIds": [
+        "GA",
+        "FL",
+        "SC",
+        "NC",
+        "IND-04"
+      ]
+    },
+    {
+      "id": "R09",
+      "name": "Atlantique central",
+      "territoryIds": [
+        "VA",
+        "WV",
+        "MD",
+        "DE",
+        "NJ",
+        "PA",
+        "IND-03"
+      ]
+    },
+    {
+      "id": "R10",
+      "name": "Nord-Est",
+      "territoryIds": [
+        "NY",
+        "VT",
+        "NH",
+        "ME",
+        "MA",
+        "CT",
+        "RI"
+      ]
+    },
+    {
+      "id": "R11",
+      "name": "Alaska",
+      "territoryIds": [
+        "AK"
+      ]
+    },
+    {
+      "id": "R12",
+      "name": "Hawaï",
+      "territoryIds": [
+        "HI"
+      ]
+    }
+  ],
+  "profiles": {
+    "eco": {
+      "limits": {
+        "longSide": 1024,
+        "world": 300000,
+        "region": 400000,
+        "symbols": 100000,
+        "dpr": 1
+      },
+      "maps": {
+        "R00": {
+          "defaultFund": "RUN-R00-eco-map-default",
+          "estimatedDecodedFundBytes": 3145728,
+          "optionalFramePair": {
+            "fund": "RUN-R00-eco-map-default",
+            "frame": "RUN-R00-eco-frame-default",
+            "defaultEnabled": false,
+            "bytes": 287804,
+            "estimatedDecodedRgbaBytes": 6602752,
+            "mobileNormalEligible": true,
+            "mobileTransitionEligibleAlone": true
+          }
+        },
+        "R01": {
+          "defaultFund": "RUN-R01-eco-map-default",
+          "estimatedDecodedFundBytes": 3194880,
+          "optionalFramePair": {
+            "fund": "RUN-R01-eco-map-default",
+            "frame": "RUN-R01-eco-frame-default",
+            "defaultEnabled": false,
+            "bytes": 389230,
+            "estimatedDecodedRgbaBytes": 6078464,
+            "mobileNormalEligible": true,
+            "mobileTransitionEligibleAlone": true
+          }
+        },
+        "R02": {
+          "defaultFund": "RUN-R02-eco-map-default",
+          "estimatedDecodedFundBytes": 3485696,
+          "optionalFramePair": {
+            "fund": "RUN-R02-eco-map-default",
+            "frame": "RUN-R02-eco-frame-default",
+            "defaultEnabled": false,
+            "bytes": 390672,
+            "estimatedDecodedRgbaBytes": 6574080,
+            "mobileNormalEligible": true,
+            "mobileTransitionEligibleAlone": true
+          }
+        },
+        "R03": {
+          "defaultFund": "RUN-R03-eco-map-default",
+          "estimatedDecodedFundBytes": 3506176,
+          "optionalFramePair": {
+            "fund": "RUN-R03-eco-map-default",
+            "frame": "RUN-R03-eco-frame-default",
+            "defaultEnabled": false,
+            "bytes": 381450,
+            "estimatedDecodedRgbaBytes": 6541312,
+            "mobileNormalEligible": true,
+            "mobileTransitionEligibleAlone": true
+          }
+        },
+        "R04": {
+          "defaultFund": "RUN-R04-eco-map-default",
+          "estimatedDecodedFundBytes": 2752512,
+          "optionalFramePair": {
+            "fund": "RUN-R04-eco-map-default",
+            "frame": "RUN-R04-eco-frame-default",
+            "defaultEnabled": false,
+            "bytes": 374656,
+            "estimatedDecodedRgbaBytes": 5255168,
+            "mobileNormalEligible": true,
+            "mobileTransitionEligibleAlone": true
+          }
+        },
+        "R05": {
+          "defaultFund": "RUN-R05-eco-map-default",
+          "estimatedDecodedFundBytes": 3022848,
+          "optionalFramePair": {
+            "fund": "RUN-R05-eco-map-default",
+            "frame": "RUN-R05-eco-frame-default",
+            "defaultEnabled": false,
+            "bytes": 397206,
+            "estimatedDecodedRgbaBytes": 6434816,
+            "mobileNormalEligible": true,
+            "mobileTransitionEligibleAlone": true
+          }
+        },
+        "R06": {
+          "defaultFund": "RUN-R06-eco-map-default",
+          "estimatedDecodedFundBytes": 3997696,
+          "optionalFramePair": {
+            "fund": "RUN-R06-eco-map-default",
+            "frame": "RUN-R06-eco-frame-default",
+            "defaultEnabled": false,
+            "bytes": 365502,
+            "estimatedDecodedRgbaBytes": 7540736,
+            "mobileNormalEligible": true,
+            "mobileTransitionEligibleAlone": true
+          }
+        },
+        "R07": {
+          "defaultFund": "RUN-R07-eco-map-default",
+          "estimatedDecodedFundBytes": 3330048,
+          "optionalFramePair": {
+            "fund": "RUN-R07-eco-map-default",
+            "frame": "RUN-R07-eco-frame-default",
+            "defaultEnabled": false,
+            "bytes": 310560,
+            "estimatedDecodedRgbaBytes": 7135232,
+            "mobileNormalEligible": true,
+            "mobileTransitionEligibleAlone": true
+          }
+        },
+        "R08": {
+          "defaultFund": "RUN-R08-eco-map-default",
+          "estimatedDecodedFundBytes": 3829760,
+          "optionalFramePair": {
+            "fund": "RUN-R08-eco-map-default",
+            "frame": "RUN-R08-eco-frame-default",
+            "defaultEnabled": false,
+            "bytes": 323768,
+            "estimatedDecodedRgbaBytes": 7208960,
+            "mobileNormalEligible": true,
+            "mobileTransitionEligibleAlone": true
+          }
+        },
+        "R09": {
+          "defaultFund": "RUN-R09-eco-map-default",
+          "estimatedDecodedFundBytes": 3129344,
+          "optionalFramePair": {
+            "fund": "RUN-R09-eco-map-default",
+            "frame": "RUN-R09-eco-frame-default",
+            "defaultEnabled": false,
+            "bytes": 307294,
+            "estimatedDecodedRgbaBytes": 6832128,
+            "mobileNormalEligible": true,
+            "mobileTransitionEligibleAlone": true
+          }
+        },
+        "R10": {
+          "defaultFund": "RUN-R10-eco-map-default",
+          "estimatedDecodedFundBytes": 3592192,
+          "optionalFramePair": {
+            "fund": "RUN-R10-eco-map-default",
+            "frame": "RUN-R10-eco-frame-default",
+            "defaultEnabled": false,
+            "bytes": 313786,
+            "estimatedDecodedRgbaBytes": 7749632,
+            "mobileNormalEligible": true,
+            "mobileTransitionEligibleAlone": true
+          }
+        },
+        "R11": {
+          "defaultFund": "RUN-R11-eco-map-default",
+          "estimatedDecodedFundBytes": 2916352,
+          "optionalFramePair": {
+            "fund": "RUN-R11-eco-map-default",
+            "frame": "RUN-R11-eco-frame-default",
+            "defaultEnabled": false,
+            "bytes": 341706,
+            "estimatedDecodedRgbaBytes": 6307840,
+            "mobileNormalEligible": true,
+            "mobileTransitionEligibleAlone": true
+          }
+        },
+        "R12": {
+          "defaultFund": "RUN-R12-eco-map-default",
+          "estimatedDecodedFundBytes": 2994176,
+          "optionalFramePair": {
+            "fund": "RUN-R12-eco-map-default",
+            "frame": "RUN-R12-eco-frame-default",
+            "defaultEnabled": false,
+            "bytes": 296120,
+            "estimatedDecodedRgbaBytes": 6492160,
+            "mobileNormalEligible": true,
+            "mobileTransitionEligibleAlone": true
+          }
+        }
+      },
+      "markers": {
+        "B04-M01": "RUN-B04-M01-eco-marker-default",
+        "B04-V01": "RUN-B04-V01-eco-marker-default",
+        "B04-P01": "RUN-B04-P01-eco-marker-default",
+        "B04-L01": "RUN-B04-L01-eco-marker-default"
+      }
+    },
+    "standard": {
+      "limits": {
+        "longSide": 2048,
+        "world": 600000,
+        "region": 800000,
+        "symbols": 150000,
+        "dpr": 2
+      },
+      "maps": {
+        "R00": {
+          "defaultFund": "RUN-R00-standard-map-default",
+          "estimatedDecodedFundBytes": 9633792,
+          "optionalFramePair": {
+            "fund": "RUN-R00-standard-map-framed",
+            "frame": "RUN-R00-standard-frame-paired",
+            "defaultEnabled": false,
+            "bytes": 569926,
+            "estimatedDecodedRgbaBytes": 17432064,
+            "mobileNormalEligible": true,
+            "mobileTransitionEligibleAlone": true
+          }
+        },
+        "R01": {
+          "defaultFund": "RUN-R01-standard-map-default",
+          "estimatedDecodedFundBytes": 12301200,
+          "optionalFramePair": {
+            "fund": "RUN-R01-standard-map-default",
+            "frame": "RUN-R01-standard-frame-default",
+            "defaultEnabled": false,
+            "bytes": 798444,
+            "estimatedDecodedRgbaBytes": 23835536,
+            "mobileNormalEligible": true,
+            "mobileTransitionEligibleAlone": true
+          }
+        },
+        "R02": {
+          "defaultFund": "RUN-R02-standard-map-default",
+          "estimatedDecodedFundBytes": 7324020,
+          "optionalFramePair": {
+            "fund": "RUN-R02-standard-map-default",
+            "frame": "RUN-R02-standard-frame-default",
+            "defaultEnabled": false,
+            "bytes": 798318,
+            "estimatedDecodedRgbaBytes": 15585120,
+            "mobileNormalEligible": true,
+            "mobileTransitionEligibleAlone": true
+          }
+        },
+        "R03": {
+          "defaultFund": "RUN-R03-standard-map-default",
+          "estimatedDecodedFundBytes": 5008608,
+          "optionalFramePair": {
+            "fund": "RUN-R03-standard-map-default",
+            "frame": "RUN-R03-standard-frame-default",
+            "defaultEnabled": false,
+            "bytes": 763936,
+            "estimatedDecodedRgbaBytes": 10794696,
+            "mobileNormalEligible": true,
+            "mobileTransitionEligibleAlone": true
+          }
+        },
+        "R04": {
+          "defaultFund": "RUN-R04-standard-map-default",
+          "estimatedDecodedFundBytes": 9409392,
+          "optionalFramePair": {
+            "fund": "RUN-R04-standard-map-default",
+            "frame": "RUN-R04-standard-frame-default",
+            "defaultEnabled": false,
+            "bytes": 685064,
+            "estimatedDecodedRgbaBytes": 19411824,
+            "mobileNormalEligible": true,
+            "mobileTransitionEligibleAlone": true
+          }
+        },
+        "R05": {
+          "defaultFund": "RUN-R05-standard-map-default",
+          "estimatedDecodedFundBytes": 12091392,
+          "optionalFramePair": {
+            "fund": "RUN-R05-standard-map-framed",
+            "frame": "RUN-R05-standard-frame-paired",
+            "defaultEnabled": false,
+            "bytes": 624938,
+            "estimatedDecodedRgbaBytes": 25739264,
+            "mobileNormalEligible": false,
+            "mobileTransitionEligibleAlone": true
+          }
+        },
+        "R06": {
+          "defaultFund": "RUN-R06-standard-map-default",
+          "estimatedDecodedFundBytes": 8673732,
+          "optionalFramePair": {
+            "fund": "RUN-R06-standard-map-default",
+            "frame": "RUN-R06-standard-frame-default",
+            "defaultEnabled": false,
+            "bytes": 775048,
+            "estimatedDecodedRgbaBytes": 18462576,
+            "mobileNormalEligible": true,
+            "mobileTransitionEligibleAlone": true
+          }
+        },
+        "R07": {
+          "defaultFund": "RUN-R07-standard-map-default",
+          "estimatedDecodedFundBytes": 9275040,
+          "optionalFramePair": {
+            "fund": "RUN-R07-standard-map-default",
+            "frame": "RUN-R07-standard-frame-default",
+            "defaultEnabled": false,
+            "bytes": 764100,
+            "estimatedDecodedRgbaBytes": 19877040,
+            "mobileNormalEligible": true,
+            "mobileTransitionEligibleAlone": true
+          }
+        },
+        "R08": {
+          "defaultFund": "RUN-R08-standard-map-default",
+          "estimatedDecodedFundBytes": 7634880,
+          "optionalFramePair": {
+            "fund": "RUN-R08-standard-map-default",
+            "frame": "RUN-R08-standard-frame-default",
+            "defaultEnabled": false,
+            "bytes": 585944,
+            "estimatedDecodedRgbaBytes": 16294080,
+            "mobileNormalEligible": true,
+            "mobileTransitionEligibleAlone": true
+          }
+        },
+        "R09": {
+          "defaultFund": "RUN-R09-standard-map-default",
+          "estimatedDecodedFundBytes": 5985408,
+          "optionalFramePair": {
+            "fund": "RUN-R09-standard-map-default",
+            "frame": "RUN-R09-standard-frame-default",
+            "defaultEnabled": false,
+            "bytes": 796440,
+            "estimatedDecodedRgbaBytes": 13070408,
+            "mobileNormalEligible": true,
+            "mobileTransitionEligibleAlone": true
+          }
+        },
+        "R10": {
+          "defaultFund": "RUN-R10-standard-map-default",
+          "estimatedDecodedFundBytes": 7038072,
+          "optionalFramePair": {
+            "fund": "RUN-R10-standard-map-default",
+            "frame": "RUN-R10-standard-frame-default",
+            "defaultEnabled": false,
+            "bytes": 539786,
+            "estimatedDecodedRgbaBytes": 15188928,
+            "mobileNormalEligible": true,
+            "mobileTransitionEligibleAlone": true
+          }
+        },
+        "R11": {
+          "defaultFund": "RUN-R11-standard-map-default",
+          "estimatedDecodedFundBytes": 8244936,
+          "optionalFramePair": {
+            "fund": "RUN-R11-standard-map-default",
+            "frame": "RUN-R11-standard-frame-default",
+            "defaultEnabled": false,
+            "bytes": 787944,
+            "estimatedDecodedRgbaBytes": 17826144,
+            "mobileNormalEligible": true,
+            "mobileTransitionEligibleAlone": true
+          }
+        },
+        "R12": {
+          "defaultFund": "RUN-R12-standard-map-default",
+          "estimatedDecodedFundBytes": 7490880,
+          "optionalFramePair": {
+            "fund": "RUN-R12-standard-map-default",
+            "frame": "RUN-R12-standard-frame-default",
+            "defaultEnabled": false,
+            "bytes": 615608,
+            "estimatedDecodedRgbaBytes": 16238880,
+            "mobileNormalEligible": true,
+            "mobileTransitionEligibleAlone": true
+          }
+        }
+      },
+      "markers": {
+        "B04-M01": "RUN-B04-M01-standard-marker-default",
+        "B04-V01": "RUN-B04-V01-standard-marker-default",
+        "B04-P01": "RUN-B04-P01-standard-marker-default",
+        "B04-L01": "RUN-B04-L01-standard-marker-default"
+      }
+    },
+    "hd": {
+      "limits": {
+        "longSide": 4096,
+        "world": 1500000,
+        "region": 2000000,
+        "symbols": 250000,
+        "dpr": 3
+      },
+      "maps": {
+        "R00": {
+          "defaultFund": "RUN-R00-hd-map-default",
+          "estimatedDecodedFundBytes": 25160448,
+          "optionalFramePair": {
+            "fund": "RUN-R00-hd-map-default",
+            "frame": "RUN-R00-hd-frame-default",
+            "defaultEnabled": false,
+            "bytes": 1457894,
+            "estimatedDecodedRgbaBytes": 52799872,
+            "mobileNormalEligible": false,
+            "mobileTransitionEligibleAlone": false
+          }
+        },
+        "R01": {
+          "defaultFund": "RUN-R01-hd-map-default",
+          "estimatedDecodedFundBytes": 12301200,
+          "optionalFramePair": {
+            "fund": "RUN-R01-hd-map-default",
+            "frame": "RUN-R01-hd-frame-default",
+            "defaultEnabled": false,
+            "bytes": 1691780,
+            "estimatedDecodedRgbaBytes": 25924320,
+            "mobileNormalEligible": false,
+            "mobileTransitionEligibleAlone": true
+          }
+        },
+        "R02": {
+          "defaultFund": "RUN-R02-hd-map-default",
+          "estimatedDecodedFundBytes": 7324020,
+          "optionalFramePair": {
+            "fund": "RUN-R02-hd-map-default",
+            "frame": "RUN-R02-hd-frame-default",
+            "defaultEnabled": false,
+            "bytes": 1054714,
+            "estimatedDecodedRgbaBytes": 15585120,
+            "mobileNormalEligible": true,
+            "mobileTransitionEligibleAlone": true
+          }
+        },
+        "R03": {
+          "defaultFund": "RUN-R03-hd-map-default",
+          "estimatedDecodedFundBytes": 5008608,
+          "optionalFramePair": {
+            "fund": "RUN-R03-hd-map-default",
+            "frame": "RUN-R03-hd-frame-default",
+            "defaultEnabled": false,
+            "bytes": 1941204,
+            "estimatedDecodedRgbaBytes": 10794696,
+            "mobileNormalEligible": true,
+            "mobileTransitionEligibleAlone": true
+          }
+        },
+        "R04": {
+          "defaultFund": "RUN-R04-hd-map-default",
+          "estimatedDecodedFundBytes": 9409392,
+          "optionalFramePair": {
+            "fund": "RUN-R04-hd-map-default",
+            "frame": "RUN-R04-hd-frame-default",
+            "defaultEnabled": false,
+            "bytes": 1192712,
+            "estimatedDecodedRgbaBytes": 19762704,
+            "mobileNormalEligible": true,
+            "mobileTransitionEligibleAlone": true
+          }
+        },
+        "R05": {
+          "defaultFund": "RUN-R05-hd-map-default",
+          "estimatedDecodedFundBytes": 12639384,
+          "optionalFramePair": {
+            "fund": "RUN-R05-hd-map-default",
+            "frame": "RUN-R05-hd-frame-default",
+            "defaultEnabled": false,
+            "bytes": 1335868,
+            "estimatedDecodedRgbaBytes": 26903712,
+            "mobileNormalEligible": false,
+            "mobileTransitionEligibleAlone": true
+          }
+        },
+        "R06": {
+          "defaultFund": "RUN-R06-hd-map-default",
+          "estimatedDecodedFundBytes": 8673732,
+          "optionalFramePair": {
+            "fund": "RUN-R06-hd-map-default",
+            "frame": "RUN-R06-hd-frame-default",
+            "defaultEnabled": false,
+            "bytes": 1032800,
+            "estimatedDecodedRgbaBytes": 18462576,
+            "mobileNormalEligible": true,
+            "mobileTransitionEligibleAlone": true
+          }
+        },
+        "R07": {
+          "defaultFund": "RUN-R07-hd-map-default",
+          "estimatedDecodedFundBytes": 9275040,
+          "optionalFramePair": {
+            "fund": "RUN-R07-hd-map-default",
+            "frame": "RUN-R07-hd-frame-default",
+            "defaultEnabled": false,
+            "bytes": 1090160,
+            "estimatedDecodedRgbaBytes": 19877040,
+            "mobileNormalEligible": true,
+            "mobileTransitionEligibleAlone": true
+          }
+        },
+        "R08": {
+          "defaultFund": "RUN-R08-hd-map-default",
+          "estimatedDecodedFundBytes": 7634880,
+          "optionalFramePair": {
+            "fund": "RUN-R08-hd-map-default",
+            "frame": "RUN-R08-hd-frame-default",
+            "defaultEnabled": false,
+            "bytes": 829756,
+            "estimatedDecodedRgbaBytes": 16294080,
+            "mobileNormalEligible": true,
+            "mobileTransitionEligibleAlone": true
+          }
+        },
+        "R09": {
+          "defaultFund": "RUN-R09-hd-map-default",
+          "estimatedDecodedFundBytes": 5985408,
+          "optionalFramePair": {
+            "fund": "RUN-R09-hd-map-default",
+            "frame": "RUN-R09-hd-frame-default",
+            "defaultEnabled": false,
+            "bytes": 1908916,
+            "estimatedDecodedRgbaBytes": 13070408,
+            "mobileNormalEligible": true,
+            "mobileTransitionEligibleAlone": true
+          }
+        },
+        "R10": {
+          "defaultFund": "RUN-R10-hd-map-default",
+          "estimatedDecodedFundBytes": 7038072,
+          "optionalFramePair": {
+            "fund": "RUN-R10-hd-map-default",
+            "frame": "RUN-R10-hd-frame-default",
+            "defaultEnabled": false,
+            "bytes": 1998916,
+            "estimatedDecodedRgbaBytes": 15188928,
+            "mobileNormalEligible": true,
+            "mobileTransitionEligibleAlone": true
+          }
+        },
+        "R11": {
+          "defaultFund": "RUN-R11-hd-map-default",
+          "estimatedDecodedFundBytes": 8244936,
+          "optionalFramePair": {
+            "fund": "RUN-R11-hd-map-default",
+            "frame": "RUN-R11-hd-frame-default",
+            "defaultEnabled": false,
+            "bytes": 1999086,
+            "estimatedDecodedRgbaBytes": 17826144,
+            "mobileNormalEligible": true,
+            "mobileTransitionEligibleAlone": true
+          }
+        },
+        "R12": {
+          "defaultFund": "RUN-R12-hd-map-default",
+          "estimatedDecodedFundBytes": 7490880,
+          "optionalFramePair": {
+            "fund": "RUN-R12-hd-map-default",
+            "frame": "RUN-R12-hd-frame-default",
+            "defaultEnabled": false,
+            "bytes": 1926784,
+            "estimatedDecodedRgbaBytes": 16238880,
+            "mobileNormalEligible": true,
+            "mobileTransitionEligibleAlone": true
+          }
+        }
+      },
+      "markers": {
+        "B04-M01": "RUN-B04-M01-hd-marker-default",
+        "B04-V01": "RUN-B04-V01-hd-marker-default",
+        "B04-P01": "RUN-B04-P01-hd-marker-default",
+        "B04-L01": "RUN-B04-L01-hd-marker-default"
+      }
+    }
+  },
+  "policy": {
+    "activateAutomatically": false,
+    "freezePerSession": true,
+    "atomicSwitchAtSafeTransition": true,
+    "retainPreviousOnIncomplete": true,
+    "defaultFrameEnabled": false,
+    "hdExplicitOnly": true,
+    "noAtlasPreloadAtStartup": true,
+    "maxActiveFundsNormal": 1,
+    "maxActiveFundsTransition": 2,
+    "mobilePreloadBytes": 800000,
+    "maxConcurrentPreloads": 1,
+    "hoverDelayMs": 350,
+    "memory": {
+      "mobileNormalBytes": 25165824,
+      "mobileTransitionBytes": 50331648,
+      "desktopTransitionBytes": 100663296,
+      "cacheMobileSoftBytes": 33554432,
+      "cacheMobileMaxBytes": 50331648,
+      "cacheDesktopSoftBytes": 67108864,
+      "cacheDesktopMaxBytes": 100663296
+    }
+  },
+  "reservations": [
+    "Q15 resized variants",
+    "browser integration and CT25 actual memory",
+    "CT26 cache and transition",
+    "Q30 performance",
+    "permanent binary archive",
+    "no global QA gate closed"
+  ]
+}
