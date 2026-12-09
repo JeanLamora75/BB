@@ -7,7 +7,18 @@ import { createHash } from 'node:crypto';
 const root = new URL('../', import.meta.url);
 const read = p => readFile(new URL(p, root), 'utf8');
 test('real World Lab loads skins and preserves native navigation controls', async () => {
-  const [html, app, css] = await Promise.all(['lab/world/index.html','lab/world/app.mjs','lab/world/wm-da04-runtime.css'].map(read));
+  const [html, app, css, panels] = await Promise.all(['lab/world/index.html','lab/world/app.mjs','lab/world/wm-da04-runtime.css','lab/world/wm-da04-panels.css'].map(read));
+  assert.ok(html.includes('href="./wm-da04-panels.css"'));
+  assert.ok(html.includes('id="panel" class="wm-panel"'));
+  assert.ok(html.includes('id="panel-kind" class="wm-plaque"'));
+  assert.ok(html.includes('id="panel-title" class="wm-title" tabindex="-1"'));
+  assert.ok(html.includes('id="zoom" class="wm-plaque"'));
+  assert.ok(app.includes("challenge: 'Défi simulé'"));
+  assert.ok(app.includes("context('Défi accepté'"));
+  assert.ok(app.includes("context('Équipes'"));
+  assert.ok(app.includes("context('Destinations'"));
+  assert.equal((panels.match(/border-image: url/g)||[]).length,4);
+  assert.ok(panels.includes('forced-colors: active'));
   assert.match(html, /href="\.\/wm-da04-runtime\.css"/);
   for (const id of ['back','retry-art','reset']) assert.ok(html.includes('class="wm-action wm-action-secondary" id="'+id+'"'));
   for (const direction of ['out','in','left','right','up','down']) assert.ok(html.includes('class="wm-compact" data-camera="'+direction+'"'));
@@ -18,8 +29,9 @@ test('real World Lab loads skins and preserves native navigation controls', asyn
   assert.match(app, /navigation\.selectOpponent\(key\.slice\(5\)\)/);
   assert.match(css, /:focus-visible/);
   assert.match(css, /:disabled/);
-  const pngs = [...css.matchAll(/url\("\.\.\/\.\.\/(assets\/world\/ornaments\/[^"]+\.png)"\)/g)].map(m=>m[1]);
-  assert.equal(new Set(pngs).size,12);
+  const pngs = [...(css + '\n' + panels).matchAll(/url\("\.\.\/\.\.\/(assets\/world\/ornaments\/[^"]+\.png)"\)/g)].map(m=>m[1]);
+  assert.equal(new Set(pngs).size,16);
+  for(const id of ['PAN01','PAN02','PAN03','PAN04']) assert.ok(pngs.some(p=>p.includes('/'+id+'-')));
   for (const p of pngs) {
     const bytes=await readFile(new URL(p,root));
     assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
@@ -35,7 +47,7 @@ test('portable HTTP server serves only the required ornament PNGs with correct M
     child.once('exit', code=>{clearTimeout(timer);reject(new Error('Server exited: '+code))});
     child.stdout.on('data', chunk=>{output+=chunk;const m=output.match(/http:\/\/127\.0\.0\.1:\d+/);if(m){clearTimeout(timer);resolve(m[0])}});
   });
-  const css=await read('lab/world/wm-da04-runtime.css');
+  const css=(await read('lab/world/wm-da04-runtime.css'))+'\n'+(await read('lab/world/wm-da04-panels.css'));
   const pngs=[...css.matchAll(/url\("\.\.\/\.\.\/(assets\/world\/ornaments\/[^"]+\.png)"\)/g)].map(m=>m[1]);
   for(const p of pngs){
     const res=await fetch(address+'/'+p);
@@ -46,6 +58,8 @@ test('portable HTTP server serves only the required ornament PNGs with correct M
     const hash=b=>createHash('sha256').update(b).digest('hex');
     assert.equal(hash(actual),hash(expected),p);
   }
-  const denied=await fetch(address+'/assets/world/ornaments/PAN01-panneau-destination.png');
-  assert.equal(denied.status,404);
+  for (const path of ['assets/world/ornaments/B05-O01.png','assets/world/textures/MAT06-tissu-eprouve.png','assets/world/ornaments/PAN05-inconnu.png']) {
+    const denied=await fetch(address+'/'+path);
+    assert.equal(denied.status,404,path);
+  }
 });

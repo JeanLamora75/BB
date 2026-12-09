@@ -11,7 +11,19 @@ const $ = id => document.getElementById(id);
 const map = $('map'), geometry = $('geometry'), markers = $('markers'), panel = $('panel-body'), title = $('panel-title');
 const status = message => { $('status').textContent = message; };
 const reasons = { 'region-locked': 'Région verrouillée dans ce scénario.', 'destination-locked': 'Destination verrouillée dans ce scénario.', 'no-teams': 'Aucune équipe disponible.', 'invalid-opponent': 'Adversaire non disponible.' };
-function text(message) { const p = document.createElement('p'); p.textContent = message; panel.append(p); }
+function context(label, messages) {
+  const box = document.createElement('section');
+  box.className = 'wm-context';
+  const heading = document.createElement('h3');
+  heading.textContent = label;
+  box.append(heading);
+  for (const message of messages) {
+    const p = document.createElement('p');
+    p.textContent = message;
+    box.append(p);
+  }
+  panel.append(box);
+}
 function button(label, key, primary = false) {
   const b = document.createElement('button');
   b.type = 'button';
@@ -88,6 +100,7 @@ async function start() {
     const { view, mode } = navigation.getState();
     $('back').disabled = view.kind === 'world'; $('lab-controls').hidden = mode !== 'lab';
     $('panel').dataset.view = view.kind;
+    $('panel-kind').textContent = { world: 'Carte du monde', region: 'Région', destination: 'Destination', challenge: 'Défi simulé' }[view.kind];
     panel.replaceChildren(); drawMap();
     if (view.kind === 'world') {
       title.textContent = 'Monde';
@@ -99,7 +112,7 @@ async function start() {
       title.textContent = repository.getRegion(view.regionId).name;
       const list = navigation.getDestinationsForRegion();
       if (groupMembers) button('Toutes les destinations', 'group:all');
-      if (!list.length) text('Aucune destination pilote dans cette région.');
+      if (!list.length) context('Destinations', ['Aucune destination pilote dans cette région.']);
       for (const d of list) {
         if (groupMembers && !groupMembers.includes(d.destinationId)) continue;
         const destination = repository.getDestination(d.destinationId);
@@ -108,10 +121,9 @@ async function start() {
     } else {
       const destination = repository.getDestination(view.destinationId), d = navigation.getDestination();
       title.textContent = destination.americanName;
-      if (view.kind === 'challenge') { text('Défi simulé accepté. Aucun match réel ni progression.'); text(d.teams.find(t => t.id === view.challenge.opponentId).name); }
+      if (view.kind === 'challenge') context('Défi accepté', ['Défi simulé accepté. Aucun match réel ni progression.', d.teams.find(t => t.id === view.challenge.opponentId).name]);
       else {
-        text('Équipes fictives disponibles');
-        if (!d.teams.length) text('Aucune équipe disponible.');
+        context('Équipes', d.teams.length ? ['Équipes fictives disponibles'] : ['Équipes fictives disponibles', 'Aucune équipe disponible.']);
         for (const team of d.teams) button(team.name, `team:${team.id}`, true);
       }
     }

@@ -14,9 +14,10 @@ const server=createServer(async(req,res)=>{
   if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405).end();return}
   const p=new URL(req.url,'http://127.0.0.1').pathname;
   if(p==='/'){res.writeHead(302,{Location:'/lab/world/index.html','Cache-Control':'no-store'}).end();return}
-  // D93: only the twelve UI ornament PNGs are exposed outside lab/world.
+  // D93: only the sixteen selected UI ornament PNGs are exposed outside lab/world.
   const uiOrnament=/^\/assets\/world\/ornaments\/(?:BTN01-bouton-action-principal|BTN02-bouton-action-secondaire)(?:-(?:survole|presse|selectionne|desactive|focus-overlay))?\.png$/.test(p);
-  if(p.includes('..')||!(uiOrnament||/^\/(lab|dist)\/world\/[a-zA-Z0-9_./-]+\.(html|css|mjs|js)$/.test(p)||/^\/lab\/world\/assets\/(manifest\.json|(?:maps|markers)\/world-lab-run-v1\/[a-zA-Z0-9_/-]+\.webp)$/.test(p))){res.writeHead(404).end();return}
+  const uiPanel=/^\/assets\/world\/ornaments\/(?:PAN01-panneau-destination|PAN02-panneau-contextuel|PAN03-bandeau-titre|PAN04-plaquette-identification)\.png$/.test(p);
+  if(p.includes('..')||!(uiOrnament||uiPanel||/^\/(lab|dist)\/world\/[a-zA-Z0-9_./-]+\.(html|css|mjs|js)$/.test(p)||/^\/lab\/world\/assets\/(manifest\.json|(?:maps|markers)\/world-lab-run-v1\/[a-zA-Z0-9_/-]+\.webp)$/.test(p))){res.writeHead(404).end();return}
   const file=resolve(root,'.'+p);
   if(!file.startsWith(resolve(root)+sep)){res.writeHead(404).end();return}
   let bytes=await readFile(file);const compressed=!['.webp','.png'].includes(extname(file))&&/\bgzip\b/.test(req.headers['accept-encoding']??'');

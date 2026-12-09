@@ -6,10 +6,11 @@
   <title>BB World Lab — Spike</title>
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./wm-da04-runtime.css">
+  <link rel="stylesheet" href="./wm-da04-panels.css">
 </head>
 <body>
   <header>
-    <div><h1>BB World Lab</h1><p>Spike · Cartographie RUN candidate</p></div>
+    <div><h1 class="wm-title">BB World Lab</h1><p>Spike · Cartographie RUN candidate</p></div>
     <label>Mode <select id="mode"><option value="player">Joueur</option><option value="lab">Laboratoire</option></select></label>
     <label>Profil <select id="profile"><option value="auto">Auto</option><option value="eco">Économique</option><option value="standard">Standard</option><option value="hd">HD</option></select></label>
     <label><input id="frame" type="checkbox"> Cadre décoratif</label>
@@ -31,12 +32,16 @@
         <button class="wm-compact" data-camera="right" type="button" aria-label="Déplacer la carte vers la droite">→</button>
         <button class="wm-compact" data-camera="up" type="button" aria-label="Déplacer la carte vers le haut">↑</button>
         <button class="wm-compact" data-camera="down" type="button" aria-label="Déplacer la carte vers le bas">↓</button>
-        <output id="zoom" aria-label="Zoom"></output>
+        <output id="zoom" class="wm-plaque" aria-label="Zoom"></output>
       </nav>
       <details class="map-help"><summary>Aide à la navigation</summary><p id="map-help">Sélectionnez une région ou une destination sur la carte ou dans la liste. Au clavier, utilisez Tab puis Entrée ou Espace ; les boutons permettent de déplacer et zoomer la carte.</p></details>
       <div id="map" role="group" aria-label="Carte interactive" aria-describedby="map-help"><div id="artwork" aria-hidden="true"></div><svg id="geometry" aria-hidden="true"></svg><div id="markers"></div></div>
     </section>
-    <aside id="panel" aria-labelledby="panel-title"><h2 id="panel-title" tabindex="-1">Monde</h2><div id="panel-body"></div></aside>
+    <aside id="panel" class="wm-panel" aria-labelledby="panel-title">
+      <p id="panel-kind" class="wm-plaque">Carte du monde</p>
+      <h2 id="panel-title" class="wm-title" tabindex="-1">Monde</h2>
+      <div id="panel-body"></div>
+    </aside>
   </main>
   <script type="module" src="./app.mjs"></script>
 </body>
