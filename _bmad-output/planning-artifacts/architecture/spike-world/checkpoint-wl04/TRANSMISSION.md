@@ -1,14 +1,14 @@
 # BB World Lab — Transmission Winston → Développeur / QA
 
-Date : 8 décembre 2026 | Agent : Winston, Architecte BMAD v6.12.4 | Projet BB — spike.
+Date : 9 décembre 2026 | Agent : Winston, Architecte BMAD v6.12.4 | Projet BB — spike.
 
-Statut : WL04.1–WL04.9 validées par le porteur ; WL04.10 préparée, soumise à validation. Aucun développement ni publication autorisés.
+Statut : WL04 validée et clôturée ; WL04-R01 autorisée et réconciliation effectuée. WL05 non autorisée, non démarrée.
 
 ## 1. Point de reprise
 
-Winston seul agent actif. WL04.1–WL04.9 validées, D01–D95 acquises. WL04.10 dossier local prêt pour validation du porteur. Aucun développement, modification GitHub/Jira, publication, conversion artistique ou test runtime. Ne pas lancer automatiquement un autre agent ou workflow. L’autorisation de clôture documentaire n’est pas l’autorisation de développer, publier ou fusionner.
+Winston seul agent actif. WL04.1–WL04.10 validées, D01–D95 acquises. WL04 publié au commit 1e8d3fec97ba751b88911317580a64fc25853ddc. WL04-R01 autorise exclusivement la réconciliation sur spike et l’actualisation de cette transmission. Aucun développement, modification main/Jira, conversion artistique ou test runtime. Ne pas lancer automatiquement un autre agent ou workflow.
 
-Lire ce fichier puis WL04-ARCHITECTURE.md ; charger WL04-CONTRATS.md et WL04-QUALIFICATION.md par section nécessaire ; registre WL04-DECISIONS.md en cas d’arbitrage. WL04-TRACABILITE.csv est une exportation de la même matrice, pas une autre source normative. Les sources GitHub restent normatives pour W05/WL01/WL02 ; ce dossier n’est pas encore publié.
+Lire ce fichier puis WL04-ARCHITECTURE.md ; charger WL04-CONTRATS.md et WL04-QUALIFICATION.md par section nécessaire ; registre WL04-DECISIONS.md en cas d’arbitrage. WL04-TRACABILITE.csv est une exportation de la même matrice, pas une autre source normative. Les sources GitHub restent normatives pour W05/WL01/WL02 ; ce dossier est publié sur la branche dédiée.
 
 ## 2. Entrées et réserves
 
@@ -21,12 +21,12 @@ Contrôle local WL04.10 des rapports transmis : 12 régions, 222 surfaces, 8305 
 | BB-WORLD-WL03-main.zip | 122636743 | `8597dbffe85ae68424b818cf8ae53046f271ac240225422a62438a80f336a6c5` |
 | BB-WORLD-WL03-C05-V2-atlas.zip | 64148706 | `7010014c49ec318e5399a9d4ab8584da7c2799bbca2b437a8c43afbe16efcee6` |
 
-Total déclaré : 186785449 octets. Publication main non confirmée. L’archive main contient pilotes et assets ; C05-V2 contient atlas et n’est pas structurée pour dépôt direct. Contrôler les binaires à réception et les chemins ; ne pas décompresser aveuglément à la racine. Conserver séparément le ZIP de transmission Sally ; il contient les cinq documents/rapports sources et le prompt historique.
+Total déclaré : 186785449 octets. Archives ZIP historiques non présentes comme ZIP ; fichiers individuels publiés sur main et intégrés à spike par WL04-R01. L’archive main contient pilotes et assets ; C05-V2 contient atlas et n’est pas structurée pour dépôt direct. Contrôler les binaires à réception et les chemins ; ne pas décompresser aveuglément à la racine. Conserver séparément le ZIP de transmission Sally ; il contient les cinq documents/rapports sources et le prompt historique.
 
 | Réserve | Action future | Responsable proposé | Impact |
 |---|---|---|---|
-| Archives et état de main | Vérifier disponibilité, empreintes et inventaire réel | Winston / porteur | GATE 0 art bloqué |
-| SVG régional et scripts de composition | Vérifier rattachements, cadrages, versions | Amelia avec Winston | GATE 1 art |
+| Intégrité binaire des ressources | Inventaire distant complet ; recalculer SHA-256 des PNG et autres fichiers selon SHA256SUMS-FINAL.txt | Amelia / QA | GATE 0 art partiellement bloqué |
+| SVG régional et scripts de composition | 222 chemins identiques numériquement et mêmes territoires que W05 ; contrôler cadrages, rattachements régionaux détaillés et portabilité des scripts | Amelia avec Winston | GATE 1 art |
 | 13 matrices et variantes | Extraire les transformations, valider points de contrôle et tolérance raster | Amelia / QA | GATE 1/3 |
 | Contenu dynamique des PNG | Inspecter et si besoin recomposer fonds neutres à partir des sources, faire valider | Amelia / Sally / porteur | GATE 3 |
 | Ancrages M/V/P/L | Contrôler alpha, marges et ancres, dériver | Amelia / Sally | GATE 3 |
@@ -38,13 +38,23 @@ Total déclaré : 186785449 octets. Publication main non confirmée. L’archive
 
 Pas de certification BB-GFX V2 ni d'essais interactifs/mobile dans WL03. Les critères de performance sont expérimentaux, non mesurés.
 
+## 2 bis. WL04-R01 — audit du 9 décembre 2026
+
+- Fusion à deux parents : `169ad6784f693b213220f8ad1d8b9537211da359` ; parents `1e8d3fec97ba751b88911317580a64fc25853ddc` (spike) et `47099ac054a45c20305916c61a12f50984b9ea51` (main). Ancêtre commun `982e8b8b4fe1ff4ed1fa7b27a0bc882e3bc7cd77`.
+- Comparaison exhaustive des trois arbres Git non tronqués : 163 ajouts, zéro collision, zéro remplacement, zéro suppression. Arbre fusionné vérifié avant publication : 4202 entrées non-répertoires ; tous les fichiers antérieurs de spike et tous les ajouts main conservent leurs blobs et modes.
+- W05 maître et WL02 inchangés ; snapshot CSV WL03 identique au blob WL02. Les 222 chemins nommés du SVG régional correspondent au maître par ID, territoire et suite numérique des commandes de chemin (y compris les six IDs suffixés). Ce contrôle ne constitue pas une nouvelle certification topologique ou raster.
+- 32 originaux, 6 R1, 13 PNG C05-V2 ; 162/162 chemins du manifeste final présents. Les 51 SHA-256 déclarés des ressources principales concordent entre catalogue/rapport atlas et manifeste final. Les octets PNG n'ont pas été hachés indépendamment ; présence et concordance déclarative seulement. Les ZIP historiques restent absents.
+- Scripts historiques présents ; la clôture WL03 précise que C01–C05 ne sont pas déclarés portables. replay.py couvre b06_v3, b07_v3, b08 et b08_corrections uniquement. Aucun script exécuté.
+- GATE 0 : disponibilité distante levée, certification binaire et préparation runtime ouvertes. GATE 1–5 non qualifiées. Matrices des 13 cartes, contenus dynamiques, ancrages, variantes, appareils, corpus et performances restent à traiter. Aucun changement de D01–D95 ni de CT01–26.
+- Sources : [fusion](https://github.com/JeanLamora75/BB/commit/169ad6784f693b213220f8ad1d8b9537211da359), [clôture WL03](https://github.com/JeanLamora75/BB/blob/169ad6784f693b213220f8ad1d8b9537211da359/_bmad-output/planning-artifacts/architecture/spike-world/checkpoint-wl03/CLOTURE-WL03.md), [manifeste final](https://github.com/JeanLamora75/BB/blob/169ad6784f693b213220f8ad1d8b9537211da359/_bmad-output/planning-artifacts/architecture/spike-world/checkpoint-wl03/SHA256SUMS-FINAL.txt).
+
 ## 3. Mission proposée à Amelia — WL05 (non démarrée)
 
 Après autorisation explicite : activer exclusivement le développeur et lire son SKILL.md, personnalisations et AGENTS.md, sans charger l’historique ni un workflow non autorisé. Vérifier la branche et le commit avant modification ; convenir de la branche/PR et du périmètre. Ne pas modifier Jira. Respecter les entrées immuables et la direction artistique.
 
 Séquence proposée, à valider au lancement WL05 :
 
-1. GATE 0 : vérifier disponibilité des entrées, contrôler chemins/empreintes, identifier blocages. Ne pas déclarer l’art intégrable si archives absentes.
+1. GATE 0 : vérifier disponibilité des entrées, contrôler chemins/empreintes, identifier blocages. Ne pas déclarer l’art intégrable avant contrôles binaires, transformations et composition runtime ; les fichiers individuels sont présents.
 2. GATE 1 : socle pur, référentiels, validation, caméra et transformations ; tests indépendants. Les matrices artistiques manquantes ne doivent pas être inventées.
 3. GATE 2 : page indépendante et navigation minimale, scénarios, région, destination/équipes et défi simulé ; aucun appel moteur sportif ; démonstration de retour avec contexte. Un affichage technique de diagnostic éventuel est explicitement non artistique.
 4. GATE 3 : intégrer les dérivés contrôlés, aligner, préserver marqueurs WL03, densités et accessibilité ; faire valider les preuves visuelles.
@@ -59,7 +69,7 @@ Après autorisation explicite et activation exclusive : utiliser WL04-QUALIFICAT
 
 ## 5. Consigne de reprise à copier — développeur
 
-« Active exclusivement Amelia, développeur BMAD v6.12.4 du projet BB. Nous sommes en spike. Lis le dossier WL04 validé, en commençant par TRANSMISSION.md, puis les seules sections nécessaires. Respecte AGENTS.md, les décisions D01–D95, CT01–26 et les critères Q/AC. Vérifie le commit de référence et la disponibilité réelle des archives WL03 ; ne présume pas leur publication. Commence exclusivement par le contrôle des entrées et la proposition du premier incrément WL05. Ne modifie ni géographie, ni régions, ni 50 destinations. Ne lance aucun autre agent ou workflow. Demande validation avant développement/publication selon le périmètre autorisé. Aucun Jira sans accord. Recherche externe sur autorisation préalable. »
+« Active exclusivement Amelia, développeur BMAD v6.12.4 du projet BB. Nous sommes en spike. Lis le dossier WL04 validé, en commençant par TRANSMISSION.md, puis les seules sections nécessaires. Respecte AGENTS.md, les décisions D01–D95, CT01–26 et les critères Q/AC. Vérifie la tête de spike/world-lab-w05 issue de WL04-R01, le commit de fusion et les fichiers WL03 désormais présents ; termine les contrôles binaires et techniques. Commence exclusivement par le contrôle des entrées et la proposition du premier incrément WL05. Ne modifie ni géographie, ni régions, ni 50 destinations. Ne lance aucun autre agent ou workflow. Demande validation avant développement/publication selon le périmètre autorisé. Aucun Jira sans accord. Recherche externe sur autorisation préalable. »
 
 ## 6. Consigne de reprise à copier — QA
 
@@ -67,7 +77,7 @@ Après autorisation explicite et activation exclusive : utiliser WL04-QUALIFICAT
 
 ## 7. Validation attendue du porteur
 
-Valider WL04.10 et le dossier documentaire, avec les réserves explicites ; autoriser séparément sa sauvegarde sur la branche dédiée et/ou la préparation WL05. Aucun accès en écriture n’a été utilisé. L’architecture peut être clôturée avec réserves, mais le moteur n’est pas livré, les assets RUN ne sont pas produits et les portes QA ne sont pas franchies.
+WL04.10 validée et publiée ; WL04-R01 autorisée, sans autorisation de WL05. Le porteur devra autoriser séparément le lancement de WL05. L’architecture est clôturée avec réserves, mais le moteur n’est pas livré, les assets RUN ne sont pas produits et les portes QA ne sont pas franchies.
 
 ## Sources et références
 
