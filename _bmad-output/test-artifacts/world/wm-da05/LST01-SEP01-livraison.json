@@ -1,0 +1,52 @@
+{
+  "scope": "WM-DA05.2 — LST01 et SEP01, hors certification BB-GFX V2",
+  "validation": {
+    "LST01": "ARTISTIC_VALIDATED",
+    "SEP01": "ARTISTIC_VALIDATED",
+    "evidence": "Ok je valide (après présentation LST01 et SEP01)"
+  },
+  "origin": "Masters générés par IA, approuvés ; exports techniques Pillow, sans redessin.",
+  "assets": [
+    {
+      "id": "LST01",
+      "source": "assets/world/ornaments/LST01-ligne-registre-source.png",
+      "source_sha256": "1ff51c94186f840215a9e5107bdd8b61f1dfc900bd6fc2db76def940a9aba8ca",
+      "runtime": "assets/world/ornaments/LST01-ligne-registre.png",
+      "runtime_sha256": "5f60936af374de047ee5a797ab9cdff312d1ce968a5d3aae451525865bd59b3e",
+      "runtime_dimensions": [
+        1200,
+        246
+      ]
+    },
+    {
+      "id": "SEP01",
+      "source": "assets/world/ornaments/SEP01-separateur-ornemental-source.png",
+      "source_sha256": "24058021a00f2cc910419c0d866395fc5c203db041656606e786390f2dd2b4da",
+      "runtime": "assets/world/ornaments/SEP01-separateur-ornemental.png",
+      "runtime_sha256": "c6dec17398e156aa8387349e96db6d61cd98108b41ea55a82226a349238583f6",
+      "runtime_dimensions": [
+        1200,
+        74
+      ]
+    }
+  ],
+  "delivery": {
+    "archive": "BB-WM-DA05-LST01-SEP01-complet.zip",
+    "files": 59,
+    "sha256": "e73a87e3cea3033c1abecbaffb5ab07149cba9788a5b78e7b383bff53d60cabb",
+    "publication": "PENDING_MANUAL_UPLOAD"
+  },
+  "checks": {
+    "originals_byte_identical": true,
+    "exports_repeat_byte_identical": 2,
+    "previous_archive_files_unchanged": 50,
+    "zip_integrity": "PASS",
+    "browser": "NOT_TESTED"
+  },
+  "notes": [
+    "Export technique : alpha <=16 supprimé, recadrage avec marge 4 px et LANCZOS.",
+    "Proposition : réserver le registre riche LST01 aux lignes mises en avant et utiliser SEP01 ponctuellement, pour éviter de recréer la surcharge V1. À valider en contexte.",
+    "Les sept familles WM-DA05 sont validées artistiquement ; assemblage réel et qualification restent à effectuer.",
+    "Aucun changement runtime, main ou Jira. Transfert des PNG et scripts non effectué dans ce commit."
+  ]
+}
