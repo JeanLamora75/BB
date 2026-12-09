@@ -1,0 +1,54 @@
+{
+  "id": "FRM01",
+  "version": "V1",
+  "status": "ARTISTIC_VALIDATED",
+  "validation": "Ok je valide",
+  "scope": "WM-DA05.2, hors certification BB-GFX V2",
+  "origin": "Master généré par IA et approuvé ; export technique Pillow, sans redessin.",
+  "source": {
+    "path": "assets/world/ornaments/FRM01-cadre-carte-source.png",
+    "dimensions": [
+      1448,
+      1086
+    ],
+    "sha256": "b4b7e801ad213fae83fc6639f022e2f1e0e99de56163010e8faaf5d94bbf9879"
+  },
+  "runtime": {
+    "path": "assets/world/ornaments/FRM01-cadre-carte.png",
+    "dimensions": [
+      1200,
+      869
+    ],
+    "sha256": "e5fd6f251cf397ba6ea7071f36d286d2a407497b31335bbf0aa1e239b87990ae",
+    "nine_slice_candidate": {
+      "slice_px": 216,
+      "fill": false,
+      "desktop_css_border_px": 44,
+      "mobile_css_border_px": 28
+    }
+  },
+  "delivery": {
+    "archive": "BB-WM-DA05-FRM01-complet.zip",
+    "files": 50,
+    "sha256": "7bd91ac7007dc2d17c97bd8dc631f4899290c0ac46c64b342387a5dc9d45eefa",
+    "manifest_sha256": "97ac273e4da0758d93bcac3fde6dc307d61ce8649550d6f1e30d8599f8153b4a",
+    "ico02_manifest_sha256": "e3c851d1156e697e21cb0104903ce6b6c94c44d67da034a7f799f81c39637ea9",
+    "publication": "PENDING_MANUAL_UPLOAD"
+  },
+  "checks": {
+    "original_unchanged": true,
+    "runtime_repeat_byte_identical": true,
+    "central_opening_alpha_min_max": [
+      0,
+      0
+    ],
+    "zip_integrity": "PASS",
+    "browser": "NOT_TESTED"
+  },
+  "notes": [
+    "Export technique recadré et redimensionné, résidu alpha <=3 supprimé dans la zone centrale seulement.",
+    "Découpage neuf zones proposé, pas encore intégré ; cadre UI distinct du cadre optionnel RUN.",
+    "ZIP cumulatif contenant HDR01, BTN03, ICO01, ICO02 validés et FRM01 ; pas de modification des autres PNG.",
+    "Aucun changement runtime. Étape suivante LST01 et SEP01."
+  ]
+}
