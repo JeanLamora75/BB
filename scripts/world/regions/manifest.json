@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "scope": "world-lab-v2-regional-candidates",
+  "sourceCommit": "2c201b10c87d6c2d2ae0abf02f466fed92142c1e",
+  "toleranceNativePx": 1,
+  "groups": [
+    [
+      "R02",
+      "R03",
+      "R04"
+    ],
+    [
+      "R05",
+      "R06",
+      "R07"
+    ],
+    [
+      "R08",
+      "R09",
+      "R10"
+    ],
+    [
+      "R11",
+      "R12"
+    ]
+  ],
+  "profiles": {
+    "early": {
+      "bright": 1.02,
+      "cont": 1.1,
+      "sat": 1.04,
+      "edge": 0.22,
+      "texture": 0.14,
+      "sharp": 118
+    },
+    "mid": {
+      "bright": 1.01,
+      "cont": 1.08,
+      "sat": 1.03,
+      "edge": 0.2,
+      "texture": 0.11,
+      "sharp": 116
+    },
+    "late": {
+      "bright": 1,
+      "cont": 1.07,
+      "sat": 1.02,
+      "edge": 0.18,
+      "texture": 0.09,
+      "sharp": 113
+    }
+  },
+  "status": "candidate-only"
+}
