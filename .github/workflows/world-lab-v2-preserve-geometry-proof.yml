@@ -1,0 +1,66 @@
+name: World Lab V2 preserve final geometry proof
+on:
+  push:
+    branches: [spike/world-lab-w05]
+    paths:
+      - '.github/workflows/world-lab-v2-preserve-geometry-proof.yml'
+permissions:
+  contents: write
+  actions: read
+jobs:
+  archive:
+    if: github.ref == 'refs/heads/spike/world-lab-w05' && github.repository == 'JeanLamora75/BB'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ARCHIVE: _bmad-output/test-artifacts/world/wl05/archive/world-lab-run-v1/qualification-wl055h
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - name: Verify and preserve exact geometry evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/spike/world-lab-w05
+          git merge-base --is-ancestor 521eecff17405c8b85d1acc86f9b8bc5604e8a28 HEAD
+          test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
+          test ! -e "$ARCHIVE"
+          mkdir -p "$ARCHIVE"
+          gh api --method GET "repos/$GITHUB_REPOSITORY/actions/artifacts/16281722497/zip" > "$ARCHIVE/world-lab-run-geometry-48299404530.zip"
+          gh api --method GET "repos/$GITHUB_REPOSITORY/actions/artifacts/16280673388/zip" > "$ARCHIVE/world-lab-run-archive-proof-48299404530.zip"
+          (cd "$ARCHIVE" && printf '%s  %s\n' 4debf748cd829523a8bba5725825a4cb6eb66ff0335d4d9bc2c5f2dc0deaeb54 world-lab-run-geometry-48299404530.zip 13cf5fbd77a3ec9a5bf2b3e902be67c30eb8a97533e38a70be08ee0f39308d3d world-lab-run-archive-proof-48299404530.zip | sha256sum --check)
+          python - <<'PY'
+          import hashlib,json,os,zipfile
+          from pathlib import Path
+          p=Path(os.environ['ARCHIVE'])
+          with zipfile.ZipFile(p/'world-lab-run-geometry-48299404530.zip') as z:
+              assert z.testzip() is None
+              e=json.loads(z.read('evidence.json'))
+              assert e['status']=='pass' and e['byteExactReplayCount']==92 and len(e['maps'])==41 and len(e['anchorPlacements'])==954
+              for n,d in e['proofs'].items(): assert hashlib.sha256(z.read(n)).hexdigest()==d
+              (p/'evidence.json').write_bytes(z.read('evidence.json'))
+          with zipfile.ZipFile(p/'world-lab-run-archive-proof-48299404530.zip') as z:
+              assert z.testzip() is None
+              v=json.loads(z.read('archive-verification.json'))
+              assert v['archiveCommit']=='521eecff17405c8b85d1acc86f9b8bc5604e8a28' and v['status']=='remote-content-verified'
+              (p/'archive-verification.json').write_bytes(z.read('archive-verification.json'))
+          (p/'SHA256SUMS.txt').write_text(''.join(hashlib.sha256(f.read_bytes()).hexdigest()+'  '+f.name+'\n' for f in sorted(p.iterdir()) if f.is_file()))
+          PY
+          (cd "$ARCHIVE" && sha256sum --check SHA256SUMS.txt)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f -- "$ARCHIVE"
+          git diff --cached --name-only | python -c 'import sys,os; rows=sys.stdin.read().splitlines(); assert rows and all(x.startswith(os.environ["ARCHIVE"]+"/") for x in rows)'
+          git commit -m "archive(world): preserve WL05.5h geometry and archive verification evidence"
+          SHA="$(git rev-parse HEAD)"
+          git push origin "HEAD:$GITHUB_REF"
+          git fetch origin "$GITHUB_REF"
+          test "$(git rev-parse FETCH_HEAD)" = "$SHA"
+          while read -r hash file; do
+            test "$(git show "FETCH_HEAD:$ARCHIVE/$file" | sha256sum | cut -d' ' -f1)" = "$hash"
+          done < "$ARCHIVE/SHA256SUMS.txt"
+          git diff --exit-code 2c201b10c87d6c2d2ae0abf02f466fed92142c1e FETCH_HEAD -- assets/world _bmad-output/planning-artifacts/architecture/spike-world _bmad-output/test-artifacts/world/wl03 scripts/world/catalogues scripts/world/spike/historical scripts/world/runtime/read-pilot.mjs
+          echo "Remote proof archive verified at $SHA"
