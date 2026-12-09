@@ -53,31 +53,101 @@ export function selectVariant(b,rid,request,withFrame,viewport,dpr,connection){
   }throw Error('Aucun profil compatible')
 }
 export class CompressedCache{
-  constructor(cap){this.cap=cap;this.values=new Map();this.bytes=0}
+  constructor(cap){this.cap=cap;this.values=new Map();this.bytes=0;this.pins=new Set();this.evictions=0}
   get(id){const v=this.values.get(id);if(v){this.values.delete(id);this.values.set(id,v)}return v}
-  put(id,v){if(v.size>this.cap)return;if(this.values.has(id)){this.bytes-=this.values.get(id).size;this.values.delete(id)}this.values.set(id,v);this.bytes+=v.size;while(this.bytes>this.cap){const [k,b]=this.values.entries().next().value;this.values.delete(k);this.bytes-=b.size}}
+  protect(ids){this.pins=new Set(ids);this.trim()}
+  setCap(cap){this.cap=cap;this.trim()}
+  trim(){while(this.bytes>this.cap){const next=[...this.values].find(([k])=>!this.pins.has(k));if(!next)break;const [k,v]=next;this.values.delete(k);this.bytes-=v.size;this.evictions++}}
+  put(id,v){if(v.size>this.cap)return;if(this.values.has(id)){this.bytes-=this.values.get(id).size;this.values.delete(id)}this.values.set(id,v);this.bytes+=v.size;this.trim()}
+  status(){return {bytes:this.bytes,cap:this.cap,entries:this.values.size,pinned:this.pins.size,evictions:this.evictions}}
 }
-export async function verifiedBlob(base,a,signal,fetcher=fetch){
-  const res=await fetcher(new URL(a.path,base),{signal,cache:'no-store'});check(res.ok,'HTTP '+res.status+' '+a.assetId);
-  const bytes=await res.arrayBuffer();check(bytes.byteLength===a.bytes,'taille '+a.assetId);
+async function verifyBytes(bytes,a){
+  check(bytes.byteLength===a.bytes,'taille '+a.assetId);
   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');check(hash===a.sha256,'empreinte '+a.assetId);
   return new Blob([bytes],{type:'image/webp'})
 }
+export async function verifiedBlob(base,a,signal,fetcher=fetch){
+  const res=await fetcher(new URL(a.path,base),{signal,cache:'no-store'});check(res.ok,'HTTP '+res.status+' '+a.assetId);
+  return verifyBytes(await res.arrayBuffer(),a)
+}
+// Cache Storage only, no Service Worker and no modification of other namespaces.
+// Web Locks serialize inventory, LRU and writes across tabs of this origin.
+export const CACHE_NAME='bb-world-assets-v1-'+CATALOGUE;
+export class PersistentAssets{
+  constructor(base,boot){this.base=base;this.boot=boot;this.cap=boot.memory.cacheMobileSoftBytes;this.hard=boot.memory.cacheMobileMaxBytes;this.stats={hits:0,misses:0,invalid:0,evictions:0,errors:0,writes:0,bytes:0,entries:0};this.available=typeof globalThis.caches!=='undefined'&&typeof globalThis.navigator?.locks?.request==='function';this.byUrl=new Map(Object.values(boot.assets).map(a=>[new URL(a.path,base).href,a]))}
+  configure(mobile){this.cap=mobile?this.boot.memory.cacheMobileSoftBytes:this.boot.memory.cacheDesktopSoftBytes;this.hard=mobile?this.boot.memory.cacheMobileMaxBytes:this.boot.memory.cacheDesktopMaxBytes}
+  async locked(fn){if(!this.available)return null;try{return await navigator.locks.request(CACHE_NAME,async()=>fn(await caches.open(CACHE_NAME)))}catch{this.stats.errors++;return null}}
+  async inventory(cache){
+    const rows=[];
+    for(const key of await cache.keys()){
+      const a=this.byUrl.get(key.url),res=await cache.match(key);
+      // Unknown entries in our exact version namespace are not dependencies.
+      if(!a||!res||res.headers.get('x-bb-sha256')!==a.sha256||Number(res.headers.get('x-bb-bytes'))!==a.bytes){await cache.delete(key);this.stats.invalid++;continue}
+      rows.push({key,id:a.assetId,bytes:a.bytes,stamp:Number(res.headers.get('x-bb-used'))||0})
+    }
+    return rows
+  }
+  async trim(cache,protectedIds,extra=0,replaceId=null){
+    const rows=await this.inventory(cache);let total=rows.reduce((n,x)=>n+x.bytes,0),count=rows.length;
+    const replaced=rows.find(x=>x.id===replaceId);let projected=total-(replaced?.bytes||0)+extra;
+    for(const row of rows.sort((a,b)=>a.stamp-b.stamp||a.id.localeCompare(b.id))){
+      if(projected<=this.cap)break;
+      if(row.id===replaceId||protectedIds.has(row.id))continue;
+      if(await cache.delete(row.key)){total-=row.bytes;projected-=row.bytes;count--;this.stats.evictions++}
+    }
+    this.stats.bytes=total;this.stats.entries=count;
+    return projected<=this.cap&&projected<=this.hard
+  }
+  async get(a,protectedIds){
+    return this.locked(async cache=>{
+      const key=new URL(a.path,this.base).href,res=await cache.match(key);
+      if(!res){this.stats.misses++;await this.trim(cache,protectedIds);return null}
+      let blob;
+      try{blob=await verifyBytes(await res.arrayBuffer(),a)}catch{await cache.delete(key);this.stats.invalid++;this.stats.misses++;await this.trim(cache,protectedIds);return null}
+      this.stats.hits++;
+      // Best-effort recency update; a quota error must not prevent a verified hit.
+      try{await cache.put(key,this.response(a,blob))}catch{this.stats.errors++}
+      await this.trim(cache,protectedIds);return blob
+    })
+  }
+  response(a,blob){return new Response(blob,{headers:{'Content-Type':'image/webp','x-bb-sha256':a.sha256,'x-bb-bytes':String(a.bytes),'x-bb-used':String(Date.now())}})}
+  async put(a,blob,protectedIds){
+    return this.locked(async cache=>{
+      if(!await this.trim(cache,protectedIds,a.bytes,a.assetId))return false;
+      await cache.put(new URL(a.path,this.base).href,this.response(a,blob));this.stats.writes++;
+      await this.trim(cache,protectedIds);return true
+    })
+  }
+  status(){return {...this.stats,available:this.available,namespace:CACHE_NAME,softBytes:this.cap,hardBytes:this.hard}}
+}
 export class Artwork {
-  constructor(boot,base,host,report,onChange){this.boot=boot;this.base=base;this.host=host;this.report=report;this.onChange=onChange;this.cache=new CompressedCache(boot.memory.cacheMobileSoftBytes);this.requestId=0;this.active=[];this.symbols={};this.key='';this.controller=null;this.camera=null;this.presentationFrame=null}
+  constructor(boot,base,host,report,onChange){this.boot=boot;this.base=base;this.host=host;this.report=report;this.onChange=onChange;this.cache=new CompressedCache(boot.memory.cacheMobileSoftBytes);this.persistent=new PersistentAssets(base,boot);this.metrics={memoryHits:0,networkReads:0,cancellations:0,commits:0,failures:0};this.decodeTail=Promise.resolve();this.requestId=0;this.active=[];this.symbols={};this.key='';this.controller=null;this.camera=null;this.presentationFrame=null}
   get ready(){return this.active.length>0}
   get markerArt(){return this.symbols}
-  clear(){this.host.replaceChildren();for(const a of this.active)URL.revokeObjectURL(a.url);for(const a of Object.values(this.symbols))URL.revokeObjectURL(a.url);this.active=[];this.symbols={};this.presentationFrame=null;this.host.parentElement.classList.remove('has-art')}
-  cancel(){this.requestId++;this.controller?.abort();this.controller=null}
+  clear(){this.host.replaceChildren();for(const a of this.active)URL.revokeObjectURL(a.url);for(const a of Object.values(this.symbols))URL.revokeObjectURL(a.url);this.active=[];this.symbols={};this.presentationFrame=null;this.cache.protect([]);this.host.parentElement.classList.remove('has-art')}
+  cancel(){this.requestId++;if(this.controller&&!this.controller.signal.aborted)this.metrics.cancellations++;this.controller?.abort();this.controller=null}
   paint(camera){this.camera=camera;for(const x of this.active){x.image.style.transform='matrix('+rasterMatrix(camera,x.asset).join(',')+')'}}
-  async decode(a,signal){let blob=this.cache.get(a.assetId);if(!blob){blob=await verifiedBlob(this.base,a,signal);if(signal.aborted)throw new DOMException('Aborted','AbortError');this.cache.put(a.assetId,blob)}
+  decode(a,signal){
+    const work=this.decodeTail.then(()=>this.decodeOne(a,signal));this.decodeTail=work.catch(()=>{});return work
+  }
+  async decodeOne(a,signal){
+    const abort=()=>{if(signal.aborted)throw new DOMException('Aborted','AbortError')};abort();
+    let blob=this.cache.get(a.assetId);
+    if(blob)this.metrics.memoryHits++;
+    else{
+      blob=await this.persistent.get(a,this.cache.pins);abort();
+      if(!blob){this.metrics.networkReads++;blob=await verifiedBlob(this.base,a,signal);abort();await this.persistent.put(a,blob,this.cache.pins);abort()}
+      this.cache.put(a.assetId,blob);
+    }
     const url=URL.createObjectURL(blob),image=new Image();image.alt='';image.draggable=false;image.src=url;
     try{await image.decode();check(image.naturalWidth===a.width&&image.naturalHeight===a.height,'dimensions décodées');if(signal.aborted)throw new DOMException('Aborted','AbortError');return {asset:a,url,image}}catch(e){URL.revokeObjectURL(url);throw e}
   }
   async show(rid,request,frame,camera,dpr,connection,fallbackKey=null){
     this.paint(camera);const choice=selectVariant(this.boot,rid,request,frame,camera.viewport,dpr,connection);
+    const mobile=camera.viewport.width<=700;
+    this.cache.setCap(mobile?this.boot.memory.cacheMobileSoftBytes:this.boot.memory.cacheDesktopSoftBytes);this.persistent.configure(mobile);
     const key=fallbackKey??[rid,choice.profile,choice.frame?.assetId||'none'].join(':');if(this.key===key&&!fallbackKey)return;
-    this.key=key;this.cancel();this.clear();this.presentationFrame=choice.frame;const seq=this.requestId,ctl=new AbortController();this.controller=ctl;
+    this.key=key;this.cancel();this.clear();this.presentationFrame=choice.frame;this.cache.protect([choice.fund.assetId,...(choice.frame?[choice.frame.assetId]:[]),...(rid==='R00'?[]:Object.values(this.boot.profiles[choice.profile].markers))]);const seq=this.requestId,ctl=new AbortController();this.controller=ctl;
     this.report('Chargement '+rid+' — '+choice.profile+'…');this.onChange();
     let pending=[];
     try{
@@ -86,13 +156,15 @@ export class Artwork {
       for(const a of variants)pending.push(await this.decode(a,ctl.signal));
       const symbols={};if(rid!=='R00'){for(const [mid,id] of Object.entries(this.boot.profiles[choice.profile].markers)){const x=await this.decode(this.boot.assets[id],ctl.signal);pending.push(x);symbols[mid[4]]=x}}
       if(seq!==this.requestId||ctl.signal.aborted)throw new DOMException('Obsolete','AbortError');
-      this.active=pending.slice(0,variants.length);this.symbols=symbols;pending=[];
+      this.active=pending.slice(0,variants.length);this.symbols=symbols;pending=[];this.metrics.commits++;this.controller=null;
       for(const x of this.active){x.image.width=x.asset.width;x.image.height=x.asset.height;x.image.dataset.asset=x.asset.assetId;this.host.append(x.image)}
       this.host.parentElement.classList.add('has-art');this.paint(this.camera);this.report('RUN '+rid+' — '+choice.profile+(choice.frame?' avec cadre':'')+(fallbackKey?' (repli Économique)':choice.profile!==choice.requested?' (profil réduit)':'')+' · défi simulé');this.onChange();
     }catch(e){for(const x of pending)URL.revokeObjectURL(x.url);if(seq!==this.requestId||ctl.signal.aborted)return;
+      this.metrics.failures++;this.controller=null;
       if(choice.profile!=='eco'){await this.show(rid,'eco',false,this.camera,dpr,connection,key);return}
-      this.presentationFrame=null;this.report('Fond RUN indisponible — géométrie de secours. '+e.message);this.onChange()
+      this.presentationFrame=null;this.cache.protect([]);this.report('Fond RUN indisponible — géométrie de secours. '+e.message);this.onChange()
     }
   }
+  getDiagnostics(){return {version:VERSION,active:this.active.map(x=>x.asset.assetId),decodedMapBytesEstimated:this.active.reduce((n,x)=>n+x.asset.decodedRgbaBytes,0),decodedSymbolBytesEstimated:Object.values(this.symbols).reduce((n,x)=>n+x.asset.decodedRgbaBytes,0),memoryCache:this.cache.status(),persistentCache:this.persistent.status(),...this.metrics}}
   retry(){this.key=''}
 }

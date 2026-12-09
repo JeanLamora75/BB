@@ -8,7 +8,7 @@ server=subprocess.Popen(['node','scripts/bb-lab-server.mjs','0'],cwd=ROOT,stdout
 try:
     line=server.stdout.readline().strip();assert line.startswith('BB Lab : '),line
     url=line.split(' : ',1)[1]+'/lab/world/index.html'
-    reports=[];startup=[];geometry=[];frames=[]
+    reports=[];startup=[];geometry=[];frames=[];cache_tests={}
     boot=json.loads((ROOT/'lab/world/assets/manifest.json').read_text())
     with sync_playwright() as p:
         browser=p.chromium.launch(headless=True)
@@ -128,8 +128,46 @@ try:
         assert len(failures)==1,failures
         assert page.locator('#artwork img').get_attribute('data-asset').startswith('RUN-R00-eco-')
         page.close()
+        # Persistent cache is scoped to the exact approved catalogue, not Simulation Lab.
+        context=browser.new_context(viewport={'width':360,'height':640})
+        page=context.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+        page.goto(url);page.locator('#map.has-art').wait_for(timeout=20000)
+        page.evaluate("async()=>{const c=await caches.open('bb-lab-v1-world-test-sentinel');await c.put('/sentinel',new Response('untouched'))}")
+        page.locator('[data-focus-key="region:R01"]').click()
+        page.wait_for_function("document.querySelector('#artwork img')?.dataset.asset?.startsWith('RUN-R01-')")
+        warm=page.evaluate("bbWorldDiagnostics()")
+        assert warm['persistentCache']['available'] and warm['persistentCache']['writes']>=6,warm
+        page.locator('#back').click();page.wait_for_function("document.querySelector('#artwork img')?.dataset.asset?.startsWith('RUN-R00-')")
+        page.reload();page.locator('#map.has-art').wait_for(timeout=20000)
+        cold=page.evaluate("bbWorldDiagnostics()")
+        assert cold['persistentCache']['hits']>=1 and cold['networkReads']==0,cold
+        context.set_offline(True)
+        page.locator('[data-focus-key="region:R01"]').click()
+        page.wait_for_function("document.querySelector('#artwork img')?.dataset.asset?.startsWith('RUN-R01-')")
+        offline=page.evaluate("bbWorldDiagnostics()")
+        assert offline['networkReads']==0 and offline['persistentCache']['hits']>=6,offline
+        page.locator('#back').click();page.wait_for_function("document.querySelector('#artwork img')?.dataset.asset?.startsWith('RUN-R00-')")
+        page.locator('[data-focus-key="region:R02"]').click();assert 'verrouillée' in page.locator('#status').inner_text()
+        page.locator('#mode').select_option('lab');page.locator('#scenario').select_option('S05')
+        page.locator('[data-focus-key="region:R12"]').click()
+        page.wait_for_function("document.querySelector('#status').textContent.includes('géométrie de secours')")
+        missing=page.evaluate("bbWorldDiagnostics()")
+        assert missing['active']==[] and missing['failures']>=1,missing
+        context.set_offline(False);page.locator('#retry-art').click()
+        page.wait_for_function("document.querySelector('#artwork img')?.dataset.asset?.startsWith('RUN-R12-')")
+        recovered=page.evaluate("bbWorldDiagnostics()")
+        page.locator('#back').click();page.wait_for_function("document.querySelector('#artwork img')?.dataset.asset?.startsWith('RUN-R00-')")
+        # Corrupt the persisted world body while retaining the metadata; next session must verify and repair.
+        page.evaluate("""async()=>{const c=await caches.open(bbWorldDiagnostics().persistentCache.namespace),keys=await c.keys();const k=keys.find(k=>k.url.endsWith('/R00-default.webp'));const old=await c.match(k);await c.put(k,new Response('corrupt',{headers:old.headers}))}""")
+        page.reload();page.locator('#map.has-art').wait_for(timeout=20000)
+        repaired=page.evaluate("bbWorldDiagnostics()")
+        assert repaired['persistentCache']['invalid']>=1 and repaired['networkReads']>=1,repaired
+        sentinel=page.evaluate("async()=>await (await (await caches.open('bb-lab-v1-world-test-sentinel')).match('/sentinel')).text()")
+        assert sentinel=='untouched' and not errors,(sentinel,errors)
+        cache_tests={'warm':warm,'newSession':cold,'offlineCachedRegion':offline,'offlineMissingRegion':missing,'recovered':recovered,'corruptionRepaired':repaired,'simulationNamespaceUntouched':True,'pageErrors':errors}
+        context.close()
         browser.close()
-    (v.output/'evidence.json').write_text(json.dumps({'status':'pass','reports':reports,'startup':startup,'geometry':geometry,'frames':frames,'scope':'HTTP real RUN smoke and cold encoded body budgets, not timing or tactile qualification'},indent=2))
+    (v.output/'evidence.json').write_text(json.dumps({'status':'pass','reports':reports,'startup':startup,'geometry':geometry,'frames':frames,'cacheTests':cache_tests,'scope':'HTTP real RUN smoke and cold encoded body budgets, not timing or tactile qualification'},indent=2))
     print(json.dumps(reports,indent=2))
 finally:
     server.terminate();server.wait(timeout=10)

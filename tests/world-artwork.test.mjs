@@ -16,3 +16,9 @@ test('all 39 frame extents include logical map and actual raster edges',()=>{
     assert.ok(b.x<=-e/s+1e-8&&b.y<=-f/t+1e-8&&b.x+b.width>=(a.width-e)/s-1e-8&&b.y+b.height>=(a.height-f)/t-1e-8);
   }
 });
+
+test('compressed LRU protects active resources and reduces cap without evicting them',()=>{
+  const c=new CompressedCache(8);c.protect(['active']);c.put('active',new Blob(['aaaa']));c.put('old',new Blob(['bbb']));c.put('new',new Blob(['cc']));
+  assert.ok(c.get('active'));assert.equal(c.get('old'),undefined);assert.equal(c.bytes,6);
+  c.setCap(4);assert.equal(c.bytes,4);assert.ok(c.get('active'));c.protect([]);c.setCap(2);assert.equal(c.bytes,0);
+});

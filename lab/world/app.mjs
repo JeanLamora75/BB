@@ -47,6 +47,7 @@ async function start() {
   }
   function drawLabels() { if (!drawing) renderRegionalLabels(geometry, repository, navigation, items, priorityId()); }
   const artwork=boot?new Artwork(boot,base,$('artwork'),status,()=>{if(!drawing)drawMap(false)}):null;
+  if(artwork)window.bbWorldDiagnostics=()=>artwork.getDiagnostics();
   function drawMap(load=true) {
     drawing = true;
     const active = document.activeElement, oldItem = markers.contains(active) ? items.find(i => i.id === active.dataset.item) : null;
