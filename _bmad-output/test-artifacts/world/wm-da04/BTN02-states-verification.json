@@ -1,0 +1,23 @@
+{
+  "asset": "BTN02",
+  "date": "2026-12-09",
+  "validated_base": "BTN02-V1",
+  "generated_states": [
+    "survole",
+    "presse",
+    "selectionne",
+    "desactive",
+    "focus-overlay"
+  ],
+  "files": {
+    "BTN02-bouton-action-secondaire.png": "5d81a65883d48637dcb8fb6688a70feb24ff871b366444c1181b27548f0a6a0c",
+    "BTN02-bouton-action-secondaire-survole.png": "90b8cd8fe299f2bb58a87492f3f77750dca78d4d4909e9353fe634a4b7c89935",
+    "BTN02-bouton-action-secondaire-presse.png": "5a1b99adce893b43a9b5020115a93e586724f05427033d5dc7856c5f63fe2ca1",
+    "BTN02-bouton-action-secondaire-selectionne.png": "686795f6d3cf1c6f9ec13a0aa096ca2c05fd4dcdb05455f44c3c9562062d909c",
+    "BTN02-bouton-action-secondaire-desactive.png": "3dbe3826044a1ce2a37b5d867cefdb6fe91c0a5e676bd360f6c0d6e1476737d4",
+    "BTN02-bouton-action-secondaire-focus-overlay.png": "71849f8c9dac90009bdc4be3355fe72dcd3e83860a8f67b7a30eb4e53594ce88"
+  },
+  "script": "scripts/world/spike/produce_btn02_states.py",
+  "script_sha256": "1192898aa71b4b18be6321c7fd18d454990c8db03a5dc4081d4eac1fe8cdd78a",
+  "preview": "_bmad-output/test-artifacts/world/wm-da04/BTN02-V1-etats-apercu.png"
+}

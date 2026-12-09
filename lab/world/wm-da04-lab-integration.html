@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>World Map Lab — Intégration BTN01 / BTN02</title>
+  <link rel="stylesheet" href="./wm-da04-buttons.css">
+  <script type="module" src="./wm-da04-buttons.mjs"></script>
+</head>
+<body>
+  <div class="wm-screen-frame">
+    <aside class="wm-sidepanel">
+      <div class="wm-sidepanel__card">
+        <h1 class="wm-map-title">World Map Lab</h1>
+        <p class="wm-map-subtitle">Prévisualisation d’intégration des boutons BTN01 / BTN02 dans les écrans principaux.</p>
+        <div class="wm-chipbar">
+          <span class="wm-chip">Branche : spike/world-map-wm-da04-ui</span>
+          <span class="wm-chip">Composants : BTN01 / BTN02</span>
+        </div>
+      </div>
+
+      <div class="wm-sidepanel__card">
+        <h2 class="wm-map-title">Actions principales</h2>
+        <div class="wm-sidepanel__actions">
+          <button class="wm-btn" data-wm-btn-skin="primary" data-wm-size="medium">Entrer dans la région</button>
+          <button class="wm-btn" data-wm-btn-skin="secondary" data-wm-size="medium">Retour monde</button>
+        </div>
+      </div>
+
+      <div class="wm-sidepanel__card">
+        <h2 class="wm-map-title">États</h2>
+        <div class="wm-sidepanel__actions">
+          <button class="wm-btn" data-wm-btn-skin="primary" data-wm-size="small" data-selected="true" aria-pressed="true">Région suivie</button>
+          <button class="wm-btn" data-wm-btn-skin="secondary" data-wm-size="small" disabled>Action verrouillée</button>
+        </div>
+      </div>
+    </aside>
+
+    <header class="wm-map-header">
+      <div class="wm-toolbar">
+        <button class="wm-btn" data-wm-btn-skin="secondary" data-wm-size="tiny">Filtres</button>
+        <button class="wm-btn" data-wm-btn-skin="secondary" data-wm-size="tiny">Destinations</button>
+        <button class="wm-btn" data-wm-btn-skin="primary" data-wm-size="tiny">Centrer</button>
+      </div>
+    </header>
+
+    <main class="wm-map-canvas">
+      <div class="wm-map-grid"></div>
+      <div class="wm-legend">
+        <h3>Usage recommandé</h3>
+        <ul>
+          <li>BTN01 pour l’action principale de navigation ou de validation.</li>
+          <li>BTN02 pour les actions secondaires, retours, filtres et commandes contextuelles.</li>
+          <li>État sélectionné réservé aux commandes persistantes.</li>
+        </ul>
+      </div>
+    </main>
+
+    <footer class="wm-map-footer">
+      <div class="wm-action-bar">
+        <button class="wm-btn" data-wm-btn-skin="primary" data-wm-size="medium">Ouvrir la destination</button>
+        <button class="wm-btn" data-wm-btn-skin="secondary" data-wm-size="medium">Fermer le panneau</button>
+      </div>
+      <p class="wm-caption">Prototype d’intégration lab : aucun texte n’est inclus dans les PNG, tout le libellé reste côté HTML.</p>
+    </footer>
+  </div>
+</body>
+</html>
