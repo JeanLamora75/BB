@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "version": "world-lab-run-v1",
+  "status": "candidate-not-activated",
+  "sourceCommit": "2c201b10c87d6c2d2ae0abf02f466fed92142c1e",
+  "approvalCommit": "cfcc8cdc6bc1d9207c0a006589f6bc14d7ab19fa",
+  "geometryVersion": "W05-bfbb99474943bd144cf90d0a69814dfd9a62683f",
+  "engineVersion": {
+    "name": "world-lab-spike",
+    "referenceCommit": "cfcc8cdc6bc1d9207c0a006589f6bc14d7ab19fa"
+  },
+  "sources": {
+    "master": {
+      "file": "checkpoint-w05/W05-maitre.svg",
+      "blob": "bfbb99474943bd144cf90d0a69814dfd9a62683f"
+    },
+    "territories": {
+      "file": "checkpoint-w05/catalogue-55-entites.json",
+      "blob": "302f5573a95c01e447c11de967f91fbf8f31c35c"
+    },
+    "surfaces": {
+      "file": "checkpoint-w05/surfaces-222.csv",
+      "blob": "9e154bd073fb2d8aa5d178611ff360ddeb6045d2"
+    },
+    "destinations": {
+      "file": "checkpoint-wl02/WL02-destinations-50.csv",
+      "blob": "8addd47bd141ab9e81735614e9026ca3dc0da8db"
+    },
+    "regions": {
+      "file": "checkpoint-wl03/WL03-1b-regions.svg",
+      "blob": "41a7ab80cd53ae33e05e8fcb6f3902d2f3498c7c"
+    }
+  },
+  "artReference": "C05-V2 / WL05.5b–f",
+  "artifacts": {
+    "baseline": {
+      "run": 48290896146,
+      "id": 16277985746,
+      "zipSha256": "3cfd0f1e3e2996fe622676be48aac01adee094e008912b808edfd131c74d2d6d"
+    },
+    "supplement": {
+      "run": 48291847813,
+      "id": 16278820756,
+      "zipSha256": "79beaf9909feb3f482e1f06585bcad9890ec4d93f6e0d8e1a6e061143596ba78"
+    }
+  },
+  "memory": {
+    "mobileNormalBytes": 25165824,
+    "mobileTransitionBytes": 50331648,
+    "desktopTransitionBytes": 100663296,
+    "cacheMobileSoftBytes": 33554432,
+    "cacheMobileMaxBytes": 50331648,
+    "cacheDesktopSoftBytes": 67108864,
+    "cacheDesktopMaxBytes": 100663296
+  },
+  "expectedAssets": 92
+}
