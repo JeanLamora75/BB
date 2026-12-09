@@ -28,3 +28,10 @@ aside { padding: .85rem; max-height: 80vh; overflow: auto; }
 #panel-body button { width: 100%; text-align: left; overflow-wrap: anywhere; }
 #panel-body p { line-height: 1.45; }
 @media (max-width: 700px) { main { grid-template-columns: minmax(0, 1fr); } #map { height: clamp(300px, 48vh, 560px); } aside { max-height: 45vh; } }
+
+#geometry .label-territory { font-size: 13px; font-weight: 700; fill: #293d39; }
+#geometry .label-destination { font-size: 12px; fill: #182327; }
+.marker { display: grid; place-items: center; font-size: 11px; }
+.marker-selected { pointer-events: none; outline: 3px solid #ffd782; }
+.map-help { padding: .5rem; font-size: .85rem; color: #ddd9c9; }
+#panel-body button { min-width: 44px; }

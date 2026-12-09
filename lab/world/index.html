@@ -29,7 +29,8 @@
         <button data-camera="down" type="button" aria-label="Déplacer la carte vers le bas">↓</button>
         <output id="zoom" aria-label="Zoom"></output>
       </nav>
-      <div id="map"><svg id="geometry" aria-hidden="true"></svg><div id="markers"></div></div>
+      <p class="map-help" id="map-help">Sélectionnez une région ou une destination sur la carte ou dans la liste. Au clavier, utilisez Tab puis Entrée ou Espace ; les boutons permettent de déplacer et zoomer la carte.</p>
+      <div id="map" role="group" aria-label="Carte interactive" aria-describedby="map-help"><svg id="geometry" aria-hidden="true"></svg><div id="markers"></div></div>
     </section>
     <aside id="panel" aria-labelledby="panel-title"><h2 id="panel-title" tabindex="-1">Monde</h2><div id="panel-body"></div></aside>
   </main>

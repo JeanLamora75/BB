@@ -2,15 +2,16 @@ import { WorldRepository } from '../../dist/world/repository.js';
 import { Navigation } from '../../dist/world/navigation.js';
 import { createPilotScenario } from '../../dist/world/simulation.js';
 import { resolveCluster } from '../../dist/world/density.js';
-import { renderMap, regionCandidates } from './renderer.mjs';
+import { renderMap, regionCandidates, renderRegionalLabels } from './renderer.mjs';
 import { bindMapInteraction } from './interaction.mjs';
+import { markerFocusKey, backFocusKey } from './labels.mjs';
 
 const $ = id => document.getElementById(id);
 const map = $('map'), geometry = $('geometry'), markers = $('markers'), panel = $('panel-body'), title = $('panel-title');
 const status = message => { $('status').textContent = message; };
 const reasons = { 'region-locked': 'Région verrouillée dans ce scénario.', 'destination-locked': 'Destination verrouillée dans ce scénario.', 'no-teams': 'Aucune équipe disponible.', 'invalid-opponent': 'Adversaire non disponible.' };
 function text(message) { const p = document.createElement('p'); p.textContent = message; panel.append(p); }
-function button(label, action) { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.addEventListener('click', action); panel.append(b); }
+function button(label, action, key) { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (key) b.dataset.focusKey = key; b.addEventListener('click', action); panel.append(b); }
 function viewport() { return { width: Math.max(1, map.clientWidth), height: Math.max(1, map.clientHeight) }; }
 async function start() {
   // Generated from the pinned sources; missing or incompatible input must fail visibly.
@@ -18,19 +19,43 @@ async function start() {
   if (pilotSchema !== 1) throw new Error('Version du corpus de diagnostic incompatible.');
   const repository = new WorldRepository(pilot);
   const navigation = new Navigation(repository, createPilotScenario(repository, 'S01'), viewport());
-  let items = [], previousRegion = null, groupMembers = null;
+  let items = [], previousRegion = null, groupMembers = null, hovered = null, drawing = false;
+  function focusKey(key) {
+    if (!key) return false;
+    const nodes = key.startsWith('item:') ? markers.querySelectorAll('[data-item]') : panel.querySelectorAll('[data-focus-key]');
+    const node = [...nodes].find(n => key.startsWith('item:') ? `item:${n.dataset.item}` === key : n.dataset.focusKey === key);
+    if (!node) return false;
+    if (key.startsWith('item:')) {
+      const a = node.getBoundingClientRect(), b = map.getBoundingClientRect();
+      if (a.left < b.left || a.top < b.top || a.right > b.right || a.bottom > b.bottom) return false;
+    }
+    node.focus({ preventScroll: true });
+    if (!key.startsWith('item:')) node.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    return true;
+  }
+  function priorityId() {
+    const active = document.activeElement, key = active?.dataset.focusKey;
+    if (key?.startsWith('destination:') && panel.contains(active)) return key.slice(12);
+    const item = items.find(i => i.id === active?.dataset.item && markers.contains(active));
+    return item?.count === 1 ? item.memberIds[0] : hovered;
+  }
+  function drawLabels() { if (!drawing) renderRegionalLabels(geometry, repository, navigation, items, priorityId()); }
   function drawMap() {
+    drawing = true;
+    const active = document.activeElement, oldItem = markers.contains(active) ? items.find(i => i.id === active.dataset.item) : null;
     const { view, camera } = navigation.getState();
     const regionId = view.kind === 'region' ? view.regionId : null;
     const history = regionId && regionId === previousRegion ? items.map(i => i.memberIds) : [];
     items = renderMap(geometry, markers, repository, navigation, history);
-    previousRegion = regionId;
+    previousRegion = regionId; hovered = null;
+    if (oldItem && regionId && !focusKey(markerFocusKey(oldItem, items)) && !focusKey(`destination:${oldItem.memberIds[0]}`)) title.focus({ preventScroll: true });
+    drawing = false; drawLabels();
     $('zoom').textContent = `×${camera.zoom.toFixed(2)}`;
   }
-  function transition(result) {
+  function transition(result, restore = null) {
     interaction.cancel();
     if (!result.ok) { status(reasons[result.reason] ?? `Action indisponible : ${result.reason}`); return; }
-    groupMembers = null; status('Rendu géographique provisoire — équipes et défi simulés.'); draw(); title.focus();
+    groupMembers = null; status('Rendu géographique provisoire — équipes et défi simulés.'); draw(); if (!focusKey(restore)) title.focus();
   }
   function draw() {
     const { view, mode } = navigation.getState();
@@ -40,7 +65,7 @@ async function start() {
       title.textContent = 'Monde';
       for (const r of navigation.getRegions()) {
         const region = repository.getRegion(r.regionId);
-        button(`${region.name} — ${r.access === 'accessible' ? 'accessible' : 'verrouillée'}`, () => transition(navigation.selectRegion(r.regionId)));
+        button(`${region.name} — ${r.access === 'accessible' ? 'accessible' : 'verrouillée'}`, () => transition(navigation.selectRegion(r.regionId)), `region:${r.regionId}`);
       }
     } else if (view.kind === 'region') {
       title.textContent = repository.getRegion(view.regionId).name;
@@ -50,7 +75,7 @@ async function start() {
       for (const d of list) {
         if (groupMembers && !groupMembers.includes(d.destinationId)) continue;
         const destination = repository.getDestination(d.destinationId);
-        button(`${destination.americanName} — ${d.access === 'locked' ? 'verrouillée' : 'accessible'}`, () => transition(navigation.selectDestination(d.destinationId)));
+        button(`${destination.americanName} — ${d.access === 'locked' ? 'verrouillée' : 'accessible'}`, () => transition(navigation.selectDestination(d.destinationId)), `destination:${d.destinationId}`);
       }
     } else {
       const destination = repository.getDestination(view.destinationId), d = navigation.getDestination();
@@ -59,7 +84,7 @@ async function start() {
       else {
         text('Équipes fictives disponibles');
         if (!d.teams.length) text('Aucune équipe disponible.');
-        for (const team of d.teams) button(team.name, () => transition(navigation.selectOpponent(team.id)));
+        for (const team of d.teams) button(team.name, () => transition(navigation.selectOpponent(team.id)), `team:${team.id}`);
       }
     }
   }
@@ -85,8 +110,18 @@ async function start() {
     keyboardTarget: targetOf, select: selectTarget,
     pan: d => navigation.pan(d), zoom: (p, f) => navigation.zoomAt(p, f), render: drawMap,
   });
+  function hover(event) {
+    const id = event.target.closest('[data-item]')?.dataset.item;
+    const item = items.find(i => i.id === id && i.count === 1);
+    hovered = event.type === 'pointerover' ? item?.memberIds[0] ?? null : null; drawLabels();
+  }
+  markers.addEventListener('pointerover', hover); markers.addEventListener('pointerout', hover);
+  for (const node of [markers, panel]) {
+    node.addEventListener('focusin', drawLabels);
+    node.addEventListener('focusout', () => queueMicrotask(drawLabels));
+  }
   window.addEventListener('blur', () => interaction.cancel());
-  $('back').addEventListener('click', () => transition(navigation.back()));
+  $('back').addEventListener('click', () => { const key = backFocusKey(navigation.getState().view); transition(navigation.back(), key); });
   $('mode').addEventListener('change', () => { interaction.cancel(); navigation.setMode($('mode').value); draw(); });
   $('scenario').addEventListener('change', () => transition(navigation.setScenario(createPilotScenario(repository, $('scenario').value))));
   $('reset').addEventListener('click', () => transition(navigation.reset()));
