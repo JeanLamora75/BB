@@ -67,9 +67,9 @@ export class Artwork {
     const url=URL.createObjectURL(blob),image=new Image();image.alt='';image.draggable=false;image.src=url;
     try{await image.decode();check(image.naturalWidth===a.width&&image.naturalHeight===a.height,'dimensions décodées');if(signal.aborted)throw new DOMException('Aborted','AbortError');return {asset:a,url,image}}catch(e){URL.revokeObjectURL(url);throw e}
   }
-  async show(rid,request,frame,camera,dpr,connection){
+  async show(rid,request,frame,camera,dpr,connection,fallbackKey=null){
     this.paint(camera);const choice=selectVariant(this.boot,rid,request,frame,camera.viewport,dpr,connection);
-    const key=[rid,choice.profile,choice.frame?.assetId||'none'].join(':');if(this.key===key)return;
+    const key=fallbackKey??[rid,choice.profile,choice.frame?.assetId||'none'].join(':');if(this.key===key&&!fallbackKey)return;
     this.key=key;this.cancel();this.clear();const seq=this.requestId,ctl=new AbortController();this.controller=ctl;
     this.report('Chargement '+rid+' — '+choice.profile+'…');this.onChange();
     let pending=[];
@@ -81,9 +81,9 @@ export class Artwork {
       if(seq!==this.requestId||ctl.signal.aborted)throw new DOMException('Obsolete','AbortError');
       this.active=pending.slice(0,variants.length);this.symbols=symbols;pending=[];
       for(const x of this.active){x.image.width=x.asset.width;x.image.height=x.asset.height;x.image.dataset.asset=x.asset.assetId;this.host.append(x.image)}
-      this.host.parentElement.classList.add('has-art');this.paint(this.camera);this.report('RUN '+rid+' — '+choice.profile+(choice.frame?' avec cadre':'')+(choice.profile!==choice.requested?' (profil réduit)':'')+' · défi simulé');this.onChange();
+      this.host.parentElement.classList.add('has-art');this.paint(this.camera);this.report('RUN '+rid+' — '+choice.profile+(choice.frame?' avec cadre':'')+(fallbackKey?' (repli Économique)':choice.profile!==choice.requested?' (profil réduit)':'')+' · défi simulé');this.onChange();
     }catch(e){for(const x of pending)URL.revokeObjectURL(x.url);if(seq!==this.requestId||ctl.signal.aborted)return;
-      if(choice.profile!=='eco'){this.key='';await this.show(rid,'eco',false,this.camera,dpr,connection);return}
+      if(choice.profile!=='eco'){await this.show(rid,'eco',false,this.camera,dpr,connection,key);return}
       this.report('Fond RUN indisponible — géométrie de secours. '+e.message);this.onChange()
     }
   }

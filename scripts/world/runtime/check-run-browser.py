@@ -45,6 +45,20 @@ try:
             assert not errors,errors
             reports.append({'viewport':[w,h],'consulted':consulted,'challenges':challenges,'startupWebpRequests':initial,'pageErrors':errors})
             page.close()
+        # A failed Standard fetch must not be repeated on camera-only redraws.
+        page=browser.new_page(viewport={'width':360,'height':640},device_scale_factor=1)
+        failures=[]
+        def block_standard(route):
+            failures.append(route.request.url);route.abort()
+        page.route('**/standard/map/R00-default.webp',block_standard)
+        page.goto(url);page.locator('#map.has-art').wait_for(timeout=20000)
+        page.locator('#profile').select_option('standard')
+        page.wait_for_function("document.querySelector('#status').textContent.includes('repli Économique')")
+        assert len(failures)==1,failures
+        page.locator('[data-camera="in"]').click();page.locator('[data-camera="fit"]').click()
+        assert len(failures)==1,failures
+        assert page.locator('#artwork img').get_attribute('data-asset').startswith('RUN-R00-eco-')
+        page.close()
         browser.close()
     (v.output/'evidence.json').write_text(json.dumps({'status':'pass','reports':reports,'scope':'HTTP real RUN smoke, not timing or tactile qualification'},indent=2))
     print(json.dumps(reports,indent=2))
