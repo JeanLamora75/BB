@@ -8,14 +8,44 @@ server=subprocess.Popen(['node','scripts/bb-lab-server.mjs','0'],cwd=ROOT,stdout
 try:
     line=server.stdout.readline().strip();assert line.startswith('BB Lab : '),line
     url=line.split(' : ',1)[1]+'/lab/world/index.html'
-    reports=[]
+    reports=[];startup=[];geometry=[]
+    boot=json.loads((ROOT/'lab/world/assets/run/bootstrap.json').read_text())
     with sync_playwright() as p:
         browser=p.chromium.launch(headless=True)
+        # Cold HTTP body sizes, not ZIP sizes; separate isolated contexts and actual negotiated gzip.
+        for w,h,dpr in [(360,640,1),(1280,720,1),(1280,720,2)]:
+            page=browser.new_page(viewport={'width':w,'height':h},device_scale_factor=dpr)
+            page.goto(url);page.locator('#map.has-art').wait_for(timeout=20000);page.wait_for_load_state('networkidle')
+            raw=page.evaluate("""()=>[...performance.getEntriesByType('navigation'),...performance.getEntriesByType('resource')].filter(e=>e.name.startsWith(location.origin+'/')).map(e=>({path:new URL(e.name).pathname,encodedBodySize:e.encodedBodySize,decodedBodySize:e.decodedBodySize,transferSize:e.transferSize}))""")
+            totals={'code':0,'geometryManifest':0,'common':0,'world':0}
+            for row in raw:
+                path=row['path'];kind='world' if path.endswith('.webp') else 'geometryManifest' if path.endswith('/bootstrap.json') or path.endswith('/pilot.mjs') else 'code' if path.endswith(('.html','.mjs','.js','.css')) else 'common'
+                totals[kind]+=row['encodedBodySize']
+            asset=page.locator('#artwork img').get_attribute('data-asset');profile=boot['assets'][asset]['profile']
+            assert len([r for r in raw if r['path'].endswith('.webp')])==1
+            assert totals['world']==boot['assets'][asset]['bytes'],(totals,asset)
+            limit=600000 if profile=='eco' else 900000
+            budgets={'code':100000,'geometryManifest':150000,'common':50000,'world':300000 if profile=='eco' else 600000}
+            box=page.locator('#map').bounding_box();visible=max(0,min(h,box['y']+box['height'])-max(0,box['y']))/box['height']
+            startup.append({'viewport':[w,h],'dpr':dpr,'profile':profile,'encodedBodyBytes':totals,'totalEncodedBodyBytes':sum(totals.values()),'totalTransferBytes':sum(x['transferSize'] for x in raw),'budgets':budgets,'totalBudget':limit,'budgetPass':sum(totals.values())<=limit and all(totals[k]<=budgets[k] for k in budgets),'mapVisibleFractionAtStart':visible,'resources':raw})
+            page.screenshot(path=str(v.output/f'{w}-dpr{dpr}-startup.png'),full_page=True)
+            page.close()
+        def geometry_check(page,rid):
+            # Compare actual DOM image edges against actual SVG CTM applied to inverse raster matrix.
+            asset=page.locator('#artwork img').first.get_attribute('data-asset')
+            meta=boot['assets'][asset]
+            err=page.evaluate("""a=>{const img=document.querySelector('#artwork img'), b=img.getBoundingClientRect(), m=document.querySelector('#geometry > g').getScreenCTM();const [s,,,t,e,f]=a.transform;const q=(x,y)=>new DOMPoint((x-e)/s,(y-f)/t).matrixTransform(m);const p=q(0,0),r=q(a.width,a.height);return Math.max(Math.abs(p.x-b.left),Math.abs(p.y-b.top),Math.abs(r.x-b.right),Math.abs(r.y-b.bottom))}""",meta)
+            assert err<=.5,(rid,asset,err)
+            targets=page.locator('.marker:not([hidden])').evaluate_all("(nodes)=>nodes.map(n=>({width:n.getBoundingClientRect().width,height:n.getBoundingClientRect().height,art:n.dataset.art==='true'}))")
+            assert all(x['width']>=43.99 and x['height']>=43.99 for x in targets),targets
+            return {'mapId':rid,'assetId':asset,'maxDomEdgeErrorCssPx':err,'visibleTargets':len(targets),'artisticTargets':sum(x['art'] for x in targets)}
+
         for w,h in [(360,640),(1280,720)]:
             page=browser.new_page(viewport={'width':w,'height':h},device_scale_factor=1,has_touch=w==360)
             errors=[];requests=[];page.on('pageerror',lambda e:errors.append(str(e)));page.on('request',lambda r:requests.append(r.url))
             page.goto(url);page.locator('#map.has-art').wait_for(timeout=20000)
             assert page.locator('#artwork img').count()==1 and page.locator('#markers .marker').count()==0
+            geometry.append({'viewport':[w,h],**geometry_check(page,'R00')})
             initial=[x for x in requests if x.endswith('.webp')]
             assert len(initial)==1 and '/R00-default.webp' in initial[0],initial
             page.screenshot(path=str(v.output/f'{w}-world.png'),full_page=True)
@@ -27,6 +57,7 @@ try:
                 page.locator(f'[data-focus-key="region:{rid}"]').click()
                 page.wait_for_function("(rid)=>document.querySelector('#artwork img')?.dataset.asset?.startsWith('RUN-'+rid+'-')",arg=rid)
                 assert page.locator('#artwork img').count()==1
+                geometry.append({'viewport':[w,h],**geometry_check(page,rid)})
                 keys=page.locator('#panel-body [data-focus-key^="destination:"]').evaluate_all('(nodes)=>nodes.map(n=>n.dataset.focusKey)')
                 if rid in ('R01','R10','R11','R12'):page.screenshot(path=str(v.output/f'{w}-{rid}.png'),full_page=True)
                 for key in keys:
@@ -60,7 +91,7 @@ try:
         assert page.locator('#artwork img').get_attribute('data-asset').startswith('RUN-R00-eco-')
         page.close()
         browser.close()
-    (v.output/'evidence.json').write_text(json.dumps({'status':'pass','reports':reports,'scope':'HTTP real RUN smoke, not timing or tactile qualification'},indent=2))
+    (v.output/'evidence.json').write_text(json.dumps({'status':'pass','reports':reports,'startup':startup,'geometry':geometry,'scope':'HTTP real RUN smoke and cold encoded body budgets, not timing or tactile qualification'},indent=2))
     print(json.dumps(reports,indent=2))
 finally:
     server.terminate();server.wait(timeout=10)

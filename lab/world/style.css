@@ -50,3 +50,23 @@ aside { padding: .85rem; max-height: 80vh; overflow: auto; }
 .marker[data-art="true"][data-access="locked"] { color:#fff; text-shadow:0 1px 3px #000; }
 .marker[data-art="true"][data-access="locked"]::before { filter:grayscale(1) brightness(.65); }
 .marker[data-art="true"]:focus-visible { outline:3px solid #ffd782; }
+
+/* Mobile: preserve full-size controls, prioritise the map over persistent help. */
+.map-help summary { cursor:pointer; padding:.25rem 0; }
+.map-help p { margin-top:.4rem; line-height:1.4; }
+@media (max-width:700px) {
+  header { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:.35rem .5rem; padding:.5rem .75rem; align-items:center; }
+  header > div:first-child, #lab-controls { grid-column:1/-1; }
+  header > label { display:flex; align-items:center; gap:.3rem; min-width:0; font-size:.8rem; }
+  header > label select { flex:1; min-width:0; width:0; padding:.35rem; }
+  header > label:has(#frame) { min-height:44px; }
+  #retry-art { font-size:.8rem; padding:.3rem; }
+  #lab-controls:not([hidden]) { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.4rem; }
+  #lab-controls label { display:flex; align-items:center; min-width:0; gap:.25rem; font-size:.8rem; }
+  #scenario { min-width:0; width:100%; padding:.35rem; }
+  #reset { font-size:.8rem; padding:.3rem; }
+  #status { padding:.35rem .75rem; min-height:2rem; font-size:.85rem; }
+  main { gap:.5rem; padding:0 .5rem .5rem; }
+  nav { padding:.35rem; gap:.25rem; }
+  .map-help { padding:.15rem .5rem; }
+}
