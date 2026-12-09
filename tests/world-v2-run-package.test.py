@@ -23,5 +23,7 @@ class RunTests(unittest.TestCase):
         p.check_pair(f,fr,16)
         with self.assertRaises(ValueError):p.check_pair(f,fr,15)
         with self.assertRaises(ValueError):p.check_pair(f,{**fr,'profile':'hd'},16)
-        with self.assertRaises(ValueError):p.check_pair(f,{**fr,'transform':[1,0,0,1,0,5]},16)
+        p.check_pair(f,{**fr,'transform':[1,0,0,1,0,2.5]},16)
+        with self.assertRaises(ValueError):p.check_pair(f,{**fr,'transform':[1,0,0,2,0,5]},16)
+        with self.assertRaises(ValueError):p.check_pair(f,{**fr,'transform':[1,0,0,1,1,5]},16)
 if __name__=='__main__':unittest.main()

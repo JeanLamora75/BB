@@ -39,7 +39,11 @@ def check_blob(data,meta,dim,kind):
         im.load()
 def check_pair(f,frame,budget):
     require(f['kind']=='map' and frame['kind']=='frame' and f['mapId']==frame['mapId'] and f['profile']==frame['profile'],'Incompatible frame pair')
-    require(f['viewBounds']==frame['viewBounds'] and abs(f['transform'][0]-frame['transform'][0])<1e-9 and abs(f['transform'][4]-frame['transform'][4])<1e-8 and frame['transform'][5]>=f['transform'][5],'Incompatible frame transform')
+    # Each raster has its own uniform affine mapping to W05; the decorative
+    # margins may reduce the frame's raster scale independently of the fund.
+    fa,fb,fc,fd,fe,ff=f['transform'];ra,rb,rc,rd,re,rf=frame['transform']
+    require(fa==fd and ra==rd and fa>0 and ra>0 and fb==fc==rb==rc==0,'Invalid pair matrix')
+    require(f['viewBounds']==frame['viewBounds'] and abs(fe/fa-re/ra)<1e-7 and rf/ra>=ff/fa-1e-7,'Incompatible frame master-space origin')
     require(f['bytes']+frame['bytes']<=budget,'Pair budget exceeded')
 def validate(root):
     cfg=load(DIR/'manifest.json');opt=load(ROOT/'scripts/world/optimization/manifest.json')
