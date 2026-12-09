@@ -3,7 +3,7 @@
   "version": 1,
   "scope": "WM-DA04 exploratoire, hors certification BB-GFX V2",
   "source_commit": "66781f403ebb83289f585652a540a638992e9b26",
-  "status": "ARTISTIC_VALIDATED_BASE_ONLY",
+  "status": "ARTISTIC_VALIDATED",
   "artistic_validation": {
     "date": "2026-12-09",
     "evidence": "Choix [1] Valider BTN01-V1 et créer ses états",
@@ -52,7 +52,7 @@
       "state": "survole",
       "path": "assets/world/ornaments/BTN01-bouton-action-principal-survole.png",
       "sha256": "c76ebfac3ee563d1b248ac1eec6c5f516dc8db4419003d3824b0f24a4606c980",
-      "status": "PENDING_HUMAN",
+      "status": "ARTISTIC_VALIDATED",
       "alpha": [
         0,
         255
@@ -67,7 +67,7 @@
       "state": "presse",
       "path": "assets/world/ornaments/BTN01-bouton-action-principal-presse.png",
       "sha256": "ac6e102ec5896c30a3fdfc428fcad87b92a2c62815680b53d62011a1e781ed41",
-      "status": "PENDING_HUMAN",
+      "status": "ARTISTIC_VALIDATED",
       "alpha": [
         0,
         255
@@ -82,7 +82,7 @@
       "state": "selectionne",
       "path": "assets/world/ornaments/BTN01-bouton-action-principal-selectionne.png",
       "sha256": "86087d45143ab51e0e45d8605551917b3c05c78fbfa33232ee5ce5e8941629d7",
-      "status": "PENDING_HUMAN",
+      "status": "ARTISTIC_VALIDATED",
       "alpha": [
         0,
         255
@@ -97,7 +97,7 @@
       "state": "desactive",
       "path": "assets/world/ornaments/BTN01-bouton-action-principal-desactive.png",
       "sha256": "16a5696d1c5677dd82aa49e481e0d7fe160ea4afd48263823ee86e4736c2c467",
-      "status": "PENDING_HUMAN",
+      "status": "ARTISTIC_VALIDATED",
       "alpha": [
         0,
         255
@@ -112,7 +112,7 @@
       "state": "focus-overlay",
       "path": "assets/world/ornaments/BTN01-bouton-action-principal-focus-overlay.png",
       "sha256": "71849f8c9dac90009bdc4be3355fe72dcd3e83860a8f67b7a30eb4e53594ce88",
-      "status": "PENDING_HUMAN",
+      "status": "ARTISTIC_VALIDATED",
       "alpha": [
         0,
         255
@@ -134,5 +134,10 @@
     "Désactivé contraste faible, à revoir en contexte; prévoir sémantique et comportement adaptés.",
     "PNG locaux non transférés; scripts et manifeste uniquement sur branche.",
     "Aucun changement runtime, W05, main, Jira. Pas de catalogue ou qualification BB-GFX V2."
-  ]
+  ],
+  "states_artistic_validation": {
+    "date": "2026-12-09",
+    "evidence": "Sally, je valide tous les états de BTN01. Passe à BTN02 — Bouton d'action secondaire.",
+    "technical_qualification": false
+  }
 }
