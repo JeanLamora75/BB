@@ -1,0 +1,36 @@
+{
+  "source_commit": "b7938a77bb699134a2a0ef1b25668770227128a4",
+  "scope": "Contrôles statiques GitHub et exécution locale ciblée sur copie exacte du module et du serveur, avec archive graphique réelle. Pas de recette navigateur.",
+  "archive": {
+    "name": "BB-WM-DA05-LST01-SEP01-complet.zip",
+    "files": 59,
+    "sha256": "e73a87e3cea3033c1abecbaffb5ab07149cba9788a5b78e7b383bff53d60cabb",
+    "zip_integrity": "PASS"
+  },
+  "local_git_blobs": {
+    "server": "d7dc7520dfc702ad0375bf4d189d77d7ae4bf59a",
+    "module": "98a9311a235b78cba7e6e28b5c4e21e230f2ff8d",
+    "both_match_commit": true
+  },
+  "checks": {
+    "static": 16,
+    "static_pass": 16,
+    "node_syntax_server": "PASS",
+    "node_syntax_module": "PASS",
+    "label_assertions_pass": 4,
+    "png_signature_assertions_pass": 20,
+    "http_png_status_200_mime_and_body_identical_to_archive": 20,
+    "existing_non_exposed_files_404": [
+      "FRM01-cadre-carte-source.png",
+      "ICO01-aide.svg",
+      "ICO02-mixte.png"
+    ]
+  },
+  "limitations": [
+    "Suite complète Node non exécutée",
+    "Pas de capture du runtime complet ni vérification tactile/clavier en navigateur",
+    "PNG de l'archive absents de la branche au dernier contrôle ; dépôt manuel nécessaire",
+    "Contrastes réels, proportions, collision entre badges, et adaptation mobile à qualifier"
+  ],
+  "followup": "Correction CSS couleurs forcées : masquage de l'icône décorative même en mode de secours et largeur adaptée au libellé Recentrer. Contrôle de rendu non effectué."
+}

@@ -146,6 +146,7 @@ body[data-view="world"][data-mode="player"][data-wm-art-separator="ready"] #worl
   body[data-view="world"][data-mode="player"][data-wm-art-register="ready"] #panel-body .wm-region-row[data-access="open"] {
     background:ButtonFace;color:ButtonText;border:1px solid ButtonText;grid-template-columns:minmax(0,1fr) auto;
   }
-  body[data-view="world"][data-mode="player"][data-wm-art-access="ready"] .wm-region-icon { display:none; }
+  body[data-view="world"][data-mode="player"] .wm-region-icon { display:none; }
+  body[data-view="world"][data-mode="player"][data-wm-art-buttons="ready"] #controls [data-camera="fit"] { width:auto; min-width:48px; flex-basis:auto; padding:0 .6rem; }
   body[data-view="world"][data-mode="player"][data-wm-art-separator="ready"] #world-progress::after { display:none; }
 }
