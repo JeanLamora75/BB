@@ -10,7 +10,7 @@ test('real World Lab loads skins and preserves native navigation controls', asyn
   const [html, app, css, panels] = await Promise.all(['lab/world/index.html','lab/world/app.mjs','lab/world/wm-da04-runtime.css','lab/world/wm-da04-panels.css'].map(read));
   assert.ok(html.includes('href="./wm-da04-panels.css"'));
   assert.ok(html.includes('href="./wm-da04-theme.css"'));
-  assert.ok(html.includes('<body class="wm-medieval">'));
+  assert.ok(html.includes('<body class="wm-medieval" data-view="world" data-mode="player">'));
   assert.ok(html.includes('id="panel" class="wm-panel"'));
   assert.ok(html.includes('id="panel-kind" class="wm-plaque"'));
   assert.ok(html.includes('id="panel-title" class="wm-title" tabindex="-1"'));
@@ -22,10 +22,10 @@ test('real World Lab loads skins and preserves native navigation controls', asyn
   assert.equal((panels.match(/border-image: url/g)||[]).length,4);
   assert.ok(panels.includes('forced-colors: active'));
   assert.match(html, /href="\.\/wm-da04-runtime\.css"/);
-  for (const id of ['back','retry-art','reset']) assert.ok(html.includes('class="wm-action wm-action-secondary" id="'+id+'"'));
+  for (const id of ['back','retry-art','reset']) assert.match(html, new RegExp('class="wm-action wm-action-secondary(?: wm-technical)?" id="'+id+'"'));
   for (const direction of ['out','in','left','right','up','down']) assert.ok(html.includes('class="wm-compact" data-camera="'+direction+'"'));
   assert.match(app, /b\.dataset\.focusKey = key/);
-  assert.match(app, /r\.access === 'accessible'\);/);
+  assert.match(app, /worldRegionRow\(region\.name, r\.regionId, r\.access === 'accessible'\);/);
   assert.match(app, /d\.access !== 'locked'\);/);
   assert.match(app, /team\.id\}`, true\);/);
   assert.match(app, /navigation\.selectOpponent\(key\.slice\(5\)\)/);

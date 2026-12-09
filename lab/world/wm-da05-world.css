@@ -1,0 +1,170 @@
+/* WM-DA05.1 — World reference layout. All other views keep WM-DA04 styling. */
+.wm-brand-mark, .wm-atlas-title { display:none; }
+.wm-brand-copy { min-width:0; }
+body[data-view="world"][data-mode="player"] {
+  --wm-world-side: clamp(272px, 23vw, 350px);
+  --wm-world-frame: 20px;
+}
+body[data-view="world"][data-mode="player"] > header {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  padding:.55rem max(1rem, calc((100% - 1440px)/2));
+  gap:.5rem 1rem;
+}
+body[data-view="world"][data-mode="player"] .wm-brand {
+  display:flex;
+  align-items:center;
+  gap:.7rem;
+  flex:0 1 auto;
+  min-width:0;
+}
+body[data-view="world"][data-mode="player"] .wm-brand-mark {
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:44px;
+  height:48px;
+  background:#693f2f;
+  border:2px solid var(--wm-brass);
+  border-radius:3px 3px 15px 15px;
+  color:var(--wm-ivory);
+  font:700 1.15rem/1 var(--wm-heading-font);
+}
+body[data-view="world"][data-mode="player"] .wm-brand .wm-title {
+  color:var(--wm-ivory);
+  background:none;
+  border:0;
+  border-image:none;
+  padding:0;
+  min-width:0;
+  text-align:left;
+  font-size:clamp(1.3rem, 2.2vw, 1.8rem);
+}
+body[data-view="world"][data-mode="player"] .wm-brand p { text-align:left; margin:.1rem 0 0; font-size:.75rem; }
+body[data-view="world"][data-mode="player"] .wm-lab-title { display:none; }
+body[data-view="world"][data-mode="player"] .wm-atlas-title { display:inline; }
+body[data-view="world"][data-mode="player"] .wm-technical { display:none; }
+body[data-view="world"][data-mode="player"][data-art-recovery="true"] #retry-art { display:inline-block; }
+/* Retain the live region for screen readers. Errors and reduced-profile warnings stay visible. */
+body[data-view="world"][data-mode="player"] #status[data-routine="true"] {
+  position:absolute; width:1px; height:1px; min-height:0;
+  padding:0; margin:0; border:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap;
+}
+/* R00 RUN bounds are 1448 × 1086 (4:3). Size the canvas, not the image or geometry. */
+body[data-view="world"][data-mode="player"] main {
+  width:100%;
+  max-width:min(100%, calc((100svh - 9rem) * 4 / 3 + var(--wm-world-side) + 3rem));
+  margin: .55rem auto 0;
+  grid-template-columns:minmax(0,1fr) var(--wm-world-side);
+  gap:.75rem;
+  align-items:start;
+}
+body[data-view="world"][data-mode="player"] .map-section {
+  border-width:10px;
+}
+body[data-view="world"][data-mode="player"] #map {
+  width:100%;
+  height:auto;
+  aspect-ratio:4/3;
+  min-height:0;
+  background:#302b24;
+}
+body[data-view="world"][data-mode="player"] #controls {
+  gap:.3rem;
+  padding:.3rem;
+}
+body[data-view="world"][data-mode="player"] #back:disabled { display:none; }
+body[data-view="world"][data-mode="player"] #controls .wm-compact {
+  height:44px; min-height:44px; padding:0;
+}
+body[data-view="world"][data-mode="player"] #controls .wm-action { min-height:44px; padding:.45rem .8rem; }
+body[data-view="world"][data-mode="player"] .map-help { padding:.2rem .5rem; }
+body[data-view="world"][data-mode="player"] #panel.wm-panel {
+  border-width:18px 12px 14px;
+  padding:.55rem .65rem;
+  max-height:calc(100svh - 6rem);
+}
+body[data-view="world"][data-mode="player"] #panel-kind { display:none; }
+body[data-view="world"][data-mode="player"] #panel-title {
+  background:none; border:0; border-image:none;
+  padding:.25rem 0; font-size:1.55rem;
+}
+#world-progress:not([hidden]) {
+  color:#533e2a;
+  text-align:center;
+  font-size:.85rem;
+  font-weight:650;
+  border-bottom:1px solid #9a8061;
+  padding:.2rem 0 .55rem;
+}
+/* Actual HTML buttons: access state is not a disabled state; locked attempts still report a reason. */
+#panel-body .wm-region-row {
+  display:grid;
+  grid-template-columns:16px minmax(0,1fr) auto;
+  align-items:center;
+  gap:.45rem;
+  min-width:0;
+  min-height:44px;
+  padding:.45rem .5rem;
+  border:1px solid #ac9068;
+  border-radius:2px;
+  background:#e4cda2;
+  color:#291d12;
+  text-align:left;
+  font:600 .85rem/1.2 var(--wm-body-font,system-ui);
+}
+#panel-body .wm-region-row[data-access="open"] {
+  background:#d5b77d;
+  border-color:#806349;
+  border-left:3px solid #526548;
+}
+#panel-body .wm-region-row[data-access="locked"] { background:#e4d1ad; color:#4b3b2b; }
+#panel-body .wm-region-row:active { background:#c7a773; }
+@media (hover:hover) {
+  #panel-body .wm-region-row:hover:not(:active) { background:#f0dcb5; border-color:#806349; }
+}
+#panel-body .wm-region-row:focus-visible { outline:3px solid #291d12; outline-offset:1px; }
+.wm-region-name { overflow-wrap:anywhere; }
+.wm-region-state { font-size:.68rem; font-weight:500; text-align:right; }
+.wm-region-icon { position:relative; display:block; width:14px; height:14px; }
+[data-access="open"] > .wm-region-icon::after {
+  content:""; position:absolute; width:8px; height:4px; left:2px; top:3px;
+  border-left:2px solid #43583a; border-bottom:2px solid #43583a;
+  transform:rotate(-45deg);
+}
+[data-access="locked"] > .wm-region-icon::before {
+  content:""; position:absolute; top:0; left:3px; width:8px; height:8px;
+  border:2px solid #70553a; border-radius:6px 6px 0 0;
+}
+[data-access="locked"] > .wm-region-icon::after {
+  content:""; position:absolute; left:1px; top:6px; width:12px; height:8px;
+  background:#70553a; border-radius:1px;
+}
+body[data-view="world"][data-mode="player"] #panel-body { gap:.25rem; margin-top:.5rem; }
+@media(max-width:850px) {
+  body[data-view="world"][data-mode="player"] main {
+    max-width: min(100%, 48rem);
+    grid-template-columns:minmax(0,1fr);
+    gap:.5rem;
+  }
+  body[data-view="world"][data-mode="player"] #panel.wm-panel { max-height:none; overflow:visible; }
+  body[data-view="world"][data-mode="player"] .map-section { border-width:7px; }
+}
+@media(max-width:420px) {
+  body[data-view="world"][data-mode="player"] > header { padding:.5rem; }
+  body[data-view="world"][data-mode="player"] .wm-brand-mark { width:32px; height:36px; font-size:.9rem; }
+  body[data-view="world"][data-mode="player"] .wm-brand { gap:.4rem; }
+  body[data-view="world"][data-mode="player"] #controls { gap:.2rem; }
+}
+@media(forced-colors:active) {
+  body[data-view="world"][data-mode="player"] .wm-brand .wm-title,
+  body[data-view="world"][data-mode="player"] .wm-brand-mark,
+  #panel-body .wm-region-row, #world-progress {
+    background:Canvas; color:CanvasText; border-color:CanvasText;
+  }
+  #panel-body .wm-region-row:focus-visible { outline:3px solid Highlight; }
+  .wm-region-icon { display:none; }
+  #panel-body .wm-region-row { grid-template-columns:minmax(0,1fr) auto; }
+}

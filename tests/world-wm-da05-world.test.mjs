@@ -1,0 +1,25 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+const root=new URL('../',import.meta.url);
+const read=p=>readFile(new URL(p,root),'utf8');
+test('World atlas uses existing RUN aspect ratio and does not change camera', async()=>{
+  const [html,app,css,manifest]=await Promise.all(['lab/world/index.html','lab/world/app.mjs','lab/world/wm-da05-world.css','lab/world/assets/manifest.json'].map(read));
+  const m=JSON.parse(manifest);
+  const a=m.assets[m.profiles.standard.maps.R00.fund];
+  assert.equal(a.viewBounds[2]/a.viewBounds[3],4/3);
+  assert.match(css,/aspect-ratio:4\/3/);
+  assert.match(css,/max-width:850px/);
+  assert.ok(html.includes('href="./wm-da05-world.css"'));
+  assert.ok(html.includes('id="world-progress"'));
+  assert.match(app,/document\.body\.dataset\.view = view\.kind/);
+  assert.match(app,/document\.body\.dataset\.mode = mode/);
+  assert.match(app,/regions\.filter\(r => r\.access === 'accessible'\)/);
+  assert.match(app,/b\.dataset\.focusKey = 'region:' \+ id/);
+  assert.match(app,/navigation\.selectRegion\(key\.slice\(7\)\)/);
+  assert.match(app,/navigation\.selectRegion\(target\.slice\(7\)\)/);
+  assert.match(app,/new ResizeObserver/);
+  assert.match(css,/data-art-recovery="true"/);
+  assert.match(css,/data-routine="true"/);
+  assert.doesNotMatch(css, /#(?:geometry|artwork|markers)\b|\.marker\b/);
+});

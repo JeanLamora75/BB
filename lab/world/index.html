@@ -8,14 +8,15 @@
   <link rel="stylesheet" href="./wm-da04-runtime.css">
   <link rel="stylesheet" href="./wm-da04-panels.css">
   <link rel="stylesheet" href="./wm-da04-theme.css">
+  <link rel="stylesheet" href="./wm-da05-world.css">
 </head>
-<body class="wm-medieval">
+<body class="wm-medieval" data-view="world" data-mode="player">
   <header>
-    <div><h1 class="wm-title">BB World Lab</h1><p>Spike · Cartographie RUN candidate</p></div>
+    <div class="wm-brand"><span class="wm-brand-mark" aria-hidden="true">BB</span><div class="wm-brand-copy"><h1 class="wm-title"><span class="wm-lab-title">BB World Lab</span><span class="wm-atlas-title">Atlas du Monde</span></h1><p><span class="wm-lab-title">Spike · Cartographie RUN candidate</span><span class="wm-atlas-title">BB · Campagne simulée</span></p></div></div>
     <label>Mode <select id="mode"><option value="player">Joueur</option><option value="lab">Laboratoire</option></select></label>
-    <label>Profil <select id="profile"><option value="auto">Auto</option><option value="eco">Économique</option><option value="standard">Standard</option><option value="hd">HD</option></select></label>
-    <label><input id="frame" type="checkbox"> Cadre décoratif</label>
-    <button class="wm-action wm-action-secondary" id="retry-art" type="button">Recharger le fond</button>
+    <label class="wm-technical">Profil <select id="profile"><option value="auto">Auto</option><option value="eco">Économique</option><option value="standard">Standard</option><option value="hd">HD</option></select></label>
+    <label class="wm-technical"><input id="frame" type="checkbox"> Cadre décoratif</label>
+    <button class="wm-action wm-action-secondary wm-technical" id="retry-art" type="button">Recharger le fond</button>
     <div id="lab-controls" hidden>
       <label>Scénario <select id="scenario"><option value="S01">Début</option><option value="S03">Intermédiaire</option><option value="S05">Intégral</option><option value="S07">Destination verrouillée</option><option value="S09">Sans équipe</option></select></label>
       <button class="wm-action wm-action-secondary" id="reset" type="button">Réinitialiser</button>
@@ -41,6 +42,7 @@
     <aside id="panel" class="wm-panel" aria-labelledby="panel-title">
       <p id="panel-kind" class="wm-plaque">Carte du monde</p>
       <h2 id="panel-title" class="wm-title" tabindex="-1">Monde</h2>
+      <p id="world-progress" hidden></p>
       <div id="panel-body"></div>
     </aside>
   </main>
