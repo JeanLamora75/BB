@@ -86,6 +86,23 @@ export class Navigation {
     this.#cameras.set(this.#mapId(), { camera, framing: this.#entry().framing });
     return this.#ok();
   }
+  // A decorative raster may extend outside the logical map. This changes only
+  // camera framing, never repository geometry or destination coordinates.
+  setPresentationBounds(bounds: Bounds | null): NavigationResult {
+    const current = this.#entry().camera;
+    const region = this.#view.kind === 'world' ? null : this.#repository.getRegion(this.#mapId())!;
+    const base = region ? region.viewBounds ?? region.geometryBounds : worldBounds;
+    const next = bounds ?? base;
+    if (![next.x, next.y, next.width, next.height].every(Number.isFinite) ||
+        next.width <= 0 || next.height <= 0 ||
+        next.x > base.x || next.y > base.y ||
+        next.x + next.width < base.x + base.width - 1e-8 ||
+        next.y + next.height < base.y + base.height - 1e-8) return this.#deny('incompatible-camera');
+    if (current.bounds.x === next.x && current.bounds.y === next.y &&
+        current.bounds.width === next.width && current.bounds.height === next.height) return this.#ok();
+    return this.#replaceCamera(new MapCamera(next, this.#viewport, current.kind,
+      current.zoom === 1 ? undefined : current.center, current.zoom));
+  }
   applyRegionCamera(camera: MapCamera): NavigationResult {
     if (this.#view.kind !== 'region') return this.#deny('wrong-view');
     const current = this.#entry().camera;

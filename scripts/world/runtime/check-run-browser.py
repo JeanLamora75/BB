@@ -8,7 +8,7 @@ server=subprocess.Popen(['node','scripts/bb-lab-server.mjs','0'],cwd=ROOT,stdout
 try:
     line=server.stdout.readline().strip();assert line.startswith('BB Lab : '),line
     url=line.split(' : ',1)[1]+'/lab/world/index.html'
-    reports=[];startup=[];geometry=[]
+    reports=[];startup=[];geometry=[];frames=[]
     boot=json.loads((ROOT/'lab/world/assets/manifest.json').read_text())
     with sync_playwright() as p:
         browser=p.chromium.launch(headless=True)
@@ -76,6 +76,44 @@ try:
             assert not errors,errors
             reports.append({'viewport':[w,h],'consulted':consulted,'challenges':challenges,'startupWebpRequests':initial,'pageErrors':errors})
             page.close()
+        # Fit the whole decorative frame using the same camera as the SVG.
+        for w,h in [(360,640),(1280,720)]:
+            page=browser.new_page(viewport={'width':w,'height':h},device_scale_factor=1)
+            errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+            page.goto(url);page.locator('#map.has-art').wait_for(timeout=20000)
+            page.locator('#mode').select_option('lab');page.locator('#scenario').select_option('S05')
+            for profile in ('eco','standard','hd'):
+                page.locator('#profile').select_option(profile)
+                for i in range(13):
+                    rid=f'R{i:02}'
+                    if i:page.locator(f'[data-focus-key="region:{rid}"]').click()
+                    page.locator('#frame').check()
+                    page.locator('[data-camera="fit"]').click()
+                    page.wait_for_function("""v=>document.querySelector('#artwork img')?.dataset.asset?.startsWith('RUN-'+v[0]+'-'+v[1]+'-')""",arg=[rid,profile])
+                    # The loader attaches all decoded images together; the first asset means the pair is ready.
+                    box=page.locator('#map').bounding_box();m=boot['profiles'][profile]['maps'][rid]
+                    a,b=boot['assets'][m['frameFund']],boot['assets'][m['frame']]
+                    cap=boot['memory']['mobileNormalBytes'] if box['width']<=700 else boot['memory']['desktopTransitionBytes']
+                    allowed=a['decodedRgbaBytes']+b['decodedRgbaBytes']<=cap
+                    images=page.locator('#artwork img')
+                    assert images.count()==(2 if allowed else 1),(rid,profile,w,allowed,images.count())
+                    clip=0;err=0
+                    if allowed:
+                        assert images.nth(1).get_attribute('data-asset')==b['assetId']
+                        clip=page.evaluate("""()=>{const f=document.querySelectorAll('#artwork img')[1].getBoundingClientRect(),m=document.querySelector('#artwork').getBoundingClientRect();return Math.max(0,m.left-f.left,m.top-f.top,f.right-m.right,f.bottom-m.bottom)}""")
+                        assert clip<=.5,(rid,profile,w,clip)
+                        err=geometry_check(page,rid)['maxDomEdgeErrorCssPx']
+                        if rid in ('R00','R01','R05','R12') and profile=='standard':
+                            page.screenshot(path=str(v.output/f'{w}-{rid}-frame-fit.png'),full_page=True)
+                        page.locator('[data-camera="in"]').click();page.locator('[data-camera="fit"]').click()
+                        clip2=page.evaluate("""()=>{const f=document.querySelectorAll('#artwork img')[1].getBoundingClientRect(),m=document.querySelector('#artwork').getBoundingClientRect();return Math.max(0,m.left-f.left,m.top-f.top,f.right-m.right,f.bottom-m.bottom)}""")
+                        assert clip2<=.5,(rid,profile,w,clip2)
+                    frames.append({'viewport':[w,h],'profile':profile,'mapId':rid,'frameAllowed':allowed,'images':images.count(),'maxClippingCssPx':clip,'maxDomEdgeErrorCssPx':err})
+                    page.locator('#frame').uncheck()
+                    page.wait_for_function("document.querySelectorAll('#artwork img').length===1")
+                    if i:page.locator('#back').click();page.wait_for_function("document.querySelector('#artwork img')?.dataset.asset?.startsWith('RUN-R00-')")
+            assert not errors,errors
+            page.close()
         # A failed Standard fetch must not be repeated on camera-only redraws.
         page=browser.new_page(viewport={'width':360,'height':640},device_scale_factor=1)
         failures=[]
@@ -91,7 +129,7 @@ try:
         assert page.locator('#artwork img').get_attribute('data-asset').startswith('RUN-R00-eco-')
         page.close()
         browser.close()
-    (v.output/'evidence.json').write_text(json.dumps({'status':'pass','reports':reports,'startup':startup,'geometry':geometry,'scope':'HTTP real RUN smoke and cold encoded body budgets, not timing or tactile qualification'},indent=2))
+    (v.output/'evidence.json').write_text(json.dumps({'status':'pass','reports':reports,'startup':startup,'geometry':geometry,'frames':frames,'scope':'HTTP real RUN smoke and cold encoded body budgets, not timing or tactile qualification'},indent=2))
     print(json.dumps(reports,indent=2))
 finally:
     server.terminate();server.wait(timeout=10)

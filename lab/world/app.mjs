@@ -5,7 +5,7 @@ import { resolveCluster } from '../../dist/world/density.js';
 import { renderMap, regionCandidates, renderRegionalLabels } from './renderer.mjs';
 import { bindMapInteraction } from './interaction.mjs';
 import { markerFocusKey, backFocusKey } from './labels.mjs';
-import { Artwork, validateBootstrap } from './asset-loader.mjs';
+import { Artwork, validateBootstrap, presentationBounds } from './asset-loader.mjs';
 
 const $ = id => document.getElementById(id);
 const map = $('map'), geometry = $('geometry'), markers = $('markers'), panel = $('panel-body'), title = $('panel-title');
@@ -50,10 +50,19 @@ async function start() {
   function drawMap(load=true) {
     drawing = true;
     const active = document.activeElement, oldItem = markers.contains(active) ? items.find(i => i.id === active.dataset.item) : null;
-    const { view, camera } = navigation.getState();
+    const { view } = navigation.getState();
+    let { camera } = navigation.getState();
     const regionId = view.kind === 'region' ? view.regionId : null;
     const history = regionId && regionId === previousRegion ? items.map(i => i.memberIds) : [];
-    if(artwork){artwork.paint(camera);if(load)void artwork.show(regionId||'R00',$('profile').value,$('frame').checked,camera,window.devicePixelRatio,navigator.connection)}
+    if(artwork){
+      if(load)void artwork.show(regionId||'R00',$('profile').value,$('frame').checked,camera,window.devicePixelRatio,navigator.connection);
+      const frame=artwork.presentationFrame;
+      const bounds=frame?.mapId===(regionId||'R00')?presentationBounds(frame):null;
+      const result=navigation.setPresentationBounds(bounds);
+      if(!result.ok)throw Error('Cadrage décoratif incompatible');
+      camera=result.state.camera;
+      artwork.paint(camera);
+    }
     items = renderMap(geometry, markers, repository, navigation, history, artwork?.markerArt);
     previousRegion = regionId; hovered = null;
     if (oldItem && regionId && !focusKey(markerFocusKey(oldItem, items)) && !focusKey(`destination:${oldItem.memberIds[0]}`)) title.focus({ preventScroll: true });

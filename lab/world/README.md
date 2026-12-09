@@ -49,3 +49,7 @@ Le démarrage normal exige le paquet RUN archivé sur la branche. `pnpm run buil
 ## Correction de distribution D93
 
 Les ressources générées se trouvent sous lab/world/assets/maps et markers, le manifeste sous lab/world/assets/manifest.json et le chargeur sous lab/world/asset-loader.mjs. Le ZIP PC est une surcouche relative à la racine BB, sans package.json ni serveur partagé. Test-BB-World-Lab-Portable.bat utilise scripts/world/runtime/serve-pc.mjs sur 127.0.0.1:3008. Les assets certifiés et le catalogue archivé sont inchangés ; seuls les chemins de projection changent. Les anciennes distributions ne doivent pas être extraites dans main.
+
+## WL05.6 — Cadrage décoratif
+
+Le cadre facultatif utilise son emprise raster inverse dans W05 pour étendre le seul cadrage de présentation. À zoom 1, fond, cadre, SVG et marqueurs partagent la caméra recentrée ; à zoom supérieur, zoom relatif et centre sont conservés dans les limites du cadrage. Les coordonnées certifiées restent inchangées. Si le cadre est refusé pour mémoire ou indisponible, retour au cadrage logique du fond. Les tests de navigateur vérifient les 39 paires et trois profils sur deux tailles d'écran ; les tests ne sont pas un contrôle photométrique exhaustif.

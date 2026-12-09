@@ -135,3 +135,27 @@ test('applies a targeted regional camera atomically and preserves it on back', (
   assert.deepEqual(n.getState().camera.getMatrix(), target.getMatrix());
   success(n.back()); assert.equal(n.getState().camera, world);
 });
+
+test('decorative framing fits the whole frame without changing logical geography',()=>{
+  const n=make('S05'),base=n.getState().camera.bounds;
+  const frame={x:0,y:-63,width:1448,height:1193};
+  let s=success(n.setPresentationBounds(frame));assert.deepEqual(s.camera.bounds,frame);
+  assert.equal(s.camera.zoom,1);assert.deepEqual(s.camera.center,{x:724,y:533.5});
+  const p=s.camera.worldToScreen({x:0,y:-63}),q=s.camera.worldToScreen({x:1448,y:1130});
+  assert.ok(p.x>=-1e-8&&p.y>=-1e-8&&q.x<=800+1e-8&&q.y<=600+1e-8);
+  n.zoomAt({x:400,y:300},2);assert.equal(n.getState().camera.zoom,2);
+  success(n.setPresentationBounds(null));assert.deepEqual(n.getState().camera.bounds,base);
+  assert.equal(n.getState().camera.zoom,2);
+  denied(n.setPresentationBounds({x:0,y:0,width:1,height:1}),'incompatible-camera',n.getState());
+  success(n.recenter());assert.equal(n.getState().camera.zoom,1);
+});
+test('regional decorative camera is retained across destination, challenge and back',()=>{
+  const n=make('S05');success(n.selectRegion('R02'));
+  const base=n.getState().camera.bounds;
+  const frame={x:base.x,y:base.y-40,width:base.width,height:base.height+80};
+  success(n.setPresentationBounds(frame));n.zoomAt({x:400,y:300},2);
+  const camera=n.getState().camera;success(n.selectDestination('D3'));success(n.back());
+  assert.equal(n.getState().camera,camera);success(n.back());success(n.selectRegion('R02'));
+  assert.equal(n.getState().camera,camera);success(n.setPresentationBounds(null));
+  assert.deepEqual(n.getState().camera.bounds,base);
+});

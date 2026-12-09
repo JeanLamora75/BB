@@ -32,6 +32,13 @@ export function validateBootstrap(b){
   return freeze(b)
 }
 export function rasterMatrix(camera,a){const m=camera.getMatrix(),[s,, ,t,x,y]=a.transform;return [m.a/s,0,0,m.d/t,m.e-m.a*x/s,m.f-m.d*y/t]}
+export function presentationBounds(frame){
+  if(!frame||frame.kind!=='frame')throw Error('Cadre invalide');
+  const [a,,,d,e,f]=frame.transform,[x,y,w,h]=frame.viewBounds;
+  const left=Math.min(x,-e/a),top=Math.min(y,-f/d);
+  const right=Math.max(x+w,(frame.width-e)/a),bottom=Math.max(y+h,(frame.height-f)/d);
+  return {x:left,y:top,width:right-left,height:bottom-top};
+}
 export function chooseProfile(request,viewport,dpr,connection){
   if(names.includes(request))return request;
   return connection?.saveData||['slow-2g','2g','3g'].includes(connection?.effectiveType)||Math.max(viewport.width,viewport.height)*Math.max(1,dpr||1)<=1024?'eco':'standard'
@@ -57,10 +64,10 @@ export async function verifiedBlob(base,a,signal,fetcher=fetch){
   return new Blob([bytes],{type:'image/webp'})
 }
 export class Artwork {
-  constructor(boot,base,host,report,onChange){this.boot=boot;this.base=base;this.host=host;this.report=report;this.onChange=onChange;this.cache=new CompressedCache(boot.memory.cacheMobileSoftBytes);this.requestId=0;this.active=[];this.symbols={};this.key='';this.controller=null;this.camera=null}
+  constructor(boot,base,host,report,onChange){this.boot=boot;this.base=base;this.host=host;this.report=report;this.onChange=onChange;this.cache=new CompressedCache(boot.memory.cacheMobileSoftBytes);this.requestId=0;this.active=[];this.symbols={};this.key='';this.controller=null;this.camera=null;this.presentationFrame=null}
   get ready(){return this.active.length>0}
   get markerArt(){return this.symbols}
-  clear(){this.host.replaceChildren();for(const a of this.active)URL.revokeObjectURL(a.url);for(const a of Object.values(this.symbols))URL.revokeObjectURL(a.url);this.active=[];this.symbols={};this.host.parentElement.classList.remove('has-art')}
+  clear(){this.host.replaceChildren();for(const a of this.active)URL.revokeObjectURL(a.url);for(const a of Object.values(this.symbols))URL.revokeObjectURL(a.url);this.active=[];this.symbols={};this.presentationFrame=null;this.host.parentElement.classList.remove('has-art')}
   cancel(){this.requestId++;this.controller?.abort();this.controller=null}
   paint(camera){this.camera=camera;for(const x of this.active){x.image.style.transform='matrix('+rasterMatrix(camera,x.asset).join(',')+')'}}
   async decode(a,signal){let blob=this.cache.get(a.assetId);if(!blob){blob=await verifiedBlob(this.base,a,signal);if(signal.aborted)throw new DOMException('Aborted','AbortError');this.cache.put(a.assetId,blob)}
@@ -70,7 +77,7 @@ export class Artwork {
   async show(rid,request,frame,camera,dpr,connection,fallbackKey=null){
     this.paint(camera);const choice=selectVariant(this.boot,rid,request,frame,camera.viewport,dpr,connection);
     const key=fallbackKey??[rid,choice.profile,choice.frame?.assetId||'none'].join(':');if(this.key===key&&!fallbackKey)return;
-    this.key=key;this.cancel();this.clear();const seq=this.requestId,ctl=new AbortController();this.controller=ctl;
+    this.key=key;this.cancel();this.clear();this.presentationFrame=choice.frame;const seq=this.requestId,ctl=new AbortController();this.controller=ctl;
     this.report('Chargement '+rid+' — '+choice.profile+'…');this.onChange();
     let pending=[];
     try{
@@ -84,7 +91,7 @@ export class Artwork {
       this.host.parentElement.classList.add('has-art');this.paint(this.camera);this.report('RUN '+rid+' — '+choice.profile+(choice.frame?' avec cadre':'')+(fallbackKey?' (repli Économique)':choice.profile!==choice.requested?' (profil réduit)':'')+' · défi simulé');this.onChange();
     }catch(e){for(const x of pending)URL.revokeObjectURL(x.url);if(seq!==this.requestId||ctl.signal.aborted)return;
       if(choice.profile!=='eco'){await this.show(rid,'eco',false,this.camera,dpr,connection,key);return}
-      this.report('Fond RUN indisponible — géométrie de secours. '+e.message);this.onChange()
+      this.presentationFrame=null;this.report('Fond RUN indisponible — géométrie de secours. '+e.message);this.onChange()
     }
   }
   retry(){this.key=''}
