@@ -1,0 +1,27 @@
+# BB World Lab — interface de diagnostic WL05.4
+
+Première tranche de WL05.4, 9 décembre 2026. Branche spike/world-lab-w05. Socle logique WL05.3 validé par le porteur. Aucun moteur sportif, éditeur du monde ou mécanisme de progression réelle.
+
+## Démarrage
+
+Depuis un clone complet de la branche, avec Node >=22, pnpm 10.11.0 et TypeScript 5.8.3 installés conformément au dépôt :
+
+```sh
+pnpm run build:world
+pnpm run lab
+```
+
+Ouvrir http://127.0.0.1:3007/lab/world/index.html (ou le port affiché). Le générateur vérifie les cinq blobs des sources W05/WL02/WL03, normalise sans modifier les coordonnées et valide le référentiel avant d'écrire lab/world/assets/geometry/pilot.mjs, fichier généré et ignoré par Git. Ne pas utiliser un corpus généré antérieurement si le build échoue. Le générateur ne requiert pas de téléchargement de cartes ni de dépendance supplémentaire. Le serveur existant est inchangé ; les répertoires lab/world et dist/world sont exclus du précache Simulation Lab. Aucun service worker World Lab à ce stade.
+
+## Périmètre
+
+Rendu SVG des surfaces de diagnostic, HTML pour marqueurs et listes, navigation monde → région → destination/équipes → défi simulé ; mode joueur S01 par défaut, mode Lab pour choisir S01/S03/S05/S07/S09 ; boutons de déplacement/zoom/recentrage ; résolution de groupes par zoom ou liste. La palette, les marqueurs et les cadrages de diagnostic ne constituent pas les ressources artistiques validées de Sally. Les coordonnées maître restent inchangées.
+
+## Contrôles et réserves
+
+- Compilation stricte locale (Node 22.16.0, TypeScript 5.8.3) ; 51/51 tests unitaires ciblés (48 du socle, deux du rendu, un de l'isolation du précache).
+- Syntaxe des modules navigateur et générateur vérifiée avec node --check.
+- Test HTTP local du serveur existant : dix ressources servies en 200 avec MIME correct ; chemin du gabarit maître sous _bmad-output refusé en 404. Le module pilote utilisé pour ce test HTTP était une fixture locale issue des tests de référentiel ; elle n'est pas livrée. L'échec du générateur en l'absence de W05 a été vérifié sans production de module.
+- Le navigateur Chromium local a refusé la navigation vers le serveur avec ERR_BLOCKED_BY_ADMINISTRATOR. Aucun parcours navigateur, test de rendu visuel ou qualification tactile revendiqué.
+- Le build complet avec les cinq fichiers sources présents sur disque, les tests d'intégration Node sur clone complet, CI et non-régression globale restent à rejouer. Les sources réelles avaient été contrôlées dans WL05.3 ; les tests unitaires de rendu ne remplacent pas cette intégration.
+- Restent à réaliser : Pointer Events/pan/pinch/annulation, libellés de territoires et destinations avec gestion des collisions, focus et accessibilité complète, mise à jour ciblée des couches, manifestes runtime et art, gestion des chargements, diagnostics et mesures. Aucun GATE global clôturé.
