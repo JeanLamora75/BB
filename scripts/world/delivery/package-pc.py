@@ -18,7 +18,7 @@ def main(out):
         (target/'docs/world').mkdir(parents=True)
         guide=f"""# BB World Lab — édition de test PC
 
-Distribution de test compatible avec la racine BB, commit {commit}. Runtime qualifié jusqu'au commit a3271359ab8de5eb993cc88b299eeaa6e059d697. Aucun moteur sportif réel, aucune progression persistante.\n\nNouveautés : cadrage décoratif complet au recentrage, cache WebP persistant vérifié, repli sans cadre, protection contre les demandes obsolètes et diagnostics. Fermer l'ancien serveur World Lab avant extraction. Ne pas remplacer les fichiers partagés de BB.
+Distribution de test compatible avec la racine BB, commit {commit}. Runtime qualifié jusqu'au commit aa5a16cd43e29d39a58484819fed5794bf7d02da. Aucun moteur sportif réel, aucune progression persistante.\n\nNouveautés : cadrage décoratif complet au recentrage, cache WebP persistant vérifié, repli sans cadre, protection contre les demandes obsolètes et diagnostics. R3 conserve le fond régional pendant la consultation d'une destination et le défi, délègue les événements du panneau et retire explicitement les sources des images libérées. Fermer l'ancien serveur World Lab avant extraction. Ne pas remplacer les fichiers partagés de BB.
 
 ## Démarrage Windows
 1. Extraire entièrement le ZIP à la racine du dossier BB (ou dans un dossier de test vide). Aucun fichier partagé de main n'est fourni.
@@ -40,7 +40,7 @@ Puis ouvrir http://127.0.0.1:3009/lab/world/index.html.
 - Laboratoire / Destination verrouillée puis Sans équipe : vérifier les informations, sans contourner les règles.
 - Noter les anomalies avec région, profil, zoom, scénario et capture.
 
-- Recharger la page en ligne, revisiter une région et vérifier le cache ; le démarrage complet hors ligne n'est pas garanti.\n- En cas d'anomalie, ouvrir la console du navigateur et saisir bbWorldDiagnostics() pour joindre les diagnostics.\n\nRéserves : qualification tactile/accessibilité exhaustive, résultats de performance et endurance à analyser, mémoire GPU réelle, protection multi-onglets et transitions de version. Ceci n'est pas une release finale.
+- Recharger la page en ligne, revisiter une région et vérifier le cache ; le démarrage complet hors ligne n'est pas garanti.\n- En cas d'anomalie, ouvrir la console du navigateur et saisir bbWorldDiagnostics() pour joindre les diagnostics.\n\nRéserves : qualification tactile/accessibilité exhaustive, objectifs P95 et fluidité respectés sur Chromium émulé (50 destinations), confirmation longue Q31 sans biais de mesure en cours, mémoire GPU réelle, protection multi-onglets et transitions de version. Ceci n'est pas une release finale.
 """
         (target/'docs/world/TEST-PC.md').write_text(guide,encoding='utf-8')
         boot=json.loads((target/'lab/world/assets/manifest.json').read_text())
@@ -59,7 +59,7 @@ Puis ouvrir http://127.0.0.1:3009/lab/world/index.html.
             require(n in allowed or n.startswith(('lab/world/','dist/world/')),'Forbidden overlay path '+n)
         require((target/'lab/world/asset-loader.mjs').is_file() and (target/'lab/world/assets/geometry/pilot.mjs').is_file(),'D93 loader or geometry absent')
         (target/'docs/world/PC-SHA256SUMS.txt').write_text(''.join(sha(p)+'  '+p.relative_to(target).as_posix()+'\n' for p in files))
-        archive=out/'BB-World-Lab-PC-D93-R2.zip'
+        archive=out/'BB-World-Lab-PC-D93-R3.zip'
         with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
             for p in sorted(target.rglob('*')):
                 if p.is_file():z.write(p,p.relative_to(target).as_posix())

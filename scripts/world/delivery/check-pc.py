@@ -4,7 +4,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 a=argparse.ArgumentParser();a.add_argument('--package',type=Path,required=True);v=a.parse_args()
 with tempfile.TemporaryDirectory(prefix='World Lab test ') as d:
-    with zipfile.ZipFile(v.package/'BB-World-Lab-PC-D93-R2.zip') as z:z.extractall(d)
+    with zipfile.ZipFile(v.package/'BB-World-Lab-PC-D93-R3.zip') as z:z.extractall(d)
     root=Path(d)
     s=subprocess.Popen(['node','scripts/world/runtime/serve-pc.mjs','0'],cwd=root,stdout=subprocess.PIPE,text=True)
     try:
@@ -19,9 +19,18 @@ with tempfile.TemporaryDirectory(prefix='World Lab test ') as d:
             page.locator('[data-focus-key="region:R01"]').click()
             page.wait_for_function("document.querySelector('#artwork img')?.dataset.asset?.startsWith('RUN-R01-')")
             assert page.locator('#panel-body [data-focus-key^="destination:"]').count()==6
+            before=page.evaluate("bbWorldDiagnostics()")
+            regional=page.locator('#artwork img').first.get_attribute('data-asset')
+            assert regional.startswith('RUN-R01-')
             page.locator('#panel-body [data-focus-key^="destination:"]').first.click()
+            assert page.locator('#map.has-art').count()==1
+            assert page.locator('#artwork img').first.get_attribute('data-asset')==regional
             page.locator('#panel-body [data-focus-key^="team:"]').first.click()
             assert 'Défi simulé accepté' in page.locator('#panel-body').inner_text()
+            assert page.locator('#map.has-art').count()==1
+            assert page.locator('#artwork img').first.get_attribute('data-asset')==regional
+            after=page.evaluate("bbWorldDiagnostics()")
+            assert before['networkReads']==after['networkReads'] and before['commits']==after['commits'],(before,after)
             page.locator('#back').click();page.locator('#back').click();page.locator('#back').click()
             page.wait_for_function("document.querySelector('#artwork img')?.dataset.asset?.startsWith('RUN-R00-')")
             page.locator('#profile').select_option('standard')
@@ -35,5 +44,5 @@ with tempfile.TemporaryDirectory(prefix='World Lab test ') as d:
             assert not errors,errors
             page.screenshot(path=str(v.package/'pc-test-screenshot.png'),full_page=True)
             b.close()
-        (v.package/'smoke-evidence.json').write_text(json.dumps({'status':'pass','scope':'extracted ZIP, HTTP Chromium on Ubuntu runner, Node 22; not Windows launcher execution','errors':errors},indent=2))
+        (v.package/'smoke-evidence.json').write_text(json.dumps({'status':'pass','scope':'extracted ZIP, HTTP Chromium on Ubuntu runner, Node 22; not Windows launcher execution','errors':errors,'regionalFundRetained':True,'unnecessaryNetworkReads':after['networkReads']-before['networkReads'],'unnecessaryCommits':after['commits']-before['commits'],'frameClippingCssPx':clip,'persistentHitsAfterReload':d['persistentCache']['hits']},indent=2))
     finally:s.terminate();s.wait(timeout=10)
