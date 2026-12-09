@@ -16,7 +16,10 @@ def main(out):
         (target/'scripts').mkdir()
         # The test edition opens its own page, not the unrelated Simulation Lab.
         server=(ROOT/'scripts/bb-lab-server.mjs').read_text()
-        server=server.replace("if(p==='/')p='/lab/index.html';","if(p==='/')p='/lab/world/index.html';")
+        # Redirect instead of rewriting: relative ESM/CSS URLs must resolve below /lab/world/.
+        original="if(p==='/')p='/lab/index.html';"
+        require(original in server,'Unexpected server entry point')
+        server=server.replace(original,"if(p==='/'){res.writeHead(302,{'Location':'/lab/world/index.html','Cache-Control':'no-store'}).end();return;}")
         (target/'scripts/bb-lab-server.mjs').write_text(server,encoding='utf-8')
         (target/'package.json').write_text('{"name":"bb-world-lab-test","private":true,"type":"module"}\n')
         (target/'LANCER-WORLD-LAB.cmd').write_text(

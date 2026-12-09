@@ -13,7 +13,8 @@ with tempfile.TemporaryDirectory(prefix='World Lab test ') as d:
         with sync_playwright() as p:
             b=p.chromium.launch(headless=True);page=b.new_page(viewport={'width':1280,'height':720})
             errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-            page.goto(url);page.locator('#map.has-art').wait_for(timeout=20000)
+            page.goto(url);assert page.url==url+'/lab/world/index.html',page.url
+            page.locator('#map.has-art').wait_for(timeout=20000)
             assert page.locator('#artwork img').count()==1
             page.locator('[data-focus-key="region:R01"]').click()
             page.wait_for_function("document.querySelector('#artwork img')?.dataset.asset?.startsWith('RUN-R01-')")
