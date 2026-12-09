@@ -1,0 +1,207 @@
+{
+  "schemaVersion": 1,
+  "scope": "world-lab-v2-candidate",
+  "sourceCommit": "2c201b10c87d6c2d2ae0abf02f466fed92142c1e",
+  "resources": [
+    {
+      "id": "B01-P01",
+      "path": "assets/world/textures/B01-P01-R1.png",
+      "sha256": "8646e9c73d6e1d40de313178eb5c17dff0133f1788de3957552eed2b42733e26",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGB"
+    },
+    {
+      "id": "B01-P02",
+      "path": "assets/world/textures/B01-P02-R1.png",
+      "sha256": "fb4e2bf49a27b0710efd9276369118452d03c17dd52fb0aaf22506ad01bdb877",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "mode": "RGB"
+    },
+    {
+      "id": "B01-O01",
+      "path": "assets/world/textures/B01-O01-R1.png",
+      "sha256": "86eafca0290d8298f0cc885cea700d50377ee635351c6ef5dee31f208eb88add",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGB"
+    },
+    {
+      "id": "B01-O02",
+      "path": "assets/world/textures/B01-O02-R1.png",
+      "sha256": "a85c601339987d8d3e0050553e9289a06ae819ed02a5054b9240d1651bf3fc0a",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "mode": "RGB"
+    },
+    {
+      "id": "B02-M01",
+      "path": "assets/world/mountains/B02-M01.png",
+      "sha256": "b1b86a6b885cfced6d5773f88f1c1c6ccb8785354d05cefa7e3f833e2bbc8ff2",
+      "dimensions": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "id": "B02-M02",
+      "path": "assets/world/mountains/B02-M02.png",
+      "sha256": "dfdd6790f59534e39aa5ac897b5aaf0ba09a707478d2159327e96614e3fbb3a9",
+      "dimensions": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "id": "B02-M03",
+      "path": "assets/world/mountains/B02-M03.png",
+      "sha256": "6827f1d54a90b1c8389713a2dc3fe78e3e3a7205a91e38a4a6a2c1d0a4533e3e",
+      "dimensions": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "id": "B02-M04",
+      "path": "assets/world/mountains/B02-M04.png",
+      "sha256": "18cee7bafaf0661aeab51e4e70dfd41c29a72de45a2508d956fb8d83908c17bd",
+      "dimensions": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "id": "B02-M05",
+      "path": "assets/world/mountains/B02-M05.png",
+      "sha256": "46f9bd3f7813a481905e23dde0cae89f2072393fbd2f383fb7d31c3bc17f2fe9",
+      "dimensions": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "id": "B02-M06",
+      "path": "assets/world/mountains/B02-M06.png",
+      "sha256": "6de06ea4b5d12f550a160324c7f1b7cb9d142b3be195e9c191ba6d55c834b234",
+      "dimensions": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "id": "B02-M07",
+      "path": "assets/world/mountains/B02-M07.png",
+      "sha256": "7e3a1a4abf4f88999834eccf7cc6c789264c2a560ff2e2866fb8aaffbfc96d84",
+      "dimensions": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "id": "B03-F01",
+      "path": "assets/world/forests/B03-F01.png",
+      "sha256": "886e110b30d89ed9e8bd69b6f3e49f3fcf9a89ef980b2797acb5bdfcdb1c2819",
+      "dimensions": [
+        1310,
+        1200
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "id": "B03-F02",
+      "path": "assets/world/forests/B03-F02.png",
+      "sha256": "08be24ffbf86033436a9d0e8e9839e061ca2a79eccddf4471208b0b97546568c",
+      "dimensions": [
+        1199,
+        1312
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "id": "B03-F03",
+      "path": "assets/world/forests/B03-F03.png",
+      "sha256": "d8e1d27e4d93dd8177ff9321fae030d238d243cba01668a727c9fc87fa966e87",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "id": "B03-F04",
+      "path": "assets/world/forests/B03-F04.png",
+      "sha256": "222b2db29633c22a1405f7458d4369a6e9c8e376315b7e4c9fb76deb111c6d84",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "id": "B03-F05",
+      "path": "assets/world/forests/B03-F05.png",
+      "sha256": "ce76697258f88a9180f3df7b1264216b49b9c24eca56c025d3aba52f976ad132",
+      "dimensions": [
+        1774,
+        887
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "id": "B03-F07",
+      "path": "assets/world/forests/B03-F07.png",
+      "sha256": "2d5dc2683e8777914ee33d9ec330877d907a4eb75199207c1c51e9bf93c40fa8",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "id": "B05-O01",
+      "path": "assets/world/ornaments/B05-O01.png",
+      "sha256": "29163bb8b39727c76057eac1f9c0dbcc48d6e6cd93cf7024570d0ffad1c6716f",
+      "dimensions": [
+        1295,
+        1214
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "id": "B05-O02",
+      "path": "assets/world/ornaments/B05-O02.png",
+      "sha256": "8d0ffcc073f8f1747bf125b0a44e80cd29eed4aadc1746a092f7ca12999d12fa",
+      "dimensions": [
+        1312,
+        1199
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "id": "B05-O03",
+      "path": "assets/world/ornaments/B05-O03.png",
+      "sha256": "2f2ed8a4e06291dfaaa372ac625aa4b50b963d01b1db33a53292bd3e1d575c59",
+      "dimensions": [
+        1312,
+        1199
+      ],
+      "mode": "RGBA"
+    }
+  ]
+}

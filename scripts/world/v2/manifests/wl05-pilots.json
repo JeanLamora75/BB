@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "scope": "world-lab-v2-candidate",
+  "sourceCommit": "2c201b10c87d6c2d2ae0abf02f466fed92142c1e",
+  "geometryBlob": "bfbb99474943bd144cf90d0a69814dfd9a62683f",
+  "catalogue": "scripts/world/v2/catalogues/wl05-pilots.json",
+  "maps": [
+    {
+      "id": "R00",
+      "viewBounds": [
+        0,
+        0,
+        1448,
+        1086
+      ],
+      "dimensions": [
+        2896,
+        2172
+      ],
+      "transform": [
+        2,
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      "frame": [
+        126,
+        88
+      ],
+      "profile": {
+        "bright": 1.01,
+        "cont": 1.08,
+        "sat": 1.02,
+        "edge": 0.18,
+        "texture": 0.08,
+        "sharp": 115
+      }
+    },
+    {
+      "id": "R01",
+      "viewBounds": [
+        -45,
+        35,
+        510,
+        670
+      ],
+      "dimensions": [
+        1530,
+        2010
+      ],
+      "transform": [
+        3,
+        0,
+        0,
+        3,
+        135,
+        -105
+      ],
+      "frame": [
+        120,
+        96
+      ],
+      "profile": {
+        "bright": 1.02,
+        "cont": 1.1,
+        "sat": 1.04,
+        "edge": 0.22,
+        "texture": 0.14,
+        "sharp": 118
+      }
+    }
+  ],
+  "status": "candidate-only"
+}

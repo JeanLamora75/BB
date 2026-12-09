@@ -1,0 +1,51 @@
+name: World Lab V2 pilots
+on:
+  push:
+    branches: [spike/world-lab-w05]
+    paths:
+      - '.github/workflows/world-lab-v2-pilots.yml'
+      - 'scripts/world/v2/**'
+      - 'tests/world-v2-pilots.test.py'
+permissions:
+  contents: read
+concurrency:
+  group: world-lab-v2-pilots
+  cancel-in-progress: false
+jobs:
+  candidates:
+    if: github.ref == 'refs/heads/spike/world-lab-w05'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install candidate dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libcairo2
+          python -m pip install Pillow==11.3.0 CairoSVG==2.8.2 shapely==2.1.2 numpy==2.2.6
+      - name: Test and audit immutable inputs
+        run: |
+          python tests/world-art-audit.test.py
+          python tests/world-v2-pilots.test.py
+          python scripts/world/runtime/audit-art.py > "$RUNNER_TEMP/world-input-audit.json"
+      - name: Compose two candidates
+        run: |
+          python scripts/world/v2/produce_pilots.py --output "$RUNNER_TEMP/world-pilots"
+          cp "$RUNNER_TEMP/world-input-audit.json" "$RUNNER_TEMP/world-pilots/input-audit.json"
+          git diff --exit-code
+      - uses: actions/upload-artifact@v4
+        with:
+          name: world-lab-v2-pilots-${{ github.run_id }}
+          path: ${{ runner.temp }}/world-pilots/
+          if-no-files-found: error
+          retention-days: 30
