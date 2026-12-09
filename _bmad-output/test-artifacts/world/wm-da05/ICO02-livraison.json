@@ -4,7 +4,8 @@
     "BTN03": "ARTISTIC_VALIDATED — six états",
     "ICO01": "ARTISTIC_VALIDATED — huit pictogrammes",
     "evidence": "Sally, je valide tous les états BTN03 et les pictogrammes ICO01. Passe à ICO02 — indicateurs d'accès cartographiques.",
-    "ICO02": "CANDIDATE_PENDING_ARTISTIC_VALIDATION"
+    "ICO02": "ARTISTIC_VALIDATED — quatre indicateurs",
+    "evidence_ICO02": "Je valide BT03 ICO01 et ICO02, passons a FRM01"
   },
   "delivery": {
     "archive": "BB-WM-DA05-ICO02-complet.zip",
@@ -72,6 +73,7 @@
   "notes": [
     "Mixte réservé aux groupes de destinations, pas aux régions Monde. Sélection est un calque distinct d'un état d'accès.",
     "ZIP cumulatif des livraisons HDR01, BTN03, ICO01 et ICO02, sans modification des PNG validés.",
-    "Pas de changement runtime ni main. Les binaires et manifestes complets restent à déposer."
+    "Pas de changement runtime ni main. Les binaires et manifestes complets restent à déposer.",
+    "Validation artistique des quatre indicateurs acquise ; archive historique inchangée, manifeste dans le ZIP à synchroniser lors de la prochaine livraison."
   ]
 }
