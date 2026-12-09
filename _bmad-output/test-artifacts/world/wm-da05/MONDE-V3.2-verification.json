@@ -1,0 +1,29 @@
+{
+  "source_commit": "1e8b61be369a2cda5133a6e5da731512ec202a53",
+  "scope": "Contrôles statiques des fichiers GitHub et test HTTP local sur copies dont les empreintes Git correspondent. Pas de recette navigateur.",
+  "checks": {
+    "static_pass": 13,
+    "static_total": 13,
+    "protected_files": 197,
+    "protected_files_modified": 0,
+    "server_node_syntax": "PASS",
+    "material_png_http": {
+      "MAT06-tissu-eprouve.png": "200 image/png, octets identiques",
+      "parchemin-eprouve.png": "200 image/png, octets identiques"
+    },
+    "existing_local_svg_paths_http": {
+      "MAT06-tissu-eprouve.svg": 404,
+      "parchemin-eprouve.svg": 404
+    }
+  },
+  "local_git_blob_sha1": {
+    "scripts/world/runtime/serve-pc.mjs": "da8c12dff3d34eeef18076e250a419f2c12501d0",
+    "assets/world/textures/MAT06-tissu-eprouve.png": "d297acfb61904f2ae63a24df77ca579d1af7d6d0",
+    "assets/world/textures/parchemin-eprouve.png": "1edc1af47ef55e462f7ebf5a3c62fc02ed820896"
+  },
+  "limits": [
+    "Les SVG locaux sont utilisés pour vérifier le refus de chemins existants, pas pour vérifier leurs empreintes.",
+    "Suite complète Node et parcours navigateur non exécutés.",
+    "Opacités, proportions du bandeau et visibilité du pied de registre à valider sur capture, y compris S05 et fenêtres courtes."
+  ]
+}
