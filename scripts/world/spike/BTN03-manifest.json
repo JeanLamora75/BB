@@ -1,0 +1,69 @@
+{
+  "id": "BTN03",
+  "version": "V1",
+  "status": "ARTISTIC_VALIDATED",
+  "validation": "Ok je valide, next",
+  "source_origin": "Image générée par IA, approuvée ; hors certification BB-GFX V2",
+  "derived_states": "Pillow 12.3.0, 192x192, source inchangée",
+  "files": [
+    {
+      "path": "assets/world/ornaments/BTN03-bouton-cartographique-desactive.png",
+      "sha256": "bb0b97da4832a8560579d967a4ed2cbbcd7e04950a46ae38cbbdbfc351db693a",
+      "dimensions": [
+        192,
+        192
+      ]
+    },
+    {
+      "path": "assets/world/ornaments/BTN03-bouton-cartographique-focus-overlay.png",
+      "sha256": "19b8e9716340b17ae7fe675b25ed4a626c222c18b4f2c24088572ec98e7fcc02",
+      "dimensions": [
+        192,
+        192
+      ]
+    },
+    {
+      "path": "assets/world/ornaments/BTN03-bouton-cartographique-presse.png",
+      "sha256": "4985ece1651ab9a0317eacca70d6a366d2a04b19cee6dfb3adeaa3043a92d7a1",
+      "dimensions": [
+        192,
+        192
+      ]
+    },
+    {
+      "path": "assets/world/ornaments/BTN03-bouton-cartographique-selectionne.png",
+      "sha256": "e2c6b42b1caccecd27596aa964fd637ca458a7450c0013d03e9d050c734c4357",
+      "dimensions": [
+        192,
+        192
+      ]
+    },
+    {
+      "path": "assets/world/ornaments/BTN03-bouton-cartographique-source.png",
+      "sha256": "09636e414cfef41c04b4b4c58e88867f5005433fa2b7c6ad68c4b6d7f9e8d35b",
+      "dimensions": [
+        1254,
+        1254
+      ]
+    },
+    {
+      "path": "assets/world/ornaments/BTN03-bouton-cartographique-survole.png",
+      "sha256": "06e65cb52f2883059fbe1d32a0829c3e38fe5c7190f1269cbc264251e54ca5de",
+      "dimensions": [
+        192,
+        192
+      ]
+    },
+    {
+      "path": "assets/world/ornaments/BTN03-bouton-cartographique.png",
+      "sha256": "a6761d3b51e0b3f297be2d48c4e6f5a0d2e85a59d90b32cc7ed366ca1ac78fcf",
+      "dimensions": [
+        192,
+        192
+      ]
+    }
+  ],
+  "publication": "PNG et SVG à déposer manuellement sur la branche dédiée",
+  "runtime": "Non intégré (BTN03/ICO01) ; HDR01 bandeau déjà raccordé par code",
+  "validation_all": "Sally, je valide tous les états BTN03 et les pictogrammes ICO01. Passe à ICO02 — indicateurs d'accès cartographiques."
+}

@@ -1,0 +1,45 @@
+{
+  "id": "LST01",
+  "version": "V1",
+  "status": "ARTISTIC_VALIDATED",
+  "validation": "Ok je valide (après présentation LST01 et SEP01)",
+  "scope": "WM-DA05.2 — hors certification BB-GFX V2",
+  "origin": "Master généré par IA et approuvé. Export technique Pillow sans redessin.",
+  "source": {
+    "path": "assets/world/ornaments/LST01-ligne-registre-source.png",
+    "dimensions": [
+      2172,
+      724
+    ],
+    "mode": "RGBA",
+    "sha256": "1ff51c94186f840215a9e5107bdd8b61f1dfc900bd6fc2db76def940a9aba8ca"
+  },
+  "runtime": {
+    "path": "assets/world/ornaments/LST01-ligne-registre.png",
+    "dimensions": [
+      1200,
+      246
+    ],
+    "mode": "RGBA",
+    "sha256": "5f60936af374de047ee5a797ab9cdff312d1ce968a5d3aae451525865bd59b3e"
+  },
+  "export": {
+    "alpha_threshold_removed": 16,
+    "crop_bounds": [
+      60,
+      141,
+      2111,
+      562
+    ],
+    "resampling": "LANCZOS",
+    "pillow": "12.3.0",
+    "repeat_byte_identical": true
+  },
+  "generator": "scripts/world/spike/produce_lst01_sep01.py",
+  "generator_sha256": "5840049419d9f97cfaa96a86be3dd8184da951576db2bc94a04aec9134e36eb1",
+  "runtime_integration": "PENDING",
+  "notes": [
+    "Aucun texte ni pictogramme incrusté.",
+    "Les dimensions et usages réels restent à valider dans le navigateur."
+  ]
+}

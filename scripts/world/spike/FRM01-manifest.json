@@ -1,0 +1,57 @@
+{
+  "id": "FRM01",
+  "version": "V1",
+  "status": "ARTISTIC_VALIDATED",
+  "artistic_validation": {
+    "evidence": "Ok je valide"
+  },
+  "scope": "WM-DA05 exploratoire, hors certification BB-GFX V2",
+  "origin": "Master généré par IA et approuvé ; export technique Pillow du master, sans redessin.",
+  "source": {
+    "path": "assets/world/ornaments/FRM01-cadre-carte-source.png",
+    "sha256": "b4b7e801ad213fae83fc6639f022e2f1e0e99de56163010e8faaf5d94bbf9879",
+    "dimensions": [
+      1448,
+      1086
+    ],
+    "mode": "RGBA"
+  },
+  "runtime": {
+    "path": "assets/world/ornaments/FRM01-cadre-carte.png",
+    "sha256": "e5fd6f251cf397ba6ea7071f36d286d2a407497b31335bbf0aa1e239b87990ae",
+    "dimensions": [
+      1200,
+      869
+    ],
+    "mode": "RGBA",
+    "derivation": "Recadrage aux limites alpha (14,13,1433,1041), redimensionnement LANCZOS, suppression du résidu alpha <=3 dans le rectangle central uniquement.",
+    "nine_slice_candidate": {
+      "slice_px": [
+        216,
+        216,
+        216,
+        216
+      ],
+      "fill": false,
+      "border_width_css_px_proposed": {
+        "desktop": 44,
+        "mobile": 28
+      },
+      "note": "Proposition à tester ; conserver la carte entière dans une zone distincte des bordures. Pas de modification de la matrice caméra."
+    }
+  },
+  "generator": "scripts/world/spike/produce_frm01.py",
+  "generator_sha256": "0af9f1309cffc85135ff6667129212bc87d7ccbf26d8847db7151013fb5ba821",
+  "pillow_version": "12.3.0",
+  "checks": {
+    "source_byte_identical": true,
+    "runtime_repeat_byte_identical": true,
+    "opening_center_alpha_extrema": [
+      0,
+      0
+    ],
+    "browser": "NOT_TESTED"
+  },
+  "publication": "PENDING_MANUAL_UPLOAD",
+  "integration": "NOT_INTEGRATED"
+}

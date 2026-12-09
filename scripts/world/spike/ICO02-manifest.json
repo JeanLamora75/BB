@@ -1,0 +1,91 @@
+{
+  "id": "ICO02",
+  "version": "V1",
+  "status": "ARTISTIC_VALIDATED",
+  "scope": "WM-DA05 exploratoire, hors certification BB-GFX V2",
+  "origin": "SVG originaux éditables ; export PNG via CairoSVG et Pillow",
+  "generator": "scripts/world/spike/produce_ico02.py",
+  "generator_sha256": "2dbdddc2a7e8ff7e6893bc6754621e608c951c165d29ed6c4f693af5e0051715",
+  "versions": {
+    "CairoSVG": "2.8.2",
+    "Pillow": "12.3.0"
+  },
+  "files": [
+    {
+      "path": "assets/world/ornaments/ICO02-accessible.png",
+      "sha256": "45226d9768fed43fe4de5ed947f52c2d88b02fb3bf25003d1c83b024b052d46b",
+      "dimensions": [
+        96,
+        96
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "path": "assets/world/ornaments/ICO02-accessible.svg",
+      "sha256": "18a57057d2284c36b2e6ce6ef0974deae2c4cc83bf9158b5d07b60e59c33abae"
+    },
+    {
+      "path": "assets/world/ornaments/ICO02-mixte.png",
+      "sha256": "1790bc29c3d1146244c0519d4800ee1993a7c5f4689739c26ee9ae1aaf513cbe",
+      "dimensions": [
+        96,
+        96
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "path": "assets/world/ornaments/ICO02-mixte.svg",
+      "sha256": "17afdcc8af7c377024d09041c8a65f34e0fa481eda13705951a67cee7bcbfcbe"
+    },
+    {
+      "path": "assets/world/ornaments/ICO02-selection-overlay.png",
+      "sha256": "6754d0bf8a5b6a583217f8d710e20d32b200b7eccfaca6dca4a3af55f667f612",
+      "dimensions": [
+        96,
+        96
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "path": "assets/world/ornaments/ICO02-selection-overlay.svg",
+      "sha256": "92a5f92f47c3c7e62a67b6b961b56900436f28fdb91a9cea3586ada456102ee3"
+    },
+    {
+      "path": "assets/world/ornaments/ICO02-verrouille.png",
+      "sha256": "ae7f545cb28bf0a8dc95242236dd1c9ab46d1bc25ead87b057e738ebbc0b8d65",
+      "dimensions": [
+        96,
+        96
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "path": "assets/world/ornaments/ICO02-verrouille.svg",
+      "sha256": "24eaafa1bc3a3b6ae42dceb16bb689a2025937fafcd3f9056964996e45a1c069"
+    }
+  ],
+  "usage": {
+    "accessible": "Région ou destination accessible",
+    "verrouille": "Région ou destination verrouillée",
+    "mixte": "Groupe de destinations comprenant des accès différents ; non applicable aux régions Monde",
+    "selection-overlay": "Calque indépendant de sélection, centre transparent"
+  },
+  "display_proposed": {
+    "accessible_verrouille": [
+      20,
+      24
+    ],
+    "mixte": 24,
+    "selection-overlay": 44
+  },
+  "checks": {
+    "reproduction_byte_identical": 8,
+    "selection_center_transparent": true,
+    "browser": "NOT_TESTED"
+  },
+  "publication": "PENDING_MANUAL_UPLOAD",
+  "runtime": "NOT_INTEGRATED",
+  "artistic_validation": {
+    "evidence": "Je valide BT03 ICO01 et ICO02, passons a FRM01"
+  }
+}
