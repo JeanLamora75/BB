@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "version": "world-lab-run-v1",
+  "status": "approved-for-candidate-archive-not-activated",
+  "sourceCommit": "2c201b10c87d6c2d2ae0abf02f466fed92142c1e",
+  "approvalCommit": "3a55716dd65b38521dec9eac97e68e7c8b0b4714",
+  "branch": "spike/world-lab-w05",
+  "archivePath": "_bmad-output/test-artifacts/world/wl05/archive/world-lab-run-v1",
+  "archives": [
+    {
+      "file": "world-lab-v2-pilots-48282942745.zip",
+      "run": 48282942745,
+      "id": 16273306283,
+      "bytes": 45323434,
+      "sha256": "54dca6b5cd07a99ed8a971bdf82196165f5ae9c7dc672b58e417fa70429f4faa"
+    },
+    {
+      "file": "world-lab-v2-markers-48285611495.zip",
+      "run": 48285611495,
+      "id": 16274391906,
+      "bytes": 11155787,
+      "sha256": "758de2256f8e11624af154a7cab967d7b106816d7a9afed78e826ac487feb6e0"
+    },
+    {
+      "file": "world-lab-v2-qualification-48286431491.zip",
+      "run": 48286431491,
+      "id": 16272804462,
+      "bytes": 34087983,
+      "sha256": "8fb13aed465620dd9698bd0fd222a26b354664fbe2acb1b0038bf35559ac49fb"
+    },
+    {
+      "file": "world-lab-v2-regions-batch-0.zip",
+      "run": 48288322338,
+      "id": 16276400358,
+      "bytes": 24432550,
+      "sha256": "d87e6ce355392f47f7ccdeeeb68af6912894534eece5646a696ef2705afaf3c3"
+    },
+    {
+      "file": "world-lab-v2-regions-batch-1.zip",
+      "run": 48288322338,
+      "id": 16275756514,
+      "bytes": 28375262,
+      "sha256": "7874acbbeebc76f05af64c30e1190b9a7ed28dd0b4b18e7b1cf4386798fbfd00"
+    },
+    {
+      "file": "world-lab-v2-regions-batch-2.zip",
+      "run": 48288322338,
+      "id": 16275880348,
+      "bytes": 20263237,
+      "sha256": "22d875c3fdb2ad4d8ad97d6f91c75397ad0ece7c86fd36f90a75837e76ccb8a7"
+    },
+    {
+      "file": "world-lab-v2-regions-batch-3.zip",
+      "run": 48288322338,
+      "id": 16276085098,
+      "bytes": 11987401,
+      "sha256": "2c869365e6295fe289a6ac727cc3fa328107cea47d925b147af9c668e6c7f19a"
+    },
+    {
+      "file": "world-lab-v2-optimization-48290896146.zip",
+      "run": 48290896146,
+      "id": 16277985746,
+      "bytes": 34056118,
+      "sha256": "3cfd0f1e3e2996fe622676be48aac01adee094e008912b808edfd131c74d2d6d"
+    },
+    {
+      "file": "world-lab-v2-standard-supplement-48291847813.zip",
+      "run": 48291847813,
+      "id": 16278820756,
+      "bytes": 3751210,
+      "sha256": "79beaf9909feb3f482e1f06585bcad9890ec4d93f6e0d8e1a6e061143596ba78"
+    },
+    {
+      "file": "world-lab-run-v1-candidate-48297513915.zip",
+      "run": 48297513915,
+      "id": 16282085525,
+      "bytes": 34637442,
+      "sha256": "3ee7d89c790d84bf8d1c3beee997852d428d08ccbef29842846c200fae679bf1"
+    }
+  ],
+  "runPackage": "world-lab-run-v1-candidate-48297513915.zip",
+  "geometryToleranceVariantPx": 1,
+  "anchorToleranceCssPx": 0.5,
+  "viewports": [
+    [
+      360,
+      640
+    ],
+    [
+      1280,
+      720
+    ]
+  ],
+  "zoomLevels": [
+    1,
+    3,
+    6
+  ]
+}
