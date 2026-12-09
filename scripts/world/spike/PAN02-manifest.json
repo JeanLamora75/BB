@@ -1,7 +1,7 @@
 {
   "id": "PAN02",
   "version": 1,
-  "status": "PENDING_HUMAN",
+  "status": "ARTISTIC_VALIDATED",
   "scope": "WM-DA04 exploratory World Map UI, not BB-GFX V2 qualification",
   "source_commit": "3674b9882b7b0f49c6057b9bc0309f359ac086d7",
   "materials": [
@@ -62,5 +62,10 @@
     "No runtime, W05, main or Jira changes",
     "MAT02 and MAT03 not used; mobile and nine-slice not qualified",
     "PNG remains local; transfer limitation unchanged"
-  ]
+  ],
+  "artistic_validation": {
+    "date": "2026-12-09",
+    "evidence": "Accord explicite du porteur (« Ok je valide, on continue. ») après PAN02-V1",
+    "technical_qualification": false
+  }
 }
