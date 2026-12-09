@@ -1,0 +1,49 @@
+name: World Lab Q31 retention A-B
+on:
+  push:
+    branches: [spike/world-lab-w05]
+    paths:
+      - '.github/workflows/world-lab-retention.yml'
+      - 'scripts/world/performance/retention.py'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build candidate and pinned baseline
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+          pnpm run build:world
+          node --test tests/world-*.test.mjs
+          git worktree add --detach "$RUNNER_TEMP/baseline" 11c626f9c9e539c43eb110db175ee3fbbe6cbdb2
+          cd "$RUNNER_TEMP/baseline"
+          pnpm install --frozen-lockfile
+          pnpm run build:world
+      - run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Same cycle probes baseline and candidate
+        run: |
+          python scripts/world/performance/retention.py --root "$RUNNER_TEMP/baseline" --output "$RUNNER_TEMP/q31/baseline.json"
+          python scripts/world/performance/retention.py --root "$GITHUB_WORKSPACE" --output "$RUNNER_TEMP/q31/candidate.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-lab-retention-${{ github.run_id }}
+          path: ${{ runner.temp }}/q31/
+          if-no-files-found: warn
+          retention-days: 30

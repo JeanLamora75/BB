@@ -120,11 +120,13 @@ export class PersistentAssets{
   }
   status(){return {...this.stats,available:this.available,namespace:CACHE_NAME,softBytes:this.cap,hardBytes:this.hard}}
 }
+// Break explicit image/source references as soon as a decoded asset is no longer owned.
+function releaseDecoded(x){x.image.remove();x.image.removeAttribute('src');URL.revokeObjectURL(x.url)}
 export class Artwork {
   constructor(boot,base,host,report,onChange){this.boot=boot;this.base=base;this.host=host;this.report=report;this.onChange=onChange;this.cache=new CompressedCache(boot.memory.cacheMobileSoftBytes);this.persistent=new PersistentAssets(base,boot);this.metrics={memoryHits:0,networkReads:0,cancellations:0,commits:0,failures:0};this.decodeTail=Promise.resolve();this.requestId=0;this.active=[];this.symbols={};this.key='';this.controller=null;this.camera=null;this.presentationFrame=null}
   get ready(){return this.active.length>0}
   get markerArt(){return this.symbols}
-  clear(){this.host.replaceChildren();for(const a of this.active)URL.revokeObjectURL(a.url);for(const a of Object.values(this.symbols))URL.revokeObjectURL(a.url);this.active=[];this.symbols={};this.presentationFrame=null;this.cache.protect([]);this.host.parentElement.classList.remove('has-art')}
+  clear(){this.host.replaceChildren();for(const a of this.active)releaseDecoded(a);for(const a of Object.values(this.symbols))releaseDecoded(a);this.active=[];this.symbols={};this.presentationFrame=null;this.cache.protect([]);this.host.parentElement.classList.remove('has-art')}
   cancel(){this.requestId++;if(this.controller&&!this.controller.signal.aborted)this.metrics.cancellations++;this.controller?.abort();this.controller=null}
   paint(camera){this.camera=camera;for(const x of this.active){x.image.style.transform='matrix('+rasterMatrix(camera,x.asset).join(',')+')'}}
   decode(a,signal){
@@ -140,7 +142,7 @@ export class Artwork {
       this.cache.put(a.assetId,blob);
     }
     const url=URL.createObjectURL(blob),image=new Image();image.alt='';image.draggable=false;image.src=url;
-    try{await image.decode();check(image.naturalWidth===a.width&&image.naturalHeight===a.height,'dimensions décodées');if(signal.aborted)throw new DOMException('Aborted','AbortError');return {asset:a,url,image}}catch(e){URL.revokeObjectURL(url);throw e}
+    try{await image.decode();check(image.naturalWidth===a.width&&image.naturalHeight===a.height,'dimensions décodées');if(signal.aborted)throw new DOMException('Aborted','AbortError');return {asset:a,url,image}}catch(e){releaseDecoded({image,url});throw e}
   }
   async show(rid,request,frame,camera,dpr,connection,fallbackKey=null,fallbackReason=null){
     this.paint(camera);const choice=selectVariant(this.boot,rid,request,frame,camera.viewport,dpr,connection);
@@ -159,7 +161,7 @@ export class Artwork {
       this.active=pending.slice(0,variants.length);this.symbols=symbols;pending=[];this.metrics.commits++;this.controller=null;
       for(const x of this.active){x.image.width=x.asset.width;x.image.height=x.asset.height;x.image.dataset.asset=x.asset.assetId;this.host.append(x.image)}
       this.host.parentElement.classList.add('has-art');this.paint(this.camera);this.report('RUN '+rid+' — '+choice.profile+(choice.frame?' avec cadre':'')+(fallbackReason?' ('+fallbackReason+')':choice.profile!==choice.requested?' (profil réduit)':frame&&!choice.frame?' (cadre désactivé : budget mémoire)':'')+' · défi simulé');this.onChange();
-    }catch(e){for(const x of pending)URL.revokeObjectURL(x.url);if(seq!==this.requestId||ctl.signal.aborted)return;
+    }catch(e){for(const x of pending)releaseDecoded(x);if(seq!==this.requestId||ctl.signal.aborted)return;
       this.metrics.failures++;this.controller=null;
       if(choice.frame){await this.show(rid,choice.profile,false,this.camera,dpr,connection,key,'repli sans cadre');return}
       if(choice.profile!=='eco'){await this.show(rid,'eco',false,this.camera,dpr,connection,key,'repli Économique');return}

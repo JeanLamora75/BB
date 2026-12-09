@@ -12,7 +12,7 @@ const map = $('map'), geometry = $('geometry'), markers = $('markers'), panel = 
 const status = message => { $('status').textContent = message; };
 const reasons = { 'region-locked': 'Région verrouillée dans ce scénario.', 'destination-locked': 'Destination verrouillée dans ce scénario.', 'no-teams': 'Aucune équipe disponible.', 'invalid-opponent': 'Adversaire non disponible.' };
 function text(message) { const p = document.createElement('p'); p.textContent = message; panel.append(p); }
-function button(label, action, key) { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (key) b.dataset.focusKey = key; b.addEventListener('click', action); panel.append(b); }
+function button(label, key) { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.dataset.focusKey = key; panel.append(b); }
 function viewport() { return { width: Math.max(1, map.clientWidth), height: Math.max(1, map.clientHeight) }; }
 async function start() {
   // Generated from the pinned sources; missing or incompatible input must fail visibly.
@@ -54,11 +54,12 @@ async function start() {
     const { view } = navigation.getState();
     let { camera } = navigation.getState();
     const regionId = view.kind === 'region' ? view.regionId : null;
+    const mapId = view.kind === 'world' ? 'R00' : view.regionId;
     const history = regionId && regionId === previousRegion ? items.map(i => i.memberIds) : [];
     if(artwork){
-      if(load)void artwork.show(regionId||'R00',$('profile').value,$('frame').checked,camera,window.devicePixelRatio,navigator.connection);
+      if(load)void artwork.show(mapId,$('profile').value,$('frame').checked,camera,window.devicePixelRatio,navigator.connection);
       const frame=artwork.presentationFrame;
-      const bounds=frame?.mapId===(regionId||'R00')?presentationBounds(frame):null;
+      const bounds=frame?.mapId===mapId?presentationBounds(frame):null;
       const result=navigation.setPresentationBounds(bounds);
       if(!result.ok)throw Error('Cadrage décoratif incompatible');
       camera=result.state.camera;
@@ -84,17 +85,17 @@ async function start() {
       title.textContent = 'Monde';
       for (const r of navigation.getRegions()) {
         const region = repository.getRegion(r.regionId);
-        button(`${region.name} — ${r.access === 'accessible' ? 'accessible' : 'verrouillée'}`, () => transition(navigation.selectRegion(r.regionId)), `region:${r.regionId}`);
+        button(`${region.name} — ${r.access === 'accessible' ? 'accessible' : 'verrouillée'}`, `region:${r.regionId}`);
       }
     } else if (view.kind === 'region') {
       title.textContent = repository.getRegion(view.regionId).name;
       const list = navigation.getDestinationsForRegion();
-      if (groupMembers) button('Toutes les destinations', closeGroup, 'group:all');
+      if (groupMembers) button('Toutes les destinations', 'group:all');
       if (!list.length) text('Aucune destination pilote dans cette région.');
       for (const d of list) {
         if (groupMembers && !groupMembers.includes(d.destinationId)) continue;
         const destination = repository.getDestination(d.destinationId);
-        button(`${destination.americanName} — ${d.access === 'locked' ? 'verrouillée' : 'accessible'}`, () => transition(navigation.selectDestination(d.destinationId), null, true), `destination:${d.destinationId}`);
+        button(`${destination.americanName} — ${d.access === 'locked' ? 'verrouillée' : 'accessible'}`, `destination:${d.destinationId}`);
       }
     } else {
       const destination = repository.getDestination(view.destinationId), d = navigation.getDestination();
@@ -103,10 +104,20 @@ async function start() {
       else {
         text('Équipes fictives disponibles');
         if (!d.teams.length) text('Aucune équipe disponible.');
-        for (const team of d.teams) button(team.name, () => transition(navigation.selectOpponent(team.id), null, true), `team:${team.id}`);
+        for (const team of d.teams) button(team.name, `team:${team.id}`);
       }
     }
   }
+  // One stable listener, no per-render closures on buttons which are removed.
+  panel.addEventListener('click', event => {
+    const node=event.target.closest('button[data-focus-key]');
+    if(!node||!panel.contains(node)||node.disabled)return;
+    const key=node.dataset.focusKey;
+    if(key==='group:all')closeGroup();
+    else if(key.startsWith('region:'))transition(navigation.selectRegion(key.slice(7)));
+    else if(key.startsWith('destination:'))transition(navigation.selectDestination(key.slice(12)),null,true);
+    else if(key.startsWith('team:'))transition(navigation.selectOpponent(key.slice(5)),null,true);
+  });
   function targetOf(node) {
     const marker = node?.closest('[data-item]');
     if (marker && markers.contains(marker)) return `item:${marker.dataset.item}`;

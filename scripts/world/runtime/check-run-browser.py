@@ -62,9 +62,12 @@ try:
                 if rid in ('R01','R10','R11','R12'):page.screenshot(path=str(v.output/f'{w}-{rid}.png'),full_page=True)
                 for key in keys:
                     page.locator(f'[data-focus-key="{key}"]').click();consulted+=1
+                    assert page.locator('#artwork img').first.get_attribute('data-asset').startswith('RUN-'+rid+'-'),(rid,key)
+                    assert page.locator('#map.has-art').count()==1,(rid,key)
                     team=page.locator('#panel-body [data-focus-key^="team:"]').first
                     if team.count():
                         team.click();assert 'Défi simulé accepté' in page.locator('#panel-body').inner_text();challenges+=1
+                        assert page.locator('#artwork img').first.get_attribute('data-asset').startswith('RUN-'+rid+'-'),(rid,key,'challenge')
                         page.locator('#back').click()
                     page.locator('#back').click()
                 page.locator('#back').click();page.wait_for_function("document.querySelector('#artwork img')?.dataset.asset?.startsWith('RUN-R00-')")
