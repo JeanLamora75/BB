@@ -60,7 +60,7 @@ test('portable HTTP server serves only the required ornament PNGs with correct M
     const hash=b=>createHash('sha256').update(b).digest('hex');
     assert.equal(hash(actual),hash(expected),p);
   }
-  for (const path of ['assets/world/ornaments/B05-O01.png','assets/world/textures/MAT06-tissu-eprouve.png','assets/world/ornaments/PAN05-inconnu.png']) {
+  for (const path of ['assets/world/ornaments/B05-O01.png','assets/world/textures/MAT06-tissu-eprouve.svg','assets/world/ornaments/PAN05-inconnu.png']) {
     const denied=await fetch(address+'/'+path);
     assert.equal(denied.status,404,path);
   }
