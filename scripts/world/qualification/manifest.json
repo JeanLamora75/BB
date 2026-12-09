@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "scope": "world-lab-pilot-qualification",
+  "sourceCommit": "2c201b10c87d6c2d2ae0abf02f466fed92142c1e",
+  "approvedPilots": {
+    "R00": "9c983687bc82db321cbf40ce9b8fd2d258265ec6d78f06a7cce54c07bde379dd",
+    "R01": "05cd88af983ac8bceb187a2678646d6f217f59b407f0470a9e33828c5760edc9"
+  },
+  "approvedMarkers": {
+    "B04-M01": "7cceed686b01e773a01f3c2216ba02ec2172630b103b6b032e136109f0514b05",
+    "B04-V01": "ec6236d0bb422b0b3ddac083a91e960c281094981900afea2855e547ea959f47",
+    "B04-P01": "3810c18ea8acfa166774d5c2d210f2eae11b653e8dace19bbf5ea5a168b30681",
+    "B04-L01": "5588043c8bf847d5bda471243e098b675fef7fe232a237cd92af88d065113cda"
+  },
+  "rasterToleranceNativePx": 1,
+  "anchorToleranceCssPx": 0.5,
+  "viewports": [
+    [
+      360,
+      640
+    ],
+    [
+      1280,
+      720
+    ]
+  ],
+  "widthsCss": {
+    "M": 44,
+    "V": 36,
+    "P": 30,
+    "L": 30
+  },
+  "supersampling": 2
+}
