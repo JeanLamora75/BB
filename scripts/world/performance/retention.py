@@ -8,6 +8,7 @@ a=argparse.ArgumentParser()
 a.add_argument('--root',type=Path,required=True)
 a.add_argument('--output',type=Path,required=True)
 a.add_argument('--cycles',type=int,default=10)
+a.add_argument('--methods',nargs='+',choices=['direct','locator','primitive','page-only'],default=['direct','locator'])
 args=a.parse_args()
 args.output.parent.mkdir(parents=True,exist_ok=True)
 PRIORITY={'R01','R05','R06','R10','R11'}
@@ -29,12 +30,46 @@ def measure(browser,url,method):
         diag=page.evaluate("""()=>({elements:document.getElementsByTagName('*').length,artImages:document.querySelectorAll('#artwork img').length,diagnostics:bbWorldDiagnostics()})""")
         return {**counts,'heapUsedBytes':metrics.get('JSHeapUsedSize'),**diag}
     def cycle():
+        if method=='page-only':
+            # No locator, wait_for_function or JSHandle in the measured cycle.
+            # The page executes the same actions and returns a primitive.
+            page.evaluate("""async priorities=>{
+              const wait=async predicate=>{
+                const until=performance.now()+20000;
+                while(!predicate()){
+                  if(performance.now()>until)throw Error('page-only wait timeout');
+                  await new Promise(resolve=>requestAnimationFrame(resolve));
+                }
+              };
+              const click=selector=>{
+                const node=document.querySelector(selector);
+                if(!node||node.disabled)throw Error('Unavailable '+selector);
+                node.click();
+              };
+              const map=rid=>wait(()=>document.querySelector('#map.has-art')&&
+                 document.querySelector('#artwork img')?.dataset.asset?.startsWith('RUN-'+rid+'-'));
+              for(let i=1;i<=12;i++){
+                const rid='R'+String(i).padStart(2,'0');
+                click('[data-focus-key="region:'+rid+'"]');await map(rid);
+                if(priorities.includes(rid)){
+                  click('#panel-body [data-focus-key^="destination:"]');
+                  await wait(()=>!!document.querySelector('#panel-body [data-focus-key^="team:"]'));
+                  click('#back');await map(rid);
+                }
+                click('#back');await map('R00');
+              }
+              return true;
+            }""",sorted(PRIORITY))
+            return
         for i in range(1,13):
             rid=f'R{i:02}'
             click(f'[data-focus-key="region:{rid}"]');wait(rid)
             if rid in PRIORITY:
                 click('#panel-body [data-focus-key^="destination:"]')
-                page.locator('#panel-body [data-focus-key^="team:"]').first.wait_for()
+                if method=='primitive':
+                    # Only change the team locator from the direct-mode control.
+                    assert page.evaluate("()=>!!document.querySelector('#panel-body [data-focus-key^=\\\"team:\\\"]')")
+                else:page.locator('#panel-body [data-focus-key^="team:"]').first.wait_for()
                 click('#back');wait(rid)
             click('#back');wait('R00')
     row={'method':method,'samples':[],'errors':errors}
@@ -65,7 +100,7 @@ try:
     with sync_playwright() as p:
         browser=p.chromium.launch(headless=True)
         report['browserVersion']=browser.version
-        for method in ('direct','locator'):measure(browser,url,method)
+        for method in args.methods:measure(browser,url,method)
         browser.close()
     report['status']='measured-review-required'
 except Exception as e:report['status']='execution-failed';report['error']=repr(e);raise
