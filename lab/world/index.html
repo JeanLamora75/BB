@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BB World Lab — Spike</title>
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./wm-da04-runtime.css">
 </head>
 <body>
   <header>
@@ -12,24 +13,24 @@
     <label>Mode <select id="mode"><option value="player">Joueur</option><option value="lab">Laboratoire</option></select></label>
     <label>Profil <select id="profile"><option value="auto">Auto</option><option value="eco">Économique</option><option value="standard">Standard</option><option value="hd">HD</option></select></label>
     <label><input id="frame" type="checkbox"> Cadre décoratif</label>
-    <button id="retry-art" type="button">Recharger le fond</button>
+    <button class="wm-action wm-action-secondary" id="retry-art" type="button">Recharger le fond</button>
     <div id="lab-controls" hidden>
       <label>Scénario <select id="scenario"><option value="S01">Début</option><option value="S03">Intermédiaire</option><option value="S05">Intégral</option><option value="S07">Destination verrouillée</option><option value="S09">Sans équipe</option></select></label>
-      <button id="reset" type="button">Réinitialiser</button>
+      <button class="wm-action wm-action-secondary" id="reset" type="button">Réinitialiser</button>
     </div>
   </header>
   <p id="status" role="status" aria-live="polite">Chargement du corpus pilote…</p>
   <main>
     <section class="map-section" aria-label="Carte">
       <nav aria-label="Contrôles cartographiques" id="controls">
-        <button id="back" type="button" disabled>Retour</button>
-        <button data-camera="out" type="button" aria-label="Réduire le zoom">−</button>
-        <button data-camera="in" type="button" aria-label="Agrandir le zoom">+</button>
-        <button data-camera="fit" type="button">Recentrer</button>
-        <button data-camera="left" type="button" aria-label="Déplacer la carte vers la gauche">←</button>
-        <button data-camera="right" type="button" aria-label="Déplacer la carte vers la droite">→</button>
-        <button data-camera="up" type="button" aria-label="Déplacer la carte vers le haut">↑</button>
-        <button data-camera="down" type="button" aria-label="Déplacer la carte vers le bas">↓</button>
+        <button class="wm-action wm-action-secondary" id="back" type="button" disabled>Retour</button>
+        <button class="wm-compact" data-camera="out" type="button" aria-label="Réduire le zoom">−</button>
+        <button class="wm-compact" data-camera="in" type="button" aria-label="Agrandir le zoom">+</button>
+        <button class="wm-action wm-action-secondary" data-camera="fit" type="button">Recentrer</button>
+        <button class="wm-compact" data-camera="left" type="button" aria-label="Déplacer la carte vers la gauche">←</button>
+        <button class="wm-compact" data-camera="right" type="button" aria-label="Déplacer la carte vers la droite">→</button>
+        <button class="wm-compact" data-camera="up" type="button" aria-label="Déplacer la carte vers le haut">↑</button>
+        <button class="wm-compact" data-camera="down" type="button" aria-label="Déplacer la carte vers le bas">↓</button>
         <output id="zoom" aria-label="Zoom"></output>
       </nav>
       <details class="map-help"><summary>Aide à la navigation</summary><p id="map-help">Sélectionnez une région ou une destination sur la carte ou dans la liste. Au clavier, utilisez Tab puis Entrée ou Espace ; les boutons permettent de déplacer et zoomer la carte.</p></details>

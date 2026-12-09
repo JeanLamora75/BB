@@ -12,7 +12,14 @@ const map = $('map'), geometry = $('geometry'), markers = $('markers'), panel = 
 const status = message => { $('status').textContent = message; };
 const reasons = { 'region-locked': 'Région verrouillée dans ce scénario.', 'destination-locked': 'Destination verrouillée dans ce scénario.', 'no-teams': 'Aucune équipe disponible.', 'invalid-opponent': 'Adversaire non disponible.' };
 function text(message) { const p = document.createElement('p'); p.textContent = message; panel.append(p); }
-function button(label, key) { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.dataset.focusKey = key; panel.append(b); }
+function button(label, key, primary = false) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = label;
+  b.dataset.focusKey = key;
+  b.className = 'wm-action ' + (primary ? 'wm-action-primary' : 'wm-action-secondary');
+  panel.append(b);
+}
 function viewport() { return { width: Math.max(1, map.clientWidth), height: Math.max(1, map.clientHeight) }; }
 async function start() {
   // Generated from the pinned sources; missing or incompatible input must fail visibly.
@@ -80,12 +87,13 @@ async function start() {
   function draw() {
     const { view, mode } = navigation.getState();
     $('back').disabled = view.kind === 'world'; $('lab-controls').hidden = mode !== 'lab';
+    $('panel').dataset.view = view.kind;
     panel.replaceChildren(); drawMap();
     if (view.kind === 'world') {
       title.textContent = 'Monde';
       for (const r of navigation.getRegions()) {
         const region = repository.getRegion(r.regionId);
-        button(`${region.name} — ${r.access === 'accessible' ? 'accessible' : 'verrouillée'}`, `region:${r.regionId}`);
+        button(`${region.name} — ${r.access === 'accessible' ? 'accessible' : 'verrouillée'}`, `region:${r.regionId}`, r.access === 'accessible');
       }
     } else if (view.kind === 'region') {
       title.textContent = repository.getRegion(view.regionId).name;
@@ -95,7 +103,7 @@ async function start() {
       for (const d of list) {
         if (groupMembers && !groupMembers.includes(d.destinationId)) continue;
         const destination = repository.getDestination(d.destinationId);
-        button(`${destination.americanName} — ${d.access === 'locked' ? 'verrouillée' : 'accessible'}`, `destination:${d.destinationId}`);
+        button(`${destination.americanName} — ${d.access === 'locked' ? 'verrouillée' : 'accessible'}`, `destination:${d.destinationId}`, d.access !== 'locked');
       }
     } else {
       const destination = repository.getDestination(view.destinationId), d = navigation.getDestination();
@@ -104,7 +112,7 @@ async function start() {
       else {
         text('Équipes fictives disponibles');
         if (!d.teams.length) text('Aucune équipe disponible.');
-        for (const team of d.teams) button(team.name, `team:${team.id}`);
+        for (const team of d.teams) button(team.name, `team:${team.id}`, true);
       }
     }
   }
