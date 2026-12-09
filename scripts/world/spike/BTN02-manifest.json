@@ -1,0 +1,70 @@
+{
+  "id": "BTN02",
+  "version": 1,
+  "status": "PENDING_HUMAN",
+  "scope": "WM-DA04 exploratoire, hors certification BB-GFX V2",
+  "source_commit": "60951a27180521d5121ce092a4fc5c5aa638b4ec",
+  "inputs": [
+    {
+      "path": "assets/world/ornaments/BTN01-bouton-action-principal.png",
+      "sha256": "2bfd2ce0a99bee3a95c0b9b8c18ad4ee1c8557c1a79ed029619cc40508279b67"
+    },
+    {
+      "path": "assets/world/textures/MAT06-tissu-eprouve.png",
+      "sha256": "9dc25abfb6bb2c0d7ac7f6ec205abae0f4972151d7292ff832cb2bcc109dc2f0"
+    }
+  ],
+  "source_pngs_remote": false,
+  "output": {
+    "path": "assets/world/ornaments/BTN02-bouton-action-secondaire.png",
+    "width": 320,
+    "height": 92,
+    "mode": "RGBA",
+    "sha256": "5d81a65883d48637dcb8fb6688a70feb24ff871b366444c1181b27548f0a6a0c",
+    "remote": false
+  },
+  "generator": "scripts/world/spike/produce_btn02.py",
+  "generator_sha256": "7bdaff5b43fe271f9ec7ce1edebad1f8de9e47946b1bc3b6a40827f3cd1270f8",
+  "pillow": "12.3.0",
+  "checks": {
+    "alpha_equal_btn01": true,
+    "local_repeat_byte_identical": true,
+    "contrast": {
+      "method": "WCAG relative luminance, LANCZOS resizing, central rectangle [floor(.12*w),floor(.28*h),floor(.88*w),floor(.72*h))",
+      "foreground": "#f2e4c9",
+      "sizes": [
+        {
+          "width": 320,
+          "height": 92,
+          "min": 7.528985533343014,
+          "median": 8.57976481943941
+        },
+        {
+          "width": 220,
+          "height": 63,
+          "min": 7.67242988403866,
+          "median": 8.57976481943941
+        },
+        {
+          "width": 180,
+          "height": 52,
+          "min": 7.76131121808911,
+          "median": 8.57976481943941
+        },
+        {
+          "width": 160,
+          "height": 46,
+          "min": 7.76131121808911,
+          "median": 8.57976481943941
+        }
+      ]
+    }
+  },
+  "notes": [
+    "D93 assets/world/ornaments",
+    "Composition Pillow du véritable BTN01 avec MAT06; aucune typographie intégrée",
+    "180x52 proposé pour affichage courant, non qualifié en contexte réel",
+    "État normal uniquement; autres états à produire après validation",
+    "PNG local; aucune publication binaire, ni modification main, Jira, W05 ou runtime."
+  ]
+}

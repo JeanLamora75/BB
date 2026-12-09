@@ -1,0 +1,59 @@
+{
+  "id": "PAN03",
+  "version": 1,
+  "status": "ARTISTIC_VALIDATED",
+  "scope": "WM-DA04 exploratory World Map UI, not BB-GFX V2 qualification",
+  "source_commit": "9afeef6e8b338b955efc56d0eff717418b71a91c",
+  "materials": [
+    {
+      "path": "assets/world/textures/MAT06-tissu-eprouve.png",
+      "sha256": "9dc25abfb6bb2c0d7ac7f6ec205abae0f4972151d7292ff832cb2bcc109dc2f0"
+    },
+    {
+      "path": "assets/world/textures/parchemin-eprouve.png",
+      "sha256": "04ac08caf0e2c8dc90ff68f409394670b112278d5291dc0b118b50426651484a"
+    }
+  ],
+  "source_pngs_remote": false,
+  "output": {
+    "path": "assets/world/ornaments/PAN03-bandeau-titre.png",
+    "width": 800,
+    "height": 144,
+    "mode": "RGBA",
+    "sha256": "b9e038781a163c80bffaf8bd9c682f7a46e4d370dca04489d0ad265289deda15",
+    "remote": false
+  },
+  "generator": "scripts/world/spike/produce_pan03.py",
+  "generator_sha256": "c47f8e1db1608b2c6b34574e93eba2cb16777374ac5b421081e56215e93b30a8",
+  "pillow": "12.3.0",
+  "checks": {
+    "alpha_min": 0,
+    "alpha_max": 255,
+    "local_repeat_byte_identical": true,
+    "contrast": {
+      "method": "WCAG relative luminance, pixelwise background in specified rectangle, not runtime qualification",
+      "rect_xyxy_exclusive": [
+        65,
+        43,
+        735,
+        97
+      ],
+      "foreground": "#291d12",
+      "min": 6.742691486613101,
+      "median": 9.187928860422995
+    }
+  },
+  "notes": [
+    "D93 assets/world/ornaments; PAN03 identifier and purpose approved by user",
+    "Local Pillow composition using hash-verified exports; no V2 catalogue/certification",
+    "No text baked into asset; preview fictional",
+    "No runtime, W05, main or Jira changes",
+    "MAT02 and MAT03 not used; mobile, long labels and nine-slice not qualified",
+    "PNG remains local; transfer limitation unchanged"
+  ],
+  "artistic_validation": {
+    "date": "2026-12-09",
+    "evidence": "Validation explicite du porteur (« Sally, je valide PAN03-V1. Passe à PAN04 — Plaquette compacte d'identification. »)",
+    "technical_qualification": false
+  }
+}

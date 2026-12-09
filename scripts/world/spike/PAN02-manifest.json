@@ -1,0 +1,71 @@
+{
+  "id": "PAN02",
+  "version": 1,
+  "status": "ARTISTIC_VALIDATED",
+  "scope": "WM-DA04 exploratory World Map UI, not BB-GFX V2 qualification",
+  "source_commit": "3674b9882b7b0f49c6057b9bc0309f359ac086d7",
+  "materials": [
+    {
+      "path": "assets/world/textures/MAT06-tissu-eprouve.png",
+      "sha256": "9dc25abfb6bb2c0d7ac7f6ec205abae0f4972151d7292ff832cb2bcc109dc2f0"
+    },
+    {
+      "path": "assets/world/textures/parchemin-eprouve.png",
+      "sha256": "04ac08caf0e2c8dc90ff68f409394670b112278d5291dc0b118b50426651484a"
+    }
+  ],
+  "source_pngs_remote": false,
+  "output": {
+    "path": "assets/world/ornaments/PAN02-panneau-contextuel.png",
+    "width": 600,
+    "height": 300,
+    "mode": "RGBA",
+    "sha256": "fa4b15c4a6ac99c3f21117a3e4c725c612256520a5d987dd068ed9cfe63b5d66",
+    "remote": false
+  },
+  "generator": "scripts/world/spike/produce_pan02.py",
+  "generator_sha256": "b08785a95d82a739520841ecfbf1689971c8852f6a88fc10c19a162869039649",
+  "pillow": "12.3.0",
+  "checks": {
+    "alpha_min": 0,
+    "alpha_max": 255,
+    "contrast": {
+      "method": "WCAG relative luminance, pixelwise background in specified rectangles, not runtime qualification",
+      "body": {
+        "rect_xyxy_exclusive": [
+          42,
+          82,
+          558,
+          256
+        ],
+        "foreground": "#291d12",
+        "min": 7.038374924447439,
+        "median": 9.187928860422995
+      },
+      "title": {
+        "rect_xyxy_exclusive": [
+          38,
+          26,
+          560,
+          55
+        ],
+        "foreground": "#f2e4c9",
+        "min": 6.703499826559162,
+        "median": 9.112632264187672
+      }
+    }
+  },
+  "notes": [
+    "D93 assets/world/ornaments; PAN02 proposed identifier and use, not recovered from WM-DA04.1",
+    "Local Pillow composition using hash-verified exports; no V2 catalogue/certification",
+    "No text baked into asset; preview fictional",
+    "No runtime, W05, main or Jira changes",
+    "MAT02 and MAT03 not used; mobile and nine-slice not qualified",
+    "PNG remains local; transfer limitation unchanged"
+  ],
+  "artistic_validation": {
+    "date": "2026-12-09",
+    "evidence": "Accord explicite du porteur (« Ok je valide, on continue. ») après PAN02-V1",
+    "technical_qualification": false
+  }
+}
