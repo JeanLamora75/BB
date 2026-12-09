@@ -4,7 +4,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 a=argparse.ArgumentParser();a.add_argument('--package',type=Path,required=True);v=a.parse_args()
 with tempfile.TemporaryDirectory(prefix='World Lab test ') as d:
-    with zipfile.ZipFile(v.package/'BB-World-Lab-PC-D93.zip') as z:z.extractall(d)
+    with zipfile.ZipFile(v.package/'BB-World-Lab-PC-D93-R2.zip') as z:z.extractall(d)
     root=Path(d)
     s=subprocess.Popen(['node','scripts/world/runtime/serve-pc.mjs','0'],cwd=root,stdout=subprocess.PIPE,text=True)
     try:
@@ -22,6 +22,16 @@ with tempfile.TemporaryDirectory(prefix='World Lab test ') as d:
             page.locator('#panel-body [data-focus-key^="destination:"]').first.click()
             page.locator('#panel-body [data-focus-key^="team:"]').first.click()
             assert 'Défi simulé accepté' in page.locator('#panel-body').inner_text()
+            page.locator('#back').click();page.locator('#back').click();page.locator('#back').click()
+            page.wait_for_function("document.querySelector('#artwork img')?.dataset.asset?.startsWith('RUN-R00-')")
+            page.locator('#profile').select_option('standard')
+            page.locator('#frame').check();page.wait_for_function("document.querySelectorAll('#artwork img').length===2")
+            clip=page.evaluate("""()=>{const f=document.querySelectorAll('#artwork img')[1].getBoundingClientRect(),m=document.querySelector('#artwork').getBoundingClientRect();return Math.max(0,m.left-f.left,m.top-f.top,f.right-m.right,f.bottom-m.bottom)}""")
+            assert clip<=.5,clip
+            page.locator('#frame').uncheck();page.wait_for_function("document.querySelectorAll('#artwork img').length===1")
+            page.reload();page.locator('#map.has-art').wait_for(timeout=20000)
+            d=page.evaluate("bbWorldDiagnostics()")
+            assert d['persistentCache']['available'] and d['persistentCache']['hits']>=1 and d['networkReads']==0,d
             assert not errors,errors
             page.screenshot(path=str(v.package/'pc-test-screenshot.png'),full_page=True)
             b.close()

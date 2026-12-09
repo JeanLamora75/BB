@@ -18,7 +18,7 @@ def main(out):
         (target/'docs/world').mkdir(parents=True)
         guide=f"""# BB World Lab — édition de test PC
 
-Distribution de test compatible avec la racine BB, commit {commit}. Aucun moteur sportif réel, aucune progression persistante.
+Distribution de test compatible avec la racine BB, commit {commit}. Runtime qualifié jusqu'au commit a3271359ab8de5eb993cc88b299eeaa6e059d697. Aucun moteur sportif réel, aucune progression persistante.\n\nNouveautés : cadrage décoratif complet au recentrage, cache WebP persistant vérifié, repli sans cadre, protection contre les demandes obsolètes et diagnostics. Fermer l'ancien serveur World Lab avant extraction. Ne pas remplacer les fichiers partagés de BB.
 
 ## Démarrage Windows
 1. Extraire entièrement le ZIP à la racine du dossier BB (ou dans un dossier de test vide). Aucun fichier partagé de main n'est fourni.
@@ -36,11 +36,11 @@ Puis ouvrir http://127.0.0.1:3009/lab/world/index.html.
 - Joueur / Début : sélectionner Pacifique puis une destination ; tester une région verrouillée.
 - Laboratoire / Intégral : visiter les 12 régions, dont les 3 sans destination ; vérifier Alaska et Hawaï.
 - Zoom, déplacement, regroupement, retour, clavier, sélection d'une équipe et défi simulé.
-- Comparer Économique / Standard / HD ; cadre facultatif (marges encore rognées au fit).
+- Comparer Économique / Standard / HD ; cadre facultatif (affichage complet au fit lorsque le budget mémoire le permet).
 - Laboratoire / Destination verrouillée puis Sans équipe : vérifier les informations, sans contourner les règles.
 - Noter les anomalies avec région, profil, zoom, scénario et capture.
 
-Réserves : cadre décoratif au fit, qualification tactile/accessibilité exhaustive, temps NET02, endurance, mémoire et cache, transitions de version. Ceci n'est pas une release finale.
+- Recharger la page en ligne, revisiter une région et vérifier le cache ; le démarrage complet hors ligne n'est pas garanti.\n- En cas d'anomalie, ouvrir la console du navigateur et saisir bbWorldDiagnostics() pour joindre les diagnostics.\n\nRéserves : qualification tactile/accessibilité exhaustive, résultats de performance et endurance à analyser, mémoire GPU réelle, protection multi-onglets et transitions de version. Ceci n'est pas une release finale.
 """
         (target/'docs/world/TEST-PC.md').write_text(guide,encoding='utf-8')
         boot=json.loads((target/'lab/world/assets/manifest.json').read_text())
@@ -52,8 +52,14 @@ Réserves : cadre décoratif au fit, qualification tactile/accessibilité exhaus
         require(sum(1 for p in (target/'lab/world/assets/maps').rglob('*.webp'))==80,'Map/frame inventory')
         require(sum(1 for p in (target/'lab/world/assets/markers').rglob('*.webp'))==12,'Marker inventory')
         files=sorted(p for p in target.rglob('*') if p.is_file())
+        # Strict overlay allowlist, no shared file and no alternate root.
+        allowed={'Test-BB-World-Lab-Portable.bat','scripts/world/runtime/serve-pc.mjs','docs/world/TEST-PC.md'}
+        for f in files:
+            n=f.relative_to(target).as_posix()
+            require(n in allowed or n.startswith(('lab/world/','dist/world/')),'Forbidden overlay path '+n)
+        require((target/'lab/world/asset-loader.mjs').is_file() and (target/'lab/world/assets/geometry/pilot.mjs').is_file(),'D93 loader or geometry absent')
         (target/'docs/world/PC-SHA256SUMS.txt').write_text(''.join(sha(p)+'  '+p.relative_to(target).as_posix()+'\n' for p in files))
-        archive=out/'BB-World-Lab-PC-D93.zip'
+        archive=out/'BB-World-Lab-PC-D93-R2.zip'
         with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
             for p in sorted(target.rglob('*')):
                 if p.is_file():z.write(p,p.relative_to(target).as_posix())
