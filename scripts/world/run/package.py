@@ -32,6 +32,8 @@ def coverage(transform,dimensions,view,kind):
     require(q[0]>=-1e-6 and q[1]>=-1e-6 and q[2]<=W+1e-6 and q[3]<=H+1e-6,'Map coverage incomplete')
     if kind=='map':
         require(abs(q[0])<1e-6 and abs(q[1])<1e-6 and W-q[2]<1.00001 and H-q[3]<1.00001,'Map padding exceeds rounding')
+def anchor_valid(anchor,width,height):
+    return len(anchor)==2 and all(math.isfinite(v) for v in anchor) and abs(anchor[0]-width/2)<=1e-8 and abs(anchor[1]-height)<=1e-8
 def check_blob(data,meta,dim,kind):
     require(meta['eligible'] and meta['alphaExact'] and len(data)==meta['bytes'] and digest(data)==meta['sha256'],'Resource bytes/hash/eligibility mismatch')
     with Image.open(io.BytesIO(data)) as im:
@@ -62,7 +64,7 @@ def validate(root):
         limit=opt['profiles'][a['profile']]['longSide']
         require(max(a['width'],a['height'])<=limit and a['scale']<=1 and a['scale']>0,'Resolution violation')
         if a['kind']=='marker':
-            require(a['mapId'] is None and a['bounds'] is None and a['transform'] is None and a['anchorNormalized']==[0.5,1.0] and a['anchorPixels']==[a['width']/2,a['height']] and a['encoding']=='lossless' and a['pixelExact'],'Marker metadata invalid')
+            require(a['mapId'] is None and a['bounds'] is None and a['transform'] is None and a['anchorNormalized']==[0.5,1.0] and anchor_valid(a['anchorPixels'],a['width'],a['height']) and a['encoding']=='lossless' and a['pixelExact'],'Marker metadata invalid')
             require(a['width']==a['cssWidth']*a['dpr'] and a['targetCss']==[44,44],'Marker width/target mismatch')
         else:
             require(a['mapId'] in MAPS and a['bounds']==pixel_bounds(a['transform'],[a['width'],a['height']]),'Invalid map bounds')

@@ -17,6 +17,10 @@ class RunTests(unittest.TestCase):
     def test_coverage(self):
         p.coverage([2,0,0,2,0,0],[20,20],[0,0,10,10],'map')
         with self.assertRaises(ValueError):p.coverage([2,0,0,2,0,0],[19,20],[0,0,10,10],'map')
+    def test_anchor_roundoff(self):
+        self.assertTrue(p.anchor_valid([15.000000000000002,20.0],30,20))
+        self.assertFalse(p.anchor_valid([15.001,20],30,20))
+        self.assertFalse(p.anchor_valid([float('nan'),20],30,20))
     def test_pair(self):
         f={'kind':'map','mapId':'R00','profile':'standard','viewBounds':[0,0,10,10],'transform':[2,0,0,2,0,0],'bytes':10}
         fr={**f,'kind':'frame','transform':[2,0,0,2,0,5],'bytes':6}
