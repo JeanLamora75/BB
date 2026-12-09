@@ -1,0 +1,45 @@
+name: World Lab Q31 heap snapshot investigation
+on:
+  push:
+    branches: [spike/world-lab-w05]
+    paths:
+      - '.github/workflows/world-lab-heap.yml'
+      - 'scripts/world/performance/heap-*.py'
+permissions:
+  contents: read
+jobs:
+  snapshots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build unchanged qualified runtime
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+          pnpm run build:world
+          python -m py_compile scripts/world/performance/heap-*.py
+      - run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Capture comparative heap snapshots
+        run: python scripts/world/performance/heap-probe.py --output "$RUNNER_TEMP/q31-heap"
+      - name: Compare object IDs and trace strong root paths
+        run: python scripts/world/performance/heap-analyze.py --input "$RUNNER_TEMP/q31-heap"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-lab-q31-heap-${{ github.run_id }}
+          path: ${{ runner.temp }}/q31-heap/
+          if-no-files-found: warn
+          retention-days: 30
