@@ -1,0 +1,73 @@
+{
+  "id": "PAN04",
+  "version": 1,
+  "status": "PENDING_HUMAN",
+  "scope": "WM-DA04 exploratory World Map UI, not BB-GFX V2 qualification",
+  "source_commit": "dd26e84dc59d62e38780c22d633f0991e2103bc6",
+  "materials": [
+    {
+      "path": "assets/world/textures/MAT06-tissu-eprouve.png",
+      "sha256": "9dc25abfb6bb2c0d7ac7f6ec205abae0f4972151d7292ff832cb2bcc109dc2f0"
+    },
+    {
+      "path": "assets/world/textures/parchemin-eprouve.png",
+      "sha256": "04ac08caf0e2c8dc90ff68f409394670b112278d5291dc0b118b50426651484a"
+    }
+  ],
+  "source_pngs_remote": false,
+  "output": {
+    "path": "assets/world/ornaments/PAN04-plaquette-identification.png",
+    "width": 360,
+    "height": 84,
+    "mode": "RGBA",
+    "sha256": "7e485d4830329e7ce634fff47a462361688f1ebd3f27b3f118e7b6f6f82fc93a",
+    "remote": false
+  },
+  "generator": "scripts/world/spike/produce_pan04.py",
+  "generator_sha256": "d22c302316165793c97a1b29b9e2d76f10c51f5e5efb361837c67b6b120659a8",
+  "pillow": "12.3.0",
+  "checks": {
+    "alpha_min": 0,
+    "alpha_max": 255,
+    "local_repeat_byte_identical": true,
+    "contrast": {
+      "method": "WCAG relative luminance, LANCZOS resizing, pixelwise in central rectangle [floor(.08*w),floor(.25*h),floor(.92*w),floor(.70*h))",
+      "foreground": "#291d12",
+      "sizes": [
+        {
+          "width": 360,
+          "height": 84,
+          "min": 8.34878654393294,
+          "median": 9.456344668161979
+        },
+        {
+          "width": 180,
+          "height": 42,
+          "min": 8.531807746068912,
+          "median": 9.456344668161979
+        },
+        {
+          "width": 120,
+          "height": 28,
+          "min": 8.417089903588545,
+          "median": 9.439431994168515
+        },
+        {
+          "width": 90,
+          "height": 21,
+          "min": 8.806536803127065,
+          "median": 9.456344668161979
+        }
+      ]
+    }
+  },
+  "notes": [
+    "D93 assets/world/ornaments; PAN04 identifier and purpose approved by user",
+    "Local Pillow composition using hash-verified exports; no V2 catalogue/certification",
+    "No text baked into asset; preview fictional, neutral backgrounds, no BB map",
+    "No runtime, W05, main or Jira changes",
+    "MAT02 and MAT03 not used; actual map readability, density, long labels, mobile and nine-slice not qualified",
+    "PNG remains local; transfer limitation unchanged",
+    "120x28 proposed reference display size, not runtime contract"
+  ]
+}

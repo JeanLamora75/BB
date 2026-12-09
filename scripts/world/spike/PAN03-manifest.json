@@ -1,7 +1,7 @@
 {
   "id": "PAN03",
   "version": 1,
-  "status": "PENDING_HUMAN",
+  "status": "ARTISTIC_VALIDATED",
   "scope": "WM-DA04 exploratory World Map UI, not BB-GFX V2 qualification",
   "source_commit": "9afeef6e8b338b955efc56d0eff717418b71a91c",
   "materials": [
@@ -50,5 +50,10 @@
     "No runtime, W05, main or Jira changes",
     "MAT02 and MAT03 not used; mobile, long labels and nine-slice not qualified",
     "PNG remains local; transfer limitation unchanged"
-  ]
+  ],
+  "artistic_validation": {
+    "date": "2026-12-09",
+    "evidence": "Validation explicite du porteur (« Sally, je valide PAN03-V1. Passe à PAN04 — Plaquette compacte d'identification. »)",
+    "technical_qualification": false
+  }
 }
