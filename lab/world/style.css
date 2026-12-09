@@ -35,3 +35,5 @@ aside { padding: .85rem; max-height: 80vh; overflow: auto; }
 .marker-selected { pointer-events: none; outline: 3px solid #ffd782; }
 .map-help { padding: .5rem; font-size: .85rem; color: #ddd9c9; }
 #panel-body button { min-width: 44px; }
+
+.marker[hidden] { display: none; }

@@ -19,7 +19,7 @@ async function start() {
   if (pilotSchema !== 1) throw new Error('Version du corpus de diagnostic incompatible.');
   const repository = new WorldRepository(pilot);
   const navigation = new Navigation(repository, createPilotScenario(repository, 'S01'), viewport());
-  let items = [], previousRegion = null, groupMembers = null, hovered = null, drawing = false;
+  let items = [], previousRegion = null, groupMembers = null, groupKey = null, hovered = null, drawing = false;
   function focusKey(key) {
     if (!key) return false;
     const nodes = key.startsWith('item:') ? markers.querySelectorAll('[data-item]') : panel.querySelectorAll('[data-focus-key]');
@@ -52,10 +52,11 @@ async function start() {
     drawing = false; drawLabels();
     $('zoom').textContent = `×${camera.zoom.toFixed(2)}`;
   }
-  function transition(result, restore = null) {
+  function clearGroup() { groupMembers = null; groupKey = null; }
+  function transition(result, restore = null, preserveGroup = false) {
     interaction.cancel();
     if (!result.ok) { status(reasons[result.reason] ?? `Action indisponible : ${result.reason}`); return; }
-    groupMembers = null; status('Rendu géographique provisoire — équipes et défi simulés.'); draw(); if (!focusKey(restore)) title.focus();
+    if (!preserveGroup) clearGroup(); status('Rendu géographique provisoire — équipes et défi simulés.'); draw(); if (!focusKey(restore)) title.focus();
   }
   function draw() {
     const { view, mode } = navigation.getState();
@@ -70,12 +71,12 @@ async function start() {
     } else if (view.kind === 'region') {
       title.textContent = repository.getRegion(view.regionId).name;
       const list = navigation.getDestinationsForRegion();
-      if (groupMembers) button('Toutes les destinations', () => { groupMembers = null; draw(); title.focus(); });
+      if (groupMembers) button('Toutes les destinations', closeGroup, 'group:all');
       if (!list.length) text('Aucune destination pilote dans cette région.');
       for (const d of list) {
         if (groupMembers && !groupMembers.includes(d.destinationId)) continue;
         const destination = repository.getDestination(d.destinationId);
-        button(`${destination.americanName} — ${d.access === 'locked' ? 'verrouillée' : 'accessible'}`, () => transition(navigation.selectDestination(d.destinationId)), `destination:${d.destinationId}`);
+        button(`${destination.americanName} — ${d.access === 'locked' ? 'verrouillée' : 'accessible'}`, () => transition(navigation.selectDestination(d.destinationId), null, true), `destination:${d.destinationId}`);
       }
     } else {
       const destination = repository.getDestination(view.destinationId), d = navigation.getDestination();
@@ -84,7 +85,7 @@ async function start() {
       else {
         text('Équipes fictives disponibles');
         if (!d.teams.length) text('Aucune équipe disponible.');
-        for (const team of d.teams) button(team.name, () => transition(navigation.selectOpponent(team.id)), `team:${team.id}`);
+        for (const team of d.teams) button(team.name, () => transition(navigation.selectOpponent(team.id), null, true), `team:${team.id}`);
       }
     }
   }
@@ -99,11 +100,11 @@ async function start() {
     if (target.startsWith('region:')) { transition(navigation.selectRegion(target.slice(7))); return; }
     const item = items.find(i => i.id === target.slice(5));
     if (!item) return;
-    if (item.count === 1) { transition(navigation.selectDestination(item.memberIds[0])); return; }
+    if (item.count === 1) { transition(navigation.selectDestination(item.memberIds[0]), null, true); return; }
     const state = navigation.getState();
     const resolution = resolveCluster(item, regionCandidates(repository, navigation, item.regionId), state.camera);
     if (resolution.kind === 'zoom') { transition(navigation.applyRegionCamera(resolution.camera)); return; }
-    groupMembers = item.memberIds; draw(); title.focus(); status('Groupe : sélectionner une destination dans la liste.');
+    groupMembers = item.memberIds; groupKey = `item:${item.id}`; draw(); title.focus(); status('Groupe : sélectionner une destination dans la liste.');
   }
   const interaction = bindMapInteraction(map, {
     hitTest: (x, y) => targetOf(document.elementFromPoint(x, y)),
@@ -121,7 +122,16 @@ async function start() {
     node.addEventListener('focusout', () => queueMicrotask(drawLabels));
   }
   window.addEventListener('blur', () => interaction.cancel());
-  $('back').addEventListener('click', () => { const key = backFocusKey(navigation.getState().view); transition(navigation.back(), key); });
+  function closeGroup() {
+    interaction.cancel(); const key = groupKey, first = groupMembers?.[0]; clearGroup(); draw();
+    if (!focusKey(key) && !focusKey(first ? `destination:${first}` : null)) title.focus();
+    status('Toutes les destinations de la région.');
+  }
+  $('back').addEventListener('click', () => {
+    const view = navigation.getState().view;
+    if (view.kind === 'region' && groupMembers) { closeGroup(); return; }
+    transition(navigation.back(), backFocusKey(view), view.kind === 'destination' || view.kind === 'challenge');
+  });
   $('mode').addEventListener('change', () => { interaction.cancel(); navigation.setMode($('mode').value); draw(); });
   $('scenario').addEventListener('change', () => transition(navigation.setScenario(createPilotScenario(repository, $('scenario').value))));
   $('reset').addEventListener('click', () => transition(navigation.reset()));
