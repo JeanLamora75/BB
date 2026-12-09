@@ -1,0 +1,51 @@
+{
+  "source_commit": "be126e9cfe6fc0f223af369c428383147d9a8abc",
+  "scope": "Tests Node ciblés de la couche WM-DA04 et du serveur portable, copie locale partielle, pas de qualification du runtime complet.",
+  "node": "22.16.0",
+  "command": "node --test --test-name-pattern='portable HTTP|medieval shell' tests/world-wm-da04-ui.test.mjs",
+  "result": {
+    "pass": 2,
+    "fail": 0,
+    "tests": [
+      "portable HTTP server serves only the required ornament PNGs with correct MIME",
+      "medieval shell reuses PAN01 without modifying map internals"
+    ],
+    "not_executed": [
+      "real World Lab loads skins and preserves native navigation controls"
+    ]
+  },
+  "local_source_git_blob_sha1": {
+    "lab/world/index.html": "82fbf0a425d155c34355d022ae13f500b9445faa",
+    "lab/world/style.css": "712af35b2a675e1e22cb1ff25a25b5dc68830321",
+    "lab/world/wm-da04-panels.css": "2df5858fb282d7f92ff75edb85dcecd8e2c1007b",
+    "lab/world/wm-da04-runtime.css": "162f6824ad76abed873f1f613a512d0384b61035",
+    "lab/world/wm-da04-theme.css": "3520fe2cc26116948b304b5a6e698074b218d9a2",
+    "scripts/world/runtime/serve-pc.mjs": "805ced2ceb1b1bc22f9b76533fa6d9799aaa861d",
+    "tests/world-wm-da04-ui.test.mjs": "a4bcdffca683d0e566be615cddf24e49fd4e78c1"
+  },
+  "asset_http": {
+    "pngs": 16,
+    "all_200_image_png": true,
+    "all_bytes_identical_to_local": true,
+    "all_local_git_blob_hashes_match_commit": true,
+    "denied_paths_404": 3,
+    "limit": "B05-O01 et PAN05 ne sont pas présents localement : leurs 404 seuls ne prouvent pas le filtrage."
+  },
+  "flat_color_contrast_ratios": {
+    "ivory/shell": 13.67,
+    "ivory/surface": 11.99,
+    "ivory/wood": 10.1,
+    "muted/surface": 8.42,
+    "paper-ink/paper": 10
+  },
+  "browser": {
+    "status": "BLOCKED",
+    "error": "net::ERR_BLOCKED_BY_ADMINISTRATOR",
+    "scope": "L'ouverture HTTP locale dans Chromium a échoué avant chargement de la page ; aucune mesure de mise en page ni capture ni validation visuelle."
+  },
+  "limits": [
+    "Contrastes des aplats uniquement, pas du rendu des textures.",
+    "Aucun parcours de navigation réel ou test mobile exécuté.",
+    "Validation artistique de l’intégration et des nouveaux états BTN02 en attente."
+  ]
+}
