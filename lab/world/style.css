@@ -37,3 +37,16 @@ aside { padding: .85rem; max-height: 80vh; overflow: auto; }
 #panel-body button { min-width: 44px; }
 
 .marker[hidden] { display: none; }
+
+/* RUN image under geometry and HTML. Matrix uses native raster pixels, not object-fit. */
+#artwork { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+#artwork img { position:absolute; left:0; top:0; max-width:none; transform-origin:0 0; pointer-events:none; }
+#map.has-art .region-open path { fill:transparent; stroke:transparent; pointer-events:all; }
+#map.has-art .region-locked path { fill:#18232799; stroke:#342a20; pointer-events:all; }
+#map.has-art .region:hover path { stroke:#fff3cd; }
+#map.has-art .territory { fill:transparent; stroke:transparent; }
+.marker[data-art="true"] { background:transparent; border-color:transparent; color:transparent; }
+.marker[data-art="true"]::before { content:''; position:absolute; left:50%; bottom:50%; transform:translateX(-50%); width:var(--symbol-width); height:var(--symbol-height); background:var(--symbol-url) center/100% 100% no-repeat; pointer-events:none; }
+.marker[data-art="true"][data-access="locked"] { color:#fff; text-shadow:0 1px 3px #000; }
+.marker[data-art="true"][data-access="locked"]::before { filter:grayscale(1) brightness(.65); }
+.marker[data-art="true"]:focus-visible { outline:3px solid #ffd782; }

@@ -41,7 +41,7 @@ def module(path):
         return match.group(1) + "'" + url + "'"
     return data(re.sub(r"(from\s+|import\()'([^']+)'", replace, source))
 
-html = (root / 'lab/world/index.html').read_text(encoding='utf-8').replace('<link rel="stylesheet" href="./style.css">', '<style>' + (root / 'lab/world/style.css').read_text(encoding='utf-8') + '</style>').replace('<script type="module" src="./app.mjs"></script>', '')
+html = (root / 'lab/world/index.html').read_text(encoding='utf-8').replace('<html lang="fr">','<html lang="fr" data-diagnostic="true">').replace('<link rel="stylesheet" href="./style.css">', '<style>' + (root / 'lab/world/style.css').read_text(encoding='utf-8') + '</style>').replace('<script type="module" src="./app.mjs"></script>', '')
 entry = module(str(root / 'lab/world/app.mjs'))
 
 def select_key(page, key):

@@ -18,3 +18,5 @@ __pycache__/
 .bb-portrait-runtime/
 .venv-portrait-lab/
 lab/world/assets/geometry/pilot.mjs
+
+lab/world/assets/run/

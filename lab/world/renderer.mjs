@@ -43,7 +43,7 @@ export function fullTarget(item, viewport) {
   const { x, y } = item.anchor, r = item.radius;
   return x-r >= 0 && y-r >= 0 && x+r <= viewport.width && y+r <= viewport.height;
 }
-function updateMarkers(scene, items, interactive, repository, viewport) {
+function updateMarkers(scene, items, interactive, repository, viewport, art) {
   const desired = new Set(items.map(item => (interactive ? 'button:' : 'selected:') + item.id));
   for (const [key, node] of scene.nodes) if (!desired.has(key)) { node.remove(); scene.nodes.delete(key); }
   items.forEach((item, index) => {
@@ -59,6 +59,9 @@ function updateMarkers(scene, items, interactive, repository, viewport) {
     button.style.left = `${item.anchor.x}px`; button.style.top = `${item.anchor.y}px`;
     const label = markerText(item, id => repository.getDestination(id).americanName);
     if (button.textContent !== label.visible) button.textContent = label.visible;
+    const symbol=item.count===1?art?.[item.members[0].category]:null;
+    if(symbol){button.dataset.art='true';button.style.setProperty('--symbol-url','url("'+symbol.url+'")');button.style.setProperty('--symbol-width',symbol.asset.cssWidth+'px');button.style.setProperty('--symbol-height',(symbol.asset.height*symbol.asset.cssWidth/symbol.asset.width)+'px')}
+    else if(button.dataset.art){delete button.dataset.art;button.style.removeProperty('--symbol-url');button.style.removeProperty('--symbol-width');button.style.removeProperty('--symbol-height')}
     if (interactive) {
       button.setAttribute('aria-label', label.accessible); button.title = label.accessible;
       // A clipped circle is not a full-size target; its members remain in the panel list.
@@ -68,7 +71,7 @@ function updateMarkers(scene, items, interactive, repository, viewport) {
     if (at !== button) scene.markers.insertBefore(button, at ?? null);
   });
 }
-export function renderMap(geometry, markers, repository, navigation, previous = []) {
+export function renderMap(geometry, markers, repository, navigation, previous = [], art = null) {
   const { camera, view } = navigation.getState();
   const { width, height } = camera.viewport;
   geometry.setAttribute('viewBox', `0 0 ${width} ${height}`);
@@ -88,7 +91,7 @@ export function renderMap(geometry, markers, repository, navigation, previous = 
   const region = repository.getRegion(view.regionId);
   const values = regionCandidates(repository, navigation, region.regionId).filter(d => view.kind === 'region' || d.id === view.destinationId);
   const items = buildClusters(projectCandidates(getVisibleCandidates(values, region.regionId, camera), camera), previous);
-  updateMarkers(scene, items, view.kind === 'region', repository, camera.viewport);
+  updateMarkers(scene, items, view.kind === 'region', repository, camera.viewport, art);
   return items;
 }
 

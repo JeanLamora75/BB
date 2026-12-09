@@ -5,6 +5,7 @@ import { resolveCluster } from '../../dist/world/density.js';
 import { renderMap, regionCandidates, renderRegionalLabels } from './renderer.mjs';
 import { bindMapInteraction } from './interaction.mjs';
 import { markerFocusKey, backFocusKey } from './labels.mjs';
+import { Artwork, validateBootstrap } from './artwork.mjs';
 
 const $ = id => document.getElementById(id);
 const map = $('map'), geometry = $('geometry'), markers = $('markers'), panel = $('panel-body'), title = $('panel-title');
@@ -17,7 +18,12 @@ async function start() {
   // Generated from the pinned sources; missing or incompatible input must fail visibly.
   const { pilotSchema, pilot } = await import('./assets/geometry/pilot.mjs');
   if (pilotSchema !== 1) throw new Error('Version du corpus de diagnostic incompatible.');
-  const repository = new WorldRepository(pilot);
+  // Explicit diagnostic fixture only; a normal startup requires the approved RUN.
+  const diagnostic=document.documentElement.dataset.diagnostic==='true';
+  const base=diagnostic?null:new URL('./assets/run/',import.meta.url);
+  const boot=diagnostic?null:validateBootstrap(await (async()=>{const r=await fetch(new URL('bootstrap.json',base),{cache:'no-store'});if(!r.ok)throw Error('manifeste RUN absent');return r.json()})());
+  const framed=boot?{...pilot,regions:pilot.regions.map(r=>{const a=boot.assets[boot.profiles.standard.maps[r.regionId].fund], [x,y,width,height]=a.viewBounds;return {...r,viewBounds:{x,y,width,height},assetIds:Object.values(boot.profiles).map(p=>p.maps[r.regionId].fund)}})}:pilot;
+  const repository = new WorldRepository(framed);
   const navigation = new Navigation(repository, createPilotScenario(repository, 'S01'), viewport());
   let items = [], previousRegion = null, groupMembers = null, groupKey = null, hovered = null, drawing = false;
   function focusKey(key) {
@@ -40,13 +46,15 @@ async function start() {
     return item?.count === 1 ? item.memberIds[0] : hovered;
   }
   function drawLabels() { if (!drawing) renderRegionalLabels(geometry, repository, navigation, items, priorityId()); }
-  function drawMap() {
+  const artwork=boot?new Artwork(boot,base,$('artwork'),status,()=>{if(!drawing)drawMap(false)}):null;
+  function drawMap(load=true) {
     drawing = true;
     const active = document.activeElement, oldItem = markers.contains(active) ? items.find(i => i.id === active.dataset.item) : null;
     const { view, camera } = navigation.getState();
     const regionId = view.kind === 'region' ? view.regionId : null;
     const history = regionId && regionId === previousRegion ? items.map(i => i.memberIds) : [];
-    items = renderMap(geometry, markers, repository, navigation, history);
+    if(artwork){artwork.paint(camera);if(load)void artwork.show(regionId||'R00',$('profile').value,$('frame').checked,camera,window.devicePixelRatio,navigator.connection)}
+    items = renderMap(geometry, markers, repository, navigation, history, artwork?.markerArt);
     previousRegion = regionId; hovered = null;
     if (oldItem && regionId && !focusKey(markerFocusKey(oldItem, items)) && !focusKey(`destination:${oldItem.memberIds[0]}`)) title.focus({ preventScroll: true });
     drawing = false; drawLabels();
@@ -56,7 +64,7 @@ async function start() {
   function transition(result, restore = null, preserveGroup = false) {
     interaction.cancel();
     if (!result.ok) { status(reasons[result.reason] ?? `Action indisponible : ${result.reason}`); return; }
-    if (!preserveGroup) clearGroup(); status('Rendu géographique provisoire — équipes et défi simulés.'); draw(); if (!focusKey(restore)) title.focus();
+    if (!preserveGroup) clearGroup(); if(!artwork)status('Rendu géographique provisoire — équipes et défi simulés.'); draw(); if (!focusKey(restore)) title.focus();
   }
   function draw() {
     const { view, mode } = navigation.getState();
@@ -132,6 +140,10 @@ async function start() {
     if (view.kind === 'region' && groupMembers) { closeGroup(); return; }
     transition(navigation.back(), backFocusKey(view), view.kind === 'destination' || view.kind === 'challenge');
   });
+  $('profile').addEventListener('change',()=>{artwork?.retry();drawMap()});
+  $('frame').addEventListener('change',()=>{artwork?.retry();drawMap()});
+  $('retry-art').addEventListener('click',()=>{artwork?.retry();drawMap()});
+  window.addEventListener('pagehide',()=>{artwork?.cancel();artwork?.clear()});
   $('mode').addEventListener('change', () => { interaction.cancel(); navigation.setMode($('mode').value); draw(); });
   $('scenario').addEventListener('change', () => transition(navigation.setScenario(createPilotScenario(repository, $('scenario').value))));
   $('reset').addEventListener('click', () => transition(navigation.reset()));
@@ -150,6 +162,6 @@ async function start() {
     if (next.width === current.width && next.height === current.height) return;
     interaction.cancel(); navigation.resize(next); drawMap();
   }).observe(map);
-  status('Rendu géographique provisoire — équipes et défi simulés.'); draw();
+  status(artwork?'Chargement des ressources RUN…':'Rendu géographique provisoire — équipes et défi simulés.'); draw();
 }
 start().catch(error => { status(`World Lab indisponible : ${error.message}. Générer le corpus avec pnpm run build:world.`); });

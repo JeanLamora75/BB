@@ -41,3 +41,7 @@ Qualification : Node 22.16.0 / TypeScript 5.8.3, compilation et 67/67 tests cibl
 ## WL05.4 — Qualification du parcours interactif
 
 71 tests unitaires ciblés réussis ; 10 configurations Chromium sur fixture existante, 180 consultations et 178 défis. Réutilisation des surfaces et marqueurs, masquage des cibles tronquées, retour aux groupes. Le rapport détaille les preuves, y compris les limites : le corpus réel n'a pas été exécuté dans Chromium. Rejeu sur clone complet par scripts/world/runtime/check-browser.py, avec Python Playwright et Chromium local ; mode réel par défaut, --fixture pour le seul corpus de test. WL05.4 reste ouvert sur la qualification réelle.
+
+## WL05.6 — Intégration RUN candidate
+
+Le démarrage normal exige le paquet RUN archivé sur la branche. `pnpm run build:world` compile, génère la géométrie et extrait les WebP vérifiés (Python 3 standard library). `pnpm run lab` sert la vue à /lab/world/index.html. Profil Auto, Économique, Standard ou HD explicite ; cadre facultatif. En cas d'échec de chargement, repli Eco puis géométrie de diagnostic explicitement signalée. Les archives restent séparées du répertoire généré. Le script check-browser.py conserve le mode diagnostic explicite pour les tests historiques ; check-run-browser.py utilise le vrai serveur et corpus. Les limites de mémoire, performance, cache persistant, transitions de version et QA restent ouvertes.

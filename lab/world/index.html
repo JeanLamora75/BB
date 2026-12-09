@@ -8,8 +8,11 @@
 </head>
 <body>
   <header>
-    <div><h1>BB World Lab</h1><p>Spike · Rendu géographique de diagnostic</p></div>
+    <div><h1>BB World Lab</h1><p>Spike · Cartographie RUN candidate</p></div>
     <label>Mode <select id="mode"><option value="player">Joueur</option><option value="lab">Laboratoire</option></select></label>
+    <label>Profil <select id="profile"><option value="auto">Auto</option><option value="eco">Économique</option><option value="standard">Standard</option><option value="hd">HD</option></select></label>
+    <label><input id="frame" type="checkbox"> Cadre décoratif</label>
+    <button id="retry-art" type="button">Recharger le fond</button>
     <div id="lab-controls" hidden>
       <label>Scénario <select id="scenario"><option value="S01">Début</option><option value="S03">Intermédiaire</option><option value="S05">Intégral</option><option value="S07">Destination verrouillée</option><option value="S09">Sans équipe</option></select></label>
       <button id="reset" type="button">Réinitialiser</button>
@@ -30,7 +33,7 @@
         <output id="zoom" aria-label="Zoom"></output>
       </nav>
       <p class="map-help" id="map-help">Sélectionnez une région ou une destination sur la carte ou dans la liste. Au clavier, utilisez Tab puis Entrée ou Espace ; les boutons permettent de déplacer et zoomer la carte.</p>
-      <div id="map" role="group" aria-label="Carte interactive" aria-describedby="map-help"><svg id="geometry" aria-hidden="true"></svg><div id="markers"></div></div>
+      <div id="map" role="group" aria-label="Carte interactive" aria-describedby="map-help"><div id="artwork" aria-hidden="true"></div><svg id="geometry" aria-hidden="true"></svg><div id="markers"></div></div>
     </section>
     <aside id="panel" aria-labelledby="panel-title"><h2 id="panel-title" tabindex="-1">Monde</h2><div id="panel-body"></div></aside>
   </main>

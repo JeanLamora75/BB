@@ -1,0 +1,47 @@
+name: World Lab RUN integration
+on:
+  push:
+    branches: [spike/world-lab-w05]
+    paths:
+      - '.github/workflows/world-lab-run-integration.yml'
+      - 'lab/world/**'
+      - 'scripts/world/runtime/**'
+      - 'scripts/bb-lab-server.mjs'
+      - 'tests/world-artwork.test.mjs'
+      - 'package.json'
+permissions:
+  contents: read
+jobs:
+  integration:
+    if: github.ref == 'refs/heads/spike/world-lab-w05'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+          pnpm run build:world
+          node --test tests/world-*.test.mjs
+      - run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Real corpus and RUN HTTP browser smoke
+        run: python scripts/world/runtime/check-run-browser.py --output "$RUNNER_TEMP/world-run-browser"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-lab-run-browser-${{ github.run_id }}
+          path: ${{ runner.temp }}/world-run-browser/
+          if-no-files-found: warn
+          retention-days: 30
