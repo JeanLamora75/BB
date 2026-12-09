@@ -1,7 +1,7 @@
 {
   "id": "PAN01",
   "version": 1,
-  "status": "PENDING_HUMAN",
+  "status": "ARTISTIC_VALIDATED",
   "scope": "WM-DA04 exploratory World Map UI, not BB-GFX V2 qualification",
   "source_commit": "9c5d2da52b092839c626c6ffb5ec66b08fb4a206",
   "materials": [
@@ -32,5 +32,10 @@
     "No runtime, W05, main or Jira changes",
     "Text and close symbol only in illustrative preview; no baked typography in asset",
     "Responsive behavior, nine-slice and accessibility not yet qualified"
-  ]
+  ],
+  "artistic_validation": {
+    "date": "2026-12-09",
+    "evidence": "Accord du porteur (« Ok on continue ») après présentation PAN01-V1",
+    "technical_qualification": false
+  }
 }
