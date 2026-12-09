@@ -9,6 +9,8 @@ const read = p => readFile(new URL(p, root), 'utf8');
 test('real World Lab loads skins and preserves native navigation controls', async () => {
   const [html, app, css, panels] = await Promise.all(['lab/world/index.html','lab/world/app.mjs','lab/world/wm-da04-runtime.css','lab/world/wm-da04-panels.css'].map(read));
   assert.ok(html.includes('href="./wm-da04-panels.css"'));
+  assert.ok(html.includes('href="./wm-da04-theme.css"'));
+  assert.ok(html.includes('<body class="wm-medieval">'));
   assert.ok(html.includes('id="panel" class="wm-panel"'));
   assert.ok(html.includes('id="panel-kind" class="wm-plaque"'));
   assert.ok(html.includes('id="panel-title" class="wm-title" tabindex="-1"'));
@@ -61,5 +63,27 @@ test('portable HTTP server serves only the required ornament PNGs with correct M
   for (const path of ['assets/world/ornaments/B05-O01.png','assets/world/textures/MAT06-tissu-eprouve.png','assets/world/ornaments/PAN05-inconnu.png']) {
     const denied=await fetch(address+'/'+path);
     assert.equal(denied.status,404,path);
+  }
+});
+
+test('medieval shell reuses PAN01 without modifying map internals', async () => {
+  const theme = await read('lab/world/wm-da04-theme.css');
+  assert.match(theme, /--wm-heading-font: Georgia/);
+  assert.match(theme, /--wm-body-font: system-ui/);
+  assert.match(theme, /PAN01-panneau-destination\.png"\) 108 48 52 48 stretch/);
+  assert.match(theme, /forced-colors: active/);
+  assert.match(theme, /max-width: 700px/);
+  assert.doesNotMatch(theme, /#(?:map|geometry|artwork|markers)\b|\.marker\b/);
+  assert.doesNotMatch(theme, /@import|https?:\/\//);
+  const assets = [...theme.matchAll(/url\("([^"]+)"\)/g)].map(m=>m[1]);
+  assert.deepEqual(assets, ['../../assets/world/ornaments/PAN01-panneau-destination.png']);
+  const colors = Object.fromEntries([...theme.matchAll(/--wm-([a-z-]+): (#[0-9a-f]{6});/g)].map(m=>[m[1],m[2]]));
+  const luminance = h => {
+    const rgb = h.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4);
+    return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
+  };
+  for (const [fg,bg] of [['ivory','shell'],['ivory','surface'],['ivory','wood'],['muted','surface'],['paper-ink','paper']]) {
+    const a=luminance(colors[fg]), b=luminance(colors[bg]);
+    assert.ok((Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=4.5, fg+'/'+bg);
   }
 });
