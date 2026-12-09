@@ -1,0 +1,31 @@
+{
+  "scope": "WM-DA05.2 — production exploratoire hors certification BB-GFX V2",
+  "validation": {
+    "BTN03_normal": "Ok je valide, next",
+    "BTN03_states": "PENDING_ARTISTIC_VALIDATION",
+    "ICO01": "PENDING_ARTISTIC_VALIDATION"
+  },
+  "delivery": {
+    "archive": "BB-WM-DA05-BTN03-ICO01-HDR01.zip",
+    "files": 33,
+    "upload": "PENDING_MANUAL_UPLOAD",
+    "manifest_sha256": {
+      "scripts/world/spike/BTN03-manifest.json": "b2bb2817a6d0bb83438e28fb1ecfe1c42fc20e8f4b6f057fb47b6f5a63160772",
+      "scripts/world/spike/ICO01-manifest.json": "93ea6039495d63a0d03906cfc0aaace61c5c7bca7b292c08a1ce65da933371c8",
+      "scripts/world/spike/HDR01-addendum-manifest.json": "4bdd6a679ce1297373a25eb1a97d9ded957eada0be68f3bf47eb2f3531f15b0b"
+    },
+    "source_BTN03_sha256": "09636e414cfef41c04b4b4c58e88867f5005433fa2b7c6ad68c4b6d7f9e8d35b"
+  },
+  "checks": {
+    "derived_files_reproduced_byte_identical": 22,
+    "original_BTN03_unchanged": true,
+    "zip_integrity": "PASS",
+    "browser": "NOT_TESTED"
+  },
+  "notes": [
+    "BTN03: master IA approuvé, six états au format 192 × 192 (focus indépendant).",
+    "ICO01: huit pictogrammes SVG originaux et leurs exports PNG 96 × 96.",
+    "HDR01: bandeau source, runtime et écusson isolé inclus car les PNG sont absents au dernier contrôle.",
+    "Aucun changement runtime BTN03/ICO01 ; aucun ajout des PNG au dépôt avant transfert manuel."
+  ]
+}
