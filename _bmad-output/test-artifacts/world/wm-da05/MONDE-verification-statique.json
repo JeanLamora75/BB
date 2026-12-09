@@ -1,0 +1,94 @@
+{
+  "source_commit": "561a5d4668ac96880fa72440cb885097050aa660",
+  "scope": "Contrôles statiques du code exact relu depuis GitHub, non exécution de la suite Node ou du navigateur.",
+  "checks": [
+    {
+      "name": "ratio",
+      "pass": true
+    },
+    {
+      "name": "CSS ratio",
+      "pass": true
+    },
+    {
+      "name": "mobile",
+      "pass": true
+    },
+    {
+      "name": "CSS linked",
+      "pass": true
+    },
+    {
+      "name": "progress",
+      "pass": true
+    },
+    {
+      "name": "view",
+      "pass": true
+    },
+    {
+      "name": "mode",
+      "pass": true
+    },
+    {
+      "name": "scenario count",
+      "pass": true
+    },
+    {
+      "name": "focus key",
+      "pass": true
+    },
+    {
+      "name": "list navigation",
+      "pass": true
+    },
+    {
+      "name": "map navigation",
+      "pass": true
+    },
+    {
+      "name": "resize",
+      "pass": true
+    },
+    {
+      "name": "recovery",
+      "pass": true
+    },
+    {
+      "name": "status",
+      "pass": true
+    },
+    {
+      "name": "no map internal selectors",
+      "pass": true
+    },
+    {
+      "name": "sticky recovery",
+      "pass": true
+    },
+    {
+      "name": "bootstrap recovery",
+      "pass": true
+    },
+    {
+      "name": "height budget",
+      "pass": true
+    }
+  ],
+  "changed_files": [
+    "_bmad-output/test-artifacts/world/wm-da05/MONDE-composition.md",
+    "_bmad-output/test-artifacts/world/wm-da05/MONDE-robustesse.md",
+    "lab/world/app.mjs",
+    "lab/world/index.html",
+    "lab/world/wm-da05-world.css",
+    "tests/world-wm-da04-ui.test.mjs",
+    "tests/world-wm-da05-world.test.mjs"
+  ],
+  "main_unchanged": true,
+  "limitations": [
+    "Pas de capture du nouvel écran réelle",
+    "Pas d’exécution du parcours de navigation",
+    "Pas de test responsive dans un navigateur",
+    "Pas de validation artistique du nouveau monogramme ni des proportions"
+  ]
+}
