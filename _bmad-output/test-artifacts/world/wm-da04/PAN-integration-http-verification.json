@@ -1,0 +1,158 @@
+{
+  "scope": "Contrôle local HTTP ciblé, pas une recette navigateur",
+  "source_commit": "678ec9731cb04090cef9deabad158477ecef1392",
+  "server": {
+    "path": "scripts/world/runtime/serve-pc.mjs",
+    "git_blob_sha1": "805ced2ceb1b1bc22f9b76533fa6d9799aaa861d",
+    "node_syntax_check": "PASS"
+  },
+  "assets": [
+    {
+      "path": "assets/world/ornaments/BTN01-bouton-action-principal-desactive.png",
+      "git_blob_sha1": "5f65d19dee91a4bddfc763493fbc64a66604ac7d",
+      "http": 200,
+      "content_type": "image/png",
+      "body_identical_to_local": true,
+      "local_git_blob_matches_source_commit": true
+    },
+    {
+      "path": "assets/world/ornaments/BTN01-bouton-action-principal-focus-overlay.png",
+      "git_blob_sha1": "075b4b16ffe3647403c57256c2eef4d2efb537c7",
+      "http": 200,
+      "content_type": "image/png",
+      "body_identical_to_local": true,
+      "local_git_blob_matches_source_commit": true
+    },
+    {
+      "path": "assets/world/ornaments/BTN01-bouton-action-principal-presse.png",
+      "git_blob_sha1": "d5770ae36e063364d6f73fac05cb68a229ecb673",
+      "http": 200,
+      "content_type": "image/png",
+      "body_identical_to_local": true,
+      "local_git_blob_matches_source_commit": true
+    },
+    {
+      "path": "assets/world/ornaments/BTN01-bouton-action-principal-selectionne.png",
+      "git_blob_sha1": "322f98bb28c0c2113561ecc76dd4ddca777a1d69",
+      "http": 200,
+      "content_type": "image/png",
+      "body_identical_to_local": true,
+      "local_git_blob_matches_source_commit": true
+    },
+    {
+      "path": "assets/world/ornaments/BTN01-bouton-action-principal-survole.png",
+      "git_blob_sha1": "0be34bc59516f09ee1b214df90b28950c1e83403",
+      "http": 200,
+      "content_type": "image/png",
+      "body_identical_to_local": true,
+      "local_git_blob_matches_source_commit": true
+    },
+    {
+      "path": "assets/world/ornaments/BTN01-bouton-action-principal.png",
+      "git_blob_sha1": "9a28d235e7e1a33c201470ede71962cdaabf7d66",
+      "http": 200,
+      "content_type": "image/png",
+      "body_identical_to_local": true,
+      "local_git_blob_matches_source_commit": true
+    },
+    {
+      "path": "assets/world/ornaments/BTN02-bouton-action-secondaire-desactive.png",
+      "git_blob_sha1": "4d23411be7e2703b35835014ae540dfaaba7eb6b",
+      "http": 200,
+      "content_type": "image/png",
+      "body_identical_to_local": true,
+      "local_git_blob_matches_source_commit": true
+    },
+    {
+      "path": "assets/world/ornaments/BTN02-bouton-action-secondaire-focus-overlay.png",
+      "git_blob_sha1": "075b4b16ffe3647403c57256c2eef4d2efb537c7",
+      "http": 200,
+      "content_type": "image/png",
+      "body_identical_to_local": true,
+      "local_git_blob_matches_source_commit": true
+    },
+    {
+      "path": "assets/world/ornaments/BTN02-bouton-action-secondaire-presse.png",
+      "git_blob_sha1": "f76813a4cd5d5bde1e657d6f0f975458ba2fac58",
+      "http": 200,
+      "content_type": "image/png",
+      "body_identical_to_local": true,
+      "local_git_blob_matches_source_commit": true
+    },
+    {
+      "path": "assets/world/ornaments/BTN02-bouton-action-secondaire-selectionne.png",
+      "git_blob_sha1": "de6ccedb1c843a411b23c0330c9022bdb8016d14",
+      "http": 200,
+      "content_type": "image/png",
+      "body_identical_to_local": true,
+      "local_git_blob_matches_source_commit": true
+    },
+    {
+      "path": "assets/world/ornaments/BTN02-bouton-action-secondaire-survole.png",
+      "git_blob_sha1": "e674f07a9074a5bea2e7ca3c20d6d5a7e285bd2a",
+      "http": 200,
+      "content_type": "image/png",
+      "body_identical_to_local": true,
+      "local_git_blob_matches_source_commit": true
+    },
+    {
+      "path": "assets/world/ornaments/BTN02-bouton-action-secondaire.png",
+      "git_blob_sha1": "5046914c93dcc3809567a0d4ccfa48a2de6529d2",
+      "http": 200,
+      "content_type": "image/png",
+      "body_identical_to_local": true,
+      "local_git_blob_matches_source_commit": true
+    },
+    {
+      "path": "assets/world/ornaments/PAN01-panneau-destination.png",
+      "git_blob_sha1": "384e331b1d583faf50d09fc161d3909987bf84b5",
+      "http": 200,
+      "content_type": "image/png",
+      "body_identical_to_local": true,
+      "local_git_blob_matches_source_commit": true
+    },
+    {
+      "path": "assets/world/ornaments/PAN02-panneau-contextuel.png",
+      "git_blob_sha1": "de42bb853540e5e315eca4afd14ab5c48621e6ca",
+      "http": 200,
+      "content_type": "image/png",
+      "body_identical_to_local": true,
+      "local_git_blob_matches_source_commit": true
+    },
+    {
+      "path": "assets/world/ornaments/PAN03-bandeau-titre.png",
+      "git_blob_sha1": "14e0242d50b16d37401c1e092a206f983817b7ed",
+      "http": 200,
+      "content_type": "image/png",
+      "body_identical_to_local": true,
+      "local_git_blob_matches_source_commit": true
+    },
+    {
+      "path": "assets/world/ornaments/PAN04-plaquette-identification.png",
+      "git_blob_sha1": "ecdae9525fd01b8f4f898b123178d2d877a81794",
+      "http": 200,
+      "content_type": "image/png",
+      "body_identical_to_local": true,
+      "local_git_blob_matches_source_commit": true
+    }
+  ],
+  "rejected": [
+    {
+      "path": "assets/world/ornaments/B05-O01.png",
+      "http": 404
+    },
+    {
+      "path": "assets/world/textures/MAT06-tissu-eprouve.png",
+      "http": 404
+    },
+    {
+      "path": "assets/world/ornaments/PAN05-inconnu.png",
+      "http": 404
+    }
+  ],
+  "limits": [
+    "Exécution locale sur copie du serveur identique au blob Git ; seize PNG locaux identiques aux blobs du commit.",
+    "Les deux chemins d'ornements non servis ne sont pas présents dans le jeu de fichiers local testé ; leur 404 seul ne démontre pas la restriction.",
+    "Suite Node complète et parcours navigateur non exécutés ; pas de certification ergonomique ni artistique de l'intégration."
+  ]
+}
