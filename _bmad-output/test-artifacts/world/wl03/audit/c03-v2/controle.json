@@ -1,0 +1,1144 @@
+{
+  "source_commit": "4fdc0dea347963b810c256acf9357074cbc74398",
+  "source_blob": "bfbb99474943bd144cf90d0a69814dfd9a62683f",
+  "geometry_sha256": "c1e9be699de315c19f0d02b9a6ff031cd0856443cfb30fb2f92201d5e5441f13",
+  "destinations_sha256": "500e0c49ac57e458eb8678380d56551f3603ffc34230d9af3fcfeeab74a903cc",
+  "assets_checked": 32,
+  "preferred_revisions_checked": 6,
+  "regions": [
+    {
+      "region": "R08",
+      "name": "Sud-Est",
+      "surfaces": 31,
+      "vertices": 877,
+      "fingerprint": 4101061561,
+      "territories": [
+        "FL",
+        "GA",
+        "IND-04",
+        "NC",
+        "SC"
+      ],
+      "destinations": [
+        {
+          "name": "Miami",
+          "territory": "FL",
+          "x": "1100",
+          "y": "750",
+          "category": "M"
+        },
+        {
+          "name": "Tampa",
+          "territory": "FL",
+          "x": "1055.5",
+          "y": "690.5",
+          "category": "V"
+        },
+        {
+          "name": "Orlando",
+          "territory": "FL",
+          "x": "1090",
+          "y": "672",
+          "category": "V"
+        },
+        {
+          "name": "Cedar Key",
+          "territory": "FL",
+          "x": "1038",
+          "y": "685",
+          "category": "P"
+        },
+        {
+          "name": "Fort Jefferson",
+          "territory": "FL",
+          "x": "1024",
+          "y": "778",
+          "category": "L"
+        },
+        {
+          "name": "Ocracoke",
+          "territory": "IND-04",
+          "x": "1203",
+          "y": "505",
+          "category": "P"
+        },
+        {
+          "name": "Cape Hatteras Lighthouse",
+          "territory": "IND-04",
+          "x": "1212.5",
+          "y": "487.5",
+          "category": "L"
+        }
+      ],
+      "assets_used": [
+        "B01-O02",
+        "B01-P02",
+        "B02-M03",
+        "B02-M07",
+        "B03-F01",
+        "B03-F03",
+        "B03-F04",
+        "B03-F05",
+        "B03-F06",
+        "B04-L01",
+        "B04-M01",
+        "B04-P01",
+        "B04-V01",
+        "B05-O01",
+        "B05-O02"
+      ],
+      "labels": [
+        {
+          "text": "Cape Hatteras Lighthouse",
+          "box": [
+            908.7734375,
+            227.0,
+            1289.2265625,
+            264.0
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": true
+        },
+        {
+          "text": "Ocracoke",
+          "box": [
+            998.25,
+            393.0,
+            1143.75,
+            430.0
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": true
+        },
+        {
+          "text": "Orlando",
+          "box": [
+            668.5078125,
+            894.0,
+            795.4921875,
+            931.0
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": true
+        },
+        {
+          "text": "Cedar Key",
+          "box": [
+            497.5078125,
+            943.0,
+            654.4921875,
+            980.0
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": true
+        },
+        {
+          "text": "Tampa",
+          "box": [
+            574.71875,
+            815.0,
+            681.28125,
+            852.0
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": true
+        },
+        {
+          "text": "Miami",
+          "box": [
+            710.3359375,
+            1128.0,
+            813.6640625,
+            1165.0
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": true
+        },
+        {
+          "text": "Fort Jefferson",
+          "box": [
+            430.6328125,
+            1212.0,
+            637.3671875,
+            1249.0
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": true
+        },
+        {
+          "text": "IND-04",
+          "box": [
+            1110.9263555715831,
+            329.663786763095,
+            1214.5669805715831,
+            363.663786763095
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": false
+        },
+        {
+          "text": "CAROLINE DU SUD",
+          "box": [
+            618.8984375,
+            474.23909236273084,
+            875.3046875,
+            508.23909236273084
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": false
+        },
+        {
+          "text": "GÉORGIE",
+          "box": [
+            363.15625,
+            531.0,
+            496.0,
+            565.0
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": true
+        },
+        {
+          "text": "CAROLINE DU NORD",
+          "box": [
+            545.5546875,
+            170.0,
+            824.4453125,
+            204.0
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": false
+        },
+        {
+          "text": "FLORIDE",
+          "box": [
+            805.0,
+            886.0,
+            933.6875,
+            920.0
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": true
+        }
+      ],
+      "placements": [
+        {
+          "asset": "B03-F05",
+          "territory": "FL",
+          "x": 987.4991299019173,
+          "y": 617.8449740213406,
+          "width": 52.07314763061423,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B03-F03",
+          "territory": "FL",
+          "x": 1083.1181007602595,
+          "y": 714.0314379975295,
+          "width": 24.666227825027793,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B03-F01",
+          "territory": "FL",
+          "x": 1065.6449550452237,
+          "y": 632.924137700568,
+          "width": 24.666227825027793,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B03-F05",
+          "territory": "FL",
+          "x": 933.5355933719907,
+          "y": 620.5501855220225,
+          "width": 24.666227825027793,
+          "coverage": 0.9996805658167442
+        },
+        {
+          "asset": "B03-F01",
+          "territory": "FL",
+          "x": 1110.4290233241559,
+          "y": 707.0646283409059,
+          "width": 19.18484386391051,
+          "coverage": 0.9935100924613239
+        },
+        {
+          "asset": "B03-F05",
+          "territory": "FL",
+          "x": 1033.0793712153618,
+          "y": 641.9394749937456,
+          "width": 19.18484386391051,
+          "coverage": 0.9999977443460357
+        },
+        {
+          "asset": "B03-F06",
+          "territory": "GA",
+          "x": 1032.6945920871174,
+          "y": 557.9051826709892,
+          "width": 30.495222588574592,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B03-F05",
+          "territory": "GA",
+          "x": 1002.0201036164043,
+          "y": 533.7768711296516,
+          "width": 30.495222588574592,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B02-M07",
+          "territory": "GA",
+          "x": 1001.5794261887718,
+          "y": 581.2650015624945,
+          "width": 34.50775187654493,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B03-F03",
+          "territory": "GA",
+          "x": 1051.3008961432256,
+          "y": 585.5279210287956,
+          "width": 30.495222588574592,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B02-M03",
+          "territory": "NC",
+          "x": 1051.5298564273007,
+          "y": 483.3191036890054,
+          "width": 35.664544436424535,
+          "coverage": 0.9969913440957512
+        },
+        {
+          "asset": "B03-F05",
+          "territory": "NC",
+          "x": 1094.8922917216166,
+          "y": 465.39242198540177,
+          "width": 31.517504385677494,
+          "coverage": 0.999997175422105
+        },
+        {
+          "asset": "B03-F04",
+          "territory": "NC",
+          "x": 1165.40217958764,
+          "y": 489.71805877320094,
+          "width": 31.517504385677494,
+          "coverage": 0.9899893387826066
+        },
+        {
+          "asset": "B02-M07",
+          "territory": "NC",
+          "x": 1114.749288374954,
+          "y": 492.4717163884047,
+          "width": 35.664544436424535,
+          "coverage": 0.9959885434356421
+        },
+        {
+          "asset": "B03-F05",
+          "territory": "SC",
+          "x": 1008.8974420481288,
+          "y": 513.3709211334117,
+          "width": 26.197617289129372,
+          "coverage": 0.9987470371650716
+        },
+        {
+          "asset": "B03-F03",
+          "territory": "SC",
+          "x": 1044.5967223005412,
+          "y": 517.1685056323518,
+          "width": 26.197617289129372,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B02-M07",
+          "territory": "SC",
+          "x": 1086.6479562795637,
+          "y": 525.5556120963417,
+          "width": 29.644672195593763,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B03-F05",
+          "territory": "SC",
+          "x": 1088.7831212395658,
+          "y": 509.23917077521,
+          "width": 26.197617289129372,
+          "coverage": 1.0
+        }
+      ],
+      "grouped_destinations": [],
+      "dimensions": [
+        1320,
+        1640
+      ],
+      "sha256": "ee693e850d372004bce9668f1d2a0b3358be3b34b5398734593e618e79dd8646"
+    },
+    {
+      "region": "R09",
+      "name": "Atlantique central",
+      "surfaces": 16,
+      "vertices": 590,
+      "fingerprint": 780661912,
+      "territories": [
+        "DE",
+        "IND-03",
+        "MD",
+        "NJ",
+        "PA",
+        "VA",
+        "WV"
+      ],
+      "destinations": [],
+      "assets_used": [
+        "B01-O02",
+        "B01-P02",
+        "B02-M03",
+        "B02-M07",
+        "B03-F03",
+        "B03-F04",
+        "B03-F05",
+        "B05-O01",
+        "B05-O02"
+      ],
+      "labels": [
+        {
+          "text": "IND-03",
+          "box": [
+            1057.08984375,
+            521.7609076372692,
+            1160.73046875,
+            555.7609076372692
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": true
+        },
+        {
+          "text": "NEW JERSEY",
+          "box": [
+            767.73828125,
+            339.76090763726916,
+            944.78515625,
+            373.76090763726916
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": false
+        },
+        {
+          "text": "MARYLAND",
+          "box": [
+            457.7734375,
+            452.0,
+            618.2265625,
+            486.0
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": true
+        },
+        {
+          "text": "DELAWARE",
+          "box": [
+            838.65625,
+            615.0,
+            995.34375,
+            649.0
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": true
+        },
+        {
+          "text": "VIRGINIE-OCC.",
+          "box": [
+            136.83203125000006,
+            432.0865704891008,
+            343.72265625000006,
+            466.0865704891008
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": false
+        },
+        {
+          "text": "VIRGINIE",
+          "box": [
+            506.0,
+            697.0,
+            641.890625,
+            731.0
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": true
+        },
+        {
+          "text": "PENNSYLVANIE",
+          "box": [
+            432.2109375,
+            228.0,
+            643.7890625,
+            262.0
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": false
+        }
+      ],
+      "placements": [
+        {
+          "asset": "B03-F03",
+          "territory": "DE",
+          "x": 1181.7099445613542,
+          "y": 363.04376948049884,
+          "width": 24.119640414713423,
+          "coverage": 0.9953266703282295
+        },
+        {
+          "asset": "B03-F05",
+          "territory": "DE",
+          "x": 1239.2361525919077,
+          "y": 421.53700225026364,
+          "width": 24.119640414713423,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B03-F03",
+          "territory": "IND-03",
+          "x": 1328.4561447599608,
+          "y": 302.63548422248846,
+          "width": 22,
+          "coverage": 0.9866468129485191
+        },
+        {
+          "asset": "B03-F05",
+          "territory": "IND-03",
+          "x": 1293.0837932728653,
+          "y": 389.3887326375294,
+          "width": 16,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B03-F03",
+          "territory": "MD",
+          "x": 1107.1762096383627,
+          "y": 393.9076631657817,
+          "width": 22.193051520978365,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B03-F05",
+          "territory": "MD",
+          "x": 1109.9856080625577,
+          "y": 367.6803956930536,
+          "width": 22.193051520978365,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B03-F03",
+          "territory": "NJ",
+          "x": 1198.6568110856567,
+          "y": 296.3720724411749,
+          "width": 22,
+          "coverage": 0.9967318088907722
+        },
+        {
+          "asset": "B03-F05",
+          "territory": "NJ",
+          "x": 1203.6267067375857,
+          "y": 337.1881085430488,
+          "width": 22,
+          "coverage": 0.9913976418030516
+        },
+        {
+          "asset": "B02-M03",
+          "territory": "PA",
+          "x": 1116.722807579981,
+          "y": 295.38722105266896,
+          "width": 40.83079276163037,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B03-F05",
+          "territory": "PA",
+          "x": 1083.789620836345,
+          "y": 320.2957146920534,
+          "width": 36.08302616144079,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B03-F04",
+          "territory": "PA",
+          "x": 1164.222029904042,
+          "y": 306.12905824790204,
+          "width": 36.08302616144079,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B02-M07",
+          "territory": "PA",
+          "x": 1071.1235235282938,
+          "y": 293.6990681136819,
+          "width": 40.83079276163037,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B02-M03",
+          "territory": "PA",
+          "x": 1122.5872736969034,
+          "y": 319.79430122798857,
+          "width": 29.43615292117538,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B02-M03",
+          "territory": "VA",
+          "x": 1085.9493345362193,
+          "y": 430.27433047868124,
+          "width": 31.8050343779047,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B03-F05",
+          "territory": "VA",
+          "x": 1048.3050563371025,
+          "y": 431.3352853428172,
+          "width": 28.106774566520436,
+          "coverage": 0.9972901215295384
+        },
+        {
+          "asset": "B03-F04",
+          "territory": "VA",
+          "x": 1129.3304335281507,
+          "y": 415.7997230100209,
+          "width": 20.710254943751902,
+          "coverage": 0.9993856903238213
+        },
+        {
+          "asset": "B02-M07",
+          "territory": "VA",
+          "x": 1113.0540897946553,
+          "y": 451.69572701790605,
+          "width": 31.8050343779047,
+          "coverage": 0.9984561148163672
+        },
+        {
+          "asset": "B02-M03",
+          "territory": "VA",
+          "x": 1031.151197507189,
+          "y": 449.45429844009055,
+          "width": 22.92921083058246,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B02-M03",
+          "territory": "WV",
+          "x": 1048.7127574001881,
+          "y": 378.5615065745436,
+          "width": 30.157125925744317,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B03-F05",
+          "territory": "WV",
+          "x": 1047.0950505999194,
+          "y": 401.87341417469173,
+          "width": 26.650483376239166,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B03-F04",
+          "territory": "WV",
+          "x": 1072.9976049705201,
+          "y": 354.8535859250319,
+          "width": 26.650483376239166,
+          "coverage": 0.9987564701438374
+        },
+        {
+          "asset": "B02-M07",
+          "territory": "WV",
+          "x": 1081.2866139305145,
+          "y": 373.40782248222376,
+          "width": 21.74118380693195,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B02-M03",
+          "territory": "WV",
+          "x": 1046.6243106977092,
+          "y": 361.3767815013684,
+          "width": 15.429227217822675,
+          "coverage": 1.0
+        }
+      ],
+      "grouped_destinations": [],
+      "dimensions": [
+        1417,
+        1250
+      ],
+      "sha256": "a1314c17833055ecf9cf6d697253536101e44d368427bc2b133f7f5ba12dc0d5"
+    },
+    {
+      "region": "R10",
+      "name": "Nord-Est",
+      "surfaces": 26,
+      "vertices": 685,
+      "fingerprint": 4278483138,
+      "territories": [
+        "CT",
+        "MA",
+        "ME",
+        "NH",
+        "NY",
+        "RI",
+        "VT"
+      ],
+      "destinations": [
+        {
+          "name": "New York",
+          "territory": "NY",
+          "x": "1200",
+          "y": "280",
+          "category": "M"
+        },
+        {
+          "name": "Buffalo",
+          "territory": "NY",
+          "x": "1035",
+          "y": "248.5",
+          "category": "V"
+        },
+        {
+          "name": "Albany",
+          "territory": "NY",
+          "x": "1195",
+          "y": "235",
+          "category": "V"
+        },
+        {
+          "name": "Lake Placid",
+          "territory": "NY",
+          "x": "1205",
+          "y": "210",
+          "category": "P"
+        },
+        {
+          "name": "Cooperstown",
+          "territory": "NY",
+          "x": "1150",
+          "y": "260",
+          "category": "P"
+        },
+        {
+          "name": "Jamestown",
+          "territory": "RI",
+          "x": "1258",
+          "y": "272",
+          "category": "P"
+        },
+        {
+          "name": "Fort Adams",
+          "territory": "RI",
+          "x": "1258.5",
+          "y": "276",
+          "category": "L"
+        }
+      ],
+      "assets_used": [
+        "B01-O02",
+        "B01-P02",
+        "B02-M03",
+        "B02-M07",
+        "B03-F03",
+        "B03-F04",
+        "B03-F05",
+        "B03-F06",
+        "B04-M01",
+        "B04-P01",
+        "B04-V01",
+        "B05-O01",
+        "B05-O03"
+      ],
+      "labels": [
+        {
+          "text": "Lake Placid",
+          "box": [
+            688.7890625,
+            550.0,
+            865.2109375,
+            587.0
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": true
+        },
+        {
+          "text": "Albany",
+          "box": [
+            692.359375,
+            738.0,
+            801.640625,
+            775.0
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": true
+        },
+        {
+          "text": "Buffalo",
+          "box": [
+            208.90625,
+            778.0,
+            325.09375,
+            815.0
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": true
+        },
+        {
+          "text": "Cooperstown",
+          "box": [
+            514.109375,
+            813.0,
+            709.890625,
+            850.0
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": true
+        },
+        {
+          "text": "Jamestown",
+          "box": [
+            852.8125,
+            859.0,
+            1019.1875,
+            896.0
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": true
+        },
+        {
+          "text": "Fort Adams",
+          "box": [
+            1048.0,
+            824.5,
+            1222.09375,
+            861.5
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": true
+        },
+        {
+          "text": "New York",
+          "box": [
+            689.0859375,
+            873.0,
+            834.9140625,
+            910.0
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": true
+        },
+        {
+          "text": "RHODE ISLAND",
+          "box": [
+            919.58984375,
+            901.2724133595217,
+            1133.23046875,
+            935.2724133595217
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": false
+        },
+        {
+          "text": "VERMONT",
+          "box": [
+            1015.0,
+            649.0,
+            1161.125,
+            683.0
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": false
+        },
+        {
+          "text": "CONNECTICUT",
+          "box": [
+            766.53125,
+            1038.0,
+            971.46875,
+            1072.0
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": false
+        },
+        {
+          "text": "MASSACHUSETTS",
+          "box": [
+            1018.0,
+            741.0,
+            1259.78125,
+            775.0
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": false
+        },
+        {
+          "text": "NEW HAMPSHIRE",
+          "box": [
+            638.0,
+            315.0,
+            882.0,
+            349.0
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": false
+        },
+        {
+          "text": "MAINE",
+          "box": [
+            1094.0,
+            463.0,
+            1196.59375,
+            497.0
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": true
+        },
+        {
+          "text": "NEW YORK",
+          "box": [
+            439.2908689020562,
+            633.7412064023545,
+            594.8064939020562,
+            667.7412064023545
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": false
+        }
+      ],
+      "placements": [
+        {
+          "asset": "B03-F03",
+          "territory": "CT",
+          "x": 1232.3387428776323,
+          "y": 316.9762779454892,
+          "width": 16,
+          "coverage": 0.9999916391105685
+        },
+        {
+          "asset": "B03-F05",
+          "territory": "CT",
+          "x": 1229.0312598615153,
+          "y": 272.3504135160862,
+          "width": 16,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B03-F03",
+          "territory": "MA",
+          "x": 1260.1423471985397,
+          "y": 244.12601578803606,
+          "width": 22,
+          "coverage": 0.9912648276825605
+        },
+        {
+          "asset": "B03-F05",
+          "territory": "MA",
+          "x": 1232.5003013608457,
+          "y": 249.17899903439138,
+          "width": 22,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B03-F04",
+          "territory": "ME",
+          "x": 1295.547457943615,
+          "y": 110.85014705849161,
+          "width": 31.774908339757644,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B02-M03",
+          "territory": "ME",
+          "x": 1288.438073302453,
+          "y": 141.07362208577896,
+          "width": 35.955817331831014,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B03-F06",
+          "territory": "ME",
+          "x": 1282.6671981861593,
+          "y": 165.1291031421757,
+          "width": 31.774908339757644,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B02-M07",
+          "territory": "ME",
+          "x": 1293.8146018843647,
+          "y": 182.9895747956562,
+          "width": 25.921635750854918,
+          "coverage": 0.9918076231826498
+        },
+        {
+          "asset": "B03-F05",
+          "territory": "ME",
+          "x": 1260.0010639657169,
+          "y": 80.94002276405485,
+          "width": 23.413090355610898,
+          "coverage": 0.9999542091288297
+        },
+        {
+          "asset": "B03-F04",
+          "territory": "NH",
+          "x": 1252.8775725554308,
+          "y": 200.97663557468442,
+          "width": 22,
+          "coverage": 0.999987193565515
+        },
+        {
+          "asset": "B02-M03",
+          "territory": "NH",
+          "x": 1192.5271637637393,
+          "y": 121.34430967418098,
+          "width": 24,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B03-F06",
+          "territory": "NH",
+          "x": 1260.9355390547184,
+          "y": 221.35363175560178,
+          "width": 16,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B02-M07",
+          "territory": "NH",
+          "x": 1250.1873907146019,
+          "y": 152.37242600220634,
+          "width": 17,
+          "coverage": 0.9888055884373128
+        },
+        {
+          "asset": "B03-F05",
+          "territory": "NH",
+          "x": 1251.0678951828024,
+          "y": 172.64514974338795,
+          "width": 16,
+          "coverage": 0.9906681887362062
+        },
+        {
+          "asset": "B03-F04",
+          "territory": "NY",
+          "x": 1073.955126903249,
+          "y": 258.6338864678879,
+          "width": 28.448301108315775,
+          "coverage": 0.9997948553981381
+        },
+        {
+          "asset": "B02-M03",
+          "territory": "NY",
+          "x": 1107.7130616896466,
+          "y": 231.37261397436032,
+          "width": 31.496333369921032,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B03-F06",
+          "territory": "NY",
+          "x": 1139.1560251938154,
+          "y": 224.33324958231032,
+          "width": 14.224150554157887,
+          "coverage": 0.9925825477522336
+        },
+        {
+          "asset": "B02-M07",
+          "territory": "NY",
+          "x": 1046.832459220152,
+          "y": 223.99422960293708,
+          "width": 22.35223658510525,
+          "coverage": 0.9999869244012466
+        },
+        {
+          "asset": "B03-F05",
+          "territory": "NY",
+          "x": 1108.919808848098,
+          "y": 250.04124816785327,
+          "width": 14.224150554157887,
+          "coverage": 0.9999133043896427
+        },
+        {
+          "asset": "B03-F04",
+          "territory": "VT",
+          "x": 1230.228150850589,
+          "y": 232.20389577257515,
+          "width": 16,
+          "coverage": 0.9995455418481657
+        },
+        {
+          "asset": "B02-M03",
+          "territory": "VT",
+          "x": 1231.774357480844,
+          "y": 210.70687178977892,
+          "width": 12,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B03-F06",
+          "territory": "VT",
+          "x": 1231.4023099000838,
+          "y": 200.14830422165775,
+          "width": 11,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B02-M07",
+          "territory": "VT",
+          "x": 1230.7044077556277,
+          "y": 220.40409259652853,
+          "width": 10,
+          "coverage": 1.0
+        }
+      ],
+      "grouped_destinations": [
+        "Jamestown",
+        "Fort Adams"
+      ],
+      "dimensions": [
+        1434,
+        1421
+      ],
+      "sha256": "02983eb65c37b8609f00d25ca5b376fcf2a6582ec7fdac8c48e3839537f6cebb"
+    }
+  ],
+  "certification": "exploratory"
+}

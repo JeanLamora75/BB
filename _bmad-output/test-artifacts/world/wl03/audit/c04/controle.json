@@ -1,0 +1,344 @@
+{
+  "source_commit": "4fdc0dea347963b810c256acf9357074cbc74398",
+  "source_blob": "bfbb99474943bd144cf90d0a69814dfd9a62683f",
+  "geometry_sha256": "c1e9be699de315c19f0d02b9a6ff031cd0856443cfb30fb2f92201d5e5441f13",
+  "destinations_sha256": "500e0c49ac57e458eb8678380d56551f3603ffc34230d9af3fcfeeab74a903cc",
+  "assets_checked": 32,
+  "preferred_revisions_checked": 6,
+  "regions": [
+    {
+      "region": "R11",
+      "name": "Alaska",
+      "surfaces": 35,
+      "vertices": 787,
+      "fingerprint": 2847444602,
+      "territories": [
+        "AK"
+      ],
+      "destinations": [
+        {
+          "name": "Anchorage",
+          "territory": "AK",
+          "x": "300",
+          "y": "850",
+          "category": "M"
+        },
+        {
+          "name": "Fairbanks",
+          "territory": "AK",
+          "x": "290",
+          "y": "785",
+          "category": "V"
+        },
+        {
+          "name": "Nome",
+          "territory": "AK",
+          "x": "175",
+          "y": "805",
+          "category": "P"
+        }
+      ],
+      "assets_used": [
+        "B01-O02",
+        "B01-P02",
+        "B02-M04",
+        "B02-M05",
+        "B02-M07",
+        "B02-M08",
+        "B03-F02",
+        "B03-F04",
+        "B03-F06",
+        "B04-M01",
+        "B04-P01",
+        "B04-V01",
+        "B05-O01",
+        "B05-O02"
+      ],
+      "labels": [
+        {
+          "text": "Fairbanks",
+          "box": [
+            787.734375,
+            417.0,
+            940.265625,
+            454.0
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": true
+        },
+        {
+          "text": "Nome",
+          "box": [
+            471.0546875,
+            477.0,
+            566.9453125,
+            514.0
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": true
+        },
+        {
+          "text": "Anchorage",
+          "box": [
+            907.90234375,
+            686.7842643863004,
+            1072.29296875,
+            723.7842643863004
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": true
+        },
+        {
+          "text": "ALASKA",
+          "box": [
+            826.3046875,
+            643.9134295108992,
+            941.0859375,
+            677.9134295108992
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": false
+        }
+      ],
+      "placements": [
+        {
+          "asset": "B02-M05",
+          "territory": "AK",
+          "x": 236.34978806164304,
+          "y": 868.7934155656179,
+          "width": 77.41910875229706,
+          "coverage": 0.9999994232525017
+        },
+        {
+          "asset": "B03-F04",
+          "territory": "AK",
+          "x": 230.12661912919936,
+          "y": 753.0970087598266,
+          "width": 50.412442908472514,
+          "coverage": 0.9975784047847612
+        },
+        {
+          "asset": "B02-M04",
+          "territory": "AK",
+          "x": 306.44822128224024,
+          "y": 753.5075635807625,
+          "width": 55.81377607723742,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B03-F06",
+          "territory": "AK",
+          "x": 245.75965897449262,
+          "y": 818.9981392275149,
+          "width": 50.412442908472514,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B02-M05",
+          "territory": "AK",
+          "x": 340.36679047593304,
+          "y": 851.0617097398268,
+          "width": 27.00666584382456,
+          "coverage": 0.993236073529763
+        },
+        {
+          "asset": "B02-M07",
+          "territory": "AK",
+          "x": 327.7835605985779,
+          "y": 811.5004430842041,
+          "width": 27.00666584382456,
+          "coverage": 0.9999953741792147
+        },
+        {
+          "asset": "B03-F04",
+          "territory": "AK",
+          "x": 230.51903327981407,
+          "y": 789.2525422776116,
+          "width": 32.40799901258947,
+          "coverage": 0.9997910830247867
+        },
+        {
+          "asset": "B02-M08",
+          "territory": "AK",
+          "x": 240.30479086263315,
+          "y": 912.3606808991252,
+          "width": 27.00666584382456,
+          "coverage": 0.999970919046282
+        },
+        {
+          "asset": "B02-M04",
+          "territory": "AK",
+          "x": 346.49476818010936,
+          "y": 869.1479257200654,
+          "width": 27.00666584382456,
+          "coverage": 0.9998488575551838
+        },
+        {
+          "asset": "B02-M05",
+          "territory": "AK",
+          "x": 178.99894668106717,
+          "y": 848.4308633872131,
+          "width": 27.00666584382456,
+          "coverage": 1.0
+        }
+      ],
+      "grouped_destinations": [],
+      "dimensions": [
+        1722,
+        1391
+      ],
+      "sha256": "a6b3eb73210d6668414aad423284a5dfc7e2801a4b05d1dfc7ca40f23bbe2973"
+    },
+    {
+      "region": "R12",
+      "name": "Hawaï",
+      "surfaces": 10,
+      "vertices": 148,
+      "fingerprint": 2145815493,
+      "territories": [
+        "HI"
+      ],
+      "destinations": [
+        {
+          "name": "Honolulu",
+          "territory": "HI",
+          "x": "1168",
+          "y": "880",
+          "category": "M"
+        },
+        {
+          "name": "Hilo",
+          "territory": "HI",
+          "x": "1320",
+          "y": "955",
+          "category": "V"
+        },
+        {
+          "name": "Hāna",
+          "territory": "HI",
+          "x": "1265",
+          "y": "909",
+          "category": "P"
+        }
+      ],
+      "assets_used": [
+        "B01-O02",
+        "B01-P02",
+        "B02-M01",
+        "B02-M02",
+        "B02-M07",
+        "B03-F03",
+        "B03-F05",
+        "B03-F06",
+        "B04-M01",
+        "B04-P01",
+        "B04-V01",
+        "B05-O01",
+        "B05-O03"
+      ],
+      "labels": [
+        {
+          "text": "Honolulu",
+          "box": [
+            591.7578125,
+            426.0,
+            736.2421875,
+            463.0
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": true
+        },
+        {
+          "text": "Hāna",
+          "box": [
+            1007.8984375,
+            542.0,
+            1096.1015625,
+            579.0
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": true
+        },
+        {
+          "text": "Hilo",
+          "box": [
+            1235.3515625,
+            726.0,
+            1308.6484375,
+            763.0
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": true
+        },
+        {
+          "text": "HAWAÏ",
+          "box": [
+            1214.6484375,
+            775.2916512459885,
+            1316.0546875,
+            809.2916512459885
+          ],
+          "overlap_with_prior": 0,
+          "terrain_overlap": 0,
+          "inside_territory": true
+        }
+      ],
+      "placements": [
+        {
+          "asset": "B02-M01",
+          "territory": "HI",
+          "x": 1288.1884434164522,
+          "y": 961.9853744369905,
+          "width": 21.269479307213892,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B03-F05",
+          "territory": "HI",
+          "x": 1123.1268032778576,
+          "y": 850.1024088443436,
+          "width": 12.350020242898388,
+          "coverage": 0.9995537882888509
+        },
+        {
+          "asset": "B02-M07",
+          "territory": "HI",
+          "x": 1287.0756002466042,
+          "y": 933.8214427837861,
+          "width": 15.094469185764698,
+          "coverage": 0.9986995887663429
+        },
+        {
+          "asset": "B03-F03",
+          "territory": "HI",
+          "x": 1292.3173433407983,
+          "y": 982.3542013120675,
+          "width": 19.211142600064164,
+          "coverage": 0.9873842395853168
+        },
+        {
+          "asset": "B02-M02",
+          "territory": "HI",
+          "x": 1295.405471131961,
+          "y": 942.0357418596182,
+          "width": 10.291683535748657,
+          "coverage": 1.0
+        }
+      ],
+      "grouped_destinations": [],
+      "dimensions": [
+        1620,
+        1350
+      ],
+      "sha256": "37a8ef4763c3257ced207eff1ad8a4e32ac401fac92c5b7771315a8daacb7aae"
+    }
+  ],
+  "certification": "exploratory"
+}

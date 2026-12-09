@@ -1,0 +1,126 @@
+{
+  "resources": [
+    {
+      "id": "B01-P01",
+      "source": "a_seamless_tileable_aged_parchment_background_wa.png",
+      "original_sha256": "7adaaffd2fffefabd0de05d1016d8c1303c4b8a4ca1ca43e49807a0a626346d3",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "seams_before": [
+        16.11067771911621,
+        19.05967903137207
+      ],
+      "seams_after": [
+        0.0,
+        0.0
+      ],
+      "changed_pixels_pct": 21.35880788167318,
+      "output_sha256": "8646e9c73d6e1d40de313178eb5c17dff0133f1788de3957552eed2b42733e26",
+      "output": "B01-P01-R1.png"
+    },
+    {
+      "id": "B01-P02",
+      "source": "a_seamless_textured_parchment_background_warm_bei.png",
+      "original_sha256": "d226b555a7cf77f40020c9cec4fd12c161d6382647fdbe4cc7874fb4eb44bf6a",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "seams_before": [
+        20.833599090576172,
+        16.622276306152344
+      ],
+      "seams_after": [
+        0.0,
+        0.0
+      ],
+      "changed_pixels_pct": 21.17053181016918,
+      "output_sha256": "fb4e2bf49a27b0710efd9276369118452d03c17dd52fb0aaf22506ad01bdb877",
+      "output": "B01-P02-R1.png"
+    },
+    {
+      "id": "B01-O01",
+      "source": "a_seamless_tileable_textured_background_of_styliz.png",
+      "original_sha256": "1c9c132d941f0a16a343c18b63d802f1690581a0cc3815c8da3240d61f13b99e",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "seams_before": [
+        15.031901359558105,
+        14.5859375
+      ],
+      "seams_after": [
+        0.0,
+        0.0
+      ],
+      "changed_pixels_pct": 21.056620279947914,
+      "output_sha256": "86eafca0290d8298f0cc885cea700d50377ee635351c6ef5dee31f208eb88add",
+      "output": "B01-O01-R1.png"
+    },
+    {
+      "id": "B01-O02",
+      "source": "a_seamless_tileable_vintage_comic_style_ocean_tex.png",
+      "original_sha256": "6ea3dff4d577515a599f3c3d3ef5445a12e72c712f782959e3ac9d65c8c496cd",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "seams_before": [
+        16.645668029785156,
+        16.48112678527832
+      ],
+      "seams_after": [
+        0.0,
+        0.0
+      ],
+      "changed_pixels_pct": 21.237621747568863,
+      "output_sha256": "a85c601339987d8d3e0050553e9289a06ae819ed02a5054b9240d1651bf3fc0a",
+      "output": "B01-O02-R1.png"
+    },
+    {
+      "id": "B03-F06",
+      "source": "a_detailed_comic_style_illustration_of_a_large_den.png",
+      "original_sha256": "c0c7700535ebcf23f99f3b7fabf931c2a283a149d3aa3ee20f87654eed756d35",
+      "dimensions": [
+        1774,
+        887
+      ],
+      "alpha_zero_before": 0.06336040184603105,
+      "alpha_zero_after": 31.74165479321122,
+      "partial_before": 33.24152324252735,
+      "partial_after": 1.5632288511621584,
+      "opaque_core_unchanged": true,
+      "alpha_mass_retained_pct": 99.32666820900107,
+      "output_sha256": "9577e9ba4b33f0b72ee1b6e3d72aec54a5ac242dea688c0d2c34a1818e7a1cd0",
+      "output": "B03-F06-R1.png"
+    },
+    {
+      "id": "B03-F08",
+      "source": "a_detailed_isolated_illustration_transparent_back.png",
+      "original_sha256": "a39c5a9befef38c01d5d8aa54fa382dafebe998ae52fd629a75795acece84a81",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "alpha_zero_before": 46.745173136393234,
+      "alpha_zero_after": 59.144020080566406,
+      "partial_before": 17.76555379231771,
+      "partial_after": 5.366706848144531,
+      "opaque_core_unchanged": true,
+      "alpha_mass_retained_pct": 99.67745101980576,
+      "output_sha256": "8f458c289fa8c38432092ccd78d3e6a6c8d08491c43bef5b3293ae7ec2550f45",
+      "output": "B03-F08-R1.png"
+    }
+  ],
+  "protected_unchanged": {
+    "WL03-1b-regions.svg": "c1e9be699de315c19f0d02b9a6ff031cd0856443cfb30fb2f92201d5e5441f13",
+    "WL02-destinations-50.csv": "500e0c49ac57e458eb8678380d56551f3603ffc34230d9af3fcfeeab74a903cc",
+    "WL03-B06-V3-monde.png": "005538f5a1ffee2ecab6f07c42e3e202aa017cca24dd35ef24228d12bc69721b",
+    "WL03-B07-V3-pacifique.png": "83bd27d577301c275ed3af12e79f29ce8de8d20966f05e4c48ebd4db4c9ee9d9"
+  },
+  "originals_verified": 32,
+  "status": "candidate; visual validation required"
+}

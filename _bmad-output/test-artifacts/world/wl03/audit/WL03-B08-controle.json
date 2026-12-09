@@ -1,0 +1,504 @@
+{
+  "source_commit": "4fdc0dea347963b810c256acf9357074cbc74398",
+  "source_blob": "bfbb99474943bd144cf90d0a69814dfd9a62683f",
+  "geometry": {
+    "surfaces": 222,
+    "vertices": 8305,
+    "fingerprints": [
+      2898810283,
+      2493773268,
+      3380306503,
+      572122491,
+      2705599208,
+      3261095791,
+      2329456177,
+      4101061561,
+      780661912,
+      4278483138,
+      2847444602,
+      2145815493
+    ],
+    "svg_sha256": "c1e9be699de315c19f0d02b9a6ff031cd0856443cfb30fb2f92201d5e5441f13",
+    "destinations_sha256": "500e0c49ac57e458eb8678380d56551f3603ffc34230d9af3fcfeeab74a903cc",
+    "comparison": "previously retrieved GitHub fingerprints"
+  },
+  "resources": [
+    {
+      "id": "B01-P01",
+      "source": "a_seamless_tileable_aged_parchment_background_wa.png",
+      "sha256": "7adaaffd2fffefabd0de05d1016d8c1303c4b8a4ca1ca43e49807a0a626346d3",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "bytes": 3858696,
+      "seam_mean_rgb_abs": [
+        16.11,
+        19.06
+      ],
+      "status": "candidate; seams not certified"
+    },
+    {
+      "id": "B01-P02",
+      "source": "a_seamless_textured_parchment_background_warm_bei.png",
+      "sha256": "d226b555a7cf77f40020c9cec4fd12c161d6382647fdbe4cc7874fb4eb44bf6a",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "mode": "RGB",
+      "bytes": 3616480,
+      "seam_mean_rgb_abs": [
+        20.83,
+        16.62
+      ],
+      "status": "candidate; seams not certified"
+    },
+    {
+      "id": "B01-O01",
+      "source": "a_seamless_tileable_textured_background_of_styliz.png",
+      "sha256": "1c9c132d941f0a16a343c18b63d802f1690581a0cc3815c8da3240d61f13b99e",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "bytes": 3887618,
+      "seam_mean_rgb_abs": [
+        15.03,
+        14.59
+      ],
+      "status": "candidate; seams not certified"
+    },
+    {
+      "id": "B01-O02",
+      "source": "a_seamless_tileable_vintage_comic_style_ocean_tex.png",
+      "sha256": "6ea3dff4d577515a599f3c3d3ef5445a12e72c712f782959e3ac9d65c8c496cd",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "mode": "RGB",
+      "bytes": 4001287,
+      "seam_mean_rgb_abs": [
+        16.65,
+        16.48
+      ],
+      "status": "candidate; seams not certified"
+    },
+    {
+      "id": "B02-M01",
+      "source": "sommet_montagneux_médiéval_aux_crêtes_escarpées.png",
+      "sha256": "b1b86a6b885cfced6d5773f88f1c1c6ccb8785354d05cefa7e3f833e2bbc8ff2",
+      "dimensions": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "bytes": 2044517,
+      "alpha_zero_pct": 55.37,
+      "alpha_1_219_pct": 1.43,
+      "status": "candidate"
+    },
+    {
+      "id": "B02-M02",
+      "source": "massif_montagneux_médiéval_encré.png",
+      "sha256": "dfdd6790f59534e39aa5ac897b5aaf0ba09a707478d2159327e96614e3fbb3a9",
+      "dimensions": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "bytes": 1429059,
+      "alpha_zero_pct": 70.21,
+      "alpha_1_219_pct": 1.53,
+      "status": "candidate"
+    },
+    {
+      "id": "B02-M03",
+      "source": "massif_montagneux_aux_trois_sommets.png",
+      "sha256": "6827f1d54a90b1c8389713a2dc3fe78e3e3a7205a91e38a4a6a2c1d0a4533e3e",
+      "dimensions": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "bytes": 1799531,
+      "alpha_zero_pct": 62.61,
+      "alpha_1_219_pct": 1.21,
+      "status": "candidate"
+    },
+    {
+      "id": "B02-M04",
+      "source": "chaîne_de_montagnes_médiévales_enneigées.png",
+      "sha256": "18cee7bafaf0661aeab51e4e70dfd41c29a72de45a2508d956fb8d83908c17bd",
+      "dimensions": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "bytes": 1127707,
+      "alpha_zero_pct": 77.49,
+      "alpha_1_219_pct": 1.25,
+      "status": "candidate"
+    },
+    {
+      "id": "B02-M05",
+      "source": "massif_alpin_enneigé_en_style_gravure.png",
+      "sha256": "46f9bd3f7813a481905e23dde0cae89f2072393fbd2f383fb7d31c3bc17f2fe9",
+      "dimensions": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "bytes": 2212451,
+      "alpha_zero_pct": 54.96,
+      "alpha_1_219_pct": 1.22,
+      "status": "candidate"
+    },
+    {
+      "id": "B02-M06",
+      "source": "relief_montagneux_médiéval_encrée.png",
+      "sha256": "6de06ea4b5d12f550a160324c7f1b7cb9d142b3be195e9c191ba6d55c834b234",
+      "dimensions": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "bytes": 1747015,
+      "alpha_zero_pct": 62.86,
+      "alpha_1_219_pct": 2.81,
+      "status": "candidate"
+    },
+    {
+      "id": "B02-M07",
+      "source": "collines_rocheuses_médiévales_encrées.png",
+      "sha256": "7e3a1a4abf4f88999834eccf7cc6c789264c2a560ff2e2866fb8aaffbfc96d84",
+      "dimensions": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "bytes": 1332770,
+      "alpha_zero_pct": 71.79,
+      "alpha_1_219_pct": 2.43,
+      "status": "candidate"
+    },
+    {
+      "id": "B02-M08",
+      "source": "montagnes_médiévales_aux_pics_escarpés.png",
+      "sha256": "736dcc62ad002debc7b3c1f7361fbc5b12e0fee2775d4c0f4067a3877b7381e7",
+      "dimensions": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "bytes": 2177343,
+      "alpha_zero_pct": 52.18,
+      "alpha_1_219_pct": 1.8,
+      "status": "candidate"
+    },
+    {
+      "id": "B03-F01",
+      "source": "a_standalone_detailed_comic_fantasy_illustration_o.png",
+      "sha256": "886e110b30d89ed9e8bd69b6f3e49f3fcf9a89ef980b2797acb5bdfcdb1c2819",
+      "dimensions": [
+        1310,
+        1200
+      ],
+      "mode": "RGBA",
+      "bytes": 2277369,
+      "alpha_zero_pct": 46.45,
+      "alpha_1_219_pct": 3.69,
+      "status": "candidate"
+    },
+    {
+      "id": "B03-F02",
+      "source": "a_detailed_comic_style_illustration_of_a_single_ev.png",
+      "sha256": "08be24ffbf86033436a9d0e8e9839e061ca2a79eccddf4471208b0b97546568c",
+      "dimensions": [
+        1199,
+        1312
+      ],
+      "mode": "RGBA",
+      "bytes": 1192400,
+      "alpha_zero_pct": 69.6,
+      "alpha_1_219_pct": 3.58,
+      "status": "candidate"
+    },
+    {
+      "id": "B03-F03",
+      "source": "a_detailed_comic_style_illustration_of_a_small_gro.png",
+      "sha256": "d8e1d27e4d93dd8177ff9321fae030d238d243cba01668a727c9fc87fa966e87",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "bytes": 2757348,
+      "alpha_zero_pct": 44.62,
+      "alpha_1_219_pct": 4.67,
+      "status": "candidate"
+    },
+    {
+      "id": "B03-F04",
+      "source": "a_standalone_comic_style_illustration_of_a_small_e.png",
+      "sha256": "222b2db29633c22a1405f7458d4369a6e9c8e376315b7e4c9fb76deb111c6d84",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "bytes": 2371637,
+      "alpha_zero_pct": 56.35,
+      "alpha_1_219_pct": 3.7,
+      "status": "candidate"
+    },
+    {
+      "id": "B03-F05",
+      "source": "a_detailed_comic_fantasy_style_forest_cluster_illu.png",
+      "sha256": "ce76697258f88a9180f3df7b1264216b49b9c24eca56c025d3aba52f976ad132",
+      "dimensions": [
+        1774,
+        887
+      ],
+      "mode": "RGBA",
+      "bytes": 2684775,
+      "alpha_zero_pct": 36.75,
+      "alpha_1_219_pct": 2.97,
+      "status": "candidate"
+    },
+    {
+      "id": "B03-F06",
+      "source": "a_detailed_comic_style_illustration_of_a_large_den.png",
+      "sha256": "c0c7700535ebcf23f99f3b7fabf931c2a283a149d3aa3ee20f87654eed756d35",
+      "dimensions": [
+        1774,
+        887
+      ],
+      "mode": "RGBA",
+      "bytes": 3606844,
+      "alpha_zero_pct": 0.06,
+      "alpha_1_219_pct": 33.24,
+      "status": "excluded"
+    },
+    {
+      "id": "B03-F07",
+      "source": "a_detailed_comic_illustration_style_forest_cluster.png",
+      "sha256": "2d5dc2683e8777914ee33d9ec330877d907a4eb75199207c1c51e9bf93c40fa8",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "bytes": 3083198,
+      "alpha_zero_pct": 29.97,
+      "alpha_1_219_pct": 5.05,
+      "status": "candidate"
+    },
+    {
+      "id": "B03-F08",
+      "source": "a_detailed_isolated_illustration_transparent_back.png",
+      "sha256": "a39c5a9befef38c01d5d8aa54fa382dafebe998ae52fd629a75795acece84a81",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "bytes": 2519541,
+      "alpha_zero_pct": 46.75,
+      "alpha_1_219_pct": 17.77,
+      "status": "excluded"
+    },
+    {
+      "id": "B04-M01",
+      "source": "a_detailed_comic_style_illustrated_medieval_fanta.png",
+      "sha256": "62cc5202e833bcfaa5bbf8ee05726b069947403105cdf7e45064031e4a8e8a02",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "bytes": 2689963,
+      "alpha_zero_pct": 39.79,
+      "alpha_1_219_pct": 2.03,
+      "status": "candidate"
+    },
+    {
+      "id": "B04-V01",
+      "source": "a_detailed_comic_illustration_style_medieval_town.png",
+      "sha256": "68e5958a4d5de0caadba2a8f4b029ba6942abbbea42f59f27240fc2f3c36d296",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "bytes": 2636405,
+      "alpha_zero_pct": 44.06,
+      "alpha_1_219_pct": 1.53,
+      "status": "candidate"
+    },
+    {
+      "id": "B04-P01",
+      "source": "a_detailed_comic_style_illustration_on_a_transpare.png",
+      "sha256": "0cd3d110c252310bf6ed6a1d520752fae4aa78215c954293ce8080453da6ee93",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "bytes": 2473630,
+      "alpha_zero_pct": 48.19,
+      "alpha_1_219_pct": 1.73,
+      "status": "candidate"
+    },
+    {
+      "id": "B04-L01",
+      "source": "a_detailed_comic_style_illustration_of_a_fortified.png",
+      "sha256": "092bdb4cfaf57a16d6ca00a6fa5e9e3a046501a9ad703edb1e6df85d9df4ce1d",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "bytes": 2811502,
+      "alpha_zero_pct": 37.74,
+      "alpha_1_219_pct": 2.12,
+      "status": "candidate"
+    },
+    {
+      "id": "B05-O01",
+      "source": "a_detailed_illustrated_emblem_icon_a_stylized_med.png",
+      "sha256": "29163bb8b39727c76057eac1f9c0dbcc48d6e6cd93cf7024570d0ffad1c6716f",
+      "dimensions": [
+        1295,
+        1214
+      ],
+      "mode": "RGBA",
+      "bytes": 1482041,
+      "alpha_zero_pct": 64.31,
+      "alpha_1_219_pct": 1.25,
+      "status": "candidate"
+    },
+    {
+      "id": "B05-O02",
+      "source": "a_detailed_comic_style_illustration_on_transparent.png",
+      "sha256": "8d0ffcc073f8f1747bf125b0a44e80cd29eed4aadc1746a092f7ca12999d12fa",
+      "dimensions": [
+        1312,
+        1199
+      ],
+      "mode": "RGBA",
+      "bytes": 2333172,
+      "alpha_zero_pct": 43.8,
+      "alpha_1_219_pct": 4.19,
+      "status": "candidate"
+    },
+    {
+      "id": "B05-O03",
+      "source": "a_detailed_comic_illustration_of_a_sea_monster_sea.png",
+      "sha256": "2f2ed8a4e06291dfaaa372ac625aa4b50b963d01b1db33a53292bd3e1d575c59",
+      "dimensions": [
+        1312,
+        1199
+      ],
+      "mode": "RGBA",
+      "bytes": 2405414,
+      "alpha_zero_pct": 37.28,
+      "alpha_1_219_pct": 3.55,
+      "status": "candidate"
+    },
+    {
+      "id": "B05-O04",
+      "source": "a_detailed_illustration_of_a_spiked_battle_worn_f.png",
+      "sha256": "838a2576bdeaf72212374804d3e9723d027dac6b0f5b53d9970c6ce8ab1b67ff",
+      "dimensions": [
+        1312,
+        1199
+      ],
+      "mode": "RGBA",
+      "bytes": 1947856,
+      "alpha_zero_pct": 47.64,
+      "alpha_1_219_pct": 1.36,
+      "status": "candidate"
+    },
+    {
+      "id": "B05-O05",
+      "source": "a_detailed_high_resolution_comic_illustration_of.png",
+      "sha256": "09492db512ded1b4672b0ac7e61c75fee6427c83b9cbf03f39312c56c2c5ca1e",
+      "dimensions": [
+        1312,
+        1199
+      ],
+      "mode": "RGBA",
+      "bytes": 2200570,
+      "alpha_zero_pct": 47.18,
+      "alpha_1_219_pct": 1.21,
+      "status": "candidate"
+    },
+    {
+      "id": "B05-O06",
+      "source": "a_detailed_illustration_of_an_old_parchment_scroll.png",
+      "sha256": "df60cf73417c57ed0664f08e3039d4c837e876a3a68a9d5324f6dc18ab8e65d7",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "bytes": 2898928,
+      "alpha_zero_pct": 33.99,
+      "alpha_1_219_pct": 1.17,
+      "status": "candidate"
+    },
+    {
+      "id": "B05-O07",
+      "source": "a_high_detail_comic_style_fantasy_metal_plaque_ban.png",
+      "sha256": "dae5cdfeac791ffef73136642298b10c5647340fdb0b8ab5044dfdcd8158870b",
+      "dimensions": [
+        2172,
+        724
+      ],
+      "mode": "RGBA",
+      "bytes": 2621029,
+      "alpha_zero_pct": 29.78,
+      "alpha_1_219_pct": 1.47,
+      "status": "candidate"
+    },
+    {
+      "id": "B05-O08",
+      "source": "a_detailed_illustration_of_an_old_heavy_padlock_in.png",
+      "sha256": "4fd9ec8297a78b02e5829b92beca61ce9f48b09094318d278f9e9fe66fa0312c",
+      "dimensions": [
+        1272,
+        1236
+      ],
+      "mode": "RGBA",
+      "bytes": 1325913,
+      "alpha_zero_pct": 67.14,
+      "alpha_1_219_pct": 1.04,
+      "status": "candidate"
+    }
+  ],
+  "maps": [
+    {
+      "file": "WL03-B06-V3-monde.png",
+      "sha256": "005538f5a1ffee2ecab6f07c42e3e202aa017cca24dd35ef24228d12bc69721b",
+      "dimensions": [
+        2896,
+        2386
+      ],
+      "bytes": 11228920
+    },
+    {
+      "file": "WL03-B07-V3-pacifique.png",
+      "sha256": "83bd27d577301c275ed3af12e79f29ce8de8d20966f05e4c48ebd4db4c9ee9d9",
+      "dimensions": [
+        1530,
+        2226
+      ],
+      "bytes": 5731572
+    }
+  ],
+  "status": "exploratory; no BB-GFX V2 certification; no interactive tests"
+}
