@@ -9,7 +9,7 @@ body.wm-medieval {
   --wm-paper-ink: #291d12;
   --wm-ivory: #f2e4c9;
   --wm-muted: #d3bfa0;
-  --wm-focus: #ffd782;
+  --wm-focus-color: #ffd782;
   --wm-heading-font: Georgia, "Times New Roman", serif;
   --wm-body-font: system-ui, -apple-system, "Segoe UI", sans-serif;
   min-height: 100vh;
@@ -119,11 +119,11 @@ body.wm-medieval {
 .wm-medieval .wm-plaque { font-family: var(--wm-body-font); letter-spacing: .015em; }
 .wm-medieval #zoom.wm-plaque { font-variant-numeric: tabular-nums; }
 .wm-medieval :is(.wm-action, .wm-compact, select, input[type="checkbox"], summary):focus-visible {
-  outline: 3px solid var(--wm-focus);
+  outline: 3px solid var(--wm-focus-color);
   outline-offset: 2px;
   box-shadow: 0 0 0 2px #291d12;
 }
-.wm-medieval #panel .wm-action:focus-visible { outline-color: #291d12; box-shadow: 0 0 0 2px var(--wm-focus); }
+.wm-medieval #panel .wm-action:focus-visible { outline-color: #291d12; box-shadow: 0 0 0 2px var(--wm-focus-color); }
 @media (max-width: 700px) {
   .wm-medieval > header { gap: .4rem .5rem; padding: .5rem .65rem; }
   .wm-medieval > header label { font-size: .8rem; }

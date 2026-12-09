@@ -70,6 +70,8 @@ test('medieval shell reuses PAN01 without modifying map internals', async () => 
   const theme = await read('lab/world/wm-da04-theme.css');
   assert.match(theme, /--wm-heading-font: Georgia/);
   assert.match(theme, /--wm-body-font: system-ui/);
+  assert.match(theme, /--wm-focus-color: #ffd782/);
+  assert.doesNotMatch(theme, /--wm-focus:/);
   assert.match(theme, /PAN01-panneau-destination\.png"\) 108 48 52 48 stretch/);
   assert.match(theme, /forced-colors: active/);
   assert.match(theme, /max-width: 700px/);
