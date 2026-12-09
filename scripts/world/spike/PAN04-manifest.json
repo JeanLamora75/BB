@@ -1,7 +1,7 @@
 {
   "id": "PAN04",
   "version": 1,
-  "status": "PENDING_HUMAN",
+  "status": "ARTISTIC_VALIDATED",
   "scope": "WM-DA04 exploratory World Map UI, not BB-GFX V2 qualification",
   "source_commit": "dd26e84dc59d62e38780c22d633f0991e2103bc6",
   "materials": [
@@ -69,5 +69,10 @@
     "MAT02 and MAT03 not used; actual map readability, density, long labels, mobile and nine-slice not qualified",
     "PNG remains local; transfer limitation unchanged",
     "120x28 proposed reference display size, not runtime contract"
-  ]
+  ],
+  "artistic_validation": {
+    "date": "2026-12-09",
+    "evidence": "Validation explicite PAN04-V1 et de la famille des panneaux par le porteur",
+    "technical_qualification": false
+  }
 }

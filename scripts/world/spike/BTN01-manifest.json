@@ -1,0 +1,138 @@
+{
+  "id": "BTN01",
+  "version": 1,
+  "scope": "WM-DA04 exploratoire, hors certification BB-GFX V2",
+  "source_commit": "66781f403ebb83289f585652a540a638992e9b26",
+  "status": "ARTISTIC_VALIDATED_BASE_ONLY",
+  "artistic_validation": {
+    "date": "2026-12-09",
+    "evidence": "Choix [1] Valider BTN01-V1 et créer ses états",
+    "technical_qualification": false
+  },
+  "materials": [
+    {
+      "path": "assets/world/textures/MAT06-tissu-eprouve.png",
+      "sha256": "9dc25abfb6bb2c0d7ac7f6ec205abae0f4972151d7292ff832cb2bcc109dc2f0"
+    },
+    {
+      "path": "assets/world/textures/parchemin-eprouve.png",
+      "sha256": "04ac08caf0e2c8dc90ff68f409394670b112278d5291dc0b118b50426651484a"
+    }
+  ],
+  "source_pngs_remote": false,
+  "generator": "scripts/world/spike/produce_btn01.py",
+  "generator_sha256": "d7c54539d25cf2a8f8c9cc29a69998bd05d6d1a13ef74d104532e5f97208f0b0",
+  "states_generator": "scripts/world/spike/produce_btn01_states.py",
+  "states_generator_sha256": "30fa29c3851780f87c2e67f216563010eee3db8e0c4dc784e3789c6dbcaff948",
+  "pillow": "12.3.0",
+  "dimensions": [
+    320,
+    92
+  ],
+  "mode": "RGBA",
+  "output_directory": "assets/world/ornaments",
+  "output_remote": false,
+  "outputs": [
+    {
+      "state": "normal",
+      "path": "assets/world/ornaments/BTN01-bouton-action-principal.png",
+      "sha256": "2bfd2ce0a99bee3a95c0b9b8c18ad4ee1c8557c1a79ed029619cc40508279b67",
+      "status": "ARTISTIC_VALIDATED",
+      "alpha": [
+        0,
+        255
+      ],
+      "contrast": {
+        "min": 7.935,
+        "median": 9.077,
+        "foreground": "#2a1d12"
+      }
+    },
+    {
+      "state": "survole",
+      "path": "assets/world/ornaments/BTN01-bouton-action-principal-survole.png",
+      "sha256": "c76ebfac3ee563d1b248ac1eec6c5f516dc8db4419003d3824b0f24a4606c980",
+      "status": "PENDING_HUMAN",
+      "alpha": [
+        0,
+        255
+      ],
+      "contrast": {
+        "min": 9.514,
+        "median": 10.902,
+        "foreground": "#2a1d12"
+      }
+    },
+    {
+      "state": "presse",
+      "path": "assets/world/ornaments/BTN01-bouton-action-principal-presse.png",
+      "sha256": "ac6e102ec5896c30a3fdfc428fcad87b92a2c62815680b53d62011a1e781ed41",
+      "status": "PENDING_HUMAN",
+      "alpha": [
+        0,
+        255
+      ],
+      "contrast": {
+        "min": 5.076,
+        "median": 5.787,
+        "foreground": "#2a1d12"
+      }
+    },
+    {
+      "state": "selectionne",
+      "path": "assets/world/ornaments/BTN01-bouton-action-principal-selectionne.png",
+      "sha256": "86087d45143ab51e0e45d8605551917b3c05c78fbfa33232ee5ce5e8941629d7",
+      "status": "PENDING_HUMAN",
+      "alpha": [
+        0,
+        255
+      ],
+      "contrast": {
+        "min": 7.569,
+        "median": 8.518,
+        "foreground": "#2a1d12"
+      }
+    },
+    {
+      "state": "desactive",
+      "path": "assets/world/ornaments/BTN01-bouton-action-principal-desactive.png",
+      "sha256": "16a5696d1c5677dd82aa49e481e0d7fe160ea4afd48263823ee86e4736c2c467",
+      "status": "PENDING_HUMAN",
+      "alpha": [
+        0,
+        255
+      ],
+      "contrast": {
+        "min": 2.793,
+        "median": 3.087,
+        "foreground": "#514b42"
+      }
+    },
+    {
+      "state": "focus-overlay",
+      "path": "assets/world/ornaments/BTN01-bouton-action-principal-focus-overlay.png",
+      "sha256": "71849f8c9dac90009bdc4be3355fe72dcd3e83860a8f67b7a30eb4e53594ce88",
+      "status": "PENDING_HUMAN",
+      "alpha": [
+        0,
+        255
+      ],
+      "contrast": {
+        "min": 7.935,
+        "median": 9.077,
+        "foreground": "#2a1d12"
+      }
+    }
+  ],
+  "checks": {
+    "local_repeat_byte_identical": true,
+    "contrast_method": "WCAG luminance relative, rectangle [28,26,292,67), focus mesuré sur composition avec état normal; non qualification runtime"
+  },
+  "notes": [
+    "D93: assets/world/ornaments, correction du chemin local initial assets/world/buttons sans changement de pixels.",
+    "Focus = calque transparent indépendant; état sélectionné uniquement si commande persistante.",
+    "Désactivé contraste faible, à revoir en contexte; prévoir sémantique et comportement adaptés.",
+    "PNG locaux non transférés; scripts et manifeste uniquement sur branche.",
+    "Aucun changement runtime, W05, main, Jira. Pas de catalogue ou qualification BB-GFX V2."
+  ]
+}
