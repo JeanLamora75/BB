@@ -1,0 +1,77 @@
+{
+  "scope": "WM-DA05.2 ICO02, exploratoire hors certification BB-GFX V2",
+  "validation": {
+    "BTN03": "ARTISTIC_VALIDATED — six états",
+    "ICO01": "ARTISTIC_VALIDATED — huit pictogrammes",
+    "evidence": "Sally, je valide tous les états BTN03 et les pictogrammes ICO01. Passe à ICO02 — indicateurs d'accès cartographiques.",
+    "ICO02": "CANDIDATE_PENDING_ARTISTIC_VALIDATION"
+  },
+  "delivery": {
+    "archive": "BB-WM-DA05-ICO02-complet.zip",
+    "files": 45,
+    "sha256": "bb484b04bf8e3c8717ce41334e7bdd00630e6da28143e0485362aa83c4104b8d",
+    "publication": "PENDING_MANUAL_UPLOAD",
+    "manifest_sha256": {
+      "ICO02": "a8278d866e1e1b59a920e73630ec51ac4de1a31dc0e12aa2a2e76331b87b583e",
+      "BTN03": "3dc4da581cd26e3b90121c4b3a163cf9a0c634c2fee4d1529fdec02d6f3181e1",
+      "ICO01": "3ab77d32b553542612f8ed9423ea64391221aeb47ccf2cdf5bb5df3c055de4ee"
+    }
+  },
+  "assets": [
+    {
+      "name": "ICO02-accessible",
+      "formats": [
+        "SVG",
+        "PNG"
+      ],
+      "png_dimensions": [
+        96,
+        96
+      ]
+    },
+    {
+      "name": "ICO02-verrouille",
+      "formats": [
+        "SVG",
+        "PNG"
+      ],
+      "png_dimensions": [
+        96,
+        96
+      ]
+    },
+    {
+      "name": "ICO02-mixte",
+      "formats": [
+        "SVG",
+        "PNG"
+      ],
+      "png_dimensions": [
+        96,
+        96
+      ]
+    },
+    {
+      "name": "ICO02-selection-overlay",
+      "formats": [
+        "SVG",
+        "PNG"
+      ],
+      "png_dimensions": [
+        96,
+        96
+      ]
+    }
+  ],
+  "checks": {
+    "reproduction_byte_identical": 8,
+    "selection_center_transparent": true,
+    "zip_integrity": "PASS",
+    "browser": "NOT_TESTED"
+  },
+  "notes": [
+    "Mixte réservé aux groupes de destinations, pas aux régions Monde. Sélection est un calque distinct d'un état d'accès.",
+    "ZIP cumulatif des livraisons HDR01, BTN03, ICO01 et ICO02, sans modification des PNG validés.",
+    "Pas de changement runtime ni main. Les binaires et manifestes complets restent à déposer."
+  ]
+}
