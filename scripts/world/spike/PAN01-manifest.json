@@ -1,0 +1,36 @@
+{
+  "id": "PAN01",
+  "version": 1,
+  "status": "PENDING_HUMAN",
+  "scope": "WM-DA04 exploratory World Map UI, not BB-GFX V2 qualification",
+  "source_commit": "9c5d2da52b092839c626c6ffb5ec66b08fb4a206",
+  "materials": [
+    {
+      "path": "assets/world/textures/MAT06-tissu-eprouve.png",
+      "sha256": "9dc25abfb6bb2c0d7ac7f6ec205abae0f4972151d7292ff832cb2bcc109dc2f0"
+    },
+    {
+      "path": "assets/world/textures/parchemin-eprouve.png",
+      "sha256": "04ac08caf0e2c8dc90ff68f409394670b112278d5291dc0b118b50426651484a"
+    }
+  ],
+  "source_pngs_remote": false,
+  "output": {
+    "path": "assets/world/ornaments/PAN01-panneau-destination.png",
+    "width": 960,
+    "height": 640,
+    "mode": "RGBA",
+    "sha256": "5a282d10e54a4644984cda107dd077c0ba80f990bb8cda57b048f4f4c6404786",
+    "remote": false
+  },
+  "generator": "scripts/world/spike/produce_pan01.py",
+  "pillow": "12.3.0",
+  "notes": [
+    "D93 assets/world/ornaments; PAN01 is a proposed identifier, not recovered from WM-DA04.1",
+    "Local composition with hash-verified exports; not a V2 portrait production, no V2 catalogue or certification",
+    "MAT02 and MAT03 not available locally; no imitation or substitution",
+    "No runtime, W05, main or Jira changes",
+    "Text and close symbol only in illustrative preview; no baked typography in asset",
+    "Responsive behavior, nine-slice and accessibility not yet qualified"
+  ]
+}
