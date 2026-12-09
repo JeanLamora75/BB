@@ -142,7 +142,7 @@ export class Artwork {
     const url=URL.createObjectURL(blob),image=new Image();image.alt='';image.draggable=false;image.src=url;
     try{await image.decode();check(image.naturalWidth===a.width&&image.naturalHeight===a.height,'dimensions décodées');if(signal.aborted)throw new DOMException('Aborted','AbortError');return {asset:a,url,image}}catch(e){URL.revokeObjectURL(url);throw e}
   }
-  async show(rid,request,frame,camera,dpr,connection,fallbackKey=null){
+  async show(rid,request,frame,camera,dpr,connection,fallbackKey=null,fallbackReason=null){
     this.paint(camera);const choice=selectVariant(this.boot,rid,request,frame,camera.viewport,dpr,connection);
     const mobile=camera.viewport.width<=700;
     this.cache.setCap(mobile?this.boot.memory.cacheMobileSoftBytes:this.boot.memory.cacheDesktopSoftBytes);this.persistent.configure(mobile);
@@ -158,10 +158,11 @@ export class Artwork {
       if(seq!==this.requestId||ctl.signal.aborted)throw new DOMException('Obsolete','AbortError');
       this.active=pending.slice(0,variants.length);this.symbols=symbols;pending=[];this.metrics.commits++;this.controller=null;
       for(const x of this.active){x.image.width=x.asset.width;x.image.height=x.asset.height;x.image.dataset.asset=x.asset.assetId;this.host.append(x.image)}
-      this.host.parentElement.classList.add('has-art');this.paint(this.camera);this.report('RUN '+rid+' — '+choice.profile+(choice.frame?' avec cadre':'')+(fallbackKey?' (repli Économique)':choice.profile!==choice.requested?' (profil réduit)':'')+' · défi simulé');this.onChange();
+      this.host.parentElement.classList.add('has-art');this.paint(this.camera);this.report('RUN '+rid+' — '+choice.profile+(choice.frame?' avec cadre':'')+(fallbackReason?' ('+fallbackReason+')':choice.profile!==choice.requested?' (profil réduit)':frame&&!choice.frame?' (cadre désactivé : budget mémoire)':'')+' · défi simulé');this.onChange();
     }catch(e){for(const x of pending)URL.revokeObjectURL(x.url);if(seq!==this.requestId||ctl.signal.aborted)return;
       this.metrics.failures++;this.controller=null;
-      if(choice.profile!=='eco'){await this.show(rid,'eco',false,this.camera,dpr,connection,key);return}
+      if(choice.frame){await this.show(rid,choice.profile,false,this.camera,dpr,connection,key,'repli sans cadre');return}
+      if(choice.profile!=='eco'){await this.show(rid,'eco',false,this.camera,dpr,connection,key,'repli Économique');return}
       this.presentationFrame=null;this.cache.protect([]);this.report('Fond RUN indisponible — géométrie de secours. '+e.message);this.onChange()
     }
   }

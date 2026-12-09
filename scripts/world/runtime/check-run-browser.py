@@ -166,6 +166,78 @@ try:
         assert sentinel=='untouched' and not errors,(sentinel,errors)
         cache_tests={'warm':warm,'newSession':cold,'offlineCachedRegion':offline,'offlineMissingRegion':missing,'recovered':recovered,'corruptionRepaired':repaired,'simulationNamespaceUntouched':True,'pageErrors':errors}
         context.close()
+        # A decorative frame failure must never remove an otherwise available Eco map.
+        context=browser.new_context(viewport={'width':360,'height':640})
+        page=context.new_page();page.goto(url);page.locator('#map.has-art').wait_for(timeout=20000)
+        page.locator('#profile').select_option('eco');page.wait_for_function("document.querySelector('#artwork img')?.dataset.asset?.startsWith('RUN-R00-eco-')")
+        blocked=[]
+        def block_frame(route):
+            blocked.append(route.request.url);route.abort()
+        page.route('**/eco/frame/R00-*.webp',block_frame)
+        page.locator('#frame').check()
+        page.wait_for_function("document.querySelector('#status').textContent.includes('repli sans cadre')")
+        assert len(blocked)==1 and page.locator('#artwork img').count()==1
+        page.locator('[data-camera="in"]').click();page.locator('[data-camera="fit"]').click()
+        assert len(blocked)==1
+        cache_tests['frameFailureFallback']=page.evaluate("bbWorldDiagnostics()")
+        context.close()
+        # Real Cache Storage, with a deliberately reduced TEST budget. No production cap changes.
+        context=browser.new_context(viewport={'width':360,'height':640})
+        page=context.new_page();page.goto(url);page.locator('#map.has-art').wait_for(timeout=20000)
+        pressure=page.evaluate("""async()=>{
+          const base=new URL('/lab/world/assets/',location.origin);
+          const {PersistentAssets,verifiedBlob,CACHE_NAME}=await import('/lab/world/asset-loader.mjs');
+          const boot=await (await fetch(new URL('manifest.json',base))).json();
+          await caches.delete(CACHE_NAME);
+          const p=new PersistentAssets(base,boot);
+          const a=boot.assets[boot.profiles.eco.maps.R00.fund],b=boot.assets[boot.profiles.eco.maps.R01.fund],c=boot.assets[boot.profiles.eco.maps.R02.fund];
+          const [av,bv,cv]=await Promise.all([a,b,c].map(x=>verifiedBlob(base,x)));
+          p.cap=a.bytes+Math.max(b.bytes,c.bytes);p.hard=p.cap;
+          const pins=new Set([a.assetId]);
+          await p.put(a,av,pins);await p.put(b,bv,pins);await p.put(c,cv,pins);
+          const cache=await caches.open(CACHE_NAME),keys=(await cache.keys()).map(x=>x.url);
+          const active=keys.includes(new URL(a.path,base).href),evicted=!keys.includes(new URL(b.path,base).href);
+          const last=keys.includes(new URL(c.path,base).href);
+          return {active,evicted,last,status:p.status(),testCap:p.cap,expectedBytes:a.bytes+c.bytes};
+        }""")
+        assert pressure['active'] and pressure['evicted'] and pressure['last'],pressure
+        assert pressure['status']['bytes']==pressure['expectedBytes']<=pressure['testCap'] and pressure['status']['evictions']>=1,pressure
+        cache_tests['reducedBudgetEviction']=pressure
+        context.close()
+        # Inject QuotaExceededError for persistent writes, without interfering with reads.
+        context=browser.new_context(viewport={'width':360,'height':640})
+        page=context.new_page()
+        page.add_init_script("Cache.prototype.put=async function(){throw new DOMException('injected quota','QuotaExceededError')}")
+        page.goto(url);page.locator('#map.has-art').wait_for(timeout=20000)
+        page.locator('[data-focus-key="region:R01"]').click()
+        page.wait_for_function("document.querySelector('#artwork img')?.dataset.asset?.startsWith('RUN-R01-')")
+        quota=page.evaluate("bbWorldDiagnostics()")
+        assert quota['persistentCache']['errors']>=6 and quota['failures']==0 and quota['active'],quota
+        cache_tests['quotaFailure']=quota
+        context.close()
+        # Hold a real R01 network request, then return and select another region.
+        # Async route callback is driven via polling Playwright, not by arbitrary sleeps.
+        context=browser.new_context(viewport={'width':360,'height':640})
+        page=context.new_page();page.goto(url);page.locator('#map.has-art').wait_for(timeout=20000)
+        page.locator('#mode').select_option('lab');page.locator('#scenario').select_option('S05')
+        held=[]
+        def hold_region(route):held.append(route)
+        page.route('**/eco/map/R01-*.webp',hold_region)
+        page.locator('[data-focus-key="region:R01"]').click()
+        for _ in range(100):
+            if held:break
+            page.wait_for_timeout(20)
+        assert held,'R01 request did not start'
+        page.locator('#back').click()
+        page.locator('[data-focus-key="region:R12"]').click()
+        for route in held:
+            try:route.continue_()
+            except Exception:pass # AbortController may have already cancelled the request.
+        page.wait_for_function("document.querySelector('#artwork img')?.dataset.asset?.startsWith('RUN-R12-')")
+        rapid=page.evaluate("bbWorldDiagnostics()")
+        assert rapid['cancellations']>=1 and rapid['active']==['RUN-R12-eco-map-default'],rapid
+        cache_tests['obsoleteRequest']=rapid
+        context.close()
         browser.close()
     (v.output/'evidence.json').write_text(json.dumps({'status':'pass','reports':reports,'startup':startup,'geometry':geometry,'frames':frames,'cacheTests':cache_tests,'scope':'HTTP real RUN smoke and cold encoded body budgets, not timing or tactile qualification'},indent=2))
     print(json.dumps(reports,indent=2))
