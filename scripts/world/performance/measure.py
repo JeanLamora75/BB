@@ -53,6 +53,11 @@ def state(page):
 def snapshot(page,cdp,elapsed):
     s=state(page);m=metrics(cdp);dom=cdp.send('Memory.getDOMCounters')
     return {'elapsedSeconds':elapsed,**s,'jsHeapUsedBytes':m.get('JSHeapUsedSize'),'jsHeapTotalBytes':m.get('JSHeapTotalSize'),'domNodesCDP':dom.get('nodes'),'listenersCDP':dom.get('jsEventListeners'),'documentsCDP':dom.get('documents')}
+def gc_checkpoint(page,cdp,elapsed):
+    cdp.send('HeapProfiler.collectGarbage')
+    page.wait_for_timeout(60)
+    cdp.send('HeapProfiler.collectGarbage')
+    return snapshot(page,cdp,elapsed)
 def paint(page):
     return page.evaluate("()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(performance.now()))))")
 def wait_map(page,rid):
@@ -98,8 +103,14 @@ def back(page):
     page.locator('#back').click();wait_map(page,'R00')
 def team(page):
     page.locator('#panel-body [data-focus-key^="destination:"]').first.click()
-    page.locator('#panel-body [data-focus-key^="team:"]').first.wait_for(state='visible')
-    assert page.locator('#panel-body [data-focus-key^="team:"]').first.is_enabled()
+    # Isolation run 48316104175: locator.wait_for on ephemeral team buttons
+    # retains detached nodes in this harness. Return only a primitive, never a DOM handle.
+    assert page.evaluate("""()=>{
+      const b=document.querySelector('#panel-body button[data-focus-key^="team:"]');
+      if(!b||!b.isConnected||b.disabled)return false;
+      const r=b.getBoundingClientRect(),s=getComputedStyle(b);
+      return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.visibility!=='collapse'&&s.display!=='none';
+    }"""),'No visible enabled team after destination selection'
     end=paint(page);stamp=page.evaluate("window.__bbPerf")
     page.locator('#back').click()
     return end-stamp['intent']
@@ -154,8 +165,8 @@ def run(browser,url,report):
             report['fluidity'].append(sample);back(p);save(report)
         # 10 min of repeated 12-region visits, always returning to the world.
         # Baseline after warm-up; compare post-GC at identical world view.
-        cdp.send('HeapProfiler.collectGarbage')
-        report['endurance']['baseline']=snapshot(p,cdp,0)
+        report['endurance']['gcCheckpoints']=[]
+        report['endurance']['baseline']=gc_checkpoint(p,cdp,0)
         started=time.monotonic();cycles=0;visits=0
         while time.monotonic()-started<600:
             for rid in REGIONS:
@@ -167,11 +178,20 @@ def run(browser,url,report):
                 report['endurance']['samples'].append(s)
                 p.wait_for_timeout(250)
             cycles+=1
+            if cycles%5==0:
+                report['endurance']['gcCheckpoints'].append({'cycle':cycles,**gc_checkpoint(p,cdp,time.monotonic()-started)})
             report['endurance'].update(cycles=cycles,visits=visits,elapsedSeconds=time.monotonic()-started)
             save(report)
-        cdp.send('HeapProfiler.collectGarbage')
-        report['endurance']['final']=snapshot(p,cdp,time.monotonic()-started)
         report['endurance']['elapsedSeconds']=time.monotonic()-started
+        report['endurance']['final']=gc_checkpoint(p,cdp,report['endurance']['elapsedSeconds'])
+        e=report['endurance']
+        e['postGcDeltas']={k:e['final'][k]-e['baseline'][k] for k in ('domNodesCDP','listenersCDP','documentsCDP','jsHeapUsedBytes','nodes','images','markers')}
+        # Inspect only after the final measured checkpoint; CDP may retain inspector handles.
+        try:
+            detached=cdp.send('DOM.getDetachedDomNodes')
+            e['detachedSummary']={'available':True,'roots':len(detached.get('detachedNodes',[])),'sample':detached.get('detachedNodes',[])[:10]}
+        except Exception as exc:e['detachedSummary']={'available':False,'reason':str(exc)}
+        save(report)
     finally:c.close()
     assert not errors,errors
     report['summary']={
@@ -191,7 +211,7 @@ def main():
       'utcStarted':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),'device':ARGS.device,'viewport':[W,H],'dpr':DPR,
       'os':platform.platform(),'cpu':platform.processor(),'logicalCpuCount':os.cpu_count(),
       'ramBytes':os.sysconf('SC_PAGE_SIZE')*os.sysconf('SC_PHYS_PAGES'),'net02':NET02,'net01':NET01,'catalogueSha256':BOOT['catalogueSha256'],
-      'corpusSize':50,'protocol':'nearest-rank P95 exploratory; two rAF callbacks after ready; synthetic pan/zoom; NET02 CDP; no physical-device/paint/GPU guarantee',
+      'corpusSize':50,'protocol':'nearest-rank P95 exploratory; two rAF callbacks after ready; synthetic pan/zoom; NET02 CDP; no physical-device/paint/GPU guarantee; team readiness primitive DOM check (no team locator); double-GC checkpoints every five endurance cycles',
       'startup':[],'coldRegions':[],'warmRegions':[],'teamsMs':[],'fluidity':[],'endurance':{'samples':[]},'pageErrors':[]}
     server=subprocess.Popen(['node','scripts/bb-lab-server.mjs','0'],cwd=ROOT,stdout=subprocess.PIPE,text=True)
     try:
