@@ -19,7 +19,7 @@ BOOT=json.loads((ROOT/'lab/world/assets/manifest.json').read_text())
 # not a measurement of actual round-trip latency. Uplink set symmetrically for reproducibility.
 NET02={'offline':False,'latency':80,'downloadThroughput':1250000,'uploadThroughput':1250000,'connectionType':'other'}
 NET01={'offline':False,'latency':0,'downloadThroughput':-1,'uploadThroughput':-1,'connectionType':'none'}
-INIT="""()=>{
+INIT="""(()=>{
   performance.setResourceTimingBufferSize(2048);
   window.__bbPerf={intent:null,feedback:null};
   document.addEventListener('click',e=>{
@@ -35,7 +35,7 @@ INIT="""()=>{
     }).observe(s,{childList:true,subtree:true,characterData:true});
   };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',observe,{once:true});else observe();
-}"""
+})();"""
 def summary(values,limit=None):
     if not values:return {'n':0,'status':'not-measured'}
     a=sorted(values);p95=a[math.ceil(.95*len(a))-1]
@@ -51,8 +51,8 @@ def state(page):
       images:document.querySelectorAll('#artwork img').length,markers:document.querySelectorAll('#markers .marker').length,
       asset:document.querySelector('#artwork img')?.dataset.asset??null,ready:document.querySelector('#map').classList.contains('has-art')})""")
 def snapshot(page,cdp,elapsed):
-    s=state(page);m=metrics(cdp)
-    return {'elapsedSeconds':elapsed,**s,'jsHeapUsedBytes':m.get('JSHeapUsedSize'),'jsHeapTotalBytes':m.get('JSHeapTotalSize'),'domNodesCDP':m.get('Nodes'),'listenersCDP':m.get('JSEventListeners'),'documentsCDP':m.get('Documents')}
+    s=state(page);m=metrics(cdp);dom=cdp.send('Memory.getDOMCounters')
+    return {'elapsedSeconds':elapsed,**s,'jsHeapUsedBytes':m.get('JSHeapUsedSize'),'jsHeapTotalBytes':m.get('JSHeapTotalSize'),'domNodesCDP':dom.get('nodes'),'listenersCDP':dom.get('jsEventListeners'),'documentsCDP':dom.get('documents')}
 def paint(page):
     return page.evaluate("()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(performance.now()))))")
 def wait_map(page,rid):
@@ -70,6 +70,7 @@ def open_page(browser,url,net,errors):
     cdp.send('Network.emulateNetworkConditions',net);cdp.send('Performance.enable');cdp.send('HeapProfiler.enable')
     page.goto(url,wait_until='domcontentloaded',timeout=30000)
     t=wait_map(page,'R00')
+    assert page.evaluate("typeof window.__bbPerf==='object'"),'Timing probe not initialized'
     # Both the map and at least one selectable list entry must be ready.
     assert page.locator('[data-focus-key="region:R01"]').is_enabled()
     return context,page,cdp,t
