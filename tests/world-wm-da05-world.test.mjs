@@ -20,6 +20,8 @@ test('World atlas uses existing RUN aspect ratio and does not change camera', as
   assert.match(app,/navigation\.selectRegion\(target\.slice\(7\)\)/);
   assert.match(app,/new ResizeObserver/);
   assert.match(css,/data-art-recovery="true"/);
+  assert.match(app,/message\.startsWith\('Fond RUN indisponible'\)/);
+  assert.match(app,/retry\.addEventListener\('click', event => \{ event\.stopImmediatePropagation\(\); location\.reload\(\); \}/);
   assert.match(css,/data-routine="true"/);
   assert.doesNotMatch(css, /#(?:geometry|artwork|markers)\b|\.marker\b/);
 });

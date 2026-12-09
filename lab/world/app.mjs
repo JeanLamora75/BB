@@ -14,7 +14,9 @@ const status = message => {
   // Only successful unqualified RUN notices can disappear visually in player World.
   const routine = /^RUN R00 — (?:eco|standard|hd)(?: avec cadre)? · défi simulé$/.test(message);
   $('status').dataset.routine = String(routine);
-  document.body.dataset.artRecovery = String(message.startsWith('Fond RUN indisponible') || message.startsWith('World Lab indisponible'));
+  // Navigation messages must not hide a recovery control after an artwork failure.
+  if (message.startsWith('Fond RUN indisponible')) document.body.dataset.artRecovery = 'true';
+  else if (message.startsWith('RUN ')) document.body.dataset.artRecovery = 'false';
 };
 const reasons = { 'region-locked': 'Région verrouillée dans ce scénario.', 'destination-locked': 'Destination verrouillée dans ce scénario.', 'no-teams': 'Aucune équipe disponible.', 'invalid-opponent': 'Adversaire non disponible.' };
 function context(label, messages) {
@@ -235,4 +237,11 @@ async function start() {
   }).observe(map);
   status(artwork?'Chargement des ressources RUN…':'Rendu géographique provisoire — équipes et défi simulés.'); draw();
 }
-start().catch(error => { status(`World Lab indisponible : ${error.message}. Générer le corpus avec pnpm run build:world.`); });
+start().catch(error => {
+  status(`World Lab indisponible : ${error.message}. Générer le corpus avec pnpm run build:world.`);
+  document.body.dataset.artRecovery = 'true';
+  const retry = $('retry-art');
+  retry.textContent = 'Relancer le Lab';
+  // A bootstrap failure may have happened before the artwork retry listener was bound.
+  retry.addEventListener('click', event => { event.stopImmediatePropagation(); location.reload(); }, {capture:true, once:true});
+});

@@ -3,7 +3,6 @@
 .wm-brand-copy { min-width:0; }
 body[data-view="world"][data-mode="player"] {
   --wm-world-side: clamp(272px, 23vw, 350px);
-  --wm-world-frame: 20px;
 }
 body[data-view="world"][data-mode="player"] > header {
   display:flex;
@@ -55,7 +54,7 @@ body[data-view="world"][data-mode="player"] #status[data-routine="true"] {
 /* R00 RUN bounds are 1448 × 1086 (4:3). Size the canvas, not the image or geometry. */
 body[data-view="world"][data-mode="player"] main {
   width:100%;
-  max-width:min(100%, calc((100svh - 9rem) * 4 / 3 + var(--wm-world-side) + 3rem));
+  max-width:min(100%, max(54rem, calc((100svh - 12rem) * 4 / 3 + var(--wm-world-side) + 3rem)));
   margin: .55rem auto 0;
   grid-template-columns:minmax(0,1fr) var(--wm-world-side);
   gap:.75rem;
