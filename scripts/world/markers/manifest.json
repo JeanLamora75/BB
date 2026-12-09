@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "scope": "world-lab-v2-marker-candidates",
+  "sourceCommit": "2c201b10c87d6c2d2ae0abf02f466fed92142c1e",
+  "catalogue": "scripts/world/markers/catalogue.json",
+  "alphaThreshold": 24,
+  "anchorPolicy": "crop-bottom-center-edge-candidate",
+  "displayWidthsCss": {
+    "M": 44,
+    "V": 36,
+    "P": 30,
+    "L": 30
+  },
+  "targetCss": [
+    44,
+    44
+  ],
+  "status": "candidate-only"
+}

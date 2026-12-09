@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "scope": "world-lab-v2-marker-candidates",
+  "sourceCommit": "2c201b10c87d6c2d2ae0abf02f466fed92142c1e",
+  "resources": [
+    {
+      "id": "B04-M01",
+      "path": "assets/world/destinations/B04-M01.png",
+      "sha256": "62cc5202e833bcfaa5bbf8ee05726b069947403105cdf7e45064031e4a8e8a02",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "id": "B04-V01",
+      "path": "assets/world/destinations/B04-V01.png",
+      "sha256": "68e5958a4d5de0caadba2a8f4b029ba6942abbbea42f59f27240fc2f3c36d296",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "id": "B04-P01",
+      "path": "assets/world/destinations/B04-P01.png",
+      "sha256": "0cd3d110c252310bf6ed6a1d520752fae4aa78215c954293ce8080453da6ee93",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "id": "B04-L01",
+      "path": "assets/world/destinations/B04-L01.png",
+      "sha256": "092bdb4cfaf57a16d6ca00a6fa5e9e3a046501a9ad703edb1e6df85d9df4ce1d",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+name: World Lab V2 markers
+on:
+  push:
+    branches: [spike/world-lab-w05]
+    paths:
+      - '.github/workflows/world-lab-v2-markers.yml'
+      - 'scripts/world/markers/**'
+      - 'tests/world-v2-markers.test.py'
+permissions:
+  contents: read
+concurrency:
+  group: world-lab-v2-markers
+  cancel-in-progress: false
+jobs:
+  candidates:
+    if: github.ref == 'refs/heads/spike/world-lab-w05'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install Pillow==11.3.0
+      - name: Test marker contracts
+        run: python tests/world-v2-markers.test.py
+      - name: Produce and verify candidates
+        run: |
+          python scripts/world/markers/produce.py --output "$RUNNER_TEMP/world-markers"
+          git diff --exit-code
+      - uses: actions/upload-artifact@v4
+        with:
+          name: world-lab-v2-markers-${{ github.run_id }}
+          path: ${{ runner.temp }}/world-markers/
+          if-no-files-found: error
+          retention-days: 30
