@@ -1,0 +1,224 @@
+{
+  "scope": "C05 — consolidation et harmonisation éditoriale, sans recomposition",
+  "source_commit": "4fdc0dea347963b810c256acf9357074cbc74398",
+  "source_blob": "bfbb99474943bd144cf90d0a69814dfd9a62683f",
+  "geometry_sha256": "c1e9be699de315c19f0d02b9a6ff031cd0856443cfb30fb2f92201d5e5441f13",
+  "destinations_sha256": "500e0c49ac57e458eb8678380d56551f3603ffc34230d9af3fcfeeab74a903cc",
+  "original_assets": 32,
+  "corrected_assets": 6,
+  "regions": [
+    {
+      "region": "R01",
+      "name": "Pacifique",
+      "version": "B07-V3",
+      "surfaces": 30,
+      "vertices": 1168,
+      "territories": 4,
+      "destinations": 6,
+      "fingerprint": 2898810283,
+      "sha256": "83bd27d577301c275ed3af12e79f29ce8de8d20966f05e4c48ebd4db4c9ee9d9",
+      "dimensions": [
+        1530,
+        2226
+      ],
+      "prior_png_hash_verified": false
+    },
+    {
+      "region": "R02",
+      "name": "Rocheuses",
+      "version": "C01",
+      "surfaces": 7,
+      "vertices": 549,
+      "territories": 5,
+      "destinations": 7,
+      "fingerprint": 2493773268,
+      "sha256": "30909cf79f4fa2ddcd473db52d1cb48fbb923bc1d52c271ec771abe9a86a05d1",
+      "dimensions": [
+        1233,
+        1675
+      ],
+      "prior_png_hash_verified": true
+    },
+    {
+      "region": "R03",
+      "name": "Sud-Ouest",
+      "version": "C01",
+      "surfaces": 6,
+      "vertices": 294,
+      "territories": 3,
+      "destinations": 0,
+      "fingerprint": 3380306503,
+      "sha256": "9eb16e46512a22ce439d1f7cc4c07bb02b9181a2b6de1b2dd6b7734591895281",
+      "dimensions": [
+        1023,
+        1414
+      ],
+      "prior_png_hash_verified": true
+    },
+    {
+      "region": "R04",
+      "name": "Grandes Plaines",
+      "version": "C01",
+      "surfaces": 12,
+      "vertices": 640,
+      "territories": 5,
+      "destinations": 2,
+      "fingerprint": 572122491,
+      "sha256": "de13185c3bea85bf13ae3be10963599776dd17540b8c2ce8e6c448c85c86ab68",
+      "dimensions": [
+        1242,
+        2084
+      ],
+      "prior_png_hash_verified": true
+    },
+    {
+      "region": "R05",
+      "name": "Golfe du Mexique",
+      "version": "C02-V2",
+      "surfaces": 27,
+      "vertices": 1157,
+      "territories": 4,
+      "destinations": 9,
+      "fingerprint": 2705599208,
+      "sha256": "7346e4cfb5cecbcc6fd6994a5e97518c502b5541bf0f71ad5f578b61ef6d72f2",
+      "dimensions": [
+        2094,
+        1703
+      ],
+      "prior_png_hash_verified": true
+    },
+    {
+      "region": "R06",
+      "name": "Grands Lacs",
+      "version": "C02-V2",
+      "surfaces": 12,
+      "vertices": 840,
+      "territories": 7,
+      "destinations": 6,
+      "fingerprint": 3261095791,
+      "sha256": "06a1070baf8150778e098789544b0cad32010f39cbaac35a41fa8ad6faa229f1",
+      "dimensions": [
+        1437,
+        1703
+      ],
+      "prior_png_hash_verified": true
+    },
+    {
+      "region": "R07",
+      "name": "Centre-Est",
+      "version": "C02-V2",
+      "surfaces": 10,
+      "vertices": 570,
+      "territories": 5,
+      "destinations": 0,
+      "fingerprint": 2329456177,
+      "sha256": "ea195dc5584f18596361d85d08835f30586705fd4b0573b6cfaa11360f0cd815",
+      "dimensions": [
+        1710,
+        1550
+      ],
+      "prior_png_hash_verified": true
+    },
+    {
+      "region": "R08",
+      "name": "Sud-Est",
+      "version": "C03-V2",
+      "surfaces": 31,
+      "vertices": 877,
+      "territories": 5,
+      "destinations": 7,
+      "fingerprint": 4101061561,
+      "sha256": "ee693e850d372004bce9668f1d2a0b3358be3b34b5398734593e618e79dd8646",
+      "dimensions": [
+        1320,
+        1640
+      ],
+      "prior_png_hash_verified": true
+    },
+    {
+      "region": "R09",
+      "name": "Atlantique central",
+      "version": "C03-V2",
+      "surfaces": 16,
+      "vertices": 590,
+      "territories": 7,
+      "destinations": 0,
+      "fingerprint": 780661912,
+      "sha256": "a1314c17833055ecf9cf6d697253536101e44d368427bc2b133f7f5ba12dc0d5",
+      "dimensions": [
+        1417,
+        1250
+      ],
+      "prior_png_hash_verified": true
+    },
+    {
+      "region": "R10",
+      "name": "Nord-Est",
+      "version": "C03-V2",
+      "surfaces": 26,
+      "vertices": 685,
+      "territories": 7,
+      "destinations": 7,
+      "fingerprint": 4278483138,
+      "sha256": "02983eb65c37b8609f00d25ca5b376fcf2a6582ec7fdac8c48e3839537f6cebb",
+      "dimensions": [
+        1434,
+        1421
+      ],
+      "prior_png_hash_verified": true
+    },
+    {
+      "region": "R11",
+      "name": "Alaska",
+      "version": "C04-V2",
+      "surfaces": 35,
+      "vertices": 787,
+      "territories": 1,
+      "destinations": 3,
+      "fingerprint": 2847444602,
+      "sha256": "95a26fb4b34763cf4083f342ec242428289f9a281bacd5d773fc140e70245916",
+      "dimensions": [
+        1722,
+        1391
+      ],
+      "prior_png_hash_verified": true
+    },
+    {
+      "region": "R12",
+      "name": "Hawaï",
+      "version": "C04-V2",
+      "surfaces": 10,
+      "vertices": 148,
+      "territories": 1,
+      "destinations": 3,
+      "fingerprint": 2145815493,
+      "sha256": "385ca7d4c51d7884fcd25c7622c9503f10c884f1f41108a697528814f38ccab4",
+      "dimensions": [
+        1620,
+        1350
+      ],
+      "prior_png_hash_verified": true
+    }
+  ],
+  "world": {
+    "sha256": "005538f5a1ffee2ecab6f07c42e3e202aa017cca24dd35ef24228d12bc69721b",
+    "dimensions": [
+      2896,
+      2386
+    ],
+    "prior_png_hash_verified": false,
+    "active_regions": [
+      "R01",
+      "R02",
+      "R04",
+      "R05",
+      "R06",
+      "R08"
+    ]
+  },
+  "limitations": [
+    "Empreintes PNG historiques absentes des rapports monde et Pacifique; empreintes actuelles enregistrées.",
+    "Pas de test interactif, ni certification BB-GFX V2.",
+    "Harmonisation de présentation uniquement; styles internes des cartes validées conservés."
+  ]
+}

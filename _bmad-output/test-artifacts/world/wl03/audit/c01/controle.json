@@ -1,0 +1,461 @@
+{
+  "source_commit": "4fdc0dea347963b810c256acf9357074cbc74398",
+  "source_blob": "bfbb99474943bd144cf90d0a69814dfd9a62683f",
+  "geometry_sha256": "c1e9be699de315c19f0d02b9a6ff031cd0856443cfb30fb2f92201d5e5441f13",
+  "destinations_sha256": "500e0c49ac57e458eb8678380d56551f3603ffc34230d9af3fcfeeab74a903cc",
+  "assets_checked": 32,
+  "preferred_revisions_checked": 6,
+  "regions": [
+    {
+      "region": "R02",
+      "name": "Rocheuses",
+      "surfaces": 7,
+      "vertices": 549,
+      "fingerprint": 2493773268,
+      "territories": [
+        "CO",
+        "ID",
+        "MT",
+        "UT",
+        "WY"
+      ],
+      "destinations": [
+        {
+          "id": "BB-D0033",
+          "name": "Fort Benton",
+          "x": 442.0,
+          "y": 136.0,
+          "screen_anchor": [
+            732,
+            303
+          ],
+          "image_box": [
+            [
+              704,
+              263
+            ],
+            [
+              57,
+              40
+            ]
+          ]
+        },
+        {
+          "id": "BB-D0031",
+          "name": "Billings",
+          "x": 505.0,
+          "y": 161.0,
+          "screen_anchor": [
+            921,
+            378
+          ],
+          "image_box": [
+            [
+              887,
+              330
+            ],
+            [
+              69,
+              48
+            ]
+          ]
+        },
+        {
+          "id": "BB-D0032",
+          "name": "West Yellowstone",
+          "x": 432.0,
+          "y": 195.0,
+          "screen_anchor": [
+            702,
+            480
+          ],
+          "image_box": [
+            [
+              674,
+              440
+            ],
+            [
+              57,
+              40
+            ]
+          ]
+        },
+        {
+          "id": "BB-D0027",
+          "name": "Denver",
+          "x": 475.0,
+          "y": 365.0,
+          "screen_anchor": [
+            831,
+            990
+          ],
+          "image_box": [
+            [
+              786,
+              930
+            ],
+            [
+              90,
+              60
+            ]
+          ]
+        },
+        {
+          "id": "BB-D0028",
+          "name": "Colorado Springs",
+          "x": 470.0,
+          "y": 390.0,
+          "screen_anchor": [
+            816,
+            1065
+          ],
+          "image_box": [
+            [
+              782,
+              1017
+            ],
+            [
+              69,
+              48
+            ]
+          ]
+        },
+        {
+          "id": "BB-D0029",
+          "name": "Telluride",
+          "x": 360.0,
+          "y": 435.0,
+          "screen_anchor": [
+            486,
+            1200
+          ],
+          "image_box": [
+            [
+              458,
+              1160
+            ],
+            [
+              57,
+              40
+            ]
+          ]
+        },
+        {
+          "id": "BB-D0030",
+          "name": "Bent's Old Fort",
+          "x": 443.5,
+          "y": 442.0,
+          "screen_anchor": [
+            736,
+            1221
+          ],
+          "image_box": [
+            [
+              706,
+              1182
+            ],
+            [
+              60,
+              39
+            ]
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "asset": "B02-M04",
+          "territory": "CO",
+          "x": 493.5012114495531,
+          "y": 321.5227188573453,
+          "width": 60.850345455271245,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B02-M03",
+          "territory": "CO",
+          "x": 408.16705877288786,
+          "y": 407.0431350853104,
+          "width": 60.850345455271245,
+          "coverage": 0.99883985109575
+        },
+        {
+          "asset": "B02-M04",
+          "territory": "ID",
+          "x": 364.68864844937116,
+          "y": 254.1239933963817,
+          "width": 59.57066839066759,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B02-M03",
+          "territory": "ID",
+          "x": 355.33379085715694,
+          "y": 197.58099611515172,
+          "width": 59.57066839066759,
+          "coverage": 0.9962054784074074
+        },
+        {
+          "asset": "B02-M04",
+          "territory": "MT",
+          "x": 487.87325006792423,
+          "y": 122.1484221685873,
+          "width": 56.59172734704473,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B02-M03",
+          "territory": "MT",
+          "x": 385.3146538278897,
+          "y": 154.46991885940187,
+          "width": 56.59172734704473,
+          "coverage": 0.9995247581409067
+        },
+        {
+          "asset": "B02-M04",
+          "territory": "UT",
+          "x": 398.2358259886674,
+          "y": 360.9197420840475,
+          "width": 50.71379308723318,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B02-M03",
+          "territory": "UT",
+          "x": 389.26151702218186,
+          "y": 324.0477738205027,
+          "width": 50.71379308723318,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B02-M04",
+          "territory": "WY",
+          "x": 445.80822120272427,
+          "y": 272.96666859423783,
+          "width": 46.41725284762983,
+          "coverage": 1.0
+        }
+      ],
+      "assets_used": [
+        "B01-O02",
+        "B01-P02",
+        "B02-M03",
+        "B02-M04",
+        "B04-L01",
+        "B04-M01",
+        "B04-P01",
+        "B04-V01",
+        "B05-O01"
+      ],
+      "dimensions": [
+        1233,
+        1675
+      ],
+      "sha256": "30909cf79f4fa2ddcd473db52d1cb48fbb923bc1d52c271ec771abe9a86a05d1"
+    },
+    {
+      "region": "R03",
+      "name": "Sud-Ouest",
+      "surfaces": 6,
+      "vertices": 294,
+      "fingerprint": 3380306503,
+      "territories": [
+        "AZ",
+        "IND-02",
+        "NM"
+      ],
+      "destinations": [],
+      "placements": [
+        {
+          "asset": "B02-M06",
+          "territory": "AZ",
+          "x": 287.34211428717464,
+          "y": 423.73118070395697,
+          "width": 37.55259426696709,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B02-M06",
+          "territory": "IND-02",
+          "x": 454.72215184349733,
+          "y": 471.22147894864935,
+          "width": 25,
+          "coverage": 0.9947390343812214
+        },
+        {
+          "asset": "B02-M06",
+          "territory": "NM",
+          "x": 332.9697761144301,
+          "y": 502.773424374318,
+          "width": 63.831708388804174,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B02-M07",
+          "territory": "NM",
+          "x": 357.86859178618374,
+          "y": 587.2829697753822,
+          "width": 63.831708388804174,
+          "coverage": 0.9887369089511648
+        }
+      ],
+      "assets_used": [
+        "B01-O02",
+        "B01-P02",
+        "B02-M06",
+        "B02-M07",
+        "B05-O01"
+      ],
+      "dimensions": [
+        1023,
+        1414
+      ],
+      "sha256": "9eb16e46512a22ce439d1f7cc4c07bb02b9181a2b6de1b2dd6b7734591895281"
+    },
+    {
+      "region": "R04",
+      "name": "Grandes Plaines",
+      "surfaces": 12,
+      "vertices": 640,
+      "fingerprint": 572122491,
+      "territories": [
+        "KS",
+        "ND",
+        "NE",
+        "OK",
+        "SD"
+      ],
+      "destinations": [
+        {
+          "id": "BB-D0046",
+          "name": "Dodge City",
+          "x": 550.0,
+          "y": 391.0,
+          "screen_anchor": [
+            480,
+            1140
+          ],
+          "image_box": [
+            [
+              452,
+              1100
+            ],
+            [
+              57,
+              40
+            ]
+          ]
+        },
+        {
+          "id": "BB-D0045",
+          "name": "Wichita",
+          "x": 612.0,
+          "y": 407.0,
+          "screen_anchor": [
+            666,
+            1188
+          ],
+          "image_box": [
+            [
+              632,
+              1140
+            ],
+            [
+              69,
+              48
+            ]
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "asset": "B02-M07",
+          "territory": "KS",
+          "x": 592.3548656232197,
+          "y": 371.6724437877636,
+          "width": 46.47697966940381,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B02-M07",
+          "territory": "ND",
+          "x": 632.0022494592813,
+          "y": 194.3420076316494,
+          "width": 65.36061554172984,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B03-F03",
+          "territory": "ND",
+          "x": 644.6599012393331,
+          "y": 150.04297509341723,
+          "width": 65.36061554172984,
+          "coverage": 0.9999987466221467
+        },
+        {
+          "asset": "B03-F01",
+          "territory": "ND",
+          "x": 581.5004911273811,
+          "y": 120.36371586494059,
+          "width": 29.345582488123604,
+          "coverage": 0.9997039251760623
+        },
+        {
+          "asset": "B02-M07",
+          "territory": "NE",
+          "x": 671.3405993914473,
+          "y": 334.989553650673,
+          "width": 48.83045701038516,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B02-M07",
+          "territory": "OK",
+          "x": 552.8401318799157,
+          "y": 459.44258471172986,
+          "width": 63.27871353544966,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B03-F03",
+          "territory": "OK",
+          "x": 660.4637646895947,
+          "y": 514.8834568101674,
+          "width": 63.27871353544966,
+          "coverage": 0.992873228217372
+        },
+        {
+          "asset": "B02-M07",
+          "territory": "SD",
+          "x": 594.856611766011,
+          "y": 280.36688421008034,
+          "width": 63.87361414397146,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B03-F03",
+          "territory": "SD",
+          "x": 532.9512969163125,
+          "y": 236.37285016981915,
+          "width": 63.87361414397146,
+          "coverage": 0.9999986914663455
+        }
+      ],
+      "assets_used": [
+        "B01-O02",
+        "B01-P02",
+        "B02-M07",
+        "B03-F01",
+        "B03-F03",
+        "B04-P01",
+        "B04-V01",
+        "B05-O01"
+      ],
+      "dimensions": [
+        1242,
+        2084
+      ],
+      "sha256": "de13185c3bea85bf13ae3be10963599776dd17540b8c2ce8e6c448c85c86ab68"
+    }
+  ],
+  "certification": "exploratory"
+}

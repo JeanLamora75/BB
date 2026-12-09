@@ -1,0 +1,634 @@
+{
+  "schema_version": 1,
+  "scope": "world-lab exploratory",
+  "source_commit": "4fdc0dea347963b810c256acf9357074cbc74398",
+  "source_blob": "bfbb99474943bd144cf90d0a69814dfd9a62683f",
+  "geometry": {
+    "path": "_bmad-output/planning-artifacts/architecture/spike-world/checkpoint-wl03/WL03-1b-regions.svg",
+    "sha256": "c1e9be699de315c19f0d02b9a6ff031cd0856443cfb30fb2f92201d5e5441f13",
+    "master_branch": "spike/world-lab-w05",
+    "master_path": "_bmad-output/planning-artifacts/architecture/spike-world/checkpoint-w05/W05-maitre.svg"
+  },
+  "resources": [
+    {
+      "id": "B01-P01",
+      "source_filename": "a_seamless_tileable_aged_parchment_background_wa.png",
+      "original": {
+        "path": "assets/world/textures/B01-P01.png",
+        "sha256": "7adaaffd2fffefabd0de05d1016d8c1303c4b8a4ca1ca43e49807a0a626346d3"
+      },
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "artistic_status": "validated_by_owner",
+      "technical_status": "exploratory",
+      "preferred": {
+        "path": "assets/world/textures/B01-P01-R1.png",
+        "sha256": "8646e9c73d6e1d40de313178eb5c17dff0133f1788de3957552eed2b42733e26"
+      },
+      "revision": "R1",
+      "correction_status": "validated_by_owner"
+    },
+    {
+      "id": "B01-P02",
+      "source_filename": "a_seamless_textured_parchment_background_warm_bei.png",
+      "original": {
+        "path": "assets/world/textures/B01-P02.png",
+        "sha256": "d226b555a7cf77f40020c9cec4fd12c161d6382647fdbe4cc7874fb4eb44bf6a"
+      },
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "mode": "RGB",
+      "artistic_status": "validated_by_owner",
+      "technical_status": "exploratory",
+      "preferred": {
+        "path": "assets/world/textures/B01-P02-R1.png",
+        "sha256": "fb4e2bf49a27b0710efd9276369118452d03c17dd52fb0aaf22506ad01bdb877"
+      },
+      "revision": "R1",
+      "correction_status": "validated_by_owner"
+    },
+    {
+      "id": "B01-O01",
+      "source_filename": "a_seamless_tileable_textured_background_of_styliz.png",
+      "original": {
+        "path": "assets/world/textures/B01-O01.png",
+        "sha256": "1c9c132d941f0a16a343c18b63d802f1690581a0cc3815c8da3240d61f13b99e"
+      },
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "artistic_status": "validated_by_owner",
+      "technical_status": "exploratory",
+      "preferred": {
+        "path": "assets/world/textures/B01-O01-R1.png",
+        "sha256": "86eafca0290d8298f0cc885cea700d50377ee635351c6ef5dee31f208eb88add"
+      },
+      "revision": "R1",
+      "correction_status": "validated_by_owner"
+    },
+    {
+      "id": "B01-O02",
+      "source_filename": "a_seamless_tileable_vintage_comic_style_ocean_tex.png",
+      "original": {
+        "path": "assets/world/textures/B01-O02.png",
+        "sha256": "6ea3dff4d577515a599f3c3d3ef5445a12e72c712f782959e3ac9d65c8c496cd"
+      },
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "mode": "RGB",
+      "artistic_status": "validated_by_owner",
+      "technical_status": "exploratory",
+      "preferred": {
+        "path": "assets/world/textures/B01-O02-R1.png",
+        "sha256": "a85c601339987d8d3e0050553e9289a06ae819ed02a5054b9240d1651bf3fc0a"
+      },
+      "revision": "R1",
+      "correction_status": "validated_by_owner"
+    },
+    {
+      "id": "B02-M01",
+      "source_filename": "sommet_montagneux_médiéval_aux_crêtes_escarpées.png",
+      "original": {
+        "path": "assets/world/mountains/B02-M01.png",
+        "sha256": "b1b86a6b885cfced6d5773f88f1c1c6ccb8785354d05cefa7e3f833e2bbc8ff2"
+      },
+      "dimensions": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "artistic_status": "validated_by_owner",
+      "technical_status": "exploratory",
+      "preferred": {
+        "path": "assets/world/mountains/B02-M01.png",
+        "sha256": "b1b86a6b885cfced6d5773f88f1c1c6ccb8785354d05cefa7e3f833e2bbc8ff2"
+      }
+    },
+    {
+      "id": "B02-M02",
+      "source_filename": "massif_montagneux_médiéval_encré.png",
+      "original": {
+        "path": "assets/world/mountains/B02-M02.png",
+        "sha256": "dfdd6790f59534e39aa5ac897b5aaf0ba09a707478d2159327e96614e3fbb3a9"
+      },
+      "dimensions": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "artistic_status": "validated_by_owner",
+      "technical_status": "exploratory",
+      "preferred": {
+        "path": "assets/world/mountains/B02-M02.png",
+        "sha256": "dfdd6790f59534e39aa5ac897b5aaf0ba09a707478d2159327e96614e3fbb3a9"
+      }
+    },
+    {
+      "id": "B02-M03",
+      "source_filename": "massif_montagneux_aux_trois_sommets.png",
+      "original": {
+        "path": "assets/world/mountains/B02-M03.png",
+        "sha256": "6827f1d54a90b1c8389713a2dc3fe78e3e3a7205a91e38a4a6a2c1d0a4533e3e"
+      },
+      "dimensions": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "artistic_status": "validated_by_owner",
+      "technical_status": "exploratory",
+      "preferred": {
+        "path": "assets/world/mountains/B02-M03.png",
+        "sha256": "6827f1d54a90b1c8389713a2dc3fe78e3e3a7205a91e38a4a6a2c1d0a4533e3e"
+      }
+    },
+    {
+      "id": "B02-M04",
+      "source_filename": "chaîne_de_montagnes_médiévales_enneigées.png",
+      "original": {
+        "path": "assets/world/mountains/B02-M04.png",
+        "sha256": "18cee7bafaf0661aeab51e4e70dfd41c29a72de45a2508d956fb8d83908c17bd"
+      },
+      "dimensions": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "artistic_status": "validated_by_owner",
+      "technical_status": "exploratory",
+      "preferred": {
+        "path": "assets/world/mountains/B02-M04.png",
+        "sha256": "18cee7bafaf0661aeab51e4e70dfd41c29a72de45a2508d956fb8d83908c17bd"
+      }
+    },
+    {
+      "id": "B02-M05",
+      "source_filename": "massif_alpin_enneigé_en_style_gravure.png",
+      "original": {
+        "path": "assets/world/mountains/B02-M05.png",
+        "sha256": "46f9bd3f7813a481905e23dde0cae89f2072393fbd2f383fb7d31c3bc17f2fe9"
+      },
+      "dimensions": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "artistic_status": "validated_by_owner",
+      "technical_status": "exploratory",
+      "preferred": {
+        "path": "assets/world/mountains/B02-M05.png",
+        "sha256": "46f9bd3f7813a481905e23dde0cae89f2072393fbd2f383fb7d31c3bc17f2fe9"
+      }
+    },
+    {
+      "id": "B02-M06",
+      "source_filename": "relief_montagneux_médiéval_encrée.png",
+      "original": {
+        "path": "assets/world/mountains/B02-M06.png",
+        "sha256": "6de06ea4b5d12f550a160324c7f1b7cb9d142b3be195e9c191ba6d55c834b234"
+      },
+      "dimensions": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "artistic_status": "validated_by_owner",
+      "technical_status": "exploratory",
+      "preferred": {
+        "path": "assets/world/mountains/B02-M06.png",
+        "sha256": "6de06ea4b5d12f550a160324c7f1b7cb9d142b3be195e9c191ba6d55c834b234"
+      }
+    },
+    {
+      "id": "B02-M07",
+      "source_filename": "collines_rocheuses_médiévales_encrées.png",
+      "original": {
+        "path": "assets/world/mountains/B02-M07.png",
+        "sha256": "7e3a1a4abf4f88999834eccf7cc6c789264c2a560ff2e2866fb8aaffbfc96d84"
+      },
+      "dimensions": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "artistic_status": "validated_by_owner",
+      "technical_status": "exploratory",
+      "preferred": {
+        "path": "assets/world/mountains/B02-M07.png",
+        "sha256": "7e3a1a4abf4f88999834eccf7cc6c789264c2a560ff2e2866fb8aaffbfc96d84"
+      }
+    },
+    {
+      "id": "B02-M08",
+      "source_filename": "montagnes_médiévales_aux_pics_escarpés.png",
+      "original": {
+        "path": "assets/world/mountains/B02-M08.png",
+        "sha256": "736dcc62ad002debc7b3c1f7361fbc5b12e0fee2775d4c0f4067a3877b7381e7"
+      },
+      "dimensions": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "artistic_status": "validated_by_owner",
+      "technical_status": "exploratory",
+      "preferred": {
+        "path": "assets/world/mountains/B02-M08.png",
+        "sha256": "736dcc62ad002debc7b3c1f7361fbc5b12e0fee2775d4c0f4067a3877b7381e7"
+      }
+    },
+    {
+      "id": "B03-F01",
+      "source_filename": "a_standalone_detailed_comic_fantasy_illustration_o.png",
+      "original": {
+        "path": "assets/world/forests/B03-F01.png",
+        "sha256": "886e110b30d89ed9e8bd69b6f3e49f3fcf9a89ef980b2797acb5bdfcdb1c2819"
+      },
+      "dimensions": [
+        1310,
+        1200
+      ],
+      "mode": "RGBA",
+      "artistic_status": "validated_by_owner",
+      "technical_status": "exploratory",
+      "preferred": {
+        "path": "assets/world/forests/B03-F01.png",
+        "sha256": "886e110b30d89ed9e8bd69b6f3e49f3fcf9a89ef980b2797acb5bdfcdb1c2819"
+      }
+    },
+    {
+      "id": "B03-F02",
+      "source_filename": "a_detailed_comic_style_illustration_of_a_single_ev.png",
+      "original": {
+        "path": "assets/world/forests/B03-F02.png",
+        "sha256": "08be24ffbf86033436a9d0e8e9839e061ca2a79eccddf4471208b0b97546568c"
+      },
+      "dimensions": [
+        1199,
+        1312
+      ],
+      "mode": "RGBA",
+      "artistic_status": "validated_by_owner",
+      "technical_status": "exploratory",
+      "preferred": {
+        "path": "assets/world/forests/B03-F02.png",
+        "sha256": "08be24ffbf86033436a9d0e8e9839e061ca2a79eccddf4471208b0b97546568c"
+      }
+    },
+    {
+      "id": "B03-F03",
+      "source_filename": "a_detailed_comic_style_illustration_of_a_small_gro.png",
+      "original": {
+        "path": "assets/world/forests/B03-F03.png",
+        "sha256": "d8e1d27e4d93dd8177ff9321fae030d238d243cba01668a727c9fc87fa966e87"
+      },
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "artistic_status": "validated_by_owner",
+      "technical_status": "exploratory",
+      "preferred": {
+        "path": "assets/world/forests/B03-F03.png",
+        "sha256": "d8e1d27e4d93dd8177ff9321fae030d238d243cba01668a727c9fc87fa966e87"
+      }
+    },
+    {
+      "id": "B03-F04",
+      "source_filename": "a_standalone_comic_style_illustration_of_a_small_e.png",
+      "original": {
+        "path": "assets/world/forests/B03-F04.png",
+        "sha256": "222b2db29633c22a1405f7458d4369a6e9c8e376315b7e4c9fb76deb111c6d84"
+      },
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "artistic_status": "validated_by_owner",
+      "technical_status": "exploratory",
+      "preferred": {
+        "path": "assets/world/forests/B03-F04.png",
+        "sha256": "222b2db29633c22a1405f7458d4369a6e9c8e376315b7e4c9fb76deb111c6d84"
+      }
+    },
+    {
+      "id": "B03-F05",
+      "source_filename": "a_detailed_comic_fantasy_style_forest_cluster_illu.png",
+      "original": {
+        "path": "assets/world/forests/B03-F05.png",
+        "sha256": "ce76697258f88a9180f3df7b1264216b49b9c24eca56c025d3aba52f976ad132"
+      },
+      "dimensions": [
+        1774,
+        887
+      ],
+      "mode": "RGBA",
+      "artistic_status": "validated_by_owner",
+      "technical_status": "exploratory",
+      "preferred": {
+        "path": "assets/world/forests/B03-F05.png",
+        "sha256": "ce76697258f88a9180f3df7b1264216b49b9c24eca56c025d3aba52f976ad132"
+      }
+    },
+    {
+      "id": "B03-F06",
+      "source_filename": "a_detailed_comic_style_illustration_of_a_large_den.png",
+      "original": {
+        "path": "assets/world/forests/B03-F06.png",
+        "sha256": "c0c7700535ebcf23f99f3b7fabf931c2a283a149d3aa3ee20f87654eed756d35"
+      },
+      "dimensions": [
+        1774,
+        887
+      ],
+      "mode": "RGBA",
+      "artistic_status": "validated_by_owner",
+      "technical_status": "exploratory",
+      "preferred": {
+        "path": "assets/world/forests/B03-F06-R1.png",
+        "sha256": "9577e9ba4b33f0b72ee1b6e3d72aec54a5ac242dea688c0d2c34a1818e7a1cd0"
+      },
+      "revision": "R1",
+      "correction_status": "validated_by_owner"
+    },
+    {
+      "id": "B03-F07",
+      "source_filename": "a_detailed_comic_illustration_style_forest_cluster.png",
+      "original": {
+        "path": "assets/world/forests/B03-F07.png",
+        "sha256": "2d5dc2683e8777914ee33d9ec330877d907a4eb75199207c1c51e9bf93c40fa8"
+      },
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "artistic_status": "validated_by_owner",
+      "technical_status": "exploratory",
+      "preferred": {
+        "path": "assets/world/forests/B03-F07.png",
+        "sha256": "2d5dc2683e8777914ee33d9ec330877d907a4eb75199207c1c51e9bf93c40fa8"
+      }
+    },
+    {
+      "id": "B03-F08",
+      "source_filename": "a_detailed_isolated_illustration_transparent_back.png",
+      "original": {
+        "path": "assets/world/forests/B03-F08.png",
+        "sha256": "a39c5a9befef38c01d5d8aa54fa382dafebe998ae52fd629a75795acece84a81"
+      },
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "artistic_status": "validated_by_owner",
+      "technical_status": "exploratory",
+      "preferred": {
+        "path": "assets/world/forests/B03-F08-R1.png",
+        "sha256": "8f458c289fa8c38432092ccd78d3e6a6c8d08491c43bef5b3293ae7ec2550f45"
+      },
+      "revision": "R1",
+      "correction_status": "validated_by_owner"
+    },
+    {
+      "id": "B04-M01",
+      "source_filename": "a_detailed_comic_style_illustrated_medieval_fanta.png",
+      "original": {
+        "path": "assets/world/destinations/B04-M01.png",
+        "sha256": "62cc5202e833bcfaa5bbf8ee05726b069947403105cdf7e45064031e4a8e8a02"
+      },
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "artistic_status": "validated_by_owner",
+      "technical_status": "exploratory",
+      "preferred": {
+        "path": "assets/world/destinations/B04-M01.png",
+        "sha256": "62cc5202e833bcfaa5bbf8ee05726b069947403105cdf7e45064031e4a8e8a02"
+      }
+    },
+    {
+      "id": "B04-V01",
+      "source_filename": "a_detailed_comic_illustration_style_medieval_town.png",
+      "original": {
+        "path": "assets/world/destinations/B04-V01.png",
+        "sha256": "68e5958a4d5de0caadba2a8f4b029ba6942abbbea42f59f27240fc2f3c36d296"
+      },
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "artistic_status": "validated_by_owner",
+      "technical_status": "exploratory",
+      "preferred": {
+        "path": "assets/world/destinations/B04-V01.png",
+        "sha256": "68e5958a4d5de0caadba2a8f4b029ba6942abbbea42f59f27240fc2f3c36d296"
+      }
+    },
+    {
+      "id": "B04-P01",
+      "source_filename": "a_detailed_comic_style_illustration_on_a_transpare.png",
+      "original": {
+        "path": "assets/world/destinations/B04-P01.png",
+        "sha256": "0cd3d110c252310bf6ed6a1d520752fae4aa78215c954293ce8080453da6ee93"
+      },
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "artistic_status": "validated_by_owner",
+      "technical_status": "exploratory",
+      "preferred": {
+        "path": "assets/world/destinations/B04-P01.png",
+        "sha256": "0cd3d110c252310bf6ed6a1d520752fae4aa78215c954293ce8080453da6ee93"
+      }
+    },
+    {
+      "id": "B04-L01",
+      "source_filename": "a_detailed_comic_style_illustration_of_a_fortified.png",
+      "original": {
+        "path": "assets/world/destinations/B04-L01.png",
+        "sha256": "092bdb4cfaf57a16d6ca00a6fa5e9e3a046501a9ad703edb1e6df85d9df4ce1d"
+      },
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "artistic_status": "validated_by_owner",
+      "technical_status": "exploratory",
+      "preferred": {
+        "path": "assets/world/destinations/B04-L01.png",
+        "sha256": "092bdb4cfaf57a16d6ca00a6fa5e9e3a046501a9ad703edb1e6df85d9df4ce1d"
+      }
+    },
+    {
+      "id": "B05-O01",
+      "source_filename": "a_detailed_illustrated_emblem_icon_a_stylized_med.png",
+      "original": {
+        "path": "assets/world/ornaments/B05-O01.png",
+        "sha256": "29163bb8b39727c76057eac1f9c0dbcc48d6e6cd93cf7024570d0ffad1c6716f"
+      },
+      "dimensions": [
+        1295,
+        1214
+      ],
+      "mode": "RGBA",
+      "artistic_status": "validated_by_owner",
+      "technical_status": "exploratory",
+      "preferred": {
+        "path": "assets/world/ornaments/B05-O01.png",
+        "sha256": "29163bb8b39727c76057eac1f9c0dbcc48d6e6cd93cf7024570d0ffad1c6716f"
+      }
+    },
+    {
+      "id": "B05-O02",
+      "source_filename": "a_detailed_comic_style_illustration_on_transparent.png",
+      "original": {
+        "path": "assets/world/ornaments/B05-O02.png",
+        "sha256": "8d0ffcc073f8f1747bf125b0a44e80cd29eed4aadc1746a092f7ca12999d12fa"
+      },
+      "dimensions": [
+        1312,
+        1199
+      ],
+      "mode": "RGBA",
+      "artistic_status": "validated_by_owner",
+      "technical_status": "exploratory",
+      "preferred": {
+        "path": "assets/world/ornaments/B05-O02.png",
+        "sha256": "8d0ffcc073f8f1747bf125b0a44e80cd29eed4aadc1746a092f7ca12999d12fa"
+      }
+    },
+    {
+      "id": "B05-O03",
+      "source_filename": "a_detailed_comic_illustration_of_a_sea_monster_sea.png",
+      "original": {
+        "path": "assets/world/ornaments/B05-O03.png",
+        "sha256": "2f2ed8a4e06291dfaaa372ac625aa4b50b963d01b1db33a53292bd3e1d575c59"
+      },
+      "dimensions": [
+        1312,
+        1199
+      ],
+      "mode": "RGBA",
+      "artistic_status": "validated_by_owner",
+      "technical_status": "exploratory",
+      "preferred": {
+        "path": "assets/world/ornaments/B05-O03.png",
+        "sha256": "2f2ed8a4e06291dfaaa372ac625aa4b50b963d01b1db33a53292bd3e1d575c59"
+      }
+    },
+    {
+      "id": "B05-O04",
+      "source_filename": "a_detailed_illustration_of_a_spiked_battle_worn_f.png",
+      "original": {
+        "path": "assets/world/ornaments/B05-O04.png",
+        "sha256": "838a2576bdeaf72212374804d3e9723d027dac6b0f5b53d9970c6ce8ab1b67ff"
+      },
+      "dimensions": [
+        1312,
+        1199
+      ],
+      "mode": "RGBA",
+      "artistic_status": "validated_by_owner",
+      "technical_status": "exploratory",
+      "preferred": {
+        "path": "assets/world/ornaments/B05-O04.png",
+        "sha256": "838a2576bdeaf72212374804d3e9723d027dac6b0f5b53d9970c6ce8ab1b67ff"
+      }
+    },
+    {
+      "id": "B05-O05",
+      "source_filename": "a_detailed_high_resolution_comic_illustration_of.png",
+      "original": {
+        "path": "assets/world/ornaments/B05-O05.png",
+        "sha256": "09492db512ded1b4672b0ac7e61c75fee6427c83b9cbf03f39312c56c2c5ca1e"
+      },
+      "dimensions": [
+        1312,
+        1199
+      ],
+      "mode": "RGBA",
+      "artistic_status": "validated_by_owner",
+      "technical_status": "exploratory",
+      "preferred": {
+        "path": "assets/world/ornaments/B05-O05.png",
+        "sha256": "09492db512ded1b4672b0ac7e61c75fee6427c83b9cbf03f39312c56c2c5ca1e"
+      }
+    },
+    {
+      "id": "B05-O06",
+      "source_filename": "a_detailed_illustration_of_an_old_parchment_scroll.png",
+      "original": {
+        "path": "assets/world/ornaments/B05-O06.png",
+        "sha256": "df60cf73417c57ed0664f08e3039d4c837e876a3a68a9d5324f6dc18ab8e65d7"
+      },
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "artistic_status": "validated_by_owner",
+      "technical_status": "exploratory",
+      "preferred": {
+        "path": "assets/world/ornaments/B05-O06.png",
+        "sha256": "df60cf73417c57ed0664f08e3039d4c837e876a3a68a9d5324f6dc18ab8e65d7"
+      }
+    },
+    {
+      "id": "B05-O07",
+      "source_filename": "a_high_detail_comic_style_fantasy_metal_plaque_ban.png",
+      "original": {
+        "path": "assets/world/ornaments/B05-O07.png",
+        "sha256": "dae5cdfeac791ffef73136642298b10c5647340fdb0b8ab5044dfdcd8158870b"
+      },
+      "dimensions": [
+        2172,
+        724
+      ],
+      "mode": "RGBA",
+      "artistic_status": "validated_by_owner",
+      "technical_status": "exploratory",
+      "preferred": {
+        "path": "assets/world/ornaments/B05-O07.png",
+        "sha256": "dae5cdfeac791ffef73136642298b10c5647340fdb0b8ab5044dfdcd8158870b"
+      }
+    },
+    {
+      "id": "B05-O08",
+      "source_filename": "a_detailed_illustration_of_an_old_heavy_padlock_in.png",
+      "original": {
+        "path": "assets/world/ornaments/B05-O08.png",
+        "sha256": "4fd9ec8297a78b02e5829b92beca61ce9f48b09094318d278f9e9fe66fa0312c"
+      },
+      "dimensions": [
+        1272,
+        1236
+      ],
+      "mode": "RGBA",
+      "artistic_status": "validated_by_owner",
+      "technical_status": "exploratory",
+      "preferred": {
+        "path": "assets/world/ornaments/B05-O08.png",
+        "sha256": "4fd9ec8297a78b02e5829b92beca61ce9f48b09094318d278f9e9fe66fa0312c"
+      }
+    }
+  ]
+}

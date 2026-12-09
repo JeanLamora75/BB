@@ -1,0 +1,735 @@
+{
+  "source_commit": "4fdc0dea347963b810c256acf9357074cbc74398",
+  "source_blob": "bfbb99474943bd144cf90d0a69814dfd9a62683f",
+  "geometry_sha256": "c1e9be699de315c19f0d02b9a6ff031cd0856443cfb30fb2f92201d5e5441f13",
+  "destinations_sha256": "500e0c49ac57e458eb8678380d56551f3603ffc34230d9af3fcfeeab74a903cc",
+  "assets_checked": 32,
+  "preferred_revisions_checked": 6,
+  "regions": [
+    {
+      "region": "R08",
+      "name": "Sud-Est",
+      "surfaces": 31,
+      "vertices": 877,
+      "fingerprint": 4101061561,
+      "territories": [
+        "FL",
+        "GA",
+        "IND-04",
+        "NC",
+        "SC"
+      ],
+      "destinations": [
+        {
+          "name": "Miami",
+          "territory": "FL",
+          "x": "1100",
+          "y": "750",
+          "category": "M"
+        },
+        {
+          "name": "Tampa",
+          "territory": "FL",
+          "x": "1055.5",
+          "y": "690.5",
+          "category": "V"
+        },
+        {
+          "name": "Orlando",
+          "territory": "FL",
+          "x": "1090",
+          "y": "672",
+          "category": "V"
+        },
+        {
+          "name": "Cedar Key",
+          "territory": "FL",
+          "x": "1038",
+          "y": "685",
+          "category": "P"
+        },
+        {
+          "name": "Fort Jefferson",
+          "territory": "FL",
+          "x": "1024",
+          "y": "778",
+          "category": "L"
+        },
+        {
+          "name": "Ocracoke",
+          "territory": "IND-04",
+          "x": "1203",
+          "y": "505",
+          "category": "P"
+        },
+        {
+          "name": "Cape Hatteras Lighthouse",
+          "territory": "IND-04",
+          "x": "1212.5",
+          "y": "487.5",
+          "category": "L"
+        }
+      ],
+      "assets_used": [
+        "B01-O02",
+        "B01-P02",
+        "B02-M03",
+        "B03-F01",
+        "B03-F03",
+        "B03-F05",
+        "B03-F06",
+        "B04-L01",
+        "B04-M01",
+        "B04-P01",
+        "B04-V01",
+        "B05-O01",
+        "B05-O02"
+      ],
+      "labels": [
+        {
+          "text": "Cape Hatteras Lighthouse",
+          "box": [
+            908.7734375,
+            227.0,
+            1289.2265625,
+            264.0
+          ],
+          "overlap_with_prior": 0
+        },
+        {
+          "text": "Ocracoke",
+          "box": [
+            998.25,
+            393.0,
+            1143.75,
+            430.0
+          ],
+          "overlap_with_prior": 0
+        },
+        {
+          "text": "Orlando",
+          "box": [
+            668.5078125,
+            894.0,
+            795.4921875,
+            931.0
+          ],
+          "overlap_with_prior": 0
+        },
+        {
+          "text": "Cedar Key",
+          "box": [
+            497.5078125,
+            943.0,
+            654.4921875,
+            980.0
+          ],
+          "overlap_with_prior": 0
+        },
+        {
+          "text": "Tampa",
+          "box": [
+            574.71875,
+            815.0,
+            681.28125,
+            852.0
+          ],
+          "overlap_with_prior": 0
+        },
+        {
+          "text": "Miami",
+          "box": [
+            710.3359375,
+            1128.0,
+            813.6640625,
+            1165.0
+          ],
+          "overlap_with_prior": 0
+        },
+        {
+          "text": "Fort Jefferson",
+          "box": [
+            430.6328125,
+            1212.0,
+            637.3671875,
+            1249.0
+          ],
+          "overlap_with_prior": 0
+        },
+        {
+          "text": "FLORIDE",
+          "box": [
+            779.2574238042612,
+            831.5102385466506,
+            907.9449238042612,
+            865.5102385466506
+          ],
+          "overlap_with_prior": 0
+        },
+        {
+          "text": "GÉORGIE",
+          "box": [
+            455.578125,
+            488.0,
+            588.421875,
+            522.0
+          ],
+          "overlap_with_prior": 0
+        },
+        {
+          "text": "IND-04",
+          "box": [
+            1110.9263555715831,
+            329.663786763095,
+            1214.5669805715831,
+            363.663786763095
+          ],
+          "overlap_with_prior": 0
+        },
+        {
+          "text": "CAROLINE DU NORD",
+          "box": [
+            545.5546875,
+            305.0,
+            824.4453125,
+            339.0
+          ],
+          "overlap_with_prior": 0
+        },
+        {
+          "text": "CAROLINE DU SUD",
+          "box": [
+            541.796875,
+            437.0,
+            798.203125,
+            471.0
+          ],
+          "overlap_with_prior": 0
+        }
+      ],
+      "placements": [
+        {
+          "asset": "B03-F05",
+          "territory": "FL",
+          "x": 987.4991299019173,
+          "y": 617.8449740213406,
+          "width": 52.07314763061423,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B03-F03",
+          "territory": "FL",
+          "x": 1089.9308235713302,
+          "y": 718.6840679311831,
+          "width": 38.36968772782102,
+          "coverage": 0.9999589860723955
+        },
+        {
+          "asset": "B03-F01",
+          "territory": "FL",
+          "x": 1068.8081155879906,
+          "y": 636.0542825145959,
+          "width": 24.666227825027793,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B03-F05",
+          "territory": "FL",
+          "x": 944.2476635391879,
+          "y": 607.3291484849493,
+          "width": 24.666227825027793,
+          "coverage": 0.9999612286058328
+        },
+        {
+          "asset": "B03-F06",
+          "territory": "GA",
+          "x": 1036.476365391614,
+          "y": 567.8078751755068,
+          "width": 30.495222588574592,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B02-M03",
+          "territory": "NC",
+          "x": 1070.17517065848,
+          "y": 457.8891157648364,
+          "width": 35.664544436424535,
+          "coverage": 0.9943172913253514
+        },
+        {
+          "asset": "B03-F05",
+          "territory": "SC",
+          "x": 1086.6646103653702,
+          "y": 506.9864133463984,
+          "width": 26.197617289129372,
+          "coverage": 1.0
+        }
+      ],
+      "grouped_destinations": [],
+      "dimensions": [
+        1320,
+        1640
+      ],
+      "sha256": "1ea50b2301ce8c5954e784e29b7e4c2ec19fbdc12c47c83faa92d1a41711b6a3"
+    },
+    {
+      "region": "R09",
+      "name": "Atlantique central",
+      "surfaces": 16,
+      "vertices": 590,
+      "fingerprint": 780661912,
+      "territories": [
+        "DE",
+        "IND-03",
+        "MD",
+        "NJ",
+        "PA",
+        "VA",
+        "WV"
+      ],
+      "destinations": [],
+      "assets_used": [
+        "B01-O02",
+        "B01-P02",
+        "B02-M03",
+        "B03-F03",
+        "B03-F05",
+        "B05-O01",
+        "B05-O02"
+      ],
+      "labels": [
+        {
+          "text": "DELAWARE",
+          "box": [
+            838.65625,
+            658.0,
+            995.34375,
+            692.0
+          ],
+          "overlap_with_prior": 0
+        },
+        {
+          "text": "IND-03",
+          "box": [
+            1018.1796875,
+            602.0,
+            1121.8203125,
+            636.0
+          ],
+          "overlap_with_prior": 0
+        },
+        {
+          "text": "MARYLAND",
+          "box": [
+            457.7734375,
+            517.0,
+            618.2265625,
+            551.0
+          ],
+          "overlap_with_prior": 0
+        },
+        {
+          "text": "NEW JERSEY",
+          "box": [
+            710.4765625,
+            377.0,
+            887.5234375,
+            411.0
+          ],
+          "overlap_with_prior": 0
+        },
+        {
+          "text": "PENNSYLVANIE",
+          "box": [
+            432.2109375,
+            258.0,
+            643.7890625,
+            292.0
+          ],
+          "overlap_with_prior": 0
+        },
+        {
+          "text": "VIRGINIE",
+          "box": [
+            360.0546875,
+            740.0,
+            495.9453125,
+            774.0
+          ],
+          "overlap_with_prior": 0
+        },
+        {
+          "text": "VIRGINIE-OCC.",
+          "box": [
+            247.5546875,
+            506.0,
+            454.4453125,
+            540.0
+          ],
+          "overlap_with_prior": 0
+        }
+      ],
+      "placements": [
+        {
+          "asset": "B03-F03",
+          "territory": "DE",
+          "x": 1181.7099445613542,
+          "y": 363.04376948049884,
+          "width": 24.119640414713423,
+          "coverage": 0.9953266703282295
+        },
+        {
+          "asset": "B03-F03",
+          "territory": "IND-03",
+          "x": 1293.2830489497926,
+          "y": 385.3702589708555,
+          "width": 22,
+          "coverage": 0.991207332910521
+        },
+        {
+          "asset": "B03-F03",
+          "territory": "MD",
+          "x": 1119.421876847834,
+          "y": 349.7299230173357,
+          "width": 22.193051520978365,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B03-F03",
+          "territory": "NJ",
+          "x": 1197.6743118557251,
+          "y": 305.00542500155234,
+          "width": 22,
+          "coverage": 0.9903423655328115
+        },
+        {
+          "asset": "B02-M03",
+          "territory": "PA",
+          "x": 1147.6076027899067,
+          "y": 311.46190029947866,
+          "width": 40.83079276163037,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B03-F05",
+          "territory": "PA",
+          "x": 1089.118857448838,
+          "y": 305.268674829955,
+          "width": 36.08302616144079,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B02-M03",
+          "territory": "VA",
+          "x": 1108.1773946184048,
+          "y": 427.4103430584996,
+          "width": 31.8050343779047,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B02-M03",
+          "territory": "WV",
+          "x": 1063.2801481966337,
+          "y": 390.59264127642206,
+          "width": 30.157125925744317,
+          "coverage": 1.0
+        }
+      ],
+      "grouped_destinations": [],
+      "dimensions": [
+        1417,
+        1250
+      ],
+      "sha256": "0b1e06f9e8bcaefecc6a41298584e4a9326c9131ed1eec12cd12b9302fb1a3a7"
+    },
+    {
+      "region": "R10",
+      "name": "Nord-Est",
+      "surfaces": 26,
+      "vertices": 685,
+      "fingerprint": 4278483138,
+      "territories": [
+        "CT",
+        "MA",
+        "ME",
+        "NH",
+        "NY",
+        "RI",
+        "VT"
+      ],
+      "destinations": [
+        {
+          "name": "New York",
+          "territory": "NY",
+          "x": "1200",
+          "y": "280",
+          "category": "M"
+        },
+        {
+          "name": "Buffalo",
+          "territory": "NY",
+          "x": "1035",
+          "y": "248.5",
+          "category": "V"
+        },
+        {
+          "name": "Albany",
+          "territory": "NY",
+          "x": "1195",
+          "y": "235",
+          "category": "V"
+        },
+        {
+          "name": "Lake Placid",
+          "territory": "NY",
+          "x": "1205",
+          "y": "210",
+          "category": "P"
+        },
+        {
+          "name": "Cooperstown",
+          "territory": "NY",
+          "x": "1150",
+          "y": "260",
+          "category": "P"
+        },
+        {
+          "name": "Jamestown",
+          "territory": "RI",
+          "x": "1258",
+          "y": "272",
+          "category": "P"
+        },
+        {
+          "name": "Fort Adams",
+          "territory": "RI",
+          "x": "1258.5",
+          "y": "276",
+          "category": "L"
+        }
+      ],
+      "assets_used": [
+        "B01-O02",
+        "B01-P02",
+        "B02-M03",
+        "B03-F03",
+        "B03-F04",
+        "B04-M01",
+        "B04-P01",
+        "B04-V01",
+        "B05-O01",
+        "B05-O03"
+      ],
+      "labels": [
+        {
+          "text": "Lake Placid",
+          "box": [
+            688.7890625,
+            550.0,
+            865.2109375,
+            587.0
+          ],
+          "overlap_with_prior": 0
+        },
+        {
+          "text": "Albany",
+          "box": [
+            692.359375,
+            738.0,
+            801.640625,
+            775.0
+          ],
+          "overlap_with_prior": 0
+        },
+        {
+          "text": "Buffalo",
+          "box": [
+            208.90625,
+            778.0,
+            325.09375,
+            815.0
+          ],
+          "overlap_with_prior": 0
+        },
+        {
+          "text": "Cooperstown",
+          "box": [
+            514.109375,
+            813.0,
+            709.890625,
+            850.0
+          ],
+          "overlap_with_prior": 0
+        },
+        {
+          "text": "Jamestown",
+          "box": [
+            935.7004474814923,
+            833.4355399268131,
+            1102.0754474814923,
+            870.4355399268131
+          ],
+          "overlap_with_prior": 0
+        },
+        {
+          "text": "Fort Adams",
+          "box": [
+            850.953125,
+            871.0,
+            1025.046875,
+            908.0
+          ],
+          "overlap_with_prior": 0
+        },
+        {
+          "text": "New York",
+          "box": [
+            689.0859375,
+            873.0,
+            834.9140625,
+            910.0
+          ],
+          "overlap_with_prior": 0
+        },
+        {
+          "text": "CONNECTICUT",
+          "box": [
+            766.53125,
+            916.0,
+            971.46875,
+            950.0
+          ],
+          "overlap_with_prior": 0
+        },
+        {
+          "text": "MASSACHUSETTS",
+          "box": [
+            1018.0,
+            741.0,
+            1259.78125,
+            775.0
+          ],
+          "overlap_with_prior": 0
+        },
+        {
+          "text": "MAINE",
+          "box": [
+            994.703125,
+            463.0,
+            1097.296875,
+            497.0
+          ],
+          "overlap_with_prior": 0
+        },
+        {
+          "text": "NEW HAMPSHIRE",
+          "box": [
+            638.0,
+            358.0,
+            882.0,
+            392.0
+          ],
+          "overlap_with_prior": 0
+        },
+        {
+          "text": "NEW YORK",
+          "box": [
+            544.36328125,
+            624.0865704891007,
+            699.87890625,
+            658.0865704891007
+          ],
+          "overlap_with_prior": 0
+        },
+        {
+          "text": "RHODE ISLAND",
+          "box": [
+            827.1796875,
+            954.0,
+            1040.8203125,
+            988.0
+          ],
+          "overlap_with_prior": 0
+        },
+        {
+          "text": "VERMONT",
+          "box": [
+            895.6806556904058,
+            594.5102385466506,
+            1041.8056556904057,
+            628.5102385466506
+          ],
+          "overlap_with_prior": 0
+        }
+      ],
+      "placements": [
+        {
+          "asset": "B03-F03",
+          "territory": "CT",
+          "x": 1228.8260960984626,
+          "y": 275.4465530597393,
+          "width": 22,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B03-F03",
+          "territory": "MA",
+          "x": 1259.6087611109654,
+          "y": 243.95622444724563,
+          "width": 22,
+          "coverage": 0.9897743115860583
+        },
+        {
+          "asset": "B03-F04",
+          "territory": "ME",
+          "x": 1293.9030576587177,
+          "y": 114.80150972804006,
+          "width": 31.774908339757644,
+          "coverage": 0.9999401361281854
+        },
+        {
+          "asset": "B03-F04",
+          "territory": "NH",
+          "x": 1259.1468796296203,
+          "y": 220.60771401894698,
+          "width": 22,
+          "coverage": 1.0
+        },
+        {
+          "asset": "B03-F04",
+          "territory": "NY",
+          "x": 1088.7759577980587,
+          "y": 255.183369003412,
+          "width": 28.448301108315775,
+          "coverage": 0.9891586178072758
+        },
+        {
+          "asset": "B02-M03",
+          "territory": "NY",
+          "x": 1125.0842814926787,
+          "y": 226.45218235568052,
+          "width": 31.496333369921032,
+          "coverage": 0.9921034676921676
+        },
+        {
+          "asset": "B03-F04",
+          "territory": "VT",
+          "x": 1231.0307503002798,
+          "y": 200.7364505374442,
+          "width": 16,
+          "coverage": 1.0
+        }
+      ],
+      "grouped_destinations": [
+        "Jamestown",
+        "Fort Adams"
+      ],
+      "dimensions": [
+        1434,
+        1421
+      ],
+      "sha256": "221b9dcb17760ca558a20d24c4f9d348529874a1f6a2dfaaff64888355433d7c"
+    }
+  ],
+  "certification": "exploratory"
+}

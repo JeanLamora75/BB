@@ -1,0 +1,312 @@
+{
+  "scope": "C05-V2 — harmonisation transversale par post-traitement Python/Pillow, sans déplacement ni recomposition géométrique",
+  "source_commit": "4fdc0dea347963b810c256acf9357074cbc74398",
+  "source_blob": "bfbb99474943bd144cf90d0a69814dfd9a62683f",
+  "cards": [
+    {
+      "code": "R00",
+      "name": "Monde",
+      "source_version": "B06-V3",
+      "kind": "world",
+      "source_path": "/mnt/data/WL03-B06-V3-monde.png",
+      "source_sha256": "005538f5a1ffee2ecab6f07c42e3e202aa017cca24dd35ef24228d12bc69721b",
+      "output_sha256": "90b6ed74d2ee04588cd8fbc1c136684f14c30fecc9741f9535d7da09e9c14296",
+      "dimensions": [
+        2896,
+        2386
+      ],
+      "operations": {
+        "brightness": 1.01,
+        "contrast": 1.08,
+        "saturation": 1.02,
+        "parchment_overlay": 0.08,
+        "edge_reinforcement": 0.18,
+        "unsharp_percent": 114,
+        "common_inner_border": true,
+        "common_ornament": true
+      }
+    },
+    {
+      "code": "R01",
+      "name": "Pacifique",
+      "source_version": "B07-V3",
+      "kind": "region",
+      "source_path": "/mnt/data/WL03-B07-V3-pacifique.png",
+      "source_sha256": "83bd27d577301c275ed3af12e79f29ce8de8d20966f05e4c48ebd4db4c9ee9d9",
+      "output_sha256": "9e9637c437bffe56dc13a480014a7cb0e9ad5c259ae8d38a7d1328e4de4eddc3",
+      "dimensions": [
+        1530,
+        2226
+      ],
+      "operations": {
+        "brightness": 1.02,
+        "contrast": 1.1,
+        "saturation": 1.04,
+        "parchment_overlay": 0.14,
+        "edge_reinforcement": 0.22,
+        "unsharp_percent": 118,
+        "common_inner_border": true,
+        "common_ornament": true
+      }
+    },
+    {
+      "code": "R02",
+      "name": "Rocheuses",
+      "source_version": "C01",
+      "kind": "region",
+      "source_path": "/mnt/data/WL03-C01/R02.png",
+      "source_sha256": "30909cf79f4fa2ddcd473db52d1cb48fbb923bc1d52c271ec771abe9a86a05d1",
+      "output_sha256": "0058d538b5b59687bdbcde875072db9e250d4e2eebb5174ee9a8f2db16f2f971",
+      "dimensions": [
+        1233,
+        1675
+      ],
+      "operations": {
+        "brightness": 1.02,
+        "contrast": 1.1,
+        "saturation": 1.04,
+        "parchment_overlay": 0.14,
+        "edge_reinforcement": 0.22,
+        "unsharp_percent": 118,
+        "common_inner_border": true,
+        "common_ornament": true
+      }
+    },
+    {
+      "code": "R03",
+      "name": "Sud-Ouest",
+      "source_version": "C01",
+      "kind": "region",
+      "source_path": "/mnt/data/WL03-C01/R03.png",
+      "source_sha256": "9eb16e46512a22ce439d1f7cc4c07bb02b9181a2b6de1b2dd6b7734591895281",
+      "output_sha256": "15907bfa4c8056185942aad976e76f09d7ce205cde3da30873ec76ea3ef11e62",
+      "dimensions": [
+        1023,
+        1414
+      ],
+      "operations": {
+        "brightness": 1.02,
+        "contrast": 1.1,
+        "saturation": 1.04,
+        "parchment_overlay": 0.14,
+        "edge_reinforcement": 0.22,
+        "unsharp_percent": 118,
+        "common_inner_border": true,
+        "common_ornament": true
+      }
+    },
+    {
+      "code": "R04",
+      "name": "Grandes Plaines",
+      "source_version": "C01",
+      "kind": "region",
+      "source_path": "/mnt/data/WL03-C01/R04.png",
+      "source_sha256": "de13185c3bea85bf13ae3be10963599776dd17540b8c2ce8e6c448c85c86ab68",
+      "output_sha256": "e47077d7cda36afa1e6fe8d6bd21d5d1016db83a04f3ccdc3ba2d0e359967f4a",
+      "dimensions": [
+        1242,
+        2084
+      ],
+      "operations": {
+        "brightness": 1.02,
+        "contrast": 1.1,
+        "saturation": 1.04,
+        "parchment_overlay": 0.14,
+        "edge_reinforcement": 0.22,
+        "unsharp_percent": 118,
+        "common_inner_border": true,
+        "common_ornament": true
+      }
+    },
+    {
+      "code": "R05",
+      "name": "Golfe du Mexique",
+      "source_version": "C02-V2",
+      "kind": "region",
+      "source_path": "/mnt/data/WL03-C02-V2/R05.png",
+      "source_sha256": "7346e4cfb5cecbcc6fd6994a5e97518c502b5541bf0f71ad5f578b61ef6d72f2",
+      "output_sha256": "df821491fb1bdc3daff943ed4aad617d6a59cb7fb32aa55e7f6936116640509c",
+      "dimensions": [
+        2094,
+        1703
+      ],
+      "operations": {
+        "brightness": 1.01,
+        "contrast": 1.08,
+        "saturation": 1.03,
+        "parchment_overlay": 0.11,
+        "edge_reinforcement": 0.2,
+        "unsharp_percent": 115,
+        "common_inner_border": true,
+        "common_ornament": true
+      }
+    },
+    {
+      "code": "R06",
+      "name": "Grands Lacs",
+      "source_version": "C02-V2",
+      "kind": "region",
+      "source_path": "/mnt/data/WL03-C02-V2/R06.png",
+      "source_sha256": "06a1070baf8150778e098789544b0cad32010f39cbaac35a41fa8ad6faa229f1",
+      "output_sha256": "a4d4e233ede0d5d4b9b36c1fa699bc421efba113f68b530a713dc9aa975656e2",
+      "dimensions": [
+        1437,
+        1703
+      ],
+      "operations": {
+        "brightness": 1.01,
+        "contrast": 1.08,
+        "saturation": 1.03,
+        "parchment_overlay": 0.11,
+        "edge_reinforcement": 0.2,
+        "unsharp_percent": 115,
+        "common_inner_border": true,
+        "common_ornament": true
+      }
+    },
+    {
+      "code": "R07",
+      "name": "Centre-Est",
+      "source_version": "C02-V2",
+      "kind": "region",
+      "source_path": "/mnt/data/WL03-C02-V2/R07.png",
+      "source_sha256": "ea195dc5584f18596361d85d08835f30586705fd4b0573b6cfaa11360f0cd815",
+      "output_sha256": "d95d1be667e0580013d7539600599851b0f512e78df66151cefe334e3dcb134c",
+      "dimensions": [
+        1710,
+        1550
+      ],
+      "operations": {
+        "brightness": 1.01,
+        "contrast": 1.08,
+        "saturation": 1.03,
+        "parchment_overlay": 0.11,
+        "edge_reinforcement": 0.2,
+        "unsharp_percent": 115,
+        "common_inner_border": true,
+        "common_ornament": true
+      }
+    },
+    {
+      "code": "R08",
+      "name": "Sud-Est",
+      "source_version": "C03-V2",
+      "kind": "region",
+      "source_path": "/mnt/data/WL03-C03-V2/R08.png",
+      "source_sha256": "ee693e850d372004bce9668f1d2a0b3358be3b34b5398734593e618e79dd8646",
+      "output_sha256": "542441173b6f274a22a18829693e45f68aa4d402054ec3073f002dbae45079c3",
+      "dimensions": [
+        1320,
+        1640
+      ],
+      "operations": {
+        "brightness": 1.0,
+        "contrast": 1.07,
+        "saturation": 1.02,
+        "parchment_overlay": 0.09,
+        "edge_reinforcement": 0.18,
+        "unsharp_percent": 112,
+        "common_inner_border": true,
+        "common_ornament": true
+      }
+    },
+    {
+      "code": "R09",
+      "name": "Atlantique central",
+      "source_version": "C03-V2",
+      "kind": "region",
+      "source_path": "/mnt/data/WL03-C03-V2/R09.png",
+      "source_sha256": "a1314c17833055ecf9cf6d697253536101e44d368427bc2b133f7f5ba12dc0d5",
+      "output_sha256": "dccce89b350641777380e24bfb0b66a892a6014ce9ffd1e0271918dd1857b1ae",
+      "dimensions": [
+        1417,
+        1250
+      ],
+      "operations": {
+        "brightness": 1.0,
+        "contrast": 1.07,
+        "saturation": 1.02,
+        "parchment_overlay": 0.09,
+        "edge_reinforcement": 0.18,
+        "unsharp_percent": 112,
+        "common_inner_border": true,
+        "common_ornament": true
+      }
+    },
+    {
+      "code": "R10",
+      "name": "Nord-Est",
+      "source_version": "C03-V2",
+      "kind": "region",
+      "source_path": "/mnt/data/WL03-C03-V2/R10.png",
+      "source_sha256": "02983eb65c37b8609f00d25ca5b376fcf2a6582ec7fdac8c48e3839537f6cebb",
+      "output_sha256": "450aa446e2abe3b7bc28c1f5785e417208fc1df0d185317ed7297230122e8cfa",
+      "dimensions": [
+        1434,
+        1421
+      ],
+      "operations": {
+        "brightness": 1.0,
+        "contrast": 1.07,
+        "saturation": 1.02,
+        "parchment_overlay": 0.09,
+        "edge_reinforcement": 0.18,
+        "unsharp_percent": 112,
+        "common_inner_border": true,
+        "common_ornament": true
+      }
+    },
+    {
+      "code": "R11",
+      "name": "Alaska",
+      "source_version": "C04-V2",
+      "kind": "region",
+      "source_path": "/mnt/data/WL03-C04-V2/R11.png",
+      "source_sha256": "95a26fb4b34763cf4083f342ec242428289f9a281bacd5d773fc140e70245916",
+      "output_sha256": "045c546b9c1dc69645b75ecb7fdd03868209f43ffb2a3a8aa334e5faa687b034",
+      "dimensions": [
+        1722,
+        1391
+      ],
+      "operations": {
+        "brightness": 1.0,
+        "contrast": 1.07,
+        "saturation": 1.02,
+        "parchment_overlay": 0.09,
+        "edge_reinforcement": 0.18,
+        "unsharp_percent": 112,
+        "common_inner_border": true,
+        "common_ornament": true
+      }
+    },
+    {
+      "code": "R12",
+      "name": "Hawaï",
+      "source_version": "C04-V2",
+      "kind": "region",
+      "source_path": "/mnt/data/WL03-C04-V2/R12.png",
+      "source_sha256": "385ca7d4c51d7884fcd25c7622c9503f10c884f1f41108a697528814f38ccab4",
+      "output_sha256": "1acb49fc9e68cfcbbeff4fd3ee7ddfa303fac3a48a1db72a66d4a94f810c5fc5",
+      "dimensions": [
+        1620,
+        1350
+      ],
+      "operations": {
+        "brightness": 1.0,
+        "contrast": 1.07,
+        "saturation": 1.02,
+        "parchment_overlay": 0.09,
+        "edge_reinforcement": 0.18,
+        "unsharp_percent": 112,
+        "common_inner_border": true,
+        "common_ornament": true
+      }
+    }
+  ],
+  "limitations": [
+    "Les harmonisations agissent sur le rendu raster des cartes validées, sans modifier les coordonnées ni la géométrie source.",
+    "La densité décorative a été harmonisée surtout par texture, contraste, contours et cadre commun; aucun nouveau relief topographique n’a été ajouté.",
+    "Les cartes C01 ont reçu une harmonisation plus marquée pour se rapprocher des lots plus récents.",
+    "Certification BB-GFX V2 non réalisée dans ce spike."
+  ]
+}
