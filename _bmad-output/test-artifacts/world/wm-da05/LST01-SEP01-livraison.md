@@ -1,0 +1,3 @@
+# LST01 et SEP01 — livraison WM-DA05.2
+
+Validation artistique des deux masters obtenue. Les exports suppriment les résidus alpha faibles (<=16), recadrent au contenu avec marge de 4 pixels et redimensionnent à 1200 px de large sans déformer. Masters inchangés. LST01 contient trois zones visuelles : écusson, nom et état. L'affichage de douze lignes décorées risque de recréer la surcharge de la V1 ; réserver l'ornement riche à une ligne active est une proposition à éprouver, non une décision validée. SEP01 à utiliser ponctuellement entre groupes ou sous le titre. Pas d'intégration runtime ni de recette navigateur. Hors certification BB-GFX V2.

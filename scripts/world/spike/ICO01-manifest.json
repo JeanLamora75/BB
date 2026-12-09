@@ -1,0 +1,107 @@
+{
+  "id": "ICO01",
+  "version": "V1",
+  "status": "ARTISTIC_VALIDATED",
+  "source_origin": "Pictogrammes fonctionnels vectoriels originaux, SVG + PNG 96x96",
+  "files": [
+    {
+      "path": "assets/world/ornaments/ICO01-aide.png",
+      "sha256": "ede4ae0d8e509b46903e75dbd4b67c67052e0e38870f2cf2092c44aac08c1e63",
+      "dimensions": [
+        96,
+        96
+      ]
+    },
+    {
+      "path": "assets/world/ornaments/ICO01-aide.svg",
+      "sha256": "ecc15014bdc119cfccf64b4a982319b1a478f1856ff210e95ad22298775ca0d7"
+    },
+    {
+      "path": "assets/world/ornaments/ICO01-bas.png",
+      "sha256": "eb872f4e18a252fe9cc95bd5d771290321e19cf95cc271c51425ad27556c8f5b",
+      "dimensions": [
+        96,
+        96
+      ]
+    },
+    {
+      "path": "assets/world/ornaments/ICO01-bas.svg",
+      "sha256": "30e1b8e60b2c854a1bd82298b3c12d17b6bb46185ddb0cfe3f27059ed559df68"
+    },
+    {
+      "path": "assets/world/ornaments/ICO01-droite.png",
+      "sha256": "5c1e805d02061dc07577c301e57278e2c56984f7b99b5d197729e64da3a6bbf0",
+      "dimensions": [
+        96,
+        96
+      ]
+    },
+    {
+      "path": "assets/world/ornaments/ICO01-droite.svg",
+      "sha256": "f7c9584304d7551190196ff0aa0fb88ec9d6f79c7d3371d329a93a3ebb4bf109"
+    },
+    {
+      "path": "assets/world/ornaments/ICO01-gauche.png",
+      "sha256": "5cd03bd0141e58e8d2651beadf846111af2bebcd146edebf7c887ab21f2cd7e7",
+      "dimensions": [
+        96,
+        96
+      ]
+    },
+    {
+      "path": "assets/world/ornaments/ICO01-gauche.svg",
+      "sha256": "234990ed2b53ec1f0dc48e5bfae7281168bbe4a427e25ea9ae39db077871b560"
+    },
+    {
+      "path": "assets/world/ornaments/ICO01-haut.png",
+      "sha256": "b0f3ee9da875338d4eeb86484b17e6ec95241142276b2207cbb186ebf82f924d",
+      "dimensions": [
+        96,
+        96
+      ]
+    },
+    {
+      "path": "assets/world/ornaments/ICO01-haut.svg",
+      "sha256": "de7fe7e03e5d9915d00b759bfa4a18f695c608e1e8203f348005493d67e86323"
+    },
+    {
+      "path": "assets/world/ornaments/ICO01-recentrer.png",
+      "sha256": "afc3a1a4c1325d73c48d029bfac541cd651f71c1fd4c19076c59b62190c0f7c4",
+      "dimensions": [
+        96,
+        96
+      ]
+    },
+    {
+      "path": "assets/world/ornaments/ICO01-recentrer.svg",
+      "sha256": "22b5127b681f8d6412283841e251ba674fbc541767d2a1422166f78497dcd960"
+    },
+    {
+      "path": "assets/world/ornaments/ICO01-zoom-moins.png",
+      "sha256": "549948131f72756988a612b31d1148ae6e2200eccf0d856251e7727b82da95ad",
+      "dimensions": [
+        96,
+        96
+      ]
+    },
+    {
+      "path": "assets/world/ornaments/ICO01-zoom-moins.svg",
+      "sha256": "22a761852705b1c2bd910c8cb163c0178425046e98c831a211bd9cb8dd1f0bb7"
+    },
+    {
+      "path": "assets/world/ornaments/ICO01-zoom-plus.png",
+      "sha256": "0942c1b7533d1ff932d7cfe5e102e2a8ef65347d3b8f0bf95ffa8c1fc503de5d",
+      "dimensions": [
+        96,
+        96
+      ]
+    },
+    {
+      "path": "assets/world/ornaments/ICO01-zoom-plus.svg",
+      "sha256": "3a74910eb8006477c6a23dc7221b659635e83260c3bac080dd08acd771c0ce02"
+    }
+  ],
+  "publication": "PNG et SVG à déposer manuellement sur la branche dédiée",
+  "runtime": "Non intégré (BTN03/ICO01) ; HDR01 bandeau déjà raccordé par code",
+  "validation_all": "Sally, je valide tous les états BTN03 et les pictogrammes ICO01. Passe à ICO02 — indicateurs d'accès cartographiques."
+}

@@ -1,0 +1,45 @@
+{
+  "id": "SEP01",
+  "version": "V1",
+  "status": "ARTISTIC_VALIDATED",
+  "validation": "Ok je valide (après présentation LST01 et SEP01)",
+  "scope": "WM-DA05.2 — hors certification BB-GFX V2",
+  "origin": "Master généré par IA et approuvé. Export technique Pillow sans redessin.",
+  "source": {
+    "path": "assets/world/ornaments/SEP01-separateur-ornemental-source.png",
+    "dimensions": [
+      2172,
+      724
+    ],
+    "mode": "RGBA",
+    "sha256": "24058021a00f2cc910419c0d866395fc5c203db041656606e786390f2dd2b4da"
+  },
+  "runtime": {
+    "path": "assets/world/ornaments/SEP01-separateur-ornemental.png",
+    "dimensions": [
+      1200,
+      74
+    ],
+    "mode": "RGBA",
+    "sha256": "c6dec17398e156aa8387349e96db6d61cd98108b41ea55a82226a349238583f6"
+  },
+  "export": {
+    "alpha_threshold_removed": 16,
+    "crop_bounds": [
+      33,
+      295,
+      2140,
+      425
+    ],
+    "resampling": "LANCZOS",
+    "pillow": "12.3.0",
+    "repeat_byte_identical": true
+  },
+  "generator": "scripts/world/spike/produce_lst01_sep01.py",
+  "generator_sha256": "5840049419d9f97cfaa96a86be3dd8184da951576db2bc94a04aec9134e36eb1",
+  "runtime_integration": "PENDING",
+  "notes": [
+    "Aucun texte ni pictogramme incrusté.",
+    "Les dimensions et usages réels restent à valider dans le navigateur."
+  ]
+}

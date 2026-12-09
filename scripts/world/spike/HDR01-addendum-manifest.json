@@ -1,0 +1,33 @@
+{
+  "id": "HDR01",
+  "status": "ARTISTIC_VALIDATED",
+  "notes": "Master et runtime du bandeau déjà approuvés, écusson isolé ; pas de nouvelle génération",
+  "files": [
+    {
+      "path": "assets/world/ornaments/HDR01-RB-atlas-du-monde-source.png",
+      "sha256": "5e80a3dac3e7c3ae9011fc8bdb0c1cda79ae76e852058b5cca04ce0ceaa101f4",
+      "dimensions": [
+        2172,
+        724
+      ]
+    },
+    {
+      "path": "assets/world/ornaments/HDR01-RB-atlas-du-monde.png",
+      "sha256": "188365eca5a5e587ec7cf560863c64a2ce757e786987d30abd1098b168cee123",
+      "dimensions": [
+        720,
+        240
+      ]
+    },
+    {
+      "path": "assets/world/ornaments/HDR01-RB-ecusson-detoure.png",
+      "sha256": "93f6095ccc6f171e9fb5485004c87ef5d8644f364b92bdcafe8f487835035d3b",
+      "dimensions": [
+        661,
+        713
+      ]
+    }
+  ],
+  "publication": "PNG et SVG à déposer manuellement sur la branche dédiée",
+  "runtime": "Non intégré (BTN03/ICO01) ; HDR01 bandeau déjà raccordé par code"
+}
