@@ -13,7 +13,7 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px)
 .map-section, aside { min-width: 0; border: 1px solid #53615d; border-radius: .5rem; overflow: hidden; background: #263638; }
 nav { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; padding: .5rem; }
 nav button { min-width: 44px; } #zoom { padding: .3rem; }
-#map { position: relative; width: 100%; height: clamp(320px, 65vh, 760px); overflow: hidden; background: #36585f; }
+#map { touch-action: none; user-select: none; position: relative; width: 100%; height: clamp(320px, 65vh, 760px); overflow: hidden; background: #36585f; }
 #geometry, #markers { position: absolute; inset: 0; width: 100%; height: 100%; }
 #markers { pointer-events: none; }
 #geometry path { stroke: #484d45; stroke-width: 1; vector-effect: non-scaling-stroke; }
