@@ -111,3 +111,27 @@ test('state and view snapshots cannot be modified by a consumer', () => {
   success(n.selectDestination('D1')); assert.equal(state.view.kind, 'region');
   success(n.recenter()); assert.equal(n.getState().camera.zoom, 1);
 });
+
+test('exposes all region access states without exposing world destinations', () => {
+  const n = make();
+  assert.equal(n.getRegions().length, 12);
+  assert.equal(n.getRegions().filter(r => r.access === 'accessible').length, 1);
+  assert.deepEqual(n.getDestinationsForRegion(), []);
+  success(n.setScenario(scenario('S05')));
+  assert.equal(n.getRegions().filter(r => r.access === 'accessible').length, 12);
+});
+test('applies a targeted regional camera atomically and preserves it on back', () => {
+  const n = make('S05');
+  const world = n.getState().camera;
+  denied(n.applyRegionCamera(world), 'wrong-view', n.getState());
+  success(n.selectRegion('R01'));
+  const before = n.getState();
+  const target = before.camera.zoomAt({ x: 400, y: 300 }, 3).pan({ x: 20, y: -30 });
+  denied(n.applyRegionCamera(world), 'incompatible-camera', before);
+  denied(n.applyRegionCamera(target.resize({ width: 900, height: 600 })), 'incompatible-camera', before);
+  success(n.applyRegionCamera(target));
+  assert.deepEqual(n.getState().camera.getMatrix(), target.getMatrix());
+  success(n.selectDestination('D1')); success(n.back());
+  assert.deepEqual(n.getState().camera.getMatrix(), target.getMatrix());
+  success(n.back()); assert.equal(n.getState().camera, world);
+});

@@ -1,6 +1,6 @@
 import { MapCamera, type Bounds, type Point, type Viewport } from './camera.js';
 import type { WorldRepository } from './repository.js';
-import { WorldSimulation, type ChallengeResult, type DestinationState, type Scenario } from './simulation.js';
+import { WorldSimulation, type ChallengeResult, type DestinationState, type RegionState, type Scenario } from './simulation.js';
 
 export type NavigationRepository = Pick<WorldRepository, 'getRegions' | 'getDestinations' | 'getRegion'>;
 export type NavigationMode = 'player' | 'lab';
@@ -8,7 +8,7 @@ type Challenge = Extract<ChallengeResult, { ok: true }>['challenge'];
 export type NavigationView = Readonly<{ kind: 'world' }> | Readonly<{ kind: 'region'; regionId: string }> | Readonly<{ kind: 'destination'; regionId: string; destinationId: string }> | Readonly<{ kind: 'challenge'; regionId: string; destinationId: string; challenge: Challenge }>;
 export type Framing = 'master' | 'provided-view' | 'geometry-diagnostic';
 export type NavigationState = Readonly<{ mode: NavigationMode; scenarioId: string; view: NavigationView; camera: MapCamera; framing: Framing }>;
-export type NavigationReason = Extract<ChallengeResult, { ok: false }>['reason'] | 'unknown-region' | 'wrong-view' | 'wrong-region' | 'at-world';
+export type NavigationReason = Extract<ChallengeResult, { ok: false }>['reason'] | 'unknown-region' | 'wrong-view' | 'wrong-region' | 'at-world' | 'incompatible-camera';
 export type NavigationResult = Readonly<{ ok: true; state: NavigationState }> | Readonly<{ ok: false; reason: NavigationReason; state: NavigationState }>;
 type CameraEntry = Readonly<{ camera: MapCamera; framing: Framing }>;
 const worldBounds: Bounds = Object.freeze({ x: 0, y: 0, width: 1448, height: 1086 });
@@ -36,6 +36,7 @@ export class Navigation {
     const { camera, framing } = this.#entry();
     return Object.freeze({ mode: this.#mode, scenarioId: this.#simulation.scenarioId, view: this.#view, camera, framing });
   }
+  getRegions(): readonly RegionState[] { return this.#simulation.getRegions(); }
   getDestination(): DestinationState | undefined {
     return this.#view.kind === 'destination' || this.#view.kind === 'challenge' ? this.#simulation.getDestination(this.#view.destinationId) : undefined;
   }
@@ -84,6 +85,15 @@ export class Navigation {
   #replaceCamera(camera: MapCamera): NavigationResult {
     this.#cameras.set(this.#mapId(), { camera, framing: this.#entry().framing });
     return this.#ok();
+  }
+  applyRegionCamera(camera: MapCamera): NavigationResult {
+    if (this.#view.kind !== 'region') return this.#deny('wrong-view');
+    const current = this.#entry().camera;
+    if (!(camera instanceof MapCamera) || camera.kind !== 'region' ||
+      camera.bounds.x !== current.bounds.x || camera.bounds.y !== current.bounds.y ||
+      camera.bounds.width !== current.bounds.width || camera.bounds.height !== current.bounds.height ||
+      camera.viewport.width !== current.viewport.width || camera.viewport.height !== current.viewport.height) return this.#deny('incompatible-camera');
+    return this.#replaceCamera(camera);
   }
   zoomAt(anchor: Point, factor: number): NavigationResult { return this.#replaceCamera(this.#entry().camera.zoomAt(anchor, factor)); }
   pan(delta: Point): NavigationResult { return this.#replaceCamera(this.#entry().camera.pan(delta)); }
