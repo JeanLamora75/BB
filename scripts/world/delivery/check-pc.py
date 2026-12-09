@@ -1,0 +1,28 @@
+"""Browser smoke test of the extracted test ZIP, not the source tree."""
+import argparse,json,subprocess,tempfile,zipfile
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+a=argparse.ArgumentParser();a.add_argument('--package',type=Path,required=True);v=a.parse_args()
+with tempfile.TemporaryDirectory(prefix='World Lab test ') as d:
+    with zipfile.ZipFile(v.package/'BB-World-Lab-PC-test.zip') as z:z.extractall(d)
+    root=Path(d)/'BB-World-Lab'
+    s=subprocess.Popen(['node','scripts/bb-lab-server.mjs','0'],cwd=root,stdout=subprocess.PIPE,text=True)
+    try:
+        line=s.stdout.readline().strip();assert line.startswith('BB Lab : '),line
+        url=line.split(' : ',1)[1]
+        with sync_playwright() as p:
+            b=p.chromium.launch(headless=True);page=b.new_page(viewport={'width':1280,'height':720})
+            errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+            page.goto(url);page.locator('#map.has-art').wait_for(timeout=20000)
+            assert page.locator('#artwork img').count()==1
+            page.locator('[data-focus-key="region:R01"]').click()
+            page.wait_for_function("document.querySelector('#artwork img')?.dataset.asset?.startsWith('RUN-R01-')")
+            assert page.locator('#panel-body [data-focus-key^="destination:"]').count()==6
+            page.locator('#panel-body [data-focus-key^="destination:"]').first.click()
+            page.locator('#panel-body [data-focus-key^="team:"]').first.click()
+            assert 'Défi simulé accepté' in page.locator('#panel-body').inner_text()
+            assert not errors,errors
+            page.screenshot(path=str(v.package/'pc-test-screenshot.png'),full_page=True)
+            b.close()
+        (v.package/'smoke-evidence.json').write_text(json.dumps({'status':'pass','scope':'extracted ZIP, HTTP Chromium on Ubuntu runner, Node 22; not Windows launcher execution','errors':errors},indent=2))
+    finally:s.terminate();s.wait(timeout=10)
