@@ -1,0 +1,49 @@
+name: World Lab Q31 final page-only endurance
+on:
+  push:
+    branches: [spike/world-lab-w05]
+    paths:
+      - '.github/workflows/world-lab-q31-final.yml'
+      - 'scripts/world/qualification/q31-page-only.py'
+permissions:
+  contents: read
+jobs:
+  endurance:
+    if: github.ref == 'refs/heads/spike/world-lab-w05'
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [desktop, mobile]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build unchanged runtime and certified inputs
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+          pnpm run build:world
+          node --test tests/world-*.test.mjs
+          python -m py_compile scripts/world/qualification/q31-page-only.py
+      - run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Q31 page-only active endurance and heap differential
+        run: python scripts/world/qualification/q31-page-only.py --device ${{ matrix.device }} --output "$RUNNER_TEMP/q31-final"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-lab-q31-final-${{ matrix.device }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/q31-final/
+          if-no-files-found: warn
+          retention-days: 30
