@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/world-lab-pc-test.yml'
       - 'scripts/world/delivery/**'
+      - 'scripts/world/runtime/serve-pc.mjs'
+      - 'Test-BB-World-Lab-Portable.bat'
 permissions:
   contents: read
 jobs:

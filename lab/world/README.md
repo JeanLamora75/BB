@@ -45,3 +45,7 @@ Qualification : Node 22.16.0 / TypeScript 5.8.3, compilation et 67/67 tests cibl
 ## WL05.6 — Intégration RUN candidate
 
 Le démarrage normal exige le paquet RUN archivé sur la branche. `pnpm run build:world` compile, génère la géométrie et extrait les WebP vérifiés (Python 3 standard library). `pnpm run lab` sert la vue à /lab/world/index.html. Profil Auto, Économique, Standard ou HD explicite ; cadre facultatif. En cas d'échec de chargement, repli Eco puis géométrie de diagnostic explicitement signalée. Les archives restent séparées du répertoire généré. Le script check-browser.py conserve le mode diagnostic explicite pour les tests historiques ; check-run-browser.py utilise le vrai serveur et corpus. Les limites de mémoire, performance, cache persistant, transitions de version et QA restent ouvertes.
+
+## Correction de distribution D93
+
+Les ressources générées se trouvent sous lab/world/assets/maps et markers, le manifeste sous lab/world/assets/manifest.json et le chargeur sous lab/world/asset-loader.mjs. Le ZIP PC est une surcouche relative à la racine BB, sans package.json ni serveur partagé. Test-BB-World-Lab-Portable.bat utilise scripts/world/runtime/serve-pc.mjs sur 127.0.0.1:3008. Les assets certifiés et le catalogue archivé sont inchangés ; seuls les chemins de projection changent. Les anciennes distributions ne doivent pas être extraites dans main.

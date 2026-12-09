@@ -9,7 +9,7 @@ try:
     line=server.stdout.readline().strip();assert line.startswith('BB Lab : '),line
     url=line.split(' : ',1)[1]+'/lab/world/index.html'
     reports=[];startup=[];geometry=[]
-    boot=json.loads((ROOT/'lab/world/assets/run/bootstrap.json').read_text())
+    boot=json.loads((ROOT/'lab/world/assets/manifest.json').read_text())
     with sync_playwright() as p:
         browser=p.chromium.launch(headless=True)
         # Cold HTTP body sizes, not ZIP sizes; separate isolated contexts and actual negotiated gzip.
@@ -19,7 +19,7 @@ try:
             raw=page.evaluate("""()=>[...performance.getEntriesByType('navigation'),...performance.getEntriesByType('resource')].filter(e=>e.name.startsWith(location.origin+'/')).map(e=>({path:new URL(e.name).pathname,encodedBodySize:e.encodedBodySize,decodedBodySize:e.decodedBodySize,transferSize:e.transferSize}))""")
             totals={'code':0,'geometryManifest':0,'common':0,'world':0}
             for row in raw:
-                path=row['path'];kind='world' if path.endswith('.webp') else 'geometryManifest' if path.endswith('/bootstrap.json') or path.endswith('/pilot.mjs') else 'code' if path.endswith(('.html','.mjs','.js','.css')) else 'common'
+                path=row['path'];kind='world' if path.endswith('.webp') else 'geometryManifest' if path.endswith('/manifest.json') or path.endswith('/pilot.mjs') else 'code' if path.endswith(('.html','.mjs','.js','.css')) else 'common'
                 totals[kind]+=row['encodedBodySize']
             asset=page.locator('#artwork img').get_attribute('data-asset');profile=boot['assets'][asset]['profile']
             assert len([r for r in raw if r['path'].endswith('.webp')])==1

@@ -5,7 +5,7 @@ import { resolveCluster } from '../../dist/world/density.js';
 import { renderMap, regionCandidates, renderRegionalLabels } from './renderer.mjs';
 import { bindMapInteraction } from './interaction.mjs';
 import { markerFocusKey, backFocusKey } from './labels.mjs';
-import { Artwork, validateBootstrap } from './artwork.mjs';
+import { Artwork, validateBootstrap } from './asset-loader.mjs';
 
 const $ = id => document.getElementById(id);
 const map = $('map'), geometry = $('geometry'), markers = $('markers'), panel = $('panel-body'), title = $('panel-title');
@@ -20,8 +20,8 @@ async function start() {
   if (pilotSchema !== 1) throw new Error('Version du corpus de diagnostic incompatible.');
   // Explicit diagnostic fixture only; a normal startup requires the approved RUN.
   const diagnostic=document.documentElement.dataset.diagnostic==='true';
-  const base=diagnostic?null:new URL('./assets/run/',import.meta.url);
-  const boot=diagnostic?null:validateBootstrap(await (async()=>{const r=await fetch(new URL('bootstrap.json',base),{cache:'no-store'});if(!r.ok)throw Error('manifeste RUN absent');return r.json()})());
+  const base=diagnostic?null:new URL('./assets/',import.meta.url);
+  const boot=diagnostic?null:validateBootstrap(await (async()=>{const r=await fetch(new URL('manifest.json',base),{cache:'no-store'});if(!r.ok)throw Error('manifeste RUN absent');return r.json()})());
   const framed=boot?{...pilot,regions:pilot.regions.map(r=>{const a=boot.assets[boot.profiles.standard.maps[r.regionId].fund], [x,y,width,height]=a.viewBounds;return {...r,viewBounds:{x,y,width,height},assetIds:Object.values(boot.profiles).map(p=>p.maps[r.regionId].fund)}})}:pilot;
   const repository = new WorldRepository(framed);
   const navigation = new Navigation(repository, createPilotScenario(repository, 'S01'), viewport());

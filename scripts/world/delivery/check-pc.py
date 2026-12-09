@@ -4,9 +4,9 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 a=argparse.ArgumentParser();a.add_argument('--package',type=Path,required=True);v=a.parse_args()
 with tempfile.TemporaryDirectory(prefix='World Lab test ') as d:
-    with zipfile.ZipFile(v.package/'BB-World-Lab-PC-test.zip') as z:z.extractall(d)
-    root=Path(d)/'BB-World-Lab'
-    s=subprocess.Popen(['node','scripts/bb-lab-server.mjs','0'],cwd=root,stdout=subprocess.PIPE,text=True)
+    with zipfile.ZipFile(v.package/'BB-World-Lab-PC-D93.zip') as z:z.extractall(d)
+    root=Path(d)
+    s=subprocess.Popen(['node','scripts/world/runtime/serve-pc.mjs','0'],cwd=root,stdout=subprocess.PIPE,text=True)
     try:
         line=s.stdout.readline().strip();assert line.startswith('BB Lab : '),line
         url=line.split(' : ',1)[1]

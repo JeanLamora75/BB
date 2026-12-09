@@ -20,3 +20,8 @@ __pycache__/
 lab/world/assets/geometry/pilot.mjs
 
 lab/world/assets/run/
+
+# World Lab generated RUN distribution (D93)
+lab/world/assets/maps/
+lab/world/assets/markers/
+lab/world/assets/manifest.json

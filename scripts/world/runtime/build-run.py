@@ -4,15 +4,15 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[3]
 ARCHIVE=ROOT/'_bmad-output/test-artifacts/world/wl05/archive/world-lab-run-v1/world-lab-run-v1-candidate-48297513915.zip'
 SHA='3ee7d89c790d84bf8d1c3beee997852d428d08ccbef29842846c200fae679bf1'
-DEST=ROOT/'lab/world/assets/run'
+DEST=ROOT/'lab/world/assets'
 def sha(b):return hashlib.sha256(b).hexdigest()
 def require(ok,msg):
     if not ok:raise ValueError(msg)
 def prepare():
     # A failed build must never leave an older active bootstrap.
-    if DEST.exists():shutil.rmtree(DEST)
+    DEST.mkdir(parents=True,exist_ok=True)
+    (DEST/'manifest.json').unlink(missing_ok=True)
     data=ARCHIVE.read_bytes();require(sha(data)==SHA,'RUN archive digest mismatch')
-    DEST.parent.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(dir=DEST.parent) as tmp:
         target=Path(tmp)/'run';target.mkdir()
         with zipfile.ZipFile(ARCHIVE) as z:
@@ -28,16 +28,23 @@ def prepare():
                 path=a['path'];aid=a['assetId']
                 require(path.startswith('assets/world/run/world-lab-run-v1/') and all(x not in ('','..','.') for x in path.split('/')) and path.endswith('.webp') and aid not in assets,'Invalid RUN path/ID')
                 content=z.read(path);require(sha(content)==a['sha256'] and len(content)==a['bytes'],'RUN resource mismatch')
-                f=target/path;f.parent.mkdir(parents=True,exist_ok=True);f.write_bytes(content)
+                prefix='assets/world/run/world-lab-run-v1/'
+                relative=('markers/' if a['kind']=='marker' else 'maps/')+'world-lab-run-v1/'+path.removeprefix(prefix)
+                f=target/relative;f.parent.mkdir(parents=True,exist_ok=True);f.write_bytes(content)
                 keys=('assetId','kind','mapId','profile','width','height','transform','viewBounds','bytes','sha256','path','decodedRgbaBytes','anchorPixels','cssWidth','dpr','targetCss')
-                assets[aid]={k:a[k] for k in keys if k in a}
+                assets[aid]={k:a[k] for k in keys if k in a};assets[aid]['path']=relative
             profiles={}
             for profile,p in sess['profiles'].items():
                 maps={rid:{'fund':v['defaultFund'],'frameFund':v['optionalFramePair']['fund'],'frame':v['optionalFramePair']['frame']} for rid,v in p['maps'].items()}
                 profiles[profile]={'maps':maps,'markers':p['markers'],'limits':p['limits']}
             boot={'schemaVersion':1,'version':sess['version'],'geometryVersion':sess['geometryVersion'],'archiveSha256':SHA,'catalogueSha256':sess['catalogue']['sha256'],'assets':assets,'profiles':profiles,'memory':sess['policy']['memory']}
             # No source provenance or archival proofs in initial payload; authoritative package remains immutable.
-            (target/'bootstrap.json').write_text(json.dumps(boot,separators=(',',':'),ensure_ascii=False),encoding='utf-8')
-        target.rename(DEST)
-    print('World Lab RUN: 92 approved WebP materialized, compact bootstrap', (DEST/'bootstrap.json').stat().st_size,'bytes')
+            (target/'manifest.json').write_text(json.dumps(boot,separators=(',',':'),ensure_ascii=False),encoding='utf-8')
+        for folder in ('maps','markers'):
+            destination=DEST/folder/'world-lab-run-v1'
+            if destination.exists():shutil.rmtree(destination)
+            destination.parent.mkdir(parents=True,exist_ok=True)
+            (target/folder/'world-lab-run-v1').rename(destination)
+        (target/'manifest.json').rename(DEST/'manifest.json')
+    print('World Lab RUN: 92 approved WebP materialized, compact manifest', (DEST/'manifest.json').stat().st_size,'bytes')
 if __name__=='__main__':prepare()

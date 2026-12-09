@@ -13,7 +13,7 @@ const server=createServer(async(req,res)=>{
   if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405).end();return;}
   let p=new URL(req.url,'http://127.0.0.1').pathname;
   if(p==='/')p='/lab/index.html';
-  const run=/^\/lab\/world\/assets\/run\/(bootstrap\.json|assets\/world\/run\/world-lab-run-v1\/[a-zA-Z0-9_/-]+\.webp)$/.test(p);
+  const run=/^\/lab\/world\/assets\/(manifest\.json|(?:maps|markers)\/world-lab-run-v1\/[a-zA-Z0-9_/-]+\.webp)$/.test(p);
   if((!/^\/(lab|dist)\/[a-zA-Z0-9_./-]+\.(html|css|mjs|js)$/.test(p)&&!run)||p.includes('..')){res.writeHead(404).end();return;}
   const file=resolve(root,'.'+p);
   if(!file.startsWith(resolve(root)+sep)){res.writeHead(404).end();return;}

@@ -12,7 +12,7 @@ export function validateBootstrap(b){
   const used=new Set(),paths=new Set();
   for(const [id,a] of Object.entries(b.assets)){
     check(id===a.assetId&&names.includes(a.profile)&&['map','frame','marker'].includes(a.kind)&&Number.isSafeInteger(a.width)&&Number.isSafeInteger(a.height)&&a.width>0&&a.height>0&&Number.isSafeInteger(a.bytes)&&a.bytes>0&&a.decodedRgbaBytes===a.width*a.height*4,'métadonnées invalides');
-    check(/^[0-9a-f]{64}$/.test(a.sha256)&&/^assets\/world\/run\/world-lab-run-v1\/[a-zA-Z0-9_/-]+\.webp$/.test(a.path)&&!paths.has(a.path),'chemin ou empreinte invalide');paths.add(a.path);
+    check(/^[0-9a-f]{64}$/.test(a.sha256)&&/^(maps|markers)\/world-lab-run-v1\/[a-zA-Z0-9_/-]+\.webp$/.test(a.path)&&a.path.startsWith(a.kind==='marker'?'markers/':'maps/')&&!paths.has(a.path),'chemin ou empreinte invalide');paths.add(a.path);
     if(a.kind!=='marker'){const [s,c,d,t,x,y]=a.transform;check(a.transform.length===6&&a.transform.every(Number.isFinite)&&s===t&&s>0&&c===0&&d===0&&a.viewBounds.length===4&&a.viewBounds.every(Number.isFinite)&&a.viewBounds[2]>0&&a.viewBounds[3]>0,'matrice invalide')}
     else check(a.mapId===null&&a.transform===null&&Math.abs(a.anchorPixels[0]-a.width/2)<1e-8&&Math.abs(a.anchorPixels[1]-a.height)<1e-8&&a.targetCss[0]===44&&a.targetCss[1]===44,'ancre invalide');
   }
