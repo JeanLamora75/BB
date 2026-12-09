@@ -15,8 +15,8 @@ export function worldLabel(region,p,viewport,occupied) {
   const candidates = viewport.width >= 680 ? [region.name, region.regionId] : [region.regionId];
   for (const text of candidates) {
     if (!text) continue;
-    const half = Math.max(12, Array.from(text).length*4+5);
-    const rect={left:p.x-half,right:p.x+half,top:p.y+5,bottom:p.y+20};
+    const half = Math.max(12, Array.from(text).length*4.8+6);
+    const rect={left:p.x-half,right:p.x+half,top:p.y+4,bottom:p.y+22};
     if (rect.left<0||rect.right>viewport.width||rect.top<0||rect.bottom>viewport.height) continue;
     if (occupied.some(r=>rect.left<r.right&&rect.right>r.left&&rect.top<r.bottom&&rect.bottom>r.top)) continue;
     occupied.push(rect); return {text,rect};

@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+const root=new URL('../',import.meta.url);
+const read=p=>readFile(new URL(p,root),'utf8');
+test('World V3.1 uses measured available height and preserves the map target',async()=>{
+  const [html,css,app]=await Promise.all(['lab/world/index.html','lab/world/wm-da05-finish.css','lab/world/app.mjs'].map(read));
+  assert.ok(html.includes('href="./wm-da05-finish.css"'));
+  assert.ok(html.includes('class="wm-map-tools"'));
+  assert.match(css,/height:100dvh/);
+  assert.match(css,/container-type:size/);
+  assert.match(css,/100cqh/);
+  assert.match(css,/aspect-ratio:4\/3/);
+  assert.match(css,/216 \/ var\(--wm-frame-paint\) stretch/);
+  assert.match(css,/--wm-frame-space:27px/);
+  assert.match(css,/--wm-frame-paint:54px/);
+  assert.match(css,/background-size:384px 384px/);
+  assert.match(css,/forced-colors:active/);
+  assert.match(app,/new ResizeObserver/);
+  assert.match(app,/event\.target\.closest\('\[data-camera\]'\)/);
+  assert.doesNotMatch(css,/border-image:[^;]*\bfill\b/);
+});
+test('portable server exposes the validated parchment but not other textures',{timeout:15000},async t=>{
+  const child=spawn(process.execPath,[fileURLToPath(new URL('scripts/world/runtime/serve-pc.mjs',root)),'0'],{stdio:['ignore','pipe','pipe']});
+  t.after(()=>child.kill());
+  const address=await new Promise((resolve,reject)=>{
+    let output=''; const timer=setTimeout(()=>reject(Error('server timeout')),5000);
+    child.once('error',e=>{clearTimeout(timer);reject(e)});
+    child.once('exit',code=>{clearTimeout(timer);reject(Error('server exit '+code))});
+    child.stdout.on('data',chunk=>{output+=chunk;const m=output.match(/http:\/\/127\.0\.0\.1:\d+/);if(m){clearTimeout(timer);resolve(m[0])}});
+  });
+  const path='assets/world/textures/parchemin-eprouve.png';
+  const expected=await readFile(new URL(path,root));
+  const res=await fetch(address+'/'+path);
+  assert.equal(res.status,200);assert.equal(res.headers.get('content-type'),'image/png');
+  assert.deepEqual(Buffer.from(await res.arrayBuffer()),expected);
+  assert.equal((await fetch(address+'/assets/world/textures/MAT06-tissu-eprouve.png')).status,404);
+});
