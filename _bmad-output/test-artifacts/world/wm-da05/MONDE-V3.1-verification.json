@@ -1,0 +1,33 @@
+{
+  "source_commit": "4cb11f6a2dda042d07d7a7ff95076370204849cb",
+  "scope": "Static inspection of GitHub commit and targeted local execution on exact copies, no full browser qualification.",
+  "checks": {
+    "static_pass": 18,
+    "static_total": 18,
+    "protected_file_count": 195,
+    "protected_files_modified": 0,
+    "local_node_syntax_checks_pass": 2,
+    "local_worldLabel_assertions_pass": 4,
+    "parchment_http_status": 200,
+    "parchment_http_content_type": "image/png",
+    "parchment_http_exact_bytes": true,
+    "existing_MAT06_http_status": 404,
+    "frame_corner_alpha_diagonal_max": [
+      105,
+      104,
+      104,
+      103
+    ]
+  },
+  "local_git_blob_sha1": {
+    "scripts/world/runtime/serve-pc.mjs": "704b0273790775a92dd0fef38931e1c11705ab88",
+    "lab/world/wm-da05-assets.mjs": "6bef7918f90c6d7841daee72669856c2296c65c0",
+    "assets/world/textures/parchemin-eprouve.png": "1edc1af47ef55e462f7ebf5a3c62fc02ed820896",
+    "assets/world/ornaments/FRM01-cadre-carte.png": "3e0f10310137a3a206fa846c9fd875f34c55029c"
+  },
+  "limits": [
+    "Full Node suite not run.",
+    "No actual browser layout measurement or screenshot of V3.1.",
+    "Desktop fit, frame rendering, grain scale, legibility, keyboard and scenario S05 remain to be tested on real runtime."
+  ]
+}
