@@ -1,0 +1,49 @@
+name: World Lab exploratory performance and endurance
+on:
+  push:
+    branches: [spike/world-lab-w05]
+    paths:
+      - '.github/workflows/world-lab-performance.yml'
+      - 'scripts/world/performance/**'
+permissions:
+  contents: read
+jobs:
+  measure:
+    if: github.ref == 'refs/heads/spike/world-lab-w05'
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [mobile, desktop]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build approved corpus and assets
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+          pnpm run build:world
+          node --test tests/world-*.test.mjs
+      - name: Install Chromium
+        run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Q27-Q31 exploratory measurements
+        run: python scripts/world/performance/measure.py --device ${{ matrix.device }} --output "$RUNNER_TEMP/world-performance"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-lab-performance-${{ matrix.device }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/world-performance/
+          if-no-files-found: warn
+          retention-days: 30
