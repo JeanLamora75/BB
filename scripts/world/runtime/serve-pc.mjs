@@ -18,7 +18,8 @@ const server=createServer(async(req,res)=>{
   const uiOrnament=/^\/assets\/world\/ornaments\/(?:BTN01-bouton-action-principal|BTN02-bouton-action-secondaire)(?:-(?:survole|presse|selectionne|desactive|focus-overlay))?\.png$/.test(p);
   const uiPanel=/^\/assets\/world\/ornaments\/(?:PAN01-panneau-destination|PAN02-panneau-contextuel|PAN03-bandeau-titre|PAN04-plaquette-identification)\.png$/.test(p);
   const uiHeader=p==='/assets/world/ornaments/HDR01-RB-atlas-du-monde.png';
-  if(p.includes('..')||!(uiOrnament||uiPanel||uiHeader||/^\/(lab|dist)\/world\/[a-zA-Z0-9_./-]+\.(html|css|mjs|js)$/.test(p)||/^\/lab\/world\/assets\/(manifest\.json|(?:maps|markers)\/world-lab-run-v1\/[a-zA-Z0-9_/-]+\.webp)$/.test(p))){res.writeHead(404).end();return}
+  const uiAtlas=/^\/assets\/world\/ornaments\/(?:BTN03-bouton-cartographique(?:-(?:survole|presse|selectionne|desactive|focus-overlay))?|ICO01-(?:aide|bas|droite|gauche|haut|recentrer|zoom-moins|zoom-plus)|ICO02-(?:accessible|verrouille)|FRM01-cadre-carte|LST01-ligne-registre|SEP01-separateur-ornemental)\.png$/.test(p);
+  if(p.includes('..')||!(uiOrnament||uiPanel||uiHeader||uiAtlas||/^\/(lab|dist)\/world\/[a-zA-Z0-9_./-]+\.(html|css|mjs|js)$/.test(p)||/^\/lab\/world\/assets\/(manifest\.json|(?:maps|markers)\/world-lab-run-v1\/[a-zA-Z0-9_/-]+\.webp)$/.test(p))){res.writeHead(404).end();return}
   const file=resolve(root,'.'+p);
   if(!file.startsWith(resolve(root)+sep)){res.writeHead(404).end();return}
   let bytes=await readFile(file);const compressed=!['.webp','.png'].includes(extname(file))&&/\bgzip\b/.test(req.headers['accept-encoding']??'');

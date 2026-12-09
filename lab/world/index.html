@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="./wm-da04-panels.css">
   <link rel="stylesheet" href="./wm-da04-theme.css">
   <link rel="stylesheet" href="./wm-da05-world.css">
+  <link rel="stylesheet" href="./wm-da05-assembly.css">
 </head>
 <body class="wm-medieval" data-view="world" data-mode="player">
   <header>
@@ -29,7 +30,7 @@
         <button class="wm-action wm-action-secondary" id="back" type="button" disabled>Retour</button>
         <button class="wm-compact" data-camera="out" type="button" aria-label="Réduire le zoom">−</button>
         <button class="wm-compact" data-camera="in" type="button" aria-label="Agrandir le zoom">+</button>
-        <button class="wm-action wm-action-secondary" data-camera="fit" type="button">Recentrer</button>
+        <button class="wm-action wm-action-secondary" data-camera="fit" type="button" aria-label="Recentrer la carte">Recentrer</button>
         <button class="wm-compact" data-camera="left" type="button" aria-label="Déplacer la carte vers la gauche">←</button>
         <button class="wm-compact" data-camera="right" type="button" aria-label="Déplacer la carte vers la droite">→</button>
         <button class="wm-compact" data-camera="up" type="button" aria-label="Déplacer la carte vers le haut">↑</button>
@@ -37,16 +38,18 @@
         <output id="zoom" class="wm-plaque" aria-label="Zoom"></output>
       </nav>
       <details class="map-help"><summary>Aide à la navigation</summary><p id="map-help">Sélectionnez une région ou une destination sur la carte ou dans la liste. Au clavier, utilisez Tab puis Entrée ou Espace ; les boutons permettent de déplacer et zoomer la carte.</p></details>
-      <div id="map" role="group" aria-label="Carte interactive" aria-describedby="map-help"><div id="artwork" aria-hidden="true"></div><svg id="geometry" aria-hidden="true"></svg><div id="markers"></div></div>
+      <div class="wm-map-frame"><div id="map" role="group" aria-label="Carte interactive" aria-describedby="map-help"><div id="artwork" aria-hidden="true"></div><svg id="geometry" aria-hidden="true"></svg><div id="markers"></div></div></div>
     </section>
     <aside id="panel" class="wm-panel" aria-labelledby="panel-title">
       <p id="panel-kind" class="wm-plaque">Carte du monde</p>
       <h2 id="panel-title" class="wm-title" tabindex="-1">Monde</h2>
       <p id="world-progress" hidden></p>
+      <div id="world-segments" class="wm-progress-segments" aria-hidden="true" hidden></div>
       <div id="panel-body"></div>
     </aside>
   </main>
   <script type="module" src="./wm-da05-header.mjs"></script>
+  <script type="module" src="./wm-da05-assets.mjs"></script>
   <script type="module" src="./app.mjs"></script>
 </body>
 </html>

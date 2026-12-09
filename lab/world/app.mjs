@@ -129,6 +129,7 @@ async function start() {
     document.body.dataset.view = view.kind;
     document.body.dataset.mode = mode;
     $('world-progress').hidden = view.kind !== 'world';
+    $('world-segments').hidden = view.kind !== 'world';
     $('panel-kind').textContent = { world: 'Carte du monde', region: 'Région', destination: 'Destination', challenge: 'Défi simulé' }[view.kind];
     panel.replaceChildren(); drawMap();
     if (view.kind === 'world') {
@@ -136,6 +137,11 @@ async function start() {
       const regions = navigation.getRegions();
       const accessible = regions.filter(r => r.access === 'accessible').length;
       $('world-progress').textContent = `${accessible} / ${regions.length} régions accessibles`;
+      $('world-segments').replaceChildren(...regions.map(r => {
+        const segment = document.createElement('span');
+        segment.dataset.access = r.access === 'accessible' ? 'open' : 'locked';
+        return segment;
+      }));
       for (const r of regions) {
         const region = repository.getRegion(r.regionId);
         worldRegionRow(region.name, r.regionId, r.access === 'accessible');
