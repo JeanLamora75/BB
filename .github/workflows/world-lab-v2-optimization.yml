@@ -1,0 +1,61 @@
+name: World Lab V2 CT24 optimization
+on:
+  push:
+    branches: [spike/world-lab-w05]
+    paths:
+      - '.github/workflows/world-lab-v2-optimization.yml'
+      - 'scripts/world/optimization/**'
+      - 'tests/world-v2-optimization.test.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  benchmark:
+    if: github.ref == 'refs/heads/spike/world-lab-w05'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow==11.3.0
+      - name: Fetch approved world and Pacific
+        uses: actions/download-artifact@v4
+        with:
+          name: world-lab-v2-pilots-48282942745
+          run-id: 48282942745
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/ct24-inputs/pilots
+      - name: Fetch approved B04
+        uses: actions/download-artifact@v4
+        with:
+          name: world-lab-v2-markers-48285611495
+          run-id: 48285611495
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/ct24-inputs/markers
+      - name: Fetch approved regional candidates
+        uses: actions/download-artifact@v4
+        with:
+          pattern: world-lab-v2-regions-48288322338-batch-*
+          run-id: 48288322338
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/ct24-inputs/regions
+          merge-multiple: false
+      - name: Tests and benchmark
+        run: |
+          git merge-base --is-ancestor 2c201b10c87d6c2d2ae0abf02f466fed92142c1e HEAD
+          git diff --exit-code 2c201b10c87d6c2d2ae0abf02f466fed92142c1e HEAD -- assets/world _bmad-output/planning-artifacts/architecture/spike-world _bmad-output/test-artifacts/world/wl03 scripts/world/catalogues scripts/world/spike/historical scripts/world/runtime/read-pilot.mjs
+          python tests/world-v2-optimization.test.py
+          python scripts/world/optimization/optimize.py --manifest scripts/world/optimization/manifest.json --input "$RUNNER_TEMP/ct24-inputs" --output "$RUNNER_TEMP/ct24-results" --workers 2
+          git diff --exit-code
+      - uses: actions/upload-artifact@v4
+        with:
+          name: world-lab-v2-optimization-${{ github.run_id }}
+          path: ${{ runner.temp }}/ct24-results/
+          if-no-files-found: error
+          retention-days: 30
