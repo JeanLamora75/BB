@@ -1,0 +1,113 @@
+import { MapCamera, type Bounds, type Point, type Viewport } from './camera.js';
+import type { WorldRepository } from './repository.js';
+import { WorldSimulation, type ChallengeResult, type DestinationState, type Scenario } from './simulation.js';
+
+export type NavigationRepository = Pick<WorldRepository, 'getRegions' | 'getDestinations' | 'getRegion'>;
+export type NavigationMode = 'player' | 'lab';
+type Challenge = Extract<ChallengeResult, { ok: true }>['challenge'];
+export type NavigationView = Readonly<{ kind: 'world' }> | Readonly<{ kind: 'region'; regionId: string }> | Readonly<{ kind: 'destination'; regionId: string; destinationId: string }> | Readonly<{ kind: 'challenge'; regionId: string; destinationId: string; challenge: Challenge }>;
+export type Framing = 'master' | 'provided-view' | 'geometry-diagnostic';
+export type NavigationState = Readonly<{ mode: NavigationMode; scenarioId: string; view: NavigationView; camera: MapCamera; framing: Framing }>;
+export type NavigationReason = Extract<ChallengeResult, { ok: false }>['reason'] | 'unknown-region' | 'wrong-view' | 'wrong-region' | 'at-world';
+export type NavigationResult = Readonly<{ ok: true; state: NavigationState }> | Readonly<{ ok: false; reason: NavigationReason; state: NavigationState }>;
+type CameraEntry = Readonly<{ camera: MapCamera; framing: Framing }>;
+const worldBounds: Bounds = Object.freeze({ x: 0, y: 0, width: 1448, height: 1086 });
+const worldView: NavigationView = Object.freeze({ kind: 'world' });
+const noDestinations: readonly DestinationState[] = Object.freeze([]);
+
+export class Navigation {
+  readonly #repository: NavigationRepository;
+  #simulation: WorldSimulation;
+  #mode: NavigationMode = 'player';
+  #view: NavigationView = worldView;
+  #viewport: Viewport;
+  #cameras: Map<string, CameraEntry>;
+
+  constructor(repository: NavigationRepository, scenario: Scenario, viewport: Viewport) {
+    this.#repository = repository;
+    this.#simulation = new WorldSimulation(repository, scenario);
+    const camera = new MapCamera(worldBounds, viewport, 'world');
+    this.#viewport = camera.viewport;
+    this.#cameras = new Map([['R00', { camera, framing: 'master' }]]);
+  }
+  #mapId(): string { return this.#view.kind === 'world' ? 'R00' : this.#view.regionId; }
+  #entry(): CameraEntry { return this.#cameras.get(this.#mapId())!; }
+  getState(): NavigationState {
+    const { camera, framing } = this.#entry();
+    return Object.freeze({ mode: this.#mode, scenarioId: this.#simulation.scenarioId, view: this.#view, camera, framing });
+  }
+  getDestination(): DestinationState | undefined {
+    return this.#view.kind === 'destination' || this.#view.kind === 'challenge' ? this.#simulation.getDestination(this.#view.destinationId) : undefined;
+  }
+  getDestinationsForRegion(): readonly DestinationState[] {
+    return this.#view.kind === 'world' ? noDestinations : this.#simulation.getDestinationsForRegion(this.#view.regionId);
+  }
+  #ok(): NavigationResult { return Object.freeze({ ok: true, state: this.getState() }); }
+  #deny(reason: NavigationReason): NavigationResult { return Object.freeze({ ok: false, reason, state: this.getState() }); }
+  #transition(view: NavigationView): NavigationResult { this.#view = Object.freeze(view); return this.#ok(); }
+
+  selectRegion(regionId: string): NavigationResult {
+    if (this.#view.kind !== 'world') return this.#deny('wrong-view');
+    const region = this.#repository.getRegion(regionId), state = this.#simulation.getRegion(regionId);
+    if (!region || !state) return this.#deny('unknown-region');
+    if (state.access === 'locked') return this.#deny('region-locked');
+    if (!this.#cameras.has(regionId)) {
+      // A geometry-only view is diagnostic until its artistic framing is supplied.
+      const camera = new MapCamera(region.viewBounds ?? region.geometryBounds, this.#viewport, 'region');
+      this.#cameras.set(regionId, { camera, framing: region.viewBounds === null ? 'geometry-diagnostic' : 'provided-view' });
+    }
+    return this.#transition({ kind: 'region', regionId });
+  }
+  selectDestination(destinationId: string): NavigationResult {
+    if (this.#view.kind !== 'region') return this.#deny('wrong-view');
+    const d = this.#simulation.getDestination(destinationId);
+    if (!d) return this.#deny('unknown-destination');
+    if (d.regionId !== this.#view.regionId) return this.#deny('wrong-region');
+    if (d.lockReason !== null) return this.#deny(d.lockReason);
+    return this.#transition({ kind: 'destination', regionId: d.regionId, destinationId });
+  }
+  selectOpponent(opponentId: string): NavigationResult {
+    if (this.#view.kind !== 'destination') return this.#deny('wrong-view');
+    const result = this.#simulation.simulateChallenge(this.#view.destinationId, opponentId);
+    if (!result.ok) return this.#deny(result.reason);
+    return this.#transition({ kind: 'challenge', regionId: this.#view.regionId, destinationId: this.#view.destinationId, challenge: result.challenge });
+  }
+  back(): NavigationResult {
+    const view = this.#view;
+    switch (view.kind) {
+      case 'world': return this.#deny('at-world');
+      case 'region': return this.#transition(worldView);
+      case 'destination': return this.#transition({ kind: 'region', regionId: view.regionId });
+      case 'challenge': return this.#transition({ kind: 'destination', regionId: view.regionId, destinationId: view.destinationId });
+    }
+  }
+  #replaceCamera(camera: MapCamera): NavigationResult {
+    this.#cameras.set(this.#mapId(), { camera, framing: this.#entry().framing });
+    return this.#ok();
+  }
+  zoomAt(anchor: Point, factor: number): NavigationResult { return this.#replaceCamera(this.#entry().camera.zoomAt(anchor, factor)); }
+  pan(delta: Point): NavigationResult { return this.#replaceCamera(this.#entry().camera.pan(delta)); }
+  recenter(): NavigationResult { return this.#replaceCamera(this.#entry().camera.recenter()); }
+  resize(viewport: Viewport): NavigationResult {
+    const next = new Map<string, CameraEntry>();
+    for (const [id, entry] of this.#cameras) next.set(id, { ...entry, camera: entry.camera.resize(viewport) });
+    this.#viewport = next.get('R00')!.camera.viewport;
+    this.#cameras = next;
+    return this.#ok();
+  }
+  setMode(mode: NavigationMode): NavigationResult {
+    if (mode !== 'player' && mode !== 'lab') throw new RangeError('Invalid navigation mode');
+    this.#mode = mode;
+    return this.#ok();
+  }
+  setScenario(scenario: Scenario): NavigationResult {
+    const simulation = new WorldSimulation(this.#repository, scenario);
+    this.#simulation = simulation;
+    return this.reset();
+  }
+  reset(): NavigationResult {
+    const camera = new MapCamera(worldBounds, this.#viewport, 'world');
+    this.#cameras = new Map([['R00', { camera, framing: 'master' }]]);
+    return this.#transition(worldView);
+  }
+}
