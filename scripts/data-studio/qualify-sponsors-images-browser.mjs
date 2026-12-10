@@ -177,6 +177,27 @@ export async function qualifySponsorsImagesBrowser(options){
   await inspector.getByRole('button',{name:'Fermer'}).click();
   assert.equal(await eventRow.locator('.sp-name').evaluate(n=>n===document.activeElement),true);
   assert.equal(Number((await row('events','fixture_ux_event')).probability),0.5);
+  await nav('effects');
+  const effectRow=page.locator('#rows tr[data-sponsor-code="fixture_effect"]');
+  await effectRow.locator('.sp-name').click();
+  await inspector.waitFor({state:'visible'});
+  assert.match(await inspector.innerText(),/Modalité/);
+  await inspector.getByRole('button',{name:'Tester l’effet'}).click();
+  await page.locator('#editor').waitFor({state:'visible'});
+  assert.equal(await page.locator('#fields .sp-editor-section').count(),3);
+  const effectPanel=page.locator('#effectPreview');
+  await effectPanel.waitFor({state:'visible'});
+  await effectPanel.locator('[name=preview_state]').fill('1000');
+  await effectPanel.locator('[data-test]').click();
+  await effectPanel.locator('.sp-effect-trace').first().waitFor();
+  assert.match(await effectPanel.locator('[data-result]').innerText(),/1000.*1004/);
+  await effectPanel.locator('[name=preview_state]').fill('2000');
+  assert.equal(await effectPanel.locator('[data-result]').innerText(),'');
+  await page.locator('#cancel').click();
+  await page.locator('#editor').waitFor({state:'hidden'});
+  await inspector.getByRole('button',{name:'Fermer'}).click();
+  assert.equal(await effectRow.locator('.sp-name').evaluate(n=>n===document.activeElement),true);
+  assert.equal(Number((await row('effects','fixture_effect')).value),4);
   assert.deepEqual(errors,[]);console.log('BROWSER/CSV: sponsor FR/EN, origin, logo, duplicate, downloads, legacy imports, item fallback, stale preview and explicit unlink OK');
  }finally{if(browser)await browser.close();if(web)await web.close();else await pool.end();await rm(temp,{recursive:true,force:true});}
 }
