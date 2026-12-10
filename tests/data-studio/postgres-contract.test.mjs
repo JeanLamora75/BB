@@ -11,10 +11,11 @@ test('distribution matches the pinned contract',()=>{
   assert.equal(distribution.archiveName,'postgresql-18.7-3-windows-x64-binaries.zip');
   assert.equal(distribution.maxBytes,450*1024*1024);
   assert.equal(distribution.port,55433);
-  assert.notEqual(distribution.database,distribution.testDatabase);
+  assert.equal(distribution.database,'bb');
+  assert.equal(distribution.testDatabase,'bb_test');
   assert.ok(Object.isFrozen(distribution));
 });
-for (const [key,value] of Object.entries({version:'19',sha256:'0'.repeat(64),url:'https://example.org/postgres.zip',archiveName:'../postgres.zip',host:'0.0.0.0',port:5432,testDatabase:'bb_spike',downloadRequiresConsent:false,autoUpdate:true,maxBytes:Infinity})) {
+for (const [key,value] of Object.entries({version:'19',sha256:'0'.repeat(64),url:'https://example.org/postgres.zip',archiveName:'../postgres.zip',host:'0.0.0.0',port:5432,testDatabase:'bb',downloadRequiresConsent:false,autoUpdate:true,maxBytes:Infinity})) {
   test(`rejects altered ${key}`,()=>assert.throws(()=>validateDistribution({...distribution,[key]:value}),/Invalid distribution/));
 }
 test('rejects missing and extra fields',()=>{

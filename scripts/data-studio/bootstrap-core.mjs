@@ -1,4 +1,5 @@
-const pairs = [['bb_app', 'bb_spike'], ['bb_test', 'bb_spike_test']];
+import { migrateDatabaseNames } from './database-migration.mjs';
+const pairs = [['bb_app', 'bb'], ['bb_test', 'bb_test']];
 // Called only after authenticated identity verification of the local BB cluster.
 export async function bootstrap(client, secrets) {
   for (const [role] of pairs) if (!/^[a-f0-9]{64}$/.test(secrets?.[role] ?? '')) throw Error('BB-DB: identifiants invalides');
@@ -6,6 +7,7 @@ export async function bootstrap(client, secrets) {
   await client.query("SET log_statement = 'none'; SET log_min_error_statement = 'panic'; SET log_min_duration_statement = -1; SET log_min_duration_sample = -1; SET log_transaction_sample_rate = 0; SET log_duration = off");
   await client.query('SELECT pg_advisory_lock(55433, 2)');
   try {
+    await migrateDatabaseNames(client);
     for (const [role, db] of pairs) {
       const { rows: roles } = await client.query('SELECT rolcanlogin, rolsuper, rolcreatedb, rolcreaterole, rolreplication, rolbypassrls FROM pg_roles WHERE rolname=$1', [role]);
       if (!roles.length) await client.query(`CREATE ROLE ${role} LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD '${secrets[role]}'`);

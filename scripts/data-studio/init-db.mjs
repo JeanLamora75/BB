@@ -18,7 +18,7 @@ try {
   await client.connect();
   const { rows } = await client.query("SELECT btrim(pg_read_file('.bb-cluster-id'),chr(10)||chr(13)||chr(32)||chr(9)) AS id, current_user AS role");
   if (rows[0]?.id !== session.id || rows[0]?.role !== 'bb_owner') throw Error('identity mismatch');
-  stage = "creation des bases et roles";
+  stage = "migration des noms et preparation des bases";
   await bootstrap(client, secrets);
   stage = "verification des connexions applicatives";
   for (const target of ['app','test']) {
@@ -28,6 +28,7 @@ try {
   console.log('[BB-DB] Bases disponibles.');
 } catch (error) {
   const code = /^[A-Z0-9_]{3,30}$/.test(error?.code ?? "") ? ` (${error.code})` : "";
-  console.error("[BB-DB] Echec : " + stage + code);
+  const safe = ["BB-DB: collision de noms","BB-DB: proprietaire incompatible","BB-DB: connexions actives sur les anciennes bases"].includes(error?.message) ? " : "+error.message : "";
+  console.error("[BB-DB] Echec : " + stage + code + safe);
   process.exitCode = 1;
 } finally { if (client) await client.end().catch(()=>{process.exitCode=1;}); }
