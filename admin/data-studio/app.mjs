@@ -172,7 +172,7 @@ async function edit(r={},duplicate=false){
  showEditor();
  if(t==='events')await attachEventEditor({fields:el('fields'),panel:el('eventEditor'),api,active:()=>n===epoch&&t===current,status});
  if(t==='items')await attachItemPreview({fields:el('fields'),panel:el('itemPreview'),api,record:r,active:()=>n===epoch&&t===current,status});
- if(t==='effects')attachEffectEditor({form:el('form'),fields:el('fields'),panel:el('effectPreview'),api,status});
+ if(t==='effects')attachEffectEditor({form:el('form'),fields:el('fields'),panel:el('effectPreview'),api,status,active:()=>n===epoch&&t===current&&el('editor').open});
 }
 el('search').oninput=()=>render();el('new').onclick=()=>edit().catch(e=>status(e.message,true));el('cancel').onclick=cancelEditor;
 el('form').onsubmit=async e=>{
