@@ -1,0 +1,7 @@
+# DS-DEV02.3 — Clôture du socle PostgreSQL portable
+
+Validé par le porteur du projet le 10 décembre 2026. Installation unique BB/pgsql/, PostgreSQL EnterpriseDB 18.7-3, archive originale conservée, extraction sélective DEV-A61, port 55433 sur 127.0.0.1. Aucun service Windows ni réinitialisation lors de la migration.
+
+Preuves Windows fournies : Windows 11 Entreprise x64, Node 24.21.0 ; SHA-256 officiel comparé par le porteur ; archive 389502595 octets, 22284 entrées, six exécutables présents. Arrêt propre de l'ancien cluster, migration vers pgsql/, doctor BB-PG-OK (binaries/archive/cluster present). Journal du 10/12/2026 09:41:46 : PostgreSQL 18.7 prêt à accepter les connexions ; pg_isready positif. Après correctifs ACL et isolation stdio pg_ctl, le lanceur affiche successivement Demarrage PostgreSQL, Verification SQL du serveur, PostgreSQL BB actif, Arret PostgreSQL, BB : stopped. Ce parcours démontre la vérification authentifiée d'identité et l'arrêt contrôlé sur ce poste.
+
+Référence de code : aa412f553dace4b1ce294aa0ef5a8d881559a9d0. Le chiffre de 88 tests a été rapporté précédemment ; aucun nouveau banc automatisé n'est exécuté pour cette clôture. Pas de qualification industrielle ni de droit de redistribution présumé. Les bases métier, rôles applicatifs, transactions et persistance métier relèvent des étapes suivantes. Les anciens chemins .bb-data-studio-runtime sont obsolètes hors garde de migration. PostgreSQL est arrêté à la fin de l'essai.
