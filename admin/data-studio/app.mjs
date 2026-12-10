@@ -1,6 +1,7 @@
 const el=id=>document.getElementById(id);
 let config,token,current,records=[],editing=null,epoch=0,sortKey='code',ascending=true,busy=false,shared=false;
 const filters=new Map();
+let visibleRows=[],csvPlan=null;
 function status(s,error=false){el('status').textContent=s;el('status').classList.toggle('error',error);}
 async function api(path,method='GET',data,confirmed=false){const options={method,headers:{'x-bb-token':token??''}};if(confirmed)options.headers['x-bb-confirm-shared']='yes';if(data!==undefined){options.headers['Content-Type']='application/json';options.body=JSON.stringify(data);}const r=await fetch(path,options);const v=await r.json();if(!r.ok)throw Error(v.error??'Erreur');return v;}
 const endpoint=(table=current)=>'/api/references/'+table;
@@ -33,6 +34,7 @@ function render(){
  const query=el('search').value.toLowerCase();
  const visible=records.filter(r=>Object.entries(r).some(([k,v])=>fieldDisplay(v,d.fields[k]).toLowerCase().includes(query))&&[...filters].every(([k,v])=>!v||(v==='__none__'?r[k]===null:display(r[k])===v)));
  visible.sort((a,b)=>{const x=a[sortKey],y=b[sortKey];const cmp=x==null?(y==null?0:1):y==null?-1:typeof x==='number'&&typeof y==='number'?x-y:fieldDisplay(x,d.fields[sortKey]).localeCompare(fieldDisplay(y,d.fields[sortKey]),'fr',{numeric:true});return (ascending?cmp:-cmp)||a.code.localeCompare(b.code);});
+ visibleRows=visible;
  for(const r of visible){
   const tr=document.createElement('tr');for(const k of ['code',...Object.keys(d.fields)])cell(tr,'td',fieldDisplay(r[k],d.fields[k]));
   const actions=cell(tr,'td','');actions.append(button('Modifier',()=>edit(r)),button('Dupliquer',()=>edit({...r,code:''},true)),button('Supprimer',async()=>{if(busy)return;const t=current;if(confirm('Supprimer '+r.code+' ?')){await api(endpoint(t)+'/'+r.code,'DELETE');if(current===t){await load();status('Supprimé');}}}));el('rows').append(tr);
@@ -40,7 +42,7 @@ function render(){
  if(!visible.length){const tr=document.createElement('tr'),td=cell(tr,'td',records.length?'Aucun résultat pour ces filtres.':'Aucun enregistrement. Cliquez sur Nouveau pour commencer.');td.colSpan=Object.keys(d.fields).length+2;td.className='empty';el('rows').append(tr);}
 }
 async function load(){const n=++epoch,t=current;const result=await api(endpoint(t));if(n!==epoch||t!==current)return;records=result;makeFilters();render();status(records.length+' enregistrement(s)');}
-async function choose(t){if(busy)return;current=t;records=[];editing=null;sortKey='code';ascending=true;el('editor').hidden=true;el('dependencies').hidden=true;el('search').value='';el('title').textContent=config[t].label;makeFilters();render();for(const b of el('nav').children)b.setAttribute('aria-current',String(b.dataset.table===t));await load();}
+async function choose(t){if(busy)return;closeCsv();current=t;records=[];editing=null;sortKey='code';ascending=true;el('editor').hidden=true;el('dependencies').hidden=true;el('search').value='';el('title').textContent=config[t].label;makeFilters();render();for(const b of el('nav').children)b.setAttribute('aria-current',String(b.dataset.table===t));await load();}
 function showDependencies(groups){
  const node=el('dependencies');node.replaceChildren();node.hidden=false;shared=groups.length>0;
  const title=document.createElement('strong');title.textContent=shared?'Donnée utilisée par d’autres contenus':'Aucune dépendance directe détectée';node.append(title);
@@ -49,6 +51,7 @@ function showDependencies(groups){
 }
 async function edit(r={},duplicate=false){
  if(busy)return;
+ closeCsv();
  const t=current,n=++epoch;editing=duplicate?null:r.code||null;shared=false;el('editor').hidden=true;el('dependencies').hidden=true;el('editorTitle').textContent=editing?'Modifier '+editing:'Nouvel enregistrement';el('fields').replaceChildren();
  if(editing){const groups=await api(endpoint(t)+'/'+editing+'/dependencies');if(n!==epoch||t!==current)return;showDependencies(groups);}
  for(const [key,f] of Object.entries({code:{label:'Code'},...config[t].fields})){
@@ -88,3 +91,41 @@ el('form').onsubmit=async e=>{
  finally{busy=false;submit.disabled=false;}
 };
 try{({config,token}=await api('/api/config'));for(const [t,d] of Object.entries(config)){const b=button(d.label,()=>choose(t));b.dataset.table=t;el('nav').append(b);}await choose('sponsors');}catch(e){status(e.message,true);}
+
+function closeCsv(){csvPlan=null;el('csvPanel').hidden=true;el('csvConfirm').disabled=true;el('csvFile').value='';}
+function download(text,name){const url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+async function exportServer(action){if(busy||!current)return;const t=current;const r=await fetch('/api/csv/'+t+'/'+action,{headers:{'x-bb-token':token}});if(!r.ok)throw Error('Export impossible');download(await r.text(),t+(action==='template'?'_modele':'')+'.csv');}
+function guarded(fn){return ()=>Promise.resolve().then(fn).catch(e=>status(e.message,true));}
+el('csvTemplate').onclick=guarded(()=>exportServer('template'));
+el('csvAll').onclick=guarded(()=>exportServer('export'));
+el('csvFiltered').onclick=guarded(()=>{
+ if(busy||!current)return;
+ const fields=config[current].fields,cols=['code',...Object.keys(fields)];
+ const quote=v=>{const s=String(v??'');return /[;"\r\n]/.test(s)?'"'+s.replaceAll('"','""')+'"':s;};
+ const text='\uFEFF'+[cols.join(';'),...visibleRows.map(r=>cols.map(k=>quote(fields[k]?.kind==='scalar'?JSON.stringify(r[k]):r[k])).join(';'))].join('\r\n')+'\r\n';
+ download(text,current+'_filtre.csv');
+});
+el('csvImport').onclick=()=>{if(!busy&&current){closeCsv();el('csvFile').click();}};
+el('csvCancel').onclick=()=>{if(!busy)closeCsv();};
+el('csvFile').onchange=guarded(async()=>{
+ const file=el('csvFile').files[0];if(!file||busy)return;
+ if(file.size>512000)throw Error('CSV trop volumineux (500 Ko maximum)');
+ const t=current;busy=true;
+ try{
+  const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+  const plan=await api('/api/csv/'+t+'/preview','POST',{text});
+  csvPlan={table:t,text,fingerprint:plan.fingerprint};
+  el('editor').hidden=true;el('csvPanel').hidden=false;el('csvRows').replaceChildren();
+  const labels={add:'Ajout',update:'Modification',unchanged:'Inchangé',error:'Erreur'};
+  el('csvSummary').textContent=Object.entries(plan.counts).map(([k,v])=>labels[k]+' : '+v).join(' · ');
+  for(const entry of plan.entries){const tr=document.createElement('tr');tr.dataset.action=entry.action;cell(tr,'td',entry.line);cell(tr,'td',entry.code);cell(tr,'td',labels[entry.action]);cell(tr,'td',[entry.error,...entry.warnings,entry.action==='update'?'Avant : '+JSON.stringify(entry.before)+' → Après : '+JSON.stringify(entry.input):entry.action==='add'?JSON.stringify(entry.input):''].filter(Boolean).join(' · '));el('csvRows').append(tr);}
+  el('csvConfirm').disabled=plan.counts.error>0||plan.counts.add+plan.counts.update===0;
+ }finally{busy=false;el('csvFile').value='';}
+});
+el('csvConfirm').onclick=guarded(async()=>{
+ if(busy||!csvPlan||csvPlan.table!==current)return;
+ if(!confirm('Appliquer toutes les modifications affichées, y compris les données partagées ?'))return;
+ const plan=csvPlan;busy=true;el('csvConfirm').disabled=true;
+ try{const counts=await api('/api/csv/'+plan.table+'/confirm','POST',{text:plan.text,fingerprint:plan.fingerprint});closeCsv();await load();status('Import terminé : '+counts.add+' ajout(s), '+counts.update+' modification(s).');}
+ catch(e){closeCsv();throw e;}finally{busy=false;}
+});

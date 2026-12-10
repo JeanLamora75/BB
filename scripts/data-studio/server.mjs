@@ -1,3 +1,4 @@
+import {csvColumns,serializeCsv,previewCsv,confirmCsv} from '../../src/data-studio/services/csv.mjs';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {randomBytes,timingSafeEqual} from 'node:crypto';
@@ -5,9 +6,9 @@ import {createDatabase} from '../../src/data-studio/database.mjs';
 import {config,listRecords,saveRecord,deleteRecord,dependencies,updateWithDependencies} from '../../src/data-studio/services/references.mjs';
 const assets={'/':['index.html','text/html; charset=utf-8'],'/app.mjs':['app.mjs','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8']};
 function send(res,status,value){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(value));}
-async function body(req){
+async function body(req,limit=65536){
  if(req.headers['content-type']!=='application/json')throw Object.assign(Error('JSON requis'),{status:415});
- let n=0;const chunks=[];for await(const chunk of req){n+=chunk.length;if(n>65536)throw Object.assign(Error('Corps trop volumineux'),{status:413});chunks.push(chunk);}
+ let n=0;const chunks=[];for await(const chunk of req){n+=chunk.length;if(n>limit)throw Object.assign(Error('Corps trop volumineux'),{status:413});chunks.push(chunk);}
  try{return JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{throw Object.assign(Error('JSON invalide'),{status:400});}
 }
 export async function startDataStudio({port=55434,db:provided}={}){
@@ -26,6 +27,20 @@ export async function startDataStudio({port=55434,db:provided}={}){
     const [file,type]=assets[path];res.writeHead(200,{'Content-Type':type});res.end(await readFile(new URL('../../admin/data-studio/'+file,import.meta.url)));return;
    }
    if(req.method==='GET'&&path==='/api/config')return send(res,200,{config,token});
+   const csv=path.match(/^\/api\/csv\/([a-z_]+)\/(template|export|preview|confirm)$/);
+   if(csv){
+    const [,table,action]=csv;csvColumns(table);
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    if(req.method==='GET'&&(action==='template'||action==='export')){
+     const rows=action==='template'?[]:await listRecords(db,table);
+     res.writeHead(200,{'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="'+table+'.csv"'});res.end(serializeCsv(table,rows));return;
+    }
+    if(req.method==='POST'&&(action==='preview'||action==='confirm')){
+     const data=await body(req,1100000);
+     return send(res,200,action==='preview'?await previewCsv(db,table,data?.text):await confirmCsv(db,table,data?.text,data?.fingerprint));
+    }
+    return send(res,405,{error:'Opération interdite'});
+   }
    const dep=path.match(/^\/api\/references\/([a-z_]+)\/([a-z0-9_]+)\/dependencies$/);
    if(req.method==='GET'&&dep)return send(res,200,await dependencies(db,dep[1],dep[2]));
    const m=path.match(/^\/api\/references\/([a-z_]+)(?:\/([a-z0-9_]+))?$/);
@@ -37,7 +52,7 @@ export async function startDataStudio({port=55434,db:provided}={}){
    if(req.method==='PUT'&&code)return send(res,200,await updateWithDependencies(db,table,code,await body(req),req.headers['x-bb-confirm-shared']==='yes'));
    if(req.method==='DELETE'&&code)return send(res,200,await deleteRecord(db,table,code));
    return send(res,405,{error:'Opération interdite'});
-  }catch(e){if(res.headersSent){res.end();return;}const messages={'23503':req.method==='DELETE'?'Suppression impossible : cette donnée est utilisée. Consultez ses dépendances.':'Relation inconnue : choisissez un enregistrement existant.','23505':'Code ou association déjà existant','23514':'Contrainte métier non respectée','22003':'Valeur numérique hors limites'};send(res,e.status??(messages[e.code]?409:500),{error:e.status?e.message:messages[e.code]??'Opération non confirmée'});}
+  }catch(e){if(res.headersSent){res.end();return;}const messages={'23503':req.method==='DELETE'?'Suppression impossible : cette donnée est utilisée. Consultez ses dépendances.':'Relation inconnue : choisissez un enregistrement existant.','23505':'Code ou association déjà existant','23514':'Contrainte métier non respectée','22003':'Valeur numérique hors limites','40001':'Conflit concurrent : recommencez l’aperçu'};send(res,e.status??(messages[e.code]?409:500),{error:e.status?e.message:messages[e.code]??'Opération non confirmée'});}
  });
  server.requestTimeout=15000;
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',resolve);});
