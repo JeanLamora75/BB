@@ -22,6 +22,6 @@ if(process.platform!=='win32'||process.arch!=='x64'||major<22||(major===22&&mino
     const {createPostgresRuntime}=await import('./postgres-runtime.mjs');
     const result=await launch({progress,inspect:diagnose,consent:async()=>/^(o|oui)$/i.test((await question('Telecharger PostgreSQL depuis EnterpriseDB ? [o/N] ')).trim()),cancelled:()=>controller.signal.aborted,prepareBinaries,prepareCluster,runtime:()=>createPostgresRuntime(progress),wait:async session=>{console.log(session.owned?'PostgreSQL BB actif.':'Instance BB reutilisee, aucun droit d arret.');await question('Entree pour terminer cette session. ');}},{resume:process.argv[2]==='--resume'});
     console.log('BB : '+result);
-  }catch(e){console.error('[BB] Echec a l etape : '+stage);console.error(/^BB-PG-(?:\d{3}|MIGRATE)$/.test(e.message)?e.message:'BB-PG-008 : operation non confirmee ; diagnostic requis.');process.exitCode=1;}
+  }catch(e){console.error('[BB] Echec a l etape : '+stage);console.error(/^BB-PG-(?:\d{3}|MIGRATE)(?: : [a-zA-Z ]+)?$/.test(e.message)?e.message:'BB-PG-008 : operation non confirmee ; diagnostic requis.');process.exitCode=1;}
   finally{io.close();process.off('SIGINT',cancel);process.off('SIGTERM',cancel);}
 }

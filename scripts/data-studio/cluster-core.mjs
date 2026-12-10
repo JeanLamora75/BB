@@ -37,18 +37,20 @@ export async function prepareClusterCore(root,spec,{initialize,protect}) {
   const lock=join(root,'preparation.lock'), handle=await open(lock,'wx',0o600);
   try {
     const config=join(root,'config'), pgdata=join(root,'pgdata'), manifest=join(config,'runtime.json'), secretFile=join(config,'credentials.json'), pending=join(config,'initializing.json'), stage=join(root,'cluster-staging');
-    await directory(config,true); await protect(config);
+    
     if(await info(pending)||await info(stage)) throw Error('interrupted preparation: manual diagnosis required');
     if(await info(pgdata)||await info(manifest)||await info(secretFile)) {
       if(!await info(pgdata)||!await info(manifest)||!await info(secretFile)) throw Error('incomplete cluster: manual diagnosis required');
+      await directory(config); await protect(config,'verify');
       const m=await json(manifest); validateManifest(m,spec); validateSecrets(await json(secretFile)); await verifyCluster(pgdata,m,spec);
       return {id:m.id,created:false};
     }
+    await directory(config,true); await protect(config,'create');
     const m={format:1,state:'ready',id:randomUUID(),major:spec.major,host:spec.host,port:spec.port};
     const secrets=Object.fromEntries(roles.map(r=>[r,randomBytes(32).toString('hex')]));
     await writeNew(pending,JSON.stringify({id:m.id,state:'initializing'}));
     await writeNew(secretFile,JSON.stringify(secrets));
-    await directory(stage,true); await protect(stage);
+    await directory(stage,true); await protect(stage,'create');
     const pwfile=join(config,'initdb-password.tmp');
     await writeNew(pwfile,secrets.bb_owner+'\n');
     try { await initialize({data:stage,pwfile}); } catch { throw Error('initdb failed; preparation preserved'); }

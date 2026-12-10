@@ -6,10 +6,44 @@ import { distribution, runtimePaths } from './postgres-contract.mjs';
 import { prepareClusterCore } from './cluster-core.mjs';
 const exec=promisify(execFile);
 // Use a clean, non-inheriting DACL for the current Windows identity only.
-const aclScript = String.raw`$ErrorActionPreference='Stop'; $p=$env:BB_PRIVATE_DIR; $sid=[System.Security.Principal.WindowsIdentity]::GetCurrent().User; $acl=Get-Acl -LiteralPath $p; if($acl.GetOwner([System.Security.Principal.SecurityIdentifier]) -ne $sid){throw 'owner mismatch'}; $new=New-Object System.Security.AccessControl.DirectorySecurity; $new.SetOwner($sid); $new.SetAccessRuleProtection($true,$false); $rule=New-Object System.Security.AccessControl.FileSystemAccessRule($sid,'FullControl','ContainerInherit,ObjectInherit','None','Allow'); $new.AddAccessRule($rule); Set-Acl -LiteralPath $p -AclObject $new; $actual=Get-Acl -LiteralPath $p; if(-not $actual.AreAccessRulesProtected){throw 'ACL not protected'}; foreach($r in $actual.GetAccessRules($true,$true,[System.Security.Principal.SecurityIdentifier])){if($r.IdentityReference -ne $sid){throw 'unexpected ACL'}}`;
-async function protect(path) {
-  try { await exec(join(process.env.SystemRoot??'C:\\Windows','System32','WindowsPowerShell','v1.0','powershell.exe'),['-NoProfile','-NonInteractive','-Command',aclScript],{env:{...process.env,BB_PRIVATE_DIR:path},windowsHide:true,timeout:30000}); }
-  catch { throw Error('private directory ACL unavailable'); }
+export const aclScript = String.raw`$ErrorActionPreference='Stop'
+$p=$env:BB_PRIVATE_DIR
+$sid=[System.Security.Principal.WindowsIdentity]::GetCurrent().User
+function Test-PrivateAcl($acl,$directory) {
+  if($acl.GetOwner([System.Security.Principal.SecurityIdentifier]).Value -ne $sid.Value){return $false}
+  if($directory -and -not $acl.AreAccessRulesProtected){return $false}
+  $full=[System.Security.AccessControl.FileSystemRights]::FullControl
+  $inherit=[System.Security.AccessControl.InheritanceFlags]'ContainerInherit,ObjectInherit'
+  $ok=$false
+  foreach($r in $acl.GetAccessRules($true,$true,[System.Security.Principal.SecurityIdentifier])){
+    if($r.IdentityReference.Value -ne $sid.Value){return $false}
+    if($r.AccessControlType -ne [System.Security.AccessControl.AccessControlType]::Allow){return $false}
+    if(($r.FileSystemRights -band $full) -eq $full -and $r.PropagationFlags -eq [System.Security.AccessControl.PropagationFlags]::None -and (-not $directory -or ($r.InheritanceFlags -band $inherit) -eq $inherit)){$ok=$true}
+  }
+  return $ok
+}
+$acl=Get-Acl -LiteralPath $p
+if(-not (Test-PrivateAcl $acl $true)){
+  if($env:BB_ACL_MODE -eq 'verify'){throw 'existing directory ACL not private'}
+  if($acl.GetOwner([System.Security.Principal.SecurityIdentifier]).Value -ne $sid.Value){throw 'owner mismatch'}
+  $new=[System.Security.AccessControl.DirectorySecurity]::new()
+  $new.SetOwner($sid)
+  $new.SetAccessRuleProtection($true,$false)
+  $rule=[System.Security.AccessControl.FileSystemAccessRule]::new($sid,[System.Security.AccessControl.FileSystemRights]::FullControl,[System.Security.AccessControl.InheritanceFlags]'ContainerInherit,ObjectInherit',[System.Security.AccessControl.PropagationFlags]::None,[System.Security.AccessControl.AccessControlType]::Allow)
+  $new.AddAccessRule($rule)
+  Set-Acl -LiteralPath $p -AclObject $new
+  if(-not (Test-PrivateAcl (Get-Acl -LiteralPath $p) $true)){throw 'directory ACL not private'}
+}
+if($env:BB_ACL_MODE -eq 'verify'){
+  foreach($name in @('credentials.json','runtime.json')){
+    $f=Join-Path $p $name
+    if(-not (Test-PrivateAcl (Get-Acl -LiteralPath $f) $false)){throw 'existing file ACL not private'}
+  }
+}
+`;
+async function protect(path,mode='create') {
+  try { await exec(join(process.env.SystemRoot??'C:\\Windows','System32','WindowsPowerShell','v1.0','powershell.exe'),['-NoProfile','-NonInteractive','-Command',aclScript],{env:{...process.env,BB_PRIVATE_DIR:path,BB_ACL_MODE:mode},windowsHide:true,timeout:30000}); }
+  catch { throw Error(mode==='verify'?'BB-PG-012 : permissions du cluster existant non conformes ou non verifiables':'BB-PG-012 : protection du nouveau repertoire impossible'); }
 }
 export async function prepareCluster() {
   if(process.platform!==distribution.platform||process.arch!==distribution.arch) throw Error('unsupported platform');
