@@ -24,3 +24,7 @@ test('partial extraction is blocked',async t=>{const p=await disk(t);await mkdir
 test('incomplete binaries are blocked',async t=>{const p=await disk(t);await mkdir(join(p,'postgresql'));assert.equal((await inspectRuntime(p,spec)).code,'BB-PG-002');});
 
 test('doctor recognizes original EnterpriseDB archive name',async t=>{const p=await disk(t);await mkdir(join(p,'archives'));await writeFile(join(p,'archives',spec.archiveName),'fixture');const state=await inspectRuntime(p,spec);assert.equal(state.archive,'present');assert.equal(state.binaries,'missing');assert.equal(state.blocked,false);});
+
+test('explicit resume bypasses preparation and never stops borrowed instance',async()=>{const {a,calls}=fixture({blocked:false,binaries:'present',cluster:'present'});a.runtime=()=>({resume:async()=>{calls.push('resume');return {owned:false};}});assert.equal(await launch(a,{resume:true}),'detached');assert.deepEqual(calls,['resume','wait']);});
+test('resume refuses incomplete runtime without mutation',async()=>{const {a,calls}=fixture({blocked:false,binaries:'present',cluster:'missing'});await assert.rejects(launch(a,{resume:true}),/existing cluster required/);assert.deepEqual(calls,[]);});
+test('launcher reports preparation and lifecycle progress',async()=>{const {a}=fixture();const steps=[];a.progress=s=>steps.push(s);await launch(a);assert.deepEqual(steps,['Diagnostic local','Preparation des binaires','Preparation ou verification du cluster','Demarrage ou reprise PostgreSQL','Arret PostgreSQL']);});

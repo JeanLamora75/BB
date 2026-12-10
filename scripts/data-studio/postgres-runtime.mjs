@@ -13,8 +13,8 @@ async function read(p){return readFile(await file(p),'utf8');}
 function pgEnv(){return {...Object.fromEntries(Object.entries(process.env).filter(([k])=>!/^PG/i.test(k))),LC_ALL:'C',LANG:'C'};}
 function canonical(p){return resolve(p).toLowerCase();}
 function pidLines(text){const lines=text.split(/\r?\n/);const pid=Number(lines[0]);if(!Number.isSafeInteger(pid)||pid<=0||!lines[1]||!/^\d+$/.test(lines[2])||!/^\d+$/.test(lines[3]))throw Error('invalid postmaster identity');return {pid,data:canonical(lines[1]),epoch:lines[2],port:Number(lines[3])};}
-const query=`SELECT json_build_object('id',trim(pg_read_file('.bb-cluster-id')),'systemId',(pg_control_system()).system_identifier::text,'data',current_setting('data_directory'),'host',current_setting('listen_addresses'),'port',current_setting('port')::int,'major',current_setting('server_version_num')::int/10000,'started',extract(epoch from pg_postmaster_start_time())::text,'user',current_user,'pidFile',pg_read_file('postmaster.pid'));`;
-export function createPostgresRuntime(){
+export const identityQuery=`SELECT json_build_object('id',btrim(pg_read_file('.bb-cluster-id'),chr(10)||chr(13)||chr(32)||chr(9)),'systemId',(pg_control_system()).system_identifier::text,'data',current_setting('data_directory'),'host',current_setting('listen_addresses'),'port',current_setting('port')::int,'major',current_setting('server_version_num')::int/10000,'started',extract(epoch from pg_postmaster_start_time())::text,'user',current_user,'pidFile',pg_read_file('postmaster.pid'));`;
+export function createPostgresRuntime(progress=()=>{}){
   if(process.platform!==distribution.platform||process.arch!==distribution.arch)throw Error('unsupported platform');
   const p=runtimePaths(), pidPath=join(p.pgdata,'postmaster.pid');
   async function command(name,args,options={}){
@@ -46,7 +46,7 @@ export function createPostgresRuntime(){
       const dir=await mkdtemp(join(p.config,'probe-'));const pass=join(dir,'pgpass');
       try{
         await writeFile(pass,`${e.host}:${e.port}:postgres:bb_owner:${credentials.bb_owner}\n`,{flag:'wx',mode:0o600});
-        const out=await command('psql',['-X','-qAt','-w','-v','ON_ERROR_STOP=1','-h',e.host,'-p',String(e.port),'-U','bb_owner','-d','postgres','-c',query],{env:{...pgEnv(),PGPASSFILE:pass,PGCONNECT_TIMEOUT:'5'}});
+        const out=await command('psql',['-X','-qAt','-w','-v','ON_ERROR_STOP=1','-h',e.host,'-p',String(e.port),'-U','bb_owner','-d','postgres','-c',identityQuery],{env:{...pgEnv(),PGPASSFILE:pass,PGCONNECT_TIMEOUT:'5'}});
         const a=JSON.parse(out.trim()),remote=pidLines(a.pidFile),after=pidLines(await read(pidPath));
         if(a.user!=='bb_owner'||JSON.stringify(local)!==JSON.stringify(remote)||JSON.stringify(local)!==JSON.stringify(after))throw Error('postmaster identity mismatch');
         return {id:a.id,systemId:a.systemId,data:canonical(a.data),host:a.host,port:a.port,major:a.major,pid:local.pid,pidEpoch:local.epoch,started:a.started};
@@ -54,5 +54,5 @@ export function createPostgresRuntime(){
     },
     async stop(e,actual){const local=pidLines(await read(pidPath));if(local.pid!==actual.pid||local.epoch!==actual.pidEpoch||local.data!==e.data||local.port!==e.port)throw Error('postmaster identity changed');await command('pg_ctl',['stop','-D',p.pgdata,'-m','fast','-w','-t','30']);}
   };
-  return createLifecycle(adapter);
+  return createLifecycle(adapter,progress);
 }
