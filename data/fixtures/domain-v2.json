@@ -1,0 +1,117 @@
+{
+  "description": "DS-FIX03 — hypothèses fictives, aucune règle de match",
+  "team": {
+    "treasury": 1000
+  },
+  "potions": 2,
+  "potionPrice": 100,
+  "brawl": {
+    "probability": 0.05,
+    "cooldownDays": 7,
+    "faces": [
+      [
+        {
+          "type": "injury_add",
+          "reference_code": "broken_ribs"
+        },
+        {
+          "type": "stat_delta",
+          "metric": "morale",
+          "value": -15
+        }
+      ],
+      [
+        {
+          "type": "injury_add",
+          "reference_code": "badly_hurt"
+        },
+        {
+          "type": "stat_delta",
+          "metric": "morale",
+          "value": -5
+        }
+      ],
+      [
+        {
+          "type": "stat_delta",
+          "metric": "fatigue",
+          "value": 10
+        }
+      ],
+      [],
+      [
+        {
+          "type": "stat_delta",
+          "metric": "popularity",
+          "value": 1
+        }
+      ],
+      [
+        {
+          "type": "stat_delta",
+          "metric": "popularity",
+          "value": 2
+        }
+      ]
+    ]
+  },
+  "potion": [
+    [
+      {
+        "type": "stat_delta",
+        "metric": "fatigue",
+        "value": 5
+      }
+    ],
+    [],
+    [
+      {
+        "type": "stat_delta",
+        "metric": "fatigue",
+        "value": -10
+      }
+    ],
+    [
+      {
+        "type": "stat_delta",
+        "metric": "fatigue",
+        "value": -20
+      }
+    ],
+    [
+      {
+        "type": "stat_delta",
+        "metric": "fatigue",
+        "value": -30
+      }
+    ],
+    [
+      {
+        "type": "stat_delta",
+        "metric": "fatigue",
+        "value": -50
+      }
+    ]
+  ],
+  "talisman": [
+    -2,
+    -1,
+    0,
+    1,
+    2,
+    3
+  ],
+  "sponsor": {
+    "metric": "touchdowns",
+    "tiers": [
+      {
+        "threshold": 1,
+        "value": 500
+      },
+      {
+        "threshold": 2,
+        "value": 1500
+      }
+    ]
+  }
+}
