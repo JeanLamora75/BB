@@ -6,3 +6,6 @@ Après synchronisation, serveur actif, exécuter node scripts/data-studio/apply-
 
 ## Clôture du 10 décembre 2026
 Le porteur a exécuté apply-schema.mjs : bb_test 22 tables accessibles, bb 22 tables accessibles, Schema disponible. DS-DEV02.5 validé et clôturé. Cette preuve ne qualifie pas encore les comportements transactionnels ni les 24 contrôles DS05.
+
+## Révision validée le 10 décembre 2026
+Le porteur retient 11 tables de définition dans bb et 22 dans bb_test, sans fusion de triggers ou conditions. schema.sql contient les 11 définitions communes ; qualification.sql les 11 tables d'état exclusivement pour bb_test. Le script apply-schema.mjs retire de bb uniquement les tables de qualification connues, vides, après verrouillage exclusif et avec DROP RESTRICT dans une transaction. Tout contenu ou dépendance externe bloque la migration ; aucune purge, aucun CASCADE. Cette disposition remplace l'application des 22 tables aux deux bases. La preuve réelle de la migration reste à fournir.
