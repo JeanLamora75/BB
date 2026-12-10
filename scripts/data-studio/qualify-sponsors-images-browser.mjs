@@ -26,17 +26,19 @@ export async function qualifySponsorsImagesBrowser(options){
   browser=await chromium.launch({headless:true});const page=await browser.newPage({acceptDownloads:true});
   page.setDefaultTimeout(15000);const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
   const field=k=>page.locator('#fields [name="'+k+'"]');
-  const save=async()=>{await page.locator('#form [type=submit]').click();await page.locator('#editor').waitFor({state:'hidden'});await page.waitForFunction(()=>document.querySelector('#status').textContent==='Enregistré');};
+  const status=pattern=>page.locator('#status').filter({hasText:pattern}).waitFor({state:'visible'});
+  const loaded=async(count)=>{const end=Date.now()+15000;while(Date.now()<end){const sizes=await page.locator('.asset-preview').evaluateAll(nodes=>nodes.map(i=>i.naturalWidth));if(sizes.length===count&&sizes.every(n=>n===1))return;await new Promise(r=>setTimeout(r,100));}throw Error('Aperçu graphique non chargé');};
+  const save=async()=>{await page.locator('#form [type=submit]').click();await page.locator('#editor').waitFor({state:'hidden'});await status(/^Enregistré$/);};
   const text=(k,l)=>page.locator('[data-sponsor-text="'+k+'"][data-language="'+l+'"]');
   const row=async(t,code)=>(await db.query('SELECT * FROM public.'+t+' WHERE code=$1',[code])).rows[0];
   const open=async()=>{await page.locator('#new').click();await page.locator('#editor').waitFor({state:'visible'});};
-  const nav=async t=>{await page.locator('[data-table="'+t+'"]').click();await page.waitForFunction(t=>document.querySelector('[data-table="'+t+'"]').getAttribute('aria-current')==='true',t);await page.waitForFunction(()=>/enregistrement\(s\)/.test(document.querySelector('#status').textContent));};
-  await page.goto(web.url);await page.waitForFunction(()=>/enregistrement\(s\)/.test(document.querySelector('#status').textContent));
+  const nav=async t=>{await page.locator('[data-table="'+t+'"]').click();await page.locator('[data-table="'+t+'"][aria-current=true]').waitFor();await status(/enregistrement\(s\)/);};
+  await page.goto(web.url);await status(/enregistrement\(s\)/);
   await open();const sponsor=await field('code').inputValue();
   await page.locator('#businessName').fill('Browser sponsor');
   await text('description_key','en').fill('Description; with "quotes"');await text('description_key','fr').fill('Description française');
   await text('slogan_key','en').fill('Win today');await text('slogan_key','fr').fill('Gagner aujourd’hui');
-  await field('logo_file').selectOption('guild.png');await page.waitForFunction(()=>[...document.querySelectorAll('.asset-preview')].some(i=>i.naturalWidth===1));
+  await field('logo_file').selectOption('guild.png');await loaded(1);
   const destination=await field('origin_destination_id').locator('option').nth(1).getAttribute('value');
   await field('origin_destination_id').selectOption(destination);await field('reach').selectOption('regional');await save();
   const original=await row('sponsors',sponsor);assert.equal(original.logo_file,'guild.png');assert.equal(original.origin_destination_id,destination);assert.equal(original.reach,'regional');
@@ -55,11 +57,11 @@ export async function qualifySponsorsImagesBrowser(options){
   assert.deepEqual(filtered[0],global[0]);assert.deepEqual(filtered.slice(1),global.slice(1).filter(r=>r[0]===sponsor));await page.locator('#search').fill('');
   // Historical CSV through browser preview/confirm, preserves new fields.
   await page.locator('#csvFile').setInputFiles({name:'legacy.csv',mimeType:'text/csv',buffer:Buffer.from('code;name_key\n'+sponsor+';'+original.name_key+'\n'+sponsor+'_legacy;sponsors.legacy.name')});
-  await page.locator('#csvPanel').waitFor({state:'visible'});await page.locator('#csvConfirm').click();await page.waitForFunction(()=>document.querySelector('#status').textContent.startsWith('Import terminé'));
+  await page.locator('#csvPanel').waitFor({state:'visible'});await page.locator('#csvConfirm').click();await status(/^Import terminé/);
   assert.equal((await row('sponsors',sponsor)).logo_file,'guild.png');assert.equal((await row('sponsors',sponsor+'_legacy')).logo_file,null);
   await nav('items');await open();const item=await field('code').inputValue();await page.locator('#businessName').fill('Browser item');
   await field('kind').selectOption('consumable');await field('resolution_code').selectOption('fixture_resolution');await field('price').fill('20');
-  await field('icon_file').selectOption('potion.png');await page.waitForFunction(()=>[...document.querySelectorAll('.asset-preview')].length===2&&[...document.querySelectorAll('.asset-preview')].every(i=>i.naturalWidth===1));await save();
+  await field('icon_file').selectOption('potion.png');await loaded(2);await save();
   const oldItem=await row('items',item);assert.equal(oldItem.icon_file,'potion.png');assert.equal(oldItem.illustration_file,null);
   const oldCsv='code;name_key;kind;resolution_code;price\n'+[item,oldItem.name_key,'consumable','fixture_resolution','25'].join(';');
   const preview=await req('api/csv/items/preview',{text:oldCsv});assert.equal(preview.data.counts.update,1);assert.equal(preview.data.entries[0].input.icon_file,'potion.png');

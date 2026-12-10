@@ -28,7 +28,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: corepack enable && pnpm install --frozen-lockfile
+      - name: Generate dependency lock for decoder
+        run: |
+          corepack enable
+          pnpm install --no-frozen-lockfile
+          echo BB_LOCK_BEGIN
+          cat pnpm-lock.yaml
+          echo BB_LOCK_END
       - name: Node qualification
         run: pnpm test:data-studio
       - name: Install Chromium for isolated browser qualification

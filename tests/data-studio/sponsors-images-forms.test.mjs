@@ -16,9 +16,11 @@ test('direct files: list, bounded preview, no traversal or animation',async()=>{
   await mkdir(join(root,'items'));await mkdir(join(root,'sponsors'));
   await writeFile(join(root,'items','potion.png'),png);await writeFile(join(root,'items','bad.png'),'not an image');
   await writeFile(join(root,'sponsors','guild.png'),png);
-  assert.deepEqual(await listImageFiles('items',{assetRoot:root}),['bad.png','potion.png']);
+  const broken=Buffer.from(png);broken[45]^=255;await writeFile(join(root,'items','broken.png'),broken);
+  assert.deepEqual(await listImageFiles('items',{assetRoot:root}),['potion.png']);
   assert.equal((await readImageFile('items','potion.png',{assetRoot:root})).mime,'image/png');
   await assert.rejects(readImageFile('items','bad.png',{assetRoot:root}));
+  await assert.rejects(readImageFile('items','broken.png',{assetRoot:root}));
   await assert.rejects(readImageFile('items','../sponsors/guild.png',{assetRoot:root}));
   await assert.rejects(readImageFile('items','guild.png',{assetRoot:root}));
   for(const name of ['CON.png','con.png','x.svg','X.png','foo/bar.png','foo\\bar.png'])assert.equal(validImageName(name),false);

@@ -1,3 +1,4 @@
+import sharp from 'sharp';
 import {lstat,readdir,realpath,open} from 'node:fs/promises';
 import {constants} from 'node:fs';
 import {join,resolve,dirname} from 'node:path';
@@ -38,6 +39,15 @@ export function inspectImageBytes(bytes,name){
  }else reject();
  if(!width||!height||width>2048||height>2048||width*height>4194304)reject();return {mime,width,height};
 }
+async function verifyDecodedImage(bytes,metadata){
+ try{
+  const decoder=sharp(bytes,{limitInputPixels:4194304,failOn:'warning',sequentialRead:true,animated:false});
+  const m=await decoder.metadata();
+  if(m.width!==metadata.width||m.height!==metadata.height||(m.pages??1)!==1||m.format!==(metadata.mime==='image/png'?'png':'webp'))throw Error('Format');
+  // Force decode without preserving output, limited to 4,194,304 pixels.
+  await decoder.raw().toBuffer();
+ }catch{throw invalid('Image invalide ou non décodable');}
+}
 export async function readImageFile(family,name,{assetRoot=assets}={}){
  if(!validImageName(name))throw invalid('Nom de fichier graphique invalide');const dir=await root(family,assetRoot);
  const missing=()=>Object.assign(Error('Fichier graphique indisponible'),{status:404});if(!dir)throw missing();
@@ -45,6 +55,6 @@ export async function readImageFile(family,name,{assetRoot=assets}={}){
  const path=join(dir,name),before=await lstat(path);
  if(!before.isFile()||before.isSymbolicLink()||before.nlink!==1||await realpath(path)!==path||before.size>max)throw invalid('Fichier graphique non autorisé');
  const handle=await open(path,constants.O_RDONLY|(constants.O_NOFOLLOW??0));
- try{const s=await handle.stat();if(!s.isFile()||s.dev!==before.dev||s.ino!==before.ino||s.size>max||s.nlink!==1)throw invalid('Fichier graphique modifié');const buffer=Buffer.alloc(s.size+1);const {bytesRead}=await handle.read(buffer,0,buffer.length,0);if(bytesRead!==s.size)throw invalid('Fichier graphique modifié');const bytes=buffer.subarray(0,bytesRead);return {...inspectImageBytes(bytes,name),bytes,fingerprint:createHash('sha256').update(bytes).digest('hex')};}finally{await handle.close();}
+ try{const s=await handle.stat();if(!s.isFile()||s.dev!==before.dev||s.ino!==before.ino||s.size>max||s.nlink!==1)throw invalid('Fichier graphique modifié');const buffer=Buffer.alloc(s.size+1);const {bytesRead}=await handle.read(buffer,0,buffer.length,0);if(bytesRead!==s.size)throw invalid('Fichier graphique modifié');const bytes=buffer.subarray(0,bytesRead);const metadata=inspectImageBytes(bytes,name);await verifyDecodedImage(bytes,metadata);return {...metadata,bytes,fingerprint:createHash('sha256').update(bytes).digest('hex')};}finally{await handle.close();}
 }
-export async function listImageFiles(family,options={}){const dir=await root(family,options.assetRoot??assets);if(!dir)return [];const entries=await readdir(dir,{withFileTypes:true});if(entries.length>10000)throw invalid('Trop de fichiers graphiques');return entries.filter(x=>x.isFile()&&!x.isSymbolicLink()&&validImageName(x.name)).map(x=>x.name).sort();}
+export async function listImageFiles(family,options={}){const dir=await root(family,options.assetRoot??assets);if(!dir)return [];const entries=await readdir(dir,{withFileTypes:true});if(entries.length>10000)throw invalid('Trop de fichiers graphiques');const names=entries.filter(x=>x.isFile()&&!x.isSymbolicLink()&&validImageName(x.name)).map(x=>x.name).sort();const valid=[];for(const name of names){try{await readImageFile(family,name,options);valid.push(name);}catch(e){if(![400,404].includes(e.status)&&e.code!=='ENOENT')throw e;}}return valid;}
