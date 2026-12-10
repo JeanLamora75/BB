@@ -1,5 +1,5 @@
 import {validateRecord,saveRecord} from './references.mjs';
-import {applyEffects,validateState,snapshot} from './simulation.mjs';
+import {applyEffects,validateState,snapshot,effectColumns} from './simulation.mjs';
 const bad=m=>Object.assign(Error(m),{status:400});
 const conflict=m=>Object.assign(Error(m),{status:409});
 const code=s=>typeof s==='string'&&/^[a-z][a-z0-9_]{0,79}$/.test(s);
@@ -19,7 +19,7 @@ export function validateObjective(input){
 }
 async function resolveEffects(db,rewards){
  const ids=[...new Set(rewards.map(r=>r.effect_code))];
- const {rows}=ids.length?await db.query('SELECT code,type,target,value,duration_matches FROM public.effects WHERE code=ANY($1::text[]) AND NOT archived',[ids]):{rows:[]};
+ const {rows}=ids.length?await db.query('SELECT '+effectColumns+' FROM public.effects WHERE code=ANY($1::text[]) AND NOT archived',[ids]):{rows:[]};
  if(rows.length!==ids.length)throw bad('Effet de récompense inconnu');
  return new Map(rows.map(e=>[e.code,e]));
 }
@@ -53,15 +53,16 @@ export function selectRewards(plan,progress){
  if(plan.objective.reward_policy==='all_tiers'||!reached.length)return reached;
  const highest=Math.max(...reached.map(r=>r.threshold));return reached.filter(r=>r.threshold===highest);
 }
-export function objectiveProgress(objective,facts,matchCode){
+export function objectiveProgress(objective,facts,matchCode,periodMatchCodes=[]){
  if(!Array.isArray(facts)||facts.length>1000||!code(matchCode))throw bad('Contexte fictif invalide');
  const seen=new Map();let progress=0;
+ if(objective.period==='matches'&&(!Array.isArray(periodMatchCodes)||periodMatchCodes.length!==objective.period_matches||new Set(periodMatchCodes).size!==periodMatchCodes.length||!periodMatchCodes.every(code)||!periodMatchCodes.includes(matchCode)))throw bad('Période fictive incomplète');
  for(const f of facts){
   if(!f||!code(f.key)||!code(f.match_code)||typeof f.metric!=='string'||!int(f.amount)||f.amount===0||typeof f.homologated!=='boolean')throw bad('Fait fictif invalide');
   const key=f.match_code+':'+f.key;
   const signature=JSON.stringify([f.metric,f.amount,f.homologated]);
   if(seen.has(key)){if(seen.get(key)!==signature)throw bad('Fait dupliqué contradictoire');continue;}seen.set(key,signature);
-  if(f.homologated&&f.metric===objective.metric&&(objective.scope==='team'||f.match_code===matchCode))progress+=f.amount;
+  if(f.homologated&&f.metric===objective.metric&&(objective.period==='career'||(objective.period==='matches'?periodMatchCodes.includes(f.match_code):f.match_code===matchCode)))progress+=f.amount;
   if(!int(progress))throw bad('Progression hors limites');
  }
  return progress;
@@ -71,11 +72,11 @@ export async function previewObjective(db,input){
  const effects=await resolveEffects(db,plan.rewards);
  const state=snapshot(validateState(input.state));
  if(typeof input.accepted!=='boolean'||typeof input.validated!=='boolean'||typeof input.settled!=='boolean')throw bad('Statut fictif invalide');
- const progress=objectiveProgress(plan.objective,input.facts,input.matchCode);
+ const progress=objectiveProgress(plan.objective,input.facts,input.matchCode,input.periodMatchCodes??[]);
  const rewards=selectRewards(plan,progress);
  const result={progress,rewards,settled:input.settled,before:state,after:state,trace:[],reason:'preview'};
  if(input.settled)return {...result,reason:'already_settled'};
  if(!input.accepted)return {...result,reason:'not_accepted'};
  if(!input.validated)return result;
- return {...result,...applyEffects(state,rewards.map(r=>effects.get(r.effect_code))),settled:true,reason:'settled'};
+ return {...result,...applyEffects(state,rewards.map(r=>effects.get(r.effect_code)),{conditionResults:input.conditionResults??{}}),settled:true,reason:'settled'};
 }

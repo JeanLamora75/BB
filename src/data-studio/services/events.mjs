@@ -3,14 +3,17 @@ import {getResolution} from './resolutions.mjs';
 import {simulateResolution,validateState,snapshot} from './simulation.mjs';
 const bad=message=>Object.assign(Error(message),{status:400});
 const triggerTypes=['daily','consume','equip','match_validated'];
-const booleanKeys=['active','tavern_accessible','in_match','severely_injured'];
+const booleanKeys=['active','tavern_accessible','in_match','available'];
 function day(s){if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))throw bad('Date invalide');const t=Date.parse(s+'T00:00:00Z');if(!Number.isFinite(t)||new Date(t).toISOString().slice(0,10)!==s)throw bad('Date invalide');return t/86400000;}
 export function evaluateCondition(condition,context,state){
  if(!condition)return true;
- const facts={...Object.fromEntries(booleanKeys.map(k=>[k,context[k]])),eligible:context.active&&context.tavern_accessible&&!context.in_match&&!context.severely_injured,health:state.health,strength:state.strength,reputation:state.reputation,treasury:state.treasury};
+ const facts=condition.target==='coach'?{popularity:state.effective.coach_popularity}:condition.target==='team'?{treasury:state.effective.treasury,inventory:Object.keys(state.inventory).filter(k=>state.inventory[k]>0),...context.teamFacts}:{...state.effective,skills:state.effective_skills,injuries:state.injuries,...Object.fromEntries(booleanKeys.map(k=>[k,context[k]])),eligible:context.active&&context.tavern_accessible&&!context.in_match&&context.available,status:context.status,...context.characterFacts};
+ if(condition.archived)throw bad('Condition archivée');
+
  if(!Object.hasOwn(facts,condition.metric))throw bad('Métrique non prise en charge : '+condition.metric);
  const a=facts[condition.metric],b=condition.value;
- if(typeof a!==typeof b)throw bad('Type de condition incompatible');
+ if(condition.operator==='contains'||condition.operator==='not_contains'){if(!Array.isArray(a)||typeof b!=='string')throw bad('Collection invalide');return a.includes(b)===(condition.operator==='contains');}
+ if(a===undefined||typeof a!==typeof b)throw bad('Type de condition incompatible');
  if(condition.operator==='eq')return a===b;
  if(condition.operator==='ne')return a!==b;
  if(typeof a!=='number')throw bad('Comparaison ordonnée réservée aux nombres');
@@ -25,7 +28,7 @@ export async function previewEvent(db,input,random=Math.random){
  const t=await db.query('SELECT code,type FROM public.triggers WHERE code=$1',[event.trigger_code]);
  if(!t.rows.length)throw bad('Déclencheur inconnu');
  let condition=null;
- if(event.condition_code!==null){const c=await db.query('SELECT metric,operator,value FROM public.conditions WHERE code=$1',[event.condition_code]);if(!c.rows.length)throw bad('Condition inconnue');condition=c.rows[0];}
+ if(event.condition_code!==null){const c=await db.query('SELECT target,metric,operator,value,archived FROM public.conditions WHERE code=$1',[event.condition_code]);if(!c.rows.length)throw bad('Condition inconnue');condition=c.rows[0];}
  const resolution=await getResolution(db,event.resolution_code);
  const eligible=evaluateCondition(condition,context,state);
  const triggerMatches=t.rows[0].type===context.trigger;
@@ -33,6 +36,6 @@ export async function previewEvent(db,input,random=Math.random){
  const result={eligible,triggerMatches,cooldownReady,occurred:false,reason:null,before:state,after:state,trace:[],notification:null};
  if(!triggerMatches||!eligible||!cooldownReady){result.reason=!triggerMatches?'trigger':!eligible?'condition':'cooldown';return result;}
  if(!input.forceOccurrence&&random()>=event.probability){result.reason='probability';return result;}
- const simulation=await simulateResolution(db,{...resolution,state,forcedCode:input.forcedCode??null});
+ const simulation=await simulateResolution(db,{...resolution,state,forcedCode:input.forcedCode??null,conditionResults:input.conditionResults??{}});
  return {...result,...simulation,occurred:true,reason:'occurred',notification:{message_key:event.name_key,read:false},lastOccurrence:context.date};
 }
