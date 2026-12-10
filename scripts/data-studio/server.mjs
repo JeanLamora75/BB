@@ -1,3 +1,4 @@
+import {simulateResolution,advanceMatch} from '../../src/data-studio/services/simulation.mjs';
 import {getResolution,storeResolution,drawResolution} from '../../src/data-studio/services/resolutions.mjs';
 import {previewEffect} from '../../src/data-studio/services/effects.mjs';
 import {csvColumns,serializeCsv,previewCsv,confirmCsv} from '../../src/data-studio/services/csv.mjs';
@@ -6,7 +7,7 @@ import {readFile} from 'node:fs/promises';
 import {randomBytes,timingSafeEqual} from 'node:crypto';
 import {createDatabase} from '../../src/data-studio/database.mjs';
 import {config,listRecords,saveRecord,deleteRecord,dependencies,updateWithDependencies} from '../../src/data-studio/services/references.mjs';
-const assets={'/editors/resolutions.mjs':['editors/resolutions.mjs','text/javascript; charset=utf-8'],'/editors/effects.mjs':['editors/effects.mjs','text/javascript; charset=utf-8'],'/':['index.html','text/html; charset=utf-8'],'/app.mjs':['app.mjs','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8']};
+const assets={'/editors/simulation.mjs':['editors/simulation.mjs','text/javascript; charset=utf-8'],'/editors/resolutions.mjs':['editors/resolutions.mjs','text/javascript; charset=utf-8'],'/editors/effects.mjs':['editors/effects.mjs','text/javascript; charset=utf-8'],'/':['index.html','text/html; charset=utf-8'],'/app.mjs':['app.mjs','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8']};
 function send(res,status,value){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(value));}
 async function body(req,limit=65536){
  if(req.headers['content-type']!=='application/json')throw Object.assign(Error('JSON requis'),{status:415});
@@ -36,6 +37,11 @@ export async function startDataStudio({port=55434,db:provided}={}){
    if(path==='/api/mechanics/resolutions/preview'&&req.method==='POST'){
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
     const data=await body(req);return send(res,200,drawResolution(data,data?.forcedCode??null));
+   }
+   if(req.method==='POST'&&(path==='/api/mechanics/simulation/draw'||path==='/api/mechanics/simulation/match')){
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    const data=await body(req,1100000);
+    return send(res,200,path.endsWith('/draw')?await simulateResolution(db,data):advanceMatch(data?.state));
    }
    const resolution=path.match(/^\/api\/mechanics\/resolutions(?:\/([a-z0-9_]+))?$/);
    if(resolution){
