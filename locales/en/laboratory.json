@@ -11,5 +11,13 @@
   },
   "health": "Health: {health}/100",
   "treasury": "Treasury: {amount} GP",
-  "strength": "Strength: {strength}"
+  "strength": "Strength: {strength}",
+  "reputation": "Reputation: {amount}",
+  "equipped": "Talisman equipped",
+  "unequipped": "Talisman removed",
+  "read": "Read",
+  "unread": "Unread",
+  "progress": "Progress: {count}",
+  "settled": "Settled",
+  "pending": "Pending"
 }
