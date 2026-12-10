@@ -114,3 +114,23 @@ aside nav .ds-nav-heading{display:block;color:#BFCBDC;font-size:11px;letter-spac
 #resolutionEditor .effect-links li{padding:6px;border:1px solid var(--ds-border);border-radius:6px;overflow-wrap:anywhere}
 #resolutionEditor .effect-links li span{display:block;margin-bottom:4px}
 #resolutionEditor .effect-links select{max-width:100%}
+
+/* Translation workshop: explicit presence, bilingual comparison, shared theme. */
+#localization .toolbar{background:var(--ds-surface);padding:12px;border:1px solid var(--ds-border);border-radius:8px;flex-wrap:wrap}
+.loc-coverage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.loc-coverage section,.loc-edit-pane,.loc-reference-pane{display:grid;gap:8px;min-width:0;padding:12px;background:var(--ds-surface);border:1px solid var(--ds-border);border-radius:8px;color:var(--ds-text)}
+.loc-coverage progress{width:100%;accent-color:var(--ds-accent)}
+.loc-queue{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0;color:var(--ds-muted)}
+#localization [data-rows] td{vertical-align:top;white-space:normal;overflow-wrap:anywhere}
+#localization [data-rows] td small,#localization [data-rows] td strong{display:block}
+#localization [data-rows] td div{white-space:pre-wrap;margin-top:6px;max-height:9em;overflow:auto}
+#localization [data-rows] td[data-presence] span{font-size:12px;font-weight:650;color:var(--ds-success)}
+#localization [data-rows] td[data-presence=missing] span{color:var(--ds-danger)}
+#localization [data-rows] td small{color:var(--ds-muted)}
+#localization [data-rows] td:last-child button{display:block;margin-bottom:4px;white-space:nowrap}
+.loc-editor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px;margin:12px 0}
+.loc-editor-grid h3{margin:0;font-size:14px}
+.loc-reference-pane [data-reference-text]{white-space:pre-wrap;overflow-wrap:anywhere}
+.loc-reference-pane [data-parameter-warning]{color:var(--ds-danger);font-size:12px}
+#localization [data-csv-rows] td{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:700px){.loc-editor-grid,.loc-coverage{grid-template-columns:1fr}}
