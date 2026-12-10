@@ -1,7 +1,7 @@
 import {readFile} from 'node:fs/promises';
 const fixture=JSON.parse(await readFile(new URL('../../data/fixtures/ds05.json',import.meta.url),'utf8'));
-export async function seedFixture(c,p) {
-  if(!/^tr_[a-f0-9]{32}$/.test(p))throw Error('invalid fixture prefix');
+export async function seedFixture(c,p,{accept=true}={}) {
+  if(!/^(?:tr|lab)_[a-f0-9]{32}$/.test(p))throw Error('invalid fixture prefix');
   const code=s=>p+'_'+s;
   const q=(s,v)=>c.query(s,v);
   const effect=async (name,e)=>{await q('INSERT INTO public.effects(code,type,target,value,duration_matches) VALUES($1,$2,$3,$4,$5)',[code(name),e.type,e.type==='treasury_delta'?'team':'character',e.value,e.duration??null]);return code(name);};
@@ -25,6 +25,6 @@ export async function seedFixture(c,p) {
   await q('INSERT INTO public.sim_inventory VALUES($1,$2,$3)',[team,code('potion'),fixture.potions]);
   const item=(await q('INSERT INTO public.sim_item_instances(team_id,item_code,resolution_code) VALUES($1,$2,$2) RETURNING id',[team,code('talisman')])).rows[0].id;
   const match=(await q('INSERT INTO public.sim_matches(team_id,code) VALUES($1,$2) RETURNING id',[team,code('match')])).rows[0].id;
-  const objective=(await q('INSERT INTO public.active_objectives(objective_code,team_id,match_id) VALUES($1,$2,$3) RETURNING id',[code('objective'),team,match])).rows[0].id;
+  const objective=accept?(await q('INSERT INTO public.active_objectives(objective_code,team_id,match_id) VALUES($1,$2,$3) RETURNING id',[code('objective'),team,match])).rows[0].id:null;
   return {prefix:p,team,character,item,match,objective};
 }
