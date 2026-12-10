@@ -6,6 +6,20 @@ on:
 permissions:
   contents: read
 jobs:
+  lockfile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          corepack enable
+          pnpm install --lockfile-only --no-frozen-lockfile
+          echo BB_LOCK_BEGIN
+          cat pnpm-lock.yaml
+          echo BB_LOCK_END
   qualification:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
