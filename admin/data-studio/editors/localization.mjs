@@ -1,6 +1,6 @@
 export function attachLocalization({panel,api,status}){
  const q=k=>panel.querySelector('[data-'+k+']'),make=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
- let data,busy=false;
+ let data,busy=false,csvText=null,csvPlan=null;
  const valueText=v=>v==null?'':typeof v==='string'?v:Object.entries(v).map(([k,t])=>k+': '+t).join('\n');
  function render(){
   const lang=q('language').value,domain=q('domain').value,term=q('search').value.toLowerCase(),rows=q('rows');rows.replaceChildren();
@@ -17,10 +17,41 @@ export function attachLocalization({panel,api,status}){
   for(const cat of plural?['zero','one','two','few','many','other']:['text']){const label=make('label',cat==='text'?'Traduction':cat+(cat==='other'?' (obligatoire)':'')),input=make('textarea');input.dataset.category=cat;input.value=plural?(v&&typeof v==='object'?v[cat]??'':''):(typeof v==='string'?v:'');input.oninput=parameters;label.append(input);area.append(label);}parameters();
  }
  function edit(key,lang){if(busy)return;q('key').value=key;q('key').readOnly=!!key;q('edit-language').value=lang;const row=data.rows.find(r=>r.key===key),v=row?.values[lang]??null,ref=row?.values[data.config.defaultLanguage]??null;q('type').value=(v??ref)!==null&&typeof(v??ref)==='object'?'plural':'text';fields(v);q('delete').disabled=v===null;q('editor').hidden=false;q('result').textContent='';}
- async function refresh(){if(busy)return;busy=true;try{data=await api('/api/localization');const domain=q('domain').value,lang=q('language').value;q('domain').replaceChildren(new Option('Tous les domaines',''),...data.config.domains.map(d=>new Option(d,d)));for(const k of ['language','edit-language'])q(k).replaceChildren(...data.config.languages.map(l=>new Option(l.label,l.code)));q('domain').value=domain;q('language').value=lang||data.config.defaultLanguage;q('editor').hidden=true;render();}finally{busy=false;}}
+ async function refresh(){if(busy)return;busy=true;try{data=await api('/api/localization');const domain=q('domain').value,lang=q('language').value;q('domain').replaceChildren(new Option('Tous les domaines',''),...data.config.domains.map(d=>new Option(d,d)));for(const k of ['language','edit-language'])q(k).replaceChildren(...data.config.languages.map(l=>new Option(l.label,l.code)));q('domain').value=domain;q('language').value=lang||data.config.defaultLanguage;q('editor').hidden=true;closeCsv();render();}finally{busy=false;}}
  async function perform(operation){if(busy)return;busy=true;const buttons=[...panel.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);
   try{const p={key:q('key').value,language:q('edit-language').value,value:current(),revision:data.revision};if(operation==='preview'){const params=Object.fromEntries([...q('params').querySelectorAll('input')].map(e=>[e.name,e.name==='count'?Number(e.value):e.value]));const v=await api('/api/localization/preview','POST',{...p,params});q('result').textContent=v.text+' · '+(v.source??'clé');}else{data=await api('/api/localization','POST',{...p,operation});q('editor').hidden=true;render();status('Fichier JSON enregistré localement.');}}
   catch(e){status(e.message,true);}finally{busy=false;buttons.forEach(b=>b.disabled=false);const row=data?.rows.find(r=>r.key===q('key').value);q('delete').disabled=!row||row.values[q('edit-language').value]===null;}
  }
- for(const k of ['search','domain','language','missing'])q(k).oninput=()=>{if(data)render();};q('new').onclick=()=>edit('',q('language').value);q('edit-language').onchange=()=>edit(q('key').value,q('edit-language').value);q('type').onchange=()=>fields(null);q('cancel').onclick=()=>{if(!busy)q('editor').hidden=true;};q('reload').onclick=()=>refresh().catch(e=>status(e.message,true));q('save').onclick=()=>perform('set');q('preview').onclick=()=>perform('preview');q('delete').onclick=()=>{if(confirm('Supprimer explicitement cette traduction ?'))perform('delete');};return refresh;
+ for(const k of ['search','domain','language','missing'])q(k).oninput=()=>{if(data)render();};q('new').onclick=()=>edit('',q('language').value);q('edit-language').onchange=()=>edit(q('key').value,q('edit-language').value);q('type').onchange=()=>fields(null);q('cancel').onclick=()=>{if(!busy)q('editor').hidden=true;};q('reload').onclick=()=>refresh().catch(e=>status(e.message,true));q('save').onclick=()=>perform('set');q('preview').onclick=()=>perform('preview');q('delete').onclick=()=>{if(confirm('Supprimer explicitement cette traduction ?'))perform('delete');}; 
+ function closeCsv(){csvText=null;csvPlan=null;q('csv-panel').hidden=true;q('csv-confirm').disabled=true;}
+ async function download(action){
+  if(busy)return;
+  try{const domain=q('domain').value,blob=await api('/api/localization/csv/'+action+(domain?'?domain='+encodeURIComponent(domain):''),'GET',undefined,false,'blob');
+   const url=URL.createObjectURL(blob),link=make('a');link.href=url;link.download=action==='template'?'translations-template.csv':'translations.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }catch(e){status(e.message,true);}
+ }
+ q('csv-template').onclick=()=>download('template');q('csv-export').onclick=()=>download('export');
+ q('csv-import').onclick=()=>{if(!busy){q('csv-file').value='';q('csv-file').click();}};
+ q('csv-file').onchange=async()=>{
+  if(busy)return;const file=q('csv-file').files[0];if(!file)return;
+  busy=true;closeCsv();try{
+   if(file.size>512000)throw Error('500 Ko maximum');
+   csvText=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+   csvPlan=await api('/api/localization/csv/preview','POST',{text:csvText});
+   q('editor').hidden=true;q('csv-panel').hidden=false;
+   const c=csvPlan.counts;q('csv-summary').textContent=c.add+' ajouts · '+c.update+' modifications · '+c.unchanged+' inchangés · '+c.error+' erreurs';
+   const rows=q('csv-rows');rows.replaceChildren();
+   for(const e of csvPlan.entries){const tr=make('tr');tr.append(make('td',String(e.line??'—')),make('td',e.key),make('td',e.action),make('td',[e.error,...e.cells.map(x=>x.language+': '+(x.before??'∅')+' → '+x.after),...e.warnings].filter(Boolean).join('\n')));rows.append(tr);}
+   q('csv-confirm').disabled=!!c.error||!(c.add+c.update);
+  }catch(e){closeCsv();status(e.message,true);}finally{busy=false;}
+ };
+ q('csv-cancel').onclick=()=>{if(!busy)closeCsv();};
+ q('csv-confirm').onclick=async()=>{
+  if(busy||!csvPlan||csvPlan.counts.error||!confirm('Enregistrer les modifications dans les fichiers JSON locaux ?'))return;
+  busy=true;q('csv-confirm').disabled=true;
+  try{await api('/api/localization/csv/confirm','POST',{text:csvText,fingerprint:csvPlan.fingerprint});closeCsv();status('Import enregistré localement.');}
+  catch(e){status(e.message,true);closeCsv();}finally{busy=false;}
+  await refresh().catch(e=>status(e.message,true));
+ };
+ return refresh;
 }

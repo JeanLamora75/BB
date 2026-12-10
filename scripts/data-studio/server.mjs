@@ -1,3 +1,4 @@
+import {exportTranslationCsv,previewTranslationCsv,confirmTranslationCsv} from '../../src/data-studio/services/translation-csv.mjs';
 import {listTranslations,changeTranslation,previewTranslation} from '../../src/data-studio/services/translation-manager.mjs';
 import {laboratory} from '../../src/data-studio/services/laboratory.mjs';
 import {previewItem} from '../../src/data-studio/services/items.mjs';
@@ -35,6 +36,19 @@ export async function startDataStudio({port=55434,db:provided}={}){
     const [file,type]=assets[path];res.writeHead(200,{'Content-Type':type});res.end(await readFile(new URL('../../admin/data-studio/'+file,import.meta.url)));return;
    }
    if(req.method==='GET'&&path==='/api/config')return send(res,200,{config,token});
+   if(path.startsWith('/api/localization/csv/')){
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    const action=path.slice('/api/localization/csv/'.length);
+    if(req.method==='GET'&&['template','export'].includes(action)){
+     const csv=await exportTranslationCsv({template:action==='template',domain:url.searchParams.get('domain')||null});
+     res.writeHead(200,{'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="translations.csv"'});res.end(csv);return;
+    }
+    if(req.method==='POST'&&['preview','confirm'].includes(action)){
+     const data=await body(req,1100000);
+     return send(res,200,action==='preview'?await previewTranslationCsv(data.text):await confirmTranslationCsv(data.text,data.fingerprint));
+    }
+    return send(res,405,{error:'Opération interdite'});
+   }
    if(path==='/api/localization'||path==='/api/localization/preview'){
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
     if(path==='/api/localization'&&req.method==='GET')return send(res,200,await listTranslations());

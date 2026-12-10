@@ -8,6 +8,7 @@ const bad=m=>Object.assign(Error(m),{status:400}),conflict=m=>Object.assign(Erro
 const safe=s=>typeof s==='string'&&/^[a-z][a-z0-9_]{0,79}$/.test(s)&&!['constructor','prototype','__proto__','zero','one','two','few','many','other'].includes(s);
 const own=(o,k)=>Object.hasOwn(o,k);
 let queue=Promise.resolve();
+export function serializeTranslationWrite(fn){const work=queue.then(fn);queue=work.catch(()=>{});return work;}
 function split(b,i){
  if(!i||typeof i.key!=='string'||i.key.length>500||!b.config.languages.some(l=>l.code===i.language))throw bad('Langue ou clé invalide');
  const [domain,...parts]=i.key.split('.');
@@ -45,7 +46,7 @@ async function checkedFile(localeRoot,lang,domain){
 }
 async function original(file){try{return await readFile(file,'utf8');}catch(e){if(e.code==='ENOENT')return null;throw e;}}
 export function changeTranslation(i,options={}){
- const work=queue.then(async()=>{
+ return serializeTranslationWrite(async()=>{
   const b=await loadLocalization(options),{domain,parts}=split(b,i);
   if(i.revision!==revision(b))throw conflict('Traductions modifiées : actualiser');
   draft(b,i);
@@ -58,8 +59,65 @@ export function changeTranslation(i,options={}){
   try{handle=await open(temp,'wx',0o600);await handle.writeFile(text,'utf8');await handle.sync();await handle.close();handle=null;if(await original(file)!==before)throw conflict('Fichier modifié');await rename(temp,file);}
   finally{if(handle)await handle.close();try{await unlink(temp);}catch(e){if(e.code!=='ENOENT')throw e;}}
   return report(await loadLocalization(options));
- });queue=work.catch(()=>{});return work;
+ });
 }
 export async function previewTranslation(i,options={}){
  const b=await loadLocalization(options);split(b,i);if(i.value!==undefined)draft(b,{...i,operation:'set'});return translate(b,i.language,i.key,i.params??{});
+}
+
+
+// Build and validate every destination before any replacement.
+export function planTranslationChanges(b,changes){
+ const next={config:b.config,catalogs:new Map([...b.catalogs].map(([l,m])=>[l,new Map(m)]))};
+ for(const i of changes){
+  split(next,i);
+  const v=flattenDictionary({message:i.value});
+  if(v.size!==1||!v.has('message'))throw bad('Texte ou pluriel attendu');
+  next.catalogs.get(i.language).set(i.key,v.get('message'));
+ }
+ validateCatalogs(next.catalogs,next.config);
+ for(const m of next.catalogs.values())for(const k of m.keys()){
+  const parts=k.split('.');
+  for(let n=2;n<parts.length;n++)if(m.has(parts.slice(0,n).join('.')))throw bad('Collision de clé : '+k);
+ }
+ return next;
+}
+export async function persistTranslationChanges(b,changes,options={}){
+ const next=planTranslationChanges(b,changes),groups=new Map();
+ for(const i of changes){const {domain,parts}=split(b,i),key=i.language+'/'+domain;
+  if(!groups.has(key))groups.set(key,{language:i.language,domain,changes:[]});
+  groups.get(key).changes.push({...i,parts,operation:'set'});
+ }
+ const staged=[],replaced=[];
+ const writeTemp=async(file,text)=>{const temp=join(dirname(file),'.bb-loc-'+randomUUID()+'.tmp');let handle;
+  try{handle=await open(temp,'wx',0o600);await handle.writeFile(text,'utf8');await handle.sync();await handle.close();handle=null;return temp;}
+  catch(e){if(handle)await handle.close().catch(()=>{});await unlink(temp).catch(()=>{});throw e;}
+ };
+ try{
+  for(const g of groups.values()){
+   const file=await checkedFile(options.localeRoot??root,g.language,g.domain),before=await original(file);
+   const tree=before===null?Object.create(null):parseDictionary(before);
+   for(const i of g.changes)setTree(tree,i.parts,i);
+   const text=JSON.stringify(tree,null,2)+'\n';
+   const expected=sorted([...next.catalogs.get(g.language)].filter(([k])=>k.startsWith(g.domain+'.')).map(([k,v])=>[k.slice(g.domain.length+1),v]));
+   if(JSON.stringify(sorted(flattenDictionary(parseDictionary(text))))!==JSON.stringify(expected))throw conflict('Catalogue modifié pendant la préparation');
+   const entry={file,before,text,temp:null,backup:null};staged.push(entry);
+   entry.temp=await writeTemp(file,text);
+   if(before!==null)entry.backup=await writeTemp(file,before);
+  }
+  if(revision(await loadLocalization(options))!==revision(b))throw conflict('Catalogues modifiés : nouvel aperçu requis');
+  for(const e of staged)if(await original(e.file)!==e.before)throw conflict('Fichier modifié : nouvel aperçu requis');
+  for(const e of staged){if(await original(e.file)!==e.before)throw conflict('Fichier modifié');await rename(e.temp,e.file);replaced.push(e);}
+ }catch(error){
+  const failed=[];
+  for(const e of replaced.reverse())try{
+   if(await original(e.file)!==e.text)throw Error('external modification');
+   if(e.before===null)await unlink(e.file);else await rename(e.backup,e.file);
+  }catch{failed.push(e);e.keepBackup=true;}
+  if(failed.length)throw Object.assign(Error('Import interrompu : restauration incomplète. Vérifier les fichiers JSON et les sauvegardes .bb-loc-*.tmp avant de poursuivre.'),{status:500});
+  throw error;
+ }finally{
+  for(const e of staged)for(const p of [e.temp,e.keepBackup?null:e.backup])if(p)try{await unlink(p);}catch(err){if(err.code!=='ENOENT')throw err;}
+ }
+ return report(await loadLocalization(options));
 }
