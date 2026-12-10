@@ -5,3 +5,5 @@
 #csvPanel{margin-top:20px;background:white;padding:20px;border:1px solid #dce1e7}#csvRows td{white-space:normal;overflow-wrap:anywhere;max-width:620px}#csvRows tr[data-action=error]{color:#a32222}#csvRows tr[data-action=update]{background:#fff9e8}
 
 #effectPreview{border:1px solid #dce1e7;border-radius:6px;padding:16px;margin:12px 0 20px;background:#f6f7f9}#effectPreview h3{margin:0 0 8px}#effectPreview label{max-width:250px;margin:12px 0}#effectPreview [data-result]{font-weight:600;overflow-wrap:anywhere}#mechanicsEffects{width:100%;text-align:left}
+
+#mechanicsResolutions{width:100%;text-align:left;margin-top:5px}#resolutionEditor{border:1px solid #dce1e7;padding:16px;margin:12px 0 20px;background:#f6f7f9}#resolutionEditor .table-wrap{margin:12px 0}#resolutionEditor td input{width:100%;min-width:100px}#resolutionEditor [data-result]{font-weight:600}

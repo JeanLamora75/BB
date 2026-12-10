@@ -1,3 +1,4 @@
+import {getResolution,storeResolution,drawResolution} from '../../src/data-studio/services/resolutions.mjs';
 import {previewEffect} from '../../src/data-studio/services/effects.mjs';
 import {csvColumns,serializeCsv,previewCsv,confirmCsv} from '../../src/data-studio/services/csv.mjs';
 import {createServer} from 'node:http';
@@ -5,7 +6,7 @@ import {readFile} from 'node:fs/promises';
 import {randomBytes,timingSafeEqual} from 'node:crypto';
 import {createDatabase} from '../../src/data-studio/database.mjs';
 import {config,listRecords,saveRecord,deleteRecord,dependencies,updateWithDependencies} from '../../src/data-studio/services/references.mjs';
-const assets={'/editors/effects.mjs':['editors/effects.mjs','text/javascript; charset=utf-8'],'/':['index.html','text/html; charset=utf-8'],'/app.mjs':['app.mjs','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8']};
+const assets={'/editors/resolutions.mjs':['editors/resolutions.mjs','text/javascript; charset=utf-8'],'/editors/effects.mjs':['editors/effects.mjs','text/javascript; charset=utf-8'],'/':['index.html','text/html; charset=utf-8'],'/app.mjs':['app.mjs','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8']};
 function send(res,status,value){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(value));}
 async function body(req,limit=65536){
  if(req.headers['content-type']!=='application/json')throw Object.assign(Error('JSON requis'),{status:415});
@@ -31,6 +32,19 @@ export async function startDataStudio({port=55434,db:provided}={}){
    if(path==='/api/mechanics/effects/preview'&&req.method==='POST'){
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
     const data=await body(req);return send(res,200,previewEffect(data?.effect,data?.state));
+   }
+   if(path==='/api/mechanics/resolutions/preview'&&req.method==='POST'){
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    const data=await body(req);return send(res,200,drawResolution(data,data?.forcedCode??null));
+   }
+   const resolution=path.match(/^\/api\/mechanics\/resolutions(?:\/([a-z0-9_]+))?$/);
+   if(resolution){
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    const id=resolution[1];
+    if(req.method==='GET'&&id)return send(res,200,await getResolution(db,id));
+    if(req.method==='POST'&&!id)return send(res,201,await storeResolution(db,await body(req)));
+    if(req.method==='PUT'&&id)return send(res,200,await storeResolution(db,await body(req),id,req.headers['x-bb-confirm-shared']==='yes'));
+    return send(res,405,{error:'Opération interdite'});
    }
    const csv=path.match(/^\/api\/csv\/([a-z_]+)\/(template|export|preview|confirm)$/);
    if(csv){

@@ -1,0 +1,42 @@
+export async function attachResolutionEditor({fields,panel,api,record,duplicate,active,status}){
+ const get=k=>fields.querySelector('[name="'+k+'"]');
+ const code=get('code'),method=get('method'),sides=get('dice_sides');
+ const tbody=panel.querySelector('tbody'),result=panel.querySelector('[data-result]'),forced=panel.querySelector('[data-forced]');
+ let entries=[],serial=0;
+ const source=record.code||record.sourceCode;
+ if(source){const saved=await api('/api/mechanics/resolutions/'+source);if(!active())return null;entries=saved.outcomes.map(x=>({...x,code:duplicate?'':x.code,original:!duplicate}));}
+ const make=(face=null,weight=null)=>({code:'',face,weight,original:false});
+ function payload(){
+  return {resolution:{code:code.value,method:method.value,dice_sides:method.value==='dice'?Number(sides.value):null},outcomes:entries.map(x=>({code:x.code,face:method.value==='dice'?x.face:null,weight:method.value==='weighted'?x.weight:null}))};
+ }
+ function render(){
+  tbody.replaceChildren();forced.replaceChildren(new Option('— Choisir —',''));result.textContent='';
+  sides.disabled=method.value!=='dice';if(sides.disabled)sides.value='';
+  panel.querySelector('[data-add]').disabled=method.value!=='weighted';
+  panel.querySelector('[data-generate]').disabled=!['dice','fixed'].includes(method.value);
+  for(const [i,row] of entries.entries()){
+   const tr=document.createElement('tr');
+   const field=(key,type,val,readonly=false)=>{const td=document.createElement('td'),input=document.createElement('input');input.type=type;input.value=val??'';input.readOnly=readonly;input.setAttribute('aria-label',key+' '+(i+1));if(type==='number')input.step='any';input.oninput=()=>{row[key]=type==='number'?(input.value===''?null:Number(input.value)):input.value;serial++;result.textContent='';syncForced();};td.append(input);tr.append(td);};
+   field('code','text',row.code,row.original);
+   if(method.value==='dice')field('face','number',row.face);
+   else if(method.value==='weighted')field('weight','number',row.weight);
+   else{const td=document.createElement('td');td.textContent='Unique';tr.append(td);}
+   const td=document.createElement('td'),remove=document.createElement('button');remove.type='button';remove.textContent='Retirer';remove.onclick=()=>{if(row.original&&!confirm('Retirer explicitement ce résultat ? Les références existantes peuvent bloquer l’enregistrement.'))return;entries.splice(i,1);serial++;render();};td.append(remove);tr.append(td);tbody.append(tr);
+  }
+  syncForced();
+ }
+ function syncForced(){const v=forced.value;forced.replaceChildren(new Option('— Choisir —',''));for(const x of entries)if(x.code)forced.add(new Option(x.code,x.code));forced.value=v;}
+ function generate(){
+  const n=method.value==='fixed'?1:Number(sides.value);
+  if(!Number.isInteger(n)||n<1||n>100||(method.value==='dice'&&n<2)){status('Nombre de faces invalide (2 à 100).',true);return;}
+  if(entries.some(x=>x.original)){status('Pour préserver les codes existants, ajustez les lignes manuellement ou dupliquez la résolution.',true);return;}
+  entries=Array.from({length:n},(_,i)=>({...make(method.value==='dice'?i+1:null),code:code.value&&code.value.length<=73?code.value+'_'+(i+1):''}));serial++;render();
+ }
+ method.onchange=()=>{serial++;render();};sides.oninput=()=>{serial++;result.textContent='';};code.oninput=()=>{serial++;result.textContent='';};
+ panel.querySelector('[data-generate]').onclick=generate;
+ panel.querySelector('[data-add]').onclick=()=>{if(entries.length<100){entries.push(make(null,1));serial++;render();}};
+ const test=async force=>{const n=++serial;try{const input=payload();if(!input.resolution.code)input.resolution.code='preview';const p=await api('/api/mechanics/resolutions/preview','POST',{...input,forcedCode:force?forced.value:null});if(active()&&n===serial)result.textContent='Résultat : '+p.code+(p.face!==null?' · face '+p.face:'')+' — aucune écriture.';}catch(e){if(active()&&n===serial)status(e.message,true);}};
+ panel.querySelector('[data-random]').onclick=()=>test(false);
+ panel.querySelector('[data-force]').onclick=()=>test(true);
+ panel.hidden=false;render();return payload;
+}

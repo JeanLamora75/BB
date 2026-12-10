@@ -45,6 +45,7 @@ export async function listRecords(db,table){
 export async function saveRecord(db,table,input,code){
  const r=validateRecord(table,input,code),keys=Object.keys(r),values=Object.values(r);
  const sql=code===undefined?'INSERT INTO public.'+table+' ('+keys.join(',')+') VALUES ('+keys.map((_,i)=>'$'+(i+1)).join(',')+') RETURNING code':'UPDATE public.'+table+' SET '+keys.slice(1).map((k,i)=>k+'=$'+(i+2)).join(',')+' WHERE code=$1 RETURNING code';
+ if(table==='resolutions'&&code!==undefined){const guard=await db.query('SELECT r.method,r.dice_sides,EXISTS(SELECT 1 FROM public.outcomes o WHERE o.resolution_code=r.code) AS configured FROM public.resolutions r WHERE r.code=$1',[code]);const old=guard.rows[0];if(old?.configured&&(old.method!==r.method||old.dice_sides!==r.dice_sides))throw Object.assign(Error('Utilisez l’éditeur spécialisé pour modifier une résolution configurée'),{status:409});}
  const result=await db.query(sql,values);
  if(!result.rowCount)throw Object.assign(Error('Enregistrement introuvable'),{status:404});
  return result.rows[0];

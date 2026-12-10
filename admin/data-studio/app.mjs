@@ -1,8 +1,9 @@
+import {attachResolutionEditor} from '/editors/resolutions.mjs';
 import {attachEffectEditor} from '/editors/effects.mjs';
 const el=id=>document.getElementById(id);
 let config,token,current,records=[],editing=null,epoch=0,sortKey='code',ascending=true,busy=false,shared=false;
 const filters=new Map();
-let visibleRows=[],csvPlan=null;
+let visibleRows=[],csvPlan=null,resolutionPayload=null;
 function status(s,error=false){el('status').textContent=s;el('status').classList.toggle('error',error);}
 async function api(path,method='GET',data,confirmed=false){const options={method,headers:{'x-bb-token':token??''}};if(confirmed)options.headers['x-bb-confirm-shared']='yes';if(data!==undefined){options.headers['Content-Type']='application/json';options.body=JSON.stringify(data);}const r=await fetch(path,options);const v=await r.json();if(!r.ok)throw Error(v.error??'Erreur');return v;}
 const endpoint=(table=current)=>'/api/references/'+table;
@@ -38,7 +39,7 @@ function render(){
  visibleRows=visible;
  for(const r of visible){
   const tr=document.createElement('tr');for(const k of ['code',...Object.keys(d.fields)])cell(tr,'td',fieldDisplay(r[k],d.fields[k]));
-  const actions=cell(tr,'td','');actions.append(button('Modifier',()=>edit(r)),button('Dupliquer',()=>edit({...r,code:''},true)),button('Supprimer',async()=>{if(busy)return;const t=current;if(confirm('Supprimer '+r.code+' ?')){await api(endpoint(t)+'/'+r.code,'DELETE');if(current===t){await load();status('Supprimé');}}}));el('rows').append(tr);
+  const actions=cell(tr,'td','');actions.append(button('Modifier',()=>edit(r)),button('Dupliquer',()=>edit({...r,sourceCode:r.code,code:''},true)),button('Supprimer',async()=>{if(busy)return;const t=current;if(confirm('Supprimer '+r.code+' ?')){await api(endpoint(t)+'/'+r.code,'DELETE');if(current===t){await load();status('Supprimé');}}}));el('rows').append(tr);
  }
  if(!visible.length){const tr=document.createElement('tr'),td=cell(tr,'td',records.length?'Aucun résultat pour ces filtres.':'Aucun enregistrement. Cliquez sur Nouveau pour commencer.');td.colSpan=Object.keys(d.fields).length+2;td.className='empty';el('rows').append(tr);}
 }
@@ -53,7 +54,7 @@ function showDependencies(groups){
 async function edit(r={},duplicate=false){
  if(busy)return;
  closeCsv();
- el('effectPreview').hidden=true;
+ el('effectPreview').hidden=true;el('resolutionEditor').hidden=true;resolutionPayload=null;
  const t=current,n=++epoch;editing=duplicate?null:r.code||null;shared=false;el('editor').hidden=true;el('dependencies').hidden=true;el('editorTitle').textContent=editing?'Modifier '+editing:'Nouvel enregistrement';el('fields').replaceChildren();
  if(editing){const groups=await api(endpoint(t)+'/'+editing+'/dependencies');if(n!==epoch||t!==current)return;showDependencies(groups);}
  for(const [key,f] of Object.entries({code:{label:'Code'},...config[t].fields})){
@@ -72,6 +73,7 @@ async function edit(r={},duplicate=false){
   input.name=key;input.required=!f.optional;input.value=r[key]??'';if(key==='code'){input.pattern='[a-z][a-z0-9_]{0,79}';input.title='Minuscules, chiffres et underscores ; commence par une lettre';if(editing)input.readOnly=true;}
   label.append(input);if(f.relation){const hint=document.createElement('span');hint.className='hint';hint.textContent='Référence : '+config[f.relation].label;label.append(hint);}el('fields').append(label);
  }
+ if(t==='resolutions'){resolutionPayload=await attachResolutionEditor({fields:el('fields'),panel:el('resolutionEditor'),api,record:r,duplicate,active:()=>n===epoch&&t===current,status});if(n!==epoch||t!==current)return;}
  el('editor').hidden=false;
  if(t==='effects')attachEffectEditor({form:el('form'),fields:el('fields'),panel:el('effectPreview'),api,status});
 }
@@ -88,12 +90,13 @@ el('form').onsubmit=async e=>{
    else if(['integer','percent'].includes(f?.kind))v=Number(v);
    data[input.name]=v;
   }
-  await api(endpoint(t)+(old?'/'+old:''),old?'PUT':'POST',data,old&&shared);
+  if(t==='resolutions'){if(!resolutionPayload)throw Error('Éditeur non prêt');if(old&&!shared&&!confirm('Confirmer la modification de la résolution et de ses résultats ?'))return;await api('/api/mechanics/resolutions'+(old?'/'+old:''),old?'PUT':'POST',resolutionPayload(),!!old);}
+  else await api(endpoint(t)+(old?'/'+old:''),old?'PUT':'POST',data,old&&shared);
   if(current===t){el('editor').hidden=true;await load();status('Enregistré');}
  }catch(e){status(e.message,true);if(old&&current===t){try{showDependencies(await api(endpoint(t)+'/'+old+'/dependencies'));}catch{}}}
  finally{busy=false;submit.disabled=false;}
 };
-try{({config,token}=await api('/api/config'));for(const [t,d] of Object.entries(config)){const b=button(d.label,()=>choose(t));b.dataset.table=t;el('nav').append(b);}el('mechanicsEffects').onclick=()=>choose('effects').catch(e=>status(e.message,true));await choose('sponsors');}catch(e){status(e.message,true);}
+try{({config,token}=await api('/api/config'));for(const [t,d] of Object.entries(config)){const b=button(d.label,()=>choose(t));b.dataset.table=t;el('nav').append(b);}el('mechanicsEffects').onclick=()=>choose('effects').catch(e=>status(e.message,true));el('mechanicsResolutions').onclick=()=>choose('resolutions').catch(e=>status(e.message,true));await choose('sponsors');}catch(e){status(e.message,true);}
 
 function closeCsv(){csvPlan=null;el('csvPanel').hidden=true;el('csvConfirm').disabled=true;el('csvFile').value='';}
 function download(text,name){const url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
