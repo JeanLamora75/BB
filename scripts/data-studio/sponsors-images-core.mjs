@@ -14,8 +14,8 @@ function normalize(expr){
 function expectedExpr(expr){return normalize(expr);}
 export async function assertMigrationIdentity(client,database,sessionId){
  if(!['bb','bb_test'].includes(database)||typeof sessionId!=='string'||!sessionId)throw Error(migrationBlocked);
- const {rows}=await client.query("SELECT current_database() AS database,current_user AS role,btrim(pg_read_file('.bb-cluster-id'),chr(10)||chr(13)||chr(32)||chr(9)) AS id");
- if(rows[0]?.database!==database||rows[0]?.role!=='bb_owner'||rows[0]?.id!==sessionId)throw Error(migrationBlocked);
+ const {rows}=await client.query("SELECT current_database() AS database,current_user AS role,(SELECT pg_get_userbyid(datdba) FROM pg_database WHERE datname=current_database()) AS owner,btrim(pg_read_file('.bb-cluster-id'),chr(10)||chr(13)||chr(32)||chr(9)) AS id");
+ if(rows[0]?.database!==database||rows[0]?.role!=='bb_owner'||rows[0]?.owner!=='bb_owner'||rows[0]?.id!==sessionId)throw Error(migrationBlocked);
 }
 export async function inspectSponsorsImages(client,database){
  const expected=tablesFor(database);

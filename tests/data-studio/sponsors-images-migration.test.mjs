@@ -12,7 +12,7 @@ function fixture(database,{state='legacy',id='isolated',fail=false,wrong=false}=
  const calls=[];let current=state;
  const client={connect:async()=>{},end:async()=>{},query:async(sql)=>{
   calls.push(sql);
-  if(sql.startsWith('SELECT current_database'))return {rows:[{database,role:'bb_owner',id}]};
+  if(sql.startsWith('SELECT current_database'))return {rows:[{database,role:'bb_owner',owner:'bb_owner',id}]};
   if(sql.includes('FROM pg_class c JOIN'))return {rows:current==='fresh'?[]:tablesFor(database).map(name=>({name,kind:'r',owner:'bb_owner'}))};
   if(sql.includes('FROM information_schema.columns'))return {rows:(current==='legacy'?[]:current==='partial'?columns.slice(0,1):columns).map(([table_name,column_name],i)=>({table_name,column_name,data_type:wrong&&i===0?'integer':'text',is_nullable:'YES',column_default:null,is_identity:'NO',is_generated:'NEVER'}))};
   if(sql.includes('FROM pg_constraint'))return {rows:current==='ready'?checks:[]};
