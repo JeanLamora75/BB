@@ -39,3 +39,6 @@ Pour une transmission à Winston, charger seulement le présent bilan, la matric
 
 ## Décision proposée
 Accepter le spike comme preuve de faisabilité et socle expérimental, avec les réserves ci-dessus. Clôture finale soumise à validation du porteur. Toute fusion, évolution de backlog ou passage en production fait l'objet d'une décision distincte.
+
+## Validation finale et clôture — 10 décembre 2026
+Le porteur valide explicitement DS-DEV07.4 et la consolidation finale, autorise la clôture officielle du spike et la préparation de la transmission à Winston. Les réserves documentées sont conservées. DS-DEV01 à DS-DEV07.4 sont désormais clôturés dans le périmètre expérimental. Les mentions antérieures de validation attendue sont historiques et remplacées par cette décision. Aucune fusion, modification de main ou de Jira autorisée. La prochaine mission est un audit architectural distinct, en lecture seule, dans une nouvelle conversation.
