@@ -87,3 +87,8 @@ aside nav .ds-nav-heading{display:block;color:#BFCBDC;font-size:11px;letter-spac
 .sp-inspector>button{margin:0 6px 6px 0}
 .sp-relations{border-top:1px solid var(--ds-border);padding-top:8px;font-size:13px}
 @media(max-width:1050px){.sp-workspace.sp-active:has(.sp-inspector:not([hidden])){grid-template-columns:minmax(0,1fr)}}
+
+.sp-editor #fields .sp-editor-section{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;padding:16px;border:1px solid var(--ds-border);border-radius:8px;background:var(--ds-surface)}
+.sp-editor #fields .sp-editor-section h3{grid-column:1/-1;margin:0;color:var(--ds-text)}
+.sp-editor #fields .sp-editor-section label{min-width:0}
+.sp-editor #fields .sp-editor-section textarea{width:100%;min-height:90px}
