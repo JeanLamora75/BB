@@ -38,7 +38,7 @@ export async function attachResolutionEditor({labelFor,allowedRow,fields,panel,a
    if(!row.effects.length){const empty=document.createElement('p');empty.textContent='Aucun effet';links.append(empty);}
    links.append(list);
    const select=document.createElement('select');select.setAttribute('aria-label','Ajouter un effet au résultat '+(i+1));select.add(new Option('— Choisir un effet —',''));
-   for(const e of effects.filter(e=>allowedRow(e)&&!row.effects.includes(e.code)))select.add(new Option(effectLabel(e),e.code));
+   for(const e of effects.filter(e=>!e.archived&&allowedRow(e)&&!row.effects.includes(e.code)))select.add(new Option(effectLabel(e),e.code));
    const add=document.createElement('button');add.type='button';add.className='secondary';add.textContent='Associer';add.disabled=true;select.onchange=()=>{add.disabled=!select.value;};add.onclick=()=>{if(select.value&&!row.effects.includes(select.value)&&row.effects.length<100){row.effects.push(select.value);change();}};
    links.append(select,add);tr.append(links);
    const td=document.createElement('td'),remove=document.createElement('button');remove.type='button';remove.textContent='Retirer';remove.onclick=()=>{if(row.original&&!confirm('Retirer explicitement ce résultat ? Les références existantes peuvent bloquer l’enregistrement.'))return;entries.splice(i,1);serial++;render();};td.append(remove);tr.append(td);tbody.append(tr);
@@ -58,5 +58,5 @@ export async function attachResolutionEditor({labelFor,allowedRow,fields,panel,a
  const test=async force=>{const n=++serial;try{const input=payload();if(!input.resolution.code)input.resolution.code='preview';const p=await api('/api/mechanics/resolutions/preview','POST',{...input,forcedCode:force?forced.value:null});if(active()&&n===serial)result.textContent='Résultat : '+p.code+(p.face!==null?' · face '+p.face:'')+' · Effets : '+(p.effects?.join(', ')||'aucun')+' — aucune écriture.';}catch(e){if(active()&&n===serial)status(e.message,true);}};
  panel.querySelector('[data-random]').onclick=()=>test(false);
  panel.querySelector('[data-force]').onclick=()=>test(true);
- panel.hidden=false;render();attachSimulation({panel,api,payload,forced,active,status});return payload;
+ panel.hidden=false;render();panel.querySelector('[data-simulation]').hidden=true;return payload;
 }

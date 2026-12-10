@@ -4,13 +4,13 @@ export async function attachObjectiveEditor({labelFor,allowedRow,fields,panel,ap
  let rewards=[],facts=[],state,accepted=false,settled=false,busy=false;
  const source=record.code||record.sourceCode;
  if(source){const data=await api('/api/mechanics/objectives/'+source);if(!active())return null;rewards=data.rewards;}
- const payload=()=>({objective:{code:get('code').value||'preview',sponsor_code:get('sponsor_code').value||null,name_key:get('name_key').value,metric:get('metric').value,scope:get('scope').value,reward_policy:get('reward_policy').value},rewards:rewards.map(r=>({threshold:r.threshold,effect_code:r.effect_code}))});
+ const payload=()=>({objective:{code:get('code').value||'preview',sponsor_code:get('sponsor_code').value||null,name_key:get('name_key').value,metric:get('metric').value,target:get('target').value,period:get('period').value,period_matches:get('period_matches').value===''?null:Number(get('period_matches').value),reward_policy:get('reward_policy').value},rewards:rewards.map(r=>({threshold:r.threshold,effect_code:r.effect_code}))});
  function render(){
   const list=q('rewards');list.replaceChildren();
   for(const [i,r] of rewards.entries()){
    const row=document.createElement('div');row.className='reward-row';
    const threshold=document.createElement('input');threshold.type='number';threshold.min='0';threshold.step='1';threshold.value=r.threshold??'';threshold.setAttribute('aria-label','Seuil');threshold.oninput=()=>{r.threshold=threshold.value===''?null:Number(threshold.value);};
-   const select=document.createElement('select');select.setAttribute('aria-label','Effet de récompense');select.add(new Option('— Choisir —',''));for(const e of effects.filter(e=>allowedRow(e)||e.code===r.effect_code))select.add(new Option(labelFor('effects',e),e.code));select.value=r.effect_code;select.onchange=()=>r.effect_code=select.value;
+   const select=document.createElement('select');select.setAttribute('aria-label','Effet de récompense');select.add(new Option('— Choisir —',''));for(const e of effects.filter(e=>(!e.archived&&allowedRow(e))||e.code===r.effect_code))select.add(new Option(labelFor('effects',e),e.code));select.value=r.effect_code;select.onchange=()=>r.effect_code=select.value;
    row.append(threshold,select);
    for(const [label,step] of [['↑',-1],['↓',1],['Retirer',0]]){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=label;b.disabled=step!==0&&(i+step<0||i+step>=rewards.length);b.onclick=()=>{if(step===0)rewards.splice(i,1);else [rewards[i],rewards[i+step]]=[rewards[i+step],rewards[i]];render();};row.append(b);}
    list.append(row);
@@ -28,5 +28,5 @@ export async function attachObjectiveEditor({labelFor,allowedRow,fields,panel,ap
  q('accept').onclick=()=>{if(!busy&&!accepted){accepted=true;q('accept').disabled=true;q('fact').disabled=false;q('settle').disabled=false;q('result').textContent='Contrat accepté avant le match.';}};
  q('fact').onclick=()=>{if(!busy&&accepted&&!settled){const key=q('key').value;const amount=Number(q('amount').value);if(!/^[a-z][a-z0-9_]{0,79}$/.test(key)||!Number.isInteger(amount)||amount<1||facts.length>=1000){status('Fait invalide ou limite atteinte',true);return;}facts.push({key,match_code:'match_1',metric:get('metric').value,amount,homologated:q('homologated').checked});q('facts').textContent=facts.map(f=>f.key+' : '+f.amount+(f.homologated?' homologué':' non homologué')).join(' ; ');}};
  q('preview').onclick=()=>test(false);q('settle').onclick=()=>test(true);
- panel.hidden=false;render();reset();return payload;
+ panel.hidden=false;render();reset();const simulation=q('accept').previousElementSibling;for(let node=simulation;node;node=node.nextElementSibling)node.hidden=true;return payload;
 }

@@ -84,7 +84,7 @@ async function edit(r={},duplicate=false){
   if(f.choices||f.relation){
    input=document.createElement('select');input.add(new Option(f.optional?'— Aucun —':'— Choisir —',''));
    if(f.choices)for(const x of f.choices)input.add(new Option(choiceLabel(x),x));
-   else{const options=await relationRows(f.relation);if(n!==epoch||t!==current)return;const choices=options.filter(x=>allowedRow(x)||x.code===r[key]).map(x=>({code:x.code,label:labelFor(f.relation,x)}));relationPicker=searchableSelect(input,choices,f.label,r[key]??'');}
+   else{const options=await relationRows(f.relation);if(n!==epoch||t!==current)return;const choices=options.filter(x=>(!x.archived&&allowedRow(x))||x.code===r[key]).map(x=>({code:x.code,label:labelFor(f.relation,x)}));relationPicker=searchableSelect(input,choices,f.label,r[key]??'');}
   }else if(f.kind==='scalar'){
    const wrap=document.createElement('span');wrap.className='scalar';const type=document.createElement('select');type.setAttribute('aria-label','Type de valeur');for(const [v,l] of [['string','Texte'],['number','Nombre'],['boolean','Booléen']])type.add(new Option(l,v));
    type.value=['string','number','boolean'].includes(typeof r[key])?typeof r[key]:'string';
