@@ -68,7 +68,7 @@ try{
  await check('C03 concurrence equipement contributions et reglement',async()=>{await Promise.all([run(p,'equip',{face:6}),run(p,'equip',{face:6})]);assert.equal((await read(p)).strength,5);await run(p,'unequip');await run(p,'equip',{face:1});await Promise.all([accept(p),accept(p)]);await Promise.all([fact(p,'a'),fact(p,'a'),fact(p,'b')]);await Promise.all([match(p,1),match(p,1),match(p,1)]);const s=await read(p);assert.equal(s.state.treasury,2500);assert.equal(s.contracts[0].progress,2);assert.equal(s.state.active[0].remaining,2);});
  await check('Q01.3 expiration et parcours commun',async()=>{await match(p,2);assert.equal((await read(p)).state.active[0].remaining,1);await match(p,3);assert.equal((await read(p)).strength,7);assert.equal((await run(p,'unequip')).strength,4);});
  await check('P00 preuve avant redemarrage',async()=>{await db.query('INSERT INTO public.sim_match_facts(match_id,fact_key,metric,amount,homologated) SELECT id,$2,$3,1,false FROM public.sim_matches WHERE code=$1',[p+'_match',await restartTime(),marker]);});
- console.log('[LAB-Q] '+passed+'/11 groupes phase 1 : OK');
+ console.log('[LAB-Q] '+passed+'/12 groupes phase 1 : OK');
  console.log('Redemarrer PostgreSQL puis : node scripts/data-studio/qualify-laboratory.mjs --verify '+p);
  }
 }catch(e){console.error('[LAB-Q] ECHEC '+stage+' : '+(e instanceof assert.AssertionError?e.message:'operation non confirmee')+(e.code?' ('+e.code+')':''));process.exitCode=1;}
