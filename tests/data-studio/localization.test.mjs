@@ -7,9 +7,9 @@ test('FR and EN catalogs, real files and stable fixture keys',async()=>{
  assert.equal(translate(b,'en','test.brawl').text,'Tavern brawl');
  assert.equal(translate(b,'en','items.talisman.name').text,'Talisman');
 });
-test('fallback French then technical key and explicit missing marker',async()=>{
- const b=await loadLocalization();b.catalogs.get('en').delete('test.brawl');
- assert.deepEqual(translate(b,'en','test.brawl'),{text:'Bagarre à la taverne',key:'test.brawl',language:'en',source:'fr',fallback:true,missing:true});
+test('fallback English then technical key and explicit missing marker',async()=>{
+ const b=await loadLocalization();b.catalogs.get('fr').delete('test.brawl');
+ assert.deepEqual(translate(b,'fr','test.brawl'),{text:'Tavern brawl',key:'test.brawl',language:'fr',source:'en',fallback:true,missing:true});
  assert.equal(translate(b,'en','items.unknown').text,'items.unknown');
 });
 test('plural categories and variables using Intl',async()=>{

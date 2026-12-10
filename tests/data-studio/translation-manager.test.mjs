@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,mkdir,writeFile,readFile,rm,realpath} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {listTranslations,changeTranslation,previewTranslation} from '../../src/data-studio/services/translation-manager.mjs';
+async function fixture(t){
+ const dir=await realpath(await mkdtemp(join(tmpdir(),'bb-loc-')));t.after(()=>rm(dir,{recursive:true,force:true}));const root=join(dir,'locales');await mkdir(root);for(const l of ['en','fr'])await mkdir(join(root,l));
+ const config=join(dir,'config.json');await writeFile(config,JSON.stringify({defaultLanguage:'en',languages:[{code:'en',label:'English',locale:'en-GB'},{code:'fr',label:'Français',locale:'fr-FR'}],domains:['items']}));await writeFile(join(root,'en','items.json'),'{"name":"Potion {count}"}');await writeFile(join(root,'fr','items.json'),'{}');
+ return {options:{configFile:pathToFileURL(config),localeRoot:pathToFileURL(root+'/')},root};
+}
+test('coverage persistence deletion and English fallback',async t=>{const {options,root}=await fixture(t);let p=await listTranslations(options);assert.equal(p.coverage.find(x=>x.language==='fr').missing,1);p=await changeTranslation({key:'items.name',language:'fr',value:'Potion {count}',operation:'set',revision:p.revision},options);assert.equal(JSON.parse(await readFile(join(root,'fr','items.json'),'utf8')).name,'Potion {count}');assert.equal(p.coverage.find(x=>x.language==='fr').missing,0);await changeTranslation({key:'items.name',language:'fr',operation:'delete',revision:p.revision},options);assert.equal((await previewTranslation({key:'items.name',language:'fr',params:{count:2}},options)).source,'en');});
+test('stale revision bad variables and unsafe keys rejected',async t=>{const {options,root}=await fixture(t),p=await listTranslations(options),i={key:'items.name',language:'fr',value:'Potion {count}',operation:'set',revision:p.revision};await assert.rejects(changeTranslation({...i,value:'Potion'},options));await assert.rejects(changeTranslation({...i,key:'items.__proto__'},options));await changeTranslation(i,options);await assert.rejects(changeTranslation({...i,value:'Autre {count}'},options));assert.equal(JSON.parse(await readFile(join(root,'fr','items.json'),'utf8')).name,'Potion {count}');});
+test('draft preview no writes and plural collision refused',async t=>{const {options,root}=await fixture(t);let p=await listTranslations(options);assert.equal((await previewTranslation({key:'items.name',language:'fr',value:'Brouillon {count}',params:{count:3}},options)).text,'Brouillon 3');assert.equal(await readFile(join(root,'fr','items.json'),'utf8'),'{}');p=await changeTranslation({key:'items.plurals',language:'en',value:{one:'{count} item',other:'{count} items'},operation:'set',revision:p.revision},options);await assert.rejects(changeTranslation({key:'items.plurals.child',language:'en',value:'x',operation:'set',revision:p.revision},options));});

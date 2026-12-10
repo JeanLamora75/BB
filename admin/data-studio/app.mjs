@@ -1,3 +1,4 @@
+import {attachLocalization} from '/editors/localization.mjs';
 import {attachLaboratory} from '/editors/laboratory.mjs';
 import {attachItemPreview} from '/editors/items.mjs';
 import {attachObjectiveEditor} from '/editors/objectives.mjs';
@@ -48,7 +49,7 @@ function render(){
  if(!visible.length){const tr=document.createElement('tr'),td=cell(tr,'td',records.length?'Aucun résultat pour ces filtres.':'Aucun enregistrement. Cliquez sur Nouveau pour commencer.');td.colSpan=Object.keys(d.fields).length+2;td.className='empty';el('rows').append(tr);}
 }
 async function load(){const n=++epoch,t=current;const result=await api(endpoint(t));if(n!==epoch||t!==current)return;records=result;makeFilters();render();status(records.length+' enregistrement(s)');}
-async function choose(t){if(busy)return;el('laboratory').hidden=true;el('referenceArea').hidden=false;closeCsv();current=t;records=[];editing=null;sortKey='code';ascending=true;el('editor').hidden=true;el('dependencies').hidden=true;el('search').value='';el('title').textContent=config[t].label;makeFilters();render();for(const b of el('nav').children)b.setAttribute('aria-current',String(b.dataset.table===t));await load();}
+async function choose(t){if(busy)return;el('localization').hidden=true;el('laboratory').hidden=true;el('referenceArea').hidden=false;closeCsv();current=t;records=[];editing=null;sortKey='code';ascending=true;el('editor').hidden=true;el('dependencies').hidden=true;el('search').value='';el('title').textContent=config[t].label;makeFilters();render();for(const b of el('nav').children)b.setAttribute('aria-current',String(b.dataset.table===t));await load();}
 function showDependencies(groups){
  const node=el('dependencies');node.replaceChildren();node.hidden=false;shared=groups.length>0;
  const title=document.createElement('strong');title.textContent=shared?'Donnée utilisée par d’autres contenus':'Aucune dépendance directe détectée';node.append(title);
@@ -104,7 +105,7 @@ el('form').onsubmit=async e=>{
  }catch(e){status(e.message,true);if(old&&current===t){try{showDependencies(await api(endpoint(t)+'/'+old+'/dependencies'));}catch{}}}
  finally{busy=false;submit.disabled=false;}
 };
-try{({config,token}=await api('/api/config'));for(const [t,d] of Object.entries(config)){const b=button(d.label,()=>choose(t));b.dataset.table=t;el('nav').append(b);}el('mechanicsEffects').onclick=()=>choose('effects').catch(e=>status(e.message,true));el('mechanicsResolutions').onclick=()=>choose('resolutions').catch(e=>status(e.message,true));el('mechanicsEvents').onclick=()=>choose('events').catch(e=>status(e.message,true));el('mechanicsObjectives').onclick=()=>choose('objectives').catch(e=>status(e.message,true));attachLaboratory({panel:el('laboratory'),api,status});el('labOpen').onclick=()=>{if(busy)return;epoch++;el('referenceArea').hidden=true;el('laboratory').hidden=false;};await choose('sponsors');}catch(e){status(e.message,true);}
+try{({config,token}=await api('/api/config'));for(const [t,d] of Object.entries(config)){const b=button(d.label,()=>choose(t));b.dataset.table=t;el('nav').append(b);}el('mechanicsEffects').onclick=()=>choose('effects').catch(e=>status(e.message,true));el('mechanicsResolutions').onclick=()=>choose('resolutions').catch(e=>status(e.message,true));el('mechanicsEvents').onclick=()=>choose('events').catch(e=>status(e.message,true));el('mechanicsObjectives').onclick=()=>choose('objectives').catch(e=>status(e.message,true));attachLaboratory({panel:el('laboratory'),api,status});el('labOpen').onclick=()=>{if(busy)return;epoch++;el('localization').hidden=true;el('referenceArea').hidden=true;el('laboratory').hidden=false;};const openLocalization=attachLocalization({panel:el('localization'),api,status});el('locOpen').onclick=()=>{if(busy)return;epoch++;el('referenceArea').hidden=true;el('laboratory').hidden=true;el('localization').hidden=false;el('title').textContent='Localisation';openLocalization().catch(e=>status(e.message,true));};await choose('sponsors');}catch(e){status(e.message,true);}
 
 function closeCsv(){csvPlan=null;el('csvPanel').hidden=true;el('csvConfirm').disabled=true;el('csvFile').value='';}
 function download(text,name){const url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}

@@ -19,3 +19,5 @@
 #itemPreview{border:1px solid #dce1e7;padding:16px;margin:12px 0;background:#f6f7f9}#itemPreview [data-history]{max-height:250px;overflow:auto;overflow-wrap:anywhere}#itemPreview [data-result]{line-height:1.6;overflow-wrap:anywhere}
 
 #laboratory button{margin:4px}#laboratory pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:450px;overflow:auto}#laboratory [data-state]{font-weight:600;line-height:1.6}
+
+#locOpen{width:100%;text-align:left}#localization [data-editor]{border:1px solid #dce1e7;padding:16px;margin-top:12px}#localization textarea{width:100%;min-height:70px}#localization td{white-space:pre-wrap;overflow-wrap:anywhere}
