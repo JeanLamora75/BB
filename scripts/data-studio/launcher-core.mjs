@@ -7,7 +7,8 @@ export async function launch(adapter,{resume=false}={}) {
     if(state.binaries!=='present'||state.cluster!=='present')throw Error('existing cluster required');
     if(adapter.cancelled())return 'cancelled';
     const session=await adapter.runtime().resume();
-    await adapter.wait(session);
+    if(adapter.prepareData && !adapter.cancelled())await adapter.prepareData(session);
+    if(!adapter.cancelled())await adapter.wait(session);
     return 'detached';
   }
   if (state.binaries === 'missing') {
@@ -24,7 +25,10 @@ export async function launch(adapter,{resume=false}={}) {
   const runtime = adapter.runtime();
   progress("Demarrage ou reprise PostgreSQL");
   const session = await runtime.start();
-  try { await adapter.wait(session); }
+  try {
+    if(adapter.prepareData && !adapter.cancelled())await adapter.prepareData(session);
+    if(!adapter.cancelled())await adapter.wait(session);
+  }
   finally { if (session.owned === true) { progress("Arret PostgreSQL"); await runtime.stop(); } }
   return session.owned ? 'stopped' : 'detached';
 }

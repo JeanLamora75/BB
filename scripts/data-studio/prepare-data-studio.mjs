@@ -1,0 +1,71 @@
+import {spawn} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import {connectionOptions,readCredentials,createDatabase} from '../../src/data-studio/database.mjs';
+import {tablesFor,qualificationTables} from './schema-core.mjs';
+
+export async function planPreparation(client,sessionId){
+  const {rows}=await client.query("SELECT current_user AS role, btrim(pg_read_file('.bb-cluster-id'),chr(10)||chr(13)||chr(32)||chr(9)) AS id");
+  if(rows[0]?.role!=='bb_owner'||rows[0]?.id!==sessionId)throw Error('BB-DATA-002 : preparation non confirmee.');
+  const result=await client.query("SELECT datname AS name,pg_get_userbyid(datdba) AS owner FROM pg_database WHERE datname IN ('bb','bb_test','bb_spike','bb_spike_test')");
+  if(result.rows.some(r=>r.owner!=='bb_owner'))throw Error('BB-DATA-002 : preparation non confirmee.');
+  const names=new Set(result.rows.map(r=>r.name));
+  if(names.has('bb_spike')||names.has('bb_spike_test'))throw Error('BB-DATA-002 : preparation non confirmee.');
+  const roles=await client.query("SELECT rolname FROM pg_roles WHERE rolname IN ('bb_app','bb_test')");
+  return {bootstrap:!names.has('bb')||!names.has('bb_test')||roles.rows.length!==2};
+}
+export function schemaState(database,names){
+  const expected=tablesFor(database);
+  if(database==='bb'&&qualificationTables.some(n=>names.includes(n)))return 'unexpected';
+  return expected.every(n=>names.includes(n))?'ready':'missing';
+}
+function runScript(name){
+  return new Promise((resolve,reject)=>{
+    const child=spawn(process.execPath,[fileURLToPath(new URL(name,import.meta.url))],{windowsHide:true,stdio:['ignore','inherit','inherit'],timeout:120000});
+    child.once('error',()=>reject(Error('BB-DATA-002 : preparation non confirmee.')));
+    child.once('exit',(code,signal)=>code===0&&!signal?resolve():reject(Error('BB-DATA-002 : preparation non confirmee.')));
+  });
+}
+export async function prepareDataStudio(session,progress=()=>{},cancelled=()=>false){
+  let pg;
+  try{pg=(await import('pg')).default;}catch(e){if(e.code==='ERR_MODULE_NOT_FOUND')throw Error('BB-DATA-001 : dependances Node.js absentes.');throw e;}
+  const secrets=await readCredentials();
+  progress('Verification des bases BB');
+  const owner=new pg.Client(connectionOptions('owner',secrets));
+  let plan;
+  try{await owner.connect();plan=await planPreparation(owner,session.id);}finally{await owner.end();}
+  if(cancelled())return;
+  if(plan.bootstrap){progress('Preparation des bases BB');await runScript('./init-db.mjs');}
+  if(cancelled())return;
+  const inspect=async()=>{
+    let missing=false;
+    for(const [database,target] of [['bb_test','test'],['bb','app']]){
+      const client=new pg.Client({...connectionOptions('owner',secrets),database});
+      let state;
+      try{
+        await client.connect();
+        const {rows}=await client.query("SELECT current_database() AS database, current_user AS role, btrim(pg_read_file('.bb-cluster-id'),chr(10)||chr(13)||chr(32)||chr(9)) AS id");
+        if(rows[0]?.database!==database||rows[0]?.role!=='bb_owner'||rows[0]?.id!==session.id)throw Error('BB-DATA-002 : preparation non confirmee.');
+        const actual=await client.query("SELECT table_name FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE'");
+        state=schemaState(database,actual.rows.map(r=>r.table_name));
+      }finally{await client.end();}
+      if(state==='unexpected')throw Error('BB-DATA-002 : preparation non confirmee.');
+      if(state==='missing'){missing=true;continue;}
+      const db=await createDatabase(target,{secrets});
+      try{
+        await db.check();
+        const {rows}=await db.query("SELECT table_name FROM information_schema.tables WHERE table_schema='public' AND table_name=ANY($1::text[])",[tablesFor(database)]);
+        if(rows.length!==tablesFor(database).length)throw Error('BB-DATA-002 : preparation non confirmee.');
+      }finally{await db.close();}
+    }
+    return missing;
+  };
+  progress('Verification du schema BB');
+  if(await inspect()){
+    if(cancelled())return;
+    progress('Preparation du schema BB');
+    await runScript('./apply-schema.mjs');
+    if(await inspect())throw Error('BB-DATA-002 : preparation non confirmee.');
+  }
+  console.log('[BB-DATA] bb : 11 tables attendues accessibles');
+  console.log('[BB-DATA] bb_test : 22 tables attendues accessibles');
+}
