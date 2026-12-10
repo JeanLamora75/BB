@@ -1,0 +1,59 @@
+name: Data Studio - UX implementation qualification
+on:
+  push:
+    branches:
+      - spike/data-studio-ux-implementation
+permissions:
+  contents: read
+jobs:
+  qualification:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: fixture-admin-only
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: corepack enable && pnpm install --frozen-lockfile
+      - name: Node qualification
+        run: pnpm test:data-studio
+      - name: Install Chromium for isolated browser qualification
+        run: |
+          npm install --prefix "$RUNNER_TEMP/bb-browser" --no-save playwright@1.51.1
+          "$RUNNER_TEMP/bb-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: PostgreSQL and browser qualification on disposable service
+        env:
+          BB_BROWSER_MODULE: ${{ runner.temp }}/bb-browser/node_modules/playwright/index.mjs
+          BB_MIGRATION_ISOLATED: ci-disposable
+          BB_MIGRATION_TEST_URL: postgresql://postgres:fixture-admin-only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/postgres
+          BB_MIGRATION_LEGACY_SQL: ${{ runner.temp }}/bb-legacy-schema.sql
+        run: |
+          git show 689abd2db77041946f192c7fff8824333270661d:data/schema/schema.sql > "$BB_MIGRATION_LEGACY_SQL"
+          node --test tests/data-studio/sponsors-images-postgres.test.mjs
+      - name: Historical unit tests
+        run: pnpm test
+
+  decoder-windows:
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: corepack enable && pnpm install --frozen-lockfile
+      - run: node --test tests/data-studio/sponsors-images-forms.test.mjs
