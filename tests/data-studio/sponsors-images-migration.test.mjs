@@ -4,6 +4,8 @@ import {readFile} from 'node:fs/promises';
 import {tablesFor} from '../../scripts/data-studio/schema-core.mjs';
 import {inspectSponsorsImages,checkStartupPair,migrateSponsorsImagesOnClient} from '../../scripts/data-studio/sponsors-images-core.mjs';
 
+import {inspectMigrationPair,migrateSponsorsImages} from '../../scripts/data-studio/migrate-sponsors-images-v1.mjs';
+
 const ddl=await readFile(new URL('../../data/schema/sponsors-images-v1.sql',import.meta.url),'utf8');
 const schema=await readFile(new URL('../../data/schema/schema.sql',import.meta.url),'utf8');
 const columns=[['items','icon_file'],['items','illustration_file'],['sponsors','description_key'],['sponsors','slogan_key'],['sponsors','logo_file'],['sponsors','origin_destination_id'],['sponsors','reach']];
@@ -56,4 +58,21 @@ test('wrong identity, partial schema and failed postcondition roll back',async()
   assert.equal(f.calls.at(-1),'ROLLBACK');
   if(!options.fail)assert.ok(!f.calls.includes(ddl));
  }
+});
+
+test('diagnostic reports both schema states without DDL; fresh database is left to normal bootstrap',async()=>{
+ const a=fixture('bb_test',{state:'fresh'}),b=fixture('bb',{state:'legacy'});
+ const factory=d=>d==='bb'?b.client:a.client,logs=[];
+ assert.deepEqual((await inspectMigrationPair('isolated',factory,s=>logs.push(s))).map(s=>s.state),['fresh','legacy']);
+ assert.ok(logs.some(s=>s.includes('bb_test : fresh')));
+ assert.ok([...a.calls,...b.calls].every(s=>!s.startsWith('ALTER')));
+ const result=await migrateSponsorsImages('isolated',factory);
+ assert.match(result[0].state,/^fresh/);
+ assert.equal(result[1].state,'migrated');
+ assert.ok(!a.calls.includes(ddl));assert.ok(b.calls.includes(ddl));
+});
+test('incompatible schema blocks both databases before migration',async()=>{
+ const a=fixture('bb_test',{state:'legacy'}),b=fixture('bb',{state:'partial'});
+ await assert.rejects(migrateSponsorsImages('isolated',d=>d==='bb'?b.client:a.client),/BB-DATA-003/);
+ assert.ok(!a.calls.includes(ddl)&&!b.calls.includes(ddl));
 });
