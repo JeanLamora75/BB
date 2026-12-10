@@ -1,7 +1,9 @@
 import {readFile} from 'node:fs/promises';
 export const config=JSON.parse(await readFile(new URL('../../../admin/data-studio/config/references.json',import.meta.url),'utf8'));
+export const domain=JSON.parse(await readFile(new URL('../../../admin/data-studio/config/domain.json',import.meta.url),'utf8'));
+import {validateDomain} from './domain-validation.mjs';
 // Server-side allowlist: only these fixed tables and columns may be addressed.
-const allowed=Object.freeze({"triggers":["type"],"conditions":["metric","operator","value"],"sponsors":["name_key"],"items":["name_key","kind","resolution_code","price"],"effects":["type","target","value","duration_matches"],"resolutions":["method","dice_sides"],"events":["trigger_code","condition_code","resolution_code","probability","cooldown_days","name_key"],"objectives":["sponsor_code","name_key","metric","scope","reward_policy"]});
+const allowed=Object.freeze({"triggers":["type"],"conditions":["target","metric","operator","value"],"sponsors":["name_key"],"items":["name_key","kind","resolution_code","price"],"effects":["type","target","metric","reference_code","value","modality","duration","duration_condition_code"],"resolutions":["method","dice_sides"],"events":["trigger_code","condition_code","resolution_code","probability","cooldown_days","name_key"],"objectives":["sponsor_code","name_key","target","metric","period","period_matches","reward_policy"]});
 export function descriptor(table){
  if(!Object.hasOwn(allowed,table))throw Object.assign(Error('Référentiel non autorisé'),{status:404});
  const d=config[table];
@@ -32,18 +34,22 @@ export function validateRecord(table,input,code){
   result[key]=v;
  }
  if(table==='resolutions'&&((result.method==='dice')!==(result.dice_sides!==null)))throw invalid('Faces requises uniquement pour un dé');
- if(table==='effects'&&((result.type==='treasury_delta')!==(result.target==='team')||(result.duration_matches!==null&&result.type!=='strength_delta')))throw invalid('Type, cible ou durée incompatibles');
+ validateDomain(domain,table,result,invalid);
  return result;
 }
 export async function listRecords(db,table,{includeCreatedAt=false}={}){
- const d=descriptor(table);const cols=['code',...Object.keys(d.fields),...(includeCreatedAt?['created_at']:[])];
+ const d=descriptor(table);const cols=['code',...Object.keys(d.fields),...(['conditions','effects'].includes(table)?['archived']:[]),...(includeCreatedAt?['created_at']:[])];
  const {rows}=await db.query('SELECT '+cols.join(',')+' FROM public.'+table+' ORDER BY code LIMIT 10001');
  if(rows.length>10000)throw invalid('Limite de 10 000 lignes dépassée');
  if(table==='events')for(const row of rows)row.probability=Number(row.probability)*100;
  return rows;
 }
 export async function saveRecord(db,table,input,code){
- const r=validateRecord(table,input,code),keys=Object.keys(r),values=Object.values(r);
+ const r=validateRecord(table,input,code);
+ if(table==='effects'&&r.type.startsWith('item_')||table==='conditions'&&r.metric==='inventory'){const found=await db.query('SELECT code FROM public.items WHERE code=$1',[table==='effects'?r.reference_code:JSON.parse(r.value)]);if(!found.rows.length)throw invalid('Objet inconnu');}
+ if(table==='effects'&&r.duration_condition_code||table==='events'&&r.condition_code){const found=await db.query('SELECT code FROM public.conditions WHERE code=$1 AND NOT archived',[r.duration_condition_code??r.condition_code]);if(!found.rows.length)throw invalid('Condition archivée ou inconnue');}
+ if(['conditions','effects'].includes(table))r.archived=false;
+ const keys=Object.keys(r),values=Object.values(r);
  const sql=code===undefined?'INSERT INTO public.'+table+' ('+keys.join(',')+') VALUES ('+keys.map((_,i)=>'$'+(i+1)).join(',')+') RETURNING code':'UPDATE public.'+table+' SET '+keys.slice(1).map((k,i)=>k+'=$'+(i+2)).join(',')+' WHERE code=$1 RETURNING code';
  if(table==='resolutions'&&code!==undefined){const guard=await db.query('SELECT r.method,r.dice_sides,EXISTS(SELECT 1 FROM public.outcomes o WHERE o.resolution_code=r.code) AS configured FROM public.resolutions r WHERE r.code=$1',[code]);const old=guard.rows[0];if(old?.configured&&(old.method!==r.method||old.dice_sides!==r.dice_sides))throw Object.assign(Error('Utilisez l’éditeur spécialisé pour modifier une résolution configurée'),{status:409});}
  const result=await db.query(sql,values);
@@ -59,12 +65,12 @@ export async function deleteRecord(db,table,code){
 
 const incoming=Object.freeze({
  triggers:[['events','trigger_code','code','Événements']],
- conditions:[['events','condition_code','code','Événements']],
+ conditions:[['events','condition_code','code','Événements'],['effects','duration_condition_code','code','Effets conditionnels']],
  sponsors:[['objectives','sponsor_code','code','Objectifs']],
  resolutions:[['events','resolution_code','code','Événements'],['items','resolution_code','code','Objets'],['outcomes','resolution_code','code','Résultats']],
  effects:[['outcome_effects','effect_code','outcome_code','Résultats associés'],['objective_rewards','effect_code','objective_code','Objectifs récompensés']],
  objectives:[['objective_rewards','objective_code','effect_code','Récompenses associées']],
- events:[],items:[]
+ events:[],items:[['effects','reference_code','code','Effets sur inventaire']]
 });
 export async function dependencies(db,table,code){
  descriptor(table);if(!/^[a-z][a-z0-9_]{0,79}$/.test(code))throw invalid('Code invalide');

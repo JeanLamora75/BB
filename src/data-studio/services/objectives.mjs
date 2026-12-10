@@ -19,13 +19,13 @@ export function validateObjective(input){
 }
 async function resolveEffects(db,rewards){
  const ids=[...new Set(rewards.map(r=>r.effect_code))];
- const {rows}=ids.length?await db.query('SELECT code,type,target,value,duration_matches FROM public.effects WHERE code=ANY($1::text[])',[ids]):{rows:[]};
+ const {rows}=ids.length?await db.query('SELECT code,type,target,value,duration_matches FROM public.effects WHERE code=ANY($1::text[]) AND NOT archived',[ids]):{rows:[]};
  if(rows.length!==ids.length)throw bad('Effet de récompense inconnu');
  return new Map(rows.map(e=>[e.code,e]));
 }
 export async function getObjective(db,id){
  if(!code(id))throw bad('Code invalide');
- const {rows}=await db.query('SELECT code,sponsor_code,name_key,metric,scope,reward_policy FROM public.objectives WHERE code=$1',[id]);
+ const {rows}=await db.query('SELECT code,sponsor_code,name_key,target,metric,period,period_matches,reward_policy FROM public.objectives WHERE code=$1',[id]);
  if(!rows.length)throw Object.assign(Error('Objectif introuvable'),{status:404});
  const rewards=await db.query('SELECT threshold,effect_code,sort_order FROM public.objective_rewards WHERE objective_code=$1 ORDER BY threshold,sort_order',[id]);
  return {objective:rows[0],rewards:rewards.rows};

@@ -16,18 +16,41 @@
   "conditions": {
     "label": "Conditions",
     "fields": {
-      "metric": {
-        "label": "Métrique",
+      "target": {
+        "label": "Cible",
         "choices": [
-          "eligible",
+          "character",
+          "coach",
+          "team"
+        ]
+      },
+      "metric": {
+        "label": "Donnée",
+        "choices": [
+          "ma",
+          "st",
+          "ag",
+          "av",
+          "popularity",
+          "fatigue",
+          "morale",
+          "spp",
+          "cost",
+          "race",
+          "role",
+          "skills",
+          "injuries",
+          "status",
           "active",
           "tavern_accessible",
           "in_match",
-          "severely_injured",
-          "health",
-          "strength",
-          "reputation",
-          "treasury"
+          "eligible",
+          "available",
+          "treasury",
+          "fan_factor",
+          "team_value",
+          "rerolls",
+          "inventory"
         ]
       },
       "operator": {
@@ -38,7 +61,9 @@
           "lt",
           "lte",
           "gt",
-          "gte"
+          "gte",
+          "contains",
+          "not_contains"
         ]
       },
       "value": {
@@ -85,28 +110,66 @@
       "type": {
         "label": "Type",
         "choices": [
-          "health_delta",
-          "health_restore",
-          "strength_delta",
-          "reputation_delta",
-          "treasury_delta"
+          "stat_delta",
+          "injury_add",
+          "injury_remove",
+          "skill_add",
+          "skill_remove",
+          "item_add",
+          "item_remove"
         ]
       },
       "target": {
         "label": "Cible",
         "choices": [
           "character",
+          "coach",
           "team"
         ]
       },
-      "value": {
-        "label": "Valeur",
-        "kind": "integer"
+      "metric": {
+        "label": "Donnée",
+        "choices": [
+          "ma",
+          "st",
+          "ag",
+          "av",
+          "popularity",
+          "fatigue",
+          "morale",
+          "treasury"
+        ],
+        "optional": true
       },
-      "duration_matches": {
-        "label": "Durée en matchs",
+      "reference_code": {
+        "label": "Référence (blessure, compétence, objet)",
+        "optional": true
+      },
+      "value": {
+        "label": "Variation / quantité",
         "kind": "integer",
-        "min": 1,
+        "optional": true
+      },
+      "modality": {
+        "label": "Modalité",
+        "choices": [
+          "instant",
+          "permanent",
+          "matches",
+          "days",
+          "equipment",
+          "condition"
+        ]
+      },
+      "duration": {
+        "label": "Durée",
+        "kind": "integer",
+        "optional": true,
+        "min": 1
+      },
+      "duration_condition_code": {
+        "label": "Condition de maintien",
+        "relation": "conditions",
         "optional": true
       }
     }
@@ -173,18 +236,68 @@
       "name_key": {
         "label": "Clé de traduction"
       },
+      "target": {
+        "label": "Cible",
+        "choices": [
+          "character",
+          "coach",
+          "team"
+        ]
+      },
       "metric": {
         "label": "Métrique",
         "choices": [
-          "opponent_deaths"
+          "actions",
+          "touchdowns",
+          "pickups",
+          "catches",
+          "passesAttempted",
+          "accurateThrows",
+          "blocks",
+          "fouls",
+          "knockdownsSuffered",
+          "teamRerolls",
+          "skillRerolls",
+          "score",
+          "automaticPoints",
+          "handoffs",
+          "turnovers",
+          "turnoverSignals",
+          "bonusTurnovers",
+          "koSuffered",
+          "injuriesSuffered",
+          "stunsSuffered",
+          "ejections",
+          "koRecoveries",
+          "unattributedTeamRerolls",
+          "ballRecoveriesAndCatches",
+          "completedPasses",
+          "interceptions",
+          "casualtiesCredited",
+          "eventStarPlayerPoints",
+          "possessionTurnStarts",
+          "opponent_deaths",
+          "injuriesCaused",
+          "koCaused",
+          "mvp",
+          "starPlayerPoints",
+          "wins",
+          "matchesPlayed"
         ]
       },
-      "scope": {
-        "label": "Périmètre",
+      "period": {
+        "label": "Période",
         "choices": [
           "match",
-          "team"
+          "matches",
+          "career"
         ]
+      },
+      "period_matches": {
+        "label": "Nombre de matchs",
+        "kind": "integer",
+        "optional": true,
+        "min": 1
       },
       "reward_policy": {
         "label": "Politique",

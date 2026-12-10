@@ -77,7 +77,7 @@ export async function storeResolution(db,input,existingCode=null,confirmed=false
   for(const row of outcomes){
    if(row.effects===undefined)continue;
    if(row.effects.length){
-    const found=await client.query('SELECT code FROM public.effects WHERE code=ANY($1::text[])',[row.effects]);
+    const found=await client.query('SELECT code FROM public.effects WHERE code=ANY($1::text[]) AND NOT archived',[row.effects]);
     if(found.rows.length!==row.effects.length)throw bad('Effet inconnu pour '+row.code);
    }
    await client.query('DELETE FROM public.outcome_effects WHERE outcome_code=$1',[row.code]);

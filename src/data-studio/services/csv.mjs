@@ -57,7 +57,7 @@ export async function previewCsv(db,table,text){
    const normalized=validateRecord(table,input);
    for(const [k,f] of Object.entries(fields))if(f.relation&&input[k]!==null&&!relations.get(f.relation).has(input[k]))throw bad(f.label+' : référence inconnue '+input[k]);
    const old=existing.get(input.code);
-   const unchanged=old&&digest(validateRecord(table,old))===digest(normalized);
+   const unchanged=old&&!old.archived&&digest(validateRecord(table,Object.fromEntries(Object.entries(old).filter(([k])=>k==='code'||Object.hasOwn(fields,k)))))===digest(normalized);
    entry.action=!old?'add':unchanged?'unchanged':'update';
    entry.input=input;entry.before=old??null;
    if(entry.action==='update'){
