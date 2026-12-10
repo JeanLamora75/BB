@@ -1,0 +1,682 @@
+{
+  "stats": {
+    "character": {
+      "ma": [
+        "Mouvement (MA)",
+        "Movement",
+        "integer"
+      ],
+      "st": [
+        "Force (ST)",
+        "Strength",
+        "integer"
+      ],
+      "ag": [
+        "Agilité (AG)",
+        "Agility",
+        "integer"
+      ],
+      "av": [
+        "Armure (AV)",
+        "Armour",
+        "integer"
+      ],
+      "popularity": [
+        "Popularité",
+        "Popularity",
+        "gauge"
+      ],
+      "fatigue": [
+        "Fatigue",
+        "Fatigue",
+        "gauge"
+      ],
+      "morale": [
+        "Moral",
+        "Morale",
+        "gauge"
+      ],
+      "spp": [
+        "Expérience",
+        "Star Player Points",
+        "counter"
+      ],
+      "cost": [
+        "Valeur du profil",
+        "Profile cost",
+        "counter"
+      ],
+      "race": [
+        "Race",
+        "Race",
+        "reference"
+      ],
+      "role": [
+        "Poste",
+        "Position",
+        "reference"
+      ],
+      "skills": [
+        "Compétences",
+        "Skills",
+        "skill"
+      ],
+      "injuries": [
+        "Blessures",
+        "Injuries",
+        "injury"
+      ],
+      "status": [
+        "État de match",
+        "Match status",
+        "status"
+      ],
+      "active": [
+        "Actif",
+        "Active",
+        "boolean"
+      ],
+      "tavern_accessible": [
+        "Taverne accessible",
+        "Tavern accessible",
+        "boolean"
+      ],
+      "in_match": [
+        "En match",
+        "In match",
+        "boolean"
+      ],
+      "eligible": [
+        "Éligibilité fictive",
+        "Fixture eligibility",
+        "boolean"
+      ],
+      "available": [
+        "Disponible",
+        "Available",
+        "boolean"
+      ]
+    },
+    "coach": {
+      "popularity": [
+        "Popularité",
+        "Popularity",
+        "gauge"
+      ]
+    },
+    "team": {
+      "treasury": [
+        "Trésorerie",
+        "Treasury",
+        "counter"
+      ],
+      "fan_factor": [
+        "Fan Factor",
+        "Fan factor",
+        "counter"
+      ],
+      "team_value": [
+        "Valeur de l’équipe",
+        "Team value",
+        "counter"
+      ],
+      "rerolls": [
+        "Relances",
+        "Rerolls",
+        "counter"
+      ],
+      "inventory": [
+        "Inventaire",
+        "Inventory",
+        "item"
+      ]
+    }
+  },
+  "skills": {
+    "Block": [
+      "Blocage",
+      "Block",
+      0
+    ],
+    "Dodge": [
+      "Esquive",
+      "Dodge",
+      1
+    ],
+    "SureHands": [
+      "Dextérité",
+      "Sure Hands",
+      2
+    ],
+    "Pass": [
+      "Passe",
+      "Pass",
+      3
+    ],
+    "Catch": [
+      "Réception",
+      "Catch",
+      4
+    ],
+    "Sprint": [
+      "Sprint",
+      "Sprint",
+      5
+    ],
+    "Leap": [
+      "Saut",
+      "Leap",
+      6
+    ]
+  },
+  "statuses": {
+    "reserve": "En réserve",
+    "standing": "Debout",
+    "prone": "À terre",
+    "stunned": "Sonné",
+    "ko": "KO",
+    "injured": "Blessé",
+    "ejected": "Expulsé"
+  },
+  "injuries": {
+    "badly_hurt": {
+      "fr": "Blessure légère",
+      "en": "Badly hurt",
+      "missNextMatch": false,
+      "niggle": false,
+      "modifier": null,
+      "terminal": false,
+      "availability": "future"
+    },
+    "broken_ribs": {
+      "fr": "Côtes cassées",
+      "en": "Broken ribs",
+      "missNextMatch": true,
+      "niggle": false,
+      "modifier": null,
+      "terminal": false,
+      "availability": "future"
+    },
+    "groin_strain": {
+      "fr": "Élongation de l’aine",
+      "en": "Groin strain",
+      "missNextMatch": true,
+      "niggle": false,
+      "modifier": null,
+      "terminal": false,
+      "availability": "future"
+    },
+    "gouged_eye": {
+      "fr": "Œil crevé",
+      "en": "Gouged eye",
+      "missNextMatch": true,
+      "niggle": false,
+      "modifier": null,
+      "terminal": false,
+      "availability": "future"
+    },
+    "broken_jaw": {
+      "fr": "Mâchoire cassée",
+      "en": "Broken jaw",
+      "missNextMatch": true,
+      "niggle": false,
+      "modifier": null,
+      "terminal": false,
+      "availability": "future"
+    },
+    "fractured_arm": {
+      "fr": "Bras fracturé",
+      "en": "Fractured arm",
+      "missNextMatch": true,
+      "niggle": false,
+      "modifier": null,
+      "terminal": false,
+      "availability": "future"
+    },
+    "fractured_leg": {
+      "fr": "Jambe fracturée",
+      "en": "Fractured leg",
+      "missNextMatch": true,
+      "niggle": false,
+      "modifier": null,
+      "terminal": false,
+      "availability": "future"
+    },
+    "smashed_hand": {
+      "fr": "Main écrasée",
+      "en": "Smashed hand",
+      "missNextMatch": true,
+      "niggle": false,
+      "modifier": null,
+      "terminal": false,
+      "availability": "future"
+    },
+    "pinched_nerve": {
+      "fr": "Nerf coincé",
+      "en": "Pinched nerve",
+      "missNextMatch": true,
+      "niggle": false,
+      "modifier": null,
+      "terminal": false,
+      "availability": "future"
+    },
+    "damaged_back": {
+      "fr": "Dos endommagé",
+      "en": "Damaged back",
+      "missNextMatch": true,
+      "niggle": true,
+      "modifier": null,
+      "terminal": false,
+      "availability": "future"
+    },
+    "smashed_knee": {
+      "fr": "Genou écrasé",
+      "en": "Smashed knee",
+      "missNextMatch": true,
+      "niggle": true,
+      "modifier": null,
+      "terminal": false,
+      "availability": "future"
+    },
+    "smashed_hip": {
+      "fr": "Hanche écrasée",
+      "en": "Smashed hip",
+      "missNextMatch": true,
+      "niggle": false,
+      "modifier": {
+        "stat": "ma",
+        "delta": -1
+      },
+      "terminal": false,
+      "availability": "future"
+    },
+    "smashed_ankle": {
+      "fr": "Cheville écrasée",
+      "en": "Smashed ankle",
+      "missNextMatch": true,
+      "niggle": false,
+      "modifier": {
+        "stat": "ma",
+        "delta": -1
+      },
+      "terminal": false,
+      "availability": "future"
+    },
+    "serious_concussion": {
+      "fr": "Commotion grave",
+      "en": "Serious concussion",
+      "missNextMatch": true,
+      "niggle": false,
+      "modifier": {
+        "stat": "av",
+        "delta": -1
+      },
+      "terminal": false,
+      "availability": "future"
+    },
+    "fractured_skull": {
+      "fr": "Fracture du crâne",
+      "en": "Fractured skull",
+      "missNextMatch": true,
+      "niggle": false,
+      "modifier": {
+        "stat": "av",
+        "delta": -1
+      },
+      "terminal": false,
+      "availability": "future"
+    },
+    "broken_neck": {
+      "fr": "Cou brisé",
+      "en": "Broken neck",
+      "missNextMatch": true,
+      "niggle": false,
+      "modifier": {
+        "stat": "ag",
+        "delta": -1
+      },
+      "terminal": false,
+      "availability": "future"
+    },
+    "smashed_collar_bone": {
+      "fr": "Clavicule écrasée",
+      "en": "Smashed collar bone",
+      "missNextMatch": true,
+      "niggle": false,
+      "modifier": {
+        "stat": "st",
+        "delta": -1
+      },
+      "terminal": false,
+      "availability": "future"
+    },
+    "dead": {
+      "fr": "Décès",
+      "en": "Dead",
+      "missNextMatch": false,
+      "niggle": false,
+      "modifier": null,
+      "terminal": true,
+      "availability": "future"
+    }
+  },
+  "metrics": {
+    "actions": {
+      "fr": "Actions",
+      "targets": [
+        "character",
+        "team"
+      ],
+      "availability": "available"
+    },
+    "touchdowns": {
+      "fr": "Touchdowns",
+      "targets": [
+        "character",
+        "team"
+      ],
+      "availability": "available"
+    },
+    "pickups": {
+      "fr": "Ramassages",
+      "targets": [
+        "character",
+        "team"
+      ],
+      "availability": "available"
+    },
+    "catches": {
+      "fr": "Réceptions",
+      "targets": [
+        "character",
+        "team"
+      ],
+      "availability": "available"
+    },
+    "passesAttempted": {
+      "fr": "Passes tentées",
+      "targets": [
+        "character",
+        "team"
+      ],
+      "availability": "available"
+    },
+    "accurateThrows": {
+      "fr": "Lancers précis",
+      "targets": [
+        "character",
+        "team"
+      ],
+      "availability": "available"
+    },
+    "blocks": {
+      "fr": "Blocages effectués",
+      "targets": [
+        "character",
+        "team"
+      ],
+      "availability": "available"
+    },
+    "fouls": {
+      "fr": "Agressions",
+      "targets": [
+        "character",
+        "team"
+      ],
+      "availability": "available"
+    },
+    "knockdownsSuffered": {
+      "fr": "Mises au sol subies",
+      "targets": [
+        "character",
+        "team"
+      ],
+      "availability": "available"
+    },
+    "teamRerolls": {
+      "fr": "Relances d’équipe utilisées",
+      "targets": [
+        "character",
+        "team"
+      ],
+      "availability": "available"
+    },
+    "skillRerolls": {
+      "fr": "Relances de compétence",
+      "targets": [
+        "character",
+        "team"
+      ],
+      "availability": "available"
+    },
+    "score": {
+      "fr": "Score",
+      "targets": [
+        "team"
+      ],
+      "availability": "available"
+    },
+    "automaticPoints": {
+      "fr": "Points automatiques",
+      "targets": [
+        "team"
+      ],
+      "availability": "available"
+    },
+    "handoffs": {
+      "fr": "Transmissions",
+      "targets": [
+        "team"
+      ],
+      "availability": "available"
+    },
+    "turnovers": {
+      "fr": "Turnovers",
+      "targets": [
+        "team"
+      ],
+      "availability": "available"
+    },
+    "turnoverSignals": {
+      "fr": "Signaux de turnover",
+      "targets": [
+        "team"
+      ],
+      "availability": "available"
+    },
+    "bonusTurnovers": {
+      "fr": "Turnovers bonus",
+      "targets": [
+        "team"
+      ],
+      "availability": "available"
+    },
+    "koSuffered": {
+      "fr": "KO subis",
+      "targets": [
+        "team"
+      ],
+      "availability": "available"
+    },
+    "injuriesSuffered": {
+      "fr": "Blessures subies",
+      "targets": [
+        "team"
+      ],
+      "availability": "available"
+    },
+    "stunsSuffered": {
+      "fr": "Étourdissements subis",
+      "targets": [
+        "team"
+      ],
+      "availability": "available"
+    },
+    "ejections": {
+      "fr": "Expulsions",
+      "targets": [
+        "team"
+      ],
+      "availability": "available"
+    },
+    "koRecoveries": {
+      "fr": "Récupérations KO",
+      "targets": [
+        "team"
+      ],
+      "availability": "available"
+    },
+    "unattributedTeamRerolls": {
+      "fr": "Relances non attribuées",
+      "targets": [
+        "team"
+      ],
+      "availability": "available"
+    },
+    "ballRecoveriesAndCatches": {
+      "fr": "Ramassages et réceptions",
+      "targets": [
+        "team"
+      ],
+      "availability": "available"
+    },
+    "completedPasses": {
+      "fr": "Passes complétées",
+      "targets": [
+        "character",
+        "team"
+      ],
+      "availability": "conditional",
+      "requires": "causal-v1"
+    },
+    "interceptions": {
+      "fr": "Interceptions",
+      "targets": [
+        "character",
+        "team"
+      ],
+      "availability": "conditional",
+      "requires": "causal-v1"
+    },
+    "casualtiesCredited": {
+      "fr": "Sorties créditées",
+      "targets": [
+        "character",
+        "team"
+      ],
+      "availability": "conditional",
+      "requires": "causal-v1"
+    },
+    "eventStarPlayerPoints": {
+      "fr": "SPP événementiels",
+      "targets": [
+        "character",
+        "team"
+      ],
+      "availability": "conditional",
+      "requires": "causal-v1"
+    },
+    "possessionTurnStarts": {
+      "fr": "Possession au début des tours",
+      "targets": [
+        "team"
+      ],
+      "availability": "conditional",
+      "requires": "samples"
+    },
+    "opponent_deaths": {
+      "fr": "Morts adverses",
+      "targets": [
+        "team",
+        "character"
+      ],
+      "availability": "future"
+    },
+    "injuriesCaused": {
+      "fr": "Blessures infligées",
+      "targets": [
+        "character"
+      ],
+      "availability": "future"
+    },
+    "koCaused": {
+      "fr": "KO infligés",
+      "targets": [
+        "character"
+      ],
+      "availability": "future"
+    },
+    "mvp": {
+      "fr": "MVP",
+      "targets": [
+        "character"
+      ],
+      "availability": "future"
+    },
+    "starPlayerPoints": {
+      "fr": "SPP persistants",
+      "targets": [
+        "character"
+      ],
+      "availability": "future"
+    },
+    "wins": {
+      "fr": "Victoires cumulées",
+      "targets": [
+        "team",
+        "coach"
+      ],
+      "availability": "future"
+    },
+    "matchesPlayed": {
+      "fr": "Matchs joués",
+      "targets": [
+        "team",
+        "coach"
+      ],
+      "availability": "future"
+    }
+  },
+  "modifiable": {
+    "character": [
+      "ma",
+      "st",
+      "ag",
+      "av",
+      "popularity",
+      "fatigue",
+      "morale"
+    ],
+    "coach": [
+      "popularity"
+    ],
+    "team": [
+      "treasury"
+    ]
+  },
+  "source": {
+    "commit": "cace3ade7e5746a83baf7249ddefbbb8daa0c5ea",
+    "skills": "src/index.ts",
+    "statuses": "src/match/drive.ts",
+    "metrics": [
+      "src/stats/individual.ts",
+      "src/stats/team.ts"
+    ],
+    "injuries": "LRB6 p25"
+  },
+  "nonNumericMetrics": {
+    "result": {
+      "availability": "conditional",
+      "requires": "verified score",
+      "kind": "enum"
+    },
+    "byAction": {
+      "availability": "available",
+      "kind": "map"
+    },
+    "turnoversByCause": {
+      "availability": "available",
+      "kind": "map"
+    }
+  }
+}
