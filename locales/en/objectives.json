@@ -1,0 +1,7 @@
+{
+  "skull_pact": {
+    "name": "The Skull Pact",
+    "description": "Record officially validated opponent deaths in the next match.",
+    "reward": "Reward: {amount} GP"
+  }
+}

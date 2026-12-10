@@ -1,0 +1,111 @@
+-- BB: shared business definitions (11 tables). No seed.
+CREATE TABLE IF NOT EXISTS public.triggers (
+  code text PRIMARY KEY CHECK (code ~ '^[a-z][a-z0-9_]*$'),
+  type text NOT NULL CHECK (type IN ('daily','consume','equip','match_validated')),
+  parameters jsonb NOT NULL DEFAULT '{}' CHECK (jsonb_typeof(parameters)='object')
+);
+
+CREATE TABLE IF NOT EXISTS public.conditions (
+  code text PRIMARY KEY CHECK (code ~ '^[a-z][a-z0-9_]*$'),
+  metric text NOT NULL,
+  operator text NOT NULL CHECK (operator IN ('eq','ne','lt','lte','gt','gte')),
+  value jsonb NOT NULL CHECK (jsonb_typeof(value) IN ('boolean','number','string'))
+);
+
+CREATE TABLE IF NOT EXISTS public.resolutions (
+  code text PRIMARY KEY CHECK (code ~ '^[a-z][a-z0-9_]*$'),
+  method text NOT NULL CHECK (method IN ('dice','weighted','fixed')),
+  dice_sides integer,
+  CHECK ((method='dice' AND dice_sides IS NOT NULL AND dice_sides>=2) OR (method<>'dice' AND dice_sides IS NULL))
+);
+
+CREATE TABLE IF NOT EXISTS public.outcomes (
+  code text PRIMARY KEY CHECK (code ~ '^[a-z][a-z0-9_]*$'),
+  resolution_code text NOT NULL REFERENCES resolutions(code),
+  face integer CHECK (face>0),
+  weight numeric CHECK (weight>0 AND weight<'Infinity'::numeric),
+  sort_order integer NOT NULL CHECK (sort_order>=0),
+  UNIQUE(resolution_code,face),
+  UNIQUE(resolution_code,sort_order),
+  UNIQUE(code,resolution_code),
+  CHECK (face IS NULL OR weight IS NULL)
+);
+
+CREATE TABLE IF NOT EXISTS public.effects (
+  code text PRIMARY KEY CHECK (code ~ '^[a-z][a-z0-9_]*$'),
+  type text NOT NULL CHECK (type IN ('health_delta','health_restore','strength_delta','reputation_delta','treasury_delta')),
+  target text NOT NULL CHECK (target IN ('character','team')),
+  value integer NOT NULL,
+  duration_matches integer CHECK (duration_matches>0),
+  parameters jsonb NOT NULL DEFAULT '{}' CHECK (jsonb_typeof(parameters)='object'),
+  CHECK ((type='treasury_delta' AND target='team') OR (type<>'treasury_delta' AND target='character')),
+  CHECK (duration_matches IS NULL OR type='strength_delta')
+);
+
+CREATE TABLE IF NOT EXISTS public.outcome_effects (
+  outcome_code text NOT NULL REFERENCES outcomes(code),
+  effect_code text NOT NULL REFERENCES effects(code),
+  sort_order integer NOT NULL CHECK (sort_order>=0),
+  PRIMARY KEY(outcome_code,effect_code),
+  UNIQUE(outcome_code,sort_order)
+);
+
+CREATE TABLE IF NOT EXISTS public.events (
+  code text PRIMARY KEY CHECK (code ~ '^[a-z][a-z0-9_]*$'),
+  trigger_code text NOT NULL REFERENCES triggers(code),
+  condition_code text REFERENCES conditions(code),
+  resolution_code text NOT NULL REFERENCES resolutions(code),
+  probability numeric NOT NULL CHECK (probability BETWEEN 0 AND 1),
+  cooldown_days integer NOT NULL DEFAULT 0 CHECK (cooldown_days>=0),
+  name_key text NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS public.sponsors (
+  code text PRIMARY KEY CHECK (code ~ '^[a-z][a-z0-9_]*$'),
+  name_key text NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS public.objectives (
+  code text PRIMARY KEY CHECK (code ~ '^[a-z][a-z0-9_]*$'),
+  sponsor_code text REFERENCES sponsors(code),
+  name_key text NOT NULL,
+  metric text NOT NULL,
+  scope text NOT NULL CHECK (scope IN ('match','team')),
+  reward_policy text NOT NULL CHECK (reward_policy IN ('best_tier','all_tiers'))
+);
+
+CREATE TABLE IF NOT EXISTS public.objective_rewards (
+  objective_code text NOT NULL REFERENCES objectives(code),
+  threshold integer NOT NULL CHECK (threshold>=0),
+  effect_code text NOT NULL REFERENCES effects(code),
+  sort_order integer NOT NULL DEFAULT 0 CHECK (sort_order>=0),
+  PRIMARY KEY(objective_code,threshold,effect_code),
+  UNIQUE(objective_code,threshold,sort_order)
+);
+
+CREATE TABLE IF NOT EXISTS public.items (
+  code text PRIMARY KEY CHECK (code ~ '^[a-z][a-z0-9_]*$'),
+  name_key text NOT NULL,
+  kind text NOT NULL CHECK (kind IN ('consumable','equipment')),
+  resolution_code text NOT NULL REFERENCES resolutions(code),
+  price integer NOT NULL CHECK (price>=0),
+  UNIQUE(code,resolution_code)
+);
+
+-- Creation timestamps: existing rows remain NULL; new rows receive the server timestamp.
+ALTER TABLE public.triggers ADD COLUMN IF NOT EXISTS created_at timestamptz;
+ALTER TABLE public.triggers ALTER COLUMN created_at SET DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE public.conditions ADD COLUMN IF NOT EXISTS created_at timestamptz;
+ALTER TABLE public.conditions ALTER COLUMN created_at SET DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE public.resolutions ADD COLUMN IF NOT EXISTS created_at timestamptz;
+ALTER TABLE public.resolutions ALTER COLUMN created_at SET DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE public.effects ADD COLUMN IF NOT EXISTS created_at timestamptz;
+ALTER TABLE public.effects ALTER COLUMN created_at SET DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE public.events ADD COLUMN IF NOT EXISTS created_at timestamptz;
+ALTER TABLE public.events ALTER COLUMN created_at SET DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE public.sponsors ADD COLUMN IF NOT EXISTS created_at timestamptz;
+ALTER TABLE public.sponsors ALTER COLUMN created_at SET DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE public.objectives ADD COLUMN IF NOT EXISTS created_at timestamptz;
+ALTER TABLE public.objectives ALTER COLUMN created_at SET DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE public.items ADD COLUMN IF NOT EXISTS created_at timestamptz;
+ALTER TABLE public.items ALTER COLUMN created_at SET DEFAULT CURRENT_TIMESTAMP;

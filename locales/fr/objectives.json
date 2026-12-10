@@ -1,0 +1,7 @@
+{
+  "skull_pact": {
+    "name": "Le Pacte du Crâne",
+    "description": "Faire homologuer des morts adverses durant le prochain match.",
+    "reward": "Récompense : {amount} PO"
+  }
+}

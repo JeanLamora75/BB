@@ -1,0 +1,40 @@
+import {loadLocalization,translate,placeholders} from './localization.mjs';
+import {listTranslations} from './translation-manager.mjs';
+const tables=['items','events','sponsors','objectives'];
+const safeKey=k=>typeof k==='string'&&k.length<=500&&k.split('.').every(p=>/^[a-z][a-z0-9_]{0,79}$/.test(p)&&!['constructor','prototype','__proto__'].includes(p));
+export async function listBusinessTranslationKeys(db){
+ const {rows}=await db.query("SELECT 'items' AS domain,code,name_key FROM public.items UNION ALL SELECT 'events',code,name_key FROM public.events UNION ALL SELECT 'sponsors',code,name_key FROM public.sponsors UNION ALL SELECT 'objectives',code,name_key FROM public.objectives ORDER BY 1,2");
+ return rows.filter(r=>tables.includes(r.domain));
+}
+export function mergeBusinessKeys(report,refs){
+ const rows=new Map(report.rows.map(r=>[r.key,{...r,references:[]}]));
+ const invalid=[];
+ for(const ref of refs){
+  const key=ref.name_key;
+  if(!safeKey(key)||!report.config.domains.includes(key.split('.')[0])||!key.includes('.')){invalid.push(ref);continue;}
+  if(!rows.has(key))rows.set(key,{key,domain:key.split('.')[0],values:Object.fromEntries(report.config.languages.map(l=>[l.code,null])),references:[]});
+  rows.get(key).references.push({domain:ref.domain,code:ref.code});
+ }
+ const list=[...rows.values()].sort((a,b)=>a.key.localeCompare(b.key));
+ return {...report,rows:list,invalidKeys:invalid,coverage:report.config.languages.map(l=>{const present=list.filter(r=>r.values[l.code]!==null).length;return {language:l.code,total:list.length,present,missing:list.length-present};})};
+}
+export async function businessLocalization(db,options={}){
+ return mergeBusinessKeys(await listTranslations(options),await listBusinessTranslationKeys(db));
+}
+// Name fields must be plain, parameter-free messages. Keep the key and mark an
+// incompatible name rather than inventing arguments or breaking an editor.
+export function resolveBusinessName(bundle,language,key){
+ if(!safeKey(key))return {text:String(key??''),missing:true,source:null,invalid:true};
+ try{
+  const result=translate(bundle,language,key);
+  return {...result,invalid:false};
+ }catch(e){if(e.status!==400)throw e;return {text:key,missing:true,source:null,invalid:true};}
+}
+export async function resolveMessages(input,options={}){
+ const b=await loadLocalization(options);
+ if(!input||!Array.isArray(input.messages)||input.messages.length>200||!b.config.languages.some(l=>l.code===input.language))throw Object.assign(Error('Requête linguistique invalide'),{status:400});
+ return input.messages.map(m=>{
+  if(m?.name===true)return resolveBusinessName(b,input.language,m.key);
+  return translate(b,input.language,m?.key,m?.params??{});
+ });
+}

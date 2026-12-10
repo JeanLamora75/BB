@@ -1,0 +1,198 @@
+{
+  "triggers": {
+    "label": "Déclencheurs",
+    "fields": {
+      "type": {
+        "label": "Type",
+        "choices": [
+          "daily",
+          "consume",
+          "equip",
+          "match_validated"
+        ]
+      }
+    }
+  },
+  "conditions": {
+    "label": "Conditions",
+    "fields": {
+      "metric": {
+        "label": "Métrique",
+        "choices": [
+          "eligible",
+          "active",
+          "tavern_accessible",
+          "in_match",
+          "severely_injured",
+          "health",
+          "strength",
+          "reputation",
+          "treasury"
+        ]
+      },
+      "operator": {
+        "label": "Opérateur",
+        "choices": [
+          "eq",
+          "ne",
+          "lt",
+          "lte",
+          "gt",
+          "gte"
+        ]
+      },
+      "value": {
+        "label": "Valeur",
+        "kind": "scalar"
+      }
+    }
+  },
+  "sponsors": {
+    "label": "Sponsors",
+    "fields": {
+      "name_key": {
+        "label": "Clé de traduction"
+      }
+    }
+  },
+  "items": {
+    "label": "Objets",
+    "fields": {
+      "name_key": {
+        "label": "Clé de traduction"
+      },
+      "kind": {
+        "label": "Type",
+        "choices": [
+          "consumable",
+          "equipment"
+        ]
+      },
+      "resolution_code": {
+        "label": "Résolution",
+        "relation": "resolutions"
+      },
+      "price": {
+        "label": "Prix",
+        "kind": "integer",
+        "min": 0
+      }
+    }
+  },
+  "effects": {
+    "label": "Effets",
+    "fields": {
+      "type": {
+        "label": "Type",
+        "choices": [
+          "health_delta",
+          "health_restore",
+          "strength_delta",
+          "reputation_delta",
+          "treasury_delta"
+        ]
+      },
+      "target": {
+        "label": "Cible",
+        "choices": [
+          "character",
+          "team"
+        ]
+      },
+      "value": {
+        "label": "Valeur",
+        "kind": "integer"
+      },
+      "duration_matches": {
+        "label": "Durée en matchs",
+        "kind": "integer",
+        "min": 1,
+        "optional": true
+      }
+    }
+  },
+  "resolutions": {
+    "label": "Résolutions",
+    "fields": {
+      "method": {
+        "label": "Méthode",
+        "choices": [
+          "dice",
+          "weighted",
+          "fixed"
+        ]
+      },
+      "dice_sides": {
+        "label": "Faces",
+        "kind": "integer",
+        "min": 2,
+        "optional": true
+      }
+    }
+  },
+  "events": {
+    "label": "Événements",
+    "fields": {
+      "trigger_code": {
+        "label": "Déclencheur",
+        "relation": "triggers"
+      },
+      "condition_code": {
+        "label": "Condition",
+        "relation": "conditions",
+        "optional": true
+      },
+      "resolution_code": {
+        "label": "Résolution",
+        "relation": "resolutions"
+      },
+      "probability": {
+        "label": "Probabilité (%)",
+        "kind": "percent",
+        "min": 0,
+        "max": 100
+      },
+      "cooldown_days": {
+        "label": "Carence (jours)",
+        "kind": "integer",
+        "min": 0
+      },
+      "name_key": {
+        "label": "Clé de traduction"
+      }
+    }
+  },
+  "objectives": {
+    "label": "Objectifs",
+    "fields": {
+      "sponsor_code": {
+        "label": "Sponsor",
+        "relation": "sponsors",
+        "optional": true
+      },
+      "name_key": {
+        "label": "Clé de traduction"
+      },
+      "metric": {
+        "label": "Métrique",
+        "choices": [
+          "opponent_deaths"
+        ]
+      },
+      "scope": {
+        "label": "Périmètre",
+        "choices": [
+          "match",
+          "team"
+        ]
+      },
+      "reward_policy": {
+        "label": "Politique",
+        "choices": [
+          "best_tier",
+          "all_tiers"
+        ]
+      }
+    }
+  }
+}

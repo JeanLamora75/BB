@@ -1,0 +1,6 @@
+{
+  "tavern_brawl": {
+    "name": "Bagarre à la taverne",
+    "notification": "{character} a participé à une bagarre."
+  }
+}

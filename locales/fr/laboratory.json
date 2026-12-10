@@ -1,0 +1,23 @@
+{
+  "team": "Les Crânes Rouges",
+  "character": "Gorbad",
+  "potions": {
+    "one": "{count} potion restante",
+    "other": "{count} potions restantes"
+  },
+  "matches": {
+    "one": "{count} match restant",
+    "other": "{count} matchs restants"
+  },
+  "health": "Santé : {health}/100",
+  "treasury": "Trésorerie : {amount} PO",
+  "strength": "Force : {strength}",
+  "reputation": "Réputation : {amount}",
+  "equipped": "Talisman équipé",
+  "unequipped": "Talisman retiré",
+  "read": "Lue",
+  "unread": "Non lue",
+  "progress": "Progression : {count}",
+  "settled": "Réglé",
+  "pending": "En attente"
+}

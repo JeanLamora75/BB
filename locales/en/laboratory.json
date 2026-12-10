@@ -1,0 +1,23 @@
+{
+  "team": "The Red Skulls",
+  "character": "Gorbad",
+  "potions": {
+    "one": "{count} potion remaining",
+    "other": "{count} potions remaining"
+  },
+  "matches": {
+    "one": "{count} match remaining",
+    "other": "{count} matches remaining"
+  },
+  "health": "Health: {health}/100",
+  "treasury": "Treasury: {amount} GP",
+  "strength": "Strength: {strength}",
+  "reputation": "Reputation: {amount}",
+  "equipped": "Talisman equipped",
+  "unequipped": "Talisman removed",
+  "read": "Read",
+  "unread": "Unread",
+  "progress": "Progress: {count}",
+  "settled": "Settled",
+  "pending": "Pending"
+}

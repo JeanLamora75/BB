@@ -1,0 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {parseCsv,serializeCsv,previewCsv,confirmCsv} from '../../src/data-studio/services/csv.mjs';
+test('BOM, delimiters, quotes and multiline cells roundtrip',()=>{const text=serializeCsv('sponsors',[{code:'a',name_key:'é;"x"\nligne'}]);assert.deepEqual(parseCsv(text),[['code','name_key'],['a','é;"x"\nligne']]);});
+test('malformed quote rejected',()=>assert.throws(()=>parseCsv('code;name_key\nx;"bad')));
+function fixture(){const calls=[];const db={query:async(s,v)=>{calls.push(s);if(s.startsWith('SELECT code,name_key'))return {rows:[{code:'old',name_key:'old.name'},{code:'absent',name_key:'keep'}]};if(s.startsWith('SELECT DISTINCT'))return {rows:[]};return {rows:[{code:'a'}],rowCount:1};},transaction:async fn=>fn(db)};return {db,calls};}
+test('preview distinguishes add update unchanged and errors',async()=>{const {db}=fixture();const p=await previewCsv(db,'sponsors','code;name_key\nnew;new.name\nold;old.name\nnew;dup\nbad code;x');assert.deepEqual(p.counts,{add:1,update:0,unchanged:1,error:2});});
+test('confirm revalidates and never deletes missing rows',async()=>{const {db,calls}=fixture();const text='code;name_key\nold;changed\nnew;name';const p=await previewCsv(db,'sponsors',text);await assert.rejects(confirmCsv(db,'sponsors',text,'stale'),/périmé/);await confirmCsv(db,'sponsors',text,p.fingerprint);assert.equal(calls.filter(s=>s.startsWith('INSERT')).length,1);assert.equal(calls.filter(s=>s.startsWith('UPDATE')).length,1);assert.ok(!calls.some(s=>s.startsWith('DELETE')));});
+test('unknown relation is blocking',async()=>{const db={query:async()=>({rows:[]})};const p=await previewCsv(db,'items','code;name_key;kind;resolution_code;price\nitem;item.name;equipment;missing;1');assert.equal(p.counts.error,1);});

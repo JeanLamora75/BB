@@ -1,0 +1,153 @@
+import {businessLocalization,resolveMessages} from '../../src/data-studio/services/localization-integration.mjs';
+import {exportTranslationCsv,previewTranslationCsv,confirmTranslationCsv} from '../../src/data-studio/services/translation-csv.mjs';
+import {listTranslations,changeTranslation,previewTranslation} from '../../src/data-studio/services/translation-manager.mjs';
+import {laboratory} from '../../src/data-studio/services/laboratory.mjs';
+import {previewItem} from '../../src/data-studio/services/items.mjs';
+import {getObjective,storeObjective,previewObjective} from '../../src/data-studio/services/objectives.mjs';
+import {previewEvent} from '../../src/data-studio/services/events.mjs';
+import {simulateResolution,advanceMatch} from '../../src/data-studio/services/simulation.mjs';
+import {getResolution,storeResolution,drawResolution} from '../../src/data-studio/services/resolutions.mjs';
+import {previewEffect} from '../../src/data-studio/services/effects.mjs';
+import {csvColumns,serializeCsv,previewCsv,confirmCsv} from '../../src/data-studio/services/csv.mjs';
+import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {randomBytes,timingSafeEqual} from 'node:crypto';
+import {createDatabase} from '../../src/data-studio/database.mjs';
+import {config,listRecords,saveRecord,deleteRecord,dependencies,updateWithDependencies} from '../../src/data-studio/services/references.mjs';
+const assets={'/components/business-labels.mjs':['components/business-labels.mjs','text/javascript; charset=utf-8'],'/components/content-language.mjs':['components/content-language.mjs','text/javascript; charset=utf-8'],'/editors/localization.mjs':['editors/localization.mjs','text/javascript; charset=utf-8'],'/editors/laboratory.mjs':['editors/laboratory.mjs','text/javascript; charset=utf-8'],'/editors/items.mjs':['editors/items.mjs','text/javascript; charset=utf-8'],'/editors/objectives.mjs':['editors/objectives.mjs','text/javascript; charset=utf-8'],'/editors/events.mjs':['editors/events.mjs','text/javascript; charset=utf-8'],'/editors/simulation.mjs':['editors/simulation.mjs','text/javascript; charset=utf-8'],'/editors/resolutions.mjs':['editors/resolutions.mjs','text/javascript; charset=utf-8'],'/editors/effects.mjs':['editors/effects.mjs','text/javascript; charset=utf-8'],'/':['index.html','text/html; charset=utf-8'],'/app.mjs':['app.mjs','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8']};
+function send(res,status,value){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(value));}
+async function body(req,limit=65536){
+ if(req.headers['content-type']!=='application/json')throw Object.assign(Error('JSON requis'),{status:415});
+ let n=0;const chunks=[];for await(const chunk of req){n+=chunk.length;if(n>limit)throw Object.assign(Error('Corps trop volumineux'),{status:413});chunks.push(chunk);}
+ try{return JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{throw Object.assign(Error('JSON invalide'),{status:400});}
+}
+export async function startDataStudio({port=55434,db:provided,localizationOptions}={}){
+ const db=provided??await createDatabase('app');let server,labDb,labOpening;
+ const token=randomBytes(32).toString('hex');
+ const matches=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s)&&timingSafeEqual(Buffer.from(s),Buffer.from(token));
+ try{
+ const identity=await db.check();
+ if(localizationOptions&&(!provided||identity?.database!=='bb_test'||identity?.role!=='bb_test'))throw Error('Catalogues de qualification réservés à bb_test');
+ server=createServer(async(req,res)=>{
+  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'");
+  try{
+   const host='127.0.0.1:'+server.address().port;
+   if(req.headers.host!==host|| (req.headers.origin!==undefined&&req.headers.origin!=='http://'+host))return send(res,403,{error:'Accès local uniquement'});
+   const url=new URL(req.url,'http://'+host),path=url.pathname;
+   if(req.method==='GET'&&Object.hasOwn(assets,path)){
+    const [file,type]=assets[path];const content=await readFile(new URL('../../admin/data-studio/'+file,import.meta.url));
+    res.writeHead(200,{'Content-Type':type});
+    if(path==='/'&&localizationOptions)res.end(content.toString('utf8').replace('Administration locale · bb','QUALIFICATION — bb_test · catalogues temporaires'));
+    else res.end(content);
+    return;
+   }
+   if(req.method==='GET'&&path==='/api/config')return send(res,200,{config,token});
+   if(['/api/localization/catalog','/api/localization/business','/api/localization/resolve'].includes(path)){
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    if(req.method==='GET'&&path.endsWith('/catalog'))return send(res,200,await listTranslations(localizationOptions));
+    if(req.method==='GET'&&path.endsWith('/business'))return send(res,200,await businessLocalization(db,localizationOptions));
+    if(req.method==='POST'&&path.endsWith('/resolve'))return send(res,200,await resolveMessages(await body(req),localizationOptions));
+    return send(res,405,{error:'Opération interdite'});
+   }
+   if(path.startsWith('/api/localization/csv/')){
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    const action=path.slice('/api/localization/csv/'.length);
+    if(req.method==='GET'&&['template','export'].includes(action)){
+     const csv=await exportTranslationCsv({template:action==='template',domain:url.searchParams.get('domain')||null},localizationOptions);
+     res.writeHead(200,{'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="translations.csv"'});res.end(csv);return;
+    }
+    if(req.method==='POST'&&['preview','confirm'].includes(action)){
+     const data=await body(req,1100000);
+     return send(res,200,action==='preview'?await previewTranslationCsv(data.text,localizationOptions):await confirmTranslationCsv(data.text,data.fingerprint,localizationOptions));
+    }
+    return send(res,405,{error:'Opération interdite'});
+   }
+   if(path==='/api/localization'||path==='/api/localization/preview'){
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    if(path==='/api/localization'&&req.method==='GET')return send(res,200,await listTranslations(localizationOptions));
+    if(path==='/api/localization'&&req.method==='POST')return send(res,200,await changeTranslation(await body(req,1100000),localizationOptions));
+    if(path==='/api/localization/preview'&&req.method==='POST')return send(res,200,await previewTranslation(await body(req,1100000),localizationOptions));
+    return send(res,405,{error:'Opération interdite'});
+   }
+   if(path==='/api/mechanics/effects/preview'&&req.method==='POST'){
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    const data=await body(req);return send(res,200,previewEffect(data?.effect,data?.state));
+   }
+   if(path==='/api/mechanics/resolutions/preview'&&req.method==='POST'){
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    const data=await body(req);return send(res,200,drawResolution(data,data?.forcedCode??null));
+   }
+   if(req.method==='POST'&&(path==='/api/mechanics/simulation/draw'||path==='/api/mechanics/simulation/match')){
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    const data=await body(req,1100000);
+    return send(res,200,path.endsWith('/draw')?await simulateResolution(db,data):advanceMatch(data?.state));
+   }
+   const resolution=path.match(/^\/api\/mechanics\/resolutions(?:\/([a-z0-9_]+))?$/);
+   if(resolution){
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    const id=resolution[1];
+    if(req.method==='GET'&&id)return send(res,200,await getResolution(db,id));
+    if(req.method==='POST'&&!id)return send(res,201,await storeResolution(db,await body(req)));
+    if(req.method==='PUT'&&id)return send(res,200,await storeResolution(db,await body(req),id,req.headers['x-bb-confirm-shared']==='yes'));
+    return send(res,405,{error:'Opération interdite'});
+   }
+   if(path==='/api/mechanics/events/preview'&&req.method==='POST'){
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    return send(res,200,await previewEvent(db,await body(req)));
+   }
+   if(path==='/api/mechanics/objectives/preview'&&req.method==='POST'){
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    return send(res,200,await previewObjective(db,await body(req,1100000)));
+   }
+   const objective=path.match(/^\/api\/mechanics\/objectives(?:\/([a-z0-9_]+))?$/);
+   if(objective){
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    const id=objective[1];
+    if(req.method==='GET'&&id)return send(res,200,await getObjective(db,id));
+    if(req.method==='POST'&&!id)return send(res,201,await storeObjective(db,await body(req)));
+    if(req.method==='PUT'&&id)return send(res,200,await storeObjective(db,await body(req),id,req.headers['x-bb-confirm-shared']==='yes'));
+    return send(res,405,{error:'Opération interdite'});
+   }
+   if(path==='/api/mechanics/items/preview'&&req.method==='POST'){
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    return send(res,200,await previewItem(db,await body(req,1100000)));
+   }
+   if(path==='/api/laboratory'&&req.method==='POST'){
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    const data=await body(req);
+    if(!labDb){labOpening??=createDatabase('test');try{labDb=await labOpening;}catch(e){labOpening=null;throw e;}}
+    await labDb.check();
+    return send(res,200,await laboratory(labDb,data));
+   }
+   const csv=path.match(/^\/api\/csv\/([a-z_]+)\/(template|export|preview|confirm)$/);
+   if(csv){
+    const [,table,action]=csv;csvColumns(table);
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    if(req.method==='GET'&&(action==='template'||action==='export')){
+     const rows=action==='template'?[]:await listRecords(db,table);
+     res.writeHead(200,{'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="'+table+'.csv"'});res.end(serializeCsv(table,rows));return;
+    }
+    if(req.method==='POST'&&(action==='preview'||action==='confirm')){
+     const data=await body(req,1100000);
+     return send(res,200,action==='preview'?await previewCsv(db,table,data?.text):await confirmCsv(db,table,data?.text,data?.fingerprint));
+    }
+    return send(res,405,{error:'Opération interdite'});
+   }
+   const dep=path.match(/^\/api\/references\/([a-z_]+)\/([a-z0-9_]+)\/dependencies$/);
+   if(req.method==='GET'&&dep)return send(res,200,await dependencies(db,dep[1],dep[2]));
+   const m=path.match(/^\/api\/references\/([a-z_]+)(?:\/([a-z0-9_]+))?$/);
+   if(!m)return send(res,404,{error:'Route inconnue'});
+   const [,table,code]=m;
+   if(req.method==='GET'&&!code)return send(res,200,await listRecords(db,table,{includeCreatedAt:url.searchParams.get('metadata')==='creation'}));
+   if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+   if(req.method==='POST'&&!code)return send(res,201,await saveRecord(db,table,await body(req)));
+   if(req.method==='PUT'&&code)return send(res,200,await updateWithDependencies(db,table,code,await body(req),req.headers['x-bb-confirm-shared']==='yes'));
+   if(req.method==='DELETE'&&code)return send(res,200,await deleteRecord(db,table,code));
+   return send(res,405,{error:'Opération interdite'});
+  }catch(e){if(res.headersSent){res.end();return;}const messages={'23503':req.method==='DELETE'?'Suppression impossible : cette donnée est utilisée. Consultez ses dépendances.':'Relation inconnue : choisissez un enregistrement existant.','23505':'Code ou association déjà existant','23514':'Contrainte métier non respectée','22003':'Valeur numérique hors limites','40001':'Conflit concurrent : recommencez l’aperçu'};send(res,e.status??(messages[e.code]?409:500),{error:e.status?e.message:messages[e.code]??'Opération non confirmée'});}
+ });
+ server.requestTimeout=15000;
+ await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',resolve);});
+ return {url:'http://127.0.0.1:'+server.address().port+'/',close:async()=>{try{await new Promise((resolve,reject)=>{server.close(e=>e?reject(e):resolve());server.closeIdleConnections();});}finally{try{if(labDb)await labDb.close();}finally{await db.close();}}}};
+ }catch(e){if(server?.listening)await new Promise(r=>server.close(r));await db.close();throw e;}
+}
