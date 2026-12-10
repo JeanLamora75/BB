@@ -16,7 +16,7 @@ try{
   console.log('[R05] evenement et deux objets : OK');
   // Match the observed business configuration, not JSON property order or a
   // manually transcribed full fixture ID. Keep uniqueness and exact reward values.
-  const candidates=(await c.query("SELECT o.code,o.name_key,o.sponsor_code,s.name_key AS sponsor_key,o.metric,o.scope,o.reward_policy,o.created_at FROM public.objectives o LEFT JOIN public.sponsors s ON s.code=o.sponsor_code WHERE o.created_at IS NOT NULL OR o.code ~ '^obj_[a-f0-9]{32}")).rows;
+  const candidates=(await c.query("SELECT o.code,o.name_key,o.sponsor_code,s.name_key AS sponsor_key,o.metric,o.scope,o.reward_policy,o.created_at FROM public.objectives o LEFT JOIN public.sponsors s ON s.code=o.sponsor_code WHERE o.created_at IS NOT NULL OR o.code LIKE 'obj_%' ORDER BY o.created_at DESC NULLS LAST LIMIT 100")).rows;
   const matches=[];
   for(const o of candidates){
    const {rows}=await c.query('SELECT r.threshold,e.code,e.type,e.target,e.value FROM public.objective_rewards r JOIN public.effects e ON e.code=r.effect_code WHERE r.objective_code=$1 ORDER BY r.threshold,r.sort_order',[o.code]);
@@ -25,21 +25,6 @@ try{
    const businessOk=o.metric==='opponent_deaths'&&o.scope==='match'&&o.reward_policy==='best_tier'&&o.sponsor_code!==null&&o.created_at!==null;
    if(keysOk&&rewardOk&&businessOk)matches.push(o);
    else console.log('[R05] candidat non retenu : '+JSON.stringify({code:o.code,name_key:o.name_key,sponsor_code:o.sponsor_code,sponsor_key:o.sponsor_key,created_at:o.created_at,metric:o.metric,scope:o.scope,reward_policy:o.reward_policy,keysOk,rewardOk,businessOk,rewards:rows}));
-  }
-  console.log('[R05] candidats : '+candidates.length+' ; correspondances : '+matches.length);
-  assert.equal(matches.length,1,'Objectif de qualification absent ou ambigu');
-  console.log('[R05] sponsor et objectif : OK '+matches[0].sponsor_code+' / '+matches[0].code);
-  console.log('[R05] paliers 500 et 1500 : OK');
- });console.log('[R05] persistance : OK (lecture seule)');
-}catch(e){console.error('[R05] ECHEC : '+e.message);process.exitCode=1;}finally{await db.close();}
- ORDER BY o.created_at DESC NULLS LAST LIMIT 100")).rows;
-  const matches=[];
-  for(const o of candidates){
-   const {rows}=await c.query('SELECT r.threshold,e.code,e.type,e.target,e.value FROM public.objective_rewards r JOIN public.effects e ON e.code=r.effect_code WHERE r.objective_code=$1 ORDER BY r.threshold,r.sort_order',[o.code]);
-   const keysOk=o.name_key==='objectives.'+o.code+'.name'&&o.sponsor_key==='sponsors.'+o.sponsor_code+'.name';
-   const rewardOk=rows.length===2&&rows.every((r,i)=>r.threshold===i+1&&r.type==='treasury_delta'&&r.target==='team'&&r.value===[500,1500][i])&&rows[0].code===l+'_reward_1'&&/^lab_1776f6ed[a-f0-9]{24}_reward_2$/.test(rows[1].code);
-   if(keysOk&&rewardOk)matches.push(o);
-   else console.log('[R05] candidat non retenu : '+JSON.stringify({code:o.code,name_key:o.name_key,sponsor_code:o.sponsor_code,sponsor_key:o.sponsor_key,created_at:o.created_at,keysOk,rewardOk,rewards:rows}));
   }
   console.log('[R05] candidats : '+candidates.length+' ; correspondances : '+matches.length);
   assert.equal(matches.length,1,'Objectif de qualification absent ou ambigu');
