@@ -92,3 +92,7 @@ aside nav .ds-nav-heading{display:block;color:#BFCBDC;font-size:11px;letter-spac
 .sp-editor #fields .sp-editor-section h3{grid-column:1/-1;margin:0;color:var(--ds-text)}
 .sp-editor #fields .sp-editor-section label{min-width:0}
 .sp-editor #fields .sp-editor-section textarea{width:100%;min-height:90px}
+
+.sp-item-icon{display:flex;align-items:center;gap:10px;color:var(--ds-muted);font-size:12px}
+.sp-logo[data-image-source="icon-fallback"]{position:relative}
+.sp-logo[data-image-source="icon-fallback"]::after{content:"Icône de remplacement";position:absolute;bottom:0;left:0;right:0;background:var(--ds-soft);color:var(--ds-muted);font-size:10px;padding:2px;text-align:center}
