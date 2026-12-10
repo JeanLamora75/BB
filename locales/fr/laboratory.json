@@ -9,15 +9,17 @@
     "one": "{count} match restant",
     "other": "{count} matchs restants"
   },
-  "health": "Santé : {health}/100",
   "treasury": "Trésorerie : {amount} PO",
   "strength": "Force : {strength}",
-  "reputation": "Réputation : {amount}",
   "equipped": "Talisman équipé",
   "unequipped": "Talisman retiré",
   "read": "Lue",
   "unread": "Non lue",
   "progress": "Progression : {count}",
   "settled": "Réglé",
-  "pending": "En attente"
+  "pending": "En attente",
+  "popularity": "Popularité : {amount}",
+  "fatigue": "Fatigue : {amount}",
+  "morale": "Moral : {amount}",
+  "coach_popularity": "Popularité entraîneur : {amount}"
 }

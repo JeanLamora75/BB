@@ -5,7 +5,7 @@ export function attachLaboratory({panel,api,status,contentLanguage}){
  function paint(){
   if(!last)return;const p=last,t=(k,params={})=>contentLanguage.message(k,params).text;
   q('team').textContent=t('laboratory.team')+' · '+t('laboratory.character');
-  const s=p.state.effective,fr=contentLanguage.language==='fr';q('state').textContent=['MA '+s.ma,'ST '+s.st,'AG '+s.ag,'AV '+s.av,(fr?'Popularité':'Popularity')+' '+s.popularity,(fr?'Fatigue':'Fatigue')+' '+s.fatigue,(fr?'Moral':'Morale')+' '+s.morale,(fr?'Popularité entraîneur':'Coach popularity')+' '+s.coach_popularity,t('laboratory.treasury',{amount:p.state.treasury}),t('laboratory.potions',{count:p.stock}),t(p.talisman.equipped?'laboratory.equipped':'laboratory.unequipped')].join(' · ');
+  const s=p.state.effective,fr=contentLanguage.language==='fr';q('state').textContent=['MA '+s.ma,'ST '+s.st,'AG '+s.ag,'AV '+s.av,t('laboratory.popularity',{amount:s.popularity}),t('laboratory.fatigue',{amount:s.fatigue}),t('laboratory.morale',{amount:s.morale}),t('laboratory.coach_popularity',{amount:s.coach_popularity}),t('laboratory.treasury',{amount:p.state.treasury}),t('laboratory.potions',{count:p.stock}),t(p.talisman.equipped?'laboratory.equipped':'laboratory.unequipped')].join(' · ');
   const notify=q('localized-notifications');notify.replaceChildren();
   for(const n of p.notifications){const row=document.createElement('p');row.textContent=contentLanguage.label(n.message_key)+' · '+n.date+' · '+t(n.read_at?'laboratory.read':'laboratory.unread');notify.append(row);}
   const contracts=q('localized-contracts');contracts.replaceChildren();
