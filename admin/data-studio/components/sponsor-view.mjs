@@ -6,13 +6,12 @@ export function referenceImage(table,record,variant='icon'){
  const label=table==='sponsors'?'logo':variant==='illustration'?'illustration':'icône';
  const box=document.createElement('span');box.className='sp-logo';
  const placeholder=document.createElement('span');placeholder.textContent=name?'Aperçu indisponible':'Sans '+label;
- box.append(placeholder);
+ box.append(placeholder);box.dataset.imageSource='missing';
  if(name){
   const img=document.createElement('img');img.alt='';img.loading='eager';img.hidden=true;
-  img.onload=()=>{img.hidden=false;placeholder.hidden=true;};
   let usingFallback=!primary&&!!fallback;
   const url=file=>'/api/image-files/'+table+'/'+encodeURIComponent(file)+'/preview';
-  img.onload=()=>{img.hidden=false;placeholder.hidden=true;box.dataset.imageSource=usingFallback?'icon-fallback':label;};
+  img.onload=()=>{img.hidden=false;placeholder.hidden=true;box.dataset.imageSource=usingFallback?'icon-fallback':label;box.title=usingFallback?'Illustration remplacée par l’icône':label;};
   img.onerror=()=>{if(fallback&&!usingFallback){usingFallback=true;img.src=url(fallback);return;}img.hidden=true;placeholder.hidden=false;box.dataset.imageSource='unavailable';};
   img.src=url(name);box.append(img);
  }
@@ -52,7 +51,7 @@ export function createSponsorView({area,table,api,labelFor,fieldDisplay,incomple
  async function inspect(r){
   const ticket=++generation;inspector.hidden=false;inspector.replaceChildren();
   const heading=document.createElement('div');heading.className='sp-inspector-heading';
-  heading.append(text('h2',entity()),button('Fermer',()=>{const code=selected;selected=null;generation++;inspector.hidden=true;paint();const target=origin?.isConnected?origin:[...gallery.querySelectorAll('button'),...table.querySelectorAll('.sp-name')].find(b=>b.dataset.sponsorCode===code);(target??list).focus();}));
+  heading.append(text('h2',entity()),button('Fermer',()=>{const code=selected;selected=null;generation++;inspector.hidden=true;paint();const target=origin?.isConnected&&!origin.closest('[hidden]')?origin:[...(mode==='gallery'?gallery.querySelectorAll('button'):table.querySelectorAll('.sp-name'))].find(b=>b.dataset.sponsorCode===code);(target??list).focus();}));
   inspector.setAttribute('aria-label','Inspecteur · '+entity());
   inspector.append(heading,image(r,isItem()?'illustration':'icon'),text('h3',labelFor(kind,r)));
   if(isItem()){const visuals=document.createElement('div');visuals.className='sp-item-icon';visuals.append(image(r,'icon'),text('span','Icône'));inspector.append(visuals);}
@@ -62,6 +61,7 @@ export function createSponsorView({area,table,api,labelFor,fieldDisplay,incomple
    dl.append(text('dt',label),text('dd',value===null||value===undefined||value===''?'Non renseigné':String(value)));
   }
   inspector.append(dl,button('Modifier',()=>edit(r)),button('Dupliquer',()=>edit({...r,sourceCode:r.code,code:''},true)));
+  if(isItem())inspector.append(button('Tester l’objet',async()=>{await edit(r);document.getElementById('itemPreview')?.scrollIntoView({block:'start'});}));
   const relations=text('div','Chargement des relations…');relations.className='sp-relations';inspector.append(text('h3','Relations directes'),relations);
   try{
    const groups=await api('/api/references/'+kind+'/'+encodeURIComponent(r.code)+'/dependencies');
