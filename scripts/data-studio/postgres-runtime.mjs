@@ -1,4 +1,4 @@
-import { execFile } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { promisify } from 'node:util';
 import { createServer } from 'node:net';
 import { lstat, readFile, mkdir, open, unlink, mkdtemp, rm, writeFile } from 'node:fs/promises';
@@ -14,6 +14,19 @@ function pgEnv(){return {...Object.fromEntries(Object.entries(process.env).filte
 function canonical(p){return resolve(p).toLowerCase();}
 function pidLines(text){const lines=text.split(/\r?\n/);const pid=Number(lines[0]);if(!Number.isSafeInteger(pid)||pid<=0||!lines[1]||!/^\d+$/.test(lines[2])||!/^\d+$/.test(lines[3]))throw Error('invalid postmaster identity');return {pid,data:canonical(lines[1]),epoch:lines[2],port:Number(lines[3])};}
 export const identityQuery=`SELECT json_build_object('id',btrim(pg_read_file('.bb-cluster-id'),chr(10)||chr(13)||chr(32)||chr(9)),'systemId',(pg_control_system()).system_identifier::text,'data',current_setting('data_directory'),'host',current_setting('listen_addresses'),'port',current_setting('port')::int,'major',current_setting('server_version_num')::int/10000,'started',extract(epoch from pg_postmaster_start_time())::text,'user',current_user,'pidFile',pg_read_file('postmaster.pid'));`;
+// pg_ctl may spawn a server which outlives it. Do not pipe its stdio.
+export function runControl(executable,args,{env,timeout=45000}={}){
+  return new Promise((resolve,reject)=>{
+    const child=spawn(executable,args,{env,windowsHide:true,stdio:'ignore',timeout});
+    child.once('error',()=>reject(Error('pg_ctl execution failed')));
+    child.once('exit',(code,signal)=>{
+      if(code===0&&!signal)return resolve();
+      const error=Error('pg_ctl operation failed or timed out');
+      if(typeof code==='number')error.exitCode=code;
+      reject(error);
+    });
+  });
+}
 export function createPostgresRuntime(progress=()=>{}){
   if(process.platform!==distribution.platform||process.arch!==distribution.arch)throw Error('unsupported platform');
   const p=runtimePaths(), pidPath=join(p.pgdata,'postmaster.pid');
@@ -38,7 +51,7 @@ export function createPostgresRuntime(progress=()=>{}){
     async start(e){
       if(await info(pidPath))throw Error('postmaster identity already exists');
       if(!await info(p.logs))await mkdir(p.logs,{mode:0o700});await directory(p.logs);if(await info(p.log))await file(p.log);
-      await command('pg_ctl',['start','-D',p.pgdata,'-l',p.log,'-o','-h '+e.host+' -p '+e.port,'-w','-t','30']);
+      await runControl(await file(join(p.bin,'pg_ctl.exe')),['start','-D',p.pgdata,'-l',p.log,'-o','-h '+e.host+' -p '+e.port,'-w','-t','30'],{env:pgEnv()});
     },
     async probe(e){
       const local=pidLines(await read(pidPath));if(local.data!==e.data||local.port!==e.port)throw Error('local postmaster identity mismatch');
@@ -52,7 +65,7 @@ export function createPostgresRuntime(progress=()=>{}){
         return {id:a.id,systemId:a.systemId,data:canonical(a.data),host:a.host,port:a.port,major:a.major,pid:local.pid,pidEpoch:local.epoch,started:a.started};
       }catch{throw Error('authenticated identity probe failed');}finally{await rm(dir,{recursive:true,force:true});}
     },
-    async stop(e,actual){const local=pidLines(await read(pidPath));if(local.pid!==actual.pid||local.epoch!==actual.pidEpoch||local.data!==e.data||local.port!==e.port)throw Error('postmaster identity changed');await command('pg_ctl',['stop','-D',p.pgdata,'-m','fast','-w','-t','30']);}
+    async stop(e,actual){const local=pidLines(await read(pidPath));if(local.pid!==actual.pid||local.epoch!==actual.pidEpoch||local.data!==e.data||local.port!==e.port)throw Error('postmaster identity changed');await runControl(await file(join(p.bin,'pg_ctl.exe')),['stop','-D',p.pgdata,'-m','fast','-w','-t','30'],{env:pgEnv()});}
   };
   return createLifecycle(adapter,progress);
 }

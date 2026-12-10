@@ -29,3 +29,11 @@ test('resume verifies running instance without acquiring stop rights',async()=>{
 test('resume never starts a stopped instance',async()=>{const f=fixture();await assert.rejects(f.manager.resume(),/not running/);assert.deepEqual(f.counts(),[0,0]);});
 test('resume rejects foreign identity',async()=>{const f=fixture();f.running(true);f.change({id:'foreign'});await assert.rejects(f.manager.resume(),/identity/);assert.deepEqual(f.counts(),[0,0]);});
 test('identity SQL trims the newline written by cluster initialization',async()=>{const {identityQuery}=await import('../../scripts/data-studio/postgres-runtime.mjs');assert.ok(identityQuery.includes("btrim(pg_read_file('.bb-cluster-id'),chr(10)||chr(13)||chr(32)||chr(9))"));});
+
+test('control returns when controller exits even with a surviving descendant',async()=>{
+  const {runControl}=await import('../../scripts/data-studio/postgres-runtime.mjs');
+  const code="const {spawn}=require('node:child_process');const c=spawn(process.execPath,['-e','setTimeout(()=>{},1800)'],{stdio:'inherit'});c.unref();";
+  const start=Date.now();await runControl(process.execPath,['-e',code],{timeout:1000});assert.ok(Date.now()-start<1500);
+});
+test('control rejects nonzero exit',async()=>{const {runControl}=await import('../../scripts/data-studio/postgres-runtime.mjs');await assert.rejects(runControl(process.execPath,['-e','process.exit(3)']),{exitCode:3});});
+test('control times out without waiting for descendant pipes',async()=>{const {runControl}=await import('../../scripts/data-studio/postgres-runtime.mjs');await assert.rejects(runControl(process.execPath,['-e','setInterval(()=>{},1000)'],{timeout:100}),/timed out/);});
