@@ -32,3 +32,26 @@ Aucun résultat non exécuté n'est compté comme réussite. Les 26 CA complets 
 
 ## Décision de lot
 Migration implémentée et qualification SQL/Node isolée réussie. Clôture finale conditionnée à la vérification de la suite historique générale ; Go migration réelle distinct, interdit en l'absence de preuve de sauvegarde restaurable et autorisation. Aucun début de DS-SP03.2 / DS-IMG03.2. Aucun changement de main ou Jira.
+
+## Consolidation du 10 décembre 2026 — formulaires et CSV (DS-SP04 / DS-IMG04, périmètre technique)
+Les sections précédentes décrivent l'état du premier lot à sa rédaction. Le porteur a depuis autorisé les formulaires et confirmé la réussite de la migration sur son PC ; aucun diagnostic post-migration ni preuve de restauration locale n'a été directement inspecté par Amelia. Aucun nouveau DDL après la migration des sept colonnes.
+- Référence de conception : [transmission](https://github.com/JeanLamora75/BB/blob/425bcd886e639219c26a15fbb83263662bc0b9de/_bmad-output/planning-artifacts/architecture/spike-data-studio-images/DS-IMG-SP-transmission-amelia.md).
+- [CI du correctif de migration](https://github.com/JeanLamora75/BB/actions/runs/48612540017), commit 69947f9828702f248636846a4d3e35dec3966f6a : 200 tests Data Studio, 1 intégration PostgreSQL 18.7 (séparée, ignorée dans suite Node), 304 historiques : 505 réussites, zéro échec.
+- [CI intermédiaire 48614752693](https://github.com/JeanLamora75/BB/actions/runs/48614752693), commit 9c970c37f5c3aa05251b73beb769acbe292a94db : Node, PostgreSQL et parcours Chromium réussis. Les deux premiers essais avaient échoué dans l'outillage navigateur (runner Ubuntu incompatible, puis attente Playwright incompatible avec CSP). Corrections : Ubuntu 24.04, sélecteurs/polling sans relâcher CSP.
+- [CI finale 48615015069](https://github.com/JeanLamora75/BB/actions/runs/48615015069), commit 6d664865c1a1f7052858c72a8fdd1a9994206efd : installation figée, Node : Réussi ; PostgreSQL + Chromium : Réussi ; historiques : En cours ; Windows : réussi (2 tests, zéro échec).
+- Les changements depuis le run intermédiaire sont le lockfile produit par pnpm en CI, les tests WebP supplémentaires et le workflow Windows/frozen. Aucune modification du code applicatif entre 9c970c3 et 6d66486.
+- Décodeur unique sharp 0.34.5 ajouté pour respecter DS-IMG-A04 (lecture et décodage complet borné PNG/WebP côté serveur, y compris import CSV). Validation structurelle seule insuffisante ; fixture PNG corrompue rejetée. Pas de nouvelle table, de pipeline, de génération, de catalogue. Playwright uniquement dans CI, pas une dépendance runtime. Après pull, installer via corepack pnpm install --frozen-lockfile ; aucune remigration requise.
+
+|Contrôle technique|Preuve / statut|
+|---|---|
+|Création sponsor FR/EN, description/slogan, origine et logo, rayonnement|Parcours Chromium intermédiaire réussi sur PostgreSQL jetable, SQL et JSON temporaires relus|
+|Duplication sponsor|Parcours réussi : nouveau code, clés indépendantes, logo partagé, aucun objectif copié|
+|Création item et aperçu/fallback|Parcours réussi : icône sélectionnée, illustration absente -> icône, absence externe -> remplacement et référence conservée|
+|CSV modèles/global/filtré|Parcours réussi : entêtes, lignes filtrées identiques ; encodeur commun|
+|CSV historique|Parcours réussi : conservation logo, association icône lors modification prix, ancien format accepté|
+|CSV format complet et conflit|Parcours réussi : dissociation explicite, référence inconnue refusée, aperçu périmé après disparition fichier => HTTP 409, prix inchangé|
+|Contrôles fichiers|Tests Node et Windows : PNG/WebP, corrompu, animation, traversal, famille, MIME ; garde racines temporaires|
+|Non-régression et protection relations|Run 48612540017 complet ; suite finale en cours ; empreintes fixtures et FK sponsor protégées|
+|Restauration physique et validation visuelle sur PC réel|Non inspectées ; confirmation utilisateur de migration uniquement. Pas de certification exhaustive des 26 CA à partir de ces seules preuves.|
+
+Verdict au dernier relevé : parcours technique navigateur réussi sur le code applicatif final (run intermédiaire), installation et tests Windows validés sur commit figé ; CI finale PostgreSQL/Chromium réussi, historiques en cours. Pas de GO définitif de publication avant succès intégral du run final. Aucun changement main/Jira, aucune opération sur bases locales ni assets utilisateur par Amelia.
