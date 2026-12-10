@@ -1,0 +1,23 @@
+{
+  "defaultLanguage": "fr",
+  "languages": [
+    {
+      "code": "fr",
+      "label": "Français",
+      "locale": "fr-FR"
+    },
+    {
+      "code": "en",
+      "label": "English",
+      "locale": "en-GB"
+    }
+  ],
+  "domains": [
+    "items",
+    "events",
+    "sponsors",
+    "objectives",
+    "laboratory",
+    "test"
+  ]
+}

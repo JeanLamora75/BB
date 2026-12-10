@@ -1,0 +1,10 @@
+{
+  "potion": {
+    "name": "Potion",
+    "description": "Consumes one unit and applies the resolution outcome."
+  },
+  "talisman": {
+    "name": "Talisman",
+    "description": "The first outcome of this instance is retained."
+  }
+}
