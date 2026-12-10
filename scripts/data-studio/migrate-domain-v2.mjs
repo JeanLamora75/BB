@@ -2,6 +2,7 @@ import {readFile} from 'node:fs/promises';
 import {connectionOptions,readCredentials} from '../../src/data-studio/database.mjs';
 export async function migrateDomainV2(sessionId){
  const sql=await readFile(new URL('../../data/schema/domain-v2.sql',import.meta.url),'utf8');
+ const labSql=await readFile(new URL('../../data/schema/lab-v2.sql',import.meta.url),'utf8');
  const secrets=await readCredentials(),{Client}=(await import('pg')).default;
  for(const database of ['bb_test','bb']){
   const c=new Client({...connectionOptions('owner',secrets),database});
@@ -12,6 +13,7 @@ export async function migrateDomainV2(sessionId){
    await c.query('SELECT pg_advisory_xact_lock(55433,5)');
    await c.query("SET LOCAL lock_timeout='5s'");
    await c.query(sql);
+   if(database==='bb_test')await c.query(labSql);
    const report=await c.query('SELECT (SELECT count(*) FROM public.effects WHERE archived) AS effects,(SELECT count(*) FROM public.conditions WHERE archived) AS conditions');
    await c.query('COMMIT');
    console.log('[BB-DOMAIN] '+database+' : définitions à corriger (effets '+report.rows[0].effects+', conditions '+report.rows[0].conditions+')');
