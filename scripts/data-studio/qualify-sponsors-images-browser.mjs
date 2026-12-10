@@ -33,7 +33,11 @@ export async function qualifySponsorsImagesBrowser(options){
   const row=async(t,code)=>(await db.query('SELECT * FROM public.'+t+' WHERE code=$1',[code])).rows[0];
   const open=async()=>{await page.locator('#new').click();await page.locator('#editor').waitFor({state:'visible'});};
   const nav=async t=>{await page.locator('[data-table="'+t+'"]').click();await page.locator('[data-table="'+t+'"][aria-current=true]').waitFor();await status(/enregistrement\(s\)/);};
-  await page.goto(web.url);await status(/enregistrement\(s\)/);
+  for(const [asset,mime] of [['slate-studio.mjs','text/javascript'],['slate-studio.css','text/css'],['components/sponsor-view.mjs','text/javascript']]){
+   const response=await fetch(web.url+asset);assert.equal(response.status,200,asset);assert.ok(response.headers.get('content-type').startsWith(mime),asset);
+  }
+  await page.goto(web.url);
+  try{await status(/enregistrement\(s\)/);}catch(e){throw Error('Initialisation navigateur : '+JSON.stringify({errors,status:await page.locator('#status').textContent()}),{cause:e});}
   await open();const sponsor=await field('code').inputValue();
   await page.locator('#businessName').fill('Browser sponsor');
   await text('description_key','en').fill('Description; with "quotes"');await text('description_key','fr').fill('Description française');
