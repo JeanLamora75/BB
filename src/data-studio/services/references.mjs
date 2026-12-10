@@ -55,3 +55,28 @@ export async function deleteRecord(db,table,code){
  if(!result.rowCount)throw Object.assign(Error('Enregistrement introuvable'),{status:404});
  return result.rows[0];
 }
+
+const incoming=Object.freeze({
+ triggers:[['events','trigger_code','code','Événements']],
+ conditions:[['events','condition_code','code','Événements']],
+ sponsors:[['objectives','sponsor_code','code','Objectifs']],
+ resolutions:[['events','resolution_code','code','Événements'],['items','resolution_code','code','Objets'],['outcomes','resolution_code','code','Résultats']],
+ effects:[['outcome_effects','effect_code','outcome_code','Résultats associés'],['objective_rewards','effect_code','objective_code','Objectifs récompensés']],
+ objectives:[['objective_rewards','objective_code','effect_code','Récompenses associées']],
+ events:[],items:[]
+});
+export async function dependencies(db,table,code){
+ descriptor(table);if(!/^[a-z][a-z0-9_]{0,79}$/.test(code))throw invalid('Code invalide');
+ const groups=[];
+ for(const [source,fk,key,label] of incoming[table]){
+  const {rows}=await db.query('SELECT DISTINCT '+key+' AS code FROM public.'+source+' WHERE '+fk+'=$1 ORDER BY '+key+' LIMIT 101',[code]);
+  if(rows.length)groups.push({label,table:source,codes:rows.slice(0,100).map(r=>r.code),truncated:rows.length>100});
+ }
+ return groups;
+}
+export async function updateWithDependencies(db,table,code,input,confirmed=false){
+ // PostgreSQL constraints remain authoritative; warning is a UX safeguard, not a lock.
+ const groups=await dependencies(db,table,code);
+ if(groups.length&&!confirmed)throw Object.assign(Error('Cette donnée est utilisée. Confirmez la modification ou dupliquez-la.'),{status:409});
+ return saveRecord(db,table,input,code);
+}

@@ -7,3 +7,19 @@ test('stable codes and bounded numbers',()=>{assert.throws(()=>validateRecord('s
 test('effect target and duration validation',()=>assert.throws(()=>validateRecord('effects',{code:'x',type:'treasury_delta',target:'character',value:1,duration_matches:null})));
 test('parameterized insert and read',async()=>{const calls=[];const db={query:async(s,v)=>{calls.push([s,v]);return {rowCount:1,rows:[{code:'a'}]};}};await saveRecord(db,'sponsors',{code:'a',name_key:"x'"});assert.ok(!calls[0][0].includes("x'"));assert.deepEqual(calls[0][1],['a',"x'"]);await listRecords(db,'sponsors');});
 test('local HTTP allowlist and mutation token',async()=>{const s=await startDataStudio({port:0,db:{check:async()=>{},query:async()=>({rows:[],rowCount:0}),close:async()=>{}}});try{assert.equal((await fetch(s.url)).status,200);assert.equal((await fetch(s.url+'api/references/sim_teams')).status,404);assert.equal((await fetch(s.url+'api/references/sponsors',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).status,403);assert.equal((await fetch(s.url+'api/config',{headers:{Origin:'https://example.com'}})).status,403);}finally{await s.close();}});
+
+test('dependencies use only fixed sources and parameterized codes',async()=>{
+ const {dependencies}=await import('../../src/data-studio/services/references.mjs');
+ const calls=[];const db={query:async(s,v)=>{calls.push([s,v]);return {rows:[{code:'objective_a'}]};}};
+ assert.deepEqual(await dependencies(db,'sponsors','guild'),[{label:'Objectifs',table:'objectives',codes:['objective_a'],truncated:false}]);
+ assert.deepEqual(calls[0][1],['guild']);assert.ok(calls[0][0].includes('public.objectives'));
+ await assert.rejects(dependencies(db,'sim_teams','guild'));await assert.rejects(dependencies(db,'sponsors',"bad'"));
+});
+test('shared update requires explicit confirmation',async()=>{
+ const {updateWithDependencies}=await import('../../src/data-studio/services/references.mjs');
+ const calls=[];const db={query:async(s,v)=>{calls.push(s);return {rowCount:1,rows:[{code:'a'}]};}};
+ await assert.rejects(updateWithDependencies(db,'sponsors','guild',{code:'guild',name_key:'new'}),e=>e.status===409);
+ assert.ok(!calls.some(s=>s.startsWith('UPDATE')));
+ await updateWithDependencies(db,'sponsors','guild',{code:'guild',name_key:'new'},true);
+ assert.ok(calls.some(s=>s.startsWith('UPDATE')));
+});
