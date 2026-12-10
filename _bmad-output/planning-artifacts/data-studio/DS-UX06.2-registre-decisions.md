@@ -1,5 +1,5 @@
 # DS-UX06.2 — Registre de traçabilité D001–D328
-Tous les identifiants historiquement validés. Registre documentaire proposé, ne crée aucune décision. D001–091 : résumés individuels récupérés du contexte conversationnel disponible, non verbatim et non certifiés originaux. D092–177 : libellés individuels indisponibles dans les sources consultées, ne pas inventer. D178–328 : libellés abrégés repris des livrables GitHub, non transcription des conversations. Les synthèses du checkpoint restent applicables. Aucune source originale complète prétendue.
+Tous les identifiants historiquement validés. Registre documentaire validé le 10 décembre 2026, réserves maintenues, ne crée aucune décision. D001–091 : résumés individuels récupérés du contexte conversationnel disponible, non verbatim et non certifiés originaux. D092–177 : libellés individuels indisponibles dans les sources consultées, ne pas inventer. D178–328 : libellés abrégés repris des livrables GitHub, non transcription des conversations. Les synthèses du checkpoint restent applicables. Aucune source originale complète prétendue.
 
 | Décision | Libellé résumé / lacune | Provenance |
 |---|---|---|
