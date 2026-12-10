@@ -161,7 +161,7 @@ async function showLocalization(key=''){if(busy)return;epoch++;closeEditor();el(
 contentLanguage.subscribe(()=>{render();const input=el('fields').querySelector('[name=name_key]');const hint=el('fields').querySelector('[data-translation-hint]');if(input&&hint)hint.textContent=translatedName(input.value);for(const opt of el('fields').querySelectorAll('option[data-name-key]'))opt.textContent=translatedName(opt.dataset.nameKey)+' · '+opt.value;});
 function closeCsv(){csvPlan=null;el('csvPanel').hidden=true;el('csvConfirm').disabled=true;el('csvFile').value='';}
 function download(text,name){const url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-async function exportServer(action){if(busy||!current)return;const t=current;const r=await fetch('/api/csv/'+t+'/'+action,{headers:{'x-bb-token':token}});if(!r.ok)throw Error('Export impossible');download(await r.text(),t+(action==='template'?'_modele':'')+'.csv');}
+async function exportServer(action){if(busy||!current)return;const t=current;const r=await fetch('/api/csv/'+t+'/'+action,{headers:{'x-bb-token':token}});if(!r.ok)throw Error('Export impossible');download(await r.blob(),t+(action==='template'?'_modele':'')+'.csv');}
 function guarded(fn){return ()=>Promise.resolve().then(fn).catch(e=>status(e.message,true));}
 el('csvTemplate').onclick=guarded(()=>exportServer('template'));
 el('csvAll').onclick=guarded(()=>exportServer('export'));
@@ -169,7 +169,7 @@ el('csvFiltered').onclick=guarded(()=>{
  if(busy||!current)return;
  const fields=config[current].fields,cols=['code',...Object.keys(fields)];
  const quote=v=>{const s=String(v??'');return /[;"\r\n]/.test(s)?'"'+s.replaceAll('"','""')+'"':s;};
- const text='\uFEFF'+[cols.join(';'),...visibleRows.map(r=>cols.map(k=>quote(fields[k]?.kind==='scalar'?JSON.stringify(r[k]):r[k])).join(';'))].join('\r\n')+'\r\n';
+ const text='\uFEFF'+[cols.join(';'),...visibleRows.filter(r=>!r.archived).map(r=>cols.map(k=>quote(fields[k]?.kind==='scalar'?JSON.stringify(r[k]):r[k])).join(';'))].join('\r\n')+'\r\n';
  download(text,current+'_filtre.csv');
 });
 el('csvImport').onclick=()=>{if(!busy&&current){closeCsv();el('csvFile').click();}};
