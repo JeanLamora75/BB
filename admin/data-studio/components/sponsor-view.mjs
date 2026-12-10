@@ -27,7 +27,8 @@ export function createSponsorView({area,table,api,labelFor,fieldDisplay,incomple
  let mode='table',selected=null,rows=[],generation=0,active=false,origin=null,kind='sponsors';
  const modes={sponsors:'table',items:'table'};
  const isItem=()=>kind==='items';
- const entity=()=>isItem()?'Objet':'Sponsor';
+ const isObjective=()=>kind==='objectives';
+ const entity=()=>isObjective()?'Objectif':isItem()?'Objet':'Sponsor';
  const image=(r,variant)=>referenceImage(kind,r,variant);
  const summary=r=>isItem()?fieldDisplay(r.kind,{choices:true},'kind')+' · Prix : '+(r.price??'Non renseigné'):fieldDisplay(r.slogan_key,null,'slogan_key')||'Slogan non renseigné';
  const list=button('Catalogue',()=>{mode=modes[kind]='table';paint();});
@@ -36,7 +37,8 @@ export function createSponsorView({area,table,api,labelFor,fieldDisplay,incomple
  function text(tag,value){const node=document.createElement(tag);node.textContent=value;return node;}
  function select(r){origin=document.activeElement;selected=r.code;paint();inspect(r);const close=inspector.querySelector('button');close?.focus();}
  function paint(){
-  table.hidden=active&&mode==='gallery';gallery.hidden=!active||mode!=='gallery';
+  cards.hidden=isObjective();list.hidden=isObjective();
+  table.hidden=active&&mode==='gallery'&&!isObjective();gallery.hidden=!active||mode!=='gallery';
   list.setAttribute('aria-pressed',String(mode==='table'));cards.setAttribute('aria-pressed',String(mode==='gallery'));
   count.textContent=rows.length+' '+entity().toLowerCase()+'(s)';
   for(const row of table.querySelectorAll('tr[data-sponsor-code]'))row.classList.toggle('sp-selected',row.dataset.sponsorCode===selected);
@@ -53,15 +55,20 @@ export function createSponsorView({area,table,api,labelFor,fieldDisplay,incomple
   const heading=document.createElement('div');heading.className='sp-inspector-heading';
   heading.append(text('h2',entity()),button('Fermer',()=>{const code=selected;selected=null;generation++;inspector.hidden=true;paint();const target=origin?.isConnected&&!origin.closest('[hidden]')?origin:[...(mode==='gallery'?gallery.querySelectorAll('button'):table.querySelectorAll('.sp-name'))].find(b=>b.dataset.sponsorCode===code);(target??list).focus();}));
   inspector.setAttribute('aria-label','Inspecteur · '+entity());
-  inspector.append(heading,image(r,isItem()?'illustration':'icon'),text('h3',labelFor(kind,r)));
+  inspector.append(heading);if(!isObjective())inspector.append(image(r,isItem()?'illustration':'icon'));inspector.append(text('h3',labelFor(kind,r)));
   if(isItem()){const visuals=document.createElement('div');visuals.className='sp-item-icon';visuals.append(image(r,'icon'),text('span','Icône'));inspector.append(visuals);}
   const dl=document.createElement('dl');
-  const fields=isItem()?[['Type',fieldDisplay(r.kind,{choices:true},'kind')],['Prix',r.price],['Résolution',fieldDisplay(r.resolution_code,{relation:'resolutions'},'resolution_code')],['Icône',r.icon_file],['Illustration',r.illustration_file],['Code',r.code]]:[['Slogan',fieldDisplay(r.slogan_key,null,'slogan_key')],['Description',fieldDisplay(r.description_key,null,'description_key')],['Origine',fieldDisplay(r.origin_destination_id,{kind:'destination'},'origin_destination_id')],['Rayonnement',fieldDisplay(r.reach,{choices:true},'reach')],['Complétude',incomplete('sponsors',r)?'Informations manquantes':'Informations renseignées'],['Code',r.code]];
+  const fields=isObjective()?[['Sponsor',fieldDisplay(r.sponsor_code,{relation:'sponsors'},'sponsor_code')],['Cible',fieldDisplay(r.target,{choices:true},'target')],['Indicateur',fieldDisplay(r.metric,null,'metric')],['Période',fieldDisplay(r.period,{choices:true},'period')],['Nombre de matchs',r.period_matches],['Politique de récompense',fieldDisplay(r.reward_policy,{choices:true},'reward_policy')],['Code',r.code]]:isItem()?[['Type',fieldDisplay(r.kind,{choices:true},'kind')],['Prix',r.price],['Résolution',fieldDisplay(r.resolution_code,{relation:'resolutions'},'resolution_code')],['Icône',r.icon_file],['Illustration',r.illustration_file],['Code',r.code]]:[['Slogan',fieldDisplay(r.slogan_key,null,'slogan_key')],['Description',fieldDisplay(r.description_key,null,'description_key')],['Origine',fieldDisplay(r.origin_destination_id,{kind:'destination'},'origin_destination_id')],['Rayonnement',fieldDisplay(r.reach,{choices:true},'reach')],['Complétude',incomplete('sponsors',r)?'Informations manquantes':'Informations renseignées'],['Code',r.code]];
   for(const [label,value] of fields){
    dl.append(text('dt',label),text('dd',value===null||value===undefined||value===''?'Non renseigné':String(value)));
   }
   inspector.append(dl,button('Modifier',()=>edit(r)),button('Dupliquer',()=>edit({...r,sourceCode:r.code,code:''},true)));
   if(isItem())inspector.append(button('Tester l’objet',async()=>{await edit(r);document.getElementById('itemPreview')?.scrollIntoView({block:'start'});}));
+  if(isObjective()){
+   inspector.append(button('Tester l’objectif',async()=>{await edit(r);document.getElementById('objectiveEditor')?.scrollIntoView({block:'start'});}));
+   const tiers=text('div','Chargement des paliers…');tiers.className='sp-objective-tiers';inspector.append(text('h3','Paliers et récompenses'),tiers);
+   api('/api/mechanics/objectives/'+encodeURIComponent(r.code)).then(data=>{if(ticket!==generation||!active)return;tiers.replaceChildren();if(!data.rewards.length)tiers.append(text('p','Aucun palier renseigné.'));for(const reward of data.rewards){const line=document.createElement('div');line.className='sp-tier';line.append(text('strong','Seuil '+reward.threshold),text('span',reward.effect_code));tiers.append(line);}}).catch(e=>{if(ticket===generation)tiers.textContent='Paliers indisponibles : '+e.message;});
+  }
   const relations=text('div','Chargement des relations…');relations.className='sp-relations';inspector.append(text('h3','Relations directes'),relations);
   try{
    const groups=await api('/api/references/'+kind+'/'+encodeURIComponent(r.code)+'/dependencies');
