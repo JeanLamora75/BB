@@ -19,7 +19,9 @@ export function validateResolution(input){
   }else if(resolution.method==='weighted'){
    if(face!==null||typeof weight!=='number'||!Number.isFinite(weight)||weight<=0||weight>1e9)throw bad('Poids strictement positif (maximum 1 milliard), sans face');
   }else if(face!==null||weight!==null)throw bad('Résultat fixe sans face ni poids');
-  return {code:row.code,face,weight,sort_order:i};
+  const effects=row.effects;
+  if(effects!==undefined&&(!Array.isArray(effects)||effects.length>100||effects.some(x=>!validCode(x))||new Set(effects).size!==effects.length))throw bad('Effets invalides ou dupliqués pour '+row.code);
+  return {code:row.code,face,weight,sort_order:i,...(effects===undefined?{}:{effects:[...effects]})};
  });
  return {resolution,outcomes};
 }
@@ -38,7 +40,10 @@ export async function getResolution(db,code){
  const r=await db.query('SELECT code,method,dice_sides FROM public.resolutions WHERE code=$1',[code]);
  if(!r.rows.length)throw Object.assign(Error('Résolution introuvable'),{status:404});
  const o=await db.query('SELECT code,face,weight,sort_order FROM public.outcomes WHERE resolution_code=$1 ORDER BY sort_order',[code]);
- return {resolution:r.rows[0],outcomes:o.rows.map(x=>({...x,weight:x.weight===null?null:Number(x.weight)}))};
+ const associations=await db.query('SELECT oe.outcome_code,oe.effect_code FROM public.outcome_effects oe JOIN public.outcomes o ON o.code=oe.outcome_code WHERE o.resolution_code=$1 ORDER BY oe.outcome_code,oe.sort_order',[code]);
+ const byOutcome=new Map();
+ for(const x of associations.rows){if(!byOutcome.has(x.outcome_code))byOutcome.set(x.outcome_code,[]);byOutcome.get(x.outcome_code).push(x.effect_code);}
+ return {resolution:r.rows[0],outcomes:o.rows.map(x=>({...x,weight:x.weight===null?null:Number(x.weight),effects:byOutcome.get(x.code)??[]}))};
 }
 export async function storeResolution(db,input,existingCode=null,confirmed=false){
  const {resolution,outcomes}=validateResolution(input);
@@ -66,6 +71,17 @@ export async function storeResolution(db,input,existingCode=null,confirmed=false
   }else{
    await saveRecord(client,'resolutions',resolution);
    for(const row of outcomes)await client.query('INSERT INTO public.outcomes(code,resolution_code,face,weight,sort_order) VALUES($1,$2,$3,$4,$5)',[row.code,resolution.code,row.face,row.weight,row.sort_order]);
+  }
+  // Undefined means preserve existing associations for compatibility with earlier clients.
+  // An explicit empty array removes the links, never the reusable effect definitions.
+  for(const row of outcomes){
+   if(row.effects===undefined)continue;
+   if(row.effects.length){
+    const found=await client.query('SELECT code FROM public.effects WHERE code=ANY($1::text[])',[row.effects]);
+    if(found.rows.length!==row.effects.length)throw bad('Effet inconnu pour '+row.code);
+   }
+   await client.query('DELETE FROM public.outcome_effects WHERE outcome_code=$1',[row.code]);
+   for(const [i,effect] of row.effects.entries())await client.query('INSERT INTO public.outcome_effects(outcome_code,effect_code,sort_order) VALUES($1,$2,$3)',[row.code,effect,i]);
   }
   return getResolution(client,resolution.code);
  });
