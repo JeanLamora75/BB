@@ -96,3 +96,10 @@ aside nav .ds-nav-heading{display:block;color:#BFCBDC;font-size:11px;letter-spac
 .sp-item-icon{display:flex;align-items:center;gap:10px;color:var(--ds-muted);font-size:12px}
 .sp-logo[data-image-source="icon-fallback"]{position:relative}
 .sp-logo[data-image-source="icon-fallback"]::after{content:"Icône de remplacement";position:absolute;bottom:0;left:0;right:0;background:var(--ds-soft);color:var(--ds-muted);font-size:10px;padding:2px;text-align:center}
+
+.sp-objective-tiers{display:grid;gap:8px}
+.sp-tier{display:grid;gap:4px;padding:10px;border:1px solid var(--ds-border);border-radius:6px;background:var(--ds-soft);overflow-wrap:anywhere}
+#objectiveEditor .reward-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;border:1px solid var(--ds-border);border-radius:6px;background:var(--ds-surface)}
+#objectiveEditor .sp-tier-number{flex-basis:100%;font-size:12px;color:var(--ds-muted)}
+#objectiveEditor .reward-row input{width:90px;min-width:0}
+#objectiveEditor .reward-row select{flex:1;min-width:140px}
