@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import {createDatabase} from '../../src/data-studio/database.mjs';
+const db=await createDatabase('test');
+try{
+ assert.deepEqual(await db.check(),{role:'bb_test',database:'bb_test'});
+ await db.transaction(async c=>{
+  await c.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
+  const one=async(sql,args)=>{const {rows}=await c.query(sql,args);assert.equal(rows.length,1,'Enregistrement absent ou ambigu');return rows[0];};
+  const u='uiq_fa6b89e388b7',l='lab_1db9dd403a224ff89ce10907488f26c6';
+  const e=await one('SELECT trigger_code,condition_code,resolution_code,probability::float8 AS probability,cooldown_days,name_key FROM public.events WHERE code=$1',[u+'_event']);
+  assert.deepEqual(e,{trigger_code:l+'_daily',condition_code:l+'_eligible',resolution_code:l+'_brawl',probability:.05,cooldown_days:7,name_key:'events.'+u+'_event.name'});
+  for(const [suffix,kind,price] of [['potion','consumable',100],['talisman','equipment',0]]){
+   const item=await one('SELECT kind,price,resolution_code,name_key FROM public.items WHERE code=$1',[u+'_'+suffix]);
+   assert.deepEqual(item,{kind,price,resolution_code:l+'_'+suffix,name_key:'items.'+u+'_'+suffix+'.name'});
+  }
+  console.log('[R05] evenement et deux objets : OK');
+  const candidates=(await c.query("SELECT o.code,o.name_key,o.sponsor_code,s.name_key AS sponsor_key,o.metric,o.scope,o.reward_policy,o.created_at FROM public.objectives o JOIN public.sponsors s ON s.code=o.sponsor_code WHERE o.code LIKE 'obj_%' AND o.created_at IS NOT NULL AND o.metric='opponent_deaths' AND o.scope='match' AND o.reward_policy='best_tier'")).rows;
+  const matches=[];
+  for(const o of candidates){
+   if(o.name_key!=='objectives.'+o.code+'.name'||o.sponsor_key!=='sponsors.'+o.sponsor_code+'.name')continue;
+   const {rows}=await c.query('SELECT r.threshold,e.code,e.type,e.target,e.value FROM public.objective_rewards r JOIN public.effects e ON e.code=r.effect_code WHERE r.objective_code=$1 ORDER BY r.threshold,r.sort_order',[o.code]);
+   if(JSON.stringify(rows)===JSON.stringify([{threshold:1,code:l+'_reward_1',type:'treasury_delta',target:'team',value:500},{threshold:2,code:'lab_1776f6edf16846ce863d3dc06caca5c5_reward_2',type:'treasury_delta',target:'team',value:1500}]))matches.push(o);
+  }
+  assert.equal(matches.length,1,'Objectif de qualification absent ou ambigu');
+  console.log('[R05] sponsor et objectif : OK '+matches[0].sponsor_code+' / '+matches[0].code);
+  console.log('[R05] paliers 500 et 1500 : OK');
+ });console.log('[R05] persistance : OK (lecture seule)');
+}catch(e){console.error('[R05] ECHEC : '+e.message);process.exitCode=1;}finally{await db.close();}
