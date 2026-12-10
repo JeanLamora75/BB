@@ -8,14 +8,14 @@ import {attachEventEditor} from '/editors/events.mjs';
 import {attachResolutionEditor} from '/editors/resolutions.mjs';
 import {attachEffectEditor} from '/editors/effects.mjs';
 const el=id=>document.getElementById(id);
-let config,token,current,records=[],editing=null,epoch=0,sortKey='created_at',ascending=false,busy=false,shared=false;
+let config,domain,token,current,records=[],editing=null,epoch=0,sortKey='created_at',ascending=false,busy=false,shared=false;
 const filters=new Map();
 let visibleRows=[],csvPlan=null,resolutionPayload=null,objectivePayload=null;
 function status(s,error=false){el('status').textContent=s;el('status').classList.toggle('error',error);const m=el('editorStatus');m.textContent=error?s:'';m.hidden=!error||!el('editor').open;const l=el('localization').querySelector('[data-editor-status]');l.textContent=error?s:'';l.hidden=!error||!el('localization').querySelector('[data-editor]').open;}
 async function api(path,method='GET',data,confirmed=false,format='json'){const options={method,headers:{'x-bb-token':token??''}};if(confirmed)options.headers['x-bb-confirm-shared']='yes';if(data!==undefined){options.headers['Content-Type']='application/json';options.body=JSON.stringify(data);}const r=await fetch(path,options);if(r.ok&&format==='blob')return r.blob();const v=await r.json();if(!r.ok)throw Error(v.error??'Erreur');return v;}
 const contentLanguage=createContentLanguage({api,select:el('contentLanguage'),status});
 let openLocalization;
-const relationCache=new Map();let technical=false,qualification=false;const labelFor=(t,r)=>businessLabel(t,r,contentLanguage,{technical});
+const relationCache=new Map();let technical=false,qualification=false;const labelFor=(t,r)=>(r.archived?'[À corriger · archivé] ':'')+businessLabel(t,r,contentLanguage,{technical});
 async function relationRows(t){const rows=await api(endpoint(t)+'?metadata=creation');relationCache.set(t,rows);return rows;}
 function relationName(t,code){const r=relationCache.get(t)?.find(x=>x.code===code);return r?labelFor(t,r):code?'Référence non chargée':'';}
 function allowedRow(r){return qualification||!qualificationGroup(r.code);}
@@ -30,8 +30,8 @@ function button(label,fn){const b=document.createElement('button');b.type='butto
 function cell(row,tag,value){const c=document.createElement(tag);c.textContent=value??'';row.append(c);return c;}
 function display(v){return v===null?'':typeof v==='object'?JSON.stringify(v):String(v??'');}
 const choiceLabels={daily:'Quotidien',consume:'Consommation',equip:'Équipement',match_validated:'Match validé',eq:'Égal',ne:'Différent',lt:'Inférieur',lte:'Inférieur ou égal',gt:'Supérieur',gte:'Supérieur ou égal',consumable:'Consommable',equipment:'Équipement',health_delta:'Variation de santé',health_restore:'Restauration de santé',strength_delta:'Variation de force',reputation_delta:'Variation de réputation',treasury_delta:'Variation de trésorerie',character:'Personnage',team:'Équipe',dice:'Dé',weighted:'Pondéré',fixed:'Fixe',match:'Match',best_tier:'Meilleur palier',all_tiers:'Cumul des paliers'};
-const choiceLabel=v=>choiceLabels[v]??businessValue(v);
-function fieldDisplay(v,f,k){if(k==='created_at')return v?new Intl.DateTimeFormat('fr-FR',{dateStyle:'short',timeStyle:'short'}).format(new Date(v)):'Inconnue';if(f?.relation)return relationName(f.relation,v);if(k==='name_key'&&v)return translatedName(v);if(k==='metric')return businessValue(v);return f?.choices?choiceLabel(v)??'':display(v);}
+const choiceLabel=v=>({coach:'Entraîneur',stat_delta:'Variation de statistique',injury_add:'Attribuer une blessure',injury_remove:'Traiter une blessure',skill_add:'Attribuer une compétence',skill_remove:'Retirer une compétence',item_add:'Attribuer un objet',item_remove:'Retirer un objet',instant:'Immédiate',permanent:'Permanente',matches:'Plusieurs matchs',days:'Jours',condition:'Sous condition',career:'Carrière',contains:'Contient',not_contains:'Ne contient pas'}[v]??domain?.metrics[v]?.fr??Object.values(domain?.stats??{}).find(s=>s[v])?.[v]?.[0]??choiceLabels[v]??businessValue(v));
+function fieldDisplay(v,f,k){if(k==='created_at')return v?new Intl.DateTimeFormat('fr-FR',{dateStyle:'short',timeStyle:'short'}).format(new Date(v)):'Inconnue';if(f?.relation)return relationName(f.relation,v);if(k==='name_key'&&v)return translatedName(v);if(k==='metric')return choiceLabel(v);return f?.choices?choiceLabel(v)??'':display(v);}
 function makeFilters(){
  el('filters').replaceChildren();filters.clear();
  for(const [k,f] of Object.entries(config[current].fields)){
@@ -95,15 +95,44 @@ async function edit(r={},duplicate=false){
   input.name=key;input.required=!f.optional;input.value=key==='code'?generated:key==='name_key'?(originalKey??t+'.'+generated+'.name'):r[key]??'';if(key==='code'){input.pattern='[a-z][a-z0-9_]{0,79}';input.title='Minuscules, chiffres et underscores ; commence par une lettre';if(editing)input.readOnly=true;}
   label.append(relationPicker??input);if(key==='name_key'){const hint=document.createElement('span');hint.className='hint';hint.dataset.translationHint='yes';const update=()=>{hint.textContent=translatedName(input.value);};input.addEventListener('input',update);update();label.append(hint,button('Ouvrir les traductions',async()=>{if(!input.value.trim())throw Error('Saisir une clé de traduction');if(!confirm('Ouvrir la localisation ? Les modifications non enregistrées de cette fiche seront abandonnées.'))return;await showLocalization(input.value.trim());}));}if(f.relation){const hint=document.createElement('span');hint.className='hint';hint.textContent='Référence : '+config[f.relation].label;label.append(hint);}(key==='code'||key==='name_key'?techDetails:el('fields')).append(label);
  }
+ if(['conditions','effects','objectives'].includes(t)){
+  const get=k=>el('fields').querySelector('[name="'+k+'"]');const target=get('target'),metric=get('metric'),type=get('type'),modality=get('modality'),period=get('period');
+  const options=(input,values,optional=false)=>{const prev=input.value;input.replaceChildren(new Option(optional?'— Aucun —':'— Choisir —',''));for(const [v,l] of values)input.add(new Option(l,v));input.value=values.some(x=>x[0]===prev)?prev:'';};
+  const oldRef=get('reference_code');let refSelect;
+  if(oldRef){refSelect=document.createElement('select');refSelect.name='reference_code';oldRef.replaceWith(refSelect);refSelect.add(new Option('— Aucun —',''));}
+  const items=t==='effects'||t==='conditions'?await relationRows('items'):[];if(n!==epoch||t!==current)return;
+  function refresh(initial=false){
+   if(t==='conditions'){
+    options(metric,Object.entries(domain.stats[target.value]??{}).map(([k,f])=>[k,f[0]]));
+    const kind=domain.stats[target.value]?.[metric.value]?.[2],op=get('operator');options(op,(['integer','gauge','counter'].includes(kind)?['eq','ne','lt','lte','gt','gte']:['skill','injury','item'].includes(kind)?['contains','not_contains']:['eq','ne']).map(v=>[v,choiceLabel(v)]));
+    const val=get('value'),scalar=val.parentElement.querySelector('select');const numeric=['integer','gauge','counter'].includes(kind);const expected=numeric?'number':kind==='boolean'?'boolean':'string';if(scalar.value!==expected){scalar.value=expected;scalar.dispatchEvent(new Event('change'));}
+    let choices=null;if(kind==='skill')choices=Object.entries(domain.skills).map(([k,v])=>[k,v[0]]);if(kind==='injury')choices=Object.entries(domain.injuries).map(([k,v])=>[k,v.fr]);if(kind==='status')choices=Object.entries(domain.statuses);if(kind==='item')choices=items.map(x=>[x.code,labelFor('items',x)]);if(kind==='boolean')choices=[['true','Oui'],['false','Non']];
+    let picker=val.parentElement.querySelector('[data-domain-value]');if(!picker){picker=document.createElement('select');picker.dataset.domainValue='yes';val.after(picker);picker.onchange=()=>val.value=picker.value;}
+    picker.hidden=!choices;val.hidden=!!choices;scalar.hidden=true;val.required=!choices;picker.required=!!choices;if(choices){options(picker,choices);picker.value=val.value;if(!picker.value)val.value='';}
+   }else if(t==='effects'){
+    const numeric=type.value==='stat_delta',item=type.value.startsWith('item_'),skill=type.value.startsWith('skill_'),injury=type.value.startsWith('injury_');
+    options(target,(numeric?Object.keys(domain.modifiable):item?['team']:skill||injury?['character']:Object.keys(domain.modifiable)).map(v=>[v,choiceLabel(v)]));if(!target.value&&(item||skill||injury))target.value=item?'team':'character';
+    options(metric,(numeric?domain.modifiable[target.value]??[]:[]).map(v=>[v,choiceLabel(v)]),!numeric);metric.required=numeric;metric.disabled=!numeric;
+    const refs=item?items.map(x=>[x.code,labelFor('items',x)]):skill?Object.entries(domain.skills).map(([k,v])=>[k,v[0]]):injury?Object.entries(domain.injuries).map(([k,v])=>[k,v.fr+' [futur]']):[];options(refSelect,refs,numeric);if(initial&&r.reference_code)refSelect.value=r.reference_code;refSelect.disabled=numeric;refSelect.required=!numeric&&!!type.value;
+    const val=get('value');val.disabled=!(numeric||item);val.required=numeric||item;if(val.disabled)val.value='';
+    const allowed=item||injury||numeric&&metric.value==='treasury'?['instant']:skill?['permanent','matches','days','equipment','condition']:['instant','permanent','matches','days','equipment','condition'];options(modality,allowed.map(v=>[v,choiceLabel(v)]));if(allowed.length===1)modality.value=allowed[0];
+    const dur=get('duration'),cond=get('duration_condition_code');dur.disabled=!['matches','days'].includes(modality.value);dur.required=!dur.disabled;if(dur.disabled)dur.value='';cond.disabled=modality.value!=='condition';cond.required=!cond.disabled;if(cond.disabled)cond.value='';
+   }else{
+    options(metric,Object.entries(domain.metrics).filter(([,m])=>m.targets.includes(target.value)).map(([k,m])=>[k,m.fr+(m.availability==='future'?' [futur · simulation]':m.availability==='conditional'?' [conditionnel]':'')]));const count=get('period_matches');count.disabled=period.value!=='matches';count.required=!count.disabled;if(count.disabled)count.value='';
+   }
+  }
+  if(!target.value)target.value=t==='objectives'?'team':'character';if(period&&!period.value)period.value='match';
+  for(const node of [target,metric,type,modality,period].filter(Boolean))node.addEventListener('change',()=>refresh());refresh(true);
+ }
  const codeInput=el('fields').querySelector('[name=code]'),keyInput=el('fields').querySelector('[name=name_key]');if(!editing&&keyInput)codeInput.addEventListener('input',()=>{keyInput.value=t+'.'+codeInput.value+'.name';});
  const translationButton=keyInput&&[...keyInput.parentElement.querySelectorAll('button')][0];if(translationButton)nameLabel.append(translationButton);
  nameInput.id='businessName';nameInput.required=!editing&&!technical;
  if(t==='resolutions'){resolutionPayload=await attachResolutionEditor({labelFor,allowedRow,fields:el('fields'),panel:el('resolutionEditor'),api,record:r,duplicate,active:()=>n===epoch&&t===current,status});if(n!==epoch||t!==current)return;}
  if(t==='objectives'){objectivePayload=await attachObjectiveEditor({labelFor,allowedRow,fields:el('fields'),panel:el('objectiveEditor'),api,record:r,active:()=>n===epoch&&t===current,status});if(n!==epoch||t!==current)return;}
  showEditor();
- if(t==='events')await attachEventEditor({fields:el('fields'),panel:el('eventEditor'),api,active:()=>n===epoch&&t===current,status});
- if(t==='items'){await attachItemPreview({fields:el('fields'),panel:el('itemPreview'),api,record:r,active:()=>n===epoch&&t===current,status});if(n!==epoch||t!==current)return;}
- if(t==='effects')attachEffectEditor({form:el('form'),fields:el('fields'),panel:el('effectPreview'),api,status});
+ // DS-FIX03: historical event simulation suspended.
+ // DS-FIX03: historical item simulation suspended.
+ // DS-FIX03: historical effect simulation suspended.
 }
 el('search').oninput=()=>render();el('new').onclick=()=>edit().catch(e=>status(e.message,true));el('cancel').onclick=cancelEditor;
 el('form').onsubmit=async e=>{
@@ -112,7 +141,7 @@ el('form').onsubmit=async e=>{
  busy=true;const submit=el('form').querySelector('[type=submit]');submit.disabled=true;
  try{
   const data={};for(const input of el('fields').querySelectorAll('input[name],select[name]')){
-   const f=config[t].fields[input.name];let v=input.value;
+   const f=config[t].fields[input.name];let v=input.disabled&&f?.optional?'':input.value;
    if(f?.optional&&v==='')v=null;
    else if(f?.kind==='scalar'){if(input.dataset.scalar==='number')v=Number(v);else if(input.dataset.scalar==='boolean'){if(!['true','false'].includes(v))throw Error('Valeur booléenne : saisir true ou false.');v=v==='true';}}
    else if(['integer','percent'].includes(f?.kind))v=Number(v);
@@ -126,7 +155,7 @@ el('form').onsubmit=async e=>{
  finally{busy=false;submit.disabled=false;}
 };
 el('technicalMode').onchange=()=>{technical=el('technicalMode').checked;render();makeFilters();};el('qualificationMode').onchange=()=>{qualification=el('qualificationMode').checked;makeFilters();render();};
-try{({config,token}=await api('/api/config'));qualification=location.port!=='55434'&&document.querySelector('header span').textContent.includes('QUALIFICATION');el('qualificationMode').checked=qualification;for(const [t,d] of Object.entries(config)){const b=button(d.label,()=>choose(t));b.dataset.table=t;el('nav').append(b);}el('mechanicsEffects').onclick=()=>choose('effects').catch(e=>status(e.message,true));el('mechanicsResolutions').onclick=()=>choose('resolutions').catch(e=>status(e.message,true));el('mechanicsEvents').onclick=()=>choose('events').catch(e=>status(e.message,true));el('mechanicsObjectives').onclick=()=>choose('objectives').catch(e=>status(e.message,true));attachLaboratory({panel:el('laboratory'),api,status,contentLanguage});el('labOpen').onclick=()=>{if(busy)return;epoch++;el('localization').hidden=true;el('referenceArea').hidden=true;el('laboratory').hidden=false;el('title').textContent='Laboratoire commun';status('');for(const b of el('nav').children)b.setAttribute('aria-current','false');};openLocalization=attachLocalization({panel:el('localization'),api,status,onChanged:()=>contentLanguage.refresh()});el('locOpen').onclick=()=>showLocalization().catch(e=>status(e.message,true));await contentLanguage.refresh().catch(e=>status(e.message,true));await choose('sponsors');}catch(e){status(e.message,true);}
+try{({config,domain,token}=await api('/api/config'));qualification=location.port!=='55434'&&document.querySelector('header span').textContent.includes('QUALIFICATION');el('qualificationMode').checked=qualification;for(const [t,d] of Object.entries(config)){const b=button(d.label,()=>choose(t));b.dataset.table=t;el('nav').append(b);}el('mechanicsEffects').onclick=()=>choose('effects').catch(e=>status(e.message,true));el('mechanicsResolutions').onclick=()=>choose('resolutions').catch(e=>status(e.message,true));el('mechanicsEvents').onclick=()=>choose('events').catch(e=>status(e.message,true));el('mechanicsObjectives').onclick=()=>choose('objectives').catch(e=>status(e.message,true));el('labOpen').disabled=true;el('labOpen').textContent='Laboratoire — adaptation DS-FIX03';el('labOpen').onclick=()=>{if(busy)return;epoch++;el('localization').hidden=true;el('referenceArea').hidden=true;el('laboratory').hidden=false;el('title').textContent='Laboratoire commun';status('');for(const b of el('nav').children)b.setAttribute('aria-current','false');};openLocalization=attachLocalization({panel:el('localization'),api,status,onChanged:()=>contentLanguage.refresh()});el('locOpen').onclick=()=>showLocalization().catch(e=>status(e.message,true));await contentLanguage.refresh().catch(e=>status(e.message,true));await choose('sponsors');}catch(e){status(e.message,true);}
 
 async function showLocalization(key=''){if(busy)return;epoch++;closeEditor();el('referenceArea').hidden=true;el('laboratory').hidden=true;el('localization').hidden=false;el('title').textContent='Localisation';status('');for(const b of el('nav').children)b.setAttribute('aria-current','false');await openLocalization(key,contentLanguage.language);}
 contentLanguage.subscribe(()=>{render();const input=el('fields').querySelector('[name=name_key]');const hint=el('fields').querySelector('[data-translation-hint]');if(input&&hint)hint.textContent=translatedName(input.value);for(const opt of el('fields').querySelectorAll('option[data-name-key]'))opt.textContent=translatedName(opt.dataset.nameKey)+' · '+opt.value;});

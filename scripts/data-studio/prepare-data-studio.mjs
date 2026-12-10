@@ -1,3 +1,4 @@
+import {migrateDomainV2} from './migrate-domain-v2.mjs';
 import {migrateCreationDates} from './migrate-creation-dates.mjs';
 import {migrateLabReceipts} from './migrate-lab-receipts.mjs';
 import {spawn} from 'node:child_process';
@@ -75,6 +76,8 @@ export async function prepareDataStudio(session,progress=()=>{},cancelled=()=>fa
   if(!receiptReady){progress('Migration des recus de consommation bb_test');await migrateLabReceipts(session.id);}
   if(cancelled())return;
   progress('Verification des dates de creation');await migrateCreationDates(session.id);
+  if(cancelled())return;
+  progress('Migration du vocabulaire métier BB');await migrateDomainV2(session.id);
   console.log('[BB-DATA] bb : 11 tables attendues accessibles');
   console.log('[BB-DATA] bb_test : 22 tables attendues accessibles');
 }

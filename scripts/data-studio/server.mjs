@@ -13,7 +13,7 @@ import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {randomBytes,timingSafeEqual} from 'node:crypto';
 import {createDatabase} from '../../src/data-studio/database.mjs';
-import {config,listRecords,saveRecord,deleteRecord,dependencies,updateWithDependencies} from '../../src/data-studio/services/references.mjs';
+import {config,domain,listRecords,saveRecord,deleteRecord,dependencies,updateWithDependencies} from '../../src/data-studio/services/references.mjs';
 const assets={'/components/business-labels.mjs':['components/business-labels.mjs','text/javascript; charset=utf-8'],'/components/content-language.mjs':['components/content-language.mjs','text/javascript; charset=utf-8'],'/editors/localization.mjs':['editors/localization.mjs','text/javascript; charset=utf-8'],'/editors/laboratory.mjs':['editors/laboratory.mjs','text/javascript; charset=utf-8'],'/editors/items.mjs':['editors/items.mjs','text/javascript; charset=utf-8'],'/editors/objectives.mjs':['editors/objectives.mjs','text/javascript; charset=utf-8'],'/editors/events.mjs':['editors/events.mjs','text/javascript; charset=utf-8'],'/editors/simulation.mjs':['editors/simulation.mjs','text/javascript; charset=utf-8'],'/editors/resolutions.mjs':['editors/resolutions.mjs','text/javascript; charset=utf-8'],'/editors/effects.mjs':['editors/effects.mjs','text/javascript; charset=utf-8'],'/':['index.html','text/html; charset=utf-8'],'/app.mjs':['app.mjs','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8']};
 function send(res,status,value){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(value));}
 async function body(req,limit=65536){
@@ -41,7 +41,7 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
     else res.end(content);
     return;
    }
-   if(req.method==='GET'&&path==='/api/config')return send(res,200,{config,token});
+   if(req.method==='GET'&&path==='/api/config')return send(res,200,{config,domain,token});
    if(['/api/localization/catalog','/api/localization/business','/api/localization/resolve'].includes(path)){
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
     if(req.method==='GET'&&path.endsWith('/catalog'))return send(res,200,await listTranslations(localizationOptions));
@@ -69,6 +69,7 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
     if(path==='/api/localization/preview'&&req.method==='POST')return send(res,200,await previewTranslation(await body(req,1100000),localizationOptions));
     return send(res,405,{error:'Opération interdite'});
    }
+   if(req.method==='POST'&&(path==='/api/laboratory'||path.startsWith('/api/mechanics/simulation/')||(/^\/api\/mechanics\/(effects|events|objectives|items)\/preview$/.test(path))))return send(res,409,{error:'Simulation historique suspendue : adaptation DS-FIX03. Les définitions restent administrables.'});
    if(path==='/api/mechanics/effects/preview'&&req.method==='POST'){
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
     const data=await body(req);return send(res,200,previewEffect(data?.effect,data?.state));
