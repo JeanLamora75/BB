@@ -45,12 +45,12 @@ async function protect(path,mode='create') {
   try { await exec(join(process.env.SystemRoot??'C:\\Windows','System32','WindowsPowerShell','v1.0','powershell.exe'),['-NoProfile','-NonInteractive','-Command',aclScript],{env:{...process.env,BB_PRIVATE_DIR:path,BB_ACL_MODE:mode},windowsHide:true,timeout:30000}); }
   catch { throw Error(mode==='verify'?'BB-PG-012 : permissions du cluster existant non conformes ou non verifiables':'BB-PG-012 : protection du nouveau repertoire impossible'); }
 }
-export async function prepareCluster() {
+export async function prepareCluster({verifyOnly=false}={}) {
   if(process.platform!==distribution.platform||process.arch!==distribution.arch) throw Error('unsupported platform');
   const paths=runtimePaths(), exe=join(paths.bin,'initdb.exe');
   for(const p of [paths.root,paths.binaries,paths.bin]) {const s=await lstat(p); if(!s.isDirectory()||s.isSymbolicLink())throw Error('unsafe binary path');}
   const s=await lstat(exe); if(!s.isFile()||s.isSymbolicLink()||s.nlink!==1)throw Error('unsafe initdb executable');
-  return prepareClusterCore(paths.root,distribution,{protect,initialize:async({data,pwfile})=>{
+  return prepareClusterCore(paths.root,distribution,{protect,verifyOnly,initialize:async({data,pwfile})=>{
     await exec(exe,['-D',data,'-U','bb_owner','-A','scram-sha-256','-E','UTF8','--pwfile',pwfile],{windowsHide:true,timeout:120000,maxBuffer:1024*1024});
   }});
 }

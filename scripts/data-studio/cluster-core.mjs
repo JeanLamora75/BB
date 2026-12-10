@@ -31,7 +31,7 @@ async function verifyCluster(p,m,spec) {
   if ((await readFile(marker,'utf8')).trim()!==m.id || (await readFile(version,'utf8')).trim()!==String(spec.major)) throw Error('cluster identity or version mismatch');
 }
 // All mutating callers must hold the shared preparation lock.
-export async function prepareClusterCore(root,spec,{initialize,protect}) {
+export async function prepareClusterCore(root,spec,{initialize,protect,verifyOnly=false}) {
   if(typeof initialize!=='function'||typeof protect!=='function') throw Error('missing adapter');
   root=resolve(root); await directory(root,true);
   const lock=join(root,'preparation.lock'), handle=await open(lock,'wx',0o600);
@@ -45,6 +45,7 @@ export async function prepareClusterCore(root,spec,{initialize,protect}) {
       const m=await json(manifest); validateManifest(m,spec); validateSecrets(await json(secretFile)); await verifyCluster(pgdata,m,spec);
       return {id:m.id,created:false};
     }
+    if(verifyOnly) throw Error('existing cluster required');
     await directory(config,true); await protect(config,'create');
     const m={format:1,state:'ready',id:randomUUID(),major:spec.major,host:spec.host,port:spec.port};
     const secrets=Object.fromEntries(roles.map(r=>[r,randomBytes(32).toString('hex')]));

@@ -19,3 +19,5 @@ test('refuses missing credentials without recreating them',async t=>{const f=awa
 
 test('existing cluster uses read-only ACL verification',async t=>{const f=await fixture(t);const calls=[];f.adapters.protect=async(p,mode)=>calls.push([p,mode]);await f.run();assert.deepEqual(calls.map(x=>x[1]),['create','create']);calls.length=0;await f.run();assert.deepEqual(calls,[[join(f.root,'config'),'verify']]);assert.equal(f.count(),1);});
 test('failed existing ACL verification never reinitializes or changes secrets',async t=>{const f=await fixture(t);await f.run();const p=join(f.root,'config','credentials.json'),before=await readFile(p);f.adapters.protect=async(_,mode)=>{assert.equal(mode,'verify');throw Error('ACL unavailable');};await assert.rejects(f.run(),/ACL unavailable/);assert.equal(f.count(),1);assert.deepEqual(await readFile(p),before);});
+
+test('verify-only never initializes an absent cluster',async t=>{const f=await fixture(t);await assert.rejects(prepareClusterCore(f.root,spec,{...f.adapters,verifyOnly:true}),/existing cluster required/);assert.equal(f.count(),0);assert.deepEqual(await readdir(f.root),[]);});
