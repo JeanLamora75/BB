@@ -1,0 +1,49 @@
+/* Slate Studio — UX-DEV01: présentation uniquement, sans changement des contrats. */
+:root{color-scheme:light;--ds-bg:#F4F6F9;--ds-surface:#FFFFFF;--ds-soft:#EDF1F5;--ds-nav:#253247;--ds-border:#D5DDE6;--ds-text:#202C3C;--ds-muted:#596779;--ds-accent:#2862A4;--ds-selected:#DCE9F8;--ds-focus:#2862A4;--ds-success:#237A50;--ds-danger:#B43239}
+:root[data-studio-theme=dark]{color-scheme:dark;--ds-bg:#191D23;--ds-surface:#242A32;--ds-soft:#2D3540;--ds-nav:#14191F;--ds-border:#46515E;--ds-text:#EDF1F5;--ds-muted:#ABB7C6;--ds-accent:#D0AC70;--ds-selected:#414C5C;--ds-focus:#E2BF83;--ds-success:#67C59A;--ds-danger:#F1888B}
+body{grid-template-columns:224px minmax(0,1fr);grid-template-rows:48px minmax(0,1fr) 28px;background:var(--ds-bg);color:var(--ds-text);font-size:14px}
+header{grid-column:1/-1;min-height:48px;padding:0 16px;flex-wrap:nowrap;gap:12px;background:var(--ds-nav);border-bottom:1px solid var(--ds-border)}
+header strong{letter-spacing:.08em;font-size:13px;white-space:nowrap}header span{color:#c8d2dc}header label{margin-left:auto;color:#e3eaf2}header select{min-width:100px!important}
+.ds-header-actions{display:flex;align-items:center;gap:8px}.ds-header-actions button{background:transparent;color:#fff;border:1px solid #718094;min-height:32px;padding:5px 10px}
+aside{background:var(--ds-nav);color:#eaf0f6;border-right:1px solid var(--ds-border);padding:16px 10px;overflow:auto;min-width:0}
+aside h2{color:#bdc9d8;font-size:11px;letter-spacing:.11em;margin:18px 10px 6px}
+aside nav{display:grid;gap:2px}
+aside nav button,aside button.secondary{background:transparent;color:#eaf0f6;border:0;text-align:left;width:100%;margin:0;border-radius:6px;min-height:36px;font-weight:450;padding:8px 12px}
+aside nav button:hover,aside button.secondary:hover{background:#ffffff17}
+aside nav button[aria-current=true]{background:#ffffff23;color:#fff;box-shadow:inset 3px 0 0 #9bc0ee;font-weight:650}
+.ds-nav-group{display:grid;gap:2px;margin-bottom:12px}.ds-nav-group h2{margin:8px 10px 4px}
+main{padding:0;display:flex;flex-direction:column;min-width:0;background:var(--ds-bg)}
+.ds-context{display:flex;align-items:center;gap:16px;flex:0 0 auto;padding:10px 24px;min-height:68px;border-bottom:1px solid var(--ds-border);background:var(--ds-surface)}
+.ds-context h1{font-size:22px;margin:0;font-weight:650}.ds-context p{margin:4px 0 0;font-size:12px;color:var(--ds-muted)}
+main>#referenceArea,main>#laboratory,main>#localization{padding:20px 24px;overflow:auto;min-height:0;flex:1}
+.ds-statusbar{grid-column:1/-1;grid-row:3;display:flex;align-items:center;gap:12px;min-width:0;padding:0 12px;background:var(--ds-surface);border-top:1px solid var(--ds-border);font-size:12px;color:var(--ds-muted)}
+.ds-statusbar #status{min-height:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ds-success)}
+.ds-statusbar #status.error{color:var(--ds-danger)}
+.ds-statusbar .ds-env{margin-left:auto;white-space:nowrap}
+button{border-radius:6px;background:var(--ds-accent);border-color:var(--ds-accent);color:var(--ds-nav)}
+:root:not([data-studio-theme=dark]) button:not(.secondary):not(.sort){color:white}
+button.secondary,button.sort{background:var(--ds-surface);color:var(--ds-text);border-color:var(--ds-border)}
+button,input,select,textarea{border-radius:6px}
+input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{background:var(--ds-surface);color:var(--ds-text);border-color:var(--ds-border)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--ds-focus);outline-offset:2px}
+.table-wrap,#csvPanel,.technical-fields,[data-simulation]{background:var(--ds-surface);border-color:var(--ds-border);border-radius:8px}
+th{background:var(--ds-soft);color:var(--ds-text)}th,td{border-bottom-color:var(--ds-border)}td{color:var(--ds-text)}
+td.empty,.hint{color:var(--ds-muted)}
+#referenceArea .toolbar{background:var(--ds-surface);padding:12px;border:1px solid var(--ds-border);border-radius:8px}
+#referenceArea .view-options{padding:0 4px;color:var(--ds-muted)}
+#dependencies,#effectPreview,#resolutionEditor,#eventEditor,#objectiveEditor,#itemPreview{background:var(--ds-soft);border-color:var(--ds-border);color:var(--ds-text)}
+#editor.edit-dialog,#localization .edit-dialog{background:var(--ds-surface);color:var(--ds-text);border-color:var(--ds-border)}
+#editor .dialog-heading,#editor .dialog-footer,#localization .dialog-heading,#localization .dialog-footer{background:var(--ds-surface);border-color:var(--ds-border)}
+#editor .dialog-body,#localization .dialog-body{background:var(--ds-surface)}
+[data-summary] p{background:var(--ds-soft)}
+:root[data-studio-theme=dark] th button.sort{color:var(--ds-text)}
+:root[data-studio-theme=dark] header select{background:#2D3540!important;color:#EDF1F5!important}
+:root[data-studio-theme=dark] #dependencies{background:#363226}
+body.ds-nav-collapsed{grid-template-columns:56px minmax(0,1fr)}
+.ds-nav-collapsed aside{padding:12px 4px}
+.ds-nav-collapsed aside h2,.ds-nav-collapsed aside nav button,.ds-nav-collapsed aside button.secondary{font-size:0;padding:8px 4px;overflow:hidden;text-align:center}
+.ds-nav-collapsed aside nav button::first-letter,.ds-nav-collapsed aside button.secondary::first-letter{font-size:17px}
+.ds-nav-collapsed aside .ds-nav-group h2{display:none}
+.ds-nav-collapsed aside nav button{min-height:40px}
+@media(max-width:700px){body,body.ds-nav-collapsed{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) 28px;min-height:100dvh;height:100dvh;overflow:hidden}header{grid-column:1;flex-wrap:wrap;padding:8px 12px;gap:8px}header label{margin-left:0}aside{max-height:160px;overflow:auto;display:block;padding:8px}.ds-nav-collapsed aside{max-height:68px}.ds-nav-group{display:inline-flex;vertical-align:top;margin:0 8px}.ds-nav-group h2{display:none}aside nav{display:flex;flex-wrap:wrap}.ds-context{padding:10px 14px;min-height:54px}.ds-context h1{font-size:18px}main{overflow:hidden}main>#referenceArea,main>#laboratory,main>#localization{padding:12px}.ds-statusbar{grid-column:1;grid-row:4}}
+@media(prefers-reduced-motion:no-preference){aside,main,.ds-context{transition:background-color .15s ease}}
