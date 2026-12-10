@@ -89,3 +89,5 @@ td:last-child{min-width:190px}td:last-child button{margin-bottom:4px}
 #referenceArea th:has(button[data-date-sort]),#referenceArea td.creation-date{min-width:132px;white-space:nowrap;font-variant-numeric:tabular-nums}
 
 .asset-preview { width: 120px; height: 100px; object-fit: contain; border: 1px solid currentColor; border-radius: 4px; }
+
+.asset-placeholder:not([hidden]) { display: grid; place-items: center; min-height: 72px; border: 1px dashed currentColor; border-radius: 4px; padding: 8px; }

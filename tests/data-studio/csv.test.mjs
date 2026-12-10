@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {parseCsv,serializeCsv,previewCsv,confirmCsv} from '../../src/data-studio/services/csv.mjs';
-test('BOM, delimiters, quotes and multiline cells roundtrip',()=>{const text=serializeCsv('sponsors',[{code:'a',name_key:'é;"x"\nligne'}]);assert.deepEqual(parseCsv(text),[['code','name_key'],['a','é;"x"\nligne']]);});
+test('BOM, delimiters, quotes and multiline cells roundtrip',()=>{const text=serializeCsv('sponsors',[{code:'a',name_key:'é;"x"\nligne'}]);assert.deepEqual(parseCsv(text),[['code','name_key','description_key','slogan_key','logo_file','origin_destination_id','reach'],['a','é;"x"\nligne','','','','','']]);});
 test('malformed quote rejected',()=>assert.throws(()=>parseCsv('code;name_key\nx;"bad')));
 function fixture(){const calls=[];const db={query:async(s,v)=>{calls.push(s);if(s.startsWith('SELECT code,name_key'))return {rows:[{code:'old',name_key:'old.name'},{code:'absent',name_key:'keep'}]};if(s.startsWith('SELECT DISTINCT'))return {rows:[]};return {rows:[{code:'a'}],rowCount:1};},transaction:async fn=>fn(db)};return {db,calls};}
 test('preview distinguishes add update unchanged and errors',async()=>{const {db}=fixture();const p=await previewCsv(db,'sponsors','code;name_key\nnew;new.name\nold;old.name\nnew;dup\nbad code;x');assert.deepEqual(p.counts,{add:1,update:0,unchanged:1,error:2});});
