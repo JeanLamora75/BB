@@ -1,9 +1,10 @@
 # BB Data Studio — Enrichissement du référentiel des sponsors
 
-**Référence :** DS-SP01 — V1  
-**Auteur :** John — Product Manager BMAD  
+**Référence :** DS-SP01 — V2 (amendement ciblé de V1)  
+**Auteur V1 :** John — Product Manager BMAD  
+**Consolidation V2 :** Winston — Architecte BMAD, sur décision explicite du porteur du projet  
 **Projet :** BB  
-**Statut :** Validé intégralement par le porteur du projet le 10 décembre 2026  
+**Statut :** V1 validée le 10 décembre 2026 ; abandon de la classification validé le même jour. Les autres exigences demeurent inchangées.  
 **Phase :** Spike
 
 ## 1. Contexte
@@ -12,13 +13,12 @@ BB Data Studio dispose actuellement d'un référentiel des sponsors permettant d
 
 Les sponsors peuvent être associés à des objectifs comportant des paliers et des récompenses.
 
-Toutefois, le référentiel actuel ne permet pas de définir leur identité commerciale, leur secteur d'activité, leur représentation graphique ou leur implantation géographique.
+Toutefois, le référentiel actuel ne permet pas de définir leur identité commerciale, leur représentation graphique ou leur implantation géographique.
 
 ## 2. Objectifs
 
 - Constituer un catalogue structuré des sponsors de BB.
 - Donner une identité commerciale et visuelle à chaque sponsor.
-- Classifier les sponsors par secteur d'activité.
 - Préparer leur intégration dans la World Map.
 - Préparer leur présentation dans les futures interfaces joueur.
 - Préserver les objectifs et récompenses déjà configurés.
@@ -40,11 +40,9 @@ Chaque sponsor conserve un identifiant unique et stable, indépendamment de l'é
 
 Chaque sponsor peut disposer d'un nom, d'une description, d'un slogan et d'un logo.
 
-**DS-SP-D04 — Classification économique**
+**DS-SP-D04 — Annulée en V2 : classification économique**
 
-Les sponsors sont classifiés selon un secteur principal et, éventuellement, un ou plusieurs sous-secteurs d'activité.
-
-Les secteurs sont indépendants des objectifs sportifs proposés.
+Décision du porteur du projet : abandon des secteurs et sous-secteurs structurés, faute de bénéfice de jeu identifié. L'activité commerciale peut être évoquée dans la description facultative. Aucun champ, catalogue, association ou filtre spécifique de classification.
 
 **DS-SP-D05 — Implantation géographique**
 
@@ -79,24 +77,16 @@ La fiche sponsor décrit son identité. Elle ne porte pas directement les règle
 | Description | Facultative | Présentation du sponsor |
 | Slogan | Facultatif | Signature commerciale |
 | Logo | Facultatif pendant le spike | Ressource graphique associée |
-| Secteur principal | Obligatoire pour une nouvelle fiche complète | Activité économique principale |
-| Sous-secteurs | Facultatifs | Spécialités économiques |
 | Ville ou lieu d'origine | Facultatif | Référence géographique |
 | Rayonnement commercial | Facultatif pendant le spike | Portée géographique indicative |
 
 Un sponsor existant peut rester incomplet sans perdre ses associations métier.
 
-Les données manquantes doivent être identifiables depuis l'administration.
+Les données manquantes doivent être identifiables depuis l'administration. Seuls l'identifiant et le nom sont obligatoires ; l'absence de propriétés facultatives est signalée sans bloquer la sauvegarde. Aucun statut de complétude lié à une classification.
 
-## 5. Classification économique
+## 5. Classification économique — hors périmètre en V2
 
-Le référentiel doit pouvoir accueillir une classification structurée en secteurs et sous-secteurs.
-
-La proposition SP01, comprenant 20 secteurs et 120 sous-secteurs candidats, constitue une base de réflexion.
-
-Cette classification ne doit pas être figée dans le code applicatif. Elle doit pouvoir évoluer sans imposer une modification du comportement métier des sponsors.
-
-Chaque sous-secteur appartient à un secteur identifié.
+La proposition SP01 (20 secteurs et 120 sous-secteurs candidats) est abandonnée pour ce spike. Aucun catalogue à créer ni données à initialiser. Une éventuelle réintroduction nécessiterait un nouveau cadrage justifié par une mécanique de jeu.
 
 ## 6. Rayonnement commercial
 
@@ -125,10 +115,9 @@ Le concepteur doit pouvoir :
 - Associer une ressource graphique.
 - Prévisualiser son logo.
 - Renseigner ses traductions.
-- Sélectionner son secteur et ses sous-secteurs.
 - Associer une ville ou un lieu d'origine.
 - Définir son rayonnement.
-- Rechercher et filtrer les sponsors.
+- Rechercher et filtrer les sponsors sans classification économique (notamment par rayonnement et informations manquantes).
 - Consulter les objectifs associés.
 - Identifier les fiches incomplètes.
 - Dupliquer une fiche sans dupliquer automatiquement ses objectifs.
@@ -172,6 +161,7 @@ Aucune donnée commerciale manquante ne doit être inventée lors de la migratio
 
 Ne sont pas demandés à ce stade :
 
+- Classification économique structurée (secteurs et sous-secteurs).
 - Moteur de gestion des contrats commerciaux.
 - Négociation automatique des contrats.
 - Conditions d'accessibilité selon la popularité.
@@ -187,7 +177,7 @@ Ne sont pas demandés à ce stade :
 - Génération automatique des logos.
 - Affichage effectif dans le moteur de match.
 
-Ces fonctionnalités pourront faire l'objet de cadrages distincts après validation des étapes SP02 à SP07.
+Ces fonctionnalités pourront faire l'objet de cadrages distincts si un besoin de jeu les justifie.
 
 ## 11. Critères d'acceptation
 
@@ -197,18 +187,20 @@ Ces fonctionnalités pourront faire l'objet de cadrages distincts après validat
 | CA02 | Modifier son identité sans changer son identifiant. |
 | CA03 | Renseigner une description et un slogan traduits. |
 | CA04 | Associer et prévisualiser un logo. |
-| CA05 | Sélectionner un secteur principal. |
-| CA06 | Associer des sous-secteurs compatibles. |
+| CA05 | Annulé en V2 — sélection du secteur principal. |
+| CA06 | Annulé en V2 — association des sous-secteurs. |
 | CA07 | Associer une référence géographique existante. |
 | CA08 | Renseigner le rayonnement commercial. |
-| CA09 | Rechercher et filtrer les sponsors. |
-| CA10 | Identifier les informations manquantes. |
+| CA09 | Rechercher et filtrer les sponsors sans classification. |
+| CA10 | Identifier les informations manquantes sans exigence de classification. |
 | CA11 | Consulter les objectifs associés. |
 | CA12 | Protéger les associations existantes. |
 | CA13 | Conserver les données après redémarrage. |
-| CA14 | Importer et exporter les données par CSV. |
+| CA14 | Importer et exporter les données par CSV sans colonnes de classification, en préservant la compatibilité historique. |
 | CA15 | Préserver les anciens sponsors sans perte de données. |
 | CA16 | Préserver le fonctionnement de Data Studio et des Labs historiques. |
+
+14 critères actifs ; CA05 et CA06 conservés uniquement pour la traçabilité, non applicables et non comptés comme réussis.
 
 ## 12. Transmission
 
@@ -216,7 +208,6 @@ Ces fonctionnalités pourront faire l'objet de cadrages distincts après validat
 
 - Examiner le modèle actuel des sponsors.
 - Définir le modèle de données minimal.
-- Déterminer le stockage des secteurs et sous-secteurs.
 - Examiner la réutilisation du référentiel graphique DS-IMG01.
 - Définir le référencement géographique compatible avec BB World Map.
 - Préparer la migration des données existantes.
@@ -231,7 +222,7 @@ Après validation de l'architecture :
 - Implémenter les associations et contrôles d'intégrité.
 - Adapter les traductions et les fonctionnalités CSV.
 - Préserver les données existantes.
-- Qualifier les seize critères d'acceptation.
+- Qualifier les quatorze critères d'acceptation actifs (CA05 et CA06 annulés).
 - Vérifier l'absence de régression.
 
 Aucun développement ni changement architectural n'est autorisé par le présent cadrage seul.
@@ -245,4 +236,4 @@ Références :
 - [Cadrage validé DS-IMG01](https://github.com/JeanLamora75/BB/blob/spike/data-studio-images/_bmad-output/planning-artifacts/product/spike-data-studio-images/DS-IMG01-cadrage-fonctionnel.md)
 - [Contrat métier DS-FIX01](https://github.com/JeanLamora75/BB/blob/main/docs/data-studio/DS-FIX01-modele-metier.md)
 
-La classification détaillée SP01 reste candidate : la validation de DS-SP01 ne vaut pas validation distincte des décisions SP01-D01 à D15.
+Amendement du 10 décembre 2026 : le porteur du projet valide explicitement l'abandon des secteurs et sous-secteurs et autorise la consolidation documentaire DS-SP02 V2 et les amendements fonctionnels correspondants sur spike/data-studio-sponsors. DS-SP-D04, CA05 et CA06 sont annulés ; CA09, CA10 et CA14 adaptés. SP01-D01 à D15 restent non validées et sont hors périmètre. V1 reste accessible dans l'historique Git. Aucun autre changement fonctionnel, aucun développement, aucune modification de main ou Jira.
