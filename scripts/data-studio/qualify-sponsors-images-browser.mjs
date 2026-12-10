@@ -132,6 +132,25 @@ export async function qualifySponsorsImagesBrowser(options){
   const fullCsv=full.join(';')+'\n'+[item,oldItem.name_key,'consumable','fixture_resolution','27','',''].join(';');
   const unlink=await req('api/csv/items/preview',{text:fullCsv});assert.equal(unlink.data.counts.update,1);assert.equal((await req('api/csv/items/confirm',{text:fullCsv,fingerprint:unlink.data.fingerprint})).status,200);assert.equal((await row('items',item)).icon_file,null);
   const bad=fullCsv.replace(/;;$/,';unknown.png;');const rejected=await req('api/csv/items/preview',{text:bad});assert.equal(rejected.data.counts.error,1);
+  await nav('objectives');
+  const objectiveRow=page.locator('#rows tr[data-sponsor-code="fixture_objective"]');
+  await objectiveRow.locator('.sp-name').click();
+  await inspector.waitFor({state:'visible'});
+  await inspector.locator('.sp-tier').filter({hasText:'fixture_effect'}).waitFor();
+  assert.match(await inspector.innerText(),/Seuil 1/);
+  await inspector.getByRole('button',{name:'Tester l’objectif'}).click();
+  await page.locator('#editor').waitFor({state:'visible'});
+  assert.equal(await page.locator('#fields .sp-editor-section').count(),3);
+  assert.equal(await page.locator('#objectiveEditor .reward-row').count(),1);
+  await page.locator('#objectiveEditor [data-add]').click();
+  assert.equal(await page.locator('#objectiveEditor .reward-row').count(),2);
+  await page.getByRole('button',{name:'Retirer le palier 2'}).click();
+  assert.equal(await page.locator('#objectiveEditor .reward-row').count(),1);
+  await page.locator('#cancel').click();
+  await page.locator('#editor').waitFor({state:'hidden'});
+  await inspector.getByRole('button',{name:'Fermer'}).click();
+  assert.equal(await objectiveRow.locator('.sp-name').evaluate(n=>n===document.activeElement),true);
+  assert.equal((await db.query("SELECT count(*)::int AS n FROM objective_rewards WHERE objective_code='fixture_objective'")).rows[0].n,1);
   assert.deepEqual(errors,[]);console.log('BROWSER/CSV: sponsor FR/EN, origin, logo, duplicate, downloads, legacy imports, item fallback, stale preview and explicit unlink OK');
  }finally{if(browser)await browser.close();if(web)await web.close();else await pool.end();await rm(temp,{recursive:true,force:true});}
 }
