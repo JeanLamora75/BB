@@ -106,3 +106,11 @@ aside nav .ds-nav-heading{display:block;color:#BFCBDC;font-size:11px;letter-spac
 
 #effectPreview [data-result]{display:grid;gap:8px;overflow-wrap:anywhere}
 #effectPreview .sp-effect-trace{display:block;padding:10px;border:1px solid var(--ds-border);border-radius:6px;background:var(--ds-surface);color:var(--ds-text);font-variant-numeric:tabular-nums}
+
+.sp-resolution-outcome ol{margin:4px 0;padding-inline-start:22px}
+.sp-resolution-outcome small{color:var(--ds-muted);overflow-wrap:anywhere}
+#resolutionEditor .sp-resolution-row td{vertical-align:top}
+#resolutionEditor .effect-links ol{display:grid;gap:8px;padding-inline-start:24px}
+#resolutionEditor .effect-links li{padding:6px;border:1px solid var(--ds-border);border-radius:6px;overflow-wrap:anywhere}
+#resolutionEditor .effect-links li span{display:block;margin-bottom:4px}
+#resolutionEditor .effect-links select{max-width:100%}
