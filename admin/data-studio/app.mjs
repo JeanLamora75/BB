@@ -1,3 +1,4 @@
+import {businessLabel,businessValue,qualificationGroup,nameKey,generatedCode,searchableSelect} from '/components/business-labels.mjs';
 import {createContentLanguage} from '/components/content-language.mjs';
 import {attachLocalization} from '/editors/localization.mjs';
 import {attachLaboratory} from '/editors/laboratory.mjs';
@@ -7,13 +8,18 @@ import {attachEventEditor} from '/editors/events.mjs';
 import {attachResolutionEditor} from '/editors/resolutions.mjs';
 import {attachEffectEditor} from '/editors/effects.mjs';
 const el=id=>document.getElementById(id);
-let config,token,current,records=[],editing=null,epoch=0,sortKey='code',ascending=true,busy=false,shared=false;
+let config,token,current,records=[],editing=null,epoch=0,sortKey='business_name',ascending=true,busy=false,shared=false;
 const filters=new Map();
 let visibleRows=[],csvPlan=null,resolutionPayload=null,objectivePayload=null;
 function status(s,error=false){el('status').textContent=s;el('status').classList.toggle('error',error);const m=el('editorStatus');m.textContent=error?s:'';m.hidden=!error||!el('editor').open;const l=el('localization').querySelector('[data-editor-status]');l.textContent=error?s:'';l.hidden=!error||!el('localization').querySelector('[data-editor]').open;}
 async function api(path,method='GET',data,confirmed=false,format='json'){const options={method,headers:{'x-bb-token':token??''}};if(confirmed)options.headers['x-bb-confirm-shared']='yes';if(data!==undefined){options.headers['Content-Type']='application/json';options.body=JSON.stringify(data);}const r=await fetch(path,options);if(r.ok&&format==='blob')return r.blob();const v=await r.json();if(!r.ok)throw Error(v.error??'Erreur');return v;}
 const contentLanguage=createContentLanguage({api,select:el('contentLanguage'),status});
 let openLocalization;
+const relationCache=new Map();let technical=false,qualification=false;const labelFor=(t,r)=>businessLabel(t,r,contentLanguage,{technical});
+async function relationRows(t){const rows=await api(endpoint(t));relationCache.set(t,rows);return rows;}
+function relationName(t,code){const r=relationCache.get(t)?.find(x=>x.code===code);return r?labelFor(t,r):code?'Référence non chargée':'';}
+function allowedRow(r){return qualification||!qualificationGroup(r.code);}
+
 function closeEditor(){if(el('editor').open)el('editor').close();}
 function showEditor(){el('editorStatus').hidden=true;if(!el('editor').open)el('editor').showModal();el('editor').querySelector('.dialog-body').scrollTop=0;}
 function cancelEditor(){if(busy)return;epoch++;closeEditor();}
@@ -25,14 +31,14 @@ function cell(row,tag,value){const c=document.createElement(tag);c.textContent=v
 function display(v){return v===null?'':typeof v==='object'?JSON.stringify(v):String(v??'');}
 const choiceLabels={daily:'Quotidien',consume:'Consommation',equip:'Équipement',match_validated:'Match validé',eq:'Égal',ne:'Différent',lt:'Inférieur',lte:'Inférieur ou égal',gt:'Supérieur',gte:'Supérieur ou égal',consumable:'Consommable',equipment:'Équipement',health_delta:'Variation de santé',health_restore:'Restauration de santé',strength_delta:'Variation de force',reputation_delta:'Variation de réputation',treasury_delta:'Variation de trésorerie',character:'Personnage',team:'Équipe',dice:'Dé',weighted:'Pondéré',fixed:'Fixe',match:'Match',best_tier:'Meilleur palier',all_tiers:'Cumul des paliers'};
 const choiceLabel=v=>choiceLabels[v]??v;
-function fieldDisplay(v,f,k){if(k==='name_key'&&v)return translatedName(v)+' · '+v;return f?.choices?choiceLabel(v)??'':display(v);}
+function fieldDisplay(v,f,k){if(f?.relation)return relationName(f.relation,v);if(k==='name_key'&&v)return translatedName(v);if(k==='metric')return businessValue(v);return f?.choices?choiceLabel(v)??'':display(v);}
 function makeFilters(){
  el('filters').replaceChildren();filters.clear();
  for(const [k,f] of Object.entries(config[current].fields)){
   if(!f.choices&&!f.relation)continue;
   const select=document.createElement('select');select.setAttribute('aria-label','Filtrer : '+f.label);select.add(new Option(f.label+' : tous',''));
-  const values=f.choices??[...new Set(records.map(r=>r[k]).filter(v=>v!==null&&v!==undefined))].sort();
-  for(const v of values)select.add(new Option(f.choices?choiceLabel(v):v,v));
+  const values=f.choices??[...new Set(records.filter(allowedRow).map(r=>r[k]).filter(v=>v!==null&&v!==undefined))].sort();
+  for(const v of values)select.add(new Option(f.choices?choiceLabel(v):relationName(f.relation,v),v));
   if(f.optional)select.add(new Option('Sans '+f.label,'__none__'));
   select.onchange=()=>{filters.set(k,select.value);render();};el('filters').append(select);
  }
@@ -41,23 +47,24 @@ function render(){
  if(!current)return;
  const d=config[current];el('head').replaceChildren();el('rows').replaceChildren();
  const h=document.createElement('tr');
- for(const [k,label] of [['code','Code'],...Object.entries(d.fields).map(([k,f])=>[k,f.label])]){
+ const columns=[['business_name','Nom métier'],...(technical?[['code','Code technique']]:[]),...Object.entries(d.fields).filter(([k])=>technical||k!=='name_key').map(([k,f])=>[k,f.label])];
+ for(const [k,label] of columns){
   const th=cell(h,'th','');th.setAttribute('aria-sort',sortKey===k?(ascending?'ascending':'descending'):'none');
   const b=button(label+(sortKey===k?(ascending?' ↑':' ↓'):''),()=>{if(sortKey===k)ascending=!ascending;else{sortKey=k;ascending=true;}render();});b.className='sort';th.append(b);
  }
  cell(h,'th','Actions');el('head').append(h);
  const query=el('search').value.toLowerCase();
- const visible=records.filter(r=>Object.entries(r).some(([k,v])=>fieldDisplay(v,d.fields[k],k).toLowerCase().includes(query))&&[...filters].every(([k,v])=>!v||(v==='__none__'?r[k]===null:display(r[k])===v)));
- visible.sort((a,b)=>{const x=a[sortKey],y=b[sortKey];const cmp=x==null?(y==null?0:1):y==null?-1:typeof x==='number'&&typeof y==='number'?x-y:fieldDisplay(x,d.fields[sortKey],sortKey).localeCompare(fieldDisplay(y,d.fields[sortKey],sortKey),'fr',{numeric:true});return (ascending?cmp:-cmp)||a.code.localeCompare(b.code);});
+ const visible=records.filter(r=>allowedRow(r)&&(labelFor(current,r).toLowerCase().includes(query)||Object.entries(r).some(([k,v])=>(display(v)+' '+fieldDisplay(v,d.fields[k],k)).toLowerCase().includes(query)))&&[...filters].every(([k,v])=>!v||(v==='__none__'?r[k]===null:display(r[k])===v)));
+ visible.sort((a,b)=>{const x=sortKey==='business_name'?labelFor(current,a):a[sortKey],y=sortKey==='business_name'?labelFor(current,b):b[sortKey];const cmp=x==null?(y==null?0:1):y==null?-1:typeof x==='number'&&typeof y==='number'?x-y:fieldDisplay(x,d.fields[sortKey],sortKey).localeCompare(fieldDisplay(y,d.fields[sortKey],sortKey),'fr',{numeric:true});return (ascending?cmp:-cmp)||a.code.localeCompare(b.code);});
  visibleRows=visible;
  for(const r of visible){
-  const tr=document.createElement('tr');for(const k of ['code',...Object.keys(d.fields)])cell(tr,'td',fieldDisplay(r[k],d.fields[k],k));
-  const actions=cell(tr,'td','');actions.append(button('Modifier',()=>edit(r)),button('Dupliquer',()=>edit({...r,sourceCode:r.code,code:''},true)),button('Supprimer',async()=>{if(busy)return;const t=current;if(confirm('Supprimer '+r.code+' ?')){await api(endpoint(t)+'/'+r.code,'DELETE');if(current===t){await load();status('Supprimé');}}}));el('rows').append(tr);
+  const tr=document.createElement('tr');for(const [k] of columns)cell(tr,'td',k==='business_name'?labelFor(current,r):fieldDisplay(r[k],d.fields[k],k));
+  const actions=cell(tr,'td','');actions.append(button('Modifier',()=>edit(r)),button('Dupliquer',()=>edit({...r,sourceCode:r.code,code:''},true)),button('Supprimer',async()=>{if(busy)return;const t=current;if(confirm('Supprimer '+labelFor(t,r)+' ?')){await api(endpoint(t)+'/'+r.code,'DELETE');if(current===t){await load();status('Supprimé');}}}));el('rows').append(tr);
  }
- if(!visible.length){const tr=document.createElement('tr'),td=cell(tr,'td',records.length?'Aucun résultat pour ces filtres.':'Aucun enregistrement. Cliquez sur Nouveau pour commencer.');td.colSpan=Object.keys(d.fields).length+2;td.className='empty';el('rows').append(tr);}
+ if(!visible.length){const tr=document.createElement('tr'),td=cell(tr,'td',records.length?'Aucun résultat pour ces filtres.':'Aucun enregistrement. Cliquez sur Nouveau pour commencer.');td.colSpan=columns.length+1;td.className='empty';el('rows').append(tr);}
 }
-async function load(){const n=++epoch,t=current;const result=await api(endpoint(t));if(n!==epoch||t!==current)return;records=result;makeFilters();render();status(records.length+' enregistrement(s)');}
-async function choose(t){if(busy)return;el('localization').hidden=true;el('laboratory').hidden=true;el('referenceArea').hidden=false;closeCsv();current=t;records=[];editing=null;sortKey='code';ascending=true;closeEditor();el('dependencies').hidden=true;el('search').value='';el('title').textContent=config[t].label;makeFilters();render();for(const b of el('nav').children)b.setAttribute('aria-current',String(b.dataset.table===t));await load();}
+async function load(){const n=++epoch,t=current;const result=await relationRows(t);await Promise.all([...new Set(Object.values(config[t].fields).filter(f=>f.relation).map(f=>f.relation))].map(relationRows));if(n!==epoch||t!==current)return;records=result;makeFilters();render();status(records.length+' enregistrement(s)');}
+async function choose(t){if(busy)return;el('localization').hidden=true;el('laboratory').hidden=true;el('referenceArea').hidden=false;closeCsv();current=t;records=[];editing=null;sortKey='business_name';ascending=true;closeEditor();el('dependencies').hidden=true;el('search').value='';el('title').textContent=config[t].label;makeFilters();render();for(const b of el('nav').children)b.setAttribute('aria-current',String(b.dataset.table===t));await load();}
 function showDependencies(groups){
  const node=el('dependencies');node.replaceChildren();node.hidden=false;shared=groups.length>0;
  const title=document.createElement('strong');title.textContent=shared?'Donnée utilisée par d’autres contenus':'Aucune dépendance directe détectée';node.append(title);
@@ -68,14 +75,16 @@ async function edit(r={},duplicate=false){
  if(busy)return;
  closeCsv();
  el('itemPreview').hidden=true;objectivePayload=null;el('objectiveEditor').hidden=true;el('eventEditor').hidden=true;el('effectPreview').hidden=true;el('resolutionEditor').hidden=true;resolutionPayload=null;
- const t=current,n=++epoch;editing=duplicate?null:r.code||null;shared=false;closeEditor();el('dependencies').hidden=true;el('editorTitle').textContent=editing?'Modifier '+editing:'Nouvel enregistrement';el('fields').replaceChildren();
+ const t=current,n=++epoch;editing=duplicate?null:r.code||null;shared=false;closeEditor();el('dependencies').hidden=true;el('editorTitle').textContent=editing?'Modifier '+labelFor(t,r):'Nouvel enregistrement';el('fields').replaceChildren();
  if(editing){const groups=await api(endpoint(t)+'/'+editing+'/dependencies');if(n!==epoch||t!==current)return;showDependencies(groups);}
- for(const [key,f] of Object.entries({code:{label:'Code'},...config[t].fields})){
-  const label=document.createElement('label');label.textContent=f.label;let input;
+ const generated=editing??generatedCode(t);const originalKey=editing?r.name_key:null;const nameInput=document.createElement('input');nameInput.placeholder='Nom métier en anglais';nameInput.maxLength=180;const existingName=editing?contentLanguage.message(nameKey(t,r),{},true):null;nameInput.value=existingName?.source==='en'&&!existingName.invalid?existingName.text:'';if(editing&&!nameInput.value)nameInput.placeholder=labelFor(t,r);const nameLabel=document.createElement('label');nameLabel.className='business-name-field';nameLabel.textContent='Nom métier de référence (anglais)';nameLabel.append(nameInput);el('fields').append(nameLabel);
+ const techDetails=document.createElement('details');techDetails.className='technical-fields';techDetails.open=technical;const techTitle=document.createElement('summary');techTitle.textContent='Identifiants techniques (avancé)';techDetails.append(techTitle);el('fields').append(techDetails);
+ for(const [key,f] of Object.entries({code:{label:'Code technique'},...config[t].fields})){
+  const label=document.createElement('label');label.textContent=f.label;let input,relationPicker=null;
   if(f.choices||f.relation){
    input=document.createElement('select');input.add(new Option(f.optional?'— Aucun —':'— Choisir —',''));
-   if(f.choices)for(const x of f.choices)input.add(new Option(choiceLabel(x)+' · '+x,x));
-   else{const options=await api(endpoint(f.relation));if(n!==epoch||t!==current)return;for(const x of options){const opt=new Option(x.name_key?translatedName(x.name_key)+' · '+x.code:x.code,x.code);if(x.name_key)opt.dataset.nameKey=x.name_key;input.add(opt);}}
+   if(f.choices)for(const x of f.choices)input.add(new Option(choiceLabel(x),x));
+   else{const options=await relationRows(f.relation);if(n!==epoch||t!==current)return;const choices=options.filter(x=>allowedRow(x)||x.code===r[key]).map(x=>({code:x.code,label:labelFor(f.relation,x)}));relationPicker=searchableSelect(input,choices,f.label,r[key]??'');}
   }else if(f.kind==='scalar'){
    const wrap=document.createElement('span');wrap.className='scalar';const type=document.createElement('select');type.setAttribute('aria-label','Type de valeur');for(const [v,l] of [['string','Texte'],['number','Nombre'],['boolean','Booléen']])type.add(new Option(l,v));
    type.value=['string','number','boolean'].includes(typeof r[key])?typeof r[key]:'string';
@@ -83,11 +92,14 @@ async function edit(r={},duplicate=false){
    const refresh=()=>{input.type=type.value==='number'?'number':'text';input.step='any';input.placeholder=type.value==='boolean'?'true / false':'';input.dataset.scalar=type.value;};
    type.onchange=()=>{input.value='';refresh();};refresh();input.value=r[key]===undefined?'':String(r[key]);wrap.append(type,input);label.append(wrap);el('fields').append(label);continue;
   }else {input=document.createElement('input');input.type=['integer','percent'].includes(f.kind)?'number':'text';if(f.kind==='percent')input.step='any';if(f.min!==undefined)input.min=f.min;if(f.max!==undefined)input.max=f.max;}
-  input.name=key;input.required=!f.optional;input.value=r[key]??'';if(key==='code'){input.pattern='[a-z][a-z0-9_]{0,79}';input.title='Minuscules, chiffres et underscores ; commence par une lettre';if(editing)input.readOnly=true;}
-  label.append(input);if(key==='name_key'){const hint=document.createElement('span');hint.className='hint';hint.dataset.translationHint='yes';const update=()=>{hint.textContent=translatedName(input.value);};input.addEventListener('input',update);update();label.append(hint,button('Ouvrir les traductions',async()=>{if(!input.value.trim())throw Error('Saisir une clé de traduction');if(!confirm('Ouvrir la localisation ? Les modifications non enregistrées de cette fiche seront abandonnées.'))return;await showLocalization(input.value.trim());}));}if(f.relation){const hint=document.createElement('span');hint.className='hint';hint.textContent='Référence : '+config[f.relation].label;label.append(hint);}el('fields').append(label);
+  input.name=key;input.required=!f.optional;input.value=key==='code'?generated:key==='name_key'?(originalKey??t+'.'+generated+'.name'):r[key]??'';if(key==='code'){input.pattern='[a-z][a-z0-9_]{0,79}';input.title='Minuscules, chiffres et underscores ; commence par une lettre';if(editing)input.readOnly=true;}
+  label.append(relationPicker??input);if(key==='name_key'){const hint=document.createElement('span');hint.className='hint';hint.dataset.translationHint='yes';const update=()=>{hint.textContent=translatedName(input.value);};input.addEventListener('input',update);update();label.append(hint,button('Ouvrir les traductions',async()=>{if(!input.value.trim())throw Error('Saisir une clé de traduction');if(!confirm('Ouvrir la localisation ? Les modifications non enregistrées de cette fiche seront abandonnées.'))return;await showLocalization(input.value.trim());}));}if(f.relation){const hint=document.createElement('span');hint.className='hint';hint.textContent='Référence : '+config[f.relation].label;label.append(hint);}(key==='code'||key==='name_key'?techDetails:el('fields')).append(label);
  }
- if(t==='resolutions'){resolutionPayload=await attachResolutionEditor({fields:el('fields'),panel:el('resolutionEditor'),api,record:r,duplicate,active:()=>n===epoch&&t===current,status});if(n!==epoch||t!==current)return;}
- if(t==='objectives'){objectivePayload=await attachObjectiveEditor({fields:el('fields'),panel:el('objectiveEditor'),api,record:r,active:()=>n===epoch&&t===current,status});if(n!==epoch||t!==current)return;}
+ const codeInput=el('fields').querySelector('[name=code]'),keyInput=el('fields').querySelector('[name=name_key]');if(!editing&&keyInput)codeInput.addEventListener('input',()=>{keyInput.value=t+'.'+codeInput.value+'.name';});
+ const translationButton=keyInput&&[...keyInput.parentElement.querySelectorAll('button')][0];if(translationButton)nameLabel.append(translationButton);
+ nameInput.id='businessName';nameInput.required=!editing&&!technical;
+ if(t==='resolutions'){resolutionPayload=await attachResolutionEditor({labelFor,allowedRow,fields:el('fields'),panel:el('resolutionEditor'),api,record:r,duplicate,active:()=>n===epoch&&t===current,status});if(n!==epoch||t!==current)return;}
+ if(t==='objectives'){objectivePayload=await attachObjectiveEditor({labelFor,allowedRow,fields:el('fields'),panel:el('objectiveEditor'),api,record:r,active:()=>n===epoch&&t===current,status});if(n!==epoch||t!==current)return;}
  showEditor();
  if(t==='events')await attachEventEditor({fields:el('fields'),panel:el('eventEditor'),api,active:()=>n===epoch&&t===current,status});
  if(t==='items'){await attachItemPreview({fields:el('fields'),panel:el('itemPreview'),api,record:r,active:()=>n===epoch&&t===current,status});if(n!==epoch||t!==current)return;}
@@ -109,11 +121,12 @@ el('form').onsubmit=async e=>{
   if(t==='resolutions'){if(!resolutionPayload)throw Error('Éditeur non prêt');if(old&&!shared&&!confirm('Confirmer la modification de la résolution et de ses résultats ?'))return;await api('/api/mechanics/resolutions'+(old?'/'+old:''),old?'PUT':'POST',resolutionPayload(),!!old);}
   else if(t==='objectives'){if(!objectivePayload)throw Error('Éditeur non prêt');if(old&&!shared&&!confirm('Confirmer la modification de l’objectif et de ses paliers ?'))return;await api('/api/mechanics/objectives'+(old?'/'+old:''),old?'PUT':'POST',{...objectivePayload(),objective:data},!!old);}
   else await api(endpoint(t)+(old?'/'+old:''),old?'PUT':'POST',data,old&&shared);
-  if(current===t){closeEditor();await load();status('Enregistré');}
+  if(current===t){const name=el('businessName')?.value.trim();const key=data.name_key??nameKey(t,data);closeEditor();await load();if(name){try{const p=await api('/api/localization/catalog');const existing=p.rows.find(x=>x.key===key)?.values.en;if(existing!==name){await api('/api/localization','POST',{key,language:'en',value:name,revision:p.revision,operation:'set'});await contentLanguage.refresh();}}catch(e){status('Fiche enregistrée ; nom métier non sauvegardé : '+e.message,true);return;}}status('Enregistré');}
  }catch(e){status(e.message,true);if(old&&current===t){try{showDependencies(await api(endpoint(t)+'/'+old+'/dependencies'));}catch{}}}
  finally{busy=false;submit.disabled=false;}
 };
-try{({config,token}=await api('/api/config'));for(const [t,d] of Object.entries(config)){const b=button(d.label,()=>choose(t));b.dataset.table=t;el('nav').append(b);}el('mechanicsEffects').onclick=()=>choose('effects').catch(e=>status(e.message,true));el('mechanicsResolutions').onclick=()=>choose('resolutions').catch(e=>status(e.message,true));el('mechanicsEvents').onclick=()=>choose('events').catch(e=>status(e.message,true));el('mechanicsObjectives').onclick=()=>choose('objectives').catch(e=>status(e.message,true));attachLaboratory({panel:el('laboratory'),api,status,contentLanguage});el('labOpen').onclick=()=>{if(busy)return;epoch++;el('localization').hidden=true;el('referenceArea').hidden=true;el('laboratory').hidden=false;el('title').textContent='Laboratoire commun';status('');for(const b of el('nav').children)b.setAttribute('aria-current','false');};openLocalization=attachLocalization({panel:el('localization'),api,status,onChanged:()=>contentLanguage.refresh()});el('locOpen').onclick=()=>showLocalization().catch(e=>status(e.message,true));await contentLanguage.refresh().catch(e=>status(e.message,true));await choose('sponsors');}catch(e){status(e.message,true);}
+el('technicalMode').onchange=()=>{technical=el('technicalMode').checked;render();makeFilters();};el('qualificationMode').onchange=()=>{qualification=el('qualificationMode').checked;makeFilters();render();};
+try{({config,token}=await api('/api/config'));qualification=location.port!=='55434'&&document.querySelector('header span').textContent.includes('QUALIFICATION');el('qualificationMode').checked=qualification;for(const [t,d] of Object.entries(config)){const b=button(d.label,()=>choose(t));b.dataset.table=t;el('nav').append(b);}el('mechanicsEffects').onclick=()=>choose('effects').catch(e=>status(e.message,true));el('mechanicsResolutions').onclick=()=>choose('resolutions').catch(e=>status(e.message,true));el('mechanicsEvents').onclick=()=>choose('events').catch(e=>status(e.message,true));el('mechanicsObjectives').onclick=()=>choose('objectives').catch(e=>status(e.message,true));attachLaboratory({panel:el('laboratory'),api,status,contentLanguage});el('labOpen').onclick=()=>{if(busy)return;epoch++;el('localization').hidden=true;el('referenceArea').hidden=true;el('laboratory').hidden=false;el('title').textContent='Laboratoire commun';status('');for(const b of el('nav').children)b.setAttribute('aria-current','false');};openLocalization=attachLocalization({panel:el('localization'),api,status,onChanged:()=>contentLanguage.refresh()});el('locOpen').onclick=()=>showLocalization().catch(e=>status(e.message,true));await contentLanguage.refresh().catch(e=>status(e.message,true));await choose('sponsors');}catch(e){status(e.message,true);}
 
 async function showLocalization(key=''){if(busy)return;epoch++;closeEditor();el('referenceArea').hidden=true;el('laboratory').hidden=true;el('localization').hidden=false;el('title').textContent='Localisation';status('');for(const b of el('nav').children)b.setAttribute('aria-current','false');await openLocalization(key,contentLanguage.language);}
 contentLanguage.subscribe(()=>{render();const input=el('fields').querySelector('[name=name_key]');const hint=el('fields').querySelector('[data-translation-hint]');if(input&&hint)hint.textContent=translatedName(input.value);for(const opt of el('fields').querySelectorAll('option[data-name-key]'))opt.textContent=translatedName(opt.dataset.nameKey)+' · '+opt.value;});

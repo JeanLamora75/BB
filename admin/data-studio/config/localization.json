@@ -18,6 +18,10 @@
     "sponsors",
     "objectives",
     "laboratory",
-    "test"
+    "test",
+    "triggers",
+    "conditions",
+    "effects",
+    "resolutions"
   ]
 }

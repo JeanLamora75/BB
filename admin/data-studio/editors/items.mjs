@@ -25,7 +25,7 @@ export async function attachItemPreview({fields,panel,api,record,active,status})
  panel.hidden=false;q('actions').hidden=!saved;q('hint').textContent=saved?'Test local de la définition enregistrée, sans écriture SQL.':'Enregistrer l’objet avant de le tester.';
  if(!saved)return;
  const resolution=await api('/api/mechanics/resolutions/'+saved.resolution_code);if(!active())return;
- q('forced').replaceChildren(new Option('Aléatoire',''));for(const o of resolution.outcomes)q('forced').add(new Option(o.code,o.code));
+ q('forced').replaceChildren(new Option('Aléatoire',''));for(const o of resolution.outcomes)q('forced').add(new Option(o.face!=null?'Face '+o.face:'Résultat '+(p.outcomes.indexOf(o)+1),o.code));
  q('consume').hidden=saved.kind!=='consumable';q('equip').hidden=q('unequip').hidden=saved.kind!=='equipment';q('stock-label').hidden=saved.kind!=='consumable';
  q('stock').value='2';q('reset').onclick=()=>{if(!busy)reset();};q('consume').onclick=()=>run('consume');q('equip').onclick=()=>run('equip');q('unequip').onclick=()=>run('unequip');for(const b of panel.querySelectorAll('button'))b.disabled=false;reset();
 }

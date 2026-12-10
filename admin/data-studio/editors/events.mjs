@@ -3,7 +3,7 @@ export async function attachEventEditor({fields,panel,api,active,status}){
  const q=k=>panel.querySelector('[data-'+k+']');
  let state,notification=null,lastOccurrence=null,busy=false,revision=0;
  const reset=()=>{revision++;state={health:100,base_strength:4,reputation:10,treasury:1000,active:[]};notification=null;lastOccurrence=null;q('result').textContent='Santé 100 · Force 4 · Réputation 10 · Trésorerie 1000';q('notification').textContent='Aucune notification';q('read').disabled=true;};
- const refresh=async()=>{const n=++revision;const id=get('resolution_code').value;q('forced').replaceChildren(new Option('Aléatoire',''));if(!id)return;try{const p=await api('/api/mechanics/resolutions/'+id);if(active()&&n===revision)for(const o of p.outcomes)q('forced').add(new Option(o.code,o.code));}catch(e){if(active())status(e.message,true);}};
+ const refresh=async()=>{const n=++revision;const id=get('resolution_code').value;q('forced').replaceChildren(new Option('Aléatoire',''));if(!id)return;try{const p=await api('/api/mechanics/resolutions/'+id);if(active()&&n===revision)for(const o of p.outcomes)q('forced').add(new Option(o.face!=null?'Face '+o.face:o.weight!=null?'Résultat pondéré '+(p.outcomes.indexOf(o)+1):'Résultat unique',o.code));}catch(e){if(active())status(e.message,true);}};
  get('resolution_code').addEventListener('change',refresh);
  q('reset').onclick=()=>{if(!busy)reset();};
  q('read').onclick=()=>{if(notification&&!busy){notification={...notification,read:true};q('notification').textContent=notification.message_key+' — lue (aucun effet réappliqué)';q('read').disabled=true;}};

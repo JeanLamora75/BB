@@ -1,4 +1,4 @@
-export async function attachObjectiveEditor({fields,panel,api,record,active,status}){
+export async function attachObjectiveEditor({labelFor,allowedRow,fields,panel,api,record,active,status}){
  const get=k=>fields.querySelector('[name="'+k+'"]'),q=k=>panel.querySelector('[data-'+k+']');
  const effects=await api('/api/references/effects');if(!active())return null;
  let rewards=[],facts=[],state,accepted=false,settled=false,busy=false;
@@ -10,7 +10,7 @@ export async function attachObjectiveEditor({fields,panel,api,record,active,stat
   for(const [i,r] of rewards.entries()){
    const row=document.createElement('div');row.className='reward-row';
    const threshold=document.createElement('input');threshold.type='number';threshold.min='0';threshold.step='1';threshold.value=r.threshold??'';threshold.setAttribute('aria-label','Seuil');threshold.oninput=()=>{r.threshold=threshold.value===''?null:Number(threshold.value);};
-   const select=document.createElement('select');select.setAttribute('aria-label','Effet de récompense');select.add(new Option('— Choisir —',''));for(const e of effects)select.add(new Option(e.code+' · '+e.type+' '+e.value,e.code));select.value=r.effect_code;select.onchange=()=>r.effect_code=select.value;
+   const select=document.createElement('select');select.setAttribute('aria-label','Effet de récompense');select.add(new Option('— Choisir —',''));for(const e of effects.filter(e=>allowedRow(e)||e.code===r.effect_code))select.add(new Option(labelFor('effects',e),e.code));select.value=r.effect_code;select.onchange=()=>r.effect_code=select.value;
    row.append(threshold,select);
    for(const [label,step] of [['↑',-1],['↓',1],['Retirer',0]]){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=label;b.disabled=step!==0&&(i+step<0||i+step>=rewards.length);b.onclick=()=>{if(step===0)rewards.splice(i,1);else [rewards[i],rewards[i+step]]=[rewards[i+step],rewards[i]];render();};row.append(b);}
    list.append(row);
