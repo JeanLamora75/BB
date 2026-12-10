@@ -198,6 +198,29 @@ export async function qualifySponsorsImagesBrowser(options){
   await inspector.getByRole('button',{name:'Fermer'}).click();
   assert.equal(await effectRow.locator('.sp-name').evaluate(n=>n===document.activeElement),true);
   assert.equal(Number((await row('effects','fixture_effect')).value),4);
+  await nav('resolutions');
+  const resolutionRow=page.locator('#rows tr[data-sponsor-code="fixture_resolution"]');
+  await resolutionRow.locator('.sp-name').click();
+  await inspector.waitFor({state:'visible'});
+  await inspector.locator('.sp-resolution-outcome').filter({hasText:'fixture_outcome'}).waitFor();
+  assert.match(await inspector.innerText(),/Résultat unique/);
+  assert.equal(await inspector.locator('.sp-resolution-outcome ol li').count(),1);
+  await inspector.getByRole('button',{name:'Tester la résolution'}).click();
+  await page.locator('#editor').waitFor({state:'visible'});
+  assert.equal(await page.locator('#fields .sp-editor-section').count(),2);
+  const resolutionPanel=page.locator('#resolutionEditor');
+  await resolutionPanel.waitFor({state:'visible'});
+  assert.equal(await resolutionPanel.locator('.sp-resolution-row').count(),1);
+  await resolutionPanel.locator('[data-forced]').selectOption('fixture_outcome');
+  await resolutionPanel.locator('[data-force]').click();
+  await resolutionPanel.locator('[data-result]').filter({hasText:'fixture_outcome'}).waitFor();
+  await resolutionPanel.getByRole('button',{name:'Retirer l’effet fixture_effect du résultat 1'}).click();
+  assert.equal(await resolutionPanel.locator('.effect-links li').count(),0);
+  await page.locator('#cancel').click();
+  await page.locator('#editor').waitFor({state:'hidden'});
+  await inspector.getByRole('button',{name:'Fermer'}).click();
+  assert.equal(await resolutionRow.locator('.sp-name').evaluate(n=>n===document.activeElement),true);
+  assert.equal((await db.query("SELECT count(*)::int AS n FROM outcome_effects WHERE outcome_code='fixture_outcome'")).rows[0].n,1);
   assert.deepEqual(errors,[]);console.log('BROWSER/CSV: sponsor FR/EN, origin, logo, duplicate, downloads, legacy imports, item fallback, stale preview and explicit unlink OK');
  }finally{if(browser)await browser.close();if(web)await web.close();else await pool.end();await rm(temp,{recursive:true,force:true});}
 }
