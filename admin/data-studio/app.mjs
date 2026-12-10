@@ -1,4 +1,4 @@
-import {createSponsorView,sponsorLogo} from '/components/sponsor-view.mjs';
+import {createSponsorView,referenceImage} from '/components/sponsor-view.mjs';
 import {encodeReferenceCsv} from '/components/reference-csv.mjs';
 import {businessLabel,businessValue,qualificationGroup,nameKey,generatedCode,searchableSelect} from '/components/business-labels.mjs';
 import {createContentLanguage} from '/components/content-language.mjs';
@@ -53,10 +53,10 @@ function render(){
  if(!current)return;
  const d=config[current];el('head').replaceChildren();el('rows').replaceChildren();
  const h=document.createElement('tr');
- const columns=current==='sponsors'&&!technical?[['logo_file','Logo'],['business_name','Nom métier'],['slogan_key','Slogan'],['origin_destination_id','Origine'],['reach','Rayonnement'],['__complete','Complétude'],['created_at','Créé le']]:[['business_name','Nom métier'],...(technical?[['code','Code technique']]:[]),...Object.entries(d.fields).filter(([k])=>technical||k!=='name_key').map(([k,f])=>[k,f.label]),['created_at','Créé le']];
+ const columns=current==='items'&&!technical?[['icon_file','Icône'],['business_name','Nom métier'],['kind','Type'],['price','Prix'],['resolution_code','Résolution'],['__complete','Complétude'],['created_at','Créé le']]:current==='sponsors'&&!technical?[['logo_file','Logo'],['business_name','Nom métier'],['slogan_key','Slogan'],['origin_destination_id','Origine'],['reach','Rayonnement'],['__complete','Complétude'],['created_at','Créé le']]:[['business_name','Nom métier'],...(technical?[['code','Code technique']]:[]),...Object.entries(d.fields).filter(([k])=>technical||k!=='name_key').map(([k,f])=>[k,f.label]),['created_at','Créé le']];
  for(const [k,label] of columns){
   const th=cell(h,'th','');th.setAttribute('aria-sort',sortKey===k?(ascending?'ascending':'descending'):'none');
-  if(current==='sponsors'&&['logo_file','__complete'].includes(k)){th.textContent=label;continue;}
+  if(['sponsors','items'].includes(current)&&['logo_file','icon_file','__complete'].includes(k)){th.textContent=label;continue;}
   const b=button(label+(sortKey===k?(ascending?' ↑':' ↓'):''),()=>{if(sortKey===k)ascending=!ascending;else{sortKey=k;ascending=k!=='created_at';}render();});b.className='sort';if(k==='created_at')b.dataset.dateSort='yes';th.append(b);
  }
  cell(h,'th','Actions');el('head').append(h);
@@ -65,11 +65,11 @@ function render(){
  visible.sort((a,b)=>{const x=sortKey==='business_name'?labelFor(current,a):a[sortKey],y=sortKey==='business_name'?labelFor(current,b):b[sortKey];if(sortKey==='created_at'){if(x==null||y==null)return (x==null?(y==null?0:1):-1)||a.code.localeCompare(b.code);return (ascending?1:-1)*(Date.parse(x)-Date.parse(y))||a.code.localeCompare(b.code);}const cmp=x==null?(y==null?0:1):y==null?-1:typeof x==='number'&&typeof y==='number'?x-y:fieldDisplay(x,d.fields[sortKey],sortKey).localeCompare(fieldDisplay(y,d.fields[sortKey],sortKey),'fr',{numeric:true});return (ascending?cmp:-cmp)||a.code.localeCompare(b.code);});
  visibleRows=visible;
  for(const r of visible){
-  const tr=document.createElement('tr');if(current==='sponsors')tr.dataset.sponsorCode=r.code;for(const [k] of columns){const td=cell(tr,'td',k==='business_name'?labelFor(current,r):fieldDisplay(r[k],d.fields[k],k));if(k==='created_at')td.className='creation-date';if(current==='sponsors'&&k==='logo_file'&&!technical)td.replaceChildren(sponsorLogo(r));if(current==='sponsors'&&k==='business_name'){const view=button(labelFor(current,r),()=>sponsorView.select(r));view.className='sp-name secondary';view.dataset.sponsorCode=r.code;td.replaceChildren(view);}if(k==='__complete')td.textContent=incomplete(current,r)?'À compléter':'Renseigné';}
+  const tr=document.createElement('tr');if(['sponsors','items'].includes(current))tr.dataset.sponsorCode=r.code;for(const [k] of columns){const td=cell(tr,'td',k==='business_name'?labelFor(current,r):fieldDisplay(r[k],d.fields[k],k));if(k==='created_at')td.className='creation-date';if(!technical&&((current==='sponsors'&&k==='logo_file')||(current==='items'&&k==='icon_file')))td.replaceChildren(referenceImage(current,r));if(['sponsors','items'].includes(current)&&k==='business_name'){const view=button(labelFor(current,r),()=>sponsorView.select(r));view.className='sp-name secondary';view.dataset.sponsorCode=r.code;td.replaceChildren(view);}if(k==='__complete')td.textContent=incomplete(current,r)?'À compléter':'Renseigné';}
   const actions=cell(tr,'td','');actions.append(button('Modifier',()=>edit(r)),button('Dupliquer',()=>edit({...r,sourceCode:r.code,code:''},true)),button('Supprimer',async()=>{if(busy)return;const t=current;if(confirm('Supprimer '+labelFor(t,r)+' ?')){await api(endpoint(t)+'/'+r.code,'DELETE');if(current===t){await load();status('Supprimé');}}}));el('rows').append(tr);
  }
  if(!visible.length){const tr=document.createElement('tr'),td=cell(tr,'td',records.length?'Aucun résultat pour ces filtres.':'Aucun enregistrement. Cliquez sur Nouveau pour commencer.');td.colSpan=columns.length+1;td.className='empty';el('rows').append(tr);}
- sponsorView.render(visible,current==='sponsors'&&!el('referenceArea').hidden);
+ sponsorView.render(visible,['sponsors','items'].includes(current)&&!el('referenceArea').hidden,current);
 }
 async function load(){const n=++epoch,t=current;const result=await relationRows(t);if(t==='sponsors'){const places=await api('/api/destinations');if(n!==epoch||t!==current)return;destinationLabels=new Map(places.map(p=>[p.id,p.label+' · '+p.territoryId]));}await Promise.all([...new Set(Object.values(config[t].fields).filter(f=>f.relation).map(f=>f.relation))].map(relationRows));if(n!==epoch||t!==current)return;records=result;makeFilters();render();status(records.length+' enregistrement(s)');}
 async function choose(t){if(busy)return;el('localization').hidden=true;el('laboratory').hidden=true;el('referenceArea').hidden=false;closeCsv();current=t;records=[];editing=null;sortKey='created_at';ascending=false;closeEditor();el('dependencies').hidden=true;el('search').value='';el('title').textContent=config[t].label;makeFilters();render();for(const b of el('nav').children)b.setAttribute('aria-current',String(b.dataset.table===t));await load();}
@@ -160,10 +160,10 @@ async function edit(r={},duplicate=false){
  const codeInput=el('fields').querySelector('[name=code]'),keyInput=el('fields').querySelector('[name=name_key]');if(!editing&&keyInput)codeInput.addEventListener('input',()=>{keyInput.value=t+'.'+codeInput.value+'.name';if(t==='sponsors')for(const k of ['description_key','slogan_key']){const i=el('fields').querySelector('[name='+k+']');if(i.value)i.value='sponsors.'+codeInput.value+'.'+k.replace('_key','');}});
  const translationButton=keyInput&&[...keyInput.parentElement.querySelectorAll('button')][0];if(translationButton)nameLabel.append(translationButton);
  nameInput.id='businessName';nameInput.required=!editing&&!technical;
- el('editor').classList.toggle('sp-editor',t==='sponsors');
- if(t==='sponsors'){
+ el('editor').classList.toggle('sp-editor',['sponsors','items'].includes(t));
+ if(['sponsors','items'].includes(t)){
   const fields=el('fields');
-  const groups=[['Identité',[]],['Communication · EN / FR',['slogan_key','description_key']],['Implantation',['origin_destination_id','reach']],['Visuel',['logo_file']]];
+  const groups=t==='items'?[['Identité',['kind']],['Visuels',['icon_file','illustration_file']],['Mécanique',['price','resolution_code']]]:[['Identité',[]],['Communication · EN / FR',['slogan_key','description_key']],['Implantation',['origin_destination_id','reach']],['Visuel',['logo_file']]];
   for(const [title,keys] of groups){const section=document.createElement('section');section.className='sp-editor-section';const h=document.createElement('h3');h.textContent=title;section.append(h);if(title==='Identité')section.append(nameLabel);for(const key of keys){const field=fields.querySelector('[data-field='+key+']');if(field)section.append(field);}fields.append(section);}
   fields.append(techDetails);
  }
