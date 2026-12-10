@@ -27,7 +27,7 @@ Rapports Windows transmis par le porteur rapprochés des assertions des scripts 
 | Q04.2 | Contributions | LAB Q04.1–4/C03, U01 objectives | Non homologué exclu, doublons ignorés, périmètre match en unitaire | Conforme | — |
 | Q04.3 | Paliers | LAB Q04.1–4, U01 objectives | 0/500/1500 PO en PostgreSQL, 3 faits meilleur palier en unitaire | Conforme | — |
 | Q04.4 | Règlement répété | LAB Q04.1–4/C03/P01 | Même match rejoué séquentiellement, simultanément et après redémarrage, aucun second crédit | Conforme | — |
-| Q05.1 | Création via interface | ADMIN/MECH + captures R05 | Cinq fiches observées enregistrées, paliers 500/1500 visibles ; lecture SQL finale à effectuer | Partiel | R05 lecture seule adaptée aux codes générés |
+| Q05.1 | Création via interface | ADMIN/MECH + captures R05 + vérification SQL finale | Cinq fiches persistantes, sponsor et paliers conformes ; anomalie métrique réparée, validation serveur 8/8 | Conforme | Sélecteur corrigé, nouveau parcours navigateur non rejoué |
 | Q05.2 | Réutilisation | MECH M05/S01/S02 | Effet partagé, ordre et retrait sans suppression, même service | Conforme | — |
 | Q05.3 | CSV | ADMIN C01–C05, LOC L05 | Aller-retour, aperçu, blocage erreurs, rollback réel, conservation lignes absentes | Conforme | — |
 | Q05.4 | Intégrité | ADMIN A04/C03, MECH M04/M05 | Références inconnues et suppression utilisée refusées | Conforme | — |
@@ -37,7 +37,7 @@ Rapports Windows transmis par le porteur rapprochés des assertions des scripts 
 | Q06.4 | État métier | LOC L07/L08/L09 + R08 | R08 : empreintes 22 tables identiques, absence de nouvelles requêtes confirmée par porteur | Conforme | — |
 
 ## Bilan
-23 conformes, 1 partiel (R05), 0 échec constaté. Compter uniquement les écarts de preuve, pas rejouer les contrôles complets.
+24 conformes, 0 partiel, 0 échec non résolu dans le périmètre qualifié. Compter uniquement les écarts de preuve, pas rejouer les contrôles complets.
 
 ## DS-DEV07.2
 Banc résiduel R01–R04 sur nouvelles sessions bb_test : durée face 2, comparaison état métier hors lecture de notification, refus stock nul sans mutation, refus acceptation tardive sans mutation. Aucun rejeu des six faces.
@@ -48,4 +48,7 @@ DS-DEV07.3 distinct : non-régression projet, Labs et builds autonomes, exports,
 DS-DEV07.1, matrice et R01–R08 validés. DS-DEV07.2 autorisé : seulement les preuves résiduelles, sans rejouer les contrôles acquis.
 
 ## Résultats DS-DEV07.2
-R01–R04 : 4/4 OK, sessions lab_ceb3babcc19d4930ac79cfbf5f01edd5, lab_3e7bf95eaee44af7bd13939ca0d02359, lab_92a91d6f612e4c6f86014c646e37d335. R06–R08 validés par le porteur. R08 SHA256 avant/après 28c161917d89f4f3739699ea9d494ff0a257f87390982d04d94926d968a69bb3 ; observation réseau confirmée oralement. R05 captures : événement, potion et talisman uiq_fa6b89e388b7, sponsor/objectif codes générés dans session uiq_00f340ab9d77, deux effets de sessions différentes (500/1500). Catalogues temporaires perdus à fermeture normale ; preuve de nom par captures. Dernier contrôle SQL indépendant en lecture seule requis. Aucun rejeu.
+R01–R04 : 4/4 OK, sessions lab_ceb3babcc19d4930ac79cfbf5f01edd5, lab_3e7bf95eaee44af7bd13939ca0d02359, lab_92a91d6f612e4c6f86014c646e37d335. R06–R08 validés par le porteur. R08 SHA256 avant/après 28c161917d89f4f3739699ea9d494ff0a257f87390982d04d94926d968a69bb3 ; observation réseau confirmée oralement. R05 captures : événement, potion et talisman uiq_fa6b89e388b7, sponsor/objectif codes générés dans session uiq_00f340ab9d77, deux effets de sessions différentes (500/1500). Catalogues temporaires perdus à fermeture normale ; preuve de nom par captures. Dernier contrôle SQL en lecture seule exécuté par le porteur : OK. Aucun rejeu.
+
+## Clôture DS-DEV07.2 — 10 décembre 2026
+R05 : première vérification a confirmé événement et deux objets ; diagnostic ultérieur a identifié la métrique française au lieu de opponent_deaths. Correctif aba11dc3194ded6ea444ebb31adabb044cf1e162 : listes fermées et validation serveur ; 8/8 tests références, réparation ciblée bb_test OK, vérificateur R05 OK, correspondance unique sponsor spo_8ca1387329ce4f389a53aa6bc56db6d8 / objectif obj_40586c82eb064f91aa85e5978d638b03, récompenses 500/1500. Captures antérieures + persistance après réparation + test validation ; nouveau formulaire corrigé non rejoué au navigateur. R01–R08 consolidés ; clôture fonctionnelle DS-DEV07.2. Aucun test historique rejoué pour cette clôture.
