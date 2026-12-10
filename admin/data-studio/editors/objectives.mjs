@@ -9,10 +9,11 @@ export async function attachObjectiveEditor({labelFor,allowedRow,fields,panel,ap
   const list=q('rewards');list.replaceChildren();
   for(const [i,r] of rewards.entries()){
    const row=document.createElement('div');row.className='reward-row';
+   const title=document.createElement('strong');title.className='sp-tier-number';title.textContent='Palier '+(i+1);row.append(title);
    const threshold=document.createElement('input');threshold.type='number';threshold.min='0';threshold.step='1';threshold.value=r.threshold??'';threshold.setAttribute('aria-label','Seuil');threshold.oninput=()=>{r.threshold=threshold.value===''?null:Number(threshold.value);};
    const select=document.createElement('select');select.setAttribute('aria-label','Effet de récompense');select.add(new Option('— Choisir —',''));for(const e of effects.filter(e=>(!e.archived&&allowedRow(e))||e.code===r.effect_code))select.add(new Option(labelFor('effects',e),e.code));select.value=r.effect_code;select.onchange=()=>r.effect_code=select.value;
    row.append(threshold,select);
-   for(const [label,step] of [['↑',-1],['↓',1],['Retirer',0]]){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=label;b.disabled=step!==0&&(i+step<0||i+step>=rewards.length);b.onclick=()=>{if(step===0)rewards.splice(i,1);else [rewards[i],rewards[i+step]]=[rewards[i+step],rewards[i]];render();};row.append(b);}
+   for(const [label,step] of [['↑',-1],['↓',1],['Retirer',0]]){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=label;b.setAttribute('aria-label',(step===-1?'Monter':step===1?'Descendre':'Retirer')+' le palier '+(i+1));b.disabled=step!==0&&(i+step<0||i+step>=rewards.length);b.onclick=()=>{if(step===0)rewards.splice(i,1);else [rewards[i],rewards[i+step]]=[rewards[i+step],rewards[i]];render();};row.append(b);}
    list.append(row);
   }
   if(!rewards.length)list.textContent='Aucun effet de récompense.';
