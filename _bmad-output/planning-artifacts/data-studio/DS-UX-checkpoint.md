@@ -35,5 +35,7 @@ Validé intégralement. Voir DS-UX05.11-vue-ensemble.md. G01, compteurs attesté
 Validé intégralement. Voir DS-UX05.12-composants-transversaux.md. DS-UI-COM V1.0, vingt familles communes, protections et contrats spécialisés préservés.
 ## Clôture DS-UX05
 12/12 sous-étapes validées ; 168 maquettes conceptuelles ; D01–D328 validées. Clôture de conception, non qualification de l'application.
+## DS-UX06.1 — Audit de cohérence
+Validé intégralement : COH01–COH18 et GO documentaire conditionnel. Voir DS-UX06.1-audit-coherence.md. Réserve de traçabilité D001–D177 ; aucun GO développement.
 ## Garde-fous et reprise
-Aucun code, migration, modification Jira/main, ni fusion. Les prototypes interactifs conversationnels ne sont pas archivés à l'identique ici. Valeurs, exemples et calculs de démonstration non normatifs ; tests navigateur, accessibilité et contrats précis encore à qualifier. Ne pas produire d'assets graphiques définitifs sans protocole V2. Étape suivante exclusivement DS-UX06.1 audit de cohérence ; DS-UX06.2–06.5 et DS-UX07 non engagés.
+Aucun code, migration, modification Jira/main, ni fusion. Les prototypes interactifs conversationnels ne sont pas archivés à l'identique ici. Valeurs, exemples et calculs de démonstration non normatifs ; tests navigateur, accessibilité et contrats précis encore à qualifier. Ne pas produire d'assets graphiques définitifs sans protocole V2. Étape suivante exclusivement DS-UX06.2 consolidation des maquettes et gabarits ; DS-UX06.3–06.5 et DS-UX07 non engagés.
