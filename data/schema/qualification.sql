@@ -113,3 +113,6 @@ CREATE TABLE IF NOT EXISTS public.sim_objective_contributions (
   FOREIGN KEY(objective_instance_id,match_id) REFERENCES active_objectives(id,match_id),
   FOREIGN KEY(fact_id,match_id) REFERENCES sim_match_facts(id,match_id)
 );
+
+-- DS-DEV05.5 : small durable receipt map, scoped to the test inventory row.
+ALTER TABLE public.sim_inventory ADD COLUMN IF NOT EXISTS consumption_receipts jsonb NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(consumption_receipts)='object');

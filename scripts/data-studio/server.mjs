@@ -19,7 +19,7 @@ async function body(req,limit=65536){
  try{return JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{throw Object.assign(Error('JSON invalide'),{status:400});}
 }
 export async function startDataStudio({port=55434,db:provided}={}){
- const db=provided??await createDatabase('app');let server,labDb;
+ const db=provided??await createDatabase('app');let server,labDb,labOpening;
  const token=randomBytes(32).toString('hex');
  const matches=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s)&&timingSafeEqual(Buffer.from(s),Buffer.from(token));
  try{
@@ -80,7 +80,7 @@ export async function startDataStudio({port=55434,db:provided}={}){
    if(path==='/api/laboratory'&&req.method==='POST'){
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
     const data=await body(req);
-    labDb??=await createDatabase('test');
+    if(!labDb){labOpening??=createDatabase('test');try{labDb=await labOpening;}catch(e){labOpening=null;throw e;}}
     await labDb.check();
     return send(res,200,await laboratory(labDb,data));
    }

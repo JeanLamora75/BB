@@ -1,3 +1,4 @@
+import {migrateLabReceipts} from './migrate-lab-receipts.mjs';
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {connectionOptions,readCredentials,createDatabase} from '../../src/data-studio/database.mjs';
@@ -66,6 +67,11 @@ export async function prepareDataStudio(session,progress=()=>{},cancelled=()=>fa
     await runScript('./apply-schema.mjs');
     if(await inspect())throw Error('BB-DATA-002 : preparation non confirmee.');
   }
+  if(cancelled())return;
+  const testDb=await createDatabase('test',{secrets});
+  let receiptReady;
+  try{await testDb.check();const {rows}=await testDb.query("SELECT data_type,is_nullable FROM information_schema.columns WHERE table_schema='public' AND table_name='sim_inventory' AND column_name='consumption_receipts'");receiptReady=rows[0]?.data_type==='jsonb'&&rows[0]?.is_nullable==='NO';if(rows.length&&!receiptReady)throw Error('BB-DATA-002 : preparation non confirmee.');}finally{await testDb.close();}
+  if(!receiptReady){progress('Migration des recus de consommation bb_test');await migrateLabReceipts(session.id);}
   console.log('[BB-DATA] bb : 11 tables attendues accessibles');
   console.log('[BB-DATA] bb_test : 22 tables attendues accessibles');
 }

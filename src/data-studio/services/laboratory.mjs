@@ -17,7 +17,7 @@ async function context(c,p){
  if(!team)throw bad('Session inconnue');
  const char=await one(c,'SELECT * FROM public.sim_characters WHERE team_id=$1 AND code=$2',[team.id,p+'_character']);
  const item=await one(c,'SELECT * FROM public.sim_item_instances WHERE team_id=$1 AND item_code=$2',[team.id,p+'_talisman']);
- const inv=await one(c,'SELECT quantity FROM public.sim_inventory WHERE team_id=$1 AND item_code=$2',[team.id,p+'_potion']);
+ const inv=await one(c,'SELECT quantity,consumption_receipts FROM public.sim_inventory WHERE team_id=$1 AND item_code=$2',[team.id,p+'_potion']);
  const {rows:effects}=await c.query('SELECT * FROM public.active_effects WHERE character_id=$1 ORDER BY id',[char.id]);
  const state={health:char.health,base_strength:char.base_strength,reputation:char.reputation,treasury:team.treasury,active:effects.filter(e=>e.enabled&&e.remaining_matches>0&&e.item_instance_id===null).map(e=>({code:e.effect_code,delta:e.applied_value,remaining:e.remaining_matches}))};
  return {team,char,item,inv,effects,state};
@@ -48,21 +48,29 @@ export async function laboratory(db,input){
   if(action==='event'){
    if(typeof input.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(input.date)||typeof input.force!=='boolean')throw bad('Date ou forçage invalide');
    const event=await one(c,'SELECT code,trigger_code,condition_code,resolution_code,probability::float8*100 AS probability,cooldown_days,name_key FROM public.events WHERE code=$1',[p+'_event']);
-   const last=await one(c,'SELECT max(occurred_on)::text AS date FROM public.sim_event_occurrences WHERE character_id=$1 AND event_code=$2',[x.char.id,event.code]);
+   const attempt=await one(c,'SELECT applied FROM public.sim_event_occurrences WHERE occurrence_key=$1',[p+'_event_'+input.date]);
+   if(attempt)return {...await view(c,p),reason:'already_evaluated',trace:[]};
+   const last=await one(c,'SELECT max(occurred_on)::text AS date FROM public.sim_event_occurrences WHERE character_id=$1 AND event_code=$2 AND applied=true',[x.char.id,event.code]);
    const result=await previewEvent(c,{event,state:x.state,context:{trigger:'daily',date:input.date,lastOccurrence:last.date,active:x.char.active,tavern_accessible:x.char.tavern_accessible,in_match:x.char.in_match,severely_injured:x.char.severely_injured},forceOccurrence:input.force,forcedCode:face===null?null:p+'_brawl_'+face});
    if(result.occurred){
     const occurrence=await one(c,'INSERT INTO public.sim_event_occurrences(event_code,character_id,occurrence_key,occurred_on,outcome_code,applied) VALUES($1,$2,$3,$4,$5,true) RETURNING id',[event.code,x.char.id,p+'_event_'+input.date,input.date,result.outcome.code]);
     await persist(c,x,result,p+'_event_'+input.date,occurrence.id);
     await c.query('INSERT INTO public.sim_notifications(occurrence_id,message_key) VALUES($1,$2)',[occurrence.id,event.name_key]);
+   }else if(result.reason==='probability'){
+    await c.query('INSERT INTO public.sim_event_occurrences(event_code,character_id,occurrence_key,occurred_on,applied) VALUES($1,$2,$3,$4,false)',[event.code,x.char.id,p+'_event_'+input.date,input.date]);
    }
    return {...await view(c,p),reason:result.reason,trace:result.trace};
   }
   if(action==='login'){
    await c.query('UPDATE public.sim_notifications n SET read_at=COALESCE(n.read_at,now()) FROM public.sim_event_occurrences o WHERE n.occurrence_id=o.id AND o.character_id=$1',[x.char.id]);
   }else if(action==='consume'){
+   if(typeof input.requestId!=='string'||! /^(?:[a-f0-9]{32}|[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/.test(input.requestId))throw bad('Identifiant de consommation requis');
+   const requestId=input.requestId.replaceAll('-','');
+   const receipt=x.inv.consumption_receipts[requestId];
+   if(receipt){if(receipt.face!==face)throw bad('Rejeu contradictoire');return {...await view(c,p),reason:'already_consumed'};}
    const result=await previewItem(c,{itemCode:p+'_potion',action,state:x.state,stock:x.inv.quantity,forcedCode:face===null?null:p+'_potion_'+face});
    await persist(c,x,result,p+'_consume_'+randomUUID().replaceAll('-',''));
-   await c.query('UPDATE public.sim_inventory SET quantity=$3 WHERE team_id=$1 AND item_code=$2',[x.team.id,p+'_potion',result.stockAfter]);
+   await c.query('UPDATE public.sim_inventory SET quantity=$3,consumption_receipts=consumption_receipts || jsonb_build_object($4::text,$5::jsonb) WHERE team_id=$1 AND item_code=$2',[x.team.id,p+'_potion',result.stockAfter,requestId,JSON.stringify({face,outcome:result.outcome.code})]);
   }else if(action==='equip'||action==='unequip'){
    const rows=x.effects.filter(e=>e.item_instance_id===x.item.id);
    const result=await previewItem(c,{itemCode:p+'_talisman',action,state:x.state,forcedCode:face===null?null:p+'_talisman_'+face,instance:{code:p+'_instance',item_code:x.item.item_code,resolution_code:x.item.resolution_code,initial_outcome_code:x.item.initial_outcome_code,applied_delta:x.item.initial_outcome_code===null?null:rows.reduce((n,e)=>n+e.applied_value,0),equipped:x.item.equipped_character_id!==null}});

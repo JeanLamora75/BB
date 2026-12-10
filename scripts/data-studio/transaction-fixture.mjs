@@ -22,7 +22,7 @@ export async function seedFixture(c,p,{accept=true}={}) {
   for(const t of fixture.sponsor.tiers){const e=await effect('reward_'+t.threshold,{type:'treasury_delta',value:t.value});await q('INSERT INTO public.objective_rewards VALUES($1,$2,$3,0)',[code('objective'),t.threshold,e]);}
   const team=(await q('INSERT INTO public.sim_teams(code,treasury) VALUES($1,$2) RETURNING id',[code('team'),fixture.team.treasury])).rows[0].id;
   const character=(await q('INSERT INTO public.sim_characters(team_id,code,health,base_strength,reputation) VALUES($1,$2,$3,$4,$5) RETURNING id',[team,code('character'),fixture.character.health,fixture.character.base_strength,fixture.character.reputation])).rows[0].id;
-  await q('INSERT INTO public.sim_inventory VALUES($1,$2,$3)',[team,code('potion'),fixture.potions]);
+  await q('INSERT INTO public.sim_inventory(team_id,item_code,quantity) VALUES($1,$2,$3)',[team,code('potion'),fixture.potions]);
   const item=(await q('INSERT INTO public.sim_item_instances(team_id,item_code,resolution_code) VALUES($1,$2,$2) RETURNING id',[team,code('talisman')])).rows[0].id;
   const match=(await q('INSERT INTO public.sim_matches(team_id,code) VALUES($1,$2) RETURNING id',[team,code('match')])).rows[0].id;
   const objective=accept?(await q('INSERT INTO public.active_objectives(objective_code,team_id,match_id) VALUES($1,$2,$3) RETURNING id',[code('objective'),team,match])).rows[0].id:null;
