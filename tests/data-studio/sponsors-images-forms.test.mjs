@@ -9,7 +9,7 @@ import {saveRecord,validateRecord} from '../../src/data-studio/services/referenc
 import {previewCsv,serializeCsv} from '../../src/data-studio/services/csv.mjs';
 import {startDataStudio} from '../../scripts/data-studio/server.mjs';
 
-const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a+XcAAAAASUVORK5CYII=','base64');
+const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4////fwAJ+wP9KobjigAAAABJRU5ErkJggg==','base64');
 test('direct files: list, bounded preview, no traversal or animation',async()=>{
  const root=await mkdtemp(join(tmpdir(),'bb-image-test-'));
  try{

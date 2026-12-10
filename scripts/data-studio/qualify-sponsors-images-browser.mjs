@@ -20,7 +20,7 @@ export async function qualifySponsorsImagesBrowser(options){
   await cp(join(repo,'admin/data-studio/config/localization.json'),join(temp,'config.json'));
   const root=join(temp,'assets');await mkdir(join(root,'items'),{recursive:true});await mkdir(join(root,'sponsors'));
   // Test fixtures only, outside versioned assets and real catalogs.
-  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a+XcAAAAASUVORK5CYII=','base64');
+  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4////fwAJ+wP9KobjigAAAABJRU5ErkJggg==','base64');
   await writeFile(join(root,'items','potion.png'),png);await writeFile(join(root,'sponsors','guild.png'),png);
   web=await startDataStudio({port:0,db,imageOptions:{assetRoot:root},localizationOptions:{configFile:pathToFileURL(join(temp,'config.json')),localeRoot:pathToFileURL(join(temp,'locales')+'/')}});
   browser=await chromium.launch({headless:true});const page=await browser.newPage({acceptDownloads:true});
