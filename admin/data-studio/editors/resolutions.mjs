@@ -58,5 +58,5 @@ export async function attachResolutionEditor({labelFor,allowedRow,fields,panel,a
  const test=async force=>{const n=++serial;try{const input=payload();if(!input.resolution.code)input.resolution.code='preview';const p=await api('/api/mechanics/resolutions/preview','POST',{...input,forcedCode:force?forced.value:null});if(active()&&n===serial)result.textContent='Résultat : '+p.code+(p.face!==null?' · face '+p.face:'')+' · Effets : '+(p.effects?.join(', ')||'aucun')+' — aucune écriture.';}catch(e){if(active()&&n===serial)status(e.message,true);}};
  panel.querySelector('[data-random]').onclick=()=>test(false);
  panel.querySelector('[data-force]').onclick=()=>test(true);
- panel.hidden=false;render();panel.querySelector('[data-simulation]').hidden=true;return payload;
+ panel.hidden=false;render();attachSimulation({panel,api,payload,forced,active,status});return payload;
 }

@@ -5,7 +5,7 @@ import {laboratory} from '../../src/data-studio/services/laboratory.mjs';
 import {previewItem} from '../../src/data-studio/services/items.mjs';
 import {getObjective,storeObjective,previewObjective} from '../../src/data-studio/services/objectives.mjs';
 import {previewEvent} from '../../src/data-studio/services/events.mjs';
-import {simulateResolution,advanceMatch} from '../../src/data-studio/services/simulation.mjs';
+import {simulateResolution,advance,advanceMatch,initialState} from '../../src/data-studio/services/simulation.mjs';
 import {getResolution,storeResolution,drawResolution} from '../../src/data-studio/services/resolutions.mjs';
 import {previewEffect} from '../../src/data-studio/services/effects.mjs';
 import {csvColumns,serializeCsv,previewCsv,confirmCsv} from '../../src/data-studio/services/csv.mjs';
@@ -41,7 +41,7 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
     else res.end(content);
     return;
    }
-   if(req.method==='GET'&&path==='/api/config')return send(res,200,{config,domain,token});
+   if(req.method==='GET'&&path==='/api/config')return send(res,200,{config,domain,token,initialState:initialState()});
    if(['/api/localization/catalog','/api/localization/business','/api/localization/resolve'].includes(path)){
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
     if(req.method==='GET'&&path.endsWith('/catalog'))return send(res,200,await listTranslations(localizationOptions));
@@ -69,10 +69,10 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
     if(path==='/api/localization/preview'&&req.method==='POST')return send(res,200,await previewTranslation(await body(req,1100000),localizationOptions));
     return send(res,405,{error:'Opération interdite'});
    }
-   if(req.method==='POST'&&(path==='/api/laboratory'||path.startsWith('/api/mechanics/simulation/')||(/^\/api\/mechanics\/(effects|events|objectives|items)\/preview$/.test(path))))return send(res,409,{error:'Simulation historique suspendue : adaptation DS-FIX03. Les définitions restent administrables.'});
+
    if(path==='/api/mechanics/effects/preview'&&req.method==='POST'){
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
-    const data=await body(req);return send(res,200,previewEffect(data?.effect,data?.state));
+    const data=await body(req);return send(res,200,previewEffect(data?.effect,data?.state??initialState(),{source:data?.source??null,conditionResults:data?.conditionResults??{}}));
    }
    if(path==='/api/mechanics/resolutions/preview'&&req.method==='POST'){
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
@@ -81,7 +81,7 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
    if(req.method==='POST'&&(path==='/api/mechanics/simulation/draw'||path==='/api/mechanics/simulation/match')){
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
     const data=await body(req,1100000);
-    return send(res,200,path.endsWith('/draw')?await simulateResolution(db,data):advanceMatch(data?.state));
+    return send(res,200,path.endsWith('/draw')?await simulateResolution(db,data):advance(data?.state,data?.unit??'matches',data?.conditionResults??{}));
    }
    const resolution=path.match(/^\/api\/mechanics\/resolutions(?:\/([a-z0-9_]+))?$/);
    if(resolution){
