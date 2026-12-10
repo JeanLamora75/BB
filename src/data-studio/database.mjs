@@ -1,3 +1,4 @@
+import { withTransaction } from './transaction.mjs';
 import { readFile, lstat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { distribution, runtimePaths } from '../../scripts/data-studio/postgres-contract.mjs';
@@ -33,6 +34,7 @@ export async function createDatabase(target, { secrets, Pool } = {}) {
       if (rows[0]?.role !== options.user || rows[0]?.database !== options.database || rows[0]?.foreign_access !== false) throw Error('BB-DB: identite de connexion incorrecte');
       return { role: options.user, database: options.database };
     },
+    transaction: fn => withTransaction(pool, fn),
     close: () => pool.end()
   });
 }
