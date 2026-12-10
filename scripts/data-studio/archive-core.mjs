@@ -48,14 +48,24 @@ function entries(b){
   }
   if(p!==end)throw Error('invalid directory length');return out;
 }
+const requiredExecutables=['postgres.exe','initdb.exe','pg_ctl.exe','pg_isready.exe','pg_controldata.exe','psql.exe'];
+function selected(e){
+  const [,area,name]=e.parts;
+  if(e.parts.length===1)return e.directory;
+  if(e.parts.length===2&&!e.directory)return /(?:license|licence|copyright|notice|copying)/i.test(area);
+  if(area==='lib'||area==='share')return true;
+  if(area!=='bin')return false;
+  if(e.parts.length===2)return e.directory;
+  return e.parts.length===3&&!e.directory&&(requiredExecutables.includes(name)||/\.dll$/i.test(name)||/(?:license|licence|copyright|notice|copying)/i.test(name));
+}
 export async function extract(root,spec){
   root=resolve(root);const staging=join(root,'staging'),target=join(root,'postgresql');await safeDir(join(root,'archives'));await safeDir(staging);
   if(await info(target))throw Error('runtime already exists');
   const b=await readVerified(join(root,'archives',spec.archiveName),spec), list=entries(b);
   const temp=await mkdtemp(join(staging,'extract-'));
   try{
-    for(const e of list){const dest=join(temp,...e.parts);if(e.directory){await safeDir(dest);continue;}await safeDir(dirname(dest));const packed=b.subarray(e.from,e.from+e.packed);const data=e.method===0?packed:inflateRawSync(packed,{maxOutputLength:Math.max(1,e.size)});if(data.length!==e.size||crc32(data)!==e.crc)throw Error('invalid entry checksum');const f=await open(dest,'wx',0o600);try{await f.writeFile(data);}finally{await f.close();}}
-    for(const name of ['postgres.exe','initdb.exe','pg_ctl.exe','pg_isready.exe']){const s=await info(join(temp,'pgsql','bin',name));if(!s?.isFile()||!s.size)throw Error('missing executable');}
+    for(const e of list){if(!selected(e))continue;const dest=join(temp,...e.parts);if(e.directory){await safeDir(dest);continue;}await safeDir(dirname(dest));const packed=b.subarray(e.from,e.from+e.packed);const data=e.method===0?packed:inflateRawSync(packed,{maxOutputLength:Math.max(1,e.size)});if(data.length!==e.size||crc32(data)!==e.crc)throw Error('invalid entry checksum');const f=await open(dest,'wx',0o600);try{await f.writeFile(data);}finally{await f.close();}}
+    for(const name of requiredExecutables){const s=await info(join(temp,'pgsql','bin',name));if(!s?.isFile()||!s.size)throw Error('missing executable');}
     if(await info(target))throw Error('runtime already exists');await rename(join(temp,'pgsql'),target);return target;
   }finally{await rm(temp,{recursive:true,force:true});}
 }
