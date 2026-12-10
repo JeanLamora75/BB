@@ -1,5 +1,5 @@
 # DS-UX06.2 — Consolidation des maquettes et gabarits — V1
-Statut : proposition de consolidation à valider. DS-UX06.1 et COH01–18 validés le 10 décembre 2026. D001–328 restent validées, aucun nouvel arbitrage métier. Base auditée 4066e2d5e3f1dcc9e91a62a4ed11681345efe46e.
+Statut : validé par l'utilisateur le 10 décembre 2026 : six gabarits, inventaires, DS-DEMO V1.0, GO documentaire conditionnel et réserves. DS-UX06.1 et COH01–18 validés le 10 décembre 2026. D001–328 restent validées, aucun nouvel arbitrage métier. Base auditée 4066e2d5e3f1dcc9e91a62a4ed11681345efe46e.
 ## Sources et couverture
 - DS-UX-checkpoint.md ; DS-UX06.1-audit-coherence.md ; sept livrables détaillés DS-UX05.6–05.12.
 - DS-UX06.2-inventaire-maquettes.md : 168 identifiants, 101 descriptions individuelles reprises de GitHub, 67 identifiants documentés seulement par groupe dans les sources GitHub consultées. Pas de reproduction des prototypes originaux.
