@@ -1,3 +1,4 @@
+import {attachEventEditor} from '/editors/events.mjs';
 import {attachResolutionEditor} from '/editors/resolutions.mjs';
 import {attachEffectEditor} from '/editors/effects.mjs';
 const el=id=>document.getElementById(id);
@@ -54,7 +55,7 @@ function showDependencies(groups){
 async function edit(r={},duplicate=false){
  if(busy)return;
  closeCsv();
- el('effectPreview').hidden=true;el('resolutionEditor').hidden=true;resolutionPayload=null;
+ el('eventEditor').hidden=true;el('effectPreview').hidden=true;el('resolutionEditor').hidden=true;resolutionPayload=null;
  const t=current,n=++epoch;editing=duplicate?null:r.code||null;shared=false;el('editor').hidden=true;el('dependencies').hidden=true;el('editorTitle').textContent=editing?'Modifier '+editing:'Nouvel enregistrement';el('fields').replaceChildren();
  if(editing){const groups=await api(endpoint(t)+'/'+editing+'/dependencies');if(n!==epoch||t!==current)return;showDependencies(groups);}
  for(const [key,f] of Object.entries({code:{label:'Code'},...config[t].fields})){
@@ -75,6 +76,7 @@ async function edit(r={},duplicate=false){
  }
  if(t==='resolutions'){resolutionPayload=await attachResolutionEditor({fields:el('fields'),panel:el('resolutionEditor'),api,record:r,duplicate,active:()=>n===epoch&&t===current,status});if(n!==epoch||t!==current)return;}
  el('editor').hidden=false;
+ if(t==='events')await attachEventEditor({fields:el('fields'),panel:el('eventEditor'),api,active:()=>n===epoch&&t===current,status});
  if(t==='effects')attachEffectEditor({form:el('form'),fields:el('fields'),panel:el('effectPreview'),api,status});
 }
 el('search').oninput=()=>render();el('new').onclick=()=>edit().catch(e=>status(e.message,true));el('cancel').onclick=()=>{if(!busy){epoch++;el('editor').hidden=true;}};
@@ -96,7 +98,7 @@ el('form').onsubmit=async e=>{
  }catch(e){status(e.message,true);if(old&&current===t){try{showDependencies(await api(endpoint(t)+'/'+old+'/dependencies'));}catch{}}}
  finally{busy=false;submit.disabled=false;}
 };
-try{({config,token}=await api('/api/config'));for(const [t,d] of Object.entries(config)){const b=button(d.label,()=>choose(t));b.dataset.table=t;el('nav').append(b);}el('mechanicsEffects').onclick=()=>choose('effects').catch(e=>status(e.message,true));el('mechanicsResolutions').onclick=()=>choose('resolutions').catch(e=>status(e.message,true));await choose('sponsors');}catch(e){status(e.message,true);}
+try{({config,token}=await api('/api/config'));for(const [t,d] of Object.entries(config)){const b=button(d.label,()=>choose(t));b.dataset.table=t;el('nav').append(b);}el('mechanicsEffects').onclick=()=>choose('effects').catch(e=>status(e.message,true));el('mechanicsResolutions').onclick=()=>choose('resolutions').catch(e=>status(e.message,true));el('mechanicsEvents').onclick=()=>choose('events').catch(e=>status(e.message,true));await choose('sponsors');}catch(e){status(e.message,true);}
 
 function closeCsv(){csvPlan=null;el('csvPanel').hidden=true;el('csvConfirm').disabled=true;el('csvFile').value='';}
 function download(text,name){const url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
