@@ -1,10 +1,11 @@
+import {previewEffect} from '../../src/data-studio/services/effects.mjs';
 import {csvColumns,serializeCsv,previewCsv,confirmCsv} from '../../src/data-studio/services/csv.mjs';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {randomBytes,timingSafeEqual} from 'node:crypto';
 import {createDatabase} from '../../src/data-studio/database.mjs';
 import {config,listRecords,saveRecord,deleteRecord,dependencies,updateWithDependencies} from '../../src/data-studio/services/references.mjs';
-const assets={'/':['index.html','text/html; charset=utf-8'],'/app.mjs':['app.mjs','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8']};
+const assets={'/editors/effects.mjs':['editors/effects.mjs','text/javascript; charset=utf-8'],'/':['index.html','text/html; charset=utf-8'],'/app.mjs':['app.mjs','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8']};
 function send(res,status,value){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(value));}
 async function body(req,limit=65536){
  if(req.headers['content-type']!=='application/json')throw Object.assign(Error('JSON requis'),{status:415});
@@ -27,6 +28,10 @@ export async function startDataStudio({port=55434,db:provided}={}){
     const [file,type]=assets[path];res.writeHead(200,{'Content-Type':type});res.end(await readFile(new URL('../../admin/data-studio/'+file,import.meta.url)));return;
    }
    if(req.method==='GET'&&path==='/api/config')return send(res,200,{config,token});
+   if(path==='/api/mechanics/effects/preview'&&req.method==='POST'){
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    const data=await body(req);return send(res,200,previewEffect(data?.effect,data?.state));
+   }
    const csv=path.match(/^\/api\/csv\/([a-z_]+)\/(template|export|preview|confirm)$/);
    if(csv){
     const [,table,action]=csv;csvColumns(table);
