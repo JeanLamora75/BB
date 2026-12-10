@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {previewEffect} from '../../src/data-studio/services/effects.mjs';
-const effect=(type,value,target='character',duration_matches=null)=>({code:'test',type,value,target,duration_matches});
-test('health bounds and restoration',()=>{assert.equal(previewEffect(effect('health_delta',-40),{health:20}).after,0);assert.equal(previewEffect(effect('health_delta',75),{health:60}).after,100);assert.equal(previewEffect(effect('health_restore',100),{health:60}).after,100);});
-test('strength duration and reputation',()=>{const p=previewEffect(effect('strength_delta',-2,'character',3),{strength:4});assert.equal(p.after,2);assert.equal(p.duration_matches,3);assert.equal(p.temporary,true);assert.equal(previewEffect(effect('reputation_delta',2),{reputation:10}).after,12);});
-test('treasury and invalid states',()=>{assert.equal(previewEffect(effect('treasury_delta',1500,'team'),{treasury:1000}).after,2500);assert.throws(()=>previewEffect(effect('treasury_delta',-1500,'team'),{treasury:1000}));assert.throws(()=>previewEffect(effect('health_delta',1),{health:101}));assert.throws(()=>previewEffect(effect('health_delta',1,'team'),{health:20}));});
-test('simulation does not mutate input',()=>{const e=Object.freeze(effect('strength_delta',-2)),s=Object.freeze({strength:4});assert.equal(previewEffect(e,s).after,2);assert.equal(s.strength,4);});
+import {initialState} from '../../src/data-studio/services/simulation.mjs';
+const e=(metric,value,target='character',modality='instant',duration=null)=>({code:'test',type:'stat_delta',metric,value,target,modality,duration,reference_code:null,duration_condition_code:null});
+test('gauge bounds and coach distinct',()=>{const s=initialState();assert.equal(previewEffect(e('fatigue',-80),s).after.fatigue,0);assert.equal(previewEffect(e('morale',80),s).after.morale,100);const p=previewEffect(e('popularity',5,'coach'),s);assert.equal(p.after.coach_popularity,15);assert.equal(p.after.popularity,10);});
+test('duration and treasury',()=>{const s=initialState(),p=previewEffect(e('st',-2,'character','matches',3),s);assert.equal(p.after.effective.st,2);assert.equal(p.after.st,4);assert.equal(p.after.active[0].remaining,3);assert.equal(previewEffect(e('treasury',1500,'team'),s).after.treasury,2500);assert.throws(()=>previewEffect(e('treasury',-1500,'team'),s));assert.equal(s.st,4);});
+test('invalid HP and invalid state rejected',()=>{assert.throws(()=>previewEffect({...e('st',1),type:'health_delta'},initialState()));assert.throws(()=>previewEffect(e('fatigue',1),{...initialState(),fatigue:101}));});

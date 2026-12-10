@@ -25,9 +25,9 @@ test('shared update requires explicit confirmation',async()=>{
 });
 
 test('metrics use engine identifiers, never display labels',()=>{
- const o={code:'contract',sponsor_code:null,name_key:'objectives.contract',metric:'opponent_deaths',scope:'match',reward_policy:'best_tier'};
+ const o={code:'contract',sponsor_code:null,name_key:'objectives.contract',metric:'opponent_deaths',target:'team',period:'match',period_matches:null,reward_policy:'best_tier'};
  assert.equal(validateRecord('objectives',o).metric,'opponent_deaths');
  assert.throws(()=>validateRecord('objectives',{...o,metric:'Morts adverses homologuées'}),e=>e.status===400);
- assert.equal(validateRecord('conditions',{code:'condition',metric:'eligible',operator:'eq',value:true}).metric,'eligible');
- assert.throws(()=>validateRecord('conditions',{code:'condition',metric:'Personnage éligible',operator:'eq',value:true}),e=>e.status===400);
+ assert.equal(validateRecord('conditions',{code:'condition',target:'character',metric:'eligible',operator:'eq',value:true}).metric,'eligible');
+ assert.throws(()=>validateRecord('conditions',{code:'condition',target:'character',metric:'Personnage éligible',operator:'eq',value:true}),e=>e.status===400);
 });
