@@ -6,20 +6,6 @@ on:
 permissions:
   contents: read
 jobs:
-  lockfile:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 3
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - run: |
-          corepack enable
-          pnpm install --lockfile-only --no-frozen-lockfile
-          echo BB_LOCK_BEGIN
-          cat pnpm-lock.yaml
-          echo BB_LOCK_END
   qualification:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
@@ -42,13 +28,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Generate dependency lock for decoder
-        run: |
-          corepack enable
-          pnpm install --no-frozen-lockfile
-          echo BB_LOCK_BEGIN
-          cat pnpm-lock.yaml
-          echo BB_LOCK_END
+      - run: corepack enable && pnpm install --frozen-lockfile
       - name: Node qualification
         run: pnpm test:data-studio
       - name: Install Chromium for isolated browser qualification
@@ -66,3 +46,14 @@ jobs:
           node --test tests/data-studio/sponsors-images-postgres.test.mjs
       - name: Historical unit tests
         run: pnpm test
+
+  decoder-windows:
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: corepack enable && pnpm install --frozen-lockfile
+      - run: node --test tests/data-studio/sponsors-images-forms.test.mjs
