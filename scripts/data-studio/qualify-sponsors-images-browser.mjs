@@ -151,6 +151,32 @@ export async function qualifySponsorsImagesBrowser(options){
   await inspector.getByRole('button',{name:'Fermer'}).click();
   assert.equal(await objectiveRow.locator('.sp-name').evaluate(n=>n===document.activeElement),true);
   assert.equal((await db.query("SELECT count(*)::int AS n FROM objective_rewards WHERE objective_code='fixture_objective'")).rows[0].n,1);
+  // Disposable fixture, not a catalog addition.
+  await db.query("INSERT INTO triggers(code,type) VALUES ('fixture_ux_event_trigger','daily')");
+  await db.query("INSERT INTO events(code,trigger_code,resolution_code,probability,cooldown_days,name_key) VALUES ('fixture_ux_event','fixture_ux_event_trigger','fixture_resolution',0.5,2,'events.fixture_ux_event.name')");
+  await nav('events');
+  const eventRow=page.locator('#rows tr[data-sponsor-code="fixture_ux_event"]');
+  await eventRow.locator('.sp-name').click();
+  await inspector.waitFor({state:'visible'});
+  assert.match(await inspector.innerText(),/50\s*%/);
+  assert.match(await inspector.innerText(),/Aucune condition/);
+  await inspector.getByRole('button',{name:'Tester l’événement'}).click();
+  await page.locator('#editor').waitFor({state:'visible'});
+  assert.equal(await page.locator('#fields .sp-editor-section').count(),4);
+  const eventPanel=page.locator('#eventEditor');
+  await eventPanel.waitFor({state:'visible'});
+  await eventPanel.locator('[data-force]').check();
+  await eventPanel.locator('[data-run]').click();
+  await eventPanel.locator('[data-result]').filter({hasText:'Événement survenu'}).waitFor();
+  await eventPanel.locator('[data-read]').click();
+  await eventPanel.locator('[data-notification]').filter({hasText:'aucun effet réappliqué'}).waitFor();
+  await eventPanel.locator('[data-run]').click();
+  await eventPanel.locator('[data-result]').filter({hasText:'Carence'}).waitFor();
+  await page.locator('#cancel').click();
+  await page.locator('#editor').waitFor({state:'hidden'});
+  await inspector.getByRole('button',{name:'Fermer'}).click();
+  assert.equal(await eventRow.locator('.sp-name').evaluate(n=>n===document.activeElement),true);
+  assert.equal(Number((await row('events','fixture_ux_event')).probability),0.5);
   assert.deepEqual(errors,[]);console.log('BROWSER/CSV: sponsor FR/EN, origin, logo, duplicate, downloads, legacy imports, item fallback, stale preview and explicit unlink OK');
  }finally{if(browser)await browser.close();if(web)await web.close();else await pool.end();await rm(temp,{recursive:true,force:true});}
 }
