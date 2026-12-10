@@ -1,3 +1,4 @@
+import {getObjective,storeObjective,previewObjective} from '../../src/data-studio/services/objectives.mjs';
 import {previewEvent} from '../../src/data-studio/services/events.mjs';
 import {simulateResolution,advanceMatch} from '../../src/data-studio/services/simulation.mjs';
 import {getResolution,storeResolution,drawResolution} from '../../src/data-studio/services/resolutions.mjs';
@@ -8,7 +9,7 @@ import {readFile} from 'node:fs/promises';
 import {randomBytes,timingSafeEqual} from 'node:crypto';
 import {createDatabase} from '../../src/data-studio/database.mjs';
 import {config,listRecords,saveRecord,deleteRecord,dependencies,updateWithDependencies} from '../../src/data-studio/services/references.mjs';
-const assets={'/editors/events.mjs':['editors/events.mjs','text/javascript; charset=utf-8'],'/editors/simulation.mjs':['editors/simulation.mjs','text/javascript; charset=utf-8'],'/editors/resolutions.mjs':['editors/resolutions.mjs','text/javascript; charset=utf-8'],'/editors/effects.mjs':['editors/effects.mjs','text/javascript; charset=utf-8'],'/':['index.html','text/html; charset=utf-8'],'/app.mjs':['app.mjs','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8']};
+const assets={'/editors/objectives.mjs':['editors/objectives.mjs','text/javascript; charset=utf-8'],'/editors/events.mjs':['editors/events.mjs','text/javascript; charset=utf-8'],'/editors/simulation.mjs':['editors/simulation.mjs','text/javascript; charset=utf-8'],'/editors/resolutions.mjs':['editors/resolutions.mjs','text/javascript; charset=utf-8'],'/editors/effects.mjs':['editors/effects.mjs','text/javascript; charset=utf-8'],'/':['index.html','text/html; charset=utf-8'],'/app.mjs':['app.mjs','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8']};
 function send(res,status,value){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(value));}
 async function body(req,limit=65536){
  if(req.headers['content-type']!=='application/json')throw Object.assign(Error('JSON requis'),{status:415});
@@ -56,6 +57,19 @@ export async function startDataStudio({port=55434,db:provided}={}){
    if(path==='/api/mechanics/events/preview'&&req.method==='POST'){
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
     return send(res,200,await previewEvent(db,await body(req)));
+   }
+   if(path==='/api/mechanics/objectives/preview'&&req.method==='POST'){
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    return send(res,200,await previewObjective(db,await body(req,1100000)));
+   }
+   const objective=path.match(/^\/api\/mechanics\/objectives(?:\/([a-z0-9_]+))?$/);
+   if(objective){
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    const id=objective[1];
+    if(req.method==='GET'&&id)return send(res,200,await getObjective(db,id));
+    if(req.method==='POST'&&!id)return send(res,201,await storeObjective(db,await body(req)));
+    if(req.method==='PUT'&&id)return send(res,200,await storeObjective(db,await body(req),id,req.headers['x-bb-confirm-shared']==='yes'));
+    return send(res,405,{error:'Opération interdite'});
    }
    const csv=path.match(/^\/api\/csv\/([a-z_]+)\/(template|export|preview|confirm)$/);
    if(csv){

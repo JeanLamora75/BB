@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {validateObjective,selectRewards,objectiveProgress,previewObjective} from '../../src/data-studio/services/objectives.mjs';
+const objective={code:'contract',sponsor_code:null,name_key:'objectives.contract',metric:'opponent_deaths',scope:'match',reward_policy:'best_tier'};
+const rewards=[{threshold:1,effect_code:'pay500'},{threshold:2,effect_code:'pay1500'}];
+const p={objective,rewards};
+const fact=(key,amount=1,homologated=true,match_code='match_1')=>({key,amount,homologated,match_code,metric:'opponent_deaths'});
+const state={health:100,base_strength:4,reputation:10,treasury:1000,active:[]};
+const db={query:async()=>({rows:[{code:'pay500',type:'treasury_delta',target:'team',value:500,duration_matches:null},{code:'pay1500',type:'treasury_delta',target:'team',value:1500,duration_matches:null}]})};
+test('best tier 0 500 1500 and all tiers',()=>{const v=validateObjective(p);assert.deepEqual([0,1,2,3].map(n=>selectRewards(v,n).map(x=>x.effect_code)),[[],['pay500'],['pay1500'],['pay1500']]);assert.equal(selectRewards(validateObjective({...p,objective:{...objective,reward_policy:'all_tiers'}}),2).length,2);});
+test('distinct homologated facts and match scope',()=>{const f=[fact('a'),fact('a'),fact('b',1,false),fact('c',1,true,'match_2')];assert.equal(objectiveProgress(objective,f,'match_1'),1);assert.equal(objectiveProgress({...objective,scope:'team'},f,'match_1'),2);assert.throws(()=>objectiveProgress(objective,[fact('a'),fact('a',2)],'match_1'));});
+test('multiple ordered effects per threshold, duplicates rejected',()=>{assert.equal(validateObjective({...p,rewards:[...rewards,{threshold:2,effect_code:'pay500'}]}).rewards[2].sort_order,1);assert.throws(()=>validateObjective({...p,rewards:[...rewards,rewards[0]]}));});
+test('settlement only accepted and validated, replay unchanged',async()=>{const input={...p,state,facts:[fact('a'),fact('b')],matchCode:'match_1',accepted:true,validated:true,settled:false};const r=await previewObjective(db,input);assert.equal(r.after.treasury,2500);assert.equal(r.settled,true);assert.equal((await previewObjective(db,{...input,state:r.after,settled:true})).after.treasury,2500);assert.equal((await previewObjective(db,{...input,accepted:false})).after.treasury,1000);assert.equal((await previewObjective(db,{...input,validated:false})).after.treasury,1000);});
