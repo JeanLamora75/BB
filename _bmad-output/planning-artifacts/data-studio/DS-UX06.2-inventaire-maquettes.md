@@ -1,5 +1,5 @@
 # DS-UX06.2 — Inventaire des maquettes
-Statut : consolidation proposée, à valider. Tous les identifiants sont validés historiquement. 168 entrées : 101 descriptions individuelles reprises des sept livrables détaillés ; 67 identifiants couverts par synthèse de groupe, sans inventer leur titre ou contenu. Les gabarits indiqués sont ceux du groupe, pas une affectation individuelle certifiée. Les prototypes conversationnels originaux ne sont pas reproduits.
+Statut : consolidation validée le 10 décembre 2026, réserves maintenues. Tous les identifiants sont validés historiquement. 168 entrées : 101 descriptions individuelles reprises des sept livrables détaillés ; 67 identifiants couverts par synthèse de groupe, sans inventer leur titre ou contenu. Les gabarits indiqués sont ceux du groupe, pas une affectation individuelle certifiée. Les prototypes conversationnels originaux ne sont pas reproduits.
 
 | Identifiant | Famille | Gabarits famille | Description / lacune | Source relative |
 |---|---|---|---|---|
