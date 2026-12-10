@@ -1,0 +1,27 @@
+# DS-UX05.10 — Laboratoire — V1
+Statut : proposition Sally, à valider. D01–D259 validés. Slate Studio DS-UI V1.0, G05, 1920x1080 nominal, 1280x720 cible. Base auditée 4066e2d5e3f1dcc9e91a62a4ed11681345efe46e.
+Source vérifiée : admin/data-studio/editors/laboratory.mjs. POST /api/laboratory avec action,prefix,date,force,face,match,factKey,homologated ; état effectif ma/st/ag/av/popularity/fatigue/morale/coach_popularity, trésorerie, stock, talisman, blessures, effets actifs, contrats, matchs, notifications, reason et trace. Préfixe de session conservé localement. Actions sérialisées par busy. Consommation : requestId crypto.randomUUID, payload en attente stocké localement avant envoi, rejoué identique en cas d'échec, conflit de préfixe bloqué, effacement après succès ; création efface actuellement pending, proposer avertissement avant abandon explicite sans affaiblir protection. Ne pas inventer d'action ni supposer absence d'écritures : bb_test exclusivement, garde serveur conservée, identité environnement attestée. Aucun appel de mutation effectué.
+## Maquettes
+LAB-UX01 Tableau de bord G05 : barre bb_test/session/date, actions à gauche, état personnage/équipe au centre, journal à droite ; panneau technique rétractable.
+LAB-UX02 Session : création/reprise via commandes existantes, préfixe visible, confirmation changement si demande en attente, aucun reset global inventé.
+LAB-UX03 Contexte : date, force, face, match, fait, homologation selon action ; distinguer survenance forcée et face imposée, aucune nouvelle option métier.
+LAB-UX04 Caractéristiques : MA/ST/AG/AV effectives, base uniquement si retournée, avant/après entre réponses confirmées.
+LAB-UX05 État : fatigue/moral/popularité personnage et popularité coach/trésorerie distinctes ; unités et bornes attestées, pas de jauge inventée.
+LAB-UX06 Actions : groupes événement, objet, contrat et match ; commandes existantes seulement, état occupé et résultat, pas de lancement automatique.
+LAB-UX07 Inventaire : stock potion et talisman équipé/non équipé ; aucune généralisation à inventaire complet sans données.
+LAB-UX08 Blessures et effets actifs : listes, valeurs/durée/source seulement si disponibles ; absence distincte de donnée inconnue.
+LAB-UX09 Contrats : progression, reward_paid, settled/pending ; pas de calcul parallèle, seuils seulement si exposés.
+LAB-UX10 Matchs et faits : identifiant match, factKey, homologation, état et résultats attestés ; préserver actions existantes.
+LAB-UX11 Notifications : textes localisés, date et lu/non lu ; action lecture seulement si existante ; ne pas réappliquer effets.
+LAB-UX12 Comparateur avant/après : snapshots de réponses confirmées pour même session, différences numériques/listes, inconnu distinct d'inchangé.
+LAB-UX13 Journal : historique local de session des actions et réponses, raison et trace attestées, pas d'audit persistant promis ; changement de session isole historique.
+LAB-UX14 Requête incertaine : conserver payload et requestId de consommation, relancer identique, verrou préfixe, aucune nouvelle demande automatique, avertir avant création effaçant pending ; autres actions ne pas présumer idempotentes.
+LAB-UX15 Inspecteur technique : JSON existant, trace/reason, copier, lecture seule ; langue de contenu séparée de données brutes.
+LAB-UX16 États et sécurité : bb_test attesté, indisponibilité, erreur, attente, résultat normal, aucune écriture main/production ; aucun reset global.
+LAB-UX17 Adaptation : clair/sombre, clavier, 1920x1080 et 1280x720, panneaux rétractables, commandes et session visibles.
+## Décisions proposées
+D260 atelier G05 ; D261 identité bb_test permanente et attestée ; D262 gestion session ; D263 protéger changement session avec pending ; D264 contexte action explicite ; D265 distinguer force et face ; D266 tableau caractéristiques effectives ; D267 indicateurs personnage/coach/équipe distincts ; D268 actions groupées ; D269 conserver sérialisation ; D270 inventaire conforme ; D271 blessures/effets actifs ; D272 contrats attestés ; D273 atelier matchs/faits ; D274 notifications localisées ; D275 comparateur de snapshots confirmés ; D276 journal local isolé par session ; D277 traces attestées ; D278 préserver requestId/payload ; D279 traitement de réponse incertaine ; D280 inspecteur JSON ; D281 états et garde bb_test ; D282 adaptation thèmes/clavier ; D283 critères LAB-CA01–24.
+## Critères proposés
+CA01 environnement attesté ; CA02 session visible ; CA03 reprise existante ; CA04 changement protégé ; CA05 contexte lisible ; CA06 force/face distinctes ; CA07 caractéristiques effectives ; CA08 indicateurs distincts ; CA09 actions existantes seulement ; CA10 sérialisation ; CA11 stock/équipement ; CA12 blessures/effets ; CA13 contrats ; CA14 matchs/faits ; CA15 notifications ; CA16 snapshots même session ; CA17 journal isolé ; CA18 trace/reason ; CA19 replay identique consommation ; CA20 conflit de préfixe et abandon explicite ; CA21 inspecteur JSON ; CA22 erreurs et résultats normaux distincts ; CA23 thèmes/clavier/1280x720 ; CA24 moteur, données et isolation préservés.
+## Limites
+Maquettes conceptuelles, valeurs fictives, aucune exécution API ni test navigateur. Vérifier actions exactes, schémas de réponse, garde serveur, reprise et concurrence avant implémentation. Journal et comparateur sont propositions UX locales, non audit persistant. Prochaine étape après validation : DS-UX05.11 Vue d'ensemble.
