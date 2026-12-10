@@ -1,3 +1,4 @@
+import {encodeReferenceCsv} from '/components/reference-csv.mjs';
 import {businessLabel,businessValue,qualificationGroup,nameKey,generatedCode,searchableSelect} from '/components/business-labels.mjs';
 import {createContentLanguage} from '/components/content-language.mjs';
 import {attachLocalization} from '/editors/localization.mjs';
@@ -33,16 +34,18 @@ function display(v){return v===null?'':typeof v==='object'?JSON.stringify(v):Str
 const choiceLabels={daily:'Quotidien',consume:'Consommation',equip:'Équipement',match_validated:'Match validé',eq:'Égal',ne:'Différent',lt:'Inférieur',lte:'Inférieur ou égal',gt:'Supérieur',gte:'Supérieur ou égal',consumable:'Consommable',equipment:'Équipement',health_delta:'Variation de santé',health_restore:'Restauration de santé',strength_delta:'Variation de force',reputation_delta:'Variation de réputation',treasury_delta:'Variation de trésorerie',character:'Personnage',team:'Équipe',dice:'Dé',weighted:'Pondéré',fixed:'Fixe',match:'Match',best_tier:'Meilleur palier',all_tiers:'Cumul des paliers'};
 const choiceLabel=v=>({local:'Local',territorial:'Territorial',regional:'Régional',interregional:'Interrégional',global:'Mondial',coach:'Entraîneur',stat_delta:'Variation de statistique',injury_add:'Attribuer une blessure',injury_remove:'Traiter une blessure',skill_add:'Attribuer une compétence',skill_remove:'Retirer une compétence',item_add:'Attribuer un objet',item_remove:'Retirer un objet',instant:'Immédiate',permanent:'Permanente',matches:'Plusieurs matchs',days:'Jours',condition:'Sous condition',career:'Carrière',contains:'Contient',not_contains:'Ne contient pas'}[v]??domain?.metrics[v]?.fr??Object.values(domain?.stats??{}).find(s=>s[v])?.[v]?.[0]??choiceLabels[v]??businessValue(v));
 function fieldDisplay(v,f,k){if(k==='created_at')return v?new Intl.DateTimeFormat('fr-FR',{dateStyle:'short',timeStyle:'short'}).format(new Date(v)):'Inconnue';if(f?.relation)return relationName(f.relation,v);if(f?.kind==='destination')return v?(destinationLabels.get(v)??v+' [indisponible]'):'';if(['name_key','description_key','slogan_key'].includes(k)&&v)return translatedName(v);if(k==='metric')return choiceLabel(v);return f?.choices?choiceLabel(v)??'':display(v);}
+function incomplete(t,r){return (t==='items'?['icon_file']:t==='sponsors'?['description_key','slogan_key','logo_file','origin_destination_id','reach']:[]).some(k=>!r[k]);}
 function makeFilters(){
  el('filters').replaceChildren();filters.clear();
  for(const [k,f] of Object.entries(config[current].fields)){
-  if(!f.choices&&!f.relation)continue;
+  if(!f.choices&&!f.relation&&f.kind!=='destination')continue;
   const select=document.createElement('select');select.setAttribute('aria-label','Filtrer : '+f.label);select.add(new Option(f.label+' : tous',''));
   const values=f.choices??[...new Set(records.filter(allowedRow).map(r=>r[k]).filter(v=>v!==null&&v!==undefined))].sort();
-  for(const v of values)select.add(new Option(f.choices?choiceLabel(v):relationName(f.relation,v),v));
+  for(const v of values)select.add(new Option(f.choices?choiceLabel(v):f.kind==='destination'?(destinationLabels.get(v)??v):relationName(f.relation,v),v));
   if(f.optional)select.add(new Option('Sans '+f.label,'__none__'));
   select.onchange=()=>{filters.set(k,select.value);render();};el('filters').append(select);
  }
+ if(['items','sponsors'].includes(current)){const select=document.createElement('select');select.setAttribute('aria-label','Complétude');for(const [v,l] of [['','Informations : toutes'],['missing','Informations manquantes'],['complete','Informations renseignées']])select.add(new Option(l,v));select.onchange=()=>{filters.set('__completeness',select.value);render();};el('filters').append(select);}
 }
 function render(){
  if(!current)return;
@@ -55,7 +58,7 @@ function render(){
  }
  cell(h,'th','Actions');el('head').append(h);
  const query=el('search').value.toLowerCase();
- const visible=records.filter(r=>allowedRow(r)&&(labelFor(current,r).toLowerCase().includes(query)||Object.entries(r).some(([k,v])=>(display(v)+' '+fieldDisplay(v,d.fields[k],k)).toLowerCase().includes(query)))&&[...filters].every(([k,v])=>!v||(v==='__none__'?r[k]===null:display(r[k])===v)));
+ const visible=records.filter(r=>allowedRow(r)&&(labelFor(current,r).toLowerCase().includes(query)||Object.entries(r).some(([k,v])=>(display(v)+' '+fieldDisplay(v,d.fields[k],k)).toLowerCase().includes(query)))&&[...filters].every(([k,v])=>!v||(k==='__completeness'?(v==='missing')===incomplete(current,r):v==='__none__'?r[k]===null:display(r[k])===v)));
  visible.sort((a,b)=>{const x=sortKey==='business_name'?labelFor(current,a):a[sortKey],y=sortKey==='business_name'?labelFor(current,b):b[sortKey];if(sortKey==='created_at'){if(x==null||y==null)return (x==null?(y==null?0:1):-1)||a.code.localeCompare(b.code);return (ascending?1:-1)*(Date.parse(x)-Date.parse(y))||a.code.localeCompare(b.code);}const cmp=x==null?(y==null?0:1):y==null?-1:typeof x==='number'&&typeof y==='number'?x-y:fieldDisplay(x,d.fields[sortKey],sortKey).localeCompare(fieldDisplay(y,d.fields[sortKey],sortKey),'fr',{numeric:true});return (ascending?cmp:-cmp)||a.code.localeCompare(b.code);});
  visibleRows=visible;
  for(const r of visible){
@@ -79,7 +82,7 @@ async function edit(r={},duplicate=false){
  const t=current,n=++epoch;editing=duplicate?null:r.code||null;shared=false;closeEditor();el('dependencies').hidden=true;el('editorTitle').textContent=editing?'Modifier '+labelFor(t,r):'Nouvel enregistrement';el('fields').replaceChildren();
  if(editing){const groups=await api(endpoint(t)+'/'+editing+'/dependencies');if(n!==epoch||t!==current)return;showDependencies(groups);}
  const imageNames=['items','sponsors'].includes(t)?await api('/api/image-files/'+t):[];const sponsorCatalog=t==='sponsors'?await api('/api/localization/catalog'):null;if(n!==epoch||t!==current)return;
- const generated=editing??generatedCode(t);const originalKey=editing?r.name_key:null;const nameInput=document.createElement('input');nameInput.placeholder='Nom métier en anglais';nameInput.maxLength=180;const existingName=editing?contentLanguage.message(nameKey(t,r),{},true):null;nameInput.value=existingName?.source==='en'&&!existingName.invalid?existingName.text:'';if(editing&&!nameInput.value)nameInput.placeholder=labelFor(t,r);const nameLabel=document.createElement('label');nameLabel.className='business-name-field';nameLabel.textContent='Nom métier de référence (anglais)';nameLabel.append(nameInput);el('fields').append(nameLabel);
+ const generated=editing??generatedCode(t);const originalKey=editing?r.name_key:null;const nameInput=document.createElement('input');nameInput.placeholder='Nom métier en anglais';nameInput.maxLength=180;const existingName=(editing||duplicate)?contentLanguage.message(nameKey(t,r),{},true):null;nameInput.value=existingName?.source==='en'&&!existingName.invalid?existingName.text:'';if(editing&&!nameInput.value)nameInput.placeholder=labelFor(t,r);const nameLabel=document.createElement('label');nameLabel.className='business-name-field';nameLabel.textContent='Nom métier de référence (anglais)';nameLabel.append(nameInput);el('fields').append(nameLabel);
  const techDetails=document.createElement('details');techDetails.className='technical-fields';techDetails.open=technical;const techTitle=document.createElement('summary');techTitle.textContent='Identifiants techniques (avancé)';techDetails.append(techTitle);el('fields').append(techDetails);
  for(const [key,f] of Object.entries({code:{label:'Code technique'},...config[t].fields})){
   const label=document.createElement('label');label.textContent=f.label;let input,relationPicker=null;
@@ -87,7 +90,8 @@ async function edit(r={},duplicate=false){
    input=document.createElement('select');input.add(new Option('— Aucun —',''));
    const choices=f.kind==='image'?imageNames.map(name=>[name,name]):[...destinationLabels];
    for(const [value,title] of choices)input.add(new Option(title,value));
-   if(r[key]&&!choices.some(([v])=>v===r[key]))input.add(new Option(r[key]+' [indisponible]',r[key]));
+   if(r[key]&&!choices.some(([v])=>v===r[key]))choices.push([r[key],r[key]+' [indisponible]']);
+   relationPicker=searchableSelect(input,choices.map(([code,label])=>({code,label})),f.label,r[key]??'');
   }else if(f.choices||f.relation){
    input=document.createElement('select');input.add(new Option(f.optional?'— Aucun —':'— Choisir —',''));
    if(f.choices)for(const x of f.choices)input.add(new Option(choiceLabel(x),x));
@@ -192,9 +196,7 @@ el('csvTemplate').onclick=guarded(()=>exportServer('template'));
 el('csvAll').onclick=guarded(()=>exportServer('export'));
 el('csvFiltered').onclick=guarded(()=>{
  if(busy||!current)return;
- const fields=config[current].fields,cols=['code',...Object.keys(fields)];
- const quote=v=>{const s=String(v??'');return /[;"\r\n]/.test(s)?'"'+s.replaceAll('"','""')+'"':s;};
- const text='\uFEFF'+[cols.join(';'),...visibleRows.filter(r=>!r.archived).map(r=>cols.map(k=>quote(fields[k]?.kind==='scalar'?JSON.stringify(r[k]):r[k])).join(';'))].join('\r\n')+'\r\n';
+ const text=encodeReferenceCsv(config[current].fields,visibleRows);
  download(text,current+'_filtre.csv');
 });
 el('csvImport').onclick=()=>{if(!busy&&current){closeCsv();el('csvFile').click();}};

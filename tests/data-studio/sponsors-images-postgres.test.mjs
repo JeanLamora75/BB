@@ -20,7 +20,7 @@ const fingerprint=async c=>{
  }
  return createHash('sha256').update(JSON.stringify(parts)).digest('hex');
 };
-test('PostgreSQL disposable cluster: fresh install, legacy preservation, replay, rollback, constraints and restart',{skip:!enabled,timeout:120000},async()=>{
+test('PostgreSQL disposable cluster: fresh install, legacy preservation, replay, rollback, constraints and restart',{skip:!enabled,timeout:180000},async()=>{
  const url=new URL(process.env.BB_MIGRATION_TEST_URL??'');
  if(!['127.0.0.1','localhost'].includes(url.hostname)||url.pathname!=='/postgres'||url.username!=='postgres'||!url.port||url.port==='55433')throw Error('cluster de test explicite requis');
  const {Client}=(await import('pg')).default;
@@ -97,5 +97,6 @@ test('PostgreSQL disposable cluster: fresh install, legacy preservation, replay,
    try{assert.equal((await c.query("SELECT icon_file FROM items WHERE code='fixture_item'")).rows[0].icon_file,'potion_icon.webp');assert.equal((await c.query("SELECT logo_file FROM sponsors WHERE code='fixture_sponsor'")).rows[0].logo_file,'guild_logo.png');}
    finally{await c.end();}
   }
+  if(process.env.BB_BROWSER_MODULE){const {qualifySponsorsImagesBrowser}=await import('../../scripts/data-studio/qualify-sponsors-images-browser.mjs');await qualifySponsorsImagesBrowser({host:url.hostname,port:Number(url.port),ssl:false});}
  }finally{await admin.end();}
 });

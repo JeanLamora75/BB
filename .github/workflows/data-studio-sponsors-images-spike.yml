@@ -24,15 +24,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 10
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: corepack enable && pnpm install --frozen-lockfile
       - name: Node qualification
         run: pnpm test:data-studio
-      - name: PostgreSQL qualification on disposable service
+      - name: Install Chromium for isolated browser qualification
+        run: |
+          npm install --prefix "$RUNNER_TEMP/bb-browser" --no-save playwright@1.51.1
+          "$RUNNER_TEMP/bb-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: PostgreSQL and browser qualification on disposable service
         env:
+          BB_BROWSER_MODULE: ${{ runner.temp }}/bb-browser/node_modules/playwright/index.mjs
           BB_MIGRATION_ISOLATED: ci-disposable
           BB_MIGRATION_TEST_URL: postgresql://postgres:fixture-admin-only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/postgres
           BB_MIGRATION_LEGACY_SQL: ${{ runner.temp }}/bb-legacy-schema.sql

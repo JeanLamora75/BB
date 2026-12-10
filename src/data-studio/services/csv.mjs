@@ -19,12 +19,9 @@ export function parseCsv(text){
  if(row.length||field.length||closed)endRow();
  return rows;
 }
-const encode=v=>{const s=String(v??'');return /[;"\r\n]/.test(s)?'"'+s.replaceAll('"','""')+'"':s;};
+import {encodeReferenceCsv} from '../../../admin/data-studio/components/reference-csv.mjs';
 export function csvColumns(table){return ['code',...Object.keys(descriptor(table).fields)];}
-export function serializeCsv(table,rows){
- const fields=descriptor(table).fields,cols=csvColumns(table);
- return '\uFEFF'+[cols.join(';'),...rows.filter(r=>!r.archived).map(r=>cols.map(k=>encode(fields[k]?.kind==='scalar'?JSON.stringify(r[k]):r[k])).join(';'))].join('\r\n')+'\r\n';
-}
+export function serializeCsv(table,rows){return encodeReferenceCsv(descriptor(table).fields,rows);}
 const legacyColumns={
  conditions:['code','metric','operator','value'],
  effects:['code','type','target','value','duration_matches'],
