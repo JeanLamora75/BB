@@ -1,10 +1,10 @@
 # DS-UX06.1 — Audit de cohérence — V1
-Statut : audit réalisé, arbitrages proposés à valider. DS-UX05 clôturé par validation utilisateur le 10 décembre 2026. D01–D328 validées ; 168 maquettes conceptuelles. Base technique 4066e2d5e3f1dcc9e91a62a4ed11681345efe46e.
+Statut : validé intégralement par l'utilisateur le 10 décembre 2026 : COH01–COH18 et GO documentaire conditionnel. DS-UX05 clôturé par validation utilisateur le 10 décembre 2026. D01–D328 validées ; 168 maquettes conceptuelles. Base technique 4066e2d5e3f1dcc9e91a62a4ed11681345efe46e.
 ## Périmètre et méthode
-Lecture du checkpoint et des sept livrables DS-UX05.6–05.12 sur spike/data-studio-ux. D01–D177 couvertes par synthèses, D178–D328 détaillées individuellement. Pas de certification individuelle exhaustive des 328 libellés, ni test navigateur/API. Aucun changement de décision historique. Les arbitrages ci-dessous sont proposés et non validés.
+Lecture du checkpoint et des sept livrables DS-UX05.6–05.12 sur spike/data-studio-ux. D01–D177 couvertes par synthèses, D178–D328 détaillées individuellement. Pas de certification individuelle exhaustive des 328 libellés, ni test navigateur/API. Aucun changement de décision historique. Les arbitrages ci-dessous ont été validés par l'utilisateur.
 ## Couverture
 D01–15 audit ; D16–35 parcours ; D36–55 organisation ; D56–75 design system ; D76–91 sponsors ; D92–109 objets ; D110–129 objectifs ; D130–152 événements ; D153–177 effets ; D178–200 résolutions ; D201–219 conditions ; D220–233 déclencheurs ; D234–259 traductions ; D260–283 laboratoire ; D284–303 accueil ; D304–328 composants. Intervalles continus, sans trou ni chevauchement. 151 décisions détaillées, 177 synthétisées. 168 maquettes et 242 critères référencés (14+17+20+22+24+20+18+14+24+24+20+25).
-## Constats et arbitrages proposés
+## Constats et arbitrages validés
 COH01 / D04,D44,D45,D181,D204,D223,D309 : trois familles générales, six gabarits spécialisés ; G02 catalogue, G03 édition simple, G04 complexe, G05 ateliers, G06 CSV, G01 accueil. Pas de contradiction structurelle.
 COH02 / D36–55,D199,D302,D326 : dimensions nominales et proportions 65/35 sont cibles adaptatives, non contraintes fixes ; zoom 200% autorise reflow et panneaux repliés.
 COH03 / D17,D26,D315,D318 : consultation sans modale ; confirmation ponctuelle autorisée sans empilement ; focus restauré.
