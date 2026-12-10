@@ -30,7 +30,7 @@ function button(label,fn){const b=document.createElement('button');b.type='butto
 function cell(row,tag,value){const c=document.createElement(tag);c.textContent=value??'';row.append(c);return c;}
 function display(v){return v===null?'':typeof v==='object'?JSON.stringify(v):String(v??'');}
 const choiceLabels={daily:'Quotidien',consume:'Consommation',equip:'Équipement',match_validated:'Match validé',eq:'Égal',ne:'Différent',lt:'Inférieur',lte:'Inférieur ou égal',gt:'Supérieur',gte:'Supérieur ou égal',consumable:'Consommable',equipment:'Équipement',health_delta:'Variation de santé',health_restore:'Restauration de santé',strength_delta:'Variation de force',reputation_delta:'Variation de réputation',treasury_delta:'Variation de trésorerie',character:'Personnage',team:'Équipe',dice:'Dé',weighted:'Pondéré',fixed:'Fixe',match:'Match',best_tier:'Meilleur palier',all_tiers:'Cumul des paliers'};
-const choiceLabel=v=>choiceLabels[v]??v;
+const choiceLabel=v=>choiceLabels[v]??businessValue(v);
 function fieldDisplay(v,f,k){if(k==='created_at')return v?new Intl.DateTimeFormat('fr-FR',{dateStyle:'short',timeStyle:'short'}).format(new Date(v)):'Inconnue';if(f?.relation)return relationName(f.relation,v);if(k==='name_key'&&v)return translatedName(v);if(k==='metric')return businessValue(v);return f?.choices?choiceLabel(v)??'':display(v);}
 function makeFilters(){
  el('filters').replaceChildren();filters.clear();

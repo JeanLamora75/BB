@@ -127,8 +127,8 @@ try{
   // U+0000 is encoded as JSON escape in a scalar string: CSV parser sees no raw NUL,
   // but PostgreSQL jsonb rejects the decoded escape with SQLSTATE 22P05.
   const text=serializeCsv('conditions',[
-   {code:code('atomic_first'),metric:'test',operator:'eq',value:true},
-   {code:code('atomic_second'),metric:'test',operator:'eq',value:'\u0000'}
+   {code:code('atomic_first'),metric:'eligible',operator:'eq',value:true},
+   {code:code('atomic_second'),metric:'eligible',operator:'eq',value:'\u0000'}
   ]);
   const p=await preview('conditions',text);assert.equal(p.counts.add,2);
   const response=await fetch(web.url+csv('conditions','confirm'),{method:'POST',headers:{'x-bb-token':token,'Content-Type':'application/json'},body:JSON.stringify({text,fingerprint:p.fingerprint}),signal:AbortSignal.timeout(30000)});

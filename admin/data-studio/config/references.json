@@ -17,7 +17,18 @@
     "label": "Conditions",
     "fields": {
       "metric": {
-        "label": "Métrique"
+        "label": "Métrique",
+        "choices": [
+          "eligible",
+          "active",
+          "tavern_accessible",
+          "in_match",
+          "severely_injured",
+          "health",
+          "strength",
+          "reputation",
+          "treasury"
+        ]
       },
       "operator": {
         "label": "Opérateur",
@@ -163,7 +174,10 @@
         "label": "Clé de traduction"
       },
       "metric": {
-        "label": "Métrique"
+        "label": "Métrique",
+        "choices": [
+          "opponent_deaths"
+        ]
       },
       "scope": {
         "label": "Périmètre",
