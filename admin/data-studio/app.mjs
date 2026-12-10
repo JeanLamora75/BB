@@ -1,3 +1,4 @@
+import {attachItemPreview} from '/editors/items.mjs';
 import {attachObjectiveEditor} from '/editors/objectives.mjs';
 import {attachEventEditor} from '/editors/events.mjs';
 import {attachResolutionEditor} from '/editors/resolutions.mjs';
@@ -56,7 +57,7 @@ function showDependencies(groups){
 async function edit(r={},duplicate=false){
  if(busy)return;
  closeCsv();
- el('objectiveEditor').hidden=true;el('eventEditor').hidden=true;el('effectPreview').hidden=true;el('resolutionEditor').hidden=true;resolutionPayload=null;
+ el('itemPreview').hidden=true;objectivePayload=null;el('objectiveEditor').hidden=true;el('eventEditor').hidden=true;el('effectPreview').hidden=true;el('resolutionEditor').hidden=true;resolutionPayload=null;
  const t=current,n=++epoch;editing=duplicate?null:r.code||null;shared=false;el('editor').hidden=true;el('dependencies').hidden=true;el('editorTitle').textContent=editing?'Modifier '+editing:'Nouvel enregistrement';el('fields').replaceChildren();
  if(editing){const groups=await api(endpoint(t)+'/'+editing+'/dependencies');if(n!==epoch||t!==current)return;showDependencies(groups);}
  for(const [key,f] of Object.entries({code:{label:'Code'},...config[t].fields})){
@@ -79,6 +80,7 @@ async function edit(r={},duplicate=false){
  if(t==='objectives'){objectivePayload=await attachObjectiveEditor({fields:el('fields'),panel:el('objectiveEditor'),api,record:r,active:()=>n===epoch&&t===current,status});if(n!==epoch||t!==current)return;}
  el('editor').hidden=false;
  if(t==='events')await attachEventEditor({fields:el('fields'),panel:el('eventEditor'),api,active:()=>n===epoch&&t===current,status});
+ if(t==='items'){await attachItemPreview({fields:el('fields'),panel:el('itemPreview'),api,record:r,active:()=>n===epoch&&t===current,status});if(n!==epoch||t!==current)return;}
  if(t==='effects')attachEffectEditor({form:el('form'),fields:el('fields'),panel:el('effectPreview'),api,status});
 }
 el('search').oninput=()=>render();el('new').onclick=()=>edit().catch(e=>status(e.message,true));el('cancel').onclick=()=>{if(!busy){epoch++;el('editor').hidden=true;}};
