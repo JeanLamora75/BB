@@ -55,3 +55,20 @@ Les sections précédentes décrivent l'état du premier lot à sa rédaction. L
 |Restauration physique et validation visuelle sur PC réel|Non inspectées ; confirmation utilisateur de migration uniquement. Pas de certification exhaustive des 26 CA à partir de ces seules preuves.|
 
 Verdict au dernier relevé : parcours technique navigateur réussi sur le code applicatif final (run intermédiaire), installation et tests Windows validés sur commit figé ; CI finale PostgreSQL/Chromium réussi, historiques en cours. Pas de GO définitif de publication avant succès intégral du run final. Aucun changement main/Jira, aucune opération sur bases locales ni assets utilisateur par Amelia.
+
+## Clôture technique — 10 décembre 2026
+Le run final [48615015069](https://github.com/JeanLamora75/BB/actions/runs/48615015069), commit applicatif 6d664865c1a1f7052858c72a8fdd1a9994206efd, est terminé avec conclusion success pour les deux jobs. Ce relevé remplace les statuts provisoires ci-dessus.
+
+|Suite|Réussites|Échecs|
+|---|---:|---:|
+|Data Studio Node|200|0|
+|PostgreSQL 18.7 et Chromium (intégration)|1|0|
+|Historique général|304|0|
+|Windows (tests ciblés)|2|0|
+|Total des exécutions|507|0|
+
+Le test d'intégration PostgreSQL ignoré intentionnellement dans la suite Node est exécuté avec succès séparément. Les deux tests Windows recouvrent des cas de la suite Node ; le total représente des exécutions et non des scénarios distincts.
+
+Preuves isolées de préservation des anciennes lignes : bb 11 tables SHA256 904738b747a816f31d112667031d141d359e7fe89793500126681fda3147d3fc ; bb_test 22 tables SHA256 2cea36ce0049d9cfd1d96ce44ca20aa3681ce11d6cebadd7cf3e96c784f30154. Parcours navigateur et CSV confirmé dans les logs du job 149397360560. Le job Windows 149397360205 confirme l'installation figée et les deux tests ciblés.
+
+Verdict : GO publication sur main, qualification technique migration/formulaires/CSV clôturée. Autorisation explicite du porteur obtenue sous condition de succès des tests, désormais satisfaite. Base main vérifiée à 689abd2db77041946f192c7fff8824333270661d ; branche sans retard ; seuls rapports documentaires modifiés depuis le code testé. Publication par fast-forward non forcé avec contrôle de la référence attendue. Aucune nouvelle migration, aucun changement Jira. La restauration physique du poste utilisateur, le diagnostic post-migration réel et la validation visuelle locale ne sont pas certifiés indépendamment ; la migration locale est déclarée réussie par le porteur. Ne pas assimiler cette clôture technique à une certification exhaustive indépendante de chacun des 26 CA. Aucun fichier graphique produit. Après mise à jour locale : corepack pnpm install --frozen-lockfile, puis lancement normal ; aucune remigration si les deux bases sont conformes.
