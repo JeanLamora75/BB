@@ -1,5 +1,5 @@
 # BB Data Studio — checkpoint UX Sally
-Base auditée : 4066e2d5e3f1dcc9e91a62a4ed11681345efe46e. BMAD 6.12.4. Branche documentaire uniquement. Validation utilisateur jusqu'à DS-UX05.11 / D303. Ce document est une synthèse de reprise, non une transcription exhaustive des prototypes conversationnels.
+Base auditée : 4066e2d5e3f1dcc9e91a62a4ed11681345efe46e. BMAD 6.12.4. Branche documentaire uniquement. Validation utilisateur jusqu'à DS-UX05.12 / D328 — DS-UX05 clôturé (conception documentaire). Ce document est une synthèse de reprise, non une transcription exhaustive des prototypes conversationnels.
 
 ## DS-UX01 — D01–D15
 Interface professionnelle, navigation sans doublons et rétractable, gabarits spécialisés, colonnes réduites, actions secondaires regroupées, libellés métier, conservation du contexte, séparation configuration/simulation, visualisation des conséquences, FR/EN, protection de saisie, CSV regroupé, composants communs, contrats techniques préservés.
@@ -31,5 +31,9 @@ Validé intégralement. Voir DS-UX05.9-traductions.md. Atelier bilingue G05, cou
 Validé intégralement. Voir DS-UX05.10-laboratoire.md. G05, isolation bb_test, session, contexte, actions, état effectif, inventaire, contrats, matchs, notifications, comparateur, journal local, protection requestId et rejeu, inspecteur JSON.
 ## DS-UX05.11 Vue d'ensemble — D284–D303 / OVR-UX01–12 / OVR-CA01–20
 Validé intégralement. Voir DS-UX05.11-vue-ensemble.md. G01, compteurs attestés, file qualité, couverture, associations graphiques, relations vérifiables sans N+1, raccourcis, reprise locale, fraîcheur, collecte partielle et séparation laboratoire.
+## DS-UX05.12 Composants transversaux — D304–D328 / COM-UX01–20 / COM-CA01–25
+Validé intégralement. Voir DS-UX05.12-composants-transversaux.md. DS-UI-COM V1.0, vingt familles communes, protections et contrats spécialisés préservés.
+## Clôture DS-UX05
+12/12 sous-étapes validées ; 168 maquettes conceptuelles ; D01–D328 validées. Clôture de conception, non qualification de l'application.
 ## Garde-fous et reprise
-Aucun code, migration, modification Jira/main, ni fusion. Les prototypes interactifs conversationnels ne sont pas archivés à l'identique ici. Valeurs, exemples et calculs de démonstration non normatifs ; tests navigateur, accessibilité et contrats précis encore à qualifier. Ne pas produire d'assets graphiques définitifs sans protocole V2. Étape suivante DS-UX05.12 Composants transversaux, puis DS-UX06 validation et DS-UX07 transmission.
+Aucun code, migration, modification Jira/main, ni fusion. Les prototypes interactifs conversationnels ne sont pas archivés à l'identique ici. Valeurs, exemples et calculs de démonstration non normatifs ; tests navigateur, accessibilité et contrats précis encore à qualifier. Ne pas produire d'assets graphiques définitifs sans protocole V2. Étape suivante exclusivement DS-UX06.1 audit de cohérence ; DS-UX06.2–06.5 et DS-UX07 non engagés.
