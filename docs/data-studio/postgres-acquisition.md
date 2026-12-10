@@ -1,0 +1,8 @@
+# Acquisition et extraction — lot B
+
+Contrat A inchangé. Le point d'entrée prepareBinaries est limité à Windows x64, utilise le manifeste figé et prend un verrou exclusif de préparation. Le noyau archive-core est testable sans réseau. Les ZIP synthétiques ne contiennent aucun exécutable réel.
+
+Téléchargement sur consentement, limite de taille, SHA-256 avant publication, cache local, refus des redirections, staging et extraction restrictive ZIP classique sous pgsql uniquement. Refus des chemins dangereux, types spéciaux, doublons, incohérences d'en-têtes et CRC incorrects. Aucun écrasement du runtime existant ni opération sur pgdata. Une interruption brutale peut laisser un verrou ou un staging à diagnostiquer ; aucune reprise automatique.
+
+Commande : node --test tests/data-studio/postgres-archive.test.mjs
+Résultat local Linux Node 22.16.0 : 11/11. Aucun réseau ni PostgreSQL réel. Le ZIP réel, les entrées deflate, les limites décompressées, les jonctions Windows réelles, les courses de processus et le verrou de production ne sont pas encore qualifiés. Le noyau charge le ZIP en mémoire ; le budget mémoire doit être vérifié. Le parseur refuse ZIP64, commentaires d'archive et descripteurs de données ; compatibilité EnterpriseDB non démontrée. Node 22.15 minimum pour crc32, à vérifier sur le poste. Les contrôles de chemins ne protègent pas contre un acteur local qui modifie concurremment les répertoires ; permissions et isolation restent à qualifier. La réutilisation des binaires existants et la récupération après interruption relèvent des prochains lots ; ce point d'entrée refuse tout écrasement. Aucun critère runtime complet certifié. Aucun téléchargement, installation ni redistribution autorisés.
