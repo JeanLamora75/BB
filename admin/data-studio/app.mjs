@@ -10,6 +10,7 @@ import {attachEffectEditor} from '/editors/effects.mjs';
 const el=id=>document.getElementById(id);
 let config,domain,token,current,records=[],editing=null,epoch=0,sortKey='created_at',ascending=false,busy=false,shared=false;
 const filters=new Map();
+let destinationLabels=new Map();
 let visibleRows=[],csvPlan=null,resolutionPayload=null,objectivePayload=null;
 function status(s,error=false){el('status').textContent=s;el('status').classList.toggle('error',error);const m=el('editorStatus');m.textContent=error?s:'';m.hidden=!error||!el('editor').open;const l=el('localization').querySelector('[data-editor-status]');l.textContent=error?s:'';l.hidden=!error||!el('localization').querySelector('[data-editor]').open;}
 async function api(path,method='GET',data,confirmed=false,format='json'){const options={method,headers:{'x-bb-token':token??''}};if(confirmed)options.headers['x-bb-confirm-shared']='yes';if(data!==undefined){options.headers['Content-Type']='application/json';options.body=JSON.stringify(data);}const r=await fetch(path,options);if(r.ok&&format==='blob')return r.blob();const v=await r.json();if(!r.ok)throw Error(v.error??'Erreur');return v;}
@@ -30,8 +31,8 @@ function button(label,fn){const b=document.createElement('button');b.type='butto
 function cell(row,tag,value){const c=document.createElement(tag);c.textContent=value??'';row.append(c);return c;}
 function display(v){return v===null?'':typeof v==='object'?JSON.stringify(v):String(v??'');}
 const choiceLabels={daily:'Quotidien',consume:'Consommation',equip:'Équipement',match_validated:'Match validé',eq:'Égal',ne:'Différent',lt:'Inférieur',lte:'Inférieur ou égal',gt:'Supérieur',gte:'Supérieur ou égal',consumable:'Consommable',equipment:'Équipement',health_delta:'Variation de santé',health_restore:'Restauration de santé',strength_delta:'Variation de force',reputation_delta:'Variation de réputation',treasury_delta:'Variation de trésorerie',character:'Personnage',team:'Équipe',dice:'Dé',weighted:'Pondéré',fixed:'Fixe',match:'Match',best_tier:'Meilleur palier',all_tiers:'Cumul des paliers'};
-const choiceLabel=v=>({coach:'Entraîneur',stat_delta:'Variation de statistique',injury_add:'Attribuer une blessure',injury_remove:'Traiter une blessure',skill_add:'Attribuer une compétence',skill_remove:'Retirer une compétence',item_add:'Attribuer un objet',item_remove:'Retirer un objet',instant:'Immédiate',permanent:'Permanente',matches:'Plusieurs matchs',days:'Jours',condition:'Sous condition',career:'Carrière',contains:'Contient',not_contains:'Ne contient pas'}[v]??domain?.metrics[v]?.fr??Object.values(domain?.stats??{}).find(s=>s[v])?.[v]?.[0]??choiceLabels[v]??businessValue(v));
-function fieldDisplay(v,f,k){if(k==='created_at')return v?new Intl.DateTimeFormat('fr-FR',{dateStyle:'short',timeStyle:'short'}).format(new Date(v)):'Inconnue';if(f?.relation)return relationName(f.relation,v);if(k==='name_key'&&v)return translatedName(v);if(k==='metric')return choiceLabel(v);return f?.choices?choiceLabel(v)??'':display(v);}
+const choiceLabel=v=>({local:'Local',territorial:'Territorial',regional:'Régional',interregional:'Interrégional',global:'Mondial',coach:'Entraîneur',stat_delta:'Variation de statistique',injury_add:'Attribuer une blessure',injury_remove:'Traiter une blessure',skill_add:'Attribuer une compétence',skill_remove:'Retirer une compétence',item_add:'Attribuer un objet',item_remove:'Retirer un objet',instant:'Immédiate',permanent:'Permanente',matches:'Plusieurs matchs',days:'Jours',condition:'Sous condition',career:'Carrière',contains:'Contient',not_contains:'Ne contient pas'}[v]??domain?.metrics[v]?.fr??Object.values(domain?.stats??{}).find(s=>s[v])?.[v]?.[0]??choiceLabels[v]??businessValue(v));
+function fieldDisplay(v,f,k){if(k==='created_at')return v?new Intl.DateTimeFormat('fr-FR',{dateStyle:'short',timeStyle:'short'}).format(new Date(v)):'Inconnue';if(f?.relation)return relationName(f.relation,v);if(f?.kind==='destination')return v?(destinationLabels.get(v)??v+' [indisponible]'):'';if(['name_key','description_key','slogan_key'].includes(k)&&v)return translatedName(v);if(k==='metric')return choiceLabel(v);return f?.choices?choiceLabel(v)??'':display(v);}
 function makeFilters(){
  el('filters').replaceChildren();filters.clear();
  for(const [k,f] of Object.entries(config[current].fields)){
@@ -63,7 +64,7 @@ function render(){
  }
  if(!visible.length){const tr=document.createElement('tr'),td=cell(tr,'td',records.length?'Aucun résultat pour ces filtres.':'Aucun enregistrement. Cliquez sur Nouveau pour commencer.');td.colSpan=columns.length+1;td.className='empty';el('rows').append(tr);}
 }
-async function load(){const n=++epoch,t=current;const result=await relationRows(t);await Promise.all([...new Set(Object.values(config[t].fields).filter(f=>f.relation).map(f=>f.relation))].map(relationRows));if(n!==epoch||t!==current)return;records=result;makeFilters();render();status(records.length+' enregistrement(s)');}
+async function load(){const n=++epoch,t=current;const result=await relationRows(t);if(t==='sponsors'){const places=await api('/api/destinations');if(n!==epoch||t!==current)return;destinationLabels=new Map(places.map(p=>[p.id,p.label+' · '+p.territoryId]));}await Promise.all([...new Set(Object.values(config[t].fields).filter(f=>f.relation).map(f=>f.relation))].map(relationRows));if(n!==epoch||t!==current)return;records=result;makeFilters();render();status(records.length+' enregistrement(s)');}
 async function choose(t){if(busy)return;el('localization').hidden=true;el('laboratory').hidden=true;el('referenceArea').hidden=false;closeCsv();current=t;records=[];editing=null;sortKey='created_at';ascending=false;closeEditor();el('dependencies').hidden=true;el('search').value='';el('title').textContent=config[t].label;makeFilters();render();for(const b of el('nav').children)b.setAttribute('aria-current',String(b.dataset.table===t));await load();}
 function showDependencies(groups){
  const node=el('dependencies');node.replaceChildren();node.hidden=false;shared=groups.length>0;
@@ -77,11 +78,17 @@ async function edit(r={},duplicate=false){
  el('itemPreview').hidden=true;objectivePayload=null;el('objectiveEditor').hidden=true;el('eventEditor').hidden=true;el('effectPreview').hidden=true;el('resolutionEditor').hidden=true;resolutionPayload=null;
  const t=current,n=++epoch;editing=duplicate?null:r.code||null;shared=false;closeEditor();el('dependencies').hidden=true;el('editorTitle').textContent=editing?'Modifier '+labelFor(t,r):'Nouvel enregistrement';el('fields').replaceChildren();
  if(editing){const groups=await api(endpoint(t)+'/'+editing+'/dependencies');if(n!==epoch||t!==current)return;showDependencies(groups);}
+ const imageNames=['items','sponsors'].includes(t)?await api('/api/image-files/'+t):[];const sponsorCatalog=t==='sponsors'?await api('/api/localization/catalog'):null;if(n!==epoch||t!==current)return;
  const generated=editing??generatedCode(t);const originalKey=editing?r.name_key:null;const nameInput=document.createElement('input');nameInput.placeholder='Nom métier en anglais';nameInput.maxLength=180;const existingName=editing?contentLanguage.message(nameKey(t,r),{},true):null;nameInput.value=existingName?.source==='en'&&!existingName.invalid?existingName.text:'';if(editing&&!nameInput.value)nameInput.placeholder=labelFor(t,r);const nameLabel=document.createElement('label');nameLabel.className='business-name-field';nameLabel.textContent='Nom métier de référence (anglais)';nameLabel.append(nameInput);el('fields').append(nameLabel);
  const techDetails=document.createElement('details');techDetails.className='technical-fields';techDetails.open=technical;const techTitle=document.createElement('summary');techTitle.textContent='Identifiants techniques (avancé)';techDetails.append(techTitle);el('fields').append(techDetails);
  for(const [key,f] of Object.entries({code:{label:'Code technique'},...config[t].fields})){
   const label=document.createElement('label');label.textContent=f.label;let input,relationPicker=null;
-  if(f.choices||f.relation){
+  if(f.kind==='image'||f.kind==='destination'){
+   input=document.createElement('select');input.add(new Option('— Aucun —',''));
+   const choices=f.kind==='image'?imageNames.map(name=>[name,name]):[...destinationLabels];
+   for(const [value,title] of choices)input.add(new Option(title,value));
+   if(r[key]&&!choices.some(([v])=>v===r[key]))input.add(new Option(r[key]+' [indisponible]',r[key]));
+  }else if(f.choices||f.relation){
    input=document.createElement('select');input.add(new Option(f.optional?'— Aucun —':'— Choisir —',''));
    if(f.choices)for(const x of f.choices)input.add(new Option(choiceLabel(x),x));
    else{const options=await relationRows(f.relation);if(n!==epoch||t!==current)return;const choices=options.filter(x=>(!x.archived&&allowedRow(x))||x.code===r[key]).map(x=>({code:x.code,label:labelFor(f.relation,x)}));relationPicker=searchableSelect(input,choices,f.label,r[key]??'');}
@@ -93,7 +100,25 @@ async function edit(r={},duplicate=false){
    type.onchange=()=>{input.value='';refresh();};refresh();input.value=r[key]===undefined?'':String(r[key]);wrap.append(type,input);label.append(wrap);el('fields').append(label);continue;
   }else {input=document.createElement('input');input.type=['integer','percent'].includes(f.kind)?'number':'text';if(f.kind==='percent')input.step='any';if(f.min!==undefined)input.min=f.min;if(f.max!==undefined)input.max=f.max;}
   input.name=key;input.required=!f.optional;input.value=key==='code'?generated:key==='name_key'?(originalKey??t+'.'+generated+'.name'):r[key]??'';if(key==='code'){input.pattern='[a-z][a-z0-9_]{0,79}';input.title='Minuscules, chiffres et underscores ; commence par une lettre';if(editing)input.readOnly=true;}
-  label.append(relationPicker??input);if(key==='name_key'){const hint=document.createElement('span');hint.className='hint';hint.dataset.translationHint='yes';const update=()=>{hint.textContent=translatedName(input.value);};input.addEventListener('input',update);update();label.append(hint,button('Ouvrir les traductions',async()=>{if(!input.value.trim())throw Error('Saisir une clé de traduction');if(!confirm('Ouvrir la localisation ? Les modifications non enregistrées de cette fiche seront abandonnées.'))return;await showLocalization(input.value.trim());}));}if(f.relation){const hint=document.createElement('span');hint.className='hint';hint.textContent='Référence : '+config[f.relation].label;label.append(hint);}(key==='code'||key==='name_key'?techDetails:el('fields')).append(label);
+  label.append(relationPicker??input);
+  if(f.kind==='image'){
+   const preview=document.createElement('img');preview.className='asset-preview';preview.alt='';preview.hidden=true;
+   const message=document.createElement('span');message.className='hint';
+   const refresh=()=>{const fallback=key==='illustration_file'?el('fields').querySelector('[name=icon_file]')?.value:'';const name=input.value||fallback;if(!name){preview.hidden=true;preview.removeAttribute('src');message.textContent='Image non renseignée — remplacement';return;}preview.hidden=false;message.textContent=input.value?'':'Aperçu de l’icône';preview.src='/api/image-files/'+t+'/'+encodeURIComponent(name)+'/preview';};
+   preview.onerror=()=>{const fallback=key==='illustration_file'?el('fields').querySelector('[name=icon_file]')?.value:'';if(fallback&&preview.getAttribute('src')!=='/api/image-files/'+t+'/'+encodeURIComponent(fallback)+'/preview'){preview.src='/api/image-files/'+t+'/'+encodeURIComponent(fallback)+'/preview';message.textContent='Illustration indisponible — icône';return;}preview.hidden=true;message.textContent='Image indisponible — remplacement';};
+   preview.onload=()=>{preview.hidden=false;};input.addEventListener('change',refresh);if(key==='illustration_file')el('fields').querySelector('[name=icon_file]')?.addEventListener('change',refresh);label.append(preview,message);refresh();
+  }
+  if(['description_key','slogan_key'].includes(key)){
+   const stem=key.replace('_key',''),source=sponsorCatalog?.rows.find(x=>x.key===r[key]);
+   input.hidden=true;label.textContent=stem==='description'?'Description':'Slogan';label.append(input);
+   for(const lang of ['en','fr']){
+    const caption=document.createElement('span');caption.textContent=lang.toUpperCase();const text=document.createElement(stem==='description'?'textarea':'input');text.dataset.sponsorText=key;text.dataset.language=lang;text.maxLength=stem==='description'?2000:300;text.value=typeof source?.values[lang]==='string'?source.values[lang]:'';
+    text.addEventListener('input',()=>{if(!input.value&&text.value.trim())input.value='sponsors.'+el('fields').querySelector('[name=code]').value+'.'+stem;});label.append(caption,text);
+   }
+   if(duplicate&&r[key])input.value='sponsors.'+generated+'.'+stem;
+   label.append(button('Dissocier le texte',()=>{input.value='';for(const text of label.querySelectorAll('[data-sponsor-text]'))text.value='';}));
+  }
+  if(key==='name_key'){const hint=document.createElement('span');hint.className='hint';hint.dataset.translationHint='yes';const update=()=>{hint.textContent=translatedName(input.value);};input.addEventListener('input',update);update();label.append(hint,button('Ouvrir les traductions',async()=>{if(!input.value.trim())throw Error('Saisir une clé de traduction');if(!confirm('Ouvrir la localisation ? Les modifications non enregistrées de cette fiche seront abandonnées.'))return;await showLocalization(input.value.trim());}));}if(f.relation){const hint=document.createElement('span');hint.className='hint';hint.textContent='Référence : '+config[f.relation].label;label.append(hint);}(key==='code'||key==='name_key'?techDetails:el('fields')).append(label);
  }
  if(['conditions','effects','objectives'].includes(t)){
   const get=k=>el('fields').querySelector('[name="'+k+'"]');const target=get('target'),metric=get('metric'),type=get('type'),modality=get('modality'),period=get('period');
@@ -124,7 +149,7 @@ async function edit(r={},duplicate=false){
   if(!target.value)target.value=t==='objectives'?'team':'character';if(period&&!period.value)period.value='match';
   for(const node of [target,metric,type,modality,period].filter(Boolean))node.addEventListener('change',()=>refresh());refresh(true);
  }
- const codeInput=el('fields').querySelector('[name=code]'),keyInput=el('fields').querySelector('[name=name_key]');if(!editing&&keyInput)codeInput.addEventListener('input',()=>{keyInput.value=t+'.'+codeInput.value+'.name';});
+ const codeInput=el('fields').querySelector('[name=code]'),keyInput=el('fields').querySelector('[name=name_key]');if(!editing&&keyInput)codeInput.addEventListener('input',()=>{keyInput.value=t+'.'+codeInput.value+'.name';if(t==='sponsors')for(const k of ['description_key','slogan_key']){const i=el('fields').querySelector('[name='+k+']');if(i.value)i.value='sponsors.'+codeInput.value+'.'+k.replace('_key','');}});
  const translationButton=keyInput&&[...keyInput.parentElement.querySelectorAll('button')][0];if(translationButton)nameLabel.append(translationButton);
  nameInput.id='businessName';nameInput.required=!editing&&!technical;
  if(t==='resolutions'){resolutionPayload=await attachResolutionEditor({labelFor,allowedRow,fields:el('fields'),panel:el('resolutionEditor'),api,record:r,duplicate,active:()=>n===epoch&&t===current,status});if(n!==epoch||t!==current)return;}
@@ -150,7 +175,7 @@ el('form').onsubmit=async e=>{
   if(t==='resolutions'){if(!resolutionPayload)throw Error('Éditeur non prêt');if(old&&!shared&&!confirm('Confirmer la modification de la résolution et de ses résultats ?'))return;await api('/api/mechanics/resolutions'+(old?'/'+old:''),old?'PUT':'POST',resolutionPayload(),!!old);}
   else if(t==='objectives'){if(!objectivePayload)throw Error('Éditeur non prêt');if(old&&!shared&&!confirm('Confirmer la modification de l’objectif et de ses paliers ?'))return;await api('/api/mechanics/objectives'+(old?'/'+old:''),old?'PUT':'POST',{...objectivePayload(),objective:data},!!old);}
   else await api(endpoint(t)+(old?'/'+old:''),old?'PUT':'POST',data,old&&shared);
-  if(current===t){const name=el('businessName')?.value.trim();const key=data.name_key??nameKey(t,data);closeEditor();await load();if(name){try{const p=await api('/api/localization/catalog');const existing=p.rows.find(x=>x.key===key)?.values.en;if(existing!==name){await api('/api/localization','POST',{key,language:'en',value:name,revision:p.revision,operation:'set'});await contentLanguage.refresh();}}catch(e){status('Fiche enregistrée ; nom métier non sauvegardé : '+e.message,true);return;}}status('Enregistré');}
+  if(current===t){const name=el('businessName')?.value.trim();const key=data.name_key??nameKey(t,data);const texts=[...(name?[{key,language:'en',value:name}]:[]),...Array.from(el('fields').querySelectorAll('[data-sponsor-text]')).filter(x=>data[x.dataset.sponsorText]&&x.value.trim()).map(x=>({key:data[x.dataset.sponsorText],language:x.dataset.language,value:x.value.trim()}))];closeEditor();await load();if(texts.length){try{for(const text of texts){const p=await api('/api/localization/catalog');if(p.rows.find(x=>x.key===text.key)?.values[text.language]!==text.value)await api('/api/localization','POST',{...text,revision:p.revision,operation:'set'});}await contentLanguage.refresh();}catch(e){status('Fiche enregistrée ; certaines traductions non sauvegardées : '+e.message,true);return;}}status('Enregistré');}
  }catch(e){status(e.message,true);if(old&&current===t){try{showDependencies(await api(endpoint(t)+'/'+old+'/dependencies'));}catch{}}}
  finally{busy=false;submit.disabled=false;}
 };

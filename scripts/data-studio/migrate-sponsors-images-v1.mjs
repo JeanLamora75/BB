@@ -28,8 +28,13 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===process.argv[1]){
   let answer;
   try{answer=await io.question('DS-FIX02 : sauvegarde froide recente, restauration verifiee et Go explicite obtenus ? Tapez MIGRER BB : ');}finally{io.close();}
   if(answer!=='MIGRER BB')throw Error(migrationBlocked);
-  const session=await createPostgresRuntime().resume(),secrets=await readCredentials(),{Client}=(await import('pg')).default;
-  const results=await migrateSponsorsImages(session.id,database=>new Client({...connectionOptions('owner',secrets),database}));
-  for(const r of results)console.log('[BB-DATA] '+r.database+' : '+r.state);
+  const runtime=createPostgresRuntime();
+  const session=await runtime.start();
+  try{
+   if(!session.owned)throw Error('Fermez Data Studio et arretez le cluster avant migration');
+   const secrets=await readCredentials(),{Client}=(await import('pg')).default;
+   const results=await migrateSponsorsImages(session.id,database=>new Client({...connectionOptions('owner',secrets),database}));
+   for(const r of results)console.log('[BB-DATA] '+r.database+' : '+r.state);
+  }finally{if(session.owned)await runtime.stop();}
  }catch(e){console.error(migrationBlocked);if(/^[A-Z0-9_]{3,30}$/.test(e?.code??''))console.error(e.code);process.exitCode=1;}
 }

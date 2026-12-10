@@ -77,6 +77,35 @@
     "fields": {
       "name_key": {
         "label": "Clé de traduction"
+      },
+      "description_key": {
+        "label": "Description",
+        "optional": true
+      },
+      "slogan_key": {
+        "label": "Slogan",
+        "optional": true
+      },
+      "logo_file": {
+        "label": "Logo",
+        "optional": true,
+        "kind": "image"
+      },
+      "origin_destination_id": {
+        "label": "Lieu d’origine",
+        "optional": true,
+        "kind": "destination"
+      },
+      "reach": {
+        "label": "Rayonnement",
+        "optional": true,
+        "choices": [
+          "local",
+          "territorial",
+          "regional",
+          "interregional",
+          "global"
+        ]
       }
     }
   },
@@ -101,6 +130,16 @@
         "label": "Prix",
         "kind": "integer",
         "min": 0
+      },
+      "icon_file": {
+        "label": "Icône",
+        "optional": true,
+        "kind": "image"
+      },
+      "illustration_file": {
+        "label": "Illustration",
+        "optional": true,
+        "kind": "image"
       }
     }
   },

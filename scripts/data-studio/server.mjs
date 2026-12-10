@@ -9,6 +9,8 @@ import {simulateResolution,advance,advanceMatch,initialState} from '../../src/da
 import {getResolution,storeResolution,drawResolution} from '../../src/data-studio/services/resolutions.mjs';
 import {previewEffect} from '../../src/data-studio/services/effects.mjs';
 import {csvColumns,serializeCsv,previewCsv,confirmCsv} from '../../src/data-studio/services/csv.mjs';
+import {listImageFiles,readImageFile} from '../../src/data-studio/services/image-files.mjs';
+import {listDestinations} from '../../src/data-studio/services/destinations.mjs';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {randomBytes,timingSafeEqual} from 'node:crypto';
@@ -21,13 +23,13 @@ async function body(req,limit=65536){
  let n=0;const chunks=[];for await(const chunk of req){n+=chunk.length;if(n>limit)throw Object.assign(Error('Corps trop volumineux'),{status:413});chunks.push(chunk);}
  try{return JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{throw Object.assign(Error('JSON invalide'),{status:400});}
 }
-export async function startDataStudio({port=55434,db:provided,localizationOptions}={}){
+export async function startDataStudio({port=55434,db:provided,localizationOptions,imageOptions}={}){
  const db=provided??await createDatabase('app');let server,labDb,labOpening;
  const token=randomBytes(32).toString('hex');
  const matches=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s)&&timingSafeEqual(Buffer.from(s),Buffer.from(token));
  try{
  const identity=await db.check();
- if(localizationOptions&&(!provided||identity?.database!=='bb_test'||identity?.role!=='bb_test'))throw Error('Catalogues de qualification réservés à bb_test');
+ if((localizationOptions||imageOptions)&&(!provided||identity?.database!=='bb_test'||identity?.role!=='bb_test'))throw Error('Catalogues de qualification réservés à bb_test');
  server=createServer(async(req,res)=>{
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'");
   try{
@@ -41,6 +43,9 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
     else res.end(content);
     return;
    }
+   if(req.method==='GET'&&path==='/api/destinations')return send(res,200,listDestinations());
+   const images=path.match(/^\/api\/image-files\/(items|sponsors)(?:\/([a-z0-9_.-]+)\/preview)?$/);
+   if(req.method==='GET'&&images){if(!images[2])return send(res,200,await listImageFiles(images[1],imageOptions));const image=await readImageFile(images[1],images[2],imageOptions);res.writeHead(200,{'Content-Type':image.mime,'Content-Length':image.bytes.length});res.end(image.bytes);return;}
    if(req.method==='GET'&&path==='/api/config')return send(res,200,{config,domain,token,initialState:initialState()});
    if(['/api/localization/catalog','/api/localization/business','/api/localization/resolve'].includes(path)){
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
@@ -130,7 +135,7 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
     }
     if(req.method==='POST'&&(action==='preview'||action==='confirm')){
      const data=await body(req,1100000);
-     return send(res,200,action==='preview'?await previewCsv(db,table,data?.text):await confirmCsv(db,table,data?.text,data?.fingerprint));
+     return send(res,200,action==='preview'?await previewCsv(db,table,data?.text,imageOptions):await confirmCsv(db,table,data?.text,data?.fingerprint,imageOptions));
     }
     return send(res,405,{error:'Opération interdite'});
    }
@@ -141,8 +146,8 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
    const [,table,code]=m;
    if(req.method==='GET'&&!code)return send(res,200,await listRecords(db,table,{includeCreatedAt:url.searchParams.get('metadata')==='creation'}));
    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
-   if(req.method==='POST'&&!code)return send(res,201,await saveRecord(db,table,await body(req)));
-   if(req.method==='PUT'&&code)return send(res,200,await updateWithDependencies(db,table,code,await body(req),req.headers['x-bb-confirm-shared']==='yes'));
+   if(req.method==='POST'&&!code)return send(res,201,await saveRecord(db,table,await body(req),undefined,imageOptions));
+   if(req.method==='PUT'&&code)return send(res,200,await updateWithDependencies(db,table,code,await body(req),req.headers['x-bb-confirm-shared']==='yes',imageOptions));
    if(req.method==='DELETE'&&code)return send(res,200,await deleteRecord(db,table,code));
    return send(res,405,{error:'Opération interdite'});
   }catch(e){if(res.headersSent){res.end();return;}const messages={'23503':req.method==='DELETE'?'Suppression impossible : cette donnée est utilisée. Consultez ses dépendances.':'Relation inconnue : choisissez un enregistrement existant.','23505':'Code ou association déjà existant','23514':'Contrainte métier non respectée','22003':'Valeur numérique hors limites','40001':'Conflit concurrent : recommencez l’aperçu'};send(res,e.status??(messages[e.code]?409:500),{error:e.status?e.message:messages[e.code]??'Opération non confirmée'});}

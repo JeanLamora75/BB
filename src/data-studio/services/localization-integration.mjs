@@ -3,7 +3,7 @@ import {listTranslations} from './translation-manager.mjs';
 const tables=['items','events','sponsors','objectives'];
 const safeKey=k=>typeof k==='string'&&k.length<=500&&k.split('.').every(p=>/^[a-z][a-z0-9_]{0,79}$/.test(p)&&!['constructor','prototype','__proto__'].includes(p));
 export async function listBusinessTranslationKeys(db){
- const {rows}=await db.query("SELECT 'items' AS domain,code,name_key FROM public.items UNION ALL SELECT 'events',code,name_key FROM public.events UNION ALL SELECT 'sponsors',code,name_key FROM public.sponsors UNION ALL SELECT 'objectives',code,name_key FROM public.objectives ORDER BY 1,2");
+ const {rows}=await db.query("SELECT 'items' AS domain,code,name_key,'name_key' AS field FROM public.items UNION ALL SELECT 'events',code,name_key,'name_key' FROM public.events UNION ALL SELECT 'sponsors',code,name_key,'name_key' FROM public.sponsors UNION ALL SELECT 'sponsors',code,description_key,'description_key' FROM public.sponsors WHERE description_key IS NOT NULL UNION ALL SELECT 'sponsors',code,slogan_key,'slogan_key' FROM public.sponsors WHERE slogan_key IS NOT NULL UNION ALL SELECT 'objectives',code,name_key,'name_key' FROM public.objectives ORDER BY 1,2,4");
  return rows.filter(r=>tables.includes(r.domain));
 }
 export function mergeBusinessKeys(report,refs){
@@ -13,7 +13,7 @@ export function mergeBusinessKeys(report,refs){
   const key=ref.name_key;
   if(!safeKey(key)||!report.config.domains.includes(key.split('.')[0])||!key.includes('.')){invalid.push(ref);continue;}
   if(!rows.has(key))rows.set(key,{key,domain:key.split('.')[0],values:Object.fromEntries(report.config.languages.map(l=>[l.code,null])),references:[]});
-  rows.get(key).references.push({domain:ref.domain,code:ref.code});
+  rows.get(key).references.push({domain:ref.domain,code:ref.code,field:ref.field??'name_key'});
  }
  const list=[...rows.values()].sort((a,b)=>a.key.localeCompare(b.key));
  return {...report,rows:list,invalidKeys:invalid,coverage:report.config.languages.map(l=>{const present=list.filter(r=>r.values[l.code]!==null).length;return {language:l.code,total:list.length,present,missing:list.length-present};})};

@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-import {descriptor,validateRecord,listRecords,saveRecord,dependencies,domain} from './references.mjs';
+import {descriptor,validateRecord,listRecords,saveRecord,dependencies,domain,validateExternalReferences} from './references.mjs';
 const bad=message=>Object.assign(Error(message),{status:400});
 export function parseCsv(text){
  if(typeof text!=='string'||Buffer.byteLength(text,'utf8')>512000||text.includes('\0'))throw bad('CSV invalide ou trop volumineux (500 Ko maximum)');
@@ -68,10 +68,11 @@ function convert(table,header,row){
  validateRecord(table,input);return input;
 }
 const digest=v=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
-export async function previewCsv(db,table,text){
+export async function previewCsv(db,table,text,options={}){
  const cols=csvColumns(table),rows=parseCsv(text),header=rows.shift();
  const legacy=legacyColumns[table]&&sameHeader(header,legacyColumns[table]);
- if(!sameHeader(header,cols)&&!legacy)throw bad('En-tête incompatible avec ce référentiel : '+cols.join(';'));
+ const directLegacy=(table==='items'&&sameHeader(header,['code','name_key','kind','resolution_code','price']))||(table==='sponsors'&&[['code','name_key'],cols.filter(k=>k!=='logo_file')].some(h=>sameHeader(header,h)));
+ if(!sameHeader(header,cols)&&!legacy&&!directLegacy)throw bad('En-tête incompatible avec ce référentiel : '+cols.join(';'));
  const existing=new Map((await listRecords(db,table)).map(r=>[r.code,r]));
  const fields=descriptor(table).fields,relations=new Map();
  const relationNames=new Set(Object.values(fields).filter(f=>f.relation).map(f=>f.relation));
@@ -84,13 +85,16 @@ export async function previewCsv(db,table,text){
    if(seen.has(entry.code))throw bad('Code dupliqué dans le CSV');
    seen.add(entry.code);
    const converted=legacy?convertLegacy(table,header,row):null;
-   const input=legacy?convert(table,cols,cols.map(k=>converted[k]??'')):convert(table,header,row);
+   const old=existing.get(entry.code);
+   if(directLegacy&&row.length!==header.length)throw bad('Nombre de colonnes incorrect');
+   const input=legacy?convert(table,cols,cols.map(k=>converted[k]??'')):directLegacy?convert(table,cols,cols.map(k=>header.includes(k)?row[header.indexOf(k)]??'':old?.[k]??'')):convert(table,header,row);
+   if(directLegacy)entry.warnings.push('Ancien format : champs absents conservés');
    if(legacy)entry.warnings.push('Ancien format : conversion contrôlée vers le modèle BB');
    const normalized=validateRecord(table,input);
+   const external=await validateExternalReferences(table,normalized,old,options);entry.warnings.push(...external.warnings);entry.external=external.fingerprints;
    for(const [k,f] of Object.entries(fields))if(f.relation&&input[k]!==null&&!relations.get(f.relation).has(input[k]))throw bad(f.label+' : référence inconnue '+input[k]);
    if(table==='effects'&&input.type.startsWith('item_')&&!relations.get('items').has(input.reference_code)||table==='conditions'&&input.metric==='inventory'&&!relations.get('items').has(input.value))throw bad('Objet référencé inconnu');
    if(table==='objectives'&&domain.metrics[input.metric]?.availability!=='available')entry.warnings.push('Métrique '+domain.metrics[input.metric].availability+' : vérifier la disponibilité moteur, simulation possible');
-   const old=existing.get(input.code);
    let unchanged=false;
    if(old&&!old.archived){
     try{unchanged=digest(validateRecord(table,Object.fromEntries(Object.entries(old).filter(([k])=>k==='code'||Object.hasOwn(fields,k)))))===digest(normalized);}catch(e){if(e.status!==400)throw e;entry.warnings.push('Ancienne définition invalide : correction explicite');}
@@ -110,16 +114,16 @@ export async function previewCsv(db,table,text){
  const counts={add:0,update:0,unchanged:0,error:0};for(const e of entries)counts[e.action]++;
  return {counts,entries,fingerprint:digest({table,text,entries})};
 }
-export async function confirmCsv(db,table,text,fingerprint){
+export async function confirmCsv(db,table,text,fingerprint,options={}){
  return db.transaction(async client=>{
   // A serializable snapshot plus revalidation prevents committing a stale preview.
   await client.query('SET TRANSACTION ISOLATION LEVEL SERIALIZABLE');
-  const plan=await previewCsv(client,table,text);
+  const plan=await previewCsv(client,table,text,options);
   if(plan.counts.error)throw bad('Import bloqué : corrigez toutes les erreurs');
   if(plan.fingerprint!==fingerprint)throw Object.assign(Error('Aperçu périmé : contrôlez de nouveau le CSV'),{status:409});
   for(const entry of plan.entries){
-   if(entry.action==='add')await saveRecord(client,table,entry.input);
-   else if(entry.action==='update')await saveRecord(client,table,entry.input,entry.code);
+   if(entry.action==='add')await saveRecord(client,table,entry.input,undefined,options);
+   else if(entry.action==='update')await saveRecord(client,table,entry.input,entry.code,options);
   }
   return plan.counts;
  });

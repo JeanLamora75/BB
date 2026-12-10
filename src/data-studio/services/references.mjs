@@ -1,9 +1,11 @@
 import {readFile} from 'node:fs/promises';
 export const config=JSON.parse(await readFile(new URL('../../../admin/data-studio/config/references.json',import.meta.url),'utf8'));
 export const domain=JSON.parse(await readFile(new URL('../../../admin/data-studio/config/domain.json',import.meta.url),'utf8'));
+import {validImageName,readImageFile} from './image-files.mjs';
+import {validDestination} from './destinations.mjs';
 import {validateDomain} from './domain-validation.mjs';
 // Server-side allowlist: only these fixed tables and columns may be addressed.
-const allowed=Object.freeze({"triggers":["type"],"conditions":["target","metric","operator","value"],"sponsors":["name_key"],"items":["name_key","kind","resolution_code","price"],"effects":["type","target","metric","reference_code","value","modality","duration","duration_condition_code"],"resolutions":["method","dice_sides"],"events":["trigger_code","condition_code","resolution_code","probability","cooldown_days","name_key"],"objectives":["sponsor_code","name_key","target","metric","period","period_matches","reward_policy"]});
+const allowed=Object.freeze({"triggers":["type"],"conditions":["target","metric","operator","value"],"sponsors":["name_key","description_key","slogan_key","logo_file","origin_destination_id","reach"],"items":["name_key","kind","resolution_code","price","icon_file","illustration_file"],"effects":["type","target","metric","reference_code","value","modality","duration","duration_condition_code"],"resolutions":["method","dice_sides"],"events":["trigger_code","condition_code","resolution_code","probability","cooldown_days","name_key"],"objectives":["sponsor_code","name_key","target","metric","period","period_matches","reward_policy"]});
 export function descriptor(table){
  if(!Object.hasOwn(allowed,table))throw Object.assign(Error('Référentiel non autorisé'),{status:404});
  const d=config[table];
@@ -31,6 +33,7 @@ export function validateRecord(table,input,code){
    if(typeof v!=='string'||!v.trim()||v.length>300||(f.choices&&!f.choices.includes(v))||(f.relation&&!/^[a-z][a-z0-9_]{0,79}$/.test(v)))throw invalid(f.label+' invalide');
    v=v.trim();
   }
+  if(f.kind==='image'&&!validImageName(v))throw invalid(f.label+' : nom de fichier invalide');
   result[key]=v;
  }
  if(table==='resolutions'&&((result.method==='dice')!==(result.dice_sides!==null)))throw invalid('Faces requises uniquement pour un dé');
@@ -44,8 +47,25 @@ export async function listRecords(db,table,{includeCreatedAt=false}={}){
  if(table==='events')for(const row of rows)row.probability=Number(row.probability)*100;
  return rows;
 }
-export async function saveRecord(db,table,input,code){
+const enriched={items:['icon_file','illustration_file'],sponsors:['description_key','slogan_key','logo_file','origin_destination_id','reach']};
+export async function validateExternalReferences(table,input,old=null,options={}){
+ const warnings=[],fingerprints={};
+ for(const [key,f] of Object.entries(descriptor(table).fields)){
+  const value=input[key];if(value==null)continue;
+  if(f.kind==='destination'){if(!validDestination(value)){if(old?.[key]===value)warnings.push(f.label+' indisponible : '+value);else throw invalid(f.label+' : destination inconnue');}fingerprints[key]=validDestination(value)?value:null;}
+  else if(f.kind==='image'){try{const img=await readImageFile(table,value,options);fingerprints[key]=img.fingerprint;}catch(e){if(old?.[key]===value&&[400,404].includes(e.status)){warnings.push(f.label+' indisponible : '+value);fingerprints[key]=null;}else if([400,404].includes(e.status))throw invalid(f.label+' : fichier indisponible ou invalide');else throw e;}}
+ }
+ return {warnings,fingerprints};
+}
+export async function saveRecord(db,table,input,code,options={}){
+ const extras=enriched[table]??[];
+ let old=null;
+ if(code!==undefined&&extras.some(k=>Object.hasOwn(input,k))){
+  const found=await db.query('SELECT '+extras.join(',')+' FROM public.'+table+' WHERE code=$1',[code]);old=found.rows[0]??null;
+ }
  const r=validateRecord(table,input,code);
+ await validateExternalReferences(table,r,old,options);
+ for(const k of extras)if(!Object.hasOwn(input,k))delete r[k];
  if(table==='effects'&&r.type.startsWith('item_')||table==='conditions'&&r.metric==='inventory'){const found=await db.query('SELECT code FROM public.items WHERE code=$1',[table==='effects'?r.reference_code:JSON.parse(r.value)]);if(!found.rows.length)throw invalid('Objet inconnu');}
  if(table==='effects'&&r.duration_condition_code||table==='events'&&r.condition_code){const found=await db.query('SELECT code FROM public.conditions WHERE code=$1 AND NOT archived',[r.duration_condition_code??r.condition_code]);if(!found.rows.length)throw invalid('Condition archivée ou inconnue');}
  if(['conditions','effects'].includes(table))r.archived=false;
@@ -81,9 +101,9 @@ export async function dependencies(db,table,code){
  }
  return groups;
 }
-export async function updateWithDependencies(db,table,code,input,confirmed=false){
+export async function updateWithDependencies(db,table,code,input,confirmed=false,options={}){
  // PostgreSQL constraints remain authoritative; warning is a UX safeguard, not a lock.
  const groups=await dependencies(db,table,code);
  if(groups.length&&!confirmed)throw Object.assign(Error('Cette donnée est utilisée. Confirmez la modification ou dupliquez-la.'),{status:409});
- return saveRecord(db,table,input,code);
+ return saveRecord(db,table,input,code,options);
 }
