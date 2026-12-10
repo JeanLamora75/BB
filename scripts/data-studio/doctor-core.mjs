@@ -17,7 +17,7 @@ export async function inspectRuntime(root,spec){
     for(const dir of [config,data,binaries,archives,join(root,'staging'),join(root,'cluster-staging'),join(root,'logs'),join(root,'recovery')])await safe(dir,'dir');
     for(const p of [join(config,'initializing.json'),join(config,'initdb-password.tmp'),join(root,'cluster-staging')])if(await stat(p))return blocked('BB-PG-005');
     for(const [dir,prefix] of [[config,'probe-'],[archives,'download-'],[join(root,'staging'),'extract-']])if(await safe(dir,'dir')&&(await readdir(dir)).some(n=>n.startsWith(prefix)))return blocked('BB-PG-005');
-    const archive=await safe(join(archives,'postgres.zip'),'file');
+    const archive=await safe(join(archives,spec.archiveName),'file');
     const hasBin=await safe(binaries,'dir');
     if(hasBin)for(const n of ['postgres','initdb','pg_ctl','pg_isready','pg_controldata','psql']){const f=await safe(join(binaries,'bin',n+'.exe'),'file');if(!f?.size)return blocked('BB-PG-002');}
     const hasData=await safe(data,'dir'), manifest=await safe(join(config,'runtime.json'),'file'), credentials=await safe(join(config,'credentials.json'),'file');

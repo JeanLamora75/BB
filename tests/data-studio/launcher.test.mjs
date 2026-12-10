@@ -5,7 +5,7 @@ import { inspectRuntime } from '../../scripts/data-studio/doctor-core.mjs';
 import { mkdtemp, mkdir, writeFile, readFile, readdir, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-const spec={major:18,host:'127.0.0.1',port:55433};
+const spec={major:18,host:'127.0.0.1',port:55433,archiveName:'postgresql-18.7-3-windows-x64-binaries.zip'};
 function fixture(state={blocked:false,binaries:'missing',archive:'missing'},owned=true){const calls=[];const a={inspect:async()=>state,consent:async()=>{calls.push('consent');return true;},cancelled:()=>false,prepareBinaries:async o=>calls.push(o.consent?'download':'extract'),prepareCluster:async()=>calls.push('cluster'),runtime:()=>({start:async()=>{calls.push('start');return {owned};},stop:async()=>calls.push('stop')}),wait:async()=>calls.push('wait')};return {a,calls};}
 test('fresh launch requires consent and stops owned session',async()=>{const {a,calls}=fixture();assert.equal(await launch(a),'stopped');assert.deepEqual(calls,['consent','download','cluster','start','wait','stop']);});
 test('decline does not prepare',async()=>{const {a,calls}=fixture();a.consent=async()=>false;assert.equal(await launch(a),'cancelled');assert.deepEqual(calls,[]);});
@@ -22,3 +22,5 @@ test('partial cluster is preserved',async t=>{const p=await disk(t);await mkdir(
 test('linked config is refused',async t=>{const p=await disk(t);await mkdir(join(p,'outside'));await symlink(join(p,'outside'),join(p,'config'),'junction');assert.equal((await inspectRuntime(p,spec)).code,'BB-PG-012');});
 test('partial extraction is blocked',async t=>{const p=await disk(t);await mkdir(join(p,'staging','extract-partial'),{recursive:true});assert.equal((await inspectRuntime(p,spec)).code,'BB-PG-005');});
 test('incomplete binaries are blocked',async t=>{const p=await disk(t);await mkdir(join(p,'postgresql'));assert.equal((await inspectRuntime(p,spec)).code,'BB-PG-002');});
+
+test('doctor recognizes original EnterpriseDB archive name',async t=>{const p=await disk(t);await mkdir(join(p,'archives'));await writeFile(join(p,'archives',spec.archiveName),'fixture');const state=await inspectRuntime(p,spec);assert.equal(state.archive,'present');assert.equal(state.binaries,'missing');assert.equal(state.blocked,false);});

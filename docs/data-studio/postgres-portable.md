@@ -1,6 +1,6 @@
 # PostgreSQL portable — contrats techniques
 
-Le spike utilise la distribution candidate EnterpriseDB Windows x64 18.7-1 fixée dans postgres-distribution.json. Le SHA-256 est la valeur documentaire retenue à DS-DEV02.2, non une vérification du ZIP réel. Aucun téléchargement ni redistribution dans ce lot.
+Le spike utilise la distribution candidate EnterpriseDB Windows x64 18.7-3 fixée dans postgres-distribution.json. Le SHA-256 de la révision 18.7-3 correspond aux deux résultats PowerShell communiqués par l’utilisateur (archive locale et fichier officiel EnterpriseDB). Le nom original postgresql-18.7-3-windows-x64-binaries.zip est conservé. La révision 18.7-1 est obsolète. La qualification réelle du runtime reste ouverte. Aucun téléchargement ni redistribution dans ce lot.
 
 Le module postgres-contract.mjs valide les paramètres figés et calcule les chemins sans créer de fichiers ni lancer de processus. Les chemins sont lexicaux : le contrôle des liens symboliques, jonctions Windows et permissions reste obligatoire avant toute écriture dans les lots suivants.
 

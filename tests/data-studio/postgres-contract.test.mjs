@@ -6,7 +6,9 @@ import { readFileSync } from 'node:fs';
 import { distribution, validateDistribution, runtimePaths } from '../../scripts/data-studio/postgres-contract.mjs';
 
 test('distribution matches the pinned contract',()=>{
-  assert.match(distribution.sha256,/^[a-f0-9]{64}$/);
+  assert.equal(distribution.version,'18.7-3');
+  assert.equal(distribution.sha256,'94467cc84fef454fd38706fe22596065bf3deab6e45e3514e8aeae5111db6523');
+  assert.equal(distribution.archiveName,'postgresql-18.7-3-windows-x64-binaries.zip');
   assert.equal(distribution.maxBytes,450*1024*1024);
   assert.equal(distribution.port,55433);
   assert.notEqual(distribution.database,distribution.testDatabase);
@@ -24,7 +26,7 @@ test('paths are separate and confined lexically to runtime root',()=>{
   const root=resolve('fixture with spaces');
   const p=runtimePaths(root);
   assert.equal(p.root,join(root,'.bb-data-studio-runtime'));
-  assert.equal(p.archive,join(p.archives,'postgres.zip'));
+  assert.equal(p.archive,join(p.archives,'postgresql-18.7-3-windows-x64-binaries.zip'));
   assert.equal(p.pgdata,join(p.root,'pgdata'));
   assert.notEqual(p.binaries,p.pgdata);
   for(const [key,value] of Object.entries(p)) if(key!=='root'){

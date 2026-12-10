@@ -14,7 +14,7 @@ async function readVerified(p,spec){
   const f=await open(p,'r'); try{const b=await f.readFile();if(b.length>spec.maxBytes||createHash('sha256').update(b).digest('hex')!==spec.sha256)throw Error('invalid archive');return b;}finally{await f.close();}
 }
 export async function acquire(root,spec,{consent=false,fetcher=fetch}={}){
-  const dir=join(resolve(root),'archives'), dest=join(dir,'postgres.zip');
+  const dir=join(resolve(root),'archives'), dest=join(dir,spec.archiveName);
   await safeDir(dir);
   if(await info(dest)){await readVerified(dest,spec);return dest;}
   if(consent!==true)throw Error('consent required');
@@ -51,7 +51,7 @@ function entries(b){
 export async function extract(root,spec){
   root=resolve(root);const staging=join(root,'staging'),target=join(root,'postgresql');await safeDir(join(root,'archives'));await safeDir(staging);
   if(await info(target))throw Error('runtime already exists');
-  const b=await readVerified(join(root,'archives','postgres.zip'),spec), list=entries(b);
+  const b=await readVerified(join(root,'archives',spec.archiveName),spec), list=entries(b);
   const temp=await mkdtemp(join(staging,'extract-'));
   try{
     for(const e of list){const dest=join(temp,...e.parts);if(e.directory){await safeDir(dest);continue;}await safeDir(dirname(dest));const packed=b.subarray(e.from,e.from+e.packed);const data=e.method===0?packed:inflateRawSync(packed,{maxOutputLength:Math.max(1,e.size)});if(data.length!==e.size||crc32(data)!==e.crc)throw Error('invalid entry checksum');const f=await open(dest,'wx',0o600);try{await f.writeFile(data);}finally{await f.close();}}

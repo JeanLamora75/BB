@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const expected = Object.freeze({version:'18.7-1',major:18,platform:'win32',arch:'x64',provider:'EnterpriseDB',url:'https://get.enterprisedb.com/postgresql/postgresql-18.7-1-windows-x64-binaries.zip',sha256:'ead0bbc27fb678fa24dcf86b738981323042abd073c744103bf7f3aed23f9a33',archiveName:'postgres.zip',maxBytes:450*1024*1024,host:'127.0.0.1',port:55433,database:'bb_spike',testDatabase:'bb_spike_test',authentication:'scram-sha-256',encoding:'UTF8',downloadRequiresConsent:true,autoUpdate:false});
+const expected = Object.freeze({version:'18.7-3',major:18,platform:'win32',arch:'x64',provider:'EnterpriseDB',url:'https://get.enterprisedb.com/postgresql/postgresql-18.7-3-windows-x64-binaries.zip',sha256:'94467cc84fef454fd38706fe22596065bf3deab6e45e3514e8aeae5111db6523',archiveName:'postgresql-18.7-3-windows-x64-binaries.zip',maxBytes:450*1024*1024,host:'127.0.0.1',port:55433,database:'bb_spike',testDatabase:'bb_spike_test',authentication:'scram-sha-256',encoding:'UTF8',downloadRequiresConsent:true,autoUpdate:false});
 
 export function validateDistribution(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).length !== Object.keys(expected).length) throw new Error('Invalid distribution contract');
