@@ -25,11 +25,12 @@ test('rejects missing and extra fields',()=>{
 test('paths are separate and confined lexically to runtime root',()=>{
   const root=resolve('fixture with spaces');
   const p=runtimePaths(root);
-  assert.equal(p.root,join(root,'.bb-data-studio-runtime'));
+  assert.equal(p.root,join(root,'pgsql'));
   assert.equal(p.archive,join(p.archives,'postgresql-18.7-3-windows-x64-binaries.zip'));
   assert.equal(p.pgdata,join(p.root,'pgdata'));
+  assert.equal(p.binaries,p.root);
   assert.notEqual(p.binaries,p.pgdata);
-  for(const [key,value] of Object.entries(p)) if(key!=='root'){
+  for(const [key,value] of Object.entries(p)) if(key!=='root'&&key!=='binaries'){
     const rel=relative(p.root,value);
     assert.ok(rel && !rel.startsWith('..') && !isAbsolute(rel));
   }
@@ -37,9 +38,9 @@ test('paths are separate and confined lexically to runtime root',()=>{
   assert.throws(()=>runtimePaths('relative'));
 });
 test('default paths are independent of working directory',()=>{
-  assert.equal(runtimePaths().root,join(fileURLToPath(new URL('../../',import.meta.url)),'.bb-data-studio-runtime'));
+  assert.equal(runtimePaths().root,join(fileURLToPath(new URL('../../',import.meta.url)),'pgsql'));
 });
 test('runtime is excluded from Git at project root',()=>{
   const ignore=readFileSync(new URL('../../.gitignore',import.meta.url),'utf8');
-  assert.ok(ignore.split(/\r?\n/).includes('/.bb-data-studio-runtime/'));
+  assert.ok(ignore.split(/\r?\n/).includes('/pgsql/'));
 });

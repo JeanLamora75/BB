@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { lstat, mkdir, open, rename, rm, mkdtemp } from 'node:fs/promises';
+import { lstat, mkdir, open, rename, rm, mkdtemp, readdir } from 'node:fs/promises';
 import { join, resolve, dirname } from 'node:path';
 import { inflateRawSync, crc32 } from 'node:zlib';
 
@@ -59,13 +59,16 @@ function selected(e){
   return e.parts.length===3&&!e.directory&&(requiredExecutables.includes(name)||/\.dll$/i.test(name)||/(?:license|licence|copyright|notice|copying)/i.test(name));
 }
 export async function extract(root,spec){
-  root=resolve(root);const staging=join(root,'staging'),target=join(root,'postgresql');await safeDir(join(root,'archives'));await safeDir(staging);
-  if(await info(target))throw Error('runtime already exists');
+  root=resolve(root);const staging=join(root,'staging'),target=root;await safeDir(join(root,'archives'));await safeDir(staging);
+  if(await info(join(target,'bin')))throw Error('runtime already exists');
   const b=await readVerified(join(root,'archives',spec.archiveName),spec), list=entries(b);
   const temp=await mkdtemp(join(staging,'extract-'));
   try{
     for(const e of list){if(!selected(e))continue;const dest=join(temp,...e.parts);if(e.directory){await safeDir(dest);continue;}await safeDir(dirname(dest));const packed=b.subarray(e.from,e.from+e.packed);const data=e.method===0?packed:inflateRawSync(packed,{maxOutputLength:Math.max(1,e.size)});if(data.length!==e.size||crc32(data)!==e.crc)throw Error('invalid entry checksum');const f=await open(dest,'wx',0o600);try{await f.writeFile(data);}finally{await f.close();}}
     for(const name of requiredExecutables){const s=await info(join(temp,'pgsql','bin',name));if(!s?.isFile()||!s.size)throw Error('missing executable');}
-    if(await info(target))throw Error('runtime already exists');await rename(join(temp,'pgsql'),target);return target;
+    const source=join(temp,'pgsql'), names=await readdir(source), moved=[];
+    for(const name of names)if(await info(join(target,name)))throw Error('runtime already exists');
+    try{for(const name of names){await rename(join(source,name),join(target,name));moved.push(name);}}catch(e){for(const name of moved.reverse())await rename(join(target,name),join(source,name));throw e;}
+    return target;
   }finally{await rm(temp,{recursive:true,force:true});}
 }

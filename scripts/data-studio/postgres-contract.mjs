@@ -16,9 +16,9 @@ export const distribution = validateDistribution(JSON.parse(readFileSync(new URL
 
 export function runtimePaths(projectRoot = fileURLToPath(new URL('../../',import.meta.url))) {
   if (typeof projectRoot !== 'string' || !isAbsolute(projectRoot)) throw new Error('Absolute project root required');
-  const root = resolve(projectRoot,'.bb-data-studio-runtime');
+  const root = resolve(projectRoot,'pgsql');
   const archives = join(root,'archives');
-  const binaries = join(root,'postgresql');
+  const binaries = root;
   const config = join(root,'config');
   const logs = join(root,'logs');
   return Object.freeze({root,archives,archive:join(archives,distribution.archiveName),binaries,bin:join(binaries,'bin'),pgdata:join(root,'pgdata'),config,manifest:join(config,'runtime.json'),logs,log:join(logs,'postgres.log'),staging:join(root,'staging'),recovery:join(root,'recovery')});

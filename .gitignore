@@ -18,3 +18,5 @@ __pycache__/
 .bb-portrait-runtime/
 .venv-portrait-lab/
 /.bb-data-studio-runtime/
+
+/pgsql/

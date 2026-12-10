@@ -21,7 +21,7 @@ test('existing lock is preserved',async t=>{const p=await disk(t);await writeFil
 test('partial cluster is preserved',async t=>{const p=await disk(t);await mkdir(join(p,'pgdata'));await writeFile(join(p,'pgdata','sentinel'),'keep');assert.equal((await inspectRuntime(p,spec)).code,'BB-PG-005');assert.equal(await readFile(join(p,'pgdata','sentinel'),'utf8'),'keep');});
 test('linked config is refused',async t=>{const p=await disk(t);await mkdir(join(p,'outside'));await symlink(join(p,'outside'),join(p,'config'),'junction');assert.equal((await inspectRuntime(p,spec)).code,'BB-PG-012');});
 test('partial extraction is blocked',async t=>{const p=await disk(t);await mkdir(join(p,'staging','extract-partial'),{recursive:true});assert.equal((await inspectRuntime(p,spec)).code,'BB-PG-005');});
-test('incomplete binaries are blocked',async t=>{const p=await disk(t);await mkdir(join(p,'postgresql'));assert.equal((await inspectRuntime(p,spec)).code,'BB-PG-002');});
+test('incomplete binaries are blocked',async t=>{const p=await disk(t);await mkdir(join(p,'bin'));assert.equal((await inspectRuntime(p,spec)).code,'BB-PG-002');});
 
 test('doctor recognizes original EnterpriseDB archive name',async t=>{const p=await disk(t);await mkdir(join(p,'archives'));await writeFile(join(p,'archives',spec.archiveName),'fixture');const state=await inspectRuntime(p,spec);assert.equal(state.archive,'present');assert.equal(state.binaries,'missing');assert.equal(state.blocked,false);});
 
