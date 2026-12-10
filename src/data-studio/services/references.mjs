@@ -1,0 +1,57 @@
+import {readFile} from 'node:fs/promises';
+export const config=JSON.parse(await readFile(new URL('../../../admin/data-studio/config/references.json',import.meta.url),'utf8'));
+// Server-side allowlist: only these fixed tables and columns may be addressed.
+const allowed=Object.freeze({"triggers":["type"],"conditions":["metric","operator","value"],"sponsors":["name_key"],"items":["name_key","kind","resolution_code","price"],"effects":["type","target","value","duration_matches"],"resolutions":["method","dice_sides"],"events":["trigger_code","condition_code","resolution_code","probability","cooldown_days","name_key"],"objectives":["sponsor_code","name_key","metric","scope","reward_policy"]});
+export function descriptor(table){
+ if(!Object.hasOwn(allowed,table))throw Object.assign(Error('Référentiel non autorisé'),{status:404});
+ const d=config[table];
+ if(!d||Object.keys(d.fields).join(',')!==allowed[table].join(','))throw Error('Configuration invalide');
+ return d;
+}
+const invalid=message=>Object.assign(Error(message),{status:400});
+export function validateRecord(table,input,code){
+ const d=descriptor(table);
+ if(!input||typeof input!=='object'||Array.isArray(input))throw invalid('Données invalides');
+ if(Object.keys(input).some(k=>k!=='code'&&!Object.hasOwn(d.fields,k)))throw invalid('Champ non autorisé');
+ const id=code??input.code;
+ if(typeof id!=='string'||! /^[a-z][a-z0-9_]{0,79}$/.test(id)||(code!==undefined&&input.code!==undefined&&input.code!==code))throw invalid('Code invalide ou non modifiable');
+ const result={code:id};
+ for(const [key,f] of Object.entries(d.fields)){
+  let v=input[key];
+  if(v===null||v===''||v===undefined){if(f.optional){result[key]=null;continue;}throw invalid(f.label+' obligatoire');}
+  if(f.kind==='integer'||f.kind==='percent'){
+   if(typeof v!=='number'||!Number.isFinite(v)||(f.kind==='integer'&&(!Number.isInteger(v)||v<-2147483648||v>2147483647))||(f.min!==undefined&&v<f.min)||(f.max!==undefined&&v>f.max))throw invalid(f.label+' invalide');
+   if(f.kind==='percent')v/=100;
+  }else if(f.kind==='scalar'){
+   if(!['string','number','boolean'].includes(typeof v)||(typeof v==='number'&&!Number.isFinite(v)))throw invalid('Valeur scalaire invalide');
+   v=JSON.stringify(v);
+  }else{
+   if(typeof v!=='string'||!v.trim()||v.length>300||(f.choices&&!f.choices.includes(v))||(f.relation&&!/^[a-z][a-z0-9_]{0,79}$/.test(v)))throw invalid(f.label+' invalide');
+   v=v.trim();
+  }
+  result[key]=v;
+ }
+ if(table==='resolutions'&&((result.method==='dice')!==(result.dice_sides!==null)))throw invalid('Faces requises uniquement pour un dé');
+ if(table==='effects'&&((result.type==='treasury_delta')!==(result.target==='team')||(result.duration_matches!==null&&result.type!=='strength_delta')))throw invalid('Type, cible ou durée incompatibles');
+ return result;
+}
+export async function listRecords(db,table){
+ const d=descriptor(table);const cols=['code',...Object.keys(d.fields)];
+ const {rows}=await db.query('SELECT '+cols.join(',')+' FROM public.'+table+' ORDER BY code LIMIT 10001');
+ if(rows.length>10000)throw invalid('Limite de 10 000 lignes dépassée');
+ if(table==='events')for(const row of rows)row.probability=Number(row.probability)*100;
+ return rows;
+}
+export async function saveRecord(db,table,input,code){
+ const r=validateRecord(table,input,code),keys=Object.keys(r),values=Object.values(r);
+ const sql=code===undefined?'INSERT INTO public.'+table+' ('+keys.join(',')+') VALUES ('+keys.map((_,i)=>'$'+(i+1)).join(',')+') RETURNING code':'UPDATE public.'+table+' SET '+keys.slice(1).map((k,i)=>k+'=$'+(i+2)).join(',')+' WHERE code=$1 RETURNING code';
+ const result=await db.query(sql,values);
+ if(!result.rowCount)throw Object.assign(Error('Enregistrement introuvable'),{status:404});
+ return result.rows[0];
+}
+export async function deleteRecord(db,table,code){
+ descriptor(table);if(!/^[a-z][a-z0-9_]{0,79}$/.test(code))throw invalid('Code invalide');
+ const result=await db.query('DELETE FROM public.'+table+' WHERE code=$1 RETURNING code',[code]);
+ if(!result.rowCount)throw Object.assign(Error('Enregistrement introuvable'),{status:404});
+ return result.rows[0];
+}

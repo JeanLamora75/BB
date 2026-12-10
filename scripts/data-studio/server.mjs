@@ -1,0 +1,44 @@
+import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {randomBytes,timingSafeEqual} from 'node:crypto';
+import {createDatabase} from '../../src/data-studio/database.mjs';
+import {config,listRecords,saveRecord,deleteRecord} from '../../src/data-studio/services/references.mjs';
+const assets={'/':['index.html','text/html; charset=utf-8'],'/app.mjs':['app.mjs','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8']};
+function send(res,status,value){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(value));}
+async function body(req){
+ if(req.headers['content-type']!=='application/json')throw Object.assign(Error('JSON requis'),{status:415});
+ let n=0;const chunks=[];for await(const chunk of req){n+=chunk.length;if(n>65536)throw Object.assign(Error('Corps trop volumineux'),{status:413});chunks.push(chunk);}
+ try{return JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{throw Object.assign(Error('JSON invalide'),{status:400});}
+}
+export async function startDataStudio({port=55434,db:provided}={}){
+ const db=provided??await createDatabase('app');let server;
+ const token=randomBytes(32).toString('hex');
+ const matches=s=>typeof s==='string'&&s.length===token.length&&timingSafeEqual(Buffer.from(s),Buffer.from(token));
+ try{
+ await db.check();
+ server=createServer(async(req,res)=>{
+  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'");
+  try{
+   const host='127.0.0.1:'+server.address().port;
+   if(req.headers.host!==host|| (req.headers.origin!==undefined&&req.headers.origin!=='http://'+host))return send(res,403,{error:'Accès local uniquement'});
+   const url=new URL(req.url,'http://'+host),path=url.pathname;
+   if(req.method==='GET'&&Object.hasOwn(assets,path)){
+    const [file,type]=assets[path];res.writeHead(200,{'Content-Type':type});res.end(await readFile(new URL('../../admin/data-studio/'+file,import.meta.url)));return;
+   }
+   if(req.method==='GET'&&path==='/api/config')return send(res,200,{config,token});
+   const m=path.match(/^\/api\/references\/([a-z_]+)(?:\/([a-z0-9_]+))?$/);
+   if(!m)return send(res,404,{error:'Route inconnue'});
+   const [,table,code]=m;
+   if(req.method==='GET'&&!code)return send(res,200,await listRecords(db,table));
+   if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+   if(req.method==='POST'&&!code)return send(res,201,await saveRecord(db,table,await body(req)));
+   if(req.method==='PUT'&&code)return send(res,200,await saveRecord(db,table,await body(req),code));
+   if(req.method==='DELETE'&&code)return send(res,200,await deleteRecord(db,table,code));
+   return send(res,405,{error:'Opération interdite'});
+  }catch(e){if(res.headersSent){res.end();return;}const messages={'23503':'Relation inconnue ou donnée utilisée','23505':'Code ou association déjà existant','23514':'Contrainte métier non respectée','22003':'Valeur numérique hors limites'};send(res,e.status??(messages[e.code]?409:500),{error:e.status?e.message:messages[e.code]??'Opération non confirmée'});}
+ });
+ server.requestTimeout=15000;
+ await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',resolve);});
+ return {url:'http://127.0.0.1:'+server.address().port+'/',close:async()=>{try{await new Promise((resolve,reject)=>{server.close(e=>e?reject(e):resolve());server.closeIdleConnections();});}finally{await db.close();}}};
+ }catch(e){if(server?.listening)await new Promise(r=>server.close(r));await db.close();throw e;}
+}
