@@ -8,7 +8,7 @@ import {attachEventEditor} from '/editors/events.mjs';
 import {attachResolutionEditor} from '/editors/resolutions.mjs';
 import {attachEffectEditor} from '/editors/effects.mjs';
 const el=id=>document.getElementById(id);
-let config,token,current,records=[],editing=null,epoch=0,sortKey='business_name',ascending=true,busy=false,shared=false;
+let config,token,current,records=[],editing=null,epoch=0,sortKey='created_at',ascending=false,busy=false,shared=false;
 const filters=new Map();
 let visibleRows=[],csvPlan=null,resolutionPayload=null,objectivePayload=null;
 function status(s,error=false){el('status').textContent=s;el('status').classList.toggle('error',error);const m=el('editorStatus');m.textContent=error?s:'';m.hidden=!error||!el('editor').open;const l=el('localization').querySelector('[data-editor-status]');l.textContent=error?s:'';l.hidden=!error||!el('localization').querySelector('[data-editor]').open;}
@@ -16,7 +16,7 @@ async function api(path,method='GET',data,confirmed=false,format='json'){const o
 const contentLanguage=createContentLanguage({api,select:el('contentLanguage'),status});
 let openLocalization;
 const relationCache=new Map();let technical=false,qualification=false;const labelFor=(t,r)=>businessLabel(t,r,contentLanguage,{technical});
-async function relationRows(t){const rows=await api(endpoint(t));relationCache.set(t,rows);return rows;}
+async function relationRows(t){const rows=await api(endpoint(t)+'?metadata=creation');relationCache.set(t,rows);return rows;}
 function relationName(t,code){const r=relationCache.get(t)?.find(x=>x.code===code);return r?labelFor(t,r):code?'Référence non chargée':'';}
 function allowedRow(r){return qualification||!qualificationGroup(r.code);}
 
@@ -31,7 +31,7 @@ function cell(row,tag,value){const c=document.createElement(tag);c.textContent=v
 function display(v){return v===null?'':typeof v==='object'?JSON.stringify(v):String(v??'');}
 const choiceLabels={daily:'Quotidien',consume:'Consommation',equip:'Équipement',match_validated:'Match validé',eq:'Égal',ne:'Différent',lt:'Inférieur',lte:'Inférieur ou égal',gt:'Supérieur',gte:'Supérieur ou égal',consumable:'Consommable',equipment:'Équipement',health_delta:'Variation de santé',health_restore:'Restauration de santé',strength_delta:'Variation de force',reputation_delta:'Variation de réputation',treasury_delta:'Variation de trésorerie',character:'Personnage',team:'Équipe',dice:'Dé',weighted:'Pondéré',fixed:'Fixe',match:'Match',best_tier:'Meilleur palier',all_tiers:'Cumul des paliers'};
 const choiceLabel=v=>choiceLabels[v]??v;
-function fieldDisplay(v,f,k){if(f?.relation)return relationName(f.relation,v);if(k==='name_key'&&v)return translatedName(v);if(k==='metric')return businessValue(v);return f?.choices?choiceLabel(v)??'':display(v);}
+function fieldDisplay(v,f,k){if(k==='created_at')return v?new Intl.DateTimeFormat('fr-FR',{dateStyle:'short',timeStyle:'short'}).format(new Date(v)):'Inconnue';if(f?.relation)return relationName(f.relation,v);if(k==='name_key'&&v)return translatedName(v);if(k==='metric')return businessValue(v);return f?.choices?choiceLabel(v)??'':display(v);}
 function makeFilters(){
  el('filters').replaceChildren();filters.clear();
  for(const [k,f] of Object.entries(config[current].fields)){
@@ -47,24 +47,24 @@ function render(){
  if(!current)return;
  const d=config[current];el('head').replaceChildren();el('rows').replaceChildren();
  const h=document.createElement('tr');
- const columns=[['business_name','Nom métier'],...(technical?[['code','Code technique']]:[]),...Object.entries(d.fields).filter(([k])=>technical||k!=='name_key').map(([k,f])=>[k,f.label])];
+ const columns=[['business_name','Nom métier'],...(technical?[['code','Code technique']]:[]),...Object.entries(d.fields).filter(([k])=>technical||k!=='name_key').map(([k,f])=>[k,f.label]),['created_at','Créé le']];
  for(const [k,label] of columns){
   const th=cell(h,'th','');th.setAttribute('aria-sort',sortKey===k?(ascending?'ascending':'descending'):'none');
-  const b=button(label+(sortKey===k?(ascending?' ↑':' ↓'):''),()=>{if(sortKey===k)ascending=!ascending;else{sortKey=k;ascending=true;}render();});b.className='sort';th.append(b);
+  const b=button(label+(sortKey===k?(ascending?' ↑':' ↓'):''),()=>{if(sortKey===k)ascending=!ascending;else{sortKey=k;ascending=k!=='created_at';}render();});b.className='sort';if(k==='created_at')b.dataset.dateSort='yes';th.append(b);
  }
  cell(h,'th','Actions');el('head').append(h);
  const query=el('search').value.toLowerCase();
  const visible=records.filter(r=>allowedRow(r)&&(labelFor(current,r).toLowerCase().includes(query)||Object.entries(r).some(([k,v])=>(display(v)+' '+fieldDisplay(v,d.fields[k],k)).toLowerCase().includes(query)))&&[...filters].every(([k,v])=>!v||(v==='__none__'?r[k]===null:display(r[k])===v)));
- visible.sort((a,b)=>{const x=sortKey==='business_name'?labelFor(current,a):a[sortKey],y=sortKey==='business_name'?labelFor(current,b):b[sortKey];const cmp=x==null?(y==null?0:1):y==null?-1:typeof x==='number'&&typeof y==='number'?x-y:fieldDisplay(x,d.fields[sortKey],sortKey).localeCompare(fieldDisplay(y,d.fields[sortKey],sortKey),'fr',{numeric:true});return (ascending?cmp:-cmp)||a.code.localeCompare(b.code);});
+ visible.sort((a,b)=>{const x=sortKey==='business_name'?labelFor(current,a):a[sortKey],y=sortKey==='business_name'?labelFor(current,b):b[sortKey];if(sortKey==='created_at'){if(x==null||y==null)return (x==null?(y==null?0:1):-1)||a.code.localeCompare(b.code);return (ascending?1:-1)*(Date.parse(x)-Date.parse(y))||a.code.localeCompare(b.code);}const cmp=x==null?(y==null?0:1):y==null?-1:typeof x==='number'&&typeof y==='number'?x-y:fieldDisplay(x,d.fields[sortKey],sortKey).localeCompare(fieldDisplay(y,d.fields[sortKey],sortKey),'fr',{numeric:true});return (ascending?cmp:-cmp)||a.code.localeCompare(b.code);});
  visibleRows=visible;
  for(const r of visible){
-  const tr=document.createElement('tr');for(const [k] of columns)cell(tr,'td',k==='business_name'?labelFor(current,r):fieldDisplay(r[k],d.fields[k],k));
+  const tr=document.createElement('tr');for(const [k] of columns){const td=cell(tr,'td',k==='business_name'?labelFor(current,r):fieldDisplay(r[k],d.fields[k],k));if(k==='created_at')td.className='creation-date';}
   const actions=cell(tr,'td','');actions.append(button('Modifier',()=>edit(r)),button('Dupliquer',()=>edit({...r,sourceCode:r.code,code:''},true)),button('Supprimer',async()=>{if(busy)return;const t=current;if(confirm('Supprimer '+labelFor(t,r)+' ?')){await api(endpoint(t)+'/'+r.code,'DELETE');if(current===t){await load();status('Supprimé');}}}));el('rows').append(tr);
  }
  if(!visible.length){const tr=document.createElement('tr'),td=cell(tr,'td',records.length?'Aucun résultat pour ces filtres.':'Aucun enregistrement. Cliquez sur Nouveau pour commencer.');td.colSpan=columns.length+1;td.className='empty';el('rows').append(tr);}
 }
 async function load(){const n=++epoch,t=current;const result=await relationRows(t);await Promise.all([...new Set(Object.values(config[t].fields).filter(f=>f.relation).map(f=>f.relation))].map(relationRows));if(n!==epoch||t!==current)return;records=result;makeFilters();render();status(records.length+' enregistrement(s)');}
-async function choose(t){if(busy)return;el('localization').hidden=true;el('laboratory').hidden=true;el('referenceArea').hidden=false;closeCsv();current=t;records=[];editing=null;sortKey='business_name';ascending=true;closeEditor();el('dependencies').hidden=true;el('search').value='';el('title').textContent=config[t].label;makeFilters();render();for(const b of el('nav').children)b.setAttribute('aria-current',String(b.dataset.table===t));await load();}
+async function choose(t){if(busy)return;el('localization').hidden=true;el('laboratory').hidden=true;el('referenceArea').hidden=false;closeCsv();current=t;records=[];editing=null;sortKey='created_at';ascending=false;closeEditor();el('dependencies').hidden=true;el('search').value='';el('title').textContent=config[t].label;makeFilters();render();for(const b of el('nav').children)b.setAttribute('aria-current',String(b.dataset.table===t));await load();}
 function showDependencies(groups){
  const node=el('dependencies');node.replaceChildren();node.hidden=false;shared=groups.length>0;
  const title=document.createElement('strong');title.textContent=shared?'Donnée utilisée par d’autres contenus':'Aucune dépendance directe détectée';node.append(title);

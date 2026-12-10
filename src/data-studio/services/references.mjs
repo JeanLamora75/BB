@@ -35,8 +35,8 @@ export function validateRecord(table,input,code){
  if(table==='effects'&&((result.type==='treasury_delta')!==(result.target==='team')||(result.duration_matches!==null&&result.type!=='strength_delta')))throw invalid('Type, cible ou durée incompatibles');
  return result;
 }
-export async function listRecords(db,table){
- const d=descriptor(table);const cols=['code',...Object.keys(d.fields)];
+export async function listRecords(db,table,{includeCreatedAt=false}={}){
+ const d=descriptor(table);const cols=['code',...Object.keys(d.fields),...(includeCreatedAt?['created_at']:[])];
  const {rows}=await db.query('SELECT '+cols.join(',')+' FROM public.'+table+' ORDER BY code LIMIT 10001');
  if(rows.length>10000)throw invalid('Limite de 10 000 lignes dépassée');
  if(table==='events')for(const row of rows)row.probability=Number(row.probability)*100;

@@ -124,7 +124,7 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
     const [,table,action]=csv;csvColumns(table);
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
     if(req.method==='GET'&&(action==='template'||action==='export')){
-     const rows=action==='template'?[]:await listRecords(db,table);
+     const rows=action==='template'?[]:await listRecords(db,table,{includeCreatedAt:url.searchParams.get('metadata')==='creation'});
      res.writeHead(200,{'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="'+table+'.csv"'});res.end(serializeCsv(table,rows));return;
     }
     if(req.method==='POST'&&(action==='preview'||action==='confirm')){

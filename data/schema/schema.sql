@@ -91,3 +91,21 @@ CREATE TABLE IF NOT EXISTS public.items (
   price integer NOT NULL CHECK (price>=0),
   UNIQUE(code,resolution_code)
 );
+
+-- Creation timestamps: existing rows remain NULL; new rows receive the server timestamp.
+ALTER TABLE public.triggers ADD COLUMN IF NOT EXISTS created_at timestamptz;
+ALTER TABLE public.triggers ALTER COLUMN created_at SET DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE public.conditions ADD COLUMN IF NOT EXISTS created_at timestamptz;
+ALTER TABLE public.conditions ALTER COLUMN created_at SET DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE public.resolutions ADD COLUMN IF NOT EXISTS created_at timestamptz;
+ALTER TABLE public.resolutions ALTER COLUMN created_at SET DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE public.effects ADD COLUMN IF NOT EXISTS created_at timestamptz;
+ALTER TABLE public.effects ALTER COLUMN created_at SET DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE public.events ADD COLUMN IF NOT EXISTS created_at timestamptz;
+ALTER TABLE public.events ALTER COLUMN created_at SET DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE public.sponsors ADD COLUMN IF NOT EXISTS created_at timestamptz;
+ALTER TABLE public.sponsors ALTER COLUMN created_at SET DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE public.objectives ADD COLUMN IF NOT EXISTS created_at timestamptz;
+ALTER TABLE public.objectives ALTER COLUMN created_at SET DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE public.items ADD COLUMN IF NOT EXISTS created_at timestamptz;
+ALTER TABLE public.items ALTER COLUMN created_at SET DEFAULT CURRENT_TIMESTAMP;
