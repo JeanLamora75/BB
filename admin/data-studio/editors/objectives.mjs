@@ -17,10 +17,10 @@ export async function attachObjectiveEditor({labelFor,allowedRow,fields,panel,ap
   }
   if(!rewards.length)list.textContent='Aucun effet de récompense.';
  }
- function reset(){facts=[];accepted=false;settled=false;state={health:100,base_strength:4,reputation:10,treasury:1000,active:[]};q('result').textContent='Contrat non accepté · Trésorerie 1000 PO';q('facts').textContent='Aucun fait';q('accept').disabled=false;q('fact').disabled=true;q('settle').disabled=true;}
+ function reset(){facts=[];accepted=false;settled=false;state={ma:4,st:4,ag:2,av:9,popularity:10,fatigue:50,morale:70,coach_popularity:10,treasury:1000,injuries:[],skills:[],inventory:{},active:[]};q('result').textContent='Contrat non accepté · Trésorerie 1000 PO';q('facts').textContent='Aucun fait';q('accept').disabled=false;q('fact').disabled=true;q('settle').disabled=true;}
  async function test(validated){
   if(busy)return;busy=true;const buttons=[...panel.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);
-  try{const p=await api('/api/mechanics/objectives/preview','POST',{...payload(),state,facts,matchCode:'match_1',accepted,settled,validated});if(!active())return;state=p.after;settled=p.settled;q('result').textContent='Progression : '+p.progress+' · Paliers : '+(p.rewards.map(r=>r.threshold+' / '+r.effect_code).join(', ')||'aucun')+' · Trésorerie '+p.before.treasury+' → '+p.after.treasury+(p.reason==='already_settled'?' · Déjà réglé':p.settled?' · Réglé':' · Aperçu')+(p.trace.length?' · '+p.trace.map(t=>t.code+': '+t.before+' → '+t.after).join(' ; '):'');}
+  try{const p=await api('/api/mechanics/objectives/preview','POST',{...payload(),state,facts,matchCode:'match_1',periodMatchCodes:payload().objective.period==='matches'?Array.from({length:Math.min(100,payload().objective.period_matches??0)},(_,i)=>'match_'+(i+1)):[],accepted,settled,validated});if(!active())return;state=p.after;settled=p.settled;q('result').textContent='Progression : '+p.progress+' · Paliers : '+(p.rewards.map(r=>r.threshold+' / '+r.effect_code).join(', ')||'aucun')+' · Trésorerie '+p.before.treasury+' → '+p.after.treasury+(p.reason==='already_settled'?' · Déjà réglé':p.settled?' · Réglé':' · Aperçu')+(p.trace.length?' · '+p.trace.map(t=>t.code+': '+t.before+' → '+t.after).join(' ; '):'');}
   catch(e){if(active())status(e.message,true);}finally{busy=false;if(active()){buttons.forEach(b=>b.disabled=false);q('accept').disabled=accepted;q('fact').disabled=!accepted||settled;q('settle').disabled=!accepted;render();}}
  }
  q('add').onclick=()=>{if(!busy&&rewards.length<100){rewards.push({threshold:0,effect_code:''});render();}};
@@ -28,5 +28,5 @@ export async function attachObjectiveEditor({labelFor,allowedRow,fields,panel,ap
  q('accept').onclick=()=>{if(!busy&&!accepted){accepted=true;q('accept').disabled=true;q('fact').disabled=false;q('settle').disabled=false;q('result').textContent='Contrat accepté avant le match.';}};
  q('fact').onclick=()=>{if(!busy&&accepted&&!settled){const key=q('key').value;const amount=Number(q('amount').value);if(!/^[a-z][a-z0-9_]{0,79}$/.test(key)||!Number.isInteger(amount)||amount<1||facts.length>=1000){status('Fait invalide ou limite atteinte',true);return;}facts.push({key,match_code:'match_1',metric:get('metric').value,amount,homologated:q('homologated').checked});q('facts').textContent=facts.map(f=>f.key+' : '+f.amount+(f.homologated?' homologué':' non homologué')).join(' ; ');}};
  q('preview').onclick=()=>test(false);q('settle').onclick=()=>test(true);
- panel.hidden=false;render();reset();const simulation=q('accept').previousElementSibling;for(let node=simulation;node;node=node.nextElementSibling)node.hidden=true;return payload;
+ panel.hidden=false;render();reset();return payload;
 }

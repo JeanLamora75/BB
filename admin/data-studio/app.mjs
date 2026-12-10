@@ -130,9 +130,9 @@ async function edit(r={},duplicate=false){
  if(t==='resolutions'){resolutionPayload=await attachResolutionEditor({labelFor,allowedRow,fields:el('fields'),panel:el('resolutionEditor'),api,record:r,duplicate,active:()=>n===epoch&&t===current,status});if(n!==epoch||t!==current)return;}
  if(t==='objectives'){objectivePayload=await attachObjectiveEditor({labelFor,allowedRow,fields:el('fields'),panel:el('objectiveEditor'),api,record:r,active:()=>n===epoch&&t===current,status});if(n!==epoch||t!==current)return;}
  showEditor();
- // DS-FIX03: historical event simulation suspended.
- // DS-FIX03: historical item simulation suspended.
- // DS-FIX03: historical effect simulation suspended.
+ if(t==='events')await attachEventEditor({fields:el('fields'),panel:el('eventEditor'),api,active:()=>n===epoch&&t===current,status});
+ if(t==='items')await attachItemPreview({fields:el('fields'),panel:el('itemPreview'),api,record:r,active:()=>n===epoch&&t===current,status});
+ if(t==='effects')attachEffectEditor({form:el('form'),fields:el('fields'),panel:el('effectPreview'),api,status});
 }
 el('search').oninput=()=>render();el('new').onclick=()=>edit().catch(e=>status(e.message,true));el('cancel').onclick=cancelEditor;
 el('form').onsubmit=async e=>{
