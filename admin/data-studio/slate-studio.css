@@ -47,3 +47,11 @@ body.ds-nav-collapsed{grid-template-columns:56px minmax(0,1fr)}
 .ds-nav-collapsed aside nav button{min-height:40px}
 @media(max-width:700px){body,body.ds-nav-collapsed{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) 28px;min-height:100dvh;height:100dvh;overflow:hidden}header{grid-column:1;flex-wrap:wrap;padding:8px 12px;gap:8px}header label{margin-left:0}aside{max-height:160px;overflow:auto;display:block;padding:8px}.ds-nav-collapsed aside{max-height:68px}.ds-nav-group{display:inline-flex;vertical-align:top;margin:0 8px}.ds-nav-group h2{display:none}aside nav{display:flex;flex-wrap:wrap}.ds-context{padding:10px 14px;min-height:54px}.ds-context h1{font-size:18px}main{overflow:hidden}main>#referenceArea,main>#laboratory,main>#localization{padding:12px}.ds-statusbar{grid-column:1;grid-row:4}}
 @media(prefers-reduced-motion:no-preference){aside,main,.ds-context{transition:background-color .15s ease}}
+
+/* Navigation organisée sans modifier les callbacks historiques. */
+aside nav .ds-nav-heading{display:block;color:#BFCBDC;font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:14px 12px 5px}
+.ds-nav-collapsed aside nav .ds-nav-heading{display:none}
+.ds-nav-collapsed aside nav button{font-size:0!important}
+.ds-nav-collapsed aside nav button::before{content:attr(data-icon);font-size:20px;line-height:24px;display:block}
+.ds-nav-collapsed aside>h2{display:none}
+@media(max-width:700px){aside nav .ds-nav-heading{display:none}aside nav button{width:auto;min-width:100px}}
