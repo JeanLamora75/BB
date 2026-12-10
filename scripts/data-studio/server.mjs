@@ -21,12 +21,13 @@ async function body(req,limit=65536){
  let n=0;const chunks=[];for await(const chunk of req){n+=chunk.length;if(n>limit)throw Object.assign(Error('Corps trop volumineux'),{status:413});chunks.push(chunk);}
  try{return JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{throw Object.assign(Error('JSON invalide'),{status:400});}
 }
-export async function startDataStudio({port=55434,db:provided}={}){
+export async function startDataStudio({port=55434,db:provided,localizationOptions}={}){
  const db=provided??await createDatabase('app');let server,labDb,labOpening;
  const token=randomBytes(32).toString('hex');
  const matches=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s)&&timingSafeEqual(Buffer.from(s),Buffer.from(token));
  try{
- await db.check();
+ const identity=await db.check();
+ if(localizationOptions&&(!provided||identity?.database!=='bb_test'||identity?.role!=='bb_test'))throw Error('Catalogues de qualification réservés à bb_test');
  server=createServer(async(req,res)=>{
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'");
   try{
@@ -39,29 +40,29 @@ export async function startDataStudio({port=55434,db:provided}={}){
    if(req.method==='GET'&&path==='/api/config')return send(res,200,{config,token});
    if(['/api/localization/catalog','/api/localization/business','/api/localization/resolve'].includes(path)){
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
-    if(req.method==='GET'&&path.endsWith('/catalog'))return send(res,200,await listTranslations());
-    if(req.method==='GET'&&path.endsWith('/business'))return send(res,200,await businessLocalization(db));
-    if(req.method==='POST'&&path.endsWith('/resolve'))return send(res,200,await resolveMessages(await body(req)));
+    if(req.method==='GET'&&path.endsWith('/catalog'))return send(res,200,await listTranslations(localizationOptions));
+    if(req.method==='GET'&&path.endsWith('/business'))return send(res,200,await businessLocalization(db,localizationOptions));
+    if(req.method==='POST'&&path.endsWith('/resolve'))return send(res,200,await resolveMessages(await body(req),localizationOptions));
     return send(res,405,{error:'Opération interdite'});
    }
    if(path.startsWith('/api/localization/csv/')){
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
     const action=path.slice('/api/localization/csv/'.length);
     if(req.method==='GET'&&['template','export'].includes(action)){
-     const csv=await exportTranslationCsv({template:action==='template',domain:url.searchParams.get('domain')||null});
+     const csv=await exportTranslationCsv({template:action==='template',domain:url.searchParams.get('domain')||null},localizationOptions);
      res.writeHead(200,{'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="translations.csv"'});res.end(csv);return;
     }
     if(req.method==='POST'&&['preview','confirm'].includes(action)){
      const data=await body(req,1100000);
-     return send(res,200,action==='preview'?await previewTranslationCsv(data.text):await confirmTranslationCsv(data.text,data.fingerprint));
+     return send(res,200,action==='preview'?await previewTranslationCsv(data.text,localizationOptions):await confirmTranslationCsv(data.text,data.fingerprint,localizationOptions));
     }
     return send(res,405,{error:'Opération interdite'});
    }
    if(path==='/api/localization'||path==='/api/localization/preview'){
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
-    if(path==='/api/localization'&&req.method==='GET')return send(res,200,await listTranslations());
-    if(path==='/api/localization'&&req.method==='POST')return send(res,200,await changeTranslation(await body(req,1100000)));
-    if(path==='/api/localization/preview'&&req.method==='POST')return send(res,200,await previewTranslation(await body(req,1100000)));
+    if(path==='/api/localization'&&req.method==='GET')return send(res,200,await listTranslations(localizationOptions));
+    if(path==='/api/localization'&&req.method==='POST')return send(res,200,await changeTranslation(await body(req,1100000),localizationOptions));
+    if(path==='/api/localization/preview'&&req.method==='POST')return send(res,200,await previewTranslation(await body(req,1100000),localizationOptions));
     return send(res,405,{error:'Opération interdite'});
    }
    if(path==='/api/mechanics/effects/preview'&&req.method==='POST'){
