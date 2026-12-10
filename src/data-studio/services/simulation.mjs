@@ -1,45 +1,95 @@
-import {previewEffect} from './effects.mjs';
+import {validateRecord,domain} from './references.mjs';
 import {drawResolution,validateResolution} from './resolutions.mjs';
-const bad=message=>Object.assign(Error(message),{status:400});
+const bad=m=>Object.assign(Error(m),{status:400});
 const bounded=n=>Number.isSafeInteger(n)&&Math.abs(n)<=2147483647;
+const gauges=['popularity','fatigue','morale','coach_popularity'];
+const attrs=['ma','st','ag','av'];
+const numbers=[...attrs,...gauges,'treasury'];
+const code=s=>typeof s==='string'&&/^[a-z][a-z0-9_]{0,79}$/.test(s);
+export const initialState=()=>({ma:4,st:4,ag:2,av:9,popularity:10,fatigue:50,morale:70,coach_popularity:10,treasury:1000,injuries:[],skills:[],inventory:{},active:[]});
+const copy=x=>structuredClone(x);
 export function validateState(input){
- if(!input||!['health','base_strength','reputation','treasury'].every(k=>bounded(input[k]))||input.health<0||input.health>100||input.treasury<0||!Array.isArray(input.active)||input.active.length>1000)throw bad('État fictif invalide');
- const active=input.active.map(x=>{
-  if(!x||typeof x.code!=='string'||! /^[a-z][a-z0-9_]{0,79}$/.test(x.code)||!bounded(x.delta)||!Number.isInteger(x.remaining)||x.remaining<1||x.remaining>2147483647)throw bad('Durée ou modificateur fictif invalide');
-  return {code:x.code,delta:x.delta,remaining:x.remaining};
+ if(!input||!numbers.every(k=>bounded(input[k]))||gauges.some(k=>input[k]<0||input[k]>100)||attrs.some(k=>input[k]<1)||input.treasury<0||!Array.isArray(input.active)||input.active.length>1000)throw bad('État fictif invalide');
+ const s=Object.fromEntries(numbers.map(k=>[k,input[k]]));
+ for(const [key,catalog] of [['injuries',domain.injuries],['skills',domain.skills]]){
+  if(!Array.isArray(input[key])||input[key].some(k=>!Object.hasOwn(catalog,k)))throw bad('Référence fictive invalide');
+  s[key]=[...input[key]];if(key==='skills'&&new Set(s[key]).size!==s[key].length)throw bad('Compétence dupliquée');
+ }
+ if(!input.inventory||typeof input.inventory!=='object'||Array.isArray(input.inventory)||Object.entries(input.inventory).some(([k,v])=>!code(k)||!bounded(v)||v<0))throw bad('Inventaire fictif invalide');
+ s.inventory=Object.fromEntries(Object.entries(input.inventory));
+ s.active=input.active.map(a=>{
+  if(!a||!code(a.code)||!['matches','days','equipment','condition'].includes(a.modality)||!['stat_delta','skill_add','skill_remove'].includes(a.type)||!['character','coach','team'].includes(a.target))throw bad('Modificateur invalide');
+  if(['matches','days'].includes(a.modality)?!bounded(a.remaining)||a.remaining<1:a.remaining!==null)throw bad('Durée invalide');
+  if(a.type==='stat_delta'?!domain.modifiable[a.target]?.includes(a.metric)||!bounded(a.delta):a.target!=='character'||!Object.hasOwn(domain.skills,a.reference_code))throw bad('Modificateur incompatible');
+  if(a.modality==='condition'&&!code(a.condition_code))throw bad('Condition de maintien requise');
+  if(a.modality==='equipment'&&!code(a.source))throw bad('Source équipement requise');
+  return {...a};
  });
- const s={health:input.health,base_strength:input.base_strength,reputation:input.reputation,treasury:input.treasury,active};
- if(!bounded(strength(s)))throw bad('Force hors limites');
  return s;
 }
-export function strength(s){return s.base_strength+s.active.reduce((sum,x)=>sum+x.delta,0);}
-export function snapshot(s){return {...s,active:s.active.map(x=>({...x})),strength:strength(s)};}
-export function applyEffects(input,effects){
+export function statKey(e){return e.target==='coach'?'coach_popularity':e.metric;}
+export function snapshot(input){
+ const s=copy(input),effective=Object.fromEntries(numbers.map(k=>[k,s[k]]));let skills=[...s.skills];
+ for(const a of s.active){
+  if(a.type==='stat_delta'){const k=statKey(a);effective[k]+=a.delta;}
+  else if(a.type==='skill_add'){if(!skills.includes(a.reference_code))skills.push(a.reference_code);}
+  else skills=skills.filter(k=>k!==a.reference_code);
+ }
+ for(const k of numbers){
+  if(!bounded(effective[k]))throw bad('Valeur effective hors limites');
+  if(gauges.includes(k))effective[k]=Math.max(0,Math.min(100,effective[k]));
+  if(attrs.includes(k))effective[k]=Math.max(1,effective[k]);
+ }
+ return {...s,effective,effective_skills:skills,strength:effective.st};
+}
+export function strength(s){return snapshot(s).effective.st;}
+export function applyEffects(input,effects,{source=null,conditionResults={}}={}){
  const s=validateState(input),before=snapshot(s),trace=[];
- for(const effect of effects){
-  const p=previewEffect(effect,{...s,strength:strength(s)});
-  if(p.key==='strength'){
-   if(p.temporary){if(s.active.length>=1000)throw bad('Trop de modificateurs actifs');s.active.push({code:effect.code,delta:p.delta,remaining:p.duration_matches});}
-   else{s.base_strength+=p.delta;if(!bounded(s.base_strength))throw bad('Force de base hors limites');}
-  }else s[p.key]=p.after;
-  trace.push({code:effect.code,...p});
+ for(const raw of effects){
+  const e=validateRecord('effects',raw);
+  const old=snapshot(s),temporary=['matches','days','equipment','condition'].includes(e.modality);
+  let key=e.type==='stat_delta'?statKey(e):e.type.startsWith('injury_')?'injuries':e.type.startsWith('skill_')?'skills':'inventory';
+  if(temporary){
+   if(e.modality==='equipment'&&!code(source))throw bad('Effet lié à un équipement : source requise');
+   if(e.modality==='condition'){
+    if(typeof conditionResults[e.duration_condition_code]!=='boolean')throw bad('Condition de maintien fictive non renseignée');
+    if(!conditionResults[e.duration_condition_code]){trace.push({code:e.code,key,skipped:true});continue;}
+   }
+   if(s.active.length>=1000)throw bad('Trop de modificateurs');
+   s.active.push({code:e.code,type:e.type,target:e.target,metric:e.metric,reference_code:e.reference_code,delta:e.value,modality:e.modality,remaining:e.duration,source,condition_code:e.duration_condition_code});
+  }else if(e.type==='stat_delta'){
+   let n=s[key]+e.value;if(gauges.includes(key))n=Math.max(0,Math.min(100,n));if(attrs.includes(key))n=Math.max(1,n);
+   if(!bounded(n)||key==='treasury'&&n<0)throw bad('Valeur fictive hors limites');s[key]=n;
+  }else if(e.type==='injury_add')s.injuries.push(e.reference_code);
+  else if(e.type==='injury_remove'){const i=s.injuries.indexOf(e.reference_code);if(i<0)throw bad('Blessure absente');s.injuries.splice(i,1);}
+  else if(e.type==='skill_add'){if(!s.skills.includes(e.reference_code))s.skills.push(e.reference_code);}
+  else if(e.type==='skill_remove')s.skills=s.skills.filter(k=>k!==e.reference_code);
+  else {const n=(s.inventory[e.reference_code]??0)+(e.type==='item_add'?e.value:-e.value);if(!bounded(n)||n<0)throw bad('Stock insuffisant');s.inventory[e.reference_code]=n;}
+  const next=snapshot(s),value=x=>key==='skills'?x.effective_skills:key==='injuries'||key==='inventory'?x[key]:x.effective[key];
+  trace.push({code:e.code,key,before:value(old),after:value(next),temporary,modality:e.modality,duration:e.duration});
  }
  return {before,after:snapshot(s),trace};
 }
-export function advanceMatch(input){
+export function advance(input,unit='matches',conditionResults={}){
  const s=validateState(input),before=snapshot(s),trace=[];
- const expired=s.active.filter(x=>x.remaining===1);
- s.active=s.active.map(x=>({...x,remaining:x.remaining-1})).filter(x=>x.remaining>0);
- if(!bounded(strength(s)))throw bad('Force hors limites après expiration');
- trace.push(...expired.map(x=>({code:x.code,expired:true,delta:-x.delta})));
+ if(!['matches','days','condition'].includes(unit))throw bad('Unité fictive invalide');
+ s.active=s.active.flatMap(a=>{
+  if(a.modality!==unit)return [a];
+  if(unit==='condition'&&typeof conditionResults[a.condition_code]!=='boolean')throw bad('Condition de maintien non renseignée');
+  const next=unit==='condition'?a:{...a,remaining:a.remaining-1};
+  if(unit==='condition'?!conditionResults[a.condition_code]:next.remaining===0){trace.push({code:a.code,expired:true});return [];}
+  return [next];
+ });
  return {before,after:snapshot(s),trace};
 }
+export function advanceMatch(input){return advance(input);}
+export const effectColumns='code,type,target,metric,reference_code,value,modality,duration,duration_condition_code';
+export async function readEffects(db,ids){
+ const {rows}=ids.length?await db.query('SELECT '+effectColumns+' FROM public.effects WHERE code=ANY($1::text[]) AND NOT archived',[ids]):{rows:[]};
+ if(rows.length!==ids.length)throw bad('Effet référencé inconnu ou archivé');return new Map(rows.map(x=>[x.code,x]));
+}
 export async function simulateResolution(db,input){
- const plan=validateResolution(input);
- const ids=[...new Set(plan.outcomes.flatMap(x=>x.effects??[]))];
- const {rows}=ids.length?await db.query('SELECT code,type,target,value,duration_matches FROM public.effects WHERE code=ANY($1::text[])',[ids]):{rows:[]};
- if(rows.length!==ids.length)throw bad('Un effet référencé est introuvable');
- const byCode=new Map(rows.map(x=>[x.code,x]));
+ const plan=validateResolution(input),ids=[...new Set(plan.outcomes.flatMap(x=>x.effects??[]))],byCode=await readEffects(db,ids);
  const outcome=drawResolution(plan,input.forcedCode??null);
- return {outcome,...applyEffects(input.state,(outcome.effects??[]).map(id=>byCode.get(id)))};
+ return {outcome,...applyEffects(input.state,(outcome.effects??[]).map(id=>byCode.get(id)),{source:input.source??null,conditionResults:input.conditionResults??{}})};
 }
