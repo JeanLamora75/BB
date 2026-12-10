@@ -124,7 +124,7 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
     const [,table,action]=csv;csvColumns(table);
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
     if(req.method==='GET'&&(action==='template'||action==='export')){
-     const rows=action==='template'?[]:await listRecords(db,table,{includeCreatedAt:url.searchParams.get('metadata')==='creation'});
+     const rows=action==='template'?[]:await listRecords(db,table);
      res.writeHead(200,{'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="'+table+'.csv"'});res.end(serializeCsv(table,rows));return;
     }
     if(req.method==='POST'&&(action==='preview'||action==='confirm')){
@@ -138,7 +138,7 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
    const m=path.match(/^\/api\/references\/([a-z_]+)(?:\/([a-z0-9_]+))?$/);
    if(!m)return send(res,404,{error:'Route inconnue'});
    const [,table,code]=m;
-   if(req.method==='GET'&&!code)return send(res,200,await listRecords(db,table));
+   if(req.method==='GET'&&!code)return send(res,200,await listRecords(db,table,{includeCreatedAt:url.searchParams.get('metadata')==='creation'}));
    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
    if(req.method==='POST'&&!code)return send(res,201,await saveRecord(db,table,await body(req)));
    if(req.method==='PUT'&&code)return send(res,200,await updateWithDependencies(db,table,code,await body(req),req.headers['x-bb-confirm-shared']==='yes'));
