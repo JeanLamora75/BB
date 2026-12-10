@@ -35,7 +35,11 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
    if(req.headers.host!==host|| (req.headers.origin!==undefined&&req.headers.origin!=='http://'+host))return send(res,403,{error:'Accès local uniquement'});
    const url=new URL(req.url,'http://'+host),path=url.pathname;
    if(req.method==='GET'&&Object.hasOwn(assets,path)){
-    const [file,type]=assets[path];res.writeHead(200,{'Content-Type':type});res.end(await readFile(new URL('../../admin/data-studio/'+file,import.meta.url)));return;
+    const [file,type]=assets[path];const content=await readFile(new URL('../../admin/data-studio/'+file,import.meta.url));
+    res.writeHead(200,{'Content-Type':type});
+    if(path==='/'&&localizationOptions)res.end(content.toString('utf8').replace('Administration locale · bb','QUALIFICATION — bb_test · catalogues temporaires'));
+    else res.end(content);
+    return;
    }
    if(req.method==='GET'&&path==='/api/config')return send(res,200,{config,token});
    if(['/api/localization/catalog','/api/localization/business','/api/localization/resolve'].includes(path)){

@@ -43,3 +43,6 @@ Rapports Windows transmis par le porteur rapprochés des assertions des scripts 
 Banc résiduel R01–R04 sur nouvelles sessions bb_test : durée face 2, comparaison état métier hors lecture de notification, refus stock nul sans mutation, refus acceptation tardive sans mutation. Aucun rejeu des six faces.
 R05–R08 : serveur éphémère avec pool bb_test et catalogues temporaires ; configurer bagarre, potion, talisman, sponsor/objectif via navigateur sans SQL ; affichage FR/EN, repli EN/clé technique, état identique et absence de requête métier lors du changement de langue. Captures ou traces minimales (fixture/action/attendu/observé/statut). Ne pas utiliser instance normale, ni écrire bb ou catalogues réels. Vérifications visuelles PC ciblées, aucun redesign.
 DS-DEV07.3 distinct : non-régression projet, Labs et builds autonomes, exports, géographie, absence de secrets. DS-DEV07.4 consolidation après preuves. Aucun développement moteur, main ou Jira.
+
+## Validation du porteur
+DS-DEV07.1, matrice et R01–R08 validés. DS-DEV07.2 autorisé : seulement les preuves résiduelles, sans rejouer les contrôles acquis.
