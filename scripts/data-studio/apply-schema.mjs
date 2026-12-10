@@ -4,6 +4,7 @@ import { prepareCluster } from './postgres-config.mjs';
 import { createPostgresRuntime } from './postgres-runtime.mjs';
 import { connectionOptions, readCredentials, createDatabase } from '../../src/data-studio/database.mjs';
 import { applySchema, tablesFor } from './schema-core.mjs';
+import {checkStartupPair,migrationBlocked} from './sponsors-images-core.mjs';
 let stage='diagnostic';
 try {
   const state=await diagnose();
@@ -12,6 +13,8 @@ try {
   const session=await createPostgresRuntime().resume();
   const secrets=await readCredentials();
   const {Client}=(await import('pg')).default;
+  const factory=database=>new Client({...connectionOptions('owner',secrets),database});
+  await checkStartupPair(factory,session.id);
   const sql=await readFile(new URL('../../data/schema/schema.sql',import.meta.url),'utf8');
   const qualificationSql=await readFile(new URL('../../data/schema/qualification.sql',import.meta.url),'utf8');
   for(const [database,role,target] of [['bb_test','bb_test','test'],['bb','bb_app','app']]){
@@ -27,5 +30,6 @@ try {
       console.log('[BB-SCHEMA] '+database+' : '+rows.length+' tables accessibles');
     }finally{await db.close();}
   }
+  if((await checkStartupPair(factory,session.id)).some(s=>s!=='ready'))throw Error(migrationBlocked);
   console.log('[BB-SCHEMA] Schema disponible.');
-}catch(e){console.error('[BB-SCHEMA] Echec : '+stage+ (['BB-SCHEMA: donnees de simulation presentes dans bb','BB-SCHEMA: structure de qualification inattendue'].includes(e?.message)?' : '+e.message:'')+(/^[A-Z0-9_]{3,30}$/.test(e?.code??'')?' ('+e.code+')':''));process.exitCode=1;}
+}catch(e){console.error('[BB-SCHEMA] Echec : '+stage+ ([migrationBlocked,'BB-SCHEMA: donnees de simulation presentes dans bb','BB-SCHEMA: structure de qualification inattendue'].includes(e?.message)?' : '+e.message:'')+(/^[A-Z0-9_]{3,30}$/.test(e?.code??'')?' ('+e.code+')':''));process.exitCode=1;}

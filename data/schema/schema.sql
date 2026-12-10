@@ -62,7 +62,14 @@ CREATE TABLE IF NOT EXISTS public.events (
 
 CREATE TABLE IF NOT EXISTS public.sponsors (
   code text PRIMARY KEY CHECK (code ~ '^[a-z][a-z0-9_]*$'),
-  name_key text NOT NULL
+  name_key text NOT NULL,
+  description_key text,
+  slogan_key text,
+  logo_file text,
+  origin_destination_id text,
+  reach text,
+  CONSTRAINT sponsors_logo_file_check CHECK (logo_file COLLATE "C" ~ '^[a-z0-9_-]+[.](png|webp)$' AND char_length(logo_file) <= 200 AND logo_file COLLATE "C" !~ '^(con|prn|aux|nul|com[0-9]|lpt[0-9])[.]'),
+  CONSTRAINT sponsors_reach_check CHECK (reach COLLATE "C" ~ '^(local|territorial|regional|interregional|global)$')
 );
 
 CREATE TABLE IF NOT EXISTS public.objectives (
@@ -89,7 +96,11 @@ CREATE TABLE IF NOT EXISTS public.items (
   kind text NOT NULL CHECK (kind IN ('consumable','equipment')),
   resolution_code text NOT NULL REFERENCES resolutions(code),
   price integer NOT NULL CHECK (price>=0),
-  UNIQUE(code,resolution_code)
+  UNIQUE(code,resolution_code),
+  icon_file text,
+  illustration_file text,
+  CONSTRAINT items_icon_file_check CHECK (icon_file COLLATE "C" ~ '^[a-z0-9_-]+[.](png|webp)$' AND char_length(icon_file) <= 200 AND icon_file COLLATE "C" !~ '^(con|prn|aux|nul|com[0-9]|lpt[0-9])[.]'),
+  CONSTRAINT items_illustration_file_check CHECK (illustration_file COLLATE "C" ~ '^[a-z0-9_-]+[.](png|webp)$' AND char_length(illustration_file) <= 200 AND illustration_file COLLATE "C" !~ '^(con|prn|aux|nul|com[0-9]|lpt[0-9])[.]')
 );
 
 -- Creation timestamps: existing rows remain NULL; new rows receive the server timestamp.

@@ -5,6 +5,7 @@ import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {connectionOptions,readCredentials,createDatabase} from '../../src/data-studio/database.mjs';
 import {tablesFor,qualificationTables} from './schema-core.mjs';
+import {checkStartupPair,migrationBlocked} from './sponsors-images-core.mjs';
 
 export async function planPreparation(client,sessionId){
   const {rows}=await client.query("SELECT current_user AS role, btrim(pg_read_file('.bb-cluster-id'),chr(10)||chr(13)||chr(32)||chr(9)) AS id");
@@ -36,6 +37,10 @@ export async function prepareDataStudio(session,progress=()=>{},cancelled=()=>fa
   const owner=new pg.Client(connectionOptions('owner',secrets));
   let plan;
   try{await owner.connect();plan=await planPreparation(owner,session.id);}finally{await owner.end();}
+  if(cancelled())return;
+  const factory=database=>new pg.Client({...connectionOptions('owner',secrets),database});
+  progress('Verification du contrat sponsors/images');
+  await checkStartupPair(factory,session.id,{allowMissing:plan.bootstrap});
   if(cancelled())return;
   if(plan.bootstrap){progress('Preparation des bases BB');await runScript('./init-db.mjs');}
   if(cancelled())return;
@@ -70,6 +75,7 @@ export async function prepareDataStudio(session,progress=()=>{},cancelled=()=>fa
     if(await inspect())throw Error('BB-DATA-002 : preparation non confirmee.');
   }
   if(cancelled())return;
+  if((await checkStartupPair(factory,session.id)).some(s=>s!=='ready'))throw Error(migrationBlocked);
   const testDb=await createDatabase('test',{secrets});
   let receiptReady;
   try{await testDb.check();const {rows}=await testDb.query("SELECT data_type,is_nullable FROM information_schema.columns WHERE table_schema='public' AND table_name='sim_inventory' AND column_name='consumption_receipts'");receiptReady=rows[0]?.data_type==='jsonb'&&rows[0]?.is_nullable==='NO';if(rows.length&&!receiptReady)throw Error('BB-DATA-002 : preparation non confirmee.');}finally{await testDb.close();}
