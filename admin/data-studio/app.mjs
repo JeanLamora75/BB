@@ -89,7 +89,7 @@ async function edit(r={},duplicate=false){
  const generated=editing??generatedCode(t);const originalKey=editing?r.name_key:null;const nameInput=document.createElement('input');nameInput.placeholder='Nom métier en anglais';nameInput.maxLength=180;const existingName=(editing||duplicate)?contentLanguage.message(nameKey(t,r),{},true):null;nameInput.value=existingName?.source==='en'&&!existingName.invalid?existingName.text:'';if(editing&&!nameInput.value)nameInput.placeholder=labelFor(t,r);const nameLabel=document.createElement('label');nameLabel.className='business-name-field';nameLabel.textContent='Nom métier de référence (anglais)';nameLabel.append(nameInput);el('fields').append(nameLabel);
  const techDetails=document.createElement('details');techDetails.className='technical-fields';techDetails.open=technical;const techTitle=document.createElement('summary');techTitle.textContent='Identifiants techniques (avancé)';techDetails.append(techTitle);el('fields').append(techDetails);
  for(const [key,f] of Object.entries({code:{label:'Code technique'},...config[t].fields})){
-  const label=document.createElement('label');label.textContent=f.label;let input,relationPicker=null;
+  const label=document.createElement('label');label.textContent=f.label;label.dataset.field=key;let input,relationPicker=null;
   if(f.kind==='image'||f.kind==='destination'){
    input=document.createElement('select');input.add(new Option('— Aucun —',''));
    const choices=f.kind==='image'?imageNames.map(name=>[name,name]):[...destinationLabels];
@@ -160,6 +160,13 @@ async function edit(r={},duplicate=false){
  const codeInput=el('fields').querySelector('[name=code]'),keyInput=el('fields').querySelector('[name=name_key]');if(!editing&&keyInput)codeInput.addEventListener('input',()=>{keyInput.value=t+'.'+codeInput.value+'.name';if(t==='sponsors')for(const k of ['description_key','slogan_key']){const i=el('fields').querySelector('[name='+k+']');if(i.value)i.value='sponsors.'+codeInput.value+'.'+k.replace('_key','');}});
  const translationButton=keyInput&&[...keyInput.parentElement.querySelectorAll('button')][0];if(translationButton)nameLabel.append(translationButton);
  nameInput.id='businessName';nameInput.required=!editing&&!technical;
+ el('editor').classList.toggle('sp-editor',t==='sponsors');
+ if(t==='sponsors'){
+  const fields=el('fields');
+  const groups=[['Identité',[]],['Communication · EN / FR',['slogan_key','description_key']],['Implantation',['origin_destination_id','reach']],['Visuel',['logo_file']]];
+  for(const [title,keys] of groups){const section=document.createElement('section');section.className='sp-editor-section';const h=document.createElement('h3');h.textContent=title;section.append(h);if(title==='Identité')section.append(nameLabel);for(const key of keys){const field=fields.querySelector('[data-field='+key+']');if(field)section.append(field);}fields.append(section);}
+  fields.append(techDetails);
+ }
  if(t==='resolutions'){resolutionPayload=await attachResolutionEditor({labelFor,allowedRow,fields:el('fields'),panel:el('resolutionEditor'),api,record:r,duplicate,active:()=>n===epoch&&t===current,status});if(n!==epoch||t!==current)return;}
  if(t==='objectives'){objectivePayload=await attachObjectiveEditor({labelFor,allowedRow,fields:el('fields'),panel:el('objectiveEditor'),api,record:r,active:()=>n===epoch&&t===current,status});if(n!==epoch||t!==current)return;}
  showEditor();
