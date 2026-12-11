@@ -48,10 +48,14 @@ const sectionGroups=[
  {title:'Mécaniques',keys:['effects','resolutions','conditions','triggers']}
 ];
 const nav=$('nav');
+for(const [id,glyph] of [['overviewOpen','⌂'],['locOpen','文'],['labOpen','⚗']]){const b=$(id);b.dataset.icon=glyph;b.setAttribute('aria-label',b.textContent);b.title=b.textContent;}
+navButton.setAttribute('aria-controls','nav');
 const glyphs={sponsors:'▣',items:'◇',objectives:'◎',events:'⚑',effects:'✦',resolutions:'⚄',conditions:'≡',triggers:'↗'};
 function organizeNavigation(){
  const buttons=[...nav.querySelectorAll('button[data-table]')];
  if(!buttons.length)return;
+ // Reorder existing controls, preserving their handlers and accessible names.
+ for(const {keys} of sectionGroups)for(const key of keys){const button=buttons.find(b=>b.dataset.table===key);if(button)nav.append(button);}
  for(const {title,keys} of sectionGroups){
   const first=buttons.find(b=>keys.includes(b.dataset.table));
   if(!first)continue;
@@ -61,7 +65,7 @@ function organizeNavigation(){
  }
  for(const button of buttons){
   button.dataset.icon=glyphs[button.dataset.table]??'•';
-  button.title=button.textContent;
+  button.title=button.textContent;button.setAttribute('aria-label',button.textContent);
  }
  // Les handlers originaux restent attachés aux boutons existants.
  observer.disconnect();
