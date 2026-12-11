@@ -173,6 +173,16 @@ jobs:
               expect(page.locator("#shape option")).to_have_count(8, timeout=60000)
               expect(page.locator("#motif option")).to_have_count(10)
               expect(page.locator("#emblem option")).to_have_count(99)
+              expect(page.locator("#gallery button")).to_have_count(18)
+              page.locator("#galleryNext").click()
+              expect(page.locator("#gallery button").first).to_have_attribute("data-id", "E019")
+              page.locator("#galleryPrev").click()
+              expect(page.locator("#gallery button").first).to_have_attribute("data-id", "E001")
+              page.locator("#search").fill("E058v")
+              expect(page.locator("#gallery button")).to_have_count(1)
+              expect(page.locator("#gallery button").first).to_have_attribute("data-id", "E058v")
+              page.locator("#search").fill("")
+              expect(page.locator("#gallery button")).to_have_count(18)
               expect(page.locator("#save")).to_be_enabled(timeout=60000)
               for selector, value in (("#shape", "B08"), ("#motif", "M09"), ("#emblem", "E049v"), ("#primary", "#343b51"), ("#secondary", "#383e50")):
                   with page.expect_response(lambda r: "/api/banners/render?" in r.url, timeout=60000) as response:
