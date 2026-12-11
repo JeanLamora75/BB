@@ -114,13 +114,13 @@ test('R01 : recalcul déterministe exact depuis le corpus', () => {
 });
 test('R01 : filtrage des trois vues, masquage et exclusion des régions non générées', () => {
   const cats=(view,enabled=true,zoom=1,previous=null)=>[...new Set(roadSegmentsForView(view,enabled,zoom,previous).map(s=>s.category))].sort();
-  assert.deepEqual(cats({kind:'world'}),['RP']);
+  assert.deepEqual(cats({kind:'world'}),['LM-M','RP']);
   assert.deepEqual(cats({kind:'region',regionId:'R01'}),['LM-L','RP','RS']);
   assert.deepEqual(cats({kind:'region',regionId:'R01'},true,2.2),['CH','LM-L','RP','RS']);
   assert.deepEqual(cats({kind:'region',regionId:'R01'},true,2,'local'),['CH','LM-L','RP','RS']);
   assert.deepEqual(cats({kind:'region',regionId:'R01'},true,1.7,'local'),['LM-L','RP','RS']);
   for(const kind of ['destination','challenge']) assert.deepEqual(cats({kind,regionId:'R01'}),['CH','LM-L','RP','RS']);
-  for(const kind of ['region','destination','challenge']) assert.deepEqual(cats({kind,regionId:'R04'}),[]);
+  for(const kind of ['region','destination','challenge']) assert.deepEqual(cats({kind,regionId:'R05'}),[]);
   assert.deepEqual(cats({kind:'world'},false),[]);
 });
 test('R01 : SVG sans interception, proportions et mise à jour de la caméra', () => {
