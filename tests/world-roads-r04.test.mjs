@@ -105,5 +105,5 @@ test('R04 : désenclavement et degrés',()=>{
 test('R04 : visibilité LM-M au monde et dans ses régions',()=>{
  const world=roadSegmentsForView({kind:'world'});assert.equal(new Set(world.map(s=>s.id)).size,world.length);assert.ok(world.length>=all.filter(s=>['RP','LM-M'].includes(s.category)).length);const sea=roadsR04Maritime.segments.find(s=>s.category==='LM-M');assert.ok(world.some(s=>s.id===sea.id));
  for(const regionId of ['R02','R04']){const v={kind:'region',regionId};assert.ok(roadSegmentsForView(v).some(s=>s.id===sea.id));assert.ok(roadSegmentsForView(v,true,2.2).every(s=>s.regionIds.includes(regionId)));assert.equal(roadSegmentsForView(v,false).length,0);}
- assert.equal(roadSegmentsForView({kind:'region',regionId:'R09'}).length,0);
+ assert.equal(roadSegmentsForView({kind:'region',regionId:'R10'}).length,0);
 });
