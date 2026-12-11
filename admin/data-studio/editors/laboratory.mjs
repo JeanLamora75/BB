@@ -27,7 +27,7 @@ export function attachLaboratory({panel,api,status,contentLanguage}){
  pendingNotice();q('copy').onclick=async()=>{try{await navigator.clipboard.writeText(q('detail').textContent);status('JSON copié.');}catch(e){status('Copie indisponible : '+e.message,true);}};
  contentLanguage.subscribe(paint);
  async function run(action){if(busy)return;busy=true;const buttons=[...panel.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);q('operation').textContent='Action en cours : '+actions[action];try{let payload={action,prefix:prefix.value,date:q('date').value,force:q('force').checked,face:q('face').value?Number(q('face').value):null,match:Number(q('match').value),factKey:q('fact').value,homologated:q('homologated').checked};
- if(action==='create'&&localStorage.getItem(pendingKey)){if(!confirm('Une consommation reste à confirmer. Abandonner explicitement sa demande de rejeu et créer une nouvelle session ?'))return;localStorage.removeItem(pendingKey);pendingNotice();}
+ const discardPending=action==='create'&&!!localStorage.getItem(pendingKey);if(discardPending&&!confirm('Une consommation reste à confirmer. Abandonner explicitement sa demande de rejeu et créer une nouvelle session ?'))return;
  if(action==='consume'){
   const pending=JSON.parse(localStorage.getItem(pendingKey)||'null');
   if(pending&&pending.prefix!==payload.prefix)throw Error('Une consommation reste à confirmer dans la session '+pending.prefix);
@@ -35,7 +35,7 @@ export function attachLaboratory({panel,api,status,contentLanguage}){
   localStorage.setItem(pendingKey,JSON.stringify(payload));
  }
  const p=await api('/api/laboratory','POST',payload);
- if(action==='consume')localStorage.removeItem(pendingKey);
+ if(action==='consume'||discardPending)localStorage.removeItem(pendingKey);
  show(p,action);q('operation').textContent='Réponse confirmée : '+actions[action]+(p.reason?' · '+p.reason:'');status('Laboratoire : réponse confirmée.');}catch(e){q('operation').textContent='Erreur ou réponse incertaine : '+e.message;status(e.message+(action==='consume'?' — Recliquer sur Potion pour rejouer la même demande.':''),true);}finally{busy=false;buttons.forEach(b=>b.disabled=false);pendingNotice();if(q('operation').textContent.startsWith('Action en cours'))q('operation').textContent='Action annulée.';}}
  for(const b of panel.querySelectorAll('[data-action]'))b.onclick=()=>run(b.dataset.action);
 }
