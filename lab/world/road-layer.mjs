@@ -1,7 +1,12 @@
 import { roadsR01 } from './assets/roads/R01.mjs';
+import { roadsR02 } from './assets/roads/R02.mjs';
+import { roadsR01R02 } from './assets/roads/R01-R02.mjs';
 
 const ns = 'http://www.w3.org/2000/svg';
-const nodes = new Map(roadsR01.nodes.map(n => [n.id, n]));
+const networks = [roadsR01, roadsR02, roadsR01R02];
+const nodes = new Map(networks.flatMap(n => n.nodes).map(n => [n.id,n]));
+const allSegments = networks.flatMap(n => n.segments);
+const regions = new Set([roadsR01.regionId,roadsR02.regionId]);
 const appearance = {
   RP: { color: '#674228', ratio: 1 },
   RS: { color: '#805937', ratio: 0.6 },
@@ -16,14 +21,14 @@ const tiers = {
 };
 export function roadTier(view, zoom = 1, previousTier = null) {
   if (view.kind === 'world') return 'world';
-  if (view.regionId !== roadsR01.regionId) return null;
+  if (!regions.has(view.regionId)) return null;
   if (view.kind === 'region') return zoom >= 2.2 || (previousTier === 'local' && zoom >= 1.8) ? 'local' : 'region';
   if (view.kind === 'destination' || view.kind === 'challenge') return 'local';
   return null;
 }
 export function roadSegmentsForView(view, enabled = true, zoom = 1, previousTier = null) {
   const tier = roadTier(view, zoom, previousTier);
-  return enabled && tier ? roadsR01.segments.filter(s => tiers[tier].has(s.category)) : [];
+  return enabled && tier ? allSegments.filter(s => tiers[tier].has(s.category) && (view.kind === 'world' || s.regionIds.includes(view.regionId))) : [];
 }
 export function renderRoadLayer(group, view, matrix, enabled = true, zoom = 1) {
   group.setAttribute('transform', `matrix(${matrix.a} ${matrix.b} ${matrix.c} ${matrix.d} ${matrix.e} ${matrix.f})`);
@@ -33,7 +38,7 @@ export function renderRoadLayer(group, view, matrix, enabled = true, zoom = 1) {
   const previousTier = group.dataset.roadDetail;
   const tier = roadTier(view, zoom, previousTier);
   group.dataset.roadDetail = tier ?? '';
-  const key = enabled && tier ? tier : 'hidden';
+  const key = enabled && tier ? (view.regionId ?? 'world') + ':' + tier : 'hidden';
   if (group.dataset.roadTier === key) return;
   group.dataset.roadTier = key;
   const width = tier === 'world' ? 1.6 : tier === 'region' ? 2.8 : 3.2;
