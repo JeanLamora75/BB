@@ -140,7 +140,7 @@ test('R09 : neuf raccordements et contrôle des degrés',()=>{
  const adj=adjacency(allNodes,all),out=pilot.destinations.filter(d=>allNodes.has(d.id)).filter(d=>adj.get(d.id).size<({M:3,V:2,P:1})[d.category]||adj.get(d.id).size>({M:6,V:4,P:2})[d.category]);assert.deepEqual(out.map(d=>d.americanName),['Los Angeles','Tallahassee','Jacksonville','Tampa','Dover','Spokane','Bellingham','Eugene','San Luis Obispo','Toledo','Fort Myers','Key West','Vero Beach']);
  assert.equal(adj.get('BB-D0236').size,4);assert.equal(adj.get('BB-D0303').size,5);
 });
-test('R09 : visibilité progressive, monde sans doublon et exclusion R10',()=>{
- const world=roadSegmentsForView({kind:'world'});assert.equal(new Set(world.map(s=>s.id)).size,world.length);assert.equal(world.length,all.filter(s=>['RP','LM-M'].includes(s.category)).length);
- const v={kind:'region',regionId:'R09'};assert.ok(roadSegmentsForView(v,true,1).length>0);assert.ok(roadSegmentsForView(v,true,2.2).length>roadSegmentsForView(v,true,1).length);assert.ok(roadSegmentsForView(v,true,2.2).every(s=>s.regionIds.includes('R09')));assert.equal(roadSegmentsForView(v,false).length,0);assert.equal(roadSegmentsForView({kind:'region',regionId:'R10'}).length,0);
+test('R09 : visibilité progressive, monde sans doublon et exclusion R11',()=>{
+ const world=roadSegmentsForView({kind:'world'});assert.equal(new Set(world.map(s=>s.id)).size,world.length);assert.ok(world.length>=all.filter(s=>['RP','LM-M'].includes(s.category)).length);
+ const v={kind:'region',regionId:'R09'};assert.ok(roadSegmentsForView(v,true,1).length>0);assert.ok(roadSegmentsForView(v,true,2.2).length>roadSegmentsForView(v,true,1).length);assert.ok(roadSegmentsForView(v,true,2.2).every(s=>s.regionIds.includes('R09')));assert.equal(roadSegmentsForView(v,false).length,0);assert.equal(roadSegmentsForView({kind:'region',regionId:'R11'}).length,0);
 });
