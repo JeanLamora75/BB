@@ -37,6 +37,13 @@ export async function qualifySponsorsImagesBrowser(options){
    const response=await fetch(web.url+asset);assert.equal(response.status,200,asset);assert.ok(response.headers.get('content-type').startsWith(mime),asset);
   }
   await page.goto(web.url);
+  const overview=page.locator('#overview');
+  await overview.locator('[data-freshness]').filter({hasText:'Collecte terminée'}).waitFor();
+  assert.equal(await overview.locator('[data-reference]').count(),8);
+  assert.equal(await overview.locator('[data-reference="sponsors"] [data-count]').innerText(),String((await db.query('SELECT count(*)::int AS n FROM sponsors')).rows[0].n));
+  assert.equal(await overview.locator('[data-coverage] .ovr-card').count(),2);
+  assert.match(await overview.locator('[data-quality]').innerText(),/Compléments facultatifs/);
+  await overview.locator('[data-reference="sponsors"]').getByRole('button',{name:'Ouvrir'}).click();
   try{await status(/enregistrement\(s\)/);}catch(e){throw Error('Initialisation navigateur : '+JSON.stringify({errors,status:await page.locator('#status').textContent()}),{cause:e});}
   await open();const sponsor=await field('code').inputValue();
   await page.locator('#businessName').fill('Browser sponsor');
@@ -313,6 +320,15 @@ export async function qualifySponsorsImagesBrowser(options){
   assert.notEqual(await lab.locator('[data-prefix]').inputValue(),session);
   assert.equal(await lab.locator('[data-journal] li').count(),1);
   assert.match(await lab.locator('[data-delta]').innerText(),/Premier état confirmé/);
+  await page.locator('#overviewOpen').click();
+  await overview.locator('[data-freshness]').filter({hasText:'Collecte terminée'}).waitFor();
+  await overview.locator('[data-quality] section').getByRole('button',{name:'Voir les manquants'}).first().click();
+  await page.locator('#filters [aria-label="Complétude"]').waitFor();
+  assert.equal(await page.locator('#filters [aria-label="Complétude"]').inputValue(),'missing');
+  await page.locator('#overviewOpen').click();
+  await overview.locator('[data-freshness]').filter({hasText:'Collecte terminée'}).waitFor();
+  await overview.locator('[data-resume] button').click();
+  await page.locator('#referenceArea').waitFor({state:'visible'});
   assert.deepEqual(errors,[]);console.log('BROWSER/CSV: sponsor FR/EN, origin, logo, duplicate, downloads, legacy imports, item fallback, stale preview and explicit unlink OK');
  }finally{if(browser)await browser.close();if(web)await web.close();else await pool.end();await rm(temp,{recursive:true,force:true});}
 }
