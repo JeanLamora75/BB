@@ -292,6 +292,27 @@ export async function qualifySponsorsImagesBrowser(options){
   assert.equal(await locDialog.locator('[data-edit-language]').inputValue(),'fr');
   await locDialog.locator('[data-cancel]').click();
   await locDialog.waitFor({state:'hidden'});
+  await page.locator('#labOpen').click();
+  const lab=page.locator('#laboratory');
+  await lab.locator('[data-action=create]').click();
+  await lab.locator('[data-environment]').filter({hasText:'garde serveur validée'}).waitFor();
+  const session=await lab.locator('[data-prefix]').inputValue();
+  assert.match(session,/^lab_[a-f0-9]{32}$/);
+  assert.equal(await lab.locator('[data-state] strong').count(),9);
+  assert.equal(await lab.locator('[data-journal] li').count(),1);
+  await lab.locator('[data-action=view]').click();
+  await lab.locator('[data-journal] li').nth(1).waitFor();
+  assert.match(await lab.locator('[data-delta]').innerText(),/Aucune variation/);
+  await lab.locator('[data-face]').selectOption('1');
+  await lab.locator('[data-action=consume]').click();
+  await lab.locator('[data-journal] li').nth(2).waitFor();
+  assert.match(await lab.locator('[data-delta]').innerText(),/Stock potion/);
+  assert.equal(await page.evaluate(()=>localStorage.getItem('bb-lab-v2-pending-consumption')),null);
+  await lab.locator('[data-action=create]').click();
+  await lab.locator('[data-operation]').filter({hasText:'Réponse confirmée : Nouvelle session'}).waitFor();
+  assert.notEqual(await lab.locator('[data-prefix]').inputValue(),session);
+  assert.equal(await lab.locator('[data-journal] li').count(),1);
+  assert.match(await lab.locator('[data-delta]').innerText(),/Premier état confirmé/);
   assert.deepEqual(errors,[]);console.log('BROWSER/CSV: sponsor FR/EN, origin, logo, duplicate, downloads, legacy imports, item fallback, stale preview and explicit unlink OK');
  }finally{if(browser)await browser.close();if(web)await web.close();else await pool.end();await rm(temp,{recursive:true,force:true});}
 }
