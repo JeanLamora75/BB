@@ -112,7 +112,7 @@ test('R01 : intersections terrestres divisées et tronçons communs mutualisés'
 test('R01 : recalcul déterministe exact depuis le corpus', () => {
   assert.deepEqual(generateR01(pilot),roadsR01);
 });
-test('R01 : filtrage des trois vues, masquage et exclusion des autres régions', () => {
+test('R01 : filtrage des trois vues, masquage et exclusion des régions non générées', () => {
   const cats=(view,enabled=true,zoom=1,previous=null)=>[...new Set(roadSegmentsForView(view,enabled,zoom,previous).map(s=>s.category))].sort();
   assert.deepEqual(cats({kind:'world'}),['RP']);
   assert.deepEqual(cats({kind:'region',regionId:'R01'}),['LM-L','RP','RS']);
@@ -120,7 +120,7 @@ test('R01 : filtrage des trois vues, masquage et exclusion des autres régions',
   assert.deepEqual(cats({kind:'region',regionId:'R01'},true,2,'local'),['CH','LM-L','RP','RS']);
   assert.deepEqual(cats({kind:'region',regionId:'R01'},true,1.7,'local'),['LM-L','RP','RS']);
   for(const kind of ['destination','challenge']) assert.deepEqual(cats({kind,regionId:'R01'}),['CH','LM-L','RP','RS']);
-  for(const kind of ['region','destination','challenge']) assert.deepEqual(cats({kind,regionId:'R02'}),[]);
+  for(const kind of ['region','destination','challenge']) assert.deepEqual(cats({kind,regionId:'R03'}),[]);
   assert.deepEqual(cats({kind:'world'},false),[]);
 });
 test('R01 : SVG sans interception, proportions et mise à jour de la caméra', () => {
@@ -129,7 +129,7 @@ test('R01 : SVG sans interception, proportions et mise à jour de la caméra', (
   try{
     const group=element(),view={kind:'destination',regionId:'R01'},m={a:1,b:0,c:0,d:1,e:0,f:0};
     renderRoadLayer(group,view,m);
-    assert.equal(group.children.length,roadsR01.segments.length);
+    assert.equal(group.children.length,roadSegmentsForView(view).length);
     assert.equal(group.attrs['aria-hidden'],'true');
     assert.equal(group.style.pointerEvents,'none');
     for(const n of group.children){assert.equal(n.style.pointerEvents,'none');assert.equal(n.attrs['pointer-events'],'none');}
@@ -143,7 +143,7 @@ test('R01 : SVG sans interception, proportions et mise à jour de la caméra', (
     assert.equal(group.children,existing);
     assert.equal(group.attrs.transform,'matrix(1 0 0 1 15 20)');
     renderRoadLayer(group,view,m,false);assert.equal(group.children.length,0);
-    renderRoadLayer(group,view,m,true);assert.equal(group.children.length,roadsR01.segments.length);
+    renderRoadLayer(group,view,m,true);assert.equal(group.children.length,roadSegmentsForView(view).length);
   } finally { if(old===undefined)delete globalThis.document;else globalThis.document=old; }
 });
 
