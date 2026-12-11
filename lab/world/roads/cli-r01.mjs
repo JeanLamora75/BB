@@ -1,6 +1,6 @@
 import { readFile, writeFile, rename } from 'node:fs/promises';
 import { pilot } from '../assets/geometry/pilot.mjs';
-import { generateR01 } from './generate-r01.mjs';
+import { generateR01, hasProtectedCorrections } from './generate-r01.mjs';
 
 const file = new URL('../assets/roads/R01.mjs', import.meta.url);
 const mode = process.argv[2];
@@ -21,7 +21,7 @@ if (mode === '--check') {
   if (current !== undefined) {
     if (!current.startsWith(prefix) || !current.endsWith(';\n')) throw Error('Format du référentiel non reconnu ; écriture refusée.');
     const saved = JSON.parse(current.slice(prefix.length, -2));
-    if (saved.segments.some(s => s.protected === true) || saved.nodes.some(n => n.protected === true)) {
+    if (hasProtectedCorrections(saved)) {
       throw Error('Corrections protégées présentes ; régénération refusée.');
     }
   }
