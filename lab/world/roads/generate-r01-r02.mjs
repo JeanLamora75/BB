@@ -1,6 +1,6 @@
 export function generateRegionalLinks(pilot, r1, r2, preserved = []) {
 const pair=[r1.regionId,r2.regionId];
-if(!['R01-R02','R01-R03','R02-R03','R01-R04','R02-R04','R03-R04','R01-R05','R02-R05','R03-R05','R04-R05','R01-R06','R02-R06','R03-R06','R04-R06','R05-R06'].includes(pair.join('-')))throw Error('Paire non autorisée');
+if(!['R01-R02','R01-R03','R02-R03','R01-R04','R02-R04','R03-R04','R01-R05','R02-R05','R03-R05','R04-R05','R01-R06','R02-R06','R03-R06','R04-R06','R05-R06','R01-R07','R02-R07','R03-R07','R04-R07','R05-R07','R06-R07'].includes(pair.join('-')))throw Error('Paire non autorisée');
 const eps = 1e-6;
 const delta = (a,b) => ({x:a.x-b.x,y:a.y-b.y});
 const det = (a,b) => a.x*b.y-a.y*b.x;
