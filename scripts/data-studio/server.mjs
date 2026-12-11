@@ -16,7 +16,7 @@ import {readFile} from 'node:fs/promises';
 import {randomBytes,timingSafeEqual} from 'node:crypto';
 import {createDatabase} from '../../src/data-studio/database.mjs';
 import {config,domain,listRecords,saveRecord,deleteRecord,dependencies,updateWithDependencies} from '../../src/data-studio/services/references.mjs';
-const assets={'/components/reference-csv.mjs':['components/reference-csv.mjs','text/javascript; charset=utf-8'],'/components/business-labels.mjs':['components/business-labels.mjs','text/javascript; charset=utf-8'],'/components/content-language.mjs':['components/content-language.mjs','text/javascript; charset=utf-8'],'/editors/localization.mjs':['editors/localization.mjs','text/javascript; charset=utf-8'],'/editors/laboratory.mjs':['editors/laboratory.mjs','text/javascript; charset=utf-8'],'/editors/items.mjs':['editors/items.mjs','text/javascript; charset=utf-8'],'/editors/objectives.mjs':['editors/objectives.mjs','text/javascript; charset=utf-8'],'/editors/events.mjs':['editors/events.mjs','text/javascript; charset=utf-8'],'/editors/simulation.mjs':['editors/simulation.mjs','text/javascript; charset=utf-8'],'/editors/resolutions.mjs':['editors/resolutions.mjs','text/javascript; charset=utf-8'],'/editors/effects.mjs':['editors/effects.mjs','text/javascript; charset=utf-8'],'/':['index.html','text/html; charset=utf-8'],'/app.mjs':['app.mjs','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8']};
+const assets={'/components/overview.mjs':['components/overview.mjs','text/javascript; charset=utf-8'],'/slate-studio.mjs':['slate-studio.mjs','text/javascript; charset=utf-8'],'/slate-studio.css':['slate-studio.css','text/css; charset=utf-8'],'/components/sponsor-view.mjs':['components/sponsor-view.mjs','text/javascript; charset=utf-8'],'/components/reference-csv.mjs':['components/reference-csv.mjs','text/javascript; charset=utf-8'],'/components/business-labels.mjs':['components/business-labels.mjs','text/javascript; charset=utf-8'],'/components/content-language.mjs':['components/content-language.mjs','text/javascript; charset=utf-8'],'/editors/localization.mjs':['editors/localization.mjs','text/javascript; charset=utf-8'],'/editors/laboratory.mjs':['editors/laboratory.mjs','text/javascript; charset=utf-8'],'/editors/items.mjs':['editors/items.mjs','text/javascript; charset=utf-8'],'/editors/objectives.mjs':['editors/objectives.mjs','text/javascript; charset=utf-8'],'/editors/events.mjs':['editors/events.mjs','text/javascript; charset=utf-8'],'/editors/simulation.mjs':['editors/simulation.mjs','text/javascript; charset=utf-8'],'/editors/resolutions.mjs':['editors/resolutions.mjs','text/javascript; charset=utf-8'],'/editors/effects.mjs':['editors/effects.mjs','text/javascript; charset=utf-8'],'/':['index.html','text/html; charset=utf-8'],'/app.mjs':['app.mjs','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8']};
 function send(res,status,value){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(value));}
 async function body(req,limit=65536){
  if(req.headers['content-type']!=='application/json')throw Object.assign(Error('JSON requis'),{status:415});
@@ -121,7 +121,7 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
    if(path==='/api/laboratory'&&req.method==='POST'){
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
     const data=await body(req);
-    if(!labDb){labOpening??=createDatabase('test');try{labDb=await labOpening;}catch(e){labOpening=null;throw e;}}
+    if(!labDb){labOpening??=(provided&&identity?.database==='bb_test'&&identity?.role==='bb_test'?Promise.resolve(db):createDatabase('test'));try{labDb=await labOpening;}catch(e){labOpening=null;throw e;}}
     await labDb.check();
     return send(res,200,await laboratory(labDb,data));
    }
@@ -154,6 +154,6 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
  });
  server.requestTimeout=15000;
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',resolve);});
- return {url:'http://127.0.0.1:'+server.address().port+'/',close:async()=>{try{await new Promise((resolve,reject)=>{server.close(e=>e?reject(e):resolve());server.closeIdleConnections();});}finally{try{if(labDb)await labDb.close();}finally{await db.close();}}}};
+ return {url:'http://127.0.0.1:'+server.address().port+'/',close:async()=>{try{await new Promise((resolve,reject)=>{server.close(e=>e?reject(e):resolve());server.closeIdleConnections();});}finally{try{if(labDb&&labDb!==db)await labDb.close();}finally{await db.close();}}}};
  }catch(e){if(server?.listening)await new Promise(r=>server.close(r));await db.close();throw e;}
 }

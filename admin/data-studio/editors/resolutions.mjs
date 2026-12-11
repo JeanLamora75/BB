@@ -19,7 +19,7 @@ export async function attachResolutionEditor({labelFor,allowedRow,fields,panel,a
   panel.querySelector('[data-add]').disabled=method.value!=='weighted';
   panel.querySelector('[data-generate]').disabled=!['dice','fixed'].includes(method.value);
   for(const [i,row] of entries.entries()){
-   const tr=document.createElement('tr');
+   const tr=document.createElement('tr');tr.className='sp-resolution-row';
    const field=(key,type,val,readonly=false)=>{const td=document.createElement('td'),input=document.createElement('input');input.type=type;input.value=val??'';input.readOnly=readonly;input.setAttribute('aria-label',key+' '+(i+1));if(type==='number')input.step='any';input.oninput=()=>{row[key]=type==='number'?(input.value===''?null:Number(input.value)):input.value;serial++;result.textContent='';syncForced();};td.append(input);tr.append(td);};
    field('code','text',row.code,row.original);
    if(method.value==='dice')field('face','number',row.face);
@@ -33,7 +33,7 @@ export async function attachResolutionEditor({labelFor,allowedRow,fields,panel,a
     for(const [text,step] of [['↑',-1],['↓',1]]){
      const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=text;b.setAttribute('aria-label',(step<0?'Monter ':'Descendre ')+id);b.disabled=j+step<0||j+step>=row.effects.length;b.onclick=()=>{[row.effects[j],row.effects[j+step]]=[row.effects[j+step],row.effects[j]];change();};li.append(b);
     }
-    const del=document.createElement('button');del.type='button';del.className='secondary';del.textContent='Retirer';del.onclick=()=>{row.effects.splice(j,1);change();};li.append(del);list.append(li);
+    const del=document.createElement('button');del.type='button';del.className='secondary';del.textContent='Retirer';del.setAttribute('aria-label','Retirer l’effet '+id+' du résultat '+(i+1));del.onclick=()=>{row.effects.splice(j,1);change();};li.append(del);list.append(li);
    }
    if(!row.effects.length){const empty=document.createElement('p');empty.textContent='Aucun effet';links.append(empty);}
    links.append(list);
@@ -41,7 +41,7 @@ export async function attachResolutionEditor({labelFor,allowedRow,fields,panel,a
    for(const e of effects.filter(e=>!e.archived&&allowedRow(e)&&!row.effects.includes(e.code)))select.add(new Option(effectLabel(e),e.code));
    const add=document.createElement('button');add.type='button';add.className='secondary';add.textContent='Associer';add.disabled=true;select.onchange=()=>{add.disabled=!select.value;};add.onclick=()=>{if(select.value&&!row.effects.includes(select.value)&&row.effects.length<100){row.effects.push(select.value);change();}};
    links.append(select,add);tr.append(links);
-   const td=document.createElement('td'),remove=document.createElement('button');remove.type='button';remove.textContent='Retirer';remove.onclick=()=>{if(row.original&&!confirm('Retirer explicitement ce résultat ? Les références existantes peuvent bloquer l’enregistrement.'))return;entries.splice(i,1);serial++;render();};td.append(remove);tr.append(td);tbody.append(tr);
+   const td=document.createElement('td'),remove=document.createElement('button');remove.type='button';remove.textContent='Retirer';remove.setAttribute('aria-label','Retirer le résultat '+(i+1));remove.onclick=()=>{if(row.original&&!confirm('Retirer explicitement ce résultat ? Les références existantes peuvent bloquer l’enregistrement.'))return;entries.splice(i,1);serial++;render();};td.append(remove);tr.append(td);tbody.append(tr);
   }
   syncForced();
  }

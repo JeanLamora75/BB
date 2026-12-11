@@ -97,6 +97,8 @@ test('PostgreSQL disposable cluster: fresh install, legacy preservation, replay,
    try{assert.equal((await c.query("SELECT icon_file FROM items WHERE code='fixture_item'")).rows[0].icon_file,'potion_icon.webp');assert.equal((await c.query("SELECT logo_file FROM sponsors WHERE code='fixture_sponsor'")).rows[0].logo_file,'guild_logo.png');}
    finally{await c.end();}
   }
+  // Laboratory guard requires the test role to have no CONNECT privilege on bb.
+  await admin.query('REVOKE CONNECT ON DATABASE bb FROM PUBLIC, bb_test; GRANT CONNECT ON DATABASE bb TO bb_app');
   if(process.env.BB_BROWSER_MODULE){const {qualifySponsorsImagesBrowser}=await import('../../scripts/data-studio/qualify-sponsors-images-browser.mjs');await qualifySponsorsImagesBrowser({host:url.hostname,port:Number(url.port),ssl:false});}
  }finally{await admin.end();}
 });
