@@ -115,12 +115,12 @@ test('R03 : raccordements, portions, degrés et réserve R01–R03',()=>{
  for(const s of all){adj.get(s.from).add(s.to);adj.get(s.to).add(s.from);}
  for(const d of destinations){const degree=adj.get(d.id).size;assert.ok(degree>=({M:3,V:2,P:1})[d.category]&&degree<=({M:6,V:4,P:2})[d.category]);}
 });
-test('R03 : visibilité, niveau local et exclusion R11',()=>{
+test('R03 : visibilité, niveau local et exclusion R12',()=>{
  const v={kind:'region',regionId:'R03'};
  assert.ok(roadSegmentsForView(v,true,1).length>0);
  assert.ok(roadSegmentsForView(v,true,2.2).length>roadSegmentsForView(v,true,1).length);
  assert.ok(roadSegmentsForView(v,true,2.2).every(s=>s.regionIds.includes('R03')));
  assert.equal(roadSegmentsForView(v,false).length,0);
- assert.equal(roadSegmentsForView({kind:'region',regionId:'R11'}).length,0);
+ assert.equal(roadSegmentsForView({kind:'region',regionId:'R12'}).length,0);
  const world=roadSegmentsForView({kind:'world'});assert.equal(new Set(world.map(s=>s.id)).size,world.length);assert.ok(world.length>=all.filter(s=>['RP','LM-M'].includes(s.category)).length);
 });
