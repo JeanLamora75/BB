@@ -1,4 +1,6 @@
-export function generateR01R02(pilot, r1, r2) {
+export function generateRegionalLinks(pilot, r1, r2, preserved = []) {
+const pair=[r1.regionId,r2.regionId];
+if(!['R01-R02','R01-R03','R02-R03'].includes(pair.join('-')))throw Error('Paire non autorisée');
 const eps = 1e-6;
 const delta = (a,b) => ({x:a.x-b.x,y:a.y-b.y});
 const det = (a,b) => a.x*b.y-a.y*b.x;
@@ -36,9 +38,9 @@ function cuts(a,b,c,d) {
 }
 
 return (function build(pilot,r1,r2){
-const ids=pilot.regions.filter(r=>["R01","R02"].includes(r.regionId)), sides=ids.map(r=>new Set(r.territoryIds));
-const ds=new Map(pilot.destinations.map(d=>[d.id,d])), ns=new Map([...r1.nodes,...r2.nodes].map(n=>[n.id,n]));
-const existing=[...r1.segments,...r2.segments].filter(s=>!s.category.startsWith("LM-"));
+const ids=pair.map(id=>pilot.regions.find(r=>r.regionId===id)), sides=ids.map(r=>new Set(r.territoryIds));
+const ds=new Map(pilot.destinations.map(d=>[d.id,d])), ns=new Map([...r1.nodes,...r2.nodes,...preserved.flatMap(n=>n.nodes)].map(n=>[n.id,n]));
+const existing=[...r1.segments,...r2.segments,...preserved.flatMap(n=>n.segments)].filter(s=>!s.category.startsWith("LM-"));
 const land=polygons.filter(p=>sides.some(s=>s.has(p.territoryId)));
 const candidates=[];
 function clashes(a,b,c,d,shared){
@@ -58,6 +60,7 @@ for(const a of r1.nodes.filter(n=>n.kind==="destination"))for(const b of r2.node
 }
 candidates.sort((a,b)=>a.distance-b.distance||a.a.localeCompare(b.a)||a.b.localeCompare(b.b));
 const selected=[], degree=new Map([...r1.report.degrees,...r2.report.degrees].map(d=>[d.id,d.degree]));
+for(const network of preserved)for(const route of network.routes??[])for(const id of [route.from,route.to])if(degree.has(id))degree.set(id,degree.get(id)+1);
 const cap={M:6,V:4,P:2};
 for(const [type,quota] of [["RP",1],["RS",2],["CH",1]])for(const c of candidates.filter(c=>c.category===type)){
  if(selected.filter(s=>s.category===type).length>=quota)break;
@@ -65,13 +68,15 @@ for(const [type,quota] of [["RP",1],["RS",2],["CH",1]])for(const c of candidates
  if(selected.some(s=>clashes(ns.get(c.a),ns.get(c.b),ns.get(s.a),ns.get(s.b),[s.a,s.b].some(id=>id===c.a||id===c.b))))continue;
  selected.push(c);for(const id of [c.a,c.b])degree.set(id,degree.get(id)+1);
 }
-if(!selected.length)throw Error("Aucun raccordement R01/R02 valide");
+if(!selected.length && pair.join("-")==="R01-R02")throw Error("Aucun raccordement R01/R02 valide");
 const nodes=[],segments=[],routes=[];
 for(const c of selected){
- const id=`R01-R02:${c.a}/${c.b}`,mid={id:`${id}:boundary`,...c.border,kind:"boundary",origin:"auto",protected:false};
- nodes.push(mid);routes.push({id,from:c.a,to:c.b,category:c.category,lengthBB:c.distance,bidirectional:true,regionIds:["R01","R02"],origin:"auto",protected:false});
- for(const [a,b,region] of [[ns.get(c.a),mid,"R01"],[mid,ns.get(c.b),"R02"]])segments.push({id:`${id}:${region}`,routeId:id,from:a.id,to:b.id,category:c.category,bidirectional:true,lengthBB:Math.hypot(a.x-b.x,a.y-b.y),regionIds:[region],origin:"auto",version:1,protected:false});
+ const id=`${pair.join("-")}:${c.a}/${c.b}`,mid={id:`${id}:boundary`,...c.border,kind:"boundary",origin:"auto",protected:false};
+ nodes.push(mid);routes.push({id,from:c.a,to:c.b,category:c.category,lengthBB:c.distance,bidirectional:true,regionIds:pair,origin:"auto",protected:false});
+ for(const [a,b,region] of [[ns.get(c.a),mid,pair[0]],[mid,ns.get(c.b),pair[1]]])segments.push({id:`${id}:${region}`,routeId:id,from:a.id,to:b.id,category:c.category,bidirectional:true,lengthBB:Math.hypot(a.x-b.x,a.y-b.y),regionIds:[region],origin:"auto",version:1,protected:false});
 }
-return {schema:1,generatorVersion:1,protectedExclusions:[],regionIds:["R01","R02"],source:r1.source,nodes,segments,routes,report:{candidateCount:candidates.length,selected:selected.map(({from,to,category,distance,territories})=>({from,to,category,distance,territories})),degrees:[...r1.report.degrees,...r2.report.degrees].map(d=>({...d,degree:degree.get(d.id)}))}};
+return {schema:1,generatorVersion:1,protectedExclusions:[],regionIds:pair,source:r1.source,nodes,segments,routes,report:{candidateCount:candidates.length,selected:selected.map(({from,to,category,distance,territories})=>({from,to,category,distance,territories})),degrees:[...r1.report.degrees,...r2.report.degrees].map(d=>({...d,degree:degree.get(d.id)}))}};
 })(pilot,r1,r2);
 }
+
+export function generateR01R02(pilot,r1,r2){return generateRegionalLinks(pilot,r1,r2);}
