@@ -121,7 +121,7 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
    if(path==='/api/laboratory'&&req.method==='POST'){
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
     const data=await body(req);
-    if(!labDb){labOpening??=createDatabase('test');try{labDb=await labOpening;}catch(e){labOpening=null;throw e;}}
+    if(!labDb){labOpening??=(provided&&identity?.database==='bb_test'&&identity?.role==='bb_test'?Promise.resolve(db):createDatabase('test'));try{labDb=await labOpening;}catch(e){labOpening=null;throw e;}}
     await labDb.check();
     return send(res,200,await laboratory(labDb,data));
    }
@@ -154,6 +154,6 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
  });
  server.requestTimeout=15000;
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',resolve);});
- return {url:'http://127.0.0.1:'+server.address().port+'/',close:async()=>{try{await new Promise((resolve,reject)=>{server.close(e=>e?reject(e):resolve());server.closeIdleConnections();});}finally{try{if(labDb)await labDb.close();}finally{await db.close();}}}};
+ return {url:'http://127.0.0.1:'+server.address().port+'/',close:async()=>{try{await new Promise((resolve,reject)=>{server.close(e=>e?reject(e):resolve());server.closeIdleConnections();});}finally{try{if(labDb&&labDb!==db)await labDb.close();}finally{await db.close();}}}};
  }catch(e){if(server?.listening)await new Promise(r=>server.close(r));await db.close();throw e;}
 }
