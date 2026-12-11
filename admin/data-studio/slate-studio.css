@@ -152,3 +152,18 @@ aside nav .ds-nav-heading{display:block;color:#BFCBDC;font-size:11px;letter-spac
 .lab-journal pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;color:var(--ds-text);background:var(--ds-soft)}
 @media(max-width:1100px){.lab-workspace{grid-template-columns:repeat(2,minmax(0,1fr))}.lab-journal{grid-column:1/-1}}
 @media(max-width:700px){.lab-workspace{grid-template-columns:minmax(0,1fr)}}
+
+/* Read-only overview */
+main>#overview{padding:20px 24px;overflow:auto;min-height:0;flex:1}
+.ovr-heading,.ovr-shortcuts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.ovr-heading p{flex:1;margin:0;color:var(--ds-muted)}
+#overview h2{font-size:17px;margin:20px 0 10px}
+.ovr-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.ovr-quality,.ovr-coverage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ovr-card,.ovr-quality section{min-width:0;background:var(--ds-surface);border:1px solid var(--ds-border);border-radius:8px;padding:12px;overflow-wrap:anywhere}
+.ovr-card h3,.ovr-quality h3{margin:0 0 8px;font-size:14px}
+.ovr-card strong{display:block;font-size:24px;margin:8px 0;color:var(--ds-text)}
+.ovr-card button{width:100%}.ovr-shortcuts{margin-top:16px}
+aside #overviewOpen[aria-current=true]{background:#ffffff23;box-shadow:inset 3px 0 0 #9bc0ee}
+@media(max-width:1100px){.ovr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){main>#overview{padding:12px}.ovr-quality,.ovr-coverage{grid-template-columns:1fr}}
