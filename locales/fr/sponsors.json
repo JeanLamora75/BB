@@ -1,5 +1,155 @@
 {
   "butchers_guild": {
     "name": "Guilde des Bouchers"
+  },
+  "deathathlon": {
+    "name": "Deathathlon",
+    "description": "Le leader mondial des équipements sportifs destinés aux athlètes qui considèrent les fractures comme un indicateur de performance. Tous nos produits sont testés sur des professionnels. Les survivants sont invités à laisser un avis.",
+    "slogan": "Tous les sports. Toutes les blessures."
+  },
+  "pizza_hurt": {
+    "name": "Pizza Hurt",
+    "description": "Célèbre pour ses pâtes épaisses et ses contrôles sanitaires particulièrement légers, Pizza Hurt livre ses repas directement dans les stades et les services d'urgence. Livraison gratuite si le client respire encore.",
+    "slogan": "Supplément fromage. Supplément fractures."
+  },
+  "paypain": {
+    "name": "PayPain",
+    "description": "Le réseau de transferts d'or enchantés le plus fiable du monde. Envoyez votre argent à travers les royaumes en un clin d'œil. Nos frais restent magiquement invisibles jusqu'à la signature du contrat, où ils deviennent douloureusement réels.",
+    "slogan": "Payez maintenant. Souffrez plus tard."
+  },
+  "instagrave": {
+    "name": "InstaGrave",
+    "description": "Partagez vos plus grandes victoires, vos défaites les plus humiliantes et vos derniers instants spectaculaires grâce à nos portraits enchantés. Notre filtre posthume exclusif efface les bleus, les taches de sang et toute trace de déception. Paraître vivant n'a jamais été aussi facile.",
+    "slogan": "Immortalisez vos derniers instants."
+  },
+  "microskull": {
+    "name": "MicroSkull",
+    "description": "Le leader des systèmes d'exploitation runiques, des cristaux de mémoire enchantés et des améliorations crâniennes expérimentales. Notre dernier système ne nécessite que trois rituels quotidiens, un sacrifice mineur et un exorcisme occasionnel. Les décès inattendus sont classés parmi les fonctionnalités non documentées.",
+    "slogan": "Votre cerveau a rencontré une erreur fatale."
+  },
+  "burger_kill": {
+    "name": "Burger Kill",
+    "description": "Créateur du légendaire Double Burger Homicide. Nos ingrédients sont d'origine locale, parfois identifiés et jamais remis en question. Le menu du jour dépend entièrement des résultats des matchs de la veille.",
+    "slogan": "Mangez à votre façon. Mourez à la nôtre."
+  },
+  "the_daily_maul": {
+    "name": "The Daily Maul",
+    "description": "La gazette sportive la plus sensationnaliste du royaume, publiant des rumeurs, des scandales et, occasionnellement, des faits. Nos reporters atteignent les blessés avant les apothicaires. Chaque édition est imprimée avec de l'encre fraîche et très peu de respect pour les défunts.",
+    "slogan": "Les gros titres de demain. Les têtes cassées d'aujourd'hui."
+  },
+  "fedhex": {
+    "name": "FedHex",
+    "description": "Nos coursiers intrépides livrent des artefacts maudits, des potions interdites et des colis étrangement lourds à travers le monde connu. Chaque colis est assuré d'arriver à destination, ce qui n'est pas nécessairement le cas du coursier. Les livraisons dans l'au-delà font l'objet d'un supplément.",
+    "slogan": "Livré demain. Maudit pour l'éternité."
+  },
+  "goldman_stacks": {
+    "name": "Goldman Stacks",
+    "description": "Une société d'investissement spécialisée dans les équipes en faillite, les carrières désastreuses et les taux de survie hautement spéculatifs. Chaque échec sportif n'est, selon nous, qu'un succès financier en devenir.",
+    "slogan": "Votre effondrement fait notre fortune."
+  },
+  "broken_bones_clinic": {
+    "name": "Broken Bones Clinic",
+    "description": "Une clinique primée proposant la réparation avancée des fractures, des opérations discutables et des forfaits médicaux mensuels. Les patients fidèles reçoivent des points de fidélité pour chaque nouvel os cassé.",
+    "slogan": "Ce qui ne vous tue pas nous enrichit."
+  },
+  "pain_and_gamble": {
+    "name": "Pain & Gamble",
+    "description": "Une multinationale fabricant des bandages, des produits d'entretien, des antidouleurs et des détachants d'urgence. Notre service de recherche travaille sans relâche pour que chaque catastrophe sportive génère au moins trois nouveaux clients.",
+    "slogan": "Votre douleur. Notre bonheur."
+  },
+  "orca_cola": {
+    "name": "Orca-Cola",
+    "description": "Initialement développée comme nettoyant industriel pour armures, Orca-Cola est devenue une boisson rafraîchissante après qu'un employé en a bu accidentellement et remporté trois matchs consécutifs. La formule originale reste confidentielle pour des raisons juridiques.",
+    "slogan": "Décapsulez le bonheur. Refermez vos plaies."
+  },
+  "orcway": {
+    "name": "Orcway",
+    "description": "La chaîne de sandwiches la plus rapide du monde, où les clients choisissent leur pain, leur viande et leur niveau d'intoxication alimentaire. Les légumes sont disponibles sur présentation d'une dérogation médicale.",
+    "slogan": "Mangez frais. Frappez fort."
+  },
+  "tusk_till_dawn": {
+    "name": "Tusk Till Dawn",
+    "description": "Une brasserie orque traditionnelle produisant des boissons suffisamment fortes pour dissoudre leurs récipients. Ses tavernes légendaires fournissent gratuitement du mobilier à lancer et proposent des réductions aux clients qui apportent leurs propres dents.",
+    "slogan": "Dernière tournée. Premiers coups de poing."
+  },
+  "orc_n_roll": {
+    "name": "Orc 'n' Roll",
+    "description": "Une société de divertissement spécialisée dans les concerts de stade, les percussions agressives et les dégâts structurels accidentels. Chaque représentation comprend un pogo, que le public soit d'accord ou non.",
+    "slogan": "Montez le son. Faites-les tomber."
+  },
+  "adidwarf": {
+    "name": "Adidwarf",
+    "description": "Des équipements sportifs haut de gamme conçus par des Nains refusant d'admettre que la vitesse puisse être une caractéristique utile. Chaque produit bénéficie d'une garantie à vie, généralement supérieure à l'espérance de vie restante du sportif.",
+    "slogan": "Rien n'est impossible. La taille est facultative."
+  },
+  "beard_and_shoulders": {
+    "name": "Beard & Shoulders",
+    "description": "Les meilleures huiles à barbe naines, les peignes enchantés et les produits de soin à l'épreuve du combat. Notre formule exclusive garantit une barbe magnifique malgré la boue, le sang et les coups répétés sur la tête. Votre barbe mérite de vous survivre.",
+    "slogan": "Protégez la barbe. Oubliez la tête."
+  },
+  "axe_and_spencer": {
+    "name": "Axe & Spencer",
+    "description": "Une prestigieuse enseigne naine proposant des haches artisanales, des armures haut de gamme et des accessoires sportifs de luxe. Chaque article est contrôlé par trois maîtres artisans et un apprenti particulièrement malchanceux.",
+    "slogan": "Ce ne sont pas de simples haches."
+  },
+  "elven_klein": {
+    "name": "Elven Klein",
+    "description": "Une maison de haute couture elfique spécialisée dans les vêtements d'une élégance irréelle et les tenues sportives aux prix indécents. Chaque collection est conçue pour rendre son propriétaire inoubliable, particulièrement lors de funérailles à cercueil ouvert.",
+    "slogan": "Même sonné, restez sublime."
+  },
+  "elflix": {
+    "name": "Elflix",
+    "description": "Profitez de retransmissions magiques illimitées des plus belles catastrophes sportives du monde depuis votre taverne préférée. Notre service exclusif de cristaux propose des ralentis dramatiques, des rediffusions instantanées et des saisons entières annulées pour cause de mortalité excessive.",
+    "slogan": "Des visages sublimes. Des morts sordides."
+  },
+  "elfabet": {
+    "name": "Elfabet",
+    "description": "Une prestigieuse institution elfique consacrée à la littérature, aux connaissances enchantées et à l'art noble d'expliquer pourquoi tous les autres ont tort. Notre cours d'initiation enseigne l'alphabet aux Orques. Les élèves les plus avancés pourront éventuellement passer à la deuxième lettre.",
+    "slogan": "La lecture. Pas à la portée de toutes les espèces."
+  },
+  "vanity_foul": {
+    "name": "Vanity Foul",
+    "description": "Le magazine incontournable du glamour sportif, de la mode douteuse et des humiliations publiques spectaculaires. Découvrez les interviews exclusives de champions déchus, les arbitres les plus élégantes de la saison et les dernières tendances des commissions disciplinaires. Chaque carton rouge mérite son tapis rouge.",
+    "slogan": "Même le déshonneur mérite la une."
+  },
+  "elf_service": {
+    "name": "Elf Service",
+    "description": "Une chaîne de commerces elfiques haut de gamme proposant des marchandises raffinées sans les désagréments du service client. Choisissez vos produits, remplissez votre panier et calculez vous-même votre facture. Notre personnel est bien trop beau pour effectuer un travail manuel.",
+    "slogan": "Libre-service. Mépris compris."
+  },
+  "rest_in_pieces": {
+    "name": "Rest in Pieces",
+    "description": "Des cercueils en kit à prix abordable pour les sportifs de toutes tailles, de toutes corpulences et de tous nombres de membres restants. Chaque cercueil comprend une notice de montage illustrée, plusieurs chevilles en bois inutiles et au moins une pièce manquante. Aucun retour accepté après occupation.",
+    "slogan": "À monter soi-même."
+  },
+  "pumaul": {
+    "name": "Pumaul",
+    "description": "Un fabricant révolutionnaire de chaussures associant vitesse sportive et quantités déraisonnables d'acier renforcé. Nos dernières chaussures offrent une adhérence exceptionnelle sur l'herbe, la boue et les adversaires inconscients.",
+    "slogan": "Courez vite. Frappez plus vite."
+  },
+  "skullforge": {
+    "name": "SkullForge",
+    "description": "Des maîtres armuriers spécialisés dans les équipements destinés aux compétitions sportives les plus violentes. Nous garantissons l'intégrité de chaque casque, indépendamment de ce qui arrive à son contenu.",
+    "slogan": "Conçu pour durer. Pas vous."
+  },
+  "bone_appetit": {
+    "name": "Bone Appétit",
+    "description": "Une chaîne de restaurants gastronomiques célébrant les produits de saison et les pertes sportives inattendues. Nos chefs collaborent étroitement avec les stades locaux pour garantir un approvisionnement continu en produits frais. Merci de ne pas reconnaître votre dîner.",
+    "slogan": "Le plat du jour était l'adversaire d'hier."
+  },
+  "the_grin_reaper": {
+    "name": "The Grin Reaper",
+    "description": "Un cabinet dentaire spécialisé dans les extractions d'urgence, le remplacement des dents et la reconstruction posthume du sourire. Les patients arrivant sans dents bénéficient de nos consultations les plus rapides et les plus rentables.",
+    "slogan": "Votre dernier sourire est offert."
+  },
+  "sudden_debt": {
+    "name": "Sudden Debt",
+    "description": "Une institution financière proposant des prêts d'urgence aux entraîneurs désespérés et aux sportifs condamnés. Notre programme successoral innovant garantit que les dettes impayées restent une précieuse tradition familiale pendant plusieurs générations.",
+    "slogan": "La mort est définitive. Pas vos dettes."
+  },
+  "the_final_whistle": {
+    "name": "The Final Whistle",
+    "description": "Une prestigieuse entreprise funéraire offrant aux sportifs disparus les adieux qu'ils méritent. Nos agences situées à proximité des stades proposent des devis immédiats, des pierres tombales personnalisées et les meilleurs moments du match offerts aux familles endeuillées.",
+    "slogan": "Quand le match est vraiment terminé."
   }
 }
