@@ -329,6 +329,64 @@ export async function qualifySponsorsImagesBrowser(options){
   await overview.locator('[data-freshness]').filter({hasText:'Collecte terminée'}).waitFor();
   await overview.locator('[data-resume] button').click();
   await page.locator('#referenceArea').waitFor({state:'visible'});
+  // Final transversal matrix: both themes and desktop targets, no page-level horizontal overflow.
+  const finalRequests=[];const track=r=>{if(r.url().includes('/api/'))finalRequests.push({method:r.method(),url:r.url()});};page.on('request',track);
+  for(const viewport of [{width:1920,height:1080},{width:1280,height:720}]){
+   await page.setViewportSize(viewport);
+   for(const theme of ['light','dark']){
+    if(await page.locator('html').getAttribute('data-studio-theme')!==theme)await page.locator('#ds-theme-toggle').click();
+    assert.equal(await page.locator('html').getAttribute('data-studio-theme'),theme);
+    await page.locator('#overviewOpen').click();
+    await overview.locator('[data-freshness]').filter({hasText:'Collecte terminée'}).waitFor();
+    assert.equal(await page.locator('main > #overview:visible, main > #referenceArea:visible, main > #localization:visible, main > #laboratory:visible').count(),1);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'page horizontal overflow');
+    assert.deepEqual(await page.locator('#nav button[data-table]').evaluateAll(nodes=>nodes.map(n=>n.dataset.table)),['sponsors','items','objectives','events','effects','resolutions','conditions','triggers']);
+    const collapsed=await page.locator('#ds-nav-toggle').getAttribute('aria-expanded');
+    if(collapsed==='true')await page.locator('#ds-nav-toggle').click();
+    assert.equal(await page.locator('#ds-nav-toggle').getAttribute('aria-expanded'),'false');
+    assert.ok(await page.locator('#locOpen').getAttribute('aria-label'));
+    await page.locator('#ds-nav-toggle').click();
+    await nav('sponsors');
+    await open();await page.keyboard.press('Escape');await page.locator('#editor').waitFor({state:'hidden'});
+    await page.locator('#locOpen').click();await loc.locator('[data-coverage] section').first().waitFor();
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    await page.locator('#labOpen').click();await lab.waitFor({state:'visible'});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   }
+  }
+  assert.equal(finalRequests.filter(r=>r.method!=='GET').length,0,'navigation and viewing must not mutate');
+  page.off('request',track);
+  // Simulate a lost response after a real consumption; replay the exact stored payload.
+  const pendingKey='bb-lab-v2-pending-consumption',labUrl='**/api/laboratory';
+  const consumed=[];
+  await page.route(labUrl,async route=>{const p=route.request().postDataJSON();if(p.action==='consume'){consumed.push(p);await route.fetch();await route.abort();}else await route.continue();});
+  await lab.locator('[data-action=consume]').click();
+  await lab.locator('[data-operation]').filter({hasText:'Erreur ou réponse incertaine'}).waitFor();
+  await lab.locator('[data-pending]').waitFor({state:'visible'});
+  const pending=await page.evaluate(k=>localStorage.getItem(k),pendingKey);
+  assert.deepEqual(JSON.parse(pending),consumed[0]);
+  await page.unroute(labUrl);
+  const oldSession=await lab.locator('[data-prefix]').inputValue();
+  // Cancel the replacement, then force an unsuccessful replacement and keep the pending payload.
+  page.removeAllListeners('dialog');page.once('dialog',d=>d.dismiss());
+  await lab.locator('[data-action=create]').click();
+  await lab.locator('[data-operation]').filter({hasText:'Action annulée'}).waitFor();
+  assert.equal(await page.evaluate(k=>localStorage.getItem(k),pendingKey),pending);
+  assert.equal(await lab.locator('[data-prefix]').inputValue(),oldSession);
+  page.on('dialog',d=>d.accept());
+  await page.route(labUrl,async route=>{if(route.request().postDataJSON().action==='create')await route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'Qualification : indisponibilité simulée'})});else await route.continue();});
+  await lab.locator('[data-action=create]').click();
+  await lab.locator('[data-operation]').filter({hasText:'Erreur ou réponse incertaine'}).waitFor();
+  assert.equal(await page.evaluate(k=>localStorage.getItem(k),pendingKey),pending);
+  await page.unroute(labUrl);
+  await page.route(labUrl,async route=>{const p=route.request().postDataJSON();if(p.action==='consume')consumed.push(p);await route.continue();});
+  await lab.locator('[data-face]').selectOption('2');
+  await lab.locator('[data-action=consume]').click();
+  await lab.locator('[data-operation]').filter({hasText:'already_consumed'}).waitFor();
+  assert.deepEqual(consumed[1],consumed[0]);
+  assert.equal(await page.evaluate(k=>localStorage.getItem(k),pendingKey),null);
+  await page.unroute(labUrl);
+  console.log('UX-DEV12: desktop matrix 1920x1080 / 1280x720, light/dark, navigation, no mutation and pending replay OK');
   assert.deepEqual(errors,[]);console.log('BROWSER/CSV: sponsor FR/EN, origin, logo, duplicate, downloads, legacy imports, item fallback, stale preview and explicit unlink OK');
  }finally{if(browser)await browser.close();if(web)await web.close();else await pool.end();await rm(temp,{recursive:true,force:true});}
 }
