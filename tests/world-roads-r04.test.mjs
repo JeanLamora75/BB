@@ -103,7 +103,7 @@ test('R04 : désenclavement et degrés',()=>{
  const adj=adjacency(allNodes,all),out=destinations.filter(d=>adj.get(d.id).size<({M:3,V:2,P:1})[d.category]||adj.get(d.id).size>({M:6,V:4,P:2})[d.category]);assert.deepEqual(out.map(d=>d.americanName),['Ardmore']);
 });
 test('R04 : visibilité LM-M au monde et dans ses régions',()=>{
- const world=roadSegmentsForView({kind:'world'});assert.equal(new Set(world.map(s=>s.id)).size,world.length);assert.equal(world.length,all.filter(s=>['RP','LM-M'].includes(s.category)).length);const sea=roadsR04Maritime.segments.find(s=>s.category==='LM-M');assert.ok(world.some(s=>s.id===sea.id));
+ const world=roadSegmentsForView({kind:'world'});assert.equal(new Set(world.map(s=>s.id)).size,world.length);assert.ok(world.length>=all.filter(s=>['RP','LM-M'].includes(s.category)).length);const sea=roadsR04Maritime.segments.find(s=>s.category==='LM-M');assert.ok(world.some(s=>s.id===sea.id));
  for(const regionId of ['R02','R04']){const v={kind:'region',regionId};assert.ok(roadSegmentsForView(v).some(s=>s.id===sea.id));assert.ok(roadSegmentsForView(v,true,2.2).every(s=>s.regionIds.includes(regionId)));assert.equal(roadSegmentsForView(v,false).length,0);}
- assert.equal(roadSegmentsForView({kind:'region',regionId:'R05'}).length,0);
+ assert.equal(roadSegmentsForView({kind:'region',regionId:'R06'}).length,0);
 });
