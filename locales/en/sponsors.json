@@ -1,5 +1,155 @@
 {
   "butchers_guild": {
     "name": "Butchers' Guild"
+  },
+  "deathathlon": {
+    "name": "Deathathlon",
+    "description": "The world's leading sporting goods retailer for athletes who consider broken bones a performance indicator. Every product is tested on professionals. Survivors are invited to leave a review.",
+    "slogan": "All sports. All casualties."
+  },
+  "pizza_hurt": {
+    "name": "Pizza Hurt",
+    "description": "Famous for its extra-thick crust and suspiciously thin health inspections, Pizza Hurt delivers hot meals directly to stadiums and emergency rooms. Free delivery if the customer is still breathing.",
+    "slogan": "Extra cheese. Extra injuries."
+  },
+  "paypain": {
+    "name": "PayPain",
+    "description": "The world's most trusted network of enchanted gold transfers. Send your money across kingdoms in the blink of an eye. Our fees are magically invisible until you sign the contract, at which point they become painfully real.",
+    "slogan": "Pay now. Suffer later."
+  },
+  "instagrave": {
+    "name": "InstaGrave",
+    "description": "Share your greatest victories, most embarrassing defeats and spectacular final moments through enchanted portraits. Our exclusive posthumous filter removes bruises, bloodstains and any remaining signs of disappointment. Looking alive has never been easier.",
+    "slogan": "Capture your final moments."
+  },
+  "microskull": {
+    "name": "MicroSkull",
+    "description": "The leading developer of runic operating systems, enchanted memory crystals and experimental cranial upgrades. Our latest system requires only three daily rituals, a minor sacrifice and an occasional exorcism. Unexpected deaths are classified as undocumented features.",
+    "slogan": "Your brain has encountered a fatal error."
+  },
+  "burger_kill": {
+    "name": "Burger Kill",
+    "description": "Home of the legendary Double Manslaughter Burger. Our ingredients are locally sourced, occasionally identified and never questioned. Today's special depends entirely on yesterday's match results.",
+    "slogan": "Have it your way. Die our way."
+  },
+  "the_daily_maul": {
+    "name": "The Daily Maul",
+    "description": "The realm's most sensational sporting gazette, delivering rumours, scandals and occasionally facts. Our reporters reach injured players before the apothecaries do. Every edition is printed with fresh ink and very little respect for the deceased.",
+    "slogan": "Tomorrow's headlines, today's head injuries."
+  },
+  "fedhex": {
+    "name": "FedHex",
+    "description": "Our fearless couriers deliver cursed artefacts, forbidden potions and suspiciously heavy parcels across the known world. Every package is guaranteed to reach its destination, although the courier may not. Deliveries to the afterlife incur an additional charge.",
+    "slogan": "Overnight delivery. Eternal damnation."
+  },
+  "goldman_stacks": {
+    "name": "Goldman Stacks",
+    "description": "An investment firm specialising in bankrupt teams, disastrous careers and highly speculative survival rates. We believe every sporting failure is simply a financial success waiting to happen.",
+    "slogan": "We profit from your collapse."
+  },
+  "broken_bones_clinic": {
+    "name": "Broken Bones Clinic",
+    "description": "An award-winning clinic offering advanced fracture repair, questionable surgery and affordable monthly treatment plans. Returning patients receive loyalty points for every newly broken bone.",
+    "slogan": "What doesn't kill you makes us richer."
+  },
+  "pain_and_gamble": {
+    "name": "Pain & Gamble",
+    "description": "A multinational manufacturer of bandages, cleaning products, painkillers and emergency stain removers. Our research department works tirelessly to ensure that every sporting disaster creates at least three new customers.",
+    "slogan": "Your pain. Our gain."
+  },
+  "orca_cola": {
+    "name": "Orca-Cola",
+    "description": "Originally developed as an industrial armour cleaner, Orca-Cola became a refreshing beverage after an employee accidentally drank it and won three consecutive matches. The original formula remains classified for legal reasons.",
+    "slogan": "Open happiness. Close wounds."
+  },
+  "orcway": {
+    "name": "Orcway",
+    "description": "The world's fastest sandwich franchise, where customers choose their bread, meat and level of food poisoning. Vegetables are available upon presentation of a medical exemption.",
+    "slogan": "Eat fresh. Hit hard."
+  },
+  "tusk_till_dawn": {
+    "name": "Tusk Till Dawn",
+    "description": "A traditional Orc brewery producing beverages strong enough to dissolve drinking vessels. Its legendary taverns offer complimentary furniture to throw and discounts for customers who bring their own teeth.",
+    "slogan": "Last orders. First punches."
+  },
+  "orc_n_roll": {
+    "name": "Orc 'n' Roll",
+    "description": "A music and entertainment company specialising in stadium concerts, aggressive percussion and accidental structural damage. Every performance includes a mosh pit, whether the audience agrees or not.",
+    "slogan": "Turn it up. Knock them down."
+  },
+  "adidwarf": {
+    "name": "Adidwarf",
+    "description": "Premium sporting equipment engineered by Dwarfs who refuse to acknowledge that speed is a useful attribute. Every product comes with a lifetime warranty, usually longer than the athlete's remaining lifetime.",
+    "slogan": "Impossible is nothing. Height is optional."
+  },
+  "beard_and_shoulders": {
+    "name": "Beard & Shoulders",
+    "description": "The finest Dwarven beard oils, enchanted combs and battle-resistant grooming products. Our exclusive formula guarantees a magnificent beard through mud, blood and repeated blows to the head. Your beard deserves to outlive you.",
+    "slogan": "Protect the beard. Forget the head."
+  },
+  "axe_and_spencer": {
+    "name": "Axe & Spencer",
+    "description": "A distinguished Dwarven retailer offering handcrafted axes, premium armour and luxury sporting accessories. Each item is inspected by three master craftsmen and one extremely unlucky apprentice.",
+    "slogan": "These aren't just axes."
+  },
+  "elven_klein": {
+    "name": "Elven Klein",
+    "description": "An exclusive Elven fashion house specialising in impossibly elegant garments and outrageously expensive sporting attire. Every collection is designed to make its wearer unforgettable, particularly during an open-casket funeral.",
+    "slogan": "Look stunning. Even when stunned."
+  },
+  "elflix": {
+    "name": "Elflix",
+    "description": "Enjoy unlimited magical broadcasts of the world's finest sporting catastrophes from the comfort of your favourite tavern. Our exclusive crystal service offers instant replays, dramatic slow motion and entire seasons cancelled by player mortality.",
+    "slogan": "Beautiful faces. Ugly deaths."
+  },
+  "elfabet": {
+    "name": "Elfabet",
+    "description": "A prestigious Elven institution dedicated to literature, enchanted knowledge and the noble art of explaining why everyone else is wrong. Our beginner's course teaches Orcs the alphabet. Advanced students may eventually progress to the second letter.",
+    "slogan": "Literacy. Not available to all species."
+  },
+  "vanity_foul": {
+    "name": "Vanity Foul",
+    "description": "The definitive magazine of sporting glamour, questionable fashion and spectacular public humiliation. Discover exclusive interviews with disgraced champions, the season's most fashionable referees and the latest trends in disciplinary hearings. Every red card deserves a red carpet.",
+    "slogan": "Even your disgrace deserves a cover story."
+  },
+  "elf_service": {
+    "name": "Elf Service",
+    "description": "A premium Elven retail chain offering exquisite goods without the inconvenience of customer assistance. Select your own merchandise, pack your own basket and calculate your own bill. Our staff are far too beautiful to perform manual labour.",
+    "slogan": "Self-service. Self-importance."
+  },
+  "rest_in_pieces": {
+    "name": "Rest in Pieces",
+    "description": "Affordable flat-pack coffins for athletes of every shape, size and remaining number of limbs. Each coffin includes illustrated assembly instructions, several unnecessary wooden pegs and at least one missing component. Returns are not accepted once occupied.",
+    "slogan": "Some assembly required."
+  },
+  "pumaul": {
+    "name": "Pumaul",
+    "description": "A revolutionary footwear manufacturer combining athletic speed with unnecessary amounts of reinforced steel. Our latest boots offer exceptional traction on grass, mud and unconscious opponents.",
+    "slogan": "Run fast. Hit faster."
+  },
+  "skullforge": {
+    "name": "SkullForge",
+    "description": "Master armourers specialising in equipment designed to withstand the most violent sporting competitions. We guarantee the integrity of every helmet, regardless of what happens to its contents.",
+    "slogan": "Built to last. Unlike you."
+  },
+  "bone_appetit": {
+    "name": "Bone Appétit",
+    "description": "A gourmet restaurant chain celebrating seasonal ingredients and unexpected sporting casualties. Our chefs work closely with local stadiums to ensure an uninterrupted supply of fresh produce. Please refrain from recognising your dinner.",
+    "slogan": "Today's special was yesterday's opponent."
+  },
+  "the_grin_reaper": {
+    "name": "The Grin Reaper",
+    "description": "A specialist dental practice offering emergency extractions, replacement teeth and posthumous smile reconstruction. Patients arriving without teeth qualify for our fastest and most profitable appointments.",
+    "slogan": "Your last smile is on us."
+  },
+  "sudden_debt": {
+    "name": "Sudden Debt",
+    "description": "A financial institution offering emergency loans to desperate coaches and terminally injured athletes. Our innovative inheritance programme ensures that outstanding debts remain a cherished family tradition for generations.",
+    "slogan": "Death is final. Debt isn't."
+  },
+  "the_final_whistle": {
+    "name": "The Final Whistle",
+    "description": "A prestigious funeral company dedicated to giving fallen athletes the farewell they deserve. Our stadium-side offices offer instant quotations, personalised tombstones and complimentary match highlights for grieving families.",
+    "slogan": "When the game is really over."
   }
 }
