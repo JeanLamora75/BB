@@ -1,5 +1,6 @@
-export function generateR01(pilot) {
-  const EPS=1e-7, region=pilot.regions.find(r=>r.regionId==="R01"), ids=new Set(region.territoryIds);
+export function generateRegion(pilot, regionId) {
+  if (!['R01','R02'].includes(regionId)) throw Error('Région non autorisée dans ce spike');
+  const EPS=1e-7, region=pilot.regions.find(r=>r.regionId===regionId), ids=new Set(region.territoryIds);
   const destinations=pilot.destinations.filter(d=>ids.has(d.territoryId)).sort((a,b)=>a.id.localeCompare(b.id));
   const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y), lerp=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
   const cross=(a,b)=>a.x*b.y-a.y*b.x, sub=(a,b)=>({x:a.x-b.x,y:a.y-b.y});
@@ -40,7 +41,7 @@ export function generateR01(pilot) {
       if(sea?anyLand(p):!land(p))return false;
     }return true;
   }
-  if(destinations.length!==28||destinations.some(d=>!land(d)))throw Error("Corpus R01 incompatible ou destination hors terre");
+  if(destinations.length!==({R01:28,R02:33})[regionId]||destinations.some(d=>!land(d)))throw Error(`Corpus ${regionId} incompatible ou destination hors terre`);
   const vertices=[], vertexIndex=new Map();
   function add(p){const k=key(p);if(!vertexIndex.has(k)){vertexIndex.set(k,vertices.length);vertices.push({x:p.x,y:p.y});}return vertexIndex.get(k);}
   const destVertices=destinations.map(add);
@@ -98,7 +99,7 @@ export function generateR01(pilot) {
   for(const c of ch)if(root(c.i)!==root(c.j)&&c.ratio<=limits.CH)choose(c,"CH","desserte");
   for(const c of ch)if(root(c.i)!==root(c.j))choose(c,"CH","continuité prioritaire");
   for(const c of ch)if(c.ratio<=limits.CH&&(degree[c.i]<min(c.i)||degree[c.j]<min(c.j))&&degree[c.i]<max(c.i)&&degree[c.j]<max(c.j))choose(c,"CH","degré cible");
-  const marinePairs=[["Seattle","Bellingham"],["Bakersfield","San Diego"],["Los Angeles","Santa Barbara"],["San Diego","Santa Barbara"],["Eugene","Astoria"],["Bakersfield","San Luis Obispo"]];
+  const marinePairs=regionId==="R01"?[["Seattle","Bellingham"],["Bakersfield","San Diego"],["Los Angeles","Santa Barbara"],["San Diego","Santa Barbara"],["Eugene","Astoria"],["Bakersfield","San Luis Obispo"]]:[];
   const portSet=new Set(), marine=[], rejected=[];
   function crossing(i,j){
     const options=k=>vertices.map((p,v)=>({v,d:paths[k].d[v]})).filter(x=>x.v>=destinations.length&&Number.isFinite(x.d)).sort((a,b)=>a.d-b.d||a.v-b.v);
@@ -134,13 +135,13 @@ export function generateR01(pilot) {
     const u=sub(r.b,r.a),v=sub(d,r.a);if(Math.abs(cross(u,v))>EPS*Math.max(1,dist(r.a,r.b)))continue;const t=(u.x*v.x+u.y*v.y)/(u.x*u.x+u.y*u.y);if(t>EPS&&t<1-EPS)r.ts.push(t);
   }
   const nodes=new Map(), segments=new Map(), destByKey=new Map(destinations.map(d=>[key(d),d]));
-  function node(p){const k=key(p),d=destByKey.get(k),id=d?.id??`R01-N:${k}`;if(!nodes.has(id))nodes.set(id,{id,x:p.x,y:p.y,kind:d?"destination":portSet.has(k)?"port":"shape",origin:"auto",protected:false});return nodes.get(id);}
+  function node(p){const k=key(p),d=destByKey.get(k),id=d?.id??`${regionId}-N:${k}`;if(!nodes.has(id))nodes.set(id,{id,x:p.x,y:p.y,kind:d?"destination":portSet.has(k)?"port":"shape",origin:"auto",protected:false});return nodes.get(id);}
   for(const r of raw){
     r.ts.sort((a,b)=>a-b);
     for(let i=1;i<r.ts.length;i++){
       if(r.ts[i]-r.ts[i-1]<=EPS)continue;const a=node(lerp(r.a,r.b,r.ts[i-1])),b=node(lerp(r.a,r.b,r.ts[i]));if(a.id===b.id)continue;
-      const ends=[a.id,b.id].sort(),id=`R01-${sea(r.type)?"M":"T"}:${ends.join("/")}`,old=segments.get(id);
-      if(!old||rank[r.type]>rank[old.category])segments.set(id,{id,from:ends[0],to:ends[1],category:r.type,bidirectional:true,lengthBB:dist(nodes.get(ends[0]),nodes.get(ends[1])),regionIds:["R01"],origin:"auto",version:1,protected:false});
+      const ends=[a.id,b.id].sort(),id=`${regionId}-${sea(r.type)?"M":"T"}:${ends.join("/")}`,old=segments.get(id);
+      if(!old||rank[r.type]>rank[old.category])segments.set(id,{id,from:ends[0],to:ends[1],category:r.type,bidirectional:true,lengthBB:dist(nodes.get(ends[0]),nodes.get(ends[1])),regionIds:[regionId],origin:"auto",version:1,protected:false});
     }
   }
   const neighbours=new Map([...nodes.keys()].map(k=>[k,new Set()]));
@@ -171,10 +172,13 @@ export function generateR01(pilot) {
   const interregionalCandidates=[...passages.values()].sort((a,b)=>a.id.localeCompare(b.id));
   const ratios=Object.fromEntries(["RP","RS","CH"].map(t=>{const rs=chosen.filter(c=>c.type===t);return [t,{count:rs.length,min:rs.length?Math.min(...rs.map(c=>c.ratio)):null,max:rs.length?Math.max(...rs.map(c=>c.ratio)):null}];}));
   const smoothing=chosen.reduce((acc,c)=>({attempted:acc.attempted+c.smoothing.attempted,accepted:acc.accepted+c.smoothing.accepted}),{attempted:0,accepted:0});
-  return {schema:1,generatorVersion:1,protectedExclusions:[],regionId:"R01",source:"a8efb747d7aa7751bfdcca2298045280b4a53a1a",nodes:[...nodes.values()].sort((a,b)=>a.id.localeCompare(b.id)),segments:[...segments.values()].sort((a,b)=>a.id.localeCompare(b.id)),report:{ratios,smoothing,interregionalCandidates,destinations:destinations.length,landCandidates:chosen.filter(c=>c.j!==null).length,portApproaches:chosen.filter(c=>c.j===null).length,seaCrossings:marine.map(c=>({from:destinations[c.i].americanName,to:destinations[c.j].americanName,category:c.type,length:c.length})),rejected,counts,ports:[...nodes.values()].filter(n=>n.kind==="port").length,junctions:[...nodes.values()].filter(n=>n.kind==="junction").length,degrees,sinuosity:chosen.filter(c=>c.ratio>limits[c.type]+EPS).map(c=>({from:destinations[c.i].americanName,to:c.j===null?"port":destinations[c.j].americanName,category:c.type,ratio:c.ratio,reason:c.reason})),connected:true,invalidSegments:0}};
+  return {schema:1,generatorVersion:1,protectedExclusions:[],regionId,source:"a8efb747d7aa7751bfdcca2298045280b4a53a1a",nodes:[...nodes.values()].sort((a,b)=>a.id.localeCompare(b.id)),segments:[...segments.values()].sort((a,b)=>a.id.localeCompare(b.id)),report:{ratios,smoothing,interregionalCandidates,destinations:destinations.length,landCandidates:chosen.filter(c=>c.j!==null).length,portApproaches:chosen.filter(c=>c.j===null).length,seaCrossings:marine.map(c=>({from:destinations[c.i].americanName,to:destinations[c.j].americanName,category:c.type,length:c.length})),rejected,counts,ports:[...nodes.values()].filter(n=>n.kind==="port").length,junctions:[...nodes.values()].filter(n=>n.kind==="junction").length,degrees,sinuosity:chosen.filter(c=>c.ratio>limits[c.type]+EPS).map(c=>({from:destinations[c.i].americanName,to:c.j===null?"port":destinations[c.j].americanName,category:c.type,ratio:c.ratio,reason:c.reason})),connected:true,invalidSegments:0}};
 }
 
 export function hasProtectedCorrections(network) {
   return (network.protectedExclusions?.length ?? 0) > 0 ||
     [...network.nodes, ...network.segments].some(item => item.protected === true || item.origin === 'manual');
 }
+
+export const generateR01 = pilot => generateRegion(pilot, 'R01');
+export const generateR02 = pilot => generateRegion(pilot, 'R02');
