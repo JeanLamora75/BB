@@ -79,7 +79,7 @@ export function renderMap(geometry, markers, repository, navigation, previous = 
   geometry.setAttribute('viewBox', `0 0 ${width} ${height}`);
   const scene = sceneFor(geometry, markers, repository, view), m = camera.getMatrix();
   scene.layer.setAttribute('transform', `matrix(${m.a} ${m.b} ${m.c} ${m.d} ${m.e} ${m.f})`);
-  renderRoadLayer(scene.roads, view, m, roadsEnabled);
+  renderRoadLayer(scene.roads, view, m, roadsEnabled, camera.zoom);
   if (view.kind === 'world') {
     scene.labels.replaceChildren();
     const occupied = [];
