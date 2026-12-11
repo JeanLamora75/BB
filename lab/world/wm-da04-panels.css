@@ -1,0 +1,94 @@
+/* WM-DA04 — validated PAN01–PAN04, applied to the real World Lab.
+   Nine-slice proposals: original PNGs are never cropped or rewritten on disk. */
+:root {
+  --wm-paper: #dfc79c;
+  --wm-paper-ink: #291d12;
+  --wm-wood: #3e3025;
+}
+body { background: #211a15; }
+header { background: #30241b; border-color: #79644f; }
+.map-section { border-color: #79644f; }
+
+/* PAN01: adaptable main panel; retains the original scrollbar on desktop. */
+#panel.wm-panel {
+  background: var(--wm-paper);
+  background-clip: padding-box;
+  color: var(--wm-paper-ink);
+  border: solid var(--wm-wood);
+  border-width: 25px 14px 17px;
+  border-radius: 0;
+  border-image: url("../../assets/world/ornaments/PAN01-panneau-destination.png") 108 48 52 48 fill stretch;
+  padding: .5rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#panel-body { margin-top: .65rem; gap: .55rem; }
+#panel-kind { margin: 0 auto .35rem; max-width: 100%; }
+#panel-title { margin: 0; }
+
+/* PAN02: contextual notes, empty lists, team and challenge information. */
+.wm-context {
+  min-width: 0;
+  background: var(--wm-paper);
+  background-clip: padding-box;
+  color: var(--wm-paper-ink);
+  border: solid var(--wm-wood);
+  border-width: 17px 10px 12px;
+  border-image: url("../../assets/world/ornaments/PAN02-panneau-contextuel.png") 72 32 35 32 fill stretch;
+  padding: .3rem .45rem .45rem;
+  overflow-wrap: anywhere;
+}
+.wm-context h3 { font: 700 1rem Georgia, serif; margin: 0 0 .35rem; }
+.wm-context p + p { margin-top: .4rem; }
+
+/* PAN03: actual headings remain text (not raster typography). */
+.wm-title {
+  color: var(--wm-paper-ink);
+  background: var(--wm-paper);
+  background-clip: padding-box;
+  border: solid var(--wm-wood);
+  border-width: 11px 15px 12px;
+  border-image: url("../../assets/world/ornaments/PAN03-bandeau-titre.png") 35 44 39 44 fill stretch;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  line-height: 1.25;
+  padding: .2rem .4rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+header .wm-title { min-width: 200px; max-width: 100%; }
+header > div:first-child { min-width: 0; }
+header > div:first-child p { margin-top: .25rem; }
+
+/* PAN04: identification of current navigation level and zoom indicator. */
+.wm-plaque, #zoom.wm-plaque {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  color: var(--wm-paper-ink);
+  background: var(--wm-paper);
+  background-clip: padding-box;
+  border: solid var(--wm-wood);
+  border-width: 7px 10px 8px;
+  border-image: url("../../assets/world/ornaments/PAN04-plaquette-identification.png") 16 17 20 17 fill stretch;
+  padding: .1rem .5rem;
+  font-size: .85rem;
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+#zoom.wm-plaque { min-width: 76px; }
+#panel-title:focus-visible { outline: 3px solid #403226; outline-offset: 2px; }
+@media (max-width: 700px) {
+  /* Do not trap a long list beneath a title in a very short scroll area. */
+  #panel.wm-panel { max-height: none; overflow: visible; border-width: 20px 12px 15px; }
+  header .wm-title { min-width: 0; }
+}
+@media (forced-colors: active) {
+  #panel.wm-panel, .wm-context, .wm-title, .wm-plaque, #zoom.wm-plaque {
+    border-image: none; border: 1px solid CanvasText;
+    background: Canvas; color: CanvasText; padding: .5rem;
+  }
+  #panel-title:focus-visible { outline: 3px solid Highlight; }
+}

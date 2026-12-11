@@ -9,10 +9,55 @@ import { Artwork, validateBootstrap, presentationBounds } from './asset-loader.m
 
 const $ = id => document.getElementById(id);
 const map = $('map'), geometry = $('geometry'), markers = $('markers'), panel = $('panel-body'), title = $('panel-title');
-const status = message => { $('status').textContent = message; };
+const status = message => {
+  $('status').textContent = message;
+  // Only successful unqualified RUN notices can disappear visually in player World.
+  const routine = /^RUN R00 — (?:eco|standard|hd)(?: avec cadre)? · défi simulé$/.test(message);
+  $('status').dataset.routine = String(routine);
+  // Navigation messages must not hide a recovery control after an artwork failure.
+  if (message.startsWith('Fond RUN indisponible')) document.body.dataset.artRecovery = 'true';
+  else if (message.startsWith('RUN ')) document.body.dataset.artRecovery = 'false';
+};
 const reasons = { 'region-locked': 'Région verrouillée dans ce scénario.', 'destination-locked': 'Destination verrouillée dans ce scénario.', 'no-teams': 'Aucune équipe disponible.', 'invalid-opponent': 'Adversaire non disponible.' };
-function text(message) { const p = document.createElement('p'); p.textContent = message; panel.append(p); }
-function button(label, key) { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.dataset.focusKey = key; panel.append(b); }
+function context(label, messages) {
+  const box = document.createElement('section');
+  box.className = 'wm-context';
+  const heading = document.createElement('h3');
+  heading.textContent = label;
+  box.append(heading);
+  for (const message of messages) {
+    const p = document.createElement('p');
+    p.textContent = message;
+    box.append(p);
+  }
+  panel.append(box);
+}
+function button(label, key, primary = false) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = label;
+  b.dataset.focusKey = key;
+  b.className = 'wm-action ' + (primary ? 'wm-action-primary' : 'wm-action-secondary');
+  panel.append(b);
+}
+function worldRegionRow(name, id, accessible) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'wm-region-row';
+  b.dataset.focusKey = 'region:' + id;
+  b.dataset.access = accessible ? 'open' : 'locked';
+  const icon = document.createElement('span');
+  icon.className = 'wm-region-icon';
+  icon.setAttribute('aria-hidden', 'true');
+  const label = document.createElement('span');
+  label.className = 'wm-region-name';
+  label.textContent = name;
+  const state = document.createElement('span');
+  state.className = 'wm-region-state';
+  state.textContent = accessible ? 'Accessible' : 'Verrouillée';
+  b.append(icon, label, state);
+  panel.append(b);
+}
 function viewport() { return { width: Math.max(1, map.clientWidth), height: Math.max(1, map.clientHeight) }; }
 async function start() {
   // Generated from the pinned sources; missing or incompatible input must fail visibly.
@@ -80,31 +125,44 @@ async function start() {
   function draw() {
     const { view, mode } = navigation.getState();
     $('back').disabled = view.kind === 'world'; $('lab-controls').hidden = mode !== 'lab';
+    $('panel').dataset.view = view.kind;
+    document.body.dataset.view = view.kind;
+    document.body.dataset.mode = mode;
+    $('world-progress').hidden = view.kind !== 'world';
+    $('world-segments').hidden = view.kind !== 'world';
+    $('panel-kind').textContent = { world: 'Carte du monde', region: 'Région', destination: 'Destination', challenge: 'Défi simulé' }[view.kind];
     panel.replaceChildren(); drawMap();
     if (view.kind === 'world') {
-      title.textContent = 'Monde';
-      for (const r of navigation.getRegions()) {
+      title.textContent = 'Les régions';
+      const regions = navigation.getRegions();
+      const accessible = regions.filter(r => r.access === 'accessible').length;
+      $('world-progress').textContent = `${accessible} / ${regions.length} régions accessibles`;
+      $('world-segments').replaceChildren(...regions.map(r => {
+        const segment = document.createElement('span');
+        segment.dataset.access = r.access === 'accessible' ? 'open' : 'locked';
+        return segment;
+      }));
+      for (const r of regions) {
         const region = repository.getRegion(r.regionId);
-        button(`${region.name} — ${r.access === 'accessible' ? 'accessible' : 'verrouillée'}`, `region:${r.regionId}`);
+        worldRegionRow(region.name, r.regionId, r.access === 'accessible');
       }
     } else if (view.kind === 'region') {
       title.textContent = repository.getRegion(view.regionId).name;
       const list = navigation.getDestinationsForRegion();
       if (groupMembers) button('Toutes les destinations', 'group:all');
-      if (!list.length) text('Aucune destination pilote dans cette région.');
+      if (!list.length) context('Destinations', ['Aucune destination pilote dans cette région.']);
       for (const d of list) {
         if (groupMembers && !groupMembers.includes(d.destinationId)) continue;
         const destination = repository.getDestination(d.destinationId);
-        button(`${destination.americanName} — ${d.access === 'locked' ? 'verrouillée' : 'accessible'}`, `destination:${d.destinationId}`);
+        button(`${destination.americanName} — ${d.access === 'locked' ? 'verrouillée' : 'accessible'}`, `destination:${d.destinationId}`, d.access !== 'locked');
       }
     } else {
       const destination = repository.getDestination(view.destinationId), d = navigation.getDestination();
       title.textContent = destination.americanName;
-      if (view.kind === 'challenge') { text('Défi simulé accepté. Aucun match réel ni progression.'); text(d.teams.find(t => t.id === view.challenge.opponentId).name); }
+      if (view.kind === 'challenge') context('Défi accepté', ['Défi simulé accepté. Aucun match réel ni progression.', d.teams.find(t => t.id === view.challenge.opponentId).name]);
       else {
-        text('Équipes fictives disponibles');
-        if (!d.teams.length) text('Aucune équipe disponible.');
-        for (const team of d.teams) button(team.name, `team:${team.id}`);
+        context('Équipes', d.teams.length ? ['Équipes fictives disponibles'] : ['Équipes fictives disponibles', 'Aucune équipe disponible.']);
+        for (const team of d.teams) button(team.name, `team:${team.id}`, true);
       }
     }
   }
@@ -185,4 +243,11 @@ async function start() {
   }).observe(map);
   status(artwork?'Chargement des ressources RUN…':'Rendu géographique provisoire — équipes et défi simulés.'); draw();
 }
-start().catch(error => { status(`World Lab indisponible : ${error.message}. Générer le corpus avec pnpm run build:world.`); });
+start().catch(error => {
+  status(`World Lab indisponible : ${error.message}. Générer le corpus avec pnpm run build:world.`);
+  document.body.dataset.artRecovery = 'true';
+  const retry = $('retry-art');
+  retry.textContent = 'Relancer le Lab';
+  // A bootstrap failure may have happened before the artwork retry listener was bound.
+  retry.addEventListener('click', event => { event.stopImmediatePropagation(); location.reload(); }, {capture:true, once:true});
+});

@@ -1,0 +1,56 @@
+/* WM-DA05.5 — World V3.2: final visual polish. All original art remains immutable. */
+body[data-view="world"][data-mode="player"] {
+  /* The dark veil deliberately subordinates MAT06 to the map. */
+  background-color:#211a15;
+  background-image:linear-gradient(rgba(33,26,21,.94),rgba(33,26,21,.94)),
+    url("../../assets/world/textures/MAT06-tissu-eprouve.png");
+  background-repeat:no-repeat,repeat;
+  background-size:100% 100%,384px auto;
+  background-position:center,center top;
+}
+body[data-view="world"][data-mode="player"][data-hdr01="ready"] .wm-hdr01:not([hidden]) {
+  width:clamp(210px,25vw,294px);
+}
+body[data-view="world"][data-mode="player"][data-wm-art-separator="ready"] > header::after {
+  content:none; display:none;
+}
+body[data-view="world"][data-mode="player"] #panel.wm-panel {
+  /* A 50% uniform veil halves the variation in the underlying parchment RGB. */
+  background-image:linear-gradient(rgba(239,219,182,.50),rgba(239,219,182,.50)),
+    url("../../assets/world/textures/parchemin-eprouve.png");
+  background-size:100% 100%,384px 384px;
+  background-repeat:no-repeat,repeat;
+  background-position:center,center top;
+  display:flex; flex-direction:column;
+}
+body[data-view="world"][data-mode="player"] #panel-body {
+  flex:0 0 auto;
+}
+body[data-view="world"][data-mode="player"] .wm-progress-segments:not([hidden]) {
+  flex-shrink:0;
+}
+body[data-view="world"][data-mode="player"] .wm-progress-segments span {
+  min-width:0; height:8px; border-color:#806349; background:#b9a17b;
+}
+body[data-view="world"][data-mode="player"] .wm-progress-segments span[data-access="open"] {
+  background:#526548; border-color:#384930;
+}
+body[data-view="world"][data-mode="player"][data-wm-art-separator="ready"] #panel.wm-panel::after {
+  content:""; display:block; flex:0 0 16px;
+  margin:auto .5rem 0;
+  padding-top:.55rem; box-sizing:content-box;
+  background:url("../../assets/world/ornaments/SEP01-separateur-ornemental.png") center bottom/100% auto no-repeat;
+  pointer-events:none;
+}
+@media(max-width:420px) {
+  body[data-view="world"][data-mode="player"][data-hdr01="ready"] .wm-hdr01:not([hidden]) {
+    width:min(216px,60vw);
+  }
+}
+@media(forced-colors:active) {
+  body[data-view="world"][data-mode="player"] { background:Canvas; color:CanvasText; }
+  body[data-view="world"][data-mode="player"] #panel.wm-panel { background:Canvas; }
+  body[data-view="world"][data-mode="player"][data-wm-art-separator="ready"] #panel.wm-panel::after { display:none; }
+  body[data-view="world"][data-mode="player"] .wm-progress-segments span { background:Canvas; border-color:CanvasText; }
+  body[data-view="world"][data-mode="player"] .wm-progress-segments span[data-access="open"] { background:Highlight; border-color:Highlight; }
+}
