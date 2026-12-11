@@ -1,6 +1,7 @@
 import { getVisibleCandidates, projectCandidates, buildClusters } from '../../dist/world/density.js';
 import { layoutLabels, territoryAnchor, markerText } from './labels.mjs';
 import { ornamentUrl, worldLabel } from './wm-da05-assets.mjs';
+import { renderRoadLayer } from './road-layer.mjs';
 
 const ns = 'http://www.w3.org/2000/svg';
 export function surfacePath(surface) {
@@ -23,7 +24,7 @@ function sceneFor(geometry, markers, repository, view) {
   const mapId = view.kind === 'world' ? 'R00' : view.regionId;
   let scene = scenes.get(geometry);
   if (!scene || scene.repository !== repository || scene.mapId !== mapId || scene.markers !== markers) {
-    const layer = svg('g'), labels = svg('g', { 'data-label-layer': '', 'aria-hidden': 'true' });
+    const layer = svg('g'), roads = svg('g', { 'data-road-layer': '', 'aria-hidden': 'true', 'pointer-events': 'none' }), labels = svg('g', { 'data-label-layer': '', 'aria-hidden': 'true' });
     const regions = new Map();
     if (mapId === 'R00') {
       for (const region of repository.getRegions()) {
@@ -34,8 +35,8 @@ function sceneFor(geometry, markers, repository, view) {
     } else {
       for (const id of repository.getRegion(mapId).surfaceIds) appendSurface(layer, repository.getSurface(id), 'territory');
     }
-    geometry.replaceChildren(layer, labels); markers.replaceChildren();
-    scene = { mapId, repository, markers, layer, labels, regions, nodes: new Map() };
+    geometry.replaceChildren(layer, roads, labels); markers.replaceChildren();
+    scene = { mapId, repository, markers, layer, roads, labels, regions, nodes: new Map() };
     scenes.set(geometry, scene);
   }
   return scene;
@@ -72,12 +73,13 @@ function updateMarkers(scene, items, interactive, repository, viewport, art) {
     if (at !== button) scene.markers.insertBefore(button, at ?? null);
   });
 }
-export function renderMap(geometry, markers, repository, navigation, previous = [], art = null) {
+export function renderMap(geometry, markers, repository, navigation, previous = [], art = null, roadsEnabled = true) {
   const { camera, view } = navigation.getState();
   const { width, height } = camera.viewport;
   geometry.setAttribute('viewBox', `0 0 ${width} ${height}`);
   const scene = sceneFor(geometry, markers, repository, view), m = camera.getMatrix();
   scene.layer.setAttribute('transform', `matrix(${m.a} ${m.b} ${m.c} ${m.d} ${m.e} ${m.f})`);
+  renderRoadLayer(scene.roads, view, m, roadsEnabled);
   if (view.kind === 'world') {
     scene.labels.replaceChildren();
     const occupied = [];
