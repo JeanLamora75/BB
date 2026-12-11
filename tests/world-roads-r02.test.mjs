@@ -124,5 +124,5 @@ test('R01-R02 : filtrage monde/région/zoom, sans doublon',()=>{
  }
  const world=roadSegmentsForView({kind:'world'});assert.ok(world.length>=17);
  assert.equal(new Set(world.map(s=>s.id)).size,world.length);
- assert.equal(roadSegmentsForView({kind:'region',regionId:'R06'}).length,0);
+ assert.equal(roadSegmentsForView({kind:'region',regionId:'R07'}).length,0);
 });
