@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { pilot } from '../lab/world/assets/geometry/pilot.mjs';
 import { roadsR01 } from '../lab/world/assets/roads/R01.mjs';
-import { generateR01 } from '../lab/world/roads/generate-r01.mjs';
+import { generateR01, hasProtectedCorrections } from '../lab/world/roads/generate-r01.mjs';
 import { roadSegmentsForView, renderRoadLayer } from '../lab/world/road-layer.mjs';
 
 const nodes = new Map(roadsR01.nodes.map(n => [n.id,n]));
@@ -74,6 +74,9 @@ test('R01 : catégories, unicité, bidirectionnalité et connexité du graphe', 
     assert.ok(nodes.has(s.from)&&nodes.has(s.to)&&s.from!==s.to);
     assert.equal(s.bidirectional,true);
     assert.ok(typeof s.protected==='boolean');
+    assert.equal(s.origin,'auto');assert.equal(s.version,1);assert.deepEqual(s.regionIds,['R01']);
+    const a=nodes.get(s.from),b=nodes.get(s.to);
+    assert.ok(Math.abs(s.lengthBB-Math.hypot(a.x-b.x,a.y-b.y))<eps);
     assert.ok(!ids.has(s.id));ids.add(s.id);
     const pair=[s.from,s.to].sort().join('/');
     const key=(s.category.startsWith('LM-')?'M:':'T:')+pair;
@@ -81,7 +84,9 @@ test('R01 : catégories, unicité, bidirectionnalité et connexité du graphe', 
     categories.add(s.category);adjacency.get(s.from).add(s.to);adjacency.get(s.to).add(s.from);
     if(s.category.startsWith('LM-')){assert.equal(nodes.get(s.from).kind,'port');assert.equal(nodes.get(s.to).kind,'port');}
   }
-  assert.deepEqual([...categories].sort(),['CH','LM-L','LM-M','RP','RS']);
+  assert.deepEqual([...categories].sort(),['CH','LM-L','RP','RS']);
+  assert.equal(roadsR01.segments.filter(s=>s.category==='LM-L').length,6);
+  assert.equal(roadsR01.segments.filter(s=>s.category==='LM-M').length,0);
   const reached=new Set(), pending=[destinations[0].id];
   while(pending.length){const id=pending.pop();if(reached.has(id))continue;reached.add(id);pending.push(...adjacency.get(id));}
   assert.equal(reached.size,nodes.size);
@@ -108,10 +113,13 @@ test('R01 : recalcul déterministe exact depuis le corpus', () => {
   assert.deepEqual(generateR01(pilot),roadsR01);
 });
 test('R01 : filtrage des trois vues, masquage et exclusion des autres régions', () => {
-  const cats=(view,enabled=true)=>[...new Set(roadSegmentsForView(view,enabled).map(s=>s.category))].sort();
-  assert.deepEqual(cats({kind:'world'}),['LM-M','RP']);
-  assert.deepEqual(cats({kind:'region',regionId:'R01'}),['LM-L','LM-M','RP','RS']);
-  for(const kind of ['destination','challenge']) assert.deepEqual(cats({kind,regionId:'R01'}),['CH','LM-L','LM-M','RP','RS']);
+  const cats=(view,enabled=true,zoom=1,previous=null)=>[...new Set(roadSegmentsForView(view,enabled,zoom,previous).map(s=>s.category))].sort();
+  assert.deepEqual(cats({kind:'world'}),['RP']);
+  assert.deepEqual(cats({kind:'region',regionId:'R01'}),['LM-L','RP','RS']);
+  assert.deepEqual(cats({kind:'region',regionId:'R01'},true,2.2),['CH','LM-L','RP','RS']);
+  assert.deepEqual(cats({kind:'region',regionId:'R01'},true,2,'local'),['CH','LM-L','RP','RS']);
+  assert.deepEqual(cats({kind:'region',regionId:'R01'},true,1.7,'local'),['LM-L','RP','RS']);
+  for(const kind of ['destination','challenge']) assert.deepEqual(cats({kind,regionId:'R01'}),['CH','LM-L','RP','RS']);
   for(const kind of ['region','destination','challenge']) assert.deepEqual(cats({kind,regionId:'R02'}),[]);
   assert.deepEqual(cats({kind:'world'},false),[]);
 });
@@ -128,6 +136,8 @@ test('R01 : SVG sans interception, proportions et mise à jour de la caméra', (
     const width=c=>Number(group.children.find(n=>n.attrs['data-road-category']===c).attrs['stroke-width']);
     assert.ok(Math.abs(width('RS')/width('RP')-0.60)<eps);
     assert.ok(Math.abs(width('CH')/width('RP')-0.35)<eps);
+    assert.ok(group.children.find(n=>n.attrs['data-road-category']==='CH').attrs['stroke-dasharray']);
+    assert.equal(group.children[0].attrs['data-road-category'],'LM-L');
     const existing=group.children;
     renderRoadLayer(group,view,{...m,e:15,f:20});
     assert.equal(group.children,existing);
@@ -135,4 +145,22 @@ test('R01 : SVG sans interception, proportions et mise à jour de la caméra', (
     renderRoadLayer(group,view,m,false);assert.equal(group.children.length,0);
     renderRoadLayer(group,view,m,true);assert.equal(group.children.length,roadsR01.segments.length);
   } finally { if(old===undefined)delete globalThis.document;else globalThis.document=old; }
+});
+
+test('R01 : exclusions, ajouts et corrections manuels protégés contre l écrasement', () => {
+  assert.equal(hasProtectedCorrections(roadsR01),false);
+  assert.equal(hasProtectedCorrections({...roadsR01,segments:[{...roadsR01.segments[0],protected:true}]}),true);
+  assert.equal(hasProtectedCorrections({...roadsR01,nodes:[{...roadsR01.nodes[0],origin:'manual'}]}),true);
+  assert.equal(hasProtectedCorrections({...roadsR01,protectedExclusions:[roadsR01.segments[0].id]}),true);
+});
+test('R01 : audit du lissage, de la sinuosité et des passages non activés', () => {
+  const {ratios,smoothing,interregionalCandidates}=roadsR01.report;
+  assert.ok(ratios.RP.max<=1.15 && ratios.RS.max<=1.25 && ratios.CH.max<=1.40);
+  assert.ok(smoothing.accepted>0 && smoothing.accepted<=smoothing.attempted);
+  for(const p of interregionalCandidates){
+    assert.equal(p.active,false);assert.ok(territories.has(p.fromTerritoryId));assert.ok(!territories.has(p.toTerritoryId));
+    assert.ok(p.toRegionId!=='R01'&&p.sharedBoundaryLengthBB>0);
+    assert.ok(polygons.some(s=>s.territoryId===p.fromTerritoryId&&contains(p,s)));
+    assert.ok(polygons.some(s=>s.territoryId===p.toTerritoryId&&contains(p,s)));
+  }
 });
