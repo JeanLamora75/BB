@@ -1,0 +1,17 @@
+# WL08 — Extension R11 Alaska
+Statut : candidat de spike ; qualification algorithmique ciblée, validation navigateur non réalisée.
+Source géométrique : a8efb747d7aa7751bfdcca2298045280b4a53a1a. Point de reprise R10 : 7b5025e5afc9ac4c3d7cdad5ef22693ba1b0d5f7.
+## Réseau interne
+10 destinations (1 M, 3 V, 6 P), toutes AK. 22 nœuds, 22 segments (RP 0, RS 8, CH 11, LM-L 3), 6 ports, aucun carrefour technique. 8 liaisons terrestres sélectionnées et 6 accès portuaires. Traversées locales candidates Juneau–Sitka (23,7697 BB), Anchorage–Kodiak (20,2237 BB), Bethel–Unalaska (89,8721 BB). Sinuosités maximales RS 1,0069, CH 1,0210 ; RP non applicable. Huit coins conservés. Tous les degrés R11 conformes.
+## Désenclavement
+Aucune frontière terrestre interrégionale dans le rapport R11. Choix expérimental : rattachement à la façade Pacifique R01 plutôt qu'une recherche exhaustive des ancrages de toutes les régions. Réutilisation du calcul maritime R04 (ports candidats aux sommets des surfaces, accès direct <=85 BB, vérification des degrés et intersections terrestres, contrôle maritime sur toutes les surfaces). Réseaux R01, R02 et R01-R02 utilisés pour préserver les accès existants. Candidat Los Angeles–Utqiagvik : ports (189,591) et (225,730), accès RS 26,2078 BB, LM-M 143,5862 BB, accès CH 1,5207 BB, total 171,3148 BB. Positionnement fictif BB, non une proposition de navigation réelle. À confirmer sur texture. Les deux référentiels R11 et R11-maritime sont séparés ; pas de création de dix fichiers de paires terrestres vides (absence de frontières). Los Angeles passe de 1 à 2, Utqiagvik de 1 à 2 ; aucune nouvelle déviation. R12 non générée.
+## Bilan
+335 destinations, 540 nœuds, 691 segments (RP 69, RS 476, CH 116, LM-L 28, LM-M 2), graphe candidat connexe ; 321/335 degrés conformes dont 10/10 R11. Quatorze écarts antérieurs demeurent, celui de Los Angeles est résolu. Préservation des 56 référentiels R01–R10.
+## Qualification
+7/7 nouveaux tests R11 et 2/2 tests d'affichage R01 réussis en V8 avec assertions équivalentes et DOM simulé pour le test SVG. Reproductibilité exacte JSON des deux nouveaux référentiels. Audit des 25 nouveaux segments, intersections terrestres, connexité régionale et rattachement, degrés et visibilité. Graphe cumulé vérifié avec les 11 réseaux internes réels, R01-R02 et R11-maritime réels, projections utiles des autres raccordements antérieurs (identifiants, coordonnées, extrémités, catégories) issues des lectures précédentes. Les contrôles R01 de rendu ont utilisé les réseaux pertinents et des tableaux vides pour les autres régions. Les autres 71 tests antérieurs n'ont pas été rejoués dans cette étape. Pas de certification des 80 tests cumulés ni de lancement node:test. CLI R11 explicite, contrôle des ancrages antérieurs, protection des corrections, non exécuté sur système de fichiers ; écritures multi-fichiers non transactionnelles.
+Réserves : la traversée majeure et les traversées locales doivent être confirmées sur texture ; le vide entre surfaces vectorielles n'est pas une preuve de présence d'eau. Le rendu régional de la LM-M complète peut être rogné par le cadrage. Validation navigateur, texture, relief, fluidité, démarrage du World Lab et suite globale en attente. Aucun changement géométrie/destinations/textures, main ou Jira.
+```powershell
+$tests = Get-ChildItem tests/world-roads-r*.test.mjs | ForEach-Object FullName
+node --test $tests
+node lab/world/roads/cli-r11.mjs --check
+```
