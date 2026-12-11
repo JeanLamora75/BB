@@ -1,0 +1,90 @@
+/* WM-DA04 — real World Lab controls. Existing map and navigation remain unchanged. */
+.wm-action {
+  --wm-face: #d7bc91;
+  --wm-ink: #2a1d12;
+  min-height: 48px;
+  min-width: 116px;
+  max-width: 100%;
+  padding: .65rem 1rem;
+  border: 0;
+  border-radius: .6rem;
+  background-color: var(--wm-face);
+  background-image: var(--wm-art);
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  color: var(--wm-ink);
+  font-weight: 650;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.wm-action-primary {
+  --wm-art: url("../../assets/world/ornaments/BTN01-bouton-action-principal.png");
+  --wm-hover: url("../../assets/world/ornaments/BTN01-bouton-action-principal-survole.png");
+  --wm-pressed: url("../../assets/world/ornaments/BTN01-bouton-action-principal-presse.png");
+  --wm-selected: url("../../assets/world/ornaments/BTN01-bouton-action-principal-selectionne.png");
+  --wm-disabled: url("../../assets/world/ornaments/BTN01-bouton-action-principal-desactive.png");
+  --wm-focus: url("../../assets/world/ornaments/BTN01-bouton-action-principal-focus-overlay.png");
+}
+.wm-action-secondary {
+  --wm-face: #403226;
+  --wm-ink: #f2e4c9;
+  --wm-art: url("../../assets/world/ornaments/BTN02-bouton-action-secondaire.png");
+  --wm-hover: url("../../assets/world/ornaments/BTN02-bouton-action-secondaire-survole.png");
+  --wm-pressed: url("../../assets/world/ornaments/BTN02-bouton-action-secondaire-presse.png");
+  --wm-selected: url("../../assets/world/ornaments/BTN02-bouton-action-secondaire-selectionne.png");
+  --wm-disabled: url("../../assets/world/ornaments/BTN02-bouton-action-secondaire-desactive.png");
+  --wm-focus: url("../../assets/world/ornaments/BTN02-bouton-action-secondaire-focus-overlay.png");
+}
+@media (hover: hover) {
+  .wm-action:hover:not(:disabled) { --wm-art: var(--wm-hover); }
+}
+.wm-action[aria-pressed="true"]:not(:disabled) { --wm-art: var(--wm-selected); }
+.wm-action:active:not(:disabled) { --wm-art: var(--wm-pressed); }
+.wm-action:disabled {
+  --wm-art: var(--wm-disabled);
+  --wm-face: #77716a;
+  --wm-ink: #251f19;
+  opacity: 1;
+  cursor: default;
+}
+.wm-action-secondary:disabled { --wm-face: #494643; --wm-ink: #c9c2b5; }
+.wm-action:focus-visible {
+  background-image: var(--wm-focus), var(--wm-art);
+  outline: 3px solid #ffd782;
+  outline-offset: 2px;
+}
+#panel-body .wm-action {
+  width: 100%;
+  min-width: 0;
+  min-height: 56px;
+  padding: .85rem 1.25rem;
+  text-align: center;
+}
+#panel[data-view="challenge"] #panel-body { padding-bottom: .5rem; }
+#controls .wm-action { flex: 0 1 auto; }
+#controls .wm-compact {
+  /* Do not deform a 320×92 horizontal asset into a square. */
+  background: #403226;
+  border-color: #9a8061;
+  color: #f2e4c9;
+  min-width: 44px;
+  min-height: 44px;
+  font-weight: 700;
+}
+#controls .wm-compact:active { background: #282018; }
+@media (hover: hover) {
+  #controls .wm-compact:hover { background: #594637; }
+}
+@media (max-width: 700px) {
+  #retry-art, #reset { min-width: 0; min-height: 44px; padding: .6rem .8rem; }
+  #panel-body .wm-action { min-height: 52px; }
+}
+@media (forced-colors: active) {
+  .wm-action, .wm-action:focus-visible, #controls .wm-compact {
+    background: ButtonFace; color: ButtonText; border: 1px solid ButtonText;
+  }
+  .wm-action:disabled { color: GrayText; }
+  .wm-action:focus-visible { outline: 3px solid Highlight; }
+}

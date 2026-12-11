@@ -1,5 +1,6 @@
 import { getVisibleCandidates, projectCandidates, buildClusters } from '../../dist/world/density.js';
 import { layoutLabels, territoryAnchor, markerText } from './labels.mjs';
+import { ornamentUrl, worldLabel } from './wm-da05-assets.mjs';
 
 const ns = 'http://www.w3.org/2000/svg';
 export function surfacePath(surface) {
@@ -79,12 +80,26 @@ export function renderMap(geometry, markers, repository, navigation, previous = 
   scene.layer.setAttribute('transform', `matrix(${m.a} ${m.b} ${m.c} ${m.d} ${m.e} ${m.f})`);
   if (view.kind === 'world') {
     scene.labels.replaceChildren();
+    const occupied = [];
     for (const state of navigation.getRegions()) {
       const region = repository.getRegion(state.regionId), g = scene.regions.get(region.regionId);
       g.setAttribute('class', `region region-${state.access === 'accessible' ? 'open' : 'locked'}`);
       const b = region.geometryBounds, p = camera.worldToScreen({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
       const t = svg('text', { x: p.x, y: p.y, 'text-anchor': 'middle' });
-      t.textContent = `${region.regionId} ${state.access === 'accessible' ? '✓' : '🔒'}`; scene.labels.append(t);
+      t.textContent = `${region.regionId} ${state.access === 'accessible' ? '✓' : '🔒'}`;
+      t.setAttribute('class', 'wm-world-label-fallback');
+      scene.labels.append(t);
+      const entry = worldLabel(region, p, camera.viewport, occupied);
+      const badge = svg('g', { class: 'wm-world-label-art', 'pointer-events': 'none' });
+      const open = state.access === 'accessible';
+      const image = svg('image', { x:p.x-12, y:p.y-20, width:24, height:24,
+        href:ornamentUrl(open ? 'ICO02-accessible.png' : 'ICO02-verrouille.png'), 'pointer-events':'none' });
+      badge.append(image);
+      if (entry) {
+        const name = svg('text', { x:p.x, y:p.y+15, 'text-anchor':'middle', class:'wm-world-region-name' });
+        name.textContent = entry.text; badge.append(name);
+      }
+      scene.labels.append(badge);
     }
     return [];
   }

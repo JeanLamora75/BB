@@ -5,38 +5,55 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BB World Lab — Spike</title>
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./wm-da04-runtime.css">
+  <link rel="stylesheet" href="./wm-da04-panels.css">
+  <link rel="stylesheet" href="./wm-da04-theme.css">
+  <link rel="stylesheet" href="./wm-da05-world.css">
+  <link rel="stylesheet" href="./wm-da05-assembly.css">
+  <link rel="stylesheet" href="./wm-da05-finish.css">
+  <link rel="stylesheet" href="./wm-da05-polish.css">
 </head>
-<body>
+<body class="wm-medieval" data-view="world" data-mode="player">
   <header>
-    <div><h1>BB World Lab</h1><p>Spike · Cartographie RUN candidate</p></div>
+    <div class="wm-brand"><img id="wm-hdr01" class="wm-hdr01" alt="" width="720" height="240" hidden><span class="wm-brand-mark" aria-hidden="true">RB</span><div class="wm-brand-copy"><h1 class="wm-title"><span class="wm-lab-title">BB World Lab</span><span class="wm-atlas-title">Atlas du Monde</span></h1><p><span class="wm-lab-title">Spike · Cartographie RUN candidate</span><span class="wm-atlas-title">Campagne simulée</span></p></div></div>
     <label>Mode <select id="mode"><option value="player">Joueur</option><option value="lab">Laboratoire</option></select></label>
-    <label>Profil <select id="profile"><option value="auto">Auto</option><option value="eco">Économique</option><option value="standard">Standard</option><option value="hd">HD</option></select></label>
-    <label><input id="frame" type="checkbox"> Cadre décoratif</label>
-    <button id="retry-art" type="button">Recharger le fond</button>
+    <label class="wm-technical">Profil <select id="profile"><option value="auto">Auto</option><option value="eco">Économique</option><option value="standard">Standard</option><option value="hd">HD</option></select></label>
+    <label class="wm-technical"><input id="frame" type="checkbox"> Cadre décoratif</label>
+    <button class="wm-action wm-action-secondary wm-technical" id="retry-art" type="button">Recharger le fond</button>
     <div id="lab-controls" hidden>
       <label>Scénario <select id="scenario"><option value="S01">Début</option><option value="S03">Intermédiaire</option><option value="S05">Intégral</option><option value="S07">Destination verrouillée</option><option value="S09">Sans équipe</option></select></label>
-      <button id="reset" type="button">Réinitialiser</button>
+      <button class="wm-action wm-action-secondary" id="reset" type="button">Réinitialiser</button>
     </div>
   </header>
   <p id="status" role="status" aria-live="polite">Chargement du corpus pilote…</p>
   <main>
     <section class="map-section" aria-label="Carte">
+      <div class="wm-map-tools">
       <nav aria-label="Contrôles cartographiques" id="controls">
-        <button id="back" type="button" disabled>Retour</button>
-        <button data-camera="out" type="button" aria-label="Réduire le zoom">−</button>
-        <button data-camera="in" type="button" aria-label="Agrandir le zoom">+</button>
-        <button data-camera="fit" type="button">Recentrer</button>
-        <button data-camera="left" type="button" aria-label="Déplacer la carte vers la gauche">←</button>
-        <button data-camera="right" type="button" aria-label="Déplacer la carte vers la droite">→</button>
-        <button data-camera="up" type="button" aria-label="Déplacer la carte vers le haut">↑</button>
-        <button data-camera="down" type="button" aria-label="Déplacer la carte vers le bas">↓</button>
-        <output id="zoom" aria-label="Zoom"></output>
+        <button class="wm-action wm-action-secondary" id="back" type="button" disabled>Retour</button>
+        <button class="wm-compact" data-camera="out" type="button" aria-label="Réduire le zoom">−</button>
+        <button class="wm-compact" data-camera="in" type="button" aria-label="Agrandir le zoom">+</button>
+        <button class="wm-action wm-action-secondary" data-camera="fit" type="button" aria-label="Recentrer la carte">Recentrer</button>
+        <button class="wm-compact" data-camera="left" type="button" aria-label="Déplacer la carte vers la gauche">←</button>
+        <button class="wm-compact" data-camera="right" type="button" aria-label="Déplacer la carte vers la droite">→</button>
+        <button class="wm-compact" data-camera="up" type="button" aria-label="Déplacer la carte vers le haut">↑</button>
+        <button class="wm-compact" data-camera="down" type="button" aria-label="Déplacer la carte vers le bas">↓</button>
+        <output id="zoom" class="wm-plaque" aria-label="Zoom"></output>
       </nav>
       <details class="map-help"><summary>Aide à la navigation</summary><p id="map-help">Sélectionnez une région ou une destination sur la carte ou dans la liste. Au clavier, utilisez Tab puis Entrée ou Espace ; les boutons permettent de déplacer et zoomer la carte.</p></details>
-      <div id="map" role="group" aria-label="Carte interactive" aria-describedby="map-help"><div id="artwork" aria-hidden="true"></div><svg id="geometry" aria-hidden="true"></svg><div id="markers"></div></div>
+      </div>
+      <div class="wm-map-frame"><div id="map" role="group" aria-label="Carte interactive" aria-describedby="map-help"><div id="artwork" aria-hidden="true"></div><svg id="geometry" aria-hidden="true"></svg><div id="markers"></div></div></div>
     </section>
-    <aside id="panel" aria-labelledby="panel-title"><h2 id="panel-title" tabindex="-1">Monde</h2><div id="panel-body"></div></aside>
+    <aside id="panel" class="wm-panel" aria-labelledby="panel-title">
+      <p id="panel-kind" class="wm-plaque">Carte du monde</p>
+      <h2 id="panel-title" class="wm-title" tabindex="-1">Monde</h2>
+      <p id="world-progress" hidden></p>
+      <div id="world-segments" class="wm-progress-segments" aria-hidden="true" hidden></div>
+      <div id="panel-body"></div>
+    </aside>
   </main>
+  <script type="module" src="./wm-da05-header.mjs"></script>
+  <script type="module" src="./wm-da05-assets.mjs"></script>
   <script type="module" src="./app.mjs"></script>
 </body>
 </html>

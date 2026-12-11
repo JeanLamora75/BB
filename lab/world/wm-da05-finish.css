@@ -1,0 +1,167 @@
+/* WM-DA05.4 — finishing World V3.1, player mode only.
+   Source assets unchanged. The RUN camera still owns the raster and geometry. */
+.wm-map-tools { display:contents; }
+
+body[data-view="world"][data-mode="player"] {
+  --wm-frame-space:27px;
+  --wm-frame-paint:54px;
+  --wm-tool-budget:64px;
+}
+body[data-view="world"][data-mode="player"] > header {
+  padding:.4rem max(.75rem,calc((100% - 1240px)/2));
+  gap:.35rem 1rem;
+}
+body[data-view="world"][data-mode="player"][data-hdr01="ready"] .wm-hdr01:not([hidden]) {
+  width:clamp(210px,25vw,264px);
+}
+body[data-view="world"][data-mode="player"][data-wm-art-separator="ready"] > header::after {
+  content:""; order:1; flex:1 1 100px; max-width:280px; min-width:0; height:18px;
+  background:url("../../assets/world/ornaments/SEP01-separateur-ornemental.png") center/contain no-repeat;
+  pointer-events:none;
+}
+body[data-view="world"][data-mode="player"] > header > label,
+body[data-view="world"][data-mode="player"] > header > #retry-art { order:2; }
+
+body[data-view="world"][data-mode="player"] .map-section {
+  display:flex; flex-direction:column;
+}
+body[data-view="world"][data-mode="player"] .wm-map-frame { order:0; flex:none; }
+body[data-view="world"][data-mode="player"] .wm-map-tools {
+  order:1; display:flex; flex-wrap:wrap; align-items:center; justify-content:center;
+  gap:.2rem .35rem; padding:.25rem .4rem;
+  background:linear-gradient(180deg,#493425,#30241b);
+  border:1px solid #806349; border-top:0;
+}
+body[data-view="world"][data-mode="player"] #controls {
+  gap:.2rem; padding:0; min-width:0; justify-content:center;
+}
+body[data-view="world"][data-mode="player"][data-wm-art-buttons="ready"] #controls [data-camera] {
+  width:44px;height:44px;min-width:44px;min-height:44px;flex:0 0 44px;
+}
+body[data-view="world"][data-mode="player"] .map-help { padding:0; }
+body[data-view="world"][data-mode="player"] .map-help[open] { flex:1 1 100%; padding:.25rem .4rem .4rem; }
+body[data-view="world"][data-mode="player"] .map-help summary { min-height:44px; padding:0; align-content:center; }
+body[data-view="world"][data-mode="player"][data-wm-art-buttons="ready"] .map-help summary .wm-control-icon {
+  box-sizing:border-box; width:44px; height:44px; padding:10px;
+}
+body[data-view="world"][data-mode="player"][data-wm-art-buttons="ready"] .map-help summary .wm-control-label {
+  position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;
+}
+body[data-view="world"][data-mode="player"] .map-help summary:focus-visible { outline:2px solid #ffd782; outline-offset:2px; }
+body[data-view="world"][data-mode="player"] .map-help p { color:#f2e4c9; margin:.25rem 0 0; }
+
+/* FRM01: 216px source corners contain the ornaments; paint them at 54px, independently
+   of the 27px layout border. Source alpha inspection: the furthest opaque diagonal
+   in any corner is 105px, i.e. 26.25px at this scale. The map stays above the border. */
+body[data-view="world"][data-mode="player"][data-wm-art-frame="ready"] .wm-map-frame {
+  border:var(--wm-frame-space) solid #3e3025;
+  border-image:url("../../assets/world/ornaments/FRM01-cadre-carte.png") 216 / var(--wm-frame-paint) stretch;
+  background:#3e3025; background-clip:border-box;
+}
+body[data-view="world"][data-mode="player"] #map {
+  position:relative; aspect-ratio:4/3; height:auto; min-height:0;
+}
+
+/* Preserve the grain: only the PAN01 frame is sliced; its centre is NOT stretched. */
+body[data-view="world"][data-mode="player"] #panel.wm-panel {
+  background-color:#dfc79c;
+  background-image:url("../../assets/world/textures/parchemin-eprouve.png");
+  background-size:384px 384px; background-repeat:repeat; background-position:center top;
+  background-clip:padding-box;
+  border-image:url("../../assets/world/ornaments/PAN01-panneau-destination.png") 108 48 52 48 stretch;
+  color-scheme:light;
+}
+body[data-view="world"][data-mode="player"] #panel-title { padding:.1rem 0 .2rem; }
+body[data-view="world"][data-mode="player"] #panel-body { gap:.15rem; margin-top:.3rem; }
+body[data-view="world"][data-mode="player"] #world-progress { padding-top:.1rem; }
+body[data-view="world"][data-mode="player"] .wm-progress-segments:not([hidden]) { margin:.3rem .1rem .4rem; }
+body[data-view="world"][data-mode="player"] .wm-region-state {
+  font:500 .73rem/1.2 var(--wm-body-font,system-ui);
+  color:#483626;
+}
+body[data-view="world"][data-mode="player"][data-wm-art-register="ready"] #panel-body .wm-region-row[data-access="open"] {
+  min-height:58px;
+  grid-template-columns:16% minmax(0,58%) minmax(0,23%);
+  gap:1%; padding:0 1.5%;
+}
+body[data-view="world"][data-mode="player"][data-wm-art-register="ready"] #panel-body .wm-region-row[data-access="open"] .wm-region-name {
+  font-size:.94rem;
+}
+body[data-view="world"][data-mode="player"][data-wm-art-register="ready"] #panel-body .wm-region-row[data-access="open"] .wm-region-state {
+  font-size:.64rem; line-height:1.15; overflow-wrap:normal;
+}
+body[data-view="world"][data-mode="player"] #geometry .wm-world-region-name {
+  font:700 12px Georgia,serif; fill:#fff0ce;stroke:#291d12;
+  stroke-width:1.8px;stroke-linejoin:round;paint-order:stroke;
+}
+
+/* Desktop: the main container has the *actual* remaining height after header/status.
+   Size the map from its content height, not a guessed viewport subtraction.
+   No overflow:hidden on body; short windows, long messages and zoom remain scrollable. */
+@media(min-width:1100px) and (min-height:650px) {
+  body[data-view="world"][data-mode="player"] {
+    height:100dvh; min-height:0;
+    display:grid; grid-template-rows:auto auto minmax(0,1fr);
+  }
+  body[data-view="world"][data-mode="player"] > header { grid-row:1; }
+  body[data-view="world"][data-mode="player"] > #status { grid-row:2; }
+  body[data-view="world"][data-mode="player"] main,
+  body[data-view="world"][data-mode="player"][data-hdr01="ready"] main {
+    grid-row:3; container-type:size;
+    display:flex; justify-content:center; align-items:stretch;
+    width:100%; max-width:none; min-height:0;
+    margin:0; padding:.6rem .8rem .85rem;
+    gap:.8rem;
+  }
+  body[data-view="world"][data-mode="player"]:not([data-wm-art-buttons="ready"]) main { --wm-tool-budget:112px; }
+  body[data-view="world"][data-mode="player"] main:has(.map-help[open]) { --wm-tool-budget:170px; }
+  body[data-view="world"][data-mode="player"] .map-section {
+    flex:0 1 auto; min-width:0; height:fit-content;
+    width:min(calc(100% - var(--wm-world-side) - .8rem),
+      max(280px,calc((100cqh - var(--wm-tool-budget) - 2 * var(--wm-frame-space)) * 4 / 3 + 2 * var(--wm-frame-space))));
+  }
+  body[data-view="world"][data-mode="player"] #panel.wm-panel {
+    flex:0 0 var(--wm-world-side); width:var(--wm-world-side); height:100%; max-height:100%;
+    overflow:auto; min-height:0; scrollbar-gutter:stable;
+  }
+}
+@media(max-width:1099px), (max-height:649px) {
+  body[data-view="world"][data-mode="player"] main,
+  body[data-view="world"][data-mode="player"][data-hdr01="ready"] main {
+    max-width:min(100%,76rem); margin:.5rem auto .7rem;
+  }
+  body[data-view="world"][data-mode="player"] #panel.wm-panel { max-height:none; overflow:visible; }
+}
+@media(max-width:850px) {
+  body[data-view="world"][data-mode="player"] { --wm-frame-space:18px; --wm-frame-paint:36px; }
+  body[data-view="world"][data-mode="player"] main,
+  body[data-view="world"][data-mode="player"][data-hdr01="ready"] main { max-width:min(100%,48rem); }
+  body[data-view="world"][data-mode="player"][data-wm-art-separator="ready"] > header::after { display:none; }
+}
+@media(max-width:420px) {
+  body[data-view="world"][data-mode="player"] { --wm-frame-space:14px; --wm-frame-paint:28px; }
+  body[data-view="world"][data-mode="player"][data-hdr01="ready"] .wm-hdr01:not([hidden]) { width:min(216px,60vw); }
+}
+@media(forced-colors:active) {
+  body[data-view="world"][data-mode="player"][data-wm-art-separator="ready"] > header::after { display:none; }
+  body[data-view="world"][data-mode="player"] .wm-map-tools {
+    background:Canvas; color:CanvasText; border:1px solid CanvasText;
+  }
+  body[data-view="world"][data-mode="player"] .map-help p { color:CanvasText; }
+  body[data-view="world"][data-mode="player"][data-wm-art-frame="ready"] .wm-map-frame {
+    border:2px solid CanvasText; border-image:none; background:Canvas;
+  }
+  body[data-view="world"][data-mode="player"] #panel.wm-panel {
+    border:1px solid CanvasText; border-image:none; background:Canvas; color:CanvasText; color-scheme:normal;
+  }
+  body[data-view="world"][data-mode="player"] .wm-region-state { color:ButtonText; }
+  body[data-view="world"][data-mode="player"][data-wm-art-register="ready"] #panel-body .wm-region-row[data-access="open"] {
+    grid-template-columns:minmax(0,1fr) auto; background:ButtonFace; color:ButtonText;
+  }
+  body[data-view="world"][data-mode="player"][data-wm-art-buttons="ready"] .map-help summary .wm-control-label {
+    position:static; width:auto; height:auto; clip-path:none; white-space:normal;
+  }
+  body[data-view="world"][data-mode="player"][data-wm-art-buttons="ready"] #controls [data-camera="fit"] {
+    width:auto; min-width:44px; flex-basis:auto; padding:0 .45rem;
+  }
+}
