@@ -120,7 +120,7 @@ test('R01 : filtrage des trois vues, masquage et exclusion des régions non gén
   assert.deepEqual(cats({kind:'region',regionId:'R01'},true,2,'local'),['CH','LM-L','RP','RS']);
   assert.deepEqual(cats({kind:'region',regionId:'R01'},true,1.7,'local'),['LM-L','RP','RS']);
   for(const kind of ['destination','challenge']) assert.deepEqual(cats({kind,regionId:'R01'}),['CH','LM-L','RP','RS']);
-  for(const kind of ['region','destination','challenge']) assert.deepEqual(cats({kind,regionId:'R05'}),[]);
+  for(const kind of ['region','destination','challenge']) assert.deepEqual(cats({kind,regionId:'R06'}),[]);
   assert.deepEqual(cats({kind:'world'},false),[]);
 });
 test('R01 : SVG sans interception, proportions et mise à jour de la caméra', () => {
