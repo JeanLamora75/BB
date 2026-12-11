@@ -5,11 +5,17 @@ import { roadsR03 } from './assets/roads/R03.mjs';
 import { roadsR01R03 } from './assets/roads/R01-R03.mjs';
 import { roadsR02R03 } from './assets/roads/R02-R03.mjs';
 
+import { roadsR04 } from './assets/roads/R04.mjs';
+import { roadsR01R04 } from './assets/roads/R01-R04.mjs';
+import { roadsR02R04 } from './assets/roads/R02-R04.mjs';
+import { roadsR03R04 } from './assets/roads/R03-R04.mjs';
+import { roadsR04Maritime } from './assets/roads/R04-maritime.mjs';
+
 const ns = 'http://www.w3.org/2000/svg';
-const networks = [roadsR01, roadsR02, roadsR01R02, roadsR03, roadsR01R03, roadsR02R03];
+const networks = [roadsR01, roadsR02, roadsR01R02, roadsR03, roadsR01R03, roadsR02R03, roadsR04, roadsR01R04, roadsR02R04, roadsR03R04, roadsR04Maritime];
 const nodes = new Map(networks.flatMap(n => n.nodes).map(n => [n.id,n]));
 const allSegments = networks.flatMap(n => n.segments);
-const regions = new Set([roadsR01.regionId,roadsR02.regionId,roadsR03.regionId]);
+const regions = new Set([roadsR01.regionId,roadsR02.regionId,roadsR03.regionId,roadsR04.regionId]);
 const appearance = {
   RP: { color: '#674228', ratio: 1 },
   RS: { color: '#805937', ratio: 0.6 },
