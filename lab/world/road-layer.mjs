@@ -32,11 +32,20 @@ import { roadsR04R07 } from './assets/roads/R04-R07.mjs';
 import { roadsR05R07 } from './assets/roads/R05-R07.mjs';
 import { roadsR06R07 } from './assets/roads/R06-R07.mjs';
 
+import { roadsR08 } from './assets/roads/R08.mjs';
+import { roadsR01R08 } from './assets/roads/R01-R08.mjs';
+import { roadsR02R08 } from './assets/roads/R02-R08.mjs';
+import { roadsR03R08 } from './assets/roads/R03-R08.mjs';
+import { roadsR04R08 } from './assets/roads/R04-R08.mjs';
+import { roadsR05R08 } from './assets/roads/R05-R08.mjs';
+import { roadsR06R08 } from './assets/roads/R06-R08.mjs';
+import { roadsR07R08 } from './assets/roads/R07-R08.mjs';
+
 const ns = 'http://www.w3.org/2000/svg';
-const networks = [roadsR01, roadsR02, roadsR01R02, roadsR03, roadsR01R03, roadsR02R03, roadsR04, roadsR01R04, roadsR02R04, roadsR03R04, roadsR04Maritime, roadsR05, roadsR01R05, roadsR02R05, roadsR03R05, roadsR04R05, roadsR06, roadsR01R06, roadsR02R06, roadsR03R06, roadsR04R06, roadsR05R06, roadsR07, roadsR01R07, roadsR02R07, roadsR03R07, roadsR04R07, roadsR05R07, roadsR06R07];
+const networks = [roadsR01, roadsR02, roadsR01R02, roadsR03, roadsR01R03, roadsR02R03, roadsR04, roadsR01R04, roadsR02R04, roadsR03R04, roadsR04Maritime, roadsR05, roadsR01R05, roadsR02R05, roadsR03R05, roadsR04R05, roadsR06, roadsR01R06, roadsR02R06, roadsR03R06, roadsR04R06, roadsR05R06, roadsR07, roadsR01R07, roadsR02R07, roadsR03R07, roadsR04R07, roadsR05R07, roadsR06R07, roadsR08, roadsR01R08, roadsR02R08, roadsR03R08, roadsR04R08, roadsR05R08, roadsR06R08, roadsR07R08];
 const nodes = new Map(networks.flatMap(n => n.nodes).map(n => [n.id,n]));
 const allSegments = networks.flatMap(n => n.segments);
-const regions = new Set([roadsR01.regionId,roadsR02.regionId,roadsR03.regionId,roadsR04.regionId,roadsR05.regionId,roadsR06.regionId,roadsR07.regionId]);
+const regions = new Set([roadsR01.regionId,roadsR02.regionId,roadsR03.regionId,roadsR04.regionId,roadsR05.regionId,roadsR06.regionId,roadsR07.regionId,roadsR08.regionId]);
 const appearance = {
   RP: { color: '#674228', ratio: 1 },
   RS: { color: '#805937', ratio: 0.6 },
