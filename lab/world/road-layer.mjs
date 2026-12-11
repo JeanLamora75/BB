@@ -17,11 +17,18 @@ import { roadsR02R05 } from './assets/roads/R02-R05.mjs';
 import { roadsR03R05 } from './assets/roads/R03-R05.mjs';
 import { roadsR04R05 } from './assets/roads/R04-R05.mjs';
 
+import { roadsR06 } from './assets/roads/R06.mjs';
+import { roadsR01R06 } from './assets/roads/R01-R06.mjs';
+import { roadsR02R06 } from './assets/roads/R02-R06.mjs';
+import { roadsR03R06 } from './assets/roads/R03-R06.mjs';
+import { roadsR04R06 } from './assets/roads/R04-R06.mjs';
+import { roadsR05R06 } from './assets/roads/R05-R06.mjs';
+
 const ns = 'http://www.w3.org/2000/svg';
-const networks = [roadsR01, roadsR02, roadsR01R02, roadsR03, roadsR01R03, roadsR02R03, roadsR04, roadsR01R04, roadsR02R04, roadsR03R04, roadsR04Maritime, roadsR05, roadsR01R05, roadsR02R05, roadsR03R05, roadsR04R05];
+const networks = [roadsR01, roadsR02, roadsR01R02, roadsR03, roadsR01R03, roadsR02R03, roadsR04, roadsR01R04, roadsR02R04, roadsR03R04, roadsR04Maritime, roadsR05, roadsR01R05, roadsR02R05, roadsR03R05, roadsR04R05, roadsR06, roadsR01R06, roadsR02R06, roadsR03R06, roadsR04R06, roadsR05R06];
 const nodes = new Map(networks.flatMap(n => n.nodes).map(n => [n.id,n]));
 const allSegments = networks.flatMap(n => n.segments);
-const regions = new Set([roadsR01.regionId,roadsR02.regionId,roadsR03.regionId,roadsR04.regionId,roadsR05.regionId]);
+const regions = new Set([roadsR01.regionId,roadsR02.regionId,roadsR03.regionId,roadsR04.regionId,roadsR05.regionId,roadsR06.regionId]);
 const appearance = {
   RP: { color: '#674228', ratio: 1 },
   RS: { color: '#805937', ratio: 0.6 },
