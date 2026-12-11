@@ -110,7 +110,7 @@ async function start() {
       camera=result.state.camera;
       artwork.paint(camera);
     }
-    items = renderMap(geometry, markers, repository, navigation, history, artwork?.markerArt);
+    items = renderMap(geometry, markers, repository, navigation, history, artwork?.markerArt, $('show-roads').checked);
     previousRegion = regionId; hovered = null;
     if (oldItem && regionId && !focusKey(markerFocusKey(oldItem, items)) && !focusKey(`destination:${oldItem.memberIds[0]}`)) title.focus({ preventScroll: true });
     drawing = false; drawLabels();
@@ -219,6 +219,7 @@ async function start() {
     if (view.kind === 'region' && groupMembers) { closeGroup(); return; }
     transition(navigation.back(), backFocusKey(view), view.kind === 'destination' || view.kind === 'challenge');
   });
+  $('show-roads').addEventListener('change', () => drawMap(false));
   $('profile').addEventListener('change',()=>{artwork?.retry();drawMap()});
   $('frame').addEventListener('change',()=>{artwork?.retry();drawMap()});
   $('retry-art').addEventListener('click',()=>{artwork?.retry();drawMap()});
