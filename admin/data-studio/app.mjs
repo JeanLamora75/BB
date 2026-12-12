@@ -183,6 +183,10 @@ async function edit(r={},duplicate=false){
    fields.append(section);
   }
   fields.append(techDetails);
+  const links=document.createElement('nav');links.className='ds-geo-sections';links.setAttribute('aria-label','Sections de la fiche');
+  const sections=[...fields.querySelectorAll('.geo-editor-section')];
+  for(const section of sections){const b=button(section.querySelector('h3').textContent,()=>section.scrollIntoView({block:'start'}));links.append(b);}
+  fields.prepend(links);
   if(!editing&&t==='territories'){
    const capital=fields.querySelector('[name=capital_destination_id]');if(capital){capital.disabled=true;const hint=document.createElement('span');hint.className='hint';hint.textContent='Enregistrez le territoire avant de lui attribuer une capitale.';capital.closest('label').append(hint);}
   }

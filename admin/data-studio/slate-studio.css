@@ -246,3 +246,10 @@ main>#placeArea{padding:20px 24px;overflow:auto;min-height:0;min-width:0;flex:1}
 .ds-place-type-summary p:last-child{flex-basis:100%}
 .ds-place-error{color:var(--ds-danger);border:1px solid var(--ds-border);padding:10px;border-radius:6px;margin:0 0 12px}
 @media(max-width:700px){main>#placeArea{padding:12px}.ds-place-dialog .ds-place-grid{grid-template-columns:1fr}.ds-place-dialog .dialog-body{padding:12px}.ds-place-tabs{padding:8px 12px}}
+
+#fields .ds-geo-sections{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:0;z-index:2;padding:8px;background:var(--ds-surface);border:1px solid var(--ds-border);border-radius:8px}
+#fields .ds-geo-sections button{width:auto;margin:0;font-size:12px;padding:6px 10px}
+#fields .geo-editor-section{scroll-margin-top:90px}
+.ds-place-dialog .ds-place-body{min-height:0;flex:1 1 auto;min-block-size:min(30vh,220px)}
+.ds-place-dialog .ds-place-actions button[type=submit]{order:2}
+.ds-place-dialog .ds-place-actions button:not([type=submit]){order:1}
