@@ -5,10 +5,13 @@ import {placeTypes,pitchModifiers,contextsByFamily} from '../../src/data-studio/
 class El{
  constructor(tag){this.tagName=tag.toUpperCase();this.children=[];this.dataset={};this.attributes={};this.hidden=false;this.value='';this.textContent='';this.open=false;this.classList={add:()=>{}};}
  append(...nodes){for(const node of nodes){node.parentElement=this;this.children.push(node);}}
+ prepend(...nodes){for(const node of nodes.reverse()){node.parentElement=this;this.children.unshift(node);}}
  replaceChildren(...nodes){this.children=[];this.append(...nodes);}
  add(node){this.append(node);}
  get options(){return this.children;}
  setAttribute(k,v){this.attributes[k]=v;}
+ dispatchEvent(event){this['on'+event.type]?.(event);}
+ removeAttribute(k){delete this.attributes[k];}
  addEventListener(){}
  showModal(){this.open=true;}
  close(){this.open=false;}
@@ -23,7 +26,7 @@ function setup(t,{fail=false}={}){
  const catalog={types:[t],templates:[],places:[],items:[],events:[],destinations:[{id:'BB-D0001',name_key:'destinations.bb_d0001.name',american_name:'Seattle',territory_id:'WA'}],pitchModifiers,contextsByFamily};
  const dictionary={config:{defaultLanguage:'en',languages:[{code:'en',label:'English'},{code:'fr',label:'Français'}]},rows:[]};
  const panel=new El('section'),errors=[];let broken=fail;
- const editor=attachPlaces({panel,api:async p=>{if(p.includes('localization')){if(broken)throw Error('offline');return dictionary;}return catalog;},contentLanguage:{language:'fr',label:k=>k},status:(m,e)=>{if(e)errors.push(m);},openTranslations:()=>{}});
+ const editor=attachPlaces({panel,api:async p=>{if(p.includes('/api/image-files/'))return [];if(p.includes('localization')){if(broken)throw Error('offline');return dictionary;}return catalog;},contentLanguage:{language:'fr',label:k=>k},status:(m,e)=>{if(e)errors.push(m);},openTranslations:()=>{}});
  return {panel,editor,errors,recover:()=>{broken=false;},click:async()=>{const b=panel.all().find(x=>x.tagName==='BUTTON'&&x.textContent==='place_ui.new');assert.ok(b);await b.onclick();},restore:()=>{for(const [k,v] of Object.entries(previous)){if(v===undefined)delete globalThis[k];else globalThis[k]=v;}}};
 }
 test('generates a valid code without requiring randomUUID',()=>{

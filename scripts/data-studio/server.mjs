@@ -71,7 +71,7 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
     return send(res,405,{error:'Opération interdite'});
    }
    if(req.method==='GET'&&path==='/api/destinations')return send(res,200,await listDatabaseDestinations(db));
-   const images=path.match(/^\/api\/image-files\/(items|sponsors)(?:\/([a-z0-9_.-]+)\/preview)?$/);
+   const images=path.match(/^\/api\/image-files\/(items|sponsors|territories|destinations|places)(?:\/([a-z0-9_.-]+)\/preview)?$/);
    if(req.method==='GET'&&images){if(!images[2])return send(res,200,await listImageFiles(images[1],imageOptions));const image=await readImageFile(images[1],images[2],imageOptions);res.writeHead(200,{'Content-Type':image.mime,'Content-Length':image.bytes.length});res.end(image.bytes);return;}
    if(req.method==='GET'&&path==='/api/config')return send(res,200,{config,domain,token,initialState:initialState()});
    if(['/api/localization/catalog','/api/localization/business','/api/localization/resolve'].includes(path)){

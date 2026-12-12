@@ -111,5 +111,14 @@
   "export_retry": "Download file",
   "technical": "Advanced technical information",
   "reference_language": "Reference",
-  "complete_languages": "languages complete"
+  "complete_languages": "languages complete",
+  "game_name": "In-game name",
+  "coat_of_arms": "Coat of arms",
+  "no_image": "No image available",
+  "territory_region": "Territory region",
+  "linked_references": "Linked references",
+  "item_consumable": "Consumable",
+  "item_equipment": "Equipment",
+  "add_selected": "Add selection",
+  "weight_probability": "Weight / probability (%)"
 }

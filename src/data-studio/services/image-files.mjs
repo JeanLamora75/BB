@@ -9,7 +9,7 @@ const max=5*1024*1024;
 const invalid=message=>Object.assign(Error(message),{status:400});
 export function validImageName(name){return typeof name==='string'&&name.length<=200&&/^[a-z0-9_-]+\.(png|webp)$/.test(name)&&!/^(con|prn|aux|nul|com[0-9]|lpt[0-9])\./.test(name);}
 async function directory(path){const parent=dirname(path);if(parent!==path)await directory(parent);const s=await lstat(path);if(!s.isDirectory()||s.isSymbolicLink())throw invalid('Répertoire graphique non autorisé');}
-async function root(family,assetRoot=assets){if(!['items','sponsors'].includes(family))throw invalid('Famille graphique inconnue');const path=resolve(assetRoot,family);try{await directory(path);return await realpath(path);}catch(e){if(e.code==='ENOENT')return null;throw e;}}
+async function root(family,assetRoot=assets){if(!['items','sponsors','territories','destinations','places'].includes(family))throw invalid('Famille graphique inconnue');const path=resolve(assetRoot,family);try{await directory(path);return await realpath(path);}catch(e){if(e.code==='ENOENT')return null;throw e;}}
 export function inspectImageBytes(bytes,name){
  const reject=()=>{throw invalid('Image invalide, animée ou hors limites');};
  if(bytes.length>max||bytes.length<24)reject();

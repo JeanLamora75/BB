@@ -111,5 +111,14 @@
   "export_retry": "Télécharger le fichier",
   "technical": "Informations techniques",
   "reference_language": "Référence",
-  "complete_languages": "langues complètes"
+  "complete_languages": "langues complètes",
+  "game_name": "Nom BB",
+  "coat_of_arms": "Blason",
+  "no_image": "Aucune image disponible",
+  "territory_region": "Région du territoire",
+  "linked_references": "Références associées",
+  "item_consumable": "Consommable",
+  "item_equipment": "Équipement",
+  "add_selected": "Ajouter la sélection",
+  "weight_probability": "Poids / probabilité (%)"
 }
