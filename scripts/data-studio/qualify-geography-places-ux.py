@@ -197,6 +197,7 @@ def qualify(browser, url, theme, language_count, effects_only=False, csv_only=Fa
                 page.locator("#csvImport").click()
             assert chooser.value.element.get_attribute("id") == "csvFile"
         page.locator('[data-table="destinations"]').click()
+        page.locator("#rows").get_by_text("Juneau", exact=True).first.wait_for()
         with page.expect_download() as event:
             page.locator("#csvFiltered").click()
         assert "BB-D0001" in event.value.path().read_text(encoding="utf-8-sig")
