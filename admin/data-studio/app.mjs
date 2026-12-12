@@ -303,9 +303,22 @@ contentLanguage.subscribe(()=>{if(placeEditor){const label=k=>contentLanguage.la
 function closeCsv(){clearCsvDownload(el('csvDownload'));csvPlan=null;el('csvPanel').hidden=true;el('csvConfirm').disabled=true;el('csvFile').value='';}
 function download(text,name){publishCsvDownload(text,name,el('csvDownload'));status('CSV prêt : '+name+' — lien de téléchargement disponible.');}
 async function exportServer(action){
- if(busy||!current)return;const t=current;status('Préparation du CSV…');
+ if(busy||!current)return;const t=current;const host=el('csvDownload');clearCsvDownload(host);host.textContent='Préparation du CSV…';host.hidden=false;status('Préparation du CSV…');
  const blob=await api('/api/csv/'+t+'/'+action,'GET',undefined,false,'blob');
  if(current===t&&!el('referenceArea').hidden)download(blob,t+(action==='template'?'_modele':'')+'.csv');
+}
+// Install all CSV handlers even after initialization. Keep synchronous clicks
+// synchronous (browser download activation) and report async failures too.
+function guarded(action){
+ return (...args)=>{
+  const failure=e=>{
+   const message=e?.message??String(e);
+   const host=el('csvDownload');clearCsvDownload(host);
+   host.textContent='Opération CSV impossible : '+message;host.hidden=false;
+   status(message,true);
+  };
+  try{return Promise.resolve(action(...args)).catch(failure);}catch(e){failure(e);return Promise.resolve();}
+ };
 }
 el('csvTemplate').onclick=guarded(()=>exportServer('template'));
 el('csvAll').onclick=guarded(()=>exportServer('export'));
