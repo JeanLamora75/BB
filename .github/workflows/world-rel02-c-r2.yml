@@ -1,0 +1,51 @@
+name: REL02-C-R2 V2 qualification
+on:
+  push:
+    branches: [spike/world-map-ux]
+    paths:
+      - 'assets/world/hills/REL02-C-R2.png'
+      - 'scripts/world/v2/compose_rel02_c_r2.py'
+      - 'scripts/world/v2/manifests/rel02-c-r2.json'
+      - 'scripts/world/v2/catalogues/rel02-c-r2.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compose:
+    if: github.ref == 'refs/heads/spike/world-map-ux'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify the exact reviewed publication package
+        run: |
+          sha256sum --check <<'SHA256'
+          0447ccd2ed565e899aac47a9981a13869e4b243a885250ee90fcf2adea59ebd2  assets/world/hills/REL02-C-R2.png
+          304deb25fba87fb2f056efcfdabd7452ec78df09319d5d5cb3dfc48c19066281  scripts/world/v2/compose_rel02_c_r2.py
+          e3e2747fde8ccf1138d3f8294cf9a94a26676f4109b7c4cddbf6de893b71efdf  scripts/world/v2/manifests/rel02-c-r2.json
+          746d5c1e25e4300afcbf110439a0df3091d85ef56af6c66f093e0ae549e436dd  scripts/world/v2/catalogues/rel02-c-r2.json
+          SHA256
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt numpy==2.2.6
+      - name: Resolve V2 resource and compose both hill sizes
+        run: |
+          echo "BB-GFX V2 exploratory | execution $GITHUB_SHA | manifest scripts/world/v2/manifests/rel02-c-r2.json | catalogue scripts/world/v2/catalogues/rel02-c-r2.json"
+          python -m scripts.world.v2.compose_rel02_c_r2 --commit "$GITHUB_SHA" --output rel02-c-r2-review
+          cat rel02-c-r2-review/preuves.json
+      - name: Verify reviewed overlays and mask
+        run: |
+          sha256sum --check <<'SHA256'
+          818ee6c553e33c66c693ea11d4e65399bd1d7381c3dee131cf538622e507e851  rel02-c-r2-review/overlay-240.png
+          613e628c8dfa8beda452bf35407ccbaaff27d6484bea5046aa36f2a918c58bd7  rel02-c-r2-review/overlay-320.png
+          9988e9c680e5fbaef16a1032a1b2fafa15d451f7e1a903b64a5f362189143755  rel02-c-r2-review/land-mask.png
+          SHA256
+      - name: Preserve geometry, mountains and qualified hills
+        run: git diff --exit-code da2b18a587ff7793edf2f6c0f8ebfce103c0e155 HEAD -- lab/world assets/world/mountains assets/world/textures assets/world/hills/REL02-A-R2.png scripts/portraits assets/portraits scripts/world/v2/compose_rel01.py scripts/world/v2/compose_rel01_r2.py scripts/world/v2/compose_rel01_b.py scripts/world/v2/compose_rel01_c_r2.py scripts/world/v2/compose_rel01_chain.py scripts/world/v2/compose_rel02_a_r2.py scripts/world/v2/manifests/rel01-chain-final.json scripts/world/v2/manifests/rel01-a-r2.json scripts/world/v2/manifests/rel01-b.json scripts/world/v2/manifests/rel01-c-r2.json scripts/world/v2/manifests/rel02-a-r2.json scripts/world/v2/catalogues/rel01-a-r2.json scripts/world/v2/catalogues/rel01-b.json scripts/world/v2/catalogues/rel01-c-r2.json scripts/world/v2/catalogues/rel02-a-r2.json assets/world/hills/REL02-B-R2.png scripts/world/v2/compose_rel02_b_r2.py scripts/world/v2/manifests/rel02-b-r2.json scripts/world/v2/catalogues/rel02-b-r2.json .github/workflows/world-rel02-a-r2.yml .github/workflows/world-rel02-b-r2.yml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rel02-c-r2-v2-review
+          path: rel02-c-r2-review/
+          if-no-files-found: error
