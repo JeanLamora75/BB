@@ -1,0 +1,43 @@
+import {readFile} from 'node:fs/promises';
+import {pilot} from '../../lab/world/assets/geometry/pilot.mjs';
+import {geographyTables,geographyInventory,geographySeed} from './geography-core.mjs';
+import {assertMigrationIdentity} from './sponsors-images-core.mjs';
+import {connectionOptions,readCredentials} from '../../src/data-studio/database.mjs';
+const schema=await readFile(new URL('../../data/schema/geography-v1.sql',import.meta.url),'utf8');
+// Keep the approved standalone SQL, but execute its statements inside the
+// same transaction as the first import. Failure rolls back both DDL and data.
+const ddl=schema.slice(schema.indexOf('CREATE TABLE public.regions'),schema.lastIndexOf('COMMIT;'));
+const expected={regions:['id','reference_name','name_key','description_key','created_at'],territories:['id','region_id','reference_name','name_key','description_key','capital_destination_id','coat_of_arms_file','created_at'],destinations:['id','territory_id','american_name','name_key','description_key','category','illustration_file','created_at']};
+export async function migrateGeographyOnClient(client,database,sessionId){
+ await client.query('BEGIN');
+ try{
+  await assertMigrationIdentity(client,database,sessionId);
+  await client.query("SET LOCAL lock_timeout='5s'");
+  await client.query('SELECT pg_advisory_xact_lock(55433,5)');
+  const {rows}=await client.query("SELECT table_name FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE'");
+  const state=geographyInventory(rows.map(r=>r.table_name));
+  if(state==='partial')throw Error('BB-GEO: schema partiel');
+  if(state==='absent'){
+   await client.query(ddl);
+   const seed=geographySeed(pilot);
+   for(const table of geographyTables){
+    const records=seed[table],keys=Object.keys(records[0]);
+    // One bounded parameterized statement per table, not a row-by-row roundtrip.
+    await client.query('INSERT INTO public.'+table+' ('+keys.join(',')+') SELECT '+keys.join(',')+' FROM jsonb_to_recordset($1::jsonb) AS x('+keys.map(k=>k+' text').join(',')+')',[JSON.stringify(records)]);
+   }
+  }
+  const columns=(await client.query("SELECT table_name,column_name,data_type FROM information_schema.columns WHERE table_schema='public' AND table_name=ANY($1::text[]) ORDER BY ordinal_position",[geographyTables])).rows;
+  for(const table of geographyTables){const actual=columns.filter(c=>c.table_name===table);if(JSON.stringify(actual.map(c=>c.column_name))!==JSON.stringify(expected[table])||actual.some(c=>c.data_type!==(c.column_name==='created_at'?'timestamp with time zone':'text')))throw Error('BB-GEO: schema incompatible');}
+  const role=database==='bb'?'bb_app':'bb_test';
+  const permissions=await client.query("SELECT bool_and(has_table_privilege($1,'public.'||t,p)) AS ok FROM unnest($2::text[]) AS t CROSS JOIN unnest(ARRAY['SELECT','INSERT','UPDATE','DELETE']) AS p",[role,geographyTables]);
+  if(permissions.rows[0]?.ok!==true)throw Error('BB-GEO: droits incomplets');
+  await client.query('COMMIT');return state==='absent'?'created':'ready';
+ }catch(e){try{await client.query('ROLLBACK');}catch{}throw e;}
+}
+export async function migrateGeography(sessionId){
+ const secrets=await readCredentials(),{Client}=(await import('pg')).default;
+ for(const database of ['bb_test','bb']){
+  const c=new Client({...connectionOptions('owner',secrets),database});
+  try{await c.connect();const result=await migrateGeographyOnClient(c,database,sessionId);console.log('[BB-GEO] '+database+' : '+result);}finally{await c.end();}
+ }
+}
