@@ -6,6 +6,8 @@ export function nameKey(table,r){return r.name_key||table+'.'+r.code+'.name';}
 export function describe(table,r){
  const v=r.value,sign=Number(v)>0?'+':'';
  switch(table){
+ case 'regions':case 'territories':return r.reference_name||r.code;
+ case 'destinations':return r.american_name||r.code;
  case 'triggers':return businessValue(r.type);
  case 'conditions':return [businessValue(r.metric),businessValue(r.operator),businessValue(r.value)].join(' ');
  case 'effects':if(r.type==='stat_delta')return r.target+' · '+businessValue(r.metric)+' '+sign+v+' · '+(r.modality??'');if(r.reference_code)return r.type+' · '+r.reference_code+(v===null?'':' ×'+v);return ({health_delta:'Santé',health_restore:'Restauration de santé',strength_delta:'Force',reputation_delta:'Réputation',treasury_delta:'Trésorerie'}[r.type]??'Effet')+' '+sign+v+(r.duration_matches?' · '+r.duration_matches+' matchs':'');

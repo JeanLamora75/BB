@@ -1,3 +1,4 @@
+import {assertCapital} from './geography.mjs';
 import {createHash} from 'node:crypto';
 import {descriptor,validateRecord,listRecords,saveRecord,dependencies,domain,validateExternalReferences} from './references.mjs';
 const bad=message=>Object.assign(Error(message),{status:400});
@@ -88,8 +89,9 @@ export async function previewCsv(db,table,text,options={}){
    if(directLegacy)entry.warnings.push('Ancien format : champs absents conservés');
    if(legacy)entry.warnings.push('Ancien format : conversion contrôlée vers le modèle BB');
    const normalized=validateRecord(table,input);
-   const external=await validateExternalReferences(table,normalized,old,options);entry.warnings.push(...external.warnings);entry.external=external.fingerprints;
+   const external=await validateExternalReferences(table,normalized,old,{...options,db});entry.warnings.push(...external.warnings);entry.external=external.fingerprints;
    for(const [k,f] of Object.entries(fields))if(f.relation&&input[k]!==null&&!relations.get(f.relation).has(input[k]))throw bad(f.label+' : référence inconnue '+input[k]);
+   if(table==='territories')await assertCapital(db,normalized);
    if(table==='effects'&&input.type.startsWith('item_')&&!relations.get('items').has(input.reference_code)||table==='conditions'&&input.metric==='inventory'&&!relations.get('items').has(input.value))throw bad('Objet référencé inconnu');
    if(table==='objectives'&&domain.metrics[input.metric]?.availability!=='available')entry.warnings.push('Métrique '+domain.metrics[input.metric].availability+' : vérifier la disponibilité moteur, simulation possible');
    let unchanged=false;

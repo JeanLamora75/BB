@@ -10,7 +10,7 @@ import {getResolution,storeResolution,drawResolution} from '../../src/data-studi
 import {previewEffect} from '../../src/data-studio/services/effects.mjs';
 import {csvColumns,serializeCsv,previewCsv,confirmCsv} from '../../src/data-studio/services/csv.mjs';
 import {listImageFiles,readImageFile} from '../../src/data-studio/services/image-files.mjs';
-import {listDestinations} from '../../src/data-studio/services/destinations.mjs';
+import {listDatabaseDestinations} from '../../src/data-studio/services/geography.mjs';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {randomBytes,timingSafeEqual} from 'node:crypto';
@@ -43,7 +43,7 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
     else res.end(content);
     return;
    }
-   if(req.method==='GET'&&path==='/api/destinations')return send(res,200,listDestinations());
+   if(req.method==='GET'&&path==='/api/destinations')return send(res,200,await listDatabaseDestinations(db));
    const images=path.match(/^\/api\/image-files\/(items|sponsors)(?:\/([a-z0-9_.-]+)\/preview)?$/);
    if(req.method==='GET'&&images){if(!images[2])return send(res,200,await listImageFiles(images[1],imageOptions));const image=await readImageFile(images[1],images[2],imageOptions);res.writeHead(200,{'Content-Type':image.mime,'Content-Length':image.bytes.length});res.end(image.bytes);return;}
    if(req.method==='GET'&&path==='/api/config')return send(res,200,{config,domain,token,initialState:initialState()});
@@ -139,9 +139,9 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
     }
     return send(res,405,{error:'Opération interdite'});
    }
-   const dep=path.match(/^\/api\/references\/([a-z_]+)\/([a-z0-9_]+)\/dependencies$/);
+   const dep=path.match(/^\/api\/references\/([a-z_]+)\/([A-Za-z0-9_-]+)\/dependencies$/);
    if(req.method==='GET'&&dep)return send(res,200,await dependencies(db,dep[1],dep[2]));
-   const m=path.match(/^\/api\/references\/([a-z_]+)(?:\/([a-z0-9_]+))?$/);
+   const m=path.match(/^\/api\/references\/([a-z_]+)(?:\/([A-Za-z0-9_-]+))?$/);
    if(!m)return send(res,404,{error:'Route inconnue'});
    const [,table,code]=m;
    if(req.method==='GET'&&!code)return send(res,200,await listRecords(db,table,{includeCreatedAt:url.searchParams.get('metadata')==='creation'}));

@@ -3,9 +3,10 @@ export const config=JSON.parse(await readFile(new URL('../../../admin/data-studi
 export const domain=JSON.parse(await readFile(new URL('../../../admin/data-studio/config/domain.json',import.meta.url),'utf8'));
 import {validImageName,readImageFile} from './image-files.mjs';
 import {validDestination} from './destinations.mjs';
+import {isGeography,validCode,validGeographyKey,assertCapital} from './geography.mjs';
 import {validateDomain} from './domain-validation.mjs';
 // Server-side allowlist: only these fixed tables and columns may be addressed.
-const allowed=Object.freeze({"triggers":["type"],"conditions":["target","metric","operator","value"],"sponsors":["name_key","description_key","slogan_key","logo_file","origin_destination_id","reach"],"items":["name_key","kind","resolution_code","price","icon_file","illustration_file"],"effects":["type","target","metric","reference_code","value","modality","duration","duration_condition_code"],"resolutions":["method","dice_sides"],"events":["trigger_code","condition_code","resolution_code","probability","cooldown_days","name_key"],"objectives":["sponsor_code","name_key","target","metric","period","period_matches","reward_policy"]});
+const allowed=Object.freeze({"regions":["reference_name","name_key","description_key"],"territories":["region_id","reference_name","name_key","description_key","capital_destination_id","coat_of_arms_file"],"destinations":["territory_id","american_name","name_key","description_key","category","illustration_file"],"triggers":["type"],"conditions":["target","metric","operator","value"],"sponsors":["name_key","description_key","slogan_key","logo_file","origin_destination_id","reach"],"items":["name_key","kind","resolution_code","price","icon_file","illustration_file"],"effects":["type","target","metric","reference_code","value","modality","duration","duration_condition_code"],"resolutions":["method","dice_sides"],"events":["trigger_code","condition_code","resolution_code","probability","cooldown_days","name_key"],"objectives":["sponsor_code","name_key","target","metric","period","period_matches","reward_policy"]});
 export function descriptor(table){
  if(!Object.hasOwn(allowed,table))throw Object.assign(Error('Référentiel non autorisé'),{status:404});
  const d=config[table];
@@ -18,7 +19,7 @@ export function validateRecord(table,input,code){
  if(!input||typeof input!=='object'||Array.isArray(input))throw invalid('Données invalides');
  if(Object.keys(input).some(k=>k!=='code'&&!Object.hasOwn(d.fields,k)))throw invalid('Champ non autorisé');
  const id=code??input.code;
- if(typeof id!=='string'||! /^[a-z][a-z0-9_]{0,79}$/.test(id)||(code!==undefined&&input.code!==undefined&&input.code!==code))throw invalid('Code invalide ou non modifiable');
+ if(!validCode(table,id)||(code!==undefined&&input.code!==undefined&&input.code!==code))throw invalid('Code invalide ou non modifiable');
  const result={code:id};
  for(const [key,f] of Object.entries(d.fields)){
   let v=input[key];
@@ -30,9 +31,11 @@ export function validateRecord(table,input,code){
    if(!['string','number','boolean'].includes(typeof v)||(typeof v==='number'&&!Number.isFinite(v)))throw invalid('Valeur scalaire invalide');
    v=JSON.stringify(v);
   }else{
-   if(typeof v!=='string'||!v.trim()||v.length>300||(f.choices&&!f.choices.includes(v))||(f.relation&&!/^[a-z][a-z0-9_]{0,79}$/.test(v)))throw invalid(f.label+' invalide');
+   if(typeof v!=='string'||!v.trim()||v.length>300||(f.choices&&!f.choices.includes(v))||(f.relation&&!validCode(f.relation,v)))throw invalid(f.label+' invalide');
    v=v.trim();
   }
+  if(isGeography(table)&&['name_key','description_key'].includes(key)&&!validGeographyKey(table,v))throw invalid(f.label+' invalide');
+  if(isGeography(table)&&['illustration_file','coat_of_arms_file'].includes(key)&&!validImageName(v))throw invalid(f.label+' : nom de fichier invalide');
   if(f.kind==='image'&&!validImageName(v))throw invalid(f.label+' : nom de fichier invalide');
   result[key]=v;
  }
@@ -41,7 +44,7 @@ export function validateRecord(table,input,code){
  return result;
 }
 export async function listRecords(db,table,{includeCreatedAt=false}={}){
- const d=descriptor(table);const cols=['code',...Object.keys(d.fields),...(['conditions','effects'].includes(table)?['archived']:[]),...(includeCreatedAt?['created_at']:[])];
+ const d=descriptor(table);const cols=[isGeography(table)?'id AS code':'code',...Object.keys(d.fields),...(['conditions','effects'].includes(table)?['archived']:[]),...(includeCreatedAt?['created_at']:[])];
  const {rows}=await db.query('SELECT '+cols.join(',')+' FROM public.'+table+' ORDER BY code LIMIT 10001');
  if(rows.length>10000)throw invalid('Limite de 10 000 lignes dépassée');
  if(table==='events')for(const row of rows)row.probability=Number(row.probability)*100;
@@ -52,7 +55,7 @@ export async function validateExternalReferences(table,input,old=null,options={}
  const warnings=[],fingerprints={};
  for(const [key,f] of Object.entries(descriptor(table).fields)){
   const value=input[key];if(value==null)continue;
-  if(f.kind==='destination'){if(!validDestination(value)){if(old?.[key]===value)warnings.push(f.label+' indisponible : '+value);else throw invalid(f.label+' : destination inconnue');}fingerprints[key]=validDestination(value)?value:null;}
+  if(f.kind==='destination'){const exists=options.db?(await options.db.query('SELECT id FROM public.destinations WHERE id=$1',[value])).rows.length===1:validDestination(value);if(!exists){if(old?.[key]===value)warnings.push(f.label+' indisponible : '+value);else throw invalid(f.label+' : destination inconnue');}fingerprints[key]=exists?value:null;}
   else if(f.kind==='image'){try{const img=await readImageFile(table,value,options);fingerprints[key]=img.fingerprint;}catch(e){if(old?.[key]===value&&[400,404].includes(e.status)){warnings.push(f.label+' indisponible : '+value);fingerprints[key]=null;}else if([400,404].includes(e.status))throw invalid(f.label+' : fichier indisponible ou invalide');else throw e;}}
  }
  return {warnings,fingerprints};
@@ -64,26 +67,31 @@ export async function saveRecord(db,table,input,code,options={}){
   const found=await db.query('SELECT '+extras.join(',')+' FROM public.'+table+' WHERE code=$1',[code]);old=found.rows[0]??null;
  }
  const r=validateRecord(table,input,code);
- await validateExternalReferences(table,r,old,options);
+ await validateExternalReferences(table,r,old,{...options,db});
+ if(table==='territories')await assertCapital(db,r);
  for(const k of extras)if(!Object.hasOwn(input,k))delete r[k];
  if(table==='effects'&&r.type.startsWith('item_')||table==='conditions'&&r.metric==='inventory'){const found=await db.query('SELECT code FROM public.items WHERE code=$1',[table==='effects'?r.reference_code:JSON.parse(r.value)]);if(!found.rows.length)throw invalid('Objet inconnu');}
  if(table==='effects'&&r.duration_condition_code||table==='events'&&r.condition_code){const found=await db.query('SELECT code FROM public.conditions WHERE code=$1 AND NOT archived',[r.duration_condition_code??r.condition_code]);if(!found.rows.length)throw invalid('Condition archivée ou inconnue');}
  if(['conditions','effects'].includes(table))r.archived=false;
- const keys=Object.keys(r),values=Object.values(r);
- const sql=code===undefined?'INSERT INTO public.'+table+' ('+keys.join(',')+') VALUES ('+keys.map((_,i)=>'$'+(i+1)).join(',')+') RETURNING code':'UPDATE public.'+table+' SET '+keys.slice(1).map((k,i)=>k+'=$'+(i+2)).join(',')+' WHERE code=$1 RETURNING code';
+ const pk=isGeography(table)?'id':'code';const keys=Object.keys(r).map(k=>k==='code'?pk:k),values=Object.values(r);
+ const sql=code===undefined?'INSERT INTO public.'+table+' ('+keys.join(',')+') VALUES ('+keys.map((_,i)=>'$'+(i+1)).join(',')+') RETURNING '+pk+' AS code':'UPDATE public.'+table+' SET '+keys.slice(1).map((k,i)=>k+'=$'+(i+2)).join(',')+' WHERE '+pk+'=$1 RETURNING '+pk+' AS code';
  if(table==='resolutions'&&code!==undefined){const guard=await db.query('SELECT r.method,r.dice_sides,EXISTS(SELECT 1 FROM public.outcomes o WHERE o.resolution_code=r.code) AS configured FROM public.resolutions r WHERE r.code=$1',[code]);const old=guard.rows[0];if(old?.configured&&(old.method!==r.method||old.dice_sides!==r.dice_sides))throw Object.assign(Error('Utilisez l’éditeur spécialisé pour modifier une résolution configurée'),{status:409});}
  const result=await db.query(sql,values);
  if(!result.rowCount)throw Object.assign(Error('Enregistrement introuvable'),{status:404});
  return result.rows[0];
 }
 export async function deleteRecord(db,table,code){
- descriptor(table);if(!/^[a-z][a-z0-9_]{0,79}$/.test(code))throw invalid('Code invalide');
+ descriptor(table);if(!validCode(table,code))throw invalid('Code invalide');
+ if(isGeography(table))throw Object.assign(Error('Suppression géographique non autorisée pendant le spike'),{status:409});
  const result=await db.query('DELETE FROM public.'+table+' WHERE code=$1 RETURNING code',[code]);
  if(!result.rowCount)throw Object.assign(Error('Enregistrement introuvable'),{status:404});
  return result.rows[0];
 }
 
 const incoming=Object.freeze({
+ regions:[['territories','region_id','id','Territoires']],
+ territories:[['destinations','territory_id','id','Destinations']],
+ destinations:[['territories','capital_destination_id','id','Capitales'],['sponsors','origin_destination_id','code','Sponsors']],
  triggers:[['events','trigger_code','code','Événements']],
  conditions:[['events','condition_code','code','Événements'],['effects','duration_condition_code','code','Effets conditionnels']],
  sponsors:[['objectives','sponsor_code','code','Objectifs']],
