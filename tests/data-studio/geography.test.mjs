@@ -16,7 +16,7 @@ test('capital must belong to the territory',async()=>{const db={query:async()=>(
 test('geography CRUD uses ID alias, rejects deletes and preserves sponsor references',async()=>{const queries=[];const db={query:async(s,v)=>{queries.push([s,v]);return {rows:[{code:dest.code}],rowCount:1};}};await listRecords(db,'destinations');await saveRecord(db,'destinations',dest);await saveRecord(db,'destinations',dest,dest.code);await assert.rejects(deleteRecord(db,'destinations',dest.code),/Suppression/);assert.match(queries[0][0],/SELECT id AS code/);assert.match(queries[1][0],/INSERT INTO public.destinations \(id,/);assert.match(queries[2][0],/WHERE id=\$1 RETURNING id AS code/);assert.equal(queries.length,3);});
 test('CSV accepts stable IDs and reports unknown territories before import',async()=>{const text=serializeCsv('destinations',[dest]);const db={query:async s=>({rows:s.includes('public.territories')?[{code:'CA'}]:[]})};let p=await previewCsv(db,'destinations',text);assert.equal(p.counts.add,1);p=await previewCsv(db,'destinations',text.replace(';CA;',';TX;'));assert.equal(p.counts.error,1);});
 
-import {migrateGeographyOnClient} from '../../scripts/data-studio/migrate-geography.mjs';
+import {migrateGeographyOnClient,fillMissingCapitals} from '../../scripts/data-studio/migrate-geography.mjs';
 function migrationFixture({mode='fresh'}={}){
  const calls=[],seed=geographySeed(pilot),columns=Object.entries({
   regions:['id','reference_name','name_key','description_key','created_at'],
@@ -73,4 +73,34 @@ test('existing geographical CSV updates can preview dependencies',async()=>{
  const old={...dest,american_name:'Old'},db={query:async sql=>({rows:sql.startsWith('SELECT DISTINCT')?[{code:'sponsor_test'}]:sql.includes('public.destinations')?[old]:sql.includes('public.territories')?[{code:'CA'}]:[]})};
  const p=await previewCsv(db,'destinations',serializeCsv('destinations',[dest]));
  assert.equal(p.counts.update,1);assert.equal(p.counts.error,0);assert.ok(p.entries[0].warnings.some(w=>w.includes('Donnée partagée')));
+});
+
+test('pilot contains exactly one metropolis for each of the 50 states',()=>{
+ const groups=new Map(pilot.territories.map(t=>[t.id,[]]));
+ for(const d of pilot.destinations)if(d.category==='M')groups.get(d.territoryId).push(d.id);
+ assert.equal([...groups.values()].filter(g=>g.length===1).length,50);
+ assert.deepEqual([...groups].filter(([,g])=>!g.length).map(([id])=>id),['DC','IND-01','IND-02','IND-03','IND-04']);
+ assert.ok([...groups.values()].every(g=>g.length<=1));
+});
+test('capital backfill is limited to territories with one metropolis and no existing capital',async()=>{
+ const calls=[];const count=await fillMissingCapitals({query:async(sql)=>{calls.push(sql);return {rowCount:50};}});
+ assert.equal(count,50);assert.equal(calls.length,1);
+ assert.match(calls[0],/WHERE category = 'M'/);assert.match(calls[0],/GROUP BY territory_id\s+HAVING count\(\*\) = 1/);
+ assert.match(calls[0],/SET capital_destination_id = m.destination_id/);
+ assert.match(calls[0],/t.id = m.territory_id AND t.capital_destination_id IS NULL/);
+});
+test('capital backfill runs after initial import and on existing databases before commit',async()=>{
+ for(const mode of ['fresh','ready']){
+  const f=migrationFixture({mode});
+  await migrateGeographyOnClient(f.client,'bb','cluster');
+  const i=f.calls.findIndex(s=>s.includes('WITH unique_metropoles'));
+  assert.ok(i>=0);assert.equal(f.calls[i+1],'COMMIT');
+  if(mode==='fresh')assert.ok(i>f.calls.findIndex(s=>s.startsWith('INSERT INTO public.destinations')));
+ }
+});
+test('capital backfill failure rolls back the migration',async()=>{
+ const f=migrationFixture({mode:'ready'}),query=f.client.query;
+ f.client.query=async(sql,params)=>{if(sql.includes('WITH unique_metropoles')){f.calls.push(sql);throw Error('capital backfill failed');}return query(sql,params);};
+ await assert.rejects(migrateGeographyOnClient(f.client,'bb','cluster'),/capital backfill failed/);
+ assert.equal(f.calls.at(-1),'ROLLBACK');
 });
