@@ -313,3 +313,15 @@ main>#placeArea{padding:20px 24px;overflow:auto;min-height:0;min-width:0;flex:1}
 .ds-place-dialog .record-advanced .record-translations{padding-top:10px}
 
 .record-options.record-options-up{top:auto;bottom:100%}
+
+#editor.record-small .dialog-body{padding:14px 20px}
+#editor.record-small .dialog-heading{padding:12px 20px}
+#editor.record-small .dialog-footer{padding:10px 20px}
+#editor.record-small #fields>section{padding:8px 0}
+#editor.record-small .record-grid{gap:8px}
+#editor.record-small .record-translation-head{margin-bottom:8px}
+#editor.record-small .record-translation-fields{gap:8px}
+#editor.record-small .record-translation-fields textarea{min-height:64px;height:76px}
+#editor.record-small .record-reference{margin-top:8px;padding:8px}
+#editor.record-small .record-reference p{margin:2px 0}
+#editor.record-small .record-grid details{padding:4px 0}

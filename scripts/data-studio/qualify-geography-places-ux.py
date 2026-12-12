@@ -178,7 +178,9 @@ def qualify(browser, url, theme, language_count):
         assert dialog.locator(f'[data-record-tab="{key}"]').is_visible()
 
     d = open_geo("regions")
-    assert d.locator(".dialog-body").evaluate("e => e.scrollHeight <= e.clientHeight + 4")
+    snapshot(d, "01-regions-initial")
+    size = d.locator(".dialog-body").evaluate("e => ({scroll: e.scrollHeight, client: e.clientHeight})")
+    assert size["scroll"] <= size["client"] + 4, size
     select = d.locator(".record-translation-head select")
     assert select.locator("option").count() == language_count
     select.select_option("fr")
@@ -264,7 +266,7 @@ def qualify(browser, url, theme, language_count):
 
 if __name__ == "__main__":
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT / "admin/data-studio")
-    with contextlib.closing(http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)) as server:
+    with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:
