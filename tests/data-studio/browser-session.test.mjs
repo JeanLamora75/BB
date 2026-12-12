@@ -4,7 +4,7 @@ import { openDataStudioBrowser,runDataStudioSession } from '../../scripts/data-s
 test('uses default browser, exact listening URL and no shell',async()=>{
  const url='http://127.0.0.1:49123/';let calls=0;
  await openDataStudioBrowser(url,{execute:(file,args,options,done)=>{
-  calls++;assert.equal(file,'rundll32.exe');assert.deepEqual(args,['url.dll,FileProtocolHandler',url]);assert.equal(options.shell,false);assert.equal(options.timeout,5000);done(null);
+  calls++;assert.equal(file,'powershell.exe');assert.deepEqual(args,['-NoLogo','-NoProfile','-NonInteractive','-Command',"$ErrorActionPreference = 'Stop'; Start-Process -FilePath '"+url+"'"]);assert.equal(options.shell,false);assert.equal(options.timeout,10000);done(null);
  }});assert.equal(calls,1);
 });
 test('rejects invalid URLs without executing a command',async()=>{
@@ -22,11 +22,11 @@ function fixture(){
 }
 test('opens only after server startup, keeps session until user exits',async()=>{
  const {a,calls,url}=fixture();await runDataStudioSession(a);
- assert.deepEqual(calls,['start','BB Data Studio : '+url,'open '+url,'wait','close']);
+ assert.deepEqual(calls,['start','BB Data Studio : '+url,'[BB] Ouverture du navigateur Windows (Start-Process)','open '+url,'[BB] Demande d ouverture transmise a Windows.','wait','close']);
 });
 test('browser failure is nonfatal and prints manual address',async()=>{
  const {a,calls,url}=fixture();a.open=async()=>{throw Error('browser unavailable');};await runDataStudioSession(a);
- assert.deepEqual(calls,['start','BB Data Studio : '+url,'[BB] Ouverture automatique impossible. Ouvrir manuellement : '+url,'wait','close']);
+ assert.deepEqual(calls,['start','BB Data Studio : '+url,'[BB] Ouverture du navigateur Windows (Start-Process)','[BB] Ouverture automatique impossible. Ouvrir manuellement : '+url,'wait','close']);
 });
 test('failed server startup never opens browser',async()=>{
  const {a,calls}=fixture();a.start=async()=>{throw Error('port occupied');};await assert.rejects(runDataStudioSession(a),/port occupied/);assert.deepEqual(calls,[]);
@@ -37,3 +37,5 @@ test('cancelled session closes without opening browser',async()=>{
 test('session closes even if waiting fails',async()=>{
  const {a,calls}=fixture();a.wait=async()=>{throw Error('input failure');};await assert.rejects(runDataStudioSession(a),/input failure/);assert.equal(calls.at(-1),'close');
 });
+
+test('synchronous execution failure is nonfatal to the session',async()=>{const {a,calls,url}=fixture();a.open=u=>openDataStudioBrowser(u,{execute:()=>{throw Error('missing executable');}});await runDataStudioSession(a);assert.deepEqual(calls,['start','BB Data Studio : '+url,'[BB] Ouverture du navigateur Windows (Start-Process)','[BB] Ouverture automatique impossible. Ouvrir manuellement : '+url,'wait','close']);});
