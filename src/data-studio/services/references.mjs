@@ -101,7 +101,7 @@ const incoming=Object.freeze({
  events:[],items:[['effects','reference_code','code','Effets sur inventaire']]
 });
 export async function dependencies(db,table,code){
- descriptor(table);if(!/^[a-z][a-z0-9_]{0,79}$/.test(code))throw invalid('Code invalide');
+ descriptor(table);if(!validCode(table,code))throw invalid('Code invalide');
  const groups=[];
  for(const [source,fk,key,label] of incoming[table]){
   const {rows}=await db.query('SELECT DISTINCT '+key+' AS code FROM public.'+source+' WHERE '+fk+'=$1 ORDER BY '+key+' LIMIT 101',[code]);
@@ -112,6 +112,6 @@ export async function dependencies(db,table,code){
 export async function updateWithDependencies(db,table,code,input,confirmed=false,options={}){
  // PostgreSQL constraints remain authoritative; warning is a UX safeguard, not a lock.
  const groups=await dependencies(db,table,code);
- if(groups.length&&!confirmed)throw Object.assign(Error('Cette donnée est utilisée. Confirmez la modification ou dupliquez-la.'),{status:409});
+ if(groups.length&&!confirmed)throw Object.assign(Error(isGeography(table)?'Cette donnée géographique est utilisée. Confirmez la modification.':'Cette donnée est utilisée. Confirmez la modification ou dupliquez-la.'),{status:409});
  return saveRecord(db,table,input,code,options);
 }
