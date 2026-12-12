@@ -325,3 +325,16 @@ main>#placeArea{padding:20px 24px;overflow:auto;min-height:0;min-width:0;flex:1}
 #editor.record-small .record-reference{margin-top:8px;padding:8px}
 #editor.record-small .record-reference p{margin:2px 0}
 #editor.record-small .record-grid details{padding:4px 0}
+
+#editor.record-effect{width:min(820px,calc(100vw - 32px))}
+#editor.record-effect #fields{display:block}
+#editor.record-effect .record-tabs{padding:8px 20px}
+#editor.record-effect .dialog-body{padding:16px 20px}
+#editor.record-effect .effect-main{gap:12px}
+#editor.record-effect .effect-main .business-name-field{grid-column:1/-1}
+#editor.record-effect .effect-main [data-field=type]{grid-column:1/-1}
+#editor.record-effect .effect-main [data-effect-help]{font-size:12px;line-height:1.4}
+#editor.record-effect #dependencies{padding:8px 10px;margin-bottom:12px;font-size:12px}
+#editor.record-effect [hidden]{display:none!important}
+#editor.record-effect #effectPreview{margin:0;border:0;padding:0}
+#editor.record-effect .technical-fields{grid-column:1/-1;margin:0;padding:5px 0}

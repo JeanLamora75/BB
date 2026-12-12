@@ -5,7 +5,7 @@ export function attachEffectEditor({fields,panel,api,status,active=()=>!panel.hi
  const read=k=>get(k).value||null;
  function refresh(){revision++;q('result').textContent='';const numeric=read('type')==='stat_delta',key=read('target')==='coach'?'coach_popularity':read('metric');stateInput.parentElement.hidden=!numeric;stateInput.value=initial()[key]??0;q('state-label').textContent='Valeur initiale fictive — '+(key??'');}
  for(const k of ['type','target','metric','modality'])get(k).addEventListener('change',refresh);
- for(const k of ['reference_code','value','duration','duration_condition_code'])get(k).addEventListener('input',()=>{revision++;q('result').textContent='';});
+ for(const k of ['reference_code','value','duration','duration_condition_code'])for(const event of ['input','change'])get(k).addEventListener(event,()=>{revision++;q('result').textContent='';});
  stateInput.oninput=()=>{revision++;q('result').textContent='';};
  q('test').onclick=async()=>{const n=++revision;try{
  const effect={code:read('code')??'preview',type:read('type'),target:read('target'),metric:read('metric'),reference_code:read('reference_code'),value:read('value')===null?null:Number(read('value')),modality:read('modality'),duration:read('duration')===null?null:Number(read('duration')),duration_condition_code:read('duration_condition_code')};
