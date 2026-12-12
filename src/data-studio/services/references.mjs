@@ -74,7 +74,7 @@ export async function saveRecord(db,table,input,code,options={}){
  if(table==='effects'&&r.duration_condition_code||table==='events'&&r.condition_code){const found=await db.query('SELECT code FROM public.conditions WHERE code=$1 AND NOT archived',[r.duration_condition_code??r.condition_code]);if(!found.rows.length)throw invalid('Condition archivée ou inconnue');}
  if(['conditions','effects'].includes(table))r.archived=false;
  const pk=isGeography(table)?'id':'code';const keys=Object.keys(r).map(k=>k==='code'?pk:k),values=Object.values(r);
- const sql=code===undefined?'INSERT INTO public.'+table+' ('+keys.join(',')+') VALUES ('+keys.map((_,i)=>'$'+(i+1)).join(',')+') RETURNING '+(isGeography(table)?'id AS code':'code'):'UPDATE public.'+table+' SET '+keys.slice(1).map((k,i)=>k+'=$'+(i+2)).join(',')+' WHERE '+pk+'=$1 RETURNING '+pk+' AS code';
+ const sql=code===undefined?'INSERT INTO public.'+table+' ('+keys.join(',')+') VALUES ('+keys.map((_,i)=>'$'+(i+1)).join(',')+') RETURNING '+(isGeography(table)?'id AS code':'code'):'UPDATE public.'+table+' SET '+keys.slice(1).map((k,i)=>k+'=$'+(i+2)).join(',')+' WHERE '+pk+'=$1 RETURNING '+(isGeography(table)?'id AS code':'code');
  if(table==='resolutions'&&code!==undefined){const guard=await db.query('SELECT r.method,r.dice_sides,EXISTS(SELECT 1 FROM public.outcomes o WHERE o.resolution_code=r.code) AS configured FROM public.resolutions r WHERE r.code=$1',[code]);const old=guard.rows[0];if(old?.configured&&(old.method!==r.method||old.dice_sides!==r.dice_sides))throw Object.assign(Error('Utilisez l’éditeur spécialisé pour modifier une résolution configurée'),{status:409});}
  const result=await db.query(sql,values);
  if(!result.rowCount)throw Object.assign(Error('Enregistrement introuvable'),{status:404});
