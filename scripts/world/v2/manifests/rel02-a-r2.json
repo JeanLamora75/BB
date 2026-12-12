@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "pipeline": "BB-GFX-V2-cartography-exploratory",
+  "catalogue": "scripts/world/v2/catalogues/rel02-a-r2.json",
+  "geometryCommit": "2f6b938f232adc5fc7bfbea3987d8f9cca05a6ad",
+  "geometryPath": "lab/world/assets/geometry/pilot.mjs",
+  "bounds": [
+    80,
+    145,
+    390,
+    445
+  ],
+  "pixelsPerUnit": 6,
+  "size": [
+    1860,
+    1800
+  ],
+  "center": [
+    870,
+    1100
+  ],
+  "widths": [
+    240,
+    320
+  ],
+  "anchors": [
+    [
+      623,
+      291
+    ],
+    [
+      531,
+      1296
+    ],
+    [
+      794,
+      883
+    ],
+    [
+      369,
+      1456
+    ],
+    [
+      992,
+      1377
+    ],
+    [
+      1211,
+      517
+    ],
+    [
+      1727,
+      959
+    ],
+    [
+      1246,
+      1746
+    ],
+    [
+      984,
+      36
+    ],
+    [
+      1110,
+      150
+    ],
+    [
+      576,
+      438
+    ],
+    [
+      858,
+      462
+    ],
+    [
+      594,
+      606
+    ],
+    [
+      414,
+      138
+    ],
+    [
+      510,
+      534
+    ],
+    [
+      714,
+      1734
+    ],
+    [
+      444,
+      804
+    ],
+    [
+      162,
+      726
+    ],
+    [
+      450,
+      1698
+    ],
+    [
+      1314,
+      780
+    ],
+    [
+      1032,
+      756
+    ],
+    [
+      1290,
+      1050
+    ],
+    [
+      1074,
+      1140
+    ],
+    [
+      1254,
+      168
+    ],
+    [
+      1584,
+      690
+    ],
+    [
+      1650,
+      234
+    ],
+    [
+      1758,
+      78
+    ],
+    [
+      1530,
+      1380
+    ],
+    [
+      1680,
+      1524
+    ],
+    [
+      1698,
+      1752
+    ],
+    [
+      1326,
+      1524
+    ],
+    [
+      1218,
+      1584
+    ],
+    [
+      1224,
+      1680
+    ],
+    [
+      1446,
+      1320
+    ],
+    [
+      1362,
+      1728
+    ]
+  ],
+  "baseSha256": "c4722e696d891ccb7e6e88d54ea65081c9fc8ee3a89112d4e2b051fad8af3ce2",
+  "landMaskSha256": "9988e9c680e5fbaef16a1032a1b2fafa15d451f7e1a903b64a5f362189143755",
+  "sourceOriginalSha256": "96cdee0701e07abbd9e1b99d859bab28775ce69ea372fa2789e5535176daba15",
+  "chainExecutionCommit": "6f26cc2c3831656583c7499e7e39268435938264",
+  "chainOverlaySha256": "5f152ee62b04e881ebd214b6aa30da3407c36808d5de7755bb5262e101b20c33",
+  "parentResourceSha256": "9fd03b67f358e3565692c9adf7470a454964024697fbd51e56d584ca19aaa77d",
+  "prairieReferenceSha256": "7e71bb22a984f2e66ff87893a981a0ba27cd216ffb0e34275083ef3ddf159485",
+  "revision": "R2",
+  "palette": "grass-hsv-match-to-TER01-A-R2"
+}
