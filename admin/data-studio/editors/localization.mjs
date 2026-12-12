@@ -1,3 +1,4 @@
+import {publishCsvDownload} from '../components/csv-download.mjs';
 export function attachLocalization({panel,api,status,onChanged=async()=>{}}){
  const q=k=>panel.querySelector('[data-'+k+']'),make=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
  let data,busy=false,csvText=null,csvPlan=null;
@@ -43,8 +44,10 @@ export function attachLocalization({panel,api,status,onChanged=async()=>{}}){
  function closeCsv(){csvText=null;csvPlan=null;q('csv-panel').hidden=true;q('csv-confirm').disabled=true;}
  async function download(action){
   if(busy)return;
-  try{const domain=q('domain').value,blob=await api('/api/localization/csv/'+action+(domain?'?domain='+encodeURIComponent(domain):''),'GET',undefined,false,'blob');
-   const url=URL.createObjectURL(blob),link=make('a');link.href=url;link.download=action==='template'?'translations-template.csv':'translations.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  try{status('Préparation du CSV…');const domain=q('domain').value;
+   const blob=await api('/api/localization/csv/'+action+(domain?'?domain='+encodeURIComponent(domain):''),'GET',undefined,false,'blob');
+   const name='translations'+(domain?'_'+domain:'')+(action==='template'?'_modele':'')+'.csv';
+   publishCsvDownload(blob,name,q('csv-download'));status('CSV prêt : '+name+' — lien de téléchargement disponible.');
   }catch(e){status(e.message,true);}
  }
  q('csv-template').onclick=()=>download('template');q('csv-export').onclick=()=>download('export');

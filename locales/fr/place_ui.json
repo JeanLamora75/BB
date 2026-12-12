@@ -103,5 +103,10 @@
   "unit_days": "Jours",
   "unit_weeks": "Semaines",
   "opening": "Ouverture…",
-  "code_placeholder": "Saisir un identifiant technique unique"
+  "code_placeholder": "Saisir un identifiant technique unique",
+  "export_all": "Exporter tout",
+  "export_filtered": "Exporter filtré",
+  "export_preparing": "Préparation du CSV…",
+  "export_ready": "CSV prêt",
+  "export_retry": "Télécharger le fichier"
 }
