@@ -311,3 +311,5 @@ main>#placeArea{padding:20px 24px;overflow:auto;min-height:0;min-width:0;flex:1}
 .record-geo #fields>label{display:block}
 .ds-place-dialog .record-advanced>summary{cursor:pointer;color:var(--ds-muted);padding:6px 0}
 .ds-place-dialog .record-advanced .record-translations{padding-top:10px}
+
+.record-options.record-options-up{top:auto;bottom:100%}

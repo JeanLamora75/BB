@@ -125,5 +125,6 @@
   "category_m": "Metropolis",
   "category_v": "Town",
   "category_p": "Village",
-  "category_l": "L (map category)"
+  "category_l": "L (map category)",
+  "capital_after_save": "Save the territory before selecting its capital."
 }

@@ -125,5 +125,6 @@
   "category_m": "Métropole",
   "category_v": "Ville",
   "category_p": "Village",
-  "category_l": "L (catégorie cartographique)"
+  "category_l": "L (catégorie cartographique)",
+  "capital_after_save": "Enregistrez le territoire avant de choisir sa capitale."
 }

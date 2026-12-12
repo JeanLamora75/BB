@@ -50,6 +50,7 @@ def fixture(language_count):
         "import {placeTypes,pitchModifiers,contextsByFamily} from './src/data-studio/services/places-core.mjs'; console.log(JSON.stringify({types:placeTypes,pitchModifiers,contextsByFamily}));"
     ], cwd=ROOT, text=True))
     region = {"code": "R01", "reference_name": "Pacifique", "name_key": "regions.r01.name", "description_key": None, "created_at": STAMP}
+    rows.pop(region['name_key'], None)
     territory = {"code": "AK", "reference_name": "Alaska", "region_id": "R01", "name_key": "territories.ak.name", "description_key": None, "capital_destination_id": "BB-D0001", "coat_of_arms_file": None, "created_at": STAMP}
     destination = {"code": "BB-D0001", "territory_id": "AK", "american_name": "Juneau", "name_key": "destinations.bb_d0001.name", "description_key": None, "category": "M", "illustration_file": None, "created_at": STAMP}
     parameters = {"stock_size": 4, "refresh_minutes": 360, "price_modifier": 0}
