@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "resource": {
+    "id": "REL01-B",
+    "path": "assets/world/mountains/REL01-B.png",
+    "sha256": "b7aa6c700e864c685f9829cebfcc46f9a78646087ef0efa67303f3d831fe6cef",
+    "nativeWidth": 1024,
+    "nativeHeight": 1024,
+    "status": "candidate"
+  }
+}
