@@ -1,0 +1,51 @@
+name: REL01-C-R2 V2 qualification
+on:
+  push:
+    branches: [spike/world-map-ux]
+    paths:
+      - 'assets/world/mountains/REL01-C-R2.png'
+      - 'scripts/world/v2/compose_rel01_c_r2.py'
+      - 'scripts/world/v2/manifests/rel01-c-r2.json'
+      - 'scripts/world/v2/catalogues/rel01-c-r2.json'
+      - '.github/workflows/world-rel01-c-r2.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compose:
+    if: github.ref == 'refs/heads/spike/world-map-ux'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify the exact reviewed publication package
+        run: |
+          sha256sum --check <<'SHA256'
+          39fb7843d253a41e5e76e7b995f8be843ac80f2ec58b113044208f6acae97a3a  assets/world/mountains/REL01-C-R2.png
+          67ca93860f71b55b801cdb70016af60516d000d37743ccd63f7619dbe75d40ea  scripts/world/v2/compose_rel01_c_r2.py
+          0af71a2ece5cea4426057f5d4d21dc5832c5098a4def63b9516629332e814f5c  scripts/world/v2/manifests/rel01-c-r2.json
+          95a07b032fbda4c0180e3618b73699b13acaba9cff085c4631913eb5c0b4dc78  scripts/world/v2/catalogues/rel01-c-r2.json
+          SHA256
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt numpy==2.2.6
+      - name: Resolve immutable V2 component and compose 360 px overlay
+        run: |
+          echo "BB-GFX V2 exploratory | source and execution $GITHUB_SHA | manifest scripts/world/v2/manifests/rel01-c-r2.json | catalogue scripts/world/v2/catalogues/rel01-c-r2.json"
+          python -m scripts.world.v2.compose_rel01_c_r2 --commit "$GITHUB_SHA" --output rel01-c-r2-review
+          cat rel01-c-r2-review/preuves.json
+      - name: Verify reviewed overlay and mask
+        run: |
+          sha256sum --check <<'SHA256'
+          35a2617868b93040d524ca90a088952846134c4ab633cb37077b5570a8c71cda  rel01-c-r2-review/overlay-360.png
+          9988e9c680e5fbaef16a1032a1b2fafa15d451f7e1a903b64a5f362189143755  rel01-c-r2-review/land-mask.png
+          SHA256
+      - name: Preserve geometry, original REL01 resources and portraits
+        run: git diff --exit-code 2381404566f1794eb84194619662b0fafeeea84c HEAD -- lab/world assets/world/mountains/REL01-A.png assets/world/mountains/REL01-A-R2.png assets/world/mountains/REL01-B.png scripts/world/v2/compose_rel01.py scripts/world/v2/compose_rel01_r2.py scripts/world/v2/compose_rel01_b.py scripts/world/v2/catalogues/rel01-a.json scripts/world/v2/catalogues/rel01-a-r2.json scripts/world/v2/catalogues/rel01-b.json scripts/world/v2/manifests/rel01-a.json scripts/world/v2/manifests/rel01-a-r2.json scripts/world/v2/manifests/rel01-b.json scripts/portraits assets/portraits
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rel01-c-r2-v2-review
+          path: rel01-c-r2-review/
+          if-no-files-found: error
