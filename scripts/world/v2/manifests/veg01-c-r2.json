@@ -1,0 +1,207 @@
+{
+  "geometryCommit": "2f6b938f232adc5fc7bfbea3987d8f9cca05a6ad",
+  "geometryPath": "lab/world/assets/geometry/pilot.mjs",
+  "bounds": [
+    80,
+    145,
+    390,
+    445
+  ],
+  "pixelsPerUnit": 6,
+  "size": [
+    1860,
+    1800
+  ],
+  "anchors": [
+    [
+      623,
+      291
+    ],
+    [
+      531,
+      1296
+    ],
+    [
+      794,
+      883
+    ],
+    [
+      369,
+      1456
+    ],
+    [
+      992,
+      1377
+    ],
+    [
+      1211,
+      517
+    ],
+    [
+      1727,
+      959
+    ],
+    [
+      1246,
+      1746
+    ],
+    [
+      984,
+      36
+    ],
+    [
+      1110,
+      150
+    ],
+    [
+      576,
+      438
+    ],
+    [
+      858,
+      462
+    ],
+    [
+      594,
+      606
+    ],
+    [
+      414,
+      138
+    ],
+    [
+      510,
+      534
+    ],
+    [
+      714,
+      1734
+    ],
+    [
+      444,
+      804
+    ],
+    [
+      162,
+      726
+    ],
+    [
+      450,
+      1698
+    ],
+    [
+      1314,
+      780
+    ],
+    [
+      1032,
+      756
+    ],
+    [
+      1290,
+      1050
+    ],
+    [
+      1074,
+      1140
+    ],
+    [
+      1254,
+      168
+    ],
+    [
+      1584,
+      690
+    ],
+    [
+      1650,
+      234
+    ],
+    [
+      1758,
+      78
+    ],
+    [
+      1530,
+      1380
+    ],
+    [
+      1680,
+      1524
+    ],
+    [
+      1698,
+      1752
+    ],
+    [
+      1326,
+      1524
+    ],
+    [
+      1218,
+      1584
+    ],
+    [
+      1224,
+      1680
+    ],
+    [
+      1446,
+      1320
+    ],
+    [
+      1362,
+      1728
+    ]
+  ],
+  "landMaskSha256": "9988e9c680e5fbaef16a1032a1b2fafa15d451f7e1a903b64a5f362189143755",
+  "chainExecutionCommit": "6f26cc2c3831656583c7499e7e39268435938264",
+  "chainOverlaySha256": "5f152ee62b04e881ebd214b6aa30da3407c36808d5de7755bb5262e101b20c33",
+  "schemaVersion": 1,
+  "pipeline": "BB-GFX-V2-cartography-exploratory",
+  "catalogue": "scripts/world/v2/catalogues/veg01-c-r2.json",
+  "referenceCommit": "a1b36e90e20a186f1a19fce21ced7ff62870c317",
+  "landscapeExecutionCommit": "54b3964f997ad5ad4bc8ca20a42a407cd9540935",
+  "landscapeVariant": "B - Paysage ample",
+  "hillOverlaySha256": "df2168c7b5f347bcc00697cd2393aed1382b8c7aa3ca335464f9b5fe00aaf7b4",
+  "baseSha256": "ff981fc6cdaee6da9a77a0eb28d3f953b505e6e80c0a82d3cf5c813dba680e83",
+  "sourceOriginalSha256": "0b34988f5fbe5eb4b511be1a746f227551cbf351687c4942ac31913b52bf86ac",
+  "center": [
+    350,
+    870
+  ],
+  "widths": [
+    90,
+    120
+  ],
+  "groupTargets": [
+    [
+      350,
+      870,
+      120
+    ],
+    [
+      305,
+      770,
+      90
+    ],
+    [
+      565,
+      250,
+      100
+    ],
+    [
+      570,
+      480,
+      90
+    ],
+    [
+      820,
+      1350,
+      80
+    ]
+  ],
+  "forestReferenceSha256": "486bc15207b48f3a3f18367e28280cadfd5366c52d9b6a8486c891d8ed344cd0",
+  "revision": "R2",
+  "parentResourceSha256": "6e96e6d3383386fc0150c15e344b60f363c0720071001ee03fa16a8150c053d7"
+}
