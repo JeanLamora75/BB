@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "componentId": "TER01",
+  "variant": "A",
+  "status": "pending-source",
+  "source": {
+    "path": "assets/world/textures/TER01-A.png",
+    "sha256": null
+  }
+}
