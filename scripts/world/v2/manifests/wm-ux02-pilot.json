@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "pipeline": "BB-GFX-V2-cartography-exploratory",
+  "sourceCommit": "2f6b938f232adc5fc7bfbea3987d8f9cca05a6ad",
+  "geometryPath": "lab/world/assets/geometry/pilot.mjs",
+  "bounds": [
+    80,
+    145,
+    390,
+    445
+  ],
+  "pixelsPerUnit": 6,
+  "seed": 44201,
+  "materials": [
+    "R2",
+    "TER02-A",
+    "TER03-A",
+    "TER04-A"
+  ],
+  "controls": {
+    "R2": [
+      [
+        192,
+        240,
+        45,
+        95
+      ],
+      [
+        180,
+        365,
+        45,
+        90
+      ]
+    ],
+    "TER02-A": [
+      [
+        158,
+        192,
+        60,
+        78
+      ],
+      [
+        127,
+        295,
+        35,
+        100
+      ]
+    ],
+    "TER03-A": [
+      [
+        245,
+        270,
+        45,
+        125
+      ],
+      [
+        325,
+        175,
+        55,
+        80
+      ]
+    ],
+    "TER04-A": [
+      [
+        301,
+        362,
+        70,
+        95
+      ],
+      [
+        375,
+        415,
+        80,
+        100
+      ]
+    ]
+  }
+}
