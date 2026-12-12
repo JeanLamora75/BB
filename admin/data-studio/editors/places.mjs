@@ -1,3 +1,4 @@
+import {publishCsvDownload,clearCsvDownload} from '../components/csv-download.mjs';
 const copy=value=>JSON.parse(JSON.stringify(value));
 export function copyTemplate(draft,template){
  if(draft.place_type_code!==template.place_type_code)throw Error('place_ui.errors.template');
@@ -41,7 +42,7 @@ export function newPlaceCode(kind,random=globalThis.crypto){
  return '';
 }
 export function attachPlaces({panel,api,contentLanguage,status,openTranslations,allowedRow=()=>true}){
- let catalog,kind,draft,existing,serial=0,busy=false,search='',typeFilter='',selectedTemplate=null,baseline='',translationCatalog=null,translations={},translationBaseline='',translationLanguage=null,dialog=null,activeTab='identity',typeDetail=null,editorMessage='',typeDefaults=null,typeBaseline='',opening=false;
+ let catalog,kind,draft,existing,serial=0,busy=false,search='',typeFilter='',selectedTemplate=null,baseline='',translationCatalog=null,translations={},translationBaseline='',translationLanguage=null,dialog=null,activeTab='identity',typeDetail=null,editorMessage='',typeDefaults=null,typeBaseline='',opening=false,downloadArea=null,exporting=false;
  const node=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined){n.textContent=text;n.dir='auto';}return n;};
  const tr=key=>contentLanguage.label(key),ui=k=>tr('place_ui.'+k),param=k=>tr('place_parameters.'+k);
  const business=r=>r?tr(r.name_key):'';
@@ -74,27 +75,35 @@ export function attachPlaces({panel,api,contentLanguage,status,openTranslations,
  const editKey=(d,field)=>kind+'.'+idOf(d)+'.'+field;
  const route=(k,id)=>'/api/places/'+k+(id?'/'+encodeURIComponent(id):'');
  function permittedDiscard(){if(typeDetail&&typeDefaults&&JSON.stringify(typeDefaults)!==typeBaseline)return confirm(ui('confirm_leave'));return !draft||(JSON.stringify(draft)===baseline&&JSON.stringify(translations)===translationBaseline)||confirm(ui('confirm_leave'));}
- function leave(){if(busy||!permittedDiscard())return false;serial++;opening=false;draft=null;typeDetail=null;closeDialog();panel.hidden=true;panel.replaceChildren();return true;}
+ function leave(){if(busy||!permittedDiscard())return false;if(downloadArea)clearCsvDownload(downloadArea);downloadArea=null;serial++;opening=false;draft=null;typeDetail=null;closeDialog();panel.hidden=true;panel.replaceChildren();return true;}
  async function reload(){const ticket=++serial,c=await api('/api/places/catalog');if(ticket!==serial||panel.hidden)return false;catalog=c;return true;}
  async function open(next){kind=next;draft=null;existing=null;typeDetail=null;search='';typeFilter='';selectedTemplate=null;baseline='';if(await reload())renderList();}
  function listRows(){return kind==='place_types'?catalog.types:kind==='place_templates'?catalog.templates:catalog.places;}
+ function filteredRows(){const q=search.toLocaleLowerCase();return visible(listRows()).filter(r=>(!typeFilter||kind==='place_types'||r.place_type_code===typeFilter)&&[idOf(r),business(r),kind==='place_types'?ui('family_'+r.family):''].join(' ').toLocaleLowerCase().includes(q));}
+ async function exportCsv(filtered){
+  if(exporting)return;exporting=true;const target=kind,host=downloadArea;
+  try{status(ui('export_preparing'));const blob=await api('/api/places/csv/'+target,filtered?'POST':'GET',filtered?{ids:filteredRows().map(idOf)}:undefined,false,'blob');if(kind!==target||panel.hidden||downloadArea!==host)return;
+   const name=target+(filtered?'_filtre':'')+'.csv';publishCsvDownload(blob,name,host,{ready:ui('export_ready'),retry:ui('export_retry')});status(ui('export_ready')+' : '+name);
+  }finally{exporting=false;}
+ }
  function renderList(){
   if(panel.hidden||!catalog)return;
-  closeDialog();panel.replaceChildren();
+  closeDialog();if(downloadArea)clearCsvDownload(downloadArea);panel.replaceChildren();
   const listMessage=node('p');listMessage.className='ds-place-error';listMessage.dataset.placeListMessage='';listMessage.setAttribute('role','alert');listMessage.hidden=true;panel.append(listMessage);
   const bar=node('div');bar.className='toolbar ds-place-list-toolbar';
   const query=textInput(search,v=>{search=v;if(kind==='place_types')renderTypeCards();else renderRows();});query.type='search';query.placeholder=ui('search');bar.append(query);
   if(kind!=='place_types'){
    const filter=options(catalog.types.map(r=>[r.code,business(r)]),typeFilter,true);filter.options[0].textContent=ui('all');filter.onchange=()=>{typeFilter=filter.value;renderRows();};const create=button(ui('new'),async()=>{if(opening)return;create.disabled=true;const original=create.textContent;create.textContent=ui('opening');try{await start();}finally{create.disabled=false;create.textContent=original;}});create.className='';bar.append(filter,create);
   }
-  panel.append(bar);
+  bar.append(button(ui('export_all'),()=>exportCsv(false)),button(ui('export_filtered'),()=>exportCsv(true)));
+  panel.append(bar);downloadArea=node('div');downloadArea.className='ds-csv-download';downloadArea.hidden=true;downloadArea.setAttribute('role','status');panel.append(downloadArea);
   if(kind==='place_types'){renderTypeCards();return;}
   const wrap=node('div');wrap.className='table-wrap';const table=node('table'),head=node('thead'),row=node('tr'),body=node('tbody');
   for(const name of [ui('name'),ui('code'),ui('type'),...(kind==='places'?[ui('destination')]:[]),ui('edit')])row.append(node('th',name));head.append(row);table.append(head,body);wrap.append(table);panel.append(wrap);
   function renderRows(){
    body.replaceChildren();
    const q=search.toLocaleLowerCase();
-   for(const r of visible(listRows()).filter(r=>(!typeFilter||r.place_type_code===typeFilter)&&[idOf(r),business(r)].join(' ').toLocaleLowerCase().includes(q))){
+   for(const r of filteredRows()){
     const line=node('tr');line.append(node('td',business(r)),node('td',idOf(r)),node('td',kind==='place_types'?r.family:business(lookup(r.place_type_code))));
     if(kind==='places'){const d=catalog.destinations.find(x=>x.id===r.destination_id);line.append(node('td',d?business(d)+' · '+d.american_name:r.destination_id));}
     const a=node('td');a.append(button(kind==='place_types'?ui('parameters'):ui('edit'),()=>start(r)));line.append(a);body.append(line);
@@ -115,7 +124,7 @@ export function attachPlaces({panel,api,contentLanguage,status,openTranslations,
  function renderTypeCards(){
   const cards=node('div');cards.className='ds-place-type-cards';
   const term=search.toLocaleLowerCase();
-  for(const t of catalog.types.filter(t=>[business(t),t.code,ui('family_'+t.family)].join(' ').toLocaleLowerCase().includes(term))){
+  for(const t of filteredRows()){
    const card=node('article');card.className='ds-place-type-card';
    const header=node('div');header.className='ds-place-type-header';const icon=node('span',({sport:'◆',consumption:'◈',commerce:'▣',care:'✚',appearance:'✦'}[t.family]??'•'));icon.setAttribute('aria-hidden','true');icon.className='ds-place-type-icon';const words=node('div');words.append(node('h3',business(t)),node('small',ui('family_'+t.family)));header.append(icon,words);
    const fields=node('p',Object.keys(t.parameter_schema).map(k=>param('fields.'+k)).join(' · '));fields.className='hint';

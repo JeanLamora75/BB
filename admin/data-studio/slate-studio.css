@@ -255,3 +255,6 @@ main>#placeArea{padding:20px 24px;overflow:auto;min-height:0;min-width:0;flex:1}
 .ds-place-dialog .ds-place-actions button:not([type=submit]){order:1}
 
 .ds-place-duration{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
+
+.ds-csv-download{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 12px;margin:0 0 12px;border:1px solid var(--ds-border);border-radius:8px;background:var(--ds-surface);overflow-wrap:anywhere;font-size:13px}
+.ds-csv-download .ds-csv-link{color:var(--ds-text);text-decoration:underline;font-weight:650;cursor:pointer}

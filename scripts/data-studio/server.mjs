@@ -1,3 +1,4 @@
+import {exportPlacesCsv} from '../../src/data-studio/services/places-csv.mjs';
 import {placeCatalog,getPlace,savePlace,deletePlace,savePlaceDefaults} from '../../src/data-studio/services/places.mjs';
 import {businessLocalization,resolveMessages} from '../../src/data-studio/services/localization-integration.mjs';
 import {exportTranslationCsv,previewTranslationCsv,confirmTranslationCsv} from '../../src/data-studio/services/translation-csv.mjs';
@@ -17,7 +18,7 @@ import {readFile} from 'node:fs/promises';
 import {randomBytes,timingSafeEqual} from 'node:crypto';
 import {createDatabase} from '../../src/data-studio/database.mjs';
 import {config,domain,listRecords,saveRecord,deleteRecord,dependencies,updateWithDependencies} from '../../src/data-studio/services/references.mjs';
-const assets={'/editors/places.mjs':['editors/places.mjs','text/javascript; charset=utf-8'],'/components/overview.mjs':['components/overview.mjs','text/javascript; charset=utf-8'],'/slate-studio.mjs':['slate-studio.mjs','text/javascript; charset=utf-8'],'/slate-studio.css':['slate-studio.css','text/css; charset=utf-8'],'/components/sponsor-view.mjs':['components/sponsor-view.mjs','text/javascript; charset=utf-8'],'/components/reference-csv.mjs':['components/reference-csv.mjs','text/javascript; charset=utf-8'],'/components/business-labels.mjs':['components/business-labels.mjs','text/javascript; charset=utf-8'],'/components/content-language.mjs':['components/content-language.mjs','text/javascript; charset=utf-8'],'/editors/localization.mjs':['editors/localization.mjs','text/javascript; charset=utf-8'],'/editors/laboratory.mjs':['editors/laboratory.mjs','text/javascript; charset=utf-8'],'/editors/items.mjs':['editors/items.mjs','text/javascript; charset=utf-8'],'/editors/objectives.mjs':['editors/objectives.mjs','text/javascript; charset=utf-8'],'/editors/events.mjs':['editors/events.mjs','text/javascript; charset=utf-8'],'/editors/simulation.mjs':['editors/simulation.mjs','text/javascript; charset=utf-8'],'/editors/resolutions.mjs':['editors/resolutions.mjs','text/javascript; charset=utf-8'],'/editors/effects.mjs':['editors/effects.mjs','text/javascript; charset=utf-8'],'/':['index.html','text/html; charset=utf-8'],'/app.mjs':['app.mjs','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8']};
+const assets={'/components/csv-download.mjs':['components/csv-download.mjs','text/javascript; charset=utf-8'],'/editors/places.mjs':['editors/places.mjs','text/javascript; charset=utf-8'],'/components/overview.mjs':['components/overview.mjs','text/javascript; charset=utf-8'],'/slate-studio.mjs':['slate-studio.mjs','text/javascript; charset=utf-8'],'/slate-studio.css':['slate-studio.css','text/css; charset=utf-8'],'/components/sponsor-view.mjs':['components/sponsor-view.mjs','text/javascript; charset=utf-8'],'/components/reference-csv.mjs':['components/reference-csv.mjs','text/javascript; charset=utf-8'],'/components/business-labels.mjs':['components/business-labels.mjs','text/javascript; charset=utf-8'],'/components/content-language.mjs':['components/content-language.mjs','text/javascript; charset=utf-8'],'/editors/localization.mjs':['editors/localization.mjs','text/javascript; charset=utf-8'],'/editors/laboratory.mjs':['editors/laboratory.mjs','text/javascript; charset=utf-8'],'/editors/items.mjs':['editors/items.mjs','text/javascript; charset=utf-8'],'/editors/objectives.mjs':['editors/objectives.mjs','text/javascript; charset=utf-8'],'/editors/events.mjs':['editors/events.mjs','text/javascript; charset=utf-8'],'/editors/simulation.mjs':['editors/simulation.mjs','text/javascript; charset=utf-8'],'/editors/resolutions.mjs':['editors/resolutions.mjs','text/javascript; charset=utf-8'],'/editors/effects.mjs':['editors/effects.mjs','text/javascript; charset=utf-8'],'/':['index.html','text/html; charset=utf-8'],'/app.mjs':['app.mjs','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8']};
 function send(res,status,value){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(value));}
 async function body(req,limit=65536){
  if(req.headers['content-type']!=='application/json')throw Object.assign(Error('JSON requis'),{status:415});
@@ -45,6 +46,15 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
     return;
    }
    if(path==='/api/places/catalog'&&req.method==='GET')return send(res,200,await placeCatalog(db));
+   const placeCsv=path.match(/^\/api\/places\/csv\/(place_types|place_templates|places)$/);
+   if(placeCsv){
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    if(!['GET','POST'].includes(req.method))return send(res,405,{error:'Opération interdite'});
+    const ids=req.method==='POST'?(await body(req,1100000))?.ids:null;
+    if(req.method==='POST'&&!Array.isArray(ids))return send(res,400,{error:'Liste des identifiants requise'});
+    const csv=await exportPlacesCsv(db,placeCsv[1],ids);
+    res.writeHead(200,{'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="'+placeCsv[1]+'.csv"'});res.end(csv);return;
+   }
    const defaultsRoute=path.match(/^\/api\/places\/place_types\/([a-z][a-z0-9_]{0,79})\/defaults$/);
    if(defaultsRoute&&req.method==='PUT'){
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});

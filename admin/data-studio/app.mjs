@@ -1,3 +1,4 @@
+import {publishCsvDownload,clearCsvDownload} from './components/csv-download.mjs';
 import {attachPlaces} from '/editors/places.mjs';
 import {attachOverview} from '/components/overview.mjs';
 import {createSponsorView,referenceImage} from '/components/sponsor-view.mjs';
@@ -233,10 +234,13 @@ await contentLanguage.refresh().catch(e=>status(e.message,true));overview=attach
 async function showOverview(){if(busy||placeEditor&&!placeEditor.leave())return;epoch++;closeEditor();closeCsv();el('referenceArea').hidden=true;el('laboratory').hidden=true;el('localization').hidden=true;sponsorView.render([],false);el('overview').hidden=false;el('title').textContent='Vue d’ensemble';status('');for(const b of el('nav').querySelectorAll('button[data-table]'))b.setAttribute('aria-current','false');el('overviewOpen').setAttribute('aria-current','true');await overview.show();}
 async function showLocalization(key=''){if(busy)return;if(!leaveOverview())return;epoch++;closeEditor();el('referenceArea').hidden=true;sponsorView.render([],false);el('laboratory').hidden=true;el('localization').hidden=false;el('title').textContent='Localisation';status('');for(const b of el('nav').querySelectorAll('button[data-table]'))b.setAttribute('aria-current','false');await openLocalization(key,contentLanguage.language);}
 contentLanguage.subscribe(()=>{if(placeEditor){const label=k=>contentLanguage.label('place_ui.'+k);el('placesNavTitle').textContent=label('title');el('placesNavTitle').title=label('title');el('placesNavTitle').setAttribute('aria-label',label('title'));el('placeTypesOpen').textContent=label('types');el('placeTemplatesOpen').textContent=label('templates');el('placesOpen').textContent=label('places');placeEditor.languageChanged();}render();const input=el('fields').querySelector('[name=name_key]');const hint=el('fields').querySelector('[data-translation-hint]');if(input&&hint)hint.textContent=translatedName(input.value);for(const opt of el('fields').querySelectorAll('option[data-name-key]'))opt.textContent=translatedName(opt.dataset.nameKey)+' · '+opt.value;});
-function closeCsv(){csvPlan=null;el('csvPanel').hidden=true;el('csvConfirm').disabled=true;el('csvFile').value='';}
-function download(text,name){const url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-async function exportServer(action){if(busy||!current)return;const t=current;const r=await fetch('/api/csv/'+t+'/'+action,{headers:{'x-bb-token':token}});if(!r.ok)throw Error('Export impossible');download(await r.blob(),t+(action==='template'?'_modele':'')+'.csv');}
-function guarded(fn){return ()=>Promise.resolve().then(fn).catch(e=>status(e.message,true));}
+function closeCsv(){clearCsvDownload(el('csvDownload'));csvPlan=null;el('csvPanel').hidden=true;el('csvConfirm').disabled=true;el('csvFile').value='';}
+function download(text,name){publishCsvDownload(text,name,el('csvDownload'));status('CSV prêt : '+name+' — lien de téléchargement disponible.');}
+async function exportServer(action){
+ if(busy||!current)return;const t=current;status('Préparation du CSV…');
+ const blob=await api('/api/csv/'+t+'/'+action,'GET',undefined,false,'blob');
+ if(current===t&&!el('referenceArea').hidden)download(blob,t+(action==='template'?'_modele':'')+'.csv');
+}
 el('csvTemplate').onclick=guarded(()=>exportServer('template'));
 el('csvAll').onclick=guarded(()=>exportServer('export'));
 el('csvFiltered').onclick=guarded(()=>{
