@@ -1,10 +1,12 @@
 import { execFile, spawn } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { promisify } from 'node:util';
 import { createServer } from 'node:net';
-import { lstat, readFile, mkdir, open, unlink, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { lstat, readFile, mkdir, open, unlink, mkdtemp, rm, writeFile, rename } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { distribution, runtimePaths } from './postgres-contract.mjs';
 import { createLifecycle } from './lifecycle-core.mjs';
+import { recoverPostmasterResidue,samePidSnapshot } from './postgres-recovery.mjs';
 const exec=promisify(execFile);
 async function info(p){try{return await lstat(p);}catch(e){if(e.code==='ENOENT')return null;throw e;}}
 async function directory(p){const parent=dirname(p);if(parent!==p)await directory(parent);const s=await info(p);if(!s?.isDirectory()||s.isSymbolicLink())throw Error('unsafe runtime directory');}
@@ -35,6 +37,24 @@ export function createPostgresRuntime(progress=()=>{}){
     try{return (await exec(executable,args,{env:pgEnv(),windowsHide:true,timeout:45000,maxBuffer:1024*1024,...options})).stdout;}
     catch(e){const error=Error(name+' failed');if(typeof e.code==='number')error.exitCode=e.code;throw error;}
   }
+  async function controlStatus(){
+    try{await command('pg_ctl',['status','-D',p.pgdata]);return 'running';}
+    catch(e){if(e.exitCode===3)return 'stopped';throw Error('uncertain status');}
+  }
+  async function snapshot(){
+    await file(pidPath);
+    const stamp=s=>[s.dev,s.ino,s.size,s.mtimeNs,s.ctimeNs].join(':');
+    const before=await lstat(pidPath,{bigint:true});
+    if(!before.isFile()||before.isSymbolicLink()||before.nlink!==1n||before.size>4096n)throw Error('unsafe PID file');
+    const text=await read(pidPath);
+    const after=await lstat(pidPath,{bigint:true});
+    if(!after.isFile()||after.isSymbolicLink()||after.nlink!==1n||stamp(before)!==stamp(after))throw Error('PID file changed');
+    return {text,stamp:stamp(after)};
+  }
+  function processAbsent(pid){
+    try{process.kill(pid,0);return false;}
+    catch(e){return e.code==='ESRCH';}
+  }
   const adapter={
     async locked(fn){await directory(p.root);const lock=join(p.root,'preparation.lock'),h=await open(lock,'wx',0o600);try{return await fn();}finally{await h.close();await unlink(lock);}},
     async inspect(){
@@ -46,7 +66,24 @@ export function createPostgresRuntime(progress=()=>{}){
       const control=await command('pg_controldata',['-D',p.pgdata]);const systemId=control.match(/^Database system identifier:\s*(\d+)\s*$/m)?.[1];if(!systemId)throw Error('cluster system identifier unavailable');
       return {id:m.id,systemId,data:canonical(p.pgdata),host:m.host,port:m.port,major:m.major};
     },
-    async status(){try{await command('pg_ctl',['status','-D',p.pgdata]);await file(pidPath);return 'running';}catch(e){if(e.exitCode===3&&!await info(pidPath))return 'stopped';throw Error('uncertain status');}},
+    async status(){
+      const state=await controlStatus();
+      if(state==='running'){await file(pidPath);return state;}
+      if(await info(pidPath)){await file(pidPath);return 'pid-residue';}
+      return state;
+    },
+    async recoverResidue(expected){
+      const current=await adapter.inspect();
+      if(JSON.stringify(current)!==JSON.stringify(expected))throw Error('local cluster identity changed');
+      await recoverPostmasterResidue({
+        snapshot,controlStatus,processAbsent,portFree:adapter.portFree,
+        async archive(first){
+          const backup=join(p.pgdata,'postmaster.pid.stale.'+randomUUID());
+          if(await info(backup)||!samePidSnapshot(first,await snapshot()))throw Error('residual PID changed');
+          await rename(pidPath,backup);
+        }
+      },expected,canonical);
+    },
     async portFree(e){return new Promise(resolve=>{const s=createServer();s.once('error',()=>resolve(false));s.listen({host:e.host,port:e.port,exclusive:true},()=>s.close(err=>resolve(!err)));});},
     async start(e){
       if(await info(pidPath))throw Error('postmaster identity already exists');
