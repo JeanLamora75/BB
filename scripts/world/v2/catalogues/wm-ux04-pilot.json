@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "cfefe2cd3920d66d783516e1fcaeee86e78a7b66",
+  "resources": [
+    {
+      "id": "M01",
+      "path": "assets/world/mountains/B02-M01.png",
+      "gitBlobSha": "60eaa4c5c326a50498c2d1ad7e4530c5dad3c563"
+    },
+    {
+      "id": "M02",
+      "path": "assets/world/mountains/B02-M02.png",
+      "gitBlobSha": "336b0ec4153ed895a53fb4f2060c7e7088fecbc3"
+    },
+    {
+      "id": "M03",
+      "path": "assets/world/mountains/B02-M03.png",
+      "gitBlobSha": "7b46c0d1d25f75a71b0a98629b3067824f1e2ceb"
+    },
+    {
+      "id": "F01",
+      "path": "assets/world/forests/B03-F01.png",
+      "gitBlobSha": "15bb61f01286cd163dcf11195d9bbe85f1362760"
+    },
+    {
+      "id": "F02",
+      "path": "assets/world/forests/B03-F02.png",
+      "gitBlobSha": "d81330811c1d8161175127f70d5caa30c01a23d1"
+    },
+    {
+      "id": "F03",
+      "path": "assets/world/forests/B03-F03.png",
+      "gitBlobSha": "337d95685cdfc957e2bf546491b6bb12ad050cdb"
+    }
+  ]
+}
