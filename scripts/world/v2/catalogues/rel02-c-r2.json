@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "resource": {
+    "id": "REL02-C-R2",
+    "path": "assets/world/hills/REL02-C-R2.png",
+    "sha256": "0447ccd2ed565e899aac47a9981a13869e4b243a885250ee90fcf2adea59ebd2",
+    "nativeWidth": 1024,
+    "nativeHeight": 1024,
+    "status": "candidate"
+  }
+}
