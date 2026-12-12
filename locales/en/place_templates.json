@@ -1,0 +1,11 @@
+{
+  "tpl_shop_apothecary": {
+    "name": "Apothecary"
+  },
+  "tpl_shop_blacksmith": {
+    "name": "Blacksmith"
+  },
+  "tpl_shop_black_market": {
+    "name": "Black market"
+  }
+}

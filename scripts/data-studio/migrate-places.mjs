@@ -2,8 +2,44 @@ import {isDeepStrictEqual} from 'node:util';
 import {readFile} from 'node:fs/promises';
 import {connectionOptions,readCredentials} from '../../src/data-studio/database.mjs';
 import {assertMigrationIdentity} from './sponsors-images-core.mjs';
-import {placeTables,placeColumns,placeTypes,inventory} from '../../src/data-studio/services/places-core.mjs';
+import {placeTables,placeColumns,placeTypes,inventory,legacyShopTypes,shopTemplateSeeds} from '../../src/data-studio/services/places-core.mjs';
 const ddl=await readFile(new URL('../../data/schema/places-v1.sql',import.meta.url),'utf8');
+
+// Recognize exactly the previous eight-type contract, never an arbitrary partial catalogue.
+export function classifyPlaceTypes(types){
+ const shop=placeTypes.find(t=>t.code==='shop');
+ const same=(r,t)=>r.code===t.code&&r.family===t.family&&isDeepStrictEqual(r.parameter_schema,t.parameter_schema);
+ if(!placeTypes.every(t=>types.some(r=>same(r,t))))return 'incompatible';
+ if(types.length===placeTypes.length)return 'current';
+ if(types.length===placeTypes.length+legacyShopTypes.length&&legacyShopTypes.every(code=>types.some(r=>same(r,{...shop,code}))))return 'legacy';
+ return 'incompatible';
+}
+// Caller holds the migration transaction and owner identity. No permanent tables or FKs are dropped.
+export async function consolidateShopTypes(c){
+ await c.query('LOCK TABLE public.place_types, public.place_templates, public.places IN SHARE ROW EXCLUSIVE MODE');
+ await c.query('CREATE TEMP TABLE bb_shop_template_links (id text PRIMARY KEY, template_code text NOT NULL) ON COMMIT DROP');
+ const links=await c.query('INSERT INTO pg_temp.bb_shop_template_links(id,template_code) SELECT id,template_code FROM public.places WHERE place_type_code=ANY($1::text[]) AND template_code IS NOT NULL',[legacyShopTypes]);
+ // Temporarily detach legacy template references so that the immediate composite FK remains valid.
+ await c.query('UPDATE public.places SET template_code=NULL WHERE place_type_code=ANY($1::text[]) AND template_code IS NOT NULL',[legacyShopTypes]);
+ // Keep explicit specialties, and recover the old type as specialty only if none was specified.
+ for(const table of ['place_templates','places']){
+  await c.query("UPDATE public."+table+" SET parameters=CASE WHEN COALESCE(parameters->>'shop_category','')='' THEN jsonb_set(parameters,'{shop_category}',to_jsonb(place_type_code),true) ELSE parameters END,place_type_code='shop' WHERE place_type_code=ANY($1::text[])",[legacyShopTypes]);
+ }
+ const restored=await c.query('UPDATE public.places AS p SET template_code=l.template_code FROM pg_temp.bb_shop_template_links AS l WHERE p.id=l.id');
+ if(restored.rowCount!==links.rowCount)throw Error('BB-PLACES: liens de gabarits non restaures');
+ const removed=await c.query('DELETE FROM public.place_types WHERE code=ANY($1::text[])',[legacyShopTypes]);
+ if(removed.rowCount!==legacyShopTypes.length)throw Error('BB-PLACES: types historiques incomplets');
+}
+export async function seedShopTemplates(c){
+ for(const seed of shopTemplateSeeds){
+  const found=await c.query("SELECT code FROM public.place_templates WHERE place_type_code='shop' AND parameters->>'shop_category'=$1 LIMIT 1",[seed.parameters.shop_category]);
+  if(found.rows.length)continue;
+  // No overwrite of an existing user template, even if a reserved code is occupied.
+  const result=await c.query('INSERT INTO public.place_templates(code,place_type_code,name_key,description_key,parameters) VALUES($1,$2,$3,$4,$5) ON CONFLICT(code) DO NOTHING',[seed.code,seed.place_type_code,seed.name_key,seed.description_key,seed.parameters]);
+  if(result.rowCount!==1)throw Error('BB-PLACES: code de gabarit reserve deja utilise');
+ }
+}
+
 export async function migratePlacesOnClient(c,database,sessionId){
  await c.query('BEGIN');
  try{
@@ -22,12 +58,17 @@ export async function migratePlacesOnClient(c,database,sessionId){
    const actual=cols.filter(c=>c.table_name===t);
    if(JSON.stringify(actual.map(c=>c.column_name))!==JSON.stringify(placeColumns[t])||actual.some(c=>c.data_type!==({created_at:'timestamp with time zone',parameters:'jsonb',parameter_schema:'jsonb',selection_weight:'integer',price_modifier:'numeric',probability_override:'numeric'}[c.column_name]??'text')))throw Error('BB-PLACES: schema incompatible');
   }
-  const types=(await c.query('SELECT code,family,parameter_schema FROM public.place_types ORDER BY code')).rows;
-  if(types.length!==placeTypes.length||placeTypes.some(t=>!types.some(r=>r.code===t.code&&r.family===t.family&&isDeepStrictEqual(r.parameter_schema,t.parameter_schema))))throw Error('BB-PLACES: types incompatibles');
+  await c.query('LOCK TABLE public.place_types, public.place_templates, public.places IN SHARE ROW EXCLUSIVE MODE');
+  const readTypes=async()=>(await c.query('SELECT code,family,parameter_schema FROM public.place_types ORDER BY code')).rows;
+  const version=classifyPlaceTypes(await readTypes());
+  if(version==='incompatible')throw Error('BB-PLACES: types incompatibles');
+  if(version==='legacy')await consolidateShopTypes(c);
+  if(classifyPlaceTypes(await readTypes())!=='current')throw Error('BB-PLACES: consolidation incomplete');
+  if(state==='absent'||version==='legacy')await seedShopTemplates(c);
   const role=database==='bb'?'bb_app':'bb_test';
   const permissions=await c.query("SELECT has_table_privilege($1,'public.place_types','SELECT') AND NOT has_table_privilege($1,'public.place_types','UPDATE') AND (SELECT bool_and(has_table_privilege($1,'public.'||t,p)) FROM unnest($2::text[]) AS t CROSS JOIN unnest(ARRAY['SELECT','INSERT','UPDATE','DELETE']) AS p) AS ok",[role,placeTables.slice(1)]);
   if(permissions.rows[0]?.ok!==true)throw Error('BB-PLACES: droits incomplets');
-  await c.query('COMMIT');return state==='absent'?'created':'ready';
+  await c.query('COMMIT');return state==='absent'?'created':version==='legacy'?'consolidated':'ready';
  }catch(e){try{await c.query('ROLLBACK');}catch{}throw e;}
 }
 export async function migratePlaces(sessionId){

@@ -66,5 +66,10 @@
     "gfi": "Déplacement supplémentaire",
     "dodge": "Esquive",
     "injury": "Blessure"
+  },
+  "shop_categories": {
+    "apothecary": "Apothicaire",
+    "blacksmith": "Forgeron",
+    "black_market": "Marché noir"
   }
 }

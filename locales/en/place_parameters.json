@@ -66,5 +66,10 @@
     "gfi": "Going for it",
     "dodge": "Dodge",
     "injury": "Injury"
+  },
+  "shop_categories": {
+    "apothecary": "Apothecary",
+    "blacksmith": "Blacksmith",
+    "black_market": "Black market"
   }
 }

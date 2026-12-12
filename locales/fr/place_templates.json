@@ -1,0 +1,11 @@
+{
+  "tpl_shop_apothecary": {
+    "name": "Apothicaire"
+  },
+  "tpl_shop_blacksmith": {
+    "name": "Forgeron"
+  },
+  "tpl_shop_black_market": {
+    "name": "Marché noir"
+  }
+}

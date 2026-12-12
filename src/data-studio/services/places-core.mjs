@@ -95,96 +95,6 @@ export const placeTypes=Object.freeze([
     }
   },
   {
-    "code": "apothecary",
-    "family": "commerce",
-    "name_key": "place_types.apothecary.name",
-    "description_key": null,
-    "parameter_schema": {
-      "shop_category": {
-        "kind": "code",
-        "optional": true,
-        "default": null
-      },
-      "stock_size": {
-        "kind": "integer",
-        "min": 0,
-        "default": 4,
-        "optional": false
-      },
-      "refresh_days": {
-        "kind": "integer",
-        "min": 1,
-        "default": 3,
-        "optional": false
-      },
-      "price_modifier": {
-        "kind": "number",
-        "min": -100,
-        "default": 0
-      }
-    }
-  },
-  {
-    "code": "blacksmith",
-    "family": "commerce",
-    "name_key": "place_types.blacksmith.name",
-    "description_key": null,
-    "parameter_schema": {
-      "shop_category": {
-        "kind": "code",
-        "optional": true,
-        "default": null
-      },
-      "stock_size": {
-        "kind": "integer",
-        "min": 0,
-        "default": 4,
-        "optional": false
-      },
-      "refresh_days": {
-        "kind": "integer",
-        "min": 1,
-        "default": 3,
-        "optional": false
-      },
-      "price_modifier": {
-        "kind": "number",
-        "min": -100,
-        "default": 0
-      }
-    }
-  },
-  {
-    "code": "black_market",
-    "family": "commerce",
-    "name_key": "place_types.black_market.name",
-    "description_key": null,
-    "parameter_schema": {
-      "shop_category": {
-        "kind": "code",
-        "optional": true,
-        "default": null
-      },
-      "stock_size": {
-        "kind": "integer",
-        "min": 0,
-        "default": 4,
-        "optional": false
-      },
-      "refresh_days": {
-        "kind": "integer",
-        "min": 1,
-        "default": 3,
-        "optional": false
-      },
-      "price_modifier": {
-        "kind": "number",
-        "min": -100,
-        "default": 0
-      }
-    }
-  },
-  {
     "code": "healer",
     "family": "care",
     "name_key": "place_types.healer.name",
@@ -237,6 +147,12 @@ export const placeTypes=Object.freeze([
     }
   }
 ]);
+// Only the shop type is commercial. The former type codes are now specialties.
+export const legacyShopTypes=Object.freeze(["apothecary","blacksmith","black_market"]);
+export const shopTemplateSeeds=Object.freeze(legacyShopTypes.map(category=>({
+ code:'tpl_shop_'+category,place_type_code:'shop',name_key:'place_templates.tpl_shop_'+category+'.name',
+ description_key:null,parameters:{shop_category:category,stock_size:4,refresh_days:3,price_modifier:0}
+})));
 export const placeTables=Object.freeze(["place_types","place_templates","places","place_items","place_events"]);
 export const placeColumns=Object.freeze({"place_types":["code","name_key","description_key","family","parameter_schema","created_at"],"place_templates":["code","place_type_code","name_key","description_key","parameters","created_at"],"places":["id","destination_id","place_type_code","template_code","name_key","description_key","illustration_file","parameters","created_at"],"place_items":["id","place_id","template_code","item_code","selection_weight","price_modifier","created_at"],"place_events":["id","place_id","template_code","event_code","context_code","selection_mode","selection_weight","probability_override","created_at"]});
 export const pitchModifiers=Object.freeze({grass:null,astrogranite:{roll:'armour',delta:1},dirt:null,mud:{roll:'pickup',delta:-1},sand:{roll:'gfi',delta:-1},ice:{roll:'dodge',delta:-1},snow:{roll:'gfi',delta:-1},rock:{roll:'injury',delta:1},swamp:{roll:'pickup',delta:-1},thick_moss:{roll:'armour',delta:-1},enchanted_grass:{roll:'dodge',delta:1}});

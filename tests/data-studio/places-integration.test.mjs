@@ -12,15 +12,17 @@ function fixture(state){
   if(sql.includes('information_schema.tables'))return {rows:(state==='ready'?placeTables:state==='partial'?['places']:[]).map(table_name=>({table_name}))};
   if(sql.includes('information_schema.columns'))return {rows:Object.entries(placeColumns).flatMap(([table_name,cs])=>cs.map(column_name=>({table_name,column_name,data_type:types[column_name]??'text'})))};
   if(sql.startsWith('SELECT code,family'))return {rows:placeTypes};
+  if(sql.startsWith('INSERT INTO public.place_templates'))return {rows:[],rowCount:1};
   if(sql.includes('has_table_privilege'))return {rows:[{ok:state!=='rights'}]};
   return {rows:[]};
  }};
  return {client,calls};
 }
-test('first migration seeds eight types and commits; repeat is non-destructive',async()=>{
+test('first migration seeds five types and three templates; repeat is non-destructive',async()=>{
  for(const state of ['fresh','ready']){
   const f=fixture(state);assert.equal(await migratePlacesOnClient(f.client,'bb','cluster'),state==='fresh'?'created':'ready');
   assert.equal(f.calls.filter(([s])=>s.startsWith('INSERT INTO public.place_types')).length,state==='fresh'?1:0);
+  assert.equal(f.calls.filter(([s])=>s.startsWith('INSERT INTO public.place_templates')).length,state==='fresh'?3:0);
   assert.equal(f.calls.at(-1)[0],'COMMIT');
  }
 });
