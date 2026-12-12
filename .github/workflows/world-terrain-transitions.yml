@@ -1,0 +1,33 @@
+name: WM-UX02.3 V2 terrain transitions
+on:
+  push:
+    branches: [spike/world-map-ux]
+    paths:
+      - 'scripts/world/v2/transitions.py'
+      - 'scripts/world/v2/manifests/wm-ux02-transitions.json'
+      - '.github/workflows/world-terrain-transitions.yml'
+permissions:
+  contents: read
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt numpy==2.2.6
+      - name: Produce three transitions from immutable V2 sources
+        run: |
+          echo "BB-GFX V2 | inputs 2f6b938f232adc5fc7bfbea3987d8f9cca05a6ad | execution $GITHUB_SHA | scripts/world/v2/manifests/wm-ux02-transitions.json"
+          python -m scripts.world.v2.transitions --commit "$GITHUB_SHA" --output transitions-review
+          cat transitions-review/composition-evidence.json
+      - name: Preserve qualified inputs and portraits
+        run: git diff --exit-code 2f6b938f232adc5fc7bfbea3987d8f9cca05a6ad HEAD -- assets/world/textures scripts/world/v2/ter01.py scripts/world/v2/catalogues scripts/portraits assets/portraits
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wm-ux02-transitions-review
+          path: transitions-review/
+          if-no-files-found: error

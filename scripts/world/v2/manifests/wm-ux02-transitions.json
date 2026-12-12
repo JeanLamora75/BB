@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "pipeline": "BB-GFX-V2-cartography-exploratory",
+  "sourceCommit": "2f6b938f232adc5fc7bfbea3987d8f9cca05a6ad",
+  "width": 1536,
+  "height": 1024,
+  "overlap": 512,
+  "experiments": [
+    {
+      "id": "TR01",
+      "left": "R2",
+      "right": "TER02-A",
+      "seed": 1101
+    },
+    {
+      "id": "TR02",
+      "left": "R2",
+      "right": "TER03-A",
+      "seed": 1102
+    },
+    {
+      "id": "TR03",
+      "left": "TER03-A",
+      "right": "TER04-A",
+      "seed": 1103
+    }
+  ]
+}
