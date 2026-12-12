@@ -1,0 +1,38 @@
+name: TER01-A-R2 V2 review
+on:
+  push:
+    branches: [spike/world-map-ux]
+    paths:
+      - 'assets/world/textures/TER01-A-R2.png'
+      - 'assets/world/textures/TER01-A-R2-1024.png'
+permissions:
+  contents: read
+jobs:
+  qualification:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt numpy==2.2.6
+      - name: Verify the two approved source files
+        run: |
+          sha256sum -c <<'HASHES'
+          6e58d27531149f5203c236c444e3336983b1fd4b06ac0ad52eaa6ccc3ff1ea74  assets/world/textures/TER01-A-R2.png
+          7e71bb22a984f2e66ff87893a981a0ba27cd216ffb0e34275083ef3ddf159485  assets/world/textures/TER01-A-R2-1024.png
+          HASHES
+      - name: V2 production from exact source commit
+        run: |
+          echo "BB-GFX V2 cartography exploratory | source commit $GITHUB_SHA | scripts/world/v2/manifests/ter01-a-r2.json | scripts/world/v2/catalogues/ter01-a-r2.json"
+          python -m scripts.world.v2.ter01 produce --revision R2 --commit "$GITHUB_SHA" --output ter01-r2-review
+          cat ter01-r2-review/composition-evidence.json
+      - name: Verify preservation of R1
+        run: git diff --exit-code a0c1801451d9c5dabd32116c6224fb7e1e851748 HEAD -- assets/world/textures/TER01-A.png scripts/world/v2/manifests/ter01.json scripts/world/v2/catalogues/ter01.json scripts/portraits assets/portraits
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ter01-a-r2-review
+          path: ter01-r2-review/
+          if-no-files-found: error

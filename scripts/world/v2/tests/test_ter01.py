@@ -102,6 +102,23 @@ class TerrainTests(unittest.TestCase):
         with self.assertRaises(ResolutionError):
             ter01.catalogue_for(self.root, "HEAD")
 
+    def test_revision_r2_independent(self):
+        target = self.root / ter01.R2_SOURCE
+        self.image.save(target)
+        self.write(ter01.R2_MANIFEST, ter01.R2_EXPECTED)
+        source_commit = self.commit("R2 source")
+        r2 = ter01.catalogue_for(self.root, source_commit, "R2")
+        self.assertEqual(r2["variant"], "A-R2")
+        self.assertEqual(r2["source"]["path"], ter01.R2_SOURCE)
+        self.write(ter01.R2_CATALOGUE, r2)
+        sha = self.commit("R2 catalogue")
+        ter01.produce(self.root, sha, self.root / "r2", "R2")
+        ter01.produce(self.root, sha, self.root / "r1")
+        for revision, expected in (("r2", "A-R2"), ("r1", "A")):
+            evidence = json.loads((self.root / revision / "composition-evidence.json").read_text())
+            self.assertEqual(evidence["manifest"]["variant"], expected)
+            self.assertTrue(evidence["quadrantsPixelIdentical"])
+
     def test_uniform_seams(self):
         metrics = ter01.edge_metrics(Image.new("RGBA", ter01.SIZE, (1,2,3,255)))
         self.assertEqual(metrics["leftRightMeanAbsRGB"], [0,0,0])

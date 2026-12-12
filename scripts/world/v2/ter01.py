@@ -22,6 +22,19 @@ EXPECTED = {
     "repeat": 2, "format": "PNG", "modeImage": "RGBA", "opaque": True,
 }
 
+R2_MANIFEST = "scripts/world/v2/manifests/ter01-a-r2.json"
+R2_CATALOGUE = "scripts/world/v2/catalogues/ter01-a-r2.json"
+R2_SOURCE = "assets/world/textures/TER01-A-R2-1024.png"
+R2_EXPECTED = dict(EXPECTED, variant="A-R2")
+
+
+def specification(revision):
+    if revision == "R1":
+        return MANIFEST, CATALOGUE, SOURCE, EXPECTED
+    if revision == "R2":
+        return R2_MANIFEST, R2_CATALOGUE, R2_SOURCE, R2_EXPECTED
+    raise ValueError("Unsupported terrain revision")
+
 
 def exact_commit(root, commit):
     if not re.fullmatch(r"[a-f0-9]{40}", commit) or (
@@ -40,41 +53,43 @@ def load_image(data):
         return image.copy()
 
 
-def catalogue_for(root, commit):
+def catalogue_for(root, commit, revision="R1"):
     """Prepare a catalogue from an already committed artistic source."""
     exact_commit(root, commit)
-    data = _blob(root, commit, SOURCE)
+    _, _, source_path, expected = specification(revision)
+    data = _blob(root, commit, source_path)
     load_image(data)
     return {
-        "schemaVersion": 1, "componentId": "TER01", "variant": "A",
+        "schemaVersion": 1, "componentId": "TER01", "variant": expected["variant"],
         "status": "candidate", "source": {
-            "path": SOURCE, "sha256": hashlib.sha256(data).hexdigest(),
+            "path": source_path, "sha256": hashlib.sha256(data).hexdigest(),
         },
     }
 
 
-def resolve_terrain(root, commit):
+def resolve_terrain(root, commit, revision="R1"):
     exact_commit(root, commit)
-    manifest = _json_blob(root, commit, MANIFEST)
-    if manifest != EXPECTED or any(type(manifest[k]) is not type(v) for k, v in EXPECTED.items()):
+    manifest_path, catalogue_path, source_path, expected = specification(revision)
+    manifest = _json_blob(root, commit, manifest_path)
+    if manifest != expected or any(type(manifest[k]) is not type(v) for k, v in expected.items()):
         raise ValueError("Unsupported TER01 manifest")
-    catalogue = _json_blob(root, commit, CATALOGUE)
+    catalogue = _json_blob(root, commit, catalogue_path)
     if not isinstance(catalogue, dict) or set(catalogue) != {
         "schemaVersion", "componentId", "variant", "status", "source"
     }:
         raise ValueError("Invalid TER01 catalogue")
     if type(catalogue["schemaVersion"]) is not int or catalogue["schemaVersion"] != 1 or (
         catalogue["componentId"], catalogue["variant"], catalogue["status"]
-    ) != ("TER01", "A", "candidate"):
+    ) != ("TER01", expected["variant"], "candidate"):
         raise ValueError("Catalogue not ready for candidate production")
     source = catalogue["source"]
     if not isinstance(source, dict) or set(source) != {"path", "sha256"} or (
-        source["path"] != SOURCE or not isinstance(source["sha256"], str)
+        source["path"] != source_path or not isinstance(source["sha256"], str)
         or not re.fullmatch(r"[a-f0-9]{64}", source["sha256"])
     ):
         raise ValueError("Invalid committed source reference")
     _resource(root, commit, source, "RGBA", SIZE)
-    data = _blob(root, commit, SOURCE)
+    data = _blob(root, commit, source_path)
     return manifest, catalogue, data, load_image(data)
 
 
@@ -101,8 +116,9 @@ def edge_metrics(image):
     }
 
 
-def produce(root, commit, output):
-    manifest, catalogue, data, image = resolve_terrain(root, commit)
+def produce(root, commit, output, revision="R1"):
+    manifest_path, catalogue_path, _, _ = specification(revision)
+    manifest, catalogue, data, image = resolve_terrain(root, commit, revision)
     mosaic = assemble(image)
     output = Path(output)
     output.mkdir(parents=False, exist_ok=False)
@@ -118,7 +134,7 @@ def produce(root, commit, output):
                   for name in ("texture.png", "mosaic.png")}
         write_resolved({
             "pipeline": "BB-GFX-V2-cartography-exploratory",
-            "sourceCommit": commit, "manifestPath": MANIFEST, "cataloguePath": CATALOGUE,
+            "sourceCommit": commit, "manifestPath": manifest_path, "cataloguePath": catalogue_path,
             "manifest": manifest, "catalogue": catalogue, "pillowVersion": pillow_version,
             "outputsSha256": hashes, "textureSize": list(SIZE), "mosaicSize": list(mosaic.size),
             "quadrantsPixelIdentical": True, "edgeMetrics": edge_metrics(image),
@@ -136,15 +152,16 @@ def main():
     parser.add_argument("--root", default=".")
     parser.add_argument("--commit", required=True)
     parser.add_argument("--output")
+    parser.add_argument("--revision", choices=("R1", "R2"), default="R1")
     args = parser.parse_args()
     if args.command == "prepare":
         if args.output:
             parser.error("prepare writes JSON to stdout")
-        print(json.dumps(catalogue_for(args.root, args.commit), indent=2))
+        print(json.dumps(catalogue_for(args.root, args.commit, args.revision), indent=2))
     else:
         if not args.output:
             parser.error("produce requires --output")
-        produce(args.root, args.commit, args.output)
+        produce(args.root, args.commit, args.output, args.revision)
 
 
 if __name__ == "__main__":
