@@ -8,6 +8,20 @@ const schema=await readFile(new URL('../../data/schema/geography-v1.sql',import.
 // same transaction as the first import. Failure rolls back both DDL and data.
 const ddl=schema.slice(schema.indexOf('CREATE TABLE public.regions'),schema.lastIndexOf('COMMIT;'));
 const expected={regions:['id','reference_name','name_key','description_key','created_at'],territories:['id','region_id','reference_name','name_key','description_key','capital_destination_id','coat_of_arms_file','created_at'],destinations:['id','territory_id','american_name','name_key','description_key','category','illustration_file','created_at']};
+export async function fillMissingCapitals(client){
+ const result=await client.query(`WITH unique_metropoles AS (
+ SELECT territory_id, min(id) AS destination_id
+ FROM public.destinations
+ WHERE category = 'M'
+ GROUP BY territory_id
+ HAVING count(*) = 1
+)
+UPDATE public.territories AS t
+ SET capital_destination_id = m.destination_id
+ FROM unique_metropoles AS m
+ WHERE t.id = m.territory_id AND t.capital_destination_id IS NULL`);
+ return result.rowCount;
+}
 export async function migrateGeographyOnClient(client,database,sessionId){
  await client.query('BEGIN');
  try{
@@ -31,6 +45,7 @@ export async function migrateGeographyOnClient(client,database,sessionId){
   const role=database==='bb'?'bb_app':'bb_test';
   const permissions=await client.query("SELECT bool_and(has_table_privilege($1,'public.'||t,p)) AS ok FROM unnest($2::text[]) AS t CROSS JOIN unnest(ARRAY['SELECT','INSERT','UPDATE','DELETE']) AS p",[role,geographyTables]);
   if(permissions.rows[0]?.ok!==true)throw Error('BB-GEO: droits incomplets');
+  await fillMissingCapitals(client);
   await client.query('COMMIT');return state==='absent'?'created':'ready';
  }catch(e){try{await client.query('ROLLBACK');}catch{}throw e;}
 }
