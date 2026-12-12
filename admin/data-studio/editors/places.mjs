@@ -139,7 +139,7 @@ export function attachPlaces({panel,api,contentLanguage,status,openTranslations,
   const intro=node('div');intro.className='ds-place-type-summary';intro.append(node('p',ui('family_'+record.family)),node('code',record.code),node('p',ui('defaults_hint')));body.append(intro);
   const section=node('section');section.className='ds-place-section ds-place-grid';section.append(node('h3',ui('default_value')));
   parameterFields(section,record,typeDefaults,()=>renderTypeDetail(record));body.append(section);
-  const footer=node('div');footer.className='dialog-footer';const submit=node('button',ui('save'));submit.type='submit';footer.append(button(ui('cancel'),dismiss),submit);
+  const footer=node('div');footer.className='dialog-footer';const submit=node('button',ui('save'));submit.type='submit';footer.append(button(ui('translate'),()=>{if(!permittedDiscard())return;closeDialog();typeDetail=null;typeDefaults=null;return openTranslations(record.name_key);}),button(ui('cancel'),dismiss),submit);
   form.onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;const controls=[...form.querySelectorAll('button,input,select')].map(b=>[b,b.disabled]);controls.forEach(([b])=>b.disabled=true);
    try{await api('/api/places/place_types/'+encodeURIComponent(record.code)+'/defaults','PUT',{defaults:typeDefaults});typeBaseline=JSON.stringify(typeDefaults);typeDetail=null;typeDefaults=null;editorMessage='';if(await reload()){renderList();status(ui('saved'));}}
    catch(e){report(e);}finally{busy=false;controls.forEach(([b,disabled])=>b.disabled=disabled);}
