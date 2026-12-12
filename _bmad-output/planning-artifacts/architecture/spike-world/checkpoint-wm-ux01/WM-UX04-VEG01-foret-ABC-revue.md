@@ -1,0 +1,16 @@
+# WM-UX04 — VEG01 : forêt A-B-C, revue locale
+
+Sally — UX Designer BMAD | 12 décembre 2026 | Spike
+
+Le porteur demande un véritable paysage forestier composé des trois ressources qualifiées. La vue d'intention IA présentée précédemment ne constitue pas un assemblage et ne doit pas être publiée comme ressource. Deux véritables compositions Pillow ont été produites.
+
+BB-GFX V2 cartographique exploratoire, sources et catalogues vérifiés au commit 93030675f868182639c27fd574368a8b53e14ce4 : VEG01-A-R2 f332bc1ecba05f7c771d8c86b883745794447dc802e454a1dc2dc131b280b360, VEG01-B-R2 d7888c8eca2967ff9e6da79e8d4a6694df7c816f7067efad5c98c7bb6ae1203c, VEG01-C-R2 f4600d530681f4d91114e101745f08af57b319940c1279594510dfa885c31a0c. Texture TER02-A vérifiée 486bc15207b48f3a3f18367e28280cadfd5366c52d9b6a8486c891d8ed344cd0. Fond B exact ff981fc6cdaee6da9a77a0eb28d3f953b505e6e80c0a82d3cf5c813dba680e83, masque 9988e9c680e5fbaef16a1032a1b2fafa15d451f7e1a903b64a5f362189143755, calques REL01 5f152ee62b04e881ebd214b6aa30da3407c36808d5de7755bb5262e101b20c33 et REL02 df2168c7b5f347bcc00697cd2393aed1382b8c7aa3ca335464f9b5fe00aaf7b4. Empreintes contrôlées avant composition. Pillow 12.3.0/NumPy 2.3.5, 1860×1800. Trois calques : sous-bois TER02-A avec alpha localisé, ombre de contact, forêt. Recherche déterministe sous contraintes, proportions conservées, compositing arrière vers avant selon les pieds. Recouvrement des cœurs limité à 48 % lors du placement. Les tailles 61–180 px et centres ajustés sont illustratifs, pas une classification géographique ; un placement incompatible écarté dans chaque variante.
+
+| Variante | A/B/C | Pixels terrestres modifiés | SHA-256 calque composite | SHA-256 rendu |
+|---|---|---:|---|---|
+| A-transition | 4/3/8 | 169740 | b7727a30c1986c1276b3bf85d41a53e1cbd5e921c2bc6a2e5d8c15fc74d53b9b | 7f97ebdd74b04903c3a2e240144eb972a646511376152f8b7284dfc512d394df |
+| B-forêt ample | 6/7/12 | 231315 | c56769467cffb3ff6061e8ad8b623c257df13643b7e426040a3e5a16bae4a2af | a62de2ea9287fe7d126deea04c6b8532802477b827d0a6c50d99a7e2657fe593 |
+
+Recomposition indépendante des calques et sur le fond identique RGBA pixel par pixel. Zéro support alpha sur eau, 35 réserves de destinations (12 px), cœurs REL01/REL02 alpha >100, aucun changement hors support alpha. Les ombres faibles peuvent se superposer. B recommandée pour la continuité occidentale, quelques répétitions et séparations perceptibles. Les sources graphiques n'ont pas été modifiées.
+
+Archive locale autonome BB-VEG01-foret-ABC-revue.zip, intègre, SHA-256 0219deb905a58e26bfcd79707049aacb3b722504a1a601aee5b7d6865e5fa5fb, script compose.py c59ef32632ffe0761df5e3659ddbe7bfeb19a24b01b5e315d76bce1793857af1, copies des sources contrôlées, manifeste de référence C-R2, preuves JSON, calques et rendus. Reproduction après extraction : python compose.py. Le script de revue a été adapté au chemin relatif des entrées de l'archive ; la commande depuis l'archive n'a pas été réexécutée. Les compositions elles-mêmes ont été exécutées et vérifiées. Pas encore de résolveur distant spécifique au composite ni de CI composite. Seul ce rapport est publié. Artistique PENDING_HUMAN, technique LOCAL_CANDIDATE. Qualification du fond WM-UX03 locale, routes, zooms et runtime non qualifiés. Aucun changement de main, Jira ou géométrie, aucun passage à VEG02.
