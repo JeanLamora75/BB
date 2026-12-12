@@ -1,0 +1,360 @@
+{
+  "schemaVersion": 1,
+  "pipeline": "BB-GFX-V2-cartography-exploratory",
+  "geometryCommit": "2f6b938f232adc5fc7bfbea3987d8f9cca05a6ad",
+  "geometryPath": "lab/world/assets/geometry/pilot.mjs",
+  "bounds": [
+    80,
+    145,
+    390,
+    445
+  ],
+  "pixelsPerUnit": 6,
+  "size": [
+    1860,
+    1800
+  ],
+  "anchors": [
+    [
+      623,
+      291
+    ],
+    [
+      531,
+      1296
+    ],
+    [
+      794,
+      883
+    ],
+    [
+      369,
+      1456
+    ],
+    [
+      992,
+      1377
+    ],
+    [
+      1211,
+      517
+    ],
+    [
+      1727,
+      959
+    ],
+    [
+      1246,
+      1746
+    ],
+    [
+      984,
+      36
+    ],
+    [
+      1110,
+      150
+    ],
+    [
+      576,
+      438
+    ],
+    [
+      858,
+      462
+    ],
+    [
+      594,
+      606
+    ],
+    [
+      414,
+      138
+    ],
+    [
+      510,
+      534
+    ],
+    [
+      714,
+      1734
+    ],
+    [
+      444,
+      804
+    ],
+    [
+      162,
+      726
+    ],
+    [
+      450,
+      1698
+    ],
+    [
+      1314,
+      780
+    ],
+    [
+      1032,
+      756
+    ],
+    [
+      1290,
+      1050
+    ],
+    [
+      1074,
+      1140
+    ],
+    [
+      1254,
+      168
+    ],
+    [
+      1584,
+      690
+    ],
+    [
+      1650,
+      234
+    ],
+    [
+      1758,
+      78
+    ],
+    [
+      1530,
+      1380
+    ],
+    [
+      1680,
+      1524
+    ],
+    [
+      1698,
+      1752
+    ],
+    [
+      1326,
+      1524
+    ],
+    [
+      1218,
+      1584
+    ],
+    [
+      1224,
+      1680
+    ],
+    [
+      1446,
+      1320
+    ],
+    [
+      1362,
+      1728
+    ]
+  ],
+  "baseSha256": "c4722e696d891ccb7e6e88d54ea65081c9fc8ee3a89112d4e2b051fad8af3ce2",
+  "landMaskSha256": "9988e9c680e5fbaef16a1032a1b2fafa15d451f7e1a903b64a5f362189143755",
+  "chainExecutionCommit": "6f26cc2c3831656583c7499e7e39268435938264",
+  "chainOverlaySha256": "5f152ee62b04e881ebd214b6aa30da3407c36808d5de7755bb5262e101b20c33",
+  "sourceCommit": "1b3389920a0a81f19458c4753555a2313b949043",
+  "resources": [
+    {
+      "id": "REL02-A-R2",
+      "path": "assets/world/hills/REL02-A-R2.png",
+      "sha256": "d1f9993b40c70d2603fb60a3225fe46a488c3d328847d15a9b26a16f933e79e0",
+      "nativeWidth": 1024,
+      "nativeHeight": 1024,
+      "status": "candidate",
+      "catalogue": "scripts/world/v2/catalogues/rel02-a-r2.json"
+    },
+    {
+      "id": "REL02-B-R2",
+      "path": "assets/world/hills/REL02-B-R2.png",
+      "sha256": "71f21f785683bb913edb57bd4eb6db2ef8323ffe1b70d9e48b0b7cfff347e5bb",
+      "nativeWidth": 1024,
+      "nativeHeight": 1024,
+      "status": "candidate",
+      "catalogue": "scripts/world/v2/catalogues/rel02-b-r2.json"
+    },
+    {
+      "id": "REL02-C-R2",
+      "path": "assets/world/hills/REL02-C-R2.png",
+      "sha256": "0447ccd2ed565e899aac47a9981a13869e4b243a885250ee90fcf2adea59ebd2",
+      "nativeWidth": 1024,
+      "nativeHeight": 1024,
+      "status": "candidate",
+      "catalogue": "scripts/world/v2/catalogues/rel02-c-r2.json"
+    }
+  ],
+  "variants": {
+    "A - Transition douce": [
+      [
+        735,
+        480,
+        250,
+        0.87,
+        "REL02-B-R2"
+      ],
+      [
+        780,
+        560,
+        215,
+        0.82,
+        "REL02-C-R2"
+      ],
+      [
+        860,
+        785,
+        235,
+        0.88,
+        "REL02-B-R2"
+      ],
+      [
+        780,
+        970,
+        260,
+        0.85,
+        "REL02-A-R2"
+      ],
+      [
+        870,
+        1124,
+        320,
+        1,
+        "REL02-B-R2"
+      ],
+      [
+        1010,
+        1180,
+        280,
+        0.85,
+        "REL02-C-R2"
+      ],
+      [
+        1040,
+        1290,
+        230,
+        0.78,
+        "REL02-C-R2"
+      ],
+      [
+        655,
+        1430,
+        200,
+        0.8,
+        "REL02-C-R2"
+      ]
+    ],
+    "B - Paysage ample": [
+      [
+        730,
+        425,
+        230,
+        0.87,
+        "REL02-C-R2"
+      ],
+      [
+        685,
+        490,
+        300,
+        0.92,
+        "REL02-B-R2"
+      ],
+      [
+        770,
+        570,
+        250,
+        0.9,
+        "REL02-A-R2"
+      ],
+      [
+        690,
+        690,
+        190,
+        0.72,
+        "REL02-C-R2"
+      ],
+      [
+        825,
+        795,
+        255,
+        0.86,
+        "REL02-B-R2"
+      ],
+      [
+        745,
+        955,
+        270,
+        0.9,
+        "REL02-A-R2"
+      ],
+      [
+        905,
+        1035,
+        275,
+        0.89,
+        "REL02-B-R2"
+      ],
+      [
+        820,
+        1145,
+        280,
+        0.82,
+        "REL02-B-R2"
+      ],
+      [
+        1050,
+        1160,
+        250,
+        0.85,
+        "REL02-A-R2"
+      ],
+      [
+        910,
+        1240,
+        250,
+        0.76,
+        "REL02-C-R2"
+      ],
+      [
+        1200,
+        1150,
+        210,
+        0.76,
+        "REL02-C-R2"
+      ],
+      [
+        1090,
+        1310,
+        205,
+        0.74,
+        "REL02-C-R2"
+      ],
+      [
+        620,
+        1450,
+        220,
+        0.81,
+        "REL02-B-R2"
+      ],
+      [
+        705,
+        1520,
+        210,
+        0.76,
+        "REL02-C-R2"
+      ],
+      [
+        800,
+        1640,
+        190,
+        0.7,
+        "REL02-C-R2"
+      ]
+    ]
+  }
+}
