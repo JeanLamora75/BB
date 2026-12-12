@@ -11,7 +11,7 @@ test('four and six hours and other units are lossless',()=>{
  assert.equal(durationMinutes('0','hours'),null);assert.equal(durationMinutes('1.5','hours'),null);
 });
 test('historical days preserve values without changing other parameters',()=>{
- assert.deepEqual(convertShopDuration({stock_size:8,refresh_days:3,price_modifier:-5,shop_category:'blacksmith'}),{shop_category:'blacksmith',stock_size:8,refresh_minutes:4320,price_modifier:-5});
+ assert.deepEqual(convertShopDuration({stock_size:8,refresh_days:3,price_modifier:-5,shop_category:'blacksmith'}),{stock_size:8,refresh_minutes:4320,price_modifier:-5});
  assert.throws(()=>daysToMinutes(2147483647));assert.throws(()=>convertShopDuration({refresh_days:3,refresh_minutes:4}));
 });
 test('defaults are editable without altering metadata; restart accepts custom defaults',()=>{

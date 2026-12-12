@@ -133,7 +133,7 @@ export function attachPlaces({panel,api,contentLanguage,status,openTranslations,
   const update=()=>{amount.max=String(Math.floor(2147483647/durationUnits[unit.value]));const v=durationMinutes(amount.value,unit.value);amount.setCustomValidity(v===null?ui('errors.duration'):'');change(v);};
   amount.oninput=update;unit.onchange=update;amount.max=String(Math.floor(2147483647/durationUnits[unit.value]));controls.append(amount,unit);wrap.append(controls);root.append(wrap);
  }
- function parameterFields(root,type,values,redraw,allowCategoryTranslations=false){
+ function parameterFields(root,type,values,redraw){
   for(const [k,s] of Object.entries(type.parameter_schema)){
    const value=values[k],change=v=>{values[k]=v;};
    if(k==='refresh_minutes'){durationField(root,value,change);continue;}
@@ -143,7 +143,7 @@ export function attachPlaces({panel,api,contentLanguage,status,openTranslations,
    }else if(s.kind==='integer'||s.kind==='number'){
     const input=field(root,param('fields.'+k),number(value,change,s.min,s.kind==='integer'));input.required=!s.optional;input.max=s.kind==='integer'?'2147483647':'1000000';
    }else if(s.kind==='code'){
-    field(root,param('fields.'+k),textInput(value,v=>change(v||null)));if(allowCategoryTranslations&&value)root.append(button(ui('translate')+' · '+param('fields.'+k),()=>openTranslations('place_parameters.shop_categories.'+value)));
+    field(root,param('fields.'+k),textInput(value,v=>change(v||null)));
    }else if(s.kind==='services'){
     for(const service of s.choices){
      const active=Object.hasOwn(value,service),wrap=node('div'),c=check(active,v=>{if(v)value[service]=0;else delete value[service];redraw();});
@@ -232,7 +232,7 @@ export function attachPlaces({panel,api,contentLanguage,status,openTranslations,
   if(lang!==cfg.defaultLanguage&&translations[cfg.defaultLanguage]?.name){const hint=node('p',cfg.languages.find(l=>l.code===cfg.defaultLanguage).label+' : '+translations[cfg.defaultLanguage].name);hint.className='hint ds-place-wide';naming.append(hint);}
   const note=node('p',ui('translation_hint'));note.className='hint ds-place-wide';naming.append(note);
   const parameters=node('section');parameters.className='ds-place-section ds-place-grid';parameters.append(node('h3',ui('parameters')));body.append(parameters);
-  parameterFields(parameters,type,draft.parameters,renderForm,!!existing);
+  parameterFields(parameters,type,draft.parameters,renderForm);
   const items=node('section');items.className='ds-place-section';items.append(node('h3',ui('items')+' ('+draft.items.length+')'));body.append(items);
   for(const [i,item] of draft.items.entries()){
    const wrap=node('fieldset');wrap.className='ds-place-association ds-place-item';const selected=relation(wrap,ui('items'),choiceRows(catalog.items.filter(r=>!draft.items.some((x,j)=>j!==i&&x.item_code===r.code)),item.item_code),item.item_code);selected.required=true;selected.onchange=()=>{item.item_code=selected.value;};

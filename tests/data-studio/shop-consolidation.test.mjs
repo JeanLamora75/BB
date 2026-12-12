@@ -29,7 +29,7 @@ test('a failed template link restoration rejects before deleting any old type',a
  await assert.rejects(consolidateShopTypes(c),/liens/);assert.ok(!calls.some(s=>s.startsWith('DELETE FROM public.place_types')));
 });
 test('seeds only missing specialties and never overwrites existing templates',async()=>{
- const inserts=[];const c={query:async(sql,params)=>{if(sql.startsWith('SELECT code'))return {rows:params[0]==='apothecary'?[{code:'existing'}]:[]};inserts.push([sql,params]);return {rowCount:1,rows:[]};}};
+ const inserts=[];const c={query:async(sql,params)=>{if(sql.startsWith('SELECT code'))return {rows:params[0]==='tpl_shop_apothecary'?[{code:'existing'}]:[]};inserts.push([sql,params]);return {rowCount:1,rows:[]};}};
  await seedShopTemplates(c);assert.equal(inserts.length,2);assert.ok(inserts.every(([sql])=>sql.includes('ON CONFLICT(code) DO NOTHING')));
  const conflict={query:async(sql)=>sql.startsWith('SELECT code')?{rows:[]}:{rowCount:0}};
  await assert.rejects(seedShopTemplates(conflict),/reserve/);

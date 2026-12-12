@@ -70,11 +70,6 @@ export const placeTypes=Object.freeze([
     "name_key": "place_types.shop.name",
     "description_key": null,
     "parameter_schema": {
-      "shop_category": {
-        "kind": "code",
-        "optional": true,
-        "default": null
-      },
       "stock_size": {
         "kind": "integer",
         "min": 0,
@@ -151,7 +146,7 @@ export const placeTypes=Object.freeze([
 export const legacyShopTypes=Object.freeze(["apothecary","blacksmith","black_market"]);
 export const shopTemplateSeeds=Object.freeze(legacyShopTypes.map(category=>({
  code:'tpl_shop_'+category,place_type_code:'shop',name_key:'place_templates.tpl_shop_'+category+'.name',
- description_key:null,parameters:{shop_category:category,stock_size:4,refresh_minutes:4320,price_modifier:0}
+ description_key:null,parameters:{stock_size:4,refresh_minutes:4320,price_modifier:0}
 })));
 export const placeTables=Object.freeze(["place_types","place_templates","places","place_items","place_events"]);
 export const placeColumns=Object.freeze({"place_types":["code","name_key","description_key","family","parameter_schema","created_at"],"place_templates":["code","place_type_code","name_key","description_key","parameters","created_at"],"places":["id","destination_id","place_type_code","template_code","name_key","description_key","illustration_file","parameters","created_at"],"place_items":["id","place_id","template_code","item_code","selection_weight","price_modifier","created_at"],"place_events":["id","place_id","template_code","event_code","context_code","selection_mode","selection_weight","probability_override","created_at"]});
@@ -213,8 +208,11 @@ export function daysToMinutes(days){
  if(!Number.isSafeInteger(days)||days<1||days>Math.floor(maxRefreshMinutes/1440))throw bad('place_ui.errors.duration');
  return days*1440;
 }
+export function legacyShopMinuteSchema(){
+ return {...JSON.parse(JSON.stringify(typeFor('shop').parameter_schema)),shop_category:{kind:'code',optional:true,default:null}};
+}
 export function legacyShopSchema(){
- const schema=JSON.parse(JSON.stringify(typeFor('shop').parameter_schema));
+ const schema=legacyShopMinuteSchema();
  delete schema.refresh_minutes;schema.refresh_days={kind:'integer',min:1,default:3,optional:false};
  return schema;
 }
