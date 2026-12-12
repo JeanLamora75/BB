@@ -1,0 +1,58 @@
+name: VEG02-A-R2 V2 qualification
+on:
+  push:
+    branches: [spike/world-map-ux]
+    paths:
+      - 'assets/world/vegetation/VEG02-A-R2.png'
+      - 'scripts/world/v2/catalogues/veg02-a-r2.json'
+      - 'scripts/world/v2/compose_veg02_a_r2.py'
+      - 'scripts/world/v2/manifests/veg02-a-r2.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compose:
+    if: github.ref == 'refs/heads/spike/world-map-ux'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify the exact reviewed publication package
+        run: |
+          sha256sum --check <<'SHA256'
+          1e66e72299f51b5a3d45671bb85e5f556c58d5c907fa5f79a5ae209b3cb95de6  assets/world/vegetation/VEG02-A-R2.png
+          b235026932dbf5612a8ee82180937748ecdf1e5d77569e7a614bfb42e2a4cf1f  scripts/world/v2/catalogues/veg02-a-r2.json
+          50dfa100b3b94c9a08448e9871c33008259c70b0a131fdf99ac7826a40639cd9  scripts/world/v2/compose_veg02_a_r2.py
+          cda4a7998b6dabebf6ea5426f0b415e3117be31a58c55553ebdfe490081f8a24  scripts/world/v2/manifests/veg02-a-r2.json
+          SHA256
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt numpy==2.2.6
+      - name: Resolve immutable V2 sources and compose deciduous trials
+        run: |
+          python -m scripts.world.v2.compose_veg02_a_r2 --commit "$GITHUB_SHA" --output veg02-a-r2-review
+          cat veg02-a-r2-review/preuves.json
+      - name: Verify the ten locally reviewed PNG files
+        run: |
+          cd veg02-a-r2-review
+          sha256sum --check <<'SHA256'
+          5978b07ed869409081d3101d423c27347d7364b727927cad3b8ade55b2bac704  forest-180.png
+          3a6756a72f0f9b6228615e32c28790aa9bab738870edf411b29ba4a56e7d84be  overlay-groupe.png
+          c92eb6a8d074377426839adf657bb4a169d65c34d772926083a247633eef69af  forest-140.png
+          95793e252498ffaa6ef0d4fd26d5433bdd97aca5507bc85b56faf4fcbfc722f2  overlay-140.png
+          0c6c8810bdb0d4f125a038e8e1eddf5d51bd5a2de89e5cb09ed1af2d949046ae  forest-groupe.png
+          9f0c783c02829fe774b36f35c562fe78d11e2c3282e9a31c31515d18ed58ae79  shadow-groupe.png
+          53e66a3bfc8ff6611d9e44211537d090643249bdbadb7bbb90885a9bf930be50  shadow-180.png
+          9988e9c680e5fbaef16a1032a1b2fafa15d451f7e1a903b64a5f362189143755  land-mask.png
+          641885409be29bc15cd05784b485fb951a55460fe71ed4eb0f083088793f8ed7  overlay-180.png
+          b3c0c23e34aca2f9551b95022ca138c36a70a2e0a43412108973ab4319212f0b  shadow-140.png
+          SHA256
+      - name: Preserve geometry and previous qualified resources
+        run: git diff --exit-code 6ab28b44002aa3b99012c815bca7599bfaa57604 HEAD -- lab/world assets/world/mountains assets/world/hills assets/world/textures scripts/portraits assets/portraits scripts/world/v2/compose_rel01_chain.py scripts/world/v2/compose_rel02_landscape.py scripts/world/v2/compose_rel01.py scripts/world/v2/compose_rel01_r2.py scripts/world/v2/compose_rel01_b.py scripts/world/v2/compose_rel01_c_r2.py scripts/world/v2/compose_rel02_a_r2.py scripts/world/v2/compose_rel02_b_r2.py scripts/world/v2/compose_rel02_c_r2.py scripts/world/v2/manifests/rel01-chain-final.json scripts/world/v2/manifests/rel02-landscape-r2.json scripts/world/v2/manifests/rel01-a-r2.json scripts/world/v2/manifests/rel01-b.json scripts/world/v2/manifests/rel01-c-r2.json scripts/world/v2/manifests/rel02-a-r2.json scripts/world/v2/manifests/rel02-b-r2.json scripts/world/v2/manifests/rel02-c-r2.json scripts/world/v2/catalogues/rel01-a-r2.json scripts/world/v2/catalogues/rel01-b.json scripts/world/v2/catalogues/rel01-c-r2.json scripts/world/v2/catalogues/rel02-a-r2.json scripts/world/v2/catalogues/rel02-b-r2.json scripts/world/v2/catalogues/rel02-c-r2.json assets/world/vegetation/VEG01-A-R2.png assets/world/vegetation/VEG01-B.png scripts/world/v2/compose_veg01_a_r2.py scripts/world/v2/compose_veg01_b.py scripts/world/v2/manifests/veg01-a-r2.json scripts/world/v2/manifests/veg01-b.json scripts/world/v2/catalogues/veg01-a-r2.json scripts/world/v2/catalogues/veg01-b.json .github/workflows/world-veg01-a-r2.yml assets/world/vegetation/VEG01-B-R2.png scripts/world/v2/compose_veg01_b_r2.py scripts/world/v2/manifests/veg01-b-r2.json scripts/world/v2/catalogues/veg01-b-r2.json .github/workflows/world-veg01-b-r2.yml assets/world/vegetation/VEG01-C-R2.png scripts/world/v2/compose_veg01_c_r2.py scripts/world/v2/manifests/veg01-c-r2.json scripts/world/v2/catalogues/veg01-c-r2.json scripts/world/v2/compose_veg01_forest_abc_r2.py scripts/world/v2/manifests/veg01-forest-abc-r2.json .github/workflows/world-veg01-c-r2.yml .github/workflows/world-veg01-forest-abc-r2.yml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: veg02-a-r2-v2-review
+          path: veg02-a-r2-review/
+          if-no-files-found: error
