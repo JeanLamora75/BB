@@ -6,19 +6,27 @@ function verified(expected,actual){
 function same(a,b){return a&&b&&[...identityFields,'pid','started'].every(k=>a[k]===b[k]);}
 export function createLifecycle(adapter,progress=()=>{}){
   let owned=null;
-  async function status(expected){const s=await adapter.status(expected);if(s!=='running'&&s!=='stopped')throw Error('uncertain status');return s;}
+  async function status(expected,allowResidue=false){const s=await adapter.status(expected);if(s!=='running'&&s!=='stopped'&&!(allowResidue&&s==='pid-residue'))throw Error('uncertain status');return s;}
   return Object.freeze({
     start:()=>adapter.locked(async()=>{
       progress("Identite locale du cluster");
       const expected=await adapter.inspect();
       progress('Etat du serveur');
-      if(await status(expected)==='running'){
+      const initial=await status(expected,true);
+      if(initial==='running'){
         progress('Verification SQL de l instance existante');
         const actual=verified(expected,await adapter.probe(expected));
         if(!same(owned,actual))owned=null;
         return {owned:!!owned,id:expected.id};
       }
       owned=null;
+      if(initial==='pid-residue'){
+        progress('Verification du fichier PID residuel');
+        if(typeof adapter.recoverResidue!=='function')throw Error('uncertain status');
+        await adapter.recoverResidue(expected);
+        if(await status(expected)!=='stopped')throw Error('recovery unconfirmed');
+        progress('Fichier PID residuel archive');
+      }
       if(!await adapter.portFree(expected))throw Error('port unavailable');
       progress('Demarrage PostgreSQL');
       await adapter.start(expected);
