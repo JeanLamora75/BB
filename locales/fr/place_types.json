@@ -1,0 +1,26 @@
+{
+  "stadium": {
+    "name": "Stade"
+  },
+  "tavern": {
+    "name": "Taverne"
+  },
+  "shop": {
+    "name": "Échoppe"
+  },
+  "apothecary": {
+    "name": "Apothicaire"
+  },
+  "blacksmith": {
+    "name": "Forgeron"
+  },
+  "black_market": {
+    "name": "Marché noir"
+  },
+  "healer": {
+    "name": "Guérisseur"
+  },
+  "customization": {
+    "name": "Personnalisation"
+  }
+}

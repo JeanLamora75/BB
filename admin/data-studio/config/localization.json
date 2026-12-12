@@ -25,6 +25,11 @@
     "resolutions",
     "regions",
     "territories",
-    "destinations"
+    "destinations",
+    "place_types",
+    "place_templates",
+    "places",
+    "place_parameters",
+    "place_ui"
   ]
 }

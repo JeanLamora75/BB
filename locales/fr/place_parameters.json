@@ -1,0 +1,63 @@
+{
+  "fields": {
+    "pitch_type": "Type de terrain",
+    "capacity": "Capacité",
+    "environment": "Environnement",
+    "revenue_modifier": "Modificateur de gains (%)",
+    "meal_price": "Prix du repas",
+    "drink_price": "Prix de la tournée",
+    "shop_category": "Code de spécialité",
+    "stock_size": "Taille du stock",
+    "refresh_days": "Renouvellement (jours)",
+    "price_modifier": "Modificateur de prix (%)",
+    "treatment_price": "Prix des soins",
+    "cure_price": "Prix de guérison",
+    "restoration_price": "Prix de restauration",
+    "services": "Prestations"
+  },
+  "pitch": {
+    "grass": "Herbe",
+    "astrogranite": "Astrogranite",
+    "dirt": "Terre battue",
+    "mud": "Boue",
+    "sand": "Sable",
+    "ice": "Glace",
+    "snow": "Neige",
+    "rock": "Roche",
+    "swamp": "Marécage",
+    "thick_moss": "Mousse épaisse",
+    "enchanted_grass": "Herbe enchantée"
+  },
+  "environment": {
+    "outdoor": "Extérieur",
+    "covered": "Couvert",
+    "underground": "Souterrain"
+  },
+  "services": {
+    "hairstyle": "Coiffure",
+    "hair_color": "Couleur des cheveux",
+    "beard": "Barbe",
+    "beard_color": "Couleur de la barbe",
+    "face_shape": "Forme du visage",
+    "nose": "Nez",
+    "mouth": "Bouche",
+    "ears": "Oreilles",
+    "eyes": "Yeux",
+    "eye_color": "Couleur des yeux",
+    "tattoo_add": "Ajout de tatouage",
+    "tattoo_remove": "Retrait de tatouage"
+  },
+  "context": {
+    "pitch": "Terrain",
+    "match_start": "Début du match",
+    "kickoff": "Coup d'envoi",
+    "eat": "Manger",
+    "drink": "Boire",
+    "stock_refresh": "Renouvellement",
+    "purchase": "Achat",
+    "treatment": "Soins",
+    "cure": "Guérison",
+    "restoration": "Restauration",
+    "customize": "Personnalisation"
+  }
+}

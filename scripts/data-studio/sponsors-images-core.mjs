@@ -1,3 +1,4 @@
+import {placeTables,inventory as placeInventory} from '../../src/data-studio/services/places-core.mjs';
 import {readFile} from 'node:fs/promises';
 import {tablesFor} from './schema-core.mjs';
 import {geographyTables,geographyInventory} from './geography-core.mjs';
@@ -23,8 +24,9 @@ export async function inspectSponsorsImages(client,database){
  const {rows:tables}=await client.query("SELECT c.relname AS name,c.relkind AS kind,pg_get_userbyid(c.relowner) AS owner FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind IN ('r','p','f','v','m')");
  if(!tables.length)return 'fresh';
  const geo=geographyInventory(tables.map(t=>t.name));
- if(geo==='partial')return 'incompatible';
- const expected=geo==='complete'?[...base,...geographyTables]:base;
+ const places=placeInventory(tables.map(t=>t.name));
+ if(geo==='partial'||places==='partial'||(places==='complete'&&geo!=='complete'))return 'incompatible';
+ const expected=[...base,...(geo==='complete'?geographyTables:[]),...(places==='complete'?placeTables:[])];
  if(tables.length!==expected.length||expected.some(n=>!tables.some(t=>t.name===n&&t.kind==='r'&&t.owner==='bb_owner')))return 'incompatible';
  const {rows:columns}=await client.query("SELECT table_name,column_name,data_type,is_nullable,column_default,is_identity,is_generated FROM information_schema.columns WHERE table_schema='public' AND table_name IN ('items','sponsors')");
  const {rows:constraints}=await client.query("SELECT t.relname AS table_name,c.conname AS name,c.contype AS type,c.convalidated AS validated,c.connoinherit AS noinherit,pg_get_expr(c.conbin,c.conrelid) AS expression FROM pg_constraint c JOIN pg_class t ON t.oid=c.conrelid JOIN pg_namespace n ON n.oid=t.relnamespace WHERE n.nspname='public' AND t.relname IN ('items','sponsors') AND c.conname=ANY($1::text[])",[checks.map(c=>c.name)]);

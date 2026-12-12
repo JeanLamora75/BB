@@ -1,0 +1,26 @@
+{
+  "stadium": {
+    "name": "Stadium"
+  },
+  "tavern": {
+    "name": "Tavern"
+  },
+  "shop": {
+    "name": "Shop"
+  },
+  "apothecary": {
+    "name": "Apothecary"
+  },
+  "blacksmith": {
+    "name": "Blacksmith"
+  },
+  "black_market": {
+    "name": "Black market"
+  },
+  "healer": {
+    "name": "Healer"
+  },
+  "customization": {
+    "name": "Customization"
+  }
+}

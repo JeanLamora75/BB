@@ -1,3 +1,4 @@
+import {placeCatalog,getPlace,savePlace,deletePlace} from '../../src/data-studio/services/places.mjs';
 import {businessLocalization,resolveMessages} from '../../src/data-studio/services/localization-integration.mjs';
 import {exportTranslationCsv,previewTranslationCsv,confirmTranslationCsv} from '../../src/data-studio/services/translation-csv.mjs';
 import {listTranslations,changeTranslation,previewTranslation} from '../../src/data-studio/services/translation-manager.mjs';
@@ -42,6 +43,17 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
     if(path==='/'&&localizationOptions)res.end(content.toString('utf8').replace('Administration locale · bb','QUALIFICATION — bb_test · catalogues temporaires'));
     else res.end(content);
     return;
+   }
+   if(path==='/api/places/catalog'&&req.method==='GET')return send(res,200,await placeCatalog(db));
+   const placeRoute=path.match(/^\/api\/places\/(places|place_templates)(?:\/([a-z][a-z0-9_]{0,79}))?$/);
+   if(placeRoute){
+    const [,kind,id]=placeRoute;
+    if(req.method==='GET'&&id)return send(res,200,await getPlace(db,kind,id));
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    if(req.method==='POST'&&!id)return send(res,201,await savePlace(db,kind,await body(req,524288)));
+    if(req.method==='PUT'&&id)return send(res,200,await savePlace(db,kind,await body(req,524288),id));
+    if(req.method==='DELETE'&&id)return send(res,200,await deletePlace(db,kind,id));
+    return send(res,405,{error:'Opération interdite'});
    }
    if(req.method==='GET'&&path==='/api/destinations')return send(res,200,await listDatabaseDestinations(db));
    const images=path.match(/^\/api\/image-files\/(items|sponsors)(?:\/([a-z0-9_.-]+)\/preview)?$/);
