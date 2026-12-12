@@ -93,7 +93,7 @@ async function edit(r={},duplicate=false){
  const t=current,n=++epoch;editing=duplicate?null:r.code||null;shared=false;closeEditor();el('dependencies').hidden=true;el('editorTitle').textContent=editing?'Modifier '+labelFor(t,r):'Nouvel enregistrement';el('fields').replaceChildren();
  if(editing){const groups=await api(endpoint(t)+'/'+editing+'/dependencies');if(n!==epoch||t!==current)return;showDependencies(groups);}
  const imageNames=['items','sponsors'].includes(t)?await api('/api/image-files/'+t):[];const sponsorCatalog=(t==='sponsors'||geography.includes(t))?await api('/api/localization/catalog'):null;if(n!==epoch||t!==current)return;
- const generated=editing??(geography.includes(t)?'':generatedCode(t));const originalKey=editing?r.name_key:null;const nameInput=document.createElement('input');nameInput.placeholder='Nom métier en anglais';nameInput.maxLength=180;const existingName=(editing||duplicate)?contentLanguage.message(nameKey(t,r),{},true):null;nameInput.value=existingName?.source==='en'&&!existingName.invalid?existingName.text:'';if(editing&&!nameInput.value)nameInput.placeholder=labelFor(t,r);const nameLabel=document.createElement('label');nameLabel.className='business-name-field';nameLabel.textContent='Nom métier de référence (anglais)';nameLabel.append(nameInput);el('fields').append(nameLabel);
+ const generated=editing??(geography.includes(t)?'':generatedCode(t));const originalKey=editing?r.name_key:null;const nameInput=document.createElement('input');nameInput.placeholder='Nom métier en anglais';nameInput.maxLength=180;const existingName=(editing||duplicate)?contentLanguage.message(nameKey(t,r),{},true):null;nameInput.value=geography.includes(t)?(sponsorCatalog?.rows.find(x=>x.key===r.name_key)?.values[sponsorCatalog.config.defaultLanguage]??''):(existingName?.source==='en'&&!existingName.invalid?existingName.text:'');if(editing&&!nameInput.value)nameInput.placeholder=labelFor(t,r);const nameLabel=document.createElement('label');nameLabel.className='business-name-field';nameLabel.textContent='Nom métier de référence (anglais)';nameLabel.append(nameInput);el('fields').append(nameLabel);
  const techDetails=document.createElement('details');techDetails.className='technical-fields';techDetails.open=technical;const techTitle=document.createElement('summary');techTitle.textContent='Identifiants techniques (avancé)';techDetails.append(techTitle);el('fields').append(techDetails);
  for(const [key,f] of Object.entries({code:{label:'Code technique'},...config[t].fields})){
   const label=document.createElement('label');label.textContent=f.label;label.dataset.field=key;let input,relationPicker=null;
@@ -106,7 +106,7 @@ async function edit(r={},duplicate=false){
   }else if(f.choices||f.relation){
    input=document.createElement('select');input.add(new Option(f.optional?'— Aucun —':'— Choisir —',''));
    if(f.choices)for(const x of f.choices)input.add(new Option(choiceLabel(x),x));
-   else{const options=await relationRows(f.relation);if(n!==epoch||t!==current)return;const choices=options.filter(x=>(!x.archived&&allowedRow(x))||x.code===r[key]).map(x=>({code:x.code,label:labelFor(f.relation,x)}));relationPicker=searchableSelect(input,choices,f.label,r[key]??'');}
+   else{const options=await relationRows(f.relation);if(n!==epoch||t!==current)return;const choices=options.filter(x=>((!x.archived&&allowedRow(x))||x.code===r[key])&&(key!=='capital_destination_id'||t!=='territories'||x.territory_id===r.code)).map(x=>({code:x.code,label:labelFor(f.relation,x)}));relationPicker=searchableSelect(input,choices,f.label,r[key]??'');}
   }else if(f.kind==='scalar'){
    const wrap=document.createElement('span');wrap.className='scalar';const type=document.createElement('select');type.setAttribute('aria-label','Type de valeur');for(const [v,l] of [['string','Texte'],['number','Nombre'],['boolean','Booléen']])type.add(new Option(l,v));
    type.value=['string','number','boolean'].includes(typeof r[key])?typeof r[key]:'string';
@@ -126,9 +126,9 @@ async function edit(r={},duplicate=false){
   if(['description_key','slogan_key'].includes(key)){
    const stem=key.replace('_key',''),source=sponsorCatalog?.rows.find(x=>x.key===r[key]);
    input.hidden=true;label.textContent=stem==='description'?'Description':'Slogan';label.append(input);
-   for(const lang of ['en','fr']){
-    const caption=document.createElement('span');caption.textContent=lang.toUpperCase();const text=document.createElement(stem==='description'?'textarea':'input');text.dataset.sponsorText=key;text.dataset.language=lang;text.maxLength=stem==='description'?2000:300;text.value=typeof source?.values[lang]==='string'?source.values[lang]:'';
-    text.addEventListener('input',()=>{if(!input.value&&text.value.trim())input.value=keyStem(t,el('fields').querySelector('[name=code]').value)+'.'+stem;});label.append(caption,text);
+   for(const lang of geography.includes(t)?sponsorCatalog.config.languages.map(l=>l.code):['en','fr']){
+    const caption=document.createElement('span');caption.textContent=sponsorCatalog?.config.languages.find(l=>l.code===lang)?.label??lang.toUpperCase();const text=document.createElement(stem==='description'?'textarea':'input');text.dataset.sponsorText=key;text.dataset.language=lang;text.maxLength=stem==='description'?2000:300;text.value=typeof source?.values[lang]==='string'?source.values[lang]:'';
+    text.addEventListener('input',()=>{if(!input.value&&text.value.trim())input.value=keyStem(t,el('fields').querySelector('[name=code]').value)+'.'+stem;});if(geography.includes(t)){const details=document.createElement('details'),summary=document.createElement('summary');details.open=lang===sponsorCatalog.config.defaultLanguage;summary.textContent=caption.textContent;text.dir='auto';details.append(summary,text);label.append(details);}else label.append(caption,text);
    }
    if(duplicate&&r[key])input.value=keyStem(t,generated)+'.'+stem;
    label.append(button('Dissocier le texte',()=>{input.value='';for(const text of label.querySelectorAll('[data-sponsor-text]'))text.value='';}));
@@ -167,7 +167,27 @@ async function edit(r={},duplicate=false){
  const codeInput=el('fields').querySelector('[name=code]'),keyInput=el('fields').querySelector('[name=name_key]');if(!editing&&keyInput)codeInput.addEventListener('input',()=>{keyInput.value=keyStem(t,codeInput.value)+'.name';if(t==='sponsors'||geography.includes(t))for(const k of ['description_key','slogan_key']){const i=el('fields').querySelector('[name='+k+']');if(i?.value)i.value=keyStem(t,codeInput.value)+'.'+k.replace('_key','');}});
  const translationButton=keyInput&&[...keyInput.parentElement.querySelectorAll('button')][0];if(translationButton)nameLabel.append(translationButton);
  nameInput.id='businessName';nameInput.required=!editing&&!technical&&!geography.includes(t);
- el('editor').classList.toggle('sp-editor',['sponsors','items','objectives','events','effects','resolutions','conditions','triggers'].includes(t));
+ if(geography.includes(t)){
+  const fields=el('fields'),cfg=sponsorCatalog.config,ref=cfg.defaultLanguage;
+  nameLabel.firstChild.textContent='Nom BB de référence · '+cfg.languages.find(l=>l.code===ref).label;
+  const langs=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Autres traductions du nom';langs.className='geo-name-translations';langs.append(summary);
+  const values=sponsorCatalog.rows.find(x=>x.key===r.name_key)?.values??{};
+  for(const lang of cfg.languages.filter(l=>l.code!==ref)){
+   const l=document.createElement('label'),input=document.createElement('input');l.textContent=lang.label;input.dir='auto';input.maxLength=180;input.dataset.sponsorText='name_key';input.dataset.language=lang.code;input.value=typeof values[lang.code]==='string'?values[lang.code]:'';l.append(input);langs.append(l);
+  }
+  const groups=t==='regions'?[['Identité géographique',['code','reference_name']],['Nom et traductions',[]],['Description',['description_key']]]:t==='territories'?[['Identité géographique',['code','reference_name']],['Rattachement et capitale',['region_id','capital_destination_id']],['Nom et traductions',[]],['Description',['description_key']],['Visuel',['coat_of_arms_file']]]:[['Identité géographique',['code','american_name','category']],['Rattachement',['territory_id']],['Nom et traductions',[]],['Description',['description_key']],['Visuel',['illustration_file']]];
+  for(const [title,keys] of groups){
+   const section=document.createElement('section'),h=document.createElement('h3');section.className='sp-editor-section geo-editor-section';h.textContent=title;section.append(h);
+   for(const k of keys){const field=fields.querySelector('[data-field='+k+']');if(field)section.append(field);}
+   if(title==='Nom et traductions')section.append(nameLabel,langs);
+   fields.append(section);
+  }
+  fields.append(techDetails);
+  if(!editing&&t==='territories'){
+   const capital=fields.querySelector('[name=capital_destination_id]');if(capital){capital.disabled=true;const hint=document.createElement('span');hint.className='hint';hint.textContent='Enregistrez le territoire avant de lui attribuer une capitale.';capital.closest('label').append(hint);}
+  }
+ }
+ el('editor').classList.toggle('sp-editor',[...geography,'sponsors','items','objectives','events','effects','resolutions','conditions','triggers'].includes(t));
  if(['sponsors','items','objectives','events','effects','resolutions','conditions','triggers'].includes(t)){
   const fields=el('fields');
   const groups=t==='conditions'?[['Identité',[]],['Cible et critère',['target','metric']],['Comparaison',['operator','value']]]:t==='triggers'?[['Identité',[]],['Déclenchement',['type']]]:t==='resolutions'?[['Identité',[]],['Méthode de tirage',['method','dice_sides']]]:t==='effects'?[['Identité',['type']],['Cible et valeur',['target','metric','reference_code','value']],['Modalité et durée',['modality','duration','duration_condition_code']]]:t==='events'?[['Identité',[]],['Déclenchement',['trigger_code','condition_code']],['Occurrence',['probability','cooldown_days']],['Résolution',['resolution_code']]]:t==='objectives'?[['Identité',['sponsor_code']],['Progression',['target','metric','period','period_matches']],['Récompenses',['reward_policy']]]:t==='items'?[['Identité',['kind']],['Visuels',['icon_file','illustration_file']],['Mécanique',['price','resolution_code']]]:[['Identité',[]],['Communication · EN / FR',['slogan_key','description_key']],['Implantation',['origin_destination_id','reach']],['Visuel',['logo_file']]];
@@ -208,7 +228,7 @@ await contentLanguage.refresh().catch(e=>status(e.message,true));overview=attach
 
 async function showOverview(){if(busy||placeEditor&&!placeEditor.leave())return;epoch++;closeEditor();closeCsv();el('referenceArea').hidden=true;el('laboratory').hidden=true;el('localization').hidden=true;sponsorView.render([],false);el('overview').hidden=false;el('title').textContent='Vue d’ensemble';status('');for(const b of el('nav').querySelectorAll('button[data-table]'))b.setAttribute('aria-current','false');el('overviewOpen').setAttribute('aria-current','true');await overview.show();}
 async function showLocalization(key=''){if(busy)return;if(!leaveOverview())return;epoch++;closeEditor();el('referenceArea').hidden=true;sponsorView.render([],false);el('laboratory').hidden=true;el('localization').hidden=false;el('title').textContent='Localisation';status('');for(const b of el('nav').querySelectorAll('button[data-table]'))b.setAttribute('aria-current','false');await openLocalization(key,contentLanguage.language);}
-contentLanguage.subscribe(()=>{if(placeEditor){const label=k=>contentLanguage.label('place_ui.'+k);el('placesNavTitle').textContent=label('title');el('placeTypesOpen').textContent=label('types');el('placeTemplatesOpen').textContent=label('templates');el('placesOpen').textContent=label('places');placeEditor.languageChanged();}render();const input=el('fields').querySelector('[name=name_key]');const hint=el('fields').querySelector('[data-translation-hint]');if(input&&hint)hint.textContent=translatedName(input.value);for(const opt of el('fields').querySelectorAll('option[data-name-key]'))opt.textContent=translatedName(opt.dataset.nameKey)+' · '+opt.value;});
+contentLanguage.subscribe(()=>{if(placeEditor){const label=k=>contentLanguage.label('place_ui.'+k);el('placesNavTitle').textContent=label('title');el('placesNavTitle').title=label('title');el('placesNavTitle').setAttribute('aria-label',label('title'));el('placeTypesOpen').textContent=label('types');el('placeTemplatesOpen').textContent=label('templates');el('placesOpen').textContent=label('places');placeEditor.languageChanged();}render();const input=el('fields').querySelector('[name=name_key]');const hint=el('fields').querySelector('[data-translation-hint]');if(input&&hint)hint.textContent=translatedName(input.value);for(const opt of el('fields').querySelectorAll('option[data-name-key]'))opt.textContent=translatedName(opt.dataset.nameKey)+' · '+opt.value;});
 function closeCsv(){csvPlan=null;el('csvPanel').hidden=true;el('csvConfirm').disabled=true;el('csvFile').value='';}
 function download(text,name){const url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 async function exportServer(action){if(busy||!current)return;const t=current;const r=await fetch('/api/csv/'+t+'/'+action,{headers:{'x-bb-token':token}});if(!r.ok)throw Error('Export impossible');download(await r.blob(),t+(action==='template'?'_modele':'')+'.csv');}

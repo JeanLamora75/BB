@@ -194,3 +194,23 @@ aside nav .ds-nav-links{padding-left:12px}
 .ds-nav-collapsed aside nav .ds-nav-section[open]>summary{box-shadow:inset 2px 0 0 #9bc0ee;background:#ffffff12}
 .ds-nav-collapsed aside nav .ds-nav-links{padding-left:0}
 @media(max-width:700px){aside nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));align-items:start}aside nav .ds-nav-links button{width:100%;min-width:0}.ds-nav-collapsed aside nav{grid-template-columns:repeat(auto-fit,minmax(40px,1fr))}}
+
+.geo-editor-section:has([data-field="description_key"]) [data-field="description_key"],.geo-name-translations{grid-column:1/-1}
+.geo-editor-section details summary{cursor:pointer;padding:7px 0}
+.geo-editor-section details label{margin-block:8px}
+.geo-editor-section details textarea{min-height:110px}
+.ds-place-form{display:grid;gap:14px;max-width:1280px}
+.ds-place-section{min-width:0;padding:16px;border:1px solid var(--ds-border,#dce1e7);border-radius:8px;background:var(--ds-surface,#fff)}
+.ds-place-section h3{margin:0 0 12px;font-size:16px}
+.ds-place-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;align-items:start}
+.ds-place-grid h3,.ds-place-wide,.ds-place-template{grid-column:1/-1}
+.ds-place-section input:not([type=checkbox]),.ds-place-section select,.ds-place-section textarea{width:100%;min-width:0}
+.ds-place-section textarea{resize:vertical;min-height:90px;padding:8px}
+.ds-place-template{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;padding:12px;border:1px solid var(--ds-border,#dce1e7);border-radius:6px}
+.ds-place-field{display:grid;gap:6px;min-width:0}
+.ds-place-field>span{font-weight:500}
+.ds-place-association{display:grid;grid-template-columns:minmax(200px,2fr) minmax(100px,1fr) minmax(100px,1fr) auto;gap:10px;align-items:end;min-width:0;margin:0 0 10px;padding:12px;border:1px solid var(--ds-border,#dce1e7);border-radius:6px}
+.ds-place-event{grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr))}
+.ds-place-service{display:grid;grid-template-columns:minmax(0,1fr) minmax(75px,100px);gap:8px;align-items:center;padding:6px;border-bottom:1px solid var(--ds-border,#dce1e7)}
+.ds-place-actions{position:sticky;bottom:0;z-index:2;margin:0;padding:12px;border:1px solid var(--ds-border,#dce1e7);border-radius:8px;background:var(--ds-surface,#fff);justify-content:flex-end}
+@media(max-width:850px){.ds-place-association,.ds-place-template{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}}

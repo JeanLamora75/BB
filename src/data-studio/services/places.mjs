@@ -10,7 +10,7 @@ export async function placeCatalog(db){
   db.query('SELECT * FROM public.places ORDER BY id'),
   db.query('SELECT code,name_key,kind,price FROM public.items ORDER BY code'),
   db.query('SELECT code,name_key,probability FROM public.events ORDER BY code'),
-  db.query('SELECT id,name_key,american_name FROM public.destinations ORDER BY american_name')
+  db.query('SELECT id,name_key,american_name,territory_id FROM public.destinations ORDER BY american_name')
  ]);
  // Parameter schemas are a versioned application contract, not executable user input.
  return {types:types.rows.map(t=>({...t,parameter_schema:placeTypes.find(x=>x.code===t.code).parameter_schema})),templates:templates.rows,places:places.rows,items:items.rows,events:events.rows,destinations:destinations.rows,pitchModifiers,contextsByFamily};
