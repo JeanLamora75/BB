@@ -1,0 +1,16 @@
+# WM-UX04 — VEG01-C-R2 : qualification V2 et clôture exploratoire
+
+Sally — UX Designer BMAD | 12 décembre 2026 | Spike
+
+Validation artistique de l'illustration et des trois assemblages enregistrée au commit d89cade3825a9b6d7087eeb2f57dbc6215d3ee7a. Le porteur confirme la publication. Quatre fichiers présents au commit 35f416b5075c5a3eb3941dd3ac05a330fd6c9431. CI spécifique 49009730842 et non-régression générale World TER01 49009730715 completed/success. Toutes les étapes spécifiques réussies : empreintes du paquet, résolution V2, trois compositions, vérification des dix PNG, préservation de la géométrie et ressources antérieures.
+
+Artefact 16632260580 veg01-c-r2-v2-review téléchargé, ZIP intègre, SHA-256 e4def9e3627fd1e86587b8841d1d1a0ce2d4ab13891a33ccd9fe979c2f5e6881. Dix PNG conformes aux empreintes JSON et identiques octet pour octet aux fichiers rendus/ de BB-VEG01-C-R2-revue.zip. Preuves JSON : executionCommit 35f416b5075c5a3eb3941dd3ac05a330fd6c9431, source SHA-256 f4600d530681f4d91114e101745f08af57b319940c1279594510dfa885c31a0c, géométrie 0561d03b71b1e15e033c6681d7b81a734366f739023a37286a6ed3bd2d0698cf, masque 9988e9c680e5fbaef16a1032a1b2fafa15d451f7e1a903b64a5f362189143755. Calques composites 90 px 82d5cf9e713373e24ab7613efc9afcfce297827693600c004d1217f282b7bead ; 120 px 18d2cf95969023f158d05ca52712dc7299f1d0ade3e3cd37448aaaa19be87757 ; groupe fff30bc8e866214698430c553cdf8931ce0cc97afaae910db2671dfc2a18fd4c.
+
+Recomposition indépendante locale Pillow forêt sur ombre : identité RGBA pixel par pixel pour les trois calques composites. Fond B exact (ff981fc6cdaee6da9a77a0eb28d3f953b505e6e80c0a82d3cf5c813dba680e83), masque et calques REL01/REL02 contrôlés contre les empreintes du manifeste. Recomposition sur fond : identité RGBA pixel par pixel et SHA-256 des trois PNG identiques aux rendus approuvés :
+- 90 px : 5741 pixels terrestres modifiés, 2b9e598c04a1e2e34f0cb367b246e076b8f8b99e6b7df12d1162c91cc77684c2
+- 120 px : 9266 pixels terrestres modifiés, 2226ab1ad29a25bb952b30f9101951bb7c3ec88a2cdbd322589667a2dd11ea20
+- groupe : 34474 pixels terrestres modifiés, da482eb9af3087746796ac7f5da3c416b7f326f7be9d2eecaeb1d19d7ed67536
+
+Zéro support alpha sur eau, 35 réserves de destinations de 12 px et zones principales REL01/REL02 alpha >100. Zéro changement hors support alpha. Les ombres faibles des reliefs peuvent se superposer. Centre commun (350,870) ; groupe (621,230) 100 px, (554,388) 90 px, (305,770) 90 px, (350,870) 120 px, (788,1414) 80 px. Positions et échelles illustratives.
+
+Verdict : VEG01-C-R2 APPROVED pour illustration et trois assemblages ; qualification technique V2 réussie pour les trois calques exploratoires. Clôture de cette référence uniquement. A-R2, B-R2 et C-R2 désormais qualifiées individuellement ; catalogue maintenu candidat selon le contrat exploratoire. La composition complète est recomposée localement depuis les calques CI, non produite intégralement à distance ; le fond WM-UX03 demeure qualifié localement. Groupes mixtes, routes, autres échelles, zoom, runtime et performances restent à qualifier. R1 préservée localement. Aucun changement de main, Jira ou géométrie. Aucun nouveau composant engagé. Proposition soumise au porteur : composition forestière A-B-C avant clôture générale VEG01.
