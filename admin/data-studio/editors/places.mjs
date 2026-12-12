@@ -4,8 +4,8 @@ export function copyTemplate(draft,template){
  return {...draft,template_code:template.code,parameters:copy(template.parameters),items:copy(template.items),events:copy(template.events)};
 }
 export function attachPlaces({panel,api,contentLanguage,status,openTranslations,allowedRow=()=>true}){
- let catalog,kind,draft,existing,serial=0,busy=false,search='',typeFilter='';
- const node=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
+ let catalog,kind,draft,existing,serial=0,busy=false,search='',typeFilter='',selectedTemplate=null,baseline='';
+ const node=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined){n.textContent=text;n.dir='auto';}return n;};
  const tr=key=>contentLanguage.label(key),ui=k=>tr('place_ui.'+k),param=k=>tr('place_parameters.'+k);
  const business=r=>r?tr(r.name_key):'';
  const idOf=r=>r.code??r.id;
@@ -22,10 +22,10 @@ export function attachPlaces({panel,api,contentLanguage,status,openTranslations,
  const choiceRows=(rows,current)=>rows.filter(r=>allowedRow({code:idOf(r)})||idOf(r)===current).map(r=>[idOf(r),business(r)+' · '+idOf(r)]);
  const editKey=(d,field)=>kind+'.'+idOf(d)+'.'+field;
  const route=(k,id)=>'/api/places/'+k+(id?'/'+encodeURIComponent(id):'');
- function permittedDiscard(){return !draft||confirm(ui('confirm_leave'));}
- function leave(){serial++;draft=null;panel.hidden=true;panel.replaceChildren();}
+ function permittedDiscard(){return !draft||JSON.stringify(draft)===baseline||confirm(ui('confirm_leave'));}
+ function leave(){if(busy||!permittedDiscard())return false;serial++;draft=null;panel.hidden=true;panel.replaceChildren();return true;}
  async function reload(){const ticket=++serial,c=await api('/api/places/catalog');if(ticket!==serial||panel.hidden)return false;catalog=c;return true;}
- async function open(next){kind=next;draft=null;existing=null;search='';typeFilter='';if(await reload())renderList();}
+ async function open(next){kind=next;draft=null;existing=null;search='';typeFilter='';selectedTemplate=null;baseline='';if(await reload())renderList();}
  function listRows(){return kind==='place_types'?catalog.types:kind==='place_templates'?catalog.templates:catalog.places;}
  function renderList(){
   if(panel.hidden||!catalog)return;
@@ -60,7 +60,7 @@ export function attachPlaces({panel,api,contentLanguage,status,openTranslations,
   existing=record?idOf(record):null;
   if(record){const n=++serial;const data=await api(route(kind,existing));if(n!==serial||panel.hidden)return;draft=data;}
   else{const type=lookup(typeFilter)||catalog.types[0];draft={code:'',place_type_code:type.code,destination_id:'',template_code:null,description_key:null,illustration_file:null,parameters:defaults(type),items:[],events:[]};}
-  renderForm();
+  selectedTemplate=draft.template_code??null;baseline=JSON.stringify(draft);renderForm();
  }
  function renderForm(){
   if(!draft||panel.hidden)return;
@@ -69,31 +69,31 @@ export function attachPlaces({panel,api,contentLanguage,status,openTranslations,
   const identity=node('section');form.append(identity);
   const idInput=field(identity,ui('code'),textInput(idOf(draft),v=>{draft.code=v;}));idInput.required=true;idInput.pattern='[a-z][a-z0-9_]{0,79}';idInput.readOnly=!!existing;
   const type=lookup(draft.place_type_code),typeInput=field(identity,ui('type'),options(catalog.types.map(t=>[t.code,business(t)]),type.code));typeInput.disabled=!!existing;
-  typeInput.onchange=()=>{if(!confirm(ui('confirm_apply'))){typeInput.value=type.code;return;}draft.place_type_code=typeInput.value;draft.parameters=defaults(lookup(typeInput.value));draft.template_code=null;draft.items=[];draft.events=[];renderForm();};
+  typeInput.onchange=()=>{if(!confirm(ui('confirm_apply'))){typeInput.value=type.code;return;}draft.place_type_code=typeInput.value;draft.parameters=defaults(lookup(typeInput.value));draft.template_code=null;selectedTemplate=null;draft.items=[];draft.events=[];renderForm();};
   if(kind==='places'){
    const destination=field(identity,ui('destination'),options(catalog.destinations.map(d=>[d.id,business(d)+' · '+d.american_name+' · '+d.id]),draft.destination_id,true));destination.required=true;destination.onchange=()=>{draft.destination_id=destination.value;};
-   const tpl=field(identity,ui('template'),options(choiceRows(catalog.templates.filter(t=>t.place_type_code===type.code),draft.template_code),draft.template_code,true));
-   tpl.onchange=()=>{draft.template_code=tpl.value||null;};
+   const tpl=field(identity,ui('template'),options(choiceRows(catalog.templates.filter(t=>t.place_type_code===type.code),selectedTemplate),selectedTemplate,true));
+   tpl.onchange=()=>{selectedTemplate=tpl.value||null;if(!selectedTemplate)draft.template_code=null;};
    identity.append(button(ui('apply'),async()=>{
     if(!tpl.value)return;if(!confirm(ui('confirm_apply')))return;
     const n=++serial,t=await api(route('place_templates',tpl.value));if(n!==serial||!draft||panel.hidden)return;
-    draft=copyTemplate(draft,t);renderForm();
+    draft=copyTemplate(draft,t);selectedTemplate=draft.template_code;renderForm();
    }));
    const file=field(identity,ui('illustration'),textInput(draft.illustration_file,v=>{draft.illustration_file=v||null;}));file.maxLength=200;
   }
-  if(existing){identity.append(node('p',ui('name')+' : '+tr(editKey(draft,'name'))),button(ui('translate')+' · '+ui('name'),()=>{if(permittedDiscard())return openTranslations(editKey(draft,'name'));}));}
+  if(existing){identity.append(node('p',ui('name')+' : '+tr(editKey(draft,'name'))),button(ui('translate')+' · '+ui('name'),()=>openTranslations(editKey(draft,'name'))));}
   field(identity,ui('description_enabled'),check(draft.description_key!==null,v=>{draft.description_key=v?'enabled':null;renderForm();}));
-  if(existing&&draft.description_key!==null)identity.append(button(ui('translate')+' · '+ui('description'),()=>{if(permittedDiscard())return openTranslations(editKey(draft,'description'));}));
+  if(existing&&draft.description_key!==null)identity.append(button(ui('translate')+' · '+ui('description'),()=>openTranslations(editKey(draft,'description'))));
   const parameters=node('section');parameters.append(node('h3',ui('parameters')));form.append(parameters);
   for(const [k,s] of Object.entries(type.parameter_schema)){
    const value=draft.parameters[k],change=v=>{draft.parameters[k]=v;};
    if(s.kind==='choice'){
     const ns=k==='pitch_type'?'pitch':'environment';const input=field(parameters,param('fields.'+k),options(s.choices.map(v=>[v,param(ns+'.'+v)]),value));input.onchange=()=>change(input.value);
-    if(k==='pitch_type')parameters.append(node('p',ui('pending_pitch')));
+    if(k==='pitch_type'){const modifier=node('p');const show=()=>{const m=catalog.pitchModifiers[input.value];modifier.textContent=(m?param('roll.'+m.roll)+' '+(m.delta>0?'+':'')+m.delta:ui('none'))+' · '+ui('pending_pitch');};input.onchange=()=>{change(input.value);show();};show();parameters.append(modifier);}
    }else if(s.kind==='integer'||s.kind==='number'){
     const input=field(parameters,param('fields.'+k),number(value,change,s.min,s.kind==='integer'));input.required=!s.optional;
    }else if(s.kind==='code'){
-    field(parameters,param('fields.'+k),textInput(value,v=>change(v||null)));
+    field(parameters,param('fields.'+k),textInput(value,v=>change(v||null)));if(existing&&value)parameters.append(button(ui('translate')+' · '+param('fields.'+k),()=>openTranslations('place_parameters.shop_categories.'+value)));
    }else if(s.kind==='services'){
     for(const service of s.choices){
      const active=Object.hasOwn(value,service),wrap=node('div'),c=check(active,v=>{if(v)value[service]=0;else delete value[service];renderForm();});
@@ -130,7 +130,7 @@ export function attachPlaces({panel,api,contentLanguage,status,openTranslations,
   try{
    const saved=await api(route(kind,existing),existing?'PUT':'POST',draft);
    if(n!==serial||panel.hidden)return;
-   existing=idOf(saved);draft=saved;
+   existing=idOf(saved);draft=saved;selectedTemplate=saved.template_code??null;baseline=JSON.stringify(draft);
    if(await reload()){renderForm();status(ui('saved'));}
   }catch(e){report(e);}
   finally{busy=false;buttons.forEach(b=>b.disabled=false);}

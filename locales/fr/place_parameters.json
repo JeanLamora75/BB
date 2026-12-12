@@ -59,5 +59,12 @@
     "cure": "Guérison",
     "restoration": "Restauration",
     "customize": "Personnalisation"
+  },
+  "roll": {
+    "armour": "Armure",
+    "pickup": "Ramassage",
+    "gfi": "Déplacement supplémentaire",
+    "dodge": "Esquive",
+    "injury": "Blessure"
   }
 }

@@ -1,3 +1,4 @@
+import {isDeepStrictEqual} from 'node:util';
 import {readFile} from 'node:fs/promises';
 import {connectionOptions,readCredentials} from '../../src/data-studio/database.mjs';
 import {assertMigrationIdentity} from './sponsors-images-core.mjs';
@@ -22,7 +23,7 @@ export async function migratePlacesOnClient(c,database,sessionId){
    if(JSON.stringify(actual.map(c=>c.column_name))!==JSON.stringify(placeColumns[t])||actual.some(c=>c.data_type!==({created_at:'timestamp with time zone',parameters:'jsonb',parameter_schema:'jsonb',selection_weight:'integer',price_modifier:'numeric',probability_override:'numeric'}[c.column_name]??'text')))throw Error('BB-PLACES: schema incompatible');
   }
   const types=(await c.query('SELECT code,family,parameter_schema FROM public.place_types ORDER BY code')).rows;
-  if(types.length!==placeTypes.length||placeTypes.some(t=>!types.some(r=>r.code===t.code&&r.family===t.family)))throw Error('BB-PLACES: types incompatibles');
+  if(types.length!==placeTypes.length||placeTypes.some(t=>!types.some(r=>r.code===t.code&&r.family===t.family&&isDeepStrictEqual(r.parameter_schema,t.parameter_schema))))throw Error('BB-PLACES: types incompatibles');
   const role=database==='bb'?'bb_app':'bb_test';
   const permissions=await c.query("SELECT has_table_privilege($1,'public.place_types','SELECT') AND NOT has_table_privilege($1,'public.place_types','UPDATE') AND (SELECT bool_and(has_table_privilege($1,'public.'||t,p)) FROM unnest($2::text[]) AS t CROSS JOIN unnest(ARRAY['SELECT','INSERT','UPDATE','DELETE']) AS p) AS ok",[role,placeTables.slice(1)]);
   if(permissions.rows[0]?.ok!==true)throw Error('BB-PLACES: droits incomplets');

@@ -59,5 +59,12 @@
     "cure": "Cure",
     "restoration": "Restoration",
     "customize": "Customize"
+  },
+  "roll": {
+    "armour": "Armour",
+    "pickup": "Pick-up",
+    "gfi": "Going for it",
+    "dodge": "Dodge",
+    "injury": "Injury"
   }
 }

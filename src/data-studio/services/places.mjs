@@ -38,12 +38,14 @@ export async function savePlace(db,kind,input,existingId){
    const keys=Object.keys(record);
    await c.query('INSERT INTO public.'+table+'('+keys.join(',')+') VALUES('+keys.map((_,i)=>'$'+(i+1)).join(',')+')',keys.map(k=>record[k]));
   }
-  for(const [child,rows] of [['place_items',items],['place_events',events]]){
-   await c.query('DELETE FROM public.'+child+' WHERE '+owner+'=$1',[id]);
-   for(const r of rows){
-    const row={id:randomUUID(),[owner]:id,...r},keys=Object.keys(row);
-    await c.query('INSERT INTO public.'+child+'('+keys.join(',')+') VALUES('+keys.map((_,i)=>'$'+(i+1)).join(',')+')',keys.map(k=>row[k]));
-   }
+  // Match associations by their business key. Preserve identifiers and creation dates on edits.
+  await c.query('DELETE FROM public.place_items WHERE '+owner+'=$1 AND NOT (item_code=ANY($2::text[]))',[id,items.map(r=>r.item_code)]);
+  for(const r of items){
+   await c.query('INSERT INTO public.place_items(id,'+owner+',item_code,selection_weight,price_modifier) VALUES($1,$2,$3,$4,$5) ON CONFLICT('+owner+',item_code) DO UPDATE SET selection_weight=EXCLUDED.selection_weight,price_modifier=EXCLUDED.price_modifier',[randomUUID(),id,r.item_code,r.selection_weight,r.price_modifier]);
+  }
+  await c.query('DELETE FROM public.place_events AS e WHERE e.'+owner+'=$1 AND NOT EXISTS (SELECT 1 FROM jsonb_to_recordset($2::jsonb) AS x(event_code text,context_code text) WHERE x.event_code=e.event_code AND x.context_code=e.context_code)',[id,JSON.stringify(events)]);
+  for(const r of events){
+   await c.query('INSERT INTO public.place_events(id,'+owner+',event_code,context_code,selection_mode,selection_weight,probability_override) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT('+owner+',event_code,context_code) DO UPDATE SET selection_mode=EXCLUDED.selection_mode,selection_weight=EXCLUDED.selection_weight,probability_override=EXCLUDED.probability_override',[randomUUID(),id,r.event_code,r.context_code,r.selection_mode,r.selection_weight,r.probability_override]);
   }
   return getPlace(c,kind,id);
  });
