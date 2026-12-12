@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "pipeline": "BB-GFX-V2",
+  "mode": "exploratory",
+  "componentId": "TER03",
+  "variant": "A",
+  "width": 1024,
+  "height": 1024,
+  "repeat": 2,
+  "format": "PNG",
+  "modeImage": "RGBA",
+  "opaque": true
+}

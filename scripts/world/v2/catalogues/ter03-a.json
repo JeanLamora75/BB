@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "componentId": "TER03",
+  "variant": "A",
+  "status": "candidate",
+  "source": {
+    "path": "assets/world/textures/TER03-A-1024.png",
+    "sha256": "fa6b7585196211a71b07662e09c0ef2f35bab681e9ce3a0d82e31a07d1a72a13"
+  }
+}

@@ -136,6 +136,23 @@ class TerrainTests(unittest.TestCase):
         ter01.produce(self.root, sha, self.root / "r1")
         self.assertEqual(json.loads((self.root / "r1" / "composition-evidence.json").read_text())["manifest"]["componentId"], "TER01")
 
+    def test_ter03_component_isolated(self):
+        target = self.root / ter01.TER03_SOURCE
+        self.image.save(target)
+        self.write(ter01.TER03_MANIFEST, ter01.TER03_EXPECTED)
+        source_commit = self.commit("TER03 source")
+        cat = ter01.catalogue_for(self.root, source_commit, "TER03-A")
+        self.assertEqual(cat["componentId"], "TER03")
+        self.assertEqual(cat["source"]["path"], ter01.TER03_SOURCE)
+        self.write(ter01.TER03_CATALOGUE, cat)
+        sha = self.commit("TER03 catalogue")
+        ter01.produce(self.root, sha, self.root / "ter03", "TER03-A")
+        evidence = json.loads((self.root / "ter03" / "composition-evidence.json").read_text())
+        self.assertEqual(evidence["manifest"]["componentId"], "TER03")
+        self.assertTrue(evidence["quadrantsPixelIdentical"])
+        ter01.produce(self.root, sha, self.root / "r1")
+        self.assertEqual(json.loads((self.root / "r1" / "composition-evidence.json").read_text())["manifest"]["componentId"], "TER01")
+
     def test_uniform_seams(self):
         metrics = ter01.edge_metrics(Image.new("RGBA", ter01.SIZE, (1,2,3,255)))
         self.assertEqual(metrics["leftRightMeanAbsRGB"], [0,0,0])
