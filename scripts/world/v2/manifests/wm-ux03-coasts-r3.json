@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "pipeline": "BB-GFX-V2-cartography-exploratory",
+  "sourceCommit": "2f6b938f232adc5fc7bfbea3987d8f9cca05a6ad",
+  "waterExecutionCommit": "1fb7af5cbd134a637be6fe7a43fa2b58e3cc15d1",
+  "waterManifest": "scripts/world/v2/manifests/wm-ux03-water-r2.json",
+  "waterSha256": "b1a7d6795aced7c14efa6b2d2b8b99e60134c07af5907286a3632e8d85e590df",
+  "maskSha256": "9988e9c680e5fbaef16a1032a1b2fafa15d451f7e1a903b64a5f362189143755",
+  "terrainSha256": "fa33bd89ca6224f18c1bd95449ffd3d8367451a1918a736b1326cb70047e3381",
+  "seed": 93053,
+  "maxLandPx": 34,
+  "maxWaterPx": 48,
+  "materials": [
+    "TER03-A",
+    "TER04-A"
+  ],
+  "westernExposureLimit": 0.44,
+  "style": "broken-bays-textured-ledges-scattered-foam"
+}
