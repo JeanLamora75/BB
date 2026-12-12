@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "pipeline": "BB-GFX-V2-cartography-exploratory",
+  "sourceCommit": "2f6b938f232adc5fc7bfbea3987d8f9cca05a6ad",
+  "terrainExecutionCommit": "e6305f2a225f8c7324a4ec0269fc3aadb7bd6429",
+  "terrainManifest": "scripts/world/v2/manifests/wm-ux02-pilot-r3.json",
+  "terrainSha256": "fa33bd89ca6224f18c1bd95449ffd3d8367451a1918a736b1326cb70047e3381",
+  "maskSha256": "9988e9c680e5fbaef16a1032a1b2fafa15d451f7e1a903b64a5f362189143755",
+  "seed": 80302,
+  "shoreWidthPx": 72,
+  "colors": {
+    "deep": [
+      24,
+      49,
+      71
+    ],
+    "open": [
+      48,
+      94,
+      117
+    ],
+    "shallow": [
+      65,
+      117,
+      127
+    ],
+    "edge": [
+      109,
+      149,
+      140
+    ]
+  },
+  "style": "static-curved-current-brushwork"
+}
