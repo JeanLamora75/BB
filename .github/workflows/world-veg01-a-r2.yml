@@ -1,0 +1,59 @@
+name: VEG01-A-R2 V2 qualification
+on:
+  push:
+    branches: [spike/world-map-ux]
+    paths:
+      - 'assets/world/vegetation/VEG01-A-R2.png'
+      - 'scripts/world/v2/catalogues/veg01-a-r2.json'
+      - 'scripts/world/v2/compose_veg01_a_r2.py'
+      - 'scripts/world/v2/manifests/veg01-a-r2.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compose:
+    if: github.ref == 'refs/heads/spike/world-map-ux'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify the exact reviewed publication package
+        run: |
+          sha256sum --check <<'SHA256'
+          f332bc1ecba05f7c771d8c86b883745794447dc802e454a1dc2dc131b280b360  assets/world/vegetation/VEG01-A-R2.png
+          6d705977c5fb12a8600ce3726cca2dc2a76c2e570919bf18f4674081cddec07d  scripts/world/v2/catalogues/veg01-a-r2.json
+          b514099e1604bece61856f21c13be96a3a1885c962e22654245223a85268dfc7  scripts/world/v2/compose_veg01_a_r2.py
+          afaaee732284b76033d63988d6abec0dc96faaf6f67d33d1f694b6632389da56  scripts/world/v2/manifests/veg01-a-r2.json
+          SHA256
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt numpy==2.2.6
+      - name: Resolve V2 resource and compose three forest trials
+        run: |
+          echo "BB-GFX V2 exploratory | execution $GITHUB_SHA | manifest scripts/world/v2/manifests/veg01-a-r2.json | catalogue scripts/world/v2/catalogues/veg01-a-r2.json"
+          python -m scripts.world.v2.compose_veg01_a_r2 --commit "$GITHUB_SHA" --output veg01-a-r2-review
+          cat veg01-a-r2-review/preuves.json
+      - name: Verify the ten reviewed PNG files
+        run: |
+          cd veg01-a-r2-review
+          sha256sum --check <<'SHA256'
+          9988e9c680e5fbaef16a1032a1b2fafa15d451f7e1a903b64a5f362189143755  land-mask.png
+          c4d9d684abfec6b3fd3bb9ab7e7ad69408befc3b8dbee17d831cfe215aa91913  overlay-140.png
+          21687b04b353b18daa220129d64abc0a1bea07ab63a056c3adf7a3f30d084547  overlay-200.png
+          f09bea7435a014117e6f57880117a007e6a932a7100af947301627f80148d28d  overlay-groupe.png
+          b3e8df060bddbb84c213f71ce0b39385b01ef20d78c386a0051f6ebece5f5d33  forest-140.png
+          52cd7e5ff379aab68865a033fe48cd561c1ac9fa840c525840d666dfa6c2d933  forest-200.png
+          981bfaffaa72f64e01c00b344f57cf6e5c09d1374e0dcd6bcb027e635f7458d7  forest-groupe.png
+          25c55a552ca920d496986495a738246f00b276e76ccefde0f4dad33f5ec9029e  shadow-140.png
+          6583670fed7844b6288b7b162a20c9a3e7707d198c30932903a75d957bf38ce0  shadow-200.png
+          de648e84f5d16c5714eddf693d58f981819fa6ca4f3c8275a8526acfa5774628  shadow-groupe.png
+          SHA256
+      - name: Preserve geometry and previous qualified resources
+        run: git diff --exit-code daa88d011a73fbe2550e74fbb7f033d5a4b0d521 HEAD -- lab/world assets/world/mountains assets/world/hills assets/world/textures scripts/portraits assets/portraits scripts/world/v2/compose_rel01_chain.py scripts/world/v2/compose_rel02_landscape.py scripts/world/v2/compose_rel01.py scripts/world/v2/compose_rel01_r2.py scripts/world/v2/compose_rel01_b.py scripts/world/v2/compose_rel01_c_r2.py scripts/world/v2/compose_rel02_a_r2.py scripts/world/v2/compose_rel02_b_r2.py scripts/world/v2/compose_rel02_c_r2.py scripts/world/v2/manifests/rel01-chain-final.json scripts/world/v2/manifests/rel02-landscape-r2.json scripts/world/v2/manifests/rel01-a-r2.json scripts/world/v2/manifests/rel01-b.json scripts/world/v2/manifests/rel01-c-r2.json scripts/world/v2/manifests/rel02-a-r2.json scripts/world/v2/manifests/rel02-b-r2.json scripts/world/v2/manifests/rel02-c-r2.json scripts/world/v2/catalogues/rel01-a-r2.json scripts/world/v2/catalogues/rel01-b.json scripts/world/v2/catalogues/rel01-c-r2.json scripts/world/v2/catalogues/rel02-a-r2.json scripts/world/v2/catalogues/rel02-b-r2.json scripts/world/v2/catalogues/rel02-c-r2.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: veg01-a-r2-v2-review
+          path: veg01-a-r2-review/
+          if-no-files-found: error
