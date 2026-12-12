@@ -7,7 +7,7 @@ test('inventory rejects partial migrations',()=>{assert.equal(geographyInventory
 test('geography keys preserve immutable identity in translation format',()=>assert.equal(geographyKey('destinations','BB-D0001'),'destinations.bb_d0001.name'));
 
 import {validCode,validGeographyKey,assertCapital} from '../../src/data-studio/services/geography.mjs';
-import {validateRecord,listRecords,saveRecord,deleteRecord} from '../../src/data-studio/services/references.mjs';
+import {validateRecord,listRecords,saveRecord,deleteRecord,dependencies,updateWithDependencies} from '../../src/data-studio/services/references.mjs';
 import {previewCsv,serializeCsv} from '../../src/data-studio/services/csv.mjs';
 const dest={code:'BB-D0001',territory_id:'CA',american_name:'Test',name_key:'destinations.bb_d0001.name',description_key:null,category:'M',illustration_file:null};
 test('geography codes are stable and separate from ordinary references',()=>{assert.equal(validCode('destinations','BB-D0001'),true);assert.equal(validCode('items','BB-D0001'),false);assert.equal(validCode('territories','IND-01'),true);assert.equal(validGeographyKey('destinations',dest.name_key),true);assert.equal(validGeographyKey('destinations','destinations.BB-D0001.name'),false);});
@@ -40,3 +40,37 @@ function migrationFixture({mode='fresh'}={}){
 test('first geography migration creates and imports atomically',async()=>{const f=migrationFixture();assert.equal(await migrateGeographyOnClient(f.client,'bb','cluster'),'created');assert.equal(f.calls.filter(s=>s.startsWith('INSERT INTO')).length,3);assert.equal(f.calls.at(-1),'COMMIT');});
 test('existing complete geography never reimports or overwrites edits',async()=>{const f=migrationFixture({mode:'ready'});assert.equal(await migrateGeographyOnClient(f.client,'bb','cluster'),'ready');assert.equal(f.calls.filter(s=>s.startsWith('INSERT INTO')).length,0);assert.equal(f.calls.at(-1),'COMMIT');});
 for(const mode of ['partial','failed-insert','bad-rights','wrong-cluster'])test('geography migration fails safely: '+mode,async()=>{const f=migrationFixture({mode});await assert.rejects(migrateGeographyOnClient(f.client,'bb',mode==='wrong-cluster'?'foreign':'cluster'));assert.equal(f.calls.at(-1),'ROLLBACK');});
+
+test('dependencies accept every geographic ID from the pilot',async()=>{
+ const seed=geographySeed(pilot),calls=[];
+ const db={query:async(sql,params)=>{calls.push([sql,params]);return {rows:[]};}};
+ for(const table of ['regions','territories','destinations'])for(const row of seed[table])assert.deepEqual(await dependencies(db,table,row.id),[]);
+ assert.equal(calls.length,seed.regions.length+seed.territories.length+2*seed.destinations.length);
+ assert.ok(calls.every(([sql,params])=>sql.includes('=$1')&&params.length===1));
+});
+test('geography update checks dependencies and preserves stable IDs',async()=>{
+ const records=[
+  ['regions',{code:'R01',reference_name:'Pacifique',name_key:'regions.r01.name',description_key:null}],
+  ['territories',{code:'IND-01',region_id:null,reference_name:null,name_key:'territories.ind_01.name',description_key:null,capital_destination_id:null,coat_of_arms_file:null}],
+  ['destinations',dest]
+ ];
+ for(const [table,record] of records){
+  const calls=[],db={query:async(sql,params)=>{calls.push([sql,params]);return sql.startsWith('SELECT DISTINCT')?{rows:[{code:'associated'}]}:{rows:[{code:record.code}],rowCount:1};}};
+  const groups=await dependencies(db,table,record.code);assert.ok(groups.length>0);
+  await assert.rejects(updateWithDependencies(db,table,record.code,record,false),e=>e.status===409);
+  assert.ok(calls.every(([sql])=>!sql.startsWith('UPDATE')));
+  assert.deepEqual(await updateWithDependencies(db,table,record.code,record,true),{code:record.code});
+  const update=calls.find(([sql])=>sql.startsWith('UPDATE'));
+  assert.ok(update);assert.match(update[0],/WHERE id=\$1 RETURNING id AS code/);assert.equal(update[1][0],record.code);
+ }
+});
+test('dependency lookup rejects malformed and cross-domain IDs, accepts ordinary codes',async()=>{
+ const calls=[],db={query:async(sql,params)=>{calls.push([sql,params]);return {rows:[]};}};
+ for(const [table,id] of [['destinations','bb_d0001'],['territories','CA;DROP'],['regions','BB-D0001'],['items','CA']])await assert.rejects(dependencies(db,table,id),e=>e.status===400);
+ assert.equal(calls.length,0);assert.deepEqual(await dependencies(db,'items','potion_1'),[]);assert.equal(calls.length,1);
+});
+test('existing geographical CSV updates can preview dependencies',async()=>{
+ const old={...dest,american_name:'Old'},db={query:async sql=>({rows:sql.startsWith('SELECT DISTINCT')?[{code:'sponsor_test'}]:sql.includes('public.destinations')?[old]:sql.includes('public.territories')?[{code:'CA'}]:[]})};
+ const p=await previewCsv(db,'destinations',serializeCsv('destinations',[dest]));
+ assert.equal(p.counts.update,1);assert.equal(p.counts.error,0);assert.ok(p.entries[0].warnings.some(w=>w.includes('Donnée partagée')));
+});
