@@ -1,0 +1,42 @@
+name: VEG01 forest ABC R2 V2 qualification
+on:
+  push:
+    branches: [spike/world-map-ux]
+    paths:
+      - 'scripts/world/v2/compose_veg01_forest_abc_r2.py'
+      - 'scripts/world/v2/manifests/veg01-forest-abc-r2.json'
+      - '.github/workflows/world-veg01-forest-abc-r2.yml'
+permissions:
+  contents: read
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt numpy==2.2.6
+      - name: Resolve immutable V2 sources and compose forest R2
+        run: |
+          echo "BB-GFX V2 exploratory | sources 93030675f868182639c27fd574368a8b53e14ce4 | execution $GITHUB_SHA | scripts/world/v2/manifests/veg01-forest-abc-r2.json"
+          python -m scripts.world.v2.compose_veg01_forest_abc_r2 --commit "$GITHUB_SHA" --output veg01-forest-abc-r2-review
+      - name: Verify the exact four approved layers and land mask
+        run: |
+          cd veg01-forest-abc-r2-review
+          sha256sum --check <<'SHA256'
+          520f6865be777692f9623b81081f21e52083ca379eb3c88d1d8937b4bbc20834  shadow.png
+          32bbc007fffa5a93dcd36cd8c04cf0267169adfdfd051d05a1b9e2725ba498a2  understory.png
+          07db3c89c7f6e3f6a1d56aa198be5dc19bd6ae8cf591833815e9e4c4300d2fec  forest.png
+          d374c53429555e863c1d2370c8d62f779a9ccb5708845ccf78013b2cd63771d3  overlay.png
+          9988e9c680e5fbaef16a1032a1b2fafa15d451f7e1a903b64a5f362189143755  land-mask.png
+          SHA256
+      - name: Preserve geometry and previous sources
+        run: git diff --exit-code abeae3460c6fc17035a5c474ae43fdfa193e70bf HEAD -- lab/world assets/world scripts/portraits assets/portraits scripts/world/v2/catalogues scripts/world/v2/compose_rel01_chain.py scripts/world/v2/compose_rel02_landscape.py scripts/world/v2/compose_veg01_a_r2.py scripts/world/v2/compose_veg01_b_r2.py scripts/world/v2/compose_veg01_c_r2.py scripts/world/v2/manifests/veg01-a-r2.json scripts/world/v2/manifests/veg01-b-r2.json scripts/world/v2/manifests/veg01-c-r2.json scripts/world/v2/manifests/rel01-chain-final.json scripts/world/v2/manifests/rel02-landscape-r2.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: veg01-forest-abc-r2-v2-review
+          path: veg01-forest-abc-r2-review/
+          if-no-files-found: error
