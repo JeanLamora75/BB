@@ -1,0 +1,3 @@
+# WM-UX02.3 — R2 : validation de principe et recette
+
+Sally — 12 décembre 2026. Le porteur valide le principe des transitions R2, non une intégration géographique définitive. R1 est conservée. Sources immuables 2f6b938f232adc5fc7bfbea3987d8f9cca05a6ad ; mêmes quatre catalogues V2. R2 : 1344×1024, recouvrement 704 px, masques multiscalaires à îlots, adoucissement du masque seul rayon 3,2 px, graines 4201–4203. Aucun redimensionnement de texture. Recette : python -m scripts.world.v2.transitions_r2 --commit SHA_EXECUTION --output transitions-r2-review. Les sorties locales présentées restent candidates jusqu'au contrôle du run distant. La qualité des raccords en situation reste ouverte. Aucune modification main, Jira ou portraits.
