@@ -1,0 +1,291 @@
+{
+  "geometryCommit": "2f6b938f232adc5fc7bfbea3987d8f9cca05a6ad",
+  "geometryPath": "lab/world/assets/geometry/pilot.mjs",
+  "bounds": [
+    80,
+    145,
+    390,
+    445
+  ],
+  "pixelsPerUnit": 6,
+  "size": [
+    1860,
+    1800
+  ],
+  "anchors": [
+    [
+      623,
+      291
+    ],
+    [
+      531,
+      1296
+    ],
+    [
+      794,
+      883
+    ],
+    [
+      369,
+      1456
+    ],
+    [
+      992,
+      1377
+    ],
+    [
+      1211,
+      517
+    ],
+    [
+      1727,
+      959
+    ],
+    [
+      1246,
+      1746
+    ],
+    [
+      984,
+      36
+    ],
+    [
+      1110,
+      150
+    ],
+    [
+      576,
+      438
+    ],
+    [
+      858,
+      462
+    ],
+    [
+      594,
+      606
+    ],
+    [
+      414,
+      138
+    ],
+    [
+      510,
+      534
+    ],
+    [
+      714,
+      1734
+    ],
+    [
+      444,
+      804
+    ],
+    [
+      162,
+      726
+    ],
+    [
+      450,
+      1698
+    ],
+    [
+      1314,
+      780
+    ],
+    [
+      1032,
+      756
+    ],
+    [
+      1290,
+      1050
+    ],
+    [
+      1074,
+      1140
+    ],
+    [
+      1254,
+      168
+    ],
+    [
+      1584,
+      690
+    ],
+    [
+      1650,
+      234
+    ],
+    [
+      1758,
+      78
+    ],
+    [
+      1530,
+      1380
+    ],
+    [
+      1680,
+      1524
+    ],
+    [
+      1698,
+      1752
+    ],
+    [
+      1326,
+      1524
+    ],
+    [
+      1218,
+      1584
+    ],
+    [
+      1224,
+      1680
+    ],
+    [
+      1446,
+      1320
+    ],
+    [
+      1362,
+      1728
+    ]
+  ],
+  "baseSha256": "41f2cd38d9e4e1b738f9660338e6b12623639c7e2b98c77ab80e175d2b0bdeec",
+  "landMaskSha256": "9988e9c680e5fbaef16a1032a1b2fafa15d451f7e1a903b64a5f362189143755",
+  "schemaVersion": 1,
+  "pipeline": "BB-GFX-V2-cartography-exploratory",
+  "sourceCommit": "8c2e297b3050bde683e0c710a559f1a87a2eac71",
+  "resources": [
+    {
+      "id": "REL01-A-R2",
+      "path": "assets/world/mountains/REL01-A-R2.png",
+      "sha256": "ddf104fc0f5887a9a158b7a1f29e9ce65b36e2a5e594d522f9a8d5967b72f167",
+      "nativeWidth": 1024,
+      "nativeHeight": 1024,
+      "status": "candidate",
+      "catalogue": "scripts/world/v2/catalogues/rel01-a-r2.json"
+    },
+    {
+      "id": "REL01-B",
+      "path": "assets/world/mountains/REL01-B.png",
+      "sha256": "b7aa6c700e864c685f9829cebfcc46f9a78646087ef0efa67303f3d831fe6cef",
+      "nativeWidth": 1024,
+      "nativeHeight": 1024,
+      "status": "candidate",
+      "catalogue": "scripts/world/v2/catalogues/rel01-b.json"
+    },
+    {
+      "id": "REL01-C-R2",
+      "path": "assets/world/mountains/REL01-C-R2.png",
+      "sha256": "39fb7843d253a41e5e76e7b995f8be843ac80f2ec58b113044208f6acae97a3a",
+      "nativeWidth": 1024,
+      "nativeHeight": 1024,
+      "status": "candidate",
+      "catalogue": "scripts/world/v2/catalogues/rel01-c-r2.json"
+    }
+  ],
+  "placements": [
+    [
+      1000,
+      250,
+      240,
+      0.72,
+      "REL01-C-R2"
+    ],
+    [
+      1090,
+      330,
+      300,
+      0.84,
+      "REL01-B"
+    ],
+    [
+      1120,
+      404,
+      245,
+      0.62,
+      "REL01-C-R2"
+    ],
+    [
+      985,
+      430,
+      420,
+      1,
+      "REL01-A-R2"
+    ],
+    [
+      1130,
+      530,
+      360,
+      0.83,
+      "REL01-B"
+    ],
+    [
+      960,
+      580,
+      410,
+      0.86,
+      "REL01-C-R2"
+    ],
+    [
+      1180,
+      655,
+      310,
+      0.7,
+      "REL01-C-R2"
+    ],
+    [
+      910,
+      700,
+      245,
+      0.56,
+      "REL01-C-R2"
+    ],
+    [
+      1120,
+      745,
+      370,
+      0.84,
+      "REL01-B"
+    ],
+    [
+      1160,
+      780,
+      290,
+      0.75,
+      "REL01-C-R2"
+    ],
+    [
+      1175,
+      865,
+      310,
+      0.66,
+      "REL01-C-R2"
+    ],
+    [
+      975,
+      910,
+      260,
+      0.58,
+      "REL01-C-R2"
+    ],
+    [
+      1125,
+      960,
+      250,
+      0.56,
+      "REL01-C-R2"
+    ],
+    [
+      1020,
+      1020,
+      190,
+      0.52,
+      "REL01-C-R2"
+    ]
+  ]
+}

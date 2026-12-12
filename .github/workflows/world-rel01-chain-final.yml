@@ -1,0 +1,43 @@
+name: REL01 final mixed chain V2 qualification
+on:
+  push:
+    branches: [spike/world-map-ux]
+    paths:
+      - 'scripts/world/v2/compose_rel01_chain.py'
+      - 'scripts/world/v2/manifests/rel01-chain-final.json'
+      - '.github/workflows/world-rel01-chain-final.yml'
+permissions:
+  contents: read
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt numpy==2.2.6
+      - name: Resolve qualified REL01 assets and compose exact chain
+        run: |
+          echo "BB-GFX V2 exploratory | sources 8c2e297b3050bde683e0c710a559f1a87a2eac71 | execution $GITHUB_SHA | scripts/world/v2/manifests/rel01-chain-final.json"
+          python -m scripts.world.v2.compose_rel01_chain --commit "$GITHUB_SHA" --output rel01-chain-final-review
+          cat rel01-chain-final-review/preuves.json
+      - name: Verify reviewed layer hashes
+        run: |
+          cd rel01-chain-final-review
+          sha256sum --check <<'SHA256'
+          5f152ee62b04e881ebd214b6aa30da3407c36808d5de7755bb5262e101b20c33  chain-overlay.png
+          cf8395b72d3c02c786d980f4e2b730e9e083af08d25cd37aa718320ed6847d3f  layer-foothills.png
+          9988e9c680e5fbaef16a1032a1b2fafa15d451f7e1a903b64a5f362189143755  land-mask.png
+          5667f160e603fdd04575c03cee945b79d78bd6eeb214b95e56a2aeb453a2c100  layer-relief.png
+          97b698ea7f8ce8416c340f715da7df70fe820741114bb74a803a6e27487d4132  layer-shadow.png
+          SHA256
+      - name: Preserve existing assets, geometry and previous recipes
+        run: git diff --exit-code 8c2e297b3050bde683e0c710a559f1a87a2eac71 HEAD -- lab/world assets/world scripts/portraits assets/portraits scripts/world/v2/catalogues scripts/world/v2/compose_rel01.py scripts/world/v2/compose_rel01_r2.py scripts/world/v2/compose_rel01_b.py scripts/world/v2/compose_rel01_c_r2.py scripts/world/v2/manifests/rel01-a-r2.json scripts/world/v2/manifests/rel01-b.json scripts/world/v2/manifests/rel01-c-r2.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rel01-chain-final-v2-review
+          path: rel01-chain-final-review/
+          if-no-files-found: error
