@@ -1,0 +1,19 @@
+# WM-UX04 — VEG01 : forêt A-B-C R2, revue locale
+
+Sally — UX Designer BMAD | 12 décembre 2026 | Spike
+
+Le porteur demande une R2 renforçant la continuité naturelle et diminuant les répétitions exclusivement avec Python/Pillow et les ressources V2. Il valide la vue d'intention générée par IA qui a suivi. Cette validation porte sur l'intention artistique, non sur un assemblage Pillow : l'image conceptuelle n'est pas une ressource BB, sa géométrie n'est pas celle du projet. La présente R2 est un véritable assemblage distinct soumis à validation du porteur. Référence précédente : WM-UX04-VEG01-foret-ABC-revue.md (bbaf4e9c17647b43f258175853f136d499c04ef7).
+
+Extension cartographique exploratoire BB-GFX V2. Sources A-R2 f332bc1ecba05f7c771d8c86b883745794447dc802e454a1dc2dc131b280b360, B-R2 d7888c8eca2967ff9e6da79e8d4a6694df7c816f7067efad5c98c7bb6ae1203c, C-R2 f4600d530681f4d91114e101745f08af57b319940c1279594510dfa885c31a0c et TER02-A 486bc15207b48f3a3f18367e28280cadfd5366c52d9b6a8486c891d8ed344cd0, copies exactes extraites de l'archive précédente et vérifiées. Aucune image générée utilisée dans cette composition. Fond B exact ff981fc6cdaee6da9a77a0eb28d3f953b505e6e80c0a82d3cf5c813dba680e83 ; masque 9988e9c680e5fbaef16a1032a1b2fafa15d451f7e1a903b64a5f362189143755 ; calques REL01 5f152ee62b04e881ebd214b6aa30da3407c36808d5de7755bb5262e101b20c33, REL02 df2168c7b5f347bcc00697cd2393aed1382b8c7aa3ca335464f9b5fe00aaf7b4. Empreintes vérifiées avant composition.
+
+Pillow 12.3.0/NumPy 2.3.5. Emprise 1860×1800. Recette dérivée de la revue B précédente : 41 cibles illustratives, 40 placements retenus (10 A, 11 B, 19 C), largeur 60–176 px, un placement B (520,376,125) rejeté faute de position compatible. Recherche sous contraintes, préférences de chevauchement ajustées, limite 50 % du cœur de chaque groupe au moment de la recherche (maximum observé 49,45 %), sous-bois TER02-A plus présent avec alpha localisé, lisières adoucies par flou 15 px, proportions conservées sans rotation ni réflexion, composition arrière vers avant selon les pieds. Aucun changement de sprite source. Choix de positions, densités et paramètres artistiques expérimentaux par Sally, pas de classification forestière réelle. R2 étend les boisements au nord et au sud, conserve les clairières et densifie les transitions. Quelques répétitions et séparations restent visibles.
+
+Contrôles locaux : recomposition indépendante des trois calques et sur le fond identique RGBA pixel par pixel. 359092 pixels terrestres modifiés contre 231315 dans B précédente. Zéro support alpha sur les eaux, les 35 réserves de destinations (12 px), les cœurs REL01/REL02 alpha >100 et zéro modification hors support alpha. Les ombres faibles des reliefs peuvent se superposer. Géométrie inchangée, pas de test des tracés routiers.
+Empreintes SHA-256 :
+- shadow.png : 520f6865be777692f9623b81081f21e52083ca379eb3c88d1d8937b4bbc20834
+- understory.png : 32bbc007fffa5a93dcd36cd8c04cf0267169adfdfd051d05a1b9e2725ba498a2
+- forest.png : 07db3c89c7f6e3f6a1d56aa198be5dc19bd6ae8cf591833815e9e4c4300d2fec
+- overlay.png : d374c53429555e863c1d2370c8d62f779a9ccb5708845ccf78013b2cd63771d3
+- carte.png : 1fea8f79cc88127b9e394b29aefc319b6d472bf9156e87b1c98835a1f5ba656d
+
+Archive autonome BB-VEG01-foret-ABC-R2-revue.zip, ZIP intègre, SHA-256 fd147b4a92707591992da7a091619eb0f51d536f1d6a982c4e3da27affbc90ba. Script compose.py c5ae0bc3f5df46b575f6483de68888ceaf169a74cb11147dcf1f1211ae2e08b0, exécuté depuis l'arborescence extraite contenant les entrées contrôlées ; reproduction python compose.py avec Pillow/NumPy. Sources, calques, preuves JSON, comparatif et README inclus. Seul ce rapport est publié. Pas de résolution distante ni CI du composite ; fond WM-UX03 qualifié localement. Runtime, routes, zooms et performances non qualifiés. Statut intention APPROVED, assemblage R2 PENDING_HUMAN, technique LOCAL_CANDIDATE. Aucun changement main, Jira ou géométrie. Aucun passage à VEG02.
