@@ -1,3 +1,4 @@
+import {effectFields,setEffectField} from '/editors/effect-fields.mjs';
 import {recordTabs,revealInvalid,relationCombobox,translationFields,recordSignature,imagePicker} from './components/record-editor.mjs';
 import {publishCsvDownload,clearCsvDownload} from './components/csv-download.mjs';
 import {attachPlaces} from '/editors/places.mjs';
@@ -20,6 +21,7 @@ const el=id=>document.getElementById(id);
 let config,domain,token,current,records=[],editing=null,epoch=0,sortKey='created_at',ascending=false,busy=false,shared=false;
 const filters=new Map();
 let destinationLabels=new Map(),geoTabs=null,geoBaseline='',geoTranslationBaseline=new Map();
+const compactEditor=t=>geography.includes(t)||t==='effects';
 const ux=k=>{const m=contentLanguage.message('place_ui.'+k,{},true);return m.source?m.text:k;};
 let visibleRows=[],csvPlan=null,resolutionPayload=null,objectivePayload=null;
 function status(s,error=false){el('status').textContent=s;el('status').classList.toggle('error',error);const m=el('editorStatus');m.textContent=error?s:'';m.hidden=!error||!el('editor').open;const l=el('localization').querySelector('[data-editor-status]');l.textContent=error?s:'';l.hidden=!error||!el('localization').querySelector('[data-editor]').open;}
@@ -34,7 +36,7 @@ function allowedRow(r){return qualification||!qualificationGroup(r.code);}
 
 function closeEditor(){if(el('editor').open)el('editor').close();}
 function showEditor(){el('editorStatus').hidden=true;if(!el('editor').open)el('editor').showModal();el('editor').querySelector('.dialog-body').scrollTop=0;}
-function cancelEditor(){if(busy)return;if(geography.includes(current)&&recordSignature(el('fields'))!==geoBaseline&&!confirm(ux('confirm_leave')))return;epoch++;closeEditor();}
+function cancelEditor(){if(busy)return;if(compactEditor(current)&&recordSignature(el('fields'))!==geoBaseline&&!confirm(ux('confirm_leave')))return;epoch++;closeEditor();}
 el('editor').addEventListener('cancel',e=>{e.preventDefault();cancelEditor();});el('closeEditor').onclick=cancelEditor;
 function translatedName(key){return key?contentLanguage.label(key):'';}
 const endpoint=(table=current)=>'/api/references/'+table;
@@ -85,7 +87,7 @@ async function load(preserve=false){const n=++epoch,t=current;const result=await
 async function choose(t,completeness=''){if(busy)return;if(!leaveOverview())return;try{localStorage.setItem('bb.ds.last-reference',t)}catch{}el('localization').hidden=true;el('laboratory').hidden=true;el('referenceArea').hidden=false;closeCsv();current=t;records=[];editing=null;sortKey='created_at';ascending=false;closeEditor();el('dependencies').hidden=true;el('search').value='';el('title').textContent=config[t].label;makeFilters();render();for(const b of el('nav').querySelectorAll('button[data-table]')){const active=b.dataset.table===t;b.setAttribute('aria-current',String(active));if(active)b.closest('details').open=true;}await load();if(completeness==='missing'&&current===t&&!el('referenceArea').hidden){const filter=el('filters').querySelector('[aria-label="Complétude"]');if(filter){filter.value='missing';filter.dispatchEvent(new Event('change'));}}}
 function showDependencies(groups){
  const node=el('dependencies');node.replaceChildren();node.hidden=false;shared=groups.length>0;
- if(geography.includes(current)){node.hidden=!shared;if(!shared)return;const d=document.createElement('details'),s=document.createElement('summary');s.textContent=ux('linked_references')+' : '+groups.reduce((n,g)=>n+(g.codes?.length??0),0)+(groups.some(g=>g.truncated)?'+':'');d.append(s);for(const g of groups){const p=document.createElement('p');p.textContent=g.label+' : '+g.codes.join(', ')+(g.truncated?' …':'');d.append(p);}node.append(d);return;}
+ if(compactEditor(current)){node.hidden=!shared;if(!shared)return;const d=document.createElement('details'),s=document.createElement('summary');s.textContent=ux('linked_references')+' : '+groups.reduce((n,g)=>n+(g.codes?.length??0),0)+(groups.some(g=>g.truncated)?'+':'');d.append(s);for(const g of groups){const p=document.createElement('p');p.textContent=g.label+' : '+g.codes.join(', ')+(g.truncated?' …':'');d.append(p);}node.append(d);return;}
  const title=document.createElement('strong');title.textContent=shared?'Donnée utilisée par d’autres contenus':'Aucune dépendance directe détectée';node.append(title);
  for(const g of groups){const p=document.createElement('p');p.textContent=g.label+' : '+g.codes.join(', ')+(g.truncated?' …':'');node.append(p);}
  if(shared){const p=document.createElement('p');p.textContent='Une modification affectera ces références. Dupliquez la donnée si vous souhaitez conserver l’original.';node.append(p);}
@@ -95,9 +97,9 @@ async function edit(r={},duplicate=false){
  el('form').querySelector(':scope > .record-tabs')?.remove();
  closeCsv();
  el('itemPreview').hidden=true;objectivePayload=null;el('objectiveEditor').hidden=true;el('eventEditor').hidden=true;el('effectPreview').hidden=true;el('resolutionEditor').hidden=true;resolutionPayload=null;
- const t=current,n=++epoch;geoTabs=null;el('form').noValidate=geography.includes(t);el('editor').classList.toggle('record-geo',geography.includes(t));el('editor').classList.toggle('record-small',t==='regions');editing=duplicate?null:r.code||null;shared=false;closeEditor();el('dependencies').hidden=true;el('editorTitle').textContent=editing?'Modifier '+(geography.includes(t)?labelFor(t,r).replace(/ \[traduction manquante[^\]]*\]/g,''):labelFor(t,r)):'Nouvel enregistrement';el('fields').replaceChildren();
+ const t=current,n=++epoch;geoTabs=null;el('form').noValidate=compactEditor(t);el('editor').classList.toggle('record-effect',t==='effects');el('editor').classList.toggle('record-geo',geography.includes(t));el('editor').classList.toggle('record-small',t==='regions');editing=duplicate?null:r.code||null;shared=false;closeEditor();el('dependencies').hidden=true;el('editorTitle').textContent=editing?'Modifier '+(geography.includes(t)?labelFor(t,r).replace(/ \[traduction manquante[^\]]*\]/g,''):labelFor(t,r)):'Nouvel enregistrement';el('fields').replaceChildren();
  if(editing){const groups=await api(endpoint(t)+'/'+editing+'/dependencies');if(n!==epoch||t!==current)return;showDependencies(groups);}
- const imageNames=['items','sponsors','territories','destinations'].includes(t)?await api('/api/image-files/'+t):[];const sponsorCatalog=(t==='sponsors'||geography.includes(t))?await api('/api/localization/catalog'):null;if(n!==epoch||t!==current)return;
+ const imageNames=['items','sponsors','territories','destinations'].includes(t)?await api('/api/image-files/'+t):[];const sponsorCatalog=(t==='sponsors'||compactEditor(t))?await api('/api/localization/catalog'):null;if(n!==epoch||t!==current)return;
  const generated=editing??(geography.includes(t)?'':generatedCode(t));const originalKey=editing?r.name_key:null;const nameInput=document.createElement('input');nameInput.placeholder='Nom métier en anglais';nameInput.maxLength=180;const existingName=(editing||duplicate)?contentLanguage.message(nameKey(t,r),{},true):null;nameInput.value=geography.includes(t)?(sponsorCatalog?.rows.find(x=>x.key===r.name_key)?.values[sponsorCatalog.config.defaultLanguage]??''):(existingName?.source==='en'&&!existingName.invalid?existingName.text:'');if(editing&&!nameInput.value)nameInput.placeholder=labelFor(t,r);const nameLabel=document.createElement('label');nameLabel.className='business-name-field';nameLabel.textContent='Nom métier de référence (anglais)';nameLabel.append(nameInput);el('fields').append(nameLabel);
  const techDetails=document.createElement('details');techDetails.className='technical-fields';techDetails.open=technical;const techTitle=document.createElement('summary');techTitle.textContent='Identifiants techniques (avancé)';techDetails.append(techTitle);el('fields').append(techDetails);
  for(const [key,f] of Object.entries({code:{label:'Code technique'},...config[t].fields})){
@@ -111,7 +113,7 @@ async function edit(r={},duplicate=false){
   }else if(f.choices||f.relation){
    input=document.createElement('select');input.add(new Option(f.optional?'— Aucun —':'— Choisir —',''));
    if(f.choices)for(const x of f.choices)input.add(new Option(choiceLabel(x),x));
-   else{const options=await relationRows(f.relation);if(n!==epoch||t!==current)return;const choices=options.filter(x=>((!x.archived&&allowedRow(x))||x.code===r[key])&&(key!=='capital_destination_id'||t!=='territories'||x.territory_id===r.code)).map(x=>({code:x.code,label:labelFor(f.relation,x)}));relationPicker=(geography.includes(t)?relationCombobox:searchableSelect)(input,choices.map(o=>({...o,label:geography.includes(t)?o.label.replace(/ \[traduction manquante[^\]]*\]/g,''):o.label})),f.label,r[key]??'',{search:ux('search')});}
+   else{const options=await relationRows(f.relation);if(n!==epoch||t!==current)return;const choices=options.filter(x=>((!x.archived&&allowedRow(x))||x.code===r[key])&&(key!=='capital_destination_id'||t!=='territories'||x.territory_id===r.code)).map(x=>({code:x.code,label:labelFor(f.relation,x)}));relationPicker=(compactEditor(t)?relationCombobox:searchableSelect)(input,choices.map(o=>({...o,label:geography.includes(t)?o.label.replace(/ \[traduction manquante[^\]]*\]/g,''):o.label})),f.label,r[key]??'',{search:ux('search')});}
   }else if(f.kind==='scalar'){
    const wrap=document.createElement('span');wrap.className='scalar';const type=document.createElement('select');type.setAttribute('aria-label','Type de valeur');for(const [v,l] of [['string','Texte'],['number','Nombre'],['boolean','Booléen']])type.add(new Option(l,v));
    type.value=['string','number','boolean'].includes(typeof r[key])?typeof r[key]:'string';
@@ -145,7 +147,7 @@ async function edit(r={},duplicate=false){
   const options=(input,values,optional=false)=>{const prev=input.value;input.replaceChildren(new Option(optional?'— Aucun —':'— Choisir —',''));for(const [v,l] of values)input.add(new Option(l,v));input.value=values.some(x=>x[0]===prev)?prev:'';};
   const oldRef=get('reference_code');let refSelect;
   if(oldRef){refSelect=document.createElement('select');refSelect.name='reference_code';oldRef.replaceWith(refSelect);refSelect.add(new Option('— Aucun —',''));}
-  const items=t==='effects'||t==='conditions'?await relationRows('items'):[];if(n!==epoch||t!==current)return;
+  const items=t==='effects'||t==='conditions'?await relationRows('items'):[];if(n!==epoch||t!==current)return;if(t==='effects'){const h=document.createElement('span');h.className='hint';h.dataset.effectHelp='';type.closest('[data-field]').append(h);}
   function refresh(initial=false){
    if(t==='conditions'){
     options(metric,Object.entries(domain.stats[target.value]??{}).map(([k,f])=>[k,f[0]]));
@@ -155,13 +157,30 @@ async function edit(r={},duplicate=false){
     let picker=val.parentElement.querySelector('[data-domain-value]');if(!picker){picker=document.createElement('select');picker.dataset.domainValue='yes';val.after(picker);picker.onchange=()=>val.value=picker.value;}
     picker.hidden=!choices;val.hidden=!!choices;scalar.hidden=true;val.required=!choices;picker.required=!!choices;if(choices){options(picker,choices);picker.value=val.value;if(!picker.value)val.value='';}
    }else if(t==='effects'){
-    const numeric=type.value==='stat_delta',item=type.value.startsWith('item_'),skill=type.value.startsWith('skill_'),injury=type.value.startsWith('injury_');
-    options(target,(numeric?Object.keys(domain.modifiable):item?['team']:skill||injury?['character']:Object.keys(domain.modifiable)).map(v=>[v,choiceLabel(v)]));if(!target.value&&(item||skill||injury))target.value=item?'team':'character';
-    options(metric,(numeric?domain.modifiable[target.value]??[]:[]).map(v=>[v,choiceLabel(v)]),!numeric);metric.required=numeric;metric.disabled=!numeric;
-    const refs=item?items.map(x=>[x.code,labelFor('items',x)]):skill?Object.entries(domain.skills).map(([k,v])=>[k,v[0]]):injury?Object.entries(domain.injuries).map(([k,v])=>[k,v.fr+' [futur]']):[];options(refSelect,refs,numeric);if(initial&&r.reference_code)refSelect.value=r.reference_code;refSelect.disabled=numeric;refSelect.required=!numeric&&!!type.value;
-    const val=get('value');val.disabled=!(numeric||item);val.required=numeric||item;if(val.disabled)val.value='';
-    const allowed=item||injury||numeric&&metric.value==='treasury'?['instant']:skill?['permanent','matches','days','equipment','condition']:['instant','permanent','matches','days','equipment','condition'];options(modality,allowed.map(v=>[v,choiceLabel(v)]));if(allowed.length===1)modality.value=allowed[0];
-    const dur=get('duration'),cond=get('duration_condition_code');dur.disabled=!['matches','days'].includes(modality.value);dur.required=!dur.disabled;if(dur.disabled)dur.value='';cond.disabled=modality.value!=='condition';cond.required=!cond.disabled;if(cond.disabled)cond.value='';
+    const state=effectFields(type.value,target.value,metric.value,modality.value),{numeric,item,reference,selected}=state;
+    const label=(input,text)=>{const container=input.closest('[data-field]');container.firstChild.textContent=text;};
+    const field=(input,visible,required=visible)=>setEffectField(input,visible,{required});
+    options(target,(numeric?Object.keys(domain.modifiable):item?['team']:reference?['character']:[]).map(v=>[v,choiceLabel(v)]));
+    if(!target.value&&reference)target.value=item?'team':'character';
+    if(numeric&&!target.value)target.value='character';
+    field(target,selected);
+    options(metric,(numeric?domain.modifiable[target.value]??[]:[]).map(v=>[v,choiceLabel(v)]),!numeric);field(metric,numeric);label(metric,ux('effect_statistic'));
+    const lang=contentLanguage.language;
+    const refs=item?items.filter(x=>allowedRow(x)||x.code===r.reference_code).map(x=>[x.code,labelFor('items',x)]):reference==='skill'?Object.entries(domain.skills).map(([k,v])=>[k,v[lang==='fr'?0:1]??v[0]]):reference==='injury'?Object.entries(domain.injuries).map(([k,v])=>[k,(v[lang]??v.en??v.fr)+' · '+ux('effect_future')]):[];
+    // Keep an existing legacy reference visible rather than silently dropping it.
+    if(initial&&reference&&r.reference_code&&!refs.some(([code])=>code===r.reference_code))refs.push([r.reference_code,r.reference_code+' · '+ux('effect_unavailable')]);
+    const oldPicker=refSelect.closest('.record-combo');if(oldPicker){oldPicker.replaceWith(refSelect);}
+    options(refSelect,refs,false);if(initial&&reference&&r.reference_code)refSelect.value=r.reference_code;
+    const refLabel=refSelect.closest('[data-field]');refLabel.querySelector('[data-effect-empty]')?.remove();
+    if(reference){label(refSelect,ux('effect_'+reference));const picker=relationCombobox(refSelect,refs.map(([code,label])=>({code,label})),ux('effect_'+reference),refSelect.value,{search:ux('search')});refLabel.append(picker);if(!refs.length){const empty=document.createElement('span');empty.className='hint';empty.dataset.effectEmpty='';empty.textContent=ux('effect_empty_'+reference);refLabel.append(empty);}}
+    field(refSelect,!!reference);
+    const val=get('value');field(val,numeric||item);label(val,ux(item?'effect_quantity':'effect_delta'));
+    const allowed=effectFields(type.value,target.value,metric.value,modality.value).modalities;options(modality,allowed.map(v=>[v,choiceLabel(v)]));if(allowed.length===1)modality.value=allowed[0];field(modality,selected);
+    const next=effectFields(type.value,target.value,metric.value,modality.value);
+    const dur=get('duration'),cond=get('duration_condition_code');field(dur,next.duration);label(dur,ux(modality.value==='matches'?'effect_matches':'effect_days'));field(cond,next.condition);
+    const conditionPicker=cond.closest('.record-combo');if(conditionPicker&&!next.condition){const search=conditionPicker.querySelector('input');search.value='';}
+    const help=type.closest('[data-field]').querySelector('[data-effect-help]');if(help)help.textContent=ux(selected?'effect_help_'+type.value:'effect_choose_type');
+    const p=el('effectPreview');p.querySelector('[data-test]').disabled=!selected||!!reference&&!refs.length;
    }else{
     options(metric,Object.entries(domain.metrics).filter(([,m])=>m.targets.includes(target.value)).map(([k,m])=>[k,m.fr+(m.availability==='future'?' [futur · simulation]':m.availability==='conditional'?' [conditionnel]':'')]));const count=get('period_matches');count.disabled=period.value!=='matches';count.required=!count.disabled;if(count.disabled)count.value='';
    }
@@ -198,8 +217,32 @@ async function edit(r={},duplicate=false){
   if(t!=='regions'){geoTabs=recordTabs(fields,[['identity',ux('identity_short'),identity],['translations',ux('names_descriptions'),tr],['visual',ux(t==='territories'?'coat_of_arms':'illustration'),visual]],{label:ux('sections'),onChange:()=>el('editor').querySelector('.dialog-body').scrollTop=0});el('form').prepend(geoTabs.nav);}
   geoBaseline=recordSignature(fields);geoTranslationBaseline=new Map([...fields.querySelectorAll('[data-sponsor-text]')].map(x=>[x.dataset.sponsorText+':'+x.dataset.language,x.value.trim()]));
  }
+ if(t==='effects'){
+  const fields=el('fields'),cfg=sponsorCatalog.config,ref=cfg.defaultLanguage,key=nameKey(t,duplicate?{...r,code:r.sourceCode}:r);
+  const values=(editing||duplicate)?sponsorCatalog.rows.find(x=>x.key===key)?.values??{}:{};
+  const identity=document.createElement('section');identity.className='record-grid effect-main';
+  const names={},get=k=>fields.querySelector('[data-field='+k+']');
+  nameInput.value=typeof values[ref]==='string'?values[ref]:'';nameInput.placeholder=ux('effect_name');nameLabel.firstChild.textContent=ux('effect_name')+' · '+cfg.languages.find(l=>l.code===ref).label;
+  nameLabel.querySelector('button')?.remove();
+  for(const l of cfg.languages){const input=l.code===ref?nameInput:document.createElement('input');input.maxLength=180;input.dataset.sponsorText='name_key';input.dataset.language=l.code;input.value=typeof values[l.code]==='string'?values[l.code]:'';names[l.code]=input;}
+  identity.append(nameLabel);
+  // The reference language stays on the main form; the common editor hosts the other languages.
+  const translations=document.createElement('section');
+  const extra={...names};extra[ref]=document.createElement('input');extra[ref].maxLength=180;extra[ref].value=nameInput.value;extra[ref].oninput=()=>{nameInput.value=extra[ref].value;};
+  nameInput.addEventListener('input',()=>{extra[ref].value=nameInput.value;extra[ref].dispatchEvent(new Event('input',{bubbles:true}));});
+  translations.append(translationFields(cfg,[{label:ux('name'),inputs:extra}],{language:contentLanguage.language,labels:{language:ux('language'),reference:ux('reference_language'),complete:ux('complete_languages')}}));
+  for(const k of ['type','target','metric','reference_code','value','modality','duration','duration_condition_code'])identity.append(get(k));
+  techTitle.textContent=ux('technical');techDetails.open=false;identity.append(techDetails);
+  const preview=document.createElement('section');preview.className='effect-simulation-tab';
+  // Keep the existing preview outside #fields so its named test input is never persisted.
+  fields.replaceChildren(identity,translations,preview);
+  const panel=el('effectPreview'),body=el('editor').querySelector('.dialog-body');
+  geoTabs=recordTabs(fields,[['effect',ux('effect_configuration'),identity],['effect_names',ux('names_descriptions'),translations],['effect_test',ux('effect_simulation'),preview]],{label:ux('sections'),onChange:key=>{panel.hidden=key!=='effect_test';body.scrollTop=0;}});
+  el('form').prepend(geoTabs.nav);
+  geoBaseline=recordSignature(fields);geoTranslationBaseline=new Map([...fields.querySelectorAll('[data-sponsor-text]')].map(x=>[x.dataset.sponsorText+':'+x.dataset.language,duplicate?'':x.value.trim()]));
+ }
  el('editor').classList.toggle('sp-editor',[...geography,'sponsors','items','objectives','events','effects','resolutions','conditions','triggers'].includes(t));
- if(['sponsors','items','objectives','events','effects','resolutions','conditions','triggers'].includes(t)){
+ if(['sponsors','items','objectives','events','resolutions','conditions','triggers'].includes(t)){
   const fields=el('fields');
   const groups=t==='conditions'?[['Identité',[]],['Cible et critère',['target','metric']],['Comparaison',['operator','value']]]:t==='triggers'?[['Identité',[]],['Déclenchement',['type']]]:t==='resolutions'?[['Identité',[]],['Méthode de tirage',['method','dice_sides']]]:t==='effects'?[['Identité',['type']],['Cible et valeur',['target','metric','reference_code','value']],['Modalité et durée',['modality','duration','duration_condition_code']]]:t==='events'?[['Identité',[]],['Déclenchement',['trigger_code','condition_code']],['Occurrence',['probability','cooldown_days']],['Résolution',['resolution_code']]]:t==='objectives'?[['Identité',['sponsor_code']],['Progression',['target','metric','period','period_matches']],['Récompenses',['reward_policy']]]:t==='items'?[['Identité',['kind']],['Visuels',['icon_file','illustration_file']],['Mécanique',['price','resolution_code']]]:[['Identité',[]],['Communication · EN / FR',['slogan_key','description_key']],['Implantation',['origin_destination_id','reach']],['Visuel',['logo_file']]];
   for(const [title,keys] of groups){const section=document.createElement('section');section.className='sp-editor-section';const h=document.createElement('h3');h.textContent=title;section.append(h);if(title==='Identité')section.append(nameLabel);for(const key of keys){const field=fields.querySelector('[data-field='+key+']');if(field)section.append(field);}fields.append(section);}
@@ -210,11 +253,11 @@ async function edit(r={},duplicate=false){
  showEditor();
  if(t==='events')await attachEventEditor({fields:el('fields'),panel:el('eventEditor'),api,active:()=>n===epoch&&t===current,status});
  if(t==='items')await attachItemPreview({fields:el('fields'),panel:el('itemPreview'),api,record:r,active:()=>n===epoch&&t===current,status});
- if(t==='effects')attachEffectEditor({form:el('form'),fields:el('fields'),panel:el('effectPreview'),api,status,active:()=>n===epoch&&t===current&&el('editor').open});
+ if(t==='effects'){attachEffectEditor({form:el('form'),fields:el('fields'),panel:el('effectPreview'),api,status,active:()=>n===epoch&&t===current&&el('editor').open});el('effectPreview').hidden=geoTabs.active!=='effect_test';}
 }
 el('search').oninput=()=>render();el('new').onclick=()=>edit().catch(e=>status(e.message,true));el('cancel').onclick=cancelEditor;
 el('form').onsubmit=async e=>{
- e.preventDefault();if(busy)return;const t=current,old=editing;if(geography.includes(t)&&revealInvalid(el('form'),geoTabs))return;
+ e.preventDefault();if(busy)return;const t=current,old=editing;if(compactEditor(t)&&revealInvalid(el('form'),geoTabs))return;
  if(old&&shared&&!confirm('Confirmer la modification de cette donnée partagée ?'))return;
  busy=true;const submit=el('form').querySelector('[type=submit]');submit.disabled=true;
  try{
@@ -228,12 +271,13 @@ el('form').onsubmit=async e=>{
   if(t==='resolutions'){if(!resolutionPayload)throw Error('Éditeur non prêt');if(old&&!shared&&!confirm('Confirmer la modification de la résolution et de ses résultats ?'))return;await api('/api/mechanics/resolutions'+(old?'/'+old:''),old?'PUT':'POST',resolutionPayload(),!!old);}
   else if(t==='objectives'){if(!objectivePayload)throw Error('Éditeur non prêt');if(old&&!shared&&!confirm('Confirmer la modification de l’objectif et de ses paliers ?'))return;await api('/api/mechanics/objectives'+(old?'/'+old:''),old?'PUT':'POST',{...objectivePayload(),objective:data},!!old);}
   else await api(endpoint(t)+(old?'/'+old:''),old?'PUT':'POST',data,old&&shared);
-  if(current===t&&geography.includes(t)){
+  if(current===t&&compactEditor(t)){
    // The SQL record has been saved. Keep the dialog and pending text edits available
    // if a subsequent independent JSON dictionary update fails.
    editing=data.code;el('fields').querySelector('[name=code]').readOnly=true;
-   const pending=[...el('fields').querySelectorAll('[data-sponsor-text]')].filter(x=>data[x.dataset.sponsorText]&&x.value.trim()&&geoTranslationBaseline.get(x.dataset.sponsorText+':'+x.dataset.language)!==x.value.trim());
-   try{for(const x of pending){const key=data[x.dataset.sponsorText],language=x.dataset.language,value=x.value.trim(),p=await api('/api/localization/catalog');if(p.rows.find(r=>r.key===key)?.values[language]!==value)await api('/api/localization','POST',{key,language,value,revision:p.revision,operation:'set'});geoTranslationBaseline.set(x.dataset.sponsorText+':'+language,value);}if(pending.length)await contentLanguage.refresh();}
+   const translationKey=t==='effects'?nameKey(t,data):data.name_key;
+   const pending=[...el('fields').querySelectorAll('[data-sponsor-text]')].filter(x=>(x.dataset.sponsorText==='name_key'?translationKey:data[x.dataset.sponsorText])&&x.value.trim()&&geoTranslationBaseline.get(x.dataset.sponsorText+':'+x.dataset.language)!==x.value.trim());
+   try{for(const x of pending){const key=x.dataset.sponsorText==='name_key'?translationKey:data[x.dataset.sponsorText],language=x.dataset.language,value=x.value.trim(),p=await api('/api/localization/catalog');if(p.rows.find(r=>r.key===key)?.values[language]!==value)await api('/api/localization','POST',{key,language,value,revision:p.revision,operation:'set'});geoTranslationBaseline.set(x.dataset.sponsorText+':'+language,value);}if(pending.length)await contentLanguage.refresh();}
    catch(e){status(ux('partial_save')+' : '+e.message,true);return;}
    const scroll=el('referenceArea').querySelector('.table-wrap'),top=scroll.scrollTop;closeEditor();await load(true);scroll.scrollTop=top;status(ux('saved'));return;
   }
