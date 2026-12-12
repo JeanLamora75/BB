@@ -1,0 +1,59 @@
+import { readFile,writeFile,rename,unlink } from 'node:fs/promises';
+import { pilot } from '../../../../lab/world/assets/geometry/pilot.mjs';
+import { roadsR01 } from '../../../../lab/world/assets/roads/R01.mjs';
+import { roadsR02 } from '../../../../lab/world/assets/roads/R02.mjs';
+import { roadsR03 } from '../../../../lab/world/assets/roads/R03.mjs';
+import { roadsR04 } from '../../../../lab/world/assets/roads/R04.mjs';
+import { roadsR01R02 } from '../../../../lab/world/assets/roads/R01-R02.mjs';
+import { roadsR01R03 } from '../../../../lab/world/assets/roads/R01-R03.mjs';
+import { roadsR02R03 } from '../../../../lab/world/assets/roads/R02-R03.mjs';
+import { roadsR01R04 } from '../../../../lab/world/assets/roads/R01-R04.mjs';
+import { roadsR02R04 } from '../../../../lab/world/assets/roads/R02-R04.mjs';
+import { roadsR03R04 } from '../../../../lab/world/assets/roads/R03-R04.mjs';
+import { roadsR04Maritime } from '../../../../lab/world/assets/roads/R04-maritime.mjs';
+import { roadsR05 } from '../../../../lab/world/assets/roads/R05.mjs';
+import { roadsR01R05 } from '../../../../lab/world/assets/roads/R01-R05.mjs';
+import { roadsR02R05 } from '../../../../lab/world/assets/roads/R02-R05.mjs';
+import { roadsR03R05 } from '../../../../lab/world/assets/roads/R03-R05.mjs';
+import { roadsR04R05 } from '../../../../lab/world/assets/roads/R04-R05.mjs';
+import { generateRegion,hasProtectedCorrections } from './generate-r01.mjs';
+import { generateRegionalLinks } from './generate-r01-r02.mjs';
+import { generateR04Maritime } from './generate-r04-maritime.mjs';
+const mode=process.argv[2];
+if(!['--check','--write'].includes(mode)||process.argv.length!==3)throw Error('Usage : node scripts/world/runtime/roads/cli-r06.mjs --check|--write');
+const old=[roadsR01,roadsR02,roadsR03,roadsR04],same=(x,y)=>JSON.stringify(x)===JSON.stringify(y),other=n=>({nodes:n.nodes,segments:n.segments,routes:[]});
+const [a,b,c,d]=old;for(const n of old)if(!same(generateRegion(pilot,n.regionId),n))throw Error('Réseau antérieur divergent : '+n.regionId);
+const ab=generateRegionalLinks(pilot,a,b),ac=generateRegionalLinks(pilot,a,c,[other(b),ab]),bc=generateRegionalLinks(pilot,b,c,[other(a),ab,ac]);
+const before=[ab,ac,bc],ad=generateRegionalLinks(pilot,a,d,[other(b),other(c),...before]),bd=generateRegionalLinks(pilot,b,d,[other(a),other(c),...before,ad]),cd=generateRegionalLinks(pilot,c,d,[other(a),other(b),...before,ad,bd]),m=generateR04Maritime(pilot,[a,b,c],d,before);
+const prior=[ab,ac,bc,ad,bd,cd,m],saved=[roadsR01R02,roadsR01R03,roadsR02R03,roadsR01R04,roadsR02R04,roadsR03R04,roadsR04Maritime];
+if(!prior.every((n,i)=>same(n,saved[i])))throw Error('Raccordement antérieur divergent');
+const e=generateRegion(pilot,'R05'),previousLinks=[];
+if(!same(e,roadsR05))throw Error('Réseau R05 divergent');
+for(const n of old)previousLinks.push(generateRegionalLinks(pilot,n,e,[...old.filter(x=>x!==n).map(other),...prior,...previousLinks]));
+const saved05=[roadsR01R05,roadsR02R05,roadsR03R05,roadsR04R05];
+if(!previousLinks.every((n,i)=>same(n,saved05[i])))throw Error('Raccordement R05 divergent');
+const regions=[...old,e],allPrior=[...prior,...previousLinks],f=generateRegion(pilot,'R06'),links=[];
+for(const n of regions)links.push(generateRegionalLinks(pilot,n,f,[...regions.filter(x=>x!==n).map(other),...allPrior,...links]));
+if(!links.some(n=>n.routes.length))throw Error('R06 isolée : écriture refusée');
+const jobs=[['R06','roadsR06',f],...links.map(n=>[n.regionIds.join('-'),'roads'+n.regionIds.join(''),n])].map(([name,symbol,value])=>{
+ const file=new URL('../../../../lab/world/assets/roads/'+name+'.mjs',import.meta.url);
+ const prefix='// Référentiel généré explicitement ; ne pas régénérer au chargement.\nexport const '+symbol+' = ';
+ return {file,prefix,output:prefix+JSON.stringify(value,null,2)+';\n',temp:new URL(name+'.mjs.tmp',file)};
+});
+const changed=[];
+for(const job of jobs){
+ let current;try{current=await readFile(job.file,'utf8');}catch(e){if(e.code!=='ENOENT')throw e;}
+ if(current===job.output)continue;
+ if(mode==='--check')throw Error('Référentiel divergent : '+job.file.pathname);
+ if(current!==undefined){
+  if(!current.startsWith(job.prefix)||!current.endsWith(';\n'))throw Error('Format non reconnu');
+  if(hasProtectedCorrections(JSON.parse(current.slice(job.prefix.length,-2))))throw Error('Corrections protégées : écriture refusée');
+ }
+ changed.push(job);
+}
+const staged=[];
+try{
+ for(const job of changed){await writeFile(job.temp,job.output,{flag:'wx'});staged.push(job);}
+ for(const job of staged)await rename(job.temp,job.file);
+}finally{for(const job of staged)try{await unlink(job.temp);}catch(e){if(e.code!=='ENOENT')throw e;}}
+console.log(mode==='--check'?'R06 et raccordements reproductibles.':'Référentiels candidats enregistrés ; vérifier et versionner ensemble.');
