@@ -119,6 +119,23 @@ class TerrainTests(unittest.TestCase):
             self.assertEqual(evidence["manifest"]["variant"], expected)
             self.assertTrue(evidence["quadrantsPixelIdentical"])
 
+    def test_ter02_component_isolated(self):
+        target = self.root / ter01.TER02_SOURCE
+        self.image.save(target)
+        self.write(ter01.TER02_MANIFEST, ter01.TER02_EXPECTED)
+        source_commit = self.commit("TER02 source")
+        cat = ter01.catalogue_for(self.root, source_commit, "TER02-A")
+        self.assertEqual(cat["componentId"], "TER02")
+        self.assertEqual(cat["source"]["path"], ter01.TER02_SOURCE)
+        self.write(ter01.TER02_CATALOGUE, cat)
+        sha = self.commit("TER02 catalogue")
+        ter01.produce(self.root, sha, self.root / "ter02", "TER02-A")
+        evidence = json.loads((self.root / "ter02" / "composition-evidence.json").read_text())
+        self.assertEqual(evidence["manifest"]["componentId"], "TER02")
+        self.assertTrue(evidence["quadrantsPixelIdentical"])
+        ter01.produce(self.root, sha, self.root / "r1")
+        self.assertEqual(json.loads((self.root / "r1" / "composition-evidence.json").read_text())["manifest"]["componentId"], "TER01")
+
     def test_uniform_seams(self):
         metrics = ter01.edge_metrics(Image.new("RGBA", ter01.SIZE, (1,2,3,255)))
         self.assertEqual(metrics["leftRightMeanAbsRGB"], [0,0,0])

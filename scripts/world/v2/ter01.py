@@ -26,6 +26,10 @@ R2_MANIFEST = "scripts/world/v2/manifests/ter01-a-r2.json"
 R2_CATALOGUE = "scripts/world/v2/catalogues/ter01-a-r2.json"
 R2_SOURCE = "assets/world/textures/TER01-A-R2-1024.png"
 R2_EXPECTED = dict(EXPECTED, variant="A-R2")
+TER02_MANIFEST = "scripts/world/v2/manifests/ter02-a.json"
+TER02_CATALOGUE = "scripts/world/v2/catalogues/ter02-a.json"
+TER02_SOURCE = "assets/world/textures/TER02-A-1024.png"
+TER02_EXPECTED = dict(EXPECTED, componentId="TER02")
 
 
 def specification(revision):
@@ -33,6 +37,8 @@ def specification(revision):
         return MANIFEST, CATALOGUE, SOURCE, EXPECTED
     if revision == "R2":
         return R2_MANIFEST, R2_CATALOGUE, R2_SOURCE, R2_EXPECTED
+    if revision == "TER02-A":
+        return TER02_MANIFEST, TER02_CATALOGUE, TER02_SOURCE, TER02_EXPECTED
     raise ValueError("Unsupported terrain revision")
 
 
@@ -60,7 +66,7 @@ def catalogue_for(root, commit, revision="R1"):
     data = _blob(root, commit, source_path)
     load_image(data)
     return {
-        "schemaVersion": 1, "componentId": "TER01", "variant": expected["variant"],
+        "schemaVersion": 1, "componentId": expected["componentId"], "variant": expected["variant"],
         "status": "candidate", "source": {
             "path": source_path, "sha256": hashlib.sha256(data).hexdigest(),
         },
@@ -80,7 +86,7 @@ def resolve_terrain(root, commit, revision="R1"):
         raise ValueError("Invalid TER01 catalogue")
     if type(catalogue["schemaVersion"]) is not int or catalogue["schemaVersion"] != 1 or (
         catalogue["componentId"], catalogue["variant"], catalogue["status"]
-    ) != ("TER01", expected["variant"], "candidate"):
+    ) != (expected["componentId"], expected["variant"], "candidate"):
         raise ValueError("Catalogue not ready for candidate production")
     source = catalogue["source"]
     if not isinstance(source, dict) or set(source) != {"path", "sha256"} or (
@@ -152,7 +158,7 @@ def main():
     parser.add_argument("--root", default=".")
     parser.add_argument("--commit", required=True)
     parser.add_argument("--output")
-    parser.add_argument("--revision", choices=("R1", "R2"), default="R1")
+    parser.add_argument("--revision", choices=("R1", "R2", "TER02-A"), default="R1")
     args = parser.parse_args()
     if args.command == "prepare":
         if args.output:
