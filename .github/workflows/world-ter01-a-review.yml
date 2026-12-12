@@ -1,0 +1,46 @@
+name: TER01-A artistic source and V2 review
+on:
+  push:
+    branches: [spike/world-map-ux]
+    paths:
+      - 'scripts/world/v2/paint_ter01_a.py'
+      - '.github/workflows/world-ter01-a-review.yml'
+permissions:
+  contents: write
+concurrency:
+  group: world-ter01-a-review
+  cancel-in-progress: false
+jobs:
+  compose:
+    if: github.ref == 'refs/heads/spike/world-map-ux'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt numpy==2.2.6
+      - name: Produce and pin the source
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python -m scripts.world.v2.paint_ter01_a
+          git add assets/world/textures/TER01-A.png
+          git commit -m "art(world): add exploratory TER01-A prairie source"
+          SOURCE=$(git rev-parse HEAD)
+          python -m scripts.world.v2.ter01 prepare --commit "$SOURCE" > scripts/world/v2/catalogues/ter01.json
+          git add scripts/world/v2/catalogues/ter01.json
+          git commit -m "art(world): pin TER01-A source integrity"
+          FINAL=$(git rev-parse HEAD)
+          echo "BB-GFX V2 cartography exploratory | source commit $FINAL | scripts/world/v2/manifests/ter01.json | scripts/world/v2/catalogues/ter01.json"
+          python -m scripts.world.v2.ter01 produce --commit "$FINAL" --output ter01-review
+          cat ter01-review/composition-evidence.json
+          git push origin HEAD:refs/heads/spike/world-map-ux
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ter01-a-review
+          path: ter01-review/
+          if-no-files-found: error
