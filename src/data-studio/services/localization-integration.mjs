@@ -1,9 +1,9 @@
 import {loadLocalization,translate,placeholders} from './localization.mjs';
 import {listTranslations} from './translation-manager.mjs';
-const tables=['items','events','sponsors','objectives'];
+const tables=['items','events','sponsors','objectives','regions','territories','destinations'];
 const safeKey=k=>typeof k==='string'&&k.length<=500&&k.split('.').every(p=>/^[a-z][a-z0-9_]{0,79}$/.test(p)&&!['constructor','prototype','__proto__'].includes(p));
 export async function listBusinessTranslationKeys(db){
- const {rows}=await db.query("SELECT 'items' AS domain,code,name_key,'name_key' AS field FROM public.items UNION ALL SELECT 'events',code,name_key,'name_key' FROM public.events UNION ALL SELECT 'sponsors',code,name_key,'name_key' FROM public.sponsors UNION ALL SELECT 'sponsors',code,description_key,'description_key' FROM public.sponsors WHERE description_key IS NOT NULL UNION ALL SELECT 'sponsors',code,slogan_key,'slogan_key' FROM public.sponsors WHERE slogan_key IS NOT NULL UNION ALL SELECT 'objectives',code,name_key,'name_key' FROM public.objectives ORDER BY 1,2,4");
+ const {rows}=await db.query("SELECT 'items' AS domain,code,name_key,'name_key' AS field FROM public.items UNION ALL SELECT 'events',code,name_key,'name_key' FROM public.events UNION ALL SELECT 'sponsors',code,name_key,'name_key' FROM public.sponsors UNION ALL SELECT 'sponsors',code,description_key,'description_key' FROM public.sponsors WHERE description_key IS NOT NULL UNION ALL SELECT 'sponsors',code,slogan_key,'slogan_key' FROM public.sponsors WHERE slogan_key IS NOT NULL UNION ALL SELECT 'objectives',code,name_key,'name_key' FROM public.objectives UNION ALL SELECT 'regions',id,name_key,'name_key' FROM public.regions UNION ALL SELECT 'regions',id,description_key,'description_key' FROM public.regions WHERE description_key IS NOT NULL UNION ALL SELECT 'territories',id,name_key,'name_key' FROM public.territories UNION ALL SELECT 'territories',id,description_key,'description_key' FROM public.territories WHERE description_key IS NOT NULL UNION ALL SELECT 'destinations',id,name_key,'name_key' FROM public.destinations UNION ALL SELECT 'destinations',id,description_key,'description_key' FROM public.destinations WHERE description_key IS NOT NULL ORDER BY 1,2,4");
  return rows.filter(r=>tables.includes(r.domain));
 }
 export function mergeBusinessKeys(report,refs){

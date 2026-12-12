@@ -22,6 +22,9 @@
     "triggers",
     "conditions",
     "effects",
-    "resolutions"
+    "resolutions",
+    "regions",
+    "territories",
+    "destinations"
   ]
 }

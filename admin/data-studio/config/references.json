@@ -346,5 +346,82 @@
         ]
       }
     }
+  },
+  "regions": {
+    "label": "Régions",
+    "fields": {
+      "reference_name": {
+        "label": "Nom de référence"
+      },
+      "name_key": {
+        "label": "Clé de traduction"
+      },
+      "description_key": {
+        "label": "Description",
+        "optional": true
+      }
+    }
+  },
+  "territories": {
+    "label": "États et territoires",
+    "fields": {
+      "region_id": {
+        "label": "Région",
+        "relation": "regions",
+        "optional": true
+      },
+      "reference_name": {
+        "label": "Nom de référence",
+        "optional": true
+      },
+      "name_key": {
+        "label": "Clé de traduction"
+      },
+      "description_key": {
+        "label": "Description",
+        "optional": true
+      },
+      "capital_destination_id": {
+        "label": "Capitale",
+        "relation": "destinations",
+        "optional": true
+      },
+      "coat_of_arms_file": {
+        "label": "Fichier du blason",
+        "optional": true
+      }
+    }
+  },
+  "destinations": {
+    "label": "Destinations",
+    "fields": {
+      "territory_id": {
+        "label": "Territoire",
+        "relation": "territories"
+      },
+      "american_name": {
+        "label": "Nom américain"
+      },
+      "name_key": {
+        "label": "Clé de traduction"
+      },
+      "description_key": {
+        "label": "Description",
+        "optional": true
+      },
+      "category": {
+        "label": "Catégorie",
+        "choices": [
+          "M",
+          "V",
+          "P",
+          "L"
+        ]
+      },
+      "illustration_file": {
+        "label": "Fichier d’illustration",
+        "optional": true
+      }
+    }
   }
 }

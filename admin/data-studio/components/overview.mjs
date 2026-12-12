@@ -1,7 +1,7 @@
 // Read-only overview: independent panels, bounded requests, no per-record dependency scan.
 export function attachOverview({panel,api,config,allowedRow,incomplete,choose,openTranslations,openLab}){
  const q=k=>panel.querySelector('[data-'+k+']'),make=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=String(text);return e;};
- const keys=['sponsors','items','objectives','events','effects','resolutions','conditions','triggers'];
+ const keys=['sponsors','items','objectives','events','effects','resolutions','conditions','triggers','regions','territories','destinations'];
  let generation=0,active=false;
  const action=(label,fn)=>{const b=make('button',label);b.type='button';b.className='secondary';b.onclick=fn;return b;};
  const lastTable=()=>{try{return localStorage.getItem('bb.ds.last-reference')}catch{return null}};

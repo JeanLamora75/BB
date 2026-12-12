@@ -179,3 +179,18 @@ main>#overview,main>#referenceArea,main>#laboratory,main>#localization{box-sizin
 #editor .dialog-body,#localization .dialog-body{min-width:0;overflow:auto}
 :root[data-studio-theme=dark] .hint{color:var(--ds-muted)}
 aside button[aria-current=true]{background:#ffffff23;box-shadow:inset 3px 0 0 #9bc0ee}
+
+/* Native disclosure controls retain keyboard support in both sidebar modes. */
+aside nav .ds-nav-section{min-width:0;margin:3px 0}
+aside nav .ds-nav-section>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;color:#BFCBDC;font-size:12px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;padding:10px 12px;border-radius:6px;min-height:36px}
+aside nav .ds-nav-section>summary::-webkit-details-marker{display:none}
+aside nav .ds-nav-section>summary::before{content:'▸';font-size:13px;width:12px;flex-shrink:0}
+aside nav .ds-nav-section[open]>summary::before{content:'▾'}
+aside nav .ds-nav-section>summary:hover{background:#ffffff17}
+aside nav .ds-nav-section>summary:focus-visible{outline:2px solid #9bc0ee;outline-offset:-2px}
+aside nav .ds-nav-links{padding-left:12px}
+.ds-nav-collapsed aside nav .ds-nav-section>summary{font-size:0;padding:6px 2px;justify-content:center;gap:0}
+.ds-nav-collapsed aside nav .ds-nav-section>summary::before{content:attr(data-icon);font-size:18px;width:auto}
+.ds-nav-collapsed aside nav .ds-nav-section[open]>summary{box-shadow:inset 2px 0 0 #9bc0ee;background:#ffffff12}
+.ds-nav-collapsed aside nav .ds-nav-links{padding-left:0}
+@media(max-width:700px){aside nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));align-items:start}aside nav .ds-nav-links button{width:100%;min-width:0}.ds-nav-collapsed aside nav{grid-template-columns:repeat(auto-fit,minmax(40px,1fr))}}

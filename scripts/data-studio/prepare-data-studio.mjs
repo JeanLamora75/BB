@@ -1,3 +1,4 @@
+import {migrateGeography} from './migrate-geography.mjs';
 import {migrateDomainV2} from './migrate-domain-v2.mjs';
 import {migrateCreationDates} from './migrate-creation-dates.mjs';
 import {migrateLabReceipts} from './migrate-lab-receipts.mjs';
@@ -84,6 +85,8 @@ export async function prepareDataStudio(session,progress=()=>{},cancelled=()=>fa
   progress('Verification des dates de creation');await migrateCreationDates(session.id);
   if(cancelled())return;
   progress('Migration du vocabulaire métier BB');await migrateDomainV2(session.id);
-  console.log('[BB-DATA] bb : 11 tables attendues accessibles');
-  console.log('[BB-DATA] bb_test : 22 tables attendues accessibles');
+  if(cancelled())return;
+  progress('Preparation du referentiel geographique');await migrateGeography(session.id);
+  console.log('[BB-DATA] bb : 14 tables attendues accessibles');
+  console.log('[BB-DATA] bb_test : 25 tables attendues accessibles');
 }
