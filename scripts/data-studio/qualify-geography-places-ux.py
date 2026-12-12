@@ -4,6 +4,7 @@ No database, game data, or localization files are modified. Screenshots are
 evidence of browser rendering, not evidence of PostgreSQL integration.
 """
 import contextlib
+import sys
 import functools
 import http.server
 import json
@@ -65,7 +66,7 @@ def fixture(language_count):
     return cfg, rows, data, refs
 
 
-def qualify(browser, url, theme, language_count):
+def qualify(browser, url, theme, language_count, effects_only=False):
     cfg, texts, catalog, refs = fixture(language_count)
     writes = []
     errors = []
@@ -177,6 +178,83 @@ def qualify(browser, url, theme, language_count):
         dialog.locator(f'[role=tab][aria-controls$="-panel-{key}"]').click()
         assert dialog.locator(f'[data-record-tab="{key}"]').is_visible()
 
+    if effects_only:
+        page.locator('[data-table="effects"]').click()
+        page.locator("#new").click()
+        d = page.locator("#editor")
+        d.wait_for(state="visible")
+        field = lambda key: d.locator(f'[data-field="{key}"]')
+        control = lambda key: d.locator(f'[name="{key}"]')
+        assert field("reference_code").is_hidden()
+        assert field("metric").is_hidden()
+        assert field("modality").is_hidden()
+        snapshot(d, "effects-empty")
+        control("type").select_option("stat_delta")
+        assert field("reference_code").is_hidden()
+        assert field("metric").is_visible()
+        control("metric").select_option("ma")
+        control("value").fill("-1")
+        control("modality").select_option("days")
+        assert field("duration").is_visible()
+        control("duration").fill("3")
+        control("modality").select_option("condition")
+        assert field("duration").is_hidden()
+        assert field("duration_condition_code").is_visible()
+        control("type").select_option("item_add")
+        assert control("target").input_value() == "team"
+        assert control("modality").input_value() == "instant"
+        assert field("metric").is_hidden()
+        assert field("duration_condition_code").is_hidden()
+        assert field("reference_code").get_by_role("combobox", name="Objet", exact=True).is_visible()
+        item = field("reference_code").get_by_role("combobox", name="Objet", exact=True)
+        item.fill("Potion")
+        item.press("ArrowDown")
+        item.press("Enter")
+        assert control("reference_code").input_value() == "fixture_potion"
+        control("value").fill("2")
+        snapshot(d, "effects-item")
+        control("type").select_option("skill_add")
+        assert control("reference_code").input_value() == ""
+        assert field("value").is_hidden()
+        assert field("reference_code").get_by_role("combobox", name="Compétence", exact=True).is_visible()
+        for kind in ["skill_remove", "injury_add", "injury_remove", "item_remove", "item_add"]:
+            control("type").select_option(kind)
+            assert field("reference_code").is_visible()
+        item = field("reference_code").get_by_role("combobox", name="Objet", exact=True)
+        item.fill("Potion")
+        item.press("ArrowDown")
+        item.press("Enter")
+        control("value").fill("2")
+        d.locator("#businessName").fill("Grant two potions")
+        tabs(d, "effect_names")
+        language = d.locator(".record-translation-head select")
+        assert language.locator("option").count() == language_count
+        language.select_option("fr")
+        d.locator('[data-sponsor-text="name_key"][data-language="fr"]').fill("Donner deux potions")
+        tabs(d, "effect")
+        assert control("reference_code").input_value() == "fixture_potion"
+        assert control("value").input_value() == "2"
+        tabs(d, "effect_test")
+        assert d.locator("#effectPreview").is_visible()
+        tabs(d, "effect")
+        d.locator('button[type=submit]').click()
+        d.wait_for(state="hidden")
+        saved = refs["effects"][0]
+        assert saved["type"] == "item_add" and saved["value"] == 2, saved
+        assert saved["metric"] is None and saved["duration"] is None and saved["duration_condition_code"] is None, saved
+        assert texts[f"effects.{saved['code']}.name"]["fr"] == "Donner deux potions"
+        # Empty item catalogue must explain the empty list.
+        refs["items"].clear()
+        page.locator("#new").click()
+        d.wait_for(state="visible")
+        control("type").select_option("item_add")
+        assert field("reference_code").locator("[data-effect-empty]").is_visible()
+        assert not errors, errors
+        snapshot(d, "effects-empty-catalogue")
+        context.close()
+        print(f"PASS: contextual effects / {theme} / {language_count} languages", flush=True)
+        return
+
     d = open_geo("regions")
     snapshot(d, "01-regions-initial")
     size = d.locator(".dialog-body").evaluate("e => ({scroll: e.scrollHeight, client: e.clientHeight})")
@@ -273,7 +351,7 @@ if __name__ == "__main__":
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(headless=True)
                 for theme, languages in [("light", 2), ("dark", 2), ("light", 17)]:
-                    qualify(browser, f"http://127.0.0.1:{server.server_port}/", theme, languages)
+                    qualify(browser, f"http://127.0.0.1:{server.server_port}/", theme, languages, effects_only='--effects' in sys.argv)
                 browser.close()
         finally:
             server.shutdown()
