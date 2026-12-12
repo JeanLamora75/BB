@@ -43,10 +43,10 @@ export function newPlaceCode(kind,random=globalThis.crypto){
  return '';
 }
 export function attachPlaces({panel,api,contentLanguage,status,openTranslations,allowedRow=()=>true}){
- let imageNames=[],catalog,kind,draft,existing,serial=0,busy=false,search='',typeFilter='',selectedTemplate=null,baseline='',translationCatalog=null,translations={},translationBaseline='',translationLanguage=null,dialog=null,activeTab='identity',typeDetail=null,editorMessage='',typeDefaults=null,typeBaseline='',opening=false,downloadArea=null,exporting=false;
+ let imageNames=[],catalog,kind,draft,existing,serial=0,busy=false,search='',typeFilter='',selectedTemplate=null,baseline='',translationCatalog=null,translations={},translationBaseline='',translationLanguage=null,dialog=null,activeTab='identity',typeDetail=null,editorMessage='',typeDefaults=null,typeBaseline='',typeTexts=null,typeTextBaseline='',opening=false,downloadArea=null,exporting=false;
  const node=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined){n.textContent=text;n.dir='auto';}return n;};
  const tr=key=>contentLanguage.label(key),ui=k=>tr('place_ui.'+k),param=k=>tr('place_parameters.'+k);
- const business=r=>r?(contentLanguage.message?.(r.name_key,{},true)?.source?contentLanguage.message(r.name_key,{},true).text:(r.code??r.id??r.american_name??tr(r.name_key))):'';
+ const business=r=>r?(contentLanguage.message?.(r.name_key,{},true)?.source?contentLanguage.message(r.name_key,{},true).text:(r.american_name??r.code??r.id??tr(r.name_key))):'';
  const idOf=r=>r.code??r.id;
  const lookup=id=>catalog.types.find(t=>t.code===id);
  const field=(root,label,input)=>{const l=node('label',label);l.append(input);root.append(l);return input;};
@@ -69,7 +69,7 @@ export function attachPlaces({panel,api,contentLanguage,status,openTranslations,
  const choiceRows=(rows,current)=>rows.filter(r=>allowedRow({code:idOf(r)})||idOf(r)===current).map(r=>[idOf(r),business(r)+' · '+idOf(r)]);
  const editKey=(d,field)=>kind+'.'+idOf(d)+'.'+field;
  const route=(k,id)=>'/api/places/'+k+(id?'/'+encodeURIComponent(id):'');
- function permittedDiscard(){if(typeDetail&&typeDefaults&&JSON.stringify(typeDefaults)!==typeBaseline)return confirm(ui('confirm_leave'));return !draft||(JSON.stringify(draft)===baseline&&JSON.stringify(translations)===translationBaseline)||confirm(ui('confirm_leave'));}
+ function permittedDiscard(){if(typeDetail&&typeDefaults&&(JSON.stringify(typeDefaults)!==typeBaseline||JSON.stringify(typeTexts)!==typeTextBaseline))return confirm(ui('confirm_leave'));return !draft||(JSON.stringify(draft)===baseline&&JSON.stringify(translations)===translationBaseline)||confirm(ui('confirm_leave'));}
  function leave(){if(busy||!permittedDiscard())return false;if(downloadArea)clearCsvDownload(downloadArea);downloadArea=null;serial++;opening=false;draft=null;typeDetail=null;closeDialog();panel.hidden=true;panel.replaceChildren();return true;}
  async function reload(){const ticket=++serial,c=await api('/api/places/catalog');if(ticket!==serial||panel.hidden)return false;catalog=c;return true;}
  async function open(next){kind=next;draft=null;existing=null;typeDetail=null;search='';typeFilter='';selectedTemplate=null;baseline='';if(await reload())renderList();}
@@ -99,7 +99,7 @@ export function attachPlaces({panel,api,contentLanguage,status,openTranslations,
    body.replaceChildren();
    const q=search.toLocaleLowerCase();
    for(const r of filteredRows()){
-    const line=node('tr');line.append(node('td',business(r)),node('td',idOf(r)),node('td',kind==='place_types'?r.family:business(lookup(r.place_type_code))));
+    const line=node('tr'),nameCell=node('td',business(r));if(contentLanguage.message?.(r.name_key,{},true)?.missing){const mark=node('span',' ○');mark.className='record-missing';mark.title=ui('missing_translation');nameCell.append(mark);}line.append(nameCell,node('td',idOf(r)),node('td',kind==='place_types'?r.family:business(lookup(r.place_type_code))));
     if(kind==='places'){const d=catalog.destinations.find(x=>x.id===r.destination_id);line.append(node('td',d?business(d)+' · '+d.american_name:r.destination_id));}
     const a=node('td');a.append(button(kind==='place_types'?ui('parameters'):ui('edit'),()=>start(r)));line.append(a);body.append(line);
    }
@@ -164,9 +164,10 @@ export function attachPlaces({panel,api,contentLanguage,status,openTranslations,
   const intro=node('div');intro.className='ds-place-type-summary';intro.append(node('p',ui('family_'+record.family)),node('code',record.code),node('p',ui('defaults_hint')));body.append(intro);
   const section=node('section');section.className='ds-place-section ds-place-grid';section.append(node('h3',ui('default_value')));
   parameterFields(section,record,typeDefaults,()=>renderTypeDetail(record));body.append(section);
-  const footer=node('div');footer.className='dialog-footer';const submit=node('button',ui('save'));submit.type='submit';footer.append(button(ui('translate'),()=>{if(!permittedDiscard())return;closeDialog();typeDetail=null;typeDefaults=null;return openTranslations(record.name_key);}),button(ui('cancel'),dismiss),submit);
+  const detail=node('details');detail.className='record-advanced';detail.append(node('summary',ui('names_descriptions')));const names={},descriptions={};for(const l of translationCatalog.config.languages){names[l.code]=textInput(typeTexts[l.code].name,v=>typeTexts[l.code].name=v);const d=node('textarea');d.value=typeTexts[l.code].description;d.oninput=()=>typeTexts[l.code].description=d.value;descriptions[l.code]=d;}detail.append(translationFields(translationCatalog.config,[{label:ui('name'),inputs:names},...(record.description_key?[{label:ui('description'),inputs:descriptions,optional:true}]:[])],{language:contentLanguage.language,labels:{language:ui('language'),reference:ui('reference_language'),complete:ui('complete_languages')}}));body.append(detail);
+  const footer=node('div');footer.className='dialog-footer';const submit=node('button',ui('save'));submit.type='submit';footer.append(button(ui('cancel'),dismiss),submit);
   form.onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;const controls=[...form.querySelectorAll('button,input,select')].map(b=>[b,b.disabled]);controls.forEach(([b])=>b.disabled=true);
-   try{await api('/api/places/place_types/'+encodeURIComponent(record.code)+'/defaults','PUT',{defaults:typeDefaults});typeBaseline=JSON.stringify(typeDefaults);typeDetail=null;typeDefaults=null;editorMessage='';if(await reload()){renderList();status(ui('saved'));}}
+   try{await api('/api/places/place_types/'+encodeURIComponent(record.code)+'/defaults','PUT',{defaults:typeDefaults});typeBaseline=JSON.stringify(typeDefaults);const before=JSON.parse(typeTextBaseline);try{for(const change of translationChanges(record,typeTexts,before)){const p=await api('/api/localization/catalog');if(p.rows.find(r=>r.key===change.key)?.values[change.language]!==change.value)await api('/api/localization','POST',{...change,revision:p.revision,operation:'set'});}typeTextBaseline=JSON.stringify(typeTexts);await contentLanguage.refresh();}catch(e){report(Error(ui('partial_save')+' : '+e.message));return;}typeDetail=null;typeDefaults=null;typeTexts=null;editorMessage='';if(await reload()){renderList();status(ui('saved'));}}
    catch(e){report(e);}finally{busy=false;controls.forEach(([b,disabled])=>b.disabled=disabled);}
   };
   form.append(body,footer);d.append(form);showDialog();
@@ -175,7 +176,7 @@ export function attachPlaces({panel,api,contentLanguage,status,openTranslations,
   if(opening||busy)return;
   editorMessage='';activeTab='identity';
   const notice=panel.querySelector('[data-place-list-message]');if(notice){notice.hidden=true;notice.textContent='';}
-  if(kind==='place_types'){typeDetail=null;typeDefaults=null;renderTypeDetail(record);return;}
+  if(kind==='place_types'){typeDetail=null;typeDefaults=null;typeTexts=null;const ticket=++serial;opening=true;try{const dict=await api('/api/localization/catalog');if(ticket!==serial||panel.hidden)return;translationCatalog=dict;typeTexts={};for(const l of dict.config.languages){const n=dict.rows.find(x=>x.key===record.name_key)?.values?.[l.code];const d=dict.rows.find(x=>x.key===record.description_key)?.values?.[l.code];typeTexts[l.code]={name:typeof n==='string'?n:'',description:typeof d==='string'?d:''};}typeTextBaseline=JSON.stringify(typeTexts);renderTypeDetail(record);}finally{if(ticket===serial)opening=false;}return;}
   const ticket=++serial,targetKind=kind;
   opening=true;
   try{

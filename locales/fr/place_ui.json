@@ -120,5 +120,10 @@
   "item_consumable": "Consommable",
   "item_equipment": "Équipement",
   "add_selected": "Ajouter la sélection",
-  "weight_probability": "Poids / probabilité (%)"
+  "weight_probability": "Poids / probabilité (%)",
+  "missing_translation": "Traduction manquante",
+  "category_m": "Métropole",
+  "category_v": "Ville",
+  "category_p": "Village",
+  "category_l": "L (catégorie cartographique)"
 }
