@@ -1,5 +1,5 @@
 export function generateRegion(pilot, regionId) {
-  if (!['R01','R02','R03','R04','R05','R06','R07','R08','R09','R10','R11'].includes(regionId)) throw Error('Région non autorisée dans ce spike');
+  if (!['R01','R02','R03','R04','R05','R06','R07','R08','R09','R10','R11','R12'].includes(regionId)) throw Error('Région non autorisée dans ce spike');
   const EPS=1e-7, region=pilot.regions.find(r=>r.regionId===regionId), ids=new Set(region.territoryIds);
   const destinations=pilot.destinations.filter(d=>ids.has(d.territoryId)).sort((a,b)=>a.id.localeCompare(b.id));
   const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y), lerp=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
@@ -41,7 +41,7 @@ export function generateRegion(pilot, regionId) {
       if(sea?anyLand(p):!land(p))return false;
     }return true;
   }
-  if(destinations.length!==({R01:28,R02:33,R03:20,R04:40,R05:40,R06:45,R07:35,R08:36,R09:21,R10:27,R11:10})[regionId]||destinations.some(d=>!land(d)))throw Error(`Corpus ${regionId} incompatible ou destination hors terre`);
+  if(destinations.length!==({R01:28,R02:33,R03:20,R04:40,R05:40,R06:45,R07:35,R08:36,R09:21,R10:27,R11:10,R12:5})[regionId]||destinations.some(d=>!land(d)))throw Error(`Corpus ${regionId} incompatible ou destination hors terre`);
   const vertices=[], vertexIndex=new Map();
   function add(p){const k=key(p);if(!vertexIndex.has(k)){vertexIndex.set(k,vertices.length);vertices.push({x:p.x,y:p.y});}return vertexIndex.get(k);}
   const destVertices=destinations.map(add);
@@ -200,3 +200,5 @@ export const generateR09 = pilot => generateRegion(pilot, 'R09');
 export const generateR10 = pilot => generateRegion(pilot, 'R10');
 
 export const generateR11 = pilot => generateRegion(pilot, 'R11');
+
+export const generateR12 = pilot => generateRegion(pilot, 'R12');

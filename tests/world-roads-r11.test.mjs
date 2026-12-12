@@ -101,11 +101,11 @@ test('R11 : désenclavement LM-M et degrés conformes',()=>{
  for(const d of destinations){const k=adj.get(d.id).size;assert.ok(k>=({M:3,V:2,P:1})[d.category]&&k<=({M:6,V:4,P:2})[d.category]);}
  assert.equal(adj.get('BB-D0103').size,2);assert.equal(adj.get('BB-D0131').size,2);
 });
-test('R11 : visibilité progressive, LM-M monde sans doublon et exclusion R12',()=>{
+test('R11 : visibilité progressive, LM-M monde sans doublon et exclusion région inconnue',()=>{
  const world=roadSegmentsForView({kind:'world'});assert.equal(new Set(world.map(s=>s.id)).size,world.length);
- assert.equal(world.filter(s=>s.category==='LM-M').length,2);
+ assert.equal(world.filter(s=>s.category==='LM-M').length,3);
  const sea=roadsR11Maritime.segments.find(s=>s.category==='LM-M');assert.ok(world.some(s=>s.id===sea.id));
  for(const regionId of ['R01','R11']){const v={kind:'region',regionId};assert.ok(roadSegmentsForView(v,true,1).some(s=>s.id===sea.id));assert.ok(roadSegmentsForView(v,true,2.2).every(s=>s.regionIds.includes(regionId)));assert.equal(roadSegmentsForView(v,false).length,0);}
  const v={kind:'region',regionId:'R11'};assert.ok(roadSegmentsForView(v,true,2.2).length>roadSegmentsForView(v,true,1).length);
- assert.equal(roadSegmentsForView({kind:'region',regionId:'R12'}).length,0);
+ assert.equal(roadSegmentsForView({kind:'region',regionId:'R99'}).length,0);
 });
