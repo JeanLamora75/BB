@@ -66,7 +66,7 @@ def fixture(language_count):
     return cfg, rows, data, refs
 
 
-def qualify(browser, url, theme, language_count, effects_only=False):
+def qualify(browser, url, theme, language_count, effects_only=False, csv_only=False):
     cfg, texts, catalog, refs = fixture(language_count)
     writes = []
     errors = []
@@ -177,6 +177,39 @@ def qualify(browser, url, theme, language_count, effects_only=False):
     def tabs(dialog, key):
         dialog.locator(f'[role=tab][aria-controls$="-panel-{key}"]').click()
         assert dialog.locator(f'[data-record-tab="{key}"]').is_visible()
+
+    if csv_only:
+        # Use the real UI and browser download API, with isolated fixture HTTP responses.
+        for kind in ["regions", "territories", "destinations", "items", "effects"]:
+            page.locator(f'[data-table="{kind}"]').click()
+            page.locator("#referenceArea").wait_for(state="visible")
+            page.wait_for_function("() => document.querySelector('#csvAll').onclick !== null")
+            for button, suffix in [("csvTemplate", "_modele"), ("csvAll", ""), ("csvFiltered", "_filtre")]:
+                with page.expect_download(timeout=10000) as event:
+                    page.locator("#" + button).click()
+                result = event.value
+                assert result.suggested_filename == kind + suffix + ".csv", result.suggested_filename
+                assert result.failure() is None
+                assert result.path().stat().st_size > 0
+                assert page.locator("#csvDownload a").is_visible()
+            # Import listener is installed as well (no import or database write).
+            with page.expect_file_chooser(timeout=5000) as chooser:
+                page.locator("#csvImport").click()
+            assert chooser.value.element.get_attribute("id") == "csvFile"
+        page.locator('[data-table="destinations"]').click()
+        with page.expect_download() as event:
+            page.locator("#csvFiltered").click()
+        assert "BB-D0001" in event.value.path().read_text(encoding="utf-8-sig")
+        # Simulate HTTP rejection; the error must be visible beside the buttons.
+        page.route("**/api/csv/destinations/export", lambda route: route.fulfill(status=400, json={"error":"Fixture CSV error"}))
+        page.locator("#csvAll").click()
+        page.locator("#csvDownload").get_by_text("Fixture CSV error", exact=False).wait_for()
+        assert not errors, errors
+        page.screenshot(path=str(OUT / f"{theme}-{language_count}-csv-error.png"))
+        assert not writes, writes
+        context.close()
+        print(f"PASS: reference CSV buttons / {theme} / {language_count} languages", flush=True)
+        return
 
     if effects_only:
         page.locator('[data-table="effects"]').click()
@@ -351,7 +384,7 @@ if __name__ == "__main__":
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(headless=True)
                 for theme, languages in [("light", 2), ("dark", 2), ("light", 17)]:
-                    qualify(browser, f"http://127.0.0.1:{server.server_port}/", theme, languages, effects_only='--effects' in sys.argv)
+                    qualify(browser, f"http://127.0.0.1:{server.server_port}/", theme, languages, effects_only='--effects' in sys.argv, csv_only='--csv' in sys.argv)
                 browser.close()
         finally:
             server.shutdown()
