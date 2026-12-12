@@ -58,7 +58,8 @@
     "event": "Invalid event association",
     "duplicate": "Duplicate association",
     "not_found": "Record not found",
-    "type_immutable": "The place type cannot be changed"
+    "type_immutable": "The place type cannot be changed",
+    "duration": "Enter a positive whole duration within the supported range."
   },
   "identity": "Identity and location",
   "names_descriptions": "Name and translations",
@@ -91,5 +92,13 @@
   "template_record": "Template",
   "place_record": "Establishment",
   "sections": "Form sections",
-  "identity_short": "Identity"
+  "identity_short": "Identity",
+  "edit_defaults": "Edit defaults",
+  "defaults_hint": "These defaults prefill new templates and establishments. Existing records are not changed.",
+  "duration_value": "Duration",
+  "duration_unit": "Unit",
+  "unit_minutes": "Minutes",
+  "unit_hours": "Hours",
+  "unit_days": "Days",
+  "unit_weeks": "Weeks"
 }

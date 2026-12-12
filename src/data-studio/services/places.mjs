@@ -1,5 +1,5 @@
 import {randomUUID} from 'node:crypto';
-import {normalizePlace,placeTypes,pitchModifiers,contextsByFamily} from './places-core.mjs';
+import {normalizePlace,placeTypes,pitchModifiers,contextsByFamily,typeFor,schemaWithDefaults,schemaDefaults} from './places-core.mjs';
 const tableFor=k=>{if(!['places','place_templates'].includes(k))throw Object.assign(Error('place_ui.errors.input'),{status:400});return k;};
 const pk=k=>k==='places'?'id':'code';
 const missing=()=>Object.assign(Error('place_ui.errors.not_found'),{status:404});
@@ -13,7 +13,7 @@ export async function placeCatalog(db){
   db.query('SELECT id,name_key,american_name,territory_id FROM public.destinations ORDER BY american_name')
  ]);
  // Parameter schemas are a versioned application contract, not executable user input.
- return {types:types.rows.map(t=>({...t,parameter_schema:placeTypes.find(x=>x.code===t.code).parameter_schema})),templates:templates.rows,places:places.rows,items:items.rows,events:events.rows,destinations:destinations.rows,pitchModifiers,contextsByFamily};
+ return {types:types.rows.map(t=>({...t,parameter_schema:schemaWithDefaults(typeFor(t.code),schemaDefaults(t.parameter_schema))})),templates:templates.rows,places:places.rows,items:items.rows,events:events.rows,destinations:destinations.rows,pitchModifiers,contextsByFamily};
 }
 export async function getPlace(db,kind,id){
  const table=tableFor(kind),column=pk(kind),owner=kind==='places'?'place_id':'template_code';
@@ -52,4 +52,12 @@ export async function savePlace(db,kind,input,existingId){
 }
 export async function deletePlace(db,kind,id){
  const table=tableFor(kind),result=await db.query('DELETE FROM public.'+table+' WHERE '+pk(kind)+'=$1',[id]);if(!result.rowCount)throw missing();return {deleted:true};
+}
+
+export async function savePlaceDefaults(db,code,input){
+ const type=typeFor(code);
+ const schema=schemaWithDefaults(type,input?.defaults);
+ const result=await db.query('UPDATE public.place_types SET parameter_schema=$2 WHERE code=$1 RETURNING *',[code,schema]);
+ if(!result.rows.length)throw missing();
+ return result.rows[0];
 }

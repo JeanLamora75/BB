@@ -7,13 +7,14 @@
     "meal_price": "Meal price",
     "drink_price": "Drink price",
     "shop_category": "Specialty code",
-    "stock_size": "Stock size",
+    "stock_size": "Maximum stock size",
     "refresh_days": "Refresh interval (days)",
     "price_modifier": "Price modifier (%)",
     "treatment_price": "Treatment price",
     "cure_price": "Cure price",
     "restoration_price": "Restoration price",
-    "services": "Services"
+    "services": "Services",
+    "refresh_minutes": "Stock refresh interval"
   },
   "pitch": {
     "grass": "Grass",

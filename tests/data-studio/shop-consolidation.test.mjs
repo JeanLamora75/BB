@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {placeTypes,legacyShopTypes,shopTemplateSeeds} from '../../src/data-studio/services/places-core.mjs';
+import {placeTypes,legacyShopTypes,shopTemplateSeeds,legacyShopSchema} from '../../src/data-studio/services/places-core.mjs';
 import {classifyPlaceTypes,consolidateShopTypes,seedShopTemplates} from '../../scripts/data-studio/migrate-places.mjs';
 const shop=placeTypes.find(t=>t.code==='shop');
-const legacy=[...placeTypes,...legacyShopTypes.map(code=>({...shop,code}))];
+const oldShop={...shop,parameter_schema:legacyShopSchema()};
+const oldTypes=placeTypes.map(t=>t.code==='shop'?oldShop:t);
+const legacy=[...oldTypes,...legacyShopTypes.map(code=>({...oldShop,code}))];
 test('recognizes only exact legacy and current types, rejects partial and altered catalogues',()=>{
  assert.equal(classifyPlaceTypes(placeTypes),'current');assert.equal(classifyPlaceTypes(legacy),'legacy');
  assert.equal(classifyPlaceTypes(legacy.slice(0,-1)),'incompatible');

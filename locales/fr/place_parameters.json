@@ -7,13 +7,14 @@
     "meal_price": "Prix du repas",
     "drink_price": "Prix de la tournée",
     "shop_category": "Code de spécialité",
-    "stock_size": "Taille du stock",
+    "stock_size": "Taille maximale du stock",
     "refresh_days": "Renouvellement (jours)",
     "price_modifier": "Modificateur de prix (%)",
     "treatment_price": "Prix des soins",
     "cure_price": "Prix de guérison",
     "restoration_price": "Prix de restauration",
-    "services": "Prestations"
+    "services": "Prestations",
+    "refresh_minutes": "Fréquence de renouvellement"
   },
   "pitch": {
     "grass": "Herbe",

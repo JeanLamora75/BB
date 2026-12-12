@@ -2,17 +2,42 @@ import {isDeepStrictEqual} from 'node:util';
 import {readFile} from 'node:fs/promises';
 import {connectionOptions,readCredentials} from '../../src/data-studio/database.mjs';
 import {assertMigrationIdentity} from './sponsors-images-core.mjs';
-import {placeTables,placeColumns,placeTypes,inventory,legacyShopTypes,shopTemplateSeeds} from '../../src/data-studio/services/places-core.mjs';
+import {placeTables,placeColumns,placeTypes,inventory,legacyShopTypes,shopTemplateSeeds,legacyShopSchema,schemaDefaults,schemaWithDefaults,daysToMinutes,validateParameters,typeFor} from '../../src/data-studio/services/places-core.mjs';
 const ddl=await readFile(new URL('../../data/schema/places-v1.sql',import.meta.url),'utf8');
 
 // Recognize exactly the previous eight-type contract, never an arbitrary partial catalogue.
 export function classifyPlaceTypes(types){
- const shop=placeTypes.find(t=>t.code==='shop');
+ const shop=typeFor('shop'),oldShop={...shop,parameter_schema:legacyShopSchema()};
  const same=(r,t)=>r.code===t.code&&r.family===t.family&&isDeepStrictEqual(r.parameter_schema,t.parameter_schema);
- if(!placeTypes.every(t=>types.some(r=>same(r,t))))return 'incompatible';
- if(types.length===placeTypes.length)return 'current';
- if(types.length===placeTypes.length+legacyShopTypes.length&&legacyShopTypes.every(code=>types.some(r=>same(r,{...shop,code}))))return 'legacy';
+ const current=(r,t)=>{
+  if(r.code!==t.code||r.family!==t.family)return false;
+  try{return isDeepStrictEqual(r.parameter_schema,schemaWithDefaults(t,schemaDefaults(r.parameter_schema)));}catch{return false;}
+ };
+ if(types.length===placeTypes.length&&placeTypes.every(t=>types.some(r=>current(r,t))))return 'current';
+ const oldTypes=placeTypes.map(t=>t.code==='shop'?oldShop:t);
+ if(!oldTypes.every(t=>types.some(r=>same(r,t))))return 'incompatible';
+ if(types.length===oldTypes.length)return 'days';
+ if(types.length===oldTypes.length+legacyShopTypes.length&&legacyShopTypes.every(code=>types.some(r=>same(r,{...oldShop,code}))))return 'legacy';
  return 'incompatible';
+}
+export function convertShopDuration(params){
+ if(!params||!Object.hasOwn(params,'refresh_days')||Object.hasOwn(params,'refresh_minutes'))throw Error('BB-PLACES: duree historique incompatible');
+ const {refresh_days,...rest}=params;
+ return validateParameters(typeFor('shop'),{...rest,refresh_minutes:daysToMinutes(refresh_days)});
+}
+export async function migrateShopDurations(c){
+ // Both user records and the reference schema are converted in the same transaction.
+ for(const table of ['place_templates','places']){
+  const pk=table==='places'?'id':'code';
+  const {rows}=await c.query("SELECT "+pk+",parameters FROM public."+table+" WHERE place_type_code='shop' FOR UPDATE");
+  for(const row of rows){
+   const params=convertShopDuration(row.parameters);
+   await c.query('UPDATE public.'+table+' SET parameters=$2 WHERE '+pk+'=$1',[row[pk],params]);
+  }
+ }
+ const {rows}=await c.query("SELECT parameter_schema FROM public.place_types WHERE code='shop'");
+ const schema=schemaWithDefaults(typeFor('shop'),convertShopDuration(schemaDefaults(rows[0].parameter_schema)));
+ await c.query("UPDATE public.place_types SET parameter_schema=$1 WHERE code='shop'",[schema]);
 }
 // Caller holds the migration transaction and owner identity. No permanent tables or FKs are dropped.
 export async function consolidateShopTypes(c){
@@ -63,12 +88,14 @@ export async function migratePlacesOnClient(c,database,sessionId){
   const version=classifyPlaceTypes(await readTypes());
   if(version==='incompatible')throw Error('BB-PLACES: types incompatibles');
   if(version==='legacy')await consolidateShopTypes(c);
+  if(version==='days'||version==='legacy')await migrateShopDurations(c);
   if(classifyPlaceTypes(await readTypes())!=='current')throw Error('BB-PLACES: consolidation incomplete');
   if(state==='absent'||version==='legacy')await seedShopTemplates(c);
   const role=database==='bb'?'bb_app':'bb_test';
-  const permissions=await c.query("SELECT has_table_privilege($1,'public.place_types','SELECT') AND NOT has_table_privilege($1,'public.place_types','UPDATE') AND (SELECT bool_and(has_table_privilege($1,'public.'||t,p)) FROM unnest($2::text[]) AS t CROSS JOIN unnest(ARRAY['SELECT','INSERT','UPDATE','DELETE']) AS p) AS ok",[role,placeTables.slice(1)]);
+  await c.query('GRANT UPDATE (parameter_schema) ON public.place_types TO '+role);
+  const permissions=await c.query("SELECT has_table_privilege($1,'public.place_types','SELECT') AND NOT has_table_privilege($1,'public.place_types','UPDATE') AND has_column_privilege($1,'public.place_types','parameter_schema','UPDATE') AND NOT has_column_privilege($1,'public.place_types','code','UPDATE') AND (SELECT bool_and(has_table_privilege($1,'public.'||t,p)) FROM unnest($2::text[]) AS t CROSS JOIN unnest(ARRAY['SELECT','INSERT','UPDATE','DELETE']) AS p) AS ok",[role,placeTables.slice(1)]);
   if(permissions.rows[0]?.ok!==true)throw Error('BB-PLACES: droits incomplets');
-  await c.query('COMMIT');return state==='absent'?'created':version==='legacy'?'consolidated':'ready';
+  await c.query('COMMIT');return state==='absent'?'created':version==='legacy'?'consolidated':version==='days'?'durations-migrated':'ready';
  }catch(e){try{await c.query('ROLLBACK');}catch{}throw e;}
 }
 export async function migratePlaces(sessionId){

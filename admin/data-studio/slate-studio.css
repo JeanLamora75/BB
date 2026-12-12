@@ -253,3 +253,5 @@ main>#placeArea{padding:20px 24px;overflow:auto;min-height:0;min-width:0;flex:1}
 .ds-place-dialog .ds-place-body{min-height:0;flex:1 1 auto;min-block-size:min(30vh,220px)}
 .ds-place-dialog .ds-place-actions button[type=submit]{order:2}
 .ds-place-dialog .ds-place-actions button:not([type=submit]){order:1}
+
+.ds-place-duration{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}

@@ -58,7 +58,8 @@
     "event": "Association d’événement invalide",
     "duplicate": "Association en double",
     "not_found": "Fiche introuvable",
-    "type_immutable": "Le type de lieu ne peut pas être modifié"
+    "type_immutable": "Le type de lieu ne peut pas être modifié",
+    "duration": "Saisir une durée entière positive dans la plage autorisée."
   },
   "identity": "Identité et implantation",
   "names_descriptions": "Nom et traductions",
@@ -91,5 +92,13 @@
   "template_record": "Gabarit",
   "place_record": "Établissement",
   "sections": "Sections du formulaire",
-  "identity_short": "Identité"
+  "identity_short": "Identité",
+  "edit_defaults": "Modifier les valeurs par défaut",
+  "defaults_hint": "Ces valeurs préremplissent les nouveaux gabarits et établissements. Les fiches existantes ne sont pas modifiées.",
+  "duration_value": "Durée",
+  "duration_unit": "Unité",
+  "unit_minutes": "Minutes",
+  "unit_hours": "Heures",
+  "unit_days": "Jours",
+  "unit_weeks": "Semaines"
 }

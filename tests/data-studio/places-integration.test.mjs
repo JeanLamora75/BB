@@ -34,7 +34,7 @@ test('partial schema or incomplete permissions causes rollback',async()=>{
 test('save uses one transaction with owner-specific association keys',async()=>{
  const calls=[];let transactions=0;
  const db={transaction:async fn=>{transactions++;return fn({query:async(sql,params)=>{calls.push([sql,params]);if(sql.startsWith('SELECT * FROM public.places'))return {rows:[{id:'shop_one'}]};if(sql.startsWith('SELECT place_type_code'))return {rows:[{place_type_code:'shop'}]};return {rows:[]};}});}};
- const draft={id:'shop_one',place_type_code:'shop',destination_id:'BB-D0001',parameters:{stock_size:4,refresh_days:3,price_modifier:0},items:[{item_code:'potion',selection_weight:2,price_modifier:0}],events:[{event_code:'discount',context_code:'purchase',selection_mode:'independent',probability_override:20}]};
+ const draft={id:'shop_one',place_type_code:'shop',destination_id:'BB-D0001',parameters:{stock_size:4,refresh_minutes:4320,price_modifier:0},items:[{item_code:'potion',selection_weight:2,price_modifier:0}],events:[{event_code:'discount',context_code:'purchase',selection_mode:'independent',probability_override:20}]};
  await savePlace(db,'places',draft,'shop_one');assert.equal(transactions,1);
  assert.ok(calls.some(([s])=>s.includes('ON CONFLICT(place_id,item_code)')));
  assert.ok(calls.some(([s])=>s.includes('ON CONFLICT(place_id,event_code,context_code)')));

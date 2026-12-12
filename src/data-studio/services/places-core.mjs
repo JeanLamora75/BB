@@ -81,10 +81,10 @@ export const placeTypes=Object.freeze([
         "default": 4,
         "optional": false
       },
-      "refresh_days": {
+      "refresh_minutes": {
         "kind": "integer",
         "min": 1,
-        "default": 3,
+        "default": 4320,
         "optional": false
       },
       "price_modifier": {
@@ -151,7 +151,7 @@ export const placeTypes=Object.freeze([
 export const legacyShopTypes=Object.freeze(["apothecary","blacksmith","black_market"]);
 export const shopTemplateSeeds=Object.freeze(legacyShopTypes.map(category=>({
  code:'tpl_shop_'+category,place_type_code:'shop',name_key:'place_templates.tpl_shop_'+category+'.name',
- description_key:null,parameters:{shop_category:category,stock_size:4,refresh_days:3,price_modifier:0}
+ description_key:null,parameters:{shop_category:category,stock_size:4,refresh_minutes:4320,price_modifier:0}
 })));
 export const placeTables=Object.freeze(["place_types","place_templates","places","place_items","place_events"]);
 export const placeColumns=Object.freeze({"place_types":["code","name_key","description_key","family","parameter_schema","created_at"],"place_templates":["code","place_type_code","name_key","description_key","parameters","created_at"],"places":["id","destination_id","place_type_code","template_code","name_key","description_key","illustration_file","parameters","created_at"],"place_items":["id","place_id","template_code","item_code","selection_weight","price_modifier","created_at"],"place_events":["id","place_id","template_code","event_code","context_code","selection_mode","selection_weight","probability_override","created_at"]});
@@ -207,3 +207,20 @@ export function normalizePlace(kind,input,existingId){
  if(new Set(items.map(i=>i.item_code)).size!==items.length||new Set(events.map(e=>e.context_code+':'+e.event_code)).size!==events.length)throw bad('place_ui.errors.duplicate');
  return {record,items,events};
 }
+
+export const maxRefreshMinutes=2147483647;
+export function daysToMinutes(days){
+ if(!Number.isSafeInteger(days)||days<1||days>Math.floor(maxRefreshMinutes/1440))throw bad('place_ui.errors.duration');
+ return days*1440;
+}
+export function legacyShopSchema(){
+ const schema=JSON.parse(JSON.stringify(typeFor('shop').parameter_schema));
+ delete schema.refresh_minutes;schema.refresh_days={kind:'integer',min:1,default:3,optional:false};
+ return schema;
+}
+// Fixed schema metadata remains code-owned. Only validated defaults are supplied by the administrator.
+export function schemaWithDefaults(type,values){
+ const validated=validateParameters(type,values);
+ return Object.fromEntries(Object.entries(type.parameter_schema).map(([k,s])=>[k,{...s,default:validated[k]}]));
+}
+export function schemaDefaults(schema){return Object.fromEntries(Object.entries(schema).map(([k,s])=>[k,s.default]));}
