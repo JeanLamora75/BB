@@ -30,6 +30,10 @@ TER02_MANIFEST = "scripts/world/v2/manifests/ter02-a.json"
 TER02_CATALOGUE = "scripts/world/v2/catalogues/ter02-a.json"
 TER02_SOURCE = "assets/world/textures/TER02-A-1024.png"
 TER02_EXPECTED = dict(EXPECTED, componentId="TER02")
+TER03_MANIFEST = "scripts/world/v2/manifests/ter03-a.json"
+TER03_CATALOGUE = "scripts/world/v2/catalogues/ter03-a.json"
+TER03_SOURCE = "assets/world/textures/TER03-A-1024.png"
+TER03_EXPECTED = dict(EXPECTED, componentId="TER03")
 
 
 def specification(revision):
@@ -39,6 +43,8 @@ def specification(revision):
         return R2_MANIFEST, R2_CATALOGUE, R2_SOURCE, R2_EXPECTED
     if revision == "TER02-A":
         return TER02_MANIFEST, TER02_CATALOGUE, TER02_SOURCE, TER02_EXPECTED
+    if revision == "TER03-A":
+        return TER03_MANIFEST, TER03_CATALOGUE, TER03_SOURCE, TER03_EXPECTED
     raise ValueError("Unsupported terrain revision")
 
 
@@ -78,12 +84,12 @@ def resolve_terrain(root, commit, revision="R1"):
     manifest_path, catalogue_path, source_path, expected = specification(revision)
     manifest = _json_blob(root, commit, manifest_path)
     if manifest != expected or any(type(manifest[k]) is not type(v) for k, v in expected.items()):
-        raise ValueError("Unsupported TER01 manifest")
+        raise ValueError("Unsupported terrain manifest")
     catalogue = _json_blob(root, commit, catalogue_path)
     if not isinstance(catalogue, dict) or set(catalogue) != {
         "schemaVersion", "componentId", "variant", "status", "source"
     }:
-        raise ValueError("Invalid TER01 catalogue")
+        raise ValueError("Invalid terrain catalogue")
     if type(catalogue["schemaVersion"]) is not int or catalogue["schemaVersion"] != 1 or (
         catalogue["componentId"], catalogue["variant"], catalogue["status"]
     ) != (expected["componentId"], expected["variant"], "candidate"):
@@ -158,7 +164,7 @@ def main():
     parser.add_argument("--root", default=".")
     parser.add_argument("--commit", required=True)
     parser.add_argument("--output")
-    parser.add_argument("--revision", choices=("R1", "R2", "TER02-A"), default="R1")
+    parser.add_argument("--revision", choices=("R1", "R2", "TER02-A", "TER03-A"), default="R1")
     args = parser.parse_args()
     if args.command == "prepare":
         if args.output:
