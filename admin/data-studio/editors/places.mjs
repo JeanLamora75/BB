@@ -1,3 +1,4 @@
+import {recordTabs,relationCombobox,translationFields,revealInvalid,imagePicker,associationTable,normalizeSearch} from '../components/record-editor.mjs';
 import {publishCsvDownload,clearCsvDownload} from '../components/csv-download.mjs';
 const copy=value=>JSON.parse(JSON.stringify(value));
 export function copyTemplate(draft,template){
@@ -42,10 +43,10 @@ export function newPlaceCode(kind,random=globalThis.crypto){
  return '';
 }
 export function attachPlaces({panel,api,contentLanguage,status,openTranslations,allowedRow=()=>true}){
- let catalog,kind,draft,existing,serial=0,busy=false,search='',typeFilter='',selectedTemplate=null,baseline='',translationCatalog=null,translations={},translationBaseline='',translationLanguage=null,dialog=null,activeTab='identity',typeDetail=null,editorMessage='',typeDefaults=null,typeBaseline='',opening=false,downloadArea=null,exporting=false;
+ let imageNames=[],catalog,kind,draft,existing,serial=0,busy=false,search='',typeFilter='',selectedTemplate=null,baseline='',translationCatalog=null,translations={},translationBaseline='',translationLanguage=null,dialog=null,activeTab='identity',typeDetail=null,editorMessage='',typeDefaults=null,typeBaseline='',typeTexts=null,typeTextBaseline='',opening=false,downloadArea=null,exporting=false;
  const node=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined){n.textContent=text;n.dir='auto';}return n;};
  const tr=key=>contentLanguage.label(key),ui=k=>tr('place_ui.'+k),param=k=>tr('place_parameters.'+k);
- const business=r=>r?tr(r.name_key):'';
+ const business=r=>r?(contentLanguage.message?.(r.name_key,{},true)?.source?contentLanguage.message(r.name_key,{},true).text:(r.american_name??r.code??r.id??tr(r.name_key))):'';
  const idOf=r=>r.code??r.id;
  const lookup=id=>catalog.types.find(t=>t.code===id);
  const field=(root,label,input)=>{const l=node('label',label);l.append(input);root.append(l);return input;};
@@ -58,13 +59,7 @@ export function attachPlaces({panel,api,contentLanguage,status,openTranslations,
  const button=(label,fn)=>{const b=node('button',label);b.type='button';b.className='secondary';b.onclick=async()=>{if(busy)return;try{await fn();}catch(e){report(e);}};return b;};
  const options=(choices,value,empty=false)=>{const s=node('select');if(empty)s.add(new Option(ui('none'),''));for(const [v,label] of choices)s.add(new Option(label,v));s.value=value??'';return s;};
  const relation=(root,label,choices,value)=>{
-  const wrap=node('div');wrap.className='ds-place-field';wrap.append(node('span',label));
-  const query=node('input');query.type='search';query.placeholder=ui('search');query.setAttribute('aria-label',ui('search')+' '+label);
-  const select=options(choices,value,true);select.setAttribute('aria-label',label);
-  const count=node('small');count.className='hint';count.textContent=String(choices.length);
-  const normalize=v=>v.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLocaleLowerCase();
-  query.oninput=()=>{const current=select.value,term=normalize(query.value),matches=choices.filter(([code,text])=>normalize(code+' '+text).includes(term)||code===current);select.replaceChildren(new Option(ui('none'),''),...matches.map(([v,l])=>new Option(l,v)));select.value=current;count.textContent=String(matches.length);};
-  wrap.append(query,select,count);root.append(wrap);return select;
+  const select=options(choices,value,true);const l=node('div');l.className='ds-place-field';l.append(node('span',label),relationCombobox(select,choices.map(([code,label])=>({code,label:label.replace(/ \[manquant[^\]]*\]/g,'')})),label,value,{search:ui('search')}));root.append(l);return select;
  };
  const textInput=(v,change)=>{const n=node('input');n.value=v??'';n.oninput=()=>change(n.value);return n;};
  const number=(v,change,min=0,integer=true)=>{const n=node('input');n.type='number';n.step=integer?'1':'any';n.min=String(min);n.value=v??'';n.oninput=()=>change(n.value===''?null:Number(n.value));return n;};
@@ -74,7 +69,7 @@ export function attachPlaces({panel,api,contentLanguage,status,openTranslations,
  const choiceRows=(rows,current)=>rows.filter(r=>allowedRow({code:idOf(r)})||idOf(r)===current).map(r=>[idOf(r),business(r)+' · '+idOf(r)]);
  const editKey=(d,field)=>kind+'.'+idOf(d)+'.'+field;
  const route=(k,id)=>'/api/places/'+k+(id?'/'+encodeURIComponent(id):'');
- function permittedDiscard(){if(typeDetail&&typeDefaults&&JSON.stringify(typeDefaults)!==typeBaseline)return confirm(ui('confirm_leave'));return !draft||(JSON.stringify(draft)===baseline&&JSON.stringify(translations)===translationBaseline)||confirm(ui('confirm_leave'));}
+ function permittedDiscard(){if(typeDetail&&typeDefaults&&(JSON.stringify(typeDefaults)!==typeBaseline||JSON.stringify(typeTexts)!==typeTextBaseline))return confirm(ui('confirm_leave'));return !draft||(JSON.stringify(draft)===baseline&&JSON.stringify(translations)===translationBaseline)||confirm(ui('confirm_leave'));}
  function leave(){if(busy||!permittedDiscard())return false;if(downloadArea)clearCsvDownload(downloadArea);downloadArea=null;serial++;opening=false;draft=null;typeDetail=null;closeDialog();panel.hidden=true;panel.replaceChildren();return true;}
  async function reload(){const ticket=++serial,c=await api('/api/places/catalog');if(ticket!==serial||panel.hidden)return false;catalog=c;return true;}
  async function open(next){kind=next;draft=null;existing=null;typeDetail=null;search='';typeFilter='';selectedTemplate=null;baseline='';if(await reload())renderList();}
@@ -104,7 +99,7 @@ export function attachPlaces({panel,api,contentLanguage,status,openTranslations,
    body.replaceChildren();
    const q=search.toLocaleLowerCase();
    for(const r of filteredRows()){
-    const line=node('tr');line.append(node('td',business(r)),node('td',idOf(r)),node('td',kind==='place_types'?r.family:business(lookup(r.place_type_code))));
+    const line=node('tr'),nameCell=node('td',business(r));if(contentLanguage.message?.(r.name_key,{},true)?.missing){const mark=node('span',' ○');mark.className='record-missing';mark.title=ui('missing_translation');nameCell.append(mark);}line.append(nameCell,node('td',idOf(r)),node('td',kind==='place_types'?r.family:business(lookup(r.place_type_code))));
     if(kind==='places'){const d=catalog.destinations.find(x=>x.id===r.destination_id);line.append(node('td',d?business(d)+' · '+d.american_name:r.destination_id));}
     const a=node('td');a.append(button(kind==='place_types'?ui('parameters'):ui('edit'),()=>start(r)));line.append(a);body.append(line);
    }
@@ -116,7 +111,7 @@ export function attachPlaces({panel,api,contentLanguage,status,openTranslations,
  function dismiss(){if(busy||!permittedDiscard())return;serial++;draft=null;typeDetail=null;editorMessage='';closeDialog();renderList();}
  function ensureDialog(title){
   if(!dialog){dialog=node('dialog');dialog.className='ds-place-dialog edit-dialog';dialog.setAttribute('aria-labelledby','ds-place-dialog-title');dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss();});panel.append(dialog);}
-  const heading=node('div');heading.className='dialog-heading';const h=node('h2',title);h.id='ds-place-dialog-title';const close=button('×',dismiss);close.className='secondary dialog-close';close.setAttribute('aria-label',ui('cancel'));heading.append(h,close);
+  const heading=node('div');heading.className='dialog-heading';const h=node('h2',title);h.id='ds-place-dialog-title';const close=button('×',dismiss);close.className='secondary dialog-close';close.setAttribute('aria-label',ui('close'));heading.append(h,close);
   dialog.replaceChildren(heading);
   return dialog;
  }
@@ -150,7 +145,7 @@ export function attachPlaces({panel,api,contentLanguage,status,openTranslations,
     const ns=k==='pitch_type'?'pitch':'environment';const input=field(root,param('fields.'+k),options(s.choices.map(v=>[v,param(ns+'.'+v)]),value));input.onchange=()=>change(input.value);
     if(k==='pitch_type'){const modifier=node('p');modifier.className='hint ds-place-wide';const show=()=>{const m=catalog.pitchModifiers[input.value];modifier.textContent=(m?param('roll.'+m.roll)+' '+(m.delta>0?'+':'')+m.delta:ui('none'))+' · '+ui('pending_pitch');};input.onchange=()=>{change(input.value);show();};show();root.append(modifier);}
    }else if(s.kind==='integer'||s.kind==='number'){
-    const input=field(root,param('fields.'+k),number(value,change,s.min,s.kind==='integer'));input.required=!s.optional;input.max=s.kind==='integer'?'2147483647':'1000000';
+    if(type.family==='care'&&s.optional){const line=node('div');line.className='ds-place-service';const active=check(value!=null,v=>{change(v?0:null);redraw();});field(line,param('fields.'+k),active);const n=number(value,change,s.min);n.disabled=value==null;n.required=value!=null;n.max='2147483647';n.setAttribute('aria-label',param('fields.'+k)+' · '+ui('price'));line.append(n);root.append(line);}else{const input=field(root,param('fields.'+k),number(value,change,s.min,s.kind==='integer'));input.required=!s.optional;input.max=s.kind==='integer'?'2147483647':'1000000';}
    }else if(s.kind==='code'){
     field(root,param('fields.'+k),textInput(value,v=>change(v||null)));
    }else if(s.kind==='services'){
@@ -169,9 +164,10 @@ export function attachPlaces({panel,api,contentLanguage,status,openTranslations,
   const intro=node('div');intro.className='ds-place-type-summary';intro.append(node('p',ui('family_'+record.family)),node('code',record.code),node('p',ui('defaults_hint')));body.append(intro);
   const section=node('section');section.className='ds-place-section ds-place-grid';section.append(node('h3',ui('default_value')));
   parameterFields(section,record,typeDefaults,()=>renderTypeDetail(record));body.append(section);
-  const footer=node('div');footer.className='dialog-footer';const submit=node('button',ui('save'));submit.type='submit';footer.append(button(ui('translate'),()=>{if(!permittedDiscard())return;closeDialog();typeDetail=null;typeDefaults=null;return openTranslations(record.name_key);}),button(ui('cancel'),dismiss),submit);
+  const detail=node('details');detail.className='record-advanced';detail.append(node('summary',ui('names_descriptions')));const names={},descriptions={};for(const l of translationCatalog.config.languages){names[l.code]=textInput(typeTexts[l.code].name,v=>typeTexts[l.code].name=v);const d=node('textarea');d.value=typeTexts[l.code].description;d.oninput=()=>typeTexts[l.code].description=d.value;descriptions[l.code]=d;}detail.append(translationFields(translationCatalog.config,[{label:ui('name'),inputs:names},...(record.description_key?[{label:ui('description'),inputs:descriptions,optional:true}]:[])],{language:contentLanguage.language,labels:{language:ui('language'),reference:ui('reference_language'),complete:ui('complete_languages')}}));body.append(detail);
+  const footer=node('div');footer.className='dialog-footer';const submit=node('button',ui('save'));submit.type='submit';footer.append(button(ui('cancel'),dismiss),submit);
   form.onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;const controls=[...form.querySelectorAll('button,input,select')].map(b=>[b,b.disabled]);controls.forEach(([b])=>b.disabled=true);
-   try{await api('/api/places/place_types/'+encodeURIComponent(record.code)+'/defaults','PUT',{defaults:typeDefaults});typeBaseline=JSON.stringify(typeDefaults);typeDetail=null;typeDefaults=null;editorMessage='';if(await reload()){renderList();status(ui('saved'));}}
+   try{await api('/api/places/place_types/'+encodeURIComponent(record.code)+'/defaults','PUT',{defaults:typeDefaults});typeBaseline=JSON.stringify(typeDefaults);const before=JSON.parse(typeTextBaseline);try{for(const change of translationChanges(record,typeTexts,before)){const p=await api('/api/localization/catalog');if(p.rows.find(r=>r.key===change.key)?.values[change.language]!==change.value)await api('/api/localization','POST',{...change,revision:p.revision,operation:'set'});}typeTextBaseline=JSON.stringify(typeTexts);await contentLanguage.refresh();}catch(e){report(Error(ui('partial_save')+' : '+e.message));return;}typeDetail=null;typeDefaults=null;typeTexts=null;editorMessage='';if(await reload()){renderList();status(ui('saved'));}}
    catch(e){report(e);}finally{busy=false;controls.forEach(([b,disabled])=>b.disabled=disabled);}
   };
   form.append(body,footer);d.append(form);showDialog();
@@ -180,7 +176,7 @@ export function attachPlaces({panel,api,contentLanguage,status,openTranslations,
   if(opening||busy)return;
   editorMessage='';activeTab='identity';
   const notice=panel.querySelector('[data-place-list-message]');if(notice){notice.hidden=true;notice.textContent='';}
-  if(kind==='place_types'){typeDetail=null;typeDefaults=null;renderTypeDetail(record);return;}
+  if(kind==='place_types'){typeDetail=null;typeDefaults=null;typeTexts=null;const ticket=++serial;opening=true;try{const dict=await api('/api/localization/catalog');if(ticket!==serial||panel.hidden)return;translationCatalog=dict;typeTexts={};for(const l of dict.config.languages){const n=dict.rows.find(x=>x.key===record.name_key)?.values?.[l.code];const d=dict.rows.find(x=>x.key===record.description_key)?.values?.[l.code];typeTexts[l.code]={name:typeof n==='string'?n:'',description:typeof d==='string'?d:''};}typeTextBaseline=JSON.stringify(typeTexts);renderTypeDetail(record);}finally{if(ticket===serial)opening=false;}return;}
   const ticket=++serial,targetKind=kind;
   opening=true;
   try{
@@ -188,9 +184,9 @@ export function attachPlaces({panel,api,contentLanguage,status,openTranslations,
    const type=lookup(typeFilter)||catalog.types[0];
    if(!type&&!record)throw Error('place_ui.errors.type');
    // Do not expose a partially initialized draft to the language-change listener.
-   const [nextDraft,dictionary]=await Promise.all([
+   const [nextDraft,dictionary,images]=await Promise.all([
     record?api(route(targetKind,nextExisting)):Promise.resolve({code:newPlaceCode(targetKind),place_type_code:type.code,destination_id:'',template_code:null,description_key:null,illustration_file:null,parameters:defaults(type),items:[],events:[]}),
-    api('/api/localization/catalog')
+    api('/api/localization/catalog'),targetKind==='places'?api('/api/image-files/places'):Promise.resolve([])
    ]);
    if(ticket!==serial||panel.hidden||kind!==targetKind)return;
    const nextTranslations={};
@@ -199,7 +195,7 @@ export function attachPlaces({panel,api,contentLanguage,status,openTranslations,
     const n=dictionary.rows.find(x=>x.key===nextDraft.name_key)?.values?.[lang.code],d=dictionary.rows.find(x=>x.key===nextDraft.description_key)?.values?.[lang.code];
     nextTranslations[lang.code]={name:typeof n==='string'?n:'',description:typeof d==='string'?d:''};
    }
-   existing=nextExisting;draft=nextDraft;translationCatalog=dictionary;translations=nextTranslations;
+   existing=nextExisting;draft=nextDraft;imageNames=images;translationCatalog=dictionary;translations=nextTranslations;
    translationLanguage=dictionary.config.languages.some(l=>l.code===contentLanguage.language)?contentLanguage.language:dictionary.config.defaultLanguage;
    translationBaseline=JSON.stringify(translations);selectedTemplate=draft.template_code??null;baseline=JSON.stringify(draft);
    renderForm();
@@ -211,13 +207,14 @@ export function attachPlaces({panel,api,contentLanguage,status,openTranslations,
  function renderForm(){
   if(!draft||panel.hidden)return;
   const title=(existing?ui('edit'):ui('new'))+' · '+ui(kind==='place_templates'?'template_record':'place_record')+(existing?' — '+business(draft):'');
-  const d=ensureDialog(title);const form=node('form');form.className='ds-place-form';form.noValidate=true;form.onsubmit=async e=>{e.preventDefault();const invalid=firstInvalidControl(form);if(invalid){const key=invalid.closest('[data-place-tab]')?.dataset.placeTab;if(key)activate(key);invalid.reportValidity();return;}await save();};
-  const nav=node('div');nav.className='ds-place-tabs';nav.setAttribute('role','group');nav.setAttribute('aria-label',ui('sections'));form.append(nav);
+  const d=ensureDialog(title);const form=node('form');form.className='ds-place-form';form.noValidate=true;form.onsubmit=async e=>{e.preventDefault();if(revealInvalid(form,tabs))return;await save();};
+  let tabs;
   const body=node('div');body.className='dialog-body ds-place-body';const message=node('p',editorMessage);message.className='ds-place-error';message.dataset.placeMessage='';message.setAttribute('role','alert');message.hidden=!editorMessage;body.append(message);form.append(body);
-  const identity=node('section');identity.className='ds-place-section ds-place-grid';identity.append(node('h3',ui('identity')));body.append(identity);
-  const idInput=field(identity,ui('code'),textInput(idOf(draft),v=>{draft.code=v;}));idInput.required=true;idInput.placeholder=ui('code_placeholder');idInput.pattern='[a-z][a-z0-9_]{0,79}';idInput.readOnly=!!existing;
+  const identity=node('section');identity.className='ds-place-section ds-place-grid';identity.append(node('h3',ui('identity_short')));body.append(identity);
+  const idInput=field(identity,ui('code'),textInput(idOf(draft),v=>{draft.code=v;}));idInput.required=true;idInput.placeholder=ui('code_placeholder');idInput.pattern='[a-z][a-z0-9_]{0,79}';idInput.readOnly=!!existing;const advanced=node('details');advanced.className='record-advanced ds-place-wide';advanced.append(node('summary',ui('technical')),idInput.parentElement);if(!idInput.value)advanced.open=true;identity.append(advanced);
   const type=lookup(draft.place_type_code),typeInput=field(identity,ui('type'),options(catalog.types.map(t=>[t.code,business(t)]),type.code));typeInput.disabled=!!existing;
   typeInput.onchange=()=>{if(!confirm(ui('confirm_apply'))){typeInput.value=type.code;return;}draft.place_type_code=typeInput.value;draft.parameters=defaults(lookup(typeInput.value));draft.template_code=null;selectedTemplate=null;draft.items=[];draft.events=[];renderForm();};
+  const visual=node('section');visual.className='ds-place-section';
   if(kind==='places'){
    const destination=relation(identity,ui('destination'),catalog.destinations.map(d=>[d.id,business(d)+' · '+d.american_name+' · '+(d.territory_id??'')+' · '+d.id]),draft.destination_id);destination.required=true;destination.onchange=()=>{draft.destination_id=destination.value;};
    const templateBox=node('div');templateBox.className='ds-place-template';identity.append(templateBox);const tpl=relation(templateBox,ui('template'),choiceRows(catalog.templates.filter(t=>t.place_type_code===type.code),selectedTemplate),selectedTemplate);
@@ -227,44 +224,45 @@ export function attachPlaces({panel,api,contentLanguage,status,openTranslations,
     const n=++serial,t=await api(route('place_templates',tpl.value));if(n!==serial||!draft||panel.hidden)return;
     draft=copyTemplate(draft,t);selectedTemplate=draft.template_code;renderForm();
    }));
-   const file=field(identity,ui('illustration'),textInput(draft.illustration_file,v=>{draft.illustration_file=v||null;}));file.maxLength=200;
+   const file=textInput(draft.illustration_file,v=>{draft.illustration_file=v||null;});file.maxLength=200;visual.append(imagePicker(file,'places',imageNames,{label:ui('illustration'),missing:ui('no_image'),remove:ui('remove'),search:ui('search')}));body.append(visual);
   }
   const naming=node('section');naming.className='ds-place-section ds-place-grid';naming.append(node('h3',ui('names_descriptions')));body.append(naming);
-  const cfg=translationCatalog.config,lang=translationLanguage||cfg.defaultLanguage;
-  const langSelect=field(naming,ui('language'),options(cfg.languages.map(l=>[l.code,l.label]),lang));
-  langSelect.onchange=()=>{translationLanguage=langSelect.value;renderForm();};
-  const text=translations[lang];const name=field(naming,ui('name'),textInput(text.name,v=>{text.name=v;}));name.maxLength=180;name.dir='auto';
-  const description=node('textarea');description.value=text.description;description.maxLength=2000;description.rows=4;description.dir='auto';
-  description.oninput=()=>{text.description=description.value;if(description.value.trim())draft.description_key='enabled';};
-  field(naming,ui('description'),description).parentElement.classList.add('ds-place-wide');
-  if(draft.description_key||Object.values(translations).some(v=>v.description.trim()))naming.append(button(ui('detach_description'),()=>{if(!confirm(ui('confirm_detach')))return;for(const value of Object.values(translations))value.description='';draft.description_key=null;renderForm();}));
-  if(lang!==cfg.defaultLanguage&&translations[cfg.defaultLanguage]?.name){const hint=node('p',cfg.languages.find(l=>l.code===cfg.defaultLanguage).label+' : '+translations[cfg.defaultLanguage].name);hint.className='hint ds-place-wide';naming.append(hint);}
+  const cfg=translationCatalog.config,lang=translationLanguage||cfg.defaultLanguage,names={},descriptions={};
+  const primary=field(identity,ui('name'),textInput(translations[cfg.defaultLanguage].name,v=>{translations[cfg.defaultLanguage].name=v;if(names[cfg.defaultLanguage]){names[cfg.defaultLanguage].value=v;names[cfg.defaultLanguage].dispatchEvent(new Event('input'));}}));primary.maxLength=180;primary.dir='auto';
+  for(const l of cfg.languages){const text=translations[l.code];names[l.code]=textInput(text.name,v=>{text.name=v;if(l.code===cfg.defaultLanguage)primary.value=v;});names[l.code].maxLength=180;const d=node('textarea');d.value=text.description;d.rows=3;d.maxLength=2000;d.oninput=()=>{text.description=d.value;if(d.value.trim())draft.description_key='enabled';};descriptions[l.code]=d;}
+  naming.append(translationFields(cfg,[{label:ui('name'),inputs:names},{label:ui('description'),inputs:descriptions,optional:true}],{language:lang,labels:{language:ui('language'),reference:ui('reference_language'),complete:ui('complete_languages'),onLanguage:v=>{translationLanguage=v;}}}));
   const note=node('p',ui('translation_hint'));note.className='hint ds-place-wide';naming.append(note);
+  if(draft.description_key)naming.append(button(ui('detach_description'),()=>{if(!confirm(ui('confirm_detach')))return;for(const value of Object.values(translations))value.description='';draft.description_key=null;renderForm();}));
   const parameters=node('section');parameters.className='ds-place-section ds-place-grid';parameters.append(node('h3',ui('parameters')));body.append(parameters);
   parameterFields(parameters,type,draft.parameters,renderForm);
   const items=node('section');items.className='ds-place-section';items.append(node('h3',ui('items')+' ('+draft.items.length+')'));body.append(items);
+  const addItemRows=associationTable(items,[ui('items'),ui('weight'),ui('modifier'),ui('remove')]);
   for(const [i,item] of draft.items.entries()){
-   const wrap=node('fieldset');wrap.className='ds-place-association ds-place-item';const selected=relation(wrap,ui('items'),choiceRows(catalog.items.filter(r=>!draft.items.some((x,j)=>j!==i&&x.item_code===r.code)),item.item_code),item.item_code);selected.required=true;selected.onchange=()=>{item.item_code=selected.value;};
-   field(wrap,ui('weight'),number(item.selection_weight,v=>item.selection_weight=v,1)).required=true;
-   field(wrap,ui('modifier'),number(item.price_modifier,v=>item.price_modifier=v,-100,false)).required=true;
-   wrap.append(button(ui('remove'),()=>{draft.items.splice(i,1);renderForm();}));items.append(wrap);
+   const r=catalog.items.find(r=>r.code===item.item_code),name=node('span',r?business(r):item.item_code);
+   const weight=number(item.selection_weight,v=>item.selection_weight=v,1);weight.required=true;weight.setAttribute('aria-label',ui('weight')+' '+name.textContent);
+   const price=number(item.price_modifier,v=>item.price_modifier=v,-100,false);price.required=true;price.setAttribute('aria-label',ui('modifier')+' '+name.textContent);
+   addItemRows([name,weight,price,button(ui('remove'),()=>{draft.items.splice(i,1);renderForm();})]);
   }
-  items.append(button(ui('add_item'),()=>{draft.items.push({item_code:'',selection_weight:1,price_modifier:0});renderForm();}));
+  const addPanel=node('details');addPanel.className='record-add-items';addPanel.append(node('summary',ui('add_item')));
+  const search=node('input');search.type='search';search.placeholder=ui('search');search.setAttribute('aria-label',ui('search'));
+  const kindFilter=options([['',ui('all')],['consumable',ui('item_consumable')],['equipment',ui('item_equipment')]],'');
+  const choices=node('div');choices.className='record-multi-options';const chosen=new Set();
+  const refresh=()=>{choices.replaceChildren();for(const r of catalog.items.filter(r=>allowedRow(r)&&!draft.items.some(x=>x.item_code===r.code)&&(!kindFilter.value||r.kind===kindFilter.value)&&normalizeSearch(business(r)+' '+r.code).includes(normalizeSearch(search.value)))){const l=node('label',business(r)),c=check(chosen.has(r.code),v=>{if(v)chosen.add(r.code);else chosen.delete(r.code);});l.prepend(c);choices.append(l);}};
+  search.oninput=refresh;kindFilter.onchange=refresh;refresh();addPanel.append(search,kindFilter,choices,button(ui('add_selected'),()=>{for(const item_code of chosen)draft.items.push({item_code,selection_weight:1,price_modifier:0});renderForm();}));items.append(addPanel);
   const events=node('section');events.className='ds-place-section';events.append(node('h3',ui('events')+' ('+draft.events.length+')'));body.append(events);
   const contexts=catalog.contextsByFamily[type.family],forced=c=>c==='pitch'?'always':['eat','drink','treatment','cure','restoration'].includes(c)?'weighted':null;
+  const addEventRows=associationTable(events,[ui('events'),ui('context'),ui('mode'),ui('weight_probability'),ui('remove')]);
   for(const [i,event] of draft.events.entries()){
-   const wrap=node('fieldset');wrap.className='ds-place-association ds-place-event';const selected=relation(wrap,ui('events'),choiceRows(catalog.events,event.event_code),event.event_code);selected.required=true;selected.onchange=()=>event.event_code=selected.value;
-   const context=field(wrap,ui('context'),options(contexts.map(c=>[c,param('context.'+c)]),event.context_code));context.onchange=()=>{event.context_code=context.value;event.selection_mode=forced(context.value)||'independent';event.selection_weight=event.selection_mode==='weighted'?1:null;event.probability_override=null;renderForm();};
-   const mode=field(wrap,ui('mode'),options(['always','weighted','independent'].map(m=>[m,ui(m)]),event.selection_mode));mode.disabled=!!forced(event.context_code);mode.onchange=()=>{event.selection_mode=mode.value;event.selection_weight=mode.value==='weighted'?1:null;event.probability_override=null;renderForm();};
-   if(event.selection_mode==='weighted')field(wrap,ui('weight'),number(event.selection_weight,v=>event.selection_weight=v,1)).required=true;
-   if(event.selection_mode==='independent'){const n=field(wrap,ui('probability'),number(event.probability_override,v=>event.probability_override=v,0,false));n.max='100';}
-   wrap.append(button(ui('remove'),()=>{draft.events.splice(i,1);renderForm();}));events.append(wrap);
+   const wrap=node('div'),selected=relation(wrap,ui('events'),choiceRows(catalog.events,event.event_code),event.event_code);selected.required=true;selected.onchange=()=>event.event_code=selected.value;
+   const context=options(contexts.map(c=>[c,param('context.'+c)]),event.context_code);context.setAttribute('aria-label',ui('context'));context.onchange=()=>{event.context_code=context.value;event.selection_mode=forced(context.value)||'independent';event.selection_weight=event.selection_mode==='weighted'?1:null;event.probability_override=null;renderForm();};
+   const mode=options(['always','weighted','independent'].map(m=>[m,ui(m)]),event.selection_mode);mode.setAttribute('aria-label',ui('mode'));mode.disabled=!!forced(event.context_code);mode.onchange=()=>{event.selection_mode=mode.value;event.selection_weight=mode.value==='weighted'?1:null;event.probability_override=null;renderForm();};
+   let value='—';if(event.selection_mode==='weighted'){value=number(event.selection_weight,v=>event.selection_weight=v,1);value.required=true;value.setAttribute('aria-label',ui('weight'));}
+   if(event.selection_mode==='independent'){value=number(event.probability_override,v=>event.probability_override=v,0,false);value.max='100';value.placeholder=ui('default_value');value.setAttribute('aria-label',ui('probability'));}
+   addEventRows([wrap,context,mode,value,button(ui('remove'),()=>{draft.events.splice(i,1);renderForm();})]);
   }
   events.append(button(ui('add_event'),()=>{const context_code=contexts[0],selection_mode=forced(context_code)||'independent';draft.events.push({event_code:'',context_code,selection_mode,selection_weight:selection_mode==='weighted'?1:null,probability_override:null});renderForm();}));
-  const sections=[['identity',ui('identity_short'),identity],['names',ui('names_descriptions'),naming],['parameters',ui('parameters'),parameters],['items',ui('items')+' ('+draft.items.length+')',items],['events',ui('events')+' ('+draft.events.length+')',events]];
-  const tabs=new Map();const activate=key=>{activeTab=key;for(const [id,,section] of sections){section.hidden=id!==key;tabs.get(id)?.setAttribute('aria-pressed',String(id===key));}body.scrollTop=0;};
-  for(const [key,label,section] of sections){section.dataset.placeTab=key;const tab=button(label,()=>activate(key));tab.setAttribute('aria-controls','ds-place-tab-'+key);section.id='ds-place-tab-'+key;nav.append(tab);tabs.set(key,tab);}
-  activate(activeTab);
+  const sections=[['identity',ui('identity_short'),identity],['parameters',ui('parameters'),parameters],['items',ui('items')+' ('+draft.items.length+')',items],['events',ui('events')+' ('+draft.events.length+')',events],['names',ui('names_descriptions'),naming],...(kind==='places'?[['visual',ui('illustration'),visual]]:[])];
+  tabs=recordTabs(form,sections,{initial:activeTab,label:ui('sections'),onChange:key=>{activeTab=key;body.scrollTop=0;}});
   const actions=node('div');actions.className='dialog-footer ds-place-actions';const submit=node('button',ui('save'));submit.type='submit';actions.append(submit,button(ui('cancel'),dismiss));
   if(existing)actions.append(button(ui('delete'),async()=>{if(!confirm(ui('confirm_delete')))return;const n=++serial;busy=true;try{await api(route(kind,existing),'DELETE');if(n!==serial||panel.hidden)return;draft=null;existing=null;closeDialog();if(await reload())renderList();}finally{busy=false;}}));
   form.append(actions);d.append(form);showDialog();
@@ -285,7 +283,7 @@ export function attachPlaces({panel,api,contentLanguage,status,openTranslations,
     translationBaseline=JSON.stringify(translations);await contentLanguage.refresh();
    }catch(e){if(await reload())renderForm();report(Error(ui('partial_save')+' : '+e.message));return;}
 
-   if(await reload()){draft=null;editorMessage='';closeDialog();renderList();status(ui('saved'));}
+   if(await reload()){const top=panel.scrollTop;draft=null;editorMessage='';closeDialog();renderList();panel.scrollTop=top;status(ui('saved'));}
   }catch(e){report(e);}
   finally{busy=false;controls.forEach(([b,disabled])=>b.disabled=disabled);}
  }
