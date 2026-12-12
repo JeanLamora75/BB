@@ -1,0 +1,44 @@
+name: REL01-A-R2 V2 qualification
+on:
+  push:
+    branches: [spike/world-map-ux]
+    paths:
+      - 'assets/world/mountains/REL01-A-R2.png'
+      - 'scripts/world/v2/compose_rel01_r2.py'
+      - 'scripts/world/v2/manifests/rel01-a-r2.json'
+      - 'scripts/world/v2/catalogues/rel01-a-r2.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compose:
+    if: github.ref == 'refs/heads/spike/world-map-ux'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify the exact reviewed publication package
+        run: |
+          sha256sum --check <<'SHA256'
+          ddf104fc0f5887a9a158b7a1f29e9ce65b36e2a5e594d522f9a8d5967b72f167  assets/world/mountains/REL01-A-R2.png
+          a6021764e0368342521db7a267267a51876d0ac01fd9af07aa8545514017cbfc  scripts/world/v2/compose_rel01_r2.py
+          db46a0e7192755a534178dd9dc766568cd11c0cf97e3901fe1e16e1f8adf5c66  scripts/world/v2/manifests/rel01-a-r2.json
+          fb3dacbdca626f6167b0d31ecdb2d80eacff20cdad4e1dbd6ddf1580963b201c  scripts/world/v2/catalogues/rel01-a-r2.json
+          SHA256
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt numpy==2.2.6
+      - name: Resolve immutable V2 component and compose 360 px overlay
+        run: |
+          echo "BB-GFX V2 exploratory | source and execution $GITHUB_SHA | manifest scripts/world/v2/manifests/rel01-a-r2.json | catalogue scripts/world/v2/catalogues/rel01-a-r2.json"
+          python -m scripts.world.v2.compose_rel01_r2 --commit "$GITHUB_SHA" --output rel01-r2-review
+          cat rel01-r2-review/preuves.json
+      - name: Preserve geometry, original REL01-A and portraits
+        run: git diff --exit-code f524e1f9509c956b1aa65e87c7db622a0309238b HEAD -- lab/world assets/world/mountains/REL01-A.png scripts/world/v2/compose_rel01.py scripts/world/v2/catalogues/rel01-a.json scripts/world/v2/manifests/rel01-a.json scripts/portraits assets/portraits
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rel01-a-r2-v2-review
+          path: rel01-r2-review/
+          if-no-files-found: error
