@@ -59,7 +59,8 @@
     "duplicate": "Duplicate association",
     "not_found": "Record not found",
     "type_immutable": "The place type cannot be changed",
-    "duration": "Enter a positive whole duration within the supported range."
+    "duration": "Enter a positive whole duration within the supported range.",
+    "translation_catalog": "Translation catalogue unavailable. Retry opening the record."
   },
   "identity": "Identity and location",
   "names_descriptions": "Name and translations",
@@ -100,5 +101,7 @@
   "unit_minutes": "Minutes",
   "unit_hours": "Hours",
   "unit_days": "Days",
-  "unit_weeks": "Weeks"
+  "unit_weeks": "Weeks",
+  "opening": "Opening…",
+  "code_placeholder": "Enter a unique technical ID"
 }

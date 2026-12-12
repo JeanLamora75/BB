@@ -59,7 +59,8 @@
     "duplicate": "Association en double",
     "not_found": "Fiche introuvable",
     "type_immutable": "Le type de lieu ne peut pas être modifié",
-    "duration": "Saisir une durée entière positive dans la plage autorisée."
+    "duration": "Saisir une durée entière positive dans la plage autorisée.",
+    "translation_catalog": "Catalogue des traductions indisponible. Réessayer d’ouvrir la fiche."
   },
   "identity": "Identité et implantation",
   "names_descriptions": "Nom et traductions",
@@ -100,5 +101,7 @@
   "unit_minutes": "Minutes",
   "unit_hours": "Heures",
   "unit_days": "Jours",
-  "unit_weeks": "Semaines"
+  "unit_weeks": "Semaines",
+  "opening": "Ouverture…",
+  "code_placeholder": "Saisir un identifiant technique unique"
 }
