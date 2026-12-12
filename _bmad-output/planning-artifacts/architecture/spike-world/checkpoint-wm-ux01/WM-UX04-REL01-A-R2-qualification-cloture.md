@@ -1,0 +1,13 @@
+# WM-UX04 — REL01-A-R2 : qualification distante et clôture exploratoire
+
+Sally — UX Designer BMAD | 12 décembre 2026 | Spike
+
+Validation artistique de l'illustration et de son assemblage à 360 px enregistrée précédemment (f524e1f9509c956b1aa65e87c7db622a0309238b et 07730354ce7c43549c840b327713df65d4aa1f2e). Publication des quatre fichiers confirmée sur spike/world-map-ux au commit 8977b6e7d9142f951fc3fefeec5b7a893518c63c : assets/world/mountains/REL01-A-R2.png, scripts/world/v2/compose_rel01_r2.py, scripts/world/v2/catalogues/rel01-a-r2.json, scripts/world/v2/manifests/rel01-a-r2.json. Version A préservée.
+
+## Qualification
+
+BB-GFX V2 cartographique exploratoire, résolution source au commit exact 8977b6e7d9142f951fc3fefeec5b7a893518c63c, manifeste et catalogue rel01-a-r2.json. Workflow REL01-A-R2 V2 qualification 48977833098 completed/success ; contrôle des quatre empreintes du paquet approuvé, résolution V2, composition et contrôle de préservation des sources réussis. CI de non-régression World TER01 48977832989 completed/success. Artefact rel01-a-r2-v2-review ID 16617914341 récupéré ; ZIP intègre, deux PNG conformes à leurs empreintes. Source RGBA 1024×1024 SHA-256 ddf104fc0f5887a9a158b7a1f29e9ce65b36e2a5e594d522f9a8d5967b72f167 ; géométrie SHA-256 0561d03b71b1e15e033c6681d7b81a734366f739023a37286a6ed3bd2d0698cf ; masque SHA-256 9988e9c680e5fbaef16a1032a1b2fafa15d451f7e1a903b64a5f362189143755 ; calque 360 px SHA-256 1ea12b60d9686917822d8def02b51e4371c86f32d1e0d35a0c894d56b459b0b0, identique octet pour octet au calque local validé. Recomposition indépendante locale Pillow sur le fond exact inland-r2.png (SHA-256 41f2cd38d9e4e1b738f9660338e6b12623639c7e2b98c77ab80e175d2b0bdeec) : identité RGBA pixel par pixel avec assemblage-360.png approuvé (SHA-256 14e73028e49b316f6bee2919768b44cae1c92c83be1d91dd01df8bbe6d51e79a), 59197 pixels terrestres modifiés, zéro pixel aquatique modifié.
+
+## Verdict et limites
+
+REL01-A-R2 retenu et qualifié pour le calque exploratoire à 360 px sur ce secteur pilote. Clôture de cette qualification, pas d'homologation normative globale ni qualification de chaînes multiples, autres échelles, runtime ou compatibilité générale. Le fond eaux intérieures R2 reste qualifié localement ; la CI REL01 ne certifie pas ce fond ni la composition finale distante. Le catalogue source conserve son statut candidat (contrat exploratoire), validation humaine et preuves consignées dans ce rapport. Aucun nouveau composant engagé. Aucune modification main, Jira, routes, géométrie ou portraits. Proposition de suite soumise au porteur : expérimentation de plusieurs REL01-A-R2 en chaîne montagneuse, avant REL02.
