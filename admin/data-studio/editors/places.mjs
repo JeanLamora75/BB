@@ -111,7 +111,7 @@ export function attachPlaces({panel,api,contentLanguage,status,openTranslations,
  function dismiss(){if(busy||!permittedDiscard())return;serial++;draft=null;typeDetail=null;editorMessage='';closeDialog();renderList();}
  function ensureDialog(title){
   if(!dialog){dialog=node('dialog');dialog.className='ds-place-dialog edit-dialog';dialog.setAttribute('aria-labelledby','ds-place-dialog-title');dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss();});panel.append(dialog);}
-  const heading=node('div');heading.className='dialog-heading';const h=node('h2',title);h.id='ds-place-dialog-title';const close=button('×',dismiss);close.className='secondary dialog-close';close.setAttribute('aria-label',ui('cancel'));heading.append(h,close);
+  const heading=node('div');heading.className='dialog-heading';const h=node('h2',title);h.id='ds-place-dialog-title';const close=button('×',dismiss);close.className='secondary dialog-close';close.setAttribute('aria-label',ui('close'));heading.append(h,close);
   dialog.replaceChildren(heading);
   return dialog;
  }
