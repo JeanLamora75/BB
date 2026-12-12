@@ -1,0 +1,11 @@
+# WM-UX03.2 — Clôture et ouverture WM-UX03.3
+
+Sally — UX Designer BMAD | 12 décembre 2026 | Spike
+
+**WM-UX03.2 clôturée avec réserves.** Le porteur valide explicitement les littoraux R3 et autorise exclusivement WM-UX03.3 — Fleuves et lacs. Référence : WM-UX03-littoraux-R3-preuves.md (ccf9e037d8b5e36ad715e79c153a25a335c39e00). Production 755243b6a7c62b263f1295f915c07c28f7300850, CI 48971138837 et non-régression 48971138776 réussies. Rendu 1860×1800, SHA-256 db05189c4fa8398432107998b47189924c96bad405a423a130bcf3e1c31a5319. Masque inchangé. Réserves acceptées : écume ponctuellement trop blanche, contours polygonaux visibles, plages parfois régulières ; qualification du zoom, runtime et performances non acquise.
+
+## WM-UX03.3 — Essai visuel R1
+
+Le fichier pilot.mjs contient territories, surfaces, regions et destinations ; les anneaux délimitent les surfaces terrestres, sans attribut de classification des eaux. Aucune classification exhaustive ne peut être déduite des seules formes. Deux styles sont expérimentés sur des zones d'étude dessinées dans les eaux existantes du cadrage R3 : chenaux étroits (style fluvial, reflets longitudinaux, bleu-vert) et bassin élargi (style lacustre, reflets calmes). Ces zones ne sont ni des identifications de fleuves/lacs ni des données hydrographiques normatives. Sélection manuelle et palette de Sally, paramètres expérimentaux. Pas de nouvelle géométrie, pas de modification des terres, ni de l'océan hors zones, ni des routes. Les fenêtres sont adoucies et intersectées avec le masque d'eau existant. Les terres et les littoraux R3 sources restent intacts.
+
+Moteur BB-GFX V2 cartographique exploratoire, source immuable 2f6b938f232adc5fc7bfbea3987d8f9cca05a6ad, littoraux 755243b6a7c62b263f1295f915c07c28f7300850, manifeste scripts/world/v2/manifests/wm-ux03-inland-r1.json ; manifestes et catalogues V2 amont inchangés. Recomposition de R3 et contrôle des empreintes avant application de deux couches RGBA distinctes. Recette : python -m scripts.world.v2.inland_pilot --commit SHA_EXECUTION --output inland-review. Rendus et qualification à examiner avant validation. Pas de classification inventée, aucune animation ni modification main/Jira/portraits/runtime.

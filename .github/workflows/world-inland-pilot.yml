@@ -1,0 +1,33 @@
+name: WM-UX03.3 V2 inland water R1
+on:
+  push:
+    branches: [spike/world-map-ux]
+    paths:
+      - 'scripts/world/v2/inland_pilot.py'
+      - 'scripts/world/v2/manifests/wm-ux03-inland-r1.json'
+      - '.github/workflows/world-inland-pilot.yml'
+permissions:
+  contents: read
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt numpy==2.2.6
+      - name: Compose inland styles over exact approved coastal R3
+        run: |
+          echo "BB-GFX V2 exploratory | sources 2f6b938f232adc5fc7bfbea3987d8f9cca05a6ad | coast 755243b6a7c62b263f1295f915c07c28f7300850 | execution $GITHUB_SHA | scripts/world/v2/manifests/wm-ux03-inland-r1.json"
+          python -m scripts.world.v2.inland_pilot --commit "$GITHUB_SHA" --output inland-review
+          cat inland-review/composition-evidence.json
+      - name: Preserve geometry, sources, approved coastal composition and portraits
+        run: git diff --exit-code ccf9e037d8b5e36ad715e79c153a25a335c39e00 HEAD -- lab/world assets/world/textures scripts/world/v2/terrain_pilot_r3.py scripts/world/v2/water_pilot_r2.py scripts/world/v2/coast_pilot_r3.py scripts/world/v2/manifests/wm-ux02-pilot-r3.json scripts/world/v2/manifests/wm-ux03-water-r2.json scripts/world/v2/manifests/wm-ux03-coasts-r3.json scripts/world/v2/catalogues scripts/portraits assets/portraits
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wm-ux03-inland-review
+          path: inland-review/
+          if-no-files-found: error
