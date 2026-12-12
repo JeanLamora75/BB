@@ -1,3 +1,4 @@
+import {recordTabs,revealInvalid,relationCombobox,translationFields,recordSignature} from './components/record-editor.mjs';
 import {publishCsvDownload,clearCsvDownload} from './components/csv-download.mjs';
 import {attachPlaces} from '/editors/places.mjs';
 import {attachOverview} from '/components/overview.mjs';
@@ -18,7 +19,7 @@ const keyStem=(t,id)=>geography.includes(t)?geoKey(t,id):t+'.'+id;
 const el=id=>document.getElementById(id);
 let config,domain,token,current,records=[],editing=null,epoch=0,sortKey='created_at',ascending=false,busy=false,shared=false;
 const filters=new Map();
-let destinationLabels=new Map();
+let destinationLabels=new Map(),geoTabs=null,geoBaseline='',geoTranslationBaseline=new Map();
 let visibleRows=[],csvPlan=null,resolutionPayload=null,objectivePayload=null;
 function status(s,error=false){el('status').textContent=s;el('status').classList.toggle('error',error);const m=el('editorStatus');m.textContent=error?s:'';m.hidden=!error||!el('editor').open;const l=el('localization').querySelector('[data-editor-status]');l.textContent=error?s:'';l.hidden=!error||!el('localization').querySelector('[data-editor]').open;}
 async function api(path,method='GET',data,confirmed=false,format='json'){const options={method,headers:{'x-bb-token':token??''}};if(confirmed)options.headers['x-bb-confirm-shared']='yes';if(data!==undefined){options.headers['Content-Type']='application/json';options.body=JSON.stringify(data);}const r=await fetch(path,options);if(r.ok&&format==='blob')return r.blob();const v=await r.json();if(!r.ok)throw Error(v.error??'Erreur');return v;}
@@ -32,7 +33,7 @@ function allowedRow(r){return qualification||!qualificationGroup(r.code);}
 
 function closeEditor(){if(el('editor').open)el('editor').close();}
 function showEditor(){el('editorStatus').hidden=true;if(!el('editor').open)el('editor').showModal();el('editor').querySelector('.dialog-body').scrollTop=0;}
-function cancelEditor(){if(busy)return;epoch++;closeEditor();}
+function cancelEditor(){if(busy)return;if(geography.includes(current)&&recordSignature(el('fields'))!==geoBaseline&&!confirm('Abandonner les modifications non enregistrées ?'))return;epoch++;closeEditor();}
 el('editor').addEventListener('cancel',e=>{e.preventDefault();cancelEditor();});el('closeEditor').onclick=cancelEditor;
 function translatedName(key){return key?contentLanguage.label(key):'';}
 const endpoint=(table=current)=>'/api/references/'+table;
@@ -83,6 +84,7 @@ async function load(){const n=++epoch,t=current;const result=await relationRows(
 async function choose(t,completeness=''){if(busy)return;if(!leaveOverview())return;try{localStorage.setItem('bb.ds.last-reference',t)}catch{}el('localization').hidden=true;el('laboratory').hidden=true;el('referenceArea').hidden=false;closeCsv();current=t;records=[];editing=null;sortKey='created_at';ascending=false;closeEditor();el('dependencies').hidden=true;el('search').value='';el('title').textContent=config[t].label;makeFilters();render();for(const b of el('nav').querySelectorAll('button[data-table]')){const active=b.dataset.table===t;b.setAttribute('aria-current',String(active));if(active)b.closest('details').open=true;}await load();if(completeness==='missing'&&current===t&&!el('referenceArea').hidden){const filter=el('filters').querySelector('[aria-label="Complétude"]');if(filter){filter.value='missing';filter.dispatchEvent(new Event('change'));}}}
 function showDependencies(groups){
  const node=el('dependencies');node.replaceChildren();node.hidden=false;shared=groups.length>0;
+ if(geography.includes(current)){node.hidden=!shared;if(!shared)return;const d=document.createElement('details'),s=document.createElement('summary');s.textContent='Références associées : '+groups.reduce((n,g)=>n+(g.codes?.length??0),0)+(groups.some(g=>g.truncated)?'+':'');d.append(s);for(const g of groups){const p=document.createElement('p');p.textContent=g.label+' : '+g.codes.join(', ')+(g.truncated?' …':'');d.append(p);}node.append(d);return;}
  const title=document.createElement('strong');title.textContent=shared?'Donnée utilisée par d’autres contenus':'Aucune dépendance directe détectée';node.append(title);
  for(const g of groups){const p=document.createElement('p');p.textContent=g.label+' : '+g.codes.join(', ')+(g.truncated?' …':'');node.append(p);}
  if(shared){const p=document.createElement('p');p.textContent='Une modification affectera ces références. Dupliquez la donnée si vous souhaitez conserver l’original.';node.append(p);}
@@ -91,7 +93,7 @@ async function edit(r={},duplicate=false){
  if(busy)return;
  closeCsv();
  el('itemPreview').hidden=true;objectivePayload=null;el('objectiveEditor').hidden=true;el('eventEditor').hidden=true;el('effectPreview').hidden=true;el('resolutionEditor').hidden=true;resolutionPayload=null;
- const t=current,n=++epoch;editing=duplicate?null:r.code||null;shared=false;closeEditor();el('dependencies').hidden=true;el('editorTitle').textContent=editing?'Modifier '+labelFor(t,r):'Nouvel enregistrement';el('fields').replaceChildren();
+ const t=current,n=++epoch;geoTabs=null;el('form').noValidate=geography.includes(t);el('editor').classList.toggle('record-geo',geography.includes(t));el('editor').classList.toggle('record-small',t==='regions');editing=duplicate?null:r.code||null;shared=false;closeEditor();el('dependencies').hidden=true;el('editorTitle').textContent=editing?'Modifier '+(geography.includes(t)?labelFor(t,r).replace(/ \[traduction manquante[^\]]*\]/g,''):labelFor(t,r)):'Nouvel enregistrement';el('fields').replaceChildren();
  if(editing){const groups=await api(endpoint(t)+'/'+editing+'/dependencies');if(n!==epoch||t!==current)return;showDependencies(groups);}
  const imageNames=['items','sponsors'].includes(t)?await api('/api/image-files/'+t):[];const sponsorCatalog=(t==='sponsors'||geography.includes(t))?await api('/api/localization/catalog'):null;if(n!==epoch||t!==current)return;
  const generated=editing??(geography.includes(t)?'':generatedCode(t));const originalKey=editing?r.name_key:null;const nameInput=document.createElement('input');nameInput.placeholder='Nom métier en anglais';nameInput.maxLength=180;const existingName=(editing||duplicate)?contentLanguage.message(nameKey(t,r),{},true):null;nameInput.value=geography.includes(t)?(sponsorCatalog?.rows.find(x=>x.key===r.name_key)?.values[sponsorCatalog.config.defaultLanguage]??''):(existingName?.source==='en'&&!existingName.invalid?existingName.text:'');if(editing&&!nameInput.value)nameInput.placeholder=labelFor(t,r);const nameLabel=document.createElement('label');nameLabel.className='business-name-field';nameLabel.textContent='Nom métier de référence (anglais)';nameLabel.append(nameInput);el('fields').append(nameLabel);
@@ -107,7 +109,7 @@ async function edit(r={},duplicate=false){
   }else if(f.choices||f.relation){
    input=document.createElement('select');input.add(new Option(f.optional?'— Aucun —':'— Choisir —',''));
    if(f.choices)for(const x of f.choices)input.add(new Option(choiceLabel(x),x));
-   else{const options=await relationRows(f.relation);if(n!==epoch||t!==current)return;const choices=options.filter(x=>((!x.archived&&allowedRow(x))||x.code===r[key])&&(key!=='capital_destination_id'||t!=='territories'||x.territory_id===r.code)).map(x=>({code:x.code,label:labelFor(f.relation,x)}));relationPicker=searchableSelect(input,choices,f.label,r[key]??'');}
+   else{const options=await relationRows(f.relation);if(n!==epoch||t!==current)return;const choices=options.filter(x=>((!x.archived&&allowedRow(x))||x.code===r[key])&&(key!=='capital_destination_id'||t!=='territories'||x.territory_id===r.code)).map(x=>({code:x.code,label:labelFor(f.relation,x)}));relationPicker=(geography.includes(t)?relationCombobox:searchableSelect)(input,choices.map(o=>({...o,label:geography.includes(t)?o.label.replace(/ \[traduction manquante[^\]]*\]/g,''):o.label})),f.label,r[key]??'');}
   }else if(f.kind==='scalar'){
    const wrap=document.createElement('span');wrap.className='scalar';const type=document.createElement('select');type.setAttribute('aria-label','Type de valeur');for(const [v,l] of [['string','Texte'],['number','Nombre'],['boolean','Booléen']])type.add(new Option(l,v));
    type.value=['string','number','boolean'].includes(typeof r[key])?typeof r[key]:'string';
@@ -170,27 +172,28 @@ async function edit(r={},duplicate=false){
  nameInput.id='businessName';nameInput.required=!editing&&!technical&&!geography.includes(t);
  if(geography.includes(t)){
   const fields=el('fields'),cfg=sponsorCatalog.config,ref=cfg.defaultLanguage;
-  nameLabel.firstChild.textContent='Nom BB de référence · '+cfg.languages.find(l=>l.code===ref).label;
-  const langs=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Autres traductions du nom';langs.className='geo-name-translations';langs.append(summary);
-  const values=sponsorCatalog.rows.find(x=>x.key===r.name_key)?.values??{};
-  for(const lang of cfg.languages.filter(l=>l.code!==ref)){
-   const l=document.createElement('label'),input=document.createElement('input');l.textContent=lang.label;input.dir='auto';input.maxLength=180;input.dataset.sponsorText='name_key';input.dataset.language=lang.code;input.value=typeof values[lang.code]==='string'?values[lang.code]:'';l.append(input);langs.append(l);
+  const get=k=>fields.querySelector('[data-field='+k+']');
+  const names={},descriptions={},values=sponsorCatalog.rows.find(x=>x.key===r.name_key)?.values??{};
+  nameInput.placeholder='Nom BB à renseigner';nameInput.value=typeof values[ref]==='string'?values[ref]:'';
+  for(const lang of cfg.languages){
+   const input=lang.code===ref?nameInput:document.createElement('input');input.maxLength=180;input.dataset.sponsorText='name_key';input.dataset.language=lang.code;input.value=typeof values[lang.code]==='string'?values[lang.code]:'';names[lang.code]=input;
+   descriptions[lang.code]=get('description_key').querySelector('[data-language="'+lang.code+'"]');
   }
-  const groups=t==='regions'?[['Identité géographique',['code','reference_name']],['Nom et traductions',[]],['Description',['description_key']]]:t==='territories'?[['Identité géographique',['code','reference_name']],['Rattachement et capitale',['region_id','capital_destination_id']],['Nom et traductions',[]],['Description',['description_key']],['Visuel',['coat_of_arms_file']]]:[['Identité géographique',['code','american_name','category']],['Rattachement',['territory_id']],['Nom et traductions',[]],['Description',['description_key']],['Visuel',['illustration_file']]];
-  for(const [title,keys] of groups){
-   const section=document.createElement('section'),h=document.createElement('h3');section.className='sp-editor-section geo-editor-section';h.textContent=title;section.append(h);
-   for(const k of keys){const field=fields.querySelector('[data-field='+k+']');if(field)section.append(field);}
-   if(title==='Nom et traductions')section.append(nameLabel,langs);
-   fields.append(section);
-  }
-  fields.append(techDetails);
-  const links=document.createElement('nav');links.className='ds-geo-sections';links.setAttribute('aria-label','Sections de la fiche');
-  const sections=[...fields.querySelectorAll('.geo-editor-section')];
-  for(const section of sections){const b=button(section.querySelector('h3').textContent,()=>section.scrollIntoView({block:'start'}));links.append(b);}
-  fields.prepend(links);
-  if(!editing&&t==='territories'){
-   const capital=fields.querySelector('[name=capital_destination_id]');if(capital){capital.disabled=true;const hint=document.createElement('span');hint.className='hint';hint.textContent='Enregistrez le territoire avant de lui attribuer une capitale.';capital.closest('label').append(hint);}
-  }
+  const translations=translationFields(cfg,[{label:'Nom BB',inputs:names},{label:'Description',inputs:descriptions,optional:true}],{language:contentLanguage.language});
+  const identity=document.createElement('section');identity.className='record-grid';
+  for(const key of (t==='regions'?['reference_name']:t==='territories'?['reference_name','region_id','capital_destination_id']:['american_name','territory_id','category'])){const f=get(key);if(f){for(const hint of f.querySelectorAll('.hint'))hint.remove();identity.append(f);}}
+  const code=get('code');if(editing){techDetails.append(code);techDetails.open=false;}else identity.prepend(code);
+  if(t==='territories'&&!editing){const capital=identity.querySelector('[name=capital_destination_id]');capital.disabled=true;const combo=capital.parentElement.querySelector('input[type=search]');if(combo)combo.disabled=true;const hint=document.createElement('small');hint.textContent='Enregistrez le territoire avant de choisir sa capitale.';capital.parentElement.append(hint);}
+  if(t==='destinations'){const territory=identity.querySelector('[name=territory_id]'),l=document.createElement('label'),out=document.createElement('output');l.textContent='Région du territoire';l.append(out);const update=()=>{const r=relationCache.get('territories')?.find(x=>x.code===territory.value);out.textContent=r?.region_id?relationName('regions',r.region_id).replace(/ \[traduction manquante[^\]]*\]/g,''):'—';};territory.addEventListener('change',update);update();identity.append(l);}
+  const descriptionKey=get('description_key').querySelector('[name=description_key]');descriptionKey.type='hidden';techDetails.append(descriptionKey);
+  const oldNameButton=nameLabel.querySelector('button');if(oldNameButton)oldNameButton.remove();
+  for(const button of techDetails.querySelectorAll('button'))button.remove();
+  identity.append(techDetails);
+  const tr=document.createElement('section');tr.append(translations);
+  const visual=get(t==='territories'?'coat_of_arms_file':'illustration_file');
+  fields.replaceChildren(identity,tr,...(visual?[visual]:[]));
+  if(t!=='regions'){geoTabs=recordTabs(fields,[['identity','Identité',identity],['translations','Traductions',tr],['visual',t==='territories'?'Blason':'Illustration',visual]],{onChange:()=>el('editor').querySelector('.dialog-body').scrollTop=0});}
+  geoBaseline=recordSignature(fields);geoTranslationBaseline=new Map([...fields.querySelectorAll('[data-sponsor-text]')].map(x=>[x.dataset.sponsorText+':'+x.dataset.language,x.value.trim()]));
  }
  el('editor').classList.toggle('sp-editor',[...geography,'sponsors','items','objectives','events','effects','resolutions','conditions','triggers'].includes(t));
  if(['sponsors','items','objectives','events','effects','resolutions','conditions','triggers'].includes(t)){
@@ -208,7 +211,7 @@ async function edit(r={},duplicate=false){
 }
 el('search').oninput=()=>render();el('new').onclick=()=>edit().catch(e=>status(e.message,true));el('cancel').onclick=cancelEditor;
 el('form').onsubmit=async e=>{
- e.preventDefault();if(busy)return;const t=current,old=editing;
+ e.preventDefault();if(busy)return;const t=current,old=editing;if(geography.includes(t)&&revealInvalid(el('form'),geoTabs))return;
  if(old&&shared&&!confirm('Confirmer la modification de cette donnée partagée ?'))return;
  busy=true;const submit=el('form').querySelector('[type=submit]');submit.disabled=true;
  try{
@@ -222,7 +225,7 @@ el('form').onsubmit=async e=>{
   if(t==='resolutions'){if(!resolutionPayload)throw Error('Éditeur non prêt');if(old&&!shared&&!confirm('Confirmer la modification de la résolution et de ses résultats ?'))return;await api('/api/mechanics/resolutions'+(old?'/'+old:''),old?'PUT':'POST',resolutionPayload(),!!old);}
   else if(t==='objectives'){if(!objectivePayload)throw Error('Éditeur non prêt');if(old&&!shared&&!confirm('Confirmer la modification de l’objectif et de ses paliers ?'))return;await api('/api/mechanics/objectives'+(old?'/'+old:''),old?'PUT':'POST',{...objectivePayload(),objective:data},!!old);}
   else await api(endpoint(t)+(old?'/'+old:''),old?'PUT':'POST',data,old&&shared);
-  if(current===t){const name=el('businessName')?.value.trim();const key=data.name_key??nameKey(t,data);const texts=[...(name?[{key,language:'en',value:name}]:[]),...Array.from(el('fields').querySelectorAll('[data-sponsor-text]')).filter(x=>data[x.dataset.sponsorText]&&x.value.trim()).map(x=>({key:data[x.dataset.sponsorText],language:x.dataset.language,value:x.value.trim()}))];closeEditor();await load();if(texts.length){try{for(const text of texts){const p=await api('/api/localization/catalog');if(p.rows.find(x=>x.key===text.key)?.values[text.language]!==text.value)await api('/api/localization','POST',{...text,revision:p.revision,operation:'set'});}await contentLanguage.refresh();}catch(e){status('Fiche enregistrée ; certaines traductions non sauvegardées : '+e.message,true);return;}}status('Enregistré');}
+  if(current===t){const name=el('businessName')?.value.trim();const key=data.name_key??nameKey(t,data);const texts=[...(!geography.includes(t)&&name?[{key,language:'en',value:name}]:[]),...Array.from(el('fields').querySelectorAll('[data-sponsor-text]')).filter(x=>data[x.dataset.sponsorText]&&x.value.trim()&&(!geography.includes(t)||geoTranslationBaseline.get(x.dataset.sponsorText+':'+x.dataset.language)!==x.value.trim())).map(x=>({key:data[x.dataset.sponsorText],language:x.dataset.language,value:x.value.trim()}))];closeEditor();await load();if(texts.length){try{for(const text of texts){const p=await api('/api/localization/catalog');if(p.rows.find(x=>x.key===text.key)?.values[text.language]!==text.value)await api('/api/localization','POST',{...text,revision:p.revision,operation:'set'});}await contentLanguage.refresh();}catch(e){status('Fiche enregistrée ; certaines traductions non sauvegardées : '+e.message,true);return;}}status('Enregistré');}
  }catch(e){status(e.message,true);if(old&&current===t){try{showDependencies(await api(endpoint(t)+'/'+old+'/dependencies'));}catch{}}}
  finally{busy=false;submit.disabled=false;}
 };

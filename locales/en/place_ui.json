@@ -108,5 +108,8 @@
   "export_filtered": "Export filtered",
   "export_preparing": "Preparing CSV…",
   "export_ready": "CSV ready",
-  "export_retry": "Download file"
+  "export_retry": "Download file",
+  "technical": "Advanced technical information",
+  "reference_language": "Reference",
+  "complete_languages": "languages complete"
 }
