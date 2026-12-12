@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "resource": {
+    "id": "VEG01-A-R2",
+    "path": "assets/world/vegetation/VEG01-A-R2.png",
+    "sha256": "f332bc1ecba05f7c771d8c86b883745794447dc802e454a1dc2dc131b280b360",
+    "nativeWidth": 1024,
+    "nativeHeight": 1024,
+    "status": "candidate"
+  }
+}
