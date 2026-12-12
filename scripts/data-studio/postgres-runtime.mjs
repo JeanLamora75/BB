@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { promisify } from 'node:util';
 import { createServer } from 'node:net';
 import { lstat, readFile, mkdir, open, unlink, mkdtemp, rm, writeFile, rename } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, resolve, isAbsolute } from 'node:path';
 import { distribution, runtimePaths } from './postgres-contract.mjs';
 import { createLifecycle } from './lifecycle-core.mjs';
 import { recoverPostmasterResidue,samePidSnapshot } from './postgres-recovery.mjs';
@@ -82,7 +82,7 @@ export function createPostgresRuntime(progress=()=>{}){
           if(await info(backup)||!samePidSnapshot(first,await snapshot()))throw Error('residual PID changed');
           await rename(pidPath,backup);
         }
-      },expected,canonical);
+      },expected,value=>isAbsolute(value)?canonical(value):null);
     },
     async portFree(e){return new Promise(resolve=>{const s=createServer();s.once('error',()=>resolve(false));s.listen({host:e.host,port:e.port,exclusive:true},()=>s.close(err=>resolve(!err)));});},
     async start(e){
