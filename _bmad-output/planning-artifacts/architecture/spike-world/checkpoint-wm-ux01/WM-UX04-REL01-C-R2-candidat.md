@@ -1,0 +1,17 @@
+# WM-UX04 — REL01-C-R2 : massif non enneigé et chaîne mixte
+
+Sally — UX Designer BMAD | 12 décembre 2026 | Spike
+
+Le porteur demande REL01-C sans neige et une nouvelle passe d'amélioration. Les vues cartographiques précédentes générées par IA sont des concepts, non des assemblages V2. La présente revue les remplace par des compositions effectives Pillow. Source isolée RGBA 1254×1254, SHA-256 dba163c096109c6ed79cb368d6a19ec63abe5ea112e5fd1b5a78b34eb5923e2b. Normalisation R1 : suppression des pixels alpha parasites <=8, recalage alpha, recadrage et redimensionnement proportionnel Lanczos, centrage sur 1024×1024. R2 : affinage de la périphérie alpha et adoucissement progressif des basses pentes herbeuses, sans repeindre les roches. PNG RGBA 1024×1024, extrema alpha (0,255), SHA-256 39fb7843d253a41e5e76e7b995f8be843ac80f2ec58b113044208f6acae97a3a.
+
+BB-GFX V2 cartographique exploratoire : recette individuelle dérivée de REL01-B qualifié, avec résolution V2 prévue après publication. Sources A-R2 et B vérifiées par empreintes ; fond inland-r2.png et masque exacts de l'archive de revue WM-UX03, SHA-256 41f2cd38d9e4e1b738f9660338e6b12623639c7e2b98c77ab80e175d2b0bdeec et 9988e9c680e5fbaef16a1032a1b2fafa15d451f7e1a903b64a5f362189143755. Pillow 12.3.0, NumPy 2.3.5. Centre (970,580), largeur 360 px, 59530 pixels terrestres modifiés, zéro pixel d'eau et hors support alpha modifié, 35 zones d'ancrage protégées par marge de 12 px. Calque SHA-256 35a2617868b93040d524ca90a088952846134c4ab633cb37077b5570a8c71cda ; assemblage 0fc429fe56a04cd8d1ecf94f5defbaea20112d6d7ce5f5f851426c3ff40557dd. Comparatif R1/R2 même cadrage : contours légèrement plus doux, amélioration subtile.
+
+Chaîne de huit placements : comparaison A/B (258939 pixels modifiés) et A/B/C (254491 pixels modifiés ; 1 A-R2, 4 B, 3 C-R2). Mêmes centres cibles, tailles et règles d'intégration, placement ajustable sous contraintes. Zéro pixel aquatique, protégé ou hors support alpha modifié. PNG A-B-C-mixte-carte.png SHA-256 8adb177a05004d36dacd8cc0bd22f915c3ce351d384fd999d117e4923f19e335. C apporte une variation chromatique et topographique, la continuité entre groupes reste perfectible. Placements expérimentaux, aucune donnée altimétrique ; pas de test du réseau routier ni du runtime.
+
+Paquet local BB-REL01-C-R2-arborescence.zip SHA-256 598b4db9eff02e4ce19cff5798fcbe1db2d40259be9aba9198447ce0b3eb6522 (ZIP intègre) :
+- assets/world/mountains/REL01-C-R2.png
+- scripts/world/v2/compose_rel01_c_r2.py : 67ca93860f71b55b801cdb70016af60516d000d37743ccd63f7619dbe75d40ea
+- scripts/world/v2/manifests/rel01-c-r2.json : 0af71a2ece5cea4426057f5d4d21dc5832c5098a4def63b9516629332e814f5c
+- scripts/world/v2/catalogues/rel01-c-r2.json : 95a07b032fbda4c0180e3618b73699b13acaba9cff085c4631913eb5c0b4dc78
+
+Archive locale BB-REL01-C-R2-revue.zip SHA-256 e2e695f3f4f373c680154866f17c806f6179ff12bd060472a3220b96084960ca : source, normalisation, scripts, calques, rendus et preuves. Recette distante prévue après publication : python -m scripts.world.v2.compose_rel01_c_r2 --commit SHA --output rel01-c-r2-review. Aucun PNG C publié par le connecteur, aucune CI C exécutée. Le fond WM-UX03 reste qualifié localement. Statuts artistique PENDING_HUMAN, technique LOCAL_CANDIDATE, compatibilité PENDING. Aucun changement de main, Jira, géométrie, routes ou portraits. Seul ce rapport est publié. Pas de passage à un autre composant sans accord.
