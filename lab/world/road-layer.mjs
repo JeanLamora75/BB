@@ -1,0 +1,126 @@
+import { roadsR01 } from './assets/roads/R01.mjs';
+import { roadsR02 } from './assets/roads/R02.mjs';
+import { roadsR01R02 } from './assets/roads/R01-R02.mjs';
+import { roadsR03 } from './assets/roads/R03.mjs';
+import { roadsR01R03 } from './assets/roads/R01-R03.mjs';
+import { roadsR02R03 } from './assets/roads/R02-R03.mjs';
+
+import { roadsR04 } from './assets/roads/R04.mjs';
+import { roadsR01R04 } from './assets/roads/R01-R04.mjs';
+import { roadsR02R04 } from './assets/roads/R02-R04.mjs';
+import { roadsR03R04 } from './assets/roads/R03-R04.mjs';
+import { roadsR04Maritime } from './assets/roads/R04-maritime.mjs';
+
+import { roadsR05 } from './assets/roads/R05.mjs';
+import { roadsR01R05 } from './assets/roads/R01-R05.mjs';
+import { roadsR02R05 } from './assets/roads/R02-R05.mjs';
+import { roadsR03R05 } from './assets/roads/R03-R05.mjs';
+import { roadsR04R05 } from './assets/roads/R04-R05.mjs';
+
+import { roadsR06 } from './assets/roads/R06.mjs';
+import { roadsR01R06 } from './assets/roads/R01-R06.mjs';
+import { roadsR02R06 } from './assets/roads/R02-R06.mjs';
+import { roadsR03R06 } from './assets/roads/R03-R06.mjs';
+import { roadsR04R06 } from './assets/roads/R04-R06.mjs';
+import { roadsR05R06 } from './assets/roads/R05-R06.mjs';
+
+import { roadsR07 } from './assets/roads/R07.mjs';
+import { roadsR01R07 } from './assets/roads/R01-R07.mjs';
+import { roadsR02R07 } from './assets/roads/R02-R07.mjs';
+import { roadsR03R07 } from './assets/roads/R03-R07.mjs';
+import { roadsR04R07 } from './assets/roads/R04-R07.mjs';
+import { roadsR05R07 } from './assets/roads/R05-R07.mjs';
+import { roadsR06R07 } from './assets/roads/R06-R07.mjs';
+
+import { roadsR08 } from './assets/roads/R08.mjs';
+import { roadsR01R08 } from './assets/roads/R01-R08.mjs';
+import { roadsR02R08 } from './assets/roads/R02-R08.mjs';
+import { roadsR03R08 } from './assets/roads/R03-R08.mjs';
+import { roadsR04R08 } from './assets/roads/R04-R08.mjs';
+import { roadsR05R08 } from './assets/roads/R05-R08.mjs';
+import { roadsR06R08 } from './assets/roads/R06-R08.mjs';
+import { roadsR07R08 } from './assets/roads/R07-R08.mjs';
+
+import { roadsR09 } from './assets/roads/R09.mjs';
+import { roadsR01R09 } from './assets/roads/R01-R09.mjs';
+import { roadsR02R09 } from './assets/roads/R02-R09.mjs';
+import { roadsR03R09 } from './assets/roads/R03-R09.mjs';
+import { roadsR04R09 } from './assets/roads/R04-R09.mjs';
+import { roadsR05R09 } from './assets/roads/R05-R09.mjs';
+import { roadsR06R09 } from './assets/roads/R06-R09.mjs';
+import { roadsR07R09 } from './assets/roads/R07-R09.mjs';
+import { roadsR08R09 } from './assets/roads/R08-R09.mjs';
+
+import { roadsR10 } from './assets/roads/R10.mjs';
+import { roadsR01R10 } from './assets/roads/R01-R10.mjs';
+import { roadsR02R10 } from './assets/roads/R02-R10.mjs';
+import { roadsR03R10 } from './assets/roads/R03-R10.mjs';
+import { roadsR04R10 } from './assets/roads/R04-R10.mjs';
+import { roadsR05R10 } from './assets/roads/R05-R10.mjs';
+import { roadsR06R10 } from './assets/roads/R06-R10.mjs';
+import { roadsR07R10 } from './assets/roads/R07-R10.mjs';
+import { roadsR08R10 } from './assets/roads/R08-R10.mjs';
+import { roadsR09R10 } from './assets/roads/R09-R10.mjs';
+
+import { roadsR11 } from './assets/roads/R11.mjs';
+import { roadsR11Maritime } from './assets/roads/R11-maritime.mjs';
+
+import { roadsR12 } from './assets/roads/R12.mjs';
+import { roadsR12Maritime } from './assets/roads/R12-maritime.mjs';
+
+const ns = 'http://www.w3.org/2000/svg';
+const networks = [roadsR01, roadsR02, roadsR01R02, roadsR03, roadsR01R03, roadsR02R03, roadsR04, roadsR01R04, roadsR02R04, roadsR03R04, roadsR04Maritime, roadsR05, roadsR01R05, roadsR02R05, roadsR03R05, roadsR04R05, roadsR06, roadsR01R06, roadsR02R06, roadsR03R06, roadsR04R06, roadsR05R06, roadsR07, roadsR01R07, roadsR02R07, roadsR03R07, roadsR04R07, roadsR05R07, roadsR06R07, roadsR08, roadsR01R08, roadsR02R08, roadsR03R08, roadsR04R08, roadsR05R08, roadsR06R08, roadsR07R08, roadsR09, roadsR01R09, roadsR02R09, roadsR03R09, roadsR04R09, roadsR05R09, roadsR06R09, roadsR07R09, roadsR08R09, roadsR10, roadsR01R10, roadsR02R10, roadsR03R10, roadsR04R10, roadsR05R10, roadsR06R10, roadsR07R10, roadsR08R10, roadsR09R10, roadsR11, roadsR11Maritime, roadsR12, roadsR12Maritime];
+const nodes = new Map(networks.flatMap(n => n.nodes).map(n => [n.id,n]));
+const allSegments = networks.flatMap(n => n.segments);
+const regions = new Set([roadsR01.regionId,roadsR02.regionId,roadsR03.regionId,roadsR04.regionId,roadsR05.regionId,roadsR06.regionId,roadsR07.regionId,roadsR08.regionId,roadsR09.regionId,roadsR10.regionId,roadsR11.regionId,roadsR12.regionId]);
+const appearance = {
+  RP: { color: '#674228', ratio: 1 },
+  RS: { color: '#805937', ratio: 0.6 },
+  CH: { color: '#88613e', ratio: 0.35, dash: '2 3' },
+  'LM-M': { color: '#284e6a', ratio: 0.85, dash: '6 4' },
+  'LM-L': { color: '#416e84', ratio: 0.6, dash: '3 3' }
+};
+const tiers = {
+  world: new Set(['RP', 'LM-M']),
+  region: new Set(['RP', 'RS', 'LM-M', 'LM-L']),
+  local: new Set(Object.keys(appearance))
+};
+export function roadTier(view, zoom = 1, previousTier = null) {
+  if (view.kind === 'world') return 'world';
+  if (!regions.has(view.regionId)) return null;
+  if (view.kind === 'region') return zoom >= 2.2 || (previousTier === 'local' && zoom >= 1.8) ? 'local' : 'region';
+  if (view.kind === 'destination' || view.kind === 'challenge') return 'local';
+  return null;
+}
+export function roadSegmentsForView(view, enabled = true, zoom = 1, previousTier = null) {
+  const tier = roadTier(view, zoom, previousTier);
+  return enabled && tier ? allSegments.filter(s => tiers[tier].has(s.category) && (view.kind === 'world' || s.regionIds.includes(view.regionId))) : [];
+}
+export function renderRoadLayer(group, view, matrix, enabled = true, zoom = 1) {
+  group.setAttribute('transform', `matrix(${matrix.a} ${matrix.b} ${matrix.c} ${matrix.d} ${matrix.e} ${matrix.f})`);
+  group.setAttribute('aria-hidden', 'true');
+  group.setAttribute('pointer-events', 'none');
+  group.style.pointerEvents = 'none';
+  const previousTier = group.dataset.roadDetail;
+  const tier = roadTier(view, zoom, previousTier);
+  group.dataset.roadDetail = tier ?? '';
+  const key = enabled && tier ? (view.regionId ?? 'world') + ':' + tier : 'hidden';
+  if (group.dataset.roadTier === key) return;
+  group.dataset.roadTier = key;
+  const width = tier === 'world' ? 1.6 : tier === 'region' ? 2.8 : 3.2;
+  const segments = roadSegmentsForView(view, enabled, zoom, previousTier).sort((a,b) => Number(!a.category.startsWith('LM-')) - Number(!b.category.startsWith('LM-')) || appearance[a.category].ratio - appearance[b.category].ratio);
+  group.replaceChildren(...segments.map(segment => {
+    const a = nodes.get(segment.from), b = nodes.get(segment.to);
+    const style = appearance[segment.category];
+    const line = document.createElementNS(ns, 'line');
+    const attrs = { x1:a.x, y1:a.y, x2:b.x, y2:b.y,
+      stroke:style.color, 'stroke-width':width * style.ratio,
+      'stroke-linecap':'round', 'vector-effect':'non-scaling-stroke',
+      'pointer-events':'none', 'data-road-category':segment.category,
+      'data-road-id':segment.id };
+    if (style.dash) attrs['stroke-dasharray'] = style.dash;
+    for (const [k,v] of Object.entries(attrs)) line.setAttribute(k, String(v));
+    line.style.pointerEvents = 'none';
+    return line;
+  }));
+}
