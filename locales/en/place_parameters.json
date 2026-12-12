@@ -1,0 +1,76 @@
+{
+  "fields": {
+    "pitch_type": "Pitch type",
+    "capacity": "Capacity",
+    "environment": "Environment",
+    "revenue_modifier": "Revenue modifier (%)",
+    "meal_price": "Meal price",
+    "drink_price": "Drink price",
+    "shop_category": "Specialty code",
+    "stock_size": "Maximum stock size",
+    "refresh_days": "Refresh interval (days)",
+    "price_modifier": "Price modifier (%)",
+    "treatment_price": "Treatment price",
+    "cure_price": "Cure price",
+    "restoration_price": "Restoration price",
+    "services": "Services",
+    "refresh_minutes": "Stock refresh interval"
+  },
+  "pitch": {
+    "grass": "Grass",
+    "astrogranite": "Astrogranite",
+    "dirt": "Packed earth",
+    "mud": "Mud",
+    "sand": "Sand",
+    "ice": "Ice",
+    "snow": "Snow",
+    "rock": "Rock",
+    "swamp": "Swamp",
+    "thick_moss": "Thick moss",
+    "enchanted_grass": "Enchanted grass"
+  },
+  "environment": {
+    "outdoor": "Outdoor",
+    "covered": "Covered",
+    "underground": "Underground"
+  },
+  "services": {
+    "hairstyle": "Hairstyle",
+    "hair_color": "Hair color",
+    "beard": "Beard",
+    "beard_color": "Beard color",
+    "face_shape": "Face shape",
+    "nose": "Nose",
+    "mouth": "Mouth",
+    "ears": "Ears",
+    "eyes": "Eyes",
+    "eye_color": "Eye color",
+    "tattoo_add": "Add tattoo",
+    "tattoo_remove": "Remove tattoo"
+  },
+  "context": {
+    "pitch": "Pitch",
+    "match_start": "Match start",
+    "kickoff": "Kick-off",
+    "eat": "Eat",
+    "drink": "Drink",
+    "stock_refresh": "Stock refresh",
+    "purchase": "Purchase",
+    "treatment": "Treatment",
+    "cure": "Cure",
+    "restoration": "Restoration",
+    "customize": "Customize"
+  },
+  "roll": {
+    "armour": "Armour",
+    "pickup": "Pick-up",
+    "gfi": "Going for it",
+    "dodge": "Dodge",
+    "injury": "Injury"
+  },
+  "shop_categories": {
+    "apothecary": "Apothecary",
+    "blacksmith": "Blacksmith",
+    "black_market": "Black market"
+  }
+}

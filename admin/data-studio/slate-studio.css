@@ -194,3 +194,64 @@ aside nav .ds-nav-links{padding-left:12px}
 .ds-nav-collapsed aside nav .ds-nav-section[open]>summary{box-shadow:inset 2px 0 0 #9bc0ee;background:#ffffff12}
 .ds-nav-collapsed aside nav .ds-nav-links{padding-left:0}
 @media(max-width:700px){aside nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));align-items:start}aside nav .ds-nav-links button{width:100%;min-width:0}.ds-nav-collapsed aside nav{grid-template-columns:repeat(auto-fit,minmax(40px,1fr))}}
+
+.geo-editor-section:has([data-field="description_key"]) [data-field="description_key"],.geo-name-translations{grid-column:1/-1}
+.geo-editor-section details summary{cursor:pointer;padding:7px 0}
+.geo-editor-section details label{margin-block:8px}
+.geo-editor-section details textarea{min-height:110px}
+.ds-place-form{display:grid;gap:14px;max-width:1280px}
+.ds-place-section{min-width:0;padding:16px;border:1px solid var(--ds-border,#dce1e7);border-radius:8px;background:var(--ds-surface,#fff)}
+.ds-place-section h3{margin:0 0 12px;font-size:16px}
+.ds-place-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;align-items:start}
+.ds-place-grid h3,.ds-place-wide,.ds-place-template{grid-column:1/-1}
+.ds-place-section input:not([type=checkbox]),.ds-place-section select,.ds-place-section textarea{width:100%;min-width:0}
+.ds-place-section textarea{resize:vertical;min-height:90px;padding:8px}
+.ds-place-template{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;padding:12px;border:1px solid var(--ds-border,#dce1e7);border-radius:6px}
+.ds-place-field{display:grid;gap:6px;min-width:0}
+.ds-place-field>span{font-weight:500}
+.ds-place-association{display:grid;grid-template-columns:minmax(200px,2fr) minmax(100px,1fr) minmax(100px,1fr) auto;gap:10px;align-items:end;min-width:0;margin:0 0 10px;padding:12px;border:1px solid var(--ds-border,#dce1e7);border-radius:6px}
+.ds-place-event{grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr))}
+.ds-place-service{display:grid;grid-template-columns:minmax(0,1fr) minmax(75px,100px);gap:8px;align-items:center;padding:6px;border-bottom:1px solid var(--ds-border,#dce1e7)}
+.ds-place-actions{position:sticky;bottom:0;z-index:2;margin:0;padding:12px;border:1px solid var(--ds-border,#dce1e7);border-radius:8px;background:var(--ds-surface,#fff);justify-content:flex-end}
+@media(max-width:850px){.ds-place-association,.ds-place-template{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}}
+
+/* Establishments use the same local scrolling and modal editor contract as other references. */
+main>#placeArea{padding:20px 24px;overflow:auto;min-height:0;min-width:0;flex:1}
+.ds-place-list-toolbar{background:var(--ds-surface);border:1px solid var(--ds-border);border-radius:8px;padding:12px;margin:0 0 16px}
+.ds-place-type-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+.ds-place-type-card{display:flex;flex-direction:column;gap:12px;min-width:0;padding:16px;background:var(--ds-surface);border:1px solid var(--ds-border);border-radius:10px}
+.ds-place-type-header,.ds-place-type-footer{display:flex;align-items:center;gap:12px}
+.ds-place-type-header h3{margin:0 0 3px;font-size:16px}
+.ds-place-type-header small,.ds-place-type-footer small{color:var(--ds-muted)}
+.ds-place-type-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:8px;background:var(--ds-soft);color:var(--ds-accent);font-size:21px;flex-shrink:0}
+.ds-place-type-card p{margin:0;flex:1;line-height:1.55}
+.ds-place-type-footer{justify-content:space-between;border-top:1px solid var(--ds-border);padding-top:12px}
+.ds-place-dialog{position:fixed;inset:0;margin:auto;padding:0;border:1px solid var(--ds-border);border-radius:12px;background:var(--ds-surface);color:var(--ds-text);width:min(1040px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:min(90dvh,900px);overflow:hidden;box-shadow:0 20px 70px #15223840}
+.ds-place-dialog[open]{display:flex;flex-direction:column}
+.ds-place-dialog:not([open]){display:none}
+.ds-place-dialog::backdrop{background:rgba(21,34,49,.55)}
+.ds-place-dialog .dialog-heading,.ds-place-dialog .dialog-footer{background:var(--ds-surface);border-color:var(--ds-border)}
+.ds-place-dialog .ds-place-form{display:flex;flex-direction:column;gap:0;min-height:0;max-width:none;overflow:hidden;margin:0}
+.ds-place-dialog .dialog-body{overflow:auto;min-height:0;flex:1 1 auto;padding:18px 22px}
+.ds-place-dialog .ds-place-body{min-height:min(38vh,330px)}
+.ds-place-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:10px 22px;border-bottom:1px solid var(--ds-border);flex-shrink:0}
+.ds-place-tabs button{font-size:13px;border-color:transparent}
+.ds-place-tabs button[aria-pressed=true]{background:var(--ds-selected);color:var(--ds-text);border-color:var(--ds-border);font-weight:650}
+.ds-place-dialog .ds-place-actions{position:static;border:0;border-top:1px solid var(--ds-border);border-radius:0;flex-shrink:0}
+.ds-place-dialog .ds-place-section{margin:0;padding:14px;min-width:0}
+.ds-place-dialog .ds-place-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
+.ds-place-dialog .table-wrap td,.ds-place-dialog .table-wrap th{white-space:normal;vertical-align:top}
+.ds-place-type-summary{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.ds-place-type-summary p{margin:0;color:var(--ds-muted)}
+.ds-place-type-summary p:last-child{flex-basis:100%}
+.ds-place-error{color:var(--ds-danger);border:1px solid var(--ds-border);padding:10px;border-radius:6px;margin:0 0 12px}
+@media(max-width:700px){main>#placeArea{padding:12px}.ds-place-dialog .ds-place-grid{grid-template-columns:1fr}.ds-place-dialog .dialog-body{padding:12px}.ds-place-tabs{padding:8px 12px}}
+
+#fields .ds-geo-sections{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:0;z-index:2;padding:8px;background:var(--ds-surface);border:1px solid var(--ds-border);border-radius:8px}
+#fields .ds-geo-sections button{width:auto;margin:0;font-size:12px;padding:6px 10px}
+#fields .geo-editor-section{scroll-margin-top:90px}
+.ds-place-dialog .ds-place-body{min-height:0;flex:1 1 auto;min-block-size:min(30vh,220px)}
+.ds-place-dialog .ds-place-actions button[type=submit]{order:2}
+.ds-place-dialog .ds-place-actions button:not([type=submit]){order:1}
+
+.ds-place-duration{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
