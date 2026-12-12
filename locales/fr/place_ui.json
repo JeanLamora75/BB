@@ -65,5 +65,7 @@
   "language": "Langue",
   "translation_hint": "Les traductions sont enregistrées avec la fiche. Une zone vide ne supprime pas une traduction existante.",
   "price": "Tarif",
-  "partial_save": "Fiche enregistrée ; certaines traductions n’ont pas été sauvegardées"
+  "partial_save": "Fiche enregistrée ; certaines traductions n’ont pas été sauvegardées",
+  "detach_description": "Dissocier la description",
+  "confirm_detach": "Dissocier la description de la fiche sans supprimer ses traductions ?"
 }

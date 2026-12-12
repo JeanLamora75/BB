@@ -65,5 +65,7 @@
   "language": "Language",
   "translation_hint": "Translations are saved with the record. Empty fields do not delete existing translations.",
   "price": "Price",
-  "partial_save": "Record saved; some translations could not be saved"
+  "partial_save": "Record saved; some translations could not be saved",
+  "detach_description": "Detach description",
+  "confirm_detach": "Detach the description from the record without deleting its translations?"
 }

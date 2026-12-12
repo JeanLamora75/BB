@@ -3,6 +3,16 @@ export function copyTemplate(draft,template){
  if(draft.place_type_code!==template.place_type_code)throw Error('place_ui.errors.template');
  return {...draft,template_code:template.code,parameters:copy(template.parameters),items:copy(template.items),events:copy(template.events)};
 }
+export function translationChanges(saved,values,baseline){
+ const changes=[];
+ for(const [language,fields] of Object.entries(values)){
+  for(const [field,value] of Object.entries(fields)){
+   const key=saved[field+'_key'],text=value.trim();
+   if(key&&text&&text!==(baseline[language]?.[field]??'').trim())changes.push({key,language,value:text});
+  }
+ }
+ return changes;
+}
 export function attachPlaces({panel,api,contentLanguage,status,openTranslations,allowedRow=()=>true}){
  let catalog,kind,draft,existing,serial=0,busy=false,search='',typeFilter='',selectedTemplate=null,baseline='',translationCatalog=null,translations={},translationBaseline='',translationLanguage=null;
  const node=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined){n.textContent=text;n.dir='auto';}return n;};
@@ -105,6 +115,7 @@ export function attachPlaces({panel,api,contentLanguage,status,openTranslations,
   const description=node('textarea');description.value=text.description;description.maxLength=2000;description.rows=4;description.dir='auto';
   description.oninput=()=>{text.description=description.value;if(description.value.trim())draft.description_key='enabled';};
   field(naming,ui('description'),description).parentElement.classList.add('ds-place-wide');
+  naming.append(button(ui('detach_description'),()=>{if(!confirm(ui('confirm_detach')))return;for(const value of Object.values(translations))value.description='';draft.description_key=null;renderForm();}));
   if(lang!==cfg.defaultLanguage&&translations[cfg.defaultLanguage]?.name){const hint=node('p',cfg.languages.find(l=>l.code===cfg.defaultLanguage).label+' : '+translations[cfg.defaultLanguage].name);hint.className='hint ds-place-wide';naming.append(hint);}
   const note=node('p',ui('translation_hint'));note.className='hint ds-place-wide';naming.append(note);
   const parameters=node('section');parameters.className='ds-place-section ds-place-grid';parameters.append(node('h3',ui('parameters')));form.append(parameters);
@@ -149,15 +160,23 @@ export function attachPlaces({panel,api,contentLanguage,status,openTranslations,
  }
  async function save(){
   if(busy||!draft)return;
-  busy=true;const n=++serial;const buttons=[...panel.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);
+  busy=true;const n=++serial;const controls=[...panel.querySelectorAll('button,input,textarea,select')].map(b=>[b,b.disabled]);controls.forEach(([b])=>b.disabled=true);
   try{
    const saved=await api(route(kind,existing),existing?'PUT':'POST',draft);
    if(n!==serial||panel.hidden)return;
    existing=idOf(saved);draft=saved;selectedTemplate=saved.template_code??null;baseline=JSON.stringify(draft);
-   try{for(const [language,values] of Object.entries(translations)){for(const [field,value] of Object.entries(values)){const key=saved[field+'_key'];if(!key||!value.trim())continue;const p=await api('/api/localization/catalog');if(p.rows.find(r=>r.key===key)?.values[language]!==value.trim())await api('/api/localization','POST',{key,language,value:value.trim(),revision:p.revision,operation:'set'});}}translationBaseline=JSON.stringify(translations);await contentLanguage.refresh();}catch(e){if(await reload())renderForm();status(ui('partial_save')+' : '+e.message,true);return;}
+   try{
+    const previous=JSON.parse(translationBaseline||'{}');
+    for(const change of translationChanges(saved,translations,previous)){
+     const p=await api('/api/localization/catalog');
+     if(p.rows.find(r=>r.key===change.key)?.values[change.language]!==change.value)await api('/api/localization','POST',{...change,revision:p.revision,operation:'set'});
+    }
+    translationBaseline=JSON.stringify(translations);await contentLanguage.refresh();
+   }catch(e){if(await reload())renderForm();status(ui('partial_save')+' : '+e.message,true);return;}
+
    if(await reload()){renderForm();status(ui('saved'));}
   }catch(e){report(e);}
-  finally{busy=false;buttons.forEach(b=>b.disabled=false);}
+  finally{busy=false;controls.forEach(([b,disabled])=>b.disabled=disabled);}
  }
  function languageChanged(){if(!panel.hidden&&catalog){if(draft)renderForm();else renderList();}}
  return {open,leave,languageChanged};
