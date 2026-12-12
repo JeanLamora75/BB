@@ -95,6 +95,7 @@ function showDependencies(groups){
 async function edit(r={},duplicate=false){
  if(busy)return;
  el('form').querySelector(':scope > .record-tabs')?.remove();
+ const priorPreview=el('effectPreview').closest('.effect-simulation-tab');if(priorPreview){priorPreview.before(el('effectPreview'));priorPreview.remove();}
  closeCsv();
  el('itemPreview').hidden=true;objectivePayload=null;el('objectiveEditor').hidden=true;el('eventEditor').hidden=true;el('effectPreview').hidden=true;el('resolutionEditor').hidden=true;resolutionPayload=null;
  const t=current,n=++epoch;geoTabs=null;el('form').noValidate=compactEditor(t);el('editor').classList.toggle('record-effect',t==='effects');el('editor').classList.toggle('record-geo',geography.includes(t));el('editor').classList.toggle('record-small',t==='regions');editing=duplicate?null:r.code||null;shared=false;closeEditor();el('dependencies').hidden=true;el('editorTitle').textContent=t==='effects'?(editing?ux('edit')+' — '+labelFor(t,r):ux('effect_new')):editing?'Modifier '+(geography.includes(t)?labelFor(t,r).replace(/ \[traduction manquante[^\]]*\]/g,''):labelFor(t,r)):'Nouvel enregistrement';el('fields').replaceChildren();
@@ -240,9 +241,9 @@ async function edit(r={},duplicate=false){
   for(const k of ['type','target','metric','reference_code','value','modality','duration','duration_condition_code'])identity.append(get(k));
   techTitle.textContent=ux('technical');techDetails.open=false;identity.append(techDetails);
   const preview=document.createElement('section');preview.className='effect-simulation-tab';
-  // Keep the existing preview outside #fields so its named test input is never persisted.
-  fields.replaceChildren(identity,translations,preview);
-  const panel=el('effectPreview'),body=el('editor').querySelector('.dialog-body');
+  // The actual simulation belongs to its tab panel, but remains outside the saved fields.
+  fields.replaceChildren(identity,translations);
+  const panel=el('effectPreview'),body=el('editor').querySelector('.dialog-body');panel.before(preview);preview.append(panel);
   geoTabs=recordTabs(fields,[['effect',ux('effect_configuration'),identity],['effect_names',ux('names_descriptions'),translations],['effect_test',ux('effect_simulation'),preview]],{label:ux('sections'),onChange:key=>{panel.hidden=key!=='effect_test';body.scrollTop=0;}});
   el('form').prepend(geoTabs.nav);
   geoBaseline=recordSignature(fields);geoTranslationBaseline=new Map([...fields.querySelectorAll('[data-sponsor-text]')].map(x=>[x.dataset.sponsorText+':'+x.dataset.language,duplicate?'':x.value.trim()]));
