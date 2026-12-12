@@ -1,0 +1,38 @@
+name: TER04-A V2 review
+on:
+  push:
+    branches: [spike/world-map-ux]
+    paths:
+      - 'assets/world/textures/TER04-A.png'
+      - 'assets/world/textures/TER04-A-1024.png'
+permissions:
+  contents: read
+jobs:
+  qualification:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt numpy==2.2.6
+      - name: Verify the two source files
+        run: |
+          sha256sum -c <<'HASHES'
+          511ec6ae09b1ca969039907dfd171c25f219ae64b8e0fb3d95b7168c650adbca  assets/world/textures/TER04-A.png
+          5dff52c66992411c9e112aeacebfc178f046dffa5a5f466099e57d49642fa05a  assets/world/textures/TER04-A-1024.png
+          HASHES
+      - name: V2 production from exact source commit
+        run: |
+          echo "BB-GFX V2 cartography exploratory | source commit $GITHUB_SHA | scripts/world/v2/manifests/ter04-a.json | scripts/world/v2/catalogues/ter04-a.json"
+          python -m scripts.world.v2.ter01 produce --revision TER04-A --commit "$GITHUB_SHA" --output ter04-a-review
+          cat ter04-a-review/composition-evidence.json
+      - name: Preserve TER01, TER02, TER03 and portraits
+        run: git diff --exit-code 0ff7308bbc170f8cb3bd1f1c57087a1737493512 HEAD -- assets/world/textures/TER01-A.png assets/world/textures/TER01-A-R2.png assets/world/textures/TER01-A-R2-1024.png scripts/world/v2/manifests/ter01.json scripts/world/v2/catalogues/ter01.json scripts/world/v2/manifests/ter01-a-r2.json scripts/world/v2/catalogues/ter01-a-r2.json assets/world/textures/TER02-A.png assets/world/textures/TER02-A-1024.png scripts/world/v2/manifests/ter02-a.json scripts/world/v2/catalogues/ter02-a.json assets/world/textures/TER03-A.png assets/world/textures/TER03-A-1024.png scripts/world/v2/manifests/ter03-a.json scripts/world/v2/catalogues/ter03-a.json scripts/portraits assets/portraits
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ter04-a-review
+          path: ter04-a-review/
+          if-no-files-found: error

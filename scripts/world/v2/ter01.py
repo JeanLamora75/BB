@@ -34,6 +34,10 @@ TER03_MANIFEST = "scripts/world/v2/manifests/ter03-a.json"
 TER03_CATALOGUE = "scripts/world/v2/catalogues/ter03-a.json"
 TER03_SOURCE = "assets/world/textures/TER03-A-1024.png"
 TER03_EXPECTED = dict(EXPECTED, componentId="TER03")
+TER04_MANIFEST = "scripts/world/v2/manifests/ter04-a.json"
+TER04_CATALOGUE = "scripts/world/v2/catalogues/ter04-a.json"
+TER04_SOURCE = "assets/world/textures/TER04-A-1024.png"
+TER04_EXPECTED = dict(EXPECTED, componentId="TER04")
 
 
 def specification(revision):
@@ -45,6 +49,8 @@ def specification(revision):
         return TER02_MANIFEST, TER02_CATALOGUE, TER02_SOURCE, TER02_EXPECTED
     if revision == "TER03-A":
         return TER03_MANIFEST, TER03_CATALOGUE, TER03_SOURCE, TER03_EXPECTED
+    if revision == "TER04-A":
+        return TER04_MANIFEST, TER04_CATALOGUE, TER04_SOURCE, TER04_EXPECTED
     raise ValueError("Unsupported terrain revision")
 
 
@@ -164,7 +170,7 @@ def main():
     parser.add_argument("--root", default=".")
     parser.add_argument("--commit", required=True)
     parser.add_argument("--output")
-    parser.add_argument("--revision", choices=("R1", "R2", "TER02-A", "TER03-A"), default="R1")
+    parser.add_argument("--revision", choices=("R1", "R2", "TER02-A", "TER03-A", "TER04-A"), default="R1")
     args = parser.parse_args()
     if args.command == "prepare":
         if args.output:
