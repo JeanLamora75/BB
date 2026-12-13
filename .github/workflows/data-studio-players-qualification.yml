@@ -1,0 +1,23 @@
+name: Data Studio players qualification
+on:
+  push:
+    branches: [feature/data-studio-players-pl05]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/data-studio/services/players.mjs'
+      - 'admin/data-studio/**'
+      - 'scripts/data-studio/server.mjs'
+      - 'tests/data-studio/players.test.mjs'
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/data-studio/players.test.mjs
+      - run: node --check admin/data-studio/editors/players.mjs && node --check admin/data-studio/app.mjs && node --check scripts/data-studio/server.mjs
