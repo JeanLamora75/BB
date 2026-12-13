@@ -53,10 +53,10 @@ jobs:
               api=client.view_api(return_format='dict')
               (out/'api.json').write_text(json.dumps(api,default=str,indent=2))
               endpoints=api['named_endpoints']
-              endpoint='/gradio_process_image'
+              endpoint='/wrapper'
               if endpoint not in endpoints: raise RuntimeError('Expected endpoint absent: '+str(list(endpoints)))
               t=time.monotonic()
-              job=client.submit(handle_file(str(out/'input.png')),256,10,0.2,0,3,api_name=endpoint)
+              job=client.submit(handle_file(str(out/'input.png')),512,10,0.2,0,3,api_name=endpoint)
               result=job.result(timeout=150)
               report['seconds']=time.monotonic()-t
               (out/'response.json').write_text(json.dumps(result,default=str))
@@ -72,7 +72,7 @@ jobs:
                       with Image.open(q) as z: imgs.append(z.convert('RGB'))
                   except Exception: pass
               if not imgs: raise RuntimeError('No image in API response')
-              raw=max(imgs,key=lambda z:z.width*z.height)
+              raw=imgs[-1]
               assert raw.size==(512,512),raw.size
               raw.save(out/'raw.png')
               base=src.resize(raw.size,Image.Resampling.LANCZOS)
