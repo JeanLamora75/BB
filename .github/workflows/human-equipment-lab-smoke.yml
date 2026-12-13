@@ -78,7 +78,12 @@ jobs:
               page.on("pageerror", lambda error: errors.append(str(error)))
               page.goto(url)
               expect(page.locator("#position")).to_be_visible(timeout=30000)
-              expect(page.locator("#position option")).to_have_count(6)
+              def check_positions():
+                  expect(page.locator("#position option")).to_have_count(6, timeout=30000)
+                  assert set(page.locator("#position option").evaluate_all("(options) => options.map(o => o.value)")) == {"", "lineman", "thrower", "catcher", "blitzer", "blocker"}
+                  expect(page.locator("#unavailablePositions")).to_contain_text("Orc noir")
+                  expect(page.locator("#unavailablePositions")).to_contain_text("Danseur de guerre")
+              check_positions()
               def change_and_render(selector, value):
                   with page.expect_response(lambda r: "/api/render?" in r.url, timeout=30000) as response:
                       page.locator(selector).select_option(value)
@@ -145,10 +150,15 @@ jobs:
               expect(page.locator("#position")).to_be_visible()
               expect(page.locator("#save")).to_be_enabled(timeout=30000)
               page.locator("#species").select_option("orc")
-              expect(page.locator("#position option")).to_have_count(6, timeout=30000)
+              check_positions()
               expect(page.locator("#save")).to_be_enabled(timeout=30000)
+              for position in ("lineman", "blocker", "blitzer", "thrower", "catcher"):
+                  with page.expect_response(lambda r: "/api/orc/render?" in r.url, timeout=30000) as response:
+                      page.locator("#position").select_option(position)
+                  assert response.value.ok
+                  expect(page.locator("#save")).to_be_enabled(timeout=30000)
               page.locator("#species").select_option("elf")
-              expect(page.locator("#position option")).to_have_count(6, timeout=30000)
+              check_positions()
               expect(page.locator("#save")).to_be_enabled(timeout=30000)
               for position in ("lineman", "blocker", "blitzer", "thrower", "catcher"):
                   with page.expect_response(lambda r: "/api/elf/render?" in r.url, timeout=30000) as response:
@@ -161,7 +171,7 @@ jobs:
                   assert response.value.ok
                   expect(page.locator("#save")).to_be_enabled(timeout=30000)
               page.locator("#species").select_option("dwarf")
-              expect(page.locator("#position option")).to_have_count(6, timeout=30000)
+              check_positions()
               expect(page.locator("#save")).to_be_enabled(timeout=30000)
               for position in ("lineman", "blocker", "blitzer", "thrower", "catcher"):
                   with page.expect_response(lambda r: "/api/dwarf/render?" in r.url, timeout=30000) as response:

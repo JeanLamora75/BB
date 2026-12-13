@@ -24,6 +24,8 @@ test('CSV preserves legacy rows on export and refuses invalid imports',async()=>
 test('localized labels and engine identifiers remain independent',async()=>{
  const l=await loadLocalization();
  assert.equal(l.catalogs.get('fr').get('positions.black_orc.name'),'Orc noir');
+ assert.equal(l.catalogs.get('fr').get('positions.blocker.name'),'Bloqueur');
+ assert.equal(l.catalogs.get('en').get('positions.blocker.name'),'Blocker');
  assert.equal(l.catalogs.get('en').get('skills.surehands.name'),'Sure Hands');
  assert.equal(validateRecord('conditions',condition).value,'"orc"');
 });

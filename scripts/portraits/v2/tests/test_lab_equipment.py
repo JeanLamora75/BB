@@ -147,20 +147,14 @@ class EquipmentLabTest(unittest.TestCase):
                 self.assertEqual(row["labelEn"], references[key]["en"])
                 self.assertTrue(row["armor"].endswith("/" + catalogue["positions"][native]["armor"]))
                 self.assertTrue(row["helmet"].endswith("/" + catalogue["positions"][native]["helmet"]))
-                base_path = ROOT / f"assets/portraits/species/{species}/male/base/{species}-male-base-original.png"
-                # The actual template path is recorded in the existing graphical catalogue.
-                candidates = [p for p in (ROOT / f"assets/portraits/species/{species}/male").rglob("*.png")
-                              if p.name == base_path.name]
-                if not candidates or lab_equipment.sha256(lab_equipment.file_bytes(candidates[0])) != catalogue["templateSha256"]:
+                if species == "human":
+                    render = lambda params: lab_equipment.apply_equipment(
+                        ROOT, self.base, self.base_path, params, species)
+                else:
                     from scripts.portraits.v2 import lab_elf, lab_orc, lab_dwarf
                     engine = {"elf": lab_elf, "orc": lab_orc, "dwarf": lab_dwarf}[species]
                     face = engine.random_rows(ROOT, {"count": "1"})[0]
                     render = lambda params: engine.render_selection(ROOT, dict(face, **params))
-                else:
-                    base_path = candidates[0]
-                    with Image.open(base_path) as source:
-                        bare = source.convert("RGBA").resize((512, 512), Image.Resampling.LANCZOS)
-                    render = lambda params: lab_equipment.apply_equipment(ROOT, bare, base_path, params, species)
                 for visible in ("0", "1"):
                     common = {"helmet_visible": visible, "team_primary": "#2454A4", "team_secondary": "#E6AD25"}
                     self.assertEqual(render(dict(common, position=key)).tobytes(),
