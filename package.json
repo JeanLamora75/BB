@@ -8,7 +8,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "node scripts/shared-references.mjs --check && tsc -p tsconfig.json && node scripts/bb-lab-offline.mjs",
+    "build": "node scripts/shared-references.mjs --check && tsc -p tsconfig.json && node scripts/bb-lab-offline.mjs && node scripts/bb-lab-check-build.mjs --generate",
     "check": "node scripts/shared-references.mjs --check && tsc -p tsconfig.json --noEmit",
     "test": "node --test tests/*.test.mjs",
     "lab": "node scripts/bb-lab-server.mjs",
