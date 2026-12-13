@@ -1,0 +1,45 @@
+name: R02 pilot R1 V2 review
+on:
+  push:
+    branches: [spike/world-map-ux]
+    paths:
+      - '.github/workflows/world-r02-pilot-r1.yml'
+      - 'scripts/world/v2/compose_r02_pilot_r1.py'
+      - 'scripts/world/v2/manifests/r02-pilot-r1.json'
+      - 'scripts/world/v2/catalogues/r02-pilot-r1.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compose:
+    if: github.ref == 'refs/heads/spike/world-map-ux'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt numpy==2.2.6
+      - name: Compose candidate from pinned sources
+        run: python -m scripts.world.v2.compose_r02_pilot_r1 --commit "$GITHUB_SHA" --output r02-pilot-r1-review
+      - name: Check protected inputs and output integrity
+        run: |
+          git diff --exit-code 8e84dd760457dd2ddee29a735b8fdeb34ef8068b HEAD -- assets lab/world scripts/portraits
+          python - <<'PY'
+          import json, hashlib
+          from pathlib import Path
+          from PIL import Image
+          p=Path('r02-pilot-r1-review')
+          e=json.loads((p/'composition-evidence.json').read_text())
+          for n,h in e['outputsSha256'].items():
+              assert hashlib.sha256((p/n).read_bytes()).hexdigest()==h
+              with Image.open(p/n) as im: im.verify()
+          assert e['artisticStatus']=='PENDING_HUMAN'
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r02-pilot-r1-review
+          path: r02-pilot-r1-review/
+          if-no-files-found: error
