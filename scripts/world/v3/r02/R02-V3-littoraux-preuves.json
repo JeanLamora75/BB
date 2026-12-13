@@ -1,0 +1,20 @@
+{
+  "mask_sha256": "bc9bf13cde91a4e47f3c64baa1cff0d79f2dc851505ed5d4eaf5e8a7f5b0b0bc",
+  "mask_identical_to_CI": true,
+  "destination_layer_sha256": "13b6113b1db6de1849a7c98975b366e5335dbb42f8b70e32cee287e5980755a5",
+  "destination_layer_reused_unchanged": true,
+  "dimensions": [
+    1143,
+    1376
+  ],
+  "land_pixels": 1184030,
+  "water_pixels": 388738,
+  "land_texture_repair_pixels": 338285,
+  "changed_background_pixels": 725085,
+  "outputs": {
+    "R02-V3-littoraux-fond.png": "186f9f8a6155d0947d6465d2224f35d6ecbdc0a40d35deb5a5fb1f6bc95b73d6",
+    "R02-V3-littoraux-montage.png": "18975591047a51ae8df7bcfb9c78a88547491dafcd4756fde4b17db490f25e07",
+    "R02-V3-littoraux-comparatif.png": "a7ffea5bb01a4dc0cbcebee7549de56aaa0718f9dea579e107295fc4c7ada563"
+  },
+  "caveat": "Mask exact; texture classification approximate; no semantic conformity claim."
+}
