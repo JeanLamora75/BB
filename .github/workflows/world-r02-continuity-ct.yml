@@ -1,0 +1,46 @@
+name: R02 continuity CT V2 review
+on:
+  push:
+    branches: [spike/world-map-ux]
+    paths:
+      - '.github/workflows/world-r02-continuity-ct.yml'
+      - 'scripts/world/v2/compose_r02_continuity_ct.py'
+      - 'scripts/world/v2/manifests/r02-continuity-ct.json'
+      - 'scripts/world/v2/catalogues/r02-continuity-ct.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compose:
+    if: github.ref == 'refs/heads/spike/world-map-ux'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt numpy==2.2.6
+      - run: python -m scripts.world.v2.compose_r02_continuity_ct --commit "$GITHUB_SHA" --output r02-continuity-ct-review
+      - name: Verify evidence and protected sources
+        run: |
+          git diff --exit-code cb9f95ff27caa85f162aa155efcc8438487affd8 HEAD -- assets lab/world scripts/portraits
+          python - <<'PY'
+          import json, hashlib
+          from pathlib import Path
+          from PIL import Image
+          p=Path('r02-continuity-ct-review')
+          e=json.loads((p/'composition-evidence.json').read_text())
+          assert e['neighborLandPixels'] > 0
+          assert {'WA','OR','NV','AZ','NM','SD','NE','KS'} <= set(e['visibleTerritories'])
+          assert e['artisticStatus']=='PENDING_HUMAN'
+          for n,h in e['outputsSha256'].items():
+              assert hashlib.sha256((p/n).read_bytes()).hexdigest()==h
+              with Image.open(p/n) as im: im.verify()
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r02-continuity-ct-review
+          path: r02-continuity-ct-review/
+          if-no-files-found: error
