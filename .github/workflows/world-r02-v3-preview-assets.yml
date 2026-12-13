@@ -1,0 +1,23 @@
+name: R02 V3 preview assets
+on:
+  push:
+    branches: [spike/world-map-ux]
+    paths: ['.github/workflows/world-r02-v3-preview-assets.yml']
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r02-v3-preview-assets
+          path: |
+            assets/world/destinations/B04-M01.png
+            assets/world/destinations/B04-V01.png
+            assets/world/destinations/B04-P01.png
+            assets/world/destinations/B04-L01.png
+            lab/world/assets/geometry/pilot.mjs
+            lab/world/assets/manifest.json
+          if-no-files-found: error
