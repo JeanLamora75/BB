@@ -1,0 +1,20 @@
+{
+  "lineman": {
+    "name": "Trois-quarts"
+  },
+  "thrower": {
+    "name": "Lanceur"
+  },
+  "catcher": {
+    "name": "Receveur"
+  },
+  "blitzer": {
+    "name": "Blitzer"
+  },
+  "black_orc": {
+    "name": "Orc noir"
+  },
+  "wardancer": {
+    "name": "Danseur de guerre"
+  }
+}

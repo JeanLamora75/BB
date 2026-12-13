@@ -1,0 +1,38 @@
+{
+  "human_lineman": {
+    "name": "Humain trois-quarts"
+  },
+  "human_thrower": {
+    "name": "Humain lanceur"
+  },
+  "human_catcher": {
+    "name": "Humain receveur"
+  },
+  "human_blitzer": {
+    "name": "Humain blitzer"
+  },
+  "orc_lineman": {
+    "name": "Orc trois-quarts"
+  },
+  "orc_thrower": {
+    "name": "Orc lanceur"
+  },
+  "orc_black_orc": {
+    "name": "Orc noir"
+  },
+  "orc_blitzer": {
+    "name": "Orc blitzer"
+  },
+  "elf_lineman": {
+    "name": "Elfe trois-quarts"
+  },
+  "elf_thrower": {
+    "name": "Elfe lanceur"
+  },
+  "elf_catcher": {
+    "name": "Elfe receveur"
+  },
+  "elf_wardancer": {
+    "name": "Elfe danseur de guerre"
+  }
+}

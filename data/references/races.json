@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "races": [
+    {
+      "id": "human"
+    },
+    {
+      "id": "orc"
+    },
+    {
+      "id": "elf"
+    },
+    {
+      "id": "dwarf"
+    }
+  ]
+}

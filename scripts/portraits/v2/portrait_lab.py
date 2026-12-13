@@ -205,8 +205,9 @@ def handler(entries=None):
                 elif url.path == "/" and not params:
                     self.send_bytes(200, "text/html; charset=utf-8", (UI.parent / "unified.html").read_bytes())
                 elif url.path == "/api/species" and params == {"list": "1"}:
-                    from .species_catalog import INDEX
+                    from .species_catalog import INDEX, RACES, validate_species_races
                     index = json.loads((ROOT / INDEX).read_text(encoding="utf-8"))
+                    validate_species_races(index, json.loads((ROOT / RACES).read_text(encoding="utf-8")))
                     self.json({"species": [
                         {k: item[k] for k in ("speciesId", "label", "page")}
                         for item in index["species"]

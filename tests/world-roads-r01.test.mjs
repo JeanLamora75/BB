@@ -84,7 +84,7 @@ test('R01 : catégories, unicité, bidirectionnalité et connexité du graphe', 
     categories.add(s.category);adjacency.get(s.from).add(s.to);adjacency.get(s.to).add(s.from);
     if(s.category.startsWith('LM-')){assert.equal(nodes.get(s.from).kind,'port');assert.equal(nodes.get(s.to).kind,'port');}
   }
-  assert.deepEqual([...categories].sort(),['CH','LM-L','LM-M','RP','RS']);
+  assert.deepEqual([...categories].sort(),['CH','LM-L','RP','RS']);
   assert.equal(roadsR01.segments.filter(s=>s.category==='LM-L').length,6);
   assert.equal(roadsR01.segments.filter(s=>s.category==='LM-M').length,0);
   const reached=new Set(), pending=[destinations[0].id];

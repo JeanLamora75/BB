@@ -1,0 +1,23 @@
+{
+  "block": {
+    "name": "Blocage"
+  },
+  "dodge": {
+    "name": "Esquive"
+  },
+  "surehands": {
+    "name": "Dextérité"
+  },
+  "pass": {
+    "name": "Passe"
+  },
+  "catch": {
+    "name": "Réception"
+  },
+  "sprint": {
+    "name": "Sprint"
+  },
+  "leap": {
+    "name": "Saut"
+  }
+}

@@ -28,6 +28,7 @@ try{
  if(valid())step(80,'Build à jour : aucune compilation nécessaire');
  else{
   step(15,'Sources modifiées : compilation locale nécessaire');
+  if(run(['scripts/shared-references.mjs','--check']).status!==0)throw Error('Référentiels générés incohérents : exécuter pnpm references:generate après une modification intentionnelle.');
   let tsc=compiler();
   if(!tsc){step(25,'Recherche de TypeScript '+required+' dans le cache npm local');npmOffline();tsc=compiler();}
   if(!tsc)throw Error('TypeScript '+required+' absent du cache local. Récupérer la publication précompilée GitHub ou utiliser BB_TYPESCRIPT_PATH vers un compilateur local 5.8.3. Aucun téléchargement réseau automatique.');

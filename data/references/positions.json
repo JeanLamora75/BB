@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "positions": [
+    {
+      "id": "lineman"
+    },
+    {
+      "id": "thrower"
+    },
+    {
+      "id": "catcher"
+    },
+    {
+      "id": "blitzer"
+    },
+    {
+      "id": "black-orc"
+    },
+    {
+      "id": "wardancer"
+    }
+  ]
+}

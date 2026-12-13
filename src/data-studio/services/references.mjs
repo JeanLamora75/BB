@@ -1,6 +1,19 @@
 import {readFile} from 'node:fs/promises';
 export const config=JSON.parse(await readFile(new URL('../../../admin/data-studio/config/references.json',import.meta.url),'utf8'));
-export const domain=JSON.parse(await readFile(new URL('../../../admin/data-studio/config/domain.json',import.meta.url),'utf8'));
+import {loadSharedReferences,translationId} from '../../../scripts/shared-references.mjs';
+import {loadLocalization} from './localization.mjs';
+const shared=await loadSharedReferences();
+const domainConfig=JSON.parse(await readFile(new URL('../../../admin/data-studio/config/domain.json',import.meta.url),'utf8'));
+const labels=await loadLocalization();
+const names=(name,id)=>['fr','en'].map(lang=>{
+ const key=name+'.'+translationId(id)+'.name';
+ return labels.catalogs.get(lang)?.get(key)??labels.catalogs.get('en')?.get(key)??key;
+});
+export const domain={...domainConfig,
+ races:Object.fromEntries(shared.races.races.map(({id})=>[id,names('races',id)])),
+ positions:Object.fromEntries(shared.positions.positions.map(({id})=>[id,names('positions',id)])),
+ skills:Object.fromEntries(shared.skills.skills.map(({id,engineId})=>[id,[...names('skills',id),engineId]]))
+};
 import {validImageName,readImageFile} from './image-files.mjs';
 import {validDestination} from './destinations.mjs';
 import {isGeography,validCode,validGeographyKey,assertCapital} from './geography.mjs';

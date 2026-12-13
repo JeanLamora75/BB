@@ -13,6 +13,7 @@ export function validateDomain(d,table,r,bad){
    if(!['eq','ne'].includes(r.operator))fail('Opérateur d’égalité requis');
    if(kind==='boolean'?typeof v!=='boolean':typeof v!=='string'||!v.trim())fail('Type de valeur incompatible');
    if(kind==='status'&&!Object.hasOwn(d.statuses,v))fail('État inconnu');
+   if(kind==='reference'&&r.target==='character'&&['race','role'].includes(r.metric)&&!Object.hasOwn(r.metric==='race'?d.races:d.positions,v))fail('Référence inconnue : '+v);
   }
  }
  if(table==='effects'){

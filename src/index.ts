@@ -1,3 +1,4 @@
+import {SKILL_IDS, PLAYER_PROFILES} from "./shared-references.generated.js";
 export const WIDTH=26, HEIGHT=15, CELLS=390;
 function integer(n:number,min:number,max:number):void {if(!Number.isInteger(n)||n<min||n>max)throw new RangeError('Valeur hors limites');}
 export function cell(x:number,y:number):number {integer(x,0,25);integer(y,0,14);return y*WIDTH+x;}
@@ -17,7 +18,7 @@ export class Board {
   remove(id:number):void {integer(id,0,31);const old=this.#pieces.get(id);if(!old)return;this.#influence(old,-1);this.#occupancy[old.cell]=-1;this.#pieces.delete(id);}
   assertConsistent():void {const occ=new Int16Array(CELLS).fill(-1);const z=[new Uint8Array(CELLS),new Uint8Array(CELLS)];for(const [id,p] of this.#pieces){if(occ[p.cell]!==-1)throw new Error('Collision');occ[p.cell]=id;if(p.tackle)for(const n of neighbors(p.cell))z[p.side]![n]=z[p.side]![n]!+1;}for(let i=0;i<CELLS;i++)if(occ[i]!==this.#occupancy[i]||z[0]![i]!==this.#zones[0]![i]||z[1]![i]!==this.#zones[1]![i])throw new Error('Terrain incohérent');}
 }
-export const SKILLS=Object.freeze({Block:0,Dodge:1,SureHands:2,Pass:3,Catch:4,Sprint:5,Leap:6} as const);
+export const SKILLS=Object.freeze(SKILL_IDS);
 export function skillMask(ids:readonly number[]):Uint32Array {const m=new Uint32Array(2);for(const id of ids){integer(id,0,63);m[id>>>5]=(m[id>>>5]!|(1<<(id&31)))>>>0;}return m;}
 export function hasSkill(m:Uint32Array,id:number):boolean {integer(id,0,63);return ((m[id>>>5]??0)&(1<<(id&31)))!==0;}
 export interface Profile {readonly role:string;readonly ma:number;readonly st:number;readonly ag:number;readonly av:number;readonly cost:number;readonly skills:readonly number[]}
@@ -25,11 +26,14 @@ export interface Player {readonly id:string;readonly profile:Profile}
 export interface Team {readonly id:string;readonly name:string;readonly rerollCost:number;readonly players:readonly Player[]}
 function profile(role:string,ma:number,st:number,ag:number,av:number,cost:number,skills:number[]=[]):Profile {return Object.freeze({role,ma,st,ag,av,cost,skills:Object.freeze(skills)});}
 function team(id:string,name:string,rerollCost:number,groups:readonly [number,Profile][]):Team {const players:Player[]=[];for(const [count,p] of groups)for(let i=0;i<count;i++)players.push(Object.freeze({id:id+String(players.length+1).padStart(2,'0'),profile:p}));return Object.freeze({id,name,rerollCost,players:Object.freeze(players)});}
-const S=SKILLS;
+function referenceProfile(id:keyof typeof PLAYER_PROFILES):Profile {
+  const p=PLAYER_PROFILES[id];
+  return profile(p.position,p.ma,p.st,p.ag,p.av,p.cost,p.skills.map(skill=>SKILLS[skill]));
+}
 export const TEAMS=Object.freeze([
-team('H',"Lions d'Acier",50000,[[6,profile('lineman',6,3,3,8,50000)],[2,profile('thrower',6,3,3,8,70000,[S.SureHands,S.Pass])],[2,profile('catcher',8,2,3,7,70000,[S.Catch,S.Dodge])],[2,profile('blitzer',7,3,3,8,90000,[S.Block])]]),
-team('O','Crânes Rouges',60000,[[6,profile('lineman',5,3,3,9,50000)],[2,profile('thrower',5,3,3,8,70000,[S.SureHands,S.Pass])],[2,profile('black-orc',4,4,2,9,80000)],[2,profile('blitzer',6,3,3,9,80000,[S.Block])]]),
-team('E',"Flèches d'Émeraude",50000,[[6,profile('lineman',7,3,4,7,70000)],[1,profile('thrower',7,3,4,7,90000,[S.Pass])],[2,profile('catcher',8,2,4,7,90000,[S.Catch,S.Dodge,S.Sprint])],[2,profile('wardancer',8,3,4,7,120000,[S.Block,S.Dodge,S.Leap])]])]);
+team('H',"Lions d'Acier",50000,[[6,referenceProfile('human_lineman')],[2,referenceProfile('human_thrower')],[2,referenceProfile('human_catcher')],[2,referenceProfile('human_blitzer')]]),
+team('O','Crânes Rouges',60000,[[6,referenceProfile('orc_lineman')],[2,referenceProfile('orc_thrower')],[2,referenceProfile('orc_black_orc')],[2,referenceProfile('orc_blitzer')]]),
+team('E',"Flèches d'Émeraude",50000,[[6,referenceProfile('elf_lineman')],[1,referenceProfile('elf_thrower')],[2,referenceProfile('elf_catcher')],[2,referenceProfile('elf_wardancer')]])]);
 export function instantiate(t:Team,side:Side):readonly Player[]{integer(side,0,1);return Object.freeze(t.players.map(p=>Object.freeze({id:`${side}:${p.id}`,profile:p.profile})));}
 export const RNG_VERSION='xoshiro128ss-v1';
 function rotl(x:number,k:number):number{return ((x<<k)|(x>>>(32-k)))>>>0;}

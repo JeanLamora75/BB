@@ -132,43 +132,6 @@
       ]
     }
   },
-  "skills": {
-    "Block": [
-      "Blocage",
-      "Block",
-      0
-    ],
-    "Dodge": [
-      "Esquive",
-      "Dodge",
-      1
-    ],
-    "SureHands": [
-      "Dextérité",
-      "Sure Hands",
-      2
-    ],
-    "Pass": [
-      "Passe",
-      "Pass",
-      3
-    ],
-    "Catch": [
-      "Réception",
-      "Catch",
-      4
-    ],
-    "Sprint": [
-      "Sprint",
-      "Sprint",
-      5
-    ],
-    "Leap": [
-      "Saut",
-      "Leap",
-      6
-    ]
-  },
   "statuses": {
     "reserve": "En réserve",
     "standing": "Debout",
@@ -656,7 +619,7 @@
   },
   "source": {
     "commit": "cace3ade7e5746a83baf7249ddefbbb8daa0c5ea",
-    "skills": "src/index.ts",
+    "skills": "data/references/skills.json",
     "statuses": "src/match/drive.ts",
     "metrics": [
       "src/stats/individual.ts",

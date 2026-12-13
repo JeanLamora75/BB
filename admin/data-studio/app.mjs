@@ -29,7 +29,9 @@ async function api(path,method='GET',data,confirmed=false,format='json'){const o
 const contentLanguage=createContentLanguage({api,select:el('contentLanguage'),status});
 let openLocalization,overview,placeEditor;
 function leaveOverview(){if(placeEditor&&!placeEditor.leave())return false;overview?.leave();el('overview').hidden=true;el('overviewOpen').setAttribute('aria-current','false');return true;}
-const relationCache=new Map();let technical=false,qualification=false;const labelFor=(t,r)=>(r.archived?'[À corriger · archivé] ':'')+(geography.includes(t)?businessLabel(t,r,contentLanguage,{technical}).replace(/ \[traduction manquante[^\]]*\]/g,''):businessLabel(t,r,contentLanguage,{technical}));
+const relationCache=new Map();let technical=false,qualification=false;const sharedName=(name,id)=>contentLanguage.label(name+'.'+id.toLowerCase().replaceAll('-','_')+'.name');
+const unknownReference=(t,r)=>{const dictionary=t==='conditions'&&r.target==='character'?({race:domain?.races,role:domain?.positions,skills:domain?.skills}[r.metric]):t==='effects'&&r.type?.startsWith('skill_')?domain?.skills:null;const id=t==='effects'?r.reference_code:r.value;return dictionary&&typeof id==='string'&&!Object.hasOwn(dictionary,id)?id:null;};
+const labelFor=(t,r)=>(unknownReference(t,r)?'[Référence inconnue : '+unknownReference(t,r)+'] ':'')+(r.archived?'[À corriger · archivé] ':'')+(geography.includes(t)?businessLabel(t,r,contentLanguage,{technical}).replace(/ \[traduction manquante[^\]]*\]/g,''):businessLabel(t,r,contentLanguage,{technical}));
 async function relationRows(t){const rows=await api(endpoint(t)+'?metadata=creation');relationCache.set(t,rows);return rows;}
 function relationName(t,code){const r=relationCache.get(t)?.find(x=>x.code===code);return r?labelFor(t,r):code?'Référence non chargée':'';}
 function allowedRow(r){return qualification||!qualificationGroup(r.code);}
@@ -154,9 +156,9 @@ async function edit(r={},duplicate=false){
     options(metric,Object.entries(domain.stats[target.value]??{}).map(([k,f])=>[k,f[0]]));
     const kind=domain.stats[target.value]?.[metric.value]?.[2],op=get('operator');options(op,(['integer','gauge','counter'].includes(kind)?['eq','ne','lt','lte','gt','gte']:['skill','injury','item'].includes(kind)?['contains','not_contains']:['eq','ne']).map(v=>[v,choiceLabel(v)]));
     const val=get('value'),scalar=val.parentElement.querySelector('select');const numeric=['integer','gauge','counter'].includes(kind);const expected=numeric?'number':kind==='boolean'?'boolean':'string';if(scalar.value!==expected){scalar.value=expected;scalar.dispatchEvent(new Event('change'));}
-    let choices=null;if(kind==='skill')choices=Object.entries(domain.skills).map(([k,v])=>[k,v[0]]);if(kind==='injury')choices=Object.entries(domain.injuries).map(([k,v])=>[k,v.fr]);if(kind==='status')choices=Object.entries(domain.statuses);if(kind==='item')choices=items.map(x=>[x.code,labelFor('items',x)]);if(kind==='boolean')choices=[['true','Oui'],['false','Non']];
+    let choices=null;if(kind==='skill')choices=Object.keys(domain.skills).map(k=>[k,sharedName('skills',k)]);if(kind==='reference'&&target.value==='character'&&['race','role'].includes(metric.value)){const name=metric.value==='race'?'races':'positions';choices=Object.keys(domain[name]).map(k=>[k,sharedName(name,k)]);}if(kind==='injury')choices=Object.entries(domain.injuries).map(([k,v])=>[k,v.fr]);if(kind==='status')choices=Object.entries(domain.statuses);if(kind==='item')choices=items.map(x=>[x.code,labelFor('items',x)]);if(kind==='boolean')choices=[['true','Oui'],['false','Non']];
     let picker=val.parentElement.querySelector('[data-domain-value]');if(!picker){picker=document.createElement('select');picker.dataset.domainValue='yes';val.after(picker);picker.onchange=()=>val.value=picker.value;}
-    picker.hidden=!choices;val.hidden=!!choices;scalar.hidden=true;val.required=!choices;picker.required=!!choices;if(choices){options(picker,choices);picker.value=val.value;if(!picker.value)val.value='';}
+    picker.hidden=!choices;val.hidden=!!choices;scalar.hidden=true;val.required=!choices;picker.required=!!choices;if(choices){if(r.metric===metric.value&&r.target===target.value&&r.value===val.value&&val.value&&!choices.some(([id])=>id===val.value))choices.push([val.value,val.value+' · référence inconnue']);options(picker,choices);picker.value=val.value;if(!picker.value)val.value='';}
    }else if(t==='effects'){
     const state=effectFields(type.value,target.value,metric.value,modality.value),{numeric,item,reference,selected}=state;
     const label=(input,text)=>{const container=input.closest('[data-field]');container.firstChild.textContent=text;};
@@ -169,7 +171,7 @@ async function edit(r={},duplicate=false){
     field(target,selected);
     options(metric,(numeric?domain.modifiable[target.value]??[]:[]).map(v=>[v,domain.stats[target.value]?.[v]?.[langIndex]??choiceLabel(v)]),!numeric);field(metric,numeric);label(metric,ux('effect_statistic'));
     const lang=contentLanguage.language;
-    const refs=item?items.filter(x=>allowedRow(x)||x.code===r.reference_code).map(x=>[x.code,labelFor('items',x)]):reference==='skill'?Object.entries(domain.skills).map(([k,v])=>[k,v[lang==='fr'?0:1]??v[0]]):reference==='injury'?Object.entries(domain.injuries).map(([k,v])=>[k,(v[lang]??v.en??v.fr)+' · '+ux('effect_future')]):[];
+    const refs=item?items.filter(x=>allowedRow(x)||x.code===r.reference_code).map(x=>[x.code,labelFor('items',x)]):reference==='skill'?Object.keys(domain.skills).map(k=>[k,sharedName('skills',k)]):reference==='injury'?Object.entries(domain.injuries).map(([k,v])=>[k,(v[lang]??v.en??v.fr)+' · '+ux('effect_future')]):[];
     // Keep an existing legacy reference visible rather than silently dropping it.
     if(initial&&reference&&r.reference_code&&!refs.some(([code])=>code===r.reference_code))refs.push([r.reference_code,r.reference_code+' · '+ux('effect_unavailable')]);
     if(initial||reference!==previousReference){

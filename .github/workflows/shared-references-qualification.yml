@@ -1,0 +1,171 @@
+name: BB shared references qualification
+on:
+  push:
+    branches: [refactor/shared-references, main]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'data/references/**'
+      - 'src/shared-references.generated.ts'
+      - 'scripts/shared-references.mjs'
+permissions:
+  contents: read
+jobs:
+  node:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: corepack enable && pnpm install --frozen-lockfile
+      - id: build
+        run: pnpm check && pnpm build
+      - run: pnpm test:data-studio
+      - id: browser
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          npm install --prefix "$RUNNER_TEMP/bb-browser" --no-save playwright@1.51.1
+          "$RUNNER_TEMP/bb-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Match Lab offline browser
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        env:
+          BB_BROWSER_MODULE: ${{ runner.temp }}/bb-browser/node_modules/playwright/index.mjs
+        run: node tests/browser/shared-references-offline.mjs
+      - name: Data Studio shared selectors
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        env:
+          BB_BROWSER_MODULE: ${{ runner.temp }}/bb-browser/node_modules/playwright/index.mjs
+        run: node tests/browser/shared-references-data-studio.mjs
+  historical:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - run: corepack enable && pnpm install --frozen-lockfile
+      - run: pnpm check && pnpm build
+      - run: pnpm test
+  distribution:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - run: corepack enable && pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: node scripts/bb-lab-check-build.mjs
+      - name: Record actual compiled changes
+        run: |
+          node --input-type=module <<'JS'
+          import {execFileSync} from 'node:child_process';
+          import {readFileSync} from 'node:fs';
+          const paths=execFileSync('git',['ls-files','-m','-o','--','dist','lab/offline-assets.js',':(exclude)dist/world/**'],{encoding:'utf8'}).trim().split('\n').filter(Boolean);
+          for(const path of [...new Set(paths)].sort()){
+            console.log('BB_BUILD_FILE '+JSON.stringify({path,content:readFileSync(path,'utf8')}));
+          }
+          JS
+      - name: Verify published precompiled distribution
+        run: |
+          test -z "$(git status --porcelain --ignored --untracked-files=all -- dist lab/offline-assets.js ':(exclude)dist/world/**')"
+          git diff --exit-code -- dist lab/offline-assets.js
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r scripts/portraits/v2/requirements-contracts.txt numpy
+      - run: python -m unittest scripts.portraits.v2.tests.test_species_catalog scripts.portraits.v2.tests.test_lab_cache -v
+      - run: |
+          python - <<'PY'
+          from pathlib import Path
+          from scripts.portraits.v2.portrait_lab import handler
+          from http.server import HTTPServer
+          from threading import Thread
+          from urllib.request import urlopen
+          from urllib.parse import urlencode
+          from PIL import Image
+          import json, io
+          server=HTTPServer(('127.0.0.1',0),handler())
+          Thread(target=server.serve_forever,daemon=True).start()
+          base=f'http://127.0.0.1:{server.server_port}'
+          def get(path,params=None):
+              with urlopen(base+path+('?' + urlencode(params) if params else '')) as r:return r.read()
+          try:
+              index=json.loads(get('/api/species',{'list':'1'}))['species']
+              assert {s['speciesId'] for s in index}=={'human','orc','elf','dwarf'}
+              species=json.loads(get('/api/species'))['species']
+              assert [s['speciesId'] for s in index]==[s['speciesId'] for s in species]
+              for s in species:
+                  assert get(s['page'])==Path('tools/portrait-lab/unified.html').read_bytes()
+                  c=s['controls']; p=s['palettes']; prefix=s['apiPrefix']
+                  row={slot['key']:next((o['nativeId'] for o in slot['options'] if o['ref']),slot['options'][0]['nativeId']) for slot in s['slots']}
+                  if c['contextRandom']: row.update(pilosity='',scar='',tattoo='',hair='C02')
+                  if c['skin']: row['skin']='C05'
+                  if c['iris']: row['iris_color']=p['iris'][0]['id']
+                  if c['hair']: row.update(hair_color=p['hair'][0]['id'],brow_color=p['hair'][0]['id'])
+                  if c['beard']: row['beard_color']=p['hair'][0]['id']
+                  if s['speciesId']=='orc': row['tusks']='T06'
+                  def render(row):
+                      with Image.open(io.BytesIO(get(prefix+'/render',row))) as im:assert im.size==(512,512) and im.mode=='RGBA'
+                  render(row)
+                  params={'count':2}
+                  if c['skin']:params.update(skin='C00',vary_skin='0')
+                  if c['hair']:params.update(colors='1',sync='1')
+                  if c['validatedFilter']:params.update(validated='1',pilosity='0',scars='0')
+                  for r in json.loads(get(prefix+'/random',params)):render(r)
+                  print(s['speciesId'], 'HTTP page + manual + 2 random renders OK')
+          finally:server.shutdown()
+          PY
+      - run: |
+          python -c "from pathlib import Path; Path('/tmp/unified.js').write_text(Path('tools/portrait-lab/unified.html').read_text().split('<script>')[1].split('</script>')[0])"
+          node --check /tmp/unified.js
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: |
+          python - <<'PY'
+          from scripts.portraits.v2.portrait_lab import handler
+          from http.server import HTTPServer
+          from threading import Thread
+          from playwright.sync_api import sync_playwright
+          server=HTTPServer(('127.0.0.1',0),handler())
+          Thread(target=server.serve_forever,daemon=True).start()
+          try:
+              with sync_playwright() as p:
+                  browser=p.chromium.launch()
+                  page=browser.new_page(viewport={'width':1280,'height':900})
+                  errors=[]
+                  page.on('pageerror',lambda e: errors.append(str(e)))
+                  page.goto(f'http://127.0.0.1:{server.server_port}/')
+                  for species in ('human','orc','elf','dwarf'):
+                      page.locator('#species').select_option(species)
+                      page.wait_for_function("!document.querySelector('#save').disabled",timeout=120000)
+                      assert page.locator('#portrait').evaluate("(img) => !!img.src")
+                      page.locator('#randomTab').click()
+                      page.locator('#count').fill('2')
+                      page.locator('#generate').click()
+                      page.wait_for_function("!document.querySelector('#generate').disabled",timeout=120000)
+                      assert page.locator('#grid article button:enabled').count()==2
+                      page.locator('#grid article button').first.click()
+                      page.wait_for_function("!document.querySelector('#save').disabled",timeout=120000)
+                      assert page.locator('#editor').is_visible()
+                  assert not errors,errors
+                  browser.close()
+          finally:server.shutdown()
+          PY
+  portable-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check scripts/bb-portrait-portable.mjs
+      - run: node scripts/bb-portrait-portable.mjs --verify-runtime
