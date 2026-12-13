@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "pipeline": "BB-GFX-V2-cartography-exploratory",
+  "regionId": "R02",
+  "sourceCommit": "8e84dd760457dd2ddee29a735b8fdeb34ef8068b",
+  "catalogue": "scripts/world/v2/catalogues/r02-pilot-r1.json",
+  "seed": 20261213,
+  "geometryPath": "lab/world/assets/geometry/pilot.mjs",
+  "runtimeManifest": "lab/world/assets/manifest.json",
+  "runtimeAsset": "RUN-R02-standard-map-default",
+  "referenceSha256": "41f2cd38d9e4e1b738f9660338e6b12623639c7e2b98c77ab80e175d2b0bdeec",
+  "mode": "exploratory",
+  "notes": "State-inspired illustrative fields, no new hydrographic geography. Historical context outside R02 retained. No runtime replacement."
+}
