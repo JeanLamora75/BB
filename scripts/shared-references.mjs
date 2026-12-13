@@ -5,6 +5,19 @@ const domains={races:'races',positions:'positions',skills:'skills',player_profil
 export const translationId=id=>id.toLowerCase().replaceAll('-','_');
 const requireValid=(ok,message)=>{if(!ok)throw Error(message);};
 const keys=(obj,expected)=>obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).sort().join(',')===expected.split(',').sort().join(',');
+export function validateMorphology(morphology){
+ requireValid(keys(morphology,'male,female'),'morphology: male, female required');
+ for(const sex of ['male','female']){
+  requireValid(keys(morphology[sex],'height_cm,weight_kg'),sex+': height_cm, weight_kg required');
+  for(const metric of ['height_cm','weight_kg']){
+   const r=morphology[sex][metric],label=sex+'.'+metric;
+   requireValid(keys(r,'min,mean,max'),label+': min, mean, max required');
+   requireValid(['min','mean','max'].every(k=>Number.isSafeInteger(r[k])&&r[k]>0),label+': positive integers required');
+   requireValid(r.min<=r.mean&&r.mean<=r.max,label+': min <= mean <= max required');
+  }
+ }
+ return morphology;
+}
 export function validateSharedReferences(data){
  const ids={};
  for(const [name,field] of Object.entries(domains)){
@@ -12,9 +25,10 @@ export function validateSharedReferences(data){
   requireValid(keys(c,'schemaVersion,'+field)&&c.schemaVersion===1&&Array.isArray(c[field])&&c[field].length>0,'Invalid catalogue: '+name);
   const seen=new Set(),normalized=new Set();
   for(const entry of c[field]){
-   const expected=name==='injuries'?'id,durationHours,missNextMatch,niggle,modifier,terminal,availability':name==='skills'?'id,engineId':name==='player_profiles'?'id,race,position,ma,st,ag,av,cost,skills':'id';
+   const expected=name==='injuries'?'id,durationHours,missNextMatch,niggle,modifier,terminal,availability':name==='races'?'id,morphology':name==='skills'?'id,engineId':name==='player_profiles'?'id,race,position,ma,st,ag,av,cost,skills':'id';
    requireValid(keys(entry,expected)&&typeof entry.id==='string'&&/^[A-Za-z][A-Za-z0-9_-]{0,79}$/.test(entry.id),'Invalid entry: '+name);
    requireValid(!seen.has(entry.id)&&!normalized.has(translationId(entry.id)),'Duplicate id or translation key: '+entry.id);
+   if(name==='races')validateMorphology(entry.morphology);
    seen.add(entry.id);normalized.add(translationId(entry.id));
   }
   ids[name]=seen;

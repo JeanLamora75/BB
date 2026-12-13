@@ -2,16 +2,120 @@
   "schemaVersion": 1,
   "races": [
     {
-      "id": "human"
+      "id": "human",
+      "morphology": {
+        "male": {
+          "height_cm": {
+            "min": 160,
+            "mean": 183,
+            "max": 205
+          },
+          "weight_kg": {
+            "min": 60,
+            "mean": 88,
+            "max": 140
+          }
+        },
+        "female": {
+          "height_cm": {
+            "min": 150,
+            "mean": 170,
+            "max": 190
+          },
+          "weight_kg": {
+            "min": 45,
+            "mean": 67,
+            "max": 110
+          }
+        }
+      }
     },
     {
-      "id": "orc"
+      "id": "orc",
+      "morphology": {
+        "male": {
+          "height_cm": {
+            "min": 180,
+            "mean": 210,
+            "max": 240
+          },
+          "weight_kg": {
+            "min": 100,
+            "mean": 155,
+            "max": 230
+          }
+        },
+        "female": {
+          "height_cm": {
+            "min": 165,
+            "mean": 190,
+            "max": 220
+          },
+          "weight_kg": {
+            "min": 80,
+            "mean": 120,
+            "max": 180
+          }
+        }
+      }
     },
     {
-      "id": "elf"
+      "id": "elf",
+      "morphology": {
+        "male": {
+          "height_cm": {
+            "min": 175,
+            "mean": 190,
+            "max": 210
+          },
+          "weight_kg": {
+            "min": 55,
+            "mean": 77,
+            "max": 105
+          }
+        },
+        "female": {
+          "height_cm": {
+            "min": 165,
+            "mean": 180,
+            "max": 200
+          },
+          "weight_kg": {
+            "min": 45,
+            "mean": 60,
+            "max": 90
+          }
+        }
+      }
     },
     {
-      "id": "dwarf"
+      "id": "dwarf",
+      "morphology": {
+        "male": {
+          "height_cm": {
+            "min": 115,
+            "mean": 140,
+            "max": 160
+          },
+          "weight_kg": {
+            "min": 65,
+            "mean": 95,
+            "max": 140
+          }
+        },
+        "female": {
+          "height_cm": {
+            "min": 105,
+            "mean": 130,
+            "max": 150
+          },
+          "weight_kg": {
+            "min": 50,
+            "mean": 75,
+            "max": 110
+          }
+        }
+      }
     }
   ]
 }

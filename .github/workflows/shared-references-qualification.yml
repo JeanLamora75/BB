@@ -1,7 +1,7 @@
 name: BB shared references qualification
 on:
   push:
-    branches: [refactor/shared-references, main]
+    branches: [refactor/shared-references, feature/races-morphology-pl07, main]
   pull_request:
     branches: [main]
     paths:
@@ -171,3 +171,26 @@ jobs:
           node-version: '22'
       - run: node --check scripts/bb-portrait-portable.mjs
       - run: node scripts/bb-portrait-portable.mjs --verify-runtime
+
+  morphology:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: corepack enable && pnpm install --frozen-lockfile
+      - run: node --test tests/data-studio/races-morphology.test.mjs
+      - run: node scripts/shared-references.mjs --check
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/bb-browser" --no-save playwright@1.51.1
+          "$RUNNER_TEMP/bb-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - run: node tests/browser/races-morphology.mjs
+        env:
+          BB_BROWSER_MODULE: ${{ runner.temp }}/bb-browser/node_modules/playwright/index.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: races-morphology-screenshots
+          path: artifacts/races/
