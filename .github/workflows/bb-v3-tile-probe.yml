@@ -73,20 +73,21 @@ jobs:
                   except Exception: pass
               if not imgs: raise RuntimeError('No image in API response')
               raw=imgs[-1]
-              assert raw.size==(512,512),raw.size
               raw.save(out/'raw.png')
+              report['actual_size']=raw.size
+              assert raw.width==raw.height and 512<=raw.width<=2048,raw.size
               base=src.resize(raw.size,Image.Resampling.LANCZOS)
               base.save(out/'lanczos.png')
               mm=np.asarray(m.resize(raw.size,Image.Resampling.NEAREST))>0
               dist=distance_transform_edt(mm)
-              w=np.clip((dist-12)/16,0,1)*0.7
+              w=np.clip((dist-raw.width/512*12)/(raw.width/512*16),0,1)*0.7
               b=np.asarray(base); r=np.asarray(raw)
               f=np.rint(b*(1-w[:,:,None])+r*w[:,:,None]).astype('uint8')
               Image.fromarray(f).save(out/'protected.png')
-              band=dist<=12
+              band=dist<=raw.width/512*12
               report.update(status='render_received',output_size=raw.size,protected_pixels=int(band.sum()),protected_changed=int(np.any(f!=b,axis=2)[band].sum()),raw_mae=float(np.abs(r.astype(float)-b).mean()),detail_energy_baseline=float(np.mean(np.abs(laplace(b.mean(2))))),detail_energy_protected=float(np.mean(np.abs(laplace(f.mean(2))))),visual_geography='not certified',license='not qualified')
-              comp=Image.new('RGB',(1536,512))
-              for i,z in enumerate([base,raw,Image.fromarray(f)]): comp.paste(z,(i*512,0))
+              comp=Image.new('RGB',(raw.width*3,raw.height))
+              for i,z in enumerate([base,raw,Image.fromarray(f)]): comp.paste(z,(i*raw.width,0))
               comp.save(out/'comparison.png')
           except Exception as e:
               report.update(status='failed',error=str(e),traceback=traceback.format_exc())
