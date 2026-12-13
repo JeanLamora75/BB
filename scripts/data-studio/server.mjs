@@ -1,3 +1,4 @@
+import {playerCatalog,listPlayers,getPlayer,savePlayer} from '../../src/data-studio/services/players.mjs';
 import {exportPlacesCsv} from '../../src/data-studio/services/places-csv.mjs';
 import {placeCatalog,getPlace,savePlace,deletePlace,savePlaceDefaults} from '../../src/data-studio/services/places.mjs';
 import {businessLocalization,resolveMessages} from '../../src/data-studio/services/localization-integration.mjs';
@@ -44,6 +45,16 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
     if(path==='/'&&localizationOptions)res.end(content.toString('utf8').replace('Administration locale · bb','QUALIFICATION — bb_test · catalogues temporaires'));
     else res.end(content);
     return;
+   }
+   if(path==='/api/players/catalog'&&req.method==='GET')return send(res,200,await playerCatalog());
+   const playerRoute=path.match(/^\/api\/players(?:\/([a-f0-9-]+))?$/i);
+   if(playerRoute){
+    const id=playerRoute[1];
+    if(req.method==='GET')return send(res,200,id?await getPlayer(db,id):await listPlayers(db,url.searchParams));
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    if(req.method==='POST'&&!id)return send(res,201,await savePlayer(db,await body(req)));
+    if(req.method==='PUT'&&id)return send(res,200,await savePlayer(db,await body(req),id));
+    return send(res,405,{error:'Opération interdite'});
    }
    if(path==='/api/places/catalog'&&req.method==='GET')return send(res,200,await placeCatalog(db));
    const placeCsv=path.match(/^\/api\/places\/csv\/(place_types|place_templates|places)$/);
