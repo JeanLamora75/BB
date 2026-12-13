@@ -1,0 +1,716 @@
+{
+  "date": "2026-12-13",
+  "repository": "JeanLamora75/BB",
+  "reference_branch": "spike/world-map-ux",
+  "reference_commit": "ca102e5d3bd82800b87efa6bb9688a3f2b25be97",
+  "repository_asset_directory": "assets/world/vegetation/",
+  "scope": "VEG03-VEG12",
+  "status": "ARTISTIC_SOURCE_BACKUP_UNQUALIFIED",
+  "resource_count": 31,
+  "png_count": 33,
+  "missing_sources": [],
+  "notes": [
+    "Sources originales inchangées, aucune normalisation ni retouche effectuée dans cette sauvegarde.",
+    "Les deux variantes de VEG05-C et VEG07-B sont conservées sans choisir à la place du porteur, si incluses dans ce lot.",
+    "Arborescence relative à la racine du dépôt. Les dossiers de documentation sont ceux du checkpoint WM-UX01.",
+    "Les images sont des sources artistiques et non des assets V2 qualifiés ; détourage, contrôle alpha, assemblages Pillow, catalogues, manifestes de production et CI restent à réaliser. Ne pas écraser de fichiers existants.",
+    "VEG01 et VEG02 hors périmètre. Aucun changement GitHub ou Jira."
+  ],
+  "resources": [
+    {
+      "reference": "VEG03-A",
+      "file": "assets/world/vegetation/VEG03-A.png",
+      "original_name": "a_highly_detailed_vibrant_fantasy_style_digital_i.png",
+      "sha256": "41a7d16fab77ba3826ce62b5d77bd793a06b735c32a2a55a9e9f7d7f3a8bb4c0",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "alpha_min_max": [
+        2,
+        251
+      ],
+      "pixels_alpha_zero": 0,
+      "percent_alpha_zero": 0.0,
+      "status": "ARTISTIC_SOURCE_LOCAL",
+      "qualification": "PENDING",
+      "provenance": "archive originale de sauvegarde (empreinte identique)",
+      "size_bytes": 4185559
+    },
+    {
+      "reference": "VEG03-B",
+      "file": "assets/world/vegetation/VEG03-B.png",
+      "original_name": "a_highly_detailed_colorful_stylized_fantasy_illu.png",
+      "sha256": "e2ce6102add9935300e2cc7339daaa2955ede80044978784508023b556606b13",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "alpha_min_max": [
+        7,
+        249
+      ],
+      "pixels_alpha_zero": 0,
+      "percent_alpha_zero": 0.0,
+      "status": "ARTISTIC_SOURCE_LOCAL",
+      "qualification": "PENDING",
+      "provenance": "archive originale de sauvegarde (empreinte identique)",
+      "size_bytes": 4229037
+    },
+    {
+      "reference": "VEG03-C",
+      "file": "assets/world/vegetation/VEG03-C.png",
+      "original_name": "a_highly_detailed_vibrant_stylized_fantasy_illus.png",
+      "sha256": "4bffaba311db113af36dfad49e7b02932719237f5976873954ad55bebb4390b7",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "alpha_min_max": [
+        9,
+        249
+      ],
+      "pixels_alpha_zero": 0,
+      "percent_alpha_zero": 0.0,
+      "status": "ARTISTIC_SOURCE_LOCAL",
+      "qualification": "PENDING",
+      "provenance": "archive originale de sauvegarde (empreinte identique)",
+      "size_bytes": 4085278
+    },
+    {
+      "reference": "VEG04-A",
+      "file": "assets/world/vegetation/VEG04-A.png",
+      "original_name": "îlot_de_jungle_tropicale_luxuriante.png",
+      "sha256": "fc33d7da891323a48c55ec5bf3fe4fe93380ae36a65d01b65acb8bd60abc80b9",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_min_max": [
+        0,
+        255
+      ],
+      "pixels_alpha_zero": 504807,
+      "percent_alpha_zero": 32.102,
+      "status": "ARTISTIC_SOURCE_LOCAL",
+      "qualification": "PENDING",
+      "provenance": "archive originale de sauvegarde (empreinte identique)",
+      "size_bytes": 2894385
+    },
+    {
+      "reference": "VEG04-B",
+      "file": "assets/world/vegetation/VEG04-B.png",
+      "original_name": "a_highly_detailed_illustrated_game_asset_sheet_on.png",
+      "sha256": "dee0552f1f314180ad10f0d75fc7589e1e02207b6b99e8638e1ed6ccbfe4112d",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "alpha_min_max": [
+        0,
+        254
+      ],
+      "pixels_alpha_zero": 520307,
+      "percent_alpha_zero": 33.08,
+      "status": "ARTISTIC_SOURCE_LOCAL",
+      "qualification": "PENDING",
+      "provenance": "archive originale de sauvegarde (empreinte identique)",
+      "size_bytes": 3166129
+    },
+    {
+      "reference": "VEG04-C",
+      "file": "assets/world/vegetation/VEG04-C.png",
+      "original_name": "a_highly_detailed_stylized_hand_painted_isometri.png",
+      "sha256": "c49ec47147522f164bfa771c5b716dbfed5f67a7647e35ffe36e67992c4fd6aa",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "alpha_min_max": [
+        0,
+        254
+      ],
+      "pixels_alpha_zero": 272104,
+      "percent_alpha_zero": 17.3,
+      "status": "ARTISTIC_SOURCE_LOCAL",
+      "qualification": "PENDING",
+      "provenance": "archive originale de sauvegarde (empreinte identique)",
+      "size_bytes": 3420813
+    },
+    {
+      "reference": "VEG05-A",
+      "file": "assets/world/vegetation/VEG05-A.png",
+      "original_name": "a_detailed_illustration_asset_a_high_detail_hand.png",
+      "sha256": "9051e1a90860329d32b9487582c60a419a13bb80750afc946b17514dac19480b",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_min_max": [
+        0,
+        255
+      ],
+      "pixels_alpha_zero": 441741,
+      "percent_alpha_zero": 28.091,
+      "status": "ARTISTIC_SOURCE_LOCAL",
+      "qualification": "PENDING",
+      "provenance": "archive originale de sauvegarde (empreinte identique)",
+      "size_bytes": 3405572
+    },
+    {
+      "reference": "VEG05-B",
+      "status": "ARTISTIC_SOURCE_LOCAL",
+      "original_name": "a_highly_detailed_colorful_hand_painted_illustra.png",
+      "source_file_id": "file_000000005a048210b625362c643a0d17",
+      "qualification": "PENDING",
+      "provenance": "fichier original de la génération, récupéré par identifiant distinct",
+      "file": "assets/world/vegetation/VEG05-B.png",
+      "sha256": "c18b9831d92e3d0f202d4b829bb9e19d94652622fa2c23337452512d15b675fc",
+      "size_bytes": 3711022,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "alpha_min_max": [
+        0,
+        254
+      ],
+      "pixels_alpha_zero": 425680,
+      "percent_alpha_zero": 27.064
+    },
+    {
+      "reference": "VEG05-C",
+      "file": "assets/world/vegetation/VEG05-C-option-1.png",
+      "original_name": "a_highly_detailed_vibrant_painterly_hd_concept_a.png",
+      "sha256": "ff3b7d889d6ffcd87398c787394d0d100a0cdba3ca9ea4e6f338ca5909d84bfe",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "alpha_min_max": [
+        0,
+        252
+      ],
+      "pixels_alpha_zero": 82380,
+      "percent_alpha_zero": 5.238,
+      "status": "SELECTION_PENDING",
+      "qualification": "PENDING",
+      "provenance": "archive originale de sauvegarde (empreinte identique)",
+      "size_bytes": 3959889
+    },
+    {
+      "reference": "VEG05-C",
+      "file": "assets/world/vegetation/VEG05-C-option-2.png",
+      "original_name": "a_richly_detailed_sunlit_mediterranean_woodland_d.png",
+      "sha256": "02e5fe8aa8066d7020cb3f81bbae8a2a621e3af06a61ed394c24b28e66d5fe6d",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "alpha_min_max": [
+        0,
+        251
+      ],
+      "pixels_alpha_zero": 28,
+      "percent_alpha_zero": 0.002,
+      "status": "SELECTION_PENDING",
+      "qualification": "PENDING",
+      "provenance": "archive originale de sauvegarde (empreinte identique)",
+      "size_bytes": 3985314
+    },
+    {
+      "reference": "VEG06-A",
+      "file": "assets/world/vegetation/VEG06-A.png",
+      "original_name": "a_highly_detailed_colorful_stylized_digital_illu.png",
+      "sha256": "b3b0df4d2dba4663d3d22b649db773e2486c425871efdd041b56d44e814fac2b",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "alpha_min_max": [
+        0,
+        253
+      ],
+      "pixels_alpha_zero": 48779,
+      "percent_alpha_zero": 3.101,
+      "status": "ARTISTIC_SOURCE_LOCAL",
+      "qualification": "PENDING",
+      "provenance": "archive originale de sauvegarde (empreinte identique)",
+      "size_bytes": 3667223
+    },
+    {
+      "reference": "VEG06-B",
+      "file": "assets/world/vegetation/VEG06-B.png",
+      "original_name": "a_highly_detailed_colorful_hand_painted_illustra.png",
+      "sha256": "512836fd8187bf3ea52fab4f1a3752c4cb27833814773240d1624c51362c1cc5",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "alpha_min_max": [
+        0,
+        253
+      ],
+      "pixels_alpha_zero": 83630,
+      "percent_alpha_zero": 5.317,
+      "status": "ARTISTIC_SOURCE_LOCAL",
+      "qualification": "PENDING",
+      "provenance": "archive originale de sauvegarde (empreinte identique)",
+      "size_bytes": 3842538
+    },
+    {
+      "reference": "VEG06-C",
+      "file": "assets/world/vegetation/VEG06-C.png",
+      "original_name": "a_highly_detailed_crisp_illustrated_painted_dese.png",
+      "sha256": "331752e4a2db238059f3cff1e21b74e46f4bd9210683336a696003a9c3a42db0",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "alpha_min_max": [
+        0,
+        254
+      ],
+      "pixels_alpha_zero": 834509,
+      "percent_alpha_zero": 53.057,
+      "status": "ARTISTIC_SOURCE_LOCAL",
+      "qualification": "PENDING",
+      "provenance": "archive originale de sauvegarde (empreinte identique)",
+      "size_bytes": 2646993
+    },
+    {
+      "reference": "VEG07-A",
+      "file": "assets/world/vegetation/VEG07-A.png",
+      "original_name": "a_highly_detailed_vibrant_digital_painting_illu.png",
+      "sha256": "4f8166841294477baa6468a24a57080b7e7754e70bda1cbfe60973b6181a9257",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "alpha_min_max": [
+        0,
+        252
+      ],
+      "pixels_alpha_zero": 18247,
+      "percent_alpha_zero": 1.16,
+      "status": "ARTISTIC_SOURCE_LOCAL",
+      "qualification": "PENDING",
+      "provenance": "archive originale de sauvegarde (empreinte identique)",
+      "size_bytes": 3629099
+    },
+    {
+      "reference": "VEG07-B",
+      "file": "assets/world/vegetation/VEG07-B-option-1.png",
+      "original_name": "wide_clean_digital_illustration_on_a_transparent.png",
+      "sha256": "210036d0d06a566a8d8fdefe559387c2fc228ff2c11cccfab3e9c54c4b463dc1",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "alpha_min_max": [
+        0,
+        254
+      ],
+      "pixels_alpha_zero": 564473,
+      "percent_alpha_zero": 35.888,
+      "status": "SELECTION_PENDING",
+      "qualification": "PENDING",
+      "provenance": "archive originale de sauvegarde (empreinte identique)",
+      "size_bytes": 3305552
+    },
+    {
+      "reference": "VEG07-B",
+      "file": "assets/world/vegetation/VEG07-B-option-2.png",
+      "original_name": "a_detailed_illustrated_nature_scene_on_a_transpar.png",
+      "sha256": "b70b917193f957585d108a888641939c7e8280420f98a5dcc7182285b25b4326",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "alpha_min_max": [
+        0,
+        254
+      ],
+      "pixels_alpha_zero": 462384,
+      "percent_alpha_zero": 29.398,
+      "status": "SELECTION_PENDING",
+      "qualification": "PENDING",
+      "provenance": "archive originale de sauvegarde (empreinte identique)",
+      "size_bytes": 3528374
+    },
+    {
+      "reference": "VEG07-C",
+      "file": "assets/world/vegetation/VEG07-C.png",
+      "original_name": "a_highly_detailed_vibrant_painterly_vector_style.png",
+      "sha256": "8d27cafcaba7c853f344192ca27aec8c768fb6082694ff003d72ab192ee5db02",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "alpha_min_max": [
+        0,
+        254
+      ],
+      "pixels_alpha_zero": 520813,
+      "percent_alpha_zero": 33.112,
+      "status": "ARTISTIC_SOURCE_LOCAL",
+      "qualification": "PENDING",
+      "provenance": "archive originale de sauvegarde (empreinte identique)",
+      "size_bytes": 3297368
+    },
+    {
+      "reference": "VEG08-A",
+      "file": "assets/world/vegetation/VEG08-A.png",
+      "original_name": "a_highly_detailed_stylized_digital_illustration_o.png",
+      "sha256": "15dfd73e4cc09a7e24ad669e2ca3ce20f68b57c0abd9a98e007c359d11088106",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "alpha_min_max": [
+        0,
+        254
+      ],
+      "pixels_alpha_zero": 442366,
+      "percent_alpha_zero": 28.125,
+      "status": "ARTISTIC_SOURCE_LOCAL",
+      "qualification": "PENDING",
+      "provenance": "archive originale de sauvegarde (empreinte identique)",
+      "size_bytes": 3367623
+    },
+    {
+      "reference": "VEG08-B",
+      "status": "ARTISTIC_SOURCE_LOCAL",
+      "original_name": "a_highly_detailed_colorful_stylized_illustration.png",
+      "source_file_id": "file_00000000b8b081f4a34daee11c4a2fa7",
+      "qualification": "PENDING",
+      "provenance": "fichier original de la génération, récupéré par identifiant distinct",
+      "file": "assets/world/vegetation/VEG08-B.png",
+      "sha256": "f802e39cd1476ba11a0b93ab14cd3a9e6acbf5d98acce8f5c084ee491b99ebc9",
+      "size_bytes": 3254969,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "alpha_min_max": [
+        2,
+        252
+      ],
+      "pixels_alpha_zero": 0,
+      "percent_alpha_zero": 0.0
+    },
+    {
+      "reference": "VEG08-C",
+      "file": "assets/world/vegetation/VEG08-C.png",
+      "original_name": "a_highly_detailed_colorful_stylized_illustration.png",
+      "sha256": "4bc3eb5b4449a3053e7bd93a79340e82de33094367ed47576a51fcf55044834f",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "alpha_min_max": [
+        0,
+        253
+      ],
+      "pixels_alpha_zero": 7483,
+      "percent_alpha_zero": 0.476,
+      "status": "ARTISTIC_SOURCE_LOCAL",
+      "qualification": "PENDING",
+      "provenance": "archive originale de sauvegarde (empreinte identique)",
+      "size_bytes": 2713401
+    },
+    {
+      "reference": "VEG09-A",
+      "file": "assets/world/vegetation/VEG09-A.png",
+      "original_name": "a_highly_detailed_stylized_game_art_illustrati.png",
+      "sha256": "0e82dd98807c0949b0c1d51f011c77c07c4c87a4cc38210a944fb91a481ce3ee",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "alpha_min_max": [
+        5,
+        252
+      ],
+      "pixels_alpha_zero": 0,
+      "percent_alpha_zero": 0.0,
+      "status": "ARTISTIC_SOURCE_LOCAL",
+      "qualification": "PENDING",
+      "provenance": "archive originale de sauvegarde (empreinte identique)",
+      "size_bytes": 3540555
+    },
+    {
+      "reference": "VEG09-B",
+      "file": "assets/world/vegetation/VEG09-B.png",
+      "original_name": "a_highly_detailed_colorful_digital_illustration.png",
+      "sha256": "7578b98f95b006ed2d9d5bf2a55dacb5ea87ae121123def9f79f021f5cdaafcd",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "alpha_min_max": [
+        0,
+        252
+      ],
+      "pixels_alpha_zero": 148,
+      "percent_alpha_zero": 0.009,
+      "status": "ARTISTIC_SOURCE_LOCAL",
+      "qualification": "PENDING",
+      "provenance": "archive originale de sauvegarde (empreinte identique)",
+      "size_bytes": 3484321
+    },
+    {
+      "reference": "VEG09-C",
+      "file": "assets/world/vegetation/VEG09-C.png",
+      "original_name": "a_highly_detailed_vivid_digital_illustration_of_a.png",
+      "sha256": "1831bec0cf6986cdb01f17daaa57629f075686e4e2635a7eba73ee9812e51049",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "alpha_min_max": [
+        3,
+        252
+      ],
+      "pixels_alpha_zero": 0,
+      "percent_alpha_zero": 0.0,
+      "status": "ARTISTIC_SOURCE_LOCAL",
+      "qualification": "PENDING",
+      "provenance": "archive originale de sauvegarde (empreinte identique)",
+      "size_bytes": 3425380
+    },
+    {
+      "reference": "VEG10-A",
+      "file": "assets/world/vegetation/VEG10-A.png",
+      "original_name": "îlot_de_toundra_arctique_détaillée.png",
+      "sha256": "ebc9bdd10f51691d984530301541f04c6e3345e08d1ef8e898029cf4001f8f5d",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_min_max": [
+        0,
+        255
+      ],
+      "pixels_alpha_zero": 621091,
+      "percent_alpha_zero": 39.497,
+      "status": "ARTISTIC_SOURCE_LOCAL",
+      "qualification": "PENDING",
+      "provenance": "archive originale de sauvegarde (empreinte identique)",
+      "size_bytes": 2776767
+    },
+    {
+      "reference": "VEG10-B",
+      "file": "assets/world/vegetation/VEG10-B.png",
+      "original_name": "a_highly_detailed_crisp_painterly_illustrated_na.png",
+      "sha256": "564de6a3cdc5856be4e0d50be6fbbb152fda22e67727ab2a5fa2190d7df1bd9a",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "alpha_min_max": [
+        25,
+        251
+      ],
+      "pixels_alpha_zero": 0,
+      "percent_alpha_zero": 0.0,
+      "status": "ARTISTIC_SOURCE_LOCAL",
+      "qualification": "PENDING",
+      "provenance": "archive originale de sauvegarde (empreinte identique)",
+      "size_bytes": 3432992
+    },
+    {
+      "reference": "VEG10-C",
+      "file": "assets/world/vegetation/VEG10-C.png",
+      "original_name": "a_highly_detailed_vibrant_digital_illustration_of.png",
+      "sha256": "84f7133d41584f9eac12fc9a4d4dc22c0143cb9da9e91c415bdd4c786c4aea77",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "alpha_min_max": [
+        5,
+        251
+      ],
+      "pixels_alpha_zero": 0,
+      "percent_alpha_zero": 0.0,
+      "status": "ARTISTIC_SOURCE_LOCAL",
+      "qualification": "PENDING",
+      "provenance": "archive originale de sauvegarde (empreinte identique)",
+      "size_bytes": 3397889
+    },
+    {
+      "reference": "VEG11-A",
+      "file": "assets/world/vegetation/VEG11-A.png",
+      "original_name": "a_high_detail_stylized_digital_illustration_of_a.png",
+      "sha256": "d85344fcdd1d08d184c965179a00bacff2409d44f8c025117fad8086fc4186da",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "alpha_min_max": [
+        0,
+        254
+      ],
+      "pixels_alpha_zero": 540918,
+      "percent_alpha_zero": 34.391,
+      "status": "ARTISTIC_SOURCE_LOCAL",
+      "qualification": "PENDING",
+      "provenance": "archive originale de sauvegarde (empreinte identique)",
+      "size_bytes": 3286168
+    },
+    {
+      "reference": "VEG11-B",
+      "file": "assets/world/vegetation/VEG11-B.png",
+      "original_name": "yggdrasil_l_arbre_monde_nordique.png",
+      "sha256": "87de1dfaa9e2100d27fcfc2b9df2fe651b0103afa9303849467c727b6953f7db",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_min_max": [
+        0,
+        255
+      ],
+      "pixels_alpha_zero": 468438,
+      "percent_alpha_zero": 29.789,
+      "status": "ARTISTIC_SOURCE_LOCAL",
+      "qualification": "PENDING",
+      "provenance": "archive originale de sauvegarde (empreinte identique)",
+      "size_bytes": 3413384
+    },
+    {
+      "reference": "VEG11-C",
+      "file": "assets/world/vegetation/VEG11-C.png",
+      "original_name": "a_highly_detailed_vibrant_fantasy_style_illustra.png",
+      "sha256": "3f50a244c343fc7dc24c00fd0165b254aac79df2b07acdb0e453275c68970c5c",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "alpha_min_max": [
+        0,
+        254
+      ],
+      "pixels_alpha_zero": 493600,
+      "percent_alpha_zero": 31.382,
+      "status": "ARTISTIC_SOURCE_LOCAL",
+      "qualification": "PENDING",
+      "provenance": "archive originale de sauvegarde (empreinte identique)",
+      "size_bytes": 3292570
+    },
+    {
+      "reference": "VEG11-D",
+      "file": "assets/world/vegetation/VEG11-D.png",
+      "original_name": "a_highly_detailed_vibrant_fantasy_realistic_digi.png",
+      "sha256": "ab369ca5c27f77ab70b958997680ad6547d0a1387ce4b12e35848124c99f1575",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "alpha_min_max": [
+        0,
+        252
+      ],
+      "pixels_alpha_zero": 19,
+      "percent_alpha_zero": 0.001,
+      "status": "ARTISTIC_SOURCE_LOCAL",
+      "qualification": "PENDING",
+      "provenance": "archive originale de sauvegarde (empreinte identique)",
+      "size_bytes": 3655169
+    },
+    {
+      "reference": "VEG12-A",
+      "file": "assets/world/vegetation/VEG12-A.png",
+      "original_name": "a_highly_detailed_colorful_fantasy_crystal_fore.png",
+      "sha256": "aaa42bebbfbe9033db6e9a2933f66f9127745a38904d23a0292cbc4429f10db8",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "alpha_min_max": [
+        0,
+        252
+      ],
+      "pixels_alpha_zero": 22,
+      "percent_alpha_zero": 0.001,
+      "status": "ARTISTIC_SOURCE_LOCAL",
+      "qualification": "PENDING",
+      "provenance": "archive originale de sauvegarde (empreinte identique)",
+      "size_bytes": 3676167
+    },
+    {
+      "reference": "VEG12-B",
+      "file": "assets/world/vegetation/VEG12-B.png",
+      "original_name": "a_highly_detailed_fantasy_landscape_illustration.png",
+      "sha256": "306e3bef50c88ff6628cb8469f4be488b1ac4773449a07eb9de1a18e741aece3",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "alpha_min_max": [
+        1,
+        251
+      ],
+      "pixels_alpha_zero": 0,
+      "percent_alpha_zero": 0.0,
+      "status": "ARTISTIC_SOURCE_LOCAL",
+      "qualification": "PENDING",
+      "provenance": "archive originale de sauvegarde (empreinte identique)",
+      "size_bytes": 4033916
+    },
+    {
+      "reference": "VEG12-C",
+      "file": "assets/world/vegetation/VEG12-C.png",
+      "original_name": "a_highly_detailed_fantasy_forest_illustration_vib.png",
+      "sha256": "de3de1882c50d2d9b50049f68fe08c815cbbb5a676352e6b0f2d0bad5a90ca20",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "alpha_min_max": [
+        0,
+        252
+      ],
+      "pixels_alpha_zero": 1310,
+      "percent_alpha_zero": 0.083,
+      "status": "ARTISTIC_SOURCE_LOCAL",
+      "qualification": "PENDING",
+      "provenance": "archive originale de sauvegarde (empreinte identique)",
+      "size_bytes": 3772867
+    }
+  ]
+}
