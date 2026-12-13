@@ -8,12 +8,17 @@ on:
       - 'tests/portraits/**'
       - 'scripts/portraits/**'
       - '_bmad-output/planning-artifacts/architecture/spike-portraits/**'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/portraits/v2/requirements-contracts.txt'
+      - '.github/workflows/bb-clean-06.yml'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   acceptance:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
     timeout-minutes: 30
     runs-on: ubuntu-latest
     steps:
@@ -22,6 +27,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt
+      - run: python -m pip check
       - name: V2 full suite
         run: |
           set -o pipefail

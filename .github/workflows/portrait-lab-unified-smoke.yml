@@ -2,6 +2,11 @@ name: Portrait Lab unified smoke
 on:
   push:
     branches: [feat/portrait-lab-unified, fix/portrait-lab-portable-ux, perf/portrait-lab-local-cache, main]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/portraits/v2/requirements-contracts.txt'
+      - '.github/workflows/portrait-lab-unified-smoke.yml'
 permissions:
   contents: read
 jobs:
@@ -12,7 +17,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -r scripts/portraits/v2/requirements-contracts.txt numpy
+      - run: pip install -r scripts/portraits/v2/requirements-contracts.txt
       - run: python -m unittest scripts.portraits.v2.tests.test_species_catalog scripts.portraits.v2.tests.test_lab_cache -v
       - run: |
           python - <<'PY'
