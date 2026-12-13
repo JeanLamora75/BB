@@ -1,0 +1,49 @@
+name: R02 P01 V2 review
+on:
+  push:
+    branches: [spike/world-map-ux]
+    paths:
+      - '.github/workflows/world-r02-p01.yml'
+      - 'scripts/world/v2/compose_r02_p01.py'
+      - 'scripts/world/v2/manifests/r02-p01.json'
+      - 'scripts/world/v2/catalogues/r02-p01.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compose:
+    if: github.ref == 'refs/heads/spike/world-map-ux'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt numpy==2.2.6 scipy==1.15.3
+      - run: python -m scripts.world.v2.compose_r02_p01 --commit "$GITHUB_SHA" --output r02-p01-review
+      - name: Verify protected resources and graphic support
+        run: |
+          git diff --exit-code cb9f95ff27caa85f162aa155efcc8438487affd8 HEAD -- assets lab/world scripts/portraits
+          python - <<'PY'
+          import json, hashlib, numpy as np
+          from pathlib import Path
+          from PIL import Image
+          p=Path('r02-p01-review')
+          e=json.loads((p/'composition-evidence.json').read_text())
+          mask=lambda n: np.asarray(Image.open(p/n).convert('L'))>0
+          o=mask('official-land-mask.png'); v=mask('land-mask.png'); a=mask('visual-gap-mask.png')
+          assert np.array_equal(a,v&~o)
+          assert not (o&~v).any()
+          assert a.sum()==e['visualGapPixels']>0
+          assert e['artisticStatus']=='PENDING_HUMAN'
+          for n,h in e['outputsSha256'].items():
+              assert hashlib.sha256((p/n).read_bytes()).hexdigest()==h
+              with Image.open(p/n) as im: im.verify()
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r02-p01-review
+          path: r02-p01-review/
+          if-no-files-found: error
