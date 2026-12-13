@@ -5,7 +5,6 @@ on:
     paths:
       - 'data/schema/players-v1.sql'
       - 'scripts/data-studio/**'
-      - '!scripts/data-studio/server.mjs'
       - '!scripts/data-studio/qualify-players.mjs'
       - '!scripts/data-studio/qualify-players-browser.py'
       - 'data/schema/**'

@@ -25,6 +25,11 @@ on:
       - 'tests/data-studio/races-morphology.test.mjs'
       - 'tests/browser/races-morphology.mjs'
       - 'tests/browser/shared-references-*.mjs'
+      - 'admin/data-studio/editors/races.mjs'
+      - 'scripts/data-studio/server.mjs'
+      - 'admin/data-studio/app.mjs'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
   workflow_dispatch:
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
@@ -63,7 +68,7 @@ jobs:
         run: node tests/browser/shared-references-data-studio.mjs
   historical:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -73,6 +78,19 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check && pnpm build
+      - run: pnpm test
+  distribution:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
       - run: node scripts/bb-lab-check-build.mjs
       - name: Record actual compiled changes
         run: |
@@ -88,7 +106,6 @@ jobs:
         run: |
           test -z "$(git status --porcelain --ignored --untracked-files=all -- dist lab/offline-assets.js ':(exclude)dist/world/**')"
           git diff --exit-code -- dist lab/offline-assets.js
-      - run: pnpm test
   smoke:
     runs-on: ubuntu-latest
     steps:

@@ -7,9 +7,9 @@ PL07.1 : commit a157dbb656c84be58776ceb9cf6e6cedd8dde958 ; cinq workflows, deux 
 - PR : qualification fonctionnelle selon chemins et dépendances ; cache pnpm et pip ; annulation uniquement des PR obsolètes (pas de production ni de main).
 - Main : conserver les qualifications exhaustives CLEAN-05 et CLEAN-07 existantes comme filet post-fusion.
 - Manuel : shared references, joueurs, lanceurs et CLEAN-05 accessibles via workflow_dispatch ; ne pas supprimer les commandes de test existantes.
-- Shared references : un workflow PR, plus de branches historiques automatiques ; fusion de la compilation historique et du contrôle distribution dans un seul job. Les autres jobs (Chromium, morphologie, portraits, portable) restent.
+- Shared references : un workflow PR, plus de branches historiques automatiques ; les jobs historiques et distribution restent distincts afin de conserver les noms des checks obligatoires potentiels.
 - CLEAN-05 PR : déclencher sur changements du moteur, du build, des profils/compétences/postes, pas sur empreinte seule ni morphologie JSON seule. Main conserve le déclenchement antérieur. Attention : les nouveaux chemins de dépendance doivent être réévalués lors des changements d'architecture.
-- Launcher : le serveur HTTP seul ne déclenche plus les migrations ; joueurs couvre l'intégration HTTP/PG ; les changements des scripts de lancement, schémas, DB et dépendances restent couverts.
+- Launcher : le serveur HTTP reste couvert par précaution ; seuls les scripts de qualification Joueurs sont exclus du déclenchement launcher.
 - Les workflows spécialisés CSV, effets et géographie conservent leurs déclenchements historiques et manuels ; optimisation conservatrice.
 - Aucun test de production graphique annulé, aucun changement de permissions, aucun changement applicatif.
 
