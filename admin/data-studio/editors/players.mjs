@@ -1,0 +1,91 @@
+const groups={
+ 'Identité':['first_name','last_name','nickname','gender','age','birthplace_id','height_cm','weight_kg'],
+ 'Profil sportif':['race_id','position_id','profile_id','ma','st','ag','av','skills'],
+ 'Santé':['fatigue','morale','injury_code','injury_until','niggling_injuries'],
+ 'Carrière':['team_id','is_captain','status','player_type'],
+ 'Économie':['value','salary'],
+ 'Statistiques':'xp reputation matches_played touchdowns completions interceptions casualties mvp_awards knockouts kills catches ejections'.split(' '),
+ 'Portrait':['portrait_path','portrait_config']
+};
+const labels={first_name:'Prénom',last_name:'Nom',nickname:'Surnom',gender:'Sexe',age:'Âge',birthplace_id:'Lieu de naissance',height_cm:'Taille (cm)',weight_kg:'Poids (kg)',race_id:'Race',position_id:'Poste',profile_id:'Profil',ma:'MA',st:'ST',ag:'AG',av:'AV',skills:'Compétences',fatigue:'Fatigue',morale:'Moral',injury_code:'Blessure',injury_until:'Fin de blessure (ISO)',niggling_injuries:'Blessures persistantes',team_id:'Équipe',is_captain:'Capitaine',status:'Statut',player_type:'Type',value:'Valeur',salary:'Salaire',xp:'XP',reputation:'Réputation',matches_played:'Matchs',touchdowns:'Touchdowns',completions:'Passes réussies',interceptions:'Interceptions',casualties:'Sorties',mvp_awards:'MVP',knockouts:'KO',kills:'Joueurs tués',catches:'Réceptions',ejections:'Expulsions',portrait_path:'Chemin du portrait',portrait_config:'Configuration du portrait',id:'UUID',created_at:'Création',updated_at:'Modification'};
+const required='first_name gender age race_id position_id ma st ag av value'.split(' ');
+const positive='age height_cm weight_kg ma st ag av'.split(' ');
+const counters=['fatigue','niggling_injuries',...groups.Statistiques];
+const numeric=[...positive,...counters,'value','salary','morale'];
+const relation={race_id:'races',position_id:'positions',profile_id:'profiles',injury_code:'injuries',birthplace_id:'destinations',skills:'skills'};
+const locked=['team_id','is_captain','id','created_at','updated_at'];
+const statuses={active:'Actif',retired:'Retraité',dead:'Décédé'};
+const types={regular:'Régulier',mercenary:'Mercenaire',star_player:'Star Player',journeyman:'Journalier'};
+const defaultCols=['first_name','race_id','position_id','ma','st','ag','av','xp','value','status'];
+const h=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
+const btn=(text,action,secondary=false)=>{const e=h('button',text,secondary?'secondary':'');e.type='button';e.onclick=action;return e;};
+const field=(label,control)=>{const e=h('label');e.append(h('span',label),control);return e;};
+export function attachPlayers({panel,api,contentLanguage}){
+ let catalog,mode='list',record=null,draft={},tab='Identité',dirty=false,saving=false,serial=0,timer,advanced=false,technical=false;
+ const query=new URLSearchParams({page:'1',limit:'25',sort:'first_name',dir:'asc'});
+ let columns=defaultCols.slice();
+ try{const p=JSON.parse(localStorage.getItem('bb.players.columns')||'null');if(Array.isArray(p))columns=p.filter(k=>defaultCols.concat(['age','reputation','id','created_at','updated_at']).includes(k));const n=localStorage.getItem('bb.players.limit');if(['25','50','100'].includes(n))query.set('limit',n);}catch{}
+ if(!columns.includes('first_name'))columns.unshift('first_name');
+ const msg=h('p');msg.setAttribute('role','status');
+ const tr=(k,v)=>{if(v===null||v===undefined||v==='')return '—';if(k==='status')return statuses[v]??v;if(k==='player_type')return types[v]??v;if(relation[k]){const one=id=>{const e=catalog?.[relation[k]]?.find(x=>x.id===id);return e?.labels?.[contentLanguage.language]??e?.label??id;};return Array.isArray(v)?v.map(one).join(', '):one(v);}return typeof v==='object'?JSON.stringify(v):typeof v==='boolean'?(v?'Oui':'Non'):String(v);};
+ function avatar(p,large=false){
+  const face=h('span','●','players-avatar'+(large?' large':''));face.setAttribute('aria-label','Portrait non disponible');
+  if(p.portrait_path){const img=h('img');img.alt='Portrait de '+name(p);img.loading='lazy';img.src='/api/players/portrait?path='+encodeURIComponent(p.portrait_path);img.onerror=()=>{face.replaceChildren(document.createTextNode('●'));face.setAttribute('aria-label','Portrait indisponible');};face.replaceChildren(img);if(large){const b=btn('Agrandir le portrait',()=>{const dialog=h('dialog');const full=h('img');full.src=img.src;full.alt=img.alt;full.className='players-full-portrait';dialog.append(full,btn('Fermer',()=>dialog.close(),true));dialog.addEventListener('close',()=>dialog.remove());document.body.append(dialog);dialog.showModal();},true);face.append(b);}}
+  return face;
+ }
+ const name=p=>[p.first_name,p.last_name].filter(Boolean).join(' ');
+ const options=(k)=>relation[k]?(catalog[relation[k]]??[]).map(x=>[x.id,tr(k,x.id)]):Object.entries(k==='status'?statuses:types);
+ function setQuery(k,v){if(v)query.set(k,v);else query.delete(k);query.set('page','1');clearTimeout(timer);timer=setTimeout(load,180);}
+ function select(k,opts,val,change,blank='Tous'){const e=h('select');e.setAttribute('aria-label',labels[k]??k);if(blank!==null)e.append(new Option(blank,''));for(const [v,l] of opts)e.append(new Option(l,v));e.value=val??'';e.onchange=()=>change(e.value);return e;}
+ function input(k,value,change,type='text'){const e=h('input');e.type=type;if(k==='q')e.placeholder='Rechercher un joueur…';e.value=value??'';e.setAttribute('aria-label',labels[k]??k);e.oninput=()=>change(e.value);return e;}
+ function leave(){if(saving)return false;if(dirty&&!confirm('Abandonner les modifications non enregistrées ?'))return false;dirty=false;serial++;clearTimeout(timer);panel.hidden=true;return true;}
+ async function open(){panel.hidden=false;if(!catalog){try{catalog=await api('/api/players/catalog');catalog.destinations=await api('/api/destinations');}catch(e){panel.replaceChildren(h('p',e.message),btn('Réessayer',open));return;}}mode='list';renderList();}
+ function renderList(){
+  panel.replaceChildren();const toolbar=h('div',undefined,'toolbar');
+  toolbar.append(input('q',query.get('q'),v=>setQuery('q',v),'search'),...['race_id','position_id','status'].map(k=>select(k,options(k),query.get(k),v=>setQuery(k,v),'Tous · '+labels[k])),btn('Nouveau joueur',()=>{mode='new';record=null;draft={status:'active',player_type:'regular',skills:[],...Object.fromEntries(counters.map(k=>[k,0]))};dirty=false;tab='Identité';renderDetail();}));
+  const indicators=h('div',undefined,'players-indicators'),results=h('div'),paging=h('div',undefined,'toolbar');results.dataset.playersResults='';indicators.dataset.playersCounts='';paging.dataset.playersPaging='';
+  const more=h('details');more.open=advanced;more.ontoggle=()=>advanced=more.open;more.append(h('summary','Filtres avancés'));const grid=h('div',undefined,'players-fields');
+  for(const k of ['gender','profile_id','player_type','injury_code','birthplace_id'])grid.append(field(labels[k],k==='gender'?input(k,query.get(k),v=>setQuery(k,v)):select(k,options(k),query.get(k),v=>setQuery(k,v))));
+  for(const k of numeric)for(const edge of ['min','max'])grid.append(field(labels[k]+' '+edge,input(k,query.get(k+'_'+edge),v=>setQuery(k+'_'+edge,v),'number')));
+  const skills=h('select');skills.multiple=true;skills.setAttribute('aria-label','Compétences');for(const [v,l] of options('skills')){const o=new Option(l,v);o.selected=query.getAll('skill').includes(v);skills.append(o);}skills.onchange=()=>{query.delete('skill');for(const o of skills.selectedOptions)query.append('skill',o.value);query.set('page','1');load();};grid.append(field('Compétences (toutes)',skills),field('Portrait',select('portrait',[['yes','Présent'],['no','Absent']],query.get('portrait'),v=>setQuery('portrait',v))));more.append(grid);
+  const prefs=h('details');prefs.append(h('summary','Colonnes et mode technique'));const choices=h('div',undefined,'players-fields');for(const k of [...defaultCols,'age','reputation','id','created_at','updated_at']){const c=h('input');c.type='checkbox';c.checked=columns.includes(k);c.disabled=k==='first_name';c.onchange=()=>{columns=c.checked?[...columns,k]:columns.filter(x=>x!==k);try{localStorage.setItem('bb.players.columns',JSON.stringify(columns));}catch{}load();};choices.append(field(labels[k],c));}prefs.append(choices);
+  panel.append(indicators,toolbar,more,prefs,btn('Réinitialiser les filtres',()=>{for(const k of [...query.keys()])if(!['limit','sort','dir'].includes(k))query.delete(k);query.set('page','1');renderList();},true),msg,results,paging);load();
+ }
+ async function load(){
+  if(mode!=='list'||panel.hidden)return;const n=++serial;msg.textContent='Chargement…';
+  try{const data=await api('/api/players?'+query);if(n!==serial||mode!=='list'||panel.hidden)return;
+   const indicators=panel.querySelector('[data-players-counts]'),results=panel.querySelector('[data-players-results]'),paging=panel.querySelector('[data-players-paging]');if(!results)return;
+   indicators.replaceChildren(...Object.entries(data.counts).map(([k,v])=>{const e=h('div',undefined,'players-metric');e.append(h('span',statuses[k]??'Total'),h('strong',v));return e;}));
+   const table=h('table'),head=h('thead'),hr=h('tr');for(const k of columns){const th=h('th');th.setAttribute('aria-sort',query.get('sort')===k?(query.get('dir')==='asc'?'ascending':'descending'):'none');const b=btn((k==='first_name'?'Joueur':labels[k])+(query.get('sort')===k?(query.get('dir')==='asc'?' ↑':' ↓'):''),()=>{query.set('dir',query.get('sort')===k&&query.get('dir')==='asc'?'desc':'asc');query.set('sort',k);query.set('page','1');load();},true);b.className='sort';th.append(b);hr.append(th);}head.append(hr);table.append(head);const body=h('tbody');
+   for(const p of data.rows){const row=h('tr');for(const k of columns){const td=h('td');if(k==='first_name'){const face=avatar(p);td.append(face,btn(name(p),async()=>{try{record=await api('/api/players/'+p.id);draft={...record};mode='detail';tab='Identité';dirty=false;renderDetail();}catch(e){msg.textContent=e.message;}},true));}else{td.textContent=tr(k,p[k]);if(k==='status')td.className='players-status-'+p.status;}row.append(td);}body.append(row);}table.append(body);const wrap=h('div',undefined,'table-wrap');wrap.append(table);
+   results.replaceChildren(data.rows.length?wrap:h('p',data.total?'Aucun joueur sur cette page.':data.counts.total?'Aucun résultat.':'Aucun joueur enregistré. Créez votre premier joueur.'));
+   const pages=Math.max(1,Math.ceil(data.total/data.limit));if(data.page>pages){query.set('page',String(pages));return load();}const prev=btn('Précédent',()=>{query.set('page',String(data.page-1));load();},true),next=btn('Suivant',()=>{query.set('page',String(data.page+1));load();},true);prev.disabled=data.page<=1;next.disabled=data.page>=pages;
+   paging.replaceChildren(prev,h('span',data.total+' résultats · '+data.page+'/'+pages),next,select('limit',[25,50,100].map(v=>[String(v),v+' par page']),String(data.limit),v=>{try{localStorage.setItem('bb.players.limit',v);}catch{}setQuery('limit',v);},null));msg.textContent='';
+  }catch(e){if(n===serial){msg.textContent=e.message;panel.querySelector('[data-players-results]')?.replaceChildren(btn('Réessayer',load,true));}}
+ }
+ function renderDetail(){
+  const editing=mode!=='detail';panel.replaceChildren();const top=h('div',undefined,'players-heading');
+  top.append(avatar(draft,true),h('h2',mode==='new'?'Nouveau joueur':name(record)),h('p',[tr('race_id',draft.race_id),tr('position_id',draft.position_id),tr('status',draft.status)].join(' · ')),h('p',['ma','st','ag','av','xp','value'].map(k=>labels[k]+' '+tr(k,draft[k])).join(' · ')));
+  const tabs=h('div',undefined,'toolbar');for(const t of Object.keys(groups)){const b=btn(t,()=>{tab=t;renderDetail();},t!==tab);b.setAttribute('aria-pressed',String(t===tab));tabs.append(b);}
+  const fields=h('div',undefined,'players-fields');const progress=h('p');const validRequired=k=>numeric.includes(k)?Number.isInteger(draft[k])&&(positive.includes(k)?draft[k]>0:draft[k]>=0):typeof draft[k]==='string'&&!!draft[k].trim();const refreshProgress=()=>progress.textContent=required.filter(validRequired).length+'/10 champs essentiels';
+  function change(k,v){draft[k]=v;dirty=true;refreshProgress();}
+  for(const k of groups[tab]){
+   let control;const v=draft[k];if(!editing||locked.includes(k))control=h('span',tr(k,v));
+   else if(k==='skills'){control=h('select');control.multiple=true;for(const [id,l] of options(k)){const o=new Option(l,id);o.selected=(v??[]).includes(id);control.append(o);}control.onchange=()=>change(k,[...control.selectedOptions].map(x=>x.value));}
+   else if(relation[k]||['status','player_type'].includes(k)){
+    let opts=options(k);if(k==='position_id'&&draft.race_id){const known=catalog.profiles.filter(p=>p.race===draft.race_id).map(p=>p.position);opts=opts.filter(([id])=>known.includes(id)||id===v);}if(k==='profile_id')opts=opts.filter(([id])=>catalog.profiles.some(p=>p.id===id&&p.race===draft.race_id&&p.position===draft.position_id));
+    control=select(k,opts,v,x=>{change(k,x||null);if(['race_id','position_id'].includes(k)){draft.profile_id=null;if(k==='race_id'&&!catalog.profiles.some(p=>p.race===x&&p.position===draft.position_id))draft.position_id=null;renderDetail();}else if(k==='profile_id'&&x&&confirm('Préremplir les caractéristiques, la valeur et les compétences depuis ce profil ?')){const p=catalog.profiles.find(y=>y.id===x);for(const n of ['ma','st','ag','av','skills'])draft[n]=p[n];draft.value=p.cost;renderDetail();}},'Sélectionner');
+   }else if(k==='portrait_config'){control=h('textarea');control.value=typeof v==='string'?v:v?JSON.stringify(v,null,2):'';control.oninput=()=>change(k,control.value);}
+   else{control=input(k,v,x=>change(k,x===''?null:numeric.includes(k)?Number(x):x),numeric.includes(k)?'number':'text');if(numeric.includes(k)){control.step='1';if(positive.includes(k))control.min='1';else if(k!=='morale')control.min='0';}}
+   const wrapper=field(labels[k]+(required.includes(k)?' *':''),control);
+   if(editing&&relation[k]&&control.tagName==='SELECT'){const find=h('input');find.type='search';find.placeholder='Rechercher dans les choix';find.setAttribute('aria-label','Rechercher '+labels[k]);find.oninput=()=>{const q=find.value.toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');for(const opt of control.options)opt.hidden=!opt.selected&&!opt.textContent.toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q);};wrapper.insertBefore(find,control);}
+   if(editing&&control.tagName==='INPUT'&&required.includes(k))control.required=true;
+   fields.append(wrapper);
+  }
+  const meta=h('details');meta.open=technical;meta.ontoggle=()=>technical=meta.open;meta.append(h('summary','Métadonnées techniques'),...['id','created_at','updated_at'].map(k=>h('p',labels[k]+' : '+tr(k,draft[k]))));
+  const actions=h('div',undefined,'toolbar');actions.append(btn(editing?'Annuler':'Retour aux joueurs',()=>{if(saving||dirty&&!confirm('Abandonner les modifications ?'))return;dirty=false;msg.textContent='';mode=mode==='edit'?'detail':'list';if(mode==='detail'){draft={...record};renderDetail();}else renderList();},true));
+  if(editing){const save=btn(mode==='new'?'Créer le joueur':'Enregistrer',async()=>{if(saving)return;const missing=required.find(k=>!validRequired(k));if(missing){tab=Object.keys(groups).find(t=>groups[t].includes(missing));msg.textContent=labels[missing]+' : valeur obligatoire ou invalide';renderDetail();return;}const payload={};for(const k of Object.values(groups).flat())if(!locked.includes(k)&&Object.hasOwn(draft,k)&&(mode==='new'||JSON.stringify(draft[k])!==JSON.stringify(record[k])))payload[k]=draft[k];try{if(typeof payload.portrait_config==='string')payload.portrait_config=payload.portrait_config.trim()?JSON.parse(payload.portrait_config):null;if(mode==='edit'&&!Object.keys(payload).length){msg.textContent='Aucune modification.';return;}if(payload.status==='dead'&&record?.status!=='dead'&&!confirm('Confirmer le passage au statut décédé ?'))return;saving=true;save.disabled=true;record=await api('/api/players'+(mode==='edit'?'/'+record.id:''),mode==='edit'?'PUT':'POST',mode==='edit'?{...payload,revision:record.revision}:payload);draft={...record};dirty=false;mode='detail';msg.textContent='Joueur enregistré.';renderDetail();}catch(e){msg.textContent=e.message;}finally{saving=false;save.disabled=false;}});actions.append(save);}else actions.append(btn('Modifier',()=>{mode='edit';draft={...record};msg.textContent='';renderDetail();}));
+  refreshProgress();panel.append(top,tabs,fields,meta,...(editing?[progress]:[]),msg,actions);
+ }
+ return {open,leave,languageChanged(){if(!panel.hidden&&catalog){if(mode==='list')renderList();else renderDetail();}}};
+}
