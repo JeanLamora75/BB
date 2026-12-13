@@ -1,7 +1,7 @@
 name: Data Studio players qualification
 on:
   push:
-    branches: [feature/data-studio-players-pl05]
+    branches: [feature/data-studio-players-pl05, fix/data-studio-players-r1]
   pull_request:
     branches: [main]
     paths:
