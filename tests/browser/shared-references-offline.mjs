@@ -26,7 +26,11 @@ try{
   const keys=await caches.keys();
   for(const name of keys){
    const c=await caches.open(name);
-   if(await c.match('/dist/shared-references.generated.js'))return true;
+   if(await c.match('/dist/shared-references.generated.js')){
+    const requests=await c.keys();
+    if(requests.some(r=>/\/(?:lab|dist)\/world\//.test(new URL(r.url).pathname)))throw Error('World Lab must not be cached by Match Lab');
+    return true;
+   }
   }
   return false;
  });

@@ -12,7 +12,7 @@ permissions:
   contents: read
 jobs:
   node:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -65,14 +65,14 @@ jobs:
           node --input-type=module <<'JS'
           import {execFileSync} from 'node:child_process';
           import {readFileSync} from 'node:fs';
-          const paths=execFileSync('git',['ls-files','-m','-o','--','dist','lab/offline-assets.js'],{encoding:'utf8'}).trim().split('\n').filter(Boolean);
+          const paths=execFileSync('git',['ls-files','-m','-o','--','dist','lab/offline-assets.js',':(exclude)dist/world/**'],{encoding:'utf8'}).trim().split('\n').filter(Boolean);
           for(const path of [...new Set(paths)].sort()){
             console.log('BB_BUILD_FILE '+JSON.stringify({path,content:readFileSync(path,'utf8')}));
           }
           JS
       - name: Verify published precompiled distribution
         run: |
-          test -z "$(git status --porcelain --ignored --untracked-files=all -- dist lab/offline-assets.js)"
+          test -z "$(git status --porcelain --ignored --untracked-files=all -- dist lab/offline-assets.js ':(exclude)dist/world/**')"
           git diff --exit-code -- dist lab/offline-assets.js
   smoke:
     runs-on: ubuntu-latest

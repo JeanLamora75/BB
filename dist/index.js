@@ -1,3 +1,4 @@
+import { SKILL_IDS, PLAYER_PROFILES } from "./shared-references.generated.js";
 export const WIDTH = 26, HEIGHT = 15, CELLS = 390;
 function integer(n, min, max) { if (!Number.isInteger(n) || n < min || n > max)
     throw new RangeError('Valeur hors limites'); }
@@ -35,7 +36,7 @@ export class Board {
         if (occ[i] !== this.#occupancy[i] || z[0][i] !== this.#zones[0][i] || z[1][i] !== this.#zones[1][i])
             throw new Error('Terrain incohérent'); }
 }
-export const SKILLS = Object.freeze({ Block: 0, Dodge: 1, SureHands: 2, Pass: 3, Catch: 4, Sprint: 5, Leap: 6 });
+export const SKILLS = Object.freeze(SKILL_IDS);
 export function skillMask(ids) { const m = new Uint32Array(2); for (const id of ids) {
     integer(id, 0, 63);
     m[id >>> 5] = (m[id >>> 5] | (1 << (id & 31))) >>> 0;
@@ -45,11 +46,14 @@ function profile(role, ma, st, ag, av, cost, skills = []) { return Object.freeze
 function team(id, name, rerollCost, groups) { const players = []; for (const [count, p] of groups)
     for (let i = 0; i < count; i++)
         players.push(Object.freeze({ id: id + String(players.length + 1).padStart(2, '0'), profile: p })); return Object.freeze({ id, name, rerollCost, players: Object.freeze(players) }); }
-const S = SKILLS;
+function referenceProfile(id) {
+    const p = PLAYER_PROFILES[id];
+    return profile(p.position, p.ma, p.st, p.ag, p.av, p.cost, p.skills.map(skill => SKILLS[skill]));
+}
 export const TEAMS = Object.freeze([
-    team('H', "Lions d'Acier", 50000, [[6, profile('lineman', 6, 3, 3, 8, 50000)], [2, profile('thrower', 6, 3, 3, 8, 70000, [S.SureHands, S.Pass])], [2, profile('catcher', 8, 2, 3, 7, 70000, [S.Catch, S.Dodge])], [2, profile('blitzer', 7, 3, 3, 8, 90000, [S.Block])]]),
-    team('O', 'Crânes Rouges', 60000, [[6, profile('lineman', 5, 3, 3, 9, 50000)], [2, profile('thrower', 5, 3, 3, 8, 70000, [S.SureHands, S.Pass])], [2, profile('black-orc', 4, 4, 2, 9, 80000)], [2, profile('blitzer', 6, 3, 3, 9, 80000, [S.Block])]]),
-    team('E', "Flèches d'Émeraude", 50000, [[6, profile('lineman', 7, 3, 4, 7, 70000)], [1, profile('thrower', 7, 3, 4, 7, 90000, [S.Pass])], [2, profile('catcher', 8, 2, 4, 7, 90000, [S.Catch, S.Dodge, S.Sprint])], [2, profile('wardancer', 8, 3, 4, 7, 120000, [S.Block, S.Dodge, S.Leap])]])
+    team('H', "Lions d'Acier", 50000, [[6, referenceProfile('human_lineman')], [2, referenceProfile('human_thrower')], [2, referenceProfile('human_catcher')], [2, referenceProfile('human_blitzer')]]),
+    team('O', 'Crânes Rouges', 60000, [[6, referenceProfile('orc_lineman')], [2, referenceProfile('orc_thrower')], [2, referenceProfile('orc_black_orc')], [2, referenceProfile('orc_blitzer')]]),
+    team('E', "Flèches d'Émeraude", 50000, [[6, referenceProfile('elf_lineman')], [1, referenceProfile('elf_thrower')], [2, referenceProfile('elf_catcher')], [2, referenceProfile('elf_wardancer')]])
 ]);
 export function instantiate(t, side) { integer(side, 0, 1); return Object.freeze(t.players.map(p => Object.freeze({ id: `${side}:${p.id}`, profile: p.profile }))); }
 export const RNG_VERSION = 'xoshiro128ss-v1';
