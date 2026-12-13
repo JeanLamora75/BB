@@ -1,0 +1,110 @@
+{
+  "branch": "spike/world-map-ux-v3",
+  "protocolCommit": "4ebe1cb35b24e2e4da4a9bbeffdea9871d1c0085",
+  "artistic": "DIRECTION_AND_R2_DESTINATIONS_VALIDATED",
+  "technical": "LOCAL_EVIDENCE_ARCHIVED",
+  "compatibility": "PENDING",
+  "publication": "PARTIAL_TEXT_VERIFIED_BINARY_PENDING",
+  "archive": {
+    "filename": "BB-GFX-V3-R02-sauvegarde.zip",
+    "sha256": "1cccbafbeb5b615d925f33e56736178ff2ed1e422665d2b1ee0105d8f4005294",
+    "status": "LOCAL_ONLY"
+  },
+  "files": [
+    {
+      "name": "carte_fantastique_peinte_des_terres_sauvages.png",
+      "sha256": "608c9436d96713bdc8b3eb1eef46e0576c51485adb7d8854a55f220d19e6e65b",
+      "publication": "PENDING_BINARY_TRANSFER"
+    },
+    {
+      "name": "R02-V3-R2-calque.png",
+      "sha256": "13b6113b1db6de1849a7c98975b366e5335dbb42f8b70e32cee287e5980755a5",
+      "publication": "PENDING_BINARY_TRANSFER"
+    },
+    {
+      "name": "R02-V3-R2-montage.png",
+      "sha256": "23c8e820b49a74878598b3749e5c4b81c813bae761ea6021f66da5d87e3f229d",
+      "publication": "PENDING_BINARY_TRANSFER"
+    },
+    {
+      "name": "R02-V3-R2-compose.py",
+      "sha256": "7dc97807b559e13395c19df50eb0ae84f3898dbd750e4671f8ecae62805d23e6",
+      "publication": "REMOTE_TEXT_READBACK_VERIFIED"
+    },
+    {
+      "name": "R02-V3-R2-preuves.json",
+      "sha256": "8342df82be35023a21045b57d6ff963362103da4c30441b178d3c9bf0b482cb9",
+      "publication": "REMOTE_TEXT_READBACK_VERIFIED"
+    },
+    {
+      "name": "R02-V3-recale-fond.png",
+      "sha256": "0ffce5984e3434511ebee44206408d93d15683e98a0d02ced52ba3a5b458cf90",
+      "publication": "PENDING_BINARY_TRANSFER"
+    },
+    {
+      "name": "R02-V3-recale-masque.png",
+      "sha256": "bc9bf13cde91a4e47f3c64baa1cff0d79f2dc851505ed5d4eaf5e8a7f5b0b0bc",
+      "publication": "PENDING_BINARY_TRANSFER"
+    },
+    {
+      "name": "R02-V3-recale-montage.png",
+      "sha256": "95a34b9d97a8201fb0ee17e8f69e73ced48fd03b73dacc34869d995bf805f72c",
+      "publication": "PENDING_BINARY_TRANSFER"
+    },
+    {
+      "name": "R02-V3-recale-comparatif.png",
+      "sha256": "44a492d5381f75455309653400af9539e5d4ae8dd28b9e657b9d3f82b51522d4",
+      "publication": "PENDING_BINARY_TRANSFER"
+    },
+    {
+      "name": "R02-V3-recalage.py",
+      "sha256": "a3a708da18d500dc7ee969d2e3dc75dd723151119da1a610c935a86c36ba59e3",
+      "publication": "REMOTE_TEXT_READBACK_VERIFIED"
+    },
+    {
+      "name": "R02-V3-recale-preuves.json",
+      "sha256": "52a7794688920624988a63e4ec831f1f8515d7e1a3033414cc2aa09e77d6b40f",
+      "publication": "REMOTE_TEXT_READBACK_VERIFIED"
+    },
+    {
+      "name": "R02-V3-littoraux-fond.png",
+      "sha256": "186f9f8a6155d0947d6465d2224f35d6ecbdc0a40d35deb5a5fb1f6bc95b73d6",
+      "publication": "PENDING_BINARY_TRANSFER"
+    },
+    {
+      "name": "R02-V3-littoraux-montage.png",
+      "sha256": "18975591047a51ae8df7bcfb9c78a88547491dafcd4756fde4b17db490f25e07",
+      "publication": "PENDING_BINARY_TRANSFER"
+    },
+    {
+      "name": "R02-V3-littoraux-comparatif.png",
+      "sha256": "a7ffea5bb01a4dc0cbcebee7549de56aaa0718f9dea579e107295fc4c7ada563",
+      "publication": "PENDING_BINARY_TRANSFER"
+    },
+    {
+      "name": "R02-V3-littoraux.py",
+      "sha256": "74fd3bbecab5a6cf38f464b24c9d305835081eb41072c7fd3435bc68012a1b58",
+      "publication": "REMOTE_TEXT_READBACK_VERIFIED"
+    },
+    {
+      "name": "R02-V3-littoraux-preuves.json",
+      "sha256": "8f861d07ee08fa55dd1bfa01d215c0079ae8e5e7e96a355e1815134bf38c3d48",
+      "publication": "REMOTE_TEXT_READBACK_VERIFIED"
+    },
+    {
+      "name": "R02-V3-destinations-calque.png",
+      "sha256": "f78d20cc2f9ac0223750b0ec4fb03c2e2ecc0029a8ce3b377903c07078f8a24e",
+      "publication": "PENDING_BINARY_TRANSFER"
+    },
+    {
+      "name": "R02-V3-montage-Pillow.png",
+      "sha256": "ec3dd0489cf3b0db72c17c49f30b3cba3f13f0cdb1eae34e417a068ff6d5e9bb",
+      "publication": "PENDING_BINARY_TRANSFER"
+    }
+  ],
+  "sourceArtifacts": [
+    16684468299,
+    16683288898
+  ],
+  "notes": "Les six textes ont été relus à distance et comparés à leur contenu Files; les empreintes ci-dessus sont celles des fichiers locaux. Les PNG ne sont pas publiés. Les scripts historiques nécessitent les fichiers de l'archive et une adaptation des chemins pour une exécution CI. Ne pas déclarer la qualification complète."
+}
