@@ -10,6 +10,7 @@ const names=(name,id)=>['fr','en'].map(lang=>{
  return labels.catalogs.get(lang)?.get(key)??labels.catalogs.get('en')?.get(key)??key;
 });
 export const domain={...domainConfig,
+ injuries:Object.fromEntries(shared.injuries.injuries.map(({id,...injury})=>{const [fr,en]=names('injuries',id);return [id,{fr,en,...injury}];})),
  races:Object.fromEntries(shared.races.races.map(({id})=>[id,names('races',id)])),
  positions:Object.fromEntries(shared.positions.positions.map(({id})=>[id,names('positions',id)])),
  skills:Object.fromEntries(shared.skills.skills.map(({id,engineId})=>[id,[...names('skills',id),engineId]]))

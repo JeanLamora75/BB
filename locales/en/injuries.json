@@ -1,0 +1,56 @@
+{
+  "badly_hurt": {
+    "name": "Badly hurt"
+  },
+  "broken_ribs": {
+    "name": "Broken ribs"
+  },
+  "groin_strain": {
+    "name": "Groin strain"
+  },
+  "gouged_eye": {
+    "name": "Gouged eye"
+  },
+  "broken_jaw": {
+    "name": "Broken jaw"
+  },
+  "fractured_arm": {
+    "name": "Fractured arm"
+  },
+  "fractured_leg": {
+    "name": "Fractured leg"
+  },
+  "smashed_hand": {
+    "name": "Smashed hand"
+  },
+  "pinched_nerve": {
+    "name": "Pinched nerve"
+  },
+  "damaged_back": {
+    "name": "Damaged back"
+  },
+  "smashed_knee": {
+    "name": "Smashed knee"
+  },
+  "smashed_hip": {
+    "name": "Smashed hip"
+  },
+  "smashed_ankle": {
+    "name": "Smashed ankle"
+  },
+  "serious_concussion": {
+    "name": "Serious concussion"
+  },
+  "fractured_skull": {
+    "name": "Fractured skull"
+  },
+  "broken_neck": {
+    "name": "Broken neck"
+  },
+  "smashed_collar_bone": {
+    "name": "Smashed collar bone"
+  },
+  "dead": {
+    "name": "Dead"
+  }
+}
