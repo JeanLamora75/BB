@@ -5,7 +5,7 @@ import {loadSharedReferences,validateSharedReferences,renderEngineReferences,che
 import {SKILLS,TEAMS} from '../dist/index.js';
 const data=await loadSharedReferences();
 test('validated shared references and deterministic generated engine',async()=>{
- assert.deepEqual(Object.values(data).map(c=>Object.values(c).find(Array.isArray).length),[4,6,7,12]);
+ assert.deepEqual(Object.values(data).map(c=>Object.values(c).find(Array.isArray).length),[4,7,7,12]);
  assert.deepEqual(SKILLS,{Block:0,Dodge:1,SureHands:2,Pass:3,Catch:4,Sprint:5,Leap:6});
  assert.equal(await readFile(new URL('../src/shared-references.generated.ts',import.meta.url),'utf8'),renderEngineReferences(data));
  await checkInitialTranslations(data);

@@ -10,3 +10,9 @@ Le cache hors ligne existant inclut les modules JavaScript compilés.
 Le catalogue graphique conserve ses sources spécialisées, avec contrôle d'appartenance des races.
 Les profils actuels sont expérimentaux, pas des restrictions définitives de recrutement.
 Les références historiques inconnues restent lisibles et exportables ; une nouvelle sauvegarde ou un import invalide est refusé jusqu'à correction explicite.
+
+## Postes et équipements du Portrait Lab
+
+Le sélecteur d'équipements intersecte les postes métier et les associations graphiques natives. Il affiche les libellés communs français (anglais en repli) et expose aussi les libellés anglais. Les nouvelles requêtes utilisent les identifiants métier. Les anciennes requêtes et lignes aléatoires conservent leurs identifiants graphiques historiques pour rester compatibles. Les ressources et leurs empreintes restent inchangées.
+
+Les cinq associations existantes sont lineman / trois-quarts, blocker / bloqueur, blitzer / blitzer, thrower / lanceur et catcher / receveur. Les quatre catalogues ne comportent aucune association pour black-orc ou wardancer : ces postes sont signalés indisponibles, jamais assimilés automatiquement à un autre poste. Aucun profil sportif blocker n'est créé.

@@ -14,12 +14,17 @@ on:
       - 'tsconfig.json'
       - '.gitattributes'
       - '.github/workflows/bb-clean-05.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'data/references/**'
+      - '.github/workflows/bb-clean-05.yml'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   portable:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
     strategy:
       fail-fast: false
       matrix:
@@ -56,7 +61,7 @@ jobs:
         shell: cmd
         run: Test-BB-Lab.bat --check
   browser:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:

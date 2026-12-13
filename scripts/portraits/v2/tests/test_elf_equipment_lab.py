@@ -17,7 +17,7 @@ class ElfEquipmentTests(unittest.TestCase):
             colored=lab_equipment.component_layer(ROOT,item,("#224488","#ddaa22"),'elf')
             self.assertEqual(neutral.getchannel("A").tobytes(),colored.getchannel("A").tobytes())
             self.assertNotEqual(neutral.tobytes(),colored.tobytes())
-        for pos in lab_equipment.LABELS:
+        for pos in (row['id'] for row in lab_equipment.options(ROOT, 'elf')['positions']):
             for helmet in ('0','1'):
                 for skin in ('C00','C05'):
                     image=lab_elf.render_selection(ROOT,dict(selection,position=pos,helmet_visible=helmet,skin=skin,team_primary='#224488',team_secondary='#ddaa22'))

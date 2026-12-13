@@ -16,5 +16,8 @@
   },
   "wardancer": {
     "name": "Danseur de guerre"
+  },
+  "blocker": {
+    "name": "Bloqueur"
   }
 }
