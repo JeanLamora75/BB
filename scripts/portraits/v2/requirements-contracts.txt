@@ -1,2 +1,5 @@
+# Runtime BB-GFX V2 : versions directes alignées sur scripts/bb-portrait-portable.mjs.
 jsonschema==4.25.1
 Pillow==11.3.0
+numpy==2.2.6
+scipy==1.15.3

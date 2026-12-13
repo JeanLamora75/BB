@@ -22,12 +22,17 @@ on:
       - 'tsconfig.json'
       - '.agents/**'
       - '.gitattributes'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/portraits/v2/requirements-contracts.txt'
+      - '.github/workflows/bb-clean-07.yml'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   audit:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -48,7 +53,7 @@ jobs:
           path: ${{ runner.temp }}/clean07/
           if-no-files-found: warn
   fresh-clone:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -104,7 +109,7 @@ jobs:
             ${{ runner.temp }}/fresh-migration/migration/migration-index.json
           if-no-files-found: warn
   resume-integrity:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

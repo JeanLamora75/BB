@@ -12,5 +12,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -r scripts/portraits/v2/requirements-contracts.txt numpy
+      - run: pip install -r scripts/portraits/v2/requirements-contracts.txt
       - run: python -m unittest scripts.portraits.v2.tests.test_species_catalog -v
