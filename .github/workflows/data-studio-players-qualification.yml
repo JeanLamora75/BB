@@ -21,3 +21,42 @@ jobs:
           node-version: '22'
       - run: node --test tests/data-studio/players.test.mjs
       - run: node --check admin/data-studio/editors/players.mjs && node --check admin/data-studio/app.mjs && node --check scripts/data-studio/server.mjs
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: bb_owner
+          POSTGRES_PASSWORD: bb_launcher_ci_only
+          POSTGRES_DB: postgres
+        ports:
+          - 55439:5432
+        options: >-
+          --health-cmd "pg_isready -U bb_owner -d postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: corepack enable && pnpm install --frozen-lockfile
+      - run: node scripts/data-studio/qualify-launcher-schema.mjs
+        env:
+          BB_LAUNCHER_CI: '1'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.51.0 && python -m playwright install --with-deps chromium
+      - run: node scripts/data-studio/qualify-players.mjs
+        env:
+          BB_PLAYERS_CI: '1'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: players-browser-screenshots
+          path: artifacts/players/
+          if-no-files-found: warn
