@@ -1,0 +1,29 @@
+{
+  "archive_sha256": "a9d983c1f679a7aebf0bad63cbb9085d4896f1b4310d89a626c5e827231f2a00",
+  "geometry_sha256": "0561d03b71b1e15e033c6681d7b81a734366f739023a37286a6ed3bd2d0698cf",
+  "manifest_sha256": "9233feff484538945a80e13d9329358ab3dd243997dd39a87aa4bc9afece12a3",
+  "native_mask_matches_CI_45_official_mask": true,
+  "native_dimensions": [
+    1233,
+    1485
+  ],
+  "output_dimensions": [
+    1143,
+    1376
+  ],
+  "official_land_pixels": 1184030,
+  "official_water_pixels": 388738,
+  "estimated_source_water_on_official_land": 192572,
+  "estimated_source_land_on_official_water": 179395,
+  "mask_selection_mismatch_pixels": 0,
+  "destinations": {
+    "M": 10,
+    "V": 43,
+    "P": 25
+  },
+  "anchors_identical": 78,
+  "anchors_outside_official_land": [],
+  "destination_layer_sha256": "13b6113b1db6de1849a7c98975b366e5335dbb42f8b70e32cee287e5980755a5",
+  "sea_patch_fraction": 1.0,
+  "caveat": "Source sea classification is heuristic; exact mask selection is not semantic or artistic validation."
+}
