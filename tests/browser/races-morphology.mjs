@@ -13,6 +13,7 @@ try{
  const page=await browser.newPage({viewport:{width:1440,height:1000}});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(studio.url);
+ await page.waitForFunction(()=>typeof document.getElementById('racesOpen')?.onclick==='function');
  await page.locator('#contentLanguage').selectOption('fr');
  await page.locator('#racesOpen').click();
  const panel=page.locator('#raceArea'),mean=panel.locator('[data-sex=male][data-metric=height_cm][data-bound=mean]');
@@ -28,7 +29,9 @@ try{
  assert.equal(await page.locator('html').getAttribute('data-studio-theme'),'dark');
  await page.screenshot({path:'artifacts/races/02-en-dark.png',fullPage:true});
  await studio.close();studio=await startDataStudio({port:0,db:db()});
- await page.goto(studio.url);await page.locator('#racesOpen').click();await mean.waitFor();
+ await page.goto(studio.url);
+ await page.waitForFunction(()=>typeof document.getElementById('racesOpen')?.onclick==='function');
+ await page.locator('#racesOpen').click();await mean.waitFor();
  assert.equal(await mean.inputValue(),'184');
  await page.locator('#playersOpen').click();
  await page.locator('#playerArea').getByRole('button',{name:'+ Nouveau joueur',exact:true}).click();
@@ -37,4 +40,4 @@ try{
  assert.deepEqual(races,['','human','orc','elf','dwarf']);
  assert.deepEqual(errors,[]);
  console.log('PASS morphology browser, persistence after restart, languages, player race selector');
-}finally{if(browser)await browser.close();if(studio)await studio.close();await writeFile(file,original);}
+}catch(e){if(browser){for(const context of browser.contexts())for(const page of context.pages()){console.error('Browser failure:',await page.locator('body').innerText().catch(()=>''));await page.screenshot({path:'artifacts/races/99-failure.png',fullPage:true}).catch(()=>{});}}throw e;}finally{if(browser)await browser.close();if(studio)await studio.close();await writeFile(file,original);}
