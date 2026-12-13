@@ -7,6 +7,7 @@ with sync_playwright() as p:
     page=browser.new_page(viewport={"width":1600,"height":1000},color_scheme="light")
     page.on("pageerror",lambda e: print("PAGE ERROR:",e))
     page.goto(sys.argv[1])
+    expect(page.locator("#overview")).to_be_visible(timeout=15000)
     page.locator("#playersOpen").click()
     panel=page.locator("#playerArea")
     expect(panel.get_by_role("button",name="Éloïse Qualification")).to_be_visible(timeout=15000)
