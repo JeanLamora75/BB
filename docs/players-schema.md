@@ -1,0 +1,3 @@
+# PL03 — Table players
+
+Le schéma SQL est dans `data/schema/players-v1.sql`. Le lanceur initialise les nouvelles bases ; une base existante sans players est bloquée avant tout DDL. Diagnostic : `node scripts/data-studio/migrate-players.mjs --check`. Migration locale uniquement après sauvegarde restaurable vérifiée et GO explicite : `node scripts/data-studio/migrate-players.mjs --apply-after-backup`. Les transactions sont indépendantes par base ; une reprise vérifie les deux états et ne recrée pas une table conforme. Les rôles applicatifs disposent de SELECT, INSERT, UPDATE, sans DELETE ni TRUNCATE. Les référentiels JSON restent inchangés. Qualification PostgreSQL 18 dans le workflow Data Studio launcher qualification. Aucun joueur historique importé.
