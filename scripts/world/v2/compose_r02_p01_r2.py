@@ -186,7 +186,7 @@ def run(commit,out,pct):
         marker=im(matches[0]); marker.thumbnail((30,30),Image.Resampling.LANCZOS)
         overlay.alpha_composite(marker,(round(x-marker.width/2),round(y-marker.height)))
     review=Image.alpha_composite(review,overlay)
-    out.mkdir(exist_ok=False)
+    out.mkdir(parents=True, exist_ok=False)
     for name,pic in [('R02-fond',final),('R02-revue',review),('land-mask',land),('official-land-mask',official_land),('visual-gap-mask',gap_mask),('water-protection',watermask),('terrain',terrain),('layer-relief',layers['relief']),('layer-vegetation',layers['vegetation']),('layer-interactions',overlay)]:
         pic.save(out/(name+'.png'))
     review.convert('RGB').save(out/'R02-apercu.jpg',quality=94)
