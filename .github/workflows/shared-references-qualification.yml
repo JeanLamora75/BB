@@ -20,16 +20,21 @@ jobs:
         with:
           node-version: '22'
       - run: corepack enable && pnpm install --frozen-lockfile
-      - run: pnpm check && pnpm build
+      - id: build
+        run: pnpm check && pnpm build
       - run: pnpm test:data-studio
-      - run: |
+      - id: browser
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
           npm install --prefix "$RUNNER_TEMP/bb-browser" --no-save playwright@1.51.1
           "$RUNNER_TEMP/bb-browser/node_modules/.bin/playwright" install --with-deps chromium
       - name: Match Lab offline browser
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
         env:
           BB_BROWSER_MODULE: ${{ runner.temp }}/bb-browser/node_modules/playwright/index.mjs
         run: node tests/browser/shared-references-offline.mjs
       - name: Data Studio shared selectors
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
         env:
           BB_BROWSER_MODULE: ${{ runner.temp }}/bb-browser/node_modules/playwright/index.mjs
         run: node tests/browser/shared-references-data-studio.mjs
@@ -60,14 +65,14 @@ jobs:
           node --input-type=module <<'JS'
           import {execFileSync} from 'node:child_process';
           import {readFileSync} from 'node:fs';
-          const paths=execFileSync('git',['ls-files','-m','-o','--exclude-standard','--','dist','lab/offline-assets.js'],{encoding:'utf8'}).trim().split('\n').filter(Boolean);
+          const paths=execFileSync('git',['ls-files','-m','-o','--','dist','lab/offline-assets.js'],{encoding:'utf8'}).trim().split('\n').filter(Boolean);
           for(const path of [...new Set(paths)].sort()){
             console.log('BB_BUILD_FILE '+JSON.stringify({path,content:readFileSync(path,'utf8')}));
           }
           JS
       - name: Verify published precompiled distribution
         run: |
-          test -z "$(git status --porcelain -- dist lab/offline-assets.js)"
+          test -z "$(git status --porcelain --ignored --untracked-files=all -- dist lab/offline-assets.js)"
           git diff --exit-code -- dist lab/offline-assets.js
   smoke:
     runs-on: ubuntu-latest
