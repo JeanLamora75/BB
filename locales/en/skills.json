@@ -1,0 +1,23 @@
+{
+  "block": {
+    "name": "Block"
+  },
+  "dodge": {
+    "name": "Dodge"
+  },
+  "surehands": {
+    "name": "Sure Hands"
+  },
+  "pass": {
+    "name": "Pass"
+  },
+  "catch": {
+    "name": "Catch"
+  },
+  "sprint": {
+    "name": "Sprint"
+  },
+  "leap": {
+    "name": "Leap"
+  }
+}

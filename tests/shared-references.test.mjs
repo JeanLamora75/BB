@@ -1,0 +1,29 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {loadSharedReferences,validateSharedReferences,renderEngineReferences,checkInitialTranslations} from '../scripts/shared-references.mjs';
+import {SKILLS,TEAMS} from '../dist/index.js';
+const data=await loadSharedReferences();
+test('validated shared references and deterministic generated engine',async()=>{
+ assert.deepEqual(Object.values(data).map(c=>Object.values(c).find(Array.isArray).length),[4,6,7,12]);
+ assert.deepEqual(SKILLS,{Block:0,Dodge:1,SureHands:2,Pass:3,Catch:4,Sprint:5,Leap:6});
+ assert.equal(await readFile(new URL('../src/shared-references.generated.ts',import.meta.url),'utf8'),renderEngineReferences(data));
+ await checkInitialTranslations(data);
+});
+test('reject duplicates, collisions, unknown links and invalid engine ids',()=>{
+ for(const change of [d=>d.races.races.push({id:'human'}),d=>d.positions.positions.push({id:'black_orc'}),d=>d.skills.skills[1].engineId=0,d=>d.skills.skills[1].engineId=64,d=>d.player_profiles.profiles[0].race='unknown',d=>d.player_profiles.profiles[0].skills=['unknown'],d=>d.player_profiles.profiles[1].skills=['Pass','Pass']]){
+  const copy=structuredClone(data);change(copy);assert.throws(()=>validateSharedReferences(copy));
+ }
+});
+test('historical teams and player profiles are unchanged',()=>{
+ const expected=[["human_lineman",{"race":"human","position":"lineman","ma":6,"st":3,"ag":3,"av":8,"cost":50000,"skills":[]}],["human_thrower",{"race":"human","position":"thrower","ma":6,"st":3,"ag":3,"av":8,"cost":70000,"skills":["SureHands","Pass"]}],["human_catcher",{"race":"human","position":"catcher","ma":8,"st":2,"ag":3,"av":7,"cost":70000,"skills":["Catch","Dodge"]}],["human_blitzer",{"race":"human","position":"blitzer","ma":7,"st":3,"ag":3,"av":8,"cost":90000,"skills":["Block"]}],["orc_lineman",{"race":"orc","position":"lineman","ma":5,"st":3,"ag":3,"av":9,"cost":50000,"skills":[]}],["orc_thrower",{"race":"orc","position":"thrower","ma":5,"st":3,"ag":3,"av":8,"cost":70000,"skills":["SureHands","Pass"]}],["orc_black_orc",{"race":"orc","position":"black-orc","ma":4,"st":4,"ag":2,"av":9,"cost":80000,"skills":[]}],["orc_blitzer",{"race":"orc","position":"blitzer","ma":6,"st":3,"ag":3,"av":9,"cost":80000,"skills":["Block"]}],["elf_lineman",{"race":"elf","position":"lineman","ma":7,"st":3,"ag":4,"av":7,"cost":70000,"skills":[]}],["elf_thrower",{"race":"elf","position":"thrower","ma":7,"st":3,"ag":4,"av":7,"cost":90000,"skills":["Pass"]}],["elf_catcher",{"race":"elf","position":"catcher","ma":8,"st":2,"ag":4,"av":7,"cost":90000,"skills":["Catch","Dodge","Sprint"]}],["elf_wardancer",{"race":"elf","position":"wardancer","ma":8,"st":3,"ag":4,"av":7,"cost":120000,"skills":["Block","Dodge","Leap"]}]];
+ const groups=[[6,2,2,2],[6,2,2,2],[6,1,2,2]];
+ const teams=[['H',"Lions d'Acier",50000],['O','Crânes Rouges',60000],['E',"Flèches d'Émeraude",50000]];
+ assert.equal(TEAMS.length,3);
+ for(let i=0;i<3;i++){
+  const [id,name,rerollCost]=teams[i],t=TEAMS[i];
+  assert.deepEqual([t.id,t.name,t.rerollCost],[id,name,rerollCost]);
+  const players=expected.slice(i*4,i*4+4).flatMap(([,p],j)=>Array.from({length:groups[i][j]},()=>({role:p.position,ma:p.ma,st:p.st,ag:p.ag,av:p.av,cost:p.cost,skills:p.skills.map(s=>SKILLS[s])})));
+  assert.deepEqual(t.players,players.map((profile,j)=>({id:id+String(j+1).padStart(2,'0'),profile})));
+ }
+});

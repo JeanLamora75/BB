@@ -1,7 +1,8 @@
 """Smoke coverage for the four-species discovery contract."""
 import unittest
 from pathlib import Path
-from scripts.portraits.v2.species_catalog import catalog
+from scripts.portraits.v2.species_catalog import catalog, validate_species_races
+import json
 
 ROOT = Path(__file__).resolve().parents[4]
 
@@ -27,3 +28,13 @@ class SpeciesCatalogTest(unittest.TestCase):
         self.assertEqual(catalog(ROOT,"orc")["species"],[by_id["orc"]])
         with self.assertRaises(ValueError):
             catalog(ROOT,"unknown")
+
+    def test_race_reference_contract(self):
+        index = json.loads((ROOT / "scripts/portraits/v2/catalogues/species-index.json").read_text(encoding="utf-8"))
+        races = json.loads((ROOT / "data/references/races.json").read_text(encoding="utf-8"))
+        validate_species_races(index, races)
+        races["races"].append({"id": "future_test_race"})
+        validate_species_races(index, races)
+        races["races"] = [row for row in races["races"] if row["id"] != "orc"]
+        with self.assertRaises(ValueError):
+            validate_species_races(index, races)

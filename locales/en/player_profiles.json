@@ -1,0 +1,38 @@
+{
+  "human_lineman": {
+    "name": "Human Lineman"
+  },
+  "human_thrower": {
+    "name": "Human Thrower"
+  },
+  "human_catcher": {
+    "name": "Human Catcher"
+  },
+  "human_blitzer": {
+    "name": "Human Blitzer"
+  },
+  "orc_lineman": {
+    "name": "Orc Lineman"
+  },
+  "orc_thrower": {
+    "name": "Orc Thrower"
+  },
+  "orc_black_orc": {
+    "name": "Black Orc"
+  },
+  "orc_blitzer": {
+    "name": "Orc Blitzer"
+  },
+  "elf_lineman": {
+    "name": "Elf Lineman"
+  },
+  "elf_thrower": {
+    "name": "Elf Thrower"
+  },
+  "elf_catcher": {
+    "name": "Elf Catcher"
+  },
+  "elf_wardancer": {
+    "name": "Elf Wardancer"
+  }
+}

@@ -9,6 +9,17 @@ from .lab_cache import session_cached
 from . import lab_equipment
 
 INDEX = "scripts/portraits/v2/catalogues/species-index.json"
+RACES = "data/references/races.json"
+
+def validate_species_races(index, races):
+    if races.get("schemaVersion") != 1:
+        raise ValueError("Version du référentiel des races inconnue")
+    ids = [row["id"] for row in races["races"]]
+    if len(ids) != len(set(ids)):
+        raise ValueError("Identifiant de race dupliqué")
+    unknown = {row["speciesId"] for row in index["species"]} - set(ids)
+    if unknown:
+        raise ValueError("Races graphiques inconnues : " + ", ".join(sorted(unknown)))
 
 def _human(root):
     from .portrait_lab import SLOTS
@@ -35,6 +46,7 @@ def _human(root):
 def catalog(root, species=None):
     root = Path(root)
     index = json.loads((root / INDEX).read_text(encoding="utf-8"))
+    validate_species_races(index, json.loads((root / RACES).read_text(encoding="utf-8")))
     registry = load_registry(root / index["categoryRegistry"])
     if species is not None and species not in {s["speciesId"] for s in index["species"]}:
         raise ValueError("Espèce inconnue")

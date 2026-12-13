@@ -1,0 +1,20 @@
+{
+  "lineman": {
+    "name": "Lineman"
+  },
+  "thrower": {
+    "name": "Thrower"
+  },
+  "catcher": {
+    "name": "Catcher"
+  },
+  "blitzer": {
+    "name": "Blitzer"
+  },
+  "black_orc": {
+    "name": "Black Orc"
+  },
+  "wardancer": {
+    "name": "Wardancer"
+  }
+}

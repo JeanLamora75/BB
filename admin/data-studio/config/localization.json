@@ -30,6 +30,10 @@
     "place_templates",
     "places",
     "place_parameters",
-    "place_ui"
+    "place_ui",
+    "races",
+    "positions",
+    "skills",
+    "player_profiles"
   ]
 }

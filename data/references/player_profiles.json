@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "profiles": [
+    {
+      "id": "human_lineman",
+      "race": "human",
+      "position": "lineman",
+      "ma": 6,
+      "st": 3,
+      "ag": 3,
+      "av": 8,
+      "cost": 50000,
+      "skills": []
+    },
+    {
+      "id": "human_thrower",
+      "race": "human",
+      "position": "thrower",
+      "ma": 6,
+      "st": 3,
+      "ag": 3,
+      "av": 8,
+      "cost": 70000,
+      "skills": [
+        "SureHands",
+        "Pass"
+      ]
+    },
+    {
+      "id": "human_catcher",
+      "race": "human",
+      "position": "catcher",
+      "ma": 8,
+      "st": 2,
+      "ag": 3,
+      "av": 7,
+      "cost": 70000,
+      "skills": [
+        "Catch",
+        "Dodge"
+      ]
+    },
+    {
+      "id": "human_blitzer",
+      "race": "human",
+      "position": "blitzer",
+      "ma": 7,
+      "st": 3,
+      "ag": 3,
+      "av": 8,
+      "cost": 90000,
+      "skills": [
+        "Block"
+      ]
+    },
+    {
+      "id": "orc_lineman",
+      "race": "orc",
+      "position": "lineman",
+      "ma": 5,
+      "st": 3,
+      "ag": 3,
+      "av": 9,
+      "cost": 50000,
+      "skills": []
+    },
+    {
+      "id": "orc_thrower",
+      "race": "orc",
+      "position": "thrower",
+      "ma": 5,
+      "st": 3,
+      "ag": 3,
+      "av": 8,
+      "cost": 70000,
+      "skills": [
+        "SureHands",
+        "Pass"
+      ]
+    },
+    {
+      "id": "orc_black_orc",
+      "race": "orc",
+      "position": "black-orc",
+      "ma": 4,
+      "st": 4,
+      "ag": 2,
+      "av": 9,
+      "cost": 80000,
+      "skills": []
+    },
+    {
+      "id": "orc_blitzer",
+      "race": "orc",
+      "position": "blitzer",
+      "ma": 6,
+      "st": 3,
+      "ag": 3,
+      "av": 9,
+      "cost": 80000,
+      "skills": [
+        "Block"
+      ]
+    },
+    {
+      "id": "elf_lineman",
+      "race": "elf",
+      "position": "lineman",
+      "ma": 7,
+      "st": 3,
+      "ag": 4,
+      "av": 7,
+      "cost": 70000,
+      "skills": []
+    },
+    {
+      "id": "elf_thrower",
+      "race": "elf",
+      "position": "thrower",
+      "ma": 7,
+      "st": 3,
+      "ag": 4,
+      "av": 7,
+      "cost": 90000,
+      "skills": [
+        "Pass"
+      ]
+    },
+    {
+      "id": "elf_catcher",
+      "race": "elf",
+      "position": "catcher",
+      "ma": 8,
+      "st": 2,
+      "ag": 4,
+      "av": 7,
+      "cost": 90000,
+      "skills": [
+        "Catch",
+        "Dodge",
+        "Sprint"
+      ]
+    },
+    {
+      "id": "elf_wardancer",
+      "race": "elf",
+      "position": "wardancer",
+      "ma": 8,
+      "st": 3,
+      "ag": 4,
+      "av": 7,
+      "cost": 120000,
+      "skills": [
+        "Block",
+        "Dodge",
+        "Leap"
+      ]
+    }
+  ]
+}

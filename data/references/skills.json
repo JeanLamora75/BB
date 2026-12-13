@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "skills": [
+    {
+      "id": "Block",
+      "engineId": 0
+    },
+    {
+      "id": "Dodge",
+      "engineId": 1
+    },
+    {
+      "id": "SureHands",
+      "engineId": 2
+    },
+    {
+      "id": "Pass",
+      "engineId": 3
+    },
+    {
+      "id": "Catch",
+      "engineId": 4
+    },
+    {
+      "id": "Sprint",
+      "engineId": 5
+    },
+    {
+      "id": "Leap",
+      "engineId": 6
+    }
+  ]
+}

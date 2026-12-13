@@ -1,0 +1,14 @@
+{
+  "human": {
+    "name": "Humain"
+  },
+  "orc": {
+    "name": "Orc"
+  },
+  "elf": {
+    "name": "Elfe"
+  },
+  "dwarf": {
+    "name": "Nain"
+  }
+}
