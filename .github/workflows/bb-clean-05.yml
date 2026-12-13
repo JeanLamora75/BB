@@ -17,14 +17,32 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - 'data/references/**'
+      - 'src/**'
+      - '!src/data-studio/**'
+      - 'dist/**'
+      - '!dist/BB-BUILD.sha256'
+      - 'lab/**'
+      - 'tests/*.test.mjs'
+      - 'scripts/bb-lab-*.mjs'
+      - 'scripts/shared-references.mjs'
+      - 'data/references/player_profiles.json'
+      - 'data/references/skills.json'
+      - 'data/references/positions.json'
+      - 'Test-BB-Lab*.bat'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'tsconfig.json'
+      - '.gitattributes'
       - '.github/workflows/bb-clean-05.yml'
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
   portable:
-    if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
+    if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     strategy:
       fail-fast: false
       matrix:
@@ -45,6 +63,10 @@ jobs:
       - name: Test precompiled engine
         run: npm test
       - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+          cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm build
@@ -61,7 +83,7 @@ jobs:
         shell: cmd
         run: Test-BB-Lab.bat --check
   browser:
-    if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
+    if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:

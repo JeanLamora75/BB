@@ -1,7 +1,5 @@
 name: Data Studio players qualification
 on:
-  push:
-    branches: [feature/data-studio-players-pl05, fix/data-studio-players-r1]
   pull_request:
     branches: [main]
     paths:
@@ -9,6 +7,19 @@ on:
       - 'admin/data-studio/**'
       - 'scripts/data-studio/server.mjs'
       - 'tests/data-studio/players.test.mjs'
+      - 'src/data-studio/services/player-portraits.mjs'
+      - 'src/data-studio/database.mjs'
+      - 'data/references/**'
+      - 'data/schema/**'
+      - 'scripts/shared-references.mjs'
+      - 'scripts/data-studio/qualify-players*'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/data-studio-players-qualification.yml'
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
@@ -16,10 +27,12 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: corepack enable && pnpm install --frozen-lockfile
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - run: node --test tests/data-studio/players.test.mjs
       - run: node --check admin/data-studio/editors/players.mjs && node --check admin/data-studio/app.mjs && node --check scripts/data-studio/server.mjs
   browser:
@@ -41,10 +54,12 @@ jobs:
           --health-retries 12
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: corepack enable && pnpm install --frozen-lockfile
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - run: node scripts/data-studio/qualify-launcher-schema.mjs
         env:
           BB_LAUNCHER_CI: '1'
