@@ -1,3 +1,4 @@
+import {readPlayerPortrait} from '../../src/data-studio/services/player-portraits.mjs';
 import {playerCatalog,listPlayers,getPlayer,savePlayer} from '../../src/data-studio/services/players.mjs';
 import {exportPlacesCsv} from '../../src/data-studio/services/places-csv.mjs';
 import {placeCatalog,getPlace,savePlace,deletePlace,savePlaceDefaults} from '../../src/data-studio/services/places.mjs';
@@ -45,6 +46,10 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
     if(path==='/'&&localizationOptions)res.end(content.toString('utf8').replace('Administration locale · bb','QUALIFICATION — bb_test · catalogues temporaires'));
     else res.end(content);
     return;
+   }
+   if(path==='/api/players/portrait'&&req.method==='GET'){
+    const image=await readPlayerPortrait(url.searchParams.get('path'));
+    res.writeHead(200,{'Content-Type':image.mime,'Content-Length':image.bytes.length});res.end(image.bytes);return;
    }
    if(path==='/api/players/catalog'&&req.method==='GET')return send(res,200,await playerCatalog());
    const playerRoute=path.match(/^\/api\/players(?:\/([a-f0-9-]+))?$/i);

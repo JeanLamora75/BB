@@ -1,3 +1,4 @@
+import {readPlayerPortrait} from './player-portraits.mjs';
 import {loadSharedReferences,translationId} from '../../../scripts/shared-references.mjs';
 import {readFile} from 'node:fs/promises';
 const root=new URL('../../../',import.meta.url);
@@ -51,14 +52,14 @@ const projection="*, updated_at::text AS revision";
 export async function getPlayer(db,id){const {rows}=await db.query('SELECT '+projection+' FROM public.players WHERE id=$1',[uuid(id)]);if(!rows.length)fail('Joueur introuvable',404);return rows[0];}
 export async function savePlayer(db,input,id){
  const c=await playerCatalog();
- if(!id){const p=validatePlayer(input,c,{create:true});compatibility(p,c);const keys=Object.keys(p);const {rows}=await db.query('INSERT INTO public.players ('+keys.join(',')+') VALUES ('+keys.map((_,i)=>'$'+(i+1)).join(',')+') RETURNING '+projection,keys.map(k=>k==='portrait_config'&&p[k]!==null?JSON.stringify(p[k]):p[k]));return rows[0];}
+ if(!id){const p=validatePlayer(input,c,{create:true});compatibility(p,c);if(p.portrait_path)await readPlayerPortrait(p.portrait_path);const keys=Object.keys(p);const {rows}=await db.query('INSERT INTO public.players ('+keys.join(',')+') VALUES ('+keys.map((_,i)=>'$'+(i+1)).join(',')+') RETURNING '+projection,keys.map(k=>k==='portrait_config'&&p[k]!==null?JSON.stringify(p[k]):p[k]));return rows[0];}
  const {revision,...values}=input??{};if(typeof revision!=='string'||!Number.isFinite(Date.parse(revision)))fail('Révision requise');
  const p=validatePlayer(values,c);if(!Object.keys(p).length)fail('Aucune modification');
  return db.transaction(async client=>{
   const {rows}=await client.query('SELECT '+projection+' FROM public.players WHERE id=$1 FOR UPDATE',[uuid(id)]);
   if(!rows.length)fail('Joueur introuvable',404);
   if(rows[0].revision!==revision)fail('Conflit concurrent : rechargez la fiche',409);
-  compatibility({...rows[0],...p},c);const keys=Object.keys(p);
+  compatibility({...rows[0],...p},c);if(p.portrait_path&&p.portrait_path!==rows[0].portrait_path)await readPlayerPortrait(p.portrait_path);const keys=Object.keys(p);
   const result=await client.query('UPDATE public.players SET '+keys.map((k,i)=>k+'=$'+(i+1)).join(',')+' WHERE id=$'+(keys.length+1)+' RETURNING '+projection,[...keys.map(k=>k==='portrait_config'&&p[k]!==null?JSON.stringify(p[k]):p[k]),id]);
   return result.rows[0];
  });
