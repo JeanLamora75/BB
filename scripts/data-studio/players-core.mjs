@@ -13,16 +13,17 @@ const roleFor=d=>d==='bb'?'bb_app':'bb_test';
 export async function inspectPlayers(c,database){
  const {rows}=await c.query("SELECT c.relname AS name,c.relkind AS kind,pg_get_userbyid(c.relowner) AS owner FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind IN ('r','p','f','v','m')");
  if(!rows.length)return 'fresh';
+ if(await inspectSponsorsImages(c,database)!=='ready')return 'incompatible';
  const p=rows.find(r=>r.name==='players');
  if(!p)return 'legacy';
- if(p.kind!=='r'||p.owner!=='bb_owner')return 'incompatible';
+ if(![...tablesFor(database),...geographyTables,...placeTables].every(n=>rows.some(r=>r.name===n))||p.kind!=='r'||p.owner!=='bb_owner')return 'incompatible';
  const {rows:actual}=await c.query("SELECT a.attname AS name,format_type(a.atttypid,a.atttypmod) AS type,NOT a.attnotnull AS nullable,pg_get_expr(d.adbin,d.adrelid) AS def FROM pg_attribute a LEFT JOIN pg_attrdef d ON d.adrelid=a.attrelid AND d.adnum=a.attnum WHERE a.attrelid='public.players'::regclass AND a.attnum>0 AND NOT a.attisdropped ORDER BY a.attnum");
  if(!isDeepStrictEqual(actual,columns))return 'incompatible';
  const {rows:cons}=await c.query("SELECT conname AS name,convalidated AS valid,contype AS type,confrelid=to_regclass('public.destinations') AS destination,confdeltype AS deletion FROM pg_constraint WHERE conrelid='public.players'::regclass AND contype<>'n' ORDER BY conname");
  if(!isDeepStrictEqual(cons.map(x=>x.name).sort(),constraints)||cons.some(x=>!x.valid)||!cons.some(x=>x.name==='players_birthplace_fk'&&x.type==='f'&&x.destination&&x.deletion==='r')||cons.filter(x=>x.type==='f').length!==1)return 'incompatible';
  const {rows:idx}=await c.query("SELECT i.relname AS name,x.indisvalid AS valid,x.indisunique AS unique,am.amname AS method,pg_get_expr(x.indpred,x.indrelid) AS predicate,pg_get_indexdef(x.indexrelid,1,true) AS key FROM pg_index x JOIN pg_class i ON i.oid=x.indexrelid JOIN pg_am am ON am.oid=i.relam WHERE x.indrelid='public.players'::regclass");
  if(!isDeepStrictEqual(idx.map(x=>x.name).sort(),indexes)||idx.some(x=>!x.valid)||!idx.some(x=>x.name==='players_captain_idx'&&x.unique&&x.predicate==='is_captain'&&x.key==='team_id')||!idx.some(x=>x.name==='players_skills_idx'&&x.method==='gin'&&x.key==='skills'))return 'incompatible';
- const {rows:[guard]}=await c.query("SELECT EXISTS(SELECT 1 FROM pg_trigger WHERE tgrelid='public.players'::regclass AND tgname='players_touch' AND NOT tgisinternal AND tgenabled='O' AND tgfoid=to_regprocedure('public.players_touch()') AND tgtype=19) AS trigger,has_table_privilege($1,'public.players','SELECT,INSERT,UPDATE') AND NOT has_table_privilege($1,'public.players','DELETE,TRUNCATE') AND NOT has_table_privilege($2,'public.players','SELECT,INSERT,UPDATE,DELETE,TRUNCATE') AS privileges",[roleFor(database),database==='bb'?'bb_test':'bb_app']);
+ const {rows:[guard]}=await c.query("SELECT EXISTS(SELECT 1 FROM pg_trigger WHERE tgrelid='public.players'::regclass AND tgname='players_touch' AND NOT tgisinternal AND tgenabled='O' AND tgfoid=to_regprocedure('public.players_touch()') AND tgtype=19) AS trigger,(SELECT bool_and(has_table_privilege($1,'public.players',p)) FROM unnest(ARRAY['SELECT','INSERT','UPDATE']) AS p) AND NOT has_table_privilege($1,'public.players','DELETE,TRUNCATE,TRIGGER,REFERENCES') AND NOT has_table_privilege($2,'public.players','SELECT,INSERT,UPDATE,DELETE,TRUNCATE,TRIGGER,REFERENCES') AS privileges",[roleFor(database),database==='bb'?'bb_test':'bb_app']);
  return guard?.trigger&&guard?.privileges?'ready':'incompatible';
 }
 export async function inspectPlayersPair(factory,sessionId,{allowMissing=false}={}){
@@ -66,7 +67,7 @@ export async function migratePlayers(sessionId,factory){
   const c=factory(database);
   try{await c.connect();await assertMigrationIdentity(c,database,sessionId);if(await inspectSponsorsImages(c,database)!=='ready')throw Error(playersBlocked);
    const {rows}=await c.query("SELECT table_name FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE'");
-   const expected=[...tablesFor(database),...geographyTables,...placeTables];if(!expected.every(n=>rows.some(r=>r.table_name===n)))throw Error(playersBlocked);
+   const expected=[...tablesFor(database),...geographyTables,...placeTables];if(!expected.every(n=>rows.some(r=>r.table_name===n))||rows.some(r=>r.table_name!=='players'&&!expected.includes(r.table_name)))throw Error(playersBlocked);
   }finally{await c.end();}
  }
  const results=[];
