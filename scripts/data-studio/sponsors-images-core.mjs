@@ -27,7 +27,7 @@ export async function inspectSponsorsImages(client,database,report=()=>{}){
  const geo=geographyInventory(tables.map(t=>t.name));
  const places=placeInventory(tables.map(t=>t.name));
  if(geo==='partial'||places==='partial'||(places==='complete'&&geo!=='complete'))return fail('referentiels incomplets (geographie='+geo+', etablissements='+places+')');
- const expected=[...base,...(geo==='complete'?geographyTables:[]),...(places==='complete'?placeTables:[])];
+ const expected=[...base,...(tables.some(t=>t.name==='players')&&geo==='complete'&&places==='complete'?['players']:[]),...(geo==='complete'?geographyTables:[]),...(places==='complete'?placeTables:[])];
  const missing=expected.filter(n=>!tables.some(t=>t.name===n));
  const invalid=tables.filter(t=>expected.includes(t.name)&&(t.kind!=='r'||t.owner!=='bb_owner')).map(t=>t.name);
  const extra=tables.filter(t=>!expected.includes(t.name)).map(t=>t.name);

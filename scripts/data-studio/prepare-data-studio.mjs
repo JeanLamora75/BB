@@ -1,3 +1,4 @@
+import {inspectPlayersPair,migratePlayersOnClient,playersBlocked} from './players-core.mjs';
 import {migratePlaces} from './migrate-places.mjs';
 import {migrateGeography} from './migrate-geography.mjs';
 import {migrateDomainV2} from './migrate-domain-v2.mjs';
@@ -43,6 +44,8 @@ export async function prepareDataStudio(session,progress=()=>{},cancelled=()=>fa
   const factory=database=>new pg.Client({...connectionOptions('owner',secrets),database});
   progress('Verification du contrat sponsors/images');
   await checkStartupPair(factory,session.id,{allowMissing:plan.bootstrap,report:message=>console.log('[BB-DATA] '+message)});
+  const playerStates=await inspectPlayersPair(factory,session.id,{allowMissing:plan.bootstrap});
+  if(playerStates.some(s=>!['fresh','ready'].includes(s)))throw Error(playersBlocked);
   if(cancelled())return;
   if(plan.bootstrap){progress('Preparation des bases BB');await runScript('./init-db.mjs');}
   if(cancelled())return;
@@ -90,6 +93,10 @@ export async function prepareDataStudio(session,progress=()=>{},cancelled=()=>fa
   progress('Preparation du referentiel geographique');await migrateGeography(session.id);
   if(cancelled())return;
   progress('Preparation du referentiel des lieux');await migratePlaces(session.id);
-  console.log('[BB-DATA] bb : 19 tables attendues accessibles');
-  console.log('[BB-DATA] bb_test : 30 tables attendues accessibles');
+  for(const [i,database] of ['bb_test','bb'].entries())if(playerStates[i]==='fresh'){
+    const c=factory(database);try{await c.connect();await migratePlayersOnClient(c,database,session.id);}finally{await c.end();}
+  }
+  if((await inspectPlayersPair(factory,session.id)).some(s=>s!=='ready'))throw Error(playersBlocked);
+  console.log('[BB-DATA] bb : 20 tables attendues accessibles');
+  console.log('[BB-DATA] bb_test : 31 tables attendues accessibles');
 }
