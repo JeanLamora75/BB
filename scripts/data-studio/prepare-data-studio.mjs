@@ -42,7 +42,7 @@ export async function prepareDataStudio(session,progress=()=>{},cancelled=()=>fa
   if(cancelled())return;
   const factory=database=>new pg.Client({...connectionOptions('owner',secrets),database});
   progress('Verification du contrat sponsors/images');
-  await checkStartupPair(factory,session.id,{allowMissing:plan.bootstrap});
+  await checkStartupPair(factory,session.id,{allowMissing:plan.bootstrap,report:message=>console.log('[BB-DATA] '+message)});
   if(cancelled())return;
   if(plan.bootstrap){progress('Preparation des bases BB');await runScript('./init-db.mjs');}
   if(cancelled())return;
@@ -77,7 +77,7 @@ export async function prepareDataStudio(session,progress=()=>{},cancelled=()=>fa
     if(await inspect())throw Error('BB-DATA-002 : preparation non confirmee.');
   }
   if(cancelled())return;
-  if((await checkStartupPair(factory,session.id)).some(s=>s!=='ready'))throw Error(migrationBlocked);
+  if((await checkStartupPair(factory,session.id,{report:message=>console.log('[BB-DATA] '+message)})).some(s=>s!=='ready'))throw Error(migrationBlocked);
   const testDb=await createDatabase('test',{secrets});
   let receiptReady;
   try{await testDb.check();const {rows}=await testDb.query("SELECT data_type,is_nullable FROM information_schema.columns WHERE table_schema='public' AND table_name='sim_inventory' AND column_name='consumption_receipts'");receiptReady=rows[0]?.data_type==='jsonb'&&rows[0]?.is_nullable==='NO';if(rows.length&&!receiptReady)throw Error('BB-DATA-002 : preparation non confirmee.');}finally{await testDb.close();}
