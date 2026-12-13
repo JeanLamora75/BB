@@ -10,7 +10,7 @@ try{
  const page=await browser.newPage(),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  await page.goto(studio.url);
- await page.locator('button[data-table="conditions"]').click();
+ await page.locator('button[data-table="conditions"]:not([disabled])').click();
  const row=page.locator('#rows tr').filter({hasText:'unknown_species'});
  await row.waitFor();
  assert.match(await row.textContent(),/Référence inconnue/);

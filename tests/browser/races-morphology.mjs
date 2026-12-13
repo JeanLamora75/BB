@@ -13,7 +13,7 @@ try{
  const page=await browser.newPage({viewport:{width:1440,height:1000}});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(studio.url);
- await page.waitForFunction(()=>typeof document.getElementById('racesOpen')?.onclick==='function');
+ await page.locator('#racesOpen:not([disabled])').waitFor();
  await page.locator('#contentLanguage').selectOption('fr');
  await page.locator('#racesOpen').click();
  const panel=page.locator('#raceArea'),mean=panel.locator('[data-sex=male][data-metric=height_cm][data-bound=mean]');
@@ -30,7 +30,7 @@ try{
  await page.screenshot({path:'artifacts/races/02-en-dark.png',fullPage:true});
  await studio.close();studio=await startDataStudio({port:0,db:db()});
  await page.goto(studio.url);
- await page.waitForFunction(()=>typeof document.getElementById('racesOpen')?.onclick==='function');
+ await page.locator('#racesOpen:not([disabled])').waitFor();
  await page.locator('#racesOpen').click();await mean.waitFor();
  assert.equal(await mean.inputValue(),'184');
  await page.locator('#playersOpen').click();
