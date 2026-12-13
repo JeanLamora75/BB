@@ -1,0 +1,109 @@
+{
+  "sourceCommit": "8e84dd760457dd2ddee29a735b8fdeb34ef8068b",
+  "resources": [
+    {
+      "path": "lab/world/assets/geometry/pilot.mjs",
+      "gitBlobSha": "3f84b7df097843a6ad2e7a56dfd8fdfd8ac7febe"
+    },
+    {
+      "path": "lab/world/assets/manifest.json",
+      "gitBlobSha": "725607629835a5a7d8c4e1f8475b14f0b32ce62b"
+    },
+    {
+      "path": "lab/world/assets/maps/world-lab-run-v1/standard/map/R02-default.webp",
+      "gitBlobSha": "9e0d4dd6c191059df05a6a7d5f2c523d25ddd218"
+    },
+    {
+      "path": "lab/world/assets/roads/R02.mjs",
+      "gitBlobSha": "2ed707e1f0c8301a8c7a6db0431fd890ca31b7b0"
+    },
+    {
+      "path": "assets/world/maps/inland-r2.png",
+      "gitBlobSha": "223de757fa4cf10f2c4891278978eacf7e1a95c8"
+    },
+    {
+      "path": "assets/world/destinations/B04-L01.png",
+      "gitBlobSha": "d3525c27a664f20fbed8db524eecdc81fff0f64d"
+    },
+    {
+      "path": "assets/world/destinations/B04-M01.png",
+      "gitBlobSha": "446fd6e9f75acd3cf09b72b8d175cbc3f849668b"
+    },
+    {
+      "path": "assets/world/destinations/B04-P01.png",
+      "gitBlobSha": "cf2e5a782c9858e5052b27dbe19115641da39c8a"
+    },
+    {
+      "path": "assets/world/destinations/B04-V01.png",
+      "gitBlobSha": "4c610e5a4e3fafa32d84a6c98d286c78d1576420"
+    },
+    {
+      "path": "assets/world/hills/REL02-A-R2.png",
+      "gitBlobSha": "8bffecf5c46855d67142edf796bdc7e868dcad99"
+    },
+    {
+      "path": "assets/world/hills/REL02-B-R2.png",
+      "gitBlobSha": "8075dfb783366930f124c2b5ed459db7dc2b1b94"
+    },
+    {
+      "path": "assets/world/hills/REL02-C-R2.png",
+      "gitBlobSha": "7ee7aaae32e272215272e89c2aa7908dd9b1e19a"
+    },
+    {
+      "path": "assets/world/mountains/REL01-A-R2.png",
+      "gitBlobSha": "8cb99d62eafd23820029915434dc6f3d038bb814"
+    },
+    {
+      "path": "assets/world/mountains/REL01-C-R2.png",
+      "gitBlobSha": "fe5c3e80cda48f8f13d4e487949531f8fef622a7"
+    },
+    {
+      "path": "assets/world/textures/TER01-A-R2-1024.png",
+      "gitBlobSha": "dd185fa11dc0e3ca107c2d660900bbea0ce2c7f2"
+    },
+    {
+      "path": "assets/world/textures/TER02-A-1024.png",
+      "gitBlobSha": "5e9cb5b0df5005ab9b87aaf2333cd5ecc4f969b3"
+    },
+    {
+      "path": "assets/world/textures/TER03-A-1024.png",
+      "gitBlobSha": "8c838a0135347e765596300570d919ae08cbbcea"
+    },
+    {
+      "path": "assets/world/textures/TER04-A-1024.png",
+      "gitBlobSha": "bb984a22cbf65cb7ad5287d4c26bf2fb21d83533"
+    },
+    {
+      "path": "assets/world/vegetation/VEG01-A-R2.png",
+      "gitBlobSha": "5ed883200d039073ba019c7a8d0dc44315dde1ad"
+    },
+    {
+      "path": "assets/world/vegetation/VEG01-B-R2.png",
+      "gitBlobSha": "36586fec60dac963e45ed08f37db5503e58fbc42"
+    },
+    {
+      "path": "assets/world/vegetation/VEG01-C-R2.png",
+      "gitBlobSha": "a2b86d012a8cc6e2eaddaea17a29918e9b44932c"
+    },
+    {
+      "path": "assets/world/vegetation/VEG02-A-R2.png",
+      "gitBlobSha": "f2c81b97cdbb5b53cb073aa7f8e850f3b9e4abbd"
+    },
+    {
+      "path": "assets/world/vegetation/VEG02-B-R2.png",
+      "gitBlobSha": "ba5ac5e89ae987a7040fede9b3539fd9d742ae03"
+    },
+    {
+      "path": "assets/world/vegetation/VEG09-A-R4.png",
+      "gitBlobSha": "9b0f821d563411e197d20811b20f6db7b3368d55"
+    },
+    {
+      "path": "assets/world/vegetation/VEG09-B-R4.png",
+      "gitBlobSha": "817665ab94458830820f9ddfc28239c01d249b68"
+    },
+    {
+      "path": "assets/world/vegetation/VEG09-C-R4.png",
+      "gitBlobSha": "857c6dea50ff324c0822c73455de363bfc75261d"
+    }
+  ]
+}
