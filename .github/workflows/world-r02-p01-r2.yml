@@ -1,0 +1,64 @@
+name: R02 P01 R2 V2 review
+on:
+  push:
+    branches: [spike/world-map-ux]
+    paths:
+      - '.github/workflows/world-r02-p01-r2.yml'
+      - 'scripts/world/v2/compose_r02_p01_r2.py'
+      - 'scripts/world/v2/manifests/r02-p01-r2.json'
+      - 'scripts/world/v2/catalogues/r02-p01-r2.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compose:
+    if: github.ref == 'refs/heads/spike/world-map-ux'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt numpy==2.2.6 scipy==1.15.3
+      - name: Compose three candidates
+        run: |
+          for pct in 30 45 60; do
+            python -m scripts.world.v2.compose_r02_p01_r2 --commit "$GITHUB_SHA" --pct "$pct" --output "r02-p01-r2-review/$pct"
+          done
+      - name: Verify evidence and protected sources
+        run: |
+          git diff --exit-code cb9f95ff27caa85f162aa155efcc8438487affd8 HEAD -- assets lab/world scripts/portraits
+          python - <<'PY'
+          import json, hashlib, numpy as np
+          from pathlib import Path
+          from PIL import Image
+          from scipy.ndimage import label
+          counts=[]; prior=None; placements=None
+          for pct in [30,45,60]:
+              p=Path('r02-p01-r2-review')/str(pct)
+              e=json.loads((p/'composition-evidence.json').read_text())
+              assert e['artisticStatus']=='PENDING_HUMAN'
+              assert e['targetReductionPercent']==pct
+              assert e['officialComponents']==e['visualComponents']>1
+              assert e['referenceInlandHashMatches']
+              mask=lambda n:np.asarray(Image.open(p/n).convert('L'))>0
+              o=mask('official-land-mask.png'); v=mask('land-mask.png'); a=mask('visual-gap-mask.png')
+              assert not (o&~v).any()
+              assert np.array_equal(a,v&~o)
+              assert label(v)[1]==label(o)[1]
+              if prior is not None: assert not (prior&~a).any()
+              if placements is not None: assert placements==e['placements']
+              prior=a; placements=e['placements']; counts.append(int(a.sum()))
+              for n,h in e['outputsSha256'].items():
+                  assert hashlib.sha256((p/n).read_bytes()).hexdigest()==h
+                  with Image.open(p/n) as im: im.verify()
+          assert 0<counts[0]<counts[1]<counts[2]
+          print(counts)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r02-p01-r2-review
+          path: r02-p01-r2-review/
+          if-no-files-found: error
