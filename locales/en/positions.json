@@ -16,5 +16,8 @@
   },
   "wardancer": {
     "name": "Wardancer"
+  },
+  "blocker": {
+    "name": "Blocker"
   }
 }

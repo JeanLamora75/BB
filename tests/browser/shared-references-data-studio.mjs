@@ -22,7 +22,7 @@ try{
  await picker.selectOption('orc');
  assert.equal(await page.locator('#fields [name="value"]').inputValue(),'orc');
  await page.locator('#fields [name="metric"]').selectOption('role');
- assert.deepEqual(await picker.locator('option').evaluateAll(o=>o.map(x=>x.value)),['','lineman','thrower','catcher','blitzer','black-orc','wardancer']);
+ assert.deepEqual(await picker.locator('option').evaluateAll(o=>o.map(x=>x.value)),['','lineman','thrower','catcher','blitzer','black-orc','wardancer','blocker']);
  await page.locator('#fields [name="metric"]').selectOption('skills');
  assert.deepEqual(await picker.locator('option').evaluateAll(o=>o.map(x=>x.value)),['','Block','Dodge','SureHands','Pass','Catch','Sprint','Leap']);
  assert.deepEqual(errors,[]);

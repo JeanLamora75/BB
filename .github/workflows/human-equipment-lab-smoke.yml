@@ -84,7 +84,7 @@ jobs:
                       page.locator(selector).select_option(value)
                   assert response.value.ok, response.value.status
                   expect(page.locator("#save")).to_be_enabled(timeout=30000)
-              for position in ("trois-quarts", "bloqueur", "blitzer", "lanceur", "receveur"):
+              for position in ("lineman", "blocker", "blitzer", "thrower", "catcher"):
                   change_and_render("#position", position)
               change_and_render("#helmet_visible", "0")
               for selector, color in (("#team_primary", "#2454A4"), ("#team_secondary", "#E6AD25")):
@@ -135,7 +135,7 @@ jobs:
               expect(page.locator("#grid article")).to_have_count(2, timeout=30000)
               expect(page.locator("#grid article button").last).to_be_enabled(timeout=30000)
               page.locator("#grid article button").first.click()
-              expect(page.locator("#position")).to_have_value("receveur")
+              expect(page.locator("#position")).to_have_value("catcher")
               expect(page.locator("#helmet_visible")).to_have_value("0")
               expect(page.locator("#team_primary")).to_have_value("#2454A4")
               expect(page.locator("#team_secondary")).to_have_value("#E6AD25")
@@ -150,7 +150,7 @@ jobs:
               page.locator("#species").select_option("elf")
               expect(page.locator("#position option")).to_have_count(6, timeout=30000)
               expect(page.locator("#save")).to_be_enabled(timeout=30000)
-              for position in ("trois-quarts", "bloqueur", "blitzer", "lanceur", "receveur"):
+              for position in ("lineman", "blocker", "blitzer", "thrower", "catcher"):
                   with page.expect_response(lambda r: "/api/elf/render?" in r.url, timeout=30000) as response:
                       page.locator("#position").select_option(position)
                   assert response.value.ok
@@ -163,7 +163,7 @@ jobs:
               page.locator("#species").select_option("dwarf")
               expect(page.locator("#position option")).to_have_count(6, timeout=30000)
               expect(page.locator("#save")).to_be_enabled(timeout=30000)
-              for position in ("trois-quarts", "bloqueur", "blitzer", "lanceur", "receveur"):
+              for position in ("lineman", "blocker", "blitzer", "thrower", "catcher"):
                   with page.expect_response(lambda r: "/api/dwarf/render?" in r.url, timeout=30000) as response:
                       page.locator("#position").select_option(position)
                   assert response.value.ok

@@ -57,6 +57,8 @@ row.append(picker,input,reset);wrap.append(l,row,note);$("equipment").append(wra
 function equipmentFields(){
 if(!spec.equipment)return;
 field("equipment","position","Poste",[{label:"Sans équipement",value:""},...spec.equipment.positions.map(p=>({label:p.label,value:p.id}))],"").onchange=update;
+if(spec.equipment.unavailablePositions?.length){const note=document.createElement("p");note.id="unavailablePositions";note.textContent="Équipement non disponible : "+spec.equipment.unavailablePositions.map(p=>p.label).join(", ")+".";
+$("equipment").append(note);}
 field("equipment","helmet_visible","Casque",[{label:"Afficher",value:"1"},{label:"Masquer",value:"0"}],"1").onchange=update;
 for(const [id,label] of [["team_primary","Couleur équipe 1 — primaire"],["team_secondary","Couleur équipe 2 — secondaire"]])teamColorField(id,label);
 const p=document.createElement("p");p.textContent="La galerie utilise le poste et les couleurs choisis dans Composition.";$("randomFields").append(p);

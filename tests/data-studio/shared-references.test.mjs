@@ -5,7 +5,7 @@ import {serializeCsv,previewCsv} from '../../src/data-studio/services/csv.mjs';
 import {loadLocalization} from '../../src/data-studio/services/localization.mjs';
 const condition={code:'shared_test',target:'character',metric:'race',operator:'eq',value:'orc'};
 test('race, role and skill conditions use shared ids',()=>{
- for(const [metric,value,operator] of [['race','orc','eq'],['role','black-orc','eq'],['skills','SureHands','contains']]){
+ for(const [metric,value,operator] of [['race','orc','eq'],['role','black-orc','eq'],['role','blocker','eq'],['skills','SureHands','contains']]){
   assert.equal(validateRecord('conditions',{...condition,metric,value,operator}).value,JSON.stringify(value));
   assert.throws(()=>validateRecord('conditions',{...condition,metric,value:'unknown',operator}),/inconnue/);
  }

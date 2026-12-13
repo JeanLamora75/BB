@@ -5,6 +5,10 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - 'data/references/positions.json'
+      - 'locales/*/positions.json'
+      - 'scripts/portraits/v2/lab_equipment.py'
+      - 'tools/portrait-lab/unified.html'
       - 'scripts/portraits/v2/requirements-contracts.txt'
       - '.github/workflows/portrait-lab-unified-smoke.yml'
 permissions:
