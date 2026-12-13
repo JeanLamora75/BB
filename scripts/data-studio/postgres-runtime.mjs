@@ -20,7 +20,7 @@ export const identityQuery=`SELECT json_build_object('id',btrim(pg_read_file('.b
 export function runControl(executable,args,{env,timeout=45000}={}){
   return new Promise((resolve,reject)=>{
     const child=spawn(executable,args,{env,windowsHide:true,stdio:'ignore',timeout});
-    child.once('error',()=>reject(Error('pg_ctl execution failed')));
+    child.once('error',e=>{const error=Error('pg_ctl execution failed');if(/^[A-Z0-9_]{3,30}$/.test(e.code??''))error.code=e.code;reject(error);});
     child.once('exit',(code,signal)=>{
       if(code===0&&!signal)return resolve();
       const error=Error('pg_ctl operation failed or timed out');
@@ -28,6 +28,16 @@ export function runControl(executable,args,{env,timeout=45000}={}){
       reject(error);
     });
   });
+}
+// Interpret the native pg_ctl exit status, never localized console output.
+export async function readControlStatus(run){
+ try{await run();return 'running';}
+ catch(e){
+  if(e.exitCode===3)return 'stopped';
+  const error=Error('uncertain status');
+  error.bbDiagnostic='PG_CTL_STATUS_'+(Number.isInteger(e.exitCode)?e.exitCode:(/^[A-Z0-9_]{3,30}$/.test(e.code??'')?e.code:'UNCONFIRMED'));
+  throw error;
+ }
 }
 export function createPostgresRuntime(progress=()=>{}){
   if(process.platform!==distribution.platform||process.arch!==distribution.arch)throw Error('unsupported platform');
@@ -38,8 +48,10 @@ export function createPostgresRuntime(progress=()=>{}){
     catch(e){const error=Error(name+' failed');if(typeof e.code==='number')error.exitCode=e.code;throw error;}
   }
   async function controlStatus(){
-    try{await command('pg_ctl',['status','-D',p.pgdata]);return 'running';}
-    catch(e){if(e.exitCode===3)return 'stopped';throw Error('uncertain status');}
+    // Same native exit-code handling as start/stop. Avoid execFile pipe and
+    // output-decoding differences on Windows; code 3 alone proves "stopped".
+    const executable=await file(join(p.bin,'pg_ctl.exe'));
+    return readControlStatus(()=>runControl(executable,['status','-D',p.pgdata],{env:pgEnv()}));
   }
   async function snapshot(){
     await file(pidPath);

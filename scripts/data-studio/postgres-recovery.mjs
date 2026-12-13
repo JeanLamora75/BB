@@ -14,8 +14,9 @@ export async function recoverPostmasterResidue(adapter,expected,canonical){
   const first=await adapter.snapshot();
   const pid=residueIdentity(first.text,expected,canonical);
   async function stopped(){
-    if(await adapter.controlStatus()!=='stopped'||await adapter.processAbsent(pid)!==true||await adapter.portFree(expected)!==true)
-      throw Error('residual PID safety checks failed');
+    for(const [check,verify] of [['SERVER_NOT_STOPPED',()=>adapter.controlStatus().then(s=>s==='stopped')],['PID_STILL_USED_OR_UNCONFIRMED',()=>adapter.processAbsent(pid)],['PORT_BUSY_OR_UNCONFIRMED',()=>adapter.portFree(expected)]]){
+      if(await verify()!==true){const error=Error('residual PID safety checks failed');error.bbDiagnostic=check;throw error;}
+    }
   }
   await stopped();
   if(!samePidSnapshot(first,await adapter.snapshot()))throw Error('residual PID changed');

@@ -14,7 +14,7 @@ export async function inspectMigrationPair(sessionId,clientFactory,report=()=>{}
   try{
    report(database+' : connexion et identité');
    await c.connect();await assertMigrationIdentity(c,database,sessionId);
-   const state=await inspectSponsorsImages(c,database);
+   const state=await inspectSponsorsImages(c,database,report);
    const {rows}=await c.query("SELECT c.relname AS name,c.relkind AS kind,pg_get_userbyid(c.relowner)='bb_owner' AS owned FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind IN ('r','p','f','v','m') ORDER BY c.relname");
    const names=rows.map(r=>r.name);const expected=[...tablesFor(database),...(geographyInventory(names)==='complete'?geographyTables:[]),...(placeInventory(names)==='complete'?placeTables:[])];
    const details={database,state,expected:expected.length,actual:rows.length,missing:expected.filter(n=>!rows.some(r=>r.name===n&&r.kind==='r'&&r.owned)),unexpected:rows.filter(r=>!expected.includes(r.name)).length};

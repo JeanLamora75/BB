@@ -25,10 +25,24 @@ export async function launch(adapter,{resume=false}={}) {
   const runtime = adapter.runtime();
   progress("Demarrage ou reprise PostgreSQL");
   const session = await runtime.start();
+  let primary;
   try {
     if(adapter.prepareData && !adapter.cancelled())await adapter.prepareData(session);
     if(!adapter.cancelled())await adapter.wait(session);
+  }catch(e){
+    primary=e;
+    if(e instanceof Error&&adapter.currentStage)e.bbStage=adapter.currentStage();
+    throw e;
+  }finally{
+    if(session.owned===true){
+      progress("Arret PostgreSQL");
+      try{await runtime.stop();}
+      catch(e){
+        if(!primary)throw e;
+        // Never replace a schema/startup error with a secondary cleanup error.
+        if(primary instanceof Error)primary.bbCleanupError=e;
+      }
+    }
   }
-  finally { if (session.owned === true) { progress("Arret PostgreSQL"); await runtime.stop(); } }
   return session.owned ? 'stopped' : 'detached';
 }

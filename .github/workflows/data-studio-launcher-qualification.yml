@@ -1,0 +1,44 @@
+name: Data Studio launcher qualification
+on:
+  push:
+    branches:
+      - fix/data-studio-launcher
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/data-studio/launcher.test.mjs tests/data-studio/postgres-recovery.test.mjs tests/data-studio/sponsors-images-migration.test.mjs tests/data-studio/launcher-diagnostics.test.mjs
+  postgres:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: bb_owner
+          POSTGRES_PASSWORD: bb_launcher_ci_only
+          POSTGRES_DB: postgres
+        ports:
+          - 55439:5432
+        options: >-
+          --health-cmd "pg_isready -U bb_owner -d postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: corepack enable && pnpm install --frozen-lockfile
+      - run: node scripts/data-studio/qualify-launcher-schema.mjs
+        env:
+          BB_LAUNCHER_CI: '1'
