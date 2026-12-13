@@ -1,0 +1,56 @@
+{
+  "badly_hurt": {
+    "name": "Blessure légère"
+  },
+  "broken_ribs": {
+    "name": "Côtes cassées"
+  },
+  "groin_strain": {
+    "name": "Élongation de l’aine"
+  },
+  "gouged_eye": {
+    "name": "Œil crevé"
+  },
+  "broken_jaw": {
+    "name": "Mâchoire cassée"
+  },
+  "fractured_arm": {
+    "name": "Bras fracturé"
+  },
+  "fractured_leg": {
+    "name": "Jambe fracturée"
+  },
+  "smashed_hand": {
+    "name": "Main écrasée"
+  },
+  "pinched_nerve": {
+    "name": "Nerf coincé"
+  },
+  "damaged_back": {
+    "name": "Dos endommagé"
+  },
+  "smashed_knee": {
+    "name": "Genou écrasé"
+  },
+  "smashed_hip": {
+    "name": "Hanche écrasée"
+  },
+  "smashed_ankle": {
+    "name": "Cheville écrasée"
+  },
+  "serious_concussion": {
+    "name": "Commotion grave"
+  },
+  "fractured_skull": {
+    "name": "Fracture du crâne"
+  },
+  "broken_neck": {
+    "name": "Cou brisé"
+  },
+  "smashed_collar_bone": {
+    "name": "Clavicule écrasée"
+  },
+  "dead": {
+    "name": "Décès"
+  }
+}

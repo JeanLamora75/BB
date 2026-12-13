@@ -16,3 +16,7 @@ Les références historiques inconnues restent lisibles et exportables ; une nou
 Le sélecteur d'équipements intersecte les postes métier et les associations graphiques natives. Il affiche les libellés communs français (anglais en repli) et expose aussi les libellés anglais. Les nouvelles requêtes utilisent les identifiants métier. Les anciennes requêtes et lignes aléatoires conservent leurs identifiants graphiques historiques pour rester compatibles. Les ressources et leurs empreintes restent inchangées.
 
 Les cinq associations existantes sont lineman / trois-quarts, blocker / bloqueur, blitzer / blitzer, thrower / lanceur et catcher / receveur. Les quatre catalogues ne comportent aucune association pour black-orc ou wardancer : ces postes sont signalés indisponibles, jamais assimilés automatiquement à un autre poste. Aucun profil sportif blocker n'est créé.
+
+## Blessures
+
+`data/references/injuries.json` contient les 18 blessures historiques. Les traductions sont dans `locales/{en,fr}/injuries.json`. `durationHours` reste nul tant que les durées ne sont pas définies. `missNextMatch` et `availability` restent compatibles avec les consommateurs existants. Le Data Studio reconstruit son dictionnaire historique depuis les sources communes ; aucune génération TypeScript sportive supplémentaire n'est nécessaire.

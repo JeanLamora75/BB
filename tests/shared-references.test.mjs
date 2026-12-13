@@ -5,7 +5,7 @@ import {loadSharedReferences,validateSharedReferences,renderEngineReferences,che
 import {SKILLS,TEAMS} from '../dist/index.js';
 const data=await loadSharedReferences();
 test('validated shared references and deterministic generated engine',async()=>{
- assert.deepEqual(Object.values(data).map(c=>Object.values(c).find(Array.isArray).length),[4,7,7,12]);
+ assert.deepEqual(Object.values(data).map(c=>Object.values(c).find(Array.isArray).length),[4,7,7,12,18]);
  assert.deepEqual(SKILLS,{Block:0,Dodge:1,SureHands:2,Pass:3,Catch:4,Sprint:5,Leap:6});
  assert.equal(await readFile(new URL('../src/shared-references.generated.ts',import.meta.url),'utf8'),renderEngineReferences(data));
  await checkInitialTranslations(data);
@@ -26,4 +26,11 @@ test('historical teams and player profiles are unchanged',()=>{
   const players=expected.slice(i*4,i*4+4).flatMap(([,p],j)=>Array.from({length:groups[i][j]},()=>({role:p.position,ma:p.ma,st:p.st,ag:p.ag,av:p.av,cost:p.cost,skills:p.skills.map(s=>SKILLS[s])})));
   assert.deepEqual(t.players,players.map((profile,j)=>({id:id+String(j+1).padStart(2,'0'),profile})));
  }
+});
+
+test('historical injuries preserve all business fields and unset recovery duration',()=>{
+ const expected={"badly_hurt":{"missNextMatch":false,"niggle":false,"modifier":null,"terminal":false,"availability":"future"},"broken_ribs":{"missNextMatch":true,"niggle":false,"modifier":null,"terminal":false,"availability":"future"},"groin_strain":{"missNextMatch":true,"niggle":false,"modifier":null,"terminal":false,"availability":"future"},"gouged_eye":{"missNextMatch":true,"niggle":false,"modifier":null,"terminal":false,"availability":"future"},"broken_jaw":{"missNextMatch":true,"niggle":false,"modifier":null,"terminal":false,"availability":"future"},"fractured_arm":{"missNextMatch":true,"niggle":false,"modifier":null,"terminal":false,"availability":"future"},"fractured_leg":{"missNextMatch":true,"niggle":false,"modifier":null,"terminal":false,"availability":"future"},"smashed_hand":{"missNextMatch":true,"niggle":false,"modifier":null,"terminal":false,"availability":"future"},"pinched_nerve":{"missNextMatch":true,"niggle":false,"modifier":null,"terminal":false,"availability":"future"},"damaged_back":{"missNextMatch":true,"niggle":true,"modifier":null,"terminal":false,"availability":"future"},"smashed_knee":{"missNextMatch":true,"niggle":true,"modifier":null,"terminal":false,"availability":"future"},"smashed_hip":{"missNextMatch":true,"niggle":false,"modifier":{"stat":"ma","delta":-1},"terminal":false,"availability":"future"},"smashed_ankle":{"missNextMatch":true,"niggle":false,"modifier":{"stat":"ma","delta":-1},"terminal":false,"availability":"future"},"serious_concussion":{"missNextMatch":true,"niggle":false,"modifier":{"stat":"av","delta":-1},"terminal":false,"availability":"future"},"fractured_skull":{"missNextMatch":true,"niggle":false,"modifier":{"stat":"av","delta":-1},"terminal":false,"availability":"future"},"broken_neck":{"missNextMatch":true,"niggle":false,"modifier":{"stat":"ag","delta":-1},"terminal":false,"availability":"future"},"smashed_collar_bone":{"missNextMatch":true,"niggle":false,"modifier":{"stat":"st","delta":-1},"terminal":false,"availability":"future"},"dead":{"missNextMatch":false,"niggle":false,"modifier":null,"terminal":true,"availability":"future"}};
+ assert.deepEqual(Object.fromEntries(data.injuries.injuries.map(({id,durationHours,...v})=>[id,v])),expected);
+ assert.ok(data.injuries.injuries.every(i=>i.durationHours===null));
+ for(const change of [d=>d.injuries.injuries.pop(),d=>d.injuries.injuries[0].durationHours=-1,d=>d.injuries.injuries[0].niggle=0,d=>d.injuries.injuries[0].modifier={stat:'unknown',delta:-1}]){const copy=structuredClone(data);change(copy);assert.throws(()=>validateSharedReferences(copy));}
 });

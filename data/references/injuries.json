@@ -1,0 +1,185 @@
+{
+  "schemaVersion": 1,
+  "injuries": [
+    {
+      "id": "badly_hurt",
+      "durationHours": null,
+      "missNextMatch": false,
+      "niggle": false,
+      "modifier": null,
+      "terminal": false,
+      "availability": "future"
+    },
+    {
+      "id": "broken_ribs",
+      "durationHours": null,
+      "missNextMatch": true,
+      "niggle": false,
+      "modifier": null,
+      "terminal": false,
+      "availability": "future"
+    },
+    {
+      "id": "groin_strain",
+      "durationHours": null,
+      "missNextMatch": true,
+      "niggle": false,
+      "modifier": null,
+      "terminal": false,
+      "availability": "future"
+    },
+    {
+      "id": "gouged_eye",
+      "durationHours": null,
+      "missNextMatch": true,
+      "niggle": false,
+      "modifier": null,
+      "terminal": false,
+      "availability": "future"
+    },
+    {
+      "id": "broken_jaw",
+      "durationHours": null,
+      "missNextMatch": true,
+      "niggle": false,
+      "modifier": null,
+      "terminal": false,
+      "availability": "future"
+    },
+    {
+      "id": "fractured_arm",
+      "durationHours": null,
+      "missNextMatch": true,
+      "niggle": false,
+      "modifier": null,
+      "terminal": false,
+      "availability": "future"
+    },
+    {
+      "id": "fractured_leg",
+      "durationHours": null,
+      "missNextMatch": true,
+      "niggle": false,
+      "modifier": null,
+      "terminal": false,
+      "availability": "future"
+    },
+    {
+      "id": "smashed_hand",
+      "durationHours": null,
+      "missNextMatch": true,
+      "niggle": false,
+      "modifier": null,
+      "terminal": false,
+      "availability": "future"
+    },
+    {
+      "id": "pinched_nerve",
+      "durationHours": null,
+      "missNextMatch": true,
+      "niggle": false,
+      "modifier": null,
+      "terminal": false,
+      "availability": "future"
+    },
+    {
+      "id": "damaged_back",
+      "durationHours": null,
+      "missNextMatch": true,
+      "niggle": true,
+      "modifier": null,
+      "terminal": false,
+      "availability": "future"
+    },
+    {
+      "id": "smashed_knee",
+      "durationHours": null,
+      "missNextMatch": true,
+      "niggle": true,
+      "modifier": null,
+      "terminal": false,
+      "availability": "future"
+    },
+    {
+      "id": "smashed_hip",
+      "durationHours": null,
+      "missNextMatch": true,
+      "niggle": false,
+      "modifier": {
+        "stat": "ma",
+        "delta": -1
+      },
+      "terminal": false,
+      "availability": "future"
+    },
+    {
+      "id": "smashed_ankle",
+      "durationHours": null,
+      "missNextMatch": true,
+      "niggle": false,
+      "modifier": {
+        "stat": "ma",
+        "delta": -1
+      },
+      "terminal": false,
+      "availability": "future"
+    },
+    {
+      "id": "serious_concussion",
+      "durationHours": null,
+      "missNextMatch": true,
+      "niggle": false,
+      "modifier": {
+        "stat": "av",
+        "delta": -1
+      },
+      "terminal": false,
+      "availability": "future"
+    },
+    {
+      "id": "fractured_skull",
+      "durationHours": null,
+      "missNextMatch": true,
+      "niggle": false,
+      "modifier": {
+        "stat": "av",
+        "delta": -1
+      },
+      "terminal": false,
+      "availability": "future"
+    },
+    {
+      "id": "broken_neck",
+      "durationHours": null,
+      "missNextMatch": true,
+      "niggle": false,
+      "modifier": {
+        "stat": "ag",
+        "delta": -1
+      },
+      "terminal": false,
+      "availability": "future"
+    },
+    {
+      "id": "smashed_collar_bone",
+      "durationHours": null,
+      "missNextMatch": true,
+      "niggle": false,
+      "modifier": {
+        "stat": "st",
+        "delta": -1
+      },
+      "terminal": false,
+      "availability": "future"
+    },
+    {
+      "id": "dead",
+      "durationHours": null,
+      "missNextMatch": false,
+      "niggle": false,
+      "modifier": null,
+      "terminal": true,
+      "availability": "future"
+    }
+  ]
+}

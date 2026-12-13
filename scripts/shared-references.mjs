@@ -1,7 +1,7 @@
 import {readFile,writeFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 const root=new URL('../',import.meta.url);
-const domains={races:'races',positions:'positions',skills:'skills',player_profiles:'profiles'};
+const domains={races:'races',positions:'positions',skills:'skills',player_profiles:'profiles',injuries:'injuries'};
 export const translationId=id=>id.toLowerCase().replaceAll('-','_');
 const requireValid=(ok,message)=>{if(!ok)throw Error(message);};
 const keys=(obj,expected)=>obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).sort().join(',')===expected.split(',').sort().join(',');
@@ -12,12 +12,19 @@ export function validateSharedReferences(data){
   requireValid(keys(c,'schemaVersion,'+field)&&c.schemaVersion===1&&Array.isArray(c[field])&&c[field].length>0,'Invalid catalogue: '+name);
   const seen=new Set(),normalized=new Set();
   for(const entry of c[field]){
-   const expected=name==='skills'?'id,engineId':name==='player_profiles'?'id,race,position,ma,st,ag,av,cost,skills':'id';
+   const expected=name==='injuries'?'id,durationHours,missNextMatch,niggle,modifier,terminal,availability':name==='skills'?'id,engineId':name==='player_profiles'?'id,race,position,ma,st,ag,av,cost,skills':'id';
    requireValid(keys(entry,expected)&&typeof entry.id==='string'&&/^[A-Za-z][A-Za-z0-9_-]{0,79}$/.test(entry.id),'Invalid entry: '+name);
    requireValid(!seen.has(entry.id)&&!normalized.has(translationId(entry.id)),'Duplicate id or translation key: '+entry.id);
    seen.add(entry.id);normalized.add(translationId(entry.id));
   }
   ids[name]=seen;
+ }
+ const injuryIds=["badly_hurt","broken_ribs","groin_strain","gouged_eye","broken_jaw","fractured_arm","fractured_leg","smashed_hand","pinched_nerve","damaged_back","smashed_knee","smashed_hip","smashed_ankle","serious_concussion","fractured_skull","broken_neck","smashed_collar_bone","dead"];
+ requireValid(ids.injuries.size===injuryIds.length&&injuryIds.every(id=>ids.injuries.has(id)),'Invalid historical injury ids');
+ for(const injury of data.injuries.injuries){
+  requireValid(injury.durationHours===null||Number.isSafeInteger(injury.durationHours)&&injury.durationHours>=0,'Invalid injury duration: '+injury.id);
+  requireValid(['missNextMatch','niggle','terminal'].every(k=>typeof injury[k]==='boolean')&&typeof injury.availability==='string'&&injury.availability.trim().length>0,'Invalid injury flags: '+injury.id);
+  requireValid(injury.modifier===null||keys(injury.modifier,'stat,delta')&&['ma','st','ag','av'].includes(injury.modifier.stat)&&Number.isSafeInteger(injury.modifier.delta),'Invalid injury modifier: '+injury.id);
  }
  const numeric=new Set();
  for(const skill of data.skills.skills){
