@@ -84,7 +84,8 @@ try{
    await c.query("INSERT INTO public.territories(id,name_key) VALUES('pl03_fixture','test.fixture')");
    await c.query("INSERT INTO public.destinations(id,territory_id,american_name,name_key,category) VALUES('pl03_fixture','pl03_fixture','Fixture','test.fixture','V')");
    await c.query("UPDATE public.players SET birthplace_id='pl03_fixture' WHERE id=$1",[p.id]);
-   await assert.rejects(c.query("DELETE FROM public.destinations WHERE id='pl03_fixture'"),{code:'23503'});
+   await assert.rejects(c.query("DELETE FROM public.destinations WHERE id='pl03_fixture'"),{code:'23001',constraint:'players_birthplace_fk'});
+   assert.equal((await c.query("SELECT count(*)::int AS n FROM public.destinations WHERE id='pl03_fixture'")).rows[0].n,1);
    assert.equal(await migratePlayersOnClient(c,database,sid),'ready');
    assert.equal((await c.query("SELECT count(*)::int AS n FROM public.players")).rows[0].n,1);
    console.log('PASS PL03 '+database+': inventory '+count.n+', 44 fields, 7 indexes, constraints, permissions, replay and preserved row');
