@@ -93,10 +93,27 @@ class CompositionTests(unittest.TestCase):
                 result=self.generator.generate(species,"male",mode="qualification",seed=f"chromatic-parity-{species}-{i}")
                 self.assertTrue(result["ok"])
                 request={"config":result["config"],"mode":"qualification"}
-                with patch.object(composer,"chromatic_session",lambda cache:nullcontext()):
+                with patch.object(composer,"chromatic_session",lambda cache:nullcontext()), patch.object(composer,"resize_session",lambda cache:nullcontext()):
                     expected=reference.compose(request)
                 actual=optimized.compose(request)
                 repeated=optimized.compose(request)
                 self.assertEqual(expected["png"],actual["png"])
                 self.assertEqual(actual["png"],repeated["png"])
                 self.assertLessEqual(repeated["metrics"]["cacheBytes"],128*1024*1024)
+
+    def test_resize_cache_exact_and_isolated(self):
+        from .resize_cache import resize_session
+        image=Image.new("RGBA",(1024,1024),(25,65,125,255))
+        image.putpixel((500,500),(200,10,90,128))
+        expected=image.resize((512,512),Image.Resampling.LANCZOS)
+        cache=ResourceCache(ROOT)
+        with resize_session(cache):
+            first=image.resize((512,512),Image.Resampling.LANCZOS)
+            first.putpixel((0,0),(0,0,0,0))
+            second=image.resize((512,512),Image.Resampling.LANCZOS)
+            self.assertEqual(second.tobytes(),expected.tobytes())
+            self.assertEqual(cache.profile["base_resize"]["hits"],1)
+            image.putpixel((500,500),(0,255,0,255))
+            third=image.resize((512,512),Image.Resampling.LANCZOS)
+            self.assertNotEqual(third.tobytes(),expected.tobytes())
+        self.assertEqual(cache.profile["base_resize"]["misses"],2)
