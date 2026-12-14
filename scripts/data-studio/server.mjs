@@ -1,5 +1,5 @@
 import {raceStore} from '../../src/data-studio/services/races.mjs';
-import {readPlayerPortrait} from '../../src/data-studio/services/player-portraits.mjs';
+import {createStudioPortraitService} from '../../src/portraits/por05-studio.mjs';
 import {playerCatalog,listPlayers,getPlayer,savePlayer} from '../../src/data-studio/services/players.mjs';
 import {exportPlacesCsv} from '../../src/data-studio/services/places-csv.mjs';
 import {placeCatalog,getPlace,savePlace,deletePlace,savePlaceDefaults} from '../../src/data-studio/services/places.mjs';
@@ -29,12 +29,13 @@ async function body(req,limit=65536){
  try{return JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{throw Object.assign(Error('JSON invalide'),{status:400});}
 }
 export async function startDataStudio({port=55434,db:provided,localizationOptions,imageOptions}={}){
- const db=provided??await createDatabase('app');let server,labDb,labOpening;
+ const db=provided??await createDatabase('app');let server,labDb,labOpening,portraits;
  const token=randomBytes(32).toString('hex');
  const matches=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s)&&timingSafeEqual(Buffer.from(s),Buffer.from(token));
  try{
  const identity=await db.check();
  if((localizationOptions||imageOptions)&&(!provided||identity?.database!=='bb_test'||identity?.role!=='bb_test'))throw Error('Catalogues de qualification réservés à bb_test');
+ portraits=await createStudioPortraitService({db,matches});
  server=createServer(async(req,res)=>{
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'");
   try{
@@ -48,10 +49,8 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
     else res.end(content);
     return;
    }
-   if(path==='/api/players/portrait'&&req.method==='GET'){
-    const image=await readPlayerPortrait(url.searchParams.get('path'));
-    res.writeHead(200,{'Content-Type':image.mime,'Content-Length':image.bytes.length});res.end(image.bytes);return;
-   }
+   if(path==='/api/players/portrait')return send(res,410,{error:'Utiliser le portrait versionné par identifiant joueur'});
+   if(await portraits.handle(req,res,url))return;
    if(path==='/api/races'&&req.method==='GET')return send(res,200,await raceStore.list());
    const raceRoute=path.match(/^\/api\/races\/([A-Za-z][A-Za-z0-9_-]{0,79})$/);
    if(raceRoute&&req.method==='PUT'){
@@ -204,6 +203,6 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
  });
  server.requestTimeout=15000;
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',resolve);});
- return {url:'http://127.0.0.1:'+server.address().port+'/',close:async()=>{try{await new Promise((resolve,reject)=>{server.close(e=>e?reject(e):resolve());server.closeIdleConnections();});}finally{try{if(labDb&&labDb!==db)await labDb.close();}finally{await db.close();}}}};
- }catch(e){if(server?.listening)await new Promise(r=>server.close(r));await db.close();throw e;}
+ return {url:'http://127.0.0.1:'+server.address().port+'/',close:async()=>{try{await new Promise((resolve,reject)=>{server.close(e=>e?reject(e):resolve());server.closeIdleConnections();});}finally{portraits?.close();try{if(labDb&&labDb!==db)await labDb.close();}finally{await db.close();}}}};
+ }catch(e){portraits?.close();if(server?.listening)await new Promise(r=>server.close(r));await db.close();throw e;}
 }
