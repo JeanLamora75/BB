@@ -27,12 +27,15 @@ def local_bytes(root, name):
 
 def build(root):
     root = Path(root).resolve()
-    paths = subprocess.check_output(["git", "-C", str(root), "ls-tree", "-r", "--name-only", BASE,
-        "--", "assets/portraits", "scripts/portraits/v2", "docs/portraits", "data/references/races.json"]).decode().splitlines()
+    paths = subprocess.check_output(["git", "-C", str(root), "ls-tree", "-r", "-z", BASE,
+        "--", "assets/portraits", "scripts/portraits/v2", "docs/portraits", "data/references/races.json" ]).decode("utf-8").split("\0")
     resources = {}
-    for name in paths:
+    for entry in filter(None, paths):
+        metadata, name = entry.split("\t", 1)
+        mode, kind, expected = metadata.split()
+        if kind != "blob" or mode not in ("100644", "100755"):
+            raise ValueError("UNSUPPORTED_RESOURCE: " + name)
         data = local_bytes(root, name)
-        expected = subprocess.check_output(["git", "-C", str(root), "rev-parse", BASE + ":" + name]).decode().strip()
         actual = hashlib.sha1(("blob %d" % len(data)).encode() + b"\0" + data).hexdigest()
         if actual != expected:
             raise ValueError("SOURCE_CHANGED: " + name)
