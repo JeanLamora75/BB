@@ -55,3 +55,31 @@ test('valid PNG envelope and SHA256 transport corruption',async()=>{
   corrupted[40]^=1;
   assert.equal(validWorkerReply({...result,png:corrupted.toString('base64')},'a'),false);
 });
+
+test('anticipated requests are served despite sustained interactive traffic',async()=>{
+  const service=new CompositionService({workers:1,maxQueue:32,timeoutMs:120000});
+  const order=[];
+  const submit=(id,priority)=>service.submit({id,config:{}},{priority}).then(r=>{assert.equal(r.diagnostics[0].code,'INVALID_STRUCTURE');order.push(r.id);});
+  try{
+    await Promise.all([submit('first','interactive'),submit('anticipated','anticipated'),...Array.from({length:16},(_,i)=>submit('urgent-'+i,'interactive'))]);
+    assert.ok(order.indexOf('anticipated')<=8,JSON.stringify(order));
+    assert.equal(order.length,18);
+  }finally{await service.close();}
+});
+
+test('spawned renderer failure is recovered by the supervisor',async()=>{
+  const {execFileSync}=await import('node:child_process');
+  const python=process.env.PYTHON||'python';
+  const config=JSON.parse(execFileSync(python,['-c','import json; from pathlib import Path; from scripts.portraits.v2.por02.generator import Generator; print(json.dumps(Generator(Path.cwd()).generate("human","male",mode="qualification",seed="child-failure")["config"]))'],{encoding:'utf8'}));
+  const service=new CompositionService({python,workers:1,timeoutMs:120000,maxRetries:1});
+  try{
+    const first=await service.submit({config,mode:'qualification'});
+    assert.equal(first.ok,true,JSON.stringify(first.diagnostics));
+    process.kill(first.metrics.workerPid,'SIGKILL');
+    const next=await service.submit({config,mode:'qualification'});
+    assert.equal(next.ok,true,JSON.stringify(next.diagnostics));
+    assert.notEqual(next.metrics.workerPid,first.metrics.workerPid);
+    assert.equal(next.metrics.pixelSha256,first.metrics.pixelSha256);
+    assert.equal(next.metrics.attempts,2);
+  }finally{await service.close();}
+});
