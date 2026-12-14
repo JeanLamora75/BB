@@ -37,7 +37,7 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
  if((localizationOptions||imageOptions)&&(!provided||identity?.database!=='bb_test'||identity?.role!=='bb_test'))throw Error('Catalogues de qualification réservés à bb_test');
  portraits=await createStudioPortraitService({db,matches});
  server=createServer(async(req,res)=>{
-  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'");
+  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');res.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' blob:; script-src 'self'; style-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'");
   try{
    const host='127.0.0.1:'+server.address().port;
    if(req.headers.host!==host|| (req.headers.origin!==undefined&&req.headers.origin!=='http://'+host))return send(res,403,{error:'Accès local uniquement'});
