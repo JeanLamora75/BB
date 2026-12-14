@@ -1,0 +1,107 @@
+name: BB V3 CT05 browser qualification
+on:
+  push:
+    branches: [spike/world-map-ux-v3]
+    paths: [.github/workflows/bb-v3-ct05-browser.yml]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 92ef748f5620209e3653b18db0e4b49ca7e12134
+          path: published
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 1a72cabdb1ff9fd42049ac400eb2957baad31684
+          path: prototype
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Browser qualification
+        run: |
+          mkdir -p evidence
+          cp -r prototype/lab/world/experiments/v3/prototype published/lab/world/experiments/v3/
+          python -m http.server 8765 --directory published > /tmp/bb-http.log 2>&1 &
+          python -u - <<'PY'
+          import json,hashlib,time
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          root=Path('published/lab/world/experiments/v3/R3/CT04')
+          mf=json.loads((root/'manifest.json').read_text())
+          assert len(mf['tiles'])==454
+          for t in mf['tiles']: assert hashlib.sha256((root/t['path']).read_bytes()).hexdigest()==t['sha256']
+          out=Path('evidence'); report={'source_commit':'92ef748f5620209e3653b18db0e4b49ca7e12134','prototype_commit':'1a72cabdb1ff9fd42049ac400eb2957baad31684','artistic_reference':'CT05-R3 user approved','viewports':[]}
+          with sync_playwright() as p:
+              browser=p.chromium.launch()
+              report['browser']=browser.version
+              for width,height,dpr in [(1280,900,1),(390,844,2)]:
+                  page=browser.new_page(viewport={'width':width,'height':height},device_scale_factor=dpr)
+                  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+                  page.goto('http://127.0.0.1:8765/lab/world/experiments/v3/prototype/index.html')
+                  page.wait_for_function('window.BB && BB.state().needed>0 && BB.state().needed===BB.state().loaded')
+                  def settle():
+                      page.wait_for_timeout(40)
+                      page.wait_for_function('BB.state().needed>0 && BB.state().loaded===BB.state().needed')
+                      return page.evaluate('BB.state()')
+                  start=settle();page.screenshot(path=str(out/f'world-{width}.png'))
+                  ids=page.evaluate('BB.ids'); assert len(ids)==len(set(ids))==340
+                  assert page.locator('#destination option').count()==340
+                  decoded=page.evaluate('BB.decodeAll()');assert len(decoded)==454
+                  failures=[]; samples=[]; timings=[]; checked=0
+                  for did in ids:
+                      t=time.monotonic()
+                      page.select_option('#destination',did);page.click('#go')
+                      s=settle();timings.append(time.monotonic()-t)
+                      if did not in s['visible'] or s['collisions'] or s['clipped'] or did not in page.locator('#info').inner_text():failures.append({'id':did,'state':s})
+                      else:
+                          pin=page.locator('[data-id="'+did+'"]')
+                          if pin.count()!=1 or not pin.is_visible():failures.append({'id':did,'reason':'button missing'})
+                          else: checked+=1
+                  for rid in page.evaluate('BB.regions'):
+                      page.select_option('#region',rid);s=settle();samples.append({'region':rid,'state':s})
+                      if width==1280:page.screenshot(path=str(out/f'{rid}.png'))
+                  page.click('#reset');settle()
+                  zooms=[]
+                  for i in range(9):
+                      page.click('#plus');zooms.append(settle())
+                  before=settle()
+                  box=page.locator('#view').bounding_box();x=box['x']+box['width']/2;y=box['y']+box['height']/2
+                  page.mouse.move(x,y);page.mouse.down();page.mouse.move(x-100,y+70,steps=6);page.mouse.up();after=settle()
+                  page.locator('#view').focus();page.keyboard.press('ArrowRight');keyboard=settle()
+                  page.click('#minus');minus=settle()
+                  page.mouse.move(x,y);page.mouse.wheel(0,-120);wheel=settle()
+                  states=[start,before,after,keyboard,minus,wheel]+zooms+[s['state'] for s in samples]
+                  group_test=None
+                  page.click('#reset');settle()
+                  for rid in page.evaluate('BB.regions'):
+                      page.select_option('#region',rid);s=settle()
+                      if s['hidden']:
+                          target=s['hidden'][0];page.locator('[data-id="'+target['representative']+'"]').click()
+                          member=page.locator('#members button').filter(has_text=target['id'])
+                          if member.count():
+                              member.click();v=settle();group_test={'id':target['id'],'visible':target['id'] in v['visible']};break
+                  page.screenshot(path=str(out/f'focus-{width}.png'))
+                  report['viewports'].append({'width':width,'height':height,'dpr':dpr,'decoded':sum(t['ok'] for t in decoded),'failed_decodes':[t for t in decoded if not t['ok']],'destinations_accessible':checked,'failures':failures,'regions':samples,'levels_seen':sorted(set(s['z'] for s in states)),'pan_changed':(before['cx'],before['cy'])!=(after['cx'],after['cy']),'keyboard_changed':(after['cx'],after['cy'])!=(keyboard['cx'],keyboard['cy']),'zoom_out_changed':minus['zoom']<keyboard['zoom'],'wheel_changed':wheel['zoom']>minus['zoom'],'group_test':group_test,'max_collisions':max(s['collisions'] for s in states),'max_clipped':max(s['clipped'] for s in states),'page_errors':errors,'median_focus_seconds':sorted(timings)[len(timings)//2],'max_focus_seconds':max(timings)})
+                  print(width,checked,'/340',flush=True)
+                  page.close()
+              browser.close()
+          report['qualified']=all(v['decoded']==454 and v['destinations_accessible']==340 and v['levels_seen']==[-1,0,1,2] and v['pan_changed'] and v['keyboard_changed'] and v['zoom_out_changed'] and v['wheel_changed'] and v['group_test'] and v['group_test']['visible'] and not v['max_collisions'] and not v['max_clipped'] and not v['page_errors'] for v in report['viewports'])
+          report['limitations']=['Chromium only; no physical touch gesture or assistive technology test','focus timings measured on local CI HTTP server, not production network','alpha collision uses sampled sprite mask, excludes shadows and count labels','prototype styling approximates approved Pillow review; no exact pixel equivalence claimed']
+          (out/'report.json').write_text(json.dumps(report,indent=2))
+          print('QUALIFIED',report['qualified'],flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bb-v3-ct05-browser
+          path: evidence/
+          retention-days: 7
