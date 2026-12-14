@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {CompositionService} from '../../src/portraits/composition-service.mjs';
+import {CompositionService,validWorkerReply} from '../../src/portraits/composition-service.mjs';
 
 test('native spawn protocol, saturation and structured rejection',async()=>{
   const service=new CompositionService({workers:1,maxQueue:1,timeoutMs:60000});
@@ -28,4 +28,19 @@ test('pool options and shutdown',async()=>{
     await service.close();
     assert.equal((await service.submit({})).diagnostics[0].code,'SERVICE_CLOSED');
   }
+});
+
+test('reject incomplete and mismatched worker replies',()=>{
+  const header=Buffer.alloc(33);
+  Buffer.from('89504e470d0a1a0a','hex').copy(header);
+  header.writeUInt32BE(512,16);
+  header.writeUInt32BE(512,20);
+  header[25]=6;
+  const truncated={id:'a',ok:true,png:header.toString('base64'),metrics:{},provenance:{}};
+  assert.equal(validWorkerReply(truncated,'a'),false);
+  assert.equal(validWorkerReply({...truncated,png:'%%%invalid'},'a'),false);
+  assert.equal(validWorkerReply({id:'b',ok:false,diagnostics:[{code:'ERROR'}]},'a'),false);
+  assert.equal(validWorkerReply({id:'a',ok:false},'a'),false);
+  assert.equal(validWorkerReply({id:'a',ok:false,diagnostics:[{code:'ERROR'}],png:'bad'},'a'),false);
+  assert.equal(validWorkerReply({id:'a',ok:false,diagnostics:[{code:'ERROR'}]},'a'),true);
 });
