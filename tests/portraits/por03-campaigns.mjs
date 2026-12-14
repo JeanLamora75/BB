@@ -32,11 +32,11 @@ async function run(configs,workers,contextFor=()=>({})){
         assert.equal(r.provenance.resourceManifestSha256,cfg.provenance.resourceManifestSha256);
         for(const [key,ref] of Object.entries(cfg.components)){
           if(ref===null)assert.ok(['','NONE'].includes(m.nativeSelection[key]),key);
-          else assert.equal(m.nativeSelection[key],ref.id.split('/').at(-1),key);
+          else assert.equal(m.nativeSelection[key],ref.id.split('/').slice(3).join('/'),key);
         }
         for(const [key,ref] of Object.entries(cfg.palettes))assert.equal(m.nativeSelection[key],ref.id,key);
         for(const [key,slot] of [['scars','scar'],['tattoos','tattoo']]){
-          if(cfg.markings[key].length)assert.equal(m.nativeSelection[slot],cfg.markings[key][0].id.split('/').at(-1));
+          if(cfg.markings[key].length)assert.equal(m.nativeSelection[slot],cfg.markings[key][0].id.split('/').slice(3).join('/'));
           else if(slot in m.nativeSelection)assert.ok(['','NONE'].includes(m.nativeSelection[slot]));
         }
         const first=!firstSeen.has(m.workerPid);firstSeen.add(m.workerPid);
