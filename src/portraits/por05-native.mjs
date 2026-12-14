@@ -1,8 +1,9 @@
 import {spawn} from 'node:child_process';
 import {createInterface} from 'node:readline';
 import {fileURLToPath} from 'node:url';
-import {failure} from './por05-contract.mjs';
+import {failure,hash,profileKey} from './por05-contract.mjs';
 import {readCustom,customVariant} from './por05-images.mjs';
+import {readL3} from './por05-l3.mjs';
 const root=fileURLToPath(new URL('../../',import.meta.url));
 export class NativeBridge{
  constructor({cacheRoot,python=process.env.BB_PORTRAIT_PYTHON||(process.platform==='win32'?'python':'python3'),maxQueue=64,queueMs=1000}){
@@ -46,17 +47,40 @@ export class NativeBridge{
   const child=this.child;this.child=null;child?.kill();
  }
 }
-export function nativeDependencies({bridge,customRoot,contextFor,compositionMode='production'}){
+export function nativeDependencies({bridge,customRoot,contextFor,compositionMode='production',resourceEpochFor,maxAssociations=4096}){
  if(typeof contextFor!=='function')throw TypeError('Authoritative context required');
+ // Only trusted, previously projected associations; never trust a caller's renderId.
+ // No image bytes stored. The caller must attest an immutable resource epoch.
+ const associations=new Map();
  async function request(player){return {config:player.portrait_config,context:await contextFor(player),mode:compositionMode};}
+ async function associationKey(player,packet,p){
+  if(typeof resourceEpochFor!=='function')return null;
+  const epoch=await resourceEpochFor(player);
+  if(typeof epoch!=='string'||!epoch||epoch.length>1024)return null;
+  return hash(Buffer.from(JSON.stringify([epoch,packet,profileKey(p)])));
+ }
+ function remember(key,v){
+  if(!key||v.associated!==true||! /^[a-f0-9]{64}$/.test(v.renderId)||! /^[a-f0-9]{64}$/.test(v.revision))return;
+  associations.delete(key);associations.set(key,{renderId:v.renderId,revision:v.revision});
+  while(associations.size>maxAssociations)associations.delete(associations.keys().next().value);
+ }
  return {
   async inspect(player,p,renderId){
    if(player.portrait_path!=null)return {associated:false,revision:player.revision};
-   return bridge.call({action:'inspect',request:await request(player),profile:p,renderId});
+   const packet=await request(player),key=await associationKey(player,packet,p);
+   const known=key&&associations.get(key);
+   if(known&&(!renderId||renderId===known.renderId)){
+    const bytes=await readL3(bridge.cacheRoot,known.renderId,p);
+    if(bytes){remember(key,{...known,associated:true});return {...known,associated:true,bytes};}
+   }
+   const v=await bridge.call({action:'inspect',request:packet,profile:p,renderId});
+   remember(key,v);return v;
   },
   async materialize(player,p,known,renderId){
    if(player.portrait_path!=null)return customVariant(await readCustom(customRoot,player.portrait_path),p);
-   return bridge.call({action:'render',request:await request(player),profile:p,renderId});
+   const packet=await request(player),key=await associationKey(player,packet,p);
+   const v=await bridge.call({action:'render',request:packet,profile:p,renderId});
+   remember(key,v);return v;
   }
  };
 }
