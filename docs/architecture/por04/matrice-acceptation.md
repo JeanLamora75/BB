@@ -1,7 +1,7 @@
-# POR04 — Audit individuel actualisé
-Référentiel original John : referentiel-fonctionnel.md, blob a9313c239c2a2929dd2af21ca87315d6768e2c8e. Preuves CI 49378996787, 49378231423 (tests individuels), 49376125970 et 49364990486, commit testé c15ac1fbfdb37ee97b67699a593e4570835eb949. PASS = preuve ciblée ou inspection de code suffisante pour le périmètre indiqué ; PARTIEL = preuve complémentaire nécessaire ; OUVERT = écart identifié. Audit initial, pas homologation ni clôture. C1–C6 : qualification.md.
+# POR04 — Matrice définitive de qualification
+Référentiel original John : referentiel-fonctionnel.md, blob a9313c239c2a2929dd2af21ca87315d6768e2c8e. CI finale 49383162089, commit code testé bef24db480acae79d63cece9527ac0cb88b376c3, Windows et Linux verts. Preuves antérieures : CI 49381436160, 49378996787, 49378231423 (tests individuels), 49376125970 et 49364990486. PASS dans le périmètre POR04 qualifié, limites dans qualification.md ; aucune homologation production ou artistique.
 
-| ID | Libellé original | Verdict initial | Preuve / réserve |
+| ID | Libellé original | Verdict final | Preuve / réserve |
 |---|---|---|---|
 | CA01 | Canonicalisation déterministe des configurations. | PASS | C1 — SHA-256 et parité des primitives synthétiques |
 | CA02 | Identité des empreintes Node.js et Python. | PASS | C1 — 48 vecteurs de canonicalisation |
@@ -52,4 +52,4 @@ Référentiel original John : referentiel-fonctionnel.md, blob a9313c239c2a2929d
 | CA47 | Reconstruction après suppression intégrale du cache. | PASS | Suppression intégrale, nouveau compositeur, 16 SHA-256 : CI 49376125970 |
 | CA48 | Disponibilité des métriques internes. | PASS | test_multikey_and_metrics réussi sur deux OS CI 49378231423 : 5 régénérations, 15 écritures, 90 réutilisations, erreur comptée |
 | CA49 | Qualification ciblée Windows et Linux. | PASS | CI — CI 49364990486 verte Windows/Linux |
-| CA50 | Consolidation des preuves et clôture des six écarts POR04. | OUVERT | CI — Six GAP non clôturés |
+| CA50 | Consolidation des preuves et clôture des six écarts POR04. | PASS | CI finale 49383162089 verte, matrices 60/60 et 50/50, six GAP clôturés dans le périmètre POR04 ; voir qualification.md et transmission-por05.md. |

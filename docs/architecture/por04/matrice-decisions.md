@@ -1,7 +1,7 @@
-# POR04 — Audit individuel actualisé
-Référentiel original John : referentiel-fonctionnel.md, blob a9313c239c2a2929dd2af21ca87315d6768e2c8e. Preuves CI 49378996787, 49378231423 (tests individuels), 49376125970 et 49364990486, commit testé c15ac1fbfdb37ee97b67699a593e4570835eb949. PASS = preuve ciblée ou inspection de code suffisante pour le périmètre indiqué ; PARTIEL = preuve complémentaire nécessaire ; OUVERT = écart identifié. Audit initial, pas homologation ni clôture. C1–C6 : qualification.md.
+# POR04 — Matrice définitive de qualification
+Référentiel original John : referentiel-fonctionnel.md, blob a9313c239c2a2929dd2af21ca87315d6768e2c8e. CI finale 49383162089, commit code testé bef24db480acae79d63cece9527ac0cb88b376c3, Windows et Linux verts. Preuves antérieures : CI 49381436160, 49378996787, 49378231423 (tests individuels), 49376125970 et 49364990486. PASS dans le périmètre POR04 qualifié, limites dans qualification.md ; aucune homologation production ou artistique.
 
-| ID | Libellé original | Verdict initial | Preuve / réserve |
+| ID | Libellé original | Verdict final | Preuve / réserve |
 |---|---|---|---|
 | POR04-D01 | Utiliser SHA-256 pour les trois empreintes. | PASS | C1 — SHA-256 et parité des primitives synthétiques |
 | POR04-D02 | Définir une représentation canonique commune entre Node.js et Python. | PASS | C1 — 48 vecteurs de canonicalisation |
@@ -15,7 +15,7 @@ Référentiel original John : referentiel-fonctionnel.md, blob a9313c239c2a2929d
 | POR04-D10 | Ne jamais mutualiser deux portraits sur leur seule ressemblance perceptuelle. | PASS | Code — SHA-256 uniquement, aucun pHash |
 | POR04-D11 | Un changement d'équipe ne modifie pas identityHash. | PASS | CI 49378996787, Windows/Linux : test_projection_context — identité stable avec équipement et changement de couleur |
 | POR04-D12 | Un changement d'équipement effectif modifie compositionHash. | PASS | CI 49378996787, Windows/Linux : test_projection_context — composition distincte avec équipement et recoloration |
-| POR04-D13 | Une couleur d'équipe sans effet graphique ne modifie pas inutilement l'empreinte. | PARTIEL | Normalisation par SHA-256 des pixels exacts des calques visibles publiée ; test causal D13 et candidats natifs à confirmer par CI. Pas de mutualisation perceptuelle. |
+| POR04-D13 | Une couleur d'équipe sans effet graphique ne modifie pas inutilement l'empreinte. | PASS | CI 49383162089, test_d13_exact_equipment_effect PASS sur les deux OS : égalité des calques visibles en pixels exacts pour couleurs sans effet, distinction pour couleurs actives, quatre catalogues natifs. Équivalence conservatrice par calque, non perceptuelle. |
 | POR04-D14 | Une modification intrinsèque pertinente modifie identityHash. | PASS | CI 49378996787, Windows/Linux : test_projection_context — identités différentes sur quatre espèces |
 | POR04-D15 | Un changement de moteur pertinent modifie compositionHash. | PASS | C1 — Mutation moteur sur primitives |
 | POR04-D16 | Une modification des paramètres d'encodage modifie renderHash. | PASS | CI 49381436160 — test_invariants : mutation des paramètres/version encodeur modifie renderHash |
