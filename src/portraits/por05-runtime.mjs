@@ -5,6 +5,10 @@ import {join,resolve,relative,isAbsolute,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash,randomBytes} from 'node:crypto';
 import {hostname,platform,arch,release} from 'node:os';
+import {delimiter} from 'node:path';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+const exec=promisify(execFile);
 const repository=fileURLToPath(new URL('../../',import.meta.url));
 const hex=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const within=(a,b)=>{const r=relative(a,b);return !r||(!isAbsolute(r)&&r!=='..'&&!r.startsWith('..'+sep));};
@@ -79,5 +83,55 @@ export async function effectiveResourceEpoch(player,{repo=repository,runtimeIden
   }
   await tree(root,'scripts/portraits/v2',entries);
   return digest(Buffer.from(JSON.stringify(['POR05-epoch-v1',runtimeIdentity,hostname(),platform(),arch(),release(),entries])));
+ }catch{return null;}
+}
+
+// Runtime identity is established from the actual configured interpreter when available.
+// A stored, authenticated attestation permits cold restart when that interpreter fails,
+// but only while its executable and recorded runtime files still match.
+import {createHmac,timingSafeEqual} from 'node:crypto';
+import {rename,unlink} from 'node:fs/promises';
+const probe = [
+ 'import sys, platform, zlib, json, pathlib, PIL, PIL._imaging, PIL.features',
+ 'files = [sys.executable, PIL.__file__, PIL._imaging.__file__, zlib.__file__]',
+ 'print(json.dumps({"identity":[platform.python_version(),PIL.__version__,zlib.ZLIB_RUNTIME_VERSION,platform.platform(),PIL.features.version("webp"),PIL.features.version("zlib")],"files":files}))'
+].join(';');
+async function locate(python){
+ const candidates=isAbsolute(python)?[python]:python.includes('/')||python.includes('\\')?[resolve(python)]:(process.env.PATH??'').split(delimiter).filter(Boolean).map(d=>join(d,python));
+ for(const candidate of candidates)for(const path of process.platform==='win32'&&!candidate.toLowerCase().endsWith('.exe')?[candidate,candidate+'.exe']:[candidate]){
+  try{const actual=await realpath(path);if((await lstat(actual)).isFile())return actual;}catch{}
+ }
+ return null;
+}
+export async function runtimeAttestation({cacheRoot,secret,python,repo=repository}){
+ if(!hex(secret)||typeof python!=='string'||!python)return null;
+ try{
+  await ensureCache(cacheRoot,await realpath(repo));
+  const executable=await locate(python);if(!executable)return null;
+  const path=join(cacheRoot,'.bb-por05-runtime-v1.json');
+  const mac=payload=>createHmac('sha256',Buffer.from(secret,'hex')).update(payload).digest('hex');
+  async function fingerprint(files){
+   if(!Array.isArray(files)||files.length<3||files.length>32)throw Error('runtime files');
+   const values=[];
+   for(const name of files){if(typeof name!=='string'||!isAbsolute(name))throw Error('runtime path');const real=await realpath(name);values.push([real,digest(await safeRead(real,256*1024*1024))]);}
+   return values;
+  }
+  let result;
+  try{
+   const {stdout}=await exec(executable,['-c',probe],{timeout:2500,maxBuffer:16384,windowsHide:true});
+   const parsed=JSON.parse(stdout);const files=await fingerprint(parsed.files);
+   if(files[0][0]!==executable||!Array.isArray(parsed.identity)||parsed.identity.length!==6)throw Error('identity');
+   result={executable,identity:parsed.identity,files};
+  }catch{
+   const envelope=JSON.parse((await safeRead(path,65536)).toString());
+   if(typeof envelope.payload!=='string'||!hex(envelope.mac)||!timingSafeEqual(Buffer.from(mac(envelope.payload),'hex'),Buffer.from(envelope.mac,'hex')))return null;
+   result=JSON.parse(envelope.payload);
+   if(result.executable!==executable||JSON.stringify(await fingerprint(result.files.map(x=>x[0])))!==JSON.stringify(result.files))return null;
+   return digest(Buffer.from(envelope.payload));
+  }
+  const payload=JSON.stringify(result),tmp=path+'.'+randomBytes(12).toString('hex')+'.tmp';
+  try{const fd=await open(tmp,'wx',0o600);try{await fd.writeFile(JSON.stringify({payload,mac:mac(payload)}));await fd.sync();}finally{await fd.close();}await rename(tmp,path);}
+  finally{await unlink(tmp).catch(()=>{});}
+  return digest(Buffer.from(payload));
  }catch{return null;}
 }
