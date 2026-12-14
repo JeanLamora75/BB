@@ -17,6 +17,7 @@ from ..por01.engine_revision import engine_identity
 from ..lab_cache import local_session
 from .resource_cache import ResourceCache
 from .equipment_refs import verify_equipment_refs
+from .master_alpha import apply_master_alpha, AlphaError
 from .. import portrait_lab, lab_orc, lab_elf, lab_dwarf
 
 class Rejected(ValueError):
@@ -124,6 +125,15 @@ class Composer:
                 image = portrait_lab.render(params, portrait_lab.catalog())
             else:
                 image = {"orc":lab_orc, "elf":lab_elf, "dwarf":lab_dwarf}[species].render_selection(self.root, params)
+        # Production must never return an opaque master. Qualification retains
+        # historical candidate output as evidence, explicitly marked nonconforming.
+        alpha_status = "PASS"
+        try:
+            image = apply_master_alpha(self.root, image, row["template"], self.manifest)
+        except AlphaError as exc:
+            if str(exc) != "APPROVED_SILHOUETTE_REQUIRED" or mode == "production":
+                reject(str(exc))
+            alpha_status = str(exc)
         composed = time.perf_counter()
         cache_profile = {k:{field:value-before_profile.get(k,{}).get(field,0) for field,value in stats.items()} for k,stats in self.cache.profile.items()}
         if image.mode != "RGBA" or image.size != (512,512) or not image.getchannel("A").getbbox():
@@ -136,6 +146,6 @@ class Composer:
             if check.format != "PNG" or check.mode != "RGBA" or check.size != (512,512) or check.tobytes() != image.tobytes():
                 reject("INVALID_MASTER")
         return {"ok":True,"png":base64.b64encode(data).decode("ascii"),
-                "metrics":{"cold":cold,"preparationMs":(prepared-started)*1000,"compositionMs":(composed-start)*1000,"encodingMs":(time.perf_counter()-composed)*1000,"pixelSha256":digest(image.tobytes()),"rssMiB":psutil.Process(os.getpid()).memory_info().rss/(1024*1024),"workerPid":os.getpid(),"alphaExtrema":image.getchannel("A").getextrema(),"nativeSelection":params,"cacheProfile":cache_profile,"cacheBytes":self.cache.bytes,"cacheHits":self.cache.hits,"cacheMisses":self.cache.misses},
+                "metrics":{"cold":cold,"preparationMs":(prepared-started)*1000,"compositionMs":(composed-start)*1000,"encodingMs":(time.perf_counter()-composed)*1000,"pixelSha256":digest(image.tobytes()),"rssMiB":psutil.Process(os.getpid()).memory_info().rss/(1024*1024),"workerPid":os.getpid(),"alphaStatus":alpha_status,"alphaExtrema":image.getchannel("A").getextrema(),"nativeSelection":params,"cacheProfile":cache_profile,"cacheBytes":self.cache.bytes,"cacheHits":self.cache.hits,"cacheMisses":self.cache.misses},
                 "provenance":{**config["provenance"],"python":platform.python_version(),"pillow":pillow_version,
                               "platform":platform.platform(),"pngCompression":6,"zlib":zlib.ZLIB_RUNTIME_VERSION,"context":context,"equipmentReferences":equipment_refs}}
