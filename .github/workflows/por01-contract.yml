@@ -40,13 +40,33 @@ jobs:
         with:
           name: por01-bundle
           path: por01-bundle/
-      - run: python -m unittest scripts.portraits.v2.por01.test_contract -v 2>&1 | tee por01-python.log
-      - run: node --test tests/data-studio/portrait-write-contract.test.mjs | tee por01-node.log
+      - shell: bash
+        run: python -m unittest scripts.portraits.v2.por01.test_contract -v 2>&1 | tee por01-python.log
+      - shell: bash
+        run: node --test tests/data-studio/portrait-write-contract.test.mjs | tee por01-node.log
       - run: node --check src/data-studio/services/players.mjs
       - name: PostgreSQL isolated rollback rehearsal
+        shell: bash
         env:
           PGPASSWORD: recipe
         run: psql -h localhost -U postgres -d por01_recipe -v ON_ERROR_STOP=1 -f scripts/portraits/v2/por01/test-migration.sql | tee por01-postgres.log
+      - name: Actual player writes and guarded empty-table deployment
+        shell: bash
+        env:
+          PGPASSWORD: recipe
+          POR01_RECIPE_URL: postgresql://postgres:recipe@127.0.0.1:5432/por01_recipe
+        run: |
+          set -euo pipefail
+          npm install --ignore-scripts=false --no-package-lock --no-audit --no-fund
+          psql -h localhost -U postgres -d por01_recipe -v ON_ERROR_STOP=1 -c 'CREATE TABLE public.destinations(id text PRIMARY KEY)'
+          psql -h localhost -U postgres -d por01_recipe -v ON_ERROR_STOP=1 -f data/schema/players-v1.sql
+          psql -h localhost -U postgres -d por01_recipe -v ON_ERROR_STOP=1 -f scripts/portraits/v2/por01/prepare-empty-table.sql
+          node --test tests/data-studio/por01-save-player.recipe.mjs | tee -a por01-node.log
+          if psql -h localhost -U postgres -d por01_recipe -v ON_ERROR_STOP=1 -f scripts/portraits/v2/por01/prepare-empty-table.sql > por01-guard.log 2>&1; then
+            echo "Nonempty-table guard failed"; exit 1
+          fi
+          grep POR01_EMPTY_TABLE_REQUIRED por01-guard.log
+          cat por01-guard.log >> por01-postgres.log
       - name: Archive verified bundle and test evidence on POR01 branch only
         shell: bash
         run: |
