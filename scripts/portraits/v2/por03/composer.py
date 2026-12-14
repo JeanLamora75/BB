@@ -88,7 +88,10 @@ class Composer:
         if mode not in ("qualification", "production"):
             reject("INVALID_MODE")
         config = request.get("config")
+        started = time.perf_counter()
+        cold = self.snapshot != (config.get("provenance", {}).get("catalogueSha256"), config.get("provenance", {}).get("resourceManifestSha256")) if isinstance(config, dict) else True
         row = self.prepare(config, mode)
+        prepared = time.perf_counter()
         species = row["speciesId"]
         if row["gender"] != "male":
             reject("ADAPTER_UNAVAILABLE")
@@ -130,6 +133,6 @@ class Composer:
             if check.format != "PNG" or check.mode != "RGBA" or check.size != (512,512) or check.tobytes() != image.tobytes():
                 reject("INVALID_MASTER")
         return {"ok":True,"png":base64.b64encode(data).decode("ascii"),
-                "metrics":{"compositionMs":(composed-start)*1000,"encodingMs":(time.perf_counter()-composed)*1000,"pixelSha256":digest(image.tobytes()),"rssMiB":psutil.Process(os.getpid()).memory_info().rss/(1024*1024),"workerPid":os.getpid(),"cacheBytes":self.cache.bytes,"cacheHits":self.cache.hits,"cacheMisses":self.cache.misses},
+                "metrics":{"cold":cold,"preparationMs":(prepared-started)*1000,"compositionMs":(composed-start)*1000,"encodingMs":(time.perf_counter()-composed)*1000,"pixelSha256":digest(image.tobytes()),"rssMiB":psutil.Process(os.getpid()).memory_info().rss/(1024*1024),"workerPid":os.getpid(),"alphaExtrema":image.getchannel("A").getextrema(),"nativeSelection":params,"cacheBytes":self.cache.bytes,"cacheHits":self.cache.hits,"cacheMisses":self.cache.misses},
                 "provenance":{**config["provenance"],"python":platform.python_version(),"pillow":pillow_version,
                               "platform":platform.platform(),"pngCompression":6,"zlib":zlib.ZLIB_RUNTIME_VERSION,"context":context,"equipmentReferences":equipment_refs}}
