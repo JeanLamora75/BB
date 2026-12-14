@@ -1,0 +1,2702 @@
+[
+  [
+    0,
+    "human",
+    {
+      "tattoo": "T06-v4",
+      "hair": "C02",
+      "mouths": "B03",
+      "noses": "N04",
+      "eyebrows": "S09",
+      "eyes": "E10"
+    }
+  ],
+  [
+    1,
+    "orc",
+    {
+      "tusks": "T01",
+      "mouths": "B03",
+      "noses": "N04",
+      "eyes": "E01"
+    }
+  ],
+  [
+    2,
+    "elf",
+    {
+      "hair": "H10",
+      "mouths": "B02",
+      "noses": "N04",
+      "eyebrows": "S02",
+      "eyes": "E12",
+      "skin": "C05",
+      "iris_color": "iris-02",
+      "hair_color": "hair-12",
+      "brow_color": "hair-12"
+    }
+  ],
+  [
+    3,
+    "dwarf",
+    {
+      "facial-hair": "P11",
+      "hair": "H06",
+      "mouths": "B11",
+      "noses": "N02",
+      "eyebrows": "S09",
+      "eyes": "E10",
+      "skin": "C00",
+      "iris_color": "iris-02",
+      "hair_color": "hair-02",
+      "brow_color": "hair-02",
+      "beard_color": "hair-02"
+    }
+  ],
+  [
+    4,
+    "human",
+    {
+      "tattoo": "T07-v2",
+      "hair": "C01",
+      "mouths": "B06",
+      "noses": "N05",
+      "eyebrows": "S10",
+      "eyes": "E01"
+    }
+  ],
+  [
+    5,
+    "orc",
+    {
+      "tusks": "T05",
+      "mouths": "B02",
+      "noses": "N04",
+      "eyes": "E06"
+    }
+  ],
+  [
+    6,
+    "elf",
+    {
+      "hair": "H07",
+      "mouths": "B09",
+      "noses": "N01",
+      "eyebrows": "S13",
+      "eyes": "E14",
+      "skin": "C04",
+      "iris_color": "iris-02",
+      "hair_color": "hair-01",
+      "brow_color": "hair-01"
+    }
+  ],
+  [
+    7,
+    "dwarf",
+    {
+      "facial-hair": "P11",
+      "hair": "H03",
+      "mouths": "B06",
+      "noses": "N05",
+      "eyebrows": "S09",
+      "eyes": "E10",
+      "skin": "C02",
+      "iris_color": "iris-03",
+      "hair_color": "hair-12",
+      "brow_color": "hair-12",
+      "beard_color": "hair-12"
+    }
+  ],
+  [
+    8,
+    "human",
+    {
+      "tattoo": "T10-v4",
+      "hair": "C09",
+      "mouths": "B01",
+      "noses": "N02",
+      "eyebrows": "S06",
+      "eyes": "E10"
+    }
+  ],
+  [
+    9,
+    "orc",
+    {
+      "tusks": "NONE",
+      "mouths": "B05",
+      "noses": "N04",
+      "eyes": "E01"
+    }
+  ],
+  [
+    10,
+    "elf",
+    {
+      "hair": "H15",
+      "mouths": "B01",
+      "noses": "N07",
+      "eyebrows": "S13",
+      "eyes": "E05",
+      "skin": "C03",
+      "iris_color": "iris-08",
+      "hair_color": "hair-02",
+      "brow_color": "hair-02"
+    }
+  ],
+  [
+    11,
+    "dwarf",
+    {
+      "facial-hair": "P09",
+      "hair": "H06",
+      "mouths": "B01",
+      "noses": "N04",
+      "eyebrows": "S07",
+      "eyes": "E10",
+      "skin": "C05",
+      "iris_color": "iris-02",
+      "hair_color": "hair-05",
+      "brow_color": "hair-05",
+      "beard_color": "hair-05"
+    }
+  ],
+  [
+    12,
+    "human",
+    {
+      "tattoo": "T09-v2-reconstruction",
+      "hair": "C08-v8",
+      "mouths": "B07-v3",
+      "noses": "N10",
+      "eyebrows": "S03",
+      "eyes": "E08"
+    }
+  ],
+  [
+    13,
+    "orc",
+    {
+      "tusks": "T06",
+      "mouths": "B03",
+      "noses": "N02",
+      "eyes": "E02"
+    }
+  ],
+  [
+    14,
+    "elf",
+    {
+      "hair": "H10",
+      "mouths": "B02",
+      "noses": "N02",
+      "eyebrows": "S06",
+      "eyes": "E04",
+      "skin": "C05",
+      "iris_color": "iris-07",
+      "hair_color": "hair-10",
+      "brow_color": "hair-10"
+    }
+  ],
+  [
+    15,
+    "dwarf",
+    {
+      "facial-hair": "P04",
+      "hair": "H08",
+      "mouths": "B10",
+      "noses": "N05",
+      "eyebrows": "S09",
+      "eyes": "E10",
+      "skin": "C00",
+      "iris_color": "iris-03",
+      "hair_color": "hair-08",
+      "brow_color": "hair-08",
+      "beard_color": "hair-08"
+    }
+  ],
+  [
+    16,
+    "human",
+    {
+      "tattoo": "T06-v4",
+      "hair": "C03",
+      "mouths": "B06",
+      "noses": "N04",
+      "eyebrows": "S05",
+      "eyes": "E02"
+    }
+  ],
+  [
+    17,
+    "orc",
+    {
+      "tusks": "T01",
+      "mouths": "B04",
+      "noses": "N03",
+      "eyes": "E02"
+    }
+  ],
+  [
+    18,
+    "elf",
+    {
+      "hair": "H04",
+      "mouths": "B01",
+      "noses": "N06",
+      "eyebrows": "S11",
+      "eyes": "E05",
+      "skin": "C02",
+      "iris_color": "iris-05",
+      "hair_color": "hair-05",
+      "brow_color": "hair-05"
+    }
+  ],
+  [
+    19,
+    "dwarf",
+    {
+      "facial-hair": "P10",
+      "hair": "H03",
+      "mouths": "B08",
+      "noses": "N02",
+      "eyebrows": "S07",
+      "eyes": "E05",
+      "skin": "C02",
+      "iris_color": "iris-04",
+      "hair_color": "hair-12",
+      "brow_color": "hair-12",
+      "beard_color": "hair-12"
+    }
+  ],
+  [
+    20,
+    "human",
+    {
+      "tattoo": "T07-v2",
+      "hair": "C09",
+      "mouths": "B04",
+      "noses": "N07",
+      "eyebrows": "S01",
+      "eyes": "E01"
+    }
+  ],
+  [
+    21,
+    "orc",
+    {
+      "tusks": "NONE",
+      "mouths": "B04",
+      "noses": "N02",
+      "eyes": "E06"
+    }
+  ],
+  [
+    22,
+    "elf",
+    {
+      "hair": "H13",
+      "mouths": "B07",
+      "noses": "N04",
+      "eyebrows": "S01",
+      "eyes": "E12",
+      "skin": "C00",
+      "iris_color": "iris-07",
+      "hair_color": "hair-01",
+      "brow_color": "hair-01"
+    }
+  ],
+  [
+    23,
+    "dwarf",
+    {
+      "facial-hair": "P09",
+      "hair": "H01",
+      "mouths": "B02",
+      "noses": "N05",
+      "eyebrows": "S07",
+      "eyes": "E10",
+      "skin": "C01",
+      "iris_color": "iris-03",
+      "hair_color": "hair-04",
+      "brow_color": "hair-04",
+      "beard_color": "hair-04"
+    }
+  ],
+  [
+    24,
+    "human",
+    {
+      "tattoo": "T05-v2",
+      "hair": "C01",
+      "mouths": "B08",
+      "noses": "N08",
+      "eyebrows": "S03",
+      "eyes": "E06"
+    }
+  ],
+  [
+    25,
+    "orc",
+    {
+      "tusks": "T05",
+      "mouths": "B04",
+      "noses": "N03",
+      "eyes": "E04"
+    }
+  ],
+  [
+    26,
+    "elf",
+    {
+      "hair": "H19",
+      "mouths": "B05",
+      "noses": "N01",
+      "eyebrows": "S04",
+      "eyes": "E04",
+      "skin": "C03",
+      "iris_color": "iris-04",
+      "hair_color": "hair-05",
+      "brow_color": "hair-05"
+    }
+  ],
+  [
+    27,
+    "dwarf",
+    {
+      "facial-hair": "P10",
+      "hair": "H06",
+      "mouths": "B06",
+      "noses": "N04",
+      "eyebrows": "S01",
+      "eyes": "E07",
+      "skin": "C05",
+      "iris_color": "iris-01",
+      "hair_color": "hair-01",
+      "brow_color": "hair-01",
+      "beard_color": "hair-01"
+    }
+  ],
+  [
+    28,
+    "human",
+    {
+      "tattoo": "T09-v2-reconstruction",
+      "hair": "C02",
+      "mouths": "B10",
+      "noses": "N03",
+      "eyebrows": "S01",
+      "eyes": "E07"
+    }
+  ],
+  [
+    29,
+    "orc",
+    {
+      "tusks": "T04",
+      "mouths": "B05",
+      "noses": "N02",
+      "eyes": "E06"
+    }
+  ],
+  [
+    30,
+    "elf",
+    {
+      "hair": "H11",
+      "mouths": "B02",
+      "noses": "N08",
+      "eyebrows": "S05",
+      "eyes": "E06",
+      "skin": "C02",
+      "iris_color": "iris-08",
+      "hair_color": "hair-11",
+      "brow_color": "hair-11"
+    }
+  ],
+  [
+    31,
+    "dwarf",
+    {
+      "facial-hair": "P06",
+      "hair": "H03",
+      "mouths": "B10",
+      "noses": "N02",
+      "eyebrows": "S02",
+      "eyes": "E09",
+      "skin": "C03",
+      "iris_color": "iris-06",
+      "hair_color": "hair-07",
+      "brow_color": "hair-07",
+      "beard_color": "hair-07"
+    }
+  ],
+  [
+    32,
+    "human",
+    {
+      "tattoo": "T03-v6",
+      "hair": "C10-v2",
+      "mouths": "B02",
+      "noses": "N08",
+      "eyebrows": "S04",
+      "eyes": "E02"
+    }
+  ],
+  [
+    33,
+    "orc",
+    {
+      "tusks": "T06",
+      "mouths": "B02",
+      "noses": "N02",
+      "eyes": "E03"
+    }
+  ],
+  [
+    34,
+    "elf",
+    {
+      "hair": "H18",
+      "mouths": "B08",
+      "noses": "N01",
+      "eyebrows": "S01",
+      "eyes": "E09",
+      "skin": "C03",
+      "iris_color": "iris-05",
+      "hair_color": "hair-09",
+      "brow_color": "hair-09"
+    }
+  ],
+  [
+    35,
+    "dwarf",
+    {
+      "facial-hair": "P03",
+      "hair": "H02",
+      "mouths": "B01",
+      "noses": "N05",
+      "eyebrows": "S03",
+      "eyes": "E07",
+      "skin": "C01",
+      "iris_color": "iris-07",
+      "hair_color": "hair-05",
+      "brow_color": "hair-05",
+      "beard_color": "hair-05"
+    }
+  ],
+  [
+    36,
+    "human",
+    {
+      "tattoo": "T02-v4",
+      "hair": "C03",
+      "mouths": "B07-v3",
+      "noses": "N02",
+      "eyebrows": "S04",
+      "eyes": "E10"
+    }
+  ],
+  [
+    37,
+    "orc",
+    {
+      "tusks": "T05",
+      "mouths": "B02",
+      "noses": "N02",
+      "eyes": "E01"
+    }
+  ],
+  [
+    38,
+    "elf",
+    {
+      "hair": "H01",
+      "mouths": "B08",
+      "noses": "N08",
+      "eyebrows": "S14",
+      "eyes": "E04",
+      "skin": "C04",
+      "iris_color": "iris-02",
+      "hair_color": "hair-05",
+      "brow_color": "hair-05"
+    }
+  ],
+  [
+    39,
+    "dwarf",
+    {
+      "facial-hair": "P02",
+      "hair": "H01",
+      "mouths": "B10",
+      "noses": "N05",
+      "eyebrows": "S06",
+      "eyes": "E02",
+      "skin": "C05",
+      "iris_color": "iris-05",
+      "hair_color": "hair-12",
+      "brow_color": "hair-12",
+      "beard_color": "hair-12"
+    }
+  ],
+  [
+    40,
+    "human",
+    {
+      "tattoo": "",
+      "hair": "C11",
+      "mouths": "B09",
+      "noses": "N06",
+      "eyebrows": "S04",
+      "eyes": "E11"
+    }
+  ],
+  [
+    41,
+    "orc",
+    {
+      "tusks": "NONE",
+      "mouths": "B02",
+      "noses": "N01",
+      "eyes": "E05"
+    }
+  ],
+  [
+    42,
+    "elf",
+    {
+      "hair": "H03",
+      "mouths": "B02",
+      "noses": "N05",
+      "eyebrows": "S01",
+      "eyes": "E05",
+      "skin": "C02",
+      "iris_color": "iris-06",
+      "hair_color": "hair-08",
+      "brow_color": "hair-08"
+    }
+  ],
+  [
+    43,
+    "dwarf",
+    {
+      "facial-hair": "P04",
+      "hair": "H07",
+      "mouths": "B11",
+      "noses": "N04",
+      "eyebrows": "S03",
+      "eyes": "E10",
+      "skin": "C04",
+      "iris_color": "iris-03",
+      "hair_color": "hair-12",
+      "brow_color": "hair-12",
+      "beard_color": "hair-12"
+    }
+  ],
+  [
+    44,
+    "human",
+    {
+      "tattoo": "T02-v4",
+      "hair": "C12-v6",
+      "mouths": "B06",
+      "noses": "N04",
+      "eyebrows": "S10",
+      "eyes": "E07"
+    }
+  ],
+  [
+    45,
+    "orc",
+    {
+      "tusks": "T03",
+      "mouths": "B03",
+      "noses": "N05",
+      "eyes": "E03"
+    }
+  ],
+  [
+    46,
+    "elf",
+    {
+      "hair": "H04",
+      "mouths": "B05",
+      "noses": "N08",
+      "eyebrows": "S06",
+      "eyes": "E02",
+      "skin": "C02",
+      "iris_color": "iris-01",
+      "hair_color": "hair-02",
+      "brow_color": "hair-02"
+    }
+  ],
+  [
+    47,
+    "dwarf",
+    {
+      "facial-hair": "P03",
+      "hair": "H11",
+      "mouths": "B08",
+      "noses": "N02",
+      "eyebrows": "S06",
+      "eyes": "E07",
+      "skin": "C03",
+      "iris_color": "iris-07",
+      "hair_color": "hair-07",
+      "brow_color": "hair-07",
+      "beard_color": "hair-07"
+    }
+  ],
+  [
+    48,
+    "human",
+    {
+      "tattoo": "T10-v4",
+      "hair": "C13",
+      "mouths": "B07-v3",
+      "noses": "N01",
+      "eyebrows": "S03",
+      "eyes": "E06"
+    }
+  ],
+  [
+    49,
+    "orc",
+    {
+      "tusks": "T06",
+      "mouths": "B05",
+      "noses": "N03",
+      "eyes": "E05"
+    }
+  ],
+  [
+    50,
+    "elf",
+    {
+      "hair": "H01",
+      "mouths": "B02",
+      "noses": "N06",
+      "eyebrows": "S11",
+      "eyes": "E11",
+      "skin": "C02",
+      "iris_color": "iris-06",
+      "hair_color": "hair-02",
+      "brow_color": "hair-02"
+    }
+  ],
+  [
+    51,
+    "dwarf",
+    {
+      "facial-hair": "P02",
+      "hair": "H03",
+      "mouths": "B10",
+      "noses": "N05",
+      "eyebrows": "S09",
+      "eyes": "E09",
+      "skin": "C02",
+      "iris_color": "iris-01",
+      "hair_color": "hair-01",
+      "brow_color": "hair-01",
+      "beard_color": "hair-01"
+    }
+  ],
+  [
+    52,
+    "human",
+    {
+      "tattoo": "T04-v2",
+      "hair": "C05",
+      "mouths": "B09",
+      "noses": "N07",
+      "eyebrows": "S10",
+      "eyes": "E08"
+    }
+  ],
+  [
+    53,
+    "orc",
+    {
+      "tusks": "T06",
+      "mouths": "B04",
+      "noses": "N01",
+      "eyes": "E06"
+    }
+  ],
+  [
+    54,
+    "elf",
+    {
+      "hair": "H03",
+      "mouths": "B05",
+      "noses": "N04",
+      "eyebrows": "S14",
+      "eyes": "E11",
+      "skin": "C01",
+      "iris_color": "iris-04",
+      "hair_color": "hair-09",
+      "brow_color": "hair-09"
+    }
+  ],
+  [
+    55,
+    "dwarf",
+    {
+      "facial-hair": "P11",
+      "hair": "H04",
+      "mouths": "B08",
+      "noses": "N02",
+      "eyebrows": "S09",
+      "eyes": "E07",
+      "skin": "C01",
+      "iris_color": "iris-05",
+      "hair_color": "hair-10",
+      "brow_color": "hair-10",
+      "beard_color": "hair-10"
+    }
+  ],
+  [
+    56,
+    "human",
+    {
+      "tattoo": "T10-v4",
+      "hair": "C05",
+      "mouths": "B03",
+      "noses": "N01",
+      "eyebrows": "S07",
+      "eyes": "E04"
+    }
+  ],
+  [
+    57,
+    "orc",
+    {
+      "tusks": "T04",
+      "mouths": "B03",
+      "noses": "N05",
+      "eyes": "E03"
+    }
+  ],
+  [
+    58,
+    "elf",
+    {
+      "hair": "H19",
+      "mouths": "B06",
+      "noses": "N06",
+      "eyebrows": "S11",
+      "eyes": "E14",
+      "skin": "C02",
+      "iris_color": "iris-01",
+      "hair_color": "hair-12",
+      "brow_color": "hair-12"
+    }
+  ],
+  [
+    59,
+    "dwarf",
+    {
+      "facial-hair": "P01",
+      "hair": "H11",
+      "mouths": "B08",
+      "noses": "N02",
+      "eyebrows": "S03",
+      "eyes": "E09",
+      "skin": "C05",
+      "iris_color": "iris-02",
+      "hair_color": "hair-06",
+      "brow_color": "hair-06",
+      "beard_color": "hair-06"
+    }
+  ],
+  [
+    60,
+    "human",
+    {
+      "tattoo": "T04-v2",
+      "hair": "C09",
+      "mouths": "B10",
+      "noses": "N06",
+      "eyebrows": "S02",
+      "eyes": "E08"
+    }
+  ],
+  [
+    61,
+    "orc",
+    {
+      "tusks": "T01",
+      "mouths": "B03",
+      "noses": "N01",
+      "eyes": "E06"
+    }
+  ],
+  [
+    62,
+    "elf",
+    {
+      "hair": "H09",
+      "mouths": "B05",
+      "noses": "N09",
+      "eyebrows": "S14",
+      "eyes": "E14",
+      "skin": "C02",
+      "iris_color": "iris-06",
+      "hair_color": "hair-12",
+      "brow_color": "hair-12"
+    }
+  ],
+  [
+    63,
+    "dwarf",
+    {
+      "facial-hair": "P09",
+      "hair": "H10",
+      "mouths": "B06",
+      "noses": "N02",
+      "eyebrows": "S02",
+      "eyes": "E10",
+      "skin": "C03",
+      "iris_color": "iris-07",
+      "hair_color": "hair-12",
+      "brow_color": "hair-12",
+      "beard_color": "hair-12"
+    }
+  ],
+  [
+    64,
+    "human",
+    {
+      "tattoo": "T03-v6",
+      "hair": "C07-v4",
+      "mouths": "B09",
+      "noses": "N08",
+      "eyebrows": "S05",
+      "eyes": "E08"
+    }
+  ],
+  [
+    65,
+    "orc",
+    {
+      "tusks": "T04",
+      "mouths": "B06",
+      "noses": "N02",
+      "eyes": "E06"
+    }
+  ],
+  [
+    66,
+    "elf",
+    {
+      "hair": "H15",
+      "mouths": "B08",
+      "noses": "N08",
+      "eyebrows": "S08",
+      "eyes": "E08",
+      "skin": "C01",
+      "iris_color": "iris-06",
+      "hair_color": "hair-11",
+      "brow_color": "hair-11"
+    }
+  ],
+  [
+    67,
+    "dwarf",
+    {
+      "facial-hair": "P04",
+      "hair": "H12",
+      "mouths": "B06",
+      "noses": "N05",
+      "eyebrows": "S02",
+      "eyes": "E02",
+      "skin": "C02",
+      "iris_color": "iris-08",
+      "hair_color": "hair-02",
+      "brow_color": "hair-02",
+      "beard_color": "hair-02"
+    }
+  ],
+  [
+    68,
+    "human",
+    {
+      "tattoo": "T03-v6",
+      "hair": "C08-v8",
+      "mouths": "B05",
+      "noses": "N05",
+      "eyebrows": "S07",
+      "eyes": "E04"
+    }
+  ],
+  [
+    69,
+    "orc",
+    {
+      "tusks": "T06",
+      "mouths": "B01",
+      "noses": "N02",
+      "eyes": "E02"
+    }
+  ],
+  [
+    70,
+    "elf",
+    {
+      "hair": "H01",
+      "mouths": "B04",
+      "noses": "N06",
+      "eyebrows": "S05",
+      "eyes": "E12",
+      "skin": "C02",
+      "iris_color": "iris-02",
+      "hair_color": "hair-05",
+      "brow_color": "hair-05"
+    }
+  ],
+  [
+    71,
+    "dwarf",
+    {
+      "facial-hair": "P09",
+      "hair": "H01",
+      "mouths": "B08",
+      "noses": "N02",
+      "eyebrows": "S02",
+      "eyes": "E09",
+      "skin": "C00",
+      "iris_color": "iris-06",
+      "hair_color": "hair-10",
+      "brow_color": "hair-10",
+      "beard_color": "hair-10"
+    }
+  ],
+  [
+    72,
+    "human",
+    {
+      "tattoo": "T02-v4",
+      "hair": "C04",
+      "mouths": "B08",
+      "noses": "N08",
+      "eyebrows": "S08",
+      "eyes": "E04"
+    }
+  ],
+  [
+    73,
+    "orc",
+    {
+      "tusks": "T03",
+      "mouths": "B01",
+      "noses": "N05",
+      "eyes": "E06"
+    }
+  ],
+  [
+    74,
+    "elf",
+    {
+      "hair": "H10",
+      "mouths": "B08",
+      "noses": "N06",
+      "eyebrows": "S10",
+      "eyes": "E09",
+      "skin": "C03",
+      "iris_color": "iris-08",
+      "hair_color": "hair-12",
+      "brow_color": "hair-12"
+    }
+  ],
+  [
+    75,
+    "dwarf",
+    {
+      "facial-hair": "P10",
+      "hair": "H06",
+      "mouths": "B06",
+      "noses": "N05",
+      "eyebrows": "S07",
+      "eyes": "E02",
+      "skin": "C04",
+      "iris_color": "iris-08",
+      "hair_color": "hair-10",
+      "brow_color": "hair-10",
+      "beard_color": "hair-10"
+    }
+  ],
+  [
+    76,
+    "human",
+    {
+      "tattoo": "T02-v4",
+      "hair": "C03",
+      "mouths": "B08",
+      "noses": "N06",
+      "eyebrows": "S05",
+      "eyes": "E11"
+    }
+  ],
+  [
+    77,
+    "orc",
+    {
+      "tusks": "T01",
+      "mouths": "B04",
+      "noses": "N06",
+      "eyes": "E02"
+    }
+  ],
+  [
+    78,
+    "elf",
+    {
+      "hair": "H02",
+      "mouths": "B06",
+      "noses": "N09",
+      "eyebrows": "S09",
+      "eyes": "E03",
+      "skin": "C01",
+      "iris_color": "iris-05",
+      "hair_color": "hair-11",
+      "brow_color": "hair-11"
+    }
+  ],
+  [
+    79,
+    "dwarf",
+    {
+      "facial-hair": "P11",
+      "hair": "H12",
+      "mouths": "B01",
+      "noses": "N04",
+      "eyebrows": "S03",
+      "eyes": "E10",
+      "skin": "C01",
+      "iris_color": "iris-05",
+      "hair_color": "hair-04",
+      "brow_color": "hair-04",
+      "beard_color": "hair-04"
+    }
+  ],
+  [
+    80,
+    "human",
+    {
+      "tattoo": "T10-v4",
+      "hair": "C09",
+      "mouths": "B01",
+      "noses": "N08",
+      "eyebrows": "S07",
+      "eyes": "E02"
+    }
+  ],
+  [
+    81,
+    "orc",
+    {
+      "tusks": "T06",
+      "mouths": "B06",
+      "noses": "N01",
+      "eyes": "E06"
+    }
+  ],
+  [
+    82,
+    "elf",
+    {
+      "hair": "H04",
+      "mouths": "B07",
+      "noses": "N01",
+      "eyebrows": "S08",
+      "eyes": "E08",
+      "skin": "C02",
+      "iris_color": "iris-03",
+      "hair_color": "hair-03",
+      "brow_color": "hair-03"
+    }
+  ],
+  [
+    83,
+    "dwarf",
+    {
+      "facial-hair": "P01",
+      "hair": "H08",
+      "mouths": "B10",
+      "noses": "N05",
+      "eyebrows": "S06",
+      "eyes": "E02",
+      "skin": "C04",
+      "iris_color": "iris-06",
+      "hair_color": "hair-12",
+      "brow_color": "hair-12",
+      "beard_color": "hair-12"
+    }
+  ],
+  [
+    84,
+    "human",
+    {
+      "tattoo": "T02-v4",
+      "hair": "C13",
+      "mouths": "B07-v3",
+      "noses": "N06",
+      "eyebrows": "S07",
+      "eyes": "E09"
+    }
+  ],
+  [
+    85,
+    "orc",
+    {
+      "tusks": "T04",
+      "mouths": "B06",
+      "noses": "N06",
+      "eyes": "E05"
+    }
+  ],
+  [
+    86,
+    "elf",
+    {
+      "hair": "H01",
+      "mouths": "B03",
+      "noses": "N07",
+      "eyebrows": "S14",
+      "eyes": "E05",
+      "skin": "C05",
+      "iris_color": "iris-06",
+      "hair_color": "hair-07",
+      "brow_color": "hair-07"
+    }
+  ],
+  [
+    87,
+    "dwarf",
+    {
+      "facial-hair": "P11",
+      "hair": "H08",
+      "mouths": "B11",
+      "noses": "N01",
+      "eyebrows": "S09",
+      "eyes": "E07",
+      "skin": "C02",
+      "iris_color": "iris-07",
+      "hair_color": "hair-11",
+      "brow_color": "hair-11",
+      "beard_color": "hair-11"
+    }
+  ],
+  [
+    88,
+    "human",
+    {
+      "tattoo": "T03-v6",
+      "hair": "C07-v4",
+      "mouths": "B04",
+      "noses": "N08",
+      "eyebrows": "S05",
+      "eyes": "E06"
+    }
+  ],
+  [
+    89,
+    "orc",
+    {
+      "tusks": "T06",
+      "mouths": "B05",
+      "noses": "N04",
+      "eyes": "E01"
+    }
+  ],
+  [
+    90,
+    "elf",
+    {
+      "hair": "H04",
+      "mouths": "B02",
+      "noses": "N08",
+      "eyebrows": "S12",
+      "eyes": "E01",
+      "skin": "C03",
+      "iris_color": "iris-04",
+      "hair_color": "hair-08",
+      "brow_color": "hair-08"
+    }
+  ],
+  [
+    91,
+    "dwarf",
+    {
+      "facial-hair": "P03",
+      "hair": "H03",
+      "mouths": "B08",
+      "noses": "N02",
+      "eyebrows": "S06",
+      "eyes": "E09",
+      "skin": "C05",
+      "iris_color": "iris-05",
+      "hair_color": "hair-05",
+      "brow_color": "hair-05",
+      "beard_color": "hair-05"
+    }
+  ],
+  [
+    92,
+    "human",
+    {
+      "tattoo": "T02-v4",
+      "hair": "",
+      "mouths": "B04",
+      "noses": "N09",
+      "eyebrows": "S02",
+      "eyes": "E01"
+    }
+  ],
+  [
+    93,
+    "orc",
+    {
+      "tusks": "T01",
+      "mouths": "B04",
+      "noses": "N01",
+      "eyes": "E01"
+    }
+  ],
+  [
+    94,
+    "elf",
+    {
+      "hair": "H03",
+      "mouths": "B06",
+      "noses": "N07",
+      "eyebrows": "S09",
+      "eyes": "E14",
+      "skin": "C05",
+      "iris_color": "iris-05",
+      "hair_color": "hair-08",
+      "brow_color": "hair-08"
+    }
+  ],
+  [
+    95,
+    "dwarf",
+    {
+      "facial-hair": "P04",
+      "hair": "H11",
+      "mouths": "B02",
+      "noses": "N01",
+      "eyebrows": "S01",
+      "eyes": "E10",
+      "skin": "C01",
+      "iris_color": "iris-03",
+      "hair_color": "hair-05",
+      "brow_color": "hair-05",
+      "beard_color": "hair-05"
+    }
+  ],
+  [
+    96,
+    "human",
+    {
+      "tattoo": "",
+      "hair": "C11",
+      "mouths": "B06",
+      "noses": "N08",
+      "eyebrows": "S03",
+      "eyes": "E07"
+    }
+  ],
+  [
+    97,
+    "orc",
+    {
+      "tusks": "T04",
+      "mouths": "B01",
+      "noses": "N03",
+      "eyes": "E05"
+    }
+  ],
+  [
+    98,
+    "elf",
+    {
+      "hair": "H22",
+      "mouths": "B04",
+      "noses": "N10",
+      "eyebrows": "S14",
+      "eyes": "E06",
+      "skin": "C00",
+      "iris_color": "iris-08",
+      "hair_color": "hair-12",
+      "brow_color": "hair-12"
+    }
+  ],
+  [
+    99,
+    "dwarf",
+    {
+      "facial-hair": "P04",
+      "hair": "H11",
+      "mouths": "B02",
+      "noses": "N12",
+      "eyebrows": "S09",
+      "eyes": "E09",
+      "skin": "C02",
+      "iris_color": "iris-06",
+      "hair_color": "hair-07",
+      "brow_color": "hair-07",
+      "beard_color": "hair-07"
+    }
+  ],
+  [
+    100,
+    "human",
+    {
+      "tattoo": "",
+      "hair": "C11",
+      "mouths": "B01",
+      "noses": "N09",
+      "eyebrows": "S09",
+      "eyes": "E03"
+    }
+  ],
+  [
+    101,
+    "orc",
+    {
+      "tusks": "T02",
+      "mouths": "B03",
+      "noses": "N01",
+      "eyes": "E06"
+    }
+  ],
+  [
+    102,
+    "elf",
+    {
+      "hair": "H22",
+      "mouths": "B07",
+      "noses": "N07",
+      "eyebrows": "S03",
+      "eyes": "E04",
+      "skin": "C05",
+      "iris_color": "iris-06",
+      "hair_color": "hair-12",
+      "brow_color": "hair-12"
+    }
+  ],
+  [
+    103,
+    "dwarf",
+    {
+      "facial-hair": "P11",
+      "hair": "H02",
+      "mouths": "B08",
+      "noses": "N04",
+      "eyebrows": "S07",
+      "eyes": "E07",
+      "skin": "C00",
+      "iris_color": "iris-08",
+      "hair_color": "hair-05",
+      "brow_color": "hair-05",
+      "beard_color": "hair-05"
+    }
+  ],
+  [
+    104,
+    "human",
+    {
+      "tattoo": "T08-v1",
+      "hair": "C05",
+      "mouths": "B10",
+      "noses": "N03",
+      "eyebrows": "S06",
+      "eyes": "E04"
+    }
+  ],
+  [
+    105,
+    "orc",
+    {
+      "tusks": "T04",
+      "mouths": "B03",
+      "noses": "N02",
+      "eyes": "E01"
+    }
+  ],
+  [
+    106,
+    "elf",
+    {
+      "hair": "H09",
+      "mouths": "B07",
+      "noses": "N06",
+      "eyebrows": "S05",
+      "eyes": "E04",
+      "skin": "C04",
+      "iris_color": "iris-06",
+      "hair_color": "hair-05",
+      "brow_color": "hair-05"
+    }
+  ],
+  [
+    107,
+    "dwarf",
+    {
+      "facial-hair": "P03",
+      "hair": "H07",
+      "mouths": "B06",
+      "noses": "N02",
+      "eyebrows": "S07",
+      "eyes": "E09",
+      "skin": "C05",
+      "iris_color": "iris-05",
+      "hair_color": "hair-09",
+      "brow_color": "hair-09",
+      "beard_color": "hair-09"
+    }
+  ],
+  [
+    108,
+    "human",
+    {
+      "tattoo": "T10-v4",
+      "hair": "C13",
+      "mouths": "B08",
+      "noses": "N01",
+      "eyebrows": "S07",
+      "eyes": "E05"
+    }
+  ],
+  [
+    109,
+    "orc",
+    {
+      "tusks": "T04",
+      "mouths": "B02",
+      "noses": "N02",
+      "eyes": "E04"
+    }
+  ],
+  [
+    110,
+    "elf",
+    {
+      "hair": "H05",
+      "mouths": "B05",
+      "noses": "N07",
+      "eyebrows": "S02",
+      "eyes": "E05",
+      "skin": "C05",
+      "iris_color": "iris-01",
+      "hair_color": "hair-12",
+      "brow_color": "hair-12"
+    }
+  ],
+  [
+    111,
+    "dwarf",
+    {
+      "facial-hair": "P10",
+      "hair": "H07",
+      "mouths": "B06",
+      "noses": "N04",
+      "eyebrows": "S02",
+      "eyes": "E10",
+      "skin": "C01",
+      "iris_color": "iris-01",
+      "hair_color": "hair-12",
+      "brow_color": "hair-12",
+      "beard_color": "hair-12"
+    }
+  ],
+  [
+    112,
+    "human",
+    {
+      "tattoo": "T01-v1",
+      "hair": "C03",
+      "mouths": "B06",
+      "noses": "N03",
+      "eyebrows": "S02",
+      "eyes": "E07"
+    }
+  ],
+  [
+    113,
+    "orc",
+    {
+      "tusks": "T03",
+      "mouths": "B03",
+      "noses": "N04",
+      "eyes": "E03"
+    }
+  ],
+  [
+    114,
+    "elf",
+    {
+      "hair": "H12",
+      "mouths": "B01",
+      "noses": "N05",
+      "eyebrows": "S11",
+      "eyes": "E12",
+      "skin": "C05",
+      "iris_color": "iris-05",
+      "hair_color": "hair-12",
+      "brow_color": "hair-12"
+    }
+  ],
+  [
+    115,
+    "dwarf",
+    {
+      "facial-hair": "P10",
+      "hair": "H11",
+      "mouths": "B08",
+      "noses": "N01",
+      "eyebrows": "S01",
+      "eyes": "E10",
+      "skin": "C02",
+      "iris_color": "iris-06",
+      "hair_color": "hair-08",
+      "brow_color": "hair-08",
+      "beard_color": "hair-08"
+    }
+  ],
+  [
+    116,
+    "human",
+    {
+      "tattoo": "T02-v4",
+      "hair": "C10-v2",
+      "mouths": "B01",
+      "noses": "N07",
+      "eyebrows": "S02",
+      "eyes": "E10"
+    }
+  ],
+  [
+    117,
+    "orc",
+    {
+      "tusks": "NONE",
+      "mouths": "B02",
+      "noses": "N02",
+      "eyes": "E06"
+    }
+  ],
+  [
+    118,
+    "elf",
+    {
+      "hair": "H03",
+      "mouths": "B02",
+      "noses": "N09",
+      "eyebrows": "S02",
+      "eyes": "E14",
+      "skin": "C03",
+      "iris_color": "iris-03",
+      "hair_color": "hair-07",
+      "brow_color": "hair-07"
+    }
+  ],
+  [
+    119,
+    "dwarf",
+    {
+      "facial-hair": "P08",
+      "hair": "H06",
+      "mouths": "B02",
+      "noses": "N01",
+      "eyebrows": "S02",
+      "eyes": "E05",
+      "skin": "C04",
+      "iris_color": "iris-06",
+      "hair_color": "hair-08",
+      "brow_color": "hair-08",
+      "beard_color": "hair-08"
+    }
+  ],
+  [
+    120,
+    "human",
+    {
+      "tattoo": "T10-v4",
+      "hair": "C13",
+      "mouths": "B09",
+      "noses": "N03",
+      "eyebrows": "S07",
+      "eyes": "E11"
+    }
+  ],
+  [
+    121,
+    "orc",
+    {
+      "tusks": "T01",
+      "mouths": "B04",
+      "noses": "N06",
+      "eyes": "E06"
+    }
+  ],
+  [
+    122,
+    "elf",
+    {
+      "hair": "H16",
+      "mouths": "B08",
+      "noses": "N03",
+      "eyebrows": "S06",
+      "eyes": "E12",
+      "skin": "C01",
+      "iris_color": "iris-06",
+      "hair_color": "hair-12",
+      "brow_color": "hair-12"
+    }
+  ],
+  [
+    123,
+    "dwarf",
+    {
+      "facial-hair": "P04",
+      "hair": "H04",
+      "mouths": "B11",
+      "noses": "N12",
+      "eyebrows": "S02",
+      "eyes": "E05",
+      "skin": "C00",
+      "iris_color": "iris-01",
+      "hair_color": "hair-12",
+      "brow_color": "hair-12",
+      "beard_color": "hair-12"
+    }
+  ],
+  [
+    124,
+    "human",
+    {
+      "tattoo": "T03-v6",
+      "hair": "C13",
+      "mouths": "B05",
+      "noses": "N03",
+      "eyebrows": "S08",
+      "eyes": "E06"
+    }
+  ],
+  [
+    125,
+    "orc",
+    {
+      "tusks": "T01",
+      "mouths": "B05",
+      "noses": "N05",
+      "eyes": "E06"
+    }
+  ],
+  [
+    126,
+    "elf",
+    {
+      "hair": "H22",
+      "mouths": "B06",
+      "noses": "N04",
+      "eyebrows": "S03",
+      "eyes": "E13",
+      "skin": "C05",
+      "iris_color": "iris-08",
+      "hair_color": "hair-11",
+      "brow_color": "hair-11"
+    }
+  ],
+  [
+    127,
+    "dwarf",
+    {
+      "facial-hair": "P11",
+      "hair": "H03",
+      "mouths": "B08",
+      "noses": "N12",
+      "eyebrows": "S06",
+      "eyes": "E09",
+      "skin": "C01",
+      "iris_color": "iris-06",
+      "hair_color": "hair-12",
+      "brow_color": "hair-12",
+      "beard_color": "hair-12"
+    }
+  ],
+  [
+    128,
+    "human",
+    {
+      "tattoo": "T09-v2-reconstruction",
+      "hair": "C02",
+      "mouths": "B07-v3",
+      "noses": "N10",
+      "eyebrows": "S06",
+      "eyes": "E04"
+    }
+  ],
+  [
+    129,
+    "orc",
+    {
+      "tusks": "T01",
+      "mouths": "B02",
+      "noses": "N01",
+      "eyes": "E04"
+    }
+  ],
+  [
+    130,
+    "elf",
+    {
+      "hair": "NONE",
+      "mouths": "B04",
+      "noses": "N03",
+      "eyebrows": "S09",
+      "eyes": "E11",
+      "skin": "C04",
+      "iris_color": "iris-08",
+      "hair_color": "hair-10",
+      "brow_color": "hair-10"
+    }
+  ],
+  [
+    131,
+    "dwarf",
+    {
+      "facial-hair": "P03",
+      "hair": "H03",
+      "mouths": "B10",
+      "noses": "N05",
+      "eyebrows": "S01",
+      "eyes": "E10",
+      "skin": "C00",
+      "iris_color": "iris-06",
+      "hair_color": "hair-09",
+      "brow_color": "hair-09",
+      "beard_color": "hair-09"
+    }
+  ],
+  [
+    132,
+    "human",
+    {
+      "tattoo": "T02-v4",
+      "hair": "C03",
+      "mouths": "B10",
+      "noses": "N06",
+      "eyebrows": "S09",
+      "eyes": "E11"
+    }
+  ],
+  [
+    133,
+    "orc",
+    {
+      "tusks": "T04",
+      "mouths": "B04",
+      "noses": "N02",
+      "eyes": "E04"
+    }
+  ],
+  [
+    134,
+    "elf",
+    {
+      "hair": "H22",
+      "mouths": "B03",
+      "noses": "N03",
+      "eyebrows": "S10",
+      "eyes": "E13",
+      "skin": "C02",
+      "iris_color": "iris-02",
+      "hair_color": "hair-11",
+      "brow_color": "hair-11"
+    }
+  ],
+  [
+    135,
+    "dwarf",
+    {
+      "facial-hair": "P11",
+      "hair": "H10",
+      "mouths": "B02",
+      "noses": "N11",
+      "eyebrows": "S01",
+      "eyes": "E05",
+      "skin": "C05",
+      "iris_color": "iris-05",
+      "hair_color": "hair-11",
+      "brow_color": "hair-11",
+      "beard_color": "hair-11"
+    }
+  ],
+  [
+    136,
+    "human",
+    {
+      "tattoo": "",
+      "hair": "C10-v2",
+      "mouths": "B01",
+      "noses": "N02",
+      "eyebrows": "S09",
+      "eyes": "E07"
+    }
+  ],
+  [
+    137,
+    "orc",
+    {
+      "tusks": "T01",
+      "mouths": "B01",
+      "noses": "N06",
+      "eyes": "E02"
+    }
+  ],
+  [
+    138,
+    "elf",
+    {
+      "hair": "H05",
+      "mouths": "B01",
+      "noses": "N03",
+      "eyebrows": "S04",
+      "eyes": "E10",
+      "skin": "C00",
+      "iris_color": "iris-05",
+      "hair_color": "hair-05",
+      "brow_color": "hair-05"
+    }
+  ],
+  [
+    139,
+    "dwarf",
+    {
+      "facial-hair": "P03",
+      "hair": "H02",
+      "mouths": "B08",
+      "noses": "N05",
+      "eyebrows": "S02",
+      "eyes": "E07",
+      "skin": "C01",
+      "iris_color": "iris-02",
+      "hair_color": "hair-07",
+      "brow_color": "hair-07",
+      "beard_color": "hair-07"
+    }
+  ],
+  [
+    140,
+    "human",
+    {
+      "tattoo": "T08-v1",
+      "hair": "C08-v8",
+      "mouths": "B06",
+      "noses": "N09",
+      "eyebrows": "S07",
+      "eyes": "E08"
+    }
+  ],
+  [
+    141,
+    "orc",
+    {
+      "tusks": "T06",
+      "mouths": "B05",
+      "noses": "N03",
+      "eyes": "E01"
+    }
+  ],
+  [
+    142,
+    "elf",
+    {
+      "hair": "H18",
+      "mouths": "B04",
+      "noses": "N10",
+      "eyebrows": "S09",
+      "eyes": "E01",
+      "skin": "C05",
+      "iris_color": "iris-06",
+      "hair_color": "hair-11",
+      "brow_color": "hair-11"
+    }
+  ],
+  [
+    143,
+    "dwarf",
+    {
+      "facial-hair": "P08",
+      "hair": "H08",
+      "mouths": "B01",
+      "noses": "N01",
+      "eyebrows": "S01",
+      "eyes": "E02",
+      "skin": "C03",
+      "iris_color": "iris-05",
+      "hair_color": "hair-11",
+      "brow_color": "hair-11",
+      "beard_color": "hair-11"
+    }
+  ],
+  [
+    144,
+    "human",
+    {
+      "tattoo": "T01-v1",
+      "hair": "C12-v6",
+      "mouths": "B05",
+      "noses": "N05",
+      "eyebrows": "S07",
+      "eyes": "E02"
+    }
+  ],
+  [
+    145,
+    "orc",
+    {
+      "tusks": "NONE",
+      "mouths": "B06",
+      "noses": "N03",
+      "eyes": "E01"
+    }
+  ],
+  [
+    146,
+    "elf",
+    {
+      "hair": "H11",
+      "mouths": "B02",
+      "noses": "N09",
+      "eyebrows": "S09",
+      "eyes": "E03",
+      "skin": "C00",
+      "iris_color": "iris-08",
+      "hair_color": "hair-08",
+      "brow_color": "hair-08"
+    }
+  ],
+  [
+    147,
+    "dwarf",
+    {
+      "facial-hair": "P07",
+      "hair": "H08",
+      "mouths": "B01",
+      "noses": "N04",
+      "eyebrows": "S07",
+      "eyes": "E02",
+      "skin": "C02",
+      "iris_color": "iris-03",
+      "hair_color": "hair-07",
+      "brow_color": "hair-07",
+      "beard_color": "hair-07"
+    }
+  ],
+  [
+    148,
+    "human",
+    {
+      "tattoo": "T04-v2",
+      "hair": "C06-v2",
+      "mouths": "B02",
+      "noses": "N01",
+      "eyebrows": "S03",
+      "eyes": "E05"
+    }
+  ],
+  [
+    149,
+    "orc",
+    {
+      "tusks": "T05",
+      "mouths": "B06",
+      "noses": "N06",
+      "eyes": "E06"
+    }
+  ],
+  [
+    150,
+    "elf",
+    {
+      "hair": "H01",
+      "mouths": "B05",
+      "noses": "N06",
+      "eyebrows": "S11",
+      "eyes": "E10",
+      "skin": "C04",
+      "iris_color": "iris-02",
+      "hair_color": "hair-04",
+      "brow_color": "hair-04"
+    }
+  ],
+  [
+    151,
+    "dwarf",
+    {
+      "facial-hair": "P03",
+      "hair": "H05",
+      "mouths": "B08",
+      "noses": "N04",
+      "eyebrows": "S07",
+      "eyes": "E07",
+      "skin": "C03",
+      "iris_color": "iris-07",
+      "hair_color": "hair-02",
+      "brow_color": "hair-02",
+      "beard_color": "hair-02"
+    }
+  ],
+  [
+    152,
+    "human",
+    {
+      "tattoo": "T09-v2-reconstruction",
+      "hair": "C05",
+      "mouths": "B08",
+      "noses": "N10",
+      "eyebrows": "S06",
+      "eyes": "E04"
+    }
+  ],
+  [
+    153,
+    "orc",
+    {
+      "tusks": "T01",
+      "mouths": "B05",
+      "noses": "N02",
+      "eyes": "E04"
+    }
+  ],
+  [
+    154,
+    "elf",
+    {
+      "hair": "NONE",
+      "mouths": "B03",
+      "noses": "N07",
+      "eyebrows": "S09",
+      "eyes": "E08",
+      "skin": "C05",
+      "iris_color": "iris-04",
+      "hair_color": "hair-04",
+      "brow_color": "hair-04"
+    }
+  ],
+  [
+    155,
+    "dwarf",
+    {
+      "facial-hair": "P06",
+      "hair": "H05",
+      "mouths": "B06",
+      "noses": "N05",
+      "eyebrows": "S02",
+      "eyes": "E09",
+      "skin": "C04",
+      "iris_color": "iris-08",
+      "hair_color": "hair-04",
+      "brow_color": "hair-04",
+      "beard_color": "hair-04"
+    }
+  ],
+  [
+    156,
+    "human",
+    {
+      "tattoo": "",
+      "hair": "C02",
+      "mouths": "B02",
+      "noses": "N05",
+      "eyebrows": "S04",
+      "eyes": "E05"
+    }
+  ],
+  [
+    157,
+    "orc",
+    {
+      "tusks": "T05",
+      "mouths": "B05",
+      "noses": "N01",
+      "eyes": "E04"
+    }
+  ],
+  [
+    158,
+    "elf",
+    {
+      "hair": "H17",
+      "mouths": "B07",
+      "noses": "N04",
+      "eyebrows": "S01",
+      "eyes": "E11",
+      "skin": "C03",
+      "iris_color": "iris-03",
+      "hair_color": "hair-04",
+      "brow_color": "hair-04"
+    }
+  ],
+  [
+    159,
+    "dwarf",
+    {
+      "facial-hair": "P10",
+      "hair": "H02",
+      "mouths": "B01",
+      "noses": "N01",
+      "eyebrows": "S09",
+      "eyes": "E02",
+      "skin": "C04",
+      "iris_color": "iris-08",
+      "hair_color": "hair-09",
+      "brow_color": "hair-09",
+      "beard_color": "hair-09"
+    }
+  ],
+  [
+    160,
+    "human",
+    {
+      "tattoo": "T03-v6",
+      "hair": "C05",
+      "mouths": "B07-v3",
+      "noses": "N03",
+      "eyebrows": "S03",
+      "eyes": "E07"
+    }
+  ],
+  [
+    161,
+    "orc",
+    {
+      "tusks": "T05",
+      "mouths": "B05",
+      "noses": "N05",
+      "eyes": "E04"
+    }
+  ],
+  [
+    162,
+    "elf",
+    {
+      "hair": "H09",
+      "mouths": "B08",
+      "noses": "N04",
+      "eyebrows": "S13",
+      "eyes": "E07",
+      "skin": "C01",
+      "iris_color": "iris-02",
+      "hair_color": "hair-05",
+      "brow_color": "hair-05"
+    }
+  ],
+  [
+    163,
+    "dwarf",
+    {
+      "facial-hair": "P03",
+      "hair": "H06",
+      "mouths": "B01",
+      "noses": "N11",
+      "eyebrows": "S03",
+      "eyes": "E02",
+      "skin": "C04",
+      "iris_color": "iris-08",
+      "hair_color": "hair-03",
+      "brow_color": "hair-03",
+      "beard_color": "hair-03"
+    }
+  ],
+  [
+    164,
+    "human",
+    {
+      "tattoo": "T02-v4",
+      "hair": "C12-v6",
+      "mouths": "B10",
+      "noses": "N01",
+      "eyebrows": "S07",
+      "eyes": "E04"
+    }
+  ],
+  [
+    165,
+    "orc",
+    {
+      "tusks": "T04",
+      "mouths": "B02",
+      "noses": "N06",
+      "eyes": "E01"
+    }
+  ],
+  [
+    166,
+    "elf",
+    {
+      "hair": "H11",
+      "mouths": "B08",
+      "noses": "N07",
+      "eyebrows": "S06",
+      "eyes": "E06",
+      "skin": "C02",
+      "iris_color": "iris-03",
+      "hair_color": "hair-08",
+      "brow_color": "hair-08"
+    }
+  ],
+  [
+    167,
+    "dwarf",
+    {
+      "facial-hair": "P03",
+      "hair": "H05",
+      "mouths": "B11",
+      "noses": "N12",
+      "eyebrows": "S01",
+      "eyes": "E07",
+      "skin": "C03",
+      "iris_color": "iris-08",
+      "hair_color": "hair-08",
+      "brow_color": "hair-08",
+      "beard_color": "hair-08"
+    }
+  ],
+  [
+    168,
+    "human",
+    {
+      "tattoo": "T01-v1",
+      "hair": "C02",
+      "mouths": "B01",
+      "noses": "N10",
+      "eyebrows": "S07",
+      "eyes": "E01"
+    }
+  ],
+  [
+    169,
+    "orc",
+    {
+      "tusks": "T03",
+      "mouths": "B06",
+      "noses": "N06",
+      "eyes": "E05"
+    }
+  ],
+  [
+    170,
+    "elf",
+    {
+      "hair": "H17",
+      "mouths": "B07",
+      "noses": "N02",
+      "eyebrows": "S06",
+      "eyes": "E07",
+      "skin": "C03",
+      "iris_color": "iris-08",
+      "hair_color": "hair-10",
+      "brow_color": "hair-10"
+    }
+  ],
+  [
+    171,
+    "dwarf",
+    {
+      "facial-hair": "P01",
+      "hair": "H03",
+      "mouths": "B06",
+      "noses": "N12",
+      "eyebrows": "S09",
+      "eyes": "E07",
+      "skin": "C02",
+      "iris_color": "iris-07",
+      "hair_color": "hair-01",
+      "brow_color": "hair-01",
+      "beard_color": "hair-01"
+    }
+  ],
+  [
+    172,
+    "human",
+    {
+      "tattoo": "",
+      "hair": "C08-v8",
+      "mouths": "B02",
+      "noses": "N06",
+      "eyebrows": "S09",
+      "eyes": "E01"
+    }
+  ],
+  [
+    173,
+    "orc",
+    {
+      "tusks": "T01",
+      "mouths": "B03",
+      "noses": "N03",
+      "eyes": "E03"
+    }
+  ],
+  [
+    174,
+    "elf",
+    {
+      "hair": "H15",
+      "mouths": "B03",
+      "noses": "N08",
+      "eyebrows": "S01",
+      "eyes": "E13",
+      "skin": "C00",
+      "iris_color": "iris-06",
+      "hair_color": "hair-12",
+      "brow_color": "hair-12"
+    }
+  ],
+  [
+    175,
+    "dwarf",
+    {
+      "facial-hair": "P07",
+      "hair": "H11",
+      "mouths": "B01",
+      "noses": "N01",
+      "eyebrows": "S02",
+      "eyes": "E09",
+      "skin": "C05",
+      "iris_color": "iris-08",
+      "hair_color": "hair-12",
+      "brow_color": "hair-12",
+      "beard_color": "hair-12"
+    }
+  ],
+  [
+    176,
+    "human",
+    {
+      "tattoo": "T04-v2",
+      "hair": "C06-v2",
+      "mouths": "B05",
+      "noses": "N03",
+      "eyebrows": "S09",
+      "eyes": "E05"
+    }
+  ],
+  [
+    177,
+    "orc",
+    {
+      "tusks": "T01",
+      "mouths": "B01",
+      "noses": "N05",
+      "eyes": "E04"
+    }
+  ],
+  [
+    178,
+    "elf",
+    {
+      "hair": "H08",
+      "mouths": "B06",
+      "noses": "N08",
+      "eyebrows": "S02",
+      "eyes": "E12",
+      "skin": "C04",
+      "iris_color": "iris-01",
+      "hair_color": "hair-10",
+      "brow_color": "hair-10"
+    }
+  ],
+  [
+    179,
+    "dwarf",
+    {
+      "facial-hair": "P03",
+      "hair": "H10",
+      "mouths": "B02",
+      "noses": "N04",
+      "eyebrows": "S07",
+      "eyes": "E05",
+      "skin": "C05",
+      "iris_color": "iris-08",
+      "hair_color": "hair-02",
+      "brow_color": "hair-02",
+      "beard_color": "hair-02"
+    }
+  ],
+  [
+    180,
+    "human",
+    {
+      "tattoo": "T08-v1",
+      "hair": "C02",
+      "mouths": "B03",
+      "noses": "N02",
+      "eyebrows": "S10",
+      "eyes": "E05"
+    }
+  ],
+  [
+    181,
+    "orc",
+    {
+      "tusks": "T06",
+      "mouths": "B04",
+      "noses": "N01",
+      "eyes": "E03"
+    }
+  ],
+  [
+    182,
+    "elf",
+    {
+      "hair": "H11",
+      "mouths": "B04",
+      "noses": "N01",
+      "eyebrows": "S11",
+      "eyes": "E13",
+      "skin": "C02",
+      "iris_color": "iris-04",
+      "hair_color": "hair-11",
+      "brow_color": "hair-11"
+    }
+  ],
+  [
+    183,
+    "dwarf",
+    {
+      "facial-hair": "P09",
+      "hair": "H08",
+      "mouths": "B10",
+      "noses": "N01",
+      "eyebrows": "S06",
+      "eyes": "E10",
+      "skin": "C03",
+      "iris_color": "iris-02",
+      "hair_color": "hair-12",
+      "brow_color": "hair-12",
+      "beard_color": "hair-12"
+    }
+  ],
+  [
+    184,
+    "human",
+    {
+      "tattoo": "T01-v1",
+      "hair": "C03",
+      "mouths": "B03",
+      "noses": "N02",
+      "eyebrows": "S04",
+      "eyes": "E02"
+    }
+  ],
+  [
+    185,
+    "orc",
+    {
+      "tusks": "T05",
+      "mouths": "B04",
+      "noses": "N06",
+      "eyes": "E01"
+    }
+  ],
+  [
+    186,
+    "elf",
+    {
+      "hair": "H02",
+      "mouths": "B04",
+      "noses": "N03",
+      "eyebrows": "S06",
+      "eyes": "E08",
+      "skin": "C02",
+      "iris_color": "iris-05",
+      "hair_color": "hair-06",
+      "brow_color": "hair-06"
+    }
+  ],
+  [
+    187,
+    "dwarf",
+    {
+      "facial-hair": "P01",
+      "hair": "H05",
+      "mouths": "B10",
+      "noses": "N02",
+      "eyebrows": "S02",
+      "eyes": "E02",
+      "skin": "C02",
+      "iris_color": "iris-03",
+      "hair_color": "hair-04",
+      "brow_color": "hair-04",
+      "beard_color": "hair-04"
+    }
+  ],
+  [
+    188,
+    "human",
+    {
+      "tattoo": "",
+      "hair": "C08-v8",
+      "mouths": "B01",
+      "noses": "N08",
+      "eyebrows": "S10",
+      "eyes": "E11"
+    }
+  ],
+  [
+    189,
+    "orc",
+    {
+      "tusks": "NONE",
+      "mouths": "B05",
+      "noses": "N01",
+      "eyes": "E03"
+    }
+  ],
+  [
+    190,
+    "elf",
+    {
+      "hair": "H11",
+      "mouths": "B07",
+      "noses": "N03",
+      "eyebrows": "S08",
+      "eyes": "E11",
+      "skin": "C04",
+      "iris_color": "iris-03",
+      "hair_color": "hair-03",
+      "brow_color": "hair-03"
+    }
+  ],
+  [
+    191,
+    "dwarf",
+    {
+      "facial-hair": "P10",
+      "hair": "H05",
+      "mouths": "B02",
+      "noses": "N01",
+      "eyebrows": "S06",
+      "eyes": "E09",
+      "skin": "C00",
+      "iris_color": "iris-06",
+      "hair_color": "hair-06",
+      "brow_color": "hair-06",
+      "beard_color": "hair-06"
+    }
+  ],
+  [
+    192,
+    "human",
+    {
+      "tattoo": "T01-v1",
+      "hair": "C07-v4",
+      "mouths": "B05",
+      "noses": "N07",
+      "eyebrows": "S10",
+      "eyes": "E03"
+    }
+  ],
+  [
+    193,
+    "orc",
+    {
+      "tusks": "T04",
+      "mouths": "B02",
+      "noses": "N03",
+      "eyes": "E02"
+    }
+  ],
+  [
+    194,
+    "elf",
+    {
+      "hair": "H14",
+      "mouths": "B01",
+      "noses": "N04",
+      "eyebrows": "S13",
+      "eyes": "E14",
+      "skin": "C00",
+      "iris_color": "iris-07",
+      "hair_color": "hair-08",
+      "brow_color": "hair-08"
+    }
+  ],
+  [
+    195,
+    "dwarf",
+    {
+      "facial-hair": "P02",
+      "hair": "H06",
+      "mouths": "B11",
+      "noses": "N12",
+      "eyebrows": "S03",
+      "eyes": "E02",
+      "skin": "C02",
+      "iris_color": "iris-04",
+      "hair_color": "hair-04",
+      "brow_color": "hair-04",
+      "beard_color": "hair-04"
+    }
+  ],
+  [
+    196,
+    "human",
+    {
+      "tattoo": "T02-v4",
+      "hair": "C04",
+      "mouths": "B08",
+      "noses": "N02",
+      "eyebrows": "S01",
+      "eyes": "E04"
+    }
+  ],
+  [
+    197,
+    "orc",
+    {
+      "tusks": "T06",
+      "mouths": "B03",
+      "noses": "N06",
+      "eyes": "E02"
+    }
+  ],
+  [
+    198,
+    "elf",
+    {
+      "hair": "H09",
+      "mouths": "B01",
+      "noses": "N01",
+      "eyebrows": "S01",
+      "eyes": "E02",
+      "skin": "C02",
+      "iris_color": "iris-05",
+      "hair_color": "hair-11",
+      "brow_color": "hair-11"
+    }
+  ],
+  [
+    199,
+    "dwarf",
+    {
+      "facial-hair": "P07",
+      "hair": "H05",
+      "mouths": "B11",
+      "noses": "N02",
+      "eyebrows": "S03",
+      "eyes": "E02",
+      "skin": "C00",
+      "iris_color": "iris-06",
+      "hair_color": "hair-06",
+      "brow_color": "hair-06",
+      "beard_color": "hair-06"
+    }
+  ]
+]
