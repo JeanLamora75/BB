@@ -1,0 +1,20 @@
+# CT06-GEN01 — Transmission GEN02
+Date : 14 décembre 2026. Sally. Source native immuable : 92ef748f5620209e3653b18db0e4b49ca7e12134.
+CI 49380964631 completed/success, job 151979195588, artefact 16804557111, ZIP SHA256 63a80dab38c52371fd5a20b85e5299adbac752e965da3a51847553532deb6ef8. ZIP contrôlé, 4 fichiers, 3 empreintes internes vérifiées.
+## Résultats
+60 fichiers natifs, 707 segments, 340 destinations, 115260 paires dirigées accessibles dans la référence CT06.1-2, 62 RP bidirectionnels strictement terrestres, 99 liaisons directes éligibles examinées, 2 hypothèses, 3 paires parallèles présélectionnées. Aucune mutation.
+R06 BB-D0299 vers BB-D0073 : 35.35742779105971 BB natif, branche 2.9775892068573837, trajet hypothétique 38.209416614972454, économie 32.37983858420233. Jonction [924.5520618478125,316.3048196886884] sur R06-T:BB-D0073/R06-N:923.4721238,317.8643125.
+R09 BB-D0366 vers BB-D0086 : 19.918024500436708 BB natif, branche 4.177662707893131, trajet hypothétique 23.652642407473728, économie 15.740361792543577. Jonction [1099.3829982258337,425.8520346523966] sur R09-T:BB-D0086/R09-N:1095.5700526,424.2514416.
+Somme hypothétique non conjointement validée 48.12020037674591 BB. Les deux cas ne sont pas des décisions de remplacement.
+## Limites et défauts
+Audit direct RS/CH uniquement ; routes logiques multi-segments, mutualisation de branches existantes et nouvelles ossatures non couvertes. Le filtre des parallèles exclut les extrémités communes et ne prouve aucune redondance. Les exclusions non textuelles doivent être interprétées selon leur schéma avant toute mutation. Le masque contrôle uniquement les axes échantillonnés. Pas d'altitude certifiée. La carte ne représente que les RP stricts et les hypothèses, pas le réseau complet. Pas d'erreur d'exécution résiduelle constatée. Ne pas réexécuter la campagne inchangée.
+## GEN02 — préparation (pas de lancement)
+1. Réutiliser CT06.1-3, GEN01 et contrats R4/R5/R6-B ; contrôler les empreintes des preuves.
+2. Inventorier les 50 métropoles et composants terrestres réels, ports et liaisons maritimes existantes ; identifier les exigences de protection et d'exclusion sémantiques. Ne pas forcer une liaison terrestre entre îles.
+3. Construire un graphe candidat mondial des corridors entre pôles, avec recherche sur masque strict et coûts visuels R4 à échelle adaptée. Comparer les possibilités de troncs partagés ; privilégier connexité, coût de construction et détours raisonnables. Traiter les RP natifs comme témoins, pas comme seule ossature possible.
+4. Produire une ossature candidate déterministe par composante terrestre, puis tester les liaisons complémentaires pour résilience. Conserver les ancrages exacts ; aucune intersection graphique implicite : jonction explicite et découpage cohérent si partage réel.
+5. Conserver séparément les voies maritimes et les accès natifs non remplacés ; distinguer accessibilité des métropoles dans l'ossature seule et accessibilité des 340 destinations dans le graphe complet témoin/candidat. Ne pas annoncer une connexité mondiale de la seule ossature terrestre.
+6. Mesurer longueur, coût visuel, détours, composantes, ponts du graphe, changements de topologie, intersections et respect des protections. Comparer les chemins dirigés du graphe complet sur 115260 paires si simulation de remplacement. Ne pas supprimer de voie si la preuve de non-régression manque.
+7. Fournir graphe candidat JSON, provenance et empreintes, diagnostics Pillow mondial et régionaux, comparaison natif/candidat. R6-B uniquement comme référence graphique, pas de validation artistique globale implicite.
+8. GEN02 prépare GEN03 (raccordements des villages et ports) ; aucun changement de référentiel natif, main, Jira. Les plafonds de GEN01 sont des seuils exploratoires, pas règles métier définitives. Les deux hypothèses GEN01 servent de tests de régression de la capacité à mutualiser, non de prescriptions obligatoires.
+Réserve R12 maintenue. Sauvegarde binaire permanente distincte, artefact GEN01 expirant le 21 décembre 2026.
