@@ -1,0 +1,58 @@
+name: PL07.3 archive original experimental JSON
+on:
+  push:
+    branches: [spike/pl07-3-portrait-performance]
+    paths: ['.github/workflows/pl07-3-archive-evidence.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  archive:
+    if: github.ref == 'refs/heads/spike/pl07-3-portrait-performance'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: spike/pl07-3-portrait-performance
+      - name: Fetch and verify exact original reports
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          for id in 16720762995 16721346768 16721736112; do
+            gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/$id/zip" > "$tmp/$id.zip"
+          done
+          python - "$tmp" <<'PY'
+          import hashlib, sys, zipfile
+          from pathlib import Path
+          tmp=Path(sys.argv[1])
+          dest=Path('docs/architecture/pl07-3/preuves/original')
+          dest.mkdir(parents=True,exist_ok=True)
+          refs=[
+            ('16720762995','75524c16788c644331dc5e68190ac22a181a0e15bd70680646d728db28c2928c',{'report.json':('r1-report.json','48f20a57975a6bed557c8c8d3edcd2c088f80be5ea626996fb30fedf1705b3c5')}),
+            ('16721346768','391f2858e7303e0e38bdf8a0beffc4cb4bbec1d924f8bcdf7eff9d4fe7755b2f',{'report.json':('r2-report.json','86c3f79b9324f0ae9301626fad5f4cd3b0f61d9c599c30f0c3bcc13f302fcc5f')}),
+            ('16721736112','9d7993020b5b8932003e783cd38f24518ab50a6f9938fcf829cd47075d7c66d6',{'report.json':('r3-report.json','9bc4ef61d5bfd0ed32d6cd45a5479876fc57d591e292de22f61e0598bac94c49'),'corpus.json':('r3-corpus.json','61405feec7db7052de38142bac8cbece6f04712a042cf7a1b111796cff2126fc')})
+          ]
+          for ident,digest,files in refs:
+              p=tmp/(ident+'.zip')
+              assert hashlib.sha256(p.read_bytes()).hexdigest()==digest,ident
+              with zipfile.ZipFile(p) as z:
+                  assert z.testzip() is None
+                  for src,(name,expected) in files.items():
+                      b=z.read(src)
+                      assert hashlib.sha256(b).hexdigest()==expected,name
+                      (dest/name).write_bytes(b)
+                      print(name,expected,len(b))
+          PY
+      - name: Publish only JSON evidence on the dedicated branch
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = "spike/pl07-3-portrait-performance"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- docs/architecture/pl07-3/preuves/original/
+          git diff --cached --quiet && exit 0
+          git commit -m "docs(PL07.3): archive verified original R1 R2 R3 reports and corpus"
+          git push origin HEAD:refs/heads/spike/pl07-3-portrait-performance
