@@ -1,4 +1,6 @@
 import hashlib
+import io
+from PIL import Image, ImageChops, ImageStat
 import tempfile
 import unittest
 import time
@@ -25,8 +27,22 @@ class NativeTests(unittest.TestCase):
                     before=disk.metrics["writes"]
                     self.assertEqual(first,cache.render(request,512))
                     self.assertEqual(before,disk.metrics["writes"])
-                    for fmt,profile in (("png","lossless"),("webp","lossless"),("webp","Q85"),("webp","Q75")):
-                        cache.render(request,64,fmt,profile)
+                    for size in (64,128,256,512):
+                        with Image.open(io.BytesIO(first["bytes"])) as master:
+                            reference=master.convert("RGBA")
+                            if size!=512:
+                                reference=reference.resize((size,size),Image.Resampling.LANCZOS)
+                        for fmt,profile in (("png","lossless"),("webp","lossless"),("webp","Q85"),("webp","Q75")):
+                            variant=cache.render(request,size,fmt,profile)
+                            with Image.open(io.BytesIO(variant["bytes"])) as image:
+                                self.assertEqual(image.size,(size,size))
+                                self.assertEqual(image.format,fmt.upper())
+                                pixels=image.convert("RGBA")
+                                if profile=="lossless":
+                                    self.assertEqual(reference.tobytes(),pixels.tobytes())
+                                else:
+                                    error=ImageStat.Stat(ImageChops.difference(reference.convert("RGB"),pixels.convert("RGB"))).mean
+                                    print("webp metric",species,n,size,profile,len(variant["bytes"]),error,flush=True)
                     disk.path("L2",first["compositionHash"]).unlink()
                     disk.path("L3",first["renderHash"]).unlink()
                     again=cache.render(request,512)

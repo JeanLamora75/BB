@@ -18,14 +18,17 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
+      - run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: scripts/portraits/v2/requirements-contracts.txt
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt psutil
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt psutil==7.0.0
       - run: python scripts/portraits/v2/test_por04_hashes.py -v
       - run: python -m unittest scripts.portraits.v2.test_por04_cache -v
       - run: python -m unittest scripts.portraits.v2.test_por04_native -v

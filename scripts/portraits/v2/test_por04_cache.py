@@ -135,5 +135,74 @@ class CacheTests(unittest.TestCase):
             disk.recover()
             self.assertFalse(path.exists())
 
+    def test_resilience_matrix(self):
+        for level in ("L2","L3"):
+            for kind in ("missing","empty","header","key","digest","truncated","body","oversized","wrong_size","wrong_format","empty_alpha","non_rgba"):
+                with self.subTest(level=level,kind=kind), tempfile.TemporaryDirectory() as d:
+                    root=Path(d).resolve()
+                    disk=DiskCache(root/"cache",root/"repo")
+                    composer=Fixture()
+                    service=PortraitCache(disk,composer,projection)
+                    baseline=service.render({},64)
+                    key=baseline["compositionHash" if level=="L2" else "renderHash"]
+                    path=disk.path(level,key)
+                    raw=path.read_bytes()
+                    if level=="L2":
+                        disk.path("L3",baseline["renderHash"]).unlink()
+                    if kind=="missing": path.unlink()
+                    elif kind=="empty": path.write_bytes(b"")
+                    elif kind=="header": path.write_bytes(b"INVALID!"+raw[8:])
+                    elif kind=="key": path.write_bytes(raw[:8]+bytes(32)+raw[40:])
+                    elif kind=="digest": path.write_bytes(raw[:40]+bytes(32)+raw[72:])
+                    elif kind=="truncated": path.write_bytes(raw[:75])
+                    elif kind=="body": path.write_bytes(raw[:-1]+bytes([raw[-1]^1]))
+                    elif kind=="oversized": path.write_bytes(raw+bytes(8*1024*1024))
+                    else:
+                        size=512 if level=="L2" else 64
+                        mode="RGB" if kind=="non_rgba" else "RGBA"
+                        color=(1,2,3) if mode=="RGB" else (1,2,3,0 if kind=="empty_alpha" else 255)
+                        im=Image.new(mode,(size+1,size+1) if kind=="wrong_size" else (size,size),color)
+                        out=io.BytesIO()
+                        im.save(out,format="WEBP" if kind=="wrong_format" else "PNG")
+                        data=out.getvalue()
+                        path.write_bytes(raw[:40]+hashlib.sha256(data).digest()+data)
+                    self.assertEqual(service.render({},64)["bytes"],baseline["bytes"])
+                    self.assertEqual(composer.calls,2 if level=="L2" else 1)
+
+    def test_eviction_matrix(self):
+        for level in ("L2","L3"):
+            for case in range(10):
+                with self.subTest(level=level,case=case), tempfile.TemporaryDirectory() as d:
+                    root=Path(d).resolve()
+                    disk=DiskCache(root/"cache",root/"repo")
+                    size=512 if level=="L2" else 64
+                    out=io.BytesIO()
+                    Image.new("RGBA",(size,size),(1,2,3,255)).save(out,format="PNG")
+                    data=out.getvalue()
+                    keys=[format(i+1,"064x") for i in range(3)]
+                    # Distinct lock stripes are required to test independent activity.
+                    keys=[str(i+1)*64 for i in range(3)]
+                    for i,key in enumerate(keys):
+                        disk.put(level,key,size,"png",data)
+                        os.utime(disk.path(level,key),(100+i*100,100+i*100))
+                    other="L3" if level=="L2" else "L2"
+                    other_size=64 if other=="L3" else 512
+                    buf=io.BytesIO()
+                    Image.new("RGBA",(other_size,other_size),(1,2,3,255)).save(buf,format="PNG")
+                    disk.put(other,"f"*64,other_size,"png",buf.getvalue())
+                    unit=disk.path(level,keys[0]).stat().st_size
+                    # Alternate budgets just above and below the high watermark.
+                    disk.budget=int(unit*(8 if case%2==0 else 6))
+                    if case%2==0:
+                        disk.evict()
+                        self.assertTrue(all(disk.path(level,k).exists() for k in keys))
+                    else:
+                        with disk.guard(level,keys[0]):
+                            disk.evict()
+                            self.assertTrue(disk.path(level,keys[0]).exists())
+                        self.assertFalse(disk.path(level,keys[1]).exists())
+                    # The other level may have its own budget pressure; never
+                    # count it toward the selected level's eviction total.
+
 if __name__=="__main__":
     unittest.main()
