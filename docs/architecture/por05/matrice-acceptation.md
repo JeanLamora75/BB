@@ -52,7 +52,7 @@ Formulations originales extraites sans modification du référentiel fonctionnel
 | CA46 | Une indisponibilité non récupérable du cache entraîne un résultat contrôlé. | OUVERT | À établir |
 | CA47 | Les erreurs temporaires sont soumises à une politique de temporisation vérifiable. | OUVERT | À établir |
 | CA48 | Les erreurs durables ne déclenchent pas de répétitions illimitées. | OUVERT | À établir |
-| CA49 | Le substitut est disponible sans moteur de composition ni cache fonctionnel. | OUVERT | À établir |
+| CA49 | Le substitut est disponible sans moteur de composition ni cache fonctionnel. | VALIDÉ | CI 49394270340 : publication 25c017215693c05d380b20c37b9b8ec3af74042b ; jobs 152026492646, 152026799619 et 152026799721 ; N01 autonome, 16 variantes et manifeste vérifiés. |
 | CA50 | Le substitut respecte le profil autorisé et conserve un statut distinct. | OUVERT | À établir |
 | CA51 | Une demande non autorisée ne retourne aucune image, y compris un substitut. | OUVERT | À établir |
 | CA52 | Les accès aux chemins non autorisés sont bloqués. | OUVERT | À établir |
@@ -97,9 +97,9 @@ Formulations originales extraites sans modification du référentiel fonctionnel
 | CA91 | Une panne Python n'empêche pas la livraison d'un véritable rendu valide en cache. | OUVERT | À établir |
 | CA92 | Le cache négatif respecte ses plafonds de mémoire et d'entrées. | OUVERT | À établir |
 | CA93 | Un dépassement de délai produit un résultat contrôlé, sans fichier partiel. | OUVERT | À établir |
-| CA94 | Les 16 variantes du substitut sont décodables et conformes aux profils demandés. | OUVERT | À établir |
-| CA95 | Les substituts sont disponibles sans Python ni cache L2/L3. | OUVERT | À établir |
-| CA96 | Les opérations d'éviction graphique ne suppriment aucun substitut permanent. | OUVERT | À établir |
+| CA94 | Les 16 variantes du substitut sont décodables et conformes aux profils demandés. | VALIDÉ | CI 49394270340 : publication 25c017215693c05d380b20c37b9b8ec3af74042b ; jobs 152026492646, 152026799619 et 152026799721 ; N01 autonome, 16 variantes et manifeste vérifiés. |
+| CA95 | Les substituts sont disponibles sans Python ni cache L2/L3. | VALIDÉ | CI 49394270340 : publication 25c017215693c05d380b20c37b9b8ec3af74042b ; jobs 152026492646, 152026799619 et 152026799721 ; N01 autonome, 16 variantes et manifeste vérifiés. |
+| CA96 | Les opérations d'éviction graphique ne suppriment aucun substitut permanent. | VALIDÉ | CI 49394270340 : publication 25c017215693c05d380b20c37b9b8ec3af74042b ; jobs 152026492646, 152026799619 et 152026799721 ; N01 autonome, 16 variantes et manifeste vérifiés. |
 | CA97 | L'indisponibilité du substitut retourne une erreur explicite sans récursion. | OUVERT | À établir |
 | CA98 | Un changement pertinent de source invalide l'état d'échec correspondant. | OUVERT | À établir |
 | CA99 | Une récupération restitue le véritable portrait sans mutation des données players. | OUVERT | À établir |
