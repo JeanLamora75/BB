@@ -1,0 +1,30 @@
+name: POR05 CA91 automatic runtime
+on:
+  push:
+    branches: [spike/por05-portrait-api]
+    paths:
+      - '.github/workflows/por05-ca91-runtime.yml'
+      - 'tests/portraits/por05-ca91-runtime.test.mjs'
+      - 'src/portraits/por05-runtime.mjs'
+      - 'src/portraits/por05-studio.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  runtime:
+    if: github.ref == 'refs/heads/spike/por05-portrait-api'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow==11.3.0
+      - run: node --test tests/portraits/por05-ca91-runtime.test.mjs
