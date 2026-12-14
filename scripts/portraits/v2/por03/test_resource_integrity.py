@@ -29,3 +29,31 @@ class ResourceIntegrityTests(unittest.TestCase):
         self.assertEqual(b.get("bytes","test",lambda:b"b",1),b"b")
         a.clear()
         self.assertEqual(b.get("bytes","test",lambda:b"c",1),b"b")
+
+    def test_reload_after_eviction_checks_manifest(self):
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            target=root/"asset.png"
+            target.write_bytes(b"original")
+            cache=ResourceCache(root,budget=4096)
+            cache.bind_manifest({"resources":{"asset.png":digest(b"original")}})
+            self.assertEqual(cache.get("bytes",target,target.read_bytes,512),b"original")
+            # An isolated cache eviction forces a new verified resource read.
+            for i in range(20):
+                cache.get("metadata",i,lambda:bytes(1000),512)
+            self.assertNotIn(("bytes",target),cache.entries)
+            target.write_bytes(b"corrupted")
+            with self.assertRaisesRegex(ValueError,"RESOURCE_DIGEST_MISMATCH"):
+                cache.get("bytes",target,target.read_bytes,512)
+            self.assertNotIn(("bytes",target),cache.entries)
+
+    def test_manifest_rejects_outside_root(self):
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp)/"worker"
+            root.mkdir()
+            outside=root.parent/"asset.png"
+            outside.write_bytes(b"outside")
+            cache=ResourceCache(root)
+            cache.bind_manifest({"resources":{}})
+            with self.assertRaisesRegex(ValueError,"RESOURCE_OUTSIDE_ROOT"):
+                cache.get("bytes",outside,outside.read_bytes,512)
