@@ -2,12 +2,13 @@
 from contextlib import contextmanager, ExitStack
 from unittest.mock import patch
 from PIL import Image
+from hashlib import sha256
 from .. import palette, lab_chromatic, dwarf_male, elf_male, elf_skin, lab_context, portrait_lab
 
 def freeze(value):
     # Preserve types so invalid native inputs cannot alias a validated cache entry.
     if isinstance(value, Image.Image):
-        return ("image",value.mode,value.size,value.tobytes())
+        return ("image",value.mode,value.size,sha256(value.tobytes()).digest())
     if type(value) is dict:
         return ("dict",tuple(sorted((freeze(k),freeze(v)) for k,v in value.items())))
     if type(value) in (tuple,list):
