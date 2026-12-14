@@ -1,0 +1,195 @@
+name: BB V3 CT06-GFX01 organic road laboratory
+on:
+  push:
+    branches: [spike/world-map-ux-v3]
+    paths: [.github/workflows/bb-v3-ct06-gfx01.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  laboratory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 92ef748f5620209e3653b18db0e4b49ca7e12134
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: bb-v3-ct06-3-geography
+          run-id: 49351198140
+          github-token: ${{ github.token }}
+          path: prior
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pillow==11.3.0 numpy==2.2.6 scipy==1.15.3
+      - name: Terrain provenance and organic corridor comparisons
+        run: |
+          mkdir -p evidence/details evidence/regions
+          python -u - <<'PY'
+          import json,math,hashlib,heapq,collections,subprocess,re
+          from pathlib import Path
+          import numpy as np
+          from scipy.ndimage import gaussian_filter,distance_transform_edt
+          from PIL import Image,ImageDraw
+          root=Path('lab/world');saved=root/'experiments/v3/R3';out=Path('evidence');prior=Path('prior')
+          def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          def load(p):
+              s=p.read_text();return json.loads(s[s.index('{'):s.rindex('}')+1])
+          def save(n,v):(out/n).write_text(json.dumps(v,ensure_ascii=False,indent=2,allow_nan=False))
+          prev=load(prior/'report.json')
+          for n,h in prev['output_sha256'].items():assert sha(prior/n)==h,n
+          gp=root/'assets/geometry/pilot.mjs';assert sha(gp)=='0561d03b71b1e15e033c6681d7b81a734366f739023a37286a6ed3bd2d0698cf'
+          geo=load(gp);dest={d['id']:d for d in geo['destinations']};assert len(dest)==340
+          mp=saved/'master/mask-uhd.png';fp=saved/'master/r3-global.png'
+          assert sha(mp)==prev['mask_sha256']=='e70d70eef1a15f4d358a10e85628efba5df44135808ccdd7e7dd8eca2f9b189b'
+          assert sha(fp)==prev['master_sha256']=='a2824c882c58d065cf7ac20895c448cb5eeb53eed74451da9589638ce26f6311'
+          mask=Image.open(mp).convert('L');background=Image.open(fp).convert('RGB');W,H=mask.size
+          assert (W,H)==background.size==(10464,7848) and set(v for _,v in mask.getcolors(256))=={0,255}
+          mask_array=np.asarray(mask)==255;scale=W/1448
+          nodes={};segments={};files={}
+          for p in sorted((root/'assets/roads').glob('*.mjs')):
+              files[p.name]=sha(p);a=load(p)
+              for table,key in [(nodes,'nodes'),(segments,'segments')]:
+                  for x in a[key]:
+                      assert x['id'] not in table or table[x['id']]==x
+                      table[x['id']]=x
+          audit={s['id']:s for s in load(prior/'segments.json')};assert set(audit)==set(segments)
+          paths=subprocess.check_output(['git','ls-files'],text=True).splitlines()
+          terrain_candidates=[p for p in paths if re.search(r'terrain|relief|biome|vegetation|elevation|heightmap|altitude|slope|forest|landcover|costmap|geography',p,re.I) and not re.search(r'portrait|^\.agents/',p,re.I)]
+          sql=Path('data/schema/geography-v1.sql');am=root/'assets/manifest.json'
+          save('terrain-audit.json',{'source_commit':prev['source_commit'],'geometry_sha256':sha(gp),'mask_sha256':sha(mp),'master_sha256':sha(fp),'asset_manifest_sha256':sha(am),'geography_schema_sha256':sha(sql),'candidate_paths':terrain_candidates,'geometry_fields':{k:sorted(v[0]) for k,v in geo.items() if isinstance(v,list) and v},'asset_families':sorted({a['path'].split('/')[0] for a in load(am)['assets'].values()}),'authoritative_layers':['official binary land mask','official node positions'],'experimental_proxy':'local RGB luminance texture and edge energy; not altitude, slope, forest density or terrain class','limitations':'Filename audit is not proof of absence of every possible semantic terrain source; no DEM or georeferenced biome grid identified in inspected sources.'})
+          def pos(n):return (n['x']*scale,n['y']*H/1086)
+          def land_at(p):
+              x,y=p;return 0<=x<W and 0<=y<H and bool(mask_array[round(min(W-1,x)),round(min(H-1,y))] if False else mask_array[round(min(H-1,y)),round(min(W-1,x))])
+          def valid(path):
+              for a,b in zip(path,path[1:]):
+                  n=max(1,math.ceil(math.dist(a,b)*2))
+                  for i in range(n+1):
+                      t=i/n
+                      if not land_at((a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t)):return False
+              return True
+          def length(p):return sum(math.dist(a,b) for a,b in zip(p,p[1:]))/scale
+          def deviation(p,a,b):
+              dx=b[0]-a[0];dy=b[1]-a[1];den=dx*dx+dy*dy
+              return max(math.dist(v,(a[0]+max(0,min(1,((v[0]-a[0])*dx+(v[1]-a[1])*dy)/den))*dx,a[1]+max(0,min(1,((v[0]-a[0])*dx+(v[1]-a[1])*dy)/den))*0)) for v in []) if False else max(abs(dx*(v[1]-a[1])-dy*(v[0]-a[0]))/math.sqrt(den) for v in p)/scale
+          def angles(p):
+              aa=[]
+              for a,b,c in zip(p,p[1:],p[2:]):
+                  u=np.array(b)-a;v=np.array(c)-b;den=np.linalg.norm(u)*np.linalg.norm(v)
+                  if den:aa.append(math.degrees(math.acos(float(np.clip(np.dot(u,v)/den,-1,1)))))
+              return max(aa,default=0)
+          def smooth(p):
+              q=[p[0]]
+              for a,b in zip(p,p[1:]):
+                  q.extend([(a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25),(a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75)])
+              return q+[p[-1]]
+          variants={'A':{'name':'Sobriete organique','texture':.8,'coast':.5,'corridor':1.8,'smooth':2,'max_ratio':1.20},'B':{'name':'Contour paysager','texture':4.0,'coast':1.2,'corridor':.25,'smooth':3,'max_ratio':1.55},'C':{'name':'Compromis medieval','texture':2.2,'coast':.9,'corridor':.8,'smooth':3,'max_ratio':1.35}}
+          # Isolated native segments, not a new network. Select long, strictly terrestrial examples by category.
+          target_regions=['R02','R04','R05','R12'];selected=[]
+          for rid in target_regions:
+              for cat in ['RP','RS','CH']:
+                  candidates=[s for s in segments.values() if s['category']==cat and rid in s['regionIds'] and audit[s['id']]['wrong_samples']==0 and s['lengthBB']>=8 and valid([pos(nodes[s['from']]),pos(nodes[s['to']])])]
+                  if candidates:selected.append((rid,max(candidates,key=lambda s:(s['lengthBB'],s['id']))))
+              assert any(r==rid for r,s in selected),rid
+          rows=[];region_images=collections.defaultdict(list)
+          colors={'RP':(188,151,104,255),'RS':(175,147,109,255),'CH':(169,146,109,255)}
+          for index,(rid,s) in enumerate(selected):
+              a,b=pos(nodes[s['from']]),pos(nodes[s['to']]);direct=math.dist(a,b);margin=max(72,min(320,round(direct*.32)))
+              box=(max(0,math.floor(min(a[0],b[0])-margin)),max(0,math.floor(min(a[1],b[1])-margin)),min(W,math.ceil(max(a[0],b[0])+margin)),min(H,math.ceil(max(a[1],b[1])+margin)))
+              x0,y0,x1,y1=box;bw,bh=x1-x0,y1-y0;step=6;nx=max(2,bw//step);ny=max(2,bh//step)
+              xx=np.arange(nx)*step+x0+step//2;yy=np.arange(ny)*step+y0+step//2
+              crop=background.crop(box)
+              # Conservative grid: any water in the 6x6 cell blocks it.
+              land=mask_array[y0:y0+ny*step,x0:x0+nx*step].reshape(ny,step,nx,step).all(axis=(1,3))
+              rgb=np.asarray(crop.crop((0,0,nx*step,ny*step)),dtype=np.float32)/255
+              lum=rgb@np.array([.2126,.7152,.0722]);blur=gaussian_filter(lum,3)
+              texture=gaussian_filter(abs(lum-blur),3).reshape(ny,step,nx,step).mean(axis=(1,3))
+              texture=texture/max(float(np.quantile(texture[land],.9)),.005) if land.any() else texture
+              texture=np.clip(texture,0,3);coast=distance_transform_edt(land)*step
+              X,Y=np.meshgrid(xx,yy);dx=b[0]-a[0];dy=b[1]-a[1]
+              corridor=abs(dx*(Y-a[1])-dy*(X-a[0]))/direct/max(18,margin*.5)
+              def point(v):return (float(xx[v[1]]),float(yy[v[0]]))
+              def snap(p):
+                  ix=int((p[0]-x0)//step);iy=int((p[1]-y0)//step)
+                  cand=[(y,x) for y in range(max(0,iy-5),min(ny,iy+6)) for x in range(max(0,ix-5),min(nx,ix+6)) if land[y,x]]
+                  return next((v for v in sorted(cand,key=lambda v:(math.dist(p,point(v)),v)) if valid([p,point(v)])),None)
+              start,end=snap(a),snap(b)
+              def solve(cfg):
+                  if start is None or end is None:return None
+                  cost=1+cfg['texture']*texture+cfg['coast']*np.exp(-coast/18)+cfg['corridor']*corridor
+                  d={start:0.};parent={};q=[(math.dist(point(start),point(end)),0.,start)]
+                  while q:
+                      _,g,u=heapq.heappop(q)
+                      if g!=d[u]:continue
+                      if u==end:
+                          p=[u]
+                          while p[-1]!=start:p.append(parent[p[-1]])
+                          return [a]+[point(v) for v in reversed(p)]+[b]
+                      y,x=u
+                      for i,j in [(-1,0),(0,-1),(0,1),(1,0),(-1,-1),(-1,1),(1,-1),(1,1)]:
+                          v=(y+i,x+j)
+                          if not(0<=v[0]<ny and 0<=v[1]<nx and land[v]):continue
+                          if i and j and not(land[y+i,x] and land[y,x+j]):continue
+                          ng=g+step*math.hypot(i,j)*(float(cost[u])+float(cost[v]))*.5
+                          if ng<d.get(v,math.inf):d[v]=ng;parent[v]=u;heapq.heappush(q,(ng+math.dist(point(v),point(end)),ng,v))
+                  return None
+              paths_by={'native':[a,b]};metrics={}
+              for k,cfg in variants.items():
+                  p=solve(cfg);status='no_valid_candidate';accepted=0
+                  if p is not None:
+                      # Only keep land-safe smoothing, and enforce bounded length; no arbitrary noise.
+                      for _ in range(cfg['smooth']):
+                          q=smooth(p)
+                          if valid(q):p=q;accepted+=1
+                          else:break
+                      if valid(p) and length(p)<=s['lengthBB']*cfg['max_ratio']:
+                          status='candidate';paths_by[k]=p
+                  if status!='candidate':paths_by[k]=[a,b]
+                  p=paths_by[k]
+                  metrics[k]={'status':status,'lengthBB':length(p),'ratio_to_native':length(p)/s['lengthBB'],'max_lateral_deviationBB':deviation(p,a,b),'max_turn_degrees':angles(p),'smoothing_passes':accepted,'land_safe':valid(p),'endpoints_unchanged':p[0]==a and p[-1]==b,'points_native_BB':[[x/scale,y/(H/1086)] for x,y in p]}
+              # Draw actual background and route in four identical crops. Widths illustrative, not runtime.
+              panelw=900;panelh=round(bh*panelw/bw)
+              if panelh>650:panelh=650;panelw=round(bw*panelh/bh)
+              def panel(k):
+                  im=crop.resize((panelw,panelh),Image.Resampling.LANCZOS).convert('RGBA')
+                  layer=Image.new('RGBA',im.size);dr=ImageDraw.Draw(layer)
+                  p=[((x-x0)*panelw/bw,(y-y0)*panelh/bh) for x,y in paths_by[k]]
+                  width={'RP':7,'RS':5,'CH':3}[s['category']]
+                  if k=='native':dr.line(p,fill='#d8bd8c',width=width)
+                  else:
+                      dr.line(p,fill=(48,37,23,85),width=width+4,joint='curve')
+                      dr.line(p,fill=colors[s['category']],width=width,joint='curve')
+                      dr.line(p,fill=(215,188,144,135),width=max(1,width-3),joint='curve')
+                  for x,y in [p[0],p[-1]]:dr.ellipse((x-4,y-4,x+4,y+4),fill='#f5dfad',outline='#453624')
+                  return Image.alpha_composite(im,layer).convert('RGB')
+              board=Image.new('RGB',(panelw*2,(panelh+38)*2),'#282820');dr=ImageDraw.Draw(board)
+              for j,k in enumerate(['native','A','B','C']):
+                  x=(j%2)*panelw;y=(j//2)*(panelh+38)
+                  title='Natif rectiligne' if k=='native' else k+' - '+variants[k]['name']+' / '+metrics[k]['status']
+                  dr.text((x+8,y+7),title,fill='#f3dfb2');board.paste(panel(k),(x,y+38))
+              name=f'{rid}-{s["category"]}-{index+1:02d}.png';board.save(out/'details'/name)
+              region_images[rid].append((name,board.copy()))
+              rows.append({'region':rid,'native_id':s['id'],'category':s['category'],'from':s['from'],'to':s['to'],'native_lengthBB':s['lengthBB'],'crop_box':box,'comparison':name,'variants':metrics})
+              print(rid,s['category'],s['id'],{k:v['status'] for k,v in metrics.items()},flush=True)
+          for rid,items in region_images.items():
+              panels=[]
+              for name,im in items:
+                  im.thumbnail((1400,950));panels.append((name,im))
+              board=Image.new('RGB',(1400,sum(im.height+24 for _,im in panels)),'#282820');dr=ImageDraw.Draw(board);y=0
+              for name,im in panels:dr.text((8,y+4),name,fill='#f3dfb2');board.paste(im,((1400-im.width)//2,y+24));y+=im.height+24
+              board.save(out/'regions'/f'{rid}-comparatif.png')
+          save('corridors.json',rows)
+          report={'source_commit':prev['source_commit'],'prior_run':49351198140,'regions':target_regions,'native_files':len(files),'native_sha256':files,'native_segments':len(segments),'destinations':len(dest),'selected_corridors':len(rows),'variant_parameters':variants,'variant_counts':{k:dict(collections.Counter(r['variants'][k]['status'] for r in rows)) for k in variants},'all_candidates_land_safe':all(v['land_safe'] and v['endpoints_unchanged'] for r in rows for v in r['variants'].values() if v['status']=='candidate'),'review_only':True,'limitations':['Isolated straight native segments selected by length and strict mask match; no network regeneration or mutualization yet.','Terrain proxy is texture, not verified altitude, vegetation or slope.','Land check covers sampled centerline only, not full road width or bridges.','Native route lengths, endpoints and files are unchanged; candidate path lengths are illustrative.','Maritime organic styles deferred; no invented sea meanders.','Failed candidate falls back explicitly to native, not counted as success.','Artistic validation requires human review.']}
+          report['output_sha256']={str(p.relative_to(out)):sha(p) for p in out.rglob('*') if p.is_file()}
+          save('report.json',report);print(json.dumps(report,ensure_ascii=False,indent=2),flush=True)
+          assert report['all_candidates_land_safe']
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bb-v3-ct06-gfx01
+          path: evidence/
+          retention-days: 7
