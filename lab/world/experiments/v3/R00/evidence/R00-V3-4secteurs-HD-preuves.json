@@ -1,0 +1,55 @@
+{
+  "source_master": "/mnt/data/R00-V3-R2-recale.png",
+  "official_mask": "/mnt/data/R00-V3-masque-officiel.png",
+  "output_hd": "/mnt/data/R00-V3-4secteurs-HD-assemble.png",
+  "output_resolution": [
+    2616,
+    1962
+  ],
+  "sector_resolution": [
+    1448,
+    1086
+  ],
+  "overlaps_px": {
+    "x": 280,
+    "y": 210
+  },
+  "raw_sector_overlap_mean_abs_diff": {
+    "NW_NE_mean_abs_diff": 37.7636833190918,
+    "SW_SE_mean_abs_diff": 32.9690055847168,
+    "NW_SW_mean_abs_diff": 47.34799575805664,
+    "NE_SE_mean_abs_diff": 39.454647064208984
+  },
+  "transferred_detail_pixels": 4124676,
+  "transfer_coverage_ratio": 0.8036243675710051,
+  "coast_protection_pixels": 826854,
+  "coast_pixels_modified_after_lock": 0,
+  "official_mask_difference_px": 0,
+  "per_sector_stats": {
+    "NW": {
+      "alpha_nonzero_px": 1104383,
+      "alpha_mean": 0.43201634521427507,
+      "compat_mean": 0.5543927550315857,
+      "low_diff_mean": 21.88778305053711
+    },
+    "NE": {
+      "alpha_nonzero_px": 1157539,
+      "alpha_mean": 0.47728861483089435,
+      "compat_mean": 0.6285357475280762,
+      "low_diff_mean": 17.321962356567383
+    },
+    "SW": {
+      "alpha_nonzero_px": 1198385,
+      "alpha_mean": 0.5301356834650993,
+      "compat_mean": 0.6715310215950012,
+      "low_diff_mean": 16.750213623046875
+    },
+    "SE": {
+      "alpha_nonzero_px": 1338171,
+      "alpha_mean": 0.652147618905346,
+      "compat_mean": 0.825314462184906,
+      "low_diff_mean": 9.577627182006836
+    }
+  },
+  "method": "Detail transfer only from 4 HD sectors onto the validated master map. No new geometry. Shoreline band locked to preserve the exact official silhouette."
+}

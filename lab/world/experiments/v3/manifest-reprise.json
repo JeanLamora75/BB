@@ -1,0 +1,28 @@
+{
+  "branch": "spike/world-map-ux-v3",
+  "production": false,
+  "layout_note": "Exact workflow path for pilot ZIP; R00/master and R00/evidence proposed experimental subdirectories, not confirmed as Winston-specific standard.",
+  "files": {
+    "lab/world/experiments/v3/BB-V3-tile-pair-input.zip": {
+      "sha256": "5d210975d0fda43246ddc59eb02997e75fe2b0483762c3e9c9428cba75743eff",
+      "bytes": 264228
+    },
+    "lab/world/experiments/v3/R00/master/R00-V3-4secteurs-HD-assemble.png": {
+      "sha256": "84c01f7bc3d3e8388988ea7dc2f83f94230bc12ace494e4c043cc5bc4c80a59c",
+      "bytes": 9975535
+    },
+    "lab/world/experiments/v3/R00/master/R00-V3-masque-officiel.png": {
+      "sha256": "6c6449963579c023983d2abf34197f89160390acbbc70342ee97fecd735dd5e1",
+      "bytes": 41935
+    },
+    "lab/world/experiments/v3/R00/master/R00-V3-R2-recale.png": {
+      "sha256": "9341816d752830109193248a438fa0c77342b875a36208053644a1cc1cbd140d",
+      "bytes": 4008829
+    },
+    "lab/world/experiments/v3/R00/evidence/R00-V3-4secteurs-HD-preuves.json": {
+      "sha256": "ee4253a4a9de497a1683229123dec658fdb08934121b88ff7ff4787dc3842c6e",
+      "bytes": 1655
+    }
+  },
+  "verification": "Pilot source and mask pixels equal crops of master and nearest-neighbor resized official mask; original inner ZIP hash matches existing workflow."
+}
