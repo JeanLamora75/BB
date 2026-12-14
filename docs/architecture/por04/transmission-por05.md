@@ -1,0 +1,3 @@
+# Préparation de transmission POR05 — non autorisée
+POR04 ouvert. Ne pas engager POR05 avant clôture explicite. Le code de cache Python, les primitives Node/Python et la CI ciblée constituent des acquis techniques, pas une API qualifiée. Source testée c15ac1fbfdb37ee97b67699a593e4570835eb949. CI 49364990486 verte sur Windows/Linux. Voir qualification.md.
+À lever avant transmission : retrouver le référentiel John, relier chaque décision et critère à une preuve, traiter les réserves GAP18/21/22/23/24/27. Préserver les 44 champs players, ne jamais persister de chemin cache dans portrait_path, conserver les portraits personnalisés séparés. POR05 concerne GAP25/26, non engagé ici.
