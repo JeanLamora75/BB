@@ -1,7 +1,26 @@
 """Validate frozen catalogue references and resource integrity without network access."""
 from .bundle import canonical, digest, local_bytes
 
+class PreparedGraphics:
+    """Private snapshot for repeated checks; never trusts caller-supplied digests."""
+    def __init__(self, catalogue, manifest, root):
+        from copy import deepcopy
+        self._catalogue = deepcopy(catalogue)
+        self._manifest = deepcopy(manifest)
+        self._root = root
+        self._digests = (digest(canonical(self._catalogue)), digest(canonical(self._manifest)))
+
+    def validate(self, config, *, production=True, verify_resources=True):
+        return _validate_graphics(config, self._catalogue, self._manifest, self._root,
+                                  production=production, verify_resources=verify_resources,
+                                  digests=self._digests)
+
 def validate_graphics(config, catalogue, manifest, root, *, production=True, verify_resources=True):
+    return _validate_graphics(config, catalogue, manifest, root, production=production,
+                              verify_resources=verify_resources,
+                              digests=(digest(canonical(catalogue)), digest(canonical(manifest))))
+
+def _validate_graphics(config, catalogue, manifest, root, *, production, verify_resources, digests):
     from .validation import validate_structure
     errors = validate_structure(config)
     if errors:
@@ -12,13 +31,13 @@ def validate_graphics(config, catalogue, manifest, root, *, production=True, ver
     for field, expected in {
         "catalogueId": catalogue["catalogueId"],
         "catalogueVersion": catalogue["catalogueVersion"],
-        "catalogueSha256": digest(canonical(catalogue)),
-        "resourceManifestSha256": digest(canonical(manifest)),
+        "catalogueSha256": digests[0],
+        "resourceManifestSha256": digests[1],
         "assetCommit": manifest["assetCommit"],
     }.items():
         if p[field] != expected:
             error("HISTORICAL_REFERENCE_UNAVAILABLE", field=field)
-    if catalogue["resourceManifestSha256"] != digest(canonical(manifest)) or catalogue["assetCommit"] != manifest["assetCommit"]:
+    if catalogue["resourceManifestSha256"] != digests[1] or catalogue["assetCommit"] != manifest["assetCommit"]:
         error("MANIFEST_MISMATCH")
     i = config["identity"]
     rows = [r for r in catalogue["species"] if (r["speciesId"], r["gender"]) == (i["speciesId"], i["gender"])]
