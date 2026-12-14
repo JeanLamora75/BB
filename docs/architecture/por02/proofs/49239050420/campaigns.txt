@@ -1,0 +1,63 @@
+{
+  "Q1": {
+    "human": {
+      "valid": 1000,
+      "incompatible": 0
+    },
+    "orc": {
+      "valid": 1000,
+      "incompatible": 0
+    },
+    "elf": {
+      "valid": 1000,
+      "incompatible": 0
+    },
+    "dwarf": {
+      "valid": 1000,
+      "incompatible": 0
+    }
+  },
+  "Q2": {
+    "human": true,
+    "orc": true,
+    "elf": true,
+    "dwarf": true
+  },
+  "Q3": {
+    "teams": 1000,
+    "players": 12000,
+    "duplicatesBefore": 24,
+    "duplicatesAfter": 0,
+    "retries": 24,
+    "bySpecies": {
+      "human": {
+        "teams": 250,
+        "players": 3000,
+        "duplicatesBefore": 0,
+        "duplicatesAfter": 0,
+        "retries": 0
+      },
+      "orc": {
+        "teams": 250,
+        "players": 3000,
+        "duplicatesBefore": 24,
+        "duplicatesAfter": 0,
+        "retries": 24
+      },
+      "elf": {
+        "teams": 250,
+        "players": 3000,
+        "duplicatesBefore": 0,
+        "duplicatesAfter": 0,
+        "retries": 0
+      },
+      "dwarf": {
+        "teams": 250,
+        "players": 3000,
+        "duplicatesBefore": 0,
+        "duplicatesAfter": 0,
+        "retries": 0
+      }
+    }
+  }
+}

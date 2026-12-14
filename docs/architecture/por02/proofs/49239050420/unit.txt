@@ -1,0 +1,11 @@
+test_batch (scripts.portraits.v2.por02.test_generator.GeneratorTests.test_batch) ... ok
+test_bounds (scripts.portraits.v2.por02.test_generator.GeneratorTests.test_bounds) ... ok
+test_catalogues (scripts.portraits.v2.por02.test_generator.GeneratorTests.test_catalogues) ... ok
+test_invalid_policy (scripts.portraits.v2.por02.test_generator.GeneratorTests.test_invalid_policy) ... ok
+test_palette_sync (scripts.portraits.v2.por02.test_generator.GeneratorTests.test_palette_sync) ... ok
+test_reproducibility (scripts.portraits.v2.por02.test_generator.GeneratorTests.test_reproducibility) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.747s
+
+OK
