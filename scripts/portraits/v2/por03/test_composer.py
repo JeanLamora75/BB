@@ -1,0 +1,51 @@
+import base64
+import io
+import unittest
+from copy import deepcopy
+from pathlib import Path
+from PIL import Image
+from .composer import Composer, Rejected
+from .resource_cache import ResourceCache
+from ..por02.generator import Generator
+
+ROOT=Path(__file__).resolve().parents[4]
+
+class CompositionTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.generator=Generator(ROOT)
+        cls.composer=Composer(ROOT)
+
+    def request(self,species):
+        result=self.generator.generate(species,"male",mode="qualification",seed="por03-test")
+        self.assertTrue(result["ok"],result)
+        return {"config":result["config"],"mode":"qualification"}
+
+    def test_native_four(self):
+        for species in ("human","orc","elf","dwarf"):
+            with self.subTest(species=species):
+                request=self.request(species)
+                before=deepcopy(request)
+                a=self.composer.compose(request)
+                b=self.composer.compose(dict(request,id="different"))
+                self.assertEqual(request,before)
+                self.assertEqual(a["png"],b["png"])
+                with Image.open(io.BytesIO(base64.b64decode(a["png"]))) as image:
+                    self.assertEqual((image.format,image.mode,image.size),("PNG","RGBA",(512,512)))
+                    image.load()
+                self.assertLessEqual(b["metrics"]["cacheBytes"],128*1024*1024)
+
+    def test_rejections(self):
+        request=self.request("orc")
+        for bad in (dict(request,mode="production"),dict(request,portrait_path="custom.png"),dict(request,config={})):
+            with self.assertRaises(Rejected):
+                self.composer.compose(bad)
+
+    def test_cache(self):
+        cache=ResourceCache(ROOT,budget=4096)
+        for i in range(100):
+            cache.get("bytes",i,lambda:bytes(1000),512)
+        self.assertLessEqual(cache.bytes,4096)
+        self.assertGreater(cache.misses,0)
+        cache.clear()
+        self.assertEqual(cache.bytes,0)
