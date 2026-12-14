@@ -43,6 +43,9 @@ jobs:
       - name: R01 native profiling
         if: always()
         run: python -m scripts.portraits.v2.por03.profile_native
+      - name: R04 measured acceptance gates
+        if: always()
+        run: node tests/portraits/por03-verdict.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
