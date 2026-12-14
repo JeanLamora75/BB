@@ -1,0 +1,12 @@
+{
+  "sourceCommit": "76902ab77b6e6e4c6213e57c930a096ca0384930",
+  "runId": "49230696870",
+  "bundle": {
+    "catalogue-2880c4bd8b7d5d1b4037b839682f882cd72cad9ada6a84f66e3059d6f8b524f2.json": "2880c4bd8b7d5d1b4037b839682f882cd72cad9ada6a84f66e3059d6f8b524f2",
+    "manifest-cffc28bb3bb9be95c3dff031210329fcc71057e170c2c6087f9d82e4d047b8f6.json": "cffc28bb3bb9be95c3dff031210329fcc71057e170c2c6087f9d82e4d047b8f6"
+  },
+  "pythonTests": "passed",
+  "nodeTests": "passed",
+  "postgresRollbackRehearsal": "passed",
+  "realDatabaseAudit": "not executed"
+}
