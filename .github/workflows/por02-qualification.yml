@@ -3,6 +3,9 @@ on:
   push:
     branches: [spike/por02-portrait-generator]
   workflow_dispatch:
+concurrency:
+  group: por02-qualification-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -25,11 +28,11 @@ jobs:
         shell: bash
         run: |
           mkdir -p por02-results
-          python -m unittest scripts.portraits.v2.por02.test_generator -v 2>&1 | tee por02-results/unit.txt
+          python -m unittest scripts.portraits.v2.por01.test_contract scripts.portraits.v2.por02.test_generator -v 2>&1 | tee por02-results/unit.txt
       - name: Run Q1 Q2 Q3
         id: campaigns
         shell: bash
-        run: python -m scripts.portraits.v2.por02.campaigns por02-results/campaigns.json 2>&1 | tee por02-results/campaigns.txt
+        run: python -u -m scripts.portraits.v2.por02.campaigns por02-results/campaigns.json 2>&1 | tee por02-results/campaigns.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
