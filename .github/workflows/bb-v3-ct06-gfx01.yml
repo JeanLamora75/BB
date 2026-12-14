@@ -21,19 +21,33 @@ jobs:
           run-id: 49351198140
           github-token: ${{ github.token }}
           path: prior
+      - uses: actions/download-artifact@v4
+        with:
+          name: bb-v3-ct06-gfx01
+          run-id: 49358062250
+          github-token: ${{ github.token }}
+          path: r2
+      - uses: actions/download-artifact@v4
+        with:
+          name: bb-v3-ct06-gfx01
+          run-id: 49359304124
+          github-token: ${{ github.token }}
+          path: r3
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install pillow==11.3.0 numpy==2.2.6 scipy==1.15.3
+      - run: pip install pillow==11.3.0 numpy==2.2.6 scipy==1.15.3 shapely==2.1.1
       - name: Terrain provenance and organic corridor comparisons
         run: |
-          mkdir -p evidence/details evidence/regions
+          mkdir -p evidence/details evidence/regions evidence/costs
           python -u - <<'PY'
           import json,math,hashlib,heapq,collections,subprocess,re
           from pathlib import Path
           import numpy as np
           from scipy.ndimage import gaussian_filter,gaussian_filter1d,distance_transform_edt
           from PIL import Image,ImageDraw
+          from shapely.geometry import LineString
+          from scipy.ndimage import map_coordinates
           root=Path('lab/world');saved=root/'experiments/v3/R3';out=Path('evidence');prior=Path('prior')
           def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
           def load(p):
@@ -43,6 +57,12 @@ jobs:
               raise ValueError(f'Unsupported input format: {p}')
           def save(n,v):(out/n).write_text(json.dumps(v,ensure_ascii=False,indent=2,allow_nan=False))
           prev=load(prior/'report.json')
+          histories={}
+          for tag in ('r2','r3'):
+              base=Path(tag);report=load(base/'report.json')
+              for n,h in report['output_sha256'].items():assert sha(base/n)==h,(tag,n)
+              histories[tag]=load(base/'corridors.json')
+          assert [(r['region'],r['native_id']) for r in histories['r2']]==[(r['region'],r['native_id']) for r in histories['r3']]
           for n,h in prev['output_sha256'].items():assert sha(prior/n)==h,n
           gp=root/'assets/geometry/pilot.mjs';assert sha(gp)=='0561d03b71b1e15e033c6681d7b81a734366f739023a37286a6ed3bd2d0698cf'
           geo=load(gp);dest={d['id']:d for d in geo['destinations']};assert len(dest)==340
@@ -108,11 +128,23 @@ jobs:
                   selection_log.append({'region':rid,'category':cat,'eligible':len(candidates)})
                   if candidates:selected.append((rid,max(candidates,key=lambda s:(s['lengthBB'],s['id']))))
               assert any(r==rid for r,s in selected),rid
+          assert [(rid,s['id']) for rid,s in selected]==[(r['region'],r['native_id']) for r in histories['r3']]
           save('selection.json',selection_log)
+          variants={'B4':{'name':'Contour paysager multiscale','texture':4.0,'coast':1.2,'corridor':.12,'max_ratio':1.55}}
+          def resample(p,spacing):
+              pts=np.asarray(p,dtype=float);pts=pts[np.r_[True,np.linalg.norm(np.diff(pts,axis=0),axis=1)>1e-8]]
+              arc=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(pts,axis=0),axis=1))]
+              t=np.linspace(0,arc[-1],max(3,math.ceil(arc[-1]/spacing)+1))
+              return np.column_stack([np.interp(t,arc,pts[:,i]) for i in range(2)])
+          def normalized(p):
+              q=resample(p,12);v=np.diff(q,axis=0);head=np.unwrap(np.arctan2(v[:,1],v[:,0]));turn=np.abs(np.diff(head))*180/math.pi
+              return {'turn_max_12px_deg':float(max(turn,default=0)),'turn_total_12px_deg':float(sum(turn)),'reverse_gt_90':int(sum(turn>90)),'self_intersection':not LineString(p).is_simple}
+          def historical(row,tag):
+              return [(x*scale,y*H/1086) for x,y in row['variants']['B']['points_native_BB']]
           rows=[];region_images=collections.defaultdict(list)
           colors={'RP':(188,151,104,255),'RS':(175,147,109,255),'CH':(169,146,109,255)}
           for index,(rid,s) in enumerate(selected):
-              a,b=pos(nodes[s['from']]),pos(nodes[s['to']]);direct=math.dist(a,b);margin=max(72,min(320,round(direct*.32)))
+              a,b=pos(nodes[s['from']]),pos(nodes[s['to']]);direct=math.dist(a,b);margin=max(120,min(640,round(direct*.65)))
               box=(max(0,math.floor(min(a[0],b[0])-margin)),max(0,math.floor(min(a[1],b[1])-margin)),min(W,math.ceil(max(a[0],b[0])+margin)),min(H,math.ceil(max(a[1],b[1])+margin)))
               x0,y0,x1,y1=box;bw,bh=x1-x0,y1-y0;step=6;nx=bw//step;ny=bh//step
               assert nx>=2 and ny>=2,(rid,bw,bh)
@@ -125,6 +157,31 @@ jobs:
               texture=gaussian_filter(abs(lum-blur),3).reshape(ny,step,nx,step).mean(axis=(1,3))
               texture=texture/max(float(np.quantile(texture[land],.9)),.005) if land.any() else texture
               texture=np.clip(texture,0,3);coast=distance_transform_edt(np.pad(land,1,constant_values=False))[1:-1,1:-1]*step
+              # Visual-only proxy: broad luminance gradients, multiscale contrast and low-chroma bright rocky appearance.
+              # Not DEM, terrain classification, or slope. All normalization is local to this corridor.
+              def cell(v):return v.reshape(ny,step,nx,step).mean(axis=(1,3))
+              def norm(v):
+                  return np.clip(v/max(float(np.quantile(v[land],.90)),1e-6),0,3)
+              broad=gaussian_filter(lum,18)
+              gy,gx=np.gradient(broad)
+              ridge=norm(cell(np.hypot(gx,gy)))
+              contrast=norm(cell(abs(gaussian_filter(lum,6)-gaussian_filter(lum,36))))
+              chroma=rgb.max(axis=2)-rgb.min(axis=2)
+              rock=norm(cell(gaussian_filter(np.maximum(lum-.42,0)*np.maximum(.23-chroma,0),12)))
+              obstacle=gaussian_filter(.45*ridge+.35*contrast+.20*rock,2)
+              visual_cost=1+3.0*texture+8.0*obstacle
+              heat=np.zeros((ny,nx,3),dtype=np.uint8)
+              heat[:,:,0]=np.clip(obstacle*100,0,255).astype(np.uint8)
+              heat[:,:,1]=np.clip(180-obstacle*55,0,255).astype(np.uint8)
+              heat[:,:,2]=45;heat[~land]=(35,75,140)
+              Image.fromarray(heat).resize((nx*step,ny*step),Image.Resampling.NEAREST).save(out/'costs'/f'{rid}-{index+1:02d}-proxy.png')
+              np.savez_compressed(out/'costs'/f'{rid}-{index+1:02d}-grid.npz',cost=visual_cost.astype(np.float32),obstacle=obstacle.astype(np.float32),land=land,origin=np.array([x0,y0]),step=step)
+              def exposure(p):
+                  q=resample(p,3);v=map_coordinates(obstacle,[(q[:,1]-y0-step/2)/step,(q[:,0]-x0-step/2)/step],order=1,mode='nearest')
+                  return float(np.mean(v))
+              def weighted(p):
+                  q=resample(p,3);v=map_coordinates(visual_cost,[(q[:,1]-y0-step/2)/step,(q[:,0]-x0-step/2)/step],order=1,mode='nearest')
+                  return float(np.mean(v)*length(p))
               X,Y=np.meshgrid(xx,yy);dx=b[0]-a[0];dy=b[1]-a[1]
               corridor=abs(dx*(Y-a[1])-dy*(X-a[0]))/direct/max(18,margin*.5)
               def point(v):return (float(xx[v[1]]),float(yy[v[0]]))
@@ -135,7 +192,7 @@ jobs:
               start,end=snap(a),snap(b)
               def solve(cfg):
                   if start is None or end is None:return None
-                  cost=1+cfg['texture']*texture+cfg['coast']*np.exp(-coast/18)+cfg['corridor']*corridor
+                  cost=visual_cost+cfg['coast']*np.exp(-coast/18)+cfg['corridor']*corridor
                   d={start:0.};parent={};q=[(math.dist(point(start),point(end)),0.,start)]
                   while q:
                       _,g,u=heapq.heappop(q)
@@ -152,21 +209,27 @@ jobs:
                           ng=g+step*math.hypot(i,j)*(float(cost[u])+float(cost[v]))*.5
                           if ng<d.get(v,math.inf):d[v]=ng;parent[v]=u;heapq.heappush(q,(ng+math.dist(point(v),point(end)),ng,v))
                   return None
-              paths_by={'native':[a,b]};metrics={}
-              for k,cfg in variants.items():
-                  p=solve(cfg);status='no_valid_candidate';accepted=0;sigma=None;reason='no_grid_path'
-                  if p is not None:
-                      reason='centerline_or_length_rejected'
-                      # Prefer broad, arc-length smoothing; every accepted curve is independently checked.
-                      # No fallback to a jagged grid path as a successful candidate.
-                      raw=p
-                      for sigma in ([36,24,18,12,8] if k=='A' else [48,36,24,18,12,8]):
-                          q=smooth(raw,sigma)
-                          if valid(q) and length(q)<=s['lengthBB']*cfg['max_ratio'] and angles(q)<=45:
-                              p=q;accepted=1;status='candidate';reason=None;paths_by[k]=p;break
-                  if status!='candidate':paths_by[k]=[a,b]
-                  p=paths_by[k]
-                  metrics[k]={'status':status,'reason':reason,'lengthBB':length(p),'ratio_to_native':length(p)/s['lengthBB'],'max_lateral_deviationBB':deviation(p,a,b),'max_turn_degrees':angles(p),'smoothing_passes':accepted,'smoothing_sigma_uhd_px':sigma if accepted else None,'land_safe':valid(p),'endpoints_unchanged':p[0]==a and p[-1]==b,'points_native_BB':[[x/scale,y/(H/1086)] for x,y in p]}
+              old2=historical(histories['r2'][index],'r2');old3=historical(histories['r3'][index],'r3')
+              paths_by={'native':[a,b],'R2':old2,'R3':old3};metrics={}
+              cfg=variants['B4'];raw=solve(cfg);choices=[];reason='no_grid_path'
+              if raw is not None:
+                  reason='no_curve_meets_all_gates'
+                  raw_dev=deviation(raw,a,b)
+                  for sigma in sorted(set([8,12,18,24,36,48,max(8,min(64,round(direct*.045)))])):
+                      q=smooth(raw,sigma);nm=normalized(q)
+                      if not valid(q) or length(q)>s['lengthBB']*cfg['max_ratio'] or nm['self_intersection'] or nm['reverse_gt_90'] or nm['turn_max_12px_deg']>45:continue
+                      # Preserve significant avoidance only if it reduces the visual proxy cost.
+                      if raw_dev>2 and deviation(q,a,b)<.60*raw_dev:continue
+                      choices.append((weighted(q),sigma,q,nm))
+              if choices:
+                  _,sigma,p,nm=min(choices,key=lambda v:(v[0],v[1]));status='candidate';reason=None
+              else:
+                  p=[a,b];sigma=None;nm=normalized(p);status='no_valid_candidate'
+              paths_by['B4']=p
+              for k,q in paths_by.items():
+                  metrics[k]={'status':status if k=='B4' else 'historical','reason':reason if k=='B4' else None,'lengthBB':length(q),'ratio_to_native':length(q)/s['lengthBB'],'max_lateral_deviationBB':deviation(q,a,b),'max_turn_degrees':angles(q),'land_safe':valid(q),'endpoints_unchanged':math.dist(q[0],a)<1e-7 and math.dist(q[-1],b)<1e-7,'proxy_exposure':exposure(q),'proxy_weighted_length':weighted(q),'normalized_curvature':normalized(q),'points_native_BB':[[x/scale,y/(H/1086)] for x,y in q]}
+              metrics['B4']['smoothing_sigma_uhd_px']=sigma
+              metrics['B4']['raw_deviationBB']=deviation(raw,a,b) if raw else None
               # Draw actual background and route in four identical crops. Widths illustrative, not runtime.
               panelw=900;panelh=round(bh*panelw/bw)
               if panelh>650:panelh=650;panelw=round(bw*panelh/bh)
@@ -178,14 +241,14 @@ jobs:
                   if k=='native':dr.line(p,fill='#d8bd8c',width=width)
                   else:
                       dr.line(p,fill=(48,37,23,85),width=width+4,joint='curve')
-                      dr.line(p,fill=colors[s['category']],width=width,joint='curve')
+                      dr.line(p,fill=(178,148,106,235) if k=='B4' else colors[s['category']],width=width,joint='curve')
                       dr.line(p,fill=(215,188,144,135),width=max(1,width-3),joint='curve')
                   for x,y in [p[0],p[-1]]:dr.ellipse((x-4,y-4,x+4,y+4),fill='#f5dfad',outline='#453624')
                   return Image.alpha_composite(im,layer).convert('RGB')
               board=Image.new('RGB',(panelw*2,(panelh+38)*2),'#282820');dr=ImageDraw.Draw(board)
-              for j,k in enumerate(['native','A','B','C']):
+              for j,k in enumerate(['native','R2','R3','B4']):
                   x=(j%2)*panelw;y=(j//2)*(panelh+38)
-                  title='Natif rectiligne' if k=='native' else k+' - '+variants[k]['name']+' / '+metrics[k]['status']
+                  title={'native':'Natif rectiligne','R2':'R2 - B historique','R3':'R3 - B historique','B4':'R4 - B multiscale / '+status}[k]
                   dr.text((x+8,y+7),title,fill='#f3dfb2');board.paste(panel(k),(x,y+38))
               name=f'{rid}-{s["category"]}-{index+1:02d}.png';board.save(out/'details'/name)
               region_images[rid].append((name,board.copy()))
@@ -199,17 +262,17 @@ jobs:
               for name,im in panels:dr.text((8,y+4),name,fill='#f3dfb2');board.paste(im,((1400-im.width)//2,y+24));y+=im.height+24
               board.save(out/'regions'/f'{rid}-comparatif.png')
           save('corridors.json',rows)
-          report={'source_commit':prev['source_commit'],'prior_run':49351198140,'regions':target_regions,'native_files':len(files),'native_sha256':files,'native_segments':len(segments),'destinations':len(dest),'selected_corridors':len(rows),'variant_parameters':variants,'variant_counts':{k:dict(collections.Counter(r['variants'][k]['status'] for r in rows)) for k in variants},'all_candidates_land_safe':all(v['land_safe'] and v['endpoints_unchanged'] for r in rows for v in r['variants'].values() if v['status']=='candidate'),'review_only':True,'max_candidate_turn_degrees':45,'smoothing_method':'uniform arc length Gaussian smoothing with fixed endpoints, mask and length gates','limitations':['Isolated straight native segments selected by length and strict mask match; no network regeneration or mutualization yet.','Terrain proxy is texture, not verified altitude, vegetation or slope.','Land check covers sampled centerline only, not full road width or bridges.','Native route lengths, endpoints and files are unchanged; candidate path lengths are illustrative.','Maritime organic styles deferred; no invented sea meanders.','Failed candidate falls back explicitly to native, not counted as success.','Artistic validation requires human review.']}
+          report={'source_commit':prev['source_commit'],'prior_run':49351198140,'regions':target_regions,'native_files':len(files),'native_sha256':files,'native_segments':len(segments),'destinations':len(dest),'selected_corridors':len(rows),'variant_parameters':variants,'variant_counts':{k:dict(collections.Counter(r['variants'][k]['status'] for r in rows)) for k in variants},'historical_runs':[49358062250,49359304124],'cost_proxy':'local multiscale contrast, broad luminance gradients and bright low-chroma cues; not verified terrain','normalized_curvature_spacing_uhd_px':12,'all_candidates_land_safe':all(v['land_safe'] and v['endpoints_unchanged'] for r in rows for v in r['variants'].values() if v['status']=='candidate'),'review_only':True,'max_candidate_turn_degrees':45,'smoothing_method':'adaptive Gaussian scales ranked by weighted visual cost, fixed endpoints, mask, length, normalized turn and simplicity gates','limitations':['Isolated straight native segments selected by length and strict mask match; no network regeneration or mutualization yet.','Terrain proxy uses multiscale visual features, not verified altitude, vegetation or slope; low cost is not proof of a valley.','Land check covers sampled centerline only, not full road width or bridges.','Native route lengths, endpoints and files are unchanged; candidate path lengths are illustrative.','Maritime organic styles deferred; no invented sea meanders.','Failed candidate falls back explicitly to native, not counted as success.','Artistic validation requires human review.']}
           report['output_sha256']={str(p.relative_to(out)):sha(p) for p in out.rglob('*') if p.is_file()}
           save('report.json',report);print(json.dumps(report,ensure_ascii=False,indent=2),flush=True)
           assert report['all_candidates_land_safe']
-          assert all(v['max_turn_degrees']<=45 and v['ratio_to_native']<=variants[k]['max_ratio'] for r in rows for k,v in r['variants'].items() if v['status']=='candidate')
+          assert all(v['normalized_curvature']['turn_max_12px_deg']<=45 and not v['normalized_curvature']['self_intersection'] and v['ratio_to_native']<=variants[k]['max_ratio'] for r in rows for k,v in r['variants'].items() if v['status']=='candidate')
           assert set(region_images)==set(target_regions)
           assert all(any(r['region']==rid and any(v['status']=='candidate' for v in r['variants'].values()) for r in rows) for rid in target_regions), 'No successful candidate in at least one region'
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: bb-v3-ct06-gfx01
+          name: bb-v3-ct06-gfx01-r4
           path: evidence/
           retention-days: 7
