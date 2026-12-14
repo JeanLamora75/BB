@@ -1,0 +1,198 @@
+name: BB V3 CT04 R2 adaptive
+on:
+  push:
+    branches: [spike/world-map-ux-v3]
+    paths: [.github/workflows/bb-v3-ct04-r2.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 615a448c9124fc3d53b6de6a7366eb33452b1501
+          path: saved
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: bb-v3-ct04-webp
+          run-id: 49286126210
+          github-token: ${{ github.token }}
+          path: prior
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pillow==11.3.0 numpy==2.2.6 scikit-image==0.25.2
+      - name: Adaptive WebP and full qualification
+        run: |
+          mkdir -p evidence/tiles
+          python -u - <<'PY'
+          import hashlib,json,math,time,resource,traceback,io,collections
+          from pathlib import Path
+          import numpy as np
+          from PIL import Image,ImageDraw
+          from skimage.metrics import structural_similarity
+          root=Path('saved/lab/world/experiments/v3/R3'); out=Path('evidence')
+          def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+          def metrics(a,b):
+              if np.array_equal(a,b): return 1.,120.
+              d=a.astype(np.float32)-b.astype(np.float32)
+              return float(structural_similarity(a,b,channel_axis=2,data_range=255)),float(10*math.log10(65025/max(float(np.mean(d*d)),1e-12)))
+          def passed(s,p): return s>=.97 and p>=35
+          def encode(im,mode):
+              f=io.BytesIO()
+              im.save(f,'WEBP',lossless=mode=='lossless',quality=100 if mode=='lossless' else int(mode),method=6 if mode=='lossless' else 4)
+              return f.getvalue()
+          def decode(data): return Image.open(io.BytesIO(data)).convert('RGB')
+          report={'status':'started','production':False,'prior_run':49286126210,'source_commit':'615a448c9124fc3d53b6de6a7366eb33452b1501','thresholds':{'ssim':.97,'psnr':35,'seam_mean':3,'total_bytes_max':35000000,'initial_bytes_max':2000000},'browser_performance':'pending actual browser test','exact_psnr_representation_db':120}
+          try:
+              start=time.monotonic()
+              mf=json.loads((root/'manifest.json').read_text())
+              sums={line.split(None,1)[1].strip():line.split()[0] for line in (root/'SHA256SUMS.txt').read_text().splitlines()}
+              assert len(sums)==31 and len(mf['files'])==30
+              for n,d in sums.items(): assert sha(root/n)==d,n
+              for n,v in mf['files'].items(): assert sums[n]==v['sha256'] and (root/n).stat().st_size==v['bytes']
+              assert sums['master/r3-global.png']=='a2824c882c58d065cf7ac20895c448cb5eeb53eed74451da9589638ce26f6311'
+              assert sums['master/mask-uhd.png']=='e70d70eef1a15f4d358a10e85628efba5df44135808ccdd7e7dd8eca2f9b189b'
+              report['backup_verified_files']=31
+              pm=json.loads(Path('prior/manifest.json').read_text()); pr=json.loads(Path('prior/report.json').read_text())
+              old={(t['z'],t['x'],t['y']):t for t in pm['tiles']}
+              assert len(old)==448 and pm['source_sha256']==sums['master/r3-global.png']
+              for t in old.values(): assert sha(Path('prior')/t['path'])==t['sha256']
+              old_bad={k for k,t in old.items() if not passed(t['ssim'],t['psnr'])}
+              old_seams=[s for s in pr['seams'] if s['mean']>3]
+              report.update(prior_failed_tiles=len(old_bad),prior_failed_seams=len(old_seams))
+              im=Image.open(root/'master/r3-global.png').convert('RGB'); assert im.size==(10464,7848)
+              tiles=[]; seams=[]; levels=[]; repaired=[]; sample_results=[]
+              modes=['75','80','85','90','95','100','lossless']
+              for z in [-1,0,1,2]:
+                  factor=2**(z-2); img=im if z==2 else im.resize((round(im.width*factor),round(im.height*factor)),Image.Resampling.LANCZOS)
+                  cols=math.ceil(img.width/512); rows=math.ceil(img.height/512)
+                  folder=out/'tiles'/str(z); folder.mkdir()
+                  canvas=Image.new('RGB',img.size); entries={}; decode_seconds=0.
+                  def install(x,y,force=False):
+                      nonlocal_placeholder=None
+                      box=(x*512,y*512,min((x+1)*512,img.width),min((y+1)*512,img.height))
+                      ext=(max(0,box[0]-16),max(0,box[1]-16),min(img.width,box[2]+16),min(img.height,box[3]+16))
+                      local=(box[0]-ext[0],box[1]-ext[1],box[2]-ext[0],box[3]-ext[1])
+                      original=img.crop(ext); ref=np.asarray(img.crop(box)); candidates=[]
+                      for mode in (['lossless'] if force else modes):
+                          data=encode(original,mode); core=decode(data).crop(local)
+                          s,p=metrics(ref,np.asarray(core))
+                          if passed(s,p): candidates.append((len(data),mode,data,s,p))
+                      assert candidates
+                      _,mode,data,s,p=min(candidates,key=lambda v:v[0])
+                      path=folder/f'{x}-{y}.webp'; path.write_bytes(data)
+                      canvas.paste(decode(data).crop(local),box[:2])
+                      entries[x,y]={'z':z,'x':x,'y':y,'path':str(path.relative_to(out)),'box':box,'encoded_box':ext,'core_box':local,'bytes':len(data),'sha256':sha(path),'mode':mode,'ssim':s,'psnr':p}
+                  for y in range(rows):
+                      for x in range(cols): install(x,y)
+                      print('level',z,'row',y+1,'/',rows,flush=True)
+                  def scan():
+                      result=[]
+                      for y in range(rows):
+                          for x in range(cols):
+                              for axis,nx,ny in [('x',x+1,y),('y',x,y+1)]:
+                                  if nx>=cols or ny>=rows: continue
+                                  if axis=='x': b=(nx*512-1,y*512,nx*512+1,min((y+1)*512,img.height)); dim=1
+                                  else: b=(x*512,ny*512-1,min((x+1)*512,img.width),ny*512+1); dim=0
+                                  a=np.asarray(img.crop(b),dtype=np.int16); c=np.asarray(canvas.crop(b),dtype=np.int16)
+                                  e=np.abs(np.diff(c,axis=dim)-np.diff(a,axis=dim))
+                                  result.append({'z':z,'axis':axis,'x':x,'y':y,'neighbor':[nx,ny],'mean':float(e.mean()),'max':int(e.max())})
+                      return result
+                  # Recheck globally after every promotion. Finite monotonic fallback.
+                  for iteration in range(cols*rows+1):
+                      checks=scan(); bad=[s for s in checks if s['mean']>3]
+                      if not bad: break
+                      promote=set()
+                      for s in bad: promote.update([(s['x'],s['y']),tuple(s['neighbor'])])
+                      promote={k for k in promote if entries[k]['mode']!='lossless'}
+                      assert promote
+                      for x,y in sorted(promote):
+                          install(x,y,True); repaired.append([z,x,y])
+                  assert not bad
+                  # Re-evaluate the exact 108 original sampling windows on decoded mosaic.
+                  if z>=0:
+                      for trial in pr['trials'][-1]['samples']:
+                          if trial['z']!=z: continue
+                          box=tuple(trial['box']); s,p=metrics(np.asarray(img.crop(box)),np.asarray(canvas.crop(box)))
+                          sample_results.append({'z':z,'region':trial['region'],'box':box,'ssim':s,'psnr':p})
+                  # Repair any failed original sampling window, then recheck seams.
+                  failed=[s for s in sample_results if s['z']==z and not passed(s['ssim'],s['psnr'])]
+                  for s in failed:
+                      a,b,c,d=s['box']
+                      for (x,y),t in list(entries.items()):
+                          e,f,g,h=t['box']
+                          if e<c and g>a and f<d and h>b and t['mode']!='lossless':
+                              install(x,y,True); repaired.append([z,x,y])
+                  for iteration in range(cols*rows+1):
+                      checks=scan(); bad=[s for s in checks if s['mean']>3]
+                      if not bad: break
+                      promote={(s['x'],s['y']) for s in bad}|{tuple(s['neighbor']) for s in bad}
+                      promote={k for k in promote if entries[k]['mode']!='lossless'}
+                      assert promote
+                      for x,y in sorted(promote): install(x,y,True); repaired.append([z,x,y])
+                  assert not bad
+                  # Decode final stored bytes independently, check coverage and metrics again.
+                  canvas=Image.new('RGB',img.size); coverage=0
+                  for t in entries.values():
+                      p=out/t['path']; assert sha(p)==t['sha256']
+                      now=time.monotonic(); core=decode(p.read_bytes()).crop(tuple(t['core_box'])); decode_seconds+=time.monotonic()-now
+                      a,b,c,d=t['box']; assert core.size==(c-a,d-b)
+                      coverage+=(c-a)*(d-b); canvas.paste(core,(a,b))
+                      t['ssim'],t['psnr']=metrics(np.asarray(img.crop(tuple(t['box']))),np.asarray(core))
+                  assert coverage==img.width*img.height
+                  for s in sample_results:
+                      if s['z']==z:
+                          box=tuple(s['box']); s['ssim'],s['psnr']=metrics(np.asarray(img.crop(box)),np.asarray(canvas.crop(box)))
+                  checks=scan(); seams.extend(checks); ts=list(entries.values()); tiles.extend(ts)
+                  levels.append({'z':z,'size':img.size,'cols':cols,'rows':rows,'count':len(ts),'bytes':sum(t['bytes'] for t in ts),'min_ssim':min(t['ssim'] for t in ts),'min_psnr':min(t['psnr'] for t in ts),'decode_seconds':decode_seconds,'modes':dict(collections.Counter(t['mode'] for t in ts))})
+                  if z==-1: canvas.save(out/'world-initial.png')
+                  if z==0: canvas.save(out/'world-decoded.png')
+                  if z>=0:
+                      worst=max([s for s in pr['seams'] if s['z']==z],key=lambda s:s['mean'])
+                      x=(worst['x']+1)*512 if worst['axis']=='x' else worst['x']*512+256
+                      y=(worst['y']+1)*512 if worst['axis']=='y' else worst['y']*512+256
+                      x=max(256,min(img.width-256,x));y=max(256,min(img.height-256,y))
+                      box=(x-256,y-256,x+256,y+256)
+                      previous=Image.new('RGB',(512,512))
+                      for t in old.values():
+                          if t['z']!=z: continue
+                          a,b,c,d=t['box']; u,v,w,h=max(a,box[0]),max(b,box[1]),min(c,box[2]),min(d,box[3])
+                          if u>=w or v>=h: continue
+                          core=decode((Path('prior')/t['path']).read_bytes()).crop(tuple(t['core_box']))
+                          previous.paste(core.crop((u-a,v-b,w-a,h-b)),(u-box[0],v-box[1]))
+                      panel=Image.new('RGB',(1536,542),'white'); draw=ImageDraw.Draw(panel)
+                      for i,(label,pic) in enumerate([('Source',img.crop(box)),('CT04 R1',previous),('CT04 R2',canvas.crop(box))]):
+                          draw.text((i*512+8,8),label,fill='black');panel.paste(pic,(i*512,30))
+                      panel.save(out/f'seam-comparison-z{z}.png')
+              assert len(tiles)==454 and len(sample_results)==108
+              index={(t['z'],t['x'],t['y']):t for t in tiles}
+              regional=[]
+              for r in mf['regions']:
+                  a,b,c,d=r['crop_box'];x=(a+c)//2;y=(b+d)//2
+                  box=(max(0,x-640),max(0,y-360),min(10464,x+640),min(7848,y+360))
+                  chosen=[t for t in tiles if t['z']==2 and t['box'][0]<box[2] and t['box'][2]>box[0] and t['box'][1]<box[3] and t['box'][3]>box[1]]
+                  regional.append({'region':r['id'],'bytes':sum(t['bytes'] for t in chosen),'count':len(chosen)})
+              total=sum(t['bytes'] for t in tiles)
+              gates={'tile_quality':all(passed(t['ssim'],t['psnr']) for t in tiles),'original_sample_quality':all(passed(s['ssim'],s['psnr']) for s in sample_results),'seams':all(s['mean']<=3 for s in seams),'total_weight':total<=35000000,'initial_world':levels[0]['bytes']<=2000000,'regional_payload':all(r['bytes']<=2000000 for r in regional)}
+              manifest={'version':'CT04-R2','source_sha256':sums['master/r3-global.png'],'world_dimensions':im.size,'world_transform':mf['world_transform'],'geometry_sha256':mf['geometry_sha256'],'logical_tile_size':512,'gutter':16,'initial_level':-1,'levels':levels,'regions':mf['regions'],'tiles':tiles,'renderer_contract':'draw only core_box at box in common world coordinates'}
+              (out/'manifest.json').write_text(json.dumps(manifest,indent=2,ensure_ascii=False))
+              report.update(status='success',qualified=all(gates.values()),gates=gates,levels=levels,total_bytes=total,tile_count=len(tiles),seams=seams,sample_results=sample_results,repaired_tiles=repaired,old_failed_tiles_corrected=sum(passed(index[k]['ssim'],index[k]['psnr']) for k in old_bad),old_failed_seams_corrected=sum(any(t['z']==s['z'] and t['axis']==s['axis'] and t['x']==s['x'] and t['y']==s['y'] and t['mean']<=3 for t in seams) for s in old_seams),regional_payload=regional,seconds=time.monotonic()-start)
+          except Exception:
+              report['status']='failed';report['error']=traceback.format_exc();raise
+          finally:
+              report['peak_rss_kib']=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+              report['proof_sha256']={p.name:sha(p) for p in out.glob('*.png')}
+              (out/'report.json').write_text(json.dumps(report,indent=2))
+              print(json.dumps({k:v for k,v in report.items() if k not in ('seams','sample_results','repaired_tiles')},indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bb-v3-ct04-r2-adaptive
+          path: evidence/
+          retention-days: 7
