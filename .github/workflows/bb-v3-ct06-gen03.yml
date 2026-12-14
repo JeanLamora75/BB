@@ -1,4 +1,4 @@
-name: BB V3 CT06-GEN03 shared secondary branches
+name: BB V3 CT06-GEN03-R2 targeted unresolved attachments
 on:
   push:
     branches: [spike/world-map-ux-v3]
@@ -39,6 +39,12 @@ jobs:
           run-id: 49386756023
           github-token: ${{ github.token }}
           path: gen02
+      - uses: actions/download-artifact@v4
+        with:
+          name: bb-v3-ct06-gen03
+          run-id: 49388249664
+          github-token: ${{ github.token }}
+          path: r1
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -60,7 +66,7 @@ jobs:
           def load(p):
               s=p.read_text();return json.loads(s if p.suffix=='.json' else s[s.index('{'):s.rindex('}')+1])
           def save(n,v):(out/n).write_text(json.dumps(v,ensure_ascii=False,indent=2,allow_nan=False))
-          for folder in ['topology','gen01','gfx','gen02']:
+          for folder in ['topology','gen01','gfx','gen02','r1']:
               p=Path(folder);r=load(p/'report.json')
               for n,h in r['output_sha256'].items():assert sha(p/n)==h,(folder,n)
           tr=load(Path('topology/report.json'));gr=load(Path('gfx/report.json'))
@@ -107,7 +113,16 @@ jobs:
           assert collections.Counter(dest[i]['category'] for i in secondary)=={'V':214,'P':76}
           # Use exact existing polylines. Index regularly sampled points, project onto true geometry.
           active={e['id']:dict(e) for e in oldedges};parent_of={e['id']:e['id'] for e in oldedges}
-          counter=0;records=[];unresolved=[];provisional=[];splitlog=[]
+          previous=load(Path('r1/candidate-graph.json'));prior_report=load(Path('r1/report.json'))
+          active={e['id']:dict(e) for e in previous['edges']};parent_of=previous['parent_of'].copy();cnodes=previous['nodes'].copy()
+          records=load(Path('r1/attachments.json'));splitlog=load(Path('r1/junction-splits.json'));pending=load(Path('r1/unresolved.json'))
+          assert len(records)==263 and len(pending)==27
+          counter=max(int(eid.split('E')[-1]) for eid in active if eid.startswith('GEN03-E'));unresolved=[];provisional=[]
+          full_labels,_=label(mask)
+          def component(p):
+              x,y=np.rint(np.asarray(p)*scale).astype(int);return int(full_labels[y,x])
+          backbone_components={component(p) for p in cnodes.values()}-{0}
+          diagnostics=[]
           def new_id():
               global counter
               counter+=1;return f'GEN03-E{counter:06d}'
@@ -156,11 +171,12 @@ jobs:
                   v=gaussian_filter1d(q,sigma/.45,axis=0,mode='nearest');u=np.linspace(0,1,len(q))[:,None];v+=(1-u)*(q[0]-v[0])+u*(q[-1]-v[-1]);v[0]=p[0];v[-1]=p[-1]
                   if safe(v*scale) and LineString(v).is_simple and weight(v)<=weight(raw)*1.005:return v
               return raw
-          def project_options(i,edges,index,limit=20):
+          def project_options(i,edges,index,limit=80):
               from shapely.geometry import Point
               p=np.array([dest[i]['x'],dest[i]['y']]);tree,refs=index
               if tree is None:return []
-              _,idx=tree.query(p,k=min(150,len(refs)));eids=list(dict.fromkeys(refs[int(j)] for j in np.atleast_1d(idx)))
+              comp=component(p)
+              eids=[eid for eid,e in edges.items() if component(e['points_BB'][0])==comp]
               opts=[]
               for eid in eids:
                   e=edges[eid];line=LineString(e['points_BB']);t=line.project(Point(p));q=np.array(line.interpolate(t).coords[0]);l=float(np.linalg.norm(p-q))
@@ -191,13 +207,18 @@ jobs:
           # Independent GEN02-only connections serve as a like-for-like baseline.
           fixed={e['id']:e for e in oldedges};fixedidx=sample_index(fixed)
           independent={}
-          for i in secondary:
+          for i in [x['id'] for x in pending]:
               opts=proposals(i,fixed,fixedidx)
               if opts:independent[i]=opts[0]
           # Attach nearest feasible destinations first; allow later branches to use earlier RS.
-          order=sorted(secondary,key=lambda i:(independent[i][1] if i in independent else math.inf,i))
+          order=sorted([x['id'] for x in pending],key=lambda i:(independent[i][1] if i in independent else math.inf,i))
           for i in order:
-              p=np.array([dest[i]['x'],dest[i]['y']]);idx=sample_index(active);opts=proposals(i,active,idx)
+              p=np.array([dest[i]['x'],dest[i]['y']]);comp=component(p)
+              if comp==0 or comp not in backbone_components:
+                  reason='anchor_not_on_land_mask' if comp==0 else 'land_component_without_candidate_backbone'
+                  unresolved.append({'id':i,'category':dest[i]['category'],'region':owners[dest[i]['territoryId']],'reason':reason,'mask_component':comp})
+                  continue
+              idx=sample_index(active);opts=proposals(i,active,idx)
               # For each candidate, disallow incidental crossings (except exact chosen endpoint).
               lines=[LineString(e['points_BB']) for e in active.values()];keys=list(active);tree=STRtree(lines)
               chosen=None
@@ -210,7 +231,7 @@ jobs:
                       bad=True;break
                   if not bad:chosen=(w,l,eid,t,q,path);break
               if chosen is None:
-                  unresolved.append({'id':i,'category':dest[i]['category'],'reason':'no qualified attachment among searched candidates; retain native access'})
+                  unresolved.append({'id':i,'category':dest[i]['category'],'region':owners[dest[i]['territoryId']],'reason':'same_component_no_safe_noncrossing_attachment','mask_component':comp,'options':len(opts)})
                   continue
               w,l,eid,t,q,path=chosen;e=active[eid];line=LineString(e['points_BB']);parent=parent_of[eid]
               if t<1e-7:j=e['from'];q=np.array(cnodes[j])
@@ -307,12 +328,18 @@ jobs:
               board(tuple(map(int,[*lo,*hi])),(max(1,round(bw*f)),max(1,round(bh*f))),f"regions/{r['regionId']}-comparison.png")
           checks={'all_290_accounted_for':len(records)+len(unresolved)==290,'no_unresolved':not unresolved,'all_axes_land_safe':all(safe(np.asarray(e['points_BB'])*scale) for e in edges),'all_simple':all(l.is_simple for l in lines),'no_internal_crossings':not cross,'all_attached_anchors_exact':all(np.allclose(cnodes[i],[dest[i]['x'],dest[i]['y']],rtol=0,atol=1e-9) for i in attached),'all_pairs_preserved':counts['tested']==115260 and not counts['unreachable'] and not counts['regressed_vs_gen02']}
           report={'source_runs':[49350149180,49380964631,49386756023,49377849130],'geometry_sha256':sha(gp),'attached':len(records),'attached_by_category':dict(collections.Counter(r['category'] for r in records)),'unresolved':len(unresolved),'unresolved_by_category':dict(collections.Counter(r['category'] for r in unresolved)),'shared_secondary_attachments':sum(r['attached_category']=='RS' for r in records),'junctions_created':len(splitlog),'candidate_edges':len(edges),'GEN02_lengthBB':sum(e['lengthBB'] for e in oldedges),'added_branch_lengthBB':sum(r['lengthBB'] for r in records),'comparable_destinations':len(comparable),'independent_lengthBB':base,'shared_branch_lengthBB':new,'potential_savingBB':base-new,'pair_counts':dict(counts),'sum_distancesBB':sums,'checks':checks,'qualified':all(checks.values()),'limitations':['Nearest sampled candidate shortlist, not global optimum.','No removal of native roads or maritime links.','Independent baseline uses same geographic routing and same comparable destinations; savings are not net savings versus native world.','Unresolved islands or crossings retain native access; no invented bridges.','R6-B pigment diagnostic with original B04, not final texture.','Coarse visual proxy, no certified elevation.','GEN04-06 required for replacement, local access and maritime.']}
+          report['prior_run']=49388249664
+          report['newly_attached']=len(records)-263
+          report['unresolved_reason_counts']=dict(collections.Counter(r['reason'] for r in unresolved))
+          report['source_runs'].append(49388249664)
+          # Preserve the original 263 attachments and their infrastructure comparison.
+          report['previous_attached']=263
           report['output_sha256']={str(p.relative_to(out)):sha(p) for p in out.rglob('*') if p.is_file()}
           save('report.json',report);print(json.dumps({k:v for k,v in report.items() if k!='output_sha256'},indent=2),flush=True)
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: bb-v3-ct06-gen03
+          name: bb-v3-ct06-gen03-r2
           path: evidence/
           retention-days: 7
