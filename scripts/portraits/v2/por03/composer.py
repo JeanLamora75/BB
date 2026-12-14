@@ -129,7 +129,7 @@ class Composer:
         # historical candidate output as evidence, explicitly marked nonconforming.
         alpha_status = "PASS"
         try:
-            image = apply_master_alpha(self.root, image, row["template"], self.manifest)
+            image = apply_master_alpha(self.root, image, row["template"], self.manifest, row.get("silhouette"))
         except AlphaError as exc:
             if str(exc) != "APPROVED_SILHOUETTE_REQUIRED" or mode == "production":
                 reject(str(exc))
@@ -146,6 +146,6 @@ class Composer:
             if check.format != "PNG" or check.mode != "RGBA" or check.size != (512,512) or check.tobytes() != image.tobytes():
                 reject("INVALID_MASTER")
         return {"ok":True,"png":base64.b64encode(data).decode("ascii"),
-                "metrics":{"cold":cold,"preparationMs":(prepared-started)*1000,"compositionMs":(composed-start)*1000,"encodingMs":(time.perf_counter()-composed)*1000,"pixelSha256":digest(image.tobytes()),"rssMiB":psutil.Process(os.getpid()).memory_info().rss/(1024*1024),"workerPid":os.getpid(),"alphaStatus":alpha_status,"alphaExtrema":image.getchannel("A").getextrema(),"nativeSelection":params,"cacheProfile":cache_profile,"cacheBytes":self.cache.bytes,"cacheHits":self.cache.hits,"cacheMisses":self.cache.misses},
+                "metrics":{"cold":cold,"preparationMs":(prepared-started)*1000,"compositionMs":(composed-start)*1000,"encodingMs":(time.perf_counter()-composed)*1000,"pngSha256":digest(data),"pixelSha256":digest(image.tobytes()),"rssMiB":psutil.Process(os.getpid()).memory_info().rss/(1024*1024),"workerPid":os.getpid(),"alphaStatus":alpha_status,"alphaExtrema":image.getchannel("A").getextrema(),"nativeSelection":params,"cacheProfile":cache_profile,"cacheBytes":self.cache.bytes,"cacheHits":self.cache.hits,"cacheMisses":self.cache.misses},
                 "provenance":{**config["provenance"],"python":platform.python_version(),"pillow":pillow_version,
                               "platform":platform.platform(),"pngCompression":6,"zlib":zlib.ZLIB_RUNTIME_VERSION,"context":context,"equipmentReferences":equipment_refs}}
