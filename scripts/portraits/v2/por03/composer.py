@@ -16,6 +16,7 @@ from ..por01.validation import validate_structure
 from ..por01.engine_revision import engine_identity
 from ..lab_cache import local_session
 from .resource_cache import ResourceCache
+from .chromatic_cache import chromatic_session
 from .equipment_refs import verify_equipment_refs
 from .master_alpha import apply_master_alpha, AlphaError
 from .. import portrait_lab, lab_orc, lab_elf, lab_dwarf
@@ -118,7 +119,7 @@ class Composer:
         params.update(context)
         before_profile = {k:dict(v) for k,v in self.cache.profile.items()}
         start = time.perf_counter()
-        with local_session(self.cache):
+        with local_session(self.cache), chromatic_session(self.cache):
             if species == "human":
                 if self.root != portrait_lab.ROOT:
                     reject("HUMAN_ROOT_UNSUPPORTED")
