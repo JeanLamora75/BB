@@ -138,5 +138,32 @@ class ContractTests(unittest.TestCase):
             (Path(root)/"test.bin").write_bytes(b"original")
             self.assertEqual(codes(), set())
 
+    def test_palette_defaults_and_transition(self):
+        from copy import deepcopy
+        from scripts.portraits.v2.por01.validation import synchronize_palette_defaults, validate_transition
+        rows = json.loads((PROOFS/"original/r3-corpus.json").read_text())
+        _, species, native = next(r for r in rows if r[1] == "dwarf")
+        original = self.convert(species, native)
+        config = deepcopy(original)
+        selected = config["palettes"]["hair_color"]
+        del config["palettes"]["brow_color"]
+        del config["palettes"]["beard_color"]
+        synced = synchronize_palette_defaults(config)
+        self.assertEqual(synced["palettes"]["brow_color"], selected)
+        self.assertEqual(synced["palettes"]["beard_color"], selected)
+        self.assertNotIn("brow_color", config["palettes"])
+        self.assertEqual(synchronize_palette_defaults(original), original)
+        self.assertEqual(validate_graphics(synced,self.catalogue,self.manifest,ROOT,production=False,verify_resources=False), [])
+        before = {"race_id": species, "gender": "male", "team_id": "old", "portrait_config": original}
+        after = deepcopy(before)
+        after["team_id"] = "new"
+        self.assertEqual(validate_transition(before,after,permanent_paths=set()), [])
+        after["portrait_config"]["identity"]["appearanceRevision"] += 1
+        self.assertEqual(validate_transition(before,after,permanent_paths=set())[0]["code"], "APPEARANCE_REVISION_MISMATCH")
+        after["portrait_config"]["palettes"] = {}
+        self.assertEqual(validate_transition(before,after,permanent_paths=set()), [])
+        after["portrait_config"]["identity"]["appearanceRevision"] -= 1
+        self.assertEqual(validate_transition(before,after,permanent_paths=set())[0]["code"], "APPEARANCE_REVISION_MISMATCH")
+
 if __name__ == "__main__":
     unittest.main()
