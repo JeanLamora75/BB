@@ -1,0 +1,143 @@
+name: BB V3 CT04 WebP pyramid
+on:
+  push:
+    branches: [spike/world-map-ux-v3]
+    paths: [.github/workflows/bb-v3-ct04-tiles.yml]
+permissions:
+  contents: read
+jobs:
+  tiles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 615a448c9124fc3d53b6de6a7366eb33452b1501
+          path: saved
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pillow==11.3.0 numpy==2.2.6 scikit-image==0.25.2
+      - name: Verify and qualify WebP pyramid
+        run: |
+          mkdir -p evidence/tiles
+          python -u - <<'PY'
+          import hashlib,json,math,time,resource,traceback,io
+          from pathlib import Path
+          import numpy as np
+          from PIL import Image,ImageDraw,features
+          from skimage.metrics import structural_similarity
+          root=Path('saved/lab/world/experiments/v3/R3'); out=Path('evidence')
+          def sha(p):
+              h=hashlib.sha256()
+              with open(p,'rb') as f:
+                  for b in iter(lambda:f.read(1048576),b''): h.update(b)
+              return h.hexdigest()
+          report={'status':'started','production':False,'source_commit':'615a448c9124fc3d53b6de6a7366eb33452b1501','source_run':49267897958,'atlas_run':49269801943,'thresholds':{'sample_min_ssim':.97,'sample_min_psnr':35,'tile_max_boundary_error_mean':3.0,'initial_payload_target_bytes':2000000},'browser_performance':'not tested; payload and CPU decode proxy only'}
+          try:
+              start=time.monotonic()
+              mf=json.loads((root/'manifest.json').read_text())
+              sums={}
+              for line in (root/'SHA256SUMS.txt').read_text().splitlines():
+                  digest,name=line.split(None,1); name=name.strip(); sums[name]=digest
+              assert len(mf['files'])==30 and len(sums)==31 and len(mf['regions'])==12
+              for name,digest in sums.items(): assert sha(root/name)==digest,name
+              for name,meta in mf['files'].items(): assert sums[name]==meta['sha256'] and (root/name).stat().st_size==meta['bytes'],name
+              assert sums['master/r3-global.png']=='a2824c882c58d065cf7ac20895c448cb5eeb53eed74451da9589638ce26f6311'
+              assert sums['master/mask-uhd.png']=='e70d70eef1a15f4d358a10e85628efba5df44135808ccdd7e7dd8eca2f9b189b'
+              report['backup_verified_files']=len(sums)
+              im=Image.open(root/'master/r3-global.png').convert('RGB'); assert im.size==(10464,7848)
+              assert features.check('webp')
+              levels=[im.resize((2616,1962),Image.Resampling.LANCZOS),im.resize((5232,3924),Image.Resampling.LANCZOS),im]
+              # Sample every region at each level, center and two offset positions.
+              samples=[]
+              for z,img in enumerate(levels):
+                  factor=2**(z-2)
+                  for reg in mf['regions']:
+                      x0,y0,x1,y1=reg['crop_box']
+                      for fx,fy in [(.5,.5),(.25,.25),(.75,.75)]:
+                          x=max(0,min(img.width-512,round((x0+(x1-x0)*fx)*factor)-256))
+                          y=max(0,min(img.height-512,round((y0+(y1-y0)*fy)*factor)-256))
+                          samples.append((z,reg['id'],(x,y,x+512,y+512)))
+              def encode(img,q):
+                  b=io.BytesIO(); img.save(b,'WEBP',quality=q,method=4); return b.getvalue()
+              def metrics(a,b):
+                  d=a.astype(np.float32)-b.astype(np.float32); mse=float(np.mean(d*d))
+                  return float(structural_similarity(a,b,channel_axis=2,data_range=255)),float(10*math.log10(65025/max(mse,1e-12)))
+              trials=[]
+              for q in [75,80,85,90,95]:
+                  rows=[]
+                  for z,rid,box in samples:
+                      crop=levels[z].crop(box); data=encode(crop,q); dec=np.asarray(Image.open(io.BytesIO(data)).convert('RGB'))
+                      s,p=metrics(np.asarray(crop),dec); rows.append({'z':z,'region':rid,'box':box,'bytes':len(data),'ssim':s,'psnr':p})
+                  trials.append({'quality':q,'sample_bytes':sum(r['bytes'] for r in rows),'min_ssim':min(r['ssim'] for r in rows),'mean_ssim':float(np.mean([r['ssim'] for r in rows])),'min_psnr':min(r['psnr'] for r in rows),'mean_psnr':float(np.mean([r['psnr'] for r in rows])),'samples':rows})
+                  print('quality',q,trials[-1]['min_ssim'],trials[-1]['min_psnr'],flush=True)
+              eligible=[t for t in trials if t['min_ssim']>=.97 and t['min_psnr']>=35]
+              selected=min(eligible,key=lambda t:t['sample_bytes']) if eligible else trials[-1]
+              q=selected['quality']; report.update(trials=trials,selected_quality=q,sample_gate_passed=bool(eligible))
+              # True full-resolution comparison on worst sample at chosen quality.
+              worst=min(selected['samples'],key=lambda x:x['ssim']); crop=levels[worst['z']].crop(worst['box'])
+              panel=Image.new('RGB',(1536,1084),'white'); draw=ImageDraw.Draw(panel)
+              for i,v in enumerate([None,75,80,85,90,95]):
+                  x=i%3*512;y=i//3*542
+                  draw.text((x+8,y+8),'PNG source' if v is None else 'WebP Q'+str(v),fill='black')
+                  panel.paste(crop if v is None else Image.open(io.BytesIO(encode(crop,v))).convert('RGB'),(x,y+30))
+              panel.save(out/'quality-comparison.png')
+              tiles=[]; seams=[]; level_reports=[]
+              for z,img in enumerate(levels):
+                  cols=math.ceil(img.width/512); rows=math.ceil(img.height/512); folder=out/'tiles'/str(z); folder.mkdir()
+                  canvas=Image.new('RGB',img.size); level_tiles=[]; decode_seconds=0
+                  # 16-pixel context gutter encoded around each tile; renderer crops logical rectangle.
+                  for y in range(rows):
+                      for x in range(cols):
+                          box=(x*512,y*512,min((x+1)*512,img.width),min((y+1)*512,img.height))
+                          ext=(max(0,box[0]-16),max(0,box[1]-16),min(img.width,box[2]+16),min(img.height,box[3]+16))
+                          local=(box[0]-ext[0],box[1]-ext[1],box[2]-ext[0],box[3]-ext[1])
+                          p=folder/f'{x}-{y}.webp'; p.write_bytes(encode(img.crop(ext),q))
+                          t=time.monotonic()
+                          with Image.open(p) as dec: dec=dec.convert('RGB'); core=dec.crop(local)
+                          decode_seconds+=time.monotonic()-t
+                          assert core.size==(box[2]-box[0],box[3]-box[1])
+                          canvas.paste(core,box[:2])
+                          s,ps=metrics(np.asarray(img.crop(box)),np.asarray(core))
+                          entry={'z':z,'x':x,'y':y,'path':str(p.relative_to(out)),'box':box,'encoded_box':ext,'core_box':local,'bytes':p.stat().st_size,'sha256':sha(p),'ssim':s,'psnr':ps}
+                          tiles.append(entry);level_tiles.append(entry)
+                  for y in range(rows):
+                      for x in range(cols):
+                          for axis,nx,ny in [('x',x+1,y),('y',x,y+1)]:
+                              if nx>=cols or ny>=rows: continue
+                              if axis=='x':
+                                  b=(nx*512-1,y*512,nx*512+1,min((y+1)*512,img.height)); dim=1
+                              else:
+                                  b=(x*512,ny*512-1,min((x+1)*512,img.width),ny*512+1);dim=0
+                              a=np.asarray(img.crop(b),dtype=np.int16); c=np.asarray(canvas.crop(b),dtype=np.int16)
+                              err=np.abs(np.diff(c,axis=dim)-np.diff(a,axis=dim))
+                              seams.append({'z':z,'axis':axis,'x':x,'y':y,'mean':float(err.mean()),'max':int(err.max())})
+                  if z==0: canvas.save(out/'world-decoded.png')
+                  level_reports.append({'z':z,'size':img.size,'cols':cols,'rows':rows,'count':len(level_tiles),'bytes':sum(t['bytes'] for t in level_tiles),'min_ssim':min(t['ssim'] for t in level_tiles),'min_psnr':min(t['psnr'] for t in level_tiles),'decode_seconds':decode_seconds})
+                  print('level',z,level_reports[-1],flush=True)
+              assert len(tiles)==448
+              # Compute initial full-world payload and regional viewport proxy (1280x720, 1:1 level 2).
+              region_payload=[]
+              for r in mf['regions']:
+                  a,b,c,d=r['crop_box']; cx=(a+c)//2;cy=(b+d)//2
+                  box=(max(0,cx-640),max(0,cy-360),min(10464,cx+640),min(7848,cy+360))
+                  chosen=[t for t in tiles if t['z']==2 and t['box'][0]<box[2] and t['box'][2]>box[0] and t['box'][1]<box[3] and t['box'][3]>box[1]]
+                  region_payload.append({'region':r['id'],'viewport':box,'tiles':len(chosen),'bytes':sum(t['bytes'] for t in chosen)})
+              manifest={'version':'CT04-R3','world_dimensions':im.size,'world_transform':mf['world_transform'],'geometry_sha256':mf['geometry_sha256'],'source_sha256':sums['master/r3-global.png'],'logical_tile_size':512,'gutter':16,'quality':q,'levels':level_reports,'regions':mf['regions'],'tiles':tiles,'renderer_contract':'draw only core_box at box; use common world coordinates; no stretching of edge tiles'}
+              (out/'manifest.json').write_text(json.dumps(manifest,indent=2,ensure_ascii=False))
+              report.update(status='success',levels=level_reports,tile_count=len(tiles),total_bytes=sum(t['bytes'] for t in tiles),seams=seams,seam_gate_passed=all(s['mean']<=3 for s in seams),tile_quality_gate_passed=all(t['ssim']>=.97 and t['psnr']>=35 for t in tiles),region_payload=region_payload,initial_world_bytes=level_reports[0]['bytes'],seconds=time.monotonic()-start)
+          except Exception:
+              report['status']='failed';report['error']=traceback.format_exc();raise
+          finally:
+              report['peak_rss_kib']=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+              (out/'report.json').write_text(json.dumps(report,indent=2))
+              print(json.dumps({k:v for k,v in report.items() if k not in ('trials','seams')},indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bb-v3-ct04-webp
+          path: evidence/
+          retention-days: 7
