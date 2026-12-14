@@ -1,0 +1,50 @@
+TAP version 13
+# Subtest: none and permanent modes
+ok 1 - none and permanent modes
+  ---
+  duration_ms: 1.044396
+  type: 'test'
+  ...
+# Subtest: ambiguous and cache modes fail before persistence
+ok 2 - ambiguous and cache modes fail before persistence
+  ---
+  duration_ms: 0.672136
+  type: 'test'
+  ...
+# Subtest: invalid procedural contract rejected by real Python boundary
+ok 3 - invalid procedural contract rejected by real Python boundary
+  ---
+  duration_ms: 117.828543
+  type: 'test'
+  ...
+# Subtest: unrelated edits preserve historical data
+ok 4 - unrelated edits preserve historical data
+  ---
+  duration_ms: 0.242969
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 205.1055
+TAP version 13
+# Subtest: real savePlayer on isolated PostgreSQL
+ok 1 - real savePlayer on isolated PostgreSQL
+  ---
+  duration_ms: 151.58427
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 224.314048
