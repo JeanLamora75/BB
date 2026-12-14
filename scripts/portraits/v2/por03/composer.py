@@ -13,7 +13,7 @@ from PIL import Image, __version__ as pillow_version
 from ..por01.bundle import canonical, digest, local_bytes
 from ..por01.graphics import PreparedGraphics
 from ..por01.validation import validate_structure
-from ..por01.engine_revision import validate_engine
+from ..por01.engine_revision import engine_identity
 from ..lab_cache import local_session
 from .resource_cache import ResourceCache
 from .equipment_refs import verify_equipment_refs
@@ -72,10 +72,11 @@ class Composer:
                     reject("RESOURCE_DIGEST_MISMATCH", resource=path)
             self.graphics = PreparedGraphics(catalogue, manifest, self.root)
             self.catalogue, self.manifest = catalogue, manifest
+            self.engine = engine_identity(manifest)
             self.cache.clear()
             self.snapshot = key
         errors = self.graphics.validate(config, production=mode=="production", verify_resources=False)
-        errors += validate_engine(p, self.manifest)
+        errors += [{"code":"ENGINE_REVISION_UNAVAILABLE","field":k} for k,v in self.engine.items() if p.get(k)!=v]
         if errors:
             raise Rejected(errors)
         return next(r for r in self.catalogue["species"] if
@@ -114,6 +115,7 @@ class Composer:
             except (ValueError, OSError, KeyError) as exc:
                 reject("EQUIPMENT_REFERENCE_INVALID", detail=str(exc))
         params.update(context)
+        before_profile = {k:dict(v) for k,v in self.cache.profile.items()}
         start = time.perf_counter()
         with local_session(self.cache):
             if species == "human":
@@ -123,6 +125,7 @@ class Composer:
             else:
                 image = {"orc":lab_orc, "elf":lab_elf, "dwarf":lab_dwarf}[species].render_selection(self.root, params)
         composed = time.perf_counter()
+        cache_profile = {k:{field:value-before_profile.get(k,{}).get(field,0) for field,value in stats.items()} for k,stats in self.cache.profile.items()}
         if image.mode != "RGBA" or image.size != (512,512) or not image.getchannel("A").getbbox():
             reject("INVALID_MASTER")
         output = io.BytesIO()
@@ -133,6 +136,6 @@ class Composer:
             if check.format != "PNG" or check.mode != "RGBA" or check.size != (512,512) or check.tobytes() != image.tobytes():
                 reject("INVALID_MASTER")
         return {"ok":True,"png":base64.b64encode(data).decode("ascii"),
-                "metrics":{"cold":cold,"preparationMs":(prepared-started)*1000,"compositionMs":(composed-start)*1000,"encodingMs":(time.perf_counter()-composed)*1000,"pixelSha256":digest(image.tobytes()),"rssMiB":psutil.Process(os.getpid()).memory_info().rss/(1024*1024),"workerPid":os.getpid(),"alphaExtrema":image.getchannel("A").getextrema(),"nativeSelection":params,"cacheBytes":self.cache.bytes,"cacheHits":self.cache.hits,"cacheMisses":self.cache.misses},
+                "metrics":{"cold":cold,"preparationMs":(prepared-started)*1000,"compositionMs":(composed-start)*1000,"encodingMs":(time.perf_counter()-composed)*1000,"pixelSha256":digest(image.tobytes()),"rssMiB":psutil.Process(os.getpid()).memory_info().rss/(1024*1024),"workerPid":os.getpid(),"alphaExtrema":image.getchannel("A").getextrema(),"nativeSelection":params,"cacheProfile":cache_profile,"cacheBytes":self.cache.bytes,"cacheHits":self.cache.hits,"cacheMisses":self.cache.misses},
                 "provenance":{**config["provenance"],"python":platform.python_version(),"pillow":pillow_version,
                               "platform":platform.platform(),"pngCompression":6,"zlib":zlib.ZLIB_RUNTIME_VERSION,"context":context,"equipmentReferences":equipment_refs}}
