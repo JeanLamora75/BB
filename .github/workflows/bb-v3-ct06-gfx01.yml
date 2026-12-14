@@ -32,7 +32,7 @@ jobs:
           import json,math,hashlib,heapq,collections,subprocess,re
           from pathlib import Path
           import numpy as np
-          from scipy.ndimage import gaussian_filter,distance_transform_edt
+          from scipy.ndimage import gaussian_filter,gaussian_filter1d,distance_transform_edt
           from PIL import Image,ImageDraw
           root=Path('lab/world');saved=root/'experiments/v3/R3';out=Path('evidence');prior=Path('prior')
           def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
@@ -88,11 +88,17 @@ jobs:
                   u=np.array(b)-a;v=np.array(c)-b;den=np.linalg.norm(u)*np.linalg.norm(v)
                   if den:aa.append(math.degrees(math.acos(float(np.clip(np.dot(u,v)/den,-1,1)))))
               return max(aa,default=0)
-          def smooth(p):
-              q=[p[0]]
-              for a,b in zip(p,p[1:]):
-                  q.extend([(a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25),(a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75)])
-              return q+[p[-1]]
+          def smooth(p,sigma_px):
+              pts=np.asarray(p,dtype=float)
+              keep=np.r_[True,np.linalg.norm(np.diff(pts,axis=0),axis=1)>1e-8];pts=pts[keep]
+              arc=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(pts,axis=0),axis=1))]
+              t=np.linspace(0,arc[-1],max(3,math.ceil(arc[-1]/2)+1))
+              q=np.column_stack([np.interp(t,arc,pts[:,i]) for i in range(2)])
+              filtered=gaussian_filter1d(q,sigma_px/(t[1]-t[0]),axis=0,mode='nearest')
+              u=(t/arc[-1])[:,None]
+              filtered+=(1-u)*(pts[0]-filtered[0])+u*(pts[-1]-filtered[-1])
+              result=[tuple(map(float,v)) for v in filtered];result[0]=p[0];result[-1]=p[-1]
+              return result
           variants={'A':{'name':'Sobriete organique','texture':.8,'coast':.5,'corridor':1.8,'smooth':2,'max_ratio':1.20},'B':{'name':'Contour paysager','texture':4.0,'coast':1.2,'corridor':.25,'smooth':3,'max_ratio':1.55},'C':{'name':'Compromis medieval','texture':2.2,'coast':.9,'corridor':.8,'smooth':3,'max_ratio':1.35}}
           # Isolated native segments, not a new network. Select long, strictly terrestrial examples by category.
           target_regions=['R02','R04','R05','R12'];selected=[];selection_log=[]
@@ -148,19 +154,19 @@ jobs:
                   return None
               paths_by={'native':[a,b]};metrics={}
               for k,cfg in variants.items():
-                  p=solve(cfg);status='no_valid_candidate';accepted=0;reason='no_grid_path'
+                  p=solve(cfg);status='no_valid_candidate';accepted=0;sigma=None;reason='no_grid_path'
                   if p is not None:
                       reason='centerline_or_length_rejected'
-                      # Only keep land-safe smoothing, and enforce bounded length; no arbitrary noise.
-                      for _ in range(cfg['smooth']):
-                          q=smooth(p)
-                          if valid(q):p=q;accepted+=1
-                          else:break
-                      if valid(p) and length(p)<=s['lengthBB']*cfg['max_ratio']:
-                          status='candidate';reason=None;paths_by[k]=p
+                      # Prefer broad, arc-length smoothing; every accepted curve is independently checked.
+                      # No fallback to a jagged grid path as a successful candidate.
+                      raw=p
+                      for sigma in ([36,24,18,12,8] if k=='A' else [48,36,24,18,12,8]):
+                          q=smooth(raw,sigma)
+                          if valid(q) and length(q)<=s['lengthBB']*cfg['max_ratio'] and angles(q)<=45:
+                              p=q;accepted=1;status='candidate';reason=None;paths_by[k]=p;break
                   if status!='candidate':paths_by[k]=[a,b]
                   p=paths_by[k]
-                  metrics[k]={'status':status,'reason':reason,'lengthBB':length(p),'ratio_to_native':length(p)/s['lengthBB'],'max_lateral_deviationBB':deviation(p,a,b),'max_turn_degrees':angles(p),'smoothing_passes':accepted,'land_safe':valid(p),'endpoints_unchanged':p[0]==a and p[-1]==b,'points_native_BB':[[x/scale,y/(H/1086)] for x,y in p]}
+                  metrics[k]={'status':status,'reason':reason,'lengthBB':length(p),'ratio_to_native':length(p)/s['lengthBB'],'max_lateral_deviationBB':deviation(p,a,b),'max_turn_degrees':angles(p),'smoothing_passes':accepted,'smoothing_sigma_uhd_px':sigma if accepted else None,'land_safe':valid(p),'endpoints_unchanged':p[0]==a and p[-1]==b,'points_native_BB':[[x/scale,y/(H/1086)] for x,y in p]}
               # Draw actual background and route in four identical crops. Widths illustrative, not runtime.
               panelw=900;panelh=round(bh*panelw/bw)
               if panelh>650:panelh=650;panelw=round(bw*panelh/bh)
@@ -193,10 +199,11 @@ jobs:
               for name,im in panels:dr.text((8,y+4),name,fill='#f3dfb2');board.paste(im,((1400-im.width)//2,y+24));y+=im.height+24
               board.save(out/'regions'/f'{rid}-comparatif.png')
           save('corridors.json',rows)
-          report={'source_commit':prev['source_commit'],'prior_run':49351198140,'regions':target_regions,'native_files':len(files),'native_sha256':files,'native_segments':len(segments),'destinations':len(dest),'selected_corridors':len(rows),'variant_parameters':variants,'variant_counts':{k:dict(collections.Counter(r['variants'][k]['status'] for r in rows)) for k in variants},'all_candidates_land_safe':all(v['land_safe'] and v['endpoints_unchanged'] for r in rows for v in r['variants'].values() if v['status']=='candidate'),'review_only':True,'limitations':['Isolated straight native segments selected by length and strict mask match; no network regeneration or mutualization yet.','Terrain proxy is texture, not verified altitude, vegetation or slope.','Land check covers sampled centerline only, not full road width or bridges.','Native route lengths, endpoints and files are unchanged; candidate path lengths are illustrative.','Maritime organic styles deferred; no invented sea meanders.','Failed candidate falls back explicitly to native, not counted as success.','Artistic validation requires human review.']}
+          report={'source_commit':prev['source_commit'],'prior_run':49351198140,'regions':target_regions,'native_files':len(files),'native_sha256':files,'native_segments':len(segments),'destinations':len(dest),'selected_corridors':len(rows),'variant_parameters':variants,'variant_counts':{k:dict(collections.Counter(r['variants'][k]['status'] for r in rows)) for k in variants},'all_candidates_land_safe':all(v['land_safe'] and v['endpoints_unchanged'] for r in rows for v in r['variants'].values() if v['status']=='candidate'),'review_only':True,'max_candidate_turn_degrees':45,'smoothing_method':'uniform arc length Gaussian smoothing with fixed endpoints, mask and length gates','limitations':['Isolated straight native segments selected by length and strict mask match; no network regeneration or mutualization yet.','Terrain proxy is texture, not verified altitude, vegetation or slope.','Land check covers sampled centerline only, not full road width or bridges.','Native route lengths, endpoints and files are unchanged; candidate path lengths are illustrative.','Maritime organic styles deferred; no invented sea meanders.','Failed candidate falls back explicitly to native, not counted as success.','Artistic validation requires human review.']}
           report['output_sha256']={str(p.relative_to(out)):sha(p) for p in out.rglob('*') if p.is_file()}
           save('report.json',report);print(json.dumps(report,ensure_ascii=False,indent=2),flush=True)
           assert report['all_candidates_land_safe']
+          assert all(v['max_turn_degrees']<=45 and v['ratio_to_native']<=variants[k]['max_ratio'] for r in rows for k,v in r['variants'].items() if v['status']=='candidate')
           assert set(region_images)==set(target_regions)
           assert all(any(r['region']==rid and any(v['status']=='candidate' for v in r['variants'].values()) for r in rows) for rid in target_regions), 'No successful candidate in at least one region'
           PY
