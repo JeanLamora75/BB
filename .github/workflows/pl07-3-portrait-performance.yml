@@ -31,7 +31,7 @@ jobs:
           out=root/'benchmark-output'
           out.mkdir()
           random.seed(731)
-          report={'commit':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),'python':platform.python_version(),'pillow':pillow,'platform':platform.platform(),'cpus':os.cpu_count(),'species':{},'encoding':[],'concurrency':[]}
+          report={'commit':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),'python':platform.python_version(),'pillow':pillow,'platform':platform.platform(),'cpus':os.cpu_count(),'species':{},'encoding':[],'concurrency':[],'protocol_revision':2}
           def summary(xs):
               if not xs:return None
               return {'n':len(xs),'mean_ms':statistics.mean(xs),'median_ms':statistics.median(xs),'p95_ms':sorted(xs)[max(0,__import__('math').ceil(.95*len(xs))-1)]}
@@ -46,7 +46,7 @@ jobs:
           entries=h.catalog()
           pool=preferred(entries,approvals(root,entries),True)
           def human_rows(n):
-              return h.batch(pool,n,731)
+              return h.batch(pool,n,random.randrange(2**32))
           adapters={'human':(human_rows,lambda r:h.render(r,entries)), 'orc':(lambda n:lab_orc.random_rows(root,{'count':str(n)}),lambda r:lab_orc.render_selection(root,r)), 'elf':(lambda n:lab_elf.random_rows(root,{'count':str(n),'colors':'1','sync':'1','vary_skin':'1'}),lambda r:lab_elf.render_selection(root,r)), 'dwarf':(lambda n:lab_dwarf.random_rows(root,{'count':str(n),'colors':'1','sync':'1','vary_skin':'1'}),lambda r:lab_dwarf.render_selection(root,r))}
           for species,(rows,render) in adapters.items():
               result={'batches':[],'errors':[]}
@@ -56,6 +56,8 @@ jobs:
               with local_session(cache):
                   configs=[r for _ in range(5) for r in rows(50)]
               offset=0
+              all_hashes=[]; all_durations=[]; all_sizes=[]; all_encode=[]
+              result['configurations']=configs
               for n in (1,10,100,139):
                   durations=[]; sizes=[]; hashes=[]
                   for i,r in enumerate(configs[offset:offset+n]):
@@ -63,7 +65,8 @@ jobs:
                           with local_session(cache):
                               im,dt=timed(lambda:render(r))
                           durations.append(dt)
-                          data=encode(im,'PNG')
+                          data,encode_ms=timed(lambda:encode(im,'PNG'))
+                          all_encode.append(encode_ms)
                           sizes.append(len(data))
                           hashes.append(hashlib.sha256(im.tobytes()).hexdigest())
                           if len(specimens)<4:
@@ -71,8 +74,10 @@ jobs:
                               (out/f'{species}-{len(specimens)}.png').write_bytes(data)
                       except Exception as e:
                           result['errors'].append({'batch':n,'index':i,'error':str(e)})
+                  all_hashes.extend(hashes); all_durations.extend(durations); all_sizes.extend(sizes)
                   offset+=n
                   result['batches'].append({'requested':n,'composition':summary(durations),'png_mean_bytes':statistics.mean(sizes) if sizes else None,'unique_pixel_hashes':len(set(hashes))})
+              result['aggregate']={'composition':summary(all_durations),'png_encode':summary(all_encode),'png_mean_bytes':statistics.mean(all_sizes) if all_sizes else None,'unique_pixel_hashes':len(set(all_hashes)),'unique_configurations':len({json.dumps(r,sort_keys=True) for r in configs}),'samples_ms':all_durations,'pixel_hashes':all_hashes}
               if specimens:
                   r=configs[0]
                   try:
@@ -106,6 +111,7 @@ jobs:
           report['peak_rss_kib']=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
           (out/'report.json').write_text(json.dumps(report,indent=2))
           print(json.dumps(report))
+          assert all(not r['errors'] and r['aggregate']['composition']['n']==250 and r['fresh_cache_reproducibility']['equal_pixels'] for r in report['species'].values()), 'Benchmark incomplete or failed'
           PY
       - uses: actions/upload-artifact@v4
         if: always()
