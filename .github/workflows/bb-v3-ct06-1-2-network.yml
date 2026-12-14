@@ -1,0 +1,172 @@
+name: BB V3 CT06.1-2 native network audit
+on:
+  push:
+    branches: [spike/world-map-ux-v3]
+    paths: [.github/workflows/bb-v3-ct06-1-2-network.yml]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 92ef748f5620209e3653b18db0e4b49ca7e12134
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Inventory and directed graph audit
+        run: |
+          mkdir -p evidence
+          python -u - <<'PY'
+          import json,hashlib,math,re,heapq,collections,itertools
+          from pathlib import Path
+          root=Path('lab/world'); out=Path('evidence')
+          def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          def load(p):
+              s=p.read_text();return json.loads(s[s.index('{'):s.rindex('}')+1])
+          def save(n,v):(out/n).write_text(json.dumps(v,ensure_ascii=False,indent=2,allow_nan=False))
+          gp=root/'assets/geometry/pilot.mjs';assert sha(gp)=='0561d03b71b1e15e033c6681d7b81a734366f739023a37286a6ed3bd2d0698cf'
+          geo=load(gp);dest={d['id']:d for d in geo['destinations']};assert len(dest)==len(geo['destinations'])==340
+          regions={r['regionId'] for r in geo['regions']};owners={t:r['regionId'] for r in geo['regions'] for t in r['territoryIds']}
+          categories={'RP','RS','CH','LM-M','LM-L'}
+          layer=root/'road-layer.mjs';imports=re.findall(r"from ['\"]\./assets/roads/([^'\"]+)['\"]",layer.read_text())
+          paths=sorted((root/'assets/roads').glob('*.mjs'))
+          assert len(imports)==len(set(imports))
+          files=[];nodes={};segments={};routes={};issues=[];observations=[];exclusions=[]
+          def issue(kind,**kw):issues.append(dict(kind=kind,**kw))
+          def observe(kind,**kw):observations.append(dict(kind=kind,**kw))
+          if set(imports)!={p.name for p in paths}:issue('runtime_inventory_mismatch',unimported=sorted({p.name for p in paths}-set(imports)),missing=sorted(set(imports)-{p.name for p in paths}))
+          for p in paths:
+              n=load(p);ns=n['nodes'];ss=n['segments'];rs=n.get('routes',[]);ex=n.get('protectedExclusions',[])
+              files.append({'file':p.name,'sha256':sha(p),'source':n.get('source'),'schema':n.get('schema'),'generatorVersion':n.get('generatorVersion'),'regions':n.get('regionIds',[n.get('regionId')]),'nodes':len(ns),'segments':len(ss),'explicit_routes':len(rs),'has_route_table':'routes' in n,'categories':dict(collections.Counter(s['category'] for s in ss)),'protected_nodes':sum(bool(x.get('protected')) for x in ns),'protected_segments':sum(bool(x.get('protected')) for x in ss),'protected_routes':sum(bool(x.get('protected')) for x in rs),'protected_exclusions':len(ex)})
+              exclusions.extend({'file':p.name,'record':e} for e in ex)
+              if n.get('schema')!=1:issue('unknown_schema',file=p.name)
+              for table,rows in [(nodes,ns),(segments,ss),(routes,rs)]:
+                  for x in rows:
+                      key=x['id']
+                      if key in table:
+                          if table[key]!=x:issue('conflicting_id',file=p.name,id=key)
+                          else:observe('identical_repeated_id',file=p.name,id=key)
+                      else:table[key]=x
+          for i,n in nodes.items():
+              if not all(isinstance(n.get(k),(float,int)) and math.isfinite(n[k]) for k in ('x','y')):issue('invalid_node_coordinates',id=i);continue
+              if not(0<=n['x']<=1448 and 0<=n['y']<=1086):issue('node_outside_world',id=i)
+              if n.get('kind')=='destination' or i in dest:
+                  if i not in dest:issue('unknown_destination_node',id=i)
+                  elif n.get('kind')!='destination' or any(n[k]!=dest[i][k] for k in ('x','y')):issue('destination_anchor_mismatch',id=i)
+              if not isinstance(n.get('protected'),bool):issue('invalid_node_protection_flag',id=i)
+          for i in sorted(set(dest)-set(nodes)):issue('missing_destination_node',id=i)
+          adj={i:[] for i in set(nodes)|set(dest)};weak={i:set() for i in adj};landadj={i:[] for i in adj}
+          length_errors=[];length_by_cat=collections.defaultdict(float);region_counts=collections.Counter();pairs=collections.defaultdict(list);routeparts=collections.defaultdict(list)
+          for i,s in segments.items():
+              a,b=s['from'],s['to'];cat=s['category'];l=s.get('lengthBB')
+              if cat not in categories:issue('unknown_segment_category',id=i,category=cat)
+              if not s.get('regionIds') or not set(s['regionIds'])<=regions:issue('invalid_segment_regions',id=i)
+              for region in s.get('regionIds',[]):region_counts[region]+=1
+              if not isinstance(s.get('bidirectional'),bool):issue('invalid_direction',id=i)
+              if not isinstance(s.get('protected'),bool):issue('invalid_segment_protection_flag',id=i)
+              if a not in nodes or b not in nodes:issue('missing_endpoint',id=i,from_id=a,to_id=b);continue
+              if a==b:issue('self_loop',id=i)
+              if not isinstance(l,(float,int)) or not math.isfinite(l) or l<=0:issue('invalid_length',id=i);continue
+              u,v=nodes[a],nodes[b];actual=math.hypot(u['x']-v['x'],u['y']-v['y']);delta=abs(actual-l)
+              length_errors.append(delta)
+              if delta>1e-6:issue('segment_length_mismatch',id=i,declared=l,computed=actual,delta=delta)
+              length_by_cat[cat]+=l;pairs[tuple(sorted((a,b)))].append(i)
+              adj[a].append((b,l,i));weak[a].add(b);weak[b].add(a)
+              if cat in {'RP','RS','CH'}:landadj[a].append((b,l,i))
+              if s.get('bidirectional') is True:
+                  adj[b].append((a,l,i))
+                  if cat in {'RP','RS','CH'}:landadj[b].append((a,l,i))
+              if s.get('routeId'):routeparts[s['routeId']].append(s)
+          for ab,ids in pairs.items():
+              if len(ids)>1:observe('parallel_segments',endpoints=list(ab),ids=ids)
+          routechecks=[]
+          for i,r in routes.items():
+              parts=routeparts.get(i,[]);a,b=r['from'],r['to'];decl=r.get('lengthBB')
+              total=sum(s['lengthBB'] for s in parts)
+              if not isinstance(r.get('protected'),bool):issue('invalid_route_protection_flag',id=i)
+              if r.get('category') not in categories or not isinstance(r.get('bidirectional'),bool) or not r.get('regionIds') or not set(r['regionIds'])<=regions:issue('invalid_route_metadata',id=i)
+              graph=collections.defaultdict(set)
+              for s in parts:
+                  graph[s['from']].add(s['to'])
+                  if s.get('bidirectional') is True:graph[s['to']].add(s['from'])
+              def reachable(start,g):
+                  seen={start};todo=[start]
+                  while todo:
+                      for v in g.get(todo.pop(),[]):
+                          if v not in seen:seen.add(v);todo.append(v)
+                  return seen
+              forward=b in reachable(a,graph);back=a in reachable(b,graph)
+              partnodes=set(graph)|{v for vs in graph.values() for v in vs}
+              # Explicit routes are chains: no disconnected or branched unused segments.
+              degrees=collections.Counter(x for s in parts for x in (s['from'],s['to']))
+              chain=bool(parts) and set(reachable(a,graph))==partnodes and degrees[a]==degrees[b]==1 and all(v==2 for k,v in degrees.items() if k not in (a,b))
+              delta=abs(total-decl) if isinstance(decl,(float,int)) and math.isfinite(decl) else None
+              ok=bool(parts) and a in dest and b in dest and forward and (not r.get('bidirectional') or back) and chain and delta is not None and delta<=1e-6
+              if not ok:issue('explicit_route_invalid',id=i,segments=len(parts),forward=forward,back=back,chain=chain,length_delta=delta)
+              routechecks.append({'id':i,'segments':len(parts),'forward':forward,'back':back,'chain':chain,'length_delta':delta,'ok':ok})
+          for i in sorted(set(routeparts)-set(routes)):observe('segment_route_id_without_explicit_table',id=i,segments=len(routeparts[i]))
+          # Exclusions preserved verbatim: schema-dependent semantic matching is not inferred.
+          for e in exclusions:
+              record=e['record']
+              if isinstance(record,str) and record in segments:issue('excluded_segment_present',id=record,file=e['file'])
+              elif isinstance(record,str) and record in routes:issue('excluded_route_present',id=record,file=e['file'])
+          def components(g):
+              unseen=set(g);out=[]
+              while unseen:
+                  a=min(unseen);seen={a};todo=[a]
+                  while todo:
+                      for b in g.get(todo.pop(),[]):
+                          if b not in seen:seen.add(b);todo.append(b)
+                  unseen-=seen;out.append({'nodes':len(seen),'destinations':sorted(seen&set(dest)),'node_ids':sorted(seen)})
+              return sorted(out,key=lambda a:(-len(a['destinations']),-a['nodes']))
+          comps=components(weak)
+          def dijkstra(source,g):
+              dist={source:0.};q=[(0.,source)]
+              while q:
+                  l,u=heapq.heappop(q)
+                  if l!=dist[u]:continue
+                  for v,w,_ in g[u]:
+                      d=l+w
+                      if d<dist.get(v,math.inf):dist[v]=d;heapq.heappush(q,(d,v))
+              return dist
+          ids=sorted(dest);matrix=[];land_matrix=[];unreachable=[];regional=collections.defaultdict(lambda:[0,0]);counts=collections.Counter();reach_sets={}
+          for a in ids:
+              distances=dijkstra(a,adj);terrestrial=dijkstra(a,landadj)
+              reach_sets[a]=set(distances)
+              row=[];lr=[]
+              for b in ids:
+                  if a==b:row.append(0);lr.append(0);continue
+                  value=distances.get(b);lv=terrestrial.get(b);row.append(value);lr.append(lv)
+                  pair=owners[dest[a]['territoryId']]+'>'+owners[dest[b]['territoryId']];regional[pair][0]+=1
+                  counts['tested']+=1
+                  if value is None:unreachable.append([a,b])
+                  else:counts['reachable']+=1;regional[pair][1]+=1
+                  if lv is not None:counts['land_only_reachable']+=1
+              matrix.append(row);land_matrix.append(lr)
+          assert counts['tested']==115260
+          # Mutual reachability equivalence among destinations (directed SCC projection).
+          unseen=set(ids);strong=[]
+          while unseen:
+              a=min(unseen);group={b for b in unseen if b in reach_sets[a] and a in reach_sets[b]}
+              unseen-=group;strong.append(sorted(group))
+          strong.sort(key=lambda g:(-len(g),g[0]))
+          degrees=[{'id':i,'name':dest[i]['bbName'] or dest[i]['americanName'],'region':owners[dest[i]['territoryId']],'out_degree':len(adj[i]),'weak_degree':len(weak[i])} for i in ids]
+          isolated=[x for x in degrees if not x['weak_degree']]
+          save('inventory.json',{'files':files,'node_kinds':dict(collections.Counter(n['kind'] for n in nodes.values())),'segment_categories':dict(collections.Counter(s['category'] for s in segments.values())),'explicit_route_categories':dict(collections.Counter(r['category'] for r in routes.values())),'length_BB_by_category':dict(length_by_cat),'regional_segment_occurrences':dict(region_counts),'destination_degrees':degrees,'protected_exclusions':exclusions,'protected_nodes':[n for n in nodes.values() if n.get('protected')],'protected_segments':[s for s in segments.values() if s.get('protected')],'protected_routes':[r for r in routes.values() if r.get('protected')]})
+          save('topology.json',{'issues':issues,'observations':observations,'weak_components':comps,'mutual_destination_components':strong,'isolated_destinations':isolated,'explicit_route_checks':routechecks,'max_segment_length_error_BB':max(length_errors,default=0),'unreachable_pairs':unreachable,'regional_reachability':dict(regional)})
+          save('directed-distances.json',{'ids':ids,'units':'native lengthBB; no travel time inferred','diagonal':0,'unreachable':None,'distance_matrix':matrix,'land_only_matrix':land_matrix})
+          summary={'source_commit':'92ef748f5620209e3653b18db0e4b49ca7e12134','geometry_sha256':sha(gp),'road_layer_sha256':sha(layer),'files':len(files),'nonempty_files':sum(f['segments']>0 for f in files),'nodes':len(nodes),'segments':len(segments),'explicit_routes':len(routes),'regional_files_without_route_table':sum(not f['has_route_table'] for f in files),'node_kinds':dict(collections.Counter(n['kind'] for n in nodes.values())),'segment_categories':dict(collections.Counter(s['category'] for s in segments.values())),'bidirectional_segments':sum(s.get('bidirectional') is True for s in segments.values()),'protected_counts':{'nodes':sum(bool(n.get('protected')) for n in nodes.values()),'segments':sum(bool(s.get('protected')) for s in segments.values()),'routes':sum(bool(r.get('protected')) for r in routes.values()),'exclusions':len(exclusions)},'destinations':len(dest),'weak_components':len(comps),'weak_component_destination_sizes':[len(c['destinations']) for c in comps],'mutual_destination_component_sizes':[len(g) for g in strong],'isolated_destinations':len(isolated),'directed_pairs_tested':counts['tested'],'reachable_pairs':counts['reachable'],'unreachable_pairs':len(unreachable),'land_only_reachable_pairs':counts['land_only_reachable'],'max_segment_length_error_BB':max(length_errors,default=0),'explicit_routes_passed':sum(r['ok'] for r in routechecks),'issue_counts':dict(collections.Counter(i['kind'] for i in issues)),'observation_counts':dict(collections.Counter(i['kind'] for i in observations)),'topology_qualified':not issues and counts['reachable']==115260 and not isolated,'limitations':['Explicit route records are not a count of all regional logical routes; regional files may only contain segments.','Graph reachability is not land/water or terrain suitability; CT06.3 pending.','Protected exclusions preserved verbatim; semantic replay of generator exclusions is outside this audit.','Geometric crossings do not create graph junctions.','No gameplay travel time, cost, or new routes inferred.']}
+          summary['output_sha256']={p.name:sha(p) for p in out.glob('*.json')}
+          save('report.json',summary);print(json.dumps(summary,ensure_ascii=False,indent=2),flush=True)
+          # A negative topology verdict is retained as a useful audit artifact.
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bb-v3-ct06-1-2-network
+          path: evidence/
+          retention-days: 7
