@@ -1,0 +1,120 @@
+name: BB V3 CT05.3-5 destination assemblies
+on:
+  push:
+    branches: [spike/world-map-ux-v3]
+    paths: [.github/workflows/bb-v3-ct05-3-5-assembly.yml]
+permissions:
+  contents: read
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 92ef748f5620209e3653b18db0e4b49ca7e12134
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pillow==11.3.0
+      - name: Compose official destinations on qualified tiles
+        run: |
+          mkdir -p evidence/regions
+          python -u - <<'PY'
+          import json,hashlib,collections,math
+          from pathlib import Path
+          from PIL import Image,ImageDraw
+          root=Path('lab/world/assets'); ct=Path('lab/world/experiments/v3/R3/CT04'); out=Path('evidence')
+          def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+          geo=root/'geometry/pilot.mjs'; am=root/'manifest.json'
+          assert sha(geo)=='0561d03b71b1e15e033c6681d7b81a734366f739023a37286a6ed3bd2d0698cf'
+          assert sha(am)=='9233feff484538945a80e13d9329358ab3dd243997dd39a87aa4bc9afece12a3'
+          raw=geo.read_text(); pilot=json.loads(raw[raw.index('{'):raw.rindex('}')+1]); assets=json.loads(am.read_text())
+          mf=json.loads((ct/'manifest.json').read_text()); proof=json.loads((ct/'proofs/report.json').read_text())
+          assert len(proof['gates'])==13 and all(proof['gates'].values())
+          assert mf['geometry_sha256']==sha(geo) and mf['source_sha256']=='a2824c882c58d065cf7ac20895c448cb5eeb53eed74451da9589638ce26f6311'
+          ds=pilot['destinations']; assert len(ds)==len({d['id'] for d in ds})==340
+          owners={t:r['regionId'] for r in pilot['regions'] for t in r['territoryIds']}
+          assert dict(collections.Counter(d['category'] for d in ds))=={'M':50,'V':214,'P':76}
+          sprites={}
+          for profile in ('eco','standard','hd'):
+              for cat in ('M','V','P','L'):
+                  a=assets['assets'][assets['profiles'][profile]['markers']['B04-'+cat+'01']]
+                  f=root/a['path']; assert sha(f)==a['sha256']
+                  with Image.open(f) as im: sprites[profile,cat]=(im.convert('RGBA'),a)
+          # Provisional display policy, not a gameplay change. CSS logical widths.
+          rules={-1:{'M':22},0:{'M':30,'V':18},1:{'M':40,'V':32,'P':24},2:{'M':44,'V':36,'P':30}}
+          coords=[]
+          for d in ds:
+              row=dict(d,regionId=owners[d['territoryId']],levels={})
+              for z in (-1,0,1,2):
+                  scale=10464/1448*2**(z-2); x=d['x']*scale;y=d['y']*scale
+                  assert abs(x/scale-d['x'])<1e-9 and abs(y/scale-d['y'])<1e-9
+                  row['levels'][str(z)]={'x':x,'y':y,'visible_by_default':d['category'] in rules[z]}
+              coords.append(row)
+          (out/'destinations.json').write_text(json.dumps(coords,ensure_ascii=False,indent=2))
+          (out/'display-rules.json').write_text(json.dumps({'status':'provisional','width_css':rules,'anchor':'native bottom center','layer':'independent','collision_policy':'none yet; CT05.6','profile':'standard review','L':'reserved; no official destination'},indent=2))
+          worlds={}
+          for level in mf['levels']:
+              z=level['z']; canvas=Image.new('RGB',tuple(level['size'])); area=0
+              for t in mf['tiles']:
+                  if t['z']!=z: continue
+                  f=ct/t['path']; assert sha(f)==t['sha256']
+                  with Image.open(f) as im: core=im.convert('RGB').crop(tuple(t['core_box']))
+                  a,b,c,d=t['box'];assert core.size==(c-a,d-b)
+                  canvas.paste(core,(a,b));area+=core.width*core.height
+              assert area==canvas.width*canvas.height
+              worlds[z]=canvas
+          assert len(mf['tiles'])==454
+          def render(background,z,origin=(0,0),resize=1,selected=None):
+              base=background.convert('RGBA'); overlay=Image.new('RGBA',base.size)
+              seen=[]; boxes=[]; clipped=[]
+              for d in sorted(coords,key=lambda d:(d['levels'][str(z)]['y'],d['id'])):
+                  p=d['levels'][str(z)]; cat=d['category']
+                  if cat not in rules[z]: continue
+                  x=(p['x']-origin[0])*resize;y=(p['y']-origin[1])*resize
+                  if not (0<=x<base.width and 0<=y<base.height): continue
+                  im,a=sprites['standard',cat]; w=rules[z][cat];h=round(im.height*w/im.width)
+                  icon=im.resize((w,h),Image.Resampling.LANCZOS)
+                  ax=a['anchorPixels'][0]*w/im.width;ay=a['anchorPixels'][1]*h/im.height
+                  left=round(x-ax);top=round(y-ay); box=(left,top,left+w,top+h)
+                  overlay.alpha_composite(icon,(left,top))
+                  seen.append(d['id']);boxes.append((d['id'],box))
+                  if left<0 or top<0 or left+w>base.width or top+h>base.height:clipped.append(d['id'])
+              overlaps=[]
+              for i,(id1,a) in enumerate(boxes):
+                  for id2,b in boxes[i+1:]:
+                      if a[0]<b[2] and b[0]<a[2] and a[1]<b[3] and b[1]<a[3]:overlaps.append([id1,id2])
+              return Image.alpha_composite(base,overlay).convert('RGB'),overlay,{'visible':len(seen),'ids':seen,'overlap_pairs':overlaps,'clipped':clipped,'selected_region':selected}
+          world_reports=[]
+          for z in (-1,0,1,2):
+              # Review global at native resolution for Z-1/Z0; Z1/Z2 proof cropped through regions.
+              if z<=0:
+                  pic,layer,rep=render(worlds[z],z);pic.save(out/f'world-z{z}.png');layer.save(out/f'world-z{z}-overlay.png');world_reports.append(dict(rep,z=z))
+          atlas=Image.new('RGB',(1800,2040),'#e5e0d5');draw=ImageDraw.Draw(atlas); regions=[]
+          for i,r in enumerate(mf['regions']):
+              a,b,c,d=r['crop_box']; crop=worlds[2].crop((a,b,c,d)); ratio=min(1500/crop.width,1200/crop.height,1)
+              crop=crop.resize((round(crop.width*ratio),round(crop.height*ratio)),Image.Resampling.LANCZOS)
+              # exact per-axis rounding corrected by a common scale using padded output dimensions only
+              pic,layer,rep=render(crop,2,(a,b),ratio,r['id'])
+              pic.save(out/'regions'/f"{r['id']}-review.png");layer.save(out/'regions'/f"{r['id']}-overlay.png")
+              thumb=pic.copy();thumb.thumbnail((580,460),Image.Resampling.LANCZOS)
+              x=(i%3)*600;y=(i//3)*510;atlas.paste(thumb,(x+(600-thumb.width)//2,y+30))
+              draw.text((x+10,y+8),f"{r['id']} {r['name']} | {rep['visible']} markers",fill='black')
+              regions.append(dict(rep,id=r['id'],crop_box=r['crop_box'],review_scale=ratio,review_size=pic.size))
+          atlas.save(out/'atlas.png')
+          expected={d['id'] for d in coords}
+          covered=set().union(*(set(r['ids']) for r in regions))
+          assert covered==expected
+          report={'status':'pass','source_commit':'92ef748f5620209e3653b18db0e4b49ca7e12134','source_tiles':454,'source_geometry_sha256':sha(geo),'source_manifest_sha256':sha(am),'destinations':340,'transforms':1360,'regions':regions,'world_reviews':world_reports,'coverage':len(covered),'display_rules':'provisional; CT05.6 collisions and CT05.7 visual approval pending','review_only':True}
+          report['output_sha256']={str(p.relative_to(out)):sha(p) for p in out.rglob('*') if p.is_file()}
+          (out/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print(json.dumps({'status':'pass','regions':len(regions),'coverage':len(covered),'transforms':1360,'overlap_pairs':sum(len(r['overlap_pairs']) for r in regions)},indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bb-v3-ct05-3-5-assemblies
+          path: evidence/
+          retention-days: 7
