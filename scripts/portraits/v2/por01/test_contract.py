@@ -165,5 +165,17 @@ class ContractTests(unittest.TestCase):
         after["portrait_config"]["identity"]["appearanceRevision"] -= 1
         self.assertEqual(validate_transition(before,after,permanent_paths=set())[0]["code"], "APPEARANCE_REVISION_MISMATCH")
 
+    def test_engine_revision(self):
+        from copy import deepcopy
+        from scripts.portraits.v2.por01.engine_revision import engine_identity, validate_engine
+        identity = engine_identity(self.manifest)
+        self.assertEqual(validate_engine(identity,self.manifest), [])
+        self.assertEqual(validate_engine(dict(identity,engineBuildId="unknown"),self.manifest)[0]["code"],"ENGINE_REVISION_UNAVAILABLE")
+        changed = deepcopy(self.manifest)
+        source = next(p for p in changed["resources"] if p.startswith("scripts/portraits/v2/") and p.endswith(".py"))
+        changed["resources"][source] = "0"*64
+        self.assertNotEqual(engine_identity(changed),identity)
+        self.assertTrue(validate_engine(identity,changed))
+
 if __name__ == "__main__":
     unittest.main()
