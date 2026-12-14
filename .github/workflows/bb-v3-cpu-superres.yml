@@ -1,0 +1,142 @@
+name: BB V3 CPU super-resolution
+on:
+  push:
+    branches: [spike/world-map-ux-v3]
+    paths: [.github/workflows/bb-v3-cpu-superres.yml]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      CUDA_VISIBLE_DEVICES: ''
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install spandrel==0.4.2 opencv-contrib-python-headless==4.11.0.86 numpy==2.2.6 pillow==11.3.0 scipy==1.15.3
+      - name: Run actual CPU models and measure protected seams
+        run: |
+          mkdir -p evidence
+          python -u - <<'PY'
+          import hashlib,json,zipfile,io,time,traceback,urllib.request
+          from pathlib import Path
+          import numpy as np
+          import cv2,torch
+          from spandrel import ModelLoader
+          from PIL import Image,ImageChops,ImageDraw
+          from scipy.ndimage import distance_transform_edt,gaussian_filter,laplace
+          root=Path('lab/world/experiments/v3')
+          out=Path('evidence')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          report={'production':False,'device':'cpu','external_gpu_requests':0,'models':{},'status':'started'}
+          try:
+              p=root/'BB-V3-tile-pair-input.zip'
+              assert sha(p.read_bytes())=='5d210975d0fda43246ddc59eb02997e75fe2b0483762c3e9c9428cba75743eff'
+              mp=root/'R00/master/R00-V3-4secteurs-HD-assemble.png'
+              kp=root/'R00/master/R00-V3-masque-officiel.png'
+              assert sha(mp.read_bytes())=='84c01f7bc3d3e8388988ea7dc2f83f94230bc12ace494e4c043cc5bc4c80a59c'
+              assert sha(kp.read_bytes())=='6c6449963579c023983d2abf34197f89160390acbbc70342ee97fecd735dd5e1'
+              master=Image.open(mp).convert('RGB'); official=Image.open(kp).convert('L')
+              with zipfile.ZipFile(p) as z:
+                  meta=json.loads(z.read('manifest.json'))
+                  src=Image.open(io.BytesIO(z.read('source.png'))).convert('RGB')
+                  mask=Image.open(io.BytesIO(z.read('mask.png'))).convert('L')
+              box=tuple(meta['global_crop'])
+              assert not ImageChops.difference(src,master.crop(box)).getbbox()
+              assert not ImageChops.difference(mask,official.resize(master.size,Image.Resampling.NEAREST).crop(box)).getbbox()
+              assert src.size==mask.size==(448,256)
+              report['input']=meta
+              src.save(out/'source.png'); mask.save(out/'mask.png')
+              size=(1792,1024)
+              base=np.array(src.resize(size,Image.Resampling.LANCZOS),dtype=np.float32)
+              land=np.array(mask.resize(size,Image.Resampling.NEAREST))>127
+              dist=distance_transform_edt(land); locked=dist<=24
+              coast=np.clip((dist-24)/32,0,1)
+              def save(a,name):
+                  Image.fromarray(np.clip(np.rint(a),0,255).astype('uint8')).save(out/name)
+              save(base,'lanczos.png')
+              energy=lambda a:float(np.abs(laplace(a.astype(float).mean(2))).mean())
+              report['baseline_energy']=energy(base)
+              def run_model(name,url,license_url,load):
+                  m=report['models'][name]={'weights_url':url,'license_url':license_url,'license_status':'repository identified; weights not commercially qualified'}
+                  try:
+                      path=Path(name+('.pb' if name=='fsrcnn' else '.pth'))
+                      urllib.request.urlretrieve(url,path)
+                      m['weights_sha256']=sha(path.read_bytes())
+                      infer=load(path)
+                      raw=[]; t=time.monotonic()
+                      for i,b in enumerate(meta['local_tiles']):
+                          arr=infer(np.array(src.crop(tuple(b))))
+                          assert arr.shape==(1024,1024,3),arr.shape
+                          assert np.isfinite(arr).all()
+                          save(arr,f'{name}-raw-{i}.png')
+                          raw.append(arr.astype(np.float32))
+                      m['inference_seconds']=time.monotonic()-t
+                      acc=np.zeros_like(base); blend=np.zeros_like(base)
+                      for i,x in enumerate([0,768]):
+                          b=base[:,x:x+1024]; r=raw[i]
+                          lr=gaussian_filter(r,(5,5,0)); lb=gaussian_filter(b,(5,5,0))
+                          compatible=np.clip((28-np.abs(lr-lb).mean(2))/18,0,1)
+                          ramp=np.ones(1024,dtype=np.float32)
+                          if i==0: ramp[-256:]=np.linspace(1,0,256)
+                          else: ramp[:256]=np.linspace(0,1,256)
+                          w=np.broadcast_to(ramp,(1024,1024))
+                          blend[:,x:x+1024]+=r*w[:,:,None]
+                          acc[:,x:x+1024]+=np.clip((r-lr)-(b-lb),-20,20)*(w*compatible)[:,:,None]
+                      final=np.clip(np.rint(base+0.8*acc*coast[:,:,None]),0,255).astype('uint8')
+                      baseline=base.astype('uint8'); final[locked]=baseline[locked]
+                      changed=np.any(final!=baseline,axis=2)
+                      assert not changed[locked].any()
+                      save(blend,f'{name}-blended.png'); save(final,f'{name}-protected.png')
+                      delta=final.astype(float)-base
+                      jumps=np.abs(np.diff(delta,axis=1)).mean(axis=(0,2))
+                      m.update(status='success',raw_overlap_mae=float(np.abs(raw[0][:,768:]-raw[1][:,:256]).mean()),protected_pixels=int(locked.sum()),protected_changed=int(changed[locked].sum()),changed_pixels=int(changed.sum()),raw_energy=energy(blend),protected_energy=energy(final),seam_jumps=[float(jumps[767]),float(jumps[1023])],median_jump=float(np.median(jumps)))
+                  except Exception as e:
+                      m.update(status='failure',error=str(e),traceback=traceback.format_exc())
+                      print(traceback.format_exc())
+              def load_fsrcnn(path):
+                  sr=cv2.dnn_superres.DnnSuperResImpl_create()
+                  sr.readModel(str(path)); sr.setModel('fsrcnn',4)
+                  sr.setPreferableBackend(cv2.dnn.DNN_BACKEND_OPENCV)
+                  sr.setPreferableTarget(cv2.dnn.DNN_TARGET_CPU)
+                  return lambda a: cv2.cvtColor(sr.upsample(cv2.cvtColor(a,cv2.COLOR_RGB2BGR)),cv2.COLOR_BGR2RGB)
+              def load_esrgan(path):
+                  torch.set_num_threads(4)
+                  model=ModelLoader(device='cpu').load_from_file(str(path)).eval()
+                  assert model.scale==4
+                  def infer(a):
+                      with torch.inference_mode():
+                          x=torch.from_numpy(a.copy()).permute(2,0,1).unsqueeze(0).float()/255
+                          y=model(x).clamp(0,1)[0].permute(1,2,0).numpy()*255
+                      return y
+                  return infer
+              run_model('fsrcnn','https://raw.githubusercontent.com/Saafke/FSRCNN_Tensorflow/master/models/FSRCNN_x4.pb','https://github.com/Saafke/FSRCNN_Tensorflow/blob/master/LICENSE',load_fsrcnn)
+              run_model('realesrgan','https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.2.4/RealESRGAN_x4plus_anime_6B.pth','https://github.com/xinntao/Real-ESRGAN/blob/master/LICENSE',load_esrgan)
+              names=['lanczos.png']+[f'{n}-{v}.png' for n,m in report['models'].items() if m['status']=='success' for v in ['blended','protected']]
+              panel=Image.new('RGB',(896,542*len(names)),'white'); draw=ImageDraw.Draw(panel)
+              for i,n in enumerate(names):
+                  draw.text((10,i*542+8),n,fill='black')
+                  panel.paste(Image.open(out/n).resize((896,512),Image.Resampling.LANCZOS),(0,i*542+30))
+              panel.save(out/'comparison.png')
+              report['status']='success' if all(m['status']=='success' for m in report['models'].values()) else 'partial'
+              assert any(m['status']=='success' for m in report['models'].values()),'No neural model succeeded'
+          finally:
+              report['output_sha256']={p.name:sha(p.read_bytes()) for p in out.glob('*.png')}
+              (out/'report.json').write_text(json.dumps(report,indent=2))
+              print(json.dumps(report,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bb-v3-cpu-superres
+          path: evidence/
+          retention-days: 7
