@@ -238,5 +238,88 @@ class CacheTests(unittest.TestCase):
             disk.evict()
             self.assertEqual(custom.read_bytes(),b"permanent")
 
+    def test_multikey_and_metrics(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve()
+            disk=DiskCache(root/"cache",root/"repo")
+            composer=Fixture()
+            def keyed(c,request):
+                key=hashlib.sha256(str(request["index"]).encode()).hexdigest()
+                return {"identityHash":key,"compositionHash":key}
+            service=PortraitCache(disk,composer,keyed)
+            def run(i):
+                return service.render({"index":i%5},64 if i%2 else 128)
+            with ThreadPoolExecutor(max_workers=12) as pool:
+                results=list(pool.map(run,range(100)))
+            self.assertEqual(composer.calls,5)
+            self.assertEqual(len({r["renderHash"] for r in results}),10)
+            self.assertEqual(disk.metrics["regenerations"],5)
+            self.assertEqual(disk.metrics["writes"],15)
+            self.assertEqual(disk.metrics["reused"],90)
+            self.assertEqual(disk.metrics["errors"],0)
+            with self.assertRaises(ValueError):
+                service.render({"index":0},17)
+            self.assertEqual(disk.metrics["errors"],1)
+
+    def test_unsafe_files(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve()
+            disk=DiskCache(root/"cache",root/"repo")
+            data=io.BytesIO()
+            Image.new("RGBA",(64,64),(1,2,3,255)).save(data,format="PNG")
+            key="a"*64
+            path=disk.path("L3",key)
+            permanent=root/"custom.png"
+            permanent.write_bytes(data.getvalue())
+            os.link(permanent,path)
+            for op in (lambda:disk.get("L3",key,64,"png"),lambda:disk.put("L3",key,64,"png",data.getvalue())):
+                with self.assertRaises(ValueError): op()
+            path.unlink()
+            try:
+                path.symlink_to(permanent)
+            except OSError:
+                # Windows runners may prohibit symlink creation; junction test
+                # below exercises directory redirects independently.
+                if os.name!="nt": raise
+            else:
+                with self.assertRaises(ValueError): disk.get("L3",key,64,"png")
+                with self.assertRaises(ValueError): disk.put("L3",key,64,"png",data.getvalue())
+                path.unlink()
+            target=root/"external"
+            target.mkdir()
+            linked=disk.root/"L2"
+            if os.name=="nt":
+                import subprocess
+                subprocess.run(["cmd","/c","mklink","/J",str(linked),str(target)],check=True,capture_output=True)
+            else:
+                linked.symlink_to(target,target_is_directory=True)
+            try:
+                with self.assertRaises(ValueError): disk.path("L2",key)
+            finally:
+                if os.name=="nt": linked.rmdir()
+                else: linked.unlink()
+            self.assertEqual(permanent.read_bytes(),data.getvalue())
+
+    def test_exact_eviction_thresholds(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve()
+            disk=DiskCache(root/"cache",root/"repo")
+            out=io.BytesIO()
+            Image.new("RGBA",(64,64),(1,2,3,255)).save(out,format="PNG")
+            keys=[str(i)*64 for i in range(1,7)]
+            for i,k in enumerate(keys):
+                disk.put("L3",k,64,"png",out.getvalue())
+                os.utime(disk.path("L3",k),(100+i*100,100+i*100))
+            unit=disk.path("L3",keys[0]).stat().st_size
+            disk.budget=14*unit
+            disk.evict()
+            self.assertEqual(disk.metrics["evicted"],0)
+            disk.budget=12*unit
+            disk.evict()
+            remaining=[k for k in keys if disk.path("L3",k).exists()]
+            self.assertEqual(remaining,keys[2:])
+            self.assertLessEqual(len(remaining)*unit,disk.budget*.5*disk.low)
+            self.assertEqual(disk.metrics["evictedBytes"],2*unit)
+
 if __name__=="__main__":
     unittest.main()

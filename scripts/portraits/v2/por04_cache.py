@@ -61,6 +61,8 @@ class DiskCache:
         return lock(self.root,level,key,timeout)
 
     def evict(self):
+        if self.root.resolve()!=self.root:
+            raise ValueError("UNSAFE_CACHE_ROOT")
         for level,share in (("L2",.5),("L3",.5)):
             entries=[]
             for path in (self.root/level).glob("*/*/*.bbcache"):
@@ -124,10 +126,18 @@ class DiskCache:
                 raise ValueError("UNSAFE_CACHE_PATH")
         return current / (key + ".bbcache")
 
+    @staticmethod
+    def check_file(path):
+        try:
+            s=path.lstat()
+        except FileNotFoundError:
+            return
+        if not stat.S_ISREG(s.st_mode) or s.st_nlink!=1 or path.resolve()!=path:
+            raise ValueError("UNSAFE_CACHE_FILE")
+
     def get(self, level, key, size, fmt):
         path = self.path(level,key)
-        if path.is_symlink():
-            raise ValueError("SYMLINK_FORBIDDEN")
+        self.check_file(path)
         try:
             fd=os.open(path,os.O_RDONLY|getattr(os,"O_NOFOLLOW",0)|getattr(os,"O_NONBLOCK",0))
             with os.fdopen(fd,"rb") as f:
@@ -165,8 +175,7 @@ class DiskCache:
         if len(payload)>MAX_ENTRY:
             raise ValueError("CACHE_ENTRY_TOO_LARGE")
         path = self.path(level,key)
-        if path.is_symlink():
-            raise ValueError("SYMLINK_FORBIDDEN")
+        self.check_file(path)
         fd, tmp = tempfile.mkstemp(prefix=".tmp-"+key+"-",dir=path.parent)
         try:
             with os.fdopen(fd,"wb") as f:
@@ -216,6 +225,13 @@ class PortraitCache:
         return data
 
     def render(self, request, size=512, fmt="png", profile="lossless"):
+        try:
+            return self._render(request,size,fmt,profile)
+        except Exception:
+            self.disk.metrics["errors"] += 1
+            raise
+
+    def _render(self,request,size,fmt,profile):
         if type(size) is not int or size not in (64,128,256,512):
             raise ValueError("INVALID_SIZE")
         options = encoder_options(fmt,profile)
@@ -226,12 +242,8 @@ class PortraitCache:
                    "webp":features.version("webp"),"zlib":features.version("zlib"),
                    "resampling":"LANCZOS-v1"}
         r = render_hash(c,size,fmt,encoder)
-        try:
-            with self.disk.guard("L3",r):
-                data = self._variant_locked(request,keys,r,size,fmt,options)
-        except Exception:
-            self.disk.metrics["errors"] += 1
-            raise
+        with self.disk.guard("L3",r):
+            data = self._variant_locked(request,keys,r,size,fmt,options)
         self.disk.evict()
         return {**keys,"renderHash":r,"bytes":data}
 
