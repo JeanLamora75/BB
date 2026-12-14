@@ -10,13 +10,13 @@ on:
 permissions:
   contents: read
 jobs:
-  hashes:
+  targeted:
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,4 +25,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: python -m pip install Pillow==11.3.0
       - run: python scripts/portraits/v2/test_por04_hashes.py -v
+      - run: python -m unittest scripts.portraits.v2.test_por04_cache -v
