@@ -1,0 +1,28 @@
+name: POR04 targeted qualification
+on:
+  push:
+    branches: [spike/por04-portrait-cache]
+    paths:
+      - 'scripts/portraits/v2/*por04*'
+      - 'src/data-studio/services/por04-*'
+      - '.github/workflows/por04-targeted.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  hashes:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python scripts/portraits/v2/test_por04_hashes.py -v
