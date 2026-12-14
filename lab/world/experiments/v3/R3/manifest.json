@@ -1,0 +1,700 @@
+{
+  "version": "R3-CT03",
+  "status": "experimental; no runtime integration",
+  "world_dimensions": [
+    10464,
+    7848
+  ],
+  "world_transform": [
+    7.226519337016574,
+    0.0,
+    0.0,
+    7.2265193370165735,
+    0.0,
+    0.0
+  ],
+  "geometry_sha256": "0561d03b71b1e15e033c6681d7b81a734366f739023a37286a6ed3bd2d0698cf",
+  "manifest_sha256": "9233feff484538945a80e13d9329358ab3dd243997dd39a87aa4bc9afece12a3",
+  "catalogue_sha256": "950ee85afb7aac17c1e0a57bc6c611be0da8012b722704a1aaec783370751039",
+  "regions": [
+    {
+      "id": "R01",
+      "name": "Pacifique",
+      "official_view_bounds": [
+        -45,
+        35,
+        510,
+        670
+      ],
+      "crop_box": [
+        0,
+        0,
+        3729,
+        5579
+      ],
+      "requested_box": [
+        -694,
+        -232,
+        3729,
+        5579
+      ],
+      "clipped_to_world": true,
+      "size": [
+        3729,
+        5579
+      ],
+      "neighbors_touching": [
+        "R02",
+        "R03"
+      ],
+      "regions_visible": [
+        "R02",
+        "R03",
+        "R04",
+        "R05",
+        "R11"
+      ],
+      "touching_neighbors_not_visible": [],
+      "sha256": "9fd5d5b9fe94c114a3db9ec1e7cbdba3f6cc9cb06a483e9fb49854aebef27339"
+    },
+    {
+      "id": "R02",
+      "name": "Rocheuses",
+      "official_view_bounds": [
+        198.0,
+        35.0,
+        411.0,
+        495.0
+      ],
+      "crop_box": [
+        1133,
+        0,
+        4698,
+        4188
+      ],
+      "requested_box": [
+        1133,
+        -105,
+        4698,
+        4188
+      ],
+      "clipped_to_world": true,
+      "size": [
+        3565,
+        4188
+      ],
+      "neighbors_touching": [
+        "R01",
+        "R03"
+      ],
+      "regions_visible": [
+        "R01",
+        "R03",
+        "R04",
+        "R05",
+        "R07"
+      ],
+      "touching_neighbors_not_visible": [],
+      "sha256": "5b9e108d8051aea6a506fa6eb3902905e7d517a0c4cd58127fee84353352a1d8"
+    },
+    {
+      "id": "R03",
+      "name": "Sud-Ouest",
+      "official_view_bounds": [
+        193.0,
+        286.0,
+        341.0,
+        408.0
+      ],
+      "crop_box": [
+        1148,
+        1771,
+        4106,
+        5311
+      ],
+      "requested_box": [
+        1148,
+        1771,
+        4106,
+        5311
+      ],
+      "clipped_to_world": false,
+      "size": [
+        2958,
+        3540
+      ],
+      "neighbors_touching": [
+        "R01",
+        "R02"
+      ],
+      "regions_visible": [
+        "R01",
+        "R02",
+        "R04",
+        "R05",
+        "R11"
+      ],
+      "touching_neighbors_not_visible": [],
+      "sha256": "1f6e6975d21b0c4ceb2951ed246cbe30b044246ca4553685f8bce52eb55ad992"
+    },
+    {
+      "id": "R04",
+      "name": "Grandes Plaines",
+      "official_view_bounds": [
+        390.0,
+        11.0,
+        414.0,
+        631.3333333333334
+      ],
+      "crop_box": [
+        2519,
+        0,
+        6110,
+        5099
+      ],
+      "requested_box": [
+        2519,
+        -377,
+        6110,
+        5099
+      ],
+      "clipped_to_world": true,
+      "size": [
+        3591,
+        5099
+      ],
+      "neighbors_touching": [
+        "R05",
+        "R06",
+        "R07"
+      ],
+      "regions_visible": [
+        "R02",
+        "R03",
+        "R05",
+        "R06",
+        "R07"
+      ],
+      "touching_neighbors_not_visible": [],
+      "sha256": "9e8e620d4c323861da3e7664e5fb2c717fad390456feb6b92e34cdf509a1d520"
+    },
+    {
+      "id": "R05",
+      "name": "Golfe du Mexique",
+      "official_view_bounds": [
+        352.0,
+        404.0,
+        698.0,
+        503.0
+      ],
+      "crop_box": [
+        2039,
+        2556,
+        8093,
+        6918
+      ],
+      "requested_box": [
+        2039,
+        2556,
+        8093,
+        6918
+      ],
+      "clipped_to_world": false,
+      "size": [
+        6054,
+        4362
+      ],
+      "neighbors_touching": [
+        "R04",
+        "R07",
+        "R08"
+      ],
+      "regions_visible": [
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R06",
+        "R07",
+        "R08",
+        "R09",
+        "R11",
+        "R12"
+      ],
+      "touching_neighbors_not_visible": [],
+      "sha256": "c764d35c10522d49d3da388be6f7e3f645627d92d9596c80123caeb3f1a0aa09"
+    },
+    {
+      "id": "R06",
+      "name": "Grands Lacs",
+      "official_view_bounds": [
+        638.0,
+        -6.0,
+        479.0,
+        503.0
+      ],
+      "crop_box": [
+        4264,
+        0,
+        8419,
+        3956
+      ],
+      "requested_box": [
+        4264,
+        -407,
+        8419,
+        3956
+      ],
+      "clipped_to_world": true,
+      "size": [
+        4155,
+        3956
+      ],
+      "neighbors_touching": [
+        "R04",
+        "R07",
+        "R09"
+      ],
+      "regions_visible": [
+        "R04",
+        "R05",
+        "R07",
+        "R08",
+        "R09",
+        "R10"
+      ],
+      "touching_neighbors_not_visible": [],
+      "sha256": "06122a361b5d25836786baf72de2e16751e6be50bad0207eeecfc33cd054bedc"
+    },
+    {
+      "id": "R07",
+      "name": "Centre-Est",
+      "official_view_bounds": [
+        553.0,
+        185.0,
+        570.0,
+        452.0
+      ],
+      "crop_box": [
+        3584,
+        1010,
+        8528,
+        4930
+      ],
+      "requested_box": [
+        3584,
+        1010,
+        8528,
+        4930
+      ],
+      "clipped_to_world": false,
+      "size": [
+        4944,
+        3920
+      ],
+      "neighbors_touching": [
+        "R04",
+        "R05",
+        "R06",
+        "R08",
+        "R09"
+      ],
+      "regions_visible": [
+        "R02",
+        "R04",
+        "R05",
+        "R06",
+        "R08",
+        "R09",
+        "R10"
+      ],
+      "touching_neighbors_not_visible": [],
+      "sha256": "cc86d68e63f2bcf3020b883df94af44cade2eb48a9684aa2f03459ccbe2728ac"
+    },
+    {
+      "id": "R08",
+      "name": "Sud-Est",
+      "official_view_bounds": [
+        846.123,
+        380.0,
+        440.0,
+        482.0
+      ],
+      "crop_box": [
+        5796,
+        2397,
+        9613,
+        6578
+      ],
+      "requested_box": [
+        5796,
+        2397,
+        9613,
+        6578
+      ],
+      "clipped_to_world": false,
+      "size": [
+        3817,
+        4181
+      ],
+      "neighbors_touching": [
+        "R05",
+        "R07",
+        "R09"
+      ],
+      "regions_visible": [
+        "R05",
+        "R06",
+        "R07",
+        "R09",
+        "R10",
+        "R12"
+      ],
+      "touching_neighbors_not_visible": [],
+      "sha256": "355a522c3ac82c948d777ffba84232e77f1b6ee84b1e822a990fc151f182ec9a"
+    },
+    {
+      "id": "R09",
+      "name": "Atlantique central",
+      "official_view_bounds": [
+        935.984772,
+        195.0,
+        472.3333333333333,
+        352.0
+      ],
+      "crop_box": [
+        6422,
+        1154,
+        10464,
+        4208
+      ],
+      "requested_box": [
+        6422,
+        1154,
+        10519,
+        4208
+      ],
+      "clipped_to_world": true,
+      "size": [
+        4042,
+        3054
+      ],
+      "neighbors_touching": [
+        "R06",
+        "R07",
+        "R08",
+        "R10"
+      ],
+      "regions_visible": [
+        "R05",
+        "R06",
+        "R07",
+        "R08",
+        "R10"
+      ],
+      "touching_neighbors_not_visible": [],
+      "sha256": "cdab977266354bfe3138fbd51e9f13f98dfaafcefccddf2b16b7db4c43d82d58"
+    },
+    {
+      "id": "R10",
+      "name": "Nord-Est",
+      "official_view_bounds": [
+        946.0,
+        -5.0,
+        478.0,
+        409.0
+      ],
+      "crop_box": [
+        6490,
+        0,
+        10464,
+        3216
+      ],
+      "requested_box": [
+        6490,
+        -332,
+        10636,
+        3216
+      ],
+      "clipped_to_world": true,
+      "size": [
+        3974,
+        3216
+      ],
+      "neighbors_touching": [
+        "R09"
+      ],
+      "regions_visible": [
+        "R06",
+        "R07",
+        "R09"
+      ],
+      "touching_neighbors_not_visible": [],
+      "sha256": "be0ed75b7d69d5aa12a7bd1a9829c787d89d5bd7a575800775ad5a940262af4b"
+    },
+    {
+      "id": "R11",
+      "name": "Alaska",
+      "official_view_bounds": [
+        2.0,
+        652.0,
+        574.0,
+        399.0
+      ],
+      "crop_box": [
+        0,
+        4423,
+        4578,
+        7848
+      ],
+      "requested_box": [
+        -401,
+        4423,
+        4578,
+        7884
+      ],
+      "clipped_to_world": true,
+      "size": [
+        4578,
+        3425
+      ],
+      "neighbors_touching": [],
+      "regions_visible": [
+        "R01",
+        "R03",
+        "R05"
+      ],
+      "touching_neighbors_not_visible": [],
+      "sha256": "5f78bba5bb22b6998d33cb96020bb4b6ab18fb017ea263ae770b74e4fb899d14"
+    },
+    {
+      "id": "R12",
+      "name": "Hawaï",
+      "official_view_bounds": [
+        1002.0,
+        778.0,
+        405.0,
+        289.0
+      ],
+      "crop_box": [
+        6948,
+        5413,
+        10461,
+        7848
+      ],
+      "requested_box": [
+        6948,
+        5413,
+        10461,
+        7920
+      ],
+      "clipped_to_world": true,
+      "size": [
+        3513,
+        2435
+      ],
+      "neighbors_touching": [],
+      "regions_visible": [
+        "R08"
+      ],
+      "touching_neighbors_not_visible": [],
+      "sha256": "f64d6facc590adc4d2759d28fe13234b8d0171d38b15ab0dff1b3be0112f3189"
+    }
+  ],
+  "sources": [
+    {
+      "run": 49267897958,
+      "artifact": 16740862229,
+      "sha256": "b25788339ae3e3e286581e3274233649d1e1976df70d0638bdab46a30525ce09",
+      "commit": "9a489147b62a51edad4d10879972dbfdfba7e19e"
+    },
+    {
+      "run": 49269801943,
+      "artifact": 16741028847,
+      "sha256": "2f01a3eb5ab903b7e3a6950cc427fcadf97211f66ed12f17ed285419424be251",
+      "commit": "ca3b48efc67f19adbb0c6a198da2f67b573a8186"
+    }
+  ],
+  "files": {
+    "master/mask-uhd.png": {
+      "sha256": "e70d70eef1a15f4d358a10e85628efba5df44135808ccdd7e7dd8eca2f9b189b",
+      "bytes": 157639,
+      "source_artifact": 16740862229,
+      "source_path": "mask-uhd.png"
+    },
+    "master/r3-global.png": {
+      "sha256": "a2824c882c58d065cf7ac20895c448cb5eeb53eed74451da9589638ce26f6311",
+      "bytes": 92073446,
+      "source_artifact": 16740862229,
+      "source_path": "r3-global.png"
+    },
+    "proofs/R3-report.json": {
+      "sha256": "08b7178c464dbc0450a3dadcdfdd62a14d2ccb8277b8235b5b1f052c6e642e07",
+      "bytes": 23787,
+      "source_artifact": 16740862229,
+      "source_path": "report.json"
+    },
+    "atlas/overview-review.png": {
+      "sha256": "21b24754dc42f948779555072ece8b06456f65989024a7c7d67ccf3a6cf25838",
+      "bytes": 3284755,
+      "source_artifact": 16741028847,
+      "source_path": "overview-review.png"
+    },
+    "atlas/atlas.png": {
+      "sha256": "6890c128f506e3f1bbb3f9802bd9b85af2d4af8213fac74ccbccb90997094389",
+      "bytes": 4832577,
+      "source_artifact": 16741028847,
+      "source_path": "atlas.png"
+    },
+    "regions/R07-selection.png": {
+      "sha256": "8867b2a4652cb6f01082945a7bf0e3eb361aff59dec7417a035b249eb3656a84",
+      "bytes": 11097,
+      "source_artifact": 16741028847,
+      "source_path": "regions/R07-selection.png"
+    },
+    "regions/R03-selection.png": {
+      "sha256": "6d4cfec1a0ca4b0c0be22844633cf85a50591647121ac7957960931358a07147",
+      "bytes": 7477,
+      "source_artifact": 16741028847,
+      "source_path": "regions/R03-selection.png"
+    },
+    "regions/R09-selection.png": {
+      "sha256": "73dee1b65f231061e20db691481e1b811a9f96154ddd61c1708fbf74566fd2a5",
+      "bytes": 8462,
+      "source_artifact": 16741028847,
+      "source_path": "regions/R09-selection.png"
+    },
+    "regions/R09-fond.png": {
+      "sha256": "cdab977266354bfe3138fbd51e9f13f98dfaafcefccddf2b16b7db4c43d82d58",
+      "bytes": 15284306,
+      "source_artifact": 16741028847,
+      "source_path": "regions/R09-fond.png"
+    },
+    "regions/R10-selection.png": {
+      "sha256": "40f1df3dd45099bd6858298b4476e11af6ac057927467bea3626ad09bf9e7d8b",
+      "bytes": 10356,
+      "source_artifact": 16741028847,
+      "source_path": "regions/R10-selection.png"
+    },
+    "regions/R10-fond.png": {
+      "sha256": "be0ed75b7d69d5aa12a7bd1a9829c787d89d5bd7a575800775ad5a940262af4b",
+      "bytes": 14308886,
+      "source_artifact": 16741028847,
+      "source_path": "regions/R10-fond.png"
+    },
+    "regions/R05-fond.png": {
+      "sha256": "c764d35c10522d49d3da388be6f7e3f645627d92d9596c80123caeb3f1a0aa09",
+      "bytes": 32591782,
+      "source_artifact": 16741028847,
+      "source_path": "regions/R05-fond.png"
+    },
+    "regions/R06-fond.png": {
+      "sha256": "06122a361b5d25836786baf72de2e16751e6be50bad0207eeecfc33cd054bedc",
+      "bytes": 21724079,
+      "source_artifact": 16741028847,
+      "source_path": "regions/R06-fond.png"
+    },
+    "regions/R11-selection.png": {
+      "sha256": "8f0c95577e5a40160b505781aa826cd80f29c35f6d055fccf7a12abf66473bfa",
+      "bytes": 11594,
+      "source_artifact": 16741028847,
+      "source_path": "regions/R11-selection.png"
+    },
+    "regions/R01-fond.png": {
+      "sha256": "9fd5d5b9fe94c114a3db9ec1e7cbdba3f6cc9cb06a483e9fb49854aebef27339",
+      "bytes": 24927751,
+      "source_artifact": 16741028847,
+      "source_path": "regions/R01-fond.png"
+    },
+    "regions/R02-selection.png": {
+      "sha256": "61b0aaa642adbc1733f756125b931387a989da180b6c0d0eead88e9bf13e2888",
+      "bytes": 10731,
+      "source_artifact": 16741028847,
+      "source_path": "regions/R02-selection.png"
+    },
+    "regions/R05-selection.png": {
+      "sha256": "f645a94e231e625510cba380753e9f0d856969d333ef47922afc5e37b1428346",
+      "bytes": 16367,
+      "source_artifact": 16741028847,
+      "source_path": "regions/R05-selection.png"
+    },
+    "regions/R08-fond.png": {
+      "sha256": "355a522c3ac82c948d777ffba84232e77f1b6ee84b1e822a990fc151f182ec9a",
+      "bytes": 17751258,
+      "source_artifact": 16741028847,
+      "source_path": "regions/R08-fond.png"
+    },
+    "regions/R01-selection.png": {
+      "sha256": "52cc35b703d1ceb96cdc3e3de5359d8db8f01f29735428dbdaafdaee1f1ccbf0",
+      "bytes": 20573,
+      "source_artifact": 16741028847,
+      "source_path": "regions/R01-selection.png"
+    },
+    "regions/R03-fond.png": {
+      "sha256": "1f6e6975d21b0c4ceb2951ed246cbe30b044246ca4553685f8bce52eb55ad992",
+      "bytes": 14631718,
+      "source_artifact": 16741028847,
+      "source_path": "regions/R03-fond.png"
+    },
+    "regions/R07-fond.png": {
+      "sha256": "cc86d68e63f2bcf3020b883df94af44cade2eb48a9684aa2f03459ccbe2728ac",
+      "bytes": 28324293,
+      "source_artifact": 16741028847,
+      "source_path": "regions/R07-fond.png"
+    },
+    "regions/R06-selection.png": {
+      "sha256": "0f9280119afec75f39a61006cbf9467f8308f76dc19095ad601f0f9187806e9a",
+      "bytes": 13913,
+      "source_artifact": 16741028847,
+      "source_path": "regions/R06-selection.png"
+    },
+    "regions/R11-fond.png": {
+      "sha256": "5f78bba5bb22b6998d33cb96020bb4b6ab18fb017ea263ae770b74e4fb899d14",
+      "bytes": 16163711,
+      "source_artifact": 16741028847,
+      "source_path": "regions/R11-fond.png"
+    },
+    "regions/R08-selection.png": {
+      "sha256": "dbd5966c4c8d8384b2bf60f848d42116ecd22ccde0f64df16383a1fa3a76019e",
+      "bytes": 13354,
+      "source_artifact": 16741028847,
+      "source_path": "regions/R08-selection.png"
+    },
+    "regions/R04-fond.png": {
+      "sha256": "9e8e620d4c323861da3e7664e5fb2c717fad390456feb6b92e34cdf509a1d520",
+      "bytes": 25681545,
+      "source_artifact": 16741028847,
+      "source_path": "regions/R04-fond.png"
+    },
+    "regions/R04-selection.png": {
+      "sha256": "6269c9a1c509cc0e3d4ea8be260130af3a6761a28b181112c2a66fc95293f4fc",
+      "bytes": 13149,
+      "source_artifact": 16741028847,
+      "source_path": "regions/R04-selection.png"
+    },
+    "regions/R12-fond.png": {
+      "sha256": "f64d6facc590adc4d2759d28fe13234b8d0171d38b15ab0dff1b3be0112f3189",
+      "bytes": 7089403,
+      "source_artifact": 16741028847,
+      "source_path": "regions/R12-fond.png"
+    },
+    "regions/R02-fond.png": {
+      "sha256": "5b9e108d8051aea6a506fa6eb3902905e7d517a0c4cd58127fee84353352a1d8",
+      "bytes": 21312378,
+      "source_artifact": 16741028847,
+      "source_path": "regions/R02-fond.png"
+    },
+    "regions/R12-selection.png": {
+      "sha256": "bc8b0f3838ef59c720976c4bb19c5607700198d94245339af6e4789434e314aa",
+      "bytes": 4693,
+      "source_artifact": 16741028847,
+      "source_path": "regions/R12-selection.png"
+    },
+    "proofs/CT02-CT03-report.json": {
+      "sha256": "892402c514f866b3f53a3cca186fce2bbb7824c4c933a2f5d5d974c13e161e14",
+      "bytes": 337694,
+      "source_artifact": 16741028847,
+      "source_path": "report.json"
+    }
+  }
+}
