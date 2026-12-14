@@ -1,5 +1,9 @@
 name: POR03 qualification
 on:
+  push:
+    branches: [spike/por03-portrait-composition]
+    paths:
+      - 'docs/architecture/por03/final-qualification-request.json'
   workflow_dispatch:
 concurrency:
   group: por03-full-${{ github.ref }}

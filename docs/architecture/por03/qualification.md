@@ -58,6 +58,9 @@ Les preuves antérieures ne sont pas assimilées à une validation du nouveau co
 - CA34 : test d'équité sous flux interactif publié.
 - CA35 : test de perte du véritable processus de rendu et reprise avec identité des pixels publié.
 - CA38 : tests de troncature et de corruption SHA-256 du transport publiés.
-- CA39 : seuils inchangés, contrôle bloquant automatisé.
+- CA39 : décision actualisée ci-dessous.
 - CA40 : campagnes intégrales Windows/Linux obligatoires ; verdict distant du nouveau code requis.
 Les nouveaux tests sont à qualifier, pas présumés réussis. Les autres critères partiels du tableau restent ouverts tant que leurs preuves ne sont pas consolidées. Le verdict automatique des exigences mesurables ne suffit pas à lui seul à homologuer les 40 critères.
+
+## Décision propriétaire — 14 décembre 2026 (choix B)
+Deux workers par défaut, un worker également qualifié. CA28/CA29 : quatre workers facultatifs, fonctionnement, intégrité, résilience et budgets mémoire toujours obligatoires. CA39 : seuils P95 humains/orcs 100 ms, elfes 200 ms, nains 300 ms bloquants à un et deux workers sur Windows et Linux. À quatre workers, mesure P95 obligatoire mais dépassement non bloquant. Aucun autre critère assoupli. C1–C4 intégrales et profilage conservés. Le verdict automatique ne clôture pas à lui seul les 40 critères. Qualification finale explicitement demandée par le propriétaire ; résultats attendus sur le commit de cette décision.
