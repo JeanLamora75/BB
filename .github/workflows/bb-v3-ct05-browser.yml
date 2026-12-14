@@ -1,4 +1,4 @@
-name: BB V3 CT05 NAV R2 qualification
+name: BB V3 CT05 NAV R2.1 qualification
 on:
   push:
     branches: [spike/world-map-ux-v3]
@@ -17,7 +17,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: ff9ad1b8bc940d119352bfee654e0cf5c18876d4
+          ref: fba44d679877bc58755106949fdb6827e41a5fe7
           path: prototype
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -49,7 +49,7 @@ jobs:
               a=am['assets'][am['profiles']['hd']['markers']['B04-'+cat+'01']]
               assert hashlib.sha256((assets/a['path']).read_bytes()).hexdigest()==a['sha256']
           assert hashlib.sha256((root.parent/'master/mask-uhd.png').read_bytes()).hexdigest()=='e70d70eef1a15f4d358a10e85628efba5df44135808ccdd7e7dd8eca2f9b189b'
-          out=Path('evidence'); report={'source_commit':'92ef748f5620209e3653b18db0e4b49ca7e12134','prototype_commit':'ff9ad1b8bc940d119352bfee654e0cf5c18876d4','artistic_reference':'CT05-R3 user approved','viewports':[]}
+          out=Path('evidence'); report={'source_commit':'92ef748f5620209e3653b18db0e4b49ca7e12134','prototype_commit':'fba44d679877bc58755106949fdb6827e41a5fe7','artistic_reference':'CT05-R3 user approved','viewports':[]}
           with sync_playwright() as p:
               browser=p.chromium.launch()
               report['browser']=browser.version
@@ -63,9 +63,16 @@ jobs:
                       page.wait_for_function('BB.state().needed>0 && BB.state().loaded===BB.state().needed')
                       s=page.evaluate('BB.state()')
                       if s['badgeCollisions']: badge_errors.append(s['badgeCollisions'])
+                      dom=page.evaluate("""() => {const badges=[...document.querySelectorAll('.group-count')].map(e=>e.getBoundingClientRect()),pins=[...document.querySelectorAll('.pin')].map(e=>e.getBoundingClientRect()),v=document.querySelector('#view').getBoundingClientRect();const hit=(a,b)=>a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom;return badges.reduce((n,a,i)=>n+Number(a.left<v.left||a.top<v.top||a.right>v.right||a.bottom>v.bottom)+[...pins,...badges.slice(i+1)].filter(b=>hit(a,b)).length,0)}""")
+                      if dom: dom_badge_errors.append(dom)
                       return s
-                  badge_errors=[]
+                  badge_errors=[]; dom_badge_errors=[]; group_catalog_errors=[]; catalog_checks=[]
                   start=settle();page.screenshot(path=str(out/f'world-{width}.png'))
+                  overview_visible=page.locator('#overview').is_visible()
+                  if width==390:
+                      assert overview_visible
+                      page.click('#explore');assert settle()['zoom']>1
+                      page.click('#reset');settle()
                   ids=page.evaluate('BB.ids'); assert len(ids)==len(set(ids))==340
                   assert page.locator('#destination option').count()==340
                   decoded=page.evaluate('BB.decodeAll()');assert len(decoded)==454
@@ -91,6 +98,12 @@ jobs:
                       page.select_option('#region',rid);s=settle();samples.append({'region':rid,'state':s})
                       if 'BB-D' in page.locator('#info').inner_text():stale.append(rid)
                       if width==1280:page.screenshot(path=str(out/f'{rid}.png'))
+                      expected={d['id'] for d in s['hidden']}|set(s['outside'])
+                      if expected:
+                          page.click('#groups')
+                          actual=set(page.locator('#members [data-target]').evaluate_all('(es)=>es.map(e=>e.dataset.target)'))
+                          catalog_checks.append({'region':rid,'expected':len(expected),'actual':len(actual),'ok':actual==expected})
+                          if actual!=expected:group_catalog_errors.append(rid)
                   page.click('#reset');settle()
                   zooms=[]
                   for i in range(9):
@@ -114,12 +127,26 @@ jobs:
                           if member.count():
                               member.click();v=settle();group_test={'id':target['id'],'visible':target['id'] in v['visible']};break
                   page.screenshot(path=str(out/f'focus-{width}.png'))
-                  report['viewports'].append({'width':width,'height':height,'dpr':dpr,'decoded':sum(t['ok'] for t in decoded),'failed_decodes':[t for t in decoded if not t['ok']],'destinations_accessible':checked,'anchors':anchors,'anchors_passed':sum(a['ok'] for a in anchors),'max_anchor_error_css':max((max(abs(a['dx_css']),abs(a['dy_css'])) for a in anchors),default=None),'badge_errors':badge_errors,'stale_region_selection':stale,'failures':failures,'regions':samples,'levels_seen':sorted(set(s['z'] for s in states)),'pan_changed':(before['cx'],before['cy'])!=(after['cx'],after['cy']),'keyboard_changed':(after['cx'],after['cy'])!=(keyboard['cx'],keyboard['cy']),'zoom_out_changed':minus['zoom']<keyboard['zoom'],'wheel_changed':wheel['zoom']>minus['zoom'],'group_test':group_test,'max_collisions':max(s['collisions'] for s in states),'max_clipped':max(s['clipped'] for s in states),'page_errors':errors,'median_focus_seconds':sorted(timings)[len(timings)//2],'max_focus_seconds':max(timings)})
+                  # A distinct catalog path must reveal an actually hidden or edge-deferred destination.
+                  catalog_focus=None
+                  for rid in page.evaluate('BB.regions'):
+                      page.select_option('#region',rid);s=settle()
+                      targets=[a['id'] for a in s['hidden']]+s['outside']
+                      if targets:
+                          target=targets[0];page.click('#groups');page.locator('[data-target="'+target+'"]').click();s=settle()
+                          catalog_focus={'id':target,'visible':target in s['visible']};break
+                  # Inspect actual animation-frame states at a level boundary, independently from fixed settle delay.
+                  page.click('#reset');settle()
+                  transition=page.evaluate("""async()=>{const frames=[];const initial=BB.state().z;BB.zoomAt(4);const start=performance.now();while(performance.now()-start<550){await new Promise(requestAnimationFrame);const s=BB.state();frames.push({z:s.z,active:s.transitionActive,alpha:s.targetAlpha,fallback:s.fallbackTiles,t:performance.now()-start})}return {initial,frames}}""")
+                  final=settle();transition['final']=final['z'];transition['observed_blend']=any(f['active'] and 0<f['alpha']<1 and f['fallback']>0 for f in transition['frames'])
+                  render_ms=sorted(page.evaluate('BB.renderMetrics()'))
+                  render_stats={'samples':len(render_ms),'median_ms':render_ms[len(render_ms)//2],'p95_ms':render_ms[min(len(render_ms)-1,int(.95*len(render_ms)))],'max_ms':max(render_ms)}
+                  report['viewports'].append({'width':width,'height':height,'dpr':dpr,'decoded':sum(t['ok'] for t in decoded),'failed_decodes':[t for t in decoded if not t['ok']],'destinations_accessible':checked,'anchors':anchors,'anchors_passed':sum(a['ok'] for a in anchors),'max_anchor_error_css':max((max(abs(a['dx_css']),abs(a['dy_css'])) for a in anchors),default=None),'badge_errors':badge_errors,'dom_badge_errors':dom_badge_errors,'group_catalog_errors':group_catalog_errors,'catalog_checks':catalog_checks,'catalog_focus':catalog_focus,'overview_visible':overview_visible,'transition':transition,'render_stats':render_stats,'stale_region_selection':stale,'failures':failures,'regions':samples,'levels_seen':sorted(set(s['z'] for s in states)),'pan_changed':(before['cx'],before['cy'])!=(after['cx'],after['cy']),'keyboard_changed':(after['cx'],after['cy'])!=(keyboard['cx'],keyboard['cy']),'zoom_out_changed':minus['zoom']<keyboard['zoom'],'wheel_changed':wheel['zoom']>minus['zoom'],'group_test':group_test,'max_collisions':max(s['collisions'] for s in states),'max_clipped':max(s['clipped'] for s in states),'page_errors':errors,'median_focus_seconds':sorted(timings)[len(timings)//2],'max_focus_seconds':max(timings)})
                   print(width,checked,'/340',flush=True)
                   page.close()
               browser.close()
-          report['qualified']=all(v['decoded']==454 and v['destinations_accessible']==340 and v['anchors_passed']==340 and not v['badge_errors'] and not v['stale_region_selection'] and v['levels_seen']==[-1,0,1,2] and v['pan_changed'] and v['keyboard_changed'] and v['zoom_out_changed'] and v['wheel_changed'] and v['group_test'] and v['group_test']['visible'] and not v['max_collisions'] and not v['max_clipped'] and not v['page_errors'] for v in report['viewports'])
-          report['limitations']=['Chromium only; no physical touch gesture or assistive technology test','focus timings measured on local CI HTTP server, not production network','alpha collision uses sampled sprite mask; count rectangles independently checked by layout engine; shadows excluded','prototype styling approximates approved Pillow review; no exact pixel equivalence claimed; transitions visually reviewed, not frame-by-frame qualified']
+          report['qualified']=all(v['decoded']==454 and v['destinations_accessible']==340 and v['anchors_passed']==340 and not v['badge_errors'] and not v['dom_badge_errors'] and not v['group_catalog_errors'] and v['catalog_focus'] and v['catalog_focus']['visible'] and v['transition']['observed_blend'] and v['transition']['initial']!=v['transition']['final'] and not v['stale_region_selection'] and v['levels_seen']==[-1,0,1,2] and v['pan_changed'] and v['keyboard_changed'] and v['zoom_out_changed'] and v['wheel_changed'] and v['group_test'] and v['group_test']['visible'] and not v['max_collisions'] and not v['max_clipped'] and not v['page_errors'] for v in report['viewports'])
+          report['limitations']=['Chromium only; no physical touch gesture or assistive technology test','focus timings measured on local CI HTTP server, not production network','alpha collision uses sampled sprite mask; count rectangles independently checked against DOM bounds; shadows excluded','prototype styling approximates approved Pillow review; no exact pixel equivalence claimed; transition frame samples verify blending at one level boundary, not universal fluidity; render timings measure JavaScript draw cost, not GPU presentation']
           (out/'report.json').write_text(json.dumps(report,indent=2))
           print('QUALIFIED',report['qualified'],flush=True)
           assert report['qualified'], 'NAV qualification failed; inspect report.json'
@@ -127,6 +154,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: bb-v3-ct05-nav-r2
+          name: bb-v3-ct05-nav-r2-1
           path: evidence/
           retention-days: 7
