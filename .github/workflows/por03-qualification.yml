@@ -1,11 +1,9 @@
 name: POR03 qualification
 on:
-  push:
-    branches: [spike/por03-portrait-composition]
   workflow_dispatch:
 concurrency:
-  group: por03-${{ github.ref }}
-  cancel-in-progress: true
+  group: por03-full-${{ github.ref }}
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
