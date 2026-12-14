@@ -1,0 +1,141 @@
+name: BB V3 CPU R2 four tiles
+on:
+  workflow_dispatch:
+  push:
+    branches: [spike/world-map-ux-v3]
+    paths: [.github/workflows/bb-v3-cpu-r2-4tiles.yml]
+permissions:
+  contents: read
+jobs:
+  r2:
+    if: github.ref == 'refs/heads/spike/world-map-ux-v3'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      CUDA_VISIBLE_DEVICES: ''
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install spandrel==0.4.2 numpy==2.2.6 pillow==11.3.0 scipy==1.15.3
+      - name: R2 authenticated four-tile CPU composition
+        run: |
+          mkdir -p evidence
+          python -u - <<'PY'
+          import hashlib, json, time, urllib.request, traceback
+          from pathlib import Path
+          import numpy as np
+          import torch
+          from spandrel import ModelLoader
+          from PIL import Image, ImageDraw
+          from scipy.ndimage import distance_transform_edt, gaussian_filter, laplace
+          out=Path('evidence')
+          root=Path('lab/world/experiments/v3/R00/master')
+          sha=lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+          report={'status':'started','production':False,'device':'cpu','external_gpu_requests':0,'license':'weights not commercially qualified','variants':{}}
+          def save(a,name):
+              Image.fromarray(np.clip(np.rint(a),0,255).astype(np.uint8)).save(out/name)
+          def smooth(t):
+              t=np.clip(t,0,1); return t*t*(3-2*t)
+          def energy(a):
+              return float(np.abs(laplace(a.astype(np.float32).mean(2))).mean())
+          def seams(a,base):
+              d=a.astype(np.float32)-base
+              x=np.abs(np.diff(d,axis=1)).mean(axis=(0,2)); y=np.abs(np.diff(d,axis=0)).mean(axis=(1,2))
+              return {'x_boundaries':[float(x[i-1]) for i in (768,1024)],'y_boundaries':[float(y[i-1]) for i in (768,1024)],'x_median':float(np.median(x)),'y_median':float(np.median(y)),'central_mean_gradient':float((np.abs(np.diff(d[768:1024,768:1024],axis=0)).mean()+np.abs(np.diff(d[768:1024,768:1024],axis=1)).mean())/2)}
+          try:
+              mp=root/'R00-V3-4secteurs-HD-assemble.png'; kp=root/'R00-V3-masque-officiel.png'
+              expected_master='84c01f7bc3d3e8388988ea7dc2f83f94230bc12ace494e4c043cc5bc4c80a59c'
+              expected_mask='6c6449963579c023983d2abf34197f89160390acbbc70342ee97fecd735dd5e1'
+              assert sha(mp)==expected_master and sha(kp)==expected_mask
+              master=Image.open(mp).convert('RGB'); official=Image.open(kp).convert('L')
+              assert master.size==(2616,1962) and official.size==(1792,1344)
+              assert set(np.unique(np.asarray(official)))=={0,255}
+              box=(1280,768,1728,1216)
+              src=master.crop(box); mask=official.resize(master.size,Image.Resampling.NEAREST).crop(box)
+              src.save(out/'source.png'); mask.save(out/'mask.png')
+              report.update(master_sha256=sha(mp),mask_sha256=sha(kp),global_crop=box,output_size=[1792,1792],tile_size=256,overlap=64)
+              base=np.array(src.resize((1792,1792),Image.Resampling.LANCZOS),dtype=np.float32)
+              mask_hd=mask.resize((1792,1792),Image.Resampling.NEAREST); mask_hd.save(out/'mask-hd.png')
+              land=np.asarray(mask_hd)>127; dist=distance_transform_edt(land); locked=dist<=24
+              coast=smooth((dist-24)/48).astype(np.float32)
+              save(base,'lanczos.png'); report['baseline_energy']=energy(base)
+              url='https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.2.4/RealESRGAN_x4plus_anime_6B.pth'
+              weights=Path('RealESRGAN_x4plus_anime_6B.pth'); urllib.request.urlretrieve(url,weights)
+              report.update(weights_url=url,weights_sha256=sha(weights))
+              assert sha(weights)=='f872d837d3c90ed2e05227bed711af5671a6fd1c9f7d7e91c911a61f155e99da'
+              torch.set_num_threads(4)
+              model=ModelLoader(device='cpu').load_from_file(str(weights)).eval(); assert model.scale==4
+              tiles=[(0,0),(192,0),(0,192),(192,192)]
+              raw=[]; t=time.monotonic()
+              for i,(x,y) in enumerate(tiles):
+                  im=src.crop((x,y,x+256,y+256)); im.save(out/f'input-{i}.png')
+                  with torch.inference_mode():
+                      a=torch.from_numpy(np.array(im)).permute(2,0,1).unsqueeze(0).float()/255
+                      b=model(a).clamp(0,1)[0].permute(1,2,0).numpy()*255
+                  assert b.shape==(1024,1024,3) and np.isfinite(b).all()
+                  raw.append(b.astype(np.float32)); save(b,f'raw-{i}.png')
+              report['inference_seconds']=time.monotonic()-t
+              report['raw_overlap_mae']={
+                  'top':float(np.abs(raw[0][:,768:]-raw[1][:,:256]).mean()),
+                  'bottom':float(np.abs(raw[2][:,768:]-raw[3][:,:256]).mean()),
+                  'left':float(np.abs(raw[0][768:]-raw[2][:256]).mean()),
+                  'right':float(np.abs(raw[1][768:]-raw[3][:256]).mean()),
+                  'center_max_pair':max(float(np.abs(a-b).mean()) for i,a in enumerate([raw[0][768:,768:],raw[1][768:,:256],raw[2][:256,768:],raw[3][:256,:256]]) for b in [raw[0][768:,768:],raw[1][768:,:256],raw[2][:256,768:],raw[3][:256,:256]][i+1:])}
+              blend=np.zeros_like(base); total=np.zeros(base.shape[:2],np.float32)
+              ramp=smooth(np.linspace(0,1,256,dtype=np.float32))
+              for (x,y),a in zip(tiles,raw):
+                  wx=np.ones(1024,np.float32); wy=wx.copy()
+                  if x==0: wx[-256:]=1-ramp
+                  else: wx[:256]=ramp
+                  if y==0: wy[-256:]=1-ramp
+                  else: wy[:256]=ramp
+                  w=wy[:,None]*wx[None,:]; X=x*4; Y=y*4
+                  blend[Y:Y+1024,X:X+1024]+=a*w[:,:,None]; total[Y:Y+1024,X:X+1024]+=w
+              assert np.allclose(total,1,atol=1e-6)
+              blend/=total[:,:,None]; save(blend,'raw-blended.png')
+              # Filter on common canvas, not independently per tile.
+              low=lambda a,s:gaussian_filter(a,(s,s,0))
+              d=blend-base; broad=low(d,5); fine=d-low(d,1.1); mid=low(d,1.1)-broad
+              compatible=smooth((28-np.abs(broad).mean(2))/18)
+              # Keep source microtexture; reduce synthetic sharp contours in already strong edges.
+              edge=np.abs(laplace(base.mean(2))); edge_gate=1-0.65*smooth((edge-5)/20)
+              for name,gain,cap,mid_gain in [('r2-soft',0.45,12,0.20),('r2-natural',0.65,16,0.35),('r2-detail',0.85,20,0.45)]:
+                  correction=np.clip(gain*(fine*edge_gate[:,:,None]+mid_gain*mid),-cap,cap)
+                  final=np.clip(np.rint(base+correction*(coast*compatible)[:,:,None]),0,255).astype(np.uint8)
+                  final[locked]=base[locked].astype(np.uint8)
+                  changed=np.any(final!=base,axis=2); assert not changed[locked].any()
+                  save(final,name+'.png')
+                  report['variants'][name]={'gain':gain,'cap':cap,'mid_gain':mid_gain,'energy':energy(final),'changed_pixels':int(changed.sum()),'protected_pixels':int(locked.sum()),'protected_changed':int(changed[locked].sum()),'seams':seams(final,base)}
+              names=['lanczos','raw-blended','r2-soft','r2-natural','r2-detail']
+              panel=Image.new('RGB',(3*448,2*478),'white'); draw=ImageDraw.Draw(panel)
+              for i,name in enumerate(names):
+                  x=(i%3)*448; y=(i//3)*478; draw.text((x+8,y+8),name,fill='black')
+                  panel.paste(Image.open(out/(name+'.png')).resize((448,448),Image.Resampling.LANCZOS),(x,y+30))
+              panel.save(out/'comparison.png')
+              zoom=Image.new('RGB',(3*512,2*542),'white'); draw=ImageDraw.Draw(zoom)
+              for i,name in enumerate(names):
+                  x=(i%3)*512; y=(i//3)*542; draw.text((x+8,y+8),name,fill='black')
+                  zoom.paste(Image.open(out/(name+'.png')).crop((640,640,1152,1152)),(x,y+30))
+              zoom.save(out/'junction-detail.png')
+              report['status']='success'
+          except Exception:
+              report['status']='failed'; report['error']=traceback.format_exc(); raise
+          finally:
+              report['output_sha256']={p.name:sha(p) for p in sorted(out.glob('*.png'))}
+              (out/'report.json').write_text(json.dumps(report,indent=2))
+              print(json.dumps(report,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bb-v3-cpu-r2-4tiles
+          path: evidence/
+          retention-days: 7
