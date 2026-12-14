@@ -1,0 +1,37 @@
+name: POR03 fast Windows
+on:
+  push:
+    branches: [spike/por03-portrait-composition]
+    paths:
+      - 'scripts/portraits/v2/por03/**'
+      - 'src/portraits/**'
+      - 'tests/portraits/**'
+      - '.github/workflows/por03-fast.yml'
+  workflow_dispatch:
+concurrency:
+  group: por03-fast-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  fast:
+    if: github.ref == 'refs/heads/spike/por03-portrait-composition'
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt psutil==7.0.0
+      - run: python -m unittest scripts.portraits.v2.por03.test_composer scripts.portraits.v2.por03.test_resource_integrity -v
+      - run: node tests/portraits/por03-fast-performance.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: por03-fast-windows
+          path: por03-fast-results/
