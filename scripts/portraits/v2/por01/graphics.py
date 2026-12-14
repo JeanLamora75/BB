@@ -43,7 +43,9 @@ def validate_graphics(config, catalogue, manifest, root, *, production=True, ver
         if key in ("scar", "tattoo"):
             for value in marks["scars" if key == "scar" else "tattoos"]:
                 check_ref(key, value, slot["options"])
-        elif key not in components or components[key] is None:
+        elif key not in components:
+            error("OPTIONAL_SLOT_NOT_EXPLICIT" if slot["optional"] else "REQUIRED_COMPONENT", slot=key)
+        elif components[key] is None:
             if not slot["optional"]:
                 error("REQUIRED_COMPONENT", slot=key)
         else:
