@@ -3,6 +3,14 @@ import {createInterface} from 'node:readline';
 import {performance} from 'node:perf_hooks';
 import {randomUUID} from 'node:crypto';
 
+export function validWorkerReply(result,id){
+  if(!result||result.id!==id||typeof result.ok!=='boolean')return false;
+  if(!result.ok)return result.png===undefined&&Array.isArray(result.diagnostics)&&result.diagnostics.length>0;
+  if(typeof result.png!=='string'||!result.metrics||!result.provenance)return false;
+  const b=Buffer.from(result.png,'base64');
+  return b.length>=45&&b.toString('base64')===result.png&&b.subarray(0,8).toString('hex')==='89504e470d0a1a0a'&&b.readUInt32BE(16)===512&&b.readUInt32BE(20)===512&&b[25]===6&&b.subarray(-12).toString('hex')==='0000000049454e44ae426082';
+}
+
 const failure=(code,id)=>({ok:false,id,diagnostics:[{code}]});
 export class CompositionService {
   constructor({root=process.cwd(),python='python',workers=2,maxQueue=64,timeoutMs=30000,maxRetries=1}={}){
@@ -46,7 +54,7 @@ export class CompositionService {
       let result;
       try{
         result=JSON.parse(line);
-        if(result.id!==job.payload.id||typeof result.ok!=='boolean'||(result.ok&&(!result.png||!result.metrics)))throw Error();
+        if(!validWorkerReply(result,job.payload.id))throw Error('INVALID_WORKER_REPLY');
       }catch{this.broken(slot,child);return;}
       slot.job=null;
       result.metrics={...result.metrics,waitMs:job.waitMs,attempts:job.attempt};
