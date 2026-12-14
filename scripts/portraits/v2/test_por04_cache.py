@@ -3,6 +3,8 @@ import hashlib
 import io
 import tempfile
 import unittest
+import os
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from PIL import Image
 from scripts.portraits.v2.por04_cache import DiskCache, PortraitCache
@@ -47,6 +49,40 @@ class CacheTests(unittest.TestCase):
                 cache.render({"portrait_path":"custom.png"})
             with self.assertRaises(ValueError):
                 disk.path("L2","../bad")
+
+    def test_single_flight_and_eviction(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve()
+            disk=DiskCache(root/"cache",root/"repo")
+            composer=Fixture()
+            cache=PortraitCache(disk,composer,projection)
+            with ThreadPoolExecutor(max_workers=12) as pool:
+                results=list(pool.map(lambda _:cache.render({},64),range(100)))
+            self.assertEqual(composer.calls,1)
+            self.assertTrue(all(r==results[0] for r in results))
+            key=results[0]["renderHash"]
+            path=disk.path("L3",key)
+            disk.budget=100
+            with disk.guard("L3",key):
+                disk.evict()
+                self.assertTrue(path.exists())
+            disk.evict()
+            self.assertFalse(path.exists())
+            self.assertGreater(disk.metrics["evicted"],0)
+
+    def test_recover(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve()
+            disk=DiskCache(root/"cache",root/"repo")
+            key="c"*64
+            path=disk.path("L2",key).parent/(".tmp-"+key+"-abandoned")
+            path.write_bytes(b"partial")
+            os.utime(path,(1,1))
+            with disk.guard("L2",key):
+                disk.recover()
+                self.assertTrue(path.exists())
+            disk.recover()
+            self.assertFalse(path.exists())
 
 if __name__=="__main__":
     unittest.main()
