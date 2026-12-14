@@ -37,12 +37,15 @@ class ResourceCache(LabCache):
         self.manifest = dict(manifest['resources'])
 
     def get(self, group, key, factory, limit):
-        if group == 'bytes' and self.manifest is not None:
+        # Verified immutable bytes already resident need no repeated path processing.
+        if group == 'bytes' and self.manifest is not None and (group,key) not in self.entries:
             path = Path(key)
             if not path.is_absolute():
                 path = self.root / path
             try:
                 relative = path.relative_to(self.root).as_posix()
+                if '..' in Path(relative).parts:
+                    raise ValueError('RESOURCE_OUTSIDE_ROOT')
             except ValueError as exc:
                 raise ValueError('RESOURCE_OUTSIDE_ROOT') from exc
             expected = self.manifest.get(relative)
