@@ -13,6 +13,31 @@ from scripts.portraits.v2.por03.composer import Composer
 from scripts.portraits.v2.por04_cache import DiskCache, PortraitCache
 
 class NativeTests(unittest.TestCase):
+    def test_projection_context(self):
+        from scripts.portraits.v2.lab_equipment import options
+        root=Path.cwd().resolve()
+        generator=Generator(root)
+        composer=Composer(root)
+        for species in ("human","orc","elf","dwarf"):
+            a=generator.generate(species,"male",mode="qualification",seed="por04-context-a")["config"]
+            b=generator.generate(species,"male",mode="qualification",seed="por04-context-b")["config"]
+            request={"config":a,"mode":"qualification"}
+            initial=project(composer,request)
+            different=project(composer,{"config":b,"mode":"qualification"})
+            self.assertNotEqual(initial["identityHash"],different["identityHash"])
+            positions=options(root,species)["positions"]
+            self.assertTrue(positions)
+            position=positions[0]["id"]
+            ctx={"position":position,"team_primary":"#aabbcc"}
+            equipped=project(composer,{**request,"context":ctx})
+            explicit=project(composer,{**request,"context":{**ctx,"helmet_visible":"1","team_secondary":"","team_primary":"#AABBCC"}})
+            recolored=project(composer,{**request,"context":{**ctx,"team_primary":"#112233"}})
+            self.assertEqual(equipped,explicit)
+            self.assertEqual(initial["identityHash"],equipped["identityHash"])
+            self.assertEqual(equipped["identityHash"],recolored["identityHash"])
+            self.assertNotEqual(initial["compositionHash"],equipped["compositionHash"])
+            self.assertNotEqual(equipped["compositionHash"],recolored["compositionHash"])
+
     def test_native_reconstruction(self):
         root=Path.cwd().resolve()
         generator=Generator(root)

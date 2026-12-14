@@ -20,8 +20,6 @@ def lock(root, level, key, timeout=30):
         s = os.fstat(fd)
         if not stat.S_ISREG(s.st_mode) or s.st_nlink!=1:
             raise ValueError("UNSAFE_LOCK_FILE")
-        if s.st_size==0:
-            os.write(fd,b"0")
         until = time.monotonic()+timeout
         while True:
             try:

@@ -321,5 +321,35 @@ class CacheTests(unittest.TestCase):
             self.assertLessEqual(len(remaining)*unit,disk.budget*.5*disk.low)
             self.assertEqual(disk.metrics["evictedBytes"],2*unit)
 
+    def test_weighted_eviction_and_independence(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve()
+            disk=DiskCache(root/"cache",root/"repo")
+            import random
+            rng=random.Random(44)
+            small=io.BytesIO()
+            large=io.BytesIO()
+            master=io.BytesIO()
+            Image.new("RGBA",(64,64),(1,2,3,255)).save(small,format="PNG")
+            Image.frombytes("RGBA",(64,64),rng.randbytes(64*64*4)).save(large,format="PNG")
+            Image.new("RGBA",(512,512),(1,2,3,255)).save(master,format="PNG")
+            disk.put("L3","a"*64,64,"png",small.getvalue())
+            disk.put("L3","b"*64,64,"png",large.getvalue())
+            disk.put("L2","c"*64,512,"png",master.getvalue())
+            old=disk.path("L3","a"*64)
+            big=disk.path("L3","b"*64)
+            other=disk.path("L2","c"*64)
+            now=time.time()
+            os.utime(old,(now-200,now-200))
+            os.utime(big,(now-100,now-100))
+            self.assertGreater(big.stat().st_size,2*old.stat().st_size)
+            disk.budget=2*big.stat().st_size
+            disk.evict()
+            self.assertTrue(old.exists())
+            self.assertFalse(big.exists())
+            self.assertTrue(other.exists())
+            self.assertEqual(disk.metrics["evicted"],1)
+            self.assertLessEqual(old.stat().st_size+other.stat().st_size,disk.budget)
+
 if __name__=="__main__":
     unittest.main()
