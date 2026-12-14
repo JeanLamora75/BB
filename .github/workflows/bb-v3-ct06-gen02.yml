@@ -36,7 +36,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install pillow==11.3.0 numpy==2.2.6 scipy==1.15.3 shapely==2.1.1
+      - run: pip install pillow==11.3.0 numpy==2.2.6 scipy==1.15.3 shapely==2.1.1 networkx==3.4.2
       - name: Build and qualify experimental backbone
         run: |
           mkdir -p evidence/regions
@@ -126,7 +126,7 @@ jobs:
                   if find(a)==find(b):continue
                   parent[find(a)]=find(b);selected.append((w,a,b,'mst'))
               assert len(selected)==len(ids)-1
-              # Add at most one complementary corridor per five metros when current metric detour exceeds 1.5.
+              # Add complementary corridors ranked by actual detour rather than first eligible distance.
               adj=collections.defaultdict(list)
               for w,a,b,_ in selected:adj[a].append((b,w));adj[b].append((a,w))
               def trip(a,b):
@@ -140,9 +140,11 @@ jobs:
                           if n<dd.get(v,math.inf):dd[v]=n;heapq.heappush(q,(n,v))
                   return math.inf
               budget=max(0,len(ids)//5)
-              for w,a,b in pairs:
-                  if budget and w>0 and trip(a,b)>1.5*w:
-                      selected.append((w,a,b,'resilience'));adj[a].append((b,w));adj[b].append((a,w));budget-=1
+              while budget:
+                  options=[(trip(a,b)/w,w,a,b) for w,a,b in pairs if w>0 and trip(a,b)>1.5*w]
+                  if not options:break
+                  ratio,w,a,b=max(options,key=lambda x:(x[0],-x[1],-x[2],-x[3]))
+                  selected.append((w,a,b,'resilience'));adj[a].append((b,w));adj[b].append((a,w));budget-=1
               for w,a,b,kind in selected:
                   v=vs[b];path=[v]
                   while v!=vs[a]:
@@ -242,6 +244,23 @@ jobs:
                   inter=l.intersection(lines[j])
                   if shared and inter.geom_type=='Point':continue
                   crossings.append({'edges':[edges[i]['id'],edges[j]['id']],'intersection_type':inter.geom_type,'shared_node':sorted(shared)})
+          import networkx as nx
+          ng=nx.Graph();ng.add_edges_from((e['from'],e['to']) for e in edges)
+          bridges=list(nx.bridges(ng));articulations=list(nx.articulation_points(ng))
+          full_labels,_=label(mask)
+          full_groups=collections.defaultdict(list)
+          for i in metros:
+              x,y=np.rint(xy(i)).astype(int);full_groups[int(full_labels[y,x])].append(i)
+          del full_labels
+          ratios=[r['selected_network_metric_cost']/r['best_grid_cost'] for r in pair_rows if r['best_grid_cost']>0]
+          native_lines=[LineString([[nodes[s['from']]['x'],nodes[s['from']]['y']],[nodes[s['to']]['x'],nodes[s['to']]['y']]]) for s in segments.values() if s['category'] in {'RP','RS','CH'}]
+          native_ids=[s['id'] for s in segments.values() if s['category'] in {'RP','RS','CH'}]
+          nt=STRtree(native_lines);overlay_crossings=[]
+          for i,l in enumerate(lines):
+              for j in nt.query(l,predicate='intersects'):
+                  j=int(j);inter=l.intersection(native_lines[j])
+                  overlay_crossings.append({'candidate':edges[i]['id'],'native':native_ids[j],'type':inter.geom_type})
+          save('resilience-audit.json',{'bridges':bridges,'trunk_bridges':[p for p in bridges if not any(i in metros for i in p)],'articulations':articulations,'cycles':len(nx.cycle_basis(ng)),'logical_detour_percentiles':np.percentile(ratios,[50,90,95,100]).tolist() if ratios else [],'full_mask_groups':dict(full_groups),'native_overlay_intersections':overlay_crossings,'note':'Native intersections are review candidates only, not automatic junctions.'})
           save('candidate-graph.json',{'schema':1,'mode':'additive experimental overlay, no replacement','nodes':cnodes,'edges':edges,'native_source':tr['source_commit'],'native_segments_preserved':len(segments),'native_protected_exclusions':exclusions,'unresolved_metros':unresolved})
           save('logical-corridors.json',{'selected':logical,'metric_pairs':pair_rows,'coarse_land_groups':dict(groups),'backbone_metro_groups':backbone_groups,'crossings_pending_review':crossings})
           # Native and candidate in the same world coordinates; review graphics only.
@@ -267,6 +286,7 @@ jobs:
               xyv=np.array([[d['x'],d['y']] for d in ids])*scale;lo=np.maximum(0,np.floor(xyv.min(0)-240)).astype(int);hi=np.minimum([W,H],np.ceil(xyv.max(0)+240)).astype(int)
               box=(*lo.tolist(),*hi.tolist());bw,bh=hi-lo;f=min(900/bw,700/bh);board(box,(max(1,round(bw*f)),max(1,round(bh*f)))).save(out/'regions'/f"{r['regionId']}-comparison.png")
           summary={'source_commit':tr['source_commit'],'source_runs':[49350149180,49380964631,49377849130],'geometry_sha256':sha(gp),'metros':len(metros),'snapped_metros':len(snaps),'unresolved_metros':unresolved,'coarse_grid_step_uhd':step,'coarse_land_groups':len(groups),'backbone_metro_group_sizes':[len(g) for g in backbone_groups],'logical_corridors':len(logical),'resilience_corridors':sum(r['kind']=='resilience' for r in logical),'unique_grid_edges':len(grid_edges),'logical_grid_steps_sum':sum(r['grid_steps'] for r in logical),'candidate_edges':len(edges),'candidate_lengthBB':sum(e['lengthBB'] for e in edges),'native_RP_lengthBB':sum(s['lengthBB'] for s in segments.values() if s['category']=='RP'),'crossings_pending_review':len(crossings),'native_segments_preserved':len(segments),'directed_pairs_tested':improved+equal+regressed+unreachable,'improved':improved,'equal':equal,'regressed':regressed,'unreachable':unreachable,'sum_native_tripBB':sumold,'sum_overlay_tripBB':sumnew,'limitations':['Additive overlay, not replacement; length comparison is not savings.','Conservative 12px cells may disconnect narrow land corridors. No artificial sea links.','Visual proxy R4-inspired, globally normalized at coarse resolution; no certified elevation.','R5-inspired smoothing only on chains; unsmoothed fallback retained, crossings require review.','R6-B pigment reference only, full texture and B04 deferred to GEN07.','Native protections and exclusions preserved, semantic replacement qualification pending.','GEN01 hypotheses not automatically implemented.','No runtime or artistic validation.']}
+          summary.update({'bridges':len(bridges),'trunk_bridges':sum(not any(i in metros for i in p) for p in bridges),'articulations':len(articulations),'cycles':len(nx.cycle_basis(ng)),'max_logical_detour_ratio':max(ratios,default=0),'full_mask_metro_groups':len(full_groups),'native_overlay_intersections':len(overlay_crossings),'max_turn_12px_deg':max(e['turn_max_12px_deg'] for e in edges),'non_simple_edges':sum(not l.is_simple for l in lines)})
           summary['output_sha256']={str(p.relative_to(out)):sha(p) for p in out.rglob('*') if p.is_file()}
           save('report.json',summary);print(json.dumps(summary,indent=2),flush=True)
           PY
