@@ -32,7 +32,7 @@ class ResourceIntegrityTests(unittest.TestCase):
 
     def test_reload_after_eviction_checks_manifest(self):
         with TemporaryDirectory() as tmp:
-            root=Path(tmp)
+            root=Path(tmp).resolve()
             target=root/"asset.png"
             target.write_bytes(b"original")
             cache=ResourceCache(root,budget=4096)
@@ -49,7 +49,7 @@ class ResourceIntegrityTests(unittest.TestCase):
 
     def test_manifest_rejects_outside_root(self):
         with TemporaryDirectory() as tmp:
-            root=Path(tmp)/"worker"
+            root=Path(tmp).resolve()/"worker"
             root.mkdir()
             outside=root.parent/"asset.png"
             outside.write_bytes(b"outside")
