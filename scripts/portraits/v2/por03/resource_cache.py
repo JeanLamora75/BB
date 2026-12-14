@@ -4,6 +4,8 @@ import sys
 import time
 from PIL import Image
 from ..lab_cache import LabCache
+from ..por01.bundle import digest, local_bytes
+from pathlib import Path
 
 def weight(value, seen=None):
     seen = set() if seen is None else seen
@@ -28,8 +30,29 @@ class ResourceCache(LabCache):
         self.profile = {}
         self.paths = {}
         self.verified = {}
+        self.manifest = None
+
+    def bind_manifest(self, manifest):
+        self.clear()
+        self.manifest = dict(manifest['resources'])
 
     def get(self, group, key, factory, limit):
+        if group == 'bytes' and self.manifest is not None:
+            path = Path(key)
+            if not path.is_absolute():
+                path = self.root / path
+            try:
+                relative = path.relative_to(self.root).as_posix()
+            except ValueError as exc:
+                raise ValueError('RESOURCE_OUTSIDE_ROOT') from exc
+            expected = self.manifest.get(relative)
+            if expected is not None:
+                def verified_read():
+                    data = local_bytes(self.root, relative)
+                    if digest(data) != expected:
+                        raise ValueError('RESOURCE_DIGEST_MISMATCH:'+relative)
+                    return data
+                factory = verified_read
         start = time.perf_counter()
         stats = self.profile.setdefault(group, {"hits":0,"misses":0,"ms":0.0,"evictions":0})
         try:
