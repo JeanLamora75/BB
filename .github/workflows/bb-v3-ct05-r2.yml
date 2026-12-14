@@ -1,0 +1,166 @@
+name: BB V3 CT05 R2 artistic review
+on:
+  push:
+    branches: [spike/world-map-ux-v3]
+    paths: [.github/workflows/bb-v3-ct05-r2.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 92ef748f5620209e3653b18db0e4b49ca7e12134
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: bb-v3-ct05-3-5-assemblies
+          run-id: 49334304532
+          github-token: ${{ github.token }}
+          path: prior
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pillow==11.3.0
+      - name: Artistic pass and land mask audit
+        run: |
+          mkdir -p evidence/regions
+          python -u - <<'PY'
+          import json,hashlib,collections,math
+          from pathlib import Path
+          from PIL import Image,ImageDraw,ImageEnhance,ImageFilter,ImageChops
+          root=Path('lab/world/assets'); saved=Path('lab/world/experiments/v3/R3'); ct=saved/'CT04'; out=Path('evidence'); prior=Path('prior')
+          def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+          geo=root/'geometry/pilot.mjs'; am=root/'manifest.json'
+          assert sha(geo)=='0561d03b71b1e15e033c6681d7b81a734366f739023a37286a6ed3bd2d0698cf'
+          assert sha(am)=='9233feff484538945a80e13d9329358ab3dd243997dd39a87aa4bc9afece12a3'
+          raw=geo.read_text(); pilot=json.loads(raw[raw.index('{'):raw.rindex('}')+1]); assets=json.loads(am.read_text())
+          mf=json.loads((ct/'manifest.json').read_text()); proof=json.loads((ct/'proofs/report.json').read_text()); previous=json.loads((prior/'report.json').read_text())
+          assert len(proof['gates'])==13 and all(proof['gates'].values())
+          for n,d in previous['output_sha256'].items(): assert sha(prior/n)==d,n
+          assert mf['geometry_sha256']==sha(geo)
+          ds=pilot['destinations']; assert len(ds)==len({d['id'] for d in ds})==340
+          coords=json.loads((prior/'destinations.json').read_text()); index={d['id']:d for d in coords}
+          assert len(index)==340
+          for d in ds:
+              assert all(index[d['id']][k]==v for k,v in d.items())
+              for z in (-1,0,1,2):
+                  s=10464/1448*2**(z-2); p=index[d['id']]['levels'][str(z)]
+                  assert abs(p['x']-d['x']*s)<1e-8 and abs(p['y']-d['y']*s)<1e-8
+          maskpath=saved/'master/mask-uhd.png'
+          assert sha(maskpath)=='e70d70eef1a15f4d358a10e85628efba5df44135808ccdd7e7dd8eca2f9b189b'
+          mask=Image.open(maskpath).convert('L'); assert mask.size==(10464,7848) and set(mask.getcolors(256)[i][1] for i in range(len(mask.getcolors(256))))=={0,255}
+          # Explicit convention: white land, black water, verify exterior corner majority.
+          corners=[mask.getpixel(p) for p in [(0,0),(10463,0),(0,7847),(10463,7847)]]
+          assert corners.count(0)>=3, corners
+          land=[]
+          for d in coords:
+              p=d['levels']['2']; x=round(p['x']);y=round(p['y'])
+              assert 0<=x<mask.width and 0<=y<mask.height
+              v=mask.getpixel((x,y)); b=(max(0,x-8),max(0,y-8),min(mask.width,x+9),min(mask.height,y+9))
+              hist=mask.crop(b).histogram(); fraction=hist[255]/sum(hist)
+              land.append({'id':d['id'],'x':p['x'],'y':p['y'],'mask_pixel':[x,y],'anchor':'land' if v==255 else 'water','land_fraction_radius8':fraction,'coastal':0<fraction<1})
+          landidx={d['id']:d for d in land}
+          (out/'land-audit.json').write_text(json.dumps(land,indent=2))
+          sprites={}
+          for cat in ('M','V','P','L'):
+              a=assets['assets'][assets['profiles']['hd']['markers']['B04-'+cat+'01']]; f=root/a['path']
+              assert sha(f)==a['sha256']
+              with Image.open(f) as im: sprites[cat]=(im.convert('RGBA'),a)
+          rules={-1:{'M':27},0:{'M':38,'V':23},1:{'M':48,'V':36,'P':26},2:{'M':54,'V':40,'P':29}}
+          worlds={}
+          for level in mf['levels']:
+              z=level['z']; canvas=Image.new('RGB',tuple(level['size'])); area=0
+              for t in mf['tiles']:
+                  if t['z']!=z: continue
+                  f=ct/t['path']; assert sha(f)==t['sha256']
+                  with Image.open(f) as im: core=im.convert('RGB').crop(tuple(t['core_box']))
+                  a,b,c,d=t['box'];assert core.size==(c-a,d-b);canvas.paste(core,(a,b));area+=core.width*core.height
+              assert area==canvas.width*canvas.height
+              worlds[z]=canvas
+          assert len(mf['tiles'])==454
+          def intersects(a,b): return a[0]<b[2] and b[0]<a[2] and a[1]<b[3] and b[1]<a[3]
+          def conflict(a,b):
+              if not intersects(a['box'],b['box']):return False
+              l,t=max(a['box'][0],b['box'][0]),max(a['box'][1],b['box'][1]);r,v=min(a['box'][2],b['box'][2]),min(a['box'][3],b['box'][3])
+              aa=a['alpha'].crop((l-a['box'][0],t-a['box'][1],r-a['box'][0],v-a['box'][1]))
+              bb=b['alpha'].crop((l-b['box'][0],t-b['box'][1],r-b['box'][0],v-b['box'][1]))
+              return ImageChops.multiply(aa,bb).getbbox() is not None
+          def render(background,z,origin=(0,0),scale=(1,1),region=None):
+              base=background.convert('RGBA'); icons=Image.new('RGBA',base.size); shadows=Image.new('RGBA',base.size)
+              candidates=[]; clipped=[]; excluded=[]
+              for d in coords:
+                  p=d['levels'][str(z)]; cat=d['category']
+                  if cat not in rules[z]: continue
+                  x=(p['x']-origin[0])*scale[0];y=(p['y']-origin[1])*scale[1]
+                  if not(0<=x<base.width and 0<=y<base.height):continue
+                  if landidx[d['id']]['anchor']=='water':
+                      excluded.append(d['id']);continue
+                  im,a=sprites[cat];w=rules[z][cat];h=round(im.height*w/im.width)
+                  icon=im.resize((w,h),Image.Resampling.LANCZOS)
+                  alpha=icon.getchannel('A')
+                  rgb=ImageEnhance.Contrast(icon.convert('RGB')).enhance(1.09)
+                  rgb=ImageEnhance.Color(rgb).enhance(1.06)
+                  rgb=ImageEnhance.Sharpness(rgb).enhance(1.18);rgb.putalpha(alpha)
+                  left=round(x-a['anchorPixels'][0]*w/im.width);top=round(y-a['anchorPixels'][1]*h/im.height)
+                  b=(left,top,left+w,top+h)
+                  candidates.append({'id':d['id'],'cat':cat,'x':x,'y':y,'box':b,'icon':rgb,'alpha':alpha.point(lambda p:255 if p>=16 else 0),'owner':d['regionId']})
+              # Preserve immutable anchors. Declutter via priority, retain hidden IDs under a visible representative.
+              kept=[]; hidden=[]
+              for c in sorted(candidates,key=lambda c:('MVP'.index(c['cat']),c['owner']!=region,c['id'])):
+                  blockers=[k for k in kept if conflict(c,k)]
+                  if blockers:
+                      k=min(blockers,key=lambda k:(k['x']-c['x'])**2+(k['y']-c['y'])**2)
+                      hidden.append({'id':c['id'],'representative':k['id'],'reason':'alpha_collision'});continue
+                  kept.append(c)
+              assert not any(conflict(a,b) for i,a in enumerate(kept) for b in kept[i+1:])
+              # Contact shadow only on land (mask clipped to the same viewport).
+              if z==2 and region:
+                  sw=round(base.width/scale[0]);sh=round(base.height/scale[1])
+                  localmask=mask.crop((origin[0],origin[1],origin[0]+sw,origin[1]+sh)).resize(base.size,Image.Resampling.NEAREST)
+              else:
+                  localmask=mask.resize(base.size,Image.Resampling.NEAREST)
+              for c in kept:
+                  x,y=round(c['x']),round(c['y']); w=c['icon'].width
+                  pad=5; sh=Image.new('RGBA',(w+2*pad,max(8,round(w*.25))+2*pad)); dr=ImageDraw.Draw(sh)
+                  dr.ellipse((pad,pad,sh.width-pad-1,sh.height-pad-1),fill=(34,25,17,110))
+                  sh=sh.filter(ImageFilter.GaussianBlur(2));shadows.alpha_composite(sh,(x-sh.width//2,y-sh.height//2))
+              shadows.putalpha(ImageChops.multiply(shadows.getchannel('A'),localmask))
+              for c in sorted(kept,key=lambda c:(c['y'],c['id'])):
+                  b=c['box'];icons.alpha_composite(c['icon'],b[:2])
+                  if b[0]<0 or b[1]<0 or b[2]>base.width or b[3]>base.height:clipped.append(c['id'])
+              overlay=Image.alpha_composite(shadows,icons); result=Image.alpha_composite(base,overlay).convert('RGB')
+              # No synthetic landmark symbols: grouping metadata is separate, not baked into images.
+              return result,overlay,{'candidates':len(candidates),'visible':len(kept),'ids':[c['id'] for c in kept],'hidden':hidden,'water_excluded':excluded,'clipped':clipped,'remaining_alpha_collisions':0}
+          atlas=Image.new('RGB',(1800,2040),'#e5e0d5');draw=ImageDraw.Draw(atlas);regions=[];world_reports=[]
+          for z in (-1,0):
+              pic,overlay,rep=render(worlds[z],z);pic.save(out/f'world-z{z}.png');overlay.save(out/f'world-z{z}-overlay.png');world_reports.append(dict(rep,z=z))
+          for i,r in enumerate(mf['regions']):
+              a,b,c,d=r['crop_box'];crop=worlds[2].crop((a,b,c,d));ratio=min(1500/crop.width,1200/crop.height,1)
+              size=(round(crop.width*ratio),round(crop.height*ratio));scale=(size[0]/crop.width,size[1]/crop.height)
+              crop=crop.resize(size,Image.Resampling.LANCZOS);pic,layer,rep=render(crop,2,(a,b),scale,r['id'])
+              rid=r['id'];pic.save(out/'regions'/f'{rid}-review.png');layer.save(out/'regions'/f'{rid}-overlay.png')
+              old=Image.open(prior/'regions'/f'{rid}-review.png').convert('RGB');assert old.size==pic.size
+              panel=Image.new('RGB',(pic.width*2,pic.height+30),'white');pd=ImageDraw.Draw(panel);pd.text((8,8),'CT05 R1',fill='black');pd.text((pic.width+8,8),'CT05 R2',fill='black');panel.paste(old,(0,30));panel.paste(pic,(pic.width,30));panel.save(out/'regions'/f'{rid}-comparison.png')
+              thumb=pic.copy();thumb.thumbnail((580,460),Image.Resampling.LANCZOS)
+              x=(i%3)*600;y=(i//3)*510;atlas.paste(thumb,(x+(600-thumb.width)//2,y+30));draw.text((x+10,y+8),f"{rid} {r['name']} | {rep['visible']} visible",fill='black')
+              regions.append(dict(rep,id=rid,review_scale=scale,review_size=size,crop_box=r['crop_box']))
+          atlas.save(out/'atlas.png')
+          expected={d['id'] for d in coords}; accounted=set()
+          for r in regions:accounted.update(r['ids']);accounted.update(d['id'] for d in r['hidden']);accounted.update(r['water_excluded'])
+          assert accounted==expected
+          (out/'display-rules.json').write_text(json.dumps({'width_px_review':rules,'profile':'HD native, derived contrast and sharpness','anchor':'unchanged bottom center','collision':'alpha >=16; M then V then P; hidden linked to representative','water':'exclude from artistic review; retain original records','shadow':'independent land-clipped layer','runtime':'pending interactive reveal and viewport edge handling'},indent=2))
+          report={'status':'pass','review_only':True,'source_commit':'92ef748f5620209e3653b18db0e4b49ca7e12134','source_run':49334304532,'source_tiles':454,'destinations':340,'accounted':len(accounted),'land_anchor_count':sum(d['anchor']=='land' for d in land),'water_anchor_count':sum(d['anchor']=='water' for d in land),'coastal_count':sum(d['coastal'] for d in land),'mask_sha256':sha(maskpath),'mask_convention':'255 land, 0 water','regions':regions,'world_reviews':world_reports,'remaining_alpha_collisions':sum(r['remaining_alpha_collisions'] for r in regions),'limitations':['land mask does not establish lake or building footprint suitability','hidden destinations require interactive reveal','clipped markers need viewport handling','artistic approval pending']}
+          report['output_sha256']={str(p.relative_to(out)):sha(p) for p in out.rglob('*') if p.is_file()}
+          (out/'report.json').write_text(json.dumps(report,indent=2))
+          print(json.dumps({k:v for k,v in report.items() if k not in ('regions','world_reviews','output_sha256')},indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bb-v3-ct05-r2-artistic
+          path: evidence/
+          retention-days: 7
