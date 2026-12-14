@@ -1,0 +1,3892 @@
+{
+  "policy": {
+    "id": "qualification-provisional-v1",
+    "optional": {},
+    "defaultOptional": 0.5,
+    "scar": 0.15,
+    "tattoo": 0.1,
+    "skinWeights": {},
+    "irisWeights": {},
+    "maxRetries": 8
+  },
+  "Q1": {
+    "human": {
+      "valid": 1000,
+      "incompatible": 0
+    },
+    "orc": {
+      "valid": 1000,
+      "incompatible": 0
+    },
+    "elf": {
+      "valid": 1000,
+      "incompatible": 0
+    },
+    "dwarf": {
+      "valid": 1000,
+      "incompatible": 0
+    }
+  },
+  "Q2": {
+    "human": {
+      "n": 10000,
+      "counts": {
+        "template:assets/portraits/species/human/male/base/human-male-base-original.png": 10000,
+        "component:eyebrows:human/male/eyebrows/S03": 983,
+        "component:eyes:human/male/eyes/E07": 905,
+        "component:hair:NONE": 4950,
+        "component:mouths:human/male/mouths/B07-v3": 848,
+        "component:noses:human/male/noses/N06": 1050,
+        "component:pilosity:NONE": 5010,
+        "palette:brow_color:hair-09": 841,
+        "mark:scars:human/male/scar/SC05-v1/SC05-F02": 28,
+        "mark:tattoos:human/male/tattoo/T09-v2-reconstruction": 104,
+        "component:eyebrows:human/male/eyebrows/S06": 1021,
+        "component:mouths:human/male/mouths/B07-v2": 813,
+        "component:noses:human/male/noses/N03": 971,
+        "palette:brow_color:hair-11": 838,
+        "mark:scars:NONE": 8494,
+        "mark:tattoos:NONE": 8984,
+        "component:hair:human/male/hair/C03": 392,
+        "component:mouths:human/male/mouths/B08": 836,
+        "component:noses:human/male/noses/N05": 1011,
+        "component:pilosity:human/male/pilosity/P11-v1": 406,
+        "palette:hair_color:hair-09": 432,
+        "palette:beard_color:hair-09": 402,
+        "mark:scars:human/male/scar/SC04-v1/SC04-B10": 28,
+        "component:eyebrows:human/male/eyebrows/S10": 1004,
+        "component:eyes:human/male/eyes/E05": 927,
+        "component:mouths:human/male/mouths/B02": 872,
+        "component:noses:human/male/noses/N10": 954,
+        "component:pilosity:human/male/pilosity/P02": 379,
+        "palette:brow_color:hair-07": 828,
+        "palette:beard_color:hair-07": 420,
+        "mark:tattoos:human/male/tattoo/T10-v4": 86,
+        "component:eyebrows:human/male/eyebrows/S01": 955,
+        "component:eyes:human/male/eyes/E08": 851,
+        "component:mouths:human/male/mouths/B10": 838,
+        "component:noses:human/male/noses/N01": 1018,
+        "palette:brow_color:hair-10": 831,
+        "component:eyebrows:human/male/eyebrows/S09": 1022,
+        "component:pilosity:human/male/pilosity/P06-v2": 396,
+        "palette:brow_color:hair-08": 863,
+        "palette:beard_color:hair-08": 450,
+        "mark:scars:human/male/scar/SC14-v2/SC14-F01": 30,
+        "component:eyebrows:human/male/eyebrows/S08": 1044,
+        "component:eyes:human/male/eyes/E11": 977,
+        "component:hair:human/male/hair/C06-v2": 387,
+        "component:mouths:human/male/mouths/B07": 821,
+        "component:pilosity:human/male/pilosity/P04": 390,
+        "palette:hair_color:hair-04": 410,
+        "palette:brow_color:hair-04": 797,
+        "palette:beard_color:hair-04": 393,
+        "mark:tattoos:human/male/tattoo/T01-v1": 116,
+        "component:eyebrows:human/male/eyebrows/S07": 978,
+        "component:pilosity:human/male/pilosity/P09-v1": 366,
+        "palette:hair_color:hair-11": 439,
+        "palette:beard_color:hair-11": 412,
+        "component:eyebrows:human/male/eyebrows/S02": 970,
+        "component:eyes:human/male/eyes/E10": 877,
+        "component:mouths:human/male/mouths/B04": 827,
+        "component:noses:human/male/noses/N07": 992,
+        "mark:tattoos:human/male/tattoo/T06-v4": 111,
+        "component:noses:human/male/noses/N02": 1014,
+        "component:pilosity:human/male/pilosity/P10-v6": 376,
+        "palette:beard_color:hair-10": 421,
+        "mark:scars:human/male/scar/SC04-v1/SC04-B07": 35,
+        "component:eyebrows:human/male/eyebrows/S05": 1015,
+        "component:mouths:human/male/mouths/B05": 819,
+        "palette:brow_color:hair-12": 861,
+        "palette:beard_color:hair-12": 432,
+        "component:eyes:human/male/eyes/E04": 889,
+        "component:eyes:human/male/eyes/E09": 936,
+        "component:noses:human/male/noses/N08": 1013,
+        "palette:brow_color:hair-01": 845,
+        "component:eyebrows:human/male/eyebrows/S04": 1008,
+        "component:noses:human/male/noses/N04": 1017,
+        "component:eyes:human/male/eyes/E01": 907,
+        "component:hair:human/male/hair/C13": 368,
+        "component:mouths:human/male/mouths/B09": 789,
+        "palette:hair_color:hair-12": 440,
+        "palette:brow_color:hair-02": 798,
+        "component:mouths:human/male/mouths/B06": 831,
+        "component:eyes:human/male/eyes/E03": 887,
+        "component:mouths:human/male/mouths/B03": 869,
+        "component:pilosity:human/male/pilosity/P05": 359,
+        "palette:hair_color:hair-08": 427,
+        "component:pilosity:human/male/pilosity/P08-v2": 405,
+        "component:eyes:human/male/eyes/E02": 947,
+        "palette:hair_color:hair-02": 407,
+        "palette:beard_color:hair-02": 405,
+        "mark:scars:human/male/scar/SC08-v1/SC08-F02": 34,
+        "component:hair:human/male/hair/C12-v6": 388,
+        "component:noses:human/male/noses/N09": 960,
+        "mark:scars:human/male/scar/SC08-v1/SC08-F03": 48,
+        "component:pilosity:human/male/pilosity/P03-v2": 365,
+        "palette:brow_color:hair-06": 852,
+        "component:hair:human/male/hair/C11": 406,
+        "palette:hair_color:hair-07": 437,
+        "component:mouths:human/male/mouths/B01": 837,
+        "mark:scars:human/male/scar/SC15-v1/SC15-F01": 28,
+        "component:pilosity:human/male/pilosity/P12-v1": 375,
+        "palette:hair_color:hair-01": 403,
+        "palette:beard_color:hair-01": 420,
+        "mark:tattoos:human/male/tattoo/T05-v2": 84,
+        "component:hair:human/male/hair/C01": 405,
+        "mark:tattoos:human/male/tattoo/T04-v2": 98,
+        "component:eyes:human/male/eyes/E06": 897,
+        "palette:brow_color:hair-03": 806,
+        "component:hair:human/male/hair/C09": 369,
+        "mark:scars:human/male/scar/SC16-v3/SC16-F03": 36,
+        "component:pilosity:human/male/pilosity/P01-v2": 373,
+        "component:pilosity:human/male/pilosity/P07-v2": 406,
+        "mark:scars:human/male/scar/SC08-v1/SC08-F01": 41,
+        "palette:hair_color:hair-03": 413,
+        "palette:beard_color:hair-03": 414,
+        "mark:scars:human/male/scar/SC14-v2/SC14-F02": 29,
+        "mark:tattoos:human/male/tattoo/T08-v1": 107,
+        "component:hair:human/male/hair/C07-v4": 390,
+        "palette:hair_color:hair-05": 403,
+        "palette:brow_color:hair-05": 840,
+        "palette:beard_color:hair-05": 413,
+        "component:hair:human/male/hair/C04": 393,
+        "component:hair:human/male/hair/C08-v8": 381,
+        "palette:hair_color:hair-06": 432,
+        "palette:beard_color:hair-06": 408,
+        "mark:scars:human/male/scar/SC16-v3/SC16-F02": 24,
+        "component:pilosity:human/male/pilosity/P13-v1": 394,
+        "mark:scars:human/male/scar/SC02-v1/SC02-B01": 30,
+        "component:hair:human/male/hair/C10-v2": 392,
+        "component:hair:human/male/hair/C02": 401,
+        "component:hair:human/male/hair/C05": 378,
+        "mark:scars:human/male/scar/SC07-v3/SC07-F02": 35,
+        "mark:tattoos:human/male/tattoo/T02-v4": 104,
+        "palette:hair_color:hair-10": 407,
+        "mark:scars:human/male/scar/SC05-v1/SC05-F03": 26,
+        "mark:scars:human/male/scar/SC08-v1/SC08-F04": 26,
+        "mark:scars:human/male/scar/SC16-v3/SC16-F04": 29,
+        "mark:scars:human/male/scar/SC03-v2/SC03-B07": 34,
+        "mark:tattoos:human/male/tattoo/T07-v2": 95,
+        "mark:scars:human/male/scar/SC05-v1/SC05-F01": 39,
+        "mark:scars:human/male/scar/SC16-v3/SC16-F01": 29,
+        "mark:scars:human/male/scar/SC06-v1/SC06-F01": 30,
+        "mark:scars:human/male/scar/SC06-v1/SC06-F02": 24,
+        "mark:scars:human/male/scar/SC01-v1/SC01-B01": 45,
+        "mark:scars:human/male/scar/SC15-v1/SC15-F04": 26,
+        "mark:scars:human/male/scar/SC03-v2/SC03-B03": 24,
+        "mark:scars:human/male/scar/SC07-v3/SC07-F01": 34,
+        "mark:scars:human/male/scar/SC01-v1/SC01-B10": 26,
+        "mark:scars:human/male/scar/SC01-v1/SC01-B07": 36,
+        "mark:scars:human/male/scar/SC03-v2/SC03-B10": 33,
+        "mark:scars:human/male/scar/SC12-v1/SC12-F01": 35,
+        "mark:scars:human/male/scar/SC03-v2/SC03-B01": 23,
+        "mark:scars:human/male/scar/SC15-v1/SC15-F02": 37,
+        "mark:scars:human/male/scar/SC04-v1/SC04-B01": 34,
+        "mark:scars:human/male/scar/SC12-v1/SC12-F02": 33,
+        "mark:scars:human/male/scar/SC12-v1/SC12-F03": 33,
+        "mark:scars:human/male/scar/SC14-v2/SC14-F03": 38,
+        "mark:tattoos:human/male/tattoo/T03-v6": 111,
+        "mark:scars:human/male/scar/SC02-v1/SC02-B10": 39,
+        "mark:scars:human/male/scar/SC15-v1/SC15-F03": 38,
+        "mark:scars:human/male/scar/SC04-v1/SC04-B03": 37,
+        "mark:scars:human/male/scar/SC07-v3/SC07-F04": 28,
+        "mark:scars:human/male/scar/SC06-v1/SC06-F03": 22,
+        "mark:scars:human/male/scar/SC05-v1/SC05-F04": 21,
+        "mark:scars:human/male/scar/SC06-v1/SC06-F04": 32,
+        "mark:scars:human/male/scar/SC14-v2/SC14-F04": 33,
+        "mark:scars:human/male/scar/SC01-v1/SC01-B03": 22,
+        "mark:scars:human/male/scar/SC02-v1/SC02-B03": 29,
+        "mark:scars:human/male/scar/SC02-v1/SC02-B07": 25,
+        "mark:scars:human/male/scar/SC07-v3/SC07-F03": 26,
+        "mark:scars:human/male/scar/SC12-v1/SC12-F04": 34
+      },
+      "checks": [
+        {
+          "label": "eyebrows:presence",
+          "observed": 10000,
+          "n": 10000,
+          "expected": 10000,
+          "tolerance": 1,
+          "ok": true
+        },
+        {
+          "label": "eyebrows:human/male/eyebrows/S01",
+          "observed": 955,
+          "n": 10000,
+          "expected": 1000.0,
+          "tolerance": 150.0,
+          "ok": true
+        },
+        {
+          "label": "eyebrows:human/male/eyebrows/S02",
+          "observed": 970,
+          "n": 10000,
+          "expected": 1000.0,
+          "tolerance": 150.0,
+          "ok": true
+        },
+        {
+          "label": "eyebrows:human/male/eyebrows/S03",
+          "observed": 983,
+          "n": 10000,
+          "expected": 1000.0,
+          "tolerance": 150.0,
+          "ok": true
+        },
+        {
+          "label": "eyebrows:human/male/eyebrows/S04",
+          "observed": 1008,
+          "n": 10000,
+          "expected": 1000.0,
+          "tolerance": 150.0,
+          "ok": true
+        },
+        {
+          "label": "eyebrows:human/male/eyebrows/S05",
+          "observed": 1015,
+          "n": 10000,
+          "expected": 1000.0,
+          "tolerance": 150.0,
+          "ok": true
+        },
+        {
+          "label": "eyebrows:human/male/eyebrows/S06",
+          "observed": 1021,
+          "n": 10000,
+          "expected": 1000.0,
+          "tolerance": 150.0,
+          "ok": true
+        },
+        {
+          "label": "eyebrows:human/male/eyebrows/S07",
+          "observed": 978,
+          "n": 10000,
+          "expected": 1000.0,
+          "tolerance": 150.0,
+          "ok": true
+        },
+        {
+          "label": "eyebrows:human/male/eyebrows/S08",
+          "observed": 1044,
+          "n": 10000,
+          "expected": 1000.0,
+          "tolerance": 150.0,
+          "ok": true
+        },
+        {
+          "label": "eyebrows:human/male/eyebrows/S09",
+          "observed": 1022,
+          "n": 10000,
+          "expected": 1000.0,
+          "tolerance": 150.0,
+          "ok": true
+        },
+        {
+          "label": "eyebrows:human/male/eyebrows/S10",
+          "observed": 1004,
+          "n": 10000,
+          "expected": 1000.0,
+          "tolerance": 150.0,
+          "ok": true
+        },
+        {
+          "label": "eyes:presence",
+          "observed": 10000,
+          "n": 10000,
+          "expected": 10000,
+          "tolerance": 1,
+          "ok": true
+        },
+        {
+          "label": "eyes:human/male/eyes/E01",
+          "observed": 907,
+          "n": 10000,
+          "expected": 909.0909090909091,
+          "tolerance": 143.73989364401726,
+          "ok": true
+        },
+        {
+          "label": "eyes:human/male/eyes/E02",
+          "observed": 947,
+          "n": 10000,
+          "expected": 909.0909090909091,
+          "tolerance": 143.73989364401726,
+          "ok": true
+        },
+        {
+          "label": "eyes:human/male/eyes/E03",
+          "observed": 887,
+          "n": 10000,
+          "expected": 909.0909090909091,
+          "tolerance": 143.73989364401726,
+          "ok": true
+        },
+        {
+          "label": "eyes:human/male/eyes/E04",
+          "observed": 889,
+          "n": 10000,
+          "expected": 909.0909090909091,
+          "tolerance": 143.73989364401726,
+          "ok": true
+        },
+        {
+          "label": "eyes:human/male/eyes/E05",
+          "observed": 927,
+          "n": 10000,
+          "expected": 909.0909090909091,
+          "tolerance": 143.73989364401726,
+          "ok": true
+        },
+        {
+          "label": "eyes:human/male/eyes/E06",
+          "observed": 897,
+          "n": 10000,
+          "expected": 909.0909090909091,
+          "tolerance": 143.73989364401726,
+          "ok": true
+        },
+        {
+          "label": "eyes:human/male/eyes/E07",
+          "observed": 905,
+          "n": 10000,
+          "expected": 909.0909090909091,
+          "tolerance": 143.73989364401726,
+          "ok": true
+        },
+        {
+          "label": "eyes:human/male/eyes/E08",
+          "observed": 851,
+          "n": 10000,
+          "expected": 909.0909090909091,
+          "tolerance": 143.73989364401726,
+          "ok": true
+        },
+        {
+          "label": "eyes:human/male/eyes/E09",
+          "observed": 936,
+          "n": 10000,
+          "expected": 909.0909090909091,
+          "tolerance": 143.73989364401726,
+          "ok": true
+        },
+        {
+          "label": "eyes:human/male/eyes/E10",
+          "observed": 877,
+          "n": 10000,
+          "expected": 909.0909090909091,
+          "tolerance": 143.73989364401726,
+          "ok": true
+        },
+        {
+          "label": "eyes:human/male/eyes/E11",
+          "observed": 977,
+          "n": 10000,
+          "expected": 909.0909090909091,
+          "tolerance": 143.73989364401726,
+          "ok": true
+        },
+        {
+          "label": "hair:presence",
+          "observed": 5050,
+          "n": 10000,
+          "expected": 5000.0,
+          "tolerance": 250.0,
+          "ok": true
+        },
+        {
+          "label": "hair:human/male/hair/C01",
+          "observed": 405,
+          "n": 5050,
+          "expected": 388.4615384615385,
+          "tolerance": 94.6810278853167,
+          "ok": true
+        },
+        {
+          "label": "hair:human/male/hair/C02",
+          "observed": 401,
+          "n": 5050,
+          "expected": 388.4615384615385,
+          "tolerance": 94.6810278853167,
+          "ok": true
+        },
+        {
+          "label": "hair:human/male/hair/C03",
+          "observed": 392,
+          "n": 5050,
+          "expected": 388.4615384615385,
+          "tolerance": 94.6810278853167,
+          "ok": true
+        },
+        {
+          "label": "hair:human/male/hair/C04",
+          "observed": 393,
+          "n": 5050,
+          "expected": 388.4615384615385,
+          "tolerance": 94.6810278853167,
+          "ok": true
+        },
+        {
+          "label": "hair:human/male/hair/C05",
+          "observed": 378,
+          "n": 5050,
+          "expected": 388.4615384615385,
+          "tolerance": 94.6810278853167,
+          "ok": true
+        },
+        {
+          "label": "hair:human/male/hair/C06-v2",
+          "observed": 387,
+          "n": 5050,
+          "expected": 388.4615384615385,
+          "tolerance": 94.6810278853167,
+          "ok": true
+        },
+        {
+          "label": "hair:human/male/hair/C07-v4",
+          "observed": 390,
+          "n": 5050,
+          "expected": 388.4615384615385,
+          "tolerance": 94.6810278853167,
+          "ok": true
+        },
+        {
+          "label": "hair:human/male/hair/C08-v8",
+          "observed": 381,
+          "n": 5050,
+          "expected": 388.4615384615385,
+          "tolerance": 94.6810278853167,
+          "ok": true
+        },
+        {
+          "label": "hair:human/male/hair/C09",
+          "observed": 369,
+          "n": 5050,
+          "expected": 388.4615384615385,
+          "tolerance": 94.6810278853167,
+          "ok": true
+        },
+        {
+          "label": "hair:human/male/hair/C10-v2",
+          "observed": 392,
+          "n": 5050,
+          "expected": 388.4615384615385,
+          "tolerance": 94.6810278853167,
+          "ok": true
+        },
+        {
+          "label": "hair:human/male/hair/C11",
+          "observed": 406,
+          "n": 5050,
+          "expected": 388.4615384615385,
+          "tolerance": 94.6810278853167,
+          "ok": true
+        },
+        {
+          "label": "hair:human/male/hair/C12-v6",
+          "observed": 388,
+          "n": 5050,
+          "expected": 388.4615384615385,
+          "tolerance": 94.6810278853167,
+          "ok": true
+        },
+        {
+          "label": "hair:human/male/hair/C13",
+          "observed": 368,
+          "n": 5050,
+          "expected": 388.4615384615385,
+          "tolerance": 94.6810278853167,
+          "ok": true
+        },
+        {
+          "label": "mouths:presence",
+          "observed": 10000,
+          "n": 10000,
+          "expected": 10000,
+          "tolerance": 1,
+          "ok": true
+        },
+        {
+          "label": "mouths:human/male/mouths/B01",
+          "observed": 837,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "mouths:human/male/mouths/B02",
+          "observed": 872,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "mouths:human/male/mouths/B03",
+          "observed": 869,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "mouths:human/male/mouths/B04",
+          "observed": 827,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "mouths:human/male/mouths/B05",
+          "observed": 819,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "mouths:human/male/mouths/B06",
+          "observed": 831,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "mouths:human/male/mouths/B07",
+          "observed": 821,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "mouths:human/male/mouths/B08",
+          "observed": 836,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "mouths:human/male/mouths/B09",
+          "observed": 789,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "mouths:human/male/mouths/B10",
+          "observed": 838,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "mouths:human/male/mouths/B07-v2",
+          "observed": 813,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "mouths:human/male/mouths/B07-v3",
+          "observed": 848,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "noses:presence",
+          "observed": 10000,
+          "n": 10000,
+          "expected": 10000,
+          "tolerance": 1,
+          "ok": true
+        },
+        {
+          "label": "noses:human/male/noses/N01",
+          "observed": 1018,
+          "n": 10000,
+          "expected": 1000.0,
+          "tolerance": 150.0,
+          "ok": true
+        },
+        {
+          "label": "noses:human/male/noses/N02",
+          "observed": 1014,
+          "n": 10000,
+          "expected": 1000.0,
+          "tolerance": 150.0,
+          "ok": true
+        },
+        {
+          "label": "noses:human/male/noses/N03",
+          "observed": 971,
+          "n": 10000,
+          "expected": 1000.0,
+          "tolerance": 150.0,
+          "ok": true
+        },
+        {
+          "label": "noses:human/male/noses/N04",
+          "observed": 1017,
+          "n": 10000,
+          "expected": 1000.0,
+          "tolerance": 150.0,
+          "ok": true
+        },
+        {
+          "label": "noses:human/male/noses/N05",
+          "observed": 1011,
+          "n": 10000,
+          "expected": 1000.0,
+          "tolerance": 150.0,
+          "ok": true
+        },
+        {
+          "label": "noses:human/male/noses/N06",
+          "observed": 1050,
+          "n": 10000,
+          "expected": 1000.0,
+          "tolerance": 150.0,
+          "ok": true
+        },
+        {
+          "label": "noses:human/male/noses/N07",
+          "observed": 992,
+          "n": 10000,
+          "expected": 1000.0,
+          "tolerance": 150.0,
+          "ok": true
+        },
+        {
+          "label": "noses:human/male/noses/N08",
+          "observed": 1013,
+          "n": 10000,
+          "expected": 1000.0,
+          "tolerance": 150.0,
+          "ok": true
+        },
+        {
+          "label": "noses:human/male/noses/N09",
+          "observed": 960,
+          "n": 10000,
+          "expected": 1000.0,
+          "tolerance": 150.0,
+          "ok": true
+        },
+        {
+          "label": "noses:human/male/noses/N10",
+          "observed": 954,
+          "n": 10000,
+          "expected": 1000.0,
+          "tolerance": 150.0,
+          "ok": true
+        },
+        {
+          "label": "pilosity:presence",
+          "observed": 4990,
+          "n": 10000,
+          "expected": 5000.0,
+          "tolerance": 250.0,
+          "ok": true
+        },
+        {
+          "label": "pilosity:human/male/pilosity/P01-v2",
+          "observed": 373,
+          "n": 4990,
+          "expected": 383.84615384615387,
+          "tolerance": 94.11688565650945,
+          "ok": true
+        },
+        {
+          "label": "pilosity:human/male/pilosity/P02",
+          "observed": 379,
+          "n": 4990,
+          "expected": 383.84615384615387,
+          "tolerance": 94.11688565650945,
+          "ok": true
+        },
+        {
+          "label": "pilosity:human/male/pilosity/P03-v2",
+          "observed": 365,
+          "n": 4990,
+          "expected": 383.84615384615387,
+          "tolerance": 94.11688565650945,
+          "ok": true
+        },
+        {
+          "label": "pilosity:human/male/pilosity/P04",
+          "observed": 390,
+          "n": 4990,
+          "expected": 383.84615384615387,
+          "tolerance": 94.11688565650945,
+          "ok": true
+        },
+        {
+          "label": "pilosity:human/male/pilosity/P05",
+          "observed": 359,
+          "n": 4990,
+          "expected": 383.84615384615387,
+          "tolerance": 94.11688565650945,
+          "ok": true
+        },
+        {
+          "label": "pilosity:human/male/pilosity/P06-v2",
+          "observed": 396,
+          "n": 4990,
+          "expected": 383.84615384615387,
+          "tolerance": 94.11688565650945,
+          "ok": true
+        },
+        {
+          "label": "pilosity:human/male/pilosity/P07-v2",
+          "observed": 406,
+          "n": 4990,
+          "expected": 383.84615384615387,
+          "tolerance": 94.11688565650945,
+          "ok": true
+        },
+        {
+          "label": "pilosity:human/male/pilosity/P08-v2",
+          "observed": 405,
+          "n": 4990,
+          "expected": 383.84615384615387,
+          "tolerance": 94.11688565650945,
+          "ok": true
+        },
+        {
+          "label": "pilosity:human/male/pilosity/P09-v1",
+          "observed": 366,
+          "n": 4990,
+          "expected": 383.84615384615387,
+          "tolerance": 94.11688565650945,
+          "ok": true
+        },
+        {
+          "label": "pilosity:human/male/pilosity/P10-v6",
+          "observed": 376,
+          "n": 4990,
+          "expected": 383.84615384615387,
+          "tolerance": 94.11688565650945,
+          "ok": true
+        },
+        {
+          "label": "pilosity:human/male/pilosity/P11-v1",
+          "observed": 406,
+          "n": 4990,
+          "expected": 383.84615384615387,
+          "tolerance": 94.11688565650945,
+          "ok": true
+        },
+        {
+          "label": "pilosity:human/male/pilosity/P12-v1",
+          "observed": 375,
+          "n": 4990,
+          "expected": 383.84615384615387,
+          "tolerance": 94.11688565650945,
+          "ok": true
+        },
+        {
+          "label": "pilosity:human/male/pilosity/P13-v1",
+          "observed": 394,
+          "n": 4990,
+          "expected": 383.84615384615387,
+          "tolerance": 94.11688565650945,
+          "ok": true
+        },
+        {
+          "label": "scar:presence",
+          "observed": 1506,
+          "n": 10000,
+          "expected": 1500.0,
+          "tolerance": 178.53571071357123,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC01-v1/SC01-B01",
+          "observed": 45,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC01-v1/SC01-B03",
+          "observed": 22,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC01-v1/SC01-B07",
+          "observed": 36,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC01-v1/SC01-B10",
+          "observed": 26,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC02-v1/SC02-B01",
+          "observed": 30,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC02-v1/SC02-B03",
+          "observed": 29,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC02-v1/SC02-B07",
+          "observed": 25,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC02-v1/SC02-B10",
+          "observed": 39,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC03-v2/SC03-B01",
+          "observed": 23,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC03-v2/SC03-B03",
+          "observed": 24,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC03-v2/SC03-B07",
+          "observed": 34,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC03-v2/SC03-B10",
+          "observed": 33,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC04-v1/SC04-B01",
+          "observed": 34,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC04-v1/SC04-B03",
+          "observed": 37,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC04-v1/SC04-B07",
+          "observed": 35,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC04-v1/SC04-B10",
+          "observed": 28,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC05-v1/SC05-F01",
+          "observed": 39,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC05-v1/SC05-F02",
+          "observed": 28,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC05-v1/SC05-F03",
+          "observed": 26,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC05-v1/SC05-F04",
+          "observed": 21,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC06-v1/SC06-F01",
+          "observed": 30,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC06-v1/SC06-F02",
+          "observed": 24,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC06-v1/SC06-F03",
+          "observed": 22,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC06-v1/SC06-F04",
+          "observed": 32,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC07-v3/SC07-F01",
+          "observed": 34,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC07-v3/SC07-F02",
+          "observed": 35,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC07-v3/SC07-F03",
+          "observed": 26,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC07-v3/SC07-F04",
+          "observed": 28,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC08-v1/SC08-F01",
+          "observed": 41,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC08-v1/SC08-F02",
+          "observed": 34,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC08-v1/SC08-F03",
+          "observed": 48,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC08-v1/SC08-F04",
+          "observed": 26,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC12-v1/SC12-F01",
+          "observed": 35,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC12-v1/SC12-F02",
+          "observed": 33,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC12-v1/SC12-F03",
+          "observed": 33,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC12-v1/SC12-F04",
+          "observed": 34,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC14-v2/SC14-F01",
+          "observed": 30,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC14-v2/SC14-F02",
+          "observed": 29,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC14-v2/SC14-F03",
+          "observed": 38,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC14-v2/SC14-F04",
+          "observed": 33,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC15-v1/SC15-F01",
+          "observed": 28,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC15-v1/SC15-F02",
+          "observed": 37,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC15-v1/SC15-F03",
+          "observed": 38,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC15-v1/SC15-F04",
+          "observed": 26,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC16-v3/SC16-F01",
+          "observed": 29,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC16-v3/SC16-F02",
+          "observed": 24,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC16-v3/SC16-F03",
+          "observed": 36,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "scar:human/male/scar/SC16-v3/SC16-F04",
+          "observed": 29,
+          "n": 1506,
+          "expected": 31.375,
+          "tolerance": 27.713423717878428,
+          "ok": true
+        },
+        {
+          "label": "tattoo:presence",
+          "observed": 1016,
+          "n": 10000,
+          "expected": 1000.0,
+          "tolerance": 150.0,
+          "ok": true
+        },
+        {
+          "label": "tattoo:human/male/tattoo/T01-v1",
+          "observed": 116,
+          "n": 1016,
+          "expected": 101.60000000000001,
+          "tolerance": 47.81213235152769,
+          "ok": true
+        },
+        {
+          "label": "tattoo:human/male/tattoo/T02-v4",
+          "observed": 104,
+          "n": 1016,
+          "expected": 101.60000000000001,
+          "tolerance": 47.81213235152769,
+          "ok": true
+        },
+        {
+          "label": "tattoo:human/male/tattoo/T03-v6",
+          "observed": 111,
+          "n": 1016,
+          "expected": 101.60000000000001,
+          "tolerance": 47.81213235152769,
+          "ok": true
+        },
+        {
+          "label": "tattoo:human/male/tattoo/T04-v2",
+          "observed": 98,
+          "n": 1016,
+          "expected": 101.60000000000001,
+          "tolerance": 47.81213235152769,
+          "ok": true
+        },
+        {
+          "label": "tattoo:human/male/tattoo/T05-v2",
+          "observed": 84,
+          "n": 1016,
+          "expected": 101.60000000000001,
+          "tolerance": 47.81213235152769,
+          "ok": true
+        },
+        {
+          "label": "tattoo:human/male/tattoo/T06-v4",
+          "observed": 111,
+          "n": 1016,
+          "expected": 101.60000000000001,
+          "tolerance": 47.81213235152769,
+          "ok": true
+        },
+        {
+          "label": "tattoo:human/male/tattoo/T07-v2",
+          "observed": 95,
+          "n": 1016,
+          "expected": 101.60000000000001,
+          "tolerance": 47.81213235152769,
+          "ok": true
+        },
+        {
+          "label": "tattoo:human/male/tattoo/T08-v1",
+          "observed": 107,
+          "n": 1016,
+          "expected": 101.60000000000001,
+          "tolerance": 47.81213235152769,
+          "ok": true
+        },
+        {
+          "label": "tattoo:human/male/tattoo/T09-v2-reconstruction",
+          "observed": 104,
+          "n": 1016,
+          "expected": 101.60000000000001,
+          "tolerance": 47.81213235152769,
+          "ok": true
+        },
+        {
+          "label": "tattoo:human/male/tattoo/T10-v4",
+          "observed": 86,
+          "n": 1016,
+          "expected": 101.60000000000001,
+          "tolerance": 47.81213235152769,
+          "ok": true
+        },
+        {
+          "label": "hair_color:hair-01",
+          "observed": 403,
+          "n": 5050,
+          "expected": 420.8333333333333,
+          "tolerance": 98.20436457827229,
+          "ok": true
+        },
+        {
+          "label": "hair_color:hair-02",
+          "observed": 407,
+          "n": 5050,
+          "expected": 420.8333333333333,
+          "tolerance": 98.20436457827229,
+          "ok": true
+        },
+        {
+          "label": "hair_color:hair-03",
+          "observed": 413,
+          "n": 5050,
+          "expected": 420.8333333333333,
+          "tolerance": 98.20436457827229,
+          "ok": true
+        },
+        {
+          "label": "hair_color:hair-04",
+          "observed": 410,
+          "n": 5050,
+          "expected": 420.8333333333333,
+          "tolerance": 98.20436457827229,
+          "ok": true
+        },
+        {
+          "label": "hair_color:hair-05",
+          "observed": 403,
+          "n": 5050,
+          "expected": 420.8333333333333,
+          "tolerance": 98.20436457827229,
+          "ok": true
+        },
+        {
+          "label": "hair_color:hair-06",
+          "observed": 432,
+          "n": 5050,
+          "expected": 420.8333333333333,
+          "tolerance": 98.20436457827229,
+          "ok": true
+        },
+        {
+          "label": "hair_color:hair-07",
+          "observed": 437,
+          "n": 5050,
+          "expected": 420.8333333333333,
+          "tolerance": 98.20436457827229,
+          "ok": true
+        },
+        {
+          "label": "hair_color:hair-08",
+          "observed": 427,
+          "n": 5050,
+          "expected": 420.8333333333333,
+          "tolerance": 98.20436457827229,
+          "ok": true
+        },
+        {
+          "label": "hair_color:hair-09",
+          "observed": 432,
+          "n": 5050,
+          "expected": 420.8333333333333,
+          "tolerance": 98.20436457827229,
+          "ok": true
+        },
+        {
+          "label": "hair_color:hair-10",
+          "observed": 407,
+          "n": 5050,
+          "expected": 420.8333333333333,
+          "tolerance": 98.20436457827229,
+          "ok": true
+        },
+        {
+          "label": "hair_color:hair-11",
+          "observed": 439,
+          "n": 5050,
+          "expected": 420.8333333333333,
+          "tolerance": 98.20436457827229,
+          "ok": true
+        },
+        {
+          "label": "hair_color:hair-12",
+          "observed": 440,
+          "n": 5050,
+          "expected": 420.8333333333333,
+          "tolerance": 98.20436457827229,
+          "ok": true
+        },
+        {
+          "label": "brow_color:hair-01",
+          "observed": 845,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "brow_color:hair-02",
+          "observed": 798,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "brow_color:hair-03",
+          "observed": 806,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "brow_color:hair-04",
+          "observed": 797,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "brow_color:hair-05",
+          "observed": 840,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "brow_color:hair-06",
+          "observed": 852,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "brow_color:hair-07",
+          "observed": 828,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "brow_color:hair-08",
+          "observed": 863,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "brow_color:hair-09",
+          "observed": 841,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "brow_color:hair-10",
+          "observed": 831,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "brow_color:hair-11",
+          "observed": 838,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "brow_color:hair-12",
+          "observed": 861,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "beard_color:hair-01",
+          "observed": 420,
+          "n": 4990,
+          "expected": 415.8333333333333,
+          "tolerance": 97.61922909390798,
+          "ok": true
+        },
+        {
+          "label": "beard_color:hair-02",
+          "observed": 405,
+          "n": 4990,
+          "expected": 415.8333333333333,
+          "tolerance": 97.61922909390798,
+          "ok": true
+        },
+        {
+          "label": "beard_color:hair-03",
+          "observed": 414,
+          "n": 4990,
+          "expected": 415.8333333333333,
+          "tolerance": 97.61922909390798,
+          "ok": true
+        },
+        {
+          "label": "beard_color:hair-04",
+          "observed": 393,
+          "n": 4990,
+          "expected": 415.8333333333333,
+          "tolerance": 97.61922909390798,
+          "ok": true
+        },
+        {
+          "label": "beard_color:hair-05",
+          "observed": 413,
+          "n": 4990,
+          "expected": 415.8333333333333,
+          "tolerance": 97.61922909390798,
+          "ok": true
+        },
+        {
+          "label": "beard_color:hair-06",
+          "observed": 408,
+          "n": 4990,
+          "expected": 415.8333333333333,
+          "tolerance": 97.61922909390798,
+          "ok": true
+        },
+        {
+          "label": "beard_color:hair-07",
+          "observed": 420,
+          "n": 4990,
+          "expected": 415.8333333333333,
+          "tolerance": 97.61922909390798,
+          "ok": true
+        },
+        {
+          "label": "beard_color:hair-08",
+          "observed": 450,
+          "n": 4990,
+          "expected": 415.8333333333333,
+          "tolerance": 97.61922909390798,
+          "ok": true
+        },
+        {
+          "label": "beard_color:hair-09",
+          "observed": 402,
+          "n": 4990,
+          "expected": 415.8333333333333,
+          "tolerance": 97.61922909390798,
+          "ok": true
+        },
+        {
+          "label": "beard_color:hair-10",
+          "observed": 421,
+          "n": 4990,
+          "expected": 415.8333333333333,
+          "tolerance": 97.61922909390798,
+          "ok": true
+        },
+        {
+          "label": "beard_color:hair-11",
+          "observed": 412,
+          "n": 4990,
+          "expected": 415.8333333333333,
+          "tolerance": 97.61922909390798,
+          "ok": true
+        },
+        {
+          "label": "beard_color:hair-12",
+          "observed": 432,
+          "n": 4990,
+          "expected": 415.8333333333333,
+          "tolerance": 97.61922909390798,
+          "ok": true
+        }
+      ],
+      "passed": true
+    },
+    "orc": {
+      "n": 10000,
+      "counts": {
+        "template:orc-male-png-v1": 10000,
+        "component:eyes:orc/male/eyes/E01": 1629,
+        "component:mouths:orc/male/mouths/B02": 1648,
+        "component:noses:orc/male/noses/N06": 1662,
+        "component:tusks:NONE": 5102,
+        "mark:scars:NONE": 10000,
+        "mark:tattoos:NONE": 10000,
+        "component:eyes:orc/male/eyes/E06": 1639,
+        "component:mouths:orc/male/mouths/B05": 1643,
+        "component:eyes:orc/male/eyes/E05": 1717,
+        "component:mouths:orc/male/mouths/B06": 1656,
+        "component:noses:orc/male/noses/N01": 1700,
+        "component:tusks:orc/male/tusks/T05": 778,
+        "component:noses:orc/male/noses/N02": 1648,
+        "component:mouths:orc/male/mouths/B04": 1664,
+        "component:noses:orc/male/noses/N05": 1664,
+        "component:tusks:orc/male/tusks/T04": 842,
+        "component:eyes:orc/male/eyes/E04": 1686,
+        "component:noses:orc/male/noses/N04": 1687,
+        "component:tusks:orc/male/tusks/T01": 803,
+        "component:eyes:orc/male/eyes/E02": 1678,
+        "component:mouths:orc/male/mouths/B03": 1666,
+        "component:noses:orc/male/noses/N03": 1639,
+        "component:eyes:orc/male/eyes/E03": 1651,
+        "component:tusks:orc/male/tusks/T03": 850,
+        "component:tusks:orc/male/tusks/T02": 809,
+        "component:mouths:orc/male/mouths/B01": 1723,
+        "component:tusks:orc/male/tusks/T06": 816
+      },
+      "checks": [
+        {
+          "label": "eyes:presence",
+          "observed": 10000,
+          "n": 10000,
+          "expected": 10000,
+          "tolerance": 1,
+          "ok": true
+        },
+        {
+          "label": "eyes:orc/male/eyes/E01",
+          "observed": 1629,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "eyes:orc/male/eyes/E02",
+          "observed": 1678,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "eyes:orc/male/eyes/E03",
+          "observed": 1651,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "eyes:orc/male/eyes/E04",
+          "observed": 1686,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "eyes:orc/male/eyes/E05",
+          "observed": 1717,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "eyes:orc/male/eyes/E06",
+          "observed": 1639,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "mouths:presence",
+          "observed": 10000,
+          "n": 10000,
+          "expected": 10000,
+          "tolerance": 1,
+          "ok": true
+        },
+        {
+          "label": "mouths:orc/male/mouths/B01",
+          "observed": 1723,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "mouths:orc/male/mouths/B02",
+          "observed": 1648,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "mouths:orc/male/mouths/B03",
+          "observed": 1666,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "mouths:orc/male/mouths/B04",
+          "observed": 1664,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "mouths:orc/male/mouths/B05",
+          "observed": 1643,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "mouths:orc/male/mouths/B06",
+          "observed": 1656,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "noses:presence",
+          "observed": 10000,
+          "n": 10000,
+          "expected": 10000,
+          "tolerance": 1,
+          "ok": true
+        },
+        {
+          "label": "noses:orc/male/noses/N01",
+          "observed": 1700,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "noses:orc/male/noses/N02",
+          "observed": 1648,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "noses:orc/male/noses/N03",
+          "observed": 1639,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "noses:orc/male/noses/N04",
+          "observed": 1687,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "noses:orc/male/noses/N05",
+          "observed": 1664,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "noses:orc/male/noses/N06",
+          "observed": 1662,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "tusks:presence",
+          "observed": 4898,
+          "n": 10000,
+          "expected": 5000.0,
+          "tolerance": 250.0,
+          "ok": true
+        },
+        {
+          "label": "tusks:orc/male/tusks/T01",
+          "observed": 803,
+          "n": 4898,
+          "expected": 816.3333333333333,
+          "tolerance": 130.41067611374632,
+          "ok": true
+        },
+        {
+          "label": "tusks:orc/male/tusks/T02",
+          "observed": 809,
+          "n": 4898,
+          "expected": 816.3333333333333,
+          "tolerance": 130.41067611374632,
+          "ok": true
+        },
+        {
+          "label": "tusks:orc/male/tusks/T03",
+          "observed": 850,
+          "n": 4898,
+          "expected": 816.3333333333333,
+          "tolerance": 130.41067611374632,
+          "ok": true
+        },
+        {
+          "label": "tusks:orc/male/tusks/T04",
+          "observed": 842,
+          "n": 4898,
+          "expected": 816.3333333333333,
+          "tolerance": 130.41067611374632,
+          "ok": true
+        },
+        {
+          "label": "tusks:orc/male/tusks/T05",
+          "observed": 778,
+          "n": 4898,
+          "expected": 816.3333333333333,
+          "tolerance": 130.41067611374632,
+          "ok": true
+        },
+        {
+          "label": "tusks:orc/male/tusks/T06",
+          "observed": 816,
+          "n": 4898,
+          "expected": 816.3333333333333,
+          "tolerance": 130.41067611374632,
+          "ok": true
+        }
+      ],
+      "passed": true
+    },
+    "elf": {
+      "n": 10000,
+      "counts": {
+        "template:assets/portraits/species/elf/male/base/elf-male-base-original.png": 10000,
+        "component:eyebrows:elf/male/eyebrows/S14": 710,
+        "component:eyes:elf/male/eyes/E06": 698,
+        "component:hair:elf/male/hair/H19": 276,
+        "component:mouths:elf/male/mouths/B09": 1048,
+        "component:noses:elf/male/noses/N04": 1002,
+        "palette:skin:C01": 1702,
+        "palette:iris_color:iris-07": 1205,
+        "palette:hair_color:hair-06": 382,
+        "palette:brow_color:hair-06": 811,
+        "mark:scars:NONE": 10000,
+        "mark:tattoos:NONE": 10000,
+        "component:eyebrows:elf/male/eyebrows/S06": 698,
+        "component:eyes:elf/male/eyes/E08": 712,
+        "component:hair:NONE": 5043,
+        "component:mouths:elf/male/mouths/B04": 1119,
+        "component:noses:elf/male/noses/N07": 1004,
+        "palette:skin:C02": 1623,
+        "palette:iris_color:iris-08": 1241,
+        "palette:brow_color:hair-04": 767,
+        "component:eyes:elf/male/eyes/E09": 778,
+        "component:noses:elf/male/noses/N10": 1034,
+        "palette:skin:C04": 1655,
+        "palette:iris_color:iris-05": 1267,
+        "palette:brow_color:hair-08": 823,
+        "component:eyebrows:elf/male/eyebrows/S10": 701,
+        "component:hair:elf/male/hair/H17": 227,
+        "component:mouths:elf/male/mouths/B02": 1087,
+        "palette:skin:C03": 1663,
+        "palette:hair_color:hair-07": 428,
+        "palette:brow_color:hair-07": 839,
+        "component:eyes:elf/male/eyes/E02": 735,
+        "component:noses:elf/male/noses/N05": 1022,
+        "palette:brow_color:hair-01": 815,
+        "component:eyebrows:elf/male/eyebrows/S02": 687,
+        "component:eyes:elf/male/eyes/E03": 735,
+        "component:hair:elf/male/hair/H03": 236,
+        "component:mouths:elf/male/mouths/B03": 1083,
+        "component:noses:elf/male/noses/N09": 1014,
+        "palette:skin:C00": 1712,
+        "palette:iris_color:iris-06": 1262,
+        "palette:hair_color:hair-09": 400,
+        "palette:brow_color:hair-09": 844,
+        "component:eyebrows:elf/male/eyebrows/S04": 767,
+        "component:eyes:elf/male/eyes/E14": 736,
+        "component:hair:elf/male/hair/H13": 244,
+        "component:mouths:elf/male/mouths/B06": 1160,
+        "palette:skin:C05": 1645,
+        "palette:hair_color:hair-03": 440,
+        "palette:brow_color:hair-03": 843,
+        "component:eyebrows:elf/male/eyebrows/S01": 720,
+        "component:noses:elf/male/noses/N06": 983,
+        "palette:iris_color:iris-02": 1272,
+        "palette:brow_color:hair-10": 867,
+        "component:eyebrows:elf/male/eyebrows/S07": 706,
+        "component:hair:elf/male/hair/H08": 256,
+        "component:noses:elf/male/noses/N03": 950,
+        "palette:hair_color:hair-08": 405,
+        "component:eyebrows:elf/male/eyebrows/S11": 724,
+        "component:eyes:elf/male/eyes/E01": 684,
+        "component:eyes:elf/male/eyes/E11": 666,
+        "component:mouths:elf/male/mouths/B05": 1173,
+        "component:hair:elf/male/hair/H15": 271,
+        "palette:iris_color:iris-01": 1241,
+        "component:eyes:elf/male/eyes/E04": 719,
+        "component:hair:elf/male/hair/H01": 249,
+        "component:noses:elf/male/noses/N02": 972,
+        "component:eyes:elf/male/eyes/E05": 707,
+        "component:mouths:elf/male/mouths/B08": 1125,
+        "component:noses:elf/male/noses/N01": 991,
+        "component:eyebrows:elf/male/eyebrows/S05": 704,
+        "component:noses:elf/male/noses/N08": 1028,
+        "palette:brow_color:hair-02": 850,
+        "component:eyes:elf/male/eyes/E13": 727,
+        "component:mouths:elf/male/mouths/B01": 1156,
+        "palette:hair_color:hair-05": 433,
+        "palette:brow_color:hair-05": 872,
+        "component:hair:elf/male/hair/H06": 222,
+        "palette:iris_color:iris-04": 1260,
+        "palette:hair_color:hair-10": 445,
+        "component:eyes:elf/male/eyes/E07": 697,
+        "component:mouths:elf/male/mouths/B07": 1049,
+        "component:hair:elf/male/hair/H22": 244,
+        "palette:iris_color:iris-03": 1252,
+        "component:eyebrows:elf/male/eyebrows/S03": 725,
+        "component:eyes:elf/male/eyes/E12": 702,
+        "component:hair:elf/male/hair/H04": 254,
+        "palette:hair_color:hair-12": 399,
+        "palette:brow_color:hair-12": 827,
+        "component:eyes:elf/male/eyes/E10": 704,
+        "palette:hair_color:hair-04": 398,
+        "component:hair:elf/male/hair/H05": 237,
+        "component:hair:elf/male/hair/H02": 247,
+        "component:hair:elf/male/hair/H14": 249,
+        "palette:hair_color:hair-11": 405,
+        "palette:brow_color:hair-11": 842,
+        "component:eyebrows:elf/male/eyebrows/S09": 689,
+        "component:hair:elf/male/hair/H09": 252,
+        "palette:hair_color:hair-02": 408,
+        "component:eyebrows:elf/male/eyebrows/S12": 714,
+        "component:hair:elf/male/hair/H16": 236,
+        "component:eyebrows:elf/male/eyebrows/S13": 730,
+        "palette:hair_color:hair-01": 414,
+        "component:hair:elf/male/hair/H10": 283,
+        "component:hair:elf/male/hair/H12": 244,
+        "component:hair:elf/male/hair/H07": 253,
+        "component:hair:elf/male/hair/H11": 226,
+        "component:hair:elf/male/hair/H18": 251,
+        "component:eyebrows:elf/male/eyebrows/S08": 725
+      },
+      "checks": [
+        {
+          "label": "eyebrows:presence",
+          "observed": 10000,
+          "n": 10000,
+          "expected": 10000,
+          "tolerance": 1,
+          "ok": true
+        },
+        {
+          "label": "eyebrows:elf/male/eyebrows/S01",
+          "observed": 720,
+          "n": 10000,
+          "expected": 714.2857142857142,
+          "tolerance": 128.7696884094282,
+          "ok": true
+        },
+        {
+          "label": "eyebrows:elf/male/eyebrows/S02",
+          "observed": 687,
+          "n": 10000,
+          "expected": 714.2857142857142,
+          "tolerance": 128.7696884094282,
+          "ok": true
+        },
+        {
+          "label": "eyebrows:elf/male/eyebrows/S03",
+          "observed": 725,
+          "n": 10000,
+          "expected": 714.2857142857142,
+          "tolerance": 128.7696884094282,
+          "ok": true
+        },
+        {
+          "label": "eyebrows:elf/male/eyebrows/S04",
+          "observed": 767,
+          "n": 10000,
+          "expected": 714.2857142857142,
+          "tolerance": 128.7696884094282,
+          "ok": true
+        },
+        {
+          "label": "eyebrows:elf/male/eyebrows/S05",
+          "observed": 704,
+          "n": 10000,
+          "expected": 714.2857142857142,
+          "tolerance": 128.7696884094282,
+          "ok": true
+        },
+        {
+          "label": "eyebrows:elf/male/eyebrows/S06",
+          "observed": 698,
+          "n": 10000,
+          "expected": 714.2857142857142,
+          "tolerance": 128.7696884094282,
+          "ok": true
+        },
+        {
+          "label": "eyebrows:elf/male/eyebrows/S07",
+          "observed": 706,
+          "n": 10000,
+          "expected": 714.2857142857142,
+          "tolerance": 128.7696884094282,
+          "ok": true
+        },
+        {
+          "label": "eyebrows:elf/male/eyebrows/S08",
+          "observed": 725,
+          "n": 10000,
+          "expected": 714.2857142857142,
+          "tolerance": 128.7696884094282,
+          "ok": true
+        },
+        {
+          "label": "eyebrows:elf/male/eyebrows/S09",
+          "observed": 689,
+          "n": 10000,
+          "expected": 714.2857142857142,
+          "tolerance": 128.7696884094282,
+          "ok": true
+        },
+        {
+          "label": "eyebrows:elf/male/eyebrows/S10",
+          "observed": 701,
+          "n": 10000,
+          "expected": 714.2857142857142,
+          "tolerance": 128.7696884094282,
+          "ok": true
+        },
+        {
+          "label": "eyebrows:elf/male/eyebrows/S11",
+          "observed": 724,
+          "n": 10000,
+          "expected": 714.2857142857142,
+          "tolerance": 128.7696884094282,
+          "ok": true
+        },
+        {
+          "label": "eyebrows:elf/male/eyebrows/S12",
+          "observed": 714,
+          "n": 10000,
+          "expected": 714.2857142857142,
+          "tolerance": 128.7696884094282,
+          "ok": true
+        },
+        {
+          "label": "eyebrows:elf/male/eyebrows/S13",
+          "observed": 730,
+          "n": 10000,
+          "expected": 714.2857142857142,
+          "tolerance": 128.7696884094282,
+          "ok": true
+        },
+        {
+          "label": "eyebrows:elf/male/eyebrows/S14",
+          "observed": 710,
+          "n": 10000,
+          "expected": 714.2857142857142,
+          "tolerance": 128.7696884094282,
+          "ok": true
+        },
+        {
+          "label": "eyes:presence",
+          "observed": 10000,
+          "n": 10000,
+          "expected": 10000,
+          "tolerance": 1,
+          "ok": true
+        },
+        {
+          "label": "eyes:elf/male/eyes/E01",
+          "observed": 684,
+          "n": 10000,
+          "expected": 714.2857142857142,
+          "tolerance": 128.7696884094282,
+          "ok": true
+        },
+        {
+          "label": "eyes:elf/male/eyes/E02",
+          "observed": 735,
+          "n": 10000,
+          "expected": 714.2857142857142,
+          "tolerance": 128.7696884094282,
+          "ok": true
+        },
+        {
+          "label": "eyes:elf/male/eyes/E03",
+          "observed": 735,
+          "n": 10000,
+          "expected": 714.2857142857142,
+          "tolerance": 128.7696884094282,
+          "ok": true
+        },
+        {
+          "label": "eyes:elf/male/eyes/E04",
+          "observed": 719,
+          "n": 10000,
+          "expected": 714.2857142857142,
+          "tolerance": 128.7696884094282,
+          "ok": true
+        },
+        {
+          "label": "eyes:elf/male/eyes/E05",
+          "observed": 707,
+          "n": 10000,
+          "expected": 714.2857142857142,
+          "tolerance": 128.7696884094282,
+          "ok": true
+        },
+        {
+          "label": "eyes:elf/male/eyes/E06",
+          "observed": 698,
+          "n": 10000,
+          "expected": 714.2857142857142,
+          "tolerance": 128.7696884094282,
+          "ok": true
+        },
+        {
+          "label": "eyes:elf/male/eyes/E07",
+          "observed": 697,
+          "n": 10000,
+          "expected": 714.2857142857142,
+          "tolerance": 128.7696884094282,
+          "ok": true
+        },
+        {
+          "label": "eyes:elf/male/eyes/E08",
+          "observed": 712,
+          "n": 10000,
+          "expected": 714.2857142857142,
+          "tolerance": 128.7696884094282,
+          "ok": true
+        },
+        {
+          "label": "eyes:elf/male/eyes/E09",
+          "observed": 778,
+          "n": 10000,
+          "expected": 714.2857142857142,
+          "tolerance": 128.7696884094282,
+          "ok": true
+        },
+        {
+          "label": "eyes:elf/male/eyes/E10",
+          "observed": 704,
+          "n": 10000,
+          "expected": 714.2857142857142,
+          "tolerance": 128.7696884094282,
+          "ok": true
+        },
+        {
+          "label": "eyes:elf/male/eyes/E11",
+          "observed": 666,
+          "n": 10000,
+          "expected": 714.2857142857142,
+          "tolerance": 128.7696884094282,
+          "ok": true
+        },
+        {
+          "label": "eyes:elf/male/eyes/E12",
+          "observed": 702,
+          "n": 10000,
+          "expected": 714.2857142857142,
+          "tolerance": 128.7696884094282,
+          "ok": true
+        },
+        {
+          "label": "eyes:elf/male/eyes/E13",
+          "observed": 727,
+          "n": 10000,
+          "expected": 714.2857142857142,
+          "tolerance": 128.7696884094282,
+          "ok": true
+        },
+        {
+          "label": "eyes:elf/male/eyes/E14",
+          "observed": 736,
+          "n": 10000,
+          "expected": 714.2857142857142,
+          "tolerance": 128.7696884094282,
+          "ok": true
+        },
+        {
+          "label": "hair:presence",
+          "observed": 4957,
+          "n": 10000,
+          "expected": 5000.0,
+          "tolerance": 250.0,
+          "ok": true
+        },
+        {
+          "label": "hair:elf/male/hair/H01",
+          "observed": 249,
+          "n": 4957,
+          "expected": 247.85000000000002,
+          "tolerance": 76.72312232958197,
+          "ok": true
+        },
+        {
+          "label": "hair:elf/male/hair/H02",
+          "observed": 247,
+          "n": 4957,
+          "expected": 247.85000000000002,
+          "tolerance": 76.72312232958197,
+          "ok": true
+        },
+        {
+          "label": "hair:elf/male/hair/H03",
+          "observed": 236,
+          "n": 4957,
+          "expected": 247.85000000000002,
+          "tolerance": 76.72312232958197,
+          "ok": true
+        },
+        {
+          "label": "hair:elf/male/hair/H04",
+          "observed": 254,
+          "n": 4957,
+          "expected": 247.85000000000002,
+          "tolerance": 76.72312232958197,
+          "ok": true
+        },
+        {
+          "label": "hair:elf/male/hair/H05",
+          "observed": 237,
+          "n": 4957,
+          "expected": 247.85000000000002,
+          "tolerance": 76.72312232958197,
+          "ok": true
+        },
+        {
+          "label": "hair:elf/male/hair/H06",
+          "observed": 222,
+          "n": 4957,
+          "expected": 247.85000000000002,
+          "tolerance": 76.72312232958197,
+          "ok": true
+        },
+        {
+          "label": "hair:elf/male/hair/H07",
+          "observed": 253,
+          "n": 4957,
+          "expected": 247.85000000000002,
+          "tolerance": 76.72312232958197,
+          "ok": true
+        },
+        {
+          "label": "hair:elf/male/hair/H08",
+          "observed": 256,
+          "n": 4957,
+          "expected": 247.85000000000002,
+          "tolerance": 76.72312232958197,
+          "ok": true
+        },
+        {
+          "label": "hair:elf/male/hair/H09",
+          "observed": 252,
+          "n": 4957,
+          "expected": 247.85000000000002,
+          "tolerance": 76.72312232958197,
+          "ok": true
+        },
+        {
+          "label": "hair:elf/male/hair/H10",
+          "observed": 283,
+          "n": 4957,
+          "expected": 247.85000000000002,
+          "tolerance": 76.72312232958197,
+          "ok": true
+        },
+        {
+          "label": "hair:elf/male/hair/H11",
+          "observed": 226,
+          "n": 4957,
+          "expected": 247.85000000000002,
+          "tolerance": 76.72312232958197,
+          "ok": true
+        },
+        {
+          "label": "hair:elf/male/hair/H12",
+          "observed": 244,
+          "n": 4957,
+          "expected": 247.85000000000002,
+          "tolerance": 76.72312232958197,
+          "ok": true
+        },
+        {
+          "label": "hair:elf/male/hair/H13",
+          "observed": 244,
+          "n": 4957,
+          "expected": 247.85000000000002,
+          "tolerance": 76.72312232958197,
+          "ok": true
+        },
+        {
+          "label": "hair:elf/male/hair/H14",
+          "observed": 249,
+          "n": 4957,
+          "expected": 247.85000000000002,
+          "tolerance": 76.72312232958197,
+          "ok": true
+        },
+        {
+          "label": "hair:elf/male/hair/H15",
+          "observed": 271,
+          "n": 4957,
+          "expected": 247.85000000000002,
+          "tolerance": 76.72312232958197,
+          "ok": true
+        },
+        {
+          "label": "hair:elf/male/hair/H16",
+          "observed": 236,
+          "n": 4957,
+          "expected": 247.85000000000002,
+          "tolerance": 76.72312232958197,
+          "ok": true
+        },
+        {
+          "label": "hair:elf/male/hair/H17",
+          "observed": 227,
+          "n": 4957,
+          "expected": 247.85000000000002,
+          "tolerance": 76.72312232958197,
+          "ok": true
+        },
+        {
+          "label": "hair:elf/male/hair/H18",
+          "observed": 251,
+          "n": 4957,
+          "expected": 247.85000000000002,
+          "tolerance": 76.72312232958197,
+          "ok": true
+        },
+        {
+          "label": "hair:elf/male/hair/H19",
+          "observed": 276,
+          "n": 4957,
+          "expected": 247.85000000000002,
+          "tolerance": 76.72312232958197,
+          "ok": true
+        },
+        {
+          "label": "hair:elf/male/hair/H22",
+          "observed": 244,
+          "n": 4957,
+          "expected": 247.85000000000002,
+          "tolerance": 76.72312232958197,
+          "ok": true
+        },
+        {
+          "label": "mouths:presence",
+          "observed": 10000,
+          "n": 10000,
+          "expected": 10000,
+          "tolerance": 1,
+          "ok": true
+        },
+        {
+          "label": "mouths:elf/male/mouths/B01",
+          "observed": 1156,
+          "n": 10000,
+          "expected": 1111.111111111111,
+          "tolerance": 157.1348402636772,
+          "ok": true
+        },
+        {
+          "label": "mouths:elf/male/mouths/B02",
+          "observed": 1087,
+          "n": 10000,
+          "expected": 1111.111111111111,
+          "tolerance": 157.1348402636772,
+          "ok": true
+        },
+        {
+          "label": "mouths:elf/male/mouths/B03",
+          "observed": 1083,
+          "n": 10000,
+          "expected": 1111.111111111111,
+          "tolerance": 157.1348402636772,
+          "ok": true
+        },
+        {
+          "label": "mouths:elf/male/mouths/B04",
+          "observed": 1119,
+          "n": 10000,
+          "expected": 1111.111111111111,
+          "tolerance": 157.1348402636772,
+          "ok": true
+        },
+        {
+          "label": "mouths:elf/male/mouths/B05",
+          "observed": 1173,
+          "n": 10000,
+          "expected": 1111.111111111111,
+          "tolerance": 157.1348402636772,
+          "ok": true
+        },
+        {
+          "label": "mouths:elf/male/mouths/B06",
+          "observed": 1160,
+          "n": 10000,
+          "expected": 1111.111111111111,
+          "tolerance": 157.1348402636772,
+          "ok": true
+        },
+        {
+          "label": "mouths:elf/male/mouths/B07",
+          "observed": 1049,
+          "n": 10000,
+          "expected": 1111.111111111111,
+          "tolerance": 157.1348402636772,
+          "ok": true
+        },
+        {
+          "label": "mouths:elf/male/mouths/B08",
+          "observed": 1125,
+          "n": 10000,
+          "expected": 1111.111111111111,
+          "tolerance": 157.1348402636772,
+          "ok": true
+        },
+        {
+          "label": "mouths:elf/male/mouths/B09",
+          "observed": 1048,
+          "n": 10000,
+          "expected": 1111.111111111111,
+          "tolerance": 157.1348402636772,
+          "ok": true
+        },
+        {
+          "label": "noses:presence",
+          "observed": 10000,
+          "n": 10000,
+          "expected": 10000,
+          "tolerance": 1,
+          "ok": true
+        },
+        {
+          "label": "noses:elf/male/noses/N01",
+          "observed": 991,
+          "n": 10000,
+          "expected": 1000.0,
+          "tolerance": 150.0,
+          "ok": true
+        },
+        {
+          "label": "noses:elf/male/noses/N02",
+          "observed": 972,
+          "n": 10000,
+          "expected": 1000.0,
+          "tolerance": 150.0,
+          "ok": true
+        },
+        {
+          "label": "noses:elf/male/noses/N03",
+          "observed": 950,
+          "n": 10000,
+          "expected": 1000.0,
+          "tolerance": 150.0,
+          "ok": true
+        },
+        {
+          "label": "noses:elf/male/noses/N04",
+          "observed": 1002,
+          "n": 10000,
+          "expected": 1000.0,
+          "tolerance": 150.0,
+          "ok": true
+        },
+        {
+          "label": "noses:elf/male/noses/N05",
+          "observed": 1022,
+          "n": 10000,
+          "expected": 1000.0,
+          "tolerance": 150.0,
+          "ok": true
+        },
+        {
+          "label": "noses:elf/male/noses/N06",
+          "observed": 983,
+          "n": 10000,
+          "expected": 1000.0,
+          "tolerance": 150.0,
+          "ok": true
+        },
+        {
+          "label": "noses:elf/male/noses/N07",
+          "observed": 1004,
+          "n": 10000,
+          "expected": 1000.0,
+          "tolerance": 150.0,
+          "ok": true
+        },
+        {
+          "label": "noses:elf/male/noses/N08",
+          "observed": 1028,
+          "n": 10000,
+          "expected": 1000.0,
+          "tolerance": 150.0,
+          "ok": true
+        },
+        {
+          "label": "noses:elf/male/noses/N09",
+          "observed": 1014,
+          "n": 10000,
+          "expected": 1000.0,
+          "tolerance": 150.0,
+          "ok": true
+        },
+        {
+          "label": "noses:elf/male/noses/N10",
+          "observed": 1034,
+          "n": 10000,
+          "expected": 1000.0,
+          "tolerance": 150.0,
+          "ok": true
+        },
+        {
+          "label": "skin:C00",
+          "observed": 1712,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "skin:C01",
+          "observed": 1702,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "skin:C02",
+          "observed": 1623,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "skin:C03",
+          "observed": 1663,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "skin:C04",
+          "observed": 1655,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "skin:C05",
+          "observed": 1645,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "iris_color:iris-01",
+          "observed": 1241,
+          "n": 10000,
+          "expected": 1250.0,
+          "tolerance": 165.35945694153693,
+          "ok": true
+        },
+        {
+          "label": "iris_color:iris-02",
+          "observed": 1272,
+          "n": 10000,
+          "expected": 1250.0,
+          "tolerance": 165.35945694153693,
+          "ok": true
+        },
+        {
+          "label": "iris_color:iris-03",
+          "observed": 1252,
+          "n": 10000,
+          "expected": 1250.0,
+          "tolerance": 165.35945694153693,
+          "ok": true
+        },
+        {
+          "label": "iris_color:iris-04",
+          "observed": 1260,
+          "n": 10000,
+          "expected": 1250.0,
+          "tolerance": 165.35945694153693,
+          "ok": true
+        },
+        {
+          "label": "iris_color:iris-05",
+          "observed": 1267,
+          "n": 10000,
+          "expected": 1250.0,
+          "tolerance": 165.35945694153693,
+          "ok": true
+        },
+        {
+          "label": "iris_color:iris-06",
+          "observed": 1262,
+          "n": 10000,
+          "expected": 1250.0,
+          "tolerance": 165.35945694153693,
+          "ok": true
+        },
+        {
+          "label": "iris_color:iris-07",
+          "observed": 1205,
+          "n": 10000,
+          "expected": 1250.0,
+          "tolerance": 165.35945694153693,
+          "ok": true
+        },
+        {
+          "label": "iris_color:iris-08",
+          "observed": 1241,
+          "n": 10000,
+          "expected": 1250.0,
+          "tolerance": 165.35945694153693,
+          "ok": true
+        },
+        {
+          "label": "hair_color:hair-01",
+          "observed": 414,
+          "n": 4957,
+          "expected": 413.0833333333333,
+          "tolerance": 97.29590461861976,
+          "ok": true
+        },
+        {
+          "label": "hair_color:hair-02",
+          "observed": 408,
+          "n": 4957,
+          "expected": 413.0833333333333,
+          "tolerance": 97.29590461861976,
+          "ok": true
+        },
+        {
+          "label": "hair_color:hair-03",
+          "observed": 440,
+          "n": 4957,
+          "expected": 413.0833333333333,
+          "tolerance": 97.29590461861976,
+          "ok": true
+        },
+        {
+          "label": "hair_color:hair-04",
+          "observed": 398,
+          "n": 4957,
+          "expected": 413.0833333333333,
+          "tolerance": 97.29590461861976,
+          "ok": true
+        },
+        {
+          "label": "hair_color:hair-05",
+          "observed": 433,
+          "n": 4957,
+          "expected": 413.0833333333333,
+          "tolerance": 97.29590461861976,
+          "ok": true
+        },
+        {
+          "label": "hair_color:hair-06",
+          "observed": 382,
+          "n": 4957,
+          "expected": 413.0833333333333,
+          "tolerance": 97.29590461861976,
+          "ok": true
+        },
+        {
+          "label": "hair_color:hair-07",
+          "observed": 428,
+          "n": 4957,
+          "expected": 413.0833333333333,
+          "tolerance": 97.29590461861976,
+          "ok": true
+        },
+        {
+          "label": "hair_color:hair-08",
+          "observed": 405,
+          "n": 4957,
+          "expected": 413.0833333333333,
+          "tolerance": 97.29590461861976,
+          "ok": true
+        },
+        {
+          "label": "hair_color:hair-09",
+          "observed": 400,
+          "n": 4957,
+          "expected": 413.0833333333333,
+          "tolerance": 97.29590461861976,
+          "ok": true
+        },
+        {
+          "label": "hair_color:hair-10",
+          "observed": 445,
+          "n": 4957,
+          "expected": 413.0833333333333,
+          "tolerance": 97.29590461861976,
+          "ok": true
+        },
+        {
+          "label": "hair_color:hair-11",
+          "observed": 405,
+          "n": 4957,
+          "expected": 413.0833333333333,
+          "tolerance": 97.29590461861976,
+          "ok": true
+        },
+        {
+          "label": "hair_color:hair-12",
+          "observed": 399,
+          "n": 4957,
+          "expected": 413.0833333333333,
+          "tolerance": 97.29590461861976,
+          "ok": true
+        },
+        {
+          "label": "brow_color:hair-01",
+          "observed": 815,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "brow_color:hair-02",
+          "observed": 850,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "brow_color:hair-03",
+          "observed": 843,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "brow_color:hair-04",
+          "observed": 767,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "brow_color:hair-05",
+          "observed": 872,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "brow_color:hair-06",
+          "observed": 811,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "brow_color:hair-07",
+          "observed": 839,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "brow_color:hair-08",
+          "observed": 823,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "brow_color:hair-09",
+          "observed": 844,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "brow_color:hair-10",
+          "observed": 867,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "brow_color:hair-11",
+          "observed": 842,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "brow_color:hair-12",
+          "observed": 827,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "beard_color:hair-01",
+          "observed": 0,
+          "n": 0,
+          "expected": 0.0,
+          "tolerance": 1,
+          "ok": true
+        },
+        {
+          "label": "beard_color:hair-02",
+          "observed": 0,
+          "n": 0,
+          "expected": 0.0,
+          "tolerance": 1,
+          "ok": true
+        },
+        {
+          "label": "beard_color:hair-03",
+          "observed": 0,
+          "n": 0,
+          "expected": 0.0,
+          "tolerance": 1,
+          "ok": true
+        },
+        {
+          "label": "beard_color:hair-04",
+          "observed": 0,
+          "n": 0,
+          "expected": 0.0,
+          "tolerance": 1,
+          "ok": true
+        },
+        {
+          "label": "beard_color:hair-05",
+          "observed": 0,
+          "n": 0,
+          "expected": 0.0,
+          "tolerance": 1,
+          "ok": true
+        },
+        {
+          "label": "beard_color:hair-06",
+          "observed": 0,
+          "n": 0,
+          "expected": 0.0,
+          "tolerance": 1,
+          "ok": true
+        },
+        {
+          "label": "beard_color:hair-07",
+          "observed": 0,
+          "n": 0,
+          "expected": 0.0,
+          "tolerance": 1,
+          "ok": true
+        },
+        {
+          "label": "beard_color:hair-08",
+          "observed": 0,
+          "n": 0,
+          "expected": 0.0,
+          "tolerance": 1,
+          "ok": true
+        },
+        {
+          "label": "beard_color:hair-09",
+          "observed": 0,
+          "n": 0,
+          "expected": 0.0,
+          "tolerance": 1,
+          "ok": true
+        },
+        {
+          "label": "beard_color:hair-10",
+          "observed": 0,
+          "n": 0,
+          "expected": 0.0,
+          "tolerance": 1,
+          "ok": true
+        },
+        {
+          "label": "beard_color:hair-11",
+          "observed": 0,
+          "n": 0,
+          "expected": 0.0,
+          "tolerance": 1,
+          "ok": true
+        },
+        {
+          "label": "beard_color:hair-12",
+          "observed": 0,
+          "n": 0,
+          "expected": 0.0,
+          "tolerance": 1,
+          "ok": true
+        }
+      ],
+      "passed": true
+    },
+    "dwarf": {
+      "n": 10000,
+      "counts": {
+        "template:assets/portraits/species/dwarf/male/base/dwarf-male-base-512-v1.png": 10000,
+        "component:eyebrows:dwarf/male/eyebrows/S03": 1659,
+        "component:eyes:dwarf/male/eyes/E07": 1950,
+        "component:facial-hair:dwarf/male/facial-hair/P07": 903,
+        "component:hair:dwarf/male/hair/H01": 813,
+        "component:mouths:dwarf/male/mouths/B11": 1709,
+        "component:noses:dwarf/male/noses/N05": 1673,
+        "palette:skin:C02": 1628,
+        "palette:iris_color:iris-04": 1248,
+        "palette:hair_color:hair-03": 818,
+        "palette:brow_color:hair-03": 818,
+        "palette:beard_color:hair-03": 818,
+        "mark:scars:NONE": 10000,
+        "mark:tattoos:NONE": 10000,
+        "component:eyebrows:dwarf/male/eyebrows/S01": 1665,
+        "component:eyes:dwarf/male/eyes/E09": 2001,
+        "component:facial-hair:dwarf/male/facial-hair/P05": 893,
+        "component:hair:dwarf/male/hair/H05": 812,
+        "component:mouths:dwarf/male/mouths/B06": 1605,
+        "component:noses:dwarf/male/noses/N11": 1636,
+        "palette:skin:C00": 1618,
+        "palette:iris_color:iris-06": 1209,
+        "palette:hair_color:hair-10": 772,
+        "palette:brow_color:hair-10": 772,
+        "palette:beard_color:hair-10": 772,
+        "component:eyebrows:dwarf/male/eyebrows/S06": 1634,
+        "component:facial-hair:dwarf/male/facial-hair/P11": 940,
+        "component:hair:dwarf/male/hair/H02": 849,
+        "component:noses:dwarf/male/noses/N12": 1696,
+        "component:eyebrows:dwarf/male/eyebrows/S09": 1739,
+        "component:eyes:dwarf/male/eyes/E10": 1990,
+        "component:facial-hair:dwarf/male/facial-hair/P01": 920,
+        "component:hair:dwarf/male/hair/H07": 853,
+        "component:mouths:dwarf/male/mouths/B02": 1675,
+        "palette:skin:C01": 1700,
+        "palette:iris_color:iris-08": 1221,
+        "palette:hair_color:hair-05": 843,
+        "palette:brow_color:hair-05": 843,
+        "palette:beard_color:hair-05": 843,
+        "component:facial-hair:dwarf/male/facial-hair/P08": 895,
+        "component:noses:dwarf/male/noses/N02": 1687,
+        "palette:iris_color:iris-07": 1272,
+        "palette:hair_color:hair-07": 909,
+        "palette:brow_color:hair-07": 909,
+        "palette:beard_color:hair-07": 909,
+        "component:eyebrows:dwarf/male/eyebrows/S07": 1689,
+        "component:eyes:dwarf/male/eyes/E02": 2034,
+        "component:hair:dwarf/male/hair/H12": 811,
+        "component:mouths:dwarf/male/mouths/B10": 1638,
+        "palette:skin:C03": 1674,
+        "component:eyes:dwarf/male/eyes/E05": 2025,
+        "component:facial-hair:dwarf/male/facial-hair/P10": 944,
+        "component:hair:dwarf/male/hair/H06": 826,
+        "component:mouths:dwarf/male/mouths/B08": 1665,
+        "palette:hair_color:hair-02": 803,
+        "palette:brow_color:hair-02": 803,
+        "palette:beard_color:hair-02": 803,
+        "component:facial-hair:dwarf/male/facial-hair/P02": 897,
+        "component:hair:dwarf/male/hair/H11": 854,
+        "component:noses:dwarf/male/noses/N01": 1616,
+        "palette:iris_color:iris-01": 1254,
+        "palette:hair_color:hair-04": 815,
+        "palette:brow_color:hair-04": 815,
+        "palette:beard_color:hair-04": 815,
+        "component:facial-hair:dwarf/male/facial-hair/P04": 904,
+        "palette:skin:C05": 1666,
+        "palette:iris_color:iris-05": 1263,
+        "component:hair:dwarf/male/hair/H09": 818,
+        "component:mouths:dwarf/male/mouths/B01": 1708,
+        "palette:hair_color:hair-06": 829,
+        "palette:brow_color:hair-06": 829,
+        "palette:beard_color:hair-06": 829,
+        "palette:skin:C04": 1714,
+        "palette:hair_color:hair-11": 842,
+        "palette:brow_color:hair-11": 842,
+        "palette:beard_color:hair-11": 842,
+        "component:hair:dwarf/male/hair/H08": 798,
+        "component:eyebrows:dwarf/male/eyebrows/S02": 1614,
+        "component:facial-hair:dwarf/male/facial-hair/P03": 893,
+        "component:hair:dwarf/male/hair/H04": 871,
+        "palette:hair_color:hair-09": 839,
+        "palette:brow_color:hair-09": 839,
+        "palette:beard_color:hair-09": 839,
+        "component:hair:dwarf/male/hair/H10": 850,
+        "component:hair:dwarf/male/hair/H03": 845,
+        "palette:iris_color:iris-02": 1262,
+        "palette:hair_color:hair-01": 827,
+        "palette:brow_color:hair-01": 827,
+        "palette:beard_color:hair-01": 827,
+        "component:facial-hair:dwarf/male/facial-hair/P09": 875,
+        "palette:iris_color:iris-03": 1271,
+        "component:noses:dwarf/male/noses/N04": 1692,
+        "palette:hair_color:hair-12": 823,
+        "palette:brow_color:hair-12": 823,
+        "palette:beard_color:hair-12": 823,
+        "palette:hair_color:hair-08": 880,
+        "palette:brow_color:hair-08": 880,
+        "palette:beard_color:hair-08": 880,
+        "component:facial-hair:dwarf/male/facial-hair/P06": 936
+      },
+      "checks": [
+        {
+          "label": "eyebrows:presence",
+          "observed": 10000,
+          "n": 10000,
+          "expected": 10000,
+          "tolerance": 1,
+          "ok": true
+        },
+        {
+          "label": "eyebrows:dwarf/male/eyebrows/S01",
+          "observed": 1665,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "eyebrows:dwarf/male/eyebrows/S09",
+          "observed": 1739,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "eyebrows:dwarf/male/eyebrows/S07",
+          "observed": 1689,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "eyebrows:dwarf/male/eyebrows/S03",
+          "observed": 1659,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "eyebrows:dwarf/male/eyebrows/S06",
+          "observed": 1634,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "eyebrows:dwarf/male/eyebrows/S02",
+          "observed": 1614,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "eyes:presence",
+          "observed": 10000,
+          "n": 10000,
+          "expected": 10000,
+          "tolerance": 1,
+          "ok": true
+        },
+        {
+          "label": "eyes:dwarf/male/eyes/E07",
+          "observed": 1950,
+          "n": 10000,
+          "expected": 2000.0,
+          "tolerance": 200.0,
+          "ok": true
+        },
+        {
+          "label": "eyes:dwarf/male/eyes/E05",
+          "observed": 2025,
+          "n": 10000,
+          "expected": 2000.0,
+          "tolerance": 200.0,
+          "ok": true
+        },
+        {
+          "label": "eyes:dwarf/male/eyes/E09",
+          "observed": 2001,
+          "n": 10000,
+          "expected": 2000.0,
+          "tolerance": 200.0,
+          "ok": true
+        },
+        {
+          "label": "eyes:dwarf/male/eyes/E10",
+          "observed": 1990,
+          "n": 10000,
+          "expected": 2000.0,
+          "tolerance": 200.0,
+          "ok": true
+        },
+        {
+          "label": "eyes:dwarf/male/eyes/E02",
+          "observed": 2034,
+          "n": 10000,
+          "expected": 2000.0,
+          "tolerance": 200.0,
+          "ok": true
+        },
+        {
+          "label": "facial-hair:presence",
+          "observed": 10000,
+          "n": 10000,
+          "expected": 10000,
+          "tolerance": 1,
+          "ok": true
+        },
+        {
+          "label": "facial-hair:dwarf/male/facial-hair/P01",
+          "observed": 920,
+          "n": 10000,
+          "expected": 909.0909090909091,
+          "tolerance": 143.73989364401726,
+          "ok": true
+        },
+        {
+          "label": "facial-hair:dwarf/male/facial-hair/P02",
+          "observed": 897,
+          "n": 10000,
+          "expected": 909.0909090909091,
+          "tolerance": 143.73989364401726,
+          "ok": true
+        },
+        {
+          "label": "facial-hair:dwarf/male/facial-hair/P03",
+          "observed": 893,
+          "n": 10000,
+          "expected": 909.0909090909091,
+          "tolerance": 143.73989364401726,
+          "ok": true
+        },
+        {
+          "label": "facial-hair:dwarf/male/facial-hair/P04",
+          "observed": 904,
+          "n": 10000,
+          "expected": 909.0909090909091,
+          "tolerance": 143.73989364401726,
+          "ok": true
+        },
+        {
+          "label": "facial-hair:dwarf/male/facial-hair/P05",
+          "observed": 893,
+          "n": 10000,
+          "expected": 909.0909090909091,
+          "tolerance": 143.73989364401726,
+          "ok": true
+        },
+        {
+          "label": "facial-hair:dwarf/male/facial-hair/P06",
+          "observed": 936,
+          "n": 10000,
+          "expected": 909.0909090909091,
+          "tolerance": 143.73989364401726,
+          "ok": true
+        },
+        {
+          "label": "facial-hair:dwarf/male/facial-hair/P07",
+          "observed": 903,
+          "n": 10000,
+          "expected": 909.0909090909091,
+          "tolerance": 143.73989364401726,
+          "ok": true
+        },
+        {
+          "label": "facial-hair:dwarf/male/facial-hair/P08",
+          "observed": 895,
+          "n": 10000,
+          "expected": 909.0909090909091,
+          "tolerance": 143.73989364401726,
+          "ok": true
+        },
+        {
+          "label": "facial-hair:dwarf/male/facial-hair/P09",
+          "observed": 875,
+          "n": 10000,
+          "expected": 909.0909090909091,
+          "tolerance": 143.73989364401726,
+          "ok": true
+        },
+        {
+          "label": "facial-hair:dwarf/male/facial-hair/P10",
+          "observed": 944,
+          "n": 10000,
+          "expected": 909.0909090909091,
+          "tolerance": 143.73989364401726,
+          "ok": true
+        },
+        {
+          "label": "facial-hair:dwarf/male/facial-hair/P11",
+          "observed": 940,
+          "n": 10000,
+          "expected": 909.0909090909091,
+          "tolerance": 143.73989364401726,
+          "ok": true
+        },
+        {
+          "label": "hair:presence",
+          "observed": 10000,
+          "n": 10000,
+          "expected": 10000,
+          "tolerance": 1,
+          "ok": true
+        },
+        {
+          "label": "hair:dwarf/male/hair/H01",
+          "observed": 813,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "hair:dwarf/male/hair/H02",
+          "observed": 849,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "hair:dwarf/male/hair/H03",
+          "observed": 845,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "hair:dwarf/male/hair/H04",
+          "observed": 871,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "hair:dwarf/male/hair/H05",
+          "observed": 812,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "hair:dwarf/male/hair/H06",
+          "observed": 826,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "hair:dwarf/male/hair/H07",
+          "observed": 853,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "hair:dwarf/male/hair/H08",
+          "observed": 798,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "hair:dwarf/male/hair/H09",
+          "observed": 818,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "hair:dwarf/male/hair/H10",
+          "observed": 850,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "hair:dwarf/male/hair/H11",
+          "observed": 854,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "hair:dwarf/male/hair/H12",
+          "observed": 811,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "mouths:presence",
+          "observed": 10000,
+          "n": 10000,
+          "expected": 10000,
+          "tolerance": 1,
+          "ok": true
+        },
+        {
+          "label": "mouths:dwarf/male/mouths/B01",
+          "observed": 1708,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "mouths:dwarf/male/mouths/B08",
+          "observed": 1665,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "mouths:dwarf/male/mouths/B02",
+          "observed": 1675,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "mouths:dwarf/male/mouths/B11",
+          "observed": 1709,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "mouths:dwarf/male/mouths/B10",
+          "observed": 1638,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "mouths:dwarf/male/mouths/B06",
+          "observed": 1605,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "noses:presence",
+          "observed": 10000,
+          "n": 10000,
+          "expected": 10000,
+          "tolerance": 1,
+          "ok": true
+        },
+        {
+          "label": "noses:dwarf/male/noses/N05",
+          "observed": 1673,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "noses:dwarf/male/noses/N01",
+          "observed": 1616,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "noses:dwarf/male/noses/N04",
+          "observed": 1692,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "noses:dwarf/male/noses/N12",
+          "observed": 1696,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "noses:dwarf/male/noses/N11",
+          "observed": 1636,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "noses:dwarf/male/noses/N02",
+          "observed": 1687,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "skin:C00",
+          "observed": 1618,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "skin:C01",
+          "observed": 1700,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "skin:C02",
+          "observed": 1628,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "skin:C03",
+          "observed": 1674,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "skin:C04",
+          "observed": 1714,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "skin:C05",
+          "observed": 1666,
+          "n": 10000,
+          "expected": 1666.6666666666665,
+          "tolerance": 186.33899812498245,
+          "ok": true
+        },
+        {
+          "label": "iris_color:iris-01",
+          "observed": 1254,
+          "n": 10000,
+          "expected": 1250.0,
+          "tolerance": 165.35945694153693,
+          "ok": true
+        },
+        {
+          "label": "iris_color:iris-02",
+          "observed": 1262,
+          "n": 10000,
+          "expected": 1250.0,
+          "tolerance": 165.35945694153693,
+          "ok": true
+        },
+        {
+          "label": "iris_color:iris-03",
+          "observed": 1271,
+          "n": 10000,
+          "expected": 1250.0,
+          "tolerance": 165.35945694153693,
+          "ok": true
+        },
+        {
+          "label": "iris_color:iris-04",
+          "observed": 1248,
+          "n": 10000,
+          "expected": 1250.0,
+          "tolerance": 165.35945694153693,
+          "ok": true
+        },
+        {
+          "label": "iris_color:iris-05",
+          "observed": 1263,
+          "n": 10000,
+          "expected": 1250.0,
+          "tolerance": 165.35945694153693,
+          "ok": true
+        },
+        {
+          "label": "iris_color:iris-06",
+          "observed": 1209,
+          "n": 10000,
+          "expected": 1250.0,
+          "tolerance": 165.35945694153693,
+          "ok": true
+        },
+        {
+          "label": "iris_color:iris-07",
+          "observed": 1272,
+          "n": 10000,
+          "expected": 1250.0,
+          "tolerance": 165.35945694153693,
+          "ok": true
+        },
+        {
+          "label": "iris_color:iris-08",
+          "observed": 1221,
+          "n": 10000,
+          "expected": 1250.0,
+          "tolerance": 165.35945694153693,
+          "ok": true
+        },
+        {
+          "label": "hair_color:hair-01",
+          "observed": 827,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "hair_color:hair-02",
+          "observed": 803,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "hair_color:hair-03",
+          "observed": 818,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "hair_color:hair-04",
+          "observed": 815,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "hair_color:hair-05",
+          "observed": 843,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "hair_color:hair-06",
+          "observed": 829,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "hair_color:hair-07",
+          "observed": 909,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "hair_color:hair-08",
+          "observed": 880,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "hair_color:hair-09",
+          "observed": 839,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "hair_color:hair-10",
+          "observed": 772,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "hair_color:hair-11",
+          "observed": 842,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "hair_color:hair-12",
+          "observed": 823,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "brow_color:hair-01",
+          "observed": 827,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "brow_color:hair-02",
+          "observed": 803,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "brow_color:hair-03",
+          "observed": 818,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "brow_color:hair-04",
+          "observed": 815,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "brow_color:hair-05",
+          "observed": 843,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "brow_color:hair-06",
+          "observed": 829,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "brow_color:hair-07",
+          "observed": 909,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "brow_color:hair-08",
+          "observed": 880,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "brow_color:hair-09",
+          "observed": 839,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "brow_color:hair-10",
+          "observed": 772,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "brow_color:hair-11",
+          "observed": 842,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "brow_color:hair-12",
+          "observed": 823,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "beard_color:hair-01",
+          "observed": 827,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "beard_color:hair-02",
+          "observed": 803,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "beard_color:hair-03",
+          "observed": 818,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "beard_color:hair-04",
+          "observed": 815,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "beard_color:hair-05",
+          "observed": 843,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "beard_color:hair-06",
+          "observed": 829,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "beard_color:hair-07",
+          "observed": 909,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "beard_color:hair-08",
+          "observed": 880,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "beard_color:hair-09",
+          "observed": 839,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "beard_color:hair-10",
+          "observed": 772,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "beard_color:hair-11",
+          "observed": 842,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        },
+        {
+          "label": "beard_color:hair-12",
+          "observed": 823,
+          "n": 10000,
+          "expected": 833.3333333333333,
+          "tolerance": 138.19269959814164,
+          "ok": true
+        }
+      ],
+      "passed": true
+    }
+  },
+  "Q3": {
+    "teams": 1000,
+    "players": 12000,
+    "duplicatesBefore": 24,
+    "duplicatesAfter": 0,
+    "retries": 24,
+    "bySpecies": {
+      "human": {
+        "teams": 250,
+        "players": 3000,
+        "duplicatesBefore": 0,
+        "duplicatesAfter": 0,
+        "retries": 0
+      },
+      "orc": {
+        "teams": 250,
+        "players": 3000,
+        "duplicatesBefore": 24,
+        "duplicatesAfter": 0,
+        "retries": 24
+      },
+      "elf": {
+        "teams": 250,
+        "players": 3000,
+        "duplicatesBefore": 0,
+        "duplicatesAfter": 0,
+        "retries": 0
+      },
+      "dwarf": {
+        "teams": 250,
+        "players": 3000,
+        "duplicatesBefore": 0,
+        "duplicatesAfter": 0,
+        "retries": 0
+      }
+    }
+  },
+  "limits": [
+    "bounded duplicate acceptance"
+  ]
+}
