@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -98,6 +98,7 @@ jobs:
           report['limitations']=['Chromium only; no physical touch gesture or assistive technology test','focus timings measured on local CI HTTP server, not production network','alpha collision uses sampled sprite mask, excludes shadows and count labels','prototype styling approximates approved Pillow review; no exact pixel equivalence claimed']
           (out/'report.json').write_text(json.dumps(report,indent=2))
           print('QUALIFIED',report['qualified'],flush=True)
+          assert report['qualified'], 'NAV qualification failed; inspect report.json'
           PY
       - uses: actions/upload-artifact@v4
         if: always()
