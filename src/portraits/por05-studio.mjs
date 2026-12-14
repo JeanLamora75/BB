@@ -6,15 +6,21 @@ import {PortraitResolver} from './por05-resolver.mjs';
 import {portraitHandler} from './por05-http.mjs';
 import {NativeBridge,nativeDependencies} from './por05-native.mjs';
 import {prepareNeutral} from './por05-images.mjs';
+import {localAssociationSecret,effectiveResourceEpoch,runtimeAttestation} from './por05-runtime.mjs';
 
 export async function createStudioPortraitService({db,matches,cacheRoot=process.env.BB_PORTRAIT_CACHE_ROOT||resolve(tmpdir(),'bb-por04-runtime'),resourceEpoch=process.env.BB_PORTRAIT_RESOURCE_EPOCH,associationSecret=process.env.BB_PORTRAIT_ASSOCIATION_SECRET}){
  const bridge=new NativeBridge({cacheRoot});
  const neutral=await prepareNeutral();
- // Deployment must attest the immutable resource and encoder/runtime revision.
- // No guessed epoch: absent/invalid configuration disables offline associations.
- const epoch=typeof resourceEpoch==='string'&&/^[a-f0-9]{64}$/.test(resourceEpoch)?resourceEpoch:null;
- const secret=typeof associationSecret==='string'&&/^[a-f0-9]{64}$/.test(associationSecret)?associationSecret:null;
- const dependencies=nativeDependencies({bridge,customRoot:fileURLToPath(new URL('../../assets/portraits/',import.meta.url)),contextFor:async()=>({}),resourceEpochFor:async()=>epoch,associationSecret:secret});
+ // Explicit deployment values are optional; automatic local provisioning is the default.
+ const secret=associationSecret===undefined?await localAssociationSecret(cacheRoot):typeof associationSecret==='string'&&/^[a-f0-9]{64}$/.test(associationSecret)?associationSecret:null;
+ const identity=await runtimeAttestation({cacheRoot,secret,python:bridge.python});
+ const epochFor=async player=>{
+  const effective=await effectiveResourceEpoch(player,{runtimeIdentity:identity});
+  if(!effective)return null;
+  if(resourceEpoch===undefined)return effective;
+  return typeof resourceEpoch==='string'&&/^[a-f0-9]{64}$/.test(resourceEpoch)?effective+':'+resourceEpoch:null;
+ };
+ const dependencies=nativeDependencies({bridge,customRoot:fileURLToPath(new URL('../../assets/portraits/',import.meta.url)),contextFor:async()=>({}),resourceEpochFor:epochFor,associationSecret:secret});
  const resolver=new PortraitResolver({...dependencies,neutral,
   authenticate:async r=>matches(r.request?.headers['x-bb-token'])?'studio-admin':null,
   // Data Studio is a local administrative session with access to all players.
