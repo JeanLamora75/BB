@@ -1,6 +1,7 @@
 """Conservative private LRU for native V2 resource sessions."""
 from collections import OrderedDict
 import sys
+import time
 from PIL import Image
 from ..lab_cache import LabCache
 
@@ -24,24 +25,40 @@ class ResourceCache(LabCache):
         self.budget = budget
         self.entries = OrderedDict()
         self.bytes = self.hits = self.misses = 0
+        self.profile = {}
+        self.paths = {}
+        self.verified = {}
 
     def get(self, group, key, factory, limit):
+        start = time.perf_counter()
+        stats = self.profile.setdefault(group, {"hits":0,"misses":0,"ms":0.0,"evictions":0})
+        try:
+            return self._get(group,key,factory,stats)
+        finally:
+            stats["ms"] += (time.perf_counter()-start)*1000
+
+    def _get(self, group, key, factory, stats):
         token = (group,key)
         if token in self.entries:
             self.hits += 1
+            stats["hits"] += 1
             self.entries.move_to_end(token)
             return self.entries[token][0]
         self.misses += 1
+        stats["misses"] += 1
         value = factory()
         cost = weight(token)+weight(value)+256
         if cost <= self.budget:
             while self.entries and self.bytes + cost > self.budget:
                 _, (_, old) = self.entries.popitem(last=False)
                 self.bytes -= old
+                stats["evictions"] += 1
             self.entries[token] = (value,cost)
             self.bytes += cost
         return value
 
     def clear(self):
         self.entries.clear()
+        self.paths.clear()
+        self.verified.clear()
         self.bytes = 0
