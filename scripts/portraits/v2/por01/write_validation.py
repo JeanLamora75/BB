@@ -5,6 +5,7 @@ from pathlib import Path
 from .validation import validate_player, validate_transition, synchronize_palette_defaults, validate_structure
 from .graphics import validate_graphics
 from .bundle import digest
+from .engine_revision import validate_engine
 
 def main():
     request = json.load(sys.stdin)
@@ -29,6 +30,7 @@ def main():
             catalogue = read("catalogue", p["catalogueSha256"])
             manifest = read("manifest", p["resourceManifestSha256"])
             errors = validate_graphics(config, catalogue, manifest, root)
+            errors.extend(validate_engine(p, manifest))
         except (OSError, ValueError, KeyError):
             errors = [{"code": "HISTORICAL_REFERENCE_UNAVAILABLE"}]
     if not errors and previous is not None:
