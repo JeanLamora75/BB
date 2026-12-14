@@ -12,7 +12,7 @@ def weight(value, seen=None):
     seen.add(id(value))
     size = sys.getsizeof(value)
     if isinstance(value, Image.Image):
-        return size + value.width * value.height * max(4, len(value.getbands()))
+        return size + value.width * value.height * (1 if value.mode in ("L", "P") else 4)
     if isinstance(value, dict):
         return size + sum(weight(k, seen)+weight(v, seen) for k,v in value.items())
     if isinstance(value, (tuple,list,set,frozenset)):
@@ -50,7 +50,12 @@ class ResourceCache(LabCache):
         cost = weight(token)+weight(value)+256
         if cost <= self.budget:
             while self.entries and self.bytes + cost > self.budget:
-                _, (_, old) = self.entries.popitem(last=False)
+                # Retain expensive decoded images over cheap raw bytes and digests.
+                victim = next((k for k in self.entries if k[0] in ("bytes", "sha256")), None)
+                if victim is None:
+                    victim, (_, old) = self.entries.popitem(last=False)
+                else:
+                    _, old = self.entries.pop(victim)
                 self.bytes -= old
                 stats["evictions"] += 1
             self.entries[token] = (value,cost)
