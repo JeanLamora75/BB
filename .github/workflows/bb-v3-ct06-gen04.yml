@@ -1,4 +1,4 @@
-name: BB V3 CT06-GEN04 local paths
+name: BB V3 CT06-GEN04-R2 landscape refinement
 on:
   push:
     branches: [spike/world-map-ux-v3]
@@ -33,6 +33,12 @@ jobs:
           run-id: 49394411282
           github-token: ${{ github.token }}
           path: gen03
+      - uses: actions/download-artifact@v4
+        with:
+          name: bb-v3-ct06-gen04-r1
+          run-id: 49396852301
+          github-token: ${{ github.token }}
+          path: r1
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -54,7 +60,7 @@ jobs:
           def load(p):
               s=p.read_text();return json.loads(s if p.suffix=='.json' else s[s.index('{'):s.rindex('}')+1])
           def save(n,v):(out/n).write_text(json.dumps(v,ensure_ascii=False,indent=2,allow_nan=False))
-          for folder in ['topology','gfx','gen03']:
+          for folder in ['topology','gfx','gen03','r1']:
               p=Path(folder);r=load(p/'report.json')
               for n,h in r['output_sha256'].items():assert sha(p/n)==h,(folder,n)
           tr=load(Path('topology/report.json'));gr=load(Path('gfx/report.json'))
@@ -162,122 +168,75 @@ jobs:
                   inter=line.intersection(protected_lines[int(j)])
                   if inter.geom_type!='Point' or min(inter.distance(Point(p[0])),inter.distance(Point(p[-1])))>1e-7:return False
               return True
-          audit=[];decisions=[];counter=0;newparents=set();comparisons=[]
-          def newedge(a,b,p,parent=None):
-              global counter
-              p=clean(p);assert valid(p) and protection_ok(p)
-              assert np.allclose(p[0],cnodes[a],rtol=0,atol=1e-8) and np.allclose(p[-1],cnodes[b],rtol=0,atol=1e-8)
-              counter+=1;k=f'GEN04-E{counter:06d}'
-              active[k]={'id':k,'from':a,'to':b,'category':'CH','kind':'local_path','bidirectional':True,'lengthBB':float(LineString(p).length),'points_BB':p.tolist()}
-              parent_of[k]=parent or k
-              if parent is None:newparents.add(k)
-              return k
-          for c,ids in sorted(groups.items()):
-              ids=sorted(ids);print('component',c,'destinations',ids,flush=True)
-              if len(ids)==1:
-                  decisions.append({'id':ids[0],'component':c,'status':'singleton_native_access_retained','reason':'no second official destination in component; no fictitious CH'})
-                  continue
+          r1=load(Path('r1/candidate-graph.json'));r1report=load(Path('r1/report.json'))
+          assert r1report['technical_candidate_qualified']
+          r1edges=r1['edges'];ch0=[e for e in r1edges if e['category']=='CH'];assert len(ch0)==6
+          assert {e['id']:e for e in r1edges if e['category']!='CH'}==active
+          cnodes=r1['nodes'].copy();active={e['id']:dict(e) for e in r1edges};parent_of=r1['parent_of'].copy()
+          splitlog=load(Path('r1/junction-splits.json'));decisions=load(Path('r1/destination-decisions.json'))
+          # Integrated cost sampled along arc length, not only at segment midpoints.
+          def metrics(p):
+              p=clean(p);arc=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))]
+              L=float(arc[-1]);t=np.linspace(0,L,max(3,math.ceil(L*scale[0]*2)+1))
+              q=np.column_stack([np.interp(t,arc,p[:,i]) for i in range(2)])
+              z=q*scale/step-.5
+              values=map_coordinates(cost,[z[:,1],z[:,0]],order=1,mode='nearest')
+              straight=LineString([p[0],p[-1]])
+              return {'lengthBB':L,'proxy_integral':float(np.trapezoid(values,t)),'proxy_mean':float(np.trapezoid(values,t)/L),'turn_deg':angle(p),'max_deviationBB':float(max(straight.distance(Point(v)) for v in q))}
+          def native_path(a,b):
+              if not netx.has_path(native_land,a,b):return None
+              ids=netx.shortest_path(native_land,a,b,weight='weight')
+              p=np.array([[nodes[i]['x'],nodes[i]['y']] for i in ids])
+              segids=[]
+              for u,v in zip(ids,ids[1:]):
+                  es=[e for e in segments.values() if e['category'] not in ['LM-M','LM-L'] and ((e['from']==u and e['to']==v) or (e['bidirectional'] and e['from']==v and e['to']==u))]
+                  segids.append(min(es,key=lambda e:(e['lengthBB'],e['id']))['id'])
+              return {'nodes':ids,'segments':segids,'network_lengthBB':float(netx.shortest_path_length(native_land,a,b,weight='weight')),'metrics':metrics(p),'land_safe':bool(safe(p*scale)),'points_BB':p.tolist()}
+          def no_cross(p,eid,a,b):
+              line=LineString(p)
+              for k,e in active.items():
+                  if k==eid:continue
+                  it=line.intersection(LineString(e['points_BB']))
+                  if it.is_empty:continue
+                  shared={a,b}&{e['from'],e['to']}
+                  if it.geom_type!='Point' or not any(it.distance(Point(cnodes[j]))<1e-7 for j in shared):return False
+              return not any(line.distance(Point(anchor(i)))<1e-7 for i in dest if i not in [a,b])
+          audit=[];comparisons=[]
+          for e in sorted(ch0,key=lambda e:e['id']):
+              eid=e['id'];a,b=e['from'],e['to'];p0=np.array(e['points_BB']);m0=metrics(p0)
+              c=comp(p0[0]);assert c==comp(p0[-1])
               ys,xs=objects[c-1];x0,x1=xs.start,xs.stop;y0,y1=ys.start,ys.stop
               local=full_labels[ys,xs]==c
               yy=np.minimum(ny-1,np.arange(y0,y1)//step);xx=np.minimum(nx-1,np.arange(x0,x1)//step)
-              weights=np.asarray(cost[np.ix_(yy,xx)],dtype=np.float64);weights[~local]=np.inf
+              terrain=np.asarray(cost[np.ix_(yy,xx)],dtype=np.float64)
               clearance=distance_transform_edt(local)
-              # Route every pair once per cost profile, then construct the local metric closure.
-              pairpaths={};pairaudit=[]
               def pix(p):
                   x,y=np.rint(np.asarray(p)*scale).astype(int);return (int(y-y0),int(x-x0))
-              for idx,i in enumerate(ids[:-1]):
-                  start=pix(anchor(i));ends=[pix(anchor(j)) for j in ids[idx+1:]]
-                  for penalty in [0.,12.]:
-                      w=weights.copy();w[local]+=penalty/(1+clearance[local])
-                      solver=MCP_Geometric(w,fully_connected=False);cum,_=solver.find_costs([start],ends=ends,find_all_ends=True)
-                      for j,end in zip(ids[idx+1:],ends):
-                          if not np.isfinite(cum[end]):continue
-                          rc=solver.traceback(end)
-                          raw=clean([anchor(i),*[np.array([x+x0,y+y0])/scale for y,x in rc],anchor(j)])
-                          candidates=[('direct',np.array([anchor(i),anchor(j)]))]
-                          if safe(raw*scale):candidates.extend(variants(raw))
-                          for name,p in candidates:
-                              ok=valid(p) and protection_ok(p)
-                              pairaudit.append({'from':i,'to':j,'penalty':penalty,'variant':name,'land_safe':bool(safe(p*scale)),'turn_deg':angle(p),'qualified':bool(ok)})
-                              if ok:
-                                  l=float(LineString(p).length);key=(i,j)
-                                  if key not in pairpaths or l<pairpaths[key][0]:pairpaths[key]=(l,p,name)
-                      del solver,cum,w
-              metric=netx.Graph();metric.add_nodes_from(ids)
-              for (i,j),(l,p,n) in pairpaths.items():metric.add_edge(i,j,weight=l)
-              # Build minimum spanning forest, with first-contact truncation to existing local CH.
-              selected=list(netx.minimum_spanning_edges(metric,data=True))
-              forest=netx.Graph();forest.add_nodes_from(ids)
-              for i in ids:cnodes[i]=anchor(i).tolist()
-              direct_total=0.;built_total=0.;local_ids=[]
-              # Start each connected tree from one node, adding one new destination at a time.
-              todo=list(selected);roots={min(s) for s in netx.connected_components(metric)};done=set(roots)
-              while todo:
-                  k=next((k for k,(i,j,d) in enumerate(todo) if (i in done)!=(j in done)),None)
-                  if k is None:break
-                  a,b,d=todo.pop(k)
-                  if a in done:a,b=b,a
-                  key=tuple(sorted([a,b]));l,p,name=pairpaths[key];p=p.copy() if key[0]==a else p[::-1].copy()
-                  direct_total+=l
-                  line=LineString(p);hits=[]
-                  for eid in local_ids:
-                      axis=LineString(active[eid]['points_BB']);inter=line.intersection(axis)
-                      if inter.is_empty:continue
-                      parts=list(inter.geoms) if hasattr(inter,'geoms') else [inter]
-                      for part in parts:
-                          pts=[part] if part.geom_type=='Point' else [Point(part.coords[0]),Point(part.coords[-1])] if part.geom_type=='LineString' else []
-                          for pt in pts:hits.append((line.project(pt),eid,pt))
-                  junction=b;split=None
-                  if hits:
-                      t,eid,pt=min(hits,key=lambda v:(v[0],v[1]))
-                      if t<1e-7:
-                          audit.append({'component':c,'destination':a,'reason':'zero_contact'});continue
-                      e=active[eid];axis=LineString(e['points_BB']);u=axis.project(pt)
-                      q=np.array(axis.interpolate(u).coords[0]);p=np.asarray(substring(line,0,t).coords);p[-1]=q
-                      if u<1e-7:junction=e['from'];p[-1]=cnodes[junction]
-                      elif axis.length-u<1e-7:junction=e['to'];p[-1]=cnodes[junction]
-                      else:
-                          junction=f'GEN04-J{len(splitlog)+1:05d}'
-                          p1=np.asarray(substring(axis,0,u).coords);p2=np.asarray(substring(axis,u,axis.length).coords)
-                          if not(valid(p1) and valid(p2) and protection_ok(p1) and protection_ok(p2)):
-                              audit.append({'component':c,'destination':a,'reason':'split_rejected'});continue
-                          split=(eid,e,p1,p2,q)
-                  if not valid(p) or not protection_ok(p):
-                      audit.append({'component':c,'destination':a,'reason':'truncated_geometry_rejected'});continue
-                  # Check no remaining contact except at the selected endpoint.
-                  bad=False
-                  for eid in local_ids:
-                      it=LineString(p).intersection(LineString(active[eid]['points_BB']))
-                      if not it.is_empty and (it.geom_type!='Point' or it.distance(Point(p[-1]))>1e-7):bad=True;break
-                  # Do not silently pass through a different official anchor.
-                  if any(LineString(p).distance(Point(anchor(i)))<1e-7 for i in ids if i not in [a,b] and i!=junction):bad=True
-                  if bad:
-                      audit.append({'component':c,'destination':a,'reason':'residual_contact'});continue
-                  if split:
-                      eid,e,p1,p2,q=split;cnodes[junction]=q.tolist();parent=parent_of.pop(eid);del active[eid];local_ids.remove(eid)
-                      k1=newedge(e['from'],junction,p1,parent);k2=newedge(junction,e['to'],p2,parent);local_ids.extend([k1,k2])
-                      assert abs(active[k1]['lengthBB']+active[k2]['lengthBB']-e['lengthBB'])<1e-6
-                      assert unary_union([LineString(p1),LineString(p2)]).hausdorff_distance(LineString(e['points_BB']))<1e-7
-                      splitlog.append({'removed_candidate_edge':eid,'parent':parent,'junction':junction,'new_edges':[k1,k2]})
-                  k=newedge(a,junction,p);local_ids.append(k);built_total+=active[k]['lengthBB'];done.add(a)
-                  comparisons.append({'component':c,'destination':a,'independent_tree_edgeBB':l,'builtBB':active[k]['lengthBB'],'savedBB':l-active[k]['lengthBB']})
-              for eid in local_ids:
-                  e=active[eid];forest.add_edge(e['from'],e['to'])
-              for i in ids:
-                  peers=sorted(set(netx.node_connected_component(forest,i))&set(ids)-{i})
-                  decisions.append({'id':i,'component':c,'status':'local_CH_connected' if peers else 'local_CH_unresolved','local_peers':peers,'native_access_retained':True})
-              audit.append({'component':c,'pair_candidates':pairaudit,'metric_components':[sorted(v) for v in netx.connected_components(metric)],'local_components':[sorted(set(v)&set(ids)) for v in netx.connected_components(forest)],'built_lengthBB':built_total,'attempted_tree_lengthBB':direct_total})
-          # Audit every destination and distinguish native maritime paths from local CH service.
-          for i in dest:
-              if i not in isolated:decisions.append({'id':i,'status':'GEN03_access_satisfied_no_redundant_CH'})
-          assert len(decisions)==340 and len({d['id'] for d in decisions})==340
-          for d in decisions:
-              i=d['id'];d['category']=dest[i]['category'];d['region']=owners[dest[i]['territoryId']]
-              d['native_incident']=[e['id'] for e in segments.values() if i in (e['from'],e['to'])]
-              d['native_land_reachable_destinations']=len(set(netx.descendants(native_land,i))&set(dest)) if i in native_land else 0
-              d['native_full_reachable_destinations']=len(set(netx.descendants(native,i))&set(dest)) if i in native else 0
-              if i in isolated:d['GEN05']='review native maritime itinerary and need; no new crossing authorized'
+              best=(m0['proxy_integral'],p0,m0,'R1_retained');tests=[]
+              # Cost-first alternatives, not arbitrary ornamental bends.
+              for power,penalty in [(1.,0.),(1.,12.),(1.7,0.),(1.7,12.)]:
+                  w=terrain**power+penalty/(1+clearance);w[~local]=np.inf
+                  solver=MCP_Geometric(w,fully_connected=False);start,end=pix(p0[0]),pix(p0[-1])
+                  cum,_=solver.find_costs([start],ends=[end],find_all_ends=True)
+                  if not np.isfinite(cum[end]):continue
+                  raw=clean([p0[0],*[np.array([x+x0,y+y0])/scale for y,x in solver.traceback(end)],p0[-1]])
+                  del solver,cum,w
+                  if not safe(raw*scale):
+                      tests.append({'profile':[power,penalty],'stage':'raw','qualified':False,'reason':'mask'});continue
+                  for name,p in variants(raw):
+                      p=clean(p);m=metrics(p)
+                      gates={'land':bool(safe(p*scale)),'simple':LineString(p).is_simple,'turn':m['turn_deg']<=45+1e-8,'length_cap':m['lengthBB']<=1.35*m0['lengthBB'],'protection':protection_ok(p),'contacts':no_cross(p,eid,a,b)}
+                      ok=all(gates.values())
+                      tests.append({'profile':[power,penalty],'stage':name,'metrics':m,'gates':gates,'qualified':ok})
+                      # Retain R1 unless measured integrated landscape cost improves.
+                      if ok and m['proxy_integral']<best[0]-1e-8:best=(m['proxy_integral'],p,m,name)
+              _,p,m,name=best
+              active[eid]=dict(e,points_BB=p.tolist(),lengthBB=m['lengthBB'])
+              assert np.allclose(p[0],cnodes[a],rtol=0,atol=1e-8) and np.allclose(p[-1],cnodes[b],rtol=0,atol=1e-8)
+              comparisons.append({'id':eid,'from':a,'to':b,'component':c,'R1':m0,'R2':m,'selected':name,'native_forward':native_path(a,b),'native_reverse':native_path(b,a),'R1_points_BB':p0.tolist(),'R2_points_BB':p.tolist()})
+              audit.append({'id':eid,'variants':tests})
+              print('CH',eid,name,m0['proxy_integral'],m['proxy_integral'],flush=True)
+          assert len(comparisons)==6 and set(active)=={e['id'] for e in r1edges}
           edges=list(active.values());lines=[LineString(e['points_BB']) for e in edges];tree=STRtree(lines);cross=[]
           for a,line in enumerate(lines):
               for b in tree.query(line,predicate='intersects'):
@@ -292,7 +251,7 @@ jobs:
                   for a,b in [(e['from'],e['to']),(e['to'],e['from'])]:
                       w=e['lengthBB'];g.add_edge(a,b,weight=min(w,g[a][b]['weight']) if g.has_edge(a,b) else w)
               return g
-          before=overlay(native,oldedges);after=overlay(native,edges);pairs=collections.Counter();sums=[0.,0.]
+          before=overlay(native,r1edges);after=overlay(native,edges);pairs=collections.Counter();sums=[0.,0.]
           for i in sorted(dest):
               a=netx.single_source_dijkstra_path_length(before,i);b=netx.single_source_dijkstra_path_length(after,i)
               for j in dest:
@@ -308,7 +267,12 @@ jobs:
           save('destination-decisions.json',decisions);save('CH-audit.json',audit);save('comparisons.json',comparisons);save('crossings.json',cross)
           ch=[e for e in edges if e['category']=='CH']
           checks={'all_340_accounted_for':len(decisions)==340,'GEN03_exact':all(active[e['id']]==e for e in oldedges),'all_CH_land_safe':all(safe(np.asarray(e['points_BB'])*scale) for e in ch),'all_CH_simple':all(LineString(e['points_BB']).is_simple for e in ch),'all_CH_turns_le_45':all(angle(np.asarray(e['points_BB']))<=45+1e-8 for e in ch),'no_internal_crossings':not cross,'all_pairs_preserved':pairs['tested']==115260 and not pairs['unreachable'] and not pairs['regressed'],'all_multi_destinations_connected':all(d['status']=='local_CH_connected' for d in decisions if d['id'] in isolated and len(groups[d['component']])>1),'protected_axes_review':all(protection_ok(np.asarray(e['points_BB'])) for e in ch)}
-          report={'source_runs':[49350149180,49377849130,49394411282],'geometry_sha256':sha(gp),'mask_sha256':sha(mp),'GEN03_attachments':len(records),'isolated_count':len(isolated),'component_sizes':{str(k):len(v) for k,v in groups.items()},'decisions':dict(collections.Counter(d['status'] for d in decisions)),'CH_edges':len(ch),'CH_lengthBB':sum(e['lengthBB'] for e in ch),'potential_shared_savingBB':sum(d['savedBB'] for d in comparisons),'comparable_tree_lengthBB':sum(d['independent_tree_edgeBB'] for d in comparisons),'pair_counts':dict(pairs),'sum_distancesBB':sums,'checks':checks,'technical_candidate_qualified':all(checks.values()),'limitations':['Local CH only where a demonstrated unmet candidate access exists; no forced extra road for already served anchors.','Minimum spanning forest on qualified pair candidates, no global optimum.','Protected axes checked; protected exclusion semantics not certified, no native removal.','Maritime access retained and reviewed in GEN05.','No elevation model; artistic review pending.']}
+          report={'source_runs':[49350149180,49377849130,49394411282,49396852301],'geometry_sha256':sha(gp),'mask_sha256':sha(mp),'GEN03_attachments':len(records),'isolated_count':len(isolated),'component_sizes':{str(k):len(v) for k,v in groups.items()},'decisions':dict(collections.Counter(d['status'] for d in decisions)),'CH_edges':len(ch),'CH_lengthBB':sum(e['lengthBB'] for e in ch),'potential_shared_savingBB':r1report['potential_shared_savingBB'],'comparable_tree_lengthBB':r1report['comparable_tree_lengthBB'],'pair_counts':dict(pairs),'sum_distancesBB':sums,'checks':checks,'technical_candidate_qualified':all(checks.values()),'limitations':['Local CH only where a demonstrated unmet candidate access exists; no forced extra road for already served anchors.','Minimum spanning forest on qualified pair candidates, no global optimum.','Protected axes checked; protected exclusion semantics not certified, no native removal.','Maritime access retained and reviewed in GEN05.','No elevation model; artistic review pending.']}
+          report['R1_lengthBB']=sum(d['R1']['lengthBB'] for d in comparisons)
+          report['R1_proxy_integral']=sum(d['R1']['proxy_integral'] for d in comparisons)
+          report['R2_proxy_integral']=sum(d['R2']['proxy_integral'] for d in comparisons)
+          report['changed_CH']=sum(d['selected']!='R1_retained' for d in comparisons)
+          report['limitations']=['Visual proxy is not elevation or verified terrain classification.','35% per-edge length cap and integrated cost-first selection are experimental.','No forced curvature; retain R1 if no measured improvement.','Native comparison is shortest directed terrestrial itinerary, not necessarily a single corresponding segment.','No native removal; protected exclusion semantics not certified.','R1 mutualization savings are historical, not recomputed.','Artistic validation pending.']
           # Native intersections remain review-only. Render authentic background and B04 HD markers.
           mf=load(root/'assets/manifest.json');sprites={}
           for cat in ['M','V','P']:
@@ -318,7 +282,7 @@ jobs:
               im=bg.crop(box).resize(size,Image.Resampling.LANCZOS).convert('RGBA');w,h=size;x0,y0,x1,y1=box
               def pix(p):return ((p[0]*scale[0]-x0)*w/(x1-x0),(p[1]*scale[1]-y0)*h/(y1-y0))
               layer=Image.new('RGBA',size);d=ImageDraw.Draw(layer)
-              es=previous['edges'] if mode=='GEN02' else edges
+              es=r1edges if mode=='GEN02' else edges
               for e in sorted(es,key=lambda e:e['category']=='RP'):
                   p=[pix(v) for v in e['points_BB']];rp=e['category']=='RP';ch=e['category']=='CH';d.line(p,fill='#695337',width=4 if rp else 2 if ch else 3,joint='curve');d.line(p,fill='#d3b17a' if rp else '#ad8c5e' if ch else '#c29d6b',width=3 if rp else 1 if ch else 2,joint='curve')
               lm=np.asarray(mask[y0:y1,x0:x1],dtype=np.uint8)*255
@@ -333,17 +297,22 @@ jobs:
                   occ[top:top+mh,left:left+mw]|=aa;im.alpha_composite(sp,(left,top))
               return im.convert('RGB')
           def board(box,size,name):
-              w,h=size;im=Image.new('RGB',(2*w,h+32),'#282820');d=ImageDraw.Draw(im);d.text((8,8),'GEN03-R5 - reference',fill='#f3dfb2');d.text((w+8,8),'GEN04 - chemins locaux',fill='#f3dfb2')
+              w,h=size;im=Image.new('RGB',(2*w,h+32),'#282820');d=ImageDraw.Draw(im);d.text((8,8),'GEN04-R1 - reference',fill='#f3dfb2');d.text((w+8,8),'GEN04-R2 - paysage',fill='#f3dfb2')
               im.paste(panel(box,size,'GEN02'),(0,32));im.paste(panel(box,size,'GEN03'),(w,32));p=out/name;im.save(p);im.thumbnail((1800,1800));im.save(p.with_suffix('.jpg'),quality=88,optimize=True)
           for c,ids in sorted(groups.items()):
               if len(ids)<2:continue
               pts=np.array([anchor(i)*scale for i in ids]);lo=np.maximum(0,np.floor(pts.min(0)-240)).astype(int);hi=np.minimum([W,H],np.ceil(pts.max(0)+240)).astype(int)
               # Include complete component CH geometry in crop.
-              for e in ch:
+              for e in ch+ch0:
                   if comp(e['points_BB'][0])==c:
                       p=np.asarray(e['points_BB'])*scale;lo=np.maximum(0,np.minimum(lo,np.floor(p.min(0)-160))).astype(int);hi=np.minimum([W,H],np.maximum(hi,np.ceil(p.max(0)+160))).astype(int)
               bw,bh=hi-lo;fac=min(1.,1000/max(bw,bh))
               board(tuple(map(int,[*lo,*hi])),(max(1,round(bw*fac)),max(1,round(bh*fac))),f'regions/component-{c}-comparison.png')
+          for row in comparisons:
+              p=np.array(row['R1_points_BB']+row['R2_points_BB'])*scale
+              lo=np.maximum(0,np.floor(p.min(0)-160)).astype(int);hi=np.minimum([W,H],np.ceil(p.max(0)+160)).astype(int)
+              bw,bh=hi-lo;fac=min(1.,1000/max(bw,bh))
+              board(tuple(map(int,[*lo,*hi])),(max(1,round(bw*fac)),max(1,round(bh*fac))),f"regions/{row['id']}-comparison.png")
           board((0,0,W,H),(1448,1086),'world-comparison.png')
           report['output_sha256']={str(p.relative_to(out)):sha(p) for p in out.rglob('*') if p.is_file()}
           save('report.json',report);print(json.dumps({k:v for k,v in report.items() if k!='output_sha256'},indent=2),flush=True)
@@ -351,6 +320,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: bb-v3-ct06-gen04-r1
+          name: bb-v3-ct06-gen04-r2
           path: evidence/
           retention-days: 7
