@@ -1,0 +1,149 @@
+name: BB V3 CT02 CT03 atlas
+on:
+  push:
+    branches: [spike/world-map-ux-v3]
+    paths: [.github/workflows/bb-v3-ct02-ct03-atlas.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  atlas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: bb-v3-cpu-r3-global
+          run-id: 49267897958
+          github-token: ${{ github.token }}
+          path: r3
+      - uses: actions/download-artifact@v4
+        with:
+          name: r02-v3-preview-assets
+          run-id: 49134519606
+          github-token: ${{ github.token }}
+          path: official-reference
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pillow==11.3.0 numpy==2.2.6 scipy==1.15.3
+      - name: CT02 CT03 authenticated atlas
+        run: |
+          mkdir -p evidence/regions
+          python -u - <<'PY'
+          import hashlib,json,math,resource,traceback
+          from pathlib import Path
+          import numpy as np
+          from PIL import Image,ImageDraw,ImageChops,ImageFont
+          from scipy.ndimage import binary_dilation
+          out=Path('evidence')
+          def sha(p):
+              h=hashlib.sha256()
+              with open(p,'rb') as f:
+                  for b in iter(lambda:f.read(1048576),b''): h.update(b)
+              return h.hexdigest()
+          report={'status':'started','production':False,'r3_run':49267897958,'r3_artifact':16740862229,'geometry_run':49134519606,'geometry_artifact':16684468299,'margin_fraction_per_side':.10,'method':'lossless rectangular crops from common R3 world grid; no masking of backgrounds','neighbor_definition':'official regional raster masks touching within one native pixel; visible regions separately listed'}
+          try:
+              p=Path('r3/r3-global.png'); k=Path('r3/mask-uhd.png')
+              assert sha(p)=='a2824c882c58d065cf7ac20895c448cb5eeb53eed74451da9589638ce26f6311'
+              assert sha(k)=='e70d70eef1a15f4d358a10e85628efba5df44135808ccdd7e7dd8eca2f9b189b'
+              gp=Path('lab/world/assets/geometry/pilot.mjs'); mp=Path('lab/world/assets/manifest.json')
+              archive=Path('official-reference')
+              assert sha(gp)==sha(archive/gp)=='0561d03b71b1e15e033c6681d7b81a734366f739023a37286a6ed3bd2d0698cf'
+              assert sha(mp)==sha(archive/mp)=='9233feff484538945a80e13d9329358ab3dd243997dd39a87aa4bc9afece12a3'
+              g=json.loads(gp.read_text().split('export const pilot = ',1)[1].split(';',1)[0])
+              mf=json.loads(mp.read_text()); assets=mf['assets']; world=assets['RUN-R00-standard-map-default']
+              a,b,c,d,e,f=world['transform']; nw,nh=world['width'],world['height']
+              W,H=10464,7848; src=Image.open(p).convert('RGB'); mask=Image.open(k).convert('1')
+              assert src.size==mask.size==(W,H) and (nw,nh)==(1792,1344)
+              pt=lambda q:(a*q['x']+c*q['y']+e,b*q['x']+d*q['y']+f)
+              regions=g['regions']; assert len(regions)==12
+              owner={t:r['regionId'] for r in regions for t in r['territoryIds']}
+              masks={r['regionId']:Image.new('1',(nw,nh)) for r in regions}
+              union=Image.new('1',(nw,nh))
+              for surf in g['surfaces']:
+                  shape=Image.new('1',(nw,nh))
+                  for ring in surf['rings']:
+                      rr=Image.new('1',(nw,nh)); ImageDraw.Draw(rr).polygon([pt(q) for q in ring],fill=1); shape=ImageChops.logical_xor(shape,rr)
+                  union=ImageChops.logical_or(union,shape)
+                  rid=owner.get(surf['territoryId'])
+                  if rid: masks[rid]=ImageChops.logical_or(masks[rid],shape)
+              def up(m): return m.resize((2616,1962),Image.Resampling.NEAREST).resize((W,H),Image.Resampling.NEAREST)
+              expected=up(union)
+              assert ImageChops.logical_xor(expected,mask).getbbox() is None
+              report.update(ct02_mask_mismatch_pixels=0,geometry_sha256=sha(gp),manifest_sha256=sha(mp),catalogue_sha256=mf.get('catalogueSha256'),geometry_version=mf.get('geometryVersion'),source_sha256=sha(p),mask_sha256=sha(k),world_dimensions=[W,H],official_world_bounds=world['viewBounds'],world_transform=[a*W/nw,b*H/nh,c*W/nw,d*H/nh,e*W/nw,f*H/nh],surfaces=len(g['surfaces']),destinations=len(g['destinations']))
+              native={rid:np.asarray(m) for rid,m in masks.items()}
+              neighbors={rid:[] for rid in masks}
+              for rid,m in native.items():
+                  expanded=binary_dilation(m,iterations=1)
+                  neighbors[rid]=[j for j,n in native.items() if j!=rid and np.any(expanded & n)]
+              # World transform is common and isotropic; bounds are [x,y,width,height].
+              sx=W/1448; sy=H/1086
+              font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',20)
+              smallfont=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',15)
+              board=Image.new('RGB',(1800,4*465),'#e9e5d9'); bd=ImageDraw.Draw(board)
+              overview=src.resize((1448,1086),Image.Resampling.LANCZOS); od=ImageDraw.Draw(overview)
+              entries=[]
+              for idx,r in enumerate(regions):
+                  rid=r['regionId']; name=r['name']
+                  x,y,w,h=assets[f'RUN-{rid}-standard-map-default']['viewBounds']
+                  # Include all official region surfaces even if prior camera clipped them.
+                  nb=masks[rid].getbbox(); assert nb
+                  gx0=min(x,nb[0]/a); gy0=min(y,nb[1]/d); gx1=max(x+w,nb[2]/a); gy1=max(y+h,nb[3]/d)
+                  mx=(gx1-gx0)*.10; my=(gy1-gy0)*.10
+                  requested=[math.floor((gx0-mx)*sx),math.floor((gy0-my)*sy),math.ceil((gx1+mx)*sx),math.ceil((gy1+my)*sy)]
+                  box=[max(0,requested[0]),max(0,requested[1]),min(W,requested[2]),min(H,requested[3])]
+                  crop=src.crop(box); rp=out/'regions'/f'{rid}-fond.png'; crop.save(rp)
+                  # Review overlays are separate from clean backgrounds.
+                  rm=up(masks[rid]); localmask=rm.crop(box); localmask.save(out/'regions'/f'{rid}-selection.png')
+                  assert localmask.getbbox() and rm.getbbox()[0]>=box[0] and rm.getbbox()[1]>=box[1] and rm.getbbox()[2]<=box[2] and rm.getbbox()[3]<=box[3]
+                  visible=[]
+                  for j,m in masks.items():
+                      if j==rid: continue
+                      region_box=(max(0,math.floor(box[0]*nw/W)),max(0,math.floor(box[1]*nh/H)),min(nw,math.ceil(box[2]*nw/W)),min(nh,math.ceil(box[3]*nh/H)))
+                      if m.crop(region_box).getbbox(): visible.append(j)
+                  anchors=[]
+                  for q in g['destinations']:
+                      X=q['x']*sx; Y=q['y']*sy
+                      if box[0]<=X<box[2] and box[1]<=Y<box[3]:
+                          anchors.append({'id':q['id'],'category':q['category'],'official':[q['x'],q['y']],'local':[X-box[0],Y-box[1]],'region':owner.get(q['territoryId'])})
+                  thumb=crop.copy(); thumb.thumbnail((580,405),Image.Resampling.LANCZOS)
+                  tx=(idx%3)*600+10; ty=(idx//3)*465+10
+                  bd.text((tx,ty),rid+' — '+name,font=font,fill='#222222')
+                  bd.text((tx,ty+27),'Voisins visibles : '+(', '.join(visible) or 'aucun'),font=smallfont,fill='#444444')
+                  board.paste(thumb,(tx+(580-thumb.width)//2,ty+48))
+                  od.rectangle([box[0]/sx,box[1]/sy,box[2]/sx,box[3]/sy],outline='#ffdf77',width=2)
+                  od.text((box[0]/sx+4,box[1]/sy+4),rid,font=font,fill='white',stroke_width=2,stroke_fill='black')
+                  entries.append({'id':rid,'name':name,'official_view_bounds':assets[f'RUN-{rid}-standard-map-default']['viewBounds'],'crop_box':box,'requested_box':requested,'clipped_to_world':box!=requested,'size':list(crop.size),'neighbors_touching':neighbors[rid],'regions_visible':visible,'touching_neighbors_not_visible':sorted(set(neighbors[rid])-set(visible)),'anchors':anchors,'sha256':sha(rp)})
+                  print(rid,box,visible,flush=True)
+              board.save(out/'atlas.png'); overview.save(out/'overview-review.png')
+              # Prove exact shared pixels for all overlapping rectangular extracts.
+              overlaps=[]
+              for i,u in enumerate(entries):
+                  for v in entries[i+1:]:
+                      a0,b0,a1,b1=u['crop_box']; c0,d0,c1,d1=v['crop_box']
+                      box=[max(a0,c0),max(b0,d0),min(a1,c1),min(b1,d1)]
+                      x0,y0,x1,y1=box
+                      if x0>=x1 or y0>=y1: continue
+                      with Image.open(out/'regions'/f"{u['id']}-fond.png") as im1, Image.open(out/'regions'/f"{v['id']}-fond.png") as im2:
+                          A=im1.crop((x0-a0,y0-b0,x1-a0,y1-b0)); B=im2.crop((x0-c0,y0-d0,x1-c0,y1-d0))
+                          assert ImageChops.difference(A,B).getbbox() is None
+                      overlaps.append({'regions':[u['id'],v['id']],'shared_pixels':(x1-x0)*(y1-y0),'different_pixels':0})
+              report.update(status='success',regions=entries,overlaps=overlaps,missing_visible_touching_neighbors=[{'region':r['id'],'neighbors':r['touching_neighbors_not_visible']} for r in entries if r['touching_neighbors_not_visible']],compatibility='browser and routes not qualified',artistic='pending human review')
+          except Exception:
+              report['status']='failed'; report['error']=traceback.format_exc(); raise
+          finally:
+              report['peak_rss_kib']=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+              report['outputs']={str(p.relative_to(out)):sha(p) for p in out.rglob('*.png')}
+              (out/'report.json').write_text(json.dumps(report,indent=2,ensure_ascii=False))
+              print(json.dumps({k:v for k,v in report.items() if k not in ('regions','overlaps','outputs')},indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bb-v3-ct02-ct03-atlas
+          path: evidence/
+          retention-days: 7
