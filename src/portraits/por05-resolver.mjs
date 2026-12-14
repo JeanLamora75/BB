@@ -5,15 +5,16 @@ const fallbackCodes=new Set(['NO_PORTRAIT','AMBIGUOUS_MODE','INVALID_CONFIG','UN
 const durable=new Set(['INVALID_CONFIG','UNSUPPORTED_CATALOGUE','RESOURCE_UNAVAILABLE','CUSTOM_MISSING','CUSTOM_INVALID']);
 function deadline(p,ms){let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(failure('RESOLUTION_TIMEOUT')),Math.max(0,ms));})]).finally(()=>clearTimeout(timer));}
 export class PortraitResolver{
- constructor({authenticate,authorize,snapshot,inspect,materialize,neutral,quotas=new Quotas(),negative=new NegativeCache(),now=Date.now,resolutionMs=3000,totalMs=5000}){
+ constructor({authenticate,authorize,snapshot,inspect,materialize,neutral,quotas=new Quotas(),negative,now=Date.now,resolutionMs=3000,totalMs=5000}){
   for(const f of [authenticate,authorize,snapshot,inspect,materialize,neutral])if(typeof f!=='function')throw TypeError('Missing portrait dependency');
-  Object.assign(this,{authenticate,authorize,snapshot,inspect,materialize,neutral,quotas,negative,now,resolutionMs,totalMs,circuits:{procedural:new CircuitBreaker({now}),custom:new CircuitBreaker({now})},metrics:new Map()});
+  Object.assign(this,{authenticate,authorize,snapshot,inspect,materialize,neutral,quotas,negative:negative??new NegativeCache({now}),now,resolutionMs,totalMs,circuits:{python:new CircuitBreaker({now}),cache:new CircuitBreaker({now}),custom:new CircuitBreaker({now})},metrics:new Map()});
  }
  count(k){this.metrics.set(k,(this.metrics.get(k)??0)+1);}
  async resolve(request){
   const start=this.now();const bounded=(fn,ms=this.totalMs)=>deadline(Promise.resolve().then(fn),Math.min(ms,this.totalMs-(this.now()-start)));
   let p,player,source,identity;
-  const fail=(code,status)=>{this.count(code);return {http:status,body:{code},cache:'no-store'};};
+  const resolutionStart=()=>this.now();
+  const fail=(code,status)=>{this.count(code);this.count('result:error');if([401,403,404,429].includes(status))this.count('result:refused');return {http:status,body:{code},cache:'no-store'};};
   try{p=profile(request.params??new URLSearchParams());}catch(e){return fail(e.code,400);}
   try{
    identity=await bounded(()=>this.authenticate(request));
@@ -24,25 +25,44 @@ export class PortraitResolver{
    player=await bounded(()=>this.snapshot(request.playerId));
    if(!player)return fail('PLAYER_NOT_FOUND',404);
   }catch{return fail('AUTHORIZATION_UNAVAILABLE',503);}
-  source=mode(player);
+  source=mode(player);this.count('mode:'+source);
+  const started=resolutionStart(), remaining=()=>Math.max(0,this.resolutionMs-(this.now()-started));
   const immutable=request.kind==='render';
   const base=logical(request.playerId,source,p);
   const fallback=async(code)=>{
    this.count(code);
    if(immutable)return fail('RENDER_NOT_FOUND',404);
+   this.count('result:fallback');if(code==='NO_PORTRAIT')this.count('result:absence');else this.count('result:incident');
    const body={...base,resolvedMode:'neutral',status:'fallback',code,fallback:true,retryable:Object.hasOwn(recoveryPolicies,code)};
    if(request.kind==='metadata')return {http:200,body,cache:'no-store'};
    try{return {http:200,body,bytes:await bounded(()=>this.neutral(p)),cache:'no-store'};}catch{return fail('FALLBACK_UNAVAILABLE',503);}
   };
   if(source==='none'||source==='ambiguous')return fallback(source==='none'?'NO_PORTRAIT':'AMBIGUOUS_MODE');
+  const sourceKey=hash(Buffer.from(JSON.stringify([request.playerId,source,player.portrait_config,player.portrait_path,player.revision,profileKey(p),request.renderId])));
+  const inspectKey='inspect:'+sourceKey;
+  const classify=e=>fallbackCodes.has(e?.code)?e.code:'RENDER_FAILED';
+  const dependency=code=>code==='CACHE_UNAVAILABLE'?'cache':source==='custom'?'custom':'python';
+  const recordFailure=(key,code)=>{
+   if(durable.has(code)||Object.hasOwn(recoveryPolicies,code))this.negative.fail(key,code,{durable:durable.has(code)});
+   if(code==='RESOLUTION_TIMEOUT')this.count('timeout');
+  };
+  const suppressed=key=>{const e=this.negative.blocked(key);if(e)this.count('retry:suppressed');return e;};
+  const finish=(c,t,outcome)=>{const before=c.state;c.finish(t,outcome);if(before!=='OPEN'&&c.state==='OPEN')this.count('circuit:opened');};
+  const recordSuccess=key=>{if(this.negative.get(key))this.count('recovery');this.negative.success(key);};
+  const inspectBlocked=suppressed(inspectKey);
+  if(inspectBlocked)return fallback(inspectBlocked.code);
   let known;
-  try{known=await bounded(()=>this.inspect(player,p,request.renderId),this.resolutionMs);}catch(e){return fallback(fallbackCodes.has(e.code)?e.code:'RENDER_FAILED');}
+  try{
+   if(this.negative.get(inspectKey))this.count('retry:attempt');
+   known=await bounded(()=>this.inspect(player,p,request.renderId),remaining());
+   recordSuccess(inspectKey);
+  }catch(e){const code=classify(e);recordFailure(inspectKey,code);return fallback(code);}
   if(immutable&&known?.associated!==true)return fail('RENDER_NOT_FOUND',404);
   const ready=(v)=>{
    if(!v||!Buffer.isBuffer(v.bytes)||! /^[a-f0-9]{64}$/.test(v.renderId))throw failure('RENDER_FAILED');
    if(immutable&&v.renderId!==request.renderId)return fail('RENDER_NOT_FOUND',404);
    const body={...base,resolvedMode:source,status:'ready',code:source==='custom'?'OK_CUSTOM':'OK_PROCEDURAL',renderId:v.renderId};
-   this.count(body.code);
+   this.count(body.code);this.count('result:success');
    if(request.kind==='metadata')return {http:200,body,cache:'no-store'};
    const etag='"'+hash(v.bytes)+'"';
    const notModified=(request.ifNoneMatch??'').split(',').map(s=>s.trim()).some(s=>s==='*'||s===etag||s==='W/'+etag);
@@ -50,22 +70,30 @@ export class PortraitResolver{
   };
   if(known?.bytes){try{return ready(known);}catch{return fallback('RENDER_FAILED');}}
   if(request.kind==='metadata')return {http:200,body:{...base,code:known?.code??null},cache:'no-store'};
-  const key=hash(Buffer.from(JSON.stringify([request.playerId,source,player.portrait_config,player.portrait_path,known?.revision,profileKey(p),request.renderId])));
-  const blocked=this.negative.blocked(key);if(blocked)return fallback(blocked.code);
+  const key='render:'+hash(Buffer.from(JSON.stringify([sourceKey,known?.revision])));
+  const blocked=suppressed(key);if(blocked)return fallback(blocked.code);
   const release=this.quotas.take(identity,'costly');if(!release)return fail('RATE_LIMITED',429);
-  const circuit=this.circuits[source],ticket=circuit.acquire();
-  if(!ticket){release();return fallback('SERVICE_BUSY');}
-  let operation;
+  const names=source==='custom'?['custom']:['python','cache'];
+  const tickets=[];
+  for(const name of names){
+   const circuit=this.circuits[name],ticket=circuit.acquire();
+   if(!ticket){for(const [c,t] of tickets)finish(c,t,'business');release();this.count('circuit:suppressed');return fallback('SERVICE_BUSY');}
+   tickets.push([circuit,ticket,name]);
+  }
   try{
-   operation=Promise.resolve().then(()=>this.materialize(player,p,known,request.renderId));
+   if(this.negative.get(key))this.count('retry:attempt');
+   if(remaining()<=0){release();throw failure('RESOLUTION_TIMEOUT');}
+   const operation=Promise.resolve().then(()=>this.materialize(player,p,known,request.renderId));
    operation.then(release,release);
-   const v=await bounded(()=>operation,this.resolutionMs);
-   const result=ready(v);if(result.http!==404){this.negative.success(key);circuit.finish(ticket,'success');}else circuit.finish(ticket,'business');
+   const v=await bounded(()=>operation,remaining());
+   const result=ready(v);
+   if(result.http!==404){recordSuccess(key);for(const [c,t] of tickets)finish(c,t,'success');}
+   else for(const [c,t] of tickets)finish(c,t,'business');
    return result;
   }catch(e){
-   const code=fallbackCodes.has(e.code)?e.code:'RENDER_FAILED';
-   circuit.finish(ticket,Object.hasOwn(recoveryPolicies,code)?'technical':'business');
-   if(durable.has(code)||Object.hasOwn(recoveryPolicies,code))this.negative.fail(key,code,{durable:durable.has(code)});
+   const code=classify(e),technical=Object.hasOwn(recoveryPolicies,code);
+   for(const [c,t,name] of tickets)finish(c,t,technical&&name===dependency(code)?'technical':'business');
+   recordFailure(key,code);
    return fallback(code);
   }
  }
