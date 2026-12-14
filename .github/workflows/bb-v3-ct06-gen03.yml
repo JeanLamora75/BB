@@ -1,4 +1,4 @@
-name: BB V3 CT06-GEN03-R4 complete component BB-D0147
+name: BB V3 CT06-GEN03-R5 constrained geometry BB-D0147
 on:
   push:
     branches: [spike/world-map-ux-v3]
@@ -51,6 +51,12 @@ jobs:
           run-id: 49391826489
           github-token: ${{ github.token }}
           path: r3
+      - uses: actions/download-artifact@v4
+        with:
+          name: bb-v3-ct06-gen03-r4
+          run-id: 49392719377
+          github-token: ${{ github.token }}
+          path: r4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -72,7 +78,7 @@ jobs:
           def load(p):
               s=p.read_text();return json.loads(s if p.suffix=='.json' else s[s.index('{'):s.rindex('}')+1])
           def save(n,v):(out/n).write_text(json.dumps(v,ensure_ascii=False,indent=2,allow_nan=False))
-          for folder in ['topology','gen01','gfx','gen02','r1','r3']:
+          for folder in ['topology','gen01','gfx','gen02','r1','r3','r4']:
               p=Path(folder);r=load(p/'report.json')
               for n,h in r['output_sha256'].items():assert sha(p/n)==h,(folder,n)
           tr=load(Path('topology/report.json'));gr=load(Path('gfx/report.json'))
@@ -124,10 +130,9 @@ jobs:
           records=load(Path('r1/attachments.json'));splitlog=load(Path('r1/junction-splits.json'));pending=load(Path('r1/unresolved.json'))
           assert len(records)==263 and len(pending)==27
           counter=max(int(eid.split('E')[-1]) for eid in active if eid.startswith('GEN03-E'));unresolved=[];provisional=[]
-          full_labels,_=label(mask)
-          def component(p):
-              x,y=np.rint(np.asarray(p)*scale).astype(int);return int(full_labels[y,x])
-          backbone_components={component(p) for p in cnodes.values()}-{0}
+          # R4 component proof is reused; no global connected-component relabeling.
+          prior_diag=load(Path('r4/component-diagnostic.json'));prior_search=load(Path('r4/BB-D0147-search.json'))
+          prior_handoff=load(Path('r4/GEN04-GEN05-handoff.json'))
           diagnostics=[];target='BB-D0147';isolated=[x for x in pending if x['id']!=target];assert len(isolated)==26 and all(x['reason']=='land_component_without_candidate_backbone' for x in isolated)
           unresolved=list(isolated);pending=[x for x in pending if x['id']==target];assert len(pending)==1
           def new_id():
@@ -151,17 +156,29 @@ jobs:
           from shapely.geometry import Point
           from shapely.ops import unary_union
           p=np.array([dest[target]['x'],dest[target]['y']]);pu=p*scale
-          comp=component(p);assert comp in backbone_components and comp!=0
           keys=sorted(active);lines0=[LineString(active[k]['points_BB']) for k in keys];tree0=STRtree(lines0)
-          distances0=sorted((l.distance(Point(p)),k) for k,l in zip(keys,lines0) if component(active[k]['points_BB'][0])==comp)
-          assert distances0
-          chosen=None;attempts=[]
-          from scipy.ndimage import find_objects, distance_transform_edt
+          chosen=None;attempts=[];reject=collections.Counter();stage=collections.Counter()
           from skimage.graph import MCP_Geometric
-          from shapely.ops import nearest_points
-          reject=collections.Counter()
-          def fail(reason):
-              reject[reason]+=1;return None
+          from scipy.ndimage import distance_transform_edt
+          from shapely.geometry import Point
+          from shapely.ops import substring,unary_union
+          diagnostic=prior_diag
+          assert diagnostic['reachable_pixels']==diagnostic['land_pixels']
+          assert diagnostic['reachable_goal_pixels']==diagnostic['goal_pixels']
+          targets=prior_search['attempts'][0]['tested_routes']
+          assert len(targets)==128
+          # R4 saved target coordinates, not predecessor arrays or raw polylines.
+          # Reconstruct only a bounded subset of known routes by early-stop weighted search.
+          # No full-component flood, no new reachability claim.
+          x0,y0,x1,y1=map(int,diagnostic['bbox_UHD']);local=mask[y0:y1,x0:x1]
+          yy=np.minimum(ny-1,np.arange(y0,y1)//step);xx=np.minimum(nx-1,np.arange(x0,x1)//step)
+          weights=np.asarray(cost[np.ix_(yy,xx)],dtype=np.float64);weights[~local]=np.inf
+          # Prefer clearance for alternate reconstructions; exact land mask is always authoritative.
+          clearance=distance_transform_edt(local)
+          startxy=np.rint(pu).astype(int);start=(int(startxy[1]-y0),int(startxy[0]-x0))
+          assert local[start] and safe([pu,startxy])
+          def clean(arr):
+              a=np.asarray(arr,dtype=float);return a[np.r_[True,np.linalg.norm(np.diff(a,axis=0),axis=1)>1e-10]]
           def angle(arr):
               arc=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(arr*scale,axis=0),axis=1))]
               if arc[-1]<1e-8:return 0.
@@ -169,87 +186,142 @@ jobs:
               q=np.column_stack([np.interp(t,arc,(arr*scale)[:,i]) for i in range(2)])
               v=np.diff(q,axis=0)
               return float(max(np.abs(np.diff(np.unwrap(np.arctan2(v[:,1],v[:,0]))))*180/math.pi,default=0))
-          def validate(path,eid):
-              arr=np.asarray(path,dtype=float);arr=arr[np.r_[True,np.linalg.norm(np.diff(arr,axis=0),axis=1)>1e-9]]
+          def fail(reason):
+              reject[reason]+=1;return None
+          def contact(arr,eid):
+              arr=clean(arr)
               if len(arr)<2:return fail('degenerate')
-              if not safe(arr*scale):return fail('mask')
+              if not safe(arr*scale):return fail('input_mask')
               line=LineString(arr)
-              if not line.is_simple:return fail('self_intersection')
-              # Explicit target projection, robust to floating-point near misses.
-              targetline=LineString(active[eid]['points_BB'])
-              t=targetline.project(Point(arr[-1]));q=np.array(targetline.interpolate(t).coords[0]);arr[-1]=q
-              if not safe(arr*scale):return fail('endpoint_mask')
-              line=LineString(arr)
+              if not line.is_simple:return fail('input_self_intersection')
+              hits=[]
               for j in tree0.query(line,predicate='intersects'):
                   j=int(j);inter=line.intersection(lines0[j])
-                  if inter.geom_type!='Point':return fail('overlap_or_multiple_contacts')
-                  if np.linalg.norm(np.array(inter.coords[0])-q)>1e-7:return fail('earlier_contact')
+                  if inter.geom_type=='Point':pts=[inter]
+                  elif inter.geom_type=='MultiPoint':pts=list(inter.geoms)
+                  elif inter.geom_type in ['LineString','MultiLineString']:
+                      parts=[inter] if inter.geom_type=='LineString' else list(inter.geoms)
+                      pts=[Point(v) for part in parts for v in [part.coords[0],part.coords[-1]]]
+                  else:return fail('complex_contact')
+                  for pt in pts:hits.append((line.project(pt),keys[j],pt))
+              # Include intended endpoint with exact projection even if GEOS misses due to rounding.
+              targetline=LineString(active[eid]['points_BB']);endpoint=Point(arr[-1])
+              if targetline.distance(endpoint)<1e-7:hits.append((line.length,eid,endpoint))
+              if not hits:return fail('no_contact')
+              t,eid,pt=min(hits,key=lambda v:(v[0],v[1]))
+              if t<1e-7:return fail('zero_contact')
+              prefix=np.asarray(substring(line,0,t).coords);axis=LineString(active[eid]['points_BB'])
+              u=axis.project(pt);q=np.array(axis.interpolate(u).coords[0]);prefix[-1]=q
+              if not safe(prefix*scale):return fail('contact_mask')
+              candidate=LineString(prefix)
+              if not candidate.is_simple:return fail('contact_self_intersection')
+              for j in tree0.query(candidate,predicate='intersects'):
+                  j=int(j);inter=candidate.intersection(lines0[j])
+                  if inter.geom_type!='Point' or inter.distance(Point(q))>1e-7:return fail('residual_contact')
                   if keys[j]!=eid:
                       common={active[eid]['from'],active[eid]['to']}&{active[keys[j]]['from'],active[keys[j]]['to']}
                       if not any(np.linalg.norm(np.array(cnodes[k])-q)<1e-7 for k in common):return fail('unshared_contact')
-              if not line.is_simple:return fail('self_intersection_after_projection')
-              if angle(arr)>45+1e-8:return fail('curvature')
-              return (float(line.length),eid,float(t),q,arr)
-          # Full component bounding box, no radius truncation; 4-neighbour search matches label(mask).
-          sl=find_objects(full_labels)[comp-1];ys,xs=sl;y0,y1=ys.start,ys.stop;x0,x1=xs.start,xs.stop
-          local=full_labels[sl]==comp;hh,ww=local.shape
-          sx,sy=np.rint(pu).astype(int);start=(int(sy-y0),int(sx-x0));assert local[start]
-          # All candidate vertices and sampled axes on this component are possible exact junction targets.
-          goals={};sample_count=0;outside_r3=0
-          for _,eid in distances0:
-              line=LineString(active[eid]['points_BB'])
-              for t in np.linspace(0,line.length,max(2,math.ceil(line.length*scale[0]*2)+1)):
-                  q=np.array(line.interpolate(float(t)).coords[0]);xx,yy=np.rint(q*scale).astype(int);v=(int(yy-y0),int(xx-x0))
-                  if not(0<=v[0]<hh and 0<=v[1]<ww and local[v]):continue
-                  if not safe([np.array([xx,yy]),q*scale]):continue
-                  sample_count+=1;outside_r3+=int(np.max(np.abs(q*scale-pu))>720)
-                  goals.setdefault(v,(eid,q))
-          assert goals
-          # Compiled shortest-path solver across all land pixels; no diagonal shortcut through water.
-          yy=np.minimum(ny-1,np.arange(y0,y1)//step);xx=np.minimum(nx-1,np.arange(x0,x1)//step)
-          weights=np.asarray(cost[np.ix_(yy,xx)],dtype=np.float64);weights[~local]=np.inf
-          solver=MCP_Geometric(weights,fully_connected=False)
-          cumulative,_=solver.find_costs([start])
-          reachable=[(float(cumulative[v]),v) for v in goals if np.isfinite(cumulative[v])]
-          reachable.sort(key=lambda t:(t[0],t[1]))
-          diagnostic={'component':int(comp),'bbox_UHD':[x0,y0,x1,y1],'land_pixels':int(local.sum()),'reachable_pixels':int(np.isfinite(cumulative).sum()),'goal_pixels':len(goals),'reachable_goal_pixels':len(reachable),'sample_count':sample_count,'samples_outside_R3':outside_r3,'nearest_axis_distanceBB':distances0[0][0]}
-          print('COMPONENT',json.dumps(diagnostic),flush=True)
-          # Attempt direct links and shortest routes to spatially distinct goals.
-          for _,eid in distances0:
-              l=LineString(active[eid]['points_BB']);q=np.array(l.interpolate(l.project(Point(p))).coords[0]);v=validate([p,q],eid)
-              if v is not None and (chosen is None or v[0]<chosen[0]):chosen=v
-          tried=[];seen=set()
-          for gridcost,v in reachable:
-              eid,q=goals[v];bucket=(eid,v[0]//24,v[1]//24)
+              return (float(candidate.length),eid,float(u),q,prefix)
+          def simplify_safe(arr):
+              # Douglas-Peucker candidates accepted only if full segments stay on land.
+              best=arr
+              for tol in [2,1,.5,.25,.125]:
+                  q=np.asarray(LineString(arr).simplify(tol,preserve_topology=True).coords)
+                  if safe(q*scale) and LineString(q).is_simple:
+                      best=q;break
+              return best
+          def adaptive(arr):
+              # Local corner rounding: each replacement is checked before commitment.
+              pts=list(map(np.array,arr));accepted=0;blocked=0
+              for sweep in range(3):
+                  result=[pts[0]]
+                  for i in range(1,len(pts)-1):
+                      a,b,c=pts[i-1:i+2];ab=np.linalg.norm(b-a);bc=np.linalg.norm(c-b)
+                      if min(ab,bc)<1e-9:continue
+                      done=False
+                      for frac in [.35,.2,.1,.05]:
+                          l=b+frac*(a-b);r=b+frac*(c-b)
+                          t=np.linspace(0,1,7)[:,None];curve=(1-t)**2*l+2*t*(1-t)*b+t*t*r
+                          if safe(np.vstack([result[-1],curve,c])*scale):
+                              result.extend(curve);accepted+=1;done=True;break
+                      if not done:result.append(b);blocked+=1
+                  result.append(pts[-1]);q=clean(result)
+                  if not safe(q*scale) or not LineString(q).is_simple:break
+                  pts=list(q)
+              return np.asarray(pts),accepted,blocked
+          def qualify(raw,eid,meta):
+              raw=clean(raw);entry=dict(meta,raw_points=len(raw),raw_mask_safe=bool(safe(raw*scale)),stages=[])
+              if not entry['raw_mask_safe']:
+                  stage['raw_mask_fail']+=1;attempts.append(entry);return
+              first=contact(raw,eid)
+              if first is None:stage['raw_contact_fail']+=1;attempts.append(entry);return
+              stage['raw_contact_pass']+=1
+              raw=first[4];eid=first[1]
+              variants=[('raw_first_contact',raw)]
+              simple=simplify_safe(raw);variants.append(('safe_simplified',simple))
+              rounded,ac,bl=adaptive(simple);variants.append(('local_rounding',rounded))
+              entry['local_rounding_accepted']=ac;entry['local_rounding_blocked']=bl
+              arc=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(simple,axis=0),axis=1))]
+              if arc[-1]>0:
+                  t=np.linspace(0,arc[-1],max(3,math.ceil(arc[-1]/.18)+1))
+                  res=np.column_stack([np.interp(t,arc,simple[:,i]) for i in range(2)])
+                  for sigma in [2,1,.5,.25]:
+                      q=gaussian_filter1d(res,sigma/.18,axis=0,mode='nearest')
+                      q[0]=res[0];q[-1]=res[-1]
+                      # Accept displacement only if adjacent segments stay on land.
+                      v=res.copy();moved=0
+                      for i in range(1,len(v)-1):
+                          for alpha in [1,.5,.25,.125]:
+                              z=res[i]+alpha*(q[i]-res[i])
+                              if safe(np.array([v[i-1],z,v[i+1]])*scale):
+                                  v[i]=z;moved+=1;break
+                      variants.append(('adaptive_gaussian_'+str(sigma),v))
+              global chosen
+              for name,v in variants:
+                  v=clean(v);land_ok=bool(safe(v*scale));simple_ok=bool(LineString(v).is_simple)
+                  item={'stage':name,'land_safe':land_ok,'simple':simple_ok,'lengthBB':float(LineString(v).length),'turn_deg':angle(v)}
+                  result=contact(v,eid) if land_ok and simple_ok else None
+                  item['contact_valid']=result is not None
+                  item['qualified']=result is not None and angle(result[4])<=45+1e-8
+                  if result is not None:item['final_turn_deg']=angle(result[4])
+                  if item['qualified']:
+                      stage['qualified_variants']+=1
+                      if chosen is None or result[0]<chosen[0]:chosen=result;save('selected-transform.json',{'source':meta,'stage':name,'raw_points_BB':raw.tolist(),'qualified_points_BB':result[4].tolist(),'turn_deg':angle(result[4])})
+                  entry['stages'].append(item)
+              attempts.append(entry)
+          # Sample a fixed, diverse subset of R4 known targets; no additional targets.
+          selected=[];seen=set()
+          for row in targets:
+              gx,gy=map(int,row['goal_UHD']);bucket=(row['edge'],gx//96,gy//96)
               if bucket in seen:continue
-              seen.add(bucket)
-              if len(tried)>=128:break
-              rc=solver.traceback(v);raw=np.array([p,*[np.array([c+x0,r+y0])/scale for r,c in rc],q])
-              raw=raw[np.r_[True,np.linalg.norm(np.diff(raw,axis=0),axis=1)>1e-9]]
-              arc=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(raw,axis=0),axis=1))]
-              if arc[-1]<1e-8:continue
-              t=np.linspace(0,arc[-1],max(3,math.ceil(arc[-1]/.35)+1));res=np.column_stack([np.interp(t,arc,raw[:,i]) for i in range(2)])
-              accepted=False
-              for sigma in [4,2,1,.5,0]:
-                  arr=gaussian_filter1d(res,sigma/.35,axis=0,mode='nearest') if sigma else raw.copy()
-                  u=np.linspace(0,1,len(arr))[:,None];arr+=(1-u)*(p-arr[0])+u*(q-arr[-1]);arr[0]=p;arr[-1]=q
-                  result=validate(arr,eid)
-                  if result is not None:
-                      accepted=True
-                      if chosen is None or result[0]<chosen[0]:chosen=result
-              tried.append({'edge':eid,'goal_UHD':[v[1]+x0,v[0]+y0],'weighted_grid_cost':gridcost,'raw_lengthBB':float(arc[-1]),'accepted':accepted,'outside_R3':bool(np.max(np.abs(raw*scale-pu))>720)})
-              if len(tried)%16==0:print('tried',len(tried),'reject',dict(reject),flush=True)
-          attempts.append({'method':'full_UHD_component','diagnostic':diagnostic,'tested_routes':tried,'rejections':dict(reject),'accepted':chosen is not None})
-          # Diagnostic map of exact component and reachable road target pixels.
-          im=Image.fromarray(np.where(local,180,25).astype(np.uint8)).convert('RGB');d=ImageDraw.Draw(im)
-          for r,c in goals:d.point((c,r),fill='#e8a34b')
-          d.ellipse((start[1]-8,start[0]-8,start[1]+8,start[0]+8),fill='#e62f45')
-          if chosen is not None:d.line([tuple(v*scale-[x0,y0]) for v in chosen[4]],fill='#32e6ac',width=4)
-          im.thumbnail((1800,1800),Image.Resampling.LANCZOS);im.save(out/'component-diagnostic.jpg',quality=90)
-          save('component-diagnostic.json',diagnostic)
+              seen.add(bucket);selected.append(row)
+              if len(selected)==16:break
+          for penalty in [0.,12.]:
+              # Stop once all selected target pixels have been reached, not entire component.
+              w=weights.copy()
+              if penalty:w[local]+=penalty/(1+clearance[local])
+              solver=MCP_Geometric(w,fully_connected=False)
+              ends=[(int(r['goal_UHD'][1]-y0),int(r['goal_UHD'][0]-x0)) for r in selected]
+              cumulative,_=solver.find_costs([start],ends=ends,find_all_ends=True)
+              for row,end in zip(selected,ends):
+                  eid=row['edge'];axis=LineString(active[eid]['points_BB']);gx,gy=row['goal_UHD']
+                  q=np.array(axis.interpolate(axis.project(Point(np.array([gx,gy])/scale))).coords[0])
+                  if not np.isfinite(cumulative[end]):reject['reconstruction_unreachable']+=1;continue
+                  rc=solver.traceback(end)
+                  raw=clean([p,*[np.array([c+x0,r+y0])/scale for r,c in rc],q])
+                  # Avoid unnecessary float resampling of the original 4-neighbour pixel path.
+                  qualify(raw,eid,{'R4_goal_UHD':[gx,gy],'edge':eid,'clearance_penalty':penalty})
+                  print('R5 routes',len(attempts),'qualified',stage['qualified_variants'],flush=True)
+              del solver,cumulative,w
+              if chosen is not None:break
+          save('transformation-audit.json',{'R4_reachability_reused':True,'full_connectivity_recomputed':False,'target_subset':len(selected),'stages':dict(stage),'rejections':dict(reject),'routes':attempts})
+          # Reuse R4 diagnostic unchanged; selected route is shown on actual Pillow comparison.
+          import shutil
+          shutil.copyfile('r4/component-diagnostic.json',out/'component-diagnostic.json')
+          shutil.copyfile('r4/component-diagnostic.jpg',out/'component-diagnostic.jpg')
           # Preserve R2 branch geometry exactly; split only at the qualified first contact.
           if chosen is None:
-              unresolved.append(dict(pending[0],reason='full_component_routes_tested_no_qualified_geometry'))
+              unresolved.append(dict(pending[0],reason='adaptive_geometry_no_qualified_variant'))
           else:
               length,eid,t,q,path=chosen;e=active[eid];line=LineString(e['points_BB']);parent=parent_of[eid]
               if t<1e-7:j=e['from'];q=np.array(cnodes[j])
@@ -273,12 +345,9 @@ jobs:
                   assert abs(sum(c['lengthBB'] for c in children)-e['lengthBB'])<1e-6
                   assert unary_union([LineString(c['points_BB']) for c in children]).hausdorff_distance(LineString(e['points_BB']))<1e-7
           save('BB-D0147-search.json',{'target':target,'attempts':attempts,'resolved':chosen is not None,'new_branch':records[-1] if chosen is not None else None})
-          handoff=[]
-          for x in isolated:
-              i=x['id'];d=dest[i];incident=[s for s in segments.values() if i in (s['from'],s['to'])]
-              assert component([d['x'],d['y']]) not in backbone_components
-              handoff.append(dict(x,name=d.get('bbName') or d['americanName'],anchor_BB=[d['x'],d['y']],native_incident_segments=[s['id'] for s in incident],native_maritime_incident=[s['id'] for s in incident if s['category'] in ['LM-M','LM-L']],GEN04='local land network within component; no forced connection',GEN05='review existing maritime access and intercomponent links'))
-          save('GEN04-GEN05-handoff.json',{'destinations':handoff,'components':dict(collections.Counter(str(x['mask_component']) for x in handoff)),'native_access_retained':True})
+          handoff=prior_handoff['destinations']
+          assert len(handoff)==26 and {x['id'] for x in handoff}=={x['id'] for x in isolated}
+          shutil.copyfile('r4/GEN04-GEN05-handoff.json',out/'GEN04-GEN05-handoff.json')
           # On islands without metro backbone, retain native accesses and diagnose explicitly.
           attached={r['destination'] for r in records};assert attached|{r['id'] for r in unresolved}==set(secondary)
           assert not attached&{r['id'] for r in unresolved}
@@ -350,7 +419,7 @@ jobs:
                   occ[top:top+mh,left:left+mw]|=aa;im.alpha_composite(sp,(left,top))
               return im.convert('RGB')
           def board(box,size,name):
-              w,h=size;im=Image.new('RGB',(2*w,h+32),'#282820');d=ImageDraw.Draw(im);d.text((8,8),'GEN03-R2 - reference',fill='#f3dfb2');d.text((w+8,8),'GEN03-R4 - BB-D0147',fill='#f3dfb2')
+              w,h=size;im=Image.new('RGB',(2*w,h+32),'#282820');d=ImageDraw.Draw(im);d.text((8,8),'GEN03-R2 - reference',fill='#f3dfb2');d.text((w+8,8),'GEN03-R5 - BB-D0147',fill='#f3dfb2')
               im.paste(panel(box,size,'GEN02'),(0,32));im.paste(panel(box,size,'GEN03'),(w,32));p=out/name;im.save(p);im.thumbnail((1800,1800));im.save(p.with_suffix('.jpg'),quality=88,optimize=True)
           # Targeted local board plus world context; no regeneration of unrelated regional boards.
           bpts=np.asarray(chosen[4])*scale if chosen is not None else np.array([pu])
@@ -360,7 +429,10 @@ jobs:
           board((0,0,W,H),(1448,1086),'world-comparison.png')
           checks={'all_290_accounted_for':len(records)+len(unresolved)==290,'no_unresolved':not unresolved,'all_axes_land_safe':all(safe(np.asarray(e['points_BB'])*scale) for e in edges),'all_simple':all(l.is_simple for l in lines),'no_internal_crossings':not cross,'all_attached_anchors_exact':all(np.allclose(cnodes[i],[dest[i]['x'],dest[i]['y']],rtol=0,atol=1e-9) for i in attached),'all_pairs_preserved':counts['tested']==115260 and not counts['unreachable'] and not counts['regressed_vs_gen02']}
           report={'source_runs':[49350149180,49380964631,49386756023,49377849130],'geometry_sha256':sha(gp),'attached':len(records),'attached_by_category':dict(collections.Counter(r['category'] for r in records)),'unresolved':len(unresolved),'unresolved_by_category':dict(collections.Counter(r['category'] for r in unresolved)),'shared_secondary_attachments':sum(r['attached_category']=='RS' for r in records),'junctions_created':len(splitlog),'candidate_edges':len(edges),'GEN02_lengthBB':sum(e['lengthBB'] for e in oldedges),'added_branch_lengthBB':sum(r['lengthBB'] for r in records),'comparable_destinations':len(comparable),'independent_lengthBB':base,'shared_branch_lengthBB':new,'potential_savingBB':base-new,'pair_counts':dict(counts),'sum_distancesBB':sums,'checks':checks,'qualified':all(checks.values()),'limitations':['Nearest sampled candidate shortlist, not global optimum.','No removal of native roads or maritime links.','Independent baseline uses same geographic routing and same comparable destinations; savings are not net savings versus native world.','Unresolved islands or crossings retain native access; no invented bridges.','R6-B pigment diagnostic with original B04, not final texture.','Coarse visual proxy, no certified elevation.','GEN04-06 required for replacement, local access and maritime.']}
-          report['prior_run']=49391826489
+          report['prior_run']=49392719377
+          report['R4_connectivity_reused']=True
+          report['transformation_stage_counts']=dict(stage)
+          report['source_runs'].append(49392719377)
           report['component_diagnostic']=diagnostic
           report['rejection_counts']=dict(reject)
           report['new_branch_max_turn_deg']=angle(chosen[4]) if chosen is not None else None
@@ -381,6 +453,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: bb-v3-ct06-gen03-r4
+          name: bb-v3-ct06-gen03-r5
           path: evidence/
           retention-days: 7
