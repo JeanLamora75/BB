@@ -30,7 +30,22 @@ export function attachPlayers({panel,api,contentLanguage}){
  const tr=(k,v)=>{if(v===null||v===undefined||v==='')return '—';if(k==='status')return statuses[v]??v;if(k==='player_type')return types[v]??v;if(relation[k]){const one=id=>{const e=catalog?.[relation[k]]?.find(x=>x.id===id);return e?.labels?.[contentLanguage.language]??e?.label??id;};return Array.isArray(v)?v.map(one).join(', '):one(v);}return typeof v==='object'?JSON.stringify(v):typeof v==='boolean'?(v?'Oui':'Non'):String(v);};
  function avatar(p,large=false){
   const face=h('span','●','players-avatar'+(large?' large':''));face.setAttribute('aria-label','Portrait non disponible');
-  if(p.portrait_path){const img=h('img');img.alt='Portrait de '+name(p);img.loading='lazy';img.src='/api/players/portrait?path='+encodeURIComponent(p.portrait_path);img.onerror=()=>{face.replaceChildren(document.createTextNode('●'));face.setAttribute('aria-label','Portrait indisponible');};face.replaceChildren(img);if(large){const b=btn('Agrandir le portrait',()=>{const dialog=h('dialog');const full=h('img');full.src=img.src;full.alt=img.alt;full.className='players-full-portrait';dialog.append(full,btn('Fermer',()=>dialog.close(),true));dialog.addEventListener('close',()=>dialog.remove());document.body.append(dialog);dialog.showModal();},true);face.append(b);}}
+  if(p.id&&(p.portrait_path||p.portrait_config)){
+   const img=h('img');img.alt='Portrait de '+name(p);img.loading='lazy';
+   const endpoint='/api/v1/players/'+encodeURIComponent(p.id)+'/portrait';
+   const unavailable=()=>{face.replaceChildren(document.createTextNode('●'));face.setAttribute('aria-label','Portrait indisponible');};
+   api(endpoint+'?size='+ (large?256:128),'GET',undefined,false,'blob').then(blob=>{
+    if(!blob.type.startsWith('image/'))throw Error('Image invalide');
+    const u=URL.createObjectURL(blob);img.onload=()=>URL.revokeObjectURL(u);img.onerror=()=>{URL.revokeObjectURL(u);unavailable();};img.src=u;
+   }).catch(unavailable);
+   face.replaceChildren(img);
+   if(large){const b=btn('Agrandir le portrait',async()=>{
+    try{const blob=await api(endpoint+'?size=512','GET',undefined,false,'blob');const u=URL.createObjectURL(blob);
+     const dialog=h('dialog'),full=h('img');full.src=u;full.alt=img.alt;full.className='players-full-portrait';
+     dialog.append(full,btn('Fermer',()=>dialog.close(),true));dialog.addEventListener('close',()=>{URL.revokeObjectURL(u);dialog.remove();});document.body.append(dialog);dialog.showModal();
+    }catch{unavailable();}
+   },true);face.append(b);}
+  }
   return face;
  }
  const name=p=>[p.first_name,p.last_name].filter(Boolean).join(' ');
