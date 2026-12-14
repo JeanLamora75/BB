@@ -30,3 +30,33 @@ def validate_player(player, *, permanent_paths):
         if identity[field] != player.get(column):
             errors.append({"code": "IDENTITY_MISMATCH", "field": column})
     return errors
+
+def synchronize_palette_defaults(config):
+    """Apply defaults to an explicitly selected hair-family palette, preserving overrides."""
+    from copy import deepcopy
+    result = deepcopy(config)
+    palettes = result["palettes"]
+    components = result["components"]
+    roles = {"hair_color": "hair", "brow_color": "eyebrows",
+             "beard_color": "facial-hair" if "facial-hair" in components else "pilosity"}
+    selected = next((palettes[k] for k in roles if k in palettes and components.get(roles[k]) is not None), None)
+    if selected is not None:
+        for role, slot in roles.items():
+            if components.get(slot) is not None and role not in palettes:
+                palettes[role] = deepcopy(selected)
+    return result
+
+def validate_transition(previous, current, *, permanent_paths):
+    errors = validate_player(current, permanent_paths=permanent_paths)
+    if errors:
+        return errors
+    before, after = previous.get("portrait_config"), current.get("portrait_config")
+    if before is None or after is None:
+        return errors
+    fields = ("template", "components", "palettes", "markings")
+    changed = any(before.get(k) != after.get(k) for k in fields)
+    old = before["identity"]["appearanceRevision"]
+    new = after["identity"]["appearanceRevision"]
+    if new != old + int(changed):
+        errors.append({"code": "APPEARANCE_REVISION_MISMATCH"})
+    return errors
