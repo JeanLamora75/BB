@@ -44,3 +44,14 @@ test('reject incomplete and mismatched worker replies',()=>{
   assert.equal(validWorkerReply({id:'a',ok:false,diagnostics:[{code:'ERROR'}],png:'bad'},'a'),false);
   assert.equal(validWorkerReply({id:'a',ok:false,diagnostics:[{code:'ERROR'}]},'a'),true);
 });
+
+test('valid PNG envelope and SHA256 transport corruption',async()=>{
+  const {createHash}=await import('node:crypto');
+  const {execFileSync}=await import('node:child_process');
+  const png=execFileSync(process.env.PYTHON||'python',['-c','import sys; from PIL import Image; Image.new("RGBA",(512,512),(10,20,30,128)).save(sys.stdout.buffer,format="PNG")']);
+  const result={id:'a',ok:true,png:png.toString('base64'),metrics:{pngSha256:createHash('sha256').update(png).digest('hex')},provenance:{}};
+  assert.equal(validWorkerReply(result,'a'),true);
+  const corrupted=Buffer.from(png);
+  corrupted[40]^=1;
+  assert.equal(validWorkerReply({...result,png:corrupted.toString('base64')},'a'),false);
+});
