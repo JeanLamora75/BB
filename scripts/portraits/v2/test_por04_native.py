@@ -46,6 +46,50 @@ class NativeTests(unittest.TestCase):
                 self.assertTrue(disk.path("L2",first["compositionHash"]).exists())
                 self.assertEqual(service.render(request,64),first)
 
+    def test_d13_exact_equipment_effect(self):
+        from unittest.mock import patch
+        from scripts.portraits.v2.por04_projection import equipment_effect
+        from scripts.portraits.v2 import lab_equipment
+        root=Path.cwd().resolve()
+        generator=Generator(root)
+        composer=Composer(root)
+        # Native candidates: casing/explicit defaults do not change the
+        # effective equipment and distinct effective recolouring does.
+        for species in ("human","orc","elf","dwarf"):
+            config=generator.generate(species,"male",mode="qualification",seed="por04-d13")["config"]
+            request={"config":config,"mode":"qualification"}
+            pos=lab_equipment.options(root,species)["positions"][0]["id"]
+            original=project(composer,{**request,"context":{"position":pos,"team_primary":"#aabbcc"}})
+            equivalent=project(composer,{**request,"context":{"position":pos,"team_primary":"#AABBCC","helmet_visible":"1","team_secondary":""}})
+            self.assertEqual(original,equivalent)
+            self.assertNotEqual(original["compositionHash"],project(composer,{**request,"context":{"position":pos,"team_primary":"#112233"}})["compositionHash"])
+        # Exact native recolour algorithm: colours cannot alter black pixels.
+        # A synthetic fixture makes this a deterministic causal test without
+        # editing any native resource or composing an entire portrait.
+        equipment_effect.cache_clear()
+        component={"id":"fixture","colorRoles":{"team-primary":{},"team-secondary":{}}}
+        catalogue={"positions":{"lineman":{"armor":"fixture"}}}
+        layer=Image.new("RGBA",(512,512),(0,0,0,255))
+        primary=Image.new("L",(512,512),0)
+        secondary=Image.new("L",(512,512),0)
+        primary.paste(255,(0,0,256,512))
+        secondary.paste(255,(256,0,512,512))
+        def resource(_root,entry,mode,_species):
+            if mode=="RGBA": return layer.copy()
+            return (primary if entry is component["colorRoles"]["team-primary"] else secondary).copy()
+        try:
+            with patch.object(lab_equipment,"equipment_catalogue",return_value=(catalogue,{"fixture":component})), patch.object(lab_equipment,"shared_positions",return_value={"lineman":{}}), patch.object(lab_equipment,"read_resource",side_effect=resource):
+                a=equipment_effect(root,"human","fixture","lineman","0","#ff0000","#00ff00")
+                b=equipment_effect(root,"human","fixture","lineman","0","#0000ff","#ffffff")
+                self.assertEqual(a,b)
+                layer.paste((128,128,128,255),(0,0,512,512))
+                equipment_effect.cache_clear()
+                a=equipment_effect(root,"human","fixture","lineman","0","#ff0000","#00ff00")
+                b=equipment_effect(root,"human","fixture","lineman","0","#0000ff","#ffffff")
+                self.assertNotEqual(a,b)
+        finally:
+            equipment_effect.cache_clear()
+
     def test_native_reconstruction(self):
         root=Path.cwd().resolve()
         generator=Generator(root)

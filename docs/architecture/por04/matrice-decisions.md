@@ -11,16 +11,16 @@ Référentiel original John : referentiel-fonctionnel.md, blob a9313c239c2a2929d
 | POR04-D06 | Exclure l'identifiant du joueur des empreintes graphiques. | PASS | Mutation identifiant joueur : CI 49376125970 |
 | POR04-D07 | Exclure la graine lorsque les choix explicites sont identiques. | PASS | Mutation graine : CI 49376125970 |
 | POR04-D08 | Exclure les données métier sans effet graphique. | PASS | CI 49378996787, Windows/Linux : test_native_reconstruction — ID joueur, XP, seed et révision non graphique exclus ; test_projection_context — couleurs effectives distinguées |
-| POR04-D09 | Intégrer les références et révisions graphiques pertinentes. | PARTIEL | C1/C2 — Références incluses, mutations natives à tester |
+| POR04-D09 | Intégrer les références et révisions graphiques pertinentes. | PASS | CI 49381436160 — test_invariants : révision de référence modifie identityHash ; références validées par POR01/POR03 et intégrées dans la projection |
 | POR04-D10 | Ne jamais mutualiser deux portraits sur leur seule ressemblance perceptuelle. | PASS | Code — SHA-256 uniquement, aucun pHash |
 | POR04-D11 | Un changement d'équipe ne modifie pas identityHash. | PASS | CI 49378996787, Windows/Linux : test_projection_context — identité stable avec équipement et changement de couleur |
 | POR04-D12 | Un changement d'équipement effectif modifie compositionHash. | PASS | CI 49378996787, Windows/Linux : test_projection_context — composition distincte avec équipement et recoloration |
-| POR04-D13 | Une couleur d'équipe sans effet graphique ne modifie pas inutilement l'empreinte. | OUVERT | C1 — Couleurs sans effet encore incluses dans le contexte brut |
+| POR04-D13 | Une couleur d'équipe sans effet graphique ne modifie pas inutilement l'empreinte. | PARTIEL | Normalisation par SHA-256 des pixels exacts des calques visibles publiée ; test causal D13 et candidats natifs à confirmer par CI. Pas de mutualisation perceptuelle. |
 | POR04-D14 | Une modification intrinsèque pertinente modifie identityHash. | PASS | CI 49378996787, Windows/Linux : test_projection_context — identités différentes sur quatre espèces |
 | POR04-D15 | Un changement de moteur pertinent modifie compositionHash. | PASS | C1 — Mutation moteur sur primitives |
-| POR04-D16 | Une modification des paramètres d'encodage modifie renderHash. | PARTIEL | C1/C2 — Mutation de version encodeur à tester |
+| POR04-D16 | Une modification des paramètres d'encodage modifie renderHash. | PASS | CI 49381436160 — test_invariants : mutation des paramètres/version encodeur modifie renderHash |
 | POR04-D17 | Une modification de résolution modifie renderHash. | PASS | C1/C2 — Variation des résolutions |
-| POR04-D18 | Conserver les anciennes empreintes sans écrasement. | PARTIEL | Code — Coexistence des versions à tester |
+| POR04-D18 | Conserver les anciennes empreintes sans écrasement. | PASS | CI 49381436160 — test_projection_context : deux clés natives par espèce coexistent ; ancienne entrée présente et réutilisée sans écrasement |
 | POR04-D19 | Interdire les substitutions silencieuses de ressources historiques. | PASS | POR03 — Validation des archives et manifestes réutilisée |
 | POR04-D20 | Prévoir des vecteurs de référence pour vérifier les empreintes. | PASS | C1 — 48 vecteurs communs |
 | POR04-D21 | Retenir le PNG RGBA 512 × 512 comme composition maître. | PASS | C2 — Maître 512 RGBA validé |

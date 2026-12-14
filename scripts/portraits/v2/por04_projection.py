@@ -5,7 +5,25 @@ from .por03.equipment_refs import verify_equipment_refs
 from PIL import __version__ as pillow_version
 import zlib
 import platform
+import hashlib
+from functools import lru_cache
 from . import lab_equipment
+
+@lru_cache(maxsize=256)
+def equipment_effect(root, species, manifest_digest, position, helmet, primary, secondary):
+    """Fingerprint exact native equipment-layer pixels, not colour labels.
+    The immutable manifest is part of the memoization key. No full portrait
+    is composed, and unequal layers are never merged by perceptual similarity.
+    """
+    data, components = lab_equipment.equipment_catalogue(root, species)
+    mapping = lab_equipment.native_positions(data, lab_equipment.shared_positions(root))
+    native = mapping[position]
+    result = []
+    for slot in ("armor", "helmet") if helmet == "1" else ("armor",):
+        component = components[data["positions"][native][slot]]
+        image = lab_equipment.component_layer(root, component, (primary, secondary), species)
+        result.append((slot, component["id"], hashlib.sha256(image.tobytes()).hexdigest()))
+    return tuple(result)
 
 def project(composer, request):
     if request.get("portrait_path") is not None:
@@ -39,10 +57,13 @@ def project(composer, request):
     selected = lab_equipment.selection(composer.root, context, row["speciesId"])
     effective = {}
     if selected["position"]:
-        effective = {"position": lab_equipment.LEGACY_TO_POSITION.get(selected["position"], selected["position"]),
-                     "helmet_visible": selected["helmet_visible"],
-                     "team_primary": selected["team_primary"].lower(),
-                     "team_secondary": selected["team_secondary"].lower()}
+        position = lab_equipment.LEGACY_TO_POSITION.get(selected["position"], selected["position"])
+        layers = equipment_effect(composer.root, row["speciesId"],
+                                  cfg["provenance"]["resourceManifestSha256"],
+                                  position, selected["helmet_visible"],
+                                  selected["team_primary"].lower(),
+                                  selected["team_secondary"].lower())
+        effective = {"equipmentLayers": [list(layer) for layer in layers]}
     c = composition_hash(i, effective, resources)
     return {"identityHash": i, "compositionHash": c, "identity": intrinsic,
             "context": effective, "resources": resources}
