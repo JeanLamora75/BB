@@ -84,5 +84,59 @@ class ContractTests(unittest.TestCase):
                     self.assertIn("CATALOGUE_UNAVAILABLE",[e["code"] for e in validate_graphics(config,self.catalogue,self.manifest,ROOT,production=False,verify_resources=False)])
         self.assertEqual(validate_player({"portrait_config":config,"race_id":"human","gender":"male"},permanent_paths=set())[0]["code"],"IDENTITY_MISMATCH")
 
+    def test_negative_graphics(self):
+        from copy import deepcopy
+        _, species, native = json.loads((PROOFS/"original/r3-corpus.json").read_text())[1]
+        baseline = self.convert(species, native)
+        def codes(config, **kwargs):
+            return {e["code"] for e in validate_graphics(config, self.catalogue, self.manifest, ROOT,
+                production=False, verify_resources=False, **kwargs)}
+        for key in ("eyes", "noses", "mouths"):
+            config = deepcopy(baseline)
+            del config["components"][key]
+            self.assertIn("REQUIRED_COMPONENT", codes(config))
+        config = deepcopy(baseline)
+        config["components"]["tusks"] = None
+        self.assertEqual(codes(config), set())
+        config["components"]["eyebrows"] = None
+        self.assertIn("SLOT_NOT_APPLICABLE", codes(config))
+        config = deepcopy(baseline)
+        config["components"]["eyes"]["revision"] = "unknown"
+        self.assertIn("UNKNOWN_REFERENCE", codes(config))
+        config = deepcopy(baseline)
+        config["palettes"]["hair_color"] = {"id":"unknown","revision":"unknown"}
+        self.assertIn("PALETTE_NOT_APPLICABLE", codes(config))
+        config = deepcopy(baseline)
+        config["provenance"]["catalogueSha256"] = "0"*64
+        self.assertIn("HISTORICAL_REFERENCE_UNAVAILABLE", codes(config))
+        config = deepcopy(baseline)
+        config["generation"]["seed"] = "another-seed"
+        self.assertEqual(codes(config), set())
+        self.assertEqual(config["components"], baseline["components"])
+        self.assertEqual(config["identity"], baseline["identity"])
+        for team in ("old", "new"):
+            player = {"race_id":species,"gender":"male","team_id":team,"portrait_config":config}
+            self.assertEqual(validate_player(player, permanent_paths=set()), [])
+        self.assertEqual(config["identity"]["appearanceRevision"], baseline["identity"]["appearanceRevision"])
+
+    def test_missing_and_corrupt_local_resource(self):
+        from tempfile import TemporaryDirectory
+        from copy import deepcopy
+        _,species,native = json.loads((PROOFS/"original/r3-corpus.json").read_text())[0]
+        config = self.convert(species,native)
+        manifest = {"assetCommit":self.manifest["assetCommit"],"resources":{"test.bin":digest(b"original")}}
+        catalogue = deepcopy(self.catalogue)
+        catalogue["resourceManifestSha256"] = digest(canonical(manifest))
+        config["provenance"]["resourceManifestSha256"] = digest(canonical(manifest))
+        config["provenance"]["catalogueSha256"] = digest(canonical(catalogue))
+        with TemporaryDirectory() as root:
+            def codes():
+                return {e["code"] for e in validate_graphics(config,catalogue,manifest,root,production=False)}
+            self.assertIn("HISTORICAL_RESOURCE_UNAVAILABLE", codes())
+            (Path(root)/"test.bin").write_bytes(b"corrupt")
+            self.assertIn("RESOURCE_DIGEST_MISMATCH", codes())
+            (Path(root)/"test.bin").write_bytes(b"original")
+            self.assertEqual(codes(), set())
+
 if __name__ == "__main__":
     unittest.main()
