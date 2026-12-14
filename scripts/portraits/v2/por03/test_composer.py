@@ -81,3 +81,22 @@ class CompositionTests(unittest.TestCase):
                 self.assertNotEqual(a["png"],b["png"])
                 self.assertEqual(request,baseline)
                 self.assertTrue(a["provenance"]["equipmentReferences"])
+
+    def test_chromatic_cache_native_pixel_parity(self):
+        from unittest.mock import patch
+        from contextlib import nullcontext
+        from . import composer
+        optimized=Composer(ROOT)
+        reference=Composer(ROOT)
+        for species in ("human","orc","elf","dwarf"):
+            for i in range(4):
+                result=self.generator.generate(species,"male",mode="qualification",seed=f"chromatic-parity-{species}-{i}")
+                self.assertTrue(result["ok"])
+                request={"config":result["config"],"mode":"qualification"}
+                with patch.object(composer,"chromatic_session",lambda cache:nullcontext()):
+                    expected=reference.compose(request)
+                actual=optimized.compose(request)
+                repeated=optimized.compose(request)
+                self.assertEqual(expected["png"],actual["png"])
+                self.assertEqual(actual["png"],repeated["png"])
+                self.assertLessEqual(repeated["metrics"]["cacheBytes"],128*1024*1024)
