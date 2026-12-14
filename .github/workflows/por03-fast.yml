@@ -4,6 +4,7 @@ on:
     branches: [spike/por03-portrait-composition]
     paths:
       - 'scripts/portraits/v2/por03/**'
+      - '!scripts/portraits/v2/por03/test_final_reserves.py'
       - 'src/portraits/**'
       - 'tests/portraits/**'
       - '.github/workflows/por03-fast.yml'

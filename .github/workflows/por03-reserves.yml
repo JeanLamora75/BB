@@ -1,0 +1,25 @@
+name: POR03 targeted reserves
+on:
+  push:
+    branches: [spike/por03-portrait-composition]
+    paths:
+      - 'scripts/portraits/v2/por03/test_final_reserves.py'
+      - '.github/workflows/por03-reserves.yml'
+permissions:
+  contents: read
+jobs:
+  reserves:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt psutil==7.0.0
+      - run: python -m unittest scripts.portraits.v2.por03.test_final_reserves.FinalReserves -v
