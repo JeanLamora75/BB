@@ -76,7 +76,7 @@ jobs:
           proof = Path("docs/architecture/por01/proofs") / os.environ["GITHUB_RUN_ID"]
           proof.mkdir(parents=True, exist_ok=False)
           for name in ("python", "node", "postgres"):
-              shutil.copyfile("por01-" + name + ".log", proof / (name + ".log"))
+              shutil.copyfile("por01-" + name + ".log", proof / (name + ".txt"))
           (proof / "receipt.json").write_text(json.dumps({
               "sourceCommit": os.environ["GITHUB_SHA"], "runId": os.environ["GITHUB_RUN_ID"],
               "bundle": hashes, "pythonTests": "passed", "nodeTests": "passed",
