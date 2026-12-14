@@ -50,3 +50,14 @@ Les objectifs restent 1000 + 1800 + 3000 compositions, 100 scénarios C4 et qual
 
 ## Décision fonctionnelle du 14 décembre 2026 — R02
 Le propriétaire du projet autorise explicitement le fond natif opaque et reporte le détourage à une éventuelle évolution des assets. Le critère de transparence effective est levé, sans supprimer les contrôles de format PNG RGBA 512 × 512, d'intégrité et d'alpha non vide. Le module de silhouette reste facultatif. Aucun asset ni moteur natif modifié. R02 est levé sur le plan fonctionnel ; la non-régression technique reste à vérifier par la CI.
+
+## Complément R03/R04 — 14 décembre 2026
+Les preuves antérieures ne sont pas assimilées à une validation du nouveau code.
+- CA12 : tests d'injection de corruption et de rechargement après éviction publiés.
+- CA24 : dérogation fonctionnelle actée, fonds natifs opaques autorisés.
+- CA34 : test d'équité sous flux interactif publié.
+- CA35 : test de perte du véritable processus de rendu et reprise avec identité des pixels publié.
+- CA38 : tests de troncature et de corruption SHA-256 du transport publiés.
+- CA39 : seuils inchangés, contrôle bloquant automatisé.
+- CA40 : campagnes intégrales Windows/Linux obligatoires ; verdict distant du nouveau code requis.
+Les nouveaux tests sont à qualifier, pas présumés réussis. Les autres critères partiels du tableau restent ouverts tant que leurs preuves ne sont pas consolidées. Le verdict automatique des exigences mesurables ne suffit pas à lui seul à homologuer les 40 critères.
