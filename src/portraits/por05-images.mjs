@@ -1,5 +1,5 @@
 import sharp from 'sharp';
-import {open,lstat,realpath} from 'node:fs/promises';
+import {open,lstat,realpath,readFile} from 'node:fs/promises';
 import {constants} from 'node:fs';
 import {resolve,relative,isAbsolute,sep} from 'node:path';
 import {hash,profiles,profileKey,failure} from './por05-contract.mjs';
@@ -33,18 +33,28 @@ export async function readCustom(root,stored){
   }finally{await fd.close();}
  }catch(e){if(e.code==='CUSTOM_INVALID')throw e;throw failure(e.code==='ENOENT'?'CUSTOM_MISSING':'CUSTOM_UNAVAILABLE');}
 }
-export async function prepareNeutral(){
- const size=512,rgba=Buffer.alloc(size*size*4);
- for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-  const head=(x-256)**2+(y-164)**2<=83**2;
-  const body=((x-256)/175)**2+((y-450)/175)**2<=1;
-  if(head||body){const i=(y*size+x)*4;rgba[i]=rgba[i+1]=rgba[i+2]=128;rgba[i+3]=255;}
- }
+export async function prepareNeutral(dir=new URL('./n01/',import.meta.url)){
  const variants=new Map();
- for(const p of profiles()){
-  const bytes=await encode(sharp(rgba,{raw:{width:size,height:size,channels:4}}).resize(p.size,p.size),p).toBuffer();
-  const m=await sharp(bytes).metadata();if(m.width!==p.size||m.height!==p.size||m.format!==p.format)throw Error('FALLBACK_UNAVAILABLE');
-  variants.set(profileKey(p),{bytes,digest:hash(bytes)});
- }
+ try{
+  const manifest=JSON.parse(await readFile(new URL('manifest.json',dir),'utf8'));
+  if(manifest.version!==1||manifest.visual!=='N01'||!Array.isArray(manifest.entries)||manifest.entries.length!==16)throw Error();
+  for(const p of profiles()){
+   const key=profileKey(p),name='N01-'+p.size+'-'+(p.lossless?'lossless':'Q'+p.quality)+'.'+p.format;
+   const matches=manifest.entries.filter(e=>e.key===key);
+   if(matches.length!==1)continue;
+   const e=matches[0];
+   if(e.file!==name||! /^[a-f0-9]{64}$/.test(e.sha256)||!Number.isInteger(e.bytes)||e.bytes<=0||e.bytes>2097152)continue;
+   try{
+    const url=new URL(name,dir),s=await lstat(url);
+    if(!s.isFile()||s.isSymbolicLink()||s.size!==e.bytes)continue;
+    const bytes=await readFile(url);
+    if(bytes.length!==e.bytes||hash(bytes)!==e.sha256)continue;
+    const image=sharp(bytes,{limitInputPixels:262144,failOn:'warning'}),m=await image.metadata();
+    if(m.width!==p.size||m.height!==p.size||m.format!==p.format||!m.hasAlpha)continue;
+    await image.raw().toBuffer();
+    variants.set(key,{bytes,digest:e.sha256});
+   }catch{}
+  }
+ }catch{}
  return p=>{const v=variants.get(profileKey(p));if(!v||hash(v.bytes)!==v.digest)throw failure('FALLBACK_UNAVAILABLE',503);return Buffer.from(v.bytes);};
 }
