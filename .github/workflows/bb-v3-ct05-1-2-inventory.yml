@@ -1,0 +1,72 @@
+name: BB V3 CT05.1 CT05.2 official inventory
+on:
+  push:
+    branches: [spike/world-map-ux-v3]
+    paths: [.github/workflows/bb-v3-ct05-1-2-inventory.yml]
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 92ef748f5620209e3653b18db0e4b49ca7e12134
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pillow==11.3.0
+      - name: Verify native geometry and marker assets
+        run: |
+          mkdir -p evidence
+          python -u - <<'PY'
+          import json,hashlib,collections
+          from pathlib import Path
+          from PIL import Image,ImageDraw
+          root=Path('lab/world/assets')
+          def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+          geo=root/'geometry/pilot.mjs'; manifest=root/'manifest.json'
+          assert sha(geo)=='0561d03b71b1e15e033c6681d7b81a734366f739023a37286a6ed3bd2d0698cf'
+          assert sha(manifest)=='9233feff484538945a80e13d9329358ab3dd243997dd39a87aa4bc9afece12a3'
+          raw=geo.read_text(); p=json.loads(raw[raw.index('{'):raw.rindex('}')+1]); m=json.loads(manifest.read_text())
+          ds=p['destinations']; assert len(ds)==len({d['id'] for d in ds})==340
+          assert dict(collections.Counter(d['category'] for d in ds))=={'M':50,'V':214,'P':76}
+          owners=collections.defaultdict(list)
+          for r in p['regions']:
+              for tid in r['territoryIds']: owners[tid].append(r['regionId'])
+          surfaces={s['surfaceId']:s for s in p['surfaces']} if all('surfaceId' in s for s in p['surfaces']) else {s['id']:s for s in p['surfaces']}
+          rows=[]
+          for d in ds:
+              assert len(owners[d['territoryId']])==1
+              assert d['surfaceId'] in surfaces and surfaces[d['surfaceId']]['territoryId']==d['territoryId']
+              assert 0<=d['x']<=1448 and 0<=d['y']<=1086
+              rows.append(dict(d,regionId=owners[d['territoryId']][0]))
+          board=Image.new('RGB',(800,480),'#ded8c8'); draw=ImageDraw.Draw(board)
+          markers=[]
+          for j,profile in enumerate(['eco','standard','hd']):
+              draw.text((10,j*160+5),profile,fill='black')
+              for i,code in enumerate(['M','V','P','L']):
+                  aid=m['profiles'][profile]['markers']['B04-'+code+'01']; a=m['assets'][aid]; f=root/a['path']
+                  assert sha(f)==a['sha256'] and f.stat().st_size==a['bytes']
+                  with Image.open(f) as im:
+                      assert im.format=='WEBP' and im.size==(a['width'],a['height'])
+                      assert 'A' in im.getbands()
+                      rgba=im.convert('RGBA'); lo,hi=rgba.getchannel('A').getextrema(); assert lo==0 and hi>0
+                      ax,ay=a['anchorPixels']; assert abs(ax-im.width/2)<1e-8 and ay==im.height
+                      x=100+i*200;y=j*160+122
+                      board.paste(rgba,(round(x-ax),round(y-ay)),rgba)
+                      draw.line((x-5,y,x+5,y),fill='red');draw.line((x,y-5,x,y+5),fill='red')
+                      draw.text((i*200+15,j*160+130),f"B04-{code}01 {im.width}x{im.height}",fill='black')
+                      markers.append(dict(a,category=code,alpha_extrema=[lo,hi],verified=True))
+          assert len(markers)==12
+          board.save('evidence/B04-original-markers.png')
+          result={'status':'pass','source_commit':'92ef748f5620209e3653b18db0e4b49ca7e12134','ct04_6_run':49327842276,'geometry_sha256':sha(geo),'manifest_sha256':sha(manifest),'destinations':rows,'markers':markers,'category_counts':dict(collections.Counter(d['category'] for d in ds)),'region_counts':dict(collections.Counter(d['regionId'] for d in rows)),'unused_marker_category':'L','scope':'inventory and binary qualification only; visual placement and browser pending'}
+          Path('evidence/report.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
+          print(json.dumps({k:v for k,v in result.items() if k not in ('destinations','markers')},indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bb-v3-ct05-1-2-inventory
+          path: evidence/
+          retention-days: 7
