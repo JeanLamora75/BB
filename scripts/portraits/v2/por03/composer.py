@@ -11,7 +11,8 @@ from ..por01.bundle import canonical, digest, local_bytes
 from ..por01.graphics import PreparedGraphics
 from ..por01.validation import validate_structure
 from ..por01.engine_revision import validate_engine
-from ..lab_cache import LabCache, local_session
+from ..lab_cache import local_session
+from .resource_cache import ResourceCache
 from .. import portrait_lab, lab_orc, lab_elf, lab_dwarf
 
 class Rejected(ValueError):
@@ -42,7 +43,7 @@ class Composer:
     def __init__(self, root):
         self.root = Path(root).resolve()
         self.snapshot = None
-        self.cache = LabCache(self.root)
+        self.cache = ResourceCache(self.root)
 
     def archive(self, kind, sha):
         if not re.fullmatch("[a-f0-9]{64}", sha):
@@ -118,6 +119,6 @@ class Composer:
             if check.format != "PNG" or check.mode != "RGBA" or check.size != (512,512) or check.tobytes() != image.tobytes():
                 reject("INVALID_MASTER")
         return {"ok":True,"png":base64.b64encode(data).decode("ascii"),
-                "metrics":{"compositionMs":(composed-start)*1000,"encodingMs":(time.perf_counter()-composed)*1000},
+                "metrics":{"compositionMs":(composed-start)*1000,"encodingMs":(time.perf_counter()-composed)*1000,"cacheBytes":self.cache.bytes,"cacheHits":self.cache.hits,"cacheMisses":self.cache.misses},
                 "provenance":{**config["provenance"],"python":platform.python_version(),"pillow":pillow_version,
                               "platform":platform.platform(),"pngCompression":6,"context":context}}
