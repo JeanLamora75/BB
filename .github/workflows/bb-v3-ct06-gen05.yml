@@ -1,0 +1,252 @@
+name: BB V3 CT06-GEN05-R1 native maritime reuse
+on:
+  push:
+    branches: [spike/world-map-ux-v3]
+    paths: [.github/workflows/bb-v3-ct06-gen05.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  backbone:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 92ef748f5620209e3653b18db0e4b49ca7e12134
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: bb-v3-ct06-1-2-network
+          run-id: 49350149180
+          github-token: ${{ github.token }}
+          path: topology
+      - uses: actions/download-artifact@v4
+        with:
+          name: bb-v3-ct06-gfx01-r6
+          run-id: 49377849130
+          github-token: ${{ github.token }}
+          path: gfx
+      - uses: actions/download-artifact@v4
+        with:
+          name: bb-v3-ct06-gen04-r2
+          run-id: 49397880454
+          github-token: ${{ github.token }}
+          path: gen04
+      - uses: actions/download-artifact@v4
+        with:
+          name: bb-v3-ct06-3-geography
+          run-id: 49351198140
+          github-token: ${{ github.token }}
+          path: geography
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pillow==11.3.0 numpy==2.2.6 scipy==1.15.3 shapely==2.1.1 networkx==3.4.2 scikit-image==0.25.2
+      - name: Audit and reuse maritime corridors
+        run: |
+          mkdir -p evidence/regions
+          python -u - <<'PY'
+          import json,math,hashlib,heapq,collections,itertools
+          from pathlib import Path
+          import numpy as np
+          from PIL import Image,ImageDraw
+          from scipy.ndimage import gaussian_filter,label,gaussian_filter1d,map_coordinates
+          from scipy.sparse import coo_matrix
+          from scipy.sparse.csgraph import dijkstra
+          from shapely.geometry import LineString
+          root=Path('lab/world');out=Path('evidence')
+          def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          def load(p):
+              s=p.read_text();return json.loads(s if p.suffix=='.json' else s[s.index('{'):s.rindex('}')+1])
+          def save(n,v):(out/n).write_text(json.dumps(v,ensure_ascii=False,indent=2,allow_nan=False))
+          for folder in ['topology','gfx','gen04','geography']:
+              p=Path(folder);r=load(p/'report.json')
+              for n,h in r['output_sha256'].items():assert sha(p/n)==h,(folder,n)
+          tr=load(Path('topology/report.json'));gr=load(Path('gfx/report.json'))
+          gp=root/'assets/geometry/pilot.mjs';assert sha(gp)==tr['geometry_sha256']==gr['geometry_sha256']
+          geo=load(gp);dest={d['id']:d for d in geo['destinations']};metros=sorted(i for i,d in dest.items() if d['category']=='M');assert len(metros)==50 and len(dest)==340
+          nodes={};segments={};exclusions=[];routes={}
+          for f in load(Path('topology/inventory.json'))['files']:
+              p=root/'assets/roads'/f['file'];assert sha(p)==f['sha256'];a=load(p)
+              for table,rows in [(nodes,a['nodes']),(segments,a['segments']),(routes,a.get('routes',[]))]:
+                  for x in rows:
+                      assert x['id'] not in table or table[x['id']]==x
+                      table[x['id']]=x
+              exclusions.extend(a.get('protectedExclusions',[]))
+          assert len(segments)==707
+          mp=root/'experiments/v3/R3/master/mask-uhd.png';fp=root/'experiments/v3/R3/master/r3-global.png'
+          assert sha(mp)==gr['mask_sha256'] and sha(fp)==gr['master_sha256']
+          bg=Image.open(fp).convert('RGB');mask=np.asarray(Image.open(mp).convert('L'))==255;H,W=mask.shape;scale=np.array([W/1448,H/1086])
+          import networkx as nx
+          import shutil
+          from shapely.geometry import LineString,Point
+          from scipy.ndimage import label,distance_transform_edt
+          prior=load(Path('gen04/report.json'));previous=load(Path('gen04/candidate-graph.json'))
+          handoff=load(Path('gen04/GEN04-GEN05-handoff.json'));records=load(Path('gen04/attachments.json'))
+          assert prior['technical_candidate_qualified'] and len(previous['edges'])==509 and len(records)==264 and len(handoff['destinations'])==26
+          cnodes=previous['nodes'].copy();oldedges=previous['edges'];edges=list(oldedges)
+          for i,d in dest.items():
+              p=[d['x'],d['y']]
+              if i in cnodes:assert np.allclose(cnodes[i],p,rtol=0,atol=1e-8)
+              else:cnodes[i]=p
+          labels,_=label(mask)
+          # Only check reused axes. Native graph remains intact and unmodified.
+          def point(i):return [nodes[i]['x'],nodes[i]['y']]
+          def samples(e):
+              a,b=np.array(point(e['from']))*scale,np.array(point(e['to']))*scale
+              q=np.rint(np.linspace(a,b,max(2,math.ceil(np.linalg.norm(b-a)*2)+1))).astype(int)
+              assert (q>=0).all() and (q[:,0]<W).all() and (q[:,1]<H).all()
+              return q
+          sea={'LM-M','LM-L'}
+          audit={};eligible={};native=nx.MultiDiGraph();landnative=nx.MultiDiGraph()
+          for eid,e in sorted(segments.items()):
+              for a,b in [(e['from'],e['to'])]+([(e['to'],e['from'])] if e['bidirectional'] else []):
+                  native.add_edge(a,b,key=eid,weight=e['lengthBB'])
+                  if e['category'] not in sea:landnative.add_edge(a,b,key=eid,weight=e['lengthBB'])
+              q=samples(e);actual=mask[q[:,1],q[:,0]];mar=e['category'] in sea;wrong=actual if mar else ~actual
+              # Strict centerline test; for sea only permit contiguous end caps <= 8 UHD px at actual native port nodes.
+              bad=np.flatnonzero(wrong);exempt=np.zeros(len(q),bool)
+              if mar:
+                  for end,k in [(0,'from'),(-1,'to')]:
+                      if nodes[e[k]].get('kind')!='port':continue
+                      seq=range(len(q)) if end==0 else range(len(q)-1,-1,-1)
+                      origin=q[end]
+                      for idx in seq:
+                          if not wrong[idx] or np.linalg.norm(q[idx]-origin)>8:break
+                          exempt[idx]=True
+              nonex=int((wrong&~exempt).sum());length=float(np.linalg.norm(np.array(point(e['from']))-point(e['to'])))
+              ok=nonex==0 and length>1e-8 and abs(length-e['lengthBB'])<1e-5 and (not mar or bool((~actual).any()))
+              audit[eid]={'id':eid,'category':e['category'],'from':e['from'],'to':e['to'],'bidirectional':e['bidirectional'],'protected':e.get('protected',False),'samples':len(q),'wrong_samples':len(bad),'port_cap_exempt_samples':int(exempt.sum()),'unqualified_samples':nonex,'eligible':bool(ok),'lengthBB':e['lengthBB']}
+              if ok:eligible[eid]=e
+          def add(g,a,b,k,w,bidir):
+              g.add_edge(a,b,key=k,weight=w)
+              if bidir:g.add_edge(b,a,key=k,weight=w)
+          base=nx.MultiDiGraph();base.add_nodes_from(dest)
+          for e in oldedges:add(base,e['from'],e['to'],e['id'],e['lengthBB'],e['bidirectional'])
+          def coverage(g):
+              return {i:len(set(nx.descendants(g,i))&set(dest)) for i in dest}
+          before=coverage(base);work=base.copy()
+          # Reuse pool: qualified native sea and terrestrial access only. No fictional ports or axes.
+          pool=base.copy()
+          for eid,e in eligible.items():
+              # Candidate/native shared IDs must have exact coordinates.
+              if any(i in cnodes and not np.allclose(cnodes[i],point(i),rtol=0,atol=1e-8) for i in [e['from'],e['to']]):
+                  audit[eid]['eligible']=False;audit[eid]['reason']='node_coordinate_conflict';continue
+              add(pool,e['from'],e['to'],eid,e['lengthBB'],e['bidirectional'])
+          chosen=set();decisions=[]
+          def shortest(g,a,b):
+              if not nx.has_path(g,a,b):return None
+              path=nx.shortest_path(g,a,b,weight='weight')
+              keys=[min(g[u][v],key=lambda k:(g[u][v][k]['weight'],k)) for u,v in zip(path,path[1:])]
+              return {'nodes':path,'edges':keys,'lengthBB':float(nx.shortest_path_length(g,a,b,weight='weight'))}
+          # Greedy shared corridor reuse: each iteration chooses cheapest pair of paths to/from an already served metro.
+          # Reuse prior selected axes for free in search, but report real physical distance separately.
+          for d in sorted(handoff['destinations'],key=lambda x:x['id']):
+              i=d['id'];already=[m for m in metros if nx.has_path(work,i,m) and nx.has_path(work,m,i)]
+              if already:
+                  decisions.append({'id':i,'status':'candidate_already_served','metro':already[0],'added_native_ids':[]});continue
+              candidates=[]
+              for m in metros:
+                  f=shortest(pool,i,m);r=shortest(pool,m,i)
+                  if f is None or r is None:continue
+                  keys=(set(f['edges'])|set(r['edges']))&set(eligible)
+                  extra=keys-chosen
+                  candidates.append((sum(eligible[k]['lengthBB'] for k in extra),f['lengthBB']+r['lengthBB'],m,f,r,extra))
+              if not candidates:
+                  decisions.append({'id':i,'status':'unresolved_qualified_native_access','native_land_metros':sum(nx.has_path(landnative,i,m) for m in metros if i in landnative and m in landnative),'reason':'no bidirectional metro access in strict reuse pool; new sea need not yet demonstrated'});continue
+              _,_,m,f,r,extra=min(candidates,key=lambda x:(x[0],x[1],x[2]))
+              for k in sorted(extra):
+                  e=eligible[k];chosen.add(k)
+                  for j in [e['from'],e['to']]:
+                      if j not in cnodes:cnodes[j]=point(j)
+                  add(work,e['from'],e['to'],k,e['lengthBB'],e['bidirectional'])
+              decisions.append({'id':i,'status':'native_corridor_reused','metro':m,'outbound':f,'inbound':r,'added_native_ids':sorted(extra)})
+          for k in sorted(chosen):
+              e=eligible[k];edges.append({'id':'GEN05-REUSE-'+k,'native_id':k,'from':e['from'],'to':e['to'],'category':e['category'],'bidirectional':e['bidirectional'],'kind':'native_corridor_reuse','lengthBB':e['lengthBB'],'points_BB':[point(e['from']),point(e['to'])],'protected':e.get('protected',False)})
+          # All native axes remain available in additive comparison; candidate-only coverage is separate.
+          after=coverage(work);overlay0=native.copy();overlay1=native.copy()
+          for e in oldedges:
+              for g in [overlay0,overlay1]:add(g,e['from'],e['to'],e['id'],e['lengthBB'],e['bidirectional'])
+          for e in edges[len(oldedges):]:add(overlay1,e['from'],e['to'],e['id'],e['lengthBB'],e['bidirectional'])
+          counts=collections.Counter()
+          for i in sorted(dest):
+              a=nx.single_source_dijkstra_path_length(overlay0,i);b=nx.single_source_dijkstra_path_length(overlay1,i)
+              for j in dest:
+                  if i==j:continue
+                  if j not in a or j not in b:counts['unreachable']+=1;continue
+                  counts['tested']+=1;counts['regressed' if b[j]>a[j]+1e-7 else 'improved' if b[j]<a[j]-1e-7 else 'equal']+=1
+          for d in decisions:
+              i=d['id'];d['candidate_reachable_before']=before[i];d['candidate_reachable_after']=after[i]
+              d['native_reachable']=len(set(nx.descendants(native,i))&set(dest))
+              d['mutual_metros_after']=[m for m in metros if nx.has_path(work,i,m) and nx.has_path(work,m,i)]
+          # Spatial crossings are audit-only for native reuse; do not imply graph junctions.
+          from shapely.strtree import STRtree
+          lines=[LineString(e['points_BB']) for e in edges];tree=STRtree(lines);cross=[]
+          for i in range(len(oldedges),len(edges)):
+              for j in tree.query(lines[i],predicate='intersects'):
+                  j=int(j)
+                  if i==j or j>=len(oldedges) and j>i:continue
+                  shared={edges[i]['from'],edges[i]['to']}&{edges[j]['from'],edges[j]['to']};it=lines[i].intersection(lines[j])
+                  if shared and it.geom_type=='Point' and any(it.distance(Point(cnodes[k]))<1e-7 for k in shared):continue
+                  cross.append({'edges':[edges[i]['id'],edges[j]['id']],'type':it.geom_type,'status':'review_required_no_implicit_junction'})
+          assert edges[:509]==oldedges and all(cnodes[i]==p for i,p in previous['nodes'].items())
+          shutil.copyfile('gen04/attachments.json',out/'attachments.json');shutil.copyfile('gen04/junction-splits.json',out/'junction-splits.json');shutil.copyfile('gen04/GEN04-GEN05-handoff.json',out/'GEN04-GEN05-handoff.json')
+          save('candidate-graph.json',dict(previous,nodes=cnodes,edges=edges,mode='GEN05 experimental native reuse'))
+          save('native-axis-audit.json',audit);save('maritime-decisions.json',decisions);save('crossings.json',cross);save('native-explicit-routes.json',routes)
+          save('candidate-coverage.json',{'before':before,'after':after})
+          checks={'GEN04_exact':edges[:509]==oldedges,'all_26_accounted_for':len(decisions)==26,'all_reused_axes_qualified':all(audit[k]['eligible'] for k in chosen),'all_pairs_preserved':counts['tested']==115260 and not counts['unreachable'] and not counts['regressed'],'all_26_mutually_served':all(d['mutual_metros_after'] for d in decisions),'crossings_resolved':not cross}
+          report={'source_runs':[49350149180,49351198140,49377849130,49397880454],'geometry_sha256':sha(gp),'mask_sha256':sha(mp),'native_categories':dict(collections.Counter(e['category'] for e in segments.values())),'native_maritime_eligible':sum(a['eligible'] for a in audit.values() if a['category'] in sea),'native_explicit_routes':len(routes),'reused_categories':dict(collections.Counter(eligible[k]['category'] for k in chosen)),'reused_lengthBB':sum(eligible[k]['lengthBB'] for k in chosen),'new_maritime_axes':0,'decisions':dict(collections.Counter(d['status'] for d in decisions)),'pair_counts':dict(counts),'candidate_reachable_pairs_before':sum(before.values()),'candidate_reachable_pairs_after':sum(after.values()),'crossings_for_review':len(cross),'checks':checks,'technical_candidate_qualified':all(checks.values()),'limitations':['Reuse-first diagnostic; no new sea route generated before unmet need is demonstrated.','Eight-pixel contiguous port cap is experimental, not blanket coastal exception.','Greedy shared corridor selection is not global optimum.','Protected native axes retained, exclusions semantics not certified.','Candidate-only and additive coverage distinguished.','Native geographic anomalies not corrected in this pass.']}
+          # Native intersections remain review-only. Render authentic background and B04 HD markers.
+          mf=load(root/'assets/manifest.json');sprites={}
+          for cat in ['M','V','P']:
+              asset=mf['assets'][mf['profiles']['hd']['markers']['B04-'+cat+'01']];p=root/'assets'/asset['path'];assert sha(p)==asset['sha256']
+              sprites[cat]=(Image.open(p).convert('RGBA'),asset)
+          def panel(box,size,mode):
+              im=bg.crop(box).resize(size,Image.Resampling.LANCZOS).convert('RGBA');w,h=size;x0,y0,x1,y1=box
+              def pix(p):return ((p[0]*scale[0]-x0)*w/(x1-x0),(p[1]*scale[1]-y0)*h/(y1-y0))
+              layer=Image.new('RGBA',size);d=ImageDraw.Draw(layer)
+              es=oldedges if mode=='GEN02' else edges
+              for e in sorted(es,key=lambda e:e['category']=='RP'):
+                  p=[pix(v) for v in e['points_BB']]
+                  if e['category'] in sea:continue
+                  rp=e['category']=='RP';ch=e['category']=='CH';d.line(p,fill='#695337',width=4 if rp else 2 if ch else 3,joint='curve');d.line(p,fill='#d3b17a' if rp else '#ad8c5e' if ch else '#c29d6b',width=3 if rp else 1 if ch else 2,joint='curve')
+              lm=np.asarray(mask[y0:y1,x0:x1],dtype=np.uint8)*255
+              alpha=np.asarray(layer.getchannel('A')).copy();alpha[np.asarray(Image.fromarray(lm).resize(size,Image.Resampling.BOX))!=255]=0;layer.putalpha(Image.fromarray(alpha));im=Image.alpha_composite(im,layer)
+              maritime=Image.new('RGBA',size);md=ImageDraw.Draw(maritime)
+              for e in es:
+                  if e['category'] not in sea:continue
+                  a,b=map(np.array,[pix(v) for v in e['points_BB']]);length=np.linalg.norm(b-a)
+                  if length<1e-8:continue
+                  for t in np.arange(0,length,10 if e['category']=='LM-M' else 6):
+                      q=a+(b-a)*t/length;r=a+(b-a)*min(length,t+(6 if e['category']=='LM-M' else 3))/length
+                      md.line([tuple(q),tuple(r)],fill='#284e6a' if e['category']=='LM-M' else '#416e84',width=2)
+              ma=np.asarray(maritime.getchannel('A')).copy();ma[np.asarray(Image.fromarray(lm).resize(size,Image.Resampling.BOX))!=0]=0;maritime.putalpha(Image.fromarray(ma));im=Image.alpha_composite(im,maritime)
+              occ=np.zeros((h,w),bool)
+              for i in sorted(dest,key=lambda i:({'M':0,'V':1,'P':2}[dest[i]['category']],i)):
+                  cat=dest[i]['category'];x,y=pix([dest[i]['x'],dest[i]['y']]);sprite,a=sprites[cat];mw={'M':27,'V':18,'P':16}[cat];mh=max(1,round(sprite.height*mw/sprite.width));sp=sprite.resize((mw,mh),Image.Resampling.LANCZOS)
+                  left=round(x-a['anchorPixels'][0]*mw/a['width']);top=round(y-a['anchorPixels'][1]*mh/a['height'])
+                  if left<0 or top<0 or left+mw>w or top+mh>h:continue
+                  aa=np.asarray(sp)[:,:,3]>16
+                  if (occ[top:top+mh,left:left+mw]&aa).any():continue
+                  occ[top:top+mh,left:left+mw]|=aa;im.alpha_composite(sp,(left,top))
+              return im.convert('RGB')
+          def board(box,size,name):
+              w,h=size;im=Image.new('RGB',(2*w,h+32),'#282820');d=ImageDraw.Draw(im);d.text((8,8),'GEN04-R2 - reference',fill='#f3dfb2');d.text((w+8,8),'GEN05-R1 - reuse',fill='#f3dfb2')
+              im.paste(panel(box,size,'GEN02'),(0,32));im.paste(panel(box,size,'GEN03'),(w,32));p=out/name;im.save(p);im.thumbnail((1800,1800));im.save(p.with_suffix('.jpg'),quality=88,optimize=True)
+          owners={t:r['regionId'] for r in geo['regions'] for t in r['territoryIds']}
+          for region in sorted({owners[dest[d['id']]['territoryId']] for d in decisions}):
+              pts=np.array([[dest[d['id']]['x'],dest[d['id']]['y']] for d in decisions if owners[dest[d['id']]['territoryId']]==region])*scale
+              lo=np.maximum(0,np.floor(pts.min(0)-240)).astype(int);hi=np.minimum([W,H],np.ceil(pts.max(0)+240)).astype(int)
+              bw,bh=hi-lo;fac=min(1.,1200/max(bw,bh))
+              board(tuple(map(int,[*lo,*hi])),(max(1,round(bw*fac)),max(1,round(bh*fac))),f'regions/{region}-comparison.png')
+          board((0,0,W,H),(1448,1086),'world-comparison.png')
+          report['output_sha256']={str(p.relative_to(out)):sha(p) for p in out.rglob('*') if p.is_file()}
+          save('report.json',report);print(json.dumps({k:v for k,v in report.items() if k!='output_sha256'},indent=2),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bb-v3-ct06-gen05-r1
+          path: evidence/
+          retention-days: 7
