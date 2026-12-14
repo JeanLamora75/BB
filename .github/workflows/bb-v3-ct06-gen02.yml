@@ -123,7 +123,7 @@ jobs:
               rr.extend([a,b]);cc.extend([b,a]);ww.extend([w,w])
           graph=coo_matrix((np.concatenate(ww),(np.concatenate(rr),np.concatenate(cc))),shape=(ny*nx,ny*nx)).tocsr()
           # Shared route catalogue: compute each land-component closure only once.
-          import networkx as nx
+          import networkx as netx
           configurations={
               'R1_REPLAY':(0.,0.,0.,0.),
               'R2_REPLAY':(0.,1.,0.,0.),
@@ -152,22 +152,22 @@ jobs:
           lengths={e:edge_len(e) for _,_,_,pairs in catalog for _,_,_,es,_ in pairs for e in es}
           def state(ids,vs,pairs,chosen):
               used=set().union(*(p[3] for p in chosen))
-              g=nx.Graph();g.add_edges_from(used)
+              g=netx.Graph();g.add_edges_from(used)
               for v in vs:g.add_node(v)
               # Physical shared-grid distances, not logical graph proxy.
               for a,b in g.edges:g[a][b]['weight']=float(graph[a,b])
-              ds={v:nx.single_source_dijkstra_path_length(g,v) for v in vs}
+              ds={v:netx.single_source_dijkstra_path_length(g,v) for v in vs}
               ratios=[ds[vs[a]].get(vs[b],math.inf)/w for w,a,b,_,_ in pairs if w>0]
               # A bridge is weighted by the number of metro pairs it disconnects.
               critical=0.
-              bridges=list(nx.bridges(g));bg=g.copy();bg.remove_edges_from(bridges)
-              comps=list(nx.connected_components(bg));owner={v:i for i,c in enumerate(comps) for v in c}
-              tree=nx.Graph();tree.add_nodes_from(range(len(comps)))
-              tree.add_edges_from((owner[a],owner[b]) for a,b in bridges)
+              bridges=list(netx.bridges(g));bg=g.copy();bg.remove_edges_from(bridges)
+              comps=list(netx.connected_components(bg));owner={v:i for i,c in enumerate(comps) for v in c}
+              tree=netx.Graph();tree.add_nodes_from(range(len(comps)))
+              tree.add_weighted_edges_from(((owner[a],owner[b],lengths[tuple(sorted((a,b)))]) for a,b in bridges),weight='lengthBB')
               counts=collections.Counter(owner[v] for v in vs)
-              for component in nx.connected_components(tree):
-                  root=min(component);order=list(nx.bfs_tree(tree,root).edges());sub={v:counts[v] for v in component};total=sum(sub.values())
-                  for a,b in reversed(order):critical+=sub[b]*(total-sub[b])*edge_len((0,1));sub[a]+=sub[b]
+              for component in netx.connected_components(tree):
+                  root=min(component);order=list(netx.bfs_tree(tree,root).edges());sub={v:counts[v] for v in component};total=sum(sub.values())
+                  for a,b in reversed(order):critical+=sub[b]*(total-sub[b])*tree[a][b]['lengthBB'];sub[a]+=sub[b]
               total_length=sum(lengths[e] for e in used)
               occurrence_length=sum(sum(lengths[e] for e in p[3]) for p in chosen)
               return {'used':used,'lengthBB':total_length,'occurrence_lengthBB':occurrence_length,'max_ratio':max(ratios,default=1.),'p95_ratio':float(np.percentile(ratios,95)) if ratios else 1.,'mean_ratio':float(np.mean(ratios)) if ratios else 1.,'bridge_exposure':critical,'grid_bridges':len(bridges),'ratios':ratios}
@@ -189,8 +189,8 @@ jobs:
                   mst_count=len(selected);initial=state(ids,vs,pairs,selected)
                   budget=len(ids)//5
                   while budget:
-                      mg=nx.Graph();mg.add_weighted_edges_from((a,b,w) for w,a,b,_,_ in selected)
-                      dd=dict(nx.all_pairs_dijkstra_path_length(mg))
+                      mg=netx.Graph();mg.add_weighted_edges_from((a,b,w) for w,a,b,_,_ in selected)
+                      dd=dict(netx.all_pairs_dijkstra_path_length(mg))
                       options=[]
                       used=set().union(*(p[3] for p in selected))
                       for p in pairs:
@@ -221,7 +221,7 @@ jobs:
                   final=state(ids,vs,pairs,selected);union.update(final['used'])
                   component_stats.append({k:v for k,v in final.items() if k not in ['used','ratios']})
                   for j,(w,a,b,es,n) in enumerate(selected):records.append({'from':ids[a],'to':ids[b],'kind':'mst' if j<mst_count else 'resilience','grid_cost':w,'grid_steps':n})
-                  mg=nx.Graph();mg.add_weighted_edges_from((a,b,w) for w,a,b,_,_ in selected);dd=dict(nx.all_pairs_dijkstra_path_length(mg))
+                  mg=netx.Graph();mg.add_weighted_edges_from((a,b,w) for w,a,b,_,_ in selected);dd=dict(netx.all_pairs_dijkstra_path_length(mg))
                   pair_rows_cfg.extend({'from':ids[a],'to':ids[b],'best_grid_cost':w,'selected_network_metric_cost':dd[a][b]} for w,a,b,_,_ in pairs)
               metrics={'name':name,'weights':weights,'lengthBB':sum(c['lengthBB'] for c in component_stats),'occurrence_lengthBB':sum(c['occurrence_lengthBB'] for c in component_stats),'max_ratio':max((c['max_ratio'] for c in component_stats),default=1.),'mean_component_p95_ratio':float(np.mean([c['p95_ratio'] for c in component_stats])),'bridge_exposure':sum(c['bridge_exposure'] for c in component_stats),'grid_bridges':sum(c['grid_bridges'] for c in component_stats),'logical_corridors':len(records)}
               metrics['shared_length_fraction']=1-metrics['lengthBB']/max(metrics['occurrence_lengthBB'],1e-9)
@@ -326,9 +326,9 @@ jobs:
                   inter=l.intersection(lines[j])
                   if shared and inter.geom_type=='Point':continue
                   crossings.append({'edges':[edges[i]['id'],edges[j]['id']],'intersection_type':inter.geom_type,'shared_node':sorted(shared)})
-          import networkx as nx
-          ng=nx.Graph();ng.add_edges_from((e['from'],e['to']) for e in edges)
-          bridges=list(nx.bridges(ng));articulations=list(nx.articulation_points(ng))
+          import networkx as netx
+          ng=netx.Graph();ng.add_edges_from((e['from'],e['to']) for e in edges)
+          bridges=list(netx.bridges(ng));articulations=list(netx.articulation_points(ng))
           full_labels,_=label(mask)
           full_groups=collections.defaultdict(list)
           for i in metros:
@@ -342,7 +342,7 @@ jobs:
               for j in nt.query(l,predicate='intersects'):
                   j=int(j);inter=l.intersection(native_lines[j])
                   overlay_crossings.append({'candidate':edges[i]['id'],'native':native_ids[j],'type':inter.geom_type})
-          save('resilience-audit.json',{'bridges':bridges,'trunk_bridges':[p for p in bridges if not any(i in metros for i in p)],'articulations':articulations,'cycles':len(nx.cycle_basis(ng)),'logical_detour_percentiles':np.percentile(ratios,[50,90,95,100]).tolist() if ratios else [],'full_mask_groups':dict(full_groups),'native_overlay_intersections':overlay_crossings,'note':'Native intersections are review candidates only, not automatic junctions.'})
+          save('resilience-audit.json',{'bridges':bridges,'trunk_bridges':[p for p in bridges if not any(i in metros for i in p)],'articulations':articulations,'cycles':len(netx.cycle_basis(ng)),'logical_detour_percentiles':np.percentile(ratios,[50,90,95,100]).tolist() if ratios else [],'full_mask_groups':dict(full_groups),'native_overlay_intersections':overlay_crossings,'note':'Native intersections are review candidates only, not automatic junctions.'})
           save('candidate-graph.json',{'schema':1,'mode':'additive experimental overlay, no replacement','nodes':cnodes,'edges':edges,'native_source':tr['source_commit'],'native_segments_preserved':len(segments),'native_protected_exclusions':exclusions,'unresolved_metros':unresolved})
           save('logical-corridors.json',{'selected':logical,'metric_pairs':pair_rows,'coarse_land_groups':dict(groups),'backbone_metro_groups':backbone_groups,'crossings_pending_review':crossings})
           # Native and candidate in the same world coordinates; review graphics only.
@@ -368,7 +368,7 @@ jobs:
               xyv=np.array([[d['x'],d['y']] for d in ids])*scale;lo=np.maximum(0,np.floor(xyv.min(0)-240)).astype(int);hi=np.minimum([W,H],np.ceil(xyv.max(0)+240)).astype(int)
               box=(*lo.tolist(),*hi.tolist());bw,bh=hi-lo;f=min(900/bw,700/bh);board(box,(max(1,round(bw*f)),max(1,round(bh*f)))).save(out/'regions'/f"{r['regionId']}-comparison.png")
           summary={'source_commit':tr['source_commit'],'source_runs':[49350149180,49380964631,49377849130],'geometry_sha256':sha(gp),'metros':len(metros),'snapped_metros':len(snaps),'unresolved_metros':unresolved,'coarse_grid_step_uhd':step,'coarse_land_groups':len(groups),'backbone_metro_group_sizes':[len(g) for g in backbone_groups],'logical_corridors':len(logical),'resilience_corridors':sum(r['kind']=='resilience' for r in logical),'unique_grid_edges':len(grid_edges),'logical_grid_steps_sum':sum(r['grid_steps'] for r in logical),'candidate_edges':len(edges),'candidate_lengthBB':sum(e['lengthBB'] for e in edges),'native_RP_lengthBB':sum(s['lengthBB'] for s in segments.values() if s['category']=='RP'),'crossings_pending_review':len(crossings),'native_segments_preserved':len(segments),'directed_pairs_tested':improved+equal+regressed+unreachable,'improved':improved,'equal':equal,'regressed':regressed,'unreachable':unreachable,'sum_native_tripBB':sumold,'sum_overlay_tripBB':sumnew,'limitations':['Additive overlay, not replacement; length comparison is not savings.','Conservative 12px cells may disconnect narrow land corridors. No artificial sea links.','Visual proxy R4-inspired, globally normalized at coarse resolution; no certified elevation.','R5-inspired smoothing only on chains; unsmoothed fallback retained, crossings require review.','R6-B pigment reference only, full texture and B04 deferred to GEN07.','Native protections and exclusions preserved, semantic replacement qualification pending.','GEN01 hypotheses not automatically implemented.','No runtime or artistic validation.']}
-          summary.update({'bridges':len(bridges),'trunk_bridges':sum(not any(i in metros for i in p) for p in bridges),'articulations':len(articulations),'cycles':len(nx.cycle_basis(ng)),'max_logical_detour_ratio':max(ratios,default=0),'full_mask_metro_groups':len(full_groups),'native_overlay_intersections':len(overlay_crossings),'max_turn_12px_deg':max(e['turn_max_12px_deg'] for e in edges),'non_simple_edges':sum(not l.is_simple for l in lines)})
+          summary.update({'bridges':len(bridges),'trunk_bridges':sum(not any(i in metros for i in p) for p in bridges),'articulations':len(articulations),'cycles':len(netx.cycle_basis(ng)),'max_logical_detour_ratio':max(ratios,default=0),'full_mask_metro_groups':len(full_groups),'native_overlay_intersections':len(overlay_crossings),'max_turn_12px_deg':max(e['turn_max_12px_deg'] for e in edges),'non_simple_edges':sum(not l.is_simple for l in lines)})
           summary.update({'selected_configuration':winner,'configuration_count':len(outcomes),'pre_smoothing_selection_metrics':selected_metrics})
           # Visual comparison of every raw-grid configuration on same natural master.
           thumb=bg.resize((900,675),Image.Resampling.LANCZOS)
@@ -379,6 +379,12 @@ jobs:
                   p=[tuple(center(v)*[900/W,675/H]) for v in (a,b)];d.line(p,fill='#d3b17a',width=2)
               x=(j%2)*900;y=(j//2)*705;md.text((x+8,y+7),name+' score '+format(m['selection_score'],'.4f'),fill='#f3dfb2');montage.paste(im,(x,y+30))
           montage.save(out/'configurations-comparison.png')
+          # Explicit final geometry gates, separate from the pre-smoothing score.
+          final_checks={'all_axes_land_safe':all(safe(np.asarray(e['points_BB'])*scale) for e in edges),'all_simple':all(l.is_simple for l in lines),'all_turns_le_45':all(e['turn_max_12px_deg']<=45+1e-8 for e in edges),'no_unresolved_internal_crossings':not crossings,'all_metros_snapped':len(snaps)==50,'all_pairs_preserved':improved+equal==115260 and not regressed and not unreachable,'metro_partition_preserved':{frozenset(g) for g in backbone_groups}=={frozenset(g) for g in groups.values()},'anchor_identity':all(i in cnodes and np.allclose(cnodes[i],[dest[i]['x'],dest[i]['y']],rtol=0,atol=1e-9) for i in metros)}
+          summary['final_checks']=final_checks
+          summary['geometry_qualified']=all(final_checks.values())
+          for p in [out/'world-comparison.png',out/'configurations-comparison.png',*sorted((out/'regions').glob('*.png'))]:
+              im=Image.open(p).convert('RGB');im.thumbnail((1800,1800),Image.Resampling.LANCZOS);im.save(p.with_suffix('.jpg'),quality=88,optimize=True)
           summary['output_sha256']={str(p.relative_to(out)):sha(p) for p in out.rglob('*') if p.is_file()}
           save('report.json',summary);print(json.dumps(summary,indent=2),flush=True)
           PY
