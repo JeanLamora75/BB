@@ -1,0 +1,144 @@
+name: BB V3 CT06-GEN01 shared backbone audit
+on:
+  push:
+    branches: [spike/world-map-ux-v3]
+    paths: [.github/workflows/bb-v3-ct06-gen01.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 92ef748f5620209e3653b18db0e4b49ca7e12134
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: bb-v3-ct06-1-2-network
+          run-id: 49350149180
+          github-token: ${{ github.token }}
+          path: topology
+      - uses: actions/download-artifact@v4
+        with:
+          name: bb-v3-ct06-3-geography
+          run-id: 49351198140
+          github-token: ${{ github.token }}
+          path: geography
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pillow==11.3.0 numpy==2.2.6
+      - name: Audit potential branch attachments and shared trunks
+        run: |
+          mkdir -p evidence
+          python -u - <<'PY'
+          import json,math,hashlib,heapq,collections
+          from pathlib import Path
+          import numpy as np
+          from PIL import Image,ImageDraw
+          root=Path('lab/world');out=Path('evidence')
+          def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          def load(p):
+              s=p.read_text();return json.loads(s if p.suffix=='.json' else s[s.index('{'):s.rindex('}')+1])
+          def save(n,v):(out/n).write_text(json.dumps(v,indent=2,ensure_ascii=False,allow_nan=False))
+          for d in ['topology','geography']:
+              base=Path(d);r=load(base/'report.json')
+              for n,h in r['output_sha256'].items():assert sha(base/n)==h,(d,n)
+          tr=load(Path('topology/report.json'));gr=load(Path('geography/report.json'));assert tr['topology_qualified']
+          gp=root/'assets/geometry/pilot.mjs';assert sha(gp)==tr['geometry_sha256']
+          geo=load(gp);dest={d['id']:d for d in geo['destinations']};assert len(dest)==340
+          owners={t:r['regionId'] for r in geo['regions'] for t in r['territoryIds']}
+          nodes={};segments={};files={};protected=set();routes={}
+          for f in load(Path('topology/inventory.json'))['files']:
+              p=root/'assets/roads'/f['file'];assert sha(p)==f['sha256'];files[p.name]=sha(p);a=load(p)
+              for table,rows in [(nodes,a['nodes']),(segments,a['segments']),(routes,a.get('routes',[]))]:
+                  for x in rows:
+                      assert x['id'] not in table or table[x['id']]==x
+                      table[x['id']]=x
+              for x in a.get('protectedExclusions',[]):
+                  if isinstance(x,str):protected.add(x)
+          assert len(segments)==tr['segments'] and len(nodes)==tr['nodes']
+          audits={s['id']:s for s in load(Path('geography/segments.json'))};assert set(audits)==set(segments)
+          maskp=root/'experiments/v3/R3/master/mask-uhd.png';fp=root/'experiments/v3/R3/master/r3-global.png'
+          assert sha(maskp)==gr['mask_sha256'] and sha(fp)==gr['master_sha256']
+          mask=np.asarray(Image.open(maskp).convert('L'))==255;H,W=mask.shape;scale=np.array([W/1448,H/1086])
+          def pos(i):return np.array([nodes[i]['x'],nodes[i]['y']],dtype=float)
+          def safe(a,b):
+              a=a*scale;b=b*scale;n=max(1,math.ceil(np.linalg.norm(b-a)*2));q=np.rint(np.linspace(a,b,n+1)).astype(int)
+              return bool((q>=0).all() and (q[:,0]<W).all() and (q[:,1]<H).all() and mask[q[:,1],q[:,0]].all())
+          landcats={'RP','RS','CH'};adj=collections.defaultdict(list);incident=collections.defaultdict(list)
+          for s in segments.values():
+              a,b=s['from'],s['to'];incident[a].append(s);incident[b].append(s)
+              if s['category'] not in landcats:continue
+              adj[a].append((b,s['lengthBB'],s['id']))
+              if s['bidirectional']:adj[b].append((a,s['lengthBB'],s['id']))
+          def distances(start,exclude=None):
+              dist={start:0.};q=[(0.,start)]
+              while q:
+                  l,u=heapq.heappop(q)
+                  if l!=dist[u]:continue
+                  for v,w,i in adj[u]:
+                      if i==exclude:continue
+                      n=l+w
+                      if n<dist.get(v,math.inf):dist[v]=n;heapq.heappush(q,(n,v))
+              return dist
+          rp=[s for s in segments.values() if s['category']=='RP' and s['bidirectional'] and audits[s['id']]['wrong_samples']==0]
+          candidates=[];examined=0
+          # Local hypothesis only: replace an unprotected, ungrouped direct village-to-metropolis land edge
+          # by a short branch to a strict-land RP segment and a path on the remaining graph.
+          for v,d in sorted(dest.items()):
+              if d['category'] not in {'V','P'}:continue
+              for old in incident[v]:
+                  m=old['to'] if old['from']==v else old['from']
+                  if m not in dest or dest[m]['category']!='M' or old['category'] not in {'RS','CH'} or not old['bidirectional']:continue
+                  if old.get('protected') or old.get('routeId') or old['id'] in protected or nodes[v].get('protected') or nodes[m].get('protected'):continue
+                  examined+=1;dv=pos(v);dm=distances(m,old['id']);L=old['lengthBB']
+                  for trunk in rp:
+                      if v in (trunk['from'],trunk['to']) or trunk.get('protected') or trunk.get('routeId') or trunk['id'] in protected:continue
+                      a,b=pos(trunk['from']),pos(trunk['to']);u=b-a;t=float(np.dot(dv-a,u)/np.dot(u,u))
+                      if not .05<=t<=.95:continue
+                      p=a+t*u;branch=float(np.linalg.norm(p-dv))
+                      if branch>min(12.,.45*L) or branch<.05:continue
+                      # Existing route to metropolis, excluding the potentially redundant edge.
+                      tail=min(t*trunk['lengthBB']+dm.get(trunk['from'],math.inf),(1-t)*trunk['lengthBB']+dm.get(trunk['to'],math.inf))
+                      if not math.isfinite(tail) or branch+tail>1.25*L or not safe(dv,p):continue
+                      candidates.append({'destination':v,'metropolis':m,'region':owners[d['territoryId']],'old_segment':old['id'],'trunk_segment':trunk['id'],'junction_BB':p.tolist(),'trunk_fraction':t,'old_lengthBB':L,'branch_lengthBB':branch,'hypothetical_tripBB':branch+tail,'detour_ratio':(branch+tail)/L,'potential_infrastructure_savingBB':L-branch,'status':'hypothesis_only'})
+          candidates.sort(key=lambda c:(-c['potential_infrastructure_savingBB'],c['old_segment'],c['trunk_segment']))
+          best={}
+          for c in candidates:best.setdefault(c['old_segment'],c)
+          # Screen obvious parallel corridors by angle, projected overlap and perpendicular separation.
+          terrestrial=[s for s in segments.values() if s['category'] in landcats];parallel=[]
+          for i,s in enumerate(terrestrial):
+              a,b=pos(s['from']),pos(s['to']);u=b-a;L=float(np.linalg.norm(u));unit=u/L
+              for t in terrestrial[i+1:]:
+                  if {s['from'],s['to']}&{t['from'],t['to']}:continue
+                  c,d=pos(t['from']),pos(t['to']);v=d-c;T=float(np.linalg.norm(v))
+                  cos=abs(float(np.dot(unit,v/T)))
+                  if cos<math.cos(math.radians(15)):continue
+                  projection=sorted([float(np.dot(c-a,unit)),float(np.dot(d-a,unit))]);overlap=max(0.,min(L,projection[1])-max(0.,projection[0]))
+                  if overlap<.5*min(L,T):continue
+                  sep=max(abs(float(unit[0]*(x-a)[1]-unit[1]*(x-a)[0])) for x in [c,d])
+                  if sep<=5.:parallel.append({'segments':[s['id'],t['id']],'overlapBB':overlap,'max_lateralBB':sep,'status':'screening_only'})
+          save('attachment-opportunities.json',{'all':candidates,'best_per_old_edge':list(best.values())})
+          save('parallel-corridors.json',parallel)
+          # Diagnostic overlay only, no route replacement. Existing network stays unchanged.
+          im=Image.open(fp).convert('RGB');im.thumbnail((2093,1570));d=ImageDraw.Draw(im);fx=im.width/1448;fy=im.height/1086
+          def pix(v):return (float(v[0])*fx,float(v[1])*fy)
+          for s in rp:d.line([pix(pos(s['from'])),pix(pos(s['to']))],fill='#e8bd79',width=2)
+          for c in best.values():
+              d.line([pix(pos(c['destination'])),pix(c['junction_BB'])],fill='#46ead0',width=3)
+              x,y=pix(c['junction_BB']);d.ellipse((x-3,y-3,x+3,y+3),fill='#46ead0')
+          im.save(out/'world-opportunities.png')
+          summary={'source_commit':tr['source_commit'],'source_runs':[49350149180,49351198140],'geometry_sha256':sha(gp),'native_files':len(files),'native_segments':len(segments),'destinations':len(dest),'baseline_reachable_pairs':tr['reachable_pairs'],'strict_land_bidirectional_RP_segments':len(rp),'eligible_direct_edges_examined':examined,'attachment_hypotheses':len(candidates),'unique_old_edges_with_hypotheses':len(best),'parallel_screening_pairs':len(parallel),'hypothetical_saving_sum_not_jointly_validatedBB':sum(c['potential_infrastructure_savingBB'] for c in best.values()),'thresholds':{'max_branchBB':12,'max_branch_fraction':.45,'max_trip_ratio':1.25,'min_trunk_fraction':.05,'max_trunk_fraction':.95,'parallel_angle_deg':15,'parallel_max_separationBB':5},'limitations':['Only direct RS/CH village or port to metropolis edges, not all logical routes.','No graph mutation, no simultaneous savings guarantee, no new junction approved.','Mask centerline only, terrain cost and whole network reachability require later candidate qualification.','Parallel screen is geometric, not proof of redundancy.','Protected exclusions with non-string schema require semantic review before replacement.','Maritime links untouched.']}
+          summary['output_sha256']={p.name:sha(p) for p in out.iterdir() if p.is_file()}
+          save('report.json',summary);print(json.dumps(summary,indent=2),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bb-v3-ct06-gen01
+          path: evidence/
+          retention-days: 7
