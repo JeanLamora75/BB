@@ -1,0 +1,25 @@
+test_engine_revision (scripts.portraits.v2.por01.test_contract.ContractTests.test_engine_revision) ... ok
+test_missing_and_corrupt_local_resource (scripts.portraits.v2.por01.test_contract.ContractTests.test_missing_and_corrupt_local_resource) ... ok
+test_modes (scripts.portraits.v2.por01.test_contract.ContractTests.test_modes) ... ok
+test_negative_graphics (scripts.portraits.v2.por01.test_contract.ContractTests.test_negative_graphics) ... ok
+test_palette_defaults_and_transition (scripts.portraits.v2.por01.test_contract.ContractTests.test_palette_defaults_and_transition) ... ok
+test_r2 (scripts.portraits.v2.por01.test_contract.ContractTests.test_r2) ... ok
+test_r3 (scripts.portraits.v2.por01.test_contract.ContractTests.test_r3) ... ok
+test_structure_and_production (scripts.portraits.v2.por01.test_contract.ContractTests.test_structure_and_production) ... ok
+test_batch (scripts.portraits.v2.por02.test_generator.GeneratorTests.test_batch) ... ok
+test_bounds (scripts.portraits.v2.por02.test_generator.GeneratorTests.test_bounds) ... ok
+test_ca13_incompatible_references (scripts.portraits.v2.por02.test_generator.GeneratorTests.test_ca13_incompatible_references) ... ok
+test_ca14_multiple_active_revisions (scripts.portraits.v2.por02.test_generator.GeneratorTests.test_ca14_multiple_active_revisions) ... ok
+test_ca17_weighted_palettes (scripts.portraits.v2.por02.test_generator.GeneratorTests.test_ca17_weighted_palettes) ... ok
+test_ca20_nonvisual_context (scripts.portraits.v2.por02.test_generator.GeneratorTests.test_ca20_nonvisual_context) ... ok
+test_ca23_exhaustive_singleton (scripts.portraits.v2.por02.test_generator.GeneratorTests.test_ca23_exhaustive_singleton) ... ok
+test_catalogues (scripts.portraits.v2.por02.test_generator.GeneratorTests.test_catalogues) ... ok
+test_invalid_policy (scripts.portraits.v2.por02.test_generator.GeneratorTests.test_invalid_policy) ... ok
+test_palette_sync (scripts.portraits.v2.por02.test_generator.GeneratorTests.test_palette_sync) ... ok
+test_reproducibility (scripts.portraits.v2.por02.test_generator.GeneratorTests.test_reproducibility) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 9.102s
+
+OK
+CA17 weighted counts: {'skin': Counter({'C00': 754, 'C01': 246}), 'iris_color': Counter({'iris-01': 743, 'iris-02': 257})}
