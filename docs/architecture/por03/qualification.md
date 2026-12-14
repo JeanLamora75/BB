@@ -27,7 +27,7 @@ PASS limité à la preuve indiquée ; PARTIEL signifie non clôturable ; ATTENTE
 | CA21 | PASS | Refus portrait personnalisé |
 | CA22 | PASS | 512x512 contrôlé après décodage |
 | CA23 | PASS | PNG RGBA décodé sans perte |
-| CA24 | PARTIEL | Canal alpha conservé ; conformité attendue par espèce |
+| CA24 | DÉROGATION VALIDÉE | Décision utilisateur du 14/12/2026 : fond natif opaque autorisé. PNG RGBA 512 et alpha non vide restent obligatoires ; transparence future par modification des assets. |
 | CA25 | PARTIEL | Répétitions unitaires ; C2 attendue |
 | CA26 | PARTIEL | PNG identiques en test ; C2 attendue |
 | CA27 | PASS | Provenance disponible dans résultat |
@@ -47,3 +47,6 @@ PASS limité à la preuve indiquée ; PARTIEL signifie non clôturable ; ATTENTE
 
 GAP19 et GAP20 ouverts. Aucun verdict global ni homologation production.
 Les objectifs restent 1000 + 1800 + 3000 compositions, 100 scénarios C4 et qualification native sur deux OS. Aucun changement de main ou Jira.
+
+## Décision fonctionnelle du 14 décembre 2026 — R02
+Le propriétaire du projet autorise explicitement le fond natif opaque et reporte le détourage à une éventuelle évolution des assets. Le critère de transparence effective est levé, sans supprimer les contrôles de format PNG RGBA 512 × 512, d'intégrité et d'alpha non vide. Le module de silhouette reste facultatif. Aucun asset ni moteur natif modifié. R02 est levé sur le plan fonctionnel ; la non-régression technique reste à vérifier par la CI.
