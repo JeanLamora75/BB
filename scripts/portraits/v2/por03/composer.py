@@ -125,15 +125,15 @@ class Composer:
                 image = portrait_lab.render(params, portrait_lab.catalog())
             else:
                 image = {"orc":lab_orc, "elf":lab_elf, "dwarf":lab_dwarf}[species].render_selection(self.root, params)
-        # Production must never return an opaque master. Qualification retains
-        # historical candidate output as evidence, explicitly marked nonconforming.
+        # User-approved CA24 waiver: opaque native backgrounds are permitted.
+        # Preserve native alpha and apply a frozen silhouette only when supplied.
         alpha_status = "PASS"
         try:
             image = apply_master_alpha(self.root, image, row["template"], self.manifest, row.get("silhouette"))
         except AlphaError as exc:
-            if str(exc) != "APPROVED_SILHOUETTE_REQUIRED" or mode == "production":
+            if str(exc) != "APPROVED_SILHOUETTE_REQUIRED":
                 reject(str(exc))
-            alpha_status = str(exc)
+            alpha_status = "OPAQUE_BACKGROUND_ACCEPTED"
         composed = time.perf_counter()
         cache_profile = {k:{field:value-before_profile.get(k,{}).get(field,0) for field,value in stats.items()} for k,stats in self.cache.profile.items()}
         if image.mode != "RGBA" or image.size != (512,512) or not image.getchannel("A").getbbox():
