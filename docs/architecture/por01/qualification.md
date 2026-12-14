@@ -20,3 +20,12 @@ CA04 : outil disponible, audit réel non exécuté.
 CA08–16, CA19 : non démontrés.
 CA20 : stratégie proposée, non éprouvée.
 GAP13–16 restent ouverts. Aucun résultat de CI revendiqué.
+
+## Reprise du développement
+- bundle.py : normalisation native et manifestes locaux adressés par contenu ; quatre candidats, quatre indisponibles.
+- graphics.py : contrôle structure, catalogue exact, gabarit, slots, palettes et empreintes locales ; refus candidat en production.
+- test_contract.py : 1000 sélections R2 et 200 R3, modes et cas négatifs ; ne recompose aucun portrait.
+- traceabilite.md : 30 décisions, six stories, 20 critères, quatre écarts.
+- CI 49228205778 : échec avant tests (chemin Unicode échappé par Git). Correction 46f8250a7fde580122f1fb0281f92a0933bdc191. CI 49228366002 et 49228417411 sans verdict définitif au relevé.
+- Réserves : audit DB réel, intégration Node et écritures, synchronisation par défaut, granularité des manifestes et archivage durable, révisions et provenance moteur historique exactes, migration éprouvée. Le bundle couvre un inventaire large, pas encore une cartographie exhaustive par composant. Aucun statut graphique homologué.
+- Statut : non clôturé, aucun résultat de test positif revendiqué.
