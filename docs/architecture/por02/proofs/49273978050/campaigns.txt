@@ -1,0 +1,129 @@
+Initialization: 0.245s
+Q1 human: 1000/1000 in 2.979s
+Q2 human: 1000/10000 in 0.929s
+Q2 human: 2000/10000 in 1.860s
+Q2 human: 3000/10000 in 2.784s
+Q2 human: 4000/10000 in 3.713s
+Q2 human: 5000/10000 in 4.644s
+Q2 human: 6000/10000 in 5.572s
+Q2 human: 7000/10000 in 6.500s
+Q2 human: 8000/10000 in 7.424s
+Q2 human: 9000/10000 in 8.352s
+Q2 human: 10000/10000 in 9.277s
+Q1 orc: 1000/1000 in 2.372s
+Q2 orc: 1000/10000 in 0.639s
+Q2 orc: 2000/10000 in 1.301s
+Q2 orc: 3000/10000 in 1.946s
+Q2 orc: 4000/10000 in 2.592s
+Q2 orc: 5000/10000 in 3.229s
+Q2 orc: 6000/10000 in 3.865s
+Q2 orc: 7000/10000 in 4.503s
+Q2 orc: 8000/10000 in 5.141s
+Q2 orc: 9000/10000 in 5.782s
+Q2 orc: 10000/10000 in 6.423s
+Q1 elf: 1000/1000 in 2.984s
+Q2 elf: 1000/10000 in 0.929s
+Q2 elf: 2000/10000 in 1.859s
+Q2 elf: 3000/10000 in 2.790s
+Q2 elf: 4000/10000 in 3.728s
+Q2 elf: 5000/10000 in 4.661s
+Q2 elf: 6000/10000 in 5.591s
+Q2 elf: 7000/10000 in 6.523s
+Q2 elf: 8000/10000 in 7.454s
+Q2 elf: 9000/10000 in 8.384s
+Q2 elf: 10000/10000 in 9.308s
+Q1 dwarf: 1000/1000 in 3.236s
+Q2 dwarf: 1000/10000 in 1.060s
+Q2 dwarf: 2000/10000 in 2.122s
+Q2 dwarf: 3000/10000 in 3.184s
+Q2 dwarf: 4000/10000 in 4.244s
+Q2 dwarf: 5000/10000 in 5.309s
+Q2 dwarf: 6000/10000 in 6.373s
+Q2 dwarf: 7000/10000 in 7.436s
+Q2 dwarf: 8000/10000 in 8.502s
+Q2 dwarf: 9000/10000 in 9.572s
+Q2 dwarf: 10000/10000 in 10.633s
+Q3 human: 50/250 teams in 1.151s
+Q3 human: 100/250 teams in 2.306s
+Q3 human: 150/250 teams in 3.466s
+Q3 human: 200/250 teams in 4.620s
+Q3 human: 250/250 teams in 5.777s
+Q3 orc: 50/250 teams in 0.801s
+Q3 orc: 100/250 teams in 1.601s
+Q3 orc: 150/250 teams in 2.402s
+Q3 orc: 200/250 teams in 3.199s
+Q3 orc: 250/250 teams in 3.999s
+Q3 elf: 50/250 teams in 1.156s
+Q3 elf: 100/250 teams in 2.309s
+Q3 elf: 150/250 teams in 3.461s
+Q3 elf: 200/250 teams in 4.615s
+Q3 elf: 250/250 teams in 5.766s
+Q3 dwarf: 50/250 teams in 1.326s
+Q3 dwarf: 100/250 teams in 2.655s
+Q3 dwarf: 150/250 teams in 3.983s
+Q3 dwarf: 200/250 teams in 5.311s
+Q3 dwarf: 250/250 teams in 6.643s
+Performance: {"initializationSeconds": 0.24528942199999904, "Q1": {"human": 2.9793722739999993, "orc": 2.3716539880000056, "elf": 2.9844555950000142, "dwarf": 3.2357463950000067}, "Q2": {"human": 9.277426293000005, "orc": 6.423157386, "elf": 9.308359343999996, "dwarf": 10.633077282000016}, "Q3": {"human": 5.776657441999987, "orc": 3.999156389999996, "elf": 5.766468828000001, "dwarf": 6.643514135999993}, "totalSeconds": 69.645945991}
+{
+  "Q1": {
+    "human": {
+      "valid": 1000,
+      "incompatible": 0
+    },
+    "orc": {
+      "valid": 1000,
+      "incompatible": 0
+    },
+    "elf": {
+      "valid": 1000,
+      "incompatible": 0
+    },
+    "dwarf": {
+      "valid": 1000,
+      "incompatible": 0
+    }
+  },
+  "Q2": {
+    "human": true,
+    "orc": true,
+    "elf": true,
+    "dwarf": true
+  },
+  "Q3": {
+    "teams": 1000,
+    "players": 12000,
+    "duplicatesBefore": 24,
+    "duplicatesAfter": 0,
+    "retries": 24,
+    "bySpecies": {
+      "human": {
+        "teams": 250,
+        "players": 3000,
+        "duplicatesBefore": 0,
+        "duplicatesAfter": 0,
+        "retries": 0
+      },
+      "orc": {
+        "teams": 250,
+        "players": 3000,
+        "duplicatesBefore": 24,
+        "duplicatesAfter": 0,
+        "retries": 24
+      },
+      "elf": {
+        "teams": 250,
+        "players": 3000,
+        "duplicatesBefore": 0,
+        "duplicatesAfter": 0,
+        "retries": 0
+      },
+      "dwarf": {
+        "teams": 250,
+        "players": 3000,
+        "duplicatesBefore": 0,
+        "duplicatesAfter": 0,
+        "retries": 0
+      }
+    }
+  }
+}
