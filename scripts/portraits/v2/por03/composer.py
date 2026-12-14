@@ -74,7 +74,7 @@ class Composer:
             self.graphics = PreparedGraphics(catalogue, manifest, self.root)
             self.catalogue, self.manifest = catalogue, manifest
             self.engine = engine_identity(manifest)
-            self.cache.clear()
+            self.cache.bind_manifest(manifest)
             self.snapshot = key
         errors = self.graphics.validate(config, production=mode=="production", verify_resources=False)
         errors += [{"code":"ENGINE_REVISION_UNAVAILABLE","field":k} for k,v in self.engine.items() if p.get(k)!=v]
