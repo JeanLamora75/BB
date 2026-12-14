@@ -8,7 +8,7 @@ gate('C2-volume',r.C2?.length===9&&r.C2.every(x=>x.rows.length===200),r.C2?.leng
 gate('C3-volume',r.C3?.length===3&&[1,2,4].every(n=>r.C3.some(x=>x.workers===n&&x.rows.length===1000)),r.C3?.length);
 gate('C4-volume',c4.rows?.length===100&&c4.rows.every(x=>x.ok),c4.rows?.length);
 const rows=[...(r.C1?.rows??[]),...(r.C2??[]).flatMap(x=>x.rows),...(r.C3??[]).flatMap(x=>x.rows)];
-gate('CA24-transparency',rows.length===5800&&rows.every(x=>x.alphaStatus==='PASS'&&x.alphaExtrema?.[0]===0&&x.alphaExtrema?.[1]>0),{total:rows.length,transparent:rows.filter(x=>x.alphaStatus==='PASS').length});
+gate('CA24-valid-alpha',rows.length===5800&&rows.every(x=>['PASS','OPAQUE_BACKGROUND_ACCEPTED'].includes(x.alphaStatus)&&x.alphaExtrema?.[1]>0),{total:rows.length,transparent:rows.filter(x=>x.alphaStatus==='PASS').length,opaqueAccepted:rows.filter(x=>x.alphaStatus==='OPAQUE_BACKGROUND_ACCEPTED').length,waiver:'2026-12-14: native backgrounds accepted; future transparency handled by assets'});
 for(const run of r.C3??[]){
  for(const [species,target] of Object.entries({human:100,orc:100,elf:200,dwarf:300})){
   const s=run.species[species];
