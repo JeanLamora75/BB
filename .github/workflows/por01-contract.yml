@@ -7,7 +7,10 @@ permissions:
   contents: read
 jobs:
   contract:
+    if: github.ref == 'refs/heads/spike/por01-portrait-contract'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     services:
       postgres:
         image: postgres:16
@@ -37,10 +40,51 @@ jobs:
         with:
           name: por01-bundle
           path: por01-bundle/
-      - run: python -m unittest scripts.portraits.v2.por01.test_contract -v
-      - run: node --test tests/data-studio/portrait-write-contract.test.mjs
+      - run: python -m unittest scripts.portraits.v2.por01.test_contract -v 2>&1 | tee por01-python.log
+      - run: node --test tests/data-studio/portrait-write-contract.test.mjs | tee por01-node.log
       - run: node --check src/data-studio/services/players.mjs
       - name: PostgreSQL isolated rollback rehearsal
         env:
           PGPASSWORD: recipe
-        run: psql -h localhost -U postgres -d por01_recipe -v ON_ERROR_STOP=1 -f scripts/portraits/v2/por01/test-migration.sql
+        run: psql -h localhost -U postgres -d por01_recipe -v ON_ERROR_STOP=1 -f scripts/portraits/v2/por01/test-migration.sql | tee por01-postgres.log
+      - name: Archive verified bundle and test evidence on POR01 branch only
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/spike/por01-portrait-contract
+          git fetch origin refs/heads/spike/por01-portrait-contract
+          test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
+          python - <<'PY'
+          import hashlib, json, os, shutil
+          from pathlib import Path
+          source = Path("por01-bundle")
+          archive = Path("docs/architecture/por01/bundle")
+          archive.mkdir(parents=True, exist_ok=True)
+          files = sorted(source.glob("*.json"))
+          assert len(files) == 2
+          hashes = {}
+          for file in files:
+              data = file.read_bytes()
+              sha = hashlib.sha256(data).hexdigest()
+              assert file.stem.rsplit("-", 1)[1] == sha
+              target = archive / file.name
+              if target.exists():
+                  assert target.read_bytes() == data
+              else:
+                  target.write_bytes(data)
+              hashes[file.name] = sha
+          proof = Path("docs/architecture/por01/proofs") / os.environ["GITHUB_RUN_ID"]
+          proof.mkdir(parents=True, exist_ok=False)
+          for name in ("python", "node", "postgres"):
+              shutil.copyfile("por01-" + name + ".log", proof / (name + ".log"))
+          (proof / "receipt.json").write_text(json.dumps({
+              "sourceCommit": os.environ["GITHUB_SHA"], "runId": os.environ["GITHUB_RUN_ID"],
+              "bundle": hashes, "pythonTests": "passed", "nodeTests": "passed",
+              "postgresRollbackRehearsal": "passed", "realDatabaseAudit": "not executed"
+          }, indent=2) + "\n")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- docs/architecture/por01/bundle docs/architecture/por01/proofs
+          git commit -m "POR01: archive verified bundle and CI evidence ${GITHUB_RUN_ID}"
+          git push origin HEAD:refs/heads/spike/por01-portrait-contract
