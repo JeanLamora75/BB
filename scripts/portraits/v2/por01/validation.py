@@ -1,16 +1,21 @@
 """Read-only portrait contract checks; no rendering or resource substitution."""
 import json
 from pathlib import Path
+from functools import lru_cache
 from jsonschema import Draft202012Validator
 
 _SCHEMA = Path(__file__).with_name("portrait-config-v1.schema.json")
 
-def validate_structure(config):
+@lru_cache(maxsize=1)
+def _compiled_schema():
     schema = json.loads(_SCHEMA.read_text(encoding="utf-8"))
     Draft202012Validator.check_schema(schema)
+    return Draft202012Validator(schema)
+
+def validate_structure(config):
     return [{"code": "INVALID_STRUCTURE", "path": list(e.absolute_path),
              "message": e.message}
-            for e in Draft202012Validator(schema).iter_errors(config)]
+            for e in _compiled_schema().iter_errors(config)]
 
 def validate_player(player, *, permanent_paths):
     config, path = player.get("portrait_config"), player.get("portrait_path")
