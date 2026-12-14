@@ -1,0 +1,12 @@
+test_missing_and_corrupt_local_resource (scripts.portraits.v2.por01.test_contract.ContractTests.test_missing_and_corrupt_local_resource) ... ok
+test_modes (scripts.portraits.v2.por01.test_contract.ContractTests.test_modes) ... ok
+test_negative_graphics (scripts.portraits.v2.por01.test_contract.ContractTests.test_negative_graphics) ... ok
+test_palette_defaults_and_transition (scripts.portraits.v2.por01.test_contract.ContractTests.test_palette_defaults_and_transition) ... ok
+test_r2 (scripts.portraits.v2.por01.test_contract.ContractTests.test_r2) ... ok
+test_r3 (scripts.portraits.v2.por01.test_contract.ContractTests.test_r3) ... ok
+test_structure_and_production (scripts.portraits.v2.por01.test_contract.ContractTests.test_structure_and_production) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 19.209s
+
+OK
