@@ -1,0 +1,47 @@
+"""Conservative private LRU for native V2 resource sessions."""
+from collections import OrderedDict
+import sys
+from PIL import Image
+from ..lab_cache import LabCache
+
+def weight(value, seen=None):
+    seen = set() if seen is None else seen
+    if id(value) in seen:
+        return 0
+    seen.add(id(value))
+    size = sys.getsizeof(value)
+    if isinstance(value, Image.Image):
+        return size + value.width * value.height * max(4, len(value.getbands()))
+    if isinstance(value, dict):
+        return size + sum(weight(k, seen)+weight(v, seen) for k,v in value.items())
+    if isinstance(value, (tuple,list,set,frozenset)):
+        return size + sum(weight(v, seen) for v in value)
+    return size
+
+class ResourceCache(LabCache):
+    def __init__(self, root, budget=128*1024*1024):
+        super().__init__(root)
+        self.budget = budget
+        self.entries = OrderedDict()
+        self.bytes = self.hits = self.misses = 0
+
+    def get(self, group, key, factory, limit):
+        token = (group,key)
+        if token in self.entries:
+            self.hits += 1
+            self.entries.move_to_end(token)
+            return self.entries[token][0]
+        self.misses += 1
+        value = factory()
+        cost = weight(token)+weight(value)+256
+        if cost <= self.budget:
+            while self.entries and self.bytes + cost > self.budget:
+                _, (_, old) = self.entries.popitem(last=False)
+                self.bytes -= old
+            self.entries[token] = (value,cost)
+            self.bytes += cost
+        return value
+
+    def clear(self):
+        self.entries.clear()
+        self.bytes = 0
