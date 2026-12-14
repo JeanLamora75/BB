@@ -49,3 +49,35 @@ class CompositionTests(unittest.TestCase):
         self.assertGreater(cache.misses,0)
         cache.clear()
         self.assertEqual(cache.bytes,0)
+
+    def test_missing_and_corrupt_archive(self):
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            request=self.request("orc")
+            sha=request["config"]["provenance"]["catalogueSha256"]
+            target=root/"docs/architecture/por01/bundle"/("catalogue-"+sha+".json")
+            target.parent.mkdir(parents=True)
+            with self.assertRaises(FileNotFoundError):
+                Composer(root).compose(request)
+            target.write_bytes(b"corrupted archive")
+            with self.assertRaises(Rejected) as caught:
+                Composer(root).compose(request)
+            self.assertEqual(caught.exception.diagnostics[0]["code"],"ARCHIVE_DIGEST_MISMATCH")
+            self.assertNotEqual(target.read_bytes(),(ROOT/target.relative_to(root)).read_bytes())
+
+    def test_equipment_context(self):
+        from ..lab_equipment import options
+        for species in ("human","orc","elf","dwarf"):
+            with self.subTest(species=species):
+                request=self.request(species)
+                baseline=deepcopy(request)
+                available=options(ROOT,species)["positions"]
+                self.assertTrue(available)
+                context={"position":available[0]["id"],"helmet_visible":"0","team_primary":"#123456","team_secondary":"#abcdef"}
+                a=self.composer.compose(dict(request,context=context))
+                b=self.composer.compose(dict(request,context=dict(context,team_primary="#fedcba")))
+                self.assertTrue(a["ok"] and b["ok"])
+                self.assertNotEqual(a["png"],b["png"])
+                self.assertEqual(request,baseline)
+                self.assertTrue(a["provenance"]["equipmentReferences"])
