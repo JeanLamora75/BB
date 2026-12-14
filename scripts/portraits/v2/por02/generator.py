@@ -8,7 +8,7 @@ from math import isfinite
 from ..por01.bundle import canonical, digest, local_bytes
 from ..por01.engine_revision import engine_identity, validate_engine
 from ..por01.validation import validate_player
-from ..por01.graphics import validate_graphics
+from ..por01.graphics import PreparedGraphics
 
 VERSION = "por02-random-v1"
 DEFAULT_POLICY = {"id":"qualification-provisional-v1","optional":{},"defaultOptional":0.5,
@@ -62,6 +62,16 @@ class Generator:
                          "catalogueSha256":catalogue_sha,"resourceManifestSha256":manifest_sha,
                          "assetCommit":self.manifest["assetCommit"],**engine_identity(self.manifest)}
 
+    def _prepared(self):
+        # Rebuild if the caller replaces the snapshot (including isolated test fixtures).
+        key=(id(self.catalogue),id(self.manifest))
+        if getattr(self,"_prepared_key",None)!=key:
+            self._graphics=PreparedGraphics(self.catalogue,self.manifest,self.root)
+            self._engine=engine_identity(self.manifest)
+            self._prepared_key=key
+            self._prepared_sources=(self.catalogue,self.manifest)
+        return self._graphics,self._engine
+
     def generate(self,species,gender,*,mode="production",seed=None,policy=None,team=(),existing=None):
         if existing is not None: return failure("EXISTING_CONFIGURATION")
         if mode not in ("production","qualification"): return failure("INVALID_MODE")
@@ -108,8 +118,10 @@ class Generator:
                      "equipment":{"mode":"contextual"},"provenance":deepcopy(self.provenance),
                      "generation":{"mode":mode,"seed":seed,"algorithmVersion":VERSION+":"+digest(canonical(p))}}
                 errors=validate_player({"race_id":species,"gender":gender,"portrait_config":cfg},permanent_paths=set())
-                errors+=validate_graphics(cfg,self.catalogue,self.manifest,self.root,production=mode=="production",verify_resources=False)
-                errors+=validate_engine(cfg["provenance"],self.manifest)
+                graphics,engine=self._prepared()
+                errors+=graphics.validate(cfg,production=mode=="production",verify_resources=False)
+                errors += [{"code":"ENGINE_REVISION_UNAVAILABLE","field":k}
+                           for k,v in engine.items() if cfg["provenance"].get(k)!=v]
                 if errors: continue
                 duplicate=morphology(cfg) in seen
                 last={"ok":True,"config":cfg,"diagnostics":[{"code":"DUPLICATE_ACCEPTED"}] if duplicate else [],
