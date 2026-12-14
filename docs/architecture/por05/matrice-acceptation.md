@@ -1,0 +1,126 @@
+# POR05 — Matrice d’acceptation
+
+Formulations originales extraites sans modification du référentiel fonctionnel validé (blob 8ce0e1902f25847d5e19a3325aade62d82355fc5). Statut OUVERT : aucune preuve individuelle imputée sans revue. CI initiale 49390433706 acquise pour les modules initiaux uniquement.
+
+| ID | Formulation originale | Verdict | Preuve individuelle |
+|---|---|---|---|
+| CA01 | Un point d'entrée commun résout les différents modes de portrait. | OUVERT | À établir |
+| CA02 | Le contrat est utilisable indépendamment de l'interface consommatrice. | OUVERT | À établir |
+| CA03 | Un joueur existant est correctement identifié. | OUVERT | À établir |
+| CA04 | Un joueur inexistant entraîne un résultat explicite. | OUVERT | À établir |
+| CA05 | Une demande invalide est rejetée avant composition. | OUVERT | À établir |
+| CA06 | La version du contrat est identifiable. | OUVERT | À établir |
+| CA07 | Le résultat indique le mode source et le résultat de résolution. | OUVERT | À établir |
+| CA08 | Le portrait courant reflète le contexte graphique faisant autorité. | OUVERT | À établir |
+| CA09 | L'identité logique du joueur est distincte de l'empreinte du rendu. | OUVERT | À établir |
+| CA10 | Aucun chemin arbitraire fourni par le consommateur n'est accepté. | OUVERT | À établir |
+| CA11 | Les 44 champs de `players` sont conservés sans changement de schéma. | OUVERT | À établir |
+| CA12 | NULL/NULL produit le résultat sans portrait. | OUVERT | À établir |
+| CA13 | Objet/NULL déclenche la résolution procédurale. | OUVERT | À établir |
+| CA14 | NULL/chemin déclenche la résolution personnalisée. | OUVERT | À établir |
+| CA15 | Objet/chemin est détecté comme état ambigu. | OUVERT | À établir |
+| CA16 | Un état ambigu ne provoque aucune suppression de données ou de fichier. | OUVERT | À établir |
+| CA17 | Aucune résolution ne persiste de chemin de cache dans `portrait_path`. | OUVERT | À établir |
+| CA18 | Une configuration invalide reste inchangée après traitement. | OUVERT | À établir |
+| CA19 | Aucune nouvelle identité graphique n'est générée automatiquement. | OUVERT | À établir |
+| CA20 | Les données métier restent identiques avant et après résolution. | OUVERT | À établir |
+| CA21 | Les configurations valides sont acceptées par les validateurs POR01 existants. | OUVERT | À établir |
+| CA22 | Les configurations invalides sont interceptées avant composition. | OUVERT | À établir |
+| CA23 | Une configuration historique utilise les références exactes attendues. | OUVERT | À établir |
+| CA24 | Une ressource historique absente n'est pas remplacée silencieusement. | OUVERT | À établir |
+| CA25 | Une espèce ou un genre indisponible ne déclenche aucune substitution de catalogue. | OUVERT | À établir |
+| CA26 | Une variante valide en cache est délivrée sans nouvelle composition. | OUVERT | À établir |
+| CA27 | Une variante absente est obtenue via le service POR04. | OUVERT | À établir |
+| CA28 | Une corruption récupérable est réparée via POR04. | OUVERT | À établir |
+| CA29 | Des demandes simultanées équivalentes réutilisent la mutualisation existante. | OUVERT | À établir |
+| CA30 | Une modification pertinente du contexte sélectionne le rendu approprié. | OUVERT | À établir |
+| CA31 | Une demande de 64 pixels retourne une image conforme au profil. | OUVERT | À établir |
+| CA32 | Une demande de 128 pixels retourne une image conforme au profil. | OUVERT | À établir |
+| CA33 | Une demande de 256 pixels retourne une image conforme au profil. | OUVERT | À établir |
+| CA34 | Une demande de 512 pixels retourne une image conforme au profil. | OUVERT | À établir |
+| CA35 | Le format PNG par défaut est correctement appliqué lorsque le format est omis. | OUVERT | À établir |
+| CA36 | Les profils WebP autorisés sont correctement restitués et identifiés. | OUVERT | À établir |
+| CA37 | Un profil interdit est rejeté sans traitement graphique. | OUVERT | À établir |
+| CA38 | Un portrait personnalisé valide est correctement résolu. | OUVERT | À établir |
+| CA39 | Une variante personnalisée n'altère pas l'empreinte du fichier original. | OUVERT | À établir |
+| CA40 | Le fichier personnalisé permanent survit aux opérations de nettoyage du cache. | OUVERT | À établir |
+| CA41 | Une absence volontaire de portrait est distinguée d'une erreur technique. | OUVERT | À établir |
+| CA42 | Une configuration invalide entraîne un substitut et un diagnostic. | OUVERT | À établir |
+| CA43 | Une ressource indisponible entraîne un substitut et un diagnostic. | OUVERT | À établir |
+| CA44 | Un portrait personnalisé absent, invalide ou inaccessible entraîne un substitut approprié. | OUVERT | À établir |
+| CA45 | Un échec de composition entraîne un substitut sans modifier le joueur. | OUVERT | À établir |
+| CA46 | Une indisponibilité non récupérable du cache entraîne un résultat contrôlé. | OUVERT | À établir |
+| CA47 | Les erreurs temporaires sont soumises à une politique de temporisation vérifiable. | OUVERT | À établir |
+| CA48 | Les erreurs durables ne déclenchent pas de répétitions illimitées. | OUVERT | À établir |
+| CA49 | Le substitut est disponible sans moteur de composition ni cache fonctionnel. | OUVERT | À établir |
+| CA50 | Le substitut respecte le profil autorisé et conserve un statut distinct. | OUVERT | À établir |
+| CA51 | Une demande non autorisée ne retourne aucune image, y compris un substitut. | OUVERT | À établir |
+| CA52 | Les accès aux chemins non autorisés sont bloqués. | OUVERT | À établir |
+| CA53 | Aucun chemin interne ni diagnostic sensible n'est exposé au consommateur. | OUVERT | À établir |
+| CA54 | Aucun substitut n'est enregistré comme portrait permanent ou véritable rendu en cache. | OUVERT | À établir |
+| CA55 | Le portrait véritable redevient accessible après résolution de l'incident. | OUVERT | À établir |
+| CA56 | Les compteurs distinguent les succès, absences normales, erreurs et refus. | OUVERT | À établir |
+| CA57 | L'échec d'une résolution n'empêche pas une résolution indépendante valide. | OUVERT | À établir |
+| CA58 | L'indisponibilité du substitut est traitée explicitement sans boucle récursive. | OUVERT | À établir |
+| CA59 | Les nouvelles frontières fonctionnelles sont qualifiées sous Linux et Windows. | OUVERT | À établir |
+| CA60 | Les preuves des 70 décisions et des 60 critères permettent de clôturer GAP25 et GAP26. | OUVERT | À établir |
+| CA61 | Les trois endpoints respectent la même logique de résolution. | OUVERT | À établir |
+| CA62 | Les métadonnées ne déclenchent aucune composition ni matérialisation de variante. | OUVERT | À établir |
+| CA63 | Une demande sans profil explicite applique PNG 128. | OUVERT | À établir |
+| CA64 | Les profils WebP appliquent correctement les valeurs par défaut. | OUVERT | À établir |
+| CA65 | Les paramètres inconnus, dupliqués et incompatibles sont rejetés. | OUVERT | À établir |
+| CA66 | Les réponses contenant une image possèdent le type de contenu correct. | OUVERT | À établir |
+| CA67 | Les erreurs HTTP possèdent un corps JSON structuré. | OUVERT | À établir |
+| CA68 | Les modes source et résolu sont distinguables. | OUVERT | À établir |
+| CA69 | Un substitut correctement délivré possède le statut HTTP 200 et un code fonctionnel distinct. | OUVERT | À établir |
+| CA70 | Un rendu immuable indisponible ne retourne jamais de substitut. | OUVERT | À établir |
+| CA71 | L'identifiant d'un véritable rendu reste stable tant que ses données graphiques restent identiques. | OUVERT | À établir |
+| CA72 | Un identifiant de rendu valide ne permet pas de contourner les autorisations. | OUVERT | À établir |
+| CA73 | Une demande conditionnelle valide peut produire HTTP 304. | OUVERT | À établir |
+| CA74 | Une demande conditionnelle non autorisée ne produit jamais HTTP 304. | OUVERT | À établir |
+| CA75 | Les directives de cache privé sont correctement appliquées. | OUVERT | À établir |
+| CA76 | Les substituts, erreurs et métadonnées possèdent une directive `no-store`. | OUVERT | À établir |
+| CA77 | Une résolution concurrente avec une modification métier utilise un état cohérent. | OUVERT | À établir |
+| CA78 | Un portrait personnalisé non carré conserve ses proportions et son original. | OUVERT | À établir |
+| CA79 | Les variantes personnalisées et procédurales ne présentent aucune collision d'espace d'identification. | OUVERT | À établir |
+| CA80 | Les réponses HTTP ne divulguent pas l'existence d'une ressource protégée. | OUVERT | À établir |
+| CA81 | Chaque incident testé est associé à une classification correcte. | OUVERT | À établir |
+| CA82 | Les délais exponentiels respectent les paramètres configurés. | OUVERT | À établir |
+| CA83 | La variation aléatoire respecte les limites autorisées. | OUVERT | À établir |
+| CA84 | Une demande pendant la temporisation ne déclenche aucune nouvelle composition. | OUVERT | À établir |
+| CA85 | La suspension prolongée intervient au seuil d'échecs configuré. | OUVERT | À établir |
+| CA86 | Un véritable succès réinitialise les compteurs d'échecs concernés. | OUVERT | À établir |
+| CA87 | Une erreur durable n'entraîne pas de boucle de régénération. | OUVERT | À établir |
+| CA88 | Le coupe-circuit s'ouvre au seuil technique configuré. | OUVERT | À établir |
+| CA89 | Une seule tentative simultanée de contrôle est autorisée en HALF_OPEN. | OUVERT | À établir |
+| CA90 | Un incident indépendant ne bloque pas les autres portraits. | OUVERT | À établir |
+| CA91 | Une panne Python n'empêche pas la livraison d'un véritable rendu valide en cache. | OUVERT | À établir |
+| CA92 | Le cache négatif respecte ses plafonds de mémoire et d'entrées. | OUVERT | À établir |
+| CA93 | Un dépassement de délai produit un résultat contrôlé, sans fichier partiel. | OUVERT | À établir |
+| CA94 | Les 16 variantes du substitut sont décodables et conformes aux profils demandés. | OUVERT | À établir |
+| CA95 | Les substituts sont disponibles sans Python ni cache L2/L3. | OUVERT | À établir |
+| CA96 | Les opérations d'éviction graphique ne suppriment aucun substitut permanent. | OUVERT | À établir |
+| CA97 | L'indisponibilité du substitut retourne une erreur explicite sans récursion. | OUVERT | À établir |
+| CA98 | Un changement pertinent de source invalide l'état d'échec correspondant. | OUVERT | À établir |
+| CA99 | Une récupération restitue le véritable portrait sans mutation des données players. | OUVERT | À établir |
+| CA100 | Les métriques et journaux démontrent la maîtrise des erreurs, tentatives et récupérations. | OUVERT | À établir |
+| CA101 | Une demande non authentifiée ne délivre aucun portrait. | OUVERT | À établir |
+| CA102 | Un joueur visible et autorisé peut être consulté indépendamment de son propriétaire. | OUVERT | À établir |
+| CA103 | La modification de l'identifiant d'un joueur ne permet pas de contourner ses droits. | OUVERT | À établir |
+| CA104 | Un rendu non associé au joueur autorisé n'est pas délivré. | OUVERT | À établir |
+| CA105 | Deux joueurs partageant une empreinte ne partagent pas implicitement leurs autorisations. | OUVERT | À établir |
+| CA106 | L'existence d'un joueur protégé ne peut être déduite des corps et en-têtes des réponses testées. | OUVERT | À établir |
+| CA107 | Une révocation est appliquée lors de la demande suivante. | OUVERT | À établir |
+| CA108 | Une indisponibilité du contrôle d'autorisation provoque un refus contrôlé. | OUVERT | À établir |
+| CA109 | Les appels internes sans habilitation sont rejetés. | OUVERT | À établir |
+| CA110 | Les ressources graphiques privées ne sont pas directement accessibles par HTTP. | OUVERT | À établir |
+| CA111 | Les chemins interdits et sources distantes sont rejetés sans accès externe. | OUVERT | À établir |
+| CA112 | Les portraits personnalisés dont le format réel est interdit ne sont pas délivrés. | OUVERT | À établir |
+| CA113 | Les limites de taille, de dimensions et de décodage sont appliquées. | OUVERT | À établir |
+| CA114 | Les variantes délivrées ne contiennent pas de métadonnées privées inutiles. | OUVERT | À établir |
+| CA115 | Le rejet d'un portrait personnalisé laisse son original intact. | OUVERT | À établir |
+| CA116 | Une demande conditionnelle ne contourne ni les droits ni la révocation. | OUVERT | À établir |
+| CA117 | Les types MIME, les ETag et les en-têtes de sécurité sont conformes au résultat réel. | OUVERT | À établir |
+| CA118 | Les quotas généraux et spécifiques déclenchent une limitation contrôlée. | OUVERT | À établir |
+| CA119 | Les limites de concurrence n'empêchent pas la livraison des portraits valides indépendants. | OUVERT | À établir |
+| CA120 | Les journaux, permissions de stockage et opérations de résolution respectent le principe du moindre privilège. | OUVERT | À établir |
