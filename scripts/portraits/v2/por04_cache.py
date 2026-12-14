@@ -38,10 +38,21 @@ class DiskCache:
         if self.root != root or self.root == repository or repository in self.root.parents or self.root in repository.parents:
             raise ValueError("CACHE_MUST_BE_OUTSIDE_REPOSITORY")
         self.root.mkdir(parents=True, exist_ok=True)
+        marker = self.root / ".bb-portrait-cache-v1"
+        if not marker.exists():
+            if any(self.root.iterdir()):
+                raise ValueError("CACHE_ROOT_NOT_DEDICATED")
+            try:
+                with marker.open("x", encoding="ascii") as f:
+                    f.write("BB-POR04-v1")
+            except FileExistsError:
+                pass
+        if marker.is_symlink() or marker.read_text(encoding="ascii") != "BB-POR04-v1":
+            raise ValueError("INVALID_CACHE_ROOT_MARKER")
         if type(budget) is not int or budget<=0 or not 0<low<high<1:
             raise ValueError("INVALID_CACHE_BUDGET")
         self.budget,self.high,self.low=budget,high,low
-        self.metrics = {"hits":0,"misses":0,"corrupt":0,"writes":0,"evicted":0,"evictedBytes":0}
+        self.metrics = {"hits":0,"misses":0,"corrupt":0,"writes":0,"evicted":0,"evictedBytes":0,"regenerations":0,"errors":0,"reused":0}
 
     def guard(self, level, key, timeout=30):
         checked_hash(key)
@@ -102,6 +113,8 @@ class DiskCache:
         if level not in ("L2","L3"):
             raise ValueError("INVALID_CACHE_LEVEL")
         current = self.root
+        if current.resolve()!=current or current.is_symlink():
+            raise ValueError("UNSAFE_CACHE_ROOT")
         for part in (level, key[:2], key[2:4]):
             current = current / part
             if current.is_symlink():
@@ -191,6 +204,7 @@ class PortraitCache:
     def _master_locked(self,request,key):
         data = self.disk.get("L2",key,512,"png")
         if data is None:
+            self.disk.metrics["regenerations"] += 1
             with self.composer_lock:
                 result = self.composer.compose(request)
             if not result.get("ok"):
@@ -212,8 +226,12 @@ class PortraitCache:
                    "webp":features.version("webp"),"zlib":features.version("zlib"),
                    "resampling":"LANCZOS-v1"}
         r = render_hash(c,size,fmt,encoder)
-        with self.disk.guard("L3",r):
-            data = self._variant_locked(request,keys,r,size,fmt,options)
+        try:
+            with self.disk.guard("L3",r):
+                data = self._variant_locked(request,keys,r,size,fmt,options)
+        except Exception:
+            self.disk.metrics["errors"] += 1
+            raise
         self.disk.evict()
         return {**keys,"renderHash":r,"bytes":data}
 
@@ -232,4 +250,6 @@ class PortraitCache:
                     im.save(out,**options)
                     data=out.getvalue()
             self.disk.put("L3",r,size,fmt,data)
+        else:
+            self.disk.metrics["reused"] += 1
         return data

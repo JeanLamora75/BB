@@ -1,4 +1,7 @@
 import hashlib
+import shutil
+from copy import deepcopy
+from scripts.portraits.v2.por04_projection import project
 import io
 from PIL import Image, ImageChops, ImageStat
 import tempfile
@@ -18,12 +21,22 @@ class NativeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             disk=DiskCache(Path(d).resolve()/"cache",root)
             cache=PortraitCache(disk,composer)
+            replay=[]
             for species in ("human","orc","elf","dwarf"):
                 for n in range(4):
                     generated=generator.generate(species,"male",mode="qualification",seed=f"por04-{species}-{n}")
                     self.assertTrue(generated["ok"],generated)
                     request={"config":generated["config"],"mode":"qualification"}
+                    initial=project(composer,request)
+                    changed=deepcopy(request)
+                    changed["config"]["generation"]["seed"]="other-seed"
+                    changed["config"]["identity"]["appearanceRevision"]+=1
+                    changed["player_id"]="different-player"
+                    changed["xp"]=123
+                    changed["context"]={"helmet_visible":"0"}
+                    self.assertEqual(initial,project(composer,changed))
                     first=cache.render(request,512)
+                    replay.append((request,hashlib.sha256(first["bytes"]).digest()))
                     before=disk.metrics["writes"]
                     self.assertEqual(first,cache.render(request,512))
                     self.assertEqual(before,disk.metrics["writes"])
@@ -38,6 +51,7 @@ class NativeTests(unittest.TestCase):
                                 self.assertEqual(image.size,(size,size))
                                 self.assertEqual(image.format,fmt.upper())
                                 pixels=image.convert("RGBA")
+                                self.assertEqual(reference.getchannel("A").tobytes(),pixels.getchannel("A").tobytes())
                                 if profile=="lossless":
                                     self.assertEqual(reference.tobytes(),pixels.tobytes())
                                 else:
@@ -47,6 +61,12 @@ class NativeTests(unittest.TestCase):
                     disk.path("L3",first["renderHash"]).unlink()
                     again=cache.render(request,512)
                     self.assertEqual(hashlib.sha256(first["bytes"]).digest(),hashlib.sha256(again["bytes"]).digest())
+            shutil.rmtree(disk.root)
+            disk=DiskCache(Path(d).resolve()/"cache",root)
+            cache=PortraitCache(disk,Composer(root))
+            for request,expected in replay:
+                actual=cache.render(request,512)
+                self.assertEqual(hashlib.sha256(actual["bytes"]).digest(),expected)
             print("native reconstruction metrics",disk.metrics,"seconds",time.perf_counter()-started,flush=True)
 
 if __name__=="__main__":

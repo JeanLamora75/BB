@@ -3,6 +3,7 @@ import hashlib
 import io
 import tempfile
 import unittest
+from unittest.mock import patch
 import os
 import multiprocessing as mp
 import time
@@ -46,6 +47,7 @@ class CacheTests(unittest.TestCase):
     def test_interprocess(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d).resolve()
+            DiskCache(root/"cache",root/"repo")
             ctx=mp.get_context("spawn")
             queue=ctx.Queue()
             processes=[ctx.Process(target=process_render,args=(str(root),queue)) for _ in range(4)]
@@ -203,6 +205,38 @@ class CacheTests(unittest.TestCase):
                         self.assertFalse(disk.path(level,keys[1]).exists())
                     # The other level may have its own budget pressure; never
                     # count it toward the selected level's eviction total.
+
+    def test_dedicated_root_and_atomic_failure(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve()
+            permanent=root/"permanent"
+            permanent.mkdir()
+            custom=permanent/"custom.png"
+            custom.write_bytes(b"permanent")
+            with self.assertRaises(ValueError):
+                DiskCache(permanent,root/"repo")
+            with self.assertRaises(ValueError):
+                DiskCache(root/"repo"/"cache",root/"repo")
+            disk=DiskCache(root/"cache",root/"repo")
+            composer=Fixture()
+            service=PortraitCache(disk,composer,projection)
+            baseline=service.render({},64)
+            self.assertEqual(len(list((disk.root/"L3").glob("*/*/*.bbcache"))),1)
+            key=baseline["renderHash"]
+            path=disk.path("L3",key)
+            old=path.read_bytes()
+            def failed(src,dst):
+                self.assertEqual(path.read_bytes(),old)
+                raise OSError("injected replace failure")
+            with patch("scripts.portraits.v2.por04_cache.os.replace",side_effect=failed):
+                with self.assertRaises(OSError):
+                    disk.put("L3",key,64,"png",baseline["bytes"])
+            self.assertEqual(path.read_bytes(),old)
+            self.assertFalse(list(path.parent.glob(".tmp-*")))
+            self.assertEqual(custom.read_bytes(),b"permanent")
+            disk.budget=100
+            disk.evict()
+            self.assertEqual(custom.read_bytes(),b"permanent")
 
 if __name__=="__main__":
     unittest.main()

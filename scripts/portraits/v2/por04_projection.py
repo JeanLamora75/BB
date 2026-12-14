@@ -5,6 +5,7 @@ from .por03.equipment_refs import verify_equipment_refs
 from PIL import __version__ as pillow_version
 import zlib
 import platform
+from . import lab_equipment
 
 def project(composer, request):
     if request.get("portrait_path") is not None:
@@ -35,6 +36,13 @@ def project(composer, request):
                  "nativeSelection": native_selection(cfg, row),
                  "python": platform.python_version(), "pillow": pillow_version,
                  "zlib": zlib.ZLIB_RUNTIME_VERSION, "platform": platform.platform()}
-    c = composition_hash(i, context, resources)
+    selected = lab_equipment.selection(composer.root, context, row["speciesId"])
+    effective = {}
+    if selected["position"]:
+        effective = {"position": lab_equipment.LEGACY_TO_POSITION.get(selected["position"], selected["position"]),
+                     "helmet_visible": selected["helmet_visible"],
+                     "team_primary": selected["team_primary"].lower(),
+                     "team_secondary": selected["team_secondary"].lower()}
+    c = composition_hash(i, effective, resources)
     return {"identityHash": i, "compositionHash": c, "identity": intrinsic,
-            "context": context, "resources": resources}
+            "context": effective, "resources": resources}
