@@ -31,7 +31,7 @@ jobs:
           node-version: '22'
       - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt psutil==7.0.0
       - name: Python integration and regression
-        run: python -m unittest scripts.portraits.v2.por01.test_contract scripts.portraits.v2.por02.test_generator scripts.portraits.v2.por03.test_composer -v
+        run: python -m unittest scripts.portraits.v2.por01.test_contract scripts.portraits.v2.por02.test_generator scripts.portraits.v2.por03.test_composer scripts.portraits.v2.por03.test_master_alpha scripts.portraits.v2.por03.test_resource_integrity -v
       - name: Node native worker integration
         if: always()
         run: node --test tests/portraits/composition-service.test.mjs
