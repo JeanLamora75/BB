@@ -1,0 +1,104 @@
+name: BB V3 anonymous Tile Upscaler probe
+on:
+  push:
+    branches: [spike/world-map-ux-v3]
+    paths: [.github/workflows/bb-v3-tile-probe.yml]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install gradio_client pillow numpy scipy
+      - name: Anonymous single request and evidence
+        env:
+          HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+        run: |
+          mkdir -p evidence
+          python -u - <<'PY'
+          import json, hashlib, traceback, time, os
+          from pathlib import Path
+          import numpy as np
+          from PIL import Image, ImageDraw, ImageChops
+          from scipy.ndimage import distance_transform_edt, laplace
+          from gradio_client import Client, handle_file
+          out=Path('evidence')
+          report={'production':False,'anonymous':True,'source':'official R00 standard, not V3 master','commit':os.environ['GITHUB_SHA'],'status':'started'}
+          try:
+              root=Path('lab/world/assets')
+              manifest=json.loads((root/'manifest.json').read_text())
+              a=manifest['assets']['RUN-R00-standard-map-default']
+              p=root/a['path']
+              assert hashlib.sha256(p.read_bytes()).hexdigest()==a['sha256']
+              geom=json.loads((root/'geometry/pilot.mjs').read_text().split('export const pilot = ')[1].strip().rstrip(';'))
+              im=Image.open(p).convert('RGB')
+              mask=Image.new('1',im.size)
+              A,B,C,D,E,F=a['transform']
+              for surface in geom['surfaces']:
+                  sm=Image.new('1',im.size)
+                  for ring in surface['rings']:
+                      rm=Image.new('1',im.size)
+                      ImageDraw.Draw(rm).polygon([(round(A*q['x']+C*q['y']+E),round(B*q['x']+D*q['y']+F)) for q in ring],fill=1)
+                      sm=ImageChops.logical_xor(sm,rm)
+                  mask=ImageChops.logical_or(mask,sm)
+              box=(128,128,384,384)
+              src=im.crop(box); m=mask.crop(box).convert('L')
+              src.save(out/'input.png'); m.save(out/'mask.png')
+              report.update(source_sha256=a['sha256'],crop=box,land_fraction=float(np.mean(np.asarray(m)>0)))
+              client=Client('gokaygokay/Tile-Upscaler',verbose=False)
+              api=client.view_api(return_format='dict')
+              (out/'api.json').write_text(json.dumps(api,default=str,indent=2))
+              endpoints=api['named_endpoints']
+              endpoint='/wrapper'
+              if endpoint not in endpoints: raise RuntimeError('Expected endpoint absent: '+str(list(endpoints)))
+              t=time.monotonic()
+              job=client.submit(handle_file(str(out/'input.png')),512,10,0.2,0,3,api_name=endpoint)
+              result=job.result(timeout=150)
+              report['seconds']=time.monotonic()-t
+              (out/'response.json').write_text(json.dumps(result,default=str))
+              def paths(x):
+                  if isinstance(x,str) and Path(x).is_file(): yield x
+                  elif isinstance(x,(list,tuple)):
+                      for i in x: yield from paths(i)
+                  elif isinstance(x,dict):
+                      for i in x.values(): yield from paths(i)
+              imgs=[]
+              for q in paths(result):
+                  try:
+                      with Image.open(q) as z: imgs.append(z.convert('RGB'))
+                  except Exception: pass
+              if not imgs: raise RuntimeError('No image in API response')
+              raw=imgs[-1]
+              raw.save(out/'raw.png')
+              report['actual_size']=raw.size
+              assert raw.width==raw.height and 512<=raw.width<=2048,raw.size
+              base=src.resize(raw.size,Image.Resampling.LANCZOS)
+              base.save(out/'lanczos.png')
+              mm=np.asarray(m.resize(raw.size,Image.Resampling.NEAREST))>0
+              dist=distance_transform_edt(mm)
+              w=np.clip((dist-raw.width/512*12)/(raw.width/512*16),0,1)*0.7
+              b=np.asarray(base); r=np.asarray(raw)
+              f=np.rint(b*(1-w[:,:,None])+r*w[:,:,None]).astype('uint8')
+              Image.fromarray(f).save(out/'protected.png')
+              band=dist<=raw.width/512*12
+              report.update(status='render_received',output_size=raw.size,protected_pixels=int(band.sum()),protected_changed=int(np.any(f!=b,axis=2)[band].sum()),raw_mae=float(np.abs(r.astype(float)-b).mean()),detail_energy_baseline=float(np.mean(np.abs(laplace(b.mean(2))))),detail_energy_protected=float(np.mean(np.abs(laplace(f.mean(2))))),visual_geography='not certified',license='not qualified')
+              comp=Image.new('RGB',(raw.width*3,raw.height))
+              for i,z in enumerate([base,raw,Image.fromarray(f)]): comp.paste(z,(i*raw.width,0))
+              comp.save(out/'comparison.png')
+          except Exception as e:
+              report.update(status='failed',error=str(e),traceback=traceback.format_exc())
+              raise
+          finally:
+              (out/'report.json').write_text(json.dumps(report,indent=2))
+              print(json.dumps(report,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bb-v3-tile-probe
+          path: evidence/
+          retention-days: 1

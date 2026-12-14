@@ -1,0 +1,122 @@
+name: BB V3 master tile pair
+on:
+  push:
+    branches: [spike/world-map-ux-v3]
+    paths: [lab/world/experiments/v3/BB-V3-tile-pair-input.zip]
+permissions:
+  contents: read
+jobs:
+  pair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install gradio_client pillow numpy scipy
+      - name: Two anonymous requests and protected composition
+        env:
+          HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+        run: |
+          mkdir -p evidence
+          python -u - <<'PY'
+          import hashlib, json, zipfile, io, time, traceback
+          from pathlib import Path
+          import numpy as np
+          from PIL import Image, ImageDraw
+          from scipy.ndimage import distance_transform_edt, gaussian_filter
+          from gradio_client import Client, handle_file
+          out=Path('evidence')
+          report={'production':False,'license':'not qualified','status':'started'}
+          try:
+              p=Path('lab/world/experiments/v3/BB-V3-tile-pair-input.zip')
+              sha=lambda b:hashlib.sha256(b).hexdigest()
+              assert sha(p.read_bytes())=='5d210975d0fda43246ddc59eb02997e75fe2b0483762c3e9c9428cba75743eff'
+              with zipfile.ZipFile(p) as z:
+                  meta=json.loads(z.read('manifest.json'))
+                  for name in ['source.png','mask.png']:
+                      data=z.read(name)
+                      assert sha(data)==meta['sha256'][name]
+                      (out/name).write_bytes(data)
+              report['input']=meta
+              src=Image.open(out/'source.png').convert('RGB')
+              mask=Image.open(out/'mask.png').convert('L')
+              assert src.size==mask.size==(448,256)
+              assert set(np.unique(np.asarray(mask)))<={0,255}
+              client=Client('gokaygokay/Tile-Upscaler',verbose=False)
+              api=client.view_api(return_format='dict')
+              (out/'api.json').write_text(json.dumps(api,default=str,indent=2))
+              assert '/wrapper' in api['named_endpoints']
+              raw=[]
+              for i,box in enumerate(meta['local_tiles']):
+                  f=out/f'input-{i}.png'
+                  src.crop(tuple(box)).save(f)
+                  t=time.monotonic()
+                  job=client.submit(handle_file(str(f)),512,10,0.2,0,3,api_name='/wrapper')
+                  result=job.result(timeout=150)
+                  (out/f'response-{i}.json').write_text(json.dumps(result,default=str))
+                  def paths(x):
+                      if isinstance(x,str) and Path(x).is_file(): yield x
+                      elif isinstance(x,(list,tuple)):
+                          for v in x: yield from paths(v)
+                      elif isinstance(x,dict):
+                          for v in x.values(): yield from paths(v)
+                  images=[]
+                  for q in paths(result):
+                      try:
+                          with Image.open(q) as im: images.append(im.convert('RGB'))
+                      except Exception: pass
+                  assert images,'No image returned'
+                  im=images[-1]; im.save(out/f'raw-{i}.png')
+                  assert im.size==(1024,1024),im.size
+                  raw.append(np.asarray(im,dtype=np.float32))
+                  report[f'api_seconds_{i}']=time.monotonic()-t
+              base=np.asarray(src.resize((1792,1024),Image.Resampling.LANCZOS),dtype=np.float32)
+              m=mask.resize((1792,1024),Image.Resampling.NEAREST)
+              m.save(out/'mask-hd.png')
+              land=np.asarray(m)>127
+              dist=distance_transform_edt(land)
+              protected=dist<=24
+              coast=np.clip((dist-24)/32,0,1)
+              acc=np.zeros_like(base); weights=np.zeros(land.shape,dtype=np.float32)
+              raw_acc=np.zeros_like(base)
+              for i,x in enumerate([0,768]):
+                  b=base[:,x:x+1024]; r=raw[i]
+                  low_r=gaussian_filter(r,(5,5,0)); low_b=gaussian_filter(b,(5,5,0))
+                  compatibility=np.clip((28-np.abs(low_r-low_b).mean(2))/18,0,1)
+                  ramp=np.ones(1024,dtype=np.float32)
+                  if i==0: ramp[-256:]=np.linspace(1,0,256)
+                  else: ramp[:256]=np.linspace(0,1,256)
+                  w=np.broadcast_to(ramp,(1024,1024))
+                  raw_acc[:,x:x+1024]+=r*w[:,:,None]
+                  detail=np.clip((r-low_r)-(b-low_b),-20,20)
+                  acc[:,x:x+1024]+=detail*(w*compatibility)[:,:,None]
+                  weights[:,x:x+1024]+=w
+              final=np.clip(np.rint(base+0.8*acc/np.maximum(weights[:,:,None],1)*coast[:,:,None]),0,255).astype('uint8')
+              baseline=base.astype('uint8'); final[protected]=baseline[protected]
+              changed=np.any(final!=baseline,axis=2)
+              assert not changed[protected].any()
+              def save(a,name): Image.fromarray(np.clip(np.rint(a),0,255).astype('uint8')).save(out/name)
+              save(base,'lanczos.png'); save(raw_acc,'raw-blended.png'); save(final,'protected.png')
+              overlap=float(np.abs(raw[0][:,768:]-raw[1][:,:256]).mean())
+              delta=final.astype(float)-base
+              jumps=np.abs(np.diff(delta,axis=1)).mean(axis=(0,2))
+              report.update(status='render_received',raw_overlap_mae=overlap,protected_pixels=int(protected.sum()),protected_changed=int(changed[protected].sum()),changed_pixels=int(changed.sum()),correction_jump_at_overlap_boundaries=[float(jumps[767]),float(jumps[1023])],correction_jump_median=float(np.median(jumps)),output_size=[1792,1024],visual_geography='not certified',note='Overlap blended in common canvas; no independent tile identity implied.')
+              panel=Image.new('RGB',(1792,3*1054),'white'); draw=ImageDraw.Draw(panel)
+              for i,(label,name) in enumerate([('Lanczos','lanczos.png'),('IA brute raccordee','raw-blended.png'),('Pillow protege','protected.png')]):
+                  draw.text((10,i*1054+8),label,fill='black')
+                  panel.paste(Image.open(out/name),(0,i*1054+30))
+              panel.save(out/'comparison.png')
+          except Exception as e:
+              report.update(status='failed',error=str(e),traceback=traceback.format_exc())
+              raise
+          finally:
+              (out/'report.json').write_text(json.dumps(report,indent=2))
+              print(json.dumps(report,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bb-v3-master-tile-pair
+          path: evidence/
+          retention-days: 1
