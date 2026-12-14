@@ -1,0 +1,112 @@
+name: PL07.3.7 R3 persistent workers
+on:
+  push:
+    branches: [spike/pl07-3-portrait-performance]
+    paths: ['.github/workflows/pl07-3-r3-workers.yml']
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fba8ceed359c7ea8ba7bfdd59425cc43324cc34f
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r scripts/portraits/v2/requirements-contracts.txt numpy
+      - name: Persistent worker benchmark
+        run: |
+          cat > pl07_r3_benchmark.py <<'PY'
+          import hashlib, io, json, os, platform, random, resource, statistics, time, subprocess, multiprocessing as mp, math
+          from pathlib import Path
+          from concurrent.futures import ProcessPoolExecutor, as_completed
+          from PIL import Image, __version__ as pillow
+          from scripts.portraits.v2 import portrait_lab as h, lab_orc, lab_elf, lab_dwarf
+          from scripts.portraits.v2.lab_catalog import approvals, preferred
+          from scripts.portraits.v2.lab_cache import LabCache, local_session
+          ROOT=Path.cwd()
+          OUT=ROOT/'benchmark-r3'
+          SPECIES=('human','orc','elf','dwarf')
+          def summary(xs):
+              return {'n':len(xs),'mean':statistics.mean(xs),'p50':statistics.median(xs),'p95':sorted(xs)[math.ceil(.95*len(xs))-1],'max':max(xs)}
+          def rss():
+              return int(Path('/proc/self/status').read_text().split('VmRSS:')[1].split()[0])
+          def initialize():
+              global CACHE, ENTRIES
+              CACHE=LabCache(ROOT)
+              with local_session(CACHE): ENTRIES=h.catalog()
+          def render(item):
+              index,species,row=item
+              start=time.perf_counter()
+              with local_session(CACHE):
+                  if species=='human': im=h.render(row,ENTRIES)
+                  else: im={'orc':lab_orc,'elf':lab_elf,'dwarf':lab_dwarf}[species].render_selection(ROOT,row)
+              composed=time.perf_counter()
+              assert im.size==(512,512) and im.mode=='RGBA'
+              buf=io.BytesIO()
+              im.save(buf,format='PNG')
+              encoded=time.perf_counter()
+              pixels=hashlib.sha256(im.tobytes()).hexdigest()
+              data=buf.getvalue()
+              return {'index':index,'species':species,'pid':os.getpid(),'composition_ms':(composed-start)*1000,'encoding_ms':(encoded-composed)*1000,'service_ms':(encoded-start)*1000,'pixel_sha256':pixels,'png_sha256':hashlib.sha256(data).hexdigest(),'bytes':len(data),'rss_kib':rss(),'peak_rss_kib':resource.getrusage(resource.RUSAGE_SELF).ru_maxrss}
+          def corpus():
+              random.seed(731)
+              with local_session(LabCache(ROOT)):
+                  entries=h.catalog()
+                  pool=preferred(entries,approvals(ROOT,entries),True)
+                  rows={'human':h.batch(pool,50,731),'orc':lab_orc.random_rows(ROOT,{'count':'50'}),'elf':lab_elf.random_rows(ROOT,{'count':'50','colors':'1','sync':'1','vary_skin':'1'}),'dwarf':lab_dwarf.random_rows(ROOT,{'count':'50','colors':'1','sync':'1','vary_skin':'1'})}
+              assert all(len(v)==50 for v in rows.values())
+              return [(i*4+j,s,rows[s][i]) for i in range(50) for j,s in enumerate(SPECIES)]
+          def phase(executor,items):
+              start=time.perf_counter()
+              pending={}
+              for item in items:
+                  t=time.perf_counter()
+                  pending[executor.submit(render,item)]=t
+              results=[]
+              for f in as_completed(pending):
+                  r=f.result()
+                  r['observed_completion_ms']=(time.perf_counter()-pending[f])*1000
+                  results.append(r)
+              elapsed=time.perf_counter()-start
+              return {'wall_seconds':elapsed,'throughput_per_second':len(results)/elapsed,'service_ms':summary([r['service_ms'] for r in results]),'composition_ms':summary([r['composition_ms'] for r in results]),'encoding_ms':summary([r['encoding_ms'] for r in results]),'workers':{str(pid):{'tasks':sum(r['pid']==pid for r in results),'peak_rss_kib':max(r['peak_rss_kib'] for r in results if r['pid']==pid),'max_sampled_rss_kib':max(r['rss_kib'] for r in results if r['pid']==pid)} for pid in sorted({r['pid'] for r in results})},'results':sorted(results,key=lambda r:r['index'])}
+          def signatures(phase):
+              return [(r['index'],r['pixel_sha256'],r['png_sha256']) for r in phase['results']]
+          def main():
+              OUT.mkdir(exist_ok=True)
+              items=corpus()
+              (OUT/'corpus.json').write_text(json.dumps(items,indent=2))
+              report={'commit':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),'python':platform.python_version(),'pillow':pillow,'platform':platform.platform(),'cpus':os.cpu_count(),'start_method':'spawn','corpus_size':len(items),'pools':[]}
+              baseline=None
+              for n in (1,2,4):
+                  with ProcessPoolExecutor(max_workers=n,mp_context=mp.get_context('spawn'),initializer=initialize) as executor:
+                      cold=phase(executor,items)
+                      warm=phase(executor,items)
+                  with ProcessPoolExecutor(max_workers=n,mp_context=mp.get_context('spawn'),initializer=initialize) as executor:
+                      restarted=phase(executor,items)
+                  if baseline is None:baseline=signatures(cold)
+                  equal=all(signatures(p)==baseline for p in (cold,warm,restarted))
+                  old=set(cold['workers'])|set(warm['workers'])
+                  new=set(restarted['workers'])
+                  run={'workers_requested':n,'cold':cold,'warm':warm,'restarted':restarted,'identical_pixels_and_png':equal,'different_worker_pids':not bool(old&new)}
+                  report['pools'].append(run)
+                  (OUT/'report.json').write_text(json.dumps(report,indent=2))
+                  print(json.dumps({k:v for k,v in run.items() if k not in ('cold','warm','restarted')}),flush=True)
+                  for name,p in [('cold',cold),('warm',warm),('restarted',restarted)]:
+                      print(json.dumps({'pool':n,'phase':name,**{k:v for k,v in p.items() if k!='results'}}),flush=True)
+                  assert equal and not old&new and all(len(p['results'])==200 and len(p['workers'])==n for p in (cold,warm,restarted))
+              print('R3 PASS: 1800 actual renders, exact pixels and PNG bytes across pools and restarts',flush=True)
+          if __name__=='__main__':main()
+          PY
+          python pl07_r3_benchmark.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pl07-3-r3-workers
+          path: benchmark-r3/
