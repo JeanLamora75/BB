@@ -13,6 +13,7 @@ from ..por01.validation import validate_structure
 from ..por01.engine_revision import validate_engine
 from ..lab_cache import local_session
 from .resource_cache import ResourceCache
+from .equipment_refs import verify_equipment_refs
 from .. import portrait_lab, lab_orc, lab_elf, lab_dwarf
 
 class Rejected(ValueError):
@@ -96,9 +97,16 @@ class Composer:
             reject("INVALID_CONTEXT")
         if not context.get("position") and any(context.get(k) for k in ("team_primary","team_secondary")):
             reject("CONTEXT_POSITION_REQUIRED")
-        # Equipment references outside POR01 manifest are not yet frozen.
+        equipment_refs = {}
         if context.get("position"):
-            reject("EQUIPMENT_REFERENCE_NOT_FROZEN")
+            try:
+                equipment_refs = verify_equipment_refs(self.root, self.manifest, species)
+                if mode == "production":
+                    reject("EQUIPMENT_NOT_HOMOLOGATED")
+            except Rejected:
+                raise
+            except (ValueError, OSError, KeyError) as exc:
+                reject("EQUIPMENT_REFERENCE_INVALID", detail=str(exc))
         params.update(context)
         start = time.perf_counter()
         with local_session(self.cache):
@@ -121,4 +129,4 @@ class Composer:
         return {"ok":True,"png":base64.b64encode(data).decode("ascii"),
                 "metrics":{"compositionMs":(composed-start)*1000,"encodingMs":(time.perf_counter()-composed)*1000,"cacheBytes":self.cache.bytes,"cacheHits":self.cache.hits,"cacheMisses":self.cache.misses},
                 "provenance":{**config["provenance"],"python":platform.python_version(),"pillow":pillow_version,
-                              "platform":platform.platform(),"pngCompression":6,"context":context}}
+                              "platform":platform.platform(),"pngCompression":6,"context":context,"equipmentReferences":equipment_refs}}
