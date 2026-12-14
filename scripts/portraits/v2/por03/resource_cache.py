@@ -26,6 +26,7 @@ class ResourceCache(LabCache):
         super().__init__(root)
         self.budget = budget
         self.entries = OrderedDict()
+        self.raw_entries = OrderedDict()
         self.bytes = self.hits = self.misses = 0
         self.profile = {}
         self.paths = {}
@@ -69,6 +70,8 @@ class ResourceCache(LabCache):
             self.hits += 1
             stats["hits"] += 1
             self.entries.move_to_end(token)
+            if token in self.raw_entries:
+                self.raw_entries.move_to_end(token)
             return self.entries[token][0]
         self.misses += 1
         stats["misses"] += 1
@@ -77,19 +80,23 @@ class ResourceCache(LabCache):
         if cost <= self.budget:
             while self.entries and self.bytes + cost > self.budget:
                 # Retain expensive decoded images over cheap raw bytes and digests.
-                victim = next((k for k in self.entries if k[0] in ("bytes", "sha256")), None)
+                victim = next(iter(self.raw_entries), None)
                 if victim is None:
                     victim, (_, old) = self.entries.popitem(last=False)
                 else:
                     _, old = self.entries.pop(victim)
+                self.raw_entries.pop(victim,None)
                 self.bytes -= old
                 stats["evictions"] += 1
             self.entries[token] = (value,cost)
+            if group in ('bytes','sha256'):
+                self.raw_entries[token] = None
             self.bytes += cost
         return value
 
     def clear(self):
         self.entries.clear()
+        self.raw_entries.clear()
         self.paths.clear()
         self.verified.clear()
         self.bytes = 0
