@@ -59,8 +59,8 @@ Formulations originales extraites sans modification du référentiel fonctionnel
 | POR05-D53 | Utiliser le substitut en cas de ressource historique indisponible. | OUVERT | À établir |
 | POR05-D54 | Utiliser le substitut après échec définitif d'une résolution procédurale. | OUVERT | À établir |
 | POR05-D55 | Utiliser le substitut si un portrait personnalisé est absent, corrompu ou inaccessible. | OUVERT | À établir |
-| POR05-D56 | Retenir initialement un substitut universel ne représentant aucune espèce ni aucun genre. | OUVERT | À établir |
-| POR05-D57 | Rendre le substitut indépendant du service de composition procédurale. | OUVERT | À établir |
+| POR05-D56 | Retenir initialement un substitut universel ne représentant aucune espèce ni aucun genre. | VALIDÉ | CI 49394270340 : publication 25c017215693c05d380b20c37b9b8ec3af74042b ; jobs 152026492646, 152026799619 et 152026799721 ; N01 autonome, 16 variantes et manifeste vérifiés. |
+| POR05-D57 | Rendre le substitut indépendant du service de composition procédurale. | VALIDÉ | CI 49394270340 : publication 25c017215693c05d380b20c37b9b8ec3af74042b ; jobs 152026492646, 152026799619 et 152026799721 ; N01 autonome, 16 variantes et manifeste vérifiés. |
 | POR05-D58 | Ne jamais enregistrer le substitut comme portrait permanent du joueur. | OUVERT | À établir |
 | POR05-D59 | Ne jamais publier le substitut sous l'empreinte du portrait véritable. | OUVERT | À établir |
 | POR05-D60 | Permettre le retour au véritable portrait dès que les conditions de résolution sont rétablies. | OUVERT | À établir |
@@ -124,11 +124,11 @@ Formulations originales extraites sans modification du référentiel fonctionnel
 | POR05-D118 | Interdire la persistance des états d'erreur dans `players`. | OUVERT | À établir |
 | POR05-D119 | Appliquer des délais d'exécution configurables et bornés. | OUVERT | À établir |
 | POR05-D120 | Préserver les traitements partagés utiles à d'autres demandes lors d'un timeout. | OUVERT | À établir |
-| POR05-D121 | Utiliser initialement un substitut visuel universel unique. | OUVERT | À établir |
-| POR05-D122 | Préparer ses 16 variantes correspondant aux profils autorisés. | OUVERT | À établir |
-| POR05-D123 | Rendre les substituts indépendants de Python et du cache POR04. | OUVERT | À établir |
-| POR05-D124 | Vérifier les substituts au démarrage et contrôler leur disponibilité lors de leur utilisation. | OUVERT | À établir |
-| POR05-D125 | Exclure les substituts de l'éviction du cache graphique. | OUVERT | À établir |
+| POR05-D121 | Utiliser initialement un substitut visuel universel unique. | VALIDÉ | CI 49394270340 : publication 25c017215693c05d380b20c37b9b8ec3af74042b ; jobs 152026492646, 152026799619 et 152026799721 ; N01 autonome, 16 variantes et manifeste vérifiés. |
+| POR05-D122 | Préparer ses 16 variantes correspondant aux profils autorisés. | VALIDÉ | CI 49394270340 : publication 25c017215693c05d380b20c37b9b8ec3af74042b ; jobs 152026492646, 152026799619 et 152026799721 ; N01 autonome, 16 variantes et manifeste vérifiés. |
+| POR05-D123 | Rendre les substituts indépendants de Python et du cache POR04. | VALIDÉ | CI 49394270340 : publication 25c017215693c05d380b20c37b9b8ec3af74042b ; jobs 152026492646, 152026799619 et 152026799721 ; N01 autonome, 16 variantes et manifeste vérifiés. |
+| POR05-D124 | Vérifier les substituts au démarrage et contrôler leur disponibilité lors de leur utilisation. | VALIDÉ | CI 49394270340 : publication 25c017215693c05d380b20c37b9b8ec3af74042b ; jobs 152026492646, 152026799619 et 152026799721 ; N01 autonome, 16 variantes et manifeste vérifiés. |
+| POR05-D125 | Exclure les substituts de l'éviction du cache graphique. | VALIDÉ | CI 49394270340 : publication 25c017215693c05d380b20c37b9b8ec3af74042b ; jobs 152026492646, 152026799619 et 152026799721 ; N01 autonome, 16 variantes et manifeste vérifiés. |
 | POR05-D126 | Ne jamais utiliser un substitut pour modifier l'identité graphique du joueur. | OUVERT | À établir |
 | POR05-D127 | Réévaluer les erreurs lorsque leur source pertinente change. | OUVERT | À établir |
 | POR05-D128 | Autoriser la récupération à la demande sans campagne de régénération automatique. | OUVERT | À établir |
