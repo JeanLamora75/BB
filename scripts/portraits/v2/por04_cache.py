@@ -136,7 +136,13 @@ class DiskCache:
             self.metrics["corrupt"] += 1
             self.metrics["misses"] += 1
             return None
-        os.utime(path,None,follow_symlinks=False)
+        if os.utime in os.supports_follow_symlinks:
+            os.utime(path,None,follow_symlinks=False)
+        else:
+            before=path.lstat()
+            if not stat.S_ISREG(before.st_mode) or before.st_nlink!=1 or path.resolve()!=path:
+                raise ValueError("UNSAFE_CACHE_FILE")
+            os.utime(path,None)
         self.metrics["hits"] += 1
         return data
 

@@ -4,6 +4,8 @@ import io
 import tempfile
 import unittest
 import os
+import multiprocessing as mp
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from PIL import Image
@@ -24,7 +26,56 @@ def projection(composer,request):
         raise ValueError("CUSTOM_PORTRAIT_PROTECTED")
     return {"identityHash":"a"*64,"compositionHash":"b"*64}
 
+def process_render(root, queue):
+    try:
+        root=Path(root)
+        disk=DiskCache(root/"cache",root/"repo")
+        composer=Fixture()
+        result=PortraitCache(disk,composer,projection).render({},64)
+        queue.put((composer.calls,hashlib.sha256(result["bytes"]).hexdigest()))
+    except Exception as exc:
+        queue.put(("error",repr(exc)))
+
+def hold_lock(root,ready):
+    disk=DiskCache(Path(root)/"cache",Path(root)/"repo")
+    with disk.guard("L2","d"*64):
+        ready.set()
+        time.sleep(120)
+
 class CacheTests(unittest.TestCase):
+    def test_interprocess(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve()
+            ctx=mp.get_context("spawn")
+            queue=ctx.Queue()
+            processes=[ctx.Process(target=process_render,args=(str(root),queue)) for _ in range(4)]
+            try:
+                for p in processes: p.start()
+                results=[queue.get(timeout=60) for _ in processes]
+                for p in processes:
+                    p.join(15)
+                    self.assertEqual(p.exitcode,0)
+                self.assertEqual(sum(r[0] for r in results),1)
+                self.assertEqual(len({r[1] for r in results}),1)
+            finally:
+                for p in processes:
+                    if p.is_alive(): p.kill()
+                    p.join()
+                queue.close()
+            ready=ctx.Event()
+            p=ctx.Process(target=hold_lock,args=(str(root),ready))
+            p.start()
+            try:
+                self.assertTrue(ready.wait(30))
+                disk=DiskCache(root/"cache",root/"repo")
+                with self.assertRaises(TimeoutError):
+                    with disk.guard("L2","d"*64,0): pass
+            finally:
+                p.kill()
+                p.join(15)
+            with disk.guard("L2","d"*64,5): pass
+
+
     def test_variants_and_recovery(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d).resolve()
