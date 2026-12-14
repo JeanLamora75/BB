@@ -43,4 +43,88 @@ class GeneratorTests(unittest.TestCase):
         p=deepcopy(DEFAULT_POLICY);p["scar"]=1.1
         self.assertFalse(self.gen(policy=p)["ok"])
 
+    def test_ca13_incompatible_references(self):
+        from ..por01.graphics import validate_graphics
+        from ..por01.validation import validate_player
+        for species in ("human","orc","elf","dwarf"):
+            c=self.gen(species)["config"]
+            def codes(x):
+                return {e["code"] for e in validate_graphics(x,self.g.catalogue,self.g.manifest,self.g.root,production=False,verify_resources=False)}
+            wrong=deepcopy(c);wrong["template"]["revision"]="unknown"
+            self.assertIn("TEMPLATE_MISMATCH",codes(wrong))
+            wrong=deepcopy(c);wrong["components"]["eyes"]["revision"]="unknown"
+            self.assertIn("UNKNOWN_REFERENCE",codes(wrong))
+            wrong=deepcopy(c);wrong["components"]["not-applicable"]=None
+            self.assertIn("SLOT_NOT_APPLICABLE",codes(wrong))
+            wrong=deepcopy(c);wrong["identity"]["gender"]="female"
+            self.assertIn("CATALOGUE_UNAVAILABLE",codes(wrong))
+            self.assertTrue(validate_player({"race_id":species,"gender":"female","portrait_config":c},permanent_paths=set()))
+
+    def test_ca14_multiple_active_revisions(self):
+        from unittest.mock import patch
+        catalogue=deepcopy(self.g.catalogue)
+        row=next(r for r in catalogue["species"] if r["speciesId"]=="human" and r["gender"]=="male")
+        option=deepcopy(row["slots"]["eyes"]["options"][0])
+        option["revision"]="second-active"
+        row["slots"]["eyes"]["options"].append(option)
+        with patch.object(self.g,"catalogue",catalogue):
+            r=self.gen()
+        self.assertFalse(r["ok"])
+        self.assertIn("MULTIPLE_ACTIVE_REVISIONS",r["diagnostics"][0]["detail"])
+
+    def test_ca17_weighted_palettes(self):
+        from collections import Counter
+        from math import sqrt
+        row=next(r for r in self.g.catalogue["species"] if r["speciesId"]=="elf" and r["gender"]=="male")
+        p=deepcopy(DEFAULT_POLICY)
+        targets={}
+        for key,family,role in (("skinWeights","skins","skin"),("irisWeights","iris","iris_color")):
+            ids=[o["id"] for o in row["palettes"][family]]
+            self.assertGreaterEqual(len(ids),3)
+            p[key]={v:0 for v in ids}
+            p[key].update({ids[0]:3,ids[1]:1})
+            targets[role]=ids[:2]
+        n=1000
+        counts={role:Counter() for role in targets}
+        for i in range(n):
+            r=self.g.generate("elf","male",mode="qualification",seed=f"weighted:{i}",policy=p)
+            self.assertTrue(r["ok"],r)
+            for role in targets:counts[role][r["config"]["palettes"][role]["id"]]+=1
+        for role,ids in targets.items():
+            self.assertEqual(set(counts[role]),set(ids))
+            self.assertLessEqual(abs(counts[role][ids[0]]-750),5*sqrt(n*.75*.25))
+        print("CA17 weighted counts:",dict(counts))
+
+    def test_ca20_nonvisual_context(self):
+        c=self.gen()["config"]
+        other=deepcopy(c)
+        other["generation"]["seed"]="different"
+        other["identity"]["appearanceRevision"]=999
+        other["provenance"]["engineBuildId"]="different"
+        other["equipment"]["contextTest"]="different"
+        other["team_id"]="different"
+        self.assertEqual(morphology(c),morphology(other))
+        other["components"]["eyes"]["id"]="different"
+        self.assertNotEqual(morphology(c),morphology(other))
+
+    def test_ca23_exhaustive_singleton(self):
+        # Restricted test-only subset of real references, never published as a catalogue.
+        from unittest.mock import patch
+        from ..por01.bundle import canonical,digest
+        cat=deepcopy(self.g.catalogue)
+        row=next(r for r in cat["species"] if r["speciesId"]=="orc" and r["gender"]=="male")
+        for slot in row["slots"].values():slot["options"]=slot["options"][:1]
+        for family in row["palettes"]:row["palettes"][family]=row["palettes"][family][:1]
+        provenance=dict(self.g.provenance,catalogueSha256=digest(canonical(cat)))
+        p=deepcopy(DEFAULT_POLICY);p.update(defaultOptional=0,scar=0,tattoo=0,maxRetries=8)
+        with patch.object(self.g,"catalogue",cat),patch.object(self.g,"provenance",provenance):
+            first=self.gen("orc",policy=p)
+            self.assertTrue(first["ok"],first)
+            r=self.g.generate("orc","male",mode="qualification",seed="different",policy=p,team=[first["config"]])
+            self.assertTrue(r["ok"],r)
+            self.assertEqual(morphology(first["config"]),morphology(r["config"]))
+            self.assertEqual(r["attempts"],9)
+            self.assertTrue(r["duplicate"])
+            self.assertEqual(r["diagnostics"][0]["code"],"DUPLICATE_ACCEPTED")
+
 if __name__=="__main__":unittest.main()
