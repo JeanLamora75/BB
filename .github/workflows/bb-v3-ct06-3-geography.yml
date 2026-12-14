@@ -1,0 +1,170 @@
+name: BB V3 CT06.3 geographic audit
+on:
+  push:
+    branches: [spike/world-map-ux-v3]
+    paths: [.github/workflows/bb-v3-ct06-3-geography.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 92ef748f5620209e3653b18db0e4b49ca7e12134
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: bb-v3-ct06-1-2-network
+          run-id: 49350149180
+          github-token: ${{ github.token }}
+          path: prior
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pillow==11.3.0
+      - name: Geographic audit and actual diagnostic maps
+        run: |
+          mkdir -p evidence/regions
+          python -u - <<'PY'
+          import json,hashlib,math,collections,heapq
+          from pathlib import Path
+          from PIL import Image,ImageDraw
+          root=Path('lab/world');saved=root/'experiments/v3/R3';out=Path('evidence');prior=Path('prior')
+          def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          def load(p):
+              s=p.read_text();return json.loads(s[s.index('{'):s.rindex('}')+1])
+          def save(n,v):(out/n).write_text(json.dumps(v,ensure_ascii=False,indent=2,allow_nan=False))
+          prev=load(prior/'report.json');assert prev['topology_qualified']
+          for n,h in prev['output_sha256'].items():assert sha(prior/n)==h,n
+          inventory=load(prior/'inventory.json');dist=load(prior/'directed-distances.json')
+          gp=root/'assets/geometry/pilot.mjs';assert sha(gp)==prev['geometry_sha256']
+          geo=load(gp);dest={d['id']:d for d in geo['destinations']};owners={t:r['regionId'] for r in geo['regions'] for t in r['territoryIds']}
+          nodes={};segments={};routes={}
+          for f in inventory['files']:
+              p=root/'assets/roads'/f['file'];assert sha(p)==f['sha256']
+              a=load(p)
+              for table,key in [(nodes,'nodes'),(segments,'segments'),(routes,'routes')]:
+                  for x in a.get(key,[]):
+                      assert x['id'] not in table or table[x['id']]==x
+                      table[x['id']]=x
+          assert len(nodes)==prev['nodes'] and len(segments)==prev['segments']
+          mp=saved/'master/mask-uhd.png';fp=saved/'master/r3-global.png'
+          assert sha(mp)=='e70d70eef1a15f4d358a10e85628efba5df44135808ccdd7e7dd8eca2f9b189b'
+          assert sha(fp)=='a2824c882c58d065cf7ac20895c448cb5eeb53eed74451da9589638ce26f6311'
+          mask=Image.open(mp).convert('L');background=Image.open(fp).convert('RGB')
+          assert mask.size==background.size==(10464,7848) and set(v for _,v in mask.getcolors(256))=={0,255}
+          pix=mask.load();W,H=mask.size;sx=W/1448;sy=H/1086
+          def xy(n):return (n['x']*sx,n['y']*sy)
+          def sample(x,y):return pix[max(0,min(W-1,round(x))),max(0,min(H-1,round(y)))]==255
+          def neighborhood(x,y,r):
+              a,b=round(x),round(y);h=mask.crop((max(0,a-r),max(0,b-r),min(W,a+r+1),min(H,b+r+1))).histogram()
+              return h[255]/sum(h)
+          # Sample centerlines at <= half a native UHD pixel; exclude endpoints from midpoint length estimate.
+          # Strict mismatch and coast tolerance are reported separately, never used to rewrite the network.
+          audit=[];byid={}
+          for s in segments.values():
+              a,b=xy(nodes[s['from']]),xy(nodes[s['to']]);length=math.dist(a,b);n=max(1,math.ceil(length*2))
+              sea=s['category'].startswith('LM-');runs=[];start=None;wrong=0;deep=0
+              for i in range(n):
+                  t=(i+.5)/n;x=a[0]+(b[0]-a[0])*t;y=a[1]+(b[1]-a[1])*t
+                  land=sample(x,y);bad=(land if sea else not land)
+                  if bad:
+                      wrong+=1
+                      # Entire radius-8 square in wrong class = mismatch beyond local coast tolerance.
+                      f=neighborhood(x,y,8)
+                      if (f==1 if sea else f==0):deep+=1
+                      if start is None:start=i
+                  elif start is not None:runs.append([start/n,i/n]);start=None
+              if start is not None:runs.append([start/n,1.])
+              row={'id':s['id'],'from':s['from'],'to':s['to'],'category':s['category'],'regionIds':s['regionIds'],'lengthBB':s['lengthBB'],'samples':n,'wrong_samples':wrong,'wrong_fraction':wrong/n,'wrong_lengthBB':s['lengthBB']*wrong/n,'beyond_radius8_samples':deep,'beyond_radius8_lengthBB':s['lengthBB']*deep/n,'longest_wrong_runBB':max(((v-u)*s['lengthBB'] for u,v in runs),default=0),'wrong_runs_t':runs,'endpoint_land':[sample(*a),sample(*b)],'status':'interior_mismatch' if deep else 'coastal_mismatch' if wrong else 'strict_match'}
+              audit.append(row);byid[s['id']]=row
+          incident=collections.defaultdict(list)
+          for s in segments.values():
+              for k in ('from','to'):incident[s[k]].append(s)
+          ports=[];boundaries=[]
+          for n in nodes.values():
+              if n['kind'] not in ('port','boundary'):continue
+              x,y=xy(n);edges=incident[n['id']];cats=collections.Counter(s['category'] for s in edges)
+              f8=neighborhood(x,y,8);f24=neighborhood(x,y,24)
+              r={'id':n['id'],'x':n['x'],'y':n['y'],'mask_land':sample(x,y),'land_fraction_radius8':f8,'land_fraction_radius24':f24,'incident_segments':[s['id'] for s in edges],'categories':dict(cats),'regions':sorted({r for s in edges for r in s['regionIds']})}
+              if n['kind']=='port':
+                  r['modal_transition']=any(c.startswith('LM-') for c in cats) and any(not c.startswith('LM-') for c in cats)
+                  r['coast_within_radius24']=0<f24<1;ports.append(r)
+              else:
+                  r['joins_multiple_regions']=len(r['regions'])>=2
+                  r['incident_mismatch_segments']=[s['id'] for s in edges if byid[s['id']]['wrong_samples']]
+                  boundaries.append(r)
+          # Compare pair counts directly with the previous distance matrices.
+          ids=dist['ids'];m=dist['distance_matrix'];lm=dist['land_only_matrix'];assert len(ids)==340
+          full=sum(m[i][j] is not None for i in range(340) for j in range(340) if i!=j)
+          land=sum(lm[i][j] is not None for i in range(340) for j in range(340) if i!=j)
+          assert full==prev['reachable_pairs'] and land==prev['land_only_reachable_pairs']
+          # Criticality of each maritime segment, removing only that edge in both directions.
+          def reach_count(excluded):
+              adj={i:[] for i in nodes}
+              for s in segments.values():
+                  if s['id'] in excluded:continue
+                  adj[s['from']].append(s['to'])
+                  if s['bidirectional']:adj[s['to']].append(s['from'])
+              unseen=set(ids);total=0;groups=[]
+              # Native inventory proved all segments bidirectional, so components suffice.
+              assert all(s['bidirectional'] for s in segments.values())
+              while unseen:
+                  a=min(unseen);seen={a};todo=[a]
+                  while todo:
+                      for b in adj[todo.pop()]:
+                          if b not in seen:seen.add(b);todo.append(b)
+                  g=seen&set(ids);unseen-=g;total+=len(g)*(len(g)-1);groups.append(sorted(g))
+              return total,sorted(groups,key=lambda g:(-len(g),g[0]))
+          maritime=[]
+          for s in segments.values():
+              if not s['category'].startswith('LM-'):continue
+              count,groups=reach_count({s['id']})
+              maritime.append(dict(byid[s['id']],lost_directed_pairs=full-count,component_sizes=[len(g) for g in groups]))
+          terrestrial_count,terrestrial_groups=reach_count({s['id'] for s in segments.values() if s['category'].startswith('LM-')});assert terrestrial_count==land
+          suspicious={r['id'] for r in audit if r['status']=='interior_mismatch'}
+          stress,stress_groups=reach_count(suspicious)
+          save('segments.json',audit);save('ports.json',ports);save('boundaries.json',boundaries)
+          save('maritime-dependency.json',{'full_pairs':full,'land_only_pairs':land,'maritime_required_pairs':full-land,'maritime_required_fraction':(full-land)/full,'land_components':terrestrial_groups,'maritime_segments':maritime,'hypothetical_removal_of_interior_mismatch_segments':{'excluded_ids':sorted(suspicious),'reachable_pairs':stress,'component_sizes':[len(g) for g in stress_groups],'diagnostic_only':True}})
+          # True Pillow maps from immutable master; all lines are native straight segments.
+          mf=load(saved/'CT04/manifest.json')
+          palette={'RP':'#b89b58','RS':'#d8bd8c','CH':'#eee2b8','LM-M':'#55b6ed','LM-L':'#8bd7ff'}
+          def render(box,size,path):
+              a,b,c,d=box;im=background.crop(box).resize(size,Image.Resampling.LANCZOS)
+              layer=Image.new('RGBA',size);draw=ImageDraw.Draw(layer)
+              def project(p):return ((p[0]-a)*size[0]/(c-a),(p[1]-b)*size[1]/(d-b))
+              for s in segments.values():
+                  u,v=xy(nodes[s['from']]),xy(nodes[s['to']]);p,q=project(u),project(v)
+                  if max(p[0],q[0])<0 or min(p[0],q[0])>size[0] or max(p[1],q[1])<0 or min(p[1],q[1])>size[1]:continue
+                  draw.line([p,q],fill=(20,20,20,190),width=4);draw.line([p,q],fill=palette[s['category']],width=2)
+                  for t0,t1 in byid[s['id']]['wrong_runs_t']:
+                      r=(p[0]+(q[0]-p[0])*t0,p[1]+(q[1]-p[1])*t0);t=(p[0]+(q[0]-p[0])*t1,p[1]+(q[1]-p[1])*t1)
+                      draw.line([r,t],fill='#ff3b62',width=3)
+              for n in nodes.values():
+                  if n['kind'] not in ('destination','port','boundary'):continue
+                  x,y=project(xy(n))
+                  if not(0<=x<size[0] and 0<=y<size[1]):continue
+                  col={'destination':'#faf0ce','port':'#71dfff','boundary':'#ffa456'}[n['kind']]
+                  draw.ellipse((x-2,y-2,x+2,y+2),fill=col,outline='#222222')
+              result=Image.alpha_composite(im.convert('RGBA'),layer).convert('RGB');result.save(path)
+              return result
+          render((0,0,W,H),(1800,1350),out/'world-diagnostic.png')
+          atlas=Image.new('RGB',(1800,2040),'#e9e3d5');ad=ImageDraw.Draw(atlas)
+          for i,r in enumerate(mf['regions']):
+              a,b,c,d=r['crop_box'];ratio=min(1500/(c-a),1200/(d-b));size=(round((c-a)*ratio),round((d-b)*ratio))
+              im=render((a,b,c,d),size,out/'regions'/f"{r['id']}-diagnostic.png");im.thumbnail((580,460));x=i%3*600;y=i//3*510;atlas.paste(im,(x+(600-im.width)//2,y+30));ad.text((x+10,y+8),r['id']+' '+r['name'],fill='#222222')
+          atlas.save(out/'atlas.png')
+          save('legend.json',{'category_colors':palette,'wrong_class':'#ff3b62','port':'#71dfff','boundary':'#ffa456','destination':'#faf0ce','meaning':'Diagnostic only; pink denotes any sampled mismatch, not necessarily geographic error.'})
+          summary={'source_commit':prev['source_commit'],'source_run':49350149180,'mask_sha256':sha(mp),'master_sha256':sha(fp),'segments':len(audit),'ports':len(ports),'boundaries':len(boundaries),'maritime_segments':len(maritime),'samples':sum(r['samples'] for r in audit),'status_counts':dict(collections.Counter(r['status'] for r in audit)),'by_category':{c:{'segments':sum(r['category']==c for r in audit),'status_counts':dict(collections.Counter(r['status'] for r in audit if r['category']==c)),'wrong_lengthBB':sum(r['wrong_lengthBB'] for r in audit if r['category']==c)} for c in palette},'ports_modal_transition':sum(r['modal_transition'] for r in ports),'ports_coast_radius24':sum(r['coast_within_radius24'] for r in ports),'boundaries_multiple_regions':sum(r['joins_multiple_regions'] for r in boundaries),'full_pairs':full,'land_only_pairs':land,'maritime_required_pairs':full-land,'critical_maritime_segments':sum(r['lost_directed_pairs']>0 for r in maritime),'geography_review_required':bool(suspicious),'limitations':['Binary mask classifies official land vs water; not terrain slope, bridges, inland water or navigability.','Radius8 square is a diagnostic tolerance, not an approved acceptance threshold.','Boundary nodes audited for mask class and incident regions, not exact shared polygon membership.','Coastal port radius24 is a diagnostic neighborhood, not a gameplay rule.','Centerline sampling is finite, not a continuous geometric proof.','No route altered; hypothetical edge removal only measures graph sensitivity.']}
+          summary['output_sha256']={str(p.relative_to(out)):sha(p) for p in out.rglob('*') if p.is_file()}
+          save('report.json',summary);print(json.dumps(summary,ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bb-v3-ct06-3-geography
+          path: evidence/
+          retention-days: 7
