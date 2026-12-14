@@ -37,6 +37,14 @@ class NativeTests(unittest.TestCase):
             self.assertEqual(equipped["identityHash"],recolored["identityHash"])
             self.assertNotEqual(initial["compositionHash"],equipped["compositionHash"])
             self.assertNotEqual(equipped["compositionHash"],recolored["compositionHash"])
+            with tempfile.TemporaryDirectory() as tmp:
+                disk=DiskCache(Path(tmp).resolve()/"cache",root)
+                service=PortraitCache(disk,composer)
+                first=service.render(request,64)
+                second=service.render({"config":b,"mode":"qualification"},64)
+                self.assertNotEqual(first["compositionHash"],second["compositionHash"])
+                self.assertTrue(disk.path("L2",first["compositionHash"]).exists())
+                self.assertEqual(service.render(request,64),first)
 
     def test_native_reconstruction(self):
         root=Path.cwd().resolve()

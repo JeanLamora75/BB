@@ -1,22 +1,22 @@
 # POR04 — Audit individuel actualisé
-Référentiel original John : referentiel-fonctionnel.md, blob a9313c239c2a2929dd2af21ca87315d6768e2c8e. Preuves CI 49378231423 (tests individuels), 49376125970 et 49364990486, commit testé c15ac1fbfdb37ee97b67699a593e4570835eb949. PASS = preuve ciblée ou inspection de code suffisante pour le périmètre indiqué ; PARTIEL = preuve complémentaire nécessaire ; OUVERT = écart identifié. Audit initial, pas homologation ni clôture. C1–C6 : qualification.md.
+Référentiel original John : referentiel-fonctionnel.md, blob a9313c239c2a2929dd2af21ca87315d6768e2c8e. Preuves CI 49378996787, 49378231423 (tests individuels), 49376125970 et 49364990486, commit testé c15ac1fbfdb37ee97b67699a593e4570835eb949. PASS = preuve ciblée ou inspection de code suffisante pour le périmètre indiqué ; PARTIEL = preuve complémentaire nécessaire ; OUVERT = écart identifié. Audit initial, pas homologation ni clôture. C1–C6 : qualification.md.
 
 | ID | Libellé original | Verdict initial | Preuve / réserve |
 |---|---|---|---|
 | POR04-D01 | Utiliser SHA-256 pour les trois empreintes. | PASS | C1 — SHA-256 et parité des primitives synthétiques |
 | POR04-D02 | Définir une représentation canonique commune entre Node.js et Python. | PASS | C1 — 48 vecteurs de canonicalisation |
 | POR04-D03 | Utiliser identityHash pour l'identité visuelle intrinsèque. | PASS | Mutation seed/révision/ID et casque absent : test natif CI 49376125970 |
-| POR04-D04 | Utiliser compositionHash pour la composition graphique contextualisée. | PARTIEL | CI 49376125970 : contexte sans équipement normalisé ; alias/couleurs à confirmer |
+| POR04-D04 | Utiliser compositionHash pour la composition graphique contextualisée. | PASS | CI 49378996787, Windows/Linux : test_projection_context — défauts explicites et casse des couleurs équivalents |
 | POR04-D05 | Utiliser renderHash pour chaque variante de diffusion. | PASS | C1/C2 — Empreinte de variante et profils distincts |
 | POR04-D06 | Exclure l'identifiant du joueur des empreintes graphiques. | PASS | Mutation identifiant joueur : CI 49376125970 |
 | POR04-D07 | Exclure la graine lorsque les choix explicites sont identiques. | PASS | Mutation graine : CI 49376125970 |
-| POR04-D08 | Exclure les données métier sans effet graphique. | PARTIEL | CI 49376125970 : XP, ID et révision exclus ; couleurs effectives à confirmer |
+| POR04-D08 | Exclure les données métier sans effet graphique. | PASS | CI 49378996787, Windows/Linux : test_native_reconstruction — ID joueur, XP, seed et révision non graphique exclus ; test_projection_context — couleurs effectives distinguées |
 | POR04-D09 | Intégrer les références et révisions graphiques pertinentes. | PARTIEL | C1/C2 — Références incluses, mutations natives à tester |
 | POR04-D10 | Ne jamais mutualiser deux portraits sur leur seule ressemblance perceptuelle. | PASS | Code — SHA-256 uniquement, aucun pHash |
-| POR04-D11 | Un changement d'équipe ne modifie pas identityHash. | PARTIEL | C1 — Contexte hors identité, mutation native à tester |
-| POR04-D12 | Un changement d'équipement effectif modifie compositionHash. | PARTIEL | C1 — Contexte effectif non normalisé |
+| POR04-D11 | Un changement d'équipe ne modifie pas identityHash. | PASS | CI 49378996787, Windows/Linux : test_projection_context — identité stable avec équipement et changement de couleur |
+| POR04-D12 | Un changement d'équipement effectif modifie compositionHash. | PASS | CI 49378996787, Windows/Linux : test_projection_context — composition distincte avec équipement et recoloration |
 | POR04-D13 | Une couleur d'équipe sans effet graphique ne modifie pas inutilement l'empreinte. | OUVERT | C1 — Couleurs sans effet encore incluses dans le contexte brut |
-| POR04-D14 | Une modification intrinsèque pertinente modifie identityHash. | PARTIEL | C1 — Mutation intrinsèque native à tester |
+| POR04-D14 | Une modification intrinsèque pertinente modifie identityHash. | PASS | CI 49378996787, Windows/Linux : test_projection_context — identités différentes sur quatre espèces |
 | POR04-D15 | Un changement de moteur pertinent modifie compositionHash. | PASS | C1 — Mutation moteur sur primitives |
 | POR04-D16 | Une modification des paramètres d'encodage modifie renderHash. | PARTIEL | C1/C2 — Mutation de version encodeur à tester |
 | POR04-D17 | Une modification de résolution modifie renderHash. | PASS | C1/C2 — Variation des résolutions |
@@ -44,7 +44,7 @@ Référentiel original John : referentiel-fonctionnel.md, blob a9313c239c2a2929d
 | POR04-D39 | Qualifier techniquement WebP avec perte, notamment Q85 et Q75. | PASS | C2 — Q85/Q75 mesurés |
 | POR04-D40 | Ne pas homologuer artistiquement WebP sans validation du chantier graphique. | PASS | Périmètre — Aucune homologation artistique prononcée |
 | POR04-D41 | Mutualiser les demandes simultanées par empreinte. | PASS | C3 — 100 threads et quatre processus |
-| POR04-D42 | Garantir un seul traitement concurrent par clé dans le périmètre qualifié. | PARTIEL | Linux/Windows test_multikey_and_metrics réussi CI 49378231423 ; verrou Windows à requalifier |
+| POR04-D42 | Garantir un seul traitement concurrent par clé dans le périmètre qualifié. | PASS | CI 49378996787, Windows/Linux : test_multikey_and_metrics et test_single_flight_and_eviction — 100 demandes, cinq maîtres, dix variantes ; correction verrou |
 | POR04-D43 | Revérifier la présence du fichier après acquisition du verrou. | PASS | Code/C3 — Lecture sous verrou |
 | POR04-D44 | Écrire les fichiers temporaires sur le même volume que leur destination. | PASS | Code — mkstemp dans parent destination |
 | POR04-D45 | Publier les fichiers par opération atomique. | PASS | Injection échec os.replace, fichier intact : CI 49376125970 |
@@ -57,8 +57,8 @@ Référentiel original John : referentiel-fonctionnel.md, blob a9313c239c2a2929d
 | POR04-D52 | Retenir initialement 10 Go comme budget indicatif à qualifier. | PASS | Code — 10 Go par défaut |
 | POR04-D53 | Déclencher le nettoyage à 90 % du budget par défaut. | PASS | test_exact_eviction_thresholds réussi sur deux OS CI 49378231423 |
 | POR04-D54 | Arrêter le nettoyage à 75 % du budget par défaut. | PASS | test_exact_eviction_thresholds réussi : quatre entrées conservées |
-| POR04-D55 | Utiliser une politique LRU pondérée par le coût de stockage. | PARTIEL | C5 — Pondération par taille non démontrée |
-| POR04-D56 | Autoriser l'éviction indépendante des maîtres et variantes. | PARTIEL | C5 — Isolation niveaux non affirmée dans test |
+| POR04-D55 | Utiliser une politique LRU pondérée par le coût de stockage. | PASS | CI 49378996787, Windows/Linux : test_weighted_eviction_and_independence — entrée récente volumineuse évincée avant petite ancienne |
+| POR04-D56 | Autoriser l'éviction indépendante des maîtres et variantes. | PASS | CI 49378996787, Windows/Linux : test_weighted_eviction_and_independence — pression L3 sans suppression L2 |
 | POR04-D57 | Protéger les fichiers en cours d'utilisation contre l'éviction. | PASS | C5 — Entrée active protégée |
 | POR04-D58 | Garantir la reconstruction depuis les configurations et ressources conservées. | PASS | Suppression intégrale, nouveau compositeur, 16 SHA-256 : CI 49376125970 |
 | POR04-D59 | Mesurer les accès, régénérations, erreurs, évictions et mutualisations. | PASS | test_multikey_and_metrics réussi sur deux OS CI 49378231423 : 5 régénérations, 15 écritures, 90 réutilisations, erreur comptée |

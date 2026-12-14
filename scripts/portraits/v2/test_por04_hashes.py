@@ -54,6 +54,8 @@ console.log(JSON.stringify(vectors.map(v => {
                             render_hash(c, 128, "png", {"v": 1}))
         self.assertNotEqual(render_hash(c, 64, "png", {"v": 1}),
                             render_hash(c, 64, "webp", {"v": 1}))
+        self.assertNotEqual(render_hash(c,64,"png",{"v":1}), render_hash(c,64,"png",{"v":2}))
+        self.assertNotEqual(identity_hash({"component":{"id":"a","revision":1}}),identity_hash({"component":{"id":"a","revision":2}}))
         for invalid in (1.5, float("nan"), 2**53, "\ud800"):
             with self.assertRaises((ValueError, UnicodeError)):
                 canonical(invalid)
