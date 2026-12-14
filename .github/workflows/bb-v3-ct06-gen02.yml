@@ -1,0 +1,278 @@
+name: BB V3 CT06-GEN02 candidate backbone
+on:
+  push:
+    branches: [spike/world-map-ux-v3]
+    paths: [.github/workflows/bb-v3-ct06-gen02.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  backbone:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 92ef748f5620209e3653b18db0e4b49ca7e12134
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: bb-v3-ct06-1-2-network
+          run-id: 49350149180
+          github-token: ${{ github.token }}
+          path: topology
+      - uses: actions/download-artifact@v4
+        with:
+          name: bb-v3-ct06-gen01
+          run-id: 49380964631
+          github-token: ${{ github.token }}
+          path: gen01
+      - uses: actions/download-artifact@v4
+        with:
+          name: bb-v3-ct06-gfx01-r6
+          run-id: 49377849130
+          github-token: ${{ github.token }}
+          path: gfx
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pillow==11.3.0 numpy==2.2.6 scipy==1.15.3 shapely==2.1.1
+      - name: Build and qualify experimental backbone
+        run: |
+          mkdir -p evidence/regions
+          python -u - <<'PY'
+          import json,math,hashlib,heapq,collections,itertools
+          from pathlib import Path
+          import numpy as np
+          from PIL import Image,ImageDraw
+          from scipy.ndimage import gaussian_filter,label,gaussian_filter1d,map_coordinates
+          from scipy.sparse import coo_matrix
+          from scipy.sparse.csgraph import dijkstra
+          from shapely.geometry import LineString
+          root=Path('lab/world');out=Path('evidence')
+          def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          def load(p):
+              s=p.read_text();return json.loads(s if p.suffix=='.json' else s[s.index('{'):s.rindex('}')+1])
+          def save(n,v):(out/n).write_text(json.dumps(v,ensure_ascii=False,indent=2,allow_nan=False))
+          for folder in ['topology','gen01','gfx']:
+              p=Path(folder);r=load(p/'report.json')
+              for n,h in r['output_sha256'].items():assert sha(p/n)==h,(folder,n)
+          tr=load(Path('topology/report.json'));gr=load(Path('gfx/report.json'))
+          gp=root/'assets/geometry/pilot.mjs';assert sha(gp)==tr['geometry_sha256']==gr['geometry_sha256']
+          geo=load(gp);dest={d['id']:d for d in geo['destinations']};metros=sorted(i for i,d in dest.items() if d['category']=='M');assert len(metros)==50 and len(dest)==340
+          nodes={};segments={};exclusions=[];routes={}
+          for f in load(Path('topology/inventory.json'))['files']:
+              p=root/'assets/roads'/f['file'];assert sha(p)==f['sha256'];a=load(p)
+              for table,rows in [(nodes,a['nodes']),(segments,a['segments']),(routes,a.get('routes',[]))]:
+                  for x in rows:
+                      assert x['id'] not in table or table[x['id']]==x
+                      table[x['id']]=x
+              exclusions.extend(a.get('protectedExclusions',[]))
+          assert len(segments)==707
+          mp=root/'experiments/v3/R3/master/mask-uhd.png';fp=root/'experiments/v3/R3/master/r3-global.png'
+          assert sha(mp)==gr['mask_sha256'] and sha(fp)==gr['master_sha256']
+          bg=Image.open(fp).convert('RGB');mask=np.asarray(Image.open(mp).convert('L'))==255;H,W=mask.shape;scale=np.array([W/1448,H/1086])
+          # Conservative coarse cells: no water in any cell. 12 UHD pixels per cell.
+          step=12;ny=H//step;nx=W//step
+          land=mask[:ny*step,:nx*step].reshape(ny,step,nx,step).all(axis=(1,3))
+          labels,ncomp=label(land)
+          rgb=np.asarray(bg.resize((nx,ny),Image.Resampling.BOX),dtype=np.float32)/255
+          lum=rgb@np.array([.2126,.7152,.0722]);broad=gaussian_filter(lum,1.5);gy,gx=np.gradient(broad)
+          def norm(v):return np.clip(v/max(float(np.quantile(v[land],.9)),1e-6),0,3)
+          texture=norm(abs(lum-gaussian_filter(lum,.6)));ridge=norm(np.hypot(gx,gy));contrast=norm(abs(gaussian_filter(lum,.6)-gaussian_filter(lum,3)))
+          rock=norm(np.maximum(lum-.42,0)*np.maximum(.23-(rgb.max(2)-rgb.min(2)),0))
+          cost=1+3*texture+8*gaussian_filter(.45*ridge+.35*contrast+.20*rock,1)
+          def xy(i):return np.array([dest[i]['x'],dest[i]['y']])*scale
+          def center(v):return np.array([(v%nx+.5)*step,(v//nx+.5)*step])
+          def safe(p):
+              for a,b in zip(p,p[1:]):
+                  q=np.rint(np.linspace(a,b,max(2,math.ceil(np.linalg.norm(b-a)*2)+1))).astype(int)
+                  if not ((q>=0).all() and (q[:,0]<W).all() and (q[:,1]<H).all() and mask[q[:,1],q[:,0]].all()):return False
+              return True
+          snaps={};unresolved=[]
+          for i in metros:
+              p=xy(i);x,y=(p/step).astype(int);cand=[]
+              for yy in range(max(0,y-5),min(ny,y+6)):
+                  for xx in range(max(0,x-5),min(nx,x+6)):
+                      if land[yy,xx]:cand.append(yy*nx+xx)
+              v=next((v for v in sorted(cand,key=lambda v:(np.linalg.norm(center(v)-p),v)) if safe([p,center(v)])),None)
+              if v is None:unresolved.append(i)
+              else:snaps[i]=v
+          groups=collections.defaultdict(list)
+          for i,v in snaps.items():groups[int(labels[v//nx,v%nx])].append(i)
+          # Full strict-land grid with diagonals only if both orthogonal cells are land.
+          rr=[];cc=[];ww=[]
+          for dy,dx in [(0,1),(1,0),(1,1),(1,-1)]:
+              ys=np.arange(ny-1 if dy else ny);xs=np.arange(max(0,-dx),min(nx,nx-dx))
+              Y,X=np.meshgrid(ys,xs,indexing='ij');VY=Y+dy;VX=X+dx
+              ok=land[Y,X]&land[VY,VX]
+              if dx and dy:ok &= land[Y,VX]&land[VY,X]
+              a=(Y*nx+X)[ok];b=(VY*nx+VX)[ok];w=((cost[Y,X]+cost[VY,VX])*.5*step*math.hypot(dx,dy))[ok]
+              rr.extend([a,b]);cc.extend([b,a]);ww.extend([w,w])
+          graph=coo_matrix((np.concatenate(ww),(np.concatenate(rr),np.concatenate(cc))),shape=(ny*nx,ny*nx)).tocsr()
+          # Metric closure then MST; union of grid edges makes shared trunks explicit.
+          grid_edges=set();logical=[];pair_rows=[]
+          for group,ids in sorted(groups.items()):
+              ids=sorted(ids);vs=[snaps[i] for i in ids]
+              if len(ids)<2:continue
+              dist,pred=dijkstra(graph,directed=False,indices=vs,return_predecessors=True)
+              pairs=sorted((float(dist[a,vs[b]]),a,b) for a in range(len(ids)) for b in range(a+1,len(ids)) if math.isfinite(dist[a,vs[b]]))
+              parent=list(range(len(ids)))
+              def find(a):
+                  while parent[a]!=a:parent[a]=parent[parent[a]];a=parent[a]
+                  return a
+              selected=[]
+              for w,a,b in pairs:
+                  if find(a)==find(b):continue
+                  parent[find(a)]=find(b);selected.append((w,a,b,'mst'))
+              assert len(selected)==len(ids)-1
+              # Add at most one complementary corridor per five metros when current metric detour exceeds 1.5.
+              adj=collections.defaultdict(list)
+              for w,a,b,_ in selected:adj[a].append((b,w));adj[b].append((a,w))
+              def trip(a,b):
+                  dd={a:0.};q=[(0.,a)]
+                  while q:
+                      l,u=heapq.heappop(q)
+                      if l!=dd[u]:continue
+                      if u==b:return l
+                      for v,w in adj[u]:
+                          n=l+w
+                          if n<dd.get(v,math.inf):dd[v]=n;heapq.heappush(q,(n,v))
+                  return math.inf
+              budget=max(0,len(ids)//5)
+              for w,a,b in pairs:
+                  if budget and w>0 and trip(a,b)>1.5*w:
+                      selected.append((w,a,b,'resilience'));adj[a].append((b,w));adj[b].append((a,w));budget-=1
+              for w,a,b,kind in selected:
+                  v=vs[b];path=[v]
+                  while v!=vs[a]:
+                      v=int(pred[a,v]);assert v>=0;path.append(v)
+                  path.reverse()
+                  for u,v in zip(path,path[1:]):grid_edges.add(tuple(sorted((u,v))))
+                  logical.append({'from':ids[a],'to':ids[b],'kind':kind,'grid_cost':w,'grid_steps':len(path)-1})
+              pair_rows.extend({'from':ids[a],'to':ids[b],'best_grid_cost':w,'selected_network_metric_cost':trip(a,b)} for w,a,b in pairs)
+              print('component',group,'metros',len(ids),'selected',len(selected),flush=True)
+          # Split union at every junction and snapped metro; retain fixed endpoints in smoothing.
+          adj=collections.defaultdict(set)
+          for a,b in grid_edges:adj[a].add(b);adj[b].add(a)
+          anchors=set(snaps.values());junctions={v for v,n in adj.items() if len(n)!=2}|anchors
+          seen=set();chains=[]
+          for a in sorted(junctions):
+              for b in sorted(adj[a]):
+                  e=tuple(sorted((a,b)))
+                  if e in seen:continue
+                  seen.add(e);path=[a,b]
+                  while path[-1] not in junctions:
+                      u,v=path[-2:];w=next(iter(adj[v]-{u}));e=tuple(sorted((v,w)))
+                      if e in seen:break
+                      seen.add(e);path.append(w)
+                  chains.append(path)
+          assert seen==grid_edges
+          def resample(p,spacing):
+              p=np.asarray(p,dtype=float);p=p[np.r_[True,np.linalg.norm(np.diff(p,axis=0),axis=1)>1e-8]]
+              arc=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))]
+              t=np.linspace(0,arc[-1],max(3,math.ceil(arc[-1]/spacing)+1))
+              return np.column_stack([np.interp(t,arc,p[:,i]) for i in range(2)])
+          def length(p):return float(np.linalg.norm(np.diff(p,axis=0),axis=1).sum()/scale[0])
+          def weighted(p):
+              q=resample(p,3);v=map_coordinates(cost,[q[:,1]/step-.5,q[:,0]/step-.5],order=1,mode='nearest')
+              return float(v.mean()*length(p))
+          def turn(p):
+              v=np.diff(resample(p,12),axis=0);return float(max(np.abs(np.diff(np.unwrap(np.arctan2(v[:,1],v[:,0]))))*180/math.pi,default=0))
+          edges=[];cnodes={}
+          def add(a,b,p,kind):
+              assert safe(p)
+              if length(p)<1e-8:return
+              cnodes[a]=(np.asarray(p[0])/scale).tolist();cnodes[b]=(np.asarray(p[-1])/scale).tolist()
+              edges.append({'id':f'GEN02-E{len(edges)+1:05d}','from':a,'to':b,'category':'RP','bidirectional':True,'kind':kind,'lengthBB':length(p),'visual_cost':weighted(p),'turn_max_12px_deg':turn(p),'points_BB':(np.asarray(p)/scale).tolist()})
+          for path in chains:
+              raw=np.asarray([center(v) for v in path]);p=raw
+              if len(raw)>2 and path[0]!=path[-1]:
+                  q=resample(raw,3)
+                  for sigma in [24,12,6]:
+                      f=gaussian_filter1d(q,sigma/3,axis=0,mode='nearest');u=np.linspace(0,1,len(q))[:,None];f+=(1-u)*(q[0]-f[0])+u*(q[-1]-f[-1]);f[0]=raw[0];f[-1]=raw[-1]
+                      if safe(f) and LineString(f).is_simple and weighted(f)<=weighted(raw)*1.005 and turn(f)<=45:
+                          p=f;break
+              add('G'+str(path[0]),'G'+str(path[-1]),p,'shared_trunk')
+          for i,v in snaps.items():
+              if np.linalg.norm(xy(i)-center(v))>1e-8:add(i,'G'+str(v),[xy(i),center(v)],'metro_access')
+              else:cnodes[i]=(xy(i)/scale).tolist();cnodes['G'+str(v)]=cnodes[i]
+          # Overlay is strictly additive; all native edges remain. Compare all directed destination pairs.
+          def distances(g,a):
+              dd={a:0.};q=[(0.,a)]
+              while q:
+                  l,u=heapq.heappop(q)
+                  if l!=dd[u]:continue
+                  for v,w in g[u]:
+                      n=l+w
+                      if n<dd.get(v,math.inf):dd[v]=n;heapq.heappush(q,(n,v))
+              return dd
+          native=collections.defaultdict(list);candidate=collections.defaultdict(list);backbone=collections.defaultdict(list)
+          for s in segments.values():
+              a,b,w=s['from'],s['to'],s['lengthBB'];native[a].append((b,w))
+              if s['bidirectional']:native[b].append((a,w))
+          for k,v in native.items():candidate[k]=list(v)
+          for e in edges:
+              a,b,w=e['from'],e['to'],e['lengthBB']
+              for g in [candidate,backbone]:g[a].append((b,w));g[b].append((a,w))
+          ids=sorted(dest);improved=equal=regressed=unreachable=0;sumold=sumnew=0.
+          for a in ids:
+              x=distances(native,a);y=distances(candidate,a)
+              for b in ids:
+                  if a==b:continue
+                  if b not in y:unreachable+=1;continue
+                  if b not in x:improved+=1;continue
+                  old,new=x[b],y[b];sumold+=old;sumnew+=new
+                  if new<old-1e-7:improved+=1
+                  elif new>old+1e-7:regressed+=1
+                  else:equal+=1
+          assert not regressed and not unreachable
+          backbone_groups=[];remaining=set(metros)
+          while remaining:
+              a=min(remaining);d=distances(backbone,a);group=sorted(remaining&set(d));remaining-=set(group);backbone_groups.append(group)
+          # Crossings not automatically converted to junctions: list all distinct-edge geometric intersections.
+          lines=[LineString(e['points_BB']) for e in edges];crossings=[]
+          from shapely.strtree import STRtree
+          tree=STRtree(lines)
+          for i,l in enumerate(lines):
+              for j in tree.query(l,predicate='intersects'):
+                  j=int(j)
+                  if j<=i:continue
+                  shared={edges[i]['from'],edges[i]['to']}&{edges[j]['from'],edges[j]['to']}
+                  inter=l.intersection(lines[j])
+                  if shared and inter.geom_type=='Point':continue
+                  crossings.append({'edges':[edges[i]['id'],edges[j]['id']],'intersection_type':inter.geom_type,'shared_node':sorted(shared)})
+          save('candidate-graph.json',{'schema':1,'mode':'additive experimental overlay, no replacement','nodes':cnodes,'edges':edges,'native_source':tr['source_commit'],'native_segments_preserved':len(segments),'native_protected_exclusions':exclusions,'unresolved_metros':unresolved})
+          save('logical-corridors.json',{'selected':logical,'metric_pairs':pair_rows,'coarse_land_groups':dict(groups),'backbone_metro_groups':backbone_groups,'crossings_pending_review':crossings})
+          # Native and candidate in the same world coordinates; review graphics only.
+          colors={'RP':'#d3b17a','RS':'#c29d6b','CH':'#ad8c5e'}
+          def panel(box,size,mode):
+              im=bg.crop(box).resize(size,Image.Resampling.LANCZOS);d=ImageDraw.Draw(im);x0,y0,x1,y1=box;w,h=size
+              def pix(p):return ((p[0]*scale[0]-x0)*w/(x1-x0),(p[1]*scale[1]-y0)*h/(y1-y0))
+              if mode=='native':
+                  for s in segments.values():
+                      if s['category']=='RP':d.line([pix([nodes[i]['x'],nodes[i]['y']]) for i in [s['from'],s['to']]],fill=colors['RP'],width=3)
+              else:
+                  for e in edges:
+                      p=[pix(v) for v in e['points_BB']];d.line(p,fill='#695337',width=5,joint='curve');d.line(p,fill=colors['RP'],width=3,joint='curve')
+              for i in metros:
+                  x,y=pix([dest[i]['x'],dest[i]['y']]);d.ellipse((x-3,y-3,x+3,y+3),fill='#f2d89f',outline='#493621')
+              return im
+          def board(box,size):
+              w,h=size;im=Image.new('RGB',(2*w,h+32),'#282820');d=ImageDraw.Draw(im);d.text((8,8),'RP natifs',fill='#f3dfb2');d.text((w+8,8),'GEN02 - ossature candidate',fill='#f3dfb2')
+              im.paste(panel(box,size,'native'),(0,32));im.paste(panel(box,size,'candidate'),(w,32));return im
+          board((0,0,W,H),(1448,1086)).save(out/'world-comparison.png')
+          for r in geo['regions']:
+              ids=[d for d in dest.values() if d['territoryId'] in r['territoryIds']]
+              xyv=np.array([[d['x'],d['y']] for d in ids])*scale;lo=np.maximum(0,np.floor(xyv.min(0)-240)).astype(int);hi=np.minimum([W,H],np.ceil(xyv.max(0)+240)).astype(int)
+              box=(*lo.tolist(),*hi.tolist());bw,bh=hi-lo;f=min(900/bw,700/bh);board(box,(max(1,round(bw*f)),max(1,round(bh*f)))).save(out/'regions'/f"{r['regionId']}-comparison.png")
+          summary={'source_commit':tr['source_commit'],'source_runs':[49350149180,49380964631,49377849130],'geometry_sha256':sha(gp),'metros':len(metros),'snapped_metros':len(snaps),'unresolved_metros':unresolved,'coarse_grid_step_uhd':step,'coarse_land_groups':len(groups),'backbone_metro_group_sizes':[len(g) for g in backbone_groups],'logical_corridors':len(logical),'resilience_corridors':sum(r['kind']=='resilience' for r in logical),'unique_grid_edges':len(grid_edges),'logical_grid_steps_sum':sum(r['grid_steps'] for r in logical),'candidate_edges':len(edges),'candidate_lengthBB':sum(e['lengthBB'] for e in edges),'native_RP_lengthBB':sum(s['lengthBB'] for s in segments.values() if s['category']=='RP'),'crossings_pending_review':len(crossings),'native_segments_preserved':len(segments),'directed_pairs_tested':improved+equal+regressed+unreachable,'improved':improved,'equal':equal,'regressed':regressed,'unreachable':unreachable,'sum_native_tripBB':sumold,'sum_overlay_tripBB':sumnew,'limitations':['Additive overlay, not replacement; length comparison is not savings.','Conservative 12px cells may disconnect narrow land corridors. No artificial sea links.','Visual proxy R4-inspired, globally normalized at coarse resolution; no certified elevation.','R5-inspired smoothing only on chains; unsmoothed fallback retained, crossings require review.','R6-B pigment reference only, full texture and B04 deferred to GEN07.','Native protections and exclusions preserved, semantic replacement qualification pending.','GEN01 hypotheses not automatically implemented.','No runtime or artistic validation.']}
+          summary['output_sha256']={str(p.relative_to(out)):sha(p) for p in out.rglob('*') if p.is_file()}
+          save('report.json',summary);print(json.dumps(summary,indent=2),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bb-v3-ct06-gen02
+          path: evidence/
+          retention-days: 7
