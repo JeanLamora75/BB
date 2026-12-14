@@ -71,3 +71,31 @@
 | S06 | GAP13–16 | CI R2/R3, migration non exécutée |
 
 Aucun écart déclaré fermé. Aucun changement de main ou Jira.
+
+## Qualification consolidée — 14 décembre 2026
+Les états ci-dessous remplacent les états intermédiaires ci-dessus. Sources : CI [49230214117](https://github.com/JeanLamora75/BB/actions/runs/49230214117) et [49230358140](https://github.com/JeanLamora75/BB/actions/runs/49230358140), toutes deux réussies. 7 tests Python, 4 Node, 1000 R2 et 200 R3 ; POR01_SQL_ROLLBACK_OK. Les deux JSON et le reçu sont présents dans Git. Les journaux .log ne sont pas présents ; correction .txt dea81ba14a4d750e0ce9fb581e3ca48d563fa4f6, recette à confirmer.
+
+| Critère | Verdict | Preuve / réserve |
+|---|---|---|
+| POR01-CA01 | PASS | 44 champs vérifiés par la recette SQL |
+| POR01-CA02 | PARTIEL | Modes testés ; aucun catalogue procédural homologué et registre permanent exhaustif non démontré |
+| POR01-CA03 | PARTIEL | Pont Node testé et appelé par savePlayer ; test réel des écritures via savePlayer absent |
+| POR01-CA04 | BLOQUÉ | Audit de la base réelle non exécuté |
+| POR01-CA05 | PASS | Draft 2020-12 exécuté sur les corpus |
+| POR01-CA06 | PASS | 8 identités structurelles, quatre candidates et quatre indisponibles |
+| POR01-CA07 | PASS | Contrôle identité métier et cas négatif |
+| POR01-CA08 | PASS | Refus catalogue féminin, sans substitution |
+| POR01-CA09 | PASS | Composants requis testés |
+| POR01-CA10 | PASS | Absence facultative explicite testée |
+| POR01-CA11 | PASS | Catégorie non applicable refusée |
+| POR01-CA12 | PASS | Palettes applicables et synchronisation testées |
+| POR01-CA13 | PARTIEL | Références versionnées par commit, granularité native et historique moteur non démontrés |
+| POR01-CA14 | PASS | Empreintes ressources, altération et absence testées ; bundle archivé |
+| POR01-CA15 | PASS | Candidats refusés en production |
+| POR01-CA16 | PASS | Références historiques incompatibles et ressources absentes refusées |
+| POR01-CA17 | PASS | Seed indépendante des choix explicites |
+| POR01-CA18 | PASS | Transition d’apparence et changement équipe testés hors écriture réelle |
+| POR01-CA19 | PASS | Résolution locale sans réseau dans les validateurs |
+| POR01-CA20 | PARTIEL | Retour arrière transactionnel SQL sur fixture réussi ; préservation visuelle d’une conversion réelle non démontrée |
+
+Bilan : 15 PASS, 4 PARTIEL, 1 BLOQUÉ. Les résultats R2/R3 démontrent la compatibilité des sélections, pas une recomposition visuelle. GAP13 démontré ; GAP14 partiel (écritures réelles et registre permanent) ; GAP15 ouvert (audit réel) ; GAP16 partiel (bundle immuable archivé, granularité et provenance historique restantes). POR01 non clôturé.
