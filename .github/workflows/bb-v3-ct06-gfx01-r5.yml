@@ -1,0 +1,143 @@
+name: BB V3 CT06-GFX01-R5 medieval road finish
+on:
+  push:
+    branches: [spike/world-map-ux-v3]
+    paths: [.github/workflows/bb-v3-ct06-gfx01-r5.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  laboratory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 92ef748f5620209e3653b18db0e4b49ca7e12134
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: bb-v3-ct06-gfx01-r4
+          run-id: 49361664770
+          github-token: ${{ github.token }}
+          path: r4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pillow==11.3.0 numpy==2.2.6 scipy==1.15.3 shapely==2.1.1
+      - name: R5 constrained curves and textured independent road layers
+        run: |
+          mkdir -p evidence/{details,regions,layers,zoom}
+          python -u - <<'PY'
+          import json,math,hashlib,collections
+          from pathlib import Path
+          import numpy as np
+          from PIL import Image,ImageDraw,ImageFilter
+          from scipy.ndimage import gaussian_filter,gaussian_filter1d,map_coordinates,distance_transform_edt
+          from shapely.geometry import LineString
+          out=Path('evidence');prior=Path('r4');root=Path('lab/world');saved=root/'experiments/v3/R3'
+          def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          def load(p):return json.loads(p.read_text())
+          def save(n,v):(out/n).write_text(json.dumps(v,indent=2,ensure_ascii=False,allow_nan=False))
+          report=load(prior/'report.json')
+          for n,h in report['output_sha256'].items():assert sha(prior/n)==h,n
+          for n,h in report['native_sha256'].items():assert sha(root/'assets/roads'/n)==h,n
+          gp=root/'assets/geometry/pilot.mjs';assert sha(gp)=='0561d03b71b1e15e033c6681d7b81a734366f739023a37286a6ed3bd2d0698cf'
+          manifest=root/'assets/manifest.json';assert sha(manifest)=='9233feff484538945a80e13d9329358ab3dd243997dd39a87aa4bc9afece12a3'
+          fp=saved/'master/r3-global.png';mp=saved/'master/mask-uhd.png'
+          assert sha(fp)=='a2824c882c58d065cf7ac20895c448cb5eeb53eed74451da9589638ce26f6311'
+          assert sha(mp)=='e70d70eef1a15f4d358a10e85628efba5df44135808ccdd7e7dd8eca2f9b189b'
+          bg=Image.open(fp).convert('RGB');mask=Image.open(mp).convert('L');W,H=bg.size;scale=W/1448
+          assert mask.size==bg.size==(10464,7848) and set(v for _,v in mask.getcolors(256))=={0,255}
+          rows=load(prior/'corridors.json');assert len(rows)==report['selected_corridors']
+          widths={'RP':9.,'RS':6.,'CH':3.5}
+          colors={'RP':[164,131,88],'RS':[151,123,86],'CH':[138,117,84]}
+          results=[];boards=collections.defaultdict(list)
+          def resample(p,step):
+              p=np.asarray(p,dtype=float);p=p[np.r_[True,np.linalg.norm(np.diff(p,axis=0),axis=1)>1e-8]]
+              arc=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))]
+              t=np.linspace(0,arc[-1],max(3,math.ceil(arc[-1]/step)+1))
+              return np.column_stack([np.interp(t,arc,p[:,i]) for i in range(2)])
+          def metrics(p,a,b,grid,localmask):
+              q=resample(p,.5);xy=q-np.array([x0,y0]);ij=np.rint(xy).astype(int)
+              valid=(ij[:,0]>=0)&(ij[:,0]<localmask.shape[1])&(ij[:,1]>=0)&(ij[:,1]<localmask.shape[0])
+              land=bool(valid.all() and localmask[ij[:,1],ij[:,0]].all())
+              v=np.diff(resample(p,12),axis=0);ang=np.abs(np.diff(np.unwrap(np.arctan2(v[:,1],v[:,0]))))*180/math.pi
+              length=float(np.linalg.norm(np.diff(p,axis=0),axis=1).sum()/scale)
+              d=b-a;dev=float(np.max(np.abs(d[0]*(p[:,1]-a[1])-d[1]*(p[:,0]-a[0])))/np.linalg.norm(d)/scale)
+              origin=grid['origin'];step=float(grid['step']);coords=[(q[:,1]-origin[1]-step/2)/step,(q[:,0]-origin[0]-step/2)/step]
+              exposure=float(map_coordinates(grid['obstacle'],coords,order=1,mode='nearest').mean())
+              cost=float(map_coordinates(grid['cost'],coords,order=1,mode='nearest').mean()*length)
+              return {'land_safe':land,'lengthBB':length,'deviationBB':dev,'turn_max_12px_deg':float(max(ang,default=0)),'turn_total_12px_deg':float(sum(ang)),'simple':bool(LineString(p).is_simple),'proxy_exposure':exposure,'proxy_weighted_length':cost}
+          def smooth(p,sigma):
+              q=resample(p,2);f=gaussian_filter1d(q,sigma/2,axis=0,mode='nearest');u=np.linspace(0,1,len(q))[:,None]
+              f+=(1-u)*(q[0]-f[0])+u*(q[-1]-f[-1]);f[0]=p[0];f[-1]=p[-1];return f
+          for index,r in enumerate(rows):
+              rid=r['region'];cat=r['category'];name=r['comparison'];stem=Path(name).stem
+              assert r['variants']['B4']['status']=='candidate',stem
+              x0,y0,x1,y1=r['crop_box'];crop=bg.crop((x0,y0,x1,y1));lm=np.asarray(mask.crop((x0,y0,x1,y1)))==255
+              grid=np.load(prior/'costs'/f'{rid}-{index+1:02d}-grid.npz')
+              old=np.asarray(r['variants']['B4']['points_native_BB'])*[scale,H/1086];a,b=old[0],old[-1]
+              base=metrics(old,a,b,grid,lm);assert base['land_safe'] and base['simple']
+              candidates=[]
+              for sigma in [4,8,12,18,24,36]:
+                  p=smooth(old,sigma);m=metrics(p,a,b,grid,lm)
+                  if m['land_safe'] and m['simple'] and m['turn_max_12px_deg']<=45 and m['lengthBB']<=r['native_lengthBB']*1.55 and m['proxy_weighted_length']<=base['proxy_weighted_length']*1.005 and m['proxy_exposure']<=base['proxy_exposure']*1.005 and m['deviationBB']>=base['deviationBB']*.95 and m['turn_total_12px_deg']<=base['turn_total_12px_deg']+1e-6:
+                      candidates.append((m['turn_total_12px_deg'],sigma,p,m))
+              if candidates:_,sigma,p,m=min(candidates,key=lambda v:(v[0],v[1]))
+              else:sigma=0;p=old;m=base.copy()
+              assert np.array_equal(p[0],a) and np.array_equal(p[-1],b)
+              # Width and texture vary in world coordinates, not by viewport or zoom.
+              bw,bh=crop.size;rgb=np.asarray(crop,dtype=np.float32);q=resample(p,1.5)-[x0,y0]
+              ink=Image.new('L',(bw,bh));dr=ImageDraw.Draw(ink)
+              rng=np.random.default_rng(int(hashlib.sha256(r['native_id'].encode()).hexdigest()[:8],16))
+              arc=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))]
+              width=widths[cat]*(1+.12*np.sin(arc/17)+.07*np.sin(arc/5.7))
+              for i,(x,y) in enumerate(q):
+                  rr=width[i]/2;dr.ellipse((x-rr,y-rr,x+rr,y+rr),fill=255)
+              core=np.asarray(ink,dtype=np.float32)/255
+              noise=gaussian_filter(rng.normal(0,1,(bh,bw)).astype(np.float32),.7)
+              grain=rng.normal(0,1,(bh,bw)).astype(np.float32)
+              edge=np.asarray(ink.filter(ImageFilter.GaussianBlur(1.3)),dtype=np.float32)/255
+              halo=np.asarray(ink.filter(ImageFilter.GaussianBlur(3.0)),dtype=np.float32)/255
+              alpha=np.clip((.78*core+.25*edge+.20*halo)*(1+.12*noise),0,1)
+              removed=int(np.count_nonzero((alpha>1/255)&~lm));alpha[~lm]=0
+              local=gaussian_filter(rgb,(5,5,0))
+              pigment=np.asarray(colors[cat],dtype=np.float32)[None,None,:]*.72+local*.28
+              pigment=np.clip(pigment+(noise*12+grain*3)[...,None],0,255)
+              rgba=np.dstack((pigment,np.round(alpha*255))).astype(np.uint8)
+              rgba[rgba[:,:,3]==0,:3]=0
+              layer=Image.fromarray(rgba,'RGBA');assert not np.any(rgba[:,:,3][~lm])
+              layer.save(out/'layers'/f'{stem}.png')
+              merged=Image.alpha_composite(crop.convert('RGBA'),layer).convert('RGB')
+              changed=np.any(np.asarray(merged)!=np.asarray(crop),axis=2)
+              assert not np.any(changed&~lm) and not np.any(changed&(rgba[:,:,3]==0))
+              # Re-render historic R4 axis in identical crop; no markers baked into master.
+              oldim=crop.copy();d=ImageDraw.Draw(oldim);d.line([tuple(v-[x0,y0]) for v in old],fill='#b2946a',width=round(widths[cat]),joint='curve')
+              def board_pair(size):
+                  w,h=size;board=Image.new('RGB',(2*w,h+32),'#282820');d=ImageDraw.Draw(board)
+                  d.text((8,8),'R4 - axe valide',fill='#f3dfb2');d.text((w+8,8),'R5 - terre battue',fill='#f3dfb2')
+                  board.paste(oldim.resize(size,Image.Resampling.LANCZOS),(0,32));board.paste(merged.resize(size,Image.Resampling.LANCZOS),(w,32));return board
+              factor=min(1.,900/bw,650/bh);size=(max(1,round(bw*factor)),max(1,round(bh*factor)))
+              board=board_pair(size);board.save(out/'details'/name);boards[rid].append((name,board.copy()))
+              for z,f in [(-1,.125),(0,.25),(1,.5),(2,1.)]:
+                  zs=(max(1,round(bw*f)),max(1,round(bh*f)));board_pair(zs).save(out/'zoom'/f'{stem}-z{z}.png')
+              results.append({'region':rid,'native_id':r['native_id'],'category':cat,'crop_box':r['crop_box'],'r4':base,'r5':m,'smoothing_sigma':sigma,'r4_retained':sigma==0,'points_native_BB':(p/[scale,H/1086]).tolist(),'water_alpha_pixels_before_clip':removed,'water_alpha_pixels_after_clip':0,'changed_pixels':int(changed.sum()),'layer_sha256':sha(out/'layers'/f'{stem}.png'),'r12_review_required':rid=='R12','r12_limitation':'No certified elevation; no volcanic slope or pass claim' if rid=='R12' else None})
+              print(rid,stem,'sigma',sigma,'cost',base['proxy_weighted_length'],m['proxy_weighted_length'],flush=True)
+          for rid,items in boards.items():
+              for _,im in items:im.thumbnail((1500,1000))
+              board=Image.new('RGB',(1500,sum(im.height+24 for _,im in items)),'#282820');d=ImageDraw.Draw(board);y=0
+              for n,im in items:d.text((8,y+4),n,fill='#f3dfb2');board.paste(im,((1500-im.width)//2,y+24));y+=im.height+24
+              board.save(out/'regions'/f'{rid}-comparatif.png')
+          assert set(boards)=={'R02','R04','R05','R12'} and len(results)==len(rows)
+          save('corridors.json',results)
+          summary={'source_commit':report['source_commit'],'source_run':49361664770,'source_r4_report_sha256':sha(prior/'report.json'),'geometry_sha256':sha(gp),'manifest_sha256':sha(manifest),'master_sha256':sha(fp),'mask_sha256':sha(mp),'regions':sorted(boards),'corridors':len(results),'smoothed':sum(not r['r4_retained'] for r in results),'r4_retained':sum(r['r4_retained'] for r in results),'water_alpha_pixels_after_clip':0,'r12_review_required':True,'widths_uhd_px':widths,'zoom_levels':[-1,0,1,2],'limitations':['Visual proxy only, no verified altitude or volcanic pass data. R12 remains subject to human terrain review.','Road layers are experimental, local and independent; no global graph regeneration or runtime integration.','Cost and exposure tolerance +0.5 percent for smoothing only; baseline retained if rejected.','Zoom comparisons are Pillow resampling, not browser tests.','Artistic validation pending.']}
+          summary['output_sha256']={str(p.relative_to(out)):sha(p) for p in out.rglob('*') if p.is_file()}
+          save('report.json',summary);print(json.dumps(summary,indent=2),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bb-v3-ct06-gfx01-r5
+          path: evidence/
+          retention-days: 7
