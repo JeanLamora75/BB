@@ -1,0 +1,61 @@
+name: BB V3 CT04.6 backup verification
+on:
+  push:
+    branches: [spike/world-map-ux-v3]
+    paths: [.github/workflows/bb-v3-ct04-6-backup.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 92ef748f5620209e3653b18db0e4b49ca7e12134
+          path: published
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: bb-v3-ct04-r3-codecs
+          run-id: 49300007523
+          github-token: ${{ github.token }}
+          path: original
+      - name: Verify all published bytes and prepare CT05 inventory
+        run: |
+          mkdir -p evidence
+          python -u - <<'PY'
+          import hashlib,json,collections
+          from pathlib import Path
+          root=Path('published/lab/world/experiments/v3/R3/CT04')
+          orig=Path('original')
+          def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+          sums={l.split(None,1)[1].strip():l.split()[0] for l in (root/'SHA256SUMS.txt').read_text().splitlines() if l.strip()}
+          actual={str(p.relative_to(root)) for p in root.rglob('*') if p.is_file()}
+          assert len(actual)==464 and len(sums)==463 and actual==set(sums)|{'SHA256SUMS.txt'}
+          for n,d in sums.items(): assert sha(root/n)==d,n
+          mf=json.loads((root/'manifest.json').read_text()); report=json.loads((root/'proofs/report.json').read_text())
+          assert sha(root/'manifest.json')==sha(orig/'manifest.json')
+          assert sha(root/'proofs/report.json')==sha(orig/'report.json')
+          assert len(mf['tiles'])==454 and len(report['gates'])==13 and all(report['gates'].values())
+          for t in mf['tiles']:
+              p=t['path']; assert sha(root/p)==sha(orig/p)==t['sha256']
+          for n,d in report['proof_sha256'].items(): assert sha(root/'proofs'/n)==sha(orig/n)==d
+          assert len(report['proof_sha256'])==6
+          expected={t['path'] for t in mf['tiles']}
+          assert len(expected)==454 and expected=={p for p in actual if p.startswith('tiles/')}
+          geo=Path('published/lab/world/assets/geometry/pilot.mjs')
+          geometry_sha=sha(geo)
+          assert geometry_sha==mf['geometry_sha256']
+          raw=geo.read_text(); pilot=json.loads(raw[raw.index('{'):raw.rindex('}')+1])
+          dest=pilot['destinations']; assert len(dest)==340 and len({d['id'] for d in dest})==340
+          assert all(0<=d['x']<=1448 and 0<=d['y']<=1086 for d in dest)
+          result={'status':'pass','main_commit':'92ef748f5620209e3653b18db0e4b49ca7e12134','source_run':49300007523,'files':len(actual),'checksums':len(sums),'original_files_identical':462,'tiles':len(expected),'formats':dict(collections.Counter(t['format'] for t in mf['tiles'])),'gates':report['gates'],'geometry_sha256':geometry_sha,'ct05_destinations':len(dest),'ct05_categories':dict(collections.Counter(d['category'] for d in dest)),'ct05_scope':'inventory only; no visual placement or runtime integration'}
+          Path('evidence/report.json').write_text(json.dumps(result,indent=2))
+          print(json.dumps(result,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bb-v3-ct04-6-verification
+          path: evidence/
+          retention-days: 7
