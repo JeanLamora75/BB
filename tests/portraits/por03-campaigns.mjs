@@ -16,6 +16,7 @@ const quantile=(a,q)=>[...a].sort((x,y)=>x-y)[Math.ceil(a.length*q)-1];
 async function run(configs,workers,contextFor=()=>({})){
   const service=new CompositionService({python,workers,maxQueue:64,timeoutMs:120000});
   const rows=[];const start=performance.now();
+  const firstSeen=new Set();
   try{
     for(let i=0;i<configs.length;i+=16){
       const batch=await Promise.all(configs.slice(i,i+16).map((config,j)=>service.submit({config,mode:'qualification',context:contextFor(i+j)})));
@@ -24,7 +25,22 @@ async function run(configs,workers,contextFor=()=>({})){
         const png=Buffer.from(r.png,'base64');
         assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
         assert.equal(png.readUInt32BE(16),512);assert.equal(png.readUInt32BE(20),512);
-        rows.push({species:configs[i+j].identity.speciesId,png:sha(png),pixels:r.metrics.pixelSha256,...r.metrics});
+        const cfg=configs[i+j], m=r.metrics;
+        assert.ok(Array.isArray(m.alphaExtrema)&&m.alphaExtrema[1]>0);
+        assert.equal(png[25],6,'RGBA required');
+        assert.equal(r.provenance.catalogueSha256,cfg.provenance.catalogueSha256);
+        assert.equal(r.provenance.resourceManifestSha256,cfg.provenance.resourceManifestSha256);
+        for(const [key,ref] of Object.entries(cfg.components)){
+          if(ref===null)assert.ok(['','NONE'].includes(m.nativeSelection[key]),key);
+          else assert.equal(m.nativeSelection[key],ref.id.split('/').at(-1),key);
+        }
+        for(const [key,ref] of Object.entries(cfg.palettes))assert.equal(m.nativeSelection[key],ref.id,key);
+        for(const [key,slot] of [['scars','scar'],['tattoos','tattoo']]){
+          if(cfg.markings[key].length)assert.equal(m.nativeSelection[slot],cfg.markings[key][0].id.split('/').at(-1));
+          else if(slot in m.nativeSelection)assert.ok(['','NONE'].includes(m.nativeSelection[slot]));
+        }
+        const first=!firstSeen.has(m.workerPid);firstSeen.add(m.workerPid);
+        rows.push({species:cfg.identity.speciesId,png:sha(png),pixels:m.pixelSha256,first,wallMs:performance.now()-start,...m});
       }
       if((i+16)%160===0)console.log('progress',workers,Math.min(i+16,configs.length),configs.length);
     }
@@ -46,14 +62,24 @@ try{
     const result=await run(corpus.generated,workers);
     result.throughput=result.count/(result.elapsedMs/1000);
     result.species={};
+    result.conditions={};
+    for(const [label,predicate] of [['cold',r=>r.cold],['warm',r=>!r.cold],['startup',r=>r.first]]){
+      const rows=result.rows.filter(predicate);
+      result.conditions[label]={count:rows.length};
+      for(const key of ['preparationMs','waitMs','compositionMs','encodingMs','rssMiB']){
+        const a=rows.map(r=>r[key]);assert.ok(a.every(Number.isFinite));
+        if(a.length)result.conditions[label][key]={p50:quantile(a,.5),p95:quantile(a,.95),max:Math.max(...a)};
+      }
+    }
     for(const species of ['human','orc','elf','dwarf']){
       const rows=result.rows.filter(r=>r.species===species);
-      result.species[species]={};
+      result.species[species]={targetMs:{human:100,orc:100,elf:200,dwarf:300}[species]};
       for(const key of ['waitMs','compositionMs','encodingMs','rssMiB']){
         const values=rows.map(r=>r[key]);assert.ok(values.every(Number.isFinite),key);
         result.species[species][key]={p50:quantile(values,.5),p95:quantile(values,.95),max:Math.max(...values)};
       }
     }
+    for(const v of Object.values(result.species)){v.targetMet=v.compositionMs.p95<=v.targetMs;v.memoryTargetMet=v.rssMiB.max<=320;}
     report.C3.push(result);save();
   }
 }finally{save();}
