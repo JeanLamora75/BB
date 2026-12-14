@@ -3,6 +3,9 @@ import base64
 import io
 import json
 import platform
+import os
+import psutil
+import zlib
 import re
 import time
 from pathlib import Path
@@ -127,6 +130,6 @@ class Composer:
             if check.format != "PNG" or check.mode != "RGBA" or check.size != (512,512) or check.tobytes() != image.tobytes():
                 reject("INVALID_MASTER")
         return {"ok":True,"png":base64.b64encode(data).decode("ascii"),
-                "metrics":{"compositionMs":(composed-start)*1000,"encodingMs":(time.perf_counter()-composed)*1000,"cacheBytes":self.cache.bytes,"cacheHits":self.cache.hits,"cacheMisses":self.cache.misses},
+                "metrics":{"compositionMs":(composed-start)*1000,"encodingMs":(time.perf_counter()-composed)*1000,"pixelSha256":digest(image.tobytes()),"rssMiB":psutil.Process(os.getpid()).memory_info().rss/(1024*1024),"workerPid":os.getpid(),"cacheBytes":self.cache.bytes,"cacheHits":self.cache.hits,"cacheMisses":self.cache.misses},
                 "provenance":{**config["provenance"],"python":platform.python_version(),"pillow":pillow_version,
-                              "platform":platform.platform(),"pngCompression":6,"context":context,"equipmentReferences":equipment_refs}}
+                              "platform":platform.platform(),"pngCompression":6,"zlib":zlib.ZLIB_RUNTIME_VERSION,"context":context,"equipmentReferences":equipment_refs}}
