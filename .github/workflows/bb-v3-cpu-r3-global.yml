@@ -1,0 +1,147 @@
+name: BB V3 CPU R3 global
+on:
+  push:
+    branches: [spike/world-map-ux-v3]
+    paths: [.github/workflows/bb-v3-cpu-r3-global.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  r3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: bb-v3-cpu-r2-global
+          run-id: 49240211468
+          github-token: ${{ github.token }}
+          path: r2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy==2.2.6 pillow==11.3.0 scipy==1.15.3
+      - name: R3 deterministic natural finishing
+        run: |
+          mkdir -p evidence work
+          python -u - <<'PY'
+          import hashlib,json,resource,time,traceback
+          from pathlib import Path
+          import numpy as np
+          from PIL import Image,ImageDraw
+          from scipy.ndimage import gaussian_filter,distance_transform_edt,laplace
+          r=Path('r2'); out=Path('evidence')
+          def sha(p):
+              h=hashlib.sha256()
+              with open(p,'rb') as f:
+                  for b in iter(lambda:f.read(1048576),b''): h.update(b)
+              return h.hexdigest()
+          def smooth(x):
+              x=np.clip(x,0,1); return x*x*(3-2*x)
+          report={'status':'started','production':False,'source_run':49240211468,'source_artifact':16729083317,'method':'deterministic CPU finishing; no new generative inference','license':'weights not commercially qualified','river_detection':'color heuristic only; no certified river network'}
+          try:
+              p=r/'r2-natural-global.png'; m=r/'mask-uhd.png'
+              assert sha(p)=='fa2c6e2225038e9152c65ff750d13762cd0c644ae189d20747c112541fcd98ca'
+              assert sha(m)=='e70d70eef1a15f4d358a10e85628efba5df44135808ccdd7e7dd8eca2f9b189b'
+              prior=json.loads((r/'report.json').read_text())
+              W,H=10464,7848
+              im=Image.open(p).convert('RGB'); mask=Image.open(m).convert('L')
+              assert im.size==mask.size==(W,H)
+              assert set(np.unique(np.asarray(mask)))=={0,255}
+              # Validate geometry directly against the authenticated original mask.
+              kp=Path('lab/world/experiments/v3/R00/master/R00-V3-masque-officiel.png')
+              assert sha(kp)=='6c6449963579c023983d2abf34197f89160390acbbc70342ee97fecd735dd5e1'
+              ref=Image.open(kp).convert('L').resize((2616,1962),Image.Resampling.NEAREST).resize((W,H),Image.Resampling.NEAREST)
+              assert np.array_equal(np.asarray(ref),np.asarray(mask))
+              del ref
+              src=np.asarray(im); land=np.asarray(mask)>127
+              final=np.memmap('work/final.dat',mode='w+',dtype=np.uint8,shape=(H,W,3))
+              changed=water_changed=core_changed=coast_changed=river_candidates=0
+              gx=np.zeros(W-1,np.float64); gy=np.zeros(H-1,np.float64)
+              prev=None; start=time.monotonic()
+              for y in range(0,H,128):
+                  end=min(H,y+128); lo=max(0,y-96); hi=min(H,end+96); s=slice(y-lo,end-lo)
+                  a=np.array(src[lo:hi],np.float32); l=land[lo:hi]
+                  dist=distance_transform_edt(l) if not l.all() else np.full(l.shape,120.,np.float32)
+                  # Keep water and the immediate 3px terrestrial contour immutable.
+                  gate=smooth((dist-3)/12).astype(np.float32)
+                  coast=(1-smooth((dist-18)/50))*gate
+                  interior=smooth((dist-24)/48).astype(np.float32)
+                  lum=a.mean(2); rr,gg,bb=a[:,:,0],a[:,:,1],a[:,:,2]
+                  # Conservative water-like pixels inland: no erosion, dilation or path displacement.
+                  river=smooth((bb-rr-8)/18)*smooth((gg-rr-2)/18)*interior
+                  green=smooth((gg-rr-4)/24)*smooth((gg-bb-2)/20)
+                  edge=np.abs(laplace(lum))
+                  micro=(lum-gaussian_filter(lum,1.3))*(1-.75*smooth((edge-4)/18))
+                  mid=lum-gaussian_filter(lum,5)
+                  # Suppress bright land-side coastal halos, preserve coastline coordinates.
+                  halo=np.clip(lum-gaussian_filter(lum,3)-2,0,12)*coast
+                  correction=-.42*halo+interior*(.22*micro+.13*mid)*(0.65+.35*green)*(1-.8*river)
+                  chroma=a-lum[:,:,None]
+                  q=a+correction[:,:,None]-.045*interior[:,:,None]*chroma
+                  # Local contrast for blue/green inland water-like pixels only.
+                  q+=river[:,:,None]*np.stack([-.7*mid-1.,-.35*mid,-.2*mid+.8],axis=2)
+                  q=np.clip(np.rint(a+np.clip(q-a,-9,9)*gate[:,:,None]),0,255).astype(np.uint8)
+                  b=src[y:end]; z=q[s].copy(); lock=dist[s]<=3; z[lock]=b[lock]
+                  ch=np.any(z!=b,axis=2)
+                  changed+=int(ch.sum()); water_changed+=int(ch[~l[s]].sum()); core_changed+=int(ch[lock].sum())
+                  coast_changed+=int((ch & (dist[s]>3) & (dist[s]<=24)).sum())
+                  river_candidates+=int((river[s]>.5).sum())
+                  final[y:end]=z
+                  d=z.astype(np.float32)-b
+                  gx+=np.abs(np.diff(d,axis=1)).sum(axis=(0,2),dtype=np.float64)
+                  gy[y:end-1]=np.abs(np.diff(d,axis=0)).mean(axis=(1,2))
+                  if prev is not None: gy[y-1]=np.abs(d[0]-prev).mean()
+                  prev=d[-1].copy()
+              assert water_changed==core_changed==0
+              final.flush(); gx/=H*3
+              X=[x*4 for x in prior['grid']['x']]; Y=[y*4 for y in prior['grid']['y']]
+              bx=sorted(set(X[1:]+[x+1024 for x in X[:-1]])); by=sorted(set(Y[1:]+[y+1024 for y in Y[:-1]]))
+              junctions=[]
+              for j in prior['raw_junctions']:
+                  x0,y0,x1,y1=j['box']; d=np.array(final[y0:y1,x0:x1],np.float32)-src[y0:y1,x0:x1]
+                  junctions.append({'box':j['box'],'row':j['row'],'col':j['col'],'r3_gradient':float((np.abs(np.diff(d,axis=0)).mean()+np.abs(np.diff(d,axis=1)).mean())/2)})
+              result=Image.fromarray(np.asarray(final)); result.save(out/'r3-global.png')
+              mask.save(out/'mask-uhd.png')
+              preview=result.resize((2616,1962),Image.Resampling.LANCZOS); preview.save(out/'preview.png')
+              panel=Image.new('RGB',(2616,1011),'white'); draw=ImageDraw.Draw(panel)
+              for i,(name,a) in enumerate([('R2 Natural',im),('R3 Finishing',result)]):
+                  draw.text((i*1308+8,8),name,fill='black'); panel.paste(a.resize((1308,981),Image.Resampling.LANCZOS),(i*1308,30))
+              panel.save(out/'comparison.png')
+              # Actual 1:1 crops: previous worst junction, a coastline, and inland water-like candidate.
+              worst=prior['worst_raw_junction']['box']; cx=(worst[0]+worst[2])//2; cy=(worst[1]+worst[3])//2
+              # Search representative coastal and inland water-color crops on the original master.
+              small=np.asarray(im.resize((2616,1962),Image.Resampling.BOX),dtype=np.float32)
+              lm=np.asarray(mask.resize((2616,1962),Image.Resampling.NEAREST))>127
+              ds=distance_transform_edt(lm)
+              score=gaussian_filter(((ds>0)&(ds<8)).astype(np.float32),18)
+              score[:64]=score[-64:]=0; score[:,:64]=score[:,-64:]=0
+              yy,xx=np.unravel_index(score.argmax(),score.shape); coastal=(int(xx*4),int(yy*4))
+              rs=gaussian_filter(((small[:,:,2]-small[:,:,0]>15)&(small[:,:,1]-small[:,:,0]>8)&(ds>12)).astype(np.float32),18)
+              rs[:64]=rs[-64:]=0; rs[:,:64]=rs[:,-64:]=0
+              yy,xx=np.unravel_index(rs.argmax(),rs.shape); inland=(int(xx*4),int(yy*4))
+              detail=Image.new('RGB',(1024,3*542),'white'); draw=ImageDraw.Draw(detail)
+              crops=[]
+              for j,(label,(x,y)) in enumerate([('R2 worst junction',(cx,cy)),('Coast',coastal),('Inland water-color candidate',inland)]):
+                  box=(x-256,y-256,x+256,y+256); crops.append({'label':label,'box':box})
+                  for i,(name,a) in enumerate([('R2',im),('R3',result)]):
+                      draw.text((i*512+8,j*542+8),label+' '+name,fill='black'); detail.paste(a.crop(box),(i*512,j*542+30))
+              detail.save(out/'details.png')
+              report.update(status='success',output_size=[W,H],source_sha256=sha(p),mask_source_sha256=sha(m),mask_pixels_identical=True,changed_pixels=changed,water_changed=water_changed,core_contour_changed=core_changed,former_R2_coast_band_changed=coast_changed,river_candidate_pixels=river_candidates,coast_lock_px=3,previous_coast_lock_px=24,band_height=128,halo=96,correction_cap=9,seam_x=[{'coordinate':x,'jump':float(gx[x-1])} for x in bx],seam_y=[{'coordinate':y,'jump':float(gy[y-1])} for y in by],junctions=junctions,median_x=float(np.median(gx)),median_y=float(np.median(gy)),detail_crops=crops,seconds=time.monotonic()-start)
+          except Exception:
+              report['status']='failed'; report['error']=traceback.format_exc(); raise
+          finally:
+              report['peak_rss_kib']=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+              report['outputs']={p.name:sha(p) for p in out.glob('*.png')}
+              (out/'report.json').write_text(json.dumps(report,indent=2))
+              print(json.dumps({k:v for k,v in report.items() if k not in ('junctions','seam_x','seam_y')},indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bb-v3-cpu-r3-global
+          path: evidence/
+          retention-days: 7
