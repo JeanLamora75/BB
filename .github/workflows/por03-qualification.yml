@@ -1,0 +1,32 @@
+name: POR03 qualification
+on:
+  push:
+    branches: [spike/por03-portrait-composition]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    if: github.ref == 'refs/heads/spike/por03-portrait-composition'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt
+      - name: Python integration and regression
+        run: python -m unittest scripts.portraits.v2.por01.test_contract scripts.portraits.v2.por02.test_generator scripts.portraits.v2.por03.test_composer -v
+      - name: Node native worker integration
+        if: always()
+        run: node --test tests/portraits/composition-service.test.mjs
