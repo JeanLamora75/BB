@@ -99,3 +99,31 @@ Les états ci-dessous remplacent les états intermédiaires ci-dessus. Sources :
 | POR01-CA20 | PARTIEL | Retour arrière transactionnel SQL sur fixture réussi ; préservation visuelle d’une conversion réelle non démontrée |
 
 Bilan : 15 PASS, 4 PARTIEL, 1 BLOQUÉ. Les résultats R2/R3 démontrent la compatibilité des sélections, pas une recomposition visuelle. GAP13 démontré ; GAP14 partiel (écritures réelles et registre permanent) ; GAP15 ouvert (audit réel) ; GAP16 partiel (bundle immuable archivé, granularité et provenance historique restantes). POR01 non clôturé.
+
+## Qualification finale du socle disponible — 14 décembre 2026
+CI [49231332253](https://github.com/JeanLamora75/BB/actions/runs/49231332253) : succès intégral, 7 tests Python, 5 Node (dont savePlayer sur PostgreSQL), 1200 sélections historiques, retour arrière SQL et refus du déploiement sur table non vide. Reçu, node.txt et postgres.txt relus dans Git. Le propriétaire déclare la table locale vide ; aucun accès ni changement local.
+
+| Critère | Verdict actualisé |
+|---|---|
+| CA01 | PASS — 44 colonnes en recette |
+| CA02 | PARTIEL — aucun portrait et refus des modes invalides en écriture réelle ; personnalisé positif seulement au pont, procédural candidat non homologué |
+| CA03 | PASS — créations et modifications ambiguës refusées par savePlayer, données préservées |
+| CA04 | À CONFIRMER — zéro joueur déclaré par propriétaire, audit SQL non exécuté |
+| CA05 | PASS — schéma exécutable |
+| CA06 | PASS — huit identités structurelles |
+| CA07 | PASS — cohérence identité |
+| CA08 | PASS — aucune substitution |
+| CA09 | PASS — composants requis |
+| CA10 | PASS — facultatifs |
+| CA11 | PASS — non applicable |
+| CA12 | PASS — synchronisation |
+| CA13 | PARTIEL — révisions figées au commit source, provenance moteur historique non attestée |
+| CA14 | PASS — intégrité SHA-256 |
+| CA15 | PASS — candidats refusés en production |
+| CA16 | PASS — ressources historiques indisponibles refusées |
+| CA17 | PASS — seed non autoritaire |
+| CA18 | PASS — transition d'apparence |
+| CA19 | PASS — validation locale |
+| CA20 | PASS CONDITIONNEL — installation préventive sur table vide et rollback de recette réussis ; conversion visuelle sans objet si zéro joueur confirmé |
+
+Bilan : 16 PASS, 1 PASS conditionnel, 2 PARTIEL, 1 À CONFIRMER. Ne pas homologuer artificiellement les ressources ni inventer de provenance. Aucun déploiement local, aucun changement main/Jira.
