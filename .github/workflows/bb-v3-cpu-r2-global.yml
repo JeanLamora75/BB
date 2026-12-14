@@ -1,0 +1,191 @@
+name: BB V3 CPU R2 global
+on:
+  push:
+    branches: [spike/world-map-ux-v3]
+    paths: [.github/workflows/bb-v3-cpu-r2-global.yml]
+permissions:
+  contents: read
+jobs:
+  global:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CUDA_VISIBLE_DEVICES: ''
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install spandrel==0.4.2 numpy==2.2.6 pillow==11.3.0 scipy==1.15.3
+      - name: Global authenticated Natural CPU
+        run: |
+          mkdir -p evidence work
+          python -u - <<'PY'
+          import hashlib,json,time,urllib.request,traceback,resource,shutil,os
+          from pathlib import Path
+          import numpy as np
+          import torch
+          from spandrel import ModelLoader
+          from PIL import Image,ImageDraw
+          from scipy.ndimage import distance_transform_edt,gaussian_filter,laplace
+          out=Path('evidence'); work=Path('work')
+          root=Path('lab/world/experiments/v3/R00/master')
+          def sha(p):
+              h=hashlib.sha256()
+              with open(p,'rb') as f:
+                  for b in iter(lambda:f.read(1048576),b''): h.update(b)
+              return h.hexdigest()
+          def smooth(a):
+              a=np.clip(a,0,1); return a*a*(3-2*a)
+          def disk(name,shape,dtype):
+              return np.memmap(work/name,mode='w+',shape=shape,dtype=dtype)
+          def png(a,name):
+              Image.fromarray(np.asarray(a)).save(out/name)
+          report={'status':'started','production':False,'device':'cpu','external_gpu_requests':0,'license':'weights not commercially qualified','source_commit':os.environ.get('GITHUB_SHA'),'variant':'R2-Natural'}
+          try:
+              mp=root/'R00-V3-4secteurs-HD-assemble.png'; kp=root/'R00-V3-masque-officiel.png'
+              assert sha(mp)=='84c01f7bc3d3e8388988ea7dc2f83f94230bc12ace494e4c043cc5bc4c80a59c'
+              assert sha(kp)=='6c6449963579c023983d2abf34197f89160390acbbc70342ee97fecd735dd5e1'
+              master=Image.open(mp).convert('RGB'); mask=Image.open(kp).convert('L')
+              assert master.size==(2616,1962) and mask.size==(1792,1344)
+              assert set(np.unique(np.asarray(mask)))=={0,255}
+              W,H=10464,7848
+              report.update(master_sha256=sha(mp),mask_sha256=sha(kp),output_size=[W,H],gain=.65,cap=16,mid_gain=.35,locked_distance=24,transition=48,band_height=128,halo=80)
+              report['free_disk_start']=shutil.disk_usage('.').free
+              assert report['free_disk_start']>5*1024**3
+              base=disk('base',(H,W,3),'uint8'); base[:]=np.asarray(master.resize((W,H),Image.Resampling.LANCZOS))
+              # Match R2: official mask -> master grid -> x4 nearest.
+              land=disk('land',(H,W),'uint8'); land[:]=np.asarray(mask.resize(master.size,Image.Resampling.NEAREST).resize((W,H),Image.Resampling.NEAREST))
+              png(land,'mask-uhd.png')
+              weights=Path('model.pth')
+              url='https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.2.4/RealESRGAN_x4plus_anime_6B.pth'
+              urllib.request.urlretrieve(url,weights)
+              assert sha(weights)=='f872d837d3c90ed2e05227bed711af5671a6fd1c9f7d7e91c911a61f155e99da'
+              report.update(weights_sha256=sha(weights),weights_url=url)
+              torch.set_num_threads(4)
+              model=ModelLoader(device='cpu').load_from_file(str(weights)).eval(); assert model.scale==4
+              # Evenly distribute final positions to avoid narrow last stride / triple overlap.
+              def axis(n):
+                  return [round(v) for v in np.linspace(0,n-256,int(np.ceil((n-256)/192))+1)]
+              xs=axis(2616); ys=axis(1962)
+              X=[x*4 for x in xs]; Y=[y*4 for y in ys]
+              report['grid']={'x':xs,'y':ys,'tiles':len(xs)*len(ys)}
+              def window(p,i):
+                  w=np.ones(1024,np.float32)
+                  if i:
+                      n=p[i-1]+1024-p[i]; w[:n]=smooth(np.linspace(0,1,n,dtype=np.float32))
+                  if i+1<len(p):
+                      n=p[i]+1024-p[i+1]; w[-n:]=1-smooth(np.linspace(0,1,n,dtype=np.float32))
+                  return w
+              # Store each tile on disk; compare every adjacent pair and every four-way junction.
+              t=time.monotonic()
+              for j,y in enumerate(ys):
+                  for i,x in enumerate(xs):
+                      a=np.asarray(master.crop((x,y,x+256,y+256))).copy()
+                      with torch.inference_mode():
+                          b=model(torch.from_numpy(a).permute(2,0,1).unsqueeze(0).float()/255).clamp(0,1)[0].permute(1,2,0).numpy()*255
+                      assert b.shape==(1024,1024,3) and np.isfinite(b).all()
+                      np.save(work/f't{j}-{i}.npy',b.astype(np.float32))
+                  print('tile row',j+1,'/',len(ys),flush=True)
+              report['inference_seconds']=time.monotonic()-t
+              def tile(j,i): return np.load(work/f't{j}-{i}.npy',mmap_mode='r')
+              def mae(a,b): return float(np.abs(a-b).mean())
+              overlaps=[]; junctions=[]
+              for j,y in enumerate(Y):
+                  for i,x in enumerate(X):
+                      a=tile(j,i)
+                      if i+1<len(X):
+                          n=x+1024-X[i+1]; overlaps.append({'axis':'x','row':j,'col':i,'width':n,'mae':mae(a[:,-n:],tile(j,i+1)[:,:n])})
+                      if j+1<len(Y):
+                          n=y+1024-Y[j+1]; overlaps.append({'axis':'y','row':j,'col':i,'width':n,'mae':mae(a[-n:],tile(j+1,i)[:n])})
+                      if i+1<len(X) and j+1<len(Y):
+                          nx=x+1024-X[i+1]; ny=y+1024-Y[j+1]
+                          q=[a[-ny:,-nx:],tile(j,i+1)[-ny:,:nx],tile(j+1,i)[:ny,-nx:],tile(j+1,i+1)[:ny,:nx]]
+                          junctions.append({'row':j,'col':i,'box':[X[i+1],Y[j+1],x+1024,y+1024],'max_pair_mae':max(mae(a,b) for k,a in enumerate(q) for b in q[k+1:])})
+              report.update(raw_overlaps=overlaps,raw_junctions=junctions)
+              raw=disk('raw',(H,W,3),'float32')
+              # Blend one strip at a time; weights are normalized and coverage checked.
+              min_weight=10.; max_weight=0.
+              for y0 in range(0,H,128):
+                  y1=min(H,y0+128); acc=np.zeros((y1-y0,W,3),np.float32); den=np.zeros(acc.shape[:2],np.float32)
+                  for j,y in enumerate(Y):
+                      lo=max(y,y0); hi=min(y+1024,y1)
+                      if lo>=hi: continue
+                      wy=window(Y,j)[lo-y:hi-y]
+                      for i,x in enumerate(X):
+                          w=wy[:,None]*window(X,i)[None,:]
+                          acc[lo-y0:hi-y0,x:x+1024]+=tile(j,i)[lo-y:hi-y]*w[:,:,None]
+                          den[lo-y0:hi-y0,x:x+1024]+=w
+                  assert np.allclose(den,1,atol=2e-6)
+                  min_weight=min(min_weight,float(den.min())); max_weight=max(max_weight,float(den.max()))
+                  raw[y0:y1]=acc/den[:,:,None]
+              raw.flush(); report['weight_range']=[min_weight,max_weight]
+              final=disk('final',(H,W,3),'uint8')
+              # Halo exceeds coast transition and Gaussian radius: no strip-edge artifacts.
+              changed=locked_count=protected_changed=0; base_e=final_e=0.
+              gx=np.zeros(W-1,np.float64); gy=np.zeros(H-1,np.float64); prev=None
+              for y0 in range(0,H,128):
+                  y1=min(H,y0+128); lo=max(0,y0-80); hi=min(H,y1+80); s=slice(y0-lo,y1-lo)
+                  b=np.array(base[lo:hi],np.float32); d=np.array(raw[lo:hi])-b
+                  m=np.asarray(land[lo:hi])>127
+                  dist=distance_transform_edt(m) if not m.all() else np.full(m.shape,100.,np.float32)
+                  coast=smooth((dist-24)/48).astype(np.float32); lock=dist[s]<=24
+                  broad=gaussian_filter(d,(5,5,0)); small=gaussian_filter(d,(1.1,1.1,0))
+                  compatible=smooth((28-np.abs(broad).mean(2))/18)
+                  edge=np.abs(laplace(b.mean(2))); gate=1-.65*smooth((edge-5)/20)
+                  correction=np.clip(.65*((d-small)*gate[:,:,None]+.35*(small-broad)),-16,16)
+                  f=np.clip(np.rint(b+correction*(coast*compatible)[:,:,None]),0,255).astype(np.uint8)
+                  q=f[s].copy(); ref=np.asarray(base[y0:y1]); q[lock]=ref[lock]
+                  ch=np.any(q!=ref,axis=2); changed+=int(ch.sum()); locked_count+=int(lock.sum()); protected_changed+=int(ch[lock].sum())
+                  final[y0:y1]=q
+                  # Energy includes halo so internal strip edges do not bias the metric.
+                  f[s]=q
+                  base_e+=float(np.abs(laplace(b.mean(2))[s]).sum(dtype=np.float64))
+                  final_e+=float(np.abs(laplace(f.astype(np.float32).mean(2))[s]).sum(dtype=np.float64))
+                  delta=q.astype(np.float32)-ref
+                  gx+=np.abs(np.diff(delta,axis=1)).sum(axis=(0,2),dtype=np.float64)
+                  gy[y0:y1-1]=np.abs(np.diff(delta,axis=0)).mean(axis=(1,2))
+                  if prev is not None: gy[y0-1]=np.abs(delta[0]-prev).mean()
+                  prev=delta[-1].copy()
+              assert protected_changed==0
+              final.flush(); gx/=H*3
+              bx=sorted(set(X[1:]+[x+1024 for x in X[:-1]])); by=sorted(set(Y[1:]+[y+1024 for y in Y[:-1]]))
+              report.update(changed_pixels=changed,protected_pixels=locked_count,protected_changed=protected_changed,baseline_energy=base_e/(W*H),final_energy=final_e/(W*H),seam_x=[{'coordinate':x,'jump':float(gx[x-1])} for x in bx],seam_y=[{'coordinate':y,'jump':float(gy[y-1])} for y in by],median_x=float(np.median(gx)),median_y=float(np.median(gy)))
+              for j in junctions:
+                  x0,y0,x1,y1=j['box']; d=np.array(final[y0:y1,x0:x1],np.float32)-base[y0:y1,x0:x1]
+                  j['final_gradient']=float((np.abs(np.diff(d,axis=0)).mean()+np.abs(np.diff(d,axis=1)).mean())/2)
+              png(final,'r2-natural-global.png')
+              # Full resolution baseline, plus true previews and worst junction detail.
+              png(base,'lanczos.png')
+              preview=Image.fromarray(np.asarray(final)); preview.thumbnail((2616,1962),Image.Resampling.LANCZOS); preview.save(out/'preview.png')
+              panel=Image.new('RGB',(2616,1011),'white'); draw=ImageDraw.Draw(panel)
+              for i,(name,a) in enumerate([('Lanczos',base),('R2 Natural',final)]):
+                  im=Image.fromarray(np.asarray(a)); im.thumbnail((1308,981),Image.Resampling.LANCZOS); draw.text((i*1308+8,8),name,fill='black'); panel.paste(im,(i*1308,30))
+              panel.save(out/'comparison.png')
+              worst=max(junctions,key=lambda j:j['max_pair_mae']); x0,y0,x1,y1=worst['box']; cx=(x0+x1)//2; cy=(y0+y1)//2
+              box=(cx-256,cy-256,cx+256,cy+256)
+              p=Image.new('RGB',(1024,542),'white'); draw=ImageDraw.Draw(p)
+              for i,(name,a) in enumerate([('Lanczos',base),('R2 Natural',final)]):
+                  draw.text((i*512+8,8),name,fill='black'); p.paste(Image.fromarray(np.asarray(a[box[1]:box[3],box[0]:box[2]])),(i*512,30))
+              p.save(out/'junction-detail.png'); report['worst_raw_junction']=worst
+              report['status']='success'
+          except Exception:
+              report['status']='failed'; report['error']=traceback.format_exc(); raise
+          finally:
+              report['peak_rss_kib']=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+              report['outputs']={p.name:sha(p) for p in out.glob('*.png')}
+              (out/'report.json').write_text(json.dumps(report,indent=2))
+              print(json.dumps({k:v for k,v in report.items() if k not in ('raw_overlaps','raw_junctions','seam_x','seam_y')},indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bb-v3-cpu-r2-global
+          path: evidence/
+          retention-days: 7
