@@ -1,4 +1,4 @@
-name: BB V3 CT06-GEN02 candidate backbone
+name: BB V3 CT06-GEN02-R3 multicriteria backbone
 on:
   push:
     branches: [spike/world-map-ux-v3]
@@ -9,7 +9,7 @@ permissions:
 jobs:
   backbone:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,6 +33,18 @@ jobs:
           run-id: 49377849130
           github-token: ${{ github.token }}
           path: gfx
+      - uses: actions/download-artifact@v4
+        with:
+          name: bb-v3-ct06-gen02
+          run-id: 49383736739
+          github-token: ${{ github.token }}
+          path: r2
+      - uses: actions/download-artifact@v4
+        with:
+          name: bb-v3-ct06-gen02
+          run-id: 49382677831
+          github-token: ${{ github.token }}
+          path: r1
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -54,7 +66,7 @@ jobs:
           def load(p):
               s=p.read_text();return json.loads(s if p.suffix=='.json' else s[s.index('{'):s.rindex('}')+1])
           def save(n,v):(out/n).write_text(json.dumps(v,ensure_ascii=False,indent=2,allow_nan=False))
-          for folder in ['topology','gen01','gfx']:
+          for folder in ['topology','gen01','gfx','r1','r2']:
               p=Path(folder);r=load(p/'report.json')
               for n,h in r['output_sha256'].items():assert sha(p/n)==h,(folder,n)
           tr=load(Path('topology/report.json'));gr=load(Path('gfx/report.json'))
@@ -110,50 +122,120 @@ jobs:
               a=(Y*nx+X)[ok];b=(VY*nx+VX)[ok];w=((cost[Y,X]+cost[VY,VX])*.5*step*math.hypot(dx,dy))[ok]
               rr.extend([a,b]);cc.extend([b,a]);ww.extend([w,w])
           graph=coo_matrix((np.concatenate(ww),(np.concatenate(rr),np.concatenate(cc))),shape=(ny*nx,ny*nx)).tocsr()
-          # Metric closure then MST; union of grid edges makes shared trunks explicit.
-          grid_edges=set();logical=[];pair_rows=[]
+          # Shared route catalogue: compute each land-component closure only once.
+          import networkx as nx
+          configurations={
+              'R1_REPLAY':(0.,0.,0.,0.),
+              'R2_REPLAY':(0.,1.,0.,0.),
+              'COMPACT':(.62,.18,.10,.10),
+              'BALANCED':(.38,.30,.22,.10),
+              'RESILIENT':(.22,.32,.38,.08),
+              'SHARED':(.35,.18,.17,.30)}
+          catalog=[]
+          def edge_len(e):return float(np.linalg.norm(center(e[0])-center(e[1]))/scale[0])
           for group,ids in sorted(groups.items()):
               ids=sorted(ids);vs=[snaps[i] for i in ids]
               if len(ids)<2:continue
               dist,pred=dijkstra(graph,directed=False,indices=vs,return_predecessors=True)
-              pairs=sorted((float(dist[a,vs[b]]),a,b) for a in range(len(ids)) for b in range(a+1,len(ids)) if math.isfinite(dist[a,vs[b]]))
-              parent=list(range(len(ids)))
-              def find(a):
-                  while parent[a]!=a:parent[a]=parent[parent[a]];a=parent[a]
-                  return a
-              selected=[]
-              for w,a,b in pairs:
-                  if find(a)==find(b):continue
-                  parent[find(a)]=find(b);selected.append((w,a,b,'mst'))
-              assert len(selected)==len(ids)-1
-              # Add complementary corridors ranked by actual detour rather than first eligible distance.
-              adj=collections.defaultdict(list)
-              for w,a,b,_ in selected:adj[a].append((b,w));adj[b].append((a,w))
-              def trip(a,b):
-                  dd={a:0.};q=[(0.,a)]
-                  while q:
-                      l,u=heapq.heappop(q)
-                      if l!=dd[u]:continue
-                      if u==b:return l
-                      for v,w in adj[u]:
-                          n=l+w
-                          if n<dd.get(v,math.inf):dd[v]=n;heapq.heappush(q,(n,v))
-                  return math.inf
-              budget=max(0,len(ids)//5)
-              while budget:
-                  options=[(trip(a,b)/w,w,a,b) for w,a,b in pairs if w>0 and trip(a,b)>1.5*w]
-                  if not options:break
-                  ratio,w,a,b=max(options,key=lambda x:(x[0],-x[1],-x[2],-x[3]))
-                  selected.append((w,a,b,'resilience'));adj[a].append((b,w));adj[b].append((a,w));budget-=1
-              for w,a,b,kind in selected:
-                  v=vs[b];path=[v]
-                  while v!=vs[a]:
-                      v=int(pred[a,v]);assert v>=0;path.append(v)
-                  path.reverse()
-                  for u,v in zip(path,path[1:]):grid_edges.add(tuple(sorted((u,v))))
-                  logical.append({'from':ids[a],'to':ids[b],'kind':kind,'grid_cost':w,'grid_steps':len(path)-1})
-              pair_rows.extend({'from':ids[a],'to':ids[b],'best_grid_cost':w,'selected_network_metric_cost':trip(a,b)} for w,a,b in pairs)
-              print('component',group,'metros',len(ids),'selected',len(selected),flush=True)
+              pairs=[]
+              for a in range(len(ids)):
+                  for b in range(a+1,len(ids)):
+                      w=float(dist[a,vs[b]])
+                      if not math.isfinite(w):continue
+                      v=vs[b];path=[v]
+                      while v!=vs[a]:
+                          v=int(pred[a,v]);assert v>=0;path.append(v)
+                      es=frozenset(tuple(sorted((u,v))) for u,v in zip(path,path[1:]))
+                      pairs.append((w,a,b,es,len(path)-1))
+              pairs.sort(key=lambda t:(t[0],t[1],t[2]));del dist,pred
+              catalog.append((group,ids,vs,pairs))
+          lengths={e:edge_len(e) for _,_,_,pairs in catalog for _,_,_,es,_ in pairs for e in es}
+          def state(ids,vs,pairs,chosen):
+              used=set().union(*(p[3] for p in chosen))
+              g=nx.Graph();g.add_edges_from(used)
+              for v in vs:g.add_node(v)
+              # Physical shared-grid distances, not logical graph proxy.
+              for a,b in g.edges:g[a][b]['weight']=float(graph[a,b])
+              ds={v:nx.single_source_dijkstra_path_length(g,v) for v in vs}
+              ratios=[ds[vs[a]].get(vs[b],math.inf)/w for w,a,b,_,_ in pairs if w>0]
+              # A bridge is weighted by the number of metro pairs it disconnects.
+              critical=0.
+              bridges=list(nx.bridges(g));bg=g.copy();bg.remove_edges_from(bridges)
+              comps=list(nx.connected_components(bg));owner={v:i for i,c in enumerate(comps) for v in c}
+              tree=nx.Graph();tree.add_nodes_from(range(len(comps)))
+              tree.add_edges_from((owner[a],owner[b]) for a,b in bridges)
+              counts=collections.Counter(owner[v] for v in vs)
+              for component in nx.connected_components(tree):
+                  root=min(component);order=list(nx.bfs_tree(tree,root).edges());sub={v:counts[v] for v in component};total=sum(sub.values())
+                  for a,b in reversed(order):critical+=sub[b]*(total-sub[b])*edge_len((0,1));sub[a]+=sub[b]
+              total_length=sum(lengths[e] for e in used)
+              occurrence_length=sum(sum(lengths[e] for e in p[3]) for p in chosen)
+              return {'used':used,'lengthBB':total_length,'occurrence_lengthBB':occurrence_length,'max_ratio':max(ratios,default=1.),'p95_ratio':float(np.percentile(ratios,95)) if ratios else 1.,'mean_ratio':float(np.mean(ratios)) if ratios else 1.,'bridge_exposure':critical,'grid_bridges':len(bridges),'ratios':ratios}
+          # Fast shortlist by marginal length and logical detour; exact shared-grid scoring for finalists.
+          outcomes={}
+          for name,weights in configurations.items():
+              union=set();records=[];pair_rows_cfg=[];component_stats=[]
+              for group,ids,vs,pairs in catalog:
+                  parent=list(range(len(ids)))
+                  def find(a):
+                      while parent[a]!=a:parent[a]=parent[parent[a]];a=parent[a]
+                      return a
+                  selected=[]
+                  for p in pairs:
+                      w,a,b,es,_=p
+                      if find(a)==find(b):continue
+                      parent[find(a)]=find(b);selected.append(p)
+                  assert len(selected)==len(ids)-1
+                  mst_count=len(selected);initial=state(ids,vs,pairs,selected)
+                  budget=len(ids)//5
+                  while budget:
+                      mg=nx.Graph();mg.add_weighted_edges_from((a,b,w) for w,a,b,_,_ in selected)
+                      dd=dict(nx.all_pairs_dijkstra_path_length(mg))
+                      options=[]
+                      used=set().union(*(p[3] for p in selected))
+                      for p in pairs:
+                          w,a,b,es,_=p
+                          if p in selected or w<=0:continue
+                          ratio=dd[a][b]/w
+                          if ratio<=1.5:continue
+                          extra=sum(lengths[e] for e in es-used)
+                          share=1-extra/max(sum(lengths[e] for e in es),1e-9)
+                          options.append((p,ratio,extra,share))
+                      if not options:break
+                      if name=='R1_REPLAY':winner=options[0][0]
+                      elif name=='R2_REPLAY':winner=max(options,key=lambda o:(o[1],-o[0][0],-o[0][1],-o[0][2]))[0]
+                      else:
+                          # Union shortlist captures cheap, high-detour and high-sharing alternatives.
+                          shortlist={}
+                          for key in [lambda o:o[2],lambda o:-o[1],lambda o:-o[3],lambda o:o[2]/max(o[1]-1,1e-9)]:
+                              for o in sorted(options,key=key)[:3]:shortlist[(o[0][1],o[0][2])]=o
+                          current=state(ids,vs,pairs,selected)
+                          ranked=[]
+                          for p,ratio,extra,share in shortlist.values():
+                              trial=state(ids,vs,pairs,selected+[p])
+                              wl,wd,wr,ws=weights
+                              score=wl*trial['lengthBB']/max(initial['lengthBB'],1e-9)+wd*(.55*trial['max_ratio']+.45*trial['p95_ratio'])/max(.55*initial['max_ratio']+.45*initial['p95_ratio'],1e-9)+wr*trial['bridge_exposure']/max(initial['bridge_exposure'],1e-9)+ws*(1-share)
+                              ranked.append((score,p[1],p[2],p))
+                          winner=min(ranked,key=lambda t:t[:3])[3]
+                      selected.append(winner);budget-=1
+                  final=state(ids,vs,pairs,selected);union.update(final['used'])
+                  component_stats.append({k:v for k,v in final.items() if k not in ['used','ratios']})
+                  for j,(w,a,b,es,n) in enumerate(selected):records.append({'from':ids[a],'to':ids[b],'kind':'mst' if j<mst_count else 'resilience','grid_cost':w,'grid_steps':n})
+                  mg=nx.Graph();mg.add_weighted_edges_from((a,b,w) for w,a,b,_,_ in selected);dd=dict(nx.all_pairs_dijkstra_path_length(mg))
+                  pair_rows_cfg.extend({'from':ids[a],'to':ids[b],'best_grid_cost':w,'selected_network_metric_cost':dd[a][b]} for w,a,b,_,_ in pairs)
+              metrics={'name':name,'weights':weights,'lengthBB':sum(c['lengthBB'] for c in component_stats),'occurrence_lengthBB':sum(c['occurrence_lengthBB'] for c in component_stats),'max_ratio':max((c['max_ratio'] for c in component_stats),default=1.),'mean_component_p95_ratio':float(np.mean([c['p95_ratio'] for c in component_stats])),'bridge_exposure':sum(c['bridge_exposure'] for c in component_stats),'grid_bridges':sum(c['grid_bridges'] for c in component_stats),'logical_corridors':len(records)}
+              metrics['shared_length_fraction']=1-metrics['lengthBB']/max(metrics['occurrence_lengthBB'],1e-9)
+              outcomes[name]=(metrics,union,records,pair_rows_cfg)
+              print('configuration',json.dumps(metrics),flush=True)
+          baseline=outcomes['R2_REPLAY'][0]
+          # Equal comparison domain, same budget upper bound and reference cost. Explicit score.
+          def score(m):
+              return .35*m['lengthBB']/baseline['lengthBB']+.30*m['max_ratio']/baseline['max_ratio']+.25*m['bridge_exposure']/max(baseline['bridge_exposure'],1e-9)+.10*(1-m['shared_length_fraction'])/max(1-baseline['shared_length_fraction'],1e-9)
+          for m,_,_,_ in outcomes.values():m['selection_score']=score(m)
+          winner=min(outcomes,key=lambda n:(outcomes[n][0]['selection_score'],n))
+          selected_metrics,grid_edges,logical,pair_rows=outcomes[winner]
+          save('multicriteria.json',{'selected':winner,'selection_weights':{'length':.35,'max_physical_grid_detour':.30,'bridge_pair_exposure':.25,'unshared_fraction':.10},'reference':'R2_REPLAY','configurations':[v[0] for v in outcomes.values()],'scope':'pre-smoothing physical grid; selected candidate subsequently qualified','historical_reports':{'R1':load(Path('r1/report.json')),'R2':load(Path('r2/report.json'))}})
+          print('SELECTED',winner,flush=True)
           # Split union at every junction and snapped metro; retain fixed endpoints in smoothing.
           adj=collections.defaultdict(set)
           for a,b in grid_edges:adj[a].add(b);adj[b].add(a)
@@ -287,12 +369,22 @@ jobs:
               box=(*lo.tolist(),*hi.tolist());bw,bh=hi-lo;f=min(900/bw,700/bh);board(box,(max(1,round(bw*f)),max(1,round(bh*f)))).save(out/'regions'/f"{r['regionId']}-comparison.png")
           summary={'source_commit':tr['source_commit'],'source_runs':[49350149180,49380964631,49377849130],'geometry_sha256':sha(gp),'metros':len(metros),'snapped_metros':len(snaps),'unresolved_metros':unresolved,'coarse_grid_step_uhd':step,'coarse_land_groups':len(groups),'backbone_metro_group_sizes':[len(g) for g in backbone_groups],'logical_corridors':len(logical),'resilience_corridors':sum(r['kind']=='resilience' for r in logical),'unique_grid_edges':len(grid_edges),'logical_grid_steps_sum':sum(r['grid_steps'] for r in logical),'candidate_edges':len(edges),'candidate_lengthBB':sum(e['lengthBB'] for e in edges),'native_RP_lengthBB':sum(s['lengthBB'] for s in segments.values() if s['category']=='RP'),'crossings_pending_review':len(crossings),'native_segments_preserved':len(segments),'directed_pairs_tested':improved+equal+regressed+unreachable,'improved':improved,'equal':equal,'regressed':regressed,'unreachable':unreachable,'sum_native_tripBB':sumold,'sum_overlay_tripBB':sumnew,'limitations':['Additive overlay, not replacement; length comparison is not savings.','Conservative 12px cells may disconnect narrow land corridors. No artificial sea links.','Visual proxy R4-inspired, globally normalized at coarse resolution; no certified elevation.','R5-inspired smoothing only on chains; unsmoothed fallback retained, crossings require review.','R6-B pigment reference only, full texture and B04 deferred to GEN07.','Native protections and exclusions preserved, semantic replacement qualification pending.','GEN01 hypotheses not automatically implemented.','No runtime or artistic validation.']}
           summary.update({'bridges':len(bridges),'trunk_bridges':sum(not any(i in metros for i in p) for p in bridges),'articulations':len(articulations),'cycles':len(nx.cycle_basis(ng)),'max_logical_detour_ratio':max(ratios,default=0),'full_mask_metro_groups':len(full_groups),'native_overlay_intersections':len(overlay_crossings),'max_turn_12px_deg':max(e['turn_max_12px_deg'] for e in edges),'non_simple_edges':sum(not l.is_simple for l in lines)})
+          summary.update({'selected_configuration':winner,'configuration_count':len(outcomes),'pre_smoothing_selection_metrics':selected_metrics})
+          # Visual comparison of every raw-grid configuration on same natural master.
+          thumb=bg.resize((900,675),Image.Resampling.LANCZOS)
+          montage=Image.new('RGB',(1800,3*705),'#282820');md=ImageDraw.Draw(montage)
+          for j,(name,(m,es,_,_)) in enumerate(outcomes.items()):
+              im=thumb.copy();d=ImageDraw.Draw(im)
+              for a,b in sorted(es):
+                  p=[tuple(center(v)*[900/W,675/H]) for v in (a,b)];d.line(p,fill='#d3b17a',width=2)
+              x=(j%2)*900;y=(j//2)*705;md.text((x+8,y+7),name+' score '+format(m['selection_score'],'.4f'),fill='#f3dfb2');montage.paste(im,(x,y+30))
+          montage.save(out/'configurations-comparison.png')
           summary['output_sha256']={str(p.relative_to(out)):sha(p) for p in out.rglob('*') if p.is_file()}
           save('report.json',summary);print(json.dumps(summary,indent=2),flush=True)
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: bb-v3-ct06-gen02
+          name: bb-v3-ct06-gen02-r3
           path: evidence/
           retention-days: 7
