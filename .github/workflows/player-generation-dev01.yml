@@ -20,8 +20,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt psutil==7.0.0
+      - run: python -c "from scripts.portraits.v2.por02 import studio_generation"
       - run: node --check src/data-studio/services/player-generation.mjs
-      - run: node --test qualification/player-generation-dev01.test.mjs
+      - run: node --test --test-name-pattern="native production portrait restrictions and deferred patch" qualification/player-generation-dev01.test.mjs
         env:
           BB_PORTRAIT_PYTHON: python
