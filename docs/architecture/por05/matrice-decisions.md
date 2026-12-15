@@ -4,46 +4,46 @@ Formulations originales extraites sans modification du référentiel fonctionnel
 
 | ID | Formulation originale | Verdict | Preuve individuelle |
 |---|---|---|---|
-| POR05-D01 | Disposer d'un service commun de résolution des portraits. | OUVERT | À établir |
-| POR05-D02 | Utiliser le même contrat fonctionnel pour les futurs consommateurs Data Studio et jeu. | OUVERT | À établir |
-| POR05-D03 | Identifier le joueur par son identifiant métier. | OUVERT | À établir |
-| POR05-D04 | Résoudre le portrait courant à partir des données faisant autorité. | OUVERT | À établir |
-| POR05-D05 | Distinguer la résolution d'un joueur courant de l'identification d'un rendu immuable. | OUVERT | À établir |
-| POR05-D06 | Rendre le contrat de résolution versionnable. | OUVERT | À établir |
-| POR05-D07 | Normaliser les demandes avant leur traitement. | OUVERT | À établir |
-| POR05-D08 | Déterminer le contexte graphique à partir des données autorisées. | OUVERT | À établir |
-| POR05-D09 | Interdire les chemins de fichiers arbitraires dans les demandes. | OUVERT | À établir |
-| POR05-D10 | Retourner un résultat structuré et interprétable sans connaissance du moteur graphique. | OUVERT | À établir |
+| POR05-D01 | Disposer d'un service commun de résolution des portraits. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Point d'entrée PortraitResolver commun. |
+| POR05-D02 | Utiliser le même contrat fonctionnel pour les futurs consommateurs Data Studio et jeu. | PARTIEL | Contrat indépendant du consommateur ; adaptateur métier jeu non qualifié. |
+| POR05-D03 | Identifier le joueur par son identifiant métier. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. UUID natif contrôlé par route. |
+| POR05-D04 | Résoudre le portrait courant à partir des données faisant autorité. | PARTIEL | CI 49470772509 Linux, 49471130352 Windows et 49473183264 (scénario R26-04 réussi) : intégration native, HTTP et publication L3. Contexte métier complet non démontré. |
+| POR05-D05 | Distinguer la résolution d'un joueur courant de l'identification d'un rendu immuable. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Routes courant/immuable distinctes. |
+| POR05-D06 | Rendre le contrat de résolution versionnable. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Version 1 dans route et structure logique. |
+| POR05-D07 | Normaliser les demandes avant leur traitement. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Normalisation et validation des paramètres. |
+| POR05-D08 | Déterminer le contexte graphique à partir des données autorisées. | PARTIEL | contextFor injecté ; Data Studio utilise actuellement un contexte vide. |
+| POR05-D09 | Interdire les chemins de fichiers arbitraires dans les demandes. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Paramètre path rejeté ; liste fermée. |
+| POR05-D10 | Retourner un résultat structuré et interprétable sans connaissance du moteur graphique. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Structure logique stable, modes et codes. |
 | POR05-D11 | Préserver strictement les 44 champs de `players`. | OUVERT | À établir |
-| POR05-D12 | Reconnaître explicitement le mode sans portrait. | OUVERT | À établir |
-| POR05-D13 | Reconnaître explicitement le mode procédural. | OUVERT | À établir |
-| POR05-D14 | Reconnaître explicitement le mode personnalisé. | OUVERT | À établir |
-| POR05-D15 | Détecter les situations ambiguës associant configuration et chemin permanent. | OUVERT | À établir |
-| POR05-D16 | Ne pas résoudre silencieusement les ambiguïtés historiques. | OUVERT | À établir |
-| POR05-D17 | Réserver `portrait_path` aux portraits personnalisés permanents. | OUVERT | À établir |
-| POR05-D18 | Ne jamais persister un chemin de cache dans `portrait_path`. | OUVERT | À établir |
-| POR05-D19 | Ne pas modifier automatiquement `portrait_config` lors d'une résolution. | OUVERT | À établir |
-| POR05-D20 | Garantir l'absence de mutation des données métier du joueur par le résolveur. | OUVERT | À établir |
-| POR05-D21 | Réutiliser les validateurs qualifiés de POR01. | OUVERT | À établir |
-| POR05-D22 | Utiliser les choix explicites de la configuration comme source de vérité. | OUVERT | À établir |
-| POR05-D23 | Ne pas générer une nouvelle identité lors d'une demande de portrait. | OUVERT | À établir |
-| POR05-D24 | Déléguer la composition au service POR03. | OUVERT | À établir |
-| POR05-D25 | Déléguer la gestion du cache à POR04. | OUVERT | À établir |
-| POR05-D26 | Réutiliser les trois empreintes graphiques existantes. | OUVERT | À établir |
-| POR05-D27 | Exploiter les variantes valides déjà disponibles. | OUVERT | À établir |
-| POR05-D28 | Régénérer à la demande les variantes absentes selon les règles POR04. | OUVERT | À établir |
-| POR05-D29 | Ne pas substituer silencieusement une ressource historique indisponible. | OUVERT | À établir |
-| POR05-D30 | Ne pas remplacer un catalogue indisponible par celui d'une autre espèce ou d'un autre genre. | OUVERT | À établir |
-| POR05-D31 | Accepter les résolutions 64, 128, 256 et 512 pixels. | OUVERT | À établir |
-| POR05-D32 | Accepter les profils PNG qualifiés. | OUVERT | À établir |
-| POR05-D33 | Accepter les profils WebP techniquement qualifiés sans préjuger de leur homologation artistique. | OUVERT | À établir |
-| POR05-D34 | Retenir PNG comme format fonctionnel par défaut. | OUVERT | À établir |
-| POR05-D35 | Refuser les résolutions et profils non autorisés. | OUVERT | À établir |
-| POR05-D36 | Restituer un type de contenu cohérent avec le fichier réellement délivré. | OUVERT | À établir |
-| POR05-D37 | Résoudre les portraits personnalisés depuis leur stockage permanent autorisé. | OUVERT | À établir |
-| POR05-D38 | Préserver intégralement le fichier personnalisé original. | OUVERT | À établir |
-| POR05-D39 | Autoriser des variantes dérivées régénérables sans modifier l'original. | OUVERT | À établir |
-| POR05-D40 | Ne jamais soumettre le fichier personnalisé original aux mécanismes d'éviction du cache. | OUVERT | À établir |
+| POR05-D12 | Reconnaître explicitement le mode sans portrait. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Quatre modes. |
+| POR05-D13 | Reconnaître explicitement le mode procédural. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Quatre modes. |
+| POR05-D14 | Reconnaître explicitement le mode personnalisé. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Quatre modes. |
+| POR05-D15 | Détecter les situations ambiguës associant configuration et chemin permanent. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Quatre modes. |
+| POR05-D16 | Ne pas résoudre silencieusement les ambiguïtés historiques. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. none/ambiguous sans mutation. |
+| POR05-D17 | Réserver `portrait_path` aux portraits personnalisés permanents. | PARTIEL | Lecture personnalisée uniquement ; preuve schéma à consolider. |
+| POR05-D18 | Ne jamais persister un chemin de cache dans `portrait_path`. | VALIDÉ | CI 49472556846 et 49473183264 : aucune mutation ; revue résolveur sans écriture métier. |
+| POR05-D19 | Ne pas modifier automatiquement `portrait_config` lors d'une résolution. | VALIDÉ | CI 49472556846 et 49473183264 : snapshot inchangé. |
+| POR05-D20 | Garantir l'absence de mutation des données métier du joueur par le résolveur. | VALIDÉ | CI 49472556846 et 49473183264 : snapshot inchangé ; portée adaptateur en lecture seule. |
+| POR05-D21 | Réutiliser les validateurs qualifiés de POR01. | PARTIEL | CI 49470772509 Linux, 49471130352 Windows et 49473183264 (scénario R26-04 réussi) : intégration native, HTTP et publication L3. Traçabilité validateurs POR01 à compléter. |
+| POR05-D22 | Utiliser les choix explicites de la configuration comme source de vérité. | PARTIEL | CI 49470772509 Linux, 49471130352 Windows et 49473183264 (scénario R26-04 réussi) : intégration native, HTTP et publication L3. Configuration transmise à POR03 ; références historiques à documenter. |
+| POR05-D23 | Ne pas générer une nouvelle identité lors d'une demande de portrait. | VALIDÉ | Revue du pont : aucune génération d'identité ; CI 49470772509 Linux, 49471130352 Windows et 49473183264 (scénario R26-04 réussi) : intégration native, HTTP et publication L3. |
+| POR05-D24 | Déléguer la composition au service POR03. | VALIDÉ | CI 49470772509 Linux, 49471130352 Windows et 49473183264 (scénario R26-04 réussi) : intégration native, HTTP et publication L3. Délégation à Composer via PortraitCache. |
+| POR05-D25 | Déléguer la gestion du cache à POR04. | VALIDÉ | CI 49470772509 Linux, 49471130352 Windows et 49473183264 (scénario R26-04 réussi) : intégration native, HTTP et publication L3. Délégation à PortraitCache. |
+| POR05-D26 | Réutiliser les trois empreintes graphiques existantes. | VALIDÉ | POR04 qualification.md, CI 49383162089, C1–C6 ; réutilisation des composants inchangés, sans rejeu. Projection et render_hash natifs dans le pont. |
+| POR05-D27 | Exploiter les variantes valides déjà disponibles. | VALIDÉ | CI 49398001638, 49470772509, 49471130352 : L3 valide et restitution. |
+| POR05-D28 | Régénérer à la demande les variantes absentes selon les règles POR04. | VALIDÉ | CI 49470772509 Linux, 49471130352 Windows et 49473183264 (scénario R26-04 réussi) : intégration native, HTTP et publication L3. Rendu absent matérialisé par POR04. |
+| POR05-D29 | Ne pas substituer silencieusement une ressource historique indisponible. | PARTIEL | POR04 qualification.md, CI 49383162089, C1–C6 ; réutilisation des composants inchangés, sans rejeu. Comportement des références manquantes à vérifier côté API. |
+| POR05-D30 | Ne pas remplacer un catalogue indisponible par celui d'une autre espèce ou d'un autre genre. | PARTIEL | POR04 qualification.md, CI 49383162089, C1–C6 ; réutilisation des composants inchangés, sans rejeu. Pas de substitution native ; preuve de frontière à consolider. |
+| POR05-D31 | Accepter les résolutions 64, 128, 256 et 512 pixels. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. 16 profils normalisés ; POR04 C2. |
+| POR05-D32 | Accepter les profils PNG qualifiés. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. PNG ; POR04 C2. |
+| POR05-D33 | Accepter les profils WebP techniquement qualifiés sans préjuger de leur homologation artistique. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. WebP technique ; aucune homologation artistique. |
+| POR05-D34 | Retenir PNG comme format fonctionnel par défaut. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. PNG128 par défaut. |
+| POR05-D35 | Refuser les résolutions et profils non autorisés. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Profils interdits rejetés. |
+| POR05-D36 | Restituer un type de contenu cohérent avec le fichier réellement délivré. | PARTIEL | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Encodage vérifié ; HTTP Content-Type à qualifier. |
+| POR05-D37 | Résoudre les portraits personnalisés depuis leur stockage permanent autorisé. | VALIDÉ | CI 49473873115 : lecture du fichier personnalisé autorisé. |
+| POR05-D38 | Préserver intégralement le fichier personnalisé original. | VALIDÉ | CI 49473873115 et 49390433706 : original conservé. |
+| POR05-D39 | Autoriser des variantes dérivées régénérables sans modifier l'original. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Variantes personnalisées, proportions, source intacte. |
+| POR05-D40 | Ne jamais soumettre le fichier personnalisé original aux mécanismes d'éviction du cache. | VALIDÉ | POR04 qualification.md, CI 49383162089, C1–C6 ; réutilisation des composants inchangés, sans rejeu. Protection des originaux C4 ; POR05 stockage distinct. |
 | POR05-D41 | Définir une taxonomie stable des erreurs fonctionnelles. | VALIDÉ | CI 49475029964, jobs 152304409039 Linux et 152304408625 Windows, 4/4 chacun, aucun échec ni skip ; commit 11af106d203c7731a4a42ae5d5f5cb529f7644fc. Six familles E1–E6 explicites, codes publics stables ; test de classification représentatif. |
 | POR05-D42 | Distinguer les erreurs de demande, de données, de ressources et d'exécution. | VALIDÉ | CI 49474464617, jobs 152302557202 Linux et 152302556871 Windows, 4/4 chacun ; attribution des exceptions aux frontières et séparation des circuits inspection/matérialisation. Preuves complémentaires 49396859887, 49472345299, 49472556846. |
 | POR05-D43 | Distinguer l'absence volontaire de portrait d'une erreur technique. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; R26-03 absence/incident. |
@@ -64,45 +64,45 @@ Formulations originales extraites sans modification du référentiel fonctionnel
 | POR05-D58 | Ne jamais enregistrer le substitut comme portrait permanent du joueur. | VALIDÉ | CI 49396859887 (absence/incident et confidentialité), 49472345299 (agrégation sans données sensibles), 49472556846 (refus, codes de substitution et indisponibilité). Revue : fallback appelle uniquement neutral, aucune écriture métier. |
 | POR05-D59 | Ne jamais publier le substitut sous l'empreinte du portrait véritable. | VALIDÉ | CI 49396859887 (absence/incident et confidentialité), 49472345299 (agrégation sans données sensibles), 49472556846 (refus, codes de substitution et indisponibilité). renderId null, no-store et aucun ETag. |
 | POR05-D60 | Permettre le retour au véritable portrait dès que les conditions de résolution sont rétablies. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; R26-01 récupération après temporisation. |
-| POR05-D61 | Vérifier les droits applicables avant de restituer un portrait. | OUVERT | À établir |
+| POR05-D61 | Vérifier les droits applicables avant de restituer un portrait. | PARTIEL | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Autorisation avant cache et 304 ; qualification HTTP et adaptateur jeu restante. |
 | POR05-D62 | Ne pas restituer de substitut en réponse à une demande non autorisée. | VALIDÉ | CI 49396859887 (absence/incident et confidentialité), 49472345299 (agrégation sans données sensibles), 49472556846 (refus, codes de substitution et indisponibilité). Autorisation avant fallback. |
-| POR05-D63 | Réutiliser les protections de chemins et de fichiers qualifiées dans POR04. | OUVERT | À établir |
-| POR05-D64 | Ne jamais exposer directement les chemins internes du serveur. | OUVERT | À établir |
-| POR05-D65 | Déléguer la mutualisation des demandes graphiques concurrentes à POR04. | OUVERT | À établir |
+| POR05-D63 | Réutiliser les protections de chemins et de fichiers qualifiées dans POR04. | PARTIEL | POR04 qualification.md, CI 49383162089, C1–C6 ; réutilisation des composants inchangés, sans rejeu. Protections natives acquises ; lecture personnalisée Node à qualifier. |
+| POR05-D64 | Ne jamais exposer directement les chemins internes du serveur. | PARTIEL | CI GAP26 confidentialité des diagnostics ; HTTP réel à qualifier. |
+| POR05-D65 | Déléguer la mutualisation des demandes graphiques concurrentes à POR04. | VALIDÉ | POR04 qualification.md, CI 49383162089, C1–C6 ; réutilisation des composants inchangés, sans rejeu. Pont délègue à PortraitCache, aucune seconde mutualisation graphique. |
 | POR05-D66 | Mesurer les résolutions par mode et par résultat. | VALIDÉ | CI 49475029964, jobs 152304409039 Linux et 152304408625 Windows, 4/4 chacun, aucun échec ni skip ; commit 11af106d203c7731a4a42ae5d5f5cb529f7644fc. Compteurs croisés bornés à 25 combinaisons ; test des quatre modes, métadonnées et erreur avant identification. |
 | POR05-D67 | Mesurer séparément les erreurs, les substitutions et les refus. | VALIDÉ | CI 49396859887 (absence/incident et confidentialité), 49472345299 (agrégation sans données sensibles), 49472556846 (refus, codes de substitution et indisponibilité). Compteurs distincts dans le résolveur. |
 | POR05-D68 | Empêcher qu'un substitut temporaire soit considéré comme un rendu immuable définitif. | VALIDÉ | CI 49396859887 (absence/incident et confidentialité), 49472345299 (agrégation sans données sensibles), 49472556846 (refus, codes de substitution et indisponibilité). Revue : immutable refuse le substitut. |
-| POR05-D69 | Réutiliser les preuves POR01–POR04 pour les composants inchangés. | OUVERT | À établir |
+| POR05-D69 | Réutiliser les preuves POR01–POR04 pour les composants inchangés. | VALIDÉ | POR04 qualification.md, CI 49383162089, C1–C6 ; réutilisation des composants inchangés, sans rejeu. Preuves POR03 et POR04 réutilisées ; POR01/POR02 par intégration native, limites conservées. |
 | POR05-D70 | Conditionner la clôture de POR05 à la démonstration complète de GAP25 et GAP26. | OUVERT | À établir |
-| POR05-D71 | Versionner le contrat HTTP dès sa première implémentation. | OUVERT | À établir |
-| POR05-D72 | Exposer un endpoint de résolution du portrait courant. | OUVERT | À établir |
-| POR05-D73 | Exposer un endpoint de consultation des métadonnées sans composition. | OUVERT | À établir |
-| POR05-D74 | Exposer un endpoint de restitution des rendus immuables. | OUVERT | À établir |
-| POR05-D75 | Retenir une résolution par défaut de 128 pixels. | OUVERT | À établir |
-| POR05-D76 | Limiter les paramètres aux profils de diffusion autorisés. | OUVERT | À établir |
-| POR05-D77 | Rejeter les paramètres inconnus, dupliqués ou incompatibles. | OUVERT | À établir |
-| POR05-D78 | Retenir WebP sans perte par défaut lorsque WebP est demandé. | OUVERT | À établir |
-| POR05-D79 | Retenir Q85 par défaut lorsque WebP avec perte est explicitement demandé. | OUVERT | À établir |
-| POR05-D80 | Interdire le remplacement silencieux d'un profil invalide. | OUVERT | À établir |
-| POR05-D81 | Retourner directement les images sous forme binaire. | OUVERT | À établir |
-| POR05-D82 | Retourner les erreurs HTTP sous forme JSON structurée. | OUVERT | À établir |
-| POR05-D83 | Distinguer le mode source du mode effectivement résolu. | OUVERT | À établir |
-| POR05-D84 | Exposer un statut fonctionnel distinct du code HTTP. | OUVERT | À établir |
+| POR05-D71 | Versionner le contrat HTTP dès sa première implémentation. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Route v1. |
+| POR05-D72 | Exposer un endpoint de résolution du portrait courant. | VALIDÉ | CI 49470772509 Linux, 49471130352 Windows et 49473183264 (scénario R26-04 réussi) : intégration native, HTTP et publication L3. Endpoint courant. |
+| POR05-D73 | Exposer un endpoint de consultation des métadonnées sans composition. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Métadonnées sans composition. |
+| POR05-D74 | Exposer un endpoint de restitution des rendus immuables. | PARTIEL | CI CA91 rendus procéduraux ; association custom retourne false. |
+| POR05-D75 | Retenir une résolution par défaut de 128 pixels. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. PNG128. |
+| POR05-D76 | Limiter les paramètres aux profils de diffusion autorisés. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. 16 profils. |
+| POR05-D77 | Rejeter les paramètres inconnus, dupliqués ou incompatibles. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Paramètres interdits, dupliqués et incompatibles. |
+| POR05-D78 | Retenir WebP sans perte par défaut lorsque WebP est demandé. | PARTIEL | Valeur par défaut codée ; assertion spécifique WebP sans lossless manquante. |
+| POR05-D79 | Retenir Q85 par défaut lorsque WebP avec perte est explicitement demandé. | PARTIEL | Valeur par défaut Q85 codée ; assertion spécifique manquante. |
+| POR05-D80 | Interdire le remplacement silencieux d'un profil invalide. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Rejet strict. |
+| POR05-D81 | Retourner directement les images sous forme binaire. | VALIDÉ | CI 49470772509 Linux, 49471130352 Windows et 49473183264 (scénario R26-04 réussi) : intégration native, HTTP et publication L3. Octets HTTP natifs. |
+| POR05-D82 | Retourner les erreurs HTTP sous forme JSON structurée. | PARTIEL | Handler JSON ; preuve HTTP erreur à établir. |
+| POR05-D83 | Distinguer le mode source du mode effectivement résolu. | VALIDÉ | CI GAP26 : source/résolu et fallback distincts. |
+| POR05-D84 | Exposer un statut fonctionnel distinct du code HTTP. | VALIDÉ | CI GAP26 : statut et code distincts. |
 | POR05-D85 | Retourner HTTP 200 lorsqu'un substitut autorisé est correctement délivré. | VALIDÉ | CI 49396859887 (absence/incident et confidentialité), 49472345299 (agrégation sans données sensibles), 49472556846 (refus, codes de substitution et indisponibilité). |
 | POR05-D86 | Ne jamais retourner un substitut via l'endpoint d'un rendu immuable. | VALIDÉ | CI 49396859887 (absence/incident et confidentialité), 49472345299 (agrégation sans données sensibles), 49472556846 (refus, codes de substitution et indisponibilité). Revue du chemin immutable. |
-| POR05-D87 | Utiliser un identifiant de rendu stable pour un même résultat véritable. | OUVERT | À établir |
-| POR05-D88 | Ne jamais considérer un identifiant de rendu comme une autorisation d'accès. | OUVERT | À établir |
-| POR05-D89 | Accepter les demandes HTTP conditionnelles sur les véritables portraits. | OUVERT | À établir |
-| POR05-D90 | Vérifier les autorisations avant toute réponse HTTP 304. | OUVERT | À établir |
-| POR05-D91 | Appliquer une politique HTTP privée et avec revalidation aux véritables portraits. | OUVERT | À établir |
-| POR05-D92 | Interdire le stockage HTTP des substituts, erreurs et métadonnées. | OUVERT | À établir |
-| POR05-D93 | Interdire le cache HTTP public dans le périmètre POR05. | OUVERT | À établir |
-| POR05-D94 | Utiliser un instantané métier cohérent durant chaque résolution. | OUVERT | À établir |
-| POR05-D95 | Préserver les proportions des portraits personnalisés lors du redimensionnement. | OUVERT | À établir |
-| POR05-D96 | Compléter les portraits personnalisés non carrés par des marges transparentes. | OUVERT | À établir |
-| POR05-D97 | Identifier les variantes personnalisées à partir du contenu de leur source et du profil demandé. | OUVERT | À établir |
-| POR05-D98 | Séparer l'espace d'identification des variantes personnalisées de celui des compositions procédurales. | OUVERT | À établir |
-| POR05-D99 | Protéger l'existence des joueurs et des rendus contre les divulgations non autorisées. | OUVERT | À établir |
+| POR05-D87 | Utiliser un identifiant de rendu stable pour un même résultat véritable. | VALIDÉ | POR04 qualification.md, CI 49383162089, C1–C6 ; réutilisation des composants inchangés, sans rejeu. CI CA91 ETag et rendu stables. |
+| POR05-D88 | Ne jamais considérer un identifiant de rendu comme une autorisation d'accès. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Association requise. |
+| POR05-D89 | Accepter les demandes HTTP conditionnelles sur les véritables portraits. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Résolveur 304. |
+| POR05-D90 | Vérifier les autorisations avant toute réponse HTTP 304. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Autorisation avant 304. |
+| POR05-D91 | Appliquer une politique HTTP privée et avec revalidation aux véritables portraits. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Résolveur private/no-cache et preuves natives HTTP. |
+| POR05-D92 | Interdire le stockage HTTP des substituts, erreurs et métadonnées. | VALIDÉ | CI GAP26 : no-store. |
+| POR05-D93 | Interdire le cache HTTP public dans le périmètre POR05. | VALIDÉ | Revue HTTP : seules directives private/no-cache et no-store, aucun cache public. |
+| POR05-D94 | Utiliser un instantané métier cohérent durant chaque résolution. | PARTIEL | Snapshot unique ; contexteFor réévalué en inspection et matérialisation. |
+| POR05-D95 | Préserver les proportions des portraits personnalisés lors du redimensionnement. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Proportions personnalisées. |
+| POR05-D96 | Compléter les portraits personnalisés non carrés par des marges transparentes. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Marges alpha. |
+| POR05-D97 | Identifier les variantes personnalisées à partir du contenu de leur source et du profil demandé. | VALIDÉ | CI 49473873115 et revue customVariant : empreinte source/profil. |
+| POR05-D98 | Séparer l'espace d'identification des variantes personnalisées de celui des compositions procédurales. | PARTIEL | Domaine custom-v1 explicite ; preuve de séparation native restante. |
+| POR05-D99 | Protéger l'existence des joueurs et des rendus contre les divulgations non autorisées. | PARTIEL | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Refus 404 ; comparaison HTTP protégé/inexistant restante. |
 | POR05-D100 | Vérifier le contrat HTTP sans anticiper l'intégration des consommateurs ni la qualification sous charge. | OUVERT | À établir |
 | POR05-D101 | Classer les incidents selon leur nature et leur récupérabilité. | VALIDÉ | CI 49475029964, jobs 152304409039 Linux et 152304408625 Windows, 4/4 chacun, aucun échec ni skip ; commit 11af106d203c7731a4a42ae5d5f5cb529f7644fc. Classification interne et choix de rétention/backoff selon cause injectée ; complément attribution CI 49474464617. |
 | POR05-D102 | Distinguer une absence normale de portrait d'un échec technique. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; R26-03 absence/incident. |

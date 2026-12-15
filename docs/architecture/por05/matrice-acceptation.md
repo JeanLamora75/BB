@@ -4,46 +4,46 @@ Formulations originales extraites sans modification du référentiel fonctionnel
 
 | ID | Formulation originale | Verdict | Preuve individuelle |
 |---|---|---|---|
-| CA01 | Un point d'entrée commun résout les différents modes de portrait. | OUVERT | À établir |
-| CA02 | Le contrat est utilisable indépendamment de l'interface consommatrice. | OUVERT | À établir |
-| CA03 | Un joueur existant est correctement identifié. | OUVERT | À établir |
-| CA04 | Un joueur inexistant entraîne un résultat explicite. | OUVERT | À établir |
-| CA05 | Une demande invalide est rejetée avant composition. | OUVERT | À établir |
-| CA06 | La version du contrat est identifiable. | OUVERT | À établir |
-| CA07 | Le résultat indique le mode source et le résultat de résolution. | OUVERT | À établir |
-| CA08 | Le portrait courant reflète le contexte graphique faisant autorité. | OUVERT | À établir |
-| CA09 | L'identité logique du joueur est distincte de l'empreinte du rendu. | OUVERT | À établir |
-| CA10 | Aucun chemin arbitraire fourni par le consommateur n'est accepté. | OUVERT | À établir |
+| CA01 | Un point d'entrée commun résout les différents modes de portrait. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Résolveur et modes. |
+| CA02 | Le contrat est utilisable indépendamment de l'interface consommatrice. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Dépendances injectées, sans UI. |
+| CA03 | Un joueur existant est correctement identifié. | PARTIEL | CI 49470772509 Linux, 49471130352 Windows et 49473183264 (scénario R26-04 réussi) : intégration native, HTTP et publication L3. Joueur natif identifié ; cas HTTP UUID à qualifier. |
+| CA04 | Un joueur inexistant entraîne un résultat explicite. | PARTIEL | Branche PLAYER_NOT_FOUND présente ; preuve HTTP restante. |
+| CA05 | Une demande invalide est rejetée avant composition. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Profil invalide rejeté en amont. |
+| CA06 | La version du contrat est identifiable. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Version route et contrat. |
+| CA07 | Le résultat indique le mode source et le résultat de résolution. | VALIDÉ | CI GAP26 modes/statuts. |
+| CA08 | Le portrait courant reflète le contexte graphique faisant autorité. | PARTIEL | Contexte autorisé incomplet dans adaptateur studio. |
+| CA09 | L'identité logique du joueur est distincte de l'empreinte du rendu. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Identifiant joueur et rendu séparés. |
+| CA10 | Aucun chemin arbitraire fourni par le consommateur n'est accepté. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. path interdit. |
 | CA11 | Les 44 champs de `players` sont conservés sans changement de schéma. | OUVERT | À établir |
-| CA12 | NULL/NULL produit le résultat sans portrait. | OUVERT | À établir |
-| CA13 | Objet/NULL déclenche la résolution procédurale. | OUVERT | À établir |
-| CA14 | NULL/chemin déclenche la résolution personnalisée. | OUVERT | À établir |
-| CA15 | Objet/chemin est détecté comme état ambigu. | OUVERT | À établir |
-| CA16 | Un état ambigu ne provoque aucune suppression de données ou de fichier. | OUVERT | À établir |
-| CA17 | Aucune résolution ne persiste de chemin de cache dans `portrait_path`. | OUVERT | À établir |
-| CA18 | Une configuration invalide reste inchangée après traitement. | OUVERT | À établir |
-| CA19 | Aucune nouvelle identité graphique n'est générée automatiquement. | OUVERT | À établir |
-| CA20 | Les données métier restent identiques avant et après résolution. | OUVERT | À établir |
-| CA21 | Les configurations valides sont acceptées par les validateurs POR01 existants. | OUVERT | À établir |
-| CA22 | Les configurations invalides sont interceptées avant composition. | OUVERT | À établir |
-| CA23 | Une configuration historique utilise les références exactes attendues. | OUVERT | À établir |
-| CA24 | Une ressource historique absente n'est pas remplacée silencieusement. | OUVERT | À établir |
-| CA25 | Une espèce ou un genre indisponible ne déclenche aucune substitution de catalogue. | OUVERT | À établir |
-| CA26 | Une variante valide en cache est délivrée sans nouvelle composition. | OUVERT | À établir |
-| CA27 | Une variante absente est obtenue via le service POR04. | OUVERT | À établir |
-| CA28 | Une corruption récupérable est réparée via POR04. | OUVERT | À établir |
-| CA29 | Des demandes simultanées équivalentes réutilisent la mutualisation existante. | OUVERT | À établir |
-| CA30 | Une modification pertinente du contexte sélectionne le rendu approprié. | OUVERT | À établir |
-| CA31 | Une demande de 64 pixels retourne une image conforme au profil. | OUVERT | À établir |
-| CA32 | Une demande de 128 pixels retourne une image conforme au profil. | OUVERT | À établir |
-| CA33 | Une demande de 256 pixels retourne une image conforme au profil. | OUVERT | À établir |
-| CA34 | Une demande de 512 pixels retourne une image conforme au profil. | OUVERT | À établir |
-| CA35 | Le format PNG par défaut est correctement appliqué lorsque le format est omis. | OUVERT | À établir |
-| CA36 | Les profils WebP autorisés sont correctement restitués et identifiés. | OUVERT | À établir |
-| CA37 | Un profil interdit est rejeté sans traitement graphique. | OUVERT | À établir |
-| CA38 | Un portrait personnalisé valide est correctement résolu. | OUVERT | À établir |
-| CA39 | Une variante personnalisée n'altère pas l'empreinte du fichier original. | OUVERT | À établir |
-| CA40 | Le fichier personnalisé permanent survit aux opérations de nettoyage du cache. | OUVERT | À établir |
+| CA12 | NULL/NULL produit le résultat sans portrait. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. none. |
+| CA13 | Objet/NULL déclenche la résolution procédurale. | VALIDÉ | CI 49470772509 Linux, 49471130352 Windows et 49473183264 (scénario R26-04 réussi) : intégration native, HTTP et publication L3. |
+| CA14 | NULL/chemin déclenche la résolution personnalisée. | VALIDÉ | CI 49473873115. |
+| CA15 | Objet/chemin est détecté comme état ambigu. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. ambiguous. |
+| CA16 | Un état ambigu ne provoque aucune suppression de données ou de fichier. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Snapshot ambigu intact. |
+| CA17 | Aucune résolution ne persiste de chemin de cache dans `portrait_path`. | VALIDÉ | CI GAP26 49472556846 et 49473183264, aucune mutation. |
+| CA18 | Une configuration invalide reste inchangée après traitement. | VALIDÉ | CI 49472556846 : configuration intacte. |
+| CA19 | Aucune nouvelle identité graphique n'est générée automatiquement. | VALIDÉ | Revue du pont sans génération ; CI 49470772509 Linux, 49471130352 Windows et 49473183264 (scénario R26-04 réussi) : intégration native, HTTP et publication L3. |
+| CA20 | Les données métier restent identiques avant et après résolution. | VALIDÉ | CI 49470772509 Linux, 49471130352 Windows et 49473183264 (scénario R26-04 réussi) : intégration native, HTTP et publication L3. Snapshot intact. |
+| CA21 | Les configurations valides sont acceptées par les validateurs POR01 existants. | PARTIEL | CI 49470772509 Linux, 49471130352 Windows et 49473183264 (scénario R26-04 réussi) : intégration native, HTTP et publication L3. Trace validation POR01 à préciser. |
+| CA22 | Les configurations invalides sont interceptées avant composition. | PARTIEL | INVALID_CONFIG injecté ; frontière validation native restante. |
+| CA23 | Une configuration historique utilise les références exactes attendues. | PARTIEL | POR04 qualification.md, CI 49383162089, C1–C6 ; réutilisation des composants inchangés, sans rejeu. Exactitude historique native ; exposition API à qualifier. |
+| CA24 | Une ressource historique absente n'est pas remplacée silencieusement. | PARTIEL | POR04 qualification.md, CI 49383162089, C1–C6 ; réutilisation des composants inchangés, sans rejeu. Absence de substitution native ; frontière API restante. |
+| CA25 | Une espèce ou un genre indisponible ne déclenche aucune substitution de catalogue. | PARTIEL | POR04 qualification.md, CI 49383162089, C1–C6 ; réutilisation des composants inchangés, sans rejeu. Catalogue exact natif ; frontière API restante. |
+| CA26 | Une variante valide en cache est délivrée sans nouvelle composition. | VALIDÉ | CI CA91 49398001638 et intégrations HTTP acquises. |
+| CA27 | Une variante absente est obtenue via le service POR04. | VALIDÉ | CI 49470772509 Linux, 49471130352 Windows et 49473183264 (scénario R26-04 réussi) : intégration native, HTTP et publication L3. |
+| CA28 | Une corruption récupérable est réparée via POR04. | VALIDÉ | POR04 qualification.md, CI 49383162089, C1–C6 ; réutilisation des composants inchangés, sans rejeu. C4 réparation native inchangée. |
+| CA29 | Des demandes simultanées équivalentes réutilisent la mutualisation existante. | VALIDÉ | POR04 qualification.md, CI 49383162089, C1–C6 ; réutilisation des composants inchangés, sans rejeu. C3 mutualisation native inchangée ; pont délègue. |
+| CA30 | Une modification pertinente du contexte sélectionne le rendu approprié. | PARTIEL | Contexte faisant autorité à qualifier. |
+| CA31 | Une demande de 64 pixels retourne une image conforme au profil. | PARTIEL | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Profil normalisé ; HTTP natif 64 à qualifier. |
+| CA32 | Une demande de 128 pixels retourne une image conforme au profil. | VALIDÉ | CI 49470772509 Linux, 49471130352 Windows et 49473183264 (scénario R26-04 réussi) : intégration native, HTTP et publication L3. PNG128. |
+| CA33 | Une demande de 256 pixels retourne une image conforme au profil. | PARTIEL | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Profil normalisé ; HTTP 256 à qualifier. |
+| CA34 | Une demande de 512 pixels retourne une image conforme au profil. | PARTIEL | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Profil normalisé ; HTTP 512 à qualifier. |
+| CA35 | Le format PNG par défaut est correctement appliqué lorsque le format est omis. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. PNG par défaut. |
+| CA36 | Les profils WebP autorisés sont correctement restitués et identifiés. | PARTIEL | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Encodage personnalisé et POR04 C2 acquis ; HTTP restant. |
+| CA37 | Un profil interdit est rejeté sans traitement graphique. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Rejet avant traitement. |
+| CA38 | Un portrait personnalisé valide est correctement résolu. | VALIDÉ | CI 49473873115. |
+| CA39 | Une variante personnalisée n'altère pas l'empreinte du fichier original. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. CI 49473873115 : original intact. |
+| CA40 | Le fichier personnalisé permanent survit aux opérations de nettoyage du cache. | VALIDÉ | POR04 qualification.md, CI 49383162089, C1–C6 ; réutilisation des composants inchangés, sans rejeu. C4 originaux protégés. |
 | CA41 | Une absence volontaire de portrait est distinguée d'une erreur technique. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; R26-03 absence/incident. |
 | CA42 | Une configuration invalide entraîne un substitut et un diagnostic. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; R26-01 INVALID_CONFIG et suppression. |
 | CA43 | Une ressource indisponible entraîne un substitut et un diagnostic. | VALIDÉ | CI 49472556846 Linux/Windows 4/4 chacun ; injections contrôlées, exclusivité, budget, absence de mutation et substitution selon exigence.  |
@@ -55,7 +55,7 @@ Formulations originales extraites sans modification du référentiel fonctionnel
 | CA49 | Le substitut est disponible sans moteur de composition ni cache fonctionnel. | VALIDÉ | CI 49394270340 : publication 25c017215693c05d380b20c37b9b8ec3af74042b ; jobs 152026492646, 152026799619 et 152026799721 ; N01 autonome, 16 variantes et manifeste vérifiés. |
 | CA50 | Le substitut respecte le profil autorisé et conserve un statut distinct. | VALIDÉ | CI 49396859887 (absence/incident et confidentialité), 49472345299 (agrégation sans données sensibles), 49472556846 (refus, codes de substitution et indisponibilité). CI N01 49394270340 : 16 profils ; statut fallback distinct dans 49472556846. |
 | CA51 | Une demande non autorisée ne retourne aucune image, y compris un substitut. | VALIDÉ | CI 49396859887 (absence/incident et confidentialité), 49472345299 (agrégation sans données sensibles), 49472556846 (refus, codes de substitution et indisponibilité). |
-| CA52 | Les accès aux chemins non autorisés sont bloqués. | OUVERT | À établir |
+| CA52 | Les accès aux chemins non autorisés sont bloqués. | PARTIEL | POR04 qualification.md, CI 49383162089, C1–C6 ; réutilisation des composants inchangés, sans rejeu. Node readCustom à qualifier. |
 | CA53 | Aucun chemin interne ni diagnostic sensible n'est exposé au consommateur. | VALIDÉ | CI 49396859887 (absence/incident et confidentialité), 49472345299 (agrégation sans données sensibles), 49472556846 (refus, codes de substitution et indisponibilité). |
 | CA54 | Aucun substitut n'est enregistré comme portrait permanent ou véritable rendu en cache. | VALIDÉ | CI 49396859887 (absence/incident et confidentialité), 49472345299 (agrégation sans données sensibles), 49472556846 (refus, codes de substitution et indisponibilité). Revue du chemin fallback sans écriture métier/cache. |
 | CA55 | Le portrait véritable redevient accessible après résolution de l'incident. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; R26-01 retour ready. |
@@ -64,26 +64,26 @@ Formulations originales extraites sans modification du référentiel fonctionnel
 | CA58 | L'indisponibilité du substitut est traitée explicitement sans boucle récursive. | VALIDÉ | CI 49472556846 Linux/Windows 4/4 chacun ; injections contrôlées, exclusivité, budget, absence de mutation et substitution selon exigence.  |
 | CA59 | Les nouvelles frontières fonctionnelles sont qualifiées sous Linux et Windows. | OUVERT | À établir |
 | CA60 | Les preuves des 70 décisions et des 60 critères permettent de clôturer GAP25 et GAP26. | OUVERT | À établir |
-| CA61 | Les trois endpoints respectent la même logique de résolution. | OUVERT | À établir |
-| CA62 | Les métadonnées ne déclenchent aucune composition ni matérialisation de variante. | OUVERT | À établir |
-| CA63 | Une demande sans profil explicite applique PNG 128. | OUVERT | À établir |
-| CA64 | Les profils WebP appliquent correctement les valeurs par défaut. | OUVERT | À établir |
-| CA65 | Les paramètres inconnus, dupliqués et incompatibles sont rejetés. | OUVERT | À établir |
-| CA66 | Les réponses contenant une image possèdent le type de contenu correct. | OUVERT | À établir |
-| CA67 | Les erreurs HTTP possèdent un corps JSON structuré. | OUVERT | À établir |
-| CA68 | Les modes source et résolu sont distinguables. | OUVERT | À établir |
+| CA61 | Les trois endpoints respectent la même logique de résolution. | PARTIEL | Routes et résolveur commun ; HTTP trois endpoints à qualifier. |
+| CA62 | Les métadonnées ne déclenchent aucune composition ni matérialisation de variante. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Métadonnées sans matérialisation. |
+| CA63 | Une demande sans profil explicite applique PNG 128. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. PNG128. |
+| CA64 | Les profils WebP appliquent correctement les valeurs par défaut. | PARTIEL | Valeurs par défaut WebP à vérifier explicitement. |
+| CA65 | Les paramètres inconnus, dupliqués et incompatibles sont rejetés. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Paramètres rejetés. |
+| CA66 | Les réponses contenant une image possèdent le type de contenu correct. | PARTIEL | HTTP Content-Type à qualifier. |
+| CA67 | Les erreurs HTTP possèdent un corps JSON structuré. | PARTIEL | HTTP JSON à qualifier. |
+| CA68 | Les modes source et résolu sont distinguables. | VALIDÉ | CI GAP26 modes et statuts. |
 | CA69 | Un substitut correctement délivré possède le statut HTTP 200 et un code fonctionnel distinct. | VALIDÉ | CI 49396859887 (absence/incident et confidentialité), 49472345299 (agrégation sans données sensibles), 49472556846 (refus, codes de substitution et indisponibilité). |
 | CA70 | Un rendu immuable indisponible ne retourne jamais de substitut. | VALIDÉ | CI 49396859887 (absence/incident et confidentialité), 49472345299 (agrégation sans données sensibles), 49472556846 (refus, codes de substitution et indisponibilité). Revue du chemin immutable. |
-| CA71 | L'identifiant d'un véritable rendu reste stable tant que ses données graphiques restent identiques. | OUVERT | À établir |
-| CA72 | Un identifiant de rendu valide ne permet pas de contourner les autorisations. | OUVERT | À établir |
-| CA73 | Une demande conditionnelle valide peut produire HTTP 304. | OUVERT | À établir |
-| CA74 | Une demande conditionnelle non autorisée ne produit jamais HTTP 304. | OUVERT | À établir |
-| CA75 | Les directives de cache privé sont correctement appliquées. | OUVERT | À établir |
+| CA71 | L'identifiant d'un véritable rendu reste stable tant que ses données graphiques restent identiques. | VALIDÉ | POR04 qualification.md, CI 49383162089, C1–C6 ; réutilisation des composants inchangés, sans rejeu. CI CA91 stabilité. |
+| CA72 | Un identifiant de rendu valide ne permet pas de contourner les autorisations. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Association obligatoire. |
+| CA73 | Une demande conditionnelle valide peut produire HTTP 304. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. 304 résolveur. |
+| CA74 | Une demande conditionnelle non autorisée ne produit jamais HTTP 304. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Refus avant 304. |
+| CA75 | Les directives de cache privé sont correctement appliquées. | VALIDÉ | CI 49470772509 Linux, 49471130352 Windows et 49473183264 (scénario R26-04 réussi) : intégration native, HTTP et publication L3. Directive privée. |
 | CA76 | Les substituts, erreurs et métadonnées possèdent une directive `no-store`. | VALIDÉ | CI 49396859887 (absence/incident et confidentialité), 49472345299 (agrégation sans données sensibles), 49472556846 (refus, codes de substitution et indisponibilité). Revue des réponses no-store. |
-| CA77 | Une résolution concurrente avec une modification métier utilise un état cohérent. | OUVERT | À établir |
-| CA78 | Un portrait personnalisé non carré conserve ses proportions et son original. | OUVERT | À établir |
-| CA79 | Les variantes personnalisées et procédurales ne présentent aucune collision d'espace d'identification. | OUVERT | À établir |
-| CA80 | Les réponses HTTP ne divulguent pas l'existence d'une ressource protégée. | OUVERT | À établir |
+| CA77 | Une résolution concurrente avec une modification métier utilise un état cohérent. | PARTIEL | Snapshot unique mais contexte réévalué. |
+| CA78 | Un portrait personnalisé non carré conserve ses proportions et son original. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Proportions et original. |
+| CA79 | Les variantes personnalisées et procédurales ne présentent aucune collision d'espace d'identification. | PARTIEL | Domaine custom-v1 ; preuve de séparation restante. |
+| CA80 | Les réponses HTTP ne divulguent pas l'existence d'une ressource protégée. | PARTIEL | Comparaison HTTP protégé/inexistant restante. |
 | CA81 | Chaque incident testé est associé à une classification correcte. | VALIDÉ | CI 49474464617, jobs 152302557202 Linux et 152302556871 Windows, 4/4 chacun ; attribution des exceptions aux frontières et séparation des circuits inspection/matérialisation. Preuves complémentaires 49396859887, 49472345299, 49472556846. Classification des incidents injectés uniquement. |
 | CA82 | Les délais exponentiels respectent les paramètres configurés. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; backoff cinq catégories. |
 | CA83 | La variation aléatoire respecte les limites autorisées. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; jitter extrêmes. |
