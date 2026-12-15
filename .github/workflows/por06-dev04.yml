@@ -21,3 +21,5 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install pywinpty==2.0.15
       - run: python qualification/por06-dev04-windows-launch.py
+
+# Targeted interactive startup diagnostic; prior Linux proofs retained.

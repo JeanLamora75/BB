@@ -37,9 +37,9 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
  let generationBusy=false,generationWindow=0,generationCount=0;
  const matches=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s)&&timingSafeEqual(Buffer.from(s),Buffer.from(token));
  try{
- const identity=await db.check();
+ let identity;try{identity=await db.check();}catch(e){e.bbDiagnostic='STUDIO_DATABASE_CHECK';throw e;}
  if((localizationOptions||imageOptions)&&(!provided||identity?.database!=='bb_test'||identity?.role!=='bb_test'))throw Error('Catalogues de qualification réservés à bb_test');
- portraits=await createStudioPortraitService({db,matches});
+ try{portraits=await createStudioPortraitService({db,matches});}catch(e){e.bbDiagnostic=e.bbDiagnostic??'STUDIO_PORTRAIT_START';throw e;}
  server=createServer(async(req,res)=>{
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');res.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' blob:; script-src 'self'; style-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'");
   try{

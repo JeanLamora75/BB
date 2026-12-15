@@ -10,7 +10,7 @@ import {localAssociationSecret,effectiveResourceEpoch,runtimeAttestation,ensureC
 
 export async function createStudioPortraitService({db,matches,cacheRoot=process.env.BB_PORTRAIT_CACHE_ROOT||resolve(tmpdir(),'bb-por04-runtime'),resourceEpoch=process.env.BB_PORTRAIT_RESOURCE_EPOCH,associationSecret=process.env.BB_PORTRAIT_ASSOCIATION_SECRET,compositionMode='production',contextFor=async()=>({})}){
  // Reject an unsafe existing cache before opening any native worker.
- await ensureCache(cacheRoot);
+ try{await ensureCache(cacheRoot);}catch(e){e.bbDiagnostic='STUDIO_CACHE_PREPARATION';throw e;}
  const bridge=new NativeBridge({cacheRoot});
  const neutral=await prepareNeutral();
  // Explicit deployment values are optional; automatic local provisioning is the default.
