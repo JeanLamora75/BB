@@ -22,7 +22,20 @@ const defaultCols=['first_name','race_id','position_id','ma','st','ag','av','xp'
 const h=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 const btn=(text,action,secondary=false)=>{const e=h('button',text,secondary?'secondary':'');e.type='button';e.onclick=action;return e;};
 const field=(label,control)=>{const e=h('label');e.append(h('span',label),control);return e;};
-export function attachPlayers({panel,api,contentLanguage}){
+export function attachPlayers({panel,api:transport,contentLanguage}){
+ let sessionInvalid=false;
+ const api=async(path,method='GET',data,confirmed=false,format='json',signal)=>{
+  const protectedRoute=/^\/api\/(?:v1\/players\/|portrait-library\/|portrait-workshop\/|players\/[^/]+\/portrait-history)/.test(path)||(/^\/api\/players(?:\/|$)/.test(path)&&method!=='GET');
+  if(!protectedRoute)return transport(path,method,data,confirmed,format,signal);
+  if(sessionInvalid)throw Object.assign(Error('Session administrative invalide'),{status:403});
+  const response=await transport(path,method,data,confirmed,'response',signal);
+  if([401,403].includes(response.status))invalidateSession();
+  if(sessionInvalid&&response.ok)throw Object.assign(Error('Session administrative invalide'),{status:403});
+  if(format==='response')return response;
+  if(response.ok&&format==='blob')return response.blob();
+  const result=await response.json();if(!response.ok)throw Object.assign(Error(result.error??'Opération refusée'),{status:response.status});return result;
+ };
+
  let portraitIntent='none',modeDialog=null;const jsonDrafts=new WeakMap(),previews=new WeakMap(),customSelections=new WeakMap();let previewActive=false,uncertainSave=false; let catalog,mode='list',record=null,draft={},tab='Identité',dirty=false,saving=false,serial=0,timer,advanced=false,technical=false;
  const query=new URLSearchParams({page:'1',limit:'25',sort:'first_name',dir:'asc'});
  let columns=defaultCols.slice();
@@ -32,6 +45,15 @@ export function attachPlayers({panel,api,contentLanguage}){
  const tr=(k,v)=>{if(v===null||v===undefined||v==='')return '—';if(k==='status')return statuses[v]??v;if(k==='player_type')return types[v]??v;if(relation[k]){const one=id=>{const e=catalog?.[relation[k]]?.find(x=>x.id===id);return e?.labels?.[contentLanguage.language]??e?.label??id;};return Array.isArray(v)?v.map(one).join(', '):one(v);}return typeof v==='object'?JSON.stringify(v):typeof v==='boolean'?(v?'Oui':'Non'):String(v);};
  const portraitDisposers=new Set();
  function closeModeDialog(){if(modeDialog){const d=modeDialog;modeDialog=null;d.close();d.remove();}}
+ function invalidateSession(){
+  if(sessionInvalid)return;sessionInvalid=true;serial++;clearTimeout(timer);clearPortraits();
+  // Discard protected visual buffers, not the underlying in-memory form.
+  previews.delete(draft);customSelections.delete(draft);
+  for(const image of panel.querySelectorAll('img')){image.hidden=true;image.removeAttribute('src');}
+  for(const control of panel.querySelectorAll('button,input,select,textarea'))control.disabled=true;
+  const notice=h('p','Session administrative invalide. Les opérations protégées sont suspendues. Rétablissez la session native avant toute reprise.');notice.setAttribute('role','alert');
+  panel.replaceChildren(notice,btn('Recharger la session',()=>{if(confirm('Le brouillon local ne sera pas restauré automatiquement. Recharger la session ?'))location.reload();},true));
+ }
  function clearPortraits(){closeModeDialog();for(const dispose of portraitDisposers)dispose();portraitDisposers.clear();}
  function avatar(p,large=false){
   const face=h('span','●','players-avatar'+(large?' large':''));face.setAttribute('aria-label','Portrait non disponible');
@@ -87,10 +109,10 @@ export function attachPlayers({panel,api,contentLanguage}){
  function setQuery(k,v){if(v)query.set(k,v);else query.delete(k);query.set('page','1');clearTimeout(timer);timer=setTimeout(load,180);}
  function select(k,opts,val,change,blank='Tous'){const e=h('select');e.setAttribute('aria-label',labels[k]??k);if(blank!==null)e.append(new Option(blank,''));for(const [v,l] of opts)e.append(new Option(l,v));e.value=val??'';e.onchange=()=>change(e.value);return e;}
  function input(k,value,change,type='text'){const e=h('input');e.type=type;if(k==='q')e.placeholder='Rechercher un joueur…';e.value=value??'';e.setAttribute('aria-label',labels[k]??k);e.oninput=()=>change(e.value);return e;}
- function leave(){if(saving||uncertainSave){msg.textContent='Résultat de sauvegarde à vérifier avant de quitter.';return false;}if(dirty&&!confirm('Abandonner les modifications non enregistrées ?'))return false;dirty=false;serial++;clearTimeout(timer);clearPortraits();panel.hidden=true;return true;}
- async function open(){panel.hidden=false;if(!catalog){try{catalog=await api('/api/players/catalog');catalog.destinations=await api('/api/destinations');}catch(e){panel.replaceChildren(h('p',e.message),btn('Réessayer',open));return;}}mode='list';renderList();}
+ function leave(){if(sessionInvalid){panel.hidden=true;return true;}if(saving||uncertainSave){msg.textContent='Résultat de sauvegarde à vérifier avant de quitter.';return false;}if(dirty&&!confirm('Abandonner les modifications non enregistrées ?'))return false;dirty=false;serial++;clearTimeout(timer);clearPortraits();panel.hidden=true;return true;}
+ async function open(){panel.hidden=false;if(sessionInvalid)return;if(!catalog){try{catalog=await api('/api/players/catalog');catalog.destinations=await api('/api/destinations');}catch(e){panel.replaceChildren(h('p',e.message),btn('Réessayer',open));return;}}mode='list';renderList();}
  function newPlayer(){mode='new';record=null;portraitIntent='none';draft={status:'active',player_type:'regular',skills:[],...Object.fromEntries(counters.map(k=>[k,0]))};dirty=false;tab='Identité';msg.textContent='';renderDetail();}
- function renderList(){
+ function renderList(){if(sessionInvalid)return;
   clearPortraits();panel.replaceChildren();const heading=h('div',undefined,'players-page-heading');const intro=h('div');intro.append(h('p','Sport / Joueurs','players-breadcrumb'),h('h2','Registre sportif'),h('p','Consultez et administrez les joueurs de BB.','players-muted'));heading.append(intro,btn('+ Nouveau joueur',newPlayer));const filters=h('section',undefined,'players-filter-panel');const toolbar=h('div',undefined,'toolbar players-quick');
   toolbar.append(input('q',query.get('q'),v=>setQuery('q',v),'search'),...['race_id','position_id','status'].map(k=>select(k,options(k),query.get(k),v=>setQuery(k,v),'Tous · '+labels[k])));
   const indicators=h('div',undefined,'players-indicators'),results=h('div'),paging=h('div',undefined,'toolbar');results.dataset.playersResults='';indicators.dataset.playersCounts='';paging.dataset.playersPaging='';
@@ -113,7 +135,7 @@ export function attachPlayers({panel,api,contentLanguage}){
    paging.replaceChildren(prev,h('span',data.total+' résultats · '+data.page+'/'+pages),next,select('limit',[25,50,100].map(v=>[String(v),v+' par page']),String(data.limit),v=>{try{localStorage.setItem('bb.players.limit',v);}catch{}setQuery('limit',v);},null));msg.textContent='';
   }catch(e){if(n===serial){clearPortraits();msg.textContent=e.message;panel.querySelector('[data-players-results]')?.replaceChildren(btn('Réessayer',load,true));}}
  }
- function renderDetail(){
+ function renderDetail(){if(sessionInvalid)return;
   const editing=mode!=='detail';clearPortraits();panel.replaceChildren();const top=h('div',undefined,'players-heading');
   const identity=h('div',undefined,'players-detail-identity');identity.append(h('p','Sport / Joueurs / '+(editing?'Édition':'Fiche individuelle'),'players-breadcrumb'),h('h2',mode==='new'?'Nouveau joueur':name(record)),h('p',[tr('race_id',draft.race_id),tr('position_id',draft.position_id),tr('status',draft.status)].join(' · '),'players-muted'));const stats=h('div',undefined,'players-stat-grid');for(const k of ['ma','st','ag','av','xp','value']){const card=h('div',undefined,'players-stat');card.append(h('span',labels[k]),h('strong',tr(k,draft[k])));stats.append(card);}identity.append(stats);top.append(avatar(record,true),identity);
   const tabs=h('div',undefined,'toolbar players-tabs');for(const t of Object.keys(groups)){const b=btn(t,()=>{tab=t;renderDetail();},t!==tab);b.setAttribute('aria-pressed',String(t===tab));tabs.append(b);}
@@ -325,7 +347,7 @@ export function attachPlayers({panel,api,contentLanguage}){
      function refreshSelected(){const value=customSelections.get(draft);selected.textContent=draft.portrait_path?(value?.path===draft.portrait_path?value.path+' — '+value.format+' '+value.width+' × '+value.height+' — '+value.bytes+' octets — vérifié':draft.portrait_path+' — non vérifié'):'Aucune ressource retenue';}
      const preview=btn('Prévisualiser le brouillon',async()=>{const value=customSelections.get(draft);if(!value||value.path!==draft.portrait_path){status.textContent='Vérifiez la ressource avant prévisualisation.';return;}preview.disabled=true;try{const result=await call('preview',{path:value.path,digest:value.digest});if(!current()||customSelections.get(draft)!==value)return;await show(image,result);if(current())image.hidden=false;status.textContent='Aperçu à jour';}catch(e){if(current()){image.hidden=true;image.removeAttribute('src');status.textContent=e.message;}}finally{if(current())preview.disabled=false;}});
      const open=btn('Sélectionner un portrait permanent',()=>{
-      if(dialog||saving)return;
+      if(dialog||saving||sessionInvalid)return;
       dialog=h('dialog');dialog.setAttribute('aria-label','Sélectionner un portrait permanent');const d=dialog;
       const search=h('input');search.type='search';search.setAttribute('aria-label','Rechercher un portrait');
       const format=h('select');format.setAttribute('aria-label','Format graphique');for(const [v,l] of [['','Tous'],['png','PNG'],['jpeg','JPEG'],['webp','WebP']])format.append(new Option(l,v));
@@ -364,7 +386,7 @@ export function attachPlayers({panel,api,contentLanguage}){
   }
   const meta=h('details');meta.open=technical;meta.ontoggle=()=>technical=meta.open;meta.append(h('summary','Métadonnées techniques'),...['id','created_at','updated_at'].map(k=>h('p',labels[k]+' : '+tr(k,draft[k]))));
   const actions=h('div',undefined,'toolbar players-detail-actions');actions.append(btn(editing?'Annuler':'Retour aux joueurs',()=>{if(saving||uncertainSave||dirty&&!confirm('Abandonner les modifications ?'))return;dirty=false;msg.textContent='';mode=mode==='edit'?'detail':'list';if(mode==='detail'){draft={...record};portraitIntent=storedMode(record);renderDetail();}else renderList();},true));
-  if(editing){const save=btn(mode==='new'?'Créer le joueur':'Enregistrer',async()=>{if(saving||modeDialog||uncertainSave)return;if(portraitIntent==='procedural'&&jsonDrafts.has(draft)){tab='Portrait';msg.textContent='Validez ou annulez le texte JSON avant enregistrement.';renderDetail();return;}if(incomplete(draft,portraitIntent)){tab='Portrait';msg.textContent='Mode de portrait incomplet : source requise.';renderDetail();return;}const missing=required.find(k=>!validRequired(k));if(missing){tab=Object.keys(groups).find(t=>groups[t].includes(missing));msg.textContent=labels[missing]+' : valeur obligatoire ou invalide';renderDetail();return;}const payload={};for(const k of Object.values(groups).flat())if(!locked.includes(k)&&Object.hasOwn(draft,k)&&(mode==='new'||JSON.stringify(draft[k])!==JSON.stringify(record[k])))payload[k]=draft[k];try{if(typeof payload.portrait_config==='string')payload.portrait_config=payload.portrait_config.trim()?JSON.parse(payload.portrait_config):null;if(portraitIntent==='procedural'&&(mode==='new'||Object.hasOwn(payload,'portrait_config')||Object.hasOwn(payload,'race_id')||Object.hasOwn(payload,'gender'))){if(draft.portrait_config?.generation?.mode==='qualification'){msg.textContent='Configuration expérimentale : sauvegarde interdite.';return;}if(previews.get(draft)?.key!==JSON.stringify([draft.race_id,draft.gender,portraitIntent,draft.portrait_config])&&!confirm('Apparence non vérifiée visuellement. Enregistrer quand même ?'))return;}if(portraitIntent==='custom'&&(mode==='new'||Object.hasOwn(payload,'portrait_path')||Object.hasOwn(payload,'race_id')||Object.hasOwn(payload,'gender'))){const value=customSelections.get(draft);if(!value||value.path!==draft.portrait_path){msg.textContent='Vérifiez le portrait permanent avant enregistrement.';return;}payload.portraitDigest=value.digest;}if(mode==='edit'&&!Object.keys(payload).length){msg.textContent='Aucune modification.';return;}if(payload.status==='dead'&&record?.status!=='dead'&&!confirm('Confirmer le passage au statut décédé ?'))return;saving=true;save.disabled=true;
+  if(editing){const save=btn(mode==='new'?'Créer le joueur':'Enregistrer',async()=>{if(saving||modeDialog||uncertainSave||sessionInvalid)return;if(portraitIntent==='procedural'&&jsonDrafts.has(draft)){tab='Portrait';msg.textContent='Validez ou annulez le texte JSON avant enregistrement.';renderDetail();return;}if(incomplete(draft,portraitIntent)){tab='Portrait';msg.textContent='Mode de portrait incomplet : source requise.';renderDetail();return;}const missing=required.find(k=>!validRequired(k));if(missing){tab=Object.keys(groups).find(t=>groups[t].includes(missing));msg.textContent=labels[missing]+' : valeur obligatoire ou invalide';renderDetail();return;}const payload={};for(const k of Object.values(groups).flat())if(!locked.includes(k)&&Object.hasOwn(draft,k)&&(mode==='new'||JSON.stringify(draft[k])!==JSON.stringify(record[k])))payload[k]=draft[k];try{if(typeof payload.portrait_config==='string')payload.portrait_config=payload.portrait_config.trim()?JSON.parse(payload.portrait_config):null;if(portraitIntent==='procedural'&&(mode==='new'||Object.hasOwn(payload,'portrait_config')||Object.hasOwn(payload,'race_id')||Object.hasOwn(payload,'gender'))){if(draft.portrait_config?.generation?.mode==='qualification'){msg.textContent='Configuration expérimentale : sauvegarde interdite.';return;}if(previews.get(draft)?.key!==JSON.stringify([draft.race_id,draft.gender,portraitIntent,draft.portrait_config])&&!confirm('Apparence non vérifiée visuellement. Enregistrer quand même ?'))return;}if(portraitIntent==='custom'&&(mode==='new'||Object.hasOwn(payload,'portrait_path')||Object.hasOwn(payload,'race_id')||Object.hasOwn(payload,'gender'))){const value=customSelections.get(draft);if(!value||value.path!==draft.portrait_path){msg.textContent='Vérifiez le portrait permanent avant enregistrement.';return;}payload.portraitDigest=value.digest;}if(mode==='edit'&&!Object.keys(payload).length){msg.textContent='Aucune modification.';return;}if(payload.status==='dead'&&record?.status!=='dead'&&!confirm('Confirmer le passage au statut décédé ?'))return;saving=true;save.disabled=true;
  const submittedId=mode==='edit'?record.id:null;
  const submittedRevision=record?.revision;
  const controls=[...panel.querySelectorAll('button,input,select,textarea')].map(e=>[e,e.disabled]);
@@ -373,6 +395,7 @@ export function attachPlayers({panel,api,contentLanguage}){
  try{
   const response=await api('/api/players'+(submittedId?'/'+submittedId:''),submittedId?'PUT':'POST',submittedId?{...payload,revision:submittedRevision}:payload,false,'response');
   const result=await response.json();
+  if(sessionInvalid)return;
   if(!response.ok){
    if(response.status>=500)throw Error('Résultat non confirmé');
    msg.textContent=result.error||'Enregistrement refusé';
