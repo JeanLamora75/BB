@@ -1,3 +1,4 @@
+import {openPlayerGeneration} from './player-generation.mjs';
 import {modes,modeLabels,storedMode,transition,incomplete} from './portrait-modes.mjs';
 import {appearanceRevision} from './portrait-revision.mjs';
 const groups={
@@ -113,7 +114,7 @@ export function attachPlayers({panel,api:transport,contentLanguage}){
  async function open(){panel.hidden=false;if(sessionInvalid)return;if(!catalog){try{catalog=await api('/api/players/catalog');catalog.destinations=await api('/api/destinations');}catch(e){panel.replaceChildren(h('p',e.message),btn('Réessayer',open));return;}}mode='list';renderList();}
  function newPlayer(){mode='new';record=null;portraitIntent='none';draft={status:'active',player_type:'regular',skills:[],...Object.fromEntries(counters.map(k=>[k,0]))};dirty=false;tab='Identité';msg.textContent='';renderDetail();}
  function renderList(){if(sessionInvalid)return;
-  clearPortraits();panel.replaceChildren();const heading=h('div',undefined,'players-page-heading');const intro=h('div');intro.append(h('p','Sport / Joueurs','players-breadcrumb'),h('h2','Registre sportif'),h('p','Consultez et administrez les joueurs de BB.','players-muted'));heading.append(intro,btn('+ Nouveau joueur',newPlayer));const filters=h('section',undefined,'players-filter-panel');const toolbar=h('div',undefined,'toolbar players-quick');
+  clearPortraits();panel.replaceChildren();const heading=h('div',undefined,'players-page-heading');const intro=h('div');intro.append(h('p','Sport / Joueurs','players-breadcrumb'),h('h2','Registre sportif'),h('p','Consultez et administrez les joueurs de BB.','players-muted'));heading.append(intro,btn('+ Nouveau joueur',newPlayer),btn('Générer des joueurs',()=>openPlayerGeneration({api,afterCommit:()=>{if(!sessionInvalid)renderList();}})));const filters=h('section',undefined,'players-filter-panel');const toolbar=h('div',undefined,'toolbar players-quick');
   toolbar.append(input('q',query.get('q'),v=>setQuery('q',v),'search'),...['race_id','position_id','status'].map(k=>select(k,options(k),query.get(k),v=>setQuery(k,v),'Tous · '+labels[k])));
   const indicators=h('div',undefined,'players-indicators'),results=h('div'),paging=h('div',undefined,'toolbar');results.dataset.playersResults='';indicators.dataset.playersCounts='';paging.dataset.playersPaging='';
   const more=h('details',undefined,'players-disclosure');more.open=advanced;more.ontoggle=()=>advanced=more.open;more.append(h('summary','Filtres avancés'));const grid=h('div',undefined,'players-fields');

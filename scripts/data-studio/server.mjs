@@ -1,3 +1,4 @@
+import {createPlayerGenerationSession} from '../../src/data-studio/services/player-generation-session.mjs';
 import {createPortraitLibrary} from '../../src/data-studio/services/portrait-library.mjs';
 import {portraitGeneration} from '../../src/data-studio/services/portrait-generation.mjs';
 import {inspectPortraitHistory} from '../../src/data-studio/services/portrait-history.mjs';
@@ -24,7 +25,7 @@ import {readFile} from 'node:fs/promises';
 import {randomBytes,timingSafeEqual} from 'node:crypto';
 import {createDatabase} from '../../src/data-studio/database.mjs';
 import {config,domain,listRecords,saveRecord,deleteRecord,dependencies,updateWithDependencies} from '../../src/data-studio/services/references.mjs';
-const assets={'/editors/portrait-revision.mjs':['editors/portrait-revision.mjs','text/javascript; charset=utf-8'],'/editors/portrait-modes.mjs':['editors/portrait-modes.mjs','text/javascript; charset=utf-8'],'/editors/races.mjs':['editors/races.mjs','text/javascript; charset=utf-8'],'/editors/players.mjs':['editors/players.mjs','text/javascript; charset=utf-8'],'/editors/effect-fields.mjs':['editors/effect-fields.mjs','text/javascript; charset=utf-8'],'/components/record-editor.mjs':['components/record-editor.mjs','text/javascript; charset=utf-8'],'/components/csv-download.mjs':['components/csv-download.mjs','text/javascript; charset=utf-8'],'/editors/places.mjs':['editors/places.mjs','text/javascript; charset=utf-8'],'/components/overview.mjs':['components/overview.mjs','text/javascript; charset=utf-8'],'/slate-studio.mjs':['slate-studio.mjs','text/javascript; charset=utf-8'],'/slate-studio.css':['slate-studio.css','text/css; charset=utf-8'],'/components/sponsor-view.mjs':['components/sponsor-view.mjs','text/javascript; charset=utf-8'],'/components/reference-csv.mjs':['components/reference-csv.mjs','text/javascript; charset=utf-8'],'/components/business-labels.mjs':['components/business-labels.mjs','text/javascript; charset=utf-8'],'/components/content-language.mjs':['components/content-language.mjs','text/javascript; charset=utf-8'],'/editors/localization.mjs':['editors/localization.mjs','text/javascript; charset=utf-8'],'/editors/laboratory.mjs':['editors/laboratory.mjs','text/javascript; charset=utf-8'],'/editors/items.mjs':['editors/items.mjs','text/javascript; charset=utf-8'],'/editors/objectives.mjs':['editors/objectives.mjs','text/javascript; charset=utf-8'],'/editors/events.mjs':['editors/events.mjs','text/javascript; charset=utf-8'],'/editors/simulation.mjs':['editors/simulation.mjs','text/javascript; charset=utf-8'],'/editors/resolutions.mjs':['editors/resolutions.mjs','text/javascript; charset=utf-8'],'/editors/effects.mjs':['editors/effects.mjs','text/javascript; charset=utf-8'],'/':['index.html','text/html; charset=utf-8'],'/app.mjs':['app.mjs','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8']};
+const assets={'/editors/player-generation.mjs':['editors/player-generation.mjs','text/javascript; charset=utf-8'],'/editors/portrait-revision.mjs':['editors/portrait-revision.mjs','text/javascript; charset=utf-8'],'/editors/portrait-modes.mjs':['editors/portrait-modes.mjs','text/javascript; charset=utf-8'],'/editors/races.mjs':['editors/races.mjs','text/javascript; charset=utf-8'],'/editors/players.mjs':['editors/players.mjs','text/javascript; charset=utf-8'],'/editors/effect-fields.mjs':['editors/effect-fields.mjs','text/javascript; charset=utf-8'],'/components/record-editor.mjs':['components/record-editor.mjs','text/javascript; charset=utf-8'],'/components/csv-download.mjs':['components/csv-download.mjs','text/javascript; charset=utf-8'],'/editors/places.mjs':['editors/places.mjs','text/javascript; charset=utf-8'],'/components/overview.mjs':['components/overview.mjs','text/javascript; charset=utf-8'],'/slate-studio.mjs':['slate-studio.mjs','text/javascript; charset=utf-8'],'/slate-studio.css':['slate-studio.css','text/css; charset=utf-8'],'/components/sponsor-view.mjs':['components/sponsor-view.mjs','text/javascript; charset=utf-8'],'/components/reference-csv.mjs':['components/reference-csv.mjs','text/javascript; charset=utf-8'],'/components/business-labels.mjs':['components/business-labels.mjs','text/javascript; charset=utf-8'],'/components/content-language.mjs':['components/content-language.mjs','text/javascript; charset=utf-8'],'/editors/localization.mjs':['editors/localization.mjs','text/javascript; charset=utf-8'],'/editors/laboratory.mjs':['editors/laboratory.mjs','text/javascript; charset=utf-8'],'/editors/items.mjs':['editors/items.mjs','text/javascript; charset=utf-8'],'/editors/objectives.mjs':['editors/objectives.mjs','text/javascript; charset=utf-8'],'/editors/events.mjs':['editors/events.mjs','text/javascript; charset=utf-8'],'/editors/simulation.mjs':['editors/simulation.mjs','text/javascript; charset=utf-8'],'/editors/resolutions.mjs':['editors/resolutions.mjs','text/javascript; charset=utf-8'],'/editors/effects.mjs':['editors/effects.mjs','text/javascript; charset=utf-8'],'/':['index.html','text/html; charset=utf-8'],'/app.mjs':['app.mjs','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8']};
 function send(res,status,value){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(value));}
 async function body(req,limit=65536){
  if(req.headers['content-type']!=='application/json')throw Object.assign(Error('JSON requis'),{status:415});
@@ -34,6 +35,7 @@ async function body(req,limit=65536){
 export async function startDataStudio({port=55434,db:provided,localizationOptions,imageOptions,portraitExperimental=process.env.BB_STUDIO_PORTRAIT_EXPERIMENTAL==='1'}={}){
  const db=provided??await createDatabase('app');let server,labDb,labOpening,portraits;
  const token=randomBytes(32).toString('hex');
+ const batchGeneration=createPlayerGenerationSession(db);
  const library=createPortraitLibrary();let libraryBusy=false;
  let historyBusy=false,historyWindow=0,historyCount=0;
  let generationBusy=false,generationWindow=0,generationCount=0;
@@ -89,6 +91,12 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
    if(raceRoute&&req.method==='PUT'){
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
     return send(res,200,await raceStore.change(raceRoute[1],await body(req)));
+   }
+   const batchRoute=path.match(/^\/api\/players\/generation\/(catalogue|preview|cancel|confirm)$/);
+   if(batchRoute){
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    if(req.method!=='POST')return send(res,405,{error:'Méthode interdite'});
+    return send(res,200,await batchGeneration(batchRoute[1],await body(req,131072)));
    }
    if(path==='/api/players/catalog'&&req.method==='GET')return send(res,200,await playerCatalog());
    const playerRoute=path.match(/^\/api\/players(?:\/([a-f0-9-]+))?$/i);

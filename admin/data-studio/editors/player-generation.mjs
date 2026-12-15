@@ -1,0 +1,64 @@
+const h=(tag,value)=>{const e=document.createElement(tag);if(value!==undefined)e.textContent=value;return e;};
+const button=(label,fn)=>{const b=h('button',label);b.type='button';b.onclick=fn;return b;};
+const field=(label,control)=>{const e=h('label');e.append(h('span',label),control);return e;};
+export async function openPlayerGeneration({api,afterCommit}){
+ if(document.querySelector('dialog[data-player-generation]'))return;
+ const opener=document.activeElement,dialog=h('dialog');dialog.dataset.playerGeneration='';dialog.setAttribute('aria-label','Générer des joueurs');
+ const title=h('h2','Générer des joueurs'),status=h('p');status.setAttribute('role','status');
+ const race=h('select'),position=h('select'),quantity=h('input'),ratio=h('input'),rounding=h('input');
+ quantity.type=ratio.type='number';quantity.min=1;quantity.step=1;quantity.value=10;ratio.min=0;ratio.max=100;ratio.step=1;ratio.value=50;rounding.type='checkbox';
+ const form=h('div');form.className='players-fields';
+ const roundLabel=field('Accepter la répartition entière proposée',rounding);
+ const summary=h('p'),preview=h('div');preview.className='players-generation-preview';
+ const actions=h('div');actions.className='toolbar';
+ let catalogue,batch,busy=false,uncertain=false,closed=false;
+ const request=(action,data)=>api('/api/players/generation/'+action,'POST',data);
+ const label=e=>e.labels?.fr??e.id;
+ const valid=()=>catalogue&&race.value&&position.value&&quantity.value!==''&&ratio.value!==''&&Number.isInteger(Number(quantity.value))&&Number(quantity.value)>=1&&Number(quantity.value)<=catalogue.limit&&Number.isInteger(Number(ratio.value))&&Number(ratio.value)>=0&&Number(ratio.value)<=100;
+ const counts=()=>{const n=Number(quantity.value),percent=Number(ratio.value),male=Math.round(n*percent/100);return {male,female:n-male,adjusted:male*100!==n*percent};};
+ function sync(){
+  const v=valid(),c=v?counts():null;
+  summary.textContent=c?c.male+' masculins / '+c.female+' féminins':'Paramètres incomplets ou invalides.';
+  roundLabel.hidden=!c?.adjusted;
+  for(const e of [race,position,quantity,ratio,rounding])e.disabled=busy||!!batch||uncertain;
+  draw.disabled=busy||uncertain||!v||!!(c?.adjusted&&!rounding.checked);
+  commit.disabled=busy||!batch;
+  close.disabled=busy||uncertain;
+  draw.textContent=batch?'Nouveau tirage':'Prévisualiser';
+  commit.textContent=uncertain?'Vérifier / confirmer le même lot':'Confirmer le lot';
+ }
+ function render(){
+  preview.replaceChildren();
+  if(!batch)return;
+  preview.append(h('p',batch.batch.players.length+' joueurs prévisualisés — aucun enregistrement préalable.'));
+  const table=h('table'),head=h('thead'),row=h('tr');
+  for(const k of ['Nom','Sexe','Âge','Taille','Poids','Naissance','MA/ST/AG/AV','Valeur','Compétences','Portrait'])row.append(h('th',k));head.append(row);table.append(head);
+  const body=h('tbody');
+  for(const p of batch.batch.players){const tr=h('tr');tr.dataset.playerId=p.id;
+   for(const v of [p.first_name+' '+p.last_name,p.gender,p.age,p.height_cm,p.weight_kg,p.birthplace_id,[p.ma,p.st,p.ag,p.av].join('/'),p.value,p.skills.join(', '),p.portrait_config?'Configuration disponible':'Indisponible'])tr.append(h('td',String(v)));
+   const details=h('details');details.append(h('summary','Fiche complète'),h('pre',JSON.stringify(p,null,2)));tr.lastChild.append(details);body.append(tr);
+  }table.append(body);preview.append(table);
+ }
+ async function run(fn){if(busy||closed)return;busy=true;sync();try{await fn();}catch(e){if(!closed)status.textContent=e.message;}finally{busy=false;if(!closed)sync();}}
+ const draw=button('Prévisualiser',()=>run(async()=>{
+  if(batch){await request('cancel',{id:batch.batch.id});batch=null;render();}
+  const c=counts(),data={race:race.value,position:position.value,quantity:Number(quantity.value),malePercent:Number(ratio.value)};
+  if(c.adjusted)data.confirmedMale=c.male;
+  batch=await request('preview',data);render();status.textContent='Lot prêt à confirmer.';
+ }));
+ const commit=button('Confirmer le lot',()=>run(async()=>{
+  uncertain=true;status.textContent='Confirmation en cours…';
+  try{const receipt=await request('confirm',{receipt:batch.receipt});if(receipt.id!==batch.batch.id||receipt.quantity!==batch.batch.players.length)throw Error('Réponse non reconnue');
+   uncertain=false;batch=null;dialog.close();afterCommit();
+  }catch(e){if(e.status===409&&e.message==='REFERENCES_CHANGED'){uncertain=false;status.textContent='Référentiels modifiés : annulez ou retirez au sort.';return;}throw e;}
+ }));
+ const close=button('Annuler',()=>run(async()=>{if(batch)await request('cancel',{id:batch.batch.id});batch=null;dialog.close();}));
+ function positions(){position.replaceChildren();for(const p of catalogue.positions.filter(p=>catalogue.profiles.some(x=>x.race===race.value&&x.position===p.id)))position.append(new Option(label(p),p.id));rounding.checked=false;sync();}
+ race.onchange=positions;for(const e of [position,quantity,ratio])e.oninput=()=>{rounding.checked=false;sync();};rounding.onchange=sync;
+ form.append(field('Race',race),field('Poste',position),field('Quantité',quantity),field('Pourcentage masculin',ratio),roundLabel);
+ actions.append(draw,commit,close);dialog.append(title,form,summary,status,preview,actions);
+ dialog.addEventListener('cancel',e=>{e.preventDefault();if(!busy&&!uncertain)close.click();});
+ dialog.addEventListener('close',()=>{closed=true;dialog.remove();if(opener?.isConnected)opener.focus();},{once:true});
+ document.body.append(dialog);dialog.showModal();sync();
+ await run(async()=>{catalogue=await request('catalogue',{});quantity.max=catalogue.limit;for(const r of catalogue.races)race.append(new Option(label(r),r.id));positions();});
+}
