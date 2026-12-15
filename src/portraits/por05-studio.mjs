@@ -1,5 +1,6 @@
 import {tmpdir} from 'node:os';
 import {resolve} from 'node:path';
+import {realpath} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {getPlayer} from '../data-studio/services/players.mjs';
 import {PortraitResolver} from './por05-resolver.mjs';
@@ -8,9 +9,15 @@ import {NativeBridge,nativeDependencies} from './por05-native.mjs';
 import {prepareNeutral} from './por05-images.mjs';
 import {localAssociationSecret,effectiveResourceEpoch,runtimeAttestation,ensureCache} from './por05-runtime.mjs';
 
-export async function createStudioPortraitService({db,matches,cacheRoot=process.env.BB_PORTRAIT_CACHE_ROOT||resolve(tmpdir(),'bb-por04-runtime'),resourceEpoch=process.env.BB_PORTRAIT_RESOURCE_EPOCH,associationSecret=process.env.BB_PORTRAIT_ASSOCIATION_SECRET,compositionMode='production',contextFor=async()=>({})}){
+export async function createStudioPortraitService({db,matches,cacheRoot=process.env.BB_PORTRAIT_CACHE_ROOT,resourceEpoch=process.env.BB_PORTRAIT_RESOURCE_EPOCH,associationSecret=process.env.BB_PORTRAIT_ASSOCIATION_SECRET,compositionMode='production',contextFor=async()=>({})}){
  // Reject an unsafe existing cache before opening any native worker.
- try{await ensureCache(cacheRoot);}catch(e){e.bbDiagnostic='STUDIO_CACHE_PREPARATION';throw e;}
+ try{
+  // The Windows TEMP environment can use an 8.3 alias or different casing.
+  // Canonicalize only the OS-selected parent for the default cache, never an
+  // explicitly supplied cache path or the cache leaf itself.
+  if(cacheRoot===undefined||cacheRoot==='')cacheRoot=resolve(await realpath(tmpdir()),'bb-por04-runtime');
+  await ensureCache(cacheRoot);
+ }catch(e){e.bbDiagnostic='STUDIO_CACHE_PREPARATION';throw e;}
  const bridge=new NativeBridge({cacheRoot});
  const neutral=await prepareNeutral();
  // Explicit deployment values are optional; automatic local provisioning is the default.

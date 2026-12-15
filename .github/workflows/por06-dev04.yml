@@ -23,3 +23,5 @@ jobs:
       - run: python qualification/por06-dev04-windows-launch.py
 
 # Targeted interactive startup diagnostic; prior Linux proofs retained.
+
+# Recheck interactive startup after canonical default cache parent correction.
