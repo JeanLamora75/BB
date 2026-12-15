@@ -135,6 +135,7 @@ export async function runtimeAttestation({cacheRoot,secret,python,repo=repositor
    if(files[0][0]!==executable||!Array.isArray(parsed.identity)||parsed.identity.length!==6)throw Error('identity');
    result={executable,identity:parsed.identity,files};
   }catch{
+   if(process.platform==='win32')await assertPrivateFile(path);
    const envelope=JSON.parse((await safeRead(path,65536)).toString());
    if(typeof envelope.payload!=='string'||!hex(envelope.mac)||!timingSafeEqual(Buffer.from(mac(envelope.payload),'hex'),Buffer.from(envelope.mac,'hex')))return null;
    result=JSON.parse(envelope.payload);
@@ -142,7 +143,16 @@ export async function runtimeAttestation({cacheRoot,secret,python,repo=repositor
    return digest(Buffer.from(envelope.payload));
   }
   const payload=JSON.stringify(result),tmp=path+'.'+randomBytes(12).toString('hex')+'.tmp';
-  try{const fd=await open(tmp,'wx',0o600);try{await fd.writeFile(JSON.stringify({payload,mac:mac(payload)}));await fd.sync();}finally{await fd.close();}await rename(tmp,path);}
+  try{
+   const fd=await open(tmp,'wx',0o600);
+   try{if(process.platform==='win32')await assertPrivateFile(tmp,{fresh:true});await fd.writeFile(JSON.stringify({payload,mac:mac(payload)}));await fd.sync();}finally{await fd.close();}
+   if(process.platform==='win32'){
+    await assertPrivateFile(tmp);
+    try{await assertPrivateFile(path);}catch(e){if(e.code!=='ENOENT')throw e;}
+   }
+   await rename(tmp,path);
+   if(process.platform==='win32')await assertPrivateFile(path);
+  }
   finally{await unlink(tmp).catch(()=>{});}
   return digest(Buffer.from(payload));
  }catch{return null;}

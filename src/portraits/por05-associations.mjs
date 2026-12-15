@@ -4,6 +4,7 @@ import {constants} from 'node:fs';
 import {join,resolve,relative,isAbsolute,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHmac,randomBytes,timingSafeEqual} from 'node:crypto';
+import {assertPrivateDirectory,assertPrivateFile} from './por05-permissions.mjs';
 const repo=fileURLToPath(new URL('../../',import.meta.url));
 const hex=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
 const inside=(a,b)=>{const r=relative(a,b);return !r||(!isAbsolute(r)&&r!=='..'&&!r.startsWith('..'+sep));};
@@ -27,9 +28,10 @@ export function persistentAssociations({cacheRoot,secret,maxEntries=4096}){
   const repository=await realpath(repo);
   if(!isAbsolute(cacheRoot)||inside(repository,root)||inside(root,repository)||await realpath(root)!==root||(await lstat(root)).isSymbolicLink())throw Error('unsafe');
   if((await read(join(root,'.bb-portrait-cache-v1'),64)).toString()!=='BB-POR04-v1')throw Error('marker');
+  if(process.platform==='win32')await assertPrivateDirectory(root);
  }
  async function load(){
-  try{await check();const envelope=JSON.parse((await read(path,LIMIT)).toString());
+  try{await check();if(process.platform==='win32')await assertPrivateFile(path);const envelope=JSON.parse((await read(path,LIMIT)).toString());
    if(typeof envelope.payload!=='string'||!hex(envelope.mac)||!timingSafeEqual(Buffer.from(mac(envelope.payload),'hex'),Buffer.from(envelope.mac,'hex')))return new Map();
    const entries=JSON.parse(envelope.payload);
    if(!Array.isArray(entries)||entries.length>4096)return new Map();
@@ -43,13 +45,19 @@ export function persistentAssociations({cacheRoot,secret,maxEntries=4096}){
    if(!hex(key)||!hex(value?.renderId)||!hex(value?.revision))return Promise.resolve();
    const run=async()=>{
     let temp;
-    try{await check();const entries=await load();entries.delete(key);entries.set(key,{renderId:value.renderId,revision:value.revision});
+    try{await check();if(process.platform==='win32'){try{await assertPrivateFile(path);}catch(e){if(e.code!=='ENOENT')throw e;}}const entries=await load();entries.delete(key);entries.set(key,{renderId:value.renderId,revision:value.revision});
      while(entries.size>maxEntries)entries.delete(entries.keys().next().value);
      const payload=JSON.stringify([...entries]),data=JSON.stringify({payload,mac:mac(payload)});
      if(Buffer.byteLength(data)>LIMIT)return;
      temp=join(root,'.bb-por05-associations-'+randomBytes(12).toString('hex')+'.tmp');
-     const fd=await open(temp,'wx',0o600);try{await fd.writeFile(data);await fd.sync();}finally{await fd.close();}
-     await check();await rename(temp,path);temp=null;
+     const fd=await open(temp,'wx',0o600);try{if(process.platform==='win32')await assertPrivateFile(temp,{fresh:true});await fd.writeFile(data);await fd.sync();}finally{await fd.close();}
+     await check();
+     if(process.platform==='win32'){
+      await assertPrivateFile(temp);
+      try{await assertPrivateFile(path);}catch(e){if(e.code!=='ENOENT')throw e;}
+     }
+     await rename(temp,path);temp=null;
+     if(process.platform==='win32')await assertPrivateFile(path);
     }catch{}finally{if(temp)await unlink(temp).catch(()=>{});}
    };
    pending=pending.then(run,run);return pending;
