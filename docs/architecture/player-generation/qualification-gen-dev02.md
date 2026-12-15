@@ -1,6 +1,6 @@
 # GEN-DEV02 — Interface et persistance
 
-Implémentation publiée ; preuves serveur, PostgreSQL et Chromium acquises dans leur périmètre testé. GEN-DEV02 reste ouvert pour CA47, CA48 et CA49. GEN-DEV01 et ses huit groupes de tests préservés, aucune modification du moteur.
+Implémentation publiée ; preuves serveur, PostgreSQL et Chromium acquises. Campagne R47–R49 réussie (12/12) ; GEN-DEV02 reste ouvert pour les preuves complémentaires de reprise navigateur, concurrence intégrée et migration portable. GEN-DEV01 et ses huit groupes de tests préservés, aucune modification du moteur.
 
 - Formulaire modal Data Studio, catalogue réel, postes compatibles, quantité, ratio et confirmation de l'arrondi ; prévisualisation des 42 valeurs hors horodatages.
 - Routes POST locales protégées par le jeton administratif existant ; brouillon serveur unique en mémoire, annulation et nouveau tirage explicites.
@@ -111,3 +111,36 @@ Ces trois réserves demandent un travail ciblé ultérieur ; aucune solution arc
 - Coordination : file process-wide commune avec l'écriture native races jusqu'au COMMIT ; verrou SHARE destinations ; double lecture des instantanés. Les modifications directes externes aux services et les processus multiples non coordonnés ne sont pas protégés par cette file ; noms et profils sont des fichiers sans éditeur natif identifié. Frontière de confiance : déploiement mono-processus, modifications de fichiers externes interdites pendant confirmation. 
 - Campagne unique R47-P01–P05, R48-P01–P04, R49-P01–P03, PostgreSQL 18 et rôle bb_test effectif. P02 jette le corps de réponse après réception des en-têtes (pas une coupure réseau avant en-têtes). P04 vérifie les verrous natifs séparément, pas un scénario complet de concurrence jusqu'au COMMIT. Qualification de la reprise navigateur et du lanceur réel non revendiquée. Le workflow historique passe en déclenchement manuel pour empêcher son rejeu automatique.
 - 44 acquis préservés ; aucun verdict R47–49 avant CI. CA37, CA42 et CA50 inchangés. Aucun GEN-DEV03, main ou Jira.
+
+## CI 49641566817 — verdict R47–R49
+Commit cfde1e649e3d4ce6f5e03b9227e1162f9563c1ee, job 152889592931, SUCCESS le 15 décembre 2026 à 20:37 UTC. Les douze marqueurs PASS sont présents ; les cinq erreurs PostgreSQL permission denied sont les refus attendus. Aucun défaut nouveau constaté dans la campagne, aucune correction de code et aucun rejeu historique.
+
+| Preuve | Verdict | Portée exacte |
+|---|---|---|
+| R47-P01 | A | Deux confirmations concurrentes, une seule insertion du lot et un seul reçu. |
+| R47-P02 | A ciblé | Corps de réponse abandonné après réception des en-têtes HTTP et COMMIT ; pas une coupure avant en-têtes. |
+| R47-P03 | A ciblé | Arrêt et recréation du serveur Data Studio dans le même processus Node, nouveau jeton, ancien reçu reconnu via PostgreSQL ; pas un redémarrage OS/processus complet. |
+| R47-P04 | A | Reçu reconnu après modification légitime du surnom. |
+| R47-P05 | A | Échec forcé du deuxième INSERT : aucun joueur ni reçu supplémentaire. |
+| R48-P01 | A | Modification du catalogue des noms refusée avant confirmation. |
+| R48-P02 | A | Modification du coût du profil sportif refusée. |
+| R48-P03 | A | Modification morphologique refusée. |
+| R48-P04 | A ciblé | File native et verrou SHARE destinations vérifiés séparément ; pas une concurrence réelle avec confirmation jusqu'au COMMIT. |
+| R49-P01 | A | Quatre routes : jeton absent/invalide, origine étrangère ; reçu altéré refusé. |
+| R49-P02 | A | Exécution sous bb_test effectif, connexion distincte du propriétaire. |
+| R49-P03 | A | DELETE/TRUNCATE players et UPDATE/DELETE/TRUNCATE registre refusés ; sentinelle intacte. |
+
+### Matrice actualisée
+Les 14 acquis précédents GEN-DEV02 (CA01–08, CA20, CA36, CA43–46) et les 30 acquis GEN-DEV01 sont préservés.
+- CA47 : P — mécanisme durable côté serveur acquis dans les cas exécutés ; reprise navigateur après perte effective de réponse et nouveau processus à démontrer.
+- CA48 : P — refus des instantanés obsolètes et verrous séparés acquis ; coordination intégrée jusqu'au COMMIT à démontrer.
+- CA49 : A ciblé — rôle applicatif bb_test effectif et protections HTTP/SQL démontrés. Ne vaut pas homologation des permissions du déploiement réel bb_app ni certification de la migration portable.
+
+GEN-DEV02 : 15 A, 2 P sur 17. Global : 45 A, 3 P (CA42, CA47, CA48), 2 O (CA37, CA50), sur 50. CA37, CA42 préservés. Les huit groupes de tests GEN-DEV01 restent acquis.
+
+### Trois preuves résiduelles distinctes
+- RES01 (CA47) : Chromium réel, interruption de livraison de la réponse avant en-têtes visibles du navigateur après COMMIT vérifié ; nouveau processus Data Studio, nouvelle session authentifiée dans le même onglet et récupération par sessionStorage ; confirmer les mêmes UUID sans doublon et effacement du reçu local uniquement après résultat reconnu. Refus d'un reçu falsifié ou absent ; expliciter le cas reçu perdu / aperçu non confirmé expiré. Ne pas rejouer P01–P05 isolément.
+- RES02 (CA48) : concurrence orchestrée pendant une véritable confirmation, avec barrières déterministes avant COMMIT ; écriture native de morphologie et écriture SQL de destination sur connexions distinctes bloquées jusqu'à fin de transaction, puis libérées ; changement préalable rejeté sans insertion ni reçu. La file JS est mono-processus ; les fichiers modifiés directement ou par des processus externes ne sont pas protégés par cette coordination, ne pas annoncer une atomicité inter-systèmes. Préserver la frontière de confiance documentée.
+- RES03 (migration et périmètre de déploiement CA49) : vérifier migration isolée via parcours portable natif sur bases de qualification, identité du cluster et sauvegarde/Go, installation sur bb_test puis bb de qualification, inventaire strict (table supplémentaire autorisée seule, types, contraintes, propriétaire, ACL, rejet de table inattendue ou registre incompatible), lancement réel après migration et refus contrôlé de confirmation en son absence. Vérifier les droits séparés bb_app/bb_test, notamment absence de privilèges croisés ; ne pas modifier players. Aucun déploiement réel autorisé. L'inspecteur actuel vérifie noms de colonnes, propriétaire/type de relation et droits mais pas le contrat complet des types et contraintes. Le script SQL isolé vérifie identité base/rôle/propriétaire et présence de players, pas lui-même l'identifiant cluster ni le Go ; ces garde-fous restent à intégrer/qualifier dans le parcours portable.
+
+GEN-DEV02 non clôturé. Aucune nouvelle CI déclenchée ; commit uniquement documentaire. Aucune modification main/Jira, aucun GEN-DEV03, POR07/POR08 suspendus.
