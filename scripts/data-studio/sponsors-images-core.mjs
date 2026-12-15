@@ -28,6 +28,12 @@ export async function inspectSponsorsImages(client,database,report=()=>{}){
  const places=placeInventory(tables.map(t=>t.name));
  if(geo==='partial'||places==='partial'||(places==='complete'&&geo!=='complete'))return fail('referentiels incomplets (geographie='+geo+', etablissements='+places+')');
  const expected=[...base,...(tables.some(t=>t.name==='players')&&geo==='complete'&&places==='complete'?['players']:[]),...(geo==='complete'?geographyTables:[]),...(places==='complete'?placeTables:[])];
+ if(tables.some(t=>t.name==='player_generation_receipts')){
+  if(!expected.includes('players'))return fail('registre generation sans players');
+  const {rows:[guard]}=await client.query("SELECT (SELECT array_agg(attname::text ORDER BY attnum) FROM pg_attribute WHERE attrelid='public.player_generation_receipts'::regclass AND attnum>0 AND NOT attisdropped)=ARRAY['id','token_hash','digest','player_ids','created_at'] AS columns, has_table_privilege($1,'public.player_generation_receipts','SELECT') AND has_table_privilege($1,'public.player_generation_receipts','INSERT') AND NOT has_table_privilege($1,'public.player_generation_receipts','UPDATE,DELETE,TRUNCATE,TRIGGER,REFERENCES') AND NOT has_table_privilege($2,'public.player_generation_receipts','SELECT,INSERT,UPDATE,DELETE,TRUNCATE,TRIGGER,REFERENCES') AS privileges",[database==='bb'?'bb_app':'bb_test',database==='bb'?'bb_test':'bb_app']);
+  if(!guard?.columns||!guard?.privileges)return fail('registre generation incompatible');
+  expected.push('player_generation_receipts');
+ }
  const missing=expected.filter(n=>!tables.some(t=>t.name===n));
  const invalid=tables.filter(t=>expected.includes(t.name)&&(t.kind!=='r'||t.owner!=='bb_owner')).map(t=>t.name);
  const extra=tables.filter(t=>!expected.includes(t.name)).map(t=>t.name);

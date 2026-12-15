@@ -12,6 +12,7 @@ export async function openPlayerGeneration({api,afterCommit}){
  const summary=h('p'),preview=h('div');preview.className='players-generation-preview';
  const actions=h('div');actions.className='toolbar';
  let catalogue,batch,busy=false,uncertain=false,closed=false;
+ const pendingKey='bb.generation.pending-confirmation.v1';
  const request=(action,data)=>api('/api/players/generation/'+action,'POST',data);
  const label=e=>e.labels?.fr??e.id;
  const valid=()=>catalogue&&race.value&&position.value&&quantity.value!==''&&ratio.value!==''&&Number.isInteger(Number(quantity.value))&&Number(quantity.value)>=1&&Number(quantity.value)<=catalogue.limit&&Number.isInteger(Number(ratio.value))&&Number(ratio.value)>=0&&Number(ratio.value)<=100;
@@ -47,10 +48,11 @@ export async function openPlayerGeneration({api,afterCommit}){
   batch=await request('preview',data);render();status.textContent='Lot prêt à confirmer.';
  }));
  const commit=button('Confirmer le lot',()=>run(async()=>{
+  sessionStorage.setItem(pendingKey,JSON.stringify(batch.receipt));
   uncertain=true;status.textContent='Confirmation en cours…';
   try{const receipt=await request('confirm',{receipt:batch.receipt});if(receipt.id!==batch.batch.id||receipt.quantity!==batch.batch.players.length)throw Error('Réponse non reconnue');
-   uncertain=false;batch=null;dialog.close();afterCommit();
-  }catch(e){if(e.status===409&&e.message==='REFERENCES_CHANGED'){uncertain=false;status.textContent='Référentiels modifiés : annulez ou retirez au sort.';return;}throw e;}
+   sessionStorage.removeItem(pendingKey);uncertain=false;batch=null;dialog.close();afterCommit();
+  }catch(e){if(e.status===409&&e.message==='REFERENCES_CHANGED'){sessionStorage.removeItem(pendingKey);uncertain=false;status.textContent='Référentiels modifiés : annulez ou retirez au sort.';return;}throw e;}
  }));
  const close=button('Annuler',()=>run(async()=>{if(batch)await request('cancel',{id:batch.batch.id});batch=null;dialog.close();}));
  function positions(){position.replaceChildren();for(const p of catalogue.positions.filter(p=>catalogue.profiles.some(x=>x.race===race.value&&x.position===p.id)))position.append(new Option(label(p),p.id));rounding.checked=false;sync();}
@@ -60,5 +62,17 @@ export async function openPlayerGeneration({api,afterCommit}){
  dialog.addEventListener('cancel',e=>{e.preventDefault();if(!busy&&!uncertain)close.click();});
  dialog.addEventListener('close',()=>{closed=true;dialog.remove();if(opener?.isConnected)opener.focus();},{once:true});
  document.body.append(dialog);dialog.showModal();sync();
- await run(async()=>{catalogue=await request('catalogue',{});quantity.max=catalogue.limit;for(const r of catalogue.races)race.append(new Option(label(r),r.id));positions();});
+ await run(async()=>{
+  const pending=sessionStorage.getItem(pendingKey);
+  if(pending){
+   const receipt=JSON.parse(pending);
+   uncertain=true;
+   const retry=button('Vérifier la confirmation précédente',()=>run(async()=>{
+    try{const result=await request('confirm',{receipt});if(result.id!==receipt.id)throw Error('Réponse non reconnue');
+     sessionStorage.removeItem(pendingKey);uncertain=false;dialog.close();afterCommit();
+    }catch(e){if(e.status===409&&e.message==='PREVIEW_EXPIRED'){sessionStorage.removeItem(pendingKey);uncertain=false;retry.remove();status.textContent='Lot non confirmé : aperçu expiré. Rouvrez le formulaire.';}else throw e;}
+   }));
+   actions.append(retry);status.textContent='Une confirmation précédente reste à vérifier.';return;
+  }
+  catalogue=await request('catalogue',{});quantity.max=catalogue.limit;for(const r of catalogue.races)race.append(new Option(label(r),r.id));positions();});
 }

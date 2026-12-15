@@ -1,14 +1,6 @@
 name: GEN DEV02 qualification groupée
 on:
-  push:
-    branches: [spike/player-generation]
-    paths:
-      - 'src/data-studio/services/player-generation-session.mjs'
-      - 'scripts/data-studio/server.mjs'
-      - 'admin/data-studio/editors/player-generation.mjs'
-      - 'admin/data-studio/editors/players.mjs'
-      - 'qualification/player-generation-dev02*'
-      - '.github/workflows/player-generation-dev02.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
