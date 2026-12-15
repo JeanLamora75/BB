@@ -55,7 +55,7 @@ Formulations originales extraites sans modification du référentiel fonctionnel
 | CA49 | Le substitut est disponible sans moteur de composition ni cache fonctionnel. | VALIDÉ | CI 49394270340 : publication 25c017215693c05d380b20c37b9b8ec3af74042b ; jobs 152026492646, 152026799619 et 152026799721 ; N01 autonome, 16 variantes et manifeste vérifiés. |
 | CA50 | Le substitut respecte le profil autorisé et conserve un statut distinct. | VALIDÉ | CI 49396859887 (absence/incident et confidentialité), 49472345299 (agrégation sans données sensibles), 49472556846 (refus, codes de substitution et indisponibilité). CI N01 49394270340 : 16 profils ; statut fallback distinct dans 49472556846. |
 | CA51 | Une demande non autorisée ne retourne aucune image, y compris un substitut. | VALIDÉ | CI 49396859887 (absence/incident et confidentialité), 49472345299 (agrégation sans données sensibles), 49472556846 (refus, codes de substitution et indisponibilité). |
-| CA52 | Les accès aux chemins non autorisés sont bloqués. | PARTIEL | POR04 qualification.md, CI 49383162089, C1–C6 ; réutilisation des composants inchangés, sans rejeu. Node readCustom à qualifier. |
+| CA52 | Les accès aux chemins non autorisés sont bloqués. | VALIDÉ | CI 49477887825, Linux 152313843952 et Windows 152313844408, 2/2 par OS, zéro échec/skip ; commit 468f79bddbe4ecd00cc6305bd5f3b4a67636624e. Traversées, sources distantes, liens physiques et jonctions refusés ; POR04 C4 réutilisé. |
 | CA53 | Aucun chemin interne ni diagnostic sensible n'est exposé au consommateur. | VALIDÉ | CI 49396859887 (absence/incident et confidentialité), 49472345299 (agrégation sans données sensibles), 49472556846 (refus, codes de substitution et indisponibilité). |
 | CA54 | Aucun substitut n'est enregistré comme portrait permanent ou véritable rendu en cache. | VALIDÉ | CI 49396859887 (absence/incident et confidentialité), 49472345299 (agrégation sans données sensibles), 49472556846 (refus, codes de substitution et indisponibilité). Revue du chemin fallback sans écriture métier/cache. |
 | CA55 | Le portrait véritable redevient accessible après résolution de l'incident. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; R26-01 retour ready. |
@@ -64,7 +64,7 @@ Formulations originales extraites sans modification du référentiel fonctionnel
 | CA58 | L'indisponibilité du substitut est traitée explicitement sans boucle récursive. | VALIDÉ | CI 49472556846 Linux/Windows 4/4 chacun ; injections contrôlées, exclusivité, budget, absence de mutation et substitution selon exigence.  |
 | CA59 | Les nouvelles frontières fonctionnelles sont qualifiées sous Linux et Windows. | OUVERT | À établir |
 | CA60 | Les preuves des 70 décisions et des 60 critères permettent de clôturer GAP25 et GAP26. | OUVERT | À établir |
-| CA61 | Les trois endpoints respectent la même logique de résolution. | PARTIEL | Routes et résolveur commun ; HTTP trois endpoints à qualifier. |
+| CA61 | Les trois endpoints respectent la même logique de résolution. | VALIDÉ | CI 49477887825, Linux 152313843952 et Windows 152313844408, 2/2 par OS, zéro échec/skip ; commit 468f79bddbe4ecd00cc6305bd5f3b4a67636624e. Trois endpoints procéduraux 49475634350 et personnalisés 49477887825 ; métadonnées non génératrices, même résolveur. |
 | CA62 | Les métadonnées ne déclenchent aucune composition ni matérialisation de variante. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Métadonnées sans matérialisation. |
 | CA63 | Une demande sans profil explicite applique PNG 128. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. PNG128. |
 | CA64 | Les profils WebP appliquent correctement les valeurs par défaut. | VALIDÉ | CI 49475634350, jobs 152306405156 Linux et 152306404796 Windows, 2/2 chacun, 16 profils natifs sur trois endpoints, zéro matérialisation HTTP. Valeurs WebP par défaut vérifiées par empreinte des octets. |
@@ -82,7 +82,7 @@ Formulations originales extraites sans modification du référentiel fonctionnel
 | CA76 | Les substituts, erreurs et métadonnées possèdent une directive `no-store`. | VALIDÉ | CI 49396859887 (absence/incident et confidentialité), 49472345299 (agrégation sans données sensibles), 49472556846 (refus, codes de substitution et indisponibilité). Revue des réponses no-store. |
 | CA77 | Une résolution concurrente avec une modification métier utilise un état cohérent. | VALIDÉ | CI 49476323533, jobs 152308678167 Linux et 152308678701 Windows, 3/3 chacun, zéro échec/skip, commit 76e4befc260a4b8302cdf695e31f27f5e7758e04. Snapshot isolé, une lecture et même contexte entre inspection et matérialisation ; test avec doubles DB/pont. |
 | CA78 | Un portrait personnalisé non carré conserve ses proportions et son original. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Proportions et original. |
-| CA79 | Les variantes personnalisées et procédurales ne présentent aucune collision d'espace d'identification. | PARTIEL | Domaine custom-v1 ; preuve de séparation restante. |
+| CA79 | Les variantes personnalisées et procédurales ne présentent aucune collision d'espace d'identification. | VALIDÉ | CI 49477887825, Linux 152313843952 et Windows 152313844408, 2/2 par OS, zéro échec/skip ; commit 468f79bddbe4ecd00cc6305bd5f3b4a67636624e. Domaine custom-v1 vérifié, distinct du domaine procédural POR04 ; séparation par construction, non preuve d'impossibilité cryptographique de collision. |
 | CA80 | Les réponses HTTP ne divulguent pas l'existence d'une ressource protégée. | PARTIEL | Comparaison HTTP protégé/inexistant restante. |
 | CA81 | Chaque incident testé est associé à une classification correcte. | VALIDÉ | CI 49474464617, jobs 152302557202 Linux et 152302556871 Windows, 4/4 chacun ; attribution des exceptions aux frontières et séparation des circuits inspection/matérialisation. Preuves complémentaires 49396859887, 49472345299, 49472556846. Classification des incidents injectés uniquement. |
 | CA82 | Les délais exponentiels respectent les paramètres configurés. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; backoff cinq catégories. |
@@ -107,18 +107,18 @@ Formulations originales extraites sans modification du référentiel fonctionnel
 | CA101 | Une demande non authentifiée ne délivre aucun portrait. | OUVERT | À établir |
 | CA102 | Un joueur visible et autorisé peut être consulté indépendamment de son propriétaire. | OUVERT | À établir |
 | CA103 | La modification de l'identifiant d'un joueur ne permet pas de contourner ses droits. | OUVERT | À établir |
-| CA104 | Un rendu non associé au joueur autorisé n'est pas délivré. | OUVERT | À établir |
-| CA105 | Deux joueurs partageant une empreinte ne partagent pas implicitement leurs autorisations. | OUVERT | À établir |
+| CA104 | Un rendu non associé au joueur autorisé n'est pas délivré. | VALIDÉ | CI 49477887825, Linux 152313843952 et Windows 152313844408, 2/2 par OS, zéro échec/skip ; commit 468f79bddbe4ecd00cc6305bd5f3b4a67636624e. Rendu d'une autre source, profil différent, identifiant inconnu et ancien original refusés sans image ; complément procédural 49475634350. |
+| CA105 | Deux joueurs partageant une empreinte ne partagent pas implicitement leurs autorisations. | PARTIEL | CI 49477887825, Linux 152313843952 et Windows 152313844408, 2/2 par OS, zéro échec/skip ; commit 468f79bddbe4ecd00cc6305bd5f3b4a67636624e. Source partagée avec joueur protégé : refus avant lecture/encodage ; politique métier réelle restant R25-08. |
 | CA106 | L'existence d'un joueur protégé ne peut être déduite des corps et en-têtes des réponses testées. | OUVERT | À établir |
 | CA107 | Une révocation est appliquée lors de la demande suivante. | OUVERT | À établir |
 | CA108 | Une indisponibilité du contrôle d'autorisation provoque un refus contrôlé. | OUVERT | À établir |
 | CA109 | Les appels internes sans habilitation sont rejetés. | OUVERT | À établir |
 | CA110 | Les ressources graphiques privées ne sont pas directement accessibles par HTTP. | OUVERT | À établir |
-| CA111 | Les chemins interdits et sources distantes sont rejetés sans accès externe. | OUVERT | À établir |
+| CA111 | Les chemins interdits et sources distantes sont rejetés sans accès externe. | VALIDÉ | CI 49477887825, Linux 152313843952 et Windows 152313844408, 2/2 par OS, zéro échec/skip ; commit 468f79bddbe4ecd00cc6305bd5f3b4a67636624e. Chemins interdits et distants refusés par validation locale avant ouverture ; aucun accès réseau. |
 | CA112 | Les portraits personnalisés dont le format réel est interdit ne sont pas délivrés. | OUVERT | À établir |
 | CA113 | Les limites de taille, de dimensions et de décodage sont appliquées. | OUVERT | À établir |
 | CA114 | Les variantes délivrées ne contiennent pas de métadonnées privées inutiles. | OUVERT | À établir |
-| CA115 | Le rejet d'un portrait personnalisé laisse son original intact. | OUVERT | À établir |
+| CA115 | Le rejet d'un portrait personnalisé laisse son original intact. | VALIDÉ | CI 49477887825, Linux 152313843952 et Windows 152313844408, 2/2 par OS, zéro échec/skip ; commit 468f79bddbe4ecd00cc6305bd5f3b4a67636624e. Originaux conservés lors des rejets de chemins et de variantes ; complément CI 49390433706/49473873115. |
 | CA116 | Une demande conditionnelle ne contourne ni les droits ni la révocation. | OUVERT | À établir |
 | CA117 | Les types MIME, les ETag et les en-têtes de sécurité sont conformes au résultat réel. | OUVERT | À établir |
 | CA118 | Les quotas généraux et spécifiques déclenchent une limitation contrôlée. | OUVERT | À établir |

@@ -74,3 +74,13 @@ Aucune modification applicative, aucun rejeu, aucune réserve précédemment cl�
 R25-05 : lecture permanente bornée et vérification après lecture de l'identité, taille, dates et nombre de liens du descripteur et du chemin nommé ; limite de chemin 500 caractères reprise de l'adaptateur Studio. Protection contre traversées, liens physiques et jonctions testée ; hypothèse POR04 de stockage sous contrôle du service conservée, aucune garantie absolue contre modification simultanée par acteur local hostile.
 
 R25-07 : inspection custom fournit seulement un candidat de reconstruction (associated reste false). Après autorisation, le résolveur accepte uniquement la source courante de la fiche, le profil exact et une empreinte de 64 hex ; encodage soumis aux quotas existants, puis comparaison stricte du renderId dérivé de la source, du profil et des octets. Aucun octet ni 304 avant cette comparaison ; aucun substitut immuable. Ancienne source non conservée : si elle change, ancien rendu 404. Métadonnées non génératrices. Pas de nouveau cache ni historique exhaustif, aucune modification de POR04 ou de N01. Tests HTTP réels avec autorisation injectée ; règles métier jeu restent R25-08. Verdicts en attente CI.
+
+## Verdict R25-05 / R25-07 — CI 49477887825
+
+CI 49477887825, Linux 152313843952 et Windows 152313844408, 2/2 par OS, zéro échec/skip ; commit 468f79bddbe4ecd00cc6305bd5f3b4a67636624e.
+
+Les deux jobs rapportent renderId 22a3e78b606fad280a7095fe5d09be39360736e42d1b831b62599e4060a399af, 466 octets, 7 encodages et 0 appel au substitut. R25-05 CLÔTURÉ dans le périmètre des chemins et fichiers sous contrôle du service, avec protections POR04 C4 conservées. Les contrôles après lecture sont présents par revue de code ; la CI ne simule pas une course locale hostile. L'accès HTTP direct aux répertoires privés et les permissions de déploiement restent à qualifier au titre de la sécurité transversale R25-08/R25-09.
+
+R25-07 CLÔTURÉ dans le périmètre de la reconstruction exacte depuis la source permanente courante autorisée : profil/identifiant/source différents refusés, 304 uniquement après autorisation et comparaison, métadonnées non génératrices, aucun substitut immuable. Adaptateur d'autorisation injecté ; la politique métier réelle reste R25-08. Séparation d'espace custom-v1 par construction, pas preuve d'impossibilité mathématique de collision.
+
+D63/D74/D98/D136/D143/D144/D149 et CA52/61/79/104/111/115 validés ; D137/CA105 partiels en attendant R25-08. R25-04 inchangé. Aucun correctif supplémentaire, aucun rejeu, aucune réserve précédemment clôturée rouverte, aucun changement de code/main/Jira.
