@@ -307,7 +307,18 @@ export function attachPlayers({panel,api,contentLanguage}){
      let dialog,observer;const urls=new Set();
      const dispose=()=>{controller.abort();observer?.disconnect();if(dialog){dialog.close();dialog.remove();}for(const url of urls)URL.revokeObjectURL(url);urls.clear();};
      portraitDisposers.add(dispose);
-     const call=async(action,data)=>{const response=await api('/api/portrait-library/'+action,'POST',data,false,'response',controller.signal);const result=await response.json();if(!response.ok)throw Object.assign(Error(result.error||'Bibliothèque indisponible'),{status:response.status});return result;};
+     // Serialize all operations, not only thumbnails: the server permits one at a time.
+     let libraryQueue=Promise.resolve();
+     const call=(action,data,valid=()=>true)=>{
+      const run=libraryQueue.then(async()=>{
+       if(!current()||!valid())throw Error('Demande obsolète');
+       const response=await api('/api/portrait-library/'+action,'POST',data,false,'response',controller.signal);
+       const result=await response.json();
+       if(!response.ok)throw Object.assign(Error(result.error||'Bibliothèque indisponible'),{status:response.status});
+       return result;
+      });
+      libraryQueue=run.catch(()=>{});return run;
+     };
      const show=async(img,result)=>{const bytes=Uint8Array.from(atob(result.png),x=>x.charCodeAt(0)),url=URL.createObjectURL(new Blob([bytes],{type:'image/png'}));urls.add(url);img.src=url;try{await img.decode();}finally{URL.revokeObjectURL(url);urls.delete(url);}};
      const selected=h('p'),status=h('p');status.setAttribute('role','status');
      const image=h('img');image.alt='Aperçu personnalisé du brouillon';image.width=256;image.height=256;image.hidden=true;
@@ -321,11 +332,11 @@ export function attachPlayers({panel,api,contentLanguage}){
       const results=h('div'),note=h('p');note.setAttribute('role','status');
       let page=1,seq=0,chosen=null,verified=null,timer;
       const retain=btn('Retenir ce portrait',()=>{if(!verified||!current())return;customSelections.set(draft,verified);change('portrait_path',verified.path);image.hidden=true;image.removeAttribute('src');status.textContent='Référence retenue dans le brouillon, non enregistrée.';refreshSelected();refresh();d.close();});retain.disabled=true;
-      const verify=btn('Vérifier la ressource',async()=>{const pick=chosen;if(!pick)return;verify.disabled=true;retain.disabled=true;try{const value=await call('verify',{path:pick.path});if(dialog!==d||chosen!==pick)return;verified=value;note.textContent='Ressource vérifiée : '+value.path;retain.disabled=false;}catch(e){if(dialog===d)note.textContent=e.message;}finally{if(dialog===d)verify.disabled=false;}});verify.disabled=true;
+      const verify=btn('Vérifier la ressource',async()=>{const pick=chosen;if(!pick)return;verify.disabled=true;retain.disabled=true;try{const value=await call('verify',{path:pick.path},()=>dialog===d&&chosen===pick);if(dialog!==d||chosen!==pick)return;verified=value;note.textContent='Ressource vérifiée : '+value.path;retain.disabled=false;}catch(e){if(dialog===d)note.textContent=e.message;}finally{if(dialog===d)verify.disabled=false;}});verify.disabled=true;
       const next=btn('Page suivante',()=>{page++;load();}),prev=btn('Page précédente',()=>{page--;load();});
-      async function load(){const id=++seq;chosen=verified=null;retain.disabled=verify.disabled=true;observer?.disconnect();results.replaceChildren();note.textContent='Chargement…';try{const data=await call('list',{q:search.value,format:format.value,page});if(dialog!==d||id!==seq)return;note.textContent=data.rows.length?'Ressources compatibles proposées':'Aucun résultat sur cette page';next.disabled=!data.hasMore;prev.disabled=page===1;
+      async function load(){const id=++seq;chosen=verified=null;retain.disabled=verify.disabled=true;observer?.disconnect();results.replaceChildren();note.textContent='Chargement…';try{const data=await call('list',{q:search.value,format:format.value,page},()=>dialog===d&&id===seq);if(dialog!==d||id!==seq)return;note.textContent=data.rows.length?'Ressources compatibles proposées':'Aucun résultat sur cette page';next.disabled=!data.hasMore;prev.disabled=page===1;
        // Serialize visible thumbnail work to respect the single server operation budget.
-       let chain=Promise.resolve();observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){observer.unobserve(entry.target);const target=entry.target,value=target._portrait;chain=chain.then(async()=>{if(dialog!==d||id!==seq)return;try{const result=await call('thumbnail',{path:value.path,digest:value.digest});if(dialog===d&&id===seq)await show(target,result);}catch{}});}});
+       let chain=Promise.resolve();observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){observer.unobserve(entry.target);const target=entry.target,value=target._portrait;chain=chain.then(async()=>{if(dialog!==d||id!==seq)return;try{const result=await call('thumbnail',{path:value.path,digest:value.digest},()=>dialog===d&&id===seq);if(dialog===d&&id===seq)await show(target,result);}catch{}});}});
        for(const row of data.rows){const box=h('section'),thumb=h('img');thumb.alt='Miniature '+row.path;thumb.width=128;thumb.height=128;thumb._portrait=row;box.append(thumb,h('p',row.path+' — '+row.format+' '+row.width+' × '+row.height+' — '+row.bytes+' octets'),btn('Choisir '+row.path,()=>{chosen=row;verified=null;retain.disabled=true;verify.disabled=false;note.textContent='Ressource proposée : vérification nécessaire.';}));results.append(box);observer.observe(thumb);}
       }catch(e){if(dialog===d&&id===seq)note.textContent=e.message;}}
       search.oninput=()=>{clearTimeout(timer);page=1;timer=setTimeout(load,300);};format.onchange=()=>{page=1;load();};

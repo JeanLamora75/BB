@@ -29,7 +29,11 @@ with sync_playwright() as pw:
  retain=dialog.get_by_role("button",name="Retenir ce portrait",exact=True)
  expect(retain).to_be_disabled()
  dialog.get_by_role("button",name="Vérifier la ressource",exact=True).click()
- expect(retain).to_be_enabled(timeout=40000)
+ try:
+  expect(retain).to_be_enabled(timeout=40000)
+ except AssertionError:
+  print("Selector diagnostic:",dialog.locator("[role=status]").inner_text(),flush=True)
+  raise
  retain.click()
  expect(dialog).to_be_hidden()
  expect(panel.get_by_text("Référence retenue dans le brouillon, non enregistrée.",exact=True)).to_be_visible()
