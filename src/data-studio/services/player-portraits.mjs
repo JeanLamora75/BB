@@ -7,7 +7,7 @@ const reject=()=>{throw Object.assign(Error('Portrait indisponible ou non autori
 export async function readPlayerPortrait(path){
  try{
   const bytes=await readCustom(root,path),meta=await validateCustomSource(bytes);
-  return {bytes,mime:'image/'+meta.format,...meta,digest:createHash('sha256').update(bytes).digest('hex')};
+  return {...meta,bytes,mime:'image/'+meta.format,digest:createHash('sha256').update(bytes).digest('hex')};
  }catch{reject();}
 }
 export async function previewPermanent(path,size){

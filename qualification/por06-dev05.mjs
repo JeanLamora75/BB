@@ -30,9 +30,14 @@ try{
  const response=await fetch(new URL('/api/portrait-library/'+action,studio.url),{method:'POST',headers:{'Content-Type':'application/json','x-bb-token':token},body:JSON.stringify(data)});const result=await response.json();assert.equal(response.status,expected,JSON.stringify(result));return result;
  };
  const listed=await call('list',{q:jpeg,format:'jpeg'});assert.equal(listed.rows.length,1);
- const verified=await call('verify',{path:jpeg});assert.equal(verified.format,'jpeg');
+ const verified=await call('verify',{path:jpeg});assert.equal(verified.format,'jpeg');assert.equal(verified.bytes,bytes.length);console.log('PASS JPEG verified metadata');
  const preview=await call('preview',{path:jpeg,digest:verified.digest});const png=Buffer.from(preview.png,'base64');assert.equal(png.readUInt32BE(16),256);assert.equal(png.readUInt32BE(20),256);
  await call('verify',{path:'../private.jpg'},404);
+ const webp=stored.replace('native.png','native.webp');await sharp(original).webp().toFile(join(fixtureDir,'native.webp'));
+ const {readPlayerPortrait}=await import('../src/data-studio/services/player-portraits.mjs');
+ for(const [path,format] of [[stored,'png'],[webp,'webp']]){const source=await readPlayerPortrait(path);assert.equal(source.format,format);assert.ok(Buffer.isBuffer(source.bytes));}
+ const invalid=join(fixtureDir,'invalid.png');await writeFile(invalid,Buffer.from('not an image'));await assert.rejects(readPlayerPortrait(stored.replace('native.png','invalid.png')),e=>e.status===404);
+ console.log('PASS PNG and WebP native decoding, invalid source refused');
  const payload={first_name:'DEV05 Fixture',race_id:'human',gender:'male',position_id:'lineman',age:24,ma:6,st:3,ag:3,av:8,value:0,portrait_path:jpeg,portraitDigest:verified.digest};
  const save=async(expected)=>{const response=await fetch(new URL('/api/players',studio.url),{method:'POST',headers:{'Content-Type':'application/json','x-bb-token':token},body:JSON.stringify(payload)});const result=await response.json();assert.equal(response.status,expected,JSON.stringify(result));return result;};
  await sharp(original).resize(256,256).jpeg().toFile(jpegFile);
