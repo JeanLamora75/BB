@@ -77,7 +77,11 @@ export function nativeDependencies({bridge,customRoot,contextFor,compositionMode
  }
  return {
   async inspect(player,p,renderId,control){
-   if(player.portrait_path!=null)return {associated:false,revision:player.revision};
+   if(player.portrait_path!=null){
+    // No encoding during inspection or metadata. The current authorized source
+    // is the only reconstruction candidate; exact renderId verified after encoding.
+    return {associated:false,customCandidate:true,revision:player.revision};
+   }
    const packet=await request(player),key=control?.epoch!==undefined? (control.epoch?hash(Buffer.from(JSON.stringify([control.epoch,packet,profileKey(p)]))):null):await associationKey(player,packet,p);
    const known=key&&(associations.get(key)??await persistent?.get(key));
    if(known&&(!renderId||renderId===known.renderId)){
@@ -91,7 +95,11 @@ export function nativeDependencies({bridge,customRoot,contextFor,compositionMode
   resourceEpochFor,
   async customSourceFor(player){try{const bytes=await readCustom(customRoot,player.portrait_path);return {epoch:hash(bytes),bytes};}catch(e){return {epoch:'error:'+e.code,code:e.code};}},
   async materialize(player,p,known,renderId){
-   if(player.portrait_path!=null){if(known?.customSource?.code)throw failure(known.customSource.code);return customVariant(known?.customSource?.bytes??await readCustom(customRoot,player.portrait_path),p);}
+   if(player.portrait_path!=null){
+    if(known?.customSource?.code)throw failure(known.customSource.code);
+    const v=await customVariant(known?.customSource?.bytes??await readCustom(customRoot,player.portrait_path),p);
+    return v;
+   }
    const prior=known&&inspected.get(known);
    if(prior&&(prior.player!==player||prior.profile!==profileKey(p)))throw failure('INVALID_CONFIG');
    const packet=prior?.packet??await request(player),key=prior?prior.key:await associationKey(player,packet,p);

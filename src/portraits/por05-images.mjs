@@ -16,7 +16,7 @@ export async function customVariant(bytes,p){
  }catch{throw failure('CUSTOM_INVALID');}
 }
 export async function readCustom(root,stored){
- if(typeof stored!=='string'||!/^assets\/portraits\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(?:png|jpe?g|webp)$/i.test(stored)||/(^|\/)cache(\/|$)/i.test(stored))throw failure('CUSTOM_INVALID');
+ if(typeof stored!=='string'||stored.length>500||!/^assets\/portraits\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(?:png|jpe?g|webp)$/i.test(stored)||/(^|\/)cache(\/|$)/i.test(stored))throw failure('CUSTOM_INVALID');
  root=resolve(root);const target=resolve(root,stored.slice('assets/portraits/'.length)),rel=relative(root,target);
  if(isAbsolute(rel)||rel.startsWith('..'))throw failure('CUSTOM_INVALID');
  try{
@@ -29,7 +29,9 @@ export async function readCustom(root,stored){
    const s=await fd.stat();if(!s.isFile()||s.nlink!==1||s.ino!==before.ino||s.dev!==before.dev||s.size!==before.size)throw failure('CUSTOM_INVALID');
    const b=Buffer.alloc(s.size+1);let offset=0;
    while(offset<b.length){const {bytesRead}=await fd.read(b,offset,b.length-offset,offset);if(!bytesRead)break;offset+=bytesRead;}
-   if(offset!==s.size)throw failure('CUSTOM_INVALID');return b.subarray(0,offset);
+   const after=await fd.stat(),named=await lstat(target);
+   if(offset!==s.size||after.size!==s.size||after.mtimeMs!==s.mtimeMs||after.ctimeMs!==s.ctimeMs||after.nlink!==1||!named.isFile()||named.nlink!==1||named.ino!==s.ino||named.dev!==s.dev||named.size!==s.size||named.mtimeMs!==s.mtimeMs||named.ctimeMs!==s.ctimeMs||await realpath(target)!==target)throw failure('CUSTOM_INVALID');
+   return b.subarray(0,offset);
   }finally{await fd.close();}
  }catch(e){if(e.code==='CUSTOM_INVALID')throw e;throw failure(e.code==='ENOENT'?'CUSTOM_MISSING':'CUSTOM_UNAVAILABLE');}
 }

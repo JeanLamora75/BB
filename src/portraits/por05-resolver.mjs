@@ -89,7 +89,9 @@ export class PortraitResolver{
    known=await bounded(()=>this.inspect(player,p,request.renderId,typeof this.resourceEpochFor==='function'?nativeControl:undefined),remaining());
    recordSuccess(inspectKey);
   }catch(e){const code=classify(e);if(typeof this.resourceEpochFor!=='function'||code==='RESOLUTION_TIMEOUT')recordFailure(inspectKey,code,e?.recovery);return fallback(code,e?.recovery);}
-  if(immutable&&known?.associated!==true)return fail('RENDER_NOT_FOUND',404);
+  // A custom candidate is never an association proof. Only the exact freshly
+  // encoded representation of this authorized player's source can establish it.
+  if(immutable&&known?.associated!==true&&!(source==='custom'&&known?.customCandidate===true&&typeof this.customSourceFor==='function'&&Buffer.isBuffer(customSource?.bytes)&&/^[a-f0-9]{64}$/.test(request.renderId)))return fail('RENDER_NOT_FOUND',404);
   const ready=(v)=>{
    if(!v||!Buffer.isBuffer(v.bytes)||! /^[a-f0-9]{64}$/.test(v.renderId))throw failure('RENDER_FAILED');
    if(immutable&&v.renderId!==request.renderId)return fail('RENDER_NOT_FOUND',404);
