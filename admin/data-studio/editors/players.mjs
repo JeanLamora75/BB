@@ -1,4 +1,5 @@
 import {modes,modeLabels,storedMode,transition,incomplete} from './portrait-modes.mjs';
+import {appearanceRevision} from './portrait-revision.mjs';
 const groups={
  'Identité':['first_name','last_name','nickname','gender','age','birthplace_id','height_cm','weight_kg'],
  'Profil sportif':['race_id','position_id','profile_id','ma','st','ag','av','skills'],
@@ -221,14 +222,6 @@ export function attachPlayers({panel,api,contentLanguage}){
       const ref=o=>({id:o.id,revision:o.revision});
       const same=(x,y)=>x?.id===y?.id&&x?.revision===y?.revision;
       const roles={skin:['skins',null],iris_color:['iris','eyes'],hair_color:['hair','hair'],brow_color:['hair','eyebrows'],beard_color:['hair',Object.hasOwn(meta.catalogue.slots,'facial-hair')?'facial-hair':'pilosity']};
-      function revision(next){
-       const saved=record?.portrait_config;
-       if(saved?.identity&&Number.isInteger(saved.identity.appearanceRevision)){
-        next.identity.appearanceRevision=saved.identity.appearanceRevision+Number(['template','components','palettes','markings'].some(k=>!equalJSON(saved[k],next[k])));
-       }else next.identity.appearanceRevision=1;
-       return next;
-      }
-      function equalJSON(a,b){if(a===b)return true;if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;const keys=Object.keys(a);return keys.length===Object.keys(b).length&&keys.every(k=>Object.hasOwn(b,k)&&equalJSON(a[k],b[k]));}
       async function applyEdit(edit){
        if(!editable||pending||saving)return;
        if(jsonDrafts.has(draft)){message.textContent='Validez ou annulez le texte JSON avant de modifier les contrôles guidés.';return;}
@@ -238,7 +231,7 @@ export function attachPlayers({panel,api,contentLanguage}){
         if(slot&&next.components[slot]==null&&Object.hasOwn(next.palettes,role)){delete next.palettes[role];removed.push(role);}
        }
        if(removed.length&&!confirm('Cette modification retire les palettes devenues inapplicables : '+removed.join(', ')+'. Continuer ?')){renderChoices();return;}
-       await run('validate',{config:revision(next)});
+       await run('validate',{config:next});
       }
       function selector(key,options,selected,optional,onSelect){
        const section=h('section');section.append(h('h4',key+(optional?' — facultatif':' — obligatoire')));
@@ -266,8 +259,16 @@ export function attachPlayers({panel,api,contentLanguage}){
      }
      async function run(action,data){
       if(pending||saving)return;pending=true;sync();renderChoices();message.textContent='Validation serveur en cours…';
-      try{const result=await call(action,data);if(!current())return;if(!result.ok||!result.config)throw Error('SERVICE_UNAVAILABLE');
-       change('portrait_config',result.config);jsonDrafts.delete(draft);control.value=serialized();refresh();renderChoices();message.textContent='Configuration validée dans le brouillon. Aucun joueur enregistré.';
+      try{
+       const saved=record?.portrait_config??null;
+       const result=await call(action,action==='validate'?{...data,config:appearanceRevision(data.config,saved)}:data);
+       if(!current())return;if(!result.ok||!result.config)throw Error('SERVICE_UNAVAILABLE');
+       let config=result.config;
+       if(action==='generate'){
+        const revised=appearanceRevision(config,saved);
+        if(revised.identity.appearanceRevision!==config.identity.appearanceRevision){const checked=await call('validate',{config:revised});if(!current())return;if(!checked.ok||!checked.config)throw Error('SERVICE_UNAVAILABLE');config=checked.config;}
+       }
+       change('portrait_config',config);jsonDrafts.delete(draft);control.value=serialized();refresh();renderChoices();message.textContent='Configuration validée dans le brouillon. Aucun joueur enregistré.';
       }catch(e){if(current())message.textContent=errorText(e);}finally{pending=false;if(current()){sync();renderChoices();}}
      }
      details.append(field('Configuration du portrait',control),validate,reset,message);

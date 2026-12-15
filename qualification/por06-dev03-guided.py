@@ -18,7 +18,9 @@ with sync_playwright() as pw:
  controls=panel.locator(".players-portrait-modes select")
  assert controls.count()>0
  for control in controls.all():expect(control).to_be_disabled()
- assert panel.get_by_text("skin — obligatoire",exact=True).count()==1
+ expect(panel.get_by_text("skin — obligatoire",exact=True)).to_have_count(0)
+ expect(panel.get_by_text("iris_color — obligatoire",exact=True)).to_have_count(0)
+ print("PASS DEV03 human native catalogue has no skin/iris palettes; no invented choices")
  panel.get_by_text("JSON avancé",exact=True).click()
  editor=panel.get_by_label("Configuration du portrait",exact=True)
  original=editor.input_value()
