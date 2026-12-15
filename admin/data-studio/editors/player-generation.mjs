@@ -11,13 +11,14 @@ export async function openPlayerGeneration({api,afterCommit}){
  const roundLabel=field('Accepter la répartition entière proposée',rounding);
  const summary=h('p'),preview=h('div');preview.className='players-generation-preview';
  const actions=h('div');actions.className='toolbar';
- let catalogue,batch,busy=false,uncertain=false,closed=false;
+ let catalogue,batch,busy=false,uncertain=false,closed=false,completed=false;
  const pendingKey='bb.generation.pending-confirmation.v1';
  const request=(action,data)=>api('/api/players/generation/'+action,'POST',data);
  const label=e=>e.labels?.fr??e.id;
  const valid=()=>catalogue&&race.value&&position.value&&quantity.value!==''&&ratio.value!==''&&Number.isInteger(Number(quantity.value))&&Number(quantity.value)>=1&&Number(quantity.value)<=catalogue.limit&&Number.isInteger(Number(ratio.value))&&Number(ratio.value)>=0&&Number(ratio.value)<=100;
  const counts=()=>{const n=Number(quantity.value),percent=Number(ratio.value),male=Math.round(n*percent/100);return {male,female:n-male,adjusted:male*100!==n*percent};};
  function sync(){
+  if(completed){close.disabled=false;return;}
   const v=valid(),c=v?counts():null;
   summary.textContent=c?c.male+' masculins / '+c.female+' féminins':'Paramètres incomplets ou invalides.';
   roundLabel.hidden=!c?.adjusted;
@@ -40,6 +41,23 @@ export async function openPlayerGeneration({api,afterCommit}){
    const details=h('details');details.append(h('summary','Fiche complète'),h('pre',JSON.stringify(p,null,2)));tr.lastChild.append(details);body.append(tr);
   }table.append(body);preview.append(table);
  }
+ function showReport(response,receipt){
+  if(response.id!==receipt.id||response.quantity!==receipt.ids.length||JSON.stringify(response.ids)!==JSON.stringify(receipt.ids))throw Error('Réponse non reconnue');
+  const r=response.report;
+  if(Object.hasOwn(receipt,'report')){
+   if(!r||!['created','male','female','portraitsPending'].every(k=>Number.isSafeInteger(r[k])&&r[k]>=0&&r[k]<=response.quantity&&r[k]===receipt.report[k])||r.created!==response.quantity||r.male+r.female!==r.created)throw Error('Compte rendu non reconnu');
+  }else if(r!==null)throw Error('Compte rendu historique non reconnu');
+  sessionStorage.removeItem(pendingKey);uncertain=false;batch=null;completed=true;
+  title.textContent='Compte rendu de génération';dialog.setAttribute('aria-label','Compte rendu de génération');
+  form.hidden=true;summary.hidden=true;preview.replaceChildren();
+  status.textContent=response.replayed?'Confirmation récupérée — aucun nouveau joueur créé.':'Lot confirmé et enregistré.';
+  const report=h('dl');report.dataset.generationReport='';
+  const item=(label,value)=>{report.append(h('dt',label),h('dd',String(value)));};
+  item('Joueurs créés',response.quantity);
+  if(r){item('Masculins',r.male);item('Féminins',r.female);item('Portraits restant à générer',r.portraitsPending);}
+  else preview.append(h('p','Reçu historique : répartition et portraits indisponibles dans le compte rendu.'));
+  preview.append(report);actions.replaceChildren(close);close.textContent='Terminer';close.focus();
+ }
  async function run(fn){if(busy||closed)return;busy=true;sync();try{await fn();}catch(e){if(!closed)status.textContent=e.message;}finally{busy=false;if(!closed)sync();}}
  const draw=button('Prévisualiser',()=>run(async()=>{
   if(batch){await request('cancel',{id:batch.batch.id});batch=null;render();}
@@ -50,11 +68,10 @@ export async function openPlayerGeneration({api,afterCommit}){
  const commit=button('Confirmer le lot',()=>run(async()=>{
   sessionStorage.setItem(pendingKey,JSON.stringify(batch.receipt));
   uncertain=true;status.textContent='Confirmation en cours…';
-  try{const receipt=await request('confirm',{receipt:batch.receipt});if(receipt.id!==batch.batch.id||receipt.quantity!==batch.batch.players.length)throw Error('Réponse non reconnue');
-   sessionStorage.removeItem(pendingKey);uncertain=false;batch=null;dialog.close();afterCommit();
+  try{const receipt=await request('confirm',{receipt:batch.receipt});showReport(receipt,batch.receipt);
   }catch(e){if(e.status===409&&['REFERENCES_CHANGED','GENERATION_MIGRATION_REQUIRED'].includes(e.message)){sessionStorage.removeItem(pendingKey);uncertain=false;status.textContent=e.message==='GENERATION_MIGRATION_REQUIRED'?'Migration du registre requise avant confirmation.':'Référentiels modifiés : annulez ou retirez au sort.';return;}throw e;}
  }));
- const close=button('Annuler',()=>run(async()=>{if(batch)await request('cancel',{id:batch.batch.id});batch=null;dialog.close();}));
+ const close=button('Annuler',()=>run(async()=>{if(completed){dialog.close();afterCommit();return;}if(batch)await request('cancel',{id:batch.batch.id});batch=null;dialog.close();}));
  function positions(){position.replaceChildren();for(const p of catalogue.positions.filter(p=>catalogue.profiles.some(x=>x.race===race.value&&x.position===p.id)))position.append(new Option(label(p),p.id));rounding.checked=false;sync();}
  race.onchange=positions;for(const e of [position,quantity,ratio])e.oninput=()=>{rounding.checked=false;sync();};rounding.onchange=sync;
  form.append(field('Race',race),field('Poste',position),field('Quantité',quantity),field('Pourcentage masculin',ratio),roundLabel);
@@ -68,8 +85,7 @@ export async function openPlayerGeneration({api,afterCommit}){
    const receipt=JSON.parse(pending);
    uncertain=true;
    const retry=button('Vérifier la confirmation précédente',()=>run(async()=>{
-    try{const result=await request('confirm',{receipt});if(result.id!==receipt.id||result.quantity!==receipt.ids.length||JSON.stringify(result.ids)!==JSON.stringify(receipt.ids))throw Error('Réponse non reconnue');
-     sessionStorage.removeItem(pendingKey);uncertain=false;dialog.close();afterCommit();
+    try{const result=await request('confirm',{receipt});showReport(result,receipt);
     }catch(e){if(e.status===409&&e.message==='PREVIEW_EXPIRED'){sessionStorage.removeItem(pendingKey);uncertain=false;retry.remove();status.textContent='Lot non confirmé : aperçu expiré. Rouvrez le formulaire.';}else throw e;}
    }));
    actions.append(retry);status.textContent='Une confirmation précédente reste à vérifier.';return;

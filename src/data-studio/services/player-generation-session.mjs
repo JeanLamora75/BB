@@ -12,16 +12,21 @@ const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Obje
 const equal=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
 const keys=(v,allowed)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).every(k=>allowed.includes(k));
 const hash=v=>createHash('sha256').update(JSON.stringify(canonical(v))).digest('hex');
-const result=(batch)=>({id:batch.id,ids:batch.players.map(p=>p.id),quantity:batch.players.length});
+const reportFor=batch=>({created:batch.players.length,male:batch.players.filter(p=>p.gender==='male').length,female:batch.players.filter(p=>p.gender==='female').length,portraitsPending:batch.players.filter(p=>p.portrait_config===null&&p.portrait_path===null).length});
+const validReport=(v,n)=>keys(v,['created','male','female','portraitsPending'])&&Object.keys(v).length===4&&Object.values(v).every(x=>Number.isSafeInteger(x)&&x>=0&&x<=n)&&v.created===n&&v.male+v.female===n;
+const result=(batch)=>({id:batch.id,ids:batch.players.map(p=>p.id),quantity:batch.players.length,report:reportFor(batch)});
 export function createPlayerGenerationSession(db,{limit=1000}={}){
  check(Number.isSafeInteger(limit)&&limit>=1&&limit<=1000,'INVALID_GENERATION_LIMIT');
  let draft=null,busy=false,confirming=0;
- const ticketFor=batch=>({id:batch.id,ids:batch.players.map(p=>p.id),digest:hash(batch.players)});
+ const ticketFor=batch=>({id:batch.id,ids:batch.players.map(p=>p.id),digest:hash(batch.players),report:reportFor(batch)});
  const receiptFor=batch=>{const data=ticketFor(batch);return {...data,signature:randomBytes(32).toString('hex')};};
  function verifyReceipt(receipt){
-  check(keys(receipt,['id','ids','digest','signature'])&&uuid.test(receipt.id)&&Array.isArray(receipt.ids)&&receipt.ids.length>=1&&receipt.ids.length<=limit&&receipt.ids.every(id=>typeof id==='string'&&uuid.test(id))&&new Set(receipt.ids).size===receipt.ids.length&&/^[a-f0-9]{64}$/.test(receipt.digest)&&/^[a-f0-9]{64}$/.test(receipt.signature),'INVALID_RECEIPT');
+  check(keys(receipt,['id','ids','digest','signature','report'])&&uuid.test(receipt.id)&&Array.isArray(receipt.ids)&&receipt.ids.length>=1&&receipt.ids.length<=limit&&receipt.ids.every(id=>typeof id==='string'&&uuid.test(id))&&new Set(receipt.ids).size===receipt.ids.length&&/^[a-f0-9]{64}$/.test(receipt.digest)&&/^[a-f0-9]{64}$/.test(receipt.signature),'INVALID_RECEIPT');
+  check(!Object.hasOwn(receipt,'report')||validReport(receipt.report,receipt.ids.length),'INVALID_RECEIPT');
  }
- const tokenHash=receipt=>createHash('sha256').update(receipt.signature,'hex').digest('hex');
+ // New receipts bind the entire immutable report to the existing append-only hash.
+ // Legacy receipts remain recoverable without inventing historical counts.
+ const tokenHash=receipt=>Object.hasOwn(receipt,'report')?hash(receipt):createHash('sha256').update(receipt.signature,'hex').digest('hex');
  async function confirm(receipt){
   verifyReceipt(receipt);
   return withGenerationReferenceLock(()=>db.transaction(async client=>{
@@ -31,7 +36,7 @@ export function createPlayerGenerationSession(db,{limit=1000}={}){
    const {rows:[stored]}=await client.query('SELECT token_hash,digest,player_ids FROM public.player_generation_receipts WHERE id=$1',[receipt.id]);
    if(stored){
     check(timingSafeEqual(Buffer.from(stored.token_hash),Buffer.from(tokenHash(receipt)))&&stored.digest===receipt.digest&&equal(stored.player_ids,receipt.ids),'INVALID_RECEIPT',403);
-    return {id:receipt.id,ids:receipt.ids,quantity:receipt.ids.length,replayed:true};
+    return {id:receipt.id,ids:receipt.ids,quantity:receipt.ids.length,report:receipt.report??null,replayed:true};
    }
    if(draft?.batch.id===receipt.id)check(equal(draft.receipt,receipt),'INVALID_RECEIPT',403);
    check(draft&&draft.batch.id===receipt.id&&equal(draft.receipt,receipt),'PREVIEW_EXPIRED',409);
