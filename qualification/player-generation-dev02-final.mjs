@@ -28,7 +28,11 @@ try{
  await owner.query("CREATE ROLE bb_app LOGIN PASSWORD 'gen_app_only'; CREATE ROLE bb_test LOGIN PASSWORD 'gen_app_only'");
  await owner.query('CREATE DATABASE bb OWNER bb_owner');
  // Isolated CI cluster identity marker, using owner-only server filesystem function.
- await owner.query("COPY (SELECT 'gen-final-ci') TO '.bb-cluster-id'");
+ const {rows:[cluster]}=await owner.query("SELECT current_setting('data_directory') AS directory");
+ const marker=cluster.directory.replace(/\/$/,'')+'/.bb-cluster-id';
+ assert.ok(marker.startsWith('/'),'Expected absolute Linux CI cluster path');
+ await owner.query("COPY (SELECT 'gen-final-ci') TO '"+marker.replaceAll("'","''")+"'");
+ assert.equal((await owner.query("SELECT btrim(pg_read_file('.bb-cluster-id')) AS id")).rows[0].id,'gen-final-ci');
  for(const database of ['bb_test','bb']){
   const c=factory(database);try{await c.connect();
    for(const name of ['schema.sql',...(database==='bb_test'?['qualification.sql']:[]),'geography-v1.sql','places-v1.sql','sponsors-images-v1.sql','players-v1.sql'])await c.query(await readFile(new URL('../data/schema/'+name,import.meta.url),'utf8'));
