@@ -27,6 +27,9 @@ with sync_playwright() as pw:
  for i in range(4):
   page.keyboard.press("Tab")
   assert dialog.evaluate("(d)=>d.contains(document.activeElement)")
+ for i in range(4):
+  page.keyboard.press("Shift+Tab")
+  assert dialog.evaluate("(d)=>d.contains(document.activeElement)")
  page.keyboard.press("Escape")
  expect(dialog).to_have_count(0)
  expect(custom).to_be_checked()

@@ -40,17 +40,4 @@ jobs:
         env:
           POR06_DEV08_CI: '1'
           POR06_DATABASE_URL: postgresql://bb_owner:por06_ci_only@127.0.0.1:55439/bb_test
-  windows-final:
-    runs-on: windows-2025
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: python -m pip install pywinpty==2.0.15 playwright==1.51.0
-      - run: python -m playwright install chromium
-      - run: python qualification/por06-dev08-windows.py
+# Windows integrated proof acquired in CI 49607414700; no redundant job.

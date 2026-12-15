@@ -188,6 +188,7 @@ export function attachPlayers({panel,api:transport,contentLanguage}){
      const apply=()=>{Object.assign(draft,plan.fields);portraitIntent=plan.to;dirty=true;renderDetail();panel.querySelector('input[name="portrait-mode"]:checked')?.focus();};
      if(!plan.confirm){apply();return;}
      const d=h('dialog');modeDialog=d;d.setAttribute('aria-label','Confirmer le changement de mode');
+     d.addEventListener('keydown',event=>{if(event.key!=='Tab')return;const buttons=[...d.querySelectorAll('button:not(:disabled)')];if(!buttons.length)return;const first=buttons[0],last=buttons.at(-1),active=document.activeElement;if(event.shiftKey&&(active===first||!d.contains(active))){event.preventDefault();last.focus();}else if(!event.shiftKey&&(active===last||!d.contains(active))){event.preventDefault();first.focus();}});
      d.append(h('h3','Confirmer : '+modeLabels[portraitIntent]+' → '+modeLabels[to]+' ?'));
      if(plan.removeConfig)d.append(h('p','La configuration active sera retirée du brouillon.'));
      if(plan.removePath)d.append(h('p','La référence personnalisée sera dissociée. Le fichier original restera intact.'));
