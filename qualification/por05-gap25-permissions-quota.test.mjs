@@ -29,6 +29,9 @@ test('R25-08-D native OS permissions: new private runtime, reject unsafe existin
   await assert.rejects(ensureCache(bad));
   assert.equal(execFileSync('icacls.exe',[bad],{encoding:'utf8',windowsHide:true}),before);
   execFileSync('icacls.exe',[file,'/grant','*S-1-1-0:(R)'],{windowsHide:true});
+  const secretAcl=execFileSync('icacls.exe',[file],{encoding:'utf8',windowsHide:true});
+  assert.equal(await localAssociationSecret(root),null);
+  assert.equal(execFileSync('icacls.exe',[file],{encoding:'utf8',windowsHide:true}),secretAcl);
  }else{
   assert.equal((await lstat(root)).mode&0o777,0o700);
   assert.equal((await lstat(file)).mode&0o777,0o600);

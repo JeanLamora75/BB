@@ -60,7 +60,7 @@ export async function localAssociationSecret(cacheRoot,{repo=repository}={}){
    const value=(await safeRead(path,64)).toString('ascii');if(!hex(value))throw Error('secret format');return value;
   }
   try{return await load();}catch(e){if(e.code!=='ENOENT')throw e;}
-  try{const fd=await open(path,'wx',0o600);try{await fd.writeFile(randomBytes(32).toString('hex'));await fd.sync();}finally{await fd.close();}}
+  try{const fd=await open(path,'wx',0o600);try{if(process.platform==='win32')await assertPrivateFile(path,{fresh:true});await fd.writeFile(randomBytes(32).toString('hex'));await fd.sync();}finally{await fd.close();}}
   catch(e){if(e.code!=='EEXIST')throw e;}
   return await load();
  }catch{return null;}

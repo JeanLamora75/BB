@@ -20,7 +20,22 @@ const directoryScript=aclScript.split("if($env:BB_ACL_MODE -eq 'verify'){\n  for
  `);
 
 const fileScript=directoryScript.slice(0,directoryScript.indexOf('$acl=Get-Acl -LiteralPath $p'))+String.raw`
-if(-not (Test-PrivateAcl (Get-Acl -LiteralPath $p) $false)){throw 'file ACL not private'}
+$acl=Get-Acl -LiteralPath $p
+if(-not (Test-PrivateAcl $acl $false)){
+ if($env:BB_ACL_MODE -ne 'create'){throw 'file ACL not private'}
+ $item=Get-Item -LiteralPath $p -Force
+ if($item.PSIsContainer -or ($item.Attributes -band [System.IO.FileAttributes]::ReparsePoint)){throw 'unsafe file'}
+ $owner=$acl.GetOwner([System.Security.Principal.SecurityIdentifier]).Value
+ $tokenOwner=[System.Security.Principal.WindowsIdentity]::GetCurrent().Owner.Value
+ if($owner -ne $sid.Value -and $owner -ne $tokenOwner){throw 'file owner mismatch'}
+ $new=[System.Security.AccessControl.FileSecurity]::new()
+ $new.SetOwner($sid)
+ $new.SetAccessRuleProtection($true,$false)
+ $rule=[System.Security.AccessControl.FileSystemAccessRule]::new($sid,[System.Security.AccessControl.FileSystemRights]::FullControl,[System.Security.AccessControl.AccessControlType]::Allow)
+ $new.AddAccessRule($rule)
+ Set-Acl -LiteralPath $p -AclObject $new
+ if(-not (Test-PrivateAcl (Get-Acl -LiteralPath $p) $false)){throw 'file ACL not private'}
+}
 `;
 async function windows(path,script,mode){
  const env={...process.env,BB_PRIVATE_DIR:path,BB_ACL_MODE:mode};
@@ -36,9 +51,9 @@ export async function assertPrivateDirectory(path,{fresh=false}={}){
  if(process.platform==='win32')return windows(path,directoryScript,fresh?'create':'verify');
  else if((s.mode&0o777)!==0o700||s.uid!==process.getuid())throw Error('unsafe portrait directory permissions');
 }
-export async function assertPrivateFile(path){
+export async function assertPrivateFile(path,{fresh=false}={}){
  const s=await lstat(path);
  if(!s.isFile()||s.isSymbolicLink()||s.nlink!==1||await realpath(path)!==path)throw Error('unsafe portrait private file');
- if(process.platform==='win32')await windows(path,fileScript,'verify');
+ if(process.platform==='win32')await windows(path,fileScript,fresh?'create':'verify');
  else if((s.mode&0o777)!==0o600||s.uid!==process.getuid())throw Error('unsafe portrait file permissions');
 }
