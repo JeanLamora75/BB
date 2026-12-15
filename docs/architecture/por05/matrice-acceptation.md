@@ -94,7 +94,7 @@ Formulations originales extraites sans modification du référentiel fonctionnel
 | CA88 | Le coupe-circuit s'ouvre au seuil technique configuré. | OUVERT | À établir |
 | CA89 | Une seule tentative simultanée de contrôle est autorisée en HALF_OPEN. | OUVERT | À établir |
 | CA90 | Un incident indépendant ne bloque pas les autres portraits. | OUVERT | À établir |
-| CA91 | Une panne Python n'empêche pas la livraison d'un véritable rendu valide en cache. | OUVERT | À établir |
+| CA91 | Une panne Python n'empêche pas la livraison d'un véritable rendu valide en cache. | PARTIEL | CI 49398001638 (lecture L3), 49399600919 (redémarrage), 49470772488 (configuration), 49470772509 Linux et 49471130352 Windows (HTTP natif, octets/ETag identiques, 0 appel au pont pendant panne injectée). Réserve : échec réel de la sonde Python au démarrage automatique non démontré ; l'intégration injecte la panne du pont, pas celle de la sonde. |
 | CA92 | Le cache négatif respecte ses plafonds de mémoire et d'entrées. | OUVERT | À établir |
 | CA93 | Un dépassement de délai produit un résultat contrôlé, sans fichier partiel. | OUVERT | À établir |
 | CA94 | Les 16 variantes du substitut sont décodables et conformes aux profils demandés. | VALIDÉ | CI 49394270340 : publication 25c017215693c05d380b20c37b9b8ec3af74042b ; jobs 152026492646, 152026799619 et 152026799721 ; N01 autonome, 16 variantes et manifeste vérifiés. |
