@@ -119,7 +119,7 @@ Formulations originales extraites sans modification du référentiel fonctionnel
 | POR05-D113 | Autoriser une seule tentative de contrôle simultanée en HALF_OPEN. | OUVERT | À établir |
 | POR05-D114 | Isoler les incidents selon leur véritable périmètre. | OUVERT | À établir |
 | POR05-D115 | Ne pas ouvrir un coupe-circuit technique à cause d'une erreur métier. | OUVERT | À établir |
-| POR05-D116 | Maintenir l'accès aux portraits valides indépendants du composant défaillant. | PARTIEL | CI 49398001638 (lecture L3), 49399600919 (redémarrage), 49470772488 (configuration), 49470772509 Linux et 49471130352 Windows (HTTP natif, octets/ETag identiques, 0 appel au pont pendant panne injectée). Réserve : échec réel de la sonde Python au démarrage automatique non démontré ; l'intégration injecte la panne du pont, pas celle de la sonde. |
+| POR05-D116 | Maintenir l'accès aux portraits valides indépendants du composant défaillant. | PARTIEL | CI 49398001638 (L3), 49399600919 (redémarrage), 49470772488 (configuration), 49470772509 Linux et 49471130352 Windows (HTTP natif), 49471486688 Linux/Windows (échec réel de la sonde, repli authentifié, rejet falsification/absence). Volet Python validé ; autres composants à consolider dans GAP26. |
 | POR05-D117 | Conserver un cache négatif local, éphémère et borné. | OUVERT | À établir |
 | POR05-D118 | Interdire la persistance des états d'erreur dans `players`. | OUVERT | À établir |
 | POR05-D119 | Appliquer des délais d'exécution configurables et bornés. | OUVERT | À établir |
