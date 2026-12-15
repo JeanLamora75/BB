@@ -32,7 +32,7 @@ try{
  const marker=cluster.directory.replace(/\/$/,'')+'/.bb-cluster-id';
  assert.ok(marker.startsWith('/'),'Expected absolute Linux CI cluster path');
  await owner.query("COPY (SELECT 'gen-final-ci') TO '"+marker.replaceAll("'","''")+"'");
- assert.equal((await owner.query("SELECT btrim(pg_read_file('.bb-cluster-id')) AS id")).rows[0].id,'gen-final-ci');
+ assert.equal((await owner.query("SELECT btrim(pg_read_file('.bb-cluster-id'),chr(10)||chr(13)||chr(32)||chr(9)) AS id")).rows[0].id,'gen-final-ci');
  for(const database of ['bb_test','bb']){
   const c=factory(database);try{await c.connect();
    for(const name of ['schema.sql',...(database==='bb_test'?['qualification.sql']:[]),'geography-v1.sql','places-v1.sql','sponsors-images-v1.sql','players-v1.sql'])await c.query(await readFile(new URL('../data/schema/'+name,import.meta.url),'utf8'));
