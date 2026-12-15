@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { join } from 'node:path';
-import { lstat } from 'node:fs/promises';
+import { lstat, realpath } from 'node:fs/promises';
 import { distribution, runtimePaths } from './postgres-contract.mjs';
 import { prepareClusterCore } from './cluster-core.mjs';
 const exec=promisify(execFile);
@@ -65,7 +65,12 @@ export async function prepareCluster({verifyOnly=false}={}) {
   const paths=runtimePaths(), exe=join(paths.bin,'initdb.exe');
   for(const p of [paths.root,paths.binaries,paths.bin]) {const s=await lstat(p); if(!s.isDirectory()||s.isSymbolicLink())throw Error('unsafe binary path');}
   const s=await lstat(exe); if(!s.isFile()||s.isSymbolicLink()||s.nlink!==1)throw Error('unsafe initdb executable');
-  return prepareClusterCore(paths.root,distribution,{protect,verifyOnly,initialize:async({data,pwfile})=>{
+  return prepareClusterCore(paths.root,distribution,{protect,verifyOnly,protectFile:async path=>{
+    const {assertPrivateFile}=await import('../../src/portraits/por05-permissions.mjs');
+    const resolved=await realpath(path);
+    if(resolved.toLowerCase()!==path.toLowerCase())throw Error('unsafe file');
+    await assertPrivateFile(resolved,{fresh:true});
+  },initialize:async({data,pwfile})=>{
     await exec(exe,['-D',data,'-U','bb_owner','-A','scram-sha-256','-E','UTF8','--pwfile',pwfile],{windowsHide:true,timeout:120000,maxBuffer:1024*1024});
   }});
 }
