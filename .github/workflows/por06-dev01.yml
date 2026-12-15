@@ -1,0 +1,43 @@
+name: POR06 DEV06-01 targeted qualification
+on:
+  push:
+    branches: [spike/por06-data-studio]
+    paths:
+      - 'qualification/por06-dev01*'
+      - '.github/workflows/por06-dev01.yml'
+      - 'admin/data-studio/**'
+      - 'src/data-studio/services/players.mjs'
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: por06_ci_only
+          POSTGRES_DB: por06
+        ports:
+          - 55439:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d por06"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: corepack enable && pnpm install --frozen-lockfile
+      - run: node --check admin/data-studio/app.mjs && node --check admin/data-studio/editors/players.mjs
+      - run: node --test qualification/por06-dev01.test.mjs
+        env:
+          POR06_DATABASE_URL: postgresql://postgres:por06_ci_only@127.0.0.1:55439/por06
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.51.0 && python -m playwright install --with-deps chromium
+      - run: python qualification/por06-dev01-browser.py

@@ -28,23 +28,52 @@ export function attachPlayers({panel,api,contentLanguage}){
  if(!columns.includes('first_name'))columns.unshift('first_name');
  const msg=h('p');msg.setAttribute('role','status');
  const tr=(k,v)=>{if(v===null||v===undefined||v==='')return '—';if(k==='status')return statuses[v]??v;if(k==='player_type')return types[v]??v;if(relation[k]){const one=id=>{const e=catalog?.[relation[k]]?.find(x=>x.id===id);return e?.labels?.[contentLanguage.language]??e?.label??id;};return Array.isArray(v)?v.map(one).join(', '):one(v);}return typeof v==='object'?JSON.stringify(v):typeof v==='boolean'?(v?'Oui':'Non'):String(v);};
+ const portraitDisposers=new Set();
+ function clearPortraits(){for(const dispose of portraitDisposers)dispose();portraitDisposers.clear();}
  function avatar(p,large=false){
   const face=h('span','●','players-avatar'+(large?' large':''));face.setAttribute('aria-label','Portrait non disponible');
-  if(p.id&&(p.portrait_path||p.portrait_config)){
-   const img=h('img');img.alt='Portrait de '+name(p);img.loading='lazy';
-   const endpoint='/api/v1/players/'+encodeURIComponent(p.id)+'/portrait';
-   const unavailable=()=>{face.replaceChildren(document.createTextNode('●'));face.setAttribute('aria-label','Portrait indisponible');};
-   api(endpoint+'?size='+ (large?256:128),'GET',undefined,false,'blob').then(blob=>{
-    if(!blob.type.startsWith('image/'))throw Error('Image invalide');
-    const u=URL.createObjectURL(blob);img.onload=()=>URL.revokeObjectURL(u);img.onerror=()=>{URL.revokeObjectURL(u);unavailable();};img.src=u;
-   }).catch(unavailable);
-   face.replaceChildren(img);
-   if(large){const b=btn('Agrandir le portrait',async()=>{
-    try{const blob=await api(endpoint+'?size=512','GET',undefined,false,'blob');const u=URL.createObjectURL(blob);
-     const dialog=h('dialog'),full=h('img');full.src=u;full.alt=img.alt;full.className='players-full-portrait';
-     dialog.append(full,btn('Fermer',()=>dialog.close(),true));dialog.addEventListener('close',()=>{URL.revokeObjectURL(u);dialog.remove();});document.body.append(dialog);dialog.showModal();
-    }catch{unavailable();}
-   },true);face.append(b);}
+  if(!p?.id)return face;
+  const controller=new AbortController(),img=h('img'),status=h('span','Portrait en attente','players-portrait-status');
+  const endpoint='/api/v1/players/'+encodeURIComponent(p.id)+'/portrait';
+  let active=true,observer,dialog,started=false;
+  const current=()=>active&&face.isConnected&&!panel.hidden;
+  const ambiguous=p.portrait_config!=null&&p.portrait_path!=null;
+  const setStatus=(label)=>{status.textContent=(ambiguous?'Sources ambiguës · ':'')+label;face.setAttribute('aria-label',status.textContent);};
+  const dispose=()=>{active=false;observer?.disconnect();controller.abort();if(dialog){dialog.close();dialog.remove();}};
+  portraitDisposers.add(dispose);
+  img.alt='Portrait de '+name(p);img.hidden=true;
+  const slot=h('span','●');face.replaceChildren(slot,img,status);setStatus('Portrait en attente');
+  async function request(size){
+   const response=await api(endpoint+'?size='+size+'&format=png','GET',undefined,false,'response',controller.signal);
+   const resolved=response.headers.get('X-BB-Portrait-Resolved'),state=response.headers.get('X-BB-Portrait-Status');
+   const label=state==='fallback'&&resolved==='neutral'?'Substitut neutre N01':state==='ready'&&['custom','procedural'].includes(resolved)?'Portrait disponible':null;
+   if(!label)throw Error('Réponse graphique non reconnue');
+   const blob=await response.blob();if(blob.type!=='image/png')throw Error('Image invalide');
+   return {blob,label};
+  }
+  async function decode(target,blob){
+   const url=URL.createObjectURL(blob);
+   try{target.src=url;await target.decode();}finally{URL.revokeObjectURL(url);}
+  }
+  async function loadPortrait(){
+   if(started||!current())return;started=true;observer?.disconnect();
+   try{const result=await request(large?256:128);if(!current())return;await decode(img,result.blob);if(!current())return;img.hidden=false;slot.hidden=true;setStatus(result.label);}
+   catch{if(current()){img.hidden=true;slot.hidden=false;setStatus('Portrait indisponible');}}
+  }
+  if(large){
+   const diagnostic=h('span','','players-portrait-status');diagnostic.setAttribute('role','status');
+   const b=btn('Agrandir le portrait',async()=>{
+    b.disabled=true;diagnostic.textContent='';
+    try{const result=await request(512);if(!current())return;
+     const full=h('img');full.alt=img.alt;full.className='players-full-portrait';await decode(full,result.blob);if(!current())return;
+     dialog=h('dialog');dialog.setAttribute('aria-label','Portrait agrandi');dialog.append(full,h('p',result.label),btn('Fermer',()=>dialog.close(),true));
+     dialog.addEventListener('close',()=>{dialog.remove();dialog=null;if(current()){b.disabled=false;b.focus();}},{once:true});document.body.append(dialog);dialog.showModal();
+    }catch{if(current()){diagnostic.textContent='Agrandissement indisponible';b.disabled=false;}}
+   },true);face.append(b,diagnostic);
+   queueMicrotask(loadPortrait);
+  }else{
+   observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting&&e.intersectionRatio>0))loadPortrait();});
+   observer.observe(face);
   }
   return face;
  }
@@ -53,11 +82,11 @@ export function attachPlayers({panel,api,contentLanguage}){
  function setQuery(k,v){if(v)query.set(k,v);else query.delete(k);query.set('page','1');clearTimeout(timer);timer=setTimeout(load,180);}
  function select(k,opts,val,change,blank='Tous'){const e=h('select');e.setAttribute('aria-label',labels[k]??k);if(blank!==null)e.append(new Option(blank,''));for(const [v,l] of opts)e.append(new Option(l,v));e.value=val??'';e.onchange=()=>change(e.value);return e;}
  function input(k,value,change,type='text'){const e=h('input');e.type=type;if(k==='q')e.placeholder='Rechercher un joueur…';e.value=value??'';e.setAttribute('aria-label',labels[k]??k);e.oninput=()=>change(e.value);return e;}
- function leave(){if(saving)return false;if(dirty&&!confirm('Abandonner les modifications non enregistrées ?'))return false;dirty=false;serial++;clearTimeout(timer);panel.hidden=true;return true;}
+ function leave(){if(saving)return false;if(dirty&&!confirm('Abandonner les modifications non enregistrées ?'))return false;dirty=false;serial++;clearTimeout(timer);clearPortraits();panel.hidden=true;return true;}
  async function open(){panel.hidden=false;if(!catalog){try{catalog=await api('/api/players/catalog');catalog.destinations=await api('/api/destinations');}catch(e){panel.replaceChildren(h('p',e.message),btn('Réessayer',open));return;}}mode='list';renderList();}
  function newPlayer(){mode='new';record=null;draft={status:'active',player_type:'regular',skills:[],...Object.fromEntries(counters.map(k=>[k,0]))};dirty=false;tab='Identité';msg.textContent='';renderDetail();}
  function renderList(){
-  panel.replaceChildren();const heading=h('div',undefined,'players-page-heading');const intro=h('div');intro.append(h('p','Sport / Joueurs','players-breadcrumb'),h('h2','Registre sportif'),h('p','Consultez et administrez les joueurs de BB.','players-muted'));heading.append(intro,btn('+ Nouveau joueur',newPlayer));const filters=h('section',undefined,'players-filter-panel');const toolbar=h('div',undefined,'toolbar players-quick');
+  clearPortraits();panel.replaceChildren();const heading=h('div',undefined,'players-page-heading');const intro=h('div');intro.append(h('p','Sport / Joueurs','players-breadcrumb'),h('h2','Registre sportif'),h('p','Consultez et administrez les joueurs de BB.','players-muted'));heading.append(intro,btn('+ Nouveau joueur',newPlayer));const filters=h('section',undefined,'players-filter-panel');const toolbar=h('div',undefined,'toolbar players-quick');
   toolbar.append(input('q',query.get('q'),v=>setQuery('q',v),'search'),...['race_id','position_id','status'].map(k=>select(k,options(k),query.get(k),v=>setQuery(k,v),'Tous · '+labels[k])));
   const indicators=h('div',undefined,'players-indicators'),results=h('div'),paging=h('div',undefined,'toolbar');results.dataset.playersResults='';indicators.dataset.playersCounts='';paging.dataset.playersPaging='';
   const more=h('details',undefined,'players-disclosure');more.open=advanced;more.ontoggle=()=>advanced=more.open;more.append(h('summary','Filtres avancés'));const grid=h('div',undefined,'players-fields');
@@ -72,16 +101,16 @@ export function attachPlayers({panel,api,contentLanguage}){
   try{const data=await api('/api/players?'+query);if(n!==serial||mode!=='list'||panel.hidden)return;
    const indicators=panel.querySelector('[data-players-counts]'),results=panel.querySelector('[data-players-results]'),paging=panel.querySelector('[data-players-paging]');if(!results)return;
    indicators.replaceChildren(...Object.entries(data.counts).map(([k,v])=>{const e=h('div',undefined,'players-metric metric-'+k);const top=h('div',undefined,'players-metric-label');const mark=h('span',({total:'♟',active:'✓',retired:'−',dead:'×'})[k],'players-metric-icon');mark.setAttribute('aria-hidden','true');top.append(h('span',({total:'Total des joueurs',active:'Actifs',retired:'Retraités',dead:'Décédés'})[k]),mark);e.append(top,h('strong',new Intl.NumberFormat('fr-FR').format(v)));return e;}));
-   const table=h('table'),head=h('thead'),hr=h('tr');for(const k of columns){const th=h('th');th.setAttribute('aria-sort',query.get('sort')===k?(query.get('dir')==='asc'?'ascending':'descending'):'none');const b=btn((k==='first_name'?'Joueur':labels[k])+(query.get('sort')===k?(query.get('dir')==='asc'?' ↑':' ↓'):''),()=>{query.set('dir',query.get('sort')===k&&query.get('dir')==='asc'?'desc':'asc');query.set('sort',k);query.set('page','1');load();},true);b.className='sort';th.append(b);hr.append(th);}head.append(hr);table.append(head);const body=h('tbody');
+   clearPortraits();const table=h('table'),head=h('thead'),hr=h('tr');for(const k of columns){const th=h('th');th.setAttribute('aria-sort',query.get('sort')===k?(query.get('dir')==='asc'?'ascending':'descending'):'none');const b=btn((k==='first_name'?'Joueur':labels[k])+(query.get('sort')===k?(query.get('dir')==='asc'?' ↑':' ↓'):''),()=>{query.set('dir',query.get('sort')===k&&query.get('dir')==='asc'?'desc':'asc');query.set('sort',k);query.set('page','1');load();},true);b.className='sort';th.append(b);hr.append(th);}head.append(hr);table.append(head);const body=h('tbody');
    for(const p of data.rows){const row=h('tr');for(const k of columns){const td=h('td');if(k==='first_name'){const face=avatar(p);const identity=h('div',undefined,'players-row-identity');identity.append(face,btn(name(p),async()=>{try{record=await api('/api/players/'+p.id);draft={...record};mode='detail';tab='Identité';dirty=false;renderDetail();}catch(e){msg.textContent=e.message;}},true));td.append(identity);}else{td.textContent=tr(k,p[k]);if(k==='status')td.className='players-status-'+p.status;}row.append(td);}body.append(row);}table.append(body);const wrap=h('div',undefined,'table-wrap');wrap.append(table);
    if(data.rows.length)results.replaceChildren(wrap);else{const empty=h('section',undefined,'players-empty');const mark=h('span',data.counts.total?'⌕':'♟','players-empty-icon');mark.setAttribute('aria-hidden','true');empty.append(mark,h('h3',data.counts.total?'Aucun résultat':'Votre registre sportif est vide'),h('p',data.counts.total?'Modifiez vos critères pour retrouver les joueurs recherchés.':'Créez votre premier joueur pour commencer à constituer le registre sportif de BB.'));empty.append(data.counts.total?btn('Réinitialiser les filtres',()=>{for(const k of [...query.keys()])if(!['limit','sort','dir'].includes(k))query.delete(k);query.set('page','1');renderList();},true):btn('+ Créer mon premier joueur',newPlayer));results.replaceChildren(empty);}paging.hidden=data.counts.total===0;
    const pages=Math.max(1,Math.ceil(data.total/data.limit));if(data.page>pages){query.set('page',String(pages));return load();}const prev=btn('Précédent',()=>{query.set('page',String(data.page-1));load();},true),next=btn('Suivant',()=>{query.set('page',String(data.page+1));load();},true);prev.disabled=data.page<=1;next.disabled=data.page>=pages;
    paging.replaceChildren(prev,h('span',data.total+' résultats · '+data.page+'/'+pages),next,select('limit',[25,50,100].map(v=>[String(v),v+' par page']),String(data.limit),v=>{try{localStorage.setItem('bb.players.limit',v);}catch{}setQuery('limit',v);},null));msg.textContent='';
-  }catch(e){if(n===serial){msg.textContent=e.message;panel.querySelector('[data-players-results]')?.replaceChildren(btn('Réessayer',load,true));}}
+  }catch(e){if(n===serial){clearPortraits();msg.textContent=e.message;panel.querySelector('[data-players-results]')?.replaceChildren(btn('Réessayer',load,true));}}
  }
  function renderDetail(){
-  const editing=mode!=='detail';panel.replaceChildren();const top=h('div',undefined,'players-heading');
-  const identity=h('div',undefined,'players-detail-identity');identity.append(h('p','Sport / Joueurs / '+(editing?'Édition':'Fiche individuelle'),'players-breadcrumb'),h('h2',mode==='new'?'Nouveau joueur':name(record)),h('p',[tr('race_id',draft.race_id),tr('position_id',draft.position_id),tr('status',draft.status)].join(' · '),'players-muted'));const stats=h('div',undefined,'players-stat-grid');for(const k of ['ma','st','ag','av','xp','value']){const card=h('div',undefined,'players-stat');card.append(h('span',labels[k]),h('strong',tr(k,draft[k])));stats.append(card);}identity.append(stats);top.append(avatar(draft,true),identity);
+  const editing=mode!=='detail';clearPortraits();panel.replaceChildren();const top=h('div',undefined,'players-heading');
+  const identity=h('div',undefined,'players-detail-identity');identity.append(h('p','Sport / Joueurs / '+(editing?'Édition':'Fiche individuelle'),'players-breadcrumb'),h('h2',mode==='new'?'Nouveau joueur':name(record)),h('p',[tr('race_id',draft.race_id),tr('position_id',draft.position_id),tr('status',draft.status)].join(' · '),'players-muted'));const stats=h('div',undefined,'players-stat-grid');for(const k of ['ma','st','ag','av','xp','value']){const card=h('div',undefined,'players-stat');card.append(h('span',labels[k]),h('strong',tr(k,draft[k])));stats.append(card);}identity.append(stats);top.append(avatar(record,true),identity);
   const tabs=h('div',undefined,'toolbar players-tabs');for(const t of Object.keys(groups)){const b=btn(t,()=>{tab=t;renderDetail();},t!==tab);b.setAttribute('aria-pressed',String(t===tab));tabs.append(b);}
   const fields=h('div',undefined,'players-fields players-detail-fields');const progress=h('p',undefined,'players-progress');const validRequired=k=>numeric.includes(k)?Number.isInteger(draft[k])&&(positive.includes(k)?draft[k]>0:draft[k]>=0):typeof draft[k]==='string'&&!!draft[k].trim();const refreshProgress=()=>progress.textContent=required.filter(validRequired).length+'/10 champs essentiels';
   function change(k,v){draft[k]=v;dirty=true;refreshProgress();}

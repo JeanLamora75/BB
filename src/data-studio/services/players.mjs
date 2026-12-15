@@ -76,7 +76,7 @@ export async function listPlayers(db,params){
  for(const k of [...Object.keys(relation),'status','gender','player_type','birthplace_id'])if(params.get(k))where.push(k+'='+param(params.get(k)));
  for(const k of numeric)for(const [suffix,op] of [['min','>='],['max','<=']]){const v=params.get(k+'_'+suffix);if(v!==null&&v!==''){if(!/^-?\d+$/.test(v)||!Number.isSafeInteger(Number(v))||Math.abs(Number(v))>2147483647)fail('Filtre numérique invalide');where.push(k+op+param(Number(v)));}}
  const skills=params.getAll('skill');if(skills.length)where.push('skills @> '+param(skills)+'::text[]');
- if(params.get('portrait')==='yes')where.push('portrait_path IS NOT NULL');if(params.get('portrait')==='no')where.push('portrait_path IS NULL');
+ if(params.get('portrait')==='yes')where.push('(portrait_path IS NOT NULL OR portrait_config IS NOT NULL)');if(params.get('portrait')==='no')where.push('(portrait_path IS NULL AND portrait_config IS NULL)');
  const limit=Number(params.get('limit')??25),page=Number(params.get('page')??1);if(![25,50,100].includes(limit)||!Number.isSafeInteger(page)||page<1||page>1000000)fail('Pagination invalide');
  const sorts=['first_name','last_name','race_id','position_id','status','id','created_at','updated_at',...numeric];const sort=params.get('sort')??'first_name';if(!sorts.includes(sort))fail('Tri invalide');const dir=params.get('dir')==='desc'?'DESC':'ASC';
  const clause=where.length?' WHERE '+where.join(' AND '):'';
