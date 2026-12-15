@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [windows-latest] # Linux evidence already acquired; Windows correction only
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:

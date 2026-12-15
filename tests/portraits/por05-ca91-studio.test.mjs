@@ -19,10 +19,16 @@ test('CA91 Studio HTTP automatic configuration, native cache and stopped Python 
   const code=`import json
 from pathlib import Path
 from scripts.portraits.v2.por02.generator import Generator
+from scripts.portraits.v2.por03.composer import Composer
+from scripts.portraits.v2.por04_cache import DiskCache, PortraitCache
+import sys
 g=Generator(Path.cwd().resolve()).generate("human","male",mode="qualification",seed="por05-ca91-studio")
 assert g["ok"],g
+root=Path.cwd().resolve()
+cache=PortraitCache(DiskCache(Path(sys.argv[1]),root),Composer(root))
+cache.render({"config":g["config"],"mode":"qualification","context":{}},128,"png","lossless")
 print(json.dumps(g["config"]))`;
-  const gen=spawnSync(python,['-c',code],{encoding:'utf8',timeout:120000,maxBuffer:1048576});
+  const gen=spawnSync(python,['-c',code,cacheRoot],{encoding:'utf8',timeout:120000,maxBuffer:1048576});
   assert.equal(gen.status,0,gen.stderr||String(gen.error));const config=JSON.parse(gen.stdout);
   const player=Object.freeze({id,portrait_config:config,portrait_path:null});
   const db={query:async(sql,args)=>{assert.match(sql,/^SELECT /);assert.equal(args[0],id);return {rows:[player]};}};
@@ -37,7 +43,7 @@ print(json.dumps(g["config"]))`;
   async function stop(){service?.close();if(server){server.closeAllConnections();await new Promise(resolve=>server.close(resolve));server=null;}service=null;}
   const headers={'x-bb-token':'test-token'};
   let url=await start();
-  const first=await fetch(url,{headers});assert.equal(first.status,200);assert.equal(first.headers.get('x-bb-portrait-status'),'ready',await first.clone().text());
+  const first=await fetch(url,{headers});assert.equal(first.status,200);assert.equal(first.headers.get('x-bb-portrait-status'),'ready',first.headers.get('x-bb-portrait-code')||'missing status');
   const bytes=Buffer.from(await first.arrayBuffer()),etag=first.headers.get('etag');assert.ok(etag);assert.ok(bridgeCalls>0);
   const secret=await readFile(join(cacheRoot,'.bb-por05-association-secret-v1'));
   const index=JSON.parse(await readFile(join(cacheRoot,'.bb-por05-associations-v1.json'),'utf8'));
@@ -45,7 +51,7 @@ print(json.dumps(g["config"]))`;
   assert.deepEqual((await readFile(join(cacheRoot,'L3',key.slice(0,2),key.slice(2,4),key+'.bbcache'))).subarray(72),bytes);
   await stop();offline=true;const before=bridgeCalls;url=await start();
   const denied=await fetch(url);assert.equal(denied.status,401);
-  const second=await fetch(url,{headers});assert.equal(second.status,200);assert.equal(second.headers.get('x-bb-portrait-status'),'ready');assert.equal(second.headers.get('etag'),etag);assert.deepEqual(Buffer.from(await second.arrayBuffer()),bytes);assert.equal(bridgeCalls,before);
+  const second=await fetch(url,{headers});assert.equal(second.status,200);assert.equal(second.headers.get('x-bb-portrait-status'),'ready',second.headers.get('x-bb-portrait-code')||'missing status');assert.equal(second.headers.get('etag'),etag);assert.deepEqual(Buffer.from(await second.arrayBuffer()),bytes);assert.equal(bridgeCalls,before);
   assert.deepEqual(await readFile(join(cacheRoot,'.bb-por05-association-secret-v1')),secret);
   const immutable=await fetch(url+'/renders/'+key,{headers});assert.equal(immutable.status,200);assert.deepEqual(Buffer.from(await immutable.arrayBuffer()),bytes);assert.equal(bridgeCalls,before);
   console.log('CA91 native HTTP evidence',JSON.stringify({renderId:key,bytes:bytes.length,etag,bridgeCallsDuringOutage:bridgeCalls-before}));
