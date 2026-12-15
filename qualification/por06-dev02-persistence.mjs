@@ -39,6 +39,11 @@ print(json.dumps(g["config"]))`],{encoding:'utf8',timeout:120000});
  const cases=[[null,null,config,null],[null,null,null,stored],[config,null,null,null],[config,null,null,stored],[null,stored,config,null],[null,stored,null,null],[config,stored,config,null],[{legacy:true},stored,null,stored],[{legacy:true},stored,null,null]];
  for(const [i,[beforeConfig,beforePath,afterConfig,afterPath]] of cases.entries()){
   const v=await seed(beforeConfig,beforePath);const patch={portrait_config:afterConfig,portrait_path:afterPath};
+  if(afterConfig!==null){
+   await put(v,patch,400,'NOT_HOMOLOGATED');assert.deepEqual(await row(v.id),v);
+   console.log('PASS production refusal TR06-'+String(i+1).padStart(2,'0')+'; unchanged row');
+   continue;
+  }
   const result=await put(v,patch);const actual=await row(v.id);
   assert.deepEqual(actual.portrait_config,result.portrait_config);assert.equal(actual.portrait_path,afterPath);
   assert.equal(actual.portrait_config===null,afterConfig===null);assert.equal(actual.first_name,v.first_name);
@@ -50,10 +55,10 @@ print(json.dumps(g["config"]))`],{encoding:'utf8',timeout:120000});
  let v=await seed({legacy:true},stored);await put(v,{xp:17});let a=await row(v.id);assert.equal(a.xp,17);assert.deepEqual(a.portrait_config,v.portrait_config);assert.equal(a.portrait_path,stored);
  console.log('PASS unchanged historical ambiguity with non-graphic save');
  for(const patch of [{portrait_config:config,portrait_path:null},{gender:'female'},{portrait_config:null,portrait_path:'assets/portraits/cache/a.png'},{portrait_config:null,portrait_path:'assets/portraits/missing-por06-dev02.png'}]){
-  v=await row(v.id);const res=await fetch(new URL('/api/players/'+v.id,studio.url),{method:'PUT',headers:{'Content-Type':'application/json','x-bb-token':token},body:JSON.stringify({revision:v.revision,...patch})});const body=await res.json();assert.ok([400,404].includes(res.status),JSON.stringify(body));if(patch.portrait_config===config)assert.equal(body.error,'EXPLICIT_MIGRATION_REQUIRED');assert.deepEqual(await row(v.id),v);
+  v=await row(v.id);const res=await fetch(new URL('/api/players/'+v.id,studio.url),{method:'PUT',headers:{'Content-Type':'application/json','x-bb-token':token},body:JSON.stringify({revision:v.revision,...patch})});const body=await res.json();assert.ok([400,404].includes(res.status),JSON.stringify(body));if(patch.portrait_config===config)assert.equal(body.error,'NOT_HOMOLOGATED');assert.deepEqual(await row(v.id),v);
  }
  v=await seed(null,null);await put(v,{portrait_config:config,portrait_path:stored},400,'AMBIGUOUS_MODE');assert.deepEqual(await row(v.id),v);
  await put(v,{xp:1});const newest=await row(v.id);await put(v,{portrait_path:stored},409);assert.deepEqual(await row(v.id),newest);
  assert.deepEqual(await readFile(join(fixtureDir,'native.png')),original);
- console.log('PASS migration guard, invalid writes, stale revision, original bytes and rollback');
+ console.log('PASS production guard, invalid writes, stale revision, original bytes and rollback');
 }finally{try{if(studio)await studio.close();else await pool.end();}finally{if(fixtureCreated)await rm(fixtureDir,{recursive:true,force:true});await rm(root,{recursive:true,force:true});}}
