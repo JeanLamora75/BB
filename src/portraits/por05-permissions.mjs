@@ -10,7 +10,11 @@ const fileScript=directoryScript.slice(0,directoryScript.indexOf('$acl=Get-Acl -
 if(-not (Test-PrivateAcl (Get-Acl -LiteralPath $p) $false)){throw 'file ACL not private'}
 `;
 async function windows(path,script,mode){
- await exec(join(process.env.SystemRoot??'C:\\Windows','System32','WindowsPowerShell','v1.0','powershell.exe'),['-NoProfile','-NonInteractive','-Command',script],{env:{...process.env,BB_PRIVATE_DIR:path,BB_ACL_MODE:mode},windowsHide:true,timeout:30000,maxBuffer:16384});
+ const env={...process.env,BB_PRIVATE_DIR:path,BB_ACL_MODE:mode};
+ // Windows PowerShell 5.1 must not inherit PowerShell 7 module search paths.
+ for(const key of Object.keys(env))if(key.toLowerCase()==='psmodulepath')delete env[key];
+ env.PSModulePath=join(process.env.SystemRoot??'C:\\Windows','System32','WindowsPowerShell','v1.0','Modules');
+ await exec(join(process.env.SystemRoot??'C:\\Windows','System32','WindowsPowerShell','v1.0','powershell.exe'),['-NoProfile','-NonInteractive','-Command',script],{env,windowsHide:true,timeout:30000,maxBuffer:16384});
 }
 export async function assertPrivateDirectory(path,{fresh=false}={}){
  const s=await lstat(path);

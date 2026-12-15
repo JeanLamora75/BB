@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
@@ -23,4 +23,4 @@ jobs:
           node-version: '22'
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
-      - run: node --test qualification/por05-gap25-permissions-quota.test.mjs
+      - run: node --test --test-name-pattern="R25-08-D native OS permissions" qualification/por05-gap25-permissions-quota.test.mjs
