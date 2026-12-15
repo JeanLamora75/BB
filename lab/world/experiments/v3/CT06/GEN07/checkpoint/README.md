@@ -20,7 +20,7 @@ Lire ce fichier puis [source historique](source-conversation-2026-12-15.md), uni
 A17–A18 révisent la condition A16 et l'obligation de transfert immédiat d'A15; A19 étend A12. Conserver les textes historiques. Ne pas effacer les contrôles historiques déjà réalisés.
 
 ## Comptage
-187 historiques + 10 P = 197 + 8 A01–A08 = 205 (confirmé dans la source). A09–A16 = 8 supplémentaires; A17–A19 = 3 supplémentaires. Total arithmétique 216 si tous distincts. Cumul 208 validé précédemment par BB, mais il omet arithmétiquement les huit A09–A16. Ne pas rectifier silencieusement le total officiel : conserver 208 déclaré, 216 calculé, réconciliation à valider. Aucun doublon démontré. 29 identifiants GEN07 distincts. Registre historique 187 non intégralement retrouvé.
+187 historiques + 10 P = 197 + 8 A01–A08 = 205 (confirmé dans la source). A09–A16 = 8 supplémentaires; A17–A19 = 3 supplémentaires. Total arithmétique 216 si tous distincts. Cumul 208 précédemment déclaré : omission arithmétique des huit A09–A16. Le 15 décembre 2026 à 14 h 42 (Paris), BB valide explicitement la correction du cumul à 216. Total officiel désormais 216, sans ajout ni renumérotation de décisions; 208 est une valeur historique corrigée. Aucun doublon démontré. 29 identifiants GEN07 distincts. Registre historique 187 non intégralement retrouvé.
 
 ## Réserves (toutes ouvertes, source historique)
 RES01 — PNG originaux : Dépendance majeure pour la qualification graphique définitive. PNG historiquement authentifiés; qualification cartographique restante.
