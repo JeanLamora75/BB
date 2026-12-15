@@ -7,3 +7,10 @@
 /lab/**/*.mjs text eol=lf
 /lab/**/*.css text eol=lf
 /lab/**/*.html text eol=lf
+
+# POR01 content-addressed resources: preserve committed bytes on all platforms.
+/assets/portraits/** -text
+/scripts/portraits/v2/** -text
+/docs/portraits/** -text
+/data/references/races.json -text
+/docs/architecture/por01/bundle/** -text

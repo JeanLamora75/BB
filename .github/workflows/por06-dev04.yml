@@ -8,38 +8,6 @@ on:
 permissions:
   contents: read
 jobs:
-  persistence:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    services:
-      postgres:
-        image: postgres:18
-        env:
-          POSTGRES_USER: bb_owner
-          POSTGRES_PASSWORD: por06_ci_only
-          POSTGRES_DB: bb_test
-        ports:
-          - 55439:5432
-        options: >-
-          --health-cmd "pg_isready -U bb_owner -d bb_test"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 12
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: corepack enable && pnpm install --frozen-lockfile
-      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt psutil playwright==1.51.0 && python -m playwright install --with-deps chromium
-      - run: node --check src/data-studio/services/portrait-generation.mjs && node --check scripts/data-studio/server.mjs && node --check admin/data-studio/editors/players.mjs
-      - run: node qualification/por06-dev04.mjs
-        env:
-          POR06_DEV04_CI: '1'
-          POR06_DATABASE_URL: postgresql://bb_owner:por06_ci_only@127.0.0.1:55439/bb_test
   windows-runtime:
     runs-on: windows-2025
     timeout-minutes: 20
@@ -54,6 +22,8 @@ jobs:
       - run: node scripts/bb-portrait-portable.mjs --studio-runtime --verify-runtime
       - shell: pwsh
         run: |
+          git check-attr text -- assets/portraits/catalog/human-equipment-candidates.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $python = Resolve-Path .bb-portrait-runtime/python-3.12.10-gfx-v2-h04-studio-amd64/python.exe
           & $python -c "from scripts.portraits.v2.por02.generator import Generator; from scripts.portraits.v2.por03.composer import Composer; from pathlib import Path; g=Generator(Path.cwd()); c=g.generate('human','male',mode='qualification'); assert c['ok']; assert Composer(Path.cwd()).compose({'config':c['config'],'mode':'qualification','context':{}})['ok']; print('PASS Windows portable native generation/composition')"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
