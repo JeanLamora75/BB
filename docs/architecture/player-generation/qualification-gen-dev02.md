@@ -1,6 +1,6 @@
 # GEN-DEV02 — Interface et persistance
 
-Implémentation publiée ; preuves serveur, PostgreSQL et Chromium acquises. Campagne R47–R49 réussie (12/12) ; GEN-DEV02 reste ouvert pour les preuves complémentaires de reprise navigateur, concurrence intégrée et migration portable. GEN-DEV01 et ses huit groupes de tests préservés, aucune modification du moteur.
+**Clôture technique GEN-DEV02 dans le périmètre natif qualifié sous Linux : 17/17 critères acquis.** Campagnes R47–R49 (12/12) et RES01–03 (3/3) réussies. Déploiement portable Windows WIN01–05 non homologué, isolé. GEN-DEV01 et ses huit groupes de tests préservés, aucune modification du moteur. Les descriptions initiales ci-dessous sont historiques ; le verdict final en fin de document fait autorité.
 
 - Formulaire modal Data Studio, catalogue réel, postes compatibles, quantité, ratio et confirmation de l'arrondi ; prévisualisation des 42 valeurs hors horodatages.
 - Routes POST locales protégées par le jeton administratif existant ; brouillon serveur unique en mémoire, annulation et nouveau tirage explicites.
@@ -161,3 +161,43 @@ Commit ecbc241f77f4318542301c76977a10881f9b3ec2, job 152905493543, FAILURE le 15
 
 ## Verdict CI 49646521118
 Commit d617e92808bb0a62a2bccd7fc7436c51ab357eaa, job 152907366801, FAILURE le 15 décembre 2026 à 21:03 UTC. Dépendances et syntaxe réussies ; marqueur absolu créé et relu avec normalisation native. Échec avant RES01–03 à la ligne 38 : SQLSTATE 42701, icon_file déjà présente dans items. Vérification du schéma source : schema.sql contient déjà les sept colonnes et quatre contraintes du contrat sponsors/images ; sponsors-images-v1.sql est une migration historique non applicable à une base neuve. Correctif exclusif : retirer cette migration redondante de la liste de préparation CI ; maintenir inspectPlayers et ses contrôles natifs sans assouplissement. Aucun changement de DDL, code métier ou players. Les 45 acquis et 12 preuves R47–R49 restent préservés ; CA47/48 partiels, CA37/42 inchangés, WIN01–05 isolés, GEN-DEV02 ouvert. Aucun rejeu historique, aucun déploiement réel, main/Jira inchangés, GEN-DEV03 non commencé.
+
+## Verdict final CI 49647182600 — clôture technique GEN-DEV02
+Commit b5884bd28ebefc9feedcda217abdf2498a1bf864, job 152909731867, SUCCESS le 15 décembre 2026 à 21:07 UTC. Toutes les étapes réussies, trois marqueurs PASS vérifiés. Les correctifs successifs de la fixture (chemin absolu du marqueur, normalisation LF/CR/espace/tabulation, retrait de migration historique sponsors/images sur base neuve) sont confirmés. Aucun nouveau défaut constaté, aucun changement de code ni nouveau test nécessaire dans le périmètre qualifié.
+
+| Preuve | Verdict | Portée exacte |
+|---|---|---|
+| RES01 | A | Chromium : interception de la réponse confirmée hors page puis abort avant livraison au fetch de la page ; nouveau processus Node au même port, récupération sessionStorage après rechargement, mêmes UUID, suppression du reçu après succès, compte et sentinelle vérifiés. Pas une panne matérielle ni une perte du stockage navigateur. |
+| RES02 | A | Confirmation effective et barrière avant COMMIT, écriture morphologique native en attente et UPDATE destination sur connexion distincte bloqué (pg_stat_activity), compte/registre non visibles avant COMMIT, libération après transaction. Frontière mono-processus ; aucun verrou sur modifications directes externes aux services. |
+| RES03 | A ciblé Linux | PostgreSQL 18 sur deux bases isolées : refus sans autorisation ou identité valide, absence de registre refusée sans insertion, migration pair, types/contraintes/propriétaire/ACL et inventaire vérifiés, table inconnue et registre altéré refusés. Pas de restauration effective ni exécution du lanceur portable Windows. |
+
+### Matrice définitive GEN-DEV02
+| Critère | Verdict final | Preuve |
+|---|---|---|
+| CA01 | A | Chromium, catalogue réel. |
+| CA02 | A | Chromium, postes compatibles. |
+| CA03 | A | Chromium, quantité valide. |
+| CA04 | A | Refus serveur quantités invalides. |
+| CA05 | A | Lot masculin. |
+| CA06 | A | Lot féminin. |
+| CA07 | A | Effectifs mixtes exacts. |
+| CA08 | A | Arrondi explicite serveur/Chromium. |
+| CA20 | A | Destinations PostgreSQL isolées, pas recette carte réelle. |
+| CA36 | A | 44 champs natifs et contraintes. |
+| CA43 | A | Aperçu sans insertion. |
+| CA44 | A | Annulation et nouveau tirage. |
+| CA45 | A | Lot prévisualisé et persisté identique. |
+| CA46 | A | Atomicité et rollback. |
+| CA47 | A | R47-P01–P05 + RES01. |
+| CA48 | A | R48-P01–P04 + RES02 dans la frontière native. |
+| CA49 | A | R49-P01–P03 + RES03 Linux, déploiement réel exclu. |
+
+17 A/17 GEN-DEV02 ; 30 acquis GEN-DEV01 préservés ; total global 47 A, 1 P (CA42), 2 O (CA37, CA50), soit 50. Douze preuves R47–R49 et trois preuves complémentaires conservées. CA37 (homologation graphique) et CA42 (association différée réelle) restent inchangés. CA50/GEN-DEV03 non commencés.
+
+### Dépendances distinctes du déploiement portable — non acquises
+- WIN01 : exécution réelle de la migration CLI sur distribution portable PostgreSQL Windows isolée.
+- WIN02 : vérification de l'identité du cluster portable effectivement lancé.
+- WIN03 : preuve de sauvegarde restaurable par restauration effective ; l'attestation interactive seule ne suffit pas.
+- WIN04 : démarrage natif complet après migration.
+- WIN05 : permissions applicatives séparées bb_app/bb_test et ACL Windows dans le parcours portable.
+Ces cinq preuves ne sont pas assimilées à RES03 Linux ; aucune homologation Windows ni autorisation de déploiement réel. La qualification technique native GEN-DEV02 est clôturée dans son périmètre démontré, non le déploiement portable. Aucun changement de players, aucun rejeu historique, aucun nouveau test, aucune modification main ou Jira. POR07/POR08 restent suspendus.
