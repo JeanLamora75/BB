@@ -1,6 +1,6 @@
 # GAP26 — Consolidation des preuves
 
-Statut : OUVERT. N01 et R26-05 clôturés, CA91 inchangé. Référentiel original inchangé.
+Statut : OUVERT — six réserves techniques suivies clôturées dans leurs périmètres qualifiés ; contrôle de couverture intégrale restant. CA91 et N01 inchangés. Référentiel original inchangé.
 
 ## Preuves
 - N01 : CI 49394270340, publication 25c017215693c05d380b20c37b9b8ec3af74042b, 16 variantes.
@@ -45,3 +45,16 @@ GAP26 OUVERT. Aucun nouveau test ni modification applicative dans cette consolid
 ## Correction R26-02-A/B et R26-03
 
 Attribution à la frontière disque POR04 et projection/composition, conservation du tag interne dans le pont Node, circuits inspection distincts des circuits matérialisation, compteurs bornés par phase et dépendance. Tests ciblés Python/Node publiés ; verdict en attente de CI. Aucun changement de POR04, N01 ou CA91.
+
+## Verdict CI 49474464617 — 15 décembre 2026
+
+CI 49474464617, jobs 152302557202 Linux et 152302556871 Windows, 4/4 chacun ; attribution des exceptions aux frontières et séparation des circuits inspection/matérialisation. Preuves complémentaires 49396859887, 49472345299, 49472556846.
+
+- R26-02-A : CLÔTURÉ sur les exceptions injectées aux frontières Python/cache et verrouillage ; les tests Python utilisent des doubles du disque.
+- R26-02-B : CLÔTURÉ sur la séparation des compteurs et circuits inspection/composition ; tests Node avec injections.
+- R26-03 : CLÔTURÉ sur agrégation, confidentialité et dimensions bornées des compteurs phase/dépendance.
+- N01, R26-01, R26-04 et R26-05 : verdicts acquis conservés. CA91 non rouvert.
+
+## Contrôle de clôture intégrale
+
+GAP26 reste OUVERT : D41/D101 (classification interne explicite des six familles E1–E6), D66 (couverture complète des compteurs par mode/résultat), D106 (une tentative orchestrée) restent PARTIEL ; D63/D64/D65/D69 et CA52/CA59/CA60 sont encore OUVERTS dans les matrices et partagés avec GAP25/sécurité. La CI ciblée ne démontre pas à elle seule une couverture exhaustive de ces exigences. Le pont natif utilise un adaptateur de disque ; les tests ne sont pas un nouveau test intégral du moteur POR04. Aucun rejeu, aucune modification applicative ni main/Jira.
