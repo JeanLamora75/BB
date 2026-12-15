@@ -90,3 +90,17 @@ D63/D74/D98/D136/D143/D144/D149 et CA52/61/79/104/111/115 validés ; D137/CA105 
 Source réelle identifiée : scripts/data-studio/server.mjs, session locale token 256 bits et comparaison timingSafeEqual, écoute loopback et contrôle Host/Origin ; por05-studio réutilise matches et identité administrative locale. Ne pas assimiler cette identité aux managers du jeu. Aucun fournisseur métier de visibilité, identité de manager, propriété/consultation adversaire ou révocation métier identifié dans les fichiers ciblés ; D134/CA102 restent bloqués, D61/D131/D133/D137/CA103/CA105/CA107 à distinguer du périmètre administratif. Appels internes passent par le contrat d'authentification/autorisation injecté ; aucune habilitation de jeu inventée.
 
 Écart corrigé : décodeur Sharp peut ne lire que la première image APNG ; contrôle explicite des marqueurs d'animation PNG et WebP avant encodage, en complément des métadonnées et limites existantes. Tests ciblés nouveaux : serveur Data Studio réel (DB double) avec token émis, refus sans token, origine étrangère et accès direct aux répertoires graphiques ; seuils quotas 600/120/60/4 et accès valide sous saturation ; limite 20 Mio/4096, animation et suppression EXIF. Preuves de révocation injectée, ETag, MIME, confidentialité, chemins, association et journaux réutilisées des CI 49475634350, 49477887825, 49390433706, 49472345299, 49472556846. Aucun rejeu historique. ACL Windows et privilèges du déploiement réel non établis ; D150/CA120 restent partiels. Verdicts en attente CI.
+
+## Verdict R25-08 — CI 49488802836
+
+CI 49488802836, Linux 152350053076 et Windows 152350052901, 3/3 par OS, zéro échec/skip ; commit f2d5e74fe2ca31fe4e68bdb9b6e34e1b7a4980c9.
+
+R25-08 PARTIEL. Frontière Data Studio réelle (DB double), origine, accès direct privé, quotas exacts, accès cache sous saturation (double cache), taille/dimension, APNG et suppression EXIF conformes. Aucun correctif supplémentaire requis par la CI. Preuves antérieures réutilisées sans rejeu : autorisation injectée et révocation, confidentialité, ETag/MIME, N01, CA91 et journalisation. La CI ne contient pas de fixture WebP animée (contrôle conteneur par revue), ni injection de dépassement des quotas par HTTP aux seuils réels ; CA118 reste partiel malgré seuils Quotas démontrés.
+
+### Dépendances résiduelles distinctes
+- R25-08-M : source métier d'identité manager, visibilité joueur/adversaire, habilitations internes et révocation. D61/D99/D131/D133/D134/D137/D138/D139/D140 et CA80/CA102/CA103/CA105/CA106/CA107/CA109 restent non intégralement démontrés. Le serveur local n'est pas le fournisseur d'autorisation du jeu. Aucun nouveau rôle inventé.
+- R25-08-D : moindre privilège et ACL effectives (notamment Windows), droits DB de lecture du service et isolation des stockages au déploiement. D150/CA120 partiels. La CI ne démontre pas les ACL d'une installation réelle.
+- R25-08-Q : CA118, preuve HTTP 429 contrôlée aux seuils fonctionnels réels ; les seuils et saturation du module Quotas sont acquis, ne pas les rejouer.
+- D160, D70, CA59/CA60 et R25-09 restent conditionnés par consolidation finale. R25-04 (D04/D08/CA08) inchangé. N01 et toutes les réserves GAP26 closes préservées.
+
+Aucune modification applicative, aucun rejeu, aucun changement main/Jira. Seule CI 49488802836 vérifiée ; autres preuves réutilisées par référence.
