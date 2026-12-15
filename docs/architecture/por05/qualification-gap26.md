@@ -15,3 +15,9 @@ Statut : OUVERT. N01 et R26-05 clôturés, CA91 inchangé. Référentiel origina
 - C4/C5 : compléter uniquement les lignes non démontrées (notamment CA43–45, CA50, CA53–54, CA58, CA97 et taxonomie exhaustive). Réutiliser les preuves POR04 pour publication atomique sans rejouer les campagnes historiques.
 
 Les matrices conservent les formulations et les statuts déjà validés. Les lignes partielles ne constituent pas une clôture. CA60 et GAP25 hors clôture de cette opération.
+
+## Qualification complémentaire 49472345299
+
+SUCCESS Linux 152295544710 et Windows 152295544924, 5/5 chacun. Epoch procédural, politiques, admission inspection, agrégation, budget global testés. POR04 DiskCache.put inchangé : validation préalable, fichier temporaire, fsync, os.replace, nettoyage finally. Preuve de publication atomique réutilisée sans rejeu ; intégration tardive native non mesurée ici.
+
+Correction complémentaire : exclusivité de la matérialisation après suspension jusqu'à règlement de la promesse, refus de démarrer une opération hors budget, tests des codes de substitution et de l'indisponibilité du substitut. Qualification dédiée à venir. Restent à distinguer : changement de source personnalisée sans révision métier, classification native exhaustive et preuve de publication tardive. N01 et CA91 inchangés.

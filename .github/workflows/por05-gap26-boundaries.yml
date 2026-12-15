@@ -1,0 +1,23 @@
+name: POR05 GAP26 final residual boundaries
+on:
+  push:
+    branches: [spike/por05-portrait-api]
+    paths:
+      - '.github/workflows/por05-gap26-boundaries.yml'
+      - 'qualification/por05-gap26-boundaries.test.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  boundaries:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test qualification/por05-gap26-boundaries.test.mjs

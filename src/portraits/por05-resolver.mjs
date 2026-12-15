@@ -14,7 +14,7 @@ export class PortraitResolver{
  flushJournal(){const w=this.journalWindow;if(!w)return;this.journalWindow=null;try{this.journal({event:'portrait-incidents',counts:{...w.counts}});}catch{}}
  incident(code){if(code==='NO_PORTRAIT')return;const now=this.now();if(this.journalWindow&&now-this.journalWindow.start>=60000)this.flushJournal();if(!this.journalWindow)this.journalWindow={start:now,counts:{}};const c=this.journalWindow.counts;c[code]=(c[code]??0)+1;}
  async resolve(request){
-  const start=this.now();const bounded=(fn,ms=this.totalMs)=>deadline(Promise.resolve().then(fn),Math.min(ms,this.totalMs-(this.now()-start)));
+  const start=this.now();const bounded=(fn,ms=this.totalMs)=>{const budget=Math.min(ms,this.totalMs-(this.now()-start));return budget<=0?Promise.reject(failure('RESOLUTION_TIMEOUT')):deadline(Promise.resolve().then(fn),budget);};
   let p,player,source,identity;
   const resolutionStart=()=>this.now();
   const fail=(code,status)=>{this.count(code);this.incident(code);this.count('result:error');if([401,403,404,429].includes(status))this.count('result:refused');return {http:status,body:{code},cache:'no-store'};};
@@ -70,7 +70,7 @@ export class PortraitResolver{
   if(inspectBlocked)return fallback(inspectBlocked.code);
   let known;
   try{
-   if(this.negative.get(inspectKey))this.count('retry:attempt');
+   if(typeof this.resourceEpochFor!=='function'&&this.negative.get(inspectKey))this.count('retry:attempt');
    known=await bounded(()=>this.inspect(player,p,request.renderId,typeof this.resourceEpochFor==='function'?nativeControl:undefined),remaining());
    recordSuccess(inspectKey);
   }catch(e){const code=classify(e);if(typeof this.resourceEpochFor!=='function'||code==='RESOLUTION_TIMEOUT')recordFailure(inspectKey,code);return fallback(code);}
@@ -89,6 +89,8 @@ export class PortraitResolver{
   if(request.kind==='metadata')return {http:200,body:{...base,code:known?.code??null},cache:'no-store'};
   const key='render:'+hash(Buffer.from(JSON.stringify([sourceKey,known?.revision])));
   const blocked=suppressed(key);if(blocked)return fallback(blocked.code);
+  const probe=this.negative.get(key)?.count>=10;
+  if(probe&&(this.probes.has(key)||this.probes.size>=10000)){this.count('retry:suppressed');return fallback('SERVICE_BUSY');}
   const release=this.quotas.take(identity,'costly');if(!release)return fail('RATE_LIMITED',429);
   const names=source==='custom'?['custom']:['python','cache'];
   const tickets=[];
@@ -100,8 +102,10 @@ export class PortraitResolver{
   try{
    if(this.negative.get(key))this.count('retry:attempt');
    if(remaining()<=0){release();throw failure('RESOLUTION_TIMEOUT');}
+   if(probe)this.probes.add(key);
    const operation=Promise.resolve().then(()=>this.materialize(player,p,known,request.renderId));
-   operation.then(release,release);
+   const settled=()=>{release();if(probe)this.probes.delete(key);};
+   operation.then(settled,settled);
    const v=await bounded(()=>operation,remaining());
    const result=ready(v);
    if(result.http!==404){recordSuccess(key);for(const [c,t] of tickets)finish(c,t,'success');}
