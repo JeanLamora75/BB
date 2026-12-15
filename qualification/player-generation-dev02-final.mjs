@@ -35,7 +35,7 @@ try{
  assert.equal((await owner.query("SELECT btrim(pg_read_file('.bb-cluster-id'),chr(10)||chr(13)||chr(32)||chr(9)) AS id")).rows[0].id,'gen-final-ci');
  for(const database of ['bb_test','bb']){
   const c=factory(database);try{await c.connect();
-   for(const name of ['schema.sql',...(database==='bb_test'?['qualification.sql']:[]),'geography-v1.sql','places-v1.sql','sponsors-images-v1.sql','players-v1.sql'])await c.query(await readFile(new URL('../data/schema/'+name,import.meta.url),'utf8'));
+   for(const name of ['schema.sql',...(database==='bb_test'?['qualification.sql']:[]),'geography-v1.sql','places-v1.sql','players-v1.sql'])await c.query(await readFile(new URL('../data/schema/'+name,import.meta.url),'utf8'));
    const role=database==='bb'?'bb_app':'bb_test';
    await c.query('GRANT USAGE ON SCHEMA public TO '+role+'; GRANT SELECT,INSERT,UPDATE ON public.players TO '+role+'; GRANT EXECUTE ON FUNCTION public.players_valid_skills(text[]) TO '+role);
    assert.equal(await inspectPlayers(c,database),'ready');
