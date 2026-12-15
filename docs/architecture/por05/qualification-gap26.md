@@ -31,3 +31,13 @@ SUCCESS Linux 152296273357 et Windows 152296272733, 4/4 chacun. Contrôle exclus
 R26-04 : PASS Linux 152298341443 (26802 octets, SHA-256 db742addb5c038a8ef08b38973bbfcc14fa746e1deed470a76cdfc34268f31ff) et Windows 152298341751 (26981 octets, SHA-256 9e49e6d301b93eb87c8d478b2ef09513a945e5a7ade33de16e4ab5f78e9e7dae). Publication L3 tardive, relecture, nettoyage et absence de mutation démontrés. R26-04 clôturé dans ce périmètre.
 
 R26-01 : FAIL sur les deux plateformes : CUSTOM_MISSING persiste après création du fichier. Cause constatée : customSourceFor accepté au constructeur mais omis de Object.assign. Raccordement corrigé ; workflow limité au scénario R26-01 défaillant. N01 et CA91 inchangés. GAP26 reste ouvert.
+
+## Consolidation du 15 décembre 2026 — CI 49473873115
+
+SUCCESS Linux 152300616028 et Windows 152300616295, 1/1 chacun, aucun échec ni skip. R26-01 clôturé : CI 49396859887 (TTL, changement configuration), 49472345299 (epoch procédural, politiques), 49472556846 (contrôle exclusif matérialisation), 49473873115 (source personnalisée absente/invalide/remplacée, Linux/Windows 1/1).
+
+R26-04 et R26-05 clôturés dans leurs périmètres acquis ; N01 inchangé. R26-03 : agrégation et confidentialité qualifiées ; classification native restante commune à R26-02.
+
+R26-02 reste partiel : dans scripts/portraits/v2/por05_bridge.py, OSError est globalement assimilée à CACHE_UNAVAILABLE et TimeoutError à SERVICE_BUSY indépendamment de la phase. Dans por05-resolver.mjs, guarded(inspect) appelle finish(success) sur les circuits Python/cache même si l'inspection ne compose pas ; une inspection réussie entre deux échecs de composition peut effacer le compteur de composition. Ces constats statiques empêchent une clôture intégrale D42/D101/D114/CA81/CA90. D66/CA100 restent partiels pour la couverture des compteurs. Les exigences partagées GAP25 et sécurité (notamment CA52/59/60) ne sont pas déclarées closes.
+
+GAP26 OUVERT. Aucun nouveau test ni modification applicative dans cette consolidation. CA91 intact.
