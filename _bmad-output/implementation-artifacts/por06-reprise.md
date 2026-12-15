@@ -4,7 +4,7 @@ Date : 15 décembre 2026. Agent principal : Amelia (développeur, BMAD v6.12.4).
 ## Reprise minimale
 1. Activer uniquement Amelia via .agents/skills/bmad-agent-dev/SKILL.md ; lire ce fichier puis le dernier paragraphe du dossier de qualification DEV06-02. Aucun autre agent ou workflow sans autorisation.
 2. Vérifier la tête distante de spike/por06-data-studio ; dernière CI DEV06-02 vérifiée 49563635002 SUCCESS, commit 74cbadff39b0218842be47a70ca8bd6d996e52da. Ne pas la rejouer. DEV06-02 CLOS dans le périmètre autorisé ; lire la dernière section de qualification-dev06-02.md. Ne jamais forcer ni écraser.
-3. Prochaine étape sur instruction : DEV06-03, génération automatique et catalogues natifs POR02. Lire uniquement les sections applicables des référentiels. Réutiliser les preuves, actualiser les dossiers BMAD, aucun rejeu historique.
+3. DEV06-03 commencé : lire docs/architecture/por06/qualification-dev06-03.md et vérifier la CI du commit « POR06 DEV06-03: connect production generator and advanced validation ». Lire uniquement les sections applicables des référentiels. Réutiliser les preuves, actualiser les dossiers BMAD, aucun rejeu historique.
 4. Maintenir la dépendance d'homologation isolée ; aucune substitution ni contournement, aucune modification main ou Jira.
 
 ## Sources normatives et état général
@@ -12,7 +12,7 @@ Date : 15 décembre 2026. Agent principal : Amelia (développeur, BMAD v6.12.4).
 - docs/architecture/por06/dossier-ux.md : Sally, 120 arbitrages, 87 critères, 8 parcours, 9 transitions, six réserves UX. Source originale commit 2eec89c2a6418f50162dd44bdbc96c5eb6c106ca. Ne pas réécrire les formulations originales.
 - docs/architecture/por06/qualification-dev06-01.md : CLOS au commit e1c320c40d87ae5842413c7b94bd365e880493db, 14 arbitrages, 11 preuves R01–R11, cinq écarts G06-01/02/03/05/09. CI positives 49534046609, 49535455972, 49535669727, 49537273474. Les limites de ce lot sont documentées.
 - docs/architecture/por06/qualification-dev06-02.md : CLOS dans le périmètre autorisé. 25/25 arbitrages qualifiés, 13 preuves consolidées dont R02–R13 qualifiées dans le périmètre autorisé et R01 partielle par homologation ; 9 transitions locales, 6 écritures réelles et 3 refus conformes ; QR13 8/8 PASS. DH07 procédural positif différé. Aucune réouverture sans défaut avéré ou disponibilité réelle de l'homologation.
-- DEV06-03 génération/catalogues/POR02 et JSON ; DEV06-04 aperçu ; DEV06-05 ressources permanentes ; DEV06-06 persistance/concurrence ; DEV06-07 sécurité ; DEV06-08 recette UX et GAP28 : non commencés dans ce chantier. POR06 global non clos.
+- DEV06-03 OUVERT, première tranche génération/catalogues/POR02 et JSON publiée ; DEV06-04 aperçu ; DEV06-05 ressources permanentes ; DEV06-06 persistance/concurrence ; DEV06-07 sécurité ; DEV06-08 recette UX et GAP28 : non commencés dans ce chantier. POR06 global non clos.
 
 ## Registre technique DEV06-02 (validations utilisateur)
 | ID | Choix validé | Verdict actuel |
@@ -126,3 +126,6 @@ UX-CA24/A36, UX-CA26/CA62, UX-CA27 et diagnostics applicables démontrés dans l
 
 ### Transmission DEV06-03
 Amelia, active exclusivement le développeur BMAD et commence DEV06-03 sur spike/por06-data-studio. Lis _bmad-output/implementation-artifacts/por06-reprise.md puis les sections DEV06-03 applicables des référentiels fonctionnel et UX POR06. Réutilise POR01–POR05 et DEV06-01/02 qualifiés ; aucun rejeu historique. Priorise la génération automatique d'une configuration de portrait depuis la race et le genre, les catalogues natifs POR02 et la validation serveur du JSON avancé. Distingue clairement candidat, homologué et indisponible ; aucun basculement automatique en qualification, aucune substitution de catalogue ou de sexe, aucune persistance procédurale non homologuée. Préserve les références historiques et les protections d'accès. Vise le chemin minimal vers DEV06-04 et le premier test visuel utilisateur, sans extension hors périmètre ni nouveaux arbitrages non indispensables. Actualise les documents BMAD après chaque intervention. Ne commence pas DEV06-04 avant qualification du lot et autorisation, ne modifie ni main ni Jira.
+
+## DEV06-03 — reprise courante
+Voir docs/architecture/por06/qualification-dev06-03.md. Première tranche publiée, CI attendue. Priorité : vérifier uniquement sa CI, corriger défauts constatés, compléter personnalisation guidée et navigateur sans rejeu historique, isoler homologation. DEV06-04 non commencé. Ne pas confondre consultation native des options et personnalisation complète. Mode qualification applicatif non activé ; une version expérimentale exige autorisation explicite et isolation serveur. Actualiser le dossier DEV06-03 et ce point de reprise à chaque intervention.

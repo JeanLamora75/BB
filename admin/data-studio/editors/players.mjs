@@ -181,9 +181,66 @@ export function attachPlayers({panel,api,contentLanguage}){
     const diagnostic=h('p');diagnostic.setAttribute('role','status');
     const refresh=()=>diagnostic.textContent=incomplete(draft,portraitIntent)?'Mode incomplet : source requise avant enregistrement.':'';
     if(editing&&portraitIntent==='procedural'){
-     atelier.append(h('p','Génération et personnalisation guidée réservées à DEV06-03.'));
-     const details=h('details');details.append(h('summary','JSON technique existant'));
-     const control=h('textarea');control.value=typeof draft.portrait_config==='string'?draft.portrait_config:draft.portrait_config==null?'':JSON.stringify(draft.portrait_config,null,2);control.oninput=()=>{change('portrait_config',control.value.trim()?control.value:null);refresh();};details.append(field('Configuration du portrait',control));atelier.append(details);
+     const controller=new AbortController();portraitDisposers.add(()=>controller.abort());
+     const race=draft.race_id,gender=draft.gender,activeDraft=draft;
+     const current=()=>!controller.signal.aborted&&atelier.isConnected&&!panel.hidden&&draft===activeDraft&&draft.race_id===race&&draft.gender===gender&&portraitIntent==='procedural';
+     const note=h('p','Catalogue : chargement…');note.setAttribute('role','status');
+     const choices=h('div');const details=h('details');details.append(h('summary','JSON avancé'));
+     const control=h('textarea');const serialized=()=>draft.portrait_config==null?'':typeof draft.portrait_config==='string'?draft.portrait_config:JSON.stringify(draft.portrait_config,null,2);
+     control.value=serialized();let pending=false,meta=null;
+     const message=h('p');message.setAttribute('role','status');
+     const call=async(action,data)=>{
+      const response=await api('/api/portrait-workshop/'+action,'POST',{race,gender,...data},false,'response',controller.signal);
+      const result=await response.json();if(!response.ok)throw Error(result.error||'SERVICE_UNAVAILABLE');return result;
+     };
+     const explanations={NOT_HOMOLOGATED:'Catalogue candidat : génération et validation de production interdites.',CATALOGUE_UNAVAILABLE:'Catalogue indisponible pour cette identité.',INVALID_IDENTITY:'Race ou sexe non pris en charge.',INVALID_STRUCTURE:'Configuration JSON invalide.',IDENTITY_MISMATCH:'Configuration incompatible avec la race ou le sexe.',HISTORICAL_REFERENCE_UNAVAILABLE:'Référence historique indisponible ; configuration conservée.'};
+     const errorText=e=>explanations[e.message]??'Opération refusée ou indisponible ; configuration conservée.';
+     const generate=btn(draft.portrait_config?'Régénérer':'Générer',async()=>{
+      if(pending||saving||!meta?.generationAllowed)return;
+      const existing=draft.portrait_config!=null;
+      if(existing&&!confirm('Générer une nouvelle configuration ? Les choix du brouillon seront remplacés uniquement si la génération réussit. Le portrait enregistré restera inchangé.'))return;
+      await run('generate',{existing,replace:existing});
+     });
+     const validate=btn('Valider le JSON',async()=>{
+      let config;try{config=JSON.parse(control.value);}catch{message.textContent='JSON invalide ; configuration conservée.';return;}
+      await run('validate',{config});
+     },true);
+     const reset=btn('Annuler les modifications JSON',()=>{control.value=serialized();message.textContent='Texte JSON réinitialisé.';},true);
+     function sync(){
+      generate.disabled=pending||!meta?.generationAllowed;validate.disabled=pending;reset.disabled=pending;control.disabled=pending;
+      generate.textContent=draft.portrait_config?'Régénérer':'Générer';
+     }
+     function renderChoices(){
+      choices.replaceChildren();if(!meta?.catalogue?.slots)return;
+      const cfg=draft.portrait_config;
+      const compatible=cfg&&typeof cfg==='object'&&cfg.identity?.speciesId===race&&cfg.identity?.gender===gender&&cfg.provenance?.catalogueSha256===meta.provenance.catalogueSha256;
+      if(cfg&&!compatible)choices.append(h('p','Configuration historique ou identité incompatible : références conservées, aucune substitution.'));
+      for(const [key,slot] of Object.entries(meta.catalogue.slots)){
+       const section=h('section');section.append(h('h4',key+(slot.optional?' — facultatif':' — obligatoire')));
+       const selected=compatible?(key==='scar'?cfg.markings?.scars?.[0]:key==='tattoo'?cfg.markings?.tattoos?.[0]:cfg.components?.[key]):null;
+       if(selected&&!slot.options.some(o=>o.id===selected.id&&o.revision===selected.revision))section.append(h('p','Référence historique non disponible : '+selected.id+' @ '+selected.revision));
+       const list=h('select');list.setAttribute('aria-label',key);list.disabled=true;
+       list.append(new Option('—', ''));if(slot.optional)list.append(new Option('Aucun','none'));
+       for(const o of slot.options)list.append(new Option((o.nativeId??o.id)+' — '+(o.artisticStatus??meta.catalogue.status),o.id+'@'+o.revision));
+       if(selected)list.value=selected.id+'@'+selected.revision;
+       section.append(list);choices.append(section);
+      }
+      choices.append(h('p','Références natives consultables. Édition guidée complète et palettes : qualification complémentaire de ce lot.'));
+     }
+     async function run(action,data){
+      if(pending||saving)return;pending=true;sync();message.textContent='Validation serveur en cours…';
+      try{const result=await call(action,data);if(!current())return;if(!result.ok||!result.config)throw Error('SERVICE_UNAVAILABLE');
+       change('portrait_config',result.config);control.value=serialized();refresh();renderChoices();message.textContent='Configuration validée dans le brouillon. Aucun joueur enregistré.';
+      }catch(e){if(current())message.textContent=errorText(e);}finally{pending=false;if(current())sync();}
+     }
+     details.append(field('Configuration du portrait',control),validate,reset,message);
+     atelier.append(note,generate,choices,details);sync();
+     queueMicrotask(async()=>{
+      if(!race||!gender){if(current())note.textContent='Renseignez la race et le sexe avant de générer.';return;}
+      try{const result=await call('catalogue',{});if(!current())return;meta=result;
+       note.textContent='Catalogue : '+race+' / '+gender+' — '+({candidate:'Candidat — génération de production interdite',homologated:'Homologué',unavailable:'Indisponible'}[meta.catalogue.status]??'Indisponible');renderChoices();sync();
+      }catch(e){if(current())note.textContent=errorText(e);}
+     });
     }else if(editing&&portraitIntent==='custom'){
      atelier.append(h('p','Sélection guidée réservée à DEV06-05. Référence existante soumise à validation serveur.'));
      const control=input('portrait_path',draft.portrait_path,x=>{change('portrait_path',x.trim()?x:null);refresh();});atelier.append(field('Chemin du portrait',control));
