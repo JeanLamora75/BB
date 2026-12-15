@@ -19,7 +19,7 @@ test('CA91 Studio HTTP automatic configuration, native cache and stopped Python 
   const code=`import json
 from pathlib import Path
 from scripts.portraits.v2.por02.generator import Generator
-g=Generator(Path.cwd().resolve()).generate("human","male",mode="production",seed="por05-ca91-studio")
+g=Generator(Path.cwd().resolve()).generate("human","male",mode="qualification",seed="por05-ca91-studio")
 assert g["ok"],g
 print(json.dumps(g["config"]))`;
   const gen=spawnSync(python,['-c',code],{encoding:'utf8',timeout:120000,maxBuffer:1048576});
@@ -29,7 +29,7 @@ print(json.dumps(g["config"]))`;
   const matches=token=>token==='test-token';
   NativeBridge.prototype.call=function(packet){bridgeCalls++;if(offline){this.close();}return originalCall.call(this,packet);};
   async function start(){
-   service=await createStudioPortraitService({db,matches,cacheRoot});
+   service=await createStudioPortraitService({db,matches,cacheRoot,compositionMode:'qualification'});
    server=createServer(async(req,res)=>{try{if(!await service.handle(req,res,new URL(req.url,'http://localhost'))){res.writeHead(404);res.end();}}catch(e){res.writeHead(500);res.end(String(e));}});
    await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
    return 'http://127.0.0.1:'+server.address().port+'/api/v1/players/'+id+'/portrait';
