@@ -1,0 +1,61 @@
+name: BB World Map preserve original evidence
+on:
+  push:
+    branches: [spike/world-map-ux-v3]
+    paths: [.github/workflows/bb-wm-preserve-gen06-gen07-evidence.yml]
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: bb-wm-preserve-gen06-gen07-evidence
+  cancel-in-progress: false
+jobs:
+  preserve:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: bb-wm-gen06-gen07-evidence-20261215
+    steps:
+      - name: Preserve exact existing ZIP bytes without replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/spike/world-map-ux-v3
+          mkdir originals verified
+          cat > originals/SHA256SUMS-R4-R6.txt <<'EOF'
+          0d1e8986e879318ad4b10af6b9d28faed89c8fa2d68b3bef380031a6e3dbd0b2  R4.zip
+          1e3be67543abc43324bd0009c3ff5dadb678cf336efe83fb4901119c52c5d4a2  R5.zip
+          556f923eead38eba61c923a5a848c34ad1523502822b028c503f4f536285337b  R6.zip
+          EOF
+          for pair in R4:16795627371:33082564 R5:16797760417:41711288 R6:16803325917:107893080; do
+            IFS=: read -r name id size <<< "$pair"
+            curl --fail --silent --show-error --location --retry 3 \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" \
+              --output "originals/$name.zip"
+            test "$(stat -c %s "originals/$name.zip")" = "$size"
+            unzip -tq "originals/$name.zip"
+          done
+          (cd originals && sha256sum --check SHA256SUMS-R4-R6.txt)
+          if ! gh release view "$TAG" --repo "$GH_REPO" >/dev/null 2>&1; then
+            gh release create "$TAG" --repo "$GH_REPO" --target "$GITHUB_SHA" --prerelease --title "BB World Map — conservation des preuves expérimentales" --notes "Archives originales R4/R5/R6, sans rejeu ni promotion runtime. GEN06.5 fourni séparément. Référence native 92ef748f5620209e3653b18db0e4b49ca7e12134."
+          fi
+          test "$(gh api "repos/$GH_REPO/git/ref/tags/$TAG" --jq .object.sha)" = "$GITHUB_SHA"
+          for file in originals/*; do
+            name="$(basename "$file")"
+            if gh release view "$TAG" --repo "$GH_REPO" --json assets --jq '.assets[].name' | grep -Fxq "$name"; then
+              gh release download "$TAG" --repo "$GH_REPO" --pattern "$name" --dir verified
+              cmp "$file" "verified/$name"
+              rm "verified/$name"
+            else
+              gh release upload "$TAG" "$file" --repo "$GH_REPO"
+            fi
+          done
+          gh release download "$TAG" --repo "$GH_REPO" --pattern 'R[456].zip' --pattern SHA256SUMS-R4-R6.txt --dir verified
+          cmp originals/SHA256SUMS-R4-R6.txt verified/SHA256SUMS-R4-R6.txt
+          (cd verified && sha256sum --check SHA256SUMS-R4-R6.txt)
+          for name in R4 R5 R6; do cmp "originals/$name.zip" "verified/$name.zip"; done
+          echo "Exact original release assets verified after remote download." >> "$GITHUB_STEP_SUMMARY"
