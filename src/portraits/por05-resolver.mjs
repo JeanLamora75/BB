@@ -5,16 +5,19 @@ const fallbackCodes=new Set(['NO_PORTRAIT','AMBIGUOUS_MODE','INVALID_CONFIG','UN
 const durable=new Set(['INVALID_CONFIG','UNSUPPORTED_CATALOGUE','RESOURCE_UNAVAILABLE','CUSTOM_MISSING','CUSTOM_INVALID']);
 function deadline(p,ms){let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(failure('RESOLUTION_TIMEOUT')),Math.max(0,ms));})]).finally(()=>clearTimeout(timer));}
 export class PortraitResolver{
- constructor({authenticate,authorize,snapshot,inspect,materialize,neutral,quotas=new Quotas(),negative,now=Date.now,resolutionMs=3000,totalMs=5000}){
+ constructor({authenticate,authorize,snapshot,inspect,materialize,neutral,resourceEpochFor,journal=()=>{},quotas=new Quotas(),negative,now=Date.now,resolutionMs=3000,totalMs=5000}){
   for(const f of [authenticate,authorize,snapshot,inspect,materialize,neutral])if(typeof f!=='function')throw TypeError('Missing portrait dependency');
-  Object.assign(this,{authenticate,authorize,snapshot,inspect,materialize,neutral,quotas,negative:negative??new NegativeCache({now}),now,resolutionMs,totalMs,circuits:{python:new CircuitBreaker({now}),cache:new CircuitBreaker({now}),custom:new CircuitBreaker({now})},metrics:new Map()});
+  Object.assign(this,{authenticate,authorize,snapshot,inspect,materialize,neutral,resourceEpochFor,journal,quotas,negative:negative??new NegativeCache({now}),now,resolutionMs,totalMs,circuits:{python:new CircuitBreaker({now}),cache:new CircuitBreaker({now}),custom:new CircuitBreaker({now})},metrics:new Map(),probes:new Set(),journalWindow:null});
  }
  count(k){this.metrics.set(k,(this.metrics.get(k)??0)+1);}
+ report(){return Object.fromEntries(this.metrics);}
+ flushJournal(){const w=this.journalWindow;if(!w)return;this.journalWindow=null;try{this.journal({event:'portrait-incidents',counts:{...w.counts}});}catch{}}
+ incident(code){if(code==='NO_PORTRAIT')return;const now=this.now();if(this.journalWindow&&now-this.journalWindow.start>=60000)this.flushJournal();if(!this.journalWindow)this.journalWindow={start:now,counts:{}};const c=this.journalWindow.counts;c[code]=(c[code]??0)+1;}
  async resolve(request){
   const start=this.now();const bounded=(fn,ms=this.totalMs)=>deadline(Promise.resolve().then(fn),Math.min(ms,this.totalMs-(this.now()-start)));
   let p,player,source,identity;
   const resolutionStart=()=>this.now();
-  const fail=(code,status)=>{this.count(code);this.count('result:error');if([401,403,404,429].includes(status))this.count('result:refused');return {http:status,body:{code},cache:'no-store'};};
+  const fail=(code,status)=>{this.count(code);this.incident(code);this.count('result:error');if([401,403,404,429].includes(status))this.count('result:refused');return {http:status,body:{code},cache:'no-store'};};
   try{p=profile(request.params??new URLSearchParams());}catch(e){return fail(e.code,400);}
   try{
    identity=await bounded(()=>this.authenticate(request));
@@ -30,7 +33,7 @@ export class PortraitResolver{
   const immutable=request.kind==='render';
   const base=logical(request.playerId,source,p);
   const fallback=async(code)=>{
-   this.count(code);
+   this.count(code);this.incident(code);
    if(immutable)return fail('RENDER_NOT_FOUND',404);
    this.count('result:fallback');if(code==='NO_PORTRAIT')this.count('result:absence');else this.count('result:incident');
    const body={...base,resolvedMode:'neutral',status:'fallback',code,fallback:true,retryable:Object.hasOwn(recoveryPolicies,code)};
@@ -38,7 +41,9 @@ export class PortraitResolver{
    try{return {http:200,body,bytes:await bounded(()=>this.neutral(p)),cache:'no-store'};}catch{return fail('FALLBACK_UNAVAILABLE',503);}
   };
   if(source==='none'||source==='ambiguous')return fallback(source==='none'?'NO_PORTRAIT':'AMBIGUOUS_MODE');
-  const sourceKey=hash(Buffer.from(JSON.stringify([request.playerId,source,player.portrait_config,player.portrait_path,player.revision,profileKey(p),request.renderId])));
+  let epoch;
+  try{if(source==='procedural'&&typeof this.resourceEpochFor==='function')epoch=await bounded(()=>this.resourceEpochFor(player),remaining());}catch{return fallback('RESOLUTION_TIMEOUT');}
+  const sourceKey=hash(Buffer.from(JSON.stringify([request.playerId,source,player.portrait_config,player.portrait_path,player.revision,epoch,profileKey(p),request.renderId])));
   const inspectKey='inspect:'+sourceKey;
   const classify=e=>fallbackCodes.has(e?.code)?e.code:'RENDER_FAILED';
   const dependency=code=>code==='CACHE_UNAVAILABLE'?'cache':source==='custom'?'custom':'python';
@@ -49,14 +54,26 @@ export class PortraitResolver{
   const suppressed=key=>{const e=this.negative.blocked(key);if(e)this.count('retry:suppressed');return e;};
   const finish=(c,t,outcome)=>{const before=c.state;c.finish(t,outcome);if(before!=='OPEN'&&c.state==='OPEN')this.count('circuit:opened');};
   const recordSuccess=key=>{if(this.negative.get(key))this.count('recovery');this.negative.success(key);};
-  const inspectBlocked=suppressed(inspectKey);
+  const guarded=async(key,names,run)=>{
+   const blocked=suppressed(key);if(blocked)throw failure(blocked.code);
+   const entry=this.negative.get(key),probe=entry?.count>=10;
+   if(probe&&(this.probes.has(key)||this.probes.size>=10000))throw failure('SERVICE_BUSY');
+   const tickets=[];
+   for(const name of names){const c=this.circuits[name],t=c.acquire();if(!t){for(const [x,y] of tickets)finish(x,y,'business');this.count('circuit:suppressed');throw failure('SERVICE_BUSY');}tickets.push([c,t,name]);}
+   if(probe)this.probes.add(key);
+   try{if(entry)this.count('retry:attempt');const v=await run();recordSuccess(key);for(const [c,t] of tickets)finish(c,t,'success');return v;}
+   catch(e){const code=classify(e);for(const [c,t,name] of tickets)finish(c,t,Object.hasOwn(recoveryPolicies,code)&&name===dependency(code)?'technical':'business');recordFailure(key,code);throw e;}
+   finally{if(probe)this.probes.delete(key);}
+  };
+  const nativeControl={epoch,native:run=>guarded(inspectKey,['python','cache'],run)};
+  const inspectBlocked=typeof this.resourceEpochFor!=='function'?suppressed(inspectKey):null;
   if(inspectBlocked)return fallback(inspectBlocked.code);
   let known;
   try{
    if(this.negative.get(inspectKey))this.count('retry:attempt');
-   known=await bounded(()=>this.inspect(player,p,request.renderId),remaining());
+   known=await bounded(()=>this.inspect(player,p,request.renderId,typeof this.resourceEpochFor==='function'?nativeControl:undefined),remaining());
    recordSuccess(inspectKey);
-  }catch(e){const code=classify(e);recordFailure(inspectKey,code);return fallback(code);}
+  }catch(e){const code=classify(e);if(typeof this.resourceEpochFor!=='function'||code==='RESOLUTION_TIMEOUT')recordFailure(inspectKey,code);return fallback(code);}
   if(immutable&&known?.associated!==true)return fail('RENDER_NOT_FOUND',404);
   const ready=(v)=>{
    if(!v||!Buffer.isBuffer(v.bytes)||! /^[a-f0-9]{64}$/.test(v.renderId))throw failure('RENDER_FAILED');

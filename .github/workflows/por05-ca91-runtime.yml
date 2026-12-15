@@ -1,12 +1,5 @@
 name: POR05 CA91 automatic runtime
 on:
-  push:
-    branches: [spike/por05-portrait-api]
-    paths:
-      - '.github/workflows/por05-ca91-runtime.yml'
-      - 'tests/portraits/por05-ca91-runtime.test.mjs'
-      - 'src/portraits/por05-runtime.mjs'
-      - 'src/portraits/por05-studio.mjs'
   workflow_dispatch:
 permissions:
   contents: read

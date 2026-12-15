@@ -69,17 +69,19 @@ export function nativeDependencies({bridge,customRoot,contextFor,compositionMode
   if(persist&&persistent)await persistent.put(key,{renderId:v.renderId,revision:v.revision});
  }
  return {
-  async inspect(player,p,renderId){
+  async inspect(player,p,renderId,control){
    if(player.portrait_path!=null)return {associated:false,revision:player.revision};
-   const packet=await request(player),key=await associationKey(player,packet,p);
+   const packet=await request(player),key=control?.epoch!==undefined? (control.epoch?hash(Buffer.from(JSON.stringify([control.epoch,packet,profileKey(p)]))):null):await associationKey(player,packet,p);
    const known=key&&(associations.get(key)??await persistent?.get(key));
    if(known&&(!renderId||renderId===known.renderId)){
     const bytes=await readL3(bridge.cacheRoot,known.renderId,p);
     if(bytes){await remember(key,{...known,associated:true},false);return {...known,associated:true,bytes};}
    }
-   const v=await bridge.call({action:'inspect',request:packet,profile:p,renderId});
+   const run=()=>bridge.call({action:'inspect',request:packet,profile:p,renderId});
+   const v=await (control?control.native(run):run());
    await remember(key,v);return v;
   },
+  resourceEpochFor,
   async materialize(player,p,known,renderId){
    if(player.portrait_path!=null)return customVariant(await readCustom(customRoot,player.portrait_path),p);
    const packet=await request(player),key=await associationKey(player,packet,p);

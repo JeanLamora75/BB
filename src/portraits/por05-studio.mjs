@@ -21,12 +21,12 @@ export async function createStudioPortraitService({db,matches,cacheRoot=process.
   return typeof resourceEpoch==='string'&&/^[a-f0-9]{64}$/.test(resourceEpoch)?effective+':'+resourceEpoch:null;
  };
  const dependencies=nativeDependencies({bridge,customRoot:fileURLToPath(new URL('../../assets/portraits/',import.meta.url)),contextFor:async()=>({}),compositionMode,resourceEpochFor:epochFor,associationSecret:secret});
- const resolver=new PortraitResolver({...dependencies,neutral,
+ const resolver=new PortraitResolver({...dependencies,neutral,journal:event=>console.info(JSON.stringify(event)),
   authenticate:async r=>matches(r.request?.headers['x-bb-token'])?'studio-admin':null,
   // Data Studio is a local administrative session with access to all players.
   // Game visibility requires a separate authoritative adapter, never this one.
   authorize:async identity=>identity==='studio-admin'?'allow':'deny',
   snapshot:async id=>{try{return await getPlayer(db,id);}catch(e){if(e.status===404)return null;throw e;}}
  });
- return {handle:portraitHandler(resolver),close:()=>bridge.close()};
+ return {handle:portraitHandler(resolver),close:()=>{resolver.flushJournal();bridge.close();}};
 }

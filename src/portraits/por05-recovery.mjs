@@ -5,13 +5,14 @@ export const recoveryPolicies=Object.freeze({
  CUSTOM_UNAVAILABLE:[5000,60000]
 });
 export class NegativeCache {
- constructor({now=Date.now,random=Math.random,maxEntries=10000,maxBytes=16*1024*1024,ttl=86400000}={}){
-  Object.assign(this,{now,random,maxEntries,maxBytes,ttl,entries:new Map(),bytes:0});
+ constructor({now=Date.now,random=Math.random,maxEntries=10000,maxBytes=16*1024*1024,ttl=86400000,policies=recoveryPolicies}={}){
+  for(const code of Object.keys(recoveryPolicies)){const p=policies[code];if(!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite)||p[0]<=0||p[1]<p[0]||p[1]>60000)throw TypeError('Invalid recovery policy');}
+  Object.assign(this,{now,random,maxEntries,maxBytes,ttl,policies:Object.fromEntries(Object.keys(recoveryPolicies).map(k=>[k,[...policies[k]]])),entries:new Map(),bytes:0});
  }
  delete(key){const e=this.entries.get(key);if(e){this.bytes-=e.bytes;this.entries.delete(key);}}
  get(key){const e=this.entries.get(key);if(!e)return null;if(this.now()>=e.expires){this.delete(key);return null;}this.entries.delete(key);this.entries.set(key,e);return e;}
  fail(key,code,{durable=false}={}){
-  const policy=recoveryPolicies[code];if(!policy&&!durable)throw new TypeError('Unknown recovery policy');
+  const policy=this.policies[code];if(!policy&&!durable)throw new TypeError('Unknown recovery policy');
   const previous=this.get(key),count=(previous?.count??0)+1,now=this.now();
   const [initial,max]=policy??[this.ttl,this.ttl];
   const base=Math.min(max,initial*2**Math.min(count-1,30));

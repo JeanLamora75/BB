@@ -1,12 +1,5 @@
 name: POR05 GAP26 targeted resilience
 on:
-  push:
-    branches: [spike/por05-portrait-api]
-    paths:
-      - '.github/workflows/por05-gap26.yml'
-      - 'tests/portraits/por05-gap26.test.mjs'
-      - 'src/portraits/por05-recovery.mjs'
-      - 'src/portraits/por05-resolver.mjs'
   workflow_dispatch:
 permissions:
   contents: read

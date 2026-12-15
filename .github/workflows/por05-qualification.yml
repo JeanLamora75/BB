@@ -1,11 +1,5 @@
 name: POR05 targeted qualification
 on:
-  push:
-    branches: [spike/por05-portrait-api]
-    paths:
-      - 'src/portraits/por05-*'
-      - 'tests/portraits/por05-*'
-      - '.github/workflows/por05-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read
