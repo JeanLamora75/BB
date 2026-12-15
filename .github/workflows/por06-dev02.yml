@@ -1,0 +1,27 @@
+name: POR06 DEV06-02 targeted qualification
+on:
+  push:
+    branches: [spike/por06-data-studio]
+    paths:
+      - 'qualification/por06-dev02*'
+      - '.github/workflows/por06-dev02.yml'
+      - 'admin/data-studio/editors/portrait-modes.mjs'
+      - 'scripts/portraits/v2/por01/write_validation.py'
+permissions:
+  contents: read
+jobs:
+  modes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt playwright==1.51.0 && python -m playwright install --with-deps chromium
+      - run: node --check admin/data-studio/editors/players.mjs && node --check scripts/data-studio/server.mjs
+      - run: node --test qualification/por06-dev02-modes.test.mjs qualification/por06-dev02-validator.test.mjs
+      - run: python qualification/por06-dev02-browser.py

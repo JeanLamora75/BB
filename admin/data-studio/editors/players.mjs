@@ -1,3 +1,4 @@
+import {modes,modeLabels,storedMode,transition,incomplete} from './portrait-modes.mjs';
 const groups={
  'Identité':['first_name','last_name','nickname','gender','age','birthplace_id','height_cm','weight_kg'],
  'Profil sportif':['race_id','position_id','profile_id','ma','st','ag','av','skills'],
@@ -21,7 +22,7 @@ const h=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined
 const btn=(text,action,secondary=false)=>{const e=h('button',text,secondary?'secondary':'');e.type='button';e.onclick=action;return e;};
 const field=(label,control)=>{const e=h('label');e.append(h('span',label),control);return e;};
 export function attachPlayers({panel,api,contentLanguage}){
- let catalog,mode='list',record=null,draft={},tab='Identité',dirty=false,saving=false,serial=0,timer,advanced=false,technical=false;
+ let portraitIntent='none',modeDialog=null; let catalog,mode='list',record=null,draft={},tab='Identité',dirty=false,saving=false,serial=0,timer,advanced=false,technical=false;
  const query=new URLSearchParams({page:'1',limit:'25',sort:'first_name',dir:'asc'});
  let columns=defaultCols.slice();
  try{const p=JSON.parse(localStorage.getItem('bb.players.columns')||'null');if(Array.isArray(p))columns=p.filter(k=>defaultCols.concat(['age','reputation','id','created_at','updated_at']).includes(k));const n=localStorage.getItem('bb.players.limit');if(['25','50','100'].includes(n))query.set('limit',n);}catch{}
@@ -29,7 +30,8 @@ export function attachPlayers({panel,api,contentLanguage}){
  const msg=h('p');msg.setAttribute('role','status');
  const tr=(k,v)=>{if(v===null||v===undefined||v==='')return '—';if(k==='status')return statuses[v]??v;if(k==='player_type')return types[v]??v;if(relation[k]){const one=id=>{const e=catalog?.[relation[k]]?.find(x=>x.id===id);return e?.labels?.[contentLanguage.language]??e?.label??id;};return Array.isArray(v)?v.map(one).join(', '):one(v);}return typeof v==='object'?JSON.stringify(v):typeof v==='boolean'?(v?'Oui':'Non'):String(v);};
  const portraitDisposers=new Set();
- function clearPortraits(){for(const dispose of portraitDisposers)dispose();portraitDisposers.clear();}
+ function closeModeDialog(){if(modeDialog){const d=modeDialog;modeDialog=null;d.close();d.remove();}}
+ function clearPortraits(){closeModeDialog();for(const dispose of portraitDisposers)dispose();portraitDisposers.clear();}
  function avatar(p,large=false){
   const face=h('span','●','players-avatar'+(large?' large':''));face.setAttribute('aria-label','Portrait non disponible');
   if(!p?.id)return face;
@@ -86,7 +88,7 @@ export function attachPlayers({panel,api,contentLanguage}){
  function input(k,value,change,type='text'){const e=h('input');e.type=type;if(k==='q')e.placeholder='Rechercher un joueur…';e.value=value??'';e.setAttribute('aria-label',labels[k]??k);e.oninput=()=>change(e.value);return e;}
  function leave(){if(saving)return false;if(dirty&&!confirm('Abandonner les modifications non enregistrées ?'))return false;dirty=false;serial++;clearTimeout(timer);clearPortraits();panel.hidden=true;return true;}
  async function open(){panel.hidden=false;if(!catalog){try{catalog=await api('/api/players/catalog');catalog.destinations=await api('/api/destinations');}catch(e){panel.replaceChildren(h('p',e.message),btn('Réessayer',open));return;}}mode='list';renderList();}
- function newPlayer(){mode='new';record=null;draft={status:'active',player_type:'regular',skills:[],...Object.fromEntries(counters.map(k=>[k,0]))};dirty=false;tab='Identité';msg.textContent='';renderDetail();}
+ function newPlayer(){mode='new';record=null;portraitIntent='none';draft={status:'active',player_type:'regular',skills:[],...Object.fromEntries(counters.map(k=>[k,0]))};dirty=false;tab='Identité';msg.textContent='';renderDetail();}
  function renderList(){
   clearPortraits();panel.replaceChildren();const heading=h('div',undefined,'players-page-heading');const intro=h('div');intro.append(h('p','Sport / Joueurs','players-breadcrumb'),h('h2','Registre sportif'),h('p','Consultez et administrez les joueurs de BB.','players-muted'));heading.append(intro,btn('+ Nouveau joueur',newPlayer));const filters=h('section',undefined,'players-filter-panel');const toolbar=h('div',undefined,'toolbar players-quick');
   toolbar.append(input('q',query.get('q'),v=>setQuery('q',v),'search'),...['race_id','position_id','status'].map(k=>select(k,options(k),query.get(k),v=>setQuery(k,v),'Tous · '+labels[k])));
@@ -104,7 +106,7 @@ export function attachPlayers({panel,api,contentLanguage}){
    const indicators=panel.querySelector('[data-players-counts]'),results=panel.querySelector('[data-players-results]'),paging=panel.querySelector('[data-players-paging]');if(!results)return;
    indicators.replaceChildren(...Object.entries(data.counts).map(([k,v])=>{const e=h('div',undefined,'players-metric metric-'+k);const top=h('div',undefined,'players-metric-label');const mark=h('span',({total:'♟',active:'✓',retired:'−',dead:'×'})[k],'players-metric-icon');mark.setAttribute('aria-hidden','true');top.append(h('span',({total:'Total des joueurs',active:'Actifs',retired:'Retraités',dead:'Décédés'})[k]),mark);e.append(top,h('strong',new Intl.NumberFormat('fr-FR').format(v)));return e;}));
    clearPortraits();const table=h('table'),head=h('thead'),hr=h('tr');for(const k of columns){const th=h('th');th.setAttribute('aria-sort',query.get('sort')===k?(query.get('dir')==='asc'?'ascending':'descending'):'none');const b=btn((k==='first_name'?'Joueur':labels[k])+(query.get('sort')===k?(query.get('dir')==='asc'?' ↑':' ↓'):''),()=>{query.set('dir',query.get('sort')===k&&query.get('dir')==='asc'?'desc':'asc');query.set('sort',k);query.set('page','1');load();},true);b.className='sort';th.append(b);hr.append(th);}head.append(hr);table.append(head);const body=h('tbody');
-   for(const p of data.rows){const row=h('tr');for(const k of columns){const td=h('td');if(k==='first_name'){const face=avatar(p);const identity=h('div',undefined,'players-row-identity');identity.append(face,btn(name(p),async()=>{try{record=await api('/api/players/'+p.id);draft={...record};mode='detail';tab='Identité';dirty=false;renderDetail();}catch(e){msg.textContent=e.message;}},true));td.append(identity);}else{td.textContent=tr(k,p[k]);if(k==='status')td.className='players-status-'+p.status;}row.append(td);}body.append(row);}table.append(body);const wrap=h('div',undefined,'table-wrap');wrap.append(table);
+   for(const p of data.rows){const row=h('tr');for(const k of columns){const td=h('td');if(k==='first_name'){const face=avatar(p);const identity=h('div',undefined,'players-row-identity');identity.append(face,btn(name(p),async()=>{try{record=await api('/api/players/'+p.id);draft={...record};portraitIntent=storedMode(record);mode='detail';tab='Identité';dirty=false;renderDetail();}catch(e){msg.textContent=e.message;}},true));td.append(identity);}else{td.textContent=tr(k,p[k]);if(k==='status')td.className='players-status-'+p.status;}row.append(td);}body.append(row);}table.append(body);const wrap=h('div',undefined,'table-wrap');wrap.append(table);
    if(data.rows.length)results.replaceChildren(wrap);else{const empty=h('section',undefined,'players-empty');const mark=h('span',data.counts.total?'⌕':'♟','players-empty-icon');mark.setAttribute('aria-hidden','true');empty.append(mark,h('h3',data.counts.total?'Aucun résultat':'Votre registre sportif est vide'),h('p',data.counts.total?'Modifiez vos critères pour retrouver les joueurs recherchés.':'Créez votre premier joueur pour commencer à constituer le registre sportif de BB.'));empty.append(data.counts.total?btn('Réinitialiser les filtres',()=>{for(const k of [...query.keys()])if(!['limit','sort','dir'].includes(k))query.delete(k);query.set('page','1');renderList();},true):btn('+ Créer mon premier joueur',newPlayer));results.replaceChildren(empty);}paging.hidden=data.counts.total===0;
    const pages=Math.max(1,Math.ceil(data.total/data.limit));if(data.page>pages){query.set('page',String(pages));return load();}const prev=btn('Précédent',()=>{query.set('page',String(data.page-1));load();},true),next=btn('Suivant',()=>{query.set('page',String(data.page+1));load();},true);prev.disabled=data.page<=1;next.disabled=data.page>=pages;
    paging.replaceChildren(prev,h('span',data.total+' résultats · '+data.page+'/'+pages),next,select('limit',[25,50,100].map(v=>[String(v),v+' par page']),String(data.limit),v=>{try{localStorage.setItem('bb.players.limit',v);}catch{}setQuery('limit',v);},null));msg.textContent='';
@@ -116,7 +118,56 @@ export function attachPlayers({panel,api,contentLanguage}){
   const tabs=h('div',undefined,'toolbar players-tabs');for(const t of Object.keys(groups)){const b=btn(t,()=>{tab=t;renderDetail();},t!==tab);b.setAttribute('aria-pressed',String(t===tab));tabs.append(b);}
   const fields=h('div',undefined,'players-fields players-detail-fields');const progress=h('p',undefined,'players-progress');const validRequired=k=>numeric.includes(k)?Number.isInteger(draft[k])&&(positive.includes(k)?draft[k]>0:draft[k]>=0):typeof draft[k]==='string'&&!!draft[k].trim();const refreshProgress=()=>progress.textContent=required.filter(validRequired).length+'/10 champs essentiels';
   function change(k,v){draft[k]=v;dirty=true;refreshProgress();}
-  for(const k of groups[tab]){
+  if(tab==='Portrait'){
+   const atelier=h('section',undefined,'players-portrait-modes');
+   atelier.append(h('h3','Modes de portrait'),h('p',record?'Mode enregistré : '+modeLabels[storedMode(record)]:'Aucun joueur enregistré'));
+   const state=h('p','Mode du brouillon : '+modeLabels[portraitIntent]);state.setAttribute('role','status');
+   if(editing)atelier.append(state);
+   if(portraitIntent==='ambiguous'){
+    atelier.append(h('p','Deux sources historiques présentes. Aucune priorité automatique.'));
+    for(const [k,label] of [['portrait_config','Configuration procédurale'],['portrait_path','Référence personnalisée']]){
+     const source=h('section');source.append(h('h4',label),h('p','Présente — validité non vérifiée'),h('pre',tr(k,draft[k])));atelier.append(source);
+    }
+   }
+   if(editing){
+    const choices=h('fieldset');choices.append(h('legend','Choisir le mode du brouillon'));
+    const descriptions={none:'Aucune source active',procedural:'Configuration graphique native',custom:'Ressource permanente existante'};
+    function restoreChoice(){for(const radio of choices.querySelectorAll('input'))radio.checked=radio.value===portraitIntent;}
+    function choose(to){
+     if(saving||modeDialog){restoreChoice();return;}
+     const plan=transition(draft,portraitIntent,to);restoreChoice();if(!plan)return;
+     const apply=()=>{Object.assign(draft,plan.fields);portraitIntent=plan.to;dirty=true;renderDetail();panel.querySelector('input[name="portrait-mode"]:checked')?.focus();};
+     if(!plan.confirm){apply();return;}
+     const d=h('dialog');modeDialog=d;d.setAttribute('aria-label','Confirmer le changement de mode');
+     d.append(h('h3','Confirmer : '+modeLabels[portraitIntent]+' → '+modeLabels[to]+' ?'));
+     if(plan.removeConfig)d.append(h('p','La configuration active sera retirée du brouillon.'));
+     if(plan.removePath)d.append(h('p','La référence personnalisée sera dissociée. Le fichier original restera intact.'));
+     d.append(h('p','Le portrait enregistré ne changera qu’après sauvegarde.'));
+     let confirmed=false;
+     const cancel=btn('Annuler le changement',()=>d.close(),true);cancel.autofocus=true;
+     d.append(cancel,btn('Confirmer dans le brouillon',()=>{confirmed=true;d.close();}));
+     d.addEventListener('close',()=>{if(modeDialog!==d)return;modeDialog=null;d.remove();if(confirmed)apply();else{restoreChoice();choices.querySelector('input:checked')?.focus();if(!choices.querySelector('input:checked'))choices.querySelector('input')?.focus();}},{once:true});
+     document.body.append(d);d.showModal();
+    }
+    for(const m of modes){const radio=h('input');radio.type='radio';radio.name='portrait-mode';radio.value=m;radio.checked=portraitIntent===m;radio.onchange=()=>choose(m);choices.append(field(modeLabels[m]+' — '+descriptions[m],radio));}
+    atelier.append(choices);
+   }
+   if(portraitIntent!=='ambiguous'){
+    const diagnostic=h('p');diagnostic.setAttribute('role','status');
+    const refresh=()=>diagnostic.textContent=incomplete(draft,portraitIntent)?'Mode incomplet : source requise avant enregistrement.':'';
+    if(editing&&portraitIntent==='procedural'){
+     atelier.append(h('p','Génération et personnalisation guidée réservées à DEV06-03.'));
+     const details=h('details');details.append(h('summary','JSON technique existant'));
+     const control=h('textarea');control.value=typeof draft.portrait_config==='string'?draft.portrait_config:draft.portrait_config==null?'':JSON.stringify(draft.portrait_config,null,2);control.oninput=()=>{change('portrait_config',control.value.trim()?control.value:null);refresh();};details.append(field('Configuration du portrait',control));atelier.append(details);
+    }else if(editing&&portraitIntent==='custom'){
+     atelier.append(h('p','Sélection guidée réservée à DEV06-05. Référence existante soumise à validation serveur.'));
+     const control=input('portrait_path',draft.portrait_path,x=>{change('portrait_path',x.trim()?x:null);refresh();});atelier.append(field('Chemin du portrait',control));
+    }else if(portraitIntent==='procedural'||portraitIntent==='custom'){const k=portraitIntent==='procedural'?'portrait_config':'portrait_path';atelier.append(h('p','Source présente — disponibilité du rendu distincte'),h('pre',tr(k,draft[k])));}
+    refresh();atelier.append(diagnostic);
+   }
+   fields.append(atelier);
+  }
+  for(const k of tab==='Portrait'?[]:groups[tab]){
    let control;const v=draft[k];if(!editing||locked.includes(k))control=h('span',tr(k,v));
    else if(k==='skills'){control=h('select');control.multiple=true;for(const [id,l] of options(k)){const o=new Option(l,id);o.selected=(v??[]).includes(id);control.append(o);}control.onchange=()=>change(k,[...control.selectedOptions].map(x=>x.value));}
    else if(relation[k]||['status','player_type'].includes(k)){
@@ -130,8 +181,8 @@ export function attachPlayers({panel,api,contentLanguage}){
    fields.append(wrapper);
   }
   const meta=h('details');meta.open=technical;meta.ontoggle=()=>technical=meta.open;meta.append(h('summary','Métadonnées techniques'),...['id','created_at','updated_at'].map(k=>h('p',labels[k]+' : '+tr(k,draft[k]))));
-  const actions=h('div',undefined,'toolbar players-detail-actions');actions.append(btn(editing?'Annuler':'Retour aux joueurs',()=>{if(saving||dirty&&!confirm('Abandonner les modifications ?'))return;dirty=false;msg.textContent='';mode=mode==='edit'?'detail':'list';if(mode==='detail'){draft={...record};renderDetail();}else renderList();},true));
-  if(editing){const save=btn(mode==='new'?'Créer le joueur':'Enregistrer',async()=>{if(saving)return;const missing=required.find(k=>!validRequired(k));if(missing){tab=Object.keys(groups).find(t=>groups[t].includes(missing));msg.textContent=labels[missing]+' : valeur obligatoire ou invalide';renderDetail();return;}const payload={};for(const k of Object.values(groups).flat())if(!locked.includes(k)&&Object.hasOwn(draft,k)&&(mode==='new'||JSON.stringify(draft[k])!==JSON.stringify(record[k])))payload[k]=draft[k];try{if(typeof payload.portrait_config==='string')payload.portrait_config=payload.portrait_config.trim()?JSON.parse(payload.portrait_config):null;if(mode==='edit'&&!Object.keys(payload).length){msg.textContent='Aucune modification.';return;}if(payload.status==='dead'&&record?.status!=='dead'&&!confirm('Confirmer le passage au statut décédé ?'))return;saving=true;save.disabled=true;record=await api('/api/players'+(mode==='edit'?'/'+record.id:''),mode==='edit'?'PUT':'POST',mode==='edit'?{...payload,revision:record.revision}:payload);draft={...record};dirty=false;mode='detail';msg.textContent='Joueur enregistré.';renderDetail();}catch(e){msg.textContent=e.message;}finally{saving=false;save.disabled=false;}});actions.append(save);}else actions.append(btn('Modifier',()=>{mode='edit';draft={...record};msg.textContent='';renderDetail();}));
+  const actions=h('div',undefined,'toolbar players-detail-actions');actions.append(btn(editing?'Annuler':'Retour aux joueurs',()=>{if(saving||dirty&&!confirm('Abandonner les modifications ?'))return;dirty=false;msg.textContent='';mode=mode==='edit'?'detail':'list';if(mode==='detail'){draft={...record};portraitIntent=storedMode(record);renderDetail();}else renderList();},true));
+  if(editing){const save=btn(mode==='new'?'Créer le joueur':'Enregistrer',async()=>{if(saving||modeDialog)return;if(incomplete(draft,portraitIntent)){tab='Portrait';msg.textContent='Mode de portrait incomplet : source requise.';renderDetail();return;}const missing=required.find(k=>!validRequired(k));if(missing){tab=Object.keys(groups).find(t=>groups[t].includes(missing));msg.textContent=labels[missing]+' : valeur obligatoire ou invalide';renderDetail();return;}const payload={};for(const k of Object.values(groups).flat())if(!locked.includes(k)&&Object.hasOwn(draft,k)&&(mode==='new'||JSON.stringify(draft[k])!==JSON.stringify(record[k])))payload[k]=draft[k];try{if(typeof payload.portrait_config==='string')payload.portrait_config=payload.portrait_config.trim()?JSON.parse(payload.portrait_config):null;if(mode==='edit'&&!Object.keys(payload).length){msg.textContent='Aucune modification.';return;}if(payload.status==='dead'&&record?.status!=='dead'&&!confirm('Confirmer le passage au statut décédé ?'))return;saving=true;save.disabled=true;record=await api('/api/players'+(mode==='edit'?'/'+record.id:''),mode==='edit'?'PUT':'POST',mode==='edit'?{...payload,revision:record.revision}:payload);draft={...record};portraitIntent=storedMode(record);dirty=false;mode='detail';msg.textContent='Joueur enregistré.';renderDetail();}catch(e){msg.textContent=e.message;}finally{saving=false;save.disabled=false;}});actions.append(save);}else actions.append(btn('Modifier',()=>{mode='edit';draft={...record};portraitIntent=storedMode(record);msg.textContent='';renderDetail();}));
   refreshProgress();panel.append(top,tabs,fields,meta,...(editing?[progress]:[]),msg,actions);
  }
  return {open,leave,languageChanged(){if(!panel.hidden&&catalog){if(mode==='list')renderList();else renderDetail();}}};

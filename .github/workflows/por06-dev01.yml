@@ -5,8 +5,6 @@ on:
     paths:
       - 'qualification/por06-dev01*'
       - '.github/workflows/por06-dev01.yml'
-      - 'admin/data-studio/**'
-      - 'src/data-studio/services/players.mjs'
 permissions:
   contents: read
 jobs:
