@@ -25,7 +25,7 @@ async function procedural(p){
 async function custom(p){
  if(p.portrait_path==null)return absent();
  const path=p.portrait_path;
- if(typeof path!=='string'||path.length>500||!/^assets\\/portraits\\/(?:[A-Za-z0-9_-]+\\/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*\\.(?:png|jpe?g|webp)$/i.test(path)||/(^|\\/)cache(\\/|$)/i.test(path))return result('denied','RESOURCE_NOT_AUTHORIZED');
+ if(typeof path!=='string'||path.length>500||!/^assets\/portraits\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(?:png|jpe?g|webp)$/i.test(path)||/(^|\/)cache(\/|$)/i.test(path))return result('denied','RESOURCE_NOT_AUTHORIZED');
  try{
   const bytes=await readCustom(root,path);
   try{await validateCustomSource(bytes);}catch{return result('invalid','CUSTOM_INVALID');}
