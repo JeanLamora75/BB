@@ -122,3 +122,11 @@ CI 49491494010, Windows 152359018840 : Get-Acl fonctionne, échec owner mismatch
 ## R25-08-D — CI 49492440711 et secret Windows
 
 Job 152362147435 : propriétaire initial et tokenOwner S-1-5-32-544 (Administrateurs), SID utilisateur S-1-5-21-305700462-3032579219-2959144209-500. Création et vérification du répertoire franchies ; localAssociationSecret retourne null, cause interne non journalisée. Hypothèse résiduelle : propriété/ACL du fichier nouvellement créé, analogue au répertoire. Correction limitée au secret créé par open wx : provision ACL privée et propriétaire utilisateur avant écriture du secret, vérification native stricte ; aucun changement sur fichier existant, test ACL inchangée après refus. Le scénario Windows seul est relancé ; aucune réexécution Linux ou quotas. Les autres fichiers d'attestation et d'association ne sont pas modifiés dans cette correction ; leur qualification effective reste distincte. D150/CA120 partiels. Aucun changement main/Jira.
+
+## Verdict Windows R25-08-D — CI 49493065000
+
+CI 49493065000, Windows 152364244677 : 1/1, zéro échec/skip, commit 7a3ea4886301104ece8e4a499a2404326b8b7163 ; Linux acquis CI 49490608811 job 152356095199.
+
+SID initial et tokenOwner : S-1-5-32-544 (Administrateurs locaux) ; SID utilisateur du runner : S-1-5-21-305700462-3032579219-2959144209-500. Provisionnement exclusif du répertoire et du secret, vérification native et refus sans modification des ACL préexistantes non conformes démontrés. La qualification technique de ces deux objets runtime est clôturée. Aucun correctif requis par cette CI.
+
+R25-08-D demeure PARTIEL, D150/CA120 demeurent PARTIELS : le test ne couvre pas la création et la relecture des autres fichiers runtime (.bb-por05-runtime-v1.json et .bb-por05-associations-v1.json), notamment leur propriétaire Windows après création/renommage ; ni l'identité OS du futur service de jeu, les permissions effectives des stockages déployés et les droits PostgreSQL de ce service. Ne pas assimiler la preuve du secret à la qualification de ces autres fichiers. Aucun rôle métier ajouté, aucun droit bb_app modifié. R25-08-Q/CA118 clos inchangés. Aucun rejeu Linux ou quotas, aucune autre CI consultée, aucune modification applicative, main ou Jira.
