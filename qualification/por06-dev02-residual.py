@@ -15,9 +15,9 @@ with sync_playwright() as pw:
  window.fetch=async (input,opts)=>{
   if(!String(input).includes('/portrait-history?')||!window.historyHold)return original(input,opts);
   const response=await original(input,{...opts,signal:undefined});
-  return new Promise(resolve=>window.historyPending.push(()=>{window.historyReleaseCount++;resolve(response)}));
+  return new Promise(resolve=>{window.historyPending.push(()=>{window.historyReleaseCount++;resolve(response)});document.documentElement.setAttribute('data-qr13-pending',String(window.historyPending.length));});
  };
- window.releaseHistory=()=>{for(const release of window.historyPending.splice(0))release()};
+ window.releaseHistory=()=>{for(const release of window.historyPending.splice(0))release();document.documentElement.setAttribute('data-qr13-pending','0')};
  })()""")
  page.goto(url)
  expect(page.locator("#overview")).to_be_visible(timeout=30000)
@@ -32,7 +32,7 @@ with sync_playwright() as pw:
  def hold():
   page.evaluate("window.historyHold=true")
   verify()
-  page.wait_for_function("window.historyPending.length===1")
+  expect(page.locator("html")).to_have_attribute("data-qr13-pending","1")
  def release():
   page.evaluate("window.historyHold=false;window.releaseHistory()")
   page.evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
