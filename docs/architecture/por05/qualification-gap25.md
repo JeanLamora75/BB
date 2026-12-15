@@ -39,3 +39,13 @@ D36/D64/D78/D79/D82 et CA03/04/31/33/34/36/64/66/67 validés. D74 et CA61 resten
 ## R25-02 / R25-03 / R25-04 — qualification ciblée
 
 Écarts corrigés : clone du snapshot métier avant résolution ; contexte graphique copié et capturé une fois, même paquet et association entre inspection et matérialisation, refus si la projection change. Adaptateur Studio accepte une fonction serveur contextFor ; valeur par défaut intrinsèque sans équipement conservée, aucun contexte fourni par le client. Les règles métier d'équipement/couleurs et leur lecture transactionnelle ne sont pas inventées ; restent à établir pour le jeu. POR03 prepare réutilise validate_structure, archives adressées par SHA, PreparedGraphics et engine_identity. Test natif de projection valide, configuration invalide et archive absente, sans composition. Test schéma SQL identique à la base POR05 et 44 champs, SELECT seul avec double DB ; pas d'audit d'une base déployée. Le dossier POR01 qualification.md présent est intermédiaire et ne suffit pas à lui seul à établir la clôture historique. Aucune réserve GAP26 rouverte. Verdicts en attente CI.
+
+## Verdict R25-02 / R25-03 / R25-04 — CI 49476323533
+
+CI 49476323533, jobs 152308678167 Linux et 152308678701 Windows, 3/3 chacun, zéro échec/skip, commit 76e4befc260a4b8302cdf695e31f27f5e7758e04.
+
+- R25-02 CLÔTURÉ dans le périmètre de préservation du schéma et de lecture seule : SQL identique, 44 colonnes, une lecture, original intact. Double DB, pas d'audit d'une base déployée.
+- R25-03 PARTIEL : validation native structure/archives et conservation des références démontrées ; D30/CA25 (espèce ou genre indisponible sans substitution) restent à établir par preuve ciblée ou traçabilité native existante. D21/D22/D29 et CA21–24 validés. Le dossier POR01 intermédiaire ne constitue pas une clôture historique indépendante.
+- R25-04 PARTIEL : cohérence de l'instantané D94/CA77 validée ; D04/D08/CA08/CA30 restent partiels pour le fournisseur métier réel et le changement de rendu entre demandes. Les tests de cohérence utilisent un double du pont et ne démontrent pas la sélection effective de couleurs/équipement. Aucun arbitrage de visibilité ou équipement inventé.
+
+Aucun correctif supplémentaire requis par la CI ; aucun rejeu. N01, CA91 et toutes les réserves précédemment closes inchangés. Aucun changement de code, main ou Jira.
