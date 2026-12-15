@@ -6,19 +6,6 @@ with sync_playwright() as pw:
  page=browser.new_page(viewport={"width":1600,"height":1000})
  writes=[]
  page.on("request",lambda r:writes.append(r.url) if r.method in ("PUT","POST","PATCH","DELETE") and "/api/players" in r.url else None)
- # Hold completed real HTTP responses at the browser transport boundary, deliberately
- # ignoring cancellation for this endpoint only. This exercises the editor's stale
- # context guard rather than relying on AbortController alone.
- page.add_init_script("""(() => {
- const original=window.fetch.bind(window);
- window.historyHold=false; window.historyPending=[]; window.historyReleaseCount=0;
- window.fetch=async (input,opts)=>{
-  if(!String(input).includes('/portrait-history?')||!window.historyHold)return original(input,opts);
-  const response=await original(input,{...opts,signal:undefined});
-  return new Promise(resolve=>{window.historyPending.push(()=>{window.historyReleaseCount++;resolve(response)});document.documentElement.setAttribute('data-qr13-pending',String(window.historyPending.length));});
- };
- window.releaseHistory=()=>{for(const release of window.historyPending.splice(0))release();document.documentElement.setAttribute('data-qr13-pending','0')};
- })()""")
  page.goto(url)
  expect(page.locator("#overview")).to_be_visible(timeout=30000)
  page.locator("#playersOpen").click()
@@ -29,39 +16,24 @@ with sync_playwright() as pw:
   panel.get_by_role("button",name="Portrait",exact=True).click()
  def verify():
   panel.get_by_role("button",name="Vérifier les sources historiques").click()
- def hold():
-  page.evaluate("window.historyHold=true")
-  verify()
-  expect(page.locator("html")).to_have_attribute("data-qr13-pending","1")
- def release():
-  page.evaluate("window.historyHold=false;window.releaseHistory()")
-  page.evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
  def unknown():
   expect(panel.get_by_text("Présente — validité non vérifiée",exact=True)).to_have_count(2)
  def leave(edit=True):
   if edit:panel.get_by_role("button",name="Annuler",exact=True).click()
   panel.get_by_role("button",name="Retour aux joueurs",exact=True).click()
- open_player("Residual A")
- hold()
- panel.get_by_role("button",name="Identité",exact=True).click()
- panel.get_by_role("button",name="Portrait",exact=True).click()
- release()
- unknown()
- assert panel.locator('input[name="portrait-mode"]:checked').count()==0
- print("PASS QR13-03 late response after tab navigation ignored")
- hold()
- leave()
+ # QR13-03/04 already acquired in CI 49557752221.
  open_player("Residual B")
- release()
- unknown()
- print("PASS QR13-04 late response after player change ignored")
  # Error responses are controlled at transport only, not a production policy bypass.
  panel.get_by_role("button",name="Identité",exact=True).click()
  first=panel.get_by_label("Prénom",exact=False).first
  first.fill("Unsaved diagnostic draft")
  panel.get_by_role("button",name="Portrait",exact=True).click()
  for status,label in [(403,"Diagnostic non autorisé"),(503,"Diagnostic indisponible")]:
-  def fail(route,code=status):route.fulfill(status=code,json={"error":"INTERNAL_SENTINEL_DO_NOT_DISPLAY"})
+  def make_failure(code):
+   def handler(route):
+    route.fulfill(status=code,json={"error":"INTERNAL_SENTINEL_DO_NOT_DISPLAY"})
+   return handler
+  fail=make_failure(status)
   page.route("**/portrait-history?**",fail)
   verify()
   expect(panel.get_by_text(label,exact=True)).to_be_visible()
