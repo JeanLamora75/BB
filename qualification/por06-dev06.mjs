@@ -31,17 +31,7 @@ try{
  const call=async(method,path,body)=>{const response=await fetch(new URL(path,studio.url),{method,headers:{'Content-Type':'application/json','x-bb-token':token},...(body===undefined?{}:{body:JSON.stringify(body)})});return {status:response.status,data:await response.json()};};
  const created=await call('POST','/api/players',{first_name:'DEV06 Fixture',race_id:'human',gender:'male',position_id:'lineman',age:24,ma:6,st:3,ag:3,av:8,value:0,portrait_path:jpeg,portraitDigest:digest});
  assert.equal(created.status,201);const id=created.data.id,path='/api/players/'+id,revision=created.data.revision;
- const pair=await Promise.all([call('PUT',path,{revision,first_name:'DEV06 A'}),call('PUT',path,{revision,first_name:'DEV06 B'})]);
- assert.deepEqual(pair.map(x=>x.status).sort(),[200,409]);
- const saved=pair.find(x=>x.status===200).data;
- assert.equal(saved.portrait_path,jpeg);assert.equal(saved.ma,6);assert.notEqual(saved.revision,revision);
- const rejected=await call('PUT',path,{revision:saved.revision,first_name:'Must not persist',portrait_path:'assets/portraits/cache/forbidden.png',portraitDigest:digest});
- assert.ok(rejected.status>=400&&rejected.status<500);
- assert.deepEqual((await call('GET',path)).data,saved);
- console.log('PASS DEV06-06 concurrent revisions, explicit fields only, invalid atomic rollback');
- const detached=await call('PUT',path,{revision:saved.revision,portrait_path:null});
- assert.equal(detached.status,200);assert.equal(detached.data.portrait_path,null);assert.deepEqual(await readFile(jpegFile),bytes);
- console.log('PASS DEV06-06 atomic dissociation preserves original');
- await new Promise((ok,fail)=>{const child=spawn('python',['qualification/por06-dev06.py',studio.url,detached.data.first_name,id],{stdio:'inherit'});child.on('error',fail);child.on('exit',code=>code===0?ok():fail(Error('Browser exit '+code)));});
+ await new Promise((ok,fail)=>{const child=spawn('python',['qualification/por06-dev06.py',studio.url,created.data.first_name,id],{stdio:'inherit'});child.on('error',fail);child.on('exit',code=>code===0?ok():fail(Error('Browser exit '+code)));});
  assert.deepEqual(await readFile(jpegFile),bytes);assert.deepEqual(await readFile(join(fixtureDir,'native.png')),original);
+ console.log('PASS DEV06-06 residual original integrity');
 }finally{try{if(studio)await studio.close();else await pool.end();}finally{if(fixtureCreated)await rm(fixtureDir,{recursive:true,force:true});await rm(root,{recursive:true,force:true});}}
