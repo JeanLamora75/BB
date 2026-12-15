@@ -34,7 +34,7 @@ def main():
         except (OSError, ValueError, KeyError):
             errors = [{"code": "HISTORICAL_REFERENCE_UNAVAILABLE"}]
     if not errors and previous is not None:
-        if previous.get("portrait_config") is not None and validate_structure(previous["portrait_config"]):
+        if config is not None and previous.get("portrait_config") is not None and validate_structure(previous["portrait_config"]):
             errors = [{"code": "EXPLICIT_MIGRATION_REQUIRED"}]
         else:
             errors = validate_transition(previous, current, permanent_paths=paths)
