@@ -10,3 +10,35 @@ Implémentation initiale publiée ; qualification CI attendue. GEN-DEV01 et ses 
 - Aucun catalogue homologué, aucune persistance de candidat. CA37 et CA42 préservés.
 - CI ciblée : PostgreSQL 18 et Chromium, CA01–08, CA43–49, CA20 et CA36. Fixtures géographiques SQL isolées ; rôle propriétaire de qualification, qualification des droits applicatifs réels restant à compléter. Aucun verdict technique avant exécution.
 - GEN-DEV03/CA50 non commencés ; aucun rejeu historique, aucune modification main ou Jira.
+
+## Vérification exclusivement CI 49638738480
+
+Commit d6bc024572e445b0b4b6f736b8020c34e3de7cfa ; job 152879471720. Lors de deux consultations dans cette étape, exécution toujours en cours. Initialisation des conteneurs, checkout, Node.js, Python et installation PNPM réussis ; installation des dépendances Python et Chromium non encore confirmée lors de la lecture des étapes. Aucun résultat de recette GEN-DEV02 disponible, aucun défaut d'exécution constaté. Ne pas assimiler la réussite des prérequis à la qualification des critères.
+
+### Matrice des 17 critères (verdict en attente)
+| Critère | Preuve attendue / limite |
+|---|---|
+| GEN-CA01 | Catalogue réel et liste des races dans Chromium. |
+| GEN-CA02 | Filtrage des postes et refus de la race naine sans profil. |
+| GEN-CA03 | Quantité valide, lot prévisualisé. |
+| GEN-CA04 | Refus de 0, -1, 1,5, 1001. |
+| GEN-CA05 | Lot exclusivement masculin. |
+| GEN-CA06 | Lot exclusivement féminin. |
+| GEN-CA07 | Effectifs exacts du lot mixte. |
+| GEN-CA08 | Refus sans confirmation de l'arrondi ; contrôle Chromium. |
+| GEN-CA20 | Destinations SQL isolées, appartenance et révision ; couverture de la carte réelle et absence de restriction raciale à préciser. |
+| GEN-CA36 | Comparaison des 42 valeurs et des deux horodatages natifs ; contraintes via erreur injectée. |
+| GEN-CA43 | Nombre de lignes inchangé après prévisualisation. |
+| GEN-CA44 | Annulation et remplacement du brouillon sans insertion. |
+| GEN-CA45 | Comparaison exacte UUID et valeurs prévisualisées/persistées. |
+| GEN-CA46 | Échec forcé sur le deuxième joueur, rollback total. |
+| GEN-CA47 | Répétition du reçu dans la même session ; réserves ci-dessous. |
+| GEN-CA48 | Refus après ajout d'une destination ; réserves ci-dessous. |
+| GEN-CA49 | Jeton absent, origine interdite, reçu altéré et ligne préexistante intacte ; réserves ci-dessous. |
+
+### Réserves techniques approfondies (analyse du code, non résultats CI)
+- CA47 : les UUID et la transaction protègent le lot contre les doubles insertions ; la signature HMAC dépend d'un secret aléatoire du processus. Un ancien reçu est inutilisable après redémarrage. Le rapprochement repose en outre sur l'empreinte des valeurs actuelles des joueurs, qui peuvent légitimement évoluer après création. Une preuve de reprise causale durable nécessite un état de confirmation indépendant des fiches modifiables, lié au lot et enregistré atomiquement, avec authentification et récupération après interruption. Démontrer les confirmations concurrentes, la perte effective de réponse après COMMIT, le redémarrage et la reprise après modification légitime d'un joueur. La répétition séquentielle du même reçu ne suffit pas.
+- CA48 : verrou SHARE sur destinations pendant la transaction et double lecture de l'instantané. Les référentiels JSON ne participent pas à la transaction PostgreSQL ; une modification externe après le dernier contrôle et avant COMMIT reste possible. Qualifier les changements des référentiels sportifs, noms et morphologies ainsi que la concurrence sur les destinations ; définir un mécanisme de coordination des écritures de référentiels et de la confirmation, ou circonscrire explicitement les modifications externes non couvertes. Aucun verrouillage supplémentaire implémenté dans cette étape.
+- CA49 : contrôles HTTP de jeton, origine et intégrité du reçu présents. La campagne utilise bb_owner et non les droits minimaux bb_app/bb_test. Qualifier les quatre routes sans jeton et avec jeton invalide, les accès avec rôle applicatif natif autorisé, les opérations interdites à ce rôle et l'intégrité des joueurs préexistants. La preuve du propriétaire de qualification ne suffit pas à démontrer les permissions de production.
+
+Les 30 acquis GEN-DEV01 et huit groupes de tests préservés ; 17 critères GEN-DEV02 en attente (CA20 et CA36 conservent leurs preuves moteur partielles), CA37 et CA42 inchangés, CA50 hors périmètre. Aucun changement de code ni de workflow, aucun test supplémentaire ni rejeu historique, aucun GEN-DEV03, aucune modification main ou Jira.
