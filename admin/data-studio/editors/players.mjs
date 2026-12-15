@@ -125,8 +125,33 @@ export function attachPlayers({panel,api,contentLanguage}){
    if(editing)atelier.append(state);
    if(portraitIntent==='ambiguous'){
     atelier.append(h('p','Deux sources historiques présentes. Aucune priorité automatique.'));
+    const historicalStatuses={};
     for(const [k,label] of [['portrait_config','Configuration procédurale'],['portrait_path','Référence personnalisée']]){
-     const source=h('section');source.append(h('h4',label),h('p','Présente — validité non vérifiée'),h('pre',tr(k,draft[k])));atelier.append(source);
+     const source=h('section'),status=h('p','Présente — validité non vérifiée');status.setAttribute('role','status');historicalStatuses[k]=status;
+     source.append(h('h4',label),status,h('pre',tr(k,draft[k])));atelier.append(source);
+    }
+    if(record&&storedMode(record)==='ambiguous'){
+     const note=h('p','Diagnostic des sources enregistrées uniquement ; disponibilité du rendu non vérifiée.');note.setAttribute('role','status');
+     const controller=new AbortController();portraitDisposers.add(()=>controller.abort());
+     const labels={absent:'Absente',unverified:'Présente — validité non vérifiée',invalid:'Source invalide',unavailable:'Ressource historique indisponible',denied:'Ressource non autorisée',not_homologated:'Catalogue non homologué',verified:'Source vérifiée — rendu non vérifié'};
+     const verify=btn('Vérifier les sources historiques',async()=>{
+      if(verify.disabled||saving)return;
+      const id=record.id,revision=record.revision;
+      const current=()=>!controller.signal.aborted&&atelier.isConnected&&!panel.hidden&&record?.id===id&&record?.revision===revision;
+      verify.disabled=true;note.textContent='Vérification en cours…';
+      for(const status of Object.values(historicalStatuses))status.textContent=labels.unverified;
+      try{
+       const response=await api('/api/players/'+id+'/portrait-history?revision='+encodeURIComponent(revision),'GET',undefined,false,'response',controller.signal);
+       if(!current())return;
+       if(!response.ok){note.textContent=response.status===403||response.status===401?'Diagnostic non autorisé':response.status===409?'Révision obsolète — rechargez la fiche':'Diagnostic indisponible';return;}
+       const data=await response.json();if(!current())return;
+       if(data.playerId!==id||data.revision!==revision){note.textContent='Diagnostic obsolète — rechargez la fiche';return;}
+       historicalStatuses.portrait_config.textContent=labels[data.configuration?.status]??labels.unverified;
+       historicalStatuses.portrait_path.textContent=labels[data.personalized?.status]??labels.unverified;
+       note.textContent='Sources enregistrées vérifiées dans les limites indiquées ; disponibilité du rendu non vérifiée.';
+      }catch{if(current())note.textContent='Diagnostic indisponible';}
+      finally{if(current())verify.disabled=false;}
+     },true);atelier.append(verify,note);
     }
    }
    if(editing){

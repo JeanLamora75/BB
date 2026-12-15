@@ -1,3 +1,4 @@
+import {inspectPortraitHistory} from '../../src/data-studio/services/portrait-history.mjs';
 import {raceStore} from '../../src/data-studio/services/races.mjs';
 import {createStudioPortraitService} from '../../src/portraits/por05-studio.mjs';
 import {playerCatalog,listPlayers,getPlayer,savePlayer} from '../../src/data-studio/services/players.mjs';
@@ -31,6 +32,7 @@ async function body(req,limit=65536){
 export async function startDataStudio({port=55434,db:provided,localizationOptions,imageOptions}={}){
  const db=provided??await createDatabase('app');let server,labDb,labOpening,portraits;
  const token=randomBytes(32).toString('hex');
+ let historyBusy=false,historyWindow=0,historyCount=0;
  const matches=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s)&&timingSafeEqual(Buffer.from(s),Buffer.from(token));
  try{
  const identity=await db.check();
@@ -50,6 +52,17 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
     return;
    }
    if(path==='/api/players/portrait')return send(res,410,{error:'Utiliser le portrait versionné par identifiant joueur'});
+   const historyRoute=path.match(/^\/api\/players\/([a-f0-9-]+)\/portrait-history$/i);
+   if(historyRoute){
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    if(req.method!=='GET')return send(res,405,{error:'Méthode interdite'});
+    const revision=url.searchParams.get('revision');
+    if(!revision||revision.length>128||!Number.isFinite(Date.parse(revision))||[...url.searchParams.keys()].length!==1)return send(res,400,{error:'Révision requise'});
+    const now=Date.now();if(now-historyWindow>=60000){historyWindow=now;historyCount=0;}
+    if(historyBusy||historyCount>=12)return send(res,429,{error:'Diagnostic temporairement indisponible'});
+    historyBusy=true;historyCount++;
+    try{return send(res,200,await inspectPortraitHistory(db,historyRoute[1],revision));}finally{historyBusy=false;}
+   }
    if(await portraits.handle(req,res,url))return;
    if(path==='/api/races'&&req.method==='GET')return send(res,200,await raceStore.list());
    const raceRoute=path.match(/^\/api\/races\/([A-Za-z][A-Za-z0-9_-]{0,79})$/);

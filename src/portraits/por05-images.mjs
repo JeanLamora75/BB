@@ -31,6 +31,15 @@ function staticContainer(bytes,format){
  }
  return format==='jpeg';
 }
+export async function validateCustomSource(bytes){
+ if(!Buffer.isBuffer(bytes)||bytes.length>limit)throw failure('CUSTOM_INVALID');
+ try{
+  const image=sharp(bytes,{limitInputPixels:pixels,failOn:'warning',animated:false});
+  const m=await image.metadata();
+  if(!['png','jpeg','webp'].includes(m.format)||!staticContainer(bytes,m.format)||(m.pages??1)!==1||!m.width||!m.height||m.width>4096||m.height>4096||m.width*m.height>pixels)throw Error();
+  await image.raw().toBuffer();
+ }catch{throw failure('CUSTOM_INVALID');}
+}
 function encode(image,p){return p.format==='png'?image.png():image.webp({lossless:p.lossless,quality:p.quality??100});}
 export async function customVariant(bytes,p){
  if(!Buffer.isBuffer(bytes)||bytes.length>limit)throw failure('CUSTOM_INVALID');
