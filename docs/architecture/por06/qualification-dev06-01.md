@@ -16,3 +16,48 @@ Correction réelle : libellés procédural/personnalisé distincts ; réponse HT
 
 ## R02 et R06 — complément isolé
 CI 49535455972 job 152510436808 : syntaxe PASS, campagne résiduelle en cours au moment de la consultation. Aucun échec établi. Nouvelle campagne strictement limitée à R02 (fermeture avec réponse en cours, observation des mutations de l'ancien avatar, transport ignorant l'annulation) et R06 (focus clavier maintenu durant une réponse graphique ordinaire). Aucun changement applicatif. A01–A14 validés par le propriétaire ; preuves CI initiale conservées. Verdict DEV06-01 ouvert jusqu'au résultat des deux campagnes résiduelles et consolidation finale. Aucun rejeu historique, aucun changement main/Jira.
+
+
+## Verdict consolidé — 15 décembre 2026
+CI 49535669727, job 152511186377 SUCCESS : R02 et R06 PASS dans les journaux. Aucun correctif. CI 49535455972, job 152510436808 SUCCESS et CI 49534046609, job 152505552487 SUCCESS : preuves reprises des vérifications antérieures sans nouveau rejeu.
+### Arbitrages techniques validés
+| ID | Verdict et preuve |
+|---|---|
+| A01 | PASS SQL, CI initiale |
+| A02 | PASS différé, CI initiale |
+| A03 | PASS consommation en-têtes dans éditeur avec transport contrôlé, CI résiduelle |
+| A04 | PASS N01, CI initiale |
+| A05 | PASS erreur 512 ordinaire, CI initiale ; refus explicite, CI résiduelle |
+| A06 | PASS invalidation contexte R01/R02 ; annulation réseau présente par revue, non démontrée isolément |
+| A07 | PASS campagnes ciblées |
+| A08 | PASS R01/R02 |
+| A09 | PASS refus 403 et retrait image concernée, CI résiduelle |
+| A10 | PASS labels distincts, CI résiduelle |
+| A11 | PASS pagination effective avec fixture, CI résiduelle |
+| A12 | PASS R06 |
+| A13 | PASS Échap et retour focus, confinement complet non démontré |
+| A14 | PASS campagnes ciblées sans rejeu historique |
+
+### Preuves résiduelles
+R01, R03, R04, R05, R07 : PASS CI 49535455972 (R07 Échap et restitution seulement). R02 et R06 : PASS CI 49535669727. 7/7 scénarios positifs, sans extrapolation de couverture.
+G06-01, G06-02, G06-03, G06-05, G06-09 : démontrés dans le périmètre des campagnes exécutées ; G06-04 : séparation record/draft présente dans le code, aperçu brouillon hors DEV06-01.
+
+### Critères fonctionnels originaux
+| ID | Verdict |
+|---|---|
+| CA01 | Partiel : module éditeur testé avec transport contrôlé, contrat natif POR05 historiquement qualifié ; raccordement réel app/session/endpoint non exécuté ensemble |
+| CA02, CA03 | PASS PostgreSQL |
+| CA04 | PASS signalement ambigu sans écriture dans scénario ; résolution DEV06-02 |
+| CA05, CA06 | PASS différé et pagination navigateur avec fixtures |
+| CA07 | Partiel : avatar(record,true) et identifiant persisté vérifiés statiquement ; absence de test comparant rendu natif enregistré et brouillon divergent |
+| CA08 | Profil 512 supporté historiquement ; appel et dialogue testés avec fixture, intégration réelle partielle |
+| CA09, CA10 | PASS erreur ordinaire et distinction des rendus dans fixtures |
+| CA41, CA42 | Preuve historique administrative et refus client 403 ; intégration réelle et invalidation globale distinctes |
+| CA46 | PASS scénarios registre/fiche ; portée transversale ouverte |
+| CA49 | PASS réutilisation documentée |
+
+### Critères UX originaux
+UX-CA04, UX-CA11, UX-CA14, UX-CA57, UX-CA62, UX-CA74 : preuves ciblées (ambiguïté, libellés, erreur ordinaire, registre, navigation). UX-CA24 : partiel, indisponibilité testée sans source historique réelle. UX-CA53 : R01/R02 démontrent isolation consultation uniquement, aperçu brouillon ultérieur. UX-CA84 : Échap et restitution démontrés, confinement complet non testé. UX-CA85 : R06 démontré pour réponse ordinaire. UX-CA86 : role=status et libellés présents, technologie d’assistance non exécutée. UX-CA10/12/87 : recette thèmes/fenêtres/zoom ultérieure DEV06-08. UX-RES03/04/06 non levées globalement. PL07.3-CA34 partiel au niveau architectural ; CA33/35 non clôturés par ce lot.
+
+### Verdict
+DEV06-01 OUVERT : 14 arbitrages conservés, 7/7 scénarios résiduels positifs, 5/5 écarts initiaux démontrés dans les limites des fixtures. La preuve réelle intégrée app.mjs/session administrative/HTTP POR05/portrait persisté (CA01/07/08) reste insuffisante ; ne pas déclarer clôture définitive sur des doubles HTTP. Vérifier également confinement clavier du dialogue dans le périmètre consultation. Recette transversale d'assistance et thèmes reste DEV06-08 ; invalidation globale DEV06-07. Aucun nouveau test lancé dans cette intervention, aucun changement de code ou workflow. POR05, POR06 restent ouverts ; R25-04, R25-08-M, MET-E01 et huit dépendances suspendues préservés ; R25-08-D-DEP et R25-09 hors périmètre. DEV06-02 non commencé. Main et Jira inchangés.
