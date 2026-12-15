@@ -8,7 +8,7 @@ import {NativeBridge,nativeDependencies} from './por05-native.mjs';
 import {prepareNeutral} from './por05-images.mjs';
 import {localAssociationSecret,effectiveResourceEpoch,runtimeAttestation} from './por05-runtime.mjs';
 
-export async function createStudioPortraitService({db,matches,cacheRoot=process.env.BB_PORTRAIT_CACHE_ROOT||resolve(tmpdir(),'bb-por04-runtime'),resourceEpoch=process.env.BB_PORTRAIT_RESOURCE_EPOCH,associationSecret=process.env.BB_PORTRAIT_ASSOCIATION_SECRET,compositionMode='production'}){
+export async function createStudioPortraitService({db,matches,cacheRoot=process.env.BB_PORTRAIT_CACHE_ROOT||resolve(tmpdir(),'bb-por04-runtime'),resourceEpoch=process.env.BB_PORTRAIT_RESOURCE_EPOCH,associationSecret=process.env.BB_PORTRAIT_ASSOCIATION_SECRET,compositionMode='production',contextFor=async()=>({})}){
  const bridge=new NativeBridge({cacheRoot});
  const neutral=await prepareNeutral();
  // Explicit deployment values are optional; automatic local provisioning is the default.
@@ -20,7 +20,7 @@ export async function createStudioPortraitService({db,matches,cacheRoot=process.
   if(resourceEpoch===undefined)return effective;
   return typeof resourceEpoch==='string'&&/^[a-f0-9]{64}$/.test(resourceEpoch)?effective+':'+resourceEpoch:null;
  };
- const dependencies=nativeDependencies({bridge,customRoot:fileURLToPath(new URL('../../assets/portraits/',import.meta.url)),contextFor:async()=>({}),compositionMode,resourceEpochFor:epochFor,associationSecret:secret});
+ const dependencies=nativeDependencies({bridge,customRoot:fileURLToPath(new URL('../../assets/portraits/',import.meta.url)),contextFor,compositionMode,resourceEpochFor:epochFor,associationSecret:secret});
  const resolver=new PortraitResolver({...dependencies,neutral,journal:event=>console.info(JSON.stringify(event)),
   authenticate:async r=>matches(r.request?.headers['x-bb-token'])?'studio-admin':null,
   // Data Studio is a local administrative session with access to all players.

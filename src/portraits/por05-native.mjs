@@ -54,8 +54,15 @@ export function nativeDependencies({bridge,customRoot,contextFor,compositionMode
  // No image bytes stored. The caller must attest an immutable resource epoch.
  if(!Number.isInteger(maxAssociations)||maxAssociations<1||maxAssociations>4096)throw TypeError('Invalid association bound');
  const associations=new Map();
+ const inspected=new WeakMap();
  const persistent=persistentAssociations({cacheRoot:bridge.cacheRoot,secret:associationSecret,maxEntries:maxAssociations});
- async function request(player){return {config:player.portrait_config,context:await contextFor(player),mode:compositionMode};}
+ async function request(player){
+  const config=structuredClone(player.portrait_config);
+  const context=structuredClone(await contextFor(structuredClone(player)));
+  if(!context||typeof context!=='object'||Array.isArray(context)||Object.entries(context).some(([k,v])=>!['position','team_primary','team_secondary','helmet_visible'].includes(k)||typeof v!=='string'))throw failure('INVALID_CONFIG');
+  return {config,context,mode:compositionMode};
+ }
+ function retain(v,packet,key,player,p){inspected.set(v,{packet,key,player,profile:profileKey(p)});return v;}
  async function associationKey(player,packet,p){
   if(typeof resourceEpochFor!=='function')return null;
   const epoch=await resourceEpochFor(player);
@@ -75,18 +82,23 @@ export function nativeDependencies({bridge,customRoot,contextFor,compositionMode
    const known=key&&(associations.get(key)??await persistent?.get(key));
    if(known&&(!renderId||renderId===known.renderId)){
     const bytes=await readL3(bridge.cacheRoot,known.renderId,p);
-    if(bytes){await remember(key,{...known,associated:true},false);return {...known,associated:true,bytes};}
+    if(bytes){await remember(key,{...known,associated:true},false);return retain({...known,associated:true,bytes},packet,key,player,p);}
    }
    const run=()=>bridge.call({action:'inspect',request:packet,profile:p,renderId});
    const v=await (control?control.native(run):run());
-   await remember(key,v);return v;
+   await remember(key,v);return retain(v,packet,key,player,p);
   },
   resourceEpochFor,
   async customSourceFor(player){try{const bytes=await readCustom(customRoot,player.portrait_path);return {epoch:hash(bytes),bytes};}catch(e){return {epoch:'error:'+e.code,code:e.code};}},
   async materialize(player,p,known,renderId){
    if(player.portrait_path!=null){if(known?.customSource?.code)throw failure(known.customSource.code);return customVariant(known?.customSource?.bytes??await readCustom(customRoot,player.portrait_path),p);}
-   const packet=await request(player),key=await associationKey(player,packet,p);
-   const v=await bridge.call({action:'render',request:packet,profile:p,renderId});
+   const prior=known&&inspected.get(known);
+   if(prior&&(prior.player!==player||prior.profile!==profileKey(p)))throw failure('INVALID_CONFIG');
+   const packet=prior?.packet??await request(player),key=prior?prior.key:await associationKey(player,packet,p);
+   // Bind materialization to the exact projection, including the resource revision.
+   const expected=renderId??known?.renderId;
+   const v=await bridge.call({action:'render',request:packet,profile:p,renderId:expected});
+   if(expected&&(v.associated!==true||v.renderId!==expected))throw failure('RESOURCE_UNAVAILABLE');
    await remember(key,v);return v;
   }
  };

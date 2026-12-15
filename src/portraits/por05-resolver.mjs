@@ -32,7 +32,7 @@ export class PortraitResolver{
    if(!this.quotas.take(identity,'general')||(request.kind==='metadata'&&!this.quotas.take(identity,'metadata')))return fail('RATE_LIMITED',429);
    const rights=await bounded(()=>this.authorize(identity,request.playerId,request.renderId));
    if(rights!=='allow')return rights==='hidden'?fail('PLAYER_NOT_FOUND',404):rights==='deny'?fail('ACCESS_DENIED',403):fail('AUTHORIZATION_UNAVAILABLE',503);
-   player=await bounded(()=>this.snapshot(request.playerId));
+   player=await bounded(async()=>{const row=await this.snapshot(request.playerId);return row?structuredClone(row):null;});
    if(!player)return fail('PLAYER_NOT_FOUND',404);
   }catch{return fail('AUTHORIZATION_UNAVAILABLE',503);}
   source=mode(player);this.count('mode:'+source);

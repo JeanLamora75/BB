@@ -1,0 +1,33 @@
+name: POR05 GAP25 snapshot and validation
+on:
+  push:
+    branches: [spike/por05-portrait-api]
+    paths:
+      - '.github/workflows/por05-gap25-snapshot.yml'
+      - 'qualification/por05-gap25-snapshot.test.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  snapshot:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt psutil
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: node --test qualification/por05-gap25-snapshot.test.mjs
