@@ -1,4 +1,4 @@
-name: BB V3 CT06-GEN05-R1 native maritime reuse
+name: BB V3 CT06-GEN05-R2 corridor repair and connectivity
 on:
   push:
     branches: [spike/world-map-ux-v3]
@@ -39,6 +39,12 @@ jobs:
           run-id: 49351198140
           github-token: ${{ github.token }}
           path: geography
+      - uses: actions/download-artifact@v4
+        with:
+          name: bb-v3-ct06-gen05-r1
+          run-id: 49400666501
+          github-token: ${{ github.token }}
+          path: r1
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -60,7 +66,7 @@ jobs:
           def load(p):
               s=p.read_text();return json.loads(s if p.suffix=='.json' else s[s.index('{'):s.rindex('}')+1])
           def save(n,v):(out/n).write_text(json.dumps(v,ensure_ascii=False,indent=2,allow_nan=False))
-          for folder in ['topology','gfx','gen04','geography']:
+          for folder in ['topology','gfx','gen04','geography','r1']:
               p=Path(folder);r=load(p/'report.json')
               for n,h in r['output_sha256'].items():assert sha(p/n)==h,(folder,n)
           tr=load(Path('topology/report.json'));gr=load(Path('gfx/report.json'))
@@ -82,106 +88,179 @@ jobs:
           import shutil
           from shapely.geometry import LineString,Point
           from scipy.ndimage import label,distance_transform_edt
-          prior=load(Path('gen04/report.json'));previous=load(Path('gen04/candidate-graph.json'))
-          handoff=load(Path('gen04/GEN04-GEN05-handoff.json'));records=load(Path('gen04/attachments.json'))
-          assert prior['technical_candidate_qualified'] and len(previous['edges'])==509 and len(records)==264 and len(handoff['destinations'])==26
-          cnodes=previous['nodes'].copy();oldedges=previous['edges'];edges=list(oldedges)
-          for i,d in dest.items():
-              p=[d['x'],d['y']]
-              if i in cnodes:assert np.allclose(cnodes[i],p,rtol=0,atol=1e-8)
-              else:cnodes[i]=p
-          labels,_=label(mask)
-          # Only check reused axes. Native graph remains intact and unmodified.
-          def point(i):return [nodes[i]['x'],nodes[i]['y']]
-          def samples(e):
-              a,b=np.array(point(e['from']))*scale,np.array(point(e['to']))*scale
-              q=np.rint(np.linspace(a,b,max(2,math.ceil(np.linalg.norm(b-a)*2)+1))).astype(int)
-              assert (q>=0).all() and (q[:,0]<W).all() and (q[:,1]<H).all()
-              return q
+          from scipy.ndimage import gaussian_filter1d
+          from skimage.graph import MCP_Geometric
+          from shapely.strtree import STRtree
+          previous=load(Path('r1/candidate-graph.json'));prior=load(Path('r1/report.json'))
+          gen04=load(Path('gen04/candidate-graph.json'))
+          records=load(Path('r1/attachments.json'));handoff=load(Path('r1/GEN04-GEN05-handoff.json'))
+          oldedges=previous['edges'];assert len(oldedges)==518 and oldedges[:509]==gen04['edges']
+          assert len(records)==264 and len(handoff['destinations'])==26
+          cnodes=previous['nodes'].copy();edges=list(oldedges)
+          audit=load(Path('r1/native-axis-audit.json'));assert set(audit)==set(segments)
           sea={'LM-M','LM-L'}
-          audit={};eligible={};native=nx.MultiDiGraph();landnative=nx.MultiDiGraph()
-          for eid,e in sorted(segments.items()):
-              for a,b in [(e['from'],e['to'])]+([(e['to'],e['from'])] if e['bidirectional'] else []):
-                  native.add_edge(a,b,key=eid,weight=e['lengthBB'])
-                  if e['category'] not in sea:landnative.add_edge(a,b,key=eid,weight=e['lengthBB'])
-              q=samples(e);actual=mask[q[:,1],q[:,0]];mar=e['category'] in sea;wrong=actual if mar else ~actual
-              # Strict centerline test; for sea only permit contiguous end caps <= 8 UHD px at actual native port nodes.
-              bad=np.flatnonzero(wrong);exempt=np.zeros(len(q),bool)
-              if mar:
-                  for end,k in [(0,'from'),(-1,'to')]:
-                      if nodes[e[k]].get('kind')!='port':continue
-                      seq=range(len(q)) if end==0 else range(len(q)-1,-1,-1)
-                      origin=q[end]
-                      for idx in seq:
-                          if not wrong[idx] or np.linalg.norm(q[idx]-origin)>8:break
-                          exempt[idx]=True
-              nonex=int((wrong&~exempt).sum());length=float(np.linalg.norm(np.array(point(e['from']))-point(e['to'])))
-              ok=nonex==0 and length>1e-8 and abs(length-e['lengthBB'])<1e-5 and (not mar or bool((~actual).any()))
-              audit[eid]={'id':eid,'category':e['category'],'from':e['from'],'to':e['to'],'bidirectional':e['bidirectional'],'protected':e.get('protected',False),'samples':len(q),'wrong_samples':len(bad),'port_cap_exempt_samples':int(exempt.sum()),'unqualified_samples':nonex,'eligible':bool(ok),'lengthBB':e['lengthBB']}
-              if ok:eligible[eid]=e
-          def add(g,a,b,k,w,bidir):
-              g.add_edge(a,b,key=k,weight=w)
-              if bidir:g.add_edge(b,a,key=k,weight=w)
-          base=nx.MultiDiGraph();base.add_nodes_from(dest)
-          for e in oldedges:add(base,e['from'],e['to'],e['id'],e['lengthBB'],e['bidirectional'])
-          def coverage(g):
-              return {i:len(set(nx.descendants(g,i))&set(dest)) for i in dest}
-          before=coverage(base);work=base.copy()
-          # Reuse pool: qualified native sea and terrestrial access only. No fictional ports or axes.
-          pool=base.copy()
-          for eid,e in eligible.items():
-              # Candidate/native shared IDs must have exact coordinates.
-              if any(i in cnodes and not np.allclose(cnodes[i],point(i),rtol=0,atol=1e-8) for i in [e['from'],e['to']]):
-                  audit[eid]['eligible']=False;audit[eid]['reason']='node_coordinate_conflict';continue
-              add(pool,e['from'],e['to'],eid,e['lengthBB'],e['bidirectional'])
-          chosen=set();decisions=[]
-          def shortest(g,a,b):
+          rejected_sea=sorted(k for k,a in audit.items() if a['category'] in sea and not a['eligible'])
+          prior_decisions=load(Path('r1/maritime-decisions.json'))
+          def point(i):return np.array([nodes[i]['x'],nodes[i]['y']],dtype=float)
+          def clean(p):
+              p=np.asarray(p,dtype=float);return p[np.r_[True,np.linalg.norm(np.diff(p,axis=0),axis=1)>1e-10]]
+          def sample(p):
+              p=np.asarray(p)*scale
+              q=np.concatenate([np.linspace(a,b,max(2,math.ceil(np.linalg.norm(b-a)*2)+1)) for a,b in zip(p,p[1:])])
+              ij=np.rint(q).astype(int)
+              if not ((ij>=0).all() and (ij[:,0]<W).all() and (ij[:,1]<H).all()):return q,None
+              return q,mask[ij[:,1],ij[:,0]]
+          def domain(p,e):
+              q,v=sample(p)
+              if v is None:return {'valid':False,'reason':'outside_world'}
+              maritime=e['category'] in sea;wrong=v.copy() if maritime else ~v
+              exempt=np.zeros(len(q),bool)
+              if maritime:
+                  for end,key in [(0,'from'),(-1,'to')]:
+                      if nodes[e[key]].get('kind')!='port':continue
+                      for i in (range(len(q)) if end==0 else range(len(q)-1,-1,-1)):
+                          if not wrong[i] or np.linalg.norm(q[i]-q[end])>8:break
+                          exempt[i]=True
+              bad=wrong&~exempt
+              return {'valid':bool(not bad.any() and (not maritime or (~v).any())),'samples':len(q),'wrong_samples':int(wrong.sum()),'exempt_samples':int(exempt.sum()),'unqualified_samples':int(bad.sum()),'wrong_runs':int(np.sum(bad&~np.r_[False,bad[:-1]])),'first_bad_UHD':q[np.flatnonzero(bad)[0]].tolist() if bad.any() else None}
+          def angle(p):
+              p=clean(p)*scale;arc=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))]
+              if arc[-1]<1e-8:return 0.
+              t=np.linspace(0,arc[-1],max(3,math.ceil(arc[-1]/12)+1));q=np.column_stack([np.interp(t,arc,p[:,i]) for i in range(2)])
+              v=np.diff(q,axis=0);return float(max(np.abs(np.diff(np.unwrap(np.arctan2(v[:,1],v[:,0]))))*180/math.pi,default=0))
+          def graph(es):
+              g=nx.MultiDiGraph();g.add_nodes_from(dest)
+              for e in es:
+                  g.add_edge(e['from'],e['to'],key=e['id'],weight=e['lengthBB'])
+                  if e['bidirectional']:g.add_edge(e['to'],e['from'],key=e['id'],weight=e['lengthBB'])
+              return g
+          def coverage(g):return {i:len(set(nx.descendants(g,i))&set(dest)) for i in dest}
+          def groups(g,ids):
+              return sorted([sorted(set(c)&set(ids)) for c in nx.strongly_connected_components(g) if set(c)&set(ids)],key=lambda x:(-len(x),x))
+          native=graph(segments.values());work=graph(oldedges);before=coverage(work)
+          # Diagnostic shortest native paths penalizing disqualified axes; identify blockers instead of assuming sea need.
+          def diagnostic(g,a,b):
               if not nx.has_path(g,a,b):return None
-              path=nx.shortest_path(g,a,b,weight='weight')
-              keys=[min(g[u][v],key=lambda k:(g[u][v][k]['weight'],k)) for u,v in zip(path,path[1:])]
-              return {'nodes':path,'edges':keys,'lengthBB':float(nx.shortest_path_length(g,a,b,weight='weight'))}
-          # Greedy shared corridor reuse: each iteration chooses cheapest pair of paths to/from an already served metro.
-          # Reuse prior selected axes for free in search, but report real physical distance separately.
-          for d in sorted(handoff['destinations'],key=lambda x:x['id']):
-              i=d['id'];already=[m for m in metros if nx.has_path(work,i,m) and nx.has_path(work,m,i)]
-              if already:
-                  decisions.append({'id':i,'status':'candidate_already_served','metro':already[0],'added_native_ids':[]});continue
-              candidates=[]
-              for m in metros:
-                  f=shortest(pool,i,m);r=shortest(pool,m,i)
-                  if f is None or r is None:continue
-                  keys=(set(f['edges'])|set(r['edges']))&set(eligible)
-                  extra=keys-chosen
-                  candidates.append((sum(eligible[k]['lengthBB'] for k in extra),f['lengthBB']+r['lengthBB'],m,f,r,extra))
-              if not candidates:
-                  decisions.append({'id':i,'status':'unresolved_qualified_native_access','native_land_metros':sum(nx.has_path(landnative,i,m) for m in metros if i in landnative and m in landnative),'reason':'no bidirectional metro access in strict reuse pool; new sea need not yet demonstrated'});continue
-              _,_,m,f,r,extra=min(candidates,key=lambda x:(x[0],x[1],x[2]))
+              p=nx.shortest_path(g,a,b,weight='weight')
+              ks=[min(g[u][v],key=lambda k:(g[u][v][k]['weight'],k)) for u,v in zip(p,p[1:])]
+              return {'nodes':p,'edges':ks,'blocked':[k for k in ks if k in audit and not audit[k]['eligible']]}
+          diag=work.copy()
+          already={e.get('native_id') for e in oldedges}
+          for k,e in segments.items():
+              if k in already:continue
+              w=e['lengthBB']+(100000 if not audit[k]['eligible'] else 0)
+              diag.add_edge(e['from'],e['to'],key=k,weight=w)
+              if e['bidirectional']:diag.add_edge(e['to'],e['from'],key=k,weight=w)
+          targets=sorted(set(metros)|{d['id'] for d in handoff['destinations']});hub=max(metros,key=lambda i:(before[i],i))
+          blocker_reports=[];needed=set(rejected_sea)
+          for i in targets:
+              f=diagnostic(diag,i,hub);r=diagnostic(diag,hub,i)
+              if f:needed.update(f['blocked'])
+              if r:needed.update(r['blocked'])
+              blocker_reports.append({'id':i,'hub':hub,'before_mutual':nx.has_path(work,i,hub) and nx.has_path(work,hub,i),'outbound':f,'inbound':r})
+          save('blockers.json',blocker_reports)
+          # Correct native axes only, same official endpoints and directions. Port caps stay <=8 UHD px.
+          # Local bounding windows expand progressively; never assert impossibility from limited search.
+          repairs={};repair_audit=[]
+          protected=[e for e in segments.values() if e.get('protected')]
+          protected_lines=[LineString([point(e['from']),point(e['to'])]) for e in protected]
+          ptree=STRtree(protected_lines)
+          def protection_ok(p,k):
+              line=LineString(p)
+              for j in ptree.query(line,predicate='intersects'):
+                  j=int(j)
+                  if protected[j]['id']==k:continue
+                  it=line.intersection(protected_lines[j])
+                  if it.geom_type!='Point' or min(it.distance(Point(p[0])),it.distance(Point(p[-1])))>1e-7:return False
+              return True
+          def qualify(p,e,k):
+              p=clean(p);d=domain(p,e);L=float(LineString(p).length)
+              gates={'domain':d['valid'],'simple':LineString(p).is_simple,'turn':angle(p)<=45+1e-8,'length_cap':L<=2*e['lengthBB'],'protection':protection_ok(p,k)}
+              return gates,d,L
+          for k in sorted(needed,key=lambda k:(k not in rejected_sea,k)):
+              e=segments[k];a,b=point(e['from']),point(e['to']);mar=e['category'] in sea
+              entry={'id':k,'category':e['category'],'native_domain':domain([a,b],e),'protected':e.get('protected',False),'attempts':[]}
+              best=None
+              if not e.get('protected',False):
+                  for margin in [48,120,240,480]:
+                      lo=np.maximum(0,np.floor(np.minimum(a,b)*scale-margin)).astype(int);hi=np.minimum([W,H],np.ceil(np.maximum(a,b)*scale+margin+1)).astype(int)
+                      x0,y0=lo;x1,y1=hi;local=mask[y0:y1,x0:x1];allowed=~local if mar else local
+                      # Choose actual water/land endpoints within existing port cap; no port relocation.
+                      def snap(p,node):
+                          q=p*scale;xx,yy=np.rint(q).astype(int);radius=8 if mar and nodes[node].get('kind')=='port' else 0
+                          cand=[]
+                          for y in range(max(y0,yy-radius),min(y1,yy+radius+1)):
+                              for x in range(max(x0,xx-radius),min(x1,xx+radius+1)):
+                                  if allowed[y-y0,x-x0] and np.linalg.norm(np.array([x,y])-q)<=max(.72,radius):cand.append((float(np.linalg.norm(np.array([x,y])-q)),y-y0,x-x0))
+                          return min(cand)[1:] if cand else None
+                      st=snap(a,e['from']);en=snap(b,e['to'])
+                      if st is None or en is None:
+                          entry['attempts'].append({'margin':margin,'reason':'endpoint_domain_unavailable'});continue
+                      clear=distance_transform_edt(allowed);weights=1+3/(1+clear);weights[~allowed]=np.inf
+                      solver=MCP_Geometric(weights,fully_connected=False);cum,_=solver.find_costs([st],ends=[en])
+                      if not np.isfinite(cum[en]):
+                          entry['attempts'].append({'margin':margin,'reason':'no_path_in_window'});continue
+                      raw=clean([a,*[np.array([x+x0,y+y0])/scale for y,x in solver.traceback(en)],b]);del solver,cum,weights,clear
+                      candidates=[('raw',raw)]
+                      for tol in [.15,.3,.6,1.2]:
+                          p=np.asarray(LineString(raw).simplify(tol,preserve_topology=True).coords)
+                          if domain(p,e)['valid']:candidates.append(('simplified_'+str(tol),p))
+                      arc=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(raw,axis=0),axis=1))]
+                      t=np.unique(np.r_[arc,np.linspace(0,arc[-1],max(3,math.ceil(arc[-1]/.2)+1))])
+                      res=np.column_stack([np.interp(t,arc,raw[:,j]) for j in range(2)])
+                      for sig in [4,2,1,.5]:
+                          p=gaussian_filter1d(res,sig/.2,axis=0,mode='nearest');p[0]=a;p[-1]=b
+                          # Locally constrain the smoothing against the allowed domain, final exact gate includes cap.
+                          v=res.copy()
+                          for j in range(1,len(v)-1):
+                              for alpha in [1,.5,.25,.125]:
+                                  z=res[j]+alpha*(p[j]-res[j]);q,val=sample([v[j-1],z,v[j+1]])
+                                  if val is not None and bool((~val if mar else val).all()):v[j]=z;break
+                          candidates.append(('adaptive_'+str(sig),v))
+                      for name,p in candidates:
+                          p=clean(p);g,d,L=qualify(p,e,k);ok=all(g.values())
+                          entry['attempts'].append({'margin':margin,'variant':name,'gates':g,'domain':d,'lengthBB':L,'turn_deg':angle(p)})
+                          if ok and (best is None or L<best[0]):best=(L,p,name)
+                      if best is not None:break
+              else:entry['reason']='protected_native_axis_requires_arbitration'
+              if best:
+                  L,p,name=best;repairs[k]={'id':'GEN05-REPAIR-'+k,'native_id':k,'from':e['from'],'to':e['to'],'category':e['category'],'bidirectional':e['bidirectional'],'kind':'native_corridor_repair','lengthBB':L,'points_BB':p.tolist(),'protected':e.get('protected',False)};entry['selected']=name
+              entry['repair_available']=k in repairs;repair_audit.append(entry);print('repair',k,entry['repair_available'],flush=True)
+          # Candidate pool includes eligible originals and qualified repairs. No new port pair.
+          pool=work.copy();options={}
+          for k,e in segments.items():
+              if k in already:continue
+              if k in repairs:o=repairs[k]
+              elif audit[k]['eligible']:o={'id':'GEN05-REUSE-'+k,'native_id':k,'from':e['from'],'to':e['to'],'category':e['category'],'bidirectional':e['bidirectional'],'kind':'native_corridor_reuse','lengthBB':e['lengthBB'],'points_BB':[point(e['from']).tolist(),point(e['to']).tolist()],'protected':e.get('protected',False)}
+              else:continue
+              if any(i in cnodes and not np.allclose(cnodes[i],point(i),rtol=0,atol=1e-8) for i in [e['from'],e['to']]):continue
+              options[o['id']]=o
+              pool.add_edge(o['from'],o['to'],key=o['id'],weight=o['lengthBB'])
+              if o['bidirectional']:pool.add_edge(o['to'],o['from'],key=o['id'],weight=o['lengthBB'])
+          selected=set();selection=[]
+          # Connect all metro SCCs and transferred destinations toward the same largest candidate hub.
+          for i in targets:
+              if nx.has_path(work,i,hub) and nx.has_path(work,hub,i):continue
+              f=diagnostic(pool,i,hub);r=diagnostic(pool,hub,i)
+              if f is None or r is None:continue
+              extra=(set(f['edges'])|set(r['edges']))&set(options)-selected
               for k in sorted(extra):
-                  e=eligible[k];chosen.add(k)
+                  e=options[k];selected.add(k);edges.append(e)
                   for j in [e['from'],e['to']]:
-                      if j not in cnodes:cnodes[j]=point(j)
-                  add(work,e['from'],e['to'],k,e['lengthBB'],e['bidirectional'])
-              decisions.append({'id':i,'status':'native_corridor_reused','metro':m,'outbound':f,'inbound':r,'added_native_ids':sorted(extra)})
-          for k in sorted(chosen):
-              e=eligible[k];edges.append({'id':'GEN05-REUSE-'+k,'native_id':k,'from':e['from'],'to':e['to'],'category':e['category'],'bidirectional':e['bidirectional'],'kind':'native_corridor_reuse','lengthBB':e['lengthBB'],'points_BB':[point(e['from']),point(e['to'])],'protected':e.get('protected',False)})
-          # All native axes remain available in additive comparison; candidate-only coverage is separate.
-          after=coverage(work);overlay0=native.copy();overlay1=native.copy()
-          for e in oldedges:
-              for g in [overlay0,overlay1]:add(g,e['from'],e['to'],e['id'],e['lengthBB'],e['bidirectional'])
-          for e in edges[len(oldedges):]:add(overlay1,e['from'],e['to'],e['id'],e['lengthBB'],e['bidirectional'])
-          counts=collections.Counter()
-          for i in sorted(dest):
+                      if j not in cnodes:cnodes[j]=point(j).tolist()
+                  work.add_edge(e['from'],e['to'],key=k,weight=e['lengthBB'])
+                  if e['bidirectional']:work.add_edge(e['to'],e['from'],key=k,weight=e['lengthBB'])
+              selection.append({'id':i,'added':sorted(extra)})
+          after=coverage(work);decisions=[]
+          for d in handoff['destinations']:
+              i=d['id'];decisions.append({'id':i,'candidate_reachable_before':before[i],'candidate_reachable_after':after[i],'mutual_metros_after':[m for m in metros if nx.has_path(work,i,m) and nx.has_path(work,m,i)],'hub_mutual_after':nx.has_path(work,i,hub) and nx.has_path(work,hub,i)})
+          overlay0=graph(list(segments.values())+oldedges);overlay1=graph(list(segments.values())+edges);counts=collections.Counter()
+          for i in dest:
               a=nx.single_source_dijkstra_path_length(overlay0,i);b=nx.single_source_dijkstra_path_length(overlay1,i)
               for j in dest:
                   if i==j:continue
                   if j not in a or j not in b:counts['unreachable']+=1;continue
                   counts['tested']+=1;counts['regressed' if b[j]>a[j]+1e-7 else 'improved' if b[j]<a[j]-1e-7 else 'equal']+=1
-          for d in decisions:
-              i=d['id'];d['candidate_reachable_before']=before[i];d['candidate_reachable_after']=after[i]
-              d['native_reachable']=len(set(nx.descendants(native,i))&set(dest))
-              d['mutual_metros_after']=[m for m in metros if nx.has_path(work,i,m) and nx.has_path(work,m,i)]
-          # Spatial crossings are audit-only for native reuse; do not imply graph junctions.
-          from shapely.strtree import STRtree
           lines=[LineString(e['points_BB']) for e in edges];tree=STRtree(lines);cross=[]
           for i in range(len(oldedges),len(edges)):
               for j in tree.query(lines[i],predicate='intersects'):
@@ -190,13 +269,13 @@ jobs:
                   shared={edges[i]['from'],edges[i]['to']}&{edges[j]['from'],edges[j]['to']};it=lines[i].intersection(lines[j])
                   if shared and it.geom_type=='Point' and any(it.distance(Point(cnodes[k]))<1e-7 for k in shared):continue
                   cross.append({'edges':[edges[i]['id'],edges[j]['id']],'type':it.geom_type,'status':'review_required_no_implicit_junction'})
-          assert edges[:509]==oldedges and all(cnodes[i]==p for i,p in previous['nodes'].items())
-          shutil.copyfile('gen04/attachments.json',out/'attachments.json');shutil.copyfile('gen04/junction-splits.json',out/'junction-splits.json');shutil.copyfile('gen04/GEN04-GEN05-handoff.json',out/'GEN04-GEN05-handoff.json')
-          save('candidate-graph.json',dict(previous,nodes=cnodes,edges=edges,mode='GEN05 experimental native reuse'))
-          save('native-axis-audit.json',audit);save('maritime-decisions.json',decisions);save('crossings.json',cross);save('native-explicit-routes.json',routes)
-          save('candidate-coverage.json',{'before':before,'after':after})
-          checks={'GEN04_exact':edges[:509]==oldedges,'all_26_accounted_for':len(decisions)==26,'all_reused_axes_qualified':all(audit[k]['eligible'] for k in chosen),'all_pairs_preserved':counts['tested']==115260 and not counts['unreachable'] and not counts['regressed'],'all_26_mutually_served':all(d['mutual_metros_after'] for d in decisions),'crossings_resolved':not cross}
-          report={'source_runs':[49350149180,49351198140,49377849130,49397880454],'geometry_sha256':sha(gp),'mask_sha256':sha(mp),'native_categories':dict(collections.Counter(e['category'] for e in segments.values())),'native_maritime_eligible':sum(a['eligible'] for a in audit.values() if a['category'] in sea),'native_explicit_routes':len(routes),'reused_categories':dict(collections.Counter(eligible[k]['category'] for k in chosen)),'reused_lengthBB':sum(eligible[k]['lengthBB'] for k in chosen),'new_maritime_axes':0,'decisions':dict(collections.Counter(d['status'] for d in decisions)),'pair_counts':dict(counts),'candidate_reachable_pairs_before':sum(before.values()),'candidate_reachable_pairs_after':sum(after.values()),'crossings_for_review':len(cross),'checks':checks,'technical_candidate_qualified':all(checks.values()),'limitations':['Reuse-first diagnostic; no new sea route generated before unmet need is demonstrated.','Eight-pixel contiguous port cap is experimental, not blanket coastal exception.','Greedy shared corridor selection is not global optimum.','Protected native axes retained, exclusions semantics not certified.','Candidate-only and additive coverage distinguished.','Native geographic anomalies not corrected in this pass.']}
+          assert edges[:518]==oldedges and all(cnodes[i]==p for i,p in previous['nodes'].items())
+          for n in ['attachments.json','junction-splits.json','GEN04-GEN05-handoff.json']:shutil.copyfile(Path('r1')/n,out/n)
+          save('candidate-graph.json',dict(previous,nodes=cnodes,edges=edges,mode='GEN05-R2 experimental native repair'))
+          save('repair-audit.json',repair_audit);save('maritime-decisions.json',decisions);save('crossings.json',cross);save('selection.json',selection)
+          save('candidate-coverage.json',{'before':before,'after':after,'metro_SCC_before':groups(graph(oldedges),metros),'metro_SCC_after':groups(work,metros),'destination_SCC_after':groups(work,dest)})
+          checks={'R1_exact':edges[:518]==oldedges,'all_rejected_sea_reviewed':all(k in {r['id'] for r in repair_audit} for k in rejected_sea),'all_26_accounted_for':len(decisions)==26,'all_26_mutually_served':all(d['hub_mutual_after'] for d in decisions),'all_metros_mutually_connected':len(groups(work,metros))==1,'full_candidate_autonomy':sum(after.values())==115260,'all_pairs_preserved':counts['tested']==115260 and not counts['unreachable'] and not counts['regressed'],'crossings_resolved':not cross}
+          report={'source_runs':[49350149180,49351198140,49377849130,49397880454,49400666501],'geometry_sha256':sha(gp),'mask_sha256':sha(mp),'rejected_maritime_reviewed':len(rejected_sea),'blocked_axes_targeted':len(needed),'repair_options':len(repairs),'repairs_selected':sum(k.startswith('GEN05-REPAIR-') for k in selected),'added_categories':dict(collections.Counter(options[k]['category'] for k in selected)),'new_port_pairs':0,'candidate_reachable_pairs_before':sum(before.values()),'candidate_reachable_pairs_after':sum(after.values()),'metro_SCC_before':groups(graph(oldedges),metros),'metro_SCC_after':groups(work,metros),'pair_counts':dict(counts),'crossings_for_review':len(cross),'checks':checks,'technical_candidate_qualified':all(checks.values()),'limitations':['Bounded repair windows up to 480 UHD pixels; failure does not prove impossibility.','Native endpoints and directions unchanged; protected axes not repaired.','Experimental max 2x native length and 8px port caps.','Greedy shared hub selection not global optimum.','Spatial intersections recorded, not silently connected.','No new port pairs or native replacement.']}
           # Native intersections remain review-only. Render authentic background and B04 HD markers.
           mf=load(root/'assets/manifest.json');sprites={}
           for cat in ['M','V','P']:
@@ -216,11 +295,13 @@ jobs:
               maritime=Image.new('RGBA',size);md=ImageDraw.Draw(maritime)
               for e in es:
                   if e['category'] not in sea:continue
-                  a,b=map(np.array,[pix(v) for v in e['points_BB']]);length=np.linalg.norm(b-a)
+                  pts=np.array([pix(v) for v in e['points_BB']]);arc=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(pts,axis=0),axis=1))]
+                  length=arc[-1]
                   if length<1e-8:continue
                   for t in np.arange(0,length,10 if e['category']=='LM-M' else 6):
-                      q=a+(b-a)*t/length;r=a+(b-a)*min(length,t+(6 if e['category']=='LM-M' else 3))/length
-                      md.line([tuple(q),tuple(r)],fill='#284e6a' if e['category']=='LM-M' else '#416e84',width=2)
+                      end=min(length,t+(6 if e['category']=='LM-M' else 3));tt=np.r_[t,arc[(arc>t)&(arc<end)],end]
+                      p=np.column_stack([np.interp(tt,arc,pts[:,j]) for j in range(2)])
+                      md.line([tuple(v) for v in p],fill='#284e6a' if e['category']=='LM-M' else '#416e84',width=2)
               ma=np.asarray(maritime.getchannel('A')).copy();ma[np.asarray(Image.fromarray(lm).resize(size,Image.Resampling.BOX))!=0]=0;maritime.putalpha(Image.fromarray(ma));im=Image.alpha_composite(im,maritime)
               occ=np.zeros((h,w),bool)
               for i in sorted(dest,key=lambda i:({'M':0,'V':1,'P':2}[dest[i]['category']],i)):
@@ -232,7 +313,7 @@ jobs:
                   occ[top:top+mh,left:left+mw]|=aa;im.alpha_composite(sp,(left,top))
               return im.convert('RGB')
           def board(box,size,name):
-              w,h=size;im=Image.new('RGB',(2*w,h+32),'#282820');d=ImageDraw.Draw(im);d.text((8,8),'GEN04-R2 - reference',fill='#f3dfb2');d.text((w+8,8),'GEN05-R1 - reuse',fill='#f3dfb2')
+              w,h=size;im=Image.new('RGB',(2*w,h+32),'#282820');d=ImageDraw.Draw(im);d.text((8,8),'GEN05-R1 - reference',fill='#f3dfb2');d.text((w+8,8),'GEN05-R2 - repair',fill='#f3dfb2')
               im.paste(panel(box,size,'GEN02'),(0,32));im.paste(panel(box,size,'GEN03'),(w,32));p=out/name;im.save(p);im.thumbnail((1800,1800));im.save(p.with_suffix('.jpg'),quality=88,optimize=True)
           owners={t:r['regionId'] for r in geo['regions'] for t in r['territoryIds']}
           for region in sorted({owners[dest[d['id']]['territoryId']] for d in decisions}):
@@ -240,6 +321,12 @@ jobs:
               lo=np.maximum(0,np.floor(pts.min(0)-240)).astype(int);hi=np.minimum([W,H],np.ceil(pts.max(0)+240)).astype(int)
               bw,bh=hi-lo;fac=min(1.,1200/max(bw,bh))
               board(tuple(map(int,[*lo,*hi])),(max(1,round(bw*fac)),max(1,round(bh*fac))),f'regions/{region}-comparison.png')
+          for k in rejected_sea:
+              e=segments[k];p=np.array([point(e['from']),point(e['to'])])
+              if k in repairs:p=np.vstack([p,repairs[k]['points_BB']])
+              p=p*scale;lo=np.maximum(0,np.floor(p.min(0)-160)).astype(int);hi=np.minimum([W,H],np.ceil(p.max(0)+160)).astype(int)
+              bw,bh=hi-lo;fac=min(1.,1000/max(bw,bh))
+              board(tuple(map(int,[*lo,*hi])),(max(1,round(bw*fac)),max(1,round(bh*fac))),f'regions/axis-{k}-comparison.png')
           board((0,0,W,H),(1448,1086),'world-comparison.png')
           report['output_sha256']={str(p.relative_to(out)):sha(p) for p in out.rglob('*') if p.is_file()}
           save('report.json',report);print(json.dumps({k:v for k,v in report.items() if k!='output_sha256'},indent=2),flush=True)
@@ -247,6 +334,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: bb-v3-ct06-gen05-r1
+          name: bb-v3-ct06-gen05-r2
           path: evidence/
           retention-days: 7
