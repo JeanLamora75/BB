@@ -46,14 +46,14 @@ Formulations originales extraites sans modification du référentiel fonctionnel
 | POR05-D40 | Ne jamais soumettre le fichier personnalisé original aux mécanismes d'éviction du cache. | OUVERT | À établir |
 | POR05-D41 | Définir une taxonomie stable des erreurs fonctionnelles. | OUVERT | À établir |
 | POR05-D42 | Distinguer les erreurs de demande, de données, de ressources et d'exécution. | OUVERT | À établir |
-| POR05-D43 | Distinguer l'absence volontaire de portrait d'une erreur technique. | OUVERT | À établir |
+| POR05-D43 | Distinguer l'absence volontaire de portrait d'une erreur technique. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; R26-03 absence/incident. |
 | POR05-D44 | Distinguer les erreurs temporaires des erreurs durables. | OUVERT | À établir |
-| POR05-D45 | Ne pas effectuer de tentatives répétitives illimitées. | OUVERT | À établir |
-| POR05-D46 | Appliquer une temporisation aux erreurs temporaires répétées. | OUVERT | À établir |
-| POR05-D47 | Ne pas relancer une erreur durable sans changement pertinent ou intervention explicite. | OUVERT | À établir |
+| POR05-D45 | Ne pas effectuer de tentatives répétitives illimitées. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; one attempted resolution then suppression. |
+| POR05-D46 | Appliquer une temporisation aux erreurs temporaires répétées. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; backoff et suppression. |
+| POR05-D47 | Ne pas relancer une erreur durable sans changement pertinent ou intervention explicite. | PARTIEL | CI 49396859887 Linux/Windows, 21/21 par plateforme ; durable TTL et changement configuration démontrés ; changement ressource restant. |
 | POR05-D48 | Conserver les informations nécessaires au diagnostic technique. | OUVERT | À établir |
-| POR05-D49 | Ne pas exposer les détails internes sensibles aux consommateurs. | OUVERT | À établir |
-| POR05-D50 | Empêcher la propagation d'un échec individuel aux autres résolutions indépendantes. | OUVERT | À établir |
+| POR05-D49 | Ne pas exposer les détails internes sensibles aux consommateurs. | PARTIEL | CI 49396859887 Linux/Windows, 21/21 par plateforme ; R26-03 absence de chemin sensible dans réponse testée ; couverture exhaustive restante. |
+| POR05-D50 | Empêcher la propagation d'un échec individuel aux autres résolutions indépendantes. | PARTIEL | CI 49396859887 Linux/Windows, 21/21 par plateforme ; R26-02 isolation cache/custom démontrée ; inspection restante. |
 | POR05-D51 | Fournir un substitut neutre lorsqu'aucun portrait n'est disponible pour un joueur autorisé. | OUVERT | À établir |
 | POR05-D52 | Utiliser le substitut en cas de configuration ambiguë ou invalide. | OUVERT | À établir |
 | POR05-D53 | Utiliser le substitut en cas de ressource historique indisponible. | OUVERT | À établir |
@@ -61,16 +61,16 @@ Formulations originales extraites sans modification du référentiel fonctionnel
 | POR05-D55 | Utiliser le substitut si un portrait personnalisé est absent, corrompu ou inaccessible. | OUVERT | À établir |
 | POR05-D56 | Retenir initialement un substitut universel ne représentant aucune espèce ni aucun genre. | VALIDÉ | CI 49394270340 : publication 25c017215693c05d380b20c37b9b8ec3af74042b ; jobs 152026492646, 152026799619 et 152026799721 ; N01 autonome, 16 variantes et manifeste vérifiés. |
 | POR05-D57 | Rendre le substitut indépendant du service de composition procédurale. | VALIDÉ | CI 49394270340 : publication 25c017215693c05d380b20c37b9b8ec3af74042b ; jobs 152026492646, 152026799619 et 152026799721 ; N01 autonome, 16 variantes et manifeste vérifiés. |
-| POR05-D58 | Ne jamais enregistrer le substitut comme portrait permanent du joueur. | OUVERT | À établir |
+| POR05-D58 | Ne jamais enregistrer le substitut comme portrait permanent du joueur. | PARTIEL | CI 49396859887 Linux/Windows, 21/21 par plateforme ; none/ambiguous sans mutation ; revue stockage complète restante. |
 | POR05-D59 | Ne jamais publier le substitut sous l'empreinte du portrait véritable. | OUVERT | À établir |
-| POR05-D60 | Permettre le retour au véritable portrait dès que les conditions de résolution sont rétablies. | OUVERT | À établir |
+| POR05-D60 | Permettre le retour au véritable portrait dès que les conditions de résolution sont rétablies. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; R26-01 récupération après temporisation. |
 | POR05-D61 | Vérifier les droits applicables avant de restituer un portrait. | OUVERT | À établir |
 | POR05-D62 | Ne pas restituer de substitut en réponse à une demande non autorisée. | OUVERT | À établir |
 | POR05-D63 | Réutiliser les protections de chemins et de fichiers qualifiées dans POR04. | OUVERT | À établir |
 | POR05-D64 | Ne jamais exposer directement les chemins internes du serveur. | OUVERT | À établir |
 | POR05-D65 | Déléguer la mutualisation des demandes graphiques concurrentes à POR04. | OUVERT | À établir |
-| POR05-D66 | Mesurer les résolutions par mode et par résultat. | OUVERT | À établir |
-| POR05-D67 | Mesurer séparément les erreurs, les substitutions et les refus. | OUVERT | À établir |
+| POR05-D66 | Mesurer les résolutions par mode et par résultat. | PARTIEL | CI 49396859887 Linux/Windows, 21/21 par plateforme ; compteurs mode/résultat présents ; couverture restante. |
+| POR05-D67 | Mesurer séparément les erreurs, les substitutions et les refus. | PARTIEL | CI 49396859887 Linux/Windows, 21/21 par plateforme ; R26-03 absence/incident/substitut démontrés. |
 | POR05-D68 | Empêcher qu'un substitut temporaire soit considéré comme un rendu immuable définitif. | OUVERT | À établir |
 | POR05-D69 | Réutiliser les preuves POR01–POR04 pour les composants inchangés. | OUVERT | À établir |
 | POR05-D70 | Conditionner la clôture de POR05 à la démonstration complète de GAP25 et GAP26. | OUVERT | À établir |
@@ -104,36 +104,36 @@ Formulations originales extraites sans modification du référentiel fonctionnel
 | POR05-D98 | Séparer l'espace d'identification des variantes personnalisées de celui des compositions procédurales. | OUVERT | À établir |
 | POR05-D99 | Protéger l'existence des joueurs et des rendus contre les divulgations non autorisées. | OUVERT | À établir |
 | POR05-D100 | Vérifier le contrat HTTP sans anticiper l'intégration des consommateurs ni la qualification sous charge. | OUVERT | À établir |
-| POR05-D101 | Classer les incidents selon leur nature et leur récupérabilité. | OUVERT | À établir |
-| POR05-D102 | Distinguer une absence normale de portrait d'un échec technique. | OUVERT | À établir |
-| POR05-D103 | Appliquer une temporisation exponentielle bornée aux incidents temporaires. | OUVERT | À établir |
-| POR05-D104 | Utiliser des paramètres de temporisation configurables par catégorie d'incident. | OUVERT | À établir |
-| POR05-D105 | Introduire une variation aléatoire bornée des délais. | OUVERT | À établir |
-| POR05-D106 | Limiter à une tentative orchestrée par demande API. | OUVERT | À établir |
-| POR05-D107 | Délivrer immédiatement le substitut pendant une temporisation active. | OUVERT | À établir |
-| POR05-D108 | Suspendre les tentatives après dix échecs techniques consécutifs pendant cinq minutes. | OUVERT | À établir |
-| POR05-D109 | Réinitialiser les compteurs après une véritable résolution réussie. | OUVERT | À établir |
-| POR05-D110 | Suspendre les erreurs durables jusqu'à un changement pertinent ou une réévaluation bornée. | OUVERT | À établir |
-| POR05-D111 | Introduire un coupe-circuit pour les dépendances techniques défaillantes. | OUVERT | À établir |
-| POR05-D112 | Distinguer les états CLOSED, OPEN et HALF_OPEN. | OUVERT | À établir |
-| POR05-D113 | Autoriser une seule tentative de contrôle simultanée en HALF_OPEN. | OUVERT | À établir |
-| POR05-D114 | Isoler les incidents selon leur véritable périmètre. | OUVERT | À établir |
-| POR05-D115 | Ne pas ouvrir un coupe-circuit technique à cause d'une erreur métier. | OUVERT | À établir |
+| POR05-D101 | Classer les incidents selon leur nature et leur récupérabilité. | PARTIEL | CI 49396859887 Linux/Windows, 21/21 par plateforme ; classification de plusieurs incidents, couverture exhaustive restante. |
+| POR05-D102 | Distinguer une absence normale de portrait d'un échec technique. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; R26-03 absence/incident. |
+| POR05-D103 | Appliquer une temporisation exponentielle bornée aux incidents temporaires. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; backoff cinq catégories. |
+| POR05-D104 | Utiliser des paramètres de temporisation configurables par catégorie d'incident. | PARTIEL | CI 49396859887 Linux/Windows, 21/21 par plateforme ; paramètres par catégorie définis ; injection de configuration non démontrée. |
+| POR05-D105 | Introduire une variation aléatoire bornée des délais. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; backoff jitter 0 et 20 %. |
+| POR05-D106 | Limiter à une tentative orchestrée par demande API. | PARTIEL | CI 49396859887 Linux/Windows, 21/21 par plateforme ; suppression après tentative démontrée ; inspect/render natifs à distinguer. |
+| POR05-D107 | Délivrer immédiatement le substitut pendant une temporisation active. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; R26-01 suppression et substitut. |
+| POR05-D108 | Suspendre les tentatives après dix échecs techniques consécutifs pendant cinq minutes. | PARTIEL | CI 49396859887 Linux/Windows, 21/21 par plateforme ; suspension au dixième échec démontrée ; contrôle concurrent unique restant. |
+| POR05-D109 | Réinitialiser les compteurs après une véritable résolution réussie. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; success efface état négatif. |
+| POR05-D110 | Suspendre les erreurs durables jusqu'à un changement pertinent ou une réévaluation bornée. | PARTIEL | CI 49396859887 Linux/Windows, 21/21 par plateforme ; TTL et changement configuration ; ressources restantes. |
+| POR05-D111 | Introduire un coupe-circuit pour les dépendances techniques défaillantes. | PARTIEL | CI 49396859887 Linux/Windows, 21/21 par plateforme ; circuit matérialisation ; inspection restante. |
+| POR05-D112 | Distinguer les états CLOSED, OPEN et HALF_OPEN. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; transitions CLOSED OPEN HALF_OPEN. |
+| POR05-D113 | Autoriser une seule tentative de contrôle simultanée en HALF_OPEN. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; exclusivité HALF_OPEN. |
+| POR05-D114 | Isoler les incidents selon leur véritable périmètre. | PARTIEL | CI 49396859887 Linux/Windows, 21/21 par plateforme ; R26-02 cache/custom ; inspection restante. |
+| POR05-D115 | Ne pas ouvrir un coupe-circuit technique à cause d'une erreur métier. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; business errors do not trip circuit. |
 | POR05-D116 | Maintenir l'accès aux portraits valides indépendants du composant défaillant. | PARTIEL | CI 49398001638 (L3), 49399600919 (redémarrage), 49470772488 (configuration), 49470772509 Linux et 49471130352 Windows (HTTP natif), 49471486688 Linux/Windows (échec réel de la sonde, repli authentifié, rejet falsification/absence). Volet Python validé ; autres composants à consolider dans GAP26. |
-| POR05-D117 | Conserver un cache négatif local, éphémère et borné. | OUVERT | À établir |
-| POR05-D118 | Interdire la persistance des états d'erreur dans `players`. | OUVERT | À établir |
-| POR05-D119 | Appliquer des délais d'exécution configurables et bornés. | OUVERT | À établir |
-| POR05-D120 | Préserver les traitements partagés utiles à d'autres demandes lors d'un timeout. | OUVERT | À établir |
+| POR05-D117 | Conserver un cache négatif local, éphémère et borné. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; LRU, bornes comptabilisées et expiration. |
+| POR05-D118 | Interdire la persistance des états d'erreur dans `players`. | PARTIEL | CI 49396859887 Linux/Windows, 21/21 par plateforme ; cache local sans persistance ; preuve exhaustive métier restante. |
+| POR05-D119 | Appliquer des délais d'exécution configurables et bornés. | PARTIEL | CI 49396859887 Linux/Windows, 21/21 par plateforme ; timeout injecté ; budget global réel restant. |
+| POR05-D120 | Préserver les traitements partagés utiles à d'autres demandes lors d'un timeout. | PARTIEL | CI 49396859887 Linux/Windows, 21/21 par plateforme ; R26-04 traitement maintenu ; publication native tardive restante. |
 | POR05-D121 | Utiliser initialement un substitut visuel universel unique. | VALIDÉ | CI 49394270340 : publication 25c017215693c05d380b20c37b9b8ec3af74042b ; jobs 152026492646, 152026799619 et 152026799721 ; N01 autonome, 16 variantes et manifeste vérifiés. |
 | POR05-D122 | Préparer ses 16 variantes correspondant aux profils autorisés. | VALIDÉ | CI 49394270340 : publication 25c017215693c05d380b20c37b9b8ec3af74042b ; jobs 152026492646, 152026799619 et 152026799721 ; N01 autonome, 16 variantes et manifeste vérifiés. |
 | POR05-D123 | Rendre les substituts indépendants de Python et du cache POR04. | VALIDÉ | CI 49394270340 : publication 25c017215693c05d380b20c37b9b8ec3af74042b ; jobs 152026492646, 152026799619 et 152026799721 ; N01 autonome, 16 variantes et manifeste vérifiés. |
 | POR05-D124 | Vérifier les substituts au démarrage et contrôler leur disponibilité lors de leur utilisation. | VALIDÉ | CI 49394270340 : publication 25c017215693c05d380b20c37b9b8ec3af74042b ; jobs 152026492646, 152026799619 et 152026799721 ; N01 autonome, 16 variantes et manifeste vérifiés. |
 | POR05-D125 | Exclure les substituts de l'éviction du cache graphique. | VALIDÉ | CI 49394270340 : publication 25c017215693c05d380b20c37b9b8ec3af74042b ; jobs 152026492646, 152026799619 et 152026799721 ; N01 autonome, 16 variantes et manifeste vérifiés. |
 | POR05-D126 | Ne jamais utiliser un substitut pour modifier l'identité graphique du joueur. | OUVERT | À établir |
-| POR05-D127 | Réévaluer les erreurs lorsque leur source pertinente change. | OUVERT | À établir |
-| POR05-D128 | Autoriser la récupération à la demande sans campagne de régénération automatique. | OUVERT | À établir |
-| POR05-D129 | Instrumenter séparément les incidents, substitutions, temporisations et récupérations. | OUVERT | À établir |
-| POR05-D130 | Limiter les diagnostics répétitifs et interdire la divulgation des détails sensibles. | OUVERT | À établir |
+| POR05-D127 | Réévaluer les erreurs lorsque leur source pertinente change. | PARTIEL | CI 49396859887 Linux/Windows, 21/21 par plateforme ; configuration modifiée ; version ressource restante. |
+| POR05-D128 | Autoriser la récupération à la demande sans campagne de régénération automatique. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; R26-01 récupération à la demande. |
+| POR05-D129 | Instrumenter séparément les incidents, substitutions, temporisations et récupérations. | PARTIEL | CI 49396859887 Linux/Windows, 21/21 par plateforme ; compteurs R26-01 à 04 ; journal agrégé restant. |
+| POR05-D130 | Limiter les diagnostics répétitifs et interdire la divulgation des détails sensibles. | PARTIEL | CI 49396859887 Linux/Windows, 21/21 par plateforme ; diagnostic public filtré ; limitation journaux restante. |
 | POR05-D131 | Réutiliser le contexte d'authentification de BB. | OUVERT | À établir |
 | POR05-D132 | Interdire un système d'authentification spécifique aux portraits. | OUVERT | À établir |
 | POR05-D133 | Vérifier les droits pour chaque demande de résolution. | OUVERT | À établir |

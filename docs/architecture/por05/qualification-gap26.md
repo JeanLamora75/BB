@@ -1,0 +1,17 @@
+# GAP26 — Consolidation des preuves
+
+Statut : OUVERT. N01 et R26-05 clôturés, CA91 inchangé. Référentiel original inchangé.
+
+## Preuves
+- N01 : CI 49394270340, publication 25c017215693c05d380b20c37b9b8ec3af74042b, 16 variantes.
+- R26-01 à R26-04 : CI 49396859887, jobs 152035690543 et 152035691166, 21/21 chacun, sans rejeu.
+- R26-05 : qualification-r26-05.md, clôture 5da624fc08e02e87f561036410a19b6e06a173f6.
+
+## Réserves résiduelles
+- R26-01 : clé négative ne contient pas la version effective des ressources ; contrôle unique après suspension et configuration des politiques à démontrer.
+- R26-02 : inspect appelle le pont sans admission circuit ; préserver L3 autonome avant admission. Classification de la cause interne et isolation des autres dépendances à compléter.
+- R26-03 : compteurs présents, export et journal agrégé borné non démontrés ; couverture des refus et diagnostics restants.
+- R26-04 : tests de délais simulés et conservation de promesse acquis ; preuve native de publication atomique tardive, budget global et absence de mutation à compléter.
+- C4/C5 : compléter uniquement les lignes non démontrées (notamment CA43–45, CA50, CA53–54, CA58, CA97 et taxonomie exhaustive). Réutiliser les preuves POR04 pour publication atomique sans rejouer les campagnes historiques.
+
+Les matrices conservent les formulations et les statuts déjà validés. Les lignes partielles ne constituent pas une clôture. CA60 et GAP25 hors clôture de cette opération.

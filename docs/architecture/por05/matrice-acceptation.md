@@ -44,23 +44,23 @@ Formulations originales extraites sans modification du référentiel fonctionnel
 | CA38 | Un portrait personnalisé valide est correctement résolu. | OUVERT | À établir |
 | CA39 | Une variante personnalisée n'altère pas l'empreinte du fichier original. | OUVERT | À établir |
 | CA40 | Le fichier personnalisé permanent survit aux opérations de nettoyage du cache. | OUVERT | À établir |
-| CA41 | Une absence volontaire de portrait est distinguée d'une erreur technique. | OUVERT | À établir |
-| CA42 | Une configuration invalide entraîne un substitut et un diagnostic. | OUVERT | À établir |
+| CA41 | Une absence volontaire de portrait est distinguée d'une erreur technique. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; R26-03 absence/incident. |
+| CA42 | Une configuration invalide entraîne un substitut et un diagnostic. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; R26-01 INVALID_CONFIG et suppression. |
 | CA43 | Une ressource indisponible entraîne un substitut et un diagnostic. | OUVERT | À établir |
 | CA44 | Un portrait personnalisé absent, invalide ou inaccessible entraîne un substitut approprié. | OUVERT | À établir |
 | CA45 | Un échec de composition entraîne un substitut sans modifier le joueur. | OUVERT | À établir |
-| CA46 | Une indisponibilité non récupérable du cache entraîne un résultat contrôlé. | OUVERT | À établir |
-| CA47 | Les erreurs temporaires sont soumises à une politique de temporisation vérifiable. | OUVERT | À établir |
-| CA48 | Les erreurs durables ne déclenchent pas de répétitions illimitées. | OUVERT | À établir |
+| CA46 | Une indisponibilité non récupérable du cache entraîne un résultat contrôlé. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; R26-01 CACHE_UNAVAILABLE contrôlé. |
+| CA47 | Les erreurs temporaires sont soumises à une politique de temporisation vérifiable. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; backoff cinq catégories. |
+| CA48 | Les erreurs durables ne déclenchent pas de répétitions illimitées. | PARTIEL | CI 49396859887 Linux/Windows, 21/21 par plateforme ; TTL et configuration ; ressources restantes. |
 | CA49 | Le substitut est disponible sans moteur de composition ni cache fonctionnel. | VALIDÉ | CI 49394270340 : publication 25c017215693c05d380b20c37b9b8ec3af74042b ; jobs 152026492646, 152026799619 et 152026799721 ; N01 autonome, 16 variantes et manifeste vérifiés. |
 | CA50 | Le substitut respecte le profil autorisé et conserve un statut distinct. | OUVERT | À établir |
 | CA51 | Une demande non autorisée ne retourne aucune image, y compris un substitut. | OUVERT | À établir |
 | CA52 | Les accès aux chemins non autorisés sont bloqués. | OUVERT | À établir |
 | CA53 | Aucun chemin interne ni diagnostic sensible n'est exposé au consommateur. | OUVERT | À établir |
 | CA54 | Aucun substitut n'est enregistré comme portrait permanent ou véritable rendu en cache. | OUVERT | À établir |
-| CA55 | Le portrait véritable redevient accessible après résolution de l'incident. | OUVERT | À établir |
-| CA56 | Les compteurs distinguent les succès, absences normales, erreurs et refus. | OUVERT | À établir |
-| CA57 | L'échec d'une résolution n'empêche pas une résolution indépendante valide. | OUVERT | À établir |
+| CA55 | Le portrait véritable redevient accessible après résolution de l'incident. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; R26-01 retour ready. |
+| CA56 | Les compteurs distinguent les succès, absences normales, erreurs et refus. | PARTIEL | CI 49396859887 Linux/Windows, 21/21 par plateforme ; absence/incident/substitut démontrés ; refus/succès à consolider. |
+| CA57 | L'échec d'une résolution n'empêche pas une résolution indépendante valide. | PARTIEL | CI 49396859887 Linux/Windows, 21/21 par plateforme ; R26-02 cache/custom ; inspection restante. |
 | CA58 | L'indisponibilité du substitut est traitée explicitement sans boucle récursive. | OUVERT | À établir |
 | CA59 | Les nouvelles frontières fonctionnelles sont qualifiées sous Linux et Windows. | OUVERT | À établir |
 | CA60 | Les preuves des 70 décisions et des 60 critères permettent de clôturer GAP25 et GAP26. | OUVERT | À établir |
@@ -84,26 +84,26 @@ Formulations originales extraites sans modification du référentiel fonctionnel
 | CA78 | Un portrait personnalisé non carré conserve ses proportions et son original. | OUVERT | À établir |
 | CA79 | Les variantes personnalisées et procédurales ne présentent aucune collision d'espace d'identification. | OUVERT | À établir |
 | CA80 | Les réponses HTTP ne divulguent pas l'existence d'une ressource protégée. | OUVERT | À établir |
-| CA81 | Chaque incident testé est associé à une classification correcte. | OUVERT | À établir |
-| CA82 | Les délais exponentiels respectent les paramètres configurés. | OUVERT | À établir |
-| CA83 | La variation aléatoire respecte les limites autorisées. | OUVERT | À établir |
-| CA84 | Une demande pendant la temporisation ne déclenche aucune nouvelle composition. | OUVERT | À établir |
-| CA85 | La suspension prolongée intervient au seuil d'échecs configuré. | OUVERT | À établir |
-| CA86 | Un véritable succès réinitialise les compteurs d'échecs concernés. | OUVERT | À établir |
-| CA87 | Une erreur durable n'entraîne pas de boucle de régénération. | OUVERT | À établir |
-| CA88 | Le coupe-circuit s'ouvre au seuil technique configuré. | OUVERT | À établir |
-| CA89 | Une seule tentative simultanée de contrôle est autorisée en HALF_OPEN. | OUVERT | À établir |
-| CA90 | Un incident indépendant ne bloque pas les autres portraits. | OUVERT | À établir |
+| CA81 | Chaque incident testé est associé à une classification correcte. | PARTIEL | CI 49396859887 Linux/Windows, 21/21 par plateforme ; injections ciblées ; taxonomie exhaustive restante. |
+| CA82 | Les délais exponentiels respectent les paramètres configurés. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; backoff cinq catégories. |
+| CA83 | La variation aléatoire respecte les limites autorisées. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; jitter extrêmes. |
+| CA84 | Une demande pendant la temporisation ne déclenche aucune nouvelle composition. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; suppression de nouvelle tentative. |
+| CA85 | La suspension prolongée intervient au seuil d'échecs configuré. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; suspension au dixième échec. |
+| CA86 | Un véritable succès réinitialise les compteurs d'échecs concernés. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; success efface état négatif. |
+| CA87 | Une erreur durable n'entraîne pas de boucle de régénération. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; durable TTL et suppression. |
+| CA88 | Le coupe-circuit s'ouvre au seuil technique configuré. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; seuil circuit 5/30s. |
+| CA89 | Une seule tentative simultanée de contrôle est autorisée en HALF_OPEN. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; HALF_OPEN exclusif. |
+| CA90 | Un incident indépendant ne bloque pas les autres portraits. | PARTIEL | CI 49396859887 Linux/Windows, 21/21 par plateforme ; cache/custom isolés ; inspection restante. |
 | CA91 | Une panne Python n'empêche pas la livraison d'un véritable rendu valide en cache. | VALIDÉ | CI 49398001638 (L3), 49399600919 (redémarrage), 49470772488 (configuration), 49470772509 Linux et 49471130352 Windows (HTTP natif), 49471486688 Linux/Windows (échec réel de la sonde, repli authentifié, rejet falsification/absence). R26-05 clôturé par preuves complémentaires ; panne du processus avec fichiers runtime intacts. |
-| CA92 | Le cache négatif respecte ses plafonds de mémoire et d'entrées. | OUVERT | À établir |
-| CA93 | Un dépassement de délai produit un résultat contrôlé, sans fichier partiel. | OUVERT | À établir |
+| CA92 | Le cache négatif respecte ses plafonds de mémoire et d'entrées. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; LRU et plafonds comptabilisés. |
+| CA93 | Un dépassement de délai produit un résultat contrôlé, sans fichier partiel. | PARTIEL | CI 49396859887 Linux/Windows, 21/21 par plateforme ; timeout contrôlé ; absence fichier partiel natif restante. |
 | CA94 | Les 16 variantes du substitut sont décodables et conformes aux profils demandés. | VALIDÉ | CI 49394270340 : publication 25c017215693c05d380b20c37b9b8ec3af74042b ; jobs 152026492646, 152026799619 et 152026799721 ; N01 autonome, 16 variantes et manifeste vérifiés. |
 | CA95 | Les substituts sont disponibles sans Python ni cache L2/L3. | VALIDÉ | CI 49394270340 : publication 25c017215693c05d380b20c37b9b8ec3af74042b ; jobs 152026492646, 152026799619 et 152026799721 ; N01 autonome, 16 variantes et manifeste vérifiés. |
 | CA96 | Les opérations d'éviction graphique ne suppriment aucun substitut permanent. | VALIDÉ | CI 49394270340 : publication 25c017215693c05d380b20c37b9b8ec3af74042b ; jobs 152026492646, 152026799619 et 152026799721 ; N01 autonome, 16 variantes et manifeste vérifiés. |
 | CA97 | L'indisponibilité du substitut retourne une erreur explicite sans récursion. | OUVERT | À établir |
-| CA98 | Un changement pertinent de source invalide l'état d'échec correspondant. | OUVERT | À établir |
-| CA99 | Une récupération restitue le véritable portrait sans mutation des données players. | OUVERT | À établir |
-| CA100 | Les métriques et journaux démontrent la maîtrise des erreurs, tentatives et récupérations. | OUVERT | À établir |
+| CA98 | Un changement pertinent de source invalide l'état d'échec correspondant. | PARTIEL | CI 49396859887 Linux/Windows, 21/21 par plateforme ; changement configuration ; changement ressources restant. |
+| CA99 | Une récupération restitue le véritable portrait sans mutation des données players. | PARTIEL | CI 49396859887 Linux/Windows, 21/21 par plateforme ; récupération ready ; preuve mutation native restante. |
+| CA100 | Les métriques et journaux démontrent la maîtrise des erreurs, tentatives et récupérations. | PARTIEL | CI 49396859887 Linux/Windows, 21/21 par plateforme ; compteurs testés ; journaux agrégés restants. |
 | CA101 | Une demande non authentifiée ne délivre aucun portrait. | OUVERT | À établir |
 | CA102 | Un joueur visible et autorisé peut être consulté indépendamment de son propriétaire. | OUVERT | À établir |
 | CA103 | La modification de l'identifiant d'un joueur ne permet pas de contourner ses droits. | OUVERT | À établir |
