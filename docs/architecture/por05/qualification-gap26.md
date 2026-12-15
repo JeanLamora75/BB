@@ -1,6 +1,6 @@
 # GAP26 — Consolidation des preuves
 
-Statut : OUVERT — six réserves techniques suivies clôturées dans leurs périmètres qualifiés ; contrôle de couverture intégrale restant. CA91 et N01 inchangés. Référentiel original inchangé.
+Statut : périmètre propre GAP26 consolidé par preuves ciblées ; clôture globale conditionnée aux exigences transversales GAP25/GAP26. Six réserves techniques closes dans leurs périmètres. CA91 et N01 inchangés.
 
 ## Preuves
 - N01 : CI 49394270340, publication 25c017215693c05d380b20c37b9b8ec3af74042b, 16 variantes.
@@ -62,3 +62,28 @@ GAP26 reste OUVERT : D41/D101 (classification interne explicite des six familles
 ## D41 / D101 / D66 / D106 — correction ciblée
 
 Taxonomie interne E1–E6, récupération dérivée de la classification, compteurs croisés mode/résultat à cardinalité finie, garde d'une inspection native et d'une matérialisation par requête. Une inspection non génératrice suivie d'une matérialisation constitue une seule tentative de production ; réparations POR04 internes inchangées. Ce choix interprète G26-A03 sans interdire la lecture préalable. Tests dédiés publiés ; verdicts des quatre décisions restent partiels jusqu'à preuve CI. Les six réserves closes ne sont pas rouvertes.
+
+## Consolidation du périmètre propre — CI 49475029964
+
+CI 49475029964, jobs 152304409039 Linux et 152304408625 Windows, 4/4 chacun, aucun échec ni skip ; commit 11af106d203c7731a4a42ae5d5f5cb529f7644fc.
+
+- D41 : VALIDÉ — Six familles E1–E6 explicites, codes publics stables ; test de classification représentatif.
+- D66 : VALIDÉ — Compteurs croisés bornés à 25 combinaisons ; test des quatre modes, métadonnées et erreur avant identification.
+- D101 : VALIDÉ — Classification interne et choix de rétention/backoff selon cause injectée ; complément attribution CI 49474464617.
+- D106 : VALIDÉ — Une inspection non génératrice et une matérialisation maximum par demande ; rejet d'une seconde inspection native, aucun retry interne au résolveur ; complément CI 49396859887.
+
+Toutes les lignes D41–D60, D66–D68 et D101–D130 ainsi que CA41–CA58 (hors CA52) et CA81–CA100 sont désormais marquées VALIDÉ dans les matrices. Ce constat est une consolidation des preuves ciblées, pas une nouvelle campagne intégrale. Le test D101 injecte une cause durable ; le test D66 couvre des combinaisons représentatives, non les 25 combinaisons possibles. D106 considère l'inspection non génératrice et la matérialisation comme une seule tentative de production. Aucun changement de code ni rejeu ; N01 et CA91 inchangés.
+
+## Transmission exclusive à GAP25 — exigences communes non closes
+
+- POR05-D61 — Vérifier les droits applicables avant de restituer un portrait.
+- POR05-D63 — Réutiliser les protections de chemins et de fichiers qualifiées dans POR04.
+- POR05-D64 — Ne jamais exposer directement les chemins internes du serveur.
+- POR05-D65 — Déléguer la mutualisation des demandes graphiques concurrentes à POR04.
+- POR05-D69 — Réutiliser les preuves POR01–POR04 pour les composants inchangés.
+- POR05-D70 — Conditionner la clôture de POR05 à la démonstration complète de GAP25 et GAP26.
+- CA52 — Les accès aux chemins non autorisés sont bloqués.
+- CA59 — Les nouvelles frontières fonctionnelles sont qualifiées sous Linux et Windows.
+- CA60 — Les preuves des 70 décisions et des 60 critères permettent de clôturer GAP25 et GAP26.
+
+Ne pas rouvrir les six réserves techniques. Réutiliser les preuves de GAP26 dans la qualification commune ; clôture globale GAP26 et POR05 conditionnée à la vérification des exigences transversales et des critères de clôture. Les autres exigences propres à GAP25 et sécurité restent dans leurs périmètres respectifs. Aucun changement de main ou Jira.
