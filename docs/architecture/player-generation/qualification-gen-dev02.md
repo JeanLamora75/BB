@@ -1,6 +1,6 @@
 # GEN-DEV02 — Interface et persistance
 
-Implémentation publiée ; preuves serveur acquises, interface à requalifier après correction ciblée. GEN-DEV01 et ses huit groupes de tests préservés, aucune modification du moteur.
+Implémentation publiée ; preuves serveur, PostgreSQL et Chromium acquises dans leur périmètre testé. GEN-DEV02 reste ouvert pour CA47, CA48 et CA49. GEN-DEV01 et ses huit groupes de tests préservés, aucune modification du moteur.
 
 - Formulaire modal Data Studio, catalogue réel, postes compatibles, quantité, ratio et confirmation de l'arrondi ; prévisualisation des 42 valeurs hors horodatages.
 - Routes POST locales protégées par le jeton administratif existant ; brouillon serveur unique en mémoire, annulation et nouveau tirage explicites.
@@ -70,3 +70,37 @@ A = acquis ciblé ; P = partiel. Aucun statut de production.
 | GEN-CA49 | P | Jeton absent, origine interdite, reçu altéré et ligne préexistante intacte ; rôle applicatif minimal et autres routes à qualifier. |
 
 Total 10 A, 7 P. Cumul global 40 acquis ciblés sur 50, 7 partiels GEN-DEV02, CA42 partiel, CA37 et CA50 ouverts. Les huit groupes GEN-DEV01 et 30 acquis restent inchangés. Les erreurs SQL target/metric de l'aperçu général sont hors périmètre, aucune modification. GEN-DEV03 non commencé.
+
+## CI 49639550690 — Chromium réussi
+Commit 0c1566d9560de1fc701f9573aa30c3b27d1db24a, job 152882419032, SUCCESS le 15 décembre 2026 à 20:28 UTC. Les deux marqueurs PASS sont « GEN02 Chromium compatible posts, explicit rounding, redraw and confirmation » et « GEN02 browser-only persisted count and sentinel ». Le workflow ciblé a exécuté le parcours navigateur, confirmé deux insertions et préservé le joueur sentinelle. Aucun défaut nouveau constaté. Aucun correctif supplémentaire, aucun rejeu des groupes serveur/PostgreSQL précédemment acquis.
+
+### Matrice consolidée (17 critères)
+A = acquis ciblé, P = partiel. Les preuves sont cumulatives, circonscrites aux scénarios effectivement exécutés.
+| Critère | Statut | Preuve |
+|---|---|---|
+| GEN-CA01 | A | Catalogue serveur de quatre races, sélecteur Chromium et sélection humaine/naine. |
+| GEN-CA02 | A | Nain refusé côté serveur, prévisualisation désactivée pour nain dans Chromium, parcours humain valide. |
+| GEN-CA03 | A | Quantité valide côté serveur et saisie Chromium de 2 et 3. |
+| GEN-CA04 | A | Quatre quantités invalides refusées par le serveur. |
+| GEN-CA05 | A | Lot exclusivement masculin. |
+| GEN-CA06 | A | Lot exclusivement féminin. |
+| GEN-CA07 | A | Effectifs exacts 4/7. |
+| GEN-CA08 | A | Refus serveur sans confirmation, case d'arrondi exigée dans Chromium. |
+| GEN-CA20 | A | Destinations PostgreSQL réelles de qualification ; pas une recette de la carte de production. |
+| GEN-CA36 | A | 44 champs et horodatages natifs, contrainte SQL forcée. |
+| GEN-CA43 | A | Prévisualisation sans insertion. |
+| GEN-CA44 | A | Annulation/remplacement côté serveur, nouveau tirage Chromium. |
+| GEN-CA45 | A | UUID et 42 valeurs SQL identiques au lot prévisualisé. |
+| GEN-CA46 | A | Rollback complet sur le deuxième INSERT. |
+| GEN-CA47 | P | Répétition séquentielle du reçu acquise ; reprise causale durable restante. |
+| GEN-CA48 | P | Refus de la révision destination acquise ; coordination JSON et concurrence restantes. |
+| GEN-CA49 | P | Refus HTTP testés et sentinelle intacte ; rôle applicatif minimal et couverture des quatre routes restantes. |
+
+14 A, 3 P. Global : 44 A, 4 P (CA42, CA47–49), 2 O (CA37, CA50), soit 50. Les 30 acquis GEN-DEV01 et huit groupes de tests restent préservés.
+
+### Seules preuves résiduelles GEN-DEV02
+- R47 : preuve de confirmation durable indépendante des valeurs modifiables des joueurs et du secret éphémère, atomique avec les insertions. Qualifier confirmation concurrente, perte effective de réponse après COMMIT, reprise après redémarrage avec session authentifiée, reprise après modification légitime, rollback sans preuve de succès et absence de doublons. Une nouvelle preuve de persistance peut nécessiter un registre distinct et une migration autorisée ; aucune modification des 44 champs n'est présupposée.
+- R48 : qualifier refus après modification des noms, profils sportifs et morphologie entre aperçu et confirmation, concurrence géographique et coordination des modifications via les services natifs jusqu'au COMMIT. Documenter explicitement la frontière de confiance des modifications directes externes aux services ; ne pas prétendre qu'un verrou PostgreSQL couvre les fichiers JSON.
+- R49 : qualifier les quatre routes avec jeton absent/invalide, origine étrangère, reçu altéré et session autorisée ; exécuter les parcours nécessaires avec rôle PostgreSQL applicatif natif de qualification (bb_test), vérifier les opérations interdites et la préservation des fiches existantes. Ne pas étendre les privilèges sans justification. Les preuves en bb_owner restent acquises mais ne valent pas preuve des droits minimaux.
+
+Ces trois réserves demandent un travail ciblé ultérieur ; aucune solution architecturale n'est publiée dans ce commit documentaire. CA37 (homologation), CA42 (association différée réelle) et CA50 (GEN-DEV03) demeurent hors périmètre de cette étape. Aucun nouveau test lancé, aucune modification du moteur, de l'interface, des workflows, de main ou Jira. POR07/POR08 suspendus.
