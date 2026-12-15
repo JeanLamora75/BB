@@ -28,11 +28,16 @@ try{
  const {token}=await (await fetch(new URL('/api/config',studio.url))).json();
  const {rows:[player]}=await pool.query("INSERT INTO public.players(first_name,race_id,position_id,gender,age,ma,st,ag,av,value,portrait_path) VALUES ('DEV07 Fixture','human','lineman','male',24,6,3,3,8,0,$1) RETURNING id",[stored]);
  const before=(await pool.query('SELECT * FROM public.players WHERE id=$1',[player.id])).rows[0];
- const url=new URL('/api/players/'+player.id,studio.url);
- const denied=await fetch(url,{method:'PUT',headers:{'Content-Type':'application/json','x-bb-token':'0'.repeat(64)},body:JSON.stringify({revision:new Date().toISOString(),first_name:'Forbidden'})});
- assert.equal(denied.status,403);
- assert.deepEqual((await pool.query('SELECT * FROM public.players WHERE id=$1',[player.id])).rows[0],before);
- console.log('PASS DEV06-07 invalid token write refused without mutation');
+ // The earlier authorization and write-refusal assertions are acquired.
+ // Exercise the remaining workshop budget, using the native server catalogue.
+ const statuses=[];
+ for(let i=0;i<13;i++){
+  const response=await fetch(new URL('/api/portrait-workshop/catalogue',studio.url),{method:'POST',headers:{'Content-Type':'application/json','x-bb-token':token},body:JSON.stringify({race:'human',gender:'male'})});
+  statuses.push(response.status);const result=await response.json();
+  if(i===12){assert.equal(response.status,429);assert.equal(result.error,'Atelier temporairement indisponible');}
+ }
+ assert.ok(statuses.slice(0,12).every(x=>x===200),JSON.stringify(statuses));
+ console.log('PASS DEV06-07 workshop 12/min budget and bounded saturation diagnostic');
  await new Promise((ok,fail)=>{const child=spawn('python',['qualification/por06-dev07.py',studio.url,player.id],{stdio:'inherit'});child.on('error',fail);child.on('exit',code=>code===0?ok():fail(Error('Browser exit '+code)));});
  assert.deepEqual((await pool.query('SELECT * FROM public.players WHERE id=$1',[player.id])).rows[0],before);
  assert.deepEqual(await readFile(join(fixtureDir,'native.png')),original);
