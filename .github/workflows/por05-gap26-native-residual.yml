@@ -28,4 +28,4 @@ jobs:
       - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt psutil
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
-      - run: node --test qualification/por05-gap26-native-residual.test.mjs
+      - run: node --test --test-name-pattern="R26-01 custom content replacement" qualification/por05-gap26-native-residual.test.mjs

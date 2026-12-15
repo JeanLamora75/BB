@@ -7,7 +7,7 @@ function deadline(p,ms){let timer;return Promise.race([p,new Promise((_,reject)=
 export class PortraitResolver{
  constructor({authenticate,authorize,snapshot,inspect,materialize,neutral,resourceEpochFor,customSourceFor,journal=()=>{},quotas=new Quotas(),negative,now=Date.now,resolutionMs=3000,totalMs=5000}){
   for(const f of [authenticate,authorize,snapshot,inspect,materialize,neutral])if(typeof f!=='function')throw TypeError('Missing portrait dependency');
-  Object.assign(this,{authenticate,authorize,snapshot,inspect,materialize,neutral,resourceEpochFor,journal,quotas,negative:negative??new NegativeCache({now}),now,resolutionMs,totalMs,circuits:{python:new CircuitBreaker({now}),cache:new CircuitBreaker({now}),custom:new CircuitBreaker({now})},metrics:new Map(),probes:new Set(),journalWindow:null});
+  Object.assign(this,{authenticate,authorize,snapshot,inspect,materialize,neutral,resourceEpochFor,customSourceFor,journal,quotas,negative:negative??new NegativeCache({now}),now,resolutionMs,totalMs,circuits:{python:new CircuitBreaker({now}),cache:new CircuitBreaker({now}),custom:new CircuitBreaker({now})},metrics:new Map(),probes:new Set(),journalWindow:null});
  }
  count(k){this.metrics.set(k,(this.metrics.get(k)??0)+1);}
  report(){return Object.fromEntries(this.metrics);}

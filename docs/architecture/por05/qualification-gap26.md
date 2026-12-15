@@ -25,3 +25,9 @@ Correction complémentaire : exclusivité de la matérialisation après suspensi
 ## Qualification 49472556846
 
 SUCCESS Linux 152296273357 et Windows 152296272733, 4/4 chacun. Contrôle exclusif matérialisation, classes de substitution, absence de mutation du snapshot, refus sans image et budget expiré validés. Dernière qualification native ciblée : remplacement d'un original personnalisé sans révision métier et publication L3 tardive après timeout ; résultats à établir. CA91 et N01 inchangés.
+
+## Qualification native 49473183264
+
+R26-04 : PASS Linux 152298341443 (26802 octets, SHA-256 db742addb5c038a8ef08b38973bbfcc14fa746e1deed470a76cdfc34268f31ff) et Windows 152298341751 (26981 octets, SHA-256 9e49e6d301b93eb87c8d478b2ef09513a945e5a7ade33de16e4ab5f78e9e7dae). Publication L3 tardive, relecture, nettoyage et absence de mutation démontrés. R26-04 clôturé dans ce périmètre.
+
+R26-01 : FAIL sur les deux plateformes : CUSTOM_MISSING persiste après création du fichier. Cause constatée : customSourceFor accepté au constructeur mais omis de Object.assign. Raccordement corrigé ; workflow limité au scénario R26-01 défaillant. N01 et CA91 inchangés. GAP26 reste ouvert.
