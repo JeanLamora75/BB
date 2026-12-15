@@ -40,3 +40,20 @@ jobs:
         env:
           POR06_DEV04_CI: '1'
           POR06_DATABASE_URL: postgresql://bb_owner:por06_ci_only@127.0.0.1:55439/bb_test
+  windows-runtime:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: corepack pnpm install --frozen-lockfile
+      - run: node --check scripts/bb-portrait-portable.mjs
+      - run: node --check scripts/data-studio/launch.mjs
+      - run: node scripts/bb-portrait-portable.mjs --studio-runtime --verify-runtime
+      - shell: pwsh
+        run: |
+          $python = Resolve-Path .bb-portrait-runtime/python-3.12.10-gfx-v2-h04-studio-amd64/python.exe
+          & $python -c "from scripts.portraits.v2.por02.generator import Generator; from scripts.portraits.v2.por03.composer import Composer; from pathlib import Path; g=Generator(Path.cwd()); c=g.generate('human','male',mode='qualification'); assert c['ok']; assert Composer(Path.cwd()).compose({'config':c['config'],'mode':'qualification','context':{}})['ok']; print('PASS Windows portable native generation/composition')"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

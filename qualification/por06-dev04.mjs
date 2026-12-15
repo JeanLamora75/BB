@@ -39,8 +39,23 @@ print(json.dumps(g["config"]))`],{encoding:'utf8',timeout:120000});
  const fixture=await seed(null,stored);
  const count=async()=>Number((await pool.query('SELECT count(*) FROM public.players')).rows[0].count);
  const initialCount=await count();
- // P04-01, API P04-02/04/05 and P04-09 acquired in CI 49578254248; no replay.
- await new Promise((ok,fail)=>{const child=spawn('python',['qualification/por06-dev04.py',studio.url,fixture.id],{stdio:'inherit'});child.on('error',fail);child.on('exit',code=>code===0?ok():fail(Error('Browser exit '+code)));});
+ // Residual P04-02: other native species, with real positive qualification.
+ const call=async(action,data)=>{
+  const response=await fetch(new URL('/api/portrait-workshop/'+action,studio.url),{method:'POST',headers:{'Content-Type':'application/json','x-bb-token':token},body:JSON.stringify(data)});
+  return {status:response.status,body:await response.json()};
+ };
+ for(const race of ['orc','elf','dwarf']){
+  const generated=await call('generate',{race,gender:'male',existing:false,replace:false});
+  assert.equal(generated.status,200,JSON.stringify(generated.body));assert.equal(generated.body.config.identity.speciesId,race);
+  const preview=await call('preview',{race,gender:'male',config:generated.body.config});
+  assert.equal(preview.status,200,JSON.stringify(preview.body));const png=Buffer.from(preview.body.png,'base64');
+  assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a');assert.equal(png.readUInt32BE(16),256);assert.equal(png.readUInt32BE(20),256);
+  console.log('PASS P04-02/04 remaining native species '+race);
+ }
+ const concurrent=await Promise.all([call('preview',{race:'human',gender:'male',config}),call('preview',{race:'human',gender:'male',config})]);
+ assert.deepEqual(concurrent.map(x=>x.status).sort(),[200,429]);
+ console.log('PASS P04-08 actual simultaneous preview refusal');
+ // No browser replay here. Remaining browser scenarios use separate targeted fixture/session.
  assert.equal(await count(),initialCount);assert.deepEqual(await row(fixture.id),fixture);assert.deepEqual(await readFile(join(fixtureDir,'native.png')),original);
  console.log('PASS P04-10 player count, persisted row and original bytes unchanged');
 }finally{try{if(studio)await studio.close();else await pool.end();}finally{if(fixtureCreated)await rm(fixtureDir,{recursive:true,force:true});await rm(root,{recursive:true,force:true});}}

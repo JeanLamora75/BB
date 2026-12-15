@@ -1,4 +1,7 @@
 import { createInterface } from 'node:readline/promises';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import {join} from 'node:path';
 import { launch } from './launcher-core.mjs';
 import { diagnose } from './postgres-doctor.mjs';
 import { runDataStudioSession } from './browser-session.mjs';
@@ -24,6 +27,23 @@ if(process.platform!=='win32'||process.arch!=='x64'||major<22||(major===22&&mino
   const progress=message=>{stage=message;console.log('[BB] '+message);};
   progress(stage);
   try{
+    const root=fileURLToPath(new URL('../../',import.meta.url));
+    progress('Verification des dependances Node.js');
+    try{await import('pg');await import('sharp');}catch{
+      if(!/^(o|oui)$/i.test((await question('Installer les dependances Node.js verrouillees du projet ? [o/N] ')).trim()))throw Error('BB-DATA-001 : dependances Node.js absentes.');
+      const install=spawnSync('cmd.exe',['/d','/s','/c','corepack pnpm install --frozen-lockfile'],{cwd:root,stdio:'inherit',windowsHide:true});
+      if(install.status!==0)throw Error('BB-DATA-001 : dependances Node.js absentes.');
+    }
+    progress('Preparation du runtime graphique portable');
+    const python=join(root,'.bb-portrait-runtime','python-3.12.10-gfx-v2-h04-studio-amd64','python.exe');
+    // Suspend readline while the portable preparer asks its own consent.
+    io.pause();
+    const prepared=spawnSync(process.execPath,[join(root,'scripts','bb-portrait-portable.mjs'),'--studio-runtime'],{cwd:root,stdio:'inherit',windowsHide:true});
+    io.resume();
+    if(prepared.status!==0)throw Error('BB-GFX-001 : runtime graphique indisponible');
+    process.env.BB_PORTRAIT_PYTHON=python;
+    const experimental=/^(o|oui)$/i.test((await question('Activer les essais de portraits candidats (sans sauvegarde) ? [o/N] ')).trim());
+    process.env.BB_STUDIO_PORTRAIT_EXPERIMENTAL=experimental?'1':'0';
     const {prepareBinaries}=await import('./postgres-archive.mjs');
     const {prepareCluster}=await import('./postgres-config.mjs');
     const {createPostgresRuntime}=await import('./postgres-runtime.mjs');
