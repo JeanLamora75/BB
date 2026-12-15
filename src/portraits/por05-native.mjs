@@ -29,7 +29,7 @@ export class NativeBridge{
    if(this.child!==child||!this.active)return;
    let v;try{if(line.length>12*1024*1024)throw Error();v=JSON.parse(line);if(!v||typeof v!=='object')throw Error();}catch{return broken();}
    const j=this.active;this.active=null;clearTimeout(j.watchdog);
-   if(v.error)j.reject(failure(v.error));
+   if(v.error){const e=failure(v.error);if(['python','cache'].includes(v.dependency))e.dependency=v.dependency;j.reject(e);}
    else{if(v.bytes)v.bytes=Buffer.from(v.bytes,'base64');j.resolve(v);}
    this.dispatch();
   });

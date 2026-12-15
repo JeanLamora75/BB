@@ -41,3 +41,7 @@ R26-04 et R26-05 clôturés dans leurs périmètres acquis ; N01 inchangé. R26-
 R26-02 reste partiel : dans scripts/portraits/v2/por05_bridge.py, OSError est globalement assimilée à CACHE_UNAVAILABLE et TimeoutError à SERVICE_BUSY indépendamment de la phase. Dans por05-resolver.mjs, guarded(inspect) appelle finish(success) sur les circuits Python/cache même si l'inspection ne compose pas ; une inspection réussie entre deux échecs de composition peut effacer le compteur de composition. Ces constats statiques empêchent une clôture intégrale D42/D101/D114/CA81/CA90. D66/CA100 restent partiels pour la couverture des compteurs. Les exigences partagées GAP25 et sécurité (notamment CA52/59/60) ne sont pas déclarées closes.
 
 GAP26 OUVERT. Aucun nouveau test ni modification applicative dans cette consolidation. CA91 intact.
+
+## Correction R26-02-A/B et R26-03
+
+Attribution à la frontière disque POR04 et projection/composition, conservation du tag interne dans le pont Node, circuits inspection distincts des circuits matérialisation, compteurs bornés par phase et dépendance. Tests ciblés Python/Node publiés ; verdict en attente de CI. Aucun changement de POR04, N01 ou CA91.

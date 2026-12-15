@@ -7,7 +7,7 @@ function deadline(p,ms){let timer;return Promise.race([p,new Promise((_,reject)=
 export class PortraitResolver{
  constructor({authenticate,authorize,snapshot,inspect,materialize,neutral,resourceEpochFor,customSourceFor,journal=()=>{},quotas=new Quotas(),negative,now=Date.now,resolutionMs=3000,totalMs=5000}){
   for(const f of [authenticate,authorize,snapshot,inspect,materialize,neutral])if(typeof f!=='function')throw TypeError('Missing portrait dependency');
-  Object.assign(this,{authenticate,authorize,snapshot,inspect,materialize,neutral,resourceEpochFor,customSourceFor,journal,quotas,negative:negative??new NegativeCache({now}),now,resolutionMs,totalMs,circuits:{python:new CircuitBreaker({now}),cache:new CircuitBreaker({now}),custom:new CircuitBreaker({now})},metrics:new Map(),probes:new Set(),journalWindow:null});
+  Object.assign(this,{authenticate,authorize,snapshot,inspect,materialize,neutral,resourceEpochFor,customSourceFor,journal,quotas,negative:negative??new NegativeCache({now}),now,resolutionMs,totalMs,circuits:{python:new CircuitBreaker({now}),cache:new CircuitBreaker({now}),custom:new CircuitBreaker({now}),inspectPython:new CircuitBreaker({now}),inspectCache:new CircuitBreaker({now})},metrics:new Map(),probes:new Set(),journalWindow:null});
  }
  count(k){this.metrics.set(k,(this.metrics.get(k)??0)+1);}
  report(){return Object.fromEntries(this.metrics);}
@@ -46,7 +46,8 @@ export class PortraitResolver{
   const sourceKey=hash(Buffer.from(JSON.stringify([request.playerId,source,player.portrait_config,player.portrait_path,player.revision,epoch,profileKey(p),request.renderId])));
   const inspectKey='inspect:'+sourceKey;
   const classify=e=>fallbackCodes.has(e?.code)?e.code:'RENDER_FAILED';
-  const dependency=code=>code==='CACHE_UNAVAILABLE'?'cache':source==='custom'?'custom':'python';
+  const dependency=(code,e)=>source==='custom'?'custom':['python','cache'].includes(e?.dependency)?e.dependency:code==='CACHE_UNAVAILABLE'?'cache':'python';
+  const observe=(phase,dep)=>this.count('dependency:'+phase+':'+dep);
   const recordFailure=(key,code)=>{
    if(durable.has(code)||Object.hasOwn(recoveryPolicies,code))this.negative.fail(key,code,{durable:durable.has(code)});
    if(code==='RESOLUTION_TIMEOUT')this.count('timeout');
@@ -62,10 +63,10 @@ export class PortraitResolver{
    for(const name of names){const c=this.circuits[name],t=c.acquire();if(!t){for(const [x,y] of tickets)finish(x,y,'business');this.count('circuit:suppressed');throw failure('SERVICE_BUSY');}tickets.push([c,t,name]);}
    if(probe)this.probes.add(key);
    try{if(entry)this.count('retry:attempt');const v=await run();recordSuccess(key);for(const [c,t] of tickets)finish(c,t,'success');return v;}
-   catch(e){const code=classify(e);for(const [c,t,name] of tickets)finish(c,t,Object.hasOwn(recoveryPolicies,code)&&name===dependency(code)?'technical':'business');recordFailure(key,code);throw e;}
+   catch(e){const code=classify(e),dep=dependency(code,e);observe('inspect',dep);for(const [c,t,name] of tickets)finish(c,t,Object.hasOwn(recoveryPolicies,code)&&name===(dep==='cache'?'inspectCache':'inspectPython')?'technical':'business');recordFailure(key,code);throw e;}
    finally{if(probe)this.probes.delete(key);}
   };
-  const nativeControl={epoch,native:run=>guarded(inspectKey,['python','cache'],run)};
+  const nativeControl={epoch,native:run=>guarded(inspectKey,['inspectPython','inspectCache'],run)};
   const inspectBlocked=typeof this.resourceEpochFor!=='function'?suppressed(inspectKey):null;
   if(inspectBlocked)return fallback(inspectBlocked.code);
   let known;
@@ -113,8 +114,8 @@ export class PortraitResolver{
    else for(const [c,t] of tickets)finish(c,t,'business');
    return result;
   }catch(e){
-   const code=classify(e),technical=Object.hasOwn(recoveryPolicies,code);
-   for(const [c,t,name] of tickets)finish(c,t,technical&&name===dependency(code)?'technical':'business');
+   const code=classify(e),technical=Object.hasOwn(recoveryPolicies,code),dep=dependency(code,e);observe('materialize',dep);
+   for(const [c,t,name] of tickets)finish(c,t,technical&&name===dep?'technical':'business');
    recordFailure(key,code);
    return fallback(code);
   }
