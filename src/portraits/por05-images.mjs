@@ -38,6 +38,7 @@ export async function validateCustomSource(bytes){
   const m=await image.metadata();
   if(!['png','jpeg','webp'].includes(m.format)||!staticContainer(bytes,m.format)||(m.pages??1)!==1||!m.width||!m.height||m.width>4096||m.height>4096||m.width*m.height>pixels)throw Error();
   await image.raw().toBuffer();
+  return {format:m.format,width:m.width,height:m.height,bytes:bytes.length};
  }catch{throw failure('CUSTOM_INVALID');}
 }
 function encode(image,p){return p.format==='png'?image.png():image.webp({lossless:p.lossless,quality:p.quality??100});}

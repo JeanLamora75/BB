@@ -1,3 +1,4 @@
+import {createPortraitLibrary} from '../../src/data-studio/services/portrait-library.mjs';
 import {portraitGeneration} from '../../src/data-studio/services/portrait-generation.mjs';
 import {inspectPortraitHistory} from '../../src/data-studio/services/portrait-history.mjs';
 import {raceStore} from '../../src/data-studio/services/races.mjs';
@@ -33,6 +34,7 @@ async function body(req,limit=65536){
 export async function startDataStudio({port=55434,db:provided,localizationOptions,imageOptions,portraitExperimental=process.env.BB_STUDIO_PORTRAIT_EXPERIMENTAL==='1'}={}){
  const db=provided??await createDatabase('app');let server,labDb,labOpening,portraits;
  const token=randomBytes(32).toString('hex');
+ const library=createPortraitLibrary();let libraryBusy=false;
  let historyBusy=false,historyWindow=0,historyCount=0;
  let generationBusy=false,generationWindow=0,generationCount=0;
  const matches=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s)&&timingSafeEqual(Buffer.from(s),Buffer.from(token));
@@ -54,6 +56,13 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
     return;
    }
    if(path==='/api/players/portrait')return send(res,410,{error:'Utiliser le portrait versionné par identifiant joueur'});
+   const libraryRoute=path.match(/^\/api\/portrait-library\/(list|verify|thumbnail|preview)$/);
+   if(libraryRoute){
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    if(req.method!=='POST')return send(res,405,{error:'Méthode interdite'});
+    if(libraryBusy)return send(res,429,{error:'Bibliothèque temporairement indisponible'});
+    libraryBusy=true;try{return send(res,200,await library(libraryRoute[1],await body(req,8192)));}finally{libraryBusy=false;}
+   }
    const generationRoute=path.match(/^\/api\/portrait-workshop\/(catalogue|generate|validate|preview)$/);
    if(generationRoute){
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
