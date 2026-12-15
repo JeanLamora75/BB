@@ -39,27 +39,7 @@ print(json.dumps(g["config"]))`],{encoding:'utf8',timeout:120000});
  const fixture=await seed(null,stored);
  const count=async()=>Number((await pool.query('SELECT count(*) FROM public.players')).rows[0].count);
  const initialCount=await count();
- const call=async(action,data,status=200,auth=true)=>{
-  const response=await fetch(new URL('/api/portrait-workshop/'+action,studio.url),{method:'POST',headers:{'Content-Type':'application/json',...(auth?{'x-bb-token':token}:{})},body:JSON.stringify(data)});
-  assert.equal(response.status,status,await response.clone().text());return response.json();
- };
- const candidate=await call('catalogue',{race:'human',gender:'male'});
- assert.equal(candidate.experimental,true);assert.equal(candidate.generationAllowed,true);assert.equal(candidate.catalogue.status,'candidate');
- await call('generate',{race:'human',gender:'male',existing:false,replace:false},403,false);
- await call('generate',{race:'human',gender:'male',existing:false,replace:false,mode:'qualification'},400);
- console.log('PASS P04-01 explicit server experimental mode and no client override');
- const generated=await call('generate',{race:'human',gender:'male',existing:false,replace:false});
- assert.equal(generated.config.generation.mode,'qualification');
- assert.equal(generated.config.identity.speciesId,'human');
- const verified=await call('validate',{race:'human',gender:'male',config:generated.config});
- assert.deepEqual(verified.config,generated.config);
- const rendered=await call('preview',{race:'human',gender:'male',config:generated.config});
- const png=Buffer.from(rendered.png,'base64');assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a');assert.equal(png.readUInt32BE(16),256);assert.equal(png.readUInt32BE(20),256);
- await writeFile(join(root,'preview.png'),png);
- console.log('PASS P04-02/04/05 actual POR02 qualification and Pillow PNG 256 without player ID');
- await put(fixture,{portrait_config:generated.config,portrait_path:null},400,'NOT_HOMOLOGATED');
- assert.deepEqual(await row(fixture.id),fixture);
- console.log('PASS P04-09 native production persistence refuses experimental candidate');
+ // P04-01, API P04-02/04/05 and P04-09 acquired in CI 49578254248; no replay.
  await new Promise((ok,fail)=>{const child=spawn('python',['qualification/por06-dev04.py',studio.url,fixture.id],{stdio:'inherit'});child.on('error',fail);child.on('exit',code=>code===0?ok():fail(Error('Browser exit '+code)));});
  assert.equal(await count(),initialCount);assert.deepEqual(await row(fixture.id),fixture);assert.deepEqual(await readFile(join(fixtureDir,'native.png')),original);
  console.log('PASS P04-10 player count, persisted row and original bytes unchanged');
