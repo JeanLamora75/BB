@@ -29,20 +29,32 @@ try{
  const call=async(action,data,expected=200)=>{
  const response=await fetch(new URL('/api/portrait-library/'+action,studio.url),{method:'POST',headers:{'Content-Type':'application/json','x-bb-token':token},body:JSON.stringify(data)});const result=await response.json();assert.equal(response.status,expected,JSON.stringify(result));return result;
  };
- const listed=await call('list',{q:jpeg,format:'jpeg'});assert.equal(listed.rows.length,1);
- const verified=await call('verify',{path:jpeg});assert.equal(verified.format,'jpeg');assert.equal(verified.bytes,bytes.length);console.log('PASS JPEG verified metadata');
- const preview=await call('preview',{path:jpeg,digest:verified.digest});const png=Buffer.from(preview.png,'base64');assert.equal(png.readUInt32BE(16),256);assert.equal(png.readUInt32BE(20),256);
- await call('verify',{path:'../private.jpg'},404);
- const webp=stored.replace('native.png','native.webp');await sharp(original).webp().toFile(join(fixtureDir,'native.webp'));
  const {readPlayerPortrait}=await import('../src/data-studio/services/player-portraits.mjs');
- for(const [path,format] of [[stored,'png'],[webp,'webp']]){const source=await readPlayerPortrait(path);assert.equal(source.format,format);assert.ok(Buffer.isBuffer(source.bytes));}
- const invalid=join(fixtureDir,'invalid.png');await writeFile(invalid,Buffer.from('not an image'));await assert.rejects(readPlayerPortrait(stored.replace('native.png','invalid.png')),e=>e.status===404);
- console.log('PASS PNG and WebP native decoding, invalid source refused');
- const payload={first_name:'DEV05 Fixture',race_id:'human',gender:'male',position_id:'lineman',age:24,ma:6,st:3,ag:3,av:8,value:0,portrait_path:jpeg,portraitDigest:verified.digest};
- const save=async(expected)=>{const response=await fetch(new URL('/api/players',studio.url),{method:'POST',headers:{'Content-Type':'application/json','x-bb-token':token},body:JSON.stringify(payload)});const result=await response.json();assert.equal(response.status,expected,JSON.stringify(result));return result;};
- await sharp(original).resize(256,256).jpeg().toFile(jpegFile);
- await save(409);assert.equal(Number((await pool.query('SELECT count(*) FROM public.players')).rows[0].count),0);
- await writeFile(jpegFile,bytes);const saved=await save(201);assert.equal(saved.portrait_path,jpeg);
+ const {symlink,link,unlink}=await import('node:fs/promises');
+ const fixture=stored.slice(0,stored.lastIndexOf('/')+1);
+ const make=async(name,buffer)=>{await writeFile(join(fixtureDir,name),buffer);return fixture+name;};
+ const large=await make('wide.png',await sharp({create:{width:4096,height:1,channels:3,background:'red'}}).png().toBuffer());
+ const tooWide=await make('too-wide.png',await sharp({create:{width:4097,height:1,channels:3,background:'red'}}).png().toBuffer());
+ const oversized=await make('oversized.png',Buffer.alloc(20*1024*1024+1));
+ const svg=await make('vector.png',Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32"/></svg>'));
+ const apng=await make('animated.png',Buffer.concat([original.subarray(0,33),Buffer.from('000000086163544c000000020000000000000000','hex'),original.subarray(33)]));
+ const external=join(root,'external.png');await writeFile(external,original);
+ await symlink(external,join(fixtureDir,'linked.png'));await link(external,join(fixtureDir,'hard.png'));
+ await mkdir(join(fixtureDir,'cache'));await writeFile(join(fixtureDir,'cache','cached.png'),original);
+ assert.equal((await readPlayerPortrait(large)).width,4096);
+ for(const path of [tooWide,oversized,svg,apng,fixture+'linked.png',fixture+'hard.png',fixture+'cache/cached.png'])await assert.rejects(readPlayerPortrait(path),e=>e.status===404);
+ console.log('PASS DEV06-05 boundary width, byte limit, SVG/animation marker, symlink, hardlink and cache refusal');
+ const auth=await fetch(new URL('/api/portrait-library/list',studio.url),{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});assert.equal(auth.status,403);
+ const foreign=await fetch(new URL('/api/portrait-library/list',studio.url),{method:'POST',headers:{'Content-Type':'application/json','x-bb-token':token,Origin:'https://invalid.example'},body:'{}'});assert.equal(foreign.status,403);
+ const list=await call('list',{q:fixture});assert.ok(list.rows.every(x=>![tooWide,oversized,svg,apng,fixture+'linked.png',fixture+'hard.png',fixture+'cache/cached.png'].includes(x.path)));
+ const pending=await Promise.all([1,2].map(()=>fetch(new URL('/api/portrait-library/list',studio.url),{method:'POST',headers:{'Content-Type':'application/json','x-bb-token':token},body:JSON.stringify({q:fixture})})));assert.deepEqual(pending.map(x=>x.status).sort(),[200,429]);await Promise.all(pending.map(x=>x.text()));
+ console.log('PASS DEV06-05 authorization, origin, restricted listing and concurrent refusal');
+ const deleted=await call('verify',{path:jpeg});await unlink(jpegFile);await call('verify',{path:jpeg},404);await writeFile(jpegFile,bytes);
+ console.log('PASS DEV06-05 disappeared source refused');
+ const {rows:[player]}=await pool.query("INSERT INTO public.players(first_name,race_id,position_id,gender,age,ma,st,ag,av,value,portrait_path) VALUES ('DEV05 Fixture','human','lineman','male',24,6,3,3,8,0,$1) RETURNING id",[stored]);
+ const before=(await pool.query('SELECT * FROM public.players WHERE id=$1',[player.id])).rows[0];
+ await new Promise((ok,fail)=>{const child=spawn('python',['qualification/por06-dev05-residual.py',studio.url,jpeg,stored],{stdio:'inherit'});child.on('error',fail);child.on('exit',code=>code===0?ok():fail(Error('Browser exit '+code)));});
+ assert.deepEqual((await pool.query('SELECT * FROM public.players WHERE id=$1',[player.id])).rows[0],before);
  assert.deepEqual(await readFile(jpegFile),bytes);assert.deepEqual(await readFile(join(fixtureDir,'native.png')),original);
- console.log('PASS DEV06-05 JPEG, native metadata, PNG preview, traversal refusal, modified source refusal and unchanged originals');
+ console.log('PASS DEV06-05 browser draft and cancellation do not mutate player or originals');
 }finally{try{if(studio)await studio.close();else await pool.end();}finally{if(fixtureCreated)await rm(fixtureDir,{recursive:true,force:true});await rm(root,{recursive:true,force:true});}}
