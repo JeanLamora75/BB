@@ -1,6 +1,6 @@
 # GEN-DEV01 — Moteur de génération
 
-Statut : implémentation publiée, cinq sous-tests acquis cumulés ; qualification complémentaire minimale requise avant clôture moteur. Référentiel fonctionnel inchangé (38 décisions, 50 critères, 44 champs, 8 stories, 3 lots, 4 campagnes).
+Statut : GEN-DEV01 clôturé dans son périmètre moteur ; huit sous-tests acquis cumulés ; quatre critères résiduels explicitement isolés. Référentiel fonctionnel inchangé (38 décisions, 50 critères, 44 champs, 8 stories, 3 lots, 4 campagnes).
 
 ## Contrat interne
 - loadGenerationSnapshot(db, raceId) : lecture des référentiels partagés validés, noms natifs et destinations PostgreSQL (SELECT seul), validation des profils et limites SQL, empreinte SHA-256 de l'instantané figé.
@@ -99,3 +99,49 @@ Nouveau fichier `qualification/player-generation-dev01-residual.test.mjs`, workf
 Tous les acquis ciblés sont conservés sans rejeu. Rectification arithmétique du bilan précédent, sans changement de verdict individuel : la matrice initiale comptait 16 A, 16 P, 2 O ; après le correctif graphique elle compte 20 A, 13 P, 1 O (et non 19/14/1). Les dix critères visés restent partiels jusqu'au verdict. Si P01–P03 réussissent : 30 A, 3 P (CA20, CA36, CA42), 1 O (CA37).
 
 Dépendances isolées : CA20 destinations PostgreSQL réelles ; CA36 horodatages et contraintes SQL réelles ; CA37 catalogue homologué absent ; CA42 association différée réelle. Aucun GEN-DEV02, POR07/POR08, main ou Jira.
+
+## Clôture GEN-DEV01 — CI 49635842143
+Commit 7342d7b35872c3a458d5ac2a919505434ebe7232, job 152869137524, SUCCESS le 15 décembre 2026 à 20:09 UTC. P01, P02 et P03 réussis (3 pass, 0 fail, 0 skipped). Aucun défaut constaté, aucune correction du moteur, aucun rejeu des cinq tests acquis. Bilan cumulé : huit sous-tests réussis.
+
+### Matrice finale CA09–42
+Les verdicts ci-dessous remplacent les bilans intermédiaires sans effacer leurs preuves. A = acquis dans le périmètre moteur testé ; P = partiel, intégration restante ; O = ouvert, dépendance externe.
+| Critère | Statut | Preuve / réserve |
+|---|---|---|
+| GEN-CA09 | A | Appartenance prénom humain H/F, 1000 tirages. |
+| GEN-CA10 | A | Appartenance nom humain, 1000 tirages. |
+| GEN-CA11 | A | P01 : homonymes forcés, deux UUID v4 distincts. |
+| GEN-CA12 | A | 1000 UUID distincts en mémoire. |
+| GEN-CA13 | A | Âges entiers 20–25. |
+| GEN-CA14 | A | Six classes d'âge, échantillon reproductible. |
+| GEN-CA15 | A | Bornes humaines H/F. |
+| GEN-CA16 | A | Distribution triangulaire sur 20000 tirages symétriques. |
+| GEN-CA17 | A | P02 : deux segments, mode aux bornes et taille constante. |
+| GEN-CA18 | A | P02 : variations basse, centrale et haute approchée, avant bornage pour les cas intérieurs. |
+| GEN-CA19 | A | Bornage vérifié, complété par P02 aux extrêmes. |
+| GEN-CA20 | P | Tirage sur destinations simulées ; destinations SQL réelles à qualifier. |
+| GEN-CA21 | A | P03 : identité race/poste/profil des douze combinaisons. |
+| GEN-CA22 | A | MA : couverture des douze profils par cumul des tests initiaux et P03. |
+| GEN-CA23 | A | ST : couverture des douze profils par cumul des tests initiaux et P03. |
+| GEN-CA24 | A | AG : couverture des douze profils par cumul des tests initiaux et P03. |
+| GEN-CA25 | A | AV : couverture des douze profils par cumul des tests initiaux et P03. |
+| GEN-CA26 | A | Compétences : couverture des douze profils par cumul des tests initiaux et P03. |
+| GEN-CA27 | A | Coût : couverture des douze profils par cumul des tests initiaux et P03. |
+| GEN-CA28 | A | Valeurs sportives invariantes dans les cas moteur testés. |
+| GEN-CA29 | A | Poste inconnu et nain refusés. |
+| GEN-CA30 | A | Actif, standard, sans équipe. |
+| GEN-CA31 | A | Moral 100. |
+| GEN-CA32 | A | Salaire, surnom, blessure NULL. |
+| GEN-CA33 | A | XP, réputation, fatigue, séquelles à zéro. |
+| GEN-CA34 | A | Dix compteurs à zéro. |
+| GEN-CA35 | A | Capitaine false. |
+| GEN-CA36 | P | 42 valeurs hors horodatages ; insertion SQL, contraintes et horodatages réels à qualifier. |
+| GEN-CA37 | O | Aucun catalogue homologué ; cas positif dépendant de l'homologation. |
+| GEN-CA38 | A | Refus natif NOT_HOMOLOGATED, configuration NULL. |
+| GEN-CA39 | A | CATALOGUE_UNAVAILABLE natif, lot conservé en mémoire. |
+| GEN-CA40 | A | Erreur injectée et diagnostic, configuration NULL. |
+| GEN-CA41 | A | Absence de substitution dans le lot mixte natif. |
+| GEN-CA42 | P | Préparation différée non mutante ; association réelle à qualifier. |
+
+Total : 30 A, 3 P, 1 O, soit 34 critères. Les acquis demeurent circonscrits aux cas testés. Aucun verdict global de production ou d'intégration PostgreSQL n'est revendiqué. Les profils sportifs nains restent absents. POR07/POR08 restent suspendus.
+
+GEN-DEV01 est clôturé sur ce périmètre moteur. GEN-DEV02 non commencé ; voir [transmission](transmission-gen-dev02.md). Aucun changement du référentiel fonctionnel, du moteur, des tests ou des workflows dans le commit de clôture. Aucun nouveau test lancé, aucun rejeu, aucune modification main ou Jira.
