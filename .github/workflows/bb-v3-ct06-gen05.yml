@@ -1,4 +1,4 @@
-name: BB V3 CT06-GEN05-R2 corridor repair and connectivity
+name: BB V3 CT06-GEN05-R3 three maritime reserves
 on:
   push:
     branches: [spike/world-map-ux-v3]
@@ -45,6 +45,12 @@ jobs:
           run-id: 49400666501
           github-token: ${{ github.token }}
           path: r1
+      - uses: actions/download-artifact@v4
+        with:
+          name: bb-v3-ct06-gen05-r2
+          run-id: 49470939570
+          github-token: ${{ github.token }}
+          path: r2
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -91,16 +97,16 @@ jobs:
           from scipy.ndimage import gaussian_filter1d
           from skimage.graph import MCP_Geometric
           from shapely.strtree import STRtree
-          previous=load(Path('r1/candidate-graph.json'));prior=load(Path('r1/report.json'))
-          gen04=load(Path('gen04/candidate-graph.json'))
-          records=load(Path('r1/attachments.json'));handoff=load(Path('r1/GEN04-GEN05-handoff.json'))
-          oldedges=previous['edges'];assert len(oldedges)==518 and oldedges[:509]==gen04['edges']
-          assert len(records)==264 and len(handoff['destinations'])==26
+          previous=load(Path('r2/candidate-graph.json'));r1=load(Path('r1/candidate-graph.json'))
+          oldedges=previous['edges'];assert len(oldedges)==569 and oldedges[:518]==r1['edges']
           cnodes=previous['nodes'].copy();edges=list(oldedges)
-          audit=load(Path('r1/native-axis-audit.json'));assert set(audit)==set(segments)
           sea={'LM-M','LM-L'}
-          rejected_sea=sorted(k for k,a in audit.items() if a['category'] in sea and not a['eligible'])
-          prior_decisions=load(Path('r1/maritime-decisions.json'))
+          audit=load(Path('r2/repair-audit.json'))
+          needed={r['id'] for r in audit if r['category'] in sea and not r['repair_available']}
+          assert len(needed)==3
+          assert sum(k.startswith('R01-R11:LM:BB-D0103/BB-D0131:sea') for k in needed)==1
+          assert sum(k.startswith('R05-') for k in needed)==1 and sum(k.startswith('R12-') for k in needed)==1
+          for n in ['attachments.json','junction-splits.json','GEN04-GEN05-handoff.json']:assert sha(Path('r2')/n)==sha(Path('r1')/n)
           def point(i):return np.array([nodes[i]['x'],nodes[i]['y']],dtype=float)
           def clean(p):
               p=np.asarray(p,dtype=float);return p[np.r_[True,np.linalg.norm(np.diff(p,axis=0),axis=1)>1e-10]]
@@ -138,29 +144,6 @@ jobs:
           def groups(g,ids):
               return sorted([sorted(set(c)&set(ids)) for c in nx.strongly_connected_components(g) if set(c)&set(ids)],key=lambda x:(-len(x),x))
           native=graph(segments.values());work=graph(oldedges);before=coverage(work)
-          # Diagnostic shortest native paths penalizing disqualified axes; identify blockers instead of assuming sea need.
-          def diagnostic(g,a,b):
-              if not nx.has_path(g,a,b):return None
-              p=nx.shortest_path(g,a,b,weight='weight')
-              ks=[min(g[u][v],key=lambda k:(g[u][v][k]['weight'],k)) for u,v in zip(p,p[1:])]
-              return {'nodes':p,'edges':ks,'blocked':[k for k in ks if k in audit and not audit[k]['eligible']]}
-          diag=work.copy()
-          already={e.get('native_id') for e in oldedges}
-          for k,e in segments.items():
-              if k in already:continue
-              w=e['lengthBB']+(100000 if not audit[k]['eligible'] else 0)
-              diag.add_edge(e['from'],e['to'],key=k,weight=w)
-              if e['bidirectional']:diag.add_edge(e['to'],e['from'],key=k,weight=w)
-          targets=sorted(set(metros)|{d['id'] for d in handoff['destinations']});hub=max(metros,key=lambda i:(before[i],i))
-          blocker_reports=[];needed=set(rejected_sea)
-          for i in targets:
-              f=diagnostic(diag,i,hub);r=diagnostic(diag,hub,i)
-              if f:needed.update(f['blocked'])
-              if r:needed.update(r['blocked'])
-              blocker_reports.append({'id':i,'hub':hub,'before_mutual':nx.has_path(work,i,hub) and nx.has_path(work,hub,i),'outbound':f,'inbound':r})
-          save('blockers.json',blocker_reports)
-          # Correct native axes only, same official endpoints and directions. Port caps stay <=8 UHD px.
-          # Local bounding windows expand progressively; never assert impossibility from limited search.
           repairs={};repair_audit=[]
           protected=[e for e in segments.values() if e.get('protected')]
           protected_lines=[LineString([point(e['from']),point(e['to'])]) for e in protected]
@@ -177,83 +160,85 @@ jobs:
               p=clean(p);d=domain(p,e);L=float(LineString(p).length)
               gates={'domain':d['valid'],'simple':LineString(p).is_simple,'turn':angle(p)<=45+1e-8,'length_cap':L<=2*e['lengthBB'],'protection':protection_ok(p,k)}
               return gates,d,L
-          for k in sorted(needed,key=lambda k:(k not in rejected_sea,k)):
-              e=segments[k];a,b=point(e['from']),point(e['to']);mar=e['category'] in sea
+          from scipy.interpolate import CubicSpline
+          from scipy.ndimage import map_coordinates
+          def candidates(raw,a,b):
+              raw=clean(raw);yield 'raw',raw
+              for tol in [.1,.25,.5,1,2,4,8]:
+                  p=clean(np.asarray(LineString(raw).simplify(tol,preserve_topology=True).coords))
+                  if len(p)<2:continue
+                  yield 'simplified_'+str(tol),p
+                  arc=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))]
+                  t=np.linspace(0,arc[-1],max(3,math.ceil(arc[-1]/.08)+1))
+                  res=np.column_stack([np.interp(t,arc,p[:,j]) for j in range(2)])
+                  for sig in [.25,.5,1,2,4,8]:
+                      v=gaussian_filter1d(res,sig/(t[1]-t[0]),axis=0,mode='nearest')
+                      # Preserve endpoints by tapering displacement near both port transitions.
+                      taper=np.minimum(1,np.minimum(t,arc[-1]-t)/max(sig*2,.1))
+                      v=res+(v-res)*taper[:,None];v[0]=a;v[-1]=b
+                      yield f'gauss_{tol}_{sig}',clean(v)
+                  if len(p)>=3:
+                      v=CubicSpline(arc,p,axis=0,bc_type='natural')(t);v[0]=a;v[-1]=b
+                      yield 'spline_'+str(tol),clean(v)
+                  # Round corners with quadratic Bezier arcs, keeping exact ends.
+                  for radius in [.25,.5,1,2,4,8]:
+                      rounded=[p[0]]
+                      for x,y,z in zip(p,p[1:],p[2:]):
+                          d=min(radius,np.linalg.norm(y-x)*.45,np.linalg.norm(z-y)*.45)
+                          q=y+(x-y)*d/np.linalg.norm(x-y);r=y+(z-y)*d/np.linalg.norm(z-y)
+                          u=np.linspace(0,1,max(5,math.ceil(2*d/.05)))[:,None]
+                          rounded.extend((1-u)**2*q+2*(1-u)*u*y+u*u*r)
+                      rounded.append(p[-1]);yield f'round_{tol}_{radius}',clean(rounded)
+          for k in sorted(needed):
+              e=segments[k];a,b=point(e['from']),point(e['to'])
               entry={'id':k,'category':e['category'],'native_domain':domain([a,b],e),'protected':e.get('protected',False),'attempts':[]}
               best=None
               if not e.get('protected',False):
                   for margin in [48,120,240,480]:
                       lo=np.maximum(0,np.floor(np.minimum(a,b)*scale-margin)).astype(int);hi=np.minimum([W,H],np.ceil(np.maximum(a,b)*scale+margin+1)).astype(int)
-                      x0,y0=lo;x1,y1=hi;local=mask[y0:y1,x0:x1];allowed=~local if mar else local
-                      # Choose actual water/land endpoints within existing port cap; no port relocation.
-                      def snap(p,node):
-                          q=p*scale;xx,yy=np.rint(q).astype(int);radius=8 if mar and nodes[node].get('kind')=='port' else 0
+                      x0,y0=lo;x1,y1=hi;allowed=~mask[y0:y1,x0:x1]
+                      def snaps(p,node):
+                          q=p*scale;xx,yy=np.rint(q).astype(int);radius=8 if nodes[node].get('kind')=='port' else 0
                           cand=[]
                           for y in range(max(y0,yy-radius),min(y1,yy+radius+1)):
                               for x in range(max(x0,xx-radius),min(x1,xx+radius+1)):
-                                  if allowed[y-y0,x-x0] and np.linalg.norm(np.array([x,y])-q)<=max(.72,radius):cand.append((float(np.linalg.norm(np.array([x,y])-q)),y-y0,x-x0))
-                          return min(cand)[1:] if cand else None
-                      st=snap(a,e['from']);en=snap(b,e['to'])
-                      if st is None or en is None:
+                                  if allowed[y-y0,x-x0] and np.linalg.norm(np.array([x,y])-q)<=max(.72,radius):
+                                      cand.append((float(np.linalg.norm(np.array([x,y])-q)),y-y0,x-x0))
+                          return sorted(cand)[:3]
+                      starts=snaps(a,e['from']);ends=snaps(b,e['to'])
+                      if not starts or not ends:
                           entry['attempts'].append({'margin':margin,'reason':'endpoint_domain_unavailable'});continue
-                      clear=distance_transform_edt(allowed);weights=1+3/(1+clear);weights[~allowed]=np.inf
-                      solver=MCP_Geometric(weights,fully_connected=False);cum,_=solver.find_costs([st],ends=[en])
-                      if not np.isfinite(cum[en]):
-                          entry['attempts'].append({'margin':margin,'reason':'no_path_in_window'});continue
-                      raw=clean([a,*[np.array([x+x0,y+y0])/scale for y,x in solver.traceback(en)],b]);del solver,cum,weights,clear
-                      candidates=[('raw',raw)]
-                      for tol in [.15,.3,.6,1.2]:
-                          p=np.asarray(LineString(raw).simplify(tol,preserve_topology=True).coords)
-                          if domain(p,e)['valid']:candidates.append(('simplified_'+str(tol),p))
-                      arc=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(raw,axis=0),axis=1))]
-                      t=np.unique(np.r_[arc,np.linspace(0,arc[-1],max(3,math.ceil(arc[-1]/.2)+1))])
-                      res=np.column_stack([np.interp(t,arc,raw[:,j]) for j in range(2)])
-                      for sig in [4,2,1,.5]:
-                          p=gaussian_filter1d(res,sig/.2,axis=0,mode='nearest');p[0]=a;p[-1]=b
-                          # Locally constrain the smoothing against the allowed domain, final exact gate includes cap.
-                          v=res.copy()
-                          for j in range(1,len(v)-1):
-                              for alpha in [1,.5,.25,.125]:
-                                  z=res[j]+alpha*(p[j]-res[j]);q,val=sample([v[j-1],z,v[j+1]])
-                                  if val is not None and bool((~val if mar else val).all()):v[j]=z;break
-                          candidates.append(('adaptive_'+str(sig),v))
-                      for name,p in candidates:
-                          p=clean(p);g,d,L=qualify(p,e,k);ok=all(g.values())
-                          entry['attempts'].append({'margin':margin,'variant':name,'gates':g,'domain':d,'lengthBB':L,'turn_deg':angle(p)})
-                          if ok and (best is None or L<best[0]):best=(L,p,name)
+                      clear=distance_transform_edt(allowed)
+                      for penalty in [3,20,80]:
+                          weights=1+penalty/(1+clear);weights[~allowed]=np.inf
+                          for _,sy,sx in starts:
+                              solver=MCP_Geometric(weights,fully_connected=True);cum,_=solver.find_costs([(sy,sx)],ends=[(y,x) for _,y,x in ends],find_all_ends=True)
+                              for _,ey,ex in ends:
+                                  if not np.isfinite(cum[ey,ex]):continue
+                                  raw=clean([a,*[np.array([x+x0,y+y0])/scale for y,x in solver.traceback((ey,ex))],b])
+                                  for name,p in candidates(raw,a,b):
+                                      g,d,L=qualify(p,e,k);ok=all(g.values())
+                                      entry['attempts'].append({'margin':margin,'penalty':penalty,'start':[sy+y0,sx+x0],'end':[ey+y0,ex+x0],'variant':name,'gates':g,'domain':d,'lengthBB':L,'turn_deg':angle(p)})
+                                      if ok and (best is None or L<best[0]):best=(L,p,name)
+                              del solver,cum
+                          if best is not None:break
                       if best is not None:break
               else:entry['reason']='protected_native_axis_requires_arbitration'
               if best:
                   L,p,name=best;repairs[k]={'id':'GEN05-REPAIR-'+k,'native_id':k,'from':e['from'],'to':e['to'],'category':e['category'],'bidirectional':e['bidirectional'],'kind':'native_corridor_repair','lengthBB':L,'points_BB':p.tolist(),'protected':e.get('protected',False)};entry['selected']=name
               entry['repair_available']=k in repairs;repair_audit.append(entry);print('repair',k,entry['repair_available'],flush=True)
-          # Candidate pool includes eligible originals and qualified repairs. No new port pair.
-          pool=work.copy();options={}
-          for k,e in segments.items():
-              if k in already:continue
-              if k in repairs:o=repairs[k]
-              elif audit[k]['eligible']:o={'id':'GEN05-REUSE-'+k,'native_id':k,'from':e['from'],'to':e['to'],'category':e['category'],'bidirectional':e['bidirectional'],'kind':'native_corridor_reuse','lengthBB':e['lengthBB'],'points_BB':[point(e['from']).tolist(),point(e['to']).tolist()],'protected':e.get('protected',False)}
-              else:continue
+              save('repair-audit.json',repair_audit);save('repair-options.json',repairs)
+          # Only the three corrected axes may be appended, and only if they improve candidate reachability.
+          selected=[];selection=[]
+          for k,e in sorted(repairs.items()):
               if any(i in cnodes and not np.allclose(cnodes[i],point(i),rtol=0,atol=1e-8) for i in [e['from'],e['to']]):continue
-              options[o['id']]=o
-              pool.add_edge(o['from'],o['to'],key=o['id'],weight=o['lengthBB'])
-              if o['bidirectional']:pool.add_edge(o['to'],o['from'],key=o['id'],weight=o['lengthBB'])
-          selected=set();selection=[]
-          # Connect all metro SCCs and transferred destinations toward the same largest candidate hub.
-          for i in targets:
-              if nx.has_path(work,i,hub) and nx.has_path(work,hub,i):continue
-              f=diagnostic(pool,i,hub);r=diagnostic(pool,hub,i)
-              if f is None or r is None:continue
-              extra=(set(f['edges'])|set(r['edges']))&set(options)-selected
-              for k in sorted(extra):
-                  e=options[k];selected.add(k);edges.append(e)
-                  for j in [e['from'],e['to']]:
-                      if j not in cnodes:cnodes[j]=point(j).tolist()
-                  work.add_edge(e['from'],e['to'],key=k,weight=e['lengthBB'])
-                  if e['bidirectional']:work.add_edge(e['to'],e['from'],key=k,weight=e['lengthBB'])
-              selection.append({'id':i,'added':sorted(extra)})
-          after=coverage(work);decisions=[]
-          for d in handoff['destinations']:
-              i=d['id'];decisions.append({'id':i,'candidate_reachable_before':before[i],'candidate_reachable_after':after[i],'mutual_metros_after':[m for m in metros if nx.has_path(work,i,m) and nx.has_path(work,m,i)],'hub_mutual_after':nx.has_path(work,i,hub) and nx.has_path(work,hub,i)})
+              proposed=graph(edges+[e]);gain=sum(coverage(proposed).values())-sum(coverage(graph(edges)).values())
+              if gain<=0:selection.append({'id':k,'status':'qualified_option_not_integrated','gain':gain});continue
+              for i in [e['from'],e['to']]:
+                  if i not in cnodes:cnodes[i]=point(i).tolist()
+              edges.append(e);selected.append(k);selection.append({'id':k,'status':'integrated','gain':gain})
+          work=graph(edges);after=coverage(work)
+          decisions=[{'id':i,'before':before[i],'after':after[i]} for i in dest]
           overlay0=graph(list(segments.values())+oldedges);overlay1=graph(list(segments.values())+edges);counts=collections.Counter()
           for i in dest:
               a=nx.single_source_dijkstra_path_length(overlay0,i);b=nx.single_source_dijkstra_path_length(overlay1,i)
@@ -269,13 +254,16 @@ jobs:
                   shared={edges[i]['from'],edges[i]['to']}&{edges[j]['from'],edges[j]['to']};it=lines[i].intersection(lines[j])
                   if shared and it.geom_type=='Point' and any(it.distance(Point(cnodes[k]))<1e-7 for k in shared):continue
                   cross.append({'edges':[edges[i]['id'],edges[j]['id']],'type':it.geom_type,'status':'review_required_no_implicit_junction'})
-          assert edges[:518]==oldedges and all(cnodes[i]==p for i,p in previous['nodes'].items())
-          for n in ['attachments.json','junction-splits.json','GEN04-GEN05-handoff.json']:shutil.copyfile(Path('r1')/n,out/n)
-          save('candidate-graph.json',dict(previous,nodes=cnodes,edges=edges,mode='GEN05-R2 experimental native repair'))
+          assert edges[:569]==oldedges and all(cnodes[i]==p for i,p in previous['nodes'].items())
+          for n in ['attachments.json','junction-splits.json','GEN04-GEN05-handoff.json']:shutil.copyfile(Path('r2')/n,out/n)
+          save('candidate-graph.json',dict(previous,nodes=cnodes,edges=edges,mode='GEN05-R3 three maritime reserves'))
           save('repair-audit.json',repair_audit);save('maritime-decisions.json',decisions);save('crossings.json',cross);save('selection.json',selection)
           save('candidate-coverage.json',{'before':before,'after':after,'metro_SCC_before':groups(graph(oldedges),metros),'metro_SCC_after':groups(work,metros),'destination_SCC_after':groups(work,dest)})
-          checks={'R1_exact':edges[:518]==oldedges,'all_rejected_sea_reviewed':all(k in {r['id'] for r in repair_audit} for k in rejected_sea),'all_26_accounted_for':len(decisions)==26,'all_26_mutually_served':all(d['hub_mutual_after'] for d in decisions),'all_metros_mutually_connected':len(groups(work,metros))==1,'full_candidate_autonomy':sum(after.values())==115260,'all_pairs_preserved':counts['tested']==115260 and not counts['unreachable'] and not counts['regressed'],'crossings_resolved':not cross}
-          report={'source_runs':[49350149180,49351198140,49377849130,49397880454,49400666501],'geometry_sha256':sha(gp),'mask_sha256':sha(mp),'rejected_maritime_reviewed':len(rejected_sea),'blocked_axes_targeted':len(needed),'repair_options':len(repairs),'repairs_selected':sum(k.startswith('GEN05-REPAIR-') for k in selected),'added_categories':dict(collections.Counter(options[k]['category'] for k in selected)),'new_port_pairs':0,'candidate_reachable_pairs_before':sum(before.values()),'candidate_reachable_pairs_after':sum(after.values()),'metro_SCC_before':groups(graph(oldedges),metros),'metro_SCC_after':groups(work,metros),'pair_counts':dict(counts),'crossings_for_review':len(cross),'checks':checks,'technical_candidate_qualified':all(checks.values()),'limitations':['Bounded repair windows up to 480 UHD pixels; failure does not prove impossibility.','Native endpoints and directions unchanged; protected axes not repaired.','Experimental max 2x native length and 8px port caps.','Greedy shared hub selection not global optimum.','Spatial intersections recorded, not silently connected.','No new port pairs or native replacement.']}
+          historical_cross=load(Path('r2/crossings.json'))
+          save('crossings-historical.json',historical_cross)
+          checks={'R2_exact':edges[:569]==oldedges,'all_three_reviewed':len(repair_audit)==3,'all_three_geometry_qualified':len(repairs)==3,'all_pairs_preserved':counts['tested']==115260 and not counts['unreachable'] and not counts['regressed'],'no_new_unresolved_crossings':not cross}
+          report={'source_runs':[49400666501,49470939570],'geometry_sha256':sha(gp),'mask_sha256':sha(mp),'reviewed':len(needed),'repair_options':len(repairs),'repairs_selected':len(selected),'candidate_edges':len(edges),'candidate_reachable_pairs_before':sum(before.values()),'candidate_reachable_pairs_after':sum(after.values()),'metro_SCC_before':groups(graph(oldedges),metros),'metro_SCC_after':groups(work,metros),'pair_counts':dict(counts),'historical_crossings':len(historical_cross),'new_crossings':len(cross),'checks':checks,'targeted_qualified':all(checks.values()),'technical_candidate_qualified':False,'limitations':['Only three maritime axes searched.','Partial R2 artifact lacks internal manifest; pinned run and direct R1 prefix checked.','Bounded windows and endpoint shortlist; no proof of impossibility.','Existing port cap 8 UHD px, length cap 2x, turn <=45 degrees retained.','Qualified options may remain outside candidate if no immediate reachability gain.','14 historical crossings and residual terrestrial access outside R3.']}
+          save('report.json',report)
           # Native intersections remain review-only. Render authentic background and B04 HD markers.
           mf=load(root/'assets/manifest.json');sprites={}
           for cat in ['M','V','P']:
@@ -285,7 +273,7 @@ jobs:
               im=bg.crop(box).resize(size,Image.Resampling.LANCZOS).convert('RGBA');w,h=size;x0,y0,x1,y1=box
               def pix(p):return ((p[0]*scale[0]-x0)*w/(x1-x0),(p[1]*scale[1]-y0)*h/(y1-y0))
               layer=Image.new('RGBA',size);d=ImageDraw.Draw(layer)
-              es=oldedges if mode=='GEN02' else edges
+              es=oldedges if mode=='GEN02' else edges+ [e for k,e in repairs.items() if k not in selected]
               for e in sorted(es,key=lambda e:e['category']=='RP'):
                   p=[pix(v) for v in e['points_BB']]
                   if e['category'] in sea:continue
@@ -313,27 +301,25 @@ jobs:
                   occ[top:top+mh,left:left+mw]|=aa;im.alpha_composite(sp,(left,top))
               return im.convert('RGB')
           def board(box,size,name):
-              w,h=size;im=Image.new('RGB',(2*w,h+32),'#282820');d=ImageDraw.Draw(im);d.text((8,8),'GEN05-R1 - reference',fill='#f3dfb2');d.text((w+8,8),'GEN05-R2 - repair',fill='#f3dfb2')
+              w,h=size;im=Image.new('RGB',(2*w,h+32),'#282820');d=ImageDraw.Draw(im);d.text((8,8),'GEN05-R2 - reference',fill='#f3dfb2');d.text((w+8,8),'GEN05-R3 - options',fill='#f3dfb2')
               im.paste(panel(box,size,'GEN02'),(0,32));im.paste(panel(box,size,'GEN03'),(w,32));p=out/name;im.save(p);im.thumbnail((1800,1800));im.save(p.with_suffix('.jpg'),quality=88,optimize=True)
-          owners={t:r['regionId'] for r in geo['regions'] for t in r['territoryIds']}
-          for region in sorted({owners[dest[d['id']]['territoryId']] for d in decisions}):
-              pts=np.array([[dest[d['id']]['x'],dest[d['id']]['y']] for d in decisions if owners[dest[d['id']]['territoryId']]==region])*scale
-              lo=np.maximum(0,np.floor(pts.min(0)-240)).astype(int);hi=np.minimum([W,H],np.ceil(pts.max(0)+240)).astype(int)
-              bw,bh=hi-lo;fac=min(1.,1200/max(bw,bh))
-              board(tuple(map(int,[*lo,*hi])),(max(1,round(bw*fac)),max(1,round(bh*fac))),f'regions/{region}-comparison.png')
-          for k in rejected_sea:
+          index={}
+          for i,k in enumerate(sorted(needed),1):
               e=segments[k];p=np.array([point(e['from']),point(e['to'])])
               if k in repairs:p=np.vstack([p,repairs[k]['points_BB']])
               p=p*scale;lo=np.maximum(0,np.floor(p.min(0)-160)).astype(int);hi=np.minimum([W,H],np.ceil(p.max(0)+160)).astype(int)
-              bw,bh=hi-lo;fac=min(1.,1000/max(bw,bh))
-              board(tuple(map(int,[*lo,*hi])),(max(1,round(bw*fac)),max(1,round(bh*fac))),f'regions/axis-{k}-comparison.png')
+              bw,bh=hi-lo;fac=min(1.,1200/max(bw,bh))
+              name=f'axis-{i:02d}-{hashlib.sha256(k.encode()).hexdigest()[:10]}-comparison.png';index[name]=k
+              board(tuple(map(int,[*lo,*hi])),(max(1,round(bw*fac)),max(1,round(bh*fac))),f'regions/{name}')
+          save('axis-filename-index.json',index)
           board((0,0,W,H),(1448,1086),'world-comparison.png')
+          (out/'report.json').unlink()
           report['output_sha256']={str(p.relative_to(out)):sha(p) for p in out.rglob('*') if p.is_file()}
           save('report.json',report);print(json.dumps({k:v for k,v in report.items() if k!='output_sha256'},indent=2),flush=True)
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: bb-v3-ct06-gen05-r2
+          name: bb-v3-ct06-gen05-r3
           path: evidence/
           retention-days: 7
