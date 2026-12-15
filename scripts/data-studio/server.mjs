@@ -30,7 +30,7 @@ async function body(req,limit=65536){
  let n=0;const chunks=[];for await(const chunk of req){n+=chunk.length;if(n>limit)throw Object.assign(Error('Corps trop volumineux'),{status:413});chunks.push(chunk);}
  try{return JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{throw Object.assign(Error('JSON invalide'),{status:400});}
 }
-export async function startDataStudio({port=55434,db:provided,localizationOptions,imageOptions}={}){
+export async function startDataStudio({port=55434,db:provided,localizationOptions,imageOptions,portraitExperimental=process.env.BB_STUDIO_PORTRAIT_EXPERIMENTAL==='1'}={}){
  const db=provided??await createDatabase('app');let server,labDb,labOpening,portraits;
  const token=randomBytes(32).toString('hex');
  let historyBusy=false,historyWindow=0,historyCount=0;
@@ -54,14 +54,14 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
     return;
    }
    if(path==='/api/players/portrait')return send(res,410,{error:'Utiliser le portrait versionné par identifiant joueur'});
-   const generationRoute=path.match(/^\/api\/portrait-workshop\/(catalogue|generate|validate)$/);
+   const generationRoute=path.match(/^\/api\/portrait-workshop\/(catalogue|generate|validate|preview)$/);
    if(generationRoute){
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
     if(req.method!=='POST')return send(res,405,{error:'Méthode interdite'});
     const now=Date.now();if(now-generationWindow>=60000){generationWindow=now;generationCount=0;}
     if(generationBusy||generationCount>=12)return send(res,429,{error:'Atelier temporairement indisponible'});
     generationBusy=true;generationCount++;
-    try{return send(res,200,await portraitGeneration(generationRoute[1],await body(req,262144)));}finally{generationBusy=false;}
+    try{return send(res,200,await portraitGeneration(generationRoute[1],await body(req,262144),{experimental:portraitExperimental===true}));}finally{generationBusy=false;}
    }
    const historyRoute=path.match(/^\/api\/players\/([a-f0-9-]+)\/portrait-history$/i);
    if(historyRoute){

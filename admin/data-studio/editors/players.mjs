@@ -23,7 +23,7 @@ const h=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined
 const btn=(text,action,secondary=false)=>{const e=h('button',text,secondary?'secondary':'');e.type='button';e.onclick=action;return e;};
 const field=(label,control)=>{const e=h('label');e.append(h('span',label),control);return e;};
 export function attachPlayers({panel,api,contentLanguage}){
- let portraitIntent='none',modeDialog=null;const jsonDrafts=new WeakMap(); let catalog,mode='list',record=null,draft={},tab='Identité',dirty=false,saving=false,serial=0,timer,advanced=false,technical=false;
+ let portraitIntent='none',modeDialog=null;const jsonDrafts=new WeakMap(),previews=new WeakMap();let previewActive=false; let catalog,mode='list',record=null,draft={},tab='Identité',dirty=false,saving=false,serial=0,timer,advanced=false,technical=false;
  const query=new URLSearchParams({page:'1',limit:'25',sort:'first_name',dir:'asc'});
  let columns=defaultCols.slice();
  try{const p=JSON.parse(localStorage.getItem('bb.players.columns')||'null');if(Array.isArray(p))columns=p.filter(k=>defaultCols.concat(['age','reputation','id','created_at','updated_at']).includes(k));const n=localStorage.getItem('bb.players.limit');if(['25','50','100'].includes(n))query.set('limit',n);}catch{}
@@ -118,7 +118,8 @@ export function attachPlayers({panel,api,contentLanguage}){
   const identity=h('div',undefined,'players-detail-identity');identity.append(h('p','Sport / Joueurs / '+(editing?'Édition':'Fiche individuelle'),'players-breadcrumb'),h('h2',mode==='new'?'Nouveau joueur':name(record)),h('p',[tr('race_id',draft.race_id),tr('position_id',draft.position_id),tr('status',draft.status)].join(' · '),'players-muted'));const stats=h('div',undefined,'players-stat-grid');for(const k of ['ma','st','ag','av','xp','value']){const card=h('div',undefined,'players-stat');card.append(h('span',labels[k]),h('strong',tr(k,draft[k])));stats.append(card);}identity.append(stats);top.append(avatar(record,true),identity);
   const tabs=h('div',undefined,'toolbar players-tabs');for(const t of Object.keys(groups)){const b=btn(t,()=>{tab=t;renderDetail();},t!==tab);b.setAttribute('aria-pressed',String(t===tab));tabs.append(b);}
   const fields=h('div',undefined,'players-fields players-detail-fields');const progress=h('p',undefined,'players-progress');const validRequired=k=>numeric.includes(k)?Number.isInteger(draft[k])&&(positive.includes(k)?draft[k]>0:draft[k]>=0):typeof draft[k]==='string'&&!!draft[k].trim();const refreshProgress=()=>progress.textContent=required.filter(validRequired).length+'/10 champs essentiels';
-  function change(k,v){draft[k]=v;dirty=true;refreshProgress();}
+  function change(k,v){draft[k]=v;dirty=true;refreshProgress();if(['portrait_config','portrait_path','race_id','gender'].includes(k))updatePreview();}
+  let updatePreview=()=>{};
   if(tab==='Portrait'){
    const atelier=h('section',undefined,'players-portrait-modes');
    atelier.append(h('h3','Modes de portrait'),h('p',record?'Mode enregistré : '+modeLabels[storedMode(record)]:'Aucun joueur enregistré'));
@@ -188,8 +189,29 @@ export function attachPlayers({panel,api,contentLanguage}){
      const note=h('p','Catalogue : chargement…');note.setAttribute('role','status');
      const choices=h('div');const details=h('details');details.append(h('summary','JSON avancé'));
      const control=h('textarea');const serialized=()=>draft.portrait_config==null?'':typeof draft.portrait_config==='string'?draft.portrait_config:JSON.stringify(draft.portrait_config,null,2);
-     control.value=jsonDrafts.get(draft)??serialized();let pending=false,meta=null;control.oninput=()=>{jsonDrafts.set(draft,control.value);dirty=true;};
+     control.value=jsonDrafts.get(draft)??serialized();let pending=false,meta=null;control.oninput=()=>{jsonDrafts.set(draft,control.value);dirty=true;sync();};
      const message=h('p');message.setAttribute('role','status');
+     const previewState=previews.get(draft)??{blob:null,key:null};previews.set(draft,previewState);
+     const snapshot=()=>JSON.stringify([draft.race_id,draft.gender,portraitIntent,draft.portrait_config]);
+     const previewBox=h('section',undefined,'players-portrait-comparison');
+     const savedBox=h('section'),draftBox=h('section');savedBox.append(h('h4','Portrait enregistré'),avatar(record,true));
+     if(!record)savedBox.append(h('p','Aucun joueur enregistré'));
+     const previewImg=h('img');previewImg.alt='Aperçu du brouillon';previewImg.width=256;previewImg.height=256;previewImg.hidden=true;
+     const previewStatus=h('p','Aucun aperçu demandé');previewStatus.setAttribute('role','status');
+     const previewButton=btn('Prévisualiser',async()=>{
+      if(previewActive||saving||pending||!meta?.generationAllowed||!draft.portrait_config||jsonDrafts.has(draft))return;
+      const key=snapshot(),config=structuredClone(draft.portrait_config);previewActive=true;previewStatus.textContent='Composition en cours…';sync();
+      try{const result=await call('preview',{config});if(!current()||key!==snapshot()||saving)return;
+       if(!result.ok||typeof result.png!=='string')throw Error('COMPOSITION_FAILED');
+       const bytes=Uint8Array.from(atob(result.png),x=>x.charCodeAt(0));const blob=new Blob([bytes],{type:'image/png'});
+       const bitmap=await createImageBitmap(blob);const valid=bitmap.width===256&&bitmap.height===256;bitmap.close();if(!valid)throw Error('COMPOSITION_FAILED');
+       if(!current()||key!==snapshot()||saving)return;previewState.blob=blob;previewState.key=key;showPreview();
+      }catch(e){if(current()&&key===snapshot()){if(e.message==='Session invalide'){previewState.blob=null;previewState.key=null;showPreview();}previewStatus.textContent=errorText(e);}}
+      finally{previewActive=false;if(current())sync();else if(!panel.hidden&&tab==='Portrait')renderDetail();}
+     });
+     function showPreview(){previewImg.hidden=!previewState.blob;if(previewState.blob){const url=URL.createObjectURL(previewState.blob);previewImg.src=url;previewImg.decode().catch(()=>{}).finally(()=>URL.revokeObjectURL(url));}else previewImg.removeAttribute('src');updatePreview();}
+     updatePreview=()=>{previewStatus.textContent=previewState.blob?(previewState.key===snapshot()?'Aperçu à jour':'Aperçu obsolète — ancienne image'):'Aucun aperçu demandé';};
+     draftBox.append(h('h4','Aperçu du brouillon'),previewImg,previewStatus,previewButton);previewBox.append(savedBox,draftBox);
      const call=async(action,data)=>{
       const response=await api('/api/portrait-workshop/'+action,'POST',{race,gender,...data},false,'response',controller.signal);
       const result=await response.json();if(!response.ok)throw Error(result.error||'SERVICE_UNAVAILABLE');return result;
@@ -207,9 +229,9 @@ export function attachPlayers({panel,api,contentLanguage}){
       let config;try{config=JSON.parse(control.value);}catch{message.textContent='JSON invalide ; configuration conservée.';return;}
       await run('validate',{config});
      },true);
-     const reset=btn('Annuler les modifications JSON',()=>{jsonDrafts.delete(draft);control.value=serialized();message.textContent='Texte JSON réinitialisé.';},true);
+     const reset=btn('Annuler les modifications JSON',()=>{jsonDrafts.delete(draft);control.value=serialized();message.textContent='Texte JSON réinitialisé.';sync();},true);
      function sync(){
-      generate.disabled=pending||!meta?.generationAllowed;validate.disabled=pending;reset.disabled=pending;control.disabled=pending;
+      previewButton.disabled=previewActive||pending||!meta?.generationAllowed||!draft.portrait_config||jsonDrafts.has(draft);generate.disabled=pending||previewActive||!meta?.generationAllowed;validate.disabled=pending;reset.disabled=pending;control.disabled=pending;
       generate.textContent=draft.portrait_config?'Régénérer':'Générer';
      }
      function renderChoices(){
@@ -218,7 +240,7 @@ export function attachPlayers({panel,api,contentLanguage}){
       const compatible=cfg&&typeof cfg==='object'&&cfg.identity?.speciesId===race&&cfg.identity?.gender===gender&&cfg.provenance?.catalogueSha256===meta.provenance.catalogueSha256&&cfg.provenance?.resourceManifestSha256===meta.provenance.resourceManifestSha256;
       if(cfg&&!compatible)choices.append(h('p','Configuration historique ou identité incompatible : références conservées, aucune substitution.'));
       const editable=!!compatible&&meta.generationAllowed&&!pending&&!saving;
-      if(!editable)choices.append(h('p','Personnalisation indisponible : une configuration compatible et un catalogue homologué sont nécessaires.'));
+      if(!editable)choices.append(h('p','Personnalisation indisponible : configuration compatible et mode autorisé nécessaires.'));
       const ref=o=>({id:o.id,revision:o.revision});
       const same=(x,y)=>x?.id===y?.id&&x?.revision===y?.revision;
       const roles={skin:['skins',null],iris_color:['iris','eyes'],hair_color:['hair','hair'],brow_color:['hair','eyebrows'],beard_color:['hair',Object.hasOwn(meta.catalogue.slots,'facial-hair')?'facial-hair':'pilosity']};
@@ -272,11 +294,11 @@ export function attachPlayers({panel,api,contentLanguage}){
       }catch(e){if(current())message.textContent=errorText(e);}finally{pending=false;if(current()){sync();renderChoices();}}
      }
      details.append(field('Configuration du portrait',control),validate,reset,message);
-     atelier.append(note,generate,choices,details);sync();
+     atelier.append(note,generate,previewBox,choices,details);showPreview();sync();
      queueMicrotask(async()=>{
       if(!race||!gender){if(current())note.textContent='Renseignez la race et le sexe avant de générer.';return;}
       try{const result=await call('catalogue',{});if(!current())return;meta=result;
-       note.textContent='Catalogue : '+race+' / '+gender+' — '+({candidate:'Candidat — génération de production interdite',homologated:'Homologué',unavailable:'Indisponible'}[meta.catalogue.status]??'Indisponible');renderChoices();sync();
+       note.textContent='Catalogue : '+race+' / '+gender+' — '+({candidate:meta.experimental?'Candidat — EXPÉRIMENTAL, sauvegarde non homologuée interdite':'Candidat — génération de production interdite',homologated:'Homologué',unavailable:'Indisponible'}[meta.catalogue.status]??'Indisponible');renderChoices();sync();
       }catch(e){if(current())note.textContent=errorText(e);}
      });
     }else if(editing&&portraitIntent==='custom'){
@@ -302,7 +324,7 @@ export function attachPlayers({panel,api,contentLanguage}){
   }
   const meta=h('details');meta.open=technical;meta.ontoggle=()=>technical=meta.open;meta.append(h('summary','Métadonnées techniques'),...['id','created_at','updated_at'].map(k=>h('p',labels[k]+' : '+tr(k,draft[k]))));
   const actions=h('div',undefined,'toolbar players-detail-actions');actions.append(btn(editing?'Annuler':'Retour aux joueurs',()=>{if(saving||dirty&&!confirm('Abandonner les modifications ?'))return;dirty=false;msg.textContent='';mode=mode==='edit'?'detail':'list';if(mode==='detail'){draft={...record};portraitIntent=storedMode(record);renderDetail();}else renderList();},true));
-  if(editing){const save=btn(mode==='new'?'Créer le joueur':'Enregistrer',async()=>{if(saving||modeDialog)return;if(portraitIntent==='procedural'&&jsonDrafts.has(draft)){tab='Portrait';msg.textContent='Validez ou annulez le texte JSON avant enregistrement.';renderDetail();return;}if(incomplete(draft,portraitIntent)){tab='Portrait';msg.textContent='Mode de portrait incomplet : source requise.';renderDetail();return;}const missing=required.find(k=>!validRequired(k));if(missing){tab=Object.keys(groups).find(t=>groups[t].includes(missing));msg.textContent=labels[missing]+' : valeur obligatoire ou invalide';renderDetail();return;}const payload={};for(const k of Object.values(groups).flat())if(!locked.includes(k)&&Object.hasOwn(draft,k)&&(mode==='new'||JSON.stringify(draft[k])!==JSON.stringify(record[k])))payload[k]=draft[k];try{if(typeof payload.portrait_config==='string')payload.portrait_config=payload.portrait_config.trim()?JSON.parse(payload.portrait_config):null;if(mode==='edit'&&!Object.keys(payload).length){msg.textContent='Aucune modification.';return;}if(payload.status==='dead'&&record?.status!=='dead'&&!confirm('Confirmer le passage au statut décédé ?'))return;saving=true;save.disabled=true;record=await api('/api/players'+(mode==='edit'?'/'+record.id:''),mode==='edit'?'PUT':'POST',mode==='edit'?{...payload,revision:record.revision}:payload);draft={...record};portraitIntent=storedMode(record);dirty=false;mode='detail';msg.textContent='Joueur enregistré.';renderDetail();}catch(e){msg.textContent=e.message;}finally{saving=false;save.disabled=false;}});actions.append(save);}else actions.append(btn('Modifier',()=>{mode='edit';draft={...record};portraitIntent=storedMode(record);msg.textContent='';renderDetail();}));
+  if(editing){const save=btn(mode==='new'?'Créer le joueur':'Enregistrer',async()=>{if(saving||modeDialog)return;if(portraitIntent==='procedural'&&jsonDrafts.has(draft)){tab='Portrait';msg.textContent='Validez ou annulez le texte JSON avant enregistrement.';renderDetail();return;}if(incomplete(draft,portraitIntent)){tab='Portrait';msg.textContent='Mode de portrait incomplet : source requise.';renderDetail();return;}const missing=required.find(k=>!validRequired(k));if(missing){tab=Object.keys(groups).find(t=>groups[t].includes(missing));msg.textContent=labels[missing]+' : valeur obligatoire ou invalide';renderDetail();return;}const payload={};for(const k of Object.values(groups).flat())if(!locked.includes(k)&&Object.hasOwn(draft,k)&&(mode==='new'||JSON.stringify(draft[k])!==JSON.stringify(record[k])))payload[k]=draft[k];try{if(typeof payload.portrait_config==='string')payload.portrait_config=payload.portrait_config.trim()?JSON.parse(payload.portrait_config):null;if(portraitIntent==='procedural'&&(mode==='new'||Object.hasOwn(payload,'portrait_config')||Object.hasOwn(payload,'race_id')||Object.hasOwn(payload,'gender'))){if(draft.portrait_config?.generation?.mode==='qualification'){msg.textContent='Configuration expérimentale : sauvegarde interdite.';return;}if(previews.get(draft)?.key!==JSON.stringify([draft.race_id,draft.gender,portraitIntent,draft.portrait_config])&&!confirm('Apparence non vérifiée visuellement. Enregistrer quand même ?'))return;}if(mode==='edit'&&!Object.keys(payload).length){msg.textContent='Aucune modification.';return;}if(payload.status==='dead'&&record?.status!=='dead'&&!confirm('Confirmer le passage au statut décédé ?'))return;saving=true;save.disabled=true;record=await api('/api/players'+(mode==='edit'?'/'+record.id:''),mode==='edit'?'PUT':'POST',mode==='edit'?{...payload,revision:record.revision}:payload);draft={...record};portraitIntent=storedMode(record);dirty=false;mode='detail';msg.textContent='Joueur enregistré.';renderDetail();}catch(e){msg.textContent=e.message;}finally{saving=false;save.disabled=false;}});actions.append(save);}else actions.append(btn('Modifier',()=>{mode='edit';draft={...record};portraitIntent=storedMode(record);msg.textContent='';renderDetail();}));
   refreshProgress();panel.append(top,tabs,fields,meta,...(editing?[progress]:[]),msg,actions);
  }
  return {open,leave,languageChanged(){if(!panel.hidden&&catalog){if(mode==='list')renderList();else renderDetail();}}};

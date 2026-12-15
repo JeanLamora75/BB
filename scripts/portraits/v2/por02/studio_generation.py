@@ -1,26 +1,59 @@
-"""Read-only production configuration boundary for Data Studio."""
+"""Read-only local administrative workshop, independent of player associations."""
+import base64
+import io
 import json
 import sys
 from pathlib import Path
+from PIL import Image
 from .generator import Generator
+from ..por01.validation import validate_player
+from ..por03.composer import Composer, Rejected
 
 def main():
     request = json.load(sys.stdin)
-    g = Generator(Path.cwd())
+    root = Path.cwd()
+    mode = request["mode"]
+    if mode not in ("production", "qualification"):
+        raise ValueError("INVALID_MODE")
     race, gender = request["race"], request["gender"]
+    action = request["action"]
+    if action in ("validate", "preview"):
+        config = request["config"]
+        errors = validate_player({"race_id": race, "gender": gender, "portrait_config": config}, permanent_paths=set())
+        if errors:
+            return {"ok": False, "code": errors[0]["code"]}
+        composer = Composer(root)
+        try:
+            if action == "validate":
+                composer.prepare(config, mode)
+                return {"ok": True, "config": config}
+            result = composer.compose({"config": config, "mode": mode, "context": {}})
+            with Image.open(io.BytesIO(base64.b64decode(result["png"]))) as master:
+                master.load()
+                image = master.resize((256, 256), Image.Resampling.LANCZOS)
+                output = io.BytesIO()
+                image.save(output, format="PNG", optimize=False, compress_level=6)
+            return {"ok": True, "png": base64.b64encode(output.getvalue()).decode("ascii"), "mode": mode}
+        except Rejected as exc:
+            code = exc.diagnostics[0]["code"]
+            return {"ok": False, "code": code}
+        except (OSError, ValueError, KeyError):
+            return {"ok": False, "code": "HISTORICAL_REFERENCE_UNAVAILABLE"}
+        except Exception:
+            return {"ok": False, "code": "COMPOSITION_FAILED"}
+    g = Generator(root)
     row = next((r for r in g.catalogue["species"] if (r["speciesId"], r["gender"]) == (race, gender)), None)
-    if request["action"] == "catalogue":
+    if action == "catalogue":
         if row is None:
             row = {"speciesId": race, "gender": gender, "status": "unavailable"}
-        print(json.dumps({"ok": True, "catalogue": row, "provenance": g.provenance, "generationAllowed": row["status"] == "homologated"}))
-        return
-    if request["action"] != "generate":
+        return {"ok": True, "catalogue": row, "provenance": g.provenance, "experimental": mode == "qualification",
+                "generationAllowed": row["status"] == "homologated" or (mode == "qualification" and row["status"] == "candidate")}
+    if action != "generate":
         raise ValueError("INVALID_ACTION")
-    result = g.generate(race, gender, mode="production")
+    result = g.generate(race, gender, mode=mode)
     if result["ok"]:
-        print(json.dumps({"ok": True, "config": result["config"]}))
-    else:
-        print(json.dumps({"ok": False, "code": result["diagnostics"][0]["code"]}))
+        return {"ok": True, "config": result["config"]}
+    return {"ok": False, "code": result["diagnostics"][0]["code"]}
 
 if __name__ == "__main__":
-    main()
+    print(json.dumps(main()))
