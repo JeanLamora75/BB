@@ -1,6 +1,6 @@
 const h=(tag,value)=>{const e=document.createElement(tag);if(value!==undefined)e.textContent=value;return e;};
 const button=(label,fn)=>{const b=h('button',label);b.type='button';b.onclick=fn;return b;};
-const field=(label,control)=>{const e=h('label');e.append(h('span',label),control);return e;};
+const field=(label,control)=>{const e=h('label');control.setAttribute('aria-label',label);e.append(h('span',label),control);return e;};
 export async function openPlayerGeneration({api,afterCommit}){
  if(document.querySelector('dialog[data-player-generation]'))return;
  const opener=document.activeElement,dialog=h('dialog');dialog.dataset.playerGeneration='';dialog.setAttribute('aria-label','Générer des joueurs');

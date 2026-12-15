@@ -20,6 +20,12 @@ try{
  process.env.BB_PORTRAIT_CACHE_ROOT=join(root,'cache');process.env.BB_PORTRAIT_PYTHON='python';
  const db={query:(sql,args)=>pool.query(sql,args),transaction:fn=>withTransaction(pool,fn),check:async()=>({database:'bb_test',role:'bb_owner'}),close:()=>pool.end()};
  studio=await startDataStudio({port:0,db});
+ if(process.env.GEN_DEV02_BROWSER_ONLY==='1'){
+  await new Promise((ok,fail)=>{const child=spawn('python',['qualification/player-generation-dev02.py',studio.url],{stdio:'inherit'});child.on('error',fail);child.on('exit',code=>code===0?ok():fail(Error('Browser exit '+code)));});
+  assert.equal(Number((await pool.query('SELECT count(*) FROM public.players')).rows[0].count),3);
+  assert.deepEqual((await pool.query('SELECT * FROM public.players WHERE id=$1',[sentinel.id])).rows[0],sentinel);
+  console.log('PASS GEN02 browser-only persisted count and sentinel');
+ }else{
  const {token}=await (await fetch(new URL('/api/config',studio.url))).json();
  const call=async(action,data,status=200,headers={'x-bb-token':token})=>{const response=await fetch(new URL('/api/players/generation/'+action,studio.url),{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(data)});const result=await response.json();assert.equal(response.status,status,JSON.stringify(result));return result;};
  const count=async()=>Number((await pool.query('SELECT count(*) FROM public.players')).rows[0].count);
@@ -52,4 +58,5 @@ try{
  console.log('PASS GEN02 PostgreSQL exact 44 fields, rollback, replay, authorization and existing row');
  await new Promise((ok,fail)=>{const child=spawn('python',['qualification/player-generation-dev02.py',studio.url],{stdio:'inherit'});child.on('error',fail);child.on('exit',code=>code===0?ok():fail(Error('Browser exit '+code)));});
  assert.equal(await count(),10);
+ }
 }finally{try{if(studio)await studio.close();else await pool.end();}finally{await rm(root,{recursive:true,force:true});}}

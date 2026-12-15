@@ -42,5 +42,6 @@ jobs:
       - run: node --check src/data-studio/services/player-generation-session.mjs && node --check admin/data-studio/editors/player-generation.mjs && node --check scripts/data-studio/server.mjs
       - run: node qualification/player-generation-dev02.mjs
         env:
+          GEN_DEV02_BROWSER_ONLY: '1'
           GEN_DEV02_CI: '1'
           GEN_DATABASE_URL: postgresql://bb_owner:gen_ci_only@127.0.0.1:55439/bb_test

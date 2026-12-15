@@ -1,6 +1,6 @@
 # GEN-DEV02 — Interface et persistance
 
-Implémentation initiale publiée ; qualification CI attendue. GEN-DEV01 et ses huit groupes de tests préservés, aucune modification du moteur.
+Implémentation publiée ; preuves serveur acquises, interface à requalifier après correction ciblée. GEN-DEV01 et ses huit groupes de tests préservés, aucune modification du moteur.
 
 - Formulaire modal Data Studio, catalogue réel, postes compatibles, quantité, ratio et confirmation de l'arrondi ; prévisualisation des 42 valeurs hors horodatages.
 - Routes POST locales protégées par le jeton administratif existant ; brouillon serveur unique en mémoire, annulation et nouveau tirage explicites.
@@ -42,3 +42,31 @@ Commit d6bc024572e445b0b4b6f736b8020c34e3de7cfa ; job 152879471720. Lors de deux
 - CA49 : contrôles HTTP de jeton, origine et intégrité du reçu présents. La campagne utilise bb_owner et non les droits minimaux bb_app/bb_test. Qualifier les quatre routes sans jeton et avec jeton invalide, les accès avec rôle applicatif natif autorisé, les opérations interdites à ce rôle et l'intégrité des joueurs préexistants. La preuve du propriétaire de qualification ne suffit pas à démontrer les permissions de production.
 
 Les 30 acquis GEN-DEV01 et huit groupes de tests préservés ; 17 critères GEN-DEV02 en attente (CA20 et CA36 conservent leurs preuves moteur partielles), CA37 et CA42 inchangés, CA50 hors périmètre. Aucun changement de code ni de workflow, aucun test supplémentaire ni rejeu historique, aucun GEN-DEV03, aucune modification main ou Jira.
+
+## Verdict final CI 49638738480
+
+Commit d6bc024572e445b0b4b6f736b8020c34e3de7cfa, job 152879471720, FAILURE. Deux preuves réussies : catalogue/ratio/annulation/nouveau tirage/révision destination ; PostgreSQL 44 champs/rollback/rejeu/autorisations/ligne existante. Chromium échoue ligne 11 : Race, locator exact introuvable (et non valeur différente). Hypothèse ciblée : nom accessible du select implicite instable avec options ; attribution explicite aria-label aux contrôles. Attente du dialogue et du catalogue, attente explicite de disparition de l'ancien UUID lors du nouveau tirage pour éliminer une course dans le test. Aucune modification du moteur ou de la persistance. CI correctrice limitée à Chromium et contrôle final de ses deux insertions ; les preuves API déjà réussies ne sont pas rejouées. Le test original reste accessible au commit de preuve.
+
+### Matrice consolidée (17)
+A = acquis ciblé ; P = partiel. Aucun statut de production.
+| Critère | Statut | Preuve / réserve |
+|---|---|---|
+| GEN-CA01 | P | Catalogue serveur 4 races ; affichage Chromium non démontré. |
+| GEN-CA02 | P | Nain refusé côté serveur ; filtre visuel à prouver. |
+| GEN-CA03 | P | Quantité valide serveur ; saisie navigateur à prouver. |
+| GEN-CA04 | A | Refus serveur des 4 quantités invalides. |
+| GEN-CA05 | A | Lot masculin exclusif. |
+| GEN-CA06 | A | Lot féminin exclusif. |
+| GEN-CA07 | A | 4 hommes sur 7 après validation. |
+| GEN-CA08 | P | Refus serveur sans confirmation ; contrôle navigateur à prouver. |
+| GEN-CA20 | A | Destinations SQL réelles de qualification, appartenance et tirage sans filtre racial dans le moteur ; pas la carte de production. |
+| GEN-CA36 | A | 44 champs, horodatages natifs et contrainte forcée en PostgreSQL 18.7. |
+| GEN-CA43 | A | Prévisualisation sans insertion. |
+| GEN-CA44 | A | Annulation et remplacement sans insertion côté serveur. |
+| GEN-CA45 | A | Comparaison exacte UUID et 42 valeurs SQL. |
+| GEN-CA46 | A | Rollback du lot sur échec du deuxième INSERT. |
+| GEN-CA47 | P | Répétition séquentielle du reçu réussie ; concurrence, réponse perdue réelle, redémarrage et évolution des fiches restent à prouver. |
+| GEN-CA48 | P | Refus après ajout destination réussi ; révisions JSON et coordination concurrente restantes. |
+| GEN-CA49 | P | Jeton absent, origine interdite, reçu altéré et ligne préexistante intacte ; rôle applicatif minimal et autres routes à qualifier. |
+
+Total 10 A, 7 P. Cumul global 40 acquis ciblés sur 50, 7 partiels GEN-DEV02, CA42 partiel, CA37 et CA50 ouverts. Les huit groupes GEN-DEV01 et 30 acquis restent inchangés. Les erreurs SQL target/metric de l'aperçu général sont hors périmètre, aucune modification. GEN-DEV03 non commencé.
