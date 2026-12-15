@@ -53,3 +53,18 @@ Aucun correctif supplémentaire requis par la CI ; aucun rejeu. N01, CA91 et tou
 ## D30 / CA25 / D04 / D08 / CA08 / CA30 — sources métier et preuve résiduelle
 
 PL07.3-D50/D51 : identité permanente distincte du contexte, équipement déterminé depuis poste et équipe. EQUIPMENT-CONTRACT.md : casque et armure adoptent les deux couleurs équipe, préférence casque du manager ; mapping et défaut préférence restent à valider selon ce document. data/schema/players-v1.sql : position_id, team_id, race_id, gender, portrait_config ; data/references/positions.json : référentiel des postes. Aucun stockage des deux couleurs ni de la préférence casque identifié dans les schémas consultés. Ne pas inventer table, couleur ou défaut métier. contextFor serveur existant conservé, contexte intrinsèque Studio par défaut ; D04/D08/CA08 restent partiels jusqu'à source autorisée réelle. CA30 : test de deux projections natives avec poste issu de la fiche et couleurs injectées à titre de fixture, sans composition ni homologation. D30/CA25 : configuration de genre indisponible, refus natif et substitut contrôlé sans composition ni mutation. Verdicts en attente CI. Aucun changement applicatif, aucune réserve close rouverte.
+
+## Verdict résiduel R25-03 / R25-04 — CI 49477416508
+
+CI 49477416508, job Linux 152312287697 acquis et job Windows 152312288087 vérifié : 1/1 par OS, aucun échec ni skip ; commit 24db65f503dd1a7b9d1daf7c5d21241a2ac2ad35.
+
+Preuves natives :
+- Linux : d82940e303cf724fd6208b0545b19cad722ab56516706fa4a9f1d82eb5b89624 → f49616a3dcad1c8e41f51f4f978b5a720d87d77b09523a1d8f5a2efbe4f7c611 ; compositions 0.
+- Windows : 42954b39af7a5d260f12d83dc5d9bfc1f91fc7a70aebf6284ac6cffaad933f5e → a536a49e39ab1e50f340ee1d722bc850108fc93f24015718bc05e9adaff4548c ; compositions 0.
+
+D30/CA25/CA30 VALIDÉS. R25-03 CLÔTURÉ dans son périmètre : sélection exacte des catalogues, validation native, références historiques, genre indisponible sans substitution de catalogue. Le test porte sur un genre indisponible ; la règle commune POR01 sélectionne exactement le couple espèce/genre. R25-04 PARTIEL : D94/CA77 et CA30 acquis, D04/D08/CA08 restent partiels.
+
+### Dépendance métier à transmettre
+PL07.3-D50/D51 et EQUIPMENT-CONTRACT.md : identité indépendante des équipements, poste et équipe déterminants, deux couleurs équipe, préférence casque du manager. Sources établies : players.position_id, players.team_id, players.portrait_config, race_id, gender ; data/references/positions.json. À identifier ou arbitrer : stockage autoritatif des deux couleurs, stockage et portée de la préférence casque, comportement en l'absence d'équipe/préférence, lecture cohérente et autorisée de ces données. Aucun schéma de couleurs/préférence identifié dans les fichiers SQL consultés. Aucun choix métier ajouté. La preuve CA30 utilise une couleur injectée en qualification et ne démontre ni intégration métier réelle ni homologation équipement en production.
+
+Aucune modification applicative, aucun rejeu, aucune réserve précédemment clôturée rouverte, aucun changement main/Jira. Seul le job Windows 152312288087 a été consulté lors de cette consolidation ; preuve Linux réutilisée.
