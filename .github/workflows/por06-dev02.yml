@@ -38,6 +38,8 @@ jobs:
       - run: corepack enable && pnpm install --frozen-lockfile
       - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt psutil playwright==1.51.0 && python -m playwright install --with-deps chromium
       - run: python qualification/por06-dev02-migration.py
+        env:
+          PYTHONPATH: ${{ github.workspace }}
       - run: node qualification/por06-dev02-e2e.mjs
         env:
           POR06_DEV02_CI: '1'
