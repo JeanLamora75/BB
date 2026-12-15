@@ -67,3 +67,54 @@ Serveur startDataStudio réel, application et session natives, PostgreSQL 18 iso
 
 ## CI 49536847992 — échec du dispositif de mesure R08
 Job 152515283943 FAIL : Pillow UnidentifiedImageError dans validate(mini.value,128), après vérification HTTP 200, en-têtes custom/ready, jeton présent et libellé visible dans le navigateur. Les octets extraits par response.body() n'ont pas été reconnus ; cause exacte de cette extraction non démontrée. Correction du seul dispositif : acquisition binaire indépendante via APIRequestContext, avec jeton de la requête navigateur, comparaison stricte ETag navigateur/HTTP, signature PNG, dimensions et SHA-256, comparaison pixels affichés conservée. Aucun changement de production. Les erreurs SQL target/metric des panneaux conditions/objectives/effects de la vue d'ensemble sont hors périmètre et ne sont pas la cause établie de l'échec R08 ; signalées sans correction. R08 non acquis, R09–R11 non atteints ; seule campagne R08–R11 relancée. Preuves R01–R07 conservées, aucune clôture anticipée.
+
+
+## Clôture définitive DEV06-01 — 15 décembre 2026
+**Verdict : CLOS — conforme dans le périmètre DEV06-01 (registre et consultation).**
+CI finale 49537273474, job 152516777116, commit d6c364fb2fb421a25d9a5b0f9dbfab9b10bf8d67 : SUCCESS. Journaux vérifiés : PASS R08 native Studio, native session, real endpoint PNG128 and N01 ; PASS R09 persisted portrait pixels unchanged despite divergent unsaved path ; PASS R10 real PNG512 endpoint and displayed pixels ; PASS R11 forward/reverse tab confinement, Escape and focus restoration ; PASS persisted row and original bytes unchanged. Aucun correctif supplémentaire, aucun rejeu historique. Le verdict antérieur OUVERT est remplacé par cette clôture de lot uniquement.
+
+### Arbitrages A01–A14
+| ID | Verdict dans DEV06-01 | Preuve |
+|---|---|---|
+| A01 | PASS filtrage SQL | 49534046609 |
+| A02 | PASS différé | 49534046609 |
+| A03 | PASS métadonnées et raccordement réel | 49535455972, R08 |
+| A04 | PASS N01 | R08, 49534046609 |
+| A05 | PASS isolation erreur agrandissement, refus distinct | 49534046609, R03 |
+| A06 | PASS invalidation contexte ; annulation réseau présente par inspection, sans garantie d'annulation serveur | R01/R02 |
+| A07 | PASS qualification ciblée | quatre CI positives |
+| A08 | PASS réponses tardives | R01/R02 |
+| A09 | PASS refus et retrait image concernée | R03 |
+| A10 | PASS distinction des rendus dans fixtures et custom/N01 réels | R04/R08 |
+| A11 | PASS pagination | R05 |
+| A12 | PASS focus ordinaire | R06 |
+| A13 | PASS modal et confinement clavier Chromium | R07/R11 |
+| A14 | PASS réutilisation et qualification résiduelle | quatre CI positives |
+
+### Preuves résiduelles
+| ID | Preuve | CI | Verdict |
+|---|---|---|---|
+| R01 | Réponse tardive ancien joueur | 49535455972 | PASS |
+| R02 | Réponse tardive après fermeture | 49535669727 | PASS |
+| R03 | Refus accès | 49535455972 | PASS |
+| R04 | Distinction rendus | 49535455972 | PASS |
+| R05 | Pagination effective | 49535455972 | PASS |
+| R06 | Focus réponse ordinaire | 49535669727 | PASS |
+| R07 | Échap et restitution focus | 49535455972 | PASS |
+| R08 | Session et endpoint natifs PNG128/N01 | 49537273474 | PASS |
+| R09 | Portrait persisté malgré brouillon divergent | 49537273474 | PASS |
+| R10 | PNG512 réel et pixels affichés | 49537273474 | PASS |
+| R11 | Confinement clavier modal | 49537273474 | PASS |
+
+### Écarts G06
+G06-01 PASS (SQL quatre combinaisons), G06-02 PASS (N01 réel), G06-03 PASS (différé navigateur), G06-05 PASS (distinction fixtures et custom/N01 natifs), G06-09 PASS (erreur ordinaire isolée et 512 réel). 5/5 dans le périmètre consultation. G06-04 et autres écarts non clôturés par ce lot.
+
+### Critères fonctionnels applicables
+CA01 PASS intégration native custom/N01 et contrat POR05 historique ; CA02/03 PASS SQL ; CA04 signalement ambigu PASS sans résolution ; CA05/06 PASS navigateur différé/pagination avec fixtures ; CA07 PASS R09 ; CA08 PASS R10 ; CA09/10 PASS isolation/distinction ; CA41/42 preuves historiques et session native R08, refus client R03 (pas homologation de permissions déployées) ; CA46 PASS résilience dans scénarios exécutés ; CA49 PASS réutilisation. CA50 consolidation globale POR06 non clôturée. Les critères dont la portée excède la consultation conservent leur verdict global ouvert.
+
+### Critères UX applicables
+UX-CA04/11/14/57/62/74 : PASS dans périmètre testé ; UX-CA53 isolation consultation R01/R02, pas aperçu brouillon ; UX-CA84 PASS clavier R07/R11 ; UX-CA85 PASS R06 ; UX-CA24 preuve ciblée indisponibilité, qualification historique complète ultérieure ; UX-CA86 statut et libellés accessibles inspectés, technologie d’assistance réelle réservée DEV06-08. UX-CA10/12/87, UX-RES01–06 et recette transversale restent ouverts selon leurs étapes. PL07.3-CA34 preuve partielle consultation, CA33/35 non clôturés par ce lot.
+
+### Limites et non-régression
+R08–R11 emploient un PNG Pillow candidat préparé hors ligne et servi comme fixture personnalisée via endpoint production, sans homologuer la composition procédurale candidate en production. Base de test propriétaire, pas preuve de moindre privilège déployé. Les erreurs SQL target/metric des panneaux conditions/objectives/effects persistent dans les journaux de la CI finale ; elles sont explicitement hors périmètre, non corrigées et ne font pas échouer les assertions du lot. Aucun autre test ni changement applicatif dans cette intervention.
+POR01–05, R1/R2/R3, R25-04, R25-08-M, MET-E01 et huit dépendances suspendues préservés ; R25-08-D-DEP/R25-09 hors périmètre. POR06/GAP28 non clôturés. DEV06-02 non commencé. Main et Jira inchangés.
