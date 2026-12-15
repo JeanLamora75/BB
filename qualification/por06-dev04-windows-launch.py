@@ -39,7 +39,16 @@ try:
             p.write("\r")
             break
         if "[BB] Echec a l etape" in buffer:
-            raise RuntimeError("Interactive launcher reported failure")
+            # Keep draining the remaining diagnostic lines before terminating the harness.
+            end=time.monotonic()+10
+            while time.monotonic()<end:
+                try:
+                    detail=out.get(timeout=1)
+                    print(detail,end="",flush=True)
+                    buffer+=detail
+                except queue.Empty:
+                    if not p.isalive():break
+            raise RuntimeError("Interactive launcher reported failure; see complete diagnostic above")
     assert opened and prompts[2] in answered,"No confirmed experimental session"
     end=time.monotonic()+120
     while p.isalive() and time.monotonic()<end:
