@@ -1,6 +1,6 @@
 # GEN-DEV01 — Moteur de génération
 
-Statut : implémentation publiée, qualification moteur partielle (4/5), correctif CI ciblé à vérifier. Référentiel fonctionnel inchangé (38 décisions, 50 critères, 44 champs, 8 stories, 3 lots, 4 campagnes).
+Statut : implémentation publiée, cinq sous-tests acquis cumulés ; qualification complémentaire minimale requise avant clôture moteur. Référentiel fonctionnel inchangé (38 décisions, 50 critères, 44 champs, 8 stories, 3 lots, 4 campagnes).
 
 ## Contrat interne
 - loadGenerationSnapshot(db, raceId) : lecture des référentiels partagés validés, noms natifs et destinations PostgreSQL (SELECT seul), validation des profils et limites SQL, empreinte SHA-256 de l'instantané figé.
@@ -63,3 +63,26 @@ A = acquis dans le périmètre moteur testé ; P = partiel ; O = ouvert/conditio
 | GEN-CA42 | O | Test de préparation différée non atteint ; association réelle hors moteur. |
 
 Les preuves A sont limitées aux cas exécutés ; pas de recette exhaustive des catalogues, des distributions ou des 12 profils. GEN-DEV01 reste ouvert jusqu'au verdict du correctif. GEN-DEV02 non commencé ; aucune écriture PostgreSQL, aucune modification main ou Jira, POR07/POR08 suspendus.
+
+## CI 49634043774 — correctif validé
+Commit 5a778cd1db74da23a31532b8e5ab6a59586b0c26, job 152862713757, SUCCESS. Installation psutil==7.0.0, import studio_generation, vérification syntaxique et unique sous-test "native production portrait restrictions and deferred patch" réussis (pass 1, fail 0). Les quatre sous-tests précédents sont conservés sans rejeu. Aucun défaut nouveau constaté ; aucun changement de code nécessaire.
+
+### Actualisation de la matrice
+Les statuts CA09–36 du tableau initial restent inchangés. Pour CA37–42, le verdict suivant remplace le verdict initial :
+| Critère | Statut | Preuve / réserve |
+|---|---|---|
+| GEN-CA37 | O | Aucun catalogue homologué ; cas positif dépendant de l'homologation. |
+| GEN-CA38 | A | Refus NOT_HOMOLOGATED natif et configuration NULL. |
+| GEN-CA39 | A | CATALOGUE_UNAVAILABLE natif, lot conservé en mémoire. |
+| GEN-CA40 | A | Erreur injectée, diagnostic PORTRAIT_GENERATOR_UNAVAILABLE, configuration NULL. |
+| GEN-CA41 | A | Absence de substitution dans le lot mixte natif. |
+| GEN-CA42 | P | Préparation différée sans mutation réussie ; association réelle individuelle/par lot reportée. |
+
+Bilan des 34 critères : 19 acquis ciblés, 14 partiels, 1 ouvert. Les preuves A ne valent pas recette exhaustive ni production.
+
+### Seules preuves complémentaires proposées avant clôture moteur
+Une campagne additive ciblée, sans relancer les cinq sous-tests acquis :
+1. CA11 : forcer des homonymes, vérifier UUID distincts et absence de rejet.
+2. CA17–18 : valeurs déterministes hors mode sur les deux segments, variation aux deux extrêmes et bornage ; vérifier également les bornes dégénérées pertinentes non couvertes.
+3. CA21–27 : trois profils humains non couverts, vérifier également les identifiants race/poste/profil des autres combinaisons par cas ciblés (sans répéter les assertions sportives déjà acquises).
+Ces compléments sont des lacunes de preuve, non des défauts de code observés. CA20 et CA36 : validation des destinations et horodatages/contraintes PostgreSQL réels reportée aux lots d'intégration. CA37 : homologation graphique externe ; CA42 : persistance différée reportée à l'intégration. Pas de profil nain disponible. Aucun nouveau test lancé dans cette vérification ; aucune modification de main/Jira, aucun GEN-DEV02, POR07/POR08 suspendus.
