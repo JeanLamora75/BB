@@ -86,3 +86,16 @@ Une campagne additive ciblée, sans relancer les cinq sous-tests acquis :
 2. CA17–18 : valeurs déterministes hors mode sur les deux segments, variation aux deux extrêmes et bornage ; vérifier également les bornes dégénérées pertinentes non couvertes.
 3. CA21–27 : trois profils humains non couverts, vérifier également les identifiants race/poste/profil des autres combinaisons par cas ciblés (sans répéter les assertions sportives déjà acquises).
 Ces compléments sont des lacunes de preuve, non des défauts de code observés. CA20 et CA36 : validation des destinations et horodatages/contraintes PostgreSQL réels reportée aux lots d'intégration. CA37 : homologation graphique externe ; CA42 : persistance différée reportée à l'intégration. Pas de profil nain disponible. Aucun nouveau test lancé dans cette vérification ; aucune modification de main/Jira, aucun GEN-DEV02, POR07/POR08 suspendus.
+
+## Campagne complémentaire P01–P03 — publiée, verdict CI attendu
+Nouveau fichier `qualification/player-generation-dev01-residual.test.mjs`, workflow isolé `player-generation-dev01-residual.yml`. Aucun changement du moteur, du référentiel fonctionnel, des cinq tests acquis ni de leur workflow. Aucun appel graphique natif ni accès PostgreSQL réel dans cette campagne : adaptateurs locaux en mémoire, exclusivement pour isoler les preuves demandées.
+
+| Preuve | Critères | Assertions nouvelles |
+|---|---|---|
+| P01 | CA11 | Deux homonymes forcés, mêmes noms et prénoms de référence, UUID v4 distincts. |
+| P02 | CA17–18 | Deux segments hors mode, valeurs numériques attendues aux variations basse, centrale et haute (limite haute approchée), bornage aux deux extrêmes, mode aux bornes et taille constante. |
+| P03 | CA21–27 | Identifiants exacts des 12 combinaisons, valeurs sportives des trois profils humains jusque-là non testés, deux sexes. |
+
+Tous les acquis ciblés sont conservés sans rejeu. Rectification arithmétique du bilan précédent, sans changement de verdict individuel : la matrice initiale comptait 16 A, 16 P, 2 O ; après le correctif graphique elle compte 20 A, 13 P, 1 O (et non 19/14/1). Les dix critères visés restent partiels jusqu'au verdict. Si P01–P03 réussissent : 30 A, 3 P (CA20, CA36, CA42), 1 O (CA37).
+
+Dépendances isolées : CA20 destinations PostgreSQL réelles ; CA36 horodatages et contraintes SQL réelles ; CA37 catalogue homologué absent ; CA42 association différée réelle. Aucun GEN-DEV02, POR07/POR08, main ou Jira.

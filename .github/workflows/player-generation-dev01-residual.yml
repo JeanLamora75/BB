@@ -1,0 +1,19 @@
+name: GEN DEV01 preuves résiduelles P01 P02 P03
+on:
+  push:
+    branches: [spike/player-generation]
+    paths:
+      - 'qualification/player-generation-dev01-residual.test.mjs'
+      - '.github/workflows/player-generation-dev01-residual.yml'
+permissions:
+  contents: read
+jobs:
+  residual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test qualification/player-generation-dev01-residual.test.mjs
