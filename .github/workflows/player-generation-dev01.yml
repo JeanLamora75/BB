@@ -1,0 +1,27 @@
+name: GEN DEV01 moteur de génération
+on:
+  push:
+    branches: [spike/player-generation]
+    paths:
+      - 'src/data-studio/services/player-generation.mjs'
+      - 'qualification/player-generation-dev01.test.mjs'
+      - '.github/workflows/player-generation-dev01.yml'
+permissions:
+  contents: read
+jobs:
+  engine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt
+      - run: node --check src/data-studio/services/player-generation.mjs
+      - run: node --test qualification/player-generation-dev01.test.mjs
+        env:
+          BB_PORTRAIT_PYTHON: python
