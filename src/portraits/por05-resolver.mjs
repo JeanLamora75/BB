@@ -1,8 +1,8 @@
 import {hash,logical,mode,profile,failure,profileKey} from './por05-contract.mjs';
+import {classifyIncident} from './por05-taxonomy.mjs';
 import {Quotas} from './por05-quotas.mjs';
 import {NegativeCache,CircuitBreaker,recoveryPolicies} from './por05-recovery.mjs';
 const fallbackCodes=new Set(['NO_PORTRAIT','AMBIGUOUS_MODE','INVALID_CONFIG','UNSUPPORTED_CATALOGUE','RESOURCE_UNAVAILABLE','CUSTOM_MISSING','CUSTOM_INVALID','CUSTOM_UNAVAILABLE','RENDER_FAILED','CACHE_UNAVAILABLE','SERVICE_BUSY','RESOLUTION_TIMEOUT']);
-const durable=new Set(['INVALID_CONFIG','UNSUPPORTED_CATALOGUE','RESOURCE_UNAVAILABLE','CUSTOM_MISSING','CUSTOM_INVALID']);
 function deadline(p,ms){let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(failure('RESOLUTION_TIMEOUT')),Math.max(0,ms));})]).finally(()=>clearTimeout(timer));}
 export class PortraitResolver{
  constructor({authenticate,authorize,snapshot,inspect,materialize,neutral,resourceEpochFor,customSourceFor,journal=()=>{},quotas=new Quotas(),negative,now=Date.now,resolutionMs=3000,totalMs=5000}){
@@ -14,10 +14,17 @@ export class PortraitResolver{
  flushJournal(){const w=this.journalWindow;if(!w)return;this.journalWindow=null;try{this.journal({event:'portrait-incidents',counts:{...w.counts}});}catch{}}
  incident(code){if(code==='NO_PORTRAIT')return;const now=this.now();if(this.journalWindow&&now-this.journalWindow.start>=60000)this.flushJournal();if(!this.journalWindow)this.journalWindow={start:now,counts:{}};const c=this.journalWindow.counts;c[code]=(c[code]??0)+1;}
  async resolve(request){
+  const result=await this.resolveOnce(request);
+  const modeName=['none','ambiguous','procedural','custom'].includes(result.body?.sourceMode)?result.body.sourceMode:'unknown';
+  const outcome=result.http>=400?'error':result.body?.fallback?(result.body.code==='NO_PORTRAIT'?'absence':'fallback'):result.body?.status==='ready'?'success':'metadata';
+  this.count('resolution:'+modeName+':'+outcome);
+  return result;
+ }
+ async resolveOnce(request){
   const start=this.now();const bounded=(fn,ms=this.totalMs)=>{const budget=Math.min(ms,this.totalMs-(this.now()-start));return budget<=0?Promise.reject(failure('RESOLUTION_TIMEOUT')):deadline(Promise.resolve().then(fn),budget);};
   let p,player,source,identity;
   const resolutionStart=()=>this.now();
-  const fail=(code,status)=>{this.count(code);this.incident(code);this.count('result:error');if([401,403,404,429].includes(status))this.count('result:refused');return {http:status,body:{code},cache:'no-store'};};
+  const fail=(code,status)=>{this.count('family:'+classifyIncident(code).family);this.count(code);this.incident(code);this.count('result:error');if([401,403,404,429].includes(status))this.count('result:refused');return {http:status,body:{code},cache:'no-store'};};
   try{p=profile(request.params??new URLSearchParams());}catch(e){return fail(e.code,400);}
   try{
    identity=await bounded(()=>this.authenticate(request));
@@ -32,11 +39,12 @@ export class PortraitResolver{
   const started=resolutionStart(), remaining=()=>Math.max(0,this.resolutionMs-(this.now()-started));
   const immutable=request.kind==='render';
   const base=logical(request.playerId,source,p);
-  const fallback=async(code)=>{
+  const fallback=async(code,cause)=>{
+   const classification=classifyIncident(code,cause);this.count('family:'+classification.family);
    this.count(code);this.incident(code);
    if(immutable)return fail('RENDER_NOT_FOUND',404);
    this.count('result:fallback');if(code==='NO_PORTRAIT')this.count('result:absence');else this.count('result:incident');
-   const body={...base,resolvedMode:'neutral',status:'fallback',code,fallback:true,retryable:Object.hasOwn(recoveryPolicies,code)};
+   const body={...base,resolvedMode:'neutral',status:'fallback',code,fallback:true,retryable:classification.retryable};
    if(request.kind==='metadata')return {http:200,body,cache:'no-store'};
    try{return {http:200,body,bytes:await bounded(()=>this.neutral(p)),cache:'no-store'};}catch{return fail('FALLBACK_UNAVAILABLE',503);}
   };
@@ -48,8 +56,9 @@ export class PortraitResolver{
   const classify=e=>fallbackCodes.has(e?.code)?e.code:'RENDER_FAILED';
   const dependency=(code,e)=>source==='custom'?'custom':['python','cache'].includes(e?.dependency)?e.dependency:code==='CACHE_UNAVAILABLE'?'cache':'python';
   const observe=(phase,dep)=>this.count('dependency:'+phase+':'+dep);
-  const recordFailure=(key,code)=>{
-   if(durable.has(code)||Object.hasOwn(recoveryPolicies,code))this.negative.fail(key,code,{durable:durable.has(code)});
+  const recordFailure=(key,code,cause)=>{
+   const classification=classifyIncident(code,cause);
+   if(classification.recovery!=='none')this.negative.fail(key,code,{durable:classification.recovery==='durable'});
    if(code==='RESOLUTION_TIMEOUT')this.count('timeout');
   };
   const suppressed=key=>{const e=this.negative.blocked(key);if(e)this.count('retry:suppressed');return e;};
@@ -63,10 +72,15 @@ export class PortraitResolver{
    for(const name of names){const c=this.circuits[name],t=c.acquire();if(!t){for(const [x,y] of tickets)finish(x,y,'business');this.count('circuit:suppressed');throw failure('SERVICE_BUSY');}tickets.push([c,t,name]);}
    if(probe)this.probes.add(key);
    try{if(entry)this.count('retry:attempt');const v=await run();recordSuccess(key);for(const [c,t] of tickets)finish(c,t,'success');return v;}
-   catch(e){const code=classify(e),dep=dependency(code,e);observe('inspect',dep);for(const [c,t,name] of tickets)finish(c,t,Object.hasOwn(recoveryPolicies,code)&&name===(dep==='cache'?'inspectCache':'inspectPython')?'technical':'business');recordFailure(key,code);throw e;}
+   catch(e){const code=classify(e),dep=dependency(code,e);observe('inspect',dep);for(const [c,t,name] of tickets)finish(c,t,Object.hasOwn(recoveryPolicies,code)&&name===(dep==='cache'?'inspectCache':'inspectPython')?'technical':'business');recordFailure(key,code,e?.recovery);throw e;}
    finally{if(probe)this.probes.delete(key);}
   };
-  const nativeControl={epoch,native:run=>guarded(inspectKey,['inspectPython','inspectCache'],run)};
+  let nativeInspectionStarted=false,materializationStarted=false;
+  const nativeControl={epoch,native:run=>{
+   if(nativeInspectionStarted)throw failure('SERVICE_BUSY');
+   nativeInspectionStarted=true;
+   return guarded(inspectKey,['inspectPython','inspectCache'],run);
+  }};
   const inspectBlocked=typeof this.resourceEpochFor!=='function'?suppressed(inspectKey):null;
   if(inspectBlocked)return fallback(inspectBlocked.code);
   let known;
@@ -74,7 +88,7 @@ export class PortraitResolver{
    if(typeof this.resourceEpochFor!=='function'&&this.negative.get(inspectKey))this.count('retry:attempt');
    known=await bounded(()=>this.inspect(player,p,request.renderId,typeof this.resourceEpochFor==='function'?nativeControl:undefined),remaining());
    recordSuccess(inspectKey);
-  }catch(e){const code=classify(e);if(typeof this.resourceEpochFor!=='function'||code==='RESOLUTION_TIMEOUT')recordFailure(inspectKey,code);return fallback(code);}
+  }catch(e){const code=classify(e);if(typeof this.resourceEpochFor!=='function'||code==='RESOLUTION_TIMEOUT')recordFailure(inspectKey,code,e?.recovery);return fallback(code,e?.recovery);}
   if(immutable&&known?.associated!==true)return fail('RENDER_NOT_FOUND',404);
   const ready=(v)=>{
    if(!v||!Buffer.isBuffer(v.bytes)||! /^[a-f0-9]{64}$/.test(v.renderId))throw failure('RENDER_FAILED');
@@ -105,7 +119,7 @@ export class PortraitResolver{
    if(this.negative.get(key))this.count('retry:attempt');
    if(remaining()<=0){release();throw failure('RESOLUTION_TIMEOUT');}
    if(probe)this.probes.add(key);
-   const operation=Promise.resolve().then(()=>this.materialize(player,p,known,request.renderId));
+   const operation=Promise.resolve().then(()=>{if(materializationStarted)throw failure('SERVICE_BUSY');materializationStarted=true;this.count('attempt:materialize');return this.materialize(player,p,known,request.renderId);});
    const settled=()=>{release();if(probe)this.probes.delete(key);};
    operation.then(settled,settled);
    const v=await bounded(()=>operation,remaining());
@@ -116,8 +130,8 @@ export class PortraitResolver{
   }catch(e){
    const code=classify(e),technical=Object.hasOwn(recoveryPolicies,code),dep=dependency(code,e);observe('materialize',dep);
    for(const [c,t,name] of tickets)finish(c,t,technical&&name===dep?'technical':'business');
-   recordFailure(key,code);
-   return fallback(code);
+   recordFailure(key,code,e?.recovery);
+   return fallback(code,e?.recovery);
   }
  }
 }

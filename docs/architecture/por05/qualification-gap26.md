@@ -58,3 +58,7 @@ CI 49474464617, jobs 152302557202 Linux et 152302556871 Windows, 4/4 chacun ; at
 ## Contrôle de clôture intégrale
 
 GAP26 reste OUVERT : D41/D101 (classification interne explicite des six familles E1–E6), D66 (couverture complète des compteurs par mode/résultat), D106 (une tentative orchestrée) restent PARTIEL ; D63/D64/D65/D69 et CA52/CA59/CA60 sont encore OUVERTS dans les matrices et partagés avec GAP25/sécurité. La CI ciblée ne démontre pas à elle seule une couverture exhaustive de ces exigences. Le pont natif utilise un adaptateur de disque ; les tests ne sont pas un nouveau test intégral du moteur POR04. Aucun rejeu, aucune modification applicative ni main/Jira.
+
+## D41 / D101 / D66 / D106 — correction ciblée
+
+Taxonomie interne E1–E6, récupération dérivée de la classification, compteurs croisés mode/résultat à cardinalité finie, garde d'une inspection native et d'une matérialisation par requête. Une inspection non génératrice suivie d'une matérialisation constitue une seule tentative de production ; réparations POR04 internes inchangées. Ce choix interprète G26-A03 sans interdire la lecture préalable. Tests dédiés publiés ; verdicts des quatre décisions restent partiels jusqu'à preuve CI. Les six réserves closes ne sont pas rouvertes.
