@@ -1,3 +1,4 @@
+import {inspectGenerationReceipts} from './generation-receipts-core.mjs';
 import {placeTables,inventory as placeInventory} from '../../src/data-studio/services/places-core.mjs';
 import {readFile} from 'node:fs/promises';
 import {tablesFor} from './schema-core.mjs';
@@ -30,8 +31,7 @@ export async function inspectSponsorsImages(client,database,report=()=>{}){
  const expected=[...base,...(tables.some(t=>t.name==='players')&&geo==='complete'&&places==='complete'?['players']:[]),...(geo==='complete'?geographyTables:[]),...(places==='complete'?placeTables:[])];
  if(tables.some(t=>t.name==='player_generation_receipts')){
   if(!expected.includes('players'))return fail('registre generation sans players');
-  const {rows:[guard]}=await client.query("SELECT (SELECT array_agg(attname::text ORDER BY attnum) FROM pg_attribute WHERE attrelid='public.player_generation_receipts'::regclass AND attnum>0 AND NOT attisdropped)=ARRAY['id','token_hash','digest','player_ids','created_at'] AS columns, has_table_privilege($1,'public.player_generation_receipts','SELECT') AND has_table_privilege($1,'public.player_generation_receipts','INSERT') AND NOT has_table_privilege($1,'public.player_generation_receipts','UPDATE,DELETE,TRUNCATE,TRIGGER,REFERENCES') AND NOT has_table_privilege($2,'public.player_generation_receipts','SELECT,INSERT,UPDATE,DELETE,TRUNCATE,TRIGGER,REFERENCES') AS privileges",[database==='bb'?'bb_app':'bb_test',database==='bb'?'bb_test':'bb_app']);
-  if(!guard?.columns||!guard?.privileges)return fail('registre generation incompatible');
+  if(await inspectGenerationReceipts(client,database)!=='ready')return fail('registre generation incompatible');
   expected.push('player_generation_receipts');
  }
  const missing=expected.filter(n=>!tables.some(t=>t.name===n));

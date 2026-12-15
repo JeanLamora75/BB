@@ -52,7 +52,7 @@ export async function openPlayerGeneration({api,afterCommit}){
   uncertain=true;status.textContent='Confirmation en cours…';
   try{const receipt=await request('confirm',{receipt:batch.receipt});if(receipt.id!==batch.batch.id||receipt.quantity!==batch.batch.players.length)throw Error('Réponse non reconnue');
    sessionStorage.removeItem(pendingKey);uncertain=false;batch=null;dialog.close();afterCommit();
-  }catch(e){if(e.status===409&&e.message==='REFERENCES_CHANGED'){sessionStorage.removeItem(pendingKey);uncertain=false;status.textContent='Référentiels modifiés : annulez ou retirez au sort.';return;}throw e;}
+  }catch(e){if(e.status===409&&['REFERENCES_CHANGED','GENERATION_MIGRATION_REQUIRED'].includes(e.message)){sessionStorage.removeItem(pendingKey);uncertain=false;status.textContent=e.message==='GENERATION_MIGRATION_REQUIRED'?'Migration du registre requise avant confirmation.':'Référentiels modifiés : annulez ou retirez au sort.';return;}throw e;}
  }));
  const close=button('Annuler',()=>run(async()=>{if(batch)await request('cancel',{id:batch.batch.id});batch=null;dialog.close();}));
  function positions(){position.replaceChildren();for(const p of catalogue.positions.filter(p=>catalogue.profiles.some(x=>x.race===race.value&&x.position===p.id)))position.append(new Option(label(p),p.id));rounding.checked=false;sync();}
@@ -68,7 +68,7 @@ export async function openPlayerGeneration({api,afterCommit}){
    const receipt=JSON.parse(pending);
    uncertain=true;
    const retry=button('Vérifier la confirmation précédente',()=>run(async()=>{
-    try{const result=await request('confirm',{receipt});if(result.id!==receipt.id)throw Error('Réponse non reconnue');
+    try{const result=await request('confirm',{receipt});if(result.id!==receipt.id||result.quantity!==receipt.ids.length||JSON.stringify(result.ids)!==JSON.stringify(receipt.ids))throw Error('Réponse non reconnue');
      sessionStorage.removeItem(pendingKey);uncertain=false;dialog.close();afterCommit();
     }catch(e){if(e.status===409&&e.message==='PREVIEW_EXPIRED'){sessionStorage.removeItem(pendingKey);uncertain=false;retry.remove();status.textContent='Lot non confirmé : aperçu expiré. Rouvrez le formulaire.';}else throw e;}
    }));

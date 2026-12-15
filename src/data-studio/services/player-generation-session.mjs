@@ -26,6 +26,8 @@ export function createPlayerGenerationSession(db,{limit=1000}={}){
   verifyReceipt(receipt);
   return withGenerationReferenceLock(()=>db.transaction(async client=>{
    await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',[receipt.id]);
+   const {rows:[registry]}=await client.query("SELECT to_regclass('public.player_generation_receipts') IS NOT NULL AS ready");
+   check(registry.ready,'GENERATION_MIGRATION_REQUIRED',409);
    const {rows:[stored]}=await client.query('SELECT token_hash,digest,player_ids FROM public.player_generation_receipts WHERE id=$1',[receipt.id]);
    if(stored){
     check(timingSafeEqual(Buffer.from(stored.token_hash),Buffer.from(tokenHash(receipt)))&&stored.digest===receipt.digest&&equal(stored.player_ids,receipt.ids),'INVALID_RECEIPT',403);
