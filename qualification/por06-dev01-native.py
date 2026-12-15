@@ -17,7 +17,15 @@ with sync_playwright() as pw:
   assert response.headers["x-bb-portrait-resolved"]=="custom",response.headers
   assert response.headers["x-bb-portrait-status"]=="ready"
   assert response.request.headers.get("x-bb-token"),"Native session header missing"
-  data=response.body()
+  # Read binary bytes independently of Chromium's DevTools response-body representation.
+  # Keep the actual browser response as the authoritative session and ETag observation.
+  token=response.request.headers["x-bb-token"]
+  binary=page.request.get(response.url,headers={"x-bb-token":token,"cache-control":"no-cache"})
+  assert binary.status==200,(binary.status,response.url)
+  assert binary.headers["content-type"]=="image/png"
+  assert binary.headers["etag"]==response.headers["etag"],"Browser and independent HTTP response differ"
+  data=binary.body()
+  assert data.startswith(b"\x89PNG\r\n\x1a\n"),f"Unexpected binary signature; length={len(data)}"
   with Image.open(io.BytesIO(data)) as im:
    assert im.size==(size,size) and im.format=="PNG"
    im.load()
