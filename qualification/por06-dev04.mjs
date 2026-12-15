@@ -38,7 +38,7 @@ print(json.dumps(g["config"]))`],{encoding:'utf8',timeout:120000});
  }
  // Historical candidate fixture exclusively in isolated CI, not a production write.
  config.identity.appearanceRevision=7;
- const fixture=await seed(config,null);
+ const fixture=await seed(null,null);
  const count=async()=>Number((await pool.query('SELECT count(*) FROM public.players')).rows[0].count);
  const initialCount=await count();
  const association=join(root,'studio-cache','.bb-por05-associations-v1.json');

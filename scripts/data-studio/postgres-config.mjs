@@ -41,9 +41,24 @@ if($env:BB_ACL_MODE -eq 'verify'){
   }
 }
 `;
+// The POR05 Windows policy already qualifies the default token owner on fresh empty directories.
+// Keep the original shared script intact for existing POR05 consumers.
+const clusterAclScript=aclScript.replace(
+ "if($acl.GetOwner([System.Security.Principal.SecurityIdentifier]).Value -ne $sid.Value){throw 'owner mismatch'}",
+ String.raw`
+  $owner=$acl.GetOwner([System.Security.Principal.SecurityIdentifier]).Value
+  $tokenOwner=[System.Security.Principal.WindowsIdentity]::GetCurrent().Owner.Value
+  $item=Get-Item -LiteralPath $p -Force
+  if(($item.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -or -not $item.PSIsContainer){throw 'unsafe directory'}
+  if(@(Get-ChildItem -LiteralPath $p -Force).Count -ne 0){throw 'new directory not empty'}
+  if($owner -ne $sid.Value -and $owner -ne $tokenOwner){throw 'owner mismatch'}
+ `);
 async function protect(path,mode='create') {
-  try { await exec(join(process.env.SystemRoot??'C:\\Windows','System32','WindowsPowerShell','v1.0','powershell.exe'),['-NoProfile','-NonInteractive','-Command',aclScript],{env:{...process.env,BB_PRIVATE_DIR:path,BB_ACL_MODE:mode},windowsHide:true,timeout:30000}); }
-  catch { throw Error(mode==='verify'?'BB-PG-012 : permissions du cluster existant non conformes ou non verifiables':'BB-PG-012 : protection du nouveau repertoire impossible'); }
+  const env={...process.env,BB_PRIVATE_DIR:path,BB_ACL_MODE:mode};
+  for(const key of Object.keys(env))if(key.toLowerCase()==='psmodulepath')delete env[key];
+  env.PSModulePath=join(process.env.SystemRoot??'C:\\Windows','System32','WindowsPowerShell','v1.0','Modules');
+  try { await exec(join(process.env.SystemRoot??'C:\\Windows','System32','WindowsPowerShell','v1.0','powershell.exe'),['-NoProfile','-NonInteractive','-Command',clusterAclScript],{env,windowsHide:true,timeout:30000}); }
+  catch(e) { const cause=['owner mismatch','unsafe directory','new directory not empty','directory ACL not private','existing directory ACL not private','existing file ACL not private'].find(x=>String(e.stderr??'').includes(x)); if(cause)console.error('[BB-PG-012] '+cause); throw Error(mode==='verify'?'BB-PG-012 : permissions du cluster existant non conformes ou non verifiables':'BB-PG-012 : protection du nouveau repertoire impossible'); }
 }
 export async function prepareCluster({verifyOnly=false}={}) {
   if(process.platform!==distribution.platform||process.arch!==distribution.arch) throw Error('unsupported platform');
