@@ -4,13 +4,40 @@ import {constants} from 'node:fs';
 import {resolve,relative,isAbsolute,sep} from 'node:path';
 import {hash,profiles,profileKey,failure} from './por05-contract.mjs';
 const limit=20*1024*1024,pixels=16777216;
+// Sharp may decode only the first frame of an animated PNG. Inspect the
+// container as well as decoder metadata; do not silently flatten animations.
+function staticContainer(bytes,format){
+ if(format==='png'){
+  if(bytes.length<8||!bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])))return false;
+  let at=8;
+  while(at+12<=bytes.length){
+   const n=bytes.readUInt32BE(at),type=bytes.toString('ascii',at+4,at+8);
+   if(n>bytes.length-at-12||['acTL','fcTL','fdAT'].includes(type))return false;
+   at+=12+n;
+   if(type==='IEND')return n===0&&at===bytes.length;
+  }
+  return false;
+ }
+ if(format==='webp'){
+  if(bytes.length<12||bytes.toString('ascii',0,4)!=='RIFF'||bytes.toString('ascii',8,12)!=='WEBP'||bytes.readUInt32LE(4)!==bytes.length-8)return false;
+  let at=12;
+  while(at+8<=bytes.length){
+   const type=bytes.toString('ascii',at,at+4),n=bytes.readUInt32LE(at+4),p=at+8;
+   if(n>bytes.length-p||p+n+(n%2)>bytes.length||['ANIM','ANMF'].includes(type))return false;
+   if(type==='VP8X'&&(n!==10||(bytes[p]&2)))return false;
+   at=p+n+(n%2);
+  }
+  return at===bytes.length;
+ }
+ return format==='jpeg';
+}
 function encode(image,p){return p.format==='png'?image.png():image.webp({lossless:p.lossless,quality:p.quality??100});}
 export async function customVariant(bytes,p){
  if(!Buffer.isBuffer(bytes)||bytes.length>limit)throw failure('CUSTOM_INVALID');
  try{
   const image=sharp(bytes,{limitInputPixels:pixels,failOn:'warning',animated:false});
   const m=await image.metadata();
-  if(!['png','jpeg','webp'].includes(m.format)||(m.pages??1)!==1||!m.width||!m.height||m.width>4096||m.height>4096||m.width*m.height>pixels)throw Error();
+  if(!['png','jpeg','webp'].includes(m.format)||!staticContainer(bytes,m.format)||(m.pages??1)!==1||!m.width||!m.height||m.width>4096||m.height>4096||m.width*m.height>pixels)throw Error();
   const result=await encode(image.autoOrient().ensureAlpha().resize(p.size,p.size,{fit:'contain',background:{r:0,g:0,b:0,alpha:0}}),p).toBuffer();
   return {bytes:result,renderId:hash(Buffer.from(JSON.stringify(['custom-v1',hash(bytes),profileKey(p),hash(result)])))};
  }catch{throw failure('CUSTOM_INVALID');}
