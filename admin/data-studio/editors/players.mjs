@@ -34,6 +34,7 @@ export function attachPlayers({panel,api,contentLanguage}){
   const face=h('span','●','players-avatar'+(large?' large':''));face.setAttribute('aria-label','Portrait non disponible');
   if(!p?.id)return face;
   const controller=new AbortController(),img=h('img'),status=h('span','Portrait en attente','players-portrait-status');
+  if(large)status.setAttribute('role','status');
   const endpoint='/api/v1/players/'+encodeURIComponent(p.id)+'/portrait';
   let active=true,observer,dialog,started=false;
   const current=()=>active&&face.isConnected&&!panel.hidden;
@@ -45,8 +46,9 @@ export function attachPlayers({panel,api,contentLanguage}){
   const slot=h('span','●');face.replaceChildren(slot,img,status);setStatus('Portrait en attente');
   async function request(size){
    const response=await api(endpoint+'?size='+size+'&format=png','GET',undefined,false,'response',controller.signal);
+   if(!response.ok)throw Object.assign(Error('Consultation impossible'),{status:response.status});
    const resolved=response.headers.get('X-BB-Portrait-Resolved'),state=response.headers.get('X-BB-Portrait-Status');
-   const label=state==='fallback'&&resolved==='neutral'?'Substitut neutre N01':state==='ready'&&['custom','procedural'].includes(resolved)?'Portrait disponible':null;
+   const label=state==='fallback'&&resolved==='neutral'?'Substitut neutre N01':state==='ready'&&['custom','procedural'].includes(resolved)?(resolved==='custom'?'Portrait personnalisé disponible':'Portrait procédural disponible'):null;
    if(!label)throw Error('Réponse graphique non reconnue');
    const blob=await response.blob();if(blob.type!=='image/png')throw Error('Image invalide');
    return {blob,label};
@@ -58,7 +60,7 @@ export function attachPlayers({panel,api,contentLanguage}){
   async function loadPortrait(){
    if(started||!current())return;started=true;observer?.disconnect();
    try{const result=await request(large?256:128);if(!current())return;await decode(img,result.blob);if(!current())return;img.hidden=false;slot.hidden=true;setStatus(result.label);}
-   catch{if(current()){img.hidden=true;slot.hidden=false;setStatus('Portrait indisponible');}}
+   catch(error){if(current()){img.hidden=true;img.removeAttribute('src');slot.hidden=false;setStatus([401,403].includes(error.status)?'Consultation non autorisée':'Portrait indisponible');}}
   }
   if(large){
    const diagnostic=h('span','','players-portrait-status');diagnostic.setAttribute('role','status');
@@ -68,7 +70,7 @@ export function attachPlayers({panel,api,contentLanguage}){
      const full=h('img');full.alt=img.alt;full.className='players-full-portrait';await decode(full,result.blob);if(!current())return;
      dialog=h('dialog');dialog.setAttribute('aria-label','Portrait agrandi');dialog.append(full,h('p',result.label),btn('Fermer',()=>dialog.close(),true));
      dialog.addEventListener('close',()=>{dialog.remove();dialog=null;if(current()){b.disabled=false;b.focus();}},{once:true});document.body.append(dialog);dialog.showModal();
-    }catch{if(current()){diagnostic.textContent='Agrandissement indisponible';b.disabled=false;}}
+    }catch(error){if(current()){if([401,403].includes(error.status)){img.hidden=true;img.removeAttribute('src');slot.hidden=false;setStatus('Consultation non autorisée');diagnostic.textContent='Agrandissement non autorisé';}else diagnostic.textContent='Agrandissement indisponible';b.disabled=false;}}
    },true);face.append(b,diagnostic);
    queueMicrotask(loadPortrait);
   }else{
