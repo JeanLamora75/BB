@@ -1,7 +1,8 @@
 """Exercise the actual batch launcher in a fresh Windows pseudo-console.
 CI explicitly consents to the real local portable downloads; never run on user data.
 """
-import os,re,time,threading,queue,urllib.request
+import os,re,time,threading,queue,urllib.request,sys
+sys.stdout.reconfigure(encoding='utf-8',errors='backslashreplace')
 from winpty import PtyProcess
 assert os.environ.get("GITHUB_ACTIONS")=="true"
 p=PtyProcess.spawn(["cmd.exe","/d","/c","Test-BB-Data-Studio.bat"])
