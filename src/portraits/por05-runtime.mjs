@@ -8,6 +8,7 @@ import {hostname,platform,arch,release} from 'node:os';
 import {delimiter} from 'node:path';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
+import {assertPrivateDirectory,assertPrivateFile} from './por05-permissions.mjs';
 const exec=promisify(execFile);
 const repository=fileURLToPath(new URL('../../',import.meta.url));
 const hex=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
@@ -25,10 +26,16 @@ async function safeRead(path,max=64*1024*1024){
  }finally{await fd.close();}
 }
 const digest=b=>createHash('sha256').update(b).digest('hex');
-async function ensureCache(root,repo){
+export async function ensureCache(root,repo=repository){
+ repo=await realpath(repo);
  if(!isAbsolute(root)||resolve(root)!==root||within(repo,root)||within(root,repo))throw Error('unsafe cache');
- await mkdir(root,{recursive:true,mode:0o700});
- if(await realpath(root)!==root||!(await lstat(root)).isDirectory())throw Error('unsafe cache');
+ const created=await mkdir(root,{recursive:true,mode:0o700});
+ await assertPrivateDirectory(root,{fresh:created!==undefined});
+ // Existing runtime credentials must not inherit broader permissions.
+ for(const name of ['.bb-por05-association-secret-v1','.bb-por05-runtime-v1.json','.bb-por05-associations-v1.json']){
+  const path=join(root,name);
+  try{await assertPrivateFile(path);}catch(e){if(e.code!=='ENOENT')throw e;}
+ }
  const marker=join(root,'.bb-portrait-cache-v1');
  try{if((await safeRead(marker,64)).toString()!=='BB-POR04-v1')throw Error('marker');}
  catch(e){
@@ -43,8 +50,7 @@ export async function localAssociationSecret(cacheRoot,{repo=repository}={}){
   await ensureCache(cacheRoot,await realpath(repo));
   const path=join(cacheRoot,'.bb-por05-association-secret-v1');
   async function load(){
-   const s=await lstat(path);
-   if(process.platform!=='win32'&&((s.mode&0o077)!==0||(typeof process.getuid==='function'&&s.uid!==process.getuid())))throw Error('secret permissions');
+   await assertPrivateFile(path);
    const value=(await safeRead(path,64)).toString('ascii');if(!hex(value))throw Error('secret format');return value;
   }
   try{return await load();}catch(e){if(e.code!=='ENOENT')throw e;}

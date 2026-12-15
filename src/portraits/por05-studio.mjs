@@ -6,9 +6,11 @@ import {PortraitResolver} from './por05-resolver.mjs';
 import {portraitHandler} from './por05-http.mjs';
 import {NativeBridge,nativeDependencies} from './por05-native.mjs';
 import {prepareNeutral} from './por05-images.mjs';
-import {localAssociationSecret,effectiveResourceEpoch,runtimeAttestation} from './por05-runtime.mjs';
+import {localAssociationSecret,effectiveResourceEpoch,runtimeAttestation,ensureCache} from './por05-runtime.mjs';
 
 export async function createStudioPortraitService({db,matches,cacheRoot=process.env.BB_PORTRAIT_CACHE_ROOT||resolve(tmpdir(),'bb-por04-runtime'),resourceEpoch=process.env.BB_PORTRAIT_RESOURCE_EPOCH,associationSecret=process.env.BB_PORTRAIT_ASSOCIATION_SECRET,compositionMode='production',contextFor=async()=>({})}){
+ // Reject an unsafe existing cache before opening any native worker.
+ await ensureCache(cacheRoot);
  const bridge=new NativeBridge({cacheRoot});
  const neutral=await prepareNeutral();
  // Explicit deployment values are optional; automatic local provisioning is the default.

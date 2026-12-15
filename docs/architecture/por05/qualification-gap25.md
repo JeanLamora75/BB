@@ -104,3 +104,9 @@ R25-08 PARTIEL. Frontière Data Studio réelle (DB double), origine, accès dire
 - D160, D70, CA59/CA60 et R25-09 restent conditionnés par consolidation finale. R25-04 (D04/D08/CA08) inchangé. N01 et toutes les réserves GAP26 closes préservées.
 
 Aucune modification applicative, aucun rejeu, aucun changement main/Jira. Seule CI 49488802836 vérifiée ; autres preuves réutilisées par référence.
+
+## R25-08-D / R25-08-Q — corrections ciblées
+
+R25-08-D : réutilisation de la politique ACL Windows native BB (postgres-config.mjs, section DACL répertoire et fonction de contrôle fichier), création privée et refus des ACL non conformes sur répertoire préexistant ; Linux vérifie propriétaire et 0700, fichiers privés 0600. Vérification au démarrage Studio avant création du pont natif, y compris si secret fourni par environnement. Les répertoires existants ne sont ni chmod ni réattribués automatiquement ; intervention de déploiement explicite nécessaire si non conformes. Test OS réel de création et de rejet après élargissement des droits du secret et d'un répertoire. Ne modifie pas les droits PostgreSQL bb_app ni les opérations légitimes du Studio. Le résolveur lit via getPlayer SELECT (preuve R25-02), mais le processus partagé conserve les droits de Studio ; pas de preuve d'isolation OS/DB d'un service de jeu déployé. D150/CA120 ne seront pas déclarés intégralement clos sur cette seule preuve.
+
+R25-08-Q : test HTTP réel avec résolveur et quotas par défaut, horloge simulée et doubles de rendu ; 601e générale, 121e métadonnées, 61e coûteuse, 5e simultanée : 429 JSON RATE_LIMITED, Retry-After 60, no-store, nosniff, sans ETag ni image ; accès cache sous saturation et reprise après fenêtre. Aucun changement de seuil, aucun rejeu unitaire. Verdicts en attente CI Linux/Windows.
