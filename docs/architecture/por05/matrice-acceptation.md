@@ -6,8 +6,8 @@ Formulations originales extraites sans modification du référentiel fonctionnel
 |---|---|---|---|
 | CA01 | Un point d'entrée commun résout les différents modes de portrait. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Résolveur et modes. |
 | CA02 | Le contrat est utilisable indépendamment de l'interface consommatrice. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Dépendances injectées, sans UI. |
-| CA03 | Un joueur existant est correctement identifié. | PARTIEL | CI 49470772509 Linux, 49471130352 Windows et 49473183264 (scénario R26-04 réussi) : intégration native, HTTP et publication L3. Joueur natif identifié ; cas HTTP UUID à qualifier. |
-| CA04 | Un joueur inexistant entraîne un résultat explicite. | PARTIEL | Branche PLAYER_NOT_FOUND présente ; preuve HTTP restante. |
+| CA03 | Un joueur existant est correctement identifié. | VALIDÉ | CI 49475634350, jobs 152306405156 Linux et 152306404796 Windows, 2/2 chacun, 16 profils natifs sur trois endpoints, zéro matérialisation HTTP. UUID métier identifié sur HTTP réel. |
+| CA04 | Un joueur inexistant entraîne un résultat explicite. | VALIDÉ | CI 49475634350, jobs 152306405156 Linux et 152306404796 Windows, 2/2 chacun, 16 profils natifs sur trois endpoints, zéro matérialisation HTTP. Joueur inexistant : HTTP 404. |
 | CA05 | Une demande invalide est rejetée avant composition. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Profil invalide rejeté en amont. |
 | CA06 | La version du contrat est identifiable. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Version route et contrat. |
 | CA07 | Le résultat indique le mode source et le résultat de résolution. | VALIDÉ | CI GAP26 modes/statuts. |
@@ -34,12 +34,12 @@ Formulations originales extraites sans modification du référentiel fonctionnel
 | CA28 | Une corruption récupérable est réparée via POR04. | VALIDÉ | POR04 qualification.md, CI 49383162089, C1–C6 ; réutilisation des composants inchangés, sans rejeu. C4 réparation native inchangée. |
 | CA29 | Des demandes simultanées équivalentes réutilisent la mutualisation existante. | VALIDÉ | POR04 qualification.md, CI 49383162089, C1–C6 ; réutilisation des composants inchangés, sans rejeu. C3 mutualisation native inchangée ; pont délègue. |
 | CA30 | Une modification pertinente du contexte sélectionne le rendu approprié. | PARTIEL | Contexte faisant autorité à qualifier. |
-| CA31 | Une demande de 64 pixels retourne une image conforme au profil. | PARTIEL | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Profil normalisé ; HTTP natif 64 à qualifier. |
+| CA31 | Une demande de 64 pixels retourne une image conforme au profil. | VALIDÉ | CI 49475634350, jobs 152306405156 Linux et 152306404796 Windows, 2/2 chacun, 16 profils natifs sur trois endpoints, zéro matérialisation HTTP. 64 pixels, quatre profils natifs sur HTTP. |
 | CA32 | Une demande de 128 pixels retourne une image conforme au profil. | VALIDÉ | CI 49470772509 Linux, 49471130352 Windows et 49473183264 (scénario R26-04 réussi) : intégration native, HTTP et publication L3. PNG128. |
-| CA33 | Une demande de 256 pixels retourne une image conforme au profil. | PARTIEL | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Profil normalisé ; HTTP 256 à qualifier. |
-| CA34 | Une demande de 512 pixels retourne une image conforme au profil. | PARTIEL | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Profil normalisé ; HTTP 512 à qualifier. |
+| CA33 | Une demande de 256 pixels retourne une image conforme au profil. | VALIDÉ | CI 49475634350, jobs 152306405156 Linux et 152306404796 Windows, 2/2 chacun, 16 profils natifs sur trois endpoints, zéro matérialisation HTTP. 256 pixels, quatre profils natifs sur HTTP. |
+| CA34 | Une demande de 512 pixels retourne une image conforme au profil. | VALIDÉ | CI 49475634350, jobs 152306405156 Linux et 152306404796 Windows, 2/2 chacun, 16 profils natifs sur trois endpoints, zéro matérialisation HTTP. 512 pixels, quatre profils natifs sur HTTP. |
 | CA35 | Le format PNG par défaut est correctement appliqué lorsque le format est omis. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. PNG par défaut. |
-| CA36 | Les profils WebP autorisés sont correctement restitués et identifiés. | PARTIEL | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Encodage personnalisé et POR04 C2 acquis ; HTTP restant. |
+| CA36 | Les profils WebP autorisés sont correctement restitués et identifiés. | VALIDÉ | CI 49475634350, jobs 152306405156 Linux et 152306404796 Windows, 2/2 chacun, 16 profils natifs sur trois endpoints, zéro matérialisation HTTP. WebP lossless/Q85/Q75 aux quatre tailles, décodage et identité. |
 | CA37 | Un profil interdit est rejeté sans traitement graphique. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Rejet avant traitement. |
 | CA38 | Un portrait personnalisé valide est correctement résolu. | VALIDÉ | CI 49473873115. |
 | CA39 | Une variante personnalisée n'altère pas l'empreinte du fichier original. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. CI 49473873115 : original intact. |
@@ -67,10 +67,10 @@ Formulations originales extraites sans modification du référentiel fonctionnel
 | CA61 | Les trois endpoints respectent la même logique de résolution. | PARTIEL | Routes et résolveur commun ; HTTP trois endpoints à qualifier. |
 | CA62 | Les métadonnées ne déclenchent aucune composition ni matérialisation de variante. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Métadonnées sans matérialisation. |
 | CA63 | Une demande sans profil explicite applique PNG 128. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. PNG128. |
-| CA64 | Les profils WebP appliquent correctement les valeurs par défaut. | PARTIEL | Valeurs par défaut WebP à vérifier explicitement. |
+| CA64 | Les profils WebP appliquent correctement les valeurs par défaut. | VALIDÉ | CI 49475634350, jobs 152306405156 Linux et 152306404796 Windows, 2/2 chacun, 16 profils natifs sur trois endpoints, zéro matérialisation HTTP. Valeurs WebP par défaut vérifiées par empreinte des octets. |
 | CA65 | Les paramètres inconnus, dupliqués et incompatibles sont rejetés. | VALIDÉ | CI 49390433706 : 30/30 Linux et Windows ; tests contractuels initiaux. Paramètres rejetés. |
-| CA66 | Les réponses contenant une image possèdent le type de contenu correct. | PARTIEL | HTTP Content-Type à qualifier. |
-| CA67 | Les erreurs HTTP possèdent un corps JSON structuré. | PARTIEL | HTTP JSON à qualifier. |
+| CA66 | Les réponses contenant une image possèdent le type de contenu correct. | VALIDÉ | CI 49475634350, jobs 152306405156 Linux et 152306404796 Windows, 2/2 chacun, 16 profils natifs sur trois endpoints, zéro matérialisation HTTP. MIME réel et dimensions vérifiés. |
+| CA67 | Les erreurs HTTP possèdent un corps JSON structuré. | VALIDÉ | CI 49475634350, jobs 152306405156 Linux et 152306404796 Windows, 2/2 chacun, 16 profils natifs sur trois endpoints, zéro matérialisation HTTP. Erreurs structurées HTTP 400/404/500. |
 | CA68 | Les modes source et résolu sont distinguables. | VALIDÉ | CI GAP26 modes et statuts. |
 | CA69 | Un substitut correctement délivré possède le statut HTTP 200 et un code fonctionnel distinct. | VALIDÉ | CI 49396859887 (absence/incident et confidentialité), 49472345299 (agrégation sans données sensibles), 49472556846 (refus, codes de substitution et indisponibilité). |
 | CA70 | Un rendu immuable indisponible ne retourne jamais de substitut. | VALIDÉ | CI 49396859887 (absence/incident et confidentialité), 49472345299 (agrégation sans données sensibles), 49472556846 (refus, codes de substitution et indisponibilité). Revue du chemin immutable. |

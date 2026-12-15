@@ -29,3 +29,9 @@ Les validations matricielles sont une consolidation de preuves ciblées et de re
 Écart constaté : une exception non gérée du résolveur pouvait sortir du handler HTTP ; correction par réponse JSON 500 INTERNAL_ERROR sans détail interne, no-store et nosniff. 405 annonce GET. Aucun changement de POR04, des profils ou des politiques GAP26.
 
 Nouvelle campagne : serveur HTTP loopback réel, fixture native POR04 préalimentée pour les 16 profils sur une configuration qualification, trois endpoints (courant, metadata, immuable procédural), dimensions/MIME, ETag SHA-256, cache, valeurs par défaut, profil rejeté, identifiant immuable inconnu, 304, confidentialité 404 et révocation. Zéro matérialisation attendue durant HTTP. Les variantes sont préparées uniquement comme fixtures, pas une nouvelle campagne de qualification POR04. Adaptateur autorisation injecté ; association immuable personnalisée réservée à R25-07. Statuts matriciels inchangés jusqu'à preuve CI.
+
+## Verdict R25-01 / R25-06 — CI 49475634350
+
+CI 49475634350, jobs 152306405156 Linux et 152306404796 Windows, 2/2 chacun, 16 profils natifs sur trois endpoints, zéro matérialisation HTTP. Aucun échec ni skip. R25-01 CLÔTURÉ sur le contrat HTTP des trois endpoints procéduraux, erreurs JSON, MIME, ETag, cache et confidentialité des réponses testées. R25-06 CLÔTURÉ : 16 profils et trois valeurs par défaut confirmés par octets et métadonnées. Aucun correctif ni rejeu nécessaire.
+
+D36/D64/D78/D79/D82 et CA03/04/31/33/34/36/64/66/67 validés. D74 et CA61 restent partiels pour le cas immuable personnalisé R25-07 ; D61/D99/CA80 restent partiels pour l'autorisation métier réelle R25-08, malgré les preuves HTTP avec adaptateur injecté. D63/CA52 restent à traiter dans R25-05. N01 et R26-01 à R26-05 inchangés. Aucun changement de code, main ou Jira.
