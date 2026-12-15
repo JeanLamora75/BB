@@ -23,3 +23,9 @@ Statut OUVERT. Référentiel original inchangé. N01 et R26-01 à R26-05 restent
 D61/D63/D64 : partiels ; CA52 partiel. D65/D69 validés par réutilisation native et revue. D70/CA59/CA60 restent ouverts pour la clôture conjointe. Ne pas rouvrir GAP26.
 
 Les validations matricielles sont une consolidation de preuves ciblées et de revue des composants, pas un rejeu sur le dernier HEAD. Les nouvelles campagnes ne traiteront que les écarts ci-dessus.
+
+## R25-01 / R25-06 — qualification HTTP ciblée
+
+Écart constaté : une exception non gérée du résolveur pouvait sortir du handler HTTP ; correction par réponse JSON 500 INTERNAL_ERROR sans détail interne, no-store et nosniff. 405 annonce GET. Aucun changement de POR04, des profils ou des politiques GAP26.
+
+Nouvelle campagne : serveur HTTP loopback réel, fixture native POR04 préalimentée pour les 16 profils sur une configuration qualification, trois endpoints (courant, metadata, immuable procédural), dimensions/MIME, ETag SHA-256, cache, valeurs par défaut, profil rejeté, identifiant immuable inconnu, 304, confidentialité 404 et révocation. Zéro matérialisation attendue durant HTTP. Les variantes sont préparées uniquement comme fixtures, pas une nouvelle campagne de qualification POR04. Adaptateur autorisation injecté ; association immuable personnalisée réservée à R25-07. Statuts matriciels inchangés jusqu'à preuve CI.
