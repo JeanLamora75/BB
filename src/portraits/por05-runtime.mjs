@@ -29,8 +29,13 @@ const digest=b=>createHash('sha256').update(b).digest('hex');
 export async function ensureCache(root,repo=repository){
  repo=await realpath(repo);
  if(!isAbsolute(root)||resolve(root)!==root||within(repo,root)||within(root,repo))throw Error('unsafe cache');
- const created=await mkdir(root,{recursive:true,mode:0o700});
- await assertPrivateDirectory(root,{fresh:created!==undefined});
+ let fresh=false;
+ if(process.platform==='win32'){
+  // Nonrecursive mkdir proves this exact leaf was created by this invocation.
+  // Its parent must already exist; do not take ownership of existing paths.
+  try{await mkdir(root,{mode:0o700});fresh=true;}catch(e){if(e.code!=='EEXIST')throw e;}
+ }else{fresh=(await mkdir(root,{recursive:true,mode:0o700}))!==undefined;}
+ const ownerEvidence=await assertPrivateDirectory(root,{fresh});
  // Existing runtime credentials must not inherit broader permissions.
  for(const name of ['.bb-por05-association-secret-v1','.bb-por05-runtime-v1.json','.bb-por05-associations-v1.json']){
   const path=join(root,name);
@@ -44,6 +49,7 @@ export async function ensureCache(root,repo=repository){
   catch(e){if(e.code!=='EEXIST')throw e;}
   if((await safeRead(marker,64)).toString()!=='BB-POR04-v1')throw Error('marker');
  }
+ return ownerEvidence;
 }
 export async function localAssociationSecret(cacheRoot,{repo=repository}={}){
  try{

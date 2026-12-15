@@ -14,7 +14,8 @@ test('R25-08-D native OS permissions: new private runtime, reject unsafe existin
  const tmp=await realpath(await mkdtemp(join(tmpdir(),'bb-permissions-')));
  try{
  const root=join(tmp,'runtime');
- await ensureCache(root);
+ const ownerEvidence=await ensureCache(root);
+ if(process.platform==='win32')console.log('GAP25 Windows ownership evidence',ownerEvidence||'already private at creation');
  await assertPrivateDirectory(root);
  const secret=await localAssociationSecret(root);
  assert.match(secret,/^[a-f0-9]{64}$/);
@@ -24,7 +25,9 @@ test('R25-08-D native OS permissions: new private runtime, reject unsafe existin
  if(process.platform==='win32'){
   // Add a read grant to Everyone using a well-known SID, independent of OS locale.
   execFileSync('icacls.exe',[bad,'/grant','*S-1-1-0:(OI)(CI)(RX)'],{windowsHide:true});
+  const before=execFileSync('icacls.exe',[bad],{encoding:'utf8',windowsHide:true});
   await assert.rejects(ensureCache(bad));
+  assert.equal(execFileSync('icacls.exe',[bad],{encoding:'utf8',windowsHide:true}),before);
   execFileSync('icacls.exe',[file,'/grant','*S-1-1-0:(R)'],{windowsHide:true});
  }else{
   assert.equal((await lstat(root)).mode&0o777,0o700);
