@@ -22,7 +22,7 @@ const h=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined
 const btn=(text,action,secondary=false)=>{const e=h('button',text,secondary?'secondary':'');e.type='button';e.onclick=action;return e;};
 const field=(label,control)=>{const e=h('label');e.append(h('span',label),control);return e;};
 export function attachPlayers({panel,api,contentLanguage}){
- let portraitIntent='none',modeDialog=null; let catalog,mode='list',record=null,draft={},tab='Identité',dirty=false,saving=false,serial=0,timer,advanced=false,technical=false;
+ let portraitIntent='none',modeDialog=null;const jsonDrafts=new WeakMap(); let catalog,mode='list',record=null,draft={},tab='Identité',dirty=false,saving=false,serial=0,timer,advanced=false,technical=false;
  const query=new URLSearchParams({page:'1',limit:'25',sort:'first_name',dir:'asc'});
  let columns=defaultCols.slice();
  try{const p=JSON.parse(localStorage.getItem('bb.players.columns')||'null');if(Array.isArray(p))columns=p.filter(k=>defaultCols.concat(['age','reputation','id','created_at','updated_at']).includes(k));const n=localStorage.getItem('bb.players.limit');if(['25','50','100'].includes(n))query.set('limit',n);}catch{}
@@ -187,7 +187,7 @@ export function attachPlayers({panel,api,contentLanguage}){
      const note=h('p','Catalogue : chargement…');note.setAttribute('role','status');
      const choices=h('div');const details=h('details');details.append(h('summary','JSON avancé'));
      const control=h('textarea');const serialized=()=>draft.portrait_config==null?'':typeof draft.portrait_config==='string'?draft.portrait_config:JSON.stringify(draft.portrait_config,null,2);
-     control.value=serialized();let pending=false,meta=null;
+     control.value=jsonDrafts.get(draft)??serialized();let pending=false,meta=null;control.oninput=()=>{jsonDrafts.set(draft,control.value);dirty=true;};
      const message=h('p');message.setAttribute('role','status');
      const call=async(action,data)=>{
       const response=await api('/api/portrait-workshop/'+action,'POST',{race,gender,...data},false,'response',controller.signal);
@@ -198,6 +198,7 @@ export function attachPlayers({panel,api,contentLanguage}){
      const generate=btn(draft.portrait_config?'Régénérer':'Générer',async()=>{
       if(pending||saving||!meta?.generationAllowed)return;
       const existing=draft.portrait_config!=null;
+      if(jsonDrafts.has(draft)){message.textContent='Validez ou annulez le texte JSON avant de régénérer.';return;}
       if(existing&&!confirm('Générer une nouvelle configuration ? Les choix du brouillon seront remplacés uniquement si la génération réussit. Le portrait enregistré restera inchangé.'))return;
       await run('generate',{existing,replace:existing});
      });
@@ -205,7 +206,7 @@ export function attachPlayers({panel,api,contentLanguage}){
       let config;try{config=JSON.parse(control.value);}catch{message.textContent='JSON invalide ; configuration conservée.';return;}
       await run('validate',{config});
      },true);
-     const reset=btn('Annuler les modifications JSON',()=>{control.value=serialized();message.textContent='Texte JSON réinitialisé.';},true);
+     const reset=btn('Annuler les modifications JSON',()=>{jsonDrafts.delete(draft);control.value=serialized();message.textContent='Texte JSON réinitialisé.';},true);
      function sync(){
       generate.disabled=pending||!meta?.generationAllowed;validate.disabled=pending;reset.disabled=pending;control.disabled=pending;
       generate.textContent=draft.portrait_config?'Régénérer':'Générer';
@@ -213,25 +214,61 @@ export function attachPlayers({panel,api,contentLanguage}){
      function renderChoices(){
       choices.replaceChildren();if(!meta?.catalogue?.slots)return;
       const cfg=draft.portrait_config;
-      const compatible=cfg&&typeof cfg==='object'&&cfg.identity?.speciesId===race&&cfg.identity?.gender===gender&&cfg.provenance?.catalogueSha256===meta.provenance.catalogueSha256;
+      const compatible=cfg&&typeof cfg==='object'&&cfg.identity?.speciesId===race&&cfg.identity?.gender===gender&&cfg.provenance?.catalogueSha256===meta.provenance.catalogueSha256&&cfg.provenance?.resourceManifestSha256===meta.provenance.resourceManifestSha256;
       if(cfg&&!compatible)choices.append(h('p','Configuration historique ou identité incompatible : références conservées, aucune substitution.'));
-      for(const [key,slot] of Object.entries(meta.catalogue.slots)){
-       const section=h('section');section.append(h('h4',key+(slot.optional?' — facultatif':' — obligatoire')));
-       const selected=compatible?(key==='scar'?cfg.markings?.scars?.[0]:key==='tattoo'?cfg.markings?.tattoos?.[0]:cfg.components?.[key]):null;
-       if(selected&&!slot.options.some(o=>o.id===selected.id&&o.revision===selected.revision))section.append(h('p','Référence historique non disponible : '+selected.id+' @ '+selected.revision));
-       const list=h('select');list.setAttribute('aria-label',key);list.disabled=true;
-       list.append(new Option('—', ''));if(slot.optional)list.append(new Option('Aucun','none'));
-       for(const o of slot.options)list.append(new Option((o.nativeId??o.id)+' — '+(o.artisticStatus??meta.catalogue.status),o.id+'@'+o.revision));
-       if(selected)list.value=selected.id+'@'+selected.revision;
-       section.append(list);choices.append(section);
+      const editable=!!compatible&&meta.generationAllowed&&!pending&&!saving;
+      if(!editable)choices.append(h('p','Personnalisation indisponible : une configuration compatible et un catalogue homologué sont nécessaires.'));
+      const ref=o=>({id:o.id,revision:o.revision});
+      const same=(x,y)=>x?.id===y?.id&&x?.revision===y?.revision;
+      const roles={skin:['skins',null],iris_color:['iris','eyes'],hair_color:['hair','hair'],brow_color:['hair','eyebrows'],beard_color:['hair',Object.hasOwn(meta.catalogue.slots,'facial-hair')?'facial-hair':'pilosity']};
+      function revision(next){
+       const saved=record?.portrait_config;
+       if(saved?.identity&&Number.isInteger(saved.identity.appearanceRevision)){
+        next.identity.appearanceRevision=saved.identity.appearanceRevision+Number(['template','components','palettes','markings'].some(k=>!equalJSON(saved[k],next[k])));
+       }else next.identity.appearanceRevision=1;
+       return next;
       }
-      choices.append(h('p','Références natives consultables. Édition guidée complète et palettes : qualification complémentaire de ce lot.'));
+      function equalJSON(a,b){if(a===b)return true;if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;const keys=Object.keys(a);return keys.length===Object.keys(b).length&&keys.every(k=>Object.hasOwn(b,k)&&equalJSON(a[k],b[k]));}
+      async function applyEdit(edit){
+       if(!editable||pending||saving)return;
+       if(jsonDrafts.has(draft)){message.textContent='Validez ou annulez le texte JSON avant de modifier les contrôles guidés.';return;}
+       const next=structuredClone(cfg);edit(next);
+       const removed=[];
+       for(const [role,[family,slot]] of Object.entries(roles)){
+        if(slot&&next.components[slot]==null&&Object.hasOwn(next.palettes,role)){delete next.palettes[role];removed.push(role);}
+       }
+       if(removed.length&&!confirm('Cette modification retire les palettes devenues inapplicables : '+removed.join(', ')+'. Continuer ?')){renderChoices();return;}
+       await run('validate',{config:revision(next)});
+      }
+      function selector(key,options,selected,optional,onSelect){
+       const section=h('section');section.append(h('h4',key+(optional?' — facultatif':' — obligatoire')));
+       const match=options.find(o=>same(o,selected));
+       if(selected&&!match)section.append(h('p','Référence historique non disponible : '+selected.id+' @ '+selected.revision));
+       if(options.length===1&&!optional){section.append(h('p',(options[0].nativeId??options[0].id)+' @ '+options[0].revision));return section;}
+       const list=h('select');list.setAttribute('aria-label',key);list.disabled=!editable||!!selected&&!match;
+       const placeholder=new Option('—','');placeholder.disabled=true;list.append(placeholder);
+       if(optional)list.append(new Option('Aucun','none'));
+       for(const [i,o] of options.entries())list.append(new Option((o.nativeId??o.id)+' — '+(o.artisticStatus??meta.catalogue.status)+' @ '+o.revision,String(i)));
+       list.value=match?String(options.indexOf(match)):selected?'':optional?'none':'';
+       list.onchange=()=>{const value=list.value;list.value=match?String(options.indexOf(match)):selected?'':optional?'none':'';if(value==='none')onSelect(null);else if(options[Number(value)])onSelect(ref(options[Number(value)]));};
+       if(options.length>12){const search=h('input');search.type='search';search.setAttribute('aria-label','Rechercher '+key);search.oninput=()=>{for(const opt of list.options)opt.hidden=opt.value!==''&&opt.value!=='none'&&!opt.selected&&!opt.textContent.toLowerCase().includes(search.value.toLowerCase());};section.append(search);}
+       section.append(list);return section;
+      }
+      for(const [key,slot] of Object.entries(meta.catalogue.slots)){
+       const mark=key==='scar'?'scars':key==='tattoo'?'tattoos':null;
+       const selected=compatible?(mark?cfg.markings?.[mark]?.[0]:cfg.components?.[key]):null;
+       choices.append(selector(key,slot.options,selected,mark?true:slot.optional,value=>applyEdit(next=>{if(mark)next.markings[mark]=value?[value]:[];else next.components[key]=value;})));
+      }
+      if(compatible)for(const [role,[family,slot]] of Object.entries(roles)){
+       const options=meta.catalogue.palettes?.[family]??[];
+       if(options.length&&(!slot||cfg.components?.[slot]!=null))choices.append(selector(role,options,cfg.palettes?.[role],false,value=>applyEdit(next=>{next.palettes[role]=value;})));
+      }
      }
      async function run(action,data){
-      if(pending||saving)return;pending=true;sync();message.textContent='Validation serveur en cours…';
+      if(pending||saving)return;pending=true;sync();renderChoices();message.textContent='Validation serveur en cours…';
       try{const result=await call(action,data);if(!current())return;if(!result.ok||!result.config)throw Error('SERVICE_UNAVAILABLE');
-       change('portrait_config',result.config);control.value=serialized();refresh();renderChoices();message.textContent='Configuration validée dans le brouillon. Aucun joueur enregistré.';
-      }catch(e){if(current())message.textContent=errorText(e);}finally{pending=false;if(current())sync();}
+       change('portrait_config',result.config);jsonDrafts.delete(draft);control.value=serialized();refresh();renderChoices();message.textContent='Configuration validée dans le brouillon. Aucun joueur enregistré.';
+      }catch(e){if(current())message.textContent=errorText(e);}finally{pending=false;if(current()){sync();renderChoices();}}
      }
      details.append(field('Configuration du portrait',control),validate,reset,message);
      atelier.append(note,generate,choices,details);sync();
@@ -264,7 +301,7 @@ export function attachPlayers({panel,api,contentLanguage}){
   }
   const meta=h('details');meta.open=technical;meta.ontoggle=()=>technical=meta.open;meta.append(h('summary','Métadonnées techniques'),...['id','created_at','updated_at'].map(k=>h('p',labels[k]+' : '+tr(k,draft[k]))));
   const actions=h('div',undefined,'toolbar players-detail-actions');actions.append(btn(editing?'Annuler':'Retour aux joueurs',()=>{if(saving||dirty&&!confirm('Abandonner les modifications ?'))return;dirty=false;msg.textContent='';mode=mode==='edit'?'detail':'list';if(mode==='detail'){draft={...record};portraitIntent=storedMode(record);renderDetail();}else renderList();},true));
-  if(editing){const save=btn(mode==='new'?'Créer le joueur':'Enregistrer',async()=>{if(saving||modeDialog)return;if(incomplete(draft,portraitIntent)){tab='Portrait';msg.textContent='Mode de portrait incomplet : source requise.';renderDetail();return;}const missing=required.find(k=>!validRequired(k));if(missing){tab=Object.keys(groups).find(t=>groups[t].includes(missing));msg.textContent=labels[missing]+' : valeur obligatoire ou invalide';renderDetail();return;}const payload={};for(const k of Object.values(groups).flat())if(!locked.includes(k)&&Object.hasOwn(draft,k)&&(mode==='new'||JSON.stringify(draft[k])!==JSON.stringify(record[k])))payload[k]=draft[k];try{if(typeof payload.portrait_config==='string')payload.portrait_config=payload.portrait_config.trim()?JSON.parse(payload.portrait_config):null;if(mode==='edit'&&!Object.keys(payload).length){msg.textContent='Aucune modification.';return;}if(payload.status==='dead'&&record?.status!=='dead'&&!confirm('Confirmer le passage au statut décédé ?'))return;saving=true;save.disabled=true;record=await api('/api/players'+(mode==='edit'?'/'+record.id:''),mode==='edit'?'PUT':'POST',mode==='edit'?{...payload,revision:record.revision}:payload);draft={...record};portraitIntent=storedMode(record);dirty=false;mode='detail';msg.textContent='Joueur enregistré.';renderDetail();}catch(e){msg.textContent=e.message;}finally{saving=false;save.disabled=false;}});actions.append(save);}else actions.append(btn('Modifier',()=>{mode='edit';draft={...record};portraitIntent=storedMode(record);msg.textContent='';renderDetail();}));
+  if(editing){const save=btn(mode==='new'?'Créer le joueur':'Enregistrer',async()=>{if(saving||modeDialog)return;if(portraitIntent==='procedural'&&jsonDrafts.has(draft)){tab='Portrait';msg.textContent='Validez ou annulez le texte JSON avant enregistrement.';renderDetail();return;}if(incomplete(draft,portraitIntent)){tab='Portrait';msg.textContent='Mode de portrait incomplet : source requise.';renderDetail();return;}const missing=required.find(k=>!validRequired(k));if(missing){tab=Object.keys(groups).find(t=>groups[t].includes(missing));msg.textContent=labels[missing]+' : valeur obligatoire ou invalide';renderDetail();return;}const payload={};for(const k of Object.values(groups).flat())if(!locked.includes(k)&&Object.hasOwn(draft,k)&&(mode==='new'||JSON.stringify(draft[k])!==JSON.stringify(record[k])))payload[k]=draft[k];try{if(typeof payload.portrait_config==='string')payload.portrait_config=payload.portrait_config.trim()?JSON.parse(payload.portrait_config):null;if(mode==='edit'&&!Object.keys(payload).length){msg.textContent='Aucune modification.';return;}if(payload.status==='dead'&&record?.status!=='dead'&&!confirm('Confirmer le passage au statut décédé ?'))return;saving=true;save.disabled=true;record=await api('/api/players'+(mode==='edit'?'/'+record.id:''),mode==='edit'?'PUT':'POST',mode==='edit'?{...payload,revision:record.revision}:payload);draft={...record};portraitIntent=storedMode(record);dirty=false;mode='detail';msg.textContent='Joueur enregistré.';renderDetail();}catch(e){msg.textContent=e.message;}finally{saving=false;save.disabled=false;}});actions.append(save);}else actions.append(btn('Modifier',()=>{mode='edit';draft={...record};portraitIntent=storedMode(record);msg.textContent='';renderDetail();}));
   refreshProgress();panel.append(top,tabs,fields,meta,...(editing?[progress]:[]),msg,actions);
  }
  return {open,leave,languageChanged(){if(!panel.hidden&&catalog){if(mode==='list')renderList();else renderDetail();}}};
