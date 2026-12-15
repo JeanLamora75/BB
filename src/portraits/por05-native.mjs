@@ -82,8 +82,9 @@ export function nativeDependencies({bridge,customRoot,contextFor,compositionMode
    await remember(key,v);return v;
   },
   resourceEpochFor,
+  async customSourceFor(player){try{const bytes=await readCustom(customRoot,player.portrait_path);return {epoch:hash(bytes),bytes};}catch(e){return {epoch:'error:'+e.code,code:e.code};}},
   async materialize(player,p,known,renderId){
-   if(player.portrait_path!=null)return customVariant(await readCustom(customRoot,player.portrait_path),p);
+   if(player.portrait_path!=null){if(known?.customSource?.code)throw failure(known.customSource.code);return customVariant(known?.customSource?.bytes??await readCustom(customRoot,player.portrait_path),p);}
    const packet=await request(player),key=await associationKey(player,packet,p);
    const v=await bridge.call({action:'render',request:packet,profile:p,renderId});
    await remember(key,v);return v;

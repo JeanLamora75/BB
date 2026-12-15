@@ -21,3 +21,7 @@ Les matrices conservent les formulations et les statuts déjà validés. Les lig
 SUCCESS Linux 152295544710 et Windows 152295544924, 5/5 chacun. Epoch procédural, politiques, admission inspection, agrégation, budget global testés. POR04 DiskCache.put inchangé : validation préalable, fichier temporaire, fsync, os.replace, nettoyage finally. Preuve de publication atomique réutilisée sans rejeu ; intégration tardive native non mesurée ici.
 
 Correction complémentaire : exclusivité de la matérialisation après suspension jusqu'à règlement de la promesse, refus de démarrer une opération hors budget, tests des codes de substitution et de l'indisponibilité du substitut. Qualification dédiée à venir. Restent à distinguer : changement de source personnalisée sans révision métier, classification native exhaustive et preuve de publication tardive. N01 et CA91 inchangés.
+
+## Qualification 49472556846
+
+SUCCESS Linux 152296273357 et Windows 152296272733, 4/4 chacun. Contrôle exclusif matérialisation, classes de substitution, absence de mutation du snapshot, refus sans image et budget expiré validés. Dernière qualification native ciblée : remplacement d'un original personnalisé sans révision métier et publication L3 tardive après timeout ; résultats à établir. CA91 et N01 inchangés.

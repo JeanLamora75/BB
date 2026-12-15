@@ -46,9 +46,9 @@ Formulations originales extraites sans modification du référentiel fonctionnel
 | CA40 | Le fichier personnalisé permanent survit aux opérations de nettoyage du cache. | OUVERT | À établir |
 | CA41 | Une absence volontaire de portrait est distinguée d'une erreur technique. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; R26-03 absence/incident. |
 | CA42 | Une configuration invalide entraîne un substitut et un diagnostic. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; R26-01 INVALID_CONFIG et suppression. |
-| CA43 | Une ressource indisponible entraîne un substitut et un diagnostic. | OUVERT | À établir |
-| CA44 | Un portrait personnalisé absent, invalide ou inaccessible entraîne un substitut approprié. | OUVERT | À établir |
-| CA45 | Un échec de composition entraîne un substitut sans modifier le joueur. | OUVERT | À établir |
+| CA43 | Une ressource indisponible entraîne un substitut et un diagnostic. | VALIDÉ | CI 49472556846 Linux/Windows 4/4 chacun ; injections contrôlées, exclusivité, budget, absence de mutation et substitution selon exigence.  |
+| CA44 | Un portrait personnalisé absent, invalide ou inaccessible entraîne un substitut approprié. | PARTIEL | CI 49472556846 Linux/Windows 4/4 chacun ; injections contrôlées, exclusivité, budget, absence de mutation et substitution selon exigence. Preuve native complémentaire restante. |
+| CA45 | Un échec de composition entraîne un substitut sans modifier le joueur. | VALIDÉ | CI 49472556846 Linux/Windows 4/4 chacun ; injections contrôlées, exclusivité, budget, absence de mutation et substitution selon exigence.  |
 | CA46 | Une indisponibilité non récupérable du cache entraîne un résultat contrôlé. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; R26-01 CACHE_UNAVAILABLE contrôlé. |
 | CA47 | Les erreurs temporaires sont soumises à une politique de temporisation vérifiable. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; backoff cinq catégories. |
 | CA48 | Les erreurs durables ne déclenchent pas de répétitions illimitées. | PARTIEL | CI 49396859887 Linux/Windows, 21/21 par plateforme ; TTL et configuration ; ressources restantes. |
@@ -61,7 +61,7 @@ Formulations originales extraites sans modification du référentiel fonctionnel
 | CA55 | Le portrait véritable redevient accessible après résolution de l'incident. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; R26-01 retour ready. |
 | CA56 | Les compteurs distinguent les succès, absences normales, erreurs et refus. | PARTIEL | CI 49396859887 Linux/Windows, 21/21 par plateforme ; absence/incident/substitut démontrés ; refus/succès à consolider. |
 | CA57 | L'échec d'une résolution n'empêche pas une résolution indépendante valide. | PARTIEL | CI 49396859887 Linux/Windows, 21/21 par plateforme ; R26-02 cache/custom ; inspection restante. |
-| CA58 | L'indisponibilité du substitut est traitée explicitement sans boucle récursive. | OUVERT | À établir |
+| CA58 | L'indisponibilité du substitut est traitée explicitement sans boucle récursive. | VALIDÉ | CI 49472556846 Linux/Windows 4/4 chacun ; injections contrôlées, exclusivité, budget, absence de mutation et substitution selon exigence.  |
 | CA59 | Les nouvelles frontières fonctionnelles sont qualifiées sous Linux et Windows. | OUVERT | À établir |
 | CA60 | Les preuves des 70 décisions et des 60 critères permettent de clôturer GAP25 et GAP26. | OUVERT | À établir |
 | CA61 | Les trois endpoints respectent la même logique de résolution. | OUVERT | À établir |
@@ -96,13 +96,13 @@ Formulations originales extraites sans modification du référentiel fonctionnel
 | CA90 | Un incident indépendant ne bloque pas les autres portraits. | PARTIEL | CI 49396859887 Linux/Windows, 21/21 par plateforme ; cache/custom isolés ; inspection restante. ; CI 49472345299, 5/5 Linux et Windows : politiques configurables, epoch, circuit inspection, journal agrégé et budget injecté selon exigence. |
 | CA91 | Une panne Python n'empêche pas la livraison d'un véritable rendu valide en cache. | VALIDÉ | CI 49398001638 (L3), 49399600919 (redémarrage), 49470772488 (configuration), 49470772509 Linux et 49471130352 Windows (HTTP natif), 49471486688 Linux/Windows (échec réel de la sonde, repli authentifié, rejet falsification/absence). R26-05 clôturé par preuves complémentaires ; panne du processus avec fichiers runtime intacts. |
 | CA92 | Le cache négatif respecte ses plafonds de mémoire et d'entrées. | VALIDÉ | CI 49396859887 Linux/Windows, 21/21 par plateforme ; LRU et plafonds comptabilisés. |
-| CA93 | Un dépassement de délai produit un résultat contrôlé, sans fichier partiel. | PARTIEL | CI 49396859887 Linux/Windows, 21/21 par plateforme ; timeout contrôlé ; absence fichier partiel natif restante. ; CI 49472345299, 5/5 Linux et Windows : politiques configurables, epoch, circuit inspection, journal agrégé et budget injecté selon exigence. |
+| CA93 | Un dépassement de délai produit un résultat contrôlé, sans fichier partiel. | PARTIEL | CI 49472556846 Linux/Windows 4/4 chacun ; injections contrôlées, exclusivité, budget, absence de mutation et substitution selon exigence. Preuve native complémentaire restante. |
 | CA94 | Les 16 variantes du substitut sont décodables et conformes aux profils demandés. | VALIDÉ | CI 49394270340 : publication 25c017215693c05d380b20c37b9b8ec3af74042b ; jobs 152026492646, 152026799619 et 152026799721 ; N01 autonome, 16 variantes et manifeste vérifiés. |
 | CA95 | Les substituts sont disponibles sans Python ni cache L2/L3. | VALIDÉ | CI 49394270340 : publication 25c017215693c05d380b20c37b9b8ec3af74042b ; jobs 152026492646, 152026799619 et 152026799721 ; N01 autonome, 16 variantes et manifeste vérifiés. |
 | CA96 | Les opérations d'éviction graphique ne suppriment aucun substitut permanent. | VALIDÉ | CI 49394270340 : publication 25c017215693c05d380b20c37b9b8ec3af74042b ; jobs 152026492646, 152026799619 et 152026799721 ; N01 autonome, 16 variantes et manifeste vérifiés. |
-| CA97 | L'indisponibilité du substitut retourne une erreur explicite sans récursion. | OUVERT | À établir |
+| CA97 | L'indisponibilité du substitut retourne une erreur explicite sans récursion. | VALIDÉ | CI 49472556846 Linux/Windows 4/4 chacun ; injections contrôlées, exclusivité, budget, absence de mutation et substitution selon exigence.  |
 | CA98 | Un changement pertinent de source invalide l'état d'échec correspondant. | PARTIEL | CI 49396859887 Linux/Windows, 21/21 par plateforme ; changement configuration ; changement ressources restant. ; CI 49472345299, 5/5 Linux et Windows : politiques configurables, epoch, circuit inspection, journal agrégé et budget injecté selon exigence. |
-| CA99 | Une récupération restitue le véritable portrait sans mutation des données players. | PARTIEL | CI 49396859887 Linux/Windows, 21/21 par plateforme ; récupération ready ; preuve mutation native restante. |
+| CA99 | Une récupération restitue le véritable portrait sans mutation des données players. | PARTIEL | CI 49472556846 Linux/Windows 4/4 chacun ; injections contrôlées, exclusivité, budget, absence de mutation et substitution selon exigence. Preuve native complémentaire restante. |
 | CA100 | Les métriques et journaux démontrent la maîtrise des erreurs, tentatives et récupérations. | PARTIEL | CI 49396859887 Linux/Windows, 21/21 par plateforme ; compteurs testés ; journaux agrégés restants. ; CI 49472345299, 5/5 Linux et Windows : politiques configurables, epoch, circuit inspection, journal agrégé et budget injecté selon exigence. |
 | CA101 | Une demande non authentifiée ne délivre aucun portrait. | OUVERT | À établir |
 | CA102 | Un joueur visible et autorisé peut être consulté indépendamment de son propriétaire. | OUVERT | À établir |

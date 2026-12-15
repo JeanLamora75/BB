@@ -5,7 +5,7 @@ const fallbackCodes=new Set(['NO_PORTRAIT','AMBIGUOUS_MODE','INVALID_CONFIG','UN
 const durable=new Set(['INVALID_CONFIG','UNSUPPORTED_CATALOGUE','RESOURCE_UNAVAILABLE','CUSTOM_MISSING','CUSTOM_INVALID']);
 function deadline(p,ms){let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(failure('RESOLUTION_TIMEOUT')),Math.max(0,ms));})]).finally(()=>clearTimeout(timer));}
 export class PortraitResolver{
- constructor({authenticate,authorize,snapshot,inspect,materialize,neutral,resourceEpochFor,journal=()=>{},quotas=new Quotas(),negative,now=Date.now,resolutionMs=3000,totalMs=5000}){
+ constructor({authenticate,authorize,snapshot,inspect,materialize,neutral,resourceEpochFor,customSourceFor,journal=()=>{},quotas=new Quotas(),negative,now=Date.now,resolutionMs=3000,totalMs=5000}){
   for(const f of [authenticate,authorize,snapshot,inspect,materialize,neutral])if(typeof f!=='function')throw TypeError('Missing portrait dependency');
   Object.assign(this,{authenticate,authorize,snapshot,inspect,materialize,neutral,resourceEpochFor,journal,quotas,negative:negative??new NegativeCache({now}),now,resolutionMs,totalMs,circuits:{python:new CircuitBreaker({now}),cache:new CircuitBreaker({now}),custom:new CircuitBreaker({now})},metrics:new Map(),probes:new Set(),journalWindow:null});
  }
@@ -41,8 +41,8 @@ export class PortraitResolver{
    try{return {http:200,body,bytes:await bounded(()=>this.neutral(p)),cache:'no-store'};}catch{return fail('FALLBACK_UNAVAILABLE',503);}
   };
   if(source==='none'||source==='ambiguous')return fallback(source==='none'?'NO_PORTRAIT':'AMBIGUOUS_MODE');
-  let epoch;
-  try{if(source==='procedural'&&typeof this.resourceEpochFor==='function')epoch=await bounded(()=>this.resourceEpochFor(player),remaining());}catch{return fallback('RESOLUTION_TIMEOUT');}
+  let epoch,customSource;
+  try{if(source==='procedural'&&typeof this.resourceEpochFor==='function')epoch=await bounded(()=>this.resourceEpochFor(player),remaining());if(source==='custom'&&typeof this.customSourceFor==='function'){customSource=await bounded(()=>this.customSourceFor(player),remaining());epoch=customSource.epoch;}}catch{return fallback('RESOLUTION_TIMEOUT');}
   const sourceKey=hash(Buffer.from(JSON.stringify([request.playerId,source,player.portrait_config,player.portrait_path,player.revision,epoch,profileKey(p),request.renderId])));
   const inspectKey='inspect:'+sourceKey;
   const classify=e=>fallbackCodes.has(e?.code)?e.code:'RENDER_FAILED';
@@ -87,6 +87,7 @@ export class PortraitResolver{
   };
   if(known?.bytes){try{return ready(known);}catch{return fallback('RENDER_FAILED');}}
   if(request.kind==='metadata')return {http:200,body:{...base,code:known?.code??null},cache:'no-store'};
+  if(customSource)known={...known,customSource};
   const key='render:'+hash(Buffer.from(JSON.stringify([sourceKey,known?.revision])));
   const blocked=suppressed(key);if(blocked)return fallback(blocked.code);
   const probe=this.negative.get(key)?.count>=10;

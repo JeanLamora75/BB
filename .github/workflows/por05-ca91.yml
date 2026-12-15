@@ -1,12 +1,5 @@
 name: POR05 CA91 targeted L3 availability
 on:
-  push:
-    branches: [spike/por05-portrait-api]
-    paths:
-      - '.github/workflows/por05-ca91.yml'
-      - 'tests/portraits/por05-ca91.test.mjs'
-      - 'src/portraits/por05-l3.mjs'
-      - 'src/portraits/por05-native.mjs'
   workflow_dispatch:
 permissions:
   contents: read
