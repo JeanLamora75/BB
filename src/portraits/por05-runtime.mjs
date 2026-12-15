@@ -93,7 +93,7 @@ import {createHmac,timingSafeEqual} from 'node:crypto';
 import {rename,unlink} from 'node:fs/promises';
 const probe = [
  'import sys, platform, zlib, json, pathlib, PIL, PIL._imaging, PIL.features',
- 'files = [sys.executable, PIL.__file__, PIL._imaging.__file__, zlib.__file__]',
+ 'files = [sys.executable, PIL.__file__, PIL._imaging.__file__] + ([zlib.__file__] if getattr(zlib,"__file__",None) else [])',
  'print(json.dumps({"identity":[platform.python_version(),PIL.__version__,zlib.ZLIB_RUNTIME_VERSION,platform.platform(),PIL.features.version("webp"),PIL.features.version("zlib")],"files":files}))'
 ].join(';');
 async function locate(python){
