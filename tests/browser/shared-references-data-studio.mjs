@@ -22,9 +22,9 @@ try{
  await picker.selectOption('orc');
  assert.equal(await page.locator('#fields [name="value"]').inputValue(),'orc');
  await page.locator('#fields [name="metric"]').selectOption('role');
- assert.deepEqual(await picker.locator('option').evaluateAll(o=>o.map(x=>x.value)),['','lineman','thrower','catcher','blitzer','black-orc','wardancer','blocker']);
+ assert.deepEqual(await picker.locator('option').evaluateAll(o=>o.map(x=>x.value)),['','lineman','thrower','catcher','blitzer','black-orc','wardancer','blocker','runner','troll-slayer']);
  await page.locator('#fields [name="metric"]').selectOption('skills');
- assert.deepEqual(await picker.locator('option').evaluateAll(o=>o.map(x=>x.value)),['','Block','Dodge','SureHands','Pass','Catch','Sprint','Leap']);
+ assert.deepEqual(await picker.locator('option').evaluateAll(o=>o.map(x=>x.value)),['','Block','Dodge','SureHands','Pass','Catch','Sprint','Leap','Tackle','ThickSkull','Dauntless','Frenzy']);
  assert.deepEqual(errors,[]);
  console.log('Data Studio: legacy reference visible; race, position and skill selectors verified');
 }finally{

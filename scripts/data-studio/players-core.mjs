@@ -46,7 +46,7 @@ export async function migratePlayersOnClient(c,database,sessionId){
   const {rows}=await c.query("SELECT table_name FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE'");
   const expected=[...tablesFor(database),...geographyTables,...placeTables];
   const names=rows.map(r=>r.table_name);
-  if(!expected.every(n=>names.includes(n))||names.some(n=>n!=='players'&&!expected.includes(n)))throw Error(playersBlocked);
+  if(!expected.every(n=>names.includes(n))||names.some(n=>!['players','player_generation_receipts'].includes(n)&&!expected.includes(n)))throw Error(playersBlocked);
   const state=await inspectPlayers(c,database);
   if(!['legacy','ready'].includes(state))throw Error(playersBlocked);
   if(state==='legacy'){
@@ -67,7 +67,7 @@ export async function migratePlayers(sessionId,factory){
   const c=factory(database);
   try{await c.connect();await assertMigrationIdentity(c,database,sessionId);if(await inspectSponsorsImages(c,database)!=='ready')throw Error(playersBlocked);
    const {rows}=await c.query("SELECT table_name FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE'");
-   const expected=[...tablesFor(database),...geographyTables,...placeTables];if(!expected.every(n=>rows.some(r=>r.table_name===n))||rows.some(r=>r.table_name!=='players'&&!expected.includes(r.table_name)))throw Error(playersBlocked);
+   const expected=[...tablesFor(database),...geographyTables,...placeTables];if(!expected.every(n=>rows.some(r=>r.table_name===n))||rows.some(r=>!['players','player_generation_receipts'].includes(r.table_name)&&!expected.includes(r.table_name)))throw Error(playersBlocked);
   }finally{await c.end();}
  }
  const results=[];

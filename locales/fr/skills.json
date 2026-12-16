@@ -19,5 +19,17 @@
   },
   "leap": {
     "name": "Saut"
+  },
+  "tackle": {
+    "name": "Tacle"
+  },
+  "thickskull": {
+    "name": "Crâne épais"
+  },
+  "dauntless": {
+    "name": "Intrépidité"
+  },
+  "frenzy": {
+    "name": "Frénésie"
   }
 }

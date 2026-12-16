@@ -97,6 +97,10 @@ export async function prepareDataStudio(session,progress=()=>{},cancelled=()=>fa
     const c=factory(database);try{await c.connect();await migratePlayersOnClient(c,database,session.id);}finally{await c.end();}
   }
   if((await inspectPlayersPair(factory,session.id)).some(s=>s!=='ready'))throw Error(playersBlocked);
-  console.log('[BB-DATA] bb : 20 tables attendues accessibles');
+  // Do not auto-migrate existing databases; the generator remains blocked until its isolated migration is authorized.
+  for(const database of ['bb_test','bb']){
+    const c=factory(database);try{await c.connect();const {rows:[state]}=await c.query("SELECT to_regclass('public.player_generation_receipts') IS NOT NULL AS ready");if(!state.ready)progress('GEN : registre absent sur '+database+' ; migration explicite requise pour confirmer les lots');}finally{await c.end();}
+  }
+  console.log('[BB-DATA] bb : socle de 20 tables attendu accessible');
   console.log('[BB-DATA] bb_test : 31 tables attendues accessibles');
 }

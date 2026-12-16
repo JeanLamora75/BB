@@ -133,13 +133,14 @@ class EquipmentLabTest(unittest.TestCase):
         expected = {"lineman": "trois-quarts", "thrower": "lanceur",
                     "catcher": "receveur", "blitzer": "blitzer", "blocker": "bloqueur"}
         references = lab_equipment.shared_positions(ROOT)
-        self.assertEqual(set(references), set(expected) | {"black-orc", "wardancer"})
+        unavailable = {"black-orc", "wardancer", "runner", "troll-slayer"}
+        self.assertEqual(set(references), set(expected) | unavailable)
         for species in ("human", "orc", "elf", "dwarf"):
             spec = lab_equipment.options(ROOT, species)
             catalogue, components = lab_equipment.equipment_catalogue(ROOT, species)
             self.assertEqual({row["id"] for row in spec["positions"]}, set(expected))
             self.assertEqual({row["id"] for row in spec["unavailablePositions"]},
-                             {"black-orc", "wardancer"})
+                             unavailable)
             for row in spec["positions"]:
                 key = row["id"]
                 native = expected[key]
@@ -161,7 +162,7 @@ class EquipmentLabTest(unittest.TestCase):
                                      render(dict(common, position=native)).tobytes())
                 self.assertEqual(lab_equipment.selection(ROOT, {"position": key}, species)["position"], key)
                 self.assertEqual(lab_equipment.selection(ROOT, {"position": native}, species)["position"], native)
-            for unsupported in ("black-orc", "wardancer", "unknown"):
+            for unsupported in sorted(unavailable | {"unknown"}):
                 with self.assertRaises(ValueError):
                     lab_equipment.selection(ROOT, {"position": unsupported}, species)
 

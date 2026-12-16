@@ -95,3 +95,14 @@ td:last-child{min-width:190px}td:last-child button{margin-bottom:4px}
 .players-fields,.players-indicators{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin:16px 0}.players-metric,.players-heading{background:white;border:1px solid #dce1e7;border-radius:6px;padding:16px}.players-metric strong{display:block;font-size:26px}.players-avatar{display:inline-grid;place-items:center;width:48px;height:48px;background:#edf1f6;color:#697586;border-radius:5px;margin-right:8px}.players-avatar.large{width:192px;height:192px;float:left}.players-heading{display:flow-root}.players-fields label{min-width:0}.players-fields select[multiple]{height:120px}.players-fields textarea{width:100%}#playerArea details{margin:12px 0}#playerArea td:last-child{min-width:0}@media(max-width:700px){.players-avatar.large{width:96px;height:96px}.players-fields{grid-template-columns:1fr}}
 
 .players-avatar img{width:100%;height:100%;object-fit:contain;border-radius:5px}.players-avatar.large{height:auto;min-height:192px}.players-avatar.large img{height:192px}.players-avatar.large button{font-size:12px}.players-full-portrait{display:block;width:min(512px,75vw);max-height:75vh;object-fit:contain}.players-status-active{color:#315b36;font-weight:600}.players-status-retired{color:#697586}.players-status-dead{color:#a32222;font-weight:600}
+
+.players-portrait-status{font-size:11px;line-height:1.2;overflow-wrap:anywhere;max-width:100%;text-align:center}.players-avatar:not(.large){height:auto;min-height:48px;width:72px;flex-shrink:0}.players-avatar:not(.large) img{width:48px;height:48px}.players-avatar [hidden]{display:none!important}
+
+.players-portrait-modes{grid-column:1/-1;min-width:0}.players-portrait-modes fieldset{display:grid;gap:.5rem}.players-portrait-modes fieldset label{display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:.5rem}.players-portrait-modes fieldset input{width:auto}.players-portrait-modes pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:14rem;overflow:auto}.players-portrait-modes textarea{width:100%;min-height:8rem}
+
+.players-portrait-comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.players-portrait-comparison section{min-width:0}.players-portrait-comparison img{max-width:100%;height:auto;aspect-ratio:1;object-fit:contain}.players-portrait-comparison .players-avatar.large{width:256px;max-width:100%}@media(max-width:720px){.players-portrait-comparison{grid-template-columns:1fr}}
+
+/* Player generation preview: keep large batches inside the modal. */
+dialog[data-player-generation]{width:min(94vw,1100px);max-height:90vh;overflow:auto;}
+.players-generation-preview{max-height:45vh;overflow:auto;}
+.players-generation-preview pre{white-space:pre-wrap;overflow-wrap:anywhere;}

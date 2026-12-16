@@ -28,6 +28,22 @@
     {
       "id": "Leap",
       "engineId": 6
+    },
+    {
+      "id": "Tackle",
+      "engineId": 7
+    },
+    {
+      "id": "ThickSkull",
+      "engineId": 8
+    },
+    {
+      "id": "Dauntless",
+      "engineId": 9
+    },
+    {
+      "id": "Frenzy",
+      "engineId": 10
     }
   ]
 }

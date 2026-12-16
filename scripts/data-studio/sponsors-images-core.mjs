@@ -1,3 +1,4 @@
+import {inspectGenerationReceipts} from './generation-receipts-core.mjs';
 import {placeTables,inventory as placeInventory} from '../../src/data-studio/services/places-core.mjs';
 import {readFile} from 'node:fs/promises';
 import {tablesFor} from './schema-core.mjs';
@@ -28,6 +29,11 @@ export async function inspectSponsorsImages(client,database,report=()=>{}){
  const places=placeInventory(tables.map(t=>t.name));
  if(geo==='partial'||places==='partial'||(places==='complete'&&geo!=='complete'))return fail('referentiels incomplets (geographie='+geo+', etablissements='+places+')');
  const expected=[...base,...(tables.some(t=>t.name==='players')&&geo==='complete'&&places==='complete'?['players']:[]),...(geo==='complete'?geographyTables:[]),...(places==='complete'?placeTables:[])];
+ if(tables.some(t=>t.name==='player_generation_receipts')){
+  if(!expected.includes('players'))return fail('registre generation sans players');
+  if(await inspectGenerationReceipts(client,database)!=='ready')return fail('registre generation incompatible');
+  expected.push('player_generation_receipts');
+ }
  const missing=expected.filter(n=>!tables.some(t=>t.name===n));
  const invalid=tables.filter(t=>expected.includes(t.name)&&(t.kind!=='r'||t.owner!=='bb_owner')).map(t=>t.name);
  const extra=tables.filter(t=>!expected.includes(t.name)).map(t=>t.name);
