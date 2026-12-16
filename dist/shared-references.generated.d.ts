@@ -6,6 +6,10 @@ export declare const SKILL_IDS: {
     readonly Catch: 4;
     readonly Sprint: 5;
     readonly Leap: 6;
+    readonly Tackle: 7;
+    readonly ThickSkull: 8;
+    readonly Dauntless: 9;
+    readonly Frenzy: 10;
 };
 export declare const PLAYER_PROFILES: {
     readonly human_lineman: {
@@ -127,5 +131,45 @@ export declare const PLAYER_PROFILES: {
         readonly av: 7;
         readonly cost: 120000;
         readonly skills: readonly ["Block", "Dodge", "Leap"];
+    };
+    readonly dwarf_blocker: {
+        readonly race: "dwarf";
+        readonly position: "blocker";
+        readonly ma: 4;
+        readonly st: 3;
+        readonly ag: 2;
+        readonly av: 9;
+        readonly cost: 70000;
+        readonly skills: readonly ["Block", "Tackle", "ThickSkull"];
+    };
+    readonly dwarf_runner: {
+        readonly race: "dwarf";
+        readonly position: "runner";
+        readonly ma: 6;
+        readonly st: 3;
+        readonly ag: 3;
+        readonly av: 8;
+        readonly cost: 80000;
+        readonly skills: readonly ["SureHands", "ThickSkull"];
+    };
+    readonly dwarf_blitzer: {
+        readonly race: "dwarf";
+        readonly position: "blitzer";
+        readonly ma: 5;
+        readonly st: 3;
+        readonly ag: 3;
+        readonly av: 9;
+        readonly cost: 80000;
+        readonly skills: readonly ["Block", "ThickSkull"];
+    };
+    readonly dwarf_troll_slayer: {
+        readonly race: "dwarf";
+        readonly position: "troll-slayer";
+        readonly ma: 5;
+        readonly st: 3;
+        readonly ag: 2;
+        readonly av: 8;
+        readonly cost: 90000;
+        readonly skills: readonly ["Block", "Dauntless", "Frenzy", "ThickSkull"];
     };
 };

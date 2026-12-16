@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import {portraitGeneration} from '../src/data-studio/services/portrait-generation.mjs';
+import {validatePortraitWrite} from '../src/data-studio/services/portrait-write-contract.mjs';
+
+const identity={race:'human',gender:'male'};
+const c=await portraitGeneration('catalogue',identity);
+assert.equal(c.catalogue.status,'homologated');
+assert.equal(c.catalogue.compatibility.selections.length,860);
+assert.equal(c.provenance.catalogueSha256,'dfe7a985371c4da6968ab6fca3e80969c91af5bb538be81507be4644850c93ab');
+assert.equal(c.generationAllowed,true);
+const {config}=await portraitGeneration('generate',{...identity,existing:false,replace:false});
+assert.equal(config.generation.mode,'production');
+assert.equal(config.provenance.catalogueSha256,c.provenance.catalogueSha256);
+assert.deepEqual((await portraitGeneration('validate',{...identity,config})).config,config);
+assert.deepEqual(await validatePortraitWrite({race_id:'human',gender:'male',portrait_config:config,portrait_path:null},null,{normalize:true}),config);
+const female=await portraitGeneration('catalogue',{race:'human',gender:'female'});
+assert.equal(female.generationAllowed,false);
+await assert.rejects(portraitGeneration('generate',{race:'human',gender:'female',existing:false,replace:false}),e=>e.code==='CATALOGUE_UNAVAILABLE');
+const candidate=await portraitGeneration('catalogue',identity,{experimental:true});
+assert.equal(candidate.catalogue.status,'candidate');
+assert.equal(candidate.experimental,true);
+console.log('HOM-ACT-P05 Node catalogue/generate/validate/write exact; no rendering, no SQL');

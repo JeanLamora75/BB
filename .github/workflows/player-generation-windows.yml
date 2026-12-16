@@ -1,0 +1,24 @@
+name: GEN DEV02 WIN01 WIN02 WIN03 WIN04 WIN05
+on:
+  push:
+    branches: [spike/player-generation]
+    paths:
+      - 'qualification/player-generation-windows.mjs'
+      - '.github/workflows/player-generation-windows.yml'
+permissions:
+  contents: read
+jobs:
+  portable-windows:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      GEN_WIN_CI: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: node --check qualification/player-generation-windows.mjs
+      - run: node qualification/player-generation-windows.mjs

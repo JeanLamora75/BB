@@ -20,3 +20,14 @@ __pycache__/
 /.bb-data-studio-runtime/
 
 /pgsql/
+
+# Local portable Python: preserve across source updates
+/python/
+/python-acquisition/
+/python-stage-*/
+/python-backup-*/
+/python-distribution/
+/python-qualification-*/
+/python-test-*/
+/BB-Python-Portable-*.zip
+/BB-Python-Portable-*.zip.sha256

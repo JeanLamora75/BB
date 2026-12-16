@@ -1,3 +1,4 @@
+import {withGenerationReferenceLock} from './generation-reference-lock.mjs';
 import {readFile,open,rename,unlink,lstat} from 'node:fs/promises';
 import {createHash,randomUUID} from 'node:crypto';
 import {loadSharedReferences,validateSharedReferences,validateMorphology} from '../../../scripts/shared-references.mjs';
@@ -16,7 +17,7 @@ export function createRaceStore(base=root){
  }
  async function list(){const {data,revision}=await read();return {...data,revision};}
  async function change(id,input){
-  const task=queue.then(async()=>{
+  const task=queue.then(()=>withGenerationReferenceLock(async()=>{
    if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).sort().join(',')!=='morphology,revision')throw fail('morphology and revision required');
    try{validateMorphology(input.morphology);}catch(e){throw fail(e.message);}
    const {data,revision}=await read();
@@ -31,7 +32,7 @@ export function createRaceStore(base=root){
     await rename(tmp,file);
    }finally{await unlink(tmp).catch(()=>{});}
    return {...data,revision:digest(bytes)};
-  });queue=task.catch(()=>{});return task;
+  }));queue=task.catch(()=>{});return task;
  }
  return {list,change};
 }

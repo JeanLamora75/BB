@@ -1,0 +1,57 @@
+name: POR02 qualification
+on:
+  push:
+    branches: [spike/por02-portrait-generator]
+  workflow_dispatch:
+concurrency:
+  group: por02-qualification-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  qualify:
+    if: github.ref == 'refs/heads/spike/por02-portrait-generator'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt numpy
+      - name: Run unit tests
+        id: unit
+        shell: bash
+        run: |
+          mkdir -p por02-results
+          python -m unittest scripts.portraits.v2.por01.test_contract scripts.portraits.v2.por02.test_generator -v 2>&1 | tee por02-results/unit.txt
+      - name: Run Q1 Q2 Q3
+        id: campaigns
+        shell: bash
+        run: python -u -m scripts.portraits.v2.por02.campaigns por02-results/campaigns.json 2>&1 | tee por02-results/campaigns.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: por02-results
+          path: por02-results/
+      - name: Publish successful qualification evidence
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/spike/por02-portrait-generator
+          git fetch origin refs/heads/spike/por02-portrait-generator
+          test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
+          target="docs/architecture/por02/proofs/$GITHUB_RUN_ID"
+          mkdir -p "$target"
+          cp por02-results/* "$target/"
+          printf '{"sourceCommit":"%s","runId":"%s","status":"passed"}\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > "$target/receipt.json"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "$target"
+          git commit -m "POR02: archive qualification $GITHUB_RUN_ID"
+          git push origin HEAD:refs/heads/spike/por02-portrait-generator

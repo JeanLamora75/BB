@@ -1,0 +1,110 @@
+name: POR01 contract
+on:
+  push:
+    branches: [spike/por01-portrait-contract]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contract:
+    if: github.ref == 'refs/heads/spike/por01-portrait-contract'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: recipe
+          POSTGRES_DB: por01_recipe
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d por01_recipe"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt numpy
+      - run: python -m scripts.portraits.v2.por01.bundle por01-bundle
+      - uses: actions/upload-artifact@v4
+        with:
+          name: por01-bundle
+          path: por01-bundle/
+      - shell: bash
+        run: python -m unittest scripts.portraits.v2.por01.test_contract -v 2>&1 | tee por01-python.log
+      - shell: bash
+        run: node --test tests/data-studio/portrait-write-contract.test.mjs | tee por01-node.log
+      - run: node --check src/data-studio/services/players.mjs
+      - name: PostgreSQL isolated rollback rehearsal
+        shell: bash
+        env:
+          PGPASSWORD: recipe
+        run: psql -h localhost -U postgres -d por01_recipe -v ON_ERROR_STOP=1 -f scripts/portraits/v2/por01/test-migration.sql | tee por01-postgres.log
+      - name: Actual player writes and guarded empty-table deployment
+        shell: bash
+        env:
+          PGPASSWORD: recipe
+          POR01_RECIPE_URL: postgresql://postgres:recipe@127.0.0.1:5432/por01_recipe
+        run: |
+          set -euo pipefail
+          npm install --ignore-scripts=false --no-package-lock --no-audit --no-fund
+          psql -h localhost -U postgres -d por01_recipe -v ON_ERROR_STOP=1 -c 'CREATE TABLE public.destinations(id text PRIMARY KEY)'
+          psql -h localhost -U postgres -d por01_recipe -v ON_ERROR_STOP=1 -f data/schema/players-v1.sql
+          psql -h localhost -U postgres -d por01_recipe -v ON_ERROR_STOP=1 -f scripts/portraits/v2/por01/prepare-empty-table.sql
+          node --test tests/data-studio/por01-save-player.recipe.mjs | tee -a por01-node.log
+          if psql -h localhost -U postgres -d por01_recipe -v ON_ERROR_STOP=1 -f scripts/portraits/v2/por01/prepare-empty-table.sql > por01-guard.log 2>&1; then
+            echo "Nonempty-table guard failed"; exit 1
+          fi
+          grep POR01_EMPTY_TABLE_REQUIRED por01-guard.log
+          cat por01-guard.log >> por01-postgres.log
+      - name: Archive verified bundle and test evidence on POR01 branch only
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/spike/por01-portrait-contract
+          git fetch origin refs/heads/spike/por01-portrait-contract
+          test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
+          python - <<'PY'
+          import hashlib, json, os, shutil
+          from pathlib import Path
+          source = Path("por01-bundle")
+          archive = Path("docs/architecture/por01/bundle")
+          archive.mkdir(parents=True, exist_ok=True)
+          files = sorted(source.glob("*.json"))
+          assert len(files) == 2
+          hashes = {}
+          for file in files:
+              data = file.read_bytes()
+              sha = hashlib.sha256(data).hexdigest()
+              assert file.stem.rsplit("-", 1)[1] == sha
+              target = archive / file.name
+              if target.exists():
+                  assert target.read_bytes() == data
+              else:
+                  target.write_bytes(data)
+              hashes[file.name] = sha
+          proof = Path("docs/architecture/por01/proofs") / os.environ["GITHUB_RUN_ID"]
+          proof.mkdir(parents=True, exist_ok=False)
+          for name in ("python", "node", "postgres"):
+              shutil.copyfile("por01-" + name + ".log", proof / (name + ".txt"))
+          (proof / "receipt.json").write_text(json.dumps({
+              "sourceCommit": os.environ["GITHUB_SHA"], "runId": os.environ["GITHUB_RUN_ID"],
+              "bundle": hashes, "pythonTests": "passed", "nodeTests": "passed",
+              "postgresRollbackRehearsal": "passed", "realDatabaseAudit": "not executed"
+          }, indent=2) + "\n")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- docs/architecture/por01/bundle docs/architecture/por01/proofs
+          git commit -m "POR01: archive verified bundle and CI evidence ${GITHUB_RUN_ID}"
+          git push origin HEAD:refs/heads/spike/por01-portrait-contract

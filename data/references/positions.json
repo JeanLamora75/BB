@@ -21,6 +21,12 @@
     },
     {
       "id": "blocker"
+    },
+    {
+      "id": "runner"
+    },
+    {
+      "id": "troll-slayer"
     }
   ]
 }

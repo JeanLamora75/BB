@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {validatePortraitWrite} from '../src/data-studio/services/portrait-write-contract.mjs';
+const old={race_id:'human',gender:'male',portrait_config:{legacy:true},portrait_path:'assets/portraits/legacy.png'};
+const readPermanent=async p=>{assert.equal(p,old.portrait_path);return Buffer.from('fixture');};
+test('unchanged legacy ambiguity permits non-graphic change',async()=>assert.deepEqual(await validatePortraitWrite({...old,xp:3},old,{readPermanent}),old.portrait_config));
+test('new ambiguity refused',async()=>assert.rejects(validatePortraitWrite(old,null,{readPermanent}),{code:'AMBIGUOUS_MODE'}));
+test('explicit removal of structurally invalid historical configuration',async()=>assert.equal(await validatePortraitWrite({...old,portrait_config:null,portrait_path:null},old,{readPermanent}),null));
+test('historical resolution retaining only authorized custom reference',async()=>assert.equal(await validatePortraitWrite({...old,portrait_config:null},old,{readPermanent}),null));
+test('identity change while ambiguity persists refused',async()=>assert.rejects(validatePortraitWrite({...old,gender:'female'},old,{readPermanent}),{code:'AMBIGUOUS_MODE'}));
+test('cache reference refused',async()=>assert.rejects(validatePortraitWrite({...old,portrait_config:null,portrait_path:'assets/portraits/cache/a.png'},old,{readPermanent}),{code:'UNREGISTERED_PERMANENT_PORTRAIT'}));

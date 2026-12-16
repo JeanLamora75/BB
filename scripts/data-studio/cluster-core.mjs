@@ -31,7 +31,7 @@ async function verifyCluster(p,m,spec) {
   if ((await readFile(marker,'utf8')).trim()!==m.id || (await readFile(version,'utf8')).trim()!==String(spec.major)) throw Error('cluster identity or version mismatch');
 }
 // All mutating callers must hold the shared preparation lock.
-export async function prepareClusterCore(root,spec,{initialize,protect,verifyOnly=false}) {
+export async function prepareClusterCore(root,spec,{initialize,protect,protectFile=async()=>{},verifyOnly=false}) {
   if(typeof initialize!=='function'||typeof protect!=='function') throw Error('missing adapter');
   root=resolve(root); await directory(root,true);
   const lock=join(root,'preparation.lock'), handle=await open(lock,'wx',0o600);
@@ -50,10 +50,13 @@ export async function prepareClusterCore(root,spec,{initialize,protect,verifyOnl
     const m={format:1,state:'ready',id:randomUUID(),major:spec.major,host:spec.host,port:spec.port};
     const secrets=Object.fromEntries(roles.map(r=>[r,randomBytes(32).toString('hex')]));
     await writeNew(pending,JSON.stringify({id:m.id,state:'initializing'}));
+    await protectFile(pending);
     await writeNew(secretFile,JSON.stringify(secrets));
+    await protectFile(secretFile);
     await directory(stage,true); await protect(stage,'create');
     const pwfile=join(config,'initdb-password.tmp');
     await writeNew(pwfile,secrets.bb_owner+'\n');
+    await protectFile(pwfile);
     try { await initialize({data:stage,pwfile}); } catch { throw Error('initdb failed; preparation preserved'); }
     finally { await unlink(pwfile); }
     const version=join(stage,'PG_VERSION'); await regular(version);
@@ -62,6 +65,7 @@ export async function prepareClusterCore(root,spec,{initialize,protect,verifyOnl
     if(await info(pgdata)) throw Error('cluster already exists');
     await rename(stage,pgdata);
     await writeNew(manifest,JSON.stringify(m,null,2)+'\n');
+    await protectFile(manifest);
     await unlink(pending);
     return {id:m.id,created:true};
   } finally { await handle.close(); await unlink(lock); }

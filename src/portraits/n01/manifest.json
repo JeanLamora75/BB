@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "visual": "N01",
+  "entries": [
+    {
+      "key": "64:png:lossless",
+      "file": "N01-64-lossless.png",
+      "sha256": "87d367bd6e5f11ac122e6aaf81d96cc67b5227d3501846be52c78b914ef11530",
+      "bytes": 1530
+    },
+    {
+      "key": "64:webp:lossless",
+      "file": "N01-64-lossless.webp",
+      "sha256": "8dd4f313ee636a482db42c65172e3baf3384aa9d45951aebc87c185196b4f183",
+      "bytes": 1036
+    },
+    {
+      "key": "64:webp:85",
+      "file": "N01-64-Q85.webp",
+      "sha256": "c743a64424c398f9f12618ee2a9340cad8539b1fa06ca865905c072ee5a3ce01",
+      "bytes": 1164
+    },
+    {
+      "key": "64:webp:75",
+      "file": "N01-64-Q75.webp",
+      "sha256": "09b05a6e715a008671d87ebaee291f1423d6589c9145989488b63f02ea9907bb",
+      "bytes": 1044
+    },
+    {
+      "key": "128:png:lossless",
+      "file": "N01-128-lossless.png",
+      "sha256": "f274c9fbb3f3d75fffdb533f83506ede959e94189d958b28f81389c9de197f09",
+      "bytes": 2860
+    },
+    {
+      "key": "128:webp:lossless",
+      "file": "N01-128-lossless.webp",
+      "sha256": "c2fc5ee78d4c7b69820ddde3f7b4d12f0307daa7356f367ffdb9c3d1db55e39d",
+      "bytes": 1732
+    },
+    {
+      "key": "128:webp:85",
+      "file": "N01-128-Q85.webp",
+      "sha256": "c9e3080394e81bf99f1376095448e15222da1e2ae0a0ddb6c374e4d58947f2ff",
+      "bytes": 2190
+    },
+    {
+      "key": "128:webp:75",
+      "file": "N01-128-Q75.webp",
+      "sha256": "a8109c03fe9b83bf27d7846bf71a0b5ab9d8ac83740d28eae930b43d77577a42",
+      "bytes": 1978
+    },
+    {
+      "key": "256:png:lossless",
+      "file": "N01-256-lossless.png",
+      "sha256": "6cf88965ce389ac285067e596947c84e7e840cc7252469d6f07edbdc25891210",
+      "bytes": 5554
+    },
+    {
+      "key": "256:webp:lossless",
+      "file": "N01-256-lossless.webp",
+      "sha256": "d1cd4c559a248ee53feb0ca3b7d2db768a96ecf947277889b9e914d2bfd3b991",
+      "bytes": 2770
+    },
+    {
+      "key": "256:webp:85",
+      "file": "N01-256-Q85.webp",
+      "sha256": "25248929500614dd8f113f0a9f109cb341824d6aa0d3dee2c45acff71e14a72d",
+      "bytes": 3890
+    },
+    {
+      "key": "256:webp:75",
+      "file": "N01-256-Q75.webp",
+      "sha256": "74343dc32578be306b4bbd62f70cba02d5e6aa7e165c207c3e3162c5ad5c806e",
+      "bytes": 3494
+    },
+    {
+      "key": "512:png:lossless",
+      "file": "N01-512-lossless.png",
+      "sha256": "f7485a2e2e737f48c379683b4bdf773eaaed307493061629d898bb7dd38dc597",
+      "bytes": 4739
+    },
+    {
+      "key": "512:webp:lossless",
+      "file": "N01-512-lossless.webp",
+      "sha256": "64e50c08cac27cfab4c3a29439e043a03ec6bbc767503016a24b50f62146e396",
+      "bytes": 806
+    },
+    {
+      "key": "512:webp:85",
+      "file": "N01-512-Q85.webp",
+      "sha256": "8ac7e2aad4adf15ba3809943bd30127da49d3e69e7d7f3da8c2727572884473d",
+      "bytes": 1532
+    },
+    {
+      "key": "512:webp:75",
+      "file": "N01-512-Q75.webp",
+      "sha256": "9ea373d04d1d85b3f47dcd9d438f47b39b85f3d3d968fbc15dbf2c6b5d7cb929",
+      "bytes": 1544
+    }
+  ]
+}

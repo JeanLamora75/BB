@@ -1,0 +1,43 @@
+name: POR06 DEV06-08 integrated acceptance
+on:
+  push:
+    branches: [spike/por06-data-studio]
+    paths:
+      - 'qualification/por06-dev08*'
+      - '.github/workflows/por06-dev08.yml'
+permissions:
+  contents: read
+jobs:
+  persistence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: bb_owner
+          POSTGRES_PASSWORD: por06_ci_only
+          POSTGRES_DB: bb_test
+        ports:
+          - 55439:5432
+        options: >-
+          --health-cmd "pg_isready -U bb_owner -d bb_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: corepack enable && pnpm install --frozen-lockfile
+      - run: python -m pip install -r scripts/portraits/v2/requirements-contracts.txt psutil playwright==1.51.0 && python -m playwright install --with-deps chromium
+      - run: node --check src/data-studio/services/players.mjs && node --check scripts/data-studio/server.mjs && node --check admin/data-studio/editors/players.mjs
+      - run: node qualification/por06-dev08.mjs
+        env:
+          POR06_DEV08_CI: '1'
+          POR06_DATABASE_URL: postgresql://bb_owner:por06_ci_only@127.0.0.1:55439/bb_test
+# Windows integrated proof acquired in CI 49607414700; no redundant job.

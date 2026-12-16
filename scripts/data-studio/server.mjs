@@ -1,5 +1,9 @@
+import {createPlayerGenerationSession} from '../../src/data-studio/services/player-generation-session.mjs';
+import {createPortraitLibrary} from '../../src/data-studio/services/portrait-library.mjs';
+import {portraitGeneration} from '../../src/data-studio/services/portrait-generation.mjs';
+import {inspectPortraitHistory} from '../../src/data-studio/services/portrait-history.mjs';
 import {raceStore} from '../../src/data-studio/services/races.mjs';
-import {readPlayerPortrait} from '../../src/data-studio/services/player-portraits.mjs';
+import {createStudioPortraitService} from '../../src/portraits/por05-studio.mjs';
 import {playerCatalog,listPlayers,getPlayer,savePlayer} from '../../src/data-studio/services/players.mjs';
 import {exportPlacesCsv} from '../../src/data-studio/services/places-csv.mjs';
 import {placeCatalog,getPlace,savePlace,deletePlace,savePlaceDefaults} from '../../src/data-studio/services/places.mjs';
@@ -21,22 +25,28 @@ import {readFile} from 'node:fs/promises';
 import {randomBytes,timingSafeEqual} from 'node:crypto';
 import {createDatabase} from '../../src/data-studio/database.mjs';
 import {config,domain,listRecords,saveRecord,deleteRecord,dependencies,updateWithDependencies} from '../../src/data-studio/services/references.mjs';
-const assets={'/editors/races.mjs':['editors/races.mjs','text/javascript; charset=utf-8'],'/editors/players.mjs':['editors/players.mjs','text/javascript; charset=utf-8'],'/editors/effect-fields.mjs':['editors/effect-fields.mjs','text/javascript; charset=utf-8'],'/components/record-editor.mjs':['components/record-editor.mjs','text/javascript; charset=utf-8'],'/components/csv-download.mjs':['components/csv-download.mjs','text/javascript; charset=utf-8'],'/editors/places.mjs':['editors/places.mjs','text/javascript; charset=utf-8'],'/components/overview.mjs':['components/overview.mjs','text/javascript; charset=utf-8'],'/slate-studio.mjs':['slate-studio.mjs','text/javascript; charset=utf-8'],'/slate-studio.css':['slate-studio.css','text/css; charset=utf-8'],'/components/sponsor-view.mjs':['components/sponsor-view.mjs','text/javascript; charset=utf-8'],'/components/reference-csv.mjs':['components/reference-csv.mjs','text/javascript; charset=utf-8'],'/components/business-labels.mjs':['components/business-labels.mjs','text/javascript; charset=utf-8'],'/components/content-language.mjs':['components/content-language.mjs','text/javascript; charset=utf-8'],'/editors/localization.mjs':['editors/localization.mjs','text/javascript; charset=utf-8'],'/editors/laboratory.mjs':['editors/laboratory.mjs','text/javascript; charset=utf-8'],'/editors/items.mjs':['editors/items.mjs','text/javascript; charset=utf-8'],'/editors/objectives.mjs':['editors/objectives.mjs','text/javascript; charset=utf-8'],'/editors/events.mjs':['editors/events.mjs','text/javascript; charset=utf-8'],'/editors/simulation.mjs':['editors/simulation.mjs','text/javascript; charset=utf-8'],'/editors/resolutions.mjs':['editors/resolutions.mjs','text/javascript; charset=utf-8'],'/editors/effects.mjs':['editors/effects.mjs','text/javascript; charset=utf-8'],'/':['index.html','text/html; charset=utf-8'],'/app.mjs':['app.mjs','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8']};
+const assets={'/editors/player-generation.mjs':['editors/player-generation.mjs','text/javascript; charset=utf-8'],'/editors/portrait-revision.mjs':['editors/portrait-revision.mjs','text/javascript; charset=utf-8'],'/editors/portrait-modes.mjs':['editors/portrait-modes.mjs','text/javascript; charset=utf-8'],'/editors/races.mjs':['editors/races.mjs','text/javascript; charset=utf-8'],'/editors/players.mjs':['editors/players.mjs','text/javascript; charset=utf-8'],'/editors/effect-fields.mjs':['editors/effect-fields.mjs','text/javascript; charset=utf-8'],'/components/record-editor.mjs':['components/record-editor.mjs','text/javascript; charset=utf-8'],'/components/csv-download.mjs':['components/csv-download.mjs','text/javascript; charset=utf-8'],'/editors/places.mjs':['editors/places.mjs','text/javascript; charset=utf-8'],'/components/overview.mjs':['components/overview.mjs','text/javascript; charset=utf-8'],'/slate-studio.mjs':['slate-studio.mjs','text/javascript; charset=utf-8'],'/slate-studio.css':['slate-studio.css','text/css; charset=utf-8'],'/components/sponsor-view.mjs':['components/sponsor-view.mjs','text/javascript; charset=utf-8'],'/components/reference-csv.mjs':['components/reference-csv.mjs','text/javascript; charset=utf-8'],'/components/business-labels.mjs':['components/business-labels.mjs','text/javascript; charset=utf-8'],'/components/content-language.mjs':['components/content-language.mjs','text/javascript; charset=utf-8'],'/editors/localization.mjs':['editors/localization.mjs','text/javascript; charset=utf-8'],'/editors/laboratory.mjs':['editors/laboratory.mjs','text/javascript; charset=utf-8'],'/editors/items.mjs':['editors/items.mjs','text/javascript; charset=utf-8'],'/editors/objectives.mjs':['editors/objectives.mjs','text/javascript; charset=utf-8'],'/editors/events.mjs':['editors/events.mjs','text/javascript; charset=utf-8'],'/editors/simulation.mjs':['editors/simulation.mjs','text/javascript; charset=utf-8'],'/editors/resolutions.mjs':['editors/resolutions.mjs','text/javascript; charset=utf-8'],'/editors/effects.mjs':['editors/effects.mjs','text/javascript; charset=utf-8'],'/':['index.html','text/html; charset=utf-8'],'/app.mjs':['app.mjs','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8']};
 function send(res,status,value){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(value));}
 async function body(req,limit=65536){
  if(req.headers['content-type']!=='application/json')throw Object.assign(Error('JSON requis'),{status:415});
  let n=0;const chunks=[];for await(const chunk of req){n+=chunk.length;if(n>limit)throw Object.assign(Error('Corps trop volumineux'),{status:413});chunks.push(chunk);}
  try{return JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{throw Object.assign(Error('JSON invalide'),{status:400});}
 }
-export async function startDataStudio({port=55434,db:provided,localizationOptions,imageOptions}={}){
- const db=provided??await createDatabase('app');let server,labDb,labOpening;
+export async function startDataStudio({port=55434,db:provided,localizationOptions,imageOptions,portraitExperimental=process.env.BB_STUDIO_PORTRAIT_EXPERIMENTAL==='1'}={}){
+ const db=provided??await createDatabase('app');let server,labDb,labOpening,portraits;
  const token=randomBytes(32).toString('hex');
+ let batchGeneration;
+ const library=createPortraitLibrary();let libraryBusy=false;
+ let historyBusy=false,historyWindow=0,historyCount=0;
+ let generationBusy=false,generationWindow=0,generationCount=0;
  const matches=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s)&&timingSafeEqual(Buffer.from(s),Buffer.from(token));
  try{
- const identity=await db.check();
+ let identity;try{identity=await db.check();}catch(e){e.bbDiagnostic='STUDIO_DATABASE_CHECK';throw e;}
  if((localizationOptions||imageOptions)&&(!provided||identity?.database!=='bb_test'||identity?.role!=='bb_test'))throw Error('Catalogues de qualification réservés à bb_test');
+ try{portraits=await createStudioPortraitService({db,matches});}catch(e){e.bbDiagnostic=e.bbDiagnostic??'STUDIO_PORTRAIT_START';throw e;}
+ batchGeneration=createPlayerGenerationSession(db,{store:portraits.store});
  server=createServer(async(req,res)=>{
-  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'");
+  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');res.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' blob:; script-src 'self'; style-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'");
   try{
    const host='127.0.0.1:'+server.address().port;
    if(req.headers.host!==host|| (req.headers.origin!==undefined&&req.headers.origin!=='http://'+host))return send(res,403,{error:'Accès local uniquement'});
@@ -48,15 +58,46 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
     else res.end(content);
     return;
    }
-   if(path==='/api/players/portrait'&&req.method==='GET'){
-    const image=await readPlayerPortrait(url.searchParams.get('path'));
-    res.writeHead(200,{'Content-Type':image.mime,'Content-Length':image.bytes.length});res.end(image.bytes);return;
+   if(path==='/api/players/portrait')return send(res,410,{error:'Utiliser le portrait versionné par identifiant joueur'});
+   const libraryRoute=path.match(/^\/api\/portrait-library\/(list|verify|thumbnail|preview)$/);
+   if(libraryRoute){
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    if(req.method!=='POST')return send(res,405,{error:'Méthode interdite'});
+    if(libraryBusy)return send(res,429,{error:'Bibliothèque temporairement indisponible'});
+    libraryBusy=true;try{return send(res,200,await library(libraryRoute[1],await body(req,8192)));}finally{libraryBusy=false;}
    }
+   const generationRoute=path.match(/^\/api\/portrait-workshop\/(catalogue|generate|validate|preview)$/);
+   if(generationRoute){
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    if(req.method!=='POST')return send(res,405,{error:'Méthode interdite'});
+    const now=Date.now();if(now-generationWindow>=60000){generationWindow=now;generationCount=0;}
+    if(generationBusy||generationCount>=12)return send(res,429,{error:'Atelier temporairement indisponible'});
+    generationBusy=true;generationCount++;
+    try{return send(res,200,await portraitGeneration(generationRoute[1],await body(req,262144),{experimental:portraitExperimental===true}));}finally{generationBusy=false;}
+   }
+   const historyRoute=path.match(/^\/api\/players\/([a-f0-9-]+)\/portrait-history$/i);
+   if(historyRoute){
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    if(req.method!=='GET')return send(res,405,{error:'Méthode interdite'});
+    const revision=url.searchParams.get('revision');
+    if(!revision||revision.length>128||!Number.isFinite(Date.parse(revision))||[...url.searchParams.keys()].length!==1)return send(res,400,{error:'Révision requise'});
+    const now=Date.now();if(now-historyWindow>=60000){historyWindow=now;historyCount=0;}
+    if(historyBusy||historyCount>=12)return send(res,429,{error:'Diagnostic temporairement indisponible'});
+    historyBusy=true;historyCount++;
+    try{return send(res,200,await inspectPortraitHistory(db,historyRoute[1],revision));}finally{historyBusy=false;}
+   }
+   if(await portraits.handle(req,res,url))return;
    if(path==='/api/races'&&req.method==='GET')return send(res,200,await raceStore.list());
    const raceRoute=path.match(/^\/api\/races\/([A-Za-z][A-Za-z0-9_-]{0,79})$/);
    if(raceRoute&&req.method==='PUT'){
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
     return send(res,200,await raceStore.change(raceRoute[1],await body(req)));
+   }
+   const batchRoute=path.match(/^\/api\/players\/generation\/(catalogue|preview|cancel|confirm)$/);
+   if(batchRoute){
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    if(req.method!=='POST')return send(res,405,{error:'Méthode interdite'});
+    return send(res,200,await batchGeneration(batchRoute[1],await body(req,131072)));
    }
    if(path==='/api/players/catalog'&&req.method==='GET')return send(res,200,await playerCatalog());
    const playerRoute=path.match(/^\/api\/players(?:\/([a-f0-9-]+))?$/i);
@@ -204,6 +245,7 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
  });
  server.requestTimeout=15000;
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',resolve);});
- return {url:'http://127.0.0.1:'+server.address().port+'/',close:async()=>{try{await new Promise((resolve,reject)=>{server.close(e=>e?reject(e):resolve());server.closeIdleConnections();});}finally{try{if(labDb&&labDb!==db)await labDb.close();}finally{await db.close();}}}};
- }catch(e){if(server?.listening)await new Promise(r=>server.close(r));await db.close();throw e;}
+ if(!provided)void portraits.warmExisting?.();
+ return {url:'http://127.0.0.1:'+server.address().port+'/',close:async()=>{try{await new Promise((resolve,reject)=>{server.close(e=>e?reject(e):resolve());server.closeIdleConnections();});}finally{batchGeneration?.close();portraits?.close();try{if(labDb&&labDb!==db)await labDb.close();}finally{await db.close();}}}};
+ }catch(e){batchGeneration?.close();portraits?.close();if(server?.listening)await new Promise(r=>server.close(r));await db.close();throw e;}
 }
