@@ -33,3 +33,8 @@ Les dix risques et quinze critères historiques restent validés mais leurs form
 Six arbitrages INT-A01–06 inchangés (voir ci-dessus). GEN-PERF gelé, 1449 admissions et 20 mesures préservées, réserves inchangées.
 ### Décision
 INT01 distant vérifié ; INT01 global partiel : retrouver le registre original 10 risques/15 critères et vérifier état local Windows (sans manipulation destructive). INT02 non commencé. Aucun rejeu, aucune fusion, aucun changement de main/Jira/moteur. Ce checkpoint ajoute un seul commit documentaire à GEN ; divergence attendue 345/7 après publication si main inchangé.
+
+## Complément INT01 — diagnostic local préparé
+Recherche ciblée dans les fichiers du projet : ancien diagnostic Windows du 16 décembre 11h49 retrouvé, antérieur au runtime portable et aux optimisations ; registre original des dix risques et quinze critères non retrouvé. Ne pas substituer la synthèse aux originaux. Les validations antérieures restent acquises.
+Script autonome Test-BB-INT01.ps1 fourni dans la conversation : inventaire Git (y compris GitHub Desktop), protections ignore, versions Node/Python portable/PostgreSQL, composants, ACL, profils. Aucun téléchargement, migration, démarrage/arrêt serveur, changement de branche ou rejeu. Rapport CSV sur Bureau uniquement. Relecture statique, pas d'exécution PowerShell Windows dans cet environnement. Résultat local attendu ; aucune conformité locale présumée.
+Transmission INT02 préparée mais non autorisée : après examen du CSV et récupération du registre original, reprendre la fusion isolée depuis main vérifié, conserver l'historique et les six dépendances POR, sans toucher au moteur, aux données locales, à main ni Jira. Vérifications distantes précédentes réutilisées, pas de rejeu. INT01 reste partiel.
