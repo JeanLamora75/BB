@@ -5,7 +5,7 @@ import secrets
 from copy import deepcopy
 from pathlib import Path
 from math import isfinite
-from ..por01.bundle import canonical, digest, local_bytes
+from ..por01.bundle import canonical, digest, local_bytes, runtime_resources
 from ..por01.engine_revision import engine_identity, validate_engine
 from ..por01.validation import validate_player
 from ..por01.graphics import PreparedGraphics
@@ -61,7 +61,7 @@ class Generator:
         # Only the private persistent Studio worker passes its own already
         # verified, unchanged manifest. All standalone callers hash resources.
         if _verified_manifest is None or self.manifest != _verified_manifest:
-            for path,sha in self.manifest["resources"].items():
+            for path,sha in runtime_resources(self.manifest).items():
                 if digest(local_bytes(self.root,path))!=sha: raise ValueError("RESOURCE_DIGEST_MISMATCH:"+path)
         self.provenance={"catalogueId":self.catalogue["catalogueId"],"catalogueVersion":self.catalogue["catalogueVersion"],
                          "catalogueSha256":catalogue_sha,"resourceManifestSha256":manifest_sha,

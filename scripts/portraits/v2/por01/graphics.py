@@ -1,5 +1,5 @@
 """Validate frozen catalogue references and resource integrity without network access."""
-from .bundle import canonical, digest, local_bytes
+from .bundle import canonical, digest, local_bytes, runtime_resources
 from .compatibility import approved
 
 class PreparedGraphics:
@@ -92,7 +92,7 @@ def _validate_graphics(config, catalogue, manifest, root, *, production, verify_
         if production and config["generation"]["mode"] != "production":
             error("PRODUCTION_MODE_REQUIRED")
     if verify_resources:
-        for name, expected in manifest["resources"].items():
+        for name, expected in runtime_resources(manifest).items():
             try:
                 if digest(local_bytes(root, name)) != expected:
                     error("RESOURCE_DIGEST_MISMATCH", resource=name)

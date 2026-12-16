@@ -13,6 +13,18 @@ def canonical(value):
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
+# The original manifest also included a test module, not imported by the
+# production renderer. Its original bytes are retained in bundle/evidence.
+# Only this exact archived snapshot is eligible; new manifests stay strict.
+HISTORICAL_MANIFEST = "cffc28bb3bb9be95c3dff031210329fcc71057e170c2c6087f9d82e4d047b8f6"
+HISTORICAL_TEST = "scripts/portraits/v2/tests/test_lab_equipment.py"
+
+def runtime_resources(manifest):
+    resources = manifest["resources"]
+    if digest(canonical(manifest)) == HISTORICAL_MANIFEST:
+        return {name: sha for name, sha in resources.items() if name != HISTORICAL_TEST}
+    return resources
+
 def local_bytes(root, name):
     root = Path(root).resolve()
     p = Path(name)

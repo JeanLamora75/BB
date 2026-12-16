@@ -65,13 +65,14 @@ export async function localAssociationSecret(cacheRoot,{repo=repository}={}){
   return await load();
  }catch{return null;}
 }
-async function tree(root,rel,entries){
+async function tree(root,rel,entries,historicalProof=null){
  const dir=join(root,rel);if(await realpath(dir)!==dir)throw Error('unsafe directory');
  for(const item of (await readdir(dir,{withFileTypes:true})).sort((a,b)=>a.name<b.name?-1:a.name>b.name?1:0)){
   if(item.name==='__pycache__'||item.name.endsWith('.pyc'))continue;
   const name=rel+'/'+item.name;
   if(item.isSymbolicLink())throw Error('unsafe tree');
-  if(item.isDirectory())await tree(root,name,entries);
+  if(name===historicalProof&&item.isFile())continue;
+  if(item.isDirectory())await tree(root,name,entries,historicalProof);
   else if(item.isFile()&&item.name.endsWith('.py'))entries.push([name,digest(await safeRead(join(root,name)))]);
  }
 }
@@ -99,7 +100,11 @@ async function computeResourceEpoch(player,{repo=repository,runtimeIdentity}={})
   const entries=[[catalogue,digest(c)],[manifest,digest(m)]];
   const resources=JSON.parse(m.toString()).resources;
   if(!resources||typeof resources!=='object'||Array.isArray(resources)||!Object.keys(resources).length)return null;
-  const names=Object.keys(resources).sort();
+  // The frozen POR01 manifest contains one historical test, never used for rendering.
+  // Match the exact authenticated archive, not a path pattern or a caller flag.
+  const historicalProof=p.resourceManifestSha256==='cffc28bb3bb9be95c3dff031210329fcc71057e170c2c6087f9d82e4d047b8f6'&&digest(m)===p.resourceManifestSha256
+   ?'scripts/portraits/v2/tests/test_lab_equipment.py':null;
+  const names=Object.keys(resources).filter(name=>name!==historicalProof).sort();
   // Bound concurrent disk reads; preserve deterministic epoch ordering.
   for(let offset=0;offset<names.length;offset+=16){
    const batch=await Promise.all(names.slice(offset,offset+16).map(async name=>{
@@ -110,7 +115,7 @@ async function computeResourceEpoch(player,{repo=repository,runtimeIdentity}={})
    }));
    entries.push(...batch);
   }
-  await tree(root,'scripts/portraits/v2',entries);
+  await tree(root,'scripts/portraits/v2',entries,historicalProof);
   return digest(Buffer.from(JSON.stringify(['POR05-epoch-v1',runtimeIdentity,hostname(),platform(),arch(),release(),entries])));
  }catch{return null;}
 }

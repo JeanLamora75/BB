@@ -11,7 +11,7 @@ import time
 import uuid
 from pathlib import Path
 from PIL import Image, __version__ as pillow_version
-from ..por01.bundle import canonical, digest, local_bytes
+from ..por01.bundle import canonical, digest, local_bytes, runtime_resources
 from ..por01.graphics import PreparedGraphics
 from ..por01.validation import validate_structure
 from ..por01.engine_revision import engine_identity
@@ -75,7 +75,7 @@ class Composer:
             catalogue = self.archive("catalogue", key[0])
             manifest = self.archive("manifest", key[1])
             # Verify local snapshot before activating the private native cache.
-            for path, sha in manifest["resources"].items():
+            for path, sha in runtime_resources(manifest).items():
                 if digest(local_bytes(self.root, path)) != sha:
                     reject("RESOURCE_DIGEST_MISMATCH", resource=path)
             self.graphics = PreparedGraphics(catalogue, manifest, self.root)

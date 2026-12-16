@@ -7,7 +7,7 @@ import time
 from pathlib import Path
 from PIL import Image
 from .generator import Generator, MAN, CAT
-from ..por01.bundle import local_bytes, digest
+from ..por01.bundle import local_bytes, digest, runtime_resources
 from ..por01.engine_revision import engine_identity
 from ..por01.validation import validate_player
 from ..por03.composer import Composer, Rejected
@@ -25,7 +25,7 @@ def generator_for_identity(root, race, gender, mode, verified_manifest=None):
 
 def resource_signature(root, manifest):
     result = []
-    for path in manifest["resources"]:
+    for path in runtime_resources(manifest):
         st = (root / path).stat()
         result.append((st.st_size, st.st_mtime_ns, st.st_ctime_ns, st.st_ino))
     return tuple(result)
