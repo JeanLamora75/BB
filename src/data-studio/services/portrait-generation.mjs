@@ -4,7 +4,58 @@ import {fileURLToPath} from 'node:url';
 import {validatePortraitWrite} from './portrait-write-contract.mjs';
 const root=fileURLToPath(new URL('../../../',import.meta.url));
 const fail=(code,status=400)=>{throw Object.assign(Error(code),{status,code});};
-export async function portraitGeneration(action,data,{experimental=false}={}){
+const python=()=>process.env.BB_PORTRAIT_PYTHON||(process.platform==='win32'?'python':'python3');
+const bootstrap='import sys,runpy; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module(sys.argv.pop(1),run_name="__main__",alter_sys=True)';
+const moduleName='scripts.portraits.v2.por02.studio_generation';
+const unavailable=()=>Object.assign(Error('PORTRAIT_GENERATOR_UNAVAILABLE'),{status:503,code:'PORTRAIT_GENERATOR_UNAVAILABLE'});
+const resultError=result=>Object.assign(Error(result.code),{code:result.code,status:result.code==='COMPOSITION_FAILED'?503:400});
+
+// Private, lazy, serial JSONL worker. Never shared between drafts or used for writes.
+export function createPortraitGenerationSession(){
+ let child=null,active=null,closed=false,output='',tail=Promise.resolve(),queued=0,requests=0;
+ const stop=()=>{
+  closed=true;
+  if(active){const request=active;active=null;clearTimeout(request.timer);request.reject(unavailable());}
+  if(child){child.stdin.destroy();child.kill();}
+ };
+ const start=()=>{
+  child=spawn(python(),['-B','-u','-X','utf8','-c',bootstrap,root,moduleName,'--batch'],{cwd:root,stdio:['pipe','pipe','ignore'],windowsHide:true});
+  child.on('error',stop);child.on('close',stop);child.stdin.on('error',stop);
+  child.stdout.on('error',stop);
+  child.stdout.setEncoding('utf8');
+  child.stdout.on('data',chunk=>{
+   if(closed)return;
+   if(!active)return stop();
+   output+=chunk;
+   if(Buffer.byteLength(output)>1048576)return stop();
+   const end=output.indexOf('\n');
+   if(end<0)return;
+   // Exactly one response per in-flight request.
+   if(output.slice(end+1).length)return stop();
+   let result;
+   try{result=JSON.parse(output.slice(0,end));}catch{return stop();}
+   if(!result||typeof result.ok!=='boolean'||(result.ok===false&&typeof result.code!=='string'))return stop();
+   const request=active;active=null;output='';clearTimeout(request.timer);
+   console.info(JSON.stringify({event:'portrait-batch-timing',action:request.action,workerPid:child.pid,requestNumber:++requests,elapsedMs:Math.round(performance.now()-request.started),ok:result.ok,timing:result.timing}));
+   result.ok?request.resolve(result):request.reject(resultError(result));
+  });
+ };
+ const request=(payload,action)=>{
+  if(closed||queued>=4||Buffer.byteLength(payload)>262144)return Promise.reject(unavailable());
+  queued++;
+  const result=tail.then(()=>new Promise((resolve,reject)=>{
+   if(closed)return reject(unavailable());
+   if(!child)start();
+   active={resolve,reject,action,started:performance.now(),timer:setTimeout(stop,30000)};
+   try{child.stdin.write(payload+'\n');}catch{stop();}
+  }));
+  tail=result.catch(()=>{});
+  return result.finally(()=>{queued--;});
+ };
+ return {request,close:stop};
+}
+
+export async function portraitGeneration(action,data,{experimental=false,session=null}={}){
  if(!data||typeof data!=='object'||Array.isArray(data))fail('INVALID_REQUEST');
  const allowed=action==='catalogue'?['race','gender']:action==='generate'?['race','gender','existing','replace']:['race','gender','config'];
  if(Object.keys(data).some(k=>!allowed.includes(k)))fail('INVALID_REQUEST');
@@ -17,6 +68,10 @@ export async function portraitGeneration(action,data,{experimental=false}={}){
  if(action==='generate'&&(typeof data.existing!=='boolean'||typeof data.replace!=='boolean'||data.existing!==data.replace))fail('EXPLICIT_REPLACEMENT_REQUIRED');
  if(['validate','preview','verify-composition'].includes(action)&&(!data.config||typeof data.config!=='object'||Array.isArray(data.config)))fail('INVALID_STRUCTURE');
  const payload=JSON.stringify({action,race:data.race,gender:data.gender,config:data.config,mode:experimental?'qualification':'production'});
+ if(session){
+  if(experimental||!['generate','verify-composition'].includes(action))fail('INVALID_REQUEST');
+  return session.request(payload,action);
+ }
  return new Promise((resolve,reject)=>{
   const started=performance.now();
   const child=spawn(process.env.BB_PORTRAIT_PYTHON||(process.platform==='win32'?'python':'python3'),['-B','-c','import sys,runpy; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module(sys.argv.pop(1),run_name="__main__",alter_sys=True)',root,'scripts.portraits.v2.por02.studio_generation'],{cwd:root,stdio:['pipe','pipe','ignore'],windowsHide:true});
