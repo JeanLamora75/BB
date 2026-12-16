@@ -15,13 +15,13 @@ const freeze=value=>{if(value&&typeof value==='object'&&!Object.isFrozen(value))
 export async function loadR2GenerationSnapshot(db,race){
  const original=await loadGenerationSnapshot(db,race);
  const graphics={};
- for(const gender of ['male','female']){
+ await Promise.all(['male','female'].map(async gender=>{
   try{
    const c=await portraitGeneration('catalogue',{race,gender});
    if(c?.catalogue?.speciesId!==race||c?.catalogue?.gender!==gender||c.experimental!==false)fail('INVALID_GRAPHIC_IDENTITY');
    graphics[gender]={status:c.catalogue.status,allowed:c.generationAllowed===true&&c.catalogue.status==='homologated',provenance:c.provenance};
   }catch(e){graphics[gender]={status:'unavailable',allowed:false,diagnostic:diagnostic(e)};}
- }
+ }));
  return freeze({...original,graphics,revision:generationDigest({base:original.revision,graphics})});
 }
 
@@ -45,16 +45,21 @@ export async function generateR2PlayerBatch(snapshot,input,{limit=1000,compose=a
  const original=await generatePlayerBatch(snapshot,input,{limit,portrait});
  const byId=new Map(original.diagnostics.map(d=>[d.id,d.code]));
  const players=[],diagnostics=[],compositions={};
- for(const p of original.players){
-  if(!p.portrait_config){diagnostics.push({id:p.id,gender:p.gender,code:byId.get(p.id)??'PORTRAIT_GENERATOR_UNAVAILABLE'});continue;}
+ const verify=async p=>{
+  if(!p.portrait_config){return {diagnostic:{id:p.id,gender:p.gender,code:byId.get(p.id)??'PORTRAIT_GENERATOR_UNAVAILABLE'}};}
   try{
    const result=await compose(p);
    const v=result?.verification;
    if(result?.ok!==true||!v||!Object.entries(p.portrait_config.provenance).every(([k,value])=>v.provenance?.[k]===value))fail('COMPOSITION_FAILED');
    const proof={configSha256:generationDigest(p.portrait_config),pngSha256:v.pngSha256,pixelSha256:v.pixelSha256,width:v.width,height:v.height,mode:v.mode,alphaStatus:v.alphaStatus};
    assertR2Portrait(p,snapshot,proof);
-   players.push(p);compositions[p.id]=proof;
-  }catch(e){diagnostics.push({id:p.id,gender:p.gender,code:diagnostic(e,'COMPOSITION_FAILED')});}
+   return {player:p,proof};
+  }catch(e){return {diagnostic:{id:p.id,gender:p.gender,code:diagnostic(e,'COMPOSITION_FAILED')}};}
+ };
+ // Bound composition concurrency and preserve original player order.
+ for(let offset=0;offset<original.players.length;offset+=2){
+  const results=await Promise.all(original.players.slice(offset,offset+2).map(verify));
+  for(const result of results){if(result.diagnostic)diagnostics.push(result.diagnostic);else{players.push(result.player);compositions[result.player.id]=result.proof;}}
  }
  return freeze({id:original.id,race:input.race,referenceRevision:snapshot.revision,ratio:original.ratio,players,diagnostics,compositions});
 }
