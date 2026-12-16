@@ -1,5 +1,6 @@
 import {inspectPlayers,inspectPlayersPair,migratePlayers,migratePlayersOnClient} from './players-core.mjs';
 // Only runs in the isolated CI PostgreSQL 18 service. Never targets a developer cluster.
+import {inspectGenerationReceipts,migrateGenerationReceipts} from './generation-receipts-core.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import pg from 'pg';
@@ -91,5 +92,48 @@ try{
    console.log('PASS PL03 '+database+': inventory '+count.n+', 44 fields, 7 indexes, constraints, permissions, replay and preserved row');
   }finally{await c.end();}
  }
+ // The disposable pair must remain untouched until both approvals are present.
+ const approval={backupVerified:true,authorized:true};
+ const snapshots=new Map();
+ for(const database of ['bb_test','bb']){
+  const c=factory(database);await c.connect();
+  try{
+   assert.equal(await inspectGenerationReceipts(c,database),'absent');
+   snapshots.set(database,(await c.query('SELECT * FROM public.players ORDER BY id')).rows);
+  }finally{await c.end();}
+ }
+ await assert.rejects(migrateGenerationReceipts(factory,sid,{backupVerified:true}));
+ await assert.rejects(migrateGenerationReceipts(factory,sid,{authorized:true}));
+ const incompatible=factory('bb');await incompatible.connect();
+ try{
+  await incompatible.query('CREATE TABLE public.player_generation_receipts(id integer)');
+  await assert.rejects(migrateGenerationReceipts(factory,sid,approval));
+  const test=factory('bb_test');await test.connect();
+  try{assert.equal(await inspectGenerationReceipts(test,'bb_test'),'absent');}finally{await test.end();}
+  await incompatible.query('DROP TABLE public.player_generation_receipts');
+ }finally{await incompatible.end();}
+ assert.deepEqual(await migrateGenerationReceipts(factory,sid,approval),['ready','ready']);
+ assert.deepEqual(await migrateGenerationReceipts(factory,sid,approval),['ready','ready']);
+ for(const database of ['bb_test','bb']){
+  const c=factory(database);await c.connect();
+  try{
+   assert.equal(await inspectGenerationReceipts(c,database),'ready');
+   assert.deepEqual((await c.query('SELECT * FROM public.players ORDER BY id')).rows,snapshots.get(database));
+   const role=database==='bb'?'bb_app':'bb_test';
+   await c.query('SET ROLE '+role);
+   const id='00000000-0000-4000-8000-000000000001';
+   const player=snapshots.get(database)[0].id;
+   await c.query('INSERT INTO public.player_generation_receipts(id,token_hash,digest,player_ids) VALUES($1,$2,$3,$4)',[id,'a'.repeat(64),'b'.repeat(64),[player]]);
+   assert.equal((await c.query('SELECT count(*)::int AS n FROM public.player_generation_receipts')).rows[0].n,1);
+   await assert.rejects(c.query('DELETE FROM public.player_generation_receipts'),{code:'42501'});
+   await assert.rejects(c.query('UPDATE public.player_generation_receipts SET digest=$1',['c'.repeat(64)]),{code:'42501'});
+   await c.query('RESET ROLE');
+   await c.query('SET ROLE '+(database==='bb'?'bb_test':'bb_app'));
+   await assert.rejects(c.query('SELECT * FROM public.player_generation_receipts'),{code:'42501'});
+   await c.query('RESET ROLE');
+  }finally{await c.end();}
+ }
+ assert.deepEqual(await migrateGenerationReceipts(factory,sid,approval),['ready','ready']);
+ console.log('PASS GEN receipts: explicit approval, incompatible pair, replay, preserved players and role isolation');
  console.log('PASS PostgreSQL 18: fresh, legacy, incompatible, rollback, migration, replay and isolation');
 }finally{await admin.end();}
