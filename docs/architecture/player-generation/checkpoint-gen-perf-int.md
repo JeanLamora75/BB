@@ -17,3 +17,19 @@ Data Studio admin indépendant des futurs services de jeu ; R25-04 et R25-08-M o
 
 ## Prochaine action
 Amelia : reprendre exclusivement INT01 opérationnel en lecture seule, vérifier les préconditions actuelles et consolider la transmission INT02. Aucun changement de branche, main, Jira, moteur ou données sans autorisation correspondante. Aucun autre agent ni workflow activé.
+
+## INT01 opérationnel — vérification distante du 16 décembre 2026
+Main : 92ef748f5620209e3653b18db0e4b49ca7e12134 ; GEN avant mise à jour documentaire : e6b664c2ccaf72908d3d165e2a542b01bfe84454. Ancêtre commun fba8ceed359c7ea8ba7bfdd59425cc43324cc34f. Divergence 344/7 avant ce commit.
+Les six têtes distantes suivantes sont confirmées et chacune est ancêtre de GEN (behind=0) :
+- spike/por01-portrait-contract : e1acfa2c1a36b76682f2c2067e16ef84ca29457b
+- spike/por02-portrait-generator : b98a41a10d1e19dd56680214887f5e4e51e34836
+- spike/por03-portrait-composition : 72dad122578e58fe79f07b2128a33d131f312c30
+- spike/por04-portrait-cache : 359b4ca5f008c1fea90bd542ad6c57ff4fe1c660
+- spike/por05-portrait-api : 75e8943c359aaa38c4aabccb4b270c739af8c7db
+- spike/por06-data-studio : 48dfec72b8193c2b46c9c5383707b3c02a7fa389
+Comparaison exhaustive des arbres non tronqués (5584/6095/5955 entrées base/main/GEN), chemins non-arbres comparés par mode et SHA : 497 changements main, 369 GEN, intersection vide. Pas de simulation de merge ; risques de renommage, collision de casse Windows, fichier/répertoire et interactions fonctionnelles non exclus.
+### Registre de reprise (synthèse de travail, non substitution aux originaux)
+Les dix risques et quinze critères historiques restent validés mais leurs formulations originales ne sont pas disponibles dans le contexte exploitable ; aucun nouvel identifiant normatif ni homologation inventés. Points de vigilance à rapprocher du registre original : divergence, dépendances, conflits de chemins, World Map, archives graphiques, référentiels/build, runtime portable, PostgreSQL, non-régression fonctionnelle, réserves et gouvernance. Contrôles de reprise : têtes, base, ascendance, intersection, fusion isolée, historique, ressources, archives, World Map, références, build, tests ciblés, recette Windows, préservation données, PR et autorisation. Cette liste est une synthèse non normative.
+Six arbitrages INT-A01–06 inchangés (voir ci-dessus). GEN-PERF gelé, 1449 admissions et 20 mesures préservées, réserves inchangées.
+### Décision
+INT01 distant vérifié ; INT01 global partiel : retrouver le registre original 10 risques/15 critères et vérifier état local Windows (sans manipulation destructive). INT02 non commencé. Aucun rejeu, aucune fusion, aucun changement de main/Jira/moteur. Ce checkpoint ajoute un seul commit documentaire à GEN ; divergence attendue 345/7 après publication si main inchangé.
