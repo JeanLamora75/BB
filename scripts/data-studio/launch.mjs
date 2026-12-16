@@ -2,6 +2,7 @@ import { createInterface } from 'node:readline/promises';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
+import {existsSync} from 'node:fs';
 import { launch } from './launcher-core.mjs';
 import { diagnose } from './postgres-doctor.mjs';
 import { runDataStudioSession } from './browser-session.mjs';
@@ -20,6 +21,7 @@ if(process.platform!=='win32'||process.arch!=='x64'||major<22||(major===22&&mino
   let stage='Initialisation du lanceur';
   const safeCauses=new Set(['initdb failed; preparation preserved','unsafe directory','unsafe file','unexpected initialized version','cluster already exists','interrupted preparation: manual diagnosis required','incomplete cluster: manual diagnosis required','unsafe runtime directory','unsafe runtime file','unsafe PID file','PID file changed','uncertain status','port unavailable','residual PID identity mismatch','residual PID safety checks failed','residual PID changed','local cluster identity changed','recovery unconfirmed','startup unconfirmed','pg_ctl operation failed or timed out','pg_ctl execution failed','authenticated identity probe failed','server identity mismatch','local postmaster identity mismatch','postmaster identity changed','stop unconfirmed','ownership changed','instance not owned','interrupted preparation','cluster system identifier unavailable','invalid cluster manifest','local cluster identity mismatch','existing instance not running','unsafe cache','unsafe portrait directory','unsafe portrait private file','unsafe portrait directory permissions','unsafe portrait private file permissions','unsafe resource','marker','BB-DB: identite de connexion incorrecte','BB-DB: fichier identifiants invalide','BB-DB: repertoire identifiants invalide']);
   const detail=e=>{
+    if(e?.message==='BB-GFX-001 : BB/python/python.exe absent')console.error('[BB] '+e.message);
     if(safeCauses.has(e?.message)||/^BB-PG-012 : (permissions du cluster existant non conformes ou non verifiables|protection du nouveau repertoire impossible)$/.test(e?.message??'')||/^BB-PLACES: [a-z ]+$/.test(e?.message??''))console.error('[BB] Cause : '+e.message);
     for(const code of [e?.bbDiagnostic,e?.code])if(/^[A-Z0-9_]{3,70}$/.test(code??''))console.error('[BB] Diagnostic : '+code);
     if(Number.isInteger(e?.exitCode))console.error('[BB] Code retour PostgreSQL : '+e.exitCode);
@@ -34,13 +36,9 @@ if(process.platform!=='win32'||process.arch!=='x64'||major<22||(major===22&&mino
       const install=spawnSync('cmd.exe',['/d','/s','/c','corepack pnpm install --frozen-lockfile'],{cwd:root,stdio:'inherit',windowsHide:true});
       if(install.status!==0)throw Error('BB-DATA-001 : dependances Node.js absentes.');
     }
-    progress('Preparation du runtime graphique portable');
-    const python=join(root,'.bb-portrait-runtime','python-3.12.10-gfx-v2-h04-studio-amd64','python.exe');
-    // Suspend readline while the portable preparer asks its own consent.
-    io.pause();
-    const prepared=spawnSync(process.execPath,[join(root,'scripts','bb-portrait-portable.mjs'),'--studio-runtime'],{cwd:root,stdio:'inherit',windowsHide:true});
-    io.resume();
-    if(prepared.status!==0)throw Error('BB-GFX-001 : runtime graphique indisponible');
+    progress('Utilisation de BB/python/python.exe');
+    const python=join(root,'python','python.exe');
+    if(!existsSync(python))throw Error('BB-GFX-001 : BB/python/python.exe absent');
     process.env.BB_PORTRAIT_PYTHON=python;
     const experimental=/^(o|oui)$/i.test((await question('Activer les essais de portraits candidats (sans sauvegarde) ? [o/N] ')).trim());
     process.env.BB_STUDIO_PORTRAIT_EXPERIMENTAL=experimental?'1':'0';
