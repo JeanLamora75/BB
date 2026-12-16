@@ -44,6 +44,10 @@ def native_selection(config, row):
             result[key] = next(o["nativeId"] for o in slot["options"]
                                if o["id"] == ref["id"] and o["revision"] == ref["revision"])
     result.update({k:v["id"] for k,v in config["palettes"].items()})
+    if "compatibility" in row:
+        # Explicit absence prevents the Lab from inheriting hair_color into brow_color.
+        for role in ("hair_color", "brow_color", "beard_color"):
+            result.setdefault(role, "")
     return result
 
 class Composer:

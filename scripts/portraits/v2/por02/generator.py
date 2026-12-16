@@ -9,8 +9,10 @@ from ..por01.bundle import canonical, digest, local_bytes
 from ..por01.engine_revision import engine_identity, validate_engine
 from ..por01.validation import validate_player
 from ..por01.graphics import PreparedGraphics
+from ..por01.compatibility import entries, config_parts
 
 VERSION = "por02-random-v1"
+EVIDENCE_VERSION = "por02-exact-native-v1"
 DEFAULT_POLICY = {"id":"qualification-provisional-v1","optional":{},"defaultOptional":0.5,
                   "scar":0.15,"tattoo":0.1,"skinWeights":{},"irisWeights":{},"maxRetries":8}
 ARCHIVE = "docs/architecture/por01/bundle"
@@ -83,6 +85,8 @@ class Generator:
         if mode=="production" and row["status"]!="homologated": return failure("NOT_HOMOLOGATED")
         try:
             p=policy_checked(policy)
+            if "compatibility" in row and p != DEFAULT_POLICY:
+                raise ValueError("CUSTOM_POLICY_NOT_SUPPORTED_FOR_EXACT_SELECTION")
             if set(p["optional"])-set(row["slots"]): raise ValueError("UNKNOWN_OPTIONAL_SLOT")
             for key,family in (("skinWeights","skins"),("irisWeights","iris")):
                 options=row["palettes"][family]
@@ -98,25 +102,28 @@ class Generator:
                 return ref(rng.choices(options,weights=[weights.get(o["id"],1) for o in options],k=1)[0] if weights else rng.choice(options))
             last=None
             for attempt in range(1,p["maxRetries"]+2):
-                components,palettes,marks={},{},{"scars":[],"tattoos":[]}
-                for key,slot in sorted(row["slots"].items()):
-                    if key in ("scar","tattoo"):
-                        if slot["options"] and rng.random()<p[key]:
-                            marks["scars" if key=="scar" else "tattoos"]=[choose(slot["options"])]
-                    else:
-                        present=not slot["optional"] or rng.random()<p["optional"].get(key,p["defaultOptional"])
-                        components[key]=choose(slot["options"]) if present else None
-                for role,family,slot,weights in (("skin","skins",None,p["skinWeights"]),("iris_color","iris","eyes",p["irisWeights"])):
-                    if row["palettes"][family] and (slot is None or components.get(slot) is not None):
-                        palettes[role]=choose(row["palettes"][family],weights)
-                hair_roles=[role for role,slot in (("hair_color","hair"),("brow_color","eyebrows"),("beard_color","facial-hair" if "facial-hair" in components else "pilosity")) if components.get(slot) is not None]
-                if hair_roles and row["palettes"]["hair"]:
-                    colour=choose(row["palettes"]["hair"])
-                    palettes.update({role:deepcopy(colour) for role in hair_roles})
+                if "compatibility" in row:
+                    components,palettes,marks=config_parts(row,rng.choice(entries(row)))
+                else:
+                    components,palettes,marks={},{},{"scars":[],"tattoos":[]}
+                    for key,slot in sorted(row["slots"].items()):
+                        if key in ("scar","tattoo"):
+                            if slot["options"] and rng.random()<p[key]:
+                                marks["scars" if key=="scar" else "tattoos"]=[choose(slot["options"])]
+                        else:
+                            present=not slot["optional"] or rng.random()<p["optional"].get(key,p["defaultOptional"])
+                            components[key]=choose(slot["options"]) if present else None
+                    for role,family,slot,weights in (("skin","skins",None,p["skinWeights"]),("iris_color","iris","eyes",p["irisWeights"])):
+                        if row["palettes"][family] and (slot is None or components.get(slot) is not None):
+                            palettes[role]=choose(row["palettes"][family],weights)
+                    hair_roles=[role for role,slot in (("hair_color","hair"),("brow_color","eyebrows"),("beard_color","facial-hair" if "facial-hair" in components else "pilosity")) if components.get(slot) is not None]
+                    if hair_roles and row["palettes"]["hair"]:
+                        colour=choose(row["palettes"]["hair"])
+                        palettes.update({role:deepcopy(colour) for role in hair_roles})
                 cfg={"schemaVersion":1,"identity":{"speciesId":species,"gender":gender,"appearanceRevision":1},
                      "template":deepcopy(row["template"]),"components":components,"palettes":palettes,"markings":marks,
                      "equipment":{"mode":"contextual"},"provenance":deepcopy(self.provenance),
-                     "generation":{"mode":mode,"seed":seed,"algorithmVersion":VERSION+":"+digest(canonical(p))}}
+                     "generation":{"mode":mode,"seed":seed,"algorithmVersion":(EVIDENCE_VERSION if "compatibility" in row else VERSION)+":"+digest(canonical(p))}}
                 errors=validate_player({"race_id":species,"gender":gender,"portrait_config":cfg},permanent_paths=set())
                 graphics,engine=self._prepared()
                 errors+=graphics.validate(cfg,production=mode=="production",verify_resources=False)
