@@ -27,7 +27,7 @@ export function createPortraitGenerationSession(){
    if(closed)return;
    if(!active)return stop();
    output+=chunk;
-   if(Buffer.byteLength(output)>1048576)return stop();
+   if(Buffer.byteLength(output)>3145728)return stop();
    const end=output.indexOf('\n');
    if(end<0)return;
    // Exactly one response per in-flight request.
@@ -57,7 +57,7 @@ export function createPortraitGenerationSession(){
 
 export async function portraitGeneration(action,data,{experimental=false,session=null}={}){
  if(!data||typeof data!=='object'||Array.isArray(data))fail('INVALID_REQUEST');
- const allowed=action==='catalogue'?['race','gender']:action==='generate'?['race','gender','existing','replace']:['race','gender','config'];
+ const allowed=['catalogue','catalogue-reference'].includes(action)?['race','gender']:action==='generate'?['race','gender','existing','replace']:['race','gender','config'];
  if(Object.keys(data).some(k=>!allowed.includes(k)))fail('INVALID_REQUEST');
  if(!['human','orc','elf','dwarf'].includes(data.race)||!['male','female'].includes(data.gender))fail('INVALID_IDENTITY');
  if(action==='validate'&&!experimental){
@@ -66,10 +66,10 @@ export async function portraitGeneration(action,data,{experimental=false,session
   return {ok:true,config};
  }
  if(action==='generate'&&(typeof data.existing!=='boolean'||typeof data.replace!=='boolean'||data.existing!==data.replace))fail('EXPLICIT_REPLACEMENT_REQUIRED');
- if(['validate','preview','verify-composition'].includes(action)&&(!data.config||typeof data.config!=='object'||Array.isArray(data.config)))fail('INVALID_STRUCTURE');
+ if(['validate','validate-production','preview','verify-composition','compose-master'].includes(action)&&(!data.config||typeof data.config!=='object'||Array.isArray(data.config)))fail('INVALID_STRUCTURE');
  const payload=JSON.stringify({action,race:data.race,gender:data.gender,config:data.config,mode:experimental?'qualification':'production'});
  if(session){
-  if(experimental||!['generate','verify-composition'].includes(action))fail('INVALID_REQUEST');
+  if(experimental||!['generate','verify-composition','compose-master','validate-production','catalogue-reference'].includes(action))fail('INVALID_REQUEST');
   return session.request(payload,action);
  }
  return new Promise((resolve,reject)=>{
@@ -80,7 +80,7 @@ export async function portraitGeneration(action,data,{experimental=false,session
   const unavailable=()=>Object.assign(Error('PORTRAIT_GENERATOR_UNAVAILABLE'),{status:503});
   const timer=setTimeout(()=>{child.kill();finish(unavailable());},30000);
   child.on('error',()=>finish(unavailable()));child.stdin.on('error',()=>finish(unavailable()));
-  child.stdout.on('data',chunk=>{output+=chunk;if(Buffer.byteLength(output)>1048576){child.kill();finish(unavailable());}});
+  child.stdout.on('data',chunk=>{output+=chunk;if(Buffer.byteLength(output)>3145728){child.kill();finish(unavailable());}});
   child.on('close',code=>{if(code!==0)return finish(unavailable());try{const result=JSON.parse(output);if(result.ok===false)return finish(Object.assign(Error(result.code),{code:result.code,status:result.code==='COMPOSITION_FAILED'?503:400}));finish(null,result);}catch{finish(unavailable());}});
   child.stdin.end(payload);
  });

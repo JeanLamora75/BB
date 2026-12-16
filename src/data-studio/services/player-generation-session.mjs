@@ -24,7 +24,7 @@ const validR2Report=(v,ids,limit)=>{
  return v.requestedMale===v.male+v.diagnostics.filter(d=>d.gender==='male').length&&v.requestedFemale===v.female+v.diagnostics.filter(d=>d.gender==='female').length;
 };
 const result=(batch)=>({id:batch.id,ids:batch.players.map(p=>p.id),quantity:batch.players.length,report:reportFor(batch)});
-export function createPlayerGenerationSession(db,{limit=1000}={}){
+export function createPlayerGenerationSession(db,{limit=1000,store}={}){
  check(Number.isSafeInteger(limit)&&limit>=1&&limit<=1000,'INVALID_GENERATION_LIMIT');
  let draft=null,busy=false,confirming=0;
  const emptyReceipts=new Map();
@@ -56,16 +56,19 @@ export function createPlayerGenerationSession(db,{limit=1000}={}){
    const batch=draft.batch;
    // The destination lock prevents concurrent inserts, edits and deletes during revision checking and insertion.
    await client.query('LOCK TABLE public.destinations IN SHARE MODE');
-   const fresh=await loadR2GenerationSnapshot(client,batch.race);
+   const fresh=await loadR2GenerationSnapshot(client,batch.race,{fast:Boolean(store)});
    check(fresh.revision===batch.referenceRevision,'REFERENCES_CHANGED',409);
    for(const p of batch.players){
     assertR2Portrait(p,fresh,batch.compositions[p.id]);
-    const validated=await validatePortraitWrite(p,null,{normalize:false});
-    check(equal(validated,p.portrait_config),'INVALID_GRAPHIC_IDENTITY',409);
+    if(store)check(await store.verify(p,batch.compositions[p.id]),'COMPOSITION_FAILED',409);
+    else{
+     const validated=await validatePortraitWrite(p,null,{normalize:false});
+     check(equal(validated,p.portrait_config),'INVALID_GRAPHIC_IDENTITY',409);
+    }
     const values=fields.map(k=>k==='portrait_config'&&p[k]!==null?JSON.stringify(p[k]):p[k]);
     await client.query('INSERT INTO public.players ('+fields.join(',')+') VALUES ('+fields.map((_,i)=>'$'+(i+1)).join(',')+')',values);
    }
-   const final=await loadR2GenerationSnapshot(client,batch.race);
+   const final=await loadR2GenerationSnapshot(client,batch.race,{fast:Boolean(store)});
    check(final.revision===batch.referenceRevision,'REFERENCES_CHANGED',409);
    if(batch.players.length)await client.query('INSERT INTO public.player_generation_receipts(id,token_hash,digest,player_ids) VALUES ($1,$2,$3,$4)',[receipt.id,tokenHash(receipt),receipt.digest,receipt.ids]);
    return {...result(batch),replayed:false};
@@ -91,8 +94,8 @@ export function createPlayerGenerationSession(db,{limit=1000}={}){
    if(action==='preview'){
     check(keys(input,['race','position','quantity','malePercent','confirmedMale']),'INVALID_REQUEST');
     planRatio(input.quantity,input.malePercent,{limit});
-    const snapshot=await loadR2GenerationSnapshot(db,input.race);
-    const batch=await generateR2PlayerBatch(snapshot,input,{limit});
+    const snapshot=await loadR2GenerationSnapshot(db,input.race,{fast:Boolean(store)});
+    const batch=await generateR2PlayerBatch(snapshot,input,{limit,store});
     const receipt=receiptFor(batch);draft={batch,receipt};
     return {batch,receipt};
    }

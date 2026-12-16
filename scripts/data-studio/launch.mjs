@@ -36,9 +36,9 @@ if(process.platform!=='win32'||process.arch!=='x64'||major<22||(major===22&&mino
       const install=spawnSync('cmd.exe',['/d','/s','/c','corepack pnpm install --frozen-lockfile'],{cwd:root,stdio:'inherit',windowsHide:true});
       if(install.status!==0)throw Error('BB-DATA-001 : dependances Node.js absentes.');
     }
-    progress('Utilisation de BB/python/python.exe');
-    const python=join(root,'python','python.exe');
-    if(!existsSync(python))throw Error('BB-GFX-001 : BB/python/python.exe absent');
+    const python=[join(root,'python','python.exe'),join(root,'.bb-portrait-runtime','python-3.12.10-gfx-v2-h04-studio-amd64','python.exe')].find(existsSync);
+    if(!python)throw Error('BB-GFX-001 : BB/python/python.exe absent');
+    progress('Runtime portraits : '+python);
     process.env.BB_PORTRAIT_PYTHON=python;
     const experimental=/^(o|oui)$/i.test((await question('Activer les essais de portraits candidats (sans sauvegarde) ? [o/N] ')).trim());
     process.env.BB_STUDIO_PORTRAIT_EXPERIMENTAL=experimental?'1':'0';

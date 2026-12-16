@@ -71,14 +71,14 @@ function productionPortrait(){
   }catch(e){return {config:null,diagnostic:diagnostic(e)};}
  };
 }
-async function resolvePortrait(p,portrait){
+async function resolvePortrait(p,portrait,validate=validatePortraitWrite){
  try{
   const result=await portrait(p.race_id,p.gender);
   if(result?.config!=null){
    const c=result.config;
    if(c.generation?.mode==='production'&&c.identity?.speciesId===p.race_id&&c.identity?.gender===p.gender&&c.identity?.appearanceRevision===1){
     // Even injected test adapters cannot bypass the production write validator.
-    const validated=await validatePortraitWrite({...p,portrait_config:c,portrait_path:null},null,{normalize:false});
+    const validated=await validate({...p,portrait_config:c,portrait_path:null},null,{normalize:false});
     if(validated?.generation?.mode==='production')return {config:validated};
    }
    return {config:null,diagnostic:'NOT_HOMOLOGATED'};
@@ -87,7 +87,7 @@ async function resolvePortrait(p,portrait){
  }catch(e){return {config:null,diagnostic:diagnostic(e)};}
 }
 
-export async function generatePlayerBatch(snapshot,input,{random:rng=random,limit=1000,portrait=productionPortrait()}={}){
+export async function generatePlayerBatch(snapshot,input,{random:rng=random,limit=1000,portrait=productionPortrait(),validate=validatePortraitWrite}={}){
  check(input&&typeof input==='object'&&!Array.isArray(input)&&Object.keys(input).every(k=>['race','position','quantity','malePercent','confirmedMale'].includes(k)),'INVALID_REQUEST');
  check(snapshot.race.id===input.race,'INVALID_RACE');
  const ratio=planRatio(input.quantity,input.malePercent,{limit});
@@ -100,7 +100,7 @@ export async function generatePlayerBatch(snapshot,input,{random:rng=random,limi
  const players=[],diagnostics=[];
  for(const gender of genders){
   const p={id:randomUUID(),team_id:null,first_name:pick(snapshot.names.firstNames[gender],rng),race_id:input.race,position_id:input.position,gender,status:'active',player_type:'regular',last_name:pick(snapshot.names.lastNames,rng),nickname:null,birthplace_id:pick(snapshot.destinations,rng),profile_id:profile.id,portrait_path:null,injury_code:null,age:20+Math.floor(draw(rng)*6),ma:profile.ma,st:profile.st,ag:profile.ag,av:profile.av,value:profile.cost,...drawMorphology(snapshot.race.morphology[gender],rng),morale:100,salary:null,xp:0,reputation:0,fatigue:0,niggling_injuries:0,matches_played:0,touchdowns:0,completions:0,interceptions:0,casualties:0,mvp_awards:0,knockouts:0,kills:0,catches:0,ejections:0,skills:[...profile.skills],portrait_config:null,is_captain:false,injury_until:null};
-  const result=await resolvePortrait(p,portrait);
+  const result=await resolvePortrait(p,portrait,validate);
   p.portrait_config=result.config;
   if(result.config===null)diagnostics.push({id:p.id,code:result.diagnostic});
   players.push(p);

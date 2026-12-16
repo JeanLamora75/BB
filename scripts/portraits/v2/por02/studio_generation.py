@@ -5,7 +5,9 @@ import json
 import sys
 from pathlib import Path
 from PIL import Image
-from .generator import Generator, MAN
+from .generator import Generator, MAN, CAT
+from ..por01.bundle import local_bytes, digest
+from ..por01.engine_revision import engine_identity
 from ..por01.validation import validate_player
 from ..por03.composer import Composer, Rejected
 
@@ -26,8 +28,28 @@ def handle(request, session=None):
         raise ValueError("INVALID_MODE")
     race, gender = request["race"], request["gender"]
     action = request["action"]
-    if action in ("validate", "preview", "verify-composition"):
-        if action == "verify-composition" and mode != "production":
+    if action == "catalogue-reference":
+        # Reference comparison only. Resources are verified when a new master is produced.
+        sha = ACTIVE_MALE.get(race, CAT) if mode == "production" and gender == "male" else CAT
+        def read(kind, expected):
+            data = local_bytes(root, f"docs/architecture/por01/bundle/{kind}-{expected}.json")
+            if digest(data) != expected:
+                raise ValueError("ARCHIVE_DIGEST_MISMATCH")
+            return json.loads(data)
+        catalogue, manifest = read("catalogue", sha), read("manifest", MAN)
+        if catalogue["resourceManifestSha256"] != MAN or catalogue["assetCommit"] != manifest["assetCommit"]:
+            raise ValueError("MANIFEST_MISMATCH")
+        row = next((r for r in catalogue["species"] if (r["speciesId"], r["gender"]) == (race, gender)),
+                   {"speciesId": race, "gender": gender, "status": "unavailable"})
+        provenance = {"catalogueId": catalogue["catalogueId"], "catalogueVersion": catalogue["catalogueVersion"],
+                      "catalogueSha256": sha, "resourceManifestSha256": MAN,
+                      "assetCommit": manifest["assetCommit"], **engine_identity(manifest)}
+        # No catalogue body needed by the R2 caller, only authoritative identity/status.
+        return {"ok": True, "catalogue": {"speciesId": race, "gender": gender, "status": row["status"]},
+                "provenance": provenance, "experimental": mode == "qualification",
+                "generationAllowed": row["status"] == "homologated"}
+    if action in ("validate", "validate-production", "preview", "verify-composition", "compose-master"):
+        if action in ("verify-composition", "compose-master", "validate-production") and mode != "production":
             return {"ok": False, "code": "PRODUCTION_MODE_REQUIRED"}
         config = request["config"]
         errors = validate_player({"race_id": race, "gender": gender, "portrait_config": config}, permanent_paths=set())
@@ -35,16 +57,30 @@ def handle(request, session=None):
             return {"ok": False, "code": errors[0]["code"]}
         composer = Composer(root) if session is None else session["composer"]
         try:
-            if action == "validate":
+            # A generated batch and its composer use the same frozen catalogue.
+            # Reuse the already verified manifest and prepared graphics, but only
+            # when both content-addressed references match exactly.
+            if session is not None and composer.snapshot is None:
+                g = session["generators"].get((race, gender, mode))
+                if g is not None:
+                    key = (config["provenance"]["catalogueSha256"], config["provenance"]["resourceManifestSha256"])
+                    if key == (g.provenance["catalogueSha256"], g.provenance["resourceManifestSha256"]):
+                        composer.graphics, composer.engine = g._prepared()
+                        composer.catalogue, composer.manifest = g.catalogue, g.manifest
+                        composer.cache.bind_manifest(g.manifest)
+                        composer.snapshot = key
+            if action in ("validate", "validate-production"):
                 composer.prepare(config, mode)
                 return {"ok": True, "config": config}
             result = composer.compose({"config": config, "mode": mode, "context": {}})
-            if action == "verify-composition":
+            if action in ("verify-composition", "compose-master"):
                 # Composer has decoded the full PNG and verified exact pixels, RGBA and nonempty alpha.
                 metrics = result["metrics"]
                 response = {"ok": True, "verification": {"width": 512, "height": 512, "mode": "RGBA",
                         "pngSha256": metrics["pngSha256"], "pixelSha256": metrics["pixelSha256"],
                         "alphaStatus": metrics["alphaStatus"], "provenance": result["provenance"]}}
+                if action == "compose-master":
+                    response["png"] = result["png"]
                 if session is not None:
                     response["timing"] = {k: metrics[k] for k in ("cold", "preparationMs", "compositionMs", "encodingMs", "cacheHits", "cacheMisses")}
                 return response
@@ -93,7 +129,7 @@ def serve_batch():
         if len(line.encode("utf-8")) > 262144:
             raise ValueError("BATCH_REQUEST_TOO_LARGE")
         request = json.loads(line)
-        if request.get("mode") != "production" or request.get("action") not in ("generate", "verify-composition"):
+        if request.get("mode") != "production" or request.get("action") not in ("generate", "verify-composition", "compose-master", "validate-production", "catalogue-reference"):
             raise ValueError("INVALID_BATCH_ACTION")
         result = handle(request, session)
         print(json.dumps(result), flush=True)

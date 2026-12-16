@@ -35,7 +35,7 @@ async function body(req,limit=65536){
 export async function startDataStudio({port=55434,db:provided,localizationOptions,imageOptions,portraitExperimental=process.env.BB_STUDIO_PORTRAIT_EXPERIMENTAL==='1'}={}){
  const db=provided??await createDatabase('app');let server,labDb,labOpening,portraits;
  const token=randomBytes(32).toString('hex');
- const batchGeneration=createPlayerGenerationSession(db);
+ let batchGeneration;
  const library=createPortraitLibrary();let libraryBusy=false;
  let historyBusy=false,historyWindow=0,historyCount=0;
  let generationBusy=false,generationWindow=0,generationCount=0;
@@ -44,6 +44,7 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
  let identity;try{identity=await db.check();}catch(e){e.bbDiagnostic='STUDIO_DATABASE_CHECK';throw e;}
  if((localizationOptions||imageOptions)&&(!provided||identity?.database!=='bb_test'||identity?.role!=='bb_test'))throw Error('Catalogues de qualification réservés à bb_test');
  try{portraits=await createStudioPortraitService({db,matches});}catch(e){e.bbDiagnostic=e.bbDiagnostic??'STUDIO_PORTRAIT_START';throw e;}
+ batchGeneration=createPlayerGenerationSession(db,{store:portraits.store});
  server=createServer(async(req,res)=>{
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');res.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' blob:; script-src 'self'; style-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'");
   try{
@@ -244,6 +245,7 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
  });
  server.requestTimeout=15000;
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',resolve);});
+ if(!provided)void portraits.warmExisting?.();
  return {url:'http://127.0.0.1:'+server.address().port+'/',close:async()=>{try{await new Promise((resolve,reject)=>{server.close(e=>e?reject(e):resolve());server.closeIdleConnections();});}finally{portraits?.close();try{if(labDb&&labDb!==db)await labDb.close();}finally{await db.close();}}}};
  }catch(e){portraits?.close();if(server?.listening)await new Promise(r=>server.close(r));await db.close();throw e;}
 }

@@ -12,12 +12,12 @@ const fail=code=>{throw Object.assign(Error(code),{code,status:409});};
 const same=(a,b)=>generationDigest(a)===generationDigest(b);
 const freeze=value=>{if(value&&typeof value==='object'&&!Object.isFrozen(value)){for(const v of Object.values(value))freeze(v);Object.freeze(value);}return value;};
 
-export async function loadR2GenerationSnapshot(db,race){
+export async function loadR2GenerationSnapshot(db,race,{fast=false}={}){
  const original=await loadGenerationSnapshot(db,race);
  const graphics={};
  await Promise.all(['male','female'].map(async gender=>{
   try{
-   const c=await portraitGeneration('catalogue',{race,gender});
+   const c=await portraitGeneration(fast?'catalogue-reference':'catalogue',{race,gender});
    if(c?.catalogue?.speciesId!==race||c?.catalogue?.gender!==gender||c.experimental!==false)fail('INVALID_GRAPHIC_IDENTITY');
    graphics[gender]={status:c.catalogue.status,allowed:c.generationAllowed===true&&c.catalogue.status==='homologated',provenance:c.provenance};
   }catch(e){graphics[gender]={status:'unavailable',allowed:false,diagnostic:diagnostic(e)};}
@@ -32,10 +32,10 @@ export function assertR2Portrait(p,snapshot,verification){
  if(!verification||verification.configSha256!==generationDigest(c)||!hex(verification.pngSha256)||!hex(verification.pixelSha256)||verification.width!==512||verification.height!==512||verification.mode!=='RGBA'||!['PASS','OPAQUE_BACKGROUND_ACCEPTED'].includes(verification.alphaStatus))fail('COMPOSITION_FAILED');
 }
 
-export async function generateR2PlayerBatch(snapshot,input,{limit=1000,compose}={}){
+export async function generateR2PlayerBatch(snapshot,input,{limit=1000,compose,store}={}){
  const session=createPortraitGenerationSession();
  try{
- const verifyComposition=compose??(p=>portraitGeneration('verify-composition',{race:p.race_id,gender:p.gender,config:p.portrait_config},{session}));
+ const verifyComposition=compose??(p=>portraitGeneration(store?'compose-master':'verify-composition',{race:p.race_id,gender:p.gender,config:p.portrait_config},{session}));
  const portrait=async (race,gender)=>{
   const graphic=snapshot.graphics[gender];
   if(!graphic?.allowed)return {config:null,diagnostic:graphic?.diagnostic??(graphic?.status==='candidate'?'NOT_HOMOLOGATED':'CATALOGUE_UNAVAILABLE')};
@@ -45,7 +45,8 @@ export async function generateR2PlayerBatch(snapshot,input,{limit=1000,compose}=
    return {config};
   }catch(e){return {config:null,diagnostic:diagnostic(e)};}
  };
- const original=await generatePlayerBatch(snapshot,input,{limit,portrait});
+ const validate=store?async p=>(await portraitGeneration('validate-production',{race:p.race_id,gender:p.gender,config:p.portrait_config},{session})).config:validatePortraitWrite;
+ const original=await generatePlayerBatch(snapshot,input,{limit,portrait,validate});
  const byId=new Map(original.diagnostics.map(d=>[d.id,d.code]));
  const players=[],diagnostics=[],compositions={};
  const verify=async p=>{
@@ -56,6 +57,7 @@ export async function generateR2PlayerBatch(snapshot,input,{limit=1000,compose}=
    if(result?.ok!==true||!v||!Object.entries(p.portrait_config.provenance).every(([k,value])=>v.provenance?.[k]===value))fail('COMPOSITION_FAILED');
    const proof={configSha256:generationDigest(p.portrait_config),pngSha256:v.pngSha256,pixelSha256:v.pixelSha256,width:v.width,height:v.height,mode:v.mode,alphaStatus:v.alphaStatus};
    assertR2Portrait(p,snapshot,proof);
+   if(store)await store.put(p,result,proof);
    return {player:p,proof};
   }catch(e){return {diagnostic:{id:p.id,gender:p.gender,code:diagnostic(e,'COMPOSITION_FAILED')}};}
  };
