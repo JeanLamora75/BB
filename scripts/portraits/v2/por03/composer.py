@@ -8,6 +8,7 @@ import psutil
 import zlib
 import re
 import time
+import uuid
 from pathlib import Path
 from PIL import Image, __version__ as pillow_version
 from ..por01.bundle import canonical, digest, local_bytes
@@ -89,7 +90,7 @@ class Composer:
         return next(r for r in self.catalogue["species"] if
                     (r["speciesId"], r["gender"]) == (config["identity"]["speciesId"], config["identity"]["gender"]))
 
-    def compose(self, request):
+    def compose(self, request, *, studio_stage=None, generated_row=None):
         if request.get("portrait_path") is not None:
             reject("CUSTOM_PORTRAIT_PROTECTED")
         mode = request.get("mode", "production")
@@ -98,7 +99,19 @@ class Composer:
         config = request.get("config")
         started = time.perf_counter()
         cold = self.snapshot != (config.get("provenance", {}).get("catalogueSha256"), config.get("provenance", {}).get("resourceManifestSha256")) if isinstance(config, dict) else True
-        row = self.prepare(config, mode)
+        if generated_row is None:
+            row = self.prepare(config, mode)
+        else:
+            # Only called in-process with the exact result of Generator.generate.
+            # Do not expose this argument via the request or the public adapter.
+            p = config["provenance"]
+            if (studio_stage is None or mode != "production"
+                    or self.snapshot != (p["catalogueSha256"], p["resourceManifestSha256"])
+                    or generated_row["status"] != "homologated"
+                    or (generated_row["speciesId"], generated_row["gender"]) !=
+                       (config["identity"]["speciesId"], config["identity"]["gender"])):
+                reject("INVALID_GRAPHIC_IDENTITY")
+            row = generated_row
         prepared = time.perf_counter()
         species = row["speciesId"]
         if row["gender"] != "male":
@@ -122,7 +135,7 @@ class Composer:
             except (ValueError, OSError, KeyError) as exc:
                 reject("EQUIPMENT_REFERENCE_INVALID", detail=str(exc))
         params.update(context)
-        before_profile = {k:dict(v) for k,v in self.cache.profile.items()}
+        before_profile = {k:dict(v) for k,v in self.cache.profile.items()} if studio_stage is None else {}
         start = time.perf_counter()
         with local_session(self.cache), chromatic_session(self.cache), resize_session(self.cache):
             if species == "human":
@@ -141,17 +154,31 @@ class Composer:
                 reject(str(exc))
             alpha_status = "OPAQUE_BACKGROUND_ACCEPTED"
         composed = time.perf_counter()
-        cache_profile = {k:{field:value-before_profile.get(k,{}).get(field,0) for field,value in stats.items()} for k,stats in self.cache.profile.items()}
+        cache_profile = {k:{field:value-before_profile.get(k,{}).get(field,0) for field,value in stats.items()} for k,stats in self.cache.profile.items()} if studio_stage is None else {}
         if image.mode != "RGBA" or image.size != (512,512) or not image.getchannel("A").getbbox():
             reject("INVALID_MASTER")
         output = io.BytesIO()
-        image.save(output, format="PNG", optimize=False, compress_level=6)
+        compression = 1 if studio_stage is not None else 6
+        image.save(output, format="PNG", optimize=False, compress_level=compression)
         data = output.getvalue()
-        with Image.open(io.BytesIO(data)) as check:
-            check.load()
-            if check.format != "PNG" or check.mode != "RGBA" or check.size != (512,512) or check.tobytes() != image.tobytes():
+        # Only the internal Studio path delegates PNG decoding and pixel
+        # comparison to the mandatory Node store verification. Public POR03
+        # and historical reproduction retain the original independent check.
+        if studio_stage is None:
+            with Image.open(io.BytesIO(data)) as check:
+                check.load()
+                if check.format != "PNG" or check.mode != "RGBA" or check.size != (512,512) or check.tobytes() != image.tobytes():
+                    reject("INVALID_MASTER")
+            transfer = {"png":base64.b64encode(data).decode("ascii")}
+        else:
+            if len(data) > 2*1024*1024:
                 reject("INVALID_MASTER")
-        return {"ok":True,"png":base64.b64encode(data).decode("ascii"),
-                "metrics":{"cold":cold,"preparationMs":(prepared-started)*1000,"compositionMs":(composed-start)*1000,"encodingMs":(time.perf_counter()-composed)*1000,"pngSha256":digest(data),"pixelSha256":digest(image.tobytes()),"rssMiB":psutil.Process(os.getpid()).memory_info().rss/(1024*1024),"workerPid":os.getpid(),"alphaStatus":alpha_status,"alphaExtrema":image.getchannel("A").getextrema(),"nativeSelection":params,"cacheProfile":cache_profile,"cacheBytes":self.cache.bytes,"cacheHits":self.cache.hits,"cacheMisses":self.cache.misses},
+            name = uuid.uuid4().hex + ".png"
+            with (studio_stage / name).open("xb") as file:
+                file.write(data)
+            transfer = {"file":name}
+        return {"ok":True,**transfer,
+                "metrics":{"cold":cold,"preparationMs":(prepared-started)*1000,"compositionMs":(composed-start)*1000,"encodingMs":(time.perf_counter()-composed)*1000,"pngSha256":digest(data),"pixelSha256":digest(image.tobytes()),"rssMiB":psutil.Process(os.getpid()).memory_info().rss/(1024*1024) if studio_stage is None else None,"workerPid":os.getpid(),"alphaStatus":alpha_status,"alphaExtrema":image.getchannel("A").getextrema() if studio_stage is None else None,"nativeSelection":params,"cacheProfile":cache_profile,"cacheBytes":self.cache.bytes,"cacheHits":self.cache.hits,"cacheMisses":self.cache.misses},
                 "provenance":{**config["provenance"],"python":platform.python_version(),"pillow":pillow_version,
-                              "platform":platform.platform(),"pngCompression":6,"zlib":zlib.ZLIB_RUNTIME_VERSION,"context":context,"equipmentReferences":equipment_refs}}
+                              "platform":platform.platform(),"pngCompression":compression,"zlib":zlib.ZLIB_RUNTIME_VERSION,"context":context,"equipmentReferences":equipment_refs}}
+

@@ -73,3 +73,67 @@ test('tampering or a mismatched player/configuration/proof cannot serve a PNG',a
  assert.throws(()=>studioPortraitKey({...p,portrait_path:'assets/portraits/custom.png'}),/INVALID_CONFIG/);
  assert.throws(()=>studioPortraitKey({...p,gender:'female'}),/INVALID_CONFIG/);
 });
+
+test('private binary staging rejects paths and tampered bytes, cleans up only its own files',async t=>{
+ const {store}=await setup(t,async()=>{throw Error('unexpected render');});
+ const p=player(),f=await fixture(p),stage=await store.createStage(),name='a'.repeat(32)+'.png';
+ await assert.rejects(stage.read('../master.png'),/INVALID_MASTER/);
+ await writeFile(join(stage.path,name),f.png);
+ const bytes=await stage.read(name);
+ await store.put(p,{ok:true,verification:f.result.verification,pngBytes:bytes},f.proof);
+ assert.equal(await store.verify(p,f.proof),true);
+ await assert.rejects(stage.read(name));
+ const corrupted=Buffer.from(bytes);corrupted[corrupted.length-1]^=1;
+ await assert.rejects(store.put(p,{ok:true,verification:f.result.verification,pngBytes:corrupted},f.proof),/INVALID_MASTER/);
+ await stage.close();
+ await assert.rejects(readFile(join(stage.path,name)));
+ assert.equal(await store.verify(p,f.proof),true);
+});
+
+test('bulk generation preserves the four identities and excludes invalid or unhomologated portraits',async t=>{
+ const {store}=await setup(t,async()=>{throw Error('unexpected render');});
+ const {generateStoredR2Batch}=await import('../../src/data-studio/services/player-generation-r2.mjs');
+ const morphology={height_cm:{min:170,mean:180,max:190},weight_kg:{min:70,mean:80,max:90}};
+ const calls=[];
+ let corrupt=false;
+ const worker={async request(payload,action){
+  const r=JSON.parse(payload);assert.equal(action,'generate-master-batch');assert.equal(r.gender,'male');calls.push(r);
+  const items=[];
+  for(let i=0;i<r.count;i++){
+   const p=player();p.race_id=r.race;p.portrait_config.identity.speciesId=r.race;p.portrait_config.generation.seed=randomUUID();
+   const f=await fixture(p),name=randomBytes(16).toString('hex')+'.png';
+   const png=Buffer.from(f.png);if(corrupt&&i===0)png[png.length-1]^=1;
+   await writeFile(join(r.stage,name),png);
+   items.push({ok:true,config:p.portrait_config,file:name,verification:f.result.verification});
+  }
+  return {ok:true,items};
+ }};
+ for(const race of ['human','orc','elf','dwarf']){
+  const snapshot={race:{id:race,morphology:{male:morphology,female:morphology}},names:{firstNames:{male:['A'],female:['B']},lastNames:['C']},profiles:[{id:'p',position:'lineman',ma:5,st:3,ag:3,av:8,cost:50,skills:[]}],destinations:['d'],revision:'rev',graphics:{male:{allowed:true,provenance:player().portrait_config.provenance},female:{allowed:false,status:'candidate'}}};
+  const before=calls.length;
+  const batch=await generateStoredR2Batch(snapshot,{race,position:'lineman',quantity:20,malePercent:50},{limit:100,store,worker});
+  assert.equal(batch.players.length,10);assert.equal(batch.diagnostics.length,10);assert.ok(batch.players.every(p=>p.race_id===race&&p.gender==='male'));
+  assert.deepEqual(calls.slice(before).map(r=>r.count),[8,2]);
+  for(const p of batch.players)assert.equal(await store.verify(p,batch.compositions[p.id]),true);
+  corrupt=true;
+  const bad=await generateStoredR2Batch(snapshot,{race,position:'lineman',quantity:2,malePercent:100},{limit:100,store,worker});
+  assert.equal(bad.players.length,1);assert.equal(bad.diagnostics.length,1);
+  corrupt=false;
+ }
+});
+
+test('persistent worker reuses the process and recreates only a failed child',async()=>{
+ const {createReusablePortraitGenerationSession}=await import('../../src/data-studio/services/portrait-generation.mjs');
+ let starts=0,stops=0,current;
+ const session=createReusablePortraitGenerationSession(()=>{
+  const id=++starts;
+  current={closed:false,request:async()=>id,close(){this.closed=true;stops++;}};
+  return current;
+ });
+ assert.equal(await session.request('{}','one'),1);
+ assert.equal(await session.request('{}','two'),1);
+ current.close();
+ assert.equal(await session.request('{}','three'),2);
+ session.close();assert.equal(starts,2);assert.equal(stops,2);
+ await assert.rejects(session.request('{}','four'),/UNAVAILABLE/);
+});

@@ -246,6 +246,6 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
  server.requestTimeout=15000;
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',resolve);});
  if(!provided)void portraits.warmExisting?.();
- return {url:'http://127.0.0.1:'+server.address().port+'/',close:async()=>{try{await new Promise((resolve,reject)=>{server.close(e=>e?reject(e):resolve());server.closeIdleConnections();});}finally{portraits?.close();try{if(labDb&&labDb!==db)await labDb.close();}finally{await db.close();}}}};
- }catch(e){portraits?.close();if(server?.listening)await new Promise(r=>server.close(r));await db.close();throw e;}
+ return {url:'http://127.0.0.1:'+server.address().port+'/',close:async()=>{try{await new Promise((resolve,reject)=>{server.close(e=>e?reject(e):resolve());server.closeIdleConnections();});}finally{batchGeneration?.close();portraits?.close();try{if(labDb&&labDb!==db)await labDb.close();}finally{await db.close();}}}};
+ }catch(e){batchGeneration?.close();portraits?.close();if(server?.listening)await new Promise(r=>server.close(r));await db.close();throw e;}
 }

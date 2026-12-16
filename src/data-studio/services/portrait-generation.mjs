@@ -10,7 +10,7 @@ const moduleName='scripts.portraits.v2.por02.studio_generation';
 const unavailable=()=>Object.assign(Error('PORTRAIT_GENERATOR_UNAVAILABLE'),{status:503,code:'PORTRAIT_GENERATOR_UNAVAILABLE'});
 const resultError=result=>Object.assign(Error(result.code),{code:result.code,status:result.code==='COMPOSITION_FAILED'?503:400});
 
-// Private, lazy, serial JSONL worker. Never shared between drafts or used for writes.
+// Private, lazy, serial JSONL worker. No database access.
 export function createPortraitGenerationSession(){
  let child=null,active=null,closed=false,output='',tail=Promise.resolve(),queued=0,requests=0;
  const stop=()=>{
@@ -52,7 +52,7 @@ export function createPortraitGenerationSession(){
   tail=result.catch(()=>{});
   return result.finally(()=>{queued--;});
  };
- return {request,close:stop};
+ return {request,close:stop,get closed(){return closed;}};
 }
 
 export async function portraitGeneration(action,data,{experimental=false,session=null}={}){
@@ -84,4 +84,22 @@ export async function portraitGeneration(action,data,{experimental=false,session
   child.on('close',code=>{if(code!==0)return finish(unavailable());try{const result=JSON.parse(output);if(result.ok===false)return finish(Object.assign(Error(result.code),{code:result.code,status:result.code==='COMPOSITION_FAILED'?503:400}));finish(null,result);}catch{finish(unavailable());}});
   child.stdin.end(payload);
  });
+}
+
+// Lifetime is the Studio server; a failed child is never replayed implicitly.
+export function createReusablePortraitGenerationSession(factory=createPortraitGenerationSession){
+ let worker=null,closed=false;
+ return {
+  request(payload,action){
+   if(closed)return Promise.reject(unavailable());
+   if(!worker||worker.closed)worker=factory();
+   return worker.request(payload,action);
+  },
+  close(){closed=true;worker?.close();}
+ };
+}
+// Internal IPC only: never expose this action at the HTTP workshop boundary.
+export function generatePortraitMasters(session,{race,gender,count,stage}){
+ if(!session||!['human','orc','elf','dwarf'].includes(race)||gender!=='male'||!Number.isSafeInteger(count)||count<1||count>8||typeof stage!=='string')fail('INVALID_REQUEST');
+ return session.request(JSON.stringify({action:'generate-master-batch',race,gender,count,stage,mode:'production'}),'generate-master-batch');
 }

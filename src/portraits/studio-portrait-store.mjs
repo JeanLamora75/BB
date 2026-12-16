@@ -1,7 +1,7 @@
 // Local Studio only. A verified master is an authenticated, regenerable record.
 // The key binds the database identity and the complete unmodified appearance.
 import {createHmac,randomBytes,timingSafeEqual} from 'node:crypto';
-import {open,lstat,realpath,mkdir,rename,unlink} from 'node:fs/promises';
+import {open,lstat,realpath,mkdir,rename,unlink,mkdtemp,rm} from 'node:fs/promises';
 import {constants} from 'node:fs';
 import {join} from 'node:path';
 import sharp from 'sharp';
@@ -47,9 +47,9 @@ export async function createStudioPortraitStore({cacheRoot,secret,compose,protec
  }
  async function put(p,result,proof){
   const key=studioPortraitKey(p),v=result?.verification,c=p.portrait_config;
-  if(closed||result?.ok!==true||!v||!hex(v.pngSha256)||!hex(v.pixelSha256)||v.width!==512||v.height!==512||v.mode!=='RGBA'||!['PASS','OPAQUE_BACKGROUND_ACCEPTED'].includes(v.alphaStatus)||!Object.entries(c.provenance??{}).every(([k,x])=>v.provenance?.[k]===x)||typeof result.png!=='string'||result.png.length>Math.ceil(max/3)*4)throw failure('INVALID_MASTER');
+  if(closed||result?.ok!==true||!v||!hex(v.pngSha256)||!hex(v.pixelSha256)||v.width!==512||v.height!==512||v.mode!=='RGBA'||!['PASS','OPAQUE_BACKGROUND_ACCEPTED'].includes(v.alphaStatus)||!Object.entries(c.provenance??{}).every(([k,x])=>v.provenance?.[k]===x)||!(Buffer.isBuffer(result.pngBytes)||(typeof result.png==='string'&&result.png.length<=Math.ceil(max/3)*4)))throw failure('INVALID_MASTER');
   if(proof&&(proof.configSha256!==digest(c)||proof.pngSha256!==v.pngSha256||proof.pixelSha256!==v.pixelSha256))throw failure('INVALID_MASTER');
-  const bytes=Buffer.from(result.png,'base64');
+  const bytes=Buffer.isBuffer(result.pngBytes)?result.pngBytes:Buffer.from(result.png,'base64');
   if(bytes.length>max||hash(bytes)!==v.pngSha256)throw failure('INVALID_MASTER');
   const image=sharp(bytes,{limitInputPixels:262144,failOn:'warning',animated:false}),m=await image.metadata();
   if(m.format!=='png'||m.width!==512||m.height!==512||!m.hasAlpha||(m.pages??1)!==1)throw failure('INVALID_MASTER');
@@ -94,5 +94,32 @@ export async function createStudioPortraitStore({cacheRoot,secret,compose,protec
   variants.set(k,value);while(variants.size>128)variants.delete(variants.keys().next().value);
   return {...value,bytes:Buffer.from(bytes)};
  }
- return {read,put,verify,restore,variant,close(){closed=true;variants.clear();}};
+ // A separate private directory per lot. Neither player input nor IPC can
+ // select an arbitrary file. All bytes still pass the original put checks.
+ async function createStage(){
+  if(closed)throw failure('CACHE_UNAVAILABLE');
+  const path=await mkdtemp(join(dir,'.stage-'));
+  let ended=false;
+  // The parent was qualified once at server startup: its Windows DACL
+  // grants only the current user, with ContainerInherit/ObjectInherit.
+  // mkdtemp is exclusive; POSIX creates mode 0700. No PowerShell per lot.
+  try{const st=await lstat(path);if(!st.isDirectory()||st.isSymbolicLink()||await realpath(path)!==path||process.platform!=='win32'&&((st.mode&0o777)!==0o700||st.uid!==process.getuid()))throw failure('CACHE_UNAVAILABLE');}
+  catch(e){await rm(path,{recursive:true,force:true});throw e;}
+  return {path,async read(name){
+   if(ended||typeof name!=='string'||!/^[a-f0-9]{32}\.png$/.test(name))throw failure('INVALID_MASTER');
+   const file=join(path,name),st=await lstat(file);
+   if(!st.isFile()||st.isSymbolicLink()||st.nlink!==1||st.size<1||st.size>max||await realpath(file)!==file)throw failure('INVALID_MASTER');
+   const fd=await open(file,constants.O_RDONLY|(constants.O_NOFOLLOW??0));
+   try{
+    const before=await fd.stat();
+    if(before.dev!==st.dev||before.ino!==st.ino||before.size!==st.size||before.nlink!==1)throw failure('INVALID_MASTER');
+    const buf=Buffer.alloc(st.size+1);let n=0;
+    while(n<buf.length){const {bytesRead}=await fd.read(buf,n,buf.length-n,n);if(!bytesRead)break;n+=bytesRead;}
+    const after=await fd.stat();
+    if(n!==st.size||after.size!==st.size||after.mtimeMs!==before.mtimeMs||after.ctimeMs!==before.ctimeMs||after.nlink!==1||await realpath(file)!==file)throw failure('INVALID_MASTER');
+    return buf.subarray(0,n);
+   }finally{await fd.close();await unlink(file).catch(()=>{});}
+  },async close(){if(!ended){ended=true;await rm(path,{recursive:true,force:true});}}};
+ }
+ return {read,put,verify,restore,variant,createStage,close(){closed=true;variants.clear();}};
 }

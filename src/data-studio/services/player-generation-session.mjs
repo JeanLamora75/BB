@@ -1,5 +1,6 @@
 import {withGenerationReferenceLock} from './generation-reference-lock.mjs';
 import {createHash,randomBytes,timingSafeEqual} from 'node:crypto';
+import {createReusablePortraitGenerationSession} from './portrait-generation.mjs';
 import {planRatio} from './player-generation.mjs';
 import {loadR2GenerationSnapshot,generateR2PlayerBatch,assertR2Portrait} from './player-generation-r2.mjs';
 import {playerCatalog} from './players.mjs';
@@ -27,6 +28,7 @@ const result=(batch)=>({id:batch.id,ids:batch.players.map(p=>p.id),quantity:batc
 export function createPlayerGenerationSession(db,{limit=1000,store}={}){
  check(Number.isSafeInteger(limit)&&limit>=1&&limit<=1000,'INVALID_GENERATION_LIMIT');
  let draft=null,busy=false,confirming=0;
+ const worker=store?createReusablePortraitGenerationSession():null;
  const emptyReceipts=new Map();
  const ticketFor=batch=>({id:batch.id,ids:batch.players.map(p=>p.id),digest:hash({players:batch.players,compositions:batch.compositions,revision:batch.referenceRevision,report:reportFor(batch)}),report:reportFor(batch)});
  const receiptFor=batch=>{const data=ticketFor(batch);return {...data,signature:randomBytes(32).toString('hex')};};
@@ -56,7 +58,7 @@ export function createPlayerGenerationSession(db,{limit=1000,store}={}){
    const batch=draft.batch;
    // The destination lock prevents concurrent inserts, edits and deletes during revision checking and insertion.
    await client.query('LOCK TABLE public.destinations IN SHARE MODE');
-   const fresh=await loadR2GenerationSnapshot(client,batch.race,{fast:Boolean(store)});
+   const fresh=await loadR2GenerationSnapshot(client,batch.race,{fast:Boolean(store),session:worker});
    check(fresh.revision===batch.referenceRevision,'REFERENCES_CHANGED',409);
    for(const p of batch.players){
     assertR2Portrait(p,fresh,batch.compositions[p.id]);
@@ -68,7 +70,7 @@ export function createPlayerGenerationSession(db,{limit=1000,store}={}){
     const values=fields.map(k=>k==='portrait_config'&&p[k]!==null?JSON.stringify(p[k]):p[k]);
     await client.query('INSERT INTO public.players ('+fields.join(',')+') VALUES ('+fields.map((_,i)=>'$'+(i+1)).join(',')+')',values);
    }
-   const final=await loadR2GenerationSnapshot(client,batch.race,{fast:Boolean(store)});
+   const final=await loadR2GenerationSnapshot(client,batch.race,{fast:Boolean(store),session:worker});
    check(final.revision===batch.referenceRevision,'REFERENCES_CHANGED',409);
    if(batch.players.length)await client.query('INSERT INTO public.player_generation_receipts(id,token_hash,digest,player_ids) VALUES ($1,$2,$3,$4)',[receipt.id,tokenHash(receipt),receipt.digest,receipt.ids]);
    return {...result(batch),replayed:false};
@@ -77,7 +79,7 @@ export function createPlayerGenerationSession(db,{limit=1000,store}={}){
    return response;
   });
  }
- return async(action,input)=>{
+ const handler=async(action,input)=>{
   if(action==='confirm'){
    check(keys(input,['receipt']),'INVALID_REQUEST');
    if(busy)fail('GENERATION_BUSY',429);
@@ -94,8 +96,8 @@ export function createPlayerGenerationSession(db,{limit=1000,store}={}){
    if(action==='preview'){
     check(keys(input,['race','position','quantity','malePercent','confirmedMale']),'INVALID_REQUEST');
     planRatio(input.quantity,input.malePercent,{limit});
-    const snapshot=await loadR2GenerationSnapshot(db,input.race,{fast:Boolean(store)});
-    const batch=await generateR2PlayerBatch(snapshot,input,{limit,store});
+    const snapshot=await loadR2GenerationSnapshot(db,input.race,{fast:Boolean(store),session:worker});
+    const batch=await generateR2PlayerBatch(snapshot,input,{limit,store,worker});
     const receipt=receiptFor(batch);draft={batch,receipt};
     return {batch,receipt};
    }
@@ -107,4 +109,5 @@ export function createPlayerGenerationSession(db,{limit=1000,store}={}){
    fail('INVALID_REQUEST');
   }finally{busy=false;}
  };
+ return Object.assign(handler,{close:()=>worker?.close()});
 }

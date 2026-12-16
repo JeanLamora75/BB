@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto';
-import {loadGenerationSnapshot,generatePlayerBatch} from './player-generation.mjs';
-import {portraitGeneration,createPortraitGenerationSession} from './portrait-generation.mjs';
+import {loadGenerationSnapshot,generatePlayerBatch,planRatio} from './player-generation.mjs';
+import {portraitGeneration,createPortraitGenerationSession,generatePortraitMasters} from './portrait-generation.mjs';
 import {validatePortraitWrite} from './portrait-write-contract.mjs';
 
 const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
@@ -12,12 +12,12 @@ const fail=code=>{throw Object.assign(Error(code),{code,status:409});};
 const same=(a,b)=>generationDigest(a)===generationDigest(b);
 const freeze=value=>{if(value&&typeof value==='object'&&!Object.isFrozen(value)){for(const v of Object.values(value))freeze(v);Object.freeze(value);}return value;};
 
-export async function loadR2GenerationSnapshot(db,race,{fast=false}={}){
+export async function loadR2GenerationSnapshot(db,race,{fast=false,session=null}={}){
  const original=await loadGenerationSnapshot(db,race);
  const graphics={};
  await Promise.all(['male','female'].map(async gender=>{
   try{
-   const c=await portraitGeneration(fast?'catalogue-reference':'catalogue',{race,gender});
+   const c=await portraitGeneration(fast?'catalogue-reference':'catalogue',{race,gender},{session:fast?session:null});
    if(c?.catalogue?.speciesId!==race||c?.catalogue?.gender!==gender||c.experimental!==false)fail('INVALID_GRAPHIC_IDENTITY');
    graphics[gender]={status:c.catalogue.status,allowed:c.generationAllowed===true&&c.catalogue.status==='homologated',provenance:c.provenance};
   }catch(e){graphics[gender]={status:'unavailable',allowed:false,diagnostic:diagnostic(e)};}
@@ -32,7 +32,59 @@ export function assertR2Portrait(p,snapshot,verification){
  if(!verification||verification.configSha256!==generationDigest(c)||!hex(verification.pngSha256)||!hex(verification.pixelSha256)||verification.width!==512||verification.height!==512||verification.mode!=='RGBA'||!['PASS','OPAQUE_BACKGROUND_ACCEPTED'].includes(verification.alphaStatus))fail('COMPOSITION_FAILED');
 }
 
-export async function generateR2PlayerBatch(snapshot,input,{limit=1000,compose,store}={}){
+// This path accepts only internally generated configurations and a matching
+// verified master. No public/manual write validator is bypassed.
+export async function generateStoredR2Batch(snapshot,input,{limit,store,worker}){
+ const ratio=planRatio(input.quantity,input.malePercent,{limit});
+ const stage=await store.createStage();
+ const queued={male:[],female:[]},remaining={male:ratio.male,female:ratio.female};
+ const pending=new Map(),proofs=new Map();
+ const portrait=async(race,gender)=>{
+  const graphic=snapshot.graphics[gender];
+  if(!graphic?.allowed)return {config:null,diagnostic:graphic?.diagnostic??(graphic?.status==='candidate'?'NOT_HOMOLOGATED':'CATALOGUE_UNAVAILABLE')};
+  try{
+   if(!queued[gender].length){
+    const count=Math.min(8,remaining[gender]);
+    remaining[gender]-=count;
+    try{
+     const response=await generatePortraitMasters(worker,{race,gender,count,stage:stage.path});
+     if(!Array.isArray(response.items)||response.items.length!==count)fail('COMPOSITION_FAILED');
+     queued[gender].push(...response.items);
+    }catch(error){queued[gender].push(...Array.from({length:count},()=>({ok:false,code:diagnostic(error)})));}
+   }
+   const item=queued[gender].shift();
+   if(item?.ok!==true)return {config:null,diagnostic:diagnostic(item)};
+   if(!same(item.config?.provenance,graphic.provenance))fail('GRAPHIC_REFERENCE_CHANGED');
+   pending.set(item.config,item);
+   return {config:item.config};
+  }catch(e){return {config:null,diagnostic:diagnostic(e)};}
+ };
+ const validate=async p=>{
+  const item=pending.get(p.portrait_config);pending.delete(p.portrait_config);
+  if(!item)fail('COMPOSITION_FAILED');
+  const v=item.verification;
+  if(!v||!Object.entries(p.portrait_config.provenance).every(([k,value])=>v.provenance?.[k]===value))fail('COMPOSITION_FAILED');
+  const proof={configSha256:generationDigest(p.portrait_config),pngSha256:v.pngSha256,pixelSha256:v.pixelSha256,width:v.width,height:v.height,mode:v.mode,alphaStatus:v.alphaStatus};
+  assertR2Portrait(p,snapshot,proof);
+  await store.put(p,{ok:true,verification:v,pngBytes:await stage.read(item.file)},proof);
+  proofs.set(p.id,proof);
+  return p.portrait_config;
+ };
+ try{
+  const original=await generatePlayerBatch(snapshot,input,{limit,portrait,validate});
+  const byId=new Map(original.diagnostics.map(d=>[d.id,d.code]));
+  const players=[],diagnostics=[],compositions={};
+  for(const p of original.players){
+   const proof=proofs.get(p.id);
+   if(!p.portrait_config||!proof)diagnostics.push({id:p.id,gender:p.gender,code:byId.get(p.id)??'COMPOSITION_FAILED'});
+   else{players.push(p);compositions[p.id]=proof;}
+  }
+  return freeze({id:original.id,race:input.race,referenceRevision:snapshot.revision,ratio:original.ratio,players,diagnostics,compositions});
+ }finally{await stage.close();}
+}
+
+export async function generateR2PlayerBatch(snapshot,input,{limit=1000,compose,store,worker}={}){
+ if(store&&worker&&!compose&&typeof store.createStage==='function')return generateStoredR2Batch(snapshot,input,{limit,store,worker});
  const session=createPortraitGenerationSession();
  try{
  const verifyComposition=compose??(p=>portraitGeneration(store?'compose-master':'verify-composition',{race:p.race_id,gender:p.gender,config:p.portrait_config},{session}));

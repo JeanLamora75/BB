@@ -45,7 +45,7 @@ def policy_checked(policy):
     return p
 
 class Generator:
-    def __init__(self,root,catalogue_sha=CAT,manifest_sha=MAN):
+    def __init__(self,root,catalogue_sha=CAT,manifest_sha=MAN, *, _verified_manifest=None):
         self.root=Path(root)
         def load(kind,sha):
             if len(sha)!=64 or any(x not in "0123456789abcdef" for x in sha):
@@ -58,8 +58,11 @@ class Generator:
         if self.catalogue["resourceManifestSha256"]!=manifest_sha or self.catalogue["assetCommit"]!=self.manifest["assetCommit"]:
             raise ValueError("MANIFEST_MISMATCH")
         # Verify the frozen resource snapshot once at construction, not 1660 files per draw.
-        for path,sha in self.manifest["resources"].items():
-            if digest(local_bytes(self.root,path))!=sha: raise ValueError("RESOURCE_DIGEST_MISMATCH:"+path)
+        # Only the private persistent Studio worker passes its own already
+        # verified, unchanged manifest. All standalone callers hash resources.
+        if _verified_manifest is None or self.manifest != _verified_manifest:
+            for path,sha in self.manifest["resources"].items():
+                if digest(local_bytes(self.root,path))!=sha: raise ValueError("RESOURCE_DIGEST_MISMATCH:"+path)
         self.provenance={"catalogueId":self.catalogue["catalogueId"],"catalogueVersion":self.catalogue["catalogueVersion"],
                          "catalogueSha256":catalogue_sha,"resourceManifestSha256":manifest_sha,
                          "assetCommit":self.manifest["assetCommit"],**engine_identity(self.manifest)}
@@ -144,3 +147,4 @@ class Generator:
             try:results.append(self.generate(**request))
             except TypeError as exc:results.append(failure("INVALID_REQUEST",detail=str(exc)))
         return results
+
