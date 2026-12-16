@@ -51,3 +51,9 @@ Preuves réutilisées : validation B07-v3 ; inventaire facial propriétaire 2026
 5. Conserver la liste des 50 identifiants ; conclure exclusivement sur les 49 critères applicables, CA42 N/A. Aucune clôture CA37 ni qualification globale à cette étape.
 
 Aucune modification de main ou Jira, aucun déploiement réel, aucun nouveau rendu artistique, aucun rejeu historique. POR07/POR08 restent suspendus.
+
+## Verdict HOM-R2-P01 — 16 décembre 2026
+
+[CI 49742346835](https://github.com/JeanLamora75/BB/actions/runs/49742346835), commit [dff8cb585cea00270b0fdb433ebbe3a4d170b351](https://github.com/JeanLamora75/BB/commit/dff8cb585cea00270b0fdb433ebbe3a4d170b351), job 153233756629 : SUCCESS, toutes étapes vertes. Journal contrôlé : `total: 125`, `contextEntries: 93`, `resourceCount: 1660`, `nativeBytesAndEligibilityVerified: true`, empreintes exactes du catalogue et du manifeste. Refus de la génération production du candidat et de l'identité féminine hors périmètre démontrés par assertions natives. `rendered: false`, `compatibilityQualification: OPEN`, `activation: BLOCKED`.
+
+HOM-R2-P01 acquis : intégrité binaire native et éligibilité artistique attestée des 125 références individuelles ; aucune prétention de compatibilité inter-composants exhaustive. Une seule CI de ce commit, aucun rejeu historique. HOM-T01–04 ouverts ; aucun passage homologated, aucune modification du moteur de génération/de persistance, CA37 R2 reste ouvert. Suite : vérification ciblée de compatibilité et protections exécutables avant activation ; CA42 N/A R2, preuves historiques inchangées.
