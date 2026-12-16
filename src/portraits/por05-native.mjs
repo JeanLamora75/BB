@@ -20,7 +20,7 @@ export class NativeBridge{
   });
  }
  launch(){
-  const child=spawn(this.python,['-u','-m','scripts.portraits.v2.por05_bridge',this.cacheRoot],{cwd:root,stdio:['pipe','pipe','pipe'],windowsHide:true});
+  const child=spawn(this.python,['-B','-u','-c','import sys,runpy; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module(sys.argv.pop(1),run_name="__main__",alter_sys=True)',root,'scripts.portraits.v2.por05_bridge',this.cacheRoot],{cwd:root,stdio:['pipe','pipe','pipe'],windowsHide:true});
   this.child=child;child.stderr.resume();
   const broken=()=>{if(this.child!==child)return;this.child=null;child.kill();const j=this.active;this.active=null;if(j){clearTimeout(j.watchdog);j.reject(failure('RENDER_FAILED'));}this.dispatch();};
   child.on('error',broken);child.on('exit',broken);child.stdin.on('error',broken);
