@@ -101,3 +101,19 @@ Nouvelle archive homologuée : [catalogue-dfe7a985371c4da6968ab6fca3e80969c91af5
 Routage explicite en production de Data Studio par studio_generation.py : human/male vers la nouvelle archive ; les sept autres identités et le mode de qualification historique conservent le catalogue par défaut. Aucune substitution ou remontée de statut sur un autre catalogue. Préservation des palettes absentes dans le validateur d'écriture du contrat exact même si normalize=true ; le remplissage automatique n'est applicable qu'aux contrats historiques. Le validateur commun exige le mode production pour les nouvelles références exactes lors d'une validation de production. Une combinaison non démontrée reste refusée par le générateur, le préparateur de composition et le validateur d'écriture.
 
 Qualification nouvelle ciblée HOM-ACT-P01–P05 : équivalence du pool et de ses preuves, routage exclusif et refus des sept identités non autorisées, génération déterministe de production, préparation V2 sans exécuter de composition, intégrité des données JSON et palettes absentes avec ou sans normalisation, refus de la candidate, du mode qualification en écriture et des mélanges non prouvés ; frontière Node catalogue/generate/validate/write réelle. CI à relever sur le commit publié. Aucun nouvel assemblage ni rendu artistique, aucun SQL, aucun déploiement réel. CA37 R2 et l'adaptation de la création effective au contrat « pas de portrait, pas de joueur » restent à qualifier séparément ; CA42 N/A R2.
+
+### Verdict HOM-ACT — 16 décembre 2026
+
+[CI 49745311738](https://github.com/JeanLamora75/BB/actions/runs/49745311738), commit [47bc80c09c2f6cfb81861907db9e99a0581e56b6](https://github.com/JeanLamora75/BB/commit/47bc80c09c2f6cfb81861907db9e99a0581e56b6), job 153243406559 : quatre preuves Python réussies (marqueurs P01–P04 vérifiés), preuve Node P05 initialement en échec. Cause exacte : le message CATALOGUE_UNAVAILABLE était correct mais la propriété code n'était pas transmise par portrait-generation.mjs. Correctif unique : propager result.code dans l'erreur Node (statut et message préservés).
+
+[CI 49745474666](https://github.com/JeanLamora75/BB/actions/runs/49745474666), commit [aa72914880bc240f4bfde367e93a6a7ff35b93ac](https://github.com/JeanLamora75/BB/commit/aa72914880bc240f4bfde367e93a6a7ff35b93ac), job 153243946969 : SUCCESS, P05 vérifiée, une seule CI du correctif. Aucun rejeu des quatre preuves Python ni des campagnes historiques.
+
+| Preuve | Verdict | Portée |
+|---|---|---|
+| HOM-ACT-P01 | PASS | Archive homologuée strictement identique hors statut/version au candidat qualifié, 860 sélections et 125 références. |
+| HOM-ACT-P02 | PASS | Routage production humain masculin exclusif, sept autres identités bloquées, qualification historique inchangée. |
+| HOM-ACT-P03 | PASS | Configuration de production générée, préparation de composition native acceptée, validation d'écriture exacte avec et sans normalisation. |
+| HOM-ACT-P04 | PASS | Rejet candidat, mode qualification et combinaison non démontrée aux frontières vérifiées. |
+| HOM-ACT-P05 | PASS | Node réel catalogue/generate/validate/write exact, disponibilité féminine refusée avec diagnostic structuré correct. |
+
+HOM-HUM-M-01 homologué et activation technique **5/5 qualifiée sur spike/player-generation**, pour le seul pool autorisé, sans déploiement réel. La vérification native de préparation n'est pas une composition de l'image ni une insertion PostgreSQL. GEN-CA37 R2 reste ouvert ; le parcours de création du sous-lot admissible et le compte rendu R2 ne sont pas encore implémentés/qualifiés. CA42 N/A R2. GAP12 et les limites sémantiques restent documentés, les archives et toutes les preuves graphiques et techniques précédentes sont préservées. Aucun nouveau rendu artistique, aucun rejeu historique, aucune modification de main ou Jira.
