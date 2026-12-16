@@ -19,8 +19,7 @@ def generator_for_identity(root, race, gender, mode):
         return Generator(root, ACTIVE_MALE[race], MAN)
     return Generator(root)
 
-def main():
-    request = json.load(sys.stdin)
+def handle(request, session=None):
     root = Path.cwd()
     mode = request["mode"]
     if mode not in ("production", "qualification"):
@@ -34,7 +33,7 @@ def main():
         errors = validate_player({"race_id": race, "gender": gender, "portrait_config": config}, permanent_paths=set())
         if errors:
             return {"ok": False, "code": errors[0]["code"]}
-        composer = Composer(root)
+        composer = Composer(root) if session is None else session["composer"]
         try:
             if action == "validate":
                 composer.prepare(config, mode)
@@ -43,9 +42,12 @@ def main():
             if action == "verify-composition":
                 # Composer has decoded the full PNG and verified exact pixels, RGBA and nonempty alpha.
                 metrics = result["metrics"]
-                return {"ok": True, "verification": {"width": 512, "height": 512, "mode": "RGBA",
+                response = {"ok": True, "verification": {"width": 512, "height": 512, "mode": "RGBA",
                         "pngSha256": metrics["pngSha256"], "pixelSha256": metrics["pixelSha256"],
                         "alphaStatus": metrics["alphaStatus"], "provenance": result["provenance"]}}
+                if session is not None:
+                    response["timing"] = {k: metrics[k] for k in ("cold", "preparationMs", "compositionMs", "encodingMs", "cacheHits", "cacheMisses")}
+                return response
             with Image.open(io.BytesIO(base64.b64decode(result["png"]))) as master:
                 master.load()
                 image = master.resize((256, 256), Image.Resampling.LANCZOS)
@@ -59,7 +61,15 @@ def main():
             return {"ok": False, "code": "HISTORICAL_REFERENCE_UNAVAILABLE"}
         except Exception:
             return {"ok": False, "code": "COMPOSITION_FAILED"}
-    g = generator_for_identity(root, race, gender, mode)
+    if session is None:
+        g = generator_for_identity(root, race, gender, mode)
+    else:
+        key = (race, gender, mode)
+        if key not in session["generators"]:
+            if len(session["generators"]) >= 2:
+                raise ValueError("BATCH_IDENTITY_LIMIT")
+            session["generators"][key] = generator_for_identity(root, race, gender, mode)
+        g = session["generators"][key]
     row = next((r for r in g.catalogue["species"] if (r["speciesId"], r["gender"]) == (race, gender)), None)
     if action == "catalogue":
         if row is None:
@@ -73,5 +83,23 @@ def main():
         return {"ok": True, "config": result["config"]}
     return {"ok": False, "code": result["diagnostics"][0]["code"]}
 
+def main():
+    return handle(json.load(sys.stdin))
+
+def serve_batch():
+    # One private session per R2 draft; no data or trusted state across batches.
+    session = {"composer": Composer(Path.cwd()), "generators": {}}
+    for line in sys.stdin:
+        if len(line.encode("utf-8")) > 262144:
+            raise ValueError("BATCH_REQUEST_TOO_LARGE")
+        request = json.loads(line)
+        if request.get("mode") != "production" or request.get("action") not in ("generate", "verify-composition"):
+            raise ValueError("INVALID_BATCH_ACTION")
+        result = handle(request, session)
+        print(json.dumps(result), flush=True)
+
 if __name__ == "__main__":
-    print(json.dumps(main()))
+    if sys.argv[1:] == ["--batch"]:
+        serve_batch()
+    else:
+        print(json.dumps(main()))
