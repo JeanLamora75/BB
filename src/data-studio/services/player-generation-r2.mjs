@@ -1,4 +1,5 @@
 import {createHash} from 'node:crypto';
+import {performance} from 'node:perf_hooks';
 import {loadGenerationSnapshot,generatePlayerBatch,planRatio} from './player-generation.mjs';
 import {portraitGeneration,createPortraitGenerationSession,generatePortraitMasters} from './portrait-generation.mjs';
 import {validatePortraitWrite} from './portrait-write-contract.mjs';
@@ -37,22 +38,47 @@ export function assertR2Portrait(p,snapshot,verification){
 export async function generateStoredR2Batch(snapshot,input,{limit,store,worker}){
  const ratio=planRatio(input.quantity,input.malePercent,{limit});
  const stage=await store.createStage();
- const queued={male:[],female:[]},remaining={male:ratio.male,female:ratio.female};
+ const width=Math.max(1,Math.min(4,Number.isSafeInteger(worker.parallelism)?worker.parallelism:1));
+ const indexes={male:0,female:0},chunks={male:new Map(),female:new Map()};
  const pending=new Map(),proofs=new Map();
+ let ioActive=0,ioPeak=0,ioMs=0,ioTail=[],masterRequests=0;
+ const started=performance.now();
+ // Bound concurrent verification/read/atomic write to four. This queue is
+ // local to one draft, and only the finite generation window can enqueue.
+ const withIO=async job=>{
+  if(ioActive>=4)await new Promise(resolve=>ioTail.push(resolve));
+  else ioActive++;
+  ioPeak=Math.max(ioPeak,ioActive);
+  const t=performance.now();
+  try{return await job();}
+  finally{
+   ioMs+=performance.now()-t;
+   // Direct hand-off of the occupied permit to the next waiter.
+   const next=ioTail.shift();if(next)next();else ioActive--;
+  }
+ };
  const portrait=async(race,gender)=>{
   const graphic=snapshot.graphics[gender];
   if(!graphic?.allowed)return {config:null,diagnostic:graphic?.diagnostic??(graphic?.status==='candidate'?'NOT_HOMOLOGATED':'CATALOGUE_UNAVAILABLE')};
   try{
-   if(!queued[gender].length){
-    const count=Math.min(8,remaining[gender]);
-    remaining[gender]-=count;
-    try{
-     const response=await generatePortraitMasters(worker,{race,gender,count,stage:stage.path});
-     if(!Array.isArray(response.items)||response.items.length!==count)fail('COMPOSITION_FAILED');
-     queued[gender].push(...response.items);
-    }catch(error){queued[gender].push(...Array.from({length:count},()=>({ok:false,code:diagnostic(error)})));}
+   // Reserve a deterministic index synchronously before awaiting. Concurrent
+   // callers for one chunk share exactly one promise; no duplicate generation.
+   const index=indexes[gender]++,offset=index%8,key=Math.floor(index/8);
+   const count=Math.min(8,ratio[gender]-key*8);
+   if(!chunks[gender].has(key)){
+    masterRequests++;
+    const batch=async()=>{
+     try{
+      const response=await generatePortraitMasters(worker,{race,gender,count,stage:stage.path});
+      if(!Array.isArray(response.items)||response.items.length!==count)fail('COMPOSITION_FAILED');
+      return response.items;
+     }catch(error){return Array.from({length:count},()=>({ok:false,code:diagnostic(error)}));}
+    };
+    chunks[gender].set(key,batch());
    }
-   const item=queued[gender].shift();
+   const batch=chunks[gender].get(key);
+   if(offset===count-1)chunks[gender].delete(key);
+   const item=(await batch)[offset];
    if(item?.ok!==true)return {config:null,diagnostic:diagnostic(item)};
    if(!same(item.config?.provenance,graphic.provenance))fail('GRAPHIC_REFERENCE_CHANGED');
    pending.set(item.config,item);
@@ -66,12 +92,12 @@ export async function generateStoredR2Batch(snapshot,input,{limit,store,worker})
   if(!v||!Object.entries(p.portrait_config.provenance).every(([k,value])=>v.provenance?.[k]===value))fail('COMPOSITION_FAILED');
   const proof={configSha256:generationDigest(p.portrait_config),pngSha256:v.pngSha256,pixelSha256:v.pixelSha256,width:v.width,height:v.height,mode:v.mode,alphaStatus:v.alphaStatus};
   assertR2Portrait(p,snapshot,proof);
-  await store.put(p,{ok:true,verification:v,pngBytes:await stage.read(item.file)},proof);
+  await withIO(async()=>store.put(p,{ok:true,verification:v,pngBytes:await stage.read(item.file)},proof));
   proofs.set(p.id,proof);
   return p.portrait_config;
  };
  try{
-  const original=await generatePlayerBatch(snapshot,input,{limit,portrait,validate});
+  const original=await generatePlayerBatch(snapshot,input,{limit,portrait,validate,portraitConcurrency:width*8});
   const byId=new Map(original.diagnostics.map(d=>[d.id,d.code]));
   const players=[],diagnostics=[],compositions={};
   for(const p of original.players){
@@ -79,6 +105,7 @@ export async function generateStoredR2Batch(snapshot,input,{limit,store,worker})
    if(!p.portrait_config||!proof)diagnostics.push({id:p.id,gender:p.gender,code:byId.get(p.id)??'COMPOSITION_FAILED'});
    else{players.push(p);compositions[p.id]=proof;}
   }
+  console.info(JSON.stringify({event:'portrait-pool-timing',requested:input.quantity,admitted:players.length,workers:width,masterRequests,ioPeak,ioMs:Math.round(ioMs),elapsedMs:Math.round(performance.now()-started)}));
   return freeze({id:original.id,race:input.race,referenceRevision:snapshot.revision,ratio:original.ratio,players,diagnostics,compositions});
  }finally{await stage.close();}
 }

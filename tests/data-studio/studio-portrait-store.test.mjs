@@ -137,3 +137,111 @@ test('persistent worker reuses the process and recreates only a failed child',as
  session.close();assert.equal(starts,2);assert.equal(stops,2);
  await assert.rejects(session.request('{}','four'),/UNAVAILABLE/);
 });
+
+test('pool schedules parallel jobs, keeps warm workers, rechecks every resident cache and closes them',async()=>{
+ const {createPortraitGenerationPool,portraitPoolSize}=await import('../../src/data-studio/services/portrait-generation.mjs');
+ assert.equal(portraitPoolSize(1,16*1024**3),1);
+ assert.equal(portraitPoolSize(12,16*1024**3),4);
+ assert.equal(portraitPoolSize(12,4*1024**3),2);
+ let starts=0,stops=0,active=0,peak=0,wrong=false,failWorker=false;
+ const refs=[];
+ const pool=createPortraitGenerationPool({size:4,factory:()=>{
+  const id=++starts;
+  return {async request(payload,action){
+   if(action==='catalogue-reference'){
+    refs.push(id);
+    return {ok:true,provenance:{id:wrong&&id===2?'wrong':'same'}};
+   }
+   active++;peak=Math.max(peak,active);
+   try{
+    await new Promise(resolve=>setTimeout(resolve,15));
+    if(failWorker&&id===2)throw Error('worker fault');
+    return {ok:true,id};
+   }finally{active--;}
+  },close(){stops++;}};
+ }});
+ const ref=JSON.stringify({gender:'male'});
+ await pool.request(ref,'catalogue-reference');
+ assert.equal(starts,1);
+ const results=await Promise.all(Array.from({length:4},()=>pool.request('{}','generate-master-batch')));
+ assert.equal(new Set(results.map(r=>r.id)).size,4);assert.equal(peak,4);assert.equal(starts,4);
+ await pool.request(ref,'catalogue-reference');
+ assert.deepEqual(refs,[1,1,2,3,4]);
+ const warm=await Promise.all(Array.from({length:4},()=>pool.request('{}','generate-master-batch')));
+ assert.equal(new Set(warm.map(r=>r.id)).size,4);assert.equal(starts,4);
+ wrong=true;await assert.rejects(pool.request(ref,'catalogue-reference'),/GRAPHIC_REFERENCE_CHANGED/);
+ wrong=false;failWorker=true;
+ const failed=await Promise.allSettled(Array.from({length:4},()=>pool.request('{}','generate-master-batch')));
+ assert.equal(failed.filter(r=>r.status==='rejected').length,1);
+ assert.equal(failed.filter(r=>r.status==='fulfilled').length,3);
+ pool.close();assert.equal(stops,4);
+ await assert.rejects(pool.request('{}','generate-master-batch'),/UNAVAILABLE/);
+});
+
+test('32-player window overlaps composition with bounded PNG verification and preserves exact associations',async t=>{
+ const {store}=await setup(t,async()=>{throw Error('no restore expected');});
+ const {generateStoredR2Batch}=await import('../../src/data-studio/services/player-generation-r2.mjs');
+ const {createPortraitGenerationPool}=await import('../../src/data-studio/services/portrait-generation.mjs');
+ const morphology={height_cm:{min:170,mean:180,max:190},weight_kg:{min:70,mean:80,max:90}};
+ const snapshot={race:{id:'human',morphology:{male:morphology,female:morphology}},names:{firstNames:{male:['A'],female:['B']},lastNames:['C']},profiles:[{id:'p',position:'lineman',ma:5,st:3,ag:3,av:8,cost:50,skills:[]}],destinations:['d'],revision:'rev',graphics:{male:{allowed:true,provenance:player().portrait_config.provenance},female:{allowed:false,status:'candidate'}}};
+ const f=await fixture(player());
+ let starts=0,compositionActive=0,compositionPeak=0,ioActive=0,ioPeak=0,overlap=false,calls=0,failCall=0;
+ const pool=createPortraitGenerationPool({size:4,factory:()=>{
+  const id=++starts;
+  return {async request(payload){
+   const r=JSON.parse(payload);
+   const callNumber=++calls;compositionActive++;compositionPeak=Math.max(compositionPeak,compositionActive);
+   try{
+    await new Promise(resolve=>setTimeout(resolve,id*8));
+    if(callNumber===failCall)throw Object.assign(Error("worker failed"),{code:"PORTRAIT_GENERATOR_UNAVAILABLE"});
+    const items=[];
+    for(let i=0;i<r.count;i++){
+     const p=player();p.portrait_config.generation.seed=callNumber+":"+i+":"+randomUUID();
+     const name=randomBytes(16).toString('hex')+'.png';
+     await writeFile(join(r.stage,name),f.png);
+     items.push({ok:true,config:p.portrait_config,file:name,verification:f.result.verification});
+    }
+    return {ok:true,items};
+   }finally{compositionActive--;}
+  },close(){}};
+ }});
+ t.after(()=>pool.close());
+ const wrapped={...store,async put(...args){
+  ioActive++;ioPeak=Math.max(ioPeak,ioActive);if(compositionActive)overlap=true;
+  try{await new Promise(resolve=>setTimeout(resolve,4));return await store.put(...args);}
+  finally{ioActive--;}
+ }};
+ const timings=[];
+ for(const quantity of [1,10,50,100]){
+  const start=performance.now();
+  const batch=await generateStoredR2Batch(snapshot,{race:'human',position:'lineman',quantity,malePercent:100},{limit:100,store:wrapped,worker:pool});
+  timings.push({quantity,elapsedMs:Math.round(performance.now()-start)});
+  assert.equal(batch.players.length,quantity);assert.equal(batch.diagnostics.length,0);
+  assert.equal(new Set(batch.players.map(p=>p.id)).size,quantity);
+  assert.equal(new Set(batch.players.map(p=>p.portrait_config.generation.seed)).size,quantity);
+  for(const p of batch.players)assert.equal(await store.verify(p,batch.compositions[p.id]),true);
+ }
+ assert.equal(calls,1+2+7+13);assert.equal(starts,4);
+ assert.equal(compositionPeak,4);assert.equal(ioPeak,4);assert.equal(overlap,true);
+ const previous=calls;failCall=previous+2;
+ const partial=await generateStoredR2Batch(snapshot,{race:'human',position:'lineman',quantity:32,malePercent:100},{limit:100,store:wrapped,worker:pool});
+ assert.equal(partial.players.length,24);assert.equal(partial.diagnostics.length,8);
+ assert.deepEqual(partial.players.map(p=>p.portrait_config.generation.seed.split(':').slice(0,2).join(':')),
+  [previous+1,previous+3,previous+4].flatMap(n=>Array.from({length:8},(_,i)=>n+':'+i)));
+ for(const p of partial.players)assert.equal(await store.verify(p,partial.compositions[p.id]),true);
+ t.diagnostic('Synthetic latency + real PNG storage only: '+JSON.stringify(timings));
+});
+
+test('real JSONL child processes overlap and persist across batches',async t=>{
+ const {spawn}=await import('node:child_process');
+ const {createPortraitGenerationPool,createPortraitGenerationSession,createReusablePortraitGenerationSession}=await import('../../src/data-studio/services/portrait-generation.mjs');
+ // Portable IPC fixture: separate OS processes; no native portrait assets needed.
+ const script="const r=require('node:readline').createInterface({input:process.stdin});r.on('line',()=>{const start=Date.now();setTimeout(()=>console.log(JSON.stringify({ok:true,pid:process.pid,start,end:Date.now()})),80)});";
+ const pool=createPortraitGenerationPool({size:4,factory:()=>createReusablePortraitGenerationSession(()=>createPortraitGenerationSession(()=>spawn(process.execPath,['-e',script],{stdio:['pipe','pipe','ignore'],windowsHide:true})))});
+ t.after(()=>pool.close());
+ const wave=()=>Promise.all(Array.from({length:4},()=>pool.request('{}','generate-master-batch')));
+ const cold=await wave(),warm=await wave();
+ assert.equal(new Set(cold.map(x=>x.pid)).size,4);
+ assert.deepEqual(warm.map(x=>x.pid),cold.map(x=>x.pid));
+ assert.ok(Math.max(...warm.map(x=>x.start))<Math.min(...warm.map(x=>x.end)), 'all four OS processes must overlap');
+});

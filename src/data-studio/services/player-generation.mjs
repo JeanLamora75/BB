@@ -87,7 +87,7 @@ async function resolvePortrait(p,portrait,validate=validatePortraitWrite){
  }catch(e){return {config:null,diagnostic:diagnostic(e)};}
 }
 
-export async function generatePlayerBatch(snapshot,input,{random:rng=random,limit=1000,portrait=productionPortrait(),validate=validatePortraitWrite}={}){
+export async function generatePlayerBatch(snapshot,input,{random:rng=random,limit=1000,portrait=productionPortrait(),validate=validatePortraitWrite,portraitConcurrency=1}={}){
  check(input&&typeof input==='object'&&!Array.isArray(input)&&Object.keys(input).every(k=>['race','position','quantity','malePercent','confirmedMale'].includes(k)),'INVALID_REQUEST');
  check(snapshot.race.id===input.race,'INVALID_RACE');
  const ratio=planRatio(input.quantity,input.malePercent,{limit});
@@ -97,13 +97,23 @@ export async function generatePlayerBatch(snapshot,input,{random:rng=random,limi
  check(profile,'PROFILE_UNAVAILABLE');
  const genders=[...Array(ratio.male).fill('male'),...Array(ratio.female).fill('female')];
  for(let i=genders.length-1;i>0;i--){const j=Math.floor(draw(rng)*(i+1));[genders[i],genders[j]]=[genders[j],genders[i]];}
+ check(Number.isSafeInteger(portraitConcurrency)&&portraitConcurrency>=1&&portraitConcurrency<=32,'INVALID_CONCURRENCY');
  const players=[],diagnostics=[];
- for(const gender of genders){
+ // Keep business RNG draws and presentation order identical. Only the
+ // internal portrait I/O is concurrent, in finite windows.
+ const makePlayer=gender=>{
   const p={id:randomUUID(),team_id:null,first_name:pick(snapshot.names.firstNames[gender],rng),race_id:input.race,position_id:input.position,gender,status:'active',player_type:'regular',last_name:pick(snapshot.names.lastNames,rng),nickname:null,birthplace_id:pick(snapshot.destinations,rng),profile_id:profile.id,portrait_path:null,injury_code:null,age:20+Math.floor(draw(rng)*6),ma:profile.ma,st:profile.st,ag:profile.ag,av:profile.av,value:profile.cost,...drawMorphology(snapshot.race.morphology[gender],rng),morale:100,salary:null,xp:0,reputation:0,fatigue:0,niggling_injuries:0,matches_played:0,touchdowns:0,completions:0,interceptions:0,casualties:0,mvp_awards:0,knockouts:0,kills:0,catches:0,ejections:0,skills:[...profile.skills],portrait_config:null,is_captain:false,injury_until:null};
-  const result=await resolvePortrait(p,portrait,validate);
-  p.portrait_config=result.config;
-  if(result.config===null)diagnostics.push({id:p.id,code:result.diagnostic});
-  players.push(p);
+  return p;
+ };
+ for(let offset=0;offset<genders.length;offset+=portraitConcurrency){
+  const window=genders.slice(offset,offset+portraitConcurrency).map(makePlayer);
+  const results=await Promise.all(window.map(p=>resolvePortrait(p,portrait,validate)));
+  for(let i=0;i<window.length;i++){
+   const p=window[i],result=results[i];
+   p.portrait_config=result.config;
+   if(result.config===null)diagnostics.push({id:p.id,code:result.diagnostic});
+   players.push(p);
+  }
  }
  // SQL assigns both timestamps only at insertion; the frozen draft contains all other columns.
  return freeze({id:randomUUID(),referenceRevision:snapshot.revision,ratio:{male:ratio.male,female:ratio.female},players,diagnostics,portraitsPending:diagnostics.length});

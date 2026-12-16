@@ -1,6 +1,6 @@
 import {withGenerationReferenceLock} from './generation-reference-lock.mjs';
 import {createHash,randomBytes,timingSafeEqual} from 'node:crypto';
-import {createReusablePortraitGenerationSession} from './portrait-generation.mjs';
+import {createPortraitGenerationPool} from './portrait-generation.mjs';
 import {planRatio} from './player-generation.mjs';
 import {loadR2GenerationSnapshot,generateR2PlayerBatch,assertR2Portrait} from './player-generation-r2.mjs';
 import {playerCatalog} from './players.mjs';
@@ -28,7 +28,7 @@ const result=(batch)=>({id:batch.id,ids:batch.players.map(p=>p.id),quantity:batc
 export function createPlayerGenerationSession(db,{limit=1000,store}={}){
  check(Number.isSafeInteger(limit)&&limit>=1&&limit<=1000,'INVALID_GENERATION_LIMIT');
  let draft=null,busy=false,confirming=0;
- const worker=store?createReusablePortraitGenerationSession():null;
+ const worker=store?createPortraitGenerationPool():null;
  const emptyReceipts=new Map();
  const ticketFor=batch=>({id:batch.id,ids:batch.players.map(p=>p.id),digest:hash({players:batch.players,compositions:batch.compositions,revision:batch.referenceRevision,report:reportFor(batch)}),report:reportFor(batch)});
  const receiptFor=batch=>{const data=ticketFor(batch);return {...data,signature:randomBytes(32).toString('hex')};};
