@@ -1,7 +1,13 @@
 name: BB shared references qualification
 on:
   push:
-    branches: [refactor/shared-references, feature/races-morphology-pl07, main]
+    branches: [main]
+    paths:
+      - 'data/references/**'
+      - 'scripts/shared-references.mjs'
+      - 'src/shared-references.generated.ts'
+      - 'scripts/portraits/v2/requirements-contracts.txt'
+      - '.github/workflows/shared-references-qualification.yml'
   pull_request:
     branches: [main]
     paths:
@@ -10,6 +16,24 @@ on:
       - '.github/workflows/shared-references-qualification.yml'
       - 'src/shared-references.generated.ts'
       - 'scripts/shared-references.mjs'
+      - 'locales/*/races.json'
+      - 'locales/*/positions.json'
+      - 'locales/*/skills.json'
+      - 'locales/*/player_profiles.json'
+      - 'locales/*/injuries.json'
+      - 'src/data-studio/services/races.mjs'
+      - 'tests/data-studio/races-morphology.test.mjs'
+      - 'tests/browser/races-morphology.mjs'
+      - 'tests/browser/shared-references-*.mjs'
+      - 'admin/data-studio/editors/races.mjs'
+      - 'scripts/data-studio/server.mjs'
+      - 'admin/data-studio/app.mjs'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
@@ -18,10 +42,12 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: corepack enable && pnpm install --frozen-lockfile
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - id: build
         run: pnpm check && pnpm build
       - run: pnpm test:data-studio
@@ -45,10 +71,12 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22.16.0'
-      - run: corepack enable && pnpm install --frozen-lockfile
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - run: pnpm check && pnpm build
       - run: pnpm test
   distribution:
@@ -56,10 +84,12 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22.16.0'
-      - run: corepack enable && pnpm install --frozen-lockfile
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: node scripts/bb-lab-check-build.mjs
       - name: Record actual compiled changes
@@ -83,6 +113,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: scripts/portraits/v2/requirements-contracts.txt
       - run: pip install -r scripts/portraits/v2/requirements-contracts.txt
       - run: python -m unittest scripts.portraits.v2.tests.test_species_catalog scripts.portraits.v2.tests.test_lab_cache -v
       - run: |
@@ -177,10 +209,12 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: corepack enable && pnpm install --frozen-lockfile
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - run: node --test tests/data-studio/races-morphology.test.mjs
       - run: node scripts/shared-references.mjs --check
       - run: |
