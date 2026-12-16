@@ -1,8 +1,8 @@
 import { readFile,writeFile,rename,unlink } from 'node:fs/promises';
-import { pilot } from '../../../../lab/world/assets/geometry/pilot.mjs';
-import { roadsR01 } from '../../../../lab/world/assets/roads/R01.mjs';
-import { roadsR02 } from '../../../../lab/world/assets/roads/R02.mjs';
-import { roadsR01R02 } from '../../../../lab/world/assets/roads/R01-R02.mjs';
+import { pilot } from '../../../../data/world/geography/pilot.mjs';
+import { roadsR01 } from '../../../../data/world/networks/legacy/R01.mjs';
+import { roadsR02 } from '../../../../data/world/networks/legacy/R02.mjs';
+import { roadsR01R02 } from '../../../../data/world/networks/legacy/R01-R02.mjs';
 import { generateR01,generateR02,generateR03,hasProtectedCorrections } from './generate-r01.mjs';
 import { generateR01R02,generateRegionalLinks } from './generate-r01-r02.mjs';
 
@@ -16,7 +16,7 @@ const l13=generateRegionalLinks(pilot,roadsR01,r03,[other(roadsR02),roadsR01R02]
 const l23=generateRegionalLinks(pilot,roadsR02,r03,[other(roadsR01),roadsR01R02,l13]);
 if(!l13.routes.length&&!l23.routes.length)throw Error('R03 isolée : écriture refusée');
 const jobs=[['R03','roadsR03',r03],['R01-R03','roadsR01R03',l13],['R02-R03','roadsR02R03',l23]].map(([name,symbol,value])=>{
- const file=new URL('../../../../lab/world/assets/roads/'+name+'.mjs',import.meta.url);
+ const file=new URL('../../../../data/world/networks/legacy/'+name+'.mjs',import.meta.url);
  const prefix='// Référentiel généré explicitement ; ne pas régénérer au chargement.\nexport const '+symbol+' = ';
  return {file,prefix,output:prefix+JSON.stringify(value,null,2)+';\n',temp:new URL(name+'.mjs.tmp',file)};
 });

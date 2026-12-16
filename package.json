@@ -8,13 +8,13 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "node scripts/shared-references.mjs --check && tsc -p tsconfig.json && node scripts/bb-lab-offline.mjs && node scripts/bb-lab-check-build.mjs --generate",
+    "build": "node scripts/shared-references.mjs --check && tsc -p tsconfig.json && node scripts/world/runtime/build-presentation.mjs && node scripts/bb-lab-offline.mjs && node scripts/bb-lab-check-build.mjs --generate",
     "check": "node scripts/shared-references.mjs --check && tsc -p tsconfig.json --noEmit",
     "test": "node --test tests/*.test.mjs",
     "lab": "node scripts/bb-lab-server.mjs",
     "db:init": "node scripts/data-studio/init-db.mjs",
     "test:data-studio": "node --test tests/data-studio/*.test.mjs",
-    "build:world": "tsc -p tsconfig.json --noEmitOnError",
+    "build:world": "tsc -p tsconfig.json --noEmitOnError && node scripts/world/runtime/build-presentation.mjs",
     "lab:world": "node scripts/world/runtime/serve-pc.mjs",
     "test:world": "node --test tests/world-*.test.mjs",
     "references:generate": "node scripts/shared-references.mjs",

@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pilot } from '../lab/world/assets/geometry/pilot.mjs';
-import { roadsR01 } from '../lab/world/assets/roads/R01.mjs';
-import { roadsR02 } from '../lab/world/assets/roads/R02.mjs';
-import { roadsR01R02 } from '../lab/world/assets/roads/R01-R02.mjs';
+import { pilot } from '../data/world/geography/pilot.mjs';
+import { roadsR01 } from '../data/world/networks/legacy/R01.mjs';
+import { roadsR02 } from '../data/world/networks/legacy/R02.mjs';
+import { roadsR01R02 } from '../data/world/networks/legacy/R01-R02.mjs';
 import { generateR01, generateR02, hasProtectedCorrections } from '../scripts/world/runtime/roads/generate-r01.mjs';
 import { generateR01R02 } from '../scripts/world/runtime/roads/generate-r01-r02.mjs';
-import { roadSegmentsForView } from '../lab/world/road-layer.mjs';
+import { roadSegmentsForView } from '../dist/world/presentation/road-layer.mjs';
 
 let territories = new Set(pilot.regions.find(r=>r.regionId==='R02').territoryIds);
 const destinations = pilot.destinations.filter(d=>territories.has(d.territoryId));

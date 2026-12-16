@@ -70,3 +70,9 @@ aside { padding: .85rem; max-height: 80vh; overflow: auto; }
   nav { padding:.35rem; gap:.25rem; }
   .map-help { padding:.15rem .5rem; }
 }
+
+/* Outside the authenticated V3 world extent, use the map's neutral background, not a second cartography. */
+#map.v3-covered #artwork { visibility:hidden; }
+
+/* R6-B artistic opacity only; button geometry, keyboard and labels unchanged. */
+.marker[data-art="true"]::before { opacity:var(--symbol-opacity,1); }

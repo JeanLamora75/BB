@@ -1,5 +1,5 @@
-import { resolveLabels } from '../../dist/world/density.js';
-import { containsPoint } from '../../dist/world/repository.js';
+import { resolveLabels } from '../density.js';
+import { containsPoint } from '../repository.js';
 
 // Diagnostic thresholds; no change to destination positions or access.
 export function labelEligible(category, zoom, priority = false) {

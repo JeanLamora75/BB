@@ -1,6 +1,6 @@
 import { readFile,writeFile,rename,unlink } from 'node:fs/promises';
-import { pilot } from '../../../../lab/world/assets/geometry/pilot.mjs';
-import { roadsR01 } from '../../../../lab/world/assets/roads/R01.mjs';
+import { pilot } from '../../../../data/world/geography/pilot.mjs';
+import { roadsR01 } from '../../../../data/world/networks/legacy/R01.mjs';
 import { generateR01,generateR02,hasProtectedCorrections } from './generate-r01.mjs';
 import { generateR01R02 } from './generate-r01-r02.mjs';
 
@@ -9,7 +9,7 @@ if(!['--check','--write'].includes(mode)||process.argv.length!==3)throw Error('U
 if(JSON.stringify(generateR01(pilot))!==JSON.stringify(roadsR01))throw Error('R01 diverge : réconciliation explicite nécessaire');
 const r02=generateR02(pilot), links=generateR01R02(pilot,roadsR01,r02);
 const jobs=[['R02','roadsR02',r02],['R01-R02','roadsR01R02',links]].map(([name,symbol,value])=>{
- const file=new URL('../../../../lab/world/assets/roads/'+name+'.mjs',import.meta.url);
+ const file=new URL('../../../../data/world/networks/legacy/'+name+'.mjs',import.meta.url);
  const prefix='// Référentiel généré explicitement ; ne pas régénérer au chargement.\nexport const '+symbol+' = ';
  return {file,prefix,output:prefix+JSON.stringify(value,null,2)+';\n',temp:new URL(name+'.mjs.tmp',file)};
 });

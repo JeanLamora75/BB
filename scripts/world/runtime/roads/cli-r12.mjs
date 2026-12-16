@@ -1,5 +1,5 @@
 import { readFile,writeFile,rename,unlink } from 'node:fs/promises';
-import { pilot } from '../../../../lab/world/assets/geometry/pilot.mjs';
+import { pilot } from '../../../../data/world/geography/pilot.mjs';
 import { generateRegion,hasProtectedCorrections } from './generate-r01.mjs';
 import { generateR12Maritime } from './generate-r12-maritime.mjs';
 import { r12Anchor,r12Prior } from './r12-context.mjs';
@@ -8,7 +8,7 @@ if(!['--check','--write'].includes(mode)||process.argv.length!==3)throw Error('U
 if(JSON.stringify(generateRegion(pilot,'R08'))!==JSON.stringify(r12Anchor))throw Error('Réseau d’ancrage divergent : réconciliation explicite nécessaire');
 const r12=generateRegion(pilot,'R12'),m=generateR12Maritime(pilot,r12Anchor,r12,r12Prior);
 const jobs=[['R12','roadsR12',r12],['R12-maritime','roadsR12Maritime',m]].map(([name,symbol,value])=>{
- const file=new URL('../../../../lab/world/assets/roads/'+name+'.mjs',import.meta.url);
+ const file=new URL('../../../../data/world/networks/legacy/'+name+'.mjs',import.meta.url);
  const prefix='// Référentiel généré explicitement ; ne pas régénérer au chargement.\nexport const '+symbol+' = ';
  return {file,prefix,output:prefix+JSON.stringify(value,null,2)+';\n',temp:new URL(name+'.mjs.tmp',file)};
 });

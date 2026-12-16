@@ -2,11 +2,12 @@ import { WorldRepository } from '../../dist/world/repository.js';
 import { Navigation } from '../../dist/world/navigation.js';
 import { createPilotScenario } from '../../dist/world/simulation.js';
 import { resolveCluster } from '../../dist/world/density.js';
-import { renderMap, regionCandidates, renderRegionalLabels } from './renderer.mjs';
-import { bindMapInteraction } from './interaction.mjs';
-import { markerFocusKey, backFocusKey } from './labels.mjs';
-import { Artwork, validateBootstrap, presentationBounds } from './asset-loader.mjs';
+import { renderMap, regionCandidates, renderRegionalLabels } from '../../dist/world/presentation/renderer.mjs';
+import { bindMapInteraction } from '../../dist/world/presentation/interaction.mjs';
+import { markerFocusKey, backFocusKey } from '../../dist/world/presentation/labels.mjs';
+import { Artwork, validateBootstrap, presentationBounds, verifiedBlob } from '../../dist/world/presentation/asset-loader.mjs';
 
+import { V3Artwork } from '../../dist/world/presentation/v3-artwork.mjs';
 const $ = id => document.getElementById(id);
 const map = $('map'), geometry = $('geometry'), markers = $('markers'), panel = $('panel-body'), title = $('panel-title');
 const status = message => {
@@ -61,7 +62,7 @@ function worldRegionRow(name, id, accessible) {
 function viewport() { return { width: Math.max(1, map.clientWidth), height: Math.max(1, map.clientHeight) }; }
 async function start() {
   // Generated from the pinned sources; missing or incompatible input must fail visibly.
-  const { pilotSchema, pilot } = await import('./assets/geometry/pilot.mjs');
+  const { pilotSchema, pilot } = await import('../../data/world/geography/pilot.mjs');
   if (pilotSchema !== 1) throw new Error('Version du corpus de diagnostic incompatible.');
   // Explicit diagnostic fixture only; a normal startup requires the approved RUN.
   const diagnostic=document.documentElement.dataset.diagnostic==='true';
@@ -92,7 +93,54 @@ async function start() {
   }
   function drawLabels() { if (!drawing) renderRegionalLabels(geometry, repository, navigation, items, priorityId()); }
   const artwork=boot?new Artwork(boot,base,$('artwork'),status,()=>{if(!drawing)drawMap(false)}):null;
-  if(artwork)window.bbWorldDiagnostics=()=>artwork.getDiagnostics();
+  const cartography=$('cartography'), v3Status=$('v3-status');
+  let v3=null,modeGeneration=0,v3Symbols={},symbolController=null;
+  function releaseV3Symbols(){symbolController?.abort();symbolController=null;for(const x of Object.values(v3Symbols))URL.revokeObjectURL(x.url);v3Symbols={}}
+  async function loadV3Symbols(){
+    const ctl=new AbortController();symbolController=ctl;const pending={};
+    try{for(const [cat,expected] of Object.entries({M:'496b88fb32ab0d6f0195edc4ff8872d49971bab6f8885871631af11f5bdb0f19',V:'9e10deb79b7f320084928b7b9e36935736f442338f8c7b955a3d3b9cc6536c15',P:'a3d080a8ae05cf211c65edba6342c1526896ca7d2dd1afeee122c8d52dd7f8f1'})){
+      const a=boot.assets[boot.profiles.hd.markers['B04-'+cat+'01']];if(a.sha256!==expected)throw Error('Marqueur B04 incompatible');
+      const blob=await verifiedBlob(base,a,ctl.signal);if(ctl.signal.aborted)throw new DOMException('Obsolete','AbortError');
+      const url=URL.createObjectURL(blob);pending[cat]={asset:a,url};const image=new Image();image.src=url;await image.decode();if(image.naturalWidth!==a.width||image.naturalHeight!==a.height)throw Error('Dimensions B04 incompatibles');
+    }if(ctl.signal.aborted)throw new DOMException('Obsolete','AbortError');v3Symbols=pending;return true
+    }catch(e){for(const x of Object.values(pending))URL.revokeObjectURL(x.url);if(!ctl.signal.aborted)v3.fail(e);return false}
+  }
+  if(cartography){
+    cartography.value='legacy';
+    cartography.disabled=!artwork;
+    if(artwork)v3=new V3Artwork(new URL('v3/',base),$('v3-artwork'),{
+      onFrame:()=>{if(!drawing&&v3?.ready)refreshV3Symbols()},
+      onReady:()=>{v3Status.textContent='V3 expérimentale · routage Legacy';map.dataset.cartography='v3';if(!drawing)drawMap(false)},
+      onError:error=>{releaseV3Symbols();modeGeneration++;cartography.value='legacy';delete map.dataset.cartography;v3Status.textContent='V3 indisponible — repli Legacy : '+error.message;if(!drawing)drawMap(false)}
+    });
+    cartography.addEventListener('change',async()=>{
+      const generation=++modeGeneration;
+      if(cartography.value==='legacy'){releaseV3Symbols();v3?.disable();delete map.dataset.cartography;v3Status.textContent='Legacy';drawMap(false);return}
+      v3Status.textContent='V3 expérimentale — chargement…';
+      releaseV3Symbols();if(await loadV3Symbols()&&generation===modeGeneration&&await v3.enable()&&generation===modeGeneration)drawMap();
+    });
+  }
+  if(artwork)window.bbWorldDiagnostics=()=>({...artwork.getDiagnostics(),v3:v3?.diagnostics(),navigation:{view:navigation.getState().view,scenarioId:navigation.getState().scenarioId,camera:navigation.getState().camera.getMatrix(),zoom:navigation.getState().camera.zoom}});
+  // R6-B reference raster widths, projected using the actual published level.
+  // Keep the historical 44 CSS px interaction target and label collision policy.
+  function v3MarkerArt(camera){
+    const widths=[{M:27},{M:38,V:23},{M:48,V:36,P:26},{M:54,V:40,P:29}],f=[.125,.25,.5,1];
+    const a=v3.active.level,b=v3.pending?.level??a,t=v3.blend;
+    const projected=(i,cat)=>(widths[i][cat]??0)*camera.getMatrix().a/(7.226519337016574*f[i]);
+    return Object.fromEntries(Object.entries(v3Symbols).map(([cat,s])=>{
+      const x=projected(a,cat),y=projected(b,cat),opacity=(x>0?1:0)*(1-t)+(y>0?1:0)*t;
+      return [cat,{...s,opacity,asset:{...s.asset,cssWidth:x*(1-t)+y*t}}];
+    }));
+  }
+  function refreshV3Symbols(){
+    const art=v3MarkerArt(navigation.getState().camera);
+    for(const node of markers.querySelectorAll('[data-art-category]')){
+      const s=art[node.dataset.artCategory];if(!s)continue;
+      node.style.setProperty('--symbol-width',s.asset.cssWidth+'px');
+      node.style.setProperty('--symbol-height',(s.asset.height*s.asset.cssWidth/s.asset.width)+'px');
+      node.style.setProperty('--symbol-opacity',String(s.opacity));
+    }
+  }
   function drawMap(load=true) {
     drawing = true;
     const active = document.activeElement, oldItem = markers.contains(active) ? items.find(i => i.id === active.dataset.item) : null;
@@ -110,7 +158,8 @@ async function start() {
       camera=result.state.camera;
       artwork.paint(camera);
     }
-    items = renderMap(geometry, markers, repository, navigation, history, artwork?.markerArt, $('show-roads').checked);
+    if(v3?.enabled)v3.update(camera,window.devicePixelRatio,$('show-roads').checked);
+    items = renderMap(geometry, markers, repository, navigation, history, v3?.ready?v3MarkerArt(camera):artwork?.markerArt, !v3?.ready && $('show-roads').checked);
     previousRegion = regionId; hovered = null;
     if (oldItem && regionId && !focusKey(markerFocusKey(oldItem, items)) && !focusKey(`destination:${oldItem.memberIds[0]}`)) title.focus({ preventScroll: true });
     drawing = false; drawLabels();
@@ -223,7 +272,7 @@ async function start() {
   $('profile').addEventListener('change',()=>{artwork?.retry();drawMap()});
   $('frame').addEventListener('change',()=>{artwork?.retry();drawMap()});
   $('retry-art').addEventListener('click',()=>{artwork?.retry();drawMap()});
-  window.addEventListener('pagehide',()=>{artwork?.cancel();artwork?.clear()});
+  window.addEventListener('pagehide',()=>{releaseV3Symbols();v3?.disable();artwork?.cancel();artwork?.clear()});
   $('mode').addEventListener('change', () => { interaction.cancel(); navigation.setMode($('mode').value); draw(); });
   $('scenario').addEventListener('change', () => transition(navigation.setScenario(createPilotScenario(repository, $('scenario').value))));
   $('reset').addEventListener('click', () => transition(navigation.reset()));
@@ -237,6 +286,14 @@ async function start() {
     else navigation.pan({ x: action === 'left' ? -80 : action === 'right' ? 80 : 0, y: action === 'up' ? -80 : action === 'down' ? 80 : 0 });
     drawMap();
   });
+  let dprQuery;
+  function watchDpr(){
+    dprQuery?.removeEventListener('change',watchDpr);
+    dprQuery=matchMedia('(resolution: '+window.devicePixelRatio+'dppx)');
+    dprQuery.addEventListener('change',watchDpr,{once:true});
+    if(v3?.enabled)drawMap();
+  }
+  watchDpr();
   new ResizeObserver(() => {
     const next = viewport(), current = navigation.getState().camera.viewport;
     if (next.width === current.width && next.height === current.height) return;

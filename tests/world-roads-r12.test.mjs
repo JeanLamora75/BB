@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pilot } from '../lab/world/assets/geometry/pilot.mjs';
-import { roadsR12 } from '../lab/world/assets/roads/R12.mjs';
-import { roadsR12Maritime } from '../lab/world/assets/roads/R12-maritime.mjs';
+import { pilot } from '../data/world/geography/pilot.mjs';
+import { roadsR12 } from '../data/world/networks/legacy/R12.mjs';
+import { roadsR12Maritime } from '../data/world/networks/legacy/R12-maritime.mjs';
 import { generateRegion } from '../scripts/world/runtime/roads/generate-r01.mjs';
 import { generateR12Maritime } from '../scripts/world/runtime/roads/generate-r12-maritime.mjs';
 import { r12Anchor,r12Prior } from '../scripts/world/runtime/roads/r12-context.mjs';
-import { roadSegmentsForView } from '../lab/world/road-layer.mjs';
+import { roadSegmentsForView } from '../dist/world/presentation/road-layer.mjs';
 let territories=new Set(['HI']);
 const destinations=pilot.destinations.filter(d=>territories.has(d.territoryId));
 const nodes=new Map(roadsR12.nodes.map(n=>[n.id,n]));

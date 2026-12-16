@@ -1,8 +1,8 @@
 import { readFile, writeFile, rename } from 'node:fs/promises';
-import { pilot } from '../../../../lab/world/assets/geometry/pilot.mjs';
+import { pilot } from '../../../../data/world/geography/pilot.mjs';
 import { generateR01, hasProtectedCorrections } from './generate-r01.mjs';
 
-const file = new URL('../../../../lab/world/assets/roads/R01.mjs', import.meta.url);
+const file = new URL('../../../../data/world/networks/legacy/R01.mjs', import.meta.url);
 const mode = process.argv[2];
 if (!['--check', '--write'].includes(mode) || process.argv.length !== 3) {
   throw Error('Usage : node scripts/world/runtime/roads/cli-r01.mjs --check|--write');

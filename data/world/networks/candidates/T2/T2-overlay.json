@@ -1,0 +1,22 @@
+{
+  "schema": "GEN06.5-T2-overlay-v1",
+  "status": "experimental_not_for_runtime",
+  "base": "P2-reference.json",
+  "base_sha256": "8c218d95ecc9505cc90d669e3215ccc94f91263ea6734063f7c08fb0227688fc",
+  "disabled_edge_ids": [
+    "GEN02-E00091",
+    "GEN02-E00099",
+    "GEN02-E00104",
+    "GEN02-E00110",
+    "GEN02-E00111"
+  ],
+  "inactive_leaf_ids": [
+    "G210626",
+    "G213520",
+    "G307605",
+    "G462379",
+    "G465483"
+  ],
+  "circulation": "C30 externe, voir preuve C et script E",
+  "rollback": "empty disabled_edge_ids; original P2 bytes unchanged"
+}

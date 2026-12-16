@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pilot } from '../lab/world/assets/geometry/pilot.mjs';
-import { roadsR01 } from '../lab/world/assets/roads/R01.mjs';
+import { pilot } from '../data/world/geography/pilot.mjs';
+import { roadsR01 } from '../data/world/networks/legacy/R01.mjs';
 import { generateR01, hasProtectedCorrections } from '../scripts/world/runtime/roads/generate-r01.mjs';
-import { roadSegmentsForView, renderRoadLayer } from '../lab/world/road-layer.mjs';
+import { roadSegmentsForView, renderRoadLayer } from '../dist/world/presentation/road-layer.mjs';
 
 const nodes = new Map(roadsR01.nodes.map(n => [n.id,n]));
 const region = pilot.regions.find(r => r.regionId === 'R01');

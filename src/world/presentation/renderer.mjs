@@ -1,4 +1,4 @@
-import { getVisibleCandidates, projectCandidates, buildClusters } from '../../dist/world/density.js';
+import { getVisibleCandidates, projectCandidates, buildClusters } from '../density.js';
 import { layoutLabels, territoryAnchor, markerText } from './labels.mjs';
 import { ornamentUrl, worldLabel } from './wm-da05-assets.mjs';
 import { renderRoadLayer } from './road-layer.mjs';
@@ -62,8 +62,8 @@ function updateMarkers(scene, items, interactive, repository, viewport, art) {
     const label = markerText(item, id => repository.getDestination(id).americanName);
     if (button.textContent !== label.visible) button.textContent = label.visible;
     const symbol=item.count===1?art?.[item.members[0].category]:null;
-    if(symbol){button.dataset.art='true';button.style.setProperty('--symbol-url','url("'+symbol.url+'")');button.style.setProperty('--symbol-width',symbol.asset.cssWidth+'px');button.style.setProperty('--symbol-height',(symbol.asset.height*symbol.asset.cssWidth/symbol.asset.width)+'px')}
-    else if(button.dataset.art){delete button.dataset.art;button.style.removeProperty('--symbol-url');button.style.removeProperty('--symbol-width');button.style.removeProperty('--symbol-height')}
+    if(symbol){button.dataset.art='true';button.dataset.artCategory=item.members[0].category;button.style.setProperty('--symbol-opacity',String(symbol.opacity??1));button.style.setProperty('--symbol-url','url("'+symbol.url+'")');button.style.setProperty('--symbol-width',symbol.asset.cssWidth+'px');button.style.setProperty('--symbol-height',(symbol.asset.height*symbol.asset.cssWidth/symbol.asset.width)+'px')}
+    else if(button.dataset.art){delete button.dataset.art;delete button.dataset.artCategory;button.style.removeProperty('--symbol-opacity');button.style.removeProperty('--symbol-url');button.style.removeProperty('--symbol-width');button.style.removeProperty('--symbol-height')}
     if (interactive) {
       button.setAttribute('aria-label', label.accessible); button.title = label.accessible;
       // A clipped circle is not a full-size target; its members remain in the panel list.

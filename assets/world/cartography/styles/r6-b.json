@@ -1,0 +1,189 @@
+{
+  "styles": {
+    "A": {
+      "name": "Terre battue lisible",
+      "colors": {
+        "RP": [
+          185,
+          151,
+          105
+        ],
+        "RS": [
+          173,
+          140,
+          95
+        ],
+        "CH": [
+          161,
+          132,
+          91
+        ]
+      },
+      "edge": 0.36,
+      "mix": 0.24,
+      "grain": 8
+    },
+    "B": {
+      "name": "Voie marchande",
+      "colors": {
+        "RP": [
+          211,
+          177,
+          122
+        ],
+        "RS": [
+          194,
+          157,
+          107
+        ],
+        "CH": [
+          173,
+          140,
+          94
+        ]
+      },
+      "edge": 0.57,
+      "mix": 0.16,
+      "grain": 10
+    },
+    "C": {
+      "name": "Encre et terre medievale",
+      "colors": {
+        "RP": [
+          154,
+          111,
+          65
+        ],
+        "RS": [
+          145,
+          105,
+          66
+        ],
+        "CH": [
+          132,
+          99,
+          66
+        ]
+      },
+      "edge": 0.6,
+      "mix": 0.18,
+      "grain": 6
+    }
+  },
+  "widths_output_px": {
+    "-1": {
+      "RP": 2.8,
+      "RS": 1.9,
+      "CH": 1.2
+    },
+    "0": {
+      "RP": 4.2,
+      "RS": 3.0,
+      "CH": 1.8
+    },
+    "1": {
+      "RP": 6.5,
+      "RS": 4.5,
+      "CH": 2.8
+    },
+    "2": {
+      "RP": 10.0,
+      "RS": 7.0,
+      "CH": 4.2
+    }
+  },
+  "marker_widths_output_px": {
+    "-1": {
+      "M": 27
+    },
+    "0": {
+      "M": 38,
+      "V": 23
+    },
+    "1": {
+      "M": 48,
+      "V": 36,
+      "P": 26
+    },
+    "2": {
+      "M": 54,
+      "V": 40,
+      "P": 29
+    }
+  },
+  "transition": "piecewise linear interpolation of widths between levels proposed; continuous browser transitions not tested",
+  "marker_assets": {
+    "M": {
+      "assetId": "RUN-B04-M01-hd-marker-default",
+      "kind": "marker",
+      "mapId": null,
+      "profile": "hd",
+      "width": 132,
+      "height": 88,
+      "transform": null,
+      "viewBounds": null,
+      "bytes": 20444,
+      "sha256": "496b88fb32ab0d6f0195edc4ff8872d49971bab6f8885871631af11f5bdb0f19",
+      "path": "markers/world-lab-run-v1/hd/marker/B04-M01-default.webp",
+      "decodedRgbaBytes": 46464,
+      "anchorPixels": [
+        66.0,
+        88.0
+      ],
+      "cssWidth": 44,
+      "dpr": 3,
+      "targetCss": [
+        44,
+        44
+      ]
+    },
+    "V": {
+      "assetId": "RUN-B04-V01-hd-marker-default",
+      "kind": "marker",
+      "mapId": null,
+      "profile": "hd",
+      "width": 108,
+      "height": 76,
+      "transform": null,
+      "viewBounds": null,
+      "bytes": 15970,
+      "sha256": "9e10deb79b7f320084928b7b9e36935736f442338f8c7b955a3d3b9cc6536c15",
+      "path": "markers/world-lab-run-v1/hd/marker/B04-V01-default.webp",
+      "decodedRgbaBytes": 32832,
+      "anchorPixels": [
+        54.0,
+        76.0
+      ],
+      "cssWidth": 36,
+      "dpr": 3,
+      "targetCss": [
+        44,
+        44
+      ]
+    },
+    "P": {
+      "assetId": "RUN-B04-P01-hd-marker-default",
+      "kind": "marker",
+      "mapId": null,
+      "profile": "hd",
+      "width": 90,
+      "height": 64,
+      "transform": null,
+      "viewBounds": null,
+      "bytes": 11188,
+      "sha256": "a3d080a8ae05cf211c65edba6342c1526896ca7d2dd1afeee122c8d52dd7f8f1",
+      "path": "markers/world-lab-run-v1/hd/marker/B04-P01-default.webp",
+      "decodedRgbaBytes": 23040,
+      "anchorPixels": [
+        45.0,
+        64.0
+      ],
+      "cssWidth": 30,
+      "dpr": 3,
+      "targetCss": [
+        44,
+        44
+      ]
+    }
+  }
+}

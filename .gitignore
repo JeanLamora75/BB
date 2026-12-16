@@ -39,3 +39,7 @@ __pycache__/
 .bb-por05-association-secret-v1
 .bb-por05-associations-v1.json
 .bb-por05-runtime-v1.json
+
+# Authenticated local World Map V3 runtime and its installer archive
+/assets/world/cartography/runtime/v3/qualified-c05/
+/gen07-c05-raster-package.zip

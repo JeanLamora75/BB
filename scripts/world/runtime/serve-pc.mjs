@@ -2,17 +2,42 @@
 import {spawn} from 'node:child_process';
 import {createServer} from 'node:http';
 import {gzipSync} from 'node:zlib';
-import {readFile} from 'node:fs/promises';
+import {readFile,realpath} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {validateManifest,MANIFEST_SHA} from '../../../src/world/presentation/v3-tile-loader.mjs';
 import {fileURLToPath} from 'node:url';
 import {resolve,extname,sep} from 'node:path';
 const root=fileURLToPath(new URL('../../../',import.meta.url));
 const port=Number(process.argv[2]??3008);
 if(!Number.isInteger(port)||port<0||port>65535)throw Error('Port invalide');
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.webp':'image/webp','.png':'image/png'};
+const v3Root=resolve(root,'assets/world/cartography/runtime/v3/qualified-c05');
+const v3Prefix='/lab/world/assets/v3/';
+const sha256=b=>createHash('sha256').update(b).digest('hex');
+async function v3Asset(p){
+  const name=p.slice(v3Prefix.length),manifestPath=resolve(v3Root,'v3-experimental.json');
+  if(await realpath(v3Root)!==v3Root||await realpath(manifestPath)!==manifestPath)throw Error('V3 path');
+  const raw=await readFile(manifestPath);
+  if(sha256(raw)!==MANIFEST_SHA)throw Error('V3 manifest integrity');
+  const manifest=validateManifest(JSON.parse(raw));
+  if(name==='v3-experimental.json')return {bytes:raw,type:mime['.json']};
+  const tile=manifest.zoomLevels.flatMap(z=>Object.values(z.layers).flatMap(l=>l.tiles)).find(t=>'tiles/'+t.path===name);
+  if(!tile)throw Error('V3 path');
+  const file=resolve(v3Root,name);
+  if(!file.startsWith(v3Root+sep)||await realpath(file)!==file)throw Error('V3 path');
+  const bytes=await readFile(file);
+  if(bytes.length!==tile.bytes||sha256(bytes)!==tile.sha256)throw Error('V3 tile integrity');
+  return {bytes,type:mime['.png']};
+}
 const server=createServer(async(req,res)=>{
  try{
   if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405).end();return}
   const p=new URL(req.url,'http://127.0.0.1').pathname;
+  if(p.startsWith(v3Prefix)){
+    const {bytes,type}=await v3Asset(p);
+    res.writeHead(200,{'Content-Type':type,'Content-Length':bytes.length,'X-Content-Type-Options':'nosniff','Cache-Control':'no-store'});
+    res.end(req.method==='HEAD'?undefined:bytes);return;
+  }
   if(p==='/'){res.writeHead(302,{Location:'/lab/world/index.html','Cache-Control':'no-store'}).end();return}
   // D93: only the explicitly selected UI ornament and material PNGs are exposed outside lab/world.
   const uiOrnament=/^\/assets\/world\/ornaments\/(?:BTN01-bouton-action-principal|BTN02-bouton-action-secondaire)(?:-(?:survole|presse|selectionne|desactive|focus-overlay))?\.png$/.test(p);
@@ -20,8 +45,10 @@ const server=createServer(async(req,res)=>{
   const uiHeader=p==='/assets/world/ornaments/HDR01-RB-atlas-du-monde.png';
   const uiAtlas=/^\/assets\/world\/ornaments\/(?:BTN03-bouton-cartographique(?:-(?:survole|presse|selectionne|desactive|focus-overlay))?|ICO01-(?:aide|bas|droite|gauche|haut|recentrer|zoom-moins|zoom-plus)|ICO02-(?:accessible|verrouille)|FRM01-cadre-carte|LST01-ligne-registre|SEP01-separateur-ornemental)\.png$/.test(p);
   const uiPaper=p==='/assets/world/textures/parchemin-eprouve.png'||p==='/assets/world/textures/MAT06-tissu-eprouve.png';
-  if(p.includes('..')||!(uiOrnament||uiPanel||uiHeader||uiAtlas||uiPaper||/^\/(lab|dist)\/world\/[a-zA-Z0-9_./-]+\.(html|css|mjs|js)$/.test(p)||/^\/lab\/world\/assets\/(manifest\.json|(?:maps|markers)\/world-lab-run-v1\/[a-zA-Z0-9_/-]+\.webp)$/.test(p))){res.writeHead(404).end();return}
-  const file=resolve(root,'.'+p);
+  const worldData=/^\/data\/world\/(?:geography\/pilot\.mjs|networks\/legacy\/R\d{2}(?:-R\d{2}|-maritime)?\.mjs)$/.test(p);
+  if(p.includes('..')||!(worldData||uiOrnament||uiPanel||uiHeader||uiAtlas||uiPaper||/^\/(lab|dist)\/world\/[a-zA-Z0-9_./-]+\.(html|css|mjs|js)$/.test(p)||/^\/lab\/world\/assets\/(manifest\.json|(?:maps|markers)\/world-lab-run-v1\/[a-zA-Z0-9_/-]+\.webp)$/.test(p))){res.writeHead(404).end();return}
+  const mapped=p==='/lab/world/assets/manifest.json'?'/assets/world/cartography/manifests/legacy.json':p.startsWith('/lab/world/assets/maps/')?p.replace('/lab/world/assets/maps/','/assets/world/cartography/runtime/legacy/maps/'):p.startsWith('/lab/world/assets/markers/')?p.replace('/lab/world/assets/markers/','/assets/world/cartography/runtime/shared/markers/'):p;
+  const file=resolve(root,'.'+mapped);
   if(!file.startsWith(resolve(root)+sep)){res.writeHead(404).end();return}
   let bytes=await readFile(file);const compressed=!['.webp','.png'].includes(extname(file))&&/\bgzip\b/.test(req.headers['accept-encoding']??'');
   if(compressed)bytes=gzipSync(bytes);

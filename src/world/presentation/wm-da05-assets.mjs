@@ -7,7 +7,7 @@ export const atlasGroups = Object.freeze({
   register: ['LST01-ligne-registre.png'],
   separator: ['SEP01-separateur-ornemental.png']
 });
-export const ornamentUrl = name => new URL('../../assets/world/ornaments/'+name, import.meta.url).href;
+export const ornamentUrl = name => new URL('../../../assets/world/ornaments/'+name, import.meta.url).href;
 
 // A conservative screen-space label reservation; codes are the fallback, not new IDs.
 // Keep badge anchors unchanged. Prefer names on wide screens; omit colliding text.

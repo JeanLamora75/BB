@@ -1,5 +1,5 @@
 import {readFile} from 'node:fs/promises';
-import {pilot} from '../../lab/world/assets/geometry/pilot.mjs';
+import {pilot} from '../../data/world/geography/pilot.mjs';
 import {geographyTables,geographyInventory,geographySeed} from './geography-core.mjs';
 import {assertMigrationIdentity} from './sponsors-images-core.mjs';
 import {connectionOptions,readCredentials} from '../../src/data-studio/database.mjs';

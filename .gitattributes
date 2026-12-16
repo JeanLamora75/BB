@@ -14,3 +14,10 @@
 /docs/portraits/** -text
 /data/references/races.json -text
 /docs/architecture/por01/bundle/** -text
+
+# Canonical World Map data bytes across Windows and Linux.
+/data/world/**/*.mjs text eol=lf
+/data/world/**/*.json text eol=lf
+/assets/world/cartography/**/*.png -text
+/assets/world/cartography/**/*.webp -text
+/assets/world/cartography/styles/r6-b.json -text

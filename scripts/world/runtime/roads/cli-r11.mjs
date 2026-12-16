@@ -1,8 +1,8 @@
 import { readFile,writeFile,rename,unlink } from 'node:fs/promises';
-import { pilot } from '../../../../lab/world/assets/geometry/pilot.mjs';
-import { roadsR01 } from '../../../../lab/world/assets/roads/R01.mjs';
-import { roadsR02 } from '../../../../lab/world/assets/roads/R02.mjs';
-import { roadsR01R02 } from '../../../../lab/world/assets/roads/R01-R02.mjs';
+import { pilot } from '../../../../data/world/geography/pilot.mjs';
+import { roadsR01 } from '../../../../data/world/networks/legacy/R01.mjs';
+import { roadsR02 } from '../../../../data/world/networks/legacy/R02.mjs';
+import { roadsR01R02 } from '../../../../data/world/networks/legacy/R01-R02.mjs';
 import { generateRegion,hasProtectedCorrections } from './generate-r01.mjs';
 import { generateRegionalLinks } from './generate-r01-r02.mjs';
 import { generateR11Maritime } from './generate-r11-maritime.mjs';
@@ -12,7 +12,7 @@ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 if(!same(generateRegion(pilot,'R01'),roadsR01)||!same(generateRegion(pilot,'R02'),roadsR02)||!same(generateRegionalLinks(pilot,roadsR01,roadsR02),roadsR01R02))throw Error('Réseaux d’ancrage divergents : réconciliation explicite nécessaire');
 const r11=generateRegion(pilot,'R11'),m=generateR11Maritime(pilot,roadsR01,roadsR02,r11,roadsR01R02);
 const jobs=[['R11','roadsR11',r11],['R11-maritime','roadsR11Maritime',m]].map(([name,symbol,value])=>{
- const file=new URL('../../../../lab/world/assets/roads/'+name+'.mjs',import.meta.url);
+ const file=new URL('../../../../data/world/networks/legacy/'+name+'.mjs',import.meta.url);
  const prefix='// Référentiel généré explicitement ; ne pas régénérer au chargement.\nexport const '+symbol+' = ';
  return {file,prefix,output:prefix+JSON.stringify(value,null,2)+';\n',temp:new URL(name+'.mjs.tmp',file)};
 });

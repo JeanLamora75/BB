@@ -1,11 +1,11 @@
 import { readFile,writeFile,rename,unlink } from 'node:fs/promises';
-import { pilot } from '../../../../lab/world/assets/geometry/pilot.mjs';
-import { roadsR01 } from '../../../../lab/world/assets/roads/R01.mjs';
-import { roadsR02 } from '../../../../lab/world/assets/roads/R02.mjs';
-import { roadsR03 } from '../../../../lab/world/assets/roads/R03.mjs';
-import { roadsR01R02 } from '../../../../lab/world/assets/roads/R01-R02.mjs';
-import { roadsR01R03 } from '../../../../lab/world/assets/roads/R01-R03.mjs';
-import { roadsR02R03 } from '../../../../lab/world/assets/roads/R02-R03.mjs';
+import { pilot } from '../../../../data/world/geography/pilot.mjs';
+import { roadsR01 } from '../../../../data/world/networks/legacy/R01.mjs';
+import { roadsR02 } from '../../../../data/world/networks/legacy/R02.mjs';
+import { roadsR03 } from '../../../../data/world/networks/legacy/R03.mjs';
+import { roadsR01R02 } from '../../../../data/world/networks/legacy/R01-R02.mjs';
+import { roadsR01R03 } from '../../../../data/world/networks/legacy/R01-R03.mjs';
+import { roadsR02R03 } from '../../../../data/world/networks/legacy/R02-R03.mjs';
 import { generateRegion,hasProtectedCorrections } from './generate-r01.mjs';
 import { generateRegionalLinks } from './generate-r01-r02.mjs';
 import { generateR04Maritime } from './generate-r04-maritime.mjs';
@@ -19,7 +19,7 @@ const prior=[ab,ac,bc],d=generateRegion(pilot,'R04'),ad=generateRegionalLinks(pi
 if([ad,bd,cd].some(n=>n.routes.length))throw Error('Nouvelle possibilité terrestre : réconciliation explicite nécessaire avant désenclavement maritime');
 const m=generateR04Maritime(pilot,[a,b,c],d,prior);
 const jobs=[['R04','roadsR04',d],['R01-R04','roadsR01R04',ad],['R02-R04','roadsR02R04',bd],['R03-R04','roadsR03R04',cd],['R04-maritime','roadsR04Maritime',m]].map(([name,symbol,value])=>{
- const file=new URL('../../../../lab/world/assets/roads/'+name+'.mjs',import.meta.url);
+ const file=new URL('../../../../data/world/networks/legacy/'+name+'.mjs',import.meta.url);
  const prefix='// Référentiel généré explicitement ; ne pas régénérer au chargement.\nexport const '+symbol+' = ';
  return {file,prefix,output:prefix+JSON.stringify(value,null,2)+';\n',temp:new URL(name+'.mjs.tmp',file)};
 });
