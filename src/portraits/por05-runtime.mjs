@@ -75,7 +75,19 @@ async function tree(root,rel,entries){
   else if(item.isFile()&&item.name.endsWith('.py'))entries.push([name,digest(await safeRead(join(root,name)))]);
  }
 }
+// Share only concurrent verification, never reuse a completed integrity result.
+const epochInFlight=new Map();
 export async function effectiveResourceEpoch(player,{repo=repository,runtimeIdentity}={}){
+ const p=player?.portrait_config?.provenance;
+ if(!hex(p?.catalogueSha256)||!hex(p?.resourceManifestSha256)||!runtimeIdentity)return null;
+ const key=JSON.stringify([resolve(repo),runtimeIdentity,p.catalogueSha256,p.resourceManifestSha256]);
+ const existing=epochInFlight.get(key);
+ if(existing)return existing;
+ const pending=computeResourceEpoch(player,{repo,runtimeIdentity});
+ epochInFlight.set(key,pending);
+ try{return await pending;}finally{if(epochInFlight.get(key)===pending)epochInFlight.delete(key);}
+}
+async function computeResourceEpoch(player,{repo=repository,runtimeIdentity}={}){
  try{
   const root=await realpath(repo),p=player?.portrait_config?.provenance;
   if(!hex(p?.catalogueSha256)||!hex(p?.resourceManifestSha256)||!runtimeIdentity)return null;
