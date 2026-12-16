@@ -19,5 +19,11 @@
   },
   "blocker": {
     "name": "Bloqueur"
+  },
+  "runner": {
+    "name": "Coureur"
+  },
+  "troll_slayer": {
+    "name": "Tueur de trolls"
   }
 }

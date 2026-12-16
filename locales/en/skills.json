@@ -19,5 +19,17 @@
   },
   "leap": {
     "name": "Leap"
+  },
+  "tackle": {
+    "name": "Tackle"
+  },
+  "thickskull": {
+    "name": "Thick Skull"
+  },
+  "dauntless": {
+    "name": "Dauntless"
+  },
+  "frenzy": {
+    "name": "Frenzy"
   }
 }

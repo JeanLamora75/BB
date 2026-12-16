@@ -19,5 +19,11 @@
   },
   "blocker": {
     "name": "Blocker"
+  },
+  "runner": {
+    "name": "Runner"
+  },
+  "troll_slayer": {
+    "name": "Troll Slayer"
   }
 }

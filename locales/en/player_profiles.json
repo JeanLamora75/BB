@@ -34,5 +34,17 @@
   },
   "elf_wardancer": {
     "name": "Elf Wardancer"
+  },
+  "dwarf_blocker": {
+    "name": "Dwarf Blocker"
+  },
+  "dwarf_runner": {
+    "name": "Dwarf Runner"
+  },
+  "dwarf_blitzer": {
+    "name": "Dwarf Blitzer"
+  },
+  "dwarf_troll_slayer": {
+    "name": "Dwarf Troll Slayer"
   }
 }

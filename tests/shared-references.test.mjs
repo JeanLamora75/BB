@@ -5,8 +5,8 @@ import {loadSharedReferences,validateSharedReferences,renderEngineReferences,che
 import {SKILLS,TEAMS} from '../dist/index.js';
 const data=await loadSharedReferences();
 test('validated shared references and deterministic generated engine',async()=>{
- assert.deepEqual(Object.values(data).map(c=>Object.values(c).find(Array.isArray).length),[4,7,7,12,18]);
- assert.deepEqual(SKILLS,{Block:0,Dodge:1,SureHands:2,Pass:3,Catch:4,Sprint:5,Leap:6});
+ assert.deepEqual(Object.values(data).map(c=>Object.values(c).find(Array.isArray).length),[4,9,11,16,18]);
+ assert.deepEqual(SKILLS,{Block:0,Dodge:1,SureHands:2,Pass:3,Catch:4,Sprint:5,Leap:6,Tackle:7,ThickSkull:8,Dauntless:9,Frenzy:10});
  assert.equal(await readFile(new URL('../src/shared-references.generated.ts',import.meta.url),'utf8'),renderEngineReferences(data));
  await checkInitialTranslations(data);
 });
@@ -33,4 +33,8 @@ test('historical injuries preserve all business fields and unset recovery durati
  assert.deepEqual(Object.fromEntries(data.injuries.injuries.map(({id,durationHours,...v})=>[id,v])),expected);
  assert.ok(data.injuries.injuries.every(i=>i.durationHours===null));
  for(const change of [d=>d.injuries.injuries.pop(),d=>d.injuries.injuries[0].durationHours=-1,d=>d.injuries.injuries[0].niggle=0,d=>d.injuries.injuries[0].modifier={stat:'unknown',delta:-1}]){const copy=structuredClone(data);change(copy);assert.throws(()=>validateSharedReferences(copy));}
+});
+
+test('dwarf LRB6 profiles and skills',()=>{
+ assert.deepEqual(data.player_profiles.profiles.filter(p=>p.race==='dwarf'),[{"id":"dwarf_blocker","race":"dwarf","position":"blocker","ma":4,"st":3,"ag":2,"av":9,"cost":70000,"skills":["Block","Tackle","ThickSkull"]},{"id":"dwarf_runner","race":"dwarf","position":"runner","ma":6,"st":3,"ag":3,"av":8,"cost":80000,"skills":["SureHands","ThickSkull"]},{"id":"dwarf_blitzer","race":"dwarf","position":"blitzer","ma":5,"st":3,"ag":3,"av":9,"cost":80000,"skills":["Block","ThickSkull"]},{"id":"dwarf_troll_slayer","race":"dwarf","position":"troll-slayer","ma":5,"st":3,"ag":2,"av":8,"cost":90000,"skills":["Block","Dauntless","Frenzy","ThickSkull"]}]);
 });
