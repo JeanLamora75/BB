@@ -1,3 +1,4 @@
+import {performance} from 'node:perf_hooks';
 import {tmpdir} from 'node:os';
 import {resolve} from 'node:path';
 import {realpath} from 'node:fs/promises';
@@ -18,7 +19,8 @@ export async function createStudioPortraitService({db,matches,cacheRoot=process.
   if(cacheRoot===undefined||cacheRoot==='')cacheRoot=resolve(await realpath(tmpdir()),'bb-por04-runtime');
   await ensureCache(cacheRoot);
  }catch(e){e.bbDiagnostic='STUDIO_CACHE_PREPARATION';throw e;}
- const bridge=new NativeBridge({cacheRoot});
+ // Local administrative cold renders may queue behind another native operation.
+ const bridge=new NativeBridge({cacheRoot,queueMs:30000});
  const neutral=await prepareNeutral();
  // Explicit deployment values are optional; automatic local provisioning is the default.
  const secret=associationSecret===undefined?await localAssociationSecret(cacheRoot):typeof associationSecret==='string'&&/^[a-f0-9]{64}$/.test(associationSecret)?associationSecret:null;
@@ -30,7 +32,18 @@ export async function createStudioPortraitService({db,matches,cacheRoot=process.
   return typeof resourceEpoch==='string'&&/^[a-f0-9]{64}$/.test(resourceEpoch)?effective+':'+resourceEpoch:null;
  };
  const dependencies=nativeDependencies({bridge,customRoot:fileURLToPath(new URL('../../assets/portraits/',import.meta.url)),contextFor,compositionMode,resourceEpochFor:epochFor,associationSecret:secret});
- const resolver=new PortraitResolver({...dependencies,neutral,journal:event=>console.info(JSON.stringify(event)),
+ // Diagnostic local budget only; the shared resolver and game defaults remain unchanged.
+ // Each native operation retains its independent 30-second watchdog.
+ const timed=(phase,fn)=>async(...args)=>{
+  const start=performance.now();let ok=false;
+  try{const result=await fn(...args);ok=true;return result;}
+  finally{console.info(JSON.stringify({event:'portrait-resolution-timing',phase,elapsedMs:Math.round(performance.now()-start),ok}));}
+ };
+ const resolver=new PortraitResolver({...dependencies,
+  resourceEpochFor:timed('resource-epoch',dependencies.resourceEpochFor),
+  inspect:timed('inspect',dependencies.inspect),
+  materialize:timed('materialize',dependencies.materialize),
+  resolutionMs:65000,totalMs:70000,neutral,journal:event=>console.info(JSON.stringify(event)),
   authenticate:async r=>matches(r.request?.headers['x-bb-token'])?'studio-admin':null,
   // Data Studio is a local administrative session with access to all players.
   // Game visibility requires a separate authoritative adapter, never this one.
