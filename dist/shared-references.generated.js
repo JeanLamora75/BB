@@ -6,7 +6,11 @@ export const SKILL_IDS = {
     "Pass": 3,
     "Catch": 4,
     "Sprint": 5,
-    "Leap": 6
+    "Leap": 6,
+    "Tackle": 7,
+    "ThickSkull": 8,
+    "Dauntless": 9,
+    "Frenzy": 10
 };
 export const PLAYER_PROFILES = {
     "human_lineman": {
@@ -150,6 +154,61 @@ export const PLAYER_PROFILES = {
             "Block",
             "Dodge",
             "Leap"
+        ]
+    },
+    "dwarf_blocker": {
+        "race": "dwarf",
+        "position": "blocker",
+        "ma": 4,
+        "st": 3,
+        "ag": 2,
+        "av": 9,
+        "cost": 70000,
+        "skills": [
+            "Block",
+            "Tackle",
+            "ThickSkull"
+        ]
+    },
+    "dwarf_runner": {
+        "race": "dwarf",
+        "position": "runner",
+        "ma": 6,
+        "st": 3,
+        "ag": 3,
+        "av": 8,
+        "cost": 80000,
+        "skills": [
+            "SureHands",
+            "ThickSkull"
+        ]
+    },
+    "dwarf_blitzer": {
+        "race": "dwarf",
+        "position": "blitzer",
+        "ma": 5,
+        "st": 3,
+        "ag": 3,
+        "av": 9,
+        "cost": 80000,
+        "skills": [
+            "Block",
+            "ThickSkull"
+        ]
+    },
+    "dwarf_troll_slayer": {
+        "race": "dwarf",
+        "position": "troll-slayer",
+        "ma": 5,
+        "st": 3,
+        "ag": 2,
+        "av": 8,
+        "cost": 90000,
+        "skills": [
+            "Block",
+            "Dauntless",
+            "Frenzy",
+            "ThickSkull"
         ]
     }
 };
