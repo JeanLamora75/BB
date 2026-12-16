@@ -24,7 +24,7 @@ export async function portraitGeneration(action,data,{experimental=false}={}){
   const timer=setTimeout(()=>{child.kill();finish(unavailable());},30000);
   child.on('error',()=>finish(unavailable()));child.stdin.on('error',()=>finish(unavailable()));
   child.stdout.on('data',chunk=>{output+=chunk;if(Buffer.byteLength(output)>1048576){child.kill();finish(unavailable());}});
-  child.on('close',code=>{if(code!==0)return finish(unavailable());try{const result=JSON.parse(output);if(result.ok===false)return finish(Object.assign(Error(result.code),{status:result.code==='COMPOSITION_FAILED'?503:400}));finish(null,result);}catch{finish(unavailable());}});
+  child.on('close',code=>{if(code!==0)return finish(unavailable());try{const result=JSON.parse(output);if(result.ok===false)return finish(Object.assign(Error(result.code),{code:result.code,status:result.code==='COMPOSITION_FAILED'?503:400}));finish(null,result);}catch{finish(unavailable());}});
   child.stdin.end(payload);
  });
 }
