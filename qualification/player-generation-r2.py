@@ -26,7 +26,7 @@ with sync_playwright() as pw:
  page.locator("#playersOpen").click()
  d=open_form(page)
  preview(d,2,50,1)
- expect(d.get_by_text("Portrait composé et vérifié",exact=True)).to_be_visible()
+ expect(d.locator("tbody tr td").last).to_contain_text("Portrait composé et vérifié")
  expect(page.locator("[data-generation-report]")).to_have_count(0)
  d.get_by_role("button",name="Confirmer le lot",exact=True).click()
  report(page,[1,2,1,1,1,0,1])
