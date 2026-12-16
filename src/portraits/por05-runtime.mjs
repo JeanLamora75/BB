@@ -130,7 +130,7 @@ export async function runtimeAttestation({cacheRoot,secret,python,repo=repositor
   }
   let result;
   try{
-   const {stdout}=await exec(executable,['-c',probe],{timeout:2500,maxBuffer:16384,windowsHide:true});
+   const {stdout}=await exec(executable,['-B','-c',probe],{timeout:2500,maxBuffer:16384,windowsHide:true});
    const parsed=JSON.parse(stdout);const files=await fingerprint(parsed.files);
    if(files[0][0]!==executable||!Array.isArray(parsed.identity)||parsed.identity.length!==6)throw Error('identity');
    result={executable,identity:parsed.identity,files};
