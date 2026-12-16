@@ -1,5 +1,7 @@
 # Générateur automatique de joueurs — Référentiel fonctionnel définitif
 
+> **Révision normative R2 — 16 décembre 2026 (Amelia, décisions du propriétaire A01–A04).** La règle « Pas de portrait, pas de joueur » prévaut sur toute disposition contraire de la version initiale conservée intégralement ci-dessous. Voir §11. Les qualifications passées restent des preuves historiques, non des preuves du contrat R2.
+
 John — Product Manager — BMAD 6.12.4 — BB — 15 décembre 2026.
 
 **Qualification fonctionnelle clôturée : 38 décisions GEN-D01 à GEN-D38 validées par le propriétaire.** 50 critères de recette consolidés, à démontrer techniquement. 44 champs PostgreSQL, 8 stories, 3 lots, 4 campagnes groupées. Aucune implémentation ni nouvelle preuve technique revendiquée.
@@ -233,3 +235,54 @@ Contrôles statistiques sur tirages reproductibles et critères définis avant l
 Activer exclusivement Amelia, développeur BMAD v6.12.4, projet BB. Consulter le présent référentiel intégral et préserver ses 38 décisions, 50 critères, 44 champs, 8 stories, 3 lots et 4 campagnes.
 
 Commencer exclusivement GEN-DEV01 sur spike/player-generation, branche dédiée issue du commit POR06 de référence. Implémenter le moteur de génération conformément aux décisions validées : identité PL07.2, âge uniforme, morphologie PL07.1, naissance uniforme, profil sportif exact, initialisation des champs et configurations graphiques autorisées. Respecter les exceptions graphiques et profils absents. Préparer la future prévisualisation exacte et la transaction atomique sans commencer GEN-DEV02. Réutiliser les preuves, grouper les qualifications nouvelles et signaler les limitations réelles ; la faisabilité technique détaillée, notamment la protection durable contre les doubles insertions, reste à qualifier. Aucun rejeu historique injustifié, aucun autre agent, aucune reprise POR07/POR08, aucune modification main ou Jira.
+
+
+## 11. Révision normative R2 — Portrait obligatoire
+
+Base R1 immuable : [884b151e9fdbda81e2bcfb1c354ac4f0a0f4e321](https://github.com/JeanLamora75/BB/blob/884b151e9fdbda81e2bcfb1c354ac4f0a0f4e321/docs/architecture/player-generation/referentiel-fonctionnel.md). Les 38 identifiants GEN-D01–38, 50 identifiants GEN-CA01–50, 44 champs, 8 stories, 3 lots et 4 campagnes historiques sont conservés sans renumérotation. Cette révision a priorité sur le texte R1 pour les règles ci-dessous.
+
+### Arbitrages du propriétaire
+
+| ID | Décision validée |
+|---|---|
+| A01 | Pas de portrait, pas de joueur. Création partielle des seuls joueurs disposant d'un portrait. |
+| A02 | Création partielle automatique après la confirmation habituelle du lot, sans confirmation supplémentaire ; compte rendu final. |
+| A03 | Portrait effectivement composé et vérifié avant l'enregistrement. |
+| A04 | Abandon de la génération différée ; joueurs existants préservés, y compris ceux sans portrait. |
+
+### Contrat R2 applicable
+
+| Décision R1 | Règle R2 |
+|---|---|
+| GEN-D04, D26, D37 | Ratio demandé et effectifs entiers validés au tirage ; le sous-lot admissible peut avoir un ratio différent après exclusions. Aucun nouveau tirage, remplacement de sexe ni compensation implicite. D26 reste obligatoire. |
+| GEN-D13, D22 | Configuration procédurale en mode production, catalogue homologué de l'identité exacte, validation native, composition V2 effective et contrôle du résultat avant toute insertion. Catalogue candidat/absent, configuration invalide ou erreur de composition : joueur écarté avec diagnostic. Aucun substitut neutre ne vaut portrait admissible. |
+| GEN-D23 | Retirée du périmètre des nouvelles opérations de génération ; pas d'action de rattrapage individuelle/par lot. Aucun effacement ni modification des joueurs historiques et aucune remise en cause des fonctionnalités portrait existantes hors générateur. |
+| GEN-D27, D30 | Aperçu sans insertion ; confirmation des joueurs réellement tirés et admissibles, sans nouveau tirage. Transaction atomique pour le sous-lot admissible ; aucun joueur écarté ne doit être inséré. Un échec SQL du sous-lot entraîne son rollback intégral. |
+| GEN-D33, D34 | Protections transactionnelles et de révision conservées, y compris les références graphiques actives ; pas de double insertion, ni de remplacement silencieux d'un portrait. |
+| GEN-D38 | Compte rendu authentifié : quantité demandée, créations effectivement confirmées, effectifs H/F demandés et confirmés, nombre écarté et diagnostics graphiques. Zéro admissible = zéro insertion et résultat explicite, sans faux succès de création. Anciennes preuves et reçus préservés selon leur version. |
+
+Le champ portrait_config est obligatoire **dans le parcours de génération automatique d'un nouveau joueur**, avec provenance autorisée et composition vérifiée ; portrait_path reste NULL pour le portrait procédural. Aucun changement de DDL ni de contrainte globale NOT NULL : les joueurs anciens et les autres parcours ne sont pas migrés. Le portrait composé n'implique pas l'enregistrement d'un nouvel asset graphique permanent. La dérogation POR03 concernant le fond natif opaque reste applicable. La composition de qualification technique ne constitue pas une nouvelle campagne artistique.
+
+### Critères R2 modifiés ou à consolider
+
+| ID | Règle d'acceptation R2 | Statut initial R2 |
+|---|---|---|
+| GEN-CA05, CA06 | Lot masculin ou féminin possible lorsque le catalogue exact est autorisé et tous les autres référentiels sont disponibles ; sinon refus des joueurs non admissibles, sans substitution. | À requalifier pour la persistance ; preuves de tirage R1 conservées. |
+| GEN-CA07 | Effectifs tirés exacts selon le ratio entier validé ; effectifs confirmés égaux au sous-lot admissible, sans compensation. | À requalifier pour le sous-lot. |
+| GEN-CA37 | Configuration de production automatiquement générée, validée et effectivement composée puis vérifiée avant insertion ; configuration exacte persistée. | Ouvert. |
+| GEN-CA38 | Aucune configuration candidate et aucun joueur inadmissible ne sont persistés. | Protection R1 conservée ; branche négative R2 à démontrer. |
+| GEN-CA39 | Catalogue absent ou non homologué : aucun joueur concerné créé, diagnostic explicite. | À requalifier (contrat inversé). |
+| GEN-CA40 | Erreur graphique contrôlée : aucun joueur concerné créé, diagnostic explicite. | À requalifier (contrat inversé). |
+| GEN-CA41 | Aucune substitution entre sexes ou races ; absence de catalogue exact bloque le joueur concerné. | Protection R1 conservée ; branche négative R2 à démontrer. |
+| GEN-CA42 | Retiré par A04 ; identifiant et preuve partielle R1 conservés, non applicable à R2. | N/A, jamais comptabilisé comme PASS. |
+| GEN-CA45 | Sous-lot confirmé identique aux joueurs admissibles de l'aperçu, sans nouveau tirage ni altération ; exclusions explicites. | À requalifier. |
+| GEN-CA46 | Sous-lot admissible enregistré dans une transaction atomique ; rollback de ce sous-lot en cas d'échec SQL. | À requalifier. |
+| GEN-CA50 | Rapport exact des demandes, créations confirmées, exclusions et effectifs ; récupération et authentification conformes à la version du reçu. | À requalifier. |
+
+CA36, CA43–44 et CA47–49 : formulations et acquis R1 préservés ; vérifier les invariants aux frontières nouvelles du sous-lot et du reçu (pas de campagne historique rejouée). Les autres critères restent inchangés. GEN-S06 exclut la génération différée ; GEN-S07/S08 suivent le sous-lot admissible. Bilan R1 historique : 48 acquis, CA37 ouvert, CA42 partiel ; les 3 lots, WIN01–05, R47–49, RES01–03 et CA50-P01–P06 restent qualifiés dans leurs périmètres originaux. Bilan R2 : 49 critères applicables + CA42 N/A, aucune clôture globale tant que les nouveaux comportements ne sont pas démontrés. Ne pas présenter N/A comme une réussite ni comptabiliser automatiquement les anciennes preuves des règles modifiées.
+
+### Intégration graphique et limites
+
+HOM-HUM-M-01 : validation artistique du propriétaire datée du 15 décembre 2026 ; HOM-A01–A04 inchangés. Seul l'humain masculin est concerné ; 125 références artistiquement validées constituent le périmètre cible, non une autorisation technique de toutes leurs combinaisons. L'activation exige qualification des compatibilités et ressources exactes, manifeste, versions du moteur V2 et persistance native. B07/B07-v2 historiques restent lisibles ; seul B07-v3 est retenu pour les nouveaux portraits. Carnation et iris originaux, douze palettes capillaires, dérogation fond opaque, GAP12 et autres limites préservés. Autres identités restent candidates ou indisponibles. Aucun nouveau rendu artistique, aucun asset nouveau, aucun rejeu historique, aucun déploiement réel, aucune modification main ou Jira ; POR07/POR08 restent suspendus.
+
+Le dossier [qualification-gen-dev03.md](qualification-gen-dev03.md) est une photographie historique inaltérée. Le suivi R2 est distinct : [qualification-hom-hum-m-01.md](qualification-hom-hum-m-01.md).
