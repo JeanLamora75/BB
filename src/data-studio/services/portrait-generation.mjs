@@ -14,7 +14,7 @@ export async function portraitGeneration(action,data,{experimental=false}={}){
   return {ok:true,config};
  }
  if(action==='generate'&&(typeof data.existing!=='boolean'||typeof data.replace!=='boolean'||data.existing!==data.replace))fail('EXPLICIT_REPLACEMENT_REQUIRED');
- if(['validate','preview'].includes(action)&&(!data.config||typeof data.config!=='object'||Array.isArray(data.config)))fail('INVALID_STRUCTURE');
+ if(['validate','preview','verify-composition'].includes(action)&&(!data.config||typeof data.config!=='object'||Array.isArray(data.config)))fail('INVALID_STRUCTURE');
  const payload=JSON.stringify({action,race:data.race,gender:data.gender,config:data.config,mode:experimental?'qualification':'production'});
  return new Promise((resolve,reject)=>{
   const child=spawn(process.env.BB_PORTRAIT_PYTHON||(process.platform==='win32'?'python':'python3'),['-m','scripts.portraits.v2.por02.studio_generation'],{cwd:root,stdio:['pipe','pipe','ignore'],windowsHide:true});

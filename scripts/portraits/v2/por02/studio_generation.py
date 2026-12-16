@@ -25,7 +25,9 @@ def main():
         raise ValueError("INVALID_MODE")
     race, gender = request["race"], request["gender"]
     action = request["action"]
-    if action in ("validate", "preview"):
+    if action in ("validate", "preview", "verify-composition"):
+        if action == "verify-composition" and mode != "production":
+            return {"ok": False, "code": "PRODUCTION_MODE_REQUIRED"}
         config = request["config"]
         errors = validate_player({"race_id": race, "gender": gender, "portrait_config": config}, permanent_paths=set())
         if errors:
@@ -36,6 +38,12 @@ def main():
                 composer.prepare(config, mode)
                 return {"ok": True, "config": config}
             result = composer.compose({"config": config, "mode": mode, "context": {}})
+            if action == "verify-composition":
+                # Composer has decoded the full PNG and verified exact pixels, RGBA and nonempty alpha.
+                metrics = result["metrics"]
+                return {"ok": True, "verification": {"width": 512, "height": 512, "mode": "RGBA",
+                        "pngSha256": metrics["pngSha256"], "pixelSha256": metrics["pixelSha256"],
+                        "alphaStatus": metrics["alphaStatus"], "provenance": result["provenance"]}}
             with Image.open(io.BytesIO(base64.b64decode(result["png"]))) as master:
                 master.load()
                 image = master.resize((256, 256), Image.Resampling.LANCZOS)

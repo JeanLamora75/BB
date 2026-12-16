@@ -32,29 +32,39 @@ export async function openPlayerGeneration({api,afterCommit}){
  function render(){
   preview.replaceChildren();
   if(!batch)return;
-  preview.append(h('p',batch.batch.players.length+' joueurs prévisualisés — aucun enregistrement préalable.'));
+  const r=batch.receipt.report;
+  preview.append(h('p',r.requested+' demandés — '+r.created+' admissibles — '+r.excluded+' écartés. Aucun enregistrement préalable.'));
+  if(r.excluded)showDiagnostics(preview,r.diagnostics);
   const table=h('table'),head=h('thead'),row=h('tr');
   for(const k of ['Nom','Sexe','Âge','Taille','Poids','Naissance','MA/ST/AG/AV','Valeur','Compétences','Portrait'])row.append(h('th',k));head.append(row);table.append(head);
   const body=h('tbody');
   for(const p of batch.batch.players){const tr=h('tr');tr.dataset.playerId=p.id;
-   for(const v of [p.first_name+' '+p.last_name,p.gender,p.age,p.height_cm,p.weight_kg,p.birthplace_id,[p.ma,p.st,p.ag,p.av].join('/'),p.value,p.skills.join(', '),p.portrait_config?'Configuration disponible':'Indisponible'])tr.append(h('td',String(v)));
+   for(const v of [p.first_name+' '+p.last_name,p.gender,p.age,p.height_cm,p.weight_kg,p.birthplace_id,[p.ma,p.st,p.ag,p.av].join('/'),p.value,p.skills.join(', '),p.portrait_config?'Portrait composé et vérifié':'Indisponible'])tr.append(h('td',String(v)));
    const details=h('details');details.append(h('summary','Fiche complète'),h('pre',JSON.stringify(p,null,2)));tr.lastChild.append(details);body.append(tr);
   }table.append(body);preview.append(table);
+ }
+ function showDiagnostics(container,diagnostics){
+  const details=h('details');details.append(h('summary','Diagnostics graphiques ('+diagnostics.length+')'));
+  const list=h('ul');for(const d of diagnostics)list.append(h('li',d.gender+' — '+d.code+' — '+d.id));
+  details.append(list);container.append(details);
  }
  function showReport(response,receipt){
   if(response.id!==receipt.id||response.quantity!==receipt.ids.length||JSON.stringify(response.ids)!==JSON.stringify(receipt.ids))throw Error('Réponse non reconnue');
   const r=response.report;
-  if(Object.hasOwn(receipt,'report')){
+  if(receipt.report?.version===2){
+   if(!r||JSON.stringify(r)!==JSON.stringify(receipt.report)||r.created!==response.quantity||r.male+r.female!==r.created||r.requested!==r.created+r.excluded)throw Error('Compte rendu non reconnu');
+  }else if(Object.hasOwn(receipt,'report')){
    if(!r||!['created','male','female','portraitsPending'].every(k=>Number.isSafeInteger(r[k])&&r[k]>=0&&r[k]<=response.quantity&&r[k]===receipt.report[k])||r.created!==response.quantity||r.male+r.female!==r.created)throw Error('Compte rendu non reconnu');
   }else if(r!==null)throw Error('Compte rendu historique non reconnu');
   sessionStorage.removeItem(pendingKey);uncertain=false;batch=null;completed=true;
   title.textContent='Compte rendu de génération';dialog.setAttribute('aria-label','Compte rendu de génération');
   form.hidden=true;summary.hidden=true;preview.replaceChildren();
-  status.textContent=response.replayed?'Confirmation récupérée — aucun nouveau joueur créé.':'Lot confirmé et enregistré.';
+  status.textContent=response.quantity===0?'Aucun joueur créé : aucun portrait admissible.':response.replayed?'Confirmation récupérée — aucun nouveau joueur créé.':'Lot admissible confirmé et enregistré.';
   const report=h('dl');report.dataset.generationReport='';
   const item=(label,value)=>{report.append(h('dt',label),h('dd',String(value)));};
   item('Joueurs créés',response.quantity);
-  if(r){item('Masculins',r.male);item('Féminins',r.female);item('Portraits restant à générer',r.portraitsPending);}
+  if(r?.version===2){item('Joueurs demandés',r.requested);item('Masculins demandés',r.requestedMale);item('Féminins demandés',r.requestedFemale);item('Masculins créés',r.male);item('Féminins créés',r.female);item('Joueurs écartés',r.excluded);if(r.excluded)showDiagnostics(preview,r.diagnostics);}
+  else if(r){item('Masculins',r.male);item('Féminins',r.female);item('Portraits restant à générer',r.portraitsPending);}
   else preview.append(h('p','Reçu historique : répartition et portraits indisponibles dans le compte rendu.'));
   preview.append(report);actions.replaceChildren(close);close.textContent='Terminer';close.focus();
  }
@@ -63,7 +73,7 @@ export async function openPlayerGeneration({api,afterCommit}){
   if(batch){await request('cancel',{id:batch.batch.id});batch=null;render();}
   const c=counts(),data={race:race.value,position:position.value,quantity:Number(quantity.value),malePercent:Number(ratio.value)};
   if(c.adjusted)data.confirmedMale=c.male;
-  batch=await request('preview',data);render();status.textContent='Lot prêt à confirmer.';
+  batch=await request('preview',data);render();status.textContent=batch.batch.players.length?'Lot admissible prêt à confirmer.':'Aucun portrait admissible : la confirmation ne créera aucun joueur.';
  }));
  const commit=button('Confirmer le lot',()=>run(async()=>{
   sessionStorage.setItem(pendingKey,JSON.stringify(batch.receipt));
