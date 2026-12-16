@@ -35,7 +35,7 @@ jobs:
       - name: V2 full suite
         run: |
           set -o pipefail
-          python -m unittest discover -s scripts/portraits/v2/tests -v 2>&1 | tee "$RUNNER_TEMP/bb21-tests.log"
+          PYTHONPATH=. python tests/portraits/current-v2-suite.py 2>&1 | tee "$RUNNER_TEMP/bb21-tests.log"
       - name: Measure real PNG geometry
         if: always()
         run: python -m scripts.portraits.v2.geometry_inventory --commit "$GITHUB_SHA" --output "$RUNNER_TEMP/bb21-geometry.json"

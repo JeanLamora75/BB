@@ -19,6 +19,10 @@ export declare const SKILLS: Readonly<{
     readonly Catch: 4;
     readonly Sprint: 5;
     readonly Leap: 6;
+    readonly Tackle: 7;
+    readonly ThickSkull: 8;
+    readonly Dauntless: 9;
+    readonly Frenzy: 10;
 }>;
 export declare function skillMask(ids: readonly number[]): Uint32Array;
 export declare function hasSkill(m: Uint32Array, id: number): boolean;
