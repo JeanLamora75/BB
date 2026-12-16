@@ -87,11 +87,16 @@ export async function effectiveResourceEpoch(player,{repo=repository,runtimeIden
   const entries=[[catalogue,digest(c)],[manifest,digest(m)]];
   const resources=JSON.parse(m.toString()).resources;
   if(!resources||typeof resources!=='object'||Array.isArray(resources)||!Object.keys(resources).length)return null;
-  for(const name of Object.keys(resources).sort()){
-   if(!hex(resources[name])||name.includes('\\')||name.split('/').some(x=>!x||x==='.'||x==='..')||isAbsolute(name))return null;
-   const path=join(root,...name.split('/'));if(!within(root,path))return null;
-   const actual=digest(await safeRead(path));if(actual!==resources[name])return null;
-   entries.push([name,actual]);
+  const names=Object.keys(resources).sort();
+  // Bound concurrent disk reads; preserve deterministic epoch ordering.
+  for(let offset=0;offset<names.length;offset+=16){
+   const batch=await Promise.all(names.slice(offset,offset+16).map(async name=>{
+    if(!hex(resources[name])||name.includes('\\')||name.split('/').some(x=>!x||x==='.'||x==='..')||isAbsolute(name))throw Error('unsafe resource name');
+    const path=join(root,...name.split('/'));if(!within(root,path))throw Error('unsafe resource path');
+    const actual=digest(await safeRead(path));if(actual!==resources[name])throw Error('resource digest mismatch');
+    return [name,actual];
+   }));
+   entries.push(...batch);
   }
   await tree(root,'scripts/portraits/v2',entries);
   return digest(Buffer.from(JSON.stringify(['POR05-epoch-v1',runtimeIdentity,hostname(),platform(),arch(),release(),entries])));
