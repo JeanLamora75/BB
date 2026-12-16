@@ -25,11 +25,25 @@ export async function createStudioPortraitService({db,matches,cacheRoot=process.
  // Explicit deployment values are optional; automatic local provisioning is the default.
  const secret=associationSecret===undefined?await localAssociationSecret(cacheRoot):typeof associationSecret==='string'&&/^[a-f0-9]{64}$/.test(associationSecret)?associationSecret:null;
  const identity=await runtimeAttestation({cacheRoot,secret,python:bridge.python});
+ // Data Studio trusts the verified resource snapshot for this local session.
+ // Restart Studio after changing graphic resources or the composition engine.
+ // Failed attestations are never cached; native projection remains independent.
+ const sessionEpochs=new Map();
  const epochFor=async player=>{
-  const effective=await effectiveResourceEpoch(player,{runtimeIdentity:identity});
-  if(!effective)return null;
-  if(resourceEpoch===undefined)return effective;
-  return typeof resourceEpoch==='string'&&/^[a-f0-9]{64}$/.test(resourceEpoch)?effective+':'+resourceEpoch:null;
+  const p=player?.portrait_config?.provenance;
+  if(!identity||! /^[a-f0-9]{64}$/.test(p?.catalogueSha256??'')||! /^[a-f0-9]{64}$/.test(p?.resourceManifestSha256??''))return null;
+  const key=p.catalogueSha256+':'+p.resourceManifestSha256;
+  if(sessionEpochs.has(key))return sessionEpochs.get(key);
+  const pending=(async()=>{
+   const effective=await effectiveResourceEpoch(player,{runtimeIdentity:identity});
+   if(!effective)return null;
+   if(resourceEpoch===undefined)return effective;
+   return typeof resourceEpoch==='string'&&/^[a-f0-9]{64}$/.test(resourceEpoch)?effective+':'+resourceEpoch:null;
+  })();
+  if(sessionEpochs.size>=32)return pending;
+  sessionEpochs.set(key,pending);
+  try{const value=await pending;if(!value)sessionEpochs.delete(key);return value;}
+  catch(e){sessionEpochs.delete(key);throw e;}
  };
  const dependencies=nativeDependencies({bridge,customRoot:fileURLToPath(new URL('../../assets/portraits/',import.meta.url)),contextFor,compositionMode,resourceEpochFor:epochFor,associationSecret:secret});
  // Diagnostic local budget only; the shared resolver and game defaults remain unchanged.
