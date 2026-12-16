@@ -86,8 +86,11 @@ def _validate_graphics(config, catalogue, manifest, root, *, production, verify_
             error("PALETTE_NOT_APPLICABLE", role=role)
         else:
             check_ref(role, value, options)
-    if "compatibility" in row and not errors and not approved(config, row):
-        error("UNPROVEN_GRAPHIC_COMBINATION")
+    if "compatibility" in row:
+        if not errors and not approved(config, row):
+            error("UNPROVEN_GRAPHIC_COMBINATION")
+        if production and config["generation"]["mode"] != "production":
+            error("PRODUCTION_MODE_REQUIRED")
     if verify_resources:
         for name, expected in manifest["resources"].items():
             try:

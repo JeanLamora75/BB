@@ -16,9 +16,6 @@ def main():
     config = current.get("portrait_config")
     errors = validate_player(current, permanent_paths=paths)
     if not errors and config is not None:
-        if request.get("normalize"):
-            config = synchronize_palette_defaults(config)
-            current["portrait_config"] = config
         p = config["provenance"]
         archive = root / "docs/architecture/por01/bundle"
         try:
@@ -29,6 +26,13 @@ def main():
                 return json.loads(data)
             catalogue = read("catalogue", p["catalogueSha256"])
             manifest = read("manifest", p["resourceManifestSha256"])
+            identity = config["identity"]
+            exact = any("compatibility" in row and (row["speciesId"], row["gender"]) ==
+                        (identity["speciesId"], identity["gender"]) for row in catalogue["species"])
+            # In exact selections, an absent palette is evidence-bound, not a default to fill.
+            if request.get("normalize") and not exact:
+                config = synchronize_palette_defaults(config)
+                current["portrait_config"] = config
             errors = validate_graphics(config, catalogue, manifest, root)
             errors.extend(validate_engine(p, manifest))
         except (OSError, ValueError, KeyError):

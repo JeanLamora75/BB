@@ -5,9 +5,17 @@ import json
 import sys
 from pathlib import Path
 from PIL import Image
-from .generator import Generator
+from .generator import Generator, MAN
 from ..por01.validation import validate_player
 from ..por03.composer import Composer, Rejected
+
+ACTIVE_HUMAN_MALE = "dfe7a985371c4da6968ab6fca3e80969c91af5bb538be81507be4644850c93ab"
+
+def generator_for_identity(root, race, gender, mode):
+    # The historical default stays frozen; only the authorised live identity is routed.
+    if mode == "production" and (race, gender) == ("human", "male"):
+        return Generator(root, ACTIVE_HUMAN_MALE, MAN)
+    return Generator(root)
 
 def main():
     request = json.load(sys.stdin)
@@ -41,7 +49,7 @@ def main():
             return {"ok": False, "code": "HISTORICAL_REFERENCE_UNAVAILABLE"}
         except Exception:
             return {"ok": False, "code": "COMPOSITION_FAILED"}
-    g = Generator(root)
+    g = generator_for_identity(root, race, gender, mode)
     row = next((r for r in g.catalogue["species"] if (r["speciesId"], r["gender"]) == (race, gender)), None)
     if action == "catalogue":
         if row is None:
