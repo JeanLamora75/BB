@@ -11,10 +11,12 @@ from ..por03.composer import Composer, Rejected
 
 ACTIVE_HUMAN_MALE = "dfe7a985371c4da6968ab6fca3e80969c91af5bb538be81507be4644850c93ab"
 
+ACTIVE_MALE = {"human": ACTIVE_HUMAN_MALE, **{"orc":"658ba2e1d96f5e74b43437434c8888b0fa8f08026156622df00bb3fef07a9007","elf":"3261f6e7773a92f5f3618f2572d388f38cd79da9a7ff56644086a55f23dad3e7","dwarf":"9e78e1c0cb2f45734fb2b6b4f2d1766ae9582ea97ec7f2fbc02e1110c380f866"}}
+
 def generator_for_identity(root, race, gender, mode):
-    # The historical default stays frozen; only the authorised live identity is routed.
-    if mode == "production" and (race, gender) == ("human", "male"):
-        return Generator(root, ACTIVE_HUMAN_MALE, MAN)
+    # Qualification retains the historical archive; production routes exact identities.
+    if mode == "production" and gender == "male" and race in ACTIVE_MALE:
+        return Generator(root, ACTIVE_MALE[race], MAN)
     return Generator(root)
 
 def main():
