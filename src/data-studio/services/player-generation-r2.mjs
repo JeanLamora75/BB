@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto';
 import {loadGenerationSnapshot,generatePlayerBatch} from './player-generation.mjs';
-import {portraitGeneration} from './portrait-generation.mjs';
+import {portraitGeneration,createPortraitGenerationSession} from './portrait-generation.mjs';
 import {validatePortraitWrite} from './portrait-write-contract.mjs';
 
 const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
@@ -32,12 +32,15 @@ export function assertR2Portrait(p,snapshot,verification){
  if(!verification||verification.configSha256!==generationDigest(c)||!hex(verification.pngSha256)||!hex(verification.pixelSha256)||verification.width!==512||verification.height!==512||verification.mode!=='RGBA'||!['PASS','OPAQUE_BACKGROUND_ACCEPTED'].includes(verification.alphaStatus))fail('COMPOSITION_FAILED');
 }
 
-export async function generateR2PlayerBatch(snapshot,input,{limit=1000,compose=async p=>portraitGeneration('verify-composition',{race:p.race_id,gender:p.gender,config:p.portrait_config})}={}){
+export async function generateR2PlayerBatch(snapshot,input,{limit=1000,compose}={}){
+ const session=createPortraitGenerationSession();
+ try{
+ const verifyComposition=compose??(p=>portraitGeneration('verify-composition',{race:p.race_id,gender:p.gender,config:p.portrait_config},{session}));
  const portrait=async (race,gender)=>{
   const graphic=snapshot.graphics[gender];
   if(!graphic?.allowed)return {config:null,diagnostic:graphic?.diagnostic??(graphic?.status==='candidate'?'NOT_HOMOLOGATED':'CATALOGUE_UNAVAILABLE')};
   try{
-   const {config}=await portraitGeneration('generate',{race,gender,existing:false,replace:false});
+   const {config}=await portraitGeneration('generate',{race,gender,existing:false,replace:false},{session});
    if(!same(config?.provenance,graphic.provenance))return {config:null,diagnostic:'GRAPHIC_REFERENCE_CHANGED'};
    return {config};
   }catch(e){return {config:null,diagnostic:diagnostic(e)};}
@@ -48,7 +51,7 @@ export async function generateR2PlayerBatch(snapshot,input,{limit=1000,compose=a
  const verify=async p=>{
   if(!p.portrait_config){return {diagnostic:{id:p.id,gender:p.gender,code:byId.get(p.id)??'PORTRAIT_GENERATOR_UNAVAILABLE'}};}
   try{
-   const result=await compose(p);
+   const result=await verifyComposition(p);
    const v=result?.verification;
    if(result?.ok!==true||!v||!Object.entries(p.portrait_config.provenance).every(([k,value])=>v.provenance?.[k]===value))fail('COMPOSITION_FAILED');
    const proof={configSha256:generationDigest(p.portrait_config),pngSha256:v.pngSha256,pixelSha256:v.pixelSha256,width:v.width,height:v.height,mode:v.mode,alphaStatus:v.alphaStatus};
@@ -56,10 +59,11 @@ export async function generateR2PlayerBatch(snapshot,input,{limit=1000,compose=a
    return {player:p,proof};
   }catch(e){return {diagnostic:{id:p.id,gender:p.gender,code:diagnostic(e,'COMPOSITION_FAILED')}};}
  };
- // Bound composition concurrency and preserve original player order.
+ // Bound queued work and preserve original player order; the worker serializes composition.
  for(let offset=0;offset<original.players.length;offset+=2){
   const results=await Promise.all(original.players.slice(offset,offset+2).map(verify));
   for(const result of results){if(result.diagnostic)diagnostics.push(result.diagnostic);else{players.push(result.player);compositions[result.player.id]=result.proof;}}
  }
  return freeze({id:original.id,race:input.race,referenceRevision:snapshot.revision,ratio:original.ratio,players,diagnostics,compositions});
+ }finally{session.close();}
 }
