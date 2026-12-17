@@ -31,7 +31,7 @@ export function createAuthHandler({store, mailer=null, secure=false, now=Date.no
   const allowIp = limiter({now,keyLimit:20,globalLimit:40});
   const cookieOptions={secure};
   const set=(name,value,age)=>makeCookie(name,value,age,cookieOptions);
-  return async function handle(req,res,route,send,origin) {
+  return async function handle(req,res,route,send,origin,serveWorld) {
     const path=route.path;
     const json=(status,data)=>send(req,res,status,JSON.stringify(data),'application/json; charset=utf-8');
     const page=(status,title,body,extra={})=>send(req,res,status,html(title,body),'text/html; charset=utf-8',
@@ -41,7 +41,7 @@ export function createAuthHandler({store, mailer=null, secure=false, now=Date.no
     const rawSession=cookie(req,sessionName);
     const getSession=()=>validToken(rawSession)?store.session(digest(rawSession)):null;
     const isAuthForm=Object.hasOwn(titles,path)||path==='/logout';
-    if (!isAuthForm && !['private-api','private-page'].includes(route.kind)) return false;
+    if (!isAuthForm && !['private-api','private-page','private-world'].includes(route.kind)) return false;
     if (isAuthForm) {
       if (req.method==='POST') {
         if(req.headers.origin!==origin) throw error(403);
@@ -104,6 +104,12 @@ export function createAuthHandler({store, mailer=null, secure=false, now=Date.no
       return page(200,titles[path],content,{'Set-Cookie':set(csrfName,value,3600)});
     }
     const session=await getSession();
+    if(route.kind==='private-world') {
+      if(!session) return send(req,res,404,'Introuvable');
+      if(!session.initialized_at) return json(403,{error:'forbidden'});
+      if(!['GET','HEAD'].includes(req.method)) return methodDenied();
+      return serveWorld(req,res,route,send);
+    }
     if(route.kind==='private-api') {
       if(!session) return json(401,{error:'authentication_required'});
       if(path==='/api/session') {
@@ -127,7 +133,7 @@ export function createAuthHandler({store, mailer=null, secure=false, now=Date.no
     const value=validToken(csrf)?csrf:token();
     return send(req,res,200,gamePage(path,session,form('/logout',value,'','Se déconnecter')),'text/html; charset=utf-8',{
       'Set-Cookie':set(csrfName,value,3600),
-      'Content-Security-Policy':"default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+      'Content-Security-Policy':"default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src 'self'; frame-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
     });
   };
 }

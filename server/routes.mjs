@@ -1,3 +1,4 @@
+import {isWorldResource} from './world/resources.mjs';
 // APP01: route identifiers are independent of physical file paths.
 export const publicRoutes = Object.freeze([
   '/', '/register', '/login', '/forgot-password', '/reset-password', '/legal', '/privacy',
@@ -15,6 +16,7 @@ export const presentationAssets = Object.freeze({
   '/static/roughby-shell.css': ['app/shell/shell.css','text/css; charset=utf-8'],
   '/static/roughby-shell.mjs': ['app/shell/shell.mjs','text/javascript; charset=utf-8'],
   '/static/roughby-module-ui.mjs': ['app/shared/module-ui.mjs','text/javascript; charset=utf-8'],
+  '/static/roughby-world.mjs': ['app/world/shell-module.mjs','text/javascript; charset=utf-8'],
   '/static/roughby-office.mjs': ['app/office/office.mjs','text/javascript; charset=utf-8'],
   '/static/roughby-onboarding.mjs': ['app/onboarding/onboarding.mjs','text/javascript; charset=utf-8'],
   '/static/roughby-unavailable.mjs': ['app/shell/unavailable.mjs','text/javascript; charset=utf-8'],
@@ -43,6 +45,7 @@ export function classifyRequestTarget(target) {
   if (path === '/api' || path.startsWith('/api/')) return { kind: 'private-api', path };
   if (gameRoutes.includes(path)) return { kind: 'private-page', path };
   if (publicRoutes.includes(path)) return { kind: 'public-page', path };
+  if (isWorldResource(path)) return {kind:'private-world',path};
   if (Object.hasOwn(presentationAssets,path)) return { kind: 'public-asset', path };
   return null;
 }
