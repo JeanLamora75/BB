@@ -8,6 +8,7 @@ import { Artwork, validateBootstrap, presentationBounds, verifiedBlob } from '..
 
 import { V3Artwork } from '../../dist/world/presentation/v3-artwork.mjs';
 const $ = id => document.getElementById(id);
+const isFounding = new URLSearchParams(location.search).get('founding') === '1' && window.parent!==window;
 const isLab = new URLSearchParams(location.search).get('lab') === '1';
 document.body.dataset.worldContext = isLab ? 'lab' : 'official';
 // Geographic consultation only: open means a map can be inspected, not that
@@ -224,7 +225,10 @@ async function start() {
     } else {
       const destination = repository.getDestination(view.destinationId), d = navigation.getDestination();
       title.textContent = destination.americanName;
-      if (!isLab) context('Club', ['État du club indisponible. Aucun voyage, défi ou match ne peut être engagé.']);
+      if (isFounding){
+        context('Implantation',['Sélectionnez un village admissible. Aucun déplacement.']);
+        button(destination.category==='P'?'Choisir ce village':'Destination non admissible','founding:'+view.destinationId,destination.category==='P');
+      }else if (!isLab) context('Club', ['État du club indisponible. Aucun voyage, défi ou match ne peut être engagé.']);
       else if (view.kind === 'challenge') context('Défi accepté', ['Défi simulé accepté. Aucun match réel ni progression.', d.teams.find(t => t.id === view.challenge.opponentId).name]);
       else {
         context('Équipes', d.teams.length ? ['Équipes fictives disponibles'] : ['Équipes fictives disponibles', 'Aucune équipe disponible.']);
@@ -240,6 +244,7 @@ async function start() {
     if(key==='group:all')closeGroup();
     else if(key.startsWith('region:'))transition(navigation.selectRegion(key.slice(7)));
     else if(key.startsWith('destination:'))transition(navigation.selectDestination(key.slice(12)),null,true);
+    else if(isFounding&&key.startsWith('founding:'))window.parent.postMessage({type:'roughby:founding-destination',id:key.slice(9)},location.origin);
     else if(isLab&&key.startsWith('team:'))transition(navigation.selectOpponent(key.slice(5)),null,true);
   });
   function targetOf(node) {

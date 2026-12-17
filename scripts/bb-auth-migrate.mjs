@@ -12,6 +12,8 @@ export async function migrateGameSchema(admin,secrets,target) {
   const checksum=createHash('sha256').update(sql).digest('hex');
   const clubSql=await readFile(new URL('../server/persistence/migrations/002-club-config.sql',import.meta.url),'utf8');
   const clubChecksum=createHash('sha256').update(clubSql).digest('hex');
+  const foundationSql=await readFile(new URL('../server/persistence/migrations/003-club-initialization.sql',import.meta.url),'utf8');
+  const foundationChecksum=createHash('sha256').update(foundationSql).digest('hex');
   await admin.query('SELECT pg_advisory_lock(55433,3)');
   let db;
   try {
@@ -33,7 +35,7 @@ export async function migrateGameSchema(admin,secrets,target) {
         await db.query('INSERT INTO bb_game.migrations VALUES (1,$1)',[checksum]);
       } else {
         const {rows}=await db.query('SELECT version,checksum FROM bb_game.migrations');
-        if(!rows.some(r=>r.version===1&&r.checksum===checksum) || rows.some(r=>r.version!==1&&(r.version!==2||r.checksum!==clubChecksum))) throw Error('Historique APP03 incompatible');
+        if(!rows.some(r=>r.version===1&&r.checksum===checksum) || rows.some(r=>!((r.version===1&&r.checksum===checksum)||(r.version===2&&r.checksum===clubChecksum)||(r.version===3&&r.checksum===foundationChecksum)))) throw Error('Historique APP03 incompatible');
       }
       const {rows:clubHistory}=await db.query('SELECT checksum FROM bb_game.migrations WHERE version=2');
       if(!clubHistory.length){
@@ -48,6 +50,15 @@ export async function migrateGameSchema(admin,secrets,target) {
       await db.query(`GRANT USAGE ON SCHEMA bb_game TO ${role};
         GRANT SELECT, INSERT, UPDATE, DELETE ON bb_game.accounts, bb_game.sessions, bb_game.password_reset_tokens TO ${role};
         GRANT SELECT ON bb_game.managers, bb_game.clubs TO ${role}`);
+      const {rows:[foundation]}=await db.query("SELECT to_regclass('public.players') IS NOT NULL AND to_regclass('public.destinations') IS NOT NULL AS ready, EXISTS(SELECT 1 FROM bb_game.migrations WHERE version=3) AS migrated");
+      if(foundation.ready){
+        if(!foundation.migrated){await db.query(foundationSql);await db.query('INSERT INTO bb_game.migrations VALUES (3,$1)',[foundationChecksum]);}
+        await db.query(`GRANT USAGE ON SCHEMA public TO ${role};
+          GRANT SELECT(id,american_name,category) ON public.destinations TO ${role};
+          GRANT SELECT(id,first_name,last_name,race_id,position_id,ma,st,ag,av,club_id) ON public.players TO ${role};
+          GRANT SELECT, INSERT, UPDATE(state,diagnostic,updated_at,draft,proofs) ON bb_game.club_initializations TO ${role};
+          GRANT EXECUTE ON FUNCTION bb_game.complete_club_initialization(uuid) TO ${role}`);
+      }
       await db.query('COMMIT');
     } catch(e) {await db.query('ROLLBACK');throw e;}
     const {pool}=await createPool(target,'runtime',localGameUrl(target,secrets));

@@ -1,10 +1,11 @@
-import {drawClubComposition,validateClubConfig} from './config.mjs';
+import {drawClubComposition,validateClubConfig,validCompositions} from './config.mjs';
 
 // Only the orchestration layer decides the composition. Existing individual
 // generator owns all sporting, demographic and morphological draws.
-export async function prepareClubRoster(config,race,{loadSnapshot,generateBatch,db,choose}={}){
+export async function prepareClubRoster(config,race,{loadSnapshot,generateBatch,db,choose,composition:reserved}={}){
  const frozen=validateClubConfig(config);
- const composition=drawClubComposition(frozen,race,choose);
+ const composition=reserved??drawClubComposition(frozen,race,choose);
+ if(!Object.hasOwn(frozen.races,race)||!validCompositions(frozen.races[race],frozen.size).some(v=>Object.keys(v).length===Object.keys(composition).length&&Object.entries(v).every(([k,n])=>composition[k]===n)))throw Error("Invalid reserved composition");
  const generator=(!loadSnapshot||!generateBatch)?await import('../../src/data-studio/services/player-generation.mjs'):null;
  const snapshot=await (loadSnapshot??generator.loadGenerationSnapshot)(db,race);
  const players=[];

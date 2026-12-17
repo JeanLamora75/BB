@@ -26,7 +26,7 @@ async function fields(req) {
   return out;
 }
 
-export function createAuthHandler({store, mailer=null, secure=false, now=Date.now}={}) {
+export function createAuthHandler({store, clubInitialization=null, mailer=null, secure=false, now=Date.now}={}) {
   const allow = limiter({now});
   const allowIp = limiter({now,keyLimit:20,globalLimit:40});
   const cookieOptions={secure};
@@ -106,12 +106,35 @@ export function createAuthHandler({store, mailer=null, secure=false, now=Date.no
     const session=await getSession();
     if(route.kind==='private-world') {
       if(!session) return send(req,res,404,'Introuvable');
-      if(!session.initialized_at) return json(403,{error:'forbidden'});
+      if(!session.initialized_at&&!clubInitialization) return json(403,{error:'forbidden'});
+      if(!session.initialized_at&&path==='/app/world/index.html'&&req.url!==path+'?founding=1')return json(403,{error:'forbidden'});
       if(!['GET','HEAD'].includes(req.method)) return methodDenied();
-      return serveWorld(req,res,route,send);
+      return serveWorld(req,res,route,send,{founding:!session.initialized_at&&!!clubInitialization});
     }
     if(route.kind==='private-api') {
       if(!session) return json(401,{error:'authentication_required'});
+      const portraitMatch=/^\/api\/club-portrait\/([a-f0-9-]{36})$/.exec(path);
+      if(path==='/api/club-banner'||portraitMatch){
+        if(!clubInitialization||!session.initialized_at)return json(404,{error:'not_found'});
+        if(!['GET','HEAD'].includes(req.method))return methodDenied();
+        const bytes=await clubInitialization.artwork(session.account_id,portraitMatch?'portrait':'banner',portraitMatch?.[1]).catch(()=>null);
+        return bytes?send(req,res,200,bytes,'image/png'):json(404,{error:'not_found'});
+      }
+      if(path==='/api/club-initialization'){
+        if(!clubInitialization)return json(503,{error:'initialization_unavailable'});
+        if(req.method==='GET'){
+          const csrf=cookie(req,csrfName);const value=validToken(csrf)?csrf:token();
+          const data=await clubInitialization.status(session.account_id);
+          return send(req,res,200,JSON.stringify({...data,csrf:value}),'application/json; charset=utf-8',{'Set-Cookie':set(csrfName,value,3600)});
+        }
+        if(req.method!=='POST')return send(req,res,405,'Méthode non autorisée',undefined,{Allow:'GET, HEAD, POST'});
+        if(req.headers.origin!==origin)throw error(403);
+        const data=await fields(req);if(!validToken(data.csrf)||!equal(data.csrf,cookie(req,csrfName)))throw error(403);
+        const {csrf,...input}=data;const resume=Object.keys(input).length===1&&input.resume==='true';
+        if(!allow('club:'+session.account_id))throw error(429);
+        if(session.initialized_at)return json(200,await clubInitialization.status(session.account_id));
+        return json(200,await clubInitialization.start(session.account_id,resume?null:input));
+      }
       if(path==='/api/session') {
         if(!['GET','HEAD'].includes(req.method)) return methodDenied();
         if(req.method==='GET')await store.activity?.(session.account_id);
@@ -123,6 +146,7 @@ export function createAuthHandler({store, mailer=null, secure=false, now=Date.no
         if(session.club_id!==match[1]) return json(403,{error:'forbidden'});
         if(!['GET','HEAD'].includes(req.method)) return methodDenied();
         if(req.method==='GET')await store.activity?.(session.account_id);
+        if(clubInitialization&&session.initialized_at){const data=await clubInitialization.status(session.account_id);if(data.club)return json(200,{...data.club,initialized:true});}
         return json(200,{id:session.club_id,name:session.club_name,initialized:!!session.initialized_at});
       }
       return json(404,{error:'not_found'});

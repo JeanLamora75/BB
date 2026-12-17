@@ -28,6 +28,11 @@ if (!/^\d+$/.test(rawPort) || Number(rawPort) > 65535) {
         if (typeof mailer !== 'function') throw Error('Transport invalide');
       }
       auth = {store:postgresAuthStore(pool),mailer};
+      const {rows:[foundation]}=await pool.query("SELECT to_regclass('bb_game.club_initializations') IS NOT NULL AS ready");
+      if(foundation.ready){
+        const [{createClubInitialization},{postgresClubRepository},{productionClubPortraits}]=await Promise.all([import('../server/club/initialization.mjs'),import('../server/club/repository.mjs'),import('../server/club/portraits.mjs')]);
+        auth.clubInitialization=createClubInitialization({repository:postgresClubRepository(pool),portraits:productionClubPortraits});
+      }
     } else console.log('APP03 : PostgreSQL non configuré, accès privé fermé.');
   } catch {
     if(pool) await pool.end().catch(()=>{});

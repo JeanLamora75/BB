@@ -79,11 +79,11 @@ export function createWorldResources(root){
     }
     return safeRead(path.slice(1));
   }
-  return async function serve(req,res,route,send){
+  return async function serve(req,res,route,send,{founding=false}={}){
     const path=route.path;
     if(path==='/app/world/index.html'){
       // Never allow the query-activated standalone Lab mode on the game server.
-      if(req.url!==path)return send(req,res,404,'Introuvable');
+      if(req.url!==path+(founding?'?founding=1':''))return send(req,res,404,'Introuvable');
       try{
         await Promise.all(runtime.map(s=>safeRead('dist/world/'+s)));
         const html=(await asset(path)).toString('utf8');

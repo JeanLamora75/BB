@@ -22,7 +22,7 @@ try {
   stage = "migration des noms et preparation des bases";
   await bootstrap(client, secrets);
   stage = "migration APP03";
-  for (const target of ["app","test"]) await migrateGameSchema(client,secrets,target);
+  for (const target of ["test","app"]) await migrateGameSchema(client,secrets,target);
   stage = "verification des connexions applicatives";
   for (const target of ['app','test']) {
     const db = await createDatabase(target, { secrets });
