@@ -1,6 +1,5 @@
 import { WorldRepository } from '../../dist/world/repository.js';
 import { Navigation } from '../../dist/world/navigation.js';
-import { createPilotScenario } from '../../dist/world/simulation.js';
 import { resolveCluster } from '../../dist/world/density.js';
 import { renderMap, regionCandidates, renderRegionalLabels } from '../../dist/world/presentation/renderer.mjs';
 import { bindMapInteraction } from '../../dist/world/presentation/interaction.mjs';
@@ -9,9 +8,23 @@ import { Artwork, validateBootstrap, presentationBounds, verifiedBlob } from '..
 
 import { V3Artwork } from '../../dist/world/presentation/v3-artwork.mjs';
 const $ = id => document.getElementById(id);
+const isLab = new URLSearchParams(location.search).get('lab') === '1';
+// Geographic consultation only: open means a map can be inspected, not that
+// the club has unlocked a region or may travel there.
+function geographicView(repository) {
+  return { id: 'geography-only', accessibleRegionIds: repository.getRegions().map(r => r.regionId),
+    lockedDestinationIds: [], teams: [] };
+}
+if (isLab) {
+  document.title = 'BB World Lab — Simulation';
+  $('mode-control').hidden = false;
+  document.querySelectorAll('.wm-brand p span').forEach(node => { node.textContent = 'Simulation — aucun effet sur le jeu'; });
+} else {
+  document.querySelector('h1 .wm-lab-title').textContent = 'Atlas du Monde';
+}
 const map = $('map'), geometry = $('geometry'), markers = $('markers'), panel = $('panel-body'), title = $('panel-title');
 const status = message => {
-  $('status').textContent = message;
+  $('status').textContent = isLab ? message : message.replace(' · défi simulé', ' · consultation géographique');
   // Only successful unqualified RUN notices can disappear visually in player World.
   const routine = /^RUN R00 — (?:eco|standard|hd)(?: avec cadre)? · défi simulé$/.test(message);
   $('status').dataset.routine = String(routine);
@@ -55,7 +68,7 @@ function worldRegionRow(name, id, accessible) {
   label.textContent = name;
   const state = document.createElement('span');
   state.className = 'wm-region-state';
-  state.textContent = accessible ? 'Accessible' : 'Verrouillée';
+  state.textContent = isLab ? (accessible ? 'Accessible' : 'Verrouillée') : 'Consultable';
   b.append(icon, label, state);
   panel.append(b);
 }
@@ -70,7 +83,8 @@ async function start() {
   const boot=diagnostic?null:validateBootstrap(await (async()=>{const r=await fetch(new URL('manifest.json',base),{cache:'no-store'});if(!r.ok)throw Error('manifeste RUN absent');return r.json()})());
   const framed=boot?{...pilot,regions:pilot.regions.map(r=>{const a=boot.assets[boot.profiles.standard.maps[r.regionId].fund], [x,y,width,height]=a.viewBounds;return {...r,viewBounds:{x,y,width,height},assetIds:Object.values(boot.profiles).map(p=>p.maps[r.regionId].fund)}})}:pilot;
   const repository = new WorldRepository(framed);
-  const navigation = new Navigation(repository, createPilotScenario(repository, 'S01'), viewport());
+  const demoScenario = isLab ? (await import('../../lab/world/demo.mjs')).demoScenario : null;
+  const navigation = new Navigation(repository, isLab ? demoScenario(repository, 'S01') : geographicView(repository), viewport());
   let items = [], previousRegion = null, groupMembers = null, groupKey = null, hovered = null, drawing = false;
   function focusKey(key) {
     if (!key) return false;
@@ -170,23 +184,23 @@ async function start() {
   function transition(result, restore = null, preserveGroup = false) {
     interaction.cancel();
     if (!result.ok) { status(reasons[result.reason] ?? `Action indisponible : ${result.reason}`); return; }
-    if (!preserveGroup) clearGroup(); if(!artwork)status('Rendu géographique provisoire — équipes et défi simulés.'); draw(); if (!focusKey(restore)) title.focus();
+    if (!preserveGroup) clearGroup(); if(!artwork)status(isLab?'Rendu géographique provisoire — équipes et défi simulés.':'Rendu géographique provisoire — consultation uniquement.'); draw(); if (!focusKey(restore)) title.focus();
   }
   function draw() {
     const { view, mode } = navigation.getState();
-    $('back').disabled = view.kind === 'world'; $('lab-controls').hidden = mode !== 'lab';
+    $('back').disabled = view.kind === 'world'; $('lab-controls').hidden = !isLab || mode !== 'lab';
     $('panel').dataset.view = view.kind;
     document.body.dataset.view = view.kind;
     document.body.dataset.mode = mode;
     $('world-progress').hidden = view.kind !== 'world';
-    $('world-segments').hidden = view.kind !== 'world';
-    $('panel-kind').textContent = { world: 'Carte du monde', region: 'Région', destination: 'Destination', challenge: 'Défi simulé' }[view.kind];
+    $('world-segments').hidden = !isLab || view.kind !== 'world';
+    $('panel-kind').textContent = (isLab?'Simulation · ':'Consultation · ') + { world: 'Carte du monde', region: 'Région', destination: 'Destination', challenge: 'Défi simulé' }[view.kind];
     panel.replaceChildren(); drawMap();
     if (view.kind === 'world') {
       title.textContent = 'Les régions';
       const regions = navigation.getRegions();
       const accessible = regions.filter(r => r.access === 'accessible').length;
-      $('world-progress').textContent = `${accessible} / ${regions.length} régions accessibles`;
+      $('world-progress').textContent = isLab ? `${accessible} / ${regions.length} régions accessibles (simulation)` : 'État du club indisponible — consultation uniquement.';
       $('world-segments').replaceChildren(...regions.map(r => {
         const segment = document.createElement('span');
         segment.dataset.access = r.access === 'accessible' ? 'open' : 'locked';
@@ -200,16 +214,17 @@ async function start() {
       title.textContent = repository.getRegion(view.regionId).name;
       const list = navigation.getDestinationsForRegion();
       if (groupMembers) button('Toutes les destinations', 'group:all');
-      if (!list.length) context('Destinations', ['Aucune destination pilote dans cette région.']);
+      if (!list.length) context('Destinations', [isLab?'Aucune destination pilote dans cette région.':'Aucune destination répertoriée dans cette région.']);
       for (const d of list) {
         if (groupMembers && !groupMembers.includes(d.destinationId)) continue;
         const destination = repository.getDestination(d.destinationId);
-        button(`${destination.americanName} — ${d.access === 'locked' ? 'verrouillée' : 'accessible'}`, `destination:${d.destinationId}`, d.access !== 'locked');
+        button(isLab ? `${destination.americanName} — ${d.access === 'locked' ? 'verrouillée' : 'accessible'}` : destination.americanName, `destination:${d.destinationId}`, d.access !== 'locked');
       }
     } else {
       const destination = repository.getDestination(view.destinationId), d = navigation.getDestination();
       title.textContent = destination.americanName;
-      if (view.kind === 'challenge') context('Défi accepté', ['Défi simulé accepté. Aucun match réel ni progression.', d.teams.find(t => t.id === view.challenge.opponentId).name]);
+      if (!isLab) context('Club', ['État du club indisponible. Aucun voyage, défi ou match ne peut être engagé.']);
+      else if (view.kind === 'challenge') context('Défi accepté', ['Défi simulé accepté. Aucun match réel ni progression.', d.teams.find(t => t.id === view.challenge.opponentId).name]);
       else {
         context('Équipes', d.teams.length ? ['Équipes fictives disponibles'] : ['Équipes fictives disponibles', 'Aucune équipe disponible.']);
         for (const team of d.teams) button(team.name, `team:${team.id}`, true);
@@ -224,7 +239,7 @@ async function start() {
     if(key==='group:all')closeGroup();
     else if(key.startsWith('region:'))transition(navigation.selectRegion(key.slice(7)));
     else if(key.startsWith('destination:'))transition(navigation.selectDestination(key.slice(12)),null,true);
-    else if(key.startsWith('team:'))transition(navigation.selectOpponent(key.slice(5)),null,true);
+    else if(isLab&&key.startsWith('team:'))transition(navigation.selectOpponent(key.slice(5)),null,true);
   });
   function targetOf(node) {
     const marker = node?.closest('[data-item]');
@@ -274,9 +289,11 @@ async function start() {
   $('frame').addEventListener('change',()=>{artwork?.retry();drawMap()});
   $('retry-art').addEventListener('click',()=>{artwork?.retry();drawMap()});
   window.addEventListener('pagehide',()=>{releaseV3Symbols();v3?.disable();artwork?.cancel();artwork?.clear()});
-  $('mode').addEventListener('change', () => { interaction.cancel(); navigation.setMode($('mode').value); draw(); });
-  $('scenario').addEventListener('change', () => transition(navigation.setScenario(createPilotScenario(repository, $('scenario').value))));
-  $('reset').addEventListener('click', () => transition(navigation.reset()));
+  if (isLab) {
+    $('mode').addEventListener('change', () => { interaction.cancel(); navigation.setMode($('mode').value); draw(); });
+    $('scenario').addEventListener('change', () => transition(navigation.setScenario(demoScenario(repository, $('scenario').value))));
+    $('reset').addEventListener('click', () => transition(navigation.reset()));
+  }
   $('controls').addEventListener('click', event => {
     const action = event.target.closest('[data-camera]')?.dataset.camera;
     if (!action) return;
@@ -300,13 +317,13 @@ async function start() {
     if (next.width === current.width && next.height === current.height) return;
     interaction.cancel(); navigation.resize(next); drawMap();
   }).observe(map);
-  status(artwork?'Chargement des ressources RUN…':'Rendu géographique provisoire — équipes et défi simulés.'); draw(); void startStandardMap();
+  status(artwork?'Chargement des ressources RUN…':isLab?'Rendu géographique provisoire — équipes et défi simulés.':'Rendu géographique provisoire — consultation uniquement.'); draw(); void startStandardMap();
 }
 start().catch(error => {
-  status(`World Lab indisponible : ${error.message}. Générer le corpus avec pnpm run build:world.`);
+  status(`${isLab?'World Lab':'Atlas du Monde'} indisponible : ${error.message}. Générer le corpus avec pnpm run build:world.`);
   document.body.dataset.artRecovery = 'true';
   const retry = $('retry-art');
-  retry.textContent = 'Relancer le Lab';
+  retry.textContent = isLab?'Relancer le Lab':'Relancer la carte';
   // A bootstrap failure may have happened before the artwork retry listener was bound.
   retry.addEventListener('click', event => { event.stopImmediatePropagation(); location.reload(); }, {capture:true, once:true});
 });

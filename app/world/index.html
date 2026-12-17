@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>BB World Lab — Spike</title>
+  <title>BB — Atlas du Monde</title>
   <link rel="stylesheet" href="./styles/style.css">
   <link rel="stylesheet" href="./styles/wm-da04-runtime.css">
   <link rel="stylesheet" href="./styles/wm-da04-panels.css">
@@ -15,8 +15,8 @@
 </head>
 <body class="wm-medieval" data-view="world" data-mode="player">
   <header>
-    <div class="wm-brand"><img id="wm-hdr01" class="wm-hdr01" alt="" width="720" height="240" hidden><span class="wm-brand-mark" aria-hidden="true">RB</span><div class="wm-brand-copy"><h1 class="wm-title"><span class="wm-lab-title">BB World Lab</span><span class="wm-atlas-title">Atlas du Monde</span></h1><p><span class="wm-lab-title">Spike · Cartographie RUN candidate</span><span class="wm-atlas-title">Campagne simulée</span></p></div></div>
-    <label>Mode <select id="mode"><option value="player">Joueur</option><option value="lab">Laboratoire</option></select></label>
+    <div class="wm-brand"><img id="wm-hdr01" class="wm-hdr01" alt="" width="720" height="240" hidden><span class="wm-brand-mark" aria-hidden="true">RB</span><div class="wm-brand-copy"><h1 class="wm-title"><span class="wm-lab-title">BB World Lab</span><span class="wm-atlas-title">Atlas du Monde</span></h1><p><span class="wm-lab-title">Consultation géographique</span><span class="wm-atlas-title">Consultation géographique</span></p></div></div>
+    <label id="mode-control" hidden>Mode <select id="mode"><option value="player">Joueur</option><option value="lab">Laboratoire</option></select></label>
     <select id="cartography" hidden disabled aria-label="Cartographie"><option value="v3" selected>Standard</option></select><output id="v3-status" role="status" aria-live="polite">Cartographie standard — chargement…</output>
     <label class="wm-technical">Profil <select id="profile"><option value="auto">Auto</option><option value="eco">Économique</option><option value="standard">Standard</option><option value="hd">HD</option></select></label>
     <label class="wm-technical"><input id="frame" type="checkbox"> Cadre décoratif</label>
@@ -26,7 +26,7 @@
       <button class="wm-action wm-action-secondary" id="reset" type="button">Réinitialiser</button>
     </div>
   </header>
-  <p id="status" role="status" aria-live="polite">Chargement du corpus pilote…</p>
+  <p id="status" role="status" aria-live="polite">Chargement de la carte…</p>
   <main>
     <section class="map-section" aria-label="Carte">
       <div class="wm-map-tools">
