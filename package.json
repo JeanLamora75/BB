@@ -20,7 +20,9 @@
     "references:generate": "node scripts/shared-references.mjs",
     "references:check": "node scripts/shared-references.mjs --check",
     "start": "node scripts/bb-app-server.mjs",
-    "test:app": "node --test tests/application-foundation.test.mjs"
+    "test:app": "node --test tests/application-foundation.test.mjs",
+    "db:auth:migrate": "node scripts/bb-auth-migrate.mjs",
+    "test:auth": "node --test tests/application-authentication.test.mjs tests/application-authentication-postgres.test.mjs"
   },
   "devDependencies": {
     "typescript": "5.8.3"
