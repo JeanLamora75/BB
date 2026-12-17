@@ -13,10 +13,12 @@ if (!/^\d+$/.test(rawPort) || Number(rawPort) > 65535) {
 } else {
   let pool, auth;
   try {
-    if (process.env.BB_AUTH_DATABASE_URL) {
-      const { createPool } = await import('../server/persistence/postgres.mjs');
+    const { readCredentials } = await import('../src/data-studio/database.mjs');
+    const secrets = await readCredentials().catch(e=>{if(e.code==='ENOENT') return null;throw e;});
+    if (process.env.BB_AUTH_DATABASE_URL || secrets) {
+      const { createPool, localGameUrl } = await import('../server/persistence/postgres.mjs');
       const { postgresAuthStore } = await import('../server/persistence/auth-store.mjs');
-      ({pool} = await createPool('app','runtime',process.env.BB_AUTH_DATABASE_URL));
+      ({pool} = await createPool('app','runtime',process.env.BB_AUTH_DATABASE_URL ?? localGameUrl('app',secrets)));
       await pool.query('SELECT a.id FROM bb_game.accounts a LEFT JOIN bb_game.sessions s ON s.account_id=a.id LEFT JOIN bb_game.password_reset_tokens r ON r.account_id=a.id LEFT JOIN bb_game.managers m ON m.account_id=a.id LEFT JOIN bb_game.clubs c ON c.manager_id=m.id LIMIT 0');
       let mailer = null;
       if (process.env.BB_AUTH_MAILER_MODULE) {

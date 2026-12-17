@@ -8,12 +8,12 @@ import { digest, token } from '../server/auth/security.mjs';
 test('APP03 : garde de configuration DB, refus de bb/owner et de connexions distantes',()=>{
   for(const url of [
     'postgres://bb_game_test_app:fake@127.0.0.1/bb',
-    'postgres://bb_owner:fake@127.0.0.1/bb_game_test',
-    'postgres://bb_game_test_app:fake@remote.test/bb_game_test',
+    'postgres://bb_owner:fake@127.0.0.1/bb_test',
+    'postgres://bb_game_test_app:fake@remote.test/bb_test',
     'postgres://bb_game_test_app:fake@127.0.0.1/bb_game',
-    'postgres://bb_game_test_app:fake@127.0.0.1/bb_game_test?user=bb_owner',
+    'postgres://bb_game_test_app:fake@127.0.0.1/bb_test?user=bb_owner',
   ])assert.throws(()=>connection('test','runtime',url));
-  assert.equal(connection('test','runtime','postgres://bb_game_test_app:fake@127.0.0.1/bb_game_test').identity.database,'bb_game_test');
+  assert.equal(connection('test','runtime','postgres://bb_game_test_app:fake@127.0.0.1/bb_test').identity.database,'bb_test');
 });
 
 test('APP03 : PostgreSQL réel, base de test dédiée exclusivement', {skip:!process.env.BB_AUTH_TEST_DATABASE_URL}, async()=>{

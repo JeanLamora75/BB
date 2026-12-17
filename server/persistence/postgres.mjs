@@ -1,12 +1,23 @@
 import pg from 'pg';
+import { createHmac } from 'node:crypto';
+import { connectionOptions } from '../../src/data-studio/database.mjs';
+export function gameCredentials(target,secrets) {
+  const base=connectionOptions(target,secrets);
+  const identity=identities[target];
+  return {...base,user:identity.runtime,password:createHmac('sha256',base.password).update('BB APP03 runtime '+target).digest('hex')};
+}
+export function localGameUrl(target,secrets) {
+  const o=gameCredentials(target,secrets);
+  return `postgresql://${o.user}:${o.password}@${o.host}:${o.port}/${o.database}`;
+}
 const identities = Object.freeze({
-  app: { database: 'bb_game', owner: 'bb_game_owner', runtime: 'bb_game_app' },
-  test: { database: 'bb_game_test', owner: 'bb_game_test_owner', runtime: 'bb_game_test_app' },
+  app: { database: 'bb', owner: 'bb_owner', runtime: 'bb_game_app' },
+  test: { database: 'bb_test', owner: 'bb_owner', runtime: 'bb_game_test_app' },
 });
 
 export function connection(target, purpose, url) {
   const identity = identities[target];
-  if (!identity || !['owner', 'runtime'].includes(purpose) || !url) throw Error('Configuration PostgreSQL APP03 manquante');
+  if (!identity || purpose !== 'runtime' || !url) throw Error('Configuration PostgreSQL APP03 manquante');
   const parsed = new URL(url);
   if (!['postgres:', 'postgresql:'].includes(parsed.protocol) ||
       !['127.0.0.1', 'localhost', '[::1]'].includes(parsed.hostname) ||
@@ -29,7 +40,7 @@ export async function assertIdentity(db, identity, purpose) {
     throw Error('Identité PostgreSQL APP03 incompatible');
   }
   const { rows } = await db.query(`SELECT datname FROM pg_database
-    WHERE datname IN ('bb','bb_test','bb_game','bb_game_test')
+    WHERE datname IN ('bb','bb_test')
       AND datname <> current_database() AND has_database_privilege(current_user, oid, 'CONNECT')`);
   if (rows.length) throw Error('Isolation PostgreSQL APP03 insuffisante');
   if (purpose === 'runtime') {

@@ -16,4 +16,4 @@ Node.js 22 ou supérieur. Sur Windows, lancer `Start-BB.bat` ; en ligne de comma
 
 ### Comptes APP03
 
-Préparer les bases PostgreSQL de jeu dédiées et exécuter la migration versionnée selon le [contrat APP03](docs/architecture/application/authentication-contract.md). Les variables privées BB_AUTH_MIGRATION_URL et BB_AUTH_DATABASE_URL ne doivent pas être versionnées. Les comptes sont accessibles après migration et configuration du serveur ; le service de récupération e-mail reste désactivé sans transport configuré. Tests : `node --test tests/application-authentication.test.mjs tests/application-authentication-postgres.test.mjs`.
+Exécuter `node scripts/data-studio/init-db.mjs` pour ajouter le schéma APP03 aux bases existantes bb et bb_test. Aucun nouveau serveur ou base requis. Lancer ensuite Start-BB.bat. Voir le [contrat APP03](docs/architecture/application/authentication-contract.md). La récupération e-mail reste désactivée sans transport configuré. Tests : `node --test tests/application-authentication.test.mjs tests/application-authentication-postgres.test.mjs`.

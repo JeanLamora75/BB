@@ -12,64 +12,21 @@ Mot de passe : 12 à 128 caractères (512 octets maximum), scrypt-v1 salé
 (16 octets aléatoires, N=32768, r=8, p=3, sortie 32 octets), limite de deux
 hachages simultanés. Aucune nouvelle dépendance.
 
-## Infrastructure PostgreSQL isolée
-L'audit de src/data-studio/database.mjs et scripts/data-studio/bootstrap-core.mjs
-confirme le cluster local et les rôles bb_owner/bb_app/bb_test du Data Studio.
-Réutiliser le moteur PostgreSQL et le pilote pg déjà présent, mais ne pas
-réutiliser ces rôles, leurs fichiers de secrets ni leurs bases bb/bb_test.
-Deux nouvelles bases, quatre rôles sans privilèges globaux ni appartenance :
-- bb_game : propriétaire bb_game_owner ; compte de service bb_game_app.
-- bb_game_test : propriétaire bb_game_test_owner ; service bb_game_test_app.
-L'administration locale doit créer ces rôles/bases sur le cluster existant.
-Aucune provision ni mutation de ce cluster n'a été exécutée à distance.
-Les URLs de connexion sont fournies explicitement par environnement, jamais
-versionnées ; hôtes loopback uniquement, identités exactes, aucun paramètre URL.
-Les comptes de service ne doivent avoir accès à aucune autre base BB ; le
-contrôle d'identité refuse un rôle privilégié ou membre d'un autre rôle.
-En cas de doute, arrêter et vérifier les droits plutôt que les élargir.
-
-### Préparation locale (administrateur du cluster)
-À exécuter une seule fois après contrôle de l'absence de collisions, via psql
-sur le cluster BB existant. Ne pas exécuter sur un cluster tiers ou modifier
-les rôles historiques ; si une base ou un rôle existe, vérifier son identité.
-Les commandes \password demandent le secret sans le mettre dans le dépôt.
-
-```sql
-CREATE ROLE bb_game_owner LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
-CREATE ROLE bb_game_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
-CREATE ROLE bb_game_test_owner LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
-CREATE ROLE bb_game_test_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
-\password bb_game_owner
-\password bb_game_app
-\password bb_game_test_owner
-\password bb_game_test_app
-CREATE DATABASE bb_game OWNER bb_game_owner;
-CREATE DATABASE bb_game_test OWNER bb_game_test_owner;
-REVOKE ALL ON DATABASE bb_game FROM PUBLIC;
-REVOKE ALL ON DATABASE bb_game_test FROM PUBLIC;
-GRANT CONNECT ON DATABASE bb_game TO bb_game_app;
-GRANT CONNECT ON DATABASE bb_game_test TO bb_game_test_app;
-```
-
-Ne pas transmettre les mots de passe dans le chat. Fournir l'URL privée du
-propriétaire via BB_AUTH_MIGRATION_URL, puis lancer
-`node scripts/bb-auth-migrate.mjs app` ; pour le test, fournir l'URL de
-bb_game_test_owner et lancer `node scripts/bb-auth-migrate.mjs test`.
-Utiliser le port réel du cluster local. La migration 001 est transactionnelle,
-verrouillée et versionnée par checksum ; une collision/incompatibilité bloque.
-Elle établit le schéma bb_game, les cinq tables, les index et les droits
-minimaux. Le compte runtime ne peut écrire dans managers ou clubs, ni créer
-de tables. Les migrations suivantes doivent être explicites et versionnées.
-
-### Démarrage
-Fournir BB_AUTH_DATABASE_URL avec l'URL du rôle bb_game_app vers bb_game, puis
-`node scripts/bb-app-server.mjs` ou Start-BB.bat depuis le même environnement.
-L'URL de migration (plus privilégiée) ne doit pas être transmise au serveur.
-Sans URL runtime, APP02 reste accessible mais toutes les routes privées restent
-fermées. Si une URL est configurée et invalide, le démarrage échoue.
-Le serveur conserve l'écoute locale 127.0.0.1 et BB_APP_PORT. Le mode production
-est refusé : HTTPS, Secure cookies, politique de proxy, messagerie et limites
-distribuées devront être qualifiés avant exposition publique.
+## PostgreSQL existant
+Réutiliser exclusivement bb et bb_test, propriétaire bb_owner. Le schéma bb_game
+est ajouté dans chacune des bases. Aucun nouveau CREATE DATABASE ni modification
+des schémas Data Studio. Les rôles runtime bb_game_app et bb_game_test_app sont
+distincts des rôles Data Studio, avec des secrets dérivés localement par HMAC
+des identifiants existants, sans nouveau fichier de secrets.
+Exécuter depuis la racine : `node scripts/data-studio/init-db.mjs`.
+Le bootstrap existant vérifie le cluster et prépare les bases existantes,
+puis appelle la migration APP03 transactionnelle, avec historique dans
+bb_game.migrations. Une collision de schéma ou de rôle bloque la migration.
+Le serveur utilise les identifiants locaux existants pour dériver sa connexion
+runtime ; Start-BB.bat reste inchangé. BB_AUTH_DATABASE_URL reste une surcharge
+optionnelle. Le serveur reste local, le mode production est refusé.
+Le test réel utilise BB_AUTH_TEST_DATABASE_URL avec bb_game_test_app sur bb_test.
+La qualification PostgreSQL réelle de cette correction reste à effectuer.
 
 ## HTTP et contrat APP06
 GET/HEAD /login, /register, /forgot-password, /reset-password affichent des
