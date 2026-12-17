@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import pg from 'pg';
+import {defaultClubConfig} from '../server/club/config.mjs';
 import { connectionOptions } from '../src/data-studio/database.mjs';
 import { gameCredentials, createPool, localGameUrl } from '../server/persistence/postgres.mjs';
 
@@ -9,6 +10,8 @@ export async function migrateGameSchema(admin,secrets,target) {
   const role=runtime.user, database=runtime.database;
   const sql=await readFile(new URL('../server/persistence/migrations/001-auth.sql',import.meta.url),'utf8');
   const checksum=createHash('sha256').update(sql).digest('hex');
+  const clubSql=await readFile(new URL('../server/persistence/migrations/002-club-config.sql',import.meta.url),'utf8');
+  const clubChecksum=createHash('sha256').update(clubSql).digest('hex');
   await admin.query('SELECT pg_advisory_lock(55433,3)');
   let db;
   try {
@@ -30,8 +33,18 @@ export async function migrateGameSchema(admin,secrets,target) {
         await db.query('INSERT INTO bb_game.migrations VALUES (1,$1)',[checksum]);
       } else {
         const {rows}=await db.query('SELECT version,checksum FROM bb_game.migrations');
-        if(rows.length!==1 || rows[0].version!==1 || rows[0].checksum!==checksum) throw Error('Historique APP03 incompatible');
+        if(!rows.some(r=>r.version===1&&r.checksum===checksum) || rows.some(r=>r.version!==1&&(r.version!==2||r.checksum!==clubChecksum))) throw Error('Historique APP03 incompatible');
       }
+      const {rows:clubHistory}=await db.query('SELECT checksum FROM bb_game.migrations WHERE version=2');
+      if(!clubHistory.length){
+        await db.query(clubSql);
+        await db.query('INSERT INTO bb_game.club_initialization_config(parameters) VALUES ($1)',[JSON.stringify(defaultClubConfig())]);
+        await db.query('INSERT INTO bb_game.migrations VALUES (2,$1)',[clubChecksum]);
+      }
+      const studioRole=target==='app'?'bb_app':'bb_test';
+      await db.query(`GRANT USAGE ON SCHEMA bb_game TO ${studioRole};
+        GRANT SELECT, UPDATE(parameters,modified_at) ON bb_game.club_initialization_config TO ${studioRole};
+        GRANT SELECT ON bb_game.club_initialization_config TO ${role}`);
       await db.query(`GRANT USAGE ON SCHEMA bb_game TO ${role};
         GRANT SELECT, INSERT, UPDATE, DELETE ON bb_game.accounts, bb_game.sessions, bb_game.password_reset_tokens TO ${role};
         GRANT SELECT ON bb_game.managers, bb_game.clubs TO ${role}`);

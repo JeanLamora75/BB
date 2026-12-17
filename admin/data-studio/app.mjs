@@ -1,3 +1,4 @@
+import {attachClubConfig} from '/editors/club-initialization.mjs';
 import {attachRaces} from '/editors/races.mjs';
 import {attachPlayers} from '/editors/players.mjs';
 import {effectFields,setEffectField} from '/editors/effect-fields.mjs';
@@ -30,6 +31,7 @@ function status(s,error=false){el('status').textContent=s;el('status').classList
 async function api(path,method='GET',data,confirmed=false,format='json',signal){const options={method,signal,headers:{'x-bb-token':token??''}};if(confirmed)options.headers['x-bb-confirm-shared']='yes';if(data!==undefined){options.headers['Content-Type']='application/json';options.body=JSON.stringify(data);}const r=await fetch(path,options);if(format==='response')return r;if(r.ok&&format==='blob')return r.blob();const v=await r.json();if(!r.ok)throw Error(v.error??'Erreur');return v;}
 const contentLanguage=createContentLanguage({api,select:el('contentLanguage'),status});
 let openLocalization,overview,placeEditor;
+attachClubConfig({button:el('clubConfigOpen'),dialog:el('clubConfigDialog'),api});
 const raceEditor=attachRaces({panel:el('raceArea'),api,contentLanguage});
 const playerEditor=attachPlayers({panel:el('playerArea'),api,contentLanguage});
 function leaveOverview(){if(!raceEditor.leave()||!playerEditor.leave())return false;if(placeEditor&&!placeEditor.leave())return false;overview?.leave();el('overview').hidden=true;el('overviewOpen').setAttribute('aria-current','false');return true;}
