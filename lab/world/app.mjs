@@ -106,19 +106,20 @@ async function start() {
     }catch(e){for(const x of Object.values(pending))URL.revokeObjectURL(x.url);if(!ctl.signal.aborted)v3.fail(e);return false}
   }
   if(cartography){
-    cartography.value='legacy';
-    cartography.disabled=!artwork;
+    cartography.value='v3';
+    cartography.disabled=true;
     if(artwork)v3=new V3Artwork(new URL('v3/',base),$('v3-artwork'),{
       onFrame:()=>{if(!drawing&&v3?.ready)refreshV3Symbols()},
-      onReady:()=>{v3Status.textContent='V3 expérimentale · routage Legacy';map.dataset.cartography='v3';if(!drawing)drawMap(false)},
-      onError:error=>{releaseV3Symbols();modeGeneration++;cartography.value='legacy';delete map.dataset.cartography;v3Status.textContent='V3 indisponible — repli Legacy : '+error.message;if(!drawing)drawMap(false)}
+      onReady:()=>{v3Status.textContent='Cartographie standard';map.dataset.cartography='v3';if(!drawing)drawMap(false)},
+      onError:error=>{releaseV3Symbols();modeGeneration++;delete map.dataset.cartography;v3Status.textContent='Cartographie standard indisponible — rendu de secours : '+error.message;if(!drawing)drawMap(false)}
     });
-    cartography.addEventListener('change',async()=>{
-      const generation=++modeGeneration;
-      if(cartography.value==='legacy'){releaseV3Symbols();v3?.disable();delete map.dataset.cartography;v3Status.textContent='Legacy';drawMap(false);return}
-      v3Status.textContent='V3 expérimentale — chargement…';
-      releaseV3Symbols();if(await loadV3Symbols()&&generation===modeGeneration&&await v3.enable()&&generation===modeGeneration)drawMap();
-    });
+  }
+  async function startStandardMap(){
+    if(!v3){v3Status.textContent='Cartographie standard indisponible — rendu de secours';return}
+    const generation=++modeGeneration;
+    v3Status.textContent='Cartographie standard — chargement…';
+    releaseV3Symbols();
+    if(await loadV3Symbols()&&generation===modeGeneration&&await v3.enable()&&generation===modeGeneration)drawMap();
   }
   if(artwork)window.bbWorldDiagnostics=()=>({...artwork.getDiagnostics(),v3:v3?.diagnostics(),navigation:{view:navigation.getState().view,scenarioId:navigation.getState().scenarioId,camera:navigation.getState().camera.getMatrix(),zoom:navigation.getState().camera.zoom}});
   // Enlarged V3 display widths (R6-B baseline retained), projected using the actual published level.
@@ -299,7 +300,7 @@ async function start() {
     if (next.width === current.width && next.height === current.height) return;
     interaction.cancel(); navigation.resize(next); drawMap();
   }).observe(map);
-  status(artwork?'Chargement des ressources RUN…':'Rendu géographique provisoire — équipes et défi simulés.'); draw();
+  status(artwork?'Chargement des ressources RUN…':'Rendu géographique provisoire — équipes et défi simulés.'); draw(); void startStandardMap();
 }
 start().catch(error => {
   status(`World Lab indisponible : ${error.message}. Générer le corpus avec pnpm run build:world.`);
