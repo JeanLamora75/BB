@@ -1,3 +1,4 @@
 # Checkpoint BMAD — intégration World production
 Branche : integration/world-production. Base main vérifiée : a33412ff5046b32e2af115ac3ae5ada8690fbc0e. Contrat INT-WM01/02 uniquement ; Amelia ; aucun Jira, merge ou INT-WM08.
 - INT-WM03 (commit portant ce titre) : onze fichiers déplacés vers app/world/, ordre CSS conservé, chemins des huit feuilles adaptés. Entrée Lab légère vers la même page ; référence historique du serveur à adapter en WM05. Recherche ciblée des références dans scripts, tests, workflows, lanceurs et Lab : seule l'entrée du serveur nécessite adaptation ; démonstrateur autonome WM-DA04 conservé. Tests de bout en bout réservés à la fin.
+- INT-WM04 (commit portant ce titre) : index.ts public explicite, sans export générique ni modification du moteur ou de src/index.ts. Commit WM03 : d349ce2. Les imports directs historiques restent valides, notamment pour le portable précompilé. Compilation réservée au contrôle final.
