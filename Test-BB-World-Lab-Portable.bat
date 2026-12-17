@@ -11,6 +11,11 @@ where node >nul 2>nul || goto :missing
 node -e "process.exit(Math.min(22,Number(process.versions.node.split('.')[0]))===22?0:1)" || goto :missing
 if not exist "assets\world\cartography\manifests\legacy.json" goto :incomplete
 if not exist "dist\world\repository.js" goto :incomplete
+if exist "src\world\presentation\renderer.mjs" (
+  if not exist "scripts\world\runtime\build-presentation.mjs" goto :incomplete
+  echo [BB] Actualisation des scripts de presentation World Map...
+  node scripts/world/runtime/build-presentation.mjs || goto :failed
+)
 if not exist "dist\world\presentation\renderer.mjs" goto :incomplete
 if not exist "scripts\world\runtime\serve-pc.mjs" goto :incomplete
 if /i "%~1"=="--check" exit /b 0
