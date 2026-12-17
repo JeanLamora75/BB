@@ -133,17 +133,17 @@ export function renderRegionalLabels(geometry, repository, navigation, items, fo
     return { ...item, visualBounds: { x: item.anchor.x - w / 2, y: item.anchor.y - h, width: w, height: h } };
   });
   const measured = new Map();
-  function styleLabel(node, kind) {
+  function styleLabel(node, kind, category) {
     if (parchment && kind === 'destination') {
-      node.style.cssText = 'font-family:Georgia,serif;font-size:13px;font-weight:700;fill:#352313;stroke:none;paint-order:normal';
+      node.style.cssText = 'font-family:Georgia,serif;font-size:' + (category === 'M' ? 15 : category === 'V' ? 13 : 11) + 'px;font-weight:700;fill:#352313;stroke:none;paint-order:normal';
     }
   }
-  function measure(text, kind) {
-    const key = `${kind}:${text}`;
+  function measure(text, kind, category) {
+    const key = `${kind}:${category ?? ''}:${text}`;
     if (!measured.has(key)) {
-      const node = svg('text', { class: `label-${kind}`, visibility: 'hidden' }); styleLabel(node, kind); node.textContent = text; layer.append(node);
+      const node = svg('text', { class: `label-${kind}`, visibility: 'hidden' }); styleLabel(node, kind, category); node.textContent = text; layer.append(node);
       const b = node.getBBox(); node.remove();
-      const px = parchment && kind === 'destination' ? 12 : 3, py = parchment && kind === 'destination' ? 5 : 3;
+      const px = parchment && kind === 'destination' ? (category === 'M' ? 12 : category === 'V' ? 9 : 7) : 3, py = parchment && kind === 'destination' ? (category === 'M' ? 5 : 4) : 3;
       measured.set(key, { x: b.x, y: b.y, width: b.width + 2 * px, height: b.height + 2 * py, px, py });
     }
     return measured.get(key);
@@ -156,7 +156,7 @@ export function renderRegionalLabels(geometry, repository, navigation, items, fo
     defs.append(gradient); layer.append(defs);
   }
   for (const label of labels) {
-    const b = measure(label.text, label.kind), r = label.rect;
+    const b = measure(label.text, label.kind, label.category), r = label.rect;
     if (parchment && label.kind === 'destination') {
       const x = r.x + 2, y = r.y + 2, w = r.width - 4, h = r.height - 4, active = label.id === selected || label.id === focused;
       const d = `M${x} ${y} Q${x+w/2} ${y+2} ${x+w} ${y} L${x+w-4} ${y+h/2} L${x+w} ${y+h} Q${x+w/2} ${y+h-2} ${x} ${y+h} L${x+4} ${y+h/2} Z`;
@@ -164,6 +164,6 @@ export function renderRegionalLabels(geometry, repository, navigation, items, fo
       layer.append(svg('path', { d, style: 'fill:url(#wm-v3-label-parchment);stroke:' + (active ? '#e5ad35' : '#91602f') + ';stroke-width:' + (active ? '2' : '1') + ';pointer-events:none' }));
     }
     const node = svg('text', { class: `label-${label.kind}`, x: r.x + b.px - b.x, y: r.y + b.py - b.y });
-    styleLabel(node, label.kind); node.textContent = label.text; layer.append(node);
+    styleLabel(node, label.kind, label.category); node.textContent = label.text; layer.append(node);
   }
 }
