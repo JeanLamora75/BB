@@ -1,3 +1,4 @@
+import {isWorldResource} from './world/resources.mjs';
 // APP01: route identifiers are independent of physical file paths.
 export const publicRoutes = Object.freeze([
   '/', '/register', '/login', '/forgot-password', '/reset-password', '/legal', '/privacy',
@@ -8,6 +9,31 @@ export const gameRoutes = Object.freeze([
   '/game/recruitment', '/game/competitions', '/game/match', '/game/settings',
 ]);
 
+// APP06: explicit, reviewed public presentation resources. No general asset mapping.
+export const presentationAssets = Object.freeze({
+  '/static/app02.css': ['app/public/app02.css','text/css; charset=utf-8'],
+  '/static/roughby.css': ['app/shared/roughby.css','text/css; charset=utf-8'],
+  '/static/roughby-shell.css': ['app/shell/shell.css','text/css; charset=utf-8'],
+  '/static/roughby-shell.mjs': ['app/shell/shell.mjs','text/javascript; charset=utf-8'],
+  '/static/roughby-module-ui.mjs': ['app/shared/module-ui.mjs','text/javascript; charset=utf-8'],
+  '/static/roughby-world.mjs': ['app/world/shell-module.mjs','text/javascript; charset=utf-8'],
+  '/static/roughby-office.mjs': ['app/office/office.mjs','text/javascript; charset=utf-8'],
+  '/static/roughby-onboarding.mjs': ['app/onboarding/onboarding.mjs','text/javascript; charset=utf-8'],
+  '/static/roughby-unavailable.mjs': ['app/shell/unavailable.mjs','text/javascript; charset=utf-8'],
+  '/static/roughby-password.mjs': ['app/auth/password.mjs','text/javascript; charset=utf-8'],
+  '/static/roughby-team.mjs': ['app/team/team.mjs','text/javascript; charset=utf-8'],
+  '/static/roughby-staff.mjs': ['app/staff/staff.mjs','text/javascript; charset=utf-8'],
+  '/static/roughby-finances.mjs': ['app/finances/finances.mjs','text/javascript; charset=utf-8'],
+  '/static/roughby-facilities.mjs': ['app/facilities/facilities.mjs','text/javascript; charset=utf-8'],
+  '/static/roughby-icon-office.svg': ['assets/ui/icons/office.svg','image/svg+xml'],
+  '/static/roughby-icon-team.svg': ['assets/ui/icons/team.svg','image/svg+xml'],
+  '/static/roughby-icon-club.svg': ['assets/ui/icons/club.svg','image/svg+xml'],
+  '/static/roughby-icon-world.svg': ['assets/ui/icons/world.svg','image/svg+xml'],
+  '/static/roughby-icon-more.svg': ['assets/ui/icons/more.svg','image/svg+xml'],
+  '/static/roughby-hero.webp': ['assets/ui/public/hero-stadium.webp','image/webp',true],
+  '/static/roughby-office.webp': ['assets/ui/office/manager-office.webp','image/webp',true],
+  '/static/roughby-parchment.svg': ['assets/world/textures/parchemin-eprouve.svg','image/svg+xml'],
+});
 // Reject ambiguous or non-canonical paths before any URL normalization.
 export function classifyRequestTarget(target) {
   if (typeof target !== 'string') return null;
@@ -19,6 +45,7 @@ export function classifyRequestTarget(target) {
   if (path === '/api' || path.startsWith('/api/')) return { kind: 'private-api', path };
   if (gameRoutes.includes(path)) return { kind: 'private-page', path };
   if (publicRoutes.includes(path)) return { kind: 'public-page', path };
-  if (path === '/static/app02.css') return { kind: 'public-asset', path };
+  if (isWorldResource(path)) return {kind:'private-world',path};
+  if (Object.hasOwn(presentationAssets,path)) return { kind: 'public-asset', path };
   return null;
 }

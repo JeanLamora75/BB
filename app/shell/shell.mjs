@@ -1,0 +1,76 @@
+import {state} from '/static/roughby-module-ui.mjs';
+const unavailable=()=>import('/static/roughby-unavailable.mjs');
+const registry=new Map([
+  ['/game/onboarding',()=>import('/static/roughby-onboarding.mjs')],
+  ['/game/office',()=>import('/static/roughby-office.mjs')],
+  ['/game/team',()=>import('/static/roughby-team.mjs')],
+  ['/game/staff',()=>import('/static/roughby-staff.mjs')],
+  ['/game/finances',()=>import('/static/roughby-finances.mjs')],
+  ['/game/facilities',()=>import('/static/roughby-facilities.mjs')],
+  ['/game/world',()=>import('/static/roughby-world.mjs')],
+  ...['inbox','recruitment','competitions','match','settings'].map(name=>['/game/'+name,unavailable])
+]);
+const host=document.querySelector('#game-content');
+let generation=0, controller, active, queue=Promise.resolve();
+function selection(route) {
+  document.querySelectorAll('[data-route]').forEach(a=>{
+    if(a.getAttribute('href')===route) a.setAttribute('aria-current','page');
+    else a.removeAttribute('aria-current');
+  });
+  document.querySelectorAll('.nav-group').forEach(group=>group.open=false);
+}
+async function request(path,init={},signal) {
+  if(!path.startsWith('/api/')) throw Error('API hors périmètre');
+  const response=await fetch(path,{...init,credentials:'same-origin',signal});
+  if(response.status===401){location.replace('/login');throw Error('Session expirée');}
+  if(!response.ok) throw Error('Service indisponible');
+  return response;
+}
+function navigate(target,{push=true,focus=true}={}) {
+  if(!registry.has(target)) return;
+  const id=++generation;
+  controller?.abort();
+  const nextController=new AbortController(); controller=nextController;
+  const signal=nextController.signal;
+  queue=queue.catch(()=>{}).then(async()=>{
+    if(id!==generation) return;
+    if(active) {
+      const previous=active; active=null;
+      try{await previous.module.unmount();}catch{}finally{previous.root.remove();}
+    }
+    if(id!==generation) return;
+    state(host,'Chargement','Chargement du module…');
+    try {
+      const session=await (await request('/api/session',{},signal)).json();
+      if(signal.aborted||id!==generation) return;
+      const route=session.clubInitialized?(target==='/game/onboarding'?'/game/office':target):'/game/onboarding';
+      if(location.pathname!==route) history[push&&route===target?'pushState':'replaceState']({},'',route);
+      selection(route);
+      const module=await registry.get(route)();
+      if(signal.aborted||id!==generation) return;
+      const root=document.createElement('div'); root.className='module-root';
+      host.replaceChildren(root); active={module,root};
+      await module.mount(Object.freeze({root,signal,navigate,request:(path,init)=>request(path,init,signal)}));
+      if(signal.aborted||id!==generation) return;
+      if(focus) host.focus({preventScroll:true});
+    } catch(error) {
+      if(signal.aborted||id!==generation) return;
+      if(active){const previous=active;active=null;try{await previous.module.unmount();}catch{}previous.root.remove();}
+      const panel=state(host,'Impossible de charger le module','Réessayez ou reconnectez-vous.','alert');
+      const retry=document.createElement('button');retry.textContent='Réessayer';retry.addEventListener('click',()=>navigate(target,{push:false}),{once:true});panel.append(retry);
+    }
+  });
+}
+document.querySelectorAll('.nav-group').forEach(group=>group.addEventListener('toggle',()=>{
+  if(group.open) document.querySelectorAll('.nav-group[open]').forEach(other=>{if(other!==group) other.open=false;});
+}));
+document.addEventListener('click',event=>{
+  if(!event.target.closest('.nav-group')) document.querySelectorAll('.nav-group[open]').forEach(group=>group.open=false);
+  const a=event.target.closest('a[data-route]');
+  if(!a||event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey) return;
+  const url=new URL(a.href); if(url.origin!==location.origin||!registry.has(url.pathname)) return;
+  event.preventDefault(); navigate(url.pathname);
+});
+window.addEventListener('popstate',()=>navigate(location.pathname,{push:false}));
+document.addEventListener('keydown',event=>{if(event.key==='Escape')document.querySelectorAll('.nav-group[open]').forEach(group=>{group.open=false;group.querySelector('summary').focus();});});
+navigate(document.body.dataset.route,{push:false,focus:false});

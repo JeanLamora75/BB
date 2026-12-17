@@ -1,0 +1,10 @@
+/* APP07: loaded only by the authenticated application server. */
+body.wm-medieval > header .wm-brand { display:none !important; }
+body.wm-medieval > header { min-height:0; padding:.25rem .5rem; }
+body.wm-medieval > header::after { display:none !important; }
+/* At short landscape heights use the document's own scroll, rather than
+   shrink the map or hide controls. The parent navigation is not affected. */
+@media (orientation:landscape) and (max-height:649px) {
+  body.wm-medieval { min-width:0; }
+  body.wm-medieval main { max-width:100%; }
+}

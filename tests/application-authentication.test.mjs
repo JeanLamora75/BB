@@ -149,3 +149,33 @@ test('APP03 : pas de messagerie fictive ni de limite contournable par multiplica
   assert.equal(limit('a'),true);assert.equal(limit('a'),false);assert.equal(limit('b'),true);assert.equal(limit('c'),false);
   now=60001;assert.equal(limit('c'),true);
 });
+
+test('APP06 : identité publique, formulaires sécurisés, Shell unique et ressources exactes',async t=>{
+  const f=fixture();
+  await withServer(t,f,async client=>{
+    const c=client();
+    const publicHtml=await (await c.req('/')).text();
+    assert.match(publicHtml,/Roughby/);
+    assert.doesNotMatch(publicHtml,/game-nav|Blood Bowl Manager|<title>BB/);
+    assert.match(publicHtml,/href="\/register"/);
+    const loginPage=await c.req('/login');
+    const loginHtml=await loginPage.text();
+    assert.match(loginHtml,/name="csrf"/);
+    assert.match(loginHtml,/action="\/login" method="post"/);
+    assert.match(loginPage.headers.get('content-security-policy'),/script-src 'self'/);
+    await signup(c); await login(c);
+    const onboarding=await (await c.req('/game/onboarding')).text();
+    assert.match(onboarding,/Club à initialiser/);
+    const clubId=randomUUID();
+    Object.assign(f.accounts.get(email),{manager_id:randomUUID(),club_id:clubId,club_name:'<script>club</script>',initialized_at:new Date()});
+    const response=await c.req('/game/office');
+    const body=await response.text();
+    assert.match(body,/&lt;script&gt;club&lt;\/script&gt;/);
+    assert.doesNotMatch(body,/<script>club<\/script>/);
+    assert.equal((body.match(/class="game-nav dark"/g)||[]).length,1);
+    assert.match(body,/Bureau<\/span>.*Équipe<\/span>.*Club<\/span>.*Monde<\/span>.*Plus<\/span>/s);
+    assert.match(body,/action="\/logout" method="post"/);
+    for(const path of ['/static/roughby.css','/static/roughby-shell.css','/static/roughby-shell.mjs','/static/roughby-module-ui.mjs','/static/roughby-office.mjs','/static/roughby-onboarding.mjs','/static/roughby-unavailable.mjs','/static/roughby-password.mjs','/static/roughby-parchment.svg']) assert.equal((await c.req(path)).status,200,path);
+    for(const path of ['/app/shell/shell.mjs','/assets/world/textures/parchemin-eprouve.svg','/static/roughby-unknown.mjs','/static/%2e%2e/.env']) assert.equal((await c.req(path)).status,404,path);
+  });
+});

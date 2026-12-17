@@ -2,7 +2,8 @@ import { cookie, makeCookie, token, validToken, equal, digest, validPassword, no
 
 const sessionName='bb_session', csrfName='bb_csrf';
 const titles={'/login':'Connexion','/register':'Inscription','/forgot-password':'Mot de passe oublié','/reset-password':'Réinitialisation'};
-const html = (title, body) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BB — ${title}</title><link rel="stylesheet" href="/static/app02.css"></head><body><main><h1>${title}</h1>${body}<p><a href="/">Accueil BB</a></p></main></body></html>`;
+import { publicPage, gamePage } from '../../app/shared/pages.mjs';
+const html=(title,body)=>publicPage(title,body,'<nav class="auth-links" aria-label="Autres accès"><a href="/login">Se connecter</a><a href="/register">Créer un compte</a><a href="/forgot-password">Mot de passe oublié</a></nav>',true);
 function hidden(name,value) { return `<input type="hidden" name="${name}" value="${value}">`; }
 const emailInput='<label>Adresse e-mail <input type="email" name="email" autocomplete="email" required maxlength="254"></label>';
 const passwordInput=mode=>`<label>Mot de passe <input type="password" name="password" autocomplete="${mode}" minlength="12" maxlength="128" required></label>`;
@@ -30,17 +31,17 @@ export function createAuthHandler({store, mailer=null, secure=false, now=Date.no
   const allowIp = limiter({now,keyLimit:20,globalLimit:40});
   const cookieOptions={secure};
   const set=(name,value,age)=>makeCookie(name,value,age,cookieOptions);
-  return async function handle(req,res,route,send,origin) {
+  return async function handle(req,res,route,send,origin,serveWorld) {
     const path=route.path;
     const json=(status,data)=>send(req,res,status,JSON.stringify(data),'application/json; charset=utf-8');
     const page=(status,title,body,extra={})=>send(req,res,status,html(title,body),'text/html; charset=utf-8',
-      {...extra,'Content-Security-Policy':"default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"});
+      {...extra,'Content-Security-Policy':"default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"});
     const redirect=(to,extra={})=>send(req,res,303,'',undefined,{Location:to,...extra});
     const methodDenied=()=>send(req,res,405,'Méthode non autorisée',undefined,{Allow:path==='/logout'?'POST':isAuthForm?'GET, HEAD, POST':'GET, HEAD'});
     const rawSession=cookie(req,sessionName);
     const getSession=()=>validToken(rawSession)?store.session(digest(rawSession)):null;
     const isAuthForm=Object.hasOwn(titles,path)||path==='/logout';
-    if (!isAuthForm && !['private-api','private-page'].includes(route.kind)) return false;
+    if (!isAuthForm && !['private-api','private-page','private-world'].includes(route.kind)) return false;
     if (isAuthForm) {
       if (req.method==='POST') {
         if(req.headers.origin!==origin) throw error(403);
@@ -103,6 +104,12 @@ export function createAuthHandler({store, mailer=null, secure=false, now=Date.no
       return page(200,titles[path],content,{'Set-Cookie':set(csrfName,value,3600)});
     }
     const session=await getSession();
+    if(route.kind==='private-world') {
+      if(!session) return send(req,res,404,'Introuvable');
+      if(!session.initialized_at) return json(403,{error:'forbidden'});
+      if(!['GET','HEAD'].includes(req.method)) return methodDenied();
+      return serveWorld(req,res,route,send);
+    }
     if(route.kind==='private-api') {
       if(!session) return json(401,{error:'authentication_required'});
       if(path==='/api/session') {
@@ -127,7 +134,9 @@ export function createAuthHandler({store, mailer=null, secure=false, now=Date.no
       (path!=='/game/onboarding'&&!session.initialized_at)) return redirect(nextPage(session));
     const csrf=cookie(req,csrfName);
     const value=validToken(csrf)?csrf:token();
-    const title=path==='/game/onboarding'?'Initialisation du club':path==='/game/office'?'Bureau du manager':'Module indisponible';
-    return page(200,title,'<p>Interface métier non disponible à cette étape.</p>'+form('/logout',value,'','Se déconnecter'),{'Set-Cookie':set(csrfName,value,3600)});
+    return send(req,res,200,gamePage(path,session,form('/logout',value,'','Se déconnecter')),'text/html; charset=utf-8',{
+      'Set-Cookie':set(csrfName,value,3600),
+      'Content-Security-Policy':"default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src 'self'; frame-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+    });
   };
 }
