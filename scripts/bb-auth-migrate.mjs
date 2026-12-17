@@ -1,0 +1,43 @@
+import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import pg from 'pg';
+import { connectionOptions } from '../src/data-studio/database.mjs';
+import { gameCredentials, createPool, localGameUrl } from '../server/persistence/postgres.mjs';
+
+export async function migrateGameSchema(admin,secrets,target) {
+  const runtime=gameCredentials(target,secrets);
+  const role=runtime.user, database=runtime.database;
+  const sql=await readFile(new URL('../server/persistence/migrations/001-auth.sql',import.meta.url),'utf8');
+  const checksum=createHash('sha256').update(sql).digest('hex');
+  await admin.query('SELECT pg_advisory_lock(55433,3)');
+  let db;
+  try {
+    const {rows:[owner]}=await admin.query("SELECT pg_get_userbyid(datdba) AS owner FROM pg_database WHERE datname=$1",[database]);
+    if(owner?.owner!=='bb_owner') throw Error('Base BB incompatible');
+    const {rows:[existing]}=await admin.query('SELECT rolcanlogin,rolsuper,rolcreatedb,rolcreaterole,rolreplication,rolbypassrls, EXISTS (SELECT 1 FROM pg_auth_members WHERE member=pg_roles.oid) AS memberships FROM pg_roles WHERE rolname=$1',[role]);
+    if(existing && (!existing.rolcanlogin || ['rolsuper','rolcreatedb','rolcreaterole','rolreplication','rolbypassrls','memberships'].some(k=>existing[k]))) throw Error('Role APP03 incompatible');
+    if(!existing) await admin.query(`CREATE ROLE ${role} LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD '${runtime.password}'`);
+    await admin.query(`GRANT CONNECT ON DATABASE ${database} TO ${role}`);
+    db=new pg.Client({...connectionOptions('owner',secrets),database});
+    await db.connect();
+    await db.query('BEGIN');
+    try {
+      const {rows:[state]}=await db.query("SELECT to_regnamespace('bb_game') AS schema, to_regclass('bb_game.migrations') AS history");
+      if(state.schema && !state.history) throw Error('Collision schema APP03');
+      if(!state.schema) {
+        await db.query(sql);
+        await db.query('CREATE TABLE bb_game.migrations(version integer PRIMARY KEY, checksum text NOT NULL)');
+        await db.query('INSERT INTO bb_game.migrations VALUES (1,$1)',[checksum]);
+      } else {
+        const {rows}=await db.query('SELECT version,checksum FROM bb_game.migrations');
+        if(rows.length!==1 || rows[0].version!==1 || rows[0].checksum!==checksum) throw Error('Historique APP03 incompatible');
+      }
+      await db.query(`GRANT USAGE ON SCHEMA bb_game TO ${role};
+        GRANT SELECT, INSERT, UPDATE, DELETE ON bb_game.accounts, bb_game.sessions, bb_game.password_reset_tokens TO ${role};
+        GRANT SELECT ON bb_game.managers, bb_game.clubs TO ${role}`);
+      await db.query('COMMIT');
+    } catch(e) {await db.query('ROLLBACK');throw e;}
+    const {pool}=await createPool(target,'runtime',localGameUrl(target,secrets));
+    await pool.end();
+  } finally {if(db) await db.end();await admin.query('SELECT pg_advisory_unlock(55433,3)');}
+}

@@ -14,6 +14,7 @@ export function classifyRequestTarget(target) {
   const path = target.split('?')[0];
   if (!/^\/[a-zA-Z0-9_./-]*$/.test(path) || path.includes('//') ||
       path.split('/').some(part => part === '.' || part === '..')) return null;
+  if (path === '/logout') return { kind: 'auth-action', path };
   if (path === '/api/health') return { kind: 'health', path };
   if (path === '/api' || path.startsWith('/api/')) return { kind: 'private-api', path };
   if (gameRoutes.includes(path)) return { kind: 'private-page', path };

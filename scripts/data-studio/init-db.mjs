@@ -3,6 +3,7 @@ import { prepareCluster } from './postgres-config.mjs';
 import { createPostgresRuntime } from './postgres-runtime.mjs';
 import { connectionOptions, readCredentials, createDatabase } from '../../src/data-studio/database.mjs';
 import { bootstrap } from './bootstrap-core.mjs';
+import { migrateGameSchema } from '../bb-auth-migrate.mjs';
 let client;
 let stage = "diagnostic";
 try {
@@ -20,6 +21,8 @@ try {
   if (rows[0]?.id !== session.id || rows[0]?.role !== 'bb_owner') throw Error('identity mismatch');
   stage = "migration des noms et preparation des bases";
   await bootstrap(client, secrets);
+  stage = "migration APP03";
+  for (const target of ["app","test"]) await migrateGameSchema(client,secrets,target);
   stage = "verification des connexions applicatives";
   for (const target of ['app','test']) {
     const db = await createDatabase(target, { secrets });

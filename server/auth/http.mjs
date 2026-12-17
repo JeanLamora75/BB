@@ -1,0 +1,130 @@
+import { cookie, makeCookie, token, validToken, equal, digest, validPassword, normalizeEmail, hashPassword, verifyPassword, limiter, sessionSeconds } from './security.mjs';
+
+const sessionName='bb_session', csrfName='bb_csrf';
+const titles={'/login':'Connexion','/register':'Inscription','/forgot-password':'Mot de passe oublié','/reset-password':'Réinitialisation'};
+const html = (title, body) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BB — ${title}</title><link rel="stylesheet" href="/static/app02.css"></head><body><main><h1>${title}</h1>${body}<p><a href="/">Accueil BB</a></p></main></body></html>`;
+function hidden(name,value) { return `<input type="hidden" name="${name}" value="${value}">`; }
+const emailInput='<label>Adresse e-mail <input type="email" name="email" autocomplete="email" required maxlength="254"></label>';
+const passwordInput=mode=>`<label>Mot de passe <input type="password" name="password" autocomplete="${mode}" minlength="12" maxlength="128" required></label>`;
+const form=(path,csrf,fields,button)=>`<form action="${path}" method="post">${hidden('csrf',csrf)}${fields}<button type="submit">${button}</button></form>`;
+const nextPage = session => session.initialized_at ? '/game/office' : '/game/onboarding';
+const error = status=>Object.assign(Error('Requête refusée'),{status});
+async function fields(req) {
+  if (!/^application\/x-www-form-urlencoded(?:;\s*charset=utf-8)?$/i.test(req.headers['content-type']??'')) throw error(415);
+  if (Number(req.headers['content-length']??0)>8192) throw error(413);
+  const data=[]; let size=0;
+  // Do not drain an arbitrarily large request when the limit is reached.
+  for await (const chunk of req.iterator({destroyOnReturn:false})) {
+    size+=chunk.length;
+    if(size>8192) throw error(413);
+    data.push(chunk);
+  }
+  const params=new URLSearchParams(Buffer.concat(data).toString('utf8'));
+  const out=Object.create(null);
+  for(const [k,v] of params) { if(Object.hasOwn(out,k)) throw error(400); out[k]=v; }
+  return out;
+}
+
+export function createAuthHandler({store, mailer=null, secure=false, now=Date.now}={}) {
+  const allow = limiter({now});
+  const allowIp = limiter({now,keyLimit:20,globalLimit:40});
+  const cookieOptions={secure};
+  const set=(name,value,age)=>makeCookie(name,value,age,cookieOptions);
+  return async function handle(req,res,route,send,origin) {
+    const path=route.path;
+    const json=(status,data)=>send(req,res,status,JSON.stringify(data),'application/json; charset=utf-8');
+    const page=(status,title,body,extra={})=>send(req,res,status,html(title,body),'text/html; charset=utf-8',
+      {...extra,'Content-Security-Policy':"default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"});
+    const redirect=(to,extra={})=>send(req,res,303,'',undefined,{Location:to,...extra});
+    const methodDenied=()=>send(req,res,405,'Méthode non autorisée',undefined,{Allow:path==='/logout'?'POST':isAuthForm?'GET, HEAD, POST':'GET, HEAD'});
+    const rawSession=cookie(req,sessionName);
+    const getSession=()=>validToken(rawSession)?store.session(digest(rawSession)):null;
+    const isAuthForm=Object.hasOwn(titles,path)||path==='/logout';
+    if (!isAuthForm && !['private-api','private-page'].includes(route.kind)) return false;
+    if (isAuthForm) {
+      if (req.method==='POST') {
+        if(req.headers.origin!==origin) throw error(403);
+        if(!allowIp('ip:'+req.socket.remoteAddress)) throw error(429);
+        const data=await fields(req);
+        if (!validToken(data.csrf)||!equal(data.csrf,cookie(req,csrfName))) throw error(403);
+        if(path==='/logout') {
+          if(validToken(rawSession)) await store.revoke(digest(rawSession));
+          return redirect('/',{'Set-Cookie':[set(sessionName,'',0),set(csrfName,'',0)]});
+        }
+        const email=normalizeEmail(data.email);
+        if(path!=='/reset-password'&&!email) throw error(400);
+        if(!allow(path+':'+(email??req.socket.remoteAddress))) throw error(429);
+        if(path==='/forgot-password') {
+          if(!mailer) return page(503,titles[path],'<p>La récupération par e-mail n’est pas encore configurée.</p>');
+          const account=await store.findAccount(email);
+          if(account) {
+            const reset=token();
+            if(await store.createReset(account.id,digest(reset))) {
+              // No token or provider error is written to application logs.
+              try { await mailer({to:account.email,resetUrl:origin+'/reset-password?token='+reset}); } catch {}
+            }
+          }
+          return page(200,titles[path],'<p>Si un compte correspond, une demande de réinitialisation a été traitée.</p>');
+        }
+        if(!validPassword(data.password)) throw error(400);
+        if(path==='/register') {
+          await store.register(email,await hashPassword(data.password));
+          return redirect('/login');
+        }
+        if(path==='/login') {
+          const account=await store.findAccount(email);
+          if(!await verifyPassword(data.password,account?.password_hash)) return page(401,titles[path],'<p>Identifiants invalides.</p><a href="/login">Réessayer</a>');
+          const session=token();
+          if(!await store.createSession(account.id,account.password_hash,digest(session))) return page(401,titles[path],'<p>Identifiants invalides.</p><a href="/login">Réessayer</a>');
+          if(validToken(rawSession)) await store.revoke(digest(rawSession));
+          return redirect('/game',{'Set-Cookie':[set(sessionName,session,sessionSeconds),set(csrfName,token(),3600)]});
+        }
+        if(path==='/reset-password') {
+          if(!validToken(data.token)) throw error(400);
+          const changed=await store.resetPassword(digest(data.token),await hashPassword(data.password));
+          if(!changed) return page(400,titles[path],'<p>Lien invalide ou expiré.</p>');
+          return redirect('/login',{'Set-Cookie':[set(sessionName,'',0),set(csrfName,'',0)]});
+        }
+      }
+      if(!['GET','HEAD'].includes(req.method)||path==='/logout') return methodDenied();
+      const csrf=cookie(req,csrfName);
+      const value=validToken(csrf)?csrf:token();
+      let content;
+      if(path==='/login'||path==='/register') {
+        content=form(path,value,emailInput+passwordInput(path==='/login'?'current-password':'new-password'),path==='/login'?'Se connecter':'Créer le compte');
+      } else if(path==='/forgot-password') {
+        if(!mailer) return page(503,titles[path],'<p>La récupération par e-mail n’est pas encore configurée.</p>');
+        content=form(path,value,emailInput,'Demander un lien');
+      } else {
+        const supplied=new URL(req.url,origin).searchParams.get('token');
+        if(!validToken(supplied)) return page(400,titles[path],'<p>Lien invalide ou expiré.</p>');
+        content=form(path,value,hidden('token',supplied)+passwordInput('new-password'),'Modifier le mot de passe');
+      }
+      return page(200,titles[path],content,{'Set-Cookie':set(csrfName,value,3600)});
+    }
+    const session=await getSession();
+    if(route.kind==='private-api') {
+      if(!session) return json(401,{error:'authentication_required'});
+      if(path==='/api/session') {
+        if(!['GET','HEAD'].includes(req.method)) return methodDenied();
+        return json(200,{accountId:session.account_id,email:session.email,emailVerified:!!session.email_verified_at,
+          managerId:session.manager_id,clubId:session.club_id,clubInitialized:!!session.initialized_at,next:nextPage(session)});
+      }
+      const match=/^\/api\/clubs\/([a-f0-9-]{36})$/.exec(path);
+      if(match) {
+        if(session.club_id!==match[1]) return json(403,{error:'forbidden'});
+        if(!['GET','HEAD'].includes(req.method)) return methodDenied();
+        return json(200,{id:session.club_id,name:session.club_name,initialized:!!session.initialized_at});
+      }
+      return json(404,{error:'not_found'});
+    }
+    if(!['GET','HEAD'].includes(req.method)) return methodDenied();
+    if(!session) return send(req,res,302,'',undefined,{Location:'/login'});
+    if(path==='/game'||(path==='/game/onboarding'&&session.initialized_at)||
+      (path!=='/game/onboarding'&&!session.initialized_at)) return redirect(nextPage(session));
+    const csrf=cookie(req,csrfName);
+    const value=validToken(csrf)?csrf:token();
+    const title=path==='/game/onboarding'?'Initialisation du club':path==='/game/office'?'Bureau du manager':'Module indisponible';
+    return page(200,title,'<p>Interface métier non disponible à cette étape.</p>'+form('/logout',value,'','Se déconnecter'),{'Set-Cookie':set(csrfName,value,3600)});
+  };
+}
