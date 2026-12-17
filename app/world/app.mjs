@@ -9,6 +9,7 @@ import { Artwork, validateBootstrap, presentationBounds, verifiedBlob } from '..
 import { V3Artwork } from '../../dist/world/presentation/v3-artwork.mjs';
 const $ = id => document.getElementById(id);
 const isLab = new URLSearchParams(location.search).get('lab') === '1';
+document.body.dataset.worldContext = isLab ? 'lab' : 'official';
 // Geographic consultation only: open means a map can be inspected, not that
 // the club has unlocked a region or may travel there.
 function geographicView(repository) {
@@ -68,7 +69,7 @@ function worldRegionRow(name, id, accessible) {
   label.textContent = name;
   const state = document.createElement('span');
   state.className = 'wm-region-state';
-  state.textContent = isLab ? (accessible ? 'Accessible' : 'Verrouillée') : 'Consultable';
+  state.textContent = isLab ? (accessible ? 'Accessible' : 'Verrouillée') : 'Voir';
   b.append(icon, label, state);
   panel.append(b);
 }

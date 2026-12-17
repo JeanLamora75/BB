@@ -54,3 +54,12 @@ body[data-view="world"][data-mode="player"][data-wm-art-separator="ready"] #pane
   body[data-view="world"][data-mode="player"] .wm-progress-segments span { background:Canvas; border-color:CanvasText; }
   body[data-view="world"][data-mode="player"] .wm-progress-segments span[data-access="open"] { background:Highlight; border-color:Highlight; }
 }
+
+/* The official atlas must not expose the laboratory mode switch, even when
+   responsive header label rules set an explicit display value. */
+#mode-control[hidden] { display: none !important; }
+/* Preserve the authenticated historical ornament, but hide its baked-in
+   "Campagne simulée" subtitle in the official geographic consultation. */
+body[data-world-context="official"] #wm-hdr01 {
+  clip-path: polygon(0 0, 100% 0, 100% 66%, 30% 66%, 30% 100%, 0 100%);
+}

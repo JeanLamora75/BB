@@ -15,8 +15,7 @@
     "db:init": "node scripts/data-studio/init-db.mjs",
     "test:data-studio": "node --test tests/data-studio/*.test.mjs",
     "build:world": "tsc -p tsconfig.json --noEmitOnError && node scripts/world/runtime/build-presentation.mjs",
-    "world": "node scripts/world/runtime/serve-pc.mjs",
-    "lab:world": "node scripts/world/runtime/serve-pc.mjs --lab",
+    "lab:world": "node scripts/world/runtime/serve-pc.mjs",
     "test:world": "node --test tests/world-*.test.mjs",
     "references:generate": "node scripts/shared-references.mjs",
     "references:check": "node scripts/shared-references.mjs --check"
