@@ -9,6 +9,12 @@ export function tileMatrix(tile,camera,factor){
  return [m.a/sx,0,0,m.d/sy,m.e+tile.x*m.a/sx,m.f+tile.y*m.d/sy];
 }
 export function nextAdjacent(current,target){return current===null?target:current+Math.sign(target-current)}
+// Presentation-only terrestrial road grading; authenticated tiles stay unchanged.
+function drawStyledTile(ctx,t){
+ const previous=ctx.filter;
+ if(t.layer==='terrestrial'&&typeof previous==='string')ctx.filter='brightness(0.94) saturate(1.38) contrast(1.08)';
+ try{ctx.drawImage(t.bitmap,0,0)}finally{if(typeof previous==='string')ctx.filter=previous}
+}
 export class V3Artwork{
  constructor(base,canvas,{onReady=()=>{},onError=()=>{},onFrame=()=>{},limits=experimentalLimits,loaderFactory=(b,o)=>new TileLoader(b,o),manifestLoader=loadManifest}={}){
   this.base=base;this.canvas=canvas;this.limits=limits;this.onReady=onReady;this.onError=onError;this.onFrame=onFrame;this.manifestLoader=manifestLoader;
@@ -86,7 +92,7 @@ export class V3Artwork{
     const tiles=await slot.loader.requestTiles(batch);
     if(seq!==this.seq||!this.enabled)throw new DOMException('Obsolete','AbortError');
     metric.batches.push({...coverageCost(batch),...slot.loader.diagnostics()});
-    for(const t of tiles){if(!roads&&t.layer!=='terrain')continue;ctx.setTransform(...tileMatrix(t,camera,this.manifest.zoomLevels[level].factor).map(v=>v*dpr));ctx.drawImage(t.bitmap,0,0)}
+    for(const t of tiles){if(!roads&&t.layer!=='terrain')continue;ctx.setTransform(...tileMatrix(t,camera,this.manifest.zoomLevels[level].factor).map(v=>v*dpr));drawStyledTile(ctx,t)}
     ctx.resetTransform();slot.loader.clear();
    }
    slot.composed=true;slot.renderKey=renderKey;return [];
@@ -133,7 +139,7 @@ export class V3Artwork{
    for(const t of s.tiles){
     if(!this.roads&&t.layer!=='terrain')continue;
     ctx.setTransform(...tileMatrix(t,this.camera,this.manifest.zoomLevels[s.level].factor).map(v=>v*this.dpr));
-    ctx.drawImage(t.bitmap,0,0);
+    drawStyledTile(ctx,t);
    }
    ctx.resetTransform();
   };
@@ -151,7 +157,7 @@ export class V3Artwork{
    if(!roads&&t.layer!=='terrain')continue;
    ctx.setTransform(...tileMatrix(t,camera,.125).map(v=>v*dpr));
    // Compose Z−1 layers in normal order in a single fallback pass.
-   ctx.drawImage(t.bitmap,0,0);
+   drawStyledTile(ctx,t);
   }
   ctx.resetTransform();
  }
