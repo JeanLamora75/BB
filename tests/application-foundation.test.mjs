@@ -36,7 +36,8 @@ test('APP02 : toutes les URL publiques APP01 sont reconnues sans fonctionnalité
     assert.equal(r.status, 200, path);
     assert.match(r.headers['content-type'], /^text\/html/);
     assert.doesNotMatch(r.body, /<form\b/i);
-    assert.match(r.body, /pas encore disponible/);
+    assert.match(r.body, /Roughby/);
+    if(path!=='/') assert.match(r.body, /pas encore disponible/);
   }
   assert.equal((await get('/static/app02.css')).status, 200);
 });
