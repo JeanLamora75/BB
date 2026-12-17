@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title BB World Lab - Portable
+title BB World - Portable
 set "BB_ROOT=%~dp0"
 set "BB_V3_TARGET=assets\world\cartography\runtime\v3\qualified-c05"
 set "BB_V3_ARCHIVE=%BB_ROOT%gen07-c05-raster-package.zip"
@@ -17,6 +17,8 @@ if exist "src\world\presentation\renderer.mjs" (
   node scripts/world/runtime/build-presentation.mjs || goto :failed
 )
 if not exist "dist\world\presentation\renderer.mjs" goto :incomplete
+if not exist "dist\world\presentation\v3-tile-loader.mjs" goto :incomplete
+if not exist "app\world\index.html" goto :incomplete
 if not exist "scripts\world\runtime\serve-pc.mjs" goto :incomplete
 if /i "%~1"=="--check" exit /b 0
 
@@ -33,8 +35,10 @@ echo [BB] Installation locale du paquet V3 qualifie...
 call :installlocal
 if errorlevel 1 echo [BB] Installation V3 non effectuee. Legacy reste disponible.
 :launch
-echo [BB] World Lab - fermer cette fenetre pour arreter le serveur.
-node scripts/world/runtime/serve-pc.mjs 3008 --open
+echo [BB] World - fermer cette fenetre pour arreter le serveur.
+set "BB_WORLD_MODE="
+if /i "%~1"=="--lab" set "BB_WORLD_MODE=--lab"
+node scripts/world/runtime/serve-pc.mjs 3008 --open %BB_WORLD_MODE%
 if errorlevel 1 goto :failed
 exit /b 0
 
