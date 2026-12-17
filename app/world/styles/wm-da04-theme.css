@@ -76,7 +76,7 @@ body.wm-medieval {
 .wm-medieval .map-section {
   background: var(--wm-surface);
   border: 12px solid var(--wm-wood);
-  border-image: url("../../assets/world/ornaments/PAN01-panneau-destination.png") 108 48 52 48 stretch;
+  border-image: url("../../../assets/world/ornaments/PAN01-panneau-destination.png") 108 48 52 48 stretch;
   border-radius: 0;
   min-width: 0;
 }

@@ -3,7 +3,7 @@ body[data-view="world"][data-mode="player"] {
   /* The dark veil deliberately subordinates MAT06 to the map. */
   background-color:#211a15;
   background-image:linear-gradient(rgba(33,26,21,.94),rgba(33,26,21,.94)),
-    url("../../assets/world/textures/MAT06-tissu-eprouve.png");
+    url("../../../assets/world/textures/MAT06-tissu-eprouve.png");
   background-repeat:no-repeat,repeat;
   background-size:100% 100%,384px auto;
   background-position:center,center top;
@@ -17,7 +17,7 @@ body[data-view="world"][data-mode="player"][data-wm-art-separator="ready"] > hea
 body[data-view="world"][data-mode="player"] #panel.wm-panel {
   /* A 50% uniform veil halves the variation in the underlying parchment RGB. */
   background-image:linear-gradient(rgba(239,219,182,.50),rgba(239,219,182,.50)),
-    url("../../assets/world/textures/parchemin-eprouve.png");
+    url("../../../assets/world/textures/parchemin-eprouve.png");
   background-size:100% 100%,384px 384px;
   background-repeat:no-repeat,repeat;
   background-position:center,center top;
@@ -39,7 +39,7 @@ body[data-view="world"][data-mode="player"][data-wm-art-separator="ready"] #pane
   content:""; display:block; flex:0 0 16px;
   margin:auto .5rem 0;
   padding-top:.55rem; box-sizing:content-box;
-  background:url("../../assets/world/ornaments/SEP01-separateur-ornemental.png") center bottom/100% auto no-repeat;
+  background:url("../../../assets/world/ornaments/SEP01-separateur-ornemental.png") center bottom/100% auto no-repeat;
   pointer-events:none;
 }
 @media(max-width:420px) {

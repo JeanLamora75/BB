@@ -16,7 +16,7 @@ body[data-view="world"][data-mode="player"][data-hdr01="ready"] .wm-hdr01:not([h
 }
 body[data-view="world"][data-mode="player"][data-wm-art-separator="ready"] > header::after {
   content:""; order:1; flex:1 1 100px; max-width:280px; min-width:0; height:18px;
-  background:url("../../assets/world/ornaments/SEP01-separateur-ornemental.png") center/contain no-repeat;
+  background:url("../../../assets/world/ornaments/SEP01-separateur-ornemental.png") center/contain no-repeat;
   pointer-events:none;
 }
 body[data-view="world"][data-mode="player"] > header > label,
@@ -55,7 +55,7 @@ body[data-view="world"][data-mode="player"] .map-help p { color:#f2e4c9; margin:
    in any corner is 105px, i.e. 26.25px at this scale. The map stays above the border. */
 body[data-view="world"][data-mode="player"][data-wm-art-frame="ready"] .wm-map-frame {
   border:var(--wm-frame-space) solid #3e3025;
-  border-image:url("../../assets/world/ornaments/FRM01-cadre-carte.png") 216 / var(--wm-frame-paint) stretch;
+  border-image:url("../../../assets/world/ornaments/FRM01-cadre-carte.png") 216 / var(--wm-frame-paint) stretch;
   background:#3e3025; background-clip:border-box;
 }
 body[data-view="world"][data-mode="player"] #map {
@@ -65,10 +65,10 @@ body[data-view="world"][data-mode="player"] #map {
 /* Preserve the grain: only the PAN01 frame is sliced; its centre is NOT stretched. */
 body[data-view="world"][data-mode="player"] #panel.wm-panel {
   background-color:#dfc79c;
-  background-image:url("../../assets/world/textures/parchemin-eprouve.png");
+  background-image:url("../../../assets/world/textures/parchemin-eprouve.png");
   background-size:384px 384px; background-repeat:repeat; background-position:center top;
   background-clip:padding-box;
-  border-image:url("../../assets/world/ornaments/PAN01-panneau-destination.png") 108 48 52 48 stretch;
+  border-image:url("../../../assets/world/ornaments/PAN01-panneau-destination.png") 108 48 52 48 stretch;
   color-scheme:light;
 }
 body[data-view="world"][data-mode="player"] #panel-title { padding:.1rem 0 .2rem; }

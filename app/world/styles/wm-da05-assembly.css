@@ -19,7 +19,7 @@ body[data-view="world"][data-mode="player"][data-wm-art-frame="ready"] .map-sect
 }
 body[data-view="world"][data-mode="player"][data-wm-art-frame="ready"] .wm-map-frame {
   box-sizing:border-box; border:32px solid #3e3025;
-  border-image:url("../../assets/world/ornaments/FRM01-cadre-carte.png") 216 stretch;
+  border-image:url("../../../assets/world/ornaments/FRM01-cadre-carte.png") 216 stretch;
   background:#211a15;
 }
 body[data-view="world"][data-mode="player"] #controls {
@@ -33,23 +33,23 @@ body[data-view="world"][data-mode="player"] .map-help summary {
 }
 .wm-control-icon { display:none; }
 body[data-view="world"][data-mode="player"][data-wm-art-buttons="ready"] #controls [data-camera] {
-  --wm-bronze-face:url("../../assets/world/ornaments/BTN03-bouton-cartographique.png");
+  --wm-bronze-face:url("../../../assets/world/ornaments/BTN03-bouton-cartographique.png");
   display:grid;place-items:center; box-sizing:border-box; width:48px;height:48px;
   min-width:48px;min-height:48px;flex:0 0 48px; padding:0;border:0;
   border-radius:4px; background:var(--wm-bronze-face) center/100% 100% no-repeat;
   color:#f2e4c9;box-shadow:none;
 }
 body[data-view="world"][data-mode="player"][data-wm-art-buttons="ready"] #controls [data-camera]:hover:not(:disabled) {
-  --wm-bronze-face:url("../../assets/world/ornaments/BTN03-bouton-cartographique-survole.png");
+  --wm-bronze-face:url("../../../assets/world/ornaments/BTN03-bouton-cartographique-survole.png");
 }
 body[data-view="world"][data-mode="player"][data-wm-art-buttons="ready"] #controls [data-camera]:active:not(:disabled) {
-  --wm-bronze-face:url("../../assets/world/ornaments/BTN03-bouton-cartographique-presse.png");
+  --wm-bronze-face:url("../../../assets/world/ornaments/BTN03-bouton-cartographique-presse.png");
 }
 body[data-view="world"][data-mode="player"][data-wm-art-buttons="ready"] #controls [data-camera]:disabled {
-  --wm-bronze-face:url("../../assets/world/ornaments/BTN03-bouton-cartographique-desactive.png");
+  --wm-bronze-face:url("../../../assets/world/ornaments/BTN03-bouton-cartographique-desactive.png");
 }
 body[data-view="world"][data-mode="player"][data-wm-art-buttons="ready"] #controls [data-camera]:focus-visible {
-  background-image:url("../../assets/world/ornaments/BTN03-bouton-cartographique-focus-overlay.png"),var(--wm-bronze-face);
+  background-image:url("../../../assets/world/ornaments/BTN03-bouton-cartographique-focus-overlay.png"),var(--wm-bronze-face);
   outline:2px solid #ffd782;outline-offset:1px;
 }
 body[data-view="world"][data-mode="player"][data-wm-art-buttons="ready"] #controls .wm-control-label {
@@ -63,11 +63,11 @@ body[data-view="world"][data-mode="player"][data-wm-art-buttons="ready"] .map-he
 }
 body[data-view="world"][data-mode="player"][data-wm-art-buttons="ready"] .map-help summary .wm-control-icon {
   box-sizing:content-box;padding:8px;
-  background:url("../../assets/world/ornaments/BTN03-bouton-cartographique.png") center/contain no-repeat;
+  background:url("../../../assets/world/ornaments/BTN03-bouton-cartographique.png") center/contain no-repeat;
   width:22px;height:22px;
 }
 body[data-view="world"][data-mode="player"][data-wm-art-buttons="ready"] .map-help[open] summary .wm-control-icon {
-  background-image:url("../../assets/world/ornaments/BTN03-bouton-cartographique-selectionne.png");
+  background-image:url("../../../assets/world/ornaments/BTN03-bouton-cartographique-selectionne.png");
 }
 .wm-world-label-art { display:none;pointer-events:none; }
 body[data-view="world"][data-mode="player"][data-wm-art-access="ready"] .wm-world-label-fallback { display:none; }
@@ -89,10 +89,10 @@ body[data-view="world"][data-mode="player"][data-wm-art-access="ready"] .wm-regi
   width:22px;height:22px;background-size:contain;background-position:center;background-repeat:no-repeat;
 }
 body[data-view="world"][data-mode="player"][data-wm-art-access="ready"] .wm-region-row[data-access="open"] .wm-region-icon {
-  background-image:url("../../assets/world/ornaments/ICO02-accessible.png");
+  background-image:url("../../../assets/world/ornaments/ICO02-accessible.png");
 }
 body[data-view="world"][data-mode="player"][data-wm-art-access="ready"] .wm-region-row[data-access="locked"] .wm-region-icon {
-  background-image:url("../../assets/world/ornaments/ICO02-verrouille.png");
+  background-image:url("../../../assets/world/ornaments/ICO02-verrouille.png");
 }
 body[data-view="world"][data-mode="player"][data-wm-art-access="ready"] .wm-region-icon::before,
 body[data-view="world"][data-mode="player"][data-wm-art-access="ready"] .wm-region-icon::after { content:none; }
@@ -100,7 +100,7 @@ body[data-view="world"][data-mode="player"][data-wm-art-access="ready"] #panel-b
 body[data-view="world"][data-mode="player"][data-wm-art-register="ready"] #panel-body .wm-region-row[data-access="open"] {
   grid-template-columns:18% minmax(0,58%) minmax(0,20%);gap:1%;
   min-height:62px;aspect-ratio:1200/246;padding:0 2%;
-  border:0;background:url("../../assets/world/ornaments/LST01-ligne-registre.png") center/100% 100% no-repeat;
+  border:0;background:url("../../../assets/world/ornaments/LST01-ligne-registre.png") center/100% 100% no-repeat;
   color:#291d12;text-align:center;
 }
 body[data-view="world"][data-mode="player"][data-wm-art-register="ready"] #panel-body .wm-region-row[data-access="open"] .wm-region-icon { justify-self:center; }
@@ -119,7 +119,7 @@ body[data-view="world"][data-mode="player"][data-wm-art-separator="ready"] #worl
 }
 body[data-view="world"][data-mode="player"][data-wm-art-separator="ready"] #world-progress::after {
   content:"";display:block;width:100%;height:15px;margin-top:.4rem;
-  background:url("../../assets/world/ornaments/SEP01-separateur-ornemental.png") center/contain no-repeat;
+  background:url("../../../assets/world/ornaments/SEP01-separateur-ornemental.png") center/contain no-repeat;
 }
 @media(max-width:850px) {
   body[data-view="world"][data-mode="player"] { --wm-atlas-max:min(100%,48rem); }

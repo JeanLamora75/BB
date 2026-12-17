@@ -20,22 +20,22 @@
   overflow-wrap: anywhere;
 }
 .wm-action-primary {
-  --wm-art: url("../../assets/world/ornaments/BTN01-bouton-action-principal.png");
-  --wm-hover: url("../../assets/world/ornaments/BTN01-bouton-action-principal-survole.png");
-  --wm-pressed: url("../../assets/world/ornaments/BTN01-bouton-action-principal-presse.png");
-  --wm-selected: url("../../assets/world/ornaments/BTN01-bouton-action-principal-selectionne.png");
-  --wm-disabled: url("../../assets/world/ornaments/BTN01-bouton-action-principal-desactive.png");
-  --wm-focus: url("../../assets/world/ornaments/BTN01-bouton-action-principal-focus-overlay.png");
+  --wm-art: url("../../../assets/world/ornaments/BTN01-bouton-action-principal.png");
+  --wm-hover: url("../../../assets/world/ornaments/BTN01-bouton-action-principal-survole.png");
+  --wm-pressed: url("../../../assets/world/ornaments/BTN01-bouton-action-principal-presse.png");
+  --wm-selected: url("../../../assets/world/ornaments/BTN01-bouton-action-principal-selectionne.png");
+  --wm-disabled: url("../../../assets/world/ornaments/BTN01-bouton-action-principal-desactive.png");
+  --wm-focus: url("../../../assets/world/ornaments/BTN01-bouton-action-principal-focus-overlay.png");
 }
 .wm-action-secondary {
   --wm-face: #403226;
   --wm-ink: #f2e4c9;
-  --wm-art: url("../../assets/world/ornaments/BTN02-bouton-action-secondaire.png");
-  --wm-hover: url("../../assets/world/ornaments/BTN02-bouton-action-secondaire-survole.png");
-  --wm-pressed: url("../../assets/world/ornaments/BTN02-bouton-action-secondaire-presse.png");
-  --wm-selected: url("../../assets/world/ornaments/BTN02-bouton-action-secondaire-selectionne.png");
-  --wm-disabled: url("../../assets/world/ornaments/BTN02-bouton-action-secondaire-desactive.png");
-  --wm-focus: url("../../assets/world/ornaments/BTN02-bouton-action-secondaire-focus-overlay.png");
+  --wm-art: url("../../../assets/world/ornaments/BTN02-bouton-action-secondaire.png");
+  --wm-hover: url("../../../assets/world/ornaments/BTN02-bouton-action-secondaire-survole.png");
+  --wm-pressed: url("../../../assets/world/ornaments/BTN02-bouton-action-secondaire-presse.png");
+  --wm-selected: url("../../../assets/world/ornaments/BTN02-bouton-action-secondaire-selectionne.png");
+  --wm-disabled: url("../../../assets/world/ornaments/BTN02-bouton-action-secondaire-desactive.png");
+  --wm-focus: url("../../../assets/world/ornaments/BTN02-bouton-action-secondaire-focus-overlay.png");
 }
 @media (hover: hover) {
   .wm-action:hover:not(:disabled) { --wm-art: var(--wm-hover); }
