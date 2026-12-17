@@ -123,21 +123,39 @@ export function renderRegionalLabels(geometry, repository, navigation, items, fo
     const t = repository.getTerritory(id), p = territoryAnchor(t.surfaceIds.map(s => repository.getSurface(s)));
     return p ? [{ id, name: t.name ?? t.id, anchor: camera.worldToScreen(p) }] : [];
   });
-  const measured = new Map(), padding = 3;
+  const parchment = !!geometry.closest('[data-cartography="v3"]');
+  const measured = new Map();
+  function styleLabel(node, kind) {
+    if (parchment && kind === 'destination') {
+      node.style.cssText = 'font-family:Georgia,serif;font-size:13px;font-weight:700;fill:#352313;stroke:none;paint-order:normal';
+    }
+  }
   function measure(text, kind) {
     const key = `${kind}:${text}`;
     if (!measured.has(key)) {
-      const node = svg('text', { class: `label-${kind}`, visibility: 'hidden' }); node.textContent = text; layer.append(node);
+      const node = svg('text', { class: `label-${kind}`, visibility: 'hidden' }); styleLabel(node, kind); node.textContent = text; layer.append(node);
       const b = node.getBBox(); node.remove();
-      measured.set(key, { x: b.x, y: b.y, width: b.width + 2 * padding, height: b.height + 2 * padding });
+      const px = parchment && kind === 'destination' ? 12 : 3, py = parchment && kind === 'destination' ? 5 : 3;
+      measured.set(key, { x: b.x, y: b.y, width: b.width + 2 * px, height: b.height + 2 * py, px, py });
     }
     return measured.get(key);
   }
   const selected = view.kind === 'region' ? null : view.destinationId;
   const labels = layoutLabels(items.filter(item => fullTarget(item, camera.viewport)), territories, id => repository.getDestination(id).americanName, measure, camera.viewport, camera.zoom, selected, focused);
+  if (parchment) {
+    const defs = svg('defs'), gradient = svg('linearGradient', { id: 'wm-v3-label-parchment', x1: '0%', y1: '0%', x2: '0%', y2: '100%' });
+    for (const [offset, color] of [['0%','#c99a59'],['25%','#f4dfae'],['72%','#ecd19b'],['100%','#bd8a4c']]) gradient.append(svg('stop', { offset, 'stop-color': color }));
+    defs.append(gradient); layer.append(defs);
+  }
   for (const label of labels) {
     const b = measure(label.text, label.kind), r = label.rect;
-    const node = svg('text', { class: `label-${label.kind}`, x: r.x + padding - b.x, y: r.y + padding - b.y });
-    node.textContent = label.text; layer.append(node);
+    if (parchment && label.kind === 'destination') {
+      const x = r.x + 2, y = r.y + 2, w = r.width - 4, h = r.height - 4, active = label.id === selected || label.id === focused;
+      const d = `M${x} ${y} Q${x+w/2} ${y+2} ${x+w} ${y} L${x+w-4} ${y+h/2} L${x+w} ${y+h} Q${x+w/2} ${y+h-2} ${x} ${y+h} L${x+4} ${y+h/2} Z`;
+      layer.append(svg('path', { d, fill: '#302218', opacity: '.45', transform: 'translate(0 1)' }));
+      layer.append(svg('path', { d, fill: 'url(#wm-v3-label-parchment)', stroke: active ? '#e5ad35' : '#91602f', 'stroke-width': active ? '2' : '1', 'pointer-events': 'none' }));
+    }
+    const node = svg('text', { class: `label-${label.kind}`, x: r.x + b.px - b.x, y: r.y + b.py - b.y });
+    styleLabel(node, label.kind); node.textContent = label.text; layer.append(node);
   }
 }
