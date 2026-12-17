@@ -16,8 +16,12 @@ export function postgresAuthStore(pool) {
         if (!a || a.password_hash !== expectedHash) return false;
         await db.query('DELETE FROM bb_game.sessions WHERE account_id=$1 AND expires_at<=now()', [accountId]);
         await db.query("INSERT INTO bb_game.sessions(token_hash,account_id,expires_at) VALUES ($1,$2,now()+interval '168 hours')", [tokenHash,accountId]);
+        await db.query('UPDATE bb_game.accounts SET last_login_at=now(), last_activity_at=now() WHERE id=$1',[accountId]);
         return true;
       });
+    },
+    async activity(accountId) {
+      await pool.query("UPDATE bb_game.accounts SET last_activity_at=now() WHERE id=$1 AND (last_activity_at IS NULL OR last_activity_at<=now()-interval '5 minutes')",[accountId]);
     },
     async session(tokenHash) {
       const { rows } = await pool.query(`SELECT a.id AS account_id,a.email,a.email_verified_at,m.id AS manager_id,

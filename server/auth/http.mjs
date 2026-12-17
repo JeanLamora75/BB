@@ -107,6 +107,7 @@ export function createAuthHandler({store, mailer=null, secure=false, now=Date.no
       if(!session) return json(401,{error:'authentication_required'});
       if(path==='/api/session') {
         if(!['GET','HEAD'].includes(req.method)) return methodDenied();
+        if(req.method==='GET')await store.activity?.(session.account_id);
         return json(200,{accountId:session.account_id,email:session.email,emailVerified:!!session.email_verified_at,
           managerId:session.manager_id,clubId:session.club_id,clubInitialized:!!session.initialized_at,next:nextPage(session)});
       }
@@ -114,12 +115,14 @@ export function createAuthHandler({store, mailer=null, secure=false, now=Date.no
       if(match) {
         if(session.club_id!==match[1]) return json(403,{error:'forbidden'});
         if(!['GET','HEAD'].includes(req.method)) return methodDenied();
+        if(req.method==='GET')await store.activity?.(session.account_id);
         return json(200,{id:session.club_id,name:session.club_name,initialized:!!session.initialized_at});
       }
       return json(404,{error:'not_found'});
     }
     if(!['GET','HEAD'].includes(req.method)) return methodDenied();
     if(!session) return send(req,res,302,'',undefined,{Location:'/login'});
+    if(req.method==='GET')await store.activity?.(session.account_id);
     if(path==='/game'||(path==='/game/onboarding'&&session.initialized_at)||
       (path!=='/game/onboarding'&&!session.initialized_at)) return redirect(nextPage(session));
     const csrf=cookie(req,csrfName);
