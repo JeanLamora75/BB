@@ -53,3 +53,7 @@
   .club-identity { flex:1 1 7rem; }
   .game-nav { gap:.25rem; }
 }
+
+/* APP07: only the module content scrolls; the Shell navigation stays visible. */
+.world-module { height:100%; min-height:0; }
+.world-frame { display:block; border:0; width:100%; height:100%; min-height:0; background:var(--slate); }

@@ -3,6 +3,7 @@ import { readFile, realpath } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join, resolve } from 'node:path';
 import { classifyRequestTarget, presentationAssets } from './routes.mjs';
+import { createWorldResources } from './world/resources.mjs';
 import { createAuthHandler } from './auth/http.mjs';
 
 import { publicPage } from '../app/shared/pages.mjs';
@@ -32,6 +33,7 @@ function unavailablePage(path) {
 
 export function createApplicationServer({ root = defaultRoot, auth = null } = {}) {
   const handleAuth = auth ? createAuthHandler(auth) : null;
+  const serveWorld = createWorldResources(root);
   // Exact paths only: no URL-to-filesystem mapping, no recursive public root.
   const rootPath = resolve(root);
   async function publicFile(relativePath) {
@@ -48,11 +50,12 @@ export function createApplicationServer({ root = defaultRoot, auth = null } = {}
         const hosts = ['127.0.0.1:', 'localhost:'].map(host => host + req.socket.localPort);
         if (!hosts.includes(req.headers.host)) return send(req,res,403,'Hôte non autorisé');
         const origin = 'http://' + req.headers.host;
-        if (route.kind === 'private-api' || route.kind === 'private-page' || route.kind === 'auth-action' ||
+        if (route.kind === 'private-world' || route.kind === 'private-api' || route.kind === 'private-page' || route.kind === 'auth-action' ||
             ['/login','/register','/forgot-password','/reset-password'].includes(route.path)) {
-          return await handleAuth(req,res,route,send,origin);
+          return await handleAuth(req,res,route,send,origin,serveWorld);
         }
       }
+      if (route.kind === 'private-world') return send(req,res,404,'Introuvable');
       if (route.kind === 'auth-action') return send(req,res,404,'Introuvable');
       // Without an explicit PostgreSQL configuration, stay fail-closed (APP02).
       // Keep all private APIs fail-closed, including unsupported mutation methods.
