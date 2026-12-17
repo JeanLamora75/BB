@@ -14,3 +14,30 @@ export function state(root,title,message,role='status') {
   const p=element('p',message,'status-note'); p.setAttribute('role',role); panel.append(p);
   root.replaceChildren(panel); return panel;
 }
+
+export function management(root,title,message) {
+  const page=element('section',undefined,'management');
+  const header=element('header',undefined,'panel');
+  header.append(element('h1',title));
+  const note=element('p',message,'status-note'); note.setAttribute('role','status');
+  header.append(note); page.append(header);
+  root.replaceChildren(page);
+  return page;
+}
+
+export function managementCards(page,cards) {
+  const grid=element('div',undefined,'management-grid');
+  for(const [title,labels,description] of cards) {
+    const panel=element('section',undefined,'panel');
+    panel.append(element('h2',title));
+    const list=element('dl');
+    for(const label of labels) {
+      const row=element('div');
+      row.append(element('dt',label),element('dd','Non disponible'));
+      list.append(row);
+    }
+    panel.append(list); if(description) panel.append(element('p',description,'muted'));
+    grid.append(panel);
+  }
+  page.append(grid);
+}

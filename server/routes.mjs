@@ -19,6 +19,17 @@ export const presentationAssets = Object.freeze({
   '/static/roughby-onboarding.mjs': ['app/onboarding/onboarding.mjs','text/javascript; charset=utf-8'],
   '/static/roughby-unavailable.mjs': ['app/shell/unavailable.mjs','text/javascript; charset=utf-8'],
   '/static/roughby-password.mjs': ['app/auth/password.mjs','text/javascript; charset=utf-8'],
+  '/static/roughby-team.mjs': ['app/team/team.mjs','text/javascript; charset=utf-8'],
+  '/static/roughby-staff.mjs': ['app/staff/staff.mjs','text/javascript; charset=utf-8'],
+  '/static/roughby-finances.mjs': ['app/finances/finances.mjs','text/javascript; charset=utf-8'],
+  '/static/roughby-facilities.mjs': ['app/facilities/facilities.mjs','text/javascript; charset=utf-8'],
+  '/static/roughby-icon-office.svg': ['assets/ui/icons/office.svg','image/svg+xml'],
+  '/static/roughby-icon-team.svg': ['assets/ui/icons/team.svg','image/svg+xml'],
+  '/static/roughby-icon-club.svg': ['assets/ui/icons/club.svg','image/svg+xml'],
+  '/static/roughby-icon-world.svg': ['assets/ui/icons/world.svg','image/svg+xml'],
+  '/static/roughby-icon-more.svg': ['assets/ui/icons/more.svg','image/svg+xml'],
+  '/static/roughby-hero.webp': ['assets/ui/public/hero-stadium.webp','image/webp',true],
+  '/static/roughby-office.webp': ['assets/ui/office/manager-office.webp','image/webp',true],
   '/static/roughby-parchment.svg': ['assets/world/textures/parchemin-eprouve.svg','image/svg+xml'],
 });
 // Reject ambiguous or non-canonical paths before any URL normalization.

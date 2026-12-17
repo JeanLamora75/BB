@@ -3,7 +3,11 @@ const unavailable=()=>import('/static/roughby-unavailable.mjs');
 const registry=new Map([
   ['/game/onboarding',()=>import('/static/roughby-onboarding.mjs')],
   ['/game/office',()=>import('/static/roughby-office.mjs')],
-  ...['inbox','team','staff','finances','facilities','world','recruitment','competitions','match','settings'].map(name=>['/game/'+name,unavailable])
+  ['/game/team',()=>import('/static/roughby-team.mjs')],
+  ['/game/staff',()=>import('/static/roughby-staff.mjs')],
+  ['/game/finances',()=>import('/static/roughby-finances.mjs')],
+  ['/game/facilities',()=>import('/static/roughby-facilities.mjs')],
+  ...['inbox','world','recruitment','competitions','match','settings'].map(name=>['/game/'+name,unavailable])
 ]);
 const host=document.querySelector('#game-content');
 let generation=0, controller, active, queue=Promise.resolve();
@@ -56,7 +60,11 @@ function navigate(target,{push=true,focus=true}={}) {
     }
   });
 }
+document.querySelectorAll('.nav-group').forEach(group=>group.addEventListener('toggle',()=>{
+  if(group.open) document.querySelectorAll('.nav-group[open]').forEach(other=>{if(other!==group) other.open=false;});
+}));
 document.addEventListener('click',event=>{
+  if(!event.target.closest('.nav-group')) document.querySelectorAll('.nav-group[open]').forEach(group=>group.open=false);
   const a=event.target.closest('a[data-route]');
   if(!a||event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey) return;
   const url=new URL(a.href); if(url.origin!==location.origin||!registry.has(url.pathname)) return;

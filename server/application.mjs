@@ -67,8 +67,12 @@ export function createApplicationServer({ root = defaultRoot, auth = null } = {}
         return send(req, res, 200, JSON.stringify({ status: 'ok', stage: 'APP02' }), 'application/json; charset=utf-8');
       }
       if (route.kind === 'public-asset') {
-        const [file,type]=presentationAssets[route.path];
-        return send(req,res,200,await publicFile(file),type);
+        const [file,type,optional]=presentationAssets[route.path];
+        try { return send(req,res,200,await publicFile(file),type); }
+        catch(error) {
+          if(optional && error.code==='ENOENT') return send(req,res,404,'Introuvable');
+          throw error;
+        }
       }
       const body = route.path === '/' ? await publicFile('app/public/index.html') : unavailablePage(route.path);
       return send(req, res, 200, body, 'text/html; charset=utf-8');

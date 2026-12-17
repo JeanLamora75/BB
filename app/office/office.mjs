@@ -12,7 +12,7 @@ export async function mount({root,signal,request}) {
   const panel=element('section',undefined,'panel'); panel.append(element('h2','Aujourd’hui'),element('p','Les informations de votre club apparaîtront ici.'));
   const match=element('p','Prochaine rencontre : information indisponible.','status-note'); panel.append(match);
   const links=element('div',undefined,'office-links');
-  links.append(routeLink('/game/inbox','Courrier','Indisponible'),routeLink('/game/team','Effectif','Indisponible'),routeLink('/game/finances','Finances','Indisponible'),routeLink('/game/facilities','Infrastructures','Indisponible'));
+  links.append(routeLink('/game/inbox','Courrier','Indisponible'),routeLink('/game/team','Effectif','Consulter'),routeLink('/game/finances','Finances','Consulter'),routeLink('/game/facilities','Infrastructures','Consulter'));
   panel.append(links,element('p','Alertes et progression temporelle indisponibles.','muted'));
   const advance=element('button','Continuer la journée'); advance.disabled=true; panel.append(advance);
   office.append(scene,panel); root.replaceChildren(office);

@@ -99,3 +99,44 @@ test('APP02 : une ressource autorisée ne peut pas être remplacée par un lien 
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('APP06 : modules et icônes sont servis uniquement via les alias explicites', async () => {
+  for (const name of ['team','staff','finances','facilities']) {
+    const r=await get('/static/roughby-'+name+'.mjs');
+    assert.equal(r.status,200); assert.match(r.headers['content-type'],/^text\/javascript/);
+    assert.match(r.body,/export function mount/);
+    assert.equal((await get('/app/'+name+'/'+name+'.mjs')).status,404);
+  }
+  for(const name of ['office','team','club','world','more']) {
+    const r=await get('/static/roughby-icon-'+name+'.svg');
+    assert.equal(r.status,200); assert.equal(r.headers['content-type'],'image/svg+xml');
+    assert.match(r.body,/<svg\b/); assert.equal((await get('/assets/ui/icons/'+name+'.svg')).status,404);
+  }
+  const shell=await get('/static/roughby-shell.css');
+  assert.match(shell.body,/grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
+  assert.match(shell.body,/mask:var\(--nav-image\)/);
+});
+test('APP06 : illustrations facultatives, HEAD, et alias stricts',async()=>{
+  const root=await mkdtemp(join(tmpdir(),'roughby-assets-'));
+  const app=createApplicationServer({root});
+  try {
+    await listen(app);
+    assert.equal((await get('/static/roughby-hero.webp','GET',app)).status,404);
+    assert.equal((await get('/static/roughby-office.webp','HEAD',app)).status,404);
+    await mkdir(join(root,'assets/ui/public'),{recursive:true});
+    await writeFile(join(root,'assets/ui/public/hero-stadium.webp'),'fixture');
+    const r=await get('/static/roughby-hero.webp','GET',app);
+    assert.equal(r.status,200); assert.equal(r.headers['content-type'],'image/webp');
+    const head=await get('/static/roughby-hero.webp','HEAD',app);
+    assert.equal(head.status,200); assert.equal(head.body,'');
+    assert.equal(head.headers['content-length'],r.headers['content-length']);
+    assert.equal((await get('/assets/ui/public/hero-stadium.webp','GET',app)).status,404);
+    if(process.platform!=='win32'){
+      await mkdir(join(root,'assets/ui/office'),{recursive:true});
+      await writeFile(join(root,'.env'),'SECRET_TEST');
+      await symlink(join(root,'.env'),join(root,'assets/ui/office/manager-office.webp'));
+      const denied=await get('/static/roughby-office.webp','GET',app);
+      assert.equal(denied.status,500); assert.doesNotMatch(denied.body,/SECRET_TEST/);
+    }
+  } finally { if(app.listening) await close(app); await rm(root,{recursive:true,force:true}); }
+});
