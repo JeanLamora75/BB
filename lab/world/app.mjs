@@ -124,7 +124,7 @@ async function start() {
   // Enlarged V3 display widths (R6-B baseline retained), projected using the actual published level.
   // Keep the historical 44 CSS px interaction target and label collision policy.
   function v3MarkerArt(camera){
-    const widths=[{M:32},{M:56,V:36},{M:96,V:64,P:38},{M:128,V:88,P:48}],f=[.125,.25,.5,1];
+    const widths=[{M:44},{M:80,V:55},{M:120,V:85,P:60},{M:150,V:110,P:75}],f=[.125,.25,.5,1];
     const a=v3.active.level,b=v3.pending?.level??a,t=v3.blend;
     const projected=(i,cat)=>(widths[i][cat]??0)*camera.getMatrix().a/(7.226519337016574*f[i]);
     return Object.fromEntries(Object.entries(v3Symbols).map(([cat,s])=>{
