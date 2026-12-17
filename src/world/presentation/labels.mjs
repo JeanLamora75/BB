@@ -9,6 +9,7 @@ const order = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 const overlaps = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 const inside = (r, v) => r.x >= 0 && r.y >= 0 && r.x + r.width <= v.width && r.y + r.height <= v.height;
 function touches(r, item) {
+  if (item.visualBounds && overlaps(r, item.visualBounds)) return true;
   const { x, y } = item.anchor;
   return Math.hypot(x - Math.max(r.x, Math.min(x, r.x + r.width)), y - Math.max(r.y, Math.min(y, r.y + r.height))) < item.radius;
 }
@@ -19,9 +20,11 @@ export function layoutLabels(items, territories, name, measure, viewport, zoom, 
     const id = item.memberIds[0], category = item.members[0].category;
     if (!labelEligible(category, zoom, id === selected || id === focused)) continue;
     const text = name(id), { width, height } = measure(text, 'destination');
-    const above = { x: item.anchor.x - width / 2, y: item.anchor.y - item.radius - 6 - height, width, height };
+    const above = { x: item.anchor.x - width / 2, y: Math.min(item.anchor.y - item.radius, item.visualBounds?.y ?? Infinity) - 6 - height, width, height };
     const below = { ...above, y: item.anchor.y + item.radius + 6 };
-    const rect = [above, below].find(r => inside(r, viewport) && !items.some(i => touches(r, i)));
+    const right = { ...above, x: Math.max(item.anchor.x + item.radius, item.visualBounds ? item.visualBounds.x + item.visualBounds.width : -Infinity) + 6, y: item.anchor.y - height / 2 };
+    const left = { ...right, x: Math.min(item.anchor.x - item.radius, item.visualBounds?.x ?? Infinity) - width - 6 };
+    const rect = (item.visualBounds ? [below, above, right, left] : [above, below]).find(r => inside(r, viewport) && !items.some(i => touches(r, i)));
     if (rect) candidates.push({ id, text, kind: 'destination', rect });
   }
   const byId = new Map(candidates.map(l => [l.id, l]));
