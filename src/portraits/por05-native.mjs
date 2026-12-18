@@ -1,3 +1,4 @@
+import {portraitPythonExecutable} from './python-runtime.mjs';
 import {spawn} from 'node:child_process';
 import {createInterface} from 'node:readline';
 import {fileURLToPath} from 'node:url';
@@ -7,7 +8,7 @@ import {readL3} from './por05-l3.mjs';
 import {persistentAssociations} from './por05-associations.mjs';
 const root=fileURLToPath(new URL('../../',import.meta.url));
 export class NativeBridge{
- constructor({cacheRoot,python=process.env.BB_PORTRAIT_PYTHON||(process.platform==='win32'?'python':'python3'),maxQueue=64,queueMs=1000}){
+ constructor({cacheRoot,python=portraitPythonExecutable(root),maxQueue=64,queueMs=1000}){
   if(!cacheRoot)throw Error('Dedicated POR04 cache required');
   Object.assign(this,{cacheRoot,python,maxQueue,queueMs,queue:[],active:null,child:null,closed:false});
  }

@@ -2,15 +2,18 @@
 import {tmpdir} from 'node:os';
 import {resolve} from 'node:path';
 import {realpath} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+import {selectPortraitPython} from '../../src/portraits/python-runtime.mjs';
+const root=fileURLToPath(new URL('../../',import.meta.url));
 import {diagnosticCode,diagnosticError} from './diagnostics.mjs';
 async function loadDependencies(){
  const [{loadR2GenerationSnapshot,assertR2Portrait,generationDigest},{loadGenerationSnapshot},{portraitGeneration,createReusablePortraitGenerationSession},{createStudioPortraitStore},{ensureCache,localAssociationSecret},{assertPrivateDirectory}]=await Promise.all([
   import('../../src/data-studio/services/player-generation-r2.mjs'),import('../../src/data-studio/services/player-generation.mjs'),import('../../src/data-studio/services/portrait-generation.mjs'),import('../../src/portraits/studio-portrait-store.mjs'),import('../../src/portraits/por05-runtime.mjs'),import('../../src/portraits/por05-permissions.mjs')]);
  return {loadR2GenerationSnapshot,assertR2Portrait,generationDigest,loadGenerationSnapshot,portraitGeneration,createReusablePortraitGenerationSession,createStudioPortraitStore,ensureCache,localAssociationSecret,assertPrivateDirectory};
 }
-export function createProductionClubPortraits({load=loadDependencies,env=process.env,platform=process.platform,defaultCache=async()=>resolve(await realpath(tmpdir()),'bb-por04-runtime')}={}){
+export function createProductionClubPortraits({load=loadDependencies,env=process.env,platform=process.platform,exists,defaultCache=async()=>resolve(await realpath(tmpdir()),'bb-por04-runtime')}={}){
  return {async open(db,job){
-  if(platform==='win32'&&!env.BB_PORTRAIT_PYTHON)throw diagnosticError('PORTRAIT_PYTHON_MISSING');
+  if(platform==='win32'&&!selectPortraitPython(root,{platform,env,exists}))throw diagnosticError('PORTRAIT_PYTHON_MISSING');
   const {loadR2GenerationSnapshot,assertR2Portrait,generationDigest,loadGenerationSnapshot,portraitGeneration,createReusablePortraitGenerationSession,createStudioPortraitStore,ensureCache,localAssociationSecret,assertPrivateDirectory}=await load();
   const session=createReusablePortraitGenerationSession();let store;
   const payload=p=>({race:p.race_id,gender:p.gender,config:p.portrait_config});

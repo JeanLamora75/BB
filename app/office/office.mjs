@@ -1,4 +1,4 @@
-import { element, routeLink } from '/static/roughby-module-ui.mjs';
+import { element, routeLink, clubBanner } from '/static/roughby-module-ui.mjs';
 export async function mount({root,signal,request}) {
   const response=await request('/api/session');
   const session=await response.json();
@@ -8,7 +8,7 @@ export async function mount({root,signal,request}) {
   const office=element('section',undefined,'office');
   const scene=element('div',undefined,'office-scene');
   const intro=element('div'); intro.append(element('p','Bureau du manager'),element('h1',club.name||'Votre club'),element('p','Bienvenue dans votre espace de gestion.'));
-  if(club.banner_config){const img=element('img');img.src='/api/club-banner';img.alt='Bannière du club';img.className='founding-banner';intro.append(img);}
+  if(club.banner_config)intro.append(clubBanner());
   if(club.village)intro.append(element('p',club.village));
   scene.append(intro);
   const panel=element('section',undefined,'panel'); panel.append(element('h2','Aujourd’hui'),element('p',club.treasury==null?'Trésorerie indisponible':`Trésorerie : ${club.treasury} PO`),element('p',Array.isArray(club.players)?`Effectif : ${club.players.length} joueurs`:'Effectif indisponible'));

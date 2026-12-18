@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import {join,resolve} from 'node:path';
 import {selectPortraitPython,prepareWorld} from '../scripts/app-runtime-preparation.mjs';
 const root=resolve('test fixture BB');
-test('portable Python mirrors Data Studio preference and honors explicit override',()=>{
+test('Windows uses only BB/python even if legacy directories or stale environment exist',()=>{
  const first=join(root,'python','python.exe'),second=join(root,'.bb-portrait-runtime','python-3.12.10-gfx-v2-h04-studio-amd64','python.exe');
  assert.equal(selectPortraitPython(root,{platform:'win32',env:{},exists:()=>true}),first);
- assert.equal(selectPortraitPython(root,{platform:'win32',env:{},exists:p=>p===second}),second);
- assert.equal(selectPortraitPython(root,{platform:'win32',env:{},exists:()=>false}),null);
- assert.equal(selectPortraitPython(root,{platform:'win32',env:{BB_PORTRAIT_PYTHON:'custom.exe'},exists:()=>false}),'custom.exe');
+ assert.equal(selectPortraitPython(root,{platform:'win32',env:{},exists:p=>p===second}),null);
+ assert.equal(selectPortraitPython(root,{platform:'win32',env:{BB_PORTRAIT_PYTHON:second},exists:p=>p===first}),first);
+ assert.equal(selectPortraitPython(root,{platform:'win32',env:{BB_PORTRAIT_PYTHON:second},exists:p=>p===second}),null);
  assert.equal(selectPortraitPython(root,{platform:'linux',env:{},exists:()=>false}),'python3');
+ assert.equal(selectPortraitPython(root,{platform:'linux',env:{BB_PORTRAIT_PYTHON:'custom'},exists:()=>false}),'custom');
 });
 test('World build runs local TypeScript then existing presentation builder',async()=>{
  const steps=[];await prepareWorld(root,{exists:()=>true,run:async(args,options)=>steps.push({args,root:options.root})});

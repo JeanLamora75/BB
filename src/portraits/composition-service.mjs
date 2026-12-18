@@ -1,4 +1,5 @@
 import {spawn} from 'node:child_process';
+import {portraitPythonExecutable} from './python-runtime.mjs';
 import {createInterface} from 'node:readline';
 import {performance} from 'node:perf_hooks';
 import {randomUUID,createHash} from 'node:crypto';
@@ -13,7 +14,7 @@ export function validWorkerReply(result,id){
 
 const failure=(code,id)=>({ok:false,id,diagnostics:[{code}]});
 export class CompositionService {
-  constructor({root=process.cwd(),python='python',workers=2,maxQueue=64,timeoutMs=30000,maxRetries=1}={}){
+  constructor({root=process.cwd(),python=portraitPythonExecutable(root),workers=2,maxQueue=64,timeoutMs=30000,maxRetries=1}={}){
     if(![1,2,4].includes(workers)||!Number.isInteger(maxQueue)||maxQueue<1||
        !Number.isInteger(timeoutMs)||timeoutMs<100||!Number.isInteger(maxRetries)||maxRetries<0||maxRetries>2) throw Error('INVALID_POOL_OPTIONS');
     Object.assign(this,{root,python,maxQueue,timeoutMs,maxRetries,queue:[],slots:[],closed:false,burst:0});
@@ -44,7 +45,7 @@ export class CompositionService {
     if(child){child.stdin.destroy();child.kill();}
   }
   launch(slot){
-    const child=spawn(this.python,['-u','-m','scripts.portraits.v2.por03.worker'],{cwd:this.root,stdio:['pipe','pipe','pipe'],windowsHide:true});
+    const child=spawn(this.python,['-B','-u','-c','import sys,runpy; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module(sys.argv.pop(1),run_name="__main__",alter_sys=True)',this.root,'scripts.portraits.v2.por03.worker'],{cwd:this.root,stdio:['pipe','pipe','pipe'],windowsHide:true});
     slot.child=child;
     child.stderr.resume();
     const lines=createInterface({input:child.stdout});

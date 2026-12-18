@@ -1,3 +1,4 @@
+import {portraitPythonExecutable} from '../../portraits/python-runtime.mjs';
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {isDeepStrictEqual} from 'node:util';
@@ -18,7 +19,7 @@ export async function validatePortraitWrite(current,previous,{normalize=false,re
  const payload=JSON.stringify({current:pick(current),previous:pick(previous),normalize,permanentPaths});
  if(Buffer.byteLength(payload)>262144)fail('PORTRAIT_PAYLOAD_TOO_LARGE');
  const result=await new Promise((resolve,reject)=>{
-  const child=spawn(process.env.BB_PORTRAIT_PYTHON||(process.platform==='win32'?'python':'python3'),['-B','-c','import sys,runpy; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module(sys.argv.pop(1),run_name="__main__",alter_sys=True)',root,'scripts.portraits.v2.por01.write_validation'],{cwd:root,stdio:['pipe','pipe','pipe'],windowsHide:true});
+  const child=spawn(portraitPythonExecutable(root),['-B','-c','import sys,runpy; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module(sys.argv.pop(1),run_name="__main__",alter_sys=True)',root,'scripts.portraits.v2.por01.write_validation'],{cwd:root,stdio:['pipe','pipe','pipe'],windowsHide:true});
   let output='',settled=false;
   const finish=(error,value)=>{if(settled)return;settled=true;clearTimeout(timer);error?reject(error):resolve(value);};
   const unavailable=()=>Object.assign(Error('PORTRAIT_VALIDATOR_UNAVAILABLE'),{status:503});

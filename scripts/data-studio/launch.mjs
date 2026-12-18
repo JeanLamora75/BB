@@ -1,8 +1,7 @@
 import { createInterface } from 'node:readline/promises';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {join} from 'node:path';
-import {existsSync} from 'node:fs';
+import {selectPortraitPython} from '../../src/portraits/python-runtime.mjs';
 import { launch } from './launcher-core.mjs';
 import { diagnose } from './postgres-doctor.mjs';
 import { runDataStudioSession } from './browser-session.mjs';
@@ -36,7 +35,7 @@ if(process.platform!=='win32'||process.arch!=='x64'||major<22||(major===22&&mino
       const install=spawnSync('cmd.exe',['/d','/s','/c','corepack pnpm install --frozen-lockfile'],{cwd:root,stdio:'inherit',windowsHide:true});
       if(install.status!==0)throw Error('BB-DATA-001 : dependances Node.js absentes.');
     }
-    const python=[join(root,'python','python.exe'),join(root,'.bb-portrait-runtime','python-3.12.10-gfx-v2-h04-studio-amd64','python.exe')].find(existsSync);
+    const python=selectPortraitPython(root);
     if(!python)throw Error('BB-GFX-001 : BB/python/python.exe absent');
     progress('Runtime portraits : '+python);
     process.env.BB_PORTRAIT_PYTHON=python;

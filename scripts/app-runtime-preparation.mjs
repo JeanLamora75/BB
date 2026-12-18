@@ -2,12 +2,8 @@ import {existsSync} from 'node:fs';
 import {join} from 'node:path';
 import {spawn} from 'node:child_process';
 
-// Match the portable runtime preference already used by the Data Studio.
-export function selectPortraitPython(root,{platform=process.platform,env=process.env,exists=existsSync}={}){
-  if(env.BB_PORTRAIT_PYTHON)return env.BB_PORTRAIT_PYTHON;
-  if(platform!=='win32')return 'python3';
-  return [join(root,'python','python.exe'),join(root,'.bb-portrait-runtime','python-3.12.10-gfx-v2-h04-studio-amd64','python.exe')].find(exists)??null;
-}
+export {selectPortraitPython} from '../src/portraits/python-runtime.mjs';
+
 function runNode(args,{root,signal}){
   return new Promise((resolve,reject)=>{
     const child=spawn(process.execPath,args,{cwd:root,signal,windowsHide:true,stdio:'inherit'});

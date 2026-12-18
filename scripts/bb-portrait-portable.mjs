@@ -14,11 +14,8 @@ const packages = [
   ['attrs','25.3.0'], ['referencing','0.36.2'], ['rpds-py','0.27.1'],
   ['jsonschema-specifications','2025.4.1'], ['typing-extensions','4.14.1'], ['psutil','7.0.0']
 ];
-const cache = join(root, '.bb-portrait-runtime');
-const runtime = join(cache, 'python-' + version + '-gfx-v2-h04-studio-amd64');
-const legacyPython = join(runtime, 'python.exe');
-const portablePython = join(root, 'python', 'python.exe');
-let python = legacyPython;
+const runtime = join(root, 'python');
+const python = join(runtime, 'python.exe');
 const check = "import sys; from PIL import Image; import PIL; assert sys.version_info[:3] == (3,12,10); assert PIL.__version__ == '11.3.0'; Image.new('RGBA',(1,1)).resize((2,2),Image.Resampling.LANCZOS); import numpy, jsonschema, scipy; from scipy import ndimage; assert scipy.__version__ == '1.15.3'; assert ndimage.distance_transform_edt(numpy.array([0,1])).tolist() == [0.0,1.0]; from importlib.metadata import version; assert numpy.__version__ == '2.2.6'; assert version('jsonschema') == '4.25.1'; jsonschema.Draft202012Validator({'type':'integer'}).validate(1); import psutil; assert psutil.__version__ == '7.0.0'";
 function run(exe,args,quiet=false,env=process.env) {
   const result=spawnSync(exe,args,{cwd:root,stdio:quiet?'ignore':'inherit',env,windowsHide:true});
@@ -26,11 +23,8 @@ function run(exe,args,quiet=false,env=process.env) {
   if(result.status!==0) throw Error(exe+' : code '+result.status);
 }
 function ready() {
-  for(const candidate of [portablePython,legacyPython]){
-    if(!existsSync(candidate))continue;
-    try {run(candidate,['-I','-B','-c',check],true);python=candidate;return true;} catch {}
-  }
-  return false;
+  if(!existsSync(python))return false;
+  try {run(python,['-I','-B','-c',check],true);return true;} catch {return false;}
 }
 async function download(url, limit) {
   const u=new URL(url);
@@ -47,6 +41,7 @@ async function download(url, limit) {
 }
 async function prepare(allowDownload=false) {
   if(ready()) return;
+  if(existsSync(runtime))throw Error('BB/python existe mais est incomplet ou incompatible. Conserve sans modification ; diagnostic requis.');
   if(!allowDownload && !stdin.isTTY) throw Error('Preparation initiale interactive requise');
   console.log('[BB] Le runtime graphique V2 complet est absent. Aucune installation Windows ni modification du PATH.');
   console.log('[BB] Telechargement officiel dans le dossier du projet uniquement. Respecter les restrictions de votre PC.');
@@ -56,8 +51,7 @@ async function prepare(allowDownload=false) {
     try {answer=await prompt.question('Autoriser le telechargement et execution du runtime portable ? [o/N] ');} finally {prompt.close();}
     if(!/^o(ui)?$/i.test(answer.trim())) throw Error('Preparation refusee');
   }
-  await mkdir(cache,{recursive:true});
-  const stage=await mkdtemp(join(cache,'stage-'));
+  const stage=await mkdtemp(join(root,'python-stage-'));
   try {
     const target=join(stage,'runtime'); await mkdir(target);
     const zip=join(stage,'python.zip');

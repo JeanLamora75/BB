@@ -1,3 +1,4 @@
+import {portraitPythonExecutable} from '../../portraits/python-runtime.mjs';
 import {performance} from 'node:perf_hooks';
 import {availableParallelism, totalmem} from 'node:os';
 import {spawn} from 'node:child_process';
@@ -5,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {validatePortraitWrite} from './portrait-write-contract.mjs';
 const root=fileURLToPath(new URL('../../../',import.meta.url));
 const fail=(code,status=400)=>{throw Object.assign(Error(code),{status,code});};
-const python=()=>process.env.BB_PORTRAIT_PYTHON||(process.platform==='win32'?'python':'python3');
+const python=()=>portraitPythonExecutable(root);
 const bootstrap='import sys,runpy; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module(sys.argv.pop(1),run_name="__main__",alter_sys=True)';
 const moduleName='scripts.portraits.v2.por02.studio_generation';
 const unavailable=()=>Object.assign(Error('PORTRAIT_GENERATOR_UNAVAILABLE'),{status:503,code:'PORTRAIT_GENERATOR_UNAVAILABLE'});
@@ -75,7 +76,7 @@ export async function portraitGeneration(action,data,{experimental=false,session
  }
  return new Promise((resolve,reject)=>{
   const started=performance.now();
-  const child=spawn(process.env.BB_PORTRAIT_PYTHON||(process.platform==='win32'?'python':'python3'),['-B','-c','import sys,runpy; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module(sys.argv.pop(1),run_name="__main__",alter_sys=True)',root,'scripts.portraits.v2.por02.studio_generation'],{cwd:root,stdio:['pipe','pipe','ignore'],windowsHide:true});
+  const child=spawn(portraitPythonExecutable(root),['-B','-c','import sys,runpy; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module(sys.argv.pop(1),run_name="__main__",alter_sys=True)',root,'scripts.portraits.v2.por02.studio_generation'],{cwd:root,stdio:['pipe','pipe','ignore'],windowsHide:true});
   let output='',settled=false;
   const finish=(error,value)=>{if(settled)return;settled=true;clearTimeout(timer);console.info(JSON.stringify({event:'portrait-generation-timing',action,race:data.race,gender:data.gender,elapsedMs:Math.round(performance.now()-started),ok:!error}));error?reject(error):resolve(value);};
   const unavailable=()=>Object.assign(Error('PORTRAIT_GENERATOR_UNAVAILABLE'),{status:503});

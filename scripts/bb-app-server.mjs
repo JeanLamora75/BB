@@ -72,7 +72,7 @@ if (!/^\d+$/.test(rawPort) || Number(rawPort) > 65535) {
             progress('Configuration du moteur de portraits');
             const python=selectPortraitPython(root);
             if(python)process.env.BB_PORTRAIT_PYTHON=python;
-            else console.warn('[BB] PORTRAIT_PYTHON_MISSING : runtime Python portable absent. La reprise du club restera bloquee.');
+            else {delete process.env.BB_PORTRAIT_PYTHON;console.warn('[BB] PORTRAIT_PYTHON_MISSING : BB/python/python.exe absent. La reprise du club restera bloquee.');}
             progress('Chargement du moteur CLUB');
             const [{createClubInitialization},{postgresClubRepository},{productionClubPortraits}]=await Promise.all([import('../server/club/initialization.mjs'),import('../server/club/repository.mjs'),import('../server/club/portraits.mjs')]);
             auth.clubInitialization=createClubInitialization({repository:postgresClubRepository(pool),portraits:productionClubPortraits});

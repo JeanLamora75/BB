@@ -1,4 +1,4 @@
-import {state,element} from '/static/roughby-module-ui.mjs';
+import {state,element,clubBanner} from '/static/roughby-module-ui.mjs';
 const raceLabels={human:'Humains',elf:'Elfes',dwarf:'Nains',orc:'Orques'};
 const posLabels={lineman:'Trois-quarts',thrower:'Lanceur',catcher:'Receveur',blitzer:'Blitzeur',blocker:'Bloqueur',runner:'Coureur'};
 let stop=()=>{};
@@ -24,7 +24,7 @@ export async function mount({root,signal,navigate,request}){
    const club=model.club;if(!club){state(root,'Club fondé','Vous pouvez rejoindre votre bureau.').append(act('Accéder au bureau',()=>location.assign('/game/office')));return;}
    const panel=state(root,'Bienvenue '+club.manager_name,'Votre club est fondé.');
    panel.append(element('h2',club.name),element('p',`${club.short_name??''} · ${raceLabels[club.race_id]??''} · ${club.village??''}`),element('p',`${club.treasury??'—'} PO · ${club.players?.length??0} joueurs`));
-   if(club.banner_config){const img=element('img');img.src='/api/club-banner';img.alt='Bannière du club';img.className='founding-banner';panel.append(img);}
+   if(club.banner_config)panel.append(clubBanner());
    const list=element('ul',undefined,'founding-roster');for(const p of club.players??[]){const li=element('li');const img=element('img');img.src='/api/club-portrait/'+encodeURIComponent(p.id);img.alt='';img.loading='lazy';li.append(img,element('strong',`${p.first_name} ${p.last_name??''}`),element('span',posLabels[p.position_id]??p.position_id));list.append(li);}panel.append(list,act('Accéder au bureau',()=>location.assign('/game/office')));return;
   }
   if(model.state==='pending'||model.state==='generating'||model.state==='failed'){

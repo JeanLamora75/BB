@@ -41,3 +41,14 @@ export function managementCards(page,cards) {
   }
   page.append(grid);
 }
+
+// Same authenticated artwork in the founding screen and manager office.
+export function clubBanner(){
+  const wrapper=element('div');
+  const img=element('img');img.alt='Bannière du club';img.className='founding-banner';
+  img.addEventListener('error',()=>{
+    const note=element('p','Bannière momentanément indisponible. Consultez le diagnostic BANNER dans la console du serveur.','status-note');
+    note.setAttribute('role','status');wrapper.replaceChildren(note);
+  },{once:true});
+  wrapper.append(img);img.src='/api/club-banner';return wrapper;
+}

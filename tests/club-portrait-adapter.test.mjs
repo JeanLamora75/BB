@@ -17,10 +17,10 @@ function fixture(graphic={status:'homologated',allowed:true,provenance:config.pr
   createStudioPortraitStore:async()=>({close:()=>events.push('store:close'),put:async(p,result,proof)=>{assert.equal(result.ok,true);verified=proof;events.push('put');},verify:async(p,proof)=>proof===verified}),
   ensureCache:async()=>events.push('cache'),localAssociationSecret:async()=>('a'.repeat(64)),assertPrivateDirectory:()=>{}
  };
- return {dependencies,events,adapter:()=>createProductionClubPortraits({load:async()=>dependencies,platform:'win32',env:{BB_PORTRAIT_PYTHON:'portable.exe'},defaultCache:async()=>'/fixture-cache'})};
+ return {dependencies,events,adapter:()=>createProductionClubPortraits({load:async()=>dependencies,platform:'win32',env:{BB_PORTRAIT_PYTHON:'legacy.exe'},exists:()=>true,defaultCache:async()=>'/fixture-cache'})};
 }
 test('CLUB portrait adapter distinguishes portable Python, cache and R2 catalogue failures',async()=>{
- const missing=createProductionClubPortraits({platform:'win32',env:{},load:async()=>{throw Error('must not launch');}});
+ const missing=createProductionClubPortraits({platform:'win32',env:{BB_PORTRAIT_PYTHON:'legacy.exe'},exists:()=>false,load:async()=>{throw Error('must not launch');}});
  await assert.rejects(missing.open({},job),{code:'PORTRAIT_PYTHON_MISSING'});
  for(const [graphic,code] of [[{status:'unavailable',allowed:false,diagnostic:'PORTRAIT_GENERATOR_UNAVAILABLE'},'PORTRAIT_GENERATOR_UNAVAILABLE'],[{status:'candidate',allowed:false},'NOT_HOMOLOGATED'],[{status:'unavailable',allowed:false,diagnostic:'RESOURCE_DIGEST_MISMATCH'},'RESOURCE_DIGEST_MISMATCH']]){
   const f=fixture(graphic);await assert.rejects(f.adapter().open({},job),{code});assert.deepEqual(f.events,['cache','store:close','worker:close']);
