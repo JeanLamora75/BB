@@ -102,3 +102,35 @@
   .game-nav .nav-link { min-height:48px; gap:2px; padding:2px; border-width:2px; font-size:clamp(.7rem,1.6vw,1rem); }
   .game-nav .nav-icon { width:22px; height:22px; }
 }
+
+
+/* Daily dashboard — scoped to the manager office. */
+.office > .office-dashboard {
+  box-sizing:border-box; color:#34251b; background:#f3e5c7 url("/static/roughby-office-parchment.webp") center/100% 100% no-repeat;
+  border:3px double #96764b; border-radius:8px; box-shadow:inset 0 0 0 4px #f7e9c680,0 3px 12px #0007;
+  padding:clamp(.65rem,1.3vw,1.5rem); gap:clamp(.3rem,1vh,.8rem);
+}
+.office-dashboard .office-heading { position:relative; padding-right:clamp(2rem,4vw,4rem); }
+.office-dashboard .office-heading h2 { margin:0; color:#26333a; font-size:clamp(1.45rem,2.5vw,2.8rem); line-height:1.05; }
+.office-dashboard .office-heading p { margin:.2rem 0 0; font-size:clamp(.85rem,1.25vw,1.35rem); }
+.office-dashboard .office-icon { width:clamp(25px,3vw,48px); height:clamp(25px,3vw,48px); object-fit:contain; flex:none; }
+.office-dashboard .office-heading .office-icon { position:absolute; right:0; top:0; opacity:.65; }
+.office-dashboard .office-match { border:3px double #a17b48; border-radius:7px; overflow:hidden; background:#fff4d640; }
+.office-dashboard .office-match-title { display:flex; align-items:center; justify-content:center; gap:.5rem; margin:0; padding:.35rem; color:#fff4da; background:#792b24 url("/static/roughby-nav-active.webp") center/cover; font-size:clamp(.95rem,1.5vw,1.6rem); text-transform:uppercase; text-shadow:0 1px 2px #35130e; }
+.office-dashboard .office-match-title .office-icon { width:1.5em; height:1.5em; }
+.office-dashboard .office-match-detail { display:grid; place-items:center; min-height:clamp(48px,10vh,100px); text-align:center; margin:0; padding:.5rem; font-size:clamp(.8rem,1.1vw,1.15rem); }
+.office-dashboard .office-links { flex:1 0 auto; gap:clamp(.2rem,.6vh,.45rem); grid-template-rows:repeat(4,minmax(48px,1fr)); }
+.office-dashboard .office-links a { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:clamp(.4rem,1vw,1rem); padding:clamp(.25rem,.7vh,.6rem) clamp(.4rem,.8vw,.9rem); border:1px solid #ad8d61; border-radius:6px; background:#fff4d638; color:#35271d; }
+.office-dashboard .office-links a:hover { background:#fff4d6aa; }
+.office-dashboard .office-link-copy { display:flex; flex-direction:column; min-width:0; }
+.office-dashboard .office-link-copy > span { font-size:clamp(1rem,1.55vw,1.65rem); line-height:1.1; font-weight:800; }
+.office-dashboard .office-link-copy small { font-size:clamp(.75rem,1.05vw,1.15rem); font-weight:400; overflow-wrap:anywhere; }
+.office-dashboard .office-chevron { font-size:clamp(1.5rem,2vw,2.2rem); line-height:1; }
+.office-dashboard .office-unavailable { margin:0; font-size:clamp(.7rem,.9vw,.9rem); color:#594633; }
+.office > .office-dashboard > .office-advance { display:flex; align-items:center; justify-content:space-between; gap:.5rem; min-height:clamp(44px,8vh,84px); padding:.5rem .85rem; background:#792b24 url("/static/roughby-nav-active.webp") center/cover; color:#fff3dc; border:4px double #e3bd75; border-radius:8px; box-shadow:inset 0 2px 4px #fff3,0 2px 4px #0006; font-size:clamp(1rem,1.7vw,1.9rem); font-weight:800; text-shadow:0 2px 2px #401a15; }
+.office > .office-dashboard > .office-advance:disabled { opacity:.78; cursor:not-allowed; }
+@media (max-height:500px) and (orientation:landscape) {
+  .office > .office-dashboard { padding:.45rem; gap:.25rem; }
+  .office-dashboard .office-links { grid-template-rows:repeat(4,minmax(44px,1fr)); }
+  .office-dashboard .office-match-detail { min-height:32px; }
+}
