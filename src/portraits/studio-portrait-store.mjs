@@ -65,9 +65,11 @@ export async function createStudioPortraitStore({cacheRoot,secret,compose,protec
   }finally{await unlink(tmp).catch(()=>{});}
   return {key,bytes,pngHash:v.pngSha256,pixelHash:v.pixelSha256};
  }
- async function verify(p,proof){
+ async function readVerified(p,proof){
   const existing=await read(p);
-  return Boolean(existing&&proof?.configSha256===digest(p.portrait_config)&&existing.pngHash===proof.pngSha256&&existing.pixelHash===proof.pixelSha256);
+  return existing&&proof?.configSha256===digest(p.portrait_config)&&existing.pngHash===proof.pngSha256&&existing.pixelHash===proof.pixelSha256?existing:null;
+ }
+ async function verify(p,proof){return Boolean(await readVerified(p,proof));
  }
  async function restore(p){
   const key=studioPortraitKey(p),existing=await read(p);if(existing)return existing;
@@ -121,5 +123,5 @@ export async function createStudioPortraitStore({cacheRoot,secret,compose,protec
    }finally{await fd.close();await unlink(file).catch(()=>{});}
   },async close(){if(!ended){ended=true;await rm(path,{recursive:true,force:true});}}};
  }
- return {read,put,verify,restore,variant,createStage,close(){closed=true;variants.clear();}};
+ return {read,readVerified,put,verify,restore,variant,createStage,close(){closed=true;variants.clear();}};
 }
