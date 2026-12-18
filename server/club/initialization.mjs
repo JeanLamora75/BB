@@ -36,7 +36,7 @@ export function createClubInitialization({repository,prepare=prepareClubRoster,i
  return {status,async artwork(account,kind,id){
   const job=await repository.get(account);if(job?.state!=='completed')return null;
   const {bannerImage,cachedPortrait}=await import('./artwork.mjs');
-  if(kind==='banner')return bannerImage(job.identity.bannerConfig);
+  if(kind==='banner'||kind==='emblem')return bannerImage(job.identity.bannerConfig,{emblemOnly:kind==='emblem'});
   const p=job.draft?.players.find(p=>p.id===id);return p&&job.proofs?.[id]?cachedPortrait(p,job.proofs[id]):null;
  },async start(account,input){
   return repository.exclusive(async repo=>{
