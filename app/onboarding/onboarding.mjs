@@ -29,6 +29,7 @@ export async function mount({root,signal,navigate,request}){
   }
   if(model.state==='pending'||model.state==='generating'||model.state==='failed'){
    const failed=model.state==='failed';const panel=state(root,failed?'Génération interrompue':'Votre club prend forme',failed?'Votre demande est conservée. La reprise ne relance pas le tirage.':'La fondation est en cours. Les états sont confirmés par le serveur.');
+   if(failed&&model.diagnostic){const note=element('p',model.diagnostic.message+' ('+model.diagnostic.code+')','status-note');note.setAttribute('role','alert');panel.append(note);}
    if(model.progress)panel.append(element('p',`${model.progress.players} joueurs préparés · ${model.progress.portraits} portraits vérifiés`));
    if(failed||!submitting)panel.append(act(failed?'Reprendre':'Vérifier ou reprendre',()=>submit({resume:'true'})));
    if(!failed)timer=setTimeout(update,2000);return;

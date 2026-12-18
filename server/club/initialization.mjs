@@ -2,6 +2,7 @@ import {randomUUID,randomInt} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {drawClubComposition,validateClubConfig} from './config.mjs';
 import {prepareClubRoster} from './roster.mjs';
+import {diagnosticCode,publicDiagnostic} from './diagnostics.mjs';
 const fail=(message,status=400)=>{throw Object.assign(Error(message),{status});};
 const ensure=(value,message,status)=>{if(!value)fail(message,status);};
 const pick=items=>{ensure(Array.isArray(items)&&items.length,'Catalogue indisponible',503);return items[randomInt(items.length)];};
@@ -22,9 +23,13 @@ export async function makeClubIdentity(village){
 // All writes are delegated to a repository scoped to the session account.
 // A database session lock, not a transaction, covers slow portrait I/O.
 export function createClubInitialization({repository,prepare=prepareClubRoster,identity=makeClubIdentity,portraits}){
+ const presentJob=async(repo,account,job)=>({state:job.state,...(job.state==='completed'?{club:await repo.club(account)}:{
+  progress:{players:job.draft?.players.length??0,portraits:Object.keys(job.proofs??{}).length},
+  ...(job.state==='failed'?{diagnostic:publicDiagnostic(job.diagnostic)}:{})
+ })});
  const status=async(account)=>{
   const job=await repository.get(account);
-  if(job)return {state:job.state,...(job.state==='completed'?{club:await repository.club(account)}:{progress:{players:job.draft?.players.length??0,portraits:Object.keys(job.proofs??{}).length}})};
+  if(job)return presentJob(repository,account,job);
   const club=await repository.club(account);if(club)return {state:'completed',club};
   const config=await repository.config();return {state:'new',config:{size:config.size,treasury:config.resources.treasury,creationCost:config.creationCost,races:config.races},destinations:await repository.destinations()};
  };
@@ -45,28 +50,41 @@ export function createClubInitialization({repository,prepare=prepareClubRoster,i
    }else if(input!==null){
     const selected=validateFoundation(input);ensure(selected.managerName===job.manager_name&&selected.race===job.race_id&&selected.destinationId===job.destination_id,'La demande existe déjà. Reprendre sans changer les choix.',409);
    }
+   let phase='CLUB_PERSISTENCE_FAILED';
    try{
     await repo.state(account,'generating');
     if(!job.draft){
+     phase='ROSTER_PREPARATION_FAILED';
      const draft=await prepare(job.config,job.race_id,{db:repo.db,composition:job.composition});
+     phase='CLUB_PERSISTENCE_FAILED';
      await repo.draft(account,draft);job.draft=draft;
     }
+    phase='PORTRAIT_OPEN_FAILED';
     const graphic=await portraits.open(repo.db,job);
     try{
      job.proofs??={};
      for(const player of job.draft.players){
-      if(!player.portrait_config){player.portrait_config=await graphic.generate(player);await repo.draft(account,job.draft);}
+      if(!player.portrait_config){phase='PORTRAIT_GENERATION_FAILED';player.portrait_config=await graphic.generate(player);phase='CLUB_PERSISTENCE_FAILED';await repo.draft(account,job.draft);}
+      phase='COMPOSITION_FAILED';
       let proof=job.proofs[player.id];
       if(!proof||!await graphic.verify(player,proof)){
-       proof=await graphic.finalize(player);job.proofs[player.id]=proof;await repo.proofs(account,job.proofs);
+       proof=await graphic.finalize(player);job.proofs[player.id]=proof;phase='CLUB_PERSISTENCE_FAILED';await repo.proofs(account,job.proofs);
       }
      }
+     phase='COMPOSITION_FAILED';
      ensure(job.draft.players.length===job.config.size&&Object.keys(job.proofs).length===job.config.size,'Effectif incomplet',503);
      for(const p of job.draft.players)ensure(await graphic.verify(p,job.proofs[p.id]),'Portrait non conforme',503);
+     phase='PORTRAIT_OPEN_FAILED';
      await graphic.checkReferences();
+     phase='CLUB_PERSISTENCE_FAILED';
      await repo.complete(account);
     }finally{try{await graphic.close();}catch{}}
-   }catch(e){await repo.state(account,'failed',String(e.code??e.message??'GENERATION_FAILED').slice(0,160));return {state:'failed'};}
+   }catch(e){
+    const code=diagnosticCode(e,phase);
+    console.warn('[BB-CLUB] '+code);
+    await repo.state(account,'failed',code);
+    return presentJob(repo,account,await repo.get(account));
+   }
    return {state:'completed',club:await repo.club(account)};
   });
  }};

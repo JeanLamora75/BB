@@ -1,8 +1,10 @@
 import { spawn } from 'node:child_process';
 import { createApplicationServer } from '../server/application.mjs';
-import { pathToFileURL } from 'node:url';
+import { pathToFileURL, fileURLToPath } from 'node:url';
 import { isAbsolute } from 'node:path';
 import { runApplicationSession, serveUntilStopped, closeHttp, safeDiagnostic } from './app-launcher-core.mjs';
+import { selectPortraitPython, prepareWorld } from './app-runtime-preparation.mjs';
+const root=fileURLToPath(new URL('../',import.meta.url));
 
 const rawPort = process.env.BB_APP_PORT ?? '3000';
 if (!/^\d+$/.test(rawPort) || Number(rawPort) > 65535) {
@@ -25,11 +27,14 @@ if (!/^\d+$/.test(rawPort) || Number(rawPort) > 65535) {
   const progress=message=>{stage=message;console.log('[BB] '+message);};
   const diagnose=(where,error)=>console.error('[BB] '+where+' : '+safeDiagnostic(error));
   try {
+    if(process.argv.includes('--build-world')){
+      await prepareWorld(root,{signal:controller.signal,progress});
+    }
     const { readCredentials } = await import('../src/data-studio/database.mjs');
     const secrets = await readCredentials().catch(e=>{if(e.code==='ENOENT') return null;throw e;});
     // Start-BB manages only the installed local cluster. A supplied URL is
     // externally managed, and an unconfigured APP02 remains public-only.
-    if(process.argv.includes('--manage-postgres')&&secrets&&!process.env.BB_AUTH_DATABASE_URL){
+    if(!controller.signal.aborted&&process.argv.includes('--manage-postgres')&&secrets&&!process.env.BB_AUTH_DATABASE_URL){
       progress('Verification du cluster PostgreSQL local');
       const {prepareCluster}=await import('./data-studio/postgres-config.mjs');
       await prepareCluster({verifyOnly:true});
@@ -64,6 +69,10 @@ if (!/^\d+$/.test(rawPort) || Number(rawPort) > 65535) {
           progress('Verification de la migration CLUB');
           const {rows:[foundation]}=await pool.query("SELECT to_regclass('bb_game.club_initializations') IS NOT NULL AS ready");
           if(foundation.ready){
+            progress('Configuration du moteur de portraits');
+            const python=selectPortraitPython(root);
+            if(python)process.env.BB_PORTRAIT_PYTHON=python;
+            else console.warn('[BB] PORTRAIT_PYTHON_MISSING : runtime Python portable absent. La reprise du club restera bloquee.');
             progress('Chargement du moteur CLUB');
             const [{createClubInitialization},{postgresClubRepository},{productionClubPortraits}]=await Promise.all([import('../server/club/initialization.mjs'),import('../server/club/repository.mjs'),import('../server/club/portraits.mjs')]);
             auth.clubInitialization=createClubInitialization({repository:postgresClubRepository(pool),portraits:productionClubPortraits});
@@ -86,6 +95,7 @@ if (!/^\d+$/.test(rawPort) || Number(rawPort) > 65535) {
     });
   }catch(error){
     diagnose('Echec a l etape '+stage,error);
+    if(error?.code==='WORLD_COMPILER_MISSING')console.error('[BB] Installer les dependances verrouillees : pnpm install --frozen-lockfile.');
     console.error('APP03 : démarrage ou arrêt non confirmé.');
     process.exitCode=1;
   }finally{
