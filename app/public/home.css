@@ -1,1 +1,38 @@
 *{box-sizing:border-box}body{margin:0;background:#101e2b;color:#f8e9c5;font:18px/1.45 Georgia,serif}a{color:inherit}button,input{font:inherit}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #d5a74d;outline-offset:3px}.home-header{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:12px 3%;background:#102331 url('/static/home-header-texture.webp') center/100% 100%;border-bottom:4px solid #c69b48}.brand img{display:block;width:clamp(150px,19vw,300px);max-height:76px;object-fit:contain}.home-header nav,.auth-actions{display:flex;align-items:center;gap:clamp(12px,2vw,32px)}.home-header a{text-decoration:none;font-weight:bold}.home-header nav a,.auth-actions a{padding:10px 14px}.home-header [aria-current],.red,#auth button[type=submit]{background:#821d19 url('/static/home-button-red.webp') center/100% 100%;color:#fff1cf;border:1px solid #c69b48;border-radius:4px}.auth-actions a{border:1px solid #c69b48;border-radius:4px;white-space:nowrap}.stage{display:flex;position:relative;min-height:clamp(480px,40vw,760px);background:#19384e url('/static/roughby-home-hero.webp') left center/cover no-repeat}.hero{flex:1;min-width:0;position:relative;display:flex;justify-content:flex-end;align-items:center;padding:4%}.emblem{position:absolute;top:3%;left:37%;width:26%;max-height:48%;object-fit:contain}.pitch{width:34%;position:relative;text-shadow:0 2px 5px #071521;background:linear-gradient(90deg,transparent,#10233266);padding:12px}.pitch h1{font-size:clamp(34px,4.1vw,76px);line-height:1.04;font-style:italic;margin:0 0 20px}.pitch h1:after{content:'';display:block;height:16px;background:url('/static/home-slogan-underline.webp') center/100% 100% no-repeat}.pitch p{font-size:clamp(17px,1.35vw,25px)}#auth{position:relative;align-self:stretch;width:32%;min-width:340px;margin:20px 16px 20px 0;padding:65px 32px 32px;color:#332313;background:#f1dfb8 url('/static/roughby-office-parchment.webp') center/cover;border:20px solid #b68b40;border-image:url('/static/home-parchment-frame.webp') 85 stretch;animation:reveal .25s ease-out}#auth[hidden]{display:none}#auth h2{color:#801d17;text-align:center;font-size:clamp(30px,3vw,48px);margin:12px 0 24px}#auth h2:after{content:'';display:block;height:24px;background:url('/static/home-ornament-divider.webp') center/contain no-repeat}.close{position:absolute;right:4px;top:0;background:none;border:0;color:#801d17;font-size:32px;cursor:pointer}#pennant{position:absolute;top:-35px;left:50%;transform:translateX(-50%);width:85px;height:110px;object-fit:contain}#auth form{display:grid;gap:16px}#auth label{display:grid;gap:5px}#auth input{width:100%;min-height:48px;padding:10px;border:1px solid #967b50;border-radius:5px;background:#fff7e2;color:#292014}#auth button[type=submit]{min-height:54px;cursor:pointer;font-weight:bold;font-size:24px}#switch{text-align:center}#auth a{color:#801d17}.stage:has(#auth:not([hidden])) .pitch{width:47%;align-self:flex-end}.stage:has(#auth:not([hidden])) .emblem{left:32%;width:32%}.features{display:grid;grid-template-columns:repeat(4,1fr);background:#f1dfb8 url('/static/roughby-office-parchment.webp') center/cover;color:#322315;border:14px solid #c69b48;border-image:url('/static/home-parchment-frame.webp') 85 stretch;padding:18px 6px}.features article{display:flex;align-items:center;gap:14px;padding:12px 18px;border-right:1px solid #ad8b54}.features article:last-child{border:0}.features img{width:clamp(48px,5vw,88px);height:auto}.features h2{font-size:clamp(19px,1.6vw,29px);line-height:1.1;color:#781e16;margin:0 0 8px}.features p{margin:0}.notice,footer{text-align:center;font-size:14px;padding:8px;margin:0}@keyframes reveal{from{opacity:0;transform:translateX(15px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}@media(max-width:900px){.home-header{flex-wrap:wrap;gap:8px}.home-header nav{order:3;width:100%;justify-content:center}.stage{flex-direction:column;background-size:auto 100%;background-position:left top}.hero{min-height:450px}.pitch,.stage:has(#auth:not([hidden])) .pitch{width:60%;align-self:flex-end}.emblem{left:35%;width:40%}#auth{width:auto;min-width:0;margin:12px;padding:50px 20px 20px}.features{grid-template-columns:repeat(2,1fr)}.features article{border:0}}@media(max-width:480px){.hero{min-height:390px}.pitch,.stage:has(#auth:not([hidden])) .pitch{width:90%;background:#102332bb}.features{grid-template-columns:1fr}.home-header a{font-size:15px}.auth-actions{gap:4px}.auth-actions a{padding:8px}.brand img{width:130px}}
+
+/* Keep the public landing page within the desktop viewport. */
+.pitch{transition:opacity .2s ease,visibility .2s}
+.stage:has(#auth:not([hidden])) .pitch{opacity:0;visibility:hidden;pointer-events:none}
+.stage:has(#auth:not([hidden])) .emblem{left:37%;width:26%}
+@media(min-width:901px) and (min-height:650px){
+ body{height:100vh;height:100dvh;display:flex;flex-direction:column}
+ .home-header,footer{flex:none}
+ .home-header{padding-block:6px}
+ .brand img{max-height:64px}
+ main{flex:1;min-height:0;display:flex;flex-direction:column}
+ .stage{flex:1;min-height:0;align-items:center}
+ .hero{position:absolute;inset:0;padding:2% 4%}
+ .pitch h1{font-size:clamp(28px,min(4.1vw,8vh),76px);margin-bottom:10px}
+ .pitch p{margin:8px 0;font-size:clamp(15px,min(1.35vw,2.7vh),25px)}
+ #auth{position:relative;margin:0 1.5% 0 auto;align-self:center;max-height:calc(100% - 24px);overflow:auto;width:32%;min-width:320px;padding:clamp(24px,5vh,48px) 24px 12px;border-width:14px;font-size:16px}
+ #pennant{top:-12px;width:58px;height:68px}
+ #auth h2{font-size:clamp(26px,4.5vh,42px);margin:8px 0 12px}
+ #auth h2:after{height:18px}
+ #auth form{gap:clamp(6px,1.3vh,12px)}
+ #auth label{gap:3px}
+ #auth input{min-height:36px;padding:6px 10px}
+ #auth button[type=submit]{min-height:40px;font-size:20px}
+ #switch{margin:10px 0 0}
+ .features{flex:none;border-width:10px;padding:8px 4px}
+ .features article{padding:6px 12px;gap:10px}
+ .features img{width:clamp(40px,4vw,70px)}
+ .features h2{font-size:clamp(17px,1.35vw,25px);margin-bottom:4px}
+ .features p{font-size:clamp(13px,1vw,18px);line-height:1.25}
+ .notice,footer{flex:none;padding:3px;font-size:12px}
+}
+@media(max-width:900px){
+ .stage:has(#auth:not([hidden])) .hero{min-height:240px}
+ .stage:has(#auth:not([hidden])) .emblem{left:35%;width:40%;max-height:85%}
+ .stage:has(#auth:not([hidden])) .pitch{display:none}
+}
+@media(prefers-reduced-motion:reduce){.pitch{transition:none}}
