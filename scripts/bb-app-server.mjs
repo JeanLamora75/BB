@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process';
 import { createApplicationServer } from '../server/application.mjs';
 import { pathToFileURL } from 'node:url';
 import { isAbsolute } from 'node:path';
+import { runApplicationSession, serveUntilStopped, closeHttp, safeDiagnostic } from './app-launcher-core.mjs';
 
 const rawPort = process.env.BB_APP_PORT ?? '3000';
 if (!/^\d+$/.test(rawPort) || Number(rawPort) > 65535) {
@@ -11,49 +12,83 @@ if (!/^\d+$/.test(rawPort) || Number(rawPort) > 65535) {
   console.error('APP03 : déploiement production/TLS non qualifié.');
   process.exitCode = 1;
 } else {
-  let pool, auth;
+  let pool, server, runtime, stage='Lecture de la configuration PostgreSQL';
+  const controller=new AbortController();
+  const cancel=()=>{
+    if(!controller.signal.aborted){
+      console.log('[BB] Arret demande : fermeture propre des connexions.');
+      controller.abort();
+    }
+  };
+  const signals=['SIGINT','SIGTERM','SIGHUP',...(process.platform==='win32'?['SIGBREAK']:[])];
+  for(const signal of signals)process.on(signal,cancel);
+  const progress=message=>{stage=message;console.log('[BB] '+message);};
+  const diagnose=(where,error)=>console.error('[BB] '+where+' : '+safeDiagnostic(error));
   try {
     const { readCredentials } = await import('../src/data-studio/database.mjs');
     const secrets = await readCredentials().catch(e=>{if(e.code==='ENOENT') return null;throw e;});
-    if (process.env.BB_AUTH_DATABASE_URL || secrets) {
-      const { createPool, localGameUrl } = await import('../server/persistence/postgres.mjs');
-      const { postgresAuthStore } = await import('../server/persistence/auth-store.mjs');
-      ({pool} = await createPool('app','runtime',process.env.BB_AUTH_DATABASE_URL ?? localGameUrl('app',secrets)));
-      await pool.query('SELECT a.id FROM bb_game.accounts a LEFT JOIN bb_game.sessions s ON s.account_id=a.id LEFT JOIN bb_game.password_reset_tokens r ON r.account_id=a.id LEFT JOIN bb_game.managers m ON m.account_id=a.id LEFT JOIN bb_game.clubs c ON c.manager_id=m.id LIMIT 0');
-      let mailer = null;
-      if (process.env.BB_AUTH_MAILER_MODULE) {
-        const path = process.env.BB_AUTH_MAILER_MODULE;
-        if (!isAbsolute(path)) throw Error('Transport non autorisé');
-        ({sendPasswordReset:mailer} = await import(pathToFileURL(path).href));
-        if (typeof mailer !== 'function') throw Error('Transport invalide');
-      }
-      auth = {store:postgresAuthStore(pool),mailer};
-      const {rows:[foundation]}=await pool.query("SELECT to_regclass('bb_game.club_initializations') IS NOT NULL AS ready");
-      if(foundation.ready){
-        const [{createClubInitialization},{postgresClubRepository},{productionClubPortraits}]=await Promise.all([import('../server/club/initialization.mjs'),import('../server/club/repository.mjs'),import('../server/club/portraits.mjs')]);
-        auth.clubInitialization=createClubInitialization({repository:postgresClubRepository(pool),portraits:productionClubPortraits});
-      }
-    } else console.log('APP03 : PostgreSQL non configuré, accès privé fermé.');
-  } catch {
-    if(pool) await pool.end().catch(()=>{});
-    console.error('APP03 : connexion ou migration non disponible ; démarrage refusé.');
-    process.exit(1);
-  }
-  const server = createApplicationServer({auth});
-  server.on('close', () => { if(pool) void pool.end(); });
-  server.on('error', error => {
-    console.error('Serveur BB : ' + error.message);
-    process.exitCode = 1;
-    if(pool) void pool.end();
-  });
-  // APP02 is deliberately local-only. Network deployment is not qualified.
-  server.listen(Number(rawPort), '127.0.0.1', () => {
-    const url = 'http://127.0.0.1:' + server.address().port;
-    console.log('BB : ' + url);
-    if (process.argv.includes('--open') && process.platform === 'win32') {
-      const child = spawn('rundll32.exe', ['url.dll,FileProtocolHandler', url], { stdio: 'ignore', windowsHide: true });
-      child.on('error', () => console.error('Ouvrir ' + url));
-      child.unref();
+    // Start-BB manages only the installed local cluster. A supplied URL is
+    // externally managed, and an unconfigured APP02 remains public-only.
+    if(process.argv.includes('--manage-postgres')&&secrets&&!process.env.BB_AUTH_DATABASE_URL){
+      progress('Verification du cluster PostgreSQL local');
+      const {prepareCluster}=await import('./data-studio/postgres-config.mjs');
+      await prepareCluster({verifyOnly:true});
+      const {createPostgresRuntime}=await import('./data-studio/postgres-runtime.mjs');
+      runtime=createPostgresRuntime(progress);
     }
-  });
+    await runApplicationSession({
+      signal:controller.signal,runtime,
+      cleanupError:diagnose,
+      close:async()=>{
+        await closeHttp(server);
+        if(pool)await pool.end();
+      },
+      serve:async()=>{
+        let auth;
+        if (process.env.BB_AUTH_DATABASE_URL || secrets) {
+          progress('Connexion PostgreSQL APP03');
+          const {createPool,localGameUrl}=await import('../server/persistence/postgres.mjs');
+          const {postgresAuthStore}=await import('../server/persistence/auth-store.mjs');
+          ({pool}=await createPool('app','runtime',process.env.BB_AUTH_DATABASE_URL??localGameUrl('app',secrets)));
+          progress('Verification du schema APP03');
+          await pool.query('SELECT a.id FROM bb_game.accounts a LEFT JOIN bb_game.sessions s ON s.account_id=a.id LEFT JOIN bb_game.password_reset_tokens r ON r.account_id=a.id LEFT JOIN bb_game.managers m ON m.account_id=a.id LEFT JOIN bb_game.clubs c ON c.manager_id=m.id LIMIT 0');
+          let mailer=null;
+          if(process.env.BB_AUTH_MAILER_MODULE){
+            progress('Chargement du transport de messagerie');
+            const path=process.env.BB_AUTH_MAILER_MODULE;
+            if(!isAbsolute(path))throw Error('Transport non autorisé');
+            ({sendPasswordReset:mailer}=await import(pathToFileURL(path).href));
+            if(typeof mailer!=='function')throw Error('Transport invalide');
+          }
+          auth={store:postgresAuthStore(pool),mailer};
+          progress('Verification de la migration CLUB');
+          const {rows:[foundation]}=await pool.query("SELECT to_regclass('bb_game.club_initializations') IS NOT NULL AS ready");
+          if(foundation.ready){
+            progress('Chargement du moteur CLUB');
+            const [{createClubInitialization},{postgresClubRepository},{productionClubPortraits}]=await Promise.all([import('../server/club/initialization.mjs'),import('../server/club/repository.mjs'),import('../server/club/portraits.mjs')]);
+            auth.clubInitialization=createClubInitialization({repository:postgresClubRepository(pool),portraits:productionClubPortraits});
+          }else console.log('[BB] Migration CLUB 003 absente : fondation indisponible. Executer pnpm db:auth:migrate avec PostgreSQL actif.');
+        }else console.log('APP03 : PostgreSQL non configuré, accès privé fermé.');
+        if(controller.signal.aborted)return;
+        progress('Demarrage du serveur web Roughby');
+        server=createApplicationServer({auth});
+        await serveUntilStopped(server,{port:Number(rawPort),signal:controller.signal,onReady:address=>{
+          const url='http://127.0.0.1:'+address.port;
+          console.log('BB : '+url);
+          console.log('[BB] Ctrl+C pour arreter proprement Roughby.');
+          if(process.argv.includes('--open')&&process.platform==='win32'){
+            const child=spawn('rundll32.exe',['url.dll,FileProtocolHandler',url],{stdio:'ignore',windowsHide:true});
+            child.on('error',()=>console.error('Ouvrir '+url));
+            child.unref();
+          }
+        }});
+      }
+    });
+  }catch(error){
+    diagnose('Echec a l etape '+stage,error);
+    console.error('APP03 : démarrage ou arrêt non confirmé.');
+    process.exitCode=1;
+  }finally{
+    for(const signal of signals)process.off(signal,cancel);
+  }
 }
