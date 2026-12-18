@@ -4,7 +4,7 @@ export const publicRoutes = Object.freeze([
   '/', '/register', '/login', '/forgot-password', '/reset-password', '/legal', '/privacy',
 ]);
 export const gameRoutes = Object.freeze([
-  '/game', '/game/onboarding', '/game/office', '/game/inbox', '/game/team',
+  '/game', '/game/onboarding', '/game/office', '/game/inbox', '/game/team', '/game/composition',
   '/game/staff', '/game/finances', '/game/facilities', '/game/world',
   '/game/recruitment', '/game/competitions', '/game/match', '/game/settings',
 ]);
@@ -40,6 +40,7 @@ export const presentationAssets = Object.freeze({
   '/static/roughby-fr-positions.json': ['locales/fr/positions.json','application/json; charset=utf-8'],
   '/static/roughby-fr-races.json': ['locales/fr/races.json','application/json; charset=utf-8'],
   '/static/roughby-fr-skills.json': ['locales/fr/skills.json','application/json; charset=utf-8'],
+  '/static/roughby-lineup.mjs': ['app/team/lineup.mjs','text/javascript; charset=utf-8'],
   '/static/roughby-team.mjs': ['app/team/team.mjs','text/javascript; charset=utf-8'],
   '/static/roughby-staff.mjs': ['app/staff/staff.mjs','text/javascript; charset=utf-8'],
   '/static/roughby-finances.mjs': ['app/finances/finances.mjs','text/javascript; charset=utf-8'],

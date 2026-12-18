@@ -30,7 +30,7 @@ async function fields(req) {
   return out;
 }
 
-export function createAuthHandler({store, clubInitialization=null, mailer=null, secure=false, now=Date.now}={}) {
+export function createAuthHandler({store, clubInitialization=null, lineupService=null, mailer=null, secure=false, now=Date.now}={}) {
   const allow = limiter({now});
   const allowIp = limiter({now,keyLimit:20,globalLimit:40});
   const cookieOptions={secure};
@@ -139,6 +139,20 @@ export function createAuthHandler({store, clubInitialization=null, mailer=null, 
         const extra={'Cache-Control':'private, no-cache, must-revalidate','ETag':etag,'Vary':'Cookie'};
         if(req.headers['if-none-match']?.split(',').some(v=>v.trim()===etag||v.trim()==='W/'+etag))return send(req,res,304,'',profile?'image/webp':'image/png',extra);
         return send(req,res,200,bytes,profile?'image/webp':'image/png',extra);
+      }
+      if(path==='/api/club/lineup'){
+        if(!session.initialized_at||!lineupService)return json(403,{error:'forbidden'});
+        if(req.method==='GET'){
+          const csrf=cookie(req,csrfName);const value=validToken(csrf)?csrf:token();
+          const data=await lineupService.read(session.account_id);
+          return send(req,res,200,JSON.stringify({...data,csrf:value}),'application/json; charset=utf-8',{'Set-Cookie':set(csrfName,value,3600)});
+        }
+        if(req.method!=='PUT')return send(req,res,405,'Méthode non autorisée',undefined,{Allow:'GET, PUT'});
+        if(req.headers.origin!==origin)throw error(403);
+        const data=await fields(req);
+        if(!validToken(data.csrf)||!equal(data.csrf,cookie(req,csrfName)))throw error(403);
+        let formation;try{formation=JSON.parse(data.formation);}catch{throw error(400);}
+        return json(200,await lineupService.save(session.account_id,{mode:data.mode,version:data.version,formation}));
       }
       if(path==='/api/club-initialization'){
         if(!clubInitialization)return json(503,{error:'initialization_unavailable'});

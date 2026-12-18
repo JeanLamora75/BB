@@ -3,6 +3,7 @@ const unavailable=()=>import('/static/roughby-unavailable.mjs');
 const registry=new Map([
   ['/game/onboarding',()=>import('/static/roughby-onboarding.mjs')],
   ['/game/office',()=>import('/static/roughby-office.mjs')],
+  ['/game/composition',()=>import('/static/roughby-lineup.mjs')],
   ['/game/team',()=>import('/static/roughby-team.mjs')],
   ['/game/staff',()=>import('/static/roughby-staff.mjs')],
   ['/game/finances',()=>import('/static/roughby-finances.mjs')],
@@ -28,6 +29,7 @@ async function request(path,init={},signal) {
 }
 function navigate(target,{push=true,focus=true}={}) {
   if(!registry.has(target)) return;
+  if(active?.module.canLeave && !active.module.canLeave()){if(!push)history.replaceState({},'',document.body.dataset.route);return;}
   const id=++generation;
   controller?.abort();
   const nextController=new AbortController(); controller=nextController;
@@ -45,6 +47,7 @@ function navigate(target,{push=true,focus=true}={}) {
       if(signal.aborted||id!==generation) return;
       const route=session.clubInitialized?(target==='/game/onboarding'?'/game/office':target):'/game/onboarding';
       if(location.pathname!==route) history[push&&route===target?'pushState':'replaceState']({},'',route);
+      document.body.dataset.route=route;
       selection(route);
       const module=await registry.get(route)();
       if(signal.aborted||id!==generation) return;
