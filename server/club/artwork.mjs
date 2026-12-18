@@ -41,10 +41,20 @@ export async function bannerImage(config,{projectRoot=root,python=portraitPython
   });
  });
 }
-export async function cachedPortrait(player,proof){
- const [{createStudioPortraitStore},{ensureCache,localAssociationSecret},{assertPrivateDirectory}]=await Promise.all([import('../../src/portraits/studio-portrait-store.mjs'),import('../../src/portraits/por05-runtime.mjs'),import('../../src/portraits/por05-permissions.mjs')]);
- const cacheRoot=process.env.BB_PORTRAIT_CACHE_ROOT||resolve(await realpath(tmpdir()),'bb-por04-runtime');await ensureCache(cacheRoot);
- const secret=process.env.BB_PORTRAIT_ASSOCIATION_SECRET??await localAssociationSecret(cacheRoot);
- const store=await createStudioPortraitStore({cacheRoot,secret,compose:async()=>{throw Error('Read only');},protectDirectory:assertPrivateDirectory});
- try{return await store.verify(player,proof)?(await store.read(player))?.bytes??null:null;}finally{store.close();}
+let portraitStorePromise;
+export function initializePortraitCache(){
+ if(!portraitStorePromise)portraitStorePromise=(async()=>{
+  const [{createStudioPortraitStore},{ensureCache,localAssociationSecret},{assertPrivateDirectory}]=await Promise.all([import('../../src/portraits/studio-portrait-store.mjs'),import('../../src/portraits/por05-runtime.mjs'),import('../../src/portraits/por05-permissions.mjs')]);
+  const cacheRoot=process.env.BB_PORTRAIT_CACHE_ROOT||resolve(await realpath(tmpdir()),'bb-por04-runtime');
+  const secret=process.env.BB_PORTRAIT_ASSOCIATION_SECRET;
+  if(secret)await ensureCache(cacheRoot);
+  return createStudioPortraitStore({cacheRoot,secret:secret??await localAssociationSecret(cacheRoot),compose:async()=>{throw Error('Read only');},protectDirectory:assertPrivateDirectory});
+ })().catch(e=>{portraitStorePromise=null;throw e;});
+ return portraitStorePromise;
+}
+export async function cachedPortrait(player,proof,profile){
+ const store=await initializePortraitCache();
+ const master=await store.readVerified(player,proof);
+ if(!master)return null;
+ return profile?(await store.variant(master,profile)).bytes:master.bytes;
 }
