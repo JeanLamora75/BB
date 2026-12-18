@@ -1,0 +1,645 @@
+{
+  "schemaVersion": 1,
+  "tactics": [
+    {
+      "id": "off_balanced",
+      "mode": "offensive",
+      "strategyId": "off_balanced",
+      "preferredFlank": null,
+      "slots": [
+        {
+          "cell": 142,
+          "profile": "frontline"
+        },
+        {
+          "cell": 194,
+          "profile": "frontline"
+        },
+        {
+          "cell": 246,
+          "profile": "frontline"
+        },
+        {
+          "cell": 62,
+          "profile": "mobileSupport"
+        },
+        {
+          "cell": 140,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 244,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 322,
+          "profile": "mobileSupport"
+        },
+        {
+          "cell": 112,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 268,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 187,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 212,
+          "profile": "ballRetriever"
+        }
+      ],
+      "parameters": {
+        "aggression": 50,
+        "risk": 50,
+        "width": 50,
+        "depth": 50,
+        "protection": 70,
+        "passing": 50,
+        "pressure": 50,
+        "marking": 50,
+        "tempo": 50,
+        "cohesion": 70
+      }
+    },
+    {
+      "id": "off_axial",
+      "mode": "offensive",
+      "strategyId": "off_axial",
+      "preferredFlank": null,
+      "slots": [
+        {
+          "cell": 116,
+          "profile": "frontline"
+        },
+        {
+          "cell": 142,
+          "profile": "frontline"
+        },
+        {
+          "cell": 194,
+          "profile": "frontline"
+        },
+        {
+          "cell": 246,
+          "profile": "frontline"
+        },
+        {
+          "cell": 272,
+          "profile": "frontline"
+        },
+        {
+          "cell": 140,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 192,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 244,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 164,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 216,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 187,
+          "profile": "ballRetriever"
+        }
+      ],
+      "parameters": {
+        "aggression": 85,
+        "risk": 30,
+        "width": 20,
+        "depth": 30,
+        "protection": 90,
+        "passing": 15,
+        "pressure": 75,
+        "marking": 80,
+        "tempo": 30,
+        "cohesion": 95
+      }
+    },
+    {
+      "id": "off_left",
+      "mode": "offensive",
+      "strategyId": "off_left",
+      "preferredFlank": "left",
+      "slots": [
+        {
+          "cell": 116,
+          "profile": "frontline"
+        },
+        {
+          "cell": 142,
+          "profile": "frontline"
+        },
+        {
+          "cell": 194,
+          "profile": "frontline"
+        },
+        {
+          "cell": 246,
+          "profile": "frontline"
+        },
+        {
+          "cell": 115,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 167,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 36,
+          "profile": "mobileSupport"
+        },
+        {
+          "cell": 88,
+          "profile": "mobileSupport"
+        },
+        {
+          "cell": 138,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 215,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 186,
+          "profile": "ballRetriever"
+        }
+      ],
+      "parameters": {
+        "aggression": 65,
+        "risk": 55,
+        "width": 70,
+        "depth": 40,
+        "protection": 75,
+        "passing": 40,
+        "pressure": 65,
+        "marking": 60,
+        "tempo": 65,
+        "cohesion": 75
+      }
+    },
+    {
+      "id": "off_right",
+      "mode": "offensive",
+      "strategyId": "off_right",
+      "preferredFlank": "right",
+      "slots": [
+        {
+          "cell": 142,
+          "profile": "frontline"
+        },
+        {
+          "cell": 194,
+          "profile": "frontline"
+        },
+        {
+          "cell": 246,
+          "profile": "frontline"
+        },
+        {
+          "cell": 272,
+          "profile": "frontline"
+        },
+        {
+          "cell": 219,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 271,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 296,
+          "profile": "mobileSupport"
+        },
+        {
+          "cell": 348,
+          "profile": "mobileSupport"
+        },
+        {
+          "cell": 242,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 163,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 186,
+          "profile": "ballRetriever"
+        }
+      ],
+      "parameters": {
+        "aggression": 65,
+        "risk": 55,
+        "width": 70,
+        "depth": 40,
+        "protection": 75,
+        "passing": 40,
+        "pressure": 65,
+        "marking": 60,
+        "tempo": 65,
+        "cohesion": 75
+      }
+    },
+    {
+      "id": "off_spread",
+      "mode": "offensive",
+      "strategyId": "off_spread",
+      "preferredFlank": null,
+      "slots": [
+        {
+          "cell": 116,
+          "profile": "frontline"
+        },
+        {
+          "cell": 194,
+          "profile": "frontline"
+        },
+        {
+          "cell": 272,
+          "profile": "frontline"
+        },
+        {
+          "cell": 36,
+          "profile": "mobileSupport"
+        },
+        {
+          "cell": 114,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 270,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 348,
+          "profile": "mobileSupport"
+        },
+        {
+          "cell": 60,
+          "profile": "receiver"
+        },
+        {
+          "cell": 320,
+          "profile": "receiver"
+        },
+        {
+          "cell": 188,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 186,
+          "profile": "ballRetriever"
+        }
+      ],
+      "parameters": {
+        "aggression": 30,
+        "risk": 70,
+        "width": 95,
+        "depth": 60,
+        "protection": 50,
+        "passing": 85,
+        "pressure": 35,
+        "marking": 25,
+        "tempo": 85,
+        "cohesion": 45
+      }
+    },
+    {
+      "id": "def_wall",
+      "mode": "defensive",
+      "strategyId": "def_wall",
+      "preferredFlank": null,
+      "slots": [
+        {
+          "cell": 142,
+          "profile": "frontline"
+        },
+        {
+          "cell": 194,
+          "profile": "frontline"
+        },
+        {
+          "cell": 246,
+          "profile": "frontline"
+        },
+        {
+          "cell": 36,
+          "profile": "mobileSupport"
+        },
+        {
+          "cell": 140,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 244,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 348,
+          "profile": "mobileSupport"
+        },
+        {
+          "cell": 86,
+          "profile": "rearCover"
+        },
+        {
+          "cell": 164,
+          "profile": "rearCover"
+        },
+        {
+          "cell": 216,
+          "profile": "rearCover"
+        },
+        {
+          "cell": 294,
+          "profile": "rearCover"
+        }
+      ],
+      "parameters": {
+        "aggression": 40,
+        "risk": 20,
+        "width": 90,
+        "depth": 65,
+        "protection": 65,
+        "passing": null,
+        "pressure": 50,
+        "marking": 60,
+        "tempo": 40,
+        "cohesion": 85
+      }
+    },
+    {
+      "id": "def_boat",
+      "mode": "defensive",
+      "strategyId": "def_boat",
+      "preferredFlank": null,
+      "slots": [
+        {
+          "cell": 142,
+          "profile": "frontline"
+        },
+        {
+          "cell": 194,
+          "profile": "frontline"
+        },
+        {
+          "cell": 246,
+          "profile": "frontline"
+        },
+        {
+          "cell": 114,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 166,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 218,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 270,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 138,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 242,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 162,
+          "profile": "rearCover"
+        },
+        {
+          "cell": 214,
+          "profile": "rearCover"
+        }
+      ],
+      "parameters": {
+        "aggression": 65,
+        "risk": 45,
+        "width": 35,
+        "depth": 50,
+        "protection": 70,
+        "passing": null,
+        "pressure": 80,
+        "marking": 75,
+        "tempo": 65,
+        "cohesion": 80
+      }
+    },
+    {
+      "id": "def_anchor",
+      "mode": "defensive",
+      "strategyId": "def_anchor",
+      "preferredFlank": null,
+      "slots": [
+        {
+          "cell": 142,
+          "profile": "frontline"
+        },
+        {
+          "cell": 194,
+          "profile": "frontline"
+        },
+        {
+          "cell": 246,
+          "profile": "frontline"
+        },
+        {
+          "cell": 115,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 271,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 113,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 165,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 217,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 269,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 163,
+          "profile": "rearCover"
+        },
+        {
+          "cell": 215,
+          "profile": "rearCover"
+        }
+      ],
+      "parameters": {
+        "aggression": 70,
+        "risk": 30,
+        "width": 30,
+        "depth": 30,
+        "protection": 90,
+        "passing": null,
+        "pressure": 75,
+        "marking": 85,
+        "tempo": 50,
+        "cohesion": 90
+      }
+    },
+    {
+      "id": "def_chevron",
+      "mode": "defensive",
+      "strategyId": "def_chevron",
+      "preferredFlank": null,
+      "slots": [
+        {
+          "cell": 142,
+          "profile": "frontline"
+        },
+        {
+          "cell": 194,
+          "profile": "frontline"
+        },
+        {
+          "cell": 246,
+          "profile": "frontline"
+        },
+        {
+          "cell": 62,
+          "profile": "mobileSupport"
+        },
+        {
+          "cell": 322,
+          "profile": "mobileSupport"
+        },
+        {
+          "cell": 113,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 269,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 164,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 216,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 84,
+          "profile": "rearCover"
+        },
+        {
+          "cell": 292,
+          "profile": "rearCover"
+        }
+      ],
+      "parameters": {
+        "aggression": 30,
+        "risk": 25,
+        "width": 80,
+        "depth": 75,
+        "protection": 70,
+        "passing": null,
+        "pressure": 55,
+        "marking": 40,
+        "tempo": 55,
+        "cohesion": 85
+      }
+    },
+    {
+      "id": "def_deep",
+      "mode": "defensive",
+      "strategyId": "def_deep",
+      "preferredFlank": null,
+      "slots": [
+        {
+          "cell": 142,
+          "profile": "frontline"
+        },
+        {
+          "cell": 194,
+          "profile": "frontline"
+        },
+        {
+          "cell": 246,
+          "profile": "frontline"
+        },
+        {
+          "cell": 62,
+          "profile": "mobileSupport"
+        },
+        {
+          "cell": 140,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 244,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 322,
+          "profile": "mobileSupport"
+        },
+        {
+          "cell": 112,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 268,
+          "profile": "physicalSupport"
+        },
+        {
+          "cell": 160,
+          "profile": "rearCover"
+        },
+        {
+          "cell": 212,
+          "profile": "rearCover"
+        }
+      ],
+      "parameters": {
+        "aggression": 25,
+        "risk": 15,
+        "width": 65,
+        "depth": 95,
+        "protection": 80,
+        "passing": null,
+        "pressure": 25,
+        "marking": 30,
+        "tempo": 30,
+        "cohesion": 75
+      }
+    }
+  ]
+}

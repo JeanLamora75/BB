@@ -280,3 +280,28 @@
 @media(max-width:720px){.rb-lineup-layout{grid-template-columns:1fr}.rb-pitch{width:100%}.rb-lineup-bench{overflow:visible}}
 
 .rb-pitch{grid-template-rows:repeat(13,minmax(0,1fr))}.rb-pitch-cell.unavailable img{opacity:.55;border:2px solid #e8a65a}
+
+.rb-tactic-toolbar,.rb-tactic-applied{display:flex;align-items:end;gap:8px;flex-wrap:wrap;width:100%;max-width:65vh}
+.rb-tactic-toolbar label{display:grid;gap:3px;flex:1;min-width:0;font-weight:bold}
+.rb-tactic-select{width:100%;min-width:0;font:inherit;color:#39291c;background:#f7ecd5;border:1px solid #bda780;border-radius:5px;padding:6px}
+.rb-tactic-toolbar button,.rb-tactic-applied button,.rb-tactic-dialog button{font:inherit;padding:6px 10px;border:1px solid #bca47d;border-radius:5px;background:#eee0c2;color:#39291c;cursor:pointer}
+.rb-tactic-applied{align-items:center;font-size:.88em}
+.rb-tactic-custom{color:#75451f;background:#e6d1a5;border-radius:4px;padding:3px 6px}
+.rb-tactic-dialog{box-sizing:border-box;width:min(760px,calc(100vw - 28px));max-height:calc(100dvh - 28px);margin:auto;overflow:auto;background:#f4e7ca;color:#39291c;border:2px solid #bba17b;border-radius:9px;padding:clamp(12px,2vw,24px);box-shadow:0 12px 40px #0007;font:inherit}
+.rb-tactic-dialog::backdrop{background:#1b1715a6}
+.rb-tactic-dialog h2,.rb-tactic-dialog h3{color:#812b21;margin:.4em 0}
+.rb-tactic-dialog p{margin:.35em 0;overflow-wrap:anywhere}
+.rb-tactic-heading,.rb-tactic-gauge-label{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rb-tactic-description,.rb-tactic-gauges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rb-tactic-mini{width:min(100%,210px);pointer-events:none}
+.rb-tactic-marker{width:65%;aspect-ratio:1;border-radius:50%;background:#c9a56d;border:1px solid #f4e3b5}
+.rb-tactic-gauge{display:grid;gap:3px;min-width:0}
+.rb-tactic-gauge meter{width:100%;height:12px;accent-color:#537553}
+.rb-tactic-gauge small,.rb-tactic-note{font-size:.8em;color:#594936}
+.rb-tactic-error{color:#8e261d}
+.rb-tactic-dialog>button:last-child{width:100%;background:#8c3026;color:#fff1d4}
+.rb-tactic-dialog button:disabled,.rb-tactic-toolbar button:disabled{opacity:.55;cursor:not-allowed}
+.rb-pitch-cell.rb-target-valid{box-shadow:inset 0 0 0 1px #b8df9b}
+.rb-pitch-cell.rb-target-warning{box-shadow:inset 0 0 0 1px #e8ad66}
+.rb-tactic-dialog :focus-visible,.rb-tactic-toolbar :focus-visible,.rb-tactic-applied :focus-visible{outline:2px solid #8c3026;outline-offset:2px}
+@media(max-width:720px){.rb-tactic-toolbar,.rb-tactic-applied{max-width:100%}.rb-tactic-dialog{width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}.rb-tactic-description,.rb-tactic-gauges{grid-template-columns:1fr}}

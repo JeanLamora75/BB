@@ -1,0 +1,199 @@
+{
+  "tactics": {
+    "off_balanced": {
+      "name": "Attaque équilibrée",
+      "description": "S'adapter aux opportunités de progression",
+      "objective": "S'adapter aux opportunités de progression",
+      "strengths": "Polyvalence, soutien",
+      "weaknesses": "Pas de spécialisation",
+      "recommendedFor": "Première ligne résistante, soutiens et récupérateur."
+    },
+    "off_axial": {
+      "name": "Attaque axiale",
+      "description": "Concentrer la puissance au centre",
+      "objective": "Concentrer la puissance au centre",
+      "strengths": "Cohésion, protection du porteur",
+      "weaknesses": "Risque d'enlisement",
+      "recommendedFor": "Joueurs puissants et résistants, récupérateur en retrait."
+    },
+    "off_left": {
+      "name": "Attaque latérale gauche",
+      "description": "Favoriser la progression à gauche",
+      "objective": "Favoriser la progression à gauche",
+      "strengths": "Concentration locale, débordement",
+      "weaknesses": "Prévisibilité",
+      "recommendedFor": "Soutiens mobiles, première ligne solide."
+    },
+    "off_right": {
+      "name": "Attaque latérale droite",
+      "description": "Favoriser la progression à droite",
+      "objective": "Favoriser la progression à droite",
+      "strengths": "Concentration locale, débordement",
+      "weaknesses": "Prévisibilité",
+      "recommendedFor": "Soutiens mobiles, première ligne solide."
+    },
+    "off_spread": {
+      "name": "Attaque déployée",
+      "description": "Exploiter les espaces, la mobilité et la passe",
+      "objective": "Exploiter les espaces, la mobilité et la passe",
+      "strengths": "Largeur, mobilité",
+      "weaknesses": "Isolement des joueurs",
+      "recommendedFor": "Receveurs et joueurs mobiles, récupérateur."
+    },
+    "def_wall": {
+      "name": "Rempart",
+      "description": "Couvrir toute la largeur pour limiter les percées",
+      "objective": "Couvrir toute la largeur pour limiter les percées",
+      "strengths": "Contrôle des couloirs",
+      "weaknesses": "Réactivité collective réduite",
+      "recommendedFor": "Joueurs résistants, couverture des couloirs."
+    },
+    "def_boat": {
+      "name": "Bateau",
+      "description": "Tenir le centre et inviter l’adversaire vers les ailes",
+      "objective": "Tenir le centre et inviter l’adversaire vers les ailes",
+      "strengths": "Concentration et réaction",
+      "weaknesses": "Vulnérabilité aux débordements",
+      "recommendedFor": "Soutiens physiques et mobiles."
+    },
+    "def_anchor": {
+      "name": "Ancre",
+      "description": "Contrôler le centre et protéger les joueurs clés",
+      "objective": "Contrôler le centre et protéger les joueurs clés",
+      "strengths": "Cohésion, protection",
+      "weaknesses": "Couloirs exposés",
+      "recommendedFor": "Joueurs solides au centre, couverture arrière."
+    },
+    "def_chevron": {
+      "name": "Chevron",
+      "description": "Ralentir l’adversaire par plusieurs lignes de couverture",
+      "objective": "Ralentir l’adversaire par plusieurs lignes de couverture",
+      "strengths": "Profondeur, couverture",
+      "weaknesses": "Pression limitée",
+      "recommendedFor": "Joueurs mobiles et défenseurs capables d’intervenir."
+    },
+    "def_deep": {
+      "name": "Défense profonde",
+      "description": "Prévenir les échappées et protéger l’en-but",
+      "objective": "Prévenir les échappées et protéger l’en-but",
+      "strengths": "Couverture arrière",
+      "weaknesses": "Terrain concédé",
+      "recommendedFor": "Défenseurs mobiles en couverture arrière."
+    }
+  },
+  "profiles": {
+    "frontline": "Première ligne",
+    "physicalSupport": "Soutien physique",
+    "mobileSupport": "Soutien mobile",
+    "ballRetriever": "Récupérateur",
+    "receiver": "Receveur",
+    "rearCover": "Couverture arrière"
+  },
+  "parameters": {
+    "aggression": {
+      "name": "Agressivité",
+      "description": "Recherche du contact"
+    },
+    "risk": {
+      "name": "Prise de risque",
+      "description": "Acceptation des actions risquées"
+    },
+    "width": {
+      "name": "Largeur",
+      "description": "Utilisation des couloirs"
+    },
+    "depth": {
+      "name": "Profondeur",
+      "description": "Éloignement de la ligne d’engagement"
+    },
+    "protection": {
+      "name": "Protection",
+      "description": "Protection du porteur ou des joueurs clés"
+    },
+    "passing": {
+      "name": "Passe",
+      "description": "Préférence pour la passe"
+    },
+    "pressure": {
+      "name": "Pression",
+      "description": "Recherche du porteur adverse"
+    },
+    "marking": {
+      "name": "Marquage",
+      "description": "Suivi des adversaires"
+    },
+    "tempo": {
+      "name": "Tempo",
+      "description": "Vitesse de progression recherchée"
+    },
+    "cohesion": {
+      "name": "Cohésion",
+      "description": "Maintien du collectif"
+    }
+  },
+  "ui": {
+    "tactic": "Tactique",
+    "details": "Détails",
+    "applied": "Tactique appliquée",
+    "preview": "Aperçu du placement",
+    "reduced": "Aperçu adapté à l’effectif",
+    "objective": "Objectif",
+    "strengths": "Points forts",
+    "weaknesses": "Points faibles",
+    "recommended": "Profils recommandés",
+    "flank": "Préférence latérale",
+    "left": "Gauche",
+    "right": "Droite",
+    "none": "Aucune",
+    "behavior": "Comportement collectif",
+    "notApplicable": "Non applicable",
+    "disclaimer": "Orientations tactiques non équilibrées par simulation : ni probabilités de réussite, ni bonus. Le comportement moteur n’est pas encore opérationnel.",
+    "apply": "Appliquer cette tactique",
+    "close": "Fermer",
+    "customized": "Placement personnalisé",
+    "restore": "Restaurer le placement initial",
+    "cannotApply": "Impossible d’appliquer la tactique à cet effectif sans modifier les titulaires. Corrigez la composition.",
+    "invalid": "Corrigez les contraintes avant de sauvegarder.",
+    "saved": "Composition enregistrée.",
+    "saving": "Enregistrement…",
+    "save": "Sauvegarder",
+    "dirty": "Modifications non enregistrées",
+    "error": "Échec de sauvegarde ou conflit : vos modifications sont conservées.",
+    "reload": "Recharger la version serveur",
+    "reloadConfirm": "Abandonner les brouillons locaux et recharger la version serveur ?",
+    "catalogUnavailable": "Le référentiel tactique ou sa traduction est indisponible.",
+    "eligible": "Case autorisée",
+    "constraint": "Destination non conforme à une ou plusieurs contraintes ; corrigez avant sauvegarde.",
+    "line": "Ligne centrale",
+    "starters": "Titulaires",
+    "leftWing": "Aile gauche",
+    "rightWing": "Aile droite",
+    "min": "min.",
+    "offensive": "Offensive",
+    "defensive": "Défensive",
+    "receiving": "Réception du ballon",
+    "kicking": "Engagement vers l’adversaire",
+    "midline": "Ligne médiane",
+    "endzone": "En-but",
+    "pitch": "Demi-terrain de 15 colonnes et 13 lignes",
+    "bench": "Remplaçants",
+    "priority": "Ordre de priorité par poste",
+    "returnBench": "Remettre le joueur sélectionné sur le banc",
+    "unavailable": "Indisponible",
+    "moveUp": "Monter",
+    "moveDown": "Descendre",
+    "freeCell": "Case libre",
+    "cell": "Case",
+    "dragHelp": "Glissez un portrait, ou sélectionnez-le puis choisissez une case.",
+    "leave": "Quitter la composition sans enregistrer les modifications ?",
+    "heading": "Équipe / Composition",
+    "tabs": {
+      "team": "Effectif",
+      "formation": "Composition",
+      "training": "Entraînement",
+      "recruitment": "Recrutement",
+      "contracts": "Contrats"
+    },
+    "legalCells": "Cases légales et distinctes"
+  }
+}

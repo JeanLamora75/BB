@@ -16,6 +16,8 @@ export async function migrateGameSchema(admin,secrets,target) {
   const foundationChecksum=createHash('sha256').update(foundationSql).digest('hex');
   const lineupSql=await readFile(new URL('../server/persistence/migrations/004-club-lineup.sql',import.meta.url),'utf8');
   const lineupChecksum=createHash('sha256').update(lineupSql).digest('hex');
+  const tacticsSql=await readFile(new URL('../server/persistence/migrations/005-club-tactics.sql',import.meta.url),'utf8');
+  const tacticsChecksum=createHash('sha256').update(tacticsSql).digest('hex');
   await admin.query('SELECT pg_advisory_lock(55433,3)');
   let db;
   try {
@@ -37,7 +39,7 @@ export async function migrateGameSchema(admin,secrets,target) {
         await db.query('INSERT INTO bb_game.migrations VALUES (1,$1)',[checksum]);
       } else {
         const {rows}=await db.query('SELECT version,checksum FROM bb_game.migrations');
-        if(!rows.some(r=>r.version===1&&r.checksum===checksum) || rows.some(r=>!((r.version===1&&r.checksum===checksum)||(r.version===2&&r.checksum===clubChecksum)||(r.version===3&&r.checksum===foundationChecksum)||(r.version===4&&r.checksum===lineupChecksum)))) throw Error('Historique APP03 incompatible');
+        if(!rows.some(r=>r.version===1&&r.checksum===checksum) || rows.some(r=>!((r.version===1&&r.checksum===checksum)||(r.version===2&&r.checksum===clubChecksum)||(r.version===3&&r.checksum===foundationChecksum)||(r.version===4&&r.checksum===lineupChecksum)||(r.version===5&&r.checksum===tacticsChecksum)))) throw Error('Historique APP03 incompatible');
       }
       const {rows:clubHistory}=await db.query('SELECT checksum FROM bb_game.migrations WHERE version=2');
       if(!clubHistory.length){
@@ -57,6 +59,8 @@ export async function migrateGameSchema(admin,secrets,target) {
         if(!foundation.migrated){await db.query(foundationSql);await db.query('INSERT INTO bb_game.migrations VALUES (3,$1)',[foundationChecksum]);}
         const {rows:lineupHistory}=await db.query('SELECT version FROM bb_game.migrations WHERE version=4');
         if(!lineupHistory.length){await db.query(lineupSql);await db.query('INSERT INTO bb_game.migrations VALUES (4,$1)',[lineupChecksum]);}
+        const {rows:tacticsHistory}=await db.query('SELECT version FROM bb_game.migrations WHERE version=5');
+        if(!tacticsHistory.length){await db.query(tacticsSql);await db.query('INSERT INTO bb_game.migrations VALUES (5,$1)',[tacticsChecksum]);}
         await db.query(`GRANT EXECUTE ON FUNCTION bb_game.save_lineup(uuid,jsonb,jsonb) TO ${role}`);
         await db.query(`GRANT USAGE ON SCHEMA public TO ${role};
           GRANT SELECT(id,american_name,category) ON public.destinations TO ${role};
