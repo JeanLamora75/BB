@@ -55,7 +55,7 @@ export async function migrateGameSchema(admin,secrets,target) {
         if(!foundation.migrated){await db.query(foundationSql);await db.query('INSERT INTO bb_game.migrations VALUES (3,$1)',[foundationChecksum]);}
         await db.query(`GRANT USAGE ON SCHEMA public TO ${role};
           GRANT SELECT(id,american_name,category) ON public.destinations TO ${role};
-          GRANT SELECT(id,first_name,last_name,race_id,position_id,ma,st,ag,av,club_id) ON public.players TO ${role};
+          GRANT SELECT(id,first_name,last_name,race_id,position_id,ma,st,ag,av,club_id,age,reputation,fatigue,morale,salary,status,profile_id,skills,xp,matches_played,touchdowns,completions,interceptions,casualties,mvp_awards) ON public.players TO ${role};
           GRANT SELECT, INSERT, UPDATE(state,diagnostic,updated_at,draft,proofs) ON bb_game.club_initializations TO ${role};
           GRANT EXECUTE ON FUNCTION bb_game.complete_club_initialization(uuid) TO ${role}`);
       }
