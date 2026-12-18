@@ -16,9 +16,11 @@
 .flyout { position:absolute; bottom:calc(100% + .4rem); inset-inline-end:0; z-index:5; min-width:10rem; max-width:85vw; max-height:calc(100dvh - 65px); overflow:auto; background:var(--slate); border:1px solid var(--brass); border-radius:5px; padding:.35rem; box-shadow:0 4px 15px #0007; }
 .flyout a { display:flex; align-items:center; min-height:48px; padding:.4rem .65rem; text-decoration:none; }
 .flyout a:hover,.flyout a[aria-current="page"] { background:var(--brick); }
-.office { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); gap:.75rem; min-height:100%; }
-.office-scene { display:flex; align-items:flex-end; background:linear-gradient(135deg,#26334055 5%,#4a443877 65%,#18232cf0),url("/static/roughby-office.webp") center/cover no-repeat,#4a4438; border:1px solid var(--brass); border-radius:6px; color:var(--ivory); padding:clamp(1rem,4vw,3rem); min-height:12rem; }
-.office-scene h1 { font-size:clamp(1.75rem,4vw,3.8rem); }
+.office { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:.75rem; min-height:100%; align-items:stretch; }
+.office-scene { background:url("/static/roughby-office.webp") center/cover no-repeat,#4a4438; border:1px solid var(--brass); border-radius:6px; min-height:12rem; }
+.module-root:has(> .office) { height:100%; }
+.office > .panel { display:flex; flex-direction:column; min-width:0; }
+.office > .panel > button:last-child { margin-top:auto; width:100%; }
 .office-links { display:grid; gap:.5rem; }
 .office-links a { display:flex; align-items:center; justify-content:space-between; gap:.5rem; min-height:48px; border:1px solid var(--line); border-radius:5px; padding:.6rem; text-decoration:none; font-weight:600; }
 .office-links a:hover { background:#e5d6ba; }
