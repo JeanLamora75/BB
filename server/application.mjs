@@ -78,7 +78,7 @@ export function createApplicationServer({ root = defaultRoot, auth = null } = {}
         }
       }
       const body = route.path === '/' ? await publicFile('app/public/index.html') : unavailablePage(route.path);
-      return send(req, res, 200, body, 'text/html; charset=utf-8');
+      return send(req, res, 200, body, 'text/html; charset=utf-8', route.path === '/' ? {'Referrer-Policy':'strict-origin','Content-Security-Policy':"default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"} : {});
     } catch (error) {
       const status = [400,403,409,413,415,429,503].includes(error?.status) ? error.status : 500;
       if (!res.headersSent) send(req, res, status, status===500 ? 'Erreur interne' : 'Requête refusée',undefined,status===413?{Connection:'close'}:status===429?{'Retry-After':'60'}:{});

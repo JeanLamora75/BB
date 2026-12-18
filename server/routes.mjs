@@ -11,6 +11,22 @@ export const gameRoutes = Object.freeze([
 
 // APP06: explicit, reviewed public presentation resources. No general asset mapping.
 export const presentationAssets = Object.freeze({
+  '/static/roughby-home.css': ['app/public/home.css','text/css; charset=utf-8'],
+  '/static/roughby-home.mjs': ['app/public/home.mjs','text/javascript; charset=utf-8'],
+  '/static/roughby-home-hero.webp': ['assets/ui/illustrations/roughby-home-hero.webp','image/webp',true],
+  '/static/roughby-home-emblem.webp': ['assets/ui/illustrations/roughby-home-emblem.webp','image/webp',true],
+  '/static/home-banner-login.webp': ['assets/ui/illustrations/home-banner-login.webp','image/webp',true],
+  '/static/home-banner-register.webp': ['assets/ui/illustrations/home-banner-register.webp','image/webp',true],
+  '/static/home-button-red.webp': ['assets/ui/textures/home-button-red.webp','image/webp',true],
+  '/static/home-gold-divider.webp': ['assets/ui/textures/home-gold-divider.webp','image/webp',true],
+  '/static/home-header-texture.webp': ['assets/ui/textures/home-header-texture.webp','image/webp',true],
+  '/static/home-ornament-divider.webp': ['assets/ui/textures/home-ornament-divider.webp','image/webp',true],
+  '/static/home-parchment-frame.webp': ['assets/ui/textures/home-parchment-frame.webp','image/webp',true],
+  '/static/home-slogan-underline.webp': ['assets/ui/textures/home-slogan-underline.webp','image/webp',true],
+  '/static/home-icon-club.webp': ['assets/ui/icons/home-icon-club.webp','image/webp',true],
+  '/static/home-icon-league.webp': ['assets/ui/icons/home-icon-league.webp','image/webp',true],
+  '/static/home-icon-recruit.webp': ['assets/ui/icons/home-icon-recruit.webp','image/webp',true],
+  '/static/home-icon-world.webp': ['assets/ui/icons/home-icon-world.webp','image/webp',true],
   '/static/app02.css': ['app/public/app02.css','text/css; charset=utf-8'],
   '/static/roughby.css': ['app/shared/roughby.css','text/css; charset=utf-8'],
   '/static/roughby-shell.css': ['app/shell/shell.css','text/css; charset=utf-8'],
