@@ -129,7 +129,7 @@ export function createAuthHandler({store, clubInitialization=null, mailer=null, 
         let profile;
         if(portraitMatch&&params.size){
           const size=params.get('size');
-          if(params.size!==1||!['64','256'].includes(size))return json(400,{error:'invalid_profile'});
+          if(params.size!==1||!['64','128','256'].includes(size))return json(400,{error:'invalid_profile'});
           profile={size:Number(size),format:'webp',lossless:false,quality:85};
         }
         const bytes=await clubInitialization.artwork(session.account_id,portraitMatch?'portrait':path==='/api/club-emblem'?'emblem':'banner',portraitMatch?.[1],profile).catch(()=>null);
