@@ -1,3 +1,4 @@
+import {createHash as portraitHash} from 'node:crypto';
 import { cookie, makeCookie, token, validToken, equal, digest, validPassword, normalizeEmail, hashPassword, verifyPassword, limiter, sessionSeconds } from './security.mjs';
 
 const sessionName='bb_session', csrfName='bb_csrf';
@@ -124,8 +125,20 @@ export function createAuthHandler({store, clubInitialization=null, mailer=null, 
       if(path==='/api/club-banner'||path==='/api/club-emblem'||portraitMatch){
         if(!clubInitialization||!session.initialized_at)return json(404,{error:'not_found'});
         if(!['GET','HEAD'].includes(req.method))return methodDenied();
-        const bytes=await clubInitialization.artwork(session.account_id,portraitMatch?'portrait':path==='/api/club-emblem'?'emblem':'banner',portraitMatch?.[1]).catch(()=>null);
-        return bytes?send(req,res,200,bytes,'image/png'):json(404,{error:'not_found'});
+        const params=new URL(req.url,'http://localhost').searchParams;
+        let profile;
+        if(portraitMatch&&params.size){
+          const size=params.get('size');
+          if(params.size!==1||!['64','256'].includes(size))return json(400,{error:'invalid_profile'});
+          profile={size:Number(size),format:'webp',lossless:false,quality:85};
+        }
+        const bytes=await clubInitialization.artwork(session.account_id,portraitMatch?'portrait':path==='/api/club-emblem'?'emblem':'banner',portraitMatch?.[1],profile).catch(()=>null);
+        if(!bytes)return json(404,{error:'not_found'});
+        if(!portraitMatch)return send(req,res,200,bytes,'image/png');
+        const etag='"'+portraitHash('sha256').update(bytes).digest('hex')+'"';
+        const extra={'Cache-Control':'private, no-cache, must-revalidate','ETag':etag,'Vary':'Cookie'};
+        if(req.headers['if-none-match']?.split(',').some(v=>v.trim()===etag||v.trim()==='W/'+etag))return send(req,res,304,'',profile?'image/webp':'image/png',extra);
+        return send(req,res,200,bytes,profile?'image/webp':'image/png',extra);
       }
       if(path==='/api/club-initialization'){
         if(!clubInitialization)return json(503,{error:'initialization_unavailable'});
