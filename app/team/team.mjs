@@ -1,41 +1,31 @@
-import {element,management} from '/static/roughby-module-ui.mjs';
-
-export function mount({root,signal,request}) {
-  const page=management(root,'Équipe','Les données de l’effectif ne sont pas encore reliées à ce module. Leur absence ne signifie pas que le club ne possède aucun joueur.');
-  const controls=element('div',undefined,'team-switch');
-  controls.setAttribute('role','group'); controls.setAttribute('aria-label','Vues de l’équipe');
-  const panel=element('section',undefined,'panel'); panel.id='team-view';
-  const views=['Composition','Liste des joueurs','Fiche joueur'];
-  const buttons=views.map((view,index)=>{
-    const button=element('button',view); button.type='button';
-    button.setAttribute('aria-controls',panel.id);
-    button.addEventListener('click',()=>show(index),{signal});
-    controls.append(button); return button;
-  });
-  let players=null,activeIndex=0,selectedPlayer=null;
-  function show(index) {
-    activeIndex=index;
-    buttons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
-    panel.replaceChildren(element('h2',views[index]));
-    if(index===0) {
-      const pitch=element('div',undefined,'team-pitch');
-      if(players){const group=element('ul');for(const position of [...new Set(players.map(p=>p.position_id))])group.append(element('li',`${position} : ${players.filter(p=>p.position_id===position).length}`));pitch.append(group);}else pitch.append(element('p','Composition indisponible')); panel.append(pitch);
-    } else if(index===1) {
-      const scroll=element('div',undefined,'table-scroll');
-      const table=element('table',undefined,'roster-table');
-      const head=element('thead'), headings=element('tr');
-      for(const title of ['Joueur','Poste','État']) {
-        const cell=element('th',title); cell.scope='col'; headings.append(cell);
-      }
-      head.append(headings);
-      const body=element('tbody'), row=element('tr');
-      if(players){for(const p of players){const tr=element('tr');const name=element('td');const open=element('button',`${p.first_name} ${p.last_name??''}`);open.type='button';open.addEventListener('click',()=>{selectedPlayer=p;show(2);},{signal});name.append(open);tr.append(name,element('td',p.position_id),element('td','Initialisé'));body.append(tr);}}else{const cell=element('td','Effectif indisponible'); cell.colSpan=3; row.append(cell); body.append(row);}
-      table.append(head,body); scroll.append(table); panel.append(scroll);
-    } else {
-      if(selectedPlayer){const p=selectedPlayer;const img=element('img');img.src='/api/club-portrait/'+encodeURIComponent(p.id);img.alt='Portrait';img.className='founding-banner';panel.append(img,element('h3',`${p.first_name} ${p.last_name??''}`),element('p',`${p.position_id} · MA ${p.ma} · ST ${p.st} · AG ${p.ag} · AV ${p.av}`));}else panel.append(element('p','Aucune fiche ne peut être ouverte tant que les données des joueurs ne sont pas disponibles.','status-note'));
-    }
-  }
-  page.append(controls,panel); show(0);
-  if(request)void (async()=>{try{const session=await (await request('/api/session')).json();const club=await (await request('/api/clubs/'+encodeURIComponent(session.clubId))).json();if(signal?.aborted||!Array.isArray(club.players))return;players=club.players;page.querySelector('.status-note').textContent=`${players.length} joueurs rattachés au club.`;show(activeIndex);}catch{}})();
+import {element as el} from '/static/roughby-module-ui.mjs';
+const val=v=>v==null?'—':String(v);
+const name=p=>[p.first_name,p.last_name].filter(Boolean).join(' ');
+const money=v=>v==null?'—':Number(v).toLocaleString('fr-FR')+' PO';
+function icon(n){const i=el('img');i.src='/static/roughby-icon-'+n+'.svg';i.alt='';return i;}
+function portrait(p,cls){const i=el('img',undefined,cls);i.src='/api/club-portrait/'+encodeURIComponent(p.id);i.alt='Portrait de '+name(p);i.loading='lazy';return i;}
+function gauge(v,fatigue=false){const w=el('div',undefined,'rb-gauge');w.append(el('span',val(v)));if(v!=null){const m=el('meter');m.min=0;m.max=100;m.value=Math.max(0,Math.min(100,Number(v)));m.className=fatigue?'fatigue':'';m.setAttribute('aria-label',fatigue?'Fatigue':'Popularité');w.append(m);}return w;}
+function morale(v){const w=el('span',undefined,'rb-morale');if(v!=null)w.append(icon(v>=70?'morale-happy':v>=40?'morale-neutral':'morale-unhappy'));w.append(el('span',val(v)));return w;}
+export function mount({root,signal,request}){
+ const page=el('section',undefined,'rb-roster');root.replaceChildren(page);
+ const top=el('div',undefined,'rb-roster-top'),title=el('h1','Équipe / Effectif'),tabs=el('nav',undefined,'rb-roster-tabs');top.append(title,tabs);page.append(top);
+ for(const [label,img] of [['Effectif','team'],['Composition','formation'],['Entraînement','training'],['Recrutement','recruitment'],['Contrats','contracts']]){const b=el('button');b.type='button';b.append(icon(img),el('span',label));b.disabled=label!=='Effectif';if(!b.disabled)b.setAttribute('aria-current','page');else b.title='Fonctionnalité indisponible';tabs.append(b);}
+ const layout=el('div',undefined,'rb-roster-layout'),left=el('section',undefined,'rb-roster-list'),detail=el('aside',undefined,'rb-player-detail');layout.append(left,detail);page.append(layout);
+ const filters=el('div',undefined,'rb-roster-filters'),count=el('span','Chargement…'),position=el('select'),status=el('select'),search=el('input');search.type='search';search.placeholder='Rechercher un joueur…';search.setAttribute('aria-label','Rechercher un joueur');position.setAttribute('aria-label','Poste');status.setAttribute('aria-label','Statut');
+ const option=(s,v,t)=>{const o=el('option',t);o.value=v;s.append(o);};option(position,'','Tous les postes');option(status,'','Tous les statuts');filters.append(count,position,status,search);left.append(filters);
+ const scroll=el('div',undefined,'rb-roster-scroll'),table=el('table',undefined,'rb-roster-table'),head=el('thead'),hr=el('tr'),body=el('tbody');head.append(hr);table.append(head,body);scroll.append(table);left.append(scroll);
+ const cols=[['N°','shirt_number'],['Portrait',null],['Nom, prénom','name'],['Poste','position_id'],['Âge','age'],['Popularité','reputation'],['Fatigue','fatigue'],['Moral','morale'],['Salaire','salary']];
+ let players=[],selected=null,sort=null,dir=1,tab=0,loaded=false;
+ for(const [label,key] of cols){const th=el('th');th.scope='col';if(key){const b=el('button',label);b.type='button';b.addEventListener('click',()=>{dir=sort===key?-dir:1;sort=key;render();},{signal});th.append(b);}else th.textContent=label;hr.append(th);}
+ function renderDetail(){detail.replaceChildren();if(!selected){detail.append(el('p',loaded?'Aucun joueur sélectionné':'Chargement de la fiche…'));return;}const p=selected;
+ const hero=el('div',undefined,'rb-player-hero'),identity=el('div');hero.append(portrait(p,'rb-player-portrait'),identity);identity.append(el('h2',name(p)),el('p',val(p.race_id)),el('strong',val(p.position_id),'rb-position'),el('p','Âge : '+val(p.age)+' ans'),el('p','N° '+val(p.shirt_number)));detail.append(hero);
+ const metrics=el('div',undefined,'rb-player-metrics');for(const [label,node] of [['Popularité',gauge(p.reputation)],['Fatigue',gauge(p.fatigue,true)],['Moral',morale(p.morale)]]){const box=el('div');box.append(el('small',label),node);metrics.append(box);}detail.append(metrics);
+ const sub=el('div',undefined,'rb-player-tabs');['Caractéristiques','Compétences','Contrat','Historique'].forEach((label,i)=>{const b=el('button',label);b.type='button';b.setAttribute('aria-pressed',String(tab===i));b.addEventListener('click',()=>{tab=i;renderDetail();},{signal});sub.append(b);});detail.append(sub);
+ const panel=el('div',undefined,'rb-player-panel');if(tab===0){const stats=el('div',undefined,'rb-player-stats');for(const [label,k] of [['MOU','ma'],['FOR','st'],['AGI','ag'],['ARM','av']]){const box=el('div');box.append(el('small',label),el('strong',val(p[k])));stats.append(box);}panel.append(stats,el('h3','Profil'),el('p',p.profile_id??'Profil indisponible'));}else if(tab===1){panel.append(el('h3','Compétences'),el('p',Array.isArray(p.skills)?p.skills.join(' · ')||'Aucune compétence':'Indisponible'));}else if(tab===2){panel.append(el('h3','Contrat'),el('p','Salaire : '+money(p.salary)),el('p','Durée indisponible'));}else{for(const [label,k] of [['Matchs','matches_played'],['Touchdowns','touchdowns'],['Passes','completions'],['Interceptions','interceptions'],['Sorties','casualties'],['MVP','mvp_awards'],['Expérience','xp']])panel.append(el('p',label+' : '+val(p[k])));}detail.append(panel);
+ const actions=el('div',undefined,'rb-player-actions');for(const [label,img] of [['Entraîner','training'],['Détails','search'],['Actions',null]]){const b=el('button');b.type='button';if(img)b.append(icon(img));b.append(el('span',label));if(label==='Détails')b.addEventListener('click',()=>{tab=0;renderDetail();},{signal});else{b.disabled=true;b.title='Fonctionnalité indisponible';}actions.append(b);}detail.append(actions);
+ }
+ function render(){let list=players.filter(p=>(!position.value||p.position_id===position.value)&&(!status.value||p.status===status.value)&&name(p).toLocaleLowerCase('fr').includes(search.value.toLocaleLowerCase('fr')));if(sort)list.sort((a,b)=>{const x=sort==='name'?name(a):a[sort],y=sort==='name'?name(b):b[sort];return x==null?y==null?0:1:y==null?-1:dir*(typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y),'fr'));});if(!list.some(p=>p.id===selected?.id)){selected=list[0]??null;tab=0;}count.textContent=loaded?'Tous ('+list.length+'/'+players.length+')':'Chargement…';body.replaceChildren();for(const p of list){const tr=el('tr');tr.className=p.id===selected?.id?'selected':'';const n=el('button',name(p));n.type='button';n.setAttribute('aria-pressed',String(p.id===selected?.id));const choose=()=>{selected=p;tab=0;for(const row of body.rows){const active=row.dataset.player===p.id;row.classList.toggle('selected',active);row.querySelector('button').setAttribute('aria-pressed',String(active));}renderDetail();};tr.dataset.player=p.id;tr.addEventListener('click',choose,{signal});const nodes=[val(p.shirt_number),portrait(p,'rb-face'),n,val(p.position_id),val(p.age),gauge(p.reputation),gauge(p.fatigue,true),morale(p.morale),money(p.salary)];for(const node of nodes){const td=el('td');if(typeof node==='string')td.textContent=node;else td.append(node);tr.append(td);}body.append(tr);}renderDetail();}
+ for(const control of [position,status,search])control.addEventListener(control===search?'input':'change',render,{signal});render();
+ if(request)void(async()=>{try{const sr=await request('/api/session');if(!sr.ok)throw Error();const session=await sr.json();const cr=await request('/api/clubs/'+encodeURIComponent(session.clubId));if(!cr.ok)throw Error();const club=await cr.json();if(signal?.aborted)return;if(!Array.isArray(club.players))throw Error();players=club.players;loaded=true;for(const v of new Set(players.map(p=>p.position_id).filter(Boolean)))option(position,v,v);for(const v of new Set(players.map(p=>p.status).filter(Boolean)))option(status,v,v);render();}catch{if(!signal?.aborted){count.textContent='Effectif indisponible';detail.replaceChildren(el('p','Impossible de charger les joueurs.'));}}})();
 }
-export function unmount() {}
+export function unmount(){}
