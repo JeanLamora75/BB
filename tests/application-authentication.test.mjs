@@ -179,3 +179,69 @@ test('APP06 : identité publique, formulaires sécurisés, Shell unique et resso
     for(const path of ['/app/shell/shell.mjs','/assets/world/textures/parchemin-eprouve.svg','/static/roughby-unknown.mjs','/static/%2e%2e/.env']) assert.equal((await c.req(path)).status,404,path);
   });
 });
+
+test('APP03 : formulaires HTML natifs compatibles avec le contrôle Origin et sans fuite de chemin',async t=>{
+  const f=fixture();
+  await withServer(t,f,async(client,origin)=>{
+    const c=client();
+    const publicPage=await c.req('/');
+    assert.equal(publicPage.headers.get('referrer-policy'),'no-referrer');
+    for(const path of ['/register','/login','/forgot-password','/reset-password?token='+token()]){
+      const r=await c.req(path);
+      assert.equal(r.status,200,path);
+      assert.equal(r.headers.get('referrer-policy'),'strict-origin',path);
+      assert.match(r.headers.get('content-security-policy'),/form-action 'self'/);
+      assert.match(r.headers.getSetCookie()[0],/HttpOnly; SameSite=Strict/);
+    }
+    const registration=await c.req('/register');
+    const csrf=(await registration.text()).match(/name="csrf" value="([A-Za-z0-9_-]+)"/)?.[1];
+    assert.equal(csrf,c.jar.get('bb_csrf'));
+    const fields={email,password:pw,csrf};
+    // Origin:null is what a native form can send with the old no-referrer policy.
+    // It must remain forbidden; the document policy is what needs changing.
+    for(const rejected of ['null','http://evil.test',origin.replace('127.0.0.1','localhost')]){
+      const response=await c.req('/register',{method:'POST',body:fields,headers:{origin:rejected}});
+      assert.equal(response.status,403);
+      assert.match(await response.text(),/Origine de la demande non reconnue/);
+    }
+    assert.equal(f.accounts.size,0);
+    const missingOrigin=await new Promise((ok,fail)=>{
+      const body=new URLSearchParams(fields).toString();
+      const req=request(origin+'/register',{method:'POST',headers:{cookie:'bb_csrf='+csrf,'content-type':'application/x-www-form-urlencoded','content-length':Buffer.byteLength(body)}},res=>{res.resume();ok(res.statusCode);});
+      req.on('error',fail);req.end(body);
+    });
+    assert.equal(missingOrigin,403);
+    const registered=await c.req('/register',{method:'POST',body:fields});
+    assert.equal(registered.status,303);
+    assert.equal(registered.headers.get('location'),'/login');
+    assert.equal(f.accounts.size,1);
+    await login(c);
+    const managerPage=await c.req('/game/onboarding');
+    assert.equal(managerPage.headers.get('referrer-policy'),'strict-origin');
+    assert.equal((await c.post('/logout',{})).status,303);
+  });
+});
+
+test('APP03 : refus explicites sans divulgation des données ni création de compte',async t=>{
+  const f=fixture();
+  await withServer(t,f,async client=>{
+    const c=client();await c.csrf('/register');
+    const password='secret-123';
+    const invalid=await c.post('/register',{email,password});
+    assert.equal(invalid.status,400);
+    const invalidBody=await invalid.text();
+    assert.match(invalidBody,/entre 12 et 128 caractères/);
+    assert.ok(!invalidBody.includes(password));
+    const invalidEmail=await c.post('/register',{email:'not-an-email',password:pw});
+    assert.equal(invalidEmail.status,400);
+    assert.match(await invalidEmail.text(),/adresse e-mail valide/);
+    const forged=await c.req('/register',{method:'POST',body:{email,password:pw,csrf:token()}});
+    assert.equal(forged.status,403);
+    assert.match(await forged.text(),/cookie de sécurité absent/);
+    c.jar.delete('bb_csrf');
+    const noCookie=await c.post('/register',{email,password:pw});
+    assert.equal(noCookie.status,403);
+    assert.match(await noCookie.text(),/Rechargez le formulaire/);
+    assert.equal(f.accounts.size,0);
+  });
+});

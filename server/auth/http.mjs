@@ -1,6 +1,9 @@
 import { cookie, makeCookie, token, validToken, equal, digest, validPassword, normalizeEmail, hashPassword, verifyPassword, limiter, sessionSeconds } from './security.mjs';
 
 const sessionName='bb_session', csrfName='bb_csrf';
+// Native HTML POSTs must retain the origin; no-referrer can serialize it as
+// null. Send only the origin, never the path/query (including reset tokens).
+const formReferrerPolicy='strict-origin';
 const titles={'/login':'Connexion','/register':'Inscription','/forgot-password':'Mot de passe oublié','/reset-password':'Réinitialisation'};
 import { publicPage, gamePage } from '../../app/shared/pages.mjs';
 const html=(title,body)=>publicPage(title,body,'<nav class="auth-links" aria-label="Autres accès"><a href="/login">Se connecter</a><a href="/register">Créer un compte</a><a href="/forgot-password">Mot de passe oublié</a></nav>',true);
@@ -35,7 +38,11 @@ export function createAuthHandler({store, clubInitialization=null, mailer=null, 
     const path=route.path;
     const json=(status,data)=>send(req,res,status,JSON.stringify(data),'application/json; charset=utf-8');
     const page=(status,title,body,extra={})=>send(req,res,status,html(title,body),'text/html; charset=utf-8',
-      {...extra,'Content-Security-Policy':"default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"});
+      {...extra,'Referrer-Policy':formReferrerPolicy,'Content-Security-Policy':"default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"});
+    const formFailure=(status,message)=>{
+      const retry=path==='/logout'?'/game':path==='/reset-password'?'/forgot-password':path;
+      return page(status,titles[path]??'Déconnexion','<p role="alert">'+message+'</p><a href="'+retry+'">Réessayer</a>');
+    };
     const redirect=(to,extra={})=>send(req,res,303,'',undefined,{Location:to,...extra});
     const methodDenied=()=>send(req,res,405,'Méthode non autorisée',undefined,{Allow:path==='/logout'?'POST':isAuthForm?'GET, HEAD, POST':'GET, HEAD'});
     const rawSession=cookie(req,sessionName);
@@ -44,16 +51,16 @@ export function createAuthHandler({store, clubInitialization=null, mailer=null, 
     if (!isAuthForm && !['private-api','private-page','private-world'].includes(route.kind)) return false;
     if (isAuthForm) {
       if (req.method==='POST') {
-        if(req.headers.origin!==origin) throw error(403);
+        if(req.headers.origin!==origin) return formFailure(403,'Origine de la demande non reconnue. Rechargez le formulaire depuis Roughby.');
         if(!allowIp('ip:'+req.socket.remoteAddress)) throw error(429);
         const data=await fields(req);
-        if (!validToken(data.csrf)||!equal(data.csrf,cookie(req,csrfName))) throw error(403);
+        if (!validToken(data.csrf)||!equal(data.csrf,cookie(req,csrfName))) return formFailure(403,'Formulaire expiré ou cookie de sécurité absent. Rechargez le formulaire.');
         if(path==='/logout') {
           if(validToken(rawSession)) await store.revoke(digest(rawSession));
           return redirect('/',{'Set-Cookie':[set(sessionName,'',0),set(csrfName,'',0)]});
         }
         const email=normalizeEmail(data.email);
-        if(path!=='/reset-password'&&!email) throw error(400);
+        if(path!=='/reset-password'&&!email) return formFailure(400,'Saisissez une adresse e-mail valide.');
         if(!allow(path+':'+(email??req.socket.remoteAddress))) throw error(429);
         if(path==='/forgot-password') {
           if(!mailer) return page(503,titles[path],'<p>La récupération par e-mail n’est pas encore configurée.</p>');
@@ -67,7 +74,7 @@ export function createAuthHandler({store, clubInitialization=null, mailer=null, 
           }
           return page(200,titles[path],'<p>Si un compte correspond, une demande de réinitialisation a été traitée.</p>');
         }
-        if(!validPassword(data.password)) throw error(400);
+        if(!validPassword(data.password)) return formFailure(400,'Le mot de passe doit comporter entre 12 et 128 caractères (512 octets maximum).');
         if(path==='/register') {
           await store.register(email,await hashPassword(data.password));
           return redirect('/login');
@@ -160,6 +167,7 @@ export function createAuthHandler({store, clubInitialization=null, mailer=null, 
     const value=validToken(csrf)?csrf:token();
     return send(req,res,200,gamePage(path,session,form('/logout',value,'','Se déconnecter')),'text/html; charset=utf-8',{
       'Set-Cookie':set(csrfName,value,3600),
+      'Referrer-Policy':formReferrerPolicy,
       'Content-Security-Policy':"default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src 'self'; frame-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
     });
   };
