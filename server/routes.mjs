@@ -34,6 +34,11 @@ export const presentationAssets = Object.freeze({
   '/static/roughby-office.webp': ['assets/ui/office/manager-office.webp','image/webp',true],
   '/static/roughby-nav-active.webp': ['assets/ui/textures/nav-active.webp','image/webp',true],
   '/static/roughby-nav-inactive.webp': ['assets/ui/textures/nav-inactive.webp','image/webp',true],
+  '/static/roughby-office-parchment.webp': ['assets/ui/textures/parchment.webp','image/webp',true],
+  '/static/roughby-icon-mail.svg': ['assets/ui/icons/mail.svg','image/svg+xml'],
+  '/static/roughby-icon-coins.svg': ['assets/ui/icons/coins.svg','image/svg+xml'],
+  '/static/roughby-icon-ball.svg': ['assets/ui/icons/ball.svg','image/svg+xml'],
+  '/static/roughby-icon-quill.svg': ['assets/ui/icons/quill.svg','image/svg+xml'],
   '/static/roughby-parchment.svg': ['assets/world/textures/parchemin-eprouve.svg','image/svg+xml'],
 });
 // Reject ambiguous or non-canonical paths before any URL normalization.
