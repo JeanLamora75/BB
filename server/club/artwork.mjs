@@ -15,17 +15,18 @@ const bannerScript=[
  'except ImportError:',
  ' sys.exit(21)',
  'try:',
- ' a=BannerRenderer(sys.argv[1]).render(*sys.argv[2:])',
+ ' r=BannerRenderer(sys.argv[1])',
+ ' a=r.render_emblem(*sys.argv[4:7]) if sys.argv[7]=="emblem" else r.render(*sys.argv[2:7])',
  ' a.save(sys.stdout.buffer,format="PNG")',
  'except FileNotFoundError:',
  ' sys.exit(22)',
  'except Exception:',
  ' sys.exit(23)'
 ].join('\n');
-export async function bannerImage(config,{projectRoot=root,python=portraitPythonExecutable(projectRoot),warn=code=>console.warn('[BB-CLUB] '+code),timeoutMs=15000}={}){
+export async function bannerImage(config,{projectRoot=root,python=portraitPythonExecutable(projectRoot),warn=code=>console.warn('[BB-CLUB] '+code),timeoutMs=15000,emblemOnly=false}={}){
  if(!config||!['shape','motif','emblem'].every(k=>typeof config[k]==='string'&&/^[a-z0-9_-]{1,64}$/i.test(config[k]))||!['primary','secondary'].every(k=>/^#[0-9a-f]{6}$/i.test(config[k]))){warn('BANNER_CONFIG_INVALID');return null;}
  return new Promise(resolve=>{
-  const child=spawn(python,['-I','-B','-X','utf8','-c',bannerScript,projectRoot,config.shape,config.motif,config.primary,config.secondary,config.emblem],{cwd:projectRoot,stdio:['ignore','pipe','ignore'],windowsHide:true});
+  const child=spawn(python,['-I','-B','-X','utf8','-c',bannerScript,projectRoot,config.shape,config.motif,config.primary,config.secondary,config.emblem,emblemOnly?'emblem':'banner'],{cwd:projectRoot,stdio:['ignore','pipe','ignore'],windowsHide:true});
   let done=false,size=0;const chunks=[];
   const finish=(value,code)=>{if(done)return;done=true;clearTimeout(timer);if(code)warn(code);resolve(value);};
   const timer=setTimeout(()=>{child.kill();finish(null,'BANNER_TIMEOUT');},timeoutMs);
