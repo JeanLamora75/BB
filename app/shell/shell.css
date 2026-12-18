@@ -207,3 +207,60 @@
 @container (max-height:360px) {
  .office { min-height:360px; }
 }
+
+/* Effectif only: no shared header, footer or office changes. */
+#game-content:has(.module-root > .rb-roster){padding:0;background:#ead9b5 url("/static/roughby-office-parchment.webp") center/cover;container-type:size}
+.module-root:has(> .rb-roster){height:100%;min-height:0}
+.rb-roster{box-sizing:border-box;height:100%;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(6px,1.5cqh,16px);padding:clamp(8px,1.2vw,24px);color:#39291c;background:linear-gradient(#fff5df55,#fff5df55);font-size:clamp(12px,1vw,18px)}
+.rb-roster *{box-sizing:border-box}
+.rb-roster h1,.rb-roster h2,.rb-roster h3,.rb-roster p{margin:0}
+.rb-roster-top{display:flex;align-items:center;gap:2vw;flex-wrap:wrap}
+.rb-roster-top h1{font-family:Georgia,serif;color:#812b21;font-size:clamp(23px,2.7vw,46px);border-bottom:4px solid #8e3026;padding-bottom:5px}
+.rb-roster-tabs,.rb-player-tabs,.rb-player-actions{display:flex;gap:3px}
+.rb-roster button{font:inherit;cursor:pointer}
+.rb-roster-tabs button,.rb-player-tabs button,.rb-player-actions button{display:flex;align-items:center;justify-content:center;gap:.4em;background:#eee0c2;color:#39291c;border:1px solid #bca47d;border-radius:6px;padding:.55em .75em;min-width:0}
+.rb-roster-tabs button[aria-current],.rb-player-tabs button[aria-pressed=true]{background:#8c3026 url("/static/roughby-nav-active.webp") center/cover;color:#fff1d4}
+.rb-roster button:disabled{cursor:not-allowed;opacity:.72}
+.rb-roster-tabs img,.rb-player-actions img{width:1.6em;height:1.6em;object-fit:contain}
+.rb-roster-tabs button[aria-current] img{filter:brightness(0) invert(1)}
+.rb-roster-layout{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(0,1fr);gap:clamp(8px,1vw,20px);min-height:0}
+.rb-roster-list{display:flex;flex-direction:column;min-width:0;min-height:0;gap:8px}
+.rb-roster-filters{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.rb-roster-filters span,.rb-roster-filters select,.rb-roster-filters input{font:inherit;color:#39291c;background:#f7ecd5;border:1px solid #bda780;border-radius:5px;padding:.4em .65em;min-width:0}
+.rb-roster-filters input{flex:1;background:#f7ecd5 url("/static/roughby-icon-search.svg") .45em center/1.2em no-repeat;padding-left:2em}
+.rb-roster-scroll{flex:1;min-height:0;overflow:auto;border:1px solid #bba17b;border-radius:7px;background:#f4e7ca66}
+.rb-roster-table{border-collapse:separate;border-spacing:0;width:100%;text-align:left;font-size:clamp(11px,.94vw,17px)}
+.rb-roster-table th{position:sticky;top:0;z-index:1;background:#24343e url("/static/roughby-nav-inactive.webp") center/cover;color:#fff0d6;padding:.55em .35em;white-space:nowrap}
+.rb-roster-table th button,.rb-roster-table td button{background:none;border:0;color:inherit;padding:0;text-align:left;font-weight:700}
+.rb-roster-table td{padding:.2em .35em;border-bottom:1px solid #c8b28e;vertical-align:middle}
+.rb-roster-table td:first-child,.rb-roster-table td:nth-child(5){text-align:center}
+.rb-roster-table td:last-child{white-space:nowrap}
+.rb-roster-table tr:nth-child(even){background:#dfcba44d}
+.rb-roster-table tbody tr{cursor:pointer}
+.rb-roster-table tbody tr.selected{background:#92372c url("/static/roughby-nav-active.webp") center/cover;color:#fff0d6}
+.rb-face{display:block;width:clamp(32px,5.8cqh,58px);height:clamp(32px,5.8cqh,58px);object-fit:cover;object-position:center 14%;border-radius:5px;background:#d7bf98}
+.rb-gauge{display:grid;justify-items:center;gap:2px;min-width:3em}
+.rb-gauge meter{width:100%;height:.65em;accent-color:#668c3b}
+.rb-gauge meter::-webkit-meter-optimum-value{background:#719643}
+.rb-gauge meter.fatigue::-webkit-meter-optimum-value{background:#b6813e}
+.rb-morale{display:flex;align-items:center;justify-content:center;gap:.3em}
+.rb-morale img{width:1.3em;height:1.3em}
+.rb-player-detail{min-height:0;min-width:0;overflow:auto;display:flex;flex-direction:column;gap:clamp(5px,1cqh,12px);padding:clamp(8px,1vw,18px);background:linear-gradient(#fff4dc88,#fff4dc88),url("/static/roughby-office-parchment.webp") center/cover;border:4px ridge #b99a65;border-radius:8px}
+.rb-player-hero{display:grid;grid-template-columns:45% minmax(0,1fr);align-items:center;gap:8px}
+.rb-player-portrait{width:100%;height:clamp(85px,26cqh,240px);object-fit:contain;object-position:center bottom}
+.rb-player-hero h2{font: bold clamp(18px,2vw,32px)/1.05 Georgia,serif;overflow-wrap:anywhere}
+.rb-player-hero p{margin:.35em 0}
+.rb-position{display:inline-block;background:#8b3026;color:#fff1d4;border-radius:12px;padding:.25em .7em}
+.rb-player-metrics,.rb-player-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.rb-player-metrics>div,.rb-player-stats>div{border:1px solid #c4aa7f;border-radius:5px;text-align:center;padding:.5em;background:#e8d5b34d}
+.rb-player-metrics small,.rb-player-stats small{display:block;margin-bottom:.3em}
+.rb-player-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.rb-player-stats strong{font:bold clamp(20px,2.1vw,34px) Georgia,serif}
+.rb-player-tabs button{flex:1;font-size:clamp(9px,.8vw,14px);padding:.55em .2em}
+.rb-player-panel{flex:1;min-height:60px;overflow:auto;border:1px solid #c4aa7f;border-radius:5px;padding:.5em}
+.rb-player-panel h3{margin:.5em 0;font-family:Georgia,serif}
+.rb-player-actions{margin-top:auto}
+.rb-player-actions button{flex:1;padding:.5em .2em;font-size:clamp(10px,.85vw,15px)}
+.rb-player-actions button:first-child{background:#426044;color:#fff1d4}
+@media(max-width:850px) and (orientation:landscape){.rb-roster{padding:5px;gap:5px}.rb-roster-layout{grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:5px}.rb-roster-top{gap:8px}.rb-roster-tabs button{padding:.25em}.rb-player-detail{padding:5px}.rb-roster-table{min-width:570px}}
+@media(orientation:portrait){.rb-roster{height:auto;min-height:100%}.rb-roster-layout{grid-template-columns:1fr}.rb-roster-scroll{max-height:55vh}.rb-player-detail{overflow:visible}.rb-roster-table{min-width:570px}}
