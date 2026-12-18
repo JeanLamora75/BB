@@ -121,10 +121,10 @@ export function createAuthHandler({store, clubInitialization=null, mailer=null, 
     if(route.kind==='private-api') {
       if(!session) return json(401,{error:'authentication_required'});
       const portraitMatch=/^\/api\/club-portrait\/([a-f0-9-]{36})$/.exec(path);
-      if(path==='/api/club-banner'||portraitMatch){
+      if(path==='/api/club-banner'||path==='/api/club-emblem'||portraitMatch){
         if(!clubInitialization||!session.initialized_at)return json(404,{error:'not_found'});
         if(!['GET','HEAD'].includes(req.method))return methodDenied();
-        const bytes=await clubInitialization.artwork(session.account_id,portraitMatch?'portrait':'banner',portraitMatch?.[1]).catch(()=>null);
+        const bytes=await clubInitialization.artwork(session.account_id,portraitMatch?'portrait':path==='/api/club-emblem'?'emblem':'banner',portraitMatch?.[1]).catch(()=>null);
         return bytes?send(req,res,200,bytes,'image/png'):json(404,{error:'not_found'});
       }
       if(path==='/api/club-initialization'){
