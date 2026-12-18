@@ -16,6 +16,10 @@ else:
 class BannerRenderer:
  def __init__(self,root):
   self.root=Path(root);self.catalogue=load_catalogue(root);self.profiles={p['id'].lower():p['profile'] for p in json.loads((self.root/BASE/'emblem-placement-h03.json').read_text())['profiles']}
+ def render_emblem(self,primary,secondary,emblem_id):
+  if not all(re.fullmatch(r'#[0-9a-fA-F]{6}',c) for c in (primary,secondary)):raise ValueError('Invalid colors')
+  e=lookup(drawings(self.catalogue),emblem_id);a=e['assets'];n=np.array(Image.open(self.root/a['neutral']).convert('RGBA'));ms=[np.array(Image.open(self.root/a[k]).convert('L')) for k in ('maskPrimary','maskSecondary','maskProtected')]
+  im=Image.fromarray(colorize(n,ms,secondary,primary));im=im.crop(im.getchannel('A').getbbox());im.thumbnail((512,512),Image.Resampling.LANCZOS);return im
  def render(self,shape_id,motif_id,primary,secondary,emblem_id=None,*,diagnostics=None):
   if not all(re.fullmatch(r'#[0-9a-fA-F]{6}',c) for c in (primary,secondary)):raise ValueError('Couleurs attendues : #RRGGBB')
   b=lookup(self.catalogue['shapes'],shape_id);m=lookup(self.catalogue['motifs'],motif_id);folder=(self.root/b['assets']['base']).parent;sh=motifs.load_shape(folder);wear=np.array(Image.open(folder/'wear-mask.png').convert('L'));geo=motifs.geometry(sh[0],sh[3],sh[2],b['id']);banner=motifs.render(sh,motifs.load_motif(self.root/m['path']),primary,secondary,geo=geo,wear=wear,shape_id=b['id'])
