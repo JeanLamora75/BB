@@ -3,7 +3,7 @@ const val=v=>v==null?'—':String(v);
 const name=p=>[p.first_name,p.last_name].filter(Boolean).join(' ');
 const money=v=>v==null?'—':Number(v).toLocaleString('fr-FR')+' PO';
 function icon(n){const i=el('img');i.src='/static/roughby-icon-'+n+'.svg';i.alt='';return i;}
-function portrait(p,cls){const i=el('img',undefined,cls);i.src='/api/club-portrait/'+encodeURIComponent(p.id);i.alt='Portrait de '+name(p);i.loading='lazy';return i;}
+function portrait(p,cls){const i=el('img',undefined,cls);i.src='/api/club-portrait/'+encodeURIComponent(p.id)+'?size='+(cls==='rb-face'?64:256);i.alt='Portrait de '+name(p);i.loading='lazy';return i;}
 function gauge(v,fatigue=false){const w=el('div',undefined,'rb-gauge');w.append(el('span',val(v)));if(v!=null){const m=el('meter');m.min=0;m.max=100;m.value=Math.max(0,Math.min(100,Number(v)));m.className=fatigue?'fatigue':'';m.setAttribute('aria-label',fatigue?'Fatigue':'Popularité');w.append(m);}return w;}
 function morale(v){const w=el('span',undefined,'rb-morale');if(v!=null)w.append(icon(v>=70?'morale-happy':v>=40?'morale-neutral':'morale-unhappy'));w.append(el('span',val(v)));return w;}
 export function mount({root,signal,request}){
