@@ -33,11 +33,11 @@ export function createClubInitialization({repository,prepare=prepareClubRoster,i
   const club=await repository.club(account);if(club)return {state:'completed',club};
   const config=await repository.config();return {state:'new',config:{size:config.size,treasury:config.resources.treasury,creationCost:config.creationCost,races:config.races},destinations:await repository.destinations()};
  };
- return {status,async artwork(account,kind,id){
+ return {status,async artwork(account,kind,id,profile){
   const job=await repository.get(account);if(job?.state!=='completed')return null;
   const {bannerImage,cachedPortrait}=await import('./artwork.mjs');
   if(kind==='banner'||kind==='emblem')return bannerImage(job.identity.bannerConfig,{emblemOnly:kind==='emblem'});
-  const p=job.draft?.players.find(p=>p.id===id);return p&&job.proofs?.[id]?cachedPortrait(p,job.proofs[id]):null;
+  const p=job.draft?.players.find(p=>p.id===id);return p&&job.proofs?.[id]?cachedPortrait(p,job.proofs[id],profile):null;
  },async start(account,input){
   return repository.exclusive(async repo=>{
    let job=await repo.get(account);
