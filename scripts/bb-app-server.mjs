@@ -86,6 +86,7 @@ if (!/^\d+$/.test(rawPort) || Number(rawPort) > 65535) {
             else {delete process.env.BB_PORTRAIT_PYTHON;console.warn('[BB] PORTRAIT_PYTHON_MISSING : BB/python/python.exe absent. La reprise du club restera bloquee.');}
             progress('Chargement du moteur CLUB');
             const [{createClubInitialization},{postgresClubRepository},{productionClubPortraits}]=await Promise.all([import('../server/club/initialization.mjs'),import('../server/club/repository.mjs'),import('../server/club/portraits.mjs')]);
+            try{await (await import('../server/club/artwork.mjs')).initializePortraitCache();}catch(e){console.warn('[BB] Portrait cache initialization failed:',e.message);}
             auth.clubInitialization=createClubInitialization({repository:postgresClubRepository(pool),portraits:productionClubPortraits});
           }else console.log('[BB] Migration CLUB 003 absente : fondation indisponible. Executer pnpm db:auth:migrate avec PostgreSQL actif.');
         }else console.log('APP03 : PostgreSQL non configuré, accès privé fermé.');
