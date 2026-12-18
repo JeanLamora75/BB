@@ -51,6 +51,17 @@ if (!/^\d+$/.test(rawPort) || Number(rawPort) > 65535) {
       serve:async()=>{
         let auth;
         if (process.env.BB_AUTH_DATABASE_URL || secrets) {
+          if(runtime && secrets && !process.env.BB_AUTH_DATABASE_URL){
+            progress('Application des migrations et autorisations PostgreSQL locales');
+            const {connectionOptions}=await import('../src/data-studio/database.mjs');
+            const {migrateGameSchema}=await import('./bb-auth-migrate.mjs');
+            const {Client}=(await import('pg')).default;
+            const admin=new Client(connectionOptions('owner',secrets));
+            try {
+              await admin.connect();
+              await migrateGameSchema(admin,secrets,'app');
+            } finally {await admin.end();}
+          }
           progress('Connexion PostgreSQL APP03');
           const {createPool,localGameUrl}=await import('../server/persistence/postgres.mjs');
           const {postgresAuthStore}=await import('../server/persistence/auth-store.mjs');
