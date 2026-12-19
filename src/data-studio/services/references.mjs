@@ -88,7 +88,8 @@ export async function saveRecord(db,table,input,code,options={}){
    await client.query('SET TRANSACTION ISOLATION LEVEL SERIALIZABLE');
    const saved=await saveRecord(client,table,record,code,options);
    const id=saved.code;
-   for(const link of links){const found=await client.query("SELECT code FROM public.effects WHERE code=$1 AND NOT archived AND modality='instant'",[link.effect_code]);if(!found.rows.length)throw invalid('Effet systématique inconnu ou incompatible');}
+   await client.query('SELECT code FROM public.events WHERE code=$1 FOR UPDATE',[id]);
+   for(const link of links){const found=await client.query("SELECT code FROM public.effects WHERE code=$1 AND NOT archived AND modality='instant' FOR SHARE",[link.effect_code]);if(!found.rows.length)throw invalid('Effet systématique inconnu ou incompatible');}
    await client.query('DELETE FROM public.event_effects WHERE event_code=$1',[id]);
    const order={start:0,end:0};
    for(const link of links)await client.query('INSERT INTO public.event_effects(event_code,effect_code,phase,sort_order) VALUES($1,$2,$3,$4)',[id,link.effect_code,link.phase,order[link.phase]++]);
