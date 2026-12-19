@@ -32,11 +32,12 @@ export async function previewEvent(db,input,random=Math.random){
  if(event.condition_code!==null){const c=await db.query('SELECT target,metric,operator,value,archived FROM public.conditions WHERE code=$1',[event.condition_code]);if(!c.rows.length)throw bad('Condition inconnue');condition=c.rows[0];}
  const resolution=await getResolution(db,event.resolution_code);
  const trainingBlocked=context.trigger==='training'&&hasActiveTrainingBonus(state);
- const eligible=!trainingBlocked&&evaluateCondition(condition,context,state);
+ const medicalBlocked=context.trigger==='training'&&state.medically_unavailable;
+ const eligible=!trainingBlocked&&!medicalBlocked&&evaluateCondition(condition,{...context,available:context.available&&!state.medically_unavailable},state);
  const triggerMatches=t.rows[0].type===context.trigger;
  const cooldownReady=last===null||(today-last>=event.cooldown_days&&!(context.trigger==='daily'&&today===last));
  const result={eligible,triggerMatches,cooldownReady,occurred:false,reason:null,before:state,after:state,trace:[],notification:null};
- if(!triggerMatches||!eligible||!cooldownReady){result.reason=!triggerMatches?'trigger':!eligible?(trainingBlocked?'active_training_bonus':'condition'):'cooldown';return result;}
+ if(!triggerMatches||!eligible||!cooldownReady){result.reason=!triggerMatches?'trigger':!eligible?(trainingBlocked?'active_training_bonus':medicalBlocked?'medical_unavailability':'condition'):'cooldown';return result;}
  if(!input.forceOccurrence&&random()>=event.probability){result.reason='probability';return result;}
  const links=await db.query('SELECT effect_code,phase FROM public.event_effects WHERE event_code=$1 ORDER BY phase,sort_order',[event.code]);
  const effects=await readEffects(db,[...new Set(links.rows.map(x=>x.effect_code))]);
