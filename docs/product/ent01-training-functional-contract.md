@@ -9,18 +9,23 @@ Le manager sélectionne un joueur de son club et un entraînement de Force (ST),
 - ENT-D01 : une seule tentative par joueur entre deux matchs du club, tous entraînements confondus, quel que soit le résultat.
 - ENT-D02 : D6 uniforme : 1 déclenche un tirage sur une table de blessures ; 2–3 aucun bonus ni blessure issue du tirage ; 4–6 +1 à la caractéristique choisie pour le prochain match. Probabilités initiales : 1/6, 2/6, 3/6.
 - ENT-D03 : expiration au prochain match joué par le club, même si le joueur ne participe pas. La validation définitive du match est le point de règlement proposé ; un match annulé ne compte pas.
-- ENT-D04 : chaque tentative entraîne un coût en PO et une augmentation de fatigue, indépendamment du résultat.
+- ENT-D04 : chaque tentative entraîne un coût en PO et une augmentation de fatigue, indépendamment du résultat. La fatigue est appliquée à la fin de l'entraînement, jamais au démarrage.
 - ENT-D05 : le bonus est cumulable avec les objets et autres effets compatibles. Aucun second bonus d'entraînement dans le même intervalle.
 
+## Arbitrages complémentaires — 19 décembre 2026
+- ENT-D06 : coût initial 1 000 PO, fatigue initiale +15 points sur une jauge 0–100, indisponibilité initiale 2 heures ; paramètres modifiables dans le Data Studio.
+- ENT-D07 : sur 1, sélection uniforme parmi les blessures légères du catalogue existant, sans duplication. Vérifier la classification et les conséquences existantes avant activation ; ne pas inventer de blessure.
+- ENT-D08 : interprétation de la validation : indisponibilité pendant chaque entraînement, quel que soit le résultat. Cette interprétation reste à confirmer explicitement si nécessaire. Débit au démarrage accepté, fatigue et résultat au règlement de fin ; aucun double règlement. L'indisponibilité de formation ne supprime pas une indisponibilité médicale indépendante.
+
 ## Parcours
-Afficher les joueurs, leurs caractéristiques de base et effectives, fatigue, disponibilité, coût, chances et état du droit à l'entraînement. Sélectionner un joueur et une activité, présenter les conséquences possibles, confirmer. Le serveur vérifie l'appartenance, l'éligibilité et les ressources, puis règle la tentative une seule fois. Afficher résultat, variation, blessure éventuelle, coûts et verrouillage. Un échec métier ou technique avant validation ne consomme ni ressources ni droit. Une réponse perdue après validation doit permettre de retrouver le résultat sans nouveau tirage. Après le prochain match admissible, le bonus expire et le droit est renouvelé.
+Afficher les joueurs, leurs caractéristiques de base et effectives, fatigue, disponibilité, coût, chances et état du droit à l'entraînement. Sélectionner un joueur et une activité, présenter les conséquences possibles, confirmer. Le serveur vérifie l'appartenance, l'éligibilité et les ressources, puis enregistre et débite la tentative une seule fois au démarrage. Le joueur reste indisponible jusqu'à l'échéance persistée ; à la fin, le serveur règle le résultat et ajoute la fatigue une seule fois, indépendamment de l'issue. Afficher résultat, variation, blessure éventuelle, coûts et verrouillage. Un échec métier ou technique avant validation ne consomme ni ressources ni droit. Une réponse perdue après validation doit permettre de retrouver le résultat sans nouveau tirage. Après le prochain match admissible, le bonus expire et le droit est renouvelé.
 
 ## Paramétrage
 Trois événements manuels, trois résolutions D6, une table de blessures réutilisable, effets de coût/fatigue et bonus temporaires. Probabilité de déclenchement initiale 100 % ; aléatoire dans la résolution. Les paramètres sont administrés dans le Data Studio et validés avant utilisation. Les modifications ne changent pas rétroactivement les tentatives réglées ni leurs bonus actifs.
 
 ## Points ouverts (bloquants pour activation en production)
-- Montants PO et fatigue par entraînement ; seuil de fatigue et traitement des dépassements.
-- Table de blessures : issues, poids/faces, conséquences et compatibilité avec les règles de blessures existantes. Aucun contenu de table inventé.
+- Seuil de fatigue et traitement des dépassements ; les valeurs initiales de coût et fatigue sont désormais fixées par ENT-D06.
+- Vérification technique de la classification des blessures légères et de leurs conséquences existantes ; tirage uniforme validé par ENT-D07.
 - Éligibilité médicale précise ; proposition : exclure les joueurs indisponibles ou blessés selon les règles de disponibilité validées.
 - Matchs admissibles, notamment amicaux ; proposition : match officiel définitivement validé, aucun match annulé. Politique de transfert/changement de club et entraînement avant premier match (proposé autorisé).
 - Libellés, illustrations et maquettes UX à concevoir. Aucune valeur d'équilibrage illustrative n'est contractuelle.
@@ -29,14 +34,14 @@ Trésorerie suffisante et appartenance au club sont des garanties d'intégrité 
 ## Acceptation
 1. ST/AG/MA disponibles selon configuration valide.
 2. Chaque face D6 produit l'issue prévue ; blessure résolue via table secondaire.
-3. Coûts et fatigue appliqués une seule fois à chaque tentative réussie techniquement, même sans bonus.
+3. Coût débité une seule fois au démarrage ; fatigue ajoutée une seule fois à la fin, même sans bonus ; indisponibilité persistée pendant la durée configurée.
 4. Deux tentatives concurrentes pour un même joueur/intervalle ne peuvent aboutir toutes deux.
 5. Échec, blessure et réussite verrouillent les trois activités.
 6. Bonus séparé de la caractéristique de base ; cumul compatible avec autres effets.
 7. Bonus utilisable au prochain match admissible puis expiré, même sans participation ; autres effets préservés.
 8. Validation répétée du match sans double expiration ; annulation sans renouvellement.
 9. Paramètres modifiables sans redéploiement dans le périmètre des types pris en charge ; configuration invalide refusée.
-10. Reprise après erreur ou redémarrage sans double débit ni nouveau tirage.
+10. Reprise après erreur ou redémarrage sans double débit ni nouveau tirage ; échéance et règlement de fin persistants.
 11. Contrôles serveur indépendants de l'interface ; traductions et affichage cohérents.
 
 ## Références
