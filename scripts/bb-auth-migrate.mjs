@@ -18,6 +18,8 @@ export async function migrateGameSchema(admin,secrets,target) {
   const lineupChecksum=createHash('sha256').update(lineupSql).digest('hex');
   const tacticsSql=await readFile(new URL('../server/persistence/migrations/005-club-tactics.sql',import.meta.url),'utf8');
   const tacticsChecksum=createHash('sha256').update(tacticsSql).digest('hex');
+  const effectsSql=await readFile(new URL('../server/persistence/migrations/006-player-active-effects.sql',import.meta.url),'utf8');
+  const effectsChecksum=createHash('sha256').update(effectsSql).digest('hex');
   await admin.query('SELECT pg_advisory_lock(55433,3)');
   let db;
   try {
@@ -39,7 +41,7 @@ export async function migrateGameSchema(admin,secrets,target) {
         await db.query('INSERT INTO bb_game.migrations VALUES (1,$1)',[checksum]);
       } else {
         const {rows}=await db.query('SELECT version,checksum FROM bb_game.migrations');
-        if(!rows.some(r=>r.version===1&&r.checksum===checksum) || rows.some(r=>!((r.version===1&&r.checksum===checksum)||(r.version===2&&r.checksum===clubChecksum)||(r.version===3&&r.checksum===foundationChecksum)||(r.version===4&&r.checksum===lineupChecksum)||(r.version===5&&r.checksum===tacticsChecksum)))) throw Error('Historique APP03 incompatible');
+        if(!rows.some(r=>r.version===1&&r.checksum===checksum) || rows.some(r=>!((r.version===1&&r.checksum===checksum)||(r.version===2&&r.checksum===clubChecksum)||(r.version===3&&r.checksum===foundationChecksum)||(r.version===4&&r.checksum===lineupChecksum)||(r.version===5&&r.checksum===tacticsChecksum)||(r.version===6&&r.checksum===effectsChecksum)))) throw Error('Historique APP03 incompatible');
       }
       const {rows:clubHistory}=await db.query('SELECT checksum FROM bb_game.migrations WHERE version=2');
       if(!clubHistory.length){
@@ -61,10 +63,12 @@ export async function migrateGameSchema(admin,secrets,target) {
         if(!lineupHistory.length){await db.query(lineupSql);await db.query('INSERT INTO bb_game.migrations VALUES (4,$1)',[lineupChecksum]);}
         const {rows:tacticsHistory}=await db.query('SELECT version FROM bb_game.migrations WHERE version=5');
         if(!tacticsHistory.length){await db.query(tacticsSql);await db.query('INSERT INTO bb_game.migrations VALUES (5,$1)',[tacticsChecksum]);}
+        const {rows:effectsHistory}=await db.query('SELECT version FROM bb_game.migrations WHERE version=6');
+        if(!effectsHistory.length){await db.query(effectsSql);await db.query('INSERT INTO bb_game.migrations VALUES (6,$1)',[effectsChecksum]);}
         await db.query(`GRANT EXECUTE ON FUNCTION bb_game.save_lineup(uuid,jsonb,jsonb) TO ${role}`);
         await db.query(`GRANT USAGE ON SCHEMA public TO ${role};
           GRANT SELECT(id,american_name,category) ON public.destinations TO ${role};
-          GRANT SELECT(id,first_name,last_name,race_id,position_id,ma,st,ag,av,club_id,injury_until,age,reputation,fatigue,morale,salary,status,profile_id,skills,xp,matches_played,touchdowns,completions,interceptions,casualties,mvp_awards) ON public.players TO ${role};
+          GRANT SELECT(id,first_name,last_name,race_id,position_id,ma,st,ag,av,club_id,injury_until,age,reputation,fatigue,morale,salary,status,profile_id,skills,xp,matches_played,touchdowns,completions,interceptions,casualties,mvp_awards,active_effects) ON public.players TO ${role};
           GRANT SELECT, INSERT, UPDATE(state,diagnostic,updated_at,draft,proofs) ON bb_game.club_initializations TO ${role};
           GRANT EXECUTE ON FUNCTION bb_game.complete_club_initialization(uuid) TO ${role}`);
       }
