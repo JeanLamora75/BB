@@ -8,7 +8,7 @@ const conflict=message=>Object.assign(Error(message),{status:409});
 export async function resolveTraining({client,club,player,now,eventCode,matchLocked}){
  if(matchLocked!==false)throw conflict('Disponibilité du match non confirmée');
  const config=await loadTrainingConfiguration(client,eventCode);
- const state=trainingState(player,club);
+ const state=trainingState(player,club,now);
  const result=await previewEvent(client,{
   ...config,state,forceOccurrence:true,
   context:{trigger:'training',date:new Date(now).toISOString().slice(0,10),
