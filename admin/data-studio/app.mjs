@@ -266,7 +266,7 @@ async function edit(r={},duplicate=false){
  if(t==='resolutions'){resolutionPayload=await attachResolutionEditor({labelFor,allowedRow,fields:el('fields'),panel:el('resolutionEditor'),api,record:r,duplicate,active:()=>n===epoch&&t===current,status});if(n!==epoch||t!==current)return;}
  if(t==='objectives'){objectivePayload=await attachObjectiveEditor({labelFor,allowedRow,fields:el('fields'),panel:el('objectiveEditor'),api,record:r,active:()=>n===epoch&&t===current,status});if(n!==epoch||t!==current)return;}
  showEditor();
- if(t==='events')eventPayload=await attachEventEditor({record:r,labelFor,allowedRow,fields:el('fields'),panel:el('eventEditor'),api,active:()=>n===epoch&&t===current,status});
+ if(t==='events'){const payload=await attachEventEditor({record:r,labelFor,allowedRow,fields:el('fields'),panel:el('eventEditor'),api,active:()=>n===epoch&&t===current,status});if(n!==epoch||t!==current)return;eventPayload=payload;}
  if(t==='items')await attachItemPreview({fields:el('fields'),panel:el('itemPreview'),api,record:r,active:()=>n===epoch&&t===current,status});
  if(t==='effects'){attachEffectEditor({form:el('form'),fields:el('fields'),panel:el('effectPreview'),api,status,active:()=>n===epoch&&t===current&&el('editor').open});el('effectPreview').hidden=geoTabs.active!=='effect_test';}
 }
