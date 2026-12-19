@@ -5,13 +5,14 @@ export async function attachResolutionEditor({labelFor,allowedRow,fields,panel,a
  const tbody=panel.querySelector('tbody'),result=panel.querySelector('[data-result]'),forced=panel.querySelector('[data-forced]');
  let entries=[],serial=0;
  const effects=await api('/api/references/effects');if(!active())return null;
+ const resolutions=await api('/api/references/resolutions');if(!active())return null;
  const effectLabels={health_delta:'Santé',health_restore:'Restauration',strength_delta:'Force',reputation_delta:'Réputation',treasury_delta:'Trésorerie'};
  const effectLabel=e=>labelFor('effects',e);
  const source=record.code||record.sourceCode;
  if(source){const saved=await api('/api/mechanics/resolutions/'+source);if(!active())return null;entries=saved.outcomes.map(x=>({...x,code:duplicate?code.value+'_'+(saved.outcomes.indexOf(x)+1):x.code,original:!duplicate,effects:[...(x.effects??[])]}));}
- const make=(face=null,weight=null)=>({code:'',face,weight,original:false,effects:[]});
+ const make=(face=null,weight=null)=>({code:'',face,weight,original:false,effects:[],next_resolution_code:null});
  function payload(){
-  return {resolution:{code:code.value,method:method.value,dice_sides:method.value==='dice'?Number(sides.value):null},outcomes:entries.map(x=>({code:x.code,face:method.value==='dice'?x.face:null,weight:method.value==='weighted'?x.weight:null,effects:[...x.effects]}))};
+  return {resolution:{code:code.value,method:method.value,dice_sides:method.value==='dice'?Number(sides.value):null},outcomes:entries.map(x=>({code:x.code,face:method.value==='dice'?x.face:null,weight:method.value==='weighted'?x.weight:null,effects:[...x.effects],next_resolution_code:x.next_resolution_code??null}))};
  }
  function render(){
   tbody.replaceChildren();forced.replaceChildren(new Option('— Choisir —',''));result.textContent='';
@@ -40,7 +41,11 @@ export async function attachResolutionEditor({labelFor,allowedRow,fields,panel,a
    const select=document.createElement('select');select.setAttribute('aria-label','Ajouter un effet au résultat '+(i+1));select.add(new Option('— Choisir un effet —',''));
    for(const e of effects.filter(e=>!e.archived&&allowedRow(e)&&!row.effects.includes(e.code)))select.add(new Option(effectLabel(e),e.code));
    const add=document.createElement('button');add.type='button';add.className='secondary';add.textContent='Associer';add.disabled=true;select.onchange=()=>{add.disabled=!select.value;};add.onclick=()=>{if(select.value&&!row.effects.includes(select.value)&&row.effects.length<100){row.effects.push(select.value);change();}};
-   links.append(select,add);tr.append(links);
+   links.append(select,add);
+   const secondary=document.createElement('select');secondary.setAttribute('aria-label','Résolution secondaire du résultat '+(i+1));secondary.add(new Option('— Aucune résolution secondaire —',''));
+   for(const r of resolutions.filter(r=>r.code!==code.value&&!r.archived&&(allowedRow(r)||r.code===row.next_resolution_code)))secondary.add(new Option(labelFor('resolutions',r),r.code));
+   if(row.next_resolution_code&&!Array.from(secondary.options).some(o=>o.value===row.next_resolution_code))secondary.add(new Option(row.next_resolution_code,row.next_resolution_code));
+   secondary.value=row.next_resolution_code??'';secondary.onchange=()=>{row.next_resolution_code=secondary.value||null;serial++;result.textContent='';};links.append(secondary);tr.append(links);
    const td=document.createElement('td'),remove=document.createElement('button');remove.type='button';remove.textContent='Retirer';remove.setAttribute('aria-label','Retirer le résultat '+(i+1));remove.onclick=()=>{if(row.original&&!confirm('Retirer explicitement ce résultat ? Les références existantes peuvent bloquer l’enregistrement.'))return;entries.splice(i,1);serial++;render();};td.append(remove);tr.append(td);tbody.append(tr);
   }
   syncForced();
