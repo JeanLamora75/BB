@@ -31,13 +31,23 @@ export function effectivePlayer(player,now=Date.now()){
  return {...base,effective,effective_skills:skills,medically_unavailable:medicallyUnavailable};
 }
 
+export function isTrainingBonus(e){return e.origin==='training'&&e.target==='character'&&e.type==='stat_delta'&&['ma','st','ag'].includes(e.metric)&&e.delta>0;}
+
 export function hasActiveTrainingBonus(player,now=Date.now()){
  const effects=player.active_effects??[];
  if(!Array.isArray(effects))throw Error('Effets actifs invalides');
- return effects.some(e=>e.origin==='training'&&e.target==='character'&&e.type==='stat_delta'&&['ma','st','ag'].includes(e.metric)&&e.delta>0&&(e.modality!=='hours'||Date.parse(e.expires_at)>now));
+ return effects.some(e=>isTrainingBonus(e)&&(e.modality!=='hours'||Date.parse(e.expires_at)>now));
 }
 
 export function assertTrainingAvailability(player,now=Date.now()){
  if(hasActiveTrainingBonus(player,now))throw Object.assign(Error('Bonus d’entraînement déjà actif'),{status:409,code:'active_training_bonus'});
  if(player.status!=='active'||effectivePlayer(player,now).medically_unavailable)throw Object.assign(Error('Joueur indisponible'),{status:409,code:'player_unavailable'});
+}
+
+// Pure lifecycle helper. Invoke only after authoritative admissible match validation,
+// under the same club lock and exactly-once match settlement boundary.
+export function expireTrainingBonuses(player){
+ const effects=player.active_effects??[];
+ if(!Array.isArray(effects))throw Error('Effets actifs invalides');
+ return {...player,active_effects:effects.filter(e=>!isTrainingBonus(e))};
 }
