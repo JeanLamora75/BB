@@ -43,7 +43,7 @@ export function snapshot(input){
  return {...s,effective,effective_skills:skills,strength:effective.st};
 }
 export function strength(s){return snapshot(s).effective.st;}
-export function applyEffects(input,effects,{source=null,conditionResults={}}={}){
+export function applyEffects(input,effects,{source=null,origin=null,conditionResults={}}={}){
  const s=validateState(input),before=snapshot(s),trace=[];
  for(const raw of effects){
   const e=validateRecord('effects',raw);
@@ -56,7 +56,7 @@ export function applyEffects(input,effects,{source=null,conditionResults={}}={})
     if(!conditionResults[e.duration_condition_code]){trace.push({code:e.code,key,skipped:true});continue;}
    }
    if(s.active.length>=1000)throw bad('Trop de modificateurs');
-   s.active.push({code:e.code,type:e.type,target:e.target,metric:e.metric,reference_code:e.reference_code,delta:e.value,modality:e.modality,remaining:e.duration,source,condition_code:e.duration_condition_code});
+   s.active.push({code:e.code,type:e.type,target:e.target,metric:e.metric,reference_code:e.reference_code,delta:e.value,modality:e.modality,remaining:e.duration,source,origin,condition_code:e.duration_condition_code});
   }else if(e.type==='stat_delta'){
    let n=s[key]+e.value;if(gauges.includes(key))n=Math.max(0,Math.min(100,n));if(attrs.includes(key))n=Math.max(1,n);
    if(!bounded(n)||key==='treasury'&&n<0)throw bad('Valeur fictive hors limites');s[key]=n;
@@ -91,5 +91,5 @@ export async function readEffects(db,ids){
 export async function simulateResolution(db,input){
  const plan=validateResolution(input),ids=[...new Set(plan.outcomes.flatMap(x=>x.effects??[]))],byCode=await readEffects(db,ids);
  const outcome=drawResolution(plan,input.forcedCode??null);
- return {outcome,...applyEffects(input.state,(outcome.effects??[]).map(id=>byCode.get(id)),{source:input.source??null,conditionResults:input.conditionResults??{}})};
+ return {outcome,...applyEffects(input.state,(outcome.effects??[]).map(id=>byCode.get(id)),{source:input.source??null,origin:input.origin??null,conditionResults:input.conditionResults??{}})};
 }
