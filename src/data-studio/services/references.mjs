@@ -109,7 +109,7 @@ const incoming=Object.freeze({
  triggers:[['events','trigger_code','code','Événements']],
  conditions:[['events','condition_code','code','Événements'],['effects','duration_condition_code','code','Effets conditionnels']],
  sponsors:[['objectives','sponsor_code','code','Objectifs']],
- resolutions:[['events','resolution_code','code','Événements'],['items','resolution_code','code','Objets'],['outcomes','resolution_code','code','Résultats']],
+ resolutions:[['events','resolution_code','code','Événements'],['items','resolution_code','code','Objets'],['outcomes','resolution_code','code','Résultats'],['outcomes','next_resolution_code','code','Résolutions secondaires']],
  effects:[['outcome_effects','effect_code','outcome_code','Résultats associés'],['objective_rewards','effect_code','objective_code','Objectifs récompensés']],
  objectives:[['objective_rewards','objective_code','effect_code','Récompenses associées']],
  events:[],items:[['effects','reference_code','code','Effets sur inventaire']]
