@@ -44,6 +44,19 @@ BEGIN
  ALTER TABLE public.effects ADD CONSTRAINT effects_domain_v2 CHECK (archived OR (type IN ('stat_delta','injury_add','injury_remove','skill_add','skill_remove','item_add','item_remove','medical_unavailability') AND target IN ('character','coach','team') AND modality IS NOT NULL AND modality IN ('instant','permanent','matches','days','hours','equipment','condition') AND ((modality IN ('matches','days','hours') AND duration IS NOT NULL AND duration>0) OR (modality NOT IN ('matches','days','hours') AND duration IS NULL)) AND (type<>'medical_unavailability' OR (target='character' AND modality='hours' AND metric IS NULL AND reference_code IS NULL AND value IS NULL)) AND ((modality='condition')=(duration_condition_code IS NOT NULL))));
 END $hours$;
 
+-- Upgrade existing databases before installing guards that depend on these structures.
+ALTER TABLE public.triggers DROP CONSTRAINT IF EXISTS triggers_type_check;
+ALTER TABLE public.triggers ADD CONSTRAINT triggers_type_check CHECK (type IN ('daily','consume','equip','match_validated','training'));
+ALTER TABLE public.outcomes ADD COLUMN IF NOT EXISTS next_resolution_code text REFERENCES public.resolutions(code);
+CREATE TABLE IF NOT EXISTS public.event_effects (
+  event_code text NOT NULL REFERENCES public.events(code),
+  effect_code text NOT NULL REFERENCES public.effects(code),
+  phase text NOT NULL CHECK (phase IN ('start','end')),
+  sort_order integer NOT NULL CHECK (sort_order >= 0),
+  PRIMARY KEY(event_code,phase,effect_code),
+  UNIQUE(event_code,phase,sort_order)
+);
+
 -- ENT05.5: preserve the validity of systematic effect associations.
 CREATE OR REPLACE FUNCTION public.guard_systematic_effect_update() RETURNS trigger LANGUAGE plpgsql AS $guard$
 BEGIN
