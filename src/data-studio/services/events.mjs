@@ -2,7 +2,7 @@ import {validateRecord} from './references.mjs';
 import {getResolution} from './resolutions.mjs';
 import {simulateResolution,validateState,snapshot} from './simulation.mjs';
 const bad=message=>Object.assign(Error(message),{status:400});
-const triggerTypes=['daily','consume','equip','match_validated'];
+const triggerTypes=['daily','consume','equip','match_validated','training'];
 const booleanKeys=['active','tavern_accessible','in_match','available'];
 function day(s){if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))throw bad('Date invalide');const t=Date.parse(s+'T00:00:00Z');if(!Number.isFinite(t)||new Date(t).toISOString().slice(0,10)!==s)throw bad('Date invalide');return t/86400000;}
 export function evaluateCondition(condition,context,state){
