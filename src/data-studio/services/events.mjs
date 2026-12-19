@@ -22,7 +22,8 @@ export function evaluateCondition(condition,context,state){
 }
 export async function previewEvent(db,input,random=Math.random){
  const event=validateRecord('events',input?.event),context=input?.context;
- const state=snapshot(validateState(input?.state));
+ const now=Date.now();
+ const state=snapshot(validateState(input?.state),now);
  if(!context||!triggerTypes.includes(context.trigger)||!booleanKeys.every(k=>typeof context[k]==='boolean')||typeof input.forceOccurrence!=='boolean')throw bad('Contexte fictif invalide');
  const today=day(context.date),last=context.lastOccurrence==null?null:day(context.lastOccurrence);
  if(last!==null&&last>today)throw bad('Dernière occurrence future');
@@ -45,8 +46,8 @@ export async function previewEvent(db,input,random=Math.random){
  const effects=await readEffects(db,[...new Set(links.rows.map(x=>x.effect_code))]);
  for(const link of links.rows){const effect=effects.get(link.effect_code);if(!['start','end'].includes(link.phase)||effect.modality!=='instant')throw bad('Effet systématique incompatible : '+link.effect_code);if(link.phase==='start'&&effect.type==='stat_delta'&&effect.metric==='treasury'&&effect.target!=='team')throw bad('Coût incompatible');}
  const phaseEffects=phase=>links.rows.filter(x=>x.phase===phase).map(x=>effects.get(x.effect_code));
- const start=applyEffects(state,phaseEffects('start'));
- const simulation=await simulateResolution(db,{...resolution,state:start.after,origin:context.trigger==='training'?'training':null,forcedCode:input.forcedCode??null,conditionResults:input.conditionResults??{}});
- const end=applyEffects(simulation.after,phaseEffects('end'));
+ const start=applyEffects(state,phaseEffects('start'),{now});
+ const simulation=await simulateResolution(db,{...resolution,state:start.after,origin:context.trigger==='training'?'training':null,forcedCode:input.forcedCode??null,conditionResults:input.conditionResults??{}},{now});
+ const end=applyEffects(simulation.after,phaseEffects('end'),{now});
  return {...result,...simulation,before:state,after:end.after,trace:[...start.trace.map(x=>({...x,phase:'start'})),...simulation.trace,...end.trace.map(x=>({...x,phase:'end'}))],occurred:true,reason:'occurred',notification:{message_key:event.name_key,read:false},lastOccurrence:context.date};
 }
