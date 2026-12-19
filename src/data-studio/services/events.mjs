@@ -20,9 +20,8 @@ export function evaluateCondition(condition,context,state){
  if(typeof a!=='number')throw bad('Comparaison ordonnée réservée aux nombres');
  switch(condition.operator){case 'lt':return a<b;case 'lte':return a<=b;case 'gt':return a>b;case 'gte':return a>=b;default:throw bad('Opérateur inconnu');}
 }
-export async function previewEvent(db,input,random=Math.random){
+export async function previewEvent(db,input,random=Math.random,{now=Date.now()}={}){
  const event=validateRecord('events',input?.event),context=input?.context;
- const now=Date.now();
  const state=snapshot(validateState(input?.state),now);
  if(!context||!triggerTypes.includes(context.trigger)||!booleanKeys.every(k=>typeof context[k]==='boolean')||typeof input.forceOccurrence!=='boolean')throw bad('Contexte fictif invalide');
  const today=day(context.date),last=context.lastOccurrence==null?null:day(context.lastOccurrence);
