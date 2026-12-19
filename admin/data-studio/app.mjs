@@ -26,7 +26,7 @@ const filters=new Map();
 let destinationLabels=new Map(),geoTabs=null,geoBaseline='',geoTranslationBaseline=new Map();
 const compactEditor=t=>geography.includes(t)||t==='effects';
 const ux=k=>{const m=contentLanguage.message('place_ui.'+k,{},true);return m.source?m.text:k;};
-let visibleRows=[],csvPlan=null,resolutionPayload=null,objectivePayload=null;
+let visibleRows=[],csvPlan=null,resolutionPayload=null,objectivePayload=null,eventPayload=null;
 function status(s,error=false){el('status').textContent=s;el('status').classList.toggle('error',error);const m=el('editorStatus');m.textContent=error?s:'';m.hidden=!error||!el('editor').open;const l=el('localization').querySelector('[data-editor-status]');l.textContent=error?s:'';l.hidden=!error||!el('localization').querySelector('[data-editor]').open;}
 async function api(path,method='GET',data,confirmed=false,format='json',signal){const options={method,signal,headers:{'x-bb-token':token??''}};if(confirmed)options.headers['x-bb-confirm-shared']='yes';if(data!==undefined){options.headers['Content-Type']='application/json';options.body=JSON.stringify(data);}const r=await fetch(path,options);if(format==='response')return r;if(r.ok&&format==='blob')return r.blob();const v=await r.json();if(!r.ok)throw Error(v.error??'Erreur');return v;}
 const contentLanguage=createContentLanguage({api,select:el('contentLanguage'),status});
@@ -105,7 +105,7 @@ async function edit(r={},duplicate=false){
  el('form').querySelector(':scope > .record-tabs')?.remove();
  const priorPreview=el('effectPreview').closest('.effect-simulation-tab');if(priorPreview){priorPreview.before(el('effectPreview'));priorPreview.remove();}
  closeCsv();
- el('itemPreview').hidden=true;objectivePayload=null;el('objectiveEditor').hidden=true;el('eventEditor').hidden=true;el('effectPreview').hidden=true;el('resolutionEditor').hidden=true;resolutionPayload=null;
+ el('itemPreview').hidden=true;objectivePayload=null;eventPayload=null;el('objectiveEditor').hidden=true;el('eventEditor').hidden=true;el('effectPreview').hidden=true;el('resolutionEditor').hidden=true;resolutionPayload=null;
  const t=current,n=++epoch;geoTabs=null;el('form').noValidate=compactEditor(t);el('editor').classList.toggle('record-effect',t==='effects');el('editor').classList.toggle('record-geo',geography.includes(t));el('editor').classList.toggle('record-small',t==='regions');editing=duplicate?null:r.code||null;shared=false;closeEditor();el('dependencies').hidden=true;el('editorTitle').textContent=t==='effects'?(editing?ux('edit')+' — '+labelFor(t,r):ux('effect_new')):editing?'Modifier '+(geography.includes(t)?labelFor(t,r).replace(/ \[traduction manquante[^\]]*\]/g,''):labelFor(t,r)):'Nouvel enregistrement';el('fields').replaceChildren();
  if(editing){const groups=await api(endpoint(t)+'/'+editing+'/dependencies');if(n!==epoch||t!==current)return;showDependencies(groups);}
  const imageNames=['items','sponsors','territories','destinations'].includes(t)?await api('/api/image-files/'+t):[];const sponsorCatalog=(t==='sponsors'||compactEditor(t))?await api('/api/localization/catalog'):null;if(n!==epoch||t!==current)return;
@@ -266,7 +266,7 @@ async function edit(r={},duplicate=false){
  if(t==='resolutions'){resolutionPayload=await attachResolutionEditor({labelFor,allowedRow,fields:el('fields'),panel:el('resolutionEditor'),api,record:r,duplicate,active:()=>n===epoch&&t===current,status});if(n!==epoch||t!==current)return;}
  if(t==='objectives'){objectivePayload=await attachObjectiveEditor({labelFor,allowedRow,fields:el('fields'),panel:el('objectiveEditor'),api,record:r,active:()=>n===epoch&&t===current,status});if(n!==epoch||t!==current)return;}
  showEditor();
- if(t==='events')await attachEventEditor({fields:el('fields'),panel:el('eventEditor'),api,active:()=>n===epoch&&t===current,status});
+ if(t==='events')eventPayload=await attachEventEditor({record:r,labelFor,allowedRow,fields:el('fields'),panel:el('eventEditor'),api,active:()=>n===epoch&&t===current,status});
  if(t==='items')await attachItemPreview({fields:el('fields'),panel:el('itemPreview'),api,record:r,active:()=>n===epoch&&t===current,status});
  if(t==='effects'){attachEffectEditor({form:el('form'),fields:el('fields'),panel:el('effectPreview'),api,status,active:()=>n===epoch&&t===current&&el('editor').open});el('effectPreview').hidden=geoTabs.active!=='effect_test';}
 }
@@ -285,6 +285,7 @@ el('form').onsubmit=async e=>{
   }
   if(t==='resolutions'){if(!resolutionPayload)throw Error('Éditeur non prêt');if(old&&!shared&&!confirm('Confirmer la modification de la résolution et de ses résultats ?'))return;await api('/api/mechanics/resolutions'+(old?'/'+old:''),old?'PUT':'POST',resolutionPayload(),!!old);}
   else if(t==='objectives'){if(!objectivePayload)throw Error('Éditeur non prêt');if(old&&!shared&&!confirm('Confirmer la modification de l’objectif et de ses paliers ?'))return;await api('/api/mechanics/objectives'+(old?'/'+old:''),old?'PUT':'POST',{...objectivePayload(),objective:data},!!old);}
+  else if(t==='events'){if(!eventPayload)throw Error('Éditeur non prêt');await api(endpoint(t)+(old?'/'+old:''),old?'PUT':'POST',{...data,systematic_effects:eventPayload()},old&&shared);}
   else await api(endpoint(t)+(old?'/'+old:''),old?'PUT':'POST',data,old&&shared);
   if(current===t&&compactEditor(t)){
    // The SQL record has been saved. Keep the dialog and pending text edits available
