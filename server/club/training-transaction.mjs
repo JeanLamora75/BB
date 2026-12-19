@@ -13,7 +13,7 @@ export function createTrainingTransaction(pool,repository){
    await client.query('SET TRANSACTION ISOLATION LEVEL SERIALIZABLE');
    const club=await repository.lockClub(client,accountId);
    if(!club)throw fail('Club introuvable',404);
-   const player=await repository.lockPlayer(client,club.id,playerId);
+   const player=await repository.lockPlayer(client,accountId,playerId);
    if(!player||player.club_id!==club.id)throw fail('Joueur introuvable',404);
    const {rows:[clock]}=await client.query('SELECT clock_timestamp() AS now');
    const now=new Date(clock.now).getTime();
@@ -23,3 +23,14 @@ export function createTrainingTransaction(pool,repository){
   });
  };
 }
+
+export const postgresTrainingLocks=Object.freeze({
+ async lockClub(client,accountId){
+  const {rows:[row]}=await client.query('SELECT bb_game.lock_training_club($1::uuid) AS club',[accountId]);
+  return row.club;
+ },
+ async lockPlayer(client,accountId,playerId){
+  const {rows:[row]}=await client.query('SELECT bb_game.lock_training_player($1::uuid,$2::uuid) AS player',[accountId,playerId]);
+  return row.player;
+ }
+});
