@@ -7,7 +7,7 @@ const booleanKeys=['active','tavern_accessible','in_match','available'];
 function day(s){if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))throw bad('Date invalide');const t=Date.parse(s+'T00:00:00Z');if(!Number.isFinite(t)||new Date(t).toISOString().slice(0,10)!==s)throw bad('Date invalide');return t/86400000;}
 export function evaluateCondition(condition,context,state){
  if(!condition)return true;
- const facts=condition.target==='coach'?{popularity:state.effective.coach_popularity}:condition.target==='team'?{treasury:state.effective.treasury,inventory:Object.keys(state.inventory).filter(k=>state.inventory[k]>0),...context.teamFacts}:{...state.effective,skills:state.effective_skills,injuries:state.injuries,...Object.fromEntries(booleanKeys.map(k=>[k,context[k]])),eligible:context.active&&context.tavern_accessible&&!context.in_match&&context.available,status:context.status,...context.characterFacts};
+ const facts=condition.target==='coach'?{popularity:state.effective.coach_popularity}:condition.target==='team'?{treasury:state.effective.treasury,inventory:Object.keys(state.inventory).filter(k=>state.inventory[k]>0),...context.teamFacts}:{...state.effective,skills:state.effective_skills,injuries:state.injuries,...Object.fromEntries(booleanKeys.map(k=>[k,context[k]])),eligible:context.active&&context.tavern_accessible&&!context.in_match&&context.available,status:context.status,...context.characterFacts,has_active_training_bonus:state.active.some(a=>a.origin==='training'&&a.target==='character'&&a.type==='stat_delta'&&a.delta>0)};
  if(condition.archived)throw bad('Condition archivée');
 
  if(!Object.hasOwn(facts,condition.metric))throw bad('Métrique non prise en charge : '+condition.metric);
