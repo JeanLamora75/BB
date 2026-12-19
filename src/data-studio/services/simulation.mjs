@@ -97,8 +97,8 @@ export async function readEffects(db,ids){
  const {rows}=ids.length?await db.query('SELECT '+effectColumns+' FROM public.effects WHERE code=ANY($1::text[]) AND NOT archived',[ids]):{rows:[]};
  if(rows.length!==ids.length)throw bad('Effet référencé inconnu ou archivé');return new Map(rows.map(x=>[x.code,x]));
 }
-export async function simulateResolution(db,input){
- const before=snapshot(validateState(input.state)),trace=[],cascade=[],visited=new Set();
+export async function simulateResolution(db,input,{now=Date.now()}={}){
+ const before=snapshot(validateState(input.state),now),trace=[],cascade=[],visited=new Set();
  let state=before,plan=validateResolution(input),count=0,first=null;
  for(let depth=1;;depth++){
   if(depth>MAX_CASCADE_DEPTH||visited.has(plan.resolution.code))throw bad('Cascade cyclique ou trop profonde');
@@ -108,7 +108,7 @@ export async function simulateResolution(db,input){
   if(depth===1)first=outcome;
   count+=(outcome.effects??[]).length;
   if(count>MAX_CASCADE_EFFECTS)throw bad('Trop d’effets dans la cascade');
-  const applied=applyEffects(state,(outcome.effects??[]).map(id=>byCode.get(id)),{source:input.source??null,origin:input.origin??null,conditionResults:input.conditionResults??{}});
+  const applied=applyEffects(state,(outcome.effects??[]).map(id=>byCode.get(id)),{source:input.source??null,origin:input.origin??null,conditionResults:input.conditionResults??{},now});
   state=applied.after;trace.push(...applied.trace);
   cascade.push({resolution_code:plan.resolution.code,outcome_code:outcome.code,face:outcome.face,weight:outcome.weight,effects:applied.trace});
   if(!outcome.next_resolution_code)break;
