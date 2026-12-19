@@ -24,6 +24,8 @@ export async function migrateGameSchema(admin,secrets,target) {
   const locksChecksum=createHash('sha256').update(locksSql).digest('hex');
   const settlementSql=await readFile(new URL('../server/persistence/migrations/008-training-settlement.sql',import.meta.url),'utf8');
   const settlementChecksum=createHash('sha256').update(settlementSql).digest('hex');
+  const receiptsSql=await readFile(new URL('../server/persistence/migrations/009-club-command-receipts.sql',import.meta.url),'utf8');
+  const receiptsChecksum=createHash('sha256').update(receiptsSql).digest('hex');
   await admin.query('SELECT pg_advisory_lock(55433,3)');
   let db;
   try {
@@ -45,7 +47,7 @@ export async function migrateGameSchema(admin,secrets,target) {
         await db.query('INSERT INTO bb_game.migrations VALUES (1,$1)',[checksum]);
       } else {
         const {rows}=await db.query('SELECT version,checksum FROM bb_game.migrations');
-        if(!rows.some(r=>r.version===1&&r.checksum===checksum) || rows.some(r=>!((r.version===1&&r.checksum===checksum)||(r.version===2&&r.checksum===clubChecksum)||(r.version===3&&r.checksum===foundationChecksum)||(r.version===4&&r.checksum===lineupChecksum)||(r.version===5&&r.checksum===tacticsChecksum)||(r.version===6&&r.checksum===effectsChecksum)||(r.version===7&&r.checksum===locksChecksum)||(r.version===8&&r.checksum===settlementChecksum)))) throw Error('Historique APP03 incompatible');
+        if(!rows.some(r=>r.version===1&&r.checksum===checksum) || rows.some(r=>!((r.version===1&&r.checksum===checksum)||(r.version===2&&r.checksum===clubChecksum)||(r.version===3&&r.checksum===foundationChecksum)||(r.version===4&&r.checksum===lineupChecksum)||(r.version===5&&r.checksum===tacticsChecksum)||(r.version===6&&r.checksum===effectsChecksum)||(r.version===7&&r.checksum===locksChecksum)||(r.version===8&&r.checksum===settlementChecksum)||(r.version===9&&r.checksum===receiptsChecksum)))) throw Error('Historique APP03 incompatible');
       }
       const {rows:clubHistory}=await db.query('SELECT checksum FROM bb_game.migrations WHERE version=2');
       if(!clubHistory.length){
@@ -73,6 +75,8 @@ export async function migrateGameSchema(admin,secrets,target) {
         if(!locksHistory.length){await db.query(locksSql);await db.query('INSERT INTO bb_game.migrations VALUES (7,$1)',[locksChecksum]);}
         const {rows:settlementHistory}=await db.query('SELECT version FROM bb_game.migrations WHERE version=8');
         if(!settlementHistory.length){await db.query(settlementSql);await db.query('INSERT INTO bb_game.migrations VALUES (8,$1)',[settlementChecksum]);}
+        const {rows:receiptsHistory}=await db.query('SELECT version FROM bb_game.migrations WHERE version=9');
+        if(!receiptsHistory.length){await db.query(receiptsSql);await db.query('INSERT INTO bb_game.migrations VALUES (9,$1)',[receiptsChecksum]);}
         await db.query(`GRANT EXECUTE ON FUNCTION bb_game.lock_training_club(uuid),bb_game.lock_training_player(uuid,uuid) TO ${role}`);
         await db.query(`GRANT EXECUTE ON FUNCTION bb_game.save_lineup(uuid,jsonb,jsonb) TO ${role}`);
         await db.query(`GRANT USAGE ON SCHEMA public TO ${role};
