@@ -1,6 +1,6 @@
 import {validateRecord} from './references.mjs';
 import {getResolution} from './resolutions.mjs';
-import {simulateResolution,validateState,snapshot,isTrainingBonus} from './simulation.mjs';
+import {simulateResolution,validateState,snapshot,isTrainingBonus,applyEffects,readEffects} from './simulation.mjs';
 const bad=message=>Object.assign(Error(message),{status:400});
 const triggerTypes=['daily','consume','equip','match_validated','training'];
 const booleanKeys=['active','tavern_accessible','in_match','available'];
@@ -38,6 +38,11 @@ export async function previewEvent(db,input,random=Math.random){
  const result={eligible,triggerMatches,cooldownReady,occurred:false,reason:null,before:state,after:state,trace:[],notification:null};
  if(!triggerMatches||!eligible||!cooldownReady){result.reason=!triggerMatches?'trigger':!eligible?(trainingBlocked?'active_training_bonus':'condition'):'cooldown';return result;}
  if(!input.forceOccurrence&&random()>=event.probability){result.reason='probability';return result;}
- const simulation=await simulateResolution(db,{...resolution,state,origin:context.trigger==='training'?'training':null,forcedCode:input.forcedCode??null,conditionResults:input.conditionResults??{}});
- return {...result,...simulation,occurred:true,reason:'occurred',notification:{message_key:event.name_key,read:false},lastOccurrence:context.date};
+ const links=await db.query('SELECT effect_code,phase FROM public.event_effects WHERE event_code=$1 ORDER BY phase,sort_order',[event.code]);
+ const effects=await readEffects(db,[...new Set(links.rows.map(x=>x.effect_code))]);
+ const phaseEffects=phase=>links.rows.filter(x=>x.phase===phase).map(x=>effects.get(x.effect_code));
+ const start=applyEffects(state,phaseEffects('start'));
+ const simulation=await simulateResolution(db,{...resolution,state:start.after,origin:context.trigger==='training'?'training':null,forcedCode:input.forcedCode??null,conditionResults:input.conditionResults??{}});
+ const end=applyEffects(simulation.after,phaseEffects('end'));
+ return {...result,...simulation,before:state,after:end.after,trace:[...start.trace.map(x=>({...x,phase:'start'})),...simulation.trace,...end.trace.map(x=>({...x,phase:'end'}))],occurred:true,reason:'occurred',notification:{message_key:event.name_key,read:false},lastOccurrence:context.date};
 }
