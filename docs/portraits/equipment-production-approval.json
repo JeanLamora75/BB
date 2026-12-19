@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "status": "validated",
+  "decision": "validated_by_user",
+  "approvedOn": "2026-12-19",
+  "assetCommit": "86860ffb82f7638aaeba1424a31b153bf7373a92",
+  "catalogues": {
+    "human": {
+      "status": "validated",
+      "sha256": "580b806dc95a25ba408bd9b40e71cd6ba3dbea155c43c42c4a5bcc6d69d26878",
+      "components": [
+        "armor",
+        "helmet"
+      ]
+    },
+    "orc": {
+      "status": "validated",
+      "sha256": "c75eabffee53a76ee43de239955f5a58170e98708c561b883b869b45175bfdb7",
+      "components": [
+        "armor",
+        "helmet"
+      ]
+    },
+    "elf": {
+      "status": "validated",
+      "sha256": "c507ed0665478346192087c3260bf9a98525585d8f5dfc1380853a6ebc060679",
+      "components": [
+        "armor",
+        "helmet"
+      ]
+    },
+    "dwarf": {
+      "status": "validated",
+      "sha256": "0d56dfa7df84f5ff9bf58017ad1408cd68cbfa70a8de164f3f817dfa4d03d93b",
+      "components": [
+        "armor",
+        "helmet"
+      ]
+    }
+  },
+  "positionReferences": {
+    "data/references/positions.json": "79af13218d5532261d7be5285ef0aa61c6ef3387",
+    "locales/fr/positions.json": "039dd91cad2b573de6fd6f9533e20d54b55c42f0",
+    "locales/en/positions.json": "66728557552cfca2174583c2734f0c5f08e69805"
+  },
+  "positionMapping": {
+    "lineman": "lineman",
+    "thrower": "thrower",
+    "catcher": "catcher",
+    "blitzer": "blitzer",
+    "black-orc": "blocker",
+    "wardancer": "blitzer",
+    "blocker": "blocker",
+    "runner": "thrower",
+    "troll-slayer": "blitzer"
+  },
+  "clubDisplay": {
+    "helmetVisible": false,
+    "colors": "club"
+  }
+}

@@ -10,6 +10,10 @@ export function postgresClubRepository(pool,connection=pool){
   async club(account){const {rows:[row]}=await query(`SELECT c.id,c.name,c.short_name,c.race_id,c.home_destination_id,c.current_destination_id,c.banner_config,c.primary_color,c.secondary_color,c.treasury,c.initialized_at,m.name AS manager_name,d.american_name AS village FROM bb_game.clubs c JOIN bb_game.managers m ON m.id=c.manager_id LEFT JOIN public.destinations d ON d.id=c.home_destination_id WHERE m.account_id=$1 AND c.initialized_at IS NOT NULL`,[account]);
    if(!row)return null;return {...row,players:(await query('SELECT id,first_name,last_name,race_id,position_id,ma,st,ag,av,age,reputation,fatigue,morale,salary,status,profile_id,skills,xp,matches_played,touchdowns,completions,interceptions,casualties,mvp_awards FROM public.players WHERE club_id=$1 ORDER BY position_id,id',[row.id])).rows};
   },
+  async portraitContext(account,id){
+   const {rows:[row]}=await query(`SELECT p.position_id AS position,c.primary_color AS team_primary,c.secondary_color AS team_secondary FROM public.players p JOIN bb_game.clubs c ON c.id=p.club_id JOIN bb_game.managers m ON m.id=c.manager_id WHERE m.account_id=$1 AND c.initialized_at IS NOT NULL AND p.id=$2`,[account,id]);
+   return row??null;
+  },
   async reserve(account,v){await query(`INSERT INTO bb_game.club_initializations(id,account_id,manager_name,race_id,destination_id,config,composition,identity) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT(account_id) DO NOTHING`,[v.id,account,v.managerName,v.race,v.destinationId,JSON.stringify(v.config),JSON.stringify(v.composition),JSON.stringify(v.identity)]);return job(account);},
   async state(account,state,diagnostic=null){await query("UPDATE bb_game.club_initializations SET state=$2,diagnostic=$3,updated_at=now() WHERE account_id=$1 AND state<>'completed'",[account,state,diagnostic]);},
   async draft(account,draft){await query("UPDATE bb_game.club_initializations SET draft=$2,updated_at=now() WHERE account_id=$1 AND state='generating'",[account,JSON.stringify(draft)]);},

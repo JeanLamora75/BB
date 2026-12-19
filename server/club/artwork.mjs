@@ -42,19 +42,41 @@ export async function bannerImage(config,{projectRoot=root,python=portraitPython
  });
 }
 let portraitStorePromise;
+const portraitCacheRoot=async()=>process.env.BB_PORTRAIT_CACHE_ROOT||resolve(await realpath(tmpdir()),'bb-por04-runtime');
+let equippedBridgePromise,equippedIdleTimer,equippedPending=0;
+const equipmentWarnings=new Set();
+async function renderEquippedPortrait(player,profile,context){
+ clearTimeout(equippedIdleTimer);equippedPending++;
+ try{
+  if(!equippedBridgePromise)equippedBridgePromise=(async()=>{
+   const {NativeBridge}=await import('../../src/portraits/por05-native.mjs');
+   return new NativeBridge({cacheRoot:await portraitCacheRoot(),maxQueue:64,queueMs:60000});
+  })().catch(e=>{equippedBridgePromise=null;throw e;});
+  const bridge=await equippedBridgePromise;
+  const result=await bridge.call({action:'render',request:{config:player.portrait_config,mode:'production',context},profile:profile??{size:512,format:'png',lossless:true}});
+  if(result.associated!==true||!Buffer.isBuffer(result.bytes)||!result.bytes.length)throw Error('EQUIPMENT_RENDER_FAILED');
+  return result.bytes;
+ }finally{
+  if(--equippedPending===0){equippedIdleTimer=setTimeout(()=>{const active=equippedBridgePromise;equippedBridgePromise=null;active?.then(bridge=>bridge.close()).catch(()=>{});},30000);equippedIdleTimer.unref();}
+ }
+}
 export function initializePortraitCache(){
  if(!portraitStorePromise)portraitStorePromise=(async()=>{
   const [{createStudioPortraitStore},{ensureCache,localAssociationSecret},{assertPrivateDirectory}]=await Promise.all([import('../../src/portraits/studio-portrait-store.mjs'),import('../../src/portraits/por05-runtime.mjs'),import('../../src/portraits/por05-permissions.mjs')]);
-  const cacheRoot=process.env.BB_PORTRAIT_CACHE_ROOT||resolve(await realpath(tmpdir()),'bb-por04-runtime');
+  const cacheRoot=await portraitCacheRoot();
   const secret=process.env.BB_PORTRAIT_ASSOCIATION_SECRET;
   if(secret)await ensureCache(cacheRoot);
   return createStudioPortraitStore({cacheRoot,secret:secret??await localAssociationSecret(cacheRoot),compose:async()=>{throw Error('Read only');},protectDirectory:assertPrivateDirectory});
  })().catch(e=>{portraitStorePromise=null;throw e;});
  return portraitStorePromise;
 }
-export async function cachedPortrait(player,proof,profile){
+export async function cachedPortrait(player,proof,profile,context){
  const store=await initializePortraitCache();
  const master=await store.readVerified(player,proof);
  if(!master)return null;
+ if(context?.position){
+  try{return await renderEquippedPortrait(player,profile,context);}
+  catch(e){const code=e?.code??'EQUIPMENT_RENDER_FAILED';if(!equipmentWarnings.has(code)){equipmentWarnings.add(code);console.warn('[BB-CLUB] '+code);}}
+ }
  return profile?(await store.variant(master,profile)).bytes:master.bytes;
 }

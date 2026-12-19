@@ -19,7 +19,7 @@ from ..lab_cache import local_session
 from .resource_cache import ResourceCache
 from .chromatic_cache import chromatic_session
 from .resize_cache import resize_session
-from .equipment_refs import verify_equipment_refs
+from .equipment_refs import resolve_equipment_context
 from .master_alpha import apply_master_alpha, AlphaError
 from .. import portrait_lab, lab_orc, lab_elf, lab_dwarf
 
@@ -124,16 +124,11 @@ class Composer:
             reject("INVALID_CONTEXT")
         if not context.get("position") and any(context.get(k) for k in ("team_primary","team_secondary")):
             reject("CONTEXT_POSITION_REQUIRED")
-        equipment_refs = {}
-        if context.get("position"):
-            try:
-                equipment_refs = verify_equipment_refs(self.root, self.manifest, species)
-                if mode == "production":
-                    reject("EQUIPMENT_NOT_HOMOLOGATED")
-            except Rejected:
-                raise
-            except (ValueError, OSError, KeyError) as exc:
-                reject("EQUIPMENT_REFERENCE_INVALID", detail=str(exc))
+        try:
+            context, equipment_refs = resolve_equipment_context(self.root, self.manifest, species, context, mode)
+        except (ValueError, OSError, KeyError, TypeError) as exc:
+            code = "EQUIPMENT_NOT_HOMOLOGATED" if str(exc) == "EQUIPMENT_NOT_HOMOLOGATED" else "EQUIPMENT_REFERENCE_INVALID"
+            reject(code, detail=str(exc))
         params.update(context)
         before_profile = {k:dict(v) for k,v in self.cache.profile.items()} if studio_stage is None else {}
         start = time.perf_counter()

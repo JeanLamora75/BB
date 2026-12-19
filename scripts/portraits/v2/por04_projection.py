@@ -1,7 +1,7 @@
 """Read-only projection of validated POR01/POR03 requests."""
 from .por04_hashes import identity_hash, composition_hash
 from .por03.composer import native_selection, reject
-from .por03.equipment_refs import verify_equipment_refs
+from .por03.equipment_refs import resolve_equipment_context
 from PIL import __version__ as pillow_version
 import zlib
 import platform
@@ -41,11 +41,11 @@ def project(composer, request):
         reject("INVALID_CONTEXT")
     if not context.get("position") and any(context.get(k) for k in ("team_primary", "team_secondary")):
         reject("CONTEXT_POSITION_REQUIRED")
-    equipment = {}
-    if context.get("position"):
-        equipment = verify_equipment_refs(composer.root, composer.manifest, row["speciesId"])
-        if mode == "production":
-            reject("EQUIPMENT_NOT_HOMOLOGATED")
+    try:
+        context, equipment = resolve_equipment_context(composer.root, composer.manifest, row["speciesId"], context, mode)
+    except (ValueError, OSError, KeyError, TypeError) as exc:
+        code = "EQUIPMENT_NOT_HOMOLOGATED" if str(exc) == "EQUIPMENT_NOT_HOMOLOGATED" else "EQUIPMENT_REFERENCE_INVALID"
+        reject(code, detail=str(exc))
     intrinsic = {k: cfg[k] for k in ("template", "components", "palettes", "markings")}
     intrinsic["identity"] = {k: cfg["identity"][k] for k in ("speciesId", "gender")}
     intrinsic["schemaVersion"] = cfg["schemaVersion"]
