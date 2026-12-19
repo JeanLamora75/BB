@@ -1,0 +1,32 @@
+const attributes=['ma','st','ag','av'];
+const gauges=['fatigue','morale','reputation'];
+export function effectivePlayer(player,now=Date.now()){
+ const {active_effects:effects=[],...base}=player;
+ if(!Array.isArray(effects))throw Error('Effets actifs invalides');
+ const effective=Object.fromEntries([...attributes,...gauges].filter(k=>Number.isFinite(base[k])).map(k=>[k,base[k]]));
+ const skills=Array.isArray(base.skills)?[...base.skills]:null;
+ let medicallyUnavailable=base.injury_until!=null&&Date.parse(base.injury_until)>now;
+ for(const effect of effects){
+  if(!effect||effect.target!=='character')throw Error('Effet joueur invalide');
+  if(effect.modality==='hours'){
+   const expiry=Date.parse(effect.expires_at);
+   if(!Number.isFinite(expiry))throw Error('Échéance invalide');
+   if(expiry<=now)continue;
+  }
+  if(effect.type==='stat_delta'){
+   if(!Number.isSafeInteger(effect.delta))throw Error('Variation invalide');
+   const metric=effect.metric==='popularity'?'reputation':effect.metric;
+   if(![...attributes,...gauges].includes(metric))throw Error('Caractéristique invalide');
+   if(Object.hasOwn(effective,metric))effective[metric]+=effect.delta;
+  }else if(effect.type==='medical_unavailability')medicallyUnavailable=true;
+  else if(effect.type==='skill_add'||effect.type==='skill_remove'){
+   if(typeof effect.reference_code!=='string')throw Error('Compétence invalide');
+   if(skills){const i=skills.indexOf(effect.reference_code);if(effect.type==='skill_add'&&i<0)skills.push(effect.reference_code);if(effect.type==='skill_remove'&&i>=0)skills.splice(i,1);}
+  }else throw Error('Type d’effet actif invalide');
+ }
+ for(const k of Object.keys(effective)){
+  if(!Number.isSafeInteger(effective[k]))throw Error('Valeur effective invalide');
+  effective[k]=attributes.includes(k)?Math.max(1,effective[k]):Math.max(0,Math.min(100,effective[k]));
+ }
+ return {...base,effective,effective_skills:skills,medically_unavailable:medicallyUnavailable};
+}
