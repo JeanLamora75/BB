@@ -60,15 +60,15 @@ export async function mount({root,signal,request,navigate}){
   trigger=source;dialog.replaceChildren();
   const copyText=locale.tactics[id];const title=el('h2',copyText.name);title.id='rb-tactic-dialog-title';
   const heading=el('header',null,'rb-tactic-heading'),close=button(t.close,closeDetails);
-  heading.append(title,close);dialog.append(heading,el('p',t[mode]),el('p',copyText.description));
-  const content=el('div',null,'rb-tactic-description'),info=el('section');
-  for(const [label,value] of [[t.objective,copyText.objective],[t.strengths,copyText.strengths],[t.weaknesses,copyText.weaknesses],[t.recommended,copyText.recommendedFor],[t.flank,t[model.preferredFlank??'none']]]){info.append(el('h3',label),el('p',value));}
+  heading.append(title,close);dialog.append(heading);
+  const content=el('div',null,'rb-tactic-description'),info=el('section',null,'rb-tactic-info');
+  info.append(el('p',copyText.objective,'rb-tactic-objective'));
+  for(const [label,value] of [[t.strengths,copyText.strengths],[t.weaknesses,copyText.weaknesses],[t.recommended,copyText.recommendedFor],[t.flank,t[model.preferredFlank??'none']]]){const detail=el('div');detail.append(el('h3',label),el('p',value));info.append(detail);}
   const preview=el('section',null,'rb-tactic-preview');let slots=[];
   try{slots=applicableSlots(model,current().starters.length);}catch{}
-  preview.append(el('h3',current().starters.length===11?t.preview:t.reduced));
   const previewFrame=el('div',null,'rb-tactic-preview-frame');
   const mini=el('div',null,'rb-pitch rb-tactic-mini');mini.setAttribute('role','img');
-  mini.setAttribute('aria-label',slots.map(s=>t.cell+' '+(Math.floor(s.cell/26)+1)+', '+(13-s.cell%26)+' — '+locale.profiles[s.profile]).join('; ')||t.reduced);
+  mini.setAttribute('aria-label',(current().starters.length===11?t.preview:t.reduced)+': '+slots.map(s=>t.cell+' '+(Math.floor(s.cell/26)+1)+', '+(13-s.cell%26)+' — '+locale.profiles[s.profile]).join('; '));
   for(let row=0;row<13;row++)for(let col=0;col<15;col++){
    const slot=slots.find(s=>s.cell===cell(col,row));
    const square=el('span',null,'rb-pitch-cell'+(col<4||col>10?' wing':'')+(row===12?' endzone':'')+(row===0&&col>=4&&col<=10?' line':''));
@@ -82,7 +82,7 @@ export async function mount({root,signal,request,navigate}){
    const labels=locale.parameters[key],group=el('div',null,'rb-tactic-gauge'),caption=el('div',null,'rb-tactic-gauge-label');
    caption.append(el('span',labels.name),el('span',value===null?t.notApplicable:value+'/100'));group.append(caption);
    group.title=labels.description;
-   if(value!==null){const meter=el('meter');meter.min=0;meter.max=100;meter.value=value;meter.setAttribute('aria-label',labels.name+' — '+labels.description);group.append(meter);}
+   if(value!==null){const meter=el('div',null,'rb-tactic-meter'),fill=el('span',null,'rb-tactic-meter-fill');meter.setAttribute('role','meter');meter.setAttribute('aria-valuemin','0');meter.setAttribute('aria-valuemax','100');meter.setAttribute('aria-valuenow',String(value));meter.setAttribute('aria-label',labels.name+' — '+labels.description);fill.style.width=value+'%';meter.append(fill);group.append(meter);}
    group.append(el('small',labels.description));gauges.append(group);
   }
   dialog.append(gauges);

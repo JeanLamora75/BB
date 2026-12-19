@@ -317,21 +317,24 @@
 .rb-tactic-toolbar button,.rb-tactic-applied button,.rb-tactic-dialog button{font:inherit;padding:6px 10px;border:1px solid #bca47d;border-radius:5px;background:#eee0c2;color:#39291c;cursor:pointer}
 .rb-tactic-applied{align-items:center;font-size:.88em}
 .rb-tactic-custom{color:#75451f;background:#e6d1a5;border-radius:4px;padding:3px 6px}
-.rb-tactic-dialog{box-sizing:border-box;width:min(920px,calc(100vw - 28px));max-height:calc(100dvh - 28px);margin:auto;overflow:auto;background:#f4e7ca;color:#39291c;border:2px solid #bba17b;border-radius:9px;padding:clamp(10px,1.4vw,16px);box-shadow:0 12px 40px #0007;font:inherit}
+.rb-tactic-dialog{box-sizing:border-box;width:min(1040px,calc(100vw - 28px));max-height:calc(100dvh - 28px);margin:auto;overflow:auto;background:#f4e7ca;color:#39291c;border:2px solid #bba17b;border-radius:9px;padding:clamp(10px,1.4vw,16px);box-shadow:0 12px 40px #0007;font:inherit}
+.rb-tactic-dialog[open]{display:flex;flex-direction:column;height:min(1000px,calc(100dvh - 28px))}
+.rb-tactic-dialog>:not(.rb-tactic-description){flex:none}
 .rb-tactic-dialog::backdrop{background:#1b1715a6}
 .rb-tactic-dialog h2,.rb-tactic-dialog h3{color:#812b21;margin:.3em 0}
 .rb-tactic-dialog p{margin:.2em 0;overflow-wrap:anywhere}
 .rb-tactic-heading,.rb-tactic-gauge-label{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .rb-tactic-description,.rb-tactic-gauges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
-.rb-tactic-preview{min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr)}
+.rb-tactic-description{flex:1 0 auto;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);margin:4px 0 8px}
+.rb-tactic-info{min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.rb-tactic-objective{font-weight:600}
+.rb-tactic-preview{min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr)}
 .rb-tactic-preview-frame{min-width:0;min-height:0;display:grid;place-items:center;container-type:size}
 .rb-tactic-mini{width:min(100cqw,calc(100cqh * 15 / 13));container-type:inline-size;border:0;pointer-events:none}
 .rb-tactic-marker{grid-area:1/1;z-index:1;width:65%;aspect-ratio:1;border-radius:50%;background:#c9a56d;border:1px solid #f4e3b5}
 .rb-tactic-gauge{display:grid;gap:2px;min-width:0}
-.rb-tactic-gauge meter{appearance:none;display:block;width:100%;height:12px;accent-color:#537553;background:#e4d8bc;border-radius:3px}
-.rb-tactic-gauge meter::-webkit-meter-bar{height:100%;background:#e4d8bc;border:1px solid #bca47d;border-radius:3px}
-.rb-tactic-gauge meter::-webkit-meter-optimum-value{background:#537553;border-radius:2px}
-.rb-tactic-gauge meter::-moz-meter-bar{background:#537553;border-radius:2px}
+.rb-tactic-meter{display:block;width:100%;height:18px;background:#e4d8bc;border:1px solid #bca47d;border-radius:3px;overflow:hidden}
+.rb-tactic-meter-fill{display:block;height:100%;background:#537553;border-radius:2px}
 .rb-tactic-gauge small{font-size:.8em;color:#594936}
 .rb-tactic-error{color:#8e261d}.rb-tactic-error:empty{display:none}
 .rb-tactic-dialog>button:last-child{width:100%;margin-top:8px;background:#8c3026;color:#fff1d4}
@@ -340,4 +343,4 @@
 .rb-pitch-cell.rb-target-warning{box-shadow:inset 0 0 0 1px #e8ad66}
 .rb-tactic-dialog :focus-visible,.rb-tactic-toolbar :focus-visible,.rb-tactic-applied :focus-visible{outline:2px solid #8c3026;outline-offset:2px}
 @media(min-width:900px) and (max-height:760px){.rb-tactic-gauges{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:720px){.rb-tactic-toolbar,.rb-tactic-applied{max-width:100%}.rb-tactic-dialog{width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}.rb-tactic-description,.rb-tactic-gauges{grid-template-columns:1fr}.rb-tactic-preview{grid-template-rows:auto auto}.rb-tactic-preview-frame{container-type:normal}.rb-tactic-mini{width:min(100%,340px)}}
+@media(max-width:720px){.rb-tactic-toolbar,.rb-tactic-applied{max-width:100%}.rb-tactic-dialog{width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}.rb-tactic-dialog[open]{height:auto}.rb-tactic-description,.rb-tactic-gauges{grid-template-columns:1fr}.rb-tactic-preview{grid-template-rows:auto}.rb-tactic-preview-frame{container-type:normal}.rb-tactic-mini{width:min(100%,340px)}}
