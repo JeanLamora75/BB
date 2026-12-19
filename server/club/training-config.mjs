@@ -5,8 +5,8 @@ import {assertSupportedTrainingEffect} from './training-state.mjs';
 const invalid=()=>Object.assign(Error('Configuration d’entraînement invalide ou non prise en charge'),{status:409});
 const metrics=new Set(['ma','st','ag','av','fatigue','morale','popularity','skills','injuries','status','active','available','has_active_training_bonus']);
 export async function loadTrainingConfiguration(db,eventCode){
- const {rows:[event]}=await db.query('SELECT e.*,t.type AS trigger_type FROM public.events e JOIN public.triggers t ON t.code=e.trigger_code WHERE e.code=$1',[eventCode]);
- if(!event||event.trigger_type!=='training'||event.cooldown_days!==0)throw invalid();
+ const {rows:[event]}=await db.query('SELECT e.code,e.trigger_code,e.condition_code,e.resolution_code,e.probability,e.cooldown_days,e.name_key,t.type AS trigger_type FROM public.events e JOIN public.triggers t ON t.code=e.trigger_code WHERE e.code=$1',[eventCode]);
+ if(!event||event.trigger_type!=='training'||event.cooldown_days!==0||Number(event.probability)!==1)throw invalid();
  if(event.condition_code!==null){
   const {rows:[c]}=await db.query('SELECT target,metric,archived FROM public.conditions WHERE code=$1',[event.condition_code]);
   if(!c||c.archived||!(c.target==='character'&&metrics.has(c.metric)||c.target==='team'&&c.metric==='treasury'))throw invalid();
@@ -68,5 +68,5 @@ export async function loadTrainingConfiguration(db,eventCode){
   return e.type!=='stat_delta'||(x.phase==='start'?!(e.target==='team'&&e.metric==='treasury'&&Number(e.value)<0):!(e.target==='character'&&e.metric==='fatigue'&&Number(e.value)>0));
  }))throw invalid();
  const {trigger_type,...definition}=event;
- return {event:{...definition,probability:Number(definition.probability)},systematic_effects:links};
+ return {event:{...definition,probability:Number(definition.probability)*100},systematic_effects:links};
 }
