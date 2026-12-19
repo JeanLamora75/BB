@@ -51,7 +51,7 @@ const endpoint=(table=current)=>'/api/references/'+table;
 function button(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.className='secondary';b.onclick=()=>Promise.resolve().then(fn).catch(e=>status(e.message,true));return b;}
 function cell(row,tag,value){const c=document.createElement(tag);c.textContent=value??'';row.append(c);return c;}
 function display(v){return v===null?'':typeof v==='object'?JSON.stringify(v):String(v??'');}
-const choiceLabels={daily:'Quotidien',consume:'Consommation',equip:'Équipement',match_validated:'Match validé',training:'Entraînement',has_active_training_bonus:'Bonus d’entraînement actif',eq:'Égal',ne:'Différent',lt:'Inférieur',lte:'Inférieur ou égal',gt:'Supérieur',gte:'Supérieur ou égal',consumable:'Consommable',equipment:'Équipement',health_delta:'Variation de santé',health_restore:'Restauration de santé',strength_delta:'Variation de force',reputation_delta:'Variation de réputation',treasury_delta:'Variation de trésorerie',character:'Personnage',team:'Équipe',dice:'Dé',weighted:'Pondéré',fixed:'Fixe',match:'Match',best_tier:'Meilleur palier',all_tiers:'Cumul des paliers'};
+const choiceLabels={hours:'Heures',medical_unavailability:'Indisponibilité médicale',daily:'Quotidien',consume:'Consommation',equip:'Équipement',match_validated:'Match validé',training:'Entraînement',has_active_training_bonus:'Bonus d’entraînement actif',eq:'Égal',ne:'Différent',lt:'Inférieur',lte:'Inférieur ou égal',gt:'Supérieur',gte:'Supérieur ou égal',consumable:'Consommable',equipment:'Équipement',health_delta:'Variation de santé',health_restore:'Restauration de santé',strength_delta:'Variation de force',reputation_delta:'Variation de réputation',treasury_delta:'Variation de trésorerie',character:'Personnage',team:'Équipe',dice:'Dé',weighted:'Pondéré',fixed:'Fixe',match:'Match',best_tier:'Meilleur palier',all_tiers:'Cumul des paliers'};
 const choiceLabel=v=>['M','V','P','L'].includes(v)?ux('category_'+v.toLowerCase()):({M:'Métropole',V:'Ville',P:'Village',L:'L (catégorie cartographique)',local:'Local',territorial:'Territorial',regional:'Régional',interregional:'Interrégional',global:'Mondial',coach:'Entraîneur',stat_delta:'Variation de statistique',injury_add:'Attribuer une blessure',injury_remove:'Traiter une blessure',skill_add:'Attribuer une compétence',skill_remove:'Retirer une compétence',item_add:'Attribuer un objet',item_remove:'Retirer un objet',instant:'Immédiate',permanent:'Permanente',matches:'Plusieurs matchs',days:'Jours',condition:'Sous condition',career:'Carrière',contains:'Contient',not_contains:'Ne contient pas'}[v]??domain?.metrics[v]?.fr??Object.values(domain?.stats??{}).find(s=>s[v])?.[v]?.[0]??choiceLabels[v]??businessValue(v));
 function fieldDisplay(v,f,k){if(k==='created_at')return v?new Intl.DateTimeFormat('fr-FR',{dateStyle:'short',timeStyle:'short'}).format(new Date(v)):'Inconnue';if(f?.relation)return relationName(f.relation,v);if(f?.kind==='destination')return v?(destinationLabels.get(v)??v+' [indisponible]'):'';if(['name_key','description_key','slogan_key'].includes(k)&&v)return translatedName(v);if(k==='metric')return choiceLabel(v);return f?.choices?choiceLabel(v)??'':display(v);}
 function incomplete(t,r){return (t==='items'?['icon_file']:t==='sponsors'?['description_key','slogan_key','logo_file','origin_destination_id','reach']:[]).some(k=>!r[k]);}
@@ -169,11 +169,11 @@ async function edit(r={},duplicate=false){
     const state=effectFields(type.value,target.value,metric.value,modality.value),{numeric,item,reference,selected}=state;
     const label=(input,text)=>{const container=input.closest('[data-field]');container.firstChild.textContent=text;};
     const field=(input,visible,required=visible)=>setEffectField(input,visible,{required});
-    const effectChoice=v=>ux('effect_option_'+v);
+    const effectChoice=v=>v==='hours'?(contentLanguage.language==='fr'?'Heures':'Hours'):v==='medical_unavailability'?(contentLanguage.language==='fr'?'Indisponibilité médicale':'Medical unavailability'):ux('effect_option_'+v);
     const langIndex=contentLanguage.language==='fr'?0:1;
-    options(target,(numeric?Object.keys(domain.modifiable):item?['team']:reference?['character']:[]).map(v=>[v,effectChoice(v)]));label(target,ux('effect_target'));
+    options(target,(numeric?Object.keys(domain.modifiable):item?['team']:reference||type.value==='medical_unavailability'?['character']:[]).map(v=>[v,effectChoice(v)]));label(target,ux('effect_target'));
     if(!target.value&&reference)target.value=item?'team':'character';
-    if(numeric&&!target.value)target.value='character';
+    if((numeric||type.value==='medical_unavailability')&&!target.value)target.value='character';
     field(target,selected);
     options(metric,(numeric?domain.modifiable[target.value]??[]:[]).map(v=>[v,domain.stats[target.value]?.[v]?.[langIndex]??choiceLabel(v)]),!numeric);field(metric,numeric);label(metric,ux('effect_statistic'));
     const lang=contentLanguage.language;
@@ -192,7 +192,7 @@ async function edit(r={},duplicate=false){
     const val=get('value');if(!initial&&(previousType==='stat_delta')!==numeric)val.value='';field(val,numeric||item);label(val,ux(item?'effect_quantity':'effect_delta'));if(item)val.min='1';else val.removeAttribute('min');previousType=type.value;
     const allowed=effectFields(type.value,target.value,metric.value,modality.value).modalities;options(modality,allowed.map(v=>[v,effectChoice(v)]));if(allowed.length===1)modality.value=allowed[0];field(modality,selected);label(modality,ux('effect_modality'));
     const next=effectFields(type.value,target.value,metric.value,modality.value);
-    const dur=get('duration'),cond=get('duration_condition_code');field(dur,next.duration);label(dur,ux(modality.value==='matches'?'effect_matches':'effect_days'));field(cond,next.condition);
+    const dur=get('duration'),cond=get('duration_condition_code');field(dur,next.duration);label(dur,modality.value==='hours'?(contentLanguage.language==='fr'?'Durée en heures':'Duration in hours'):ux(modality.value==='matches'?'effect_matches':'effect_days'));field(cond,next.condition);
     const conditionPicker=cond.closest('.record-combo');if(conditionPicker&&!next.condition){cond.dispatchEvent(new Event('change'));}
     const help=type.closest('[data-field]').querySelector('[data-effect-help]');if(help)help.textContent=ux(selected?'effect_help_'+type.value:'effect_choose_type');
     const p=el('effectPreview');p.querySelector('[data-test]').disabled=!selected||!!reference&&!refs.length;
