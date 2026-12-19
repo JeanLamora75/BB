@@ -6,6 +6,10 @@ export function unmount(){dirty=false;}
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
 const fullName=p=>[p.first_name,p.last_name].filter(Boolean).join(' ');
 const cell=(col,row)=>26*col+12-row;
+function endzoneLetter(col,row){
+ if(row!==12||col<3||col>=11)return null;
+ const letter=el('span','END-ZONE'[col-3],'rb-endzone-letter');letter.setAttribute('aria-hidden','true');return letter;
+}
 export async function mount({root,signal,request,navigate}){
  dirty=false;
  const page=el('section',null,'rb-roster rb-lineup');root.replaceChildren(page);
@@ -59,17 +63,19 @@ export async function mount({root,signal,request,navigate}){
   heading.append(title,close);dialog.append(heading,el('p',t[mode]),el('p',copyText.description));
   const content=el('div',null,'rb-tactic-description'),info=el('section');
   for(const [label,value] of [[t.objective,copyText.objective],[t.strengths,copyText.strengths],[t.weaknesses,copyText.weaknesses],[t.recommended,copyText.recommendedFor],[t.flank,t[model.preferredFlank??'none']]]){info.append(el('h3',label),el('p',value));}
-  const preview=el('section');let slots=[];
+  const preview=el('section',null,'rb-tactic-preview');let slots=[];
   try{slots=applicableSlots(model,current().starters.length);}catch{}
-  preview.append(el('h3',current().starters.length===11?t.preview:t.reduced),el('p',t.midline,'rb-lineup-axis'));
+  preview.append(el('h3',current().starters.length===11?t.preview:t.reduced));
+  const previewFrame=el('div',null,'rb-tactic-preview-frame');
   const mini=el('div',null,'rb-pitch rb-tactic-mini');mini.setAttribute('role','img');
   mini.setAttribute('aria-label',slots.map(s=>t.cell+' '+(Math.floor(s.cell/26)+1)+', '+(13-s.cell%26)+' — '+locale.profiles[s.profile]).join('; ')||t.reduced);
   for(let row=0;row<13;row++)for(let col=0;col<15;col++){
    const slot=slots.find(s=>s.cell===cell(col,row));
    const square=el('span',null,'rb-pitch-cell'+(col<4||col>10?' wing':'')+(row===12?' endzone':'')+(row===0&&col>=4&&col<=10?' line':''));
+   const letter=endzoneLetter(col,row);if(letter)square.append(letter);
    if(slot){square.append(el('span',null,'rb-tactic-marker'));square.title=locale.profiles[slot.profile];}mini.append(square);
   }
-  preview.append(mini,el('p',t.endzone,'rb-lineup-axis'));content.append(info,preview);dialog.append(content);
+  previewFrame.append(mini);preview.append(previewFrame);content.append(info,preview);dialog.append(content);
   dialog.append(el('h3',t.behavior));
   const gauges=el('div',null,'rb-tactic-gauges');
   for(const [key,value] of Object.entries(model.parameters)){
@@ -79,7 +85,7 @@ export async function mount({root,signal,request,navigate}){
    if(value!==null){const meter=el('meter');meter.min=0;meter.max=100;meter.value=value;meter.setAttribute('aria-label',labels.name+' — '+labels.description);group.append(meter);}
    group.append(el('small',labels.description));gauges.append(group);
   }
-  dialog.append(gauges,el('p',t.disclaimer,'rb-tactic-note'));
+  dialog.append(gauges);
   const error=el('p',null,'rb-tactic-error');error.setAttribute('role','alert');
   const apply=button(t.apply,()=>{if(applyModel(model)){closeDetails();render();page.querySelector('.rb-tactic-select')?.focus();}else error.textContent=t.cannotApply;});
   try{applyTactic(current(),model,[...players.values()]);}catch{apply.disabled=true;error.textContent=t.cannotApply;}
@@ -142,7 +148,7 @@ export async function mount({root,signal,request,navigate}){
    b.className='rb-pitch-cell'+(col<4||col>10?' wing':'')+(row===12?' endzone':'')+(row===0&&col>=4&&col<=10?' line':'');
    b.setAttribute('aria-label',(p?fullName(p)+', ':'')+t.cell+' '+(col+1)+', '+(row+1));b.title=p?fullName(p)+' — '+position(p)+(unavailable(p)?' — '+t.unavailable:''):t.freeCell;
    b.dataset.baseTitle=b.title;
-   if(row===12&&col>=3&&col<11){const letter=el('span','END-ZONE'[col-3],'rb-endzone-letter');letter.setAttribute('aria-hidden','true');b.append(letter);}
+   const letter=endzoneLetter(col,row);if(letter)b.append(letter);
    if(p){if(unavailable(p))b.classList.add('unavailable');b.append(portrait(p));b.setAttribute('aria-pressed',String(selected===p.id));draggable(b,p.id);}
    drop(b,id=>move(id,at));pitch.append(b);
   }pitchFrame.append(pitch);center.append(pitchFrame);
