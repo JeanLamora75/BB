@@ -60,7 +60,7 @@ export async function attachResolutionEditor({labelFor,allowedRow,fields,panel,a
  method.onchange=()=>{serial++;render();};sides.oninput=()=>{serial++;result.textContent='';};code.oninput=()=>{serial++;result.textContent='';};
  panel.querySelector('[data-generate]').onclick=generate;
  panel.querySelector('[data-add]').onclick=()=>{if(entries.length<100){entries.push({...make(null,1),code:code.value+'_'+crypto.randomUUID().replaceAll('-','').slice(0,12)});serial++;render();}};
- const test=async force=>{const n=++serial;try{const input=payload();if(!input.resolution.code)input.resolution.code='preview';const p=await api('/api/mechanics/resolutions/preview','POST',{...input,forcedCode:force?forced.value:null});if(active()&&n===serial)result.textContent='Résultat : '+p.code+(p.face!==null?' · face '+p.face:'')+' · Effets : '+(p.effects?.join(', ')||'aucun')+' — aucune écriture.';}catch(e){if(active()&&n===serial)status(e.message,true);}};
+ const test=async force=>{const n=++serial;try{const input=payload();if(!input.resolution.code)input.resolution.code='preview';const p=await api('/api/mechanics/resolutions/preview','POST',{...input,forcedCode:force?forced.value:null});if(active()&&n===serial)result.textContent='Résultat : '+p.code+(p.face!==null?' · face '+p.face:'')+' · Effets : '+(p.effects?.join(', ')||'aucun')+(p.next_resolution_code?' · Résolution secondaire : '+p.next_resolution_code:'')+' — aucune écriture.';}catch(e){if(active()&&n===serial)status(e.message,true);}};
  panel.querySelector('[data-random]').onclick=()=>test(false);
  panel.querySelector('[data-force]').onclick=()=>test(true);
  panel.hidden=false;render();attachSimulation({panel,api,payload,forced,active,status});return payload;
