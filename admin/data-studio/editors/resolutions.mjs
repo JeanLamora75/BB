@@ -1,3 +1,4 @@
+import {encodeStructuredCsv} from '/components/reference-csv.mjs';
 import {attachSimulation} from '/editors/simulation.mjs';
 export async function attachResolutionEditor({labelFor,allowedRow,fields,panel,api,record,duplicate,active,status}){
  const get=k=>fields.querySelector('[name="'+k+'"]');
@@ -63,5 +64,11 @@ export async function attachResolutionEditor({labelFor,allowedRow,fields,panel,a
  const test=async force=>{const n=++serial;try{const input=payload();if(!input.resolution.code)input.resolution.code='preview';const p=await api('/api/mechanics/resolutions/preview','POST',{...input,forcedCode:force?forced.value:null});if(active()&&n===serial)result.textContent='Résultat : '+p.code+(p.face!==null?' · face '+p.face:'')+' · Effets : '+(p.effects?.join(', ')||'aucun')+(p.next_resolution_code?' · Résolution secondaire : '+p.next_resolution_code:'')+' — aucune écriture.';}catch(e){if(active()&&n===serial)status(e.message,true);}};
  panel.querySelector('[data-random]').onclick=()=>test(false);
  panel.querySelector('[data-force]').onclick=()=>test(true);
+ const csvTools=document.createElement('div');
+ const exportLinks=document.createElement('button');exportLinks.type='button';exportLinks.textContent='Exporter les cascades (CSV)';
+ exportLinks.onclick=()=>{const text=encodeStructuredCsv(['outcome_code','next_resolution_code'],entries.map(x=>({outcome_code:x.code,next_resolution_code:x.next_resolution_code??null})));const url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='cascades-'+code.value+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+ const importLinks=document.createElement('input');importLinks.type='file';importLinks.accept='.csv,text/csv';importLinks.setAttribute('aria-label','Importer les cascades CSV');
+ importLinks.onchange=async()=>{try{const file=importLinks.files[0];if(!file)return;if(file.size>512000)throw Error('CSV trop volumineux');const text=(await file.text()).replace(/^\uFEFF/,'');if(!active())return;const lines=text.trimEnd().split(/\r?\n/);if(lines.shift()!=='outcome_code;next_resolution_code')throw Error('En-tête CSV incompatible');const changes=new Map(),valid=/^[a-z][a-z0-9_]{0,79}$/;for(const line of lines){const parts=line.split(';');const [id,next]=parts;if(parts.length!==2||!valid.test(id)||next&&!valid.test(next)||changes.has(id)||!entries.some(x=>x.code===id)||next&&(next===code.value||!resolutions.some(r=>r.code===next&&!r.archived)))throw Error('Association CSV invalide : '+line);changes.set(id,next||null);}if(!confirm('Appliquer '+changes.size+' association(s) à cet éditeur ? Enregistrez ensuite pour valider les cascades.'))return;for(const row of entries)if(changes.has(row.code))row.next_resolution_code=changes.get(row.code);serial++;render();}catch(e){status(e.message,true);}finally{importLinks.value='';}};
+ csvTools.dataset.cascadeCsv='';csvTools.append(exportLinks,importLinks);panel.querySelector('[data-cascade-csv]')?.remove();panel.append(csvTools);
  panel.hidden=false;render();attachSimulation({panel,api,payload,forced,active,status});return payload;
 }
