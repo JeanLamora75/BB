@@ -18,9 +18,11 @@ export function validateState(input){
  if(!input.inventory||typeof input.inventory!=='object'||Array.isArray(input.inventory)||Object.entries(input.inventory).some(([k,v])=>!code(k)||!bounded(v)||v<0))throw bad('Inventaire fictif invalide');
  s.inventory=Object.fromEntries(Object.entries(input.inventory));
  s.active=input.active.map(a=>{
-  if(!a||!code(a.code)||!['matches','days','equipment','condition'].includes(a.modality)||!['stat_delta','skill_add','skill_remove'].includes(a.type)||!['character','coach','team'].includes(a.target))throw bad('Modificateur invalide');
+  if(!a||!code(a.code)||!['matches','days','hours','equipment','condition'].includes(a.modality)||!['stat_delta','skill_add','skill_remove','medical_unavailability'].includes(a.type)||!['character','coach','team'].includes(a.target))throw bad('Modificateur invalide');
   if(['matches','days'].includes(a.modality)?!bounded(a.remaining)||a.remaining<1:a.remaining!==null)throw bad('Durée invalide');
-  if(a.type==='stat_delta'?!domain.modifiable[a.target]?.includes(a.metric)||!bounded(a.delta):a.target!=='character'||!Object.hasOwn(domain.skills,a.reference_code))throw bad('Modificateur incompatible');
+  if(a.modality==='hours'&&(!Number.isFinite(Date.parse(a.expires_at))||a.remaining!==null))throw bad('Échéance horaire invalide');
+  if(a.type==='medical_unavailability'){if(a.target!=='character'||a.modality!=='hours')throw bad('Indisponibilité incompatible');}
+  else if(a.type==='stat_delta'?!domain.modifiable[a.target]?.includes(a.metric)||!bounded(a.delta):a.target!=='character'||!Object.hasOwn(domain.skills,a.reference_code))throw bad('Modificateur incompatible');
   if(a.modality==='condition'&&!code(a.condition_code))throw bad('Condition de maintien requise');
   if(a.modality==='equipment'&&!code(a.source))throw bad('Source équipement requise');
   return {...a};
@@ -30,9 +32,11 @@ export function validateState(input){
 }
 export function isTrainingBonus(a){return a.origin==='training'&&a.target==='character'&&a.type==='stat_delta'&&['st','ag','ma'].includes(a.metric)&&a.delta>0;}
 export function statKey(e){return e.target==='coach'?'coach_popularity':e.metric;}
-export function snapshot(input){
+export function snapshot(input,now=Date.now()){
  const s=copy(input),effective=Object.fromEntries(numbers.map(k=>[k,s[k]]));let skills=[...s.skills];
+ s.active=s.active.filter(a=>a.modality!=='hours'||Date.parse(a.expires_at)>now);
  for(const a of s.active){
+  if(a.type==='medical_unavailability')continue;
   if(a.type==='stat_delta'){const k=statKey(a);effective[k]+=a.delta;}
   else if(a.type==='skill_add'){if(!skills.includes(a.reference_code))skills.push(a.reference_code);}
   else skills=skills.filter(k=>k!==a.reference_code);
@@ -42,15 +46,16 @@ export function snapshot(input){
   if(gauges.includes(k))effective[k]=Math.max(0,Math.min(100,effective[k]));
   if(attrs.includes(k))effective[k]=Math.max(1,effective[k]);
  }
- return {...s,effective,effective_skills:skills,strength:effective.st};
+ return {...s,effective,effective_skills:skills,strength:effective.st,medically_unavailable:s.active.some(a=>a.type==='medical_unavailability')};
 }
 export function strength(s){return snapshot(s).effective.st;}
-export function applyEffects(input,effects,{source=null,origin=null,conditionResults={}}={}){
- const s=validateState(input),before=snapshot(s),trace=[];
+export function applyEffects(input,effects,{source=null,origin=null,conditionResults={},now=Date.now()}={}){
+ const s=validateState(input),before=snapshot(s,now),trace=[];
+ s.active=before.active;
  for(const raw of effects){
   const e=validateRecord('effects',raw);
-  const old=snapshot(s),temporary=['matches','days','equipment','condition'].includes(e.modality);
-  let key=e.type==='stat_delta'?statKey(e):e.type.startsWith('injury_')?'injuries':e.type.startsWith('skill_')?'skills':'inventory';
+  const old=snapshot(s,now),temporary=['matches','days','hours','equipment','condition'].includes(e.modality);
+  let key=e.type==='medical_unavailability'?'medically_unavailable':e.type==='stat_delta'?statKey(e):e.type.startsWith('injury_')?'injuries':e.type.startsWith('skill_')?'skills':'inventory';
   if(temporary){
    if(e.modality==='equipment'&&!code(source))throw bad('Effet lié à un équipement : source requise');
    if(e.modality==='condition'){
@@ -59,7 +64,7 @@ export function applyEffects(input,effects,{source=null,origin=null,conditionRes
    }
    if(s.active.length>=1000)throw bad('Trop de modificateurs');
    if(isTrainingBonus({...e,origin,delta:e.value})&&s.active.some(isTrainingBonus))throw bad('Bonus d’entraînement déjà actif');
-   s.active.push({code:e.code,type:e.type,target:e.target,metric:e.metric,reference_code:e.reference_code,delta:e.value,modality:e.modality,remaining:e.duration,source,origin,condition_code:e.duration_condition_code});
+   s.active.push({code:e.code,type:e.type,target:e.target,metric:e.metric,reference_code:e.reference_code,delta:e.value,modality:e.modality,remaining:e.modality==='hours'?null:e.duration,...(e.modality==='hours'?{expires_at:new Date(now+e.duration*3600000).toISOString()}:{}),source,origin,condition_code:e.duration_condition_code});
   }else if(e.type==='stat_delta'){
    let n=s[key]+e.value;if(gauges.includes(key))n=Math.max(0,Math.min(100,n));if(attrs.includes(key))n=Math.max(1,n);
    if(!bounded(n)||key==='treasury'&&n<0)throw bad('Valeur fictive hors limites');s[key]=n;
@@ -68,10 +73,10 @@ export function applyEffects(input,effects,{source=null,origin=null,conditionRes
   else if(e.type==='skill_add'){if(!s.skills.includes(e.reference_code))s.skills.push(e.reference_code);}
   else if(e.type==='skill_remove')s.skills=s.skills.filter(k=>k!==e.reference_code);
   else {const n=(s.inventory[e.reference_code]??0)+(e.type==='item_add'?e.value:-e.value);if(!bounded(n)||n<0)throw bad('Stock insuffisant');s.inventory[e.reference_code]=n;}
-  const next=snapshot(s),value=x=>key==='skills'?x.effective_skills:key==='injuries'||key==='inventory'?x[key]:x.effective[key];
+  const next=snapshot(s,now),value=x=>key==='medically_unavailable'?x.medically_unavailable:key==='skills'?x.effective_skills:key==='injuries'||key==='inventory'?x[key]:x.effective[key];
   trace.push({code:e.code,key,before:value(old),after:value(next),temporary,modality:e.modality,duration:e.duration});
  }
- return {before,after:snapshot(s),trace};
+ return {before,after:snapshot(s,now),trace};
 }
 export function advance(input,unit='matches',conditionResults={}){
  const s=validateState(input),before=snapshot(s),trace=[];
