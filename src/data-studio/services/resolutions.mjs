@@ -19,9 +19,11 @@ export function validateResolution(input){
   }else if(resolution.method==='weighted'){
    if(face!==null||typeof weight!=='number'||!Number.isFinite(weight)||weight<=0||weight>1e9)throw bad('Poids strictement positif (maximum 1 milliard), sans face');
   }else if(face!==null||weight!==null)throw bad('Résultat fixe sans face ni poids');
+  const next=row.next_resolution_code;
+  if(next!==undefined&&next!==null&&!validCode(next))throw bad('Résolution secondaire invalide');
   const effects=row.effects;
   if(effects!==undefined&&(!Array.isArray(effects)||effects.length>100||effects.some(x=>!validCode(x))||new Set(effects).size!==effects.length))throw bad('Effets invalides ou dupliqués pour '+row.code);
-  return {code:row.code,face,weight,sort_order:i,...(effects===undefined?{}:{effects:[...effects]})};
+  return {code:row.code,face,weight,sort_order:i,...(next===undefined?{}:{next_resolution_code:next}),...(effects===undefined?{}:{effects:[...effects]})};
  });
  return {resolution,outcomes};
 }
@@ -39,7 +41,7 @@ export async function getResolution(db,code){
  if(!validCode(code))throw bad('Code invalide');
  const r=await db.query('SELECT code,method,dice_sides FROM public.resolutions WHERE code=$1',[code]);
  if(!r.rows.length)throw Object.assign(Error('Résolution introuvable'),{status:404});
- const o=await db.query('SELECT code,face,weight,sort_order FROM public.outcomes WHERE resolution_code=$1 ORDER BY sort_order',[code]);
+ const o=await db.query('SELECT code,face,weight,sort_order,next_resolution_code FROM public.outcomes WHERE resolution_code=$1 ORDER BY sort_order',[code]);
  const associations=await db.query('SELECT oe.outcome_code,oe.effect_code FROM public.outcome_effects oe JOIN public.outcomes o ON o.code=oe.outcome_code WHERE o.resolution_code=$1 ORDER BY oe.outcome_code,oe.sort_order',[code]);
  const byOutcome=new Map();
  for(const x of associations.rows){if(!byOutcome.has(x.outcome_code))byOutcome.set(x.outcome_code,[]);byOutcome.get(x.outcome_code).push(x.effect_code);}
@@ -83,6 +85,22 @@ export async function storeResolution(db,input,existingCode=null,confirmed=false
    await client.query('DELETE FROM public.outcome_effects WHERE outcome_code=$1',[row.code]);
    for(const [i,effect] of row.effects.entries())await client.query('INSERT INTO public.outcome_effects(outcome_code,effect_code,sort_order) VALUES($1,$2,$3)',[row.code,effect,i]);
   }
+  for(const row of outcomes){
+   if(row.next_resolution_code===undefined)continue;
+   if(row.next_resolution_code!==null){const found=await client.query('SELECT code FROM public.resolutions WHERE code=$1',[row.next_resolution_code]);if(!found.rows.length)throw bad('Résolution secondaire inconnue');}
+   await client.query('UPDATE public.outcomes SET next_resolution_code=$2 WHERE code=$1',[row.code,row.next_resolution_code]);
+  }
+  await validateCascadeGraph(client,resolution.code);
   return getResolution(client,resolution.code);
  });
+}
+
+export const MAX_CASCADE_DEPTH=10;
+export const MAX_CASCADE_EFFECTS=1000;
+export async function validateCascadeGraph(db,root){
+ const {rows}=await db.query('SELECT resolution_code,next_resolution_code FROM public.outcomes WHERE next_resolution_code IS NOT NULL');
+ const edges=new Map();for(const row of rows){if(!edges.has(row.resolution_code))edges.set(row.resolution_code,[]);edges.get(row.resolution_code).push(row.next_resolution_code);}
+ const memo=new Map(),visiting=new Set();
+ function depth(code){if(visiting.has(code))throw bad('Cycle de résolutions');if(memo.has(code))return memo.get(code);visiting.add(code);if(visiting.size>MAX_CASCADE_DEPTH)throw bad('Cascade trop profonde');let n=1;for(const child of edges.get(code)??[])n=Math.max(n,1+depth(child));visiting.delete(code);if(n>MAX_CASCADE_DEPTH)throw bad('Cascade trop profonde');memo.set(code,n);return n;}
+ depth(root);for(const code of edges.keys())depth(code);
 }
