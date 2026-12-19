@@ -1,5 +1,5 @@
 import {validateRecord,domain} from './references.mjs';
-import {drawResolution,validateResolution} from './resolutions.mjs';
+import {drawResolution,validateResolution,getResolution,MAX_CASCADE_DEPTH,MAX_CASCADE_EFFECTS} from './resolutions.mjs';
 const bad=m=>Object.assign(Error(m),{status:400});
 const bounded=n=>Number.isSafeInteger(n)&&Math.abs(n)<=2147483647;
 const gauges=['popularity','fatigue','morale','coach_popularity'];
@@ -92,7 +92,21 @@ export async function readEffects(db,ids){
  if(rows.length!==ids.length)throw bad('Effet référencé inconnu ou archivé');return new Map(rows.map(x=>[x.code,x]));
 }
 export async function simulateResolution(db,input){
- const plan=validateResolution(input),ids=[...new Set(plan.outcomes.flatMap(x=>x.effects??[]))],byCode=await readEffects(db,ids);
- const outcome=drawResolution(plan,input.forcedCode??null);
- return {outcome,...applyEffects(input.state,(outcome.effects??[]).map(id=>byCode.get(id)),{source:input.source??null,origin:input.origin??null,conditionResults:input.conditionResults??{}})};
+ const before=snapshot(validateState(input.state)),trace=[],cascade=[],visited=new Set();
+ let state=before,plan=validateResolution(input),count=0,first=null;
+ for(let depth=1;;depth++){
+  if(depth>MAX_CASCADE_DEPTH||visited.has(plan.resolution.code))throw bad('Cascade cyclique ou trop profonde');
+  visited.add(plan.resolution.code);
+  const ids=[...new Set(plan.outcomes.flatMap(x=>x.effects??[]))],byCode=await readEffects(db,ids);
+  const outcome=drawResolution(plan,depth===1?input.forcedCode??null:null);
+  if(depth===1)first=outcome;
+  count+=(outcome.effects??[]).length;
+  if(count>MAX_CASCADE_EFFECTS)throw bad('Trop d’effets dans la cascade');
+  const applied=applyEffects(state,(outcome.effects??[]).map(id=>byCode.get(id)),{source:input.source??null,origin:input.origin??null,conditionResults:input.conditionResults??{}});
+  state=applied.after;trace.push(...applied.trace);
+  cascade.push({resolution_code:plan.resolution.code,outcome_code:outcome.code,face:outcome.face,weight:outcome.weight,effects:applied.trace});
+  if(!outcome.next_resolution_code)break;
+  plan=validateResolution(await getResolution(db,outcome.next_resolution_code));
+ }
+ return {outcome:first,before,after:state,trace,cascade};
 }
