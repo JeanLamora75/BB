@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {validateSetup} from '../../dist/match/rules.js';
-import {positionPreferences} from '../../app/shared/tactics.mjs';
+import {positionPreferences,placementStats} from '../../app/shared/tactics.mjs';
 const ids=['off_balanced','off_axial','off_left','off_right','off_spread','def_wall','def_boat','def_anchor','def_chevron','def_deep'];
 const parameters=['aggression','risk','width','depth','protection','passing','pressure','marking','tempo','cohesion'];
 const keys=(v,expected)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===expected.length&&expected.every(k=>Object.hasOwn(v,k));
@@ -30,7 +30,7 @@ export const catalogVersion=createHash('sha256').update(raw).digest('hex');
 export function resolveTactic(formation,mode,catalog=tacticalCatalog){
   const t=catalog.tactics.find(t=>t.id===formation.tactic_id&&t.mode===mode);
   if(!t)throw Error('Tactique invalide');
-  validateSetup(0,formation.starters.length+formation.substitutes.length,formation.starters.map(s=>s.cell));
+  if(!placementStats(formation.starters.map(s=>s.cell),formation.starters.length+formation.substitutes.length).valid)throw Error('Composition invalide');
   return structuredClone({tactic_id:t.id,strategyId:t.strategyId,preferredFlank:t.preferredFlank,parameters:t.parameters,starters:formation.starters,substitutes:formation.substitutes});
 }
 export function snapshotMatchTactics(lineup){

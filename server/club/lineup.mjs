@@ -1,7 +1,6 @@
 import {createHash} from 'node:crypto';
-import {validateSetup} from '../../dist/match/rules.js';
 import {tacticalCatalog,catalogVersion} from './tactics.mjs';
-import {defaultTactic} from '../../app/shared/tactics.mjs';
+import {defaultTactic,placementStats} from '../../app/shared/tactics.mjs';
 const modes=['offensive','defensive'];
 const fail=(status)=>{throw Object.assign(Error('Composition invalide'),{status});};
 const version=data=>createHash('sha256').update(JSON.stringify(data)).digest('hex');
@@ -15,7 +14,7 @@ export function validateLineup(formation,players,mode){
   return p.player_id;
  }).concat(formation.substitutes);
  if(selected.length!==ids.length||new Set(selected).size!==ids.length||selected.some(id=>!ids.includes(id)))fail(400);
- try{validateSetup(0,ids.length,formation.starters.map(p=>p.cell));}catch{fail(400);}
+ if(!placementStats(formation.starters.map(p=>p.cell),ids.length).valid)fail(400);
  return formation;
 }
 export function createLineupService(pool){

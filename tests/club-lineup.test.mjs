@@ -7,14 +7,22 @@ const formation={tactic_id:'off_balanced',starters:cells.map((cell,i)=>({cell,pl
 test('valid setup, reserves order retained',()=>assert.deepEqual(validateLineup(formation,players),formation));
 test('invalid count, duplicate, foreign player and placement',()=>{
  for(const patch of [
- {starters:formation.starters.slice(1)},
+ {starters:formation.starters.slice(0,7),substitutes:players.slice(7).map(p=>p.id)},
+ {starters:[...formation.starters,{cell:188,player_id:players[11].id}],substitutes:players.slice(12).map(p=>p.id)},
  {substitutes:[...formation.substitutes.slice(1),formation.substitutes[1]]},
  {substitutes:[...formation.substitutes.slice(1),'foreign']},
  {starters:formation.starters.map((p,i)=>i===0?{...p,cell:13}:p)},
  {starters:formation.starters.map((p,i)=>i===0?{...p,cell:formation.starters[1].cell}:p)}
  ])assert.throws(()=>validateLineup({...formation,...patch},players),{status:400});
 });
-test('small eligible roster',()=>assert.doesNotThrow(()=>validateLineup({starters:formation.starters.slice(0,2),substitutes:[]},players.slice(0,2))));
+test('lineups of 8 to 11 starters are valid, including for a reduced roster',()=>{
+ for(let count=8;count<=11;count++){
+  const starters=formation.starters.slice(0,count);
+  assert.doesNotThrow(()=>validateLineup({starters,substitutes:players.slice(count).map(p=>p.id)},players));
+  assert.doesNotThrow(()=>validateLineup({starters,substitutes:[]},players.slice(0,count)));
+ }
+ assert.throws(()=>validateLineup({starters:formation.starters.slice(0,7),substitutes:[]},players.slice(0,7)),{status:400});
+});
 test('save only selected mode and reject stale edit',async()=>{
  let lineup={offensive:structuredClone(formation),defensive:{...structuredClone(formation),tactic_id:'def_wall'}};
  const pool={query:async(sql,args)=>{

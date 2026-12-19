@@ -120,7 +120,7 @@ export async function mount({root,signal,request,navigate}){
  function drop(node,fn){node.ondragover=e=>{if(dragged&&!busy){e.preventDefault();e.dataTransfer.dropEffect='move';}};node.ondrop=e=>{e.preventDefault();e.stopPropagation();const id=dragged;dragged=null;page.classList.remove('dragging');if(id)fn(id);};}
  function render(){
   layout.replaceChildren();const f=current(),model=byId(f.tactic_id);
-  const {count,target,line,left,right,minimum,legal,unique,valid}=placementStats(f.starters.map(p=>p.cell),players.size);
+  const {count,target,maximum,validCount,line,left,right,minimum,legal,unique,valid}=placementStats(f.starters.map(p=>p.cell),players.size);
   const controls=el('aside',null,'rb-lineup-controls'),center=el('section',null,'rb-lineup-main'),bench=el('aside',null,'rb-lineup-bench');
   layout.append(controls,center,bench);
   const tabs=el('div',null,'rb-player-tabs');for(const [key,label] of [['offensive',t.offensive],['defensive',t.defensive]]){const b=button(label,()=>{mode=key;selected=null;message='';render();});b.disabled=busy;b.setAttribute('aria-pressed',String(mode===key));tabs.append(b);}controls.append(tabs,el('p',mode==='offensive'?t.receiving:t.kicking,'rb-lineup-mode'));
@@ -132,7 +132,7 @@ export async function mount({root,signal,request,navigate}){
   toolbar.append(field,details);controls.append(toolbar);
   const applied=el('div',null,'rb-tactic-applied');applied.append(el('strong',t.applied+' : '+tacticName(f.tactic_id)));
   if(isCustomized(f,model)){applied.append(el('span',t.customized,'rb-tactic-custom'));const restore=button(t.restore,()=>{applyModel(model);render();page.querySelector('.rb-tactic-select')?.focus();});restore.disabled=busy;applied.append(restore);}
-  controls.append(applied);center.append(el('p',t.midline,'rb-lineup-axis'));
+  controls.append(applied);
   const pitchFrame=el('div',null,'rb-lineup-pitch-frame');
   const pitch=el('div',null,'rb-pitch');pitch.setAttribute('aria-label',t.pitch);
   for(let row=0;row<13;row++)for(let col=0;col<15;col++){
@@ -142,10 +142,11 @@ export async function mount({root,signal,request,navigate}){
    b.className='rb-pitch-cell'+(col<4||col>10?' wing':'')+(row===12?' endzone':'')+(row===0&&col>=4&&col<=10?' line':'');
    b.setAttribute('aria-label',(p?fullName(p)+', ':'')+t.cell+' '+(col+1)+', '+(row+1));b.title=p?fullName(p)+' — '+position(p)+(unavailable(p)?' — '+t.unavailable:''):t.freeCell;
    b.dataset.baseTitle=b.title;
+   if(row===12&&col>=3&&col<11){const letter=el('span','END-ZONE'[col-3],'rb-endzone-letter');letter.setAttribute('aria-hidden','true');b.append(letter);}
    if(p){if(unavailable(p))b.classList.add('unavailable');b.append(portrait(p));b.setAttribute('aria-pressed',String(selected===p.id));draggable(b,p.id);}
    drop(b,id=>move(id,at));pitch.append(b);
-  }pitchFrame.append(pitch);center.append(pitchFrame,el('p',t.endzone,'rb-lineup-axis'));
-  const stats=el('div',null,'rb-lineup-stats');for(const [label,ok] of [[t.starters+' '+count+'/'+target,count===target],[t.line+' '+line+' / '+t.min+' '+minimum,line>=minimum],[t.leftWing+' '+left+'/2',left<=2],[t.rightWing+' '+right+'/2',right<=2],[t.legalCells,legal&&unique]]){const s=el('span',(ok?'✓ ':'! ')+label);s.className=ok?'valid':'invalid';stats.append(s);}controls.append(stats);
+  }pitchFrame.append(pitch);center.append(pitchFrame);
+  const stats=el('div',null,'rb-lineup-stats');for(const [label,ok] of [[t.starters+' '+count+'/'+maximum+' ('+t.min+' '+target+')',validCount],[t.line+' '+line+' / '+t.min+' '+minimum,line>=minimum],[t.leftWing+' '+left+'/2',left<=2],[t.rightWing+' '+right+'/2',right<=2],[t.legalCells,legal&&unique]]){const s=el('span',(ok?'✓ ':'! ')+label);s.className=ok?'valid':'invalid';stats.append(s);}controls.append(stats);
   const changed=changedMode(mode),save=button(busy?t.saving:t.save,async()=>{
    if(!valid||busy)return;busy=true;message='';render();
    try{const r=await request('/api/club/lineup',{method:'PUT',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({csrf:data.csrf,mode,version:data.version,formation:JSON.stringify(f)})});if(!r.ok)throw Error('Save refused');const next=await r.json();const other=mode==='offensive'?'defensive':'offensive',keepOther=changedMode(other);data={...next,csrf:data.csrf};saved=copy(next.lineup);draft[mode]=copy(saved[mode]);if(!keepOther)draft[other]=copy(saved[other]);players=new Map(next.players.map(p=>[p.id,p]));message=t.saved;}catch{message=t.error;}finally{busy=false;updateDirty();if(!signal.aborted)render();}

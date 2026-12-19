@@ -15,14 +15,15 @@ export function applicableSlots(tactic,n) {
 }
 
 export function placementStats(cells,available) {
-  const count=cells.length, target=Math.min(11,available);
+  const count=cells.length, target=8, maximum=Math.min(11,available);
   const legal=cells.every(c=>Number.isInteger(c)&&c>=0&&c<390&&c%26<13);
   const unique=new Set(cells).size===count;
   const line=cells.filter(c=>c%26===12&&Math.floor(c/26)>=4&&Math.floor(c/26)<=10).length;
   const left=cells.filter(c=>Math.floor(c/26)<4).length,right=cells.filter(c=>Math.floor(c/26)>10).length;
   const minimum=Math.min(3,count);
-  return {count,target,line,left,right,minimum,legal,unique,
-    valid:legal&&unique&&count===target&&line>=minimum&&left<=2&&right<=2};
+  const validCount=count>=target&&count<=maximum;
+  return {count,target,maximum,validCount,line,left,right,minimum,legal,unique,
+    valid:legal&&unique&&validCount&&line>=minimum&&left<=2&&right<=2};
 }
 
 export function applyTactic(formation,tactic,players) {
