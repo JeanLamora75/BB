@@ -39,7 +39,9 @@ export async function previewEvent(db,input,random=Math.random){
  const result={eligible,triggerMatches,cooldownReady,occurred:false,reason:null,before:state,after:state,trace:[],notification:null};
  if(!triggerMatches||!eligible||!cooldownReady){result.reason=!triggerMatches?'trigger':!eligible?(trainingBlocked?'active_training_bonus':medicalBlocked?'medical_unavailability':'condition'):'cooldown';return result;}
  if(!input.forceOccurrence&&random()>=event.probability){result.reason='probability';return result;}
- const links=await db.query('SELECT effect_code,phase FROM public.event_effects WHERE event_code=$1 ORDER BY phase,sort_order',[event.code]);
+ const pending=input.systematic_effects;
+ if(pending!==undefined&&(!Array.isArray(pending)||pending.length>200||pending.some(x=>!x||!['start','end'].includes(x.phase)||typeof x.effect_code!=='string')||new Set(pending.map(x=>x.phase+':'+x.effect_code)).size!==pending.length))throw bad('Associations systématiques invalides');
+ const links=pending===undefined?await db.query('SELECT effect_code,phase FROM public.event_effects WHERE event_code=$1 ORDER BY phase,sort_order',[event.code]):{rows:pending};
  const effects=await readEffects(db,[...new Set(links.rows.map(x=>x.effect_code))]);
  for(const link of links.rows){const effect=effects.get(link.effect_code);if(!['start','end'].includes(link.phase)||effect.modality!=='instant')throw bad('Effet systématique incompatible : '+link.effect_code);if(link.phase==='start'&&effect.type==='stat_delta'&&effect.metric==='treasury'&&effect.target!=='team')throw bad('Coût incompatible');}
  const phaseEffects=phase=>links.rows.filter(x=>x.phase===phase).map(x=>effects.get(x.effect_code));
