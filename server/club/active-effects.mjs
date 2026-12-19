@@ -8,11 +8,7 @@ export function effectivePlayer(player,now=Date.now()){
  let medicallyUnavailable=base.injury_until!=null&&Date.parse(base.injury_until)>now;
  for(const effect of effects){
   if(!effect||effect.target!=='character')throw Error('Effet joueur invalide');
-  if(effect.modality==='hours'){
-   const expiry=Date.parse(effect.expires_at);
-   if(!Number.isFinite(expiry))throw Error('Échéance invalide');
-   if(expiry<=now)continue;
-  }
+  if(!isEffectCurrent(effect,now))continue;
   if(effect.type==='stat_delta'){
    if(!Number.isSafeInteger(effect.delta))throw Error('Variation invalide');
    const metric=effect.metric==='popularity'?'reputation':effect.metric;
@@ -36,7 +32,7 @@ export function isTrainingBonus(e){return e.origin==='training'&&e.target==='cha
 export function hasActiveTrainingBonus(player,now=Date.now()){
  const effects=player.active_effects??[];
  if(!Array.isArray(effects))throw Error('Effets actifs invalides');
- return effects.some(e=>isTrainingBonus(e)&&(e.modality!=='hours'||Date.parse(e.expires_at)>now));
+ return effects.some(e=>isTrainingBonus(e)&&isEffectCurrent(e,now));
 }
 
 export function assertTrainingAvailability(player,now=Date.now()){
@@ -50,4 +46,18 @@ export function expireTrainingBonuses(player){
  const effects=player.active_effects??[];
  if(!Array.isArray(effects))throw Error('Effets actifs invalides');
  return {...player,active_effects:effects.filter(e=>!isTrainingBonus(e))};
+}
+
+export function isEffectCurrent(effect,now=Date.now()){
+ if(!effect||!Number.isFinite(now))throw Error('Effet ou horloge invalide');
+ if(effect.modality!=='hours')return true;
+ const expiry=Date.parse(effect.expires_at);
+ if(!Number.isFinite(expiry))throw Error('Échéance invalide');
+ return expiry>now;
+}
+
+export function pruneExpiredHourlyEffects(player,now=Date.now()){
+ const effects=player.active_effects??[];
+ if(!Array.isArray(effects))throw Error('Effets actifs invalides');
+ return {...player,active_effects:effects.filter(e=>isEffectCurrent(e,now))};
 }
