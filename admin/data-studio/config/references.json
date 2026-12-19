@@ -51,7 +51,8 @@
           "fan_factor",
           "team_value",
           "rerolls",
-          "inventory"
+          "inventory",
+          "has_active_training_bonus"
         ]
       },
       "operator": {
