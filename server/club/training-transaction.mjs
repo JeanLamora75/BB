@@ -10,7 +10,9 @@ export function createTrainingTransaction(pool,repository){
  if(typeof repository?.lockClub!=='function'||typeof repository?.lockPlayer!=='function')throw Error('Repository entraînement incomplet');
  return async function run({accountId,playerId,commandId,eventCode},settle){
   if(typeof accountId!=='string'||typeof playerId!=='string'||typeof settle!=='function'||typeof eventCode!=='string'||typeof commandId!=='string'||! /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(commandId))throw fail('Commande invalide',400);
-  return transaction(pool,async client=>{
+  // Retry only confirmed PostgreSQL serialization/deadlock aborts, never ambiguous connection failures.
+  for(let attempt=0;;attempt++){
+   try{return await transaction(pool,async client=>{
    await client.query('SET TRANSACTION ISOLATION LEVEL SERIALIZABLE');
    const club=await repository.lockClub(client,accountId);
    if(!club)throw fail('Club introuvable',404);
@@ -26,7 +28,10 @@ export function createTrainingTransaction(pool,repository){
    const result=await settle({client,club,player,now,eventCode});
    await client.query('SELECT bb_game.record_command_receipt($1::uuid,$2::uuid,$3,$4::jsonb)',[accountId,commandId,requestHash,JSON.stringify(result)]);
    return result;
-  });
+   });}catch(error){
+    if(attempt>=2||!['40001','40P01'].includes(error?.code))throw error;
+   }
+  }
  };
 }
 
