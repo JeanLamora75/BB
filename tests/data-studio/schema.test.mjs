@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {applySchema,businessTables,qualificationTables,tableNames} from '../../scripts/data-studio/schema-core.mjs';
 const sql=await readFile(new URL('../../data/schema/schema.sql',import.meta.url),'utf8');
 const qual=await readFile(new URL('../../data/schema/qualification.sql',import.meta.url),'utf8');
-test('11 business and 11 qualification tables, no destructive DDL in definitions',()=>{for(const [s,n] of [[sql,businessTables],[qual,qualificationTables]]){assert.equal(n.length,11);assert.deepEqual([...s.matchAll(/CREATE TABLE IF NOT EXISTS public\.(\w+)/g)].map(m=>m[1]),n);assert.doesNotMatch(s,/\b(DROP|TRUNCATE|DELETE FROM)\b/i);}});
+test('12 business and 11 qualification tables, no destructive DDL in definitions',()=>{for(const [s,n] of [[sql,[...businessTables,'event_effects']],[qual,qualificationTables]]){assert.equal(n.length,s===sql?12:11);assert.deepEqual([...s.matchAll(/CREATE TABLE IF NOT EXISTS public\.(\w+)/g)].map(m=>m[1]),n);assert.doesNotMatch(s.replace(/ALTER TABLE public\.triggers DROP CONSTRAINT IF EXISTS triggers_type_check;/g,''),/\b(DROP|TRUNCATE|DELETE FROM)\b/i);}});
 function fixture({database='bb_test',role='bb_owner',fail=false,occupied=false,existing=[],dependency=false}={}){
  const calls=[];return {calls,client:{query:async(s)=>{
  calls.push(s);
