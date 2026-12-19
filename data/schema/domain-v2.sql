@@ -43,3 +43,25 @@ BEGIN
  ALTER TABLE public.effects DROP CONSTRAINT IF EXISTS effects_domain_v2;
  ALTER TABLE public.effects ADD CONSTRAINT effects_domain_v2 CHECK (archived OR (type IN ('stat_delta','injury_add','injury_remove','skill_add','skill_remove','item_add','item_remove','medical_unavailability') AND target IN ('character','coach','team') AND modality IS NOT NULL AND modality IN ('instant','permanent','matches','days','hours','equipment','condition') AND ((modality IN ('matches','days','hours') AND duration IS NOT NULL AND duration>0) OR (modality NOT IN ('matches','days','hours') AND duration IS NULL)) AND (type<>'medical_unavailability' OR (target='character' AND modality='hours' AND metric IS NULL AND reference_code IS NULL AND value IS NULL)) AND ((modality='condition')=(duration_condition_code IS NOT NULL))));
 END $hours$;
+
+-- ENT05.5: preserve the validity of systematic effect associations.
+CREATE OR REPLACE FUNCTION public.guard_systematic_effect_update() RETURNS trigger LANGUAGE plpgsql AS $guard$
+BEGIN
+ IF (NEW.archived OR NEW.modality IS DISTINCT FROM 'instant') AND EXISTS
+ (SELECT 1 FROM public.event_effects WHERE effect_code=OLD.code) THEN
+  RAISE EXCEPTION 'Effet systématique utilisé par un événement' USING ERRCODE='23514';
+ END IF;
+ RETURN NEW;
+END $guard$;
+DROP TRIGGER IF EXISTS guard_systematic_effect_update ON public.effects;
+CREATE TRIGGER guard_systematic_effect_update BEFORE UPDATE OF archived,modality ON public.effects
+ FOR EACH ROW EXECUTE FUNCTION public.guard_systematic_effect_update();
+CREATE OR REPLACE FUNCTION public.guard_systematic_effect_link() RETURNS trigger LANGUAGE plpgsql AS $guard$
+BEGIN
+ PERFORM 1 FROM public.effects WHERE code=NEW.effect_code AND NOT archived AND modality='instant' FOR SHARE;
+ IF NOT FOUND THEN RAISE EXCEPTION 'Effet systématique incompatible' USING ERRCODE='23514'; END IF;
+ RETURN NEW;
+END $guard$;
+DROP TRIGGER IF EXISTS guard_systematic_effect_link ON public.event_effects;
+CREATE TRIGGER guard_systematic_effect_link BEFORE INSERT OR UPDATE OF effect_code ON public.event_effects
+ FOR EACH ROW EXECUTE FUNCTION public.guard_systematic_effect_link();
