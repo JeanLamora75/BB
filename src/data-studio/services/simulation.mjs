@@ -78,17 +78,18 @@ export function applyEffects(input,effects,{source=null,origin=null,conditionRes
  }
  return {before,after:snapshot(s,now),trace};
 }
-export function advance(input,unit='matches',conditionResults={}){
- const s=validateState(input),before=snapshot(s),trace=[];
- if(!['matches','days','condition'].includes(unit))throw bad('Unité fictive invalide');
+export function advance(input,unit='matches',conditionResults={},now=Date.now()){
+ const s=validateState(input),before=snapshot(s,now),trace=[];
+ s.active=s.active.filter(a=>{if(a.modality==='hours'&&Date.parse(a.expires_at)<=now){trace.push({code:a.code,expired:true});return false;}return true;});
+ if(!['matches','days','hours','condition'].includes(unit))throw bad('Unité fictive invalide');
  s.active=s.active.flatMap(a=>{
-  if(a.modality!==unit)return [a];
+  if(a.modality!==unit||unit==='hours')return [a];
   if(unit==='condition'&&typeof conditionResults[a.condition_code]!=='boolean')throw bad('Condition de maintien non renseignée');
   const next=unit==='condition'?a:{...a,remaining:a.remaining-1};
   if(unit==='condition'?!conditionResults[a.condition_code]:next.remaining===0){trace.push({code:a.code,expired:true});return [];}
   return [next];
  });
- return {before,after:snapshot(s),trace};
+ return {before,after:snapshot(s,now),trace};
 }
 export function advanceMatch(input){return advance(input);}
 export const effectColumns='code,type,target,metric,reference_code,value,modality,duration,duration_condition_code';
