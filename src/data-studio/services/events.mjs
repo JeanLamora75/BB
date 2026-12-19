@@ -5,9 +5,10 @@ const bad=message=>Object.assign(Error(message),{status:400});
 const triggerTypes=['daily','consume','equip','match_validated','training'];
 const booleanKeys=['active','tavern_accessible','in_match','available'];
 function day(s){if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))throw bad('Date invalide');const t=Date.parse(s+'T00:00:00Z');if(!Number.isFinite(t)||new Date(t).toISOString().slice(0,10)!==s)throw bad('Date invalide');return t/86400000;}
+export function hasActiveTrainingBonus(state){return state.active.some(a=>a.origin==='training'&&a.target==='character'&&a.type==='stat_delta'&&a.delta>0);}
 export function evaluateCondition(condition,context,state){
  if(!condition)return true;
- const facts=condition.target==='coach'?{popularity:state.effective.coach_popularity}:condition.target==='team'?{treasury:state.effective.treasury,inventory:Object.keys(state.inventory).filter(k=>state.inventory[k]>0),...context.teamFacts}:{...state.effective,skills:state.effective_skills,injuries:state.injuries,...Object.fromEntries(booleanKeys.map(k=>[k,context[k]])),eligible:context.active&&context.tavern_accessible&&!context.in_match&&context.available,status:context.status,...context.characterFacts,has_active_training_bonus:state.active.some(a=>a.origin==='training'&&a.target==='character'&&a.type==='stat_delta'&&a.delta>0)};
+ const facts=condition.target==='coach'?{popularity:state.effective.coach_popularity}:condition.target==='team'?{treasury:state.effective.treasury,inventory:Object.keys(state.inventory).filter(k=>state.inventory[k]>0),...context.teamFacts}:{...state.effective,skills:state.effective_skills,injuries:state.injuries,...Object.fromEntries(booleanKeys.map(k=>[k,context[k]])),eligible:context.active&&context.tavern_accessible&&!context.in_match&&context.available,status:context.status,...context.characterFacts,has_active_training_bonus:hasActiveTrainingBonus(state)};
  if(condition.archived)throw bad('Condition archivée');
 
  if(!Object.hasOwn(facts,condition.metric))throw bad('Métrique non prise en charge : '+condition.metric);
@@ -30,11 +31,12 @@ export async function previewEvent(db,input,random=Math.random){
  let condition=null;
  if(event.condition_code!==null){const c=await db.query('SELECT target,metric,operator,value,archived FROM public.conditions WHERE code=$1',[event.condition_code]);if(!c.rows.length)throw bad('Condition inconnue');condition=c.rows[0];}
  const resolution=await getResolution(db,event.resolution_code);
- const eligible=evaluateCondition(condition,context,state);
+ const trainingBlocked=context.trigger==='training'&&hasActiveTrainingBonus(state);
+ const eligible=!trainingBlocked&&evaluateCondition(condition,context,state);
  const triggerMatches=t.rows[0].type===context.trigger;
  const cooldownReady=last===null||(today-last>=event.cooldown_days&&!(context.trigger==='daily'&&today===last));
  const result={eligible,triggerMatches,cooldownReady,occurred:false,reason:null,before:state,after:state,trace:[],notification:null};
- if(!triggerMatches||!eligible||!cooldownReady){result.reason=!triggerMatches?'trigger':!eligible?'condition':'cooldown';return result;}
+ if(!triggerMatches||!eligible||!cooldownReady){result.reason=!triggerMatches?'trigger':!eligible?(trainingBlocked?'active_training_bonus':'condition'):'cooldown';return result;}
  if(!input.forceOccurrence&&random()>=event.probability){result.reason='probability';return result;}
  const simulation=await simulateResolution(db,{...resolution,state,origin:context.trigger==='training'?'training':null,forcedCode:input.forcedCode??null,conditionResults:input.conditionResults??{}});
  return {...result,...simulation,occurred:true,reason:'occurred',notification:{message_key:event.name_key,read:false},lastOccurrence:context.date};
