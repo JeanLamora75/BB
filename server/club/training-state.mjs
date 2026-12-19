@@ -1,3 +1,4 @@
+import {pruneExpiredHourlyEffects} from './active-effects.mjs';
 import {validateState} from '../../src/data-studio/services/simulation.mjs';
 
 const attributes=['ma','st','ag','av','fatigue','morale'];
@@ -12,7 +13,8 @@ export function assertSupportedTrainingEffect(effect){
 
 // Neutral placeholders are internal only; configuration must be checked before
 // resolution so no condition or effect can read unsupported coach/inventory facts.
-export function trainingState(player,club){
+export function trainingState(player,club,now=Date.now()){
+ player=pruneExpiredHourlyEffects(player,now);
  if(!Array.isArray(player.skills)||!Array.isArray(player.active_effects))throw incompatible();
  if(player.active_effects.some(e=>e.target!=='character'))throw incompatible();
  return validateState({
