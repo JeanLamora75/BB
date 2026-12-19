@@ -1,6 +1,17 @@
-export async function attachEventEditor({fields,panel,api,active,status}){
+export async function attachEventEditor({fields,panel,api,active,status,record,labelFor,allowedRow}){
  const get=k=>fields.querySelector('[name="'+k+'"]');
  const q=k=>panel.querySelector('[data-'+k+']');
+ const effects=await api('/api/references/effects');if(!active())return null;
+ const links=(record.systematic_effects??[]).map(x=>({...x}));
+ const section=document.createElement('section');section.className='sp-editor-section';section.dataset.systematicEffects='';
+ function renderLinks(){section.replaceChildren();const h=document.createElement('h3');h.textContent='Effets systématiques';section.append(h);
+ for(const phase of ['start','end']){const title=document.createElement('h4');title.textContent=phase==='start'?'Démarrage':'Fin';section.append(title);
+ const rows=links.filter(x=>x.phase===phase);
+ for(const [i,row] of rows.entries()){const line=document.createElement('div');line.textContent=labelFor('effects',effects.find(e=>e.code===row.effect_code)??{code:row.effect_code});
+ for(const [label,step] of [['↑',-1],['↓',1],['Retirer',0]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=step!==0&&!rows[i+step];b.onclick=()=>{const a=links.indexOf(row);if(!step)links.splice(a,1);else{const j=links.indexOf(rows[i+step]);[links[a],links[j]]=[links[j],links[a]];}renderLinks();};line.append(b);}section.append(line);}
+ const select=document.createElement('select');select.add(new Option('— Ajouter un effet —',''));for(const e of effects.filter(e=>!e.archived&&e.modality==='instant'&&allowedRow(e)&&!rows.some(x=>x.effect_code===e.code)))select.add(new Option(labelFor('effects',e),e.code));select.onchange=()=>{if(select.value){links.push({phase,effect_code:select.value});renderLinks();}};section.append(select);}
+ }
+ fields.querySelector('[data-systematic-effects]')?.remove();fields.append(section);renderLinks();
  let state,notification=null,lastOccurrence=null,busy=false,revision=0;
  const reset=()=>{revision++;state={ma:4,st:4,ag:2,av:9,popularity:10,fatigue:50,morale:70,coach_popularity:10,treasury:1000,injuries:[],skills:[],inventory:{},active:[]};notification=null;lastOccurrence=null;q('result').textContent='ST 4 · Fatigue 50 · Moral 70 · Popularité 10';q('notification').textContent='Aucune notification';q('read').disabled=true;};
  const refresh=async()=>{const n=++revision;const id=get('resolution_code').value;q('forced').replaceChildren(new Option('Aléatoire',''));if(!id)return;try{const p=await api('/api/mechanics/resolutions/'+id);if(active()&&n===revision)for(const o of p.outcomes)q('forced').add(new Option(o.face!=null?'Face '+o.face:o.weight!=null?'Résultat pondéré '+(p.outcomes.indexOf(o)+1):'Résultat unique',o.code));}catch(e){if(active())status(e.message,true);}};
@@ -22,5 +33,5 @@ export async function attachEventEditor({fields,panel,api,active,status}){
    if(p.occurred){lastOccurrence=p.lastOccurrence;notification=p.notification;q('notification').textContent=notification.message_key+' — non lue';q('read').disabled=false;}
   }catch(e){if(active())status(e.message,true);}finally{busy=false;if(active())q('run').disabled=false;}
  };
- q('date').value='2026-01-01';q('run').disabled=false;panel.hidden=false;reset();await refresh();
+ q('date').value='2026-01-01';q('run').disabled=false;panel.hidden=false;reset();await refresh();return ()=>links.map(x=>({...x}));
 }
