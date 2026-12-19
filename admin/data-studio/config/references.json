@@ -157,7 +157,8 @@
           "skill_add",
           "skill_remove",
           "item_add",
-          "item_remove"
+          "item_remove",
+          "medical_unavailability"
         ]
       },
       "target": {
@@ -199,7 +200,8 @@
           "matches",
           "days",
           "equipment",
-          "condition"
+          "condition",
+          "hours"
         ]
       },
       "duration": {
