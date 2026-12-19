@@ -1,4 +1,4 @@
-import {getResolution,MAX_CASCADE_DEPTH} from '../../src/data-studio/services/resolutions.mjs';
+import {getResolution,validateResolution,MAX_CASCADE_DEPTH} from '../../src/data-studio/services/resolutions.mjs';
 import {readEffects} from '../../src/data-studio/services/simulation.mjs';
 import {assertSupportedTrainingEffect} from './training-state.mjs';
 
@@ -20,24 +20,53 @@ export async function loadTrainingConfiguration(db,eventCode){
  }
  if(!links.some(x=>{const e=systematic.get(x.effect_code);return x.phase==='start'&&e.target==='team'&&e.metric==='treasury'&&Number(e.value)<0;})||
  !links.some(x=>{const e=systematic.get(x.effect_code);return x.phase==='end'&&e.target==='character'&&e.metric==='fatigue'&&Number(e.value)>0;}))throw invalid();
- const plans=new Map();
+ const plans=new Map(), effectMaps=new Map();
  async function visit(code,path=[]){
   if(path.includes(code)||path.length>=MAX_CASCADE_DEPTH)throw invalid();
   let plan=plans.get(code);
   if(!plan){
-   plan=await getResolution(db,code);
+   plan=validateResolution(await getResolution(db,code));
    const effects=await readEffects(db,[...new Set(plan.outcomes.flatMap(x=>x.effects))]);
    for(const e of effects.values()){
     assertSupportedTrainingEffect(e);
     if(['condition','equipment'].includes(e.modality))throw invalid();
    }
-   plans.set(code,plan);
+   plans.set(code,plan);effectMaps.set(code,effects);
   }
   for(const next of new Set(plan.outcomes.map(x=>x.next_resolution_code).filter(Boolean)))await visit(next,[...path,code]);
   return plan;
  }
  const root=await visit(event.resolution_code);
  if(root.resolution.method!=='dice'||root.resolution.dice_sides!==6)throw invalid();
+ // Validate every root face before any random draw. The injury catalogue
+ // classification remains a separate activation prerequisite.
+ const rootEffects=effectMaps.get(event.resolution_code);
+ let metric=null;
+ for(const row of root.outcomes){
+  const effects=row.effects.map(code=>rootEffects.get(code));
+  if(row.face===1){
+   if(!row.next_resolution_code||effects.length!==1||effects[0].type!=='medical_unavailability'||effects[0].target!=='character'||effects[0].modality!=='hours')throw invalid();
+   const injuryPlan=plans.get(row.next_resolution_code);
+   if(injuryPlan.resolution.method!=='weighted')throw invalid();
+   const injuryEffects=effectMaps.get(row.next_resolution_code), injuries=new Set();
+   const weight=injuryPlan.outcomes[0].weight;
+   for(const injury of injuryPlan.outcomes){
+    const e=injuryEffects.get(injury.effects[0]);
+    if(injury.next_resolution_code||injury.weight!==weight||injury.effects.length!==1||e?.type!=='injury_add'||e.target!=='character'||e.modality!=='instant'||injuries.has(e.reference_code))throw invalid();
+    injuries.add(e.reference_code);
+   }
+  }else if(row.face<=3){
+   if(effects.length||row.next_resolution_code)throw invalid();
+  }else{
+   const e=effects[0];
+   if(row.next_resolution_code||effects.length!==1||e.type!=='stat_delta'||e.target!=='character'||!['ma','st','ag'].includes(e.metric)||Number(e.value)!==1||e.modality!=='matches'||e.duration!==1||(metric!==null&&metric!==e.metric))throw invalid();
+   metric=e.metric;
+  }
+ }
+ if(links.length!==2||links.some(x=>{
+  const e=systematic.get(x.effect_code);
+  return e.type!=='stat_delta'||(x.phase==='start'?!(e.target==='team'&&e.metric==='treasury'&&Number(e.value)<0):!(e.target==='character'&&e.metric==='fatigue'&&Number(e.value)>0));
+ }))throw invalid();
  const {trigger_type,...definition}=event;
  return {event:{...definition,probability:Number(definition.probability)},systematic_effects:links};
 }
