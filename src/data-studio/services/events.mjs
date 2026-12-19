@@ -36,6 +36,6 @@ export async function previewEvent(db,input,random=Math.random){
  const result={eligible,triggerMatches,cooldownReady,occurred:false,reason:null,before:state,after:state,trace:[],notification:null};
  if(!triggerMatches||!eligible||!cooldownReady){result.reason=!triggerMatches?'trigger':!eligible?'condition':'cooldown';return result;}
  if(!input.forceOccurrence&&random()>=event.probability){result.reason='probability';return result;}
- const simulation=await simulateResolution(db,{...resolution,state,forcedCode:input.forcedCode??null,conditionResults:input.conditionResults??{}});
+ const simulation=await simulateResolution(db,{...resolution,state,origin:context.trigger==='training'?'training':null,forcedCode:input.forcedCode??null,conditionResults:input.conditionResults??{}});
  return {...result,...simulation,occurred:true,reason:'occurred',notification:{message_key:event.name_key,read:false},lastOccurrence:context.date};
 }
