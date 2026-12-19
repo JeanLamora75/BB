@@ -25,7 +25,7 @@ export async function attachEventEditor({fields,panel,api,active,status,record,l
    const event={code:get('code').value||'preview',trigger_code:get('trigger_code').value,condition_code:get('condition_code').value||null,resolution_code:get('resolution_code').value,probability:Number(get('probability').value),cooldown_days:Number(get('cooldown_days').value),name_key:get('name_key').value};
    if(get('probability').value===''||get('cooldown_days').value==='')throw Error('Compléter probabilité et carence');
    const context={trigger:q('trigger').value,date:q('date').value,lastOccurrence,...Object.fromEntries(['active','tavern_accessible','in_match','available'].map(k=>[k,q(k).checked]))};
-   const p=await api('/api/mechanics/events/preview','POST',{event,context,state,forceOccurrence:q('force').checked,forcedCode:q('forced').value||null});
+   const p=await api('/api/mechanics/events/preview','POST',{event,context,state,systematic_effects:links,forceOccurrence:q('force').checked,forcedCode:q('forced').value||null});
    if(!active()||n!==revision)return;
    state=p.after;
    const reasons={medical_unavailability:'Indisponibilité médicale active',active_training_bonus:'Bonus d’entraînement déjà actif',trigger:'Déclencheur différent',condition:'Condition non satisfaite',cooldown:'Carence ou occurrence quotidienne déjà traitée',probability:'Tirage de probabilité négatif',occurred:'Événement survenu'};
