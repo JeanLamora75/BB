@@ -18,7 +18,8 @@ export function validateDomain(d,table,r,bad){
  }
  if(table==='effects'){
   const numeric=r.type==='stat_delta',item=r.type.startsWith('item_'),skill=r.type.startsWith('skill_'),injury=r.type.startsWith('injury_');
-  if(numeric){
+  if(r.type==='medical_unavailability'){if(r.target!=='character'||r.metric!==null||r.reference_code!==null||r.value!==null||r.modality!=='hours')fail('Indisponibilité médicale incompatible');}
+  else if(numeric){
    if(!d.modifiable[r.target]?.includes(r.metric)||!Number.isSafeInteger(r.value)||r.reference_code!==null)fail('Variation incompatible');
   }else{
    if(r.metric!==null||!r.reference_code)fail('Référence obligatoire, sans métrique');
@@ -26,7 +27,7 @@ export function validateDomain(d,table,r,bad){
    else if(!(skill||injury)||r.target!=='character'||r.value!==null||skill&&!Object.hasOwn(d.skills,r.reference_code)||injury&&!Object.hasOwn(d.injuries,r.reference_code))fail('Référence ou cible incompatible');
    if(r.type==='injury_remove'&&r.reference_code==='dead')fail('Le décès ne peut pas être traité');
   }
-  if(['matches','days'].includes(r.modality)?!Number.isSafeInteger(r.duration)||r.duration<1:r.duration!==null)fail('Durée incompatible');
+  if(['matches','days','hours'].includes(r.modality)?!Number.isSafeInteger(r.duration)||r.duration<1:r.duration!==null)fail('Durée incompatible');
   if((r.modality==='condition')!==(r.duration_condition_code!==null))fail('Condition de maintien incompatible');
   if((item||injury||numeric&&r.metric==='treasury')&&r.modality!=='instant')fail('Effet transactionnel ou blessure : modalité immédiate');
   if(skill&&r.modality==='instant')fail('Compétence : préciser la modalité');
