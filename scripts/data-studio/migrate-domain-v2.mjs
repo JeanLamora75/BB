@@ -13,6 +13,8 @@ export async function migrateDomainV2(sessionId){
    await c.query('SELECT pg_advisory_xact_lock(55433,5)');
    await c.query("SET LOCAL lock_timeout='5s'");
    await c.query(sql);
+   const role=database==='bb'?'bb_app':'bb_test';
+   await c.query('GRANT SELECT, INSERT, UPDATE, DELETE ON public.event_effects TO '+role);
    if(database==='bb_test')await c.query(labSql);
    const report=await c.query('SELECT (SELECT count(*) FROM public.effects WHERE archived) AS effects,(SELECT count(*) FROM public.conditions WHERE archived) AS conditions');
    await c.query('COMMIT');
