@@ -95,6 +95,11 @@
         "Disponible",
         "Available",
         "boolean"
+      ],
+      "has_active_training_bonus": [
+        "Bonus d’entraînement actif",
+        "Active training bonus",
+        "boolean"
       ]
     },
     "coach": {
