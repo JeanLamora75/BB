@@ -1,6 +1,6 @@
 # ENT01 — Contrat fonctionnel des entraînements
 19 décembre 2026 — Roughby (BB) — Winston, BMAD v6.12.4.
-Statut : publication documentaire autorisée par le porteur. ENT-D01 à D05 validées ; paramètres ouverts ci-dessous non arbitrés. Aucun développement autorisé par ce document.
+Statut : publication documentaire autorisée par le porteur. ENT-D01 à D08 validées ; paramètres ouverts ci-dessous non arbitrés. Aucun développement autorisé par ce document.
 
 ## Objet
 Le manager sélectionne un joueur de son club et un entraînement de Force (ST), Agilité (AG) ou Mouvement (MA). Il s'agit de caractéristiques, non de compétences Blood Bowl. Le Data Studio configure les règles ; le serveur exécute et contrôle les opérations.
@@ -13,12 +13,12 @@ Le manager sélectionne un joueur de son club et un entraînement de Force (ST),
 - ENT-D05 : le bonus est cumulable avec les objets et autres effets compatibles. Aucun second bonus d'entraînement dans le même intervalle.
 
 ## Arbitrages complémentaires — 19 décembre 2026
-- ENT-D06 : coût initial 1 000 PO, fatigue initiale +15 points sur une jauge 0–100, indisponibilité initiale 2 heures ; paramètres modifiables dans le Data Studio.
+- ENT-D06 : coût initial 1 000 PO, fatigue initiale +15 points sur une jauge 0–100, indisponibilité médicale initiale 2 heures uniquement sur un résultat de 1 ; paramètres modifiables dans le Data Studio.
 - ENT-D07 : sur 1, sélection uniforme parmi les blessures légères du catalogue existant, sans duplication. Vérifier la classification et les conséquences existantes avant activation ; ne pas inventer de blessure.
-- ENT-D08 : interprétation de la validation : indisponibilité pendant chaque entraînement, quel que soit le résultat. Cette interprétation reste à confirmer explicitement si nécessaire. Débit au démarrage accepté, fatigue et résultat au règlement de fin ; aucun double règlement. L'indisponibilité de formation ne supprime pas une indisponibilité médicale indépendante.
+- ENT-D08 : entraînement résolu immédiatement. Sur 1, blessure légère et indisponibilité médicale de 2 heures par défaut ; sur 2 à 6, aucune indisponibilité liée à l'entraînement. La fatigue est ajoutée à la fin de la résolution dans tous les cas. Les indisponibilités indépendantes restent inchangées.
 
 ## Parcours
-Afficher les joueurs, leurs caractéristiques de base et effectives, fatigue, disponibilité, coût, chances et état du droit à l'entraînement. Sélectionner un joueur et une activité, présenter les conséquences possibles, confirmer. Le serveur vérifie l'appartenance, l'éligibilité et les ressources, puis enregistre et débite la tentative une seule fois au démarrage. Le joueur reste indisponible jusqu'à l'échéance persistée ; à la fin, le serveur règle le résultat et ajoute la fatigue une seule fois, indépendamment de l'issue. Afficher résultat, variation, blessure éventuelle, coûts et verrouillage. Un échec métier ou technique avant validation ne consomme ni ressources ni droit. Une réponse perdue après validation doit permettre de retrouver le résultat sans nouveau tirage. Après le prochain match admissible, le bonus expire et le droit est renouvelé.
+Afficher les joueurs, leurs caractéristiques de base et effectives, fatigue, disponibilité, coût, chances et état du droit à l'entraînement. Sélectionner un joueur et une activité, présenter les conséquences possibles, confirmer. Le serveur vérifie l'appartenance, l'éligibilité et les ressources, puis enregistre et débite la tentative, résout immédiatement le D6, applique les conséquences et ajoute la fatigue à la fin de la résolution, une seule fois dans une transaction. Sur 1 uniquement, persister une indisponibilité médicale jusqu'à l'échéance configurée ; sur 2 à 6, le joueur reste disponible sous réserve des autres règles existantes. Afficher résultat, variation, blessure éventuelle, coûts et verrouillage. Un échec métier ou technique avant validation ne consomme ni ressources ni droit. Une réponse perdue après validation doit permettre de retrouver le résultat sans nouveau tirage. Après le prochain match admissible, le bonus expire et le droit est renouvelé.
 
 ## Paramétrage
 Trois événements manuels, trois résolutions D6, une table de blessures réutilisable, effets de coût/fatigue et bonus temporaires. Probabilité de déclenchement initiale 100 % ; aléatoire dans la résolution. Les paramètres sont administrés dans le Data Studio et validés avant utilisation. Les modifications ne changent pas rétroactivement les tentatives réglées ni leurs bonus actifs.
@@ -28,20 +28,20 @@ Trois événements manuels, trois résolutions D6, une table de blessures réuti
 - Vérification technique de la classification des blessures légères et de leurs conséquences existantes ; tirage uniforme validé par ENT-D07.
 - Éligibilité médicale précise ; proposition : exclure les joueurs indisponibles ou blessés selon les règles de disponibilité validées.
 - Matchs admissibles, notamment amicaux ; proposition : match officiel définitivement validé, aucun match annulé. Politique de transfert/changement de club et entraînement avant premier match (proposé autorisé).
-- Libellés, illustrations et maquettes UX à concevoir. Aucune valeur d'équilibrage illustrative n'est contractuelle.
+- Libellés, illustrations et maquettes UX à concevoir. Les valeurs initiales ENT-D06 sont contractuelles et paramétrables.
 Trésorerie suffisante et appartenance au club sont des garanties d'intégrité ; aucune dépense négative ou gratuite par défaut en cas de configuration manquante.
 
 ## Acceptation
 1. ST/AG/MA disponibles selon configuration valide.
 2. Chaque face D6 produit l'issue prévue ; blessure résolue via table secondaire.
-3. Coût débité une seule fois au démarrage ; fatigue ajoutée une seule fois à la fin, même sans bonus ; indisponibilité persistée pendant la durée configurée.
+3. Coût débité une seule fois ; fatigue ajoutée une seule fois à la fin de la résolution, même sans bonus ; indisponibilité persistée uniquement sur 1 pendant la durée configurée. Sur 2 à 6, aucune indisponibilité d'entraînement.
 4. Deux tentatives concurrentes pour un même joueur/intervalle ne peuvent aboutir toutes deux.
 5. Échec, blessure et réussite verrouillent les trois activités.
 6. Bonus séparé de la caractéristique de base ; cumul compatible avec autres effets.
 7. Bonus utilisable au prochain match admissible puis expiré, même sans participation ; autres effets préservés.
 8. Validation répétée du match sans double expiration ; annulation sans renouvellement.
 9. Paramètres modifiables sans redéploiement dans le périmètre des types pris en charge ; configuration invalide refusée.
-10. Reprise après erreur ou redémarrage sans double débit ni nouveau tirage ; échéance et règlement de fin persistants.
+10. Reprise après erreur ou redémarrage sans double débit ni nouveau tirage ; échéance médicale persistante et résultat enregistré.
 11. Contrôles serveur indépendants de l'interface ; traductions et affichage cohérents.
 
 ## Références
