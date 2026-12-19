@@ -51,7 +51,7 @@ export function snapshot(input,now=Date.now()){
 export function strength(s){return snapshot(s).effective.st;}
 export function applyEffects(input,effects,{source=null,origin=null,conditionResults={},now=Date.now()}={}){
  const s=validateState(input),before=snapshot(s,now),trace=[];
- s.active=before.active;
+ s.active=[...before.active];
  for(const raw of effects){
   const e=validateRecord('effects',raw);
   const old=snapshot(s,now),temporary=['matches','days','hours','equipment','condition'].includes(e.modality);
