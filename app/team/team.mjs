@@ -17,7 +17,7 @@ export function mount({root,signal,request,navigate}){
  const cols=[['N°','shirt_number'],['Portrait',null],['Nom, prénom','name'],['Poste','position_id'],['Âge','age'],['Popularité','reputation'],['Fatigue','fatigue'],['Moral','morale'],['Salaire','salary']];
  let players=[],selected=null,sort=null,dir=1,tab=0,loaded=false;
  const dictionaries={};
- const label=(kind,id)=>dictionaries[kind]?.[id]?.name??val(id);
+ const label=(kind,id)=>dictionaries[kind]?.[kind==='skills'?String(id).toLowerCase().replace(/[\s_-]+/g,''):id]?.name??val(id);
  async function loadLabels(){await Promise.all(['positions','races','skills'].map(async kind=>{try{const response=await fetch('/static/roughby-fr-'+kind+'.json',{signal});if(response.ok)dictionaries[kind]=await response.json();}catch{ /* A missing dictionary must not prevent roster loading. */ }}));}
  for(const [label,key] of cols){const th=el('th');th.scope='col';if(key){const b=el('button',label);b.type='button';b.addEventListener('click',()=>{dir=sort===key?-dir:1;sort=key;render();},{signal});th.append(b);}else th.textContent=label;hr.append(th);}
  function renderDetail(){detail.replaceChildren();if(!selected){detail.append(el('p',loaded?'Aucun joueur sélectionné':'Chargement de la fiche…'));return;}const p=selected;

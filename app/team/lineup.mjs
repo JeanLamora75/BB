@@ -42,7 +42,7 @@ export async function mount({root,signal,request,navigate}){
   for(const [label,key] of [['MOU','ma'],['FOR','st'],['AGI','ag'],['ARM','av']]){const item=el('span',null,'rb-lineup-player-stat');item.append(el('small',label),el('strong',String(p[key]??'—')));stats.append(item);}
   return stats;
  };
- const skills=p=>el('span',Array.isArray(p.skills)?p.skills.map(id=>dictionaries.skills?.[id]?.name??id).join(' · ')||'Aucune compétence':'Compétences indisponibles','rb-lineup-player-skills');
+ const skills=p=>el('span',Array.isArray(p.skills)?p.skills.map(id=>dictionaries.skills?.[String(id).toLowerCase().replace(/[\s_-]+/g,'')]?.name??id).join(' · ')||'Aucune compétence':'Compétences indisponibles','rb-lineup-player-skills');
  const signature=f=>JSON.stringify([f.tactic_id,[...f.starters].sort((a,b)=>a.player_id<b.player_id?-1:a.player_id>b.player_id?1:0).map(p=>[p.player_id,p.cell]),f.substitutes]);
  const changedMode=m=>signature(draft[m])!==signature(saved[m]);
  const updateDirty=()=>{dirty=changedMode('offensive')||changedMode('defensive');};
