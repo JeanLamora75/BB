@@ -121,18 +121,19 @@ export async function mount({root,signal,request,navigate}){
  function render(){
   layout.replaceChildren();const f=current(),model=byId(f.tactic_id);
   const {count,target,line,left,right,minimum,legal,unique,valid}=placementStats(f.starters.map(p=>p.cell),players.size);
-  const center=el('section',null,'rb-lineup-main'),bench=el('aside',null,'rb-lineup-bench');
-  layout.append(center,bench);
-  const tabs=el('div',null,'rb-player-tabs');for(const [key,label] of [['offensive',t.offensive],['defensive',t.defensive]]){const b=button(label,()=>{mode=key;selected=null;message='';render();});b.disabled=busy;b.setAttribute('aria-pressed',String(mode===key));tabs.append(b);}center.append(tabs,el('p',mode==='offensive'?t.receiving:t.kicking));
+  const controls=el('aside',null,'rb-lineup-controls'),center=el('section',null,'rb-lineup-main'),bench=el('aside',null,'rb-lineup-bench');
+  layout.append(controls,center,bench);
+  const tabs=el('div',null,'rb-player-tabs');for(const [key,label] of [['offensive',t.offensive],['defensive',t.defensive]]){const b=button(label,()=>{mode=key;selected=null;message='';render();});b.disabled=busy;b.setAttribute('aria-pressed',String(mode===key));tabs.append(b);}controls.append(tabs,el('p',mode==='offensive'?t.receiving:t.kicking,'rb-lineup-mode'));
   const toolbar=el('div',null,'rb-tactic-toolbar'),field=el('label',t.tactic),select=el('select',null,'rb-tactic-select');
   for(const item of data.catalog.tactics.filter(item=>item.mode===mode)){const option=el('option',tacticName(item.id));option.value=item.id;select.append(option);}
   select.value=f.tactic_id;select.disabled=busy;
   select.onchange=()=>{const id=select.value;select.value=f.tactic_id;showDetails(id,select);};
   field.append(select);const details=button(t.details,()=>showDetails(f.tactic_id,details));details.disabled=busy;
-  toolbar.append(field,details);center.append(toolbar);
+  toolbar.append(field,details);controls.append(toolbar);
   const applied=el('div',null,'rb-tactic-applied');applied.append(el('strong',t.applied+' : '+tacticName(f.tactic_id)));
   if(isCustomized(f,model)){applied.append(el('span',t.customized,'rb-tactic-custom'));const restore=button(t.restore,()=>{applyModel(model);render();page.querySelector('.rb-tactic-select')?.focus();});restore.disabled=busy;applied.append(restore);}
-  center.append(applied,el('p',t.midline,'rb-lineup-axis'));
+  controls.append(applied);center.append(el('p',t.midline,'rb-lineup-axis'));
+  const pitchFrame=el('div',null,'rb-lineup-pitch-frame');
   const pitch=el('div',null,'rb-pitch');pitch.setAttribute('aria-label',t.pitch);
   for(let row=0;row<13;row++)for(let col=0;col<15;col++){
    const at=cell(col,row),starter=f.starters.find(p=>p.cell===at),p=starter&&players.get(starter.player_id);
@@ -143,8 +144,8 @@ export async function mount({root,signal,request,navigate}){
    b.dataset.baseTitle=b.title;
    if(p){if(unavailable(p))b.classList.add('unavailable');b.append(portrait(p));b.setAttribute('aria-pressed',String(selected===p.id));draggable(b,p.id);}
    drop(b,id=>move(id,at));pitch.append(b);
-  }center.append(pitch,el('p',t.endzone,'rb-lineup-axis'));
-  const stats=el('div',null,'rb-lineup-stats');for(const [label,ok] of [[t.starters+' '+count+'/'+target,count===target],[t.line+' '+line+' / '+t.min+' '+minimum,line>=minimum],[t.leftWing+' '+left+'/2',left<=2],[t.rightWing+' '+right+'/2',right<=2],[t.legalCells,legal&&unique]]){const s=el('span',(ok?'✓ ':'! ')+label);s.className=ok?'valid':'invalid';stats.append(s);}center.append(stats);
+  }pitchFrame.append(pitch);center.append(pitchFrame,el('p',t.endzone,'rb-lineup-axis'));
+  const stats=el('div',null,'rb-lineup-stats');for(const [label,ok] of [[t.starters+' '+count+'/'+target,count===target],[t.line+' '+line+' / '+t.min+' '+minimum,line>=minimum],[t.leftWing+' '+left+'/2',left<=2],[t.rightWing+' '+right+'/2',right<=2],[t.legalCells,legal&&unique]]){const s=el('span',(ok?'✓ ':'! ')+label);s.className=ok?'valid':'invalid';stats.append(s);}controls.append(stats);
   const changed=changedMode(mode),save=button(busy?t.saving:t.save,async()=>{
    if(!valid||busy)return;busy=true;message='';render();
    try{const r=await request('/api/club/lineup',{method:'PUT',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({csrf:data.csrf,mode,version:data.version,formation:JSON.stringify(f)})});if(!r.ok)throw Error('Save refused');const next=await r.json();const other=mode==='offensive'?'defensive':'offensive',keepOther=changedMode(other);data={...next,csrf:data.csrf};saved=copy(next.lineup);draft[mode]=copy(saved[mode]);if(!keepOther)draft[other]=copy(saved[other]);players=new Map(next.players.map(p=>[p.id,p]));message=t.saved;}catch{message=t.error;}finally{busy=false;updateDirty();if(!signal.aborted)render();}
@@ -155,17 +156,18 @@ export async function mount({root,signal,request,navigate}){
    try{const response=await request('/api/club/lineup');if(!response.ok)throw Error('Reload refused');const next=await response.json();data=next;saved=copy(next.lineup);draft=copy(saved);players=new Map(next.players.map(p=>[p.id,p]));selected=null;message=t.saved;}
    catch{message=t.error;}finally{busy=false;updateDirty();if(!signal.aborted)render();}
   });footer.append(reload);}
-  footer.setAttribute('aria-live','polite');center.append(footer);
+  footer.setAttribute('aria-live','polite');controls.append(footer);
   bench.append(el('h2',t.bench+' — '+f.substitutes.length),el('p',t.priority));
-  const back=button(t.returnBench,()=>move(selected,null));back.disabled=!selected||!f.starters.some(p=>p.player_id===selected);drop(back,id=>move(id,null));bench.append(back);
+  const back=button(t.returnBench,()=>move(selected,null));back.disabled=!selected||!f.starters.some(p=>p.player_id===selected);drop(back,id=>move(id,null));back.className='rb-lineup-bench-drop';bench.append(back);
+  const reserves=el('div',null,'rb-lineup-reserves');bench.append(reserves);
   const groups=new Map();for(const id of f.substitutes){const p=players.get(id);if(!p)continue;if(!groups.has(p.position_id))groups.set(p.position_id,[]);groups.get(p.position_id).push(p);}
   for(const [key,list] of groups){const group=el('section',null,'rb-lineup-group');group.append(el('h3',position(list[0])));
-   for(const [i,p] of list.entries()){const row=el('div',null,'rb-lineup-reserve'),pick=button('',()=>{selected=selected===p.id?null:p.id;render();[...layout.querySelectorAll('button[data-player]')].find(b=>b.dataset.player===p.id)?.focus();});pick.dataset.player=p.id;pick.disabled=busy;pick.append(portrait(p),el('span',(i+1)+'. '+fullName(p)+(unavailable(p)?' — '+t.unavailable:'')));pick.setAttribute('aria-pressed',String(selected===p.id));draggable(pick,p.id);
+   for(const [i,p] of list.entries()){const row=el('div',null,'rb-lineup-reserve'),pick=button('',()=>{selected=selected===p.id?null:p.id;render();[...layout.querySelectorAll('button[data-player]')].find(b=>b.dataset.player===p.id)?.focus();});pick.dataset.player=p.id;pick.disabled=busy;pick.append(el('span',String(i+1),'rb-lineup-rank'),portrait(p),el('span',fullName(p)+(unavailable(p)?' — '+t.unavailable:''),'rb-lineup-reserve-name'));pick.setAttribute('aria-pressed',String(selected===p.id));draggable(pick,p.id);
     const up=button('↑',()=>reorder(p.id,list[i-1]?.id)),down=button('↓',()=>reorder(p.id,list[i+1]?.id));up.disabled=busy||i===0;down.disabled=busy||i===list.length-1;up.setAttribute('aria-label',t.moveUp+' '+fullName(p));down.setAttribute('aria-label',t.moveDown+' '+fullName(p));row.append(pick,up,down);
     drop(row,id=>{if(f.starters.some(p=>p.player_id===id))move(id,null);else reorder(id,p.id);});group.append(row);
-   }bench.append(group);
+   }reserves.append(group);
   }
-  drop(bench,id=>move(id,null));bench.append(el('p',t.dragHelp));highlightDestinations(selected);
+  drop(bench,id=>move(id,null));bench.append(el('p',t.dragHelp,'rb-lineup-bench-help'));highlightDestinations(selected);
  }
  render();
 }
