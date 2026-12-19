@@ -61,7 +61,11 @@ export async function listRecords(db,table,{includeCreatedAt=false}={}){
  const d=descriptor(table);const cols=[isGeography(table)?'id AS code':'code',...Object.keys(d.fields),...(['conditions','effects'].includes(table)?['archived']:[]),...(includeCreatedAt?['created_at']:[])];
  const {rows}=await db.query('SELECT '+cols.join(',')+' FROM public.'+table+' ORDER BY code LIMIT 10001');
  if(rows.length>10000)throw invalid('Limite de 10 000 lignes dépassée');
- if(table==='events')for(const row of rows)row.probability=Number(row.probability)*100;
+ if(table==='events'){
+ const links=await db.query('SELECT event_code,effect_code,phase FROM public.event_effects ORDER BY event_code,phase,sort_order');
+ const grouped=new Map();for(const {event_code,...link} of links.rows){if(!grouped.has(event_code))grouped.set(event_code,[]);grouped.get(event_code).push(link);}
+ for(const row of rows){row.probability=Number(row.probability)*100;row.systematic_effects=grouped.get(row.code)??[];}
+ }
  return rows;
 }
 const enriched={items:['icon_file','illustration_file'],sponsors:['description_key','slogan_key','logo_file','origin_destination_id','reach']};
