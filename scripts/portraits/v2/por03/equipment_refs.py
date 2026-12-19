@@ -22,7 +22,13 @@ def verify_equipment_refs(root, manifest, species, *, approval=None):
         raise ValueError("EQUIPMENT_REFERENCE_INVALID")
     for path, expected in refs.items():
         data = local_bytes(root, path)
-        actual = hashlib.sha1(("blob %d" % len(data)).encode()+b"\0"+data).hexdigest()
+        def git_blob_sha(raw):
+            return hashlib.sha1(("blob %d" % len(raw)).encode()+b"\0"+raw).hexdigest()
+        actual = git_blob_sha(data)
+        # Existing Windows checkouts may have CRLF for these three JSON files.
+        # Only the approved LF-equivalent bytes are accepted; all other changes fail.
+        if approval is not None and actual != expected:
+            actual = git_blob_sha(data.replace(b"\r\n", b"\n"))
         if actual != expected:
             raise ValueError("EQUIPMENT_REFERENCE_DIGEST_MISMATCH:"+path)
     name = f"scripts/portraits/v2/catalogues/{species}-male-equipment-staging.json"

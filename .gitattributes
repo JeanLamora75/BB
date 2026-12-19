@@ -13,6 +13,10 @@
 /scripts/portraits/v2/** -text
 /docs/portraits/** -text
 /data/references/races.json -text
+# Equipment references are verified against the approved Git blob on Windows as well.
+/data/references/positions.json text eol=lf
+/locales/fr/positions.json text eol=lf
+/locales/en/positions.json text eol=lf
 /docs/architecture/por01/bundle/** -text
 
 # Canonical World Map data bytes across Windows and Linux.

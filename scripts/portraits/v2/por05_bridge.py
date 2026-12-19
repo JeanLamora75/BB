@@ -2,6 +2,7 @@
 from contextlib import contextmanager
 import base64
 import json
+import re
 import sys
 from pathlib import Path
 from PIL import features, __version__ as pillow_version
@@ -96,6 +97,15 @@ def main():
             else:
                 code = "INVALID_CONFIG"
             result = {"error": code}
+            # Forward bounded machine-readable diagnostics without exposing paths
+            # or arbitrary exception text to portrait clients.
+            diagnostic = exc.diagnostics[0] if exc.diagnostics else {}
+            detail = diagnostic.get("detail", "")
+            reason = diagnostic.get("code", "")
+            if isinstance(reason, str) and re.fullmatch(r"[A-Z0-9_]{1,100}", reason):
+                result["diagnostic"] = reason
+                if isinstance(detail, str) and re.fullmatch(r"EQUIPMENT_[A-Z0-9_]+(?::(?:data|locales|scripts|assets)/[a-zA-Z0-9_./-]+)?", detail) and len(detail) <= 240:
+                    result["diagnostic"] += ":" + detail
         except FileNotFoundError:
             result = {"error": "RESOURCE_UNAVAILABLE"}
         except TimeoutError:

@@ -76,7 +76,7 @@ export async function cachedPortrait(player,proof,profile,context){
  if(!master)return null;
  if(context?.position){
   try{return await renderEquippedPortrait(player,profile,context);}
-  catch(e){const code=e?.code??'EQUIPMENT_RENDER_FAILED';if(!equipmentWarnings.has(code)){equipmentWarnings.add(code);console.warn('[BB-CLUB] '+code);}}
+  catch(e){const code=e?.code??'EQUIPMENT_RENDER_FAILED',diagnostic=e?.diagnostic?code+' — '+e.diagnostic:code;if(!equipmentWarnings.has(diagnostic)){equipmentWarnings.add(diagnostic);console.warn('[BB-CLUB] '+diagnostic);}}
  }
  return profile?(await store.variant(master,profile)).bytes:master.bytes;
 }
