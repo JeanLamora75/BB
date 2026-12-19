@@ -1,7 +1,7 @@
 -- BB: shared business definitions (11 tables). No seed.
 CREATE TABLE IF NOT EXISTS public.triggers (
   code text PRIMARY KEY CHECK (code ~ '^[a-z][a-z0-9_]*$'),
-  type text NOT NULL CHECK (type IN ('daily','consume','equip','match_validated')),
+  type text NOT NULL CHECK (type IN ('daily','consume','equip','match_validated','training')),
   parameters jsonb NOT NULL DEFAULT '{}' CHECK (jsonb_typeof(parameters)='object')
 );
 
@@ -104,6 +104,8 @@ CREATE TABLE IF NOT EXISTS public.items (
 );
 
 -- Creation timestamps: existing rows remain NULL; new rows receive the server timestamp.
+ALTER TABLE public.triggers DROP CONSTRAINT IF EXISTS triggers_type_check;
+ALTER TABLE public.triggers ADD CONSTRAINT triggers_type_check CHECK (type IN ('daily','consume','equip','match_validated','training'));
 ALTER TABLE public.triggers ADD COLUMN IF NOT EXISTS created_at timestamptz;
 ALTER TABLE public.triggers ALTER COLUMN created_at SET DEFAULT CURRENT_TIMESTAMP;
 ALTER TABLE public.conditions ADD COLUMN IF NOT EXISTS created_at timestamptz;
