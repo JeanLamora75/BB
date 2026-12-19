@@ -110,6 +110,7 @@ ALTER TABLE public.triggers ADD COLUMN IF NOT EXISTS created_at timestamptz;
 ALTER TABLE public.triggers ALTER COLUMN created_at SET DEFAULT CURRENT_TIMESTAMP;
 ALTER TABLE public.conditions ADD COLUMN IF NOT EXISTS created_at timestamptz;
 ALTER TABLE public.conditions ALTER COLUMN created_at SET DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE public.outcomes ADD COLUMN IF NOT EXISTS next_resolution_code text REFERENCES public.resolutions(code);
 ALTER TABLE public.resolutions ADD COLUMN IF NOT EXISTS created_at timestamptz;
 ALTER TABLE public.resolutions ALTER COLUMN created_at SET DEFAULT CURRENT_TIMESTAMP;
 ALTER TABLE public.effects ADD COLUMN IF NOT EXISTS created_at timestamptz;
