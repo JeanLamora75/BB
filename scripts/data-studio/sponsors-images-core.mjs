@@ -29,6 +29,7 @@ export async function inspectSponsorsImages(client,database,report=()=>{}){
  const places=placeInventory(tables.map(t=>t.name));
  if(geo==='partial'||places==='partial'||(places==='complete'&&geo!=='complete'))return fail('referentiels incomplets (geographie='+geo+', etablissements='+places+')');
  const expected=[...base,...(tables.some(t=>t.name==='players')&&geo==='complete'&&places==='complete'?['players']:[]),...(geo==='complete'?geographyTables:[]),...(places==='complete'?placeTables:[])];
+ if(tables.some(t=>t.name==='event_effects'))expected.push('event_effects');
  if(tables.some(t=>t.name==='player_generation_receipts')){
   if(!expected.includes('players'))return fail('registre generation sans players');
   if(await inspectGenerationReceipts(client,database)!=='ready')return fail('registre generation incompatible');
