@@ -115,6 +115,14 @@ ALTER TABLE public.resolutions ADD COLUMN IF NOT EXISTS created_at timestamptz;
 ALTER TABLE public.resolutions ALTER COLUMN created_at SET DEFAULT CURRENT_TIMESTAMP;
 ALTER TABLE public.effects ADD COLUMN IF NOT EXISTS created_at timestamptz;
 ALTER TABLE public.effects ALTER COLUMN created_at SET DEFAULT CURRENT_TIMESTAMP;
+CREATE TABLE IF NOT EXISTS public.event_effects (
+  event_code text NOT NULL REFERENCES public.events(code),
+  effect_code text NOT NULL REFERENCES public.effects(code),
+  phase text NOT NULL CHECK (phase IN ('start','end')),
+  sort_order integer NOT NULL CHECK (sort_order >= 0),
+  PRIMARY KEY(event_code,phase,effect_code),
+  UNIQUE(event_code,phase,sort_order)
+);
 ALTER TABLE public.events ADD COLUMN IF NOT EXISTS created_at timestamptz;
 ALTER TABLE public.events ALTER COLUMN created_at SET DEFAULT CURRENT_TIMESTAMP;
 ALTER TABLE public.sponsors ADD COLUMN IF NOT EXISTS created_at timestamptz;
