@@ -40,6 +40,7 @@ export async function previewEvent(db,input,random=Math.random){
  if(!input.forceOccurrence&&random()>=event.probability){result.reason='probability';return result;}
  const links=await db.query('SELECT effect_code,phase FROM public.event_effects WHERE event_code=$1 ORDER BY phase,sort_order',[event.code]);
  const effects=await readEffects(db,[...new Set(links.rows.map(x=>x.effect_code))]);
+ for(const link of links.rows){const effect=effects.get(link.effect_code);if(!['start','end'].includes(link.phase)||effect.modality!=='instant')throw bad('Effet systématique incompatible : '+link.effect_code);if(link.phase==='start'&&effect.type==='stat_delta'&&effect.metric==='treasury'&&effect.target!=='team')throw bad('Coût incompatible');}
  const phaseEffects=phase=>links.rows.filter(x=>x.phase===phase).map(x=>effects.get(x.effect_code));
  const start=applyEffects(state,phaseEffects('start'));
  const simulation=await simulateResolution(db,{...resolution,state:start.after,origin:context.trigger==='training'?'training':null,forcedCode:input.forcedCode??null,conditionResults:input.conditionResults??{}});
