@@ -75,6 +75,23 @@ export async function validateExternalReferences(table,input,old=null,options={}
  return {warnings,fingerprints};
 }
 export async function saveRecord(db,table,input,code,options={}){
+ if(table==='events'&&Object.hasOwn(input,'systematic_effects')){
+  const {systematic_effects:links,...record}=input;
+  if(!Array.isArray(links)||links.length>200)throw invalid('Associations systématiques invalides');
+  const seen=new Set();
+  for(const link of links){if(!link||!['start','end'].includes(link.phase)||typeof link.effect_code!=='string'||!/^[a-z][a-z0-9_]{0,79}$/.test(link.effect_code))throw invalid('Association systématique invalide');const key=link.phase+':'+link.effect_code;if(seen.has(key))throw invalid('Effet systématique dupliqué');seen.add(key);}
+  return db.transaction(async client=>{
+   await client.query('SET TRANSACTION ISOLATION LEVEL SERIALIZABLE');
+   const saved=await saveRecord(client,table,record,code,options);
+   const id=saved.code;
+   for(const link of links){const found=await client.query("SELECT code FROM public.effects WHERE code=$1 AND NOT archived AND modality='instant'",[link.effect_code]);if(!found.rows.length)throw invalid('Effet systématique inconnu ou incompatible');}
+   await client.query('DELETE FROM public.event_effects WHERE event_code=$1',[id]);
+   const order={start:0,end:0};
+   for(const link of links)await client.query('INSERT INTO public.event_effects(event_code,effect_code,phase,sort_order) VALUES($1,$2,$3,$4)',[id,link.effect_code,link.phase,order[link.phase]++]);
+   return saved;
+  });
+ }
+
  const extras=enriched[table]??[];
  let old=null;
  if(code!==undefined&&extras.some(k=>Object.hasOwn(input,k))){
@@ -110,7 +127,7 @@ const incoming=Object.freeze({
  conditions:[['events','condition_code','code','Événements'],['effects','duration_condition_code','code','Effets conditionnels']],
  sponsors:[['objectives','sponsor_code','code','Objectifs']],
  resolutions:[['events','resolution_code','code','Événements'],['items','resolution_code','code','Objets'],['outcomes','resolution_code','code','Résultats'],['outcomes','next_resolution_code','code','Résolutions secondaires']],
- effects:[['outcome_effects','effect_code','outcome_code','Résultats associés'],['objective_rewards','effect_code','objective_code','Objectifs récompensés']],
+ effects:[['event_effects','effect_code','event_code','Événements systématiques'],['outcome_effects','effect_code','outcome_code','Résultats associés'],['objective_rewards','effect_code','objective_code','Objectifs récompensés']],
  objectives:[['objective_rewards','objective_code','effect_code','Récompenses associées']],
  events:[],items:[['effects','reference_code','code','Effets sur inventaire']]
 });
