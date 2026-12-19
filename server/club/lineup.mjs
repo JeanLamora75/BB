@@ -21,7 +21,7 @@ export function createLineupService(pool){
  async function read(account){
   const {rows:[row]}=await pool.query('SELECT c.id,c.lineup FROM bb_game.clubs c JOIN bb_game.managers m ON m.id=c.manager_id WHERE m.account_id=$1 AND c.initialized_at IS NOT NULL',[account]);
   if(!row||!row.lineup)fail(409);
-  const {rows:players}=await pool.query("SELECT id,first_name,last_name,position_id,status,injury_until FROM public.players WHERE club_id=$1 AND status='active' ORDER BY position_id,id",[row.id]);
+  const {rows:players}=await pool.query("SELECT id,first_name,last_name,position_id,status,injury_until,ma,st,ag,av,skills FROM public.players WHERE club_id=$1 AND status='active' ORDER BY position_id,id",[row.id]);
   const lineup=Object.fromEntries(modes.map(mode=>{const f=row.lineup[mode];if(!f)fail(409);const tactic_id=Object.hasOwn(f,'tactic_id')?f.tactic_id:defaultTactic[mode];if(!tacticalCatalog.tactics.some(t=>t.id===tactic_id&&t.mode===mode))fail(409);return [mode,{...f,tactic_id}];}));
   return {lineup,players,version:version(row.lineup),catalog:tacticalCatalog,catalogVersion,rawLineup:row.lineup};
  }

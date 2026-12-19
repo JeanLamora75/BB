@@ -296,7 +296,19 @@
 .rb-lineup-reserve button:not(:first-child){padding:4px;min-width:26px}
 .rb-lineup-rank{display:grid;place-items:center;flex:none;width:1.55em;height:1.55em;background:#d7bf98;color:#614324;border-radius:50%;font-weight:bold}
 .rb-lineup-reserve img{width:clamp(36px,3.8vw,60px);height:clamp(36px,3.8vw,60px);flex:none;object-fit:cover;border-radius:4px}
-.rb-lineup-reserve-name{min-width:0;overflow-wrap:anywhere}
+.rb-lineup-reserve-summary{display:grid;flex:1;min-width:0;gap:4px}
+.rb-lineup-reserve-name{min-width:0;overflow-wrap:anywhere;font-weight:600}
+.rb-lineup-player-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+.rb-lineup-player-stat{display:grid;justify-items:center;gap:1px;padding:2px;background:#e6d3ad;border:1px solid #cbb38a;border-radius:4px;color:#39291c;line-height:1.15}
+.rb-lineup-player-stat small{font-size:.68em;font-weight:600}
+.rb-lineup-player-stat strong{font-size:.95em}
+.rb-lineup-player-skills{font-size:.76em;line-height:1.25;color:#634d35;overflow-wrap:anywhere}
+.rb-lineup-player-tooltip{position:fixed;z-index:50;display:grid;gap:6px;max-width:min(320px,calc(100vw - 16px));width:max-content;padding:10px 12px;border:1px solid #a68b60;border-radius:6px;background:#f7ecd5;color:#39291c;box-shadow:0 4px 14px #0005;pointer-events:none;font-size:clamp(12px,1vw,18px)}
+.rb-lineup-player-tooltip[hidden]{display:none}
+.rb-lineup-tooltip-name{font-family:Georgia,serif;color:#812b21;overflow-wrap:anywhere}
+.rb-lineup-tooltip-position{font-size:.82em;color:#594936}
+.rb-lineup-player-tooltip .rb-lineup-player-stat{min-width:2.6em;padding:4px 6px}
+.rb-lineup-player-tooltip .rb-lineup-player-skills{font-size:.85em}
 .rb-lineup-bench-help{padding-top:8px;border-top:1px solid #c7b28e}
 @media(max-width:1000px),(orientation:portrait){
  .rb-lineup{height:auto;min-height:100%}
