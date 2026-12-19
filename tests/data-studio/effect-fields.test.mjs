@@ -2,9 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {effectFields,setEffectField} from '../../admin/data-studio/editors/effect-fields.mjs';
 test('no type hides all effect-specific inputs',()=>{const s=effectFields('','','','');assert.equal(s.selected,false);assert.equal(s.reference,null);assert.deepEqual(s.modalities,[]);});
-test('all seven effect types preserve their existing modality rules',()=>{
+test('all eight effect types preserve their modality rules',()=>{
  for(const t of ['item_add','item_remove','injury_add','injury_remove'])assert.deepEqual(effectFields(t,'','','').modalities,['instant']);
- for(const t of ['skill_add','skill_remove'])assert.deepEqual(effectFields(t,'','','').modalities,['permanent','matches','days','equipment','condition']);
+ for(const t of ['skill_add','skill_remove'])assert.deepEqual(effectFields(t,'','','').modalities,['permanent','matches','days','hours','equipment','condition']);
+ assert.deepEqual(effectFields('medical_unavailability','character','','hours').modalities,['hours']);
  assert.deepEqual(effectFields('stat_delta','team','treasury','').modalities,['instant']);
  assert.equal(effectFields('stat_delta','character','ma','days').duration,true);
  assert.equal(effectFields('stat_delta','character','ma','condition').condition,true);
