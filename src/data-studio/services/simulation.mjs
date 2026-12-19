@@ -25,8 +25,10 @@ export function validateState(input){
   if(a.modality==='equipment'&&!code(a.source))throw bad('Source équipement requise');
   return {...a};
  });
+ if(s.active.filter(isTrainingBonus).length>1)throw bad('Bonus d’entraînement multiples');
  return s;
 }
+export function isTrainingBonus(a){return a.origin==='training'&&a.target==='character'&&a.type==='stat_delta'&&['st','ag','ma'].includes(a.metric)&&a.delta>0;}
 export function statKey(e){return e.target==='coach'?'coach_popularity':e.metric;}
 export function snapshot(input){
  const s=copy(input),effective=Object.fromEntries(numbers.map(k=>[k,s[k]]));let skills=[...s.skills];
@@ -56,6 +58,7 @@ export function applyEffects(input,effects,{source=null,origin=null,conditionRes
     if(!conditionResults[e.duration_condition_code]){trace.push({code:e.code,key,skipped:true});continue;}
    }
    if(s.active.length>=1000)throw bad('Trop de modificateurs');
+   if(isTrainingBonus({...e,origin,delta:e.value})&&s.active.some(isTrainingBonus))throw bad('Bonus d’entraînement déjà actif');
    s.active.push({code:e.code,type:e.type,target:e.target,metric:e.metric,reference_code:e.reference_code,delta:e.value,modality:e.modality,remaining:e.duration,source,origin,condition_code:e.duration_condition_code});
   }else if(e.type==='stat_delta'){
    let n=s[key]+e.value;if(gauges.includes(key))n=Math.max(0,Math.min(100,n));if(attrs.includes(key))n=Math.max(1,n);
