@@ -52,5 +52,23 @@
   },
   "dead": {
     "name": "Décès"
+  },
+  "bruise": {
+    "name": "Contusion"
+  },
+  "muscle_cramp": {
+    "name": "Crampe musculaire"
+  },
+  "muscle_strain": {
+    "name": "Élongation musculaire"
+  },
+  "minor_sprain": {
+    "name": "Entorse légère"
+  },
+  "muscle_contracture": {
+    "name": "Contracture musculaire"
+  },
+  "minor_cut": {
+    "name": "Coupure superficielle"
   }
 }
