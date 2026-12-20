@@ -20,7 +20,8 @@ export function createTravelReadService(pool){
  return {async options(accountId){
   const club=await readTravelClub(pool,accountId);
   const destinations=await readAdjacentDestinations(pool,club.current_destination_id);
-  const {rows:[pending]}=await pool.query("SELECT id FROM bb_game.club_travels WHERE club_id=$1 AND status='pending_choice'",[club.id]);
+  const {rows:[row]}=await pool.query('SELECT bb_game.lock_pending_travel($1::uuid) AS value',[accountId]);
+  const pending=row.value;
   let config=null;
   try{config=await loadTravelConfiguration(pool);assertTravelResources(config);}catch(error){if(![400,404,409].includes(error.status))throw error;config=null;}
   const reason=pending?'pending_choice':!config?'invalid_configuration':club.treasury<config.treasuryCost?'insufficient_treasury':null;
