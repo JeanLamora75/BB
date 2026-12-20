@@ -147,11 +147,12 @@ export function createAuthHandler({store, clubInitialization=null, lineupService
           if(req.headers.origin!==origin)throw error(403);
           const data=await fields(req);
           if(!validToken(data.csrf)||!equal(data.csrf,cookie(req,csrfName)))throw error(403);
-          return json(409,{error:'training_disabled'});
+          return json(409,{error:'training_disabled',commandId:data.commandId??null,settled:false,definitive:true});
         }
         if(req.method==='GET'){
+          if(!trainingService)return json(503,{error:'training_configuration_unavailable'});
           const csrf=cookie(req,csrfName);const value=validToken(csrf)?csrf:token();
-          return send(req,res,200,JSON.stringify({...await trainingService?.read(session.account_id),enabled:false,reason:'training_disabled',csrf:value}),'application/json; charset=utf-8',{'Set-Cookie':set(csrfName,value,3600)});
+          return send(req,res,200,JSON.stringify({...await trainingService.read(session.account_id),enabled:false,reason:'training_disabled',csrf:value}),'application/json; charset=utf-8',{'Set-Cookie':set(csrfName,value,3600)});
         }
         return send(req,res,405,'Méthode non autorisée',undefined,{Allow:'GET, POST'});
       }
