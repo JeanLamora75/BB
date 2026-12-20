@@ -30,12 +30,15 @@ export function mount({root,signal,request,navigate}){
  const actions=el('div',undefined,'rb-player-actions');for(const [label,img] of [['Entraîner','training'],['Détails','search'],['Actions',null]]){const b=el('button');b.type='button';if(img)b.append(icon(img));b.append(el('span',label));if(label==='Entraîner')b.addEventListener('click',()=>showTraining(),{signal});else if(label==='Détails')b.addEventListener('click',()=>{tab=0;renderDetail();},{signal});else{b.disabled=true;b.title='Fonctionnalité indisponible';}actions.append(b);}detail.append(actions);if(training)void renderTraining(p);
  }
  async function refreshTrainingRoster(){
-  try{const sr=await request('/api/session');if(!sr.ok)throw Error();const session=await sr.json();const cr=await request('/api/clubs/'+encodeURIComponent(session.clubId));if(!cr.ok)throw Error();const club=await cr.json();if(signal?.aborted)return;const id=selected?.id;players=club.players;selected=players.find(p=>p.id===id)??null;render();}catch{if(!signal?.aborted)activityPanel.append(el('p','Actualisation impossible. Rechargez la page.'));}
+  try{const sr=await request('/api/session');if(!sr.ok)throw Error();const session=await sr.json();const cr=await request('/api/clubs/'+encodeURIComponent(session.clubId));if(!cr.ok)throw Error();const club=await cr.json();if(signal?.aborted)return;const id=selected?.id;players=club.players;selected=players.find(p=>p.id===id)??null;render();return true;}catch{if(!signal?.aborted)activityPanel.append(el('p','Actualisation impossible. Rechargez la page.'));return false;}
  }
  async function showTraining(){
   training=true;activityPanel.hidden=false;layout.classList.add('rb-training-layout');title.textContent='Équipe / Entraînement';
   for(const b of tabs.querySelectorAll('button')){b.removeAttribute('aria-current');if(b.textContent==='Entraînement')b.setAttribute('aria-current','page');}
   renderDetail();
+ }
+ function trainingEligible(p,a,data){
+  return data.enabled===true&&a.valid===true&&p.status==='active'&&!p.medically_unavailable&&!p.has_active_training_bonus&&Number(p.fatigue)+a.fatigueCost<=100&&Number(data.treasury)>=a.treasuryCost;
  }
  function trainingConfirmation(p,a,data){
   const dialog=el('dialog',undefined,'rb-training-dialog');
@@ -48,7 +51,7 @@ export function mount({root,signal,request,navigate}){
   const durations=Object.values(a.injuryDurations??{}).map(Number);
   if(durations.length)dialog.append(el('p','Indisponibilité possible : '+Math.min(...durations)+' à '+Math.max(...durations)+' h'));
   dialog.append(el('p','Les coûts s’appliquent à toute tentative résolue. Aucun coût avant confirmation.'),el('p','Exécution actuellement verrouillée par le serveur.'));
-  const confirm=el('button','Confirmer');confirm.disabled=data.enabled!==true||!trainingRequest;dialog.append(close,confirm);
+  const confirm=el('button','Confirmer');confirm.disabled=!trainingEligible(p,a,data)||!trainingRequest;dialog.append(close,confirm);
   let submitting=false;
   dialog.addEventListener('cancel',event=>{if(submitting)event.preventDefault();});
   confirm.addEventListener('click',async()=>{
@@ -59,7 +62,7 @@ export function mount({root,signal,request,navigate}){
     const reply=await trainingRequest.submit({playerId:p.id,eventCode:a.eventCode,csrf:data.csrf,enabled:data.enabled});
     if(signal?.aborted||!dialog.open)return;
     if(reply.status==='settled'){
-     await renderTrainingResult(dialog,reply.result,{signal,injuryLabel:code=>label('injuries',code),onContinue:()=>{dialog.close();void refreshTrainingRoster();}});
+     await renderTrainingResult(dialog,reply.result,{signal,injuryLabel:code=>label('injuries',code),onContinue:()=>{dialog.close();void refreshTrainingRoster();},onRetry:async()=>{dialog.close();if(!await refreshTrainingRoster())return;try{const response=await request('/api/club/training');if(!response.ok)throw Error();const fresh=await response.json();const player=players.find(x=>x.id===p.id),activity=fresh.activities?.find(x=>x.eventCode===a.eventCode);if(!signal?.aborted&&player&&activity&&trainingEligible(player,activity,fresh))trainingConfirmation(player,activity,fresh);}catch{if(!signal?.aborted)activityPanel.append(el('p','Impossible de vérifier l’éligibilité.'));}}});
     }else{
      state.textContent=reply.status==='unresolved'?'Commande non résolue. Réessayer uniquement cette même commande.':reply.reason??'Commande refusée';
      confirm.textContent='Récupérer la commande';confirm.disabled=reply.status!=='unresolved';close.disabled=false;
@@ -84,7 +87,7 @@ export function mount({root,signal,request,navigate}){
     card.append(image,el('h3',label));
     if(a.valid){const blockers=[];if(p.has_active_training_bonus)blockers.push('Bonus actif');if(p.medically_unavailable||p.status!=='active')blockers.push('Joueur indisponible');if(Number(p.fatigue)+a.fatigueCost>100)blockers.push('Fatigue maximale dépassée');if(Number(data.treasury)<a.treasuryCost)blockers.push('Trésorerie insuffisante');card.append(el('p','Caractéristique : '+val(p.effective?.[a.metric])+' → '+val(Number(p.effective?.[a.metric])+a.bonus)),el('p',blockers.join(' · ')||'Exécution verrouillée par le serveur'));card.append(el('p','Coût : '+money(a.treasuryCost)+' · Fatigue : +'+a.fatigueCost),el('p','Bonus potentiel : +'+a.bonus),el('p','Réussite : '+(a.probabilities.success*100).toFixed(0)+' %'));}
     else card.append(el('p','Configuration indisponible'));
-    const b=el('button','Entraîner');b.disabled=true;card.append(b);if(a.valid){const preview=el('button','Voir les conditions');preview.type='button';preview.addEventListener('click',()=>trainingConfirmation(p,a,data),{signal});card.append(preview);}panel.append(card);
+    const b=el('button','Entraîner');b.disabled=!trainingEligible(p,a,data);b.addEventListener('click',()=>trainingConfirmation(p,a,data),{signal});card.append(b);if(a.valid){const preview=el('button','Voir les conditions');preview.type='button';preview.addEventListener('click',()=>trainingConfirmation(p,a,data),{signal});card.append(preview);}panel.append(card);
    }
   }catch{if(panel.isConnected)panel.append(el('p','Configuration des entraînements indisponible.'));}
  }
