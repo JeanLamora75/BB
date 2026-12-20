@@ -106,3 +106,25 @@ td:last-child{min-width:190px}td:last-child button{margin-bottom:4px}
 dialog[data-player-generation]{width:min(94vw,1100px);max-height:90vh;overflow:auto;}
 .players-generation-preview{max-height:45vh;overflow:auto;}
 .players-generation-preview pre{white-space:pre-wrap;overflow-wrap:anywhere;}
+
+/* Resolution editor only: wide, compact outcome rows. */
+#editor.edit-dialog:has(#resolutionEditor:not([hidden])){width:min(1700px,calc(100vw - 32px));max-width:calc(100vw - 32px)}
+#resolutionEditor .table-wrap{overflow-x:auto}
+#resolutionEditor .table-wrap>table{width:100%;min-width:1060px;table-layout:fixed}
+#resolutionEditor .table-wrap>table>thead th:nth-child(1){width:18%}
+#resolutionEditor .table-wrap>table>thead th:nth-child(2){width:8%}
+#resolutionEditor .table-wrap>table>thead th:nth-child(3){width:29%}
+#resolutionEditor .table-wrap>table>thead th:nth-child(4){width:21%}
+#resolutionEditor .table-wrap>table>thead th:nth-child(5){width:19%}
+#resolutionEditor .table-wrap>table>thead th:nth-child(6){width:5%}
+#resolutionEditor .sp-resolution-row td{vertical-align:middle;padding:6px;min-width:0;white-space:normal}
+#resolutionEditor .sp-resolution-row input,#resolutionEditor .sp-resolution-row select{width:100%;min-width:0;margin:0}
+#resolutionEditor .sp-resolution-row .effect-links{min-width:0}
+#resolutionEditor .effect-links ol{margin:0;padding:0;list-style:none;counter-reset:resolution-effect}
+#resolutionEditor .effect-links li{display:flex;align-items:center;gap:4px;margin:2px 0;counter-increment:resolution-effect}
+#resolutionEditor .effect-links li::before{content:counter(resolution-effect) ".";flex:none}
+#resolutionEditor .effect-links li span{display:inline;flex:1;min-width:0;overflow-wrap:anywhere}
+#resolutionEditor .sp-resolution-row button{width:auto;min-width:26px;padding:4px 7px;flex:none;margin:0}
+#resolutionEditor .resolution-add-effect{display:flex;align-items:center;gap:5px}
+#resolutionEditor .resolution-add-effect select{flex:1;min-width:0}
+#resolutionEditor .effect-links p{margin:0}
