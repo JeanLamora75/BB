@@ -30,7 +30,7 @@ async function fields(req) {
   return out;
 }
 
-export function createAuthHandler({store, clubInitialization=null, lineupService=null, mailer=null, secure=false, now=Date.now}={}) {
+export function createAuthHandler({store, clubInitialization=null, lineupService=null, trainingService=null, mailer=null, secure=false, now=Date.now}={}) {
   const allow = limiter({now});
   const allowIp = limiter({now,keyLimit:20,globalLimit:40});
   const cookieOptions={secure};
@@ -151,7 +151,7 @@ export function createAuthHandler({store, clubInitialization=null, lineupService
         }
         if(req.method==='GET'){
           const csrf=cookie(req,csrfName);const value=validToken(csrf)?csrf:token();
-          return send(req,res,200,JSON.stringify({enabled:false,reason:'training_disabled',csrf:value}),'application/json; charset=utf-8',{'Set-Cookie':set(csrfName,value,3600)});
+          return send(req,res,200,JSON.stringify({...await trainingService?.read(session.account_id),enabled:false,reason:'training_disabled',csrf:value}),'application/json; charset=utf-8',{'Set-Cookie':set(csrfName,value,3600)});
         }
         return send(req,res,405,'Méthode non autorisée',undefined,{Allow:'GET, POST'});
       }
