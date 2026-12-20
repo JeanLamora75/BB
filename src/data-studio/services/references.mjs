@@ -15,6 +15,18 @@ export const domain={...domainConfig,
  positions:Object.fromEntries(shared.positions.positions.map(({id})=>[id,names('positions',id)])),
  skills:Object.fromEntries(shared.skills.skills.map(({id,engineId})=>[id,[...names('skills',id),engineId]]))
 };
+export async function refreshInjuryDomain(){
+ const catalogue=await loadSharedReferences();
+ const localization=await loadLocalization();
+ const next=Object.fromEntries(catalogue.injuries.injuries.map(({id,...injury})=>{
+  const key='injuries.'+translationId(id)+'.name';
+  const en=localization.catalogs.get('en')?.get(key)??key;
+  const fr=localization.catalogs.get('fr')?.get(key)??en;
+  return [id,{fr,en,...injury}];
+ }));
+ domain.injuries=next;
+ return next;
+}
 import {validImageName,readImageFile} from './image-files.mjs';
 import {validDestination} from './destinations.mjs';
 import {isGeography,validCode,validGeographyKey,assertCapital} from './geography.mjs';
