@@ -98,7 +98,7 @@ async function start() {
   const navigation = new Navigation(repository, isLab ? demoScenario(repository, 'S01') : geographicView(repository), viewport());
   let travelOptions=await readTravelOptions();
   let confirmingDestinationId=null;
-  let travelBusy=false, travelResult=null, departureCommand=null, travelMessage='';
+  let travelBusy=false, travelResult=null, departureCommand=null, choiceCommand=null, travelMessage='';
   let currentDestination=repository.getDestination(travelOptions?.currentDestinationId)??null;
   let adjacentIds=new Set((travelOptions?.destinations??[]).map(d=>d.id));
   const destinationOption=id=>travelOptions?.destinations?.find(d=>d.id===id);
@@ -228,6 +228,30 @@ async function start() {
       travelMessage=departureCommand?'Résultat non confirmé. Réessayez la même commande.':error.message;
     }finally{travelBusy=false;draw();}
   }
+  async function submitTravelChoice(code){
+    if(travelBusy||travelResult?.status!=='pending_choice')return;
+    if(!travelResult.choices.some(c=>c.code===code&&c.available))return;
+    if(choiceCommand&&choiceCommand.choiceCode!==code)return;
+    choiceCommand??={travelId:travelResult.travelId,version:travelResult.version,choiceCode:code,commandId:crypto.randomUUID()};
+    travelBusy=true;travelMessage='';draw();
+    try{
+      const response=await fetch('/api/club/travel/resolve',{method:'POST',credentials:'same-origin',cache:'no-store',
+        headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body:new URLSearchParams({...choiceCommand,csrf:travelOptions?.csrf??''})});
+      const result=await response.json();
+      if(!response.ok){
+        if(result.definitive===true)choiceCommand=null;
+        throw Error(result.error||'Choix indisponible');
+      }
+      choiceCommand=null;travelResult=result;
+      travelMessage=result.status==='pending_choice'?'Voyage en attente de résolution.':'Voyage terminé.';
+      travelOptions=await readTravelOptions();
+      currentDestination=repository.getDestination(result.currentDestinationId)??null;
+      adjacentIds=new Set((travelOptions?.destinations??[]).map(d=>d.id));
+    }catch(error){
+      travelMessage=choiceCommand?'Résultat non confirmé. Réessayez le même choix.':error.message;
+    }finally{travelBusy=false;draw();}
+  }
   function transition(result, restore = null, preserveGroup = false) {
     if(!departureCommand)confirmingDestinationId=null;
     interaction.cancel();
@@ -245,6 +269,15 @@ async function start() {
     $('panel-kind').textContent = (isLab?'Simulation · ':'Consultation · ') + { world: 'Carte du monde', region: 'Région', destination: 'Destination', challenge: 'Défi simulé' }[view.kind];
     panel.replaceChildren(); drawMap();
     if(!isLab&&!isFounding&&travelMessage)context('Voyage',[travelMessage]);
+    if(!isLab&&!isFounding&&travelResult?.status==='pending_choice'){
+      title.textContent='Événement de voyage';
+      context('Voyage en cours',[repository.getDestination(travelResult.destinationId)?.americanName??travelResult.destinationId]);
+      for(const choice of travelResult.choices??[]){
+        context(choice.name_key??choice.code,[choice.description_key??'',...(!choice.available?[choice.reason??'Choix indisponible']:[])]);
+        button('Choisir','travel-choice:'+choice.code,true,travelBusy||!choice.available||!!choiceCommand&&choiceCommand.choiceCode!==choice.code);
+      }
+      return;
+    }
     if (view.kind === 'world') {
       title.textContent = 'Les régions';
       const regions = navigation.getRegions();
@@ -314,6 +347,7 @@ async function start() {
       if(!travelAvailable(id)||departureCommand)return;
       confirmingDestinationId=id;draw();focusKey('travel-cancel');
     }
+    else if(!isLab&&!isFounding&&key.startsWith('travel-choice:'))submitTravelChoice(key.slice(14));
     else if(!isLab&&!isFounding&&key.startsWith('travel-confirm:'))submitDeparture(key.slice(15));
     else if(!isLab&&!isFounding&&key==='travel-cancel'){
       const id=confirmingDestinationId;confirmingDestinationId=null;draw();focusKey('travel:'+id);
