@@ -22,7 +22,7 @@ export async function attachResolutionEditor({labelFor,allowedRow,fields,panel,a
   panel.querySelector('[data-generate]').disabled=!['dice','fixed'].includes(method.value);
   for(const [i,row] of entries.entries()){
    const tr=document.createElement('tr');tr.className='sp-resolution-row';
-   const field=(key,type,val,readonly=false)=>{const td=document.createElement('td'),input=document.createElement('input');input.type=type;input.value=val??'';input.readOnly=readonly;input.setAttribute('aria-label',key+' '+(i+1));if(type==='number')input.step='any';input.oninput=()=>{row[key]=type==='number'?(input.value===''?null:Number(input.value)):input.value;serial++;result.textContent='';syncForced();};td.append(input);tr.append(td);};
+   const field=(key,type,val,readonly=false)=>{const td=document.createElement('td'),input=document.createElement('input');input.type=type;input.value=val??'';input.readOnly=readonly;input.setAttribute('aria-label',key+' '+(i+1));if(key==='code'){input.title=row.code;input.onchange=()=>{input.title=input.value;};}if(type==='number')input.step='any';input.oninput=()=>{row[key]=type==='number'?(input.value===''?null:Number(input.value)):input.value;serial++;result.textContent='';syncForced();};td.append(input);tr.append(td);};
    field('code','text',row.code,row.original);
    if(method.value==='dice')field('face','number',row.face);
    else if(method.value==='weighted')field('weight','number',row.weight);
@@ -35,19 +35,20 @@ export async function attachResolutionEditor({labelFor,allowedRow,fields,panel,a
     for(const [text,step] of [['↑',-1],['↓',1]]){
      const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=text;b.setAttribute('aria-label',(step<0?'Monter ':'Descendre ')+id);b.disabled=j+step<0||j+step>=row.effects.length;b.onclick=()=>{[row.effects[j],row.effects[j+step]]=[row.effects[j+step],row.effects[j]];change();};li.append(b);
     }
-    const del=document.createElement('button');del.type='button';del.className='secondary';del.textContent='Retirer';del.setAttribute('aria-label','Retirer l’effet '+id+' du résultat '+(i+1));del.onclick=()=>{row.effects.splice(j,1);change();};li.append(del);list.append(li);
+    const del=document.createElement('button');del.type='button';del.className='secondary';del.textContent='×';del.title='Retirer l’effet';del.setAttribute('aria-label','Retirer l’effet '+id+' du résultat '+(i+1));del.onclick=()=>{row.effects.splice(j,1);change();};li.append(del);list.append(li);
    }
    if(!row.effects.length){const empty=document.createElement('p');empty.textContent='Aucun effet';links.append(empty);}
    links.append(list);
    const select=document.createElement('select');select.setAttribute('aria-label','Ajouter un effet au résultat '+(i+1));select.add(new Option('— Choisir un effet —',''));
    for(const e of effects.filter(e=>!e.archived&&allowedRow(e)&&!row.effects.includes(e.code)))select.add(new Option(effectLabel(e),e.code));
    const add=document.createElement('button');add.type='button';add.className='secondary';add.textContent='Associer';add.disabled=true;select.onchange=()=>{add.disabled=!select.value;};add.onclick=()=>{if(select.value&&!row.effects.includes(select.value)&&row.effects.length<100){row.effects.push(select.value);change();}};
-   links.append(select,add);
+   tr.append(links);
+   const addCell=document.createElement('td'),addGroup=document.createElement('div');addGroup.className='resolution-add-effect';add.textContent='+';add.setAttribute('aria-label','Associer l’effet sélectionné');add.title='Associer l’effet sélectionné';addGroup.append(select,add);addCell.append(addGroup);tr.append(addCell);
    const secondary=document.createElement('select');secondary.setAttribute('aria-label','Résolution secondaire du résultat '+(i+1));secondary.add(new Option('— Aucune résolution secondaire —',''));
    for(const r of resolutions.filter(r=>r.code!==code.value&&!r.archived&&(allowedRow(r)||r.code===row.next_resolution_code)))secondary.add(new Option(labelFor('resolutions',r),r.code));
    if(row.next_resolution_code&&!Array.from(secondary.options).some(o=>o.value===row.next_resolution_code))secondary.add(new Option(row.next_resolution_code,row.next_resolution_code));
-   secondary.value=row.next_resolution_code??'';secondary.onchange=()=>{row.next_resolution_code=secondary.value||null;serial++;result.textContent='';};links.append(secondary);tr.append(links);
-   const td=document.createElement('td'),remove=document.createElement('button');remove.type='button';remove.textContent='Retirer';remove.setAttribute('aria-label','Retirer le résultat '+(i+1));remove.onclick=()=>{if(row.original&&!confirm('Retirer explicitement ce résultat ? Les références existantes peuvent bloquer l’enregistrement.'))return;entries.splice(i,1);serial++;render();};td.append(remove);tr.append(td);tbody.append(tr);
+   secondary.value=row.next_resolution_code??'';secondary.onchange=()=>{row.next_resolution_code=secondary.value||null;serial++;result.textContent='';};const secondaryCell=document.createElement('td');secondaryCell.append(secondary);tr.append(secondaryCell);
+   const td=document.createElement('td'),remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.title='Retirer le résultat';remove.setAttribute('aria-label','Retirer le résultat '+(i+1));remove.onclick=()=>{if(row.original&&!confirm('Retirer explicitement ce résultat ? Les références existantes peuvent bloquer l’enregistrement.'))return;entries.splice(i,1);serial++;render();};td.append(remove);tr.append(td);tbody.append(tr);
   }
   syncForced();
  }
