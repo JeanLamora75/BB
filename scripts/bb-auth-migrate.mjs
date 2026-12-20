@@ -85,7 +85,7 @@ export async function migrateGameSchema(admin,secrets,target) {
           const {rows}=await db.query('SELECT version FROM bb_game.migrations WHERE version=$1',[m.version]);
           if(!rows.length){await db.query(m.sql);await db.query('INSERT INTO bb_game.migrations VALUES ($1,$2)',[m.version,m.checksum]);}
         }
-        await db.query(`GRANT SELECT ON bb_game.club_travels TO ${role};
+        await db.query(`REVOKE ALL ON bb_game.club_travels FROM ${role};
           GRANT EXECUTE ON FUNCTION bb_game.lock_travel_club(uuid),bb_game.lock_travel_roster(uuid),bb_game.lock_pending_travel(uuid),bb_game.start_club_travel(uuid,uuid,text,jsonb,jsonb),bb_game.settle_club_travel(uuid,uuid,integer,jsonb,integer,jsonb,jsonb) TO ${role};
           GRANT SELECT(name_key) ON public.destinations TO ${role};
           GRANT SELECT(name_key,description_key,availability_condition_code) ON public.outcomes TO ${role}`);
