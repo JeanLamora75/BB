@@ -73,6 +73,7 @@ function makeFilters(preserve=false){
 const sponsorView=createSponsorView({area:el('referenceArea'),table:el('referenceArea').querySelector('.table-wrap'),api,labelFor,fieldDisplay,incomplete,edit,button,status});
 function render(){
  if(!current)return;
+ el('eventSimulatorOpen').hidden=current!=='events';
  const d=config[current];el('head').replaceChildren();el('rows').replaceChildren();
  const h=document.createElement('tr');
  const columns=current==='items'&&!technical?[['icon_file','Icône'],['business_name','Nom métier'],['kind','Type'],['price','Prix'],['resolution_code','Résolution'],['__complete','Complétude'],['created_at','Créé le']]:current==='sponsors'&&!technical?[['logo_file','Logo'],['business_name','Nom métier'],['slogan_key','Slogan'],['origin_destination_id','Origine'],['reach','Rayonnement'],['__complete','Complétude'],['created_at','Créé le']]:[['business_name','Nom métier'],...(technical?[['code','Code technique']]:[]),...Object.entries(d.fields).filter(([k])=>technical||k!=='name_key').map(([k,f])=>[k,f.label]),['created_at','Créé le']];
@@ -108,7 +109,7 @@ async function edit(r={},duplicate=false){
  const priorPreview=el('effectPreview').closest('.effect-simulation-tab');if(priorPreview){priorPreview.before(el('effectPreview'));priorPreview.remove();}
  closeCsv();
  el('itemPreview').hidden=true;objectivePayload=null;eventPayload=null;el('objectiveEditor').hidden=true;el('eventEditor').hidden=true;el('effectPreview').hidden=true;el('resolutionEditor').hidden=true;resolutionPayload=null;
- const t=current,n=++epoch;geoTabs=null;el('form').noValidate=compactEditor(t);el('editor').classList.toggle('record-effect',t==='effects');el('editor').classList.toggle('record-geo',geography.includes(t));el('editor').classList.toggle('record-small',t==='regions');editing=duplicate?null:r.code||null;shared=false;closeEditor();el('dependencies').hidden=true;el('editorTitle').textContent=t==='effects'?(editing?ux('edit')+' — '+labelFor(t,r):ux('effect_new')):editing?'Modifier '+(geography.includes(t)?labelFor(t,r).replace(/ \[traduction manquante[^\]]*\]/g,''):labelFor(t,r)):'Nouvel enregistrement';el('fields').replaceChildren();
+ const t=current,n=++epoch;geoTabs=null;el('form').noValidate=compactEditor(t);el('editor').classList.toggle('record-event',t==='events');el('editor').classList.toggle('record-effect',t==='effects');el('editor').classList.toggle('record-geo',geography.includes(t));el('editor').classList.toggle('record-small',t==='regions');editing=duplicate?null:r.code||null;shared=false;closeEditor();el('dependencies').hidden=true;el('editorTitle').textContent=t==='effects'?(editing?ux('edit')+' — '+labelFor(t,r):ux('effect_new')):editing?'Modifier '+(geography.includes(t)?labelFor(t,r).replace(/ \[traduction manquante[^\]]*\]/g,''):labelFor(t,r)):'Nouvel enregistrement';el('fields').replaceChildren();
  if(editing){const groups=await api(endpoint(t)+'/'+editing+'/dependencies');if(n!==epoch||t!==current)return;showDependencies(groups);}
  const imageNames=['items','sponsors','territories','destinations'].includes(t)?await api('/api/image-files/'+t):[];const sponsorCatalog=(t==='sponsors'||compactEditor(t))?await api('/api/localization/catalog'):null;if(n!==epoch||t!==current)return;
  const generated=editing??(geography.includes(t)?'':generatedCode(t));const originalKey=editing?r.name_key:null;const nameInput=document.createElement('input');nameInput.placeholder='Nom métier en anglais';nameInput.maxLength=180;const existingName=(editing||duplicate)?contentLanguage.message(nameKey(t,r),{},true):null;nameInput.value=geography.includes(t)?(sponsorCatalog?.rows.find(x=>x.key===r.name_key)?.values[sponsorCatalog.config.defaultLanguage]??''):(existingName?.source==='en'&&!existingName.invalid?existingName.text:'');if(editing&&!nameInput.value)nameInput.placeholder=labelFor(t,r);const nameLabel=document.createElement('label');nameLabel.className='business-name-field';nameLabel.textContent='Nom métier de référence (anglais)';nameLabel.append(nameInput);el('fields').append(nameLabel);
@@ -268,10 +269,30 @@ async function edit(r={},duplicate=false){
  if(t==='resolutions'){resolutionPayload=await attachResolutionEditor({labelFor,allowedRow,fields:el('fields'),panel:el('resolutionEditor'),api,record:r,duplicate,active:()=>n===epoch&&t===current,status});if(n!==epoch||t!==current)return;}
  if(t==='objectives'){objectivePayload=await attachObjectiveEditor({labelFor,allowedRow,fields:el('fields'),panel:el('objectiveEditor'),api,record:r,active:()=>n===epoch&&t===current,status});if(n!==epoch||t!==current)return;}
  showEditor();
- if(t==='events'){const payload=await attachEventEditor({record:r,labelFor,allowedRow,fields:el('fields'),panel:el('eventEditor'),api,active:()=>n===epoch&&t===current,status});if(n!==epoch||t!==current)return;eventPayload=payload;}
+ if(t==='events'){const payload=await attachEventEditor({configurationOnly:true,record:r,labelFor,allowedRow,fields:el('fields'),panel:el('eventEditor'),api,active:()=>n===epoch&&t===current,status});if(n!==epoch||t!==current)return;eventPayload=payload;}
  if(t==='items')await attachItemPreview({fields:el('fields'),panel:el('itemPreview'),api,record:r,active:()=>n===epoch&&t===current,status});
  if(t==='effects'){attachEffectEditor({form:el('form'),fields:el('fields'),panel:el('effectPreview'),api,status,active:()=>n===epoch&&t===current&&el('editor').open});el('effectPreview').hidden=geoTabs.active!=='effect_test';}
 }
+let simulatorRevision=0;
+const simulator=el('eventSimulator'),simChoice=el('eventSimulatorChoice'),simPanel=el('eventEditor');
+const simStatus=(message)=>{el('eventSimulatorStatus').textContent=message;};
+async function loadEventSimulation(){
+ const n=++simulatorRevision;simPanel.hidden=true;simStatus('');
+ const record=records.find(r=>r.code===simChoice.value);
+ if(!record)return;
+ try{await attachEventEditor({simulationOnly:true,record,labelFor,allowedRow,fields:null,panel:simPanel,api,active:()=>simulator.open&&n===simulatorRevision,status:simStatus});}
+ catch(e){if(simulator.open&&n===simulatorRevision)simStatus(e.message);}
+}
+el('eventSimulatorOpen').onclick=()=>{
+ if(current!=='events')return;
+ simChoice.replaceChildren(new Option('— Choisir un événement —',''));
+ for(const r of records.filter(r=>!r.archived&&allowedRow(r)))simChoice.add(new Option(labelFor('events',r),r.code));
+ simPanel.hidden=true;simStatus('');simulator.showModal();
+ if(simChoice.options.length===2){simChoice.selectedIndex=1;loadEventSimulation();}
+};
+simChoice.onchange=loadEventSimulation;
+el('eventSimulatorClose').onclick=el('eventSimulatorDone').onclick=()=>simulator.close();
+simulator.addEventListener('close',()=>{simulatorRevision++;simPanel.hidden=true;});
 el('search').oninput=()=>render();el('new').onclick=()=>edit().catch(e=>status(e.message,true));el('cancel').onclick=cancelEditor;
 el('form').onsubmit=async e=>{
  e.preventDefault();if(busy)return;const t=current,old=editing;if(compactEditor(t)&&revealInvalid(el('form'),geoTabs))return;
