@@ -39,7 +39,10 @@ export async function attachEventEditor({fields,panel,api,active,status,record,l
  if(configurationOnly)return ()=>links.map(x=>({...x}));
  let state,notification=null,lastOccurrence=null,busy=false,revision=0;
  const effectName=code=>labelFor('effects',effects.find(e=>e.code===code)??{code});
- const syncTrigger=()=>{const type=triggers.find(t=>t.code===get('trigger_code').value)?.type;if(type&&[...q('trigger').options].some(o=>o.value===type))q('trigger').value=type;};
+ const rosterInput=document.createElement('input');rosterInput.type='text';rosterInput.value='20, 50, 95, 100';const rosterLabel=document.createElement('label');rosterLabel.textContent='Fatigues initiales des joueurs (séparées par des virgules)';rosterLabel.append(rosterInput);q('initial-fatigue').parentElement.after(rosterLabel);
+ if(![...q('trigger').options].some(o=>o.value==='travel'))q('trigger').add(new Option('Voyage','travel'));
+ const syncRoster=()=>{rosterLabel.hidden=q('trigger').value!=='travel';};q('trigger').addEventListener('change',syncRoster);
+ const syncTrigger=()=>{const type=triggers.find(t=>t.code===get('trigger_code').value)?.type;if(type&&[...q('trigger').options].some(o=>o.value===type))q('trigger').value=type;syncRoster();};
  get('trigger_code').addEventListener('change',syncTrigger);
  const renderState=(before,after,cascade=[])=>{
   const node=(tag,value)=>{const el=document.createElement(tag);el.textContent=String(value);return el;};
@@ -47,6 +50,7 @@ export async function attachEventEditor({fields,panel,api,active,status,record,l
   for(const [key,label] of [['ma','MA'],['st','ST'],['ag','AG'],['av','AV'],['fatigue','Fatigue'],['morale','Moral'],['popularity','Popularité'],['treasury','Trésorerie']]){
    const value=s=>s.effective?.[key]??s[key];const tr=node('tr','');tr.append(node('th',label),node('td',value(before)),node('td',value(after)));body.append(tr);
   }
+  for(const p of after.roster??[]){const tr=node('tr','');tr.append(node('th','Fatigue joueur '+p.id),node('td',before.roster?.find(x=>x.id===p.id)?.fatigue??p.fatigue),node('td',p.fatigue));body.append(tr);}
   q('medical').textContent='Blessures : '+(after.injuries.join(', ')||'aucune')+' · Indisponibilité médicale : '+(after.medically_unavailable?'oui':'non');
   const list=q('active-effects');list.replaceChildren();
   for(const e of after.active){
@@ -59,7 +63,7 @@ export async function attachEventEditor({fields,panel,api,active,status,record,l
    const details=node('ul','');for(const e of step.effects??[])details.append(node('li',effectName(e.code)+' : '+String(e.before??'—')+' → '+String(e.after??'—')));if(details.children.length)li.append(details);trace.append(li);
   }if(!cascade.length)trace.append(node('li','Aucune résolution exécutée'));
  };
- const reset=()=>{const treasury=q('initial-treasury').valueAsNumber,fatigue=q('initial-fatigue').valueAsNumber;if(!Number.isSafeInteger(treasury)||treasury<0||!Number.isSafeInteger(fatigue)||fatigue<0||fatigue>100)throw Error('Trésorerie ou fatigue initiale invalide');q('error').hidden=true;revision++;state={ma:4,st:4,ag:2,av:9,popularity:10,fatigue,morale:70,coach_popularity:10,treasury,injuries:[],skills:[],inventory:{},active:[]};notification=null;lastOccurrence=null;q('result').textContent='État initial';renderState(state,state);syncTrigger();q('notification').textContent='Aucune notification';q('read').disabled=true;};
+ const reset=()=>{const treasury=q('initial-treasury').valueAsNumber,fatigue=q('initial-fatigue').valueAsNumber;if(!Number.isSafeInteger(treasury)||treasury<0||!Number.isSafeInteger(fatigue)||fatigue<0||fatigue>100)throw Error('Trésorerie ou fatigue initiale invalide');q('error').hidden=true;revision++;state={ma:4,st:4,ag:2,av:9,popularity:10,fatigue,morale:70,coach_popularity:10,treasury,injuries:[],skills:[],inventory:{},active:[]};syncTrigger();if(q('trigger').value==='travel'){const values=rosterInput.value.split(',').map(v=>v.trim());if(values.some(v=>!/^\d+$/.test(v)||Number(v)>100))throw Error('Fatigues fictives invalides (0 à 100)');state.roster=values.map((v,i)=>({id:String(i+1),fatigue:Number(v)}));}notification=null;lastOccurrence=null;q('result').textContent='État initial';renderState(state,state);syncTrigger();q('notification').textContent='Aucune notification';q('read').disabled=true;};
  const refresh=async()=>{const n=++revision;const id=get('resolution_code').value;q('forced').replaceChildren(new Option('Aléatoire',''));if(!id)return;try{const p=await api('/api/mechanics/resolutions/'+id);if(active()&&n===revision)for(const o of p.outcomes)q('forced').add(new Option(o.face!=null?'Face '+o.face:o.weight!=null?'Résultat pondéré '+(p.outcomes.indexOf(o)+1):'Résultat unique',o.code));}catch(e){if(active())status(e.message,true);}};
  get('resolution_code').addEventListener('change',refresh);
  const showError=e=>{q('error').textContent='Erreur : '+e.message;q('error').hidden=false;};
@@ -72,6 +76,7 @@ export async function attachEventEditor({fields,panel,api,active,status,record,l
    const event={code:get('code').value||'preview',trigger_code:get('trigger_code').value,condition_code:get('condition_code').value||null,resolution_code:get('resolution_code').value,probability:Number(get('probability').value),cooldown_days:Number(get('cooldown_days').value),name_key:get('name_key').value};
    if(get('probability').value===''||get('cooldown_days').value==='')throw Error('Compléter probabilité et carence');
    const context={trigger:q('trigger').value,date:q('date').value,lastOccurrence,...Object.fromEntries(['active','tavern_accessible','in_match','available'].map(k=>[k,q(k).checked]))};
+   if(context.trigger==='travel'&&!state.roster)throw Error('Réinitialiser la simulation pour définir l’effectif fictif');
    const p=await api('/api/mechanics/events/preview','POST',{event,context,state,...(simulationOnly?{}:{systematic_effects:links}),forceOccurrence:q('force').checked,forcedCode:q('forced').value||null});
    if(!active()||n!==revision)return;
    if(p.occurred)state=p.after;
