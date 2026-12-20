@@ -26,10 +26,17 @@ export function trainingState(player,club,now=Date.now()){
  });
 }
 export function trainingChanges(before,after){
- if(after.injuries.length>1)throw incompatible();
+ const added=after.injuries.filter((id,index)=>index>=before.injuries.length);
+ if(before.injuries.some((id,index)=>after.injuries[index]!==id)||added.length>1)throw incompatible();
+ const active=after.active.map(e=>({...e}));
+ if(added.length){
+  const medical=active.filter(e=>e.origin==='training'&&e.type==='medical_unavailability'&&e.modality==='hours'&&!e.injury_code);
+  if(medical.length!==1)throw incompatible();
+  medical[0].injury_code=added[0];
+ }
  if(after.coach_popularity!==before.coach_popularity||JSON.stringify(after.inventory)!==JSON.stringify(before.inventory))throw incompatible();
  if(after.active.some(e=>e.target!=='character'))throw incompatible();
  return {player:{...Object.fromEntries(attributes.map(k=>[k,after[k]])),
-  reputation:after.popularity,skills:after.skills,injury_code:after.injuries[0]??null,
-  active_effects:after.active},club:{treasury:after.treasury}};
+  reputation:after.popularity,skills:after.skills,injury_code:before.injuries[0]??null,
+  active_effects:active},club:{treasury:after.treasury}};
 }
