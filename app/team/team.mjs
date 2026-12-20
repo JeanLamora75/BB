@@ -53,7 +53,7 @@ export function mount({root,signal,request,navigate}){
   for(const [key,label] of [['success',tr('Réussite')],['neutral',tr('Sans progression')],['injury',tr('Blessure')]])dialog.append(el('p',label+' : '+(a.probabilities[key]*100).toFixed(2)+' %'));
   const durations=Object.values(a.injuryDurations??{}).map(Number);
   if(durations.length)dialog.append(el('p',tr('Indisponibilité possible : ')+Math.min(...durations)+' à '+Math.max(...durations)+' h'));
-  dialog.append(el('p',tr('Les coûts s’appliquent à toute tentative résolue. Aucun coût avant confirmation.')),el('p',tr('Exécution actuellement verrouillée par le serveur.')));
+  dialog.append(el('p',tr('Les coûts s’appliquent à toute tentative résolue. Aucun coût avant confirmation.')));if(data.enabled!==true)dialog.append(el('p',tr('Exécution actuellement verrouillée par le serveur.')));
   const confirm=el('button',tr('Confirmer'));confirm.disabled=!trainingEligible(p,a,data)||!trainingRequest;dialog.append(close,confirm);
   let submitting=false;
   dialog.addEventListener('cancel',event=>{if(submitting)event.preventDefault();});
@@ -70,6 +70,11 @@ export function mount({root,signal,request,navigate}){
      if(reply.status==='refused')void refreshTrainingRoster();
      state.textContent=reply.status==='unresolved'?tr('Commande non résolue. Réessayer uniquement cette même commande.'):reply.reason??tr('Commande refusée');
      confirm.textContent=tr('Récupérer la commande');confirm.disabled=reply.status!=='unresolved';close.disabled=false;
+    }
+   }catch{
+    if(!signal?.aborted&&dialog.open){
+     const message=el('p',english?'Unable to display the response. Refresh the roster before another attempt.':'Impossible d’afficher la réponse. Actualisez l’effectif avant une nouvelle tentative.');message.setAttribute('role','alert');
+     const recover=el('button',english?'Close and refresh':'Fermer et actualiser');recover.type='button';recover.addEventListener('click',()=>{dialog.close();void refreshTrainingRoster();},{once:true});dialog.replaceChildren(message,recover);recover.focus();
     }
    }finally{submitting=false;}
   },{signal});
