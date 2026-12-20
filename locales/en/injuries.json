@@ -52,5 +52,23 @@
   },
   "dead": {
     "name": "Dead"
+  },
+  "bruise": {
+    "name": "Bruise"
+  },
+  "muscle_cramp": {
+    "name": "Muscle cramp"
+  },
+  "muscle_strain": {
+    "name": "Muscle strain"
+  },
+  "minor_sprain": {
+    "name": "Minor sprain"
+  },
+  "muscle_contracture": {
+    "name": "Muscle contracture"
+  },
+  "minor_cut": {
+    "name": "Minor cut"
   }
 }
