@@ -1,6 +1,6 @@
 import {encodeStructuredCsv} from '/components/reference-csv.mjs';
 import {attachSimulation} from '/editors/simulation.mjs';
-export async function attachResolutionEditor({labelFor,allowedRow,fields,panel,api,record,duplicate,active,status}){
+export async function attachResolutionEditor({translate=k=>k,labelFor,allowedRow,fields,panel,api,record,duplicate,active,status}){
  const get=k=>fields.querySelector('[name="'+k+'"]');
  const code=get('code'),method=get('method'),sides=get('dice_sides');
  const tbody=panel.querySelector('tbody'),result=panel.querySelector('[data-result]'),forced=panel.querySelector('[data-forced]');
@@ -58,7 +58,7 @@ export async function attachResolutionEditor({labelFor,allowedRow,fields,panel,a
   }
   syncForced();
  }
- function syncForced(){const v=forced.value;forced.replaceChildren(new Option('— Choisir —',''));for(const x of entries)if(x.code)forced.add(new Option(method.value==='dice'?'Face '+x.face:method.value==='fixed'?'Résultat unique':method.value==='choice'?(x.name_key||x.code):'Résultat '+(entries.indexOf(x)+1),x.code));forced.value=v;}
+ function syncForced(){const v=forced.value;forced.replaceChildren(new Option('— Choisir —',''));for(const x of entries)if(x.code)forced.add(new Option(method.value==='dice'?'Face '+x.face:method.value==='fixed'?'Résultat unique':method.value==='choice'?(translate(x.name_key)||x.code):'Résultat '+(entries.indexOf(x)+1),x.code));forced.value=v;}
  function generate(){
   const n=method.value==='fixed'?1:Number(sides.value);
   if(!Number.isInteger(n)||n<1||n>100||(method.value==='dice'&&n<2)){status('Nombre de faces invalide (2 à 100).',true);return;}
@@ -77,5 +77,5 @@ export async function attachResolutionEditor({labelFor,allowedRow,fields,panel,a
  const importLinks=document.createElement('input');importLinks.type='file';importLinks.accept='.csv,text/csv';importLinks.setAttribute('aria-label','Importer les cascades CSV');
  importLinks.onchange=async()=>{try{const file=importLinks.files[0];if(!file)return;if(file.size>512000)throw Error('CSV trop volumineux');const text=(await file.text()).replace(/^\uFEFF/,'');if(!active())return;const lines=text.trimEnd().split(/\r?\n/);if(lines.shift()!=='outcome_code;next_resolution_code')throw Error('En-tête CSV incompatible');const changes=new Map(),valid=/^[a-z][a-z0-9_]{0,79}$/;for(const line of lines){const parts=line.split(';');const [id,next]=parts;if(parts.length!==2||!valid.test(id)||next&&!valid.test(next)||changes.has(id)||!entries.some(x=>x.code===id)||next&&(next===code.value||!resolutions.some(r=>r.code===next&&!r.archived)))throw Error('Association CSV invalide : '+line);changes.set(id,next||null);}if(!confirm('Appliquer '+changes.size+' association(s) à cet éditeur ? Enregistrez ensuite pour valider les cascades.'))return;for(const row of entries)if(changes.has(row.code))row.next_resolution_code=changes.get(row.code);serial++;render();}catch(e){status(e.message,true);}finally{importLinks.value='';}};
  csvTools.dataset.cascadeCsv='';csvTools.append(exportLinks,importLinks);panel.querySelector('[data-cascade-csv]')?.remove();panel.append(csvTools);
- panel.hidden=false;render();attachSimulation({panel,api,payload,forced,active,status});return payload;
+ panel.hidden=false;render();attachSimulation({translate,panel,api,payload,forced,active,status});return payload;
 }
