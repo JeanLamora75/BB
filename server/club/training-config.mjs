@@ -73,5 +73,5 @@ export async function loadTrainingConfiguration(db,eventCode){
   return e.type!=='stat_delta'||(x.phase==='start'?!(e.target==='team'&&e.metric==='treasury'&&Number(e.value)<0):!(e.target==='character'&&e.metric==='fatigue'&&Number(e.value)>0));
  }))throw invalid();
  const {trigger_type,...definition}=event;
- return {event:{...definition,probability:Number(definition.probability)*100},systematic_effects:links,injuryDurations:Object.fromEntries([...lightInjuries].map(([id,i])=>[id,i.durationHours])),fatigueCost:Number(systematic.get(links.find(x=>x.phase==='end').effect_code).value)};
+ return {metric,treasuryCost:-Number(systematic.get(links.find(x=>x.phase==='start').effect_code).value),event:{...definition,probability:Number(definition.probability)*100},systematic_effects:links,injuryDurations:Object.fromEntries([...lightInjuries].map(([id,i])=>[id,i.durationHours])),fatigueCost:Number(systematic.get(links.find(x=>x.phase==='end').effect_code).value)};
 }
