@@ -70,3 +70,13 @@ button:disabled { background:#e2ddd3; color:#514d45; cursor:not-allowed; border-
 .rb-training-dialog[data-outcome="injury"]{background:#eee2c8 url('/static/training-result-injury.webp') center top/100% auto no-repeat}
 .rb-training-die{display:block;width:min(180px,50%);height:auto;margin:20px auto}
 @media(prefers-reduced-motion:reduce){.rb-training-dialog *{animation:none!important;transition:none!important}}
+
+/* ENT08 visual recipe: compact three-card activity panel on desktop. */
+.rb-training-layout .rb-training-activities{padding:8px;gap:0}
+.rb-training-activities>.rb-player-panel{display:flex;flex-direction:column;gap:5px;padding:5px;min-height:0}
+.rb-training-activities>.rb-player-panel>h3{margin:0;font-size:1.1em}
+.rb-training-activities>.rb-player-panel>p{font-size:.85em;line-height:1.2}
+.rb-training-activities .rb-player-panel>.rb-player-panel{flex:1 0 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);grid-template-rows:repeat(4,auto) auto;gap:2px 8px;margin:0;padding:5px 8px;align-content:center;overflow:visible;font-size:clamp(11px,.85vw,14px);line-height:1.2}
+.rb-training-activities .rb-player-panel>.rb-player-panel>img{grid-row:span 4;width:100%;height:clamp(64px,10vh,105px);object-fit:contain;image-rendering:auto}
+.rb-training-activities .rb-player-panel>.rb-player-panel>h3{margin:0;font-size:1.25em}
+.rb-training-activities .rb-player-panel>.rb-player-panel>button{min-height:28px;padding:3px 6px;font-size:inherit;line-height:1.2}
