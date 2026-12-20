@@ -171,5 +171,8 @@
   "effect_option_matches": "Plusieurs matchs",
   "effect_option_days": "Jours",
   "effect_option_equipment": "Tant que l’objet est équipé",
-  "effect_option_condition": "Sous condition"
+  "effect_option_condition": "Sous condition",
+  "effect_option_medical_unavailability": "Indisponibilité médicale",
+  "effect_help_medical_unavailability": "Rend temporairement le personnage indisponible pour raison médicale.",
+  "effect_option_hours": "Heures"
 }
