@@ -1,9 +1,9 @@
 // Presentation only: never draw a business outcome in the browser.
 export async function renderTrainingResult(dialog,result,{signal,onContinue,onRetry}={}){
- const face=result.face;
+ const face=result.outcome?.face;
  if(!Number.isInteger(face)||face<1||face>6)throw Error('Résultat serveur invalide');
  const outcome=face===1?'injury':face<=3?'neutral':'success';
- if(result.outcome!==outcome)throw Error('Résultat serveur incohérent');
+ if(result.occurred!==true||result.cascade?.[0]?.face!==face)throw Error('Résultat serveur incohérent');
  const el=(tag,text)=>{const node=document.createElement(tag);if(text!=null)node.textContent=text;return node;};
  const die=el('img');die.className='rb-training-die';die.alt='Dé à six faces';
  const skip=el('button','Passer l’animation');skip.type='button';
@@ -22,7 +22,12 @@ export async function renderTrainingResult(dialog,result,{signal,onContinue,onRe
  dialog.dataset.outcome=outcome;
  const title={success:'Entraînement réussi',neutral:'Sans progression',injury:'Blessure'}[outcome];
  dialog.replaceChildren(el('h2',title),die);
- for(const line of result.lines??[])if(typeof line==='string')dialog.append(el('p',line));
+ for(const [key,label] of [['ma','MOU'],['st','FOR'],['ag','AGI'],['av','ARM'],['treasury','Trésorerie'],['fatigue','Fatigue']]){
+  const before=result.before?.effective?.[key]??result.before?.[key],after=result.after?.effective?.[key]??result.after?.[key];
+  if(before!=null&&after!=null&&(before!==after||['treasury','fatigue'].includes(key)))dialog.append(el('p',label+' : '+before+' → '+after));
+ }
+ if(outcome==='success')dialog.append(el('p','Bonus temporaire jusqu’au règlement du prochain match admissible.'));
+ if(outcome==='injury')for(const effect of result.after?.active??[])if(effect.origin==='training'&&effect.injury_code&&effect.expires_at)dialog.append(el('p',effect.injury_code+' · '+new Date(effect.expires_at).toLocaleString('fr-FR')));
  const next=el('button','Continuer');next.type='button';next.addEventListener('click',()=>onContinue?.(),{once:true});dialog.append(next);
  if(outcome==='neutral'&&result.retryEligible===true&&typeof onRetry==='function'){
   const retry=el('button','Réessayer');retry.type='button';retry.addEventListener('click',onRetry,{once:true});dialog.append(retry);
