@@ -84,6 +84,12 @@ async function readTravelOptions() {
     return await response.json();
   } catch { return null; }
 }
+async function readPendingTravel(){
+  if(isLab||isFounding)return null;
+  const response=await fetch('/api/club/travel/pending',{credentials:'same-origin',cache:'no-store'});
+  if(!response.ok)throw Error('Impossible de récupérer le voyage en cours.');
+  return response.json();
+}
 async function start() {
   // Generated from the pinned sources; missing or incompatible input must fail visibly.
   const { pilotSchema, pilot } = await import('../../data/world/geography/pilot.mjs');
@@ -99,10 +105,22 @@ async function start() {
   let travelOptions=await readTravelOptions();
   let confirmingDestinationId=null;
   let travelBusy=false, travelResult=null, departureCommand=null, choiceCommand=null, travelMessage='';
-  let currentDestination=repository.getDestination(travelOptions?.currentDestinationId)??null;
+  if(travelOptions&&!isLab&&!isFounding){
+    try{
+      const pending=await readPendingTravel();
+      travelResult=pending?.travel??null;
+      if(pending?.csrf)travelOptions.csrf=pending.csrf;
+      if(travelResult)travelMessage='Reprise du voyage en cours.';
+      else if(travelOptions.pendingTravelId)travelOptions=await readTravelOptions();
+    }catch(error){
+      travelMessage=error.message;
+      travelOptions={...travelOptions,destinations:(travelOptions.destinations??[]).map(d=>({...d,available:false}))};
+    }
+  }
+  let currentDestination=repository.getDestination(travelResult?.currentDestinationId??travelOptions?.currentDestinationId)??null;
   let adjacentIds=new Set((travelOptions?.destinations??[]).map(d=>d.id));
   const destinationOption=id=>travelOptions?.destinations?.find(d=>d.id===id);
-  const travelAvailable=id=>!travelBusy&&!travelResult?.choices?.length&&destinationOption(id)?.available===true;
+  const travelAvailable=id=>!travelBusy&&travelResult?.status!=='pending_choice'&&!travelOptions?.pendingTravelId&&destinationOption(id)?.available===true;
   const travelLabel = id => id === currentDestination?.id ? 'Position actuelle' : adjacentIds.has(id) ? (travelAvailable(id)?'Connexion directe — voyage disponible':'Connexion directe — voyage indisponible') : 'Voyage direct interdit';
   if (currentDestination && navigation.selectRegion(currentDestination.regionId).ok) {
     const camera = navigation.getState().camera;
