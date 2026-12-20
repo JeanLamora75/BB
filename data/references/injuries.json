@@ -180,6 +180,72 @@
       "modifier": null,
       "terminal": true,
       "availability": "future"
+    },
+    {
+      "id": "bruise",
+      "durationHours": 2,
+      "missNextMatch": false,
+      "niggle": false,
+      "modifier": null,
+      "terminal": false,
+      "availability": "future",
+      "severity": "light",
+      "durationMatches": null
+    },
+    {
+      "id": "muscle_cramp",
+      "durationHours": 2,
+      "missNextMatch": false,
+      "niggle": false,
+      "modifier": null,
+      "terminal": false,
+      "availability": "future",
+      "severity": "light",
+      "durationMatches": null
+    },
+    {
+      "id": "muscle_strain",
+      "durationHours": 2,
+      "missNextMatch": false,
+      "niggle": false,
+      "modifier": null,
+      "terminal": false,
+      "availability": "future",
+      "severity": "light",
+      "durationMatches": null
+    },
+    {
+      "id": "minor_sprain",
+      "durationHours": 2,
+      "missNextMatch": false,
+      "niggle": false,
+      "modifier": null,
+      "terminal": false,
+      "availability": "future",
+      "severity": "light",
+      "durationMatches": null
+    },
+    {
+      "id": "muscle_contracture",
+      "durationHours": 2,
+      "missNextMatch": false,
+      "niggle": false,
+      "modifier": null,
+      "terminal": false,
+      "availability": "future",
+      "severity": "light",
+      "durationMatches": null
+    },
+    {
+      "id": "minor_cut",
+      "durationHours": 2,
+      "missNextMatch": false,
+      "niggle": false,
+      "modifier": null,
+      "terminal": false,
+      "availability": "future",
+      "severity": "light",
+      "durationMatches": null
     }
   ]
 }
