@@ -91,6 +91,10 @@ export async function validateExternalReferences(table,input,old=null,options={}
  return {warnings,fingerprints};
 }
 export async function saveRecord(db,table,input,code,options={}){
+ if(table==='events'&&!options.eventLinksValidated&&!Object.hasOwn(input,'systematic_effects')){
+  const trigger=await db.query('SELECT type FROM public.triggers WHERE code=$1',[input.trigger_code]);
+  if(trigger.rows[0]?.type==='travel')throw invalid('Les effets systématiques du voyage doivent être fournis');
+ }
  if(table==='events'&&Object.hasOwn(input,'systematic_effects')){
   const {systematic_effects:links,...record}=input;
   if(!Array.isArray(links)||links.length>200)throw invalid('Associations systématiques invalides');
@@ -98,7 +102,15 @@ export async function saveRecord(db,table,input,code,options={}){
   for(const link of links){if(!link||!['start','end'].includes(link.phase)||typeof link.effect_code!=='string'||!/^[a-z][a-z0-9_]{0,79}$/.test(link.effect_code))throw invalid('Association systématique invalide');const key=link.phase+':'+link.effect_code;if(seen.has(key))throw invalid('Effet systématique dupliqué');seen.add(key);}
   return db.transaction(async client=>{
    await client.query('SET TRANSACTION ISOLATION LEVEL SERIALIZABLE');
-   const saved=await saveRecord(client,table,record,code,options);
+   const event=validateRecord(table,record,code);
+   const trigger=await client.query('SELECT type FROM public.triggers WHERE code=$1 FOR SHARE',[event.trigger_code]);
+   if(trigger.rows[0]?.type==='travel'){
+    const existing=await client.query("SELECT e.code FROM public.events e JOIN public.triggers t ON t.code=e.trigger_code WHERE t.type='travel' AND e.code<>$1",[event.code]);
+    if(existing.rows.length)throw invalid('Un seul événement de voyage est autorisé');
+    if(event.probability!==1||event.cooldown_days!==0||event.condition_code!==null||links.length!==2||links.filter(x=>x.phase==='start').length!==1||links.filter(x=>x.phase==='end').length!==1)throw invalid('Configuration de voyage invalide');
+    for(const link of links){const found=await client.query('SELECT type,target,metric,value,modality FROM public.effects WHERE code=$1 AND NOT archived FOR SHARE',[link.effect_code]);const e=found.rows[0];if(!e||e.type!=='stat_delta'||e.modality!=='instant'||!Number.isSafeInteger(e.value)||(link.phase==='start'?e.target!=='team'||e.metric!=='treasury'||e.value>0:e.target!=='all_characters'||e.metric!=='fatigue'||e.value<0))throw invalid('Effet systématique de voyage incompatible');}
+   }
+   const saved=await saveRecord(client,table,record,code,{...options,eventLinksValidated:true});
    const id=saved.code;
    await client.query('SELECT code FROM public.events WHERE code=$1 FOR UPDATE',[id]);
    for(const link of links){const found=await client.query("SELECT code FROM public.effects WHERE code=$1 AND NOT archived AND modality='instant' FOR SHARE",[link.effect_code]);if(!found.rows.length)throw invalid('Effet systématique inconnu ou incompatible');}
