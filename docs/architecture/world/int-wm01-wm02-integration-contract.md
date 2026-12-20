@@ -67,3 +67,15 @@ L’accessibilité est déterminée par la position réelle de l’équipe et no
 
 ### Points UX restant à arbitrer
 Visibilité ou masquage des lieux non accessibles, représentation des marqueurs et connexions, contenu et disposition du panneau contextuel, niveau de zoom et recentrage après arrivée. Ces propositions ne constituent pas encore des exigences validées.
+
+
+### État d'implémentation au 20 décembre 2026
+
+- WM-F01 : raccordement à la position réelle via les API authentifiées ; cadrage initial ×3 provisoire, recette visuelle non réalisée.
+- WM-F02 : partiel ; position et destinations régionales affichées, contenu des lieux de la localité non validé.
+- WM-F03 : calcul des voisins sur les segments existants, respect du sens de circulation, arrêt à la première destination ; affichage informatif. Jonctions, ports et nœuds de géométrie traversables.
+- WM-F04 et WM-F05 : non implémentés côté métier. Service de voyage réel non identifié dans les fichiers examinés ; voyages désactivés, aucune téléportation ni simulation substituée.
+- WM-F06 : ressources V3, données routières et règles de coût, durée et fatigue inchangées.
+- Validation : cinq cas synthétiques réussis sur la fonction extraite ; aucun build ni test d'intégration exécuté.
+- Commits : d21ce9193af3e0c7df10177eec76cfc6cb6a48e4, d4c1130c330b4200b518145a029d97975af6c7e6, 37133726a3f6978bd2e3a9ba32d93330ee2a609b.
+- Qualification globale incomplète : WM-F01 à WM-F06 ne sont pas intégralement livrées.
