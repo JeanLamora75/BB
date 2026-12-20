@@ -171,5 +171,8 @@
   "effect_option_matches": "Several matches",
   "effect_option_days": "Days",
   "effect_option_equipment": "While equipped",
-  "effect_option_condition": "Conditional"
+  "effect_option_condition": "Conditional",
+  "effect_option_medical_unavailability": "Medical unavailability",
+  "effect_help_medical_unavailability": "Temporarily makes the character unavailable for medical reasons.",
+  "effect_option_hours": "Hours"
 }
