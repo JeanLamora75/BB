@@ -9,7 +9,7 @@ export async function resolveTraining({client,club,player,now,eventCode,matchLoc
  if(matchLocked!==false)throw conflict('Disponibilité du match non confirmée');
  const config=await loadTrainingConfiguration(client,eventCode);
  const state=trainingState(player,club,now);
- const {fatigueCost,...previewConfig}=config;
+ const {fatigueCost,injuryDurations,...previewConfig}=config;
  assertTrainingFatigue(state.fatigue,fatigueCost);
  const result=await previewEvent(client,{
   ...previewConfig,state,forceOccurrence:true,
@@ -18,7 +18,16 @@ export async function resolveTraining({client,club,player,now,eventCode,matchLoc
    in_match:false,tavern_accessible:false,lastOccurrence:null}
  },Math.random,{now});
  if(!result.occurred)throw conflict('Entraînement refusé : '+result.reason);
- return {changes:trainingChanges(state,result.after),result};
+ const changes=trainingChanges(state,result.after);
+ for(const effect of changes.player.active_effects){
+  if(effect.origin!=='training'||effect.type!=='medical_unavailability'||!effect.injury_code)continue;
+  const duration=injuryDurations[effect.injury_code];
+  if(!Number.isSafeInteger(duration)||duration<=0)throw conflict('Durée médicale invalide');
+  effect.expires_at=new Date(now+duration*3600000).toISOString();
+  const simulated=result.after.active.find(e=>e.code===effect.code&&e.origin==='training'&&e.type==='medical_unavailability');
+  if(simulated)Object.assign(simulated,{expires_at:effect.expires_at,injury_code:effect.injury_code});
+ }
+ return {changes,result};
 }
 
 export function assertTrainingFatigue(fatigue,cost){
