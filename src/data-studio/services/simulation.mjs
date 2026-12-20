@@ -1,5 +1,6 @@
 import {validateRecord,domain} from './references.mjs';
 import {drawResolution,validateResolution,getResolution,MAX_CASCADE_DEPTH,MAX_CASCADE_EFFECTS} from './resolutions.mjs';
+import {evaluateCondition} from './events.mjs';
 const bad=m=>Object.assign(Error(m),{status:400});
 const bounded=n=>Number.isSafeInteger(n)&&Math.abs(n)<=2147483647;
 const gauges=['popularity','fatigue','morale','coach_popularity'];
@@ -124,4 +125,28 @@ export async function simulateResolution(db,input,{now=Date.now()}={}){
   plan=validateResolution(await getResolution(db,outcome.next_resolution_code));
  }
  return {outcome:first,before,after:state,trace,cascade};
+}
+
+ // Evaluate choices against a copy of the current state; never apply effects here.
+export async function availableChoices(db,input,{now=Date.now()}={}){
+ const plan=validateResolution(input);
+ if(plan.resolution.method!=='choice')throw bad('Résolution non interactive');
+ const state=snapshot(validateState(input.state),now);
+ const ids=[...new Set(plan.outcomes.flatMap(x=>x.effects??[]))];
+ const effects=await readEffects(db,ids);
+ const result=[];
+ for(const row of plan.outcomes){
+  let available=true,reason=null;
+  if(row.availability_condition_code){
+   const found=await db.query('SELECT target,metric,operator,value,archived FROM public.conditions WHERE code=$1',[row.availability_condition_code]);
+   if(!found.rows.length||found.rows[0].archived)throw bad('Condition de choix inconnue ou archivée');
+   if(!evaluateCondition(found.rows[0],input.context??{},state)){available=false;reason='condition';}
+  }
+  if(available){
+   try{applyEffects(state,(row.effects??[]).map(id=>effects.get(id)),{source:input.source??null,origin:input.origin??null,conditionResults:input.conditionResults??{},now});}
+   catch(e){if(e.status!==400)throw e;available=false;reason=e.message;}
+  }
+  result.push({...row,available,reason});
+ }
+ return result;
 }
