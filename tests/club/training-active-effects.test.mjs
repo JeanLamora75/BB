@@ -36,3 +36,13 @@ test('snapshot and expiration cover the supplied entire roster',()=>{
  assert.deepEqual(prepareTrainingExpiration('c1',roster),[{player_id:'p1',active_effects:[]},{player_id:'p3',active_effects:[]}]);
  assert.throws(()=>prepareTrainingExpiration('other',roster));
 });
+
+test('temporary training injury disappears at expiry without removing independent injury',()=>{
+ const p=player([{...medical,injury_code:'bruise'},equipment]);
+ assert.deepEqual(effectivePlayer(p,now).temporary_injuries,[{code:'bruise',expires_at:medical.expires_at}]);
+ const healed=effectivePlayer(p,now+7200000);
+ assert.deepEqual(healed.temporary_injuries,[]);
+ assert.equal(healed.injury_code,'light');
+ assert.equal(healed.medically_unavailable,false);
+ assert.equal(effectivePlayer({...p,injury_until:new Date(now+10800000).toISOString()},now+7200000).medically_unavailable,true);
+});
