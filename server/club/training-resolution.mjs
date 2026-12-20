@@ -1,4 +1,4 @@
-import {previewEvent} from '../../src/data-studio/services/events.mjs';
+import {previewEvent,trainingFatigueAllowed,trainingRefusalMessages} from '../../src/data-studio/services/events.mjs';
 import {loadTrainingConfiguration} from './training-config.mjs';
 import {trainingState,trainingChanges} from './training-state.mjs';
 
@@ -10,14 +10,14 @@ export async function resolveTraining({client,club,player,now,eventCode,matchLoc
  const config=await loadTrainingConfiguration(client,eventCode);
  const state=trainingState(player,club,now);
  const {fatigueCost,injuryDurations,...previewConfig}=config;
- assertTrainingFatigue(state.fatigue,fatigueCost);
+
  const result=await previewEvent(client,{
   ...previewConfig,state,forceOccurrence:true,
   context:{trigger:'training',date:new Date(now).toISOString().slice(0,10),
    active:player.status==='active',available:true,status:player.status,
    in_match:false,tavern_accessible:false,lastOccurrence:null}
  },Math.random,{now});
- if(!result.occurred)throw conflict('Entraînement refusé : '+result.reason);
+ if(!result.occurred)throw conflict(trainingRefusalMessages[result.reason]??('Entraînement refusé : '+result.reason));
  const changes=trainingChanges(state,result.after);
  for(const effect of changes.player.active_effects){
   if(effect.origin!=='training'||effect.type!=='medical_unavailability'||!effect.injury_code)continue;
@@ -31,5 +31,5 @@ export async function resolveTraining({client,club,player,now,eventCode,matchLoc
 }
 
 export function assertTrainingFatigue(fatigue,cost){
- if(!Number.isSafeInteger(fatigue)||fatigue<0||fatigue>100||!Number.isSafeInteger(cost)||cost<=0||fatigue+cost>100)throw conflict('Fatigue résultante incompatible avec l’entraînement');
+ if(cost<=0||!trainingFatigueAllowed(fatigue,cost))throw conflict('Fatigue résultante incompatible avec l’entraînement');
 }
