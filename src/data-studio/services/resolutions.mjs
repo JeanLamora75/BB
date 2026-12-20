@@ -90,11 +90,12 @@ export async function storeResolution(db,input,existingCode=null,confirmed=false
    for(const [i,effect] of row.effects.entries())await client.query('INSERT INTO public.outcome_effects(outcome_code,effect_code,sort_order) VALUES($1,$2,$3)',[row.code,effect,i]);
   }
   for(const row of outcomes){
-   if(row.next_resolution_code===undefined)continue;
+   if(row.next_resolution_code!==undefined){
    if(row.next_resolution_code!==null){const found=await client.query('SELECT code FROM public.resolutions WHERE code=$1',[row.next_resolution_code]);if(!found.rows.length)throw bad('Résolution secondaire inconnue');}
    await client.query('UPDATE public.outcomes SET next_resolution_code=$2 WHERE code=$1',[row.code,row.next_resolution_code]);
   }
   for(const row of outcomes){
+   }
    if(row.availability_condition_code!=null){const found=await client.query('SELECT code FROM public.conditions WHERE code=$1 AND NOT archived',[row.availability_condition_code]);if(!found.rows.length)throw bad('Condition de choix inconnue ou archivée');}
    await client.query('UPDATE public.outcomes SET name_key=$2,description_key=$3,availability_condition_code=$4 WHERE code=$1',[row.code,row.name_key??null,row.description_key??null,row.availability_condition_code??null]);
   }
