@@ -11,6 +11,18 @@ export const gameRoutes = Object.freeze([
 
 // APP06: explicit, reviewed public presentation resources. No general asset mapping.
 export const presentationAssets = Object.freeze({
+  '/static/training-strength.webp': ['assets/ui/illustrations/training-strength.webp','image/webp',true],
+  '/static/training-agility.webp': ['assets/ui/illustrations/training-agility.webp','image/webp',true],
+  '/static/training-movement.webp': ['assets/ui/illustrations/training-movement.webp','image/webp',true],
+  '/static/training-d6-1.webp': ['assets/ui/illustrations/training-d6-1.webp','image/webp',true],
+  '/static/training-d6-2.webp': ['assets/ui/illustrations/training-d6-2.webp','image/webp',true],
+  '/static/training-d6-3.webp': ['assets/ui/illustrations/training-d6-3.webp','image/webp',true],
+  '/static/training-d6-4.webp': ['assets/ui/illustrations/training-d6-4.webp','image/webp',true],
+  '/static/training-d6-5.webp': ['assets/ui/illustrations/training-d6-5.webp','image/webp',true],
+  '/static/training-d6-6.webp': ['assets/ui/illustrations/training-d6-6.webp','image/webp',true],
+  '/static/training-result-success.webp': ['assets/ui/textures/training-result-success.webp','image/webp',true],
+  '/static/training-result-neutral.webp': ['assets/ui/textures/training-result-neutral.webp','image/webp',true],
+  '/static/training-result-injury.webp': ['assets/ui/textures/training-result-injury.webp','image/webp',true],
   '/static/roughby-home.css': ['app/public/home.css','text/css; charset=utf-8'],
   '/static/roughby-home.mjs': ['app/public/home.mjs','text/javascript; charset=utf-8'],
   '/static/roughby-home-hero.webp': ['assets/ui/illustrations/roughby-home-hero.webp','image/webp',true],
