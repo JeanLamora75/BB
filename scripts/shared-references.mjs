@@ -26,7 +26,7 @@ export function validateSharedReferences(data){
   const seen=new Set(),normalized=new Set();
   for(const entry of c[field]){
    const expected=name==='injuries'?'id,durationHours,missNextMatch,niggle,modifier,terminal,availability':name==='races'?'id,morphology':name==='skills'?'id,engineId':name==='player_profiles'?'id,race,position,ma,st,ag,av,cost,skills':'id';
-   requireValid(keys(entry,expected)&&typeof entry.id==='string'&&/^[A-Za-z][A-Za-z0-9_-]{0,79}$/.test(entry.id),'Invalid entry: '+name);
+   requireValid((keys(entry,expected)||name==='injuries'&&keys(entry,expected+',severity,durationMatches'))&&typeof entry.id==='string'&&/^[A-Za-z][A-Za-z0-9_-]{0,79}$/.test(entry.id),'Invalid entry: '+name);
    requireValid(!seen.has(entry.id)&&!normalized.has(translationId(entry.id)),'Duplicate id or translation key: '+entry.id);
    if(name==='races')validateMorphology(entry.morphology);
    seen.add(entry.id);normalized.add(translationId(entry.id));
@@ -34,8 +34,13 @@ export function validateSharedReferences(data){
   ids[name]=seen;
  }
  const injuryIds=["badly_hurt","broken_ribs","groin_strain","gouged_eye","broken_jaw","fractured_arm","fractured_leg","smashed_hand","pinched_nerve","damaged_back","smashed_knee","smashed_hip","smashed_ankle","serious_concussion","fractured_skull","broken_neck","smashed_collar_bone","dead"];
- requireValid(ids.injuries.size===injuryIds.length&&injuryIds.every(id=>ids.injuries.has(id)),'Invalid historical injury ids');
+ requireValid(injuryIds.every(id=>ids.injuries.has(id)),'Invalid historical injury ids');
  for(const injury of data.injuries.injuries){
+  if(Object.hasOwn(injury,'severity')){
+   requireValid(['light','moderate','severe','fatal'].includes(injury.severity),'Invalid injury severity: '+injury.id);
+   requireValid(injury.durationMatches===null||Number.isSafeInteger(injury.durationMatches)&&injury.durationMatches>=0,'Invalid match duration: '+injury.id);
+   requireValid(injury.durationHours===null||injury.durationMatches===null,'Conflicting injury durations: '+injury.id);
+  }else requireValid(injuryIds.includes(injury.id),'Missing injury classification: '+injury.id);
   requireValid(injury.durationHours===null||Number.isSafeInteger(injury.durationHours)&&injury.durationHours>=0,'Invalid injury duration: '+injury.id);
   requireValid(['missNextMatch','niggle','terminal'].every(k=>typeof injury[k]==='boolean')&&typeof injury.availability==='string'&&injury.availability.trim().length>0,'Invalid injury flags: '+injury.id);
   requireValid(injury.modifier===null||keys(injury.modifier,'stat,delta')&&['ma','st','ag','av'].includes(injury.modifier.stat)&&Number.isSafeInteger(injury.modifier.delta),'Invalid injury modifier: '+injury.id);
