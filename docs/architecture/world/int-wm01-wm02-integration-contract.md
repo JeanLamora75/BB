@@ -43,3 +43,27 @@ Contrôles minimaux : build World et compatibilité build général, tests routi
  
 ## État des preuves
 INT-WM01 : dépendances principales et huit CSS examinées en lecture seule ; inventaire transitif des scripts historiques et expérimentations non exhaustif. INT-WM02 : architecture définie. Aucun test ni migration exécuté à ce stade. Références : lab/world/app.mjs, lab/world/index.html, src/world/navigation.ts, src/world/simulation.ts, scripts/world/runtime/serve-pc.mjs, package.json, .gitignore et lanceur Windows.
+
+
+## Complément fonctionnel — ouverture et accessibilité de la World Map
+
+Date : 2026-12-20. Responsable produit : John. Exigences validées par le porteur du projet ; implémentation et recette non vérifiées. Ce complément étend le contrat de migration sans remettre en cause ses décisions architecturales.
+
+| ID | Exigence fonctionnelle |
+|---|---|
+| WM-F01 | À chaque ouverture de l’écran World Map depuis la navigation du jeu, centrer automatiquement la carte sur la position réelle actuelle de l’équipe, et non systématiquement sur son club d’origine. |
+| WM-F02 | Afficher les lieux de la localité dans laquelle se trouve actuellement l’équipe. |
+| WM-F03 | Autoriser un voyage uniquement vers un lieu directement connecté au lieu occupé par l’équipe, selon le réseau existant. |
+| WM-F04 | Interdire tout voyage direct vers un lieu non directement connecté, même si une succession de connexions permet de l’atteindre. |
+| WM-F05 | Après chaque arrivée effective, actualiser la position de référence et recalculer les destinations directement accessibles. |
+| WM-F06 | Conserver la carte V3, le réseau et les mécanismes de déplacement existants ; ne pas introduire de nouvelles règles de coût, durée ou fatigue dans ce périmètre. |
+
+L’accessibilité est déterminée par la position réelle de l’équipe et non par le lieu simplement consulté sur la carte. Si cette position n’est pas disponible, appliquer le garde-fou existant : ne pas substituer une position simulée présentée comme réelle.
+
+### Recette fonctionnelle attendue
+- Ouvrir la carte avec une équipe située hors de son club d’origine : vérifier le centrage et les lieux de sa localité actuelle.
+- Depuis A, avec des connexions A–B et B–C mais sans connexion A–C, vérifier que B est une destination autorisée et C une destination directe interdite.
+- Après une arrivée effective en B, vérifier que les destinations accessibles sont recalculées depuis B.
+
+### Points UX restant à arbitrer
+Visibilité ou masquage des lieux non accessibles, représentation des marqueurs et connexions, contenu et disposition du panneau contextuel, niveau de zoom et recentrage après arrivée. Ces propositions ne constituent pas encore des exigences validées.
