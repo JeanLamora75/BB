@@ -33,7 +33,7 @@ export function mount({root,signal,request,navigate}){
  const actions=el('div',undefined,'rb-player-actions');for(const [label,img] of [[tr('Entraîner'),'training'],['Détails','search'],['Actions',null]]){const b=el('button');b.type='button';if(img)b.append(icon(img));b.append(el('span',label));if(label===tr('Entraîner'))b.addEventListener('click',()=>showTraining(),{signal});else if(label==='Détails')b.addEventListener('click',()=>{tab=0;renderDetail();},{signal});else{b.disabled=true;b.title='Fonctionnalité indisponible';}actions.append(b);}detail.append(actions);if(training)void renderTraining(p);
  }
  async function refreshTrainingRoster(){
-  try{const sr=await request('/api/session');if(!sr.ok)throw Error();const session=await sr.json();const cr=await request('/api/clubs/'+encodeURIComponent(session.clubId));if(!cr.ok)throw Error();const club=await cr.json();if(signal?.aborted)return;const id=selected?.id;players=club.players;selected=players.find(p=>p.id===id)??null;render();return true;}catch{if(!signal?.aborted)activityPanel.append(el('p',tr('Actualisation impossible. Rechargez la page.')));return false;}
+  try{const sr=await request('/api/session');if(!sr.ok)throw Error();const session=await sr.json();const cr=await request('/api/clubs/'+encodeURIComponent(session.clubId));if(!cr.ok)throw Error();const club=await cr.json();if(signal?.aborted)return;if(!Array.isArray(club.players))throw Error();const headerTreasury=document.querySelector('.game-header .global-status > span:last-child');if(headerTreasury&&club.treasury!=null&&Number.isFinite(Number(club.treasury)))headerTreasury.textContent=money(club.treasury);const id=selected?.id;players=club.players;selected=players.find(p=>p.id===id)??null;render();return true;}catch{if(!signal?.aborted)activityPanel.append(el('p',tr('Actualisation impossible. Rechargez la page.')));return false;}
  }
  async function showTraining(){
   training=true;activityPanel.hidden=false;layout.classList.add('rb-training-layout');title.textContent=tr('Équipe / Entraînement');
@@ -67,6 +67,7 @@ export function mount({root,signal,request,navigate}){
     if(reply.status==='settled'){
      await renderTrainingResult(dialog,reply.result,{signal,injuryLabel:code=>label('injuries',code),onContinue:()=>{dialog.close();void refreshTrainingRoster();},onRetry:async()=>{dialog.close();if(!await refreshTrainingRoster())return;try{const response=await request('/api/club/training');if(!response.ok)throw Error();const fresh=await response.json();const player=players.find(x=>x.id===p.id),activity=fresh.activities?.find(x=>x.eventCode===a.eventCode);if(!signal?.aborted&&player&&activity&&trainingEligible(player,activity,fresh))trainingConfirmation(player,activity,fresh);}catch{if(!signal?.aborted)activityPanel.append(el('p',tr('Impossible de vérifier l’éligibilité.')));}}});
     }else{
+     if(reply.status==='refused')void refreshTrainingRoster();
      state.textContent=reply.status==='unresolved'?tr('Commande non résolue. Réessayer uniquement cette même commande.'):reply.reason??tr('Commande refusée');
      confirm.textContent=tr('Récupérer la commande');confirm.disabled=reply.status!=='unresolved';close.disabled=false;
     }
