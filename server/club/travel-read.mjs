@@ -1,6 +1,9 @@
 import {directlyConnectedDestinations} from '../../src/world/presentation/road-layer.mjs';
 import {loadTravelConfiguration} from './travel-config.mjs';
 
+import {assertTravelResources,readTravelChoices} from './travel-resolution.mjs';
+import {transaction} from '../persistence/postgres.mjs';
+
 export async function readTravelClub(db,accountId){
  const {rows:[club]}=await db.query('SELECT c.id,c.current_destination_id,c.treasury FROM bb_game.clubs c JOIN bb_game.managers m ON m.id=c.manager_id WHERE m.account_id=$1 AND c.initialized_at IS NOT NULL',[accountId]);
  if(!club)throw Object.assign(Error('Club indisponible'),{status:403});
@@ -19,8 +22,22 @@ export function createTravelReadService(pool){
   const destinations=await readAdjacentDestinations(pool,club.current_destination_id);
   const {rows:[pending]}=await pool.query("SELECT id FROM bb_game.club_travels WHERE club_id=$1 AND status='pending_choice'",[club.id]);
   let config=null;
-  try{config=await loadTravelConfiguration(pool);}catch(error){if(![400,409].includes(error.status))throw error;}
+  try{config=await loadTravelConfiguration(pool);assertTravelResources(config);}catch(error){if(![400,404,409].includes(error.status))throw error;config=null;}
   const reason=pending?'pending_choice':!config?'invalid_configuration':club.treasury<config.treasuryCost?'insufficient_treasury':null;
   return {currentDestinationId:club.current_destination_id,treasury:club.treasury,treasuryCost:config?.treasuryCost??null,fatigueCost:config?.fatigueCost??null,pendingTravelId:pending?.id??null,destinations:destinations.map(d=>({...d,available:reason===null,reason}))};
+ },async pending(accountId){
+  return transaction(pool,async client=>{
+   await client.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+   const {rows:[c]}=await client.query('SELECT bb_game.lock_travel_club($1::uuid) AS value',[accountId]);
+   const club=c.value;
+   if(!club)throw Object.assign(Error('Club indisponible'),{status:403});
+   const {rows:[r]}=await client.query('SELECT bb_game.lock_travel_roster($1::uuid) AS value',[accountId]);
+   const {rows:[p]}=await client.query('SELECT bb_game.lock_pending_travel($1::uuid) AS value',[accountId]);
+   const pending=p.value;
+   if(!pending)return {travel:null};
+   const config=pending.configuration_snapshot,state=pending.resolution_state;
+   const choices=await readTravelChoices(client,{config,club,roster:r.value,state,now:Date.now()});
+   return {travel:{travelId:pending.id,status:pending.status,version:state.version,originDestinationId:pending.origin_destination_id,destinationId:pending.destination_id,currentDestinationId:club.current_destination_id,eventCode:pending.event_code,treasury:club.treasury,roster:r.value,treasuryCost:config.treasuryCost,fatigueCost:config.fatigueCost,choices,cascade:state.cascade,trace:state.trace}};
+  });
  }};
 }
