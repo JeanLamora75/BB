@@ -20,6 +20,8 @@ export function evaluateCondition(condition,context,state){
  if(typeof a!=='number')throw bad('Comparaison ordonnée réservée aux nombres');
  switch(condition.operator){case 'lt':return a<b;case 'lte':return a<=b;case 'gt':return a>b;case 'gte':return a>=b;default:throw bad('Opérateur inconnu');}
 }
+export function trainingFatigueAllowed(fatigue,cost){return Number.isSafeInteger(fatigue)&&fatigue>=0&&fatigue<=100&&Number.isSafeInteger(cost)&&cost>=0&&fatigue+cost<=100;}
+export const trainingRefusalMessages={insufficient_treasury:'Trésorerie insuffisante',fatigue_limit:'Limite de fatigue dépassée (100 maximum)'};
 export async function previewEvent(db,input,random=Math.random,{now=Date.now()}={}){
  const event=validateRecord('events',input?.event),context=input?.context;
  const state=snapshot(validateState(input?.state),now);
@@ -38,13 +40,19 @@ export async function previewEvent(db,input,random=Math.random,{now=Date.now()}=
  const cooldownReady=last===null||(today-last>=event.cooldown_days&&!(context.trigger==='daily'&&today===last));
  const result={eligible,triggerMatches,cooldownReady,occurred:false,reason:null,before:state,after:state,trace:[],notification:null};
  if(!triggerMatches||!eligible||!cooldownReady){result.reason=!triggerMatches?'trigger':!eligible?(trainingBlocked?'active_training_bonus':medicalBlocked?'medical_unavailability':'condition'):'cooldown';return result;}
- if(!input.forceOccurrence&&random()>=event.probability){result.reason='probability';return result;}
  const pending=input.systematic_effects;
  if(pending!==undefined&&(!Array.isArray(pending)||pending.length>200||pending.some(x=>!x||!['start','end'].includes(x.phase)||typeof x.effect_code!=='string')||new Set(pending.map(x=>x.phase+':'+x.effect_code)).size!==pending.length))throw bad('Associations systématiques invalides');
  const links=pending===undefined?await db.query('SELECT effect_code,phase FROM public.event_effects WHERE event_code=$1 ORDER BY phase,sort_order',[event.code]):{rows:pending};
  const effects=await readEffects(db,[...new Set(links.rows.map(x=>x.effect_code))]);
  for(const link of links.rows){const effect=effects.get(link.effect_code);if(!['start','end'].includes(link.phase)||effect.modality!=='instant')throw bad('Effet systématique incompatible : '+link.effect_code);if(link.phase==='start'&&effect.type==='stat_delta'&&effect.metric==='treasury'&&effect.target!=='team')throw bad('Coût incompatible');}
  const phaseEffects=phase=>links.rows.filter(x=>x.phase===phase).map(x=>effects.get(x.effect_code));
+ if(context.trigger==='training'){
+  const cost=phaseEffects('start').filter(e=>e.type==='stat_delta'&&e.target==='team'&&e.metric==='treasury'&&e.value<0).reduce((sum,e)=>sum-e.value,0);
+  const fatigueCost=phaseEffects('end').filter(e=>e.type==='stat_delta'&&e.target==='character'&&e.metric==='fatigue'&&e.value>0).reduce((sum,e)=>sum+e.value,0);
+  if(state.treasury<cost){result.reason='insufficient_treasury';return result;}
+  if(!trainingFatigueAllowed(state.fatigue,fatigueCost)){result.reason='fatigue_limit';return result;}
+ }
+ if(!input.forceOccurrence&&random()>=event.probability){result.reason='probability';return result;}
  const start=applyEffects(state,phaseEffects('start'),{now});
  const simulation=await simulateResolution(db,{...resolution,state:start.after,origin:context.trigger==='training'?'training':null,forcedCode:input.forcedCode??null,conditionResults:input.conditionResults??{}},{now});
  const end=applyEffects(simulation.after,phaseEffects('end'),{now});
