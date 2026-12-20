@@ -46,10 +46,12 @@ export async function loadTrainingConfiguration(db,eventCode){
  // Validate every root face before any random draw. The injury catalogue
  // classification remains a separate activation prerequisite.
  const rootEffects=effectMaps.get(event.resolution_code);
- let metric=null;
+ let metric=null,bonus=null;
+ const counts={injury:0,neutral:0,success:0};
  for(const row of root.outcomes){
   const effects=row.effects.map(code=>rootEffects.get(code));
   if(row.face===1){
+   counts.injury++;
    if(!row.next_resolution_code||effects.length!==1||effects[0].type!=='medical_unavailability'||effects[0].target!=='character'||effects[0].modality!=='hours')throw invalid();
    const injuryPlan=plans.get(row.next_resolution_code);
    if(injuryPlan.resolution.method!=='weighted'||injuryPlan.outcomes.length!==6)throw invalid();
@@ -61,11 +63,12 @@ export async function loadTrainingConfiguration(db,eventCode){
     injuries.add(e.reference_code);
    }
   }else if(row.face<=3){
+   counts.neutral++;
    if(effects.length||row.next_resolution_code)throw invalid();
   }else{
    const e=effects[0];
    if(row.next_resolution_code||effects.length!==1||e.type!=='stat_delta'||e.target!=='character'||!['ma','st','ag'].includes(e.metric)||Number(e.value)!==1||e.modality!=='matches'||e.duration!==1||(metric!==null&&metric!==e.metric))throw invalid();
-   metric=e.metric;
+   metric=e.metric;bonus=Number(e.value);counts.success++;
   }
  }
  if(links.length!==2||links.some(x=>{
@@ -73,5 +76,5 @@ export async function loadTrainingConfiguration(db,eventCode){
   return e.type!=='stat_delta'||(x.phase==='start'?!(e.target==='team'&&e.metric==='treasury'&&Number(e.value)<0):!(e.target==='character'&&e.metric==='fatigue'&&Number(e.value)>0));
  }))throw invalid();
  const {trigger_type,...definition}=event;
- return {metric,treasuryCost:-Number(systematic.get(links.find(x=>x.phase==='start').effect_code).value),event:{...definition,probability:Number(definition.probability)*100},systematic_effects:links,injuryDurations:Object.fromEntries([...lightInjuries].map(([id,i])=>[id,i.durationHours])),fatigueCost:Number(systematic.get(links.find(x=>x.phase==='end').effect_code).value)};
+ return {metric,bonus,probabilities:Object.fromEntries(Object.entries(counts).map(([key,count])=>[key,count/root.resolution.dice_sides])),treasuryCost:-Number(systematic.get(links.find(x=>x.phase==='start').effect_code).value),event:{...definition,probability:Number(definition.probability)*100},systematic_effects:links,injuryDurations:Object.fromEntries([...lightInjuries].map(([id,i])=>[id,i.durationHours])),fatigueCost:Number(systematic.get(links.find(x=>x.phase==='end').effect_code).value)};
 }
