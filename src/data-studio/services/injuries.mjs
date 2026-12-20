@@ -15,11 +15,17 @@ export function createInjuryStore(base=root){
   return {data,all,revision:digest(bytes)};
  }
  async function list(){const {data,revision}=await read();return {...data,revision};}
- async function change(id,input){return withGenerationReferenceLock(async()=>{
+ async function change(id,input,create=false){return withGenerationReferenceLock(async()=>{
   if(!input||Object.keys(input).sort().join(',')!=='durationHours,durationMatches,revision,severity')throw fail('Champs invalides');
   const {data,all,revision}=await read();
   if(input.revision!==revision)throw fail('Catalogue modifié : actualiser',409);
-  const injury=data.injuries.find(i=>i.id===id);if(!injury)throw fail('Blessure inconnue',404);
+  let injury=data.injuries.find(i=>i.id===id);
+  if(create){
+   if(injury)throw fail('Identifiant déjà utilisé',409);
+   if(!/^[a-z][a-z0-9_]{0,79}$/.test(id))throw fail('Identifiant invalide');
+   injury={id,durationHours:null,missNextMatch:false,niggle:false,modifier:null,terminal:false,availability:'future'};
+   data.injuries.push(injury);
+  }else if(!injury)throw fail('Blessure inconnue',404);
   const {severity,durationHours,durationMatches}=input;
   if(injury.terminal&&severity!=='fatal'||!injury.terminal&&severity==='fatal')throw fail('Gravité incompatible');
   if(severity==='light'&&(injury.terminal||injury.niggle||injury.modifier!==null||injury.missNextMatch||durationMatches!==null))throw fail('Blessure légère incompatible');
@@ -32,6 +38,6 @@ export function createInjuryStore(base=root){
   }finally{await unlink(tmp).catch(()=>{});}
   return {...data,revision:digest(bytes)};
  });}
- return {list,change};
+ return {list,change,create:(id,input)=>change(id,input,true)};
 }
 export const injuryStore=createInjuryStore();
