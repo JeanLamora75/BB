@@ -1,5 +1,6 @@
 import {getResolution,validateResolution,MAX_CASCADE_DEPTH} from '../../src/data-studio/services/resolutions.mjs';
 import {readEffects} from '../../src/data-studio/services/simulation.mjs';
+import {loadSharedReferences} from '../../scripts/shared-references.mjs';
 import {assertSupportedTrainingEffect} from './training-state.mjs';
 
 const invalid=()=>Object.assign(Error('Configuration d’entraînement invalide ou non prise en charge'),{status:409});
@@ -36,6 +37,10 @@ export async function loadTrainingConfiguration(db,eventCode){
   for(const next of new Set(plan.outcomes.map(x=>x.next_resolution_code).filter(Boolean)))await visit(next,[...path,code]);
   return plan;
  }
+ const catalogue=await loadSharedReferences();
+ const lightIds=new Set(['bruise','muscle_cramp','muscle_strain','minor_sprain','muscle_contracture','minor_cut']);
+ const lightInjuries=new Map(catalogue.injuries.injuries.filter(i=>lightIds.has(i.id)&&i.severity==='light'&&!i.missNextMatch&&!i.niggle&&!i.terminal&&i.modifier===null&&i.durationMatches===null).map(i=>[i.id,i]));
+ if(lightInjuries.size!==6)throw invalid();
  const root=await visit(event.resolution_code);
  if(root.resolution.method!=='dice'||root.resolution.dice_sides!==6)throw invalid();
  // Validate every root face before any random draw. The injury catalogue
@@ -47,12 +52,12 @@ export async function loadTrainingConfiguration(db,eventCode){
   if(row.face===1){
    if(!row.next_resolution_code||effects.length!==1||effects[0].type!=='medical_unavailability'||effects[0].target!=='character'||effects[0].modality!=='hours')throw invalid();
    const injuryPlan=plans.get(row.next_resolution_code);
-   if(injuryPlan.resolution.method!=='weighted')throw invalid();
+   if(injuryPlan.resolution.method!=='weighted'||injuryPlan.outcomes.length!==6)throw invalid();
    const injuryEffects=effectMaps.get(row.next_resolution_code), injuries=new Set();
    const weight=injuryPlan.outcomes[0].weight;
    for(const injury of injuryPlan.outcomes){
     const e=injuryEffects.get(injury.effects[0]);
-    if(injury.next_resolution_code||injury.weight!==weight||injury.effects.length!==1||e?.type!=='injury_add'||e.target!=='character'||e.modality!=='instant'||injuries.has(e.reference_code))throw invalid();
+    if(injury.next_resolution_code||injury.weight!==weight||injury.effects.length!==1||e?.type!=='injury_add'||e.target!=='character'||e.modality!=='instant'||injuries.has(e.reference_code)||!lightInjuries.has(e.reference_code))throw invalid();
     injuries.add(e.reference_code);
    }
   }else if(row.face<=3){
