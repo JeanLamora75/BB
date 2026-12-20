@@ -37,7 +37,7 @@ export async function loadTravelConfiguration(db){
  try{await visit(event.resolution_code);}catch(error){if([400,404,409].includes(error.status))throw invalid();throw error;}
  // Recheck the published graph: an indirect edit to an effect can invalidate a fallback.
  const safeEffect=e=>e&&e.type==='stat_delta'&&e.modality==='instant'&&e.reference_code===null&&Number.isSafeInteger(e.value)&&(
-  e.target==='team'&&e.metric==='treasury'&&e.value>=0||
+  e.target==='team'&&e.metric==='treasury'&&e.value===0||
   e.target==='all_characters'&&e.metric==='fatigue'&&e.value>=0);
  const memo=new Map();
  function safePlan(id){
