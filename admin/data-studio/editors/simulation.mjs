@@ -1,10 +1,10 @@
-export function attachSimulation({panel,api,payload,forced,active,status}){
+export function attachSimulation({translate=k=>k,panel,api,payload,forced,active,status}){
  const root=panel.querySelector('[data-simulation]'),trace=root.querySelector('[data-trace]'),summary=root.querySelector('[data-summary]');
  const keys=['ma','st','ag','av','popularity','fatigue','morale','coach_popularity','treasury'],labels=['MA','ST','AG','AV','Popularité','Fatigue','Moral','Popularité entraîneur','Trésorerie'];
  const defaults=[4,4,2,9,10,50,70,10,1000],inputs=keys.map(k=>root.querySelector('[data-initial="'+k+'"]'));
  let state,revision=0,busy=false,pending=null,choices=[];
  const choicePanel=document.createElement('div');summary.after(choicePanel);
- function renderChoices(){choicePanel.replaceChildren();for(const c of choices){const b=document.createElement('button');b.type='button';b.textContent=(c.name_key||c.code)+(c.available?'':' — '+c.reason);b.title=c.description_key||'';b.disabled=busy||!c.available;b.onclick=()=>run('choice',c.code);choicePanel.append(b);}}
+ function renderChoices(){choicePanel.replaceChildren();for(const c of choices){const b=document.createElement('button');b.type='button';b.textContent=(translate(c.name_key)||c.code)+(c.available?'':' — '+c.reason);b.title=translate(c.description_key)||'';b.disabled=busy||!c.available;b.onclick=()=>run('choice',c.code);choicePanel.append(b);}}
  function syncControls(){controls.forEach(c=>c.disabled=busy||(!!pending&&c!==root.querySelector('[data-reset]')));renderChoices();}
  const controls=[...root.querySelectorAll('button'),...inputs];
  const render=s=>{summary.replaceChildren();for(const [i,k] of keys.entries()){const p=document.createElement('p');p.textContent=labels[i]+' : '+s[k]+(s.effective&&s.effective[k]!==s[k]?' → '+s.effective[k]:'');summary.append(p);}const p=document.createElement('p');p.textContent='Blessures : '+(s.injuries.join(', ')||'aucune')+' · Compétences : '+(s.effective_skills??s.skills).join(', ')+' · Modificateurs : '+s.active.length;summary.append(p);};
