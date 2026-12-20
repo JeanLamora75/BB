@@ -32,6 +32,22 @@ export function mount({root,signal,request,navigate}){
   for(const b of tabs.querySelectorAll('button')){b.removeAttribute('aria-current');if(b.textContent==='Entraînement')b.setAttribute('aria-current','page');}
   renderDetail();
  }
+ function trainingConfirmation(p,a,data){
+  const dialog=el('dialog',undefined,'rb-training-dialog');
+  const heading=el('h2','Confirmation de l’entraînement');heading.id='rb-training-confirm-title';
+  dialog.setAttribute('aria-labelledby',heading.id);
+  const close=el('button','Fermer');close.type='button';
+  close.addEventListener('click',()=>dialog.close(),{signal});
+  dialog.append(heading,el('p',name(p)),el('p','Trésorerie : '+money(data.treasury)+' → '+money(Number(data.treasury)-a.treasuryCost)),el('p','Fatigue : '+val(p.fatigue)+' → '+val(Number(p.fatigue)+a.fatigueCost)));
+  for(const [key,label] of [['success','Réussite'],['neutral','Sans progression'],['injury','Blessure']])dialog.append(el('p',label+' : '+(a.probabilities[key]*100).toFixed(2)+' %'));
+  const durations=Object.values(a.injuryDurations??{}).map(Number);
+  if(durations.length)dialog.append(el('p','Indisponibilité possible : '+Math.min(...durations)+' à '+Math.max(...durations)+' h'));
+  dialog.append(el('p','Les coûts s’appliquent à toute tentative résolue. Aucun coût avant confirmation.'),el('p','Exécution actuellement verrouillée par le serveur.'));
+  const confirm=el('button','Confirmer');confirm.disabled=true;dialog.append(close,confirm);
+  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+  signal?.addEventListener('abort',()=>{dialog.close();dialog.remove();},{once:true});
+  page.append(dialog);dialog.showModal();close.focus();
+ }
  async function renderTraining(p){
   const panel=el('section',undefined,'rb-player-panel');
   panel.append(el('h3','Activités d’entraînement'),el('p','Les entraînements réels sont actuellement verrouillés.'));
@@ -46,7 +62,7 @@ export function mount({root,signal,request,navigate}){
     card.append(image,el('h3',label));
     if(a.valid){const blockers=[];if(p.has_active_training_bonus)blockers.push('Bonus actif');if(p.medically_unavailable||p.status!=='active')blockers.push('Joueur indisponible');if(Number(p.fatigue)+a.fatigueCost>100)blockers.push('Fatigue maximale dépassée');if(Number(data.treasury)<a.treasuryCost)blockers.push('Trésorerie insuffisante');card.append(el('p','Caractéristique : '+val(p.effective?.[a.metric])+' → '+val(Number(p.effective?.[a.metric])+a.bonus)),el('p',blockers.join(' · ')||'Exécution verrouillée par le serveur'));card.append(el('p','Coût : '+money(a.treasuryCost)+' · Fatigue : +'+a.fatigueCost),el('p','Bonus potentiel : +'+a.bonus),el('p','Réussite : '+(a.probabilities.success*100).toFixed(0)+' %'));}
     else card.append(el('p','Configuration indisponible'));
-    const b=el('button','Entraîner');b.disabled=true;card.append(b);panel.append(card);
+    const b=el('button','Entraîner');b.disabled=true;card.append(b);if(a.valid){const preview=el('button','Voir les conditions');preview.type='button';preview.addEventListener('click',()=>trainingConfirmation(p,a,data),{signal});card.append(preview);}panel.append(card);
    }
   }catch{if(panel.isConnected)panel.append(el('p','Configuration des entraînements indisponible.'));}
  }
