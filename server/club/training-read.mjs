@@ -17,9 +17,9 @@ export function createTrainingReadService(pool){
     if(config.metric!==activity.metric)throw Object.assign(Error('Configuration invalide'),{status:409});
     // The validator enforces the six-face outcome distribution.
     result.push({...activity,valid:true,treasuryCost:config.treasuryCost,fatigueCost:config.fatigueCost,
-     probabilities:{injury:1/6,neutral:2/6,success:3/6},injuryDurations:config.injuryDurations,bonus:1});
+     probabilities:config.probabilities,injuryDurations:config.injuryDurations,bonus:config.bonus});
    }catch(error){
-    if(error.status!==409)throw error;
+    if(![400,409].includes(error.status))throw error;
     result.push({...activity,valid:false,reason:'invalid_configuration'});
    }
   }
