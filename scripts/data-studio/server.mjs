@@ -97,10 +97,10 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
    if(await portraits.handle(req,res,url))return;
    if(path==='/api/injuries'&&req.method==='GET')return send(res,200,await injuryStore.list());
    const injuryRoute=path.match(/^\/api\/injuries\/([A-Za-z][A-Za-z0-9_-]{0,79})$/);
-   if(injuryRoute&&req.method==='PUT'){
+   if(injuryRoute&&['PUT','POST'].includes(req.method)){
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
     if(localizationOptions)return send(res,403,{error:'Catalogue réel protégé en qualification'});
-    const updated=await injuryStore.change(injuryRoute[1],await body(req));
+    const updated=await injuryStore[req.method==='POST'?'create':'change'](injuryRoute[1],await body(req));
     await refreshInjuryDomain();
     return send(res,200,updated);
    }
