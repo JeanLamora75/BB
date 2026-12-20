@@ -1,6 +1,6 @@
 import {validateRecord} from './references.mjs';
 import {getResolution} from './resolutions.mjs';
-import {simulateResolution,validateState,snapshot,isTrainingBonus,applyEffects,readEffects} from './simulation.mjs';
+import {resumeResolution,simulateResolution,validateState,snapshot,isTrainingBonus,applyEffects,readEffects} from './simulation.mjs';
 const bad=message=>Object.assign(Error(message),{status:400});
 const triggerTypes=['daily','consume','equip','match_validated','training','travel'];
 const booleanKeys=['active','tavern_accessible','in_match','available'];
@@ -61,7 +61,19 @@ export async function previewEvent(db,input,random=Math.random,{now=Date.now()}=
  if(!input.forceOccurrence&&random()>=event.probability){result.reason='probability';return result;}
  const start=applyEffects(state,phaseEffects('start'),{now});
  const simulation=await simulateResolution(db,{...resolution,state:start.after,origin:context.trigger==='training'?'training':null,forcedCode:input.forcedCode??null,conditionResults:input.conditionResults??{},context},{now});
- if(simulation.status==='pending_choice')return {...result,...simulation,before:state,trace:[...start.trace.map(x=>({...x,phase:'start'})),...simulation.trace],occurred:true,reason:'pending_choice',lastOccurrence:context.date};
+ if(simulation.status==='pending_choice')return {...result,...simulation,before:state,trace:[...start.trace.map(x=>({...x,phase:'start'})),...simulation.trace],occurred:true,reason:'pending_choice',lastOccurrence:context.date,eventContinuation:{resolution:simulation.continuation,endEffects:phaseEffects('end'),context,origin:context.trigger==='training'?'training':null,message_key:event.name_key}};
  const end=applyEffects(simulation.after,phaseEffects('end'),{now});
  return {...result,...simulation,before:state,after:end.after,trace:[...start.trace.map(x=>({...x,phase:'start'})),...simulation.trace,...end.trace.map(x=>({...x,phase:'end'}))],occurred:true,reason:'occurred',notification:{message_key:event.name_key,read:false},lastOccurrence:context.date};
+}
+
+ // Preview continuation only; production callers must persist and authenticate this state.
+export async function resumeEventPreview(db,input,{now=Date.now()}={}){
+ const pending=input?.eventContinuation;
+ if(!pending||!pending.resolution||!Array.isArray(pending.endEffects)||pending.endEffects.length>200||typeof pending.message_key!=='string'||!pending.context||!triggerTypes.includes(pending.context.trigger))throw bad('Continuation événementielle invalide');
+ const state=snapshot(validateState(input.state),now);
+ const simulation=await resumeResolution(db,{state,context:pending.context,origin:pending.origin??null,conditionResults:input.conditionResults??{}},pending.resolution,input.choiceCode,{now});
+ const result={...simulation,occurred:true,lastOccurrence:pending.context.date,notification:null};
+ if(simulation.status==='pending_choice')return {...result,reason:'pending_choice',eventContinuation:{...pending,resolution:simulation.continuation}};
+ const end=applyEffects(simulation.after,pending.endEffects,{now});
+ return {...result,status:'completed',reason:'occurred',after:end.after,trace:[...simulation.trace,...end.trace.map(x=>({...x,phase:'end'}))],notification:{message_key:pending.message_key,read:false}};
 }
