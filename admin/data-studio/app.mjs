@@ -179,7 +179,7 @@ async function edit(r={},duplicate=false){
     field(target,selected);
     options(metric,(numeric?domain.modifiable[target.value]??[]:[]).map(v=>[v,domain.stats[target.value]?.[v]?.[langIndex]??choiceLabel(v)]),!numeric);field(metric,numeric);label(metric,ux('effect_statistic'));
     const lang=contentLanguage.language;
-    const refs=item?items.filter(x=>allowedRow(x)||x.code===r.reference_code).map(x=>[x.code,labelFor('items',x)]):reference==='skill'?Object.keys(domain.skills).map(k=>[k,sharedName('skills',k)]):reference==='injury'?Object.keys(domain.injuries).map(k=>[k,sharedName('injuries',k)+' · '+ux('effect_future')]):[];
+    const refs=item?items.filter(x=>allowedRow(x)||x.code===r.reference_code).map(x=>[x.code,labelFor('items',x)]):reference==='skill'?Object.keys(domain.skills).map(k=>[k,sharedName('skills',k)]):reference==='injury'?Object.keys(domain.injuries).map(k=>[k,sharedName('injuries',k)]):[];
     // Keep an existing legacy reference visible rather than silently dropping it.
     if(initial&&reference&&r.reference_code&&!refs.some(([code])=>code===r.reference_code))refs.push([r.reference_code,r.reference_code+' · '+ux('effect_unavailable')]);
     if(initial||reference!==previousReference){
