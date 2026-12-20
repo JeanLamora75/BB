@@ -48,11 +48,12 @@ function context(label, messages) {
   }
   panel.append(box);
 }
-function button(label, key, primary = false) {
+function button(label, key, primary = false, disabled = false) {
   const b = document.createElement('button');
   b.type = 'button';
   b.textContent = label;
   b.dataset.focusKey = key;
+  b.disabled = disabled;
   b.className = 'wm-action ' + (primary ? 'wm-action-primary' : 'wm-action-secondary');
   panel.append(b);
 }
@@ -251,7 +252,16 @@ async function start() {
       if (isFounding){
         context('Implantation',['Sélectionnez un village admissible. Aucun déplacement.']);
         button(destination.category==='P'?'Choisir ce village':'Destination non admissible','founding:'+view.destinationId,destination.category==='P');
-      }else if (!isLab) context('Club', [currentDestination ? 'Position actuelle : ' + currentDestination.americanName : 'État du club indisponible.', ...(currentDestination ? [travelLabel(view.destinationId)] : []), 'Aucun voyage, défi ou match ne peut être engagé.']);
+      }else if (!isLab) {
+        const option=destinationOption(view.destinationId);
+        const reason=({pending_choice:'Un voyage est déjà en cours.',invalid_configuration:'Configuration de voyage indisponible.',insufficient_treasury:'Trésorerie insuffisante.'})[option?.reason];
+        context('Club',[currentDestination?'Position actuelle : '+currentDestination.americanName:'État du club indisponible.',...(currentDestination?[travelLabel(view.destinationId)]:[]),...(reason?[reason]:[])]);
+        if(view.destinationId!==currentDestination?.id){
+          if(option&&travelOptions.treasuryCost!==null&&travelOptions.fatigueCost!==null)
+            context('Voyage',['Coût : '+travelOptions.treasuryCost,'Fatigue par joueur : +'+travelOptions.fatigueCost+' (maximum 100)']);
+          button('Voyager','travel:'+view.destinationId,true,true);
+        }
+      }
       else if (view.kind === 'challenge') context('Défi accepté', ['Défi simulé accepté. Aucun match réel ni progression.', d.teams.find(t => t.id === view.challenge.opponentId).name]);
       else {
         context('Équipes', d.teams.length ? ['Équipes fictives disponibles'] : ['Équipes fictives disponibles', 'Aucune équipe disponible.']);
