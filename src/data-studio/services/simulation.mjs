@@ -133,7 +133,15 @@ async function runResolution(db,input,{now,continuation=null,choiceCode=null}){
    const selected=choices.find(x=>x.code===choiceCode&&x.available);
    if(!selected)throw bad('Choix inconnu ou indisponible');
    outcome=plan.outcomes.find(x=>x.code===selected.code);choiceCode=null;
-  }else outcome=drawResolution(plan,depth===1?input.forcedCode??null:null);
+  }else{
+   if(input.context?.trigger==='travel'||continuation){
+    const forced=depth===1?input.forcedCode??null:null;
+    const candidate=forced===null?plan:{...plan,outcomes:plan.outcomes.filter(x=>x.code===forced)};
+    const branches=await evaluateBranches(db,candidate,{...input,state},{now,visited:[...visited].slice(0,-1),count,budget:{remaining:10000}});
+    if(!branches.length||!branches.every(x=>x.available))throw bad('Résolution automatique indisponible');
+   }
+   outcome=drawResolution(plan,depth===1?input.forcedCode??null:null);
+  }
   if(first===null)first=outcome;
   count+=(outcome.effects??[]).length;
   if(count>MAX_CASCADE_EFFECTS)throw bad('Trop d’effets dans la cascade');
