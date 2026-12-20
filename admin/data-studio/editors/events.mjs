@@ -4,12 +4,28 @@ export async function attachEventEditor({fields,panel,api,active,status,record,l
  const effects=await api('/api/references/effects');if(!active())return null;
  const links=(record.systematic_effects??[]).map(x=>({...x}));
  const section=document.createElement('section');section.className='sp-editor-section';section.dataset.systematicEffects='';
- function renderLinks(){section.replaceChildren();const h=document.createElement('h3');h.textContent='Effets systématiques';section.append(h);
- for(const phase of ['start','end']){const title=document.createElement('h4');title.textContent=phase==='start'?'Démarrage':'Fin';section.append(title);
- const rows=links.filter(x=>x.phase===phase);
- for(const [i,row] of rows.entries()){const line=document.createElement('div');line.textContent=labelFor('effects',effects.find(e=>e.code===row.effect_code)??{code:row.effect_code});
- for(const [label,step] of [['↑',-1],['↓',1],['Retirer',0]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=step!==0&&!rows[i+step];b.onclick=()=>{const a=links.indexOf(row);if(!step)links.splice(a,1);else{const j=links.indexOf(rows[i+step]);[links[a],links[j]]=[links[j],links[a]];}renderLinks();};line.append(b);}section.append(line);}
- const select=document.createElement('select');select.add(new Option('— Ajouter un effet —',''));for(const e of effects.filter(e=>!e.archived&&e.modality==='instant'&&allowedRow(e)&&!rows.some(x=>x.effect_code===e.code)))select.add(new Option(labelFor('effects',e),e.code));select.onchange=()=>{if(select.value){links.push({phase,effect_code:select.value});renderLinks();}};section.append(select);}
+ function renderLinks(){
+ section.replaceChildren();
+ const node=(tag,text)=>{const el=document.createElement(tag);if(text!=null)el.textContent=text;return el;};
+ section.append(node('h3','Effets systématiques'),node('p','Appliqués à chaque occurrence : démarrage, résolution, puis fin.'));
+ const phases=node('div');phases.className='event-effect-phases';
+ for(const phase of ['start','end']){
+  const group=node('div');group.className='event-effect-phase';
+  group.append(node('h4',phase==='start'?'1. Démarrage — avant la résolution':'3. Fin — après la résolution'));
+  const rows=links.filter(x=>x.phase===phase);
+  const list=node('ol');list.className='event-effect-list';
+  if(!rows.length)group.append(node('p','Aucun effet associé'));
+  for(const [i,row] of rows.entries()){
+   const line=node('li'),name=node('span',labelFor('effects',effects.find(e=>e.code===row.effect_code)??{code:row.effect_code}));line.append(name);
+   for(const [label,step,description] of [['↑',-1,'Monter'],['↓',1,'Descendre'],['×',0,'Retirer']]){
+    const b=node('button',label);b.type='button';b.className='secondary';b.title=description;b.setAttribute('aria-label',description+' '+name.textContent);b.disabled=step!==0&&!rows[i+step];b.onclick=()=>{const a=links.indexOf(row);if(!step)links.splice(a,1);else{const j=links.indexOf(rows[i+step]);[links[a],links[j]]=[links[j],links[a]];}renderLinks();};line.append(b);
+   }list.append(line);
+  }group.append(list);
+  const controls=node('div');controls.className='event-effect-add';
+  const select=node('select');select.setAttribute('aria-label','Effet à ajouter : '+phase);select.add(new Option('— Choisir un effet —',''));
+  for(const e of effects.filter(e=>!e.archived&&e.modality==='instant'&&allowedRow(e)&&!rows.some(x=>x.effect_code===e.code)))select.add(new Option(labelFor('effects',e),e.code));
+  const add=node('button','Associer');add.type='button';add.className='secondary';add.disabled=true;select.onchange=()=>{add.disabled=!select.value;};add.onclick=()=>{if(select.value&&!rows.some(x=>x.effect_code===select.value)){links.push({phase,effect_code:select.value});renderLinks();}};controls.append(select,add);group.append(controls);phases.append(group);
+ }section.append(phases);
  }
  fields.querySelector('[data-systematic-effects]')?.remove();fields.append(section);renderLinks();
  const csv=document.createElement('div');csv.dataset.systematicCsv='';
@@ -17,7 +33,7 @@ export async function attachEventEditor({fields,panel,api,active,status,record,l
  exportCsv.onclick=()=>{const order={start:0,end:0};const text=['phase;sort_order;effect_code',...links.map(x=>[x.phase,order[x.phase]++,x.effect_code].join(';'))].join('\r\n');const url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='event-effects-'+get('code').value+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
  const importCsv=document.createElement('input');importCsv.type='file';importCsv.accept='.csv,text/csv';importCsv.setAttribute('aria-label','Importer les effets systématiques CSV');
  importCsv.onchange=async()=>{try{const file=importCsv.files[0];if(!file)return;if(file.size>512000)throw Error('CSV trop volumineux');const lines=(await file.text()).replace(/^\uFEFF/,'').trimEnd().split(/\r?\n/);if(!active())return;if(lines.shift()!=='phase;sort_order;effect_code'||lines.length>200)throw Error('CSV incompatible');const next=[],seen=new Set(),positions=new Set();for(const line of lines){const parts=line.split(';'),[phase,order,id]=parts;if(parts.length!==3||!['start','end'].includes(phase)||!/^\d{1,3}$/.test(order)||!effects.some(e=>e.code===id&&!e.archived&&e.modality==='instant')||seen.has(phase+':'+id)||positions.has(phase+':'+Number(order)))throw Error('Association CSV invalide : '+line);seen.add(phase+':'+id);positions.add(phase+':'+Number(order));next.push({phase,effect_code:id,order:Number(order)});}if(!confirm('Remplacer les associations de cet événement ? Enregistrez ensuite pour confirmer.'))return;links.splice(0,links.length,...next.sort((a,b)=>a.phase.localeCompare(b.phase)||a.order-b.order).map(({order,...x})=>x));renderLinks();}catch(e){status(e.message,true);}finally{importCsv.value='';}};
- csv.append(exportCsv,importCsv);fields.querySelector('[data-systematic-csv]')?.remove();fields.append(csv);
+ csv.className='event-effect-csv';exportCsv.className='secondary';csv.append(exportCsv,importCsv);fields.querySelector('[data-systematic-csv]')?.remove();fields.append(csv);
  let state,notification=null,lastOccurrence=null,busy=false,revision=0;
  const reset=()=>{revision++;state={ma:4,st:4,ag:2,av:9,popularity:10,fatigue:50,morale:70,coach_popularity:10,treasury:1000,injuries:[],skills:[],inventory:{},active:[]};notification=null;lastOccurrence=null;q('result').textContent='ST 4 · Fatigue 50 · Moral 70 · Popularité 10';q('notification').textContent='Aucune notification';q('read').disabled=true;};
  const refresh=async()=>{const n=++revision;const id=get('resolution_code').value;q('forced').replaceChildren(new Option('Aléatoire',''));if(!id)return;try{const p=await api('/api/mechanics/resolutions/'+id);if(active()&&n===revision)for(const o of p.outcomes)q('forced').add(new Option(o.face!=null?'Face '+o.face:o.weight!=null?'Résultat pondéré '+(p.outcomes.indexOf(o)+1):'Résultat unique',o.code));}catch(e){if(active())status(e.message,true);}};
