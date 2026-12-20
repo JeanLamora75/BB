@@ -1,5 +1,5 @@
 // Presentation only: never draw a business outcome in the browser.
-export async function renderTrainingResult(dialog,result,{signal,onContinue,onRetry}={}){
+export async function renderTrainingResult(dialog,result,{signal,onContinue,onRetry,injuryLabel=code=>code}={}){
  const face=result.outcome?.face;
  if(!Number.isInteger(face)||face<1||face>6)throw Error('Résultat serveur invalide');
  const outcome=face===1?'injury':face<=3?'neutral':'success';
@@ -27,7 +27,7 @@ export async function renderTrainingResult(dialog,result,{signal,onContinue,onRe
   if(before!=null&&after!=null&&(before!==after||['treasury','fatigue'].includes(key)))dialog.append(el('p',label+' : '+before+' → '+after));
  }
  if(outcome==='success')dialog.append(el('p','Bonus temporaire jusqu’au règlement du prochain match admissible.'));
- if(outcome==='injury')for(const effect of result.after?.active??[])if(effect.origin==='training'&&effect.injury_code&&effect.expires_at)dialog.append(el('p',effect.injury_code+' · '+new Date(effect.expires_at).toLocaleString('fr-FR')));
+ if(outcome==='injury')for(const effect of result.after?.active??[])if(effect.origin==='training'&&effect.injury_code&&effect.expires_at)dialog.append(el('p',injuryLabel(effect.injury_code)+' · '+new Date(effect.expires_at).toLocaleString('fr-FR')));
  const next=el('button','Continuer');next.type='button';next.addEventListener('click',()=>onContinue?.(),{once:true});dialog.append(next);
  if(outcome==='neutral'&&result.retryEligible===true&&typeof onRetry==='function'){
   const retry=el('button','Réessayer');retry.type='button';retry.addEventListener('click',onRetry,{once:true});dialog.append(retry);
