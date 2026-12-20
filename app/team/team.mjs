@@ -9,8 +9,8 @@ function morale(v){const w=el('span',undefined,'rb-morale');if(v!=null)w.append(
 export function mount({root,signal,request,navigate}){
  const page=el('section',undefined,'rb-roster');root.replaceChildren(page);
  const top=el('div',undefined,'rb-roster-top'),title=el('h1','Équipe / Effectif'),tabs=el('nav',undefined,'rb-roster-tabs');top.append(title,tabs);page.append(top);
- for(const [label,img] of [['Effectif','team'],['Composition','formation'],['Entraînement','training'],['Recrutement','recruitment'],['Contrats','contracts']]){const b=el('button');b.type='button';b.append(icon(img),el('span',label));b.disabled=!['Effectif','Composition','Entraînement'].includes(label);if(label==='Effectif'){b.setAttribute('aria-current','page');b.addEventListener('click',()=>{training=false;title.textContent='Équipe / Effectif';for(const t of tabs.querySelectorAll('button'))t.removeAttribute('aria-current');b.setAttribute('aria-current','page');renderDetail();},{signal});}else if(label==='Entraînement')b.addEventListener('click',()=>showTraining(),{signal});else if(label==='Composition')b.addEventListener('click',()=>navigate('/game/composition'),{signal});else b.title='Fonctionnalité indisponible';tabs.append(b);}
- const layout=el('div',undefined,'rb-roster-layout'),left=el('section',undefined,'rb-roster-list'),detail=el('aside',undefined,'rb-player-detail');layout.append(left,detail);page.append(layout);
+ for(const [label,img] of [['Effectif','team'],['Composition','formation'],['Entraînement','training'],['Recrutement','recruitment'],['Contrats','contracts']]){const b=el('button');b.type='button';b.append(icon(img),el('span',label));b.disabled=!['Effectif','Composition','Entraînement'].includes(label);if(label==='Effectif'){b.setAttribute('aria-current','page');b.addEventListener('click',()=>{training=false;activityPanel.hidden=true;layout.classList.remove('rb-training-layout');title.textContent='Équipe / Effectif';for(const t of tabs.querySelectorAll('button'))t.removeAttribute('aria-current');b.setAttribute('aria-current','page');renderDetail();},{signal});}else if(label==='Entraînement')b.addEventListener('click',()=>showTraining(),{signal});else if(label==='Composition')b.addEventListener('click',()=>navigate('/game/composition'),{signal});else b.title='Fonctionnalité indisponible';tabs.append(b);}
+ const layout=el('div',undefined,'rb-roster-layout'),left=el('section',undefined,'rb-roster-list'),detail=el('aside',undefined,'rb-player-detail');const activityPanel=el('aside',undefined,'rb-player-detail rb-training-activities');activityPanel.hidden=true;layout.append(left,detail,activityPanel);page.append(layout);
  const filters=el('div',undefined,'rb-roster-filters'),count=el('span','Chargement…'),position=el('select'),status=el('select'),search=el('input');search.type='search';search.placeholder='Rechercher un joueur…';search.setAttribute('aria-label','Rechercher un joueur');position.setAttribute('aria-label','Poste');status.setAttribute('aria-label','Statut');
  const option=(s,v,t)=>{const o=el('option',t);o.value=v;s.append(o);};option(position,'','Tous les postes');option(status,'','Tous les statuts');filters.append(count,position,status,search);left.append(filters);
  const scroll=el('div',undefined,'rb-roster-scroll'),table=el('table',undefined,'rb-roster-table'),head=el('thead'),hr=el('tr'),body=el('tbody');head.append(hr);table.append(head,body);scroll.append(table);left.append(scroll);
@@ -20,7 +20,7 @@ export function mount({root,signal,request,navigate}){
  const label=(kind,id)=>dictionaries[kind]?.[kind==='skills'?String(id).toLowerCase().replace(/[\s_-]+/g,''):id]?.name??val(id);
  async function loadLabels(){await Promise.all(['positions','races','skills'].map(async kind=>{try{const response=await fetch('/static/roughby-fr-'+kind+'.json',{signal});if(response.ok)dictionaries[kind]=await response.json();}catch{ /* A missing dictionary must not prevent roster loading. */ }}));}
  for(const [label,key] of cols){const th=el('th');th.scope='col';if(key){const b=el('button',label);b.type='button';b.addEventListener('click',()=>{dir=sort===key?-dir:1;sort=key;render();},{signal});th.append(b);}else th.textContent=label;hr.append(th);}
- function renderDetail(){detail.replaceChildren();if(!selected){detail.append(el('p',loaded?'Aucun joueur sélectionné':'Chargement de la fiche…'));return;}const p=selected;
+ function renderDetail(){detail.replaceChildren();if(!selected){activityPanel.replaceChildren();detail.append(el('p',loaded?'Aucun joueur sélectionné':'Chargement de la fiche…'));return;}const p=selected;
  const hero=el('div',undefined,'rb-player-hero'),identity=el('div');hero.append(portrait(p,'rb-player-portrait'),identity);identity.append(el('h2',name(p)),el('p',label('races',p.race_id)),el('strong',label('positions',p.position_id),'rb-position'),el('p','Âge : '+val(p.age)+' ans'),el('p','N° '+val(p.shirt_number)));detail.append(hero);
  const metrics=el('div',undefined,'rb-player-metrics');for(const [label,node] of [['Popularité',gauge(p.reputation)],['Fatigue',gauge(p.fatigue,true)],['Moral',morale(p.morale)]]){const box=el('div');box.append(el('small',label),node);metrics.append(box);}detail.append(metrics);
  const sub=el('div',undefined,'rb-player-tabs');['Caractéristiques','Compétences','Contrat','Historique'].forEach((label,i)=>{const b=el('button',label);b.type='button';b.setAttribute('aria-pressed',String(tab===i));b.addEventListener('click',()=>{tab=i;renderDetail();},{signal});sub.append(b);});detail.append(sub);
@@ -28,14 +28,14 @@ export function mount({root,signal,request,navigate}){
  const actions=el('div',undefined,'rb-player-actions');for(const [label,img] of [['Entraîner','training'],['Détails','search'],['Actions',null]]){const b=el('button');b.type='button';if(img)b.append(icon(img));b.append(el('span',label));if(label==='Entraîner')b.addEventListener('click',()=>showTraining(),{signal});else if(label==='Détails')b.addEventListener('click',()=>{tab=0;renderDetail();},{signal});else{b.disabled=true;b.title='Fonctionnalité indisponible';}actions.append(b);}detail.append(actions);if(training)void renderTraining(p);
  }
  async function showTraining(){
-  training=true;title.textContent='Équipe / Entraînement';
+  training=true;activityPanel.hidden=false;layout.classList.add('rb-training-layout');title.textContent='Équipe / Entraînement';
   for(const b of tabs.querySelectorAll('button')){b.removeAttribute('aria-current');if(b.textContent==='Entraînement')b.setAttribute('aria-current','page');}
   renderDetail();
  }
  async function renderTraining(p){
   const panel=el('section',undefined,'rb-player-panel');
   panel.append(el('h3','Activités d’entraînement'),el('p','Les entraînements réels sont actuellement verrouillés.'));
-  detail.append(panel);
+  activityPanel.replaceChildren(panel);
   try{
    const response=await request('/api/club/training');if(!response.ok)throw Error();
    const data=await response.json();if(signal?.aborted||!panel.isConnected)return;
