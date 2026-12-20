@@ -1,5 +1,6 @@
 import { WorldRepository } from '../../dist/world/repository.js';
 import { Navigation } from '../../dist/world/navigation.js';
+import { directlyConnectedDestinations } from '../../dist/world/presentation/road-layer.mjs';
 import { resolveCluster } from '../../dist/world/density.js';
 import { renderMap, regionCandidates, renderRegionalLabels } from '../../dist/world/presentation/renderer.mjs';
 import { bindMapInteraction } from '../../dist/world/presentation/interaction.mjs';
@@ -102,6 +103,8 @@ async function start() {
   const demoScenario = isLab ? (await import('../../lab/world/demo.mjs')).demoScenario : null;
   const navigation = new Navigation(repository, isLab ? demoScenario(repository, 'S01') : geographicView(repository), viewport());
   const currentDestination = await readCurrentDestination(repository);
+  const adjacentIds = new Set(currentDestination ? directlyConnectedDestinations(currentDestination.id) : []);
+  const travelLabel = id => id === currentDestination?.id ? 'Position actuelle' : adjacentIds.has(id) ? 'Connexion directe' : 'Voyage direct interdit';
   if (currentDestination && navigation.selectRegion(currentDestination.regionId).ok) {
     const camera = navigation.getState().camera;
     const focused = new camera.constructor(camera.bounds, camera.viewport, camera.kind, currentDestination, 3);
@@ -235,7 +238,10 @@ async function start() {
     } else if (view.kind === 'region') {
       title.textContent = repository.getRegion(view.regionId).name;
       const list = navigation.getDestinationsForRegion();
-      if (currentDestination) context('Position actuelle', [currentDestination.americanName]);
+      if (currentDestination) {
+        context('Position actuelle', [currentDestination.americanName]);
+        context('Destinations directement reliées', [...adjacentIds].map(id => repository.getDestination(id)?.americanName).filter(Boolean));
+      }
       if (groupMembers) button('Toutes les destinations', 'group:all');
       if (!list.length) context('Destinations', [isLab?'Aucune destination pilote dans cette région.':'Aucune destination répertoriée dans cette région.']);
       for (const d of list) {
@@ -249,7 +255,7 @@ async function start() {
       if (isFounding){
         context('Implantation',['Sélectionnez un village admissible. Aucun déplacement.']);
         button(destination.category==='P'?'Choisir ce village':'Destination non admissible','founding:'+view.destinationId,destination.category==='P');
-      }else if (!isLab) context('Club', [currentDestination ? 'Position actuelle : ' + currentDestination.americanName : 'État du club indisponible.', 'Aucun voyage, défi ou match ne peut être engagé.']);
+      }else if (!isLab) context('Club', [currentDestination ? 'Position actuelle : ' + currentDestination.americanName : 'État du club indisponible.', ...(currentDestination ? [travelLabel(view.destinationId)] : []), 'Aucun voyage, défi ou match ne peut être engagé.']);
       else if (view.kind === 'challenge') context('Défi accepté', ['Défi simulé accepté. Aucun match réel ni progression.', d.teams.find(t => t.id === view.challenge.opponentId).name]);
       else {
         context('Équipes', d.teams.length ? ['Équipes fictives disponibles'] : ['Équipes fictives disponibles', 'Aucune équipe disponible.']);
