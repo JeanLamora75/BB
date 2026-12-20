@@ -91,7 +91,7 @@ export function mount({root,signal,request,navigate}){
    const data=await response.json();if(signal?.aborted||!training||selected?.id!==p.id||!panel.isConnected)return;
    for(const a of data.activities??[]){
     const card=el('div',undefined,'rb-player-panel'),image=el('img');
-    image.src='/static/training-'+a.id+'.webp';image.alt='';image.width=120;
+    image.src='/static/training-'+a.id+'.webp';image.alt='';image.decoding='async';
     const label={strength:tr('Force'),agility:tr('Agilité'),movement:tr('Mouvement')}[a.id];
     card.append(image,el('h3',label));
     if(a.valid){const blockers=[];if(p.has_active_training_bonus)blockers.push(tr('Bonus actif'));if(p.medically_unavailable||p.status!=='active')blockers.push(tr('Joueur indisponible'));if(Number(p.fatigue)+a.fatigueCost>100)blockers.push(tr('Fatigue maximale dépassée'));if(Number(data.treasury)<a.treasuryCost)blockers.push(tr('Trésorerie insuffisante'));card.append(el('p',tr('Caractéristique : ')+val(p.effective?.[a.metric])+' → '+(p.effective?.[a.metric]==null?'—':val(Number(p.effective[a.metric])+a.bonus))),el('p',blockers.join(' · ')||tr('Exécution verrouillée par le serveur')));card.append(el('p',tr('Coût : ')+money(a.treasuryCost)+tr(' · Fatigue : +')+a.fatigueCost),el('p',tr('Bonus potentiel : +')+a.bonus),el('p',tr('Réussite : ')+(a.probabilities.success*100).toFixed(0)+' %'));}
