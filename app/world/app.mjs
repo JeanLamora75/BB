@@ -1,6 +1,5 @@
 import { WorldRepository } from '../../dist/world/repository.js';
 import { Navigation } from '../../dist/world/navigation.js';
-import { directlyConnectedDestinations } from '../../dist/world/presentation/road-layer.mjs';
 import { resolveCluster } from '../../dist/world/density.js';
 import { renderMap, regionCandidates, renderRegionalLabels } from '../../dist/world/presentation/renderer.mjs';
 import { bindMapInteraction } from '../../dist/world/presentation/interaction.mjs';
@@ -76,18 +75,12 @@ function worldRegionRow(name, id, accessible) {
   panel.append(b);
 }
 function viewport() { return { width: Math.max(1, map.clientWidth), height: Math.max(1, map.clientHeight) }; }
-async function readCurrentDestination(repository) {
+async function readTravelOptions() {
   if (isLab || isFounding) return null;
   try {
-    const read = async path => {
-      const response = await fetch(path, { credentials: 'same-origin', cache: 'no-store' });
-      if (!response.ok) throw Error('Club indisponible');
-      return response.json();
-    };
-    const session = await read('/api/session');
-    if (!session.clubInitialized || !session.clubId) return null;
-    const club = await read('/api/clubs/' + encodeURIComponent(session.clubId));
-    return repository.getDestination(club.current_destination_id) ?? null;
+    const response=await fetch('/api/club/travel/options',{credentials:'same-origin',cache:'no-store'});
+    if(!response.ok)return null;
+    return await response.json();
   } catch { return null; }
 }
 async function start() {
@@ -102,9 +95,12 @@ async function start() {
   const repository = new WorldRepository(framed);
   const demoScenario = isLab ? (await import('../../lab/world/demo.mjs')).demoScenario : null;
   const navigation = new Navigation(repository, isLab ? demoScenario(repository, 'S01') : geographicView(repository), viewport());
-  const currentDestination = await readCurrentDestination(repository);
-  const adjacentIds = new Set(currentDestination ? directlyConnectedDestinations(currentDestination.id) : []);
-  const travelLabel = id => id === currentDestination?.id ? 'Position actuelle' : adjacentIds.has(id) ? 'Connexion directe' : 'Voyage direct interdit';
+  let travelOptions=await readTravelOptions();
+  let currentDestination=repository.getDestination(travelOptions?.currentDestinationId)??null;
+  let adjacentIds=new Set((travelOptions?.destinations??[]).map(d=>d.id));
+  const destinationOption=id=>travelOptions?.destinations?.find(d=>d.id===id);
+  const travelAvailable=id=>destinationOption(id)?.available===true;
+  const travelLabel = id => id === currentDestination?.id ? 'Position actuelle' : adjacentIds.has(id) ? (travelAvailable(id)?'Connexion directe — voyage disponible':'Connexion directe — voyage indisponible') : 'Voyage direct interdit';
   if (currentDestination && navigation.selectRegion(currentDestination.regionId).ok) {
     const camera = navigation.getState().camera;
     const focused = new camera.constructor(camera.bounds, camera.viewport, camera.kind, currentDestination, 3);
