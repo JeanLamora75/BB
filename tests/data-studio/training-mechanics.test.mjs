@@ -59,3 +59,25 @@ test('non-occurring event leaves state unchanged',async()=>{
  assert.equal(result.occurred,false);
  assert.deepEqual(result.after,result.before);
 });
+
+test('training preflight refuses insufficient treasury or excess fatigue without drawing or changing state',async()=>{
+ for(const [treasury,fatigue,reason] of [[999,50,'insufficient_treasury'],[1000,86,'fatigue_limit']]){
+  const request=input();Object.assign(request.state,{treasury,fatigue});request.forceOccurrence=false;
+  const original=structuredClone(request.state);
+  const result=await previewEvent(database(),request,()=>{throw Error('Unexpected random draw');},{now});
+  assert.equal(result.occurred,false);assert.equal(result.reason,reason);
+  assert.deepEqual(result.after,result.before);assert.deepEqual(request.state,original);
+  assert.deepEqual(result.trace,[]);assert.equal(result.notification,null);assert.equal(result.cascade,undefined);
+ }
+});
+test('training accepts exact configured treasury and fatigue boundaries',async()=>{
+ const request=input();Object.assign(request.state,{treasury:1000,fatigue:85});
+ const result=await previewEvent(database(),request,()=>0,{now});
+ assert.equal(result.occurred,true);assert.equal(result.after.treasury,0);assert.equal(result.after.fatigue,100);
+});
+test('successive training attempts preserve resources on refusal',async()=>{
+ const request=input();const first=await previewEvent(database(),request,()=>0,{now});
+ const second=await previewEvent(database(),{...request,state:first.after},()=>{throw Error('Unexpected draw');},{now});
+ assert.equal(second.reason,'insufficient_treasury');assert.deepEqual(second.before,second.after);
+ assert.equal(second.after.fatigue,65);
+});
