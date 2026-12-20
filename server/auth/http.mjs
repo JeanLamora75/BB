@@ -140,6 +140,21 @@ export function createAuthHandler({store, clubInitialization=null, lineupService
         if(req.headers['if-none-match']?.split(',').some(v=>v.trim()===etag||v.trim()==='W/'+etag))return send(req,res,304,'',profile?'image/webp':'image/png',extra);
         return send(req,res,200,bytes,profile?'image/webp':'image/png',extra);
       }
+      // ENT08: fail closed until the authoritative match lifecycle is qualified.
+      if(path==='/api/club/training'){
+        if(!session.initialized_at)return json(403,{error:'forbidden'});
+        if(req.method==='POST'){
+          if(req.headers.origin!==origin)throw error(403);
+          const data=await fields(req);
+          if(!validToken(data.csrf)||!equal(data.csrf,cookie(req,csrfName)))throw error(403);
+          return json(409,{error:'training_disabled'});
+        }
+        if(req.method==='GET'){
+          const csrf=cookie(req,csrfName);const value=validToken(csrf)?csrf:token();
+          return send(req,res,200,JSON.stringify({enabled:false,reason:'training_disabled',csrf:value}),'application/json; charset=utf-8',{'Set-Cookie':set(csrfName,value,3600)});
+        }
+        return send(req,res,405,'Méthode non autorisée',undefined,{Allow:'GET, POST'});
+      }
       if(path==='/api/club/lineup'){
         if(!session.initialized_at||!lineupService)return json(403,{error:'forbidden'});
         if(req.method==='GET'){
