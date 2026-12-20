@@ -60,7 +60,8 @@ export async function previewEvent(db,input,random=Math.random,{now=Date.now()}=
  }
  if(!input.forceOccurrence&&random()>=event.probability){result.reason='probability';return result;}
  const start=applyEffects(state,phaseEffects('start'),{now});
- const simulation=await simulateResolution(db,{...resolution,state:start.after,origin:context.trigger==='training'?'training':null,forcedCode:input.forcedCode??null,conditionResults:input.conditionResults??{}},{now});
+ const simulation=await simulateResolution(db,{...resolution,state:start.after,origin:context.trigger==='training'?'training':null,forcedCode:input.forcedCode??null,conditionResults:input.conditionResults??{},context},{now});
+ if(simulation.status==='pending_choice')return {...result,...simulation,before:state,trace:[...start.trace.map(x=>({...x,phase:'start'})),...simulation.trace],occurred:true,reason:'pending_choice',lastOccurrence:context.date};
  const end=applyEffects(simulation.after,phaseEffects('end'),{now});
  return {...result,...simulation,before:state,after:end.after,trace:[...start.trace.map(x=>({...x,phase:'start'})),...simulation.trace,...end.trace.map(x=>({...x,phase:'end'}))],occurred:true,reason:'occurred',notification:{message_key:event.name_key,read:false},lastOccurrence:context.date};
 }
