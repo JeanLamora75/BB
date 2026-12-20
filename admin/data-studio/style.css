@@ -128,3 +128,23 @@ dialog[data-player-generation]{width:min(94vw,1100px);max-height:90vh;overflow:a
 #resolutionEditor .resolution-add-effect{display:flex;align-items:center;gap:5px}
 #resolutionEditor .resolution-add-effect select{flex:1;min-width:0}
 #resolutionEditor .effect-links p{margin:0}
+
+/* Event editor: full-width phase section, independent of generic field grids. */
+#editor.edit-dialog:has(#eventEditor:not([hidden])){width:min(1360px,calc(100vw - 32px));max-width:calc(100vw - 32px)}
+#editor:has(#eventEditor:not([hidden])) #fields [data-systematic-effects],#editor:has(#eventEditor:not([hidden])) #fields [data-systematic-csv]{grid-column:1/-1;min-width:0}
+#fields [data-systematic-effects]{display:block}
+#fields [data-systematic-effects]>h3{margin:0 0 6px}
+#fields [data-systematic-effects]>p{margin:0 0 14px}
+#fields .event-effect-phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+#fields .event-effect-phase{min-width:0;border:1px solid currentColor;border-color:color-mix(in srgb,currentColor 22%,transparent);border-radius:6px;padding:12px}
+#fields .event-effect-phase h4{margin:0 0 12px}
+#fields .event-effect-list{padding-left:0;margin:0 0 12px;list-style:none;counter-reset:event-effect}
+#fields .event-effect-list li{display:flex;align-items:center;gap:6px;margin:6px 0;counter-increment:event-effect}
+#fields .event-effect-list li::before{content:counter(event-effect) ".";flex:none}
+#fields .event-effect-list li span{flex:1;min-width:0;overflow-wrap:anywhere}
+#fields .event-effect-list button{flex:none;width:auto;min-width:28px;padding:4px 8px;margin:0}
+#fields .event-effect-add{display:flex;align-items:center;gap:8px}
+#fields .event-effect-add select{flex:1;min-width:0}
+#fields .event-effect-add button{flex:none;width:auto}
+#fields .event-effect-csv{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+#fields .event-effect-csv input{flex:1;min-width:180px;width:auto}
