@@ -1,0 +1,41 @@
+import {initialState,validateState,applyEffects,simulateResolution,resumeResolution,availableChoices} from '../../src/data-studio/services/simulation.mjs';
+
+const invalid=()=>Object.assign(Error('Configuration de voyage non prise en charge'),{status:409});
+// Only resources with authoritative persistence are supported; never simulate
+// individual character or coach consequences against invented game values.
+export function assertTravelResources(config){
+ for(const e of [...config.startEffects,...config.endEffects,...Object.values(config.effects)]){
+  if(e.type!=='stat_delta'||e.modality!=='instant'||!Number.isSafeInteger(e.value)||
+   !(e.target==='team'&&e.metric==='treasury'||e.target==='all_characters'&&e.metric==='fatigue'&&e.value>=0))throw invalid();
+ }
+ for(const c of Object.values(config.conditions)){
+  if(c.target!=='team'||c.metric!=='treasury')throw invalid();
+ }
+}
+export function travelState(club,roster){
+ return validateState({...initialState(),treasury:club.treasury,roster:roster.map(p=>({id:p.id,fatigue:p.fatigue}))});
+}
+const context={trigger:'travel'};
+export async function resolveTravelSegment(db,{config,club,roster,previous=null,choiceCode=null,now}){
+ assertTravelResources(config);
+ const before=travelState(club,roster);
+ const options={now,catalog:config};
+ const input={state:before,context,origin:'travel'};
+ const segment=previous
+  ?await resumeResolution(db,input,previous.continuation,choiceCode,options)
+  :await simulateResolution(db,{...input,...config.plans[config.event.resolution_code]},options);
+ const pending=segment.status==='pending_choice';
+ const end=pending?{after:segment.after,trace:[]}:applyEffects(segment.after,config.endEffects,{now,origin:'travel'});
+ const after=end.after;
+ const state={version:(previous?.version??0)+1,continuation:pending?segment.continuation:null,
+  cascade:[...(previous?.cascade??[]),...segment.cascade],trace:[...(previous?.trace??[]),...segment.trace,...end.trace]};
+ return {state,choices:pending?segment.choices:[],pending,treasuryDelta:after.treasury-before.treasury,
+  rosterFatigue:Object.fromEntries(after.roster.map(p=>[p.id,p.fatigue])),after:{treasury:after.treasury,roster:after.roster}};
+}
+export async function readTravelChoices(db,{config,club,roster,state,now}){
+ assertTravelResources(config);
+ const c=state.continuation;
+ if(!c||!Object.hasOwn(config.plans,c.resolution_code))throw invalid();
+ return availableChoices(db,{...config.plans[c.resolution_code],state:travelState(club,roster),context,origin:'travel'},
+  {now,catalog:config,visited:c.visited,count:c.effect_count});
+}
