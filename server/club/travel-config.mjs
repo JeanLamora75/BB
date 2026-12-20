@@ -34,6 +34,20 @@ export async function loadTravelConfiguration(db){
    if(row.next_resolution_code)await visit(row.next_resolution_code,[...path,code],nextCount);
   }
  }
- await visit(event.resolution_code);
+ try{await visit(event.resolution_code);}catch(error){if([400,404,409].includes(error.status))throw invalid();throw error;}
+ // Recheck the published graph: an indirect edit to an effect can invalidate a fallback.
+ const safeEffect=e=>e&&e.type==='stat_delta'&&e.modality==='instant'&&e.reference_code===null&&Number.isSafeInteger(e.value)&&(
+  e.target==='team'&&e.metric==='treasury'&&e.value>=0||
+  e.target==='all_characters'&&e.metric==='fatigue'&&e.value>=0);
+ const memo=new Map();
+ function safePlan(id){
+  if(memo.has(id))return memo.get(id);
+  const plan=plans.get(id);
+  if(!plan)return false;
+  const safe=row=>!row.availability_condition_code&&(row.effects??[]).every(code=>safeEffect(effects.get(code)))&&(!row.next_resolution_code||safePlan(row.next_resolution_code));
+  const result=plan.resolution.method==='choice'?plan.outcomes.some(safe):plan.outcomes.every(safe);
+  memo.set(id,result);return result;
+ }
+ for(const [id,plan] of plans)if(plan.resolution.method==='choice'&&!safePlan(id))throw invalid();
  return {event:{...event,probability:Number(event.probability)},treasuryCost:-start.value,fatigueCost:end.value,startEffects:[start],endEffects:[end],plans:Object.fromEntries(plans),effects:Object.fromEntries(effects),conditions:Object.fromEntries(conditions)};
 }
