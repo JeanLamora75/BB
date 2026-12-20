@@ -9,7 +9,8 @@
           "consume",
           "equip",
           "match_validated",
-          "training"
+          "training",
+          "travel"
         ]
       }
     }
