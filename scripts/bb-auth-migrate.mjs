@@ -77,6 +77,15 @@ export async function migrateGameSchema(admin,secrets,target) {
         if(!settlementHistory.length){await db.query(settlementSql);await db.query('INSERT INTO bb_game.migrations VALUES (8,$1)',[settlementChecksum]);}
         const {rows:receiptsHistory}=await db.query('SELECT version FROM bb_game.migrations WHERE version=9');
         if(!receiptsHistory.length){await db.query(receiptsSql);await db.query('INSERT INTO bb_game.migrations VALUES (9,$1)',[receiptsChecksum]);}
+        // ENT08: read-only configuration access; settlement remains disabled.
+        await db.query(`GRANT SELECT(code,trigger_code,condition_code,resolution_code,probability,cooldown_days,name_key) ON public.events TO ${role};
+          GRANT SELECT(code,type) ON public.triggers TO ${role};
+          GRANT SELECT(code,target,metric,archived) ON public.conditions TO ${role};
+          GRANT SELECT(event_code,phase,effect_code,sort_order) ON public.event_effects TO ${role};
+          GRANT SELECT(code,method,dice_sides) ON public.resolutions TO ${role};
+          GRANT SELECT(code,face,weight,sort_order,next_resolution_code,resolution_code) ON public.outcomes TO ${role};
+          GRANT SELECT(outcome_code,effect_code,sort_order) ON public.outcome_effects TO ${role};
+          GRANT SELECT ON public.effects TO ${role}`);
         await db.query(`GRANT EXECUTE ON FUNCTION bb_game.lock_training_club(uuid),bb_game.lock_training_player(uuid,uuid) TO ${role}`);
         await db.query(`GRANT EXECUTE ON FUNCTION bb_game.save_lineup(uuid,jsonb,jsonb) TO ${role}`);
         await db.query(`GRANT USAGE ON SCHEMA public TO ${role};
