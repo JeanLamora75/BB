@@ -14,6 +14,18 @@ Data Studio : définitions administrables, références, paramètres, traduction
 ### 3.1 Déclencheur et conditions
 Ajouter training aux catalogues, validations, traductions et simulateur. Les trois activités sont des événements distincts partageant un groupe. Exposer des faits serveur typés d'éligibilité si nécessaire, sans expression arbitraire. Le verrou lié à un bonus d'entraînement actif reste un invariant serveur, non contournable par suppression d'une condition dans le Data Studio. Vérifier les références, la disponibilité, les ressources et la configuration active.
 
+### Correspondance des événements configurés — ENT07 / ENT08
+
+Identifiants issus du paramétrage local Data Studio du 20 décembre 2026, communiqués par le responsable du projet :
+
+| Entraînement | Code événement |
+| --- | --- |
+| Force (ST) | `eve_327163abb9c34b0f8c7dc99b82c56eb0` |
+| Agilité (AG) | `eve_70a31e9a340b4af8bc0456bdc6b5b982` |
+| Mouvement (MA) | `eve_61c34547610041149b76a8875e1926e8` |
+
+ENT07 (Sally) conçoit les trois actions et leurs états ; ENT08 (Amelia) raccorde ces actions à la commande serveur avec les identifiants correspondants. Ne pas identifier les événements par leurs libellés traduits. Le serveur valide la configuration et l'éligibilité ; les coûts, la fatigue et la durée médicale proviennent du Data Studio, sans duplication de ces valeurs dans l'interface. Les identifiants doivent être préservés lors des exports, imports et restaurations. Leur présence dans chaque environnement doit être vérifiée avant activation ; cette correspondance ne constitue pas une preuve de déploiement du paramétrage.
+
 ### 3.2 Éligibilité partagée fondée sur les bonus actifs
 Remplace la carence par tentative entre deux matchs. Ajouter un fait booléen serveur has_active_training_bonus, exploitable par une condition commune aux trois événements (eq false). Identifier les effets d'entraînement par une origine métier stable, indépendamment de la caractéristique et des autres bonus. Le serveur impose au maximum un bonus d'entraînement actif par joueur, même si la condition administrable est supprimée. Verrouiller le joueur et relire les effets actifs avant chaque tirage ; prévoir une contrainte d'unicité sur le bonus actif par joueur ou garantie transactionnelle équivalente. Aucun verrou par tentative ni unicité joueur/groupe/intervalle : plusieurs tentatives distinctes sont autorisées tant que le joueur est éligible. Sur 1, l'indisponibilité médicale bloque jusqu'au rétablissement ; sur 2–3, aucune carence d'entraînement ; sur 4–6, le bonus actif bloque les trois événements jusqu'à expiration au prochain match admissible du club. Conserver cooldown_days historique ; aucune extension générique des carences en matchs n'est requise pour cette fonctionnalité. Configurer la carence des événements training à zéro. Politique de transfert et matchs admissibles à préciser selon ENT01.
 
