@@ -98,10 +98,11 @@ async function start() {
   const navigation = new Navigation(repository, isLab ? demoScenario(repository, 'S01') : geographicView(repository), viewport());
   let travelOptions=await readTravelOptions();
   let confirmingDestinationId=null;
+  let travelBusy=false, travelResult=null, departureCommand=null, travelMessage='';
   let currentDestination=repository.getDestination(travelOptions?.currentDestinationId)??null;
   let adjacentIds=new Set((travelOptions?.destinations??[]).map(d=>d.id));
   const destinationOption=id=>travelOptions?.destinations?.find(d=>d.id===id);
-  const travelAvailable=id=>destinationOption(id)?.available===true;
+  const travelAvailable=id=>!travelBusy&&!travelResult?.choices?.length&&destinationOption(id)?.available===true;
   const travelLabel = id => id === currentDestination?.id ? 'Position actuelle' : adjacentIds.has(id) ? (travelAvailable(id)?'Connexion directe — voyage disponible':'Connexion directe — voyage indisponible') : 'Voyage direct interdit';
   if (currentDestination && navigation.selectRegion(currentDestination.regionId).ok) {
     const camera = navigation.getState().camera;
@@ -204,8 +205,31 @@ async function start() {
     $('zoom').textContent = `×${camera.zoom.toFixed(2)}`;
   }
   function clearGroup() { groupMembers = null; groupKey = null; }
+  async function submitDeparture(id){
+    if(travelBusy||confirmingDestinationId!==id||!travelAvailable(id))return;
+    if(departureCommand&&departureCommand.destinationId!==id)return;
+    departureCommand??={destinationId:id,commandId:crypto.randomUUID()};
+    travelBusy=true;travelMessage='';draw();
+    try{
+      const response=await fetch('/api/club/travel',{method:'POST',credentials:'same-origin',cache:'no-store',
+        headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body:new URLSearchParams({...departureCommand,csrf:travelOptions.csrf})});
+      const result=await response.json();
+      if(!response.ok){
+        if(result.definitive===true)departureCommand=null;
+        throw Error(result.error||'Voyage indisponible');
+      }
+      departureCommand=null;confirmingDestinationId=null;travelResult=result;
+      travelMessage=result.status==='pending_choice'?'Voyage en attente de résolution.':'Voyage terminé.';
+      travelOptions=await readTravelOptions();
+      currentDestination=repository.getDestination(result.currentDestinationId)??null;
+      adjacentIds=new Set((travelOptions?.destinations??[]).map(d=>d.id));
+    }catch(error){
+      travelMessage=departureCommand?'Résultat non confirmé. Réessayez la même commande.':error.message;
+    }finally{travelBusy=false;draw();}
+  }
   function transition(result, restore = null, preserveGroup = false) {
-    confirmingDestinationId=null;
+    if(!departureCommand)confirmingDestinationId=null;
     interaction.cancel();
     if (!result.ok) { status(reasons[result.reason] ?? `Action indisponible : ${result.reason}`); return; }
     if (!preserveGroup) clearGroup(); if(!artwork)status(isLab?'Rendu géographique provisoire — équipes et défi simulés.':'Rendu géographique provisoire — consultation uniquement.'); draw(); if (!focusKey(restore)) title.focus();
@@ -220,6 +244,7 @@ async function start() {
     $('world-segments').hidden = !isLab || view.kind !== 'world';
     $('panel-kind').textContent = (isLab?'Simulation · ':'Consultation · ') + { world: 'Carte du monde', region: 'Région', destination: 'Destination', challenge: 'Défi simulé' }[view.kind];
     panel.replaceChildren(); drawMap();
+    if(!isLab&&!isFounding&&travelMessage)context('Voyage',[travelMessage]);
     if (view.kind === 'world') {
       title.textContent = 'Les régions';
       const regions = navigation.getRegions();
@@ -267,9 +292,9 @@ async function start() {
               'Trésorerie après le coût du départ : '+(travelOptions.treasury-travelOptions.treasuryCost),
               'Un événement de voyage sera résolu avant votre arrivée.'
             ]);
-            button('Confirmer le départ','travel-confirm:'+view.destinationId,true,true);
-            button('Annuler','travel-cancel');
-          }else button('Voyager','travel:'+view.destinationId,true,!travelAvailable(view.destinationId));
+            button('Confirmer le départ','travel-confirm:'+view.destinationId,true,travelBusy);
+            button('Annuler','travel-cancel',false,travelBusy||!!departureCommand);
+          }else button('Voyager','travel:'+view.destinationId,true,!travelAvailable(view.destinationId)||!!departureCommand);
         }
       }
       else if (view.kind === 'challenge') context('Défi accepté', ['Défi simulé accepté. Aucun match réel ni progression.', d.teams.find(t => t.id === view.challenge.opponentId).name]);
@@ -286,9 +311,10 @@ async function start() {
     const key=node.dataset.focusKey;
     if(!isLab&&!isFounding&&key.startsWith('travel:')){
       const id=key.slice(7);
-      if(!travelAvailable(id))return;
+      if(!travelAvailable(id)||departureCommand)return;
       confirmingDestinationId=id;draw();focusKey('travel-cancel');
     }
+    else if(!isLab&&!isFounding&&key.startsWith('travel-confirm:'))submitDeparture(key.slice(15));
     else if(!isLab&&!isFounding&&key==='travel-cancel'){
       const id=confirmingDestinationId;confirmingDestinationId=null;draw();focusKey('travel:'+id);
     }
