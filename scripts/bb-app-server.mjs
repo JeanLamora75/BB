@@ -81,6 +81,11 @@ if (!/^\d+$/.test(rawPort) || Number(rawPort) > 65535) {
           const {rows:[foundation]}=await pool.query("SELECT to_regclass('bb_game.club_initializations') IS NOT NULL AS ready");
           if(foundation.ready){
             auth.trainingService=(await import('../server/club/training-read.mjs')).createTrainingReadService(pool);
+            const {rows:[travelReady]}=await pool.query("SELECT to_regclass('bb_game.club_travels') IS NOT NULL AND to_regprocedure('bb_game.settle_club_travel(uuid,uuid,integer,jsonb,integer,jsonb,jsonb)') IS NOT NULL AS ready");
+            if(travelReady.ready){
+              auth.travelRead=(await import('../server/club/travel-read.mjs')).createTravelReadService(pool);
+              auth.travelCommand=(await import('../server/club/travel-command.mjs')).createTravelCommand(pool);
+            }
             const {rows:[lineupReady]}=await pool.query("SELECT to_regprocedure('bb_game.save_lineup(uuid,jsonb,jsonb)') IS NOT NULL AS ready");
             if(lineupReady.ready)auth.lineupService=(await import('../server/club/lineup.mjs')).createLineupService(pool);
             progress('Configuration du moteur de portraits');
