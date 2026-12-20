@@ -79,3 +79,49 @@ Visibilité ou masquage des lieux non accessibles, représentation des marqueurs
 - Validation : cinq cas synthétiques réussis sur la fonction extraite ; aucun build ni test d'intégration exécuté.
 - Commits : d21ce9193af3e0c7df10177eec76cfc6cb6a48e4, d4c1130c330b4200b518145a029d97975af6c7e6, 37133726a3f6978bd2e3a9ba32d93330ee2a609b.
 - Qualification globale incomplète : WM-F01 à WM-F06 ne sont pas intégralement livrées.
+
+
+## Complément fonctionnel — Voyages V1
+
+Date : 2026-12-20. Responsable produit : John. Règles validées par le porteur du projet ; conception technique, implémentation et recette à réaliser. Ce nouveau périmètre étend WM-F06, dont la restriction sur les coûts et la fatigue concernait uniquement le lot précédent. Les réserves de qualification WM-F01 à WM-F06 restent inchangées.
+
+| ID | Règle fonctionnelle |
+|---|---|
+| VOY-01 | Autoriser un voyage uniquement vers un lieu directement connecté à la position réelle de l’équipe, selon le réseau existant. |
+| VOY-02 | Administrer un seul événement générique Voyage dans le Data Studio. Les rencontres et incidents sont des issues de ses résolutions, pas des événements de voyage distincts. |
+| VOY-03 | Déclencher cet événement à 100 % pour chaque voyage accepté, sans carence entre voyages. |
+| VOY-04 | Appliquer une perte fixe de trésorerie du club, configurable dans le Data Studio, indépendante de la distance. |
+| VOY-05 | Appliquer une augmentation fixe de fatigue, configurable dans le Data Studio, indépendante de la distance. |
+| VOY-06 | Appliquer la fatigue de voyage à chaque joueur de l’effectif. |
+| VOY-07 | Plafonner la fatigue individuelle à 100. |
+| VOY-08 | Ne pas refuser un voyage au motif de la fatigue d’un joueur. Cette règle spécifique au voyage ne modifie pas les règles d’entraînement. |
+| VOY-09 | Permettre une issue normale sans incident, ou une rencontre, un incident ou une bonne surprise, selon les résolutions et probabilités configurées. |
+| VOY-10 | Permettre des résolutions automatiques et interactives ; un choix du manager peut conduire à une résolution existante. |
+| VOY-11 | Suspendre le voyage en attente de la décision du manager lors d’une issue interactive. |
+| VOY-12 | Finaliser l’arrivée immédiatement après résolution, actualiser la position réelle et recalculer les destinations accessibles. |
+| VOY-13 | Aucun temps de déplacement, compte à rebours ou délai après résolution. |
+| VOY-14 | Administrer les coûts, la fatigue, les probabilités, les effets et les résolutions dans le Data Studio, sans valeur d’équilibrage codée en dur. |
+| VOY-15 | Réutiliser et étendre si nécessaire le moteur générique d’événements, de déclencheurs, de conditions, de résolutions et d’effets existant. Ne pas créer de moteur parallèle. |
+
+### Cycle fonctionnel cible
+
+Validation du trajet et des ressources, débit du coût systématique au départ, résolution de l’événement Voyage, attente éventuelle d’un choix interactif, application de la fatigue systématique à la fin, arrivée immédiate. Un trajet sans incident ou à résolution automatique ne comporte aucun délai.
+
+### Garde-fous et conception technique à confirmer
+
+- Contrôler côté serveur la connexion directe, la trésorerie et l’état du voyage ; refuser une trésorerie insuffisante sans modifier les ressources ni la position.
+- Persister une résolution interactive en attente, y compris après déconnexion ; empêcher les doubles débits, doubles résolutions et nouveaux voyages concurrents.
+- Garantir une issue interactive réalisable et contrôler l’éligibilité des choix. Les restrictions sur les autres activités pendant une suspension restent à arbitrer.
+- Pistes techniques à instruire : déclencheur travel, cible collective de l’effectif, choix associés aux résolutions existantes. Les noms techniques, le modèle de persistance et les transactions restent du ressort de la conception technique.
+- Les valeurs initiales de coût, fatigue et probabilités restent à définir dans le Data Studio. Les exemples chiffrés discutés ne sont pas contractuels. Aucune proportionnalité à la distance.
+
+### Recette fonctionnelle cible
+
+- Voyage normal vers un voisin : coût fixe débité une seule fois, fatigue fixe appliquée à tous les joueurs, arrivée immédiate et voisins recalculés.
+- Destination non adjacente ou trésorerie insuffisante : refus sans modification de l’état.
+- Joueur à 95 avec une fatigue de voyage configurée à +10 : fatigue finale 100, voyage autorisé ; joueur déjà à 100 : fatigue finale 100.
+- Issue automatique : effets configurés puis arrivée immédiate.
+- Issue interactive : position d’origine conservée jusqu’à résolution, reprise après reconnexion, choix appliqué une seule fois, arrivée immédiate après résolution.
+- Modifier les paramètres dans le Data Studio : vérifier leur prise en compte sur les nouveaux voyages sans changement de code.
+
+Références : admin/data-studio/config/references.json, src/data-studio/services/events.mjs, src/data-studio/services/resolutions.mjs, src/data-studio/services/simulation.mjs, docs/product/ent01-training-functional-contract.md.
