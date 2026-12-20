@@ -1,3 +1,5 @@
+import {createTrainingRequest} from '/static/roughby-training-request.mjs';
+import {renderTrainingResult} from '/static/roughby-training-result.mjs';
 import {element as el} from '/static/roughby-module-ui.mjs';
 const val=v=>v==null?'—':String(v);
 const name=p=>[p.first_name,p.last_name].filter(Boolean).join(' ');
@@ -15,7 +17,7 @@ export function mount({root,signal,request,navigate}){
  const option=(s,v,t)=>{const o=el('option',t);o.value=v;s.append(o);};option(position,'','Tous les postes');option(status,'','Tous les statuts');filters.append(count,position,status,search);left.append(filters);
  const scroll=el('div',undefined,'rb-roster-scroll'),table=el('table',undefined,'rb-roster-table'),head=el('thead'),hr=el('tr'),body=el('tbody');head.append(hr);table.append(head,body);scroll.append(table);left.append(scroll);
  const cols=[['N°','shirt_number'],['Portrait',null],['Nom, prénom','name'],['Poste','position_id'],['Âge','age'],['Popularité','reputation'],['Fatigue','fatigue'],['Moral','morale'],['Salaire','salary']];
- let players=[],selected=null,sort=null,dir=1,tab=0,loaded=false,training=false;
+ let players=[],selected=null,sort=null,dir=1,tab=0,loaded=false,training=false,trainingRequest=null;
  const dictionaries={};
  const label=(kind,id)=>dictionaries[kind]?.[kind==='skills'?String(id).toLowerCase().replace(/[\s_-]+/g,''):id]?.name??val(id);
  async function loadLabels(){await Promise.all(['positions','races','skills'].map(async kind=>{try{const response=await fetch('/static/roughby-fr-'+kind+'.json',{signal});if(response.ok)dictionaries[kind]=await response.json();}catch{ /* A missing dictionary must not prevent roster loading. */ }}));}
@@ -26,6 +28,9 @@ export function mount({root,signal,request,navigate}){
  const sub=el('div',undefined,'rb-player-tabs');['Caractéristiques','Compétences','Contrat','Historique'].forEach((label,i)=>{const b=el('button',label);b.type='button';b.setAttribute('aria-pressed',String(tab===i));b.addEventListener('click',()=>{tab=i;renderDetail();},{signal});sub.append(b);});detail.append(sub);
  const panel=el('div',undefined,'rb-player-panel');if(tab===0){const stats=el('div',undefined,'rb-player-stats');for(const [label,k] of [['MOU','ma'],['FOR','st'],['AGI','ag'],['ARM','av']]){const box=el('div');box.append(el('small',label),el('strong',training?val(p[k])+' → '+val(p.effective?.[k]):val(p[k])));stats.append(box);}panel.append(stats,el('h3','Profil'),el('p',p.profile_id??'Profil indisponible'));}else if(tab===1){panel.append(el('h3','Compétences'),el('p',Array.isArray(p.skills)?p.skills.map(id=>label('skills',id)).join(' · ')||'Aucune compétence':'Indisponible'));}else if(tab===2){panel.append(el('h3','Contrat'),el('p','Salaire : '+money(p.salary)),el('p','Durée indisponible'));}else{for(const [label,k] of [['Matchs','matches_played'],['Touchdowns','touchdowns'],['Passes','completions'],['Interceptions','interceptions'],['Sorties','casualties'],['MVP','mvp_awards'],['Expérience','xp']])panel.append(el('p',label+' : '+val(p[k])));}detail.append(panel);
  const actions=el('div',undefined,'rb-player-actions');for(const [label,img] of [['Entraîner','training'],['Détails','search'],['Actions',null]]){const b=el('button');b.type='button';if(img)b.append(icon(img));b.append(el('span',label));if(label==='Entraîner')b.addEventListener('click',()=>showTraining(),{signal});else if(label==='Détails')b.addEventListener('click',()=>{tab=0;renderDetail();},{signal});else{b.disabled=true;b.title='Fonctionnalité indisponible';}actions.append(b);}detail.append(actions);if(training)void renderTraining(p);
+ }
+ async function refreshTrainingRoster(){
+  try{const sr=await request('/api/session');if(!sr.ok)throw Error();const session=await sr.json();const cr=await request('/api/clubs/'+encodeURIComponent(session.clubId));if(!cr.ok)throw Error();const club=await cr.json();if(signal?.aborted)return;const id=selected?.id;players=club.players;selected=players.find(p=>p.id===id)??null;render();}catch{if(!signal?.aborted)activityPanel.append(el('p','Actualisation impossible. Rechargez la page.'));}
  }
  async function showTraining(){
   training=true;activityPanel.hidden=false;layout.classList.add('rb-training-layout');title.textContent='Équipe / Entraînement';
@@ -43,7 +48,24 @@ export function mount({root,signal,request,navigate}){
   const durations=Object.values(a.injuryDurations??{}).map(Number);
   if(durations.length)dialog.append(el('p','Indisponibilité possible : '+Math.min(...durations)+' à '+Math.max(...durations)+' h'));
   dialog.append(el('p','Les coûts s’appliquent à toute tentative résolue. Aucun coût avant confirmation.'),el('p','Exécution actuellement verrouillée par le serveur.'));
-  const confirm=el('button','Confirmer');confirm.disabled=true;dialog.append(close,confirm);
+  const confirm=el('button','Confirmer');confirm.disabled=data.enabled!==true||!trainingRequest;dialog.append(close,confirm);
+  let submitting=false;
+  dialog.addEventListener('cancel',event=>{if(submitting)event.preventDefault();});
+  confirm.addEventListener('click',async()=>{
+   if(submitting||data.enabled!==true||!trainingRequest)return;
+   submitting=true;confirm.disabled=true;close.disabled=true;
+   const state=el('p','Résolution en cours…');state.setAttribute('role','status');dialog.append(state);
+   try{
+    const reply=await trainingRequest.submit({playerId:p.id,eventCode:a.eventCode,csrf:data.csrf,enabled:data.enabled});
+    if(signal?.aborted||!dialog.open)return;
+    if(reply.status==='settled'){
+     await renderTrainingResult(dialog,reply.result,{signal,onContinue:()=>{dialog.close();void refreshTrainingRoster();}});
+    }else{
+     state.textContent=reply.status==='unresolved'?'Commande non résolue. Réessayer uniquement cette même commande.':reply.reason??'Commande refusée';
+     confirm.textContent='Récupérer la commande';confirm.disabled=reply.status!=='unresolved';close.disabled=false;
+    }
+   }finally{submitting=false;}
+  },{signal});
   dialog.addEventListener('close',()=>dialog.remove(),{once:true});
   signal?.addEventListener('abort',()=>{dialog.close();dialog.remove();},{once:true});
   page.append(dialog);dialog.showModal();close.focus();
@@ -68,6 +90,6 @@ export function mount({root,signal,request,navigate}){
  }
  function render(){let list=players.filter(p=>(!position.value||p.position_id===position.value)&&(!status.value||p.status===status.value)&&name(p).toLocaleLowerCase('fr').includes(search.value.toLocaleLowerCase('fr')));if(sort)list.sort((a,b)=>{const x=sort==='name'?name(a):sort==='position_id'?label('positions',a.position_id):a[sort],y=sort==='name'?name(b):sort==='position_id'?label('positions',b.position_id):b[sort];return x==null?y==null?0:1:y==null?-1:dir*(typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y),'fr'));});if(!list.some(p=>p.id===selected?.id)){selected=list[0]??null;tab=0;}count.textContent=loaded?'Tous ('+list.length+'/'+players.length+')':'Chargement…';body.replaceChildren();for(const p of list){const tr=el('tr');tr.className=p.id===selected?.id?'selected':'';const n=el('button',name(p)+(training&&p.has_active_training_bonus?' · Bonus actif':''));n.type='button';n.setAttribute('aria-pressed',String(p.id===selected?.id));const choose=()=>{selected=p;tab=0;for(const row of body.rows){const active=row.dataset.player===p.id;row.classList.toggle('selected',active);row.querySelector('button').setAttribute('aria-pressed',String(active));}renderDetail();};tr.dataset.player=p.id;tr.addEventListener('click',choose,{signal});const nodes=[val(p.shirt_number),portrait(p,'rb-face'),n,label('positions',p.position_id),val(p.age),gauge(p.reputation),gauge(p.fatigue,true),morale(p.morale),money(p.salary)];for(const node of nodes){const td=el('td');if(typeof node==='string')td.textContent=node;else td.append(node);tr.append(td);}body.append(tr);}renderDetail();}
  for(const control of [position,status,search])control.addEventListener(control===search?'input':'change',render,{signal});render();
- if(request)void(async()=>{try{const sr=await request('/api/session');if(!sr.ok)throw Error();const session=await sr.json();const cr=await request('/api/clubs/'+encodeURIComponent(session.clubId));if(!cr.ok)throw Error();const club=await cr.json();if(signal?.aborted)return;if(!Array.isArray(club.players))throw Error();await loadLabels();if(signal?.aborted)return;players=club.players;loaded=true;for(const v of new Set(players.map(p=>p.position_id).filter(Boolean)))option(position,v,label('positions',v));for(const v of new Set(players.map(p=>p.status).filter(Boolean)))option(status,v,v);render();}catch{if(!signal?.aborted){count.textContent='Effectif indisponible';detail.replaceChildren(el('p','Impossible de charger les joueurs.'));}}})();
+ if(request)void(async()=>{try{const sr=await request('/api/session');if(!sr.ok)throw Error();const session=await sr.json();trainingRequest=createTrainingRequest({request,accountId:session.accountId});const cr=await request('/api/clubs/'+encodeURIComponent(session.clubId));if(!cr.ok)throw Error();const club=await cr.json();if(signal?.aborted)return;if(!Array.isArray(club.players))throw Error();await loadLabels();if(signal?.aborted)return;players=club.players;loaded=true;for(const v of new Set(players.map(p=>p.position_id).filter(Boolean)))option(position,v,label('positions',v));for(const v of new Set(players.map(p=>p.status).filter(Boolean)))option(status,v,v);render();}catch{if(!signal?.aborted){count.textContent='Effectif indisponible';detail.replaceChildren(el('p','Impossible de charger les joueurs.'));}}})();
 }
 export function unmount(){}
