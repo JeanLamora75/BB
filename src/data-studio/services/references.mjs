@@ -132,6 +132,17 @@ export async function saveRecord(db,table,input,code,options={}){
  for(const k of extras)if(!Object.hasOwn(input,k))delete r[k];
  if(table==='effects'&&r.type.startsWith('item_')||table==='conditions'&&r.metric==='inventory'){const found=await db.query('SELECT code FROM public.items WHERE code=$1',[table==='effects'?r.reference_code:JSON.parse(r.value)]);if(!found.rows.length)throw invalid('Objet inconnu');}
  if(table==='effects'&&r.duration_condition_code||table==='events'&&r.condition_code){const found=await db.query('SELECT code FROM public.conditions WHERE code=$1 AND NOT archived',[r.duration_condition_code??r.condition_code]);if(!found.rows.length)throw invalid('Condition archivée ou inconnue');}
+ if(table==='triggers'&&code!==undefined){
+  const found=await db.query("SELECT t.type,EXISTS(SELECT 1 FROM public.events e WHERE e.trigger_code=t.code) AS used FROM public.triggers t WHERE t.code=$1",[code]);
+  const previous=found.rows[0];
+  if(previous?.used&&previous.type!==r.type&&(previous.type==='travel'||r.type==='travel'))throw invalid('Impossible de changer le type de voyage d’un déclencheur utilisé');
+ }
+ if(table==='effects'&&code!==undefined){
+  const found=await db.query("SELECT DISTINCT l.phase FROM public.event_effects l JOIN public.events e ON e.code=l.event_code JOIN public.triggers t ON t.code=e.trigger_code WHERE l.effect_code=$1 AND t.type='travel'",[code]);
+  for(const {phase} of found.rows){
+   if(r.type!=='stat_delta'||r.modality!=='instant'||!Number.isSafeInteger(r.value)||(phase==='start'?r.target!=='team'||r.metric!=='treasury'||r.value>0:r.target!=='all_characters'||r.metric!=='fatigue'||r.value<0))throw invalid('Modification incompatible avec un effet systématique de voyage');
+  }
+ }
  if(['conditions','effects'].includes(table))r.archived=false;
  const pk=isGeography(table)?'id':'code';const keys=Object.keys(r).map(k=>k==='code'?pk:k),values=Object.values(r);
  const sql=code===undefined?'INSERT INTO public.'+table+' ('+keys.join(',')+') VALUES ('+keys.map((_,i)=>'$'+(i+1)).join(',')+') RETURNING '+(isGeography(table)?'id AS code':'code'):'UPDATE public.'+table+' SET '+keys.slice(1).map((k,i)=>k+'=$'+(i+2)).join(',')+' WHERE '+pk+'=$1 RETURNING '+(isGeography(table)?'id AS code':'code');
