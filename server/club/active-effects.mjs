@@ -5,6 +5,7 @@ export function effectivePlayer(player,now=Date.now()){
  if(!Array.isArray(effects))throw Error('Effets actifs invalides');
  const effective=Object.fromEntries([...attributes,...gauges].filter(k=>Number.isFinite(base[k])).map(k=>[k,base[k]]));
  const skills=Array.isArray(base.skills)?[...base.skills]:null;
+ const temporaryInjuries=[];
  let medicallyUnavailable=base.injury_until!=null&&Date.parse(base.injury_until)>now;
  for(const effect of effects){
   if(!effect||effect.target!=='character')throw Error('Effet joueur invalide');
@@ -14,7 +15,10 @@ export function effectivePlayer(player,now=Date.now()){
    const metric=effect.metric==='popularity'?'reputation':effect.metric;
    if(![...attributes,...gauges].includes(metric))throw Error('Caractéristique invalide');
    if(Object.hasOwn(effective,metric))effective[metric]+=effect.delta;
-  }else if(effect.type==='medical_unavailability')medicallyUnavailable=true;
+  }else if(effect.type==='medical_unavailability'){
+   medicallyUnavailable=true;
+   if(effect.origin==='training'&&typeof effect.injury_code==='string')temporaryInjuries.push({code:effect.injury_code,expires_at:effect.expires_at});
+  }
   else if(effect.type==='skill_add'||effect.type==='skill_remove'){
    if(typeof effect.reference_code!=='string')throw Error('Compétence invalide');
    if(skills){const i=skills.indexOf(effect.reference_code);if(effect.type==='skill_add'&&i<0)skills.push(effect.reference_code);if(effect.type==='skill_remove'&&i>=0)skills.splice(i,1);}
@@ -24,7 +28,7 @@ export function effectivePlayer(player,now=Date.now()){
   if(!Number.isSafeInteger(effective[k]))throw Error('Valeur effective invalide');
   effective[k]=attributes.includes(k)?Math.max(1,effective[k]):Math.max(0,Math.min(100,effective[k]));
  }
- return {...base,effective,effective_skills:skills,medically_unavailable:medicallyUnavailable};
+ return {...base,effective,effective_skills:skills,medically_unavailable:medicallyUnavailable,temporary_injuries:temporaryInjuries};
 }
 
 export function isTrainingBonus(e){return e.origin==='training'&&e.target==='character'&&e.type==='stat_delta'&&['ma','st','ag'].includes(e.metric)&&e.delta>0;}
