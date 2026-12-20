@@ -108,19 +108,33 @@ export async function readEffects(db,ids){
  if(rows.length!==ids.length)throw bad('Effet référencé inconnu ou archivé');return new Map(rows.map(x=>[x.code,x]));
 }
 export async function simulateResolution(db,input,{now=Date.now()}={}){
- const before=snapshot(validateState(input.state),now),trace=[],cascade=[],visited=new Set();
- let state=before,plan=validateResolution(input),count=0,first=null;
- for(let depth=1;;depth++){
+ return runResolution(db,input,{now});
+}
+// Continuation and state must come from the trusted caller, not an unverified game request.
+export async function resumeResolution(db,input,continuation,choiceCode,{now=Date.now()}={}){
+ if(!continuation||!code(continuation.resolution_code)||!Array.isArray(continuation.visited)||continuation.visited.some(x=>!code(x))||new Set(continuation.visited).size!==continuation.visited.length||continuation.visited.length>=MAX_CASCADE_DEPTH||!Number.isSafeInteger(continuation.effect_count)||continuation.effect_count<0||continuation.effect_count>MAX_CASCADE_EFFECTS||!code(choiceCode))throw bad('Continuation invalide');
+ const plan=validateResolution(await getResolution(db,continuation.resolution_code));
+ if(plan.resolution.method!=='choice')throw bad('Continuation non interactive');
+ return runResolution(db,{...input,...plan,forcedCode:null},{now,continuation,choiceCode});
+}
+async function runResolution(db,input,{now,continuation=null,choiceCode=null}){
+ const before=snapshot(validateState(input.state),now),trace=[],cascade=[],visited=new Set(continuation?.visited??[]);
+ let state=before,plan=validateResolution(input),count=continuation?.effect_count??0,first=null;
+ const startDepth=visited.size+1;
+ for(let depth=startDepth;;depth++){
   if(depth>MAX_CASCADE_DEPTH||visited.has(plan.resolution.code))throw bad('Cascade cyclique ou trop profonde');
   visited.add(plan.resolution.code);
   const ids=[...new Set(plan.outcomes.flatMap(x=>x.effects??[]))],byCode=await readEffects(db,ids);
+  let outcome;
   if(plan.resolution.method==='choice'){
    const choices=await availableChoices(db,{...input,...plan,state},{now,visited:[...visited].slice(0,-1),count});
    if(!choices.some(x=>x.available))throw bad('Aucun choix disponible');
-   return {outcome:first,before,after:state,trace,cascade,status:'pending_choice',choices,continuation:{resolution_code:plan.resolution.code,visited:[...visited].slice(0,-1),effect_count:count}};
-  }
-  const outcome=drawResolution(plan,depth===1?input.forcedCode??null:null);
-  if(depth===1)first=outcome;
+   if(choiceCode===null)return {outcome:first,before,after:state,trace,cascade,status:'pending_choice',choices,continuation:{resolution_code:plan.resolution.code,visited:[...visited].slice(0,-1),effect_count:count}};
+   const selected=choices.find(x=>x.code===choiceCode&&x.available);
+   if(!selected)throw bad('Choix inconnu ou indisponible');
+   outcome=plan.outcomes.find(x=>x.code===selected.code);choiceCode=null;
+  }else outcome=drawResolution(plan,depth===1?input.forcedCode??null:null);
+  if(first===null)first=outcome;
   count+=(outcome.effects??[]).length;
   if(count>MAX_CASCADE_EFFECTS)throw bad('Trop d’effets dans la cascade');
   const applied=applyEffects(state,(outcome.effects??[]).map(id=>byCode.get(id)),{source:input.source??null,origin:input.origin??null,conditionResults:input.conditionResults??{},now});
