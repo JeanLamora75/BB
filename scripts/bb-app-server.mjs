@@ -80,6 +80,7 @@ if (!/^\d+$/.test(rawPort) || Number(rawPort) > 65535) {
           progress('Verification de la migration CLUB');
           const {rows:[foundation]}=await pool.query("SELECT to_regclass('bb_game.club_initializations') IS NOT NULL AS ready");
           if(foundation.ready){
+            auth.trainingService=(await import('../server/club/training-read.mjs')).createTrainingReadService(pool);
             const {rows:[lineupReady]}=await pool.query("SELECT to_regprocedure('bb_game.save_lineup(uuid,jsonb,jsonb)') IS NOT NULL AS ready");
             if(lineupReady.ready)auth.lineupService=(await import('../server/club/lineup.mjs')).createLineupService(pool);
             progress('Configuration du moteur de portraits');
