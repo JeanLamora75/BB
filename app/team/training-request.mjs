@@ -1,5 +1,5 @@
 // One pending command per authenticated account, including across page reloads.
-export function createTrainingRequest({request,accountId,storage=localStorage}){
+export function createTrainingRequest({request,accountId,storage=localStorage,locks=globalThis.navigator?.locks}){
  if(typeof accountId!=='string'||!accountId)throw Error('Authenticated account required');
  const key='rb-training-pending:'+accountId;
  let busy=false;
@@ -23,8 +23,8 @@ export function createTrainingRequest({request,accountId,storage=localStorage}){
  }
  async function submit(args){
   if(args.enabled!==true)return {status:'refused',reason:'training_disabled'};
-  if(!navigator.locks?.request)return {status:'refused',reason:'training_lock_unavailable'};
-  return navigator.locks.request(key,{mode:'exclusive',ifAvailable:true},lock=>lock?submitLocked(args):{status:'busy'});
+  if(!locks?.request)return {status:'refused',reason:'training_lock_unavailable'};
+  return locks.request(key,{mode:'exclusive',ifAvailable:true},lock=>lock?submitLocked(args):{status:'busy'});
  }
  return {pending,submit};
 }
