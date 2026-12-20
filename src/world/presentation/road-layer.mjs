@@ -72,6 +72,33 @@ const ns = 'http://www.w3.org/2000/svg';
 const networks = [roadsR01, roadsR02, roadsR01R02, roadsR03, roadsR01R03, roadsR02R03, roadsR04, roadsR01R04, roadsR02R04, roadsR03R04, roadsR04Maritime, roadsR05, roadsR01R05, roadsR02R05, roadsR03R05, roadsR04R05, roadsR06, roadsR01R06, roadsR02R06, roadsR03R06, roadsR04R06, roadsR05R06, roadsR07, roadsR01R07, roadsR02R07, roadsR03R07, roadsR04R07, roadsR05R07, roadsR06R07, roadsR08, roadsR01R08, roadsR02R08, roadsR03R08, roadsR04R08, roadsR05R08, roadsR06R08, roadsR07R08, roadsR09, roadsR01R09, roadsR02R09, roadsR03R09, roadsR04R09, roadsR05R09, roadsR06R09, roadsR07R09, roadsR08R09, roadsR10, roadsR01R10, roadsR02R10, roadsR03R10, roadsR04R10, roadsR05R10, roadsR06R10, roadsR07R10, roadsR08R10, roadsR09R10, roadsR11, roadsR11Maritime, roadsR12, roadsR12Maritime];
 const nodes = new Map(networks.flatMap(n => n.nodes).map(n => [n.id,n]));
 const allSegments = networks.flatMap(n => n.segments);
+ 
+// Travel adjacency stops at the first playable destination, not at geometry nodes.
+export function directlyConnectedDestinations(originId) {
+  if (nodes.get(originId)?.kind !== 'destination') return [];
+  const adjacency = new Map();
+  const add = (from, to) => {
+    if (!adjacency.has(from)) adjacency.set(from, new Set());
+    adjacency.get(from).add(to);
+  };
+  for (const segment of allSegments) {
+    add(segment.from, segment.to);
+    if (segment.bidirectional === true) add(segment.to, segment.from);
+  }
+  const visited = new Set([originId]), pending = [originId], destinations = new Set();
+  while (pending.length) {
+    for (const id of adjacency.get(pending.pop()) ?? []) {
+      if (visited.has(id)) continue;
+      visited.add(id);
+      const node = nodes.get(id);
+      if (!node) continue;
+      if (node.kind === 'destination') destinations.add(id);
+      else if (['shape', 'junction', 'port'].includes(node.kind)) pending.push(id);
+    }
+  }
+  return [...destinations].sort();
+}
+
 const regions = new Set([roadsR01.regionId,roadsR02.regionId,roadsR03.regionId,roadsR04.regionId,roadsR05.regionId,roadsR06.regionId,roadsR07.regionId,roadsR08.regionId,roadsR09.regionId,roadsR10.regionId,roadsR11.regionId,roadsR12.regionId]);
 const appearance = {
   RP: { color: '#674228', ratio: 1 },
