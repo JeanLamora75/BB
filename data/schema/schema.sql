@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS public.conditions (
 
 CREATE TABLE IF NOT EXISTS public.resolutions (
   code text PRIMARY KEY CHECK (code ~ '^[a-z][a-z0-9_]*$'),
-  method text NOT NULL CHECK (method IN ('dice','weighted','fixed')),
+  method text NOT NULL CHECK (method IN ('dice','weighted','fixed','choice')),
   dice_sides integer,
   CHECK ((method='dice' AND dice_sides IS NOT NULL AND dice_sides>=2) OR (method<>'dice' AND dice_sides IS NULL))
 );
@@ -131,3 +131,10 @@ ALTER TABLE public.objectives ADD COLUMN IF NOT EXISTS created_at timestamptz;
 ALTER TABLE public.objectives ALTER COLUMN created_at SET DEFAULT CURRENT_TIMESTAMP;
 ALTER TABLE public.items ADD COLUMN IF NOT EXISTS created_at timestamptz;
 ALTER TABLE public.items ALTER COLUMN created_at SET DEFAULT CURRENT_TIMESTAMP;
+
+-- Generic interactive resolution (VOY-T02), including existing databases.
+ALTER TABLE public.resolutions DROP CONSTRAINT IF EXISTS resolutions_method_check;
+ALTER TABLE public.resolutions ADD CONSTRAINT resolutions_method_check CHECK (method IN ('dice','weighted','fixed','choice'));
+ALTER TABLE public.outcomes ADD COLUMN IF NOT EXISTS name_key text;
+ALTER TABLE public.outcomes ADD COLUMN IF NOT EXISTS description_key text;
+ALTER TABLE public.outcomes ADD COLUMN IF NOT EXISTS availability_condition_code text REFERENCES public.conditions(code);
