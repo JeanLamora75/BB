@@ -75,6 +75,20 @@ function worldRegionRow(name, id, accessible) {
   panel.append(b);
 }
 function viewport() { return { width: Math.max(1, map.clientWidth), height: Math.max(1, map.clientHeight) }; }
+async function readCurrentDestination(repository) {
+  if (isLab || isFounding) return null;
+  try {
+    const read = async path => {
+      const response = await fetch(path, { credentials: 'same-origin', cache: 'no-store' });
+      if (!response.ok) throw Error('Club indisponible');
+      return response.json();
+    };
+    const session = await read('/api/session');
+    if (!session.clubInitialized || !session.clubId) return null;
+    const club = await read('/api/clubs/' + encodeURIComponent(session.clubId));
+    return repository.getDestination(club.current_destination_id) ?? null;
+  } catch { return null; }
+}
 async function start() {
   // Generated from the pinned sources; missing or incompatible input must fail visibly.
   const { pilotSchema, pilot } = await import('../../data/world/geography/pilot.mjs');
@@ -87,6 +101,12 @@ async function start() {
   const repository = new WorldRepository(framed);
   const demoScenario = isLab ? (await import('../../lab/world/demo.mjs')).demoScenario : null;
   const navigation = new Navigation(repository, isLab ? demoScenario(repository, 'S01') : geographicView(repository), viewport());
+  const currentDestination = await readCurrentDestination(repository);
+  if (currentDestination && navigation.selectRegion(currentDestination.regionId).ok) {
+    const camera = navigation.getState().camera;
+    const focused = new camera.constructor(camera.bounds, camera.viewport, camera.kind, currentDestination, 3);
+    navigation.applyRegionCamera(focused);
+  }
   let items = [], previousRegion = null, groupMembers = null, groupKey = null, hovered = null, drawing = false;
   function focusKey(key) {
     if (!key) return false;
@@ -202,7 +222,7 @@ async function start() {
       title.textContent = 'Les régions';
       const regions = navigation.getRegions();
       const accessible = regions.filter(r => r.access === 'accessible').length;
-      $('world-progress').textContent = isLab ? `${accessible} / ${regions.length} régions accessibles (simulation)` : 'État du club indisponible — consultation uniquement.';
+      $('world-progress').textContent = isLab ? `${accessible} / ${regions.length} régions accessibles (simulation)` : currentDestination ? 'Position actuelle : ' + currentDestination.americanName : 'État du club indisponible — consultation uniquement.';
       $('world-segments').replaceChildren(...regions.map(r => {
         const segment = document.createElement('span');
         segment.dataset.access = r.access === 'accessible' ? 'open' : 'locked';
@@ -215,6 +235,7 @@ async function start() {
     } else if (view.kind === 'region') {
       title.textContent = repository.getRegion(view.regionId).name;
       const list = navigation.getDestinationsForRegion();
+      if (currentDestination) context('Position actuelle', [currentDestination.americanName]);
       if (groupMembers) button('Toutes les destinations', 'group:all');
       if (!list.length) context('Destinations', [isLab?'Aucune destination pilote dans cette région.':'Aucune destination répertoriée dans cette région.']);
       for (const d of list) {
@@ -228,7 +249,7 @@ async function start() {
       if (isFounding){
         context('Implantation',['Sélectionnez un village admissible. Aucun déplacement.']);
         button(destination.category==='P'?'Choisir ce village':'Destination non admissible','founding:'+view.destinationId,destination.category==='P');
-      }else if (!isLab) context('Club', ['État du club indisponible. Aucun voyage, défi ou match ne peut être engagé.']);
+      }else if (!isLab) context('Club', [currentDestination ? 'Position actuelle : ' + currentDestination.americanName : 'État du club indisponible.', 'Aucun voyage, défi ou match ne peut être engagé.']);
       else if (view.kind === 'challenge') context('Défi accepté', ['Défi simulé accepté. Aucun match réel ni progression.', d.teams.find(t => t.id === view.challenge.opponentId).name]);
       else {
         context('Équipes', d.teams.length ? ['Équipes fictives disponibles'] : ['Équipes fictives disponibles', 'Aucune équipe disponible.']);
