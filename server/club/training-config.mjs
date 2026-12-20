@@ -39,7 +39,7 @@ export async function loadTrainingConfiguration(db,eventCode){
  }
  const catalogue=await loadSharedReferences();
  const lightIds=new Set(['bruise','muscle_cramp','muscle_strain','minor_sprain','muscle_contracture','minor_cut']);
- const lightInjuries=new Map(catalogue.injuries.injuries.filter(i=>lightIds.has(i.id)&&i.severity==='light'&&!i.missNextMatch&&!i.niggle&&!i.terminal&&i.modifier===null&&i.durationMatches===null).map(i=>[i.id,i]));
+ const lightInjuries=new Map(catalogue.injuries.injuries.filter(i=>lightIds.has(i.id)&&i.severity==='light'&&!i.missNextMatch&&!i.niggle&&!i.terminal&&i.modifier===null&&i.durationMatches===null&&Number.isSafeInteger(i.durationHours)&&i.durationHours>0).map(i=>[i.id,i]));
  if(lightInjuries.size!==6)throw invalid();
  const root=await visit(event.resolution_code);
  if(root.resolution.method!=='dice'||root.resolution.dice_sides!==6)throw invalid();
@@ -73,5 +73,5 @@ export async function loadTrainingConfiguration(db,eventCode){
   return e.type!=='stat_delta'||(x.phase==='start'?!(e.target==='team'&&e.metric==='treasury'&&Number(e.value)<0):!(e.target==='character'&&e.metric==='fatigue'&&Number(e.value)>0));
  }))throw invalid();
  const {trigger_type,...definition}=event;
- return {event:{...definition,probability:Number(definition.probability)*100},systematic_effects:links,fatigueCost:Number(systematic.get(links.find(x=>x.phase==='end').effect_code).value)};
+ return {event:{...definition,probability:Number(definition.probability)*100},systematic_effects:links,injuryDurations:Object.fromEntries([...lightInjuries].map(([id,i])=>[id,i.durationHours])),fatigueCost:Number(systematic.get(links.find(x=>x.phase==='end').effect_code).value)};
 }
