@@ -1,8 +1,9 @@
-export async function attachEventEditor({fields,panel,api,active,status,record,labelFor,allowedRow}){
- const get=k=>fields.querySelector('[name="'+k+'"]');
+export async function attachEventEditor({fields,panel,api,active,status,record,labelFor,allowedRow,simulationOnly=false,configurationOnly=false}){
+ const get=k=>simulationOnly?{value:record[k]??'',addEventListener(){}}:fields.querySelector('[name="'+k+'"]');
  const q=k=>panel.querySelector('[data-'+k+']');
  const [effects,triggers]=await Promise.all([api('/api/references/effects'),api('/api/references/triggers')]);if(!active())return null;
  const links=(record.systematic_effects??[]).map(x=>({...x}));
+ if(!simulationOnly){
  const section=document.createElement('section');section.className='sp-editor-section';section.dataset.systematicEffects='';
  function renderLinks(){
  section.replaceChildren();
@@ -34,6 +35,8 @@ export async function attachEventEditor({fields,panel,api,active,status,record,l
  const importCsv=document.createElement('input');importCsv.type='file';importCsv.accept='.csv,text/csv';importCsv.setAttribute('aria-label','Importer les effets systématiques CSV');
  importCsv.onchange=async()=>{try{const file=importCsv.files[0];if(!file)return;if(file.size>512000)throw Error('CSV trop volumineux');const lines=(await file.text()).replace(/^\uFEFF/,'').trimEnd().split(/\r?\n/);if(!active())return;if(lines.shift()!=='phase;sort_order;effect_code'||lines.length>200)throw Error('CSV incompatible');const next=[],seen=new Set(),positions=new Set();for(const line of lines){const parts=line.split(';'),[phase,order,id]=parts;if(parts.length!==3||!['start','end'].includes(phase)||!/^\d{1,3}$/.test(order)||!effects.some(e=>e.code===id&&!e.archived&&e.modality==='instant')||seen.has(phase+':'+id)||positions.has(phase+':'+Number(order)))throw Error('Association CSV invalide : '+line);seen.add(phase+':'+id);positions.add(phase+':'+Number(order));next.push({phase,effect_code:id,order:Number(order)});}if(!confirm('Remplacer les associations de cet événement ? Enregistrez ensuite pour confirmer.'))return;links.splice(0,links.length,...next.sort((a,b)=>a.phase.localeCompare(b.phase)||a.order-b.order).map(({order,...x})=>x));renderLinks();}catch(e){status(e.message,true);}finally{importCsv.value='';}};
  csv.className='event-effect-csv';exportCsv.className='secondary';csv.append(exportCsv,importCsv);fields.querySelector('[data-systematic-csv]')?.remove();fields.append(csv);
+ }
+ if(configurationOnly)return ()=>links.map(x=>({...x}));
  let state,notification=null,lastOccurrence=null,busy=false,revision=0;
  const effectName=code=>labelFor('effects',effects.find(e=>e.code===code)??{code});
  const syncTrigger=()=>{const type=triggers.find(t=>t.code===get('trigger_code').value)?.type;if(type&&[...q('trigger').options].some(o=>o.value===type))q('trigger').value=type;};
