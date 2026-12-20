@@ -97,6 +97,7 @@ async function start() {
   const demoScenario = isLab ? (await import('../../lab/world/demo.mjs')).demoScenario : null;
   const navigation = new Navigation(repository, isLab ? demoScenario(repository, 'S01') : geographicView(repository), viewport());
   let travelOptions=await readTravelOptions();
+  let confirmingDestinationId=null;
   let currentDestination=repository.getDestination(travelOptions?.currentDestinationId)??null;
   let adjacentIds=new Set((travelOptions?.destinations??[]).map(d=>d.id));
   const destinationOption=id=>travelOptions?.destinations?.find(d=>d.id===id);
@@ -204,6 +205,7 @@ async function start() {
   }
   function clearGroup() { groupMembers = null; groupKey = null; }
   function transition(result, restore = null, preserveGroup = false) {
+    confirmingDestinationId=null;
     interaction.cancel();
     if (!result.ok) { status(reasons[result.reason] ?? `Action indisponible : ${result.reason}`); return; }
     if (!preserveGroup) clearGroup(); if(!artwork)status(isLab?'Rendu géographique provisoire — équipes et défi simulés.':'Rendu géographique provisoire — consultation uniquement.'); draw(); if (!focusKey(restore)) title.focus();
@@ -259,7 +261,15 @@ async function start() {
         if(view.destinationId!==currentDestination?.id){
           if(option&&travelOptions.treasuryCost!==null&&travelOptions.fatigueCost!==null)
             context('Voyage',['Coût : '+travelOptions.treasuryCost,'Fatigue par joueur : +'+travelOptions.fatigueCost+' (maximum 100)']);
-          button('Voyager','travel:'+view.destinationId,true,true);
+          if(confirmingDestinationId===view.destinationId&&travelAvailable(view.destinationId)){
+            context('Confirmer le voyage',[
+              'Destination : '+destination.americanName,
+              'Trésorerie après le coût du départ : '+(travelOptions.treasury-travelOptions.treasuryCost),
+              'Un événement de voyage sera résolu avant votre arrivée.'
+            ]);
+            button('Confirmer le départ','travel-confirm:'+view.destinationId,true,true);
+            button('Annuler','travel-cancel');
+          }else button('Voyager','travel:'+view.destinationId,true,!travelAvailable(view.destinationId));
         }
       }
       else if (view.kind === 'challenge') context('Défi accepté', ['Défi simulé accepté. Aucun match réel ni progression.', d.teams.find(t => t.id === view.challenge.opponentId).name]);
@@ -274,7 +284,15 @@ async function start() {
     const node=event.target.closest('button[data-focus-key]');
     if(!node||!panel.contains(node)||node.disabled)return;
     const key=node.dataset.focusKey;
-    if(key==='group:all')closeGroup();
+    if(!isLab&&!isFounding&&key.startsWith('travel:')){
+      const id=key.slice(7);
+      if(!travelAvailable(id))return;
+      confirmingDestinationId=id;draw();focusKey('travel-cancel');
+    }
+    else if(!isLab&&!isFounding&&key==='travel-cancel'){
+      const id=confirmingDestinationId;confirmingDestinationId=null;draw();focusKey('travel:'+id);
+    }
+    else if(key==='group:all')closeGroup();
     else if(key.startsWith('region:'))transition(navigation.selectRegion(key.slice(7)));
     else if(key.startsWith('destination:'))transition(navigation.selectDestination(key.slice(12)),null,true);
     else if(isFounding&&key.startsWith('founding:'))window.parent.postMessage({type:'roughby:founding-destination',id:key.slice(9)},location.origin);
