@@ -24,7 +24,8 @@ async function request(path,init={},signal) {
   if(!path.startsWith('/api/')) throw Error('API hors périmètre');
   const response=await fetch(path,{...init,credentials:'same-origin',signal});
   if(response.status===401){location.replace('/login');throw Error('Session expirée');}
-  if(!response.ok) throw Error('Service indisponible');
+  // Training commands need the authoritative refusal payload, not a generic network error.
+  if(!response.ok&&!(path==='/api/club/training'&&init.method==='POST')) throw Error('Service indisponible');
   return response;
 }
 function navigate(target,{push=true,focus=true}={}) {
