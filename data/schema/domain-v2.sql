@@ -46,7 +46,7 @@ END $hours$;
 
 -- Upgrade existing databases before installing guards that depend on these structures.
 ALTER TABLE public.triggers DROP CONSTRAINT IF EXISTS triggers_type_check;
-ALTER TABLE public.triggers ADD CONSTRAINT triggers_type_check CHECK (type IN ('daily','consume','equip','match_validated','training'));
+ALTER TABLE public.triggers ADD CONSTRAINT triggers_type_check CHECK (type IN ('daily','consume','equip','match_validated','training','travel'));
 ALTER TABLE public.outcomes ADD COLUMN IF NOT EXISTS next_resolution_code text REFERENCES public.resolutions(code);
 CREATE TABLE IF NOT EXISTS public.event_effects (
   event_code text NOT NULL REFERENCES public.events(code),
