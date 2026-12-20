@@ -107,27 +107,40 @@ export async function readEffects(db,ids){
  const {rows}=ids.length?await db.query('SELECT '+effectColumns+' FROM public.effects WHERE code=ANY($1::text[]) AND NOT archived',[ids]):{rows:[]};
  if(rows.length!==ids.length)throw bad('Effet référencé inconnu ou archivé');return new Map(rows.map(x=>[x.code,x]));
 }
-export async function simulateResolution(db,input,{now=Date.now()}={}){
- return runResolution(db,input,{now});
+// A trusted server caller may supply an immutable configuration snapshot.
+async function resolutionFrom(db,id,catalog){
+ if(!catalog)return getResolution(db,id);
+ if(!Object.hasOwn(catalog.plans,id))throw bad('Résolution absente de la configuration figée');
+ return catalog.plans[id];
+}
+async function effectsFrom(db,ids,catalog){
+ if(!catalog)return readEffects(db,ids);
+ return new Map(ids.map(id=>{
+  if(!Object.hasOwn(catalog.effects,id))throw bad('Effet absent de la configuration figée');
+  return [id,catalog.effects[id]];
+ }));
+}
+export async function simulateResolution(db,input,{now=Date.now(),catalog=null}={}){
+ return runResolution(db,input,{now,catalog});
 }
 // Continuation and state must come from the trusted caller, not an unverified game request.
-export async function resumeResolution(db,input,continuation,choiceCode,{now=Date.now()}={}){
+export async function resumeResolution(db,input,continuation,choiceCode,{now=Date.now(),catalog=null}={}){
  if(!continuation||!code(continuation.resolution_code)||!Array.isArray(continuation.visited)||continuation.visited.some(x=>!code(x))||new Set(continuation.visited).size!==continuation.visited.length||continuation.visited.length>=MAX_CASCADE_DEPTH||!Number.isSafeInteger(continuation.effect_count)||continuation.effect_count<0||continuation.effect_count>MAX_CASCADE_EFFECTS||!code(choiceCode))throw bad('Continuation invalide');
- const plan=validateResolution(await getResolution(db,continuation.resolution_code));
+ const plan=validateResolution(await resolutionFrom(db,continuation.resolution_code,catalog));
  if(plan.resolution.method!=='choice')throw bad('Continuation non interactive');
- return runResolution(db,{...input,...plan,forcedCode:null},{now,continuation,choiceCode});
+ return runResolution(db,{...input,...plan,forcedCode:null},{now,continuation,choiceCode,catalog});
 }
-async function runResolution(db,input,{now,continuation=null,choiceCode=null}){
+async function runResolution(db,input,{now,continuation=null,choiceCode=null,catalog=null}){
  const before=snapshot(validateState(input.state),now),trace=[],cascade=[],visited=new Set(continuation?.visited??[]);
  let state=before,plan=validateResolution(input),count=continuation?.effect_count??0,first=null;
  const startDepth=visited.size+1;
  for(let depth=startDepth;;depth++){
   if(depth>MAX_CASCADE_DEPTH||visited.has(plan.resolution.code))throw bad('Cascade cyclique ou trop profonde');
   visited.add(plan.resolution.code);
-  const ids=[...new Set(plan.outcomes.flatMap(x=>x.effects??[]))],byCode=await readEffects(db,ids);
+  const ids=[...new Set(plan.outcomes.flatMap(x=>x.effects??[]))],byCode=await effectsFrom(db,ids,catalog);
   let outcome;
   if(plan.resolution.method==='choice'){
-   const choices=await availableChoices(db,{...input,...plan,state},{now,visited:[...visited].slice(0,-1),count});
+   const choices=await availableChoices(db,{...input,...plan,state},{now,visited:[...visited].slice(0,-1),count,catalog});
    if(!choices.some(x=>x.available))throw bad('Aucun choix disponible');
    if(choiceCode===null)return {outcome:first,before,after:state,trace,cascade,status:'pending_choice',choices,continuation:{resolution_code:plan.resolution.code,visited:[...visited].slice(0,-1),effect_count:count}};
    const selected=choices.find(x=>x.code===choiceCode&&x.available);
@@ -137,7 +150,7 @@ async function runResolution(db,input,{now,continuation=null,choiceCode=null}){
    if(input.context?.trigger==='travel'||continuation){
     const forced=depth===1?input.forcedCode??null:null;
     const candidate=forced===null?plan:{...plan,outcomes:plan.outcomes.filter(x=>x.code===forced)};
-    const branches=await evaluateBranches(db,candidate,{...input,state},{now,visited:[...visited].slice(0,-1),count,budget:{remaining:10000}});
+    const branches=await evaluateBranches(db,candidate,{...input,state},{now,visited:[...visited].slice(0,-1),count,budget:{remaining:10000},catalog});
     if(!branches.length||!branches.every(x=>x.available))throw bad('Résolution automatique indisponible');
    }
    outcome=drawResolution(plan,depth===1?input.forcedCode??null:null);
@@ -149,23 +162,23 @@ async function runResolution(db,input,{now,continuation=null,choiceCode=null}){
   state=applied.after;trace.push(...applied.trace);
   cascade.push({resolution_code:plan.resolution.code,outcome_code:outcome.code,face:outcome.face,weight:outcome.weight,effects:applied.trace});
   if(!outcome.next_resolution_code)break;
-  plan=validateResolution(await getResolution(db,outcome.next_resolution_code));
+  plan=validateResolution(await resolutionFrom(db,outcome.next_resolution_code,catalog));
  }
  return {outcome:first,before,after:state,trace,cascade};
 }
 
  // Evaluate choices against a copy of the current state; never apply effects here.
-export async function availableChoices(db,input,{now=Date.now(),visited=[],count=0,budget={remaining:10000}}={}){
+export async function availableChoices(db,input,{now=Date.now(),visited=[],count=0,budget={remaining:10000},catalog=null}={}){
  const plan=validateResolution(input);
  if(plan.resolution.method!=='choice')throw bad('Résolution non interactive');
- return evaluateBranches(db,plan,input,{now,visited,count,budget});
+ return evaluateBranches(db,plan,input,{now,visited,count,budget,catalog});
 }
-async function evaluateBranches(db,plan,input,{now,visited,count,budget}){
+async function evaluateBranches(db,plan,input,{now,visited,count,budget,catalog}){
  if(visited.includes(plan.resolution.code)||visited.length>=MAX_CASCADE_DEPTH)throw bad('Cascade cyclique ou trop profonde');
  const nextVisited=[...visited,plan.resolution.code];
  const state=snapshot(validateState(input.state),now);
  const ids=[...new Set(plan.outcomes.flatMap(x=>x.effects??[]))];
- const effects=await readEffects(db,ids);
+ const effects=await effectsFrom(db,ids,catalog);
  const result=[];
  for(const row of plan.outcomes){
   if(--budget.remaining<0)throw bad('Cascade trop complexe à évaluer');
@@ -173,7 +186,7 @@ async function evaluateBranches(db,plan,input,{now,visited,count,budget}){
   if(nextCount>MAX_CASCADE_EFFECTS)throw bad('Trop d’effets dans la cascade');
   let available=true,reason=null;
   if(row.availability_condition_code){
-   const found=await db.query('SELECT target,metric,operator,value,archived FROM public.conditions WHERE code=$1',[row.availability_condition_code]);
+   const found=catalog?{rows:Object.hasOwn(catalog.conditions,row.availability_condition_code)?[catalog.conditions[row.availability_condition_code]]:[]}:await db.query('SELECT target,metric,operator,value,archived FROM public.conditions WHERE code=$1',[row.availability_condition_code]);
    if(!found.rows.length||found.rows[0].archived)throw bad('Condition de choix inconnue ou archivée');
    if(!evaluateCondition(found.rows[0],input.context??{},state)){available=false;reason='condition';}
   }
@@ -183,8 +196,8 @@ async function evaluateBranches(db,plan,input,{now,visited,count,budget}){
    catch(e){if(e.status!==400)throw e;available=false;reason=e.message;}
   }
   if(available&&row.next_resolution_code){
-   const child=validateResolution(await getResolution(db,row.next_resolution_code));
-   const branches=await evaluateBranches(db,child,{...input,state:after},{now,visited:nextVisited,count:nextCount,budget});
+   const child=validateResolution(await resolutionFrom(db,row.next_resolution_code,catalog));
+   const branches=await evaluateBranches(db,child,{...input,state:after},{now,visited:nextVisited,count:nextCount,budget,catalog});
    available=child.resolution.method==='choice'?branches.some(x=>x.available):branches.every(x=>x.available);
    if(!available)reason='cascade_unavailable';
   }
