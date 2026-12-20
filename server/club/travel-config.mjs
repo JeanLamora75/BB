@@ -3,7 +3,7 @@ import {readEffects} from '../../src/data-studio/services/simulation.mjs';
 
 const invalid=()=>Object.assign(Error('Configuration de voyage absente, ambiguë ou invalide'),{status:409});
 export async function loadTravelConfiguration(db){
- const {rows:events}=await db.query("SELECT e.* FROM public.events e JOIN public.triggers t ON t.code=e.trigger_code WHERE t.type='travel'");
+ const {rows:events}=await db.query("SELECT e.code,e.trigger_code,e.condition_code,e.resolution_code,e.probability,e.cooldown_days,e.name_key FROM public.events e JOIN public.triggers t ON t.code=e.trigger_code WHERE t.type='travel'");
  if(events.length!==1)throw invalid();
  const event=events[0];
  if(Number(event.probability)!==1||event.cooldown_days!==0||event.condition_code!==null)throw invalid();
