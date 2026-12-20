@@ -266,10 +266,10 @@ async function edit(r={},duplicate=false){
   for(const [title,keys] of groups){const section=document.createElement('section');section.className='sp-editor-section';const h=document.createElement('h3');h.textContent=title;section.append(h);if(title==='Identité')section.append(nameLabel);for(const key of keys){const field=fields.querySelector('[data-field='+key+']');if(field)section.append(field);}fields.append(section);}
   fields.append(techDetails);
  }
- if(t==='resolutions'){resolutionPayload=await attachResolutionEditor({labelFor,allowedRow,fields:el('fields'),panel:el('resolutionEditor'),api,record:r,duplicate,active:()=>n===epoch&&t===current,status});if(n!==epoch||t!==current)return;}
+ if(t==='resolutions'){resolutionPayload=await attachResolutionEditor({translate:translatedName,labelFor,allowedRow,fields:el('fields'),panel:el('resolutionEditor'),api,record:r,duplicate,active:()=>n===epoch&&t===current,status});if(n!==epoch||t!==current)return;}
  if(t==='objectives'){objectivePayload=await attachObjectiveEditor({labelFor,allowedRow,fields:el('fields'),panel:el('objectiveEditor'),api,record:r,active:()=>n===epoch&&t===current,status});if(n!==epoch||t!==current)return;}
  showEditor();
- if(t==='events'){const payload=await attachEventEditor({configurationOnly:true,record:r,labelFor,allowedRow,fields:el('fields'),panel:el('eventEditor'),api,active:()=>n===epoch&&t===current,status});if(n!==epoch||t!==current)return;eventPayload=payload;}
+ if(t==='events'){const payload=await attachEventEditor({translate:translatedName,configurationOnly:true,record:r,labelFor,allowedRow,fields:el('fields'),panel:el('eventEditor'),api,active:()=>n===epoch&&t===current,status});if(n!==epoch||t!==current)return;eventPayload=payload;}
  if(t==='items')await attachItemPreview({fields:el('fields'),panel:el('itemPreview'),api,record:r,active:()=>n===epoch&&t===current,status});
  if(t==='effects'){attachEffectEditor({form:el('form'),fields:el('fields'),panel:el('effectPreview'),api,status,active:()=>n===epoch&&t===current&&el('editor').open});el('effectPreview').hidden=geoTabs.active!=='effect_test';}
 }
@@ -280,7 +280,7 @@ async function loadEventSimulation(){
  const n=++simulatorRevision;simPanel.hidden=true;simStatus('');
  const record=records.find(r=>r.code===simChoice.value);
  if(!record)return;
- try{await attachEventEditor({simulationOnly:true,record,labelFor,allowedRow,fields:null,panel:simPanel,api,active:()=>simulator.open&&n===simulatorRevision,status:simStatus});}
+ try{await attachEventEditor({translate:translatedName,simulationOnly:true,record,labelFor,allowedRow,fields:null,panel:simPanel,api,active:()=>simulator.open&&n===simulatorRevision,status:simStatus});}
  catch(e){if(simulator.open&&n===simulatorRevision)simStatus(e.message);}
 }
 el('eventSimulatorOpen').onclick=()=>{
