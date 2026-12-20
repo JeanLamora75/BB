@@ -8,7 +8,9 @@
       "niggle": false,
       "modifier": null,
       "terminal": false,
-      "availability": "future"
+      "availability": "future",
+      "severity": "moderate",
+      "durationMatches": null
     },
     {
       "id": "broken_ribs",
@@ -17,7 +19,9 @@
       "niggle": false,
       "modifier": null,
       "terminal": false,
-      "availability": "future"
+      "availability": "future",
+      "severity": "moderate",
+      "durationMatches": 1
     },
     {
       "id": "groin_strain",
@@ -26,7 +30,9 @@
       "niggle": false,
       "modifier": null,
       "terminal": false,
-      "availability": "future"
+      "availability": "future",
+      "severity": "moderate",
+      "durationMatches": 1
     },
     {
       "id": "gouged_eye",
@@ -35,7 +41,9 @@
       "niggle": false,
       "modifier": null,
       "terminal": false,
-      "availability": "future"
+      "availability": "future",
+      "severity": "moderate",
+      "durationMatches": 1
     },
     {
       "id": "broken_jaw",
@@ -44,7 +52,9 @@
       "niggle": false,
       "modifier": null,
       "terminal": false,
-      "availability": "future"
+      "availability": "future",
+      "severity": "moderate",
+      "durationMatches": 1
     },
     {
       "id": "fractured_arm",
@@ -53,7 +63,9 @@
       "niggle": false,
       "modifier": null,
       "terminal": false,
-      "availability": "future"
+      "availability": "future",
+      "severity": "moderate",
+      "durationMatches": 1
     },
     {
       "id": "fractured_leg",
@@ -62,7 +74,9 @@
       "niggle": false,
       "modifier": null,
       "terminal": false,
-      "availability": "future"
+      "availability": "future",
+      "severity": "moderate",
+      "durationMatches": 1
     },
     {
       "id": "smashed_hand",
@@ -71,7 +85,9 @@
       "niggle": false,
       "modifier": null,
       "terminal": false,
-      "availability": "future"
+      "availability": "future",
+      "severity": "moderate",
+      "durationMatches": 1
     },
     {
       "id": "pinched_nerve",
@@ -80,7 +96,9 @@
       "niggle": false,
       "modifier": null,
       "terminal": false,
-      "availability": "future"
+      "availability": "future",
+      "severity": "moderate",
+      "durationMatches": 1
     },
     {
       "id": "damaged_back",
@@ -89,7 +107,9 @@
       "niggle": true,
       "modifier": null,
       "terminal": false,
-      "availability": "future"
+      "availability": "future",
+      "severity": "severe",
+      "durationMatches": 1
     },
     {
       "id": "smashed_knee",
@@ -98,7 +118,9 @@
       "niggle": true,
       "modifier": null,
       "terminal": false,
-      "availability": "future"
+      "availability": "future",
+      "severity": "severe",
+      "durationMatches": 1
     },
     {
       "id": "smashed_hip",
@@ -110,7 +132,9 @@
         "delta": -1
       },
       "terminal": false,
-      "availability": "future"
+      "availability": "future",
+      "severity": "severe",
+      "durationMatches": 1
     },
     {
       "id": "smashed_ankle",
@@ -122,7 +146,9 @@
         "delta": -1
       },
       "terminal": false,
-      "availability": "future"
+      "availability": "future",
+      "severity": "severe",
+      "durationMatches": 1
     },
     {
       "id": "serious_concussion",
@@ -134,7 +160,9 @@
         "delta": -1
       },
       "terminal": false,
-      "availability": "future"
+      "availability": "future",
+      "severity": "severe",
+      "durationMatches": 1
     },
     {
       "id": "fractured_skull",
@@ -146,7 +174,9 @@
         "delta": -1
       },
       "terminal": false,
-      "availability": "future"
+      "availability": "future",
+      "severity": "severe",
+      "durationMatches": 1
     },
     {
       "id": "broken_neck",
@@ -158,7 +188,9 @@
         "delta": -1
       },
       "terminal": false,
-      "availability": "future"
+      "availability": "future",
+      "severity": "severe",
+      "durationMatches": 1
     },
     {
       "id": "smashed_collar_bone",
@@ -170,7 +202,9 @@
         "delta": -1
       },
       "terminal": false,
-      "availability": "future"
+      "availability": "future",
+      "severity": "severe",
+      "durationMatches": 1
     },
     {
       "id": "dead",
@@ -179,7 +213,9 @@
       "niggle": false,
       "modifier": null,
       "terminal": true,
-      "availability": "future"
+      "availability": "future",
+      "severity": "fatal",
+      "durationMatches": null
     },
     {
       "id": "bruise",
