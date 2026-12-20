@@ -46,7 +46,7 @@ export function createTravelCommand(pool){
    }
    const result={travelId,status:segment.pending?'pending_choice':'completed',version:segment.state.version,
     originDestinationId:club.current_destination_id,destinationId,currentDestinationId:segment.pending?club.current_destination_id:destinationId,
-    eventCode:config.event.code,treasury:segment.after.treasury,roster:segment.after.roster,
+    eventCode:config.event.code,eventNameKey:config.event.name_key,treasury:segment.after.treasury,roster:segment.after.roster,
     treasuryCost:config.treasuryCost,fatigueCost:config.fatigueCost,choices:segment.choices,
     cascade:segment.state.cascade,trace:segment.state.trace};
    await client.query('SELECT bb_game.settle_club_travel($1::uuid,$2::uuid,$3::integer,$4::jsonb,$5::integer,$6::jsonb,$7::jsonb)',
