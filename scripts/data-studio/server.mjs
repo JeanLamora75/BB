@@ -15,8 +15,8 @@ import {listTranslations,changeTranslation,previewTranslation} from '../../src/d
 import {laboratory} from '../../src/data-studio/services/laboratory.mjs';
 import {previewItem} from '../../src/data-studio/services/items.mjs';
 import {getObjective,storeObjective,previewObjective} from '../../src/data-studio/services/objectives.mjs';
-import {previewEvent} from '../../src/data-studio/services/events.mjs';
-import {simulateResolution,advance,advanceMatch,initialState} from '../../src/data-studio/services/simulation.mjs';
+import {previewEvent,resumeEventPreview} from '../../src/data-studio/services/events.mjs';
+import {simulateResolution,resumeResolution,advance,advanceMatch,initialState} from '../../src/data-studio/services/simulation.mjs';
 import {getResolution,storeResolution,drawResolution} from '../../src/data-studio/services/resolutions.mjs';
 import {previewEffect} from '../../src/data-studio/services/effects.mjs';
 import {csvColumns,serializeCsv,previewCsv,confirmCsv} from '../../src/data-studio/services/csv.mjs';
@@ -196,6 +196,11 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
     const data=await body(req,1100000);
     return send(res,200,path.endsWith('/draw')?await simulateResolution(db,data):advance(data?.state,data?.unit??'matches',data?.conditionResults??{}));
    }
+   if(path==='/api/mechanics/simulation/resume'&&req.method==='POST'){
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    const data=await body(req,1100000);
+    return send(res,200,await resumeResolution(db,data,data?.continuation,data?.choiceCode));
+   }
    const resolution=path.match(/^\/api\/mechanics\/resolutions(?:\/([a-z0-9_]+))?$/);
    if(resolution){
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
@@ -208,6 +213,10 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
    if(path==='/api/mechanics/events/preview'&&req.method==='POST'){
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
     return send(res,200,await previewEvent(db,await body(req)));
+   }
+   if(path==='/api/mechanics/events/resume'&&req.method==='POST'){
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    return send(res,200,await resumeEventPreview(db,await body(req,1100000)));
    }
    if(path==='/api/mechanics/objectives/preview'&&req.method==='POST'){
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
