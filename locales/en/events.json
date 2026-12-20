@@ -2,5 +2,14 @@
   "tavern_brawl": {
     "name": "Tavern brawl",
     "notification": "{character} was involved in a brawl."
+  },
+  "eve_327163abb9c34b0f8c7dc99b82c56eb0": {
+    "name": "Strength training"
+  },
+  "eve_70a31e9a340b4af8bc0456bdc6b5b982": {
+    "name": "Agility training"
+  },
+  "eve_61c34547610041149b76a8875e1926e8": {
+    "name": "Movement training"
   }
 }

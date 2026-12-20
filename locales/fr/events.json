@@ -2,5 +2,14 @@
   "tavern_brawl": {
     "name": "Bagarre à la taverne",
     "notification": "{character} a participé à une bagarre."
+  },
+  "eve_327163abb9c34b0f8c7dc99b82c56eb0": {
+    "name": "Entraînement de Force"
+  },
+  "eve_70a31e9a340b4af8bc0456bdc6b5b982": {
+    "name": "Entraînement d'Agilité"
+  },
+  "eve_61c34547610041149b76a8875e1926e8": {
+    "name": "Entraînement de Mouvement"
   }
 }

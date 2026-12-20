@@ -1,0 +1,38 @@
+{
+  "eff_30a60cd3758442e7ad60f32dd53dbc92": {
+    "name": "Coût entrainement"
+  },
+  "eff_8c59edd067234c14bf3b33ca319e9a5f": {
+    "name": "Fatigue d'entraînement"
+  },
+  "eff_5ab982fd64c34662a709c1650ea11d61": {
+    "name": "Indisponibilité médicale d'entraînement"
+  },
+  "eff_d3843877c17b433b95ec8d2d00f09c75": {
+    "name": "Contusion"
+  },
+  "eff_2c06f2b90efd43589971f1ebfb6aa0b8": {
+    "name": "Crampe musculaire"
+  },
+  "eff_a3fb8e2e31704f99a67ccab49860b7c3": {
+    "name": "Elongation musculaire"
+  },
+  "eff_f2e5d4b55e8f47f8a3ececc518e7ed34": {
+    "name": "Entorse légère"
+  },
+  "eff_ca88ad7285a04a82b00310295b5cc729": {
+    "name": "Contracture musculaire"
+  },
+  "eff_cea076b9980143aa86c5cd1cf5748088": {
+    "name": "Coupure superficielle"
+  },
+  "eff_aa4fa397c81d4c8fbe2e58b410ecb5f5": {
+    "name": "Bonus d'entrainement de Force"
+  },
+  "eff_3f799cb528cc4f85b315963271b2a7b6": {
+    "name": "Bonus d'entraînement d'Agilité"
+  },
+  "eff_adf818e62fea480ab233fb40399c0f3b": {
+    "name": "Bonus d'entraînement de Mouvement"
+  }
+}

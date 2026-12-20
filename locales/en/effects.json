@@ -1,0 +1,38 @@
+{
+  "eff_30a60cd3758442e7ad60f32dd53dbc92": {
+    "name": "Training cost"
+  },
+  "eff_8c59edd067234c14bf3b33ca319e9a5f": {
+    "name": "Training fatigue"
+  },
+  "eff_5ab982fd64c34662a709c1650ea11d61": {
+    "name": "Training medical unavailability"
+  },
+  "eff_d3843877c17b433b95ec8d2d00f09c75": {
+    "name": "Bruise"
+  },
+  "eff_2c06f2b90efd43589971f1ebfb6aa0b8": {
+    "name": "Muscle cramp"
+  },
+  "eff_a3fb8e2e31704f99a67ccab49860b7c3": {
+    "name": "Muscle strain"
+  },
+  "eff_f2e5d4b55e8f47f8a3ececc518e7ed34": {
+    "name": "Minor sprain"
+  },
+  "eff_ca88ad7285a04a82b00310295b5cc729": {
+    "name": "Muscle contracture"
+  },
+  "eff_cea076b9980143aa86c5cd1cf5748088": {
+    "name": "Minor cut"
+  },
+  "eff_aa4fa397c81d4c8fbe2e58b410ecb5f5": {
+    "name": "Strength training bonus"
+  },
+  "eff_3f799cb528cc4f85b315963271b2a7b6": {
+    "name": "Agility training bonus"
+  },
+  "eff_adf818e62fea480ab233fb40399c0f3b": {
+    "name": "Movement training bonus"
+  }
+}
