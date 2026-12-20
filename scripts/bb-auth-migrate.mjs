@@ -26,6 +26,10 @@ export async function migrateGameSchema(admin,secrets,target) {
   const settlementChecksum=createHash('sha256').update(settlementSql).digest('hex');
   const receiptsSql=await readFile(new URL('../server/persistence/migrations/009-club-command-receipts.sql',import.meta.url),'utf8');
   const receiptsChecksum=createHash('sha256').update(receiptsSql).digest('hex');
+  const travelMigrations=await Promise.all(['010-club-travels.sql','011-travel-locks.sql','012-travel-settlement.sql'].map(async(name,i)=>{
+    const sql=await readFile(new URL('../server/persistence/migrations/'+name,import.meta.url),'utf8');
+    return {version:10+i,sql,checksum:createHash('sha256').update(sql).digest('hex')};
+  }));
   await admin.query('SELECT pg_advisory_lock(55433,3)');
   let db;
   try {
@@ -47,7 +51,7 @@ export async function migrateGameSchema(admin,secrets,target) {
         await db.query('INSERT INTO bb_game.migrations VALUES (1,$1)',[checksum]);
       } else {
         const {rows}=await db.query('SELECT version,checksum FROM bb_game.migrations');
-        if(!rows.some(r=>r.version===1&&r.checksum===checksum) || rows.some(r=>!((r.version===1&&r.checksum===checksum)||(r.version===2&&r.checksum===clubChecksum)||(r.version===3&&r.checksum===foundationChecksum)||(r.version===4&&r.checksum===lineupChecksum)||(r.version===5&&r.checksum===tacticsChecksum)||(r.version===6&&r.checksum===effectsChecksum)||(r.version===7&&r.checksum===locksChecksum)||(r.version===8&&r.checksum===settlementChecksum)||(r.version===9&&r.checksum===receiptsChecksum)))) throw Error('Historique APP03 incompatible');
+        if(!rows.some(r=>r.version===1&&r.checksum===checksum) || rows.some(r=>!((r.version===1&&r.checksum===checksum)||(r.version===2&&r.checksum===clubChecksum)||(r.version===3&&r.checksum===foundationChecksum)||(r.version===4&&r.checksum===lineupChecksum)||(r.version===5&&r.checksum===tacticsChecksum)||(r.version===6&&r.checksum===effectsChecksum)||(r.version===7&&r.checksum===locksChecksum)||(r.version===8&&r.checksum===settlementChecksum)||(r.version===9&&r.checksum===receiptsChecksum)||travelMigrations.some(m=>m.version===r.version&&m.checksum===r.checksum)))) throw Error('Historique APP03 incompatible');
       }
       const {rows:clubHistory}=await db.query('SELECT checksum FROM bb_game.migrations WHERE version=2');
       if(!clubHistory.length){
@@ -77,6 +81,14 @@ export async function migrateGameSchema(admin,secrets,target) {
         if(!settlementHistory.length){await db.query(settlementSql);await db.query('INSERT INTO bb_game.migrations VALUES (8,$1)',[settlementChecksum]);}
         const {rows:receiptsHistory}=await db.query('SELECT version FROM bb_game.migrations WHERE version=9');
         if(!receiptsHistory.length){await db.query(receiptsSql);await db.query('INSERT INTO bb_game.migrations VALUES (9,$1)',[receiptsChecksum]);}
+        for(const m of travelMigrations){
+          const {rows}=await db.query('SELECT version FROM bb_game.migrations WHERE version=$1',[m.version]);
+          if(!rows.length){await db.query(m.sql);await db.query('INSERT INTO bb_game.migrations VALUES ($1,$2)',[m.version,m.checksum]);}
+        }
+        await db.query(`GRANT SELECT ON bb_game.club_travels TO ${role};
+          GRANT EXECUTE ON FUNCTION bb_game.lock_travel_club(uuid),bb_game.lock_travel_roster(uuid),bb_game.lock_pending_travel(uuid),bb_game.start_club_travel(uuid,uuid,text,jsonb,jsonb),bb_game.settle_club_travel(uuid,uuid,integer,jsonb,integer,jsonb,jsonb) TO ${role};
+          GRANT SELECT(name_key) ON public.destinations TO ${role};
+          GRANT SELECT(name_key,description_key,availability_condition_code) ON public.outcomes TO ${role}`);
         // ENT08: read-only configuration access; settlement remains disabled.
         await db.query(`GRANT SELECT(code,trigger_code,condition_code,resolution_code,probability,cooldown_days,name_key) ON public.events TO ${role};
           GRANT SELECT(code,type) ON public.triggers TO ${role};
