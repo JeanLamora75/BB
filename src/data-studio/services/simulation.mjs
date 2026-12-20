@@ -17,6 +17,10 @@ export function validateState(input){
  }
  if(!input.inventory||typeof input.inventory!=='object'||Array.isArray(input.inventory)||Object.entries(input.inventory).some(([k,v])=>!code(k)||!bounded(v)||v<0))throw bad('Inventaire fictif invalide');
  s.inventory=Object.fromEntries(Object.entries(input.inventory));
+ if(input.roster!==undefined){
+  if(!Array.isArray(input.roster)||input.roster.some(p=>!p||typeof p.id!=='string'||!p.id||!Number.isSafeInteger(p.fatigue)||p.fatigue<0||p.fatigue>100)||new Set(input.roster.map(p=>p.id)).size!==input.roster.length)throw bad('Effectif fictif invalide');
+  s.roster=input.roster.map(p=>({id:p.id,fatigue:p.fatigue}));
+ }
  s.active=input.active.map(a=>{
   if(!a||!code(a.code)||!['matches','days','hours','equipment','condition'].includes(a.modality)||!['stat_delta','skill_add','skill_remove','medical_unavailability'].includes(a.type)||!['character','coach','team'].includes(a.target))throw bad('Modificateur invalide');
   if(['matches','days'].includes(a.modality)?!bounded(a.remaining)||a.remaining<1:a.remaining!==null)throw bad('Durée invalide');
@@ -54,6 +58,11 @@ export function applyEffects(input,effects,{source=null,origin=null,conditionRes
  s.active=[...before.active];
  for(const raw of effects){
   const e=validateRecord('effects',raw);
+  if(e.target==='all_characters'){
+   if(!Array.isArray(s.roster))throw bad('Effectif fictif requis pour un effet collectif');
+   for(const p of s.roster){const previous=p.fatigue;p.fatigue=Math.min(100,p.fatigue+e.value);trace.push({code:e.code,key:'fatigue',target:'all_characters',character_id:p.id,before:previous,after:p.fatigue,temporary:false,modality:e.modality,duration:e.duration});}
+   continue;
+  }
   const old=snapshot(s,now),temporary=['matches','days','hours','equipment','condition'].includes(e.modality);
   let key=e.type==='medical_unavailability'?'medically_unavailable':e.type==='stat_delta'?statKey(e):e.type.startsWith('injury_')?'injuries':e.type.startsWith('skill_')?'skills':'inventory';
   if(temporary){
