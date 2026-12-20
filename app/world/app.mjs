@@ -303,10 +303,10 @@ async function start() {
         ...(roster.length?['Fatigue des '+roster.length+' joueurs : '+Math.min(...roster.map(p=>p.fatigue))+' à '+Math.max(...roster.map(p=>p.fatigue))+' / 100']:[])]);
     }
     if(!isLab&&!isFounding&&travelResult?.status==='pending_choice'){
-      title.textContent='Événement de voyage';
+      title.textContent=travelResult.eventName??'Événement de voyage';
       context('Voyage en cours',[repository.getDestination(travelResult.destinationId)?.americanName??travelResult.destinationId]);
       for(const choice of travelResult.choices??[]){
-        context(choice.name_key??choice.code,[choice.description_key??'',...(!choice.available?[choice.reason??'Choix indisponible']:[])]);
+        context(choice.name??choice.name_key??choice.code,[choice.description??choice.description_key??'',...(!choice.available?[({condition:'Condition non remplie',cascade_unavailable:'Résolution suivante indisponible'})[choice.reason]??choice.reason??'Choix indisponible']:[])]);
         button('Choisir','travel-choice:'+choice.code,true,travelBusy||!choice.available||!!choiceCommand&&choiceCommand.choiceCode!==choice.code);
       }
       return;
