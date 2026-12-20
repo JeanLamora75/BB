@@ -223,6 +223,14 @@ async function start() {
     $('zoom').textContent = `×${camera.zoom.toFixed(2)}`;
   }
   function clearGroup() { groupMembers = null; groupKey = null; }
+  function focusArrival(result){
+    if(result.status!=='completed'||!currentDestination)return;
+    clearGroup();
+    if(navigation.selectRegion(currentDestination.regionId).ok){
+      const camera=navigation.getState().camera;
+      navigation.applyRegionCamera(new camera.constructor(camera.bounds,camera.viewport,camera.kind,currentDestination,3));
+    }
+  }
   async function submitDeparture(id){
     if(travelBusy||confirmingDestinationId!==id||!travelAvailable(id))return;
     if(departureCommand&&departureCommand.destinationId!==id)return;
@@ -242,6 +250,7 @@ async function start() {
       travelOptions=await readTravelOptions();
       currentDestination=repository.getDestination(result.currentDestinationId)??null;
       adjacentIds=new Set((travelOptions?.destinations??[]).map(d=>d.id));
+      focusArrival(result);
     }catch(error){
       travelMessage=departureCommand?'Résultat non confirmé. Réessayez la même commande.':error.message;
     }finally{travelBusy=false;draw();}
@@ -266,6 +275,7 @@ async function start() {
       travelOptions=await readTravelOptions();
       currentDestination=repository.getDestination(result.currentDestinationId)??null;
       adjacentIds=new Set((travelOptions?.destinations??[]).map(d=>d.id));
+      focusArrival(result);
     }catch(error){
       travelMessage=choiceCommand?'Résultat non confirmé. Réessayez le même choix.':error.message;
     }finally{travelBusy=false;draw();}
@@ -287,6 +297,11 @@ async function start() {
     $('panel-kind').textContent = (isLab?'Simulation · ':'Consultation · ') + { world: 'Carte du monde', region: 'Région', destination: 'Destination', challenge: 'Défi simulé' }[view.kind];
     panel.replaceChildren(); drawMap();
     if(!isLab&&!isFounding&&travelMessage)context('Voyage',[travelMessage]);
+    if(!isLab&&!isFounding&&travelResult){
+      const roster=travelResult.roster??[];
+      context('Ressources du club',['Trésorerie : '+(travelOptions?.treasury??travelResult.treasury),
+        ...(roster.length?['Fatigue des '+roster.length+' joueurs : '+Math.min(...roster.map(p=>p.fatigue))+' à '+Math.max(...roster.map(p=>p.fatigue))+' / 100']:[])]);
+    }
     if(!isLab&&!isFounding&&travelResult?.status==='pending_choice'){
       title.textContent='Événement de voyage';
       context('Voyage en cours',[repository.getDestination(travelResult.destinationId)?.americanName??travelResult.destinationId]);
