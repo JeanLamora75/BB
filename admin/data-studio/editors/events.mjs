@@ -1,7 +1,7 @@
 export async function attachEventEditor({fields,panel,api,active,status,record,labelFor,allowedRow}){
  const get=k=>fields.querySelector('[name="'+k+'"]');
  const q=k=>panel.querySelector('[data-'+k+']');
- const effects=await api('/api/references/effects');if(!active())return null;
+ const [effects,triggers]=await Promise.all([api('/api/references/effects'),api('/api/references/triggers')]);if(!active())return null;
  const links=(record.systematic_effects??[]).map(x=>({...x}));
  const section=document.createElement('section');section.className='sp-editor-section';section.dataset.systematicEffects='';
  function renderLinks(){
@@ -35,7 +35,28 @@ export async function attachEventEditor({fields,panel,api,active,status,record,l
  importCsv.onchange=async()=>{try{const file=importCsv.files[0];if(!file)return;if(file.size>512000)throw Error('CSV trop volumineux');const lines=(await file.text()).replace(/^\uFEFF/,'').trimEnd().split(/\r?\n/);if(!active())return;if(lines.shift()!=='phase;sort_order;effect_code'||lines.length>200)throw Error('CSV incompatible');const next=[],seen=new Set(),positions=new Set();for(const line of lines){const parts=line.split(';'),[phase,order,id]=parts;if(parts.length!==3||!['start','end'].includes(phase)||!/^\d{1,3}$/.test(order)||!effects.some(e=>e.code===id&&!e.archived&&e.modality==='instant')||seen.has(phase+':'+id)||positions.has(phase+':'+Number(order)))throw Error('Association CSV invalide : '+line);seen.add(phase+':'+id);positions.add(phase+':'+Number(order));next.push({phase,effect_code:id,order:Number(order)});}if(!confirm('Remplacer les associations de cet événement ? Enregistrez ensuite pour confirmer.'))return;links.splice(0,links.length,...next.sort((a,b)=>a.phase.localeCompare(b.phase)||a.order-b.order).map(({order,...x})=>x));renderLinks();}catch(e){status(e.message,true);}finally{importCsv.value='';}};
  csv.className='event-effect-csv';exportCsv.className='secondary';csv.append(exportCsv,importCsv);fields.querySelector('[data-systematic-csv]')?.remove();fields.append(csv);
  let state,notification=null,lastOccurrence=null,busy=false,revision=0;
- const reset=()=>{revision++;state={ma:4,st:4,ag:2,av:9,popularity:10,fatigue:50,morale:70,coach_popularity:10,treasury:1000,injuries:[],skills:[],inventory:{},active:[]};notification=null;lastOccurrence=null;q('result').textContent='ST 4 · Fatigue 50 · Moral 70 · Popularité 10';q('notification').textContent='Aucune notification';q('read').disabled=true;};
+ const effectName=code=>labelFor('effects',effects.find(e=>e.code===code)??{code});
+ const syncTrigger=()=>{const type=triggers.find(t=>t.code===get('trigger_code').value)?.type;if(type&&[...q('trigger').options].some(o=>o.value===type))q('trigger').value=type;};
+ get('trigger_code').addEventListener('change',syncTrigger);
+ const renderState=(before,after,cascade=[])=>{
+  const node=(tag,value)=>{const el=document.createElement(tag);el.textContent=String(value);return el;};
+  const body=q('comparison');body.replaceChildren();
+  for(const [key,label] of [['ma','MA'],['st','ST'],['ag','AG'],['av','AV'],['fatigue','Fatigue'],['morale','Moral'],['popularity','Popularité'],['treasury','Trésorerie']]){
+   const value=s=>s.effective?.[key]??s[key];const tr=node('tr','');tr.append(node('th',label),node('td',value(before)),node('td',value(after)));body.append(tr);
+  }
+  q('medical').textContent='Blessures : '+(after.injuries.join(', ')||'aucune')+' · Indisponibilité médicale : '+(after.medically_unavailable?'oui':'non');
+  const list=q('active-effects');list.replaceChildren();
+  for(const e of after.active){
+   const duration=e.modality==='hours'?'jusqu’au '+new Date(e.expires_at).toLocaleString('fr-FR')+' ('+Math.max(0,Math.ceil((Date.parse(e.expires_at)-Date.now())/60000))+' min restantes)':e.modality==='matches'?e.remaining+' match(s) restant(s)':e.modality==='days'?e.remaining+' jour(s) restant(s)':e.modality==='equipment'?'tant que l’objet est équipé':'tant que la condition est satisfaite';
+   list.append(node('li',effectName(e.code)+(e.type==='stat_delta'?' · '+String(e.metric).toUpperCase()+' '+(e.delta>0?'+':'')+e.delta:'')+' · '+duration));
+  }if(!after.active.length)list.append(node('li','Aucun effet actif'));
+  const trace=q('cascade');trace.replaceChildren();
+  for(const [i,step] of cascade.entries()){
+   const li=node('li',(i===0?'Résolution principale':'Résolution secondaire')+' : '+step.resolution_code+' · Résultat '+step.outcome_code+(step.face!=null?' · Face '+step.face:step.weight!=null?' · Poids '+step.weight:''));
+   const details=node('ul','');for(const e of step.effects??[])details.append(node('li',effectName(e.code)+' : '+String(e.before??'—')+' → '+String(e.after??'—')));if(details.children.length)li.append(details);trace.append(li);
+  }if(!cascade.length)trace.append(node('li','Aucune résolution exécutée'));
+ };
+ const reset=()=>{revision++;state={ma:4,st:4,ag:2,av:9,popularity:10,fatigue:50,morale:70,coach_popularity:10,treasury:1000,injuries:[],skills:[],inventory:{},active:[]};notification=null;lastOccurrence=null;q('result').textContent='État initial';renderState(state,state);syncTrigger();q('notification').textContent='Aucune notification';q('read').disabled=true;};
  const refresh=async()=>{const n=++revision;const id=get('resolution_code').value;q('forced').replaceChildren(new Option('Aléatoire',''));if(!id)return;try{const p=await api('/api/mechanics/resolutions/'+id);if(active()&&n===revision)for(const o of p.outcomes)q('forced').add(new Option(o.face!=null?'Face '+o.face:o.weight!=null?'Résultat pondéré '+(p.outcomes.indexOf(o)+1):'Résultat unique',o.code));}catch(e){if(active())status(e.message,true);}};
  get('resolution_code').addEventListener('change',refresh);
  q('reset').onclick=()=>{if(!busy)reset();};
@@ -52,6 +73,7 @@ export async function attachEventEditor({fields,panel,api,active,status,record,l
    state=p.after;
    const reasons={medical_unavailability:'Indisponibilité médicale active',active_training_bonus:'Bonus d’entraînement déjà actif',trigger:'Déclencheur différent',condition:'Condition non satisfaite',cooldown:'Carence ou occurrence quotidienne déjà traitée',probability:'Tirage de probabilité négatif',occurred:'Événement survenu'};
    q('result').textContent=reasons[p.reason]+' · Fatigue '+p.before.effective.fatigue+' → '+p.after.effective.fatigue+' · ST '+p.before.strength+' → '+p.after.strength+' · Moral '+p.after.effective.morale+' · Popularité '+p.after.effective.popularity+' · Blessures '+(p.after.injuries.join(', ')||'aucune')+(p.outcome?' · Résultat '+p.outcome.code:'')+(p.trace.length?' · '+p.trace.map(x=>x.code+': '+x.before+' → '+x.after).join(' ; '):'');
+   renderState(p.before,p.after,p.cascade??[]);
    if(p.occurred){lastOccurrence=p.lastOccurrence;notification=p.notification;q('notification').textContent=notification.message_key+' — non lue';q('read').disabled=false;}
   }catch(e){if(active())status(e.message,true);}finally{busy=false;if(active())q('run').disabled=false;}
  };
