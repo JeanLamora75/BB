@@ -2,7 +2,7 @@ import {validateRecord} from './references.mjs';
 import {getResolution} from './resolutions.mjs';
 import {simulateResolution,validateState,snapshot,isTrainingBonus,applyEffects,readEffects} from './simulation.mjs';
 const bad=message=>Object.assign(Error(message),{status:400});
-const triggerTypes=['daily','consume','equip','match_validated','training'];
+const triggerTypes=['daily','consume','equip','match_validated','training','travel'];
 const booleanKeys=['active','tavern_accessible','in_match','available'];
 function day(s){if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))throw bad('Date invalide');const t=Date.parse(s+'T00:00:00Z');if(!Number.isFinite(t)||new Date(t).toISOString().slice(0,10)!==s)throw bad('Date invalide');return t/86400000;}
 export function hasActiveTrainingBonus(state){return state.active.some(isTrainingBonus);}
@@ -26,6 +26,7 @@ export async function previewEvent(db,input,random=Math.random,{now=Date.now()}=
  const event=validateRecord('events',input?.event),context=input?.context;
  const state=snapshot(validateState(input?.state),now);
  if(!context||!triggerTypes.includes(context.trigger)||!booleanKeys.every(k=>typeof context[k]==='boolean')||typeof input.forceOccurrence!=='boolean')throw bad('Contexte fictif invalide');
+ if(context.trigger==='travel'&&!Array.isArray(state.roster))throw bad('Effectif fictif requis pour le voyage');
  const today=day(context.date),last=context.lastOccurrence==null?null:day(context.lastOccurrence);
  if(last!==null&&last>today)throw bad('Dernière occurrence future');
  const t=await db.query('SELECT code,type FROM public.triggers WHERE code=$1',[event.trigger_code]);
@@ -46,6 +47,11 @@ export async function previewEvent(db,input,random=Math.random,{now=Date.now()}=
  const effects=await readEffects(db,[...new Set(links.rows.map(x=>x.effect_code))]);
  for(const link of links.rows){const effect=effects.get(link.effect_code);if(!['start','end'].includes(link.phase)||effect.modality!=='instant')throw bad('Effet systématique incompatible : '+link.effect_code);if(link.phase==='start'&&effect.type==='stat_delta'&&effect.metric==='treasury'&&effect.target!=='team')throw bad('Coût incompatible');}
  const phaseEffects=phase=>links.rows.filter(x=>x.phase===phase).map(x=>effects.get(x.effect_code));
+ if(context.trigger==='travel'){
+  const start=phaseEffects('start'),end=phaseEffects('end');
+  if(event.probability!==1||event.cooldown_days!==0||event.condition_code!==null||start.length!==1||end.length!==1||!start.every(e=>e.type==='stat_delta'&&e.target==='team'&&e.metric==='treasury'&&Number.isSafeInteger(e.value)&&e.value<=0)||!end.every(e=>e.type==='stat_delta'&&e.target==='all_characters'&&e.metric==='fatigue'&&Number.isSafeInteger(e.value)&&e.value>=0))throw bad('Configuration de voyage invalide');
+  if(state.treasury < -start[0].value){result.reason='insufficient_treasury';return result;}
+ }
  if(context.trigger==='training'){
   const cost=phaseEffects('start').filter(e=>e.type==='stat_delta'&&e.target==='team'&&e.metric==='treasury'&&e.value<0).reduce((sum,e)=>sum-e.value,0);
   const fatigueCost=phaseEffects('end').filter(e=>e.type==='stat_delta'&&e.target==='character'&&e.metric==='fatigue'&&e.value>0).reduce((sum,e)=>sum+e.value,0);
