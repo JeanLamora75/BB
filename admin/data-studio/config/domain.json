@@ -438,6 +438,9 @@
     ],
     "team": [
       "treasury"
+    ],
+    "all_characters": [
+      "fatigue"
     ]
   },
   "source": {
