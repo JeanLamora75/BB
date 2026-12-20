@@ -80,11 +80,12 @@ export async function migrateGameSchema(admin,secrets,target) {
         // ENT08: read-only configuration access; settlement remains disabled.
         await db.query(`GRANT SELECT(code,trigger_code,condition_code,resolution_code,probability,cooldown_days,name_key) ON public.events TO ${role};
           GRANT SELECT(code,type) ON public.triggers TO ${role};
-          GRANT SELECT(code,target,metric,archived) ON public.conditions TO ${role};
+          GRANT SELECT(code,target,metric,operator,value,archived) ON public.conditions TO ${role};
           GRANT SELECT(event_code,phase,effect_code,sort_order) ON public.event_effects TO ${role};
           GRANT SELECT(code,method,dice_sides) ON public.resolutions TO ${role};
           GRANT SELECT(code,face,weight,sort_order,next_resolution_code,resolution_code) ON public.outcomes TO ${role};
           GRANT SELECT(outcome_code,effect_code,sort_order) ON public.outcome_effects TO ${role};
+          REVOKE SELECT ON public.effects FROM ${role};
           GRANT SELECT(code,type,target,metric,reference_code,value,modality,duration,duration_condition_code,archived) ON public.effects TO ${role}`);
         await db.query(`GRANT EXECUTE ON FUNCTION bb_game.lock_training_club(uuid),bb_game.lock_training_player(uuid,uuid),bb_game.persist_training(uuid,uuid,jsonb),bb_game.read_command_receipt(uuid,uuid),bb_game.record_command_receipt(uuid,uuid,text,jsonb) TO ${role}`);
         await db.query(`GRANT EXECUTE ON FUNCTION bb_game.save_lineup(uuid,jsonb,jsonb) TO ${role}`);
