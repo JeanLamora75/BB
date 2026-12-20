@@ -7,18 +7,20 @@ export async function attachResolutionEditor({labelFor,allowedRow,fields,panel,a
  let entries=[],serial=0;
  const effects=await api('/api/references/effects');if(!active())return null;
  const resolutions=await api('/api/references/resolutions');if(!active())return null;
+ const conditions=await api('/api/references/conditions');if(!active())return null;
  const effectLabels={health_delta:'Santé',health_restore:'Restauration',strength_delta:'Force',reputation_delta:'Réputation',treasury_delta:'Trésorerie'};
  const effectLabel=e=>labelFor('effects',e);
  const source=record.code||record.sourceCode;
  if(source){const saved=await api('/api/mechanics/resolutions/'+source);if(!active())return null;entries=saved.outcomes.map(x=>({...x,code:duplicate?code.value+'_'+(saved.outcomes.indexOf(x)+1):x.code,original:!duplicate,effects:[...(x.effects??[])]}));}
  const make=(face=null,weight=null)=>({code:'',face,weight,original:false,effects:[],next_resolution_code:null});
  function payload(){
-  return {resolution:{code:code.value,method:method.value,dice_sides:method.value==='dice'?Number(sides.value):null},outcomes:entries.map(x=>({code:x.code,face:method.value==='dice'?x.face:null,weight:method.value==='weighted'?x.weight:null,effects:[...x.effects],next_resolution_code:x.next_resolution_code??null}))};
+  return {resolution:{code:code.value,method:method.value,dice_sides:method.value==='dice'?Number(sides.value):null},outcomes:entries.map(x=>({code:x.code,face:method.value==='dice'?x.face:null,weight:method.value==='weighted'?x.weight:null,effects:[...x.effects],next_resolution_code:x.next_resolution_code??null,...(method.value==='choice'?{name_key:x.name_key??'',description_key:x.description_key??'',availability_condition_code:x.availability_condition_code||null}:{})}))};
  }
  function render(){
   tbody.replaceChildren();forced.replaceChildren(new Option('— Choisir —',''));result.textContent='';
   sides.disabled=method.value!=='dice';if(sides.disabled)sides.value='';
-  panel.querySelector('[data-add]').disabled=method.value!=='weighted';
+  panel.querySelector('[data-add]').disabled=!['weighted','choice'].includes(method.value);
+  panel.querySelector('[data-random]').disabled=method.value==='choice';panel.querySelector('[data-force]').disabled=method.value==='choice';
   panel.querySelector('[data-generate]').disabled=!['dice','fixed'].includes(method.value);
   for(const [i,row] of entries.entries()){
    const tr=document.createElement('tr');tr.className='sp-resolution-row';
@@ -26,7 +28,11 @@ export async function attachResolutionEditor({labelFor,allowedRow,fields,panel,a
    field('code','text',row.code,row.original);
    if(method.value==='dice')field('face','number',row.face);
    else if(method.value==='weighted')field('weight','number',row.weight);
-   else{const td=document.createElement('td');td.textContent='Unique';tr.append(td);}
+   else if(method.value==='choice'){
+    const td=document.createElement('td');
+    for(const [key,label] of [['name_key','Clé de traduction du libellé'],['description_key','Clé de traduction de la description']]){const wrapper=document.createElement('label'),input=document.createElement('input');wrapper.textContent=label;input.type='text';input.value=row[key]??'';input.required=true;input.oninput=()=>{row[key]=input.value;serial++;result.textContent='';syncForced();};wrapper.append(input);td.append(wrapper);}
+    const condition=document.createElement('select');condition.setAttribute('aria-label','Condition de disponibilité du choix '+(i+1));condition.add(new Option('— Sans condition —',''));for(const c of conditions.filter(c=>!c.archived&&(allowedRow(c)||c.code===row.availability_condition_code)))condition.add(new Option(labelFor('conditions',c),c.code));if(row.availability_condition_code&&![...condition.options].some(o=>o.value===row.availability_condition_code))condition.add(new Option(row.availability_condition_code,row.availability_condition_code));condition.value=row.availability_condition_code??'';condition.onchange=()=>{row.availability_condition_code=condition.value||null;serial++;result.textContent='';};td.append(condition);tr.append(td);
+   }else{const td=document.createElement('td');td.textContent='Unique';tr.append(td);}
    const links=document.createElement('td');links.className='effect-links';
    const list=document.createElement('ol');
    const change=()=>{serial++;result.textContent='';render();};
@@ -52,7 +58,7 @@ export async function attachResolutionEditor({labelFor,allowedRow,fields,panel,a
   }
   syncForced();
  }
- function syncForced(){const v=forced.value;forced.replaceChildren(new Option('— Choisir —',''));for(const x of entries)if(x.code)forced.add(new Option(method.value==='dice'?'Face '+x.face:method.value==='fixed'?'Résultat unique':'Résultat '+(entries.indexOf(x)+1),x.code));forced.value=v;}
+ function syncForced(){const v=forced.value;forced.replaceChildren(new Option('— Choisir —',''));for(const x of entries)if(x.code)forced.add(new Option(method.value==='dice'?'Face '+x.face:method.value==='fixed'?'Résultat unique':method.value==='choice'?(x.name_key||x.code):'Résultat '+(entries.indexOf(x)+1),x.code));forced.value=v;}
  function generate(){
   const n=method.value==='fixed'?1:Number(sides.value);
   if(!Number.isInteger(n)||n<1||n>100||(method.value==='dice'&&n<2)){status('Nombre de faces invalide (2 à 100).',true);return;}
@@ -61,7 +67,7 @@ export async function attachResolutionEditor({labelFor,allowedRow,fields,panel,a
  }
  method.onchange=()=>{serial++;render();};sides.oninput=()=>{serial++;result.textContent='';};code.oninput=()=>{serial++;result.textContent='';};
  panel.querySelector('[data-generate]').onclick=generate;
- panel.querySelector('[data-add]').onclick=()=>{if(entries.length<100){entries.push({...make(null,1),code:code.value+'_'+crypto.randomUUID().replaceAll('-','').slice(0,12)});serial++;render();}};
+ panel.querySelector('[data-add]').onclick=()=>{if(entries.length<100){entries.push({...make(null,method.value==='weighted'?1:null),code:code.value+'_'+crypto.randomUUID().replaceAll('-','').slice(0,12)});serial++;render();}};
  const test=async force=>{const n=++serial;try{const input=payload();if(!input.resolution.code)input.resolution.code='preview';const p=await api('/api/mechanics/resolutions/preview','POST',{...input,forcedCode:force?forced.value:null});if(active()&&n===serial)result.textContent='Résultat : '+p.code+(p.face!==null?' · face '+p.face:'')+' · Effets : '+(p.effects?.join(', ')||'aucun')+(p.next_resolution_code?' · Résolution secondaire : '+p.next_resolution_code:'')+' — aucune écriture.';}catch(e){if(active()&&n===serial)status(e.message,true);}};
  panel.querySelector('[data-random]').onclick=()=>test(false);
  panel.querySelector('[data-force]').onclick=()=>test(true);
