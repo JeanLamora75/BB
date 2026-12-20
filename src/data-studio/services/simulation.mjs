@@ -114,6 +114,11 @@ export async function simulateResolution(db,input,{now=Date.now()}={}){
   if(depth>MAX_CASCADE_DEPTH||visited.has(plan.resolution.code))throw bad('Cascade cyclique ou trop profonde');
   visited.add(plan.resolution.code);
   const ids=[...new Set(plan.outcomes.flatMap(x=>x.effects??[]))],byCode=await readEffects(db,ids);
+  if(plan.resolution.method==='choice'){
+   const choices=await availableChoices(db,{...input,...plan,state},{now,visited:[...visited].slice(0,-1),count});
+   if(!choices.some(x=>x.available))throw bad('Aucun choix disponible');
+   return {outcome:first,before,after:state,trace,cascade,status:'pending_choice',choices,continuation:{resolution_code:plan.resolution.code,visited:[...visited].slice(0,-1),effect_count:count}};
+  }
   const outcome=drawResolution(plan,depth===1?input.forcedCode??null:null);
   if(depth===1)first=outcome;
   count+=(outcome.effects??[]).length;
