@@ -1,3 +1,14 @@
+import {resolveMessages} from '../../src/data-studio/services/localization-integration.mjs';
+async function localizeTravel(result){
+  if(!result)return result;
+  const keys=[...new Set([result.eventNameKey,...(result.choices??[]).flatMap(c=>[c.name_key,c.description_key])].filter(Boolean))];
+  if(!keys.length)return result;
+  try{
+    const messages=await resolveMessages({language:'fr',messages:keys.map(key=>({key,name:true}))});
+    const labels=new Map(keys.map((key,i)=>[key,messages[i].source?messages[i].text:null]));
+    return {...result,eventName:labels.get(result.eventNameKey)??null,choices:(result.choices??[]).map(c=>({...c,name:labels.get(c.name_key)??null,description:labels.get(c.description_key)??null}))};
+  }catch{return result;}
+}
 import {createHash as portraitHash} from 'node:crypto';
 import { cookie, makeCookie, token, validToken, equal, digest, validPassword, normalizeEmail, hashPassword, verifyPassword, limiter, sessionSeconds } from './security.mjs';
 
@@ -165,6 +176,7 @@ export function createAuthHandler({store, clubInitialization=null, lineupService
           if(read){
             const csrf=cookie(req,csrfName),value=validToken(csrf)?csrf:token();
             const data=await (path.endsWith('/options')?travelRead.options(session.account_id):travelRead.pending(session.account_id));
+            if(data.travel)data.travel=await localizeTravel(data.travel);
             return send(req,res,200,JSON.stringify({...data,csrf:value}),'application/json; charset=utf-8',{'Set-Cookie':set(csrfName,value,3600)});
           }
           if(req.headers.origin!==origin)throw error(403);
@@ -172,7 +184,7 @@ export function createAuthHandler({store, clubInitialization=null, lineupService
           if(!validToken(data.csrf)||!equal(data.csrf,cookie(req,csrfName)))throw error(403);
           const operation=path.endsWith('/resolve')?'resolve':'start';
           if(operation==='resolve'&&!/^[0-9]+$/.test(data.version??''))throw error(400);
-          return json(200,await travelCommand({accountId:session.account_id,operation,commandId:data.commandId,destinationId:data.destinationId,travelId:data.travelId,choiceCode:data.choiceCode,version:Number(data.version)}));
+          return json(200,await localizeTravel(await travelCommand({accountId:session.account_id,operation,commandId:data.commandId,destinationId:data.destinationId,travelId:data.travelId,choiceCode:data.choiceCode,version:Number(data.version)})));
         }catch(e){
           if([400,403,404,409].includes(e.status))return json(e.status,{error:e.message,settled:false,definitive:true});
           throw e;
