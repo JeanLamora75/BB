@@ -2,7 +2,9 @@ import {randomUUID} from 'node:crypto';
 import {createTravelTransaction} from './travel-transaction.mjs';
 import {loadTravelConfiguration} from './travel-config.mjs';
 import {readAdjacentDestinations} from './travel-read.mjs';
-import {assertTravelResources,resolveTravelSegment} from './travel-resolution.mjs';
+import {assertTravelResources,resolveTravelSegment,travelState} from './travel-resolution.mjs';
+
+import {applyEffects} from '../../src/data-studio/services/simulation.mjs';
 
 const fail=(message,status=409)=>Object.assign(Error(message),{status});
 export const postgresTravelLocks=Object.freeze({
@@ -38,6 +40,10 @@ export function createTravelCommand(pool){
     if(pending.origin_destination_id!==club.current_destination_id)throw fail('Position du club modifiée');
    }
    const segment=await resolveTravelSegment(client,{config,club:resources,roster,previous,choiceCode:command.choiceCode??null,now});
+   if(command.operation==='start'){
+    const start=applyEffects(travelState(club,roster),config.startEffects,{now,origin:'travel'});
+    segment.state.trace=[...start.trace,...segment.state.trace];
+   }
    const result={travelId,status:segment.pending?'pending_choice':'completed',version:segment.state.version,
     originDestinationId:club.current_destination_id,destinationId,currentDestinationId:segment.pending?club.current_destination_id:destinationId,
     eventCode:config.event.code,treasury:segment.after.treasury,roster:segment.after.roster,
