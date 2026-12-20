@@ -1,4 +1,4 @@
-export async function attachEventEditor({fields,panel,api,active,status,record,labelFor,allowedRow,simulationOnly=false,configurationOnly=false}){
+export async function attachEventEditor({translate=k=>k,fields,panel,api,active,status,record,labelFor,allowedRow,simulationOnly=false,configurationOnly=false}){
  const get=k=>simulationOnly?{value:record[k]??'',addEventListener(){}}:fields.querySelector('[name="'+k+'"]');
  const q=k=>panel.querySelector('[data-'+k+']');
  const [effects,triggers]=await Promise.all([api('/api/references/effects'),api('/api/references/triggers')]);if(!active())return null;
@@ -39,7 +39,7 @@ export async function attachEventEditor({fields,panel,api,active,status,record,l
  if(configurationOnly)return ()=>links.map(x=>({...x}));
  let state,notification=null,lastOccurrence=null,busy=false,revision=0,pending=null,history=[],initial=null;
  const choicesPanel=document.createElement('div');choicesPanel.dataset.eventChoices='';q('result').after(choicesPanel);
- function renderChoices(choices=[]){choicesPanel.replaceChildren();for(const choice of choices){const b=document.createElement('button');b.type='button';b.textContent=(choice.name_key||choice.code)+(choice.available?'':' — '+choice.reason);b.title=choice.description_key||'';b.disabled=!choice.available;b.onclick=()=>runChoice(choice.code);choicesPanel.append(b);}}
+ function renderChoices(choices=[]){choicesPanel.replaceChildren();for(const choice of choices){const b=document.createElement('button');b.type='button';b.textContent=(translate(choice.name_key)||choice.code)+(choice.available?'':' — '+choice.reason);b.title=translate(choice.description_key)||'';b.disabled=!choice.available;b.onclick=()=>runChoice(choice.code);choicesPanel.append(b);}}
  async function runChoice(choiceCode){if(busy||!pending)return;busy=true;choicesPanel.querySelectorAll('button').forEach(b=>b.disabled=true);try{const p=await api('/api/mechanics/events/resume','POST',{state,eventContinuation:pending,choiceCode});if(!active())return;acceptResult(p);}catch(e){if(active()){showError(e);renderChoices(pendingChoices);}}finally{busy=false;if(active())q('run').disabled=!!pending;}}
  let pendingChoices=[];
  function acceptResult(p){state=p.after;history.push(...(p.cascade??[]));pending=p.eventContinuation??null;pendingChoices=p.choices??[];renderChoices(pendingChoices);renderState(initial??p.before,p.after,history);q('result').textContent=pending?'Choix en attente':'Événement résolu';lastOccurrence=p.lastOccurrence;notification=p.notification;q('notification').textContent=notification?notification.message_key+' — non lue':'Aucune notification';q('read').disabled=!notification;q('run').disabled=!!pending;}
