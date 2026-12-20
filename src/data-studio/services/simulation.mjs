@@ -128,23 +128,38 @@ export async function simulateResolution(db,input,{now=Date.now()}={}){
 }
 
  // Evaluate choices against a copy of the current state; never apply effects here.
-export async function availableChoices(db,input,{now=Date.now()}={}){
+export async function availableChoices(db,input,{now=Date.now(),visited=[],count=0,budget={remaining:10000}}={}){
  const plan=validateResolution(input);
  if(plan.resolution.method!=='choice')throw bad('Résolution non interactive');
+ return evaluateBranches(db,plan,input,{now,visited,count,budget});
+}
+async function evaluateBranches(db,plan,input,{now,visited,count,budget}){
+ if(visited.includes(plan.resolution.code)||visited.length>=MAX_CASCADE_DEPTH)throw bad('Cascade cyclique ou trop profonde');
+ const nextVisited=[...visited,plan.resolution.code];
  const state=snapshot(validateState(input.state),now);
  const ids=[...new Set(plan.outcomes.flatMap(x=>x.effects??[]))];
  const effects=await readEffects(db,ids);
  const result=[];
  for(const row of plan.outcomes){
+  if(--budget.remaining<0)throw bad('Cascade trop complexe à évaluer');
+  const nextCount=count+(row.effects??[]).length;
+  if(nextCount>MAX_CASCADE_EFFECTS)throw bad('Trop d’effets dans la cascade');
   let available=true,reason=null;
   if(row.availability_condition_code){
    const found=await db.query('SELECT target,metric,operator,value,archived FROM public.conditions WHERE code=$1',[row.availability_condition_code]);
    if(!found.rows.length||found.rows[0].archived)throw bad('Condition de choix inconnue ou archivée');
    if(!evaluateCondition(found.rows[0],input.context??{},state)){available=false;reason='condition';}
   }
+  let after;
   if(available){
-   try{applyEffects(state,(row.effects??[]).map(id=>effects.get(id)),{source:input.source??null,origin:input.origin??null,conditionResults:input.conditionResults??{},now});}
+   try{after=applyEffects(state,(row.effects??[]).map(id=>effects.get(id)),{source:input.source??null,origin:input.origin??null,conditionResults:input.conditionResults??{},now}).after;}
    catch(e){if(e.status!==400)throw e;available=false;reason=e.message;}
+  }
+  if(available&&row.next_resolution_code){
+   const child=validateResolution(await getResolution(db,row.next_resolution_code));
+   const branches=await evaluateBranches(db,child,{...input,state:after},{now,visited:nextVisited,count:nextCount,budget});
+   available=child.resolution.method==='choice'?branches.some(x=>x.available):branches.every(x=>x.available);
+   if(!available)reason='cascade_unavailable';
   }
   result.push({...row,available,reason});
  }
