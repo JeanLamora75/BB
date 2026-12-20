@@ -9,7 +9,7 @@ export async function resolveTraining({client,club,player,now,eventCode,matchLoc
  if(matchLocked!==false)throw conflict('Disponibilité du match non confirmée');
  const config=await loadTrainingConfiguration(client,eventCode);
  const state=trainingState(player,club,now);
- const {fatigueCost,injuryDurations,metric,treasuryCost,...previewConfig}=config;
+ const {fatigueCost,injuryDurations,metric,treasuryCost,bonus,probabilities,...previewConfig}=config;
  assertTrainingFatigue(player.fatigue,fatigueCost);
  if(Number(club.treasury)<treasuryCost)throw conflict('Trésorerie insuffisante');
 
