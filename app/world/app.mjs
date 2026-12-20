@@ -232,7 +232,7 @@ async function start() {
     }
   }
   async function submitDeparture(id){
-    if(travelBusy||confirmingDestinationId!==id||!travelAvailable(id))return;
+    if(travelBusy||(!departureCommand&&(confirmingDestinationId!==id||!travelAvailable(id))))return;
     if(departureCommand&&departureCommand.destinationId!==id)return;
     departureCommand??={destinationId:id,commandId:crypto.randomUUID()};
     travelBusy=true;travelMessage='';draw();
@@ -247,8 +247,9 @@ async function start() {
       }
       departureCommand=null;confirmingDestinationId=null;travelResult=result;
       travelMessage=result.status==='pending_choice'?'Voyage en attente de résolution.':'Voyage terminé.';
-      travelOptions=await readTravelOptions();
-      currentDestination=repository.getDestination(result.currentDestinationId)??null;
+      const refreshed=await readTravelOptions();
+      travelOptions=refreshed??{csrf:travelOptions?.csrf,treasury:result.treasury,destinations:[],pendingTravelId:result.status==='pending_choice'?result.travelId:null};
+      currentDestination=repository.getDestination(refreshed?.currentDestinationId??result.currentDestinationId)??null;
       adjacentIds=new Set((travelOptions?.destinations??[]).map(d=>d.id));
       focusArrival(result);
     }catch(error){
@@ -267,13 +268,21 @@ async function start() {
         body:new URLSearchParams({...choiceCommand,csrf:travelOptions?.csrf??''})});
       const result=await response.json();
       if(!response.ok){
-        if(result.definitive===true)choiceCommand=null;
+        if(result.definitive===true){
+          choiceCommand=null;
+          const pending=await readPendingTravel();
+          travelResult=pending.travel??null;
+          if(pending.csrf&&travelOptions)travelOptions.csrf=pending.csrf;
+          const refreshed=await readTravelOptions();
+          if(refreshed){travelOptions=refreshed;currentDestination=repository.getDestination(refreshed.currentDestinationId)??null;adjacentIds=new Set(refreshed.destinations.map(d=>d.id));}
+        }
         throw Error(result.error||'Choix indisponible');
       }
       choiceCommand=null;travelResult=result;
       travelMessage=result.status==='pending_choice'?'Voyage en attente de résolution.':'Voyage terminé.';
-      travelOptions=await readTravelOptions();
-      currentDestination=repository.getDestination(result.currentDestinationId)??null;
+      const refreshed=await readTravelOptions();
+      travelOptions=refreshed??{csrf:travelOptions?.csrf,treasury:result.treasury,destinations:[],pendingTravelId:result.status==='pending_choice'?result.travelId:null};
+      currentDestination=repository.getDestination(refreshed?.currentDestinationId??result.currentDestinationId)??null;
       adjacentIds=new Set((travelOptions?.destinations??[]).map(d=>d.id));
       focusArrival(result);
     }catch(error){
@@ -297,6 +306,9 @@ async function start() {
     $('panel-kind').textContent = (isLab?'Simulation · ':'Consultation · ') + { world: 'Carte du monde', region: 'Région', destination: 'Destination', challenge: 'Défi simulé' }[view.kind];
     panel.replaceChildren(); drawMap();
     if(!isLab&&!isFounding&&travelMessage)context('Voyage',[travelMessage]);
+    if(!isLab&&!isFounding&&departureCommand&&!travelBusy){
+      button('Réessayer le départ','travel-confirm:'+departureCommand.destinationId,true);
+    }
     if(!isLab&&!isFounding&&travelResult){
       const roster=travelResult.roster??[];
       context('Ressources du club',['Trésorerie : '+(travelOptions?.treasury??travelResult.treasury),
