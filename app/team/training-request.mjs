@@ -1,8 +1,9 @@
 // One pending command per authenticated account, including across page reloads.
-export function createTrainingRequest({request,accountId,storage=sessionStorage}){
+export function createTrainingRequest({request,accountId,storage=localStorage}){
+ if(typeof accountId!=='string'||!accountId)throw Error('Authenticated account required');
  const key='rb-training-pending:'+accountId;
  let busy=false;
- function pending(){const raw=storage.getItem(key);return raw?JSON.parse(raw):null;}
+ function pending(){const raw=storage.getItem(key);if(!raw)return null;const command=JSON.parse(raw);if(!command?.playerId||!command.eventCode||!command.commandId)throw Error('Invalid pending command');return command;}
  async function submit({playerId,eventCode,csrf,enabled}){
   if(enabled!==true)return {status:'refused',reason:'training_disabled'};
   if(busy)return {status:'busy'};
