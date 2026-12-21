@@ -130,8 +130,14 @@ export async function resumeResolution(db,input,continuation,choiceCode,{now=Dat
  if(plan.resolution.method!=='choice')throw bad('Continuation non interactive');
  return runResolution(db,{...input,...plan,forcedCode:null},{now,continuation,choiceCode,catalog});
 }
+export function isDeferredTravelRecovery(effect){
+ return effect?.type==='stat_delta'&&effect.modality==='instant'&&effect.target==='all_characters'&&effect.metric==='fatigue'&&effect.value<0;
+}
+function immediateEffects(input,effects){
+ return input.deferTravelRecovery===true&&input.context?.trigger==='travel'?effects.filter(e=>!isDeferredTravelRecovery(e)):effects;
+}
 async function runResolution(db,input,{now,continuation=null,choiceCode=null,catalog=null}){
- const before=snapshot(validateState(input.state),now),trace=[],cascade=[],visited=new Set(continuation?.visited??[]);
+ const before=snapshot(validateState(input.state),now),trace=[],cascade=[],deferredEffects=[],visited=new Set(continuation?.visited??[]);
  let state=before,plan=validateResolution(input),count=continuation?.effect_count??0,first=null;
  const startDepth=visited.size+1;
  for(let depth=startDepth;;depth++){
@@ -142,7 +148,7 @@ async function runResolution(db,input,{now,continuation=null,choiceCode=null,cat
   if(plan.resolution.method==='choice'){
    const choices=await availableChoices(db,{...input,...plan,state},{now,visited:[...visited].slice(0,-1),count,catalog});
    if(!choices.some(x=>x.available))throw bad('Aucun choix disponible');
-   if(choiceCode===null)return {outcome:first,before,after:state,trace,cascade,status:'pending_choice',choices,continuation:{resolution_code:plan.resolution.code,visited:[...visited].slice(0,-1),effect_count:count}};
+   if(choiceCode===null)return {outcome:first,before,after:state,trace,cascade,status:'pending_choice',choices,...(input.deferTravelRecovery===true?{deferredEffects}:{}),continuation:{resolution_code:plan.resolution.code,visited:[...visited].slice(0,-1),effect_count:count}};
    const selected=choices.find(x=>x.code===choiceCode&&x.available);
    if(!selected)throw bad('Choix inconnu ou indisponible');
    outcome=plan.outcomes.find(x=>x.code===selected.code);choiceCode=null;
@@ -160,13 +166,15 @@ async function runResolution(db,input,{now,continuation=null,choiceCode=null,cat
   if(first===null)first=outcome;
   count+=(outcome.effects??[]).length;
   if(count>MAX_CASCADE_EFFECTS)throw bad('Trop d’effets dans la cascade');
-  const applied=applyEffects(state,(outcome.effects??[]).map(id=>byCode.get(id)),{source:input.source??null,origin:input.origin??null,conditionResults:input.conditionResults??{},now});
+  const selectedEffects=(outcome.effects??[]).map(id=>byCode.get(id));
+  if(input.deferTravelRecovery===true&&input.context?.trigger==='travel')deferredEffects.push(...selectedEffects.filter(isDeferredTravelRecovery));
+  const applied=applyEffects(state,immediateEffects(input,selectedEffects),{source:input.source??null,origin:input.origin??null,conditionResults:input.conditionResults??{},now});
   state=applied.after;trace.push(...applied.trace);
   cascade.push({resolution_code:plan.resolution.code,outcome_code:outcome.code,face:outcome.face,weight:outcome.weight,effects:applied.trace,...(input.presentationMode==='immersive'?{presentation:{titleKey:outcome.name_key??null,descriptionKey:outcome.description_key??null,illustrationCode:outcome.illustration_code??null,narrativeMode:outcome.narrative_mode??'narrative'}}:{})});
   if(!outcome.next_resolution_code)break;
   plan=validateResolution(await resolutionFrom(db,outcome.next_resolution_code,catalog));
  }
- return {outcome:first,before,after:state,trace,cascade};
+ return {outcome:first,before,after:state,trace,cascade,...(input.deferTravelRecovery===true?{deferredEffects}:{})};
 }
 
  // Evaluate choices against a copy of the current state; never apply effects here.
@@ -201,7 +209,7 @@ async function evaluateBranches(db,plan,input,{now,visited,count,budget,catalog}
   }
   let after;
   if(available){
-   try{after=applyEffects(state,(row.effects??[]).map(id=>effects.get(id)),{source:input.source??null,origin:input.origin??null,conditionResults:input.conditionResults??{},now}).after;}
+   try{after=applyEffects(state,immediateEffects(input,(row.effects??[]).map(id=>effects.get(id))),{source:input.source??null,origin:input.origin??null,conditionResults:input.conditionResults??{},now}).after;}
    catch(e){if(e.status!==400)throw e;available=false;reason=e.message;}
   }
   if(available&&row.next_resolution_code){
