@@ -33,23 +33,35 @@ export function createTravelCommand(pool){
     if(club.treasury<config.treasuryCost)throw fail('Trésorerie insuffisante');
     travelId=randomUUID();destinationId=command.destinationId;
     resources={...club,treasury:club.treasury-config.treasuryCost};
-    if(config.presentationMode==='immersive')narrative=createNarrativeState({now});
+    if(config.presentationMode==='immersive')narrative=createNarrativeState({opening:true,now});
+    const initial={version:0,continuation:null,cascade:[],trace:[]};
+    if(narrative){
+     initial.narrative=narrative;
+     initial.trace=applyEffects(travelState(club,roster),config.startEffects,{now,origin:'travel'}).trace;
+    }
     await client.query('SELECT bb_game.start_club_travel($1::uuid,$2::uuid,$3,$4::jsonb,$5::jsonb)',
-     [command.accountId,travelId,destinationId,JSON.stringify(config),JSON.stringify({version:0,continuation:null,cascade:[],trace:[],...(narrative?{narrative}:{})})]);
+     [command.accountId,travelId,destinationId,JSON.stringify(config),JSON.stringify(initial)]);
+    if(narrative)return {travelId,status:'pending_choice',version:0,narrative,originDestinationId:club.current_destination_id,destinationId,currentDestinationId:club.current_destination_id,treasury:resources.treasury,choices:[]};
    }else{
     config=pending.configuration_snapshot;travelId=pending.id;destinationId=pending.destination_id;
     previous=pending.resolution_state;
     if(config.presentationMode==='immersive'){
      narrative=previous.narrative;
-     if(!narrative||narrative.status!==NarrativeStatus.CHOICE)throw fail('Étape narrative incompatible avec un choix');
+     const expected=command.operation==='advance'?NarrativeStatus.OPENING:NarrativeStatus.CHOICE;
+     if(!narrative||narrative.status!==expected)throw fail('Étape narrative incompatible avec la commande');
      narrative=advanceNarrativeState(narrative,NarrativeStatus.RESOLVING,{expectedVersion:narrative.version,now});
     }
+    if(command.operation==='advance'&&config.presentationMode!=='immersive')throw fail('Progression narrative indisponible');
     if(pending.origin_destination_id!==club.current_destination_id)throw fail('Position du club modifiée');
    }
-   const segment=await resolveTravelSegment(client,{config,club:resources,roster,previous,choiceCode:command.choiceCode??null,now});
+   const segment=await resolveTravelSegment(client,{config,club:resources,roster,previous:command.operation==='advance'?null:previous,choiceCode:command.choiceCode??null,now});
    if(command.operation==='start'){
     const start=applyEffects(travelState(club,roster),config.startEffects,{now,origin:'travel'});
     segment.state.trace=[...start.trace,...segment.state.trace];
+   }
+   if(command.operation==='advance'){
+    segment.state.version=previous.version+1;
+    segment.state.trace=[...previous.trace,...segment.state.trace];
    }
    const result={travelId,status:segment.pending?'pending_choice':'completed',version:segment.state.version,
     originDestinationId:club.current_destination_id,destinationId,currentDestinationId:segment.pending?club.current_destination_id:destinationId,
@@ -59,8 +71,9 @@ export function createTravelCommand(pool){
    if(narrative){
     const advance=status=>{narrative=advanceNarrativeState(narrative,status,{expectedVersion:narrative.version,now});};
     if(segment.pending)advance(NarrativeStatus.CHOICE);
-    else {advance(NarrativeStatus.FINALIZING);advance(NarrativeStatus.COMPLETED);narrative={...narrative,summary:result};}
+    else {advance(NarrativeStatus.FINALIZING);advance(NarrativeStatus.COMPLETED);narrative={...narrative,summary:{...result}};}
     segment.state.narrative=narrative;
+    result.narrative={...narrative,summary:narrative.summary?{...narrative.summary}:null};
    }
    await client.query('SELECT bb_game.settle_club_travel($1::uuid,$2::uuid,$3::integer,$4::jsonb,$5::integer,$6::jsonb,$7::jsonb)',
     [command.accountId,travelId,previous?.version??0,JSON.stringify(segment.state),segment.treasuryDelta,JSON.stringify(segment.rosterFatigue),segment.pending?null:JSON.stringify(result)]);
