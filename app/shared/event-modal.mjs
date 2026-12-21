@@ -104,9 +104,9 @@ export function createEventModal({onAction}={}){
  }
  let previousFocus=null;
  let imageGeneration=0;
- function setIllustration(code){
+ function setIllustration(code,catalog=null){
   const generation=++imageGeneration;
-  let state=createEventIllustrationLoadState(code);
+  let state=createEventIllustrationLoadState(code,catalog);
   function render(){
    banner.replaceChildren();
    if(!state.src)return;
@@ -130,9 +130,12 @@ export function createEventModal({onAction}={}){
  function present(view){
   if(!view||!states.has(view.status))throw new TypeError('Invalid event presentation state');
   dialog.dataset.state=view.status;
-  if(currentIllustration!==view.illustrationCode||!banner.childElementCount){
-   currentIllustration=view.illustrationCode;
-   setIllustration(currentIllustration);
+  const catalog=view.illustrationCatalog??null;
+  const image=createEventIllustrationLoadState(view.illustrationCode,catalog);
+  const imageKey=JSON.stringify([image.src,image.fallbackSrc]);
+  if(currentIllustration!==imageKey){
+   currentIllustration=imageKey;
+   setIllustration(view.illustrationCode,catalog);
   }
   setNarrative(view.narrative);
   setResources(view.resources);
@@ -155,7 +158,7 @@ export function createEventModal({onAction}={}){
   },
   closeAfterCompletion(completed){
    if(completed!==true||dialog.dataset.state!=='COMPLETED'||!dialog.open)return false;
-   imageGeneration++;banner.replaceChildren();dialog.close();dialog.remove();
+   imageGeneration++;currentIllustration=undefined;banner.replaceChildren();dialog.close();dialog.remove();
    if(activeEventDialog===dialog)activeEventDialog=null;
    if(previousFocus?.isConnected)previousFocus.focus();
    return true;
