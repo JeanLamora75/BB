@@ -3,7 +3,7 @@ import {createNarrativeState,advanceNarrativeState,NarrativeStatus} from '../eve
 import {createTravelTransaction} from './travel-transaction.mjs';
 import {loadTravelConfiguration} from './travel-config.mjs';
 import {readAdjacentDestinations} from './travel-read.mjs';
-import {assertTravelResources,resolveTravelSegment,travelState} from './travel-resolution.mjs';
+import {assertTravelResources,resolveTravelSegment,travelState,readTravelChoices} from './travel-resolution.mjs';
 
 import {applyEffects} from '../../src/data-studio/services/simulation.mjs';
 
@@ -47,6 +47,19 @@ export function createTravelCommand(pool){
     previous=pending.resolution_state;
     if(config.presentationMode==='immersive'){
      narrative=previous.narrative;
+     if(command.operation==='advance'&&narrative?.status===NarrativeStatus.NARRATIVE){
+      if(pending.origin_destination_id!==club.current_destination_id||!previous.continuation)throw fail('Progression narrative invalide');
+      const next=advanceNarrativeState(narrative,NarrativeStatus.CHOICE,{expectedVersion:narrative.version,now});
+      const state={...previous,version:previous.version+1,narrative:next};
+      const choices=await readTravelChoices(client,{config,club,roster,state,now});
+      const result={travelId,status:'pending_choice',version:state.version,narrative:next,
+       originDestinationId:club.current_destination_id,destinationId,currentDestinationId:club.current_destination_id,
+       eventCode:config.event.code,eventNameKey:config.event.name_key,treasury:club.treasury,roster:travelState(club,roster).roster,
+       treasuryCost:config.treasuryCost,fatigueCost:config.fatigueCost,choices,cascade:state.cascade,trace:state.trace};
+      await client.query('SELECT bb_game.settle_club_travel($1::uuid,$2::uuid,$3::integer,$4::jsonb,$5::integer,$6::jsonb,$7::jsonb)',
+       [command.accountId,travelId,previous.version,JSON.stringify(state),0,'{}',null]);
+      return result;
+     }
      const expected=command.operation==='advance'?NarrativeStatus.OPENING:NarrativeStatus.CHOICE;
      if(!narrative||narrative.status!==expected)throw fail('Étape narrative incompatible avec la commande');
      narrative=advanceNarrativeState(narrative,NarrativeStatus.RESOLVING,{expectedVersion:narrative.version,now});
@@ -70,7 +83,10 @@ export function createTravelCommand(pool){
     cascade:segment.state.cascade,trace:segment.state.trace};
    if(narrative){
     const advance=status=>{narrative=advanceNarrativeState(narrative,status,{expectedVersion:narrative.version,now});};
-    if(segment.pending)advance(NarrativeStatus.CHOICE);
+    if(segment.pending){
+     advance(segment.state.cascade.length>(previous?.cascade?.length??0)?NarrativeStatus.NARRATIVE:NarrativeStatus.CHOICE);
+     if(narrative.status===NarrativeStatus.NARRATIVE)result.choices=[];
+    }
     else {advance(NarrativeStatus.FINALIZING);advance(NarrativeStatus.COMPLETED);narrative={...narrative,summary:{...result}};}
     segment.state.narrative=narrative;
     result.narrative={...narrative,summary:narrative.summary?{...narrative.summary}:null};
