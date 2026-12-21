@@ -55,7 +55,7 @@ export function createTravelReadService(pool){
   const {rows:[capability]}=await pool.query("SELECT to_regprocedure('bb_game.read_unacknowledged_travel(uuid)') IS NOT NULL AS ready");
   const summary=capability.ready?(await pool.query('SELECT bb_game.read_unacknowledged_travel($1::uuid) AS value',[accountId])).rows[0]?.value:null;
   let config=null;
-  try{config=await loadTravelConfiguration(pool);assertTravelResources(config);}catch(error){if(![400,404,409].includes(error.status))throw error;config=null;}
+  try{config=await loadTravelConfiguration(pool,{allowImmersive:true});assertTravelResources(config);}catch(error){if(![400,404,409].includes(error.status))throw error;config=null;}
   let reason=pending?'pending_choice':summary?'unacknowledged_summary':!config?'invalid_configuration':club.treasury<config.treasuryCost?'insufficient_treasury':null;
   let reasonDetail=null;
   if(!reason&&destinations.length){

@@ -29,7 +29,7 @@ export function createTravelCommand(pool){
     if(!club.current_destination_id)throw fail('Position du club indisponible');
     const destinations=await readAdjacentDestinations(client,club.current_destination_id);
     if(!destinations.some(d=>d.id===command.destinationId))throw fail('Destination non accessible');
-    config=await loadTravelConfiguration(client);
+    config=await loadTravelConfiguration(client,{allowImmersive:true});
     assertTravelResources(config);
     if(club.treasury<config.treasuryCost)throw fail('Trésorerie insuffisante');
     travelId=randomUUID();destinationId=command.destinationId;
