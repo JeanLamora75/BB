@@ -22,6 +22,30 @@ export function evaluateCondition(condition,context,state){
 }
 export function trainingFatigueAllowed(fatigue,cost){return Number.isSafeInteger(fatigue)&&fatigue>=0&&fatigue<=100&&Number.isSafeInteger(cost)&&cost>=0&&fatigue+cost<=100;}
 export const trainingRefusalMessages={insufficient_treasury:'Trésorerie insuffisante',fatigue_limit:'Limite de fatigue dépassée (100 maximum)'};
+// Preview-only catalog: capture reachable plans and their referenced effects and conditions.
+async function capturePreviewCatalog(db,root){
+ const plans=Object.create(null),conditions=Object.create(null),effectCodes=new Set(),visiting=new Set();
+ async function visit(plan){
+  const id=plan.resolution.code;
+  if(visiting.has(id))throw bad('Cycle de résolutions');
+  if(Object.hasOwn(plans,id))return;
+  if(Object.keys(plans).length>=200)throw bad('Catalogue de simulation trop volumineux');
+  visiting.add(id);plans[id]=plan;
+  for(const row of plan.outcomes){
+   for(const code of row.effects??[])effectCodes.add(code);
+   const condition=row.availability_condition_code;
+   if(condition&&!Object.hasOwn(conditions,condition)){
+    const found=await db.query('SELECT target,metric,operator,value,archived FROM public.conditions WHERE code=$1',[condition]);
+    if(!found.rows.length)throw bad('Condition de choix inconnue');
+    conditions[condition]=found.rows[0];
+   }
+   if(row.next_resolution_code)await visit(await getResolution(db,row.next_resolution_code));
+  }
+  visiting.delete(id);
+ }
+ await visit(root);
+ return {plans,conditions,effects:Object.fromEntries(await readEffects(db,[...effectCodes]))};
+}
 export async function previewEvent(db,input,random=Math.random,{now=Date.now()}={}){
  const event=validateRecord('events',input?.event),context=input?.context;
  const presentationMode=input?.presentationMode??'legacy';
@@ -62,9 +86,10 @@ export async function previewEvent(db,input,random=Math.random,{now=Date.now()}=
  }
  if(!input.forceOccurrence&&random()>=event.probability){result.reason='probability';return result;}
  const deferTravelRecovery=presentationMode==='immersive'&&context.trigger==='travel';
+ const catalog=presentationMode==='immersive'?await capturePreviewCatalog(db,resolution):null;
  const start=applyEffects(state,phaseEffects('start'),{now});
- const simulation=await simulateResolution(db,{...resolution,state:start.after,origin:context.trigger==='training'?'training':null,forcedCode:input.forcedCode??null,conditionResults:input.conditionResults??{},context,presentationMode,deferTravelRecovery},{now});
- if(simulation.status==='pending_choice')return {...result,...simulation,before:state,trace:[...start.trace.map(x=>({...x,phase:'start'})),...simulation.trace],occurred:true,reason:'pending_choice',lastOccurrence:context.date,eventContinuation:{resolution:simulation.continuation,endEffects:phaseEffects('end'),context,origin:context.trigger==='training'?'training':null,message_key:event.name_key,...(presentationMode==='immersive'?{presentationMode,deferredEffects:simulation.deferredEffects??[]}:{})}};
+ const simulation=await simulateResolution(db,{...resolution,state:start.after,origin:context.trigger==='training'?'training':null,forcedCode:input.forcedCode??null,conditionResults:input.conditionResults??{},context,presentationMode,deferTravelRecovery},{now,catalog});
+ if(simulation.status==='pending_choice')return {...result,...simulation,before:state,trace:[...start.trace.map(x=>({...x,phase:'start'})),...simulation.trace],occurred:true,reason:'pending_choice',lastOccurrence:context.date,eventContinuation:{resolution:simulation.continuation,endEffects:phaseEffects('end'),context,origin:context.trigger==='training'?'training':null,message_key:event.name_key,...(presentationMode==='immersive'?{presentationMode,catalog,deferredEffects:simulation.deferredEffects??[]}:{})}};
  const end=applyEffects(simulation.after,[...phaseEffects('end'),...(simulation.deferredEffects??[])],{now});
  return {...result,...simulation,before:state,after:end.after,trace:[...start.trace.map(x=>({...x,phase:'start'})),...simulation.trace,...end.trace.map(x=>({...x,phase:'end'}))],occurred:true,reason:'occurred',notification:{message_key:event.name_key,read:false},lastOccurrence:context.date};
 }
@@ -79,17 +104,19 @@ export async function resumeEventPreview(db,input,{now=Date.now()}={}){
  const previousDeferred=pending.deferredEffects??[];
  if(!Array.isArray(previousDeferred)||previousDeferred.length>10000||!previousDeferred.every(e=>isDeferredTravelRecovery(e)&&Number.isSafeInteger(e.value))||(!deferTravelRecovery&&previousDeferred.length))throw bad('Récupérations différées invalides');
  const state=snapshot(validateState(input.state),now);
+ const catalog=presentationMode==='immersive'?pending.catalog:null;
+ if(presentationMode==='immersive'&&(!catalog?.plans||!catalog.effects||!catalog.conditions||!Object.hasOwn(catalog.plans,pending.resolution.resolution_code)))throw bad('Catalogue fictif figé invalide');
  const automatic=pending.executionMode==='automatic'||input.automatic===true;
  if(automatic&&presentationMode!=='immersive')throw bad('Résolution automatique réservée à la simulation immersive');
  let choiceCode=input.choiceCode;
  if(automatic){
-  const plan=await getResolution(db,pending.resolution.resolution_code);
+  const plan=catalog.plans[pending.resolution.resolution_code];
   const fallback=plan.outcomes.find(row=>row.code===plan.resolution.automatic_choice_code&&!row.availability_condition_code);
   if(!fallback)throw bad('Choix automatique inconditionnel manquant');
   choiceCode=fallback.code;
  }
  const automaticChoices=automatic?[...(pending.automaticChoices??[]),choiceCode]:[];
- const simulation=await resumeResolution(db,{state,context:pending.context,origin:pending.origin??null,conditionResults:input.conditionResults??{},presentationMode,deferTravelRecovery},pending.resolution,choiceCode,{now});
+ const simulation=await resumeResolution(db,{state,context:pending.context,origin:pending.origin??null,conditionResults:input.conditionResults??{},presentationMode,deferTravelRecovery},pending.resolution,choiceCode,{now,catalog});
  const deferredEffects=[...previousDeferred,...(simulation.deferredEffects??[])];
  const result={...simulation,occurred:true,lastOccurrence:pending.context.date,notification:null,...(automatic?{executionMode:'automatic',automaticChoices}:{})};
  if(simulation.status==='pending_choice')return {...result,reason:'pending_choice',eventContinuation:{...pending,resolution:simulation.continuation,...(automatic?{executionMode:'automatic',automaticChoices}:{}),...(deferTravelRecovery?{deferredEffects}:{})}};
