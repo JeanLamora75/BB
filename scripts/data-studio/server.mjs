@@ -71,6 +71,12 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
     else res.end(content);
     return;
    }
+   if(req.method==='GET'&&['/app/shared/event-modal.mjs','/static/roughby-event-modal.css','/src/events/illustrations.mjs'].includes(path)){
+    const asset=resolvePresentationAsset(path);
+    if(!asset)return send(res,404,{error:'Ressource introuvable'});
+    const content=await readFile(new URL('../../'+asset[0],import.meta.url));
+    res.writeHead(200,{'Content-Type':asset[1]});res.end(content);return;
+   }
    if(req.method==='GET'&&path.startsWith('/assets/ui/illustrations/')){
     const asset=resolvePresentationAsset(path);
     if(!asset||asset[1]!=='image/webp')return send(res,404,{error:'Illustration introuvable'});
