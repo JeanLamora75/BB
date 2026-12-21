@@ -79,10 +79,20 @@ export async function resumeEventPreview(db,input,{now=Date.now()}={}){
  const previousDeferred=pending.deferredEffects??[];
  if(!Array.isArray(previousDeferred)||previousDeferred.length>10000||!previousDeferred.every(e=>isDeferredTravelRecovery(e)&&Number.isSafeInteger(e.value))||(!deferTravelRecovery&&previousDeferred.length))throw bad('Récupérations différées invalides');
  const state=snapshot(validateState(input.state),now);
- const simulation=await resumeResolution(db,{state,context:pending.context,origin:pending.origin??null,conditionResults:input.conditionResults??{},presentationMode,deferTravelRecovery},pending.resolution,input.choiceCode,{now});
+ const automatic=pending.executionMode==='automatic'||input.automatic===true;
+ if(automatic&&presentationMode!=='immersive')throw bad('Résolution automatique réservée à la simulation immersive');
+ let choiceCode=input.choiceCode;
+ if(automatic){
+  const plan=await getResolution(db,pending.resolution.resolution_code);
+  const fallback=plan.outcomes.find(row=>row.code===plan.resolution.automatic_choice_code&&!row.availability_condition_code);
+  if(!fallback)throw bad('Choix automatique inconditionnel manquant');
+  choiceCode=fallback.code;
+ }
+ const automaticChoices=automatic?[...(pending.automaticChoices??[]),choiceCode]:[];
+ const simulation=await resumeResolution(db,{state,context:pending.context,origin:pending.origin??null,conditionResults:input.conditionResults??{},presentationMode,deferTravelRecovery},pending.resolution,choiceCode,{now});
  const deferredEffects=[...previousDeferred,...(simulation.deferredEffects??[])];
- const result={...simulation,occurred:true,lastOccurrence:pending.context.date,notification:null};
- if(simulation.status==='pending_choice')return {...result,reason:'pending_choice',eventContinuation:{...pending,resolution:simulation.continuation,...(deferTravelRecovery?{deferredEffects}:{})}};
+ const result={...simulation,occurred:true,lastOccurrence:pending.context.date,notification:null,...(automatic?{executionMode:'automatic',automaticChoices}:{})};
+ if(simulation.status==='pending_choice')return {...result,reason:'pending_choice',eventContinuation:{...pending,resolution:simulation.continuation,...(automatic?{executionMode:'automatic',automaticChoices}:{}),...(deferTravelRecovery?{deferredEffects}:{})}};
  const end=applyEffects(simulation.after,[...pending.endEffects,...deferredEffects],{now});
  return {...result,status:'completed',reason:'occurred',after:end.after,trace:[...simulation.trace,...end.trace.map(x=>({...x,phase:'end'}))],notification:{message_key:pending.message_key,read:false}};
 }
