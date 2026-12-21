@@ -42,3 +42,18 @@ export function advanceNarrativeState(state,nextStatus,{expectedVersion,currentS
  if(!Number.isFinite(now))throw new TypeError('Invalid narrative timestamp');
  return {...state,status:nextStatus,currentStep,version:state.version+1,lastSeenAt:new Date(now).toISOString()};
 }
+
+ // Server-side interruption policy (D03); timestamps are supplied by the caller.
+export const NarrativeTiming=Object.freeze({heartbeatMs:10000,timeoutMs:30000,scanMs:5000});
+export function narrativeTimedOut(state,now){
+ if(!Number.isFinite(now))throw new TypeError('Invalid narrative timestamp');
+ const last=Date.parse(state?.lastSeenAt);
+ if(!Number.isFinite(last))throw new TypeError('Invalid last seen timestamp');
+ return state.status!==NarrativeStatus.COMPLETED&&state.executionMode===ExecutionMode.MANUAL&&now-last>=NarrativeTiming.timeoutMs;
+}
+export function switchNarrativeToAutomatic(state,now){
+ if(state?.executionMode===ExecutionMode.AUTOMATIC)return state;
+ if(!narrativeTimedOut(state,now))throw Object.assign(Error('Narrative interruption not established'),{status:409});
+ if(!Number.isSafeInteger(state.version)||state.version<0||state.version===Number.MAX_SAFE_INTEGER)throw new TypeError('Invalid narrative version');
+ return {...state,executionMode:ExecutionMode.AUTOMATIC,version:state.version+1};
+}
