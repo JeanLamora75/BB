@@ -1,12 +1,13 @@
 import {resolveMessages} from '../../src/data-studio/services/localization-integration.mjs';
 async function localizeTravel(result){
   if(!result)return result;
-  const keys=[...new Set([result.eventNameKey,...(result.choices??[]).flatMap(c=>[c.name_key,c.description_key])].filter(Boolean))];
+  const phases=result.presentation?[result.presentation.opening,result.presentation.closing,...(result.presentation.steps??[])]:[];
+  const keys=[...new Set([result.eventNameKey,...phases.flatMap(p=>[p?.titleKey,p?.descriptionKey]),...(result.choices??[]).flatMap(c=>[c.name_key,c.description_key])].filter(Boolean))];
   if(!keys.length)return result;
   try{
     const messages=await resolveMessages({language:'fr',messages:keys.map(key=>({key,name:true}))});
     const labels=new Map(keys.map((key,i)=>[key,messages[i].source?messages[i].text:null]));
-    return {...result,eventName:labels.get(result.eventNameKey)??null,choices:(result.choices??[]).map(c=>({...c,name:labels.get(c.name_key)??null,description:labels.get(c.description_key)??null}))};
+    return {...result,...(result.presentation?{presentation:{...result.presentation,messages:Object.fromEntries([...labels].filter(([,v])=>v!==null))}}:{}),eventName:labels.get(result.eventNameKey)??null,choices:(result.choices??[]).map(c=>({...c,name:labels.get(c.name_key)??null,description:labels.get(c.description_key)??null}))};
   }catch{return result;}
 }
 import {createHash as portraitHash} from 'node:crypto';
