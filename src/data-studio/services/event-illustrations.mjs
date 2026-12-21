@@ -60,3 +60,29 @@ export async function deleteIllustrationMetadata(db,code){
   throw error;
  }
 }
+
+ // Validate the WebP container and canvas dimensions before accepting uploads.
+export function validateIllustrationUpload(bytes){
+ if(!Buffer.isBuffer(bytes)||bytes.length<30||bytes.length>8*1024*1024)throw bad('Fichier WebP invalide ou trop volumineux');
+ if(bytes.toString('ascii',0,4)!=='RIFF'||bytes.toString('ascii',8,12)!=='WEBP'||bytes.readUInt32LE(4)!==bytes.length-8)throw bad('Conteneur WebP invalide');
+ let width,height,canvas,frames=0;
+ for(let offset=12;offset<bytes.length;){
+  if(offset+8>bytes.length)throw bad('Bloc WebP tronqué');
+  const kind=bytes.toString('ascii',offset,offset+4),size=bytes.readUInt32LE(offset+4),p=offset+8,end=p+size;
+  if(end+(size%2)>bytes.length)throw bad('Bloc WebP tronqué');
+  if(kind==='ANIM'||kind==='ANMF')throw bad('Illustration animée non autorisée');
+  if(kind==='VP8X'){
+   if(size!==10||canvas||(bytes[p]&2))throw bad('En-tête WebP étendu invalide');
+   canvas=[1+bytes.readUIntLE(p+4,3),1+bytes.readUIntLE(p+7,3)];
+  }else if(kind==='VP8 '){
+   if(size<10||(bytes[p]&1)||bytes[p+3]!==157||bytes[p+4]!==1||bytes[p+5]!==42)throw bad('Image VP8 invalide');
+   width=bytes.readUInt16LE(p+6)&16383;height=bytes.readUInt16LE(p+8)&16383;frames++;
+  }else if(kind==='VP8L'){
+   if(size<5||bytes[p]!==47)throw bad('Image VP8L invalide');
+   const bits=bytes.readUInt32LE(p+1);width=(bits&16383)+1;height=((bits>>>14)&16383)+1;frames++;
+  }
+  offset=end+(size%2);
+ }
+ if(frames!==1||width!==1536||height!==512||(canvas&&(canvas[0]!==width||canvas[1]!==height)))throw bad('Illustration WebP statique de 1536 × 512 pixels requise');
+ return {width,height,format:'webp',size:bytes.length};
+}
