@@ -42,9 +42,11 @@ export function createTravelReadService(pool){
   const destinations=await readAdjacentDestinations(pool,club.current_destination_id);
   const {rows:[row]}=await pool.query('SELECT bb_game.lock_pending_travel($1::uuid) AS value',[accountId]);
   const pending=row.value;
+  const {rows:[capability]}=await pool.query("SELECT to_regprocedure('bb_game.read_unacknowledged_travel(uuid)') IS NOT NULL AS ready");
+  const summary=capability.ready?(await pool.query('SELECT bb_game.read_unacknowledged_travel($1::uuid) AS value',[accountId])).rows[0]?.value:null;
   let config=null;
   try{config=await loadTravelConfiguration(pool);assertTravelResources(config);}catch(error){if(![400,404,409].includes(error.status))throw error;config=null;}
-  let reason=pending?'pending_choice':!config?'invalid_configuration':club.treasury<config.treasuryCost?'insufficient_treasury':null;
+  let reason=pending?'pending_choice':summary?'unacknowledged_summary':!config?'invalid_configuration':club.treasury<config.treasuryCost?'insufficient_treasury':null;
   let reasonDetail=null;
   if(!reason&&destinations.length){
    try{
@@ -54,7 +56,7 @@ export function createTravelReadService(pool){
     if(!check.available){reason='resolution_unavailable';reasonDetail=check.reason;}
    }catch(error){if(![400,404,409].includes(error.status))throw error;reason='invalid_configuration';}
   }
-  return {currentDestinationId:club.current_destination_id,treasury:club.treasury,treasuryCost:config?.treasuryCost??null,fatigueCost:config?.fatigueCost??null,pendingTravelId:pending?.id??null,destinations:destinations.map(d=>({...d,available:reason===null,reason,reasonDetail}))};
+  return {currentDestinationId:club.current_destination_id,treasury:club.treasury,treasuryCost:config?.treasuryCost??null,fatigueCost:config?.fatigueCost??null,pendingTravelId:pending?.id??null,unacknowledgedTravelId:summary?.id??null,destinations:destinations.map(d=>({...d,available:reason===null,reason,reasonDetail}))};
  },async pending(accountId){
   return transaction(pool,async client=>{
    await client.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
