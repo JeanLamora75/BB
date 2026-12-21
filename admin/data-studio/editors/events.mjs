@@ -116,6 +116,23 @@ export async function attachEventEditor({translate=k=>k,fields,panel,api,active,
  const choicesPanel=document.createElement('div');choicesPanel.dataset.eventChoices='';q('result').after(choicesPanel);
  function renderChoices(choices=[]){choicesPanel.replaceChildren();for(const choice of choices){const b=document.createElement('button');b.type='button';b.textContent=(translate(choice.name_key)||choice.code)+(choice.available?'':' — '+choice.reason);b.title=translate(choice.description_key)||'';b.disabled=!choice.available;b.onclick=()=>runChoice(choice.code);choicesPanel.append(b);}}
  async function runChoice(choiceCode){if(busy||!pending)return;busy=true;choicesPanel.querySelectorAll('button').forEach(b=>b.disabled=true);try{const p=await api('/api/mechanics/events/resume','POST',{state,eventContinuation:pending,choiceCode});if(!active())return;acceptResult(p);immersiveSession?.presentResult(p);}catch(e){if(active()){showError(e);renderChoices(pendingChoices);}if(immersiveSession)throw e;}finally{busy=false;if(active())q('run').disabled=!!pending||!!immersiveSession;}}
+ async function runAutomatic(){
+  if(busy||!pending)throw Error('Aucun choix fictif en attente');
+  busy=true;
+  try{
+   let result;
+   for(let i=0;pending&&i<100;i++){
+    result=await api('/api/mechanics/events/resume','POST',{state,eventContinuation:pending,automatic:true});
+    if(!active())throw Error('Simulation inactive');
+    acceptResult(result);
+   }
+   if(pending)throw Error('Limite de reprises automatiques atteinte');
+   if(result)immersiveSession?.presentResult(result);
+  }catch(error){
+   if(active()){showError(error);if(pending)immersiveSession?.presentResult({after:state,eventContinuation:pending,choices:pendingChoices,executionMode:pending.executionMode,automaticChoices:pending.automaticChoices});}
+   throw error;
+  }finally{busy=false;if(active())q('run').disabled=!!pending||!!immersiveSession;}
+ }
  let pendingChoices=[];
  function acceptResult(p){state=p.after;history.push(...(p.cascade??[]));pending=p.eventContinuation??null;pendingChoices=p.choices??[];renderChoices(pendingChoices);renderState(initial??p.before,p.after,history);q('result').textContent=pending?'Choix en attente':'Événement résolu';lastOccurrence=p.lastOccurrence;notification=p.notification;q('notification').textContent=notification?(translate(notification.message_key)||notification.message_key)+' — non lue':'Aucune notification';q('read').disabled=!notification;q('run').disabled=!!pending;}
  const effectName=code=>labelFor('effects',effects.find(e=>e.code===code)??{code});
@@ -160,7 +177,7 @@ export async function attachEventEditor({translate=k=>k,fields,panel,api,active,
    if(get('probability').value===''||get('cooldown_days').value==='')throw Error('Compléter probabilité et carence');
    const context={trigger:q('trigger').value,date:q('date').value,lastOccurrence,...Object.fromEntries(['active','tavern_accessible','in_match','available'].map(k=>[k,q(k).checked]))};
    if(context.trigger==='travel'&&!state.roster)throw Error('Réinitialiser la simulation pour définir l’effectif fictif');
-   const p=await api('/api/mechanics/events/preview','POST',{event,context,state,...(simulationOnly?{}:{systematic_effects:links}),forceOccurrence:q('force').checked,forcedCode:q('forced').value||null});
+   const p=await api('/api/mechanics/events/preview','POST',{event,context,state,...(simulationOnly?{}:{systematic_effects:links}),presentationMode:immersiveSession?'immersive':'legacy',forceOccurrence:q('force').checked,forcedCode:q('forced').value||null});
    if(!active()||n!==revision)return;
    if(p.status==='pending_choice'){initial=p.before;history=[];acceptResult(p);immersiveSession?.presentResult(p);return;}
    if(p.occurred)state=p.after;
@@ -181,7 +198,7 @@ export async function attachEventEditor({translate=k=>k,fields,panel,api,active,
    const configuration=Object.fromEntries(['opening_title_key','opening_description_key','opening_illustration_code','closing_title_key','closing_description_key','closing_illustration_code'].map(key=>[key,get(key)?.value??record[key]??null]));
    const css='/static/roughby-event-modal.css';
    if(!document.querySelector('link[href="'+css+'"]')){const link=document.createElement('link');link.rel='stylesheet';link.href=css;document.head.append(link);}
-   immersiveSession=createEventSimulationModal({translate,illustrationCatalog,onStart:runSimulation,onChoice:runChoice,onComplete:()=>{immersiveSession=null;simulationMode.disabled=false;q('run').disabled=!!pending;}});
+   immersiveSession=createEventSimulationModal({translate,illustrationCatalog,onStart:runSimulation,onChoice:runChoice,onInterrupt:runAutomatic,onComplete:()=>{immersiveSession=null;simulationMode.disabled=false;q('run').disabled=!!pending;}});
    simulationMode.disabled=true;immersiveSession.open(configuration,state);
   }catch(e){immersiveSession=null;simulationMode.disabled=false;showError(e);}
   finally{busy=false;if(active())q('run').disabled=!!pending||!!immersiveSession;}
