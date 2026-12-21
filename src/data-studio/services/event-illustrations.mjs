@@ -1,4 +1,5 @@
-import {stat} from 'node:fs/promises';
+import {stat,mkdir,writeFile,unlink} from 'node:fs/promises';
+import {randomUUID} from 'node:crypto';
 import {resolveEventIllustration} from '../../events/illustrations.mjs';
 
 // Read-only inventory of the shared illustration library. Missing artwork is
@@ -85,4 +86,24 @@ export function validateIllustrationUpload(bytes){
  }
  if(frames!==1||width!==1536||height!==512||(canvas&&(canvas[0]!==width||canvas[1]!==height)))throw bad('Illustration WebP statique de 1536 × 512 pixels requise');
  return {width,height,format:'webp',size:bytes.length};
+}
+
+export async function importEventIllustration(db,{code,name,category,bytes},{root=new URL('../../../assets/ui/illustrations/',import.meta.url)}={}){
+ checkCode(code);
+ if(typeof name!=='string'||!name.trim()||name.trim().length>160||typeof category!=='string'||!category.trim()||category.trim().length>80)throw bad('Nom ou catégorie invalide');
+ validateIllustrationUpload(bytes);
+ // Generate the physical filename independently of user input. Never overwrite.
+ const filename='event-'+randomUUID()+'.webp';
+ const target=new URL(filename,root);
+ await mkdir(root,{recursive:true});
+ await writeFile(target,bytes,{flag:'wx',mode:0o644});
+ try{
+  const result=await db.query('INSERT INTO public.event_illustrations(code,name,category,filename) VALUES($1,$2,$3,$4) RETURNING *',[code,name.trim(),category.trim(),filename]);
+  return result.rows[0];
+ }catch(error){
+  // On an ambiguous connection failure retain the file: the insert may have committed.
+  if(typeof error.code==='string'&&/^23/.test(error.code))await unlink(target);
+  if(error.code==='23505')throw conflict('Code illustration déjà utilisé');
+  throw error;
+ }
 }
