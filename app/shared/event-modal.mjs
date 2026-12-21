@@ -13,7 +13,8 @@ export function createEventModal({onAction}={}){
  const description=document.createElement('p');description.className='event-modal-description';
  const effects=document.createElement('ul');effects.className='event-modal-effects';effects.setAttribute('aria-label','Conséquences');
  narrative.append(title,description,effects);const choices=document.createElement('div');choices.className='event-modal-choices';
- actions.append(choices,status);dialog.append(banner,narrative,actions);
+ const progression=document.createElement('button');progression.type='button';progression.hidden=true;
+ actions.append(choices,progression,status);dialog.append(banner,narrative,actions);
  dialog.addEventListener('cancel',event=>event.preventDefault());
  function setNarrative({heading='',text='',consequences=[]}={}){
   title.textContent=String(heading);
@@ -28,6 +29,28 @@ export function createEventModal({onAction}={}){
   }
   effects.hidden=!effects.childElementCount;
  }
+ let busy=false;
+ let progressionAction=null;
+ function syncActions(){
+  dialog.setAttribute('aria-busy',String(busy));
+  for(const button of choices.querySelectorAll('button'))button.disabled=busy||button.dataset.available!=='true';
+  progression.disabled=busy||!progressionAction;
+ }
+ function setStatus(message=''){status.textContent=String(message);}
+ async function dispatch(action){
+  if(busy||!dialog.open)return false;
+  busy=true;syncActions();setStatus('Résolution en cours…');
+  try{await onAction(action);setStatus();return true;}
+  catch{setStatus('Action non confirmée. Vérifiez la connexion et reprenez depuis l’état réel du jeu.');return false;}
+  finally{busy=false;syncActions();}
+ }
+ function setProgression(action=null){
+  progressionAction=action;
+  progression.hidden=!action;
+  progression.textContent=action?String(action.label??'Continuer'):'';
+  syncActions();
+ }
+ progression.addEventListener('click',()=>{if(progressionAction)void dispatch(progressionAction);});
  function setChoices(items=[]){
   choices.replaceChildren();
   choices.dataset.count=String(items.length);
@@ -47,14 +70,16 @@ export function createEventModal({onAction}={}){
    const button=document.createElement('button');button.type='button';
    button.textContent=String(choice.actionLabel??'Choisir');
    button.setAttribute('aria-label',button.textContent+' : '+heading.textContent);
+   button.dataset.available=String(choice.available===true);
    button.disabled=choice.available!==true;
    if(button.disabled){
     const reason=document.createElement('p');reason.className='event-modal-choice-reason';
     reason.textContent=String(choice.reason??'Choix indisponible');card.append(reason);
    }
-   button.addEventListener('click',()=>onAction({type:'choice',code:choice.code}));
+   button.addEventListener('click',()=>{if(choice.available===true)void dispatch({type:'choice',code:choice.code});});
    card.append(button);choices.append(card);
   }
+  syncActions();
  }
  let previousFocus=null;
  let imageGeneration=0;
@@ -80,14 +105,13 @@ export function createEventModal({onAction}={}){
   render();
  }
  return {
-  element:dialog,banner,narrative,actions,title,status,setIllustration,setNarrative,setChoices,
+  element:dialog,banner,narrative,actions,title,status,setIllustration,setNarrative,setChoices,setProgression,setStatus,dispatch,
   open(){
    if(dialog.open)return;
    previousFocus=document.activeElement;
    if(!dialog.isConnected)document.body.append(dialog);
    dialog.showModal();title.focus();
   },
-  async dispatch(action){return onAction(action);},
   closeAfterCompletion(completed){
    if(completed!==true)return false;
    imageGeneration++;banner.replaceChildren();dialog.close();dialog.remove();
