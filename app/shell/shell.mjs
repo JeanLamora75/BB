@@ -28,6 +28,23 @@ async function request(path,init={},signal) {
   if(!response.ok&&!(path==='/api/club/training'&&init.method==='POST')) throw Error('Service indisponible');
   return response;
 }
+let treasuryRevision=0;
+async function refreshTreasury(session,signal){
+ const revision=++treasuryRevision;
+ const target=document.querySelector('.global-status span:nth-child(2)');
+ if(!target||!session.clubInitialized||!session.clubId)return;
+ try{
+  const club=await (await request('/api/clubs/'+encodeURIComponent(session.clubId),{cache:'no-store'},signal)).json();
+  if(!signal.aborted&&revision===treasuryRevision&&Number.isSafeInteger(club.treasury))target.textContent='Trésorerie : '+club.treasury.toLocaleString('fr-FR')+' PO';
+ }catch{}
+}
+let currentSession=null;
+window.addEventListener('message',event=>{
+ if(event.origin!==location.origin||event.data?.type!=='roughby:travel-settled'||document.body.dataset.route!=='/game/world')return;
+ const frame=active?.root.querySelector('iframe.world-frame');
+ if(!frame||event.source!==frame.contentWindow||!currentSession||!controller)return;
+ void refreshTreasury(currentSession,controller.signal);
+});
 function navigate(target,{push=true,focus=true}={}) {
   if(!registry.has(target)) return;
   if(active?.module.canLeave && !active.module.canLeave()){if(!push)history.replaceState({},'',document.body.dataset.route);return;}
@@ -46,6 +63,7 @@ function navigate(target,{push=true,focus=true}={}) {
     try {
       const session=await (await request('/api/session',{},signal)).json();
       if(signal.aborted||id!==generation) return;
+      currentSession=session;void refreshTreasury(session,signal);
       const route=session.clubInitialized?(target==='/game/onboarding'?'/game/office':target):'/game/onboarding';
       if(location.pathname!==route) history[push&&route===target?'pushState':'replaceState']({},'',route);
       document.body.dataset.route=route;
