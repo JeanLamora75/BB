@@ -1,3 +1,4 @@
+import {isEventIllustrationCode} from '../../events/illustrations.mjs';
 import {readFile} from 'node:fs/promises';
 export const config=JSON.parse(await readFile(new URL('../../../admin/data-studio/config/references.json',import.meta.url),'utf8'));
 import {loadSharedReferences,translationId} from '../../../scripts/shared-references.mjs';
@@ -66,6 +67,9 @@ export function validateRecord(table,input,code){
   result[key]=v;
  }
  if(table==='events'&&result.presentation_mode===null)result.presentation_mode='legacy';
+ if(table==='events'){
+  for(const key of ['opening_illustration_code','closing_illustration_code'])if(result[key]!=null&&!isEventIllustrationCode(result[key]))throw invalid('Illustration inconnue : '+result[key]);
+ }
  if(table==='resolutions'&&((result.method==='dice')!==(result.dice_sides!==null)))throw invalid('Faces requises uniquement pour un dé');
  validateDomain(domain,table,result,invalid);
  return result;
@@ -128,6 +132,22 @@ export async function saveRecord(db,table,input,code,options={}){
   const found=await db.query('SELECT '+extras.join(',')+' FROM public.'+table+' WHERE code=$1',[code]);old=found.rows[0]??null;
  }
  const r=validateRecord(table,input,code);
+ if(table==='events'){
+  const effective={...r};
+  if(old)for(const key of extras)if(!Object.hasOwn(input,key))effective[key]=old[key];
+  if(code!==undefined&&!old){
+   const found=await db.query('SELECT '+extras.join(',')+' FROM public.events WHERE code=$1',[code]);
+   for(const key of extras)if(!Object.hasOwn(input,key)&&found.rows[0])effective[key]=found.rows[0][key];
+  }
+  if(effective.presentation_mode==='immersive'){
+   const trigger=await db.query('SELECT type FROM public.triggers WHERE code=$1',[r.trigger_code]);
+   if(trigger.rows[0]?.type==='travel'&&extras.filter(k=>k!=='presentation_mode').some(k=>!effective[k]))throw invalid('Ouverture et conclusion immersives du voyage obligatoires');
+   const graph=await db.query(`WITH RECURSIVE reachable(code) AS (
+    SELECT $1::text UNION SELECT o.next_resolution_code FROM public.outcomes o JOIN reachable p ON p.code=o.resolution_code WHERE o.next_resolution_code IS NOT NULL
+   ) SELECT r.code FROM reachable p LEFT JOIN public.resolutions r ON r.code=p.code WHERE r.code IS NULL OR (r.method='choice' AND NOT EXISTS(SELECT 1 FROM public.outcomes o WHERE o.resolution_code=r.code AND o.code=r.automatic_choice_code AND o.availability_condition_code IS NULL))`,[r.resolution_code]);
+   if(graph.rows.length)throw invalid('Chaque résolution à choix immersive exige un choix automatique inconditionnel');
+  }
+ }
  await validateExternalReferences(table,r,old,{...options,db});
  if(table==='territories')await assertCapital(db,r);
  for(const k of extras)if(!Object.hasOwn(input,k))delete r[k];
