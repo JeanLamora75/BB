@@ -14,7 +14,7 @@ if (!/^\d+$/.test(rawPort) || Number(rawPort) > 65535) {
   console.error('APP03 : déploiement production/TLS non qualifié.');
   process.exitCode = 1;
 } else {
-  let pool, server, runtime, stage='Lecture de la configuration PostgreSQL';
+  let pool, server, runtime, stopTravelMonitor, stage='Lecture de la configuration PostgreSQL';
   const controller=new AbortController();
   const cancel=()=>{
     if(!controller.signal.aborted){
@@ -45,7 +45,7 @@ if (!/^\d+$/.test(rawPort) || Number(rawPort) > 65535) {
       signal:controller.signal,runtime,
       cleanupError:diagnose,
       close:async()=>{
-        await closeHttp(server);
+        try {await closeHttp(server);} finally {if(stopTravelMonitor)await stopTravelMonitor();}
         if(pool)await pool.end();
       },
       serve:async()=>{
@@ -85,6 +85,12 @@ if (!/^\d+$/.test(rawPort) || Number(rawPort) > 65535) {
             if(travelReady.ready){
               auth.travelRead=(await import('../server/club/travel-read.mjs')).createTravelReadService(pool);
               auth.travelCommand=(await import('../server/club/travel-command.mjs')).createTravelCommand(pool);
+              const {rows:[automaticReady]}=await pool.query("SELECT to_regprocedure('bb_game.list_interrupted_travels(integer)') IS NOT NULL AND to_regprocedure('bb_game.claim_automatic_travel(uuid,uuid,integer)') IS NOT NULL AS ready");
+              if(automaticReady.ready){
+                const {startAutomaticTravelMonitor}=await import('../server/club/travel-automatic.mjs');
+                stopTravelMonitor=startAutomaticTravelMonitor(pool,auth.travelCommand,{onError:error=>diagnose('Surveillance voyages',error)});
+              }else console.warn('[BB] Migrations de surveillance des voyages absentes.');
+
             }
             const {rows:[lineupReady]}=await pool.query("SELECT to_regprocedure('bb_game.save_lineup(uuid,jsonb,jsonb)') IS NOT NULL AS ready");
             if(lineupReady.ready)auth.lineupService=(await import('../server/club/lineup.mjs')).createLineupService(pool);
