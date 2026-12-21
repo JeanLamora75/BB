@@ -47,8 +47,10 @@ export function createTravelReadService(pool){
    const pending=p.value;
    if(!pending)return {travel:null};
    const config=pending.configuration_snapshot,state=pending.resolution_state;
-   const choices=await readTravelChoices(client,{config,club,roster:r.value,state,now:Date.now()});
-   return {travel:{travelId:pending.id,status:pending.status,version:state.version,originDestinationId:pending.origin_destination_id,destinationId:pending.destination_id,currentDestinationId:club.current_destination_id,eventCode:pending.event_code,eventNameKey:config.event.name_key,treasury:club.treasury,roster:r.value,treasuryCost:config.treasuryCost,fatigueCost:config.fatigueCost,choices,cascade:state.cascade,trace:state.trace}};
+   const narrative=config.presentationMode==='immersive'?state.narrative:null;
+   if(config.presentationMode==='immersive'&&!narrative)throw Object.assign(Error('État narratif indisponible'),{status:409});
+   const choices=!narrative||narrative.status==='CHOICE'?await readTravelChoices(client,{config,club,roster:r.value,state,now:Date.now()}):[];
+   return {travel:{travelId:pending.id,status:pending.status,version:state.version,...(narrative?{narrative}:{}),originDestinationId:pending.origin_destination_id,destinationId:pending.destination_id,currentDestinationId:club.current_destination_id,eventCode:pending.event_code,eventNameKey:config.event.name_key,treasury:club.treasury,roster:r.value,treasuryCost:config.treasuryCost,fatigueCost:config.fatigueCost,choices,cascade:state.cascade,trace:state.trace}};
   });
  }};
 }
