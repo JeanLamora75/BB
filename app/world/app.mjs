@@ -226,10 +226,28 @@ async function start() {
   function focusArrival(result){
     if(result.status!=='completed'||!currentDestination)return;
     clearGroup();
+    while(navigation.getState().view.kind!=='world'){
+      if(!navigation.back().ok)return;
+    }
     if(navigation.selectRegion(currentDestination.regionId).ok){
       const camera=navigation.getState().camera;
       navigation.applyRegionCamera(new camera.constructor(camera.bounds,camera.viewport,camera.kind,currentDestination,3));
     }
+  }
+  async function exploreArrival(){
+    if(travelBusy||travelResult?.status!=='completed')return;
+    travelBusy=true;draw();
+    try{
+      const refreshed=await readTravelOptions();
+      if(!refreshed)throw Error('Impossible de récupérer les destinations. Réessayez.');
+      const destination=repository.getDestination(refreshed.currentDestinationId);
+      if(!destination||refreshed.pendingTravelId)throw Error('Position ou état du voyage indisponible.');
+      travelOptions=refreshed;currentDestination=destination;
+      adjacentIds=new Set(refreshed.destinations.map(d=>d.id));
+      focusArrival(travelResult);
+      travelResult=null;travelMessage='';confirmingDestinationId=null;
+    }catch(error){travelMessage=error.message;}
+    finally{travelBusy=false;draw();title.focus();}
   }
   async function submitDeparture(id){
     if(travelBusy||(!departureCommand&&(confirmingDestinationId!==id||!travelAvailable(id))))return;
@@ -325,6 +343,11 @@ async function start() {
       }
       return;
     }
+    if(!isLab&&!isFounding&&travelResult?.status==='completed'){
+      title.textContent=currentDestination?.americanName??'Destination';
+      button('Explorer la localité','travel-explore',true,travelBusy);
+      return;
+    }
     if (view.kind === 'world') {
       title.textContent = 'Les régions';
       const regions = navigation.getRegions();
@@ -389,7 +412,8 @@ async function start() {
     const node=event.target.closest('button[data-focus-key]');
     if(!node||!panel.contains(node)||node.disabled)return;
     const key=node.dataset.focusKey;
-    if(!isLab&&!isFounding&&key.startsWith('travel:')){
+    if(!isLab&&!isFounding&&key==='travel-explore')void exploreArrival();
+    else if(!isLab&&!isFounding&&key.startsWith('travel:')){
       const id=key.slice(7);
       if(!travelAvailable(id)||departureCommand)return;
       confirmingDestinationId=id;draw();focusKey('travel-cancel');
