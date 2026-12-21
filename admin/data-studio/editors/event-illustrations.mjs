@@ -1,6 +1,6 @@
 // Shared gallery for the event illustration library.
-export async function attachIllustrationGallery({container,api,active=()=>true,onSelect=null}){
- const entries=await api('/api/event-illustrations');
+export async function attachIllustrationGallery({container,api,active=()=>true,onSelect=null,manage=false}){
+ let entries=await api('/api/event-illustrations');
  if(!active())return;
  const node=(tag,text)=>{const el=document.createElement(tag);if(text!=null)el.textContent=text;return el;};
  const section=node('section');section.className='event-illustration-library';
@@ -13,6 +13,46 @@ export async function attachIllustrationGallery({container,api,active=()=>true,o
  const count=node('p');count.setAttribute('role','status');
  const gallery=node('div');gallery.className='event-illustration-grid';
  section.append(node('h3','Bibliothèque des illustrations'),filters,count,gallery);
+ let busy=false;
+ const feedback=node('p');feedback.setAttribute('role','status');section.append(feedback);
+ async function mutate(path,method,data){
+  if(busy)return;busy=true;feedback.textContent='Enregistrement…';
+  try{await api(path,method,data);entries=await api('/api/event-illustrations');if(!active())return;
+   const previous=category.value;category.replaceChildren(new Option('Toutes les catégories',''));
+   for(const value of [...new Set(entries.map(e=>e.category))].sort())category.add(new Option(value,value));
+   category.value=[...category.options].some(o=>o.value===previous)?previous:'';
+   feedback.textContent='Modification enregistrée.';render();
+  }catch(error){feedback.textContent=error.message??'Action non confirmée';}
+  finally{busy=false;}
+ }
+ function edit(entry=null,action='import'){
+  section.querySelector('[data-illustration-form]')?.remove();
+  const form=node('form');form.dataset.illustrationForm='';
+  const fields={};
+  for(const [key,label,value] of [['code','Code',action==='duplicate'?'':entry?.code??''],['name','Nom',entry?.name??''],['category','Catégorie',entry?.category??'']]){
+   if(action==='replace'||(action==='metadata'&&key==='code'))continue;
+   const wrapper=node('label',label);const input=node('input');input.required=true;input.value=value;input.maxLength=key==='code'?80:key==='name'?160:80;
+   if(key==='code')input.pattern='[a-z][a-z0-9_]{0,79}';
+   fields[key]=input;wrapper.append(input);form.append(wrapper);
+  }
+  let file;
+  if(['import','replace'].includes(action)){file=node('input');file.type='file';file.accept='.webp,image/webp';file.required=true;file.setAttribute('aria-label','Illustration WebP');form.append(file);}
+  const save=node('button','Enregistrer');save.type='submit';const cancel=node('button','Annuler');cancel.type='button';cancel.onclick=()=>form.remove();form.append(save,cancel);
+  form.onsubmit=async event=>{
+   event.preventDefault();if(busy||save.disabled)return;save.disabled=true;
+   try{
+    const data=Object.fromEntries(Object.entries(fields).map(([key,input])=>[key,input.value.trim()]));
+    if(file){const selected=file.files[0];if(!selected||selected.size>8*1024*1024)throw Error('Fichier WebP de 8 Mio maximum requis');
+     data.base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=()=>reject(Error('Lecture du fichier impossible'));reader.readAsDataURL(selected);});}
+    if(!active())return;
+    const base='/api/event-illustrations'+(entry?'/'+encodeURIComponent(entry.code):'');
+    await mutate(base+(['replace','duplicate'].includes(action)?'/'+action:''),['metadata','replace'].includes(action)?'PUT':'POST',data);
+    if(feedback.textContent==='Modification enregistrée.')form.remove();
+   }catch(error){feedback.textContent=error.message;}finally{save.disabled=false;}
+  };
+  section.insertBefore(form,gallery);form.querySelector('input')?.focus();
+ }
+ if(manage){const add=node('button','Importer une illustration');add.type='button';add.onclick=()=>edit();filters.append(add);}
  function render(){
   const query=search.value.trim().toLocaleLowerCase('fr');
   const visible=entries.filter(e=>(archived.checked||!e.archived)&&(!category.value||e.category===category.value)&&(!query||[e.name,e.code,e.category].some(v=>String(v).toLocaleLowerCase('fr').includes(query))));
@@ -25,6 +65,17 @@ export async function attachIllustrationGallery({container,api,active=()=>true,o
    card.append(preview,node('h4',entry.name),node('p',entry.code+' · '+entry.category),node('p',(entry.usages?.length??0)+' utilisation(s)'+(entry.archived?' · Archivée':'')+(entry.protected?' · Protégée':'')));
    if(entry.usages?.length){const details=node('details');details.append(node('summary','Voir les utilisations'));const list=node('ul');for(const usage of entry.usages)list.append(node('li',usage.usage_type+' : '+usage.code));details.append(list);card.append(details);}
    if(onSelect&&!entry.archived){const select=node('button','Sélectionner');select.type='button';select.onclick=()=>onSelect(entry);card.append(select);}
+   if(manage){
+    const commands=node('div');commands.className='event-illustration-commands';
+    const button=(label,handler,disabled=false)=>{const b=node('button',label);b.type='button';b.disabled=disabled;b.onclick=handler;commands.append(b);};
+    const base='/api/event-illustrations/'+encodeURIComponent(entry.code);
+    button('Modifier',()=>edit(entry,'metadata'));
+    button('Remplacer',()=>edit(entry,'replace'));
+    button('Dupliquer',()=>edit(entry,'duplicate'),!entry.available);
+    button(entry.archived?'Restaurer':'Archiver',()=>mutate(base+'/archive','PUT',{archived:!entry.archived}),entry.protected);
+    button('Supprimer',()=>{if(confirm('Supprimer cette illustration du catalogue ?'))void mutate(base,'DELETE');},entry.protected||!!entry.usages?.length);
+    card.append(commands);
+   }
    gallery.append(card);
   }
  }
