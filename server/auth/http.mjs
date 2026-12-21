@@ -167,15 +167,15 @@ export function createAuthHandler({store, clubInitialization=null, lineupService
         }
         return send(req,res,405,'Méthode non autorisée',undefined,{Allow:'GET, POST'});
       }
-      if(['/api/club/travel/options','/api/club/travel/pending','/api/club/travel','/api/club/travel/resolve','/api/club/travel/heartbeat'].includes(path)){
+      if(['/api/club/travel/options','/api/club/travel/pending','/api/club/travel','/api/club/travel/resolve','/api/club/travel/heartbeat','/api/club/travel/summary','/api/club/travel/acknowledge'].includes(path)){
         if(!session.initialized_at)return json(403,{error:'forbidden'});
         if(!travelRead||!travelCommand)return json(503,{error:'travel_unavailable'});
-        const read=path.endsWith('/options')||path.endsWith('/pending');
+        const read=path.endsWith('/options')||path.endsWith('/pending')||path.endsWith('/summary');
         if(req.method!==(read?'GET':'POST'))return send(req,res,405,'Méthode non autorisée',undefined,{Allow:read?'GET':'POST'});
         try{
           if(read){
             const csrf=cookie(req,csrfName),value=validToken(csrf)?csrf:token();
-            const data=await (path.endsWith('/options')?travelRead.options(session.account_id):travelRead.pending(session.account_id));
+            const data=await (path.endsWith('/options')?travelRead.options(session.account_id):path.endsWith('/summary')?travelRead.summary(session.account_id):travelRead.pending(session.account_id));
             if(data.travel)data.travel=await localizeTravel(data.travel);
             return send(req,res,200,JSON.stringify({...data,csrf:value}),'application/json; charset=utf-8',{'Set-Cookie':set(csrfName,value,3600)});
           }
@@ -183,6 +183,7 @@ export function createAuthHandler({store, clubInitialization=null, lineupService
           const data=await fields(req);
           if(!validToken(data.csrf)||!equal(data.csrf,cookie(req,csrfName)))throw error(403);
           if(path.endsWith('/heartbeat'))return json(200,await travelRead.heartbeat(session.account_id,data.travelId));
+          if(path.endsWith('/acknowledge'))return json(200,await travelRead.acknowledge(session.account_id,data.travelId));
           const operation=path.endsWith('/resolve')?'resolve':'start';
           if(operation==='resolve'&&!/^[0-9]+$/.test(data.version??''))throw error(400);
           return json(200,await localizeTravel(await travelCommand({accountId:session.account_id,operation,commandId:data.commandId,destinationId:data.destinationId,travelId:data.travelId,choiceCode:data.choiceCode,version:Number(data.version)})));
