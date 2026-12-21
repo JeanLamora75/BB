@@ -2,10 +2,12 @@ import {getResolution,validateResolution,MAX_CASCADE_DEPTH,MAX_CASCADE_EFFECTS} 
 import {readEffects} from '../../src/data-studio/services/simulation.mjs';
 
 const invalid=()=>Object.assign(Error('Configuration de voyage absente, ambiguë ou invalide'),{status:409});
-export async function loadTravelConfiguration(db){
- const {rows:events}=await db.query("SELECT e.code,e.trigger_code,e.condition_code,e.resolution_code,e.probability,e.cooldown_days,e.name_key FROM public.events e JOIN public.triggers t ON t.code=e.trigger_code WHERE t.type='travel'");
+export async function loadTravelConfiguration(db,{allowImmersive=false}={}){
+ const {rows:events}=await db.query("SELECT e.code,e.trigger_code,e.condition_code,e.resolution_code,e.probability,e.cooldown_days,e.name_key,e.presentation_mode,e.opening_title_key,e.opening_description_key,e.opening_illustration_code,e.closing_title_key,e.closing_description_key,e.closing_illustration_code FROM public.events e JOIN public.triggers t ON t.code=e.trigger_code WHERE t.type='travel'");
  if(events.length!==1)throw invalid();
  const event=events[0];
+ const immersive=allowImmersive&&event.presentation_mode==='immersive';
+ if(immersive&&['opening_title_key','opening_description_key','opening_illustration_code','closing_title_key','closing_description_key','closing_illustration_code'].some(key=>!event[key]))throw invalid();
  if(Number(event.probability)!==1||event.cooldown_days!==0||event.condition_code!==null)throw invalid();
  const {rows:links}=await db.query('SELECT phase,effect_code FROM public.event_effects WHERE event_code=$1 ORDER BY phase,sort_order',[event.code]);
  if(links.length!==2||links.filter(x=>x.phase==='start').length!==1||links.filter(x=>x.phase==='end').length!==1)throw invalid();
@@ -45,11 +47,18 @@ export async function loadTravelConfiguration(db){
   const plan=plans.get(id);
   if(!plan)return false;
   const safe=row=>!row.availability_condition_code&&(row.effects??[]).every(code=>safeEffect(effects.get(code)))&&(!row.next_resolution_code||safePlan(row.next_resolution_code));
-  const fallback=plan.resolution.method==='choice'?plan.outcomes.find(safe):null;
+  const fallback=plan.resolution.method==='choice'?plan.outcomes.find(row=>(!immersive||row.code===plan.resolution.automatic_choice_code)&&safe(row)):null;
   if(fallback)automaticChoices.set(id,fallback.code);
   const result=plan.resolution.method==='choice'?!!fallback:plan.outcomes.every(safe);
   memo.set(id,result);return result;
  }
  for(const [id,plan] of plans)if(plan.resolution.method==='choice'&&!safePlan(id))throw invalid();
- return {automaticChoices:Object.fromEntries(automaticChoices),event:{...event,probability:Number(event.probability)},treasuryCost:-start.value,fatigueCost:end.value,startEffects:[start],endEffects:[end],plans:Object.fromEntries(plans),effects:Object.fromEntries(effects),conditions:Object.fromEntries(conditions)};
+ const illustrationCatalog=Object.create(null);
+ if(immersive){
+  const codes=[...new Set(['event_default',event.opening_illustration_code,event.closing_illustration_code,...[...plans.values()].flatMap(plan=>plan.outcomes.map(row=>row.illustration_code).filter(Boolean))])];
+  const {rows}=await db.query('SELECT code,filename FROM public.event_illustrations WHERE code=ANY($1::text[])',[codes]);
+  if(rows.length!==codes.length)throw invalid();
+  for(const row of rows)illustrationCatalog[row.code]=row.filename;
+ }
+ return {...(immersive?{presentationMode:'immersive',illustrationCatalog}:{}),automaticChoices:Object.fromEntries(automaticChoices),event:{...event,probability:Number(event.probability)},treasuryCost:-start.value,fatigueCost:end.value,startEffects:[start],endEffects:[end],plans:Object.fromEntries(plans),effects:Object.fromEntries(effects),conditions:Object.fromEntries(conditions)};
 }
