@@ -303,13 +303,13 @@ async function start() {
     document.body.dataset.mode = mode;
     $('world-progress').hidden = view.kind !== 'world';
     $('world-segments').hidden = !isLab || view.kind !== 'world';
-    $('panel-kind').textContent = (isLab?'Simulation · ':'Consultation · ') + { world: 'Carte du monde', region: 'Région', destination: 'Destination', challenge: 'Défi simulé' }[view.kind];
+    $('panel-kind').textContent = (isLab?'Simulation · ':isFounding?'Fondation · ':'Voyage · ') + { world: 'Carte du monde', region: 'Région', destination: 'Destination', challenge: 'Défi simulé' }[view.kind];
     panel.replaceChildren(); drawMap();
     if(!isLab&&!isFounding&&travelMessage)context('Voyage',[travelMessage]);
     if(!isLab&&!isFounding&&departureCommand&&!travelBusy){
       button('Réessayer le départ','travel-confirm:'+departureCommand.destinationId,true);
     }
-    if(!isLab&&!isFounding&&travelResult){
+    if(!isLab&&!isFounding&&travelResult&&confirmingDestinationId===null){
       const roster=travelResult.roster??[];
       context('Ressources du club',['Trésorerie : '+(travelOptions?.treasury??travelResult.treasury),
         ...(roster.length?['Fatigue des '+roster.length+' joueurs : '+Math.min(...roster.map(p=>p.fatigue))+' à '+Math.max(...roster.map(p=>p.fatigue))+' / 100']:[])]);
@@ -363,15 +363,15 @@ async function start() {
         context('Club',[currentDestination?'Position actuelle : '+currentDestination.americanName:'État du club indisponible.',...(currentDestination?[travelLabel(view.destinationId)]:[]),...(reason?[reason]:[])]);
         if(view.destinationId!==currentDestination?.id){
           if(option&&travelOptions.treasuryCost!==null&&travelOptions.fatigueCost!==null)
-            context('Voyage',['Coût : '+travelOptions.treasuryCost,'Fatigue par joueur : +'+travelOptions.fatigueCost+' (maximum 100)']);
+            context('Voyage',['Coût : '+travelOptions.treasuryCost+' PO · Fatigue : +'+travelOptions.fatigueCost+' / joueur (max. 100)']);
           if(confirmingDestinationId===view.destinationId&&travelAvailable(view.destinationId)){
             context('Confirmer le voyage',[
-              'Destination : '+destination.americanName,
-              'Trésorerie après le coût du départ : '+(travelOptions.treasury-travelOptions.treasuryCost),
-              'Un événement de voyage sera résolu avant votre arrivée.'
+              'Après le départ : '+(travelOptions.treasury-travelOptions.treasuryCost)+' PO (hors événement).',
+              'Arrivée après résolution de l’événement.'
             ]);
             button('Confirmer le départ','travel-confirm:'+view.destinationId,true,travelBusy);
             button('Annuler','travel-cancel',false,travelBusy||!!departureCommand);
+            const actions=document.createElement('div');actions.style.display='grid';actions.style.gridTemplateColumns='minmax(0, 1fr) minmax(0, 1fr)';actions.style.gap='8px';const cancel=panel.lastElementChild,confirm=cancel.previousElementSibling;actions.append(confirm,cancel);panel.append(actions);
           }else button('Voyager','travel:'+view.destinationId,true,!travelAvailable(view.destinationId)||!!departureCommand);
         }
       }
