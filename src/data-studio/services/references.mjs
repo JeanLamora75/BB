@@ -95,6 +95,16 @@ export async function validateExternalReferences(table,input,old=null,options={}
  return {warnings,fingerprints};
 }
 export async function saveRecord(db,table,input,code,options={}){
+ if(table==='effects'&&code!==undefined&&!options.effectTransaction){
+  return db.transaction(async client=>{
+   await client.query('SET TRANSACTION ISOLATION LEVEL SERIALIZABLE');
+   const saved=await saveRecord(client,table,input,code,{...options,effectTransaction:true});
+   const {validateChoiceFallbacks,validateImmersiveResolutionGraphs}=await import('./resolutions.mjs');
+   await validateChoiceFallbacks(client);
+   await validateImmersiveResolutionGraphs(client);
+   return saved;
+  });
+ }
  if(table==='events'&&!options.eventLinksValidated&&!Object.hasOwn(input,'systematic_effects')){
   const trigger=await db.query('SELECT type FROM public.triggers WHERE code=$1',[input.trigger_code]);
   if(trigger.rows[0]?.type==='travel')throw invalid('Les effets systématiques du voyage doivent être fournis');
