@@ -13,3 +13,14 @@ export const EVENT_ILLUSTRATION_FORMAT=Object.freeze({width:1536,height:512,form
 export function isEventIllustrationCode(code){
  return typeof code==='string'&&Object.hasOwn(EVENT_ILLUSTRATIONS,code);
 }
+
+export const EVENT_ILLUSTRATION_BASE='/assets/ui/illustrations/';
+export function resolveEventIllustration(code){
+ const resolvedCode=isEventIllustrationCode(code)?code:DEFAULT_EVENT_ILLUSTRATION;
+ return {
+  code:resolvedCode,
+  src:EVENT_ILLUSTRATION_BASE+EVENT_ILLUSTRATIONS[resolvedCode],
+  fallbackSrc:EVENT_ILLUSTRATION_BASE+EVENT_ILLUSTRATIONS[DEFAULT_EVENT_ILLUSTRATION],
+  ...EVENT_ILLUSTRATION_FORMAT
+ };
+}
