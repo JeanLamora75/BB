@@ -12,6 +12,9 @@ export const gameRoutes = Object.freeze([
 
 // APP06: explicit, reviewed public presentation resources. No general asset mapping.
 export const presentationAssets = Object.freeze({
+  '/app/shared/event-modal.mjs': ['app/shared/event-modal.mjs','text/javascript; charset=utf-8'],
+  '/static/roughby-event-modal.css': ['app/shared/event-modal.css','text/css; charset=utf-8'],
+  '/src/events/illustrations.mjs': ['src/events/illustrations.mjs','text/javascript; charset=utf-8'],
   ...Object.fromEntries(Object.values(EVENT_ILLUSTRATIONS).map(file=>[EVENT_ILLUSTRATION_BASE+file,['assets/ui/illustrations/'+file,'image/webp',true]])),
   '/static/training-strength.webp': ['assets/ui/illustrations/training-strength.webp','image/webp',true],
   '/static/training-agility.webp': ['assets/ui/illustrations/training-agility.webp','image/webp',true],
