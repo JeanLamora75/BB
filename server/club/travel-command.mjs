@@ -41,6 +41,7 @@ export function createTravelCommand(pool){
     previous=pending.resolution_state;
     if(config.presentationMode==='immersive'){
      narrative=previous.narrative;
+     if(!narrative||narrative.status!==NarrativeStatus.CHOICE)throw fail('Étape narrative incompatible avec un choix');
      narrative=advanceNarrativeState(narrative,NarrativeStatus.RESOLVING,{expectedVersion:narrative.version,now});
     }
     if(pending.origin_destination_id!==club.current_destination_id)throw fail('Position du club modifiée');
