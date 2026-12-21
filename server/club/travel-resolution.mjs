@@ -16,13 +16,16 @@ export function travelState(club,roster){
  return validateState({...initialState(),treasury:club.treasury,roster:roster.map(p=>({id:p.id,fatigue:p.fatigue}))});
 }
 const context={trigger:'travel'};
+const deferredEffect=e=>e?.target==='all_characters'&&e.metric==='fatigue'&&e.value<0;
+function travelCatalog(config){
+ return config.presentationMode==='immersive'?{...config,plans:Object.fromEntries(Object.entries(config.plans).map(([id,plan])=>[id,{...plan,outcomes:plan.outcomes.map(row=>({...row,effects:(row.effects??[]).filter(code=>!deferredEffect(config.effects[code]))}))}]))}:config;
+}
+
 export async function resolveTravelSegment(db,{config,club,roster,previous=null,choiceCode=null,now}){
  assertTravelResources(config);
  const before=travelState(club,roster);
  const immersive=config.presentationMode==='immersive';
- // Keep the shared engine authoritative; only postpone collective recovery.
- const deferredEffect=e=>e.target==='all_characters'&&e.metric==='fatigue'&&e.value<0;
- const catalog=immersive?{...config,plans:Object.fromEntries(Object.entries(config.plans).map(([id,plan])=>[id,{...plan,outcomes:plan.outcomes.map(row=>({...row,effects:(row.effects??[]).filter(code=>!deferredEffect(config.effects[code]))}))}]))}:config;
+ const catalog=travelCatalog(config);
  const options={now,catalog};
  const input={state:before,context,origin:'travel'};
  const segment=previous
@@ -45,6 +48,7 @@ export async function readTravelChoices(db,{config,club,roster,state,now}){
  assertTravelResources(config);
  const c=state.continuation;
  if(!c||!Object.hasOwn(config.plans,c.resolution_code))throw invalid();
- return availableChoices(db,{...config.plans[c.resolution_code],state:travelState(club,roster),context,origin:'travel'},
-  {now,catalog:config,visited:c.visited,count:c.effect_count});
+ const catalog=travelCatalog(config);
+ return availableChoices(db,{...catalog.plans[c.resolution_code],state:travelState(club,roster),context,origin:'travel'},
+  {now,catalog,visited:c.visited,count:c.effect_count});
 }
