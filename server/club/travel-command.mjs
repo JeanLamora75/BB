@@ -1,5 +1,5 @@
 import {randomUUID} from 'node:crypto';
-import {createNarrativeState,advanceNarrativeState,NarrativeStatus} from '../events/narrative-state.mjs';
+import {createNarrativeState,advanceNarrativeState,NarrativeStatus,ExecutionMode,narrativeTimedOut} from '../events/narrative-state.mjs';
 import {createTravelTransaction} from './travel-transaction.mjs';
 import {loadTravelConfiguration} from './travel-config.mjs';
 import {readAdjacentDestinations} from './travel-read.mjs';
@@ -49,6 +49,8 @@ export function createTravelCommand(pool){
     previous=pending.resolution_state;
     if(config.presentationMode==='immersive'){
      narrative=previous.narrative;
+     if(!narrative||narrative.executionMode!==ExecutionMode.MANUAL||narrativeTimedOut(narrative,now))
+      throw fail('Voyage réservé à la résolution automatique');
      if(command.operation==='advance'&&narrative?.status===NarrativeStatus.NARRATIVE&&previous.awaitingFinalization!==true){
       if(pending.origin_destination_id!==club.current_destination_id||!previous.continuation)throw fail('Progression narrative invalide');
       const next=advanceNarrativeState(narrative,NarrativeStatus.CHOICE,{expectedVersion:narrative.version,now});
