@@ -1,3 +1,4 @@
+import {EVENT_ILLUSTRATIONS,EVENT_ILLUSTRATION_BASE} from '../src/events/illustrations.mjs';
 import {isWorldResource} from './world/resources.mjs';
 // APP01: route identifiers are independent of physical file paths.
 export const publicRoutes = Object.freeze([
@@ -11,6 +12,7 @@ export const gameRoutes = Object.freeze([
 
 // APP06: explicit, reviewed public presentation resources. No general asset mapping.
 export const presentationAssets = Object.freeze({
+  ...Object.fromEntries(Object.values(EVENT_ILLUSTRATIONS).map(file=>[EVENT_ILLUSTRATION_BASE+file,['assets/ui/illustrations/'+file,'image/webp',true]])),
   '/static/training-strength.webp': ['assets/ui/illustrations/training-strength.webp','image/webp',true],
   '/static/training-agility.webp': ['assets/ui/illustrations/training-agility.webp','image/webp',true],
   '/static/training-movement.webp': ['assets/ui/illustrations/training-movement.webp','image/webp',true],
