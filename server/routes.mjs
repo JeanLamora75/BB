@@ -97,6 +97,12 @@ export const presentationAssets = Object.freeze({
   '/static/roughby-icon-quill.svg': ['assets/ui/icons/quill.svg','image/svg+xml'],
   '/static/roughby-parchment.svg': ['assets/world/textures/parchemin-eprouve.svg','image/svg+xml'],
 });
+// Dynamic assets use server-generated immutable UUID filenames only.
+export function resolvePresentationAsset(path){
+ if(Object.hasOwn(presentationAssets,path))return presentationAssets[path];
+ if(typeof path==='string'&&/^\/assets\/ui\/illustrations\/event-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.webp$/.test(path))return [path.slice(1),'image/webp',true];
+ return null;
+}
 // Reject ambiguous or non-canonical paths before any URL normalization.
 export function classifyRequestTarget(target) {
   if (typeof target !== 'string') return null;
