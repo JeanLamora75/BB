@@ -120,14 +120,15 @@ export async function attachEventEditor({translate=k=>k,fields,panel,api,active,
   if(busy||!pending)throw Error('Aucun choix fictif en attente');
   busy=true;
   try{
-   let result;
+   let result;const automaticTrace=[];
    for(let i=0;pending&&i<100;i++){
     result=await api('/api/mechanics/events/resume','POST',{state,eventContinuation:pending,automatic:true});
     if(!active())throw Error('Simulation inactive');
+    automaticTrace.push(...(result.trace??[]));
     acceptResult(result);
    }
    if(pending)throw Error('Limite de reprises automatiques atteinte');
-   if(result)immersiveSession?.presentResult(result);
+   if(result)immersiveSession?.presentResult({...result,trace:automaticTrace});
   }catch(error){
    if(active()){showError(error);if(pending)immersiveSession?.presentResult({after:state,eventContinuation:pending,choices:pendingChoices,executionMode:pending.executionMode,automaticChoices:pending.automaticChoices});}
    throw error;
@@ -167,7 +168,7 @@ export async function attachEventEditor({translate=k=>k,fields,panel,api,active,
  const refresh=async()=>{const n=++revision;const id=get('resolution_code').value;q('forced').replaceChildren(new Option('Aléatoire',''));if(!id)return;try{const p=await api('/api/mechanics/resolutions/'+id);if(active()&&n===revision)for(const o of p.outcomes)q('forced').add(new Option(o.face!=null?'Face '+o.face:o.weight!=null?'Résultat pondéré '+(p.outcomes.indexOf(o)+1):'Résultat unique',o.code));}catch(e){if(active())status(e.message,true);}};
  get('resolution_code').addEventListener('change',refresh);
  const showError=e=>{q('error').textContent='Erreur : '+e.message;q('error').hidden=false;};
- q('reset').onclick=()=>{if(!busy&&!immersiveSession&&!pending)try{reset();}catch(e){showError(e);}};
+ q('reset').onclick=()=>{if(!busy&&!immersiveSession)try{reset();}catch(e){showError(e);}};
  q('read').onclick=()=>{if(notification&&!busy){notification={...notification,read:true};q('notification').textContent=(translate(notification.message_key)||notification.message_key)+' — lue (aucun effet réappliqué)';q('read').disabled=true;}};
  function buildPreviewInput(){
    const event={code:get('code').value||'preview',trigger_code:get('trigger_code').value,condition_code:get('condition_code').value||null,resolution_code:get('resolution_code').value,probability:Number(get('probability').value),cooldown_days:Number(get('cooldown_days').value),name_key:get('name_key').value};
@@ -189,7 +190,7 @@ export async function attachEventEditor({translate=k=>k,fields,panel,api,active,
    renderState(p.before,p.after,p.cascade??[]);
    if(p.occurred){lastOccurrence=p.lastOccurrence;notification=p.notification;q('notification').textContent=(translate(notification.message_key)||notification.message_key)+' — non lue';q('read').disabled=false;}
    immersiveSession?.presentResult(p);
-  }catch(e){if(active()){showError(e);q('result').textContent='Simulation interrompue — état conservé';renderState(state,state);}if(immersiveSession)throw e;}finally{busy=false;if(active())q('run').disabled=!!pending;}
+  }catch(e){if(active()){showError(e);q('result').textContent='Simulation interrompue — état conservé';renderState(state,state);}if(immersiveSession)throw e;}finally{busy=false;if(active())q('run').disabled=!!pending||!!immersiveSession;}
  }
  q('run').onclick=async()=>{
   if(busy||pending||immersiveSession)return;
@@ -199,7 +200,7 @@ export async function attachEventEditor({translate=k=>k,fields,panel,api,active,
    immersiveInput=buildPreviewInput();
    const catalog=await api('/api/event-illustrations');if(!active())return;
    const illustrationCatalog=Object.fromEntries(catalog.map(e=>[e.code,e.filename??e.file]));
-   const configuration=Object.fromEntries(['opening_title_key','opening_description_key','opening_illustration_code','closing_title_key','closing_description_key','closing_illustration_code'].map(key=>[key,get(key)?.value??record[key]??null]));
+   const configuration=Object.fromEntries(['opening_title_key','opening_description_key','opening_illustration_code','closing_title_key','closing_description_key','closing_illustration_code'].map(key=>[key,get(key)?.value||record[key]||null]));
    const css='/static/roughby-event-modal.css';
    if(!document.querySelector('link[href="'+css+'"]')){const link=document.createElement('link');link.rel='stylesheet';link.href=css;document.head.append(link);}
    immersiveSession=createEventSimulationModal({translate,illustrationCatalog,onStart:runSimulation,onChoice:runChoice,onInterrupt:runAutomatic,onComplete:()=>{immersiveSession=null;immersiveInput=null;simulationMode.disabled=false;q('run').disabled=!!pending;}});
