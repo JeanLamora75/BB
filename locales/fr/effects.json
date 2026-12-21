@@ -37,5 +37,14 @@
   },
   "eff_96500dfaa43e43b592c0cf5c534f7aba": {
     "name": "Coût du voyage"
+  },
+  "eff_95b8fa0b13ee40a3b2beea823b01e897": {
+    "name": "Fatigue du voyage"
+  },
+  "eff_9e9f5b215ef346b2afabd583d2f8853b": {
+    "name": "Incident de voyage"
+  },
+  "eff_7fec4f5695564b7e921852bd087394d7": {
+    "name": "Bonne surprise de voyage"
   }
 }

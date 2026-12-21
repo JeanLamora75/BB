@@ -10,5 +10,11 @@
   },
   "res_9b91aaeccf3047338ab8e0f59275735d": {
     "name": "Movement training resolution"
+  },
+  "res_2801ea6f641941f4b326c53bc4f23d91": {
+    "name": "Travel Resolution"
+  },
+  "res_cf03c6fa2d2d49cc8e4fb34e4349ba0a": {
+    "name": "Travel Random Resolution"
   }
 }
