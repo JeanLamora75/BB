@@ -1,3 +1,4 @@
+import {createHmac,randomBytes,timingSafeEqual} from 'node:crypto';
 import {validateRecord} from './references.mjs';
 import {getResolution} from './resolutions.mjs';
 import {resumeResolution,simulateResolution,validateState,snapshot,isTrainingBonus,applyEffects,readEffects,isDeferredTravelRecovery} from './simulation.mjs';
@@ -46,6 +47,18 @@ async function capturePreviewCatalog(db,root){
  await visit(root);
  return {plans,conditions,effects:Object.fromEntries(await readEffects(db,[...effectCodes]))};
 }
+// Continuations are preview-only and valid for this server process.
+const previewSigningKey=randomBytes(32);
+function signPreviewContinuation(value){
+ const {integrity,...payload}=value;
+ return {...payload,integrity:createHmac('sha256',previewSigningKey).update(JSON.stringify(payload)).digest('hex')};
+}
+function wrapContinuation(value){return value.presentationMode==='immersive'?signPreviewContinuation(value):value;}
+function verifyPreviewContinuation(value){
+ if(typeof value.integrity!=='string'||! /^[a-f0-9]{64}$/.test(value.integrity))throw bad('Continuation immersive non authentifiée');
+ const expected=signPreviewContinuation(value).integrity;
+ if(!timingSafeEqual(Buffer.from(expected,'hex'),Buffer.from(value.integrity,'hex')))throw bad('Continuation immersive modifiée ou expirée');
+}
 export async function previewEvent(db,input,random=Math.random,{now=Date.now()}={}){
  const event=validateRecord('events',input?.event),context=input?.context;
  const presentationMode=input?.presentationMode??'legacy';
@@ -89,7 +102,7 @@ export async function previewEvent(db,input,random=Math.random,{now=Date.now()}=
  const catalog=presentationMode==='immersive'?await capturePreviewCatalog(db,resolution):null;
  const start=applyEffects(state,phaseEffects('start'),{now});
  const simulation=await simulateResolution(db,{...resolution,state:start.after,origin:context.trigger==='training'?'training':null,forcedCode:input.forcedCode??null,conditionResults:input.conditionResults??{},context,presentationMode,deferTravelRecovery},{now,catalog});
- if(simulation.status==='pending_choice')return {...result,...simulation,before:state,trace:[...start.trace.map(x=>({...x,phase:'start'})),...simulation.trace],occurred:true,reason:'pending_choice',lastOccurrence:context.date,eventContinuation:{resolution:simulation.continuation,endEffects:phaseEffects('end'),context,origin:context.trigger==='training'?'training':null,message_key:event.name_key,...(presentationMode==='immersive'?{presentationMode,catalog,deferredEffects:simulation.deferredEffects??[]}:{})}};
+ if(simulation.status==='pending_choice')return {...result,...simulation,before:state,trace:[...start.trace.map(x=>({...x,phase:'start'})),...simulation.trace],occurred:true,reason:'pending_choice',lastOccurrence:context.date,eventContinuation:wrapContinuation({resolution:simulation.continuation,endEffects:phaseEffects('end'),context,origin:context.trigger==='training'?'training':null,message_key:event.name_key,...(presentationMode==='immersive'?{presentationMode,catalog,deferredEffects:simulation.deferredEffects??[]}:{})})};
  const end=applyEffects(simulation.after,[...phaseEffects('end'),...(simulation.deferredEffects??[])],{now});
  return {...result,...simulation,before:state,after:end.after,trace:[...start.trace.map(x=>({...x,phase:'start'})),...simulation.trace,...end.trace.map(x=>({...x,phase:'end'}))],occurred:true,reason:'occurred',notification:{message_key:event.name_key,read:false},lastOccurrence:context.date};
 }
@@ -104,6 +117,8 @@ export async function resumeEventPreview(db,input,{now=Date.now()}={}){
  const previousDeferred=pending.deferredEffects??[];
  if(!Array.isArray(previousDeferred)||previousDeferred.length>10000||!previousDeferred.every(e=>isDeferredTravelRecovery(e)&&Number.isSafeInteger(e.value))||(!deferTravelRecovery&&previousDeferred.length))throw bad('Récupérations différées invalides');
  const state=snapshot(validateState(input.state),now);
+ if(presentationMode==='immersive')verifyPreviewContinuation(pending);
+ else if(pending.integrity!==undefined||pending.catalog!==undefined||pending.executionMode!==undefined)throw bad('Mode de continuation incompatible');
  const catalog=presentationMode==='immersive'?pending.catalog:null;
  if(presentationMode==='immersive'&&(!catalog?.plans||!catalog.effects||!catalog.conditions||!Object.hasOwn(catalog.plans,pending.resolution.resolution_code)))throw bad('Catalogue fictif figé invalide');
  const automatic=pending.executionMode==='automatic'||input.automatic===true;
@@ -119,7 +134,7 @@ export async function resumeEventPreview(db,input,{now=Date.now()}={}){
  const simulation=await resumeResolution(db,{state,context:pending.context,origin:pending.origin??null,conditionResults:input.conditionResults??{},presentationMode,deferTravelRecovery},pending.resolution,choiceCode,{now,catalog});
  const deferredEffects=[...previousDeferred,...(simulation.deferredEffects??[])];
  const result={...simulation,occurred:true,lastOccurrence:pending.context.date,notification:null,...(automatic?{executionMode:'automatic',automaticChoices}:{})};
- if(simulation.status==='pending_choice')return {...result,reason:'pending_choice',eventContinuation:{...pending,resolution:simulation.continuation,...(automatic?{executionMode:'automatic',automaticChoices}:{}),...(deferTravelRecovery?{deferredEffects}:{})}};
+ if(simulation.status==='pending_choice')return {...result,reason:'pending_choice',eventContinuation:wrapContinuation({...pending,resolution:simulation.continuation,...(automatic?{executionMode:'automatic',automaticChoices}:{}),...(deferTravelRecovery?{deferredEffects}:{})})};
  const end=applyEffects(simulation.after,[...pending.endEffects,...deferredEffects],{now});
  return {...result,status:'completed',reason:'occurred',after:end.after,trace:[...simulation.trace,...end.trace.map(x=>({...x,phase:'end'}))],notification:{message_key:pending.message_key,read:false}};
 }
