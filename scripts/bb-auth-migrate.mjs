@@ -26,7 +26,7 @@ export async function migrateGameSchema(admin,secrets,target) {
   const settlementChecksum=createHash('sha256').update(settlementSql).digest('hex');
   const receiptsSql=await readFile(new URL('../server/persistence/migrations/009-club-command-receipts.sql',import.meta.url),'utf8');
   const receiptsChecksum=createHash('sha256').update(receiptsSql).digest('hex');
-  const travelMigrations=await Promise.all(['010-club-travels.sql','011-travel-locks.sql','012-travel-settlement.sql','013-event-narrative.sql','014-event-narrative-settlement.sql','015-travel-presence.sql','016-travel-interruption.sql','017-travel-automatic.sql','018-travel-summary.sql'].map(async(name,i)=>{
+  const travelMigrations=await Promise.all(['010-club-travels.sql','011-travel-locks.sql','012-travel-settlement.sql','013-event-narrative.sql','014-event-narrative-settlement.sql','015-travel-presence.sql','016-travel-interruption.sql','017-travel-automatic.sql','018-travel-summary.sql','019-event-presentation-config.sql'].map(async(name,i)=>{
     const sql=await readFile(new URL('../server/persistence/migrations/'+name,import.meta.url),'utf8');
     return {version:10+i,sql,checksum:createHash('sha256').update(sql).digest('hex')};
   }));
@@ -94,13 +94,13 @@ export async function migrateGameSchema(admin,secrets,target) {
         await db.query(`REVOKE ALL ON bb_game.club_travels FROM ${role};
           GRANT EXECUTE ON FUNCTION bb_game.lock_travel_club(uuid),bb_game.lock_travel_roster(uuid),bb_game.lock_pending_travel(uuid),bb_game.start_club_travel(uuid,uuid,text,jsonb,jsonb),bb_game.settle_club_travel(uuid,uuid,integer,jsonb,integer,jsonb,jsonb),bb_game.refresh_travel_presence(uuid,uuid),bb_game.list_interrupted_travels(integer),bb_game.claim_automatic_travel(uuid,uuid,integer),bb_game.read_unacknowledged_travel(uuid),bb_game.acknowledge_travel_summary(uuid,uuid) TO ${role};
           GRANT SELECT(name_key) ON public.destinations TO ${role};
-          GRANT SELECT(name_key,description_key,availability_condition_code) ON public.outcomes TO ${role}`);
+          GRANT SELECT(name_key,description_key,availability_condition_code,narrative_mode,illustration_code) ON public.outcomes TO ${role}`);
         // ENT08: read-only configuration access; settlement remains disabled.
-        await db.query(`GRANT SELECT(code,trigger_code,condition_code,resolution_code,probability,cooldown_days,name_key) ON public.events TO ${role};
+        await db.query(`GRANT SELECT(code,trigger_code,condition_code,resolution_code,probability,cooldown_days,name_key,presentation_mode,opening_title_key,opening_description_key,opening_illustration_code,closing_title_key,closing_description_key,closing_illustration_code) ON public.events TO ${role};
           GRANT SELECT(code,type) ON public.triggers TO ${role};
           GRANT SELECT(code,target,metric,operator,value,archived) ON public.conditions TO ${role};
           GRANT SELECT(event_code,phase,effect_code,sort_order) ON public.event_effects TO ${role};
-          GRANT SELECT(code,method,dice_sides) ON public.resolutions TO ${role};
+          GRANT SELECT(code,method,dice_sides,automatic_choice_code) ON public.resolutions TO ${role};
           GRANT SELECT(code,face,weight,sort_order,next_resolution_code,resolution_code) ON public.outcomes TO ${role};
           GRANT SELECT(outcome_code,effect_code,sort_order) ON public.outcome_effects TO ${role};
           REVOKE SELECT ON public.effects FROM ${role};
