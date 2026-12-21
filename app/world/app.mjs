@@ -359,7 +359,7 @@ async function start() {
         button(destination.category==='P'?'Choisir ce village':'Destination non admissible','founding:'+view.destinationId,destination.category==='P');
       }else if (!isLab) {
         const option=destinationOption(view.destinationId);
-        const reason=({pending_choice:'Un voyage est déjà en cours.',invalid_configuration:'Configuration de voyage indisponible.',insufficient_treasury:'Trésorerie insuffisante.'})[option?.reason];
+        const reason=({pending_choice:'Un voyage est déjà en cours.',invalid_configuration:'Configuration de voyage indisponible.',insufficient_treasury:'Trésorerie insuffisante.',resolution_unavailable:option?.reasonDetail||'Une issue du voyage ne peut pas être résolue.'})[option?.reason];
         context('Club',[currentDestination?'Position actuelle : '+currentDestination.americanName:'État du club indisponible.',...(currentDestination?[travelLabel(view.destinationId)]:[]),...(reason?[reason]:[])]);
         if(view.destinationId!==currentDestination?.id){
           if(option&&travelOptions.treasuryCost!==null&&travelOptions.fatigueCost!==null)
