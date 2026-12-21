@@ -19,16 +19,25 @@ const context={trigger:'travel'};
 export async function resolveTravelSegment(db,{config,club,roster,previous=null,choiceCode=null,now}){
  assertTravelResources(config);
  const before=travelState(club,roster);
- const options={now,catalog:config};
+ const immersive=config.presentationMode==='immersive';
+ // Keep the shared engine authoritative; only postpone collective recovery.
+ const deferredEffect=e=>e.target==='all_characters'&&e.metric==='fatigue'&&e.value<0;
+ const catalog=immersive?{...config,plans:Object.fromEntries(Object.entries(config.plans).map(([id,plan])=>[id,{...plan,outcomes:plan.outcomes.map(row=>({...row,effects:(row.effects??[]).filter(code=>!deferredEffect(config.effects[code]))}))}]))}:config;
+ const options={now,catalog};
  const input={state:before,context,origin:'travel'};
  const segment=previous
   ?await resumeResolution(db,input,previous.continuation,choiceCode,options)
-  :await simulateResolution(db,{...input,...config.plans[config.event.resolution_code]},options);
+  :await simulateResolution(db,{...input,...catalog.plans[config.event.resolution_code]},options);
  const pending=segment.status==='pending_choice';
- const end=pending?{after:segment.after,trace:[]}:applyEffects(segment.after,config.endEffects,{now,origin:'travel'});
+ const deferred=immersive?[...(previous?.deferredEffects??[]),...segment.cascade.flatMap(entry=>{
+  const outcome=config.plans[entry.resolution_code].outcomes.find(row=>row.code===entry.outcome_code);
+  return (outcome.effects??[]).filter(code=>deferredEffect(config.effects[code]));
+ })]:[];
+ const end=pending?{after:segment.after,trace:[]}:applyEffects(segment.after,[...config.endEffects,...deferred.map(code=>config.effects[code])],{now,origin:'travel'});
  const after=end.after;
  const state={version:(previous?.version??0)+1,continuation:pending?segment.continuation:null,
   cascade:[...(previous?.cascade??[]),...segment.cascade],trace:[...(previous?.trace??[]),...segment.trace,...end.trace]};
+ if(immersive)state.deferredEffects=pending?deferred:[];
  return {state,choices:pending?segment.choices:[],pending,treasuryDelta:after.treasury-before.treasury,
   rosterFatigue:Object.fromEntries(after.roster.map(p=>[p.id,p.fatigue])),after:{treasury:after.treasury,roster:after.roster}};
 }
