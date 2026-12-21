@@ -331,6 +331,19 @@ async function start() {
     }
     if(!isLab&&!isFounding&&travelResult&&confirmingDestinationId===null){
       const roster=travelResult.roster??[];
+      const cascade=travelResult.cascade??[];
+      const faces=cascade.filter(step=>Number.isInteger(step.face)).map(step=>'Face '+step.face);
+      const changes=cascade.flatMap(step=>step.effects??[]).filter(effect=>effect.key==='treasury'&&Number.isFinite(effect.before)&&Number.isFinite(effect.after));
+      const delta=changes.reduce((sum,e)=>sum+e.after-e.before,0);
+      const signed=value=>(value>0?'+':'')+value.toLocaleString('fr-FR')+' PO';
+      const cost=travelResult.treasuryCost;
+      context('Bilan du voyage',[
+        ...(faces.length?['Tirage : '+faces.join(' → ')]:[]),
+        ...(travelResult.status==='pending_choice'?['Rencontre : '+(travelResult.eventName??'choix en attente')]:[]),
+        ...(changes.length?changes.map(e=>'Événement : '+signed(e.after-e.before)):['Aucune conséquence financière de la résolution à ce stade.']),
+        ...(Number.isFinite(cost)?['Coût du départ : '+cost.toLocaleString('fr-FR')+' PO',
+          (travelResult.status==='completed'?'Coût total : ':'Coût à ce stade : ')+signed(cost-delta).replace(/^\+/,'')]:[])
+      ]);
       context('Ressources du club',['Trésorerie : '+(travelOptions?.treasury??travelResult.treasury),
         ...(roster.length?['Fatigue des '+roster.length+' joueurs : '+Math.min(...roster.map(p=>p.fatigue))+' à '+Math.max(...roster.map(p=>p.fatigue))+' / 100']:[])]);
     }
