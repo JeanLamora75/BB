@@ -1,4 +1,4 @@
-import {stat,mkdir,writeFile,unlink} from 'node:fs/promises';
+import {stat,mkdir,writeFile,unlink,readFile} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
 import {resolveEventIllustration} from '../../events/illustrations.mjs';
 
@@ -106,4 +106,34 @@ export async function importEventIllustration(db,{code,name,category,bytes},{roo
   if(error.code==='23505')throw conflict('Code illustration déjà utilisé');
   throw error;
  }
+}
+
+export async function replaceEventIllustration(db,code,bytes,{root=new URL('../../../assets/ui/illustrations/',import.meta.url)}={}){
+ checkCode(code);
+ validateIllustrationUpload(bytes);
+ const filename='event-'+randomUUID()+'.webp';
+ const target=new URL(filename,root);
+ await mkdir(root,{recursive:true});
+ await writeFile(target,bytes,{flag:'wx',mode:0o644});
+ let result;
+ try{
+  result=await db.query('UPDATE public.event_illustrations SET filename=$2 WHERE code=$1 RETURNING *',[code,filename]);
+ }catch(error){
+  if(typeof error.code==='string'&&/^23/.test(error.code))await unlink(target);
+  throw error;
+ }
+ if(!result.rows.length){await unlink(target);throw missing();}
+ // Retain previous assets for snapshots and existing clients.
+ return result.rows[0];
+}
+export async function duplicateEventIllustration(db,sourceCode,{code,name,category},{root=new URL('../../../assets/ui/illustrations/',import.meta.url)}={}){
+ checkCode(sourceCode);checkCode(code);
+ const found=await db.query('SELECT filename FROM public.event_illustrations WHERE code=$1',[sourceCode]);
+ if(!found.rows.length)throw missing();
+ const filename=found.rows[0].filename;
+ if(!/^[a-z0-9][a-z0-9-]*[.]webp$/.test(filename))throw bad('Nom de fichier source invalide');
+ let bytes;
+ try{bytes=await readFile(new URL(filename,root));}
+ catch(error){if(error.code==='ENOENT')throw conflict('Fichier source absent');throw error;}
+ return importEventIllustration(db,{code,name,category,bytes},{root});
 }
