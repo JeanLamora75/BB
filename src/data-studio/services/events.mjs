@@ -1,6 +1,6 @@
 import {validateRecord} from './references.mjs';
 import {getResolution} from './resolutions.mjs';
-import {resumeResolution,simulateResolution,validateState,snapshot,isTrainingBonus,applyEffects,readEffects} from './simulation.mjs';
+import {resumeResolution,simulateResolution,validateState,snapshot,isTrainingBonus,applyEffects,readEffects,isDeferredTravelRecovery} from './simulation.mjs';
 const bad=message=>Object.assign(Error(message),{status:400});
 const triggerTypes=['daily','consume','equip','match_validated','training','travel'];
 const booleanKeys=['active','tavern_accessible','in_match','available'];
@@ -61,10 +61,11 @@ export async function previewEvent(db,input,random=Math.random,{now=Date.now()}=
   if(!trainingFatigueAllowed(state.fatigue,fatigueCost)){result.reason='fatigue_limit';return result;}
  }
  if(!input.forceOccurrence&&random()>=event.probability){result.reason='probability';return result;}
+ const deferTravelRecovery=presentationMode==='immersive'&&context.trigger==='travel';
  const start=applyEffects(state,phaseEffects('start'),{now});
- const simulation=await simulateResolution(db,{...resolution,state:start.after,origin:context.trigger==='training'?'training':null,forcedCode:input.forcedCode??null,conditionResults:input.conditionResults??{},context,presentationMode},{now});
- if(simulation.status==='pending_choice')return {...result,...simulation,before:state,trace:[...start.trace.map(x=>({...x,phase:'start'})),...simulation.trace],occurred:true,reason:'pending_choice',lastOccurrence:context.date,eventContinuation:{resolution:simulation.continuation,endEffects:phaseEffects('end'),context,origin:context.trigger==='training'?'training':null,message_key:event.name_key,...(presentationMode==='immersive'?{presentationMode}:{})}};
- const end=applyEffects(simulation.after,phaseEffects('end'),{now});
+ const simulation=await simulateResolution(db,{...resolution,state:start.after,origin:context.trigger==='training'?'training':null,forcedCode:input.forcedCode??null,conditionResults:input.conditionResults??{},context,presentationMode,deferTravelRecovery},{now});
+ if(simulation.status==='pending_choice')return {...result,...simulation,before:state,trace:[...start.trace.map(x=>({...x,phase:'start'})),...simulation.trace],occurred:true,reason:'pending_choice',lastOccurrence:context.date,eventContinuation:{resolution:simulation.continuation,endEffects:phaseEffects('end'),context,origin:context.trigger==='training'?'training':null,message_key:event.name_key,...(presentationMode==='immersive'?{presentationMode,deferredEffects:simulation.deferredEffects??[]}:{})}};
+ const end=applyEffects(simulation.after,[...phaseEffects('end'),...(simulation.deferredEffects??[])],{now});
  return {...result,...simulation,before:state,after:end.after,trace:[...start.trace.map(x=>({...x,phase:'start'})),...simulation.trace,...end.trace.map(x=>({...x,phase:'end'}))],occurred:true,reason:'occurred',notification:{message_key:event.name_key,read:false},lastOccurrence:context.date};
 }
 
@@ -74,10 +75,14 @@ export async function resumeEventPreview(db,input,{now=Date.now()}={}){
  if(!pending||!pending.resolution||!Array.isArray(pending.endEffects)||pending.endEffects.length>200||typeof pending.message_key!=='string'||!pending.context||!triggerTypes.includes(pending.context.trigger))throw bad('Continuation événementielle invalide');
  const presentationMode=pending.presentationMode??'legacy';
  if(!['legacy','immersive'].includes(presentationMode))throw bad('Mode de présentation invalide');
+ const deferTravelRecovery=presentationMode==='immersive'&&pending.context.trigger==='travel';
+ const previousDeferred=pending.deferredEffects??[];
+ if(!Array.isArray(previousDeferred)||previousDeferred.length>10000||!previousDeferred.every(e=>isDeferredTravelRecovery(e)&&Number.isSafeInteger(e.value))||(!deferTravelRecovery&&previousDeferred.length))throw bad('Récupérations différées invalides');
  const state=snapshot(validateState(input.state),now);
- const simulation=await resumeResolution(db,{state,context:pending.context,origin:pending.origin??null,conditionResults:input.conditionResults??{},presentationMode},pending.resolution,input.choiceCode,{now});
+ const simulation=await resumeResolution(db,{state,context:pending.context,origin:pending.origin??null,conditionResults:input.conditionResults??{},presentationMode,deferTravelRecovery},pending.resolution,input.choiceCode,{now});
+ const deferredEffects=[...previousDeferred,...(simulation.deferredEffects??[])];
  const result={...simulation,occurred:true,lastOccurrence:pending.context.date,notification:null};
- if(simulation.status==='pending_choice')return {...result,reason:'pending_choice',eventContinuation:{...pending,resolution:simulation.continuation}};
- const end=applyEffects(simulation.after,pending.endEffects,{now});
+ if(simulation.status==='pending_choice')return {...result,reason:'pending_choice',eventContinuation:{...pending,resolution:simulation.continuation,...(deferTravelRecovery?{deferredEffects}:{})}};
+ const end=applyEffects(simulation.after,[...pending.endEffects,...deferredEffects],{now});
  return {...result,status:'completed',reason:'occurred',after:end.after,trace:[...simulation.trace,...end.trace.map(x=>({...x,phase:'end'}))],notification:{message_key:pending.message_key,read:false}};
 }
