@@ -10,8 +10,23 @@ export function createEventModal({onAction}={}){
  const narrative=document.createElement('section');narrative.className='event-modal-narrative';
  const actions=document.createElement('section');actions.className='event-modal-actions';actions.setAttribute('aria-label','Actions');
  const status=document.createElement('p');status.className='event-modal-status';status.setAttribute('role','status');
- narrative.append(title);actions.append(status);dialog.append(banner,narrative,actions);
+ const description=document.createElement('p');description.className='event-modal-description';
+ const effects=document.createElement('ul');effects.className='event-modal-effects';effects.setAttribute('aria-label','Conséquences');
+ narrative.append(title,description,effects);actions.append(status);dialog.append(banner,narrative,actions);
  dialog.addEventListener('cancel',event=>event.preventDefault());
+ function setNarrative({heading='',text='',consequences=[]}={}){
+  title.textContent=String(heading);
+  description.textContent=String(text);
+  description.hidden=!description.textContent;
+  effects.replaceChildren();
+  for(const consequence of consequences){
+   const item=document.createElement('li');
+   item.textContent=String(consequence.label??'');
+   if(['beneficial','adverse','neutral'].includes(consequence.tone))item.dataset.tone=consequence.tone;
+   effects.append(item);
+  }
+  effects.hidden=!effects.childElementCount;
+ }
  let previousFocus=null;
  let imageGeneration=0;
  function setIllustration(code){
@@ -36,7 +51,7 @@ export function createEventModal({onAction}={}){
   render();
  }
  return {
-  element:dialog,banner,narrative,actions,title,status,setIllustration,
+  element:dialog,banner,narrative,actions,title,status,setIllustration,setNarrative,
   open(){
    if(dialog.open)return;
    previousFocus=document.activeElement;
