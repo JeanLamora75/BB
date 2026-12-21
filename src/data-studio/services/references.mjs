@@ -146,6 +146,9 @@ export async function saveRecord(db,table,input,code,options={}){
     SELECT $1::text UNION SELECT o.next_resolution_code FROM public.outcomes o JOIN reachable p ON p.code=o.resolution_code WHERE o.next_resolution_code IS NOT NULL
    ) SELECT r.code FROM reachable p LEFT JOIN public.resolutions r ON r.code=p.code WHERE r.code IS NULL OR (r.method='choice' AND NOT EXISTS(SELECT 1 FROM public.outcomes o WHERE o.resolution_code=r.code AND o.code=r.automatic_choice_code AND o.availability_condition_code IS NULL))`,[r.resolution_code]);
    if(graph.rows.length)throw invalid('Chaque résolution à choix immersive exige un choix automatique inconditionnel');
+   const {validateCascadeGraph,validateChoiceFallbacks}=await import('./resolutions.mjs');
+   await validateCascadeGraph(db,r.resolution_code);
+   await validateChoiceFallbacks(db);
   }
  }
  await validateExternalReferences(table,r,old,{...options,db});
