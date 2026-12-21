@@ -1,9 +1,39 @@
+import {attachIllustrationGallery} from '/editors/event-illustrations.mjs';
 export async function attachEventEditor({translate=k=>k,fields,panel,api,active,status,record,labelFor,allowedRow,simulationOnly=false,configurationOnly=false}){
  const get=k=>simulationOnly?{value:record[k]??'',addEventListener(){}}:fields.querySelector('[name="'+k+'"]');
  const q=k=>panel.querySelector('[data-'+k+']');
  const [effects,triggers,resolutions]=await Promise.all([api('/api/references/effects'),api('/api/references/triggers'),configurationOnly?Promise.resolve([]):api('/api/references/resolutions')]);if(!active())return null;
  const links=(record.systematic_effects??[]).map(x=>({...x}));
  if(!simulationOnly){
+ const mode=get('presentation_mode');
+ if(mode){
+  const immersive=document.createElement('details');immersive.className='sp-editor-section';immersive.dataset.immersiveConfiguration='';
+  const heading=document.createElement('summary');heading.textContent='Présentation immersive';immersive.append(heading);
+  const modeLabel=mode.closest('[data-field]');modeLabel.before(immersive);immersive.append(modeLabel);
+  const content=document.createElement('div');immersive.append(content);
+  const catalog=await api('/api/event-illustrations');if(!active())return null;
+  for(const [phase,title] of [['opening','Ouverture'],['closing','Conclusion']]){
+   const group=document.createElement('fieldset');const legend=document.createElement('legend');legend.textContent=title;group.append(legend);
+   for(const [suffix,label] of [['title_key','Clé du titre traduit'],['description_key','Clé du texte traduit'],['illustration_code','Illustration']]){
+    const input=get(phase+'_'+suffix);if(!input)continue;
+    const field=input.closest('[data-field]');field.firstChild.textContent=label;group.append(field);
+    if(suffix==='illustration_code'){
+     input.readOnly=true;
+     const preview=document.createElement('img');preview.className='asset-preview';preview.alt='';preview.width=1536;preview.height=512;
+     const hint=document.createElement('p');hint.className='hint';
+     const refresh=()=>{const item=catalog.find(e=>e.code===input.value);preview.hidden=!item?.available;if(item?.available)preview.src=item.src;else preview.removeAttribute('src');hint.textContent=item?.available?'':input.value?'Illustration absente ou indisponible':'Aucune illustration sélectionnée';};
+     preview.onerror=()=>{preview.hidden=true;hint.textContent='Illustration indisponible';};
+     const picker=document.createElement('div');const choose=document.createElement('button');choose.type='button';choose.textContent='Choisir dans la bibliothèque';
+     choose.onclick=async()=>{if(picker.childElementCount){picker.replaceChildren();return;}choose.disabled=true;try{await attachIllustrationGallery({container:picker,api,active,onSelect:entry=>{input.value=entry.code;picker.replaceChildren();refresh();input.dispatchEvent(new Event('change',{bubbles:true}));}});}catch(e){status(e.message,true);}finally{choose.disabled=false;}};
+     const clear=document.createElement('button');clear.type='button';clear.textContent='Dissocier';clear.onclick=()=>{input.value='';refresh();input.dispatchEvent(new Event('change',{bubbles:true}));};
+     field.append(preview,hint,choose,clear,picker);refresh();
+    }
+   }
+   content.append(group);
+  }
+  const sync=()=>{content.hidden=mode.value!=='immersive';};
+  mode.addEventListener('change',sync);immersive.open=mode.value==='immersive';sync();
+ }
  const section=document.createElement('section');section.className='sp-editor-section';section.dataset.systematicEffects='';
  function renderLinks(){
  section.replaceChildren();
