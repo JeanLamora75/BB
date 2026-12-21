@@ -4,20 +4,22 @@ export async function attachResolutionEditor({translate=k=>k,readTranslation=()=
  const get=k=>fields.querySelector('[name="'+k+'"]');
  const code=get('code'),method=get('method'),sides=get('dice_sides');
  const tbody=panel.querySelector('tbody'),result=panel.querySelector('[data-result]'),forced=panel.querySelector('[data-forced]');
- let entries=[],serial=0;const collapsed=new WeakSet();
+ let entries=[],serial=0,automaticChoice=null;const collapsed=new WeakSet();
  const table=tbody.closest('table');panel.querySelector('[data-resolution-cards]')?.remove();const cards=document.createElement('div');cards.dataset.resolutionCards='';cards.style.cssText='display:grid;gap:12px;margin:12px 0';table.after(cards);table.style.display='none';
  const effects=await api('/api/references/effects');if(!active())return null;
  const resolutions=await api('/api/references/resolutions');if(!active())return null;
  const conditions=await api('/api/references/conditions');if(!active())return null;
+ const illustrations=await api('/api/event-illustrations');if(!active())return null;
  const effectLabels={health_delta:'Santé',health_restore:'Restauration',strength_delta:'Force',reputation_delta:'Réputation',treasury_delta:'Trésorerie'};
  const effectLabel=e=>labelFor('effects',e);
  const sorted=(rows,label)=>[...rows].sort((a,b)=>label(a).localeCompare(label(b),undefined,{sensitivity:'base',numeric:true}));
  const choiceOption=[...method.options].find(o=>o.value==='choice');if(choiceOption&&choiceOption.textContent==='choice')choiceOption.textContent='Choix';
  const source=record.code||record.sourceCode;
- if(source){const saved=await api('/api/mechanics/resolutions/'+source);if(!active())return null;entries=saved.outcomes.map(x=>({...x,code:duplicate?code.value+'_'+(saved.outcomes.indexOf(x)+1):x.code,original:!duplicate,...(duplicate?{_source_name_key:x.name_key,_source_description_key:x.description_key,name_key:null,description_key:null}:{}),effects:[...(x.effects??[])]}));}
+ if(source){const saved=await api('/api/mechanics/resolutions/'+source);if(!active())return null;automaticChoice=saved.resolution?.automatic_choice_code??null;entries=saved.outcomes.map(x=>({...x,code:duplicate?code.value+'_'+(saved.outcomes.indexOf(x)+1):x.code,original:!duplicate,...(duplicate?{_source_name_key:x.name_key,_source_description_key:x.description_key,name_key:null,description_key:null}:{}),effects:[...(x.effects??[])]}));}
+ if(duplicate&&automaticChoice){const index=entries.findIndex(x=>x.code===automaticChoice);automaticChoice=index>=0?entries[index].code:null;}
  const make=(face=null,weight=null)=>({code:'',face,weight,original:false,effects:[],next_resolution_code:null});
  function payload(){
-  return {resolution:{code:code.value,method:method.value,dice_sides:method.value==='dice'?Number(sides.value):null},outcomes:entries.map(x=>({code:x.code,face:method.value==='dice'?x.face:null,weight:method.value==='weighted'?x.weight:null,effects:[...x.effects],next_resolution_code:x.next_resolution_code??null,...(method.value==='choice'?{name_key:x.name_key??'',description_key:x.description_key??'',availability_condition_code:x.availability_condition_code||null}:{})}))};
+  return {resolution:{code:code.value,method:method.value,dice_sides:method.value==='dice'?Number(sides.value):null,automatic_choice_code:method.value==='choice'&&entries.some(x=>x.code===automaticChoice&&!x.availability_condition_code)?automaticChoice:null},outcomes:entries.map(x=>({code:x.code,face:method.value==='dice'?x.face:null,weight:method.value==='weighted'?x.weight:null,effects:[...x.effects],next_resolution_code:x.next_resolution_code??null,narrative_mode:method.value==='choice'?'narrative':x.narrative_mode??'narrative',illustration_code:x.illustration_code??null,...(method.value==='choice'?{name_key:x.name_key??'',description_key:x.description_key??'',availability_condition_code:x.availability_condition_code||null}:{})}))};
  }
  function render(){
   tbody.replaceChildren();cards.replaceChildren();forced.replaceChildren(new Option('— Choisir —',''));result.textContent='';
@@ -54,7 +56,7 @@ export async function attachResolutionEditor({translate=k=>k,readTranslation=()=
      }
      const details=document.createElement('details'),caption=document.createElement('summary');caption.textContent='Clé technique';const technicalKey=document.createElement('code');technicalKey.textContent=row[key];details.append(caption,technicalKey);wrapper.append(details);td.append(wrapper);
     }
-    const condition=document.createElement('select');condition.setAttribute('aria-label','Condition de disponibilité du choix '+(i+1));condition.add(new Option('— Sans condition —',''));for(const c of sorted(conditions.filter(c=>!c.archived&&(allowedRow(c)||c.code===row.availability_condition_code)),c=>labelFor('conditions',c)))condition.add(new Option(labelFor('conditions',c),c.code));if(row.availability_condition_code&&![...condition.options].some(o=>o.value===row.availability_condition_code))condition.add(new Option(row.availability_condition_code,row.availability_condition_code));const conditionLabel=document.createElement('label');conditionLabel.textContent='Disponibilité';conditionLabel.style.display='block';condition.style.width='100%';conditionLabel.append(condition);condition.value=row.availability_condition_code??'';condition.onchange=()=>{row.availability_condition_code=condition.value||null;serial++;result.textContent='';};td.append(conditionLabel);tr.append(td);
+    const condition=document.createElement('select');condition.setAttribute('aria-label','Condition de disponibilité du choix '+(i+1));condition.add(new Option('— Sans condition —',''));for(const c of sorted(conditions.filter(c=>!c.archived&&(allowedRow(c)||c.code===row.availability_condition_code)),c=>labelFor('conditions',c)))condition.add(new Option(labelFor('conditions',c),c.code));if(row.availability_condition_code&&![...condition.options].some(o=>o.value===row.availability_condition_code))condition.add(new Option(row.availability_condition_code,row.availability_condition_code));const conditionLabel=document.createElement('label');conditionLabel.textContent='Disponibilité';conditionLabel.style.display='block';condition.style.width='100%';conditionLabel.append(condition);condition.value=row.availability_condition_code??'';condition.onchange=()=>{row.availability_condition_code=condition.value||null;if(row.availability_condition_code&&automaticChoice===row.code)automaticChoice=null;serial++;render();};td.append(conditionLabel);tr.append(td);
    }else{const td=document.createElement('div');td.textContent='Unique';tr.append(td);}
    const links=document.createElement('div');links.className='effect-links';
    const list=document.createElement('ol');
@@ -86,7 +88,17 @@ export async function attachResolutionEditor({translate=k=>k,readTranslation=()=
    controls.append(labelBlock('Résolution secondaire',secondary));secondary.style.width='100%';
    const effectBox=labelBlock('Effets associés (dans l’ordre)',links);effectBox.append(addGroup);select.style.flex='1';select.style.minWidth='0';addGroup.style.cssText='display:flex;gap:8px;align-items:center';
    const footer=document.createElement('div');footer.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:12px';remove.textContent='Supprimer ce résultat';remove.className='secondary';footer.append(technical,remove);
-   tr.replaceChildren();if(isChoice)tr.append(parameter);else if(method.value!=='fixed')tr.append(labelBlock(method.value==='dice'?'Face':'Poids',parameter));tr.append(effectBox,controls,footer);card.append(tr);cards.append(card);
+   tr.replaceChildren();if(isChoice)tr.append(parameter);else if(method.value!=='fixed')tr.append(labelBlock(method.value==='dice'?'Face':'Poids',parameter));tr.append(effectBox,controls);
+   const immersive=document.createElement('details');const caption=document.createElement('summary');caption.textContent='Présentation immersive';immersive.append(caption);
+   const modeLabel=document.createElement('label');modeLabel.textContent='Mode narratif';const mode=document.createElement('select');mode.add(new Option('Narratif','narrative'));if(!isChoice)mode.add(new Option('Silencieux','silent'));mode.value=isChoice?'narrative':row.narrative_mode??'narrative';mode.onchange=()=>{row.narrative_mode=mode.value;serial++;};modeLabel.append(mode);immersive.append(modeLabel);
+   const imageLabel=document.createElement('label');imageLabel.textContent='Illustration';const image=document.createElement('select');image.add(new Option('— Illustration de secours —',''));
+   for(const entry of illustrations.filter(e=>!e.archived||e.code===row.illustration_code))image.add(new Option(entry.name+(entry.available?'':' · fichier absent'),entry.code));
+   if(row.illustration_code&&![...image.options].some(o=>o.value===row.illustration_code))image.add(new Option(row.illustration_code,row.illustration_code));
+   image.value=row.illustration_code??'';const preview=document.createElement('img');preview.className='asset-preview';preview.alt='';preview.width=1536;preview.height=512;
+   const refreshImage=()=>{const entry=illustrations.find(e=>e.code===image.value);preview.hidden=!entry?.available;if(entry?.available)preview.src=entry.src;else preview.removeAttribute('src');};preview.onerror=()=>{preview.hidden=true;};
+   image.onchange=()=>{row.illustration_code=image.value||null;serial++;refreshImage();};imageLabel.append(image,preview);immersive.append(imageLabel);refreshImage();
+   if(isChoice){const fallback=document.createElement('label');fallback.textContent='Choix automatique par défaut';const check=document.createElement('input');check.type='checkbox';check.checked=automaticChoice===row.code;check.disabled=!!row.availability_condition_code;check.onchange=()=>{automaticChoice=check.checked?row.code:null;serial++;render();};fallback.prepend(check);immersive.append(fallback);}
+   tr.append(immersive,footer);card.append(tr);cards.append(card);
   }
   syncForced();
  }
