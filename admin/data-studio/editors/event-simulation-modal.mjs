@@ -3,7 +3,7 @@ import {createEventModal} from '/app/shared/event-modal.mjs';
 // Presentation adapter only: the existing simulator owns all fictitious state and resolution.
 export function createEventSimulationModal({onStart,onChoice,onInterrupt,onComplete=()=>{},translate=k=>k,illustrationCatalog=null}={}){
  if(typeof onStart!=='function'||typeof onChoice!=='function')throw new TypeError('Simulation callbacks required');
- let configuration=null,queue=[],pendingResult=null;
+ let configuration=null,queue=[],pendingResult=null,history=[];
  const message=(key,fallback='')=>key?(translate(key)||fallback):fallback;
  const signed=n=>(n>0?'+':'')+new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1}).format(n);
  function describeEffect(e){
@@ -60,15 +60,23 @@ export function createEventSimulationModal({onStart,onChoice,onInterrupt,onCompl
     modal.present({status:'CHOICE',illustrationCatalog,illustrationCode:result.illustrationCode??'event_default',narrative:{heading:'Choix à effectuer'},resources:{treasury:after.treasury},choices:(result.choices??[]).map(choice=>({code:choice.code,label:message(choice.name_key,choice.code),description:message(choice.description_key),available:choice.available===true,reason:choice.reason,effects:(choice.presentationEffects??[]).map(describeEffect)}))});
    }else{
     const rows=[];
+    const treasuryChanges=history.filter(e=>e.key==='treasury'&&Number.isFinite(e.before)&&Number.isFinite(e.after)).map(e=>e.after-e.before);
+    const spent=treasuryChanges.reduce((sum,n)=>sum+Math.max(0,-n),0),earned=treasuryChanges.reduce((sum,n)=>sum+Math.max(0,n),0);
+    rows.push({label:'Dépenses',value:spent+' PO'},{label:'Gains',value:earned+' PO'});
     if(Number.isFinite(after.treasury))rows.push({label:'Trésorerie fictive',value:after.treasury+' PO'});
-    if(after.roster?.length)rows.push({label:'Fatigue moyenne',value:(after.roster.reduce((sum,p)=>sum+p.fatigue,0)/after.roster.length).toFixed(1)+' / 100'});
+    if(after.roster?.length){
+     const average=after.roster.reduce((sum,p)=>sum+p.fatigue,0)/after.roster.length;
+     rows.push({label:'Fatigue moyenne finale',value:average.toFixed(1)+' / 100'});
+     if(Number.isFinite(configuration.initialFatigue))rows.push({label:'Variation moyenne réelle',value:signed(average-configuration.initialFatigue)+' points'});
+    }
     modal.present({status:'COMPLETED',illustrationCatalog,illustrationCode:configuration.closing_illustration_code,narrative:{heading:message(configuration.closing_title_key,'Simulation terminée'),text:message(configuration.closing_description_key)},summary:{rows,automatic:result.executionMode==='automatic',automaticChoices:result.automaticChoices??[]},progression:{type:'complete',label:'Revenir au simulateur'}});
    }
  }
  return {
-  open(event,state){configuration={...event,treasury:state.treasury};queue=[];pendingResult=null;interrupt.hidden=true;opening();modal.open();},
+  open(event,state){configuration={...event,treasury:state.treasury,initialFatigue:state.roster?.length?state.roster.reduce((sum,p)=>sum+p.fatigue,0)/state.roster.length:null};queue=[];pendingResult=null;history=[];interrupt.hidden=true;opening();modal.open();},
   presentResult(result){
    pendingResult=result;
+   history.push(...(result.trace??[]));
    queue=result.executionMode==='automatic'?[]:(result.cascade??[]).filter(step=>step.presentation?.narrativeMode==='narrative');
    advancePresentation();
   }
