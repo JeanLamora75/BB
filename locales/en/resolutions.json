@@ -16,5 +16,16 @@
   },
   "res_cf03c6fa2d2d49cc8e4fb34e4349ba0a": {
     "name": "Travel Random Resolution"
+  },
+  "res_af701e5f8a284fb9a68f1031198ab86e_d41d0aa497cd": {
+    "name": "Buy supplies",
+    "description": "Buy supplies for 300 gold coins"
+  },
+  "res_af701e5f8a284fb9a68f1031198ab86e_4878a338c82f": {
+    "name": "Continue the journey",
+    "description": "Continue without buying supplies."
+  },
+  "res_af701e5f8a284fb9a68f1031198ab86e": {
+    "name": "Travel Choice Resolution"
   }
 }

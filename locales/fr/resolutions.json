@@ -1,0 +1,10 @@
+{
+  "res_af701e5f8a284fb9a68f1031198ab86e_d41d0aa497cd": {
+    "name": "Acheter des provisions",
+    "description": "Acheter des provisions pour 300 PO."
+  },
+  "res_af701e5f8a284fb9a68f1031198ab86e_4878a338c82f": {
+    "name": "Poursuivre le voyage",
+    "description": "Continuer sans acheter de provisions."
+  }
+}
