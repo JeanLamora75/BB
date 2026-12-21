@@ -115,6 +115,6 @@ export function classifyRequestTarget(target) {
   if (gameRoutes.includes(path)) return { kind: 'private-page', path };
   if (publicRoutes.includes(path)) return { kind: 'public-page', path };
   if (isWorldResource(path)) return {kind:'private-world',path};
-  if (Object.hasOwn(presentationAssets,path)) return { kind: 'public-asset', path };
+  if (resolvePresentationAsset(path)) return { kind: 'public-asset', path };
   return null;
 }
