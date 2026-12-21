@@ -26,7 +26,7 @@ export async function migrateGameSchema(admin,secrets,target) {
   const settlementChecksum=createHash('sha256').update(settlementSql).digest('hex');
   const receiptsSql=await readFile(new URL('../server/persistence/migrations/009-club-command-receipts.sql',import.meta.url),'utf8');
   const receiptsChecksum=createHash('sha256').update(receiptsSql).digest('hex');
-  const travelMigrations=await Promise.all(['010-club-travels.sql','011-travel-locks.sql','012-travel-settlement.sql','013-event-narrative.sql','014-event-narrative-settlement.sql','015-travel-presence.sql','016-travel-interruption.sql','017-travel-automatic.sql','018-travel-summary.sql','019-event-presentation-config.sql'].map(async(name,i)=>{
+  const travelMigrations=await Promise.all(['010-club-travels.sql','011-travel-locks.sql','012-travel-settlement.sql','013-event-narrative.sql','014-event-narrative-settlement.sql','015-travel-presence.sql','016-travel-interruption.sql','017-travel-automatic.sql','018-travel-summary.sql','019-event-presentation-config.sql','020-event-illustration-catalog.sql'].map(async(name,i)=>{
     const sql=await readFile(new URL('../server/persistence/migrations/'+name,import.meta.url),'utf8');
     return {version:10+i,sql,checksum:createHash('sha256').update(sql).digest('hex')};
   }));
@@ -96,7 +96,9 @@ export async function migrateGameSchema(admin,secrets,target) {
           GRANT SELECT(name_key) ON public.destinations TO ${role};
           GRANT SELECT(name_key,description_key,availability_condition_code,narrative_mode,illustration_code) ON public.outcomes TO ${role}`);
         // ENT08: read-only configuration access; settlement remains disabled.
-        await db.query(`GRANT SELECT(code,trigger_code,condition_code,resolution_code,probability,cooldown_days,name_key,presentation_mode,opening_title_key,opening_description_key,opening_illustration_code,closing_title_key,closing_description_key,closing_illustration_code) ON public.events TO ${role};
+        await db.query(`GRANT SELECT ON public.event_illustrations TO ${role};
+          GRANT SELECT, INSERT, UPDATE, DELETE ON public.event_illustrations TO ${target==='app'?'bb_app':'bb_test'};
+          GRANT SELECT(code,trigger_code,condition_code,resolution_code,probability,cooldown_days,name_key,presentation_mode,opening_title_key,opening_description_key,opening_illustration_code,closing_title_key,closing_description_key,closing_illustration_code) ON public.events TO ${role};
           GRANT SELECT(code,type) ON public.triggers TO ${role};
           GRANT SELECT(code,target,metric,operator,value,archived) ON public.conditions TO ${role};
           GRANT SELECT(event_code,phase,effect_code,sort_order) ON public.event_effects TO ${role};
