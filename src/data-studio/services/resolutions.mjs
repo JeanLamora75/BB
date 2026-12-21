@@ -124,6 +124,7 @@ export async function storeResolution(db,input,existingCode=null,confirmed=false
   }
   await validateCascadeGraph(client,resolution.code);
   await validateChoiceFallbacks(client);
+  await validateImmersiveResolutionGraphs(client);
   return getResolution(client,resolution.code);
  });
 }
@@ -157,4 +158,20 @@ export async function validateChoiceFallbacks(db){
   memo.set(id,result);return result;
  }
  for(const [id,plan] of plans)if(plan.method==='choice'&&!safePlan(id))throw bad('Aucune branche de secours sans coût ni condition : '+id);
+}
+
+/** Recheck published immersive graphs inside the same transaction as a resolution edit. */
+export async function validateImmersiveResolutionGraphs(db){
+ const {rows}=await db.query(`WITH RECURSIVE reachable(event_code,code) AS (
+  SELECT code,resolution_code FROM public.events WHERE presentation_mode='immersive'
+  UNION
+  SELECT p.event_code,o.next_resolution_code FROM reachable p JOIN public.outcomes o ON o.resolution_code=p.code WHERE o.next_resolution_code IS NOT NULL
+ )
+ SELECT DISTINCT p.event_code,p.code FROM reachable p
+ LEFT JOIN public.resolutions r ON r.code=p.code
+ WHERE r.code IS NULL OR NOT EXISTS(SELECT 1 FROM public.outcomes o WHERE o.resolution_code=p.code)
+ OR (r.method='choice' AND NOT EXISTS(SELECT 1 FROM public.outcomes o WHERE o.resolution_code=r.code AND o.code=r.automatic_choice_code AND o.availability_condition_code IS NULL AND o.narrative_mode='narrative'))`);
+ if(rows.length)throw bad('Configuration immersive incompatible : '+rows[0].event_code+' / '+rows[0].code);
+ const roots=await db.query("SELECT DISTINCT resolution_code FROM public.events WHERE presentation_mode='immersive'");
+ for(const root of roots.rows)await validateCascadeGraph(db,root.resolution_code);
 }
