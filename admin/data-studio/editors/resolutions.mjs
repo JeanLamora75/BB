@@ -116,8 +116,40 @@ export async function attachResolutionEditor({translate=k=>k,readTranslation=()=
    if(isChoice){const fallback=document.createElement('label');fallback.textContent='Choix automatique par défaut';const check=document.createElement('input');check.type='checkbox';check.checked=automaticChoice===row.code;check.disabled=!!row.availability_condition_code;check.onchange=()=>{automaticChoice=check.checked?row.code:null;serial++;render();};fallback.prepend(check);immersive.append(fallback);}
    tr.append(immersive,footer);card.append(tr);cards.append(card);
   }
-  syncForced();
+  syncForced();refreshWarnings();
  }
+ function refreshWarnings(){
+  let warning=panel.querySelector('[data-immersive-warnings]');
+  if(!warning){warning=document.createElement('div');warning.dataset.immersiveWarnings='';warning.setAttribute('role','status');cards.before(warning);}
+  const messages=[];
+  if(method.value==='choice'){
+   if(entries.length>4)messages.push('Plus de quatre choix : la présentation immersive utilisera une liste verticale.');
+   const fallback=entries.find(x=>x.code===automaticChoice);
+   if(!fallback)messages.push('Aucun choix automatique désigné : incompatible avec un événement immersif.');
+   else{
+    if(fallback.availability_condition_code)messages.push('Le choix automatique doit être inconditionnel.');
+    const unsafe=fallback.effects.some(id=>{const e=effects.find(x=>x.code===id);return !e||!(e.modality==='instant'&&e.type==='stat_delta'&&((e.target==='team'&&e.metric==='treasury'&&Number(e.value)===0)||(e.target==='all_characters'&&e.metric==='fatigue'&&Number.isInteger(e.value))));});
+    if(unsafe)messages.push('Le choix automatique comporte des effets à vérifier : sa gratuité doit être garantie.');
+    if(fallback.next_resolution_code)messages.push('La gratuité et la terminaison de la cascade automatique seront vérifiées côté serveur.');
+   }
+  }
+  for(const row of entries){
+   if(row.illustration_code&&!illustrations.some(e=>e.code===row.illustration_code&&e.available))messages.push(row.code+' : illustration indisponible.');
+   if(row.narrative_mode!=='silent'||method.value==='choice'){
+    for(const key of ['name_key','description_key']){
+     if(!row[key])continue;
+     for(const language of ['en','fr']){
+      const saved=readTranslation(row['_source_'+key]??row[key],language);
+      const value=row[key+'_'+language]??(saved?.source===language?saved.text:'');
+      if(!value.trim())messages.push(row.code+' : traduction '+language.toUpperCase()+' manquante.');
+      else if(value.length>(key==='name_key'?100:600))messages.push(row.code+' : texte '+language.toUpperCase()+' potentiellement trop long.');
+     }
+    }
+   }
+  }
+  warning.replaceChildren(...messages.map(message=>{const p=document.createElement('p');p.className='hint';p.textContent=message;return p;}));warning.hidden=!messages.length;
+ }
+ cards.addEventListener('input',refreshWarnings);cards.addEventListener('change',refreshWarnings);
  function syncForced(){const v=forced.value;forced.replaceChildren(new Option('— Choisir —',''));for(const x of entries)if(x.code)forced.add(new Option(method.value==='dice'?'Face '+x.face:method.value==='fixed'?'Résultat unique':method.value==='choice'?(x.name_key_fr||x.name_key_en||translate(x.name_key)||x.code):'Résultat '+(entries.indexOf(x)+1),x.code));forced.value=v;}
  function generate(){
   const n=method.value==='fixed'?1:Number(sides.value);
