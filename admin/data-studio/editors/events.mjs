@@ -1,3 +1,4 @@
+import {createEventSimulationModal} from '/editors/event-simulation-modal.mjs';
 import {attachIllustrationGallery} from '/editors/event-illustrations.mjs';
 export async function attachEventEditor({translate=k=>k,fields,panel,api,active,status,record,labelFor,allowedRow,simulationOnly=false,configurationOnly=false}){
  const get=k=>simulationOnly?{value:record[k]??'',addEventListener(){}}:fields.querySelector('[name="'+k+'"]');
@@ -111,9 +112,10 @@ export async function attachEventEditor({translate=k=>k,fields,panel,api,active,
  const simulationMode=document.createElement('select');simulationMode.add(new Option('Technique — état avant / après','technical'));simulationMode.add(new Option('Immersive — modale événementielle','immersive'));simulationMode.options[1].disabled=true;
  const modeHint=document.createElement('span');modeHint.className='hint';modeHint.textContent='Le mode immersif sera disponible après raccordement de la modale. Les deux modes utiliseront uniquement un état fictif.';
  simulationModeLabel.append(simulationMode,modeHint);q('run').parentElement.before(simulationModeLabel);
+ let immersiveSession=null;
  const choicesPanel=document.createElement('div');choicesPanel.dataset.eventChoices='';q('result').after(choicesPanel);
  function renderChoices(choices=[]){choicesPanel.replaceChildren();for(const choice of choices){const b=document.createElement('button');b.type='button';b.textContent=(translate(choice.name_key)||choice.code)+(choice.available?'':' — '+choice.reason);b.title=translate(choice.description_key)||'';b.disabled=!choice.available;b.onclick=()=>runChoice(choice.code);choicesPanel.append(b);}}
- async function runChoice(choiceCode){if(busy||!pending)return;busy=true;choicesPanel.querySelectorAll('button').forEach(b=>b.disabled=true);try{const p=await api('/api/mechanics/events/resume','POST',{state,eventContinuation:pending,choiceCode});if(!active())return;acceptResult(p);}catch(e){if(active()){showError(e);renderChoices(pendingChoices);}}finally{busy=false;if(active())q('run').disabled=!!pending;}}
+ async function runChoice(choiceCode){if(busy||!pending)return;busy=true;choicesPanel.querySelectorAll('button').forEach(b=>b.disabled=true);try{const p=await api('/api/mechanics/events/resume','POST',{state,eventContinuation:pending,choiceCode});if(!active())return;acceptResult(p);immersiveSession?.presentResult(p);}catch(e){if(active()){showError(e);renderChoices(pendingChoices);}if(immersiveSession)throw e;}finally{busy=false;if(active())q('run').disabled=!!pending||!!immersiveSession;}}
  let pendingChoices=[];
  function acceptResult(p){state=p.after;history.push(...(p.cascade??[]));pending=p.eventContinuation??null;pendingChoices=p.choices??[];renderChoices(pendingChoices);renderState(initial??p.before,p.after,history);q('result').textContent=pending?'Choix en attente':'Événement résolu';lastOccurrence=p.lastOccurrence;notification=p.notification;q('notification').textContent=notification?(translate(notification.message_key)||notification.message_key)+' — non lue':'Aucune notification';q('read').disabled=!notification;q('run').disabled=!!pending;}
  const effectName=code=>labelFor('effects',effects.find(e=>e.code===code)??{code});
@@ -150,7 +152,7 @@ export async function attachEventEditor({translate=k=>k,fields,panel,api,active,
  const showError=e=>{q('error').textContent='Erreur : '+e.message;q('error').hidden=false;};
  q('reset').onclick=()=>{if(!busy)try{reset();}catch(e){showError(e);}};
  q('read').onclick=()=>{if(notification&&!busy){notification={...notification,read:true};q('notification').textContent=(translate(notification.message_key)||notification.message_key)+' — lue (aucun effet réappliqué)';q('read').disabled=true;}};
- q('run').onclick=async()=>{
+ async function runSimulation(){
   if(busy||pending)return;busy=true;q('run').disabled=true;q('error').hidden=true;
   const n=++revision;
   try{
@@ -160,13 +162,29 @@ export async function attachEventEditor({translate=k=>k,fields,panel,api,active,
    if(context.trigger==='travel'&&!state.roster)throw Error('Réinitialiser la simulation pour définir l’effectif fictif');
    const p=await api('/api/mechanics/events/preview','POST',{event,context,state,...(simulationOnly?{}:{systematic_effects:links}),forceOccurrence:q('force').checked,forcedCode:q('forced').value||null});
    if(!active()||n!==revision)return;
-   if(p.status==='pending_choice'){initial=p.before;history=[];acceptResult(p);return;}
+   if(p.status==='pending_choice'){initial=p.before;history=[];acceptResult(p);immersiveSession?.presentResult(p);return;}
    if(p.occurred)state=p.after;
    const reasons={insufficient_treasury:'Trésorerie insuffisante',fatigue_limit:'Limite de fatigue dépassée (100 maximum)',medical_unavailability:'Indisponibilité médicale active',active_training_bonus:'Bonus d’entraînement déjà actif',trigger:'Déclencheur différent',condition:'Condition non satisfaite',cooldown:'Carence ou occurrence quotidienne déjà traitée',probability:'Tirage de probabilité négatif',occurred:'Événement survenu'};
    q('result').textContent=(reasons[p.reason]??p.reason)+ (context.trigger==='travel'?' · Trésorerie '+p.before.treasury+' → '+p.after.treasury+' PO':' · Fatigue '+p.before.effective.fatigue+' → '+p.after.effective.fatigue+' · ST '+p.before.strength+' → '+p.after.strength+' · Moral '+p.after.effective.morale+' · Popularité '+p.after.effective.popularity+' · Blessures '+(p.after.injuries.join(', ')||'aucune'))+(p.outcome?' · '+(p.outcome.face!=null?'Face '+p.outcome.face:'Résultat sélectionné'):'')+(p.trace.length?' · '+p.trace.map(traceLabel).join(' ; '):'');
    renderState(p.before,p.after,p.cascade??[]);
    if(p.occurred){lastOccurrence=p.lastOccurrence;notification=p.notification;q('notification').textContent=(translate(notification.message_key)||notification.message_key)+' — non lue';q('read').disabled=false;}
-  }catch(e){if(active()){showError(e);q('result').textContent='Simulation interrompue — état conservé';renderState(state,state);}}finally{busy=false;if(active())q('run').disabled=!!pending;}
+   immersiveSession?.presentResult(p);
+  }catch(e){if(active()){showError(e);q('result').textContent='Simulation interrompue — état conservé';renderState(state,state);}if(immersiveSession)throw e;}finally{busy=false;if(active())q('run').disabled=!!pending;}
+ }
+ q('run').onclick=async()=>{
+  if(busy||pending||immersiveSession)return;
+  if(simulationMode.value!=='immersive')return runSimulation();
+  try{
+   busy=true;q('run').disabled=true;
+   const catalog=await api('/api/event-illustrations');if(!active())return;
+   const illustrationCatalog=Object.fromEntries(catalog.map(e=>[e.code,e.filename??e.file]));
+   const configuration=Object.fromEntries(['opening_title_key','opening_description_key','opening_illustration_code','closing_title_key','closing_description_key','closing_illustration_code'].map(key=>[key,get(key)?.value??record[key]??null]));
+   const css='/static/roughby-event-modal.css';
+   if(!document.querySelector('link[href="'+css+'"]')){const link=document.createElement('link');link.rel='stylesheet';link.href=css;document.head.append(link);}
+   immersiveSession=createEventSimulationModal({translate,illustrationCatalog,onStart:runSimulation,onChoice:runChoice,onComplete:()=>{immersiveSession=null;simulationMode.disabled=false;q('run').disabled=!!pending;}});
+   simulationMode.disabled=true;immersiveSession.open(configuration,state);
+  }catch(e){immersiveSession=null;simulationMode.disabled=false;showError(e);}
+  finally{busy=false;if(active())q('run').disabled=!!pending||!!immersiveSession;}
  };
  q('initial-treasury').value='1000';q('initial-fatigue').value='50';q('date').value='2026-01-01';q('run').disabled=false;panel.hidden=false;reset();await refresh();return ()=>links.map(x=>({...x}));
 }
