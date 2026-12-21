@@ -21,7 +21,7 @@ function travelCatalog(config){
  return config.presentationMode==='immersive'?{...config,plans:Object.fromEntries(Object.entries(config.plans).map(([id,plan])=>[id,{...plan,outcomes:plan.outcomes.map(row=>({...row,effects:(row.effects??[]).filter(code=>!deferredEffect(config.effects[code]))}))}]))}:config;
 }
 
-export async function resolveTravelSegment(db,{config,club,roster,previous=null,choiceCode=null,now}){
+export async function resolveTravelSegment(db,{config,club,roster,previous=null,choiceCode=null,now,holdFinalization=false}){
  assertTravelResources(config);
  const before=travelState(club,roster);
  const immersive=config.presentationMode==='immersive';
@@ -36,12 +36,14 @@ export async function resolveTravelSegment(db,{config,club,roster,previous=null,
   const outcome=config.plans[entry.resolution_code].outcomes.find(row=>row.code===entry.outcome_code);
   return (outcome.effects??[]).filter(code=>deferredEffect(config.effects[code]));
  })]:[];
- const end=pending?{after:segment.after,trace:[]}:applyEffects(segment.after,[...config.endEffects,...deferred.map(code=>config.effects[code])],{now,origin:'travel'});
+ const awaitingFinalization=immersive&&holdFinalization&&!pending;
+ const end=pending||awaitingFinalization?{after:segment.after,trace:[]}:applyEffects(segment.after,[...config.endEffects,...deferred.map(code=>config.effects[code])],{now,origin:'travel'});
  const after=end.after;
  const state={version:(previous?.version??0)+1,continuation:pending?segment.continuation:null,
   cascade:[...(previous?.cascade??[]),...segment.cascade],trace:[...(previous?.trace??[]),...segment.trace,...end.trace]};
- if(immersive)state.deferredEffects=pending?deferred:[];
- return {state,choices:pending?segment.choices:[],pending,treasuryDelta:after.treasury-before.treasury,
+ if(immersive)state.deferredEffects=pending||awaitingFinalization?deferred:[];
+ if(awaitingFinalization)state.awaitingFinalization=true;
+ return {state,choices:pending?segment.choices:[],pending:pending||awaitingFinalization,treasuryDelta:after.treasury-before.treasury,
   rosterFatigue:Object.fromEntries(after.roster.map(p=>[p.id,p.fatigue])),after:{treasury:after.treasury,roster:after.roster}};
 }
 export async function readTravelChoices(db,{config,club,roster,state,now}){
@@ -51,4 +53,17 @@ export async function readTravelChoices(db,{config,club,roster,state,now}){
  const catalog=travelCatalog(config);
  return availableChoices(db,{...catalog.plans[c.resolution_code],state:travelState(club,roster),context,origin:'travel'},
   {now,catalog,visited:c.visited,count:c.effect_count});
+}
+
+export function finalizeTravelSegment({config,club,roster,previous,now}){
+ assertTravelResources(config);
+ if(config.presentationMode!=='immersive'||previous?.awaitingFinalization!==true||previous.continuation!==null)throw invalid();
+ const before=travelState(club,roster);
+ const deferred=(previous.deferredEffects??[]).map(code=>config.effects[code]);
+ if(!deferred.every(deferredEffect))throw invalid();
+ const end=applyEffects(before,[...config.endEffects,...deferred],{now,origin:'travel'});
+ const after=end.after;
+ const state={...previous,version:previous.version+1,awaitingFinalization:false,deferredEffects:[],trace:[...previous.trace,...end.trace]};
+ return {state,choices:[],pending:false,treasuryDelta:after.treasury-before.treasury,
+  rosterFatigue:Object.fromEntries(after.roster.map(p=>[p.id,p.fatigue])),after:{treasury:after.treasury,roster:after.roster}};
 }
