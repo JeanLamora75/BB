@@ -162,7 +162,7 @@ async function runResolution(db,input,{now,continuation=null,choiceCode=null,cat
   if(count>MAX_CASCADE_EFFECTS)throw bad('Trop d’effets dans la cascade');
   const applied=applyEffects(state,(outcome.effects??[]).map(id=>byCode.get(id)),{source:input.source??null,origin:input.origin??null,conditionResults:input.conditionResults??{},now});
   state=applied.after;trace.push(...applied.trace);
-  cascade.push({resolution_code:plan.resolution.code,outcome_code:outcome.code,face:outcome.face,weight:outcome.weight,effects:applied.trace});
+  cascade.push({resolution_code:plan.resolution.code,outcome_code:outcome.code,face:outcome.face,weight:outcome.weight,effects:applied.trace,...(input.presentationMode==='immersive'?{presentation:{titleKey:outcome.name_key??null,descriptionKey:outcome.description_key??null,illustrationCode:outcome.illustration_code??null,narrativeMode:outcome.narrative_mode??'narrative'}}:{})});
   if(!outcome.next_resolution_code)break;
   plan=validateResolution(await resolutionFrom(db,outcome.next_resolution_code,catalog));
  }
@@ -210,7 +210,7 @@ async function evaluateBranches(db,plan,input,{now,visited,count,budget,catalog}
    available=child.resolution.method==='choice'?branches.some(x=>x.available):branches.every(x=>x.available);
    if(!available)reason='Résolution secondaire indisponible : '+(branches.find(x=>!x.available)?.reason??'aucune issue accessible');
   }
-  result.push({...row,available,reason});
+  result.push({...row,available,reason,...(input.presentationMode==='immersive'?{presentationEffects:(row.effects??[]).map(id=>{const effect=effects.get(id);return {code:id,type:effect.type,target:effect.target,metric:effect.metric,value:effect.value,modality:effect.modality};}),automaticDefault:plan.resolution.automatic_choice_code===row.code}:{})});
  }
  return result;
 }
