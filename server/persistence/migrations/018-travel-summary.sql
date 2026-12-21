@@ -33,3 +33,20 @@ BEGIN
  RETURN jsonb_build_object('travelId',travel_id,'acknowledgedAt',narrative->'acknowledgedAt');
 END $$;
 REVOKE ALL ON FUNCTION bb_game.acknowledge_travel_summary(uuid,uuid) FROM PUBLIC;
+
+-- Serialize new travel engagement against summary acknowledgement using the club lock.
+CREATE FUNCTION bb_game.guard_unacknowledged_travel() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
+BEGIN
+ PERFORM 1 FROM bb_game.clubs WHERE id=NEW.club_id FOR UPDATE;
+ IF EXISTS(SELECT 1 FROM bb_game.club_travels t
+  WHERE t.club_id=NEW.club_id AND t.status='completed'
+  AND t.presentation_mode='immersive'
+  AND t.narrative_state->>'acknowledgedAt' IS NULL) THEN
+  RAISE EXCEPTION 'Previous travel summary must be acknowledged' USING ERRCODE='23514';
+ END IF;
+ RETURN NEW;
+END $$;
+CREATE TRIGGER guard_unacknowledged_travel BEFORE INSERT ON bb_game.club_travels
+FOR EACH ROW EXECUTE FUNCTION bb_game.guard_unacknowledged_travel();
+REVOKE ALL ON FUNCTION bb_game.guard_unacknowledged_travel() FROM PUBLIC;
