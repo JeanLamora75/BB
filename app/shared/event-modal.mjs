@@ -1,3 +1,4 @@
+import {createEventIllustrationLoadState,eventIllustrationLoaded,eventIllustrationFailed} from '../../src/events/illustrations.mjs';
 // Generic immersive event presentation. No business resolution or persistence.
 export function createEventModal({onAction}={}){
  if(typeof onAction!=='function')throw new TypeError('Event action handler required');
@@ -12,8 +13,30 @@ export function createEventModal({onAction}={}){
  narrative.append(title);actions.append(status);dialog.append(banner,narrative,actions);
  dialog.addEventListener('cancel',event=>event.preventDefault());
  let previousFocus=null;
+ let imageGeneration=0;
+ function setIllustration(code){
+  const generation=++imageGeneration;
+  let state=createEventIllustrationLoadState(code);
+  function render(){
+   banner.replaceChildren();
+   if(!state.src)return;
+   const img=document.createElement('img');
+   img.alt='';img.width=state.width;img.height=state.height;
+   const src=state.src;
+   img.addEventListener('load',()=>{
+    if(generation!==imageGeneration||img.parentNode!==banner)return;
+    state=eventIllustrationLoaded(state,src);
+   },{once:true});
+   img.addEventListener('error',()=>{
+    if(generation!==imageGeneration||img.parentNode!==banner)return;
+    state=eventIllustrationFailed(state,src);render();
+   },{once:true});
+   banner.append(img);img.src=src;
+  }
+  render();
+ }
  return {
-  element:dialog,banner,narrative,actions,title,status,
+  element:dialog,banner,narrative,actions,title,status,setIllustration,
   open(){
    if(dialog.open)return;
    previousFocus=document.activeElement;
@@ -23,7 +46,7 @@ export function createEventModal({onAction}={}){
   async dispatch(action){return onAction(action);},
   closeAfterCompletion(completed){
    if(completed!==true)return false;
-   dialog.close();dialog.remove();
+   imageGeneration++;banner.replaceChildren();dialog.close();dialog.remove();
    if(previousFocus?.isConnected)previousFocus.focus();
    return true;
   }
