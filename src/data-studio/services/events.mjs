@@ -24,6 +24,8 @@ export function trainingFatigueAllowed(fatigue,cost){return Number.isSafeInteger
 export const trainingRefusalMessages={insufficient_treasury:'Trésorerie insuffisante',fatigue_limit:'Limite de fatigue dépassée (100 maximum)'};
 export async function previewEvent(db,input,random=Math.random,{now=Date.now()}={}){
  const event=validateRecord('events',input?.event),context=input?.context;
+ const presentationMode=input?.presentationMode??'legacy';
+ if(!['legacy','immersive'].includes(presentationMode))throw bad('Mode de présentation invalide');
  const state=snapshot(validateState(input?.state),now);
  if(!context||!triggerTypes.includes(context.trigger)||!booleanKeys.every(k=>typeof context[k]==='boolean')||typeof input.forceOccurrence!=='boolean')throw bad('Contexte fictif invalide');
  if(context.trigger==='travel'&&!Array.isArray(state.roster))throw bad('Effectif fictif requis pour le voyage');
@@ -60,8 +62,8 @@ export async function previewEvent(db,input,random=Math.random,{now=Date.now()}=
  }
  if(!input.forceOccurrence&&random()>=event.probability){result.reason='probability';return result;}
  const start=applyEffects(state,phaseEffects('start'),{now});
- const simulation=await simulateResolution(db,{...resolution,state:start.after,origin:context.trigger==='training'?'training':null,forcedCode:input.forcedCode??null,conditionResults:input.conditionResults??{},context},{now});
- if(simulation.status==='pending_choice')return {...result,...simulation,before:state,trace:[...start.trace.map(x=>({...x,phase:'start'})),...simulation.trace],occurred:true,reason:'pending_choice',lastOccurrence:context.date,eventContinuation:{resolution:simulation.continuation,endEffects:phaseEffects('end'),context,origin:context.trigger==='training'?'training':null,message_key:event.name_key}};
+ const simulation=await simulateResolution(db,{...resolution,state:start.after,origin:context.trigger==='training'?'training':null,forcedCode:input.forcedCode??null,conditionResults:input.conditionResults??{},context,presentationMode},{now});
+ if(simulation.status==='pending_choice')return {...result,...simulation,before:state,trace:[...start.trace.map(x=>({...x,phase:'start'})),...simulation.trace],occurred:true,reason:'pending_choice',lastOccurrence:context.date,eventContinuation:{resolution:simulation.continuation,endEffects:phaseEffects('end'),context,origin:context.trigger==='training'?'training':null,message_key:event.name_key,...(presentationMode==='immersive'?{presentationMode}:{})}};
  const end=applyEffects(simulation.after,phaseEffects('end'),{now});
  return {...result,...simulation,before:state,after:end.after,trace:[...start.trace.map(x=>({...x,phase:'start'})),...simulation.trace,...end.trace.map(x=>({...x,phase:'end'}))],occurred:true,reason:'occurred',notification:{message_key:event.name_key,read:false},lastOccurrence:context.date};
 }
@@ -70,8 +72,10 @@ export async function previewEvent(db,input,random=Math.random,{now=Date.now()}=
 export async function resumeEventPreview(db,input,{now=Date.now()}={}){
  const pending=input?.eventContinuation;
  if(!pending||!pending.resolution||!Array.isArray(pending.endEffects)||pending.endEffects.length>200||typeof pending.message_key!=='string'||!pending.context||!triggerTypes.includes(pending.context.trigger))throw bad('Continuation événementielle invalide');
+ const presentationMode=pending.presentationMode??'legacy';
+ if(!['legacy','immersive'].includes(presentationMode))throw bad('Mode de présentation invalide');
  const state=snapshot(validateState(input.state),now);
- const simulation=await resumeResolution(db,{state,context:pending.context,origin:pending.origin??null,conditionResults:input.conditionResults??{}},pending.resolution,input.choiceCode,{now});
+ const simulation=await resumeResolution(db,{state,context:pending.context,origin:pending.origin??null,conditionResults:input.conditionResults??{},presentationMode},pending.resolution,input.choiceCode,{now});
  const result={...simulation,occurred:true,lastOccurrence:pending.context.date,notification:null};
  if(simulation.status==='pending_choice')return {...result,reason:'pending_choice',eventContinuation:{...pending,resolution:simulation.continuation}};
  const end=applyEffects(simulation.after,pending.endEffects,{now});
