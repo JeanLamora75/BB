@@ -38,6 +38,8 @@ export function createTravelCommand(pool){
     if(narrative){
      initial.narrative=narrative;
      initial.trace=applyEffects(travelState(club,roster),config.startEffects,{now,origin:'travel'}).trace;
+     narrative={...narrative,effects:{applied:initial.trace,deferred:[]}};
+     initial.narrative=narrative;
     }
     await client.query('SELECT bb_game.start_club_travel($1::uuid,$2::uuid,$3,$4::jsonb,$5::jsonb)',
      [command.accountId,travelId,destinationId,JSON.stringify(config),JSON.stringify(initial)]);
@@ -89,6 +91,12 @@ export function createTravelCommand(pool){
      if(narrative.status===NarrativeStatus.NARRATIVE)result.choices=[];
     }
     else {if(!finalizing)advance(NarrativeStatus.FINALIZING);advance(NarrativeStatus.COMPLETED);narrative={...narrative,summary:{...result}};}
+    // Project the authoritative resolution history; never draw or apply effects here.
+    narrative={...narrative,
+     decisions:[...(narrative.decisions??[]),...(command.operation==='resolve'?[{choiceCode:command.choiceCode,version:previous.version}]:[])],
+     rolls:segment.state.cascade.filter(entry=>entry.face!=null).map(entry=>({resolutionCode:entry.resolution_code,outcomeCode:entry.outcome_code,face:entry.face})),
+     effects:{applied:segment.state.trace,deferred:(segment.state.deferredEffects??[]).map(code=>({code,effect:config.effects[code]}))},
+     currentStep:segment.state.cascade.length?segment.state.cascade.length-1:null};
     segment.state.narrative=narrative;
     result.narrative={...narrative,summary:narrative.summary?{...narrative.summary}:null};
    }
