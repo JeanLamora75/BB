@@ -268,6 +268,38 @@
       },
       "name_key": {
         "label": "Clé de traduction"
+      },
+      "presentation_mode": {
+        "label": "Mode de présentation",
+        "choices": [
+          "legacy",
+          "immersive"
+        ],
+        "optional": true
+      },
+      "opening_title_key": {
+        "label": "Titre d’ouverture",
+        "optional": true
+      },
+      "opening_description_key": {
+        "label": "Récit d’ouverture",
+        "optional": true
+      },
+      "opening_illustration_code": {
+        "label": "Illustration d’ouverture",
+        "optional": true
+      },
+      "closing_title_key": {
+        "label": "Titre de conclusion",
+        "optional": true
+      },
+      "closing_description_key": {
+        "label": "Récit de conclusion",
+        "optional": true
+      },
+      "closing_illustration_code": {
+        "label": "Illustration de conclusion",
+        "optional": true
       }
     }
   },
