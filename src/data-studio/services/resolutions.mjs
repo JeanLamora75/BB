@@ -134,12 +134,12 @@ export async function validateCascadeGraph(db,root){
 
  // A fallback must remain feasible without consuming resources or requiring conditions.
 export async function validateChoiceFallbacks(db){
- const {rows}=await db.query("SELECT r.code AS resolution_code,r.method,o.code AS outcome_code,o.next_resolution_code,o.availability_condition_code FROM public.resolutions r JOIN public.outcomes o ON o.resolution_code=r.code ORDER BY o.sort_order");
+ const {rows}=await db.query("SELECT r.code AS resolution_code,r.method,r.automatic_choice_code,o.code AS outcome_code,o.next_resolution_code,o.availability_condition_code FROM public.resolutions r JOIN public.outcomes o ON o.resolution_code=r.code ORDER BY o.sort_order");
  const links=await db.query("SELECT oe.outcome_code,e.type,e.target,e.metric,e.value,e.modality,e.archived FROM public.outcome_effects oe JOIN public.effects e ON e.code=oe.effect_code");
  const plans=new Map(),effects=new Map();
- for(const row of rows){if(!plans.has(row.resolution_code))plans.set(row.resolution_code,{method:row.method,outcomes:[]});plans.get(row.resolution_code).outcomes.push(row);}
+ for(const row of rows){if(!plans.has(row.resolution_code))plans.set(row.resolution_code,{method:row.method,automaticChoice:row.automatic_choice_code,outcomes:[]});plans.get(row.resolution_code).outcomes.push(row);}
  for(const e of links.rows){if(!effects.has(e.outcome_code))effects.set(e.outcome_code,[]);effects.get(e.outcome_code).push(e);}
- const safeEffect=e=>!e.archived&&e.modality==='instant'&&e.type==='stat_delta'&&e.value===0;
+ const safeEffect=e=>!e.archived&&e.modality==='instant'&&e.type==='stat_delta'&&(e.value===0||(e.target==='all_characters'&&e.metric==='fatigue'&&Number.isSafeInteger(e.value)&&e.value<0));
  const memo=new Map();
  function safePlan(id,visited=new Set()){
   if(visited.has(id)||visited.size>=MAX_CASCADE_DEPTH)return false;
@@ -147,7 +147,7 @@ export async function validateChoiceFallbacks(db){
   const plan=plans.get(id);if(!plan)return false;
   const next=new Set([...visited,id]);
   const safe=row=>!row.availability_condition_code&&(effects.get(row.outcome_code)??[]).every(safeEffect)&&(!row.next_resolution_code||safePlan(row.next_resolution_code,next));
-  const result=plan.method==='choice'?plan.outcomes.some(safe):plan.outcomes.every(safe);
+  const result=plan.method==='choice'?plan.outcomes.some(row=>(plan.automaticChoice==null||row.outcome_code===plan.automaticChoice)&&safe(row)):plan.outcomes.every(safe);
   memo.set(id,result);return result;
  }
  for(const [id,plan] of plans)if(plan.method==='choice'&&!safePlan(id))throw bad('Aucune branche de secours sans coût ni condition : '+id);
