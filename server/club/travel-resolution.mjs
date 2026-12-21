@@ -6,7 +6,7 @@ const invalid=()=>Object.assign(Error('Configuration de voyage non prise en char
 export function assertTravelResources(config){
  for(const e of [...config.startEffects,...config.endEffects,...Object.values(config.effects)]){
   if(e.type!=='stat_delta'||e.modality!=='instant'||!Number.isSafeInteger(e.value)||
-   !(e.target==='team'&&e.metric==='treasury'||e.target==='all_characters'&&e.metric==='fatigue'&&e.value>=0))throw invalid();
+   !(e.target==='team'&&e.metric==='treasury'||e.target==='all_characters'&&e.metric==='fatigue'))throw invalid();
  }
  for(const c of Object.values(config.conditions)){
   if(c.target!=='team'||c.metric!=='treasury')throw invalid();
