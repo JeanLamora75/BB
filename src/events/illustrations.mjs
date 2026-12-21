@@ -15,20 +15,27 @@ export function isEventIllustrationCode(code){
 }
 
 export const EVENT_ILLUSTRATION_BASE='/assets/ui/illustrations/';
-export function resolveEventIllustration(code){
- const resolvedCode=isEventIllustrationCode(code)?code:DEFAULT_EVENT_ILLUSTRATION;
+export function resolveEventIllustration(code,catalog=null){
+ const validFile=file=>typeof file==='string'&&(Object.values(EVENT_ILLUSTRATIONS).includes(file)||/^event-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.webp$/.test(file));
+ const lookup=key=>{
+  const file=catalog&&Object.hasOwn(catalog,key)?catalog[key]:EVENT_ILLUSTRATIONS[key];
+  return validFile(file)?file:null;
+ };
+ const fallback=lookup(DEFAULT_EVENT_ILLUSTRATION)??EVENT_ILLUSTRATIONS[DEFAULT_EVENT_ILLUSTRATION];
+ const requested=typeof code==='string'?lookup(code):null;
+ const resolvedCode=requested?code:DEFAULT_EVENT_ILLUSTRATION;
  return {
   code:resolvedCode,
-  src:EVENT_ILLUSTRATION_BASE+EVENT_ILLUSTRATIONS[resolvedCode],
-  fallbackSrc:EVENT_ILLUSTRATION_BASE+EVENT_ILLUSTRATIONS[DEFAULT_EVENT_ILLUSTRATION],
+  src:EVENT_ILLUSTRATION_BASE+(requested??fallback),
+  fallbackSrc:EVENT_ILLUSTRATION_BASE+fallback,
   ...EVENT_ILLUSTRATION_FORMAT
  };
 }
 
 // A finite loading sequence: requested image, generic fallback, then no image.
 // Consumers keep the reserved banner area when src is null.
-export function createEventIllustrationLoadState(code){
- const illustration=resolveEventIllustration(code);
+export function createEventIllustrationLoadState(code,catalog=null){
+ const illustration=resolveEventIllustration(code,catalog);
  return {...illustration,status:'loading',attempt:illustration.src===illustration.fallbackSrc?'fallback':'requested'};
 }
 export function eventIllustrationLoaded(state,src){
