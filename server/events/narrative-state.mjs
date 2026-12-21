@@ -33,14 +33,14 @@ const transitions=Object.freeze({
  FINALIZING:['COMPLETED'],
  COMPLETED:[]
 });
-export function advanceNarrativeState(state,nextStatus,{expectedVersion,currentStep=null,now}={}){
+export function advanceNarrativeState(state,nextStatus,{expectedVersion,currentStep=state?.currentStep??null,now}={}){
  if(!state||!Number.isSafeInteger(state.version)||state.version<0||
   state.version!==expectedVersion||state.version===Number.MAX_SAFE_INTEGER)
   throw Object.assign(Error('Narrative version conflict'),{status:409});
  if(!Object.hasOwn(transitions,state.status)||!transitions[state.status].includes(nextStatus))
   throw Object.assign(Error('Invalid narrative transition'),{status:409});
  if(!Number.isFinite(now))throw new TypeError('Invalid narrative timestamp');
- return {...state,status:nextStatus,currentStep,version:state.version+1,lastSeenAt:new Date(now).toISOString()};
+ return {...state,status:nextStatus,currentStep,version:state.version+1,lastSeenAt:state.executionMode===ExecutionMode.MANUAL?new Date(now).toISOString():state.lastSeenAt};
 }
 
  // Server-side interruption policy (D03); timestamps are supplied by the caller.
