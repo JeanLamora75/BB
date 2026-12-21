@@ -12,7 +12,8 @@ export function createEventModal({onAction}={}){
  const status=document.createElement('p');status.className='event-modal-status';status.setAttribute('role','status');
  const description=document.createElement('p');description.className='event-modal-description';
  const effects=document.createElement('ul');effects.className='event-modal-effects';effects.setAttribute('aria-label','Conséquences');
- narrative.append(title,description,effects);actions.append(status);dialog.append(banner,narrative,actions);
+ narrative.append(title,description,effects);const choices=document.createElement('div');choices.className='event-modal-choices';
+ actions.append(choices,status);dialog.append(banner,narrative,actions);
  dialog.addEventListener('cancel',event=>event.preventDefault());
  function setNarrative({heading='',text='',consequences=[]}={}){
   title.textContent=String(heading);
@@ -26,6 +27,34 @@ export function createEventModal({onAction}={}){
    effects.append(item);
   }
   effects.hidden=!effects.childElementCount;
+ }
+ function setChoices(items=[]){
+  choices.replaceChildren();
+  choices.dataset.count=String(items.length);
+  for(const choice of items){
+   const card=document.createElement('article');card.className='event-modal-choice';
+   const heading=document.createElement('h3');heading.textContent=String(choice.label??'');
+   const description=document.createElement('p');description.textContent=String(choice.description??'');
+   card.append(heading,description);
+   const effects=document.createElement('ul');
+   for(const effect of choice.effects??[]){
+    const item=document.createElement('li');item.textContent=String(effect.label??'');
+    if(['beneficial','adverse','neutral'].includes(effect.tone))item.dataset.tone=effect.tone;
+    effects.append(item);
+   }
+   if(effects.childElementCount)card.append(effects);
+   if(choice.risk){const risk=document.createElement('p');risk.textContent=String(choice.risk);card.append(risk);}
+   const button=document.createElement('button');button.type='button';
+   button.textContent=String(choice.actionLabel??'Choisir');
+   button.setAttribute('aria-label',button.textContent+' : '+heading.textContent);
+   button.disabled=choice.available!==true;
+   if(button.disabled){
+    const reason=document.createElement('p');reason.className='event-modal-choice-reason';
+    reason.textContent=String(choice.reason??'Choix indisponible');card.append(reason);
+   }
+   button.addEventListener('click',()=>onAction({type:'choice',code:choice.code}));
+   card.append(button);choices.append(card);
+  }
  }
  let previousFocus=null;
  let imageGeneration=0;
@@ -51,7 +80,7 @@ export function createEventModal({onAction}={}){
   render();
  }
  return {
-  element:dialog,banner,narrative,actions,title,status,setIllustration,setNarrative,
+  element:dialog,banner,narrative,actions,title,status,setIllustration,setNarrative,setChoices,
   open(){
    if(dialog.open)return;
    previousFocus=document.activeElement;
