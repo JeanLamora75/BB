@@ -17,6 +17,16 @@ export async function readAdjacentDestinations(db,originId){
  const {rows}=await db.query('SELECT id,american_name,name_key FROM public.destinations WHERE id=ANY($1::text[]) ORDER BY id',[ids]);
  return rows.map(d=>({id:d.id,name:d.american_name,nameKey:d.name_key}));
 }
+export function travelPresentation(config,cascade=[]){
+ if(config.presentationMode!=='immersive')return {};
+ const event=config.event;
+ const phase=key=>({titleKey:event[key+'_title_key'],descriptionKey:event[key+'_description_key'],illustrationCode:event[key+'_illustration_code']});
+ return {presentation:{opening:phase('opening'),closing:phase('closing'),illustrationCatalog:config.illustrationCatalog,
+  steps:cascade.map(entry=>{
+   const row=config.plans[entry.resolution_code]?.outcomes.find(x=>x.code===entry.outcome_code);
+   return {titleKey:row?.name_key,descriptionKey:row?.description_key,illustrationCode:row?.illustration_code,narrativeMode:row?.narrative_mode};
+  })}};
+}
 export function createTravelReadService(pool){
  return {async summary(accountId){
   const {rows:[row]}=await pool.query('SELECT bb_game.read_unacknowledged_travel($1::uuid) AS value',[accountId]);
@@ -24,7 +34,7 @@ export function createTravelReadService(pool){
   if(!travel)return {travel:null};
   const narrative=travel.narrative_state;
   if(!narrative?.summary)throw Object.assign(Error('Bilan du voyage indisponible'),{status:409});
-  return {travel:{...narrative.summary,travelId:travel.id,status:'completed',version:travel.resolution_state.version,narrative}};
+  return {travel:{...narrative.summary,...travelPresentation(travel.configuration_snapshot,narrative.summary.cascade),travelId:travel.id,status:'completed',version:travel.resolution_state.version,narrative}};
  },async acknowledge(accountId,travelId){
   if(typeof travelId!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(travelId))
    throw Object.assign(Error('Identifiant de voyage invalide'),{status:400});
@@ -71,7 +81,7 @@ export function createTravelReadService(pool){
    const narrative=config.presentationMode==='immersive'?state.narrative:null;
    if(config.presentationMode==='immersive'&&!narrative)throw Object.assign(Error('État narratif indisponible'),{status:409});
    const choices=!narrative||narrative.status==='CHOICE'?await readTravelChoices(client,{config,club,roster:r.value,state,now:Date.now()}):[];
-   return {travel:{travelId:pending.id,status:pending.status,version:state.version,...(narrative?{narrative}:{}),originDestinationId:pending.origin_destination_id,destinationId:pending.destination_id,currentDestinationId:club.current_destination_id,eventCode:pending.event_code,eventNameKey:config.event.name_key,treasury:club.treasury,roster:r.value,treasuryCost:config.treasuryCost,fatigueCost:config.fatigueCost,choices,cascade:state.cascade,trace:state.trace}};
+   return {travel:{travelId:pending.id,status:pending.status,version:state.version,...(narrative?{narrative,...travelPresentation(config,state.cascade)}:{}),originDestinationId:pending.origin_destination_id,destinationId:pending.destination_id,currentDestinationId:club.current_destination_id,eventCode:pending.event_code,eventNameKey:config.event.name_key,treasury:club.treasury,roster:r.value,treasuryCost:config.treasuryCost,fatigueCost:config.fatigueCost,choices,cascade:state.cascade,trace:state.trace}};
   });
  }};
 }
