@@ -39,15 +39,17 @@ export async function loadTravelConfiguration(db){
  const safeEffect=e=>e&&e.type==='stat_delta'&&e.modality==='instant'&&e.reference_code===null&&Number.isSafeInteger(e.value)&&(
   e.target==='team'&&e.metric==='treasury'&&e.value===0||
   e.target==='all_characters'&&e.metric==='fatigue');
- const memo=new Map();
+ const memo=new Map(),automaticChoices=new Map();
  function safePlan(id){
   if(memo.has(id))return memo.get(id);
   const plan=plans.get(id);
   if(!plan)return false;
   const safe=row=>!row.availability_condition_code&&(row.effects??[]).every(code=>safeEffect(effects.get(code)))&&(!row.next_resolution_code||safePlan(row.next_resolution_code));
-  const result=plan.resolution.method==='choice'?plan.outcomes.some(safe):plan.outcomes.every(safe);
+  const fallback=plan.resolution.method==='choice'?plan.outcomes.find(safe):null;
+  if(fallback)automaticChoices.set(id,fallback.code);
+  const result=plan.resolution.method==='choice'?!!fallback:plan.outcomes.every(safe);
   memo.set(id,result);return result;
  }
  for(const [id,plan] of plans)if(plan.resolution.method==='choice'&&!safePlan(id))throw invalid();
- return {event:{...event,probability:Number(event.probability)},treasuryCost:-start.value,fatigueCost:end.value,startEffects:[start],endEffects:[end],plans:Object.fromEntries(plans),effects:Object.fromEntries(effects),conditions:Object.fromEntries(conditions)};
+ return {automaticChoices:Object.fromEntries(automaticChoices),event:{...event,probability:Number(event.probability)},treasuryCost:-start.value,fatigueCost:end.value,startEffects:[start],endEffects:[end],plans:Object.fromEntries(plans),effects:Object.fromEntries(effects),conditions:Object.fromEntries(conditions)};
 }
