@@ -81,6 +81,12 @@ export async function migrateGameSchema(admin,secrets,target) {
         if(!settlementHistory.length){await db.query(settlementSql);await db.query('INSERT INTO bb_game.migrations VALUES (8,$1)',[settlementChecksum]);}
         const {rows:receiptsHistory}=await db.query('SELECT version FROM bb_game.migrations WHERE version=9');
         if(!receiptsHistory.length){await db.query(receiptsSql);await db.query('INSERT INTO bb_game.migrations VALUES (9,$1)',[receiptsChecksum]);}
+        // Existing local databases may reach APP03 before the Data Studio schema refresh.
+        await db.query(`ALTER TABLE public.outcomes ADD COLUMN IF NOT EXISTS name_key text;
+          ALTER TABLE public.outcomes ADD COLUMN IF NOT EXISTS description_key text;
+          ALTER TABLE public.outcomes ADD COLUMN IF NOT EXISTS availability_condition_code text REFERENCES public.conditions(code);
+          ALTER TABLE public.resolutions DROP CONSTRAINT IF EXISTS resolutions_method_check;
+          ALTER TABLE public.resolutions ADD CONSTRAINT resolutions_method_check CHECK (method IN ('dice','weighted','fixed','choice'))`);
         for(const m of travelMigrations){
           const {rows}=await db.query('SELECT version FROM bb_game.migrations WHERE version=$1',[m.version]);
           if(!rows.length){await db.query(m.sql);await db.query('INSERT INTO bb_game.migrations VALUES ($1,$2)',[m.version,m.checksum]);}
