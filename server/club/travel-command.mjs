@@ -52,6 +52,11 @@ export function createTravelCommand(pool){
      narrative=previous.narrative;
      if(!narrative||(automatic?narrative.executionMode!==ExecutionMode.AUTOMATIC:narrative.executionMode!==ExecutionMode.MANUAL||narrativeTimedOut(narrative,now)))
       throw fail('Voyage réservé à la résolution automatique');
+     if(automatic&&command.operation==='resolve'){
+      const fallback=config.automaticChoices?.[previous.continuation?.resolution_code];
+      if(typeof fallback!=='string'||command.choiceCode!==fallback)
+       throw fail('Choix automatique incompatible avec la configuration du voyage');
+     }
      if(command.operation==='advance'&&narrative?.status===NarrativeStatus.NARRATIVE&&previous.awaitingFinalization!==true){
       if(pending.origin_destination_id!==club.current_destination_id||!previous.continuation)throw fail('Progression narrative invalide');
       const next=advanceNarrativeState(narrative,NarrativeStatus.CHOICE,{expectedVersion:narrative.version,now});
