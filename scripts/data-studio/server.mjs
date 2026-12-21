@@ -15,7 +15,7 @@ import {listTranslations,changeTranslation,previewTranslation} from '../../src/d
 import {laboratory} from '../../src/data-studio/services/laboratory.mjs';
 import {previewItem} from '../../src/data-studio/services/items.mjs';
 import {getObjective,storeObjective,previewObjective} from '../../src/data-studio/services/objectives.mjs';
-import {listEventIllustrations,updateIllustrationMetadata,setIllustrationArchived,deleteIllustrationMetadata} from '../../src/data-studio/services/event-illustrations.mjs';
+import {listEventIllustrations,updateIllustrationMetadata,setIllustrationArchived,deleteIllustrationMetadata,importEventIllustration,replaceEventIllustration,duplicateEventIllustration} from '../../src/data-studio/services/event-illustrations.mjs';
 import {previewEvent,resumeEventPreview} from '../../src/data-studio/services/events.mjs';
 import {simulateResolution,resumeResolution,advance,advanceMatch,initialState} from '../../src/data-studio/services/simulation.mjs';
 import {getResolution,storeResolution,drawResolution} from '../../src/data-studio/services/resolutions.mjs';
@@ -34,6 +34,13 @@ async function body(req,limit=65536){
  if(req.headers['content-type']!=='application/json')throw Object.assign(Error('JSON requis'),{status:415});
  let n=0;const chunks=[];for await(const chunk of req){n+=chunk.length;if(n>limit)throw Object.assign(Error('Corps trop volumineux'),{status:413});chunks.push(chunk);}
  try{return JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{throw Object.assign(Error('JSON invalide'),{status:400});}
+}
+async function illustrationUpload(req){
+ const data=await body(req,12*1024*1024);
+ const encoded=data?.base64;
+ if(typeof encoded!=='string'||encoded.length>Math.ceil(8*1024*1024/3)*4||! /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(encoded))throw Object.assign(Error('Encodage WebP invalide'),{status:400});
+ const bytes=Buffer.from(encoded,'base64');
+ return {code:data.code,name:data.name,category:data.category,bytes};
 }
 export async function startDataStudio({port=55434,db:provided,localizationOptions,imageOptions,portraitExperimental=process.env.BB_STUDIO_PORTRAIT_EXPERIMENTAL==='1'}={}){
  const db=provided??await createDatabase('app');let server,labDb,labOpening,portraits;
@@ -64,9 +71,12 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
    if(path==='/api/event-illustrations'||path.startsWith('/api/event-illustrations/')){
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
     if(path==='/api/event-illustrations'&&req.method==='GET')return send(res,200,await listEventIllustrations(db));
-    const match=/^\/api\/event-illustrations\/([a-z][a-z0-9_]{0,79})(?:\/(archive))?$/.exec(path);
+    if(path==='/api/event-illustrations'&&req.method==='POST')return send(res,201,await importEventIllustration(db,await illustrationUpload(req)));
+    const match=/^\/api\/event-illustrations\/([a-z][a-z0-9_]{0,79})(?:\/(archive|replace|duplicate))?$/.exec(path);
     if(match){
      const [,code,action]=match;
+     if(action==='replace'&&req.method==='PUT')return send(res,200,await replaceEventIllustration(db,code,(await illustrationUpload(req)).bytes));
+     if(action==='duplicate'&&req.method==='POST')return send(res,201,await duplicateEventIllustration(db,code,await body(req)));
      if(!action&&req.method==='PUT')return send(res,200,await updateIllustrationMetadata(db,code,await body(req)));
      if(action==='archive'&&req.method==='PUT')return send(res,200,await setIllustrationArchived(db,code,(await body(req)).archived));
      if(!action&&req.method==='DELETE')return send(res,200,await deleteIllustrationMetadata(db,code));
