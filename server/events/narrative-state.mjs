@@ -57,3 +57,14 @@ export function switchNarrativeToAutomatic(state,now){
  if(!Number.isSafeInteger(state.version)||state.version<0||state.version===Number.MAX_SAFE_INTEGER)throw new TypeError('Invalid narrative version');
  return {...state,executionMode:ExecutionMode.AUTOMATIC,version:state.version+1};
 }
+
+ // A heartbeat is presence metadata, not a gameplay step: no version increment.
+export function refreshNarrativePresence(state,now){
+ if(!Number.isFinite(now))throw new TypeError('Invalid narrative timestamp');
+ if(state?.executionMode!==ExecutionMode.MANUAL||state.status===NarrativeStatus.COMPLETED)
+  throw Object.assign(Error('Narrative presence unavailable'),{status:409});
+ const last=Date.parse(state.lastSeenAt);
+ if(!Number.isFinite(last)||now<last)throw new TypeError('Invalid narrative timestamp');
+ if(narrativeTimedOut(state,now))throw Object.assign(Error('Narrative interruption established'),{status:409});
+ return {...state,lastSeenAt:new Date(now).toISOString()};
+}
