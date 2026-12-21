@@ -48,7 +48,28 @@ export async function attachEventEditor({translate=k=>k,fields,panel,api,active,
    }
    content.append(group);
   }
-  const sync=()=>{content.hidden=mode.value!=='immersive';};
+  const validation=document.createElement('div');validation.setAttribute('role','status');content.append(validation);
+  const sync=()=>{
+   const enabled=mode.value==='immersive';content.hidden=!enabled;
+   const travel=triggers.find(t=>t.code===get('trigger_code').value)?.type==='travel';
+   const warnings=[];
+   for(const phase of ['opening','closing']){
+    for(const suffix of ['title_key','description_key','illustration_code']){
+     const input=get(phase+'_'+suffix);if(!input)continue;
+     const missing=enabled&&travel&&!input.value.trim();
+     input.setCustomValidity(missing?'Paramètre obligatoire pour un voyage immersif':'');
+     if(missing)warnings.push('Champ obligatoire : '+phase+' / '+suffix);
+     if(enabled&&suffix==='illustration_code'&&input.value&&!catalog.some(e=>e.code===input.value&&e.available))warnings.push('Illustration indisponible : '+input.value);
+     if(enabled&&suffix.endsWith('_key')&&input.value){
+      const texts=input.closest('[data-field]').querySelectorAll('[data-sponsor-text]');
+      if([...texts].some(t=>!t.value.trim()))warnings.push('Traduction manquante : '+phase+' / '+suffix);
+      if([...texts].some(t=>t.value.length>(suffix==='title_key'?100:600)))warnings.push('Texte potentiellement trop long : '+phase+' / '+suffix);
+     }
+    }
+   }
+   validation.replaceChildren(...warnings.map(message=>{const p=document.createElement('p');p.className='hint';p.textContent=message;return p;}));
+  };
+  content.addEventListener('input',sync);content.addEventListener('change',sync);content.addEventListener('click',()=>queueMicrotask(sync));get('trigger_code').addEventListener('change',sync);
   mode.addEventListener('change',sync);immersive.open=mode.value==='immersive';sync();
  }
  const section=document.createElement('section');section.className='sp-editor-section';section.dataset.systematicEffects='';
