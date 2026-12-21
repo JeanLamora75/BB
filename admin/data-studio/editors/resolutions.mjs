@@ -1,6 +1,6 @@
 import {encodeStructuredCsv} from '/components/reference-csv.mjs';
 import {attachSimulation} from '/editors/simulation.mjs';
-export async function attachResolutionEditor({translate=k=>k,labelFor,allowedRow,fields,panel,api,record,duplicate,active,status}){
+export async function attachResolutionEditor({translate=k=>k,readTranslation=()=>null,labelFor,allowedRow,fields,panel,api,record,duplicate,active,status}){
  const get=k=>fields.querySelector('[name="'+k+'"]');
  const code=get('code'),method=get('method'),sides=get('dice_sides');
  const tbody=panel.querySelector('tbody'),result=panel.querySelector('[data-result]'),forced=panel.querySelector('[data-forced]');
@@ -13,7 +13,7 @@ export async function attachResolutionEditor({translate=k=>k,labelFor,allowedRow
  const sorted=(rows,label)=>[...rows].sort((a,b)=>label(a).localeCompare(label(b),undefined,{sensitivity:'base',numeric:true}));
  const choiceOption=[...method.options].find(o=>o.value==='choice');if(choiceOption&&choiceOption.textContent==='choice')choiceOption.textContent='Choix';
  const source=record.code||record.sourceCode;
- if(source){const saved=await api('/api/mechanics/resolutions/'+source);if(!active())return null;entries=saved.outcomes.map(x=>({...x,code:duplicate?code.value+'_'+(saved.outcomes.indexOf(x)+1):x.code,original:!duplicate,effects:[...(x.effects??[])]}));}
+ if(source){const saved=await api('/api/mechanics/resolutions/'+source);if(!active())return null;entries=saved.outcomes.map(x=>({...x,code:duplicate?code.value+'_'+(saved.outcomes.indexOf(x)+1):x.code,original:!duplicate,...(duplicate?{_source_name_key:x.name_key,_source_description_key:x.description_key,name_key:null,description_key:null}:{}),effects:[...(x.effects??[])]}));}
  const make=(face=null,weight=null)=>({code:'',face,weight,original:false,effects:[],next_resolution_code:null});
  function payload(){
   return {resolution:{code:code.value,method:method.value,dice_sides:method.value==='dice'?Number(sides.value):null},outcomes:entries.map(x=>({code:x.code,face:method.value==='dice'?x.face:null,weight:method.value==='weighted'?x.weight:null,effects:[...x.effects],next_resolution_code:x.next_resolution_code??null,...(method.value==='choice'?{name_key:x.name_key??'',description_key:x.description_key??'',availability_condition_code:x.availability_condition_code||null}:{})}))};
@@ -40,7 +40,19 @@ export async function attachResolutionEditor({translate=k=>k,labelFor,allowedRow
    else if(method.value==='weighted')field('weight','number',row.weight);
    else if(method.value==='choice'){
     const td=document.createElement('td');td.style.minWidth='220px';
-    for(const [key,label] of [['name_key','Clé de traduction du libellé'],['description_key','Clé de traduction de la description']]){const wrapper=document.createElement('label'),input=document.createElement('input');wrapper.textContent=label;wrapper.style.display='block';wrapper.style.marginBottom='8px';input.type='text';input.style.width='100%';input.value=row[key]??'';input.required=true;input.oninput=()=>{row[key]=input.value;serial++;result.textContent='';syncForced();};wrapper.append(input);td.append(wrapper);}
+    for(const [key,label,suffix] of [['name_key','Libellé du choix','name'],['description_key','Description du choix','description']]){
+     const wrapper=document.createElement('label');wrapper.textContent=label;wrapper.style.display='block';wrapper.style.marginBottom='8px';
+     if(!row[key]||duplicate&&row[key]===row['_source_'+key])row[key]='resolutions.'+row.code+'.'+suffix;
+     for(const [language,languageLabel] of [['en','Anglais'],['fr','Français']]){
+      const input=document.createElement(suffix==='description'?'textarea':'input');input.style.width='100%';input.placeholder=languageLabel;
+      const draftKey=key+'_'+language;const savedKey=row['_source_'+key]??row[key];
+      const message=readTranslation(savedKey,language);
+      input.value=row[draftKey]??(message?.source===language?message.text:'');
+      input.required=language==='en';input.setAttribute('aria-label',label+' — '+languageLabel);
+      input.oninput=()=>{row[draftKey]=input.value;serial++;result.textContent='';syncForced();};wrapper.append(input);
+     }
+     const details=document.createElement('details'),caption=document.createElement('summary');caption.textContent='Clé technique';const technicalKey=document.createElement('code');technicalKey.textContent=row[key];details.append(caption,technicalKey);wrapper.append(details);td.append(wrapper);
+    }
     const condition=document.createElement('select');condition.setAttribute('aria-label','Condition de disponibilité du choix '+(i+1));condition.add(new Option('— Sans condition —',''));for(const c of sorted(conditions.filter(c=>!c.archived&&(allowedRow(c)||c.code===row.availability_condition_code)),c=>labelFor('conditions',c)))condition.add(new Option(labelFor('conditions',c),c.code));if(row.availability_condition_code&&![...condition.options].some(o=>o.value===row.availability_condition_code))condition.add(new Option(row.availability_condition_code,row.availability_condition_code));const conditionLabel=document.createElement('label');conditionLabel.textContent='Disponibilité';conditionLabel.style.display='block';conditionLabel.append(condition);condition.value=row.availability_condition_code??'';condition.onchange=()=>{row.availability_condition_code=condition.value||null;serial++;result.textContent='';};td.append(conditionLabel);tr.append(td);
    }else{const td=document.createElement('td');td.textContent='Unique';tr.append(td);}
    const links=document.createElement('td');links.className='effect-links';
@@ -68,7 +80,7 @@ export async function attachResolutionEditor({translate=k=>k,labelFor,allowedRow
   }
   syncForced();
  }
- function syncForced(){const v=forced.value;forced.replaceChildren(new Option('— Choisir —',''));for(const x of entries)if(x.code)forced.add(new Option(method.value==='dice'?'Face '+x.face:method.value==='fixed'?'Résultat unique':method.value==='choice'?(translate(x.name_key)||x.code):'Résultat '+(entries.indexOf(x)+1),x.code));forced.value=v;}
+ function syncForced(){const v=forced.value;forced.replaceChildren(new Option('— Choisir —',''));for(const x of entries)if(x.code)forced.add(new Option(method.value==='dice'?'Face '+x.face:method.value==='fixed'?'Résultat unique':method.value==='choice'?(x.name_key_fr||x.name_key_en||translate(x.name_key)||x.code):'Résultat '+(entries.indexOf(x)+1),x.code));forced.value=v;}
  function generate(){
   const n=method.value==='fixed'?1:Number(sides.value);
   if(!Number.isInteger(n)||n<1||n>100||(method.value==='dice'&&n<2)){status('Nombre de faces invalide (2 à 100).',true);return;}
@@ -87,5 +99,6 @@ export async function attachResolutionEditor({translate=k=>k,labelFor,allowedRow
  const importLinks=document.createElement('input');importLinks.type='file';importLinks.accept='.csv,text/csv';importLinks.setAttribute('aria-label','Importer les cascades CSV');
  importLinks.onchange=async()=>{try{const file=importLinks.files[0];if(!file)return;if(file.size>512000)throw Error('CSV trop volumineux');const text=(await file.text()).replace(/^\uFEFF/,'');if(!active())return;const lines=text.trimEnd().split(/\r?\n/);if(lines.shift()!=='outcome_code;next_resolution_code')throw Error('En-tête CSV incompatible');const changes=new Map(),valid=/^[a-z][a-z0-9_]{0,79}$/;for(const line of lines){const parts=line.split(';');const [id,next]=parts;if(parts.length!==2||!valid.test(id)||next&&!valid.test(next)||changes.has(id)||!entries.some(x=>x.code===id)||next&&(next===code.value||!resolutions.some(r=>r.code===next&&!r.archived)))throw Error('Association CSV invalide : '+line);changes.set(id,next||null);}if(!confirm('Appliquer '+changes.size+' association(s) à cet éditeur ? Enregistrez ensuite pour valider les cascades.'))return;for(const row of entries)if(changes.has(row.code))row.next_resolution_code=changes.get(row.code);serial++;render();}catch(e){status(e.message,true);}finally{importLinks.value='';}};
  csvTools.dataset.cascadeCsv='';csvTools.append(exportLinks,importLinks);panel.querySelector('[data-cascade-csv]')?.remove();panel.append(csvTools);
+ payload.translations=()=>method.value==='choice'?entries.flatMap(row=>['name_key','description_key'].flatMap(key=>['en','fr'].filter(language=>row[key+'_'+language]?.trim()||duplicate&&readTranslation(row['_source_'+key],language)?.source===language).map(language=>({key:row[key],language,value:(row[key+'_'+language]??readTranslation(row['_source_'+key],language)?.text??'').trim()})).filter(x=>x.value))):[];
  panel.hidden=false;render();attachSimulation({translate,panel,api,payload,forced,active,status});return payload;
 }
