@@ -1,3 +1,4 @@
+import {createTravelModal} from './travel-modal.mjs';
 import { WorldRepository } from '../../dist/world/repository.js';
 import { Navigation } from '../../dist/world/navigation.js';
 import { resolveCluster } from '../../dist/world/density.js';
@@ -117,6 +118,7 @@ async function start() {
       travelOptions={...travelOptions,destinations:(travelOptions.destinations??[]).map(d=>({...d,available:false}))};
     }
   }
+  let immersiveModal=null,advanceCommand=null;
   let currentDestination=repository.getDestination(travelResult?.currentDestinationId??travelOptions?.currentDestinationId)??null;
   let adjacentIds=new Set((travelOptions?.destinations??[]).map(d=>d.id));
   const destinationOption=id=>travelOptions?.destinations?.find(d=>d.id===id);
@@ -309,6 +311,31 @@ async function start() {
       travelMessage=choiceCommand?'Résultat non confirmé. Réessayez le même choix.':error.message;
     }finally{travelBusy=false;draw();}
   }
+  async function advanceImmersive(travel){
+    if(travelBusy)throw Error('Voyage occupé');
+    advanceCommand??={travelId:travel.travelId,version:travel.version,commandId:crypto.randomUUID()};
+    travelBusy=true;
+    try{
+      const response=await fetch('/api/club/travel/advance',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({...advanceCommand,csrf:travelOptions.csrf})});
+      const result=await response.json();
+      if(!response.ok){if(result.definitive===true)advanceCommand=null;throw Error(result.error||'Progression indisponible');}
+      advanceCommand=null;travelResult=result;
+      if(window.parent!==window)window.parent.postMessage({type:'roughby:travel-settled'},location.origin);
+    }finally{travelBusy=false;draw();}
+  }
+  function showImmersiveTravel(){
+    if(!travelResult?.narrative)return false;
+    if(!immersiveModal){
+      const css=document.createElement('link');css.rel='stylesheet';css.href='/static/roughby-event-modal.css';document.head.append(css);
+      immersiveModal=createTravelModal({onAdvance:advanceImmersive,onChoice:async(travel,code)=>{await submitTravelChoice(code);if(choiceCommand)throw Error('Choix non confirmé');},onAcknowledge:async travel=>{
+        const response=await fetch('/api/club/travel/acknowledge',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({travelId:travel.travelId,csrf:travelOptions.csrf})});
+        if(!response.ok)throw Error('Bilan non confirmé');
+        await exploreArrival();
+        if(travelResult)throw Error('Position non confirmée');
+      }});
+    }
+    return immersiveModal.present(travelResult);
+  }
   function transition(result, restore = null, preserveGroup = false) {
     if(!departureCommand)confirmingDestinationId=null;
     interaction.cancel();
@@ -325,6 +352,7 @@ async function start() {
     $('world-segments').hidden = !isLab || view.kind !== 'world';
     $('panel-kind').textContent = (isLab?'Simulation · ':isFounding?'Fondation · ':'Voyage · ') + { world: 'Carte du monde', region: 'Région', destination: 'Destination', challenge: 'Défi simulé' }[view.kind];
     panel.replaceChildren(); drawMap();
+    if(!isLab&&!isFounding&&showImmersiveTravel()){title.textContent='Voyage';return;}
     if(!isLab&&!isFounding&&travelMessage)context('Voyage',[travelMessage]);
     if(!isLab&&!isFounding&&departureCommand&&!travelBusy){
       button('Réessayer le départ','travel-confirm:'+departureCommand.destinationId,true);
