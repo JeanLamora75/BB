@@ -124,8 +124,26 @@ export function createEventModal({onAction}={}){
   }
   render();
  }
+ const states=new Set(['OPENING','RESOLVING','NARRATIVE','CHOICE','FINALIZING','COMPLETED']);
+ let currentIllustration;
+ function present(view){
+  if(!view||!states.has(view.status))throw new TypeError('Invalid event presentation state');
+  dialog.dataset.state=view.status;
+  if(currentIllustration!==view.illustrationCode||!banner.childElementCount){
+   currentIllustration=view.illustrationCode;
+   setIllustration(currentIllustration);
+  }
+  setNarrative(view.narrative);
+  setResources(view.resources);
+  setSummary(view.status==='COMPLETED'?view.summary:undefined);
+  setChoices(view.status==='CHOICE'?(view.choices??[]):[]);
+  const progressionStates=['OPENING','NARRATIVE','COMPLETED'];
+  setProgression(progressionStates.includes(view.status)?(view.progression??null):null);
+  setStatus(view.message??(['RESOLVING','FINALIZING'].includes(view.status)?'Résolution en cours…':''));
+  if(dialog.open)title.focus();
+ }
  return {
-  element:dialog,banner,narrative,actions,title,status,setIllustration,setNarrative,setChoices,setProgression,setStatus,setResources,setSummary,dispatch,
+  element:dialog,banner,narrative,actions,title,status,setIllustration,setNarrative,setChoices,setProgression,setStatus,setResources,setSummary,dispatch,present,
   open(){
    if(dialog.open)return;
    previousFocus=document.activeElement;
