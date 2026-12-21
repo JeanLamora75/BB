@@ -247,6 +247,7 @@ async function start() {
       }
       departureCommand=null;confirmingDestinationId=null;travelResult=result;
       travelMessage=result.status==='pending_choice'?'Voyage en attente de résolution.':'Voyage terminé.';
+      if(window.parent!==window)window.parent.postMessage({type:'roughby:travel-settled'},location.origin);
       const refreshed=await readTravelOptions();
       travelOptions=refreshed??{csrf:travelOptions?.csrf,treasury:result.treasury,destinations:[],pendingTravelId:result.status==='pending_choice'?result.travelId:null};
       currentDestination=repository.getDestination(refreshed?.currentDestinationId??result.currentDestinationId)??null;
@@ -280,6 +281,7 @@ async function start() {
       }
       choiceCommand=null;travelResult=result;
       travelMessage=result.status==='pending_choice'?'Voyage en attente de résolution.':'Voyage terminé.';
+      if(window.parent!==window)window.parent.postMessage({type:'roughby:travel-settled'},location.origin);
       const refreshed=await readTravelOptions();
       travelOptions=refreshed??{csrf:travelOptions?.csrf,treasury:result.treasury,destinations:[],pendingTravelId:result.status==='pending_choice'?result.travelId:null};
       currentDestination=repository.getDestination(refreshed?.currentDestinationId??result.currentDestinationId)??null;
