@@ -112,7 +112,7 @@ export async function attachEventEditor({translate=k=>k,fields,panel,api,active,
  const simulationMode=document.createElement('select');simulationMode.add(new Option('Technique — état avant / après','technical'));simulationMode.add(new Option('Immersive — modale événementielle','immersive'));simulationMode.options[1].disabled=true;
  const modeHint=document.createElement('span');modeHint.className='hint';modeHint.textContent='Le mode immersif sera disponible après raccordement de la modale. Les deux modes utiliseront uniquement un état fictif.';
  simulationModeLabel.append(simulationMode,modeHint);q('run').parentElement.before(simulationModeLabel);
- let immersiveSession=null;
+ let immersiveSession=null,immersiveInput=null;
  const choicesPanel=document.createElement('div');choicesPanel.dataset.eventChoices='';q('result').after(choicesPanel);
  function renderChoices(choices=[]){choicesPanel.replaceChildren();for(const choice of choices){const b=document.createElement('button');b.type='button';b.textContent=(translate(choice.name_key)||choice.code)+(choice.available?'':' — '+choice.reason);b.title=translate(choice.description_key)||'';b.disabled=!choice.available;b.onclick=()=>runChoice(choice.code);choicesPanel.append(b);}}
  async function runChoice(choiceCode){if(busy||!pending)return;busy=true;choicesPanel.querySelectorAll('button').forEach(b=>b.disabled=true);try{const p=await api('/api/mechanics/events/resume','POST',{state,eventContinuation:pending,choiceCode});if(!active())return;acceptResult(p);immersiveSession?.presentResult(p);}catch(e){if(active()){showError(e);renderChoices(pendingChoices);}if(immersiveSession)throw e;}finally{busy=false;if(active())q('run').disabled=!!pending||!!immersiveSession;}}
@@ -167,17 +167,20 @@ export async function attachEventEditor({translate=k=>k,fields,panel,api,active,
  const refresh=async()=>{const n=++revision;const id=get('resolution_code').value;q('forced').replaceChildren(new Option('Aléatoire',''));if(!id)return;try{const p=await api('/api/mechanics/resolutions/'+id);if(active()&&n===revision)for(const o of p.outcomes)q('forced').add(new Option(o.face!=null?'Face '+o.face:o.weight!=null?'Résultat pondéré '+(p.outcomes.indexOf(o)+1):'Résultat unique',o.code));}catch(e){if(active())status(e.message,true);}};
  get('resolution_code').addEventListener('change',refresh);
  const showError=e=>{q('error').textContent='Erreur : '+e.message;q('error').hidden=false;};
- q('reset').onclick=()=>{if(!busy)try{reset();}catch(e){showError(e);}};
+ q('reset').onclick=()=>{if(!busy&&!immersiveSession&&!pending)try{reset();}catch(e){showError(e);}};
  q('read').onclick=()=>{if(notification&&!busy){notification={...notification,read:true};q('notification').textContent=(translate(notification.message_key)||notification.message_key)+' — lue (aucun effet réappliqué)';q('read').disabled=true;}};
- async function runSimulation(){
-  if(busy||pending)return;busy=true;q('run').disabled=true;q('error').hidden=true;
-  const n=++revision;
-  try{
+ function buildPreviewInput(){
    const event={code:get('code').value||'preview',trigger_code:get('trigger_code').value,condition_code:get('condition_code').value||null,resolution_code:get('resolution_code').value,probability:Number(get('probability').value),cooldown_days:Number(get('cooldown_days').value),name_key:get('name_key').value};
    if(get('probability').value===''||get('cooldown_days').value==='')throw Error('Compléter probabilité et carence');
    const context={trigger:q('trigger').value,date:q('date').value,lastOccurrence,...Object.fromEntries(['active','tavern_accessible','in_match','available'].map(k=>[k,q(k).checked]))};
    if(context.trigger==='travel'&&!state.roster)throw Error('Réinitialiser la simulation pour définir l’effectif fictif');
-   const p=await api('/api/mechanics/events/preview','POST',{event,context,state,...(simulationOnly?{}:{systematic_effects:links}),presentationMode:immersiveSession?'immersive':'legacy',forceOccurrence:q('force').checked,forcedCode:q('forced').value||null});
+   return structuredClone({event,context,state,...(simulationOnly?{}:{systematic_effects:links}),presentationMode:simulationMode.value==='immersive'?'immersive':'legacy',forceOccurrence:q('force').checked,forcedCode:q('forced').value||null});
+ }
+ async function runSimulation(){
+  if(busy||pending)return;busy=true;q('run').disabled=true;q('error').hidden=true;
+  const n=++revision;
+  try{
+   const p=await api('/api/mechanics/events/preview','POST',immersiveInput??buildPreviewInput());
    if(!active()||n!==revision)return;
    if(p.status==='pending_choice'){initial=p.before;history=[];acceptResult(p);immersiveSession?.presentResult(p);return;}
    if(p.occurred)state=p.after;
@@ -193,12 +196,13 @@ export async function attachEventEditor({translate=k=>k,fields,panel,api,active,
   if(simulationMode.value!=='immersive')return runSimulation();
   try{
    busy=true;q('run').disabled=true;
+   immersiveInput=buildPreviewInput();
    const catalog=await api('/api/event-illustrations');if(!active())return;
    const illustrationCatalog=Object.fromEntries(catalog.map(e=>[e.code,e.filename??e.file]));
    const configuration=Object.fromEntries(['opening_title_key','opening_description_key','opening_illustration_code','closing_title_key','closing_description_key','closing_illustration_code'].map(key=>[key,get(key)?.value??record[key]??null]));
    const css='/static/roughby-event-modal.css';
    if(!document.querySelector('link[href="'+css+'"]')){const link=document.createElement('link');link.rel='stylesheet';link.href=css;document.head.append(link);}
-   immersiveSession=createEventSimulationModal({translate,illustrationCatalog,onStart:runSimulation,onChoice:runChoice,onInterrupt:runAutomatic,onComplete:()=>{immersiveSession=null;simulationMode.disabled=false;q('run').disabled=!!pending;}});
+   immersiveSession=createEventSimulationModal({translate,illustrationCatalog,onStart:runSimulation,onChoice:runChoice,onInterrupt:runAutomatic,onComplete:()=>{immersiveSession=null;immersiveInput=null;simulationMode.disabled=false;q('run').disabled=!!pending;}});
    simulationMode.disabled=true;immersiveSession.open(configuration,state);
   }catch(e){immersiveSession=null;simulationMode.disabled=false;showError(e);}
   finally{busy=false;if(active())q('run').disabled=!!pending||!!immersiveSession;}
