@@ -1,9 +1,11 @@
+import {isEventIllustrationCode} from '../../events/illustrations.mjs';
 import {validateRecord,saveRecord} from './references.mjs';
 const bad=message=>Object.assign(Error(message),{status:400});
 const conflict=message=>Object.assign(Error(message),{status:409});
 const validCode=s=>typeof s==='string'&&/^[a-z][a-z0-9_]{0,79}$/.test(s);
 export function validateResolution(input){
- const resolution=validateRecord('resolutions',input?.resolution);
+ const {automatic_choice_code,...base}=input?.resolution??{};
+ const resolution=validateRecord('resolutions',base);
  const rows=input?.outcomes;
  if(!Array.isArray(rows)||rows.length<1||rows.length>100)throw bad('1 à 100 résultats requis');
  if(resolution.method==='dice'&&(resolution.dice_sides>100||rows.length!==resolution.dice_sides))throw bad('Une issue par face du dé (100 faces maximum)');
@@ -26,8 +28,17 @@ export function validateResolution(input){
   if(effects!==undefined&&(!Array.isArray(effects)||effects.length>100||effects.some(x=>!validCode(x))||new Set(effects).size!==effects.length))throw bad('Effets invalides ou dupliqués pour '+row.code);
   const choice=resolution.method==='choice';
   if(choice&&(!translationKey(row.name_key)||!translationKey(row.description_key)||row.availability_condition_code!=null&&!validCode(row.availability_condition_code)))throw bad('Libellé, description ou condition de choix invalide');
-  return {code:row.code,face,weight,sort_order:i,...(choice?{name_key:row.name_key,description_key:row.description_key,availability_condition_code:row.availability_condition_code??null}:{}),...(next===undefined?{}:{next_resolution_code:next}),...(effects===undefined?{}:{effects:[...effects]})};
+  if(row.narrative_mode!==undefined&&!['narrative','silent'].includes(row.narrative_mode))throw bad('Mode narratif invalide');
+  if(choice&&row.narrative_mode==='silent')throw bad('Un choix interactif ne peut être silencieux');
+  if(row.illustration_code!=null&&!isEventIllustrationCode(row.illustration_code))throw bad('Illustration inconnue');
+  if(!choice&&[row.name_key,row.description_key].some(k=>k!=null&&!translationKey(k)))throw bad('Traduction de résultat invalide');
+  return {code:row.code,face,weight,sort_order:i,...(row.narrative_mode===undefined?{}:{narrative_mode:row.narrative_mode}),...(row.illustration_code===undefined?{}:{illustration_code:row.illustration_code}),...(!choice?Object.fromEntries(['name_key','description_key'].filter(k=>Object.hasOwn(row,k)).map(k=>[k,row[k]])):{}),...(choice?{name_key:row.name_key,description_key:row.description_key,availability_condition_code:row.availability_condition_code??null}:{}),...(next===undefined?{}:{next_resolution_code:next}),...(effects===undefined?{}:{effects:[...effects]})};
  });
+ if(Object.hasOwn(input.resolution,'automatic_choice_code')){
+  const code=input.resolution.automatic_choice_code;
+  if(code!=null&&(resolution.method!=='choice'||!outcomes.some(o=>o.code===code&&!o.availability_condition_code)))throw bad('Choix automatique invalide ou conditionnel');
+  resolution.automatic_choice_code=code??null;
+ }
  return {resolution,outcomes};
 }
 export function drawResolution(input,forcedCode=null,random=Math.random){
@@ -43,9 +54,9 @@ export function drawResolution(input,forcedCode=null,random=Math.random){
 }
 export async function getResolution(db,code){
  if(!validCode(code))throw bad('Code invalide');
- const r=await db.query('SELECT code,method,dice_sides FROM public.resolutions WHERE code=$1',[code]);
+ const r=await db.query('SELECT code,method,dice_sides,automatic_choice_code FROM public.resolutions WHERE code=$1',[code]);
  if(!r.rows.length)throw Object.assign(Error('Résolution introuvable'),{status:404});
- const o=await db.query('SELECT code,face,weight,sort_order,next_resolution_code,name_key,description_key,availability_condition_code FROM public.outcomes WHERE resolution_code=$1 ORDER BY sort_order',[code]);
+ const o=await db.query('SELECT code,face,weight,sort_order,next_resolution_code,name_key,description_key,availability_condition_code,narrative_mode,illustration_code FROM public.outcomes WHERE resolution_code=$1 ORDER BY sort_order',[code]);
  const associations=await db.query('SELECT oe.outcome_code,oe.effect_code FROM public.outcome_effects oe JOIN public.outcomes o ON o.code=oe.outcome_code WHERE o.resolution_code=$1 ORDER BY oe.outcome_code,oe.sort_order',[code]);
  const byOutcome=new Map();
  for(const x of associations.rows){if(!byOutcome.has(x.outcome_code))byOutcome.set(x.outcome_code,[]);byOutcome.get(x.outcome_code).push(x.effect_code);}
@@ -75,7 +86,8 @@ export async function storeResolution(db,input,existingCode=null,confirmed=false
     else await client.query('INSERT INTO public.outcomes(code,resolution_code,face,weight,sort_order) VALUES($1,$2,$3,$4,$5)',[row.code,resolution.code,row.face,row.weight,row.sort_order]);
    }
   }else{
-   await saveRecord(client,'resolutions',resolution);
+   const {automatic_choice_code,...base}=resolution;
+   await saveRecord(client,'resolutions',base);
    for(const row of outcomes)await client.query('INSERT INTO public.outcomes(code,resolution_code,face,weight,sort_order) VALUES($1,$2,$3,$4,$5)',[row.code,resolution.code,row.face,row.weight,row.sort_order]);
   }
   // Undefined means preserve existing associations for compatibility with earlier clients.
@@ -97,7 +109,12 @@ export async function storeResolution(db,input,existingCode=null,confirmed=false
   for(const row of outcomes){
    }
    if(row.availability_condition_code!=null){const found=await client.query('SELECT code FROM public.conditions WHERE code=$1 AND NOT archived',[row.availability_condition_code]);if(!found.rows.length)throw bad('Condition de choix inconnue ou archivée');}
-   await client.query('UPDATE public.outcomes SET name_key=$2,description_key=$3,availability_condition_code=$4 WHERE code=$1',[row.code,row.name_key??null,row.description_key??null,row.availability_condition_code??null]);
+   for(const key of ['name_key','description_key','availability_condition_code'])if(Object.hasOwn(row,key))await client.query('UPDATE public.outcomes SET '+key+'=$2 WHERE code=$1',[row.code,row[key]??null]);
+  }
+  if(Object.hasOwn(resolution,'automatic_choice_code'))await client.query('UPDATE public.resolutions SET automatic_choice_code=$2 WHERE code=$1',[resolution.code,resolution.automatic_choice_code]);
+  for(const row of outcomes){
+   if(Object.hasOwn(row,'narrative_mode'))await client.query('UPDATE public.outcomes SET narrative_mode=$2 WHERE code=$1',[row.code,row.narrative_mode]);
+   if(Object.hasOwn(row,'illustration_code'))await client.query('UPDATE public.outcomes SET illustration_code=$2 WHERE code=$1',[row.code,row.illustration_code]);
   }
   await validateCascadeGraph(client,resolution.code);
   await validateChoiceFallbacks(client);
