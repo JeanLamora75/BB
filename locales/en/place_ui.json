@@ -164,6 +164,8 @@
   "effect_option_item_add": "Grant item",
   "effect_option_item_remove": "Remove item",
   "effect_option_character": "Character",
+  "effect_option_all_characters": "All characters",
+  "trigger_option_travel": "Travel",
   "effect_option_coach": "Coach",
   "effect_option_team": "Team",
   "effect_option_instant": "Immediate",
