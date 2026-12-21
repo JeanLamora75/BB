@@ -106,6 +106,11 @@ export async function attachEventEditor({translate=k=>k,fields,panel,api,active,
  }
  if(configurationOnly)return ()=>links.map(x=>({...x}));
  let state,notification=null,lastOccurrence=null,busy=false,revision=0,pending=null,history=[],initial=null;
+ panel.querySelector('[data-event-simulation-mode]')?.remove();
+ const simulationModeLabel=document.createElement('label');simulationModeLabel.dataset.eventSimulationMode='';simulationModeLabel.textContent='Présentation de la simulation';
+ const simulationMode=document.createElement('select');simulationMode.add(new Option('Technique — état avant / après','technical'));simulationMode.add(new Option('Immersive — modale événementielle','immersive'));simulationMode.options[1].disabled=true;
+ const modeHint=document.createElement('span');modeHint.className='hint';modeHint.textContent='Le mode immersif sera disponible après raccordement de la modale. Les deux modes utiliseront uniquement un état fictif.';
+ simulationModeLabel.append(simulationMode,modeHint);q('run').parentElement.before(simulationModeLabel);
  const choicesPanel=document.createElement('div');choicesPanel.dataset.eventChoices='';q('result').after(choicesPanel);
  function renderChoices(choices=[]){choicesPanel.replaceChildren();for(const choice of choices){const b=document.createElement('button');b.type='button';b.textContent=(translate(choice.name_key)||choice.code)+(choice.available?'':' — '+choice.reason);b.title=translate(choice.description_key)||'';b.disabled=!choice.available;b.onclick=()=>runChoice(choice.code);choicesPanel.append(b);}}
  async function runChoice(choiceCode){if(busy||!pending)return;busy=true;choicesPanel.querySelectorAll('button').forEach(b=>b.disabled=true);try{const p=await api('/api/mechanics/events/resume','POST',{state,eventContinuation:pending,choiceCode});if(!active())return;acceptResult(p);}catch(e){if(active()){showError(e);renderChoices(pendingChoices);}}finally{busy=false;if(active())q('run').disabled=!!pending;}}
