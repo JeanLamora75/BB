@@ -297,7 +297,7 @@ async function start() {
         if(result.definitive===true){
           choiceCommand=null;
           const pending=await readPendingTravel();
-          travelResult=pending.travel??null;
+          travelResult=pending.travel??(travelResult?.narrative?(await readTravelSummary()).travel:null);
           if(pending.csrf&&travelOptions)travelOptions.csrf=pending.csrf;
           const refreshed=await readTravelOptions();
           if(refreshed){travelOptions=refreshed;currentDestination=repository.getDestination(refreshed.currentDestinationId)??null;adjacentIds=new Set(refreshed.destinations.map(d=>d.id));}
@@ -381,7 +381,7 @@ async function start() {
     $('world-segments').hidden = !isLab || view.kind !== 'world';
     $('panel-kind').textContent = (isLab?'Simulation · ':isFounding?'Fondation · ':'Voyage · ') + { world: 'Carte du monde', region: 'Région', destination: 'Destination', challenge: 'Défi simulé' }[view.kind];
     panel.replaceChildren(); drawMap();
-    if(!isLab&&!isFounding&&showImmersiveTravel()){title.textContent='Voyage';return;}
+    if(!isLab&&!isFounding&&showImmersiveTravel())return;
     if(!isLab&&!isFounding&&travelMessage)context('Voyage',[travelMessage]);
     if(!isLab&&!isFounding&&departureCommand&&!travelBusy){
       button('Réessayer le départ','travel-confirm:'+departureCommand.destinationId,true);
