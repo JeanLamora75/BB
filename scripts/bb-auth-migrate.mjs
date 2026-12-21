@@ -26,7 +26,7 @@ export async function migrateGameSchema(admin,secrets,target) {
   const settlementChecksum=createHash('sha256').update(settlementSql).digest('hex');
   const receiptsSql=await readFile(new URL('../server/persistence/migrations/009-club-command-receipts.sql',import.meta.url),'utf8');
   const receiptsChecksum=createHash('sha256').update(receiptsSql).digest('hex');
-  const travelMigrations=await Promise.all(['010-club-travels.sql','011-travel-locks.sql','012-travel-settlement.sql','013-event-narrative.sql','014-event-narrative-settlement.sql','015-travel-presence.sql','016-travel-interruption.sql'].map(async(name,i)=>{
+  const travelMigrations=await Promise.all(['010-club-travels.sql','011-travel-locks.sql','012-travel-settlement.sql','013-event-narrative.sql','014-event-narrative-settlement.sql','015-travel-presence.sql','016-travel-interruption.sql','017-travel-automatic.sql'].map(async(name,i)=>{
     const sql=await readFile(new URL('../server/persistence/migrations/'+name,import.meta.url),'utf8');
     return {version:10+i,sql,checksum:createHash('sha256').update(sql).digest('hex')};
   }));
@@ -92,7 +92,7 @@ export async function migrateGameSchema(admin,secrets,target) {
           if(!rows.length){await db.query(m.sql);await db.query('INSERT INTO bb_game.migrations VALUES ($1,$2)',[m.version,m.checksum]);}
         }
         await db.query(`REVOKE ALL ON bb_game.club_travels FROM ${role};
-          GRANT EXECUTE ON FUNCTION bb_game.lock_travel_club(uuid),bb_game.lock_travel_roster(uuid),bb_game.lock_pending_travel(uuid),bb_game.start_club_travel(uuid,uuid,text,jsonb,jsonb),bb_game.settle_club_travel(uuid,uuid,integer,jsonb,integer,jsonb,jsonb),bb_game.refresh_travel_presence(uuid,uuid),bb_game.list_interrupted_travels(integer) TO ${role};
+          GRANT EXECUTE ON FUNCTION bb_game.lock_travel_club(uuid),bb_game.lock_travel_roster(uuid),bb_game.lock_pending_travel(uuid),bb_game.start_club_travel(uuid,uuid,text,jsonb,jsonb),bb_game.settle_club_travel(uuid,uuid,integer,jsonb,integer,jsonb,jsonb),bb_game.refresh_travel_presence(uuid,uuid),bb_game.list_interrupted_travels(integer),bb_game.claim_automatic_travel(uuid,uuid,integer) TO ${role};
           GRANT SELECT(name_key) ON public.destinations TO ${role};
           GRANT SELECT(name_key,description_key,availability_condition_code) ON public.outcomes TO ${role}`);
         // ENT08: read-only configuration access; settlement remains disabled.
