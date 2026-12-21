@@ -1,4 +1,5 @@
 import {createEventIllustrationLoadState,eventIllustrationLoaded,eventIllustrationFailed} from '../../src/events/illustrations.mjs';
+let activeEventDialog=null;
 // Generic immersive event presentation. No business resolution or persistence.
 export function createEventModal({onAction}={}){
  if(typeof onAction!=='function')throw new TypeError('Event action handler required');
@@ -146,13 +147,16 @@ export function createEventModal({onAction}={}){
   element:dialog,banner,narrative,actions,title,status,setIllustration,setNarrative,setChoices,setProgression,setStatus,setResources,setSummary,dispatch,present,
   open(){
    if(dialog.open)return;
+   if(activeEventDialog&&activeEventDialog!==dialog)throw new Error('Une modale événementielle est déjà ouverte');
    previousFocus=document.activeElement;
    if(!dialog.isConnected)document.body.append(dialog);
-   dialog.showModal();title.focus();
+   try{dialog.showModal();activeEventDialog=dialog;title.focus();}
+   catch(error){dialog.remove();throw error;}
   },
   closeAfterCompletion(completed){
-   if(completed!==true)return false;
+   if(completed!==true||dialog.dataset.state!=='COMPLETED'||!dialog.open)return false;
    imageGeneration++;banner.replaceChildren();dialog.close();dialog.remove();
+   if(activeEventDialog===dialog)activeEventDialog=null;
    if(previousFocus?.isConnected)previousFocus.focus();
    return true;
   }
