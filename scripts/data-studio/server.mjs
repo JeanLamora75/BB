@@ -15,6 +15,7 @@ import {listTranslations,changeTranslation,previewTranslation} from '../../src/d
 import {laboratory} from '../../src/data-studio/services/laboratory.mjs';
 import {previewItem} from '../../src/data-studio/services/items.mjs';
 import {getObjective,storeObjective,previewObjective} from '../../src/data-studio/services/objectives.mjs';
+import {listEventIllustrations,updateIllustrationMetadata,setIllustrationArchived,deleteIllustrationMetadata} from '../../src/data-studio/services/event-illustrations.mjs';
 import {previewEvent,resumeEventPreview} from '../../src/data-studio/services/events.mjs';
 import {simulateResolution,resumeResolution,advance,advanceMatch,initialState} from '../../src/data-studio/services/simulation.mjs';
 import {getResolution,storeResolution,drawResolution} from '../../src/data-studio/services/resolutions.mjs';
@@ -59,6 +60,18 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
     if(path==='/'&&localizationOptions)res.end(content.toString('utf8').replace('Administration locale · bb','QUALIFICATION — bb_test · catalogues temporaires'));
     else res.end(content);
     return;
+   }
+   if(path==='/api/event-illustrations'||path.startsWith('/api/event-illustrations/')){
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    if(path==='/api/event-illustrations'&&req.method==='GET')return send(res,200,await listEventIllustrations(db));
+    const match=/^\/api\/event-illustrations\/([a-z][a-z0-9_]{0,79})(?:\/(archive))?$/.exec(path);
+    if(match){
+     const [,code,action]=match;
+     if(!action&&req.method==='PUT')return send(res,200,await updateIllustrationMetadata(db,code,await body(req)));
+     if(action==='archive'&&req.method==='PUT')return send(res,200,await setIllustrationArchived(db,code,(await body(req)).archived));
+     if(!action&&req.method==='DELETE')return send(res,200,await deleteIllustrationMetadata(db,code));
+    }
+    return send(res,405,{error:'Méthode interdite'});
    }
    if(path==='/api/club-initialization-config'){
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
