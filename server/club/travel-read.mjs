@@ -18,7 +18,20 @@ export async function readAdjacentDestinations(db,originId){
  return rows.map(d=>({id:d.id,name:d.american_name,nameKey:d.name_key}));
 }
 export function createTravelReadService(pool){
- return {async heartbeat(accountId,travelId){
+ return {async summary(accountId){
+  const {rows:[row]}=await pool.query('SELECT bb_game.read_unacknowledged_travel($1::uuid) AS value',[accountId]);
+  const travel=row?.value;
+  if(!travel)return {travel:null};
+  const narrative=travel.narrative_state;
+  if(!narrative?.summary)throw Object.assign(Error('Bilan du voyage indisponible'),{status:409});
+  return {travel:{...narrative.summary,travelId:travel.id,status:'completed',version:travel.resolution_state.version,narrative}};
+ },async acknowledge(accountId,travelId){
+  if(typeof travelId!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(travelId))
+   throw Object.assign(Error('Identifiant de voyage invalide'),{status:400});
+  const {rows:[row]}=await pool.query('SELECT bb_game.acknowledge_travel_summary($1::uuid,$2::uuid) AS value',[accountId,travelId]);
+  if(!row?.value)throw Object.assign(Error('Bilan du voyage introuvable'),{status:404});
+  return row.value;
+ },async heartbeat(accountId,travelId){
   if(typeof travelId!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(travelId))
    throw Object.assign(Error('Identifiant de voyage invalide'),{status:400});
   const {rows:[row]}=await pool.query('SELECT bb_game.refresh_travel_presence($1::uuid,$2::uuid) AS value',[accountId,travelId]);
