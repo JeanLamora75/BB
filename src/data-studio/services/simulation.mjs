@@ -77,7 +77,7 @@ export function applyEffects(input,effects,{source=null,origin=null,conditionRes
    s.active.push({code:e.code,type:e.type,target:e.target,metric:e.metric,reference_code:e.reference_code,delta:e.value,modality:e.modality,remaining:e.modality==='hours'?null:e.duration,...(e.modality==='hours'?{expires_at:new Date(now+e.duration*3600000).toISOString()}:{}),source,origin,condition_code:e.duration_condition_code});
   }else if(e.type==='stat_delta'){
    let n=s[key]+e.value;if(gauges.includes(key))n=Math.max(0,Math.min(100,n));if(attrs.includes(key))n=Math.max(1,n);
-   if(!bounded(n)||key==='treasury'&&n<0)throw bad('Valeur fictive hors limites');s[key]=n;
+   if(key==='treasury'&&n<0)throw bad('Trésorerie insuffisante : '+s[key]+' PO disponibles, '+Math.abs(e.value)+' PO nécessaires');if(!bounded(n))throw bad('Valeur fictive hors limites');s[key]=n;
   }else if(e.type==='injury_add')s.injuries.push(e.reference_code);
   else if(e.type==='injury_remove'){const i=s.injuries.indexOf(e.reference_code);if(i<0)throw bad('Blessure absente');s.injuries.splice(i,1);}
   else if(e.type==='skill_add'){if(!s.skills.includes(e.reference_code))s.skills.push(e.reference_code);}
@@ -151,7 +151,9 @@ async function runResolution(db,input,{now,continuation=null,choiceCode=null,cat
     const forced=depth===1?input.forcedCode??null:null;
     const candidate=forced===null?plan:{...plan,outcomes:plan.outcomes.filter(x=>x.code===forced)};
     const branches=await evaluateBranches(db,candidate,{...input,state},{now,visited:[...visited].slice(0,-1),count,budget:{remaining:10000},catalog});
-    if(!branches.length||!branches.every(x=>x.available))throw bad('Résolution automatique indisponible');
+    if(!branches.length)throw bad('Résultat forcé inconnu');
+    const unavailable=branches.find(x=>!x.available);
+    if(unavailable)throw bad('Résolution automatique indisponible'+(unavailable.face!=null?' (face '+unavailable.face+')':'')+' : '+(unavailable.reason??'issue inaccessible'));
    }
    outcome=drawResolution(plan,depth===1?input.forcedCode??null:null);
   }
@@ -188,7 +190,7 @@ async function evaluateBranches(db,plan,input,{now,visited,count,budget,catalog}
   if(row.availability_condition_code){
    const found=catalog?{rows:Object.hasOwn(catalog.conditions,row.availability_condition_code)?[catalog.conditions[row.availability_condition_code]]:[]}:await db.query('SELECT target,metric,operator,value,archived FROM public.conditions WHERE code=$1',[row.availability_condition_code]);
    if(!found.rows.length||found.rows[0].archived)throw bad('Condition de choix inconnue ou archivée');
-   if(!evaluateCondition(found.rows[0],input.context??{},state)){available=false;reason='condition';}
+   if(!evaluateCondition(found.rows[0],input.context??{},state)){available=false;reason='Condition de disponibilité non satisfaite';}
   }
   let after;
   if(available){
@@ -199,7 +201,7 @@ async function evaluateBranches(db,plan,input,{now,visited,count,budget,catalog}
    const child=validateResolution(await resolutionFrom(db,row.next_resolution_code,catalog));
    const branches=await evaluateBranches(db,child,{...input,state:after},{now,visited:nextVisited,count:nextCount,budget,catalog});
    available=child.resolution.method==='choice'?branches.some(x=>x.available):branches.every(x=>x.available);
-   if(!available)reason='cascade_unavailable';
+   if(!available)reason='Résolution secondaire indisponible : '+(branches.find(x=>!x.available)?.reason??'aucune issue accessible');
   }
   result.push({...row,available,reason});
  }
