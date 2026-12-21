@@ -1,4 +1,3 @@
-import {isEventIllustrationCode} from '../../events/illustrations.mjs';
 import {readFile} from 'node:fs/promises';
 export const config=JSON.parse(await readFile(new URL('../../../admin/data-studio/config/references.json',import.meta.url),'utf8'));
 import {loadSharedReferences,translationId} from '../../../scripts/shared-references.mjs';
@@ -68,7 +67,7 @@ export function validateRecord(table,input,code){
  }
  if(table==='events'&&result.presentation_mode===null)result.presentation_mode='legacy';
  if(table==='events'){
-  for(const key of ['opening_illustration_code','closing_illustration_code'])if(result[key]!=null&&!isEventIllustrationCode(result[key]))throw invalid('Illustration inconnue : '+result[key]);
+  for(const key of ['opening_illustration_code','closing_illustration_code'])if(result[key]!=null&&!(/^[a-z][a-z0-9_]{0,79}$/.test(result[key])))throw invalid('Illustration inconnue : '+result[key]);
  }
  if(table==='resolutions'&&((result.method==='dice')!==(result.dice_sides!==null)))throw invalid('Faces requises uniquement pour un dé');
  validateDomain(domain,table,result,invalid);
@@ -138,6 +137,12 @@ export async function saveRecord(db,table,input,code,options={}){
   if(code!==undefined&&!old){
    const found=await db.query('SELECT '+extras.join(',')+' FROM public.events WHERE code=$1',[code]);
    for(const key of extras)if(!Object.hasOwn(input,key)&&found.rows[0])effective[key]=found.rows[0][key];
+  }
+  for(const key of ['opening_illustration_code','closing_illustration_code']){
+   if(effective[key]==null)continue;
+   const found=await db.query('SELECT code,archived FROM public.event_illustrations WHERE code=$1',[effective[key]]);
+   if(!found.rows.length)throw invalid('Illustration inconnue : '+effective[key]);
+   if(found.rows[0].archived&&Object.hasOwn(input,key)&&old?.[key]!==effective[key])throw invalid('Illustration archivée : '+effective[key]);
   }
   if(effective.presentation_mode==='immersive'){
    const trigger=await db.query('SELECT type FROM public.triggers WHERE code=$1',[r.trigger_code]);
