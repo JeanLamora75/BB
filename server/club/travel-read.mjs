@@ -1,7 +1,8 @@
 import {directlyConnectedDestinations} from '../../src/world/presentation/road-layer.mjs';
 import {loadTravelConfiguration} from './travel-config.mjs';
 
-import {assertTravelResources,readTravelChoices} from './travel-resolution.mjs';
+import {assertTravelResources,readTravelChoices,travelState} from './travel-resolution.mjs';
+import {checkResolutionAvailability} from '../../src/data-studio/services/simulation.mjs';
 import {transaction} from '../persistence/postgres.mjs';
 
 export async function readTravelClub(db,accountId){
@@ -24,8 +25,17 @@ export function createTravelReadService(pool){
   const pending=row.value;
   let config=null;
   try{config=await loadTravelConfiguration(pool);assertTravelResources(config);}catch(error){if(![400,404,409].includes(error.status))throw error;config=null;}
-  const reason=pending?'pending_choice':!config?'invalid_configuration':club.treasury<config.treasuryCost?'insufficient_treasury':null;
-  return {currentDestinationId:club.current_destination_id,treasury:club.treasury,treasuryCost:config?.treasuryCost??null,fatigueCost:config?.fatigueCost??null,pendingTravelId:pending?.id??null,destinations:destinations.map(d=>({...d,available:reason===null,reason}))};
+  let reason=pending?'pending_choice':!config?'invalid_configuration':club.treasury<config.treasuryCost?'insufficient_treasury':null;
+  let reasonDetail=null;
+  if(!reason&&destinations.length){
+   try{
+    const {rows:[r]}=await pool.query('SELECT bb_game.lock_travel_roster($1::uuid) AS value',[accountId]);
+    const state=travelState({...club,treasury:club.treasury-config.treasuryCost},r.value);
+    const check=await checkResolutionAvailability(pool,{...config.plans[config.event.resolution_code],state,context:{trigger:'travel'},origin:'travel'},{catalog:config});
+    if(!check.available){reason='resolution_unavailable';reasonDetail=check.reason;}
+   }catch(error){if(![400,404,409].includes(error.status))throw error;reason='invalid_configuration';}
+  }
+  return {currentDestinationId:club.current_destination_id,treasury:club.treasury,treasuryCost:config?.treasuryCost??null,fatigueCost:config?.fatigueCost??null,pendingTravelId:pending?.id??null,destinations:destinations.map(d=>({...d,available:reason===null,reason,reasonDetail}))};
  },async pending(accountId){
   return transaction(pool,async client=>{
    await client.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
