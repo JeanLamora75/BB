@@ -21,7 +21,8 @@ export const postgresTravelLocks=Object.freeze({
 });
 export function createTravelCommand(pool){
  const run=createTravelTransaction(pool,postgresTravelLocks);
- return async function execute(command){
+ async function execute(command,automatic=false){
+  if(automatic&&!['advance','resolve'].includes(command.operation))throw fail('Commande automatique invalide');
   return run(command,async ({client,club,roster,pending,now})=>{
    let config,travelId,destinationId,previous=null,resources=club,narrative=null,finalizing=false;
    if(command.operation==='start'){
@@ -49,7 +50,7 @@ export function createTravelCommand(pool){
     previous=pending.resolution_state;
     if(config.presentationMode==='immersive'){
      narrative=previous.narrative;
-     if(!narrative||narrative.executionMode!==ExecutionMode.MANUAL||narrativeTimedOut(narrative,now))
+     if(!narrative||(automatic?narrative.executionMode!==ExecutionMode.AUTOMATIC:narrative.executionMode!==ExecutionMode.MANUAL||narrativeTimedOut(narrative,now)))
       throw fail('Voyage réservé à la résolution automatique');
      if(command.operation==='advance'&&narrative?.status===NarrativeStatus.NARRATIVE&&previous.awaitingFinalization!==true){
       if(pending.origin_destination_id!==club.current_destination_id||!previous.continuation)throw fail('Progression narrative invalide');
@@ -69,7 +70,7 @@ export function createTravelCommand(pool){
      if(!narrative||narrative.status!==expected)throw fail('Étape narrative incompatible avec la commande');
      narrative=advanceNarrativeState(narrative,finalizing?NarrativeStatus.FINALIZING:NarrativeStatus.RESOLVING,{expectedVersion:narrative.version,now});
     }
-    if(command.operation==='advance'&&config.presentationMode!=='immersive')throw fail('Progression narrative indisponible');
+    if((automatic||command.operation==='advance')&&config.presentationMode!=='immersive')throw fail('Progression narrative indisponible');
     if(pending.origin_destination_id!==club.current_destination_id)throw fail('Position du club modifiée');
    }
    const segment=finalizing?finalizeTravelSegment({config,club:resources,roster,previous,now}):await resolveTravelSegment(client,{config,club:resources,roster,previous:command.operation==='advance'?null:previous,choiceCode:command.choiceCode??null,now,holdFinalization:!!narrative});
@@ -106,5 +107,8 @@ export function createTravelCommand(pool){
     [command.accountId,travelId,previous?.version??0,JSON.stringify(segment.state),segment.treasuryDelta,JSON.stringify(segment.rosterFatigue),segment.pending?null:JSON.stringify(result)]);
    return result;
   });
- };
+ }
+ const manual=command=>execute(command);
+ Object.defineProperty(manual,'automatic',{value:command=>execute(command,true)});
+ return manual;
 }
