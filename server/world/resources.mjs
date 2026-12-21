@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { MANIFEST_SHA, validateManifest } from '../../src/world/presentation/v3-tile-loader.mjs';
 import { validateBootstrap } from '../../src/world/presentation/asset-loader.mjs';
 
-const ui=['index.html','app.mjs','wm-da05-header.mjs',
+const ui=['index.html','app.mjs','travel-modal.mjs','wm-da05-header.mjs',
   ...['style','wm-da04-runtime','wm-da04-panels','wm-da04-theme','wm-da05-world','wm-da05-assembly','wm-da05-finish','wm-da05-polish','shell-embed'].map(s=>'styles/'+s+'.css')];
 const runtime=[
   ...['camera','density','navigation','repository','simulation'].map(s=>s+'.js'),
