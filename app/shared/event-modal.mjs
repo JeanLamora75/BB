@@ -14,7 +14,9 @@ export function createEventModal({onAction}={}){
  const effects=document.createElement('ul');effects.className='event-modal-effects';effects.setAttribute('aria-label','Conséquences');
  narrative.append(title,description,effects);const choices=document.createElement('div');choices.className='event-modal-choices';
  const progression=document.createElement('button');progression.type='button';progression.hidden=true;
- actions.append(choices,progression,status);dialog.append(banner,narrative,actions);
+ const resources=document.createElement('p');resources.className='event-modal-resources';resources.hidden=true;
+ const summary=document.createElement('dl');summary.className='event-modal-summary';summary.hidden=true;
+ actions.append(choices,summary,resources,progression,status);dialog.append(banner,narrative,actions);
  dialog.addEventListener('cancel',event=>event.preventDefault());
  function setNarrative({heading='',text='',consequences=[]}={}){
   title.textContent=String(heading);
@@ -28,6 +30,24 @@ export function createEventModal({onAction}={}){
    effects.append(item);
   }
   effects.hidden=!effects.childElementCount;
+ }
+ function setResources({treasury=null}={}){
+  resources.hidden=!Number.isFinite(treasury);
+  resources.textContent=resources.hidden?'':'Trésorerie disponible : '+new Intl.NumberFormat('fr-FR').format(treasury)+' PO';
+ }
+ function setSummary({rows=[],automatic=false,automaticChoices=[]}={}){
+  summary.replaceChildren();
+  function add(label,value){
+   const term=document.createElement('dt');term.textContent=String(label);
+   const detail=document.createElement('dd');detail.textContent=String(value);
+   summary.append(term,detail);
+  }
+  for(const row of rows)add(row.label??'',row.value??'');
+  if(automatic){
+   add('Résolution','Voyage terminé automatiquement pendant votre absence.');
+   if(automaticChoices.length)add('Choix automatiques',automaticChoices.map(String).join(' · '));
+  }
+  summary.hidden=!summary.childElementCount;
  }
  let busy=false;
  let progressionAction=null;
@@ -105,7 +125,7 @@ export function createEventModal({onAction}={}){
   render();
  }
  return {
-  element:dialog,banner,narrative,actions,title,status,setIllustration,setNarrative,setChoices,setProgression,setStatus,dispatch,
+  element:dialog,banner,narrative,actions,title,status,setIllustration,setNarrative,setChoices,setProgression,setStatus,setResources,setSummary,dispatch,
   open(){
    if(dialog.open)return;
    previousFocus=document.activeElement;
