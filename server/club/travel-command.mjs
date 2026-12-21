@@ -42,8 +42,9 @@ export function createTravelCommand(pool){
      narrative={...narrative,effects:{applied:initial.trace,deferred:[]}};
      initial.narrative=narrative;
     }
-    await client.query('SELECT bb_game.start_club_travel($1::uuid,$2::uuid,$3,$4::jsonb,$5::jsonb)',
-     [command.accountId,travelId,destinationId,JSON.stringify(config),JSON.stringify(initial)]);
+    try{await client.query('SELECT bb_game.start_club_travel($1::uuid,$2::uuid,$3,$4::jsonb,$5::jsonb)',
+     [command.accountId,travelId,destinationId,JSON.stringify(config),JSON.stringify(initial)]);}
+    catch(error){if(error.code==='23514'&&/unacknowledged/i.test(error.message))throw fail('Consultez le bilan du voyage précédent');throw error;}
     if(narrative)return {travelId,status:'pending_choice',version:0,narrative,...travelPresentation(config),originDestinationId:club.current_destination_id,destinationId,currentDestinationId:club.current_destination_id,treasury:resources.treasury,choices:[]};
    }else{
     config=pending.configuration_snapshot;travelId=pending.id;destinationId=pending.destination_id;
