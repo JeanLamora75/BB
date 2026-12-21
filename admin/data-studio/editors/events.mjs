@@ -11,12 +11,29 @@ export async function attachEventEditor({translate=k=>k,fields,panel,api,active,
   const heading=document.createElement('summary');heading.textContent='Présentation immersive';immersive.append(heading);
   const modeLabel=mode.closest('[data-field]');modeLabel.before(immersive);immersive.append(modeLabel);
   const content=document.createElement('div');immersive.append(content);
-  const catalog=await api('/api/event-illustrations');if(!active())return null;
+  const [catalog,translations]=await Promise.all([api('/api/event-illustrations'),api('/api/localization/catalog')]);if(!active())return null;
   for(const [phase,title] of [['opening','Ouverture'],['closing','Conclusion']]){
    const group=document.createElement('fieldset');const legend=document.createElement('legend');legend.textContent=title;group.append(legend);
    for(const [suffix,label] of [['title_key','Clé du titre traduit'],['description_key','Clé du texte traduit'],['illustration_code','Illustration']]){
     const input=get(phase+'_'+suffix);if(!input)continue;
     const field=input.closest('[data-field]');field.firstChild.textContent=label;group.append(field);
+    if(suffix.endsWith('_key')){
+     input.hidden=true;
+     field.firstChild.textContent=suffix==='title_key'?'Titre narratif':'Texte narratif';
+     const source=translations.rows.find(row=>row.key===input.value);
+     for(const language of ['en','fr']){
+      const caption=document.createElement('span');caption.textContent=language==='en'?'Anglais':'Français';
+      const text=document.createElement(suffix==='title_key'?'input':'textarea');
+      text.dataset.sponsorText=phase+'_'+suffix;text.dataset.language=language;
+      text.maxLength=suffix==='title_key'?180:2000;text.value=source?.values?.[language]??'';
+      text.addEventListener('input',()=>{
+       if(!input.value&&text.value.trim())input.value='events.'+get('code').value+'.'+phase+'.'+suffix.replace('_key','');
+      });
+      field.append(caption,text);
+     }
+     const clear=document.createElement('button');clear.type='button';clear.textContent='Dissocier le texte';
+     clear.onclick=()=>{input.value='';for(const text of field.querySelectorAll('[data-sponsor-text]'))text.value='';};field.append(clear);
+    }
     if(suffix==='illustration_code'){
      input.readOnly=true;
      const preview=document.createElement('img');preview.className='asset-preview';preview.alt='';preview.width=1536;preview.height=512;
