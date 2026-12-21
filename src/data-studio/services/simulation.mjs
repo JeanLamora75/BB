@@ -175,6 +175,13 @@ export async function availableChoices(db,input,{now=Date.now(),visited=[],count
  if(plan.resolution.method!=='choice')throw bad('Résolution non interactive');
  return evaluateBranches(db,plan,input,{now,visited,count,budget,catalog});
 }
+// Read-only preflight: same branch evaluation as execution, without drawing.
+export async function checkResolutionAvailability(db,input,{now=Date.now(),catalog=null}={}){
+ const plan=validateResolution(input);
+ const branches=await evaluateBranches(db,plan,input,{now,visited:[],count:0,budget:{remaining:10000},catalog});
+ const available=plan.resolution.method==='choice'?branches.some(x=>x.available):branches.every(x=>x.available);
+ return {available,reason:available?null:branches.find(x=>!x.available)?.reason??'Aucune issue accessible'};
+}
 async function evaluateBranches(db,plan,input,{now,visited,count,budget,catalog}){
  if(visited.includes(plan.resolution.code)||visited.length>=MAX_CASCADE_DEPTH)throw bad('Cascade cyclique ou trop profonde');
  const nextVisited=[...visited,plan.resolution.code];
