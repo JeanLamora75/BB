@@ -61,7 +61,7 @@ export function applyEffects(input,effects,{source=null,origin=null,conditionRes
   const e=validateRecord('effects',raw);
   if(e.target==='all_characters'){
    if(!Array.isArray(s.roster))throw bad('Effectif fictif requis pour un effet collectif');
-   for(const p of s.roster){const previous=p.fatigue;p.fatigue=Math.min(100,p.fatigue+e.value);trace.push({code:e.code,key:'fatigue',target:'all_characters',character_id:p.id,before:previous,after:p.fatigue,temporary:false,modality:e.modality,duration:e.duration});}
+   for(const p of s.roster){const previous=p.fatigue;p.fatigue=Math.max(0,Math.min(100,p.fatigue+e.value));trace.push({code:e.code,key:'fatigue',target:'all_characters',character_id:p.id,before:previous,after:p.fatigue,temporary:false,modality:e.modality,duration:e.duration});}
    continue;
   }
   const old=snapshot(s,now),temporary=['matches','days','hours','equipment','condition'].includes(e.modality);
