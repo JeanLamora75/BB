@@ -2,7 +2,7 @@ import {randomUUID} from 'node:crypto';
 import {createNarrativeState,advanceNarrativeState,NarrativeStatus,ExecutionMode,narrativeTimedOut} from '../events/narrative-state.mjs';
 import {createTravelTransaction} from './travel-transaction.mjs';
 import {loadTravelConfiguration} from './travel-config.mjs';
-import {readAdjacentDestinations} from './travel-read.mjs';
+import {readAdjacentDestinations,travelPresentation} from './travel-read.mjs';
 import {assertTravelResources,resolveTravelSegment,travelState,readTravelChoices,finalizeTravelSegment} from './travel-resolution.mjs';
 
 import {applyEffects} from '../../src/data-studio/services/simulation.mjs';
@@ -44,7 +44,7 @@ export function createTravelCommand(pool){
     }
     await client.query('SELECT bb_game.start_club_travel($1::uuid,$2::uuid,$3,$4::jsonb,$5::jsonb)',
      [command.accountId,travelId,destinationId,JSON.stringify(config),JSON.stringify(initial)]);
-    if(narrative)return {travelId,status:'pending_choice',version:0,narrative,originDestinationId:club.current_destination_id,destinationId,currentDestinationId:club.current_destination_id,treasury:resources.treasury,choices:[]};
+    if(narrative)return {travelId,status:'pending_choice',version:0,narrative,...travelPresentation(config),originDestinationId:club.current_destination_id,destinationId,currentDestinationId:club.current_destination_id,treasury:resources.treasury,choices:[]};
    }else{
     config=pending.configuration_snapshot;travelId=pending.id;destinationId=pending.destination_id;
     previous=pending.resolution_state;
@@ -62,7 +62,7 @@ export function createTravelCommand(pool){
       const next=advanceNarrativeState(narrative,NarrativeStatus.CHOICE,{expectedVersion:narrative.version,now});
       const state={...previous,version:previous.version+1,narrative:next};
       const choices=await readTravelChoices(client,{config,club,roster,state,now});
-      const result={travelId,status:'pending_choice',version:state.version,narrative:next,
+      const result={travelId,status:'pending_choice',version:state.version,narrative:next,...travelPresentation(config,state.cascade),
        originDestinationId:club.current_destination_id,destinationId,currentDestinationId:club.current_destination_id,
        eventCode:config.event.code,eventNameKey:config.event.name_key,treasury:club.treasury,roster:travelState(club,roster).roster,
        treasuryCost:config.treasuryCost,fatigueCost:config.fatigueCost,choices,cascade:state.cascade,trace:state.trace};
@@ -93,6 +93,7 @@ export function createTravelCommand(pool){
     treasuryCost:config.treasuryCost,fatigueCost:config.fatigueCost,choices:segment.choices,
     cascade:segment.state.cascade,trace:segment.state.trace};
    if(narrative){
+    Object.assign(result,travelPresentation(config,segment.state.cascade));
     const advance=status=>{narrative=advanceNarrativeState(narrative,status,{expectedVersion:narrative.version,now});};
     if(segment.pending){
      advance(segment.state.awaitingFinalization||segment.state.cascade.length>(previous?.cascade?.length??0)?NarrativeStatus.NARRATIVE:NarrativeStatus.CHOICE);
