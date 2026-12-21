@@ -26,7 +26,7 @@ export async function migrateGameSchema(admin,secrets,target) {
   const settlementChecksum=createHash('sha256').update(settlementSql).digest('hex');
   const receiptsSql=await readFile(new URL('../server/persistence/migrations/009-club-command-receipts.sql',import.meta.url),'utf8');
   const receiptsChecksum=createHash('sha256').update(receiptsSql).digest('hex');
-  const travelMigrations=await Promise.all(['010-club-travels.sql','011-travel-locks.sql','012-travel-settlement.sql','013-event-narrative.sql'].map(async(name,i)=>{
+  const travelMigrations=await Promise.all(['010-club-travels.sql','011-travel-locks.sql','012-travel-settlement.sql','013-event-narrative.sql','014-event-narrative-settlement.sql'].map(async(name,i)=>{
     const sql=await readFile(new URL('../server/persistence/migrations/'+name,import.meta.url),'utf8');
     return {version:10+i,sql,checksum:createHash('sha256').update(sql).digest('hex')};
   }));
