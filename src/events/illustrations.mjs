@@ -24,3 +24,19 @@ export function resolveEventIllustration(code){
   ...EVENT_ILLUSTRATION_FORMAT
  };
 }
+
+// A finite loading sequence: requested image, generic fallback, then no image.
+// Consumers keep the reserved banner area when src is null.
+export function createEventIllustrationLoadState(code){
+ const illustration=resolveEventIllustration(code);
+ return {...illustration,status:'loading',attempt:illustration.src===illustration.fallbackSrc?'fallback':'requested'};
+}
+export function eventIllustrationLoaded(state,src){
+ if(state.status!=='loading'||state.src!==src)return state;
+ return {...state,status:'ready'};
+}
+export function eventIllustrationFailed(state,src){
+ if(state.status!=='loading'||state.src!==src)return state;
+ if(state.attempt==='requested')return {...state,src:state.fallbackSrc,attempt:'fallback'};
+ return {...state,src:null,status:'unavailable',attempt:'none'};
+}
