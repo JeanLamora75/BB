@@ -1,5 +1,5 @@
 import {randomUUID} from 'node:crypto';
-import {NarrativeStatus,ExecutionMode} from '../events/narrative-state.mjs';
+import {NarrativeStatus,ExecutionMode,NarrativeTiming} from '../events/narrative-state.mjs';
 
 // One durable step per invocation. The command transaction rechecks the version
 // and mode under lock, so concurrent workers cannot settle the same step twice.
@@ -20,5 +20,32 @@ export function createAutomaticTravelStep(pool,travelCommand){
    command.operation='advance';
   }else throw Error('État automatique non pris en charge');
   return travelCommand.automatic(command);
+ };
+}
+
+export function startAutomaticTravelMonitor(pool,travelCommand,{onError=error=>console.error('Automatic travel:',error)}={}){
+ const step=createAutomaticTravelStep(pool,travelCommand);
+ let running=false,stopped=false,inFlight=Promise.resolve();
+ async function scan(){
+  const {rows}=await pool.query('SELECT * FROM bb_game.list_interrupted_travels($1::integer)',[50]);
+  for(const candidate of rows){
+   if(stopped)break;
+   try{await step(candidate);}catch(error){
+    if(error?.status!==409)onError(error);
+   }
+  }
+ }
+ function tick(){
+  if(stopped||running)return;
+  running=true;
+  inFlight=scan().catch(onError).finally(()=>{running=false;});
+ }
+ const timer=setInterval(tick,NarrativeTiming.scanMs);
+ timer.unref();
+ tick();
+ return async function stop(){
+  stopped=true;
+  clearInterval(timer);
+  await inFlight;
  };
 }
