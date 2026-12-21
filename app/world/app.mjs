@@ -91,6 +91,11 @@ async function readPendingTravel(){
   if(!response.ok)throw Error('Impossible de récupérer le voyage en cours.');
   return response.json();
 }
+async function readTravelSummary(){
+ const response=await fetch('/api/club/travel/summary',{credentials:'same-origin',cache:'no-store'});
+ if(!response.ok)throw Error('Bilan du voyage indisponible');
+ return response.json();
+}
 async function start() {
   // Generated from the pinned sources; missing or incompatible input must fail visibly.
   const { pilotSchema, pilot } = await import('../../data/world/geography/pilot.mjs');
@@ -109,7 +114,7 @@ async function start() {
   if(travelOptions&&!isLab&&!isFounding){
     try{
       const pending=await readPendingTravel();
-      travelResult=pending?.travel??null;
+      travelResult=pending?.travel??(travelOptions.unacknowledgedTravelId?(await readTravelSummary()).travel:null);
       if(pending?.csrf)travelOptions.csrf=pending.csrf;
       if(travelResult)travelMessage='Reprise du voyage en cours.';
       else if(travelOptions.pendingTravelId)travelOptions=await readTravelOptions();
@@ -118,7 +123,7 @@ async function start() {
       travelOptions={...travelOptions,destinations:(travelOptions.destinations??[]).map(d=>({...d,available:false}))};
     }
   }
-  let immersiveModal=null,advanceCommand=null;
+  let immersiveModal=null,advanceCommand=null,presenceTimer=null,presenceBusy=false;
   let currentDestination=repository.getDestination(travelResult?.currentDestinationId??travelOptions?.currentDestinationId)??null;
   let adjacentIds=new Set((travelOptions?.destinations??[]).map(d=>d.id));
   const destinationOption=id=>travelOptions?.destinations?.find(d=>d.id===id);
@@ -323,8 +328,29 @@ async function start() {
       if(window.parent!==window)window.parent.postMessage({type:'roughby:travel-settled'},location.origin);
     }finally{travelBusy=false;draw();}
   }
+  async function recoverImmersiveTravel(){
+    if(travelBusy||presenceBusy||!travelResult?.narrative||travelResult.status==='completed'||document.hidden)return;
+    presenceBusy=true;
+    try{
+      const current=travelResult;
+      if(current.narrative.executionMode!=='automatic'){
+        const response=await fetch('/api/club/travel/heartbeat',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({travelId:current.travelId,csrf:travelOptions.csrf})});
+        if(response.ok)return;
+      }
+      const pending=await readPendingTravel();
+      const next=pending.travel??(await readTravelSummary()).travel;
+      if(!travelBusy&&travelResult===current&&next?.travelId===current.travelId){
+        travelResult=next;advanceCommand=null;choiceCommand=null;
+        if(pending.csrf)travelOptions.csrf=pending.csrf;
+        draw();
+      }
+    }catch(error){travelMessage=error.message;}
+    finally{presenceBusy=false;}
+  }
   function showImmersiveTravel(){
-    if(!travelResult?.narrative)return false;
+    if(!travelResult?.narrative){if(presenceTimer!==null){clearInterval(presenceTimer);presenceTimer=null;}return false;}
+    if(travelResult.status==='completed'){if(presenceTimer!==null){clearInterval(presenceTimer);presenceTimer=null;}}
+    else if(presenceTimer===null){presenceTimer=setInterval(()=>void recoverImmersiveTravel(),10000);}
     if(!immersiveModal){
       const css=document.createElement('link');css.rel='stylesheet';css.href='/static/roughby-event-modal.css';document.head.append(css);
       immersiveModal=createTravelModal({onAdvance:advanceImmersive,onChoice:async(travel,code)=>{await submitTravelChoice(code);if(choiceCommand)throw Error('Choix non confirmé');},onAcknowledge:async travel=>{
@@ -336,6 +362,9 @@ async function start() {
     }
     return immersiveModal.present(travelResult);
   }
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)void recoverImmersiveTravel();});
+  window.addEventListener('pagehide',()=>{if(presenceTimer!==null){clearInterval(presenceTimer);presenceTimer=null;}});
+  window.addEventListener('pageshow',()=>{if(travelResult?.narrative&&travelResult.status!=='completed'){showImmersiveTravel();void recoverImmersiveTravel();}});
   function transition(result, restore = null, preserveGroup = false) {
     if(!departureCommand)confirmingDestinationId=null;
     interaction.cancel();
