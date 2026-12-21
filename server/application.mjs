@@ -2,7 +2,7 @@ import { createServer } from 'node:http';
 import { readFile, realpath } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join, resolve } from 'node:path';
-import { classifyRequestTarget, presentationAssets } from './routes.mjs';
+import { classifyRequestTarget, resolvePresentationAsset } from './routes.mjs';
 import { createWorldResources } from './world/resources.mjs';
 import { createAuthHandler } from './auth/http.mjs';
 
@@ -70,7 +70,7 @@ export function createApplicationServer({ root = defaultRoot, auth = null } = {}
         return send(req, res, 200, JSON.stringify({ status: 'ok', stage: 'APP02' }), 'application/json; charset=utf-8');
       }
       if (route.kind === 'public-asset') {
-        const [file,type,optional]=presentationAssets[route.path];
+        const [file,type,optional]=resolvePresentationAsset(route.path);
         try { return send(req,res,200,await publicFile(file),type); }
         catch(error) {
           if(optional && error.code==='ENOENT') return send(req,res,404,'Introuvable');
