@@ -412,6 +412,7 @@ async function start() {
             const actions=document.createElement('div');actions.style.display='grid';actions.style.gridTemplateColumns='minmax(0, 1fr) minmax(0, 1fr)';actions.style.gap='8px';const cancel=panel.lastElementChild,confirm=cancel.previousElementSibling;actions.append(confirm,cancel);panel.append(actions);
           }else button('Voyager','travel:'+view.destinationId,true,!travelAvailable(view.destinationId)||!!departureCommand);
         }
+        if(confirmingDestinationId===null)button('Retour aux localités','travel-back',false,travelBusy||!!departureCommand);
       }
       else if (view.kind === 'challenge') context('Défi accepté', ['Défi simulé accepté. Aucun match réel ni progression.', d.teams.find(t => t.id === view.challenge.opponentId).name]);
       else {
@@ -426,6 +427,12 @@ async function start() {
     if(!node||!panel.contains(node)||node.disabled)return;
     const key=node.dataset.focusKey;
     if(!isLab&&!isFounding&&key==='travel-explore')void exploreArrival();
+    else if(!isLab&&!isFounding&&key==='travel-back'){
+      if(travelBusy||departureCommand||travelResult?.status==='pending_choice')return;
+      const view=navigation.getState().view;
+      confirmingDestinationId=null;
+      transition(navigation.back(),backFocusKey(view),true);
+    }
     else if(!isLab&&!isFounding&&key.startsWith('travel:')){
       const id=key.slice(7);
       if(!travelAvailable(id)||departureCommand)return;
