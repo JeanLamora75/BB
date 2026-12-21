@@ -24,7 +24,10 @@ import {csvColumns,serializeCsv,previewCsv,confirmCsv} from '../../src/data-stud
 import {listImageFiles,readImageFile} from '../../src/data-studio/services/image-files.mjs';
 import {listDatabaseDestinations} from '../../src/data-studio/services/geography.mjs';
 import {createServer} from 'node:http';
-import {readFile} from 'node:fs/promises';
+import {readFile,realpath} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+import {join} from 'node:path';
+import {resolvePresentationAsset} from '../../server/routes.mjs';
 import {randomBytes,timingSafeEqual} from 'node:crypto';
 import {createDatabase} from '../../src/data-studio/database.mjs';
 import {config,domain,refreshInjuryDomain,listRecords,saveRecord,deleteRecord,dependencies,updateWithDependencies} from '../../src/data-studio/services/references.mjs';
@@ -67,6 +70,20 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
     if(path==='/'&&localizationOptions)res.end(content.toString('utf8').replace('Administration locale · bb','QUALIFICATION — bb_test · catalogues temporaires'));
     else res.end(content);
     return;
+   }
+   if(req.method==='GET'&&path.startsWith('/assets/ui/illustrations/')){
+    const asset=resolvePresentationAsset(path);
+    if(!asset||asset[1]!=='image/webp')return send(res,404,{error:'Illustration introuvable'});
+    try{
+     const root=await realpath(fileURLToPath(new URL('../../',import.meta.url)));
+     const file=join(root,asset[0]);
+     if(await realpath(file)!==file)return send(res,404,{error:'Illustration introuvable'});
+     const content=await readFile(file);
+     res.writeHead(200,{'Content-Type':'image/webp'});res.end(content);return;
+    }catch(error){
+     if(['ENOENT','ENOTDIR'].includes(error.code))return send(res,404,{error:'Illustration introuvable'});
+     throw error;
+    }
    }
    if(path==='/api/event-illustrations'||path.startsWith('/api/event-illustrations/')){
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
