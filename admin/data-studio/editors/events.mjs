@@ -1,7 +1,7 @@
 export async function attachEventEditor({translate=k=>k,fields,panel,api,active,status,record,labelFor,allowedRow,simulationOnly=false,configurationOnly=false}){
  const get=k=>simulationOnly?{value:record[k]??'',addEventListener(){}}:fields.querySelector('[name="'+k+'"]');
  const q=k=>panel.querySelector('[data-'+k+']');
- const [effects,triggers]=await Promise.all([api('/api/references/effects'),api('/api/references/triggers')]);if(!active())return null;
+ const [effects,triggers,resolutions]=await Promise.all([api('/api/references/effects'),api('/api/references/triggers'),configurationOnly?Promise.resolve([]):api('/api/references/resolutions')]);if(!active())return null;
  const links=(record.systematic_effects??[]).map(x=>({...x}));
  if(!simulationOnly){
  const section=document.createElement('section');section.className='sp-editor-section';section.dataset.systematicEffects='';
@@ -24,7 +24,7 @@ export async function attachEventEditor({translate=k=>k,fields,panel,api,active,
   }group.append(list);
   const controls=node('div');controls.className='event-effect-add';
   const select=node('select');select.setAttribute('aria-label','Effet à ajouter : '+phase);select.add(new Option('— Choisir un effet —',''));
-  for(const e of effects.filter(e=>!e.archived&&e.modality==='instant'&&allowedRow(e)&&!rows.some(x=>x.effect_code===e.code)))select.add(new Option(labelFor('effects',e),e.code));
+  for(const e of effects.filter(e=>!e.archived&&e.modality==='instant'&&allowedRow(e)&&!rows.some(x=>x.effect_code===e.code)).sort((a,b)=>labelFor('effects',a).localeCompare(labelFor('effects',b),undefined,{sensitivity:'base'})))select.add(new Option(labelFor('effects',e),e.code));
   const add=node('button','Associer');add.type='button';add.className='secondary';add.disabled=true;select.onchange=()=>{add.disabled=!select.value;};add.onclick=()=>{if(select.value&&!rows.some(x=>x.effect_code===select.value)){links.push({phase,effect_code:select.value});renderLinks();}};controls.append(select,add);group.append(controls);phases.append(group);
  }section.append(phases);
  }
@@ -42,8 +42,10 @@ export async function attachEventEditor({translate=k=>k,fields,panel,api,active,
  function renderChoices(choices=[]){choicesPanel.replaceChildren();for(const choice of choices){const b=document.createElement('button');b.type='button';b.textContent=(translate(choice.name_key)||choice.code)+(choice.available?'':' — '+choice.reason);b.title=translate(choice.description_key)||'';b.disabled=!choice.available;b.onclick=()=>runChoice(choice.code);choicesPanel.append(b);}}
  async function runChoice(choiceCode){if(busy||!pending)return;busy=true;choicesPanel.querySelectorAll('button').forEach(b=>b.disabled=true);try{const p=await api('/api/mechanics/events/resume','POST',{state,eventContinuation:pending,choiceCode});if(!active())return;acceptResult(p);}catch(e){if(active()){showError(e);renderChoices(pendingChoices);}}finally{busy=false;if(active())q('run').disabled=!!pending;}}
  let pendingChoices=[];
- function acceptResult(p){state=p.after;history.push(...(p.cascade??[]));pending=p.eventContinuation??null;pendingChoices=p.choices??[];renderChoices(pendingChoices);renderState(initial??p.before,p.after,history);q('result').textContent=pending?'Choix en attente':'Événement résolu';lastOccurrence=p.lastOccurrence;notification=p.notification;q('notification').textContent=notification?notification.message_key+' — non lue':'Aucune notification';q('read').disabled=!notification;q('run').disabled=!!pending;}
+ function acceptResult(p){state=p.after;history.push(...(p.cascade??[]));pending=p.eventContinuation??null;pendingChoices=p.choices??[];renderChoices(pendingChoices);renderState(initial??p.before,p.after,history);q('result').textContent=pending?'Choix en attente':'Événement résolu';lastOccurrence=p.lastOccurrence;notification=p.notification;q('notification').textContent=notification?(translate(notification.message_key)||notification.message_key)+' — non lue':'Aucune notification';q('read').disabled=!notification;q('run').disabled=!!pending;}
  const effectName=code=>labelFor('effects',effects.find(e=>e.code===code)??{code});
+ const resolutionName=id=>labelFor('resolutions',resolutions.find(r=>r.code===id)??{code:id});
+ const traceLabel=x=>effectName(x.code)+(x.character_id?' · Joueur '+x.character_id:'')+' : '+String(x.before??'—')+' → '+String(x.after??'—');
  const rosterInput=document.createElement('input');rosterInput.type='text';rosterInput.value='20, 50, 95, 100';const rosterLabel=document.createElement('label');rosterLabel.textContent='Fatigues initiales des joueurs (séparées par des virgules)';rosterLabel.append(rosterInput);q('initial-fatigue').parentElement.after(rosterLabel);
  if(![...q('trigger').options].some(o=>o.value==='travel'))q('trigger').add(new Option('Voyage','travel'));
  const syncRoster=()=>{rosterLabel.hidden=q('trigger').value!=='travel';};q('trigger').addEventListener('change',syncRoster);
@@ -64,8 +66,8 @@ export async function attachEventEditor({translate=k=>k,fields,panel,api,active,
   }if(!after.active.length)list.append(node('li','Aucun effet actif'));
   const trace=q('cascade');trace.replaceChildren();
   for(const [i,step] of cascade.entries()){
-   const li=node('li',(i===0?'Résolution principale':'Résolution secondaire')+' : '+step.resolution_code+' · Résultat '+step.outcome_code+(step.face!=null?' · Face '+step.face:step.weight!=null?' · Poids '+step.weight:''));
-   const details=node('ul','');for(const e of step.effects??[])details.append(node('li',effectName(e.code)+' : '+String(e.before??'—')+' → '+String(e.after??'—')));if(details.children.length)li.append(details);trace.append(li);
+   const li=node('li',(i===0?'Résolution principale':'Résolution secondaire')+' : '+resolutionName(step.resolution_code)+(step.face!=null?' · Face '+step.face:step.weight!=null?' · Poids '+step.weight:''));
+   const details=node('ul','');for(const e of step.effects??[])details.append(node('li',traceLabel(e)));if(details.children.length)li.append(details);trace.append(li);
   }if(!cascade.length)trace.append(node('li','Aucune résolution exécutée'));
  };
  const reset=()=>{const treasury=q('initial-treasury').valueAsNumber,fatigue=q('initial-fatigue').valueAsNumber;if(!Number.isSafeInteger(treasury)||treasury<0||!Number.isSafeInteger(fatigue)||fatigue<0||fatigue>100)throw Error('Trésorerie ou fatigue initiale invalide');q('error').hidden=true;revision++;pending=null;pendingChoices=[];history=[];initial=null;renderChoices();q('run').disabled=false;state={ma:4,st:4,ag:2,av:9,popularity:10,fatigue,morale:70,coach_popularity:10,treasury,injuries:[],skills:[],inventory:{},active:[]};syncTrigger();if(q('trigger').value==='travel'){const values=rosterInput.value.split(',').map(v=>v.trim());if(values.some(v=>!/^\d+$/.test(v)||Number(v)>100))throw Error('Fatigues fictives invalides (0 à 100)');state.roster=values.map((v,i)=>({id:String(i+1),fatigue:Number(v)}));}notification=null;lastOccurrence=null;q('result').textContent='État initial';renderState(state,state);syncTrigger();q('notification').textContent='Aucune notification';q('read').disabled=true;};
@@ -73,7 +75,7 @@ export async function attachEventEditor({translate=k=>k,fields,panel,api,active,
  get('resolution_code').addEventListener('change',refresh);
  const showError=e=>{q('error').textContent='Erreur : '+e.message;q('error').hidden=false;};
  q('reset').onclick=()=>{if(!busy)try{reset();}catch(e){showError(e);}};
- q('read').onclick=()=>{if(notification&&!busy){notification={...notification,read:true};q('notification').textContent=notification.message_key+' — lue (aucun effet réappliqué)';q('read').disabled=true;}};
+ q('read').onclick=()=>{if(notification&&!busy){notification={...notification,read:true};q('notification').textContent=(translate(notification.message_key)||notification.message_key)+' — lue (aucun effet réappliqué)';q('read').disabled=true;}};
  q('run').onclick=async()=>{
   if(busy||pending)return;busy=true;q('run').disabled=true;q('error').hidden=true;
   const n=++revision;
@@ -87,9 +89,9 @@ export async function attachEventEditor({translate=k=>k,fields,panel,api,active,
    if(p.status==='pending_choice'){initial=p.before;history=[];acceptResult(p);return;}
    if(p.occurred)state=p.after;
    const reasons={insufficient_treasury:'Trésorerie insuffisante',fatigue_limit:'Limite de fatigue dépassée (100 maximum)',medical_unavailability:'Indisponibilité médicale active',active_training_bonus:'Bonus d’entraînement déjà actif',trigger:'Déclencheur différent',condition:'Condition non satisfaite',cooldown:'Carence ou occurrence quotidienne déjà traitée',probability:'Tirage de probabilité négatif',occurred:'Événement survenu'};
-   q('result').textContent=reasons[p.reason]+' · Fatigue '+p.before.effective.fatigue+' → '+p.after.effective.fatigue+' · ST '+p.before.strength+' → '+p.after.strength+' · Moral '+p.after.effective.morale+' · Popularité '+p.after.effective.popularity+' · Blessures '+(p.after.injuries.join(', ')||'aucune')+(p.outcome?' · Résultat '+p.outcome.code:'')+(p.trace.length?' · '+p.trace.map(x=>x.code+': '+x.before+' → '+x.after).join(' ; '):'');
+   q('result').textContent=(reasons[p.reason]??p.reason)+' · Fatigue '+p.before.effective.fatigue+' → '+p.after.effective.fatigue+' · ST '+p.before.strength+' → '+p.after.strength+' · Moral '+p.after.effective.morale+' · Popularité '+p.after.effective.popularity+' · Blessures '+(p.after.injuries.join(', ')||'aucune')+(p.outcome?' · '+(p.outcome.face!=null?'Face '+p.outcome.face:'Résultat sélectionné'):'')+(p.trace.length?' · '+p.trace.map(traceLabel).join(' ; '):'');
    renderState(p.before,p.after,p.cascade??[]);
-   if(p.occurred){lastOccurrence=p.lastOccurrence;notification=p.notification;q('notification').textContent=notification.message_key+' — non lue';q('read').disabled=false;}
+   if(p.occurred){lastOccurrence=p.lastOccurrence;notification=p.notification;q('notification').textContent=(translate(notification.message_key)||notification.message_key)+' — non lue';q('read').disabled=false;}
   }catch(e){if(active()){showError(e);q('result').textContent='Simulation interrompue — état conservé';renderState(state,state);}}finally{busy=false;if(active())q('run').disabled=!!pending;}
  };
  q('initial-treasury').value='1000';q('initial-fatigue').value='50';q('date').value='2026-01-01';q('run').disabled=false;panel.hidden=false;reset();await refresh();return ()=>links.map(x=>({...x}));
