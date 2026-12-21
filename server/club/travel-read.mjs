@@ -18,7 +18,13 @@ export async function readAdjacentDestinations(db,originId){
  return rows.map(d=>({id:d.id,name:d.american_name,nameKey:d.name_key}));
 }
 export function createTravelReadService(pool){
- return {async options(accountId){
+ return {async heartbeat(accountId,travelId){
+  if(typeof travelId!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(travelId))
+   throw Object.assign(Error('Identifiant de voyage invalide'),{status:400});
+  const {rows:[row]}=await pool.query('SELECT bb_game.refresh_travel_presence($1::uuid,$2::uuid) AS value',[accountId,travelId]);
+  if(!row?.value)throw Object.assign(Error('Signal de présence indisponible'),{status:409});
+  return {travelId,lastSeenAt:row.value.lastSeenAt,executionMode:row.value.executionMode};
+ },async options(accountId){
   const club=await readTravelClub(pool,accountId);
   const destinations=await readAdjacentDestinations(pool,club.current_destination_id);
   const {rows:[row]}=await pool.query('SELECT bb_game.lock_pending_travel($1::uuid) AS value',[accountId]);
