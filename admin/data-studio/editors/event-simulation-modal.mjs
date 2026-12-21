@@ -5,6 +5,29 @@ export function createEventSimulationModal({onStart,onChoice,onComplete=()=>{},t
  if(typeof onStart!=='function'||typeof onChoice!=='function')throw new TypeError('Simulation callbacks required');
  let configuration=null,queue=[],pendingResult=null;
  const message=(key,fallback='')=>key?(translate(key)||fallback):fallback;
+ const signed=n=>(n>0?'+':'')+new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1}).format(n);
+ function describeEffect(e){
+  if(e.type==='stat_delta'&&Number.isFinite(e.value)){
+   if(e.target==='team'&&e.metric==='treasury')return {label:(e.value<0?'Coût : ':'Gain : ')+Math.abs(e.value)+' PO',tone:e.value<0?'adverse':e.value>0?'beneficial':'neutral'};
+   if(e.target==='all_characters'&&e.metric==='fatigue')return {label:'Fatigue collective : '+signed(e.value)+' points par joueur',tone:e.value>0?'adverse':e.value<0?'beneficial':'neutral'};
+  }
+  return {label:message('effects.'+e.code+'.name',e.code),tone:'neutral'};
+ }
+ function describeConsequences(trace){
+  const groups=new Map();
+  for(const e of trace){
+   const key=e.code;
+   if(!groups.has(key))groups.set(key,[]);
+   groups.get(key).push(e);
+  }
+  return [...groups].map(([code,entries])=>{
+   const numeric=entries.every(e=>Number.isFinite(e.before)&&Number.isFinite(e.after));
+   const label=message('effects.'+code+'.name',code);
+   if(!numeric)return {label,tone:'neutral'};
+   const delta=entries.reduce((sum,e)=>sum+e.after-e.before,0)/entries.length;
+   return {label:label+' : '+signed(delta)+(entries.length>1?' en moyenne':''),tone:'neutral'};
+  });
+ }
  const modal=createEventModal({onAction:async action=>{
   if(action.type==='start'){modal.present({status:'RESOLVING',narrative:{heading:'Simulation en cours'},illustrationCatalog});try{await onStart();}catch(error){opening();throw error;}}
   else if(action.type==='next')advancePresentation();
@@ -18,13 +41,13 @@ export function createEventSimulationModal({onStart,onChoice,onComplete=()=>{},t
   const step=queue.shift();
   if(!step){showResult(pendingResult);return;}
   const p=step.presentation;
-  modal.present({status:'NARRATIVE',illustrationCatalog,illustrationCode:p.illustrationCode??'event_default',narrative:{heading:message(p.titleKey,'Événement'),text:message(p.descriptionKey),consequences:(step.effects??[]).map(e=>({label:message(e.code,e.code)+' : '+String(e.before??'—')+' → '+String(e.after??'—')}))},resources:{treasury:pendingResult.after?.treasury},progression:{type:'next',label:'Continuer'}});
+  modal.present({status:'NARRATIVE',illustrationCatalog,illustrationCode:p.illustrationCode??'event_default',narrative:{heading:message(p.titleKey,'Événement'),text:message(p.descriptionKey),consequences:describeConsequences(step.effects??[])},resources:{treasury:pendingResult.after?.treasury},progression:{type:'next',label:'Continuer'}});
  }
  function showResult(result){
    if(!configuration)throw Error('Simulation non ouverte');
    const after=result.after??{};
    if(result.eventContinuation){
-    modal.present({status:'CHOICE',illustrationCatalog,illustrationCode:result.illustrationCode??'event_default',narrative:{heading:'Choix à effectuer'},resources:{treasury:after.treasury},choices:(result.choices??[]).map(choice=>({code:choice.code,label:message(choice.name_key,choice.code),description:message(choice.description_key),available:choice.available===true,reason:choice.reason,effects:choice.presentationEffects??[]}))});
+    modal.present({status:'CHOICE',illustrationCatalog,illustrationCode:result.illustrationCode??'event_default',narrative:{heading:'Choix à effectuer'},resources:{treasury:after.treasury},choices:(result.choices??[]).map(choice=>({code:choice.code,label:message(choice.name_key,choice.code),description:message(choice.description_key),available:choice.available===true,reason:choice.reason,effects:(choice.presentationEffects??[]).map(describeEffect)}))});
    }else{
     const rows=[];
     if(Number.isFinite(after.treasury))rows.push({label:'Trésorerie fictive',value:after.treasury+' PO'});
