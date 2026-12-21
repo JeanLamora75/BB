@@ -109,8 +109,8 @@ export async function attachEventEditor({translate=k=>k,fields,panel,api,active,
  let state,notification=null,lastOccurrence=null,busy=false,revision=0,pending=null,history=[],initial=null;
  panel.querySelector('[data-event-simulation-mode]')?.remove();
  const simulationModeLabel=document.createElement('label');simulationModeLabel.dataset.eventSimulationMode='';simulationModeLabel.textContent='Présentation de la simulation';
- const simulationMode=document.createElement('select');simulationMode.add(new Option('Technique — état avant / après','technical'));simulationMode.add(new Option('Immersive — modale événementielle','immersive'));simulationMode.options[1].disabled=true;
- const modeHint=document.createElement('span');modeHint.className='hint';modeHint.textContent='Le mode immersif sera disponible après raccordement de la modale. Les deux modes utiliseront uniquement un état fictif.';
+ const simulationMode=document.createElement('select');simulationMode.add(new Option('Technique — état avant / après','technical'));simulationMode.add(new Option('Immersive — modale événementielle','immersive'));simulationMode.options[1].disabled=false;
+ const modeHint=document.createElement('span');modeHint.className='hint';modeHint.textContent='Le mode immersif utilise uniquement un état fictif. Le mode technique reste disponible pour comparer les résultats.';
  simulationModeLabel.append(simulationMode,modeHint);q('run').parentElement.before(simulationModeLabel);
  let immersiveSession=null,immersiveInput=null;
  const choicesPanel=document.createElement('div');choicesPanel.dataset.eventChoices='';q('result').after(choicesPanel);
