@@ -1,5 +1,5 @@
 import {stat} from 'node:fs/promises';
-import {EVENT_ILLUSTRATIONS,DEFAULT_EVENT_ILLUSTRATION,resolveEventIllustration} from '../../events/illustrations.mjs';
+import {resolveEventIllustration} from '../../events/illustrations.mjs';
 
 // Read-only inventory of the shared illustration library. Missing artwork is
 // reported separately from an invalid reference and never blocks the editor.
@@ -13,10 +13,12 @@ export async function listEventIllustrations(db,{root=new URL('../../../assets/u
   if(!usages.has(illustration_code))usages.set(illustration_code,[]);
   usages.get(illustration_code).push(usage);
  }
- return Promise.all(Object.entries(EVENT_ILLUSTRATIONS).map(async([code,file])=>{
+ const catalog=await db.query('SELECT code,name,category,filename,archived,protected FROM public.event_illustrations ORDER BY category,name,code');
+ return Promise.all(catalog.rows.map(async entry=>{
+  const {code,filename:file}=entry;
   let available=false;
   try{available=(await stat(new URL(file,root))).isFile();}
   catch(error){if(!['ENOENT','ENOTDIR'].includes(error.code))throw error;}
-  return {...resolveEventIllustration(code),file,available,protected:code===DEFAULT_EVENT_ILLUSTRATION,usages:usages.get(code)??[]};
+  return {...resolveEventIllustration(code),...entry,src:'/assets/ui/illustrations/'+file,file,available,usages:usages.get(code)??[]};
  }));
 }
