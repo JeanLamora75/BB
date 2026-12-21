@@ -174,3 +174,81 @@ Conserver app/world et son montage iframe, le réseau officiel et les modes fond
 Les contraintes SQL exactes, la compatibilité serveur du réseau, le rafraîchissement du shell et les restrictions sur les autres activités pendant une suspension ne sont pas encore vérifiés/arbitrés. Avant d'autoriser ces activités, garantir qu'elles ne peuvent invalider définitivement une continuation ni écraser des ressources ; soumettre toute nouvelle restriction métier au porteur du projet. Les valeurs initiales d'équilibrage restent à définir dans le Data Studio. Aucun exemple chiffré n'est contractuel. Aucun nouveau moteur, aucun changement des règles VOY, aucun changement de Jira.
 
 Sources examinées : admin/data-studio/config/references.json ; src/data-studio/services/events.mjs, resolutions.mjs, simulation.mjs ; server/club/repository.mjs, training-command.mjs, training-transaction.mjs ; app/world/app.mjs, shell-module.mjs.
+
+
+## Complément fonctionnel — Présentation générique des événements et voyages V1 enrichis
+
+Date : 2026-12-21. Responsable produit : John. Quinze décisions validées par le porteur du projet. Recette des voyages temporairement suspendue. Conception UX et technique, implémentation et qualification à réaliser.
+
+### Portée et priorité contractuelle
+
+Ce complément prévaut sur les dispositions contradictoires antérieures : VOY-11 et T02/T04/T05 concernant l'attente et la reprise après interruption ; cycle fonctionnel et T01/T04 concernant l'ordre fatigue/récupération ; T05 concernant la présentation dans le panneau latéral. L'attente d'un choix subsiste tant que le manager interagit ; une interruption entraîne la résolution automatique jusqu'à l'arrivée, et non une attente indéfinie. La position reste celle du départ jusqu'à la finalisation métier. Les autres règles VOY restent applicables, notamment événement Voyage unique, connexions directes, coûts fixes configurables, arrivée immédiate, absence de moteur parallèle et absence de durée de voyage. Les états et API techniques antérieurs sont à réviser par Winston, pas à considérer comme déjà adaptés.
+
+### Exigences validées
+
+| ID | Exigence |
+|---|---|
+| EVT-F01 | Chaque voyage accepté ouvre une modale immersive générique. Le panneau latéral reste réservé à la consultation et à la confirmation du départ. Illustration dans le tiers supérieur, récit, choix et conséquences dans les deux tiers inférieurs ; choix visibles sans défilement vertical dans les conditions normales d'affichage, à préciser par Sally. |
+| EVT-F02 | Une seule modale évolutive par événement : illustration, titre, description et choix actualisés selon les tirages et résolutions successives, y compris les cascades. |
+| EVT-F03 | Illustration de préparation systématique à l'ouverture et illustration d'arrivée systématique au bilan final. |
+| EVT-F04 | Chaque résultat possède un titre et une description traduits, une illustration sélectionnable et un mode narratif ou silencieux. Une étape silencieuse applique ses effets sans écran intermédiaire. Les décisions interactives restent visibles. Compatibilité fixed, dice, weighted, choice et cascades. |
+| EVT-F05 | À la finalisation, appliquer la fatigue systématique à tous les joueurs, plafonner à 100, puis appliquer les récupérations facultatives ; maintenir chaque fatigue entre 0 et 100. Autoriser les variations collectives positives et négatives et plusieurs effets dans un résultat. Ne pas bloquer un voyage pour fatigue ni modifier les règles d'entraînement. |
+| EVT-F06 | Afficher avant chaque choix les coûts et bénéfices certains, calculés depuis les effets configurés, et signaler l'existence d'un risque aléatoire sans dévoiler son résultat. Distinguer valeurs théoriques et variations réelles dues aux bornes. |
+| EVT-F07 | Choix indisponibles visibles mais désactivés avec motif explicite. Contrôler ressources et conditions avant sélection. Garantir au moins une issue inconditionnelle permettant de terminer ; refuser les configurations bloquantes dans le Data Studio. |
+| EVT-F08 | Bilan synthétique : dépenses/gains, trésorerie restante, effets de fatigue, variation réelle moyenne de l'effectif et autres effets éventuels. Aucun détail par joueur, même dépliable. Bouton Explorer la localité après résolution complète ; ce bouton ne déclenche aucune nouvelle transaction de voyage. |
+| EVT-F09 | Modale non fermable volontairement avant résolution complète (clic extérieur, Échap). Tout voyage engagé doit se terminer, y compris fermeture du jeu ou interruption réseau. |
+| EVT-F10 | Chaque résolution interactive possède exactement un choix par défaut configurable, inconditionnel et sans dépense supplémentaire, utilisable automatiquement après interruption. Conserver décisions, tirages et effets déjà acquis ; poursuivre les cascades jusqu'à leur terme sans rejouer les étapes résolues. |
+| EVT-F11 | Conserver le bilan d'un voyage terminé en l'absence du manager et le présenter à la reconnexion jusqu'à consultation effective, avec mention des décisions automatiques ; ne pas rejouer le récit ni les effets. Si la finalisation est encore en cours lors de la reconnexion, ne pas recréer le voyage ; coordination à concevoir. |
+| EVT-F12 | Bibliothèque d'illustrations indépendante, réutilisable, avec code unique, nom, ressource, catégorie et aperçu. Référencer les fichiers existants ET importer de nouveaux fichiers depuis le Data Studio. Stockage graphique dans les assets GitHub ; mécanisme de publication et disponibilité dans le jeu à concevoir. Visuel générique de remplacement si absent. Aucun contenu narratif ou graphique spécifique codé en dur dans le moteur. |
+| EVT-F13 | Ajouter, importer, modifier les métadonnées, remplacer le fichier pour toutes ses utilisations, dupliquer, consulter les utilisations, archiver sans casser les références existantes, supprimer uniquement si inutilisé. Protéger le visuel générique contre la suppression. |
+| EVT-F14 | Configuration narrative générique en trois phases : ouverture et conclusion au niveau événement (titre/description traduits et illustration), déroulement au niveau des résultats. Ouverture/conclusion obligatoires pour Voyage, facultatives pour les autres événements. Bilan calculé depuis les effets réels. |
+| EVT-F15 | Progression manuelle des étapes narratives visibles, automatique des étapes silencieuses ; aucune temporisation. Libellés génériques traduits. Prendre la route après préparation ne constitue pas un second engagement ; Continuer pour les récits, choix pour les interactions, Explorer la localité après bilan. En cas d'interruption, résoudre automatiquement les étapes restantes. |
+
+### Bibliothèque et configuration initiales
+
+Sept ressources : préparation, voyage sans incident, incident, marchand ambulant, bonne surprise, arrivée, remplacement générique. Codes proposés : travel_preparation, travel_normal, travel_incident, travel_merchant, travel_surprise, travel_arrival, event_default. WebP 1536 × 512 (3:1) proposé, à confirmer par Sally. Aucun chemin d'asset ni visuel créé à ce stade.
+
+Valeurs initiales proposées, non codées en dur : coût systématique 1 000 PO, fatigue +10, provisions 300 PO, récupération -5. Bornes individuelles 0/100. Un événement Voyage, probabilité 100 %, carence 0, aucune durée. Les probabilités des issues restent à définir dans le Data Studio.
+
+### Critères d'acceptation et reprise de recette
+
+| ID | Scénario | Résultat attendu |
+|---|---|---|
+| CA-01 | Voyage normal | Préparation, récit, arrivée et bilan dans une modale ; aucune seconde confirmation métier. |
+| CA-02 | Issue automatique | Contenu correspondant au tirage, effets appliqués une seule fois. |
+| CA-03 | Rencontre interactive | Choix visibles, coûts/bénéfices certains, risque signalé sans révélation du tirage. |
+| CA-04 | Cascade | Même modale, contenu actualisé selon chaque résultat visible. |
+| CA-05 | Résultat silencieux | Aucun écran intermédiaire, effets conservés. |
+| CA-06 | Provisions | Coût total 1 300 PO contre 1 000 sans achat ; fatigue systématique puis récupération. |
+| CA-07 | Bornes fatigue | Avec +10/-5 : départ 0 donne 5, 50 donne 55, 95 ou 100 donne 95 ; sans achat respectivement 10, 60, 100, 100. Effets négatifs supplémentaires ne descendent pas sous 0. |
+| CA-08 | Trésorerie | Après débit initial, 299 PO : achat 300 désactivé et motif ; 300 PO : achat possible. Choix gratuit disponible. |
+| CA-09 | Interruption | Tester fermeture et perte réseau avant choix, après choix et en cascade ; finalisation automatique sans nouveau tirage ni double effet. |
+| CA-10 | Reconnexion | Bilan non consulté présenté, décisions automatiques signalées ; après consultation, pas de réouverture systématique. |
+| CA-11 | Visuel absent | Remplacement générique ; aucun blocage de résolution. |
+| CA-12 | Import | Ressource stockée dans les assets, référencée, prévisualisable et utilisable dans le jeu. |
+| CA-13 | Réutilisation | Même visuel dans plusieurs résultats ; remplacement partagé et archivage sans rupture. |
+| CA-14 | Suppression | Refus si utilisé ou protégé ; suppression possible si inutilisé et non protégé. |
+| CA-15 | Entraînements | Règles existantes inchangées, aucune régression. |
+| CA-16 | Rejeu/concurrence | Double clic, requêtes répétées, reconnexion concurrente avec résolution automatique : aucune duplication de débit, tirage, effet ou arrivée. |
+| CA-17 | Configuration | Changements pris en compte pour les nouveaux voyages ; configuration métier engagée conservée selon le contrat existant. |
+| CA-18 | Affichage | Choix immédiatement visibles sans scroll vertical dans les conditions normales à définir par Sally ; bilan synthétique sans détail individuel. |
+
+Reprendre également la recette VOY existante non contredite : adjacence et sens du réseau, refus sans mutation, arrivée et voisins, authentification, transactions, modes fondation/Lab, actualisation des ressources. Les scénarios ci-dessus sont des exigences de recette, pas des tests exécutés.
+
+### Cas limites et impacts à instruire
+
+- Moteur générique : séparation entre progression narrative et état métier ; ordre des effets de fatigue, combinaison de plusieurs effets, prévisualisation des conséquences certaines et cumul réel. L'ordre des autres effets et des variations positives additionnelles doit être précisé si ambigu, sans changer les règles existantes par défaut.
+- Interruption : fermeture explicite, perte réseau brutale, actualisation, plusieurs onglets, reconnexion avant finalisation, choix concurrent avec automatisme, indisponibilité serveur. Winston doit définir une détection fiable et une reprise durable ; aucune promesse de détection instantanée d'une rupture réseau ni de finalisation pendant une panne serveur. Aucun délai artificiel de déplacement. Toute politique de délai de détection ou d'arbitrage nécessitant une décision produit doit être soumise au porteur.
+- Garantie de terminaison : vérifier toutes les branches de choix par défaut, y compris cascades, conditions et effets ultérieurs ; ne pas accepter de configuration qui peut bloquer définitivement le voyage. Conserver l'idempotence et la cohérence des ressources.
+- Présentation : textes longs, traductions manquantes, nombre élevé de choix, petites fenêtres, visuel absent ou indisponible, bilan sans effet facultatif. Sally doit proposer les limites d'affichage et comportements de repli sans inventer de restriction métier.
+- Bibliothèque : droits d'import/publication GitHub, validation des fichiers, collisions de noms, remplacement et archivage, références dans les configurations engagées, cohérence entre assets publiés et ressources disponibles. Winston doit proposer la stratégie ; aucun accès privilégié côté client.
+- Bilan : définir la consultation effective, la persistance du bilan et les cas de reconnexion ; aucun détail par joueur dans la modale. Les restrictions sur les autres activités pendant une interaction restent à arbitrer.
+- Data Studio : enrichir les éditeurs d'événements et de résultats, bibliothèque, aperçu, simulation des cascades et choix par défaut ; préserver les configurations existantes et les entraînements.
+
+### Transmission et ordre de travail
+
+Sally en premier : concevoir la modale générique et ses états (préparation, normal, automatique, interactif, cascade, conclusion, reprise/bilan automatique), hiérarchie des coûts/bénéfices, choix désactivés, absence de scroll normal, accessibilité et intégration Worldmap ; proposer l'UX Data Studio de la bibliothèque et des champs narratifs ; confirmer format et cadrage des sept illustrations, préparer leurs briefs sans générer les images avant autorisation. Soumettre les maquettes et arbitrages UX au porteur.
+
+Winston ensuite : adapter T01 à T06 aux exigences EVT, préciser modèle narratif, bibliothèque/import GitHub, persistance du bilan, résolution automatique et détection d'interruption, idempotence, ordre des effets et compatibilité entraînements. Ne pas imposer de décision produit non validée.
+
+Amelia après validation UX et technique : implémentation progressive puis reprise de recette selon CA-01 à CA-18 et critères VOY maintenus. Aucun code applicatif, illustration ou Jira modifié par ce complément.
