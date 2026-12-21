@@ -164,6 +164,8 @@
   "effect_option_item_add": "Attribuer un objet",
   "effect_option_item_remove": "Retirer un objet",
   "effect_option_character": "Personnage",
+  "effect_option_all_characters": "Tous les personnages",
+  "trigger_option_travel": "Voyage",
   "effect_option_coach": "Entraîneur",
   "effect_option_team": "Équipe",
   "effect_option_instant": "Immédiate",
