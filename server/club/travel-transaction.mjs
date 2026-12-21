@@ -12,6 +12,7 @@ export function createTravelTransaction(pool,repository){
   let fingerprint;
   if(operation==='start'&&typeof destinationId==='string'&&destinationId.length>0&&destinationId.length<=200)fingerprint=['travel','start',destinationId];
   else if(operation==='resolve'&&uuid(travelId)&&typeof choiceCode==='string'&&/^[a-z][a-z0-9_]{0,79}$/.test(choiceCode)&&Number.isSafeInteger(version)&&version>=0)fingerprint=['travel','resolve',travelId.toLowerCase(),choiceCode,version];
+  else if(operation==='advance'&&uuid(travelId)&&Number.isSafeInteger(version)&&version>=0)fingerprint=['travel','advance',travelId.toLowerCase(),version];
   else throw fail('Commande de voyage invalide',400);
   const requestHash=createHash('sha256').update(JSON.stringify(fingerprint)).digest('hex');
   for(let attempt=0;;attempt++){
@@ -27,7 +28,7 @@ export function createTravelTransaction(pool,repository){
     const roster=await repository.lockRoster(client,accountId);
     const pending=await repository.lockPending(client,accountId);
     if(operation==='start'&&pending)throw fail('Un voyage est déjà en cours');
-    if(operation==='resolve'&&(!pending||pending.id!==travelId.toLowerCase()||pending.resolution_state?.version!==version))throw fail('Voyage ou choix obsolète');
+    if((operation==='resolve'||operation==='advance')&&(!pending||pending.id!==travelId.toLowerCase()||pending.resolution_state?.version!==version))throw fail('Voyage ou choix obsolète');
     const {rows:[clock]}=await client.query('SELECT clock_timestamp() AS now');
     const now=new Date(clock.now).getTime();
     if(!Number.isFinite(now))throw Error('Horloge serveur invalide');
