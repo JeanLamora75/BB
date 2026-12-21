@@ -3,7 +3,7 @@ import {createEventModal} from '../shared/event-modal.mjs';
 // The server owns every travel transition. This adapter only renders confirmed state.
 export function createTravelModal({onAdvance,onChoice,onAcknowledge,translate=k=>k}){
  let current=null,shownVersion=null;
- const label=(key,fallback='')=>key?(translate(key)||fallback):fallback;
+ const label=(key,fallback='')=>key?(current?.presentation?.messages?.[key]??(translate(key)!==key?translate(key):fallback)):fallback;
  const modal=createEventModal({onAction:async action=>{
   if(!current)throw Error('Voyage indisponible');
   if(action.type==='advance')await onAdvance(current);
