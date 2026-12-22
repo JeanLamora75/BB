@@ -91,6 +91,12 @@ export async function listPlayers(db,params){
  const clause=where.length?' WHERE '+where.join(' AND '):'';
  const total=await db.query('SELECT count(*)::int AS total FROM public.players'+clause,args);
  const counts=await db.query("SELECT count(*)::int AS total,count(*) FILTER(WHERE status='active')::int AS active,count(*) FILTER(WHERE status='retired')::int AS retired,count(*) FILTER(WHERE status='dead')::int AS dead FROM public.players");
- const rows=await db.query('SELECT '+projection+', '+situationLabel+' AS club_situation FROM public.players'+clause+' ORDER BY '+sort+' '+dir+' NULLS LAST,id LIMIT '+param(limit)+' OFFSET '+param((page-1)*limit),args);
+ const tail=' FROM public.players'+clause+' ORDER BY '+sort+' '+dir+' NULLS LAST,id LIMIT '+param(limit)+' OFFSET '+param((page-1)*limit);
+ const readRows=label=>db.query('SELECT '+projection+', '+label+' AS club_situation'+tail,args);
+ let rows;
+ try{rows=await readRows(situationLabel);}catch(error){
+  if(!schema.linked||!['42501','42P01','3F000'].includes(error.code))throw error;
+  rows=await readRows("CASE WHEN player_type='mercenary' THEN 'Mercenaire' WHEN club_id IS NULL THEN 'Libre' ELSE 'En club' END");
+ }
  return {rows:rows.rows,total:total.rows[0].total,counts:counts.rows[0],page,limit};
 }
