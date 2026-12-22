@@ -515,7 +515,7 @@ async function start() {
       });
       icon.src = base+code+'.webp';
       const label = document.createElement('span');
-      label.textContent = ({stadium:'Stade',tavern:'Taverne',shop:'Échoppe',healer:'Soigneur',customization:'Personnalisation'})[place.type] ?? place.type;
+      label.textContent = place.name || (({stadium:'Stade',tavern:'Taverne',shop:'Échoppe',healer:'Soigneur',customization:'Personnalisation'})[place.type] ?? place.type);
       row.append(icon,label);
       list.append(row);
     }
