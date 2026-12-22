@@ -175,6 +175,7 @@ async function start() {
       if(candidate.schema!=='bb-travel-candidate-v1'||!Array.isArray(candidate.connections)) throw Error('Réseau fonctionnel incompatible');
       qualificationCandidate = candidate;
       qualificationConnections = [...candidate.connections];
+      try { const saved=JSON.parse(localStorage.getItem('bb-travel-qualification-v1')||'null'); if(saved?.networkSha256===candidate.networkSha256&&Array.isArray(saved.connections)) qualificationConnections=saved.connections; } catch {}
     } catch(error) { qualificationError = error.message; }
   }
   let travelOptions=await readTravelOptions();
@@ -338,9 +339,9 @@ async function start() {
     if(artwork){
       if(load && (!v3 || (!v3.enabled && !map.hasAttribute('data-initial-loading'))))void artwork.show(mapId,$('profile').value,$('frame').checked,camera,window.devicePixelRatio,navigator.connection);
       const frame=artwork.presentationFrame;
-      const bounds=playerTravelView && view.kind!=='world'?playerBoundsFor(view.regionId):frame?.mapId===mapId?presentationBounds(frame):null;
+      const bounds=(playerTravelView||isTravelQualification) && view.kind!=='world'?playerBoundsFor(view.regionId):frame?.mapId===mapId?presentationBounds(frame):null;
       const result=navigation.setPresentationBounds(bounds);
-      if(!result.ok && !playerTravelView)throw Error('Cadrage décoratif incompatible');
+      if(!result.ok && !playerTravelView && !isTravelQualification)throw Error('Cadrage décoratif incompatible');
       if(!result.ok)console.warn('[WorldMap] Cadrage décoratif incompatible : caméra conservée');
       camera=result.state.camera;
       artwork.paint(camera);
@@ -616,7 +617,7 @@ async function start() {
       const a=[...pending].sort((x,y)=>best.get(x).distance-best.get(y).distance||x.localeCompare(y))[0];
       pending.delete(a);
       if(a===destination) return best.get(a);
-      if(a!==origin&&/^BB-D\\d+$/.test(a)) continue;
+      if(a!==origin&&/^BB-D\d+$/.test(a)) continue;
       const prev=best.get(a);
       for(const {to,e} of adjacency.get(a)||[]) {
         const distance=prev.distance+e.lengthBB;
@@ -661,16 +662,28 @@ async function start() {
     for(const c of connections) degrees.set(c.origin,degrees.get(c.origin)+1);
     const report={towns:degrees.size,directedConnections:connections.length,asymmetric:0,isolated:[],maxDegree:Math.max(...degrees.values()),incompatibleLegacy:qualificationCandidate.incompatibleLegacy.length,maritime:connections.filter(c=>c.maritime).length,portTransfer:connections.filter(c=>c.portTransfer).length};
     const output={...qualificationCandidate,report,connections};
-    const blob=new Blob([JSON.stringify(output,null,2)+'\\n'],{type:'application/json'});
+    const blob=new Blob([JSON.stringify(output,null,2)+'\n'],{type:'application/json'});
     const url=URL.createObjectURL(blob), link=document.createElement('a');
     link.href=url;link.download='travel-candidate.json';document.body.append(link);link.click();link.remove();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  function fitQualification() {
+    if(!qualificationOrigin||navigation.getState().view.kind!=='region')return;
+    navigation.setPresentationBounds(playerBoundsFor(navigation.getState().view.regionId));
+    const {camera}=navigation.getState();
+    const points=[qualificationOrigin,...(qualificationConnections??[]).filter(c=>c.origin===qualificationOrigin).map(c=>c.destination)].map(id=>repository.getDestination(id)).filter(Boolean);
+    const xs=points.map(p=>p.x),ys=points.map(p=>p.y);
+    const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+    const scale=Math.min(camera.viewport.width*.76/Math.max(1,maxX-minX),camera.viewport.height*.76/Math.max(1,maxY-minY));
+    const zoom=Math.max(1,Math.min(6,scale/(camera.scale/camera.zoom)));
+    navigation.applyRegionCamera(new camera.constructor(camera.bounds,camera.viewport,camera.kind,{x:(minX+maxX)/2,y:(minY+maxY)/2},zoom));
   }
   function editQualification(remove) {
     const a=qualificationOrigin,b=qualificationTarget;
     if(!a||!b||a===b||!qualificationConnections) return;
     const pair=c=>(c.origin===a&&c.destination===b)||(c.origin===b&&c.destination===a);
     const existing=qualificationConnections.filter(pair);
+    const previous=[...qualificationConnections];
     if(remove) {
       if(existing.some(c=>c.maritime||c.portTransfer)) {qualificationNotice='Liaison maritime protégée.';draw();return;}
       qualificationConnections=qualificationConnections.filter(c=>!pair(c));
@@ -682,7 +695,10 @@ async function start() {
       qualificationConnections.push({origin:a,destination:b,...forward,sources:['manual-qualification'],maritime:false,portTransfer:false},{origin:b,destination:a,...reverse,sources:['manual-qualification'],maritime:false,portTransfer:false});
       qualificationNotice='Connexion ajoutée au brouillon.';
     }
-    draw();
+    const check=validateQualification();
+    if(check.errors.length){qualificationConnections=previous;qualificationNotice='Modification refusée : '+check.errors[0];}
+    else {try {localStorage.setItem('bb-travel-qualification-v1',JSON.stringify({networkSha256:qualificationCandidate.networkSha256,connections:qualificationConnections}));qualificationNotice+=' Sauvegardé localement.';}catch{qualificationNotice+=' Sauvegarde locale indisponible : exporter le JSON.';}}
+    fitQualification(); draw();
   }
   function draw() {
     const { view, mode } = navigation.getState();
@@ -713,6 +729,7 @@ async function start() {
           const d = repository.getDestinations().find(x=>x.id===qualificationOrigin);
           while(navigation.getState().view.kind!=='world') { if(!navigation.back().ok) break; }
           if(d) navigation.selectRegion(d.regionId);
+          fitQualification();
         }
         draw();
       });
@@ -743,7 +760,7 @@ async function start() {
         exportButton.type='button';exportButton.textContent='Exporter le réseau JSON';
         exportButton.disabled=check.errors.length>0||!qualificationCandidate;
         exportButton.addEventListener('click',exportQualification);panel.append(exportButton);
-        context('Attention',['Modifications temporaires : ne pas recharger avant export.']);
+        context('Sauvegarde',['Brouillon enregistré localement après chaque modification valide. Export JSON pour publication.']);
       }
       return;
     }
@@ -937,7 +954,7 @@ async function start() {
     if (target.startsWith('region:')) { transition(navigation.selectRegion(target.slice(7))); return; }
     const item = items.find(i => i.id === target.slice(5));
     if (!item) return;
-    if (isTravelQualification && item.count === 1) { qualificationOrigin = item.memberIds[0]; draw(); return; }
+    if (isTravelQualification && item.count === 1) { qualificationOrigin = item.memberIds[0]; fitQualification(); draw(); return; }
     if (document.body.dataset.worldPlayer === 'true' && item.count === 1 && currentDestination) {
       const id = item.memberIds[0];
       if (travelBusy || departureCommand || travelResult) return;
