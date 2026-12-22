@@ -67,7 +67,7 @@ export function createTravelReadService(pool){
     if(!check.available){reason='resolution_unavailable';reasonDetail=check.reason;}
    }catch(error){if(![400,404,409].includes(error.status))throw error;reason='invalid_configuration';}
   }
-  return {currentDestinationId:club.current_destination_id,treasury:club.treasury,treasuryCost:config?.treasuryCost??null,fatigueCost:config?.fatigueCost??null,pendingTravelId:pending?.id??null,unacknowledgedTravelId:summary?.id??null,destinations:destinations.map(d=>({...d,available:reason===null,reason,reasonDetail}))};
+  return {...(config?travelPresentation(config):{}),currentDestinationId:club.current_destination_id,treasury:club.treasury,treasuryCost:config?.treasuryCost??null,fatigueCost:config?.fatigueCost??null,pendingTravelId:pending?.id??null,unacknowledgedTravelId:summary?.id??null,destinations:destinations.map(d=>({...d,available:reason===null,reason,reasonDetail}))};
  },async pending(accountId){
   return transaction(pool,async client=>{
    await client.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
