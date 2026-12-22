@@ -63,6 +63,17 @@ for (const [parent,edges] of groups) {
     for (const destination of served) if (origin!==destination&&found.has(destination)) add(origin,destination,found.get(destination),'axis:'+parent);
   }
 }
+// A regional boundary is a technical split, not a mandatory stop.
+for (const [node,incident] of adj) {
+  if (town(node)||!node.endsWith(':boundary')||incident.length!==2) continue;
+  const [a,b]=incident;
+  if (!town(a.to)||!town(b.to)||a.to===b.to) continue;
+  if (![a.e,b.e].every(e=>e.bidirectional&&e.kind==='native_corridor_reuse'&&!e.category.startsWith('LM-')&&e.category!=='TM')||a.e.category!==b.e.category) continue;
+  for (const [from,to] of [[a,b],[b,a]]) {
+    if (links.has(from.to+'|'+to.to)) continue;
+    add(from.to,to.to,{distance:from.e.lengthBB+to.e.lengthBB,segments:[from.e.id,to.e.id],categories:[from.e.category,to.e.category]},'regional-boundary-continuity');
+  }
+}
 const connections = [...links.values()].sort((a,b)=>a.origin.localeCompare(b.origin)||a.destination.localeCompare(b.destination));
 const degrees = towns.map(id=>connections.filter(c=>c.origin===id).length);
 const report = {towns:towns.length,directedConnections:connections.length,asymmetric:connections.filter(c=>!links.has(c.destination+'|'+c.origin)).length,isolated:towns.filter((_,i)=>!degrees[i]),maxDegree:Math.max(...degrees),incompatibleLegacy:incompatible.length,maritime:connections.filter(c=>c.maritime).length,portTransfer:connections.filter(c=>c.portTransfer).length};
