@@ -1,4 +1,6 @@
-import {directlyConnectedDestinations} from '../../src/world/presentation/road-layer.mjs';
+import {loadTravelCandidate} from './travel-candidate.mjs';
+let travelNetwork;
+const getTravelNetwork=()=>travelNetwork??=loadTravelCandidate();
 import {loadTravelConfiguration} from './travel-config.mjs';
 
 import {assertTravelResources,readTravelChoices,travelState} from './travel-resolution.mjs';
@@ -13,10 +15,10 @@ export async function readTravelClub(db,accountId){
  return club;
 }
 export async function readAdjacentDestinations(db,originId){
- const ids=directlyConnectedDestinations(originId).filter(id=>id!==originId);
+ const ids=getTravelNetwork().adjacent(originId).filter(id=>id!==originId);
  if(!ids.length)return [];
  const {rows}=await db.query('SELECT id,american_name,name_key FROM public.destinations WHERE id=ANY($1::text[]) ORDER BY id',[ids]);
- return rows.map(d=>({id:d.id,name:d.american_name,nameKey:d.name_key}));
+ return rows.map(d=>({id:d.id,name:d.american_name,nameKey:d.name_key,routeSegments:getTravelNetwork().route(originId,d.id).segments}));
 }
 export function travelPresentation(config,cascade=[]){
  if(config.presentationMode!=='immersive')return {};
