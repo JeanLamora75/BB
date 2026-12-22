@@ -189,7 +189,7 @@ async function start() {
   }
   function drawLabels() {
     if (drawing) return;
-    renderRegionalLabels(geometry, repository, navigation, items, priorityId());
+    renderRegionalLabels(geometry, repository, navigation, items, priorityId(), document.body.dataset.worldPlayer === 'true');
     if (document.body.dataset.worldPlayer !== 'true' || !currentDestination) return;
     const names = new Map(items.filter(i => i.count === 1).map(i => {
       const id = i.memberIds[0];
@@ -266,7 +266,7 @@ async function start() {
     const active = document.activeElement, oldItem = markers.contains(active) ? items.find(i => i.id === active.dataset.item) : null;
     const { view } = navigation.getState();
     let { camera } = navigation.getState();
-    const regionId = view.kind === 'region' ? view.regionId : null;
+    const regionId = view.kind === 'region' || (document.body.dataset.worldPlayer === 'true' && view.kind === 'destination') ? view.regionId : null;
     const mapId = view.kind === 'world' ? 'R00' : view.regionId;
     const history = regionId && regionId === previousRegion ? items.map(i => i.memberIds) : [];
     if(artwork){
@@ -279,7 +279,7 @@ async function start() {
       artwork.paint(camera);
     }
     if(v3?.enabled)v3.update(camera,window.devicePixelRatio,$('show-roads').checked);
-    items = renderMap(geometry, markers, repository, navigation, history, v3?.ready?v3MarkerArt(camera):artwork?.markerArt, !v3?.ready && $('show-roads').checked);
+    items = renderMap(geometry, markers, repository, navigation, history, v3?.ready?v3MarkerArt(camera):artwork?.markerArt, !v3?.ready && $('show-roads').checked, document.body.dataset.worldPlayer === 'true');
     if (document.body.dataset.worldPlayer === 'true') {
       let routeLayer = geometry.querySelector('[data-travel-routes]');
       if (!routeLayer) {
@@ -617,6 +617,10 @@ async function start() {
     if (target.startsWith('region:')) { transition(navigation.selectRegion(target.slice(7))); return; }
     const item = items.find(i => i.id === target.slice(5));
     if (!item) return;
+    if (document.body.dataset.worldPlayer === 'true' && navigation.getState().view.kind === 'destination') {
+      if (travelBusy || departureCommand || travelResult) return;
+      if (!navigation.back().ok) return;
+    }
     if (item.count === 1) { transition(navigation.selectDestination(item.memberIds[0]), null, true); return; }
     const state = navigation.getState();
     const resolution = resolveCluster(item, regionCandidates(repository, navigation, item.regionId), state.camera);
