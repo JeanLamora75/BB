@@ -639,10 +639,9 @@ async function start() {
               section.append(heading);
               for(const [code,value] of [['coins',Number.isFinite(travelOptions.treasuryCost)?'Coût : '+new Intl.NumberFormat('fr-FR').format(travelOptions.treasuryCost)+' PO':null],['fatigue',Number.isFinite(travelOptions.fatigueCost)?'Fatigue : +'+travelOptions.fatigueCost:null]]) {
                 if(value===null)continue;
-                const line=document.createElement('div'),icon=document.createElement('img'),label=document.createElement('span');
-                icon.alt='';icon.src='/assets/ui/icons/'+code+'.svg';
-                const symbol=document.createElement('span');symbol.className='wm-metric-fallback';symbol.textContent=code==='coins'?'◉':'↟';symbol.hidden=true;line.append(symbol);
-                icon.addEventListener('error',()=>{icon.hidden=true;symbol.hidden=false;},{once:true});
+                const line=document.createElement('div'),label=document.createElement('span');
+                const icon=new DOMParser().parseFromString(code==='coins'?"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" viewBox=\"0 0 64 64\"><g stroke=\"#70421d\" stroke-width=\"2.5\"><path d=\"M28 13v24c0 10 29 10 29 0V13\" fill=\"#d99a29\"/><ellipse cx=\"42.5\" cy=\"13\" rx=\"14.5\" ry=\"6\" fill=\"#ffe09a\"/><path d=\"M28 21c0 8 29 8 29 0M28 29c0 8 29 8 29 0\" fill=\"none\"/><path d=\"M6 34v17c0 10 32 10 32 0V34\" fill=\"#e6ac3b\"/><ellipse cx=\"22\" cy=\"34\" rx=\"16\" ry=\"7\" fill=\"#ffe5a0\"/><path d=\"M6 42c0 9 32 9 32 0\" fill=\"none\"/></g></svg>":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" stroke=\"#523820\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><g fill=\"#936137\"><path d=\"M6 17c-4-2-3-8 0-12s8-3 9 1-2 9-5 11zM5 20l5 1-1 5-5-1z\"/><path d=\"M19 21c-3-3-1-9 2-12s8-1 8 3-3 9-6 10zM18 24l5 1-2 5-5-2z\"/></g></svg>",'image/svg+xml').documentElement;
+                icon.setAttribute('aria-hidden','true');icon.setAttribute('class','wm-metric-icon');
                 const [name,...parts]=value.split(': ');
                 label.textContent=name;
                 const amount=document.createElement('strong');amount.textContent=parts.join(': ');
