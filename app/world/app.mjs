@@ -616,12 +616,13 @@ async function start() {
         const reason=({pending_choice:'Un voyage est déjà en cours.',invalid_configuration:'Configuration de voyage indisponible.',insufficient_treasury:'Trésorerie insuffisante.',resolution_unavailable:option?.reasonDetail||'Une issue du voyage ne peut pas être résolue.'})[option?.reason];
         const playerPanel = document.body.dataset.worldPlayer === 'true';
         if (playerPanel) {
-          $('panel-kind').textContent = 'Destination';
+          $('panel-kind').textContent = travelAvailable(view.destinationId) ? 'Destination accessible' : 'Destination';
           appendLocalityPanorama(destination);
-          context('Itinéraire', [
-            ...(currentDestination ? [currentDestination.americanName + ' → ' + destination.americanName, travelLabel(view.destinationId)] : ['Position du club indisponible.']),
-            ...(reason ? [reason] : [])
-          ]);
+          const route = document.createElement('div');
+          route.className = 'wm-player-itinerary';
+          route.textContent = currentDestination ? currentDestination.americanName + ' → ' + destination.americanName : 'Position du club indisponible.';
+          panel.append(route);
+          if(reason || !travelAvailable(view.destinationId)) context('Disponibilité',[reason || travelLabel(view.destinationId)]);
         } else {
           context('Club',[currentDestination?'Position actuelle : '+currentDestination.americanName:'État du club indisponible.',...(currentDestination?[travelLabel(view.destinationId)]:[]),...(reason?[reason]:[])]);
         }
@@ -641,7 +642,10 @@ async function start() {
                 const line=document.createElement('div'),icon=document.createElement('img'),label=document.createElement('span');
                 icon.alt='';icon.src='/assets/ui/icons/'+code+'.svg';
                 icon.addEventListener('error',()=>{icon.hidden=true;},{once:true});
-                label.textContent=value;line.append(icon,label);section.append(line);
+                const [name,...parts]=value.split(': ');
+                label.textContent=name;
+                const amount=document.createElement('strong');amount.textContent=parts.join(': ');
+                line.append(icon,label,amount);section.append(line);
               }
               panel.append(section);
             } else if(conditions.length) context('Conditions du voyage',conditions);
@@ -654,9 +658,9 @@ async function start() {
             button('Confirmer le départ','travel-confirm:'+view.destinationId,true,travelBusy);
             button('Annuler','travel-cancel',false,travelBusy||!!departureCommand);
             const actions=document.createElement('div');actions.style.display='grid';actions.style.gridTemplateColumns='minmax(0, 1fr) minmax(0, 1fr)';actions.style.gap='8px';const cancel=panel.lastElementChild,confirm=cancel.previousElementSibling;actions.append(confirm,cancel);panel.append(actions);
-          }else button('Voyager','travel:'+view.destinationId,true,!travelAvailable(view.destinationId)||!!departureCommand);
+          }else button(playerPanel?'Voyager vers '+destination.americanName+' »':'Voyager','travel:'+view.destinationId,true,!travelAvailable(view.destinationId)||!!departureCommand);
         }
-        if(confirmingDestinationId===null)button(playerPanel?'Annuler':'Retour aux localités','travel-back',false,travelBusy||!!departureCommand);
+        if(confirmingDestinationId===null)button(playerPanel?'Annuler la sélection':'Retour aux localités','travel-back',false,travelBusy||!!departureCommand);
       }
       else if (view.kind === 'challenge') context('Défi accepté', ['Défi simulé accepté. Aucun match réel ni progression.', d.teams.find(t => t.id === view.challenge.opponentId).name]);
       else {
