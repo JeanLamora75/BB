@@ -12,7 +12,9 @@ import { V3Artwork } from '../../dist/world/presentation/v3-artwork.mjs';
 const $ = id => document.getElementById(id);
 const isFounding = new URLSearchParams(location.search).get('founding') === '1' && window.parent!==window;
 const isLab = new URLSearchParams(location.search).get('lab') === '1';
+const isTravelQualification = isLab && new URLSearchParams(location.search).get('qualification') === 'travel';
 document.body.dataset.worldContext = isLab ? 'lab' : 'official';
+document.body.dataset.travelQualification = String(isTravelQualification);
 document.body.dataset.founding = String(isFounding);
 if (!isLab && !isFounding && window.parent !== window) {
   document.body.dataset.worldPlayer = 'true';
@@ -52,7 +54,15 @@ function geographicView(repository) {
 }
 if (isLab) {
   document.title = 'BB World Lab — Simulation';
-  $('mode-control').hidden = false;
+  $('mode-control').hidden = isTravelQualification;
+  const qualificationLink = document.createElement('a');
+  const qualificationUrl = new URL(location.href);
+  if (isTravelQualification) qualificationUrl.searchParams.delete('qualification');
+  else qualificationUrl.searchParams.set('qualification','travel');
+  qualificationLink.href = qualificationUrl.href;
+  qualificationLink.textContent = isTravelQualification ? 'Retour au World Lab' : 'Qualification des voyages';
+  document.querySelector('header').append(qualificationLink);
+  if (isTravelQualification) document.title = 'BB World Lab — Qualification des voyages';
   document.querySelectorAll('.wm-brand p span').forEach(node => { node.textContent = 'Simulation — aucun effet sur le jeu'; });
 } else {
   document.querySelector('h1 .wm-lab-title').textContent = 'Atlas du Monde';
@@ -140,7 +150,7 @@ async function start() {
   const framed=boot?{...pilot,regions:pilot.regions.map(r=>{const a=boot.assets[boot.profiles.standard.maps[r.regionId].fund], [x,y,width,height]=a.viewBounds;return {...r,viewBounds:{x,y,width,height},assetIds:Object.values(boot.profiles).map(p=>p.maps[r.regionId].fund)}})}:pilot;
   const repository = new WorldRepository(framed);
   const demoScenario = isLab ? (await import('../../lab/world/demo.mjs')).demoScenario : null;
-  const navigation = new Navigation(repository, isLab ? demoScenario(repository, 'S01') : geographicView(repository), viewport());
+  const navigation = new Navigation(repository, isLab && !isTravelQualification ? demoScenario(repository, 'S01') : geographicView(repository), viewport());
   let travelOptions=await readTravelOptions();
   let confirmingDestinationId=null;
   let travelBusy=false, travelResult=null, departureCommand=null, choiceCommand=null, travelMessage='';
@@ -558,7 +568,7 @@ async function start() {
   }
   function draw() {
     const { view, mode } = navigation.getState();
-    $('back').disabled = view.kind === 'world'; $('lab-controls').hidden = !isLab || mode !== 'lab';
+    $('back').disabled = view.kind === 'world'; $('lab-controls').hidden = !isLab || isTravelQualification || mode !== 'lab';
     $('panel').dataset.view = view.kind;
     document.body.dataset.view = view.kind;
     document.body.dataset.mode = mode;
