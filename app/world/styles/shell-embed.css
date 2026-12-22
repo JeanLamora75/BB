@@ -322,3 +322,17 @@ body[data-world-player="true"] .marker[data-travel-selected="true"]::after {
 }
 body[data-world-player="true"] .wm-locality-places,
 body[data-world-player="true"] #panel-body p { font-size:1rem; line-height:1.4; }
+
+/* Marker art is bottom-anchored; centre the halo on its actual painted bounds. */
+body[data-world-player="true"] .marker[data-travel-selected="true"]::after {
+  width:calc(var(--symbol-width,48px) + 10px);
+  height:calc(var(--symbol-height,48px) + 10px);
+  top:50%;
+  transform:translate(-50%,-50%);
+}
+body[data-world-player="true"] .marker[data-art="true"][data-travel-selected="true"]::after {
+  top:calc(50% - var(--symbol-height,48px) / 2);
+}
+body[data-world-player="true"] .wm-travel-conditions .wm-metric-icon {
+  display:block; width:32px; height:32px; flex:none;
+}
