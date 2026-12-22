@@ -482,10 +482,23 @@ async function start() {
     heading.className = 'wm-locality-heading';
     heading.textContent = 'Lieux à découvrir';
     panel.append(heading);
-    const empty = document.createElement('p');
-    empty.className = 'wm-locality-empty';
-    empty.textContent = 'Aucun lieu visitable disponible pour le moment.';
-    panel.append(empty);
+    const places = travelOptions?.currentDestinationId === destination.id ? travelOptions.places : null;
+    if (!Array.isArray(places) || !places.length) {
+      const empty = document.createElement('p');
+      empty.className = 'wm-locality-empty';
+      empty.textContent = Array.isArray(places) ? 'Aucun lieu visitable disponible pour le moment.' : 'Informations sur les lieux indisponibles.';
+      panel.append(empty);
+      return;
+    }
+    const list = document.createElement('ul');
+    list.className = 'wm-locality-places';
+    for (const place of places) {
+      const row = document.createElement('li');
+      row.dataset.placeId = place.id;
+      row.textContent = ({stadium:'Stade',tavern:'Taverne',shop:'Échoppe',healer:'Soigneur',customization:'Personnalisation'})[place.type] ?? place.type;
+      list.append(row);
+    }
+    panel.append(list);
   }
   function draw() {
     const { view, mode } = navigation.getState();
