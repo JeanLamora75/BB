@@ -25,7 +25,7 @@ export function travelPresentation(config,cascade=[]){
   choiceLabels:Object.fromEntries(Object.values(config.plans).filter(plan=>plan.resolution.method==='choice').flatMap(plan=>plan.outcomes.map(row=>[row.code,row.name_key]))),
   steps:cascade.map(entry=>{
    const row=config.plans[entry.resolution_code]?.outcomes.find(x=>x.code===entry.outcome_code);
-   return {titleKey:row?.name_key,descriptionKey:row?.description_key,illustrationCode:row?.illustration_code,narrativeMode:row?.narrative_mode};
+   return {titleKey:row?.name_key,descriptionKey:row?.description_key,illustrationCode:row?.illustration_code,narrativeMode:row?.narrative_mode,consequences:(entry.effects??[]).filter(e=>e.key==='treasury'&&Number.isFinite(e.before)&&Number.isFinite(e.after)&&e.before!==e.after).map(e=>{const delta=e.after-e.before;return {label:(delta>0?'+':'−')+Math.abs(delta).toLocaleString('fr-FR')+' PO',tone:delta>0?'beneficial':'adverse'};})};
   })}};
 }
 export function createTravelReadService(pool){
