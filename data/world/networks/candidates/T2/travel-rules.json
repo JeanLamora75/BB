@@ -1,0 +1,4335 @@
+{
+  "schema": "bb-travel-rules-v1",
+  "status": "draft_not_for_runtime",
+  "networkSha256": "13965bb67636769e9fe5ada4323920f6b2492193efd1f77b2178f45156af502a",
+  "report": {
+    "locality": 340,
+    "ambiguous_access": 134,
+    "terminal_access": 52,
+    "ordinary": 22,
+    "maritime": 69
+  },
+  "nodes": {
+    "BB-D0052": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0053": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0054": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0055": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0056": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0057": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0058": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0059": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0060": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0061": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0062": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0063": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0064": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0065": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0066": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0067": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0068": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0069": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0070": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0072": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0073": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0074": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0075": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0076": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0077": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0079": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0080": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0081": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0082": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0083": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0084": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0085": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0086": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0087": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0089": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0093": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0094": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0095": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0096": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0097": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0099": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0100": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0101": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0102": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0103": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0104": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0105": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0106": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0107": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0108": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0109": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0110": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0111": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0112": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0113": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0114": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0115": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0116": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0117": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0118": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0119": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0120": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0121": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0122": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0123": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0124": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0125": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0126": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0127": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0128": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0129": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0130": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0131": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0132": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0133": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0135": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0136": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0137": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0138": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0139": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0140": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0141": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0142": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0143": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0144": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0145": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0146": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0147": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0148": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0149": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0150": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0151": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0152": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0153": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0154": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0155": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0156": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0157": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0158": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0159": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0160": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0161": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0162": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0163": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0164": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0165": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0166": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0167": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0168": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0169": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0170": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0171": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0172": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0173": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0174": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0175": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0176": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0177": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0178": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0179": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0180": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0181": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0182": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0183": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0184": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0185": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0186": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0187": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0188": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0189": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0190": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0191": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0192": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0193": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0194": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0195": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0196": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0197": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0198": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0199": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0200": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0201": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0202": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0203": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0204": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0205": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0206": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0207": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0208": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0209": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0210": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0211": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0212": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0213": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0214": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0215": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0216": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0217": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0218": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0219": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0220": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0221": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0222": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0223": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0224": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0225": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0226": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0227": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0228": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0229": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0230": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0231": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0232": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0233": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0234": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0235": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0236": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0237": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0238": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0239": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0240": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0241": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0242": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0243": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0244": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0245": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0246": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0247": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0248": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0249": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0250": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0251": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0252": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0253": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0254": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0255": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0256": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0257": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0258": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0259": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0260": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0261": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0262": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0263": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0264": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0265": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0266": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0267": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0268": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0269": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0270": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0271": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0272": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0273": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0274": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0275": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0276": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0277": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0278": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0279": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0280": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0281": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0282": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0283": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0284": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0285": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0286": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0287": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0288": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0289": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0290": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0291": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0292": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0293": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0294": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0295": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0296": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0297": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0298": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0299": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0300": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0301": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0302": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0303": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0304": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0305": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0306": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0307": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0308": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0309": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0310": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0311": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0312": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0313": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0314": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0315": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0316": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0317": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0318": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0319": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0320": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0321": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0322": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0323": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0324": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0325": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0326": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0327": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0328": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0329": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0330": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0331": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0332": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0333": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0334": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0335": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0336": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0337": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0338": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0339": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0340": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0341": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0342": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0343": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0344": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0345": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0346": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0347": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0348": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0349": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0350": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0351": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0352": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0353": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0354": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0355": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0356": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0357": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0358": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0359": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0360": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0361": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0362": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0363": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0364": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0365": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0366": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0367": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0368": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0369": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0370": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0371": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0372": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0373": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0374": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0375": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0376": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0377": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0378": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0379": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0380": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0381": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0382": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0383": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0384": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0385": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0386": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0387": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0388": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0389": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0390": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0391": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0392": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0393": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0394": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0395": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0396": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0397": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0398": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "BB-D0399": {
+      "classification": "locality",
+      "accesses": []
+    },
+    "G101262": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0052",
+          "segmentId": "GEN02-E00070",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G109740": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0093",
+          "segmentId": "GEN02-E00105",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0385",
+          "segmentId": "GEN03-E000231",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0389",
+          "segmentId": "GEN03-E000261",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G110626": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0094",
+          "segmentId": "GEN02-E00106",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G111501": {
+      "classification": "ordinary",
+      "accesses": []
+    },
+    "G112615": {
+      "classification": "ordinary",
+      "accesses": []
+    },
+    "G117311": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0108",
+          "segmentId": "GEN02-E00113",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G121377": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0055",
+          "segmentId": "GEN02-E00073",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G121672": {
+      "classification": "ordinary",
+      "accesses": []
+    },
+    "G127465": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0156",
+          "segmentId": "GEN03-E000288",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G130290": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0063",
+          "segmentId": "GEN02-E00081",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0217",
+          "segmentId": "GEN03-E000229",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0212",
+          "segmentId": "GEN03-E000436",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G133309": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0096",
+          "segmentId": "GEN02-E00108",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G143137": {
+      "classification": "ordinary",
+      "accesses": []
+    },
+    "G146383": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0399",
+          "segmentId": "GEN02-E00119",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G149855": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0097",
+          "segmentId": "GEN02-E00109",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G151076": {
+      "classification": "ordinary",
+      "accesses": []
+    },
+    "G151364": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0072",
+          "segmentId": "GEN02-E00089",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G151424": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0073",
+          "segmentId": "GEN02-E00090",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0286",
+          "segmentId": "GEN03-E000287",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0073",
+          "segmentId": "GEN06-SPLIT-b3ae96308d9c74-01",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G151584": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0122",
+          "segmentId": "GEN02-E00117",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0386",
+          "segmentId": "GEN03-E000224",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G152727": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0054",
+          "segmentId": "GEN02-E00072",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G154447": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0150",
+          "segmentId": "GEN03-E000259",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G158401": {
+      "classification": "ordinary",
+      "accesses": []
+    },
+    "G159797": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0058",
+          "segmentId": "GEN02-E00076",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G161627": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0057",
+          "segmentId": "GEN02-E00075",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0170",
+          "segmentId": "GEN03-E000373",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G169012": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0120",
+          "segmentId": "GEN02-E00116",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G169884": {
+      "classification": "ordinary",
+      "accesses": []
+    },
+    "G170266": {
+      "classification": "ordinary",
+      "accesses": []
+    },
+    "G179058": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0059",
+          "segmentId": "GEN02-E00077",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G179208": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0077",
+          "segmentId": "GEN02-E00094",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G181230": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0371",
+          "segmentId": "GEN02-E00118",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G181920": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0075",
+          "segmentId": "GEN02-E00092",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G181922": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0302",
+          "segmentId": "GEN03-E000230",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0301",
+          "segmentId": "GEN03-E000323",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G182839": {
+      "classification": "ordinary",
+      "accesses": []
+    },
+    "G182840": {
+      "classification": "ordinary",
+      "accesses": []
+    },
+    "G183410": {
+      "classification": "ordinary",
+      "accesses": []
+    },
+    "G185290": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0064",
+          "segmentId": "GEN02-E00082",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G188160": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0119",
+          "segmentId": "GEN02-E00115",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G189325": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0053",
+          "segmentId": "GEN02-E00071",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0148",
+          "segmentId": "GEN03-E000428",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G193093": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0065",
+          "segmentId": "GEN02-E00083",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G195920": {
+      "classification": "ordinary",
+      "accesses": []
+    },
+    "G196791": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0076",
+          "segmentId": "GEN02-E00093",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G196874": {
+      "classification": "ordinary",
+      "accesses": []
+    },
+    "G202088": {
+      "classification": "ordinary",
+      "accesses": []
+    },
+    "G202089": {
+      "classification": "ordinary",
+      "accesses": []
+    },
+    "G209903": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0087",
+          "segmentId": "GEN02-E00103",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G218670": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0366",
+          "segmentId": "GEN03-E000158",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G227392": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0086",
+          "segmentId": "GEN02-E00102",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G228637": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0060",
+          "segmentId": "GEN02-E00078",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G228858": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0114",
+          "segmentId": "GEN02-E00114",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G229912": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0080",
+          "segmentId": "GEN02-E00096",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G252572": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0081",
+          "segmentId": "GEN02-E00097",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G254151": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0066",
+          "segmentId": "GEN02-E00084",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0233",
+          "segmentId": "GEN03-E000308",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G256169": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0085",
+          "segmentId": "GEN02-E00101",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G260941": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0061",
+          "segmentId": "GEN02-E00079",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0195",
+          "segmentId": "GEN03-E000274",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G274445": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0084",
+          "segmentId": "GEN02-E00100",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G277779": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0079",
+          "segmentId": "GEN02-E00095",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0323",
+          "segmentId": "GEN03-E000272",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0322",
+          "segmentId": "GEN03-E000336",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G287486": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0082",
+          "segmentId": "GEN02-E00098",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G303156": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0070",
+          "segmentId": "GEN02-E00088",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G332736": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0069",
+          "segmentId": "GEN02-E00087",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G344020": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0068",
+          "segmentId": "GEN02-E00086",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G362256": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0067",
+          "segmentId": "GEN02-E00085",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G74261": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0101",
+          "segmentId": "GEN02-E00112",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G95427": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0062",
+          "segmentId": "GEN02-E00080",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0207",
+          "segmentId": "GEN03-E000327",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G97899": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0056",
+          "segmentId": "GEN02-E00074",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "G98443": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0095",
+          "segmentId": "GEN02-E00107",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0393",
+          "segmentId": "GEN03-E000192",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00001": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0194",
+          "segmentId": "GEN03-E000003",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00002": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0180",
+          "segmentId": "GEN03-E000006",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00003": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0143",
+          "segmentId": "GEN03-E000009",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00004": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0269",
+          "segmentId": "GEN03-E000012",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00005": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0392",
+          "segmentId": "GEN03-E000015",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00006": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0210",
+          "segmentId": "GEN03-E000018",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00007": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0361",
+          "segmentId": "GEN03-E000021",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00008": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0356",
+          "segmentId": "GEN03-E000024",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00009": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0146",
+          "segmentId": "GEN03-E000027",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00010": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0343",
+          "segmentId": "GEN03-E000030",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00011": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0274",
+          "segmentId": "GEN03-E000033",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00012": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0261",
+          "segmentId": "GEN03-E000036",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00013": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0142",
+          "segmentId": "GEN03-E000039",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00014": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0299",
+          "segmentId": "GEN03-E000042",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00015": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0185",
+          "segmentId": "GEN03-E000045",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00016": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0182",
+          "segmentId": "GEN03-E000048",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0177",
+          "segmentId": "GEN03-E000304",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00017": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0306",
+          "segmentId": "GEN03-E000051",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00018": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0332",
+          "segmentId": "GEN03-E000054",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00019": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0305",
+          "segmentId": "GEN03-E000057",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00020": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0204",
+          "segmentId": "GEN03-E000060",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0199",
+          "segmentId": "GEN03-E000377",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00021": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0271",
+          "segmentId": "GEN03-E000063",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00022": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0340",
+          "segmentId": "GEN03-E000066",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00023": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0370",
+          "segmentId": "GEN03-E000069",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00024": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0224",
+          "segmentId": "GEN03-E000072",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00025": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0113",
+          "segmentId": "GEN03-E000075",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00026": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0107",
+          "segmentId": "GEN03-E000078",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00027": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0193",
+          "segmentId": "GEN03-E000081",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00028": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0161",
+          "segmentId": "GEN03-E000084",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00029": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0139",
+          "segmentId": "GEN03-E000087",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00030": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0358",
+          "segmentId": "GEN03-E000090",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00031": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0362",
+          "segmentId": "GEN03-E000093",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00032": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0373",
+          "segmentId": "GEN03-E000096",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00033": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0186",
+          "segmentId": "GEN03-E000099",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00034": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0369",
+          "segmentId": "GEN03-E000102",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00035": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0191",
+          "segmentId": "GEN03-E000105",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00036": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0264",
+          "segmentId": "GEN03-E000108",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00037": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0388",
+          "segmentId": "GEN06-SPLIT-160c2fcbac626f-01",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0097",
+          "segmentId": "GEN06-SPLIT-8bb1228686dc3d-01",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00038": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0328",
+          "segmentId": "GEN03-E000114",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00039": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0308",
+          "segmentId": "GEN03-E000117",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00040": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0144",
+          "segmentId": "GEN03-E000120",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00041": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0205",
+          "segmentId": "GEN03-E000123",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00042": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0218",
+          "segmentId": "GEN03-E000126",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0319",
+          "segmentId": "GEN03-E000335",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00043": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0178",
+          "segmentId": "GEN03-E000129",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00044": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0334",
+          "segmentId": "GEN03-E000132",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00045": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0304",
+          "segmentId": "GEN03-E000135",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00046": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0265",
+          "segmentId": "GEN03-E000138",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00047": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0311",
+          "segmentId": "GEN03-E000141",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00048": {
+      "classification": "ordinary",
+      "accesses": []
+    },
+    "GEN03-J00049": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0284",
+          "segmentId": "GEN03-E000148",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00050": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0272",
+          "segmentId": "GEN03-E000152",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00051": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0357",
+          "segmentId": "GEN03-E000155",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0360",
+          "segmentId": "GEN03-E000157",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0354",
+          "segmentId": "GEN03-E000245",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00052": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0262",
+          "segmentId": "GEN03-E000161",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00053": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0155",
+          "segmentId": "GEN03-E000164",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00054": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0325",
+          "segmentId": "GEN03-E000167",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00055": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0198",
+          "segmentId": "GEN03-E000170",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00056": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0303",
+          "segmentId": "GEN03-E000173",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00057": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0220",
+          "segmentId": "GEN03-E000176",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0225",
+          "segmentId": "GEN03-E000286",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00058": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0187",
+          "segmentId": "GEN03-E000179",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00059": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0276",
+          "segmentId": "GEN03-E000182",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00060": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0181",
+          "segmentId": "GEN03-E000185",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00061": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0298",
+          "segmentId": "GEN03-E000186",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0074",
+          "segmentId": "GEN03-E000187",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0295",
+          "segmentId": "GEN03-E000188",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00062": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0221",
+          "segmentId": "GEN03-E000191",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00063": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0335",
+          "segmentId": "GEN03-E000195",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00064": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0365",
+          "segmentId": "GEN03-E000198",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00065": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0166",
+          "segmentId": "GEN03-E000201",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00066": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0320",
+          "segmentId": "GEN03-E000204",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00067": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0160",
+          "segmentId": "GEN03-E000208",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00068": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0355",
+          "segmentId": "GEN03-E000211",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0338",
+          "segmentId": "GEN03-E000281",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00069": {
+      "classification": "ordinary",
+      "accesses": []
+    },
+    "GEN03-J00070": {
+      "classification": "ordinary",
+      "accesses": []
+    },
+    "GEN03-J00071": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0250",
+          "segmentId": "GEN03-E000220",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00072": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0294",
+          "segmentId": "GEN03-E000221",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0074",
+          "segmentId": "GEN03-E000222",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0293",
+          "segmentId": "GEN03-E000223",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00073": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0375",
+          "segmentId": "GEN03-E000227",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00074": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0281",
+          "segmentId": "GEN03-E000232",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00075": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0368",
+          "segmentId": "GEN03-E000237",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00076": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0372",
+          "segmentId": "GEN03-E000240",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00077": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0336",
+          "segmentId": "GEN03-E000244",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00078": {
+      "classification": "ordinary",
+      "accesses": []
+    },
+    "GEN03-J00079": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0211",
+          "segmentId": "GEN03-E000251",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00080": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0326",
+          "segmentId": "GEN03-E000254",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00081": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0367",
+          "segmentId": "GEN03-E000258",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00082": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0310",
+          "segmentId": "GEN03-E000264",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00083": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0171",
+          "segmentId": "GEN03-E000267",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00084": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0184",
+          "segmentId": "GEN03-E000270",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00085": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0329",
+          "segmentId": "GEN03-E000277",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00086": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0283",
+          "segmentId": "GEN03-E000280",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00087": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0312",
+          "segmentId": "GEN03-E000284",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00088": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0270",
+          "segmentId": "GEN03-E000291",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00089": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0249",
+          "segmentId": "GEN03-E000294",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00090": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0183",
+          "segmentId": "GEN03-E000301",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00091": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0219",
+          "segmentId": "GEN03-E000307",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00092": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0235",
+          "segmentId": "GEN03-E000311",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00093": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0163",
+          "segmentId": "GEN03-E000320",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0162",
+          "segmentId": "GEN03-E000322",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00094": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0240",
+          "segmentId": "GEN03-E000329",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0253",
+          "segmentId": "GEN03-E000331",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00095": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0267",
+          "segmentId": "GEN03-E000339",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00096": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0229",
+          "segmentId": "GEN03-E000343",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0065",
+          "segmentId": "GEN03-E000344",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0226",
+          "segmentId": "GEN03-E000345",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00097": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0397",
+          "segmentId": "GEN03-E000348",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0095",
+          "segmentId": "GEN03-E000349",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0396",
+          "segmentId": "GEN03-E000350",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00098": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0279",
+          "segmentId": "GEN03-E000353",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0276",
+          "segmentId": "GEN03-E000354",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0313",
+          "segmentId": "GEN03-E000355",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00099": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0109",
+          "segmentId": "GEN03-E000362",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00100": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0266",
+          "segmentId": "GEN03-E000365",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00101": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0377",
+          "segmentId": "GEN03-E000372",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00102": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0275",
+          "segmentId": "GEN03-E000379",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0280",
+          "segmentId": "GEN03-E000381",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00103": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0223",
+          "segmentId": "GEN03-E000392",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0221",
+          "segmentId": "GEN03-E000393",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0228",
+          "segmentId": "GEN03-E000394",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00104": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0376",
+          "segmentId": "GEN03-E000397",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0375",
+          "segmentId": "GEN03-E000398",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0378",
+          "segmentId": "GEN03-E000399",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00105": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0121",
+          "segmentId": "GEN03-E000410",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00106": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0246",
+          "segmentId": "GEN03-E000412",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0253",
+          "segmentId": "GEN03-E000413",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0247",
+          "segmentId": "GEN03-E000414",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00107": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0258",
+          "segmentId": "GEN03-E000418",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0260",
+          "segmentId": "GEN03-E000419",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0259",
+          "segmentId": "GEN03-E000420",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00108": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0157",
+          "segmentId": "GEN03-E000424",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0156",
+          "segmentId": "GEN03-E000425",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0158",
+          "segmentId": "GEN03-E000426",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00109": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0214",
+          "segmentId": "GEN03-E000433",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0205",
+          "segmentId": "GEN03-E000434",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0215",
+          "segmentId": "GEN03-E000435",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00110": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0379",
+          "segmentId": "GEN03-E000446",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0121",
+          "segmentId": "GEN03-E000447",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0374",
+          "segmentId": "GEN03-E000448",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00111": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0291",
+          "segmentId": "GEN03-E000451",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0287",
+          "segmentId": "GEN03-E000452",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0289",
+          "segmentId": "GEN03-E000453",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00112": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0292",
+          "segmentId": "GEN03-E000456",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0289",
+          "segmentId": "GEN03-E000457",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0288",
+          "segmentId": "GEN03-E000458",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00113": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0151",
+          "segmentId": "GEN03-E000463",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0150",
+          "segmentId": "GEN03-E000464",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00114": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0169",
+          "segmentId": "GEN03-E000468",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0165",
+          "segmentId": "GEN03-E000469",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0168",
+          "segmentId": "GEN03-E000470",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00115": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0105",
+          "segmentId": "GEN03-E000476",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0236",
+          "segmentId": "GEN03-E000477",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0252",
+          "segmentId": "GEN03-E000478",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00116": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0102",
+          "segmentId": "GEN03-E000480",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0152",
+          "segmentId": "GEN03-E000482",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00117": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0241",
+          "segmentId": "GEN03-E000483",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0235",
+          "segmentId": "GEN03-E000484",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0242",
+          "segmentId": "GEN03-E000485",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0243",
+          "segmentId": "GEN03-E000486",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0244",
+          "segmentId": "GEN03-E000487",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00118": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0131",
+          "segmentId": "GEN03-E000495",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0125",
+          "segmentId": "GEN03-E000496",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0129",
+          "segmentId": "GEN03-E000497",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00119": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0254",
+          "segmentId": "GEN03-E000499",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0245",
+          "segmentId": "GEN03-E000500",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0255",
+          "segmentId": "GEN03-E000501",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN03-J00120": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0188",
+          "segmentId": "GEN03-E000502",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0187",
+          "segmentId": "GEN03-E000503",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0147",
+          "segmentId": "GEN03-E000504",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN05-R5-LAND-2b773bd718bc011c": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0110",
+          "segmentId": "GEN05-R5-ACCESS-3bceb6c10fc94fbf",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN05-R5-LAND-42858cbb5e185546": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0133",
+          "segmentId": "GEN05-R5-ACCESS-a90ba15c7c7027ac",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN05-R5-LAND-542c662ce5eae597": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0349",
+          "segmentId": "GEN05-R5-ACCESS-5449c1c925a95e56",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN05-R5-LAND-6d6fbcfe7dbf4f22": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0145",
+          "segmentId": "GEN05-R5-ACCESS-2f73231c101e368b",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN05-R5-LAND-9e4a5b081b48b93e": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0382",
+          "segmentId": "GEN05-R5-ACCESS-6b7a01ce74ad7b90",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN05-R5-LAND-a0254b5f916dab47": {
+      "classification": "ordinary",
+      "accesses": []
+    },
+    "GEN05-R5-LAND-b49730094077ef6c": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0153",
+          "segmentId": "GEN05-R5-ACCESS-9801da05f55ab824",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN05-R5-LAND-b72173ff9e4e68be": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0362",
+          "segmentId": "GEN05-R5-ACCESS-f3bc65b932427940",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN05-R5-LAND-bab403db137c0d59": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0101",
+          "segmentId": "GEN05-R5-ACCESS-ac2e24cc7b610100",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN05-R5-LAND-bfc82bca77b9dad0": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0089",
+          "segmentId": "GEN05-R5-ACCESS-e60aefb24ee4045a",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN05-R5-LAND-c00d9c0e432b1d9f": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0133",
+          "segmentId": "GEN05-R5-ACCESS-1ce82c46b3dd0ed4",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN05-R5-LAND-c0a76de60364f667": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0186",
+          "segmentId": "GEN05-R5-ACCESS-1cd5caf4aeaf464e",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN05-R5-LAND-c0e1c103a2572cfe": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0347",
+          "segmentId": "GEN05-R5-ACCESS-91a9d9475c16c581",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN05-R5-LAND-d9a15ae728eb5fce": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0117",
+          "segmentId": "GEN05-R5-ACCESS-aab467cb540bf927",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN05-R5-LAND-e20cacb0b2a7d35a": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0337",
+          "segmentId": "GEN05-R5-ACCESS-9e84d02c5fadce32",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN05-R5-LAND-e2136a123184602f": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0154",
+          "segmentId": "GEN05-R5-ACCESS-08d5ab3ec741e20d",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN06-J-X01": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0111",
+          "segmentId": "GEN06-SPLIT-024dfef567d316-01",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0073",
+          "segmentId": "GEN06-SPLIT-9d365aa392f5af-01",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0303",
+          "segmentId": "GEN06-SPLIT-9d365aa392f5af-02",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN06-J-X05": {
+      "classification": "ordinary",
+      "accesses": []
+    },
+    "GEN06-J-X06": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0122",
+          "segmentId": "GEN06-SPLIT-8bb1228686dc3d-04",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN06-J-X07": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0097",
+          "segmentId": "GEN06-SPLIT-8c5d11ddbe8370-01",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0399",
+          "segmentId": "GEN06-SPLIT-8c5d11ddbe8370-02",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN06-J-X08": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0261",
+          "segmentId": "GEN06-SPLIT-521523328ab61c-01",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0262",
+          "segmentId": "GEN06-SPLIT-521523328ab61c-02",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN06-J-X09": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0261",
+          "segmentId": "GEN06-SPLIT-48a82e0abfc2eb-01",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0251",
+          "segmentId": "GEN06-SPLIT-6c5d827f507a1a-01",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN06-J-X10": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0304",
+          "segmentId": "GEN06-SPLIT-19ec5b98f088a5-01",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN06-J-X11": {
+      "classification": "ordinary",
+      "accesses": []
+    },
+    "GEN06-J-X12": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0334",
+          "segmentId": "GEN06-SPLIT-0a7e2e29af4ebc-01",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "GEN06-J-X13": {
+      "classification": "ambiguous_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0355",
+          "segmentId": "GEN06-SPLIT-c63e5760de77ee-01",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0358",
+          "segmentId": "GEN06-SPLIT-c63e5760de77ee-02",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R01-N:152.0000000,171.0000000": {
+      "classification": "maritime",
+      "accesses": []
+    },
+    "R01-N:166.0000000,194.0000000": {
+      "classification": "maritime",
+      "accesses": []
+    },
+    "R01-N:171.0000000,492.0000000": {
+      "classification": "maritime",
+      "accesses": []
+    },
+    "R01-N:202.0000000,563.0000000": {
+      "classification": "maritime",
+      "accesses": []
+    },
+    "R01-N:205.0000000,557.0000000": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0153",
+          "segmentId": "GEN05-REUSE-R01-T:BB-D0153/R01-N:205.0000000,557.0000000",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R01-N:208.0000000,570.0000000": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0103",
+          "segmentId": "GEN05-REUSE-R01-T:BB-D0103/R01-N:208.0000000,570.0000000",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R01-N:209.0000000,502.0000000": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0149",
+          "segmentId": "GEN05-REUSE-R01-T:BB-D0149/R01-N:209.0000000,502.0000000",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R01-N:227.0000000,93.0000000": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0141",
+          "segmentId": "GEN05-REUSE-R01-T:BB-D0141/R01-N:227.0000000,93.0000000",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R01-N:231.0000000,100.0000000": {
+      "classification": "maritime",
+      "accesses": []
+    },
+    "R01-N:231.0000000,573.0000000": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0147",
+          "segmentId": "GEN05-REUSE-R01-T:BB-D0147/R01-N:231.0000000,573.0000000",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R01-R11:LM:BB-D0103/BB-D0131:port0": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0103",
+          "segmentId": "GEN05-REUSE-R01-R11:LM:BB-D0103/BB-D0131:access0",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R01-R11:LM:BB-D0103/BB-D0131:port1": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0131",
+          "segmentId": "GEN05-REUSE-R01-R11:LM:BB-D0103/BB-D0131:access1",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R02-R04:LM:BB-D0186/BB-D0232:port0": {
+      "classification": "maritime",
+      "accesses": []
+    },
+    "R02-R04:LM:BB-D0186/BB-D0232:port1": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0232",
+          "segmentId": "GEN05-REUSE-R02-R04:LM:BB-D0186/BB-D0232:access1",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R05-N:674.3978058,667.1569281": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0067",
+          "segmentId": "GEN05-REUSE-R05-T:BB-D0067/R05-N:674.3978058,667.1569281",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R05-R07:BB-D0259/BB-D0323:boundary": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0259",
+          "segmentId": "GEN05-REUSE-R05-R07:BB-D0259/BB-D0323:R05",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0323",
+          "segmentId": "GEN05-REUSE-R05-R07:BB-D0259/BB-D0323:R07",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R06-N:812.0000000,392.0000000": {
+      "classification": "maritime",
+      "accesses": []
+    },
+    "R06-N:851.0000000,301.0000000": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0282",
+          "segmentId": "GEN05-REUSE-R06-T:BB-D0282/R06-N:851.0000000,301.0000000",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R06-N:881.0000000,383.0000000": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0301",
+          "segmentId": "GEN05-REUSE-R06-T:BB-D0301/R06-N:881.0000000,383.0000000",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R06-N:888.0000000,319.0000000": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0300",
+          "segmentId": "GEN05-REUSE-R06-T:BB-D0300/R06-N:888.0000000,319.0000000",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R06-N:923.4721238,317.8643125": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0300",
+          "segmentId": "GEN05-REUSE-R06-T:BB-D0300/R06-N:923.4721238,317.8643125",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0300",
+          "segmentId": "GEN06-SPLIT-23fb4005b4e485-01",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0299",
+          "segmentId": "GEN06-SPLIT-23fb4005b4e485-02",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R06-N:993.0000000,357.0000000": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0076",
+          "segmentId": "GEN05-REUSE-R06-T:BB-D0076/R06-N:993.0000000,357.0000000",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R06-R09:BB-D0112/BB-D0121:boundary": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0112",
+          "segmentId": "GEN05-REUSE-R06-R09:BB-D0112/BB-D0121:R06",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0121",
+          "segmentId": "GEN05-REUSE-R06-R09:BB-D0112/BB-D0121:R09",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R07-N:850.0000000,510.0000000": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0322",
+          "segmentId": "GEN05-REUSE-R07-T:BB-D0322/R07-N:850.0000000,510.0000000",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R07-N:862.0000000,508.0000000": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0330",
+          "segmentId": "GEN05-REUSE-R07-T:BB-D0330/R07-N:862.0000000,508.0000000",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R07-R08:BB-D0334/BB-D0358:boundary": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0334",
+          "segmentId": "GEN05-REUSE-R07-R08:BB-D0334/BB-D0358:R07",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0358",
+          "segmentId": "GEN05-REUSE-R07-R08:BB-D0334/BB-D0358:R08",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R07-R09:BB-D0334/BB-D0367:boundary": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0367",
+          "segmentId": "GEN05-REUSE-R07-R09:BB-D0334/BB-D0367:R09",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R08-N:1046.0000000,780.0000000": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0351",
+          "segmentId": "GEN05-REPAIR-R08-T:BB-D0351/R08-N:1046.0000000,780.0000000",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R08-N:1069.0000000,583.0000000": {
+      "classification": "maritime",
+      "accesses": []
+    },
+    "R08-N:1071.0000000,735.0000000": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0349",
+          "segmentId": "GEN05-REUSE-R08-T:BB-D0349/R08-N:1071.0000000,735.0000000",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R08-N:1092.0000000,582.0000000": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0083",
+          "segmentId": "GEN05-REUSE-R08-T:BB-D0083/R08-N:1092.0000000,582.0000000",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R08-N:1111.0000000,747.0000000": {
+      "classification": "maritime",
+      "accesses": []
+    },
+    "R08-N:1133.0000000,756.0000000": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0118",
+          "segmentId": "GEN05-REUSE-R08-T:BB-D0118/R08-N:1133.0000000,756.0000000",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R08-N:1144.0000000,475.0000000": {
+      "classification": "maritime",
+      "accesses": []
+    },
+    "R08-N:1151.0000000,759.0000000": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0118",
+          "segmentId": "GEN05-REUSE-R08-T:BB-D0118/R08-N:1151.0000000,759.0000000",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R08-N:1160.0000000,471.0000000": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0363",
+          "segmentId": "GEN05-REUSE-R08-T:BB-D0363/R08-N:1160.0000000,471.0000000",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R08-N:1168.0000000,709.0000000": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0350",
+          "segmentId": "GEN05-REUSE-R08-T:BB-D0350/R08-N:1168.0000000,709.0000000",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R08-N:976.0000000,642.0000000": {
+      "classification": "maritime",
+      "accesses": []
+    },
+    "R08-N:993.0000000,678.0000000": {
+      "classification": "maritime",
+      "accesses": []
+    },
+    "R08-R12:LM:BB-D0118/BB-D0133:port0": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0118",
+          "segmentId": "GEN05-REUSE-R08-R12:LM:BB-D0118/BB-D0133:access0",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R08-R12:LM:BB-D0118/BB-D0133:port1": {
+      "classification": "maritime",
+      "accesses": []
+    },
+    "R09-N:1095.5700526,424.2514416": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0366",
+          "segmentId": "GEN05-REUSE-R09-T:BB-D0366/R09-N:1095.5700526,424.2514416",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0367",
+          "segmentId": "GEN05-REUSE-R09-T:BB-D0367/R09-N:1095.5700526,424.2514416",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R09-N:1210.0000000,348.0000000": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0371",
+          "segmentId": "GEN05-REUSE-R09-T:BB-D0371/R09-N:1210.0000000,348.0000000",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R09-N:1236.0000000,389.0000000": {
+      "classification": "maritime",
+      "accesses": []
+    },
+    "R09-R10:BB-D0376/BB-D0122:boundary": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0376",
+          "segmentId": "GEN05-REUSE-R09-R10:BB-D0376/BB-D0122:R09",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0122",
+          "segmentId": "GEN05-REUSE-R09-R10:BB-D0376/BB-D0122:R10",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R10-N:1040.0000000,246.0000000": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0123",
+          "segmentId": "GEN05-REUSE-R10-T:BB-D0123/R10-N:1040.0000000,246.0000000",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R10-N:1049.0000000,249.0000000": {
+      "classification": "maritime",
+      "accesses": []
+    },
+    "R10-N:1135.0000000,235.0000000": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0383",
+          "segmentId": "GEN05-REUSE-R10-T:BB-D0383/R10-N:1135.0000000,235.0000000",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R10-N:1154.0000000,247.0000000": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0387",
+          "segmentId": "GEN05-REUSE-R10-T:BB-D0387/R10-N:1154.0000000,247.0000000",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R10-N:1205.3934508,271.0514972": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0097",
+          "segmentId": "GEN05-REUSE-R10-T:BB-D0097/R10-N:1205.3934508,271.0514972",
+          "rule": "unqualified"
+        },
+        {
+          "localityId": "BB-D0380",
+          "segmentId": "GEN05-REUSE-R10-T:BB-D0380/R10-N:1205.3934508,271.0514972",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R10-N:1264.0000000,279.0000000": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0399",
+          "segmentId": "GEN05-REUSE-R10-T:BB-D0399/R10-N:1264.0000000,279.0000000",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R10-N:1271.0000000,284.0000000": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0398",
+          "segmentId": "GEN05-REUSE-R10-T:BB-D0398/R10-N:1271.0000000,284.0000000",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R11-N:130.0000000,955.0000000": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0132",
+          "segmentId": "GEN05-R51-ACCESS-a00f176bb3a2d376",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R11-N:191.0000000,889.0000000": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0130",
+          "segmentId": "GEN05-REUSE-R11-T:BB-D0130/R11-N:191.0000000,889.0000000",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R11-N:261.0000000,899.0000000": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0124",
+          "segmentId": "GEN05-REUSE-R11-T:BB-D0124/R11-N:261.0000000,899.0000000",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R11-N:264.0000000,919.0000000": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0128",
+          "segmentId": "GEN05-REUSE-R11-T:BB-D0128/R11-N:264.0000000,919.0000000",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R11-N:365.0000000,882.0000000": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0099",
+          "segmentId": "GEN05-REUSE-R11-T:BB-D0099/R11-N:365.0000000,882.0000000",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R11-N:387.0000000,891.0000000": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0126",
+          "segmentId": "GEN05-REUSE-R11-T:BB-D0126/R11-N:387.0000000,891.0000000",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R12-N:1132.0000000,857.0000000": {
+      "classification": "maritime",
+      "accesses": []
+    },
+    "R12-N:1160.0000000,874.0000000": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0100",
+          "segmentId": "GEN05-R51-ACCESS-b1fa5863c6fc0df5",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R12-N:1184.0000000,885.0000000": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0100",
+          "segmentId": "GEN05-REUSE-R12-T:BB-D0100/R12-N:1184.0000000,885.0000000",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R12-N:1199.0000000,888.0000000": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0136",
+          "segmentId": "GEN05-REUSE-R12-T:BB-D0136/R12-N:1199.0000000,888.0000000",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R12-N:1225.0000000,894.0000000": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0136",
+          "segmentId": "GEN05-REUSE-R12-T:BB-D0136/R12-N:1225.0000000,894.0000000",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R12-N:1241.0000000,900.0000000": {
+      "classification": "maritime",
+      "accesses": []
+    },
+    "R12-N:1242.0000000,901.0000000": {
+      "classification": "terminal_access",
+      "accesses": [
+        {
+          "localityId": "BB-D0137",
+          "segmentId": "GEN05-R51-ACCESS-3c64317fe97a711b",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R12-N:1276.0000000,917.0000000": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0137",
+          "segmentId": "GEN05-REUSE-R12-T:BB-D0137/R12-N:1276.0000000,917.0000000",
+          "rule": "unqualified"
+        }
+      ]
+    },
+    "R12-N:1297.0000000,932.0000000": {
+      "classification": "maritime",
+      "accesses": [
+        {
+          "localityId": "BB-D0135",
+          "segmentId": "GEN05-REUSE-R12-T:BB-D0135/R12-N:1297.0000000,932.0000000",
+          "rule": "unqualified"
+        }
+      ]
+    }
+  }
+}
