@@ -503,7 +503,20 @@ async function start() {
     for (const place of places) {
       const row = document.createElement('li');
       row.dataset.placeId = place.id;
-      row.textContent = ({stadium:'Stade',tavern:'Taverne',shop:'Échoppe',healer:'Soigneur',customization:'Personnalisation'})[place.type] ?? place.type;
+      const icon = document.createElement('img');
+      icon.className = 'wm-place-icon';
+      icon.alt = '';
+      const allowed = ['stadium','tavern','shop','blacksmith','apothecary','inn','fallback'];
+      const code = allowed.includes(place.iconCode) ? place.iconCode : ({stadium:'stadium',tavern:'tavern',shop:'shop',healer:'apothecary'})[place.type] ?? 'fallback';
+      const base = '/assets/ui/icons/locations/';
+      icon.addEventListener('error', () => {
+        if (icon.getAttribute('src') !== base+'fallback.webp') icon.src = base+'fallback.webp';
+        else icon.hidden = true;
+      });
+      icon.src = base+code+'.webp';
+      const label = document.createElement('span');
+      label.textContent = ({stadium:'Stade',tavern:'Taverne',shop:'Échoppe',healer:'Soigneur',customization:'Personnalisation'})[place.type] ?? place.type;
+      row.append(icon,label);
       list.append(row);
     }
     panel.append(list);
