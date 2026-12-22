@@ -76,6 +76,9 @@ export async function listPlayers(db,params){
   where.push("(strpos(lower(translate(normalize(concat_ws(' ',first_name,last_name,nickname),NFD), U&'\\0300\\0301\\0302\\0303\\0308\\0327\\030A\\0304\\0306\\030C','')), "+param(n)+")>0 OR race_id=ANY("+param(races)+"::text[]) OR position_id=ANY("+param(posts)+"::text[]))");
  }
  for(const k of [...Object.keys(relation),'status','gender','player_type','birthplace_id'])if(params.get(k))where.push(k+'='+param(params.get(k)));
+ const situation=params.get('situation');
+ const situations={mercenary:"player_type='mercenary'",free:"(player_type IS DISTINCT FROM 'mercenary' AND team_id IS NULL)",club:"(player_type IS DISTINCT FROM 'mercenary' AND team_id IS NOT NULL)"};
+ if(situation){if(!Object.hasOwn(situations,situation))fail('Situation sportive invalide');where.push(situations[situation]);}
  for(const k of numeric)for(const [suffix,op] of [['min','>='],['max','<=']]){const v=params.get(k+'_'+suffix);if(v!==null&&v!==''){if(!/^-?\d+$/.test(v)||!Number.isSafeInteger(Number(v))||Math.abs(Number(v))>2147483647)fail('Filtre numérique invalide');where.push(k+op+param(Number(v)));}}
  const skills=params.getAll('skill');if(skills.length)where.push('skills @> '+param(skills)+'::text[]');
  if(params.get('portrait')==='yes')where.push('(portrait_path IS NOT NULL OR portrait_config IS NOT NULL)');if(params.get('portrait')==='no')where.push('(portrait_path IS NULL AND portrait_config IS NULL)');
