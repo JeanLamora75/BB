@@ -76,17 +76,21 @@ export async function listPlayers(db,params){
   where.push("(strpos(lower(translate(normalize(concat_ws(' ',first_name,last_name,nickname),NFD), U&'\\0300\\0301\\0302\\0303\\0308\\0327\\030A\\0304\\0306\\030C','')), "+param(n)+")>0 OR race_id=ANY("+param(races)+"::text[]) OR position_id=ANY("+param(posts)+"::text[]))");
  }
  for(const k of [...Object.keys(relation),'status','gender','player_type','birthplace_id'])if(params.get(k))where.push(k+'='+param(params.get(k)));
+ const {rows:[schema]}=await db.query("SELECT EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='players' AND column_name='club_id') AS linked");
+ const clubId=schema.linked?'club_id':'NULL::uuid';
+ const clubName=schema.linked?'(SELECT c.name FROM bb_game.clubs c WHERE c.id=players.club_id)':'NULL::text';
+ const situationLabel="CASE WHEN player_type='mercenary' THEN 'Mercenaire' WHEN "+clubId+" IS NULL THEN 'Libre' ELSE COALESCE("+clubName+",'Club inconnu') END";
  const situation=params.get('situation');
- const situations={mercenary:"player_type='mercenary'",free:"(player_type IS DISTINCT FROM 'mercenary' AND team_id IS NULL)",club:"(player_type IS DISTINCT FROM 'mercenary' AND team_id IS NOT NULL)"};
+ const situations={mercenary:"player_type='mercenary'",free:"(player_type IS DISTINCT FROM 'mercenary' AND "+clubId+" IS NULL)",club:"(player_type IS DISTINCT FROM 'mercenary' AND "+clubId+" IS NOT NULL)"};
  if(situation){if(!Object.hasOwn(situations,situation))fail('Situation sportive invalide');where.push(situations[situation]);}
  for(const k of numeric)for(const [suffix,op] of [['min','>='],['max','<=']]){const v=params.get(k+'_'+suffix);if(v!==null&&v!==''){if(!/^-?\d+$/.test(v)||!Number.isSafeInteger(Number(v))||Math.abs(Number(v))>2147483647)fail('Filtre numérique invalide');where.push(k+op+param(Number(v)));}}
  const skills=params.getAll('skill');if(skills.length)where.push('skills @> '+param(skills)+'::text[]');
  if(params.get('portrait')==='yes')where.push('(portrait_path IS NOT NULL OR portrait_config IS NOT NULL)');if(params.get('portrait')==='no')where.push('(portrait_path IS NULL AND portrait_config IS NULL)');
  const limit=Number(params.get('limit')??25),page=Number(params.get('page')??1);if(![25,50,100].includes(limit)||!Number.isSafeInteger(page)||page<1||page>1000000)fail('Pagination invalide');
- const sorts=['first_name','last_name','race_id','position_id','status','id','created_at','updated_at',...numeric];const sort=params.get('sort')??'first_name';if(!sorts.includes(sort))fail('Tri invalide');const dir=params.get('dir')==='desc'?'DESC':'ASC';
+ const sorts=['first_name','last_name','race_id','position_id','status','id','created_at','updated_at','club_situation',...numeric];const sort=params.get('sort')??'first_name';if(!sorts.includes(sort))fail('Tri invalide');const dir=params.get('dir')==='desc'?'DESC':'ASC';
  const clause=where.length?' WHERE '+where.join(' AND '):'';
  const total=await db.query('SELECT count(*)::int AS total FROM public.players'+clause,args);
  const counts=await db.query("SELECT count(*)::int AS total,count(*) FILTER(WHERE status='active')::int AS active,count(*) FILTER(WHERE status='retired')::int AS retired,count(*) FILTER(WHERE status='dead')::int AS dead FROM public.players");
- const rows=await db.query('SELECT '+projection+' FROM public.players'+clause+' ORDER BY '+sort+' '+dir+' NULLS LAST,id LIMIT '+param(limit)+' OFFSET '+param((page-1)*limit),args);
+ const rows=await db.query('SELECT '+projection+', '+situationLabel+' AS club_situation FROM public.players'+clause+' ORDER BY '+sort+' '+dir+' NULLS LAST,id LIMIT '+param(limit)+' OFFSET '+param((page-1)*limit),args);
  return {rows:rows.rows,total:total.rows[0].total,counts:counts.rows[0],page,limit};
 }
