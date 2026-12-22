@@ -187,3 +187,19 @@ body[data-world-player="true"] .wm-place-icon[hidden] { display:none; }
 body[data-world-player="true"] .wm-travel-conditions > div { display:flex; align-items:center; gap:10px; margin:6px 0; }
 body[data-world-player="true"] .wm-travel-conditions img { width:24px; height:24px; object-fit:contain; flex:none; }
 body[data-world-player="true"] .wm-travel-conditions img[hidden] { display:none; }
+
+/* Player travel actions share the Roughby brick/slate/ivory palette. */
+body.wm-medieval[data-world-player="true"] #panel-body button.wm-action {
+  display:inline-flex; align-items:center; justify-content:center;
+  min-height:48px; padding:.65rem 1rem; border:1px solid #b68b49;
+  border-radius:5px; box-shadow:none; font-weight:700; text-shadow:none;
+  background:#263340; color:#F0E9DA;
+}
+body.wm-medieval[data-world-player="true"] #panel-body button.wm-action-primary {
+  background:#913E35; color:#fff;
+}
+body.wm-medieval[data-world-player="true"] #panel-body button.wm-action::before,
+body.wm-medieval[data-world-player="true"] #panel-body button.wm-action::after { content:none; }
+body.wm-medieval[data-world-player="true"] #panel-body button.wm-action:not(:disabled):hover { filter:brightness(1.12); }
+body.wm-medieval[data-world-player="true"] #panel-body button.wm-action:focus-visible { outline:3px solid #98703c; outline-offset:2px; }
+body.wm-medieval[data-world-player="true"] #panel-body button.wm-action:disabled { opacity:.55; cursor:not-allowed; }
