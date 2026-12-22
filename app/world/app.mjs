@@ -256,6 +256,18 @@ async function start() {
     }
     if(v3?.enabled)v3.update(camera,window.devicePixelRatio,$('show-roads').checked);
     items = renderMap(geometry, markers, repository, navigation, history, v3?.ready?v3MarkerArt(camera):artwork?.markerArt, !v3?.ready && $('show-roads').checked);
+    if (document.body.dataset.worldPlayer === 'true') {
+      const byId = new Map(items.map(item => [item.id, item]));
+      for (const node of markers.children) {
+        const item = byId.get(node.dataset.item) ?? (view.kind === 'destination' ? items[0] : null);
+        const ids = item?.memberIds ?? [];
+        node.dataset.travelAccess = !currentDestination ? 'unknown' :
+          ids.includes(currentDestination.id) ? 'current' :
+          ids.some(id => travelAvailable(id)) ? 'reachable' :
+          ids.some(id => adjacentIds.has(id)) ? 'unavailable' : 'remote';
+        node.dataset.travelSelected = String(ids.includes(confirmingDestinationId ?? view.destinationId));
+      }
+    }
     previousRegion = regionId; hovered = null;
     if (oldItem && regionId && !focusKey(markerFocusKey(oldItem, items)) && !focusKey(`destination:${oldItem.memberIds[0]}`)) title.focus({ preventScroll: true });
     drawing = false; drawLabels();
