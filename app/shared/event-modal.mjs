@@ -18,7 +18,8 @@ export function createEventModal({onAction}={}){
  const cancel=document.createElement('button');cancel.type='button';cancel.hidden=true;cancel.textContent='Annuler';
  const resources=document.createElement('p');resources.className='event-modal-resources';resources.hidden=true;
  const summary=document.createElement('dl');summary.className='event-modal-summary';summary.hidden=true;
- actions.append(choices,summary,resources,progression,cancel,status);dialog.append(banner,narrative,actions);
+ const controls=document.createElement('div');controls.className='event-modal-controls';controls.append(progression,cancel);cancel.className='event-modal-cancel';
+ actions.append(choices,summary,resources,controls,status);dialog.append(banner,narrative,actions);
  dialog.addEventListener('cancel',event=>event.preventDefault());
  function setNarrative({heading='',text='',consequences=[]}={}){
   title.textContent=String(heading);
@@ -70,6 +71,7 @@ export function createEventModal({onAction}={}){
  function setProgression(action=null){
   progressionAction=action;
   progression.hidden=!action;
+  controls.hidden=!action&&cancel.hidden;
   progression.textContent=action?String(action.label??'Continuer'):'';
   syncActions();
  }
