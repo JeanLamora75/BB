@@ -593,10 +593,24 @@ async function start() {
         }
         const option=destinationOption(view.destinationId);
         const reason=({pending_choice:'Un voyage est déjà en cours.',invalid_configuration:'Configuration de voyage indisponible.',insufficient_treasury:'Trésorerie insuffisante.',resolution_unavailable:option?.reasonDetail||'Une issue du voyage ne peut pas être résolue.'})[option?.reason];
-        context('Club',[currentDestination?'Position actuelle : '+currentDestination.americanName:'État du club indisponible.',...(currentDestination?[travelLabel(view.destinationId)]:[]),...(reason?[reason]:[])]);
+        const playerPanel = document.body.dataset.worldPlayer === 'true';
+        if (playerPanel) {
+          $('panel-kind').textContent = 'Destination';
+          appendLocalityPanorama(destination);
+          context('Itinéraire', [
+            ...(currentDestination ? [currentDestination.americanName + ' → ' + destination.americanName, travelLabel(view.destinationId)] : ['Position du club indisponible.']),
+            ...(reason ? [reason] : [])
+          ]);
+        } else {
+          context('Club',[currentDestination?'Position actuelle : '+currentDestination.americanName:'État du club indisponible.',...(currentDestination?[travelLabel(view.destinationId)]:[]),...(reason?[reason]:[])]);
+        }
         if(view.destinationId!==currentDestination?.id){
-          if(option&&travelOptions.treasuryCost!==null&&travelOptions.fatigueCost!==null)
-            context('Voyage',['Coût : '+travelOptions.treasuryCost+' PO · Fatigue : +'+travelOptions.fatigueCost+' / joueur (max. 100)']);
+          if(option) {
+            const conditions = [];
+            if(Number.isFinite(travelOptions.treasuryCost)) conditions.push('Coût : '+travelOptions.treasuryCost+' PO');
+            if(Number.isFinite(travelOptions.fatigueCost)) conditions.push('Fatigue : +'+travelOptions.fatigueCost+' / joueur (max. 100)');
+            if(conditions.length) context('Conditions du voyage',conditions);
+          }
           if(confirmingDestinationId===view.destinationId&&travelAvailable(view.destinationId)){
             context('Confirmer le voyage',[
               'Après le départ : '+(travelOptions.treasury-travelOptions.treasuryCost)+' PO (hors événement).',
@@ -607,7 +621,7 @@ async function start() {
             const actions=document.createElement('div');actions.style.display='grid';actions.style.gridTemplateColumns='minmax(0, 1fr) minmax(0, 1fr)';actions.style.gap='8px';const cancel=panel.lastElementChild,confirm=cancel.previousElementSibling;actions.append(confirm,cancel);panel.append(actions);
           }else button('Voyager','travel:'+view.destinationId,true,!travelAvailable(view.destinationId)||!!departureCommand);
         }
-        if(confirmingDestinationId===null)button('Retour aux localités','travel-back',false,travelBusy||!!departureCommand);
+        if(confirmingDestinationId===null)button(playerPanel?'Annuler':'Retour aux localités','travel-back',false,travelBusy||!!departureCommand);
       }
       else if (view.kind === 'challenge') context('Défi accepté', ['Défi simulé accepté. Aucun match réel ni progression.', d.teams.find(t => t.id === view.challenge.opponentId).name]);
       else {
