@@ -224,7 +224,7 @@ export function attachPlaces({panel,api,contentLanguage,status,openTranslations,
     const n=++serial,t=await api(route('place_templates',tpl.value));if(n!==serial||!draft||panel.hidden)return;
     draft=copyTemplate(draft,t);selectedTemplate=draft.template_code;renderForm();
    }));
-   const file=textInput(draft.illustration_file,v=>{draft.illustration_file=v||null;});file.maxLength=200;visual.append(imagePicker(file,'places',imageNames,{label:ui('illustration'),missing:ui('no_image'),remove:ui('remove'),search:ui('search')}));body.append(visual);
+   const file=textInput(draft.illustration_file,v=>{draft.illustration_file=v||null;});file.maxLength=200;visual.append(imagePicker(file,'places',imageNames,{label:ui('illustration'),missing:ui('no_image'),remove:ui('remove'),search:ui('search')}));const iconSelect=field(visual,'Icône WorldMap',options([['','Automatique'],['stadium','Stade'],['tavern','Taverne'],['shop','Échoppe'],['blacksmith','Forge'],['apothecary','Apothicaire'],['inn','Auberge'],['fallback','Générique']],draft.icon_code));iconSelect.onchange=()=>{draft.icon_code=iconSelect.value||null;};body.append(visual);
   }
   const naming=node('section');naming.className='ds-place-section ds-place-grid';naming.append(node('h3',ui('names_descriptions')));body.append(naming);
   const cfg=translationCatalog.config,lang=translationLanguage||cfg.defaultLanguage,names={},descriptions={};
