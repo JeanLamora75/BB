@@ -173,12 +173,12 @@ async function start() {
     cartography.disabled=true;
     if(artwork)v3=new V3Artwork(new URL('v3/',base),$('v3-artwork'),{
       onFrame:()=>{if(!drawing&&v3?.ready)refreshV3Symbols()},
-      onReady:()=>{v3Status.textContent='Cartographie standard';map.dataset.cartography='v3';if(!drawing)drawMap(false)},
-      onError:error=>{releaseV3Symbols();modeGeneration++;delete map.dataset.cartography;v3Status.textContent='Cartographie standard indisponible — rendu de secours : '+error.message;if(!drawing)drawMap(false)}
+      onReady:()=>{v3Status.textContent='Cartographie standard';map.dataset.cartography='v3';if(!drawing)drawMap(false);map.removeAttribute('data-initial-loading')},
+      onError:error=>{releaseV3Symbols();modeGeneration++;delete map.dataset.cartography;v3Status.textContent='Cartographie standard indisponible — rendu de secours : '+error.message;if(!drawing)drawMap(false);map.removeAttribute('data-initial-loading')}
     });
   }
   async function startStandardMap(){
-    if(!v3){v3Status.textContent='Cartographie standard indisponible — rendu de secours';return}
+    if(!v3){v3Status.textContent='Cartographie standard indisponible — rendu de secours';map.removeAttribute('data-initial-loading');return}
     const generation=++modeGeneration;
     v3Status.textContent='Cartographie standard — chargement…';
     releaseV3Symbols();
@@ -587,6 +587,7 @@ async function start() {
   status(artwork?'Chargement des ressources RUN…':isLab?'Rendu géographique provisoire — équipes et défi simulés.':'Rendu géographique provisoire — consultation uniquement.'); draw(); void startStandardMap();
 }
 start().catch(error => {
+  map.removeAttribute('data-initial-loading');
   status(`${isLab?'World Lab':'Atlas du Monde'} indisponible : ${error.message}. Générer le corpus avec pnpm run build:world.`);
   document.body.dataset.artRecovery = 'true';
   const retry = $('retry-art');
