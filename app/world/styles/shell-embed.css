@@ -287,3 +287,38 @@ body[data-world-player="true"] .marker[data-travel-selected="true"]::after {
   width:52px; height:52px; border:3px solid #ffe39a;
   box-shadow:0 0 0 3px #8e292c,0 0 12px 5px #e9b94e,inset 0 0 8px #e9b94e;
 }
+
+/* Final parchment and atlas details, player only. */
+body.wm-medieval[data-world-player="true"],
+body.wm-medieval[data-world-player="true"] #panel.wm-panel {
+  background-image:linear-gradient(rgba(247,229,190,.78),rgba(247,229,190,.78)),url("../../../assets/world/textures/parchemin-eprouve.png");
+}
+body.wm-medieval[data-world-player="true"] .wm-player-heading::before {
+  background:none; content:"🗺"; font-size:.8em; width:auto; height:auto;
+}
+body.wm-medieval[data-world-player="true"] #panel-kind {
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+body.wm-medieval[data-world-player="true"] #panel-kind::before,
+body.wm-medieval[data-world-player="true"] #panel-kind::after {
+  content:""; flex:1; height:1px; background:#b68b49;
+}
+body[data-world-player="true"] .wm-travel-conditions small { font:400 .8rem Georgia,serif; }
+body[data-world-player="true"] .wm-metric-fallback { font-size:1.6rem; color:#98703c; }
+body[data-world-player="true"] .wm-metric-fallback[hidden] { display:none; }
+body.wm-medieval[data-world-player="true"] #panel-body button.wm-action-primary {
+  background:linear-gradient(#a9473b,#782b30) !important;
+  box-shadow:inset 0 0 0 1px #e2bc75,inset 0 0 12px #54211f;
+}
+body.wm-medieval[data-world-player="true"] #panel-body button.wm-action-secondary {
+  box-shadow:inset 0 0 0 2px #f7e5be,inset 0 0 0 3px #b68b49;
+}
+body[data-world-player="true"] .marker[data-travel-access="current"] .wm-team-crest {
+  transform:translate(-50%,-145%); z-index:2;
+}
+body[data-world-player="true"] .marker[data-travel-selected="true"]::after {
+  width:clamp(64px,6vw,90px); height:clamp(64px,6vw,90px);
+  transform:translate(-50%,-85%); box-shadow:0 0 0 3px #8e292c,0 0 15px 5px #e9b94e;
+}
+body[data-world-player="true"] .wm-locality-places,
+body[data-world-player="true"] #panel-body p { font-size:1rem; line-height:1.4; }
