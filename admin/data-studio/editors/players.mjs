@@ -19,7 +19,7 @@ const relation={race_id:'races',position_id:'positions',profile_id:'profiles',in
 const locked=['team_id','is_captain','id','created_at','updated_at'];
 const statuses={active:'Actif',retired:'Retraité',dead:'Décédé'};
 const types={regular:'Régulier',mercenary:'Mercenaire',star_player:'Star Player',journeyman:'Journalier'};
-const defaultCols=['first_name','race_id','position_id','ma','st','ag','av','xp','value','status'];
+const defaultCols=['first_name','race_id','position_id','ma','st','ag','av','xp','fatigue','morale','value','status'];
 const h=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 const btn=(text,action,secondary=false)=>{const e=h('button',text,secondary?'secondary':'');e.type='button';e.onclick=action;return e;};
 const field=(label,control)=>{const e=h('label');e.append(h('span',label),control);return e;};
@@ -40,7 +40,7 @@ export function attachPlayers({panel,api:transport,contentLanguage}){
  let portraitIntent='none',modeDialog=null;const jsonDrafts=new WeakMap(),previews=new WeakMap(),customSelections=new WeakMap();let previewActive=false,uncertainSave=false; let catalog,mode='list',record=null,draft={},tab='Identité',dirty=false,saving=false,serial=0,timer,advanced=false,technical=false;
  const query=new URLSearchParams({page:'1',limit:'25',sort:'first_name',dir:'asc'});
  let columns=defaultCols.slice();
- try{const p=JSON.parse(localStorage.getItem('bb.players.columns')||'null');if(Array.isArray(p))columns=p.filter(k=>defaultCols.concat(['age','reputation','id','created_at','updated_at']).includes(k));const n=localStorage.getItem('bb.players.limit');if(['25','50','100'].includes(n))query.set('limit',n);}catch{}
+ try{const p=JSON.parse(localStorage.getItem('bb.players.columns')||'null');if(Array.isArray(p)){columns=p.filter(k=>defaultCols.concat(['age','reputation','id','created_at','updated_at']).includes(k));if(localStorage.getItem('bb.players.columns.health.v1')!=='1'){const i=columns.indexOf('xp');const j=columns.indexOf('value');columns.splice(i>=0?i+1:j>=0?j:columns.length,0,...['fatigue','morale'].filter(k=>!columns.includes(k)));localStorage.setItem('bb.players.columns',JSON.stringify(columns));localStorage.setItem('bb.players.columns.health.v1','1');}}const n=localStorage.getItem('bb.players.limit');if(['25','50','100'].includes(n))query.set('limit',n);}catch{}
  if(!columns.includes('first_name'))columns.unshift('first_name');
  const msg=h('p');msg.setAttribute('role','status');
  const tr=(k,v)=>{if(v===null||v===undefined||v==='')return '—';if(k==='status')return statuses[v]??v;if(k==='player_type')return types[v]??v;if(relation[k]){const one=id=>{const e=catalog?.[relation[k]]?.find(x=>x.id===id);return e?.labels?.[contentLanguage.language]??e?.label??id;};return Array.isArray(v)?v.map(one).join(', '):one(v);}return typeof v==='object'?JSON.stringify(v):typeof v==='boolean'?(v?'Oui':'Non'):String(v);};
