@@ -79,7 +79,7 @@ export function createTravelCommand(pool){
     if((automatic||command.operation==='advance')&&config.presentationMode!=='immersive')throw fail('Progression narrative indisponible');
     if(pending.origin_destination_id!==club.current_destination_id)throw fail('Position du club modifiée');
    }
-   const segment=finalizing?finalizeTravelSegment({config,club:resources,roster,previous,now}):await resolveTravelSegment(client,{config,club:resources,roster,previous:command.operation==='advance'?null:previous,choiceCode:command.choiceCode??null,now,holdFinalization:!!narrative});
+   let segment=finalizing?finalizeTravelSegment({config,club:resources,roster,previous,now}):await resolveTravelSegment(client,{config,club:resources,roster,previous:command.operation==='advance'?null:previous,choiceCode:command.choiceCode??null,now,holdFinalization:!!narrative});
    if(command.operation==='start'){
     const start=applyEffects(travelState(club,roster),config.startEffects,{now,origin:'travel'});
     segment.state.trace=[...start.trace,...segment.state.trace];
@@ -87,6 +87,16 @@ export function createTravelCommand(pool){
    if(command.operation==='advance'&&!finalizing){
     segment.state.version=previous.version+1;
     segment.state.trace=[...previous.trace,...segment.state.trace];
+   }
+   // A silent terminal segment needs no acknowledgement before settlement.
+   if(narrative&&segment.state.awaitingFinalization===true){
+    const fresh=segment.state.cascade.slice(previous?.cascade?.length??0);
+    const silent=fresh.length>0&&fresh.every(entry=>config.plans[entry.resolution_code]?.outcomes.find(row=>row.code===entry.outcome_code)?.narrative_mode==='silent');
+    if(silent){
+     const intermediate={...resources,treasury:segment.after.treasury};
+     const end=finalizeTravelSegment({config,club:intermediate,roster:segment.after.roster,previous:segment.state,now});
+     segment={...end,state:{...end.state,version:segment.state.version},treasuryDelta:segment.treasuryDelta+end.treasuryDelta};
+    }
    }
    const result={travelId,status:segment.pending?'pending_choice':'completed',version:segment.state.version,
     originDestinationId:club.current_destination_id,destinationId,currentDestinationId:segment.pending?club.current_destination_id:destinationId,
