@@ -34,9 +34,11 @@ export function createTravelModal({onAdvance,onChoice,onAcknowledge,translate=k=
    view.illustrationCode=p.closing?.illustrationCode;
    view.narrative={heading:label(p.closing?.titleKey,'Voyage terminé'),text:label(p.closing?.descriptionKey)};
    const rows=[];
+   const changes=(travel.trace??[]).filter(e=>e.key==='treasury'&&Number.isFinite(e.before)&&Number.isFinite(e.after)).map(e=>e.after-e.before);
+   rows.push({label:'Dépenses',value:changes.reduce((sum,n)=>sum+Math.max(0,-n),0)+' PO'},{label:'Gains',value:changes.reduce((sum,n)=>sum+Math.max(0,n),0)+' PO'});
    if(Number.isFinite(travel.treasury))rows.push({label:'Trésorerie restante',value:travel.treasury+' PO'});
    if(travel.roster?.length)rows.push({label:'Fatigue moyenne',value:(travel.roster.reduce((sum,r)=>sum+r.fatigue,0)/travel.roster.length).toFixed(1)+' / 100'});
-   view.summary={rows,automatic,automaticChoices:automatic?(n.decisions??[]).map(d=>d.choiceCode):[]};
+   view.summary={rows,automatic,automaticChoices:automatic?(n.decisions??[]).map(d=>label(p.choiceLabels?.[d.choiceCode],'Choix automatique')):[]};
    view.progression={type:'acknowledge',label:'Explorer la localité'};
   }else view.narrative={heading:automatic?'Voyage en résolution automatique':'Voyage en cours'};
   const key=travel.travelId+':'+travel.version+':'+status;
