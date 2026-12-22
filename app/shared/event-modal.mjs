@@ -15,9 +15,10 @@ export function createEventModal({onAction}={}){
  const effects=document.createElement('ul');effects.className='event-modal-effects';effects.setAttribute('aria-label','Conséquences');
  narrative.append(title,description,effects);const choices=document.createElement('div');choices.className='event-modal-choices';
  const progression=document.createElement('button');progression.type='button';progression.hidden=true;
+ const cancel=document.createElement('button');cancel.type='button';cancel.hidden=true;cancel.textContent='Annuler';
  const resources=document.createElement('p');resources.className='event-modal-resources';resources.hidden=true;
  const summary=document.createElement('dl');summary.className='event-modal-summary';summary.hidden=true;
- actions.append(choices,summary,resources,progression,status);dialog.append(banner,narrative,actions);
+ actions.append(choices,summary,resources,progression,cancel,status);dialog.append(banner,narrative,actions);
  dialog.addEventListener('cancel',event=>event.preventDefault());
  function setNarrative({heading='',text='',consequences=[]}={}){
   title.textContent=String(heading);
@@ -56,6 +57,7 @@ export function createEventModal({onAction}={}){
   dialog.setAttribute('aria-busy',String(busy));
   for(const button of choices.querySelectorAll('button'))button.disabled=busy||button.dataset.available!=='true';
   progression.disabled=busy||!progressionAction;
+  cancel.disabled=busy;
  }
  function setStatus(message=''){status.textContent=String(message);}
  async function dispatch(action){
@@ -72,6 +74,7 @@ export function createEventModal({onAction}={}){
   syncActions();
  }
  progression.addEventListener('click',()=>{if(progressionAction)void dispatch(progressionAction);});
+ cancel.addEventListener('click',()=>{if(!cancel.hidden)void dispatch({type:'cancel'});});
  function setChoices(items=[]){
   choices.replaceChildren();
   choices.dataset.count=String(items.length);
@@ -137,6 +140,7 @@ export function createEventModal({onAction}={}){
    currentIllustration=imageKey;
    setIllustration(view.illustrationCode,catalog);
   }
+  cancel.hidden=!(view.status==='OPENING'&&view.cancellable===true);
   setNarrative(view.narrative);
   setResources(view.resources);
   setSummary(view.status==='COMPLETED'?view.summary:undefined);
@@ -155,6 +159,13 @@ export function createEventModal({onAction}={}){
    if(!dialog.isConnected)document.body.append(dialog);
    try{dialog.showModal();activeEventDialog=dialog;title.focus();}
    catch(error){dialog.remove();throw error;}
+  },
+  closeBeforeStart(){
+   if(cancel.hidden||dialog.dataset.state!=='OPENING'||!dialog.open)return false;
+   imageGeneration++;currentIllustration=undefined;banner.replaceChildren();dialog.close();dialog.remove();
+   if(activeEventDialog===dialog)activeEventDialog=null;
+   if(previousFocus?.isConnected)previousFocus.focus();
+   return true;
   },
   closeAfterCompletion(completed){
    if(completed!==true||dialog.dataset.state!=='COMPLETED'||!dialog.open)return false;
