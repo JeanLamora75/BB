@@ -203,3 +203,30 @@ body.wm-medieval[data-world-player="true"] #panel-body button.wm-action::after {
 body.wm-medieval[data-world-player="true"] #panel-body button.wm-action:not(:disabled):hover { filter:brightness(1.12); }
 body.wm-medieval[data-world-player="true"] #panel-body button.wm-action:focus-visible { outline:3px solid #98703c; outline-offset:2px; }
 body.wm-medieval[data-world-player="true"] #panel-body button.wm-action:disabled { opacity:.55; cursor:not-allowed; }
+
+/* WM-UX visual fidelity: use the already authorised atlas artwork in every player view. */
+body.wm-medieval[data-world-player="true"] {
+  background:#ead4a5 url("../../../assets/world/textures/parchemin-eprouve.png") center / cover;
+}
+body.wm-medieval[data-world-player="true"] > header {
+  display:flex; align-items:center; flex-shrink:0; padding:8px 16px 10px;
+  background:transparent; border:0;
+}
+body.wm-medieval[data-world-player="true"] .wm-player-heading {
+  display:flex; align-items:center; gap:12px; width:max-content;
+  font:700 clamp(1.65rem,2.7vw,2.65rem)/1.12 Georgia,serif;
+  color:#782b30; border-bottom:1px solid #98703c; padding-bottom:4px;
+}
+body.wm-medieval[data-world-player="true"] .wm-player-heading::before {
+  content:""; width:1.15em; height:1.15em; flex:none;
+  background:url("../../../assets/ui/icons/map-overview.svg") center/contain no-repeat;
+}
+body.wm-medieval[data-world-player="true"][data-mode="player"] .wm-map-frame {
+  box-sizing:border-box; border:12px solid #98703c;
+  border-image:url("../../../assets/world/ornaments/FRM01-cadre-carte.png") 216 / 24px stretch;
+}
+body.wm-medieval[data-world-player="true"] #panel.wm-panel {
+  background:#ead4a5 url("../../../assets/world/textures/parchemin-eprouve.png") center/cover;
+  border:12px solid #98703c;
+  border-image:url("../../../assets/world/ornaments/FRM01-cadre-carte.png") 216 / 24px stretch;
+}
