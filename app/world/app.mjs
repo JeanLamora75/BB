@@ -611,6 +611,33 @@ async function start() {
     }
     return null;
   }
+  function validateQualification() {
+    if(!qualificationConnections||!v3RouteGeometry) return {errors:['Réseau ou géométrie indisponible.'],pairs:0};
+    const errors=[], ids=new Set(repository.getDestinations().map(d=>d.id)), edges=new Map(v3RouteGeometry.edges.map(e=>[e.id,e]));
+    const links=new Set(), adjacency=new Map([...ids].map(id=>[id,new Set()]));
+    for(const c of qualificationConnections) {
+      const key=c.origin+'|'+c.destination;
+      if(links.has(key)) errors.push('Doublon : '+key);
+      links.add(key);
+      if(!ids.has(c.origin)||!ids.has(c.destination)||c.origin===c.destination) {errors.push('Extrémités invalides : '+key);continue;}
+      adjacency.get(c.origin).add(c.destination);
+      let at=c.origin,distance=0,valid=Array.isArray(c.segments)&&c.segments.length>0;
+      const categories=[];
+      for(const id of c.segments??[]) {
+        const e=edges.get(id);
+        if(!e||!(e.from===at||(e.bidirectional&&e.to===at))) {valid=false;break;}
+        at=e.from===at?e.to:e.from; distance+=e.lengthBB; categories.push(e.category);
+        if(ids.has(at)&&at!==c.destination) valid=false;
+      }
+      if(!valid||at!==c.destination||!Number.isFinite(c.distance)||Math.abs(distance-c.distance)>1e-7||JSON.stringify(categories)!==JSON.stringify(c.categories)||c.maritime!==categories.some(x=>x.startsWith('LM-'))||c.portTransfer!==categories.includes('TM')) errors.push('Itinéraire invalide : '+key);
+    }
+    for(const c of qualificationConnections) if(!links.has(c.destination+'|'+c.origin)) errors.push('Connexion asymétrique : '+c.origin+'|'+c.destination);
+    for(const [id,neighbors] of adjacency) if(!neighbors.size) errors.push('Localité isolée : '+id);
+    const first=ids.values().next().value, seen=new Set(first?[first]:[]), queue=first?[first]:[];
+    while(queue.length) for(const id of adjacency.get(queue.shift())??[]) if(!seen.has(id)){seen.add(id);queue.push(id);}
+    if(seen.size!==ids.size) errors.push('Réseau non connexe : '+seen.size+'/'+ids.size+' localités.');
+    return {errors,pairs:links.size/2};
+  }
   function editQualification(remove) {
     const a=qualificationOrigin,b=qualificationTarget;
     if(!a||!b||a===b||!qualificationConnections) return;
@@ -682,6 +709,8 @@ async function start() {
         action.disabled=!qualificationTarget||(!existing&&!v3RouteGeometry)||!!(existing?.maritime||existing?.portTransfer);
         action.addEventListener('click',()=>editQualification(!!existing)); panel.append(action);
         if(qualificationNotice) context('Brouillon',[qualificationNotice]);
+        const check=validateQualification();
+        context('Intégrité du brouillon',check.errors.length?[check.errors.length+' anomalie(s) — export interdit.',...check.errors.slice(0,8)]:[check.pairs+' connexions bidirectionnelles — réseau valide.']);
         context('Attention',['Modifications temporaires : ne pas recharger avant export.']);
       }
       return;
