@@ -186,7 +186,27 @@ async function start() {
     const item = items.find(i => i.id === active?.dataset.item && markers.contains(active));
     return item?.count === 1 ? item.memberIds[0] : hovered;
   }
-  function drawLabels() { if (!drawing) renderRegionalLabels(geometry, repository, navigation, items, priorityId()); }
+  function drawLabels() {
+    if (drawing) return;
+    renderRegionalLabels(geometry, repository, navigation, items, priorityId());
+    if (document.body.dataset.worldPlayer !== 'true' || !currentDestination) return;
+    const names = new Map(items.filter(i => i.count === 1).map(i => {
+      const id = i.memberIds[0];
+      return [repository.getDestination(id).americanName, id];
+    }));
+    for (const label of geometry.querySelectorAll('.label-destination')) {
+      const id = names.get(label.textContent);
+      if (!id) continue;
+      const access = id === currentDestination.id ? 'current' : travelAvailable(id) ? 'reachable' : 'remote';
+      label.dataset.travelAccess = access;
+      const plaque = label.previousElementSibling;
+      if (plaque?.localName === 'path') {
+        plaque.dataset.travelAccess = access;
+        const shadow = plaque.previousElementSibling;
+        if (shadow?.localName === 'path') shadow.dataset.travelAccess = access;
+      }
+    }
+  }
   const artwork=boot?new Artwork(boot,base,$('artwork'),status,()=>{if(!drawing)drawMap(false)}):null;
   const cartography=$('cartography'), v3Status=$('v3-status');
   let v3=null,modeGeneration=0,v3Symbols={},symbolController=null;
