@@ -183,3 +183,7 @@ body[data-world-player="true"] #map.v3-covered #geometry .region-locked path {
 body[data-world-player="true"] .wm-locality-places li { display:flex; align-items:center; gap:12px; }
 body[data-world-player="true"] .wm-place-icon { width:56px; height:56px; object-fit:contain; flex:none; }
 body[data-world-player="true"] .wm-place-icon[hidden] { display:none; }
+
+body[data-world-player="true"] .wm-travel-conditions > div { display:flex; align-items:center; gap:10px; margin:6px 0; }
+body[data-world-player="true"] .wm-travel-conditions img { width:24px; height:24px; object-fit:contain; flex:none; }
+body[data-world-player="true"] .wm-travel-conditions img[hidden] { display:none; }
