@@ -50,14 +50,15 @@ export function createEventSimulationModal({onStart,onChoice,onInterrupt,onCompl
   const step=queue.shift();
   if(!step){showResult(pendingResult);return;}
   const p=step.presentation;
+  if(pendingResult.eventContinuation&&queue.length===0){showResult(pendingResult,step);return;}
   modal.present({status:'NARRATIVE',illustrationCatalog,illustrationCode:p.illustrationCode??'event_default',narrative:{heading:message(p.titleKey,'Événement'),text:message(p.descriptionKey),consequences:describeConsequences(step.effects??[])},resources:{treasury:pendingResult.after?.treasury},progression:{type:'next',label:'Continuer'}});
  }
- function showResult(result){
+ function showResult(result,choiceContext=null){
    if(!configuration)throw Error('Simulation non ouverte');
    const after=result.after??{};
    interrupt.hidden=!result.eventContinuation||typeof onInterrupt!=='function';
    if(result.eventContinuation){
-    modal.present({status:'CHOICE',illustrationCatalog,illustrationCode:result.illustrationCode??'event_default',narrative:{heading:'Choix à effectuer'},resources:{treasury:after.treasury},choices:(result.choices??[]).map(choice=>({code:choice.code,label:message(choice.name_key,choice.code),description:message(choice.description_key),available:choice.available===true,reason:choice.reason,effects:(choice.presentationEffects??[]).map(describeEffect)}))});
+    modal.present({status:'CHOICE',illustrationCatalog,illustrationCode:choiceContext?.presentation?.illustrationCode??result.illustrationCode??'event_default',narrative:choiceContext?{heading:message(choiceContext.presentation.titleKey,'Choix à effectuer'),text:message(choiceContext.presentation.descriptionKey),consequences:describeConsequences(choiceContext.effects??[])}:{heading:'Choix à effectuer'},resources:{treasury:after.treasury},choices:(result.choices??[]).map(choice=>({code:choice.code,label:message(choice.name_key,choice.code),description:message(choice.description_key),available:choice.available===true,reason:choice.reason,effects:(choice.presentationEffects??[]).map(describeEffect)}))});
    }else{
     const rows=[];
     const treasuryChanges=history.filter(e=>e.key==='treasury'&&Number.isFinite(e.before)&&Number.isFinite(e.after)).map(e=>e.after-e.before);
