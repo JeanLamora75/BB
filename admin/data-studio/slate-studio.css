@@ -353,7 +353,7 @@ main>#playerArea:not([hidden]){padding:24px;min-width:0;min-height:0;overflow:au
 #playerArea .metric-active strong,#playerArea .metric-active .players-metric-icon{color:var(--ds-success)}
 #playerArea .metric-dead strong,#playerArea .metric-dead .players-metric-icon{color:var(--ds-danger)}
 #playerArea .players-filter-panel,#playerArea .players-detail-fields{background:var(--ds-surface);border:1px solid var(--ds-border);border-radius:10px;padding:16px}
-#playerArea .players-quick{display:grid;grid-template-columns:minmax(180px,2fr) repeat(3,minmax(105px,1fr));gap:10px;margin:0}
+#playerArea .players-quick{display:grid;grid-template-columns:minmax(160px,2fr) repeat(4,minmax(105px,1fr));gap:10px;margin:0}
 #playerArea .players-quick input,#playerArea .players-quick select,#playerArea .players-fields input:not([type=checkbox]),#playerArea .players-fields select,#playerArea .players-fields textarea{width:100%;min-width:0;box-sizing:border-box}
 #playerArea .players-filter-actions{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-top:12px}
 #playerArea .players-filter-actions details{margin:0;flex:1 1 155px;min-width:0}
@@ -394,7 +394,7 @@ main>#playerArea:not([hidden]){padding:24px;min-width:0;min-height:0;overflow:au
 #playerArea .players-detail-fields label{padding:6px 0}
 #playerArea .players-detail-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;padding:16px;background:var(--ds-surface);border:1px solid var(--ds-border);border-radius:8px;margin-top:12px}
 #playerArea .players-progress{color:var(--ds-muted);font-variant-numeric:tabular-nums}
-@media(max-width:1100px){#playerArea .players-indicators{grid-template-columns:repeat(2,minmax(0,1fr))}#playerArea .players-quick{grid-template-columns:repeat(3,minmax(0,1fr))}#playerArea .players-quick input{grid-column:1/-1}}
+@media(max-width:1100px){#playerArea .players-indicators{grid-template-columns:repeat(2,minmax(0,1fr))}#playerArea .players-quick{grid-template-columns:repeat(2,minmax(0,1fr))}#playerArea .players-quick input{grid-column:1/-1}}
 @media(max-width:700px){main>#playerArea:not([hidden]){padding:12px}#playerArea .players-quick{grid-template-columns:1fr}#playerArea .players-metric{padding:12px}#playerArea .players-heading{gap:12px}#playerArea .players-avatar.large{width:112px;min-height:112px}#playerArea .players-avatar.large img{height:112px}#playerArea .players-empty{padding:32px 12px;min-height:220px}}
 
 main>#raceArea:not([hidden]){padding:24px;min-width:0;min-height:0;overflow:auto;flex:1;color:var(--ds-text)}
@@ -427,3 +427,9 @@ main>#raceArea:not([hidden]){padding:24px;min-width:0;min-height:0;overflow:auto
 #referenceArea .toolbar:has(#eventSimulatorOpen:not([hidden])) #filters{display:flex;flex:0 1 auto;min-width:0;gap:6px;flex-wrap:nowrap}
 #referenceArea .toolbar:has(#eventSimulatorOpen:not([hidden])) #filters select{min-width:80px;max-width:170px}
 #referenceArea .toolbar:has(#eventSimulatorOpen:not([hidden])) button{flex:none;white-space:nowrap;padding-inline:9px}
+
+/* Sporting situation: keep filters and registry within the available panel. */
+#playerArea .players-quick input{max-width:none}
+#playerArea [data-players-results] .table-wrap{max-width:100%;overflow-x:auto}
+#playerArea [data-players-results] th button{white-space:normal}
+@media(min-width:1101px) and (max-width:1350px){#playerArea .players-quick{grid-template-columns:repeat(4,minmax(0,1fr))}#playerArea .players-quick input{grid-column:1/-1}}
