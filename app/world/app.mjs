@@ -1,3 +1,4 @@
+import { renderTravelRoutes } from '../../dist/world/presentation/road-layer.mjs';
 import {createTravelModal} from './travel-modal.mjs';
 import { WorldRepository } from '../../dist/world/repository.js';
 import { Navigation } from '../../dist/world/navigation.js';
@@ -277,6 +278,18 @@ async function start() {
     if(v3?.enabled)v3.update(camera,window.devicePixelRatio,$('show-roads').checked);
     items = renderMap(geometry, markers, repository, navigation, history, v3?.ready?v3MarkerArt(camera):artwork?.markerArt, !v3?.ready && $('show-roads').checked);
     if (document.body.dataset.worldPlayer === 'true') {
+      let routeLayer = geometry.querySelector('[data-travel-routes]');
+      if (!routeLayer) {
+        routeLayer = document.createElementNS('http://www.w3.org/2000/svg','g');
+        routeLayer.setAttribute('data-travel-routes','');
+        routeLayer.setAttribute('aria-hidden','true');
+        routeLayer.setAttribute('pointer-events','none');
+        geometry.insertBefore(routeLayer,geometry.querySelector('[data-label-layer]'));
+      }
+      if (currentDestination && view.kind !== 'world') {
+        renderTravelRoutes(routeLayer,camera.getMatrix(),currentDestination.id,
+          [...adjacentIds].filter(travelAvailable),confirmingDestinationId ?? view.destinationId);
+      } else routeLayer.replaceChildren();
       const byId = new Map(items.map(item => [item.id, item]));
       for (const node of markers.children) {
         const item = byId.get(node.dataset.item) ?? (view.kind === 'destination' ? items[0] : null);
