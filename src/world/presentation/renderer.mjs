@@ -118,8 +118,7 @@ export function renderMap(geometry, markers, repository, navigation, previous = 
     const allVisible = repository.getDestinations().filter(d=>!priority.has(d.id)).map(d=>({
       id:d.id,regionId:region.regionId,x:d.x,y:d.y,category:d.category,access:'accessible',radius:22
     }));
-    const remaining = projectCandidates(getVisibleCandidates(allVisible,region.regionId,camera),camera)
-      .filter(d=>!singles.some(s=>Math.hypot(s.anchor.x-d.screen.x,s.anchor.y-d.screen.y)<48));
+    const remaining = projectCandidates(getVisibleCandidates(allVisible,region.regionId,camera),camera);
     items = [...buildClusters(remaining,previous.map(g=>g.filter(id=>!priority.has(id))).filter(g=>g.length)),...singles];
   } else items = buildClusters(projectCandidates(getVisibleCandidates(values, region.regionId, camera), camera), previous);
   updateMarkers(scene, items, preserveLocalities || view.kind === 'region', repository, camera.viewport, art);
@@ -164,6 +163,21 @@ export function renderRegionalLabels(geometry, repository, navigation, items, fo
   }
   const selected = view.kind === 'region' ? null : view.destinationId;
   const labels = layoutLabels(labelItems.filter(item => fullTarget(item, camera.viewport)), territories, id => repository.getDestination(id).americanName, measure, camera.viewport, camera.zoom, selected, focused);
+  if(preserveLocalities){
+    const named=new Set(labels.filter(l=>l.kind==='destination').map(l=>l.id));
+    const overlap=(a,b)=>a.x<b.x+b.width&&b.x<a.x+a.width&&a.y<b.y+b.height&&b.y<a.y+a.height;
+    for(const item of labelItems.filter(i=>i.count===1&&fullTarget(i,camera.viewport))){
+      const id=item.memberIds[0];if(named.has(id))continue;
+      const text=repository.getDestination(id).americanName,category=item.members[0].category;
+      const {width,height}=measure(text,'destination',category);
+      const x=Math.max(0,Math.min(camera.viewport.width-width,item.anchor.x-width/2));
+      const bottom=item.visualBounds?item.visualBounds.y+item.visualBounds.height:item.anchor.y+item.radius;
+      const top=item.visualBounds?.y??item.anchor.y-item.radius;
+      const candidates=[bottom+3,top-height-3,bottom+height+6,top-2*height-6].map(y=>({x,y,width,height})).filter(r=>r.y>=0&&r.y+r.height<=camera.viewport.height);
+      const rect=candidates.find(r=>!labels.some(l=>overlap(r,l.rect))&&!labelItems.some(i=>i.visualBounds&&overlap(r,i.visualBounds)))??candidates.find(r=>!labels.some(l=>overlap(r,l.rect)))??candidates[0];
+      if(rect)labels.push({id,text,kind:'destination',category,rect,leader:item.anchor});
+    }
+  }
   if (parchment) {
     const defs = svg('defs'), gradient = svg('linearGradient', { id: 'wm-v3-label-parchment', x1: '0%', y1: '0%', x2: '0%', y2: '100%' });
     for (const [offset, color] of [['0%','#c99a59'],['25%','#f4dfae'],['72%','#ecd19b'],['100%','#bd8a4c']]) gradient.append(svg('stop', { offset, 'stop-color': color }));
@@ -171,6 +185,7 @@ export function renderRegionalLabels(geometry, repository, navigation, items, fo
   }
   for (const label of labels) {
     const b = measure(label.text, label.kind, label.category), r = label.rect;
+    if(label.leader)layer.append(svg('line',{x1:label.leader.x,y1:label.leader.y,x2:r.x+r.width/2,y2:r.y+r.height/2,stroke:'#e9d4a7','stroke-width':'1.5','pointer-events':'none'}));
     if (parchment && label.kind === 'destination') {
       const x = r.x + 2, y = r.y + 2, w = r.width - 4, h = r.height - 4, active = label.id === selected || label.id === focused;
       const d = `M${x} ${y} Q${x+w/2} ${y+2} ${x+w} ${y} L${x+w-4} ${y+h/2} L${x+w} ${y+h} Q${x+w/2} ${y+h-2} ${x} ${y+h} L${x+4} ${y+h/2} Z`;
