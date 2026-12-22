@@ -332,7 +332,7 @@ async function start() {
       artwork.paint(camera);
     }
     if(v3?.enabled)v3.update(camera,window.devicePixelRatio,$('show-roads').checked);
-    items = renderMap(geometry, markers, repository, navigation, history, v3?.ready?v3MarkerArt(camera):artwork?.markerArt, !v3?.ready && $('show-roads').checked, document.body.dataset.worldPlayer === 'true', currentDestination ? [currentDestination.id,...adjacentIds] : []);
+    items = renderMap(geometry, markers, repository, navigation, history, v3?.ready?v3MarkerArt(camera):artwork?.markerArt, !v3?.ready && $('show-roads').checked, document.body.dataset.worldPlayer === 'true' || isTravelQualification, isTravelQualification && qualificationOrigin ? [qualificationOrigin,...(qualificationConnections??[]).filter(c=>c.origin===qualificationOrigin).map(c=>c.destination)] : currentDestination ? [currentDestination.id,...adjacentIds] : []);
     if (isTravelQualification) {
       let layer = geometry.querySelector('[data-qualification-routes]');
       if (!layer) { layer = document.createElementNS('http://www.w3.org/2000/svg','g'); layer.setAttribute('data-qualification-routes',''); layer.setAttribute('pointer-events','none'); geometry.insertBefore(layer,geometry.querySelector('[data-label-layer]')); }
