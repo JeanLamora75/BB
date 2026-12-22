@@ -197,7 +197,7 @@ async function start() {
     if(artwork)v3=new V3Artwork(new URL('v3/',base),$('v3-artwork'),{
       onFrame:()=>{if(!drawing&&v3?.ready)refreshV3Symbols()},
       onReady:()=>{v3Status.textContent='Cartographie standard';map.dataset.cartography='v3';if(!drawing)drawMap(false);map.removeAttribute('data-initial-loading')},
-      onError:error=>{releaseV3Symbols();modeGeneration++;delete map.dataset.cartography;v3Status.textContent='Cartographie standard indisponible — rendu de secours : '+error.message;if(!drawing)drawMap(false);map.removeAttribute('data-initial-loading')}
+      onError:error=>{releaseV3Symbols();modeGeneration++;delete map.dataset.cartography;v3Status.textContent='Cartographie standard indisponible — rendu de secours : '+error.message;map.removeAttribute('data-initial-loading');if(!drawing)drawMap(true)}
     });
   }
   async function startStandardMap(){
@@ -237,7 +237,7 @@ async function start() {
     const mapId = view.kind === 'world' ? 'R00' : view.regionId;
     const history = regionId && regionId === previousRegion ? items.map(i => i.memberIds) : [];
     if(artwork){
-      if(load)void artwork.show(mapId,$('profile').value,$('frame').checked,camera,window.devicePixelRatio,navigator.connection);
+      if(load && (!v3 || (!v3.enabled && !map.hasAttribute('data-initial-loading')) || document.body.dataset.worldPlayer !== 'true'))void artwork.show(mapId,$('profile').value,$('frame').checked,camera,window.devicePixelRatio,navigator.connection);
       const frame=artwork.presentationFrame;
       const bounds=frame?.mapId===mapId?presentationBounds(frame):null;
       const result=navigation.setPresentationBounds(bounds);
