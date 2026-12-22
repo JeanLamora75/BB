@@ -1,5 +1,4 @@
 import { renderTravelRoutes, renderV3TravelRoutes } from '../../dist/world/presentation/road-layer.mjs';
-import {createTravelModal} from './travel-modal.mjs';
 import { WorldRepository } from '../../dist/world/repository.js';
 import { Navigation } from '../../dist/world/navigation.js';
 import { resolveCluster } from '../../dist/world/density.js';
@@ -140,6 +139,7 @@ async function readTravelSummary(){
  return response.json();
 }
 async function start() {
+  const createTravelModal = !isLab && !isFounding ? (await import('./travel-modal.mjs')).createTravelModal : null;
   // Generated from the pinned sources; missing or incompatible input must fail visibly.
   const { pilotSchema, pilot } = await import('../../data/world/geography/pilot.mjs');
   if (pilotSchema !== 1) throw new Error('Version du corpus de diagnostic incompatible.');
