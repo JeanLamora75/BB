@@ -73,7 +73,7 @@ function updateMarkers(scene, items, interactive, repository, viewport, art) {
     if (at !== button) scene.markers.insertBefore(button, at ?? null);
   });
 }
-export function renderMap(geometry, markers, repository, navigation, previous = [], art = null, roadsEnabled = true) {
+export function renderMap(geometry, markers, repository, navigation, previous = [], art = null, roadsEnabled = true, preserveLocalities = false) {
   const { camera, view } = navigation.getState();
   const { width, height } = camera.viewport;
   geometry.setAttribute('viewBox', `0 0 ${width} ${height}`);
@@ -106,14 +106,14 @@ export function renderMap(geometry, markers, repository, navigation, previous = 
     return [];
   }
   const region = repository.getRegion(view.regionId);
-  const values = regionCandidates(repository, navigation, region.regionId).filter(d => view.kind === 'region' || d.id === view.destinationId);
+  const values = regionCandidates(repository, navigation, region.regionId).filter(d => preserveLocalities || view.kind === 'region' || d.id === view.destinationId);
   const items = buildClusters(projectCandidates(getVisibleCandidates(values, region.regionId, camera), camera), previous);
-  updateMarkers(scene, items, view.kind === 'region', repository, camera.viewport, art);
+  updateMarkers(scene, items, preserveLocalities || view.kind === 'region', repository, camera.viewport, art);
   return items;
 }
 
 // Actual SVG text extents, with conservative padding for the outline.
-export function renderRegionalLabels(geometry, repository, navigation, items, focused = null) {
+export function renderRegionalLabels(geometry, repository, navigation, items, focused = null, preserveLocalities = false) {
   const { view, camera } = navigation.getState();
   if (view.kind === 'world') return;
   const layer = geometry.querySelector('[data-label-layer]');
@@ -126,7 +126,7 @@ export function renderRegionalLabels(geometry, repository, navigation, items, fo
   const parchment = true;
   const scene = scenes.get(geometry);
   const labelItems = items.map(item => {
-    const node = scene?.nodes.get((view.kind === 'region' ? 'button:' : 'selected:') + item.id);
+    const node = scene?.nodes.get((preserveLocalities || view.kind === 'region' ? 'button:' : 'selected:') + item.id);
     if (!node?.dataset.art) return item;
     const w = parseFloat(node.style.getPropertyValue('--symbol-width')), h = parseFloat(node.style.getPropertyValue('--symbol-height'));
     if (!(w > 0 && h > 0)) return item;
