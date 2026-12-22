@@ -1,10 +1,34 @@
 {
   "res_af701e5f8a284fb9a68f1031198ab86e_d41d0aa497cd": {
     "name": "Acheter des provisions",
-    "description": "Acheter des provisions pour 300 PO."
+    "description": "Dépenser 300 PO pour réduire de 5 points la fatigue de chaque joueur."
   },
   "res_af701e5f8a284fb9a68f1031198ab86e_4878a338c82f": {
     "name": "Poursuivre le voyage",
     "description": "Continuer sans acheter de provisions."
+  },
+  "res_cf03c6fa2d2d49cc8e4fb34e4349ba0a_1": {
+    "name": "Incident de voyage",
+    "description": "Un incident imprévu perturbe le voyage. Votre équipe doit surmonter ce contretemps avant de reprendre la route."
+  },
+  "res_cf03c6fa2d2d49cc8e4fb34e4349ba0a_2": {
+    "name": "Provisions de voyage",
+    "description": "Un marchand itinérant propose à votre équipe d'acheter des provisions supplémentaires avant de poursuivre son voyage."
+  },
+  "res_cf03c6fa2d2d49cc8e4fb34e4349ba0a_3": {
+    "name": "Voyage paisible",
+    "description": "Le voyage se poursuit sans incident. Votre équipe avance tranquillement vers sa destination."
+  },
+  "res_cf03c6fa2d2d49cc8e4fb34e4349ba0a_4": {
+    "name": "Voyage paisible",
+    "description": "Le voyage se poursuit sans incident. Votre équipe avance tranquillement vers sa destination."
+  },
+  "res_cf03c6fa2d2d49cc8e4fb34e4349ba0a_5": {
+    "name": "Voyage paisible",
+    "description": "Le voyage se poursuit sans incident. Votre équipe avance tranquillement vers sa destination."
+  },
+  "res_cf03c6fa2d2d49cc8e4fb34e4349ba0a_6": {
+    "name": "Bonne surprise",
+    "description": "Un heureux événement inattendu vient égayer le voyage de votre équipe."
   }
 }

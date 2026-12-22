@@ -19,7 +19,7 @@
   },
   "res_af701e5f8a284fb9a68f1031198ab86e_d41d0aa497cd": {
     "name": "Buy supplies",
-    "description": "Buy supplies for 300 gold coins"
+    "description": "Spend 300 gold coins to reduce each player's fatigue by 5 points."
   },
   "res_af701e5f8a284fb9a68f1031198ab86e_4878a338c82f": {
     "name": "Continue the journey",
@@ -27,5 +27,29 @@
   },
   "res_af701e5f8a284fb9a68f1031198ab86e": {
     "name": "Travel Choice Resolution"
+  },
+  "res_cf03c6fa2d2d49cc8e4fb34e4349ba0a_1": {
+    "name": "Travel incident",
+    "description": "An unexpected incident disrupts the journey. Your team must overcome this setback before continuing on its way."
+  },
+  "res_cf03c6fa2d2d49cc8e4fb34e4349ba0a_2": {
+    "name": "Travel supplies",
+    "description": "A travelling merchant offers your team the opportunity to purchase additional supplies before continuing the journey."
+  },
+  "res_cf03c6fa2d2d49cc8e4fb34e4349ba0a_3": {
+    "name": "Peaceful journey",
+    "description": "The journey continues without incident. Your team makes steady progress towards its destination."
+  },
+  "res_cf03c6fa2d2d49cc8e4fb34e4349ba0a_4": {
+    "name": "Peaceful journey",
+    "description": "The journey continues without incident. Your team makes steady progress towards its destination."
+  },
+  "res_cf03c6fa2d2d49cc8e4fb34e4349ba0a_5": {
+    "name": "Peaceful journey",
+    "description": "The journey continues without incident. Your team makes steady progress towards its destination."
+  },
+  "res_cf03c6fa2d2d49cc8e4fb34e4349ba0a_6": {
+    "name": "Pleasant surprise",
+    "description": "An unexpected stroke of good fortune brightens your team's journey."
   }
 }

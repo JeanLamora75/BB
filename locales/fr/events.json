@@ -13,6 +13,14 @@
     "name": "Entraînement de Mouvement"
   },
   "eve_5ba4ee6b809e4141a5098e67926de6dc": {
-    "name": "Événement de voyage"
+    "name": "Événement de voyage",
+    "opening": {
+      "title": "Préparation du voyage",
+      "description": "Votre équipe prépare son équipement et ses provisions avant de prendre la route vers sa prochaine destination."
+    },
+    "closing": {
+      "title": "Arrivée à destination",
+      "description": "Votre équipe est arrivée à destination. Il est temps de découvrir ce que cette localité a à offrir."
+    }
   }
 }

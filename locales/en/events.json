@@ -13,6 +13,14 @@
     "name": "Movement training"
   },
   "eve_5ba4ee6b809e4141a5098e67926de6dc": {
-    "name": "Travel Event"
+    "name": "Travel Event",
+    "opening": {
+      "title": "Preparing for the journey",
+      "description": "Your team prepares its equipment and supplies before setting out for its next destination."
+    },
+    "closing": {
+      "title": "Journey completed",
+      "description": "Your team has reached its destination. It is time to discover what this place has to offer."
+    }
   }
 }
