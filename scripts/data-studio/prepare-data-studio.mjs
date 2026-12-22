@@ -101,6 +101,18 @@ export async function prepareDataStudio(session,progress=()=>{},cancelled=()=>fa
   for(const database of ['bb_test','bb']){
     const c=factory(database);try{await c.connect();const {rows:[state]}=await c.query("SELECT to_regclass('public.player_generation_receipts') IS NOT NULL AS ready");if(!state.ready)progress('GEN : registre absent sur '+database+' ; migration explicite requise pour confirmer les lots');}finally{await c.end();}
   }
+  // Data Studio may read only club identifiers and display names, never game secrets.
+  for(const [database,role] of [['bb_test','bb_test'],['bb','bb_app']]){
+    const c=factory(database);
+    try{
+      await c.connect();
+      const {rows:[state]}=await c.query("SELECT to_regclass('bb_game.clubs') IS NOT NULL AS ready");
+      if(state.ready){
+        await c.query('GRANT USAGE ON SCHEMA bb_game TO '+role);
+        await c.query('GRANT SELECT (id,name) ON bb_game.clubs TO '+role);
+      }
+    }finally{await c.end();}
+  }
   console.log('[BB-DATA] bb : socle de 20 tables attendu accessible');
   console.log('[BB-DATA] bb_test : 31 tables attendues accessibles');
 }
