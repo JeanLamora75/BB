@@ -12,6 +12,16 @@ const $ = id => document.getElementById(id);
 const isFounding = new URLSearchParams(location.search).get('founding') === '1' && window.parent!==window;
 const isLab = new URLSearchParams(location.search).get('lab') === '1';
 document.body.dataset.worldContext = isLab ? 'lab' : 'official';
+document.body.dataset.founding = String(isFounding);
+if (!isLab && !isFounding && window.parent !== window) {
+  document.body.dataset.worldPlayer = 'true';
+  document.title = 'Roughby — Monde / Voyages';
+  document.querySelector('h1 .wm-atlas-title').textContent = 'Monde / Voyages';
+  const heading = document.createElement('h1');
+  heading.className = 'wm-player-heading';
+  heading.textContent = 'Monde / Voyages';
+  document.querySelector('header').prepend(heading);
+}
 // Geographic consultation only: open means a map can be inspected, not that
 // the club has unlocked a region or may travel there.
 function geographicView(repository) {
