@@ -460,6 +460,19 @@
       "illustration_file": {
         "label": "Fichier d’illustration",
         "optional": true
+      },
+      "panorama_code": {
+        "label": "Panorama WorldMap",
+        "optional": true,
+        "choices": [
+          "mountain",
+          "fortified",
+          "forest",
+          "port",
+          "plains",
+          "desert",
+          "fallback"
+        ]
       }
     }
   }
