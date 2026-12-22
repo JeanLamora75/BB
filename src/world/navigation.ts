@@ -59,13 +59,13 @@ export class Navigation {
     }
     return this.#transition({ kind: 'region', regionId });
   }
-  selectDestination(destinationId: string): NavigationResult {
+  selectDestination(destinationId: string, allowCrossRegion = false): NavigationResult {
     if (this.#view.kind !== 'region') return this.#deny('wrong-view');
     const d = this.#simulation.getDestination(destinationId);
     if (!d) return this.#deny('unknown-destination');
-    if (d.regionId !== this.#view.regionId) return this.#deny('wrong-region');
+    if (d.regionId !== this.#view.regionId && !allowCrossRegion) return this.#deny('wrong-region');
     if (d.lockReason !== null) return this.#deny(d.lockReason);
-    return this.#transition({ kind: 'destination', regionId: d.regionId, destinationId });
+    return this.#transition({ kind: 'destination', regionId: this.#view.regionId, destinationId });
   }
   selectOpponent(opponentId: string): NavigationResult {
     if (this.#view.kind !== 'destination') return this.#deny('wrong-view');
