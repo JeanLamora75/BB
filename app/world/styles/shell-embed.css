@@ -179,3 +179,7 @@ body[data-world-player="true"] #map.v3-covered #geometry .region-open path {
 body[data-world-player="true"] #map.v3-covered #geometry .region-locked path {
   fill:#18232799; stroke:#342a20; pointer-events:all;
 }
+
+body[data-world-player="true"] .wm-locality-places li { display:flex; align-items:center; gap:12px; }
+body[data-world-player="true"] .wm-place-icon { width:56px; height:56px; object-fit:contain; flex:none; }
+body[data-world-player="true"] .wm-place-icon[hidden] { display:none; }
