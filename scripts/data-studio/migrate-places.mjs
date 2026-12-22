@@ -91,7 +91,8 @@ export async function migratePlacesOnClient(c,database,sessionId){
   const cols=(await c.query("SELECT table_name,column_name,data_type FROM information_schema.columns WHERE table_schema='public' AND table_name=ANY($1::text[]) ORDER BY ordinal_position",[placeTables])).rows;
   for(const t of placeTables){
    const actual=cols.filter(c=>c.table_name===t);
-   if(JSON.stringify(actual.map(c=>c.column_name))!==JSON.stringify(placeColumns[t])||actual.some(c=>c.data_type!==({created_at:'timestamp with time zone',parameters:'jsonb',parameter_schema:'jsonb',selection_weight:'integer',price_modifier:'numeric',probability_override:'numeric'}[c.column_name]??'text')))throw Error('BB-PLACES: schema incompatible');
+   const expectedType=name=>({created_at:'timestamp with time zone',parameters:'jsonb',parameter_schema:'jsonb',selection_weight:'integer',price_modifier:'numeric',probability_override:'numeric'}[name]??'text');
+   if(JSON.stringify(actual.map(c=>c.column_name))!==JSON.stringify(placeColumns[t])||actual.some(c=>c.data_type!==expectedType(c.column_name))){const safe=s=>String(s).replace(/[^a-zA-Z0-9_ ]/g,'?');console.error('[BB-PLACES] '+database+' / '+t+' : manquantes='+placeColumns[t].filter(n=>!actual.some(c=>c.column_name===n)).join(',')+' ; supplementaires='+actual.filter(c=>!placeColumns[t].includes(c.column_name)).map(c=>safe(c.column_name)+':'+safe(c.data_type)).join(',')+' ; types incompatibles='+actual.filter(c=>placeColumns[t].includes(c.column_name)&&c.data_type!==expectedType(c.column_name)).map(c=>safe(c.column_name)+':'+safe(c.data_type)).join(',')+' ; ordre='+actual.map(c=>safe(c.column_name)).join(','));throw Error('BB-PLACES: schema incompatible');}
   }
   await c.query('LOCK TABLE public.place_types, public.place_templates, public.places IN SHARE ROW EXCLUSIVE MODE');
   const readTypes=async()=>(await c.query('SELECT code,family,parameter_schema FROM public.place_types ORDER BY code')).rows;
