@@ -149,7 +149,7 @@ export const shopTemplateSeeds=Object.freeze(legacyShopTypes.map(category=>({
  description_key:null,parameters:{stock_size:4,refresh_minutes:4320,price_modifier:0}
 })));
 export const placeTables=Object.freeze(["place_types","place_templates","places","place_items","place_events"]);
-export const placeColumns=Object.freeze({"place_types":["code","name_key","description_key","family","parameter_schema","created_at"],"place_templates":["code","place_type_code","name_key","description_key","parameters","created_at"],"places":["id","destination_id","place_type_code","template_code","name_key","description_key","illustration_file","parameters","created_at"],"place_items":["id","place_id","template_code","item_code","selection_weight","price_modifier","created_at"],"place_events":["id","place_id","template_code","event_code","context_code","selection_mode","selection_weight","probability_override","created_at"]});
+export const placeColumns=Object.freeze({"place_types":["code","name_key","description_key","family","parameter_schema","created_at"],"place_templates":["code","place_type_code","name_key","description_key","parameters","created_at"],"places":["id","destination_id","place_type_code","template_code","name_key","description_key","illustration_file","icon_code","parameters","created_at"],"place_items":["id","place_id","template_code","item_code","selection_weight","price_modifier","created_at"],"place_events":["id","place_id","template_code","event_code","context_code","selection_mode","selection_weight","probability_override","created_at"]});
 export const pitchModifiers=Object.freeze({grass:null,astrogranite:{roll:'armour',delta:1},dirt:null,mud:{roll:'pickup',delta:-1},sand:{roll:'gfi',delta:-1},ice:{roll:'dodge',delta:-1},snow:{roll:'gfi',delta:-1},rock:{roll:'injury',delta:1},swamp:{roll:'pickup',delta:-1},thick_moss:{roll:'armour',delta:-1},enchanted_grass:{roll:'dodge',delta:1}});
 export const contextsByFamily=Object.freeze({sport:['pitch','match_start','kickoff'],consumption:['eat','drink'],commerce:['stock_refresh','purchase'],care:['treatment','cure','restoration'],appearance:['customize']});
 export const inventory=names=>{const n=placeTables.filter(t=>names.includes(t)).length;return n===0?'absent':n===placeTables.length?'complete':'partial';};
@@ -187,7 +187,8 @@ export function normalizePlace(kind,input,existingId){
   if(typeof input.destination_id!=='string'||!/^BB-D[0-9]{4,10}$/.test(input.destination_id))throw bad('place_ui.errors.destination');
   if(input.template_code!=null&&!code(input.template_code))throw bad('place_ui.errors.template');
   if(input.illustration_file!=null&&(typeof input.illustration_file!=='string'||input.illustration_file.length>200||!/^[a-z0-9_-]+\.(png|webp)$/.test(input.illustration_file)))throw bad('place_ui.errors.image');
-  Object.assign(record,{id,destination_id:input.destination_id,template_code:input.template_code??null,illustration_file:input.illustration_file??null});
+  if(input.icon_code!=null&&!['stadium','tavern','shop','blacksmith','apothecary','inn','fallback'].includes(input.icon_code))throw bad('place_ui.errors.image');
+  Object.assign(record,{icon_code:input.icon_code??null,id,destination_id:input.destination_id,template_code:input.template_code??null,illustration_file:input.illustration_file??null});
  }else record.code=id;
  if(!Array.isArray(input.items)||!Array.isArray(input.events)||input.items.length>500||input.events.length>500)throw bad('place_ui.errors.associations');
  const items=input.items.map(i=>{if(!obj(i)||!code(i.item_code)||!numeric(i.price_modifier??0))throw bad('place_ui.errors.item');return {item_code:i.item_code,selection_weight:weight(i.selection_weight??1),price_modifier:i.price_modifier??0};});
