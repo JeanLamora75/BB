@@ -602,6 +602,19 @@ async function start() {
   }
   let qualificationTarget = '';
   let qualificationNotice = '';
+  let qualificationReachCache=null;
+  function qualificationReach(origin) {
+    if(!v3RouteGeometry)return new Set();
+    if(qualificationReachCache?.origin===origin&&qualificationReachCache.graph===v3RouteGeometry)return qualificationReachCache.ids;
+    const adjacency=new Map();
+    for(const e of v3RouteGeometry.edges){
+      if(!e.bidirectional||e.category.startsWith('LM-')||e.category==='TM')continue;
+      for(const [a,b] of [[e.from,e.to],[e.to,e.from]]){if(!adjacency.has(a))adjacency.set(a,[]);adjacency.get(a).push(b);}
+    }
+    const seen=new Set([origin]),queue=[origin],ids=new Set();
+    for(let i=0;i<queue.length;i++)for(const b of adjacency.get(queue[i])??[]){if(seen.has(b))continue;seen.add(b);if(/^BB-D\d+$/.test(b))ids.add(b);else queue.push(b);}
+    qualificationReachCache={origin,graph:v3RouteGeometry,ids};return ids;
+  }
   function qualificationPath(origin,destination) {
     if(!v3RouteGeometry) return null;
     const adjacency=new Map();
@@ -743,7 +756,13 @@ async function start() {
         const target=document.createElement('select');
         target.setAttribute('aria-label','Localité à relier');
         target.append(new Option('Choisir une destination…',''));
-        for(const d of [...repository.getDestinations()].filter(d=>d.id!==qualificationOrigin).sort((a,b)=>a.americanName.localeCompare(b.americanName,'fr'))) target.append(new Option(d.americanName,d.id));
+        const reachable=qualificationReach(qualificationOrigin);
+        const linked=new Set(routes.map(c=>c.destination));
+        for(const [label,predicate] of [['Connexions existantes',id=>linked.has(id)],['Ajouts possibles',id=>!linked.has(id)&&reachable.has(id)],['Non raccordables directement',id=>!linked.has(id)&&!reachable.has(id)]]){
+          const group=document.createElement('optgroup');group.label=label;
+          for(const d of [...repository.getDestinations()].filter(d=>d.id!==qualificationOrigin&&predicate(d.id)).sort((a,b)=>a.americanName.localeCompare(b.americanName,'fr'))){const option=new Option(d.americanName,d.id);option.disabled=!linked.has(d.id)&&!reachable.has(d.id);group.append(option);}
+          if(group.children.length)target.append(group);
+        }
         if(qualificationTarget===qualificationOrigin) qualificationTarget='';
         target.value=qualificationTarget;
         target.addEventListener('change',()=>{qualificationTarget=target.value;qualificationNotice='';draw();});
@@ -751,7 +770,7 @@ async function start() {
         const existing=routes.find(c=>c.destination===qualificationTarget);
         const action=document.createElement('button');
         action.type='button'; action.textContent=existing?'Supprimer la connexion':'Ajouter la connexion';
-        action.disabled=!qualificationTarget||(!existing&&!v3RouteGeometry)||!!(existing?.maritime||existing?.portTransfer);
+        action.disabled=!qualificationTarget||(!existing&&!reachable.has(qualificationTarget))||!!(existing?.maritime||existing?.portTransfer);
         action.addEventListener('click',()=>editQualification(!!existing)); panel.append(action);
         if(qualificationNotice) context('Brouillon',[qualificationNotice]);
         const check=validateQualification();
