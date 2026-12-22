@@ -28,7 +28,6 @@ export function validateResolution(input){
   const choice=resolution.method==='choice';
   if(choice&&(!translationKey(row.name_key)||!translationKey(row.description_key)||row.availability_condition_code!=null&&!validCode(row.availability_condition_code)))throw bad('Libellé, description ou condition de choix invalide');
   if(row.narrative_mode!==undefined&&!['narrative','silent'].includes(row.narrative_mode))throw bad('Mode narratif invalide');
-  if(choice&&row.narrative_mode==='silent')throw bad('Un choix interactif ne peut être silencieux');
   if(row.illustration_code!=null&&!(typeof row.illustration_code==='string'&&/^[a-z][a-z0-9_]{0,79}$/.test(row.illustration_code)))throw bad('Illustration inconnue');
   if(!choice&&[row.name_key,row.description_key].some(k=>k!=null&&!translationKey(k)))throw bad('Traduction de résultat invalide');
   return {code:row.code,face,weight,sort_order:i,...(row.narrative_mode===undefined?{}:{narrative_mode:row.narrative_mode}),...(row.illustration_code===undefined?{}:{illustration_code:row.illustration_code}),...(!choice?Object.fromEntries(['name_key','description_key'].filter(k=>Object.hasOwn(row,k)).map(k=>[k,row[k]])):{}),...(choice?{name_key:row.name_key,description_key:row.description_key,availability_condition_code:row.availability_condition_code??null}:{}),...(next===undefined?{}:{next_resolution_code:next}),...(effects===undefined?{}:{effects:[...effects]})};
@@ -170,7 +169,7 @@ export async function validateImmersiveResolutionGraphs(db){
  SELECT DISTINCT p.event_code,p.code FROM reachable p
  LEFT JOIN public.resolutions r ON r.code=p.code
  WHERE r.code IS NULL OR NOT EXISTS(SELECT 1 FROM public.outcomes o WHERE o.resolution_code=p.code)
- OR (r.method='choice' AND NOT EXISTS(SELECT 1 FROM public.outcomes o WHERE o.resolution_code=r.code AND o.code=r.automatic_choice_code AND o.availability_condition_code IS NULL AND o.narrative_mode='narrative'))`);
+ OR (r.method='choice' AND NOT EXISTS(SELECT 1 FROM public.outcomes o WHERE o.resolution_code=r.code AND o.code=r.automatic_choice_code AND o.availability_condition_code IS NULL))`);
  if(rows.length)throw bad('Configuration immersive incompatible : '+rows[0].event_code+' / '+rows[0].code);
  const roots=await db.query("SELECT DISTINCT resolution_code FROM public.events WHERE presentation_mode='immersive'");
  for(const root of roots.rows)await validateCascadeGraph(db,root.resolution_code);
