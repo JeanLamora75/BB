@@ -200,9 +200,12 @@ async function start() {
       if (!id) continue;
       const access = id === currentDestination.id ? 'current' : travelAvailable(id) ? 'reachable' : 'remote';
       label.dataset.travelAccess = access;
+      const selected = id !== currentDestination.id && id === (confirmingDestinationId ?? navigation.getState().view.destinationId) && travelAvailable(id);
+      label.dataset.travelSelected = String(selected);
       const plaque = label.previousElementSibling;
       if (plaque?.localName === 'path') {
         plaque.dataset.travelAccess = access;
+        plaque.dataset.travelSelected = String(selected);
         const shadow = plaque.previousElementSibling;
         if (shadow?.localName === 'path') shadow.dataset.travelAccess = access;
       }
@@ -298,7 +301,7 @@ async function start() {
           ids.includes(currentDestination.id) ? 'current' :
           ids.some(id => travelAvailable(id)) ? 'reachable' :
           ids.some(id => adjacentIds.has(id)) ? 'unavailable' : 'remote';
-        node.dataset.travelSelected = String(ids.includes(confirmingDestinationId ?? view.destinationId));
+        node.dataset.travelSelected = String(ids.some(id => id !== currentDestination?.id && id === (confirmingDestinationId ?? view.destinationId) && travelAvailable(id)));
         const showCrest = node.dataset.travelAccess === 'current' && ids.length === 1;
         if (showCrest) {
           if (!node.querySelector('.wm-team-crest')) {
