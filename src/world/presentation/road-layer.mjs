@@ -151,3 +151,42 @@ export function renderRoadLayer(group, view, matrix, enabled = true, zoom = 1) {
     return line;
   }));
 }
+
+// Follow actual directed network edges, stopping at intermediate playable towns.
+export function travelRouteSegments(originId, destinationIds) {
+  const targets = new Set(destinationIds), adjacency = new Map();
+  const add = (from,to,segment) => { if (!adjacency.has(from)) adjacency.set(from,[]); adjacency.get(from).push({to,segment}); };
+  for (const segment of allSegments) {
+    add(segment.from,segment.to,segment);
+    if (segment.bidirectional === true) add(segment.to,segment.from,segment);
+  }
+  const previous = new Map([[originId,null]]), queue = [originId], routes = new Map();
+  for (let i=0;i<queue.length;i++) {
+    const from = queue[i];
+    for (const edge of adjacency.get(from) ?? []) {
+      if (previous.has(edge.to) || !nodes.has(edge.to)) continue;
+      previous.set(edge.to,{from,segment:edge.segment});
+      if (nodes.get(edge.to).kind === 'destination') {
+        if (targets.has(edge.to)) {
+          const route=[];
+          for (let id=edge.to;id!==originId;) { const step=previous.get(id); route.unshift(step.segment); id=step.from; }
+          routes.set(edge.to,route);
+        }
+      } else if (['shape','junction','port'].includes(nodes.get(edge.to).kind)) queue.push(edge.to);
+    }
+  }
+  return routes;
+}
+export function renderTravelRoutes(group, matrix, originId, destinationIds, selectedId) {
+  group.setAttribute('transform', `matrix(${matrix.a} ${matrix.b} ${matrix.c} ${matrix.d} ${matrix.e} ${matrix.f})`);
+  const routes=travelRouteSegments(originId,destinationIds), segments=new Map();
+  for (const [id,route] of routes) for (const segment of route) {
+    const prior=segments.get(segment.id);
+    segments.set(segment.id,{segment,selected:prior?.selected || id===selectedId});
+  }
+  group.replaceChildren(...[...segments.values()].sort((a,b)=>Number(a.selected)-Number(b.selected)).map(({segment,selected})=>{
+    const a=nodes.get(segment.from),b=nodes.get(segment.to),line=document.createElementNS(ns,'line');
+    for(const [k,v] of Object.entries({x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:selected?'#ffe39a':'#d9a83e','stroke-width':selected?5:3,'stroke-linecap':'round','vector-effect':'non-scaling-stroke','pointer-events':'none'})) line.setAttribute(k,String(v));
+    return line;
+  }));
+}
