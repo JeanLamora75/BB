@@ -51,7 +51,13 @@ export function createTravelReadService(pool){
  },async options(accountId){
   const club=await readTravelClub(pool,accountId);
   const destinations=await readAdjacentDestinations(pool,club.current_destination_id);
-  const {rows:places}=await pool.query('SELECT id,name_key,place_type_code FROM public.places WHERE destination_id=$1 ORDER BY id',[club.current_destination_id]);
+  let places=null;
+  try {
+   const result=await pool.query('SELECT id,name_key,place_type_code FROM public.places WHERE destination_id=$1 ORDER BY id',[club.current_destination_id]);
+   places=result.rows.map(p=>({id:p.id,nameKey:p.name_key,type:p.place_type_code}));
+  } catch(error) {
+   console.warn('[WorldMap] Lecture des lieux indisponible :',error.code??'unknown');
+  }
   const {rows:[row]}=await pool.query('SELECT bb_game.lock_pending_travel($1::uuid) AS value',[accountId]);
   const pending=row.value;
   const {rows:[capability]}=await pool.query("SELECT to_regprocedure('bb_game.read_unacknowledged_travel(uuid)') IS NOT NULL AS ready");
@@ -68,7 +74,7 @@ export function createTravelReadService(pool){
     if(!check.available){reason='resolution_unavailable';reasonDetail=check.reason;}
    }catch(error){if(![400,404,409].includes(error.status))throw error;reason='invalid_configuration';}
   }
-  return {...(config?travelPresentation(config):{}),currentDestinationId:club.current_destination_id,places:places.map(p=>({id:p.id,nameKey:p.name_key,type:p.place_type_code})),treasury:club.treasury,treasuryCost:config?.treasuryCost??null,fatigueCost:config?.fatigueCost??null,pendingTravelId:pending?.id??null,unacknowledgedTravelId:summary?.id??null,destinations:destinations.map(d=>({...d,available:reason===null,reason,reasonDetail}))};
+  return {...(config?travelPresentation(config):{}),currentDestinationId:club.current_destination_id,places,treasury:club.treasury,treasuryCost:config?.treasuryCost??null,fatigueCost:config?.fatigueCost??null,pendingTravelId:pending?.id??null,unacknowledgedTravelId:summary?.id??null,destinations:destinations.map(d=>({...d,available:reason===null,reason,reasonDetail}))};
  },async pending(accountId){
   return transaction(pool,async client=>{
    await client.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
