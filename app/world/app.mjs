@@ -151,6 +151,7 @@ async function start() {
   const repository = new WorldRepository(framed);
   const demoScenario = isLab ? (await import('../../lab/world/demo.mjs')).demoScenario : null;
   const navigation = new Navigation(repository, isLab && !isTravelQualification ? demoScenario(repository, 'S01') : geographicView(repository), viewport());
+  let qualificationOrigin = null;
   let travelOptions=await readTravelOptions();
   let confirmingDestinationId=null;
   let travelBusy=false, travelResult=null, departureCommand=null, choiceCommand=null, travelMessage='';
@@ -576,6 +577,33 @@ async function start() {
     $('world-segments').hidden = !isLab || view.kind !== 'world';
     $('panel-kind').textContent = (isLab?'Simulation · ':isFounding?'Fondation · ':'Voyage · ') + { world: 'Carte du monde', region: 'Région', destination: 'Destination', challenge: 'Défi simulé' }[view.kind];
     panel.replaceChildren(); drawMap();
+    if (isTravelQualification) {
+      $('panel-kind').textContent = 'Qualification des voyages';
+      title.textContent = 'Localité de référence';
+      $('world-progress').hidden = true;
+      $('world-segments').hidden = true;
+      const label = document.createElement('label');
+      label.textContent = 'Choisir une localité';
+      const select = document.createElement('select');
+      select.setAttribute('aria-label','Localité de référence');
+      const placeholder = new Option('Sélectionner…','');
+      select.append(placeholder);
+      for (const d of [...repository.getDestinations()].sort((a,b)=>a.americanName.localeCompare(b.americanName,'fr'))) select.append(new Option(d.americanName,d.id));
+      select.value = qualificationOrigin ?? '';
+      select.addEventListener('change',()=>{
+        qualificationOrigin = select.value || null;
+        if (qualificationOrigin) {
+          const d = repository.getDestinations().find(x=>x.id===qualificationOrigin);
+          while(navigation.getState().view.kind!=='world') { if(!navigation.back().ok) break; }
+          if(d) navigation.selectRegion(d.regionId);
+        }
+        draw();
+      });
+      label.append(select); panel.append(label);
+      if (qualificationOrigin) context('Localité sélectionnée',[repository.getDestinations().find(d=>d.id===qualificationOrigin)?.americanName ?? qualificationOrigin]);
+      else context('Qualification',['Choisis une localité dans la liste ou sur la carte.']);
+      return;
+    }
     if(!isLab&&!isFounding&&showImmersiveTravel())return;
     if(!isLab&&!isFounding&&travelMessage)context('Voyage',[travelMessage]);
     if(!isLab&&!isFounding&&departureCommand&&!travelBusy){
@@ -766,6 +794,7 @@ async function start() {
     if (target.startsWith('region:')) { transition(navigation.selectRegion(target.slice(7))); return; }
     const item = items.find(i => i.id === target.slice(5));
     if (!item) return;
+    if (isTravelQualification && item.count === 1) { qualificationOrigin = item.memberIds[0]; draw(); return; }
     if (document.body.dataset.worldPlayer === 'true' && item.count === 1 && currentDestination) {
       const id = item.memberIds[0];
       if (travelBusy || departureCommand || travelResult) return;
