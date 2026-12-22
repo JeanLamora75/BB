@@ -13,3 +13,26 @@ body.wm-medieval > header::after { display:none !important; }
 body.wm-medieval[data-world-context="official"]:not([data-founding="true"]) {
   background: #ead4a5 url("../../../assets/ui/textures/parchment.webp") center / cover;
 }
+
+/* WM-UX02/12: use the embedded viewport rather than the historical atlas ratio. */
+@media (min-width: 851px) and (min-height: 500px) {
+  body.wm-medieval[data-world-context="official"][data-mode="player"]:not([data-founding="true"]) {
+    height:100dvh; display:flex; flex-direction:column; overflow:hidden;
+  }
+  body.wm-medieval[data-world-context="official"][data-mode="player"]:not([data-founding="true"]) main {
+    flex:1; min-height:0; width:100%; max-width:none; margin:0;
+    grid-template-columns:minmax(0,3fr) minmax(260px,1fr); align-items:stretch;
+  }
+  body.wm-medieval[data-world-context="official"][data-mode="player"]:not([data-founding="true"]) .map-section {
+    display:flex; flex-direction:column; min-height:0; position:relative;
+  }
+  body.wm-medieval[data-world-context="official"][data-mode="player"]:not([data-founding="true"]) .wm-map-frame {
+    flex:1; min-height:0; display:flex; border-width:12px;
+  }
+  body.wm-medieval[data-world-context="official"][data-mode="player"]:not([data-founding="true"]) #map {
+    flex:1; height:auto; min-height:0; aspect-ratio:auto;
+  }
+  body.wm-medieval[data-world-context="official"][data-mode="player"]:not([data-founding="true"]) #panel.wm-panel {
+    max-height:none; min-height:0; overflow:auto;
+  }
+}
