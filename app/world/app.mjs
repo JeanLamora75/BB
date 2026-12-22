@@ -266,6 +266,19 @@ async function start() {
           ids.some(id => travelAvailable(id)) ? 'reachable' :
           ids.some(id => adjacentIds.has(id)) ? 'unavailable' : 'remote';
         node.dataset.travelSelected = String(ids.includes(confirmingDestinationId ?? view.destinationId));
+        const showCrest = node.dataset.travelAccess === 'current' && ids.length === 1;
+        if (showCrest) {
+          if (!node.querySelector('.wm-team-crest')) {
+            const crest = document.createElement('img');
+            crest.className = 'wm-team-crest';
+            crest.alt = '';
+            crest.src = '/api/club-emblem';
+            crest.addEventListener('error', () => { crest.hidden = true; }, {once:true});
+            node.append(crest);
+          }
+          node.setAttribute('aria-label', 'Position actuelle de votre équipe : ' + currentDestination.americanName);
+        } else node.querySelector('.wm-team-crest')?.remove();
+
       }
     }
     previousRegion = regionId; hovered = null;
