@@ -754,7 +754,7 @@ async function start() {
       if (travelBusy || departureCommand || travelResult) return;
       if (!navigation.back().ok) return;
     }
-    if (item.count === 1) { transition(navigation.selectDestination(item.memberIds[0]), null, true); return; }
+    if (item.count === 1) { transition(navigation.selectDestination(item.memberIds[0], document.body.dataset.worldPlayer === 'true' && travelAvailable(item.memberIds[0])), null, true); return; }
     const state = navigation.getState();
     const resolution = resolveCluster(item, regionCandidates(repository, navigation, item.regionId), state.camera);
     if (resolution.kind === 'zoom') { transition(navigation.applyRegionCamera(resolution.camera)); return; }
