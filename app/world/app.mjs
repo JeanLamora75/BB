@@ -470,8 +470,16 @@ async function start() {
     const image = document.createElement('img');
     image.className = 'wm-locality-panorama';
     image.alt = '';
-    image.src = '/assets/ui/illustrations/localities/locality-fallback.webp';
-    image.addEventListener('error', () => { image.hidden = true; }, {once:true});
+    const allowed = ['mountain','fortified','forest','port','plains','desert','fallback'];
+    const configured = travelOptions?.panoramas?.[destination.id];
+    const code = allowed.includes(configured) ? configured : 'fallback';
+    const base = '/assets/ui/illustrations/localities/locality-';
+    const fallback = base + 'fallback.webp';
+    image.addEventListener('error', () => {
+      if (image.getAttribute('src') !== fallback) image.src = fallback;
+      else image.hidden = true;
+    });
+    image.src = base + code + '.webp';
     panel.append(image);
   }
   function renderLocalityPanel(destination) {
