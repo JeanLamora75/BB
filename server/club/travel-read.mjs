@@ -60,8 +60,8 @@ export function createTravelReadService(pool){
   }
   let places=null;
   try {
-   const result=await pool.query('SELECT id,name_key,place_type_code FROM public.places WHERE destination_id=$1 ORDER BY id',[club.current_destination_id]);
-   places=result.rows.map(p=>({id:p.id,nameKey:p.name_key,type:p.place_type_code}));
+   const result=await pool.query('SELECT id,name_key,place_type_code,icon_code FROM public.places WHERE destination_id=$1 ORDER BY id',[club.current_destination_id]);
+   places=result.rows.map(p=>({id:p.id,nameKey:p.name_key,type:p.place_type_code,iconCode:p.icon_code}));
   } catch(error) {
    console.warn('[WorldMap] Lecture des lieux indisponible :',error.code??'unknown');
   }
