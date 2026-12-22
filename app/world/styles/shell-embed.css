@@ -99,3 +99,14 @@ body.wm-medieval[data-world-player="true"] #status:not([data-player-warning="tru
   body.wm-medieval[data-world-player="true"][data-mode="player"] .wm-map-frame { flex:1 1 0; width:100%; min-height:0; margin:0; position:relative; }
   body.wm-medieval[data-world-player="true"][data-mode="player"] #map { position:absolute; inset:0; width:100%; height:100%; max-height:none; aspect-ratio:auto; }
 }
+
+/* WM-UX04: actual club emblem, with a persistent position halo. */
+body[data-world-player="true"] .marker[data-travel-access="current"] { z-index:8; }
+body[data-world-player="true"] .marker[data-travel-access="current"] .wm-team-crest {
+  position:absolute; left:50%; top:0; transform:translate(-50%,-55%);
+  width:48px; height:48px; box-sizing:border-box; object-fit:contain;
+  padding:4px; background:#243342; border:2px solid #f3cf72; border-radius:50%;
+  box-shadow:0 0 0 3px #8f632b,0 0 12px 4px #f4cb69;
+  pointer-events:none; z-index:2;
+}
+body[data-world-player="true"] .marker[data-travel-access="current"] .wm-team-crest[hidden] { display:none; }
