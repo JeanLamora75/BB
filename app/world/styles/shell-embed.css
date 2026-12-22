@@ -142,3 +142,28 @@ body[data-world-player="true"] .marker[data-travel-selected="true"]::after {
 
 body[data-world-player="true"] .wm-locality-panorama { display:block; width:100%; aspect-ratio:3/1; object-fit:cover; box-sizing:border-box; border:2px solid #98703c; border-radius:4px; }
 body[data-world-player="true"] .wm-locality-panorama[hidden] { display:none; }
+
+/* WM-UX07/08/12: compact contextual panel, independent of atlas styling. */
+body.wm-medieval[data-world-player="true"] #panel.wm-panel {
+  background:#ead4a5; border:2px solid #98703c; border-radius:6px;
+  padding:12px; box-sizing:border-box; display:flex; flex-direction:column;
+}
+body[data-world-player="true"] #panel-kind { border:0; background:none; color:#694a31; padding:0; margin:0 auto 6px; }
+body[data-world-player="true"] #panel-title {
+  border:1px solid #b68b49; border-radius:4px; background:#782b30;
+  color:#fff0ce; padding:9px 6px; font-size:1.35rem;
+}
+body[data-world-player="true"] #panel-body { display:flex; flex-direction:column; gap:10px; min-height:0; }
+body[data-world-player="true"] #panel-body .wm-context {
+  border:0; border-top:1px solid #b68b49; background:none; padding:8px 2px 2px;
+}
+body[data-world-player="true"] .wm-locality-heading { margin:4px 0 0; color:#782b30; font:700 1.1rem Georgia,serif; }
+body[data-world-player="true"] .wm-locality-empty { margin:0; padding:8px 0; color:#694a31; }
+body[data-world-player="true"] .wm-locality-places { list-style:none; margin:0; padding:0; min-height:0; overflow-y:auto; }
+body[data-world-player="true"] .wm-locality-places li { padding:12px 8px; border-bottom:1px solid #b68b49; }
+body[data-world-player="true"] #panel-body button[data-focus-key] { min-height:44px; flex-shrink:0; }
+@media (min-width:851px) and (min-height:500px) {
+  body.wm-medieval[data-world-player="true"][data-mode="player"] #panel.wm-panel:has(.wm-locality-places) { overflow:hidden; }
+  body[data-world-player="true"] #panel-body:has(.wm-locality-places) { flex:1; }
+  body[data-world-player="true"] #panel-body:has(.wm-locality-places) > :not(.wm-locality-places) { flex-shrink:0; }
+}
