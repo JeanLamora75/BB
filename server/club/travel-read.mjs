@@ -3,6 +3,7 @@ import {loadTravelConfiguration} from './travel-config.mjs';
 
 import {assertTravelResources,readTravelChoices,travelState} from './travel-resolution.mjs';
 import {checkResolutionAvailability} from '../../src/data-studio/services/simulation.mjs';
+import {loadLocalization,translate} from '../../src/data-studio/services/localization.mjs';
 import {transaction} from '../persistence/postgres.mjs';
 
 export async function readTravelClub(db,accountId){
@@ -64,6 +65,17 @@ export function createTravelReadService(pool){
    places=result.rows.map(p=>({id:p.id,nameKey:p.name_key,type:p.place_type_code,iconCode:p.icon_code}));
   } catch(error) {
    console.warn('[WorldMap] Lecture des lieux indisponible :',error.code??'unknown');
+  }
+  if(places?.length){
+   try {
+    const bundle=await loadLocalization();
+    places=places.map(p=>{
+     const label=translate(bundle,'fr',p.nameKey);
+     return {...p,name:label.source?label.text:null};
+    });
+   } catch(error) {
+    console.warn('[WorldMap] Traduction des lieux indisponible :',error.code??'unknown');
+   }
   }
   const {rows:[row]}=await pool.query('SELECT bb_game.lock_pending_travel($1::uuid) AS value',[accountId]);
   const pending=row.value;
