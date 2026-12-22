@@ -8,16 +8,16 @@ export async function attachEventEditor({translate=k=>k,fields,panel,api,active,
  if(!simulationOnly){
  const mode=get('presentation_mode');
  if(mode){
-  const immersive=document.createElement('details');immersive.className='sp-editor-section';immersive.dataset.immersiveConfiguration='';
+  const immersive=document.createElement('details');immersive.className='sp-editor-section';immersive.dataset.immersiveConfiguration='';Object.assign(immersive.style,{gridColumn:'1 / -1',display:'block',minWidth:'0'});
   const heading=document.createElement('summary');heading.textContent='Présentation immersive';immersive.append(heading);
-  const modeLabel=mode.closest('[data-field]');modeLabel.before(immersive);immersive.append(modeLabel);
-  const content=document.createElement('div');immersive.append(content);
+  const modeLabel=mode.closest('[data-field]');modeLabel.before(immersive);immersive.append(modeLabel);Object.assign(modeLabel.style,{display:'grid',maxWidth:'320px',marginBlock:'12px'});
+  const content=document.createElement('div');immersive.append(content);const phases=document.createElement('div');Object.assign(phases.style,{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%, 340px),1fr))',gap:'12px',alignItems:'start'});content.append(phases);
   const [catalog,translations]=await Promise.all([api('/api/event-illustrations'),api('/api/localization/catalog')]);if(!active())return null;
   for(const [phase,title] of [['opening','Ouverture'],['closing','Conclusion']]){
-   const group=document.createElement('fieldset');const legend=document.createElement('legend');legend.textContent=title;group.append(legend);
+   const group=document.createElement('fieldset');const legend=document.createElement('legend');legend.textContent=title;group.append(legend);Object.assign(group.style,{display:'grid',gap:'10px',minWidth:'0',padding:'12px',border:'1px solid #59616b',borderRadius:'6px'});
    for(const [suffix,label] of [['title_key','Clé du titre traduit'],['description_key','Clé du texte traduit'],['illustration_code','Illustration']]){
     const input=get(phase+'_'+suffix);if(!input)continue;
-    const field=input.closest('[data-field]');field.firstChild.textContent=label;group.append(field);
+    const field=input.closest('[data-field]');field.firstChild.textContent=label;group.append(field);Object.assign(field.style,{display:'grid',gap:'5px',minWidth:'0'});
     if(suffix.endsWith('_key')){
      input.hidden=true;
      field.firstChild.textContent=suffix==='title_key'?'Titre narratif':'Texte narratif';
@@ -26,6 +26,7 @@ export async function attachEventEditor({translate=k=>k,fields,panel,api,active,
       const caption=document.createElement('span');caption.textContent=language==='en'?'Anglais':'Français';
       const text=document.createElement(suffix==='title_key'?'input':'textarea');
       text.dataset.sponsorText=phase+'_'+suffix;text.dataset.language=language;
+      Object.assign(text.style,{width:'100%',boxSizing:'border-box'});if(suffix==='description_key')text.rows=3;
       text.maxLength=suffix==='title_key'?180:2000;text.value=source?.values?.[language]??'';
       text.addEventListener('input',()=>{
        if(!input.value&&text.value.trim())input.value='events.'+get('code').value+'.'+phase+'.'+suffix.replace('_key','');
@@ -37,7 +38,7 @@ export async function attachEventEditor({translate=k=>k,fields,panel,api,active,
     }
     if(suffix==='illustration_code'){
      input.readOnly=true;
-     const preview=document.createElement('img');preview.className='asset-preview';preview.alt='';preview.width=1536;preview.height=512;
+     const preview=document.createElement('img');preview.className='asset-preview';preview.alt='';preview.width=1536;preview.height=512;Object.assign(preview.style,{width:'100%',height:'auto',aspectRatio:'3 / 1',objectFit:'contain'});
      const hint=document.createElement('p');hint.className='hint';
      const refresh=()=>{const item=catalog.find(e=>e.code===input.value);preview.hidden=!item?.available;if(item?.available)preview.src=item.src;else preview.removeAttribute('src');hint.textContent=item?.available?'':input.value?'Illustration absente ou indisponible':'Aucune illustration sélectionnée';};
      preview.onerror=()=>{preview.hidden=true;hint.textContent='Illustration indisponible';};
@@ -47,11 +48,11 @@ export async function attachEventEditor({translate=k=>k,fields,panel,api,active,
      field.append(preview,hint,choose,clear,picker);refresh();
     }
    }
-   content.append(group);
+   phases.append(group);
   }
   const validation=document.createElement('div');validation.setAttribute('role','status');content.append(validation);
   const sync=()=>{
-   const enabled=mode.value==='immersive';content.hidden=!enabled;
+   const enabled=mode.value==='immersive';content.hidden=!enabled;content.style.display=enabled?'block':'none';
    const travel=triggers.find(t=>t.code===get('trigger_code').value)?.type==='travel';
    const warnings=[];
    for(const phase of ['opening','closing']){
