@@ -45,7 +45,13 @@ export function createTravelModal({onAdvance,onChoice,onAcknowledge,onStart,onCa
    const changes=(travel.trace??[]).filter(e=>e.key==='treasury'&&Number.isFinite(e.before)&&Number.isFinite(e.after)).map(e=>e.after-e.before);
    rows.push({label:'Dépenses',value:changes.reduce((sum,n)=>sum+Math.max(0,-n),0)+' PO'},{label:'Gains',value:changes.reduce((sum,n)=>sum+Math.max(0,n),0)+' PO'});
    if(Number.isFinite(travel.treasury))rows.push({label:'Trésorerie restante',value:travel.treasury+' PO'});
-   if(travel.roster?.length)rows.push({label:'Fatigue moyenne',value:(travel.roster.reduce((sum,r)=>sum+r.fatigue,0)/travel.roster.length).toFixed(1)+' / 100'});
+   if(travel.roster?.length){
+    const average=travel.roster.reduce((sum,r)=>sum+r.fatigue,0)/travel.roster.length;
+    const ids=new Set(travel.roster.map(r=>String(r.id)));
+    const delta=(travel.trace??[]).filter(e=>e.key==='fatigue'&&ids.has(String(e.character_id))&&Number.isFinite(e.before)&&Number.isFinite(e.after)).reduce((sum,e)=>sum+e.after-e.before,0)/travel.roster.length;
+    const format=n=>n.toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1});
+    rows.push({label:'Fatigue moyenne',value:format(average)+' / 100'},{label:'Variation de fatigue moyenne',value:(delta>0?'+':'')+format(delta)+' pts'});
+   }
    view.summary={rows,automatic,automaticChoices:automatic?(n.decisions??[]).map(d=>label(p.choiceLabels?.[d.choiceCode],'Choix automatique')):[]};
    view.progression={type:'acknowledge',label:'Explorer la localité'};
   }else view.narrative={heading:automatic?'Voyage en résolution automatique':'Voyage en cours'};
