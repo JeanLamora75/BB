@@ -162,11 +162,24 @@ async function start() {
   const destinationOption=id=>travelOptions?.destinations?.find(d=>d.id===id);
   const travelAvailable=id=>!travelBusy&&travelResult?.status!=='pending_choice'&&!travelOptions?.pendingTravelId&&destinationOption(id)?.available===true;
   const travelLabel = id => id === currentDestination?.id ? 'Position actuelle' : adjacentIds.has(id) ? (travelAvailable(id)?'Connexion directe — voyage disponible':'Connexion directe — voyage indisponible') : 'Voyage direct interdit';
-  if (currentDestination && navigation.selectRegion(currentDestination.regionId).ok) {
-    const camera = navigation.getState().camera;
-    const focused = new camera.constructor(camera.bounds, camera.viewport, camera.kind, currentDestination, 3);
-    navigation.applyRegionCamera(focused);
+  const playerTravelView = document.body.dataset.worldPlayer === 'true';
+  const playerBounds = {x:0,y:0,width:1448,height:1086};
+  function fitTravelDestinations() {
+    if (!currentDestination) return;
+    if (playerTravelView) navigation.setPresentationBounds(playerBounds);
+    const {camera} = navigation.getState();
+    const points = [currentDestination,...(playerTravelView?[...adjacentIds].map(id=>repository.getDestination(id)).filter(Boolean):[])];
+    const xs=points.map(p=>p.x),ys=points.map(p=>p.y);
+    const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+    const {width,height}=camera.viewport;
+    const baseScale=camera.scale/camera.zoom;
+    const padding=Math.min(100,width*.18,height*.18);
+    const scale=Math.min((width-2*padding)/Math.max(1,maxX-minX),(height-2*padding)/Math.max(1,maxY-minY));
+    const zoom=playerTravelView?Math.min(6,scale/baseScale):3;
+    const center={x:(minX+maxX)/2,y:(minY+maxY)/2};
+    navigation.applyRegionCamera(new camera.constructor(camera.bounds,camera.viewport,camera.kind,center,zoom));
   }
+  if (currentDestination && navigation.selectRegion(currentDestination.regionId).ok) fitTravelDestinations();
   let items = [], previousRegion = null, groupMembers = null, groupKey = null, hovered = null, drawing = false;
   function focusKey(key) {
     if (!key) return false;
@@ -284,7 +297,7 @@ async function start() {
     if(artwork){
       if(load && (!v3 || (!v3.enabled && !map.hasAttribute('data-initial-loading')) || document.body.dataset.worldPlayer !== 'true'))void artwork.show(mapId,$('profile').value,$('frame').checked,camera,window.devicePixelRatio,navigator.connection);
       const frame=artwork.presentationFrame;
-      const bounds=frame?.mapId===mapId?presentationBounds(frame):null;
+      const bounds=playerTravelView && view.kind!=='world'?playerBounds:frame?.mapId===mapId?presentationBounds(frame):null;
       const result=navigation.setPresentationBounds(bounds);
       if(!result.ok)throw Error('Cadrage décoratif incompatible');
       camera=result.state.camera;
@@ -346,8 +359,8 @@ async function start() {
       if(!navigation.back().ok)return;
     }
     if(navigation.selectRegion(currentDestination.regionId).ok){
-      const camera=navigation.getState().camera;
-      navigation.applyRegionCamera(new camera.constructor(camera.bounds,camera.viewport,camera.kind,currentDestination,3));
+      fitTravelDestinations();
+      if(playerTravelView)status('');
     }
   }
   async function exploreArrival(){
@@ -812,9 +825,10 @@ async function start() {
       navigation.recenter(); draw(); return;
     }
     else if (action === 'fit' && document.body.dataset.worldPlayer === 'true' && currentDestination) {
+      while(navigation.getState().view.kind!=='world') { if(!navigation.back().ok)break; }
       if (navigation.selectRegion(currentDestination.regionId).ok) {
-        const {camera} = navigation.getState();
-        navigation.applyRegionCamera(new camera.constructor(camera.bounds,camera.viewport,camera.kind,currentDestination,3));
+        confirmingDestinationId=null;clearGroup();status('');
+        fitTravelDestinations();
         draw(); return;
       }
     }
