@@ -291,7 +291,7 @@ async function start() {
       artwork.paint(camera);
     }
     if(v3?.enabled)v3.update(camera,window.devicePixelRatio,$('show-roads').checked);
-    items = renderMap(geometry, markers, repository, navigation, history, v3?.ready?v3MarkerArt(camera):artwork?.markerArt, !v3?.ready && $('show-roads').checked, document.body.dataset.worldPlayer === 'true');
+    items = renderMap(geometry, markers, repository, navigation, history, v3?.ready?v3MarkerArt(camera):artwork?.markerArt, !v3?.ready && $('show-roads').checked, document.body.dataset.worldPlayer === 'true', currentDestination ? [currentDestination.id,...adjacentIds] : []);
     if (document.body.dataset.worldPlayer === 'true') {
       let routeLayer = geometry.querySelector('[data-travel-routes]');
       if (!routeLayer) {

@@ -73,7 +73,7 @@ function updateMarkers(scene, items, interactive, repository, viewport, art) {
     if (at !== button) scene.markers.insertBefore(button, at ?? null);
   });
 }
-export function renderMap(geometry, markers, repository, navigation, previous = [], art = null, roadsEnabled = true, preserveLocalities = false) {
+export function renderMap(geometry, markers, repository, navigation, previous = [], art = null, roadsEnabled = true, preserveLocalities = false, priorityIds = []) {
   const { camera, view } = navigation.getState();
   const { width, height } = camera.viewport;
   geometry.setAttribute('viewBox', `0 0 ${width} ${height}`);
@@ -107,7 +107,17 @@ export function renderMap(geometry, markers, repository, navigation, previous = 
   }
   const region = repository.getRegion(view.regionId);
   const values = regionCandidates(repository, navigation, region.regionId).filter(d => preserveLocalities || view.kind === 'region' || d.id === view.destinationId);
-  const items = buildClusters(projectCandidates(getVisibleCandidates(values, region.regionId, camera), camera), previous);
+  let items;
+  if (preserveLocalities && priorityIds.length) {
+    const priority = new Set(priorityIds);
+    const forced = priorityIds.map(id => repository.getDestination(id)).filter(Boolean).map(d => ({
+      id:d.id,regionId:d.regionId,x:d.x,y:d.y,category:d.category,access:'accessible',radius:22
+    }));
+    const singles = forced.flatMap(d => buildClusters(projectCandidates(getVisibleCandidates([d],d.regionId,camera),camera)));
+    const remaining = projectCandidates(getVisibleCandidates(values.filter(d=>!priority.has(d.id)),region.regionId,camera),camera)
+      .filter(d=>!singles.some(s=>Math.hypot(s.anchor.x-d.screen.x,s.anchor.y-d.screen.y)<48));
+    items = [...buildClusters(remaining,previous.map(g=>g.filter(id=>!priority.has(id))).filter(g=>g.length)),...singles];
+  } else items = buildClusters(projectCandidates(getVisibleCandidates(values, region.regionId, camera), camera), previous);
   updateMarkers(scene, items, preserveLocalities || view.kind === 'region', repository, camera.viewport, art);
   return items;
 }
