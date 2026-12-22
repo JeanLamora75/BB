@@ -163,10 +163,15 @@ async function start() {
   const travelAvailable=id=>!travelBusy&&travelResult?.status!=='pending_choice'&&!travelOptions?.pendingTravelId&&destinationOption(id)?.available===true;
   const travelLabel = id => id === currentDestination?.id ? 'Position actuelle' : adjacentIds.has(id) ? (travelAvailable(id)?'Connexion directe — voyage disponible':'Connexion directe — voyage indisponible') : 'Voyage direct interdit';
   const playerTravelView = document.body.dataset.worldPlayer === 'true';
-  const playerBounds = {x:0,y:0,width:1448,height:1086};
+  function playerBoundsFor(regionId) {
+    const region=repository.getRegion(regionId);
+    const b=region.viewBounds??region.geometryBounds;
+    const x=Math.min(0,b.x),y=Math.min(0,b.y);
+    return {x,y,width:Math.max(1448,b.x+b.width)-x,height:Math.max(1086,b.y+b.height)-y};
+  }
   function fitTravelDestinations() {
     if (!currentDestination) return;
-    if (playerTravelView) navigation.setPresentationBounds(playerBounds);
+    if (playerTravelView) navigation.setPresentationBounds(playerBoundsFor(navigation.getState().view.regionId));
     const {camera} = navigation.getState();
     const points = [currentDestination,...(playerTravelView?[...adjacentIds].map(id=>repository.getDestination(id)).filter(Boolean):[])];
     const xs=points.map(p=>p.x),ys=points.map(p=>p.y);
@@ -297,9 +302,10 @@ async function start() {
     if(artwork){
       if(load && (!v3 || (!v3.enabled && !map.hasAttribute('data-initial-loading')) || document.body.dataset.worldPlayer !== 'true'))void artwork.show(mapId,$('profile').value,$('frame').checked,camera,window.devicePixelRatio,navigator.connection);
       const frame=artwork.presentationFrame;
-      const bounds=playerTravelView && view.kind!=='world'?playerBounds:frame?.mapId===mapId?presentationBounds(frame):null;
+      const bounds=playerTravelView && view.kind!=='world'?playerBoundsFor(view.regionId):frame?.mapId===mapId?presentationBounds(frame):null;
       const result=navigation.setPresentationBounds(bounds);
-      if(!result.ok)throw Error('Cadrage décoratif incompatible');
+      if(!result.ok && !playerTravelView)throw Error('Cadrage décoratif incompatible');
+      if(!result.ok)console.warn('[WorldMap] Cadrage décoratif incompatible : caméra conservée');
       camera=result.state.camera;
       artwork.paint(camera);
     }
