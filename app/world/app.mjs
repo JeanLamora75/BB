@@ -152,14 +152,15 @@ async function start() {
   const demoScenario = isLab ? (await import('../../lab/world/demo.mjs')).demoScenario : null;
   const navigation = new Navigation(repository, isLab && !isTravelQualification ? demoScenario(repository, 'S01') : geographicView(repository), viewport());
   let qualificationOrigin = null;
-  let qualificationConnections = null, qualificationError = '';
+  let qualificationConnections = null, qualificationCandidate = null, qualificationError = '';
   if (isTravelQualification) {
     try {
       const response = await fetch(new URL('../../data/world/networks/candidates/T2/travel-candidate.json',import.meta.url));
       if (!response.ok) throw Error('Réseau fonctionnel indisponible');
       const candidate = await response.json();
       if(candidate.schema!=='bb-travel-candidate-v1'||!Array.isArray(candidate.connections)) throw Error('Réseau fonctionnel incompatible');
-      qualificationConnections = candidate.connections;
+      qualificationCandidate = candidate;
+      qualificationConnections = [...candidate.connections];
     } catch(error) { qualificationError = error.message; }
   }
   let travelOptions=await readTravelOptions();
@@ -638,6 +639,19 @@ async function start() {
     if(seen.size!==ids.size) errors.push('Réseau non connexe : '+seen.size+'/'+ids.size+' localités.');
     return {errors,pairs:links.size/2};
   }
+  function exportQualification() {
+    const check=validateQualification();
+    if(check.errors.length||!qualificationCandidate) return;
+    const connections=[...qualificationConnections].sort((a,b)=>a.origin.localeCompare(b.origin)||a.destination.localeCompare(b.destination));
+    const degrees=new Map(repository.getDestinations().map(d=>[d.id,0]));
+    for(const c of connections) degrees.set(c.origin,degrees.get(c.origin)+1);
+    const report={towns:degrees.size,directedConnections:connections.length,asymmetric:0,isolated:[],maxDegree:Math.max(...degrees.values()),incompatibleLegacy:qualificationCandidate.incompatibleLegacy.length,maritime:connections.filter(c=>c.maritime).length,portTransfer:connections.filter(c=>c.portTransfer).length};
+    const output={...qualificationCandidate,report,connections};
+    const blob=new Blob([JSON.stringify(output,null,2)+'\\n'],{type:'application/json'});
+    const url=URL.createObjectURL(blob), link=document.createElement('a');
+    link.href=url;link.download='travel-candidate.json';document.body.append(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
   function editQualification(remove) {
     const a=qualificationOrigin,b=qualificationTarget;
     if(!a||!b||a===b||!qualificationConnections) return;
@@ -711,6 +725,10 @@ async function start() {
         if(qualificationNotice) context('Brouillon',[qualificationNotice]);
         const check=validateQualification();
         context('Intégrité du brouillon',check.errors.length?[check.errors.length+' anomalie(s) — export interdit.',...check.errors.slice(0,8)]:[check.pairs+' connexions bidirectionnelles — réseau valide.']);
+        const exportButton=document.createElement('button');
+        exportButton.type='button';exportButton.textContent='Exporter le réseau JSON';
+        exportButton.disabled=check.errors.length>0||!qualificationCandidate;
+        exportButton.addEventListener('click',exportQualification);panel.append(exportButton);
         context('Attention',['Modifications temporaires : ne pas recharger avant export.']);
       }
       return;
