@@ -36,8 +36,8 @@ call :installlocal
 if errorlevel 1 echo [BB] Installation V3 non effectuee. Legacy reste disponible.
 :launch
 echo [BB] World - fermer cette fenetre pour arreter le serveur.
-set "BB_WORLD_MODE="
-if /i "%~1"=="--lab" set "BB_WORLD_MODE=--lab"
+set "BB_WORLD_MODE=--lab"
+if /i "%~1"=="--atlas" set "BB_WORLD_MODE="
 node scripts/world/runtime/serve-pc.mjs 3008 --open %BB_WORLD_MODE%
 if errorlevel 1 goto :failed
 exit /b 0
