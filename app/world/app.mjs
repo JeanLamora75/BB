@@ -348,18 +348,20 @@ async function start() {
     finally{presenceBusy=false;}
   }
   function showImmersiveTravel(){
-    if(!travelResult?.narrative){if(presenceTimer!==null){clearInterval(presenceTimer);presenceTimer=null;}return false;}
-    if(travelResult.status==='completed'){if(presenceTimer!==null){clearInterval(presenceTimer);presenceTimer=null;}}
+    const preview=!travelResult&&confirmingDestinationId&&travelOptions?.presentation;
+    if(!travelResult?.narrative&&!preview){if(presenceTimer!==null){clearInterval(presenceTimer);presenceTimer=null;}return false;}
+    if(!travelResult||travelResult.status==='completed'){if(presenceTimer!==null){clearInterval(presenceTimer);presenceTimer=null;}}
     else if(presenceTimer===null){presenceTimer=setInterval(()=>void recoverImmersiveTravel(),10000);}
     if(!immersiveModal){
       const css=document.createElement('link');css.rel='stylesheet';css.href='/static/roughby-event-modal.css';document.head.append(css);
-      immersiveModal=createTravelModal({onAdvance:advanceImmersive,onChoice:async(travel,code)=>{await submitTravelChoice(code);if(choiceCommand)throw Error('Choix non confirmé');},onAcknowledge:async travel=>{
+      immersiveModal=createTravelModal({onStart:async preview=>{await submitDeparture(preview.destinationId);if(!travelResult)throw Error(travelMessage||'Départ non confirmé');if(travelResult.narrative?.status==='OPENING')await advanceImmersive(travelResult);},onCancel:async()=>{if(departureCommand)throw Error('Départ non confirmé');confirmingDestinationId=null;draw();},onAdvance:advanceImmersive,onChoice:async(travel,code)=>{await submitTravelChoice(code);if(choiceCommand)throw Error('Choix non confirmé');},onAcknowledge:async travel=>{
         const response=await fetch('/api/club/travel/acknowledge',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({travelId:travel.travelId,csrf:travelOptions.csrf})});
         if(!response.ok)throw Error('Bilan non confirmé');
         await exploreArrival();
         if(travelResult)throw Error('Position non confirmée');
       }});
     }
+    if(preview)return immersiveModal.prepare({...travelOptions,destinationId:confirmingDestinationId,destinationName:repository.getDestination(confirmingDestinationId)?.americanName??confirmingDestinationId,commandPending:!!departureCommand});
     return immersiveModal.present(travelResult);
   }
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)void recoverImmersiveTravel();});
