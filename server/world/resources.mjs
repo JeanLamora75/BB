@@ -23,7 +23,7 @@ const ornaments=[
   'PAN01-panneau-destination','PAN02-panneau-contextuel','PAN03-bandeau-titre','PAN04-plaquette-identification','HDR01-RB-atlas-du-monde'
 ];
 const exact=new Set([
-  ...['coins','fatigue','duration'].map(s=>'/assets/ui/icons/'+s+'.svg'),
+  ...['coins','fatigue','duration','map-overview'].map(s=>'/assets/ui/icons/'+s+'.svg'),
   ...['stadium','tavern','shop','blacksmith','apothecary','inn','fallback'].map(s=>'/assets/ui/icons/locations/'+s+'.webp'),
   ...['mountain','fortified','forest','port','plains','desert','fallback'].map(s=>'/assets/ui/illustrations/localities/locality-'+s+'.webp'),
   ...ui.map(s=>'/app/world/'+s),...runtime.map(s=>'/dist/world/'+s),
