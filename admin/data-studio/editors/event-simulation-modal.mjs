@@ -3,7 +3,7 @@ import {createEventModal} from '/app/shared/event-modal.mjs';
 // Presentation adapter only: the existing simulator owns all fictitious state and resolution.
 export function createEventSimulationModal({onStart,onChoice,onInterrupt,onComplete=()=>{},translate=k=>k,illustrationCatalog=null}={}){
  if(typeof onStart!=='function'||typeof onChoice!=='function')throw new TypeError('Simulation callbacks required');
- let configuration=null,queue=[],pendingResult=null,history=[];
+ let configuration=null,queue=[],pendingResult=null,history=[],choiceLabels=new Map();
  const message=(key,fallback='')=>key?(translate(key)||fallback):fallback;
  const signed=n=>(n>0?'+':'')+new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1}).format(n);
  function describeEffect(e){
@@ -70,13 +70,14 @@ export function createEventSimulationModal({onStart,onChoice,onInterrupt,onCompl
      rows.push({label:'Fatigue moyenne finale',value:average.toFixed(1)+' / 100'});
      if(Number.isFinite(configuration.initialFatigue))rows.push({label:'Variation moyenne réelle',value:signed(average-configuration.initialFatigue)+' points'});
     }
-    modal.present({status:'COMPLETED',illustrationCatalog,illustrationCode:configuration.closing_illustration_code,narrative:{heading:message(configuration.closing_title_key,'Simulation terminée'),text:message(configuration.closing_description_key)},summary:{rows,automatic:result.executionMode==='automatic',automaticChoices:result.automaticChoices??[]},progression:{type:'complete',label:'Revenir au simulateur'}});
+    modal.present({status:'COMPLETED',illustrationCatalog,illustrationCode:configuration.closing_illustration_code,narrative:{heading:message(configuration.closing_title_key,'Simulation terminée'),text:message(configuration.closing_description_key)},summary:{rows,automatic:result.executionMode==='automatic',automaticChoices:(result.automaticChoices??[]).map(code=>choiceLabels.get(code)??'Choix automatique')},progression:{type:'complete',label:'Revenir au simulateur'}});
    }
  }
  return {
-  open(event,state){configuration={...event,treasury:state.treasury,initialFatigue:state.roster?.length?state.roster.reduce((sum,p)=>sum+p.fatigue,0)/state.roster.length:null};queue=[];pendingResult=null;history=[];interrupt.hidden=true;opening();modal.open();},
+  open(event,state){configuration={...event,treasury:state.treasury,initialFatigue:state.roster?.length?state.roster.reduce((sum,p)=>sum+p.fatigue,0)/state.roster.length:null};queue=[];pendingResult=null;history=[];choiceLabels.clear();interrupt.hidden=true;opening();modal.open();},
   presentResult(result){
    pendingResult=result;
+   for(const choice of result.choices??[])choiceLabels.set(choice.code,message(choice.name_key,'Choix automatique'));
    history.push(...(result.trace??[]));
    queue=result.executionMode==='automatic'?[]:(result.cascade??[]).filter(step=>step.presentation?.narrativeMode==='narrative');
    advancePresentation();
