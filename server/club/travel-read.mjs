@@ -51,6 +51,13 @@ export function createTravelReadService(pool){
  },async options(accountId){
   const club=await readTravelClub(pool,accountId);
   const destinations=await readAdjacentDestinations(pool,club.current_destination_id);
+  let panoramas={};
+  try {
+   const {rows}=await pool.query('SELECT id,panorama_code FROM public.destinations WHERE id=ANY($1::text[])',[[club.current_destination_id,...destinations.map(d=>d.id)]]);
+   panoramas=Object.fromEntries(rows.map(d=>[d.id,d.panorama_code]));
+  } catch(error) {
+   console.warn('[WorldMap] Lecture des panoramas indisponible :',error.code??'unknown');
+  }
   let places=null;
   try {
    const result=await pool.query('SELECT id,name_key,place_type_code FROM public.places WHERE destination_id=$1 ORDER BY id',[club.current_destination_id]);
@@ -74,7 +81,7 @@ export function createTravelReadService(pool){
     if(!check.available){reason='resolution_unavailable';reasonDetail=check.reason;}
    }catch(error){if(![400,404,409].includes(error.status))throw error;reason='invalid_configuration';}
   }
-  return {...(config?travelPresentation(config):{}),currentDestinationId:club.current_destination_id,places,treasury:club.treasury,treasuryCost:config?.treasuryCost??null,fatigueCost:config?.fatigueCost??null,pendingTravelId:pending?.id??null,unacknowledgedTravelId:summary?.id??null,destinations:destinations.map(d=>({...d,available:reason===null,reason,reasonDetail}))};
+  return {...(config?travelPresentation(config):{}),currentDestinationId:club.current_destination_id,places,panoramas,treasury:club.treasury,treasuryCost:config?.treasuryCost??null,fatigueCost:config?.fatigueCost??null,pendingTravelId:pending?.id??null,unacknowledgedTravelId:summary?.id??null,destinations:destinations.map(d=>({...d,available:reason===null,reason,reasonDetail}))};
  },async pending(accountId){
   return transaction(pool,async client=>{
    await client.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
