@@ -630,7 +630,21 @@ async function start() {
             const conditions = [];
             if(Number.isFinite(travelOptions.treasuryCost)) conditions.push('Coût : '+travelOptions.treasuryCost+' PO');
             if(Number.isFinite(travelOptions.fatigueCost)) conditions.push('Fatigue : +'+travelOptions.fatigueCost+' / joueur (max. 100)');
-            if(conditions.length) context('Conditions du voyage',conditions);
+            if(conditions.length && document.body.dataset.worldPlayer === 'true') {
+              const section = document.createElement('section');
+              section.className = 'wm-travel-conditions';
+              const heading = document.createElement('h3');
+              heading.textContent = 'Conditions du voyage';
+              section.append(heading);
+              for(const [code,value] of [['coins',Number.isFinite(travelOptions.treasuryCost)?'Coût : '+travelOptions.treasuryCost+' PO':null],['fatigue',Number.isFinite(travelOptions.fatigueCost)?'Fatigue : +'+travelOptions.fatigueCost+' / joueur (max. 100)':null]]) {
+                if(value===null)continue;
+                const line=document.createElement('div'),icon=document.createElement('img'),label=document.createElement('span');
+                icon.alt='';icon.src='/assets/ui/icons/'+code+'.svg';
+                icon.addEventListener('error',()=>{icon.hidden=true;},{once:true});
+                label.textContent=value;line.append(icon,label);section.append(line);
+              }
+              panel.append(section);
+            } else if(conditions.length) context('Conditions du voyage',conditions);
           }
           if(confirmingDestinationId===view.destinationId&&travelAvailable(view.destinationId)){
             context('Confirmer le voyage',[
