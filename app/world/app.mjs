@@ -530,6 +530,11 @@ async function start() {
     } else if (view.kind === 'region') {
       title.textContent = repository.getRegion(view.regionId).name;
       const list = navigation.getDestinationsForRegion();
+      if (document.body.dataset.worldPlayer === 'true' && currentDestination && !groupMembers) {
+        title.textContent = currentDestination.americanName;
+        context('Position actuelle', ['Sélectionnez une destination accessible sur la carte pour préparer votre voyage.']);
+        return;
+      }
       if (currentDestination) {
         context('Position actuelle', [currentDestination.americanName]);
         context('Destinations directement reliées', [...adjacentIds].map(id => repository.getDestination(id)?.americanName).filter(Boolean));
