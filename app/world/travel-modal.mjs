@@ -23,7 +23,7 @@ export function createTravelModal({onAdvance,onChoice,onAcknowledge,onStart,onCa
   current=travel;
   const n=travel.narrative,p=travel.presentation??{},automatic=n.executionMode==='automatic';
   const status=automatic&&n.status!=='COMPLETED'?'RESOLVING':n.status;
-  const view={status,illustrationCatalog:p.illustrationCatalog,resources:{treasury:travel.treasury}};
+  const view={status,illustrationCatalog:p.illustrationCatalog,resources:status==='COMPLETED'?{}:{treasury:travel.treasury}};
   if(status==='OPENING'){
    view.illustrationCode=p.opening?.illustrationCode;
    view.narrative={heading:label(p.opening?.titleKey,'Préparation du voyage'),text:label(p.opening?.descriptionKey)};
