@@ -25,6 +25,10 @@ if (isTravelQualification) {
     body[data-travel-qualification="true"] #panel {min-width:300px}
     body[data-travel-qualification="true"] #panel-body {font-size:15px;line-height:1.45}
     body[data-travel-qualification="true"] header a {color:#ffe0a0}
+    [data-qualification-state="origin"] {filter:drop-shadow(0 0 5px #fff)}
+    [data-qualification-state="linked"] {filter:drop-shadow(0 0 5px #ffcf52)}
+    [data-qualification-state="possible"] {filter:drop-shadow(0 0 5px #55e783)}
+    [data-qualification-state="blocked"] {opacity:.55;filter:grayscale(.85)}
   `;
   document.head.append(style);
 }
@@ -354,6 +358,14 @@ async function start() {
       const routes = (qualificationConnections??[]).filter(c=>c.origin===qualificationOrigin);
       if(v3?.ready && v3RouteGeometry && qualificationOrigin) renderV3TravelRoutes(layer,camera.getMatrix(),v3RouteGeometry,qualificationOrigin,routes.map(c=>c.destination),null,new Map(routes.map(c=>[c.destination,c.segments])));
       else layer.replaceChildren();
+      const linked=new Set(routes.map(c=>c.destination)), reachable=qualificationOrigin?qualificationReach(qualificationOrigin):new Set();
+      const byId=new Map(items.map(item=>[item.id,item]));
+      for(const node of markers.children){
+        const item=byId.get(node.dataset.item);
+        if(!qualificationOrigin||item?.count!==1)continue;
+        const id=item.memberIds[0];
+        node.dataset.qualificationState=id===qualificationOrigin?'origin':linked.has(id)?'linked':reachable.has(id)?'possible':'blocked';
+      }
     }
     if (document.body.dataset.worldPlayer === 'true') {
       let routeLayer = geometry.querySelector('[data-travel-routes]');
@@ -756,6 +768,7 @@ async function start() {
         const target=document.createElement('select');
         target.setAttribute('aria-label','Localité à relier');
         target.append(new Option('Choisir une destination…',''));
+        context('Légende',['Blanc : référence · Or : reliée','Vert : ajout possible · Gris : non raccordable']);
         const reachable=qualificationReach(qualificationOrigin);
         const linked=new Set(routes.map(c=>c.destination));
         for(const [label,predicate] of [['Connexions existantes',id=>linked.has(id)],['Ajouts possibles',id=>!linked.has(id)&&reachable.has(id)],['Non raccordables directement',id=>!linked.has(id)&&!reachable.has(id)]]){
