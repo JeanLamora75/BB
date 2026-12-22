@@ -10,7 +10,7 @@ const groups={
  'Statistiques':'xp reputation matches_played touchdowns completions interceptions casualties mvp_awards knockouts kills catches ejections'.split(' '),
  'Portrait':['portrait_path','portrait_config']
 };
-const labels={situation:'Situation sportive',first_name:'Prénom',last_name:'Nom',nickname:'Surnom',gender:'Sexe',age:'Âge',birthplace_id:'Lieu de naissance',height_cm:'Taille (cm)',weight_kg:'Poids (kg)',race_id:'Race',position_id:'Poste',profile_id:'Profil',ma:'MA',st:'ST',ag:'AG',av:'AV',skills:'Compétences',fatigue:'Fatigue',morale:'Moral',injury_code:'Blessure',injury_until:'Fin de blessure (ISO)',niggling_injuries:'Blessures persistantes',team_id:'Équipe',is_captain:'Capitaine',status:'Statut',player_type:'Type',value:'Valeur',salary:'Salaire',xp:'XP',reputation:'Réputation',matches_played:'Matchs',touchdowns:'Touchdowns',completions:'Passes réussies',interceptions:'Interceptions',casualties:'Sorties',mvp_awards:'MVP',knockouts:'KO',kills:'Joueurs tués',catches:'Réceptions',ejections:'Expulsions',portrait_path:'Chemin du portrait',portrait_config:'Configuration du portrait',id:'UUID',created_at:'Création',updated_at:'Modification'};
+const labels={club_situation:'Club / Situation',situation:'Situation sportive',first_name:'Prénom',last_name:'Nom',nickname:'Surnom',gender:'Sexe',age:'Âge',birthplace_id:'Lieu de naissance',height_cm:'Taille (cm)',weight_kg:'Poids (kg)',race_id:'Race',position_id:'Poste',profile_id:'Profil',ma:'MA',st:'ST',ag:'AG',av:'AV',skills:'Compétences',fatigue:'Fatigue',morale:'Moral',injury_code:'Blessure',injury_until:'Fin de blessure (ISO)',niggling_injuries:'Blessures persistantes',team_id:'Équipe',is_captain:'Capitaine',status:'Statut',player_type:'Type',value:'Valeur',salary:'Salaire',xp:'XP',reputation:'Réputation',matches_played:'Matchs',touchdowns:'Touchdowns',completions:'Passes réussies',interceptions:'Interceptions',casualties:'Sorties',mvp_awards:'MVP',knockouts:'KO',kills:'Joueurs tués',catches:'Réceptions',ejections:'Expulsions',portrait_path:'Chemin du portrait',portrait_config:'Configuration du portrait',id:'UUID',created_at:'Création',updated_at:'Modification'};
 const required='first_name gender age race_id position_id ma st ag av value'.split(' ');
 const positive='age height_cm weight_kg ma st ag av'.split(' ');
 const counters=['fatigue','niggling_injuries',...groups.Statistiques];
@@ -19,7 +19,7 @@ const relation={race_id:'races',position_id:'positions',profile_id:'profiles',in
 const locked=['team_id','is_captain','id','created_at','updated_at'];
 const statuses={active:'Actif',retired:'Retraité',dead:'Décédé'};
 const types={regular:'Régulier',mercenary:'Mercenaire',star_player:'Star Player',journeyman:'Journalier'};
-const defaultCols=['first_name','race_id','position_id','ma','st','ag','av','xp','fatigue','morale','value','status'];
+const defaultCols=['first_name','race_id','position_id','club_situation','ma','st','ag','av','xp','fatigue','morale','value','status'];
 const h=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 const btn=(text,action,secondary=false)=>{const e=h('button',text,secondary?'secondary':'');e.type='button';e.onclick=action;return e;};
 const field=(label,control)=>{const e=h('label');e.append(h('span',label),control);return e;};
@@ -41,6 +41,7 @@ export function attachPlayers({panel,api:transport,contentLanguage}){
  const query=new URLSearchParams({page:'1',limit:'25',sort:'first_name',dir:'asc'});
  let columns=defaultCols.slice();
  try{const p=JSON.parse(localStorage.getItem('bb.players.columns')||'null');if(Array.isArray(p)){columns=p.filter(k=>defaultCols.concat(['age','reputation','id','created_at','updated_at']).includes(k));if(localStorage.getItem('bb.players.columns.health.v1')!=='1'){const i=columns.indexOf('xp');const j=columns.indexOf('value');columns.splice(i>=0?i+1:j>=0?j:columns.length,0,...['fatigue','morale'].filter(k=>!columns.includes(k)));localStorage.setItem('bb.players.columns',JSON.stringify(columns));localStorage.setItem('bb.players.columns.health.v1','1');}}const n=localStorage.getItem('bb.players.limit');if(['25','50','100'].includes(n))query.set('limit',n);}catch{}
+ try{if(localStorage.getItem('bb.players.columns.club.v1')!=='1'){if(!columns.includes('club_situation')){const i=columns.indexOf('position_id');columns.splice(i>=0?i+1:1,0,'club_situation');}localStorage.setItem('bb.players.columns',JSON.stringify(columns));localStorage.setItem('bb.players.columns.club.v1','1');}}catch{}
  if(!columns.includes('first_name'))columns.unshift('first_name');
  const msg=h('p');msg.setAttribute('role','status');
  const tr=(k,v)=>{if(v===null||v===undefined||v==='')return '—';if(k==='status')return statuses[v]??v;if(k==='player_type')return types[v]??v;if(relation[k]){const one=id=>{const e=catalog?.[relation[k]]?.find(x=>x.id===id);return e?.labels?.[contentLanguage.language]??e?.label??id;};return Array.isArray(v)?v.map(one).join(', '):one(v);}return typeof v==='object'?JSON.stringify(v):typeof v==='boolean'?(v?'Oui':'Non'):String(v);};
