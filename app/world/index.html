@@ -12,6 +12,12 @@
   <link rel="stylesheet" href="./styles/wm-da05-assembly.css">
   <link rel="stylesheet" href="./styles/wm-da05-finish.css">
   <link rel="stylesheet" href="./styles/wm-da05-polish.css">
+  <style>
+    #map[data-initial-loading] { background: #191d23 !important; }
+    #map[data-initial-loading] > :not(#map-loading) { visibility: hidden !important; }
+    #map-loading { display: none; }
+    #map[data-initial-loading] > #map-loading { display: grid; position: absolute; inset: 0; place-items: center; color: #e4d7b8; background: #191d23; z-index: 100; }
+  </style>
 </head>
 <body class="wm-medieval" data-view="world" data-mode="player">
   <header>
@@ -44,7 +50,7 @@
       </nav>
       <details class="map-help"><summary>Aide à la navigation</summary><p id="map-help">Sélectionnez une région ou une destination sur la carte ou dans la liste. Au clavier, utilisez Tab puis Entrée ou Espace ; les boutons permettent de déplacer et zoomer la carte.</p></details>
       </div>
-      <div class="wm-map-frame"><div id="map" role="group" aria-label="Carte interactive" aria-describedby="map-help"><div id="artwork" aria-hidden="true"></div><canvas id="v3-artwork" aria-hidden="true" hidden style="position:absolute;inset:0;pointer-events:none"></canvas><svg id="geometry" aria-hidden="true"></svg><div id="markers"></div></div></div>
+      <div class="wm-map-frame"><div id="map" data-initial-loading role="group" aria-label="Carte interactive" aria-describedby="map-help"><div id="artwork" aria-hidden="true"></div><canvas id="v3-artwork" aria-hidden="true" hidden style="position:absolute;inset:0;pointer-events:none"></canvas><svg id="geometry" aria-hidden="true"></svg><div id="markers"></div><div id="map-loading" role="status">Chargement de la carte…</div></div></div>
     </section>
     <aside id="panel" class="wm-panel" aria-labelledby="panel-title">
       <p id="panel-kind" class="wm-plaque">Carte du monde</p>
