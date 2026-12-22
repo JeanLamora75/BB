@@ -1,4 +1,4 @@
-import { renderTravelRoutes } from '../../dist/world/presentation/road-layer.mjs';
+import { renderTravelRoutes, renderV3TravelRoutes } from '../../dist/world/presentation/road-layer.mjs';
 import {createTravelModal} from './travel-modal.mjs';
 import { WorldRepository } from '../../dist/world/repository.js';
 import { Navigation } from '../../dist/world/navigation.js';
@@ -214,6 +214,18 @@ async function start() {
   const artwork=boot?new Artwork(boot,base,$('artwork'),status,()=>{if(!drawing)drawMap(false)}):null;
   const cartography=$('cartography'), v3Status=$('v3-status');
   let v3=null,modeGeneration=0,v3Symbols={},symbolController=null;
+  let v3RouteGeometry=null, v3RouteRequest=null;
+  function loadV3RouteGeometry(){
+    if(document.body.dataset.worldPlayer!=='true'||v3RouteRequest)return;
+    v3RouteRequest=fetch(new URL('v3/route-geometry.json',base)).then(response=>{
+      if(!response.ok)throw Error('Géométrie V3 indisponible');
+      return response.json();
+    }).then(network=>{
+      if(network.schema!=='GEN06.5-T2-active-view-v1'||!network.nodes||!Array.isArray(network.edges))throw Error('Géométrie V3 incompatible');
+      v3RouteGeometry=network;
+      if(v3?.ready&&!drawing)drawMap(false);
+    }).catch(error=>console.warn('WorldMap : surlignage V3 indisponible',error));
+  }
   function releaseV3Symbols(){symbolController?.abort();symbolController=null;for(const x of Object.values(v3Symbols))URL.revokeObjectURL(x.url);v3Symbols={}}
   async function loadV3Symbols(){
     const ctl=new AbortController();symbolController=ctl;const pending={};
@@ -229,7 +241,7 @@ async function start() {
     cartography.disabled=true;
     if(artwork)v3=new V3Artwork(new URL('v3/',base),$('v3-artwork'),{
       onFrame:()=>{if(!drawing&&v3?.ready)refreshV3Symbols()},
-      onReady:()=>{v3Status.textContent='Cartographie standard';map.dataset.cartography='v3';if(!drawing)drawMap(false);map.removeAttribute('data-initial-loading')},
+      onReady:()=>{loadV3RouteGeometry();v3Status.textContent='Cartographie standard';map.dataset.cartography='v3';if(!drawing)drawMap(false);map.removeAttribute('data-initial-loading')},
       onError:error=>{releaseV3Symbols();modeGeneration++;delete map.dataset.cartography;v3Status.textContent='Cartographie standard indisponible — rendu de secours : '+error.message;map.removeAttribute('data-initial-loading');if(!drawing)drawMap(true)}
     });
   }
@@ -290,8 +302,11 @@ async function start() {
         geometry.insertBefore(routeLayer,geometry.querySelector('[data-label-layer]'));
       }
       if (currentDestination && view.kind !== 'world') {
-        renderTravelRoutes(routeLayer,camera.getMatrix(),currentDestination.id,
-          [...adjacentIds].filter(travelAvailable),confirmingDestinationId ?? view.destinationId);
+        const targets=[...adjacentIds].filter(travelAvailable),selected=confirmingDestinationId ?? view.destinationId;
+        if(v3?.ready){
+          if(v3RouteGeometry)renderV3TravelRoutes(routeLayer,camera.getMatrix(),v3RouteGeometry,currentDestination.id,targets,selected);
+          else routeLayer.replaceChildren();
+        }else renderTravelRoutes(routeLayer,camera.getMatrix(),currentDestination.id,targets,selected);
       } else routeLayer.replaceChildren();
       const byId = new Map(items.map(item => [item.id, item]));
       for (const node of markers.children) {
