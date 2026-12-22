@@ -35,11 +35,12 @@ const prefix='/app/world/assets/';
 const legacyManifest='assets/world/cartography/manifests/legacy.json';
 const v3Root='assets/world/cartography/runtime/v3/qualified-c05/';
 const v3Manifest=v3Root+'v3-experimental.json';
+const v3RouteGeometry='data/world/networks/candidates/T2/T2-vue-active.json';
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml'};
 export const worldFramePolicy="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; connect-src 'self'; base-uri 'none'; frame-ancestors 'self'; form-action 'none'";
 export function isWorldResource(path){
-  return exact.has(path)||path===prefix+'manifest.json'||path===prefix+'v3/v3-experimental.json'||
+  return exact.has(path)||path===prefix+'manifest.json'||path===prefix+'v3/v3-experimental.json'||path===prefix+'v3/route-geometry.json'||
     /^\/app\/world\/assets\/v3\/tiles\/(?:terrain|maritime|terrestrial)\/Z(?:-1|0|1|2)\/\d+-\d+\.png$/.test(path)||
     /^\/app\/world\/assets\/(?:maps|markers)\/world-lab-run-v1\/[a-zA-Z0-9_/-]+\.webp$/.test(path);
 }
@@ -66,6 +67,12 @@ export function createWorldResources(root){
     if(!isWorldResource(path))throw Error('Ressource World refusée');
     if(path===prefix+'manifest.json') return (await legacy()).bytes;
     if(path===prefix+'v3/v3-experimental.json') return (await v3()).bytes;
+    if(path===prefix+'v3/route-geometry.json'){
+      const {manifest}=await v3();
+      const bytes=await safeRead(v3RouteGeometry);
+      if(sha(bytes)!==manifest.networkRef.sha256)throw Error('Intégrité géométrie V3');
+      return bytes;
+    }
     if(path.startsWith(prefix+'v3/tiles/')){
       const name=path.slice((prefix+'v3/tiles/').length);
       const {manifest}=await v3();
