@@ -109,8 +109,9 @@ export async function migrateGameSchema(admin,secrets,target) {
           GRANT SELECT(code,type,target,metric,reference_code,value,modality,duration,duration_condition_code,archived) ON public.effects TO ${role}`);
         await db.query(`GRANT EXECUTE ON FUNCTION bb_game.lock_training_club(uuid),bb_game.lock_training_player(uuid,uuid),bb_game.persist_training(uuid,uuid,jsonb),bb_game.read_command_receipt(uuid,uuid),bb_game.record_command_receipt(uuid,uuid,text,jsonb) TO ${role}`);
         await db.query(`GRANT EXECUTE ON FUNCTION bb_game.save_lineup(uuid,jsonb,jsonb) TO ${role}`);
+        await db.query(`ALTER TABLE public.destinations ADD COLUMN IF NOT EXISTS panorama_code text CHECK (panorama_code IN ('mountain','fortified','forest','port','plains','desert','fallback'))`);
         await db.query(`GRANT USAGE ON SCHEMA public TO ${role};
-          GRANT SELECT(id,american_name,category) ON public.destinations TO ${role};
+          GRANT SELECT(id,american_name,category,panorama_code) ON public.destinations TO ${role};
           GRANT SELECT(id,destination_id,name_key,place_type_code) ON public.places TO ${role};
           GRANT SELECT(id,first_name,last_name,race_id,position_id,ma,st,ag,av,club_id,injury_until,age,reputation,fatigue,morale,salary,status,profile_id,skills,xp,matches_played,touchdowns,completions,interceptions,casualties,mvp_awards,active_effects) ON public.players TO ${role};
           GRANT SELECT, INSERT, UPDATE(state,diagnostic,updated_at,draft,proofs) ON bb_game.club_initializations TO ${role};
