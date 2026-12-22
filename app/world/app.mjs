@@ -447,7 +447,7 @@ async function start() {
     else if(presenceTimer===null){presenceTimer=setInterval(()=>void recoverImmersiveTravel(),10000);}
     if(!immersiveModal){
       const css=document.createElement('link');css.rel='stylesheet';css.href='/static/roughby-event-modal.css';document.head.append(css);
-      immersiveModal=createTravelModal({onStart:async preview=>{await submitDeparture(preview.destinationId);if(!travelResult)throw Error(travelMessage||'Départ non confirmé');if(travelResult.narrative?.status==='OPENING')await advanceImmersive(travelResult);},onCancel:async()=>{if(departureCommand)throw Error('Départ non confirmé');confirmingDestinationId=null;draw();},onAdvance:advanceImmersive,onChoice:async(travel,code)=>{await submitTravelChoice(code);if(choiceCommand)throw Error('Choix non confirmé');},onAcknowledge:async travel=>{
+      immersiveModal=createTravelModal({onStart:async preview=>{await submitDeparture(preview.destinationId);if(!travelResult)throw Error(travelMessage||'Départ non confirmé');if(travelResult.narrative?.status==='OPENING')await advanceImmersive(travelResult);},onCancel:async()=>{if(departureCommand)throw Error('Départ non confirmé');confirmingDestinationId=null;if(document.body.dataset.worldPlayer==='true')returnToLocality();else draw();},onAdvance:advanceImmersive,onChoice:async(travel,code)=>{await submitTravelChoice(code);if(choiceCommand)throw Error('Choix non confirmé');},onAcknowledge:async travel=>{
         const response=await fetch('/api/club/travel/acknowledge',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({travelId:travel.travelId,csrf:travelOptions.csrf})});
         if(!response.ok)throw Error('Bilan non confirmé');
         await exploreArrival();
@@ -650,6 +650,7 @@ async function start() {
     else if(!isLab&&!isFounding&&key.startsWith('travel-choice:'))submitTravelChoice(key.slice(14));
     else if(!isLab&&!isFounding&&key.startsWith('travel-confirm:'))submitDeparture(key.slice(15));
     else if(!isLab&&!isFounding&&key==='travel-cancel'){
+      if(document.body.dataset.worldPlayer==='true'){returnToLocality();return;}
       const id=confirmingDestinationId;confirmingDestinationId=null;draw();focusKey('travel:'+id);
     }
     else if(key==='group:all')closeGroup();
@@ -665,10 +666,32 @@ async function start() {
     if (region && geometry.contains(region)) return `region:${region.dataset.region}`;
     return null;
   }
+  function returnToLocality() {
+    if (travelBusy || departureCommand || travelResult) return;
+    confirmingDestinationId = null;
+    clearGroup();
+    if (navigation.getState().view.kind === 'destination') {
+      transition(navigation.back());
+    } else {
+      draw();
+    }
+  }
   function selectTarget(target) {
     if (target.startsWith('region:')) { transition(navigation.selectRegion(target.slice(7))); return; }
     const item = items.find(i => i.id === target.slice(5));
     if (!item) return;
+    if (document.body.dataset.worldPlayer === 'true' && item.count === 1 && currentDestination) {
+      const id = item.memberIds[0];
+      if (travelBusy || departureCommand || travelResult) return;
+      if (id !== currentDestination.id && !travelAvailable(id)) {
+        status('Destination indisponible : déplacement impossible.');
+        return;
+      }
+      if (id === currentDestination.id) {
+        returnToLocality();
+        return;
+      }
+    }
     if (document.body.dataset.worldPlayer === 'true' && navigation.getState().view.kind === 'destination') {
       if (travelBusy || departureCommand || travelResult) return;
       if (!navigation.back().ok) return;
