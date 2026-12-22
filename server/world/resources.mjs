@@ -23,6 +23,7 @@ const ornaments=[
   'PAN01-panneau-destination','PAN02-panneau-contextuel','PAN03-bandeau-titre','PAN04-plaquette-identification','HDR01-RB-atlas-du-monde'
 ];
 const exact=new Set([
+  ...['coins','fatigue','duration'].map(s=>'/assets/ui/icons/'+s+'.svg'),
   ...['stadium','tavern','shop','blacksmith','apothecary','inn','fallback'].map(s=>'/assets/ui/icons/locations/'+s+'.webp'),
   ...['mountain','fortified','forest','port','plains','desert','fallback'].map(s=>'/assets/ui/illustrations/localities/locality-'+s+'.webp'),
   ...ui.map(s=>'/app/world/'+s),...runtime.map(s=>'/dist/world/'+s),
@@ -35,7 +36,7 @@ const legacyManifest='assets/world/cartography/manifests/legacy.json';
 const v3Root='assets/world/cartography/runtime/v3/qualified-c05/';
 const v3Manifest=v3Root+'v3-experimental.json';
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
-const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.png':'image/png','.webp':'image/webp'};
+const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml'};
 export const worldFramePolicy="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; connect-src 'self'; base-uri 'none'; frame-ancestors 'self'; form-action 'none'";
 export function isWorldResource(path){
   return exact.has(path)||path===prefix+'manifest.json'||path===prefix+'v3/v3-experimental.json'||
