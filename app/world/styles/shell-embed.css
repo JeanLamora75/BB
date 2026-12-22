@@ -8,3 +8,8 @@ body.wm-medieval > header::after { display:none !important; }
   body.wm-medieval { min-width:0; }
   body.wm-medieval main { max-width:100%; }
 }
+
+/* The authenticated world screen shares the game's parchment surface. */
+body.wm-medieval[data-world-context="official"]:not([data-founding="true"]) {
+  background: #ead4a5 url("../../../assets/ui/textures/parchment.webp") center / cover;
+}
