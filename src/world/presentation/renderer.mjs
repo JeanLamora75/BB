@@ -114,7 +114,11 @@ export function renderMap(geometry, markers, repository, navigation, previous = 
       id:d.id,regionId:d.regionId,x:d.x,y:d.y,category:d.category,access:'accessible',radius:22
     }));
     const singles = forced.flatMap(d => buildClusters(projectCandidates(getVisibleCandidates([d],d.regionId,camera),camera)));
-    const remaining = projectCandidates(getVisibleCandidates(values.filter(d=>!priority.has(d.id)),region.regionId,camera),camera)
+    // The player atlas is continuous: regionId here is only a density grouping key.
+    const allVisible = repository.getDestinations().filter(d=>!priority.has(d.id)).map(d=>({
+      id:d.id,regionId:region.regionId,x:d.x,y:d.y,category:d.category,access:'accessible',radius:22
+    }));
+    const remaining = projectCandidates(getVisibleCandidates(allVisible,region.regionId,camera),camera)
       .filter(d=>!singles.some(s=>Math.hypot(s.anchor.x-d.screen.x,s.anchor.y-d.screen.y)<48));
     items = [...buildClusters(remaining,previous.map(g=>g.filter(id=>!priority.has(id))).filter(g=>g.length)),...singles];
   } else items = buildClusters(projectCandidates(getVisibleCandidates(values, region.regionId, camera), camera), previous);
