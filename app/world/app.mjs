@@ -584,6 +584,51 @@ async function start() {
     }
     panel.append(list);
   }
+  let qualificationTarget = '';
+  let qualificationNotice = '';
+  function qualificationPath(origin,destination) {
+    if(!v3RouteGeometry) return null;
+    const adjacency=new Map();
+    for(const e of v3RouteGeometry.edges) {
+      if(e.category.startsWith('LM-')||e.category==='TM') continue;
+      for(const [a,b] of [[e.from,e.to],...(e.bidirectional?[[e.to,e.from]]:[])]) {
+        if(!adjacency.has(a)) adjacency.set(a,[]);
+        adjacency.get(a).push({to:b,e});
+      }
+    }
+    const best=new Map([[origin,{distance:0,segments:[],categories:[]}]]), pending=new Set([origin]);
+    while(pending.size) {
+      const a=[...pending].sort((x,y)=>best.get(x).distance-best.get(y).distance||x.localeCompare(y))[0];
+      pending.delete(a);
+      if(a===destination) return best.get(a);
+      if(a!==origin&&/^BB-D\\d+$/.test(a)) continue;
+      const prev=best.get(a);
+      for(const {to,e} of adjacency.get(a)||[]) {
+        const distance=prev.distance+e.lengthBB;
+        if(best.has(to)&&best.get(to).distance<=distance) continue;
+        best.set(to,{distance,segments:[...prev.segments,e.id],categories:[...prev.categories,e.category]}); pending.add(to);
+      }
+    }
+    return null;
+  }
+  function editQualification(remove) {
+    const a=qualificationOrigin,b=qualificationTarget;
+    if(!a||!b||a===b||!qualificationConnections) return;
+    const pair=c=>(c.origin===a&&c.destination===b)||(c.origin===b&&c.destination===a);
+    const existing=qualificationConnections.filter(pair);
+    if(remove) {
+      if(existing.some(c=>c.maritime||c.portTransfer)) {qualificationNotice='Liaison maritime protégée.';draw();return;}
+      qualificationConnections=qualificationConnections.filter(c=>!pair(c));
+      qualificationNotice='Connexion supprimée du brouillon.';
+    } else {
+      if(existing.length) return;
+      const forward=qualificationPath(a,b), reverse=qualificationPath(b,a);
+      if(!forward||!reverse) {qualificationNotice='Aucun itinéraire terrestre bidirectionnel sans localité intermédiaire.';draw();return;}
+      qualificationConnections.push({origin:a,destination:b,...forward,sources:['manual-qualification'],maritime:false,portTransfer:false},{origin:b,destination:a,...reverse,sources:['manual-qualification'],maritime:false,portTransfer:false});
+      qualificationNotice='Connexion ajoutée au brouillon.';
+    }
+    draw();
+  }
   function draw() {
     const { view, mode } = navigation.getState();
     $('back').disabled = view.kind === 'world'; $('lab-controls').hidden = !isLab || isTravelQualification || mode !== 'lab';
@@ -623,6 +668,21 @@ async function start() {
       else if(qualificationOrigin && qualificationConnections) {
         const routes=qualificationConnections.filter(c=>c.origin===qualificationOrigin);
         context('Connexions directes ('+routes.length+')',routes.map(c=>repository.getDestination(c.destination)?.americanName??c.destination).sort((a,b)=>a.localeCompare(b,'fr')));
+        const target=document.createElement('select');
+        target.setAttribute('aria-label','Localité à relier');
+        target.append(new Option('Choisir une destination…',''));
+        for(const d of [...repository.getDestinations()].filter(d=>d.id!==qualificationOrigin).sort((a,b)=>a.americanName.localeCompare(b.americanName,'fr'))) target.append(new Option(d.americanName,d.id));
+        if(qualificationTarget===qualificationOrigin) qualificationTarget='';
+        target.value=qualificationTarget;
+        target.addEventListener('change',()=>{qualificationTarget=target.value;qualificationNotice='';draw();});
+        panel.append(target);
+        const existing=routes.find(c=>c.destination===qualificationTarget);
+        const action=document.createElement('button');
+        action.type='button'; action.textContent=existing?'Supprimer la connexion':'Ajouter la connexion';
+        action.disabled=!qualificationTarget||(!existing&&!v3RouteGeometry)||!!(existing?.maritime||existing?.portTransfer);
+        action.addEventListener('click',()=>editQualification(!!existing)); panel.append(action);
+        if(qualificationNotice) context('Brouillon',[qualificationNotice]);
+        context('Attention',['Modifications temporaires : ne pas recharger avant export.']);
       }
       return;
     }
