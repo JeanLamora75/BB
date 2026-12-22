@@ -466,6 +466,18 @@ async function start() {
     if (!result.ok) { status(reasons[result.reason] ?? `Action indisponible : ${result.reason}`); return; }
     if (!preserveGroup) clearGroup(); if(!artwork)status(isLab?'Rendu géographique provisoire — équipes et défi simulés.':'Rendu géographique provisoire — consultation uniquement.'); draw(); if (!focusKey(restore)) title.focus();
   }
+  function renderLocalityPanel(destination) {
+    title.textContent = destination.americanName;
+    $('panel-kind').textContent = 'Localité actuelle';
+    const heading = document.createElement('h3');
+    heading.className = 'wm-locality-heading';
+    heading.textContent = 'Lieux à découvrir';
+    panel.append(heading);
+    const empty = document.createElement('p');
+    empty.className = 'wm-locality-empty';
+    empty.textContent = 'Aucun lieu visitable disponible pour le moment.';
+    panel.append(empty);
+  }
   function draw() {
     const { view, mode } = navigation.getState();
     $('back').disabled = view.kind === 'world'; $('lab-controls').hidden = !isLab || mode !== 'lab';
@@ -532,7 +544,7 @@ async function start() {
       const list = navigation.getDestinationsForRegion();
       if (document.body.dataset.worldPlayer === 'true' && currentDestination && !groupMembers) {
         title.textContent = currentDestination.americanName;
-        context('Position actuelle', ['Sélectionnez une destination accessible sur la carte pour préparer votre voyage.']);
+        renderLocalityPanel(currentDestination);
         return;
       }
       if (currentDestination) {
@@ -553,6 +565,10 @@ async function start() {
         context('Implantation',['Sélectionnez un village admissible. Aucun déplacement.']);
         button(destination.category==='P'?'Choisir ce village':'Destination non admissible','founding:'+view.destinationId,destination.category==='P');
       }else if (!isLab) {
+        if (document.body.dataset.worldPlayer === 'true' && view.destinationId === currentDestination?.id) {
+          renderLocalityPanel(currentDestination);
+          return;
+        }
         const option=destinationOption(view.destinationId);
         const reason=({pending_choice:'Un voyage est déjà en cours.',invalid_configuration:'Configuration de voyage indisponible.',insufficient_treasury:'Trésorerie insuffisante.',resolution_unavailable:option?.reasonDetail||'Une issue du voyage ne peut pas être résolue.'})[option?.reason];
         context('Club',[currentDestination?'Position actuelle : '+currentDestination.americanName:'État du club indisponible.',...(currentDestination?[travelLabel(view.destinationId)]:[]),...(reason?[reason]:[])]);
