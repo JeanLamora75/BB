@@ -230,3 +230,41 @@ body.wm-medieval[data-world-player="true"] #panel.wm-panel {
   border:12px solid #98703c;
   border-image:url("../../../assets/world/ornaments/FRM01-cadre-carte.png") 216 / 24px stretch;
 }
+
+/* Destination composition: title, panorama, route cartouche, metrics, actions. */
+body.wm-medieval[data-world-player="true"] #panel-kind {
+  font:700 clamp(.85rem,1.15vw,1.15rem)/1.2 Georgia,serif;
+  color:#782b30; text-transform:uppercase; text-align:center;
+}
+body.wm-medieval[data-world-player="true"] #panel-title {
+  background:none; border:0; color:#782b30; text-shadow:none;
+  font:700 clamp(1.7rem,2.7vw,2.8rem)/1.1 Georgia,serif; padding:4px 0 10px;
+}
+body.wm-medieval[data-world-player="true"] #panel-body { gap:12px; }
+body[data-world-player="true"] .wm-player-itinerary {
+  text-align:center; border:1px solid #98703c; border-radius:5px;
+  padding:8px; color:#42271a; font:700 clamp(.95rem,1.35vw,1.25rem)/1.2 Georgia,serif;
+}
+body[data-world-player="true"] .wm-travel-conditions {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;
+}
+body[data-world-player="true"] .wm-travel-conditions h3 {
+  position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);
+}
+body[data-world-player="true"] .wm-travel-conditions > div {
+  display:flex; flex-direction:column; justify-content:center; gap:4px;
+  text-align:center; border:1px solid #98703c; border-radius:5px; padding:8px 4px; margin:0;
+  color:#42271a; font:700 1rem Georgia,serif;
+}
+body[data-world-player="true"] .wm-travel-conditions strong { font-size:clamp(1rem,1.45vw,1.4rem); }
+body.wm-medieval[data-world-player="true"] #panel-body button.wm-action-primary {
+  background:#913E35 !important; color:#fff0ce !important;
+  border:5px solid #b68b49;
+  border-image:url("../../../assets/world/ornaments/FRM01-cadre-carte.png") 216 / 10px stretch;
+  font:700 clamp(1rem,1.5vw,1.45rem)/1.2 Georgia,serif;
+}
+body.wm-medieval[data-world-player="true"] #panel-body button.wm-action-secondary {
+  background:#ead4a5 !important; color:#42271a !important;
+  border:1px solid #98703c; border-image:none;
+  font:700 clamp(.95rem,1.25vw,1.2rem)/1.2 Georgia,serif;
+}
