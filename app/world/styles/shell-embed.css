@@ -167,3 +167,15 @@ body[data-world-player="true"] #panel-body button[data-focus-key] { min-height:4
   body[data-world-player="true"] #panel-body:has(.wm-locality-places) { flex:1; }
   body[data-world-player="true"] #panel-body:has(.wm-locality-places) > :not(.wm-locality-places) { flex-shrink:0; }
 }
+
+/* V3 coverage is independent of the legacy has-art flag. Do not mask
+   authenticated terrain with the opaque diagnostic geography polygons. */
+body[data-world-player="true"] #map.v3-covered #geometry .territory {
+  fill:transparent; stroke:transparent;
+}
+body[data-world-player="true"] #map.v3-covered #geometry .region-open path {
+  fill:transparent; stroke:transparent; pointer-events:all;
+}
+body[data-world-player="true"] #map.v3-covered #geometry .region-locked path {
+  fill:#18232799; stroke:#342a20; pointer-events:all;
+}
