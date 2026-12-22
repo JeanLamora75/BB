@@ -228,10 +228,16 @@ export function v3TravelRouteSegments(network, originId, destinationIds) {
   }
   return routes;
 }
-export function renderV3TravelRoutes(group,matrix,network,originId,destinationIds,selectedId) {
+export function renderV3TravelRoutes(group,matrix,network,originId,destinationIds,selectedId,exactRoutes=null) {
   group.setAttribute('transform', `matrix(${matrix.a} ${matrix.b} ${matrix.c} ${matrix.d} ${matrix.e} ${matrix.f})`);
   const segments=new Map();
-  for (const [id,route] of v3TravelRouteSegments(network,originId,destinationIds)) {
+  const byId=new Map(network.edges.map(e=>[e.id,e]));
+  const routes=exactRoutes===null?v3TravelRouteSegments(network,originId,destinationIds):destinationIds.flatMap(id=>{
+    const ids=exactRoutes.get(id);
+    if(!Array.isArray(ids)||!ids.length||ids.some(segment=>!byId.has(segment)))return [];
+    return [[id,ids.map(segment=>byId.get(segment))]];
+  });
+  for (const [id,route] of routes) {
     for (const segment of route) {
       const prior=segments.get(segment.id);
       segments.set(segment.id,{segment,selected:prior?.selected || id===selectedId});

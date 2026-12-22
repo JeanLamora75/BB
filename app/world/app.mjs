@@ -304,9 +304,10 @@ async function start() {
       if (currentDestination && view.kind !== 'world') {
         const targets=[...adjacentIds].filter(travelAvailable),selected=confirmingDestinationId ?? view.destinationId;
         if(v3?.ready){
-          if(v3RouteGeometry)renderV3TravelRoutes(routeLayer,camera.getMatrix(),v3RouteGeometry,currentDestination.id,targets,selected);
+          if(v3RouteGeometry)renderV3TravelRoutes(routeLayer,camera.getMatrix(),v3RouteGeometry,currentDestination.id,targets,selected,new Map(targets.map(id=>[id,destinationOption(id)?.routeSegments])));
           else routeLayer.replaceChildren();
-        }else renderTravelRoutes(routeLayer,camera.getMatrix(),currentDestination.id,targets,selected);
+        }else if(targets.some(id=>Array.isArray(destinationOption(id)?.routeSegments)))routeLayer.replaceChildren();
+        else renderTravelRoutes(routeLayer,camera.getMatrix(),currentDestination.id,targets,selected);
       } else routeLayer.replaceChildren();
       const byId = new Map(items.map(item => [item.id, item]));
       for (const node of markers.children) {
