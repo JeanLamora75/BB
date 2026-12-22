@@ -14,6 +14,20 @@ const isLab = new URLSearchParams(location.search).get('lab') === '1';
 const isTravelQualification = isLab && new URLSearchParams(location.search).get('qualification') === 'travel';
 document.body.dataset.worldContext = isLab ? 'lab' : 'official';
 document.body.dataset.travelQualification = String(isTravelQualification);
+if (isTravelQualification) {
+  const style=document.createElement('style');
+  style.textContent=`
+    body[data-travel-qualification="true"] #map.v3-covered #geometry .territory {fill:transparent!important;stroke:transparent!important}
+    body[data-travel-qualification="true"] #panel select,
+    body[data-travel-qualification="true"] #panel button {background:#f4e5c4!important;color:#302217!important;border:1px solid #79552f!important;font-size:15px!important;min-height:36px;width:100%;box-sizing:border-box}
+    body[data-travel-qualification="true"] #panel button:not(:disabled) {background:#742b28!important;color:#fff3d4!important;cursor:pointer}
+    body[data-travel-qualification="true"] #panel button:disabled {opacity:.55}
+    body[data-travel-qualification="true"] #panel {min-width:300px}
+    body[data-travel-qualification="true"] #panel-body {font-size:15px;line-height:1.45}
+    body[data-travel-qualification="true"] header a {color:#ffe0a0}
+  `;
+  document.head.append(style);
+}
 document.body.dataset.founding = String(isFounding);
 if (!isLab && !isFounding && window.parent !== window) {
   document.body.dataset.worldPlayer = 'true';
