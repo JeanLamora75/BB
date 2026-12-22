@@ -182,15 +182,16 @@ export async function attachEventEditor({translate=k=>k,fields,panel,api,active,
   if(busy||pending)return;busy=true;q('run').disabled=true;q('error').hidden=true;
   const n=++revision;
   try{
-   const p=await api('/api/mechanics/events/preview','POST',immersiveInput??buildPreviewInput());
+   const input=immersiveInput??buildPreviewInput();
+    const p=await api('/api/mechanics/events/preview','POST',input);
    if(!active()||n!==revision)return;
    if(p.status==='pending_choice'){initial=p.before;history=[];acceptResult(p);immersiveSession?.presentResult(p);return;}
-   if(p.occurred)state=p.after;
    const reasons={insufficient_treasury:'Trésorerie insuffisante',fatigue_limit:'Limite de fatigue dépassée (100 maximum)',medical_unavailability:'Indisponibilité médicale active',active_training_bonus:'Bonus d’entraînement déjà actif',trigger:'Déclencheur différent',condition:'Condition non satisfaite',cooldown:'Carence ou occurrence quotidienne déjà traitée',probability:'Tirage de probabilité négatif',occurred:'Événement survenu'};
-   q('result').textContent=(reasons[p.reason]??p.reason)+ (context.trigger==='travel'?' · Trésorerie '+p.before.treasury+' → '+p.after.treasury+' PO':' · Fatigue '+p.before.effective.fatigue+' → '+p.after.effective.fatigue+' · ST '+p.before.strength+' → '+p.after.strength+' · Moral '+p.after.effective.morale+' · Popularité '+p.after.effective.popularity+' · Blessures '+(p.after.injuries.join(', ')||'aucune'))+(p.outcome?' · '+(p.outcome.face!=null?'Face '+p.outcome.face:'Résultat sélectionné'):'')+(p.trace.length?' · '+p.trace.map(traceLabel).join(' ; '):'');
+   q('result').textContent=(reasons[p.reason]??p.reason)+ (input.context.trigger==='travel'?' · Trésorerie '+p.before.treasury+' → '+p.after.treasury+' PO':' · Fatigue '+p.before.effective.fatigue+' → '+p.after.effective.fatigue+' · ST '+p.before.strength+' → '+p.after.strength+' · Moral '+p.after.effective.morale+' · Popularité '+p.after.effective.popularity+' · Blessures '+(p.after.injuries.join(', ')||'aucune'))+(p.outcome?' · '+(p.outcome.face!=null?'Face '+p.outcome.face:'Résultat sélectionné'):'')+(p.trace.length?' · '+p.trace.map(traceLabel).join(' ; '):'');
    renderState(p.before,p.after,p.cascade??[]);
    if(p.occurred){lastOccurrence=p.lastOccurrence;notification=p.notification;q('notification').textContent=(translate(notification.message_key)||notification.message_key)+' — non lue';q('read').disabled=false;}
    immersiveSession?.presentResult(p);
+    if(p.occurred)state=p.after;
   }catch(e){if(active()){showError(e);q('result').textContent='Simulation interrompue — état conservé';renderState(state,state);}if(immersiveSession)throw e;}finally{busy=false;if(active())q('run').disabled=!!pending||!!immersiveSession;}
  }
  q('run').onclick=async()=>{
