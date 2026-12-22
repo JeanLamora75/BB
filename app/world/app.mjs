@@ -466,9 +466,18 @@ async function start() {
     if (!result.ok) { status(reasons[result.reason] ?? `Action indisponible : ${result.reason}`); return; }
     if (!preserveGroup) clearGroup(); if(!artwork)status(isLab?'Rendu géographique provisoire — équipes et défi simulés.':'Rendu géographique provisoire — consultation uniquement.'); draw(); if (!focusKey(restore)) title.focus();
   }
+  function appendLocalityPanorama(destination) {
+    const image = document.createElement('img');
+    image.className = 'wm-locality-panorama';
+    image.alt = '';
+    image.src = '/assets/ui/illustrations/localities/locality-fallback.webp';
+    image.addEventListener('error', () => { image.hidden = true; }, {once:true});
+    panel.append(image);
+  }
   function renderLocalityPanel(destination) {
     title.textContent = destination.americanName;
     $('panel-kind').textContent = 'Localité actuelle';
+    appendLocalityPanorama(destination);
     const heading = document.createElement('h3');
     heading.className = 'wm-locality-heading';
     heading.textContent = 'Lieux à découvrir';
