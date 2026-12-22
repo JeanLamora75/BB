@@ -30,6 +30,21 @@ export async function inspectSponsorsImages(client,database,report=()=>{}){
  if(geo==='partial'||places==='partial'||(places==='complete'&&geo!=='complete'))return fail('referentiels incomplets (geographie='+geo+', etablissements='+places+')');
  const expected=[...base,...(tables.some(t=>t.name==='players')&&geo==='complete'&&places==='complete'?['players']:[]),...(geo==='complete'?geographyTables:[]),...(places==='complete'?placeTables:[])];
  if(tables.some(t=>t.name==='event_effects'))expected.push('event_effects');
+ const {rows:[history]}=await client.query("SELECT to_regclass('bb_game.migrations') IS NOT NULL AS present");
+ let illustrationMigrated=false;
+ if(history.present){
+  const {rows:[migration]}=await client.query("SELECT EXISTS(SELECT 1 FROM bb_game.migrations WHERE version=20) AS applied");
+  illustrationMigrated=migration.applied;
+ }
+ if(illustrationMigrated||tables.some(t=>t.name==='event_illustrations')){
+  if(!illustrationMigrated)return fail('bibliotheque illustrations sans migration 020');
+  expected.push('event_illustrations');
+  const {rows:illustrationColumns}=await client.query("SELECT column_name,data_type,is_nullable FROM information_schema.columns WHERE table_schema='public' AND table_name='event_illustrations'");
+  const required={code:'text',name:'text',category:'text',filename:'text',archived:'boolean',protected:'boolean'};
+  if(illustrationColumns.length!==Object.keys(required).length||illustrationColumns.some(c=>required[c.column_name]!==c.data_type||c.is_nullable!=='NO'))return fail('structure bibliotheque illustrations incompatible');
+  const {rows:[protection]}=await client.query("SELECT EXISTS(SELECT 1 FROM public.event_illustrations WHERE code='event_default' AND protected AND NOT archived) AS fallback, EXISTS(SELECT 1 FROM pg_trigger WHERE tgrelid='public.event_illustrations'::regclass AND tgname='protect_event_illustration' AND tgenabled IN ('O','A') AND NOT tgisinternal) AS trigger");
+  if(!protection.fallback||!protection.trigger)return fail('protection bibliotheque illustrations incompatible');
+ }
  if(tables.some(t=>t.name==='player_generation_receipts')){
   if(!expected.includes('players'))return fail('registre generation sans players');
   if(await inspectGenerationReceipts(client,database)!=='ready')return fail('registre generation incompatible');
