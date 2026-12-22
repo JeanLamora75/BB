@@ -110,3 +110,14 @@ body[data-world-player="true"] .marker[data-travel-access="current"] .wm-team-cr
   pointer-events:none; z-index:2;
 }
 body[data-world-player="true"] .marker[data-travel-access="current"] .wm-team-crest[hidden] { display:none; }
+
+/* WM-UX05: travel eligibility is distinct from geographic access. */
+body[data-world-player="true"] .marker[data-travel-access="remote"],
+body[data-world-player="true"] .marker[data-travel-access="unavailable"] { opacity:.42; filter:saturate(.55); }
+body[data-world-player="true"] .marker[data-travel-access="reachable"] { opacity:1; filter:drop-shadow(0 0 4px #f4cb69); }
+body[data-world-player="true"] .marker[data-travel-access="remote"]:is(:hover,:focus-visible),
+body[data-world-player="true"] .marker[data-travel-access="unavailable"]:is(:hover,:focus-visible) { opacity:.85; }
+body[data-world-player="true"] #geometry [data-travel-access="remote"] { opacity:.48; }
+body[data-world-player="true"] #geometry path[data-travel-access="reachable"] { stroke:#e9b94e !important; stroke-width:2px !important; }
+body[data-world-player="true"] #geometry text[data-travel-access="reachable"] { fill:#352313 !important; }
+body[data-world-player="true"] #geometry .label-territory { opacity:.35; }
