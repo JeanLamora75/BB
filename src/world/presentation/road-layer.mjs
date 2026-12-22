@@ -190,3 +190,61 @@ export function renderTravelRoutes(group, matrix, originId, destinationIds, sele
     return line;
   }));
 }
+
+
+// Qualified T2 geometry is for display only. Never derive travel permissions here.
+export function v3TravelRouteSegments(network, originId, destinationIds) {
+  const targets = new Set(destinationIds), adjacency = new Map();
+  if (!network?.nodes?.[originId]) return new Map();
+  const add = (from,to,segment) => {
+    if (!adjacency.has(from)) adjacency.set(from,[]);
+    adjacency.get(from).push({to,segment});
+  };
+  for (const segment of network.edges) {
+    add(segment.from,segment.to,segment);
+    if (segment.bidirectional === true) add(segment.to,segment.from,segment);
+  }
+  const distances = new Map([[originId,0]]), previous = new Map(), pending = new Set([originId]), routes = new Map();
+  while (pending.size) {
+    const from = [...pending].reduce((a,b)=>distances.get(a)<=distances.get(b)?a:b);
+    pending.delete(from);
+    if (from !== originId && /^BB-D\d+$/.test(from)) {
+      if (targets.has(from)) {
+        const route=[];
+        for (let id=from;id!==originId;) { const step=previous.get(id); route.unshift(step.segment); id=step.from; }
+        routes.set(from,route);
+      }
+      continue;
+    }
+    for (const edge of adjacency.get(from) ?? []) {
+      const length = edge.segment.lengthBB;
+      if (!Number.isFinite(length) || length < 0 || !network.nodes[edge.to]) continue;
+      const distance = distances.get(from)+length;
+      if (distance >= (distances.get(edge.to) ?? Infinity)) continue;
+      distances.set(edge.to,distance);
+      previous.set(edge.to,{from,segment:edge.segment});
+      pending.add(edge.to);
+    }
+  }
+  return routes;
+}
+export function renderV3TravelRoutes(group,matrix,network,originId,destinationIds,selectedId) {
+  group.setAttribute('transform', `matrix(${matrix.a} ${matrix.b} ${matrix.c} ${matrix.d} ${matrix.e} ${matrix.f})`);
+  const segments=new Map();
+  for (const [id,route] of v3TravelRouteSegments(network,originId,destinationIds)) {
+    for (const segment of route) {
+      const prior=segments.get(segment.id);
+      segments.set(segment.id,{segment,selected:prior?.selected || id===selectedId});
+    }
+  }
+  const paths=[];
+  for (const {segment,selected} of [...segments.values()].sort((a,b)=>Number(a.selected)-Number(b.selected))) {
+    const points=segment.points_BB.map(([x,y])=>`${x},${y}`).join(' ');
+    for (const [stroke,width,opacity] of [[selected?'#e8a82e':'#ad7822',selected?9:6,.45],[selected?'#fff0ac':'#e5bd58',selected?4:2.5,1]]) {
+      const line=document.createElementNS(ns,'polyline');
+      for (const [k,v] of Object.entries({points,fill:'none',stroke,'stroke-width':width,'stroke-opacity':opacity,'stroke-linecap':'round','stroke-linejoin':'round','vector-effect':'non-scaling-stroke','pointer-events':'none'})) line.setAttribute(k,String(v));
+      paths.push(line);
+    }
+  }
+  group.replaceChildren(...paths);
+}
