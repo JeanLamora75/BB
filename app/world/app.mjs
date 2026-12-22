@@ -637,15 +637,18 @@ async function start() {
               const heading = document.createElement('h3');
               heading.textContent = 'Conditions du voyage';
               section.append(heading);
-              for(const [code,value] of [['coins',Number.isFinite(travelOptions.treasuryCost)?'Coût : '+travelOptions.treasuryCost+' PO':null],['fatigue',Number.isFinite(travelOptions.fatigueCost)?'Fatigue : +'+travelOptions.fatigueCost+' / joueur (max. 100)':null]]) {
+              for(const [code,value] of [['coins',Number.isFinite(travelOptions.treasuryCost)?'Coût : '+new Intl.NumberFormat('fr-FR').format(travelOptions.treasuryCost)+' PO':null],['fatigue',Number.isFinite(travelOptions.fatigueCost)?'Fatigue : +'+travelOptions.fatigueCost:null]]) {
                 if(value===null)continue;
                 const line=document.createElement('div'),icon=document.createElement('img'),label=document.createElement('span');
                 icon.alt='';icon.src='/assets/ui/icons/'+code+'.svg';
-                icon.addEventListener('error',()=>{icon.hidden=true;},{once:true});
+                const symbol=document.createElement('span');symbol.className='wm-metric-fallback';symbol.textContent=code==='coins'?'◉':'↟';symbol.hidden=true;line.append(symbol);
+                icon.addEventListener('error',()=>{icon.hidden=true;symbol.hidden=false;},{once:true});
                 const [name,...parts]=value.split(': ');
                 label.textContent=name;
                 const amount=document.createElement('strong');amount.textContent=parts.join(': ');
-                line.append(icon,label,amount);section.append(line);
+                line.append(icon,label,amount);
+                if(code==='fatigue'){const note=document.createElement('small');note.textContent='par joueur (max. 100)';line.append(note);}
+                section.append(line);
               }
               panel.append(section);
             } else if(conditions.length) context('Conditions du voyage',conditions);
@@ -726,6 +729,7 @@ async function start() {
         status('Destination indisponible : déplacement impossible.');
         return;
       }
+      status('');
       if (id === currentDestination.id) {
         returnToLocality();
         return;
