@@ -21,6 +21,19 @@ if (!isLab && !isFounding && window.parent !== window) {
   heading.className = 'wm-player-heading';
   heading.textContent = 'Monde / Voyages';
   document.querySelector('header').prepend(heading);
+  const controls = $('controls');
+  const overview = document.createElement('button');
+  overview.type = 'button';
+  overview.dataset.camera = 'overview';
+  overview.className = 'wm-compact';
+  overview.setAttribute('aria-label', 'Vue générale du monde');
+  overview.title = 'Vue générale du monde';
+  const icon = document.createElement('img');
+  icon.src = '../../assets/ui/icons/map-overview.svg';
+  icon.alt = '';
+  overview.append(icon);
+  controls.append(overview);
+
 }
 // Geographic consultation only: open means a map can be inspected, not that
 // the club has unlocked a region or may travel there.
@@ -577,6 +590,22 @@ async function start() {
     interaction.cancel();
     const { width, height } = navigation.getState().camera.viewport;
     if (action === 'in' || action === 'out') navigation.zoomAt({ x: width / 2, y: height / 2 }, action === 'in' ? 1.25 : 0.8);
+    else if (action === 'overview') {
+      let view = navigation.getState().view;
+      for (let i=0; i<3 && view.kind !== 'world'; i++) {
+        const result = navigation.back();
+        if (!result.ok) break;
+        view = navigation.getState().view;
+      }
+      navigation.recenter(); draw(); return;
+    }
+    else if (action === 'fit' && document.body.dataset.worldPlayer === 'true' && currentDestination) {
+      if (navigation.selectRegion(currentDestination.regionId).ok) {
+        const {camera} = navigation.getState();
+        navigation.applyRegionCamera(new camera.constructor(camera.bounds,camera.viewport,camera.kind,currentDestination,3));
+        draw(); return;
+      }
+    }
     else if (action === 'fit') navigation.recenter();
     else navigation.pan({ x: action === 'left' ? -80 : action === 'right' ? 80 : 0, y: action === 'up' ? -80 : action === 'down' ? 80 : 0 });
     drawMap();
