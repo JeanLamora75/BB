@@ -240,7 +240,7 @@ export function renderV3TravelRoutes(group,matrix,network,originId,destinationId
   const paths=[];
   for (const {segment,selected} of [...segments.values()].sort((a,b)=>Number(a.selected)-Number(b.selected))) {
     const points=segment.points_BB.map(([x,y])=>`${x},${y}`).join(' ');
-    for (const [stroke,width,opacity] of [[selected?'#e8a82e':'#ad7822',selected?9:6,.45],[selected?'#fff0ac':'#e5bd58',selected?4:2.5,1]]) {
+    for (const [stroke,width,opacity] of [[selected?'#e8a82e':'#d99b2b',selected?9:7,selected?.45:.60],[selected?'#fff0ac':'#ffe08a',selected?4:3,1]]) {
       const line=document.createElementNS(ns,'polyline');
       for (const [k,v] of Object.entries({points,fill:'none',stroke,'stroke-width':width,'stroke-opacity':opacity,'stroke-linecap':'round','stroke-linejoin':'round','vector-effect':'non-scaling-stroke','pointer-events':'none'})) line.setAttribute(k,String(v));
       paths.push(line);
