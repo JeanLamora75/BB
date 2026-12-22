@@ -29,20 +29,27 @@ export async function attachIllustrationGallery({container,api,active=()=>true,o
   finally{busy=false;}
  }
  function edit(entry=null,action='import'){
-  section.querySelector('[data-illustration-form]')?.remove();
-  const form=node('form');form.dataset.illustrationForm='';
+  section.querySelector('[data-illustration-dialog]')?.remove();
+  const dialog=node('dialog');dialog.dataset.illustrationDialog='';
+  Object.assign(dialog.style,{width:'min(500px, calc(100vw - 32px))',maxWidth:'500px',maxHeight:'85vh',overflow:'auto',boxSizing:'border-box',padding:'20px',border:'1px solid #59616b',borderRadius:'10px',background:'#222830',color:'#f0f2f5'});
+  dialog.addEventListener('close',()=>dialog.remove());
+  const heading=node('h3',({import:'Importer une illustration',metadata:'Modifier une illustration',replace:'Remplacer une illustration',duplicate:'Dupliquer une illustration'})[action]);heading.id='event-illustration-dialog-title';dialog.setAttribute('aria-labelledby',heading.id);dialog.append(heading);
+  if(entry?.available){const img=node('img');img.src=entry.src;img.alt=entry.name;Object.assign(img.style,{display:'block',width:'100%',aspectRatio:'3 / 1',objectFit:'contain',marginBlock:'12px',borderRadius:'5px'});dialog.append(img);}
+  const status=node('p');status.setAttribute('role','status');
+  const form=node('form');form.dataset.illustrationForm='';Object.assign(form.style,{display:'grid',gap:'12px',margin:'0'});
   const fields={};
   for(const [key,label,value] of [['code','Code',action==='duplicate'?'':entry?.code??''],['name','Nom',entry?.name??''],['category','Catégorie',entry?.category??'']]){
    if(action==='replace'||(action==='metadata'&&key==='code'))continue;
    const wrapper=node('label',label);const input=node('input');input.required=true;input.value=value;input.maxLength=key==='code'?80:key==='name'?160:80;
    if(key==='code')input.pattern='[a-z][a-z0-9_]{0,79}';
-   fields[key]=input;wrapper.append(input);form.append(wrapper);
+   Object.assign(wrapper.style,{display:'grid',gap:'5px'});Object.assign(input.style,{width:'100%',boxSizing:'border-box'});fields[key]=input;wrapper.append(input);form.append(wrapper);
   }
   let file;
   if(['import','replace'].includes(action)){file=node('input');file.type='file';file.accept='.webp,image/webp';file.required=true;file.setAttribute('aria-label','Illustration WebP');form.append(file);}
-  const save=node('button','Enregistrer');save.type='submit';const cancel=node('button','Annuler');cancel.type='button';cancel.onclick=()=>form.remove();form.append(save,cancel);
+  const save=node('button','Enregistrer');save.type='submit';const cancel=node('button','Annuler');cancel.type='button';cancel.onclick=()=>dialog.close();const actions=node('div');Object.assign(actions.style,{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'8px'});for(const b of [save,cancel])Object.assign(b.style,{width:'100%',margin:'0'});actions.append(save,cancel);form.append(status,actions);
+  dialog.addEventListener('cancel',event=>{if(busy)event.preventDefault();});
   form.onsubmit=async event=>{
-   event.preventDefault();if(busy||save.disabled)return;save.disabled=true;
+   event.preventDefault();if(busy||save.disabled)return;save.disabled=true;cancel.disabled=true;status.textContent='Enregistrement…';
    try{
     const data=Object.fromEntries(Object.entries(fields).map(([key,input])=>[key,input.value.trim()]));
     if(file){const selected=file.files[0];if(!selected||selected.size>8*1024*1024)throw Error('Fichier WebP de 8 Mio maximum requis');
@@ -50,10 +57,10 @@ export async function attachIllustrationGallery({container,api,active=()=>true,o
     if(!active())return;
     const base='/api/event-illustrations'+(entry?'/'+encodeURIComponent(entry.code):'');
     await mutate(base+(['replace','duplicate'].includes(action)?'/'+action:''),['metadata','replace'].includes(action)?'PUT':'POST',data);
-    if(feedback.textContent==='Modification enregistrée.')form.remove();
-   }catch(error){feedback.textContent=error.message;}finally{save.disabled=false;}
+    if(feedback.textContent==='Modification enregistrée.')dialog.close();else status.textContent=feedback.textContent;
+   }catch(error){status.textContent=error.message;}finally{save.disabled=false;cancel.disabled=false;}
   };
-  section.insertBefore(form,gallery);form.querySelector('input')?.focus();
+  dialog.append(form);section.append(dialog);dialog.showModal();form.querySelector('input')?.focus();
  }
  if(manage){const add=node('button','Importer une illustration');add.type='button';add.onclick=()=>edit();filters.append(add);}
  function render(){
