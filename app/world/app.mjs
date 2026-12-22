@@ -28,9 +28,17 @@ if (!isLab && !isFounding && window.parent !== window) {
   overview.className = 'wm-compact';
   overview.setAttribute('aria-label', 'Vue générale du monde');
   overview.title = 'Vue générale du monde';
-  const icon = document.createElement('img');
-  icon.src = '../../assets/ui/icons/map-overview.svg';
-  icon.alt = '';
+  // Inline functional icon avoids dependency on the embedded static asset route.
+  const icon = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  icon.setAttribute('viewBox','0 0 24 24');
+  icon.setAttribute('aria-hidden','true');
+  const outline = document.createElementNS(icon.namespaceURI,'path');
+  outline.setAttribute('d','M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2z M9 3v16 M15 5v16');
+  outline.setAttribute('fill','none');
+  outline.setAttribute('stroke','currentColor');
+  outline.setAttribute('stroke-width','1.8');
+  outline.setAttribute('stroke-linejoin','round');
+  icon.append(outline);
   overview.append(icon);
   controls.append(overview);
 
@@ -54,6 +62,7 @@ const status = message => {
   // Only successful unqualified RUN notices can disappear visually in player World.
   const routine = /^RUN R00 — (?:eco|standard|hd)(?: avec cadre)? · défi simulé$/.test(message);
   $('status').dataset.routine = String(routine);
+  $('status').dataset.playerWarning = String(/indisponible|erreur|échec|impossible|profil réduit/i.test(message));
   // Navigation messages must not hide a recovery control after an artwork failure.
   if (message.startsWith('Fond RUN indisponible')) document.body.dataset.artRecovery = 'true';
   else if (message.startsWith('RUN ')) document.body.dataset.artRecovery = 'false';
