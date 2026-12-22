@@ -97,7 +97,7 @@ export function createTravelCommand(pool){
     Object.assign(result,travelPresentation(config,segment.state.cascade));
     const advance=status=>{narrative=advanceNarrativeState(narrative,status,{expectedVersion:narrative.version,now});};
     if(segment.pending){
-     advance(segment.state.awaitingFinalization||segment.state.cascade.length>(previous?.cascade?.length??0)?NarrativeStatus.NARRATIVE:NarrativeStatus.CHOICE);
+     advance(segment.state.awaitingFinalization?NarrativeStatus.NARRATIVE:NarrativeStatus.CHOICE);
      if(narrative.status===NarrativeStatus.NARRATIVE)result.choices=[];
     }
     else {if(!finalizing)advance(NarrativeStatus.FINALIZING);advance(NarrativeStatus.COMPLETED);narrative={...narrative,summary:{...result}};}
