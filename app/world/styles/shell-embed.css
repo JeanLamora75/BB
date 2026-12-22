@@ -131,3 +131,11 @@ body[data-world-player="true"] #geometry path[data-travel-selected="true"] {
   fill:#862c30 !important; stroke:#f2ca65 !important; stroke-width:2.5px !important;
 }
 body[data-world-player="true"] #geometry text[data-travel-selected="true"] { fill:#fff0ce !important; }
+
+/* Keep the selection halo above the anchor, clear of the locality plaque. */
+body[data-world-player="true"] .marker[data-travel-selected="true"] { outline:none; box-shadow:none; }
+body[data-world-player="true"] .marker[data-travel-selected="true"]::after {
+  content:""; position:absolute; pointer-events:none; left:50%; top:0;
+  width:44px; height:44px; transform:translate(-50%,-90%);
+  border:3px solid #e8ba53; border-radius:50%; box-shadow:0 0 0 3px #8e292c;
+}
