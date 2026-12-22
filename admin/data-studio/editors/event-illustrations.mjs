@@ -10,6 +10,9 @@ export async function attachIllustrationGallery({container,api,active=()=>true,o
  for(const value of [...new Set(entries.map(e=>e.category))].sort())category.add(new Option(value,value));
  const archived=node('input');archived.type='checkbox';const archiveLabel=node('label','Afficher les archives');archiveLabel.prepend(archived);
  filters.append(search,category,archiveLabel);
+ Object.assign(filters.style,{display:'flex',flexWrap:'wrap',alignItems:'center',gap:'8px'});
+ Object.assign(search.style,{flex:'1 1 240px',minWidth:'0',width:'auto'});
+ Object.assign(archiveLabel.style,{whiteSpace:'nowrap',display:'inline-flex',alignItems:'center',gap:'6px'});
  const count=node('p');count.setAttribute('role','status');
  const gallery=node('div');gallery.className='event-illustration-grid';
  section.append(node('h3','Bibliothèque des illustrations'),filters,count,gallery);
@@ -59,6 +62,7 @@ export async function attachIllustrationGallery({container,api,active=()=>true,o
   gallery.replaceChildren();count.textContent=visible.length+' illustration(s)';
   for(const entry of visible){
    const card=node('article');card.className='event-illustration-card';
+   Object.assign(card.style,{display:'flex',flexDirection:'column',minWidth:'0'});
    const preview=node('div');preview.className='event-illustration-preview';
    const missing=()=>preview.replaceChildren(node('span','Illustration indisponible'));
    if(entry.available){const img=node('img');img.alt=entry.name;img.width=1536;img.height=512;img.loading='lazy';img.addEventListener('error',missing,{once:true});img.src=entry.src;preview.append(img);}else missing();
@@ -67,7 +71,8 @@ export async function attachIllustrationGallery({container,api,active=()=>true,o
    if(onSelect&&!entry.archived){const select=node('button','Sélectionner');select.type='button';select.onclick=()=>onSelect(entry);card.append(select);}
    if(manage){
     const commands=node('div');commands.className='event-illustration-commands';
-    const button=(label,handler,disabled=false)=>{const b=node('button',label);b.type='button';b.disabled=disabled;b.onclick=handler;commands.append(b);};
+    Object.assign(commands.style,{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:'6px',marginTop:'auto',paddingTop:'8px'});
+    const button=(label,handler,disabled=false)=>{const b=node('button',label);b.type='button';b.disabled=disabled;b.onclick=handler;Object.assign(b.style,{width:'100%',minWidth:'0',margin:'0',paddingInline:'4px',boxSizing:'border-box'});if(label==='Supprimer')b.style.gridColumn='1 / -1';commands.append(b);};
     const base='/api/event-illustrations/'+encodeURIComponent(entry.code);
     button('Modifier',()=>edit(entry,'metadata'));
     button('Remplacer',()=>edit(entry,'replace'));
