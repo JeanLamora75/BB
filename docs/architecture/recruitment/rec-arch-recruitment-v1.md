@@ -1,0 +1,56 @@
+# REC-ARCH — Architecture du recrutement V1
+
+Statut : décisions validées par le porteur du projet. Architecture cible, non implémentée ni testée.
+Référence normative : [REC-UX V1](rec-ux-recruitment-v1.md). BMAD v6.12.4 — Winston.
+Les maquettes REC-M01 V3 et REC-M02 validées restent applicables ; le contrat textuel prévaut.
+
+## REC-ARCH01 — Périmètre
+Service serveur de recrutement distinct, réutilisant les services existants de joueurs, génération, finances et effectif. Marché global partagé entre managers de même race ; pas de marché local en V1. Éditeur Data Studio distinct. Aucun redesign global, aucune rareté, aucune modification des règles ou de l'éditeur de génération. Aucune nouvelle table ni colonne. Les valeurs illustratives des maquettes ne sont pas normatives.
+
+## REC-ARCH02 — Persistance et éligibilité
+Un joueur libre satisfait simultanément team_id IS NULL et club_id IS NULL. Tout joueur dont l'un des deux est renseigné est exclu. La sélection du marché est un sous-ensemble des joueurs libres, identifié par leurs identifiants uniquement. Stockage serveur : config.json et un JSON par identifiant de race issu du référentiel existant. Chaque fichier contient raceId, playerIds, lastRenewalAt, nextRenewalAt, revision et les informations techniques nécessaires à la reprise. Aucun profil dupliqué. Chemin de stockage durable à identifier au lot 01, distinct pour bb et bb_test, hors fichiers statiques clients et hors versionnement des états runtime. Écritures atomiques (temporaire sur même volume, synchronisation durable, renommage), validation du contenu, verrouillage interprocessus par race et reprise contrôlée. Ne jamais servir un état non réconcilié après incident. Les lectures vérifient l'éligibilité réelle en base. Les noms de fichiers sont dérivés d'identifiants validés, sans chemin fourni par le client.
+
+## REC-ARCH03 — Cycle de renouvellement
+X joueurs par race, choisis aléatoirement parmi les libres disponibles. Horloge serveur UTC, période en heures réelles, même hors connexion des managers. Renouvellement automatique du pourcentage configuré : retirer une fraction des offres, compléter depuis les libres non proposés, sans génération périodique ni doublon ; les retirés restent libres. Arrondi à expliciter au lot 01. Si réserve insuffisante, marché partiel et diagnostic. Après indisponibilité serveur, un seul rattrapage, puis nouvelle échéance. Verrou commun par race pour renouvellement, achat et remplacement. Réutiliser le planificateur existant si compatible. Aucun renouvellement manuel côté manager.
+
+## REC-ARCH04 — Recrutement transactionnel
+Commande authentifiée avec identifiant unique et empreinte de requête ; serveur autoritaire. Vérifier offre, race, liberté, prix, trésorerie, capacité et restrictions existantes. Transaction PostgreSQL : verrou de race et verrous club/joueur dans un ordre stable, revalidation, débit unique, affectation, contrat selon mécanismes existants, reçu de commande contenant obligation de remplacement. Un seul gagnant concurrent ; refus sans débit ni génération ; rollback complet sur échec. Réutiliser bb_game.read_command_receipt et bb_game.record_command_receipt (migration 009, entraînements). Rejeu identique retourne le résultat initial ; identifiant réutilisé avec autre requête refusé. Ne pas prétendre que le JSON participe à la transaction SQL : après commit, retirer l'offre et réconcilier avant toute nouvelle exposition. Les verrous doivent couvrir la coordination JSON/SQL entre processus ; vérifier au lot 01. Pas de réservation ni infrastructure externe.
+
+## REC-ARCH05 — Remplacement automatique et reprise
+Chaque recrutement réussi implique exactement un nouveau joueur libre de même race, immédiatement proposé après génération. L'obligation durable est enregistrée dans le reçu de commande au sein de la transaction d'achat. Génération hors transaction d'achat, par le générateur existant, quantité 1, autres caractéristiques déterminées par les règles existantes. Réutiliser public.player_generation_receipts pour retrouver les identifiants déjà générés. Identité stable de l'opération de remplacement liée à la commande. Après génération, vérifier liberté/race, ajouter au JSON atomiquement et marquer la réconciliation durablement. Le reçu de commande existant est immuable : ne pas le modifier ; prévoir un marqueur de réconciliation durable dans le JSON et un mécanisme de lecture des obligations autorisé, à valider au lot 01. La reprise ne doit jamais réintroduire un remplaçant déjà consommé ou retiré lors d'un renouvellement. Ne pas effacer prématurément les marqueurs nécessaires au rejeu. Une panne de génération laisse un déficit temporaire, diagnostic et reprise automatique, sans annuler l'achat ni générer deux fois. Les refus ne déclenchent aucune génération.
+Point de validation obligatoire : accès aux reçus interclubs par le serveur privilégié, identité de génération stable, compatibilité du parcours preview/confirm R2 et de ses reçus avec la reprise après redémarrage, sans changement des règles de génération ni nouvelle structure SQL. Si impossible, arrêter et soumettre le blocage à Winston et au porteur du projet ; ne pas inventer de stockage ou contourner les permissions.
+
+## REC-ARCH06 — Économie et effectif
+Prime de signature unique, salaire récurrent selon fréquence existante ; aucune avance de salaire inventée. Montants serveur, vérifiés à l'ouverture et à la confirmation. Refus explicites (offre indisponible, race, trésorerie, capacité, restrictions, prix modifié). Préserver identité, portrait, âge, race, poste, statistiques, compétences, popularité et XP. Affecter au club via les mécanismes existants (club_id ; vérifier la sémantique de team_id, ne pas y écrire arbitrairement un UUID de club). Réutiliser l'attribution de numéro de maillot existante ; pas de numéro sur le marché ni d'affectation tactique automatique. Marqueur temporaire de nouveau recruté ; actualiser effectif et finances. Lot 01 : vérifier correspondance valeur/prime, fréquence salariale, trésorerie, limites de recrutement et règles de contrat/numéro ; ne pas confondre limites de création initiale et limites de recrutement.
+
+## REC-ARCH07 — Interface et synchronisation
+Onglet Recrutement dans Équipe, avec Effectif, Composition, Entraînement et Contrats. Deux tiers liste, un tiers fiche ; défilement liste uniquement. Réutiliser composants effectif. Portrait, nom, poste, âge, prime, salaire ; filtres poste/âge/prix, recherche, tri ; race imposée, nombre disponible, échéance. Fiche avec données existantes, statistiques, compétences et contrat. Confirmation directe sans enchères ni négociation : identité, portrait, prime, salaire, trésorerie avant/après, effectif après, annuler/confirmer. Succès discret, rester sur marché.
+Polling proposé toutes les 5 secondes (paramètre technique), uniquement page active ; lecture initiale, retour, échéance et achat déclenchent actualisation immédiate. Révision pour éviter transferts inutiles, lignes indexées par identifiant ; préserver filtres, tri, scroll et sélection valide. Sélection devenue indisponible : message explicite et confirmation désactivée. Nouveaux joueurs soumis au tri/filtre ; état vide avec réinitialisation filtres. Erreur réseau : conserver affichage, désactiver achat, reprendre automatiquement. Compte à rebours local par seconde basé sur échéance serveur. Aucun flash, rechargement global, websocket ou dépendance supplémentaire imposée.
+
+## REC-ARCH08 — Data Studio
+Éditeur dédié : taille entière >=1 par race (paramètre commun), période réelle en heures >0, pourcentage entier 0–100. Aucun défaut métier imposé sans validation. Configuration JSON validée et écrite atomiquement ; coordination avec les opérations par race. Augmenter la taille complète depuis les libres, diminuer retire aléatoirement des offres sans supprimer les joueurs ; changer période recalcule échéance depuis sauvegarde, changer pourcentage s'applique au prochain renouvellement. Aucun de ces changements ne génère de joueurs ; obligations existantes conservées. Diagnostics par race : libres, proposés, remplacements en attente, dates, erreurs. Renouvellement forcé réservé à l'administration pour tests, même service/verrous. Aucun changement de l'éditeur de génération.
+
+## REC-ARCH09 — Livraison progressive et recette locale
+REC-01 : audit ciblé, contrats et fondations (persistance JSON, coordination, reçus, générateur R2, économie, effectif, permissions, planificateur). Produire conclusions et bloquer si incompatibilité avec contraintes.
+REC-02 : marché partagé, sélection, renouvellement, persistance et reprise.
+REC-03 : transaction recrutement, concurrence, économie et effectif.
+REC-04 : génération de remplacement, idempotence et reprise.
+REC-05 : éditeur Data Studio et diagnostics.
+REC-06 : interface Roughby conforme REC-UX, synchronisation et recette finale.
+Pour chaque lot : commandes PowerShell adaptées au dépôt, tests exclusivement sur le PC du porteur du projet, PostgreSQL local bb_test pour concurrence et incidents ; attendre ses résultats, corriger avant lot suivant. Aucun lancement volontaire de GitHub Actions, aucun nouveau workflow CI. Ne pas déclarer un test exécuté sans résultat réel.
+
+### Scénarios de recette
+T01 sélection initiale X si réserve ; T02 même race même marché ; T03 races distinctes ; T04 redémarrage conserve sélection ; T05 renouvellement partiel ; T06 manager hors ligne ; T07 rattrapage unique après arrêt serveur ; T08 recrutement valide ; T09 trésorerie insuffisante ; T10 effectif maximal ; T11 race incompatible ; T12 concurrence un seul gagnant ; T13 double clic/rejeu ; T14 rollback ; T15 exactement un remplaçant ; T16 refus sans génération ; T17 panne génération puis reprise ; T18 interruption après génération sans doublon (y compris après renouvellement ou consommation du remplaçant) ; T19 changements configuration ; T20 renouvellement forcé même logique ; T21 absence de flash ; T22 filtres/tri conservés ; T23 sélection indisponible explicite ; T24 panne réseau conserve affichage et interdit achat ; T25 profil et portrait préservés.
+Non-régression : génération/portraits V2, effectif/composition, contrats/salaires/trésorerie, entraînements/voyages, éditeurs Data Studio existants, lanceur bb et bb_test.
+
+## Références techniques consultées
+- server/persistence/migrations/003-club-initialization.sql
+- server/persistence/migrations/009-club-command-receipts.sql
+- server/club/training-transaction.mjs
+- server/club/training-command.mjs
+- data/schema/player-generation-receipts-v1.sql
+- src/data-studio/services/player-generation-r2.mjs
+- src/data-studio/services/player-generation-session.mjs
+
+## Transmission à Amelia
+Activer uniquement l'agent développeur BMAD. Lire ce contrat et REC-UX V1 sur main. Commencer exclusivement REC-01 ; vérifier les points ouverts ci-dessus, proposer les commandes locales PowerShell et attendre les résultats du porteur du projet avant de poursuivre. Ne créer ni table ni colonne, ne modifier ni règles de génération ni UX globale, ne lancer aucune CI volontairement. Ne pas modifier Jira sans autorisation. Toute incompatibilité est un blocage à soumettre, pas une autorisation de changer l'architecture.
