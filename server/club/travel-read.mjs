@@ -22,6 +22,7 @@ export function travelPresentation(config,cascade=[]){
  const event=config.event;
  const phase=key=>({titleKey:event[key+'_title_key'],descriptionKey:event[key+'_description_key'],illustrationCode:event[key+'_illustration_code']});
  return {presentation:{opening:phase('opening'),closing:phase('closing'),illustrationCatalog:config.illustrationCatalog,
+  choiceLabels:Object.fromEntries(Object.values(config.plans).filter(plan=>plan.resolution.method==='choice').flatMap(plan=>plan.outcomes.map(row=>[row.code,row.name_key]))),
   steps:cascade.map(entry=>{
    const row=config.plans[entry.resolution_code]?.outcomes.find(x=>x.code===entry.outcome_code);
    return {titleKey:row?.name_key,descriptionKey:row?.description_key,illustrationCode:row?.illustration_code,narrativeMode:row?.narrative_mode};
