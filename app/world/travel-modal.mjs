@@ -1,15 +1,23 @@
 import {createEventModal} from '../shared/event-modal.mjs';
 
 // The server owns every travel transition. This adapter only renders confirmed state.
-export function createTravelModal({onAdvance,onChoice,onAcknowledge,translate=k=>k}){
+export function createTravelModal({onAdvance,onChoice,onAcknowledge,onStart,onCancel,translate=k=>k}){
  let current=null,shownVersion=null;
  const label=(key,fallback='')=>key?(current?.presentation?.messages?.[key]??(translate(key)!==key?translate(key):fallback)):fallback;
  const modal=createEventModal({onAction:async action=>{
+  if(action.type==='start'){await onStart(current);return;}
+  if(action.type==='cancel'){await onCancel(current);modal.closeBeforeStart();current=null;shownVersion=null;return;}
   if(!current)throw Error('Voyage indisponible');
   if(action.type==='advance')await onAdvance(current);
   else if(action.type==='choice')await onChoice(current,action.code);
   else if(action.type==='acknowledge'){await onAcknowledge(current);modal.closeAfterCompletion(true);current=null;shownVersion=null;}
  }});
+ function prepare(preview){
+  current=preview;shownVersion=null;
+  const p=preview.presentation??{};
+  modal.present({status:'OPENING',cancellable:!preview.commandPending,illustrationCatalog:p.illustrationCatalog,illustrationCode:p.opening?.illustrationCode,narrative:{heading:label(p.opening?.titleKey,'Préparation du voyage'),text:label(p.opening?.descriptionKey),consequences:[{label:'Destination : '+preview.destinationName},{label:'Coût : '+preview.treasuryCost+' PO'},{label:'Fatigue : +'+preview.fatigueCost+' / joueur'}]},resources:{treasury:preview.treasury},progression:{type:'start',label:preview.commandPending?'Réessayer le départ':'Prendre la route'}});
+  modal.open();return true;
+ }
  function present(travel){
   if(!travel?.narrative)return false;
   current=travel;
@@ -45,5 +53,5 @@ export function createTravelModal({onAdvance,onChoice,onAcknowledge,translate=k=
   if(shownVersion!==key){modal.present(view);shownVersion=key;}
   modal.open();return true;
  }
- return {present,isOpen:()=>modal.element.open};
+ return {prepare,present,isOpen:()=>modal.element.open};
 }
