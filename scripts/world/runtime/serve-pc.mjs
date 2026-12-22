@@ -44,7 +44,7 @@ const server=createServer(async(req,res)=>{
     res.end(req.method==='HEAD'?undefined:bytes);return;
   }
   if(p==='/'||p==='/app/world/'||p==='/lab/world/'){res.writeHead(302,{Location:(p==='/lab/world/'||(p==='/'&&lab))?'/lab/world/index.html':'/app/world/index.html','Cache-Control':'no-store'}).end();return}
-  const officialUI=/^\/app\/world\/(?:index\.html|app\.mjs|wm-da05-header\.mjs|styles\/(?:style|wm-da04-(?:runtime|panels|theme)|wm-da05-(?:world|assembly|finish|polish))\.css)$/.test(p);
+  const officialUI=/^\/app\/world\/(?:index\.html|app\.mjs|travel-modal\.mjs|wm-da05-header\.mjs|styles\/(?:style|wm-da04-(?:runtime|panels|theme)|wm-da05-(?:world|assembly|finish|polish))\.css)$/.test(p);
   // D93: only the explicitly selected UI ornament and material PNGs are exposed outside lab/world.
   const uiOrnament=/^\/assets\/world\/ornaments\/(?:BTN01-bouton-action-principal|BTN02-bouton-action-secondaire)(?:-(?:survole|presse|selectionne|desactive|focus-overlay))?\.png$/.test(p);
   const uiPanel=/^\/assets\/world\/ornaments\/(?:PAN01-panneau-destination|PAN02-panneau-contextuel|PAN03-bandeau-titre|PAN04-plaquette-identification)\.png$/.test(p);
@@ -52,7 +52,8 @@ const server=createServer(async(req,res)=>{
   const uiAtlas=/^\/assets\/world\/ornaments\/(?:BTN03-bouton-cartographique(?:-(?:survole|presse|selectionne|desactive|focus-overlay))?|ICO01-(?:aide|bas|droite|gauche|haut|recentrer|zoom-moins|zoom-plus)|ICO02-(?:accessible|verrouille)|FRM01-cadre-carte|LST01-ligne-registre|SEP01-separateur-ornemental)\.png$/.test(p);
   const uiPaper=p==='/assets/world/textures/parchemin-eprouve.png'||p==='/assets/world/textures/MAT06-tissu-eprouve.png';
   const worldData=/^\/data\/world\/(?:geography\/pilot\.mjs|networks\/legacy\/R\d{2}(?:-R\d{2}|-maritime)?\.mjs)$/.test(p);
-  if(p.includes('..')||!(officialUI||worldData||uiOrnament||uiPanel||uiHeader||uiAtlas||uiPaper||/^\/(lab|dist)\/world\/[a-zA-Z0-9_./-]+\.(html|css|mjs|js)$/.test(p)||/^\/app\/world\/assets\/(manifest\.json|(?:maps|markers)\/world-lab-run-v1\/[a-zA-Z0-9_/-]+\.webp)$/.test(p))){res.writeHead(404).end();return}
+  const qualificationData=p==='/data/world/networks/candidates/T2/travel-candidate.json'||p==='/data/world/networks/candidates/T2/T2-vue-active.json';
+  if(p.includes('..')||!(officialUI||worldData||qualificationData||uiOrnament||uiPanel||uiHeader||uiAtlas||uiPaper||/^\/(lab|dist)\/world\/[a-zA-Z0-9_./-]+\.(html|css|mjs|js)$/.test(p)||/^\/app\/world\/assets\/(manifest\.json|(?:maps|markers)\/world-lab-run-v1\/[a-zA-Z0-9_/-]+\.webp)$/.test(p))){res.writeHead(404).end();return}
   const mapped=p==='/app/world/assets/manifest.json'?'/assets/world/cartography/manifests/legacy.json':p.startsWith('/app/world/assets/maps/')?p.replace('/app/world/assets/maps/','/assets/world/cartography/runtime/legacy/maps/'):p.startsWith('/app/world/assets/markers/')?p.replace('/app/world/assets/markers/','/assets/world/cartography/runtime/shared/markers/'):p;
   const file=resolve(root,'.'+mapped);
   if(!file.startsWith(resolve(root)+sep)){res.writeHead(404).end();return}
