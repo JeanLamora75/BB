@@ -322,7 +322,7 @@ async function start() {
     const mapId = view.kind === 'world' ? 'R00' : view.regionId;
     const history = regionId && regionId === previousRegion ? items.map(i => i.memberIds) : [];
     if(artwork){
-      if(load && (!v3 || (!v3.enabled && !map.hasAttribute('data-initial-loading')) || document.body.dataset.worldPlayer !== 'true'))void artwork.show(mapId,$('profile').value,$('frame').checked,camera,window.devicePixelRatio,navigator.connection);
+      if(load && (!v3 || (!v3.enabled && !map.hasAttribute('data-initial-loading'))))void artwork.show(mapId,$('profile').value,$('frame').checked,camera,window.devicePixelRatio,navigator.connection);
       const frame=artwork.presentationFrame;
       const bounds=playerTravelView && view.kind!=='world'?playerBoundsFor(view.regionId):frame?.mapId===mapId?presentationBounds(frame):null;
       const result=navigation.setPresentationBounds(bounds);
