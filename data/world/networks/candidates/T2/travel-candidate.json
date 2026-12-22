@@ -4,7 +4,7 @@
   "networkSha256": "13965bb67636769e9fe5ada4323920f6b2492193efd1f77b2178f45156af502a",
   "report": {
     "towns": 340,
-    "directedConnections": 1296,
+    "directedConnections": 1314,
     "asymmetric": 0,
     "isolated": [],
     "maxDegree": 15,
@@ -1236,6 +1236,28 @@
     },
     {
       "origin": "BB-D0054",
+      "destination": "BB-D0150",
+      "distance": 134.53279640546253,
+      "segments": [
+        "GEN02-E00072",
+        "GEN02-E00021",
+        "GEN02-E00020",
+        "GEN03-E000259"
+      ],
+      "categories": [
+        "RP",
+        "RP",
+        "RP",
+        "RS"
+      ],
+      "sources": [
+        "qualified-network-enrichment"
+      ],
+      "maritime": false,
+      "portTransfer": false
+    },
+    {
+      "origin": "BB-D0054",
       "destination": "BB-D0155",
       "distance": 166.92840361932815,
       "segments": [
@@ -1837,6 +1859,28 @@
       ],
       "sources": [
         "legacy-compatible"
+      ],
+      "maritime": false,
+      "portTransfer": false
+    },
+    {
+      "origin": "BB-D0059",
+      "destination": "BB-D0184",
+      "distance": 85.03164437567047,
+      "segments": [
+        "GEN02-E00077",
+        "GEN02-E00037",
+        "GEN03-E000269",
+        "GEN03-E000270"
+      ],
+      "categories": [
+        "RP",
+        "RP",
+        "RP",
+        "RS"
+      ],
+      "sources": [
+        "qualified-network-enrichment"
       ],
       "maritime": false,
       "portTransfer": false
@@ -7312,6 +7356,30 @@
       "portTransfer": false
     },
     {
+      "origin": "BB-D0101",
+      "destination": "BB-D0143",
+      "distance": 97.87388605951507,
+      "segments": [
+        "GEN02-E00112",
+        "GEN03-E000085",
+        "GEN03-E000086",
+        "GEN03-E000007",
+        "GEN03-E000009"
+      ],
+      "categories": [
+        "RP",
+        "RP",
+        "RP",
+        "RP",
+        "RS"
+      ],
+      "sources": [
+        "qualified-network-enrichment"
+      ],
+      "maritime": false,
+      "portTransfer": false
+    },
+    {
       "origin": "BB-D0102",
       "destination": "BB-D0150",
       "distance": 123.46844254239453,
@@ -8104,6 +8172,24 @@
     },
     {
       "origin": "BB-D0112",
+      "destination": "BB-D0121",
+      "distance": 57.94940206766583,
+      "segments": [
+        "GEN05-REUSE-R06-R09:BB-D0112/BB-D0121:R06",
+        "GEN05-REUSE-R06-R09:BB-D0112/BB-D0121:R09"
+      ],
+      "categories": [
+        "RS",
+        "RS"
+      ],
+      "sources": [
+        "qualified-network-enrichment"
+      ],
+      "maritime": false,
+      "portTransfer": false
+    },
+    {
+      "origin": "BB-D0112",
       "destination": "BB-D0303",
       "distance": 34.41167970326351,
       "segments": [
@@ -8764,6 +8850,24 @@
     },
     {
       "origin": "BB-D0121",
+      "destination": "BB-D0112",
+      "distance": 57.94940206766583,
+      "segments": [
+        "GEN05-REUSE-R06-R09:BB-D0112/BB-D0121:R09",
+        "GEN05-REUSE-R06-R09:BB-D0112/BB-D0121:R06"
+      ],
+      "categories": [
+        "RS",
+        "RS"
+      ],
+      "sources": [
+        "qualified-network-enrichment"
+      ],
+      "maritime": false,
+      "portTransfer": false
+    },
+    {
+      "origin": "BB-D0121",
       "destination": "BB-D0119",
       "distance": 79.08219360110566,
       "segments": [
@@ -8880,6 +8984,24 @@
       ],
       "sources": [
         "axis:GEN02-E00026"
+      ],
+      "maritime": false,
+      "portTransfer": false
+    },
+    {
+      "origin": "BB-D0122",
+      "destination": "BB-D0376",
+      "distance": 36.13642206970683,
+      "segments": [
+        "GEN05-REUSE-R09-R10:BB-D0376/BB-D0122:R10",
+        "GEN05-REUSE-R09-R10:BB-D0376/BB-D0122:R09"
+      ],
+      "categories": [
+        "RS",
+        "RS"
+      ],
+      "sources": [
+        "qualified-network-enrichment"
       ],
       "maritime": false,
       "portTransfer": false
@@ -9530,6 +9652,28 @@
       "portTransfer": false
     },
     {
+      "origin": "BB-D0139",
+      "destination": "BB-D0143",
+      "distance": 97.39079694469794,
+      "segments": [
+        "GEN03-E000087",
+        "GEN03-E000086",
+        "GEN03-E000007",
+        "GEN03-E000009"
+      ],
+      "categories": [
+        "RS",
+        "RP",
+        "RP",
+        "RS"
+      ],
+      "sources": [
+        "qualified-network-enrichment"
+      ],
+      "maritime": false,
+      "portTransfer": false
+    },
+    {
       "origin": "BB-D0140",
       "destination": "BB-D0139",
       "distance": 28.319604517012593,
@@ -9824,6 +9968,52 @@
       ],
       "sources": [
         "legacy-compatible"
+      ],
+      "maritime": false,
+      "portTransfer": false
+    },
+    {
+      "origin": "BB-D0143",
+      "destination": "BB-D0101",
+      "distance": 97.87388605951507,
+      "segments": [
+        "GEN03-E000009",
+        "GEN03-E000007",
+        "GEN03-E000086",
+        "GEN03-E000085",
+        "GEN02-E00112"
+      ],
+      "categories": [
+        "RS",
+        "RP",
+        "RP",
+        "RP",
+        "RP"
+      ],
+      "sources": [
+        "qualified-network-enrichment"
+      ],
+      "maritime": false,
+      "portTransfer": false
+    },
+    {
+      "origin": "BB-D0143",
+      "destination": "BB-D0139",
+      "distance": 97.39079694469794,
+      "segments": [
+        "GEN03-E000009",
+        "GEN03-E000007",
+        "GEN03-E000086",
+        "GEN03-E000087"
+      ],
+      "categories": [
+        "RS",
+        "RP",
+        "RP",
+        "RS"
+      ],
+      "sources": [
+        "qualified-network-enrichment"
       ],
       "maritime": false,
       "portTransfer": false
@@ -10342,6 +10532,28 @@
       "sources": [
         "axis:GEN02-E00027",
         "legacy-compatible"
+      ],
+      "maritime": false,
+      "portTransfer": false
+    },
+    {
+      "origin": "BB-D0150",
+      "destination": "BB-D0054",
+      "distance": 134.53279640546253,
+      "segments": [
+        "GEN03-E000259",
+        "GEN02-E00020",
+        "GEN02-E00021",
+        "GEN02-E00072"
+      ],
+      "categories": [
+        "RS",
+        "RP",
+        "RP",
+        "RP"
+      ],
+      "sources": [
+        "qualified-network-enrichment"
       ],
       "maritime": false,
       "portTransfer": false
@@ -12759,6 +12971,28 @@
     },
     {
       "origin": "BB-D0184",
+      "destination": "BB-D0059",
+      "distance": 85.03164437567047,
+      "segments": [
+        "GEN03-E000270",
+        "GEN03-E000269",
+        "GEN02-E00037",
+        "GEN02-E00077"
+      ],
+      "categories": [
+        "RS",
+        "RP",
+        "RP",
+        "RP"
+      ],
+      "sources": [
+        "qualified-network-enrichment"
+      ],
+      "maritime": false,
+      "portTransfer": false
+    },
+    {
+      "origin": "BB-D0184",
       "destination": "BB-D0180",
       "distance": 80.31167881830733,
       "segments": [
@@ -14515,6 +14749,28 @@
         "axis:GEN03-E000352",
         "axis:GEN03-E000435",
         "legacy-compatible"
+      ],
+      "maritime": false,
+      "portTransfer": false
+    },
+    {
+      "origin": "BB-D0205",
+      "destination": "BB-D0281",
+      "distance": 37.77143953731908,
+      "segments": [
+        "GEN03-E000123",
+        "GEN03-E000215",
+        "GEN03-E000233",
+        "GEN03-E000232"
+      ],
+      "categories": [
+        "RS",
+        "RP",
+        "RS",
+        "RS"
+      ],
+      "sources": [
+        "qualified-network-enrichment"
       ],
       "maritime": false,
       "portTransfer": false
@@ -18433,6 +18689,24 @@
       "portTransfer": false
     },
     {
+      "origin": "BB-D0259",
+      "destination": "BB-D0323",
+      "distance": 61.351446600711874,
+      "segments": [
+        "GEN05-REUSE-R05-R07:BB-D0259/BB-D0323:R05",
+        "GEN05-REUSE-R05-R07:BB-D0259/BB-D0323:R07"
+      ],
+      "categories": [
+        "RS",
+        "RS"
+      ],
+      "sources": [
+        "qualified-network-enrichment"
+      ],
+      "maritime": false,
+      "portTransfer": false
+    },
+    {
       "origin": "BB-D0260",
       "destination": "BB-D0258",
       "distance": 37.64306044943742,
@@ -20495,6 +20769,28 @@
       ],
       "sources": [
         "axis:GEN03-E000234"
+      ],
+      "maritime": false,
+      "portTransfer": false
+    },
+    {
+      "origin": "BB-D0281",
+      "destination": "BB-D0205",
+      "distance": 37.77143953731908,
+      "segments": [
+        "GEN03-E000232",
+        "GEN03-E000233",
+        "GEN03-E000215",
+        "GEN03-E000123"
+      ],
+      "categories": [
+        "RS",
+        "RS",
+        "RP",
+        "RS"
+      ],
+      "sources": [
+        "qualified-network-enrichment"
       ],
       "maritime": false,
       "portTransfer": false
@@ -23200,6 +23496,24 @@
     },
     {
       "origin": "BB-D0323",
+      "destination": "BB-D0259",
+      "distance": 61.351446600711874,
+      "segments": [
+        "GEN05-REUSE-R05-R07:BB-D0259/BB-D0323:R07",
+        "GEN05-REUSE-R05-R07:BB-D0259/BB-D0323:R05"
+      ],
+      "categories": [
+        "RS",
+        "RS"
+      ],
+      "sources": [
+        "qualified-network-enrichment"
+      ],
+      "maritime": false,
+      "portTransfer": false
+    },
+    {
+      "origin": "BB-D0323",
       "destination": "BB-D0321",
       "distance": 23.345235059857504,
       "segments": [
@@ -24069,6 +24383,24 @@
       ],
       "sources": [
         "legacy-compatible"
+      ],
+      "maritime": false,
+      "portTransfer": false
+    },
+    {
+      "origin": "BB-D0334",
+      "destination": "BB-D0358",
+      "distance": 19,
+      "segments": [
+        "GEN05-REUSE-R07-R08:BB-D0334/BB-D0358:R07",
+        "GEN05-REUSE-R07-R08:BB-D0334/BB-D0358:R08"
+      ],
+      "categories": [
+        "RS",
+        "RS"
+      ],
+      "sources": [
+        "qualified-network-enrichment"
       ],
       "maritime": false,
       "portTransfer": false
@@ -25684,6 +26016,24 @@
     },
     {
       "origin": "BB-D0358",
+      "destination": "BB-D0334",
+      "distance": 19,
+      "segments": [
+        "GEN05-REUSE-R07-R08:BB-D0334/BB-D0358:R08",
+        "GEN05-REUSE-R07-R08:BB-D0334/BB-D0358:R07"
+      ],
+      "categories": [
+        "RS",
+        "RS"
+      ],
+      "sources": [
+        "qualified-network-enrichment"
+      ],
+      "maritime": false,
+      "portTransfer": false
+    },
+    {
+      "origin": "BB-D0358",
       "destination": "BB-D0355",
       "distance": 28.600699292150182,
       "segments": [
@@ -27241,6 +27591,24 @@
         "axis:GEN03-E000316",
         "axis:GEN03-E000399",
         "legacy-compatible"
+      ],
+      "maritime": false,
+      "portTransfer": false
+    },
+    {
+      "origin": "BB-D0376",
+      "destination": "BB-D0122",
+      "distance": 36.13642206970683,
+      "segments": [
+        "GEN05-REUSE-R09-R10:BB-D0376/BB-D0122:R09",
+        "GEN05-REUSE-R09-R10:BB-D0376/BB-D0122:R10"
+      ],
+      "categories": [
+        "RS",
+        "RS"
+      ],
+      "sources": [
+        "qualified-network-enrichment"
       ],
       "maritime": false,
       "portTransfer": false
