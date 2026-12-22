@@ -152,6 +152,16 @@ async function start() {
   const demoScenario = isLab ? (await import('../../lab/world/demo.mjs')).demoScenario : null;
   const navigation = new Navigation(repository, isLab && !isTravelQualification ? demoScenario(repository, 'S01') : geographicView(repository), viewport());
   let qualificationOrigin = null;
+  let qualificationConnections = null, qualificationError = '';
+  if (isTravelQualification) {
+    try {
+      const response = await fetch(new URL('../../data/world/networks/candidates/T2/travel-candidate.json',import.meta.url));
+      if (!response.ok) throw Error('Réseau fonctionnel indisponible');
+      const candidate = await response.json();
+      if(candidate.schema!=='bb-travel-candidate-v1'||!Array.isArray(candidate.connections)) throw Error('Réseau fonctionnel incompatible');
+      qualificationConnections = candidate.connections;
+    } catch(error) { qualificationError = error.message; }
+  }
   let travelOptions=await readTravelOptions();
   let confirmingDestinationId=null;
   let travelBusy=false, travelResult=null, departureCommand=null, choiceCommand=null, travelMessage='';
@@ -245,8 +255,8 @@ async function start() {
   let v3=null,modeGeneration=0,v3Symbols={},symbolController=null;
   let v3RouteGeometry=null, v3RouteRequest=null;
   function loadV3RouteGeometry(){
-    if(document.body.dataset.worldPlayer!=='true'||v3RouteRequest)return;
-    v3RouteRequest=fetch(new URL('v3/route-geometry.json',base)).then(response=>{
+    if((document.body.dataset.worldPlayer!=='true'&&!isTravelQualification)||v3RouteRequest)return;
+    v3RouteRequest=fetch(isTravelQualification?new URL('../../data/world/networks/candidates/T2/T2-vue-active.json',import.meta.url):new URL('v3/route-geometry.json',base)).then(response=>{
       if(!response.ok)throw Error('Géométrie V3 indisponible');
       return response.json();
     }).then(network=>{
@@ -322,6 +332,13 @@ async function start() {
     }
     if(v3?.enabled)v3.update(camera,window.devicePixelRatio,$('show-roads').checked);
     items = renderMap(geometry, markers, repository, navigation, history, v3?.ready?v3MarkerArt(camera):artwork?.markerArt, !v3?.ready && $('show-roads').checked, document.body.dataset.worldPlayer === 'true', currentDestination ? [currentDestination.id,...adjacentIds] : []);
+    if (isTravelQualification) {
+      let layer = geometry.querySelector('[data-qualification-routes]');
+      if (!layer) { layer = document.createElementNS('http://www.w3.org/2000/svg','g'); layer.setAttribute('data-qualification-routes',''); layer.setAttribute('pointer-events','none'); geometry.insertBefore(layer,geometry.querySelector('[data-label-layer]')); }
+      const routes = (qualificationConnections??[]).filter(c=>c.origin===qualificationOrigin);
+      if(v3?.ready && v3RouteGeometry && qualificationOrigin) renderV3TravelRoutes(layer,camera.getMatrix(),v3RouteGeometry,qualificationOrigin,routes.map(c=>c.destination),null,new Map(routes.map(c=>[c.destination,c.segments])));
+      else layer.replaceChildren();
+    }
     if (document.body.dataset.worldPlayer === 'true') {
       let routeLayer = geometry.querySelector('[data-travel-routes]');
       if (!routeLayer) {
@@ -602,6 +619,11 @@ async function start() {
       label.append(select); panel.append(label);
       if (qualificationOrigin) context('Localité sélectionnée',[repository.getDestinations().find(d=>d.id===qualificationOrigin)?.americanName ?? qualificationOrigin]);
       else context('Qualification',['Choisis une localité dans la liste ou sur la carte.']);
+      if(qualificationError) context('Erreur',[qualificationError]);
+      else if(qualificationOrigin && qualificationConnections) {
+        const routes=qualificationConnections.filter(c=>c.origin===qualificationOrigin);
+        context('Connexions directes ('+routes.length+')',routes.map(c=>repository.getDestination(c.destination)?.americanName??c.destination).sort((a,b)=>a.localeCompare(b,'fr')));
+      }
       return;
     }
     if(!isLab&&!isFounding&&showImmersiveTravel())return;
