@@ -26,8 +26,9 @@ export function createTravelModal({onAdvance,onChoice,onAcknowledge,translate=k=
    view.narrative={heading:label(step.titleKey,'Sur la route'),text:label(step.descriptionKey),consequences:step.consequences??[]};
    view.progression={type:'advance',label:'Continuer'};
   }else if(status==='CHOICE'){
-   view.illustrationCode=p.steps?.[n.currentStep]?.illustrationCode;
-   view.narrative={heading:'Une décision à prendre'};
+   const step=p.steps?.[n.currentStep]??{};
+   view.illustrationCode=step.illustrationCode;
+   view.narrative={heading:label(step.titleKey,'Une décision à prendre'),text:label(step.descriptionKey),consequences:step.consequences??[]};
    view.choices=(travel.choices??[]).map(c=>({code:c.code,label:c.name??label(c.name_key,c.code),description:c.description??label(c.description_key),available:c.available===true,reason:c.reason,effects:c.presentationEffects??[]}));
   }else if(status==='COMPLETED'){
    view.illustrationCode=p.closing?.illustrationCode;
