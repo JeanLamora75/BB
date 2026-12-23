@@ -65,3 +65,30 @@ export function simulatePopulation(localities,profile,{mode='complement',overrid
  }
  return {mode,localities:proposals,excluded,totals:summarizeSimulation(proposals,rosterSize)};
 }
+
+export function planNameReserves(simulation,availability,{draw=randomInt}={}){
+ const remaining=new Map(availability.libraries.map(x=>[x.id,x.available]));
+ const demand={},shortages={},races={},anomalies=[];
+ const reserve=(id,quantity)=>{demand[id]=(demand[id]??0)+quantity;const stock=remaining.get(id)??0,taken=Math.min(stock,quantity);remaining.set(id,stock-taken);return quantity-taken;};
+ const localities=simulation.localities.map(row=>{
+  const missingNames={};
+  for(const [type,v] of Object.entries(row.places)){
+   const id='establishments/'+type,n=reserve(id,v.missing);
+   if(n){missingNames[id]=n;shortages[id]=(shortages[id]??0)+n;}
+  }
+  const weights=Object.entries(row.raceWeights).filter(([,w])=>w>0);
+  const total=weights.reduce((n,[,w])=>n+w,0);
+  if(!Number.isSafeInteger(total)||total<=0||weights.some(([,w])=>!Number.isSafeInteger(w)))bad('Pondération raciale invalide');
+  // Allocate integer counts by weighted quotas; randomize only the remaining fractional seats.
+  const quantity=row.bots.missing,allocation={};
+  let assigned=0;const fractions=[];
+  for(const [race,w] of weights){const product=BigInt(quantity)*BigInt(w),base=Number(product/BigInt(total));allocation[race]=base;assigned+=base;fractions.push([race,Number(product%BigInt(total))]);}
+  while(assigned<quantity){const sum=fractions.reduce((n,[,w])=>n+BigInt(w),0n);if(sum<=0n)bad('Répartition raciale invalide');let pick;if(sum<2n**48n)pick=BigInt(draw(Number(sum)));else{const space=1n<<BigInt(sum.toString(2).length);do{pick=0n;for(let bits=sum.toString(2).length;bits>0;){const n=Math.min(bits,26);pick=(pick<<BigInt(n))|BigInt(draw(2**n));bits-=n;}}while(pick>=sum);}
+   for(const f of fractions){if(pick<BigInt(f[1])){allocation[f[0]]++;f[1]=0;assigned++;break;}pick-=BigInt(f[1]);}
+  }
+  for(const [race,n] of Object.entries(allocation)){races[race]=(races[race]??0)+n;const id='teams/'+race;const deficit=reserve(id,n);if(deficit){const genericDeficit=reserve('teams/generic',deficit);if(genericDeficit){missingNames[id]=genericDeficit;shortages[id]=(shortages[id]??0)+genericDeficit;}}}
+  return {...row,raceAllocation:allocation,missingNames};
+ });
+ if(availability.unresolved)anomalies.push('Noms anglais de lieux non résolus : '+availability.unresolved);
+ return {...simulation,localities,reserves:{demand,remaining:Object.fromEntries(remaining),shortages,races,anomalies,ready:!availability.unresolved&&!Object.keys(shortages).length}};
+}

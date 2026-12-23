@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {drawObjective,simulateLocality,summarizeSimulation,simulatePopulation} from '../../src/data-studio/services/world-population-simulation.mjs';
+import {drawObjective,simulateLocality,summarizeSimulation,simulatePopulation,planNameReserves} from '../../src/data-studio/services/world-population-simulation.mjs';
 const rule=(min,max=min,probability=100)=>({min,max,probability});
 const profile={places:{stadium:rule(1),tavern:rule(1),shop:rule(1,2,0)},bots:{min:1,max:1,powerProfile:'standard',raceWeights:{human:1}}};
 test('socle et probabilités',()=>{assert.equal(drawObjective(rule(1,3),true,()=>2),3);assert.equal(drawObjective(rule(1,2,0)),0);assert.equal(drawObjective(rule(1,2,50),false,()=>99),0);assert.throws(()=>drawObjective(rule(0),true));});
@@ -10,3 +10,5 @@ test('objectif supérieur sans plafond métier',()=>{assert.equal(drawObjective(
 test('initialisation exclut tout contenu existant, même un BOT incomplet ou club humain',()=>{const rows=[{id:'a',places:{shop:1}},{id:'b',botClubs:1,bots:0},{id:'c',humanClubs:1},{id:'d'}];const r=simulatePopulation(rows,profile,{mode:'initialization',rosterSize:16});assert.deepEqual(r.excluded.map(x=>x.id),['a','b','c']);assert.equal(r.localities[0].id,'d');});
 test('complément et enrichissement distinguent cible et ajout',()=>{const rows=[{id:'a',places:{stadium:2,tavern:1},bots:1}];assert.equal(simulatePopulation(rows,profile,{rosterSize:16}).totals.bots,0);const r=simulatePopulation(rows,profile,{mode:'enrichment',rosterSize:16});assert.equal(r.localities[0].places.stadium.target,3);assert.equal(r.totals.bots,1);});
 test('dérogation locale indépendante et mode invalide',()=>{const r=simulatePopulation([{id:'a'},{id:'b'}],profile,{rosterSize:16,overrides:{a:{...profile,bots:{...profile.bots,min:2,max:2}}}});assert.equal(r.totals.bots,3);assert.throws(()=>simulatePopulation([{id:'a'}],profile,{mode:'unknown',rosterSize:16}));});
+
+test('réserves partagées, secours générique et pénurie',()=>{const sim=simulatePopulation([{id:'a'},{id:'b'}],profile,{rosterSize:16});const r=planNameReserves(sim,{unresolved:0,libraries:[{id:'establishments/stadium',available:1},{id:'establishments/tavern',available:2},{id:'teams/human',available:1},{id:'teams/generic',available:1}]});assert.equal(r.reserves.shortages['establishments/stadium'],1);assert.equal(r.reserves.remaining['teams/generic'],0);assert.equal(r.reserves.races.human,2);assert.equal(r.reserves.ready,false);});
