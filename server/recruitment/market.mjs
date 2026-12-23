@@ -1,0 +1,35 @@
+import {randomInt} from 'node:crypto';
+function sample(values,count,random=randomInt){
+ const copy=[...values],n=Math.min(count,copy.length);
+ for(let i=0;i<n;i++){const j=i+random(copy.length-i);[copy[i],copy[j]]=[copy[j],copy[i]];}
+ return copy.slice(0,n);
+}
+export function createRecruitmentMarket({storage,repository,listRaceIds,clock=Date.now,random=randomInt}){
+ async function refresh(raceId){
+  if(!(await listRaceIds()).includes(raceId))throw Error('Race inconnue');
+  return repository.withRaceLock(raceId,async db=>{
+   const config=await storage.readConfig(),previous=await storage.readRace(raceId);
+   const free=[...new Set(await db.freeIds())],available=new Set(free),now=clock();
+   const due=!previous||now>=Date.parse(previous.nextRenewalAt);
+   let ids=(previous?.playerIds??[]).filter(id=>available.has(id));
+   if(ids.length>config.size)ids=sample(ids,config.size,random);
+   if(due&&previous){
+    const outside=free.filter(id=>!ids.includes(id)&&!previous.playerIds.includes(id));
+    const count=Math.min(ids.length,Math.ceil(config.size*config.renewalPercent/100),outside.length);
+    const removed=new Set(sample(ids,count,random));
+    ids=ids.filter(id=>!removed.has(id));
+    ids.push(...sample(outside,count,random));
+   }
+   const selected=new Set(ids);
+   const candidates=free.filter(id=>!selected.has(id)&&(!due||!previous||!previous.playerIds.includes(id)));
+   ids.push(...sample(candidates,config.size-ids.length,random));
+   const lastRenewalAt=due?new Date(now).toISOString():previous.lastRenewalAt;
+   const nextRenewalAt=due?new Date(now+config.renewalHours*3600000).toISOString():previous.nextRenewalAt;
+   const changed=!previous||due||ids.length!==previous.playerIds.length||ids.some((id,i)=>id!==previous.playerIds[i]);
+   const state={...previous,raceId,playerIds:ids,lastRenewalAt,nextRenewalAt,revision:(previous?.revision??0)+(changed?1:0)};
+   if(changed)await storage.writeRace(raceId,state);
+   return {...state,freeCount:free.length,shortage:Math.max(0,config.size-ids.length)};
+  });
+ }
+ return {refresh,listRaceIds};
+}
