@@ -1,7 +1,8 @@
+import {selectPopulationEntries,runPopulationValidation} from '../../src/data-studio/services/world-population-validation.mjs';
 import {preparePopulationBots,actOnBotProposal} from '../../src/data-studio/services/world-population-bots.mjs';
 import {preparePopulationPlaces,editPlaceProposal,actOnPlaceProposal} from '../../src/data-studio/services/world-population-places.mjs';
 import {randomUUID as populationSessionId} from 'node:crypto';
-let populationPreview=null;
+let populationPreview=null,populationValidation=null;
 import {previewWorldPopulation} from '../../src/data-studio/services/world-population-simulation.mjs';
 import {listNames,writeNames,similarNames,validateNames,populationNameAvailability} from '../../src/data-studio/services/world-population-names.mjs';
 import {readPopulationProfiles,writePopulationProfiles} from '../../src/data-studio/services/world-population-profiles.mjs';
@@ -132,6 +133,22 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
     if(req.method==='POST'){const data=await body(req,1100000);const names=validateNames(data?.names);const all=await listNames();const candidates=all.filter(x=>x.id!==data.id).flatMap(x=>x.names).concat(names);return send(res,200,{similarities:names.flatMap(name=>similarNames(name,candidates).map(other=>({name,other})))});}
     return send(res,405,{error:'Méthode interdite'});
    }
+   if(path==='/api/world-population/validate'){
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    if(req.method==='GET')return send(res,200,populationValidation??{state:'idle'});
+    if(req.method!=='POST')return send(res,405,{error:'Méthode interdite'});
+    const input=await body(req),preview=populationPreview;
+    if(input.confirm!==true)return send(res,400,{error:'Confirmation obligatoire'});
+    if(populationValidation?.state==='running'||preview?.botEditing||preview?.botJob||preview?.placeJob)return send(res,409,{error:'Opération en cours'});
+    if(!preview||preview.id!==input.previewId||Date.now()-preview.created>3600000)return send(res,409,{error:'Simulation expirée'});
+    const entries=selectPopulationEntries(preview,input);
+    if(!entries.length)return send(res,409,{error:'Aucune proposition retenue'});
+    const job={id:populationSessionId(),state:'running',total:entries.length,current:null,results:[]};
+    populationValidation=job;
+    runPopulationValidation(db,structuredClone(entries),job).catch(()=>{job.state='failed';job.current=null;});
+    return send(res,202,job);
+   }
+   if(path.startsWith('/api/world-population/')&&req.method==='POST'&&populationValidation?.state==='running')return send(res,409,{error:'Validation en cours'});
    if(path==='/api/world-population/simulate'){
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
     if(req.method!=='POST')return send(res,405,{error:'Méthode interdite'});
@@ -145,7 +162,8 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
     const input=await body(req);
     const preview=populationPreview;
     if(!preview||preview.id!==input.previewId||Date.now()-preview.created>3600000)return send(res,409,{error:'Simulation expirée : relancez-la'});
-    const prepared=preview.prepared??await preparePopulationPlaces(db,preview.result);
+    if(!preview.prepared){preview.placeJob??=preparePopulationPlaces(db,preview.result);try{preview.prepared=await preview.placeJob;}finally{delete preview.placeJob;}}
+    const prepared=preview.prepared;
     if(populationPreview!==preview)return send(res,409,{error:'Simulation remplacée'});
     preview.prepared=prepared;
     return send(res,200,{proposals:prepared.proposals,shortages:prepared.shortages,total:prepared.total});
