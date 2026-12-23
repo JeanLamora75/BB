@@ -6,6 +6,7 @@ export function postgresClubRepository(pool,connection=pool){
  const query=(sql,args)=>connection.query(sql,args);
  const job=async account=>(await query('SELECT * FROM bb_game.club_initializations WHERE account_id=$1',[account])).rows[0]??null;
  return {db:connection,get:job,
+  async usedClubNames(){return (await query("SELECT name FROM bb_game.clubs UNION SELECT identity->>'name' AS name FROM bb_game.club_initializations WHERE identity->>'name' IS NOT NULL")).rows.map(row=>row.name);},
   async config(){return (await readClubConfig(connection)).parameters;},
   async destinations(){return (await query("SELECT id,american_name AS label,category FROM public.destinations ORDER BY american_name,id")).rows;},
   async club(account){const {rows:[row]}=await query(`SELECT c.id,c.name,c.short_name,c.race_id,c.home_destination_id,c.current_destination_id,c.banner_config,c.primary_color,c.secondary_color,c.treasury,c.initialized_at,m.name AS manager_name,d.american_name AS village FROM bb_game.clubs c JOIN bb_game.managers m ON m.id=c.manager_id LEFT JOIN public.destinations d ON d.id=c.home_destination_id WHERE m.account_id=$1 AND c.initialized_at IS NOT NULL`,[account]);

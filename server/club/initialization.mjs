@@ -13,12 +13,22 @@ export function validateFoundation(input){
  ensure(['human','elf','dwarf','orc'].includes(input.race)&&typeof input.destinationId==='string'&&/^BB-D[0-9]{4,10}$/.test(input.destinationId),'Race ou village invalide');
  return {managerName,race:input.race,destinationId:input.destinationId};
 }
-export async function makeClubIdentity(village){
+export const normalizeClubName=value=>value.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/^the\s+/,'').replace(/[^a-z0-9]/g,'');
+export function selectClubName(racial,generic,used,draw=randomInt){
+ const taken=new Set(used.filter(n=>typeof n==='string').map(normalizeClubName));
+ for(const library of [racial,generic]){
+  const available=library.filter(n=>typeof n==='string'&&n.trim()&&!taken.has(normalizeClubName(n)));
+  if(available.length)return available[draw(available.length)];
+ }
+ fail('Référentiels de noms de clubs épuisés',503);
+}
+export async function makeClubIdentity(village,race,used=[]){
+ ensure(['human','elf','dwarf','orc'].includes(race),'Race invalide');
+ const [racial,generic]=await Promise.all([race,'generic'].map(async key=>JSON.parse(await readFile(new URL('../../data/population/names/teams/'+key+'.json',import.meta.url),'utf8'))));
  const c=JSON.parse(await readFile(new URL('../../assets/teams/banners/catalogue.json',import.meta.url),'utf8'));
- const animal=pick(['Faucons','Loups','Béliers','Corbeaux','Sangliers','Bisons','Lynx']);
- const name=`Les ${animal} de ${village.label}`;
+ const name=selectClubName(racial,generic,used);
  const colors=pick([['#263340','#B49A65'],['#913E35','#F0E9DA'],['#536B4B','#B49A65'],['#87684D','#F0E9DA']]);
- return {clubId:randomUUID(),managerId:randomUUID(),name,shortName:(animal[0]+village.label.replace(/[^\p{L}\p{N}]/gu,'').slice(0,2)).toUpperCase(),primaryColor:colors[0],secondaryColor:colors[1],bannerConfig:{shape:pick(c.shapes).id,motif:pick(c.motifs).id,emblem:pick(c.emblems).id,primary:colors[0],secondary:colors[1]}};
+ return {clubId:randomUUID(),managerId:randomUUID(),name,shortName:name.replace(/[^a-z0-9]/gi,'').slice(0,3).toUpperCase(),primaryColor:colors[0],secondaryColor:colors[1],bannerConfig:{shape:pick(c.shapes).id,motif:pick(c.motifs).id,emblem:pick(c.emblems).id,primary:colors[0],secondary:colors[1]}};
 }
 // All writes are delegated to a repository scoped to the session account.
 // A database session lock, not a transaction, covers slow portrait I/O.
@@ -48,7 +58,7 @@ export function createClubInitialization({repository,prepare=prepareClubRoster,i
     const selected=validateFoundation(input),config=validateClubConfig(await repo.config());
     const village=(await repo.destinations()).find(d=>d.id===selected.destinationId&&d.category==='P');ensure(village,'Choisir un village admissible');
     const composition=drawClubComposition(config,selected.race);
-    job=await repo.reserve(account,{id:randomUUID(),...selected,config,composition,identity:await identity(village)});
+    job=await repo.reserve(account,{id:randomUUID(),...selected,config,composition,identity:await identity(village,selected.race,repo.usedClubNames?await repo.usedClubNames():[])});
    }else if(input!==null){
     const selected=validateFoundation(input);ensure(selected.managerName===job.manager_name&&selected.race===job.race_id&&selected.destinationId===job.destination_id,'La demande existe déjà. Reprendre sans changer les choix.',409);
    }
