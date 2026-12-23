@@ -39,8 +39,8 @@ if(process.platform!=='win32'||process.arch!=='x64'||major<22||(major===22&&mino
     if(!python)throw Error('BB-GFX-001 : BB/python/python.exe absent');
     progress('Runtime portraits : '+python);
     process.env.BB_PORTRAIT_PYTHON=python;
-    const experimental=/^(o|oui)$/i.test((await question('Activer les essais de portraits candidats (sans sauvegarde) ? [o/N] ')).trim());
-    process.env.BB_STUDIO_PORTRAIT_EXPERIMENTAL=experimental?'1':'0';
+    process.env.BB_STUDIO_PORTRAIT_EXPERIMENTAL='1';
+    progress('Essais de portraits candidats : actifs (sans sauvegarde)');
     const {prepareBinaries}=await import('./postgres-archive.mjs');
     const {prepareCluster}=await import('./postgres-config.mjs');
     const {createPostgresRuntime}=await import('./postgres-runtime.mjs');
