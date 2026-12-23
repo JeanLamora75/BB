@@ -84,10 +84,11 @@ if (!/^\d+$/.test(rawPort) || Number(rawPort) > 65535) {
           const {recruitmentRepository}=await import('../server/recruitment/repository.mjs');
           const {createRecruitmentMarket}=await import('../server/recruitment/market.mjs');
           const {startRecruitmentMonitor}=await import('../server/recruitment/automatic.mjs');
+          const {defaultClubConfig}=await import('../server/club/config.mjs');
           const recruitmentMarket=createRecruitmentMarket({
             storage:marketStorage(root,'bb'),
             repository:recruitmentRepository(pool),
-            listRaceIds:async()=> (await pool.query('SELECT id FROM public.races ORDER BY id')).rows.map(row=>row.id)
+            listRaceIds:async()=>Object.keys(defaultClubConfig().races)
           });
           stopRecruitmentMonitor=startRecruitmentMonitor(recruitmentMarket,{onError:error=>diagnose('Surveillance recrutement',error)});
           progress('Verification de la migration CLUB');
