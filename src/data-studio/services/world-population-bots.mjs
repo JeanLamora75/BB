@@ -2,19 +2,22 @@ import {prepareClubRoster} from '../../../server/club/roster.mjs';
 import {loadGenerationSnapshot} from './player-generation.mjs';
 import {readPopulationProfiles} from './world-population-profiles.mjs';
 import {readFile} from 'node:fs/promises';
-import {buildClubIdentity,selectClubName} from '../../../server/club/initialization.mjs';
+import {buildClubIdentity,selectClubName,normalizeClubName} from '../../../server/club/initialization.mjs';
 import {listNames} from './world-population-names.mjs';
 import {readClubConfig} from '../../../server/club/config.mjs';
 export function createBotIdentityFactory(lists,existing,banners,config){
  const names=new Map(lists.map(l=>[l.id,l.names]));
  const used=existing.filter(n=>typeof n==='string');
- return (destinationId,race)=>{
+ const factory=(destinationId,race)=>{
   if(!/^BB-D[0-9]{4,10}$/.test(destinationId)||!Object.hasOwn(config.races,race))throw Object.assign(Error('Localité ou race invalide'),{status:400});
   const name=selectClubName(names.get('teams/'+race)??[],names.get('teams/generic')??[],used);
   const identity=buildClubIdentity(name,banners,{bot:true});
   used.push(name);
   return {...identity,race,homeDestinationId:destinationId,currentDestinationId:destinationId,treasury:config.resources.treasury,excluded:false,locked:false};
  };
+ factory.claim=name=>{if(used.some(n=>normalizeClubName(n)===normalizeClubName(name)))return false;used.push(name);return true;};
+ factory.release=name=>{const i=used.findIndex(n=>normalizeClubName(n)===normalizeClubName(name));if(i>=0)used.splice(i,1);};
+ return factory;
 }
 export async function loadBotIdentityFactory(db){
  const [lists,clubs,banners,config]=await Promise.all([listNames(),db.query("SELECT name FROM bb_game.clubs UNION SELECT identity->>'name' FROM bb_game.club_initializations WHERE identity->>'name' IS NOT NULL"),readFile(new URL('../../../assets/teams/banners/catalogue.json',import.meta.url),'utf8'),readClubConfig(db)]);
@@ -44,5 +47,32 @@ export async function assembleBotProposals(simulation,{identity,config,powerProf
 }
 export async function preparePopulationBots(db,simulation){
  const [identity,config,profiles]=await Promise.all([loadBotIdentityFactory(db),readClubConfig(db),readPopulationProfiles()]);
- return assembleBotProposals(simulation,{identity,config:config.parameters,powerProfiles:profiles.power,loadSnapshot:loadGenerationSnapshot,db});
+ return {...await assembleBotProposals(simulation,{identity,config:config.parameters,powerProfiles:profiles.power,loadSnapshot:loadGenerationSnapshot,db}),identity,config:config.parameters,powerProfiles:profiles.power};
+}
+
+export async function actOnBotProposal(db,prepared,id,input){
+ const club=prepared.proposals.find(p=>p.clubId===id);if(!club)throw Object.assign(Error('Club inconnu'),{status:404});
+ const fail=message=>{throw Object.assign(Error(message),{status:409});};
+ const action=input.action;
+ if(action==='exclude'){if(!club.excluded){prepared.identity.release(club.name);club.excluded=true;}return club;}
+ if(action==='restore'){if(club.excluded){if(!prepared.identity.claim(club.name))fail('Nom déjà repris');club.excluded=false;}return club;}
+ if(action==='unlock'){club.locked=false;return club;}
+ if(club.excluded)fail('Restaurer le club');
+ if(action==='rename'){
+  const name=typeof input.name==='string'?input.name.trim():'';
+  if(!name||!normalizeClubName(name)||/[\p{Cc}]/u.test(name))fail('Nom invalide');
+  if(normalizeClubName(name)!==normalizeClubName(club.name)){if(!prepared.identity.claim(name))fail('Nom déjà utilisé');prepared.identity.release(club.name);}
+  club.name=name;club.shortName=name.replace(/[^a-z0-9]/gi,'').slice(0,3).toUpperCase();club.locked=true;return club;
+ }
+ if(club.locked)fail('Déverrouiller le club');
+ if(action==='name'){const identity=prepared.identity(club.homeDestinationId,club.race);prepared.identity.release(club.name);club.name=identity.name;club.shortName=identity.shortName;return club;}
+ if(action==='roster'||action==='race'){
+  const race=action==='race'?input.race:club.race;
+  if(!Object.hasOwn(prepared.config.races,race))fail('Race invalide');
+  const roster=await prepareClubRoster(prepared.config,race,{db});
+  const otherIds=new Set(prepared.proposals.filter(p=>p!==club).flatMap(p=>p.players.map(v=>v.id)));
+  if(roster.players.some(v=>otherIds.has(v.id)))fail('Identifiant joueur dupliqué');
+  Object.assign(club,{race,players:roster.players,composition:roster.composition,referenceRevision:roster.referenceRevision,portraitStatus:'pending',locked:action==='race'});delete club.proofs;return club;
+ }
+ fail('Action inconnue');
 }

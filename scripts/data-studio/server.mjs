@@ -1,4 +1,4 @@
-import {preparePopulationBots} from '../../src/data-studio/services/world-population-bots.mjs';
+import {preparePopulationBots,actOnBotProposal} from '../../src/data-studio/services/world-population-bots.mjs';
 import {preparePopulationPlaces,editPlaceProposal,actOnPlaceProposal} from '../../src/data-studio/services/world-population-places.mjs';
 import {randomUUID as populationSessionId} from 'node:crypto';
 let populationPreview=null;
@@ -158,18 +158,23 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
     if(!preview?.prepared||preview.id!==input.previewId||Date.now()-preview.created>3600000)return send(res,409,{error:'Simulation expirée'});
     return send(res,200,input.action?actOnPlaceProposal(preview.prepared,input.id,input.action):editPlaceProposal(preview.prepared,input.id,input.patch??{}));
    }
-   if(path==='/api/world-population/bots'||path==='/api/world-population/bots/roster'){
+   if(path==='/api/world-population/bots'||path==='/api/world-population/bots/roster'||path==='/api/world-population/bots/edit'){
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
     if(req.method!=='POST')return send(res,405,{error:'Méthode interdite'});
     const input=await body(req),preview=populationPreview;
     if(!preview||preview.id!==input.previewId||Date.now()-preview.created>3600000)return send(res,409,{error:'Simulation expirée'});
+    if(path.endsWith('/edit')){
+     if(!preview.bots)return send(res,409,{error:'Clubs non préparés'});
+     if(preview.botEditing)return send(res,409,{error:'Modification en cours'});
+     preview.botEditing=true;try{const {players,...club}=await actOnBotProposal(db,preview.bots,input.id,input);return send(res,200,{...club,playerCount:players.length});}finally{preview.botEditing=false;}
+    }
     if(path.endsWith('/roster')){
      const club=preview.bots?.proposals.find(p=>p.clubId===input.id);
      return club?send(res,200,{players:club.players}):send(res,404,{error:'Club inconnu'});
     }
     if(!preview.bots){preview.botJob??=preparePopulationBots(db,preview.result);try{preview.bots=await preview.botJob;}finally{delete preview.botJob;}}
     if(populationPreview!==preview)return send(res,409,{error:'Simulation remplacée'});
-    return send(res,200,{...preview.bots,proposals:preview.bots.proposals.map(({players,...club})=>({...club,playerCount:players.length}))});
+    return send(res,200,{total:preview.bots.total,players:preview.bots.players,shortages:preview.bots.shortages,proposals:preview.bots.proposals.map(({players,...club})=>({...club,playerCount:players.length}))});
    }
    if(path==='/api/world-population/coverage'){
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
