@@ -27,8 +27,11 @@ export async function makeClubIdentity(village,race,used=[]){
  const [racial,generic]=await Promise.all([race,'generic'].map(async key=>JSON.parse(await readFile(new URL('../../data/population/names/teams/'+key+'.json',import.meta.url),'utf8'))));
  const c=JSON.parse(await readFile(new URL('../../assets/teams/banners/catalogue.json',import.meta.url),'utf8'));
  const name=selectClubName(racial,generic,used);
+ return buildClubIdentity(name,c);
+}
+export function buildClubIdentity(name,c,{bot=false}={}){
  const colors=pick([['#263340','#B49A65'],['#913E35','#F0E9DA'],['#536B4B','#B49A65'],['#87684D','#F0E9DA']]);
- return {clubId:randomUUID(),managerId:randomUUID(),name,shortName:name.replace(/[^a-z0-9]/gi,'').slice(0,3).toUpperCase(),primaryColor:colors[0],secondaryColor:colors[1],bannerConfig:{shape:pick(c.shapes).id,motif:pick(c.motifs).id,emblem:pick(c.emblems).id,primary:colors[0],secondary:colors[1]}};
+ return {clubId:randomUUID(),managerId:bot?null:randomUUID(),name,shortName:name.replace(/[^a-z0-9]/gi,'').slice(0,3).toUpperCase(),primaryColor:colors[0],secondaryColor:colors[1],bannerConfig:{shape:pick(c.shapes).id,motif:pick(c.motifs).id,emblem:pick(c.emblems).id,primary:colors[0],secondary:colors[1]}};
 }
 // All writes are delegated to a repository scoped to the session account.
 // A database session lock, not a transaction, covers slow portrait I/O.
