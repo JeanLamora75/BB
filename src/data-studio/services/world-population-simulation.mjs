@@ -37,3 +37,31 @@ export function summarizeSimulation(localities,rosterSize){
  if(!Number.isSafeInteger(totals.players)||Object.values(totals.places).some(n=>!Number.isSafeInteger(n)))bad('Volume total non représentable');
  return totals;
 }
+
+export const populationModes=Object.freeze(['initialization','complement','enrichment']);
+export function simulatePopulation(localities,profile,{mode='complement',overrides={},rosterSize,draw=randomInt}={}){
+ if(!populationModes.includes(mode))bad('Mode de peuplement inconnu');
+ if(!Array.isArray(localities)||!overrides||typeof overrides!=='object'||Array.isArray(overrides))bad('Sélection ou dérogations invalides');
+ const ids=new Set(localities.map(r=>r.id));
+ if(ids.size!==localities.length||Object.keys(overrides).some(id=>!ids.has(id)))bad('Localités ou dérogations inconnues');
+ const proposals=[],excluded=[];
+ for(const locality of localities){
+  const existingPlaces=Object.values(locality.places??{}).some(n=>n>0);
+  if(mode==='initialization'&&(existingPlaces||(locality.botClubs??locality.bots??0)>0||(locality.humanClubs??0)>0)){excluded.push({id:locality.id,reason:'Localité déjà peuplée'});continue;}
+  const effective=Object.hasOwn(overrides,locality.id)?overrides[locality.id]:profile;
+  const row=simulateLocality(locality,effective,{draw});
+  if(mode==='enrichment'){
+   for(const [type,v] of Object.entries(row.places)){
+    const addition=v.target;
+    v.target=Math.max(mandatory.has(type)?1:0,v.existing+addition);
+    if(!count(v.target))bad('Objectif non représentable');
+    v.missing=v.target-v.existing;
+   }
+   row.bots.target=Math.max(1,row.bots.existing+row.bots.target);
+   if(!count(row.bots.target))bad('Objectif BOT non représentable');
+   row.bots.missing=row.bots.target-row.bots.existing;
+  }
+  proposals.push(row);
+ }
+ return {mode,localities:proposals,excluded,totals:summarizeSimulation(proposals,rosterSize)};
+}
