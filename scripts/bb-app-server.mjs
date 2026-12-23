@@ -84,13 +84,15 @@ if (!/^\d+$/.test(rawPort) || Number(rawPort) > 65535) {
           const {recruitmentRepository}=await import('../server/recruitment/repository.mjs');
           const {createRecruitmentMarket}=await import('../server/recruitment/market.mjs');
           const {startRecruitmentMonitor}=await import('../server/recruitment/automatic.mjs');
-          const {defaultClubConfig}=await import('../server/club/config.mjs');
+          const {readFile}=await import('node:fs/promises');
+          const raceReference=JSON.parse(await readFile(new URL('../data/references/races.json',import.meta.url),'utf8'));
+          const raceIds=raceReference.races.map(race=>race.id);
           const recruitmentMarket=createRecruitmentMarket({
             storage:marketStorage(root,'bb'),
             repository:recruitmentRepository(pool),
-            listRaceIds:async()=>Object.keys(defaultClubConfig().races)
+            listRaceIds:async()=>raceIds
           });
-          stopRecruitmentMonitor=startRecruitmentMonitor(recruitmentMarket,{onError:error=>diagnose('Surveillance recrutement',error)});
+          stopRecruitmentMonitor=startRecruitmentMonitor(recruitmentMarket,{onError:error=>{diagnose('Surveillance recrutement',error);console.error('[BB] Recrutement : '+(error?.message??'Erreur inconnue'));}});
           progress('Verification de la migration CLUB');
           const {rows:[foundation]}=await pool.query("SELECT to_regclass('bb_game.club_initializations') IS NOT NULL AS ready");
           if(foundation.ready){
