@@ -1,3 +1,4 @@
+import {normalizeName} from './world-population-names.mjs';
 import {createPlaceNamePool,placeDescription} from './world-population-place-text.mjs';
 import {listNames,populationNameAvailability} from './world-population-names.mjs';
 import {randomUUID,randomInt} from 'node:crypto';
@@ -43,5 +44,15 @@ export function assemblePlaceProposals(simulation,catalog,pool,{draw=randomInt}=
 export async function preparePopulationPlaces(db,simulation){
  const [catalog,lists,availability]=await Promise.all([loadPopulationPlaceCatalog(db),listNames(),populationNameAvailability(db)]);
  const pool=createPlaceNamePool(lists,availability);
- return {...assemblePlaceProposals(simulation,catalog,pool),catalog,pool};
+ return {...assemblePlaceProposals(simulation,catalog,pool),catalog,pool,usedNames:new Set(availability.libraries.flatMap(l=>l.usedNames).map(normalizeName))};
+}
+
+export function editPlaceProposal(prepared,id,patch){
+ const row=prepared.proposals.find(p=>p.id===id);if(!row)throw Object.assign(Error('Proposition inconnue'),{status:404});
+ const name=typeof patch.name==='string'?patch.name.trim():'',description=typeof patch.description==='string'?patch.description.trim():'';
+ if(!name||!normalizeName(name)||!description||/[\p{Cc}]/u.test(name))throw Object.assign(Error('Nom ou description invalide'),{status:400});
+ const key=normalizeName(name);
+ if(key!==normalizeName(row.name)&&(prepared.proposals.some(p=>p.id!==id&&normalizeName(p.name)===key)||prepared.usedNames?.has(key)))throw Object.assign(Error('Nom déjà utilisé'),{status:409});
+ const {record,items,events}=normalizePlace('places',{...row,parameters:patch.parameters});
+ Object.assign(row,record,{items,events,name,description,locked:true});return row;
 }
