@@ -95,7 +95,7 @@ export async function migrateGameSchema(admin,secrets,target) {
           GRANT EXECUTE ON FUNCTION bb_game.lock_travel_club(uuid),bb_game.lock_travel_roster(uuid),bb_game.lock_pending_travel(uuid),bb_game.start_club_travel(uuid,uuid,text,jsonb,jsonb),bb_game.settle_club_travel(uuid,uuid,integer,jsonb,integer,jsonb,jsonb),bb_game.refresh_travel_presence(uuid,uuid),bb_game.list_interrupted_travels(integer),bb_game.claim_automatic_travel(uuid,uuid,integer),bb_game.read_unacknowledged_travel(uuid),bb_game.acknowledge_travel_summary(uuid,uuid) TO ${role};
           GRANT SELECT(name_key) ON public.destinations TO ${role};
           GRANT SELECT(name_key,description_key,availability_condition_code,narrative_mode,illustration_code) ON public.outcomes TO ${role}`);
-        await db.query(`GRANT SELECT(id,manager_id,race_id,home_destination_id,initialized_at) ON bb_game.clubs TO ${studioRole}`);
+        await db.query(`GRANT SELECT(id,manager_id,race_id,home_destination_id,initialized_at,name) ON bb_game.clubs TO ${studioRole}`);
         // ENT08: read-only configuration access; settlement remains disabled.
         await db.query(`GRANT SELECT ON public.event_illustrations TO ${role};
           GRANT SELECT, INSERT, UPDATE, DELETE ON public.event_illustrations TO ${target==='app'?'bb_app':'bb_test'};

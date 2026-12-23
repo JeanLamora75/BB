@@ -1,3 +1,4 @@
+import {loadLocalization} from './localization.mjs';
 import {readFile,writeFile,rename,unlink} from 'node:fs/promises';
 import {randomUUID,createHash} from 'node:crypto';
 export const libraries=Object.freeze(['establishments/stadium','establishments/tavern','establishments/shop','establishments/healer','establishments/customization','teams/generic','teams/human','teams/elf','teams/dwarf','teams/orc']);
@@ -31,4 +32,17 @@ export function writeNames(id,rows,expectedRevision){
   try{await writeFile(tmp,JSON.stringify(names,null,2)+'\n',{flag:'wx'});await rename(tmp,file);}finally{await unlink(tmp).catch(()=>{});}
   return {id,names,revision:revision(names)};
  });tail=job.catch(()=>{});return job;
+}
+
+export function nameAvailability(lists,existing,unresolved=0){
+ const used=new Set(existing.filter(x=>typeof x==='string').map(normalizeName));
+ return {unresolved,libraries:lists.map(lib=>{const usedNames=lib.names.filter(n=>used.has(normalizeName(n)));return {id:lib.id,usedNames,used:usedNames.length,available:lib.names.length-usedNames.length};})};
+}
+export async function populationNameAvailability(db){
+ const [lists,places,clubs,bundle]=await Promise.all([listNames(),db.query('SELECT DISTINCT name_key FROM public.places'),db.query('SELECT DISTINCT name FROM bb_game.clubs'),loadLocalization()]);
+ const english=bundle.catalogs.get('en');
+ if(!english)throw Error('Catalogue anglais indisponible');
+ const names=clubs.rows.map(r=>r.name);let unresolved=0;
+ for(const row of places.rows){const name=english.get(row.name_key);if(typeof name==='string'&&name.trim())names.push(name);else unresolved++;}
+ return nameAvailability(lists,names,unresolved);
 }

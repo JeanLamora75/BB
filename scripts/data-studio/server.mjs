@@ -1,4 +1,4 @@
-import {listNames,writeNames,similarNames,validateNames} from '../../src/data-studio/services/world-population-names.mjs';
+import {listNames,writeNames,similarNames,validateNames,populationNameAvailability} from '../../src/data-studio/services/world-population-names.mjs';
 import {readPopulationProfiles,writePopulationProfiles} from '../../src/data-studio/services/world-population-profiles.mjs';
 import {worldPopulationCoverage} from '../../src/data-studio/services/world-population.mjs';
 import {readClubConfig,writeClubConfig} from '../../server/club/config.mjs';
@@ -114,6 +114,11 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
     if(req.method==='GET')return send(res,200,await readPopulationProfiles());
     if(req.method==='PUT'){const data=await body(req,524288);return send(res,200,await writePopulationProfiles(data.kind,data.rows));}
     return send(res,405,{error:'Méthode interdite'});
+   }
+   if(path==='/api/world-population/names/availability'){
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    if(req.method!=='GET')return send(res,405,{error:'Méthode interdite'});
+    return send(res,200,await populationNameAvailability(db));
    }
    if(path==='/api/world-population/names'){
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
