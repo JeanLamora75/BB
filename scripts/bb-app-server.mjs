@@ -14,7 +14,7 @@ if (!/^\d+$/.test(rawPort) || Number(rawPort) > 65535) {
   console.error('APP03 : déploiement production/TLS non qualifié.');
   process.exitCode = 1;
 } else {
-  let pool, server, runtime, stopTravelMonitor, stage='Lecture de la configuration PostgreSQL';
+  let pool, server, runtime, stopTravelMonitor, stopRecruitmentMonitor, stage='Lecture de la configuration PostgreSQL';
   const controller=new AbortController();
   const cancel=()=>{
     if(!controller.signal.aborted){
@@ -45,7 +45,9 @@ if (!/^\d+$/.test(rawPort) || Number(rawPort) > 65535) {
       signal:controller.signal,runtime,
       cleanupError:diagnose,
       close:async()=>{
-        try {await closeHttp(server);} finally {if(stopTravelMonitor)await stopTravelMonitor();}
+        try {await closeHttp(server);} finally {
+          try {if(stopRecruitmentMonitor)await stopRecruitmentMonitor();} finally {if(stopTravelMonitor)await stopTravelMonitor();}
+        }
         if(pool)await pool.end();
       },
       serve:async()=>{
@@ -77,6 +79,17 @@ if (!/^\d+$/.test(rawPort) || Number(rawPort) > 65535) {
             if(typeof mailer!=='function')throw Error('Transport invalide');
           }
           auth={store:postgresAuthStore(pool),mailer};
+          progress('Configuration du marché de recrutement');
+          const {marketStorage}=await import('../server/recruitment/storage.mjs');
+          const {recruitmentRepository}=await import('../server/recruitment/repository.mjs');
+          const {createRecruitmentMarket}=await import('../server/recruitment/market.mjs');
+          const {startRecruitmentMonitor}=await import('../server/recruitment/automatic.mjs');
+          const recruitmentMarket=createRecruitmentMarket({
+            storage:marketStorage(root,'bb'),
+            repository:recruitmentRepository(pool),
+            listRaceIds:async()=> (await pool.query('SELECT id FROM public.races ORDER BY id')).rows.map(row=>row.id)
+          });
+          stopRecruitmentMonitor=startRecruitmentMonitor(recruitmentMarket,{onError:error=>diagnose('Surveillance recrutement',error)});
           progress('Verification de la migration CLUB');
           const {rows:[foundation]}=await pool.query("SELECT to_regclass('bb_game.club_initializations') IS NOT NULL AS ready");
           if(foundation.ready){
