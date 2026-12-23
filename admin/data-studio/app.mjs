@@ -45,7 +45,7 @@ illustrationOpen.onclick=async()=>{
  try{await attachIllustrationGallery({container:illustrationArea,api,manage:true,active:()=>n===epoch&&!illustrationArea.hidden});}catch(e){if(n===epoch)status(e.message,true);}
 };
 
-const populationArea=document.createElement('section');populationArea.hidden=true;el('referenceArea').after(populationArea);
+const populationArea=document.createElement('section');populationArea.id='worldPopulationArea';populationArea.hidden=true;el('referenceArea').after(populationArea);
 const populationOpen=document.createElement('button');populationOpen.type='button';populationOpen.className='secondary';populationOpen.textContent='Peuplement du monde';populationOpen.disabled=true;el('nav-geography').append(populationOpen);
 const population=attachWorldPopulation({panel:populationArea,api,contentLanguage});
 populationOpen.onclick=async()=>{if(busy||!leaveOverview())return;epoch++;closeEditor();closeCsv();el('referenceArea').hidden=true;el('laboratory').hidden=true;el('localization').hidden=true;sponsorView.render([],false);for(const b of el('nav').querySelectorAll('button'))b.setAttribute('aria-current','false');populationOpen.setAttribute('aria-current','true');el('title').textContent='Peuplement du monde';status('');await population.open();};

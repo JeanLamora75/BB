@@ -433,3 +433,8 @@ main>#raceArea:not([hidden]){padding:24px;min-width:0;min-height:0;overflow:auto
 #playerArea [data-players-results] .table-wrap{max-width:100%;overflow-x:auto}
 #playerArea [data-players-results] th button{white-space:normal}
 @media(min-width:1101px) and (max-width:1350px){#playerArea .players-quick{grid-template-columns:repeat(4,minmax(0,1fr))}#playerArea .players-quick input{grid-column:1/-1}}
+
+/* World population: same bounded scrolling workspace as other editors. */
+main>#worldPopulationArea:not([hidden]){padding:20px 24px;min-width:0;min-height:0;flex:1;overflow:auto;overscroll-behavior:contain}
+#worldPopulationArea .toolbar{flex-wrap:wrap}
+#worldPopulationArea .toolbar input[type=search]{flex:1 1 220px;min-width:120px;max-width:400px}
