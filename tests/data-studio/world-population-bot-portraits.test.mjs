@@ -1,0 +1,6 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {finalizeBotPortraits} from '../../src/data-studio/services/world-population-bot-portraits.mjs';
+const club={managerId:null,race:'orc',referenceRevision:'r',players:[{id:'p',race_id:'orc',portrait_config:null}],portraitStatus:'pending'};
+test('portrait R2 vérifié sans mutation du brouillon',async()=>{let closed=0;const portraits={open:async(db,job)=>{assert.equal(job.race_id,'orc');return {generate:async()=>({production:true}),finalize:async()=>({proof:true}),verify:async()=>true,checkReferences:async()=>{},close:()=>{closed++;}};}};const result=await finalizeBotPortraits(null,club,{portraits});assert.equal(result.portraitStatus,'verified');assert.equal(result.proofs.p.proof,true);assert.equal(club.players[0].portrait_config,null);assert.equal(closed,1);});
+test('échec R2 bloque le résultat et ferme la session',async()=>{let closed=0;const portraits={open:async()=>({generate:async()=>({}),finalize:async()=>({}),verify:async()=>false,close:()=>{closed++;}})};await assert.rejects(finalizeBotPortraits(null,club,{portraits}),/non conforme/);assert.equal(closed,1);assert.equal(club.portraitStatus,'pending');});
