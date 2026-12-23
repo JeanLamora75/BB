@@ -438,3 +438,36 @@ main>#raceArea:not([hidden]){padding:24px;min-width:0;min-height:0;overflow:auto
 main>#worldPopulationArea:not([hidden]){padding:20px 24px;min-width:0;min-height:0;flex:1;overflow:auto;overscroll-behavior:contain}
 #worldPopulationArea .toolbar{flex-wrap:wrap}
 #worldPopulationArea .toolbar input[type=search]{flex:1 1 220px;min-width:120px;max-width:400px}
+
+/* World population: compact, scoped administration layout. */
+#worldPopulationArea .pop-tabs{position:sticky;top:0;z-index:4;background:var(--panel,#202630);padding:8px; border-radius:6px;gap:6px}
+#worldPopulationArea .pop-tabs button[aria-pressed=true]{background:#c9a66b;color:#171b22;border-color:#c9a66b;font-weight:700}
+#worldPopulationArea [data-message],#worldPopulationArea [data-status]{margin:8px 0;font-size:.85rem}
+#worldPopulationArea [data-status]:empty{display:none}
+#worldPopulationArea [data-totals]{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:12px 0}
+#worldPopulationArea [data-totals]>div{border:1px solid #78839455;border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+#worldPopulationArea [data-totals] span{font-size:.78rem}
+#worldPopulationArea [data-totals] strong{font-size:1.55rem;font-variant-numeric:tabular-nums}
+#worldPopulationArea [data-local] th:nth-child(n+5):nth-child(-n+7),#worldPopulationArea [data-local] td:nth-child(n+5):nth-child(-n+7){text-align:center}
+#worldPopulationArea [data-local] th:first-child{width:64px}
+#worldPopulationArea [data-local] tr.pop-selected td{background:#b8954930}
+#worldPopulationArea [data-local] tr[data-coverage=empty] td:last-child{color:#d39b69;font-weight:600}
+#worldPopulationArea [data-local] tr[data-coverage=complete] td:last-child{color:#6ebc91;font-weight:600}
+#worldPopulationArea .pop-profiles [data-fields]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:10px;align-items:start}
+#worldPopulationArea .pop-profiles fieldset{margin:0;padding:10px;min-width:0;border:1px solid #78839466;border-radius:6px}
+#worldPopulationArea .pop-profiles fieldset[data-group="Identité"],#worldPopulationArea .pop-profiles fieldset[data-group="Pondération des races entre clubs"]{grid-column:1/-1}
+#worldPopulationArea .pop-profiles fieldset .toolbar{display:flex;align-items:end;gap:8px;margin:0;flex-wrap:wrap}
+#worldPopulationArea .pop-profiles fieldset label{flex:1;min-width:65px;display:flex;flex-direction:column;gap:4px}
+#worldPopulationArea .pop-profiles fieldset input,#worldPopulationArea .pop-profiles fieldset select{width:100%;min-width:0;box-sizing:border-box}
+#worldPopulationArea .pop-profiles fieldset[data-group="Identité"] label{max-width:320px}
+#worldPopulationArea .pop-profiles fieldset[data-group="Pondération des races entre clubs"] label{max-width:160px}
+#worldPopulationArea .pop-name-summary{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:8px 0;padding:8px 12px;border:1px solid #78839455;border-radius:6px}
+#worldPopulationArea .pop-name-summary p{margin:0}
+#worldPopulationArea .pop-name-summary button{margin-left:auto}
+#worldPopulationArea .pop-names table{table-layout:fixed;width:100%}
+#worldPopulationArea .pop-names th:last-child{width:120px}
+#worldPopulationArea .pop-names td{padding:4px 10px}
+#worldPopulationArea .pop-names td input{width:100%;max-width:640px;box-sizing:border-box}
+#worldPopulationArea .pop-names .pop-remove{font-size:.8rem}
+#worldPopulationArea .pop-names [data-warnings]{white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto}
+#worldPopulationArea .pop-names [data-warnings]:empty{display:none}
