@@ -1,3 +1,7 @@
+import {worldPopulationCoverage} from './world-population.mjs';
+import {readPopulationProfiles,validateProfiles} from './world-population-profiles.mjs';
+import {populationNameAvailability} from './world-population-names.mjs';
+import {readClubConfig} from '../../../server/club/config.mjs';
 import {randomInt} from 'node:crypto';
 const mandatory=new Set(['stadium','tavern']);
 const bad=message=>{throw Object.assign(Error(message),{status:400});};
@@ -91,4 +95,21 @@ export function planNameReserves(simulation,availability,{draw=randomInt}={}){
  });
  if(availability.unresolved)anomalies.push('Noms anglais de lieux non résolus : '+availability.unresolved);
  return {...simulation,localities,reserves:{demand,remaining:Object.fromEntries(remaining),shortages,races,anomalies,ready:!availability.unresolved&&!Object.keys(shortages).length}};
+}
+
+export async function previewWorldPopulation(db,input){
+ if(!Array.isArray(input?.ids)||!input.ids.length||new Set(input.ids).size!==input.ids.length)bad('Sélection de localités requise');
+ const [coverage,profiles,availability,config,places,clubs]=await Promise.all([
+ worldPopulationCoverage(db),readPopulationProfiles(),populationNameAvailability(db),readClubConfig(db),
+ db.query('SELECT destination_id,place_type_code,count(*)::int AS quantity FROM public.places GROUP BY 1,2'),
+ db.query('SELECT home_destination_id,count(*) FILTER (WHERE manager_id IS NOT NULL)::int AS humans FROM bb_game.clubs GROUP BY 1')]);
+ const profile=profiles.population.find(p=>p.id===input.profileId);if(!profile)bad('Profil inconnu');
+ const overrides=input.overrides??{};if(typeof overrides!=='object'||Array.isArray(overrides))bad('Dérogations invalides');
+ for(const p of Object.values(overrides))validateProfiles('population',[p],profiles.power.map(x=>x.id));
+ const byId=new Map(coverage.localities.map(r=>[r.id,{id:r.id,name:r.american_name,bots:r.bots,botClubs:r.botClubs,places:{},humanClubs:0}]));
+ for(const r of places.rows){const l=byId.get(r.destination_id);if(l)l.places[r.place_type_code]=r.quantity;}
+ for(const r of clubs.rows){const l=byId.get(r.home_destination_id);if(l)l.humanClubs=r.humans;}
+ const selected=input.ids.map(id=>{const l=byId.get(id);if(!l)bad('Localité inconnue');return l;});
+ const result=planNameReserves(simulatePopulation(selected,profile,{mode:input.mode,overrides,rosterSize:config.parameters.size}),availability);
+ return {...result,localities:result.localities.map(r=>({...r,name:byId.get(r.id).name})),excluded:result.excluded.map(r=>({...r,name:byId.get(r.id).name}))};
 }
