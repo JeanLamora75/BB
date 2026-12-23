@@ -26,7 +26,7 @@ export async function migrateGameSchema(admin,secrets,target) {
   const settlementChecksum=createHash('sha256').update(settlementSql).digest('hex');
   const receiptsSql=await readFile(new URL('../server/persistence/migrations/009-club-command-receipts.sql',import.meta.url),'utf8');
   const receiptsChecksum=createHash('sha256').update(receiptsSql).digest('hex');
-  const travelMigrations=await Promise.all(['010-club-travels.sql','011-travel-locks.sql','012-travel-settlement.sql','013-event-narrative.sql','014-event-narrative-settlement.sql','015-travel-presence.sql','016-travel-interruption.sql','017-travel-automatic.sql','018-travel-summary.sql','019-event-presentation-config.sql','020-event-illustration-catalog.sql','021-event-illustration-references.sql','022-world-population.sql'].map(async(name,i)=>{
+  const travelMigrations=await Promise.all(['010-club-travels.sql','011-travel-locks.sql','012-travel-settlement.sql','013-event-narrative.sql','014-event-narrative-settlement.sql','015-travel-presence.sql','016-travel-interruption.sql','017-travel-automatic.sql','018-travel-summary.sql','019-event-presentation-config.sql','020-event-illustration-catalog.sql','021-event-illustration-references.sql','022-world-population.sql','023-world-population-bot.sql'].map(async(name,i)=>{
     const sql=await readFile(new URL('../server/persistence/migrations/'+name,import.meta.url),'utf8');
     return {version:10+i,sql,checksum:createHash('sha256').update(sql).digest('hex')};
   }));
@@ -95,7 +95,7 @@ export async function migrateGameSchema(admin,secrets,target) {
           GRANT EXECUTE ON FUNCTION bb_game.lock_travel_club(uuid),bb_game.lock_travel_roster(uuid),bb_game.lock_pending_travel(uuid),bb_game.start_club_travel(uuid,uuid,text,jsonb,jsonb),bb_game.settle_club_travel(uuid,uuid,integer,jsonb,integer,jsonb,jsonb),bb_game.refresh_travel_presence(uuid,uuid),bb_game.list_interrupted_travels(integer),bb_game.claim_automatic_travel(uuid,uuid,integer),bb_game.read_unacknowledged_travel(uuid),bb_game.acknowledge_travel_summary(uuid,uuid) TO ${role};
           GRANT SELECT(name_key) ON public.destinations TO ${role};
           GRANT SELECT(name_key,description_key,availability_condition_code,narrative_mode,illustration_code) ON public.outcomes TO ${role}`);
-        await db.query(`GRANT SELECT(id,manager_id,race_id,home_destination_id,initialized_at,name) ON bb_game.clubs TO ${studioRole}; GRANT SELECT(identity) ON bb_game.club_initializations TO ${studioRole}`);
+        await db.query(`GRANT SELECT(id,manager_id,race_id,home_destination_id,initialized_at,name) ON bb_game.clubs TO ${studioRole}; GRANT SELECT(identity) ON bb_game.club_initializations TO ${studioRole}; GRANT SELECT(command_receipts) ON bb_game.clubs TO ${studioRole}; GRANT EXECUTE ON FUNCTION bb_game.create_population_bot(jsonb,text) TO ${studioRole}`);
         // ENT08: read-only configuration access; settlement remains disabled.
         await db.query(`GRANT SELECT ON public.event_illustrations TO ${role};
           GRANT SELECT, INSERT, UPDATE, DELETE ON public.event_illustrations TO ${target==='app'?'bb_app':'bb_test'};
