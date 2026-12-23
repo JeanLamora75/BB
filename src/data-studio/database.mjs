@@ -34,6 +34,12 @@ export async function createDatabase(target, { secrets, Pool } = {}) {
       if (rows[0]?.role !== options.user || rows[0]?.database !== options.database || rows[0]?.foreign_access !== false) throw Error('BB-DB: identite de connexion incorrecte');
       return { role: options.user, database: options.database };
     },
+    async acquirePopulationLock(){
+      const client=await pool.connect();let released=false;
+      try{const {rows}=await client.query('SELECT pg_try_advisory_lock(55433,404) AS acquired');if(!rows[0].acquired)throw Object.assign(Error('Une validation de peuplement est déjà en cours'),{status:409});}
+      catch(e){client.release(true);throw e;}
+      return async()=>{if(released)return;released=true;try{await client.query('SELECT pg_advisory_unlock(55433,404)');client.release();}catch{client.release(true);}};
+    },
     transaction: fn => withTransaction(pool, fn),
     close: () => pool.end()
   });

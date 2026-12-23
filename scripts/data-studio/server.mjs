@@ -142,10 +142,11 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
     const input=await body(req),report=await history.read(input.id);
     if(!input.resume)return send(res,200,history.summary(report));
     if(input.confirm!==true||populationValidation?.state==='running')return send(res,409,{error:'Confirmation requise ou opération en cours'});
+    const release=await db.acquirePopulationLock();
     report.state='running';populationValidation=history.summary(report);
     const save=async job=>{await history.save({...job,entries:report.entries});};
-    await save(populationValidation);
-    runPopulationValidation(db,report.entries,populationValidation,{save}).catch(()=>{populationValidation.state='failed';populationValidation.current=null;});
+    try{await save(populationValidation);}catch(e){populationValidation.state='failed';await release();throw e;}
+    runPopulationValidation(db,report.entries,populationValidation,{save}).catch(()=>{populationValidation.state='failed';populationValidation.current=null;}).finally(release);
     return send(res,202,populationValidation);
    }
    if(path==='/api/world-population/validate'){
@@ -163,9 +164,10 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
     const job={id:populationSessionId(),createdAt:new Date().toISOString(),mode:preview.result.mode??'unknown',state:'running',total:entries.length,current:null,results:[]};
     const snapshot=structuredClone(entries);
     const save=async value=>history.save({...value,entries:snapshot});
+    const release=await db.acquirePopulationLock();
     populationValidation=job;
-    try{await save(job);}catch(e){job.state='failed';throw e;}
-    runPopulationValidation(db,snapshot,job,{save}).catch(()=>{job.state='failed';job.current=null;});
+    try{await save(job);}catch(e){job.state='failed';await release();throw e;}
+    runPopulationValidation(db,snapshot,job,{save}).catch(()=>{job.state='failed';job.current=null;}).finally(release);
     return send(res,202,job);
    }
    if(path.startsWith('/api/world-population/')&&req.method==='POST'&&populationValidation?.state==='running')return send(res,409,{error:'Validation en cours'});

@@ -18,6 +18,7 @@ export async function commitPopulationPlace(db,proposal,{localizationOptions={}}
  const {record}=normalizePlace('places',proposal);
  return serializeTranslationWrite(()=>db.transaction(async c=>{
   await c.query('SELECT pg_advisory_xact_lock(55433,403)');
+  await c.query('SELECT pg_advisory_xact_lock(55433,402)');
   const bundle=await loadLocalization(localizationOptions),en=bundle.catalogs.get('en');
   const changes=[{language:'en',key:record.name_key,value:proposal.name},{language:'en',key:record.description_key,value:proposal.description}];
   const exists=await c.query('SELECT id FROM public.places WHERE id=$1',[record.id]);
