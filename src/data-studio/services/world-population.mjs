@@ -18,10 +18,11 @@ WITH places AS (
  'playerRace',player_race,'position',position_id,'quantity',quantity)) AS roster
  FROM roster GROUP BY home_destination_id
 )
-SELECT d.id,d.american_name,d.name_key,d.territory_id,t.region_id,
+SELECT d.id,d.american_name,d.name_key,d.territory_id,t.region_id,t.reference_name AS territory_name,r.reference_name AS region_name,
  coalesce(p.stadiums,0) AS stadiums,coalesce(p.taverns,0) AS taverns,
  coalesce(b.roster,'[]'::jsonb) AS roster
 FROM public.destinations d JOIN public.territories t ON t.id=d.territory_id
+JOIN public.regions r ON r.id=t.region_id
 LEFT JOIN places p ON p.destination_id=d.id
 LEFT JOIN bots b ON b.home_destination_id=d.id
 ORDER BY d.american_name,d.id`;
