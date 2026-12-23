@@ -1,3 +1,4 @@
+import {worldPopulationCoverage} from '../../src/data-studio/services/world-population.mjs';
 import {readClubConfig,writeClubConfig} from '../../server/club/config.mjs';
 import {createPlayerGenerationSession} from '../../src/data-studio/services/player-generation-session.mjs';
 import {createPortraitLibrary} from '../../src/data-studio/services/portrait-library.mjs';
@@ -105,6 +106,11 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
      if(!action&&req.method==='DELETE')return send(res,200,await deleteIllustrationMetadata(db,code));
     }
     return send(res,405,{error:'Méthode interdite'});
+   }
+   if(path==='/api/world-population/coverage'){
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    if(req.method!=='GET')return send(res,405,{error:'Méthode interdite'});
+    return send(res,200,await worldPopulationCoverage(db));
    }
    if(path==='/api/club-initialization-config'){
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
