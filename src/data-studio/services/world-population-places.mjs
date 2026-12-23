@@ -1,3 +1,5 @@
+import {createPlaceNamePool,placeDescription} from './world-population-place-text.mjs';
+import {listNames,populationNameAvailability} from './world-population-names.mjs';
 import {randomUUID,randomInt} from 'node:crypto';
 import {typeFor,schemaDefaults,validateParameters,normalizePlace} from './places-core.mjs';
 export async function loadPopulationPlaceCatalog(db){
@@ -20,4 +22,26 @@ export function buildPlaceDraft(catalog,destinationId,type,{templateCode,draw=ra
  const input={id,destination_id:destinationId,place_type_code:type,template_code:template?.code??null,parameters:structuredClone(template?.parameters??entry.defaults),items:structuredClone(template?.items??[]),events:structuredClone(template?.events??[]),description_key:'draft',icon_code:['stadium','tavern','shop'].includes(type)?type:'fallback',illustration_file:null};
  const {record,items,events}=normalizePlace('places',input);
  return {...record,items,events};
+}
+
+export function assemblePlaceProposals(simulation,catalog,pool,{draw=randomInt}={}){
+ const proposals=[],shortages=[];
+ for(const locality of simulation.localities){
+  for(const [type,objective] of Object.entries(locality.places)){
+   for(let i=0;i<objective.missing;i++){
+    let name;
+    try{name=pool.take(type);}catch(e){if(e.status!==409)throw e;shortages.push({localityId:locality.id,type,quantity:objective.missing-i,reason:e.message});break;}
+    try{
+     const draft=buildPlaceDraft(catalog,locality.id,type,{draw});
+     proposals.push({...draft,name,description:placeDescription(type,{draw}),localityName:locality.name??locality.id,excluded:false,locked:false});
+    }catch(e){pool.release(name);throw e;}
+   }
+  }
+ }
+ return {proposals,shortages,total:proposals.length};
+}
+export async function preparePopulationPlaces(db,simulation){
+ const [catalog,lists,availability]=await Promise.all([loadPopulationPlaceCatalog(db),listNames(),populationNameAvailability(db)]);
+ const pool=createPlaceNamePool(lists,availability);
+ return {...assemblePlaceProposals(simulation,catalog,pool),catalog,pool};
 }
