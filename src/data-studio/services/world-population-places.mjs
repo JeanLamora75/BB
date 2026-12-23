@@ -54,5 +54,21 @@ export function editPlaceProposal(prepared,id,patch){
  const key=normalizeName(name);
  if(key!==normalizeName(row.name)&&(prepared.proposals.some(p=>p.id!==id&&normalizeName(p.name)===key)||prepared.usedNames?.has(key)))throw Object.assign(Error('Nom déjà utilisé'),{status:409});
  const {record,items,events}=normalizePlace('places',{...row,parameters:patch.parameters});
+ if(row.excluded)throw Object.assign(Error('Restaurer la proposition avant modification'),{status:409});
+ if(key!==normalizeName(row.name)){if(!prepared.pool.claim(row.place_type_code,name))throw Object.assign(Error('Nom déjà réservé'),{status:409});prepared.pool.release(row.name);}
  Object.assign(row,record,{items,events,name,description,locked:true});return row;
+}
+
+export function actOnPlaceProposal(prepared,id,action){
+ const row=prepared.proposals.find(p=>p.id===id);if(!row)throw Object.assign(Error('Proposition inconnue'),{status:404});
+ const fail=message=>{throw Object.assign(Error(message),{status:409});};
+ if(action==='unlock'){row.locked=false;return row;}
+ if(action==='exclude'){if(!row.excluded){prepared.pool.release(row.name);row.excluded=true;}return row;}
+ if(action==='restore'){if(row.excluded){if(!prepared.pool.claim(row.place_type_code,row.name))fail('Nom repris par une autre proposition');row.excluded=false;}return row;}
+ if(row.excluded||row.locked)fail('Restaurer ou déverrouiller la proposition');
+ if(!['name','description','all'].includes(action))fail('Action inconnue');
+ const draft=action==='all'?buildPlaceDraft(prepared.catalog,row.destination_id,row.place_type_code,{id:row.id}):{};
+ const description=action==='name'?row.description:placeDescription(row.place_type_code,{previous:row.description});
+ if(action!=='description'){const name=prepared.pool.take(row.place_type_code);prepared.pool.release(row.name);row.name=name;}
+ Object.assign(row,draft,{description});return row;
 }

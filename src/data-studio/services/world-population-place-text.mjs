@@ -10,11 +10,12 @@ const descriptions={
 export function createPlaceNamePool(lists,availability,{draw=randomInt}={}){
  if(availability.unresolved)throw Object.assign(Error('Noms existants non résolus : '+availability.unresolved),{status:409});
  const used=new Set(availability.libraries.flatMap(l=>l.usedNames??[]).map(normalizeName));
- const pools=new Map(lists.filter(l=>l.id.startsWith('establishments/')).map(l=>[l.id.slice(15),l.names.filter(n=>!used.has(normalizeName(n)))]));
+ const pools=new Map(lists.filter(l=>l.id.startsWith('establishments/')).map(l=>[l.id.slice('establishments/'.length),l.names.filter(n=>!used.has(normalizeName(n)))]));
  const reserved=new Map();
  return {
+ claim(type,name){const key=normalizeName(name);if(used.has(key))return false;used.add(key);reserved.set(key,{type,name});return true;},
  take(type){const pool=pools.get(type)??[];while(pool.length){const i=draw(pool.length),name=pool[i];pool[i]=pool.at(-1);pool.pop();const key=normalizeName(name);if(used.has(key))continue;used.add(key);reserved.set(key,{type,name});return name;}throw Object.assign(Error('Référentiel épuisé : '+type),{status:409});},
- release(name){const key=normalizeName(name),entry=reserved.get(key);if(!entry)return false;reserved.delete(key);used.delete(key);pools.get(entry.type).push(entry.name);return true;}
+ release(name){const key=normalizeName(name),entry=reserved.get(key);if(!entry)return false;reserved.delete(key);used.delete(key);if(pools.has(entry.type))pools.get(entry.type).push(entry.name);return true;}
  };
 }
 export function placeDescription(type,{draw=randomInt,previous}={}){

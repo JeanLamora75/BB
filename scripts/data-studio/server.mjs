@@ -1,4 +1,4 @@
-import {preparePopulationPlaces,editPlaceProposal} from '../../src/data-studio/services/world-population-places.mjs';
+import {preparePopulationPlaces,editPlaceProposal,actOnPlaceProposal} from '../../src/data-studio/services/world-population-places.mjs';
 import {randomUUID as populationSessionId} from 'node:crypto';
 let populationPreview=null;
 import {previewWorldPopulation} from '../../src/data-studio/services/world-population-simulation.mjs';
@@ -144,7 +144,7 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
     const input=await body(req);
     const preview=populationPreview;
     if(!preview||preview.id!==input.previewId||Date.now()-preview.created>3600000)return send(res,409,{error:'Simulation expirée : relancez-la'});
-    const prepared=await preparePopulationPlaces(db,preview.result);
+    const prepared=preview.prepared??await preparePopulationPlaces(db,preview.result);
     if(populationPreview!==preview)return send(res,409,{error:'Simulation remplacée'});
     preview.prepared=prepared;
     return send(res,200,{proposals:prepared.proposals,shortages:prepared.shortages,total:prepared.total});
@@ -155,7 +155,7 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
     const input=await body(req);
     const preview=populationPreview;
     if(!preview?.prepared||preview.id!==input.previewId||Date.now()-preview.created>3600000)return send(res,409,{error:'Simulation expirée'});
-    return send(res,200,editPlaceProposal(preview.prepared,input.id,input.patch??{}));
+    return send(res,200,input.action?actOnPlaceProposal(preview.prepared,input.id,input.action):editPlaceProposal(preview.prepared,input.id,input.patch??{}));
    }
    if(path==='/api/world-population/coverage'){
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
