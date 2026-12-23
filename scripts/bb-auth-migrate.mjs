@@ -115,7 +115,7 @@ export async function migrateGameSchema(admin,secrets,target) {
         await db.query(`GRANT USAGE ON SCHEMA public TO ${role};
           GRANT SELECT(id,american_name,category,panorama_code) ON public.destinations TO ${role};
           GRANT SELECT(id,destination_id,name_key,place_type_code,icon_code) ON public.places TO ${role};
-          GRANT SELECT(id,first_name,last_name,race_id,position_id,ma,st,ag,av,club_id,injury_until,age,reputation,fatigue,morale,salary,status,profile_id,skills,xp,matches_played,touchdowns,completions,interceptions,casualties,mvp_awards,active_effects) ON public.players TO ${role};
+          GRANT SELECT(id,first_name,last_name,race_id,position_id,ma,st,ag,av,club_id,team_id,injury_until,age,reputation,fatigue,morale,salary,status,profile_id,skills,xp,matches_played,touchdowns,completions,interceptions,casualties,mvp_awards,active_effects) ON public.players TO ${role};
           GRANT SELECT, INSERT, UPDATE(state,diagnostic,updated_at,draft,proofs) ON bb_game.club_initializations TO ${role};
           GRANT EXECUTE ON FUNCTION bb_game.complete_club_initialization(uuid) TO ${role}`);
       }
