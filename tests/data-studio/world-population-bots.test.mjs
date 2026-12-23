@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createBotIdentityFactory} from '../../src/data-studio/services/world-population-bots.mjs';
+import {createBotIdentityFactory,assembleBotProposals} from '../../src/data-studio/services/world-population-bots.mjs';
 import {defaultClubConfig} from '../../server/club/config.mjs';
 test('identités BOT sans manager, noms réservés et repli générique',()=>{const factory=createBotIdentityFactory([{id:'teams/orc',names:['The Wolves','Iron Orcs']},{id:'teams/generic',names:['Eagle Fang']}],['wolves'],{shapes:[{id:'a'}],motifs:[{id:'b'}],emblems:[{id:'c'}]},defaultClubConfig());const a=factory('BB-D0001','orc'),b=factory('BB-D0002','orc');assert.equal(a.name,'Iron Orcs');assert.equal(b.name,'Eagle Fang');assert.equal(a.managerId,null);assert.equal(a.homeDestinationId,'BB-D0001');assert.equal(a.treasury,100000);assert.notEqual(a.clubId,b.clubId);assert.throws(()=>factory('BB-D0003','orc'),/épuisés/);});
+
+test('effectifs selon la répartition simulée et instantané partagé par race',async()=>{let calls=0,id=0;const config=defaultClubConfig();const result=await assembleBotProposals({localities:[{id:'BB-D0001',bots:{missing:2},raceAllocation:{orc:2},powerProfile:'standard'}]},{config,powerProfiles:[{id:'standard',malePercent:100}],identity:(destinationId,race)=>({clubId:String(++id),race,managerId:null}),loadSnapshot:async()=>{calls++;return {};},prepare:async(c,r,{loadSnapshot})=>{await loadSnapshot(null,r);return {composition:{lineman:16},players:Array.from({length:c.size},()=>({id:String(++id),race_id:r}))};}});assert.equal(calls,1);assert.equal(result.total,2);assert.equal(result.players,32);assert.equal(result.proposals[0].portraitStatus,'pending');});
