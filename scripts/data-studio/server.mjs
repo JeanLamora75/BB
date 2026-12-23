@@ -1,3 +1,4 @@
+import {createPopulationHistory} from '../../src/data-studio/services/world-population-history.mjs';
 import {selectPopulationEntries,runPopulationValidation} from '../../src/data-studio/services/world-population-validation.mjs';
 import {preparePopulationBots,actOnBotProposal} from '../../src/data-studio/services/world-population-bots.mjs';
 import {preparePopulationPlaces,editPlaceProposal,actOnPlaceProposal} from '../../src/data-studio/services/world-population-places.mjs';
@@ -133,6 +134,20 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
     if(req.method==='POST'){const data=await body(req,1100000);const names=validateNames(data?.names);const all=await listNames();const candidates=all.filter(x=>x.id!==data.id).flatMap(x=>x.names).concat(names);return send(res,200,{similarities:names.flatMap(name=>similarNames(name,candidates).map(other=>({name,other})))});}
     return send(res,405,{error:'Méthode interdite'});
    }
+   if(path==='/api/world-population/history'){
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    const history=createPopulationHistory((await db.check()).database);
+    if(req.method==='GET')return send(res,200,await history.list());
+    if(req.method!=='POST')return send(res,405,{error:'Méthode interdite'});
+    const input=await body(req),report=await history.read(input.id);
+    if(!input.resume)return send(res,200,history.summary(report));
+    if(input.confirm!==true||populationValidation?.state==='running')return send(res,409,{error:'Confirmation requise ou opération en cours'});
+    report.state='running';populationValidation=history.summary(report);
+    const save=async job=>{await history.save({...job,entries:report.entries});};
+    await save(populationValidation);
+    runPopulationValidation(db,report.entries,populationValidation,{save}).catch(()=>{populationValidation.state='failed';populationValidation.current=null;});
+    return send(res,202,populationValidation);
+   }
    if(path==='/api/world-population/validate'){
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
     if(req.method==='GET')return send(res,200,populationValidation??{state:'idle'});
@@ -143,9 +158,14 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
     if(!preview||preview.id!==input.previewId||Date.now()-preview.created>3600000)return send(res,409,{error:'Simulation expirée'});
     const entries=selectPopulationEntries(preview,input);
     if(!entries.length)return send(res,409,{error:'Aucune proposition retenue'});
-    const job={id:populationSessionId(),state:'running',total:entries.length,current:null,results:[]};
+    const history=createPopulationHistory((await db.check()).database);
+    if(populationValidation?.state==='running')return send(res,409,{error:'Validation en cours'});
+    const job={id:populationSessionId(),createdAt:new Date().toISOString(),mode:preview.result.mode??'unknown',state:'running',total:entries.length,current:null,results:[]};
+    const snapshot=structuredClone(entries);
+    const save=async value=>history.save({...value,entries:snapshot});
     populationValidation=job;
-    runPopulationValidation(db,structuredClone(entries),job).catch(()=>{job.state='failed';job.current=null;});
+    try{await save(job);}catch(e){job.state='failed';throw e;}
+    runPopulationValidation(db,snapshot,job,{save}).catch(()=>{job.state='failed';job.current=null;});
     return send(res,202,job);
    }
    if(path.startsWith('/api/world-population/')&&req.method==='POST'&&populationValidation?.state==='running')return send(res,409,{error:'Validation en cours'});
