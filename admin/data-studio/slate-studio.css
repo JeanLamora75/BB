@@ -471,3 +471,13 @@ main>#worldPopulationArea:not([hidden]){padding:20px 24px;min-width:0;min-height
 #worldPopulationArea .pop-names .pop-remove{font-size:.8rem}
 #worldPopulationArea .pop-names [data-warnings]{white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto}
 #worldPopulationArea .pop-names [data-warnings]:empty{display:none}
+
+#worldPopulationArea [data-override-panel]:not([hidden]){max-width:760px;padding:12px 16px;margin:12px 0;border:1px solid #78839455;border-radius:8px}
+#worldPopulationArea [data-override-panel] h3{margin:0 0 8px}
+#worldPopulationArea .pop-override-table{width:100%;table-layout:fixed;margin:8px 0}
+#worldPopulationArea .pop-override-table th:first-child{width:34%}
+#worldPopulationArea .pop-override-table td,#worldPopulationArea .pop-override-table th{padding:5px 8px;text-align:left}
+#worldPopulationArea .pop-override-table input{width:100%;max-width:110px;min-width:0;box-sizing:border-box}
+#worldPopulationArea .pop-override-actions{align-items:center;flex-wrap:wrap;margin:8px 0 0}
+#worldPopulationArea .pop-override-actions p{margin:0}
+#worldPopulationArea .pop-tabs{position:static}
