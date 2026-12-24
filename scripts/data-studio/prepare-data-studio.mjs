@@ -4,6 +4,7 @@ import {migrateGeography} from './migrate-geography.mjs';
 import {migrateDomainV2} from './migrate-domain-v2.mjs';
 import {migrateCreationDates} from './migrate-creation-dates.mjs';
 import {migrateLabReceipts} from './migrate-lab-receipts.mjs';
+import {migrateGameSchema} from '../bb-auth-migrate.mjs';
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {connectionOptions,readCredentials,createDatabase} from '../../src/data-studio/database.mjs';
@@ -113,6 +114,10 @@ export async function prepareDataStudio(session,progress=()=>{},cancelled=()=>fa
       }
     }finally{await c.end();}
   }
+  if(cancelled())return;
+  progress('Verification des migrations du jeu BB');
+  const gameOwner=new pg.Client(connectionOptions('owner',secrets));
+  try{await gameOwner.connect();await migrateGameSchema(gameOwner,secrets,'app');}finally{await gameOwner.end();}
   console.log('[BB-DATA] bb : socle de 20 tables attendu accessible');
   console.log('[BB-DATA] bb_test : 31 tables attendues accessibles');
 }
