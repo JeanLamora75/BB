@@ -27,6 +27,7 @@ export async function createDatabase(target, { secrets, Pool } = {}) {
   // Idle connection failures must not crash the process or leak connection details.
   pool.on('error', () => {});
   return Object.freeze({
+    async connect(){return pool.connect();},
     async query(sql, values = []) { return pool.query(sql, values); },
     async check() {
       const other = target === 'app' ? distribution.testDatabase : distribution.database;
