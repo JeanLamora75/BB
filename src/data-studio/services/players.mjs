@@ -94,9 +94,9 @@ export async function listPlayers(db,params){
  const {rows:[schema]}=await db.query("SELECT EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='players' AND column_name='club_id') AS linked");
  const clubId=schema.linked?'club_id':'NULL::uuid';
  const clubName=schema.linked?'(SELECT c.name FROM bb_game.clubs c WHERE c.id=players.club_id)':'NULL::text';
- const situationLabel="CASE WHEN player_type='mercenary' THEN 'Mercenaire' WHEN "+clubId+" IS NULL THEN 'Libre' ELSE COALESCE("+clubName+",'Club inconnu') END";
+ const situationLabel="CASE WHEN status='retired' THEN 'Retraité' WHEN status='dead' THEN 'Décédé' WHEN player_type='mercenary' THEN 'Mercenaire' WHEN "+clubId+" IS NULL THEN 'Libre' ELSE COALESCE("+clubName+",'Club inconnu') END";
  const situation=params.get('situation');
- const situations={mercenary:"player_type='mercenary'",free:"(player_type IS DISTINCT FROM 'mercenary' AND "+clubId+" IS NULL)",club:"(player_type IS DISTINCT FROM 'mercenary' AND "+clubId+" IS NOT NULL)"};
+ const situations={mercenary:"(status='active' AND player_type='mercenary')",free:"(status='active' AND player_type IS DISTINCT FROM 'mercenary' AND "+clubId+" IS NULL)",club:"(status='active' AND player_type IS DISTINCT FROM 'mercenary' AND "+clubId+" IS NOT NULL)",retired:"status='retired'",dead:"status='dead'"};
  if(situation){if(!Object.hasOwn(situations,situation))fail('Situation sportive invalide');where.push(situations[situation]);}
  for(const k of numeric)for(const [suffix,op] of [['min','>='],['max','<=']]){const v=params.get(k+'_'+suffix);if(v!==null&&v!==''){if(!/^-?\d+$/.test(v)||!Number.isSafeInteger(Number(v))||Math.abs(Number(v))>2147483647)fail('Filtre numérique invalide');where.push(k+op+param(Number(v)));}}
  const skills=params.getAll('skill');if(skills.length)where.push('skills @> '+param(skills)+'::text[]');
@@ -111,7 +111,7 @@ export async function listPlayers(db,params){
  let rows;
  try{rows=await readRows(situationLabel);}catch(error){
   if(!schema.linked||!['42501','42P01','3F000'].includes(error.code))throw error;
-  rows=await readRows("CASE WHEN player_type='mercenary' THEN 'Mercenaire' WHEN club_id IS NULL THEN 'Libre' ELSE 'En club' END");
+  rows=await readRows("CASE WHEN status='retired' THEN 'Retraité' WHEN status='dead' THEN 'Décédé' WHEN player_type='mercenary' THEN 'Mercenaire' WHEN club_id IS NULL THEN 'Libre' ELSE 'En club' END");
  }
  return {rows:rows.rows,total:total.rows[0].total,counts:counts.rows[0],page,limit};
 }
