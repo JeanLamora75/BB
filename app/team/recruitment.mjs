@@ -7,7 +7,7 @@ export function mount({root,signal,request,navigate}){
  const page=el('section',undefined,'rb-roster rb-recruitment'),top=el('div',undefined,'rb-roster-top'),tabs=el('nav',undefined,'rb-roster-tabs');
  top.append(el('h1','Équipe / Recrutement'),tabs);page.append(top);root.replaceChildren(page);
  for(const [label,icon,url] of [['Effectif','team','/game/team'],['Composition','formation','/game/composition'],['Entraînement','training','/game/team'],['Recrutement','recruitment','/game/recruitment'],['Contrats','contracts',null]]){
-  const b=el('button'),img=el('img');img.src='/static/roughby-icon-'+icon+'.svg';img.alt='';b.append(img,el('span',label));b.disabled=!url;if(label==='Recrutement')b.setAttribute('aria-current','page');else if(url)b.onclick=()=>navigate(url);tabs.append(b);
+  const b=el('button'),img=el('img');img.src='/static/roughby-icon-'+icon+'.svg';img.alt='';b.append(img,el('span',label));b.disabled=!url;if(label==='Recrutement')b.setAttribute('aria-current','page');else if(url)b.onclick=()=>navigate(url,label==='Entraînement'?{teamTab:'training'}:undefined);tabs.append(b);
  }
  const layout=el('div',undefined,'rb-roster-layout'),left=el('section',undefined,'rb-roster-list'),detail=el('aside',undefined,'rb-player-detail');layout.append(left,detail);page.append(layout);
  const filters=el('div',undefined,'rb-roster-filters'),search=el('input'),position=el('select'),age=el('input'),price=el('input'),reset=el('button','Réinitialiser');

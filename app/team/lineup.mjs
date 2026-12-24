@@ -27,8 +27,8 @@ export async function mount({root,signal,request,navigate}){
 
  const header=el('div',null,'rb-roster-top'),nav=el('nav',null,'rb-roster-tabs');header.append(el('h1',t.heading),nav);page.append(header);
  for(const icon of ['team','formation','training','recruitment','contracts']){const label=t.tabs[icon];
-  const b=el('button');const img=el('img');img.src='/static/roughby-icon-'+icon+'.svg';img.alt='';b.append(img,el('span',label));b.disabled=!['team','formation'].includes(icon);
-  if(icon==='formation')b.setAttribute('aria-current','page');if(icon==='team')b.onclick=()=>navigate('/game/team');nav.append(b);
+  const b=el('button');const img=el('img');img.src='/static/roughby-icon-'+icon+'.svg';img.alt='';b.append(img,el('span',label));b.disabled=!['team','formation','training','recruitment'].includes(icon);
+  if(icon==='formation')b.setAttribute('aria-current','page');if(icon==='team')b.onclick=()=>navigate('/game/team');if(icon==='training')b.onclick=()=>navigate('/game/team',{teamTab:'training'});if(icon==='recruitment')b.onclick=()=>navigate('/game/recruitment');nav.append(b);
  }
  const layout=el('div',null,'rb-lineup-layout');page.append(layout);
  const dictionaries={};await Promise.all(['positions','skills'].map(async kind=>{try{const r=await fetch('/static/roughby-fr-'+kind+'.json',{signal});if(r.ok)dictionaries[kind]=await r.json();}catch{}}));

@@ -46,7 +46,7 @@ window.addEventListener('message',event=>{
  if(!frame||event.source!==frame.contentWindow||!currentSession||!controller)return;
  void refreshTreasury(currentSession,controller.signal);
 });
-function navigate(target,{push=true,focus=true}={}) {
+function navigate(target,{push=true,focus=true,teamTab}={}) {
   if(!registry.has(target)) return;
   if(active?.module.canLeave && !active.module.canLeave()){if(!push)history.replaceState({},'',document.body.dataset.route);return;}
   const id=++generation;
@@ -73,14 +73,14 @@ function navigate(target,{push=true,focus=true}={}) {
       if(signal.aborted||id!==generation) return;
       const root=document.createElement('div'); root.className='module-root';
       host.replaceChildren(root); active={module,root};
-      await module.mount(Object.freeze({root,signal,navigate,request:(path,init)=>request(path,init,signal)}));
+      await module.mount(Object.freeze({root,signal,navigate,teamTab,request:(path,init)=>request(path,init,signal)}));
       if(signal.aborted||id!==generation) return;
       if(focus) host.focus({preventScroll:true});
     } catch(error) {
       if(signal.aborted||id!==generation) return;
       if(active){const previous=active;active=null;try{await previous.module.unmount();}catch{}previous.root.remove();}
       const panel=state(host,'Impossible de charger le module','Réessayez ou reconnectez-vous.','alert');
-      const retry=document.createElement('button');retry.textContent='Réessayer';retry.addEventListener('click',()=>navigate(target,{push:false}),{once:true});panel.append(retry);
+      const retry=document.createElement('button');retry.textContent='Réessayer';retry.addEventListener('click',()=>navigate(target,{push:false,teamTab}),{once:true});panel.append(retry);
     }
   });
 }
