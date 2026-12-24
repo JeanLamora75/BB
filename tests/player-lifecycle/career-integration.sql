@@ -28,7 +28,7 @@ BEGIN
  IF before_lineup IS NOT NULL THEN
   FOREACH mode IN ARRAY ARRAY['offensive','defensive'] LOOP
    IF EXISTS(SELECT 1 FROM jsonb_array_elements(after_lineup->mode->'starters') x WHERE x->>'player_id'=p.id::text) OR EXISTS(SELECT 1 FROM jsonb_array_elements_text(after_lineup->mode->'substitutes') x WHERE x=p.id::text) THEN RAISE EXCEPTION 'Player remains in lineup'; END IF;
-   IF (before_lineup->mode-'starters'-'substitutes') IS DISTINCT FROM (after_lineup->mode-'starters'-'substitutes') THEN RAISE EXCEPTION 'Tactics changed'; END IF;
+   IF ((before_lineup->mode)-'starters'-'substitutes') IS DISTINCT FROM ((after_lineup->mode)-'starters'-'substitutes') THEN RAISE EXCEPTION 'Tactics changed'; END IF;
   END LOOP;
  END IF;
  BEGIN
