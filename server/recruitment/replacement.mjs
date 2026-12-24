@@ -5,7 +5,7 @@ import {randomInt} from 'node:crypto';
 export function createReplacementProcessor({storage,createSession,compatiblePositions,random=randomInt,onError=()=>{}}){
  return async function processReplacements(raceId,db,initial){
   let state=initial;
-  if(!state)return state;
+  if(!state)return {state,pendingCount:0};
   const {rows}=await db.client.query('SELECT * FROM bb_game.list_recruitment_obligations($1)',[raceId]);
   for(const obligation of rows){
    const key=obligation.club_id+':'+obligation.command_id;
@@ -37,6 +37,6 @@ export function createReplacementProcessor({storage,createSession,compatiblePosi
    }catch(error){onError(error);}
    finally{await session?.close();}
   }
-  return state;
+  return {state,pendingCount:rows.filter(o=>state.replacements?.[o.club_id+':'+o.command_id]?.status!=='completed').length};
  };
 }
