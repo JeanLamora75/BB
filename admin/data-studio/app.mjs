@@ -1,4 +1,5 @@
 import {attachWorldPopulation} from '/editors/world-population.mjs';
+import {attachRecruitment} from '/editors/recruitment.mjs';
 import {attachClubConfig} from '/editors/club-initialization.mjs';
 import {attachInjuries} from '/editors/injuries.mjs';
 import {attachRaces} from '/editors/races.mjs';
@@ -50,6 +51,7 @@ const populationOpen=document.createElement('button');populationOpen.type='butto
 const population=attachWorldPopulation({panel:populationArea,api,contentLanguage});
 populationOpen.onclick=async()=>{if(busy||!leaveOverview())return;epoch++;closeEditor();closeCsv();el('referenceArea').hidden=true;el('laboratory').hidden=true;el('localization').hidden=true;sponsorView.render([],false);for(const b of el('nav').querySelectorAll('button'))b.setAttribute('aria-current','false');populationOpen.setAttribute('aria-current','true');el('title').textContent='Peuplement du monde';status('');await population.open();};
 attachClubConfig({button:el('clubConfigOpen'),dialog:el('clubConfigDialog'),api});
+attachRecruitment({button:el('recruitmentOpen'),dialog:el('recruitmentDialog'),api});
 const injuryEditor=attachInjuries({panel:el('injuryArea'),api,contentLanguage,onSaved:async()=>{({domain}=await api('/api/config'));}});
 const raceEditor=attachRaces({panel:el('raceArea'),api,contentLanguage});
 const playerEditor=attachPlayers({panel:el('playerArea'),api,contentLanguage});
