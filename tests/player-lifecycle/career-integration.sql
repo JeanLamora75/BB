@@ -14,10 +14,14 @@ BEGIN
  BEGIN
   PERFORM bb_game.end_player_career(p.id,'retired',p.updated_at-interval '1 second');
   RAISE EXCEPTION 'Stale revision accepted' USING ERRCODE='ZX001';
- EXCEPTION WHEN OTHERS THEN IF SQLSTATE='ZX001' THEN RAISE; END IF;
+ EXCEPTION WHEN OTHERS THEN IF SQLSTATE='ZX001' OR SQLERRM<>'Player revision changed' THEN RAISE; END IF;
  END;
  result:=bb_game.end_player_career(p.id,'retired',p.updated_at);
  SELECT * INTO STRICT after_p FROM public.players WHERE id=p.id;
+ IF result->>'changed' IS DISTINCT FROM 'true' THEN RAISE EXCEPTION 'First career transition not reported'; END IF;
+ result:=bb_game.end_player_career(p.id,'retired',after_p.updated_at);
+ IF result->>'changed' IS DISTINCT FROM 'false' THEN RAISE EXCEPTION 'Career replay not idempotent'; END IF;
+ IF (SELECT to_jsonb(q) FROM public.players q WHERE q.id=p.id) IS DISTINCT FROM to_jsonb(after_p) THEN RAISE EXCEPTION 'Career replay changed player'; END IF;
  IF after_p.status<>'retired' OR after_p.club_id IS NOT NULL OR after_p.team_id IS NOT NULL OR after_p.is_captain THEN RAISE EXCEPTION 'Career transition incorrect'; END IF;
  IF (to_jsonb(p)-ARRAY['status','club_id','team_id','is_captain','updated_at']) IS DISTINCT FROM (to_jsonb(after_p)-ARRAY['status','club_id','team_id','is_captain','updated_at']) THEN RAISE EXCEPTION 'Historical data changed'; END IF;
  SELECT lineup INTO after_lineup FROM bb_game.clubs WHERE id=c;
