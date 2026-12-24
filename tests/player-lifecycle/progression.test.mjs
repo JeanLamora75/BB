@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {loadSharedReferences} from '../../scripts/shared-references.mjs';
-import {experience,certifiedSpp,unlockProgression,legalChoices,applyImprovement,sportingValue,applyAutomaticImprovements} from '../../src/player-lifecycle/progression.mjs';
+import {experience,certifiedSpp,unlockProgression,legalChoices,applyImprovement,sportingValue,applyAutomaticImprovements,resolveNextRoll} from '../../src/player-lifecycle/progression.mjs';
 const refs=await loadSharedReferences();
 const profile=refs.player_profiles.profiles.find(p=>p.id==='human_lineman');
 const skills=refs.skills.skills;
@@ -48,5 +48,26 @@ test('automatic choices preserve blocked rolls',()=>{
   const q=applyAutomaticImprovements(p,profile,skills);
   assert.ok(q.skills.includes('Block'));
   const blocked={...p,skills:skills.filter(s=>s.category==='G').map(s=>s.id)};
-  assert.deepEqual(applyAutomaticImprovements(blocked,profile,skills),blocked);
+  assert.ok(legalChoices(resolveNextRoll(blocked,profile,skills,()=>0),profile,skills).length);
+});
+
+test('valid roll is retained without RNG',()=>{
+  const p=player([2,3]);
+  assert.equal(resolveNextRoll(p,profile,skills,()=>{throw Error('reroll');}),p);
+});
+test('exhausted normal roll is replaced by a legal roll',()=>{
+  const p={...player([2,3]),skills:skills.filter(s=>s.category==='G').map(s=>s.id)};
+  const q=resolveNextRoll(p,profile,skills,()=>0);
+  assert.notDeepEqual(q.progression.pending[0].roll,[2,3]);
+  assert.ok(legalChoices(q,profile,skills).length);
+});
+test('fully exhausted profile consumes level without value increase',()=>{
+  const capped={...profile,ma:10,st:10,ag:10,av:10};
+  const p={...player([2,3]),ma:10,st:10,ag:10,av:10,value:profile.cost,skills:skills.map(s=>s.id)};
+  const q=resolveNextRoll(p,capped,skills,()=>{throw Error('no valid roll');});
+  assert.deepEqual(q.progression.applied,[{level:1,roll:null,choice:{type:'none'}}]);
+  assert.equal(q.progression.pending.length,0);
+  assert.equal(q.value,p.value);
+  assert.equal(sportingValue(capped,q.progression,skills),p.value);
+  assert.deepEqual(unlockProgression(q.xp,q.progression),q.progression);
 });
