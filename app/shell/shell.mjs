@@ -16,7 +16,7 @@ const host=document.querySelector('#game-content');
 let generation=0, controller, active, queue=Promise.resolve();
 function selection(route) {
   document.querySelectorAll('[data-route]').forEach(a=>{
-    if(a.getAttribute('href')===route) a.setAttribute('aria-current','page');
+    if(a.getAttribute('href')===(route==='/game/recruitment'?'/game/team':route)) a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');
   });
   document.querySelectorAll('.nav-group').forEach(group=>group.open=false);

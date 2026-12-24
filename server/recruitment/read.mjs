@@ -13,7 +13,7 @@ export function createRecruitmentRead({pool,market,storage,loadConfig=loadPayrol
  }
  async function portrait(accountId,id,size){
   const c=await club(accountId),state=await storage.readRace(c.race_id);
-  const {rows:[p]}=await pool.query("SELECT id,portrait_config,portrait_path FROM public.players WHERE id=$1 AND race_id=$2 AND ((club_id IS NULL AND team_id IS NULL AND status='active' AND id=ANY($3::uuid[])) OR (club_id=$4 AND status='active'))",[id,c.race_id,state?.playerIds??[],c.id]);
+  const {rows:[p]}=await pool.query("SELECT id,race_id,gender,portrait_config,portrait_path FROM public.players WHERE id=$1 AND race_id=$2 AND ((club_id IS NULL AND team_id IS NULL AND status='active' AND id=ANY($3::uuid[])) OR (club_id=$4 AND status='active'))",[id,c.race_id,state?.playerIds??[],c.id]);
   if(!p?.portrait_config)return null;
   const store=await initializePortraitCache(),master=await store.read(p);
   return master?(await store.variant(master,{size,format:'webp',lossless:false,quality:85})).bytes:null;
