@@ -1,16 +1,23 @@
 name: Data Studio launcher qualification
 on:
-  push:
-    branches:
-      - fix/data-studio-launcher
-      - feature/players-pl03
   pull_request:
     branches: [main]
     paths:
       - 'data/schema/players-v1.sql'
       - 'scripts/data-studio/**'
+      - '!scripts/data-studio/qualify-players.mjs'
+      - '!scripts/data-studio/qualify-players-browser.py'
+      - 'data/schema/**'
+      - 'src/data-studio/database.mjs'
+      - 'tests/data-studio/launcher*.test.mjs'
+      - 'tests/data-studio/postgres-recovery.test.mjs'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
       - '.github/workflows/data-studio-launcher-qualification.yml'
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
@@ -42,10 +49,12 @@ jobs:
           --health-retries 12
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: corepack enable && pnpm install --frozen-lockfile
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - run: node scripts/data-studio/qualify-launcher-schema.mjs
         env:
           BB_LAUNCHER_CI: '1'
