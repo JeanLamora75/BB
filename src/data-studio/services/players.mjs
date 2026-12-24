@@ -1,3 +1,4 @@
+import {careerDiagnostic} from '../../player-lifecycle/career-diagnostic.mjs';
 import {validatePortraitWrite} from './portrait-write-contract.mjs';
 import {readPlayerPortrait} from './player-portraits.mjs';
 import {loadSharedReferences,translationId} from '../../../scripts/shared-references.mjs';
@@ -52,7 +53,7 @@ function compatibility(p,c){
 }
 const uuid=id=>{if(!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id))fail('Identifiant invalide');return id;};
 const projection="*, updated_at::text AS revision";
-export async function getPlayer(db,id){const {rows}=await db.query('SELECT '+projection+' FROM public.players WHERE id=$1',[uuid(id)]);if(!rows.length)fail('Joueur introuvable',404);return rows[0];}
+export async function getPlayer(db,id){const {rows}=await db.query('SELECT '+projection+' FROM public.players WHERE id=$1',[uuid(id)]);if(!rows.length)fail('Joueur introuvable',404);const c=await playerCatalog();const p=rows[0];return {...p,careerWarnings:careerDiagnostic(p,c.profiles.find(x=>x.id===p.profile_id),c.skills)};}
 export async function savePlayer(db,input,id){
  const c=await playerCatalog();
  const {portraitDigest,...fields}=input??{};input=fields;

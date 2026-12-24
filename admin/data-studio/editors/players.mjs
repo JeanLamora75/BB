@@ -392,6 +392,7 @@ export function attachPlayers({panel,api:transport,contentLanguage}){
    const known=Number.isSafeInteger(xp)&&xp>=0;
    const next=known?careerThresholds.find(t=>t>xp):undefined;
    section.append(h('h3','Progression sportive'));
+   if(!editing&&Array.isArray(record?.careerWarnings)&&record.careerWarnings.length){const warning=h('div');warning.append(h('strong','Diagnostic de cohérence (informatif)'));for(const message of record.careerWarnings)warning.append(h('p',message));section.append(warning);}
    section.append(h('p',!known?'SPP non disponibles':next===undefined?'Dernier palier atteint — les SPP continuent de progresser.':'Prochain palier : '+next+' SPP · '+(next-xp)+' SPP restants.'));
    if(!Array.isArray(history?.applied)||!Array.isArray(history?.pending)){
     section.append(h('p','Historique de progression non disponible.'));
