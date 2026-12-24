@@ -5,6 +5,10 @@ export async function openPlayerGeneration({api,afterCommit}){
  if(document.querySelector('dialog[data-player-generation]'))return;
  const opener=document.activeElement,dialog=h('dialog');dialog.dataset.playerGeneration='';dialog.setAttribute('aria-label','Générer des joueurs');
  const title=h('h2','Générer des joueurs'),status=h('p');status.setAttribute('role','status');
+ const career=h('select');
+ const careerLabels={beginner:'Débutant',experienced:'Expérimenté',veteran:'Vétéran',rising_star:'Étoile montante',star:'Star',superstar:'Superstar',legend:'Légende'};
+ career.append(new Option('Sans expérience — 0 SPP',''),new Option('Aléatoire — distribution configurée','random'),...Object.entries(careerLabels).map(([id,label])=>new Option(label,id)));
+ const rankLabel=xp=>Object.values(careerLabels)[[6,16,31,51,76,176].filter(t=>xp>=t).length];
  const race=h('select'),position=h('select'),quantity=h('input'),ratio=h('input'),rounding=h('input');
  quantity.type=ratio.type='number';quantity.min=1;quantity.step=1;quantity.value=10;ratio.min=0;ratio.max=100;ratio.step=1;ratio.value=50;rounding.type='checkbox';
  const form=h('div');form.className='players-fields';
@@ -22,7 +26,7 @@ export async function openPlayerGeneration({api,afterCommit}){
   const v=valid(),c=v?counts():null;
   summary.textContent=c?c.male+' masculins / '+c.female+' féminins':'Paramètres incomplets ou invalides.';
   roundLabel.hidden=!c?.adjusted;
-  for(const e of [race,position,quantity,ratio,rounding])e.disabled=busy||!!batch||uncertain;
+  for(const e of [race,position,career,quantity,ratio,rounding])e.disabled=busy||!!batch||uncertain;
   draw.disabled=busy||uncertain||!v||!!(c?.adjusted&&!rounding.checked);
   commit.disabled=busy||!batch;
   close.disabled=busy||uncertain;
@@ -36,10 +40,10 @@ export async function openPlayerGeneration({api,afterCommit}){
   preview.append(h('p',r.requested+' demandés — '+r.created+' admissibles — '+r.excluded+' écartés. Aucun enregistrement préalable.'));
   if(r.excluded)showDiagnostics(preview,r.diagnostics);
   const table=h('table'),head=h('thead'),row=h('tr');
-  for(const k of ['Nom','Sexe','Âge','Taille','Poids','Naissance','MA/ST/AG/AV','Valeur','Compétences','Portrait'])row.append(h('th',k));head.append(row);table.append(head);
+  for(const k of ['Nom','Sexe','Âge','Expérience','SPP','Matchs','Réputation','Taille','Poids','Naissance','MA/ST/AG/AV','Valeur','Compétences','Portrait'])row.append(h('th',k));head.append(row);table.append(head);
   const body=h('tbody');
   for(const p of batch.batch.players){const tr=h('tr');tr.dataset.playerId=p.id;
-   for(const v of [p.first_name+' '+p.last_name,p.gender,p.age,p.height_cm,p.weight_kg,p.birthplace_id,[p.ma,p.st,p.ag,p.av].join('/'),p.value,p.skills.join(', '),p.portrait_config?'Portrait composé et vérifié':'Indisponible'])tr.append(h('td',String(v)));
+   for(const v of [p.first_name+' '+p.last_name,p.gender,p.age,rankLabel(p.xp),p.xp,p.matches_played,p.reputation,p.height_cm,p.weight_kg,p.birthplace_id,[p.ma,p.st,p.ag,p.av].join('/'),p.value,p.skills.join(', '),p.portrait_config?'Portrait composé et vérifié':'Indisponible'])tr.append(h('td',String(v)));
    const details=h('details');details.append(h('summary','Fiche complète'),h('pre',JSON.stringify(p,null,2)));tr.lastChild.append(details);body.append(tr);
   }table.append(body);preview.append(table);
  }
@@ -73,6 +77,7 @@ export async function openPlayerGeneration({api,afterCommit}){
   if(batch){await request('cancel',{id:batch.batch.id});batch=null;render();}
   const c=counts(),data={race:race.value,position:position.value,quantity:Number(quantity.value),malePercent:Number(ratio.value)};
   if(c.adjusted)data.confirmedMale=c.male;
+  if(career.value)data.careerRank=career.value;
   batch=await request('preview',data);render();status.textContent=batch.batch.players.length?'Lot admissible prêt à confirmer.':'Aucun portrait admissible : la confirmation ne créera aucun joueur.';
  }));
  const commit=button('Confirmer le lot',()=>run(async()=>{
@@ -84,7 +89,7 @@ export async function openPlayerGeneration({api,afterCommit}){
  const close=button('Annuler',()=>run(async()=>{if(completed){dialog.close();afterCommit();return;}if(batch)await request('cancel',{id:batch.batch.id});batch=null;dialog.close();}));
  function positions(){position.replaceChildren();for(const p of catalogue.positions.filter(p=>catalogue.profiles.some(x=>x.race===race.value&&x.position===p.id)))position.append(new Option(label(p),p.id));rounding.checked=false;sync();}
  race.onchange=positions;for(const e of [position,quantity,ratio])e.oninput=()=>{rounding.checked=false;sync();};rounding.onchange=sync;
- form.append(field('Race',race),field('Poste',position),field('Quantité',quantity),field('Pourcentage masculin',ratio),roundLabel);
+ form.append(field('Race',race),field('Poste',position),field('Expérience',career),field('Quantité',quantity),field('Pourcentage masculin',ratio),roundLabel);
  actions.append(draw,commit,close);dialog.append(title,form,summary,status,preview,actions);
  dialog.addEventListener('cancel',e=>{e.preventDefault();if(!busy&&!uncertain)close.click();});
  dialog.addEventListener('close',()=>{closed=true;dialog.remove();if(opener?.isConnected)opener.focus();},{once:true});
