@@ -28,14 +28,14 @@ export function validateProgression(progression,xp) {
   if(all.length>experience(xp).level) throw new Error('Locked improvement');
   all.forEach((entry,i)=>{
     if(entry.level!==i+1) throw new Error('Invalid improvement order');
-    validateRoll(entry.roll);
-    if(i<applied.length && (!entry.choice || !['skill','stat'].includes(entry.choice.type))) throw new Error('Invalid applied choice');
+    if(entry.choice?.type==='none' && i<applied.length){if(entry.roll!==null)throw new Error('Invalid exhausted roll');}else validateRoll(entry.roll);
+    if(i<applied.length && (!entry.choice || !['skill','stat','none'].includes(entry.choice.type))) throw new Error('Invalid applied choice');
     if(i>=applied.length && entry.choice!==undefined) throw new Error('Pending choice already set');
   });
 }
 export function unlockProgression(xp,progression,rng=Math.random) {
   validateProgression(progression,xp);
-  const applied=progression.applied.map(e=>({...e,roll:[...e.roll],choice:{...e.choice}}));
+  const applied=progression.applied.map(e=>({...e,roll:e.roll===null?null:[...e.roll],choice:{...e.choice}}));
   const pending=progression.pending.map(e=>({...e,roll:[...e.roll]}));
   const die=()=>{const n=rng();if(!Number.isFinite(n)||n<0||n>=1)throw new Error('Invalid RNG');return 1+Math.floor(n*6);};
   for(let level=applied.length+pending.length+1;level<=experience(xp).level;level++) pending.push({level,roll:[die(),die()]});
@@ -76,6 +76,7 @@ export function sportingValue(profile,progression,skills) {
   const costs={ma:30000,av:30000,ag:40000,st:50000};
   for(const [i,entry] of progression.applied.entries()){
     if(entry.level!==i+1)throw new Error('Invalid improvement order');
+    if(entry.choice?.type==='none'){if(entry.roll!==null)throw new Error('Invalid exhausted roll');continue;}
     validateRoll(entry.roll);
     const [a,b]=entry.roll;
     const {type,id}=entry.choice;
@@ -112,12 +113,44 @@ export function automaticChoice(player,profile,skills) {
   const order=preferences[profile.position]??preferences.lineman;
   return order.map(id=>choices.find(c=>c.id===id)).find(Boolean)??choices[0]??null;
 }
-export function applyAutomaticImprovements(player,profile,skills) {
+export function applyAutomaticImprovements(player,profile,skills,rng=Math.random) {
   let result=player;
   while(result.progression.pending.length){
+    result=resolvePendingRoll(result,profile,skills,rng);
+    if(!result.progression.pending.length)break;
     const choice=automaticChoice(result,profile,skills);
     if(!choice)break;
     result=applyImprovement(result,profile,skills,result.progression.pending[0].level,choice);
+  }
+  return result;
+}
+
+/** Resolve only the next level, using the current player after previous choices.
+ * Sampling uniformly from valid ordered pairs is equivalent to repeated 2D6
+ * until a legal result, without an unbounded loop.
+ */
+export function resolveNextRoll(player,profile,skills,rng=Math.random) {
+  validateProgression(player.progression,player.xp);
+  const next=player.progression.pending[0];
+  if(!next||legalChoices(player,profile,skills).length)return player;
+  const valid=[];
+  for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){
+    const candidate={...player,progression:{...player.progression,pending:[{...next,roll:[a,b]},...player.progression.pending.slice(1)]}};
+    if(legalChoices(candidate,profile,skills).length)valid.push(candidate);
+  }
+  if(valid.length){
+    const n=rng();
+    if(!Number.isFinite(n)||n<0||n>=1)throw new Error('Invalid RNG');
+    return valid[Math.floor(n*valid.length)];
+  }
+  return {...player,progression:{applied:[...player.progression.applied,{level:next.level,roll:null,choice:{type:'none'}}],pending:player.progression.pending.slice(1)}};
+}
+export function resolvePendingRoll(player,profile,skills,rng=Math.random){
+  let result=player;
+  while(result.progression.pending.length){
+    const count=result.progression.pending.length;
+    result=resolveNextRoll(result,profile,skills,rng);
+    if(result.progression.pending.length===count)break;
   }
   return result;
 }
