@@ -1,0 +1,60 @@
+{
+  "levels": [
+    {
+      "id": "beginner",
+      "weight": 350,
+      "matches": {
+        "min": 0,
+        "max": 5
+      }
+    },
+    {
+      "id": "experienced",
+      "weight": 300,
+      "matches": {
+        "min": 3,
+        "max": 15
+      }
+    },
+    {
+      "id": "veteran",
+      "weight": 180,
+      "matches": {
+        "min": 8,
+        "max": 30
+      }
+    },
+    {
+      "id": "rising_star",
+      "weight": 100,
+      "matches": {
+        "min": 15,
+        "max": 50
+      }
+    },
+    {
+      "id": "star",
+      "weight": 50,
+      "matches": {
+        "min": 25,
+        "max": 75
+      }
+    },
+    {
+      "id": "superstar",
+      "weight": 18,
+      "matches": {
+        "min": 40,
+        "max": 120
+      }
+    },
+    {
+      "id": "legend",
+      "weight": 2,
+      "matches": {
+        "min": 70,
+        "max": 200
+      }
+    }
+  ]
+}
