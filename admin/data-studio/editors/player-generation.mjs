@@ -27,6 +27,7 @@ export async function openPlayerGeneration({api,afterCommit}){
   summary.textContent=c?c.male+' masculins / '+c.female+' féminins':'Paramètres incomplets ou invalides.';
   roundLabel.hidden=!c?.adjusted;
   for(const e of [race,position,career,quantity,ratio,rounding])e.disabled=busy||!!batch||uncertain;
+  settings.disabled=busy||!!batch||uncertain||!catalogue;
   draw.disabled=busy||uncertain||!v||!!(c?.adjusted&&!rounding.checked);
   commit.disabled=busy||!batch;
   close.disabled=busy||uncertain;
@@ -73,6 +74,29 @@ export async function openPlayerGeneration({api,afterCommit}){
   preview.append(report);actions.replaceChildren(close);close.textContent='Terminer';close.focus();
  }
  async function run(fn){if(busy||closed)return;busy=true;sync();try{await fn();}catch(e){if(!closed)status.textContent=e.message;}finally{busy=false;if(!closed)sync();}}
+ const settings=button('Paramètres de carrière',()=>run(async()=>{
+  const {config,revision}=await api('/api/players/career-config','GET');
+  const panel=h('dialog');panel.setAttribute('aria-label','Paramètres de carrière');
+  const message=h('p');message.setAttribute('role','status');
+  const controls=[];
+  const number=(label,value,step,set)=>{const n=h('input');n.type='number';n.step=step;n.min=0;n.value=value;controls.push(()=>{if(n.value===''||!n.checkValidity())throw Error('Valeur invalide : '+label);set(Number(n.value));});return field(label,n);};
+  panel.append(h('h2','Paramètres de carrière'),h('p','Les modifications concernent uniquement les futures générations.'));
+  for(const l of config.levels){
+   const group=h('fieldset');group.append(h('legend',careerLabels[l.id]));
+   group.append(number('Distribution (%)',l.weight/10,'0.1',v=>l.weight=Math.round(v*10)),number('Matchs minimum',l.matches.min,1,v=>l.matches.min=v),number('Matchs maximum',l.matches.max,1,v=>l.matches.max=v),number('Âge minimum',l.age.min,1,v=>l.age.min=v),number('Âge maximum',l.age.max,1,v=>l.age.max=v),number('Séquelles (%)',l.sequelaPercent,1,v=>l.sequelaPercent=v));panel.append(group);
+  }
+  const events=['Passes réussies','Interceptions','Sorties','Touchdowns','MVP'];
+  for(const [id,weights] of Object.entries(config.eventWeights)){
+   const group=h('fieldset');group.append(h('legend',label(catalogue.positions.find(p=>p.id===id)??{id})));
+   weights.forEach((v,i)=>group.append(number(events[i]+' (%)',v,1,n=>weights[i]=n)));panel.append(group);
+  }
+  const rep=h('fieldset');rep.append(h('legend','Réputation'));
+  const repLabels={touchdowns:'Touchdowns',interceptions:'Interceptions',casualties:'Sorties',mvp_awards:'MVP'};
+  for(const [key,v] of Object.entries(config.reputation))rep.append(number(repLabels[key],v,1,n=>config.reputation[key]=n));panel.append(rep,message);
+  const cancel=button('Annuler',()=>panel.close());
+  const save=button('Enregistrer',async()=>{save.disabled=cancel.disabled=true;try{controls.forEach(read=>read());await api('/api/players/career-config','PUT',{config,revision});status.textContent='Paramètres de carrière enregistrés.';panel.close();}catch(e){message.textContent=e.message;}finally{save.disabled=cancel.disabled=false;}});
+  panel.append(save,cancel);panel.addEventListener('cancel',e=>{if(save.disabled)e.preventDefault();});panel.addEventListener('close',()=>panel.remove(),{once:true});document.body.append(panel);panel.showModal();
+ }));
  const draw=button('Prévisualiser',()=>run(async()=>{
   if(batch){await request('cancel',{id:batch.batch.id});batch=null;render();}
   const c=counts(),data={race:race.value,position:position.value,quantity:Number(quantity.value),malePercent:Number(ratio.value)};
@@ -90,7 +114,7 @@ export async function openPlayerGeneration({api,afterCommit}){
  function positions(){position.replaceChildren();for(const p of catalogue.positions.filter(p=>catalogue.profiles.some(x=>x.race===race.value&&x.position===p.id)))position.append(new Option(label(p),p.id));rounding.checked=false;sync();}
  race.onchange=positions;for(const e of [position,quantity,ratio])e.oninput=()=>{rounding.checked=false;sync();};rounding.onchange=sync;
  form.append(field('Race',race),field('Poste',position),field('Expérience',career),field('Quantité',quantity),field('Pourcentage masculin',ratio),roundLabel);
- actions.append(draw,commit,close);dialog.append(title,form,summary,status,preview,actions);
+ actions.append(settings,draw,commit,close);dialog.append(title,form,summary,status,preview,actions);
  dialog.addEventListener('cancel',e=>{e.preventDefault();if(!busy&&!uncertain)close.click();});
  dialog.addEventListener('close',()=>{closed=true;dialog.remove();if(opener?.isConnected)opener.focus();},{once:true});
  document.body.append(dialog);dialog.showModal();sync();

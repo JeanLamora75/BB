@@ -14,6 +14,7 @@ import {createPortraitLibrary} from '../../src/data-studio/services/portrait-lib
 import {portraitGeneration} from '../../src/data-studio/services/portrait-generation.mjs';
 import {inspectPortraitHistory} from '../../src/data-studio/services/portrait-history.mjs';
 import {injuryStore} from '../../src/data-studio/services/injuries.mjs';
+import {careerConfigStore} from '../../src/data-studio/services/player-career-config.mjs';
 import {raceStore} from '../../src/data-studio/services/races.mjs';
 import {createStudioPortraitService} from '../../src/portraits/por05-studio.mjs';
 import {playerCatalog,listPlayers,getPlayer,savePlayer} from '../../src/data-studio/services/players.mjs';
@@ -288,6 +289,12 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
    if(raceRoute&&req.method==='PUT'){
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
     return send(res,200,await raceStore.change(raceRoute[1],await body(req)));
+   }
+   if(path==='/api/players/career-config'){
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    if(req.method==='GET')return send(res,200,await careerConfigStore.list());
+    if(req.method==='PUT'){const input=await body(req,131072);return send(res,200,await careerConfigStore.save(input.config,input.revision));}
+    return send(res,405,{error:'Méthode interdite'});
    }
    const batchRoute=path.match(/^\/api\/players\/generation\/(catalogue|preview|cancel|confirm)$/);
    if(batchRoute){
