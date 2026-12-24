@@ -89,3 +89,33 @@ Recette SQL obligatoire sur bb : vérifier ordre des migrations et droits, créa
 ## Lot 06 — Fin de carrière : implémentation et recette différée
 Migrations 030 à 032 : transition atomique, verrou club puis joueur, contrôle de révision, nettoyage des deux compositions sans remplacement automatique, exclusion du recrutement. Data Studio : enregistrer le changement de statut séparément. Transition actif vers retraité ou décédé uniquement ; retraité vers décédé non implémenté. Le service server/club/hall-of-fame.mjs consulte les deux statuts avec filtres, pagination et fiche individuelle. Tri réputation puis SPP décroissants, 50 résultats par défaut, maximum 100. Interface et raccordement HTTP différés jusqu'à validation UX ; lot 05 également différé. Aucun vieillissement ou moteur de match anticipé.
 Recette locale sur bb : exécuter tests/player-lifecycle/hall-of-fame.test.mjs ; vérifier migrations et permissions, transition depuis Data Studio, conflit de révision, rollback, conservation de tous les champs historiques hors affiliations/capitaine/statut/date, retrait des titulaires et remplaçants des deux compositions sans modification des tactiques, absence de salaire futur, exclusion des offres et refus d'achat concurrent, exclusion des effectifs, consultation des deux catégories et filtres. Vérifier compositions devenues invalides et divergence préexistante des limites 16/20. Vérifier également que les autres chemins d'écriture ne contournent pas la transition. Les tests de match et vieillissement attendent leurs intégrations. Aucun test exécuté à ce stade. Aucune nouvelle table ni colonne pour ce lot.
+
+
+## Lot 07 — Dossier de recette globale (préparation terminée, validation en attente)
+
+Périmètre : lots 01 à 04 et partie technique du lot 06. Lot 05 différé sur décision du responsable produit ; interface et raccordement HTTP du Hall of Fame (06.6) différés jusqu'à validation UX. Pas de calendrier, vieillissement automatique ni intégration anticipée au moteur de match.
+
+### Exécution locale exclusivement sur bb
+
+Depuis la racine du dépôt, mettre à jour main, démarrer le lanceur habituel pour appliquer les migrations, puis arrêter le jeu et le Data Studio en conservant PostgreSQL disponible sur 127.0.0.1:55433. Prévoir une sauvegarde locale avant migration. La recette requiert un club initialisé, un joueur actif sous contrat, un club humain initialisé et un joueur libre actif. Ne pas créer de données artificielles en production pour contourner une absence de prérequis.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\player-lifecycle\run-local.ps1
+node --test tests/recruitment-transaction.test.mjs tests/recruitment-replacement.test.mjs tests/club-foundation.test.mjs tests/data-studio/world-population-bots.test.mjs
+node tests/player-lifecycle/payroll-contention.mjs
+```
+
+Le lanceur exécute les tests JavaScript du répertoire player-lifecycle et les cinq scripts SQL (intégrité, permissions, carrière, paie, recrutement). Arrêt au premier échec. Les scénarios SQL annulent leurs écritures par ROLLBACK ; le test de contention séparé utilise deux sessions psql sans écriture validée et nécessite une authentification non interactive configurée localement (ne pas transmettre de mot de passe). Il vérifie le verrou et la reprise, pas une course entre deux paiements validés. Les tests historiques ciblés sont exécutés séparément.
+
+### Critères de recette
+
+- Vérifier le démarrage et le redémarrage, l'ordre de préparation de la colonne progression avant les migrations de jeu, les migrations 026–032, les permissions et la régularisation des salaires sans débit.
+- Vérifier génération historique et expérimentée, niveaux, statistiques, paliers, choix automatiques, valeur, portraits, persistance des sessions et des joueurs BOT.
+- Vérifier les paramètres Data Studio, les cinq situations sportives et le diagnostic informatif de cohérence dans la fiche Carrière. Les écarts manuels restent autorisés ; les caractéristiques théoriques peuvent différer volontairement des caractéristiques enregistrées. Aucun recalcul automatique.
+- Vérifier rémunération, moral, trésorerie négative, échéances, exclusion des joueurs libres et des carrières terminées, préservation des reçus et absence de double débit après redémarrage. Vérifier la concurrence réelle en complément du test de verrouillage.
+- Vérifier recrutement, salaire initial, remplacement aléatoire, exclusion des retraités/décédés, fin de carrière atomique, refus de révision périmée et idempotence, conservation des historiques et tactiques.
+- Vérifier les points encore ouverts des lots précédents : pondérations nulles et performances atypiques, coefficients synthétiques, limite de séquelles, limites d'effectif 16/20, changement de période avant première paie, droits directs du rôle Studio et compatibilité des autres chemins d'écriture. Les tests de match et vieillissement restent hors périmètre.
+
+### État et preuves
+
+Les seuls résultats locaux acquis avant la recette globale sont les 16 tests de progression et génération réussis avant le lot 03. Les nouveaux tests et audits ont été rédigés et revus partiellement sans exécution distante volontaire. Aucun résultat positif n'est présumé. Enregistrer pour la recette : révision main testée, date, résultats Node et SQL, avertissements, anomalies et vérifications visuelles. Clôture définitive après exécution locale et validation du responsable produit. Aucune nouvelle table ; seule colonne supplémentaire du projet de cycle de vie : public.players.progression.
