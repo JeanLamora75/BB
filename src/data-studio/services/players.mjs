@@ -57,10 +57,23 @@ export async function savePlayer(db,input,id){
  const c=await playerCatalog();
  const {portraitDigest,...fields}=input??{};input=fields;
  const readPermanent=async path=>{const source=await readPlayerPortrait(path);if(typeof portraitDigest!=='string'||source.digest!==portraitDigest)fail('Portrait modifié ou non vérifié : nouvelle vérification requise',409);return source;};
- if(!id){const p=validatePlayer(input,c,{create:true});compatibility(p,c);const config=await validatePortraitWrite(p,null,{normalize:true,readPermanent});if(Object.hasOwn(p,'portrait_config'))p.portrait_config=config;const keys=Object.keys(p);const {rows}=await db.query('INSERT INTO public.players ('+keys.join(',')+') VALUES ('+keys.map((_,i)=>'$'+(i+1)).join(',')+') RETURNING '+projection,keys.map(k=>k==='portrait_config'&&p[k]!==null?JSON.stringify(p[k]):p[k]));return rows[0];}
+ if(!id){const p=validatePlayer(input,c,{create:true});if(p.status&&p.status!=='active')fail('Créer un joueur actif avant de terminer sa carrière');compatibility(p,c);const config=await validatePortraitWrite(p,null,{normalize:true,readPermanent});if(Object.hasOwn(p,'portrait_config'))p.portrait_config=config;const keys=Object.keys(p);const {rows}=await db.query('INSERT INTO public.players ('+keys.join(',')+') VALUES ('+keys.map((_,i)=>'$'+(i+1)).join(',')+') RETURNING '+projection,keys.map(k=>k==='portrait_config'&&p[k]!==null?JSON.stringify(p[k]):p[k]));return rows[0];}
  const {revision,...values}=input??{};if(typeof revision!=='string'||!Number.isFinite(Date.parse(revision)))fail('Révision requise');
  const p=validatePlayer(values,c);if(!Object.keys(p).length)fail('Aucune modification');
  return db.transaction(async client=>{
+  if(Object.hasOwn(p,'status')){
+   const {rows:[before]}=await client.query('SELECT '+projection+' FROM public.players WHERE id=$1',[uuid(id)]);
+   if(!before)fail('Joueur introuvable',404);
+   if(before.revision!==revision)fail('Conflit concurrent : rechargez la fiche',409);
+   if(p.status!==before.status){
+    if(before.status!=='active'||p.status==='active')fail('Transition de carrière interdite');
+    if(Object.keys(p).length!==1)fail('Enregistrez la fin de carrière séparément des autres modifications');
+    await client.query('SELECT bb_game.end_player_career($1::uuid,$2::text,$3::timestamptz)',[id,p.status,revision]);
+    const {rows:[ended]}=await client.query('SELECT '+projection+' FROM public.players WHERE id=$1',[id]);return ended;
+   }
+   delete p.status;
+   if(!Object.keys(p).length)return before;
+  }
   const {rows}=await client.query('SELECT '+projection+' FROM public.players WHERE id=$1 FOR UPDATE',[uuid(id)]);
   if(!rows.length)fail('Joueur introuvable',404);
   if(rows[0].revision!==revision)fail('Conflit concurrent : rechargez la fiche',409);
