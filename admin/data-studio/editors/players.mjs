@@ -146,7 +146,7 @@ export function attachPlayers({panel,api:transport,contentLanguage}){
   const careerRanks=catalog.career.ranks.map(id=>careerLabels[id]??id);
   const careerRank=xp=>Number.isSafeInteger(xp)&&xp>=0?careerRanks[careerThresholds.filter(t=>xp>=t).length]:'—';
   const editing=mode!=='detail';clearPortraits();panel.replaceChildren();const top=h('div',undefined,'players-heading');
-  const identity=h('div',undefined,'players-detail-identity');identity.append(h('p','Sport / Joueurs / '+(editing?'Édition':'Fiche individuelle'),'players-breadcrumb'),h('h2',mode==='new'?'Nouveau joueur':name(record)),h('p',[tr('race_id',draft.race_id),tr('position_id',draft.position_id),tr('status',draft.status)].join(' · '),'players-muted'));const stats=h('div',undefined,'players-stat-grid');for(const k of ['ma','st','ag','av','xp','value']){const card=h('div',undefined,'players-stat');card.append(h('span',labels[k]),h('strong',tr(k,draft[k])));stats.append(card);}identity.append(h('p',careerRank(draft.xp)+' · Réputation : '+reputationLabel(draft.reputation),'players-muted'),stats);top.append(avatar(record,true),identity);
+  const identity=h('div',undefined,'players-detail-identity');identity.append(h('p','Sport / Joueurs / '+(editing?'Édition':'Fiche individuelle'),'players-breadcrumb'),h('h2',mode==='new'?'Nouveau joueur':name(record)),h('p',[tr('race_id',draft.race_id),tr('position_id',draft.position_id),tr('status',draft.status)].join(' · '),'players-muted'));const stats=h('div',undefined,'players-stat-grid');for(const k of ['ma','st','ag','av','xp','value']){const card=h('div',undefined,'players-stat');card.append(h('span',labels[k]),h('strong',k==='value'&&Number.isFinite(draft[k])?new Intl.NumberFormat('fr-FR').format(draft[k]):tr(k,draft[k])));stats.append(card);}identity.append(h('p',careerRank(draft.xp)+' · Réputation : '+reputationLabel(draft.reputation),'players-muted'),stats);if(!editing){const back=btn('← Retour au registre',()=>{mode='list';renderList();},true);back.className='players-career-back';identity.prepend(back);}top.append(avatar(record,true),identity);
   const tabs=h('div',undefined,'toolbar players-tabs');for(const t of Object.keys(groups)){const b=btn(t,()=>{tab=t;renderDetail();},t!==tab);b.setAttribute('aria-pressed',String(t===tab));tabs.append(b);}
   const fields=h('div',undefined,'players-fields players-detail-fields');const progress=h('p',undefined,'players-progress');const validRequired=k=>numeric.includes(k)?Number.isInteger(draft[k])&&(positive.includes(k)?draft[k]>0:draft[k]>=0):typeof draft[k]==='string'&&!!draft[k].trim();const refreshProgress=()=>progress.textContent=required.filter(validRequired).length+'/10 champs essentiels';
   function change(k,v){draft[k]=v;dirty=true;refreshProgress();if(['portrait_config','portrait_path','race_id','gender'].includes(k))updatePreview();}
@@ -384,9 +384,9 @@ export function attachPlayers({panel,api:transport,contentLanguage}){
   if(tab==='Carrière'){
    const section=h('section',undefined,'players-portrait-modes');
    section.append(h('h3','Expérience et réputation'));
-   const summary=h('dl');
-   for(const [label,value] of [['Niveau',careerRank(draft.xp)],['SPP',tr('xp',draft.xp)],['Matchs joués',tr('matches_played',draft.matches_played)],['Réputation',reputationLabel(draft.reputation)+' · '+tr('reputation',draft.reputation)+'/100'],['Valeur sportive',tr('value',draft.value)]]){
-    summary.append(h('dt',label),h('dd',value));
+   const summary=h('div',undefined,'players-career-summary');
+   for(const [label,value] of [['Niveau',careerRank(draft.xp)],['Matchs joués',tr('matches_played',draft.matches_played)],['Réputation',reputationLabel(draft.reputation)+' · '+tr('reputation',draft.reputation)+'/100'],['Valeur sportive',Number.isFinite(draft.value)?new Intl.NumberFormat('fr-FR').format(draft.value):'—']]){
+    const card=h('div',undefined,'players-stat');card.append(h('span',label),h('strong',value));summary.append(card);
    }
    section.append(summary);
    const xp=draft.xp,history=draft.progression;
@@ -394,7 +394,14 @@ export function attachPlayers({panel,api:transport,contentLanguage}){
    const next=known?careerThresholds.find(t=>t>xp):undefined;
    section.append(h('h3','Progression sportive'));
    if(!editing&&Array.isArray(record?.careerWarnings)&&record.careerWarnings.length){const warning=h('div');warning.append(h('strong','Diagnostic de cohérence (informatif)'));for(const message of record.careerWarnings)warning.append(h('p',message));section.append(warning);}
-   section.append(h('p',!known?'SPP non disponibles':next===undefined?'Dernier palier atteint — les SPP continuent de progresser.':'Prochain palier : '+next+' SPP · '+(next-xp)+' SPP restants.'));
+   const progressBox=h('div',undefined,'players-career-progress');
+   if(known&&next!==undefined){
+    const index=careerThresholds.indexOf(next),base=careerThresholds[index-1]??0;
+    const line=h('div',undefined,'players-career-progress-line');line.append(h('strong','Progression vers '+careerRanks[index+1]),h('span',xp+' / '+next+' SPP'));
+    const bar=h('progress');bar.max=next-base;bar.value=xp-base;bar.setAttribute('aria-label','Progression vers '+careerRanks[index+1]);
+    progressBox.append(line,bar,h('p',(next-xp)+' SPP restants','players-muted'));
+   }else progressBox.append(h('strong',known?'Progression maximale atteinte — les SPP continuent de progresser.':'SPP non disponibles'));
+   section.append(progressBox);
    if(!Array.isArray(history?.applied)||!Array.isArray(history?.pending)){
     section.append(h('p','Historique de progression non disponible.'));
    }else{
@@ -405,9 +412,12 @@ export function attachPlayers({panel,api:transport,contentLanguage}){
      const level=i+1,a=history.applied.find(e=>e.level===level),p=history.pending.find(e=>e.level===level),entry=a??p;
      const choice=a?.choice;
      const improvement=choice?.type==='skill'?tr('skills',choice.id):choice?.type==='stat'?'+'+1+' '+String(choice.id).toUpperCase():choice?.type==='none'?'Aucune amélioration':'—';
-     const state=a?(choice?.type==='none'?'Consommé sans amélioration':'Acquis'):p?'En attente':known&&xp>=threshold?'À traiter':known?'Verrouillé':'Inconnu';
+     const state=a?(choice?.type==='none'?'Consommé sans amélioration':'Acquis'):p?'En attente':known&&xp>=threshold?'À traiter':known?(threshold===next?'Prochain':'Verrouillé'):'Inconnu';
      const row=h('tr');
-     for(const value of [careerRanks[level],String(threshold),Array.isArray(entry?.roll)?entry.roll.join(' + ')+' = '+entry.roll.reduce((s,n)=>s+n,0):'—',improvement,state])row.append(h('td',value));
+     row.className='players-career-row '+(a?'career-acquired':p?'career-pending':threshold===next?'career-next':'career-locked');
+     row.append(h('td',careerRanks[level]),h('td',String(threshold)));
+     const dice=h('td');if(Array.isArray(entry?.roll)&&entry.roll.length===2&&entry.roll.every(n=>Number.isInteger(n)&&n>=1&&n<=6)){const roll=h('span',undefined,'players-career-dice');roll.setAttribute('aria-label',entry.roll.join(' + ')+' = '+entry.roll.reduce((s,n)=>s+n,0));for(const n of entry.roll){const die=h('span','⚀⚁⚂⚃⚄⚅'[n-1]);die.setAttribute('aria-hidden','true');roll.append(die);}roll.append(h('small',' = '+entry.roll.reduce((s,n)=>s+n,0)));dice.append(roll);}else dice.textContent='—';
+     row.append(dice,h('td',improvement),h('td',state));
      body.append(row);
     }
     table.append(body);const wrap=h('div',undefined,'table-wrap');wrap.append(table);section.append(wrap);

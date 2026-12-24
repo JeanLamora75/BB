@@ -517,3 +517,21 @@ main>#worldPopulationArea:not([hidden]){padding:20px 24px;min-width:0;min-height
 #worldPopulationArea .pop-bot-roster th:nth-child(n+3){width:10%;text-align:center}
 #worldPopulationArea .pop-bot-roster td:nth-child(n+3){text-align:center;font-variant-numeric:tabular-nums}
 #worldPopulationArea .pop-bot-roster td,#worldPopulationArea .pop-bot-roster th{padding:5px 8px}
+
+/* Compact career summary and six quick filters. */
+@media(min-width:1351px){#playerArea .players-quick{grid-template-columns:minmax(160px,1.7fr) repeat(5,minmax(105px,1fr))}}
+@media(min-width:1101px) and (max-width:1350px){#playerArea .players-quick{grid-template-columns:repeat(5,minmax(0,1fr))}}
+#playerArea .players-career-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0 12px}
+#playerArea .players-career-summary .players-stat{padding:9px 6px}
+#playerArea .players-career-summary .players-stat strong{font-size:18px}
+#playerArea .players-career-progress{background:var(--ds-soft);border-radius:8px;padding:10px 12px;margin:8px 0 12px}
+#playerArea .players-career-progress-line{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#playerArea .players-career-progress progress{width:100%;height:9px;accent-color:#c8a66a;margin:8px 0 0}
+#playerArea .players-career-progress p{margin:4px 0 0}
+#playerArea .players-career-row.career-acquired td:last-child{color:var(--ds-success);font-weight:600}
+#playerArea .players-career-row.career-next td{font-weight:600;background:var(--ds-soft)}
+#playerArea .players-career-row.career-next td:first-child{box-shadow:inset 3px 0 #c8a66a}
+#playerArea .players-career-row.career-locked{color:var(--ds-muted)}
+#playerArea .players-career-dice{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:23px;line-height:1}
+#playerArea .players-career-dice small{font-size:12px}
+#playerArea .players-career-back{margin-bottom:6px}
