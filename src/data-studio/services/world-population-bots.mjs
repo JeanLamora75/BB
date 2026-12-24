@@ -36,7 +36,7 @@ export async function assembleBotProposals(simulation,{identity,config,powerProf
    for(let i=0;i<quantity;i++){
     let club;
     try{club=identity(locality.id,race);}catch(e){if(e.status!==503)throw e;shortages.push({localityId:locality.id,race,quantity:quantity-i,reason:e.message});break;}
-    const roster=await prepare(config,race,{db,loadSnapshot:snapshot});
+    const roster=await prepare(config,race,{db,loadSnapshot:snapshot,careerRank:power.careerRank==='none'?undefined:power.careerRank});
     if(roster.players.length!==config.size||roster.players.some(p=>p.race_id!==race||ids.has(p.id))||new Set(roster.players.map(p=>p.id)).size!==config.size)throw Error('Effectif BOT invalide');
     for(const player of roster.players)ids.add(player.id);
     proposals.push({...club,localityName:locality.name??locality.id,powerProfile:power.id,composition:roster.composition,referenceRevision:roster.referenceRevision,players:roster.players,portraitStatus:'pending'});
@@ -69,7 +69,9 @@ export async function actOnBotProposal(db,prepared,id,input){
  if(action==='roster'||action==='race'){
   const race=action==='race'?input.race:club.race;
   if(!Object.hasOwn(prepared.config.races,race))fail('Race invalide');
-  const roster=await prepareClubRoster(prepared.config,race,{db});
+  const power=prepared.powerProfiles.find(p=>p.id===club.powerProfile);
+  if(!power)fail('Profil sportif inconnu');
+  const roster=await prepareClubRoster(prepared.config,race,{db,careerRank:power.careerRank==='none'?undefined:power.careerRank});
   const otherIds=new Set(prepared.proposals.filter(p=>p!==club).flatMap(p=>p.players.map(v=>v.id)));
   if(roster.players.some(v=>otherIds.has(v.id)))fail('Identifiant joueur dupliqué');
   Object.assign(club,{race,players:roster.players,composition:roster.composition,referenceRevision:roster.referenceRevision,portraitStatus:'pending',locked:action==='race'});delete club.proofs;return club;

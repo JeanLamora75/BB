@@ -17,7 +17,7 @@ export function createReplacementProcessor({storage,createSession,compatiblePosi
     if(!record){
      const positions=await compatiblePositions(raceId);
      if(!positions.length)throw Error('PROFILE_UNAVAILABLE');
-     const preview=await session('preview',{race:raceId,position:positions[random(positions.length)],quantity:1,malePercent:random(2)*100});
+     const preview=await session('preview',{race:raceId,position:positions[random(positions.length)],quantity:1,malePercent:random(2)*100,careerRank:'random'});
      if(preview.batch.players.length!==1)throw Error('REPLACEMENT_GENERATION_FAILED');
      const {batch,receipt}=session.exportDraft();
      record={status:'prepared',raceId,playerId:batch.players[0].id,generationId:batch.id,batch,receipt};
