@@ -9,7 +9,7 @@ import {validatePortraitWrite} from './portrait-write-contract.mjs';
 const fail=(code,status=400)=>{throw Object.assign(Error(code),{status,code});};
 const check=(condition,code,status)=>{if(!condition)fail(code,status);};
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const fields='id team_id first_name race_id position_id gender status player_type last_name nickname birthplace_id profile_id portrait_path injury_code age ma st ag av value height_cm weight_kg morale salary xp reputation fatigue niggling_injuries matches_played touchdowns completions interceptions casualties mvp_awards knockouts kills catches ejections skills portrait_config is_captain injury_until'.split(' ');
+const fields='id team_id first_name race_id position_id gender status player_type last_name nickname birthplace_id profile_id portrait_path injury_code age ma st ag av value height_cm weight_kg morale salary xp progression reputation fatigue niggling_injuries matches_played touchdowns completions interceptions casualties mvp_awards knockouts kills catches ejections skills portrait_config is_captain injury_until'.split(' ');
 const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
 const equal=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
 const keys=(v,allowed)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).every(k=>allowed.includes(k));
@@ -67,7 +67,7 @@ export function createPlayerGenerationSession(db,{limit=1000,store}={}){
      const validated=await validatePortraitWrite(p,null,{normalize:false});
      check(equal(validated,p.portrait_config),'INVALID_GRAPHIC_IDENTITY',409);
     }
-    const values=fields.map(k=>k==='portrait_config'&&p[k]!==null?JSON.stringify(p[k]):p[k]);
+    const values=fields.map(k=>(k==='portrait_config'||k==='progression')&&p[k]!=null?JSON.stringify(p[k]):p[k]);
     await client.query('INSERT INTO public.players ('+fields.join(',')+') VALUES ('+fields.map((_,i)=>'$'+(i+1)).join(',')+')',values);
    }
    const final=await loadR2GenerationSnapshot(client,batch.race,{fast:Boolean(store),session:worker});
@@ -94,7 +94,7 @@ export function createPlayerGenerationSession(db,{limit=1000,store}={}){
     const c=await playerCatalog();return {races:c.races,positions:c.positions,profiles:c.profiles,limit};
    }
    if(action==='preview'){
-    check(keys(input,['race','position','quantity','malePercent','confirmedMale']),'INVALID_REQUEST');
+    check(keys(input,['race','position','quantity','malePercent','confirmedMale','careerRank']),'INVALID_REQUEST');
     planRatio(input.quantity,input.malePercent,{limit});
     const snapshot=await loadR2GenerationSnapshot(db,input.race,{fast:Boolean(store),session:worker});
     const batch=await generateR2PlayerBatch(snapshot,input,{limit,store,worker});

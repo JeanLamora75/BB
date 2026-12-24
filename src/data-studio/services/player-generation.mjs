@@ -4,6 +4,9 @@ import {loadSharedReferences} from '../../../scripts/shared-references.mjs';
 import {portraitGeneration} from './portrait-generation.mjs';
 import {validatePortraitWrite} from './portrait-write-contract.mjs';
 
+import {generateSyntheticCareer} from '../../player-lifecycle/synthetic-career.mjs';
+import {ranks} from '../../player-lifecycle/progression.mjs';
+
 const root=new URL('../../../',import.meta.url);
 const fail=code=>{throw Object.assign(Error(code),{code,status:400});};
 const check=(condition,code)=>{if(!condition)fail(code);};
@@ -30,7 +33,8 @@ export async function loadGenerationSnapshot(db,raceId){
  const {rows}=await db.query('SELECT id FROM public.destinations ORDER BY id');
  const destinations=rows.map(r=>r.id);
  check(validNames(destinations),'INVALID_DESTINATIONS');
- const snapshot={race,names,profiles,destinations,positions:refs.positions.positions,skills:refs.skills.skills};
+ const career=JSON.parse(await readFile(new URL('data/references/player_career.json',root),'utf8'));
+ const snapshot={race,names,profiles,destinations,positions:refs.positions.positions,skills:refs.skills.skills,career};
  return freeze({...snapshot,revision:digest(snapshot)});
 }
 
@@ -88,8 +92,9 @@ async function resolvePortrait(p,portrait,validate=validatePortraitWrite){
 }
 
 export async function generatePlayerBatch(snapshot,input,{random:rng=random,limit=1000,portrait=productionPortrait(),validate=validatePortraitWrite,portraitConcurrency=1}={}){
- check(input&&typeof input==='object'&&!Array.isArray(input)&&Object.keys(input).every(k=>['race','position','quantity','malePercent','confirmedMale'].includes(k)),'INVALID_REQUEST');
+ check(input&&typeof input==='object'&&!Array.isArray(input)&&Object.keys(input).every(k=>['race','position','quantity','malePercent','confirmedMale','careerRank'].includes(k)),'INVALID_REQUEST');
  check(snapshot.race.id===input.race,'INVALID_RACE');
+ check(input.careerRank===undefined||input.careerRank==='random'||ranks.includes(input.careerRank),'INVALID_CAREER_RANK');
  const ratio=planRatio(input.quantity,input.malePercent,{limit});
  check(!ratio.requiresConfirmation||input.confirmedMale===ratio.male,'RATIO_CONFIRMATION_REQUIRED');
  check(input.confirmedMale===undefined||input.confirmedMale===ratio.male,'INVALID_RATIO_CONFIRMATION');
@@ -103,6 +108,8 @@ export async function generatePlayerBatch(snapshot,input,{random:rng=random,limi
  // internal portrait I/O is concurrent, in finite windows.
  const makePlayer=gender=>{
   const p={id:randomUUID(),team_id:null,first_name:pick(snapshot.names.firstNames[gender],rng),race_id:input.race,position_id:input.position,gender,status:'active',player_type:'regular',last_name:pick(snapshot.names.lastNames,rng),nickname:null,birthplace_id:pick(snapshot.destinations,rng),profile_id:profile.id,portrait_path:null,injury_code:null,age:20+Math.floor(draw(rng)*6),ma:profile.ma,st:profile.st,ag:profile.ag,av:profile.av,value:profile.cost,...drawMorphology(snapshot.race.morphology[gender],rng),morale:100,salary:null,xp:0,reputation:0,fatigue:0,niggling_injuries:0,matches_played:0,touchdowns:0,completions:0,interceptions:0,casualties:0,mvp_awards:0,knockouts:0,kills:0,catches:0,ejections:0,skills:[...profile.skills],portrait_config:null,is_captain:false,injury_until:null};
+  p.progression={applied:[],pending:[]};
+  if(input.careerRank!==undefined)Object.assign(p,generateSyntheticCareer(profile,snapshot.skills,snapshot.career,{rank:input.careerRank==='random'?undefined:input.careerRank,rng}));
   return p;
  };
  for(let offset=0;offset<genders.length;offset+=portraitConcurrency){
