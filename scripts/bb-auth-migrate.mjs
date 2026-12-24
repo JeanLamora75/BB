@@ -109,7 +109,7 @@ export async function migrateGameSchema(admin,secrets,target) {
           REVOKE SELECT ON public.effects FROM ${role};
           GRANT SELECT(code,type,target,metric,reference_code,value,modality,duration,duration_condition_code,archived) ON public.effects TO ${role}`);
         await db.query(`GRANT EXECUTE ON FUNCTION bb_game.lock_training_club(uuid),bb_game.lock_training_player(uuid,uuid),bb_game.persist_training(uuid,uuid,jsonb),bb_game.read_command_receipt(uuid,uuid),bb_game.record_command_receipt(uuid,uuid,text,jsonb) TO ${role}`);
-        await db.query(`GRANT EXECUTE ON FUNCTION bb_game.save_lineup(uuid,jsonb,jsonb) TO ${role}; GRANT EXECUTE ON FUNCTION bb_game.settle_recruitment(uuid,uuid,text,integer) TO ${role}; GRANT EXECUTE ON FUNCTION bb_game.list_recruitment_obligations(text) TO ${role}`);
+        await db.query(`GRANT EXECUTE ON FUNCTION bb_game.save_lineup(uuid,jsonb,jsonb) TO ${role}; GRANT EXECUTE ON FUNCTION bb_game.settle_recruitment(uuid,uuid,text,integer) TO ${role}; GRANT EXECUTE ON FUNCTION bb_game.list_recruitment_obligations(text) TO ${role}, ${target==='app'?'bb_app':'bb_test'}`);
         await db.query(`ALTER TABLE public.places ADD COLUMN IF NOT EXISTS icon_code text CHECK (icon_code IN ('stadium','tavern','shop','blacksmith','apothecary','inn','fallback'))`);
         await db.query(`ALTER TABLE public.destinations ADD COLUMN IF NOT EXISTS panorama_code text CHECK (panorama_code IN ('mountain','fortified','forest','port','plains','desert','fallback'))`);
         await db.query(`GRANT USAGE ON SCHEMA public TO ${role};
