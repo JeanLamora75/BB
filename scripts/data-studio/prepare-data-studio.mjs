@@ -116,10 +116,6 @@ export async function prepareDataStudio(session,progress=()=>{},cancelled=()=>fa
     }finally{await c.end();}
   }
   if(cancelled())return;
-  progress('Verification des migrations du jeu BB');
-  const gameOwner=new pg.Client(connectionOptions('owner',secrets));
-  try{await gameOwner.connect();await migrateGameSchema(gameOwner,secrets,'app');}finally{await gameOwner.end();}
-  if(cancelled())return;
   progress('Verification de la progression des joueurs');
   const progressionOwner=factory('bb');
   try{
@@ -134,14 +130,30 @@ export async function prepareDataStudio(session,progress=()=>{},cancelled=()=>fa
       if(existing.count)throw Error('BB-DATA : joueurs experimentes existants ; historique a verifier avant migration');
       await progressionOwner.query(`ALTER TABLE public.players ADD COLUMN progression jsonb NOT NULL DEFAULT '{"applied":[],"pending":[]}'::jsonb`);
     }
-    const payroll=await loadPayrollConfig();
-    const {rowCount:regularized}=await progressionOwner.query(
-      "UPDATE public.players SET salary=bb_game.expected_payroll_salary(value,reputation,$1,$2),updated_at=clock_timestamp() WHERE status='active' AND club_id IS NOT NULL AND salary IS NULL AND reputation IS NOT NULL",
-      [payroll.salaryRatePercent,payroll.maxReputationBonusPercent]);
     await progressionOwner.query('COMMIT');
-    if(regularized)progress('Salaires initialises : '+regularized);
   }catch(error){try{await progressionOwner.query('ROLLBACK');}catch{}throw error;}
   finally{await progressionOwner.end();}
+  if(cancelled())return;
+  progress('Verification des migrations du jeu BB');
+  const gameOwner=new pg.Client(connectionOptions('owner',secrets));
+  try{await gameOwner.connect();await migrateGameSchema(gameOwner,secrets,'app');}finally{await gameOwner.end();}
+  if(cancelled())return;
+  progress('Verification des salaires des joueurs');
+  const payrollOwner=factory('bb');
+  try{
+    await payrollOwner.connect();
+    await payrollOwner.query('BEGIN');
+    await assertMigrationIdentity(payrollOwner,'bb',session.id);
+    await payrollOwner.query("SET LOCAL lock_timeout='5s'");
+    await payrollOwner.query('SELECT pg_advisory_xact_lock(55433,5)');
+    const payroll=await loadPayrollConfig();
+    const {rowCount:regularized}=await payrollOwner.query(
+      "UPDATE public.players SET salary=bb_game.expected_payroll_salary(value,reputation,$1,$2),updated_at=clock_timestamp() WHERE status='active' AND club_id IS NOT NULL AND salary IS NULL AND reputation IS NOT NULL",
+      [payroll.salaryRatePercent,payroll.maxReputationBonusPercent]);
+    await payrollOwner.query('COMMIT');
+    if(regularized)progress('Salaires initialises : '+regularized);
+  }catch(error){try{await payrollOwner.query('ROLLBACK');}catch{}throw error;}
+  finally{await payrollOwner.end();}
   console.log('[BB-DATA] bb : socle de 20 tables attendu accessible');
   console.log('[BB-DATA] bb_test : 31 tables attendues accessibles');
 }
