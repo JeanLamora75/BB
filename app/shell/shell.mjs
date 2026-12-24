@@ -9,7 +9,8 @@ const registry=new Map([
   ['/game/finances',()=>import('/static/roughby-finances.mjs')],
   ['/game/facilities',()=>import('/static/roughby-facilities.mjs')],
   ['/game/world',()=>import('/static/roughby-world.mjs')],
-  ...['inbox','recruitment','competitions','match','settings'].map(name=>['/game/'+name,unavailable])
+  ['/game/recruitment',()=>import('/static/roughby-recruitment.mjs')],
+  ...['inbox','competitions','match','settings'].map(name=>['/game/'+name,unavailable])
 ]);
 const host=document.querySelector('#game-content');
 let generation=0, controller, active, queue=Promise.resolve();

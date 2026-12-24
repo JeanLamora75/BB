@@ -64,6 +64,7 @@ export const presentationAssets = Object.freeze({
   '/static/roughby-lineup.mjs': ['app/team/lineup.mjs','text/javascript; charset=utf-8'],
   '/static/roughby-training-request.mjs': ['app/team/training-request.mjs','text/javascript; charset=utf-8'],
   '/static/roughby-training-result.mjs': ['app/team/training-result.mjs','text/javascript; charset=utf-8'],
+  '/static/roughby-recruitment.mjs': ['app/team/recruitment.mjs','text/javascript; charset=utf-8'],
   '/static/roughby-team.mjs': ['app/team/team.mjs','text/javascript; charset=utf-8'],
   '/static/roughby-staff.mjs': ['app/staff/staff.mjs','text/javascript; charset=utf-8'],
   '/static/roughby-finances.mjs': ['app/finances/finances.mjs','text/javascript; charset=utf-8'],

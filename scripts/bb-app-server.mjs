@@ -110,6 +110,11 @@ if (!/^\d+$/.test(rawPort) || Number(rawPort) > 65535) {
             listRaceIds:async()=>raceIds,
             processReplacements
           });
+          const {createRecruitmentRead}=await import('../server/recruitment/read.mjs');
+          const {createRecruitmentTransaction}=await import('../server/recruitment/transaction.mjs');
+          const recruitmentStorage=marketStorage(root,'bb');
+          auth.recruitmentRead=createRecruitmentRead({pool,market:recruitmentMarket,storage:recruitmentStorage});
+          auth.recruitmentPurchase=createRecruitmentTransaction({repository:recruitmentRepository(pool),storage:recruitmentStorage,listRaceIds:async()=>raceIds,onError:error=>diagnose('Recrutement',error)});
           const {createPayrollScan}=await import('../server/club/payroll-monitor.mjs');
           const payrollScan=createPayrollScan(pool,{onError:error=>diagnose('Surveillance salaires',error)});
           stopRecruitmentMonitor=startRecruitmentMonitor(recruitmentMarket,{afterScan:payrollScan,onError:error=>{diagnose('Surveillance recrutement',error);console.error('[BB] Recrutement : '+(error?.message??'Erreur inconnue'));}});
