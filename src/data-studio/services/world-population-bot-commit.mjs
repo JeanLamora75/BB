@@ -1,3 +1,4 @@
+import {loadPayrollConfig} from '../../player-lifecycle/payroll-config.mjs';
 import {createHash} from 'node:crypto';
 import {finalizeBotPortraits} from './world-population-bot-portraits.mjs';
 import {normalizeName} from './world-population-names.mjs';
@@ -19,7 +20,8 @@ export async function commitPopulationBot(db,club,{finalize=finalizeBotPortraits
   const key=normalizeName(club.name),en=bundle.catalogs.get('en');
   if(places.rows.some(r=>typeof en.get(r.name_key)!=='string'))conflict('Noms anglais existants non résolus');
   if(clubs.rows.some(r=>normalizeName(r.name)===key)||places.rows.some(r=>normalizeName(en.get(r.name_key))===key))conflict('Nom déjà utilisé');
-  await c.query('SELECT bb_game.create_population_bot($1::jsonb,$2)',[JSON.stringify(verified),hash]);
+  const cfg=await loadPayrollConfig();
+  await c.query('SELECT bb_game.create_population_bot($1::jsonb,$2,$3,$4)',[JSON.stringify(verified),hash,cfg.salaryRatePercent,cfg.maxReputationBonusPercent]);
   return {id:club.clubId,replayed:false};
  });
 }

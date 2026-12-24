@@ -26,7 +26,7 @@ export async function migrateGameSchema(admin,secrets,target) {
   const settlementChecksum=createHash('sha256').update(settlementSql).digest('hex');
   const receiptsSql=await readFile(new URL('../server/persistence/migrations/009-club-command-receipts.sql',import.meta.url),'utf8');
   const receiptsChecksum=createHash('sha256').update(receiptsSql).digest('hex');
-  const travelMigrations=await Promise.all(['010-club-travels.sql','011-travel-locks.sql','012-travel-settlement.sql','013-event-narrative.sql','014-event-narrative-settlement.sql','015-travel-presence.sql','016-travel-interruption.sql','017-travel-automatic.sql','018-travel-summary.sql','019-event-presentation-config.sql','020-event-illustration-catalog.sql','021-event-illustration-references.sql','022-world-population.sql','023-world-population-bot.sql','024-recruitment-settlement.sql','025-recruitment-obligations.sql','026-payroll-treasury.sql','027-payroll-settlement.sql'].map(async(name,i)=>{
+  const travelMigrations=await Promise.all(['010-club-travels.sql','011-travel-locks.sql','012-travel-settlement.sql','013-event-narrative.sql','014-event-narrative-settlement.sql','015-travel-presence.sql','016-travel-interruption.sql','017-travel-automatic.sql','018-travel-summary.sql','019-event-presentation-config.sql','020-event-illustration-catalog.sql','021-event-illustration-references.sql','022-world-population.sql','023-world-population-bot.sql','024-recruitment-settlement.sql','025-recruitment-obligations.sql','026-payroll-treasury.sql','027-payroll-settlement.sql','028-payroll-contracts.sql'].map(async(name,i)=>{
     const sql=await readFile(new URL('../server/persistence/migrations/'+name,import.meta.url),'utf8');
     return {version:10+i,sql,checksum:createHash('sha256').update(sql).digest('hex')};
   }));
@@ -95,7 +95,7 @@ export async function migrateGameSchema(admin,secrets,target) {
           GRANT EXECUTE ON FUNCTION bb_game.lock_travel_club(uuid),bb_game.lock_travel_roster(uuid),bb_game.lock_pending_travel(uuid),bb_game.start_club_travel(uuid,uuid,text,jsonb,jsonb),bb_game.settle_club_travel(uuid,uuid,integer,jsonb,integer,jsonb,jsonb),bb_game.refresh_travel_presence(uuid,uuid),bb_game.list_interrupted_travels(integer),bb_game.claim_automatic_travel(uuid,uuid,integer),bb_game.read_unacknowledged_travel(uuid),bb_game.acknowledge_travel_summary(uuid,uuid) TO ${role};
           GRANT SELECT(name_key) ON public.destinations TO ${role};
           GRANT SELECT(name_key,description_key,availability_condition_code,narrative_mode,illustration_code) ON public.outcomes TO ${role}`);
-        await db.query(`GRANT SELECT(id,manager_id,race_id,home_destination_id,initialized_at,name) ON bb_game.clubs TO ${studioRole}; GRANT SELECT(identity) ON bb_game.club_initializations TO ${studioRole}; GRANT SELECT(command_receipts) ON bb_game.clubs TO ${studioRole}; GRANT EXECUTE ON FUNCTION bb_game.create_population_bot(jsonb,text) TO ${studioRole}`);
+        await db.query(`GRANT SELECT(id,manager_id,race_id,home_destination_id,initialized_at,name) ON bb_game.clubs TO ${studioRole}; GRANT SELECT(identity) ON bb_game.club_initializations TO ${studioRole}; GRANT SELECT(command_receipts) ON bb_game.clubs TO ${studioRole}; GRANT EXECUTE ON FUNCTION bb_game.create_population_bot(jsonb,text,numeric,numeric) TO ${studioRole}`);
         // ENT08: read-only configuration access; settlement remains disabled.
         await db.query(`GRANT SELECT ON public.event_illustrations TO ${role};
           GRANT SELECT, INSERT, UPDATE, DELETE ON public.event_illustrations TO ${target==='app'?'bb_app':'bb_test'};
@@ -109,7 +109,7 @@ export async function migrateGameSchema(admin,secrets,target) {
           REVOKE SELECT ON public.effects FROM ${role};
           GRANT SELECT(code,type,target,metric,reference_code,value,modality,duration,duration_condition_code,archived) ON public.effects TO ${role}`);
         await db.query(`GRANT EXECUTE ON FUNCTION bb_game.lock_training_club(uuid),bb_game.lock_training_player(uuid,uuid),bb_game.persist_training(uuid,uuid,jsonb),bb_game.read_command_receipt(uuid,uuid),bb_game.record_command_receipt(uuid,uuid,text,jsonb) TO ${role}`);
-        await db.query(`GRANT EXECUTE ON FUNCTION bb_game.save_lineup(uuid,jsonb,jsonb) TO ${role}; GRANT EXECUTE ON FUNCTION bb_game.settle_recruitment(uuid,uuid,text,integer) TO ${role}; GRANT EXECUTE ON FUNCTION bb_game.list_recruitment_obligations(text) TO ${role}, ${target==='app'?'bb_app':'bb_test'}`);
+        await db.query(`GRANT EXECUTE ON FUNCTION bb_game.save_lineup(uuid,jsonb,jsonb) TO ${role}; GRANT EXECUTE ON FUNCTION bb_game.settle_recruitment(uuid,uuid,text,integer,numeric,numeric) TO ${role}; GRANT EXECUTE ON FUNCTION bb_game.list_recruitment_obligations(text) TO ${role}, ${target==='app'?'bb_app':'bb_test'}`);
         await db.query(`ALTER TABLE public.places ADD COLUMN IF NOT EXISTS icon_code text CHECK (icon_code IN ('stadium','tavern','shop','blacksmith','apothecary','inn','fallback'))`);
         await db.query(`ALTER TABLE public.destinations ADD COLUMN IF NOT EXISTS panorama_code text CHECK (panorama_code IN ('mountain','fortified','forest','port','plains','desert','fallback'))`);
         await db.query(`GRANT USAGE ON SCHEMA public TO ${role};
@@ -117,7 +117,7 @@ export async function migrateGameSchema(admin,secrets,target) {
           GRANT SELECT(id,destination_id,name_key,place_type_code,icon_code) ON public.places TO ${role};
           GRANT SELECT(id,first_name,last_name,race_id,position_id,ma,st,ag,av,club_id,team_id,injury_until,age,reputation,fatigue,morale,salary,status,profile_id,skills,xp,matches_played,touchdowns,completions,interceptions,casualties,mvp_awards,active_effects) ON public.players TO ${role};
           GRANT SELECT, INSERT, UPDATE(state,diagnostic,updated_at,draft,proofs) ON bb_game.club_initializations TO ${role};
-          GRANT EXECUTE ON FUNCTION bb_game.complete_club_initialization(uuid) TO ${role}`);
+          GRANT EXECUTE ON FUNCTION bb_game.complete_club_initialization(uuid,numeric,numeric) TO ${role}`);
       }
       await db.query('COMMIT');
     } catch(e) {await db.query('ROLLBACK');throw e;}

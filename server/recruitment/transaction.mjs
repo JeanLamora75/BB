@@ -1,3 +1,4 @@
+import {loadPayrollConfig} from '../../src/player-lifecycle/payroll-config.mjs';
 import {createHash} from 'node:crypto';
 const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const fail=(message,status=409)=>Object.assign(Error(message),{status});
@@ -17,7 +18,8 @@ export function createRecruitmentTransaction({repository,storage,listRaceIds,onE
     }else{
      const state=await storage.readRace(raceId);
      if(!state?.playerIds.includes(playerId))throw fail('Offre indisponible');
-     const {rows:[settled]}=await client.query('SELECT bb_game.settle_recruitment($1::uuid,$2::uuid,$3,$4::integer) AS result',[accountId,playerId,raceId,price]);
+     const cfg=await loadPayrollConfig();
+     const {rows:[settled]}=await client.query('SELECT bb_game.settle_recruitment($1::uuid,$2::uuid,$3,$4::integer,$5,$6) AS result',[accountId,playerId,raceId,price,cfg.salaryRatePercent,cfg.maxReputationBonusPercent]);
      result={...settled.result,replacement:{commandId,accountId,raceId,quantity:1}};
      await client.query('SELECT bb_game.record_command_receipt($1::uuid,$2::uuid,$3,$4::jsonb)',[accountId,commandId,hash,JSON.stringify(result)]);
     }
