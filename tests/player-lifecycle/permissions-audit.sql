@@ -9,6 +9,9 @@ BEGIN
  END LOOP;
  FOR r IN SELECT rolname FROM pg_roles WHERE rolcanlogin AND NOT rolsuper AND rolname NOT IN ('bb_owner','bb_app','bb_test') AND has_function_privilege(oid,'bb_game.settle_payroll(uuid,numeric,numeric,integer)','EXECUTE') LOOP
   runtime_count:=runtime_count+1;
+  FOREACH f IN ARRAY ARRAY['nickname','gender','portrait_path','portrait_config','progression','value','knockouts','kills','catches','ejections','niggling_injuries','injury_code'] LOOP
+   IF NOT has_column_privilege(r,'public.players',f,'SELECT') THEN RAISE EXCEPTION 'Hall of Fame read permission missing: %.%',r,f; END IF;
+  END LOOP;
   IF NOT has_function_privilege(r,'bb_game.settle_recruitment(uuid,uuid,text,integer,numeric,numeric)','EXECUTE') THEN RAISE EXCEPTION 'Recruitment permission missing for %',r; END IF;
   IF has_function_privilege(r,'bb_game.end_player_career(uuid,text,timestamptz)','EXECUTE') THEN RAISE EXCEPTION 'Unexpected career command permission for %',r; END IF;
   IF has_column_privilege(r,'public.players','status','UPDATE') THEN RAISE EXCEPTION 'Direct player status update allowed for %',r; END IF;
