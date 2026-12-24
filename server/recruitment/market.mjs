@@ -5,16 +5,20 @@ function sample(values,count,random=randomInt){
  return copy.slice(0,n);
 }
 export function createRecruitmentMarket({storage,repository,listRaceIds,clock=Date.now,random=randomInt,processReplacements}){
- async function refresh(raceId){
+ async function refresh(raceId,{administrative=false,force=false,periodChangedAt=null}={}){
   if(!(await listRaceIds()).includes(raceId))throw Error('Race inconnue');
   return repository.withRaceLock(raceId,async db=>{
    const config=await storage.readConfig();
    let previous=await storage.readRace(raceId);
    let pendingCount=0;
-   if(previous&&processReplacements){const processed=await processReplacements(raceId,db,previous);previous=processed.state;pendingCount=processed.pendingCount;}
+   if(previous&&processReplacements&&!administrative){const processed=await processReplacements(raceId,db,previous);previous=processed.state;pendingCount=processed.pendingCount;}
+   if(previous&&administrative){
+    const {rows}=await db.client.query('SELECT * FROM bb_game.list_recruitment_obligations($1)',[raceId]);
+    pendingCount=rows.filter(o=>previous.replacements?.[o.club_id+':'+o.command_id]?.status!=='completed').length;
+   }
    const targetSize=Math.max(0,config.size-pendingCount);
    const free=[...new Set(await db.freeIds())],available=new Set(free),now=clock();
-   const due=!previous||(!pendingCount&&now>=Date.parse(previous.nextRenewalAt));
+   const due=!previous||(!pendingCount&&(force||(!administrative&&now>=Date.parse(previous.nextRenewalAt))));
    let ids=(previous?.playerIds??[]).filter(id=>available.has(id));
    if(ids.length>targetSize)ids=sample(ids,targetSize,random);
    if(due&&previous&&!pendingCount){
@@ -28,11 +32,11 @@ export function createRecruitmentMarket({storage,repository,listRaceIds,clock=Da
    const candidates=free.filter(id=>!selected.has(id)&&(!due||!previous||!previous.playerIds.includes(id)));
    ids.push(...sample(candidates,targetSize-ids.length,random));
    const lastRenewalAt=due?new Date(now).toISOString():previous.lastRenewalAt;
-   const nextRenewalAt=due?new Date(now+config.renewalHours*3600000).toISOString():previous.nextRenewalAt;
-   const changed=!previous||due||ids.length!==previous.playerIds.length||ids.some((id,i)=>id!==previous.playerIds[i]);
+   const nextRenewalAt=due?new Date(now+config.renewalHours*3600000).toISOString():periodChangedAt!==null?new Date(periodChangedAt+config.renewalHours*3600000).toISOString():previous.nextRenewalAt;
+   const changed=!previous||due||nextRenewalAt!==previous.nextRenewalAt||ids.length!==previous.playerIds.length||ids.some((id,i)=>id!==previous.playerIds[i]);
    const state={...previous,raceId,playerIds:ids,lastRenewalAt,nextRenewalAt,revision:(previous?.revision??0)+(changed?1:0)};
    if(changed)await storage.writeRace(raceId,state);
-   return {...state,freeCount:free.length,shortage:Math.max(0,config.size-ids.length)};
+   return {...state,pendingCount,freeCount:free.length,shortage:Math.max(0,config.size-ids.length)};
   });
  }
  return {refresh,listRaceIds};
