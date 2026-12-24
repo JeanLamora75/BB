@@ -27,6 +27,18 @@ BEGIN
    IF (before_lineup->mode-'starters'-'substitutes') IS DISTINCT FROM (after_lineup->mode-'starters'-'substitutes') THEN RAISE EXCEPTION 'Tactics changed'; END IF;
   END LOOP;
  END IF;
+ BEGIN
+  PERFORM bb_game.end_player_career(p.id,'active',after_p.updated_at);
+  RAISE EXCEPTION 'Reactivation accepted' USING ERRCODE='ZX001';
+ EXCEPTION WHEN OTHERS THEN IF SQLSTATE='ZX001' OR SQLERRM<>'Invalid career end' THEN RAISE; END IF;
+ END;
+ BEGIN
+  PERFORM bb_game.end_player_career(p.id,'dead',after_p.updated_at);
+  RAISE EXCEPTION 'Second career transition accepted' USING ERRCODE='ZX001';
+ EXCEPTION WHEN OTHERS THEN IF SQLSTATE='ZX001' OR SQLERRM<>'Player career already ended' THEN RAISE; END IF;
+ END;
+ IF NOT EXISTS(SELECT 1 FROM public.players WHERE id=p.id AND status='retired' AND club_id IS NULL) THEN RAISE EXCEPTION 'Rejected transition changed player'; END IF;
+ RAISE NOTICE 'PASS: forbidden career transitions';
  RAISE NOTICE 'PASS: salary formula, revision guard, career transition, historical data, lineup cleanup';
 END $$;
 ROLLBACK;
