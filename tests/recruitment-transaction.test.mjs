@@ -9,9 +9,9 @@ function fixture({rejectSettlement=false,rejectReceipt=false,rejectWrite=false}=
   if(sql==='BEGIN'){pending=null;return {};}
   if(sql==='COMMIT'){commits++;if(pending)receipt=pending;return {};}
   if(sql==='ROLLBACK'){rollbacks++;pending=null;return {};}
-  if(sql.includes('read_command_receipt'))return {rows:[{receipt}]};
+  if(sql.includes('read_command_receipt'))return {rows:[{receipt:receipt?.commandId===args[1]?receipt:null}]};
   if(sql.includes('settle_recruitment')){settlements++;if(rejectSettlement)throw Error('Tresorerie insuffisante');return {rows:[{result:{playerId,raceId:'human',price:100,salary:null,treasury:900,rosterCount:17}}]};}
-  if(sql.includes('record_command_receipt')){if(rejectReceipt)throw Error('Receipt failure');pending={request_hash:args[2],result:JSON.parse(args[3])};return {};}
+  if(sql.includes('record_command_receipt')){if(rejectReceipt)throw Error('Receipt failure');pending={commandId:args[1],request_hash:args[2],result:JSON.parse(args[3])};return {};}
   throw Error('Unexpected SQL '+sql);
  }};
  const purchase=createRecruitmentTransaction({repository:{async withRaceLock(race,fn){assert.equal(race,'human');return fn({client});}},storage:{async readRace(){return state;},async writeRace(race,next){if(rejectWrite)throw Error('Disk failure');state=next;}},listRaceIds:async()=>['human'],onError:()=>errors++});
