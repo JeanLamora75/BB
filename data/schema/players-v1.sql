@@ -42,6 +42,7 @@ CREATE TABLE public.players (
   morale integer,
   salary integer,
   xp integer NOT NULL DEFAULT 0,
+  progression jsonb NOT NULL DEFAULT '{"applied":[],"pending":[]}'::jsonb,
   reputation integer NOT NULL DEFAULT 0,
   fatigue integer NOT NULL DEFAULT 0,
   niggling_injuries integer NOT NULL DEFAULT 0,
