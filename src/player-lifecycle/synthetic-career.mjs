@@ -16,5 +16,14 @@ export function generateSyntheticCareer(profile,skills,config,{rank,rng=Math.ran
   if(result.progression.pending.length!==0||result.progression.applied.length!==experience(result.xp).level){
     throw new Error('Incomplete synthetic progression');
   }
-  return {...result,value:sportingValue(profile,result.progression,skills)};
+  const level=config.levels[experience(result.xp).level];
+  const {min,max}=level.age;
+  const draw=rng();
+  if(!Number.isFinite(draw)||draw<0||draw>=1||!Number.isInteger(min)||!Number.isInteger(max)||min<20||max>=35||max<min)throw new Error('Invalid career age');
+  const age=min+Math.floor(draw*(max-min+1));
+  const reputation=Math.min(100,Object.entries(config.reputation).reduce((sum,[key,weight])=>{
+    if(!Number.isSafeInteger(weight)||weight<0||!Number.isSafeInteger(stats[key]))throw new Error('Invalid reputation configuration');
+    return sum+stats[key]*weight;
+  },0));
+  return {...result,age,reputation,value:sportingValue(profile,result.progression,skills)};
 }
