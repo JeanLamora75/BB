@@ -176,5 +176,13 @@
     "interceptions": 2,
     "casualties": 1,
     "mvp_awards": 3
+  },
+  "secondary": {
+    "catchBase": 10,
+    "catchCap": 90,
+    "knockoutBase": 5,
+    "knockoutCap": 80,
+    "ejectionPercent": 3,
+    "killPercent": 2
   }
 }

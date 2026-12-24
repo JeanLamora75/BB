@@ -7,7 +7,8 @@ const integer=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
 const exact=(v,keys)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).sort().join(',')===keys.slice().sort().join(',');
 const sum=a=>a.reduce((s,n)=>s+n,0);
 export function validateCareerConfig(c){
- if(!exact(c,['levels','eventWeights','eventOrder','reputation'])||!Array.isArray(c.levels)||c.levels.length!==7)fail('Configuration de carrière invalide');
+ if(exact(c,['levels','eventWeights','eventOrder','reputation']))c={...c,secondary:{"catchBase":10,"catchCap":90,"knockoutBase":5,"knockoutCap":80,"ejectionPercent":3,"killPercent":2}};
+ if(!exact(c,['levels','eventWeights','eventOrder','reputation','secondary'])||!Array.isArray(c.levels)||c.levels.length!==7)fail('Configuration de carrière invalide');
  for(const [i,l] of c.levels.entries()){
   if(!exact(l,['id','weight','matches','age','sequelaPercent'])||l.id!==ranks[i]||!integer(l.weight,0,1000)||!integer(l.sequelaPercent,0,100))fail('Niveau de carrière invalide');
   for(const [k,min,max] of [['matches',i===0?0:1,2000],['age',20,34]]){
@@ -22,6 +23,7 @@ export function validateCareerConfig(c){
   if(!w.slice(0,4).some(Boolean))fail('Un événement hors MVP est nécessaire : '+id);
  }
  if(!exact(c.reputation,['touchdowns','interceptions','casualties','mvp_awards'])||!Object.values(c.reputation).every(n=>integer(n,0,100)))fail('Réputation invalide');
+ if(!exact(c.secondary,["catchBase","catchCap","knockoutBase","knockoutCap","ejectionPercent","killPercent"])||!Object.values(c.secondary).every(n=>integer(n,0,100))||c.secondary.catchBase>c.secondary.catchCap||c.secondary.knockoutBase>c.secondary.knockoutCap)fail('Statistiques secondaires invalides');
  return c;
 }
 export function createCareerConfigStore(base=new URL('../../../',import.meta.url)){
@@ -35,7 +37,7 @@ export function createCareerConfigStore(base=new URL('../../../',import.meta.url
  }
  async function save(config,revision){
   return withGenerationReferenceLock(async()=>{
-   validateCareerConfig(config);
+   config=validateCareerConfig(config);
    if((await list()).revision!==revision)fail('Référentiel modifié : rechargez avant de sauvegarder',409);
    const tmp=new URL('data/references/.player-career-'+randomUUID()+'.tmp',base);
    const bytes=Buffer.from(JSON.stringify(config,null,2)+'\n');

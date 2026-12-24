@@ -48,13 +48,14 @@ export function generateCareerStatistics(profile,config,{rank,rng=Math.random}={
   if(experience(stats.xp).level!==level)throw Error('Career rank mismatch');
   // Secondary events are synthetic estimates, not certified match events.
   // Position weights influence rates without excluding atypical performances.
-  const catchRate=Math.min(90,10+weights[3]);
-  const knockoutRate=Math.min(80,5+weights[2]);
+  const secondary=config.secondary??{"catchBase":10,"catchCap":90,"knockoutBase":5,"knockoutCap":80,"ejectionPercent":3,"killPercent":2};
+  const catchRate=Math.min(secondary.catchCap,secondary.catchBase+weights[3]);
+  const knockoutRate=Math.min(secondary.knockoutCap,secondary.knockoutBase+weights[2]);
   for(let i=0;i<matches;i++){
     if(draw(rng,100)<catchRate)stats.catches++;
     if(draw(rng,100)<knockoutRate)stats.knockouts++;
-    if(draw(rng,100)<3)stats.ejections++;
+    if(draw(rng,100)<secondary.ejectionPercent)stats.ejections++;
   }
-  for(let i=0;i<stats.casualties;i++)if(draw(rng,100)<2)stats.kills++;
+  for(let i=0;i<stats.casualties;i++)if(draw(rng,100)<secondary.killPercent)stats.kills++;
   return stats;
 }

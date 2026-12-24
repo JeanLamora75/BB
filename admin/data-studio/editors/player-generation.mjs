@@ -92,7 +92,12 @@ export async function openPlayerGeneration({api,afterCommit}){
   }
   const rep=h('fieldset');rep.append(h('legend','Réputation'));
   const repLabels={touchdowns:'Touchdowns',interceptions:'Interceptions',casualties:'Sorties',mvp_awards:'MVP'};
-  for(const [key,v] of Object.entries(config.reputation))rep.append(number(repLabels[key],v,1,n=>config.reputation[key]=n));panel.append(rep,message);
+  for(const [key,v] of Object.entries(config.reputation))rep.append(number(repLabels[key],v,1,n=>config.reputation[key]=n));panel.append(rep);
+  const secondary=h('fieldset');secondary.append(h('legend','Statistiques secondaires'));
+  const secondaryLabels={catchBase:'Réceptions : probabilité de base (%)',catchCap:'Réceptions : plafond (%)',knockoutBase:'KO : probabilité de base (%)',knockoutCap:'KO : plafond (%)',ejectionPercent:'Expulsions par match (%)',killPercent:'Morts par sortie (%)'};
+  secondary.append(h('p','Réceptions et KO : base augmentée de la pondération du poste, limitée au plafond.'));
+  for(const [key,v] of Object.entries(config.secondary))secondary.append(number(secondaryLabels[key],v,1,n=>config.secondary[key]=n));
+  panel.append(secondary,message);
   const cancel=button('Annuler',()=>panel.close());
   const save=button('Enregistrer',async()=>{save.disabled=cancel.disabled=true;try{controls.forEach(read=>read());await api('/api/players/career-config','PUT',{config,revision});status.textContent='Paramètres de carrière enregistrés.';panel.close();}catch(e){message.textContent=e.message;}finally{save.disabled=cancel.disabled=false;}});
   panel.append(save,cancel);panel.addEventListener('cancel',e=>{if(save.disabled)e.preventDefault();});panel.addEventListener('close',()=>panel.remove(),{once:true});document.body.append(panel);panel.showModal();

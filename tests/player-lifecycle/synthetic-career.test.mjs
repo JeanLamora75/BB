@@ -57,3 +57,12 @@ test('configuration save is revision protected and non destructive',async()=>{
   assert.deepEqual(await store.list(),saved);
  }finally{await rm(dir,{recursive:true,force:true});}
 });
+
+test('secondary rates are configurable without changing SPP',()=>{
+ const c=structuredClone(config);for(const k of Object.keys(c.secondary))c.secondary[k]=0;
+ const profile=refs.player_profiles.profiles[0];
+ const p=generateSyntheticCareer(profile,skills,c,{rank:'legend',rng:seeded(42)});
+ for(const k of ['catches','knockouts','kills','ejections'])assert.equal(p[k],0);
+ assert.equal(p.xp,p.completions+2*p.interceptions+2*p.casualties+3*p.touchdowns+5*p.mvp_awards);
+ c.secondary.killPercent=101;assert.throws(()=>validateCareerConfig(c));
+});
