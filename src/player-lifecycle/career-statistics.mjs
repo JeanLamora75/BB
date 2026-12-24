@@ -46,5 +46,15 @@ export function generateCareerStatistics(profile,config,{rank,rng=Math.random}={
   }
   stats.xp=certifiedSpp({completedPasses:stats.completions,interceptions:stats.interceptions,casualtiesCredited:stats.casualties,touchdowns:stats.touchdowns,eligibleMvpAwards:stats.mvp_awards});
   if(experience(stats.xp).level!==level)throw Error('Career rank mismatch');
+  // Secondary events are synthetic estimates, not certified match events.
+  // Position weights influence rates without excluding atypical performances.
+  const catchRate=Math.min(90,10+weights[3]);
+  const knockoutRate=Math.min(80,5+weights[2]);
+  for(let i=0;i<matches;i++){
+    if(draw(rng,100)<catchRate)stats.catches++;
+    if(draw(rng,100)<knockoutRate)stats.knockouts++;
+    if(draw(rng,100)<3)stats.ejections++;
+  }
+  for(let i=0;i<stats.casualties;i++)if(draw(rng,100)<2)stats.kills++;
   return stats;
 }
