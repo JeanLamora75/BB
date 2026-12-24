@@ -3,7 +3,7 @@ import {effectivePlayer,hasActiveTrainingBonus} from './active-effects.mjs';
 import {readClubConfig} from './config.mjs';
 const fail=(message,status)=>{throw Object.assign(Error(message),{status});};
 // All request rows are scoped by the caller's authenticated account, never by client IDs.
-export function postgresClubRepository(pool,connection=pool){
+export function postgresClubRepository(pool,connection=pool,{loadConfig=loadPayrollConfig}={}){
  const query=(sql,args)=>connection.query(sql,args);
  const job=async account=>(await query('SELECT * FROM bb_game.club_initializations WHERE account_id=$1',[account])).rows[0]??null;
  return {db:connection,get:job,
@@ -21,7 +21,7 @@ export function postgresClubRepository(pool,connection=pool){
   async state(account,state,diagnostic=null){await query("UPDATE bb_game.club_initializations SET state=$2,diagnostic=$3,updated_at=now() WHERE account_id=$1 AND state<>'completed'",[account,state,diagnostic]);},
   async draft(account,draft){await query("UPDATE bb_game.club_initializations SET draft=$2,updated_at=now() WHERE account_id=$1 AND state='generating'",[account,JSON.stringify(draft)]);},
   async proofs(account,proofs){await query("UPDATE bb_game.club_initializations SET proofs=$2,updated_at=now() WHERE account_id=$1 AND state='generating'",[account,JSON.stringify(proofs)]);},
-  async complete(account){const cfg=await loadPayrollConfig();await query('SELECT bb_game.complete_club_initialization($1,$2,$3)',[account,cfg.salaryRatePercent,cfg.maxReputationBonusPercent]);},
+  async complete(account){const cfg=await loadConfig();await query('SELECT bb_game.complete_club_initialization($1,$2,$3)',[account,cfg.salaryRatePercent,cfg.maxReputationBonusPercent]);},
   async exclusive(fn){
    const client=await pool.connect();let locked=false,discard=false;
    try{const {rows:[row]}=await client.query('SELECT pg_try_advisory_lock(55433,402) AS acquired');locked=row.acquired;if(!locked)fail('Une génération est déjà en cours. Réessayer.',409);return await fn(postgresClubRepository(pool,client));}
