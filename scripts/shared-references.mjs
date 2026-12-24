@@ -25,7 +25,7 @@ export function validateSharedReferences(data){
   requireValid(keys(c,'schemaVersion,'+field)&&c.schemaVersion===1&&Array.isArray(c[field])&&c[field].length>0,'Invalid catalogue: '+name);
   const seen=new Set(),normalized=new Set();
   for(const entry of c[field]){
-   const expected=name==='injuries'?'id,durationHours,missNextMatch,niggle,modifier,terminal,availability':name==='races'?'id,morphology':name==='skills'?'id,engineId':name==='player_profiles'?'id,race,position,ma,st,ag,av,cost,skills':'id';
+   const expected=name==='injuries'?'id,durationHours,missNextMatch,niggle,modifier,terminal,availability':name==='races'?'id,morphology':name==='skills'?'id,engineId,category':name==='player_profiles'?'id,race,position,ma,st,ag,av,cost,skills,normalAccess,doubleAccess':'id';
    requireValid((keys(entry,expected)||name==='injuries'&&keys(entry,expected+',severity,durationMatches'))&&typeof entry.id==='string'&&/^[A-Za-z][A-Za-z0-9_-]{0,79}$/.test(entry.id),'Invalid entry: '+name);
    requireValid(!seen.has(entry.id)&&!normalized.has(translationId(entry.id)),'Duplicate id or translation key: '+entry.id);
    if(name==='races')validateMorphology(entry.morphology);
@@ -48,9 +48,11 @@ export function validateSharedReferences(data){
  const numeric=new Set();
  for(const skill of data.skills.skills){
   requireValid(Number.isInteger(skill.engineId)&&skill.engineId>=0&&skill.engineId<64&&!numeric.has(skill.engineId),'Invalid engineId: '+skill.id);
+  requireValid(['G','A','S','P','M','E'].includes(skill.category),'Invalid skill category: '+skill.id);
   numeric.add(skill.engineId);
  }
  for(const p of data.player_profiles.profiles){
+  requireValid([p.normalAccess,p.doubleAccess].every(a=>Array.isArray(a)&&new Set(a).size===a.length&&a.every(c=>['G','A','S','P','M'].includes(c)))&&p.normalAccess.every(c=>!p.doubleAccess.includes(c)),'Invalid skill access: '+p.id);
   requireValid(ids.races.has(p.race)&&ids.positions.has(p.position),'Unknown race or position: '+p.id);
   requireValid(['ma','st','ag','av','cost'].every(k=>Number.isSafeInteger(p[k])&&p[k]>=0),'Invalid numeric profile: '+p.id);
   requireValid(Array.isArray(p.skills)&&new Set(p.skills).size===p.skills.length&&p.skills.every(s=>ids.skills.has(s)),'Invalid profile skills: '+p.id);

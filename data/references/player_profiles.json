@@ -10,7 +10,15 @@
       "ag": 3,
       "av": 8,
       "cost": 50000,
-      "skills": []
+      "skills": [],
+      "normalAccess": [
+        "G"
+      ],
+      "doubleAccess": [
+        "A",
+        "S",
+        "P"
+      ]
     },
     {
       "id": "human_thrower",
@@ -24,6 +32,14 @@
       "skills": [
         "SureHands",
         "Pass"
+      ],
+      "normalAccess": [
+        "G",
+        "P"
+      ],
+      "doubleAccess": [
+        "A",
+        "S"
       ]
     },
     {
@@ -38,6 +54,14 @@
       "skills": [
         "Catch",
         "Dodge"
+      ],
+      "normalAccess": [
+        "G",
+        "A"
+      ],
+      "doubleAccess": [
+        "S",
+        "P"
       ]
     },
     {
@@ -51,6 +75,14 @@
       "cost": 90000,
       "skills": [
         "Block"
+      ],
+      "normalAccess": [
+        "G",
+        "S"
+      ],
+      "doubleAccess": [
+        "A",
+        "P"
       ]
     },
     {
@@ -62,7 +94,15 @@
       "ag": 3,
       "av": 9,
       "cost": 50000,
-      "skills": []
+      "skills": [],
+      "normalAccess": [
+        "G"
+      ],
+      "doubleAccess": [
+        "A",
+        "S",
+        "P"
+      ]
     },
     {
       "id": "orc_thrower",
@@ -76,6 +116,14 @@
       "skills": [
         "SureHands",
         "Pass"
+      ],
+      "normalAccess": [
+        "G",
+        "P"
+      ],
+      "doubleAccess": [
+        "A",
+        "S"
       ]
     },
     {
@@ -87,7 +135,15 @@
       "ag": 2,
       "av": 9,
       "cost": 80000,
-      "skills": []
+      "skills": [],
+      "normalAccess": [
+        "G",
+        "S"
+      ],
+      "doubleAccess": [
+        "A",
+        "P"
+      ]
     },
     {
       "id": "orc_blitzer",
@@ -100,6 +156,14 @@
       "cost": 80000,
       "skills": [
         "Block"
+      ],
+      "normalAccess": [
+        "G",
+        "S"
+      ],
+      "doubleAccess": [
+        "A",
+        "P"
       ]
     },
     {
@@ -111,7 +175,15 @@
       "ag": 4,
       "av": 7,
       "cost": 70000,
-      "skills": []
+      "skills": [],
+      "normalAccess": [
+        "G",
+        "A"
+      ],
+      "doubleAccess": [
+        "S",
+        "P"
+      ]
     },
     {
       "id": "elf_thrower",
@@ -124,6 +196,14 @@
       "cost": 90000,
       "skills": [
         "Pass"
+      ],
+      "normalAccess": [
+        "G",
+        "A",
+        "P"
+      ],
+      "doubleAccess": [
+        "S"
       ]
     },
     {
@@ -139,6 +219,14 @@
         "Catch",
         "Dodge",
         "Sprint"
+      ],
+      "normalAccess": [
+        "G",
+        "A"
+      ],
+      "doubleAccess": [
+        "S",
+        "P"
       ]
     },
     {
@@ -154,6 +242,14 @@
         "Block",
         "Dodge",
         "Leap"
+      ],
+      "normalAccess": [
+        "G",
+        "A"
+      ],
+      "doubleAccess": [
+        "S",
+        "P"
       ]
     },
     {
@@ -169,6 +265,14 @@
         "Block",
         "Tackle",
         "ThickSkull"
+      ],
+      "normalAccess": [
+        "G",
+        "S"
+      ],
+      "doubleAccess": [
+        "A",
+        "P"
       ]
     },
     {
@@ -183,6 +287,14 @@
       "skills": [
         "SureHands",
         "ThickSkull"
+      ],
+      "normalAccess": [
+        "G",
+        "P"
+      ],
+      "doubleAccess": [
+        "A",
+        "S"
       ]
     },
     {
@@ -197,6 +309,14 @@
       "skills": [
         "Block",
         "ThickSkull"
+      ],
+      "normalAccess": [
+        "G",
+        "S"
+      ],
+      "doubleAccess": [
+        "A",
+        "P"
       ]
     },
     {
@@ -213,6 +333,14 @@
         "Dauntless",
         "Frenzy",
         "ThickSkull"
+      ],
+      "normalAccess": [
+        "G",
+        "S"
+      ],
+      "doubleAccess": [
+        "A",
+        "P"
       ]
     }
   ]

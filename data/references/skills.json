@@ -3,47 +3,58 @@
   "skills": [
     {
       "id": "Block",
-      "engineId": 0
+      "engineId": 0,
+      "category": "G"
     },
     {
       "id": "Dodge",
-      "engineId": 1
+      "engineId": 1,
+      "category": "A"
     },
     {
       "id": "SureHands",
-      "engineId": 2
+      "engineId": 2,
+      "category": "G"
     },
     {
       "id": "Pass",
-      "engineId": 3
+      "engineId": 3,
+      "category": "P"
     },
     {
       "id": "Catch",
-      "engineId": 4
+      "engineId": 4,
+      "category": "A"
     },
     {
       "id": "Sprint",
-      "engineId": 5
+      "engineId": 5,
+      "category": "A"
     },
     {
       "id": "Leap",
-      "engineId": 6
+      "engineId": 6,
+      "category": "A"
     },
     {
       "id": "Tackle",
-      "engineId": 7
+      "engineId": 7,
+      "category": "G"
     },
     {
       "id": "ThickSkull",
-      "engineId": 8
+      "engineId": 8,
+      "category": "S"
     },
     {
       "id": "Dauntless",
-      "engineId": 9
+      "engineId": 9,
+      "category": "G"
     },
     {
       "id": "Frenzy",
-      "engineId": 10
+      "engineId": 10,
+      "category": "G"
     }
   ]
 }
