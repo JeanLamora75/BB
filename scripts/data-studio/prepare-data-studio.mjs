@@ -1,3 +1,4 @@
+import {loadPayrollConfig} from '../../src/player-lifecycle/payroll-config.mjs';
 import {inspectPlayersPair,migratePlayersOnClient,playersBlocked} from './players-core.mjs';
 import {migratePlaces} from './migrate-places.mjs';
 import {migrateGeography} from './migrate-geography.mjs';
@@ -133,7 +134,12 @@ export async function prepareDataStudio(session,progress=()=>{},cancelled=()=>fa
       if(existing.count)throw Error('BB-DATA : joueurs experimentes existants ; historique a verifier avant migration');
       await progressionOwner.query(`ALTER TABLE public.players ADD COLUMN progression jsonb NOT NULL DEFAULT '{"applied":[],"pending":[]}'::jsonb`);
     }
+    const payroll=await loadPayrollConfig();
+    const {rowCount:regularized}=await progressionOwner.query(
+      "UPDATE public.players SET salary=bb_game.expected_payroll_salary(value,reputation,$1,$2),updated_at=clock_timestamp() WHERE status='active' AND club_id IS NOT NULL AND salary IS NULL AND reputation IS NOT NULL",
+      [payroll.salaryRatePercent,payroll.maxReputationBonusPercent]);
     await progressionOwner.query('COMMIT');
+    if(regularized)progress('Salaires initialises : '+regularized);
   }catch(error){try{await progressionOwner.query('ROLLBACK');}catch{}throw error;}
   finally{await progressionOwner.end();}
   console.log('[BB-DATA] bb : socle de 20 tables attendu accessible');
