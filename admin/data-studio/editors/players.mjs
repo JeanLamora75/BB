@@ -70,7 +70,7 @@ export function attachPlayers({panel,api:transport,contentLanguage}){
   const dispose=()=>{active=false;clearTimeout(retryTimer);observer?.disconnect();controller.abort();if(dialog){dialog.close();dialog.remove();}};
   portraitDisposers.add(dispose);
   img.alt='Portrait de '+name(p);img.hidden=true;
-  const slot=h('span','●');if(!large){slot.className='players-neutral-avatar';slot.textContent='';slot.setAttribute('aria-hidden','true');}face.replaceChildren(slot,img,...(large?[status]:[]));setStatus('Portrait en attente');
+  const slot=h('span','●');if(!large){slot.className='players-neutral-avatar';slot.textContent='';slot.setAttribute('aria-hidden','true');}face.replaceChildren(slot,img);setStatus('Portrait en attente');
   async function request(size){
    const response=await api(endpoint+'?size='+size+'&format=png','GET',undefined,false,'response',controller.signal);
    if(!response.ok)throw Object.assign(Error('Consultation impossible'),{status:response.status});
@@ -95,7 +95,7 @@ export function attachPlayers({panel,api:transport,contentLanguage}){
     b.disabled=true;diagnostic.textContent='';
     try{const result=await request(512);if(!current())return;
      const full=h('img');full.alt=img.alt;full.className='players-full-portrait';await decode(full,result.blob);if(!current())return;
-     dialog=h('dialog');dialog.setAttribute('aria-label','Portrait agrandi');dialog.append(full,h('p',result.label),btn('Fermer',()=>dialog.close(),true));
+     dialog=h('dialog');dialog.setAttribute('aria-label','Portrait agrandi');full.title=result.label;dialog.append(full,btn('Fermer',()=>dialog.close(),true));
      dialog.addEventListener('close',()=>{dialog.remove();dialog=null;if(current()){b.disabled=false;b.focus();}},{once:true});document.body.append(dialog);dialog.showModal();
     }catch(error){if(current()){if([401,403].includes(error.status)){img.hidden=true;img.removeAttribute('src');slot.hidden=false;setStatus('Consultation non autorisée');diagnostic.textContent='Agrandissement non autorisé';}else diagnostic.textContent='Agrandissement indisponible';b.disabled=false;}}
    },true);face.append(b,diagnostic);
