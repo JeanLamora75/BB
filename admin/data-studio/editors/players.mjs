@@ -17,9 +17,7 @@ const counters=['fatigue','niggling_injuries',...groups.Statistiques];
 const numeric=[...positive,...counters,'value','salary','morale'];
 const relation={race_id:'races',position_id:'positions',profile_id:'profiles',injury_code:'injuries',birthplace_id:'destinations',skills:'skills'};
 const locked=['team_id','is_captain','id','created_at','updated_at'];
-const careerThresholds=[6,16,31,51,76,176];
-const careerRanks=['Débutant','Expérimenté','Vétéran','Étoile montante','Star','Superstar','Légende'];
-const careerRank=xp=>Number.isSafeInteger(xp)&&xp>=0?careerRanks[careerThresholds.filter(t=>xp>=t).length]:'—';
+const careerLabels={beginner:'Débutant',experienced:'Expérimenté',veteran:'Vétéran',rising_star:'Étoile montante',star:'Star',superstar:'Superstar',legend:'Légende'};
 const reputationLabel=n=>Number.isInteger(n)&&n>=0&&n<=100?['Inconnu','Connu localement','Reconnu','Célèbre','Icône'][Math.min(4,Math.floor(n/20))]:'—';
 const statuses={active:'Actif',retired:'Retraité',dead:'Décédé'};
 const types={regular:'Régulier',mercenary:'Mercenaire',star_player:'Star Player',journeyman:'Journalier'};
@@ -143,6 +141,9 @@ export function attachPlayers({panel,api:transport,contentLanguage}){
   }catch(e){if(n===serial){clearPortraits();msg.textContent=e.message;panel.querySelector('[data-players-results]')?.replaceChildren(btn('Réessayer',load,true));}}
  }
  function renderDetail(){if(sessionInvalid)return;
+  const careerThresholds=catalog.career.thresholds;
+  const careerRanks=catalog.career.ranks.map(id=>careerLabels[id]??id);
+  const careerRank=xp=>Number.isSafeInteger(xp)&&xp>=0?careerRanks[careerThresholds.filter(t=>xp>=t).length]:'—';
   const editing=mode!=='detail';clearPortraits();panel.replaceChildren();const top=h('div',undefined,'players-heading');
   const identity=h('div',undefined,'players-detail-identity');identity.append(h('p','Sport / Joueurs / '+(editing?'Édition':'Fiche individuelle'),'players-breadcrumb'),h('h2',mode==='new'?'Nouveau joueur':name(record)),h('p',[tr('race_id',draft.race_id),tr('position_id',draft.position_id),tr('status',draft.status)].join(' · '),'players-muted'));const stats=h('div',undefined,'players-stat-grid');for(const k of ['ma','st','ag','av','xp','value']){const card=h('div',undefined,'players-stat');card.append(h('span',labels[k]),h('strong',tr(k,draft[k])));stats.append(card);}identity.append(h('p',careerRank(draft.xp)+' · Réputation : '+reputationLabel(draft.reputation),'players-muted'),stats);top.append(avatar(record,true),identity);
   const tabs=h('div',undefined,'toolbar players-tabs');for(const t of Object.keys(groups)){const b=btn(t,()=>{tab=t;renderDetail();},t!==tab);b.setAttribute('aria-pressed',String(t===tab));tabs.append(b);}

@@ -91,7 +91,7 @@ export function createPlayerGenerationSession(db,{limit=1000,store}={}){
   try{
    if(action==='catalogue'){
     check(keys(input,[]),'INVALID_REQUEST');
-    const c=await playerCatalog();return {races:c.races,positions:c.positions,profiles:c.profiles,limit};
+    const c=await playerCatalog();return {races:c.races,positions:c.positions,profiles:c.profiles,career:c.career,limit};
    }
    if(action==='preview'){
     check(keys(input,['race','position','quantity','malePercent','confirmedMale','careerRank']),'INVALID_REQUEST');

@@ -2,6 +2,7 @@ import {validatePortraitWrite} from './portrait-write-contract.mjs';
 import {readPlayerPortrait} from './player-portraits.mjs';
 import {loadSharedReferences,translationId} from '../../../scripts/shared-references.mjs';
 import {readFile} from 'node:fs/promises';
+import {thresholds,ranks} from '../../player-lifecycle/progression.mjs';
 const root=new URL('../../../',import.meta.url);
 const domains={races:'races',positions:'positions',skills:'skills',player_profiles:'profiles',injuries:'injuries'};
 const fail=(message,status=400)=>{throw Object.assign(Error(message),{status});};
@@ -19,6 +20,7 @@ export async function playerCatalog(){
   const langs=Object.fromEntries(await Promise.all(['fr','en'].map(async l=>[l,JSON.parse(await readFile(new URL('locales/'+l+'/'+name+'.json',root),'utf8'))])));
   out[key]=data[name][key].map(e=>({...e,labels:Object.fromEntries(['fr','en'].map(l=>[l,langs[l][translationId(e.id)]?.name??e.id]))}));
  }
+ out.career={thresholds:[...thresholds],ranks:[...ranks]};
  return out;
 }
 export function validatePlayer(input,catalog,{create=false}={}){

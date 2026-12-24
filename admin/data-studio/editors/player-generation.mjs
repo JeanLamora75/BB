@@ -8,7 +8,7 @@ export async function openPlayerGeneration({api,afterCommit}){
  const career=h('select');
  const careerLabels={beginner:'Débutant',experienced:'Expérimenté',veteran:'Vétéran',rising_star:'Étoile montante',star:'Star',superstar:'Superstar',legend:'Légende'};
  career.append(new Option('Sans expérience — 0 SPP',''),new Option('Aléatoire — distribution configurée','random'),...Object.entries(careerLabels).map(([id,label])=>new Option(label,id)));
- const rankLabel=xp=>Object.values(careerLabels)[[6,16,31,51,76,176].filter(t=>xp>=t).length];
+ const rankLabel=xp=>careerLabels[catalogue.career.ranks[catalogue.career.thresholds.filter(t=>xp>=t).length]]??'—';
  const race=h('select'),position=h('select'),quantity=h('input'),ratio=h('input'),rounding=h('input');
  quantity.type=ratio.type='number';quantity.min=1;quantity.step=1;quantity.value=10;ratio.min=0;ratio.max=100;ratio.step=1;ratio.value=50;rounding.type='checkbox';
  const form=h('div');form.className='players-fields';
