@@ -1,10 +1,11 @@
-export function startRecruitmentMonitor(market,{intervalMs=60000,onError=error=>console.error('Recruitment:',error)}={}){
+export function startRecruitmentMonitor(market,{intervalMs=60000,afterScan=async()=>{},onError=error=>console.error('Recruitment:',error)}={}){
  let stopped=false,running=false,inFlight=Promise.resolve();
  async function scan(){
   for(const raceId of await market.listRaceIds()){
    if(stopped)break;
    try{await market.refresh(raceId);}catch(error){onError(error);}
   }
+  if(!stopped)await afterScan();
  }
  function tick(){
   if(stopped||running)return;

@@ -110,7 +110,9 @@ if (!/^\d+$/.test(rawPort) || Number(rawPort) > 65535) {
             listRaceIds:async()=>raceIds,
             processReplacements
           });
-          stopRecruitmentMonitor=startRecruitmentMonitor(recruitmentMarket,{onError:error=>{diagnose('Surveillance recrutement',error);console.error('[BB] Recrutement : '+(error?.message??'Erreur inconnue'));}});
+          const {createPayrollScan}=await import('../server/club/payroll-monitor.mjs');
+          const payrollScan=createPayrollScan(pool,{onError:error=>diagnose('Surveillance salaires',error)});
+          stopRecruitmentMonitor=startRecruitmentMonitor(recruitmentMarket,{afterScan:payrollScan,onError:error=>{diagnose('Surveillance recrutement',error);console.error('[BB] Recrutement : '+(error?.message??'Erreur inconnue'));}});
           progress('Verification de la migration CLUB');
           const {rows:[foundation]}=await pool.query("SELECT to_regclass('bb_game.club_initializations') IS NOT NULL AS ready");
           if(foundation.ready){
