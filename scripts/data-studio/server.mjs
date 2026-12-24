@@ -57,6 +57,7 @@ async function illustrationUpload(req){
 }
 export async function startDataStudio({port=55434,db:provided,localizationOptions,imageOptions,portraitExperimental=process.env.BB_STUDIO_PORTRAIT_EXPERIMENTAL==='1'}={}){
  const db=provided??await createDatabase('app');let server,labDb,labOpening,portraits;
+ let recruitmentAdmin;
  const token=randomBytes(32).toString('hex');
  let batchGeneration;
  const library=createPortraitLibrary();let libraryBusy=false;
@@ -220,6 +221,23 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
     if(req.method!=='GET')return send(res,405,{error:'Méthode interdite'});
     return send(res,200,await worldPopulationCoverage(db));
+   }
+   if(path==='/api/recruitment'||path==='/api/recruitment/renew'){
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    if(!['bb','bb_test'].includes(identity?.database)||typeof db.connect!=='function')return send(res,503,{error:'Recrutement indisponible'});
+    if(!recruitmentAdmin){
+     const [{marketStorage},{recruitmentRepository},{createRecruitmentMarket},{createRecruitmentAdmin}]=await Promise.all([
+      import('../../server/recruitment/storage.mjs'),import('../../server/recruitment/repository.mjs'),import('../../server/recruitment/market.mjs'),import('../../server/recruitment/admin.mjs')]);
+     const races=JSON.parse(await readFile(new URL('../../data/references/races.json',import.meta.url),'utf8')).races.map(r=>r.id);
+     const storage=marketStorage(fileURLToPath(new URL('../../',import.meta.url)),identity.database);
+     const repository=recruitmentRepository(db);
+     const market=createRecruitmentMarket({storage,repository,listRaceIds:async()=>races});
+     recruitmentAdmin=createRecruitmentAdmin({storage,repository,market});
+    }
+    if(path==='/api/recruitment'&&req.method==='GET')return send(res,200,await recruitmentAdmin.read());
+    if(path==='/api/recruitment'&&req.method==='POST')return send(res,200,await recruitmentAdmin.save(await body(req)));
+    if(path==='/api/recruitment/renew'&&req.method==='POST')return send(res,200,await recruitmentAdmin.force((await body(req)).raceId));
+    return send(res,405,{error:'Méthode interdite'});
    }
    if(path==='/api/club-initialization-config'){
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
