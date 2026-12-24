@@ -19,16 +19,17 @@ export function createRecruitmentAdmin({storage,repository,market,clock=Date.now
  }
  return {
   read:()=>serialize(diagnostics),
-  save:input=>serialize(async()=>{
+  save:input=>serialize(()=>repository.withRaceLock('__configuration__',async()=>{
    const config=validateMarketConfig(input),previous=await storage.readConfig(),savedAt=clock();
-   await storage.writeConfig(config);
+   const periodChangedAt=config.renewalHours!==previous.renewalHours?savedAt:previous.periodChangedAt;
+   await storage.writeConfig({...config,...(periodChangedAt!==undefined?{periodChangedAt}:{})});
    const failures=[];
    for(const raceId of await market.listRaceIds()){
     try{await market.refresh(raceId,{administrative:true,periodChangedAt:config.renewalHours!==previous.renewalHours?savedAt:null});}
     catch(error){failures.push({raceId,error:error.code??'RECRUITMENT_REFRESH_FAILED'});}
    }
    return {...await diagnostics(),failures};
-  }),
+  })),
   force:raceId=>serialize(async()=>{
    if(!(await market.listRaceIds()).includes(raceId))throw Error('Race inconnue');
    const result=await market.refresh(raceId,{administrative:true,force:true});
