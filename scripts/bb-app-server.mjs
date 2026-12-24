@@ -14,7 +14,7 @@ if (!/^\d+$/.test(rawPort) || Number(rawPort) > 65535) {
   console.error('APP03 : déploiement production/TLS non qualifié.');
   process.exitCode = 1;
 } else {
-  let pool, server, runtime, stopTravelMonitor, stopRecruitmentMonitor, stage='Lecture de la configuration PostgreSQL';
+  let pool, server, runtime, stopTravelMonitor, stopRecruitmentMonitor, recruitmentDb, stage='Lecture de la configuration PostgreSQL';
   const controller=new AbortController();
   const cancel=()=>{
     if(!controller.signal.aborted){
@@ -48,7 +48,7 @@ if (!/^\d+$/.test(rawPort) || Number(rawPort) > 65535) {
         try {await closeHttp(server);} finally {
           try {if(stopRecruitmentMonitor)await stopRecruitmentMonitor();} finally {if(stopTravelMonitor)await stopTravelMonitor();}
         }
-        if(pool)await pool.end();
+        try{if(recruitmentDb)await recruitmentDb.close();}finally{if(pool)await pool.end();}
       },
       serve:async()=>{
         let auth;
@@ -87,10 +87,28 @@ if (!/^\d+$/.test(rawPort) || Number(rawPort) > 65535) {
           const {readFile}=await import('node:fs/promises');
           const raceReference=JSON.parse(await readFile(new URL('../data/references/races.json',import.meta.url),'utf8'));
           const raceIds=raceReference.races.map(race=>race.id);
+          let processReplacements;
+          if(secrets&&!process.env.BB_AUTH_DATABASE_URL){
+            const {createDatabase}=await import('../src/data-studio/database.mjs');
+            const {createPlayerGenerationSession}=await import('../src/data-studio/services/player-generation-session.mjs');
+            const {loadGenerationSnapshot}=await import('../src/data-studio/services/player-generation.mjs');
+            const {createReplacementProcessor}=await import('../server/recruitment/replacement.mjs');
+            const python=selectPortraitPython(root);
+            if(python)process.env.BB_PORTRAIT_PYTHON=python;
+            recruitmentDb=await createDatabase('app',{secrets});
+            await recruitmentDb.check();
+            processReplacements=createReplacementProcessor({
+              storage:marketStorage(root,'bb'),
+              createSession:()=>createPlayerGenerationSession(recruitmentDb,{limit:1}),
+              compatiblePositions:async race=>(await loadGenerationSnapshot(recruitmentDb,race)).profiles.map(p=>p.position),
+              onError:error=>diagnose('Remplacement recrutement',error)
+            });
+          }
           const recruitmentMarket=createRecruitmentMarket({
             storage:marketStorage(root,'bb'),
             repository:recruitmentRepository(pool),
-            listRaceIds:async()=>raceIds
+            listRaceIds:async()=>raceIds,
+            processReplacements
           });
           stopRecruitmentMonitor=startRecruitmentMonitor(recruitmentMarket,{onError:error=>{diagnose('Surveillance recrutement',error);console.error('[BB] Recrutement : '+(error?.message??'Erreur inconnue'));}});
           progress('Verification de la migration CLUB');
