@@ -66,11 +66,11 @@ export function attachPlayers({panel,api:transport,contentLanguage}){
   let active=true,observer,dialog,started=false,retryTimer;
   const current=()=>active&&face.isConnected&&!panel.hidden;
   const ambiguous=p.portrait_config!=null&&p.portrait_path!=null;
-  const setStatus=(label)=>{status.textContent=(ambiguous?'Sources ambiguës · ':'')+label;face.setAttribute('aria-label',status.textContent);};
+  const setStatus=(label)=>{status.textContent=(ambiguous?'Sources ambiguës · ':'')+label;face.setAttribute('aria-label',status.textContent);face.title=status.textContent;};
   const dispose=()=>{active=false;clearTimeout(retryTimer);observer?.disconnect();controller.abort();if(dialog){dialog.close();dialog.remove();}};
   portraitDisposers.add(dispose);
   img.alt='Portrait de '+name(p);img.hidden=true;
-  const slot=h('span','●');face.replaceChildren(slot,img,status);setStatus('Portrait en attente');
+  const slot=h('span','●');if(!large){slot.className='players-neutral-avatar';slot.textContent='';slot.setAttribute('aria-hidden','true');}face.replaceChildren(slot,img,...(large?[status]:[]));setStatus('Portrait en attente');
   async function request(size){
    const response=await api(endpoint+'?size='+size+'&format=png','GET',undefined,false,'response',controller.signal);
    if(!response.ok)throw Object.assign(Error('Consultation impossible'),{status:response.status});
