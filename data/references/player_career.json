@@ -56,5 +56,84 @@
         "max": 200
       }
     }
+  ],
+  "eventWeights": {
+    "lineman": [
+      20,
+      5,
+      25,
+      30,
+      20
+    ],
+    "thrower": [
+      60,
+      5,
+      5,
+      10,
+      20
+    ],
+    "catcher": [
+      5,
+      10,
+      5,
+      60,
+      20
+    ],
+    "runner": [
+      15,
+      5,
+      10,
+      50,
+      20
+    ],
+    "blitzer": [
+      5,
+      5,
+      35,
+      35,
+      20
+    ],
+    "blocker": [
+      5,
+      0,
+      70,
+      5,
+      20
+    ],
+    "black-orc": [
+      5,
+      0,
+      70,
+      5,
+      20
+    ],
+    "big-guy": [
+      0,
+      0,
+      80,
+      0,
+      20
+    ],
+    "wardancer": [
+      5,
+      10,
+      25,
+      40,
+      20
+    ],
+    "troll-slayer": [
+      0,
+      0,
+      75,
+      5,
+      20
+    ]
+  },
+  "eventOrder": [
+    "completions",
+    "interceptions",
+    "casualties",
+    "touchdowns",
+    "mvp_awards"
   ]
 }
