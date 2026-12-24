@@ -28,9 +28,8 @@ export function attachRecruitment({panel,api}){
   catch(e){status.textContent=e.message;}
   finally{busy=false;save.disabled=!data;for(const e of panel.querySelectorAll('input,button[data-force],tbody button'))e.disabled=false;}
  }
- button.onclick=()=>{if(dialog.open)return;data=null;fields.replaceChildren();dialog.showModal();run(()=>api('/api/recruitment'),()=> 'Configuration du marché partagé.');};
- panel.querySelector('[data-close]').onclick=()=>{if(!busy)dialog.close();};
- dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
+ const open=()=>{data=null;fields.replaceChildren();panel.querySelector('tbody').replaceChildren();panel.hidden=false;return run(()=>api('/api/recruitment'),()=> 'Configuration du marché partagé.');};
+ const leave=()=>{if(busy)return false;panel.hidden=true;return true;};
  form.addEventListener('submit',e=>{e.preventDefault();if(!data||busy||!form.reportValidity())return;const input=Object.fromEntries([...fields.querySelectorAll('input')].map(e=>[e.name,e.valueAsNumber]));run(()=>api('/api/recruitment','POST',input),r=>r.failures?.length?'Configuration enregistrée ; actualisation incomplète : '+r.failures.map(x=>x.raceId).join(', '):'Configuration enregistrée.');});
  return {open,leave};
 }
