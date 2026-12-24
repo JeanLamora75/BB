@@ -6,7 +6,12 @@
       "matches": {
         "min": 0,
         "max": 5
-      }
+      },
+      "age": {
+        "min": 20,
+        "max": 25
+      },
+      "sequelaPercent": 0
     },
     {
       "id": "experienced",
@@ -14,7 +19,12 @@
       "matches": {
         "min": 3,
         "max": 15
-      }
+      },
+      "age": {
+        "min": 20,
+        "max": 27
+      },
+      "sequelaPercent": 2
     },
     {
       "id": "veteran",
@@ -22,7 +32,12 @@
       "matches": {
         "min": 8,
         "max": 30
-      }
+      },
+      "age": {
+        "min": 21,
+        "max": 29
+      },
+      "sequelaPercent": 5
     },
     {
       "id": "rising_star",
@@ -30,7 +45,12 @@
       "matches": {
         "min": 15,
         "max": 50
-      }
+      },
+      "age": {
+        "min": 22,
+        "max": 30
+      },
+      "sequelaPercent": 10
     },
     {
       "id": "star",
@@ -38,7 +58,12 @@
       "matches": {
         "min": 25,
         "max": 75
-      }
+      },
+      "age": {
+        "min": 23,
+        "max": 32
+      },
+      "sequelaPercent": 15
     },
     {
       "id": "superstar",
@@ -46,7 +71,12 @@
       "matches": {
         "min": 40,
         "max": 120
-      }
+      },
+      "age": {
+        "min": 25,
+        "max": 34
+      },
+      "sequelaPercent": 20
     },
     {
       "id": "legend",
@@ -54,7 +84,12 @@
       "matches": {
         "min": 70,
         "max": 200
-      }
+      },
+      "age": {
+        "min": 27,
+        "max": 34
+      },
+      "sequelaPercent": 30
     }
   ],
   "eventWeights": {
@@ -135,5 +170,11 @@
     "casualties",
     "touchdowns",
     "mvp_awards"
-  ]
+  ],
+  "reputation": {
+    "touchdowns": 2,
+    "interceptions": 2,
+    "casualties": 1,
+    "mvp_awards": 3
+  }
 }
