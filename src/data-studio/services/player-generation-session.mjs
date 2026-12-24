@@ -109,5 +109,20 @@ export function createPlayerGenerationSession(db,{limit=1000,store}={}){
    fail('INVALID_REQUEST');
   }finally{busy=false;}
  };
- return Object.assign(handler,{close:()=>worker?.close()});
+ // Internal recovery interface: never exposed as a Data Studio HTTP action.
+ function exportDraft(){
+  check(!busy&&!confirming&&draft,'PREVIEW_EXPIRED',409);
+  return structuredClone(draft);
+ }
+ function restoreDraft(saved){
+  check(!busy&&!confirming&&!draft,'GENERATION_BUSY',429);
+  check(saved&&saved.batch&&saved.receipt,'INVALID_RECEIPT');
+  const {batch,receipt}=structuredClone(saved);
+  verifyReceipt(receipt);
+  check(Array.isArray(batch.players)&&batch.players.length>0&&batch.players.length<=limit&&
+   equal(ticketFor(batch),{id:receipt.id,ids:receipt.ids,digest:receipt.digest,report:receipt.report}),
+   'INVALID_RECEIPT',403);
+  draft={batch,receipt};
+ }
+ return Object.assign(handler,{exportDraft,restoreDraft,close:()=>worker?.close()});
 }
