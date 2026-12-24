@@ -63,5 +63,34 @@ export function applyImprovement(player,profile,skills,level,choice) {
   const result={...player,skills:[...player.skills],progression:{applied:[...player.progression.applied,{level,roll:[...next.roll],choice:selected}],pending:player.progression.pending.slice(1)}};
   if(selected.type==='skill')result.skills.push(selected.id);
   else result[selected.id]++;
+  result.value=sportingValue(profile,result.progression,skills);
   return result;
+}
+
+/** Recompute sporting value from the initial profile and applied improvements only. */
+export function sportingValue(profile,progression,skills) {
+  let value=integer(profile.cost);
+  if(!Array.isArray(progression.applied)||progression.applied.length>6)throw new Error('Invalid applied improvements');
+  const known=new Set(profile.skills);
+  const increases={ma:0,av:0,ag:0,st:0};
+  const costs={ma:30000,av:30000,ag:40000,st:50000};
+  for(const [i,entry] of progression.applied.entries()){
+    if(entry.level!==i+1)throw new Error('Invalid improvement order');
+    validateRoll(entry.roll);
+    const [a,b]=entry.roll;
+    const {type,id}=entry.choice;
+    if(type==='skill'){
+      const skill=skills.find(s=>s.id===id);
+      if(!skill||known.has(id))throw new Error('Invalid acquired skill');
+      if(profile.normalAccess.includes(skill.category))value+=20000;
+      else if(a===b&&profile.doubleAccess.includes(skill.category))value+=30000;
+      else throw new Error('Illegal skill access');
+      known.add(id);
+    }else if(type==='stat'){
+      const allowed=a+b===10?['ma','av']:a+b===11?['ag']:a+b===12?['st']:[];
+      if(!allowed.includes(id)||++increases[id]>2||profile[id]+increases[id]>10)throw new Error('Illegal characteristic increase');
+      value+=costs[id];
+    }else throw new Error('Invalid improvement type');
+  }
+  return integer(value);
 }
