@@ -94,3 +94,30 @@ export function sportingValue(profile,progression,skills) {
   }
   return integer(value);
 }
+
+/** Deterministic positional preference; never invent or reroll a legal choice. */
+export function automaticChoice(player,profile,skills) {
+  const choices=legalChoices(player,profile,skills);
+  const preferences={
+    thrower:['Pass','SureHands','ag','Block','Dodge','ma'],
+    catcher:['Catch','Dodge','ma','ag','Sprint','Block'],
+    runner:['SureHands','ma','Block','Dodge','ag'],
+    blitzer:['Block','st','Tackle','Dodge','ma','Frenzy'],
+    wardancer:['Block','Dodge','ag','ma','Tackle','Leap'],
+    blocker:['Block','st','Tackle','ThickSkull','av'],
+    'black-orc':['Block','st','Tackle','ThickSkull','av'],
+    'troll-slayer':['Block','st','Tackle','Frenzy','Dauntless'],
+    lineman:['Block','Dodge','st','Tackle','ag','av']
+  };
+  const order=preferences[profile.position]??preferences.lineman;
+  return order.map(id=>choices.find(c=>c.id===id)).find(Boolean)??choices[0]??null;
+}
+export function applyAutomaticImprovements(player,profile,skills) {
+  let result=player;
+  while(result.progression.pending.length){
+    const choice=automaticChoice(result,profile,skills);
+    if(!choice)break;
+    result=applyImprovement(result,profile,skills,result.progression.pending[0].level,choice);
+  }
+  return result;
+}
