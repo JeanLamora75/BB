@@ -10,12 +10,14 @@ export function createRecruitmentMarket({storage,repository,listRaceIds,clock=Da
   return repository.withRaceLock(raceId,async db=>{
    const config=await storage.readConfig();
    let previous=await storage.readRace(raceId);
-   if(previous&&processReplacements)previous=await processReplacements(raceId,db,previous);
+   let pendingCount=0;
+   if(previous&&processReplacements){const processed=await processReplacements(raceId,db,previous);previous=processed.state;pendingCount=processed.pendingCount;}
+   const targetSize=Math.max(0,config.size-pendingCount);
    const free=[...new Set(await db.freeIds())],available=new Set(free),now=clock();
-   const due=!previous||now>=Date.parse(previous.nextRenewalAt);
+   const due=!previous||(!pendingCount&&now>=Date.parse(previous.nextRenewalAt));
    let ids=(previous?.playerIds??[]).filter(id=>available.has(id));
-   if(ids.length>config.size)ids=sample(ids,config.size,random);
-   if(due&&previous){
+   if(ids.length>targetSize)ids=sample(ids,targetSize,random);
+   if(due&&previous&&!pendingCount){
     const outside=free.filter(id=>!ids.includes(id)&&!previous.playerIds.includes(id));
     const count=Math.min(ids.length,Math.ceil(config.size*config.renewalPercent/100),outside.length);
     const removed=new Set(sample(ids,count,random));
@@ -24,7 +26,7 @@ export function createRecruitmentMarket({storage,repository,listRaceIds,clock=Da
    }
    const selected=new Set(ids);
    const candidates=free.filter(id=>!selected.has(id)&&(!due||!previous||!previous.playerIds.includes(id)));
-   ids.push(...sample(candidates,config.size-ids.length,random));
+   ids.push(...sample(candidates,targetSize-ids.length,random));
    const lastRenewalAt=due?new Date(now).toISOString():previous.lastRenewalAt;
    const nextRenewalAt=due?new Date(now+config.renewalHours*3600000).toISOString():previous.nextRenewalAt;
    const changed=!previous||due||ids.length!==previous.playerIds.length||ids.some((id,i)=>id!==previous.playerIds[i]);
