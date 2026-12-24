@@ -73,3 +73,10 @@ Paramètre facultatif careerRank : absent = génération historique à zéro SPP
 
 ## Lot 03 — Administration du cycle de vie
 Le registre affiche niveau, SPP, réputation, matchs et valeur dans la fiche existante ; six paliers, jets et choix enregistrés en lecture seule, y compris les paliers consommés sans amélioration. Les seuils et identifiants de rang sont fournis par le catalogue depuis le module de progression. Les libellés restent propres à l'interface. Les coefficients secondaires sont désormais configurables dans player_career.json (base/plafond réceptions 10/90, KO 5/80, expulsions 3 %, morts par sortie 2 %), bornés de 0 à 100 et non rétroactifs. Compatibilité des anciens référentiels par défauts. Aucune nouvelle table ni route dédiée aux paliers. Recette globale reportée sur décision du responsable produit : 16 tests locaux réussis avant le lot 03 ; nouveau test secondaire et rendu, persistance BOT, sessions et intégration à vérifier. Les modifications manuelles des champs sportifs existants nécessitent une vérification de cohérence avec la progression avant clôture globale.
+
+## Lot 04 — Décisions complémentaires validées
+- DEC-04.1 : une seule échéance après interruption prolongée, sans rattrapage ; prochaine échéance depuis le paiement effectif.
+- DEC-04.2 : supprimer la contrainte clubs_treasury_check pour autoriser la trésorerie négative conformément à ARCH-JOU-06.
+- DEC-04.3 : privilégier une fonction SQL transactionnelle sécurisée, sans droits directs supplémentaires sur treasury et command_receipts pour bb_app.
+- DEC-04.4 : initialiser salary au salaire attendu à l'intégration dans un club ; régularisation unique des contrats existants sans salaire, sans paiement rétroactif. Préserver les salaires renseignés.
+Audit local : 28 actifs, 16 rattachés à un club, aucun salaire renseigné ; treasury >= 0 imposé ; bb_app ne dispose pas des droits UPDATE treasury et command_receipts, mais dispose du droit UPDATE morale. Corrections et recette globale encore à réaliser.
