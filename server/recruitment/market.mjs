@@ -18,7 +18,10 @@ export function createRecruitmentMarket({storage,repository,listRaceIds,clock=Da
    }
    const targetSize=Math.max(0,config.size-pendingCount);
    const free=[...new Set(await db.freeIds())],available=new Set(free),now=clock();
-   const due=!previous||(!pendingCount&&(force||(!administrative&&now>=Date.parse(previous.nextRenewalAt))));
+   const stamp=config.periodChangedAt??periodChangedAt;
+   const periodChanged=previous&&stamp!==null&&stamp!==undefined&&previous.periodChangedAt!==stamp;
+   const deadline=periodChanged?stamp+config.renewalHours*3600000:Date.parse(previous?.nextRenewalAt);
+   const due=!previous||(!pendingCount&&(force||(!administrative&&now>=deadline)));
    let ids=(previous?.playerIds??[]).filter(id=>available.has(id));
    if(ids.length>targetSize)ids=sample(ids,targetSize,random);
    if(due&&previous&&!pendingCount){
@@ -32,9 +35,10 @@ export function createRecruitmentMarket({storage,repository,listRaceIds,clock=Da
    const candidates=free.filter(id=>!selected.has(id)&&(!due||!previous||!previous.playerIds.includes(id)));
    ids.push(...sample(candidates,targetSize-ids.length,random));
    const lastRenewalAt=due?new Date(now).toISOString():previous.lastRenewalAt;
-   const nextRenewalAt=due?new Date(now+config.renewalHours*3600000).toISOString():periodChangedAt!==null?new Date(periodChangedAt+config.renewalHours*3600000).toISOString():previous.nextRenewalAt;
-   const changed=!previous||due||nextRenewalAt!==previous.nextRenewalAt||ids.length!==previous.playerIds.length||ids.some((id,i)=>id!==previous.playerIds[i]);
+   const nextRenewalAt=due?new Date(now+config.renewalHours*3600000).toISOString():periodChanged?new Date(deadline).toISOString():previous.nextRenewalAt;
+   const changed=!previous||due||periodChanged||nextRenewalAt!==previous.nextRenewalAt||ids.length!==previous.playerIds.length||ids.some((id,i)=>id!==previous.playerIds[i]);
    const state={...previous,raceId,playerIds:ids,lastRenewalAt,nextRenewalAt,revision:(previous?.revision??0)+(changed?1:0)};
+   if(stamp!==null&&stamp!==undefined)state.periodChangedAt=stamp;
    if(changed)await storage.writeRace(raceId,state);
    return {...state,pendingCount,freeCount:free.length,shortage:Math.max(0,config.size-ids.length)};
   });
