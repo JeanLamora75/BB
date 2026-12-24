@@ -6,7 +6,7 @@ export function recruitmentRepository(pool){
    const client=await pool.connect();let locked=false,discard=false;
    try{
     await client.query('SELECT pg_advisory_lock($1::integer,$2::integer)',[55434,key]);locked=true;
-    return await fn({async freeIds(){
+    return await fn({client,async freeIds(){
      const {rows}=await client.query('SELECT id FROM public.players WHERE race_id=$1 AND team_id IS NULL AND club_id IS NULL ORDER BY id',[raceId]);
      return rows.map(row=>row.id);
     }});
