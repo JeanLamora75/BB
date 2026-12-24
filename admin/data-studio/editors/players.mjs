@@ -10,13 +10,17 @@ const groups={
  'Statistiques':'xp reputation matches_played touchdowns completions interceptions casualties mvp_awards knockouts kills catches ejections'.split(' '),
  'Portrait':['portrait_path','portrait_config']
 };
-const labels={club_situation:'Club / Situation',situation:'Situation sportive',first_name:'Prénom',last_name:'Nom',nickname:'Surnom',gender:'Sexe',age:'Âge',birthplace_id:'Lieu de naissance',height_cm:'Taille (cm)',weight_kg:'Poids (kg)',race_id:'Race',position_id:'Poste',profile_id:'Profil',ma:'MA',st:'ST',ag:'AG',av:'AV',skills:'Compétences',fatigue:'Fatigue',morale:'Moral',injury_code:'Blessure',injury_until:'Fin de blessure (ISO)',niggling_injuries:'Blessures persistantes',team_id:'Équipe',is_captain:'Capitaine',status:'Statut',player_type:'Type',value:'Valeur',salary:'Salaire',xp:'XP',reputation:'Réputation',matches_played:'Matchs',touchdowns:'Touchdowns',completions:'Passes réussies',interceptions:'Interceptions',casualties:'Sorties',mvp_awards:'MVP',knockouts:'KO',kills:'Joueurs tués',catches:'Réceptions',ejections:'Expulsions',portrait_path:'Chemin du portrait',portrait_config:'Configuration du portrait',id:'UUID',created_at:'Création',updated_at:'Modification'};
+const labels={club_situation:'Club / Situation',situation:'Situation sportive',first_name:'Prénom',last_name:'Nom',nickname:'Surnom',gender:'Sexe',age:'Âge',birthplace_id:'Lieu de naissance',height_cm:'Taille (cm)',weight_kg:'Poids (kg)',race_id:'Race',position_id:'Poste',profile_id:'Profil',ma:'MA',st:'ST',ag:'AG',av:'AV',skills:'Compétences',fatigue:'Fatigue',morale:'Moral',injury_code:'Blessure',injury_until:'Fin de blessure (ISO)',niggling_injuries:'Blessures persistantes',team_id:'Équipe',is_captain:'Capitaine',status:'Statut',player_type:'Type',value:'Valeur',salary:'Salaire',xp:'SPP',reputation:'Réputation',matches_played:'Matchs',touchdowns:'Touchdowns',completions:'Passes réussies',interceptions:'Interceptions',casualties:'Sorties',mvp_awards:'MVP',knockouts:'KO',kills:'Joueurs tués',catches:'Réceptions',ejections:'Expulsions',portrait_path:'Chemin du portrait',portrait_config:'Configuration du portrait',id:'UUID',created_at:'Création',updated_at:'Modification'};
 const required='first_name gender age race_id position_id ma st ag av value'.split(' ');
 const positive='age height_cm weight_kg ma st ag av'.split(' ');
 const counters=['fatigue','niggling_injuries',...groups.Statistiques];
 const numeric=[...positive,...counters,'value','salary','morale'];
 const relation={race_id:'races',position_id:'positions',profile_id:'profiles',injury_code:'injuries',birthplace_id:'destinations',skills:'skills'};
 const locked=['team_id','is_captain','id','created_at','updated_at'];
+const careerThresholds=[6,16,31,51,76,176];
+const careerRanks=['Débutant','Expérimenté','Vétéran','Étoile montante','Star','Superstar','Légende'];
+const careerRank=xp=>Number.isSafeInteger(xp)&&xp>=0?careerRanks[careerThresholds.filter(t=>xp>=t).length]:'—';
+const reputationLabel=n=>Number.isInteger(n)&&n>=0&&n<=100?['Inconnu','Connu localement','Reconnu','Célèbre','Icône'][Math.min(4,Math.floor(n/20))]:'—';
 const statuses={active:'Actif',retired:'Retraité',dead:'Décédé'};
 const types={regular:'Régulier',mercenary:'Mercenaire',star_player:'Star Player',journeyman:'Journalier'};
 const defaultCols=['first_name','race_id','position_id','club_situation','ma','st','ag','av','xp','fatigue','morale','value','status'];
@@ -140,7 +144,7 @@ export function attachPlayers({panel,api:transport,contentLanguage}){
  }
  function renderDetail(){if(sessionInvalid)return;
   const editing=mode!=='detail';clearPortraits();panel.replaceChildren();const top=h('div',undefined,'players-heading');
-  const identity=h('div',undefined,'players-detail-identity');identity.append(h('p','Sport / Joueurs / '+(editing?'Édition':'Fiche individuelle'),'players-breadcrumb'),h('h2',mode==='new'?'Nouveau joueur':name(record)),h('p',[tr('race_id',draft.race_id),tr('position_id',draft.position_id),tr('status',draft.status)].join(' · '),'players-muted'));const stats=h('div',undefined,'players-stat-grid');for(const k of ['ma','st','ag','av','xp','value']){const card=h('div',undefined,'players-stat');card.append(h('span',labels[k]),h('strong',tr(k,draft[k])));stats.append(card);}identity.append(stats);top.append(avatar(record,true),identity);
+  const identity=h('div',undefined,'players-detail-identity');identity.append(h('p','Sport / Joueurs / '+(editing?'Édition':'Fiche individuelle'),'players-breadcrumb'),h('h2',mode==='new'?'Nouveau joueur':name(record)),h('p',[tr('race_id',draft.race_id),tr('position_id',draft.position_id),tr('status',draft.status)].join(' · '),'players-muted'));const stats=h('div',undefined,'players-stat-grid');for(const k of ['ma','st','ag','av','xp','value']){const card=h('div',undefined,'players-stat');card.append(h('span',labels[k]),h('strong',tr(k,draft[k])));stats.append(card);}identity.append(h('p',careerRank(draft.xp)+' · Réputation : '+reputationLabel(draft.reputation),'players-muted'),stats);top.append(avatar(record,true),identity);
   const tabs=h('div',undefined,'toolbar players-tabs');for(const t of Object.keys(groups)){const b=btn(t,()=>{tab=t;renderDetail();},t!==tab);b.setAttribute('aria-pressed',String(t===tab));tabs.append(b);}
   const fields=h('div',undefined,'players-fields players-detail-fields');const progress=h('p',undefined,'players-progress');const validRequired=k=>numeric.includes(k)?Number.isInteger(draft[k])&&(positive.includes(k)?draft[k]>0:draft[k]>=0):typeof draft[k]==='string'&&!!draft[k].trim();const refreshProgress=()=>progress.textContent=required.filter(validRequired).length+'/10 champs essentiels';
   function change(k,v){draft[k]=v;dirty=true;refreshProgress();if(['portrait_config','portrait_path','race_id','gender'].includes(k))updatePreview();}
@@ -374,6 +378,15 @@ export function attachPlayers({panel,api:transport,contentLanguage}){
     refresh();atelier.append(diagnostic);
    }
    fields.append(atelier);
+  }
+  if(tab==='Carrière'){
+   const section=h('section',undefined,'players-portrait-modes');
+   section.append(h('h3','Expérience et réputation'));
+   const summary=h('dl');
+   for(const [label,value] of [['Niveau',careerRank(draft.xp)],['SPP',tr('xp',draft.xp)],['Matchs joués',tr('matches_played',draft.matches_played)],['Réputation',reputationLabel(draft.reputation)+' · '+tr('reputation',draft.reputation)+'/100'],['Valeur sportive',tr('value',draft.value)]]){
+    summary.append(h('dt',label),h('dd',value));
+   }
+   section.append(summary);fields.append(section);
   }
   for(const k of tab==='Portrait'?[]:groups[tab]){
    let control;const v=draft[k];if(!editing||locked.includes(k))control=h('span',tr(k,v));
