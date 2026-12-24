@@ -18,6 +18,9 @@ export async function inspectPlayers(c,database){
  if(!p)return 'legacy';
  if(![...tablesFor(database),...geographyTables,...placeTables].every(n=>rows.some(r=>r.name===n))||p.kind!=='r'||p.owner!=='bb_owner')return 'incompatible';
  const {rows:actual}=await c.query("SELECT a.attname AS name,format_type(a.atttypid,a.atttypmod) AS type,NOT a.attnotnull AS nullable,pg_get_expr(d.adbin,d.adrelid) AS def FROM pg_attribute a LEFT JOIN pg_attrdef d ON d.adrelid=a.attrelid AND d.adnum=a.attnum WHERE a.attrelid='public.players'::regclass AND a.attnum>0 AND NOT a.attisdropped ORDER BY a.attnum");
+ const progressionColumn=actual.find(c=>c.name==='progression');
+ if(progressionColumn&&(progressionColumn.type!=='jsonb'||progressionColumn.nullable||!/^'.*'::jsonb$/.test(progressionColumn.def??'')||!isDeepStrictEqual(JSON.parse(progressionColumn.def.slice(1,-8)),{applied:[],pending:[]})))return 'incompatible';
+ if(progressionColumn)actual.splice(actual.indexOf(progressionColumn),1);
  const clubColumn={name:'club_id',type:'uuid',nullable:true,def:null};
  const effectsColumn={name:'active_effects',type:'jsonb',nullable:false,def:"'[]'::jsonb"};
  const effectsLinked=isDeepStrictEqual(actual,[...columns,clubColumn,effectsColumn]);
