@@ -96,6 +96,8 @@ export async function listPlayers(db,params){
  const clubId=schema.linked?'club_id':'NULL::uuid';
  const clubName=schema.linked?'(SELECT c.name FROM bb_game.clubs c WHERE c.id=players.club_id)':'NULL::text';
  const situationLabel="CASE WHEN status='retired' THEN 'Retraité' WHEN status='dead' THEN 'Décédé' WHEN player_type='mercenary' THEN 'Mercenaire' WHEN "+clubId+" IS NULL THEN 'Libre' ELSE COALESCE("+clubName+",'Club inconnu') END";
+ const experienceRank=params.get('experience');
+ if(experienceRank){const i=ranks.indexOf(experienceRank);if(i<0)fail('Niveau d’expérience invalide');where.push('xp>='+param(i===0?0:thresholds[i-1]));if(i<thresholds.length)where.push('xp<'+param(thresholds[i]));}
  const situation=params.get('situation');
  const situations={mercenary:"(status='active' AND player_type='mercenary')",free:"(status='active' AND player_type IS DISTINCT FROM 'mercenary' AND "+clubId+" IS NULL)",club:"(status='active' AND player_type IS DISTINCT FROM 'mercenary' AND "+clubId+" IS NOT NULL)",retired:"status='retired'",dead:"status='dead'"};
  if(situation){if(!Object.hasOwn(situations,situation))fail('Situation sportive invalide');where.push(situations[situation]);}
