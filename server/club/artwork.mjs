@@ -73,6 +73,9 @@ export function initializePortraitCache(){
 export async function cachedPortrait(player,proof,profile,context){
  const store=await initializePortraitCache();
  const master=await store.readVerified(player,proof);
+ return renderPortraitMaster(store,master,player,profile,context);
+}
+export async function renderPortraitMaster(store,master,player,profile,context){
  if(!master)return null;
  if(context?.position){
   try{return await renderEquippedPortrait(player,profile,context);}
