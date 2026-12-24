@@ -51,3 +51,7 @@ Bilan : zéro nouvelle table, une colonne progression, sept lots. Aucun code ni 
 
 ## ARCH-JOU-11 — Traitement des jets sans choix légal
 Complément validé à ARCH-JOU-03 et ARCH-JOU-05. Conserver le jet courant s'il offre un choix légal. Sinon énumérer les 36 couples ordonnés de dés et tirer uniformément parmi les couples légaux (équivalent conditionnel aux relances 2D6, sans boucle non bornée). Réévaluer après chaque amélioration, dans l'ordre des paliers. Si aucun couple légal, déplacer le palier dans applied avec roll:null et choice:{type:'none'}, sans modification des caractéristiques, compétences ou valeur. Ce palier est consommé. Persister sous verrou du joueur ; aucun nouveau stockage. Tester conservation, remplacement légal, épuisement total, valeur inchangée et absence de réouverture. Tests locaux sur bb uniquement, conformément à la décision ultérieure du responsable produit.
+
+
+## DEC-02.1 — Plages de matchs synthétiques (validée)
+Référentiel `data/references/player_career.json`. Dans l'ordre des sept niveaux LRB6 : 0–5, 3–15, 8–30, 15–50, 25–75, 40–120, 70–200 matchs. Pondérations sur 1000 : 350, 300, 180, 100, 50, 18, 2. Paramètres ajustables dans le Data Studio lors de son intégration. Les statistiques déterminent les SPP ; aucune simulation historique ni dépendance au calendrier.
