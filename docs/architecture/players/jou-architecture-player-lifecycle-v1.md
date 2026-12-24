@@ -55,3 +55,18 @@ Complément validé à ARCH-JOU-03 et ARCH-JOU-05. Conserver le jet courant s'il
 
 ## DEC-02.1 — Plages de matchs synthétiques (validée)
 Référentiel `data/references/player_career.json`. Dans l'ordre des sept niveaux LRB6 : 0–5, 3–15, 8–30, 15–50, 25–75, 40–120, 70–200 matchs. Pondérations sur 1000 : 350, 300, 180, 100, 50, 18, 2. Paramètres ajustables dans le Data Studio lors de son intégration. Les statistiques déterminent les SPP ; aucune simulation historique ni dépendance au calendrier.
+
+## DEC-02.2 — Pondérations sportives synthétiques
+Référentiel player_career.json, ordre passes réussies, interceptions, sorties, touchdowns, MVP. Pondérations initiales : lineman 20/5/25/30/20 ; thrower 60/5/5/10/20 ; catcher 5/10/5/60/20 ; runner 15/5/10/50/20 ; blitzer 5/5/35/35/20 ; blocker et black-orc 5/0/70/5/20 ; big-guy 0/0/80/0/20 ; wardancer 5/10/25/40/20 ; troll-slayer 0/0/75/5/20. Les zéros excluent actuellement certains événements synthétiques ; leur compatibilité avec les performances atypiques reste à arbitrer. Ajustables via Data Studio.
+
+## DEC-02.3 — Cohérence des statistiques et de la progression
+SPP calculés exclusivement depuis les cinq événements éligibles ; MVP au plus égal aux matchs ; zéro match implique zéro compteur. Tirage parmi les totaux atteignables du niveau demandé, sans boucle de rejet. Pour les légendes, borne synthétique initiale 176 + nombre de matchs, sans plafond de carrière réelle. Réutilisation des améliorations automatiques et de la valeur du lot 01. Compteurs secondaires : réception par match min(90,10+pondération TD) %, KO min(80,5+pondération sorties) %, expulsion 3 % par match, mort infligée 2 % par sortie. Ces coefficients et la borne synthétique sont des choix d'implémentation à confirmer en recette, pas des règles de match officiel.
+
+## DEC-02.4 — Âge synthétique
+Plages par niveau : 20–25, 20–27, 21–29, 22–30, 23–32, 25–34, 27–34 ans. Tirage uniforme dans la plage, sans calendrier. Réputation calculée selon ARCH-JOU-08, plafonnée à 100.
+
+## DEC-02.5 — Séquelles synthétiques
+Probabilités par niveau : 0, 2, 5, 10, 15, 20, 30 %. Réutiliser niggling_injuries ; aucun match implique aucune séquelle. Implémentation initiale limitée à une séquelle synthétique, sans blessure temporaire ni modification de valeur. Cette limite reste à confirmer en recette.
+
+## DEC-02.6 — Réutilisation des générateurs (validée)
+Paramètre facultatif careerRank : absent = génération historique à zéro SPP ; random = distribution ; identifiant LRB6 = niveau fixé. Data Studio : sélection et aperçu, configuration JSON avec contrôle de révision et verrou existant. Équipes initiales managers inchangées. BOT : niveau configurable par profil de puissance, y compris renouvellement et changement de race ; profil Standard historique sans expérience par défaut. Remplacement automatique des joueurs recrutés : distribution aléatoire. Vérifier les autres chemins de création de joueurs libres, les écritures SQL des BOT et les brouillons antérieurs avant clôture. Aucune nouvelle table. Tests sur bb local uniquement, aucun résultat de recette du lot 02 encore acquis.
