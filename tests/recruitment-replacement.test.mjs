@@ -13,7 +13,7 @@ function fixture(){
  const storage={readRace:async()=>structuredClone(state),readConfig:async()=>({size:1,renewalHours:24,renewalPercent:25}),writeRace:async(r,s)=>{if(failCompletedWrite&&s.replacements?.[key]?.status==='completed')throw Error('disk');state=structuredClone(s);}};
  const db={client:{query:async()=>({rows:[{club_id:club,command_id:command}]})},freeIds:async()=>[...free]};
  const process=createReplacementProcessor({storage,compatiblePositions:async()=>['lineman'],random:()=>0,onError:e=>errors.push(e),createSession:async()=>{
-  const session=async action=>{if(action==='preview'){counts.preview++;return {batch,receipt};}
+  const session=async (action,input)=>{if(action==='preview'){assert.equal(input.careerRank,'random');assert.equal(input.race,'human');assert.equal(input.quantity,1);counts.preview++;return {batch,receipt};}
    if(failConfirm)throw Error('interrupted');
    if(!committed){committed=true;counts.insert++;free.add(player);}
    return {id:generation,quantity:1,ids:[player]};};
