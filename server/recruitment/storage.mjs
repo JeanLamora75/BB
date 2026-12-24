@@ -57,8 +57,8 @@ export function marketStorage(root,database){
  }
  return {
   directory,
-  async readConfig(){const v=await read(join(directory,'config.json'));return validateMarketConfig(v??defaultMarketConfig);},
-  async writeConfig(value){await write(join(directory,'config.json'),validateMarketConfig(value));},
+  async readConfig(){const v=await read(join(directory,'config.json'));const config=validateMarketConfig(v??defaultMarketConfig);if(v?.periodChangedAt!==undefined){if(!Number.isFinite(v.periodChangedAt))throw Error('Date de configuration invalide');config.periodChangedAt=v.periodChangedAt;}return config;},
+  async writeConfig(value){const config=validateMarketConfig(value);if(value.periodChangedAt!==undefined){if(!Number.isFinite(value.periodChangedAt))throw Error('Date de configuration invalide');config.periodChangedAt=value.periodChangedAt;}await write(join(directory,'config.json'),config);},
   async readRace(raceId){const v=await read(racePath(raceId));return v===null?null:validate(v,raceId);},
   async writeRace(raceId,state){await write(racePath(raceId),validate(state,raceId));}
  };
