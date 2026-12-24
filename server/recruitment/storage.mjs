@@ -37,6 +37,22 @@ export function marketStorage(root,database){
    !Number.isFinite(Date.parse(state.lastRenewalAt))||!Number.isFinite(Date.parse(state.nextRenewalAt))||
    Date.parse(state.nextRenewalAt)<=Date.parse(state.lastRenewalAt))
    throw Error('État du marché invalide');
+  if(state.replacements!==undefined){
+   const records=state.replacements;
+   const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+   if(!records||typeof records!=='object'||Array.isArray(records))throw Error('Remplacements invalides');
+   for(const [key,record] of Object.entries(records)){
+    const parts=key.split(':');
+    if(parts.length!==2||!parts.every(id=>uuid.test(id))||!record||record.raceId!==raceId||
+     !['prepared','completed'].includes(record.status)||!uuid.test(record.playerId??'')||!uuid.test(record.generationId??'')||
+     (record.status==='prepared'&&(!record.batch||record.batch.id!==record.generationId||record.batch.race!==raceId||
+      !Array.isArray(record.batch.players)||record.batch.players.length!==1||record.batch.players[0].id!==record.playerId||
+      record.batch.players[0].race_id!==raceId||record.batch.players[0].team_id!==null||record.batch.players[0].club_id!=null||
+      record.receipt?.id!==record.generationId||record.receipt?.ids?.length!==1||record.receipt.ids[0]!==record.playerId))||
+     (record.status==='completed'&&(Object.hasOwn(record,'batch')||Object.hasOwn(record,'receipt'))))
+     throw Error('Remplacement invalide');
+   }
+  }
   return state;
  }
  return {
