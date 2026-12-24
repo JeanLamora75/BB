@@ -25,5 +25,10 @@ export function generateSyntheticCareer(profile,skills,config,{rank,rng=Math.ran
     if(!Number.isSafeInteger(weight)||weight<0||!Number.isSafeInteger(stats[key]))throw new Error('Invalid reputation configuration');
     return sum+stats[key]*weight;
   },0));
-  return {...result,age,reputation,value:sportingValue(profile,result.progression,skills)};
+  const probability=level.sequelaPercent;
+  if(!Number.isFinite(probability)||probability<0||probability>100)throw new Error('Invalid sequela probability');
+  const injuryDraw=rng();
+  if(!Number.isFinite(injuryDraw)||injuryDraw<0||injuryDraw>=1)throw new Error('Invalid career RNG');
+  const niggling_injuries=stats.matches_played>0&&injuryDraw<probability/100?1:0;
+  return {...result,age,reputation,niggling_injuries,value:sportingValue(profile,result.progression,skills)};
 }
