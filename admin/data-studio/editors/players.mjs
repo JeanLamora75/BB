@@ -386,7 +386,30 @@ export function attachPlayers({panel,api:transport,contentLanguage}){
    for(const [label,value] of [['Niveau',careerRank(draft.xp)],['SPP',tr('xp',draft.xp)],['Matchs joués',tr('matches_played',draft.matches_played)],['Réputation',reputationLabel(draft.reputation)+' · '+tr('reputation',draft.reputation)+'/100'],['Valeur sportive',tr('value',draft.value)]]){
     summary.append(h('dt',label),h('dd',value));
    }
-   section.append(summary);fields.append(section);
+   section.append(summary);
+   const xp=draft.xp,history=draft.progression;
+   const known=Number.isSafeInteger(xp)&&xp>=0;
+   const next=known?careerThresholds.find(t=>t>xp):undefined;
+   section.append(h('h3','Progression sportive'));
+   section.append(h('p',!known?'SPP non disponibles':next===undefined?'Dernier palier atteint — les SPP continuent de progresser.':'Prochain palier : '+next+' SPP · '+(next-xp)+' SPP restants.'));
+   if(!Array.isArray(history?.applied)||!Array.isArray(history?.pending)){
+    section.append(h('p','Historique de progression non disponible.'));
+   }else{
+    const table=h('table'),head=h('thead'),header=h('tr'),body=h('tbody');
+    for(const label of ['Palier','SPP','Jet 2D6','Amélioration','État'])header.append(h('th',label));
+    head.append(header);table.append(head);
+    for(const [i,threshold] of careerThresholds.entries()){
+     const level=i+1,a=history.applied.find(e=>e.level===level),p=history.pending.find(e=>e.level===level),entry=a??p;
+     const choice=a?.choice;
+     const improvement=choice?.type==='skill'?tr('skills',choice.id):choice?.type==='stat'?'+'+1+' '+String(choice.id).toUpperCase():choice?.type==='none'?'Aucune amélioration':'—';
+     const state=a?(choice?.type==='none'?'Consommé sans amélioration':'Acquis'):p?'En attente':known&&xp>=threshold?'À traiter':known?'Verrouillé':'Inconnu';
+     const row=h('tr');
+     for(const value of [careerRanks[level],String(threshold),Array.isArray(entry?.roll)?entry.roll.join(' + ')+' = '+entry.roll.reduce((s,n)=>s+n,0):'—',improvement,state])row.append(h('td',value));
+     body.append(row);
+    }
+    table.append(body);const wrap=h('div',undefined,'table-wrap');wrap.append(table);section.append(wrap);
+   }
+   fields.append(section);
   }
   for(const k of tab==='Portrait'?[]:groups[tab]){
    let control;const v=draft[k];if(!editing||locked.includes(k))control=h('span',tr(k,v));
