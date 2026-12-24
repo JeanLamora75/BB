@@ -9,7 +9,7 @@ try {
     if ($tests.Count -eq 0) { throw 'No JavaScript tests found' }
     & node --test @tests
     if ($LASTEXITCODE -ne 0) { throw 'JavaScript tests failed' }
-    $sqlTests = @('career-integration.sql','payroll-integration.sql','recruitment-career-integration.sql')
+    $sqlTests = @('integrity-audit.sql','career-integration.sql','payroll-integration.sql','recruitment-career-integration.sql')
     foreach ($test in $sqlTests) {
         Write-Host "[BB] $test"
         & $psql -X -h 127.0.0.1 -p 55433 -U bb_owner -d bb -v ON_ERROR_STOP=1 -f (Join-Path $PSScriptRoot $test)
