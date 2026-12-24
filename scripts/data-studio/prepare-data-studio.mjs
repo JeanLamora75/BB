@@ -9,7 +9,7 @@ import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {connectionOptions,readCredentials,createDatabase} from '../../src/data-studio/database.mjs';
 import {tablesFor,qualificationTables} from './schema-core.mjs';
-import {checkStartupPair,migrationBlocked} from './sponsors-images-core.mjs';
+import {checkStartupPair,migrationBlocked,assertMigrationIdentity} from './sponsors-images-core.mjs';
 
 export async function planPreparation(client,sessionId){
   const {rows}=await client.query("SELECT current_user AS role, btrim(pg_read_file('.bb-cluster-id'),chr(10)||chr(13)||chr(32)||chr(9)) AS id");
@@ -118,6 +118,24 @@ export async function prepareDataStudio(session,progress=()=>{},cancelled=()=>fa
   progress('Verification des migrations du jeu BB');
   const gameOwner=new pg.Client(connectionOptions('owner',secrets));
   try{await gameOwner.connect();await migrateGameSchema(gameOwner,secrets,'app');}finally{await gameOwner.end();}
+  if(cancelled())return;
+  progress('Verification de la progression des joueurs');
+  const progressionOwner=factory('bb');
+  try{
+    await progressionOwner.connect();
+    await progressionOwner.query('BEGIN');
+    await assertMigrationIdentity(progressionOwner,'bb',session.id);
+    await progressionOwner.query("SET LOCAL lock_timeout='5s'");
+    await progressionOwner.query('SELECT pg_advisory_xact_lock(55433,5)');
+    const {rows:[state]}=await progressionOwner.query("SELECT EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='players' AND column_name='progression') AS ready");
+    if(!state.ready){
+      const {rows:[existing]}=await progressionOwner.query('SELECT count(*)::int AS count FROM public.players WHERE xp>=6');
+      if(existing.count)throw Error('BB-DATA : joueurs experimentes existants ; historique a verifier avant migration');
+      await progressionOwner.query(`ALTER TABLE public.players ADD COLUMN progression jsonb NOT NULL DEFAULT '{"applied":[],"pending":[]}'::jsonb`);
+    }
+    await progressionOwner.query('COMMIT');
+  }catch(error){try{await progressionOwner.query('ROLLBACK');}catch{}throw error;}
+  finally{await progressionOwner.end();}
   console.log('[BB-DATA] bb : socle de 20 tables attendu accessible');
   console.log('[BB-DATA] bb_test : 31 tables attendues accessibles');
 }
