@@ -184,5 +184,10 @@
     "knockoutCap": 80,
     "ejectionPercent": 3,
     "killPercent": 2
+  },
+  "payroll": {
+    "salaryRatePercent": 2,
+    "maxReputationBonusPercent": 50,
+    "periodHours": 168
   }
 }

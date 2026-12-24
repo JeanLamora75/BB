@@ -97,7 +97,11 @@ export async function openPlayerGeneration({api,afterCommit}){
   const secondaryLabels={catchBase:'Réceptions : probabilité de base (%)',catchCap:'Réceptions : plafond (%)',knockoutBase:'KO : probabilité de base (%)',knockoutCap:'KO : plafond (%)',ejectionPercent:'Expulsions par match (%)',killPercent:'Morts par sortie (%)'};
   secondary.append(h('p','Réceptions et KO : base augmentée de la pondération du poste, limitée au plafond.'));
   for(const [key,v] of Object.entries(config.secondary))secondary.append(number(secondaryLabels[key],v,1,n=>config.secondary[key]=n));
-  panel.append(secondary,message);
+  panel.append(secondary);
+  const payroll=h('fieldset');payroll.append(h('legend','Salaires et moral'));
+  payroll.append(number('Taux salarial (%)',config.payroll.salaryRatePercent,'0.01',v=>config.payroll.salaryRatePercent=v),number('Majoration maximale de réputation (%)',config.payroll.maxReputationBonusPercent,'0.01',v=>config.payroll.maxReputationBonusPercent=v),number('Période de paiement (heures réelles)',config.payroll.periodHours,1,v=>config.payroll.periodHours=v));
+  payroll.append(h('p','Le salaire réel des joueurs ne change pas automatiquement. La période modifiée s’appliquera aux prochaines échéances selon le service de paiement.'));
+  panel.append(payroll,message);
   const cancel=button('Annuler',()=>panel.close());
   const save=button('Enregistrer',async()=>{save.disabled=cancel.disabled=true;try{controls.forEach(read=>read());await api('/api/players/career-config','PUT',{config,revision});status.textContent='Paramètres de carrière enregistrés.';panel.close();}catch(e){message.textContent=e.message;}finally{save.disabled=cancel.disabled=false;}});
   panel.append(save,cancel);panel.addEventListener('cancel',e=>{if(save.disabled)e.preventDefault();});panel.addEventListener('close',()=>panel.remove(),{once:true});document.body.append(panel);panel.showModal();
