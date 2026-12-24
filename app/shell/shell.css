@@ -417,3 +417,20 @@
 .rb-recruitment .rb-player-actions button{min-height:34px}
 @media(min-width:1350px) and (min-height:700px){.rb-recruitment .rb-market-grid{grid-auto-rows:auto}.rb-recruitment .rb-market-card-hero{grid-template-columns:minmax(0,38%) minmax(0,1fr)}.rb-recruitment .rb-market-portrait{max-height:clamp(65px,10vh,100px)}}
 @media(max-width:650px){.rb-recruitment .rb-roster-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Reuse the shipped Roughby artwork, without altering portrait masters. */
+.rb-recruitment .rb-market-banner{background:#75271e url("/static/roughby-nav-active.webp") center/cover;border:3px ridge #c5a36a}
+.rb-recruitment .rb-market-card{background:#f5e5c1 url("/static/home-parchment-frame.webp") center/100% 100% no-repeat;border:2px solid #98703b;padding:9px;gap:6px;box-shadow:0 2px 4px #39291c66}
+.rb-recruitment .rb-market-card[aria-pressed=true]{outline:3px solid #e6b950;outline-offset:-3px;box-shadow:0 0 8px #9b5b20,inset 0 0 0 2px #f7db9b}
+.rb-recruitment .rb-market-position,.rb-recruitment .rb-market-price{background:#19333f url("/static/roughby-nav-inactive.webp") center/cover;border:1px solid #b99a65;text-align:center;color:#fff0d0}
+.rb-recruitment .rb-market-card .rb-player-stats>div{border:2px ridge #b99a65;border-radius:45%;background:radial-gradient(ellipse,#fff1ce,#d7b87d);padding:4px 1px}
+.rb-recruitment .rb-market-card .rb-player-stats strong{font-family:Georgia,serif;font-size:20px}
+.rb-recruitment .rb-market-coin{width:20px;height:20px;object-fit:contain}
+.rb-recruitment .rb-market-price{font-size:15px;padding:4px}
+.rb-recruitment .rb-market-card-hero strong{font-size:clamp(14px,1.05vw,19px)}
+.rb-recruitment .rb-market-portrait,.rb-recruitment .rb-player-portrait{border:3px ridge #b99a65;border-radius:5px;box-sizing:border-box}
+.rb-recruitment .rb-player-detail h3{border:0;background:url("/static/home-gold-divider.webp") bottom center/100% 3px no-repeat;padding-bottom:5px}
+.rb-recruitment .rb-market-contract{background:#ead7b1 url("/static/home-parchment-frame.webp") center/100% 100% no-repeat;padding:9px 12px}
+.rb-recruitment .rb-player-actions button{background:#78291e url("/static/home-button-red.webp") center/100% 100% no-repeat;color:#fff0d0;border:2px ridge #b99a65;font-weight:bold}
+.rb-recruitment .rb-player-actions button:disabled{opacity:.55;cursor:not-allowed}
+@media(min-width:1350px) and (min-height:700px){.rb-recruitment .rb-market-portrait{max-height:clamp(75px,12vh,120px)}.rb-recruitment .rb-market-grid{gap:9px}}
