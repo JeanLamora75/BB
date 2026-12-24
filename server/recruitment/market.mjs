@@ -4,11 +4,13 @@ function sample(values,count,random=randomInt){
  for(let i=0;i<n;i++){const j=i+random(copy.length-i);[copy[i],copy[j]]=[copy[j],copy[i]];}
  return copy.slice(0,n);
 }
-export function createRecruitmentMarket({storage,repository,listRaceIds,clock=Date.now,random=randomInt}){
+export function createRecruitmentMarket({storage,repository,listRaceIds,clock=Date.now,random=randomInt,processReplacements}){
  async function refresh(raceId){
   if(!(await listRaceIds()).includes(raceId))throw Error('Race inconnue');
   return repository.withRaceLock(raceId,async db=>{
-   const config=await storage.readConfig(),previous=await storage.readRace(raceId);
+   const config=await storage.readConfig();
+   let previous=await storage.readRace(raceId);
+   if(previous&&processReplacements)previous=await processReplacements(raceId,db,previous);
    const free=[...new Set(await db.freeIds())],available=new Set(free),now=clock();
    const due=!previous||now>=Date.parse(previous.nextRenewalAt);
    let ids=(previous?.playerIds??[]).filter(id=>available.has(id));
