@@ -421,3 +421,23 @@
 @media(max-width:900px){.rb-recruitment .rb-market-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(orientation:portrait){.rb-recruitment .rb-roster-layout{grid-template-columns:1fr}}
 @media(max-width:650px){.rb-recruitment .rb-roster-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Recruitment detail: fit the available game viewport, retain overflow as
+   accessibility fallback for unusually long skill lists or small windows. */
+@media(orientation:landscape){
+ .rb-recruitment .rb-player-detail{gap:clamp(3px,.65cqh,6px);padding:clamp(8px,1.3cqh,14px)}
+ .rb-recruitment .rb-player-hero{grid-template-columns:minmax(0, min(36%, 23cqh)) minmax(0,1fr);gap:10px}
+ .rb-recruitment .rb-player-hero h2{font-size:clamp(18px,3.8cqh,29px)}
+ .rb-recruitment .rb-player-detail .rb-player-stats>div{padding:3px}
+ .rb-recruitment .rb-player-detail .rb-player-stats small{margin-bottom:1px}
+ .rb-recruitment .rb-player-detail .rb-player-stats strong{font-size:clamp(19px,3.7cqh,29px)}
+ .rb-recruitment .rb-player-detail h3{font-size:clamp(17px,3cqh,23px);margin:1px 0}
+ .rb-recruitment .rb-player-detail p{margin:0;line-height:1.2}
+ .rb-recruitment .rb-market-skills{gap:4px 10px;padding-bottom:4px}
+ .rb-recruitment .rb-market-skills .rb-market-icon{width:21px;height:21px}
+ .rb-recruitment .rb-market-track progress{height:13px}
+ .rb-recruitment .rb-market-contract{padding-top:4px}
+ .rb-recruitment .rb-market-contract>div{padding:2px 0 2px 1.8em;line-height:1.2}
+ .rb-recruitment .rb-player-actions{position:sticky;bottom:0;background:#f1dfb8}
+ .rb-recruitment .rb-player-actions button:first-child{min-height:38px;padding:4px;font-size:clamp(17px,3cqh,23px)}
+}
