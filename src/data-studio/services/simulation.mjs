@@ -19,8 +19,8 @@ export function validateState(input){
  if(!input.inventory||typeof input.inventory!=='object'||Array.isArray(input.inventory)||Object.entries(input.inventory).some(([k,v])=>!code(k)||!bounded(v)||v<0))throw bad('Inventaire fictif invalide');
  s.inventory=Object.fromEntries(Object.entries(input.inventory));
  if(input.roster!==undefined){
-  if(!Array.isArray(input.roster)||input.roster.some(p=>!p||typeof p.id!=='string'||!p.id||!Number.isSafeInteger(p.fatigue)||p.fatigue<0||p.fatigue>100)||new Set(input.roster.map(p=>p.id)).size!==input.roster.length)throw bad('Effectif fictif invalide');
-  s.roster=input.roster.map(p=>({id:p.id,fatigue:p.fatigue}));
+  if(!Array.isArray(input.roster)||input.roster.some(p=>!p||typeof p.id!=='string'||!p.id||!Number.isSafeInteger(p.fatigue)||p.fatigue<0||p.fatigue>100)||input.roster.some(p=>p.morale!==undefined&&(!Number.isSafeInteger(p.morale)||p.morale<0||p.morale>100))||new Set(input.roster.map(p=>p.id)).size!==input.roster.length)throw bad('Effectif fictif invalide');
+  s.roster=input.roster.map(p=>({id:p.id,fatigue:p.fatigue,...(p.morale!==undefined?{morale:p.morale}:{})}));
  }
  s.active=input.active.map(a=>{
   if(!a||!code(a.code)||!['matches','days','hours','equipment','condition'].includes(a.modality)||!['stat_delta','skill_add','skill_remove','medical_unavailability'].includes(a.type)||!['character','coach','team'].includes(a.target))throw bad('Modificateur invalide');
@@ -61,7 +61,9 @@ export function applyEffects(input,effects,{source=null,origin=null,conditionRes
   const e=validateRecord('effects',raw);
   if(e.target==='all_characters'){
    if(!Array.isArray(s.roster))throw bad('Effectif fictif requis pour un effet collectif');
-   for(const p of s.roster){const previous=p.fatigue;p.fatigue=Math.max(0,Math.min(100,p.fatigue+e.value));trace.push({code:e.code,key:'fatigue',target:'all_characters',character_id:p.id,before:previous,after:p.fatigue,temporary:false,modality:e.modality,duration:e.duration});}
+   const metric=e.metric;
+   if(e.type!=='stat_delta'||e.modality!=='instant'||!['fatigue','morale'].includes(metric)||s.roster.some(p=>!Number.isSafeInteger(p[metric])))throw bad('Effet collectif incompatible');
+   for(const p of s.roster){const previous=p[metric];p[metric]=Math.max(0,Math.min(100,previous+e.value));trace.push({code:e.code,key:metric,target:'all_characters',character_id:p.id,before:previous,after:p[metric],temporary:false,modality:e.modality,duration:e.duration});}
    continue;
   }
   const old=snapshot(s,now),temporary=['matches','days','hours','equipment','condition'].includes(e.modality);
