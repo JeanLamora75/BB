@@ -83,6 +83,8 @@ if (!/^\d+$/.test(rawPort) || Number(rawPort) > 65535) {
           if(commerceReady.ready){
             const {readShopCatalogue,resolveShopOffer}=await import('../server/commerce/shop.mjs');
             const {createCommerceTransaction}=await import('../server/commerce/transaction.mjs');
+            const {readTavern}=await import('../server/commerce/tavern.mjs');
+            auth.tavernRead=(accountId,placeId)=>readTavern(pool,accountId,placeId);
             auth.commerceRead=(accountId,placeId)=>readShopCatalogue(pool,accountId,placeId);
             auth.commercePurchase=createCommerceTransaction({pool,resolveOffer:resolveShopOffer});
           }
