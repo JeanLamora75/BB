@@ -1,8 +1,8 @@
 const node=(tag,cls,label)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(label)n.textContent=label;return n;};
 const money=n=>new Intl.NumberFormat('fr-FR').format(n)+' PO';
-export function createTavernView({map}){
- let view,controller,focus;
- function close(){controller?.abort();view?.remove();view=null;map.hidden=false;focus?.focus();}
+export function createTavernView({map,onPurchase=()=>{}}){
+ let view,controller,focus,pending=null;
+ function close(){if(pending)return;controller?.abort();view?.remove();view=null;map.hidden=false;focus?.focus();}
  async function open(place){
   if(view||map.hidden)return;
   focus=document.activeElement;controller=new AbortController();const signal=controller.signal;
@@ -16,13 +16,41 @@ export function createTavernView({map}){
    const data=await response.json();if(!response.ok)throw Error(data.error||'Taverne indisponible');if(signal.aborted)return;
    title.textContent=data.name||place.name;
    art.src='/assets/places/'+(/^[a-z0-9_-]+\.webp$/.test(data.illustration??'')?data.illustration:'tavern-interior.webp');
+   const buttons=[];
+   const update=()=>{back.disabled=!!pending;for(const {button,action} of buttons)button.disabled=!!pending||!data.enabled||action.price===null||Number(data.treasury)<action.price;};
    for(const action of data.actions){
     const eat=action.code==='eat',label=eat?'Faire manger l’équipe':'Payer une tournée à l’équipe';
     const button=node('button','wm-tavern-action'),icon=node('img'),copy=node('span');icon.alt='';icon.src='/assets/places/'+(eat?'tavern-meal.webp':'tavern-drinks.webp');icon.onerror=()=>icon.remove();
     copy.append(node('strong','',label),node('small','',action.price===null?'Tarif non configuré':money(action.price)));
-    button.type='button';button.append(icon,copy,node('span','wm-tavern-chevron','›'));button.disabled=true;actions.append(button);
+    button.type='button';button.append(icon,copy,node('span','wm-tavern-chevron','›'));buttons.push({button,action});actions.append(button);
+    button.onclick=()=>{
+     if(pending)return;
+     const dialog=node('dialog','wm-shop-confirm'),cancel=node('button','','Annuler'),confirm=node('button','wm-shop-buy','Confirmer');
+     cancel.type=confirm.type='button';dialog.append(node('h3','',label),node('p','',money(action.price)),cancel,confirm);view.append(dialog);
+     cancel.onclick=()=>dialog.close();dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+     confirm.onclick=()=>{
+      if(pending)return;dialog.close();pending={commandId:crypto.randomUUID(),placeId:place.id,action:action.code,price:String(action.price),csrf:data.csrf};update();
+      let submitting=false;
+      async function submit(){
+       if(submitting||!pending)return;submitting=true;status.textContent='Prestation en cours…';
+       try{
+        const response=await fetch('/api/tavern',{method:'POST',credentials:'same-origin',cache:'no-store',body:new URLSearchParams(pending)});const result=await response.json();
+        if(!response.ok){if(!result.definitive)throw Error('Résultat non confirmé');pending=null;status.textContent=result.error||'Prestation refusée';update();return;}
+        pending=null;data.treasury=result.treasury;status.textContent='Prestation effectuée. Trésorerie : '+money(result.treasury);
+        for(const event of result.events??[]){
+         const morale=(event.trace??[]).filter(t=>t.key==='morale'&&Number.isFinite(t.before)&&Number.isFinite(t.after));
+         const delta=morale.reduce((sum,t)=>sum+t.after-t.before,0);
+         if(morale.length)status.append(node('p','','Variation totale du moral : '+(delta>0?'+':'')+delta));
+         if(event.treasuryDelta)status.append(node('p','','Événement financier : '+(event.treasuryDelta>0?'+':'−')+money(Math.abs(event.treasuryDelta))));
+        }
+        update();onPurchase(result);
+       }catch{status.textContent='Résultat non confirmé. ';const retry=node('button','','Réessayer');retry.type='button';retry.onclick=submit;status.append(retry);}finally{submitting=false;}
+      }
+      submit();
+     };dialog.showModal();
+    };
    }
-   status.textContent='Prestations en attente de raccordement au moteur d’effets.';
+   update();status.textContent=data.enabled?'Choisissez une prestation.':'Prestations indisponibles.';
   }catch(e){if(!signal.aborted)status.textContent=e.message;}
  }
  return {open,close};
