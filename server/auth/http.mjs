@@ -42,7 +42,7 @@ async function fields(req) {
   return out;
 }
 
-export function createAuthHandler({store, clubInitialization=null, lineupService=null, trainingService=null, travelRead=null, travelCommand=null, recruitmentRead=null, recruitmentPurchase=null, tavernRead=null, tavernCommand=null, commerceRead=null, commercePurchase=null, mailer=null, secure=false, now=Date.now}={}) {
+export function createAuthHandler({store, clubInitialization=null, lineupService=null, trainingService=null, travelRead=null, travelCommand=null, recruitmentRead=null, recruitmentPurchase=null, tavernRead=null, tavernCommand=null, pendingEventRead=null, pendingEventCommand=null, commerceRead=null, commercePurchase=null, mailer=null, secure=false, now=Date.now}={}) {
   const allow = limiter({now});
   const allowIp = limiter({now,keyLimit:20,globalLimit:40});
   const cookieOptions={secure};
@@ -133,6 +133,22 @@ export function createAuthHandler({store, clubInitialization=null, lineupService
     }
     if(route.kind==='private-api') {
       if(!session) return json(401,{error:'authentication_required'});
+      if(path==='/api/events/pending'){
+        if(!session.initialized_at)return json(403,{error:'forbidden'});
+        if(!pendingEventRead||!pendingEventCommand)return json(503,{error:'Événements interactifs indisponibles'});
+        try{
+          if(req.method==='GET'){
+            const csrf=cookie(req,csrfName),value=validToken(csrf)?csrf:token();
+            return send(req,res,200,JSON.stringify({event:await pendingEventRead(session.account_id),csrf:value}),'application/json; charset=utf-8',{'Set-Cookie':set(csrfName,value,3600)});
+          }
+          if(req.method!=='POST')return methodDenied();
+          if(req.headers.origin!==origin)throw error(403);
+          const data=await fields(req);
+          if(!validToken(data.csrf)||!equal(data.csrf,cookie(req,csrfName)))throw error(403);
+          if(!/^\d+$/.test(data.version??''))throw error(400);
+          return json(200,await pendingEventCommand({accountId:session.account_id,commandId:data.commandId,eventId:data.eventId,version:Number(data.version),choiceCode:data.choiceCode}));
+        }catch(e){if([400,403,404,409].includes(e.status)||e.code==='P0001')return json(e.status??409,{error:e.message,definitive:true});throw e;}
+      }
       if(path==='/api/tavern'){
         if(!session.initialized_at)return json(403,{error:'forbidden'});
         if(req.method==='POST'){
