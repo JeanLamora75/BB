@@ -100,8 +100,11 @@ export function createTavernView({map,onPurchase=()=>{}}){
      };dialog.showModal();
     };
    }
-   update();status.textContent=data.enabled?'Choisissez une prestation.':'Prestations indisponibles.';
+   const enabled=data.enabled;data.enabled=false;update();status.textContent='Vérification des événements en cours…';
    const resumed=await fetch('/api/events/pending',{credentials:'same-origin',cache:'no-store',signal});
+   if(signal.aborted)return;
+   if(!resumed.ok){status.textContent='Impossible de vérifier les événements en cours.';return;}
+   data.enabled=enabled;update();status.textContent=data.enabled?'Choisissez une prestation.':'Prestations indisponibles.';
    if(resumed.ok&&!signal.aborted){const saved=await resumed.json();if(saved.event?.origin==='tavern'&&saved.event.placeId===place.id)showChoice(saved.event,saved.csrf);else if(saved.event){pending={eventId:saved.event.eventId};update();back.disabled=false;back.onclick=()=>{pending=null;close();};status.textContent='Reprenez votre événement dans son établissement d’origine.';}}
   }catch(e){if(!signal.aborted)status.textContent=e.message;}
  }
