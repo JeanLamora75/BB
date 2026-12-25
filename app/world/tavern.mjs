@@ -38,9 +38,12 @@ export function createTavernView({map,onPurchase=()=>{}}){
         if(!response.ok){if(!result.definitive)throw Error('Résultat non confirmé');pending=null;status.textContent=result.error||'Prestation refusée';update();return;}
         pending=null;data.treasury=result.treasury;status.textContent='Prestation effectuée. Trésorerie : '+money(result.treasury);
         for(const event of result.events??[]){
+         const appendImage=src=>{if(typeof src!=='string'||!/^\/assets\/ui\/illustrations\/[a-z0-9-]+\.webp$/.test(src))return;const img=node('img','wm-tavern-event-art');img.alt='';img.onerror=()=>img.remove();img.src=src;status.append(img);};
          if(event.name)status.append(node('h3','wm-tavern-event-title',event.name));
+         appendImage(event.openingImage);
          if(event.opening)status.append(node('p','',event.opening));
-         for(const outcome of event.outcomes??[]){if(outcome.name)status.append(node('strong','',outcome.name));if(outcome.description)status.append(node('p','',outcome.description));}
+         for(const outcome of event.outcomes??[]){appendImage(outcome.image);if(outcome.name)status.append(node('strong','',outcome.name));if(outcome.description)status.append(node('p','',outcome.description));}
+         appendImage(event.closingImage);
          if(event.closing)status.append(node('p','',event.closing));
          const morale=(event.trace??[]).filter(t=>t.key==='morale'&&Number.isFinite(t.before)&&Number.isFinite(t.after));
          const delta=morale.reduce((sum,t)=>sum+t.after-t.before,0);
