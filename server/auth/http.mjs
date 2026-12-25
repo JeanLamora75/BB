@@ -42,7 +42,7 @@ async function fields(req) {
   return out;
 }
 
-export function createAuthHandler({store, clubInitialization=null, lineupService=null, trainingService=null, travelRead=null, travelCommand=null, recruitmentRead=null, recruitmentPurchase=null, tavernRead=null, commerceRead=null, commercePurchase=null, mailer=null, secure=false, now=Date.now}={}) {
+export function createAuthHandler({store, clubInitialization=null, lineupService=null, trainingService=null, travelRead=null, travelCommand=null, recruitmentRead=null, recruitmentPurchase=null, tavernRead=null, tavernCommand=null, commerceRead=null, commercePurchase=null, mailer=null, secure=false, now=Date.now}={}) {
   const allow = limiter({now});
   const allowIp = limiter({now,keyLimit:20,globalLimit:40});
   const cookieOptions={secure};
@@ -135,11 +135,21 @@ export function createAuthHandler({store, clubInitialization=null, lineupService
       if(!session) return json(401,{error:'authentication_required'});
       if(path==='/api/tavern'){
         if(!session.initialized_at)return json(403,{error:'forbidden'});
+        if(req.method==='POST'){
+          if(!tavernCommand)return json(503,{error:'Prestation indisponible',definitive:true});
+          try{
+            if(req.headers.origin!==origin)throw error(403);
+            const data=await fields(req);
+            if(!validToken(data.csrf)||!equal(data.csrf,cookie(req,csrfName)))throw error(403);
+            if(!/^\d+$/.test(data.price??''))throw error(400);
+            return json(200,await tavernCommand({accountId:session.account_id,commandId:data.commandId,placeId:data.placeId,action:data.action,expectedPrice:Number(data.price)}));
+          }catch(e){if([400,403,404,409].includes(e.status)||e.code==='P0001')return json(e.status??409,{error:e.message,definitive:true});throw e;}
+        }
         if(req.method!=='GET')return methodDenied();
         if(!tavernRead)return json(503,{error:'Taverne indisponible'});
         const placeId=new URL(req.url,origin).searchParams.get('placeId');
         if(!placeId||placeId.length>200)return json(400,{error:'Localité invalide'});
-        try{return json(200,await tavernRead(session.account_id,placeId));}catch(e){if([403,404,409].includes(e.status))return json(e.status,{error:e.message});throw e;}
+        try{const csrf=cookie(req,csrfName),value=validToken(csrf)?csrf:token();return send(req,res,200,JSON.stringify({...await tavernRead(session.account_id,placeId),enabled:!!tavernCommand,csrf:value}),'application/json; charset=utf-8',{'Set-Cookie':set(csrfName,value,3600)});}catch(e){if([403,404,409].includes(e.status))return json(e.status,{error:e.message});throw e;}
       }
       if(['/api/commerce/catalogue','/api/commerce/purchase'].includes(path)){
         if(!session.initialized_at)return json(403,{error:'forbidden'});
