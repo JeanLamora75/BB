@@ -185,7 +185,7 @@ async function start() {
     } catch(error) { qualificationError = error.message; }
   }
   let travelOptions=await readTravelOptions();
-  const tavernView=createTavernView({map:document.querySelector('.map-section')});
+  const tavernView=createTavernView({map:document.querySelector('.map-section'),onPurchase:result=>{if(travelOptions)travelOptions.treasury=result.treasury;if(window.parent!==window)window.parent.postMessage({type:'roughby:travel-settled'},location.origin);}});
   const shopView=createShopView({map:document.querySelector('.map-section'),onPurchase:result=>{if(travelOptions)travelOptions.treasury=result.treasury;if(window.parent!==window)window.parent.postMessage({type:'roughby:travel-settled'},location.origin);}});
   let confirmingDestinationId=null;
   let travelBusy=false, travelResult=null, departureCommand=null, choiceCommand=null, travelMessage='';
