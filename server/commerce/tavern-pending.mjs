@@ -18,6 +18,8 @@ export async function resumeTavernEvent(db,{accountId,state,choiceCode}){
  const resolved=await resumePlaceEvent(db,{config,resolution,choiceCode});
  if(resolved.status==='pending_choice')return {resolution:resolved.resolution,result:{action,price,...await tavernChoiceView(config,resolved.resolution,resolved.choices)}};
  const morale=Object.fromEntries(resolved.roster.filter(p=>rows.find(r=>r.id===p.id)?.morale!==p.morale).map(p=>[p.id,p.morale]));
+ // Release the logical guard only inside the same locked transaction.
+ await db.query('SELECT bb_game.save_pending_event($1::uuid,$2::uuid,$3::integer,NULL)',[accountId,state.id,state.version]);
  const {rows:[settled]}=await db.query('SELECT bb_game.settle_tavern_service($1::uuid,$2,$3::integer,$4::integer,$5::jsonb) AS treasury',[accountId,placeId,price,resolved.treasuryDelta,JSON.stringify(morale)]);
- return {result:{action,price,treasury:settled.treasury,events:[resolved]}};
+ return {cleared:true,result:{action,price,treasury:settled.treasury,events:[resolved]}};
 }
