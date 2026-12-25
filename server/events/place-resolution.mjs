@@ -4,7 +4,7 @@ const unsupported=()=>Object.assign(Error('Événement nécessitant une résolut
 // The caller must persist the returned delta atomically with the triggering action.
 export async function resolvePlaceTreasuryEvent(db,{config,treasury,roster,now=Date.now()}){
  const {event,plans,effects,conditions,startEffects,endEffects}=config;
- if(event.condition_code||Number(event.cooldown_days)!==0||event.presentation_mode==='immersive'||Object.keys(conditions).length)throw unsupported();
+ if(Number(event.cooldown_days)!==0||event.presentation_mode==='immersive'||(roster?Object.values(conditions).some(c=>c.target!=='team'||c.metric!=='treasury'):event.condition_code||Object.keys(conditions).length))throw unsupported();
  if(Object.values(plans).some(plan=>plan.resolution.method==='choice'))throw unsupported();
  const supported=e=>e&&e.type==='stat_delta'&&(e.target==='team'&&e.metric==='treasury'||Array.isArray(roster)&&e.target==='all_characters'&&e.metric==='morale')&&e.modality==='instant'&&Number.isSafeInteger(e.value)&&e.reference_code===null;
  if(![...startEffects,...endEffects,...Object.values(effects)].every(supported))throw unsupported();
