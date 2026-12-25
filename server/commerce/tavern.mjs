@@ -1,3 +1,5 @@
+import {beginPendingEvent,lockPendingEvent} from '../events/pending-event.mjs';
+import {tavernChoiceView} from './tavern-pending.mjs';
 import {evaluateCondition} from '../../src/data-studio/services/events.mjs';
 import {initialState,snapshot,validateState} from '../../src/data-studio/services/simulation.mjs';
 import {resolveEventIllustration} from '../../src/events/illustrations.mjs';
@@ -26,13 +28,14 @@ export async function readTavern(db,accountId,placeId){
 }
 
 const fail=(message,status=409)=>Object.assign(Error(message),{status});
-export function createTavernCommand(pool){
+export function createTavernCommand(pool,{interactive=false}={}){
  return async ({accountId,commandId,placeId,action,expectedPrice})=>{
   if(!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(commandId??'')||!['eat','drink'].includes(action)||typeof placeId!=='string'||!placeId.length||placeId.length>200||!Number.isSafeInteger(expectedPrice)||expectedPrice<0)throw fail('Commande invalide',400);
   const hash=createHash('sha256').update(JSON.stringify(['tavern',placeId,action,expectedPrice])).digest('hex');
   return transaction(pool,async db=>{
    const {rows:[prior]}=await db.query('SELECT bb_game.read_command_receipt($1::uuid,$2::uuid) AS receipt',[accountId,commandId]);
    if(prior?.receipt){if(prior.receipt.request_hash!==hash)throw fail('Commande déjà utilisée');return prior.receipt.result;}
+   if(await lockPendingEvent(db,accountId))throw fail('Un événement est déjà en cours');
    const {club,place,params}=await readTavernConfig(db,accountId,placeId);
    const price=params[action==='eat'?'meal_price':'drink_price'];
    if(!Number.isSafeInteger(price)||price<0||price!==expectedPrice)throw fail('Le prix a changé');
@@ -62,7 +65,13 @@ export function createTavernCommand(pool){
    const label=key=>key?translate(bundle,'fr',key).text:null;
    for(const event of selected){
     const config=await loadPlaceEventConfiguration(db,event);
-    const resolved=await resolvePlaceTreasuryEvent(db,{config,treasury,roster});
+    const resolved=await resolvePlaceTreasuryEvent(db,{config,treasury,roster,allowChoice:interactive&&selected.length===1});
+    if(resolved.status==='pending_choice'){
+     const pending=await beginPendingEvent(db,{accountId,origin:'tavern',configuration:config,resolution:resolved.resolution,context:{placeId,action,price,balance,originalRoster:rows}});
+     const result={action,price,eventId:pending.id,version:pending.version,completed:false,...await tavernChoiceView(config,resolved.resolution,resolved.choices)};
+     await db.query('SELECT bb_game.record_command_receipt($1::uuid,$2::uuid,$3,$4::jsonb)',[accountId,commandId,hash,JSON.stringify(result)]);
+     return result;
+    }
     const codes=[event.opening_illustration_code,event.closing_illustration_code,...Object.values(config.plans).flatMap(plan=>plan.outcomes.map(o=>o.illustration_code))].filter(Boolean);
     const {rows:images}=codes.length?await db.query('SELECT code,filename FROM public.event_illustrations WHERE code=ANY($1::text[])',[codes]):{rows:[]};
     const catalog=Object.fromEntries(images.map(i=>[i.code,i.filename]));
