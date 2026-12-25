@@ -44,10 +44,12 @@ export function createTavernCommand(pool){
    const selected=selectPlaceEvents({placeEvents:[...merged.values()].map(e=>({...e,eligible:true})),context:action});
    if(!selected.length)throw fail('Aucun événement de prestation configuré');
    const events=[];
+   const bundle=await loadLocalization();
+   const label=key=>key?translate(bundle,'fr',key).text:null;
    for(const event of selected){
     const config=await loadPlaceEventConfiguration(db,event);
     const resolved=await resolvePlaceTreasuryEvent(db,{config,treasury,roster});
-    treasury+=resolved.treasuryDelta;roster=resolved.roster;events.push(resolved);
+    treasury+=resolved.treasuryDelta;roster=resolved.roster;events.push({...resolved,name:label(event.name_key),opening:label(event.opening_description_key),closing:label(event.closing_description_key),outcomes:(resolved.cascade??[]).map(entry=>{const outcome=config.plans[entry.resolution_code]?.outcomes.find(o=>o.code===entry.outcome_code);return {name:label(outcome?.name_key),description:label(outcome?.description_key)};})});
    }
    const morale=Object.fromEntries(roster.filter(p=>rows.find(r=>r.id===p.id).morale!==p.morale).map(p=>[p.id,p.morale]));
    const {rows:[settled]}=await db.query('SELECT bb_game.settle_tavern_service($1::uuid,$2,$3::integer,$4::integer,$5::jsonb) AS treasury',[accountId,placeId,price,treasury-(balance-price),JSON.stringify(morale)]);
