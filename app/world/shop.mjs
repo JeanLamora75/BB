@@ -37,14 +37,17 @@ export function createShopView({map,onPurchase=()=>{}}){
      cancel.onclick=()=>dialog.close();dialog.addEventListener('close',()=>dialog.remove(),{once:true});
      confirm.onclick=async()=>{
       if(pending)return;dialog.close();pending={commandId:crypto.randomUUID(),placeId:place.id,itemCode:offer.itemCode,price:String(offer.price),quantity:'1',csrf:data.csrf};update();
+      let submitting=false;
       async function submit(){
+       if(submitting||!pending)return;
+       submitting=true;
        status.textContent='Achat en cours…';
        try{
         const response=await fetch('/api/commerce/purchase',{method:'POST',credentials:'same-origin',cache:'no-store',body:new URLSearchParams(pending)});
         const result=await response.json();
         if(!response.ok){if(!result.definitive)throw Error('Résultat non confirmé');pending=null;status.textContent=result.error||'Achat refusé';update();return;}
         pending=null;data.treasury=result.treasury;treasury.textContent=money(result.treasury);status.textContent='Achat effectué.';update();onPurchase(result);
-       }catch{status.textContent='Résultat non confirmé. ';const retry=el('button','','Réessayer');retry.type='button';retry.onclick=submit;status.append(retry);}
+       }catch{status.textContent='Résultat non confirmé. ';const retry=el('button','','Réessayer');retry.type='button';retry.onclick=submit;status.append(retry);}finally{submitting=false;}
       }
       await submit();
      };
