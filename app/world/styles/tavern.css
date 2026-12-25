@@ -10,3 +10,6 @@
 .wm-tavern-action small{display:block;color:#53351b}
 .wm-tavern-chevron{margin-left:auto;font-size:2rem}
 .wm-tavern-events{margin-top:auto;width:min(95%,760px);padding:.75rem;text-align:center;background:#f4dfae;color:#741b17;border:3px double #a77a31;border-radius:6px}
+
+.wm-tavern-events{max-height:35%;overflow:auto;min-height:0;box-sizing:border-box}
+.wm-tavern-events p,.wm-tavern-event-title{margin:.25rem 0}
