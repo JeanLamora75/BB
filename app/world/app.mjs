@@ -1,3 +1,4 @@
+import {createShopView} from './shop.mjs';
 import { renderTravelRoutes, renderV3TravelRoutes } from '../../dist/world/presentation/road-layer.mjs';
 import { WorldRepository } from '../../dist/world/repository.js';
 import { Navigation } from '../../dist/world/navigation.js';
@@ -183,6 +184,7 @@ async function start() {
     } catch(error) { qualificationError = error.message; }
   }
   let travelOptions=await readTravelOptions();
+  const shopView=createShopView({map:document.querySelector('.map-section'),onPurchase:result=>{if(travelOptions)travelOptions.treasury=result.treasury;if(window.parent!==window)window.parent.postMessage({type:'roughby:travel-settled'},location.origin);}});
   let confirmingDestinationId=null;
   let travelBusy=false, travelResult=null, departureCommand=null, choiceCommand=null, travelMessage='';
   if(travelOptions&&!isLab&&!isFounding){
@@ -615,6 +617,11 @@ async function start() {
       subtitle.textContent = type;
       label.append(name,subtitle);
       row.append(icon,label);
+      if(!isLab&&!isFounding&&place.type==='shop'){
+        row.tabIndex=0;row.setAttribute('role','button');row.classList.add('wm-shop-entry');
+        row.addEventListener('click',()=>shopView.open(place));
+        row.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();shopView.open(place);}});
+      }
       list.append(row);
     }
     panel.append(list);
