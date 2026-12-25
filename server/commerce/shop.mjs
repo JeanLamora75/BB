@@ -6,9 +6,9 @@ export async function readShopOffers(db,accountId,placeId){
  const club=await readTravelClub(db,accountId);
  const {rows:[pending]}=await db.query('SELECT bb_game.lock_pending_travel($1::uuid) AS value',[accountId]);
  if(pending?.value)throw fail('Voyage en cours');
- const {rows:[place]}=await db.query("SELECT * FROM public.places WHERE id=$1 AND destination_id=$2 AND place_type_code='shop'",[placeId,club.current_destination_id]);
+ const {rows:[place]}=await db.query("SELECT id,destination_id,place_type_code,template_code,name_key,description_key,illustration_file,parameters FROM public.places WHERE id=$1 AND destination_id=$2 AND place_type_code='shop'",[placeId,club.current_destination_id]);
  if(!place)throw fail('Commerce inaccessible',404);
- const {rows:[template]}=place.template_code?await db.query('SELECT * FROM public.place_templates WHERE code=$1',[place.template_code]):{rows:[]};
+ const {rows:[template]}=place.template_code?await db.query('SELECT code,parameters FROM public.place_templates WHERE code=$1',[place.template_code]):{rows:[]};
  const {rows}=await db.query('SELECT pi.place_id,pi.template_code,pi.item_code,pi.selection_weight,pi.price_modifier,i.name_key,i.kind,i.price,i.icon_file,i.illustration_file FROM public.place_items pi JOIN public.items i ON i.code=pi.item_code WHERE pi.place_id=$1 OR pi.template_code=$2',[place.id,place.template_code]);
  const catalogue=selectOffers({place,template,templateItems:rows.filter(r=>r.place_id===null),placeItems:rows.filter(r=>r.place_id===place.id)});
  return {place,club,...catalogue};
