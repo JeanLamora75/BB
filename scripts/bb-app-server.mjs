@@ -86,7 +86,16 @@ if (!/^\d+$/.test(rawPort) || Number(rawPort) > 65535) {
             const {readTavern,createTavernCommand}=await import('../server/commerce/tavern.mjs');
             auth.tavernRead=(accountId,placeId)=>readTavern(pool,accountId,placeId);
             const {rows:[tavernReady]}=await pool.query("SELECT coalesce(has_function_privilege(current_user,to_regprocedure('bb_game.settle_tavern_service(uuid,text,integer,integer,jsonb)'),'EXECUTE'),false) AS ready");
-            if(tavernReady.ready)auth.tavernCommand=createTavernCommand(pool);
+            if(tavernReady.ready){
+              const {rows:[eventReady]}=await pool.query("SELECT coalesce(has_function_privilege(current_user,to_regprocedure('bb_game.lock_pending_event(uuid)'),'EXECUTE'),false) AND coalesce(has_function_privilege(current_user,to_regprocedure('bb_game.save_pending_event(uuid,uuid,integer,jsonb)'),'EXECUTE'),false) AND EXISTS(SELECT 1 FROM pg_catalog.pg_trigger WHERE tgname='guard_pending_event_club' AND tgrelid='bb_game.clubs'::regclass AND tgenabled IN ('O','A')) AND EXISTS(SELECT 1 FROM pg_catalog.pg_trigger WHERE tgname='guard_pending_event_player' AND tgrelid='public.players'::regclass AND tgenabled IN ('O','A')) AS ready");
+              if(eventReady.ready){
+                const {readPendingEvent,createPendingEventCommand}=await import('../server/events/pending-event.mjs');
+                const {resumeTavernEvent}=await import('../server/commerce/tavern-pending.mjs');
+                auth.pendingEventRead=accountId=>readPendingEvent(pool,accountId);
+                auth.pendingEventCommand=createPendingEventCommand({pool,handlers:{tavern:resumeTavernEvent}});
+                auth.tavernCommand=createTavernCommand(pool,{interactive:true});
+              }
+            }
             auth.commerceRead=(accountId,placeId)=>readShopCatalogue(pool,accountId,placeId);
             auth.commercePurchase=createCommerceTransaction({pool,resolveOffer:resolveShopOffer});
           }
