@@ -9,9 +9,9 @@ export async function lockPendingEvent(db,accountId){
 async function save(db,accountId,id,version,state){
  await db.query('SELECT bb_game.save_pending_event($1::uuid,$2::uuid,$3::integer,$4::jsonb)',[accountId,id,version,state===null?null:JSON.stringify(state)]);
 }
-export async function beginPendingEvent(db,{accountId,origin,configuration,resolution,context}){
+export async function beginPendingEvent(db,{accountId,origin,configuration,resolution,context,view}){
  if(await lockPendingEvent(db,accountId))throw fail('Un événement est déjà en cours');
- const state={id:randomUUID(),version:1,origin,configuration,resolution,context};
+ const state={id:randomUUID(),version:1,origin,configuration,resolution,context,view};
  await save(db,accountId,state.id,0,state);
  return state;
 }
@@ -30,7 +30,7 @@ export function createPendingEventCommand({pool,handlers}){
    if(typeof handler!=='function')throw fail('Origine événementielle non prise en charge');
    const outcome=await handler(db,{accountId,state,choiceCode});
    if(!outcome||typeof outcome.result!=='object'||outcome.result===null)throw fail('Résultat événementiel invalide');
-   const next=outcome.resolution?{...state,version:version+1,resolution:outcome.resolution}:null;
+   const next=outcome.resolution?{...state,version:version+1,resolution:outcome.resolution,view:outcome.result}:null;
    if(outcome.cleared===true){if(next||await lockPendingEvent(db,accountId))throw fail('Clôture événementielle invalide');}
    else await save(db,accountId,state.id,version,next);
    const result={...outcome.result,eventId:state.id,version:next?.version??version,completed:next===null};
@@ -38,4 +38,8 @@ export function createPendingEventCommand({pool,handlers}){
    return result;
   });
  };
+}
+
+export async function readPendingEvent(pool,accountId){
+ return transaction(pool,async db=>{const state=await lockPendingEvent(db,accountId);return state?{eventId:state.id,version:state.version,origin:state.origin,placeId:state.context?.placeId,completed:false,...state.view}:null;});
 }
