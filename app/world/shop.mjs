@@ -28,7 +28,7 @@ export function createShopView({map,onPurchase=()=>{}}){
    for(const offer of data.offers){
     const row=el('article','wm-shop-item'),copy=el('div','wm-shop-copy'),buy=el('button','wm-shop-buy','Acheter');
     const icon=asset('/assets/items/',offer.icon);if(icon){const img=el('img');img.src=icon;img.alt='';img.onerror=()=>img.remove();row.append(img);}
-    copy.append(el('strong','',offer.name));if(offer.description)copy.append(el('p','',offer.description));copy.append(el('span','wm-shop-price',money(offer.price)));
+    copy.append(el('strong','',offer.name));if(offer.description)copy.append(el('p','',offer.description));else if(offer.kind==='consumable'||offer.kind==='equipment')copy.append(el('p','',offer.kind==='consumable'?'Consommable':'Équipement'));copy.append(el('span','wm-shop-price',money(offer.price)));
     buy.type='button';row.append(copy,buy);list.append(row);buttons.push({button:buy,offer});
     buy.onclick=()=>{
      if(pending)return;
