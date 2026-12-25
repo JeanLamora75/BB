@@ -1,5 +1,8 @@
 import {readTravelClub} from '../club/travel-read.mjs';
 import {selectOffers} from './offers.mjs';
+import {readPlaceEventCandidates,loadPlaceEventConfiguration} from '../events/place-config.mjs';
+import {selectPlaceEvents} from '../events/place-selection.mjs';
+import {resolvePlaceTreasuryEvent} from '../events/place-resolution.mjs';
 import {loadLocalization,translate} from '../../src/data-studio/services/localization.mjs';
 const fail=(message,status=409)=>Object.assign(Error(message),{status});
 export async function readShopOffers(db,accountId,placeId){
@@ -22,9 +25,22 @@ export async function readShopCatalogue(db,accountId,placeId){
 export async function resolveShopOffer(db,{accountId,context,sourceId,itemCode,quantity}){
  if(context!=='shop')return null;
  const {offers,place}=await readShopOffers(db,accountId,sourceId);
- const {rows:[events]}=await db.query("SELECT EXISTS(SELECT 1 FROM public.place_events WHERE (place_id=$1 OR template_code=$2) AND context_code='purchase') AS configured",[place.id,place.template_code]);
- if(events.configured)throw fail('Événements commerciaux non encore pris en charge');
  const offer=offers.find(o=>o.item_code===itemCode);
  if(!offer||(offer.kind==='equipment'&&quantity!==1))return null;
- return {itemCode,unitPrice:offer.price,available:true};
+ const candidates=await readPlaceEventCandidates(db,{placeId:place.id,templateCode:place.template_code,context:'purchase'});
+ const merged=new Map([...candidates.templateEvents,...candidates.placeEvents].map(e=>[e.event_code,e]));
+ for(const e of merged.values()){
+  if(e.condition_code||Number(e.cooldown_days)!==0||e.presentation_mode==='immersive')throw fail('Événement commercial non encore pris en charge');
+ }
+ const selected=selectPlaceEvents({placeEvents:[...merged.values()].map(e=>({...e,eligible:true})),context:'purchase'});
+ return {itemCode,unitPrice:offer.price,available:true,afterPurchase:async(client,result)=>{
+  result.events=[];
+  for(const event of selected){
+   const config=await loadPlaceEventConfiguration(client,event);
+   const resolved=await resolvePlaceTreasuryEvent(client,{config,treasury:Number(result.treasury)});
+   const {rows:[row]}=await client.query('SELECT bb_game.settle_commerce_event_treasury($1::uuid,$2::integer) AS treasury',[accountId,resolved.treasuryDelta]);
+   result.treasury=Number(row.treasury);
+   result.events.push(resolved);
+  }
+ }};
 }
