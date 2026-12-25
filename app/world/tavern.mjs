@@ -19,6 +19,31 @@ export function createTavernView({map,onPurchase=()=>{}}){
    art.src='/assets/places/'+(/^[a-z0-9_-]+\.webp$/.test(data.illustration??'')?data.illustration:'tavern-interior.webp');
    const buttons=[];
    const update=()=>{back.disabled=!!pending;for(const {button,action} of buttons)button.disabled=!!pending||!data.enabled||action.price===null||Number(data.treasury)<action.price;};
+   function showChoice(initial,csrf){
+    let current=initial,request=null;
+    pending={eventId:current.eventId};update();
+    const modal=createEventModal({onAction:async action=>{
+     if(action.type==='acknowledge'){modal.closeAfterCompletion(true);pending=null;update();return;}
+     if(action.type!=='choice')return;
+     if(request&&request.choiceCode!==action.code)throw Error('Réessayez le choix précédent');
+     request??={commandId:crypto.randomUUID(),eventId:current.eventId,version:String(current.version),choiceCode:action.code,csrf};
+     const response=await fetch('/api/events/pending',{method:'POST',credentials:'same-origin',cache:'no-store',body:new URLSearchParams(request)});
+     const result=await response.json();
+     if(!response.ok){if(result.definitive)request=null;throw Error(result.error||'Choix non confirmé');}
+     request=null;current=result;
+     if(result.completed){
+      data.treasury=result.treasury;onPurchase(result);
+      status.textContent='Prestation effectuée. Trésorerie : '+money(result.treasury);
+      const consequences=(result.events??[]).flatMap(e=>{
+       const morale=(e.trace??[]).filter(t=>t.key==='morale'&&Number.isFinite(t.before)&&Number.isFinite(t.after));
+       return morale.length?[{label:'Variation totale du moral : '+morale.reduce((sum,t)=>sum+t.after-t.before,0)}]:[];
+      });
+      modal.present({status:'COMPLETED',narrative:{heading:'Prestation terminée',consequences},summary:{rows:[{label:'Trésorerie',value:money(result.treasury)}]},progression:{type:'acknowledge',label:'Retour à la taverne'}});
+     }else present();
+    }});
+    function present(){modal.present({status:'CHOICE',narrative:{heading:current.heading??'Événement'},choices:current.choices??[],resources:{treasury:Number(current.treasury)}});}
+    present();modal.open();
+   }
    for(const action of data.actions){
     const eat=action.code==='eat',label=eat?'Faire manger l’équipe':'Payer une tournée à l’équipe';
     const button=node('button','wm-tavern-action'),icon=node('img'),copy=node('span');icon.alt='';icon.src='/assets/places/'+(eat?'tavern-meal.webp':'tavern-drinks.webp');icon.onerror=()=>icon.remove();
@@ -37,6 +62,7 @@ export function createTavernView({map,onPurchase=()=>{}}){
        try{
         const response=await fetch('/api/tavern',{method:'POST',credentials:'same-origin',cache:'no-store',body:new URLSearchParams(pending)});const result=await response.json();
         if(!response.ok){if(!result.definitive)throw Error('Résultat non confirmé');pending=null;status.textContent=result.error||'Prestation refusée';update();return;}
+        if(result.completed===false){showChoice(result,data.csrf);return;}
         pending=null;data.treasury=result.treasury;status.textContent='Prestation effectuée. Trésorerie : '+money(result.treasury);
         for(const event of result.events??[]){
          const appendImage=src=>{if(typeof src!=='string'||!/^\/assets\/ui\/illustrations\/[a-z0-9-]+\.webp$/.test(src))return;const img=node('img','wm-tavern-event-art');img.alt='';img.onerror=()=>img.remove();img.src=src;status.append(img);};
@@ -75,6 +101,8 @@ export function createTavernView({map,onPurchase=()=>{}}){
     };
    }
    update();status.textContent=data.enabled?'Choisissez une prestation.':'Prestations indisponibles.';
+   const resumed=await fetch('/api/events/pending',{credentials:'same-origin',cache:'no-store',signal});
+   if(resumed.ok&&!signal.aborted){const saved=await resumed.json();if(saved.event?.origin==='tavern'&&saved.event.placeId===place.id)showChoice(saved.event,saved.csrf);else if(saved.event){pending={eventId:saved.event.eventId};update();back.disabled=false;back.onclick=()=>{pending=null;close();};status.textContent='Reprenez votre événement dans son établissement d’origine.';}}
   }catch(e){if(!signal.aborted)status.textContent=e.message;}
  }
  return {open,close};
