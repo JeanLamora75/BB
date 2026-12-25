@@ -574,6 +574,7 @@ async function start() {
     panel.append(image);
   }
   function renderLocalityPanel(destination) {
+    panel.closest('#panel').dataset.locality = 'true';
     title.textContent = destination.americanName;
     $('panel-kind').textContent = 'Localité actuelle';
     appendLocalityPanorama(destination);
@@ -605,8 +606,14 @@ async function start() {
         else icon.hidden = true;
       });
       icon.src = base+code+'.webp';
+      const type = ({stadium:'Stade',tavern:'Taverne',shop:'Échoppe',healer:'Soigneur',customization:'Personnalisation',blacksmith:'Forge',apothecary:'Apothicaire',inn:'Auberge'})[place.type] ?? 'Établissement';
       const label = document.createElement('span');
-      label.textContent = place.name || (({stadium:'Stade',tavern:'Taverne',shop:'Échoppe',healer:'Soigneur',customization:'Personnalisation'})[place.type] ?? place.type);
+      label.className = 'wm-place-copy';
+      const name = document.createElement('strong');
+      name.textContent = place.name || type;
+      const subtitle = document.createElement('small');
+      subtitle.textContent = type;
+      label.append(name,subtitle);
       row.append(icon,label);
       list.append(row);
     }
@@ -734,6 +741,7 @@ async function start() {
     $('world-progress').hidden = view.kind !== 'world';
     $('world-segments').hidden = !isLab || view.kind !== 'world';
     $('panel-kind').textContent = (isLab?'Simulation · ':isFounding?'Fondation · ':'Voyage · ') + { world: 'Carte du monde', region: 'Région', destination: 'Destination', challenge: 'Défi simulé' }[view.kind];
+    delete panel.closest('#panel').dataset.locality;
     panel.replaceChildren(); drawMap();
     if (isTravelQualification) {
       $('panel-kind').textContent = 'Qualification des voyages';

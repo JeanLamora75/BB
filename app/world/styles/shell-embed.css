@@ -336,3 +336,57 @@ body[data-world-player="true"] .marker[data-art="true"][data-travel-selected="tr
 body[data-world-player="true"] .wm-travel-conditions .wm-metric-icon {
   display:block; width:32px; height:32px; flex:none;
 }
+
+/* Locality only: existing Roughby textures, compact header and independent list. */
+body.wm-medieval[data-world-player="true"] #panel.wm-panel[data-locality="true"] {
+  border:3px solid #a87b38; border-image:none; border-radius:7px;
+  box-shadow:inset 0 0 0 2px #f4d28a,inset 0 0 0 4px #91632e;
+  padding:10px; gap:0;
+}
+body.wm-medieval[data-world-player="true"] #panel[data-locality="true"] #panel-kind {
+  display:block; align-self:stretch; margin:0 12px 3px; padding:6px 8px;
+  background:#782b30 url("../../../assets/ui/textures/home-button-red.webp") center/cover;
+  border:1px solid #c69a50; border-radius:4px; color:#fff0ce;
+  text-transform:none; font:700 clamp(1rem,1.3vw,1.35rem)/1.15 Georgia,serif;
+  box-shadow:0 2px 3px #57351e55;
+}
+body.wm-medieval[data-world-player="true"] #panel[data-locality="true"] #panel-kind::before,
+body.wm-medieval[data-world-player="true"] #panel[data-locality="true"] #panel-kind::after { display:none; }
+body.wm-medieval[data-world-player="true"] #panel[data-locality="true"] #panel-title {
+  padding:3px 0 5px; flex-shrink:0; overflow-wrap:anywhere;
+}
+body.wm-medieval[data-world-player="true"] #panel[data-locality="true"] #panel-body { gap:7px; margin-top:3px; }
+body[data-world-player="true"] #panel[data-locality="true"] .wm-locality-panorama {
+  border:2px solid #a87b38; border-radius:3px; aspect-ratio:3/1;
+  box-shadow:0 1px 3px #57351e44;
+}
+body[data-world-player="true"] #panel[data-locality="true"] .wm-locality-heading {
+  margin:2px 0 0; padding:5px 8px; color:#fff0ce; background:#243342;
+  border:1px solid #a87b38; border-radius:3px;
+}
+body[data-world-player="true"] #panel[data-locality="true"] .wm-locality-places {
+  display:flex; flex-direction:column; gap:5px; padding:2px; scrollbar-width:thin;
+}
+body[data-world-player="true"] #panel[data-locality="true"] .wm-locality-places li {
+  flex:0 0 auto; min-height:64px; padding:5px 8px; gap:10px;
+  border:1px solid #b68b49; border-radius:4px;
+  background:linear-gradient(110deg,#f9e8c3aa,#dcb77a44);
+  box-shadow:inset 0 0 0 1px #fff0ce88;
+}
+body[data-world-player="true"] #panel[data-locality="true"] .wm-place-icon {
+  width:clamp(48px,3.5vw,64px); height:clamp(48px,3.5vw,64px);
+}
+body[data-world-player="true"] #panel[data-locality="true"] .wm-place-copy { display:grid; gap:3px; min-width:0; overflow-wrap:anywhere; }
+body[data-world-player="true"] #panel[data-locality="true"] .wm-place-copy strong { font-size:1.05rem; line-height:1.15; color:#392318; }
+body[data-world-player="true"] #panel[data-locality="true"] .wm-place-copy small { font-size:.85rem; font-style:italic; color:#694a31; }
+@media(hover:hover) {
+  body[data-world-player="true"] #panel[data-locality="true"] .wm-locality-places li:hover {
+    border-color:#c49a46; box-shadow:inset 0 0 12px #f5d47788,0 0 4px #b68b4955;
+  }
+}
+@media(min-width:851px) and (min-height:500px) {
+  body.wm-medieval[data-world-player="true"][data-mode="player"] #panel.wm-panel[data-locality="true"] { overflow:hidden; }
+  body[data-world-player="true"] #panel[data-locality="true"] #panel-body { flex:1 1 0; min-height:0; }
+  body[data-world-player="true"] #panel[data-locality="true"] #panel-body > :not(.wm-locality-places) { flex-shrink:0; }
+  body[data-world-player="true"] #panel[data-locality="true"] .wm-locality-places { flex:1 1 auto; overflow-y:auto; }
+}
