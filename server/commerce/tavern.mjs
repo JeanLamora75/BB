@@ -67,8 +67,9 @@ export function createTavernCommand(pool,{interactive=false}={}){
     const config=await loadPlaceEventConfiguration(db,event);
     const resolved=await resolvePlaceTreasuryEvent(db,{config,treasury,roster,allowChoice:interactive&&selected.length===1});
     if(resolved.status==='pending_choice'){
-     const pending=await beginPendingEvent(db,{accountId,origin:'tavern',configuration:config,resolution:resolved.resolution,context:{placeId,action,price,balance,originalRoster:rows}});
-     const result={action,price,eventId:pending.id,version:pending.version,completed:false,...await tavernChoiceView(config,resolved.resolution,resolved.choices)};
+     const view={action,price,...await tavernChoiceView(config,resolved.resolution,resolved.choices)};
+     const pending=await beginPendingEvent(db,{accountId,origin:'tavern',configuration:config,resolution:resolved.resolution,context:{placeId,action,price,balance,originalRoster:rows},view});
+     const result={action,price,eventId:pending.id,version:pending.version,completed:false,...view};
      await db.query('SELECT bb_game.record_command_receipt($1::uuid,$2::uuid,$3,$4::jsonb)',[accountId,commandId,hash,JSON.stringify(result)]);
      return result;
     }
