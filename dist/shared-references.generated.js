@@ -21,7 +21,15 @@ export const PLAYER_PROFILES = {
         "ag": 3,
         "av": 8,
         "cost": 50000,
-        "skills": []
+        "skills": [],
+        "normalAccess": [
+            "G"
+        ],
+        "doubleAccess": [
+            "A",
+            "S",
+            "P"
+        ]
     },
     "human_thrower": {
         "race": "human",
@@ -34,6 +42,14 @@ export const PLAYER_PROFILES = {
         "skills": [
             "SureHands",
             "Pass"
+        ],
+        "normalAccess": [
+            "G",
+            "P"
+        ],
+        "doubleAccess": [
+            "A",
+            "S"
         ]
     },
     "human_catcher": {
@@ -47,6 +63,14 @@ export const PLAYER_PROFILES = {
         "skills": [
             "Catch",
             "Dodge"
+        ],
+        "normalAccess": [
+            "G",
+            "A"
+        ],
+        "doubleAccess": [
+            "S",
+            "P"
         ]
     },
     "human_blitzer": {
@@ -59,6 +83,14 @@ export const PLAYER_PROFILES = {
         "cost": 90000,
         "skills": [
             "Block"
+        ],
+        "normalAccess": [
+            "G",
+            "S"
+        ],
+        "doubleAccess": [
+            "A",
+            "P"
         ]
     },
     "orc_lineman": {
@@ -69,7 +101,15 @@ export const PLAYER_PROFILES = {
         "ag": 3,
         "av": 9,
         "cost": 50000,
-        "skills": []
+        "skills": [],
+        "normalAccess": [
+            "G"
+        ],
+        "doubleAccess": [
+            "A",
+            "S",
+            "P"
+        ]
     },
     "orc_thrower": {
         "race": "orc",
@@ -82,6 +122,14 @@ export const PLAYER_PROFILES = {
         "skills": [
             "SureHands",
             "Pass"
+        ],
+        "normalAccess": [
+            "G",
+            "P"
+        ],
+        "doubleAccess": [
+            "A",
+            "S"
         ]
     },
     "orc_black_orc": {
@@ -92,7 +140,15 @@ export const PLAYER_PROFILES = {
         "ag": 2,
         "av": 9,
         "cost": 80000,
-        "skills": []
+        "skills": [],
+        "normalAccess": [
+            "G",
+            "S"
+        ],
+        "doubleAccess": [
+            "A",
+            "P"
+        ]
     },
     "orc_blitzer": {
         "race": "orc",
@@ -104,6 +160,14 @@ export const PLAYER_PROFILES = {
         "cost": 80000,
         "skills": [
             "Block"
+        ],
+        "normalAccess": [
+            "G",
+            "S"
+        ],
+        "doubleAccess": [
+            "A",
+            "P"
         ]
     },
     "elf_lineman": {
@@ -114,7 +178,15 @@ export const PLAYER_PROFILES = {
         "ag": 4,
         "av": 7,
         "cost": 70000,
-        "skills": []
+        "skills": [],
+        "normalAccess": [
+            "G",
+            "A"
+        ],
+        "doubleAccess": [
+            "S",
+            "P"
+        ]
     },
     "elf_thrower": {
         "race": "elf",
@@ -126,6 +198,14 @@ export const PLAYER_PROFILES = {
         "cost": 90000,
         "skills": [
             "Pass"
+        ],
+        "normalAccess": [
+            "G",
+            "A",
+            "P"
+        ],
+        "doubleAccess": [
+            "S"
         ]
     },
     "elf_catcher": {
@@ -140,6 +220,14 @@ export const PLAYER_PROFILES = {
             "Catch",
             "Dodge",
             "Sprint"
+        ],
+        "normalAccess": [
+            "G",
+            "A"
+        ],
+        "doubleAccess": [
+            "S",
+            "P"
         ]
     },
     "elf_wardancer": {
@@ -154,6 +242,14 @@ export const PLAYER_PROFILES = {
             "Block",
             "Dodge",
             "Leap"
+        ],
+        "normalAccess": [
+            "G",
+            "A"
+        ],
+        "doubleAccess": [
+            "S",
+            "P"
         ]
     },
     "dwarf_blocker": {
@@ -168,6 +264,14 @@ export const PLAYER_PROFILES = {
             "Block",
             "Tackle",
             "ThickSkull"
+        ],
+        "normalAccess": [
+            "G",
+            "S"
+        ],
+        "doubleAccess": [
+            "A",
+            "P"
         ]
     },
     "dwarf_runner": {
@@ -181,6 +285,14 @@ export const PLAYER_PROFILES = {
         "skills": [
             "SureHands",
             "ThickSkull"
+        ],
+        "normalAccess": [
+            "G",
+            "P"
+        ],
+        "doubleAccess": [
+            "A",
+            "S"
         ]
     },
     "dwarf_blitzer": {
@@ -194,6 +306,14 @@ export const PLAYER_PROFILES = {
         "skills": [
             "Block",
             "ThickSkull"
+        ],
+        "normalAccess": [
+            "G",
+            "S"
+        ],
+        "doubleAccess": [
+            "A",
+            "P"
         ]
     },
     "dwarf_troll_slayer": {
@@ -209,6 +329,14 @@ export const PLAYER_PROFILES = {
             "Dauntless",
             "Frenzy",
             "ThickSkull"
+        ],
+        "normalAccess": [
+            "G",
+            "S"
+        ],
+        "doubleAccess": [
+            "A",
+            "P"
         ]
     }
 };

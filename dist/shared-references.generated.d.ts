@@ -21,6 +21,8 @@ export declare const PLAYER_PROFILES: {
         readonly av: 8;
         readonly cost: 50000;
         readonly skills: readonly [];
+        readonly normalAccess: readonly ["G"];
+        readonly doubleAccess: readonly ["A", "S", "P"];
     };
     readonly human_thrower: {
         readonly race: "human";
@@ -31,6 +33,8 @@ export declare const PLAYER_PROFILES: {
         readonly av: 8;
         readonly cost: 70000;
         readonly skills: readonly ["SureHands", "Pass"];
+        readonly normalAccess: readonly ["G", "P"];
+        readonly doubleAccess: readonly ["A", "S"];
     };
     readonly human_catcher: {
         readonly race: "human";
@@ -41,6 +45,8 @@ export declare const PLAYER_PROFILES: {
         readonly av: 7;
         readonly cost: 70000;
         readonly skills: readonly ["Catch", "Dodge"];
+        readonly normalAccess: readonly ["G", "A"];
+        readonly doubleAccess: readonly ["S", "P"];
     };
     readonly human_blitzer: {
         readonly race: "human";
@@ -51,6 +57,8 @@ export declare const PLAYER_PROFILES: {
         readonly av: 8;
         readonly cost: 90000;
         readonly skills: readonly ["Block"];
+        readonly normalAccess: readonly ["G", "S"];
+        readonly doubleAccess: readonly ["A", "P"];
     };
     readonly orc_lineman: {
         readonly race: "orc";
@@ -61,6 +69,8 @@ export declare const PLAYER_PROFILES: {
         readonly av: 9;
         readonly cost: 50000;
         readonly skills: readonly [];
+        readonly normalAccess: readonly ["G"];
+        readonly doubleAccess: readonly ["A", "S", "P"];
     };
     readonly orc_thrower: {
         readonly race: "orc";
@@ -71,6 +81,8 @@ export declare const PLAYER_PROFILES: {
         readonly av: 8;
         readonly cost: 70000;
         readonly skills: readonly ["SureHands", "Pass"];
+        readonly normalAccess: readonly ["G", "P"];
+        readonly doubleAccess: readonly ["A", "S"];
     };
     readonly orc_black_orc: {
         readonly race: "orc";
@@ -81,6 +93,8 @@ export declare const PLAYER_PROFILES: {
         readonly av: 9;
         readonly cost: 80000;
         readonly skills: readonly [];
+        readonly normalAccess: readonly ["G", "S"];
+        readonly doubleAccess: readonly ["A", "P"];
     };
     readonly orc_blitzer: {
         readonly race: "orc";
@@ -91,6 +105,8 @@ export declare const PLAYER_PROFILES: {
         readonly av: 9;
         readonly cost: 80000;
         readonly skills: readonly ["Block"];
+        readonly normalAccess: readonly ["G", "S"];
+        readonly doubleAccess: readonly ["A", "P"];
     };
     readonly elf_lineman: {
         readonly race: "elf";
@@ -101,6 +117,8 @@ export declare const PLAYER_PROFILES: {
         readonly av: 7;
         readonly cost: 70000;
         readonly skills: readonly [];
+        readonly normalAccess: readonly ["G", "A"];
+        readonly doubleAccess: readonly ["S", "P"];
     };
     readonly elf_thrower: {
         readonly race: "elf";
@@ -111,6 +129,8 @@ export declare const PLAYER_PROFILES: {
         readonly av: 7;
         readonly cost: 90000;
         readonly skills: readonly ["Pass"];
+        readonly normalAccess: readonly ["G", "A", "P"];
+        readonly doubleAccess: readonly ["S"];
     };
     readonly elf_catcher: {
         readonly race: "elf";
@@ -121,6 +141,8 @@ export declare const PLAYER_PROFILES: {
         readonly av: 7;
         readonly cost: 90000;
         readonly skills: readonly ["Catch", "Dodge", "Sprint"];
+        readonly normalAccess: readonly ["G", "A"];
+        readonly doubleAccess: readonly ["S", "P"];
     };
     readonly elf_wardancer: {
         readonly race: "elf";
@@ -131,6 +153,8 @@ export declare const PLAYER_PROFILES: {
         readonly av: 7;
         readonly cost: 120000;
         readonly skills: readonly ["Block", "Dodge", "Leap"];
+        readonly normalAccess: readonly ["G", "A"];
+        readonly doubleAccess: readonly ["S", "P"];
     };
     readonly dwarf_blocker: {
         readonly race: "dwarf";
@@ -141,6 +165,8 @@ export declare const PLAYER_PROFILES: {
         readonly av: 9;
         readonly cost: 70000;
         readonly skills: readonly ["Block", "Tackle", "ThickSkull"];
+        readonly normalAccess: readonly ["G", "S"];
+        readonly doubleAccess: readonly ["A", "P"];
     };
     readonly dwarf_runner: {
         readonly race: "dwarf";
@@ -151,6 +177,8 @@ export declare const PLAYER_PROFILES: {
         readonly av: 8;
         readonly cost: 80000;
         readonly skills: readonly ["SureHands", "ThickSkull"];
+        readonly normalAccess: readonly ["G", "P"];
+        readonly doubleAccess: readonly ["A", "S"];
     };
     readonly dwarf_blitzer: {
         readonly race: "dwarf";
@@ -161,6 +189,8 @@ export declare const PLAYER_PROFILES: {
         readonly av: 9;
         readonly cost: 80000;
         readonly skills: readonly ["Block", "ThickSkull"];
+        readonly normalAccess: readonly ["G", "S"];
+        readonly doubleAccess: readonly ["A", "P"];
     };
     readonly dwarf_troll_slayer: {
         readonly race: "dwarf";
@@ -171,5 +201,7 @@ export declare const PLAYER_PROFILES: {
         readonly av: 8;
         readonly cost: 90000;
         readonly skills: readonly ["Block", "Dauntless", "Frenzy", "ThickSkull"];
+        readonly normalAccess: readonly ["G", "S"];
+        readonly doubleAccess: readonly ["A", "P"];
     };
 };

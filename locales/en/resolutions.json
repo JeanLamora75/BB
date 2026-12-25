@@ -51,5 +51,14 @@
   "res_cf03c6fa2d2d49cc8e4fb34e4349ba0a_6": {
     "name": "Pleasant surprise",
     "description": "An unexpected stroke of good fortune brightens your team's journey."
+  },
+  "res_7599605429d74a1097ef62faae4af170": {
+    "name": "Resolution Strenght  Potion"
+  },
+  "res_be7d3d6f464142bda40ea268e07bb2a8": {
+    "name": "Resolution Agility Potion"
+  },
+  "res_5c3e628b9b3a4332a956fc781c156a0a": {
+    "name": "Resolution Movement Potion"
   }
 }

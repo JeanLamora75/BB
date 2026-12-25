@@ -52,5 +52,14 @@
   },
   "eff_d9d00df692e64783b52ba796c3f836c8": {
     "name": "Recovery from fatigue"
+  },
+  "eff_9cb3649a405a42f4bcb419e14c18f0bc": {
+    "name": "potion of strength +1"
+  },
+  "eff_26281bb0fdaf4d52914717f98d0fd6ec": {
+    "name": "Movement potion +1"
+  },
+  "eff_b83de003a7854e6c9f9a2ae36aff142d": {
+    "name": "Agility potion +1"
   }
 }

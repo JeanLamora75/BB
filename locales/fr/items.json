@@ -6,5 +6,14 @@
   "talisman": {
     "name": "Talisman",
     "description": "Le premier résultat de cet exemplaire est conservé."
+  },
+  "ite_451ca6e7a8144908949a7d81ea0ad5a9": {
+    "name": "Potion de Force"
+  },
+  "ite_5aeff3b6eb284efcbd8953c344abd9df": {
+    "name": "Potion de Mouvement"
+  },
+  "ite_2e5faeca35b0493881353edddc434aab": {
+    "name": "Potion d'Agilité"
   }
 }

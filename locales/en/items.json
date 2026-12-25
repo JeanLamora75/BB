@@ -6,5 +6,14 @@
   "talisman": {
     "name": "Talisman",
     "description": "The first outcome of this instance is retained."
+  },
+  "ite_451ca6e7a8144908949a7d81ea0ad5a9": {
+    "name": "Potion of strength"
+  },
+  "ite_5aeff3b6eb284efcbd8953c344abd9df": {
+    "name": "Movement Potion"
+  },
+  "ite_2e5faeca35b0493881353edddc434aab": {
+    "name": "Agility potion"
   }
 }
