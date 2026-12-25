@@ -31,7 +31,8 @@ export function createPendingEventCommand({pool,handlers}){
    const outcome=await handler(db,{accountId,state,choiceCode});
    if(!outcome||typeof outcome.result!=='object'||outcome.result===null)throw fail('Résultat événementiel invalide');
    const next=outcome.resolution?{...state,version:version+1,resolution:outcome.resolution}:null;
-   await save(db,accountId,state.id,version,next);
+   if(outcome.cleared===true){if(next||await lockPendingEvent(db,accountId))throw fail('Clôture événementielle invalide');}
+   else await save(db,accountId,state.id,version,next);
    const result={...outcome.result,eventId:state.id,version:next?.version??version,completed:next===null};
    await db.query('SELECT bb_game.record_command_receipt($1::uuid,$2::uuid,$3,$4::jsonb)',[accountId,commandId,hash,JSON.stringify(result)]);
    return result;
