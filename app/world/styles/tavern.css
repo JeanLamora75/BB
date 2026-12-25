@@ -13,3 +13,5 @@
 
 .wm-tavern-events{max-height:35%;overflow:auto;min-height:0;box-sizing:border-box}
 .wm-tavern-events p,.wm-tavern-event-title{margin:.25rem 0}
+
+.wm-tavern-event-art{display:block;width:100%;max-height:120px;object-fit:contain;margin:.35rem auto}
