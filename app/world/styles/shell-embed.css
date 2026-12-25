@@ -339,46 +339,48 @@ body[data-world-player="true"] .wm-travel-conditions .wm-metric-icon {
 
 /* Locality only: existing Roughby textures, compact header and independent list. */
 body.wm-medieval[data-world-player="true"] #panel.wm-panel[data-locality="true"] {
-  border:3px solid #a87b38; border-image:none; border-radius:7px;
+  border:12px solid #a87b38; border-image:url("../../../assets/world/ornaments/FRM01-cadre-carte.png") 216 / 24px stretch; border-radius:7px;
   box-shadow:inset 0 0 0 2px #f4d28a,inset 0 0 0 4px #91632e;
-  padding:10px; gap:0;
+  padding:6px; gap:0;
 }
 body.wm-medieval[data-world-player="true"] #panel[data-locality="true"] #panel-kind {
-  display:block; align-self:stretch; margin:0 12px 3px; padding:6px 8px;
+  display:block; align-self:center; position:relative; isolation:isolate; width:max-content; max-width:85%; box-sizing:border-box; margin:0 auto 5px; padding:7px 22px; text-align:center; flex-shrink:0;
   background:#782b30 url("../../../assets/ui/textures/home-button-red.webp") center/cover;
-  border:1px solid #c69a50; border-radius:4px; color:#fff0ce;
-  text-transform:none; font:700 clamp(1rem,1.3vw,1.35rem)/1.15 Georgia,serif;
+  border:2px solid #b68b49; border-radius:50% 50% 8% 8% / 12% 12% 8% 8%; color:#fff0ce;
+  text-transform:none; font:700 clamp(1.15rem,1.5vw,1.5rem)/1.15 Georgia,serif;
   box-shadow:0 2px 3px #57351e55;
 }
 body.wm-medieval[data-world-player="true"] #panel[data-locality="true"] #panel-kind::before,
-body.wm-medieval[data-world-player="true"] #panel[data-locality="true"] #panel-kind::after { display:none; }
+body.wm-medieval[data-world-player="true"] #panel[data-locality="true"] #panel-kind::after { display:block; position:absolute; content:""; z-index:-1; top:7px; width:24px; height:100%; background:linear-gradient(#8d302b,#541b1c); border:1px solid #b68b49; }
+body.wm-medieval[data-world-player="true"] #panel[data-locality="true"] #panel-kind::before { left:-19px; clip-path:polygon(0 0,100% 0,100% 100%,0 100%,28% 50%); }
+body.wm-medieval[data-world-player="true"] #panel[data-locality="true"] #panel-kind::after { right:-19px; clip-path:polygon(0 0,100% 0,72% 50%,100% 100%,0 100%); }
 body.wm-medieval[data-world-player="true"] #panel[data-locality="true"] #panel-title {
-  padding:3px 0 5px; flex-shrink:0; overflow-wrap:anywhere;
+  padding:5px 0 9px; flex-shrink:0; overflow-wrap:anywhere;
 }
-body.wm-medieval[data-world-player="true"] #panel[data-locality="true"] #panel-body { gap:7px; margin-top:3px; }
+body.wm-medieval[data-world-player="true"] #panel[data-locality="true"] #panel-body { gap:9px; margin-top:3px; }
 body[data-world-player="true"] #panel[data-locality="true"] .wm-locality-panorama {
-  border:2px solid #a87b38; border-radius:3px; aspect-ratio:3/1;
+  border:2px solid #a87b38; border-radius:3px; aspect-ratio:2.8/1;
   box-shadow:0 1px 3px #57351e44;
 }
 body[data-world-player="true"] #panel[data-locality="true"] .wm-locality-heading {
-  margin:2px 0 0; padding:5px 8px; color:#fff0ce; background:#243342;
+  margin:2px 0 0; padding:8px 10px; color:#fff0ce; background:linear-gradient(#394b57,#192b37); font-size:1.2rem; text-align:center;
   border:1px solid #a87b38; border-radius:3px;
 }
 body[data-world-player="true"] #panel[data-locality="true"] .wm-locality-places {
-  display:flex; flex-direction:column; gap:5px; padding:2px; scrollbar-width:thin;
+  display:flex; flex-direction:column; gap:4px; padding:2px; scrollbar-width:thin;
 }
 body[data-world-player="true"] #panel[data-locality="true"] .wm-locality-places li {
-  flex:0 0 auto; min-height:64px; padding:5px 8px; gap:10px;
+  flex:0 0 auto; min-height:82px; padding:8px 10px; gap:14px; box-sizing:border-box;
   border:1px solid #b68b49; border-radius:4px;
   background:linear-gradient(110deg,#f9e8c3aa,#dcb77a44);
   box-shadow:inset 0 0 0 1px #fff0ce88;
 }
 body[data-world-player="true"] #panel[data-locality="true"] .wm-place-icon {
-  width:clamp(48px,3.5vw,64px); height:clamp(48px,3.5vw,64px);
+  width:64px; height:64px;
 }
 body[data-world-player="true"] #panel[data-locality="true"] .wm-place-copy { display:grid; gap:3px; min-width:0; overflow-wrap:anywhere; }
-body[data-world-player="true"] #panel[data-locality="true"] .wm-place-copy strong { font-size:1.05rem; line-height:1.15; color:#392318; }
-body[data-world-player="true"] #panel[data-locality="true"] .wm-place-copy small { font-size:.85rem; font-style:italic; color:#694a31; }
+body[data-world-player="true"] #panel[data-locality="true"] .wm-place-copy strong { font-size:1.35rem; line-height:1.15; color:#392318; }
+body[data-world-player="true"] #panel[data-locality="true"] .wm-place-copy small { font-size:1.05rem; font-style:italic; color:#694a31; }
 @media(hover:hover) {
   body[data-world-player="true"] #panel[data-locality="true"] .wm-locality-places li:hover {
     border-color:#c49a46; box-shadow:inset 0 0 12px #f5d47788,0 0 4px #b68b4955;
