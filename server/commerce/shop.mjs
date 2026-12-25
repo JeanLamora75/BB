@@ -21,7 +21,9 @@ export async function readShopCatalogue(db,accountId,placeId){
 }
 export async function resolveShopOffer(db,{accountId,context,sourceId,itemCode,quantity}){
  if(context!=='shop')return null;
- const {offers}=await readShopOffers(db,accountId,sourceId);
+ const {offers,place}=await readShopOffers(db,accountId,sourceId);
+ const {rows:[events]}=await db.query("SELECT EXISTS(SELECT 1 FROM public.place_events WHERE (place_id=$1 OR template_code=$2) AND context_code='purchase') AS configured",[place.id,place.template_code]);
+ if(events.configured)throw fail('Événements commerciaux non encore pris en charge');
  const offer=offers.find(o=>o.item_code===itemCode);
  if(!offer||(offer.kind==='equipment'&&quantity!==1))return null;
  return {itemCode,unitPrice:offer.price,available:true};
