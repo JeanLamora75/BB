@@ -91,8 +91,55 @@ CREATE TABLE IF NOT EXISTS public.objective_rewards (
 );
 
 CREATE TABLE IF NOT EXISTS public.items (
-  code text PRIMARY KEY CHECK (code ~ '^[a-z][a-z0-9_]*$'),
+  code text PRIMARY KEY CHECK (code ~ '^[a-z][a-z0-9_]*
+  kind text NOT NULL CHECK (kind IN ('consumable','equipment')),
+  resolution_code text NOT NULL REFERENCES resolutions(code),
+  price integer NOT NULL CHECK (price>=0),
+  UNIQUE(code,resolution_code),
+  icon_file text,
+  illustration_file text,
+  CONSTRAINT items_icon_file_check CHECK (icon_file COLLATE "C" ~ '^[a-z0-9_-]+[.](png|webp)$' AND char_length(icon_file) <= 200 AND icon_file COLLATE "C" !~ '^(con|prn|aux|nul|com[0-9]|lpt[0-9])[.]'),
+  CONSTRAINT items_illustration_file_check CHECK (illustration_file COLLATE "C" ~ '^[a-z0-9_-]+[.](png|webp)$' AND char_length(illustration_file) <= 200 AND illustration_file COLLATE "C" !~ '^(con|prn|aux|nul|com[0-9]|lpt[0-9])[.]')
+);
+
+-- Creation timestamps: existing rows remain NULL; new rows receive the server timestamp.
+ALTER TABLE public.triggers DROP CONSTRAINT IF EXISTS triggers_type_check;
+ALTER TABLE public.triggers ADD CONSTRAINT triggers_type_check CHECK (type IN ('daily','consume','equip','match_validated','training','travel'));
+ALTER TABLE public.triggers ADD COLUMN IF NOT EXISTS created_at timestamptz;
+ALTER TABLE public.triggers ALTER COLUMN created_at SET DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE public.conditions ADD COLUMN IF NOT EXISTS created_at timestamptz;
+ALTER TABLE public.conditions ALTER COLUMN created_at SET DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE public.outcomes ADD COLUMN IF NOT EXISTS next_resolution_code text REFERENCES public.resolutions(code);
+ALTER TABLE public.resolutions ADD COLUMN IF NOT EXISTS created_at timestamptz;
+ALTER TABLE public.resolutions ALTER COLUMN created_at SET DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE public.effects ADD COLUMN IF NOT EXISTS created_at timestamptz;
+ALTER TABLE public.effects ALTER COLUMN created_at SET DEFAULT CURRENT_TIMESTAMP;
+CREATE TABLE IF NOT EXISTS public.event_effects (
+  event_code text NOT NULL REFERENCES public.events(code),
+  effect_code text NOT NULL REFERENCES public.effects(code),
+  phase text NOT NULL CHECK (phase IN ('start','end')),
+  sort_order integer NOT NULL CHECK (sort_order >= 0),
+  PRIMARY KEY(event_code,phase,effect_code),
+  UNIQUE(event_code,phase,sort_order)
+);
+ALTER TABLE public.events ADD COLUMN IF NOT EXISTS created_at timestamptz;
+ALTER TABLE public.events ALTER COLUMN created_at SET DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE public.sponsors ADD COLUMN IF NOT EXISTS created_at timestamptz;
+ALTER TABLE public.sponsors ALTER COLUMN created_at SET DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE public.objectives ADD COLUMN IF NOT EXISTS created_at timestamptz;
+ALTER TABLE public.objectives ALTER COLUMN created_at SET DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE public.items ADD COLUMN IF NOT EXISTS created_at timestamptz;
+ALTER TABLE public.items ALTER COLUMN created_at SET DEFAULT CURRENT_TIMESTAMP;
+
+-- Generic interactive resolution (VOY-T02), including existing databases.
+ALTER TABLE public.resolutions DROP CONSTRAINT IF EXISTS resolutions_method_check;
+ALTER TABLE public.resolutions ADD CONSTRAINT resolutions_method_check CHECK (method IN ('dice','weighted','fixed','choice'));
+ALTER TABLE public.outcomes ADD COLUMN IF NOT EXISTS name_key text;
+ALTER TABLE public.outcomes ADD COLUMN IF NOT EXISTS description_key text;
+ALTER TABLE public.outcomes ADD COLUMN IF NOT EXISTS availability_condition_code text REFERENCES public.conditions(code);
+),
   name_key text NOT NULL,
+  description_key text,
   kind text NOT NULL CHECK (kind IN ('consumable','equipment')),
   resolution_code text NOT NULL REFERENCES resolutions(code),
   price integer NOT NULL CHECK (price>=0),
