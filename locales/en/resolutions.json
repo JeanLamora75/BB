@@ -60,5 +60,11 @@
   },
   "res_5c3e628b9b3a4332a956fc781c156a0a": {
     "name": "Resolution Movement Potion"
+  },
+  "res_6dfb2a9f126d427dbd3b65bd34850cd7": {
+    "name": "Resolution Armor Potion"
+  },
+  "res_d92010e58479492a929decda6c23b40a": {
+    "name": "Resolution Vitality Potion"
   }
 }

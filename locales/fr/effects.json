@@ -61,5 +61,20 @@
   },
   "eff_b83de003a7854e6c9f9a2ae36aff142d": {
     "name": "Potion d'aglité +1"
+  },
+  "eff_b192ae03fa424519a531b9e5fba6ca0f": {
+    "name": "Potion d'Armure +1"
+  },
+  "eff_eedc994c6e044136a3895b17b4922762": {
+    "name": "Potion de Vitalité +20"
+  },
+  "eff_af88b4e01e3e43ea88b8ce09a422f862": {
+    "name": "Potion de Vitalité +15"
+  },
+  "eff_0bbf96dd78e34d5ca4439366a7127d64": {
+    "name": "Potion de Vitalité +10"
+  },
+  "eff_add9a701efb0428a8fd1b115de7d1554": {
+    "name": "Potion de Vitalité +5"
   }
 }
