@@ -115,6 +115,7 @@
   "items": {
     "label": "Objets",
     "fields": {
+      "description_key": {"label": "Description", "optional": true},
       "name_key": {
         "label": "Clé de traduction"
       },
