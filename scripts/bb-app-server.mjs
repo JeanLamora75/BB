@@ -79,6 +79,13 @@ if (!/^\d+$/.test(rawPort) || Number(rawPort) > 65535) {
             if(typeof mailer!=='function')throw Error('Transport invalide');
           }
           auth={store:postgresAuthStore(pool),mailer};
+          const {rows:[commerceReady]}=await pool.query("SELECT coalesce(has_function_privilege(current_user,to_regprocedure('bb_game.settle_item_purchase(uuid,text,integer,integer)'),'EXECUTE'),false) AS ready");
+          if(commerceReady.ready){
+            const {readShopCatalogue,resolveShopOffer}=await import('../server/commerce/shop.mjs');
+            const {createCommerceTransaction}=await import('../server/commerce/transaction.mjs');
+            auth.commerceRead=(accountId,placeId)=>readShopCatalogue(pool,accountId,placeId);
+            auth.commercePurchase=createCommerceTransaction({pool,resolveOffer:resolveShopOffer});
+          }
           progress('Configuration du marché de recrutement');
           const {marketStorage}=await import('../server/recruitment/storage.mjs');
           const {recruitmentRepository}=await import('../server/recruitment/repository.mjs');
