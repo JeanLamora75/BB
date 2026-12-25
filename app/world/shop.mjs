@@ -46,7 +46,9 @@ export function createShopView({map,onPurchase=()=>{}}){
         const response=await fetch('/api/commerce/purchase',{method:'POST',credentials:'same-origin',cache:'no-store',body:new URLSearchParams(pending)});
         const result=await response.json();
         if(!response.ok){if(!result.definitive)throw Error('Résultat non confirmé');pending=null;status.textContent=result.error||'Achat refusé';update();return;}
-        pending=null;data.treasury=result.treasury;treasury.textContent=money(result.treasury);status.textContent='Achat effectué.';update();onPurchase(result);
+        pending=null;data.treasury=result.treasury;treasury.textContent=money(result.treasury);status.textContent='Achat effectué.';
+        for(const event of result.events??[]){const delta=Number(event.treasuryDelta);if(Number.isFinite(delta))status.append(el('span','wm-shop-event',' · Événement : '+(delta===0?'aucune variation de trésorerie':(delta>0?'+':'−')+money(Math.abs(delta))));}
+        update();onPurchase(result);
        }catch{status.textContent='Résultat non confirmé. ';const retry=el('button','','Réessayer');retry.type='button';retry.onclick=submit;status.append(retry);}finally{submitting=false;}
       }
       await submit();
