@@ -20,11 +20,13 @@ async function readTavernConfig(db,accountId,placeId){
  const params={...template?.parameters,...place.parameters};
  return {club,place,params};
 }
-export async function readTavern(db,accountId,placeId){
+export async function readTavern(pool,accountId,placeId){
+ return transaction(pool,async db=>{
  const {club,place,params}=await readTavernConfig(db,accountId,placeId);
  const bundle=await loadLocalization();
  const price=key=>Number.isSafeInteger(params[key])&&params[key]>=0?params[key]:null;
  return {name:translate(bundle,'fr',place.name_key).text,illustration:place.illustration_file,treasury:club.treasury,actions:[{code:'eat',price:price('meal_price')},{code:'drink',price:price('drink_price')}],enabled:false};
+ });
 }
 
 const fail=(message,status=409)=>Object.assign(Error(message),{status});
