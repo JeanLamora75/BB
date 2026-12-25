@@ -83,8 +83,10 @@ if (!/^\d+$/.test(rawPort) || Number(rawPort) > 65535) {
           if(commerceReady.ready){
             const {readShopCatalogue,resolveShopOffer}=await import('../server/commerce/shop.mjs');
             const {createCommerceTransaction}=await import('../server/commerce/transaction.mjs');
-            const {readTavern}=await import('../server/commerce/tavern.mjs');
+            const {readTavern,createTavernCommand}=await import('../server/commerce/tavern.mjs');
             auth.tavernRead=(accountId,placeId)=>readTavern(pool,accountId,placeId);
+            const {rows:[tavernReady]}=await pool.query("SELECT coalesce(has_function_privilege(current_user,to_regprocedure('bb_game.settle_tavern_service(uuid,text,integer,integer,jsonb)'),'EXECUTE'),false) AS ready");
+            if(tavernReady.ready)auth.tavernCommand=createTavernCommand(pool);
             auth.commerceRead=(accountId,placeId)=>readShopCatalogue(pool,accountId,placeId);
             auth.commercePurchase=createCommerceTransaction({pool,resolveOffer:resolveShopOffer});
           }
