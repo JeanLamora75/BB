@@ -1,3 +1,5 @@
+import {transaction} from '../persistence/postgres.mjs';
+import {lockPendingEvent} from '../events/pending-event.mjs';
 import {readTravelClub} from '../club/travel-read.mjs';
 import {selectOffers} from './offers.mjs';
 import {readPlaceEventCandidates,loadPlaceEventConfiguration} from '../events/place-config.mjs';
@@ -16,14 +18,17 @@ export async function readShopOffers(db,accountId,placeId){
  const catalogue=selectOffers({place,template,templateItems:rows.filter(r=>r.place_id===null),placeItems:rows.filter(r=>r.place_id===place.id)});
  return {place,club,...catalogue};
 }
-export async function readShopCatalogue(db,accountId,placeId){
+export async function readShopCatalogue(pool,accountId,placeId){
+ return transaction(pool,async db=>{
  const {place,club,offers,refreshAt}=await readShopOffers(db,accountId,placeId);
  const bundle=await loadLocalization();
  const label=key=>key?translate(bundle,'fr',key).text:null;
  return {id:place.id,name:label(place.name_key),description:label(place.description_key),illustration:place.illustration_file,treasury:club.treasury,refreshAt,offers:offers.map(o=>({itemCode:o.item_code,name:label(o.name_key),description:label(o.description_key),kind:o.kind,price:o.price,icon:o.icon_file,illustration:o.illustration_file}))};
+ });
 }
 export async function resolveShopOffer(db,{accountId,context,sourceId,itemCode,quantity}){
  if(context!=='shop')return null;
+ if(await lockPendingEvent(db,accountId))throw fail('Terminez votre événement en cours avant tout achat');
  const {offers,place}=await readShopOffers(db,accountId,sourceId);
  const offer=offers.find(o=>o.item_code===itemCode);
  if(!offer||(offer.kind==='equipment'&&quantity!==1))return null;
