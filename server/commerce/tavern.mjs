@@ -48,15 +48,20 @@ export function createTavernCommand(pool,{interactive=false}={}){
    let roster=rows,treasury=balance-price;
    const candidates=await readPlaceEventCandidates(db,{placeId,templateCode:place.template_code,context:action});
    const merged=new Map([...candidates.templateEvents,...candidates.placeEvents].map(e=>[e.event_code,e]));
+   const cooldownCodes=[...merged.values()].filter(e=>Number(e.cooldown_days)>0).map(e=>e.event_code);
+   const {rows:[history]}=cooldownCodes.length?await db.query('SELECT bb_game.last_place_event_occurrences($1::uuid,$2::text[]) AS occurrences',[accountId,cooldownCodes]):{rows:[{occurrences:{}}]};
+   const now=Date.now();
    const eligible=[];
    const state=snapshot(validateState({...initialState(),treasury,roster}));
    for(const e of merged.values()){
-    if(Number(e.cooldown_days)!==0)throw fail('Événement de taverne non pris en charge');
-    let allowed=true;
+    const days=Number(e.cooldown_days);
+    if(!Number.isFinite(days)||days<0)throw fail('Délai événementiel invalide');
+    const last=history.occurrences[e.event_code];
+    let allowed=!last||now-Date.parse(last)>=days*86400000;
     if(e.condition_code){
      const {rows:[condition]}=await db.query('SELECT target,metric,operator,value,archived FROM public.conditions WHERE code=$1',[e.condition_code]);
      if(!condition||condition.target!=='team'||condition.metric!=='treasury'||condition.archived)throw fail('Condition de taverne non prise en charge');
-     allowed=evaluateCondition(condition,{},state);
+     allowed=allowed&&evaluateCondition(condition,{},state);
     }
     eligible.push({...e,eligible:allowed});
    }
@@ -67,7 +72,7 @@ export function createTavernCommand(pool,{interactive=false}={}){
    const label=key=>key?translate(bundle,'fr',key).text:null;
    for(const event of selected){
     const config=await loadPlaceEventConfiguration(db,event);
-    const resolved=await resolvePlaceTreasuryEvent(db,{config,treasury,roster,allowChoice:interactive&&selected.length===1});
+    const resolved=await resolvePlaceTreasuryEvent(db,{config,treasury,roster,now,allowChoice:interactive&&selected.length===1});
     if(resolved.status==='pending_choice'){
      const view={action,price,...await tavernChoiceView(config,resolved.resolution,resolved.choices)};
      const pending=await beginPendingEvent(db,{accountId,origin:'tavern',configuration:config,resolution:resolved.resolution,context:{placeId,action,price,balance,originalRoster:rows},view});
