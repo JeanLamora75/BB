@@ -22,6 +22,7 @@ export function createCommerceTransaction({pool,resolveOffer}){
    if(!Number.isSafeInteger(offer.unitPrice)||offer.unitPrice<0||!Number.isSafeInteger(total)||total>2147483647||total!==expectedPrice)throw fail('Le prix a changé');
    const {rows:[settled]}=await client.query('SELECT bb_game.settle_item_purchase($1::uuid,$2,$3::integer,$4::integer) AS result',[accountId,itemCode,quantity,total]);
    const result=settled.result;
+   if(offer.afterPurchase)await offer.afterPurchase(client,result);
    await client.query('SELECT bb_game.record_command_receipt($1::uuid,$2::uuid,$3,$4::jsonb)',[accountId,commandId,hash,JSON.stringify(result)]);
    return result;
   });
