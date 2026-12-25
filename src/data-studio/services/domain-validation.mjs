@@ -17,7 +17,7 @@ export function validateDomain(d,table,r,bad){
   }
  }
  if(table==='effects'){
-  if(r.target==='all_characters'&&(r.type!=='stat_delta'||r.metric!=='fatigue'||r.modality!=='instant'||!Number.isSafeInteger(r.value)||r.reference_code!==null))fail('Effet collectif incompatible');
+  if(r.target==='all_characters'&&(r.type!=='stat_delta'||!['fatigue','morale'].includes(r.metric)||r.modality!=='instant'||!Number.isSafeInteger(r.value)||r.reference_code!==null))fail('Effet collectif incompatible');
   const numeric=r.type==='stat_delta',item=r.type.startsWith('item_'),skill=r.type.startsWith('skill_'),injury=r.type.startsWith('injury_');
   if(r.type==='medical_unavailability'){if(r.target!=='character'||r.metric!==null||r.reference_code!==null||r.value!==null||r.modality!=='hours')fail('Indisponibilité médicale incompatible');}
   else if(numeric){
