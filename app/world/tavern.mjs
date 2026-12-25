@@ -1,3 +1,4 @@
+import {createEventModal} from '../shared/event-modal.mjs';
 const node=(tag,cls,label)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(label)n.textContent=label;return n;};
 const money=n=>new Intl.NumberFormat('fr-FR').format(n)+' PO';
 export function createTavernView({map,onPurchase=()=>{}}){
@@ -51,6 +52,22 @@ export function createTavernView({map,onPurchase=()=>{}}){
          if(event.treasuryDelta)status.append(node('p','','Événement financier : '+(event.treasuryDelta>0?'+':'−')+money(Math.abs(event.treasuryDelta))));
         }
         update();onPurchase(result);
+        const immersive=(result.events??[]).filter(e=>e.presentationMode==='immersive');
+        if(immersive.length){
+         const pages=immersive.flatMap(e=>{
+          const entries=[{heading:e.name,text:e.opening,src:e.openingImage},...(e.outcomes??[]).map(o=>({heading:o.name??e.name,text:o.description,src:o.image})),{heading:e.name,text:e.closing,src:e.closingImage}];
+          return entries.filter(p=>p.text||p.src);
+         });
+         let index=0;
+         const modal=createEventModal({onAction:async action=>{if(action.type==='acknowledge')modal.closeAfterCompletion(true);else if(action.type==='advance'){index++;present();}}});
+         function present(){
+          const page=pages[index];
+          if(!page){modal.present({status:'COMPLETED',narrative:{heading:'Prestation terminée'},summary:{rows:[{label:'Trésorerie',value:money(result.treasury)}]},progression:{type:'acknowledge',label:'Retour à la taverne'}});return;}
+          const file=page.src?.split('/').pop();
+          modal.present({status:'NARRATIVE',illustrationCode:file?'tavern_scene':undefined,illustrationCatalog:file?{tavern_scene:file}:undefined,narrative:{heading:page.heading??'Événement',text:page.text??''},progression:{type:'advance',label:'Continuer'}});
+         }
+         present();modal.open();
+        }
        }catch{status.textContent='Résultat non confirmé. ';const retry=node('button','','Réessayer');retry.type='button';retry.onclick=submit;status.append(retry);}finally{submitting=false;}
       }
       submit();
