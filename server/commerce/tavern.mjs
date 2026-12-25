@@ -1,3 +1,5 @@
+import {evaluateCondition} from '../../src/data-studio/services/events.mjs';
+import {initialState,snapshot,validateState} from '../../src/data-studio/services/simulation.mjs';
 import {resolveEventIllustration} from '../../src/events/illustrations.mjs';
 import {createHash} from 'node:crypto';
 import {transaction} from '../persistence/postgres.mjs';
@@ -41,8 +43,19 @@ export function createTavernCommand(pool){
    let roster=rows,treasury=balance-price;
    const candidates=await readPlaceEventCandidates(db,{placeId,templateCode:place.template_code,context:action});
    const merged=new Map([...candidates.templateEvents,...candidates.placeEvents].map(e=>[e.event_code,e]));
-   for(const e of merged.values())if(e.condition_code||Number(e.cooldown_days)!==0||e.presentation_mode==='immersive')throw fail('Événement de taverne non pris en charge');
-   const selected=selectPlaceEvents({placeEvents:[...merged.values()].map(e=>({...e,eligible:true})),context:action});
+   const eligible=[];
+   const state=snapshot(validateState({...initialState(),treasury,roster}));
+   for(const e of merged.values()){
+    if(Number(e.cooldown_days)!==0||e.presentation_mode==='immersive')throw fail('Événement de taverne non pris en charge');
+    let allowed=true;
+    if(e.condition_code){
+     const {rows:[condition]}=await db.query('SELECT target,metric,operator,value,archived FROM public.conditions WHERE code=$1',[e.condition_code]);
+     if(!condition||condition.target!=='team'||condition.metric!=='treasury'||condition.archived)throw fail('Condition de taverne non prise en charge');
+     allowed=evaluateCondition(condition,{},state);
+    }
+    eligible.push({...e,eligible:allowed});
+   }
+   const selected=selectPlaceEvents({placeEvents:eligible,context:action});
    if(!selected.length)throw fail('Aucun événement de prestation configuré');
    const events=[];
    const bundle=await loadLocalization();
