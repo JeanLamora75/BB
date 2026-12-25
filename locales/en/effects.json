@@ -76,5 +76,20 @@
   },
   "eff_add9a701efb0428a8fd1b115de7d1554": {
     "name": "Vitality potion +5"
+  },
+  "eff_918f5c30a1de4611a61f19181ff19fe6": {
+    "name": "Mood Potion -5"
+  },
+  "eff_deb4b06a18ed4dc8b402b50d5edd1c3f": {
+    "name": "Mood Potion +5"
+  },
+  "eff_d41e3b1d1cbc43c883f166eb34d99eaa": {
+    "name": "Mood Potion +10"
+  },
+  "eff_383b9ccb4ae64ff688f289f47528fbdc": {
+    "name": "Mood Potion +15"
+  },
+  "eff_1395380a31ad40e4b76ae0403f377ba1": {
+    "name": "Mood Potion +20"
   }
 }

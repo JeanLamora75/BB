@@ -76,5 +76,20 @@
   },
   "eff_add9a701efb0428a8fd1b115de7d1554": {
     "name": "Potion de Vitalité +5"
+  },
+  "eff_1395380a31ad40e4b76ae0403f377ba1": {
+    "name": "Potion de Moral +20"
+  },
+  "eff_383b9ccb4ae64ff688f289f47528fbdc": {
+    "name": "Potion de Moral +15"
+  },
+  "eff_d41e3b1d1cbc43c883f166eb34d99eaa": {
+    "name": "Potion de Moral +10"
+  },
+  "eff_deb4b06a18ed4dc8b402b50d5edd1c3f": {
+    "name": "Potion de Moral +5"
+  },
+  "eff_918f5c30a1de4611a61f19181ff19fe6": {
+    "name": "Potion de Moral -5"
   }
 }
