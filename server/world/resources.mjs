@@ -5,8 +5,8 @@ import { createHash } from 'node:crypto';
 import { MANIFEST_SHA, validateManifest } from '../../src/world/presentation/v3-tile-loader.mjs';
 import { validateBootstrap } from '../../src/world/presentation/asset-loader.mjs';
 
-const ui=['index.html','app.mjs','travel-modal.mjs','wm-da05-header.mjs',
-  ...['style','wm-da04-runtime','wm-da04-panels','wm-da04-theme','wm-da05-world','wm-da05-assembly','wm-da05-finish','wm-da05-polish','shell-embed'].map(s=>'styles/'+s+'.css')];
+const ui=['index.html','app.mjs','travel-modal.mjs','wm-da05-header.mjs','shop.mjs',
+  ...['style','wm-da04-runtime','wm-da04-panels','wm-da04-theme','wm-da05-world','wm-da05-assembly','wm-da05-finish','wm-da05-polish','shell-embed','shop'].map(s=>'styles/'+s+'.css')];
 const runtime=[
   ...['camera','density','navigation','repository','simulation'].map(s=>s+'.js'),
   ...['asset-loader','interaction','labels','renderer','road-layer','v3-artwork','v3-tile-loader','wm-da05-assets'].map(s=>'presentation/'+s+'.mjs')
@@ -40,7 +40,7 @@ const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml'};
 export const worldFramePolicy="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; connect-src 'self'; base-uri 'none'; frame-ancestors 'self'; form-action 'none'";
 export function isWorldResource(path){
-  return exact.has(path)||path===prefix+'manifest.json'||path===prefix+'v3/v3-experimental.json'||path===prefix+'v3/route-geometry.json'||
+  return exact.has(path)||/^\/assets\/items\/[a-zA-Z0-9_-]+\.webp$/.test(path)||path===prefix+'manifest.json'||path===prefix+'v3/v3-experimental.json'||path===prefix+'v3/route-geometry.json'||
     /^\/app\/world\/assets\/v3\/tiles\/(?:terrain|maritime|terrestrial)\/Z(?:-1|0|1|2)\/\d+-\d+\.png$/.test(path)||
     /^\/app\/world\/assets\/(?:maps|markers)\/world-lab-run-v1\/[a-zA-Z0-9_/-]+\.webp$/.test(path);
 }
