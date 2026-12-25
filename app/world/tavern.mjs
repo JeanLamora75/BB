@@ -38,6 +38,10 @@ export function createTavernView({map,onPurchase=()=>{}}){
         if(!response.ok){if(!result.definitive)throw Error('Résultat non confirmé');pending=null;status.textContent=result.error||'Prestation refusée';update();return;}
         pending=null;data.treasury=result.treasury;status.textContent='Prestation effectuée. Trésorerie : '+money(result.treasury);
         for(const event of result.events??[]){
+         if(event.name)status.append(node('h3','wm-tavern-event-title',event.name));
+         if(event.opening)status.append(node('p','',event.opening));
+         for(const outcome of event.outcomes??[]){if(outcome.name)status.append(node('strong','',outcome.name));if(outcome.description)status.append(node('p','',outcome.description));}
+         if(event.closing)status.append(node('p','',event.closing));
          const morale=(event.trace??[]).filter(t=>t.key==='morale'&&Number.isFinite(t.before)&&Number.isFinite(t.after));
          const delta=morale.reduce((sum,t)=>sum+t.after-t.before,0);
          if(morale.length)status.append(node('p','','Variation totale du moral : '+(delta>0?'+':'')+delta));
