@@ -22,5 +22,11 @@
       "title": "Arrivée à destination",
       "description": "Votre équipe est arrivée à destination. Il est temps de découvrir ce que cette localité a à offrir."
     }
+  },
+  "eve_ed23610798c6416a94d47d824f6e3ede": {
+    "name": "Taverne Bière"
+  },
+  "eve_85d07cb542904d7bbd7d2415b7ee03e7": {
+    "name": "Taverne Repas"
   }
 }

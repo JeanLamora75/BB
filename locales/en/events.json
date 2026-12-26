@@ -22,5 +22,11 @@
       "title": "Journey completed",
       "description": "Your team has reached its destination. It is time to discover what this place has to offer."
     }
+  },
+  "eve_ed23610798c6416a94d47d824f6e3ede": {
+    "name": "Tavern Bier"
+  },
+  "eve_85d07cb542904d7bbd7d2415b7ee03e7": {
+    "name": "Tavern Meal"
   }
 }

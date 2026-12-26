@@ -4,5 +4,11 @@
   },
   "con_071d85a84ecb446789ba25d19df0daaf": {
     "name": "Sufficient funds for supplies"
+  },
+  "con_87d05f0c472745d2978381b67b39ed76": {
+    "name": "Sufficient funds for tavern beer"
+  },
+  "con_b355d76590d04d5d9ac5b3d6c15c6cca": {
+    "name": "Sufficient funds for tavern meal"
   }
 }

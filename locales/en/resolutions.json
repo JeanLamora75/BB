@@ -381,5 +381,11 @@
   },
   "res_3ab15aea304f400981af319f36f4b214": {
     "name": "Tavern Brawl Win Resolution"
+  },
+  "res_ca79e02c7260459d8554d3639f9eaf28": {
+    "name": "Tavern Beer D6 Resolution"
+  },
+  "res_7b8462b43fc240a3a5587dd161980abc": {
+    "name": "Tavern Meal D6 Resolution"
   }
 }
