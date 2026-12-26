@@ -30,5 +30,293 @@
   "res_cf03c6fa2d2d49cc8e4fb34e4349ba0a_6": {
     "name": "Bonne surprise",
     "description": "Un heureux événement inattendu vient égayer le voyage de votre équipe."
+  },
+  "tonneau_mal_etiquete": {
+    "name": "Le tonneau mal étiqueté",
+    "description": "Le tavernier avait confondu son tonneau de bière ordinaire avec celui réservé aux nobles. L'équipe dégusta la meilleure bière de sa vie."
+  },
+  "troubadour_moqueur": {
+    "name": "Le troubadour moqueur",
+    "description": "Un troubadour improvisa des chansons ridiculisant les équipes adverses. Les joueurs en avaient mal aux côtes à force de rire."
+  },
+  "concours_rots": {
+    "name": "Le concours de rots",
+    "description": "Les joueurs improvisèrent un concours de rots dont les performances firent trembler les vitres de la taverne."
+  },
+  "tavernier_champion": {
+    "name": "Le tavernier ancien champion",
+    "description": "Le patron raconta ses exploits sportifs de jeunesse, chacun devenant plus invraisemblable à mesure que la soirée avançait."
+  },
+  "biere_dieux": {
+    "name": "La bière des dieux",
+    "description": "Le brasseur avait accidentellement doublé la quantité de miel dans sa recette. Le résultat était absolument divin."
+  },
+  "perroquet_supporter": {
+    "name": "Le perroquet supporter",
+    "description": "Le perroquet du tavernier connaissait tous les chants de supporters et insultait copieusement les équipes rivales."
+  },
+  "biere_fade": {
+    "name": "La bière fade",
+    "description": "Le tavernier avait tellement coupé sa bière à l'eau que les joueurs avaient l'impression de boire dans un abreuvoir."
+  },
+  "troubadour_inconsolable": {
+    "name": "Le troubadour inconsolable",
+    "description": "Un troubadour venait de se faire quitter par sa femme. Il chanta son chagrin toute la soirée, couplet après couplet."
+  },
+  "biere_poireau": {
+    "name": "La bière au poireau",
+    "description": "Le tavernier avait décidé de remplacer le houblon par du poireau pour réduire ses dépenses. Personne ne termina sa chope."
+  },
+  "tournee_mousse": {
+    "name": "Une tournée de mousse",
+    "description": "Le tavernier servit des chopes remplies aux trois quarts de mousse et refusa obstinément de les compléter."
+  },
+  "tonneau_recuperation": {
+    "name": "Le tonneau de récupération",
+    "description": "La bière était constituée des fonds de chopes laissés par les clients de la veille."
+  },
+  "soiree_nourrissons": {
+    "name": "La soirée des nourrissons",
+    "description": "Une réunion de jeunes parents avait lieu dans la taverne. Les pleurs des nourrissons couvrirent toutes les conversations."
+  },
+  "voisin_enrhume": {
+    "name": "Le voisin enrhumé",
+    "description": "Un client enrhumé passa la soirée à éternuer en direction des chopes de l'équipe."
+  },
+  "biere_bouillie": {
+    "name": "La bière bouillie",
+    "description": "Pour éviter que ses clients ne prennent froid, le tavernier avait pris l’initiative de faire bouillir la bière."
+  },
+  "repetition_cornemuses": {
+    "name": "La répétition de cornemuses",
+    "description": "Une confrérie de cornemuseurs débutants avait réservé la salle voisine pour sa répétition annuelle."
+  },
+  "taverne_silencieuse": {
+    "name": "La taverne silencieuse",
+    "description": "Le patron imposait le silence absolu pour ne pas réveiller sa belle-mère qui dormait à l’étage."
+  },
+  "grand_nettoyage": {
+    "name": "Le grand nettoyage",
+    "description": "Le tavernier avait décidé de vider les latrines pendant que l’équipe dégustait sa tournée."
+  },
+  "soiree_comptables": {
+    "name": "La soirée des comptables",
+    "description": "Une assemblée de comptables débattait depuis trois heures de la fiscalité des tonneaux. L’équipe ne put échapper à la discussion."
+  },
+  "biere_vinaigre": {
+    "name": "La bière au vinaigre",
+    "description": "Le tavernier soutenait que le goût particulièrement acide de sa bière était un signe de qualité."
+  },
+  "invasion_puces": {
+    "name": "L’invasion de puces",
+    "description": "Les coussins de la taverne provenaient d’un ancien chenil. Les joueurs passèrent davantage de temps à se gratter qu’à boire."
+  },
+  "soiree_pluie": {
+    "name": "La soirée sous la pluie",
+    "description": "Le toit de la taverne fuyait tellement que les chopes se remplissaient d’eau de pluie plus vite que les joueurs ne les vidaient."
+  },
+  "banquet_maries": {
+    "name": "Le banquet des mariés",
+    "description": "Un mariage avait été annulé à la dernière minute. Le tavernier servit à l'équipe le banquet prévu pour les cent invités."
+  },
+  "cochon_demesure": {
+    "name": "Le cochon démesuré",
+    "description": "Le cuisinier avait commandé un porcelet. Le fournisseur lui avait livré un cochon de quatre cents kilos. L'équipe se régala."
+  },
+  "concours_belles_meres": {
+    "name": "Le concours des belles-mères",
+    "description": "Deux belles-mères se disputaient le titre de meilleure cuisinière du village. Les joueurs furent désignés comme jury."
+  },
+  "marmite_sans_fond": {
+    "name": "La marmite sans fond",
+    "description": "Le cuisinier refusait catégoriquement de laisser repartir un client affamé. Les joueurs durent négocier pour ne pas être resservis une sixième fois."
+  },
+  "dessert_monumental": {
+    "name": "Le dessert monumental",
+    "description": "Le pâtissier avait confectionné un gâteau représentant un stade de Roughby. Les joueurs commencèrent par dévorer la tribune adverse."
+  },
+  "revanche_cuisinier": {
+    "name": "La revanche du cuisinier",
+    "description": "Un critique gastronomique avait humilié le cuisinier la veille. Bien décidé à prouver son talent, celui-ci prépara un repas absolument exceptionnel."
+  },
+  "agneau_daube": {
+    "name": "L'agneau était daubé",
+    "description": "Le cuisinier avait tenté de masquer le goût douteux de l'agneau en le recouvrant d'une épaisse couche de moutarde. Sans succès."
+  },
+  "pain_siege": {
+    "name": "Le pain de siège",
+    "description": "Le pain était tellement dur que les joueurs demandèrent un marteau et un burin pour le découper."
+  },
+  "poulet_rachitique": {
+    "name": "Le poulet rachitique",
+    "description": "Le tavernier servit un unique poulet pour toute l'équipe. Il semblait avoir passé sa vie au régime."
+  },
+  "soupe_cailloux": {
+    "name": "La soupe aux cailloux",
+    "description": "Le cuisinier avait oublié de retirer les pierres utilisées pour chauffer la soupe. Les joueurs passèrent leur repas à les trier."
+  },
+  "roti_semelle": {
+    "name": "Le rôti de semelle",
+    "description": "La viande était tellement coriace que les joueurs abandonnèrent après vingt minutes de mastication."
+  },
+  "festin_sans_fin": {
+    "name": "Le festin sans fin",
+    "description": "Le tavernier avait annoncé un repas à volonté. Il avait simplement oublié de préciser qu'il s'agissait de navets bouillis."
+  },
+  "vengeance_cuisinier": {
+    "name": "La vengeance du cuisinier",
+    "description": "Le cuisinier était un fervent supporter d'une équipe rivale. Il avait manifestement exprimé ses opinions dans les assiettes."
+  },
+  "repas_dentistes": {
+    "name": "Le repas des dentistes",
+    "description": "Le cuisinier avait perdu son dentier. Par solidarité avec lui-même, il avait réduit tous les plats en bouillie."
+  },
+  "ragout_epluchures": {
+    "name": "Le ragoût aux épluchures",
+    "description": "Le nouvel apprenti avait jeté les légumes et conservé les épluchures pour préparer le ragoût."
+  },
+  "sel_desespoir": {
+    "name": "Le sel du désespoir",
+    "description": "Le cuisinier avait confondu une pincée de sel avec une poignée. Pour chaque portion."
+  },
+  "specialite_chenil": {
+    "name": "La spécialité du chenil",
+    "description": "Le tavernier avait interverti les marmites destinées aux clients et aux chiens. Les chiens, eux, passèrent une excellente soirée."
+  },
+  "fromage_famille": {
+    "name": "Le fromage de famille",
+    "description": "Le patron était particulièrement fier de servir un fromage affiné par son arrière-grand-père. Il aurait probablement dû le rester."
+  },
+  "brochette_vegetarienne": {
+    "name": "La brochette végétarienne",
+    "description": "Le cuisinier avait oublié d'enfiler la viande sur les brochettes. Les joueurs reçurent uniquement des oignons et des bâtons."
+  },
+  "banquet_miniature": {
+    "name": "Le banquet miniature",
+    "description": "Le tavernier venait de découvrir la cuisine gastronomique. Chaque assiette contenait trois petits pois et une goutte de sauce."
+  },
+  "dessert_chandelle": {
+    "name": "Le dessert à la chandelle",
+    "description": "Faute de beurre, le cuisinier avait utilisé de la cire de bougie pour préparer ses pâtisseries."
+  },
+  "estomacs_solides": {
+    "name": "Le concours des estomacs solides",
+    "description": "Deux joueurs voulurent démontrer qu’ils étaient capables de digérer n’importe quoi. Le cuisinier leur servit son plus vieux fromage. Le fromage remporta le concours."
+  },
+  "huitres_desert": {
+    "name": "Les huîtres du désert",
+    "description": "Deux joueurs commandèrent des huîtres auprès d’un marchand qui affirmait les avoir rapportées du désert. Ils auraient dû se méfier."
+  },
+  "ragout_centenaire": {
+    "name": "Le ragoût centenaire",
+    "description": "Deux joueurs insistèrent pour goûter le fond d’une marmite que le tavernier prétendait ne jamais avoir vidée depuis son ouverture."
+  },
+  "potion_digestive": {
+    "name": "La potion digestive",
+    "description": "Après un repas copieux, deux joueurs acceptèrent le remède digestif de la grand-mère du tavernier. Ils découvrirent rapidement qu’il était destiné aux chevaux."
+  },
+  "pari_oeufs": {
+    "name": "Le pari des œufs",
+    "description": "Deux joueurs firent le pari de manger les mystérieux œufs qui décoraient le comptoir depuis plusieurs mois."
+  },
+  "champignons_farceurs": {
+    "name": "Les champignons farceurs",
+    "description": "Deux joueurs commandèrent une omelette aux champignons cueillis par le jeune fils du tavernier. Celui-ci avait privilégié les plus jolies couleurs."
+  },
+  "saucisse_oubliee": {
+    "name": "La saucisse oubliée",
+    "description": "Deux joueurs découvrirent une saucisse derrière un tonneau et décidèrent de ne pas laisser perdre une si belle marchandise."
+  },
+  "dessert_experimental": {
+    "name": "Le dessert expérimental",
+    "description": "Deux volontaires acceptèrent de goûter le nouveau dessert du cuisinier. Celui-ci nota soigneusement leurs symptômes dans son livre de recettes."
+  },
+  "biere_fond_cave": {
+    "name": "La bière du fond de cave",
+    "description": "Deux joueurs demandèrent à goûter le plus ancien tonneau de la cave. Le tavernier ignorait lui-même ce qu’il contenait."
+  },
+  "specialite_veterinaire": {
+    "name": "La spécialité du vétérinaire",
+    "description": "Deux joueurs commandèrent une mystérieuse préparation locale. Le tavernier avait oublié de préciser qu’elle servait habituellement à purger les animaux de trait."
+  },
+  "chaise_volante": {
+    "name": "La chaise volante",
+    "description": "Une bagarre éclata entre deux clients. Un joueur qui dégustait tranquillement sa bière reçut une chaise en pleine figure."
+  },
+  "mauvaise_mere": {
+    "name": "La mauvaise mère",
+    "description": "Un joueur fit une plaisanterie sur la mère d’un client. Malheureusement, celle-ci était présente et maniait remarquablement bien le rouleau à pâtisserie."
+  },
+  "bras_de_fer": {
+    "name": "Le bras de fer",
+    "description": "Un joueur provoqua le tavernier au bras de fer. Il ignorait que celui-ci avait passé trente ans à soulever des tonneaux."
+  },
+  "chope_de_trop": {
+    "name": "La chope de trop",
+    "description": "Un joueur renversa accidentellement sa bière sur un client particulièrement susceptible. La discussion qui suivit manqua singulièrement de diplomatie."
+  },
+  "heros_maladroit": {
+    "name": "Le héros maladroit",
+    "description": "Un joueur tenta de séparer deux clients qui se battaient. Les deux hommes cessèrent immédiatement de se battre entre eux pour s’occuper de lui."
+  },
+  "videur_retraite": {
+    "name": "Le videur retraité",
+    "description": "Un joueur voulut défier le videur de la taverne, sans savoir qu’il était un ancien champion de lutte. Il découvrit la sortie par la voie des airs."
+  },
+  "grand_mere_susceptible": {
+    "name": "La grand-mère susceptible",
+    "description": "Un joueur se moqua du chapeau d’une vieille dame. Il découvrit à ses dépens que son sac à main contenait une enclume miniature."
+  },
+  "mauvais_pronostic": {
+    "name": "Le mauvais pronostic",
+    "description": "Un joueur annonça que le club local ne gagnerait jamais un championnat. Toute la table voisine semblait avoir un avis différent sur la question."
+  },
+  "mauvais_posterieur": {
+    "name": "Le mauvais postérieur",
+    "description": "Un joueur donna une tape amicale sur les fesses de ce qu’il croyait être un coéquipier. Il s’agissait du champion local de lutte, qui n’apprécia guère cette familiarité."
+  },
+  "concours_gifles": {
+    "name": "Le concours de gifles",
+    "description": "Un joueur s’inscrivit au concours de gifles organisé par le tavernier. Il découvrit trop tard que le champion en titre était un forgeron spécialisé dans la fabrication d’enclumes."
+  },
+  "troisieme_mi_temps": {
+    "name": "La troisième mi-temps",
+    "description": "Des supporters adverses provoquèrent l’équipe. Quelques instants plus tard, ils découvraient que les joueurs étaient aussi performants dans une taverne que sur un terrain."
+  },
+  "lancer_videur": {
+    "name": "Le lancer de videur",
+    "description": "Le videur prétendait pouvoir expulser toute l’équipe à lui seul. Il fut le premier à découvrir le trottoir."
+  },
+  "bataille_saucisses": {
+    "name": "La bataille des saucisses",
+    "description": "Une dispute avec la table voisine dégénéra en bataille de saucisses. La précision des lancers de l’équipe lui assura une victoire incontestable."
+  },
+  "melee_comptoir": {
+    "name": "La mêlée du comptoir",
+    "description": "Une bande de mercenaires voulut impressionner les joueurs. Ces derniers improvisèrent une mêlée qui expédia leurs adversaires dans la réserve du tavernier."
+  },
+  "champion_autoproclame": {
+    "name": "Le champion autoproclamé",
+    "description": "Un client prétendait être l’homme le plus fort de la région. Après avoir été battu au bras de fer par plusieurs joueurs, il décida de changer de région."
+  },
+  "defense_tonneau": {
+    "name": "La défense du tonneau",
+    "description": "Des clients tentèrent de s’emparer du dernier tonneau de bonne bière. L’équipe défendit sa position avec une détermination rarement observée sur le terrain."
+  },
+  "brigands_mal_renseignes": {
+    "name": "Les brigands mal renseignés",
+    "description": "Des brigands entrèrent dans la taverne pour détrousser les clients. Ils avaient manifestement choisi le mauvais soir pour exercer leur profession."
+  },
+  "revanche_sportifs": {
+    "name": "La revanche des sportifs",
+    "description": "Un groupe de lutteurs prétendait que le Roughby était un sport pour mauviettes. Après une courte démonstration collective, ils retirèrent officiellement leurs propos."
+  },
+  "lancer_clients": {
+    "name": "Le concours de lancer de clients",
+    "description": "Une bagarre générale éclata. Les joueurs transformèrent rapidement la confrontation en concours de lancer d’adversaires sur des bottes de paille."
+  },
+  "tactique_reussie": {
+    "name": "La tactique enfin réussie",
+    "description": "Une bagarre permit aux joueurs d’appliquer une combinaison tactique répétée depuis des semaines à l’entraînement. Pour la première fois, elle fonctionna parfaitement."
   }
 }

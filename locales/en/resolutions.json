@@ -69,5 +69,317 @@
   },
   "res_ad91f35ffcef4baba50e403c69ea4db7": {
     "name": "Resolution Mood Potion"
+  },
+  "tonneau_mal_etiquete": {
+    "name": "The mislabeled barrel",
+    "description": "The innkeeper had mixed up his ordinary ale with the barrel reserved for nobles. The team enjoyed the finest ale of their lives."
+  },
+  "troubadour_moqueur": {
+    "name": "The mocking bard",
+    "description": "A bard improvised songs mocking rival teams. The players laughed until their ribs hurt."
+  },
+  "concours_rots": {
+    "name": "The belching contest",
+    "description": "The players held an impromptu belching contest that rattled the tavern windows."
+  },
+  "tavernier_champion": {
+    "name": "The former champion",
+    "description": "The innkeeper recalled his youthful sporting feats, each growing more unbelievable as the evening went on."
+  },
+  "biere_dieux": {
+    "name": "The ale of the gods",
+    "description": "The brewer had accidentally doubled the honey in his recipe. The result was absolutely divine."
+  },
+  "perroquet_supporter": {
+    "name": "The parrot fan",
+    "description": "The innkeeper's parrot knew every supporters' chant and hurled insults at rival teams."
+  },
+  "sosie_arbitre": {
+    "name": "The referee's double"
+  },
+  "res_3e2ebc830fe64311b16ed8c9a00aed0e": {
+    "name": "Tavern Positive Resolution Bier"
+  },
+  "biere_fade": {
+    "name": "The bland beer",
+    "description": "The innkeeper had watered down the beer so much that the players felt like they were drinking from a trough."
+  },
+  "troubadour_inconsolable": {
+    "name": "The inconsolable bard",
+    "description": "A bard had just been left by his wife. He sang of his heartbreak all evening, verse after verse."
+  },
+  "biere_poireau": {
+    "name": "Leek beer",
+    "description": "The innkeeper had replaced hops with leeks to cut costs. Nobody finished their mug."
+  },
+  "tournee_mousse": {
+    "name": "A round of foam",
+    "description": "The innkeeper served mugs three quarters full of foam and stubbornly refused to top them up."
+  },
+  "tonneau_recuperation": {
+    "name": "The recycled barrel",
+    "description": "The beer consisted of leftovers from the previous evening’s customers."
+  },
+  "soiree_nourrissons": {
+    "name": "An evening of babies",
+    "description": "A gathering of new parents was taking place in the tavern. Crying babies drowned out every conversation."
+  },
+  "voisin_enrhume": {
+    "name": "The sneezing neighbour",
+    "description": "A customer with a cold spent the evening sneezing towards the team’s mugs."
+  },
+  "biere_bouillie": {
+    "name": "Boiled beer",
+    "description": "To keep his customers from catching a cold, the innkeeper had taken it upon himself to boil the beer."
+  },
+  "repetition_cornemuses": {
+    "name": "Bagpipe rehearsal",
+    "description": "A guild of novice bagpipers had booked the next room for its annual rehearsal."
+  },
+  "taverne_silencieuse": {
+    "name": "The silent tavern",
+    "description": "The landlord demanded absolute silence to avoid waking his mother-in-law upstairs."
+  },
+  "grand_nettoyage": {
+    "name": "The big clean-up",
+    "description": "The innkeeper had decided to empty the latrines while the team enjoyed their round."
+  },
+  "soiree_comptables": {
+    "name": "Accountants’ night",
+    "description": "A gathering of accountants had been debating barrel taxation for three hours. The team could not escape the discussion."
+  },
+  "biere_vinaigre": {
+    "name": "Vinegar beer",
+    "description": "The innkeeper insisted that the exceptionally sour taste of his beer was a mark of quality."
+  },
+  "invasion_puces": {
+    "name": "The flea invasion",
+    "description": "The tavern cushions came from an old kennel. The players spent more time scratching than drinking."
+  },
+  "soiree_pluie": {
+    "name": "A rainy evening",
+    "description": "The tavern roof leaked so badly that the mugs filled with rainwater faster than the players could empty them."
+  },
+  "res_05b50b87eb274533aadd92635403498d": {
+    "name": "Tavern Negative Resolution  Bier"
+  },
+  "banquet_maries": {
+    "name": "The wedding feast",
+    "description": "A wedding had been cancelled at the last minute. The innkeeper served the team the feast intended for a hundred guests."
+  },
+  "cochon_demesure": {
+    "name": "The oversized pig",
+    "description": "The cook had ordered a piglet. The supplier delivered a four-hundred-kilo pig. The team ate like royalty."
+  },
+  "concours_belles_meres": {
+    "name": "The mothers-in-law contest",
+    "description": "Two mothers-in-law were competing for the title of best cook in the village. The players were appointed as judges."
+  },
+  "marmite_sans_fond": {
+    "name": "The bottomless pot",
+    "description": "The cook flatly refused to let any customer leave hungry. The players had to negotiate their way out of a sixth helping."
+  },
+  "dessert_monumental": {
+    "name": "The monumental dessert",
+    "description": "The pastry chef had made a cake shaped like a Roughby stadium. The players started by devouring the away stand."
+  },
+  "revanche_cuisinier": {
+    "name": "The cook's revenge",
+    "description": "A food critic had humiliated the cook the previous day. Determined to prove his talent, he prepared an absolutely outstanding meal."
+  },
+  "res_b48ce7669b67441190a4d9f7b0e19387": {
+    "name": "Tavern Positive Resolution Meal"
+  },
+  "agneau_daube": {
+    "name": "The dodgy lamb",
+    "description": "The cook tried to disguise the questionable taste of the lamb with a thick layer of mustard. It did not work."
+  },
+  "pain_siege": {
+    "name": "Siege bread",
+    "description": "The bread was so hard that the players asked for a hammer and chisel to cut it."
+  },
+  "poulet_rachitique": {
+    "name": "The scrawny chicken",
+    "description": "The innkeeper served a single chicken for the entire team. It looked as though it had spent its life on a diet."
+  },
+  "soupe_cailloux": {
+    "name": "Stone soup",
+    "description": "The cook forgot to remove the stones used to heat the soup. The players spent their meal picking them out."
+  },
+  "roti_semelle": {
+    "name": "Roast boot leather",
+    "description": "The meat was so tough that the players gave up after twenty minutes of chewing."
+  },
+  "festin_sans_fin": {
+    "name": "The endless feast",
+    "description": "The innkeeper advertised an all-you-can-eat meal. He simply forgot to mention that it consisted of boiled turnips."
+  },
+  "vengeance_cuisinier": {
+    "name": "The cook's revenge",
+    "description": "The cook was an ardent supporter of a rival team. He had clearly expressed his opinions on the plates."
+  },
+  "repas_dentistes": {
+    "name": "The dentists' dinner",
+    "description": "The cook had lost his dentures. Out of solidarity with himself, he had mashed every dish into mush."
+  },
+  "ragout_epluchures": {
+    "name": "Peelings stew",
+    "description": "The new apprentice had thrown away the vegetables and kept the peelings to make the stew."
+  },
+  "sel_desespoir": {
+    "name": "The salt of despair",
+    "description": "The cook had mistaken a pinch of salt for a handful. For every serving."
+  },
+  "specialite_chenil": {
+    "name": "The kennel special",
+    "description": "The innkeeper had swapped the pots intended for customers and dogs. The dogs had an excellent evening."
+  },
+  "fromage_famille": {
+    "name": "The family cheese",
+    "description": "The innkeeper was particularly proud to serve a cheese aged by his great-grandfather. It probably should have stayed that way."
+  },
+  "brochette_vegetarienne": {
+    "name": "The vegetarian skewer",
+    "description": "The cook forgot to put the meat on the skewers. The players received nothing but onions and sticks."
+  },
+  "banquet_miniature": {
+    "name": "The miniature banquet",
+    "description": "The innkeeper had just discovered fine dining. Each plate contained three peas and a drop of sauce."
+  },
+  "dessert_chandelle": {
+    "name": "The candlewax dessert",
+    "description": "Having run out of butter, the cook used candle wax to make his pastries."
+  },
+  "res_f7e68e3165c34ab091747638b24d9f55": {
+    "name": "Tavern Negative Resolution Meal"
+  },
+  "estomacs_solides": {
+    "name": "The iron stomach contest",
+    "description": "Two players wanted to prove they could digest anything. The cook served them his oldest cheese. The cheese won the contest."
+  },
+  "huitres_desert": {
+    "name": "Desert oysters",
+    "description": "Two players ordered oysters from a merchant who claimed to have brought them back from the desert. They should have known better."
+  },
+  "ragout_centenaire": {
+    "name": "The century-old stew",
+    "description": "Two players insisted on tasting the dregs of a pot the innkeeper claimed had never been emptied since opening day."
+  },
+  "potion_digestive": {
+    "name": "The digestive potion",
+    "description": "After a hearty meal, two players accepted the innkeeper’s grandmother’s digestive remedy. They soon discovered it was intended for horses."
+  },
+  "pari_oeufs": {
+    "name": "The egg wager",
+    "description": "Two players dared each other to eat the mysterious eggs that had decorated the counter for months."
+  },
+  "champignons_farceurs": {
+    "name": "The mischievous mushrooms",
+    "description": "Two players ordered an omelette made with mushrooms picked by the innkeeper’s young son. He had chosen the prettiest colours."
+  },
+  "saucisse_oubliee": {
+    "name": "The forgotten sausage",
+    "description": "Two players discovered a sausage behind a barrel and decided not to let such fine goods go to waste."
+  },
+  "dessert_experimental": {
+    "name": "The experimental dessert",
+    "description": "Two volunteers agreed to taste the cook’s new dessert. He carefully recorded their symptoms in his recipe book."
+  },
+  "biere_fond_cave": {
+    "name": "The cellar’s oldest brew",
+    "description": "Two players asked to sample the oldest barrel in the cellar. Even the innkeeper had no idea what it contained."
+  },
+  "specialite_veterinaire": {
+    "name": "The veterinarian’s speciality",
+    "description": "Two players ordered a mysterious local concoction. The innkeeper had forgotten to mention that it was usually used as a purgative for draught animals."
+  },
+  "res_2e95676ab0d243089e0fa65cafa8d8ac": {
+    "name": "Tavern Sick Resolution"
+  },
+  "chaise_volante": {
+    "name": "The flying chair",
+    "description": "A fight broke out between two customers. A player quietly enjoying a beer took a chair straight to the face."
+  },
+  "mauvaise_mere": {
+    "name": "The wrong mother",
+    "description": "A player made a joke about a customer’s mother. Unfortunately, she was present and remarkably skilled with a rolling pin."
+  },
+  "bras_de_fer": {
+    "name": "The arm-wrestling contest",
+    "description": "A player challenged the innkeeper to an arm-wrestling contest, unaware that he had spent thirty years lifting barrels."
+  },
+  "chope_de_trop": {
+    "name": "One tankard too many",
+    "description": "A player accidentally spilled beer on a particularly touchy customer. The ensuing discussion was remarkably short on diplomacy."
+  },
+  "heros_maladroit": {
+    "name": "The clumsy hero",
+    "description": "A player tried to break up a fight between two customers. Both men immediately stopped fighting each other and turned their attention to him."
+  },
+  "videur_retraite": {
+    "name": "The retired wrestler",
+    "description": "A player challenged the tavern bouncer, unaware that he was a former wrestling champion. He discovered the exit by air."
+  },
+  "grand_mere_susceptible": {
+    "name": "The touchy grandmother",
+    "description": "A player mocked an elderly lady’s hat. He learned the hard way that her handbag contained a miniature anvil."
+  },
+  "mauvais_pronostic": {
+    "name": "The unfortunate prediction",
+    "description": "A player declared that the local club would never win a championship. Everyone at the next table seemed to disagree."
+  },
+  "mauvais_posterieur": {
+    "name": "The wrong backside",
+    "description": "A player gave someone he thought was a teammate a friendly pat on the backside. It was actually the local wrestling champion, who did not appreciate the familiarity."
+  },
+  "concours_gifles": {
+    "name": "The slapping contest",
+    "description": "A player entered the innkeeper’s slapping contest. He discovered too late that the reigning champion was a blacksmith specialising in making anvils."
+  },
+  "res_2c330bc1dce2481c91c7c3f5eb817107": {
+    "name": "Tavern Brawl Loose Resolution"
+  },
+  "troisieme_mi_temps": {
+    "name": "The third half",
+    "description": "Rival fans provoked the team. Moments later, they discovered that the players were just as effective in a tavern as on the pitch."
+  },
+  "lancer_videur": {
+    "name": "Bouncer tossing",
+    "description": "The bouncer claimed he could throw out the entire team single-handedly. He was the first to discover the pavement."
+  },
+  "bataille_saucisses": {
+    "name": "The sausage battle",
+    "description": "An argument with the neighbouring table turned into a sausage battle. The team’s accurate throws secured an undisputed victory."
+  },
+  "melee_comptoir": {
+    "name": "The barroom scrum",
+    "description": "A band of mercenaries tried to impress the players. The team improvised a scrum that sent their opponents into the innkeeper’s storeroom."
+  },
+  "champion_autoproclame": {
+    "name": "The self-proclaimed champion",
+    "description": "A customer claimed to be the strongest man in the region. After losing several arm-wrestling contests to the players, he decided to move to another region."
+  },
+  "defense_tonneau": {
+    "name": "Defending the barrel",
+    "description": "Some customers tried to seize the last barrel of good beer. The team defended its position with a determination rarely seen on the pitch."
+  },
+  "brigands_mal_renseignes": {
+    "name": "The ill-informed bandits",
+    "description": "Bandits entered the tavern to rob its customers. They had clearly chosen the wrong evening to practise their trade."
+  },
+  "revanche_sportifs": {
+    "name": "The players’ revenge",
+    "description": "A group of wrestlers claimed that Roughby was a sport for weaklings. After a brief team demonstration, they formally withdrew their remarks."
+  },
+  "lancer_clients": {
+    "name": "The patron-tossing contest",
+    "description": "A general brawl broke out. The players quickly turned it into a contest to toss opponents onto hay bales."
+  },
+  "tactique_reussie": {
+    "name": "The tactic that finally worked",
+    "description": "A brawl gave the players a chance to use a tactical move they had practised for weeks. For the first time, it worked perfectly."
+  },
+  "res_3ab15aea304f400981af319f36f4b214": {
+    "name": "Tavern Brawl Win Resolution"
   }
 }
