@@ -91,5 +91,26 @@
   },
   "eff_1395380a31ad40e4b76ae0403f377ba1": {
     "name": "Mood Potion +20"
+  },
+  "eff_69bc7584e2d44c4db1942e476e294362": {
+    "name": "Tavern mood meal +10"
+  },
+  "eff_946e339b29a641b8809c78b491269693": {
+    "name": "Tavern mood drink +5"
+  },
+  "eff_63c28eff15e544adb90846fb75aae8e2": {
+    "name": "Tavern mood brawl +2"
+  },
+  "eff_7b627fd091344be6b8c1b3b5a6cd04af": {
+    "name": "Tavern Mood -2"
+  },
+  "eff_f5042a9eedcd43a5a0d153693372d935": {
+    "name": "Tavern Mood -1"
+  },
+  "eff_9946012e4e8f498bbbddde60a8f5977c": {
+    "name": "Tavern Cost Meal"
+  },
+  "eff_a020990bc06747d49d9d04b84b5e0a1d": {
+    "name": "Tavern Cost Bier"
   }
 }

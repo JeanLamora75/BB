@@ -91,5 +91,23 @@
   },
   "eff_918f5c30a1de4611a61f19181ff19fe6": {
     "name": "Potion de Moral -5"
+  },
+  "eff_69bc7584e2d44c4db1942e476e294362": {
+    "name": "Taverne Moral Repas +10"
+  },
+  "eff_946e339b29a641b8809c78b491269693": {
+    "name": "Taverne Moral Bière +5"
+  },
+  "eff_63c28eff15e544adb90846fb75aae8e2": {
+    "name": "Taverne Moral Bagarre +2"
+  },
+  "eff_7b627fd091344be6b8c1b3b5a6cd04af": {
+    "name": "Taverne Moral -2"
+  },
+  "eff_9946012e4e8f498bbbddde60a8f5977c": {
+    "name": "Taverne Cout Repas"
+  },
+  "eff_a020990bc06747d49d9d04b84b5e0a1d": {
+    "name": "Taverne Cout Bière"
   }
 }
