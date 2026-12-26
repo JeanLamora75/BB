@@ -39,7 +39,7 @@ export async function inspectPlayers(c,database){
 }
 export async function inspectPlayersPair(factory,sessionId,{allowMissing=false}={}){
  const states=[];
- for(const database of ['bb_test','bb']){
+ for(const database of ['bb']){
   const c=factory(database);
   try{await c.connect();await assertMigrationIdentity(c,database,sessionId);states.push(await inspectPlayers(c,database));}
   catch(e){if(allowMissing&&e.code==='3D000')states.push('fresh');else throw e;}
@@ -74,7 +74,7 @@ export async function migratePlayers(sessionId,factory){
  const states=await inspectPlayersPair(factory,sessionId);
  if(states.some(s=>!['legacy','ready'].includes(s)))throw Error(playersBlocked);
  // Validate both inventories before the first write.
- for(const database of ['bb_test','bb']){
+ for(const database of ['bb']){
   const c=factory(database);
   try{await c.connect();await assertMigrationIdentity(c,database,sessionId);if(await inspectSponsorsImages(c,database)!=='ready')throw Error(playersBlocked);
    const {rows}=await c.query("SELECT table_name FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE'");
@@ -82,7 +82,7 @@ export async function migratePlayers(sessionId,factory){
   }finally{await c.end();}
  }
  const results=[];
- for(const database of ['bb_test','bb']){
+ for(const database of ['bb']){
   const c=factory(database);try{await c.connect();results.push(await migratePlayersOnClient(c,database,sessionId));}finally{await c.end();}
  }
  return results;
