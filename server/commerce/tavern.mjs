@@ -20,12 +20,30 @@ async function readTavernConfig(db,accountId,placeId){
  const params={...template?.parameters,...place.parameters};
  return {club,place,params};
 }
+// A quoted service must have one guaranteed event. Other configurations fail closed.
+async function readService(db,place,action){
+ const candidates=await readPlaceEventCandidates(db,{placeId:place.id,templateCode:place.template_code,context:action});
+ const merged=new Map([...candidates.templateEvents,...candidates.placeEvents].map(e=>[e.event_code,e]));
+ const events=[...merged.values()];
+ if(events.length!==1)return null;
+ const event=events[0];
+ if(event.trigger_type!=='consume'||!(event.selection_mode==='always'||event.selection_mode==='independent'&&Number(event.probability_override??event.probability)===100))return null;
+ const config=await loadPlaceEventConfiguration(db,event);
+ const financial=config.startEffects.filter(e=>e?.target==='team'&&e.metric==='treasury');
+ if(!financial.length||financial.some(e=>e.type!=='stat_delta'||e.modality!=='instant'||!Number.isSafeInteger(e.value)||e.value>0))return null;
+ const price=-financial.reduce((sum,e)=>sum+e.value,0);
+ return Number.isSafeInteger(price)?{price,event,config}:null;
+}
 export async function readTavern(pool,accountId,placeId){
  return transaction(pool,async db=>{
  const {club,place,params}=await readTavernConfig(db,accountId,placeId);
  const bundle=await loadLocalization();
- const price=key=>Number.isSafeInteger(params[key])&&params[key]>=0?params[key]:null;
- return {name:translate(bundle,'fr',place.name_key).text,illustration:place.illustration_file,treasury:club.treasury,actions:[{code:'eat',price:price('meal_price')},{code:'drink',price:price('drink_price')}],enabled:false};
+ const actions=[];
+ for(const code of ['eat','drink']){
+  const service=await readService(db,place,code);
+  actions.push({code,price:service?.price??null});
+ }
+ return {name:translate(bundle,'fr',place.name_key).text,illustration:place.illustration_file,treasury:club.treasury,actions,enabled:actions.some(a=>a.price!==null)};
  });
 }
 
@@ -39,15 +57,16 @@ export function createTavernCommand(pool,{interactive=false}={}){
    if(prior?.receipt){if(prior.receipt.request_hash!==hash)throw fail('Commande déjà utilisée');return prior.receipt.result;}
    if(await lockPendingEvent(db,accountId))throw fail('Un événement est déjà en cours');
    const {club,place,params}=await readTavernConfig(db,accountId,placeId);
-   const price=params[action==='eat'?'meal_price':'drink_price'];
+   const service=await readService(db,place,action);
+   if(!service)throw fail('Prestation non configurée');
+   const price=service.price;
    if(!Number.isSafeInteger(price)||price<0||price!==expectedPrice)throw fail('Le prix a changé');
    const balance=Number(club.treasury);
    if(!Number.isSafeInteger(balance)||balance<price)throw fail('Trésorerie insuffisante');
    const {rows}=await db.query("SELECT id,fatigue,morale FROM public.players WHERE club_id=$1 AND status='active' ORDER BY id",[club.id]);
    if(!rows.length)throw fail('Aucun joueur actif');
-   let roster=rows,treasury=balance-price;
-   const candidates=await readPlaceEventCandidates(db,{placeId,templateCode:place.template_code,context:action});
-   const merged=new Map([...candidates.templateEvents,...candidates.placeEvents].map(e=>[e.event_code,e]));
+   let roster=rows,treasury=balance;
+   const merged=new Map([[service.event.event_code,service.event]]);
    const cooldownCodes=[...merged.values()].filter(e=>Number(e.cooldown_days)>0).map(e=>e.event_code);
    const {rows:[history]}=cooldownCodes.length?await db.query('SELECT bb_game.last_place_event_occurrences($1::uuid,$2::text[]) AS occurrences',[accountId,cooldownCodes]):{rows:[{occurrences:{}}]};
    const now=Date.now();
@@ -71,11 +90,11 @@ export function createTavernCommand(pool,{interactive=false}={}){
    const bundle=await loadLocalization();
    const label=key=>key?translate(bundle,'fr',key).text:null;
    for(const event of selected){
-    const config=await loadPlaceEventConfiguration(db,event);
+    const config=service.config;
     const resolved=await resolvePlaceTreasuryEvent(db,{config,treasury,roster,now,allowChoice:interactive&&selected.length===1});
     if(resolved.status==='pending_choice'){
      const view={action,price,...await tavernChoiceView(config,resolved.resolution,resolved.choices)};
-     const pending=await beginPendingEvent(db,{accountId,origin:'tavern',configuration:config,resolution:resolved.resolution,context:{placeId,action,price,balance,originalRoster:rows},view});
+     const pending=await beginPendingEvent(db,{accountId,origin:'tavern',configuration:config,resolution:resolved.resolution,context:{placeId,action,price,balance,originalRoster:rows,eventPriced:true},view});
      const result={action,price,eventId:pending.id,version:pending.version,completed:false,...view};
      await db.query('SELECT bb_game.record_command_receipt($1::uuid,$2::uuid,$3,$4::jsonb)',[accountId,commandId,hash,JSON.stringify(result)]);
      return result;
@@ -87,7 +106,7 @@ export function createTavernCommand(pool,{interactive=false}={}){
     treasury+=resolved.treasuryDelta;roster=resolved.roster;events.push({...resolved,presentationMode:event.presentation_mode,name:label(event.name_key),opening:label(event.opening_description_key),openingImage:image(event.opening_illustration_code),closing:label(event.closing_description_key),closingImage:image(event.closing_illustration_code),outcomes:(resolved.cascade??[]).map(entry=>{const outcome=config.plans[entry.resolution_code]?.outcomes.find(o=>o.code===entry.outcome_code);return {name:label(outcome?.name_key),description:label(outcome?.description_key),image:image(outcome?.illustration_code)};})});
    }
    const morale=Object.fromEntries(roster.filter(p=>rows.find(r=>r.id===p.id).morale!==p.morale).map(p=>[p.id,p.morale]));
-   const {rows:[settled]}=await db.query('SELECT bb_game.settle_tavern_service($1::uuid,$2,$3::integer,$4::integer,$5::jsonb) AS treasury',[accountId,placeId,price,treasury-(balance-price),JSON.stringify(morale)]);
+   const {rows:[settled]}=await db.query('SELECT bb_game.settle_tavern_service($1::uuid,$2,$3::integer,$4::integer,$5::jsonb) AS treasury',[accountId,placeId,0,treasury-balance,JSON.stringify(morale)]);
    const result={action,price,treasury:settled.treasury,events};
    await db.query('SELECT bb_game.record_command_receipt($1::uuid,$2::uuid,$3,$4::jsonb)',[accountId,commandId,hash,JSON.stringify(result)]);
    return result;
