@@ -165,13 +165,13 @@ export async function attachResolutionEditor({translate=k=>k,readTranslation=()=
  panel.querySelector('[data-force]').onclick=()=>test(true);
  const outcomeColumns=['code','face','weight','name_key','title_fr','title_en','description_key','description_fr','description_en','effects','next_resolution_code','illustration_code','narrative_mode','availability_condition_code','automatic_choice'];
  const outcomeTranslation=(row,key,language)=>{const saved=readTranslation(row['_source_'+key]??row[key],language);return row[key+'_'+language]??(saved?.source===language?saved.text:'');};
- const outcomeTools=document.createElement('div');outcomeTools.dataset.outcomeCsv='';
- const exportOutcomes=document.createElement('button');exportOutcomes.type='button';exportOutcomes.textContent='Exporter les résultats (CSV)';
+ const outcomeTools=document.createElement('div');outcomeTools.dataset.outcomeCsv='';outcomeTools.style.cssText='display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0';
+ const exportOutcomes=document.createElement('button');exportOutcomes.type='button';exportOutcomes.className='secondary';exportOutcomes.textContent='Exporter les résultats (CSV)';
  exportOutcomes.onclick=()=>{
   const rows=entries.map(row=>({code:row.code,face:method.value==='dice'?row.face:null,weight:method.value==='weighted'?row.weight:null,name_key:row.name_key,title_fr:outcomeTranslation(row,'name_key','fr'),title_en:outcomeTranslation(row,'name_key','en'),description_key:row.description_key,description_fr:outcomeTranslation(row,'description_key','fr'),description_en:outcomeTranslation(row,'description_key','en'),effects:row.effects,next_resolution_code:row.next_resolution_code,illustration_code:row.illustration_code,narrative_mode:row.narrative_mode??'narrative',availability_condition_code:method.value==='choice'?row.availability_condition_code:null,automatic_choice:method.value==='choice'?String(automaticChoice===row.code):''}));
   const text=encodeStructuredCsv(outcomeColumns,rows);const url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='resultats-'+code.value+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
  };
- const importOutcomes=document.createElement('button');importOutcomes.type='button';importOutcomes.textContent='Importer les résultats (CSV)';
+ const importOutcomes=document.createElement('button');importOutcomes.type='button';importOutcomes.className='secondary';importOutcomes.textContent='Importer les résultats (CSV)';
  const outcomeFile=document.createElement('input');outcomeFile.type='file';outcomeFile.accept='.csv,text/csv';outcomeFile.hidden=true;
  importOutcomes.onclick=()=>outcomeFile.click();
  outcomeFile.onchange=async()=>{
@@ -224,16 +224,16 @@ export async function attachResolutionEditor({translate=k=>k,readTranslation=()=
    if(method.value==='fixed'&&draft.length!==1)errors.push('Une résolution fixe doit avoir exactement un résultat');
    if(method.value==='dice'&&(draft.length!==Number(sides.value)||new Set(draft.map(x=>x.face)).size!==draft.length||draft.some(x=>!Number.isInteger(x.face)||x.face<1||x.face>Number(sides.value))))errors.push('Les faces doivent couvrir le dé sans doublon');
    if(fallback&&draft.some(x=>x.code===fallback&&x.availability_condition_code))errors.push('Le choix automatique doit être inconditionnel');
-   const dialog=document.createElement('dialog');const title=document.createElement('h3');title.textContent='Prévisualisation de l’import CSV';dialog.append(title);
+   const dialog=document.createElement('dialog');dialog.style.cssText='width:min(760px,90vw);max-height:85vh;overflow:auto;color:inherit;background:var(--panel-bg,#202630);border:1px solid #46505c;border-radius:8px;padding:20px';const title=document.createElement('h3');title.id='outcome-csv-preview-title';title.textContent='Prévisualisation de l’import CSV';dialog.setAttribute('aria-labelledby',title.id);dialog.append(title);
    const summary=document.createElement('p');summary.textContent=changes.filter(x=>x.action==='Création').length+' création(s), '+changes.filter(x=>x.action==='Modification').length+' modification(s). Aucun résultat supprimé.';dialog.append(summary);
    const list=document.createElement('div');list.style.cssText='max-height:50vh;overflow:auto;white-space:pre-wrap';
    for(const error of errors){const p=document.createElement('p');p.textContent=error;list.append(p);}
-   for(const change of changes){const p=document.createElement('p');p.textContent='Ligne '+change.line+' — '+change.action+' : '+change.id+' — '+outcomeTranslation(change.row,'name_key','fr')+' — '+(change.row.effects.join(', ')||'Aucun effet');list.append(p);}
+   for(const change of changes){const details=document.createElement('details'),head=document.createElement('summary'),body=document.createElement('pre');head.textContent='Ligne '+change.line+' — '+change.action+' : '+change.id+' — '+outcomeTranslation(change.row,'name_key','fr');body.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere';const row=change.row;body.textContent=outcomeColumns.map(k=>{const translation={title_fr:['name_key','fr'],title_en:['name_key','en'],description_fr:['description_key','fr'],description_en:['description_key','en']}[k];const value=translation?outcomeTranslation(row,...translation):k==='automatic_choice'?fallback===row.code:row[k];return k+' : '+(Array.isArray(value)?JSON.stringify(value):value??'');}).join('\n');details.append(head,body);list.append(details);}
    dialog.append(list);
    const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Annuler';cancel.onclick=()=>dialog.close();
    const apply=document.createElement('button');apply.type='button';apply.textContent='Appliquer au brouillon';apply.disabled=errors.length>0;
    apply.onclick=()=>{if(!active()||version!==serial){dialog.close();return;}entries=draft;automaticChoice=fallback;serial++;dialog.close();render();status('Import appliqué au brouillon. Cliquez sur Enregistrer pour valider.');};
-   dialog.append(cancel,apply);dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();
+   cancel.className='secondary';const footer=document.createElement('div');footer.style.cssText='display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:16px';footer.append(cancel,apply);dialog.append(footer);dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();
   }catch(e){if(active())status(e.message,true);}finally{outcomeFile.value='';}
  };
  outcomeTools.append(importOutcomes,exportOutcomes,outcomeFile);panel.querySelector('[data-outcome-csv]')?.remove();cards.before(outcomeTools);
