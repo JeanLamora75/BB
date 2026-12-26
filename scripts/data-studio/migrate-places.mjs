@@ -113,7 +113,7 @@ export async function migratePlacesOnClient(c,database,sessionId){
 }
 export async function migratePlaces(sessionId){
  const secrets=await readCredentials(),{Client}=(await import('pg')).default;
- for(const database of ['bb_test','bb']){
+ for(const database of ['bb']){
   const c=new Client({...connectionOptions('owner',secrets),database});
   try{await c.connect();console.log('[BB-PLACES] '+database+' : '+await migratePlacesOnClient(c,database,sessionId));}finally{await c.end();}
  }
