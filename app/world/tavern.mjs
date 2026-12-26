@@ -8,17 +8,17 @@ export function createTavernView({map,onPurchase=()=>{}}){
   if(view||map.hidden)return;
   focus=document.activeElement;controller=new AbortController();const signal=controller.signal;
   view=node('section','wm-tavern');map.after(view);map.hidden=true;const heading=document.querySelector('.wm-player-heading');if(heading)heading.textContent='Monde / Voyages / Taverne';
-  const header=node('header','wm-tavern-header'),back=node('button','wm-shop-back','Retour à la carte'),title=node('h2','',place.name);
-  back.type='button';back.onclick=close;header.append(back,title);view.append(header);
+  const header=node('header','wm-tavern-header'),title=node('h2','',place.name);
+  header.append(title);view.append(header);
   const scene=node('div','wm-tavern-scene'),art=node('img','wm-tavern-art');art.alt='';art.onerror=()=>{if(!art.src.endsWith('/tavern-interior-01.webp'))art.src='/assets/places/tavern-interior-01.webp';else art.remove();};scene.append(art);
-  const actions=node('div','wm-tavern-actions'),status=node('div','wm-tavern-events','Chargement des prestations…');status.setAttribute('role','status');const examples=node('section','wm-tavern-examples');examples.append(node('h3','','Il peut se passer des choses à la taverne…'));const exampleList=node('div','wm-tavern-example-list');for(const [file,label,description] of [['tavern-brawl-icon.webp','Une bagarre !','L’ambiance pourrait vite dégénérer…'],['tavern-informant-icon.webp','Une rencontre intéressante !','Un informateur pourrait partager des rumeurs…']]){const entry=node('div','wm-tavern-example'),img=node('img'),copy=node('div');img.alt='';img.src='/assets/places/'+file;img.onerror=()=>img.remove();copy.append(node('strong','',label),node('p','',description));entry.append(img,copy);exampleList.append(entry);}examples.append(exampleList);scene.append(actions,examples,status);view.append(scene);back.focus();
+  const actions=node('div','wm-tavern-actions'),status=node('div','wm-tavern-events','Chargement des prestations…');status.setAttribute('role','status');const examples=node('section','wm-tavern-examples');examples.append(node('h3','','Il peut se passer des choses à la taverne…'));const exampleList=node('div','wm-tavern-example-list');for(const [file,label,description] of [['tavern-brawl-icon.webp','Une bagarre !','L’ambiance pourrait vite dégénérer…'],['tavern-informant-icon.webp','Une rencontre intéressante !','Un informateur pourrait partager des rumeurs…']]){const entry=node('div','wm-tavern-example'),img=node('img'),copy=node('div');img.alt='';img.src='/assets/places/'+file;img.onerror=()=>img.remove();copy.append(node('strong','',label),node('p','',description));entry.append(img,copy);exampleList.append(entry);}examples.append(exampleList);scene.append(actions,examples,status);view.append(scene);title.tabIndex=-1;title.focus();
   try{
    const response=await fetch('/api/tavern?'+new URLSearchParams({placeId:place.id}),{credentials:'same-origin',cache:'no-store',signal});
    const data=await response.json();if(!response.ok)throw Error(data.error||'Taverne indisponible');if(signal.aborted)return;
    title.textContent=data.name||place.name;
    art.src='/assets/places/'+(/^[a-z0-9_-]+\.webp$/.test(data.illustration??'')?data.illustration:'tavern-interior-01.webp');
    const buttons=[];
-   const update=()=>{back.disabled=!!pending;for(const {button,action} of buttons)button.disabled=!!pending||!data.enabled||action.price===null||Number(data.treasury)<action.price;};
+   const update=()=>{for(const {button,action} of buttons)button.disabled=!!pending||!data.enabled||action.price===null||Number(data.treasury)<action.price;};
    function showChoice(initial,csrf){
     let current=initial,request=null;
     pending={eventId:current.eventId};update();
@@ -105,8 +105,8 @@ export function createTavernView({map,onPurchase=()=>{}}){
    if(signal.aborted)return;
    if(!resumed.ok){status.textContent='Impossible de vérifier les événements en cours.';return;}
    data.enabled=enabled;update();status.textContent=data.enabled?'':'Prestations indisponibles.';
-   if(resumed.ok&&!signal.aborted){const saved=await resumed.json();if(saved.event?.origin==='tavern'&&saved.event.placeId===place.id)showChoice(saved.event,saved.csrf);else if(saved.event){pending={eventId:saved.event.eventId};update();back.disabled=false;back.onclick=()=>{pending=null;close();};status.textContent='Reprenez votre événement dans son établissement d’origine.';}}
+   if(resumed.ok&&!signal.aborted){const saved=await resumed.json();if(saved.event?.origin==='tavern'&&saved.event.placeId===place.id)showChoice(saved.event,saved.csrf);else if(saved.event){data.enabled=false;update();status.textContent='Reprenez votre événement dans son établissement d’origine.';}}
   }catch(e){if(!signal.aborted)status.textContent=e.message;}
  }
- return {open,close};
+ return {open,close,isOpen:()=>!!view};
 }
