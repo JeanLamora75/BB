@@ -4,7 +4,7 @@ export async function migrateDomainV2(sessionId){
  const sql=await readFile(new URL('../../data/schema/domain-v2.sql',import.meta.url),'utf8');
  const labSql=await readFile(new URL('../../data/schema/lab-v2.sql',import.meta.url),'utf8');
  const secrets=await readCredentials(),{Client}=(await import('pg')).default;
- for(const database of ['bb_test','bb']){
+ for(const database of ['bb']){
   const c=new Client({...connectionOptions('owner',secrets),database});
   try{
    await c.connect();await c.query('BEGIN');
