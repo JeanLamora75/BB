@@ -1,0 +1,4 @@
+﻿code;face;weight;name_key;title_fr;title_en;description_key;description_fr;description_en;effects;next_resolution_code;illustration_code;narrative_mode;availability_condition_code;automatic_choice
+biere_fade;;1;;La bière était fade;The bland beer;;La bière était si fade que les joueurs regrettèrent leur tournée.;The beer was so bland that the players regretted ordering a round.;[];;;narrative;;
+troubadour_triste;;1;;Le troubadour mélancolique;The melancholy bard;;"Le troubadour chanta des lamentations toute la soirée ; personne ne sourit.";"The bard sang mournful songs all evening; nobody smiled.";[];;;narrative;;
+bagarre_taverne;;1;;Une soirée mouvementée;A turbulent evening;;"Un client cria : ""À la bagarre !"" La soirée tourna court.";"A customer shouted: ""Fight!"" The evening ended abruptly.";[];;;narrative;;
