@@ -4,7 +4,6 @@ import {migratePlaces} from './migrate-places.mjs';
 import {migrateGeography} from './migrate-geography.mjs';
 import {migrateDomainV2} from './migrate-domain-v2.mjs';
 import {migrateCreationDates} from './migrate-creation-dates.mjs';
-import {migrateLabReceipts} from './migrate-lab-receipts.mjs';
 import {migrateGameSchema} from '../bb-auth-migrate.mjs';
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
@@ -15,12 +14,12 @@ import {checkStartupPair,migrationBlocked,assertMigrationIdentity} from './spons
 export async function planPreparation(client,sessionId){
   const {rows}=await client.query("SELECT current_user AS role, btrim(pg_read_file('.bb-cluster-id'),chr(10)||chr(13)||chr(32)||chr(9)) AS id");
   if(rows[0]?.role!=='bb_owner'||rows[0]?.id!==sessionId)throw Error('BB-DATA-002 : preparation non confirmee.');
-  const result=await client.query("SELECT datname AS name,pg_get_userbyid(datdba) AS owner FROM pg_database WHERE datname IN ('bb','bb_test','bb_spike','bb_spike_test')");
+  const result=await client.query("SELECT datname AS name,pg_get_userbyid(datdba) AS owner FROM pg_database WHERE datname IN ('bb','bb_spike')");
   if(result.rows.some(r=>r.owner!=='bb_owner'))throw Error('BB-DATA-002 : preparation non confirmee.');
   const names=new Set(result.rows.map(r=>r.name));
-  if(names.has('bb_spike')||names.has('bb_spike_test'))throw Error('BB-DATA-002 : preparation non confirmee.');
-  const roles=await client.query("SELECT rolname FROM pg_roles WHERE rolname IN ('bb_app','bb_test')");
-  return {bootstrap:!names.has('bb')||!names.has('bb_test')||roles.rows.length!==2};
+  if(names.has('bb_spike'))throw Error('BB-DATA-002 : preparation non confirmee.');
+  const roles=await client.query("SELECT rolname FROM pg_roles WHERE rolname IN ('bb_app')");
+  return {bootstrap:!names.has('bb')||roles.rows.length!==1};
 }
 export function schemaState(database,names){
   const expected=tablesFor(database);
@@ -53,7 +52,7 @@ export async function prepareDataStudio(session,progress=()=>{},cancelled=()=>fa
   if(cancelled())return;
   const inspect=async()=>{
     let missing=false;
-    for(const [database,target] of [['bb_test','test'],['bb','app']]){
+    for(const [database,target] of [['bb','app']]){
       const client=new pg.Client({...connectionOptions('owner',secrets),database});
       let state;
       try{
@@ -83,10 +82,6 @@ export async function prepareDataStudio(session,progress=()=>{},cancelled=()=>fa
   }
   if(cancelled())return;
   if((await checkStartupPair(factory,session.id,{report:message=>console.log('[BB-DATA] '+message)})).some(s=>s!=='ready'))throw Error(migrationBlocked);
-  const testDb=await createDatabase('test',{secrets});
-  let receiptReady;
-  try{await testDb.check();const {rows}=await testDb.query("SELECT data_type,is_nullable FROM information_schema.columns WHERE table_schema='public' AND table_name='sim_inventory' AND column_name='consumption_receipts'");receiptReady=rows[0]?.data_type==='jsonb'&&rows[0]?.is_nullable==='NO';if(rows.length&&!receiptReady)throw Error('BB-DATA-002 : preparation non confirmee.');}finally{await testDb.close();}
-  if(!receiptReady){progress('Migration des recus de consommation bb_test');await migrateLabReceipts(session.id);}
   if(cancelled())return;
   progress('Verification des dates de creation');await migrateCreationDates(session.id);
   if(cancelled())return;
@@ -95,16 +90,16 @@ export async function prepareDataStudio(session,progress=()=>{},cancelled=()=>fa
   progress('Preparation du referentiel geographique');await migrateGeography(session.id);
   if(cancelled())return;
   progress('Preparation du referentiel des lieux');await migratePlaces(session.id);
-  for(const [i,database] of ['bb_test','bb'].entries())if(playerStates[i]==='fresh'){
+  for(const [i,database] of ['bb'].entries())if(playerStates[i]==='fresh'){
     const c=factory(database);try{await c.connect();await migratePlayersOnClient(c,database,session.id);}finally{await c.end();}
   }
   if((await inspectPlayersPair(factory,session.id)).some(s=>s!=='ready'))throw Error(playersBlocked);
   // Do not auto-migrate existing databases; the generator remains blocked until its isolated migration is authorized.
-  for(const database of ['bb_test','bb']){
+  for(const database of ['bb']){
     const c=factory(database);try{await c.connect();const {rows:[state]}=await c.query("SELECT to_regclass('public.player_generation_receipts') IS NOT NULL AS ready");if(!state.ready)progress('GEN : registre absent sur '+database+' ; migration explicite requise pour confirmer les lots');}finally{await c.end();}
   }
   // Data Studio may read only club identifiers and display names, never game secrets.
-  for(const [database,role] of [['bb_test','bb_test'],['bb','bb_app']]){
+  for(const [database,role] of [['bb','bb_app']]){
     const c=factory(database);
     try{
       await c.connect();
@@ -155,5 +150,4 @@ export async function prepareDataStudio(session,progress=()=>{},cancelled=()=>fa
   }catch(error){try{await payrollOwner.query('ROLLBACK');}catch{}throw error;}
   finally{await payrollOwner.end();}
   console.log('[BB-DATA] bb : socle de 20 tables attendu accessible');
-  console.log('[BB-DATA] bb_test : 31 tables attendues accessibles');
 }
