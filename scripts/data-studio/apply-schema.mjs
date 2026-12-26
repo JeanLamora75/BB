@@ -17,7 +17,7 @@ try {
   await checkStartupPair(factory,session.id);
   const sql=await readFile(new URL('../../data/schema/schema.sql',import.meta.url),'utf8');
   const qualificationSql=await readFile(new URL('../../data/schema/qualification.sql',import.meta.url),'utf8');
-  for(const [database,role,target] of [['bb_test','bb_test','test'],['bb','bb_app','app']]){
+  for(const [database,role,target] of [['bb','bb_app','app']]){
     stage=database;
     const client=new Client({...connectionOptions('owner',secrets),database});
     try{await client.connect();const removed=await applySchema(client,sql,database,role,session.id,database==='bb_test'?qualificationSql:'');if(database==='bb')console.log('[BB-SCHEMA] bb : '+removed+' tables de qualification vides retirees');}finally{await client.end();}
