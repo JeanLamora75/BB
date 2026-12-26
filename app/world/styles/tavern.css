@@ -30,3 +30,25 @@
 @media(max-height:650px){.wm-tavern-scene{gap:4px;padding-block:18px}.wm-tavern-actions{transform:none;width:min(90%,500px)}.wm-tavern-examples{min-height:100px;padding-top:30px;padding-bottom:10px}.wm-tavern-action{min-height:76px;padding-block:8px}.wm-tavern-action img{width:60px;height:60px}.wm-tavern-example img{width:44px;height:44px}}
 .wm-tavern-scene:has(.wm-tavern-events:not(:empty)) .wm-tavern-examples{display:none}
 .wm-tavern-scene:has(.wm-tavern-events:not(:empty)) .wm-tavern-actions{transform:none}
+
+/* Sally reference composition: full-height framed scene, equal action cards. */
+.wm-tavern{position:relative}
+.wm-tavern-header{position:absolute;top:3.5%;left:3%;z-index:4;background:transparent;padding:0;gap:.5rem}
+.wm-tavern-header h2{color:#fff0d0;text-shadow:0 2px 4px #160a03;background:#35190dd9;padding:.3rem .6rem;border-radius:3px}
+.wm-tavern-scene{container-type:size;padding:0;display:block}
+.wm-tavern-actions{position:absolute;left:28%;top:17%;width:34%;margin:0;transform:none;gap:2.5cqh}
+.wm-tavern-action{height:21cqh;min-height:0;display:grid;grid-template-columns:27% minmax(0,1fr) 8%;gap:3%;padding:2cqh 6%;align-items:center}
+.wm-tavern-action img{width:100%;height:16cqh;max-height:none}
+.wm-tavern-action strong{max-width:none;font-size:clamp(14px,2.1cqw,34px);line-height:1.04}
+.wm-tavern-action small{font-size:clamp(10px,1.05cqw,16px);margin-top:.4cqh}
+.wm-tavern-chevron{width:100%;height:100%;margin:0}
+.wm-tavern-chevron::after{width:50%;height: auto;aspect-ratio:1;border-width:clamp(3px,.45cqw,7px)}
+.wm-tavern-examples{position:absolute;left:17.5%;bottom:4%;width:65%;height:26%;min-height:0;padding:8cqh 5cqw 2cqh}
+.wm-tavern-examples h3{top:9%;font-size:clamp(12px,1.6cqw,24px)}
+.wm-tavern-example-list{gap:1.2cqw}
+.wm-tavern-example{gap:.9cqw}
+.wm-tavern-example img{width:6cqw;height:13cqh}
+.wm-tavern-example strong{font-size:clamp(11px,1.45cqw,22px)}
+.wm-tavern-example p{font-size:clamp(10px,1.05cqw,16px)}
+.wm-tavern-events{position:absolute;bottom:5%;left:17.5%;width:65%;max-height:30%}
+.wm-tavern-scene:has(.wm-tavern-events:not(:empty)) .wm-tavern-actions{transform:none}
