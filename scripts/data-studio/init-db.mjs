@@ -25,9 +25,9 @@ try {
   stage = "migration des noms et preparation des bases";
   await bootstrap(client, secrets);
   stage = "migration APP03";
-  for (const target of ["test","app"]) await migrateGameSchema(client,secrets,target);
+  for (const target of ["app"]) await migrateGameSchema(client,secrets,target);
   stage = "verification des connexions applicatives";
-  for (const target of ['app','test']) {
+  for (const target of ['app']) {
     const db = await createDatabase(target, { secrets });
     try { console.log('[BB-DB]', await db.check()); } finally { await db.close(); }
   }
