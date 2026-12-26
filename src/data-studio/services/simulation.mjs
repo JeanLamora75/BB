@@ -54,13 +54,20 @@ export function snapshot(input,now=Date.now()){
  return {...s,effective,effective_skills:skills,strength:effective.st,medically_unavailable:s.active.some(a=>a.type==='medical_unavailability')};
 }
 export function strength(s){return snapshot(s).effective.st;}
-export function applyEffects(input,effects,{source=null,origin=null,conditionResults={},now=Date.now()}={}){
+export function applyEffects(input,effects,{source=null,origin=null,conditionResults={},now=Date.now(),singleCharacterFallback=false}={}){
  const s=validateState(input),before=snapshot(s,now),trace=[];
  s.active=[...before.active];
  for(const raw of effects){
   const e=validateRecord('effects',raw);
   if(e.target==='all_characters'){
-   if(!Array.isArray(s.roster))throw bad('Effectif fictif requis pour un effet collectif');
+   if(!Array.isArray(s.roster)){
+    if(!singleCharacterFallback)throw bad('Effectif fictif requis pour un effet collectif');
+    const metric=e.metric;
+    if(e.type!=='stat_delta'||e.modality!=='instant'||!['fatigue','morale'].includes(metric))throw bad('Effet collectif incompatible');
+    const previous=s[metric];s[metric]=Math.max(0,Math.min(100,previous+e.value));
+    trace.push({code:e.code,key:metric,target:'all_characters',before:previous,after:s[metric],temporary:false,modality:e.modality,duration:e.duration});
+    continue;
+   }
    const metric=e.metric;
    if(e.type!=='stat_delta'||e.modality!=='instant'||!['fatigue','morale'].includes(metric)||s.roster.some(p=>!Number.isSafeInteger(p[metric])))throw bad('Effet collectif incompatible');
    for(const p of s.roster){const previous=p[metric];p[metric]=Math.max(0,Math.min(100,previous+e.value));trace.push({code:e.code,key:metric,target:'all_characters',character_id:p.id,before:previous,after:p[metric],temporary:false,modality:e.modality,duration:e.duration});}
@@ -122,15 +129,15 @@ async function effectsFrom(db,ids,catalog){
   return [id,catalog.effects[id]];
  }));
 }
-export async function simulateResolution(db,input,{now=Date.now(),catalog=null}={}){
- return runResolution(db,input,{now,catalog});
+export async function simulateResolution(db,input,{now=Date.now(),catalog=null,singleCharacterFallback=false}={}){
+ return runResolution(db,input,{now,catalog,singleCharacterFallback});
 }
 // Continuation and state must come from the trusted caller, not an unverified game request.
-export async function resumeResolution(db,input,continuation,choiceCode,{now=Date.now(),catalog=null}={}){
+export async function resumeResolution(db,input,continuation,choiceCode,{now=Date.now(),catalog=null,singleCharacterFallback=false}={}){
  if(!continuation||!code(continuation.resolution_code)||!Array.isArray(continuation.visited)||continuation.visited.some(x=>!code(x))||new Set(continuation.visited).size!==continuation.visited.length||continuation.visited.length>=MAX_CASCADE_DEPTH||!Number.isSafeInteger(continuation.effect_count)||continuation.effect_count<0||continuation.effect_count>MAX_CASCADE_EFFECTS||!code(choiceCode))throw bad('Continuation invalide');
  const plan=validateResolution(await resolutionFrom(db,continuation.resolution_code,catalog));
  if(plan.resolution.method!=='choice')throw bad('Continuation non interactive');
- return runResolution(db,{...input,...plan,forcedCode:null},{now,continuation,choiceCode,catalog});
+ return runResolution(db,{...input,...plan,forcedCode:null},{now,continuation,choiceCode,catalog,singleCharacterFallback});
 }
 export function isDeferredTravelRecovery(effect){
  return effect?.type==='stat_delta'&&effect.modality==='instant'&&effect.target==='all_characters'&&effect.metric==='fatigue'&&effect.value<0;
@@ -138,7 +145,7 @@ export function isDeferredTravelRecovery(effect){
 function immediateEffects(input,effects){
  return input.deferTravelRecovery===true&&input.context?.trigger==='travel'?effects.filter(e=>!isDeferredTravelRecovery(e)):effects;
 }
-async function runResolution(db,input,{now,continuation=null,choiceCode=null,catalog=null}){
+async function runResolution(db,input,{now,continuation=null,choiceCode=null,catalog=null,singleCharacterFallback=false}){
  const before=snapshot(validateState(input.state),now),trace=[],cascade=[],deferredEffects=[],visited=new Set(continuation?.visited??[]);
  let state=before,plan=validateResolution(input),count=continuation?.effect_count??0,first=null;
  const startDepth=visited.size+1;
@@ -148,7 +155,7 @@ async function runResolution(db,input,{now,continuation=null,choiceCode=null,cat
   const ids=[...new Set(plan.outcomes.flatMap(x=>x.effects??[]))],byCode=await effectsFrom(db,ids,catalog);
   let outcome;
   if(plan.resolution.method==='choice'){
-   const choices=await availableChoices(db,{...input,...plan,state},{now,visited:[...visited].slice(0,-1),count,catalog});
+   const choices=await availableChoices(db,{...input,...plan,state},{now,visited:[...visited].slice(0,-1),count,catalog,singleCharacterFallback});
    if(!choices.some(x=>x.available))throw bad('Aucun choix disponible');
    if(choiceCode===null)return {outcome:first,before,after:state,trace,cascade,status:'pending_choice',choices,...(input.deferTravelRecovery===true?{deferredEffects}:{}),continuation:{resolution_code:plan.resolution.code,visited:[...visited].slice(0,-1),effect_count:count}};
    const selected=choices.find(x=>x.code===choiceCode&&x.available);
@@ -158,7 +165,7 @@ async function runResolution(db,input,{now,continuation=null,choiceCode=null,cat
    if(input.context?.trigger==='travel'||continuation){
     const forced=depth===1?input.forcedCode??null:null;
     const candidate=forced===null?plan:{...plan,outcomes:plan.outcomes.filter(x=>x.code===forced)};
-    const branches=await evaluateBranches(db,candidate,{...input,state},{now,visited:[...visited].slice(0,-1),count,budget:{remaining:10000},catalog});
+    const branches=await evaluateBranches(db,candidate,{...input,state},{now,visited:[...visited].slice(0,-1),count,budget:{remaining:10000},catalog,singleCharacterFallback});
     if(!branches.length)throw bad('Résultat forcé inconnu');
     const unavailable=branches.find(x=>!x.available);
     if(unavailable)throw bad('Résolution automatique indisponible'+(unavailable.face!=null?' (face '+unavailable.face+')':'')+' : '+(unavailable.reason??'issue inaccessible'));
@@ -170,7 +177,7 @@ async function runResolution(db,input,{now,continuation=null,choiceCode=null,cat
   if(count>MAX_CASCADE_EFFECTS)throw bad('Trop d’effets dans la cascade');
   const selectedEffects=(outcome.effects??[]).map(id=>byCode.get(id));
   if(input.deferTravelRecovery===true&&input.context?.trigger==='travel')deferredEffects.push(...selectedEffects.filter(isDeferredTravelRecovery));
-  const applied=applyEffects(state,immediateEffects(input,selectedEffects),{source:input.source??null,origin:input.origin??null,conditionResults:input.conditionResults??{},now});
+  const applied=applyEffects(state,immediateEffects(input,selectedEffects),{source:input.source??null,origin:input.origin??null,conditionResults:input.conditionResults??{},now,singleCharacterFallback});
   state=applied.after;trace.push(...applied.trace);
   cascade.push({resolution_code:plan.resolution.code,outcome_code:outcome.code,face:outcome.face,weight:outcome.weight,effects:applied.trace,...(input.presentationMode==='immersive'?{presentation:{titleKey:outcome.name_key??null,descriptionKey:outcome.description_key??null,illustrationCode:outcome.illustration_code??null,narrativeMode:outcome.narrative_mode??'narrative'}}:{})});
   if(!outcome.next_resolution_code)break;
@@ -180,10 +187,10 @@ async function runResolution(db,input,{now,continuation=null,choiceCode=null,cat
 }
 
  // Evaluate choices against a copy of the current state; never apply effects here.
-export async function availableChoices(db,input,{now=Date.now(),visited=[],count=0,budget={remaining:10000},catalog=null}={}){
+export async function availableChoices(db,input,{now=Date.now(),visited=[],count=0,budget={remaining:10000},catalog=null,singleCharacterFallback=false}={}){
  const plan=validateResolution(input);
  if(plan.resolution.method!=='choice')throw bad('Résolution non interactive');
- return evaluateBranches(db,plan,input,{now,visited,count,budget,catalog});
+ return evaluateBranches(db,plan,input,{now,visited,count,budget,catalog,singleCharacterFallback});
 }
 // Read-only preflight: same branch evaluation as execution, without drawing.
 export async function checkResolutionAvailability(db,input,{now=Date.now(),catalog=null}={}){
@@ -192,7 +199,7 @@ export async function checkResolutionAvailability(db,input,{now=Date.now(),catal
  const available=plan.resolution.method==='choice'?branches.some(x=>x.available):branches.every(x=>x.available);
  return {available,reason:available?null:branches.find(x=>!x.available)?.reason??'Aucune issue accessible'};
 }
-async function evaluateBranches(db,plan,input,{now,visited,count,budget,catalog}){
+async function evaluateBranches(db,plan,input,{now,visited,count,budget,catalog,singleCharacterFallback=false}){
  if(visited.includes(plan.resolution.code)||visited.length>=MAX_CASCADE_DEPTH)throw bad('Cascade cyclique ou trop profonde');
  const nextVisited=[...visited,plan.resolution.code];
  const state=snapshot(validateState(input.state),now);
@@ -211,12 +218,12 @@ async function evaluateBranches(db,plan,input,{now,visited,count,budget,catalog}
   }
   let after;
   if(available){
-   try{after=applyEffects(state,immediateEffects(input,(row.effects??[]).map(id=>effects.get(id))),{source:input.source??null,origin:input.origin??null,conditionResults:input.conditionResults??{},now}).after;}
+   try{after=applyEffects(state,immediateEffects(input,(row.effects??[]).map(id=>effects.get(id))),{source:input.source??null,origin:input.origin??null,conditionResults:input.conditionResults??{},now,singleCharacterFallback}).after;}
    catch(e){if(e.status!==400)throw e;available=false;reason=e.message;}
   }
   if(available&&row.next_resolution_code){
    const child=validateResolution(await resolutionFrom(db,row.next_resolution_code,catalog));
-   const branches=await evaluateBranches(db,child,{...input,state:after},{now,visited:nextVisited,count:nextCount,budget,catalog});
+   const branches=await evaluateBranches(db,child,{...input,state:after},{now,visited:nextVisited,count:nextCount,budget,catalog,singleCharacterFallback});
    available=child.resolution.method==='choice'?branches.some(x=>x.available):branches.every(x=>x.available);
    if(!available)reason='Résolution secondaire indisponible : '+(branches.find(x=>!x.available)?.reason??'aucune issue accessible');
   }
