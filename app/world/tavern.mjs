@@ -47,7 +47,7 @@ export function createTavernView({map,onPurchase=()=>{}}){
    for(const action of data.actions){
     const eat=action.code==='eat',label=eat?'Faire manger l’équipe':'Payer une tournée à l’équipe';
     const button=node('button','wm-tavern-action'),icon=node('img'),copy=node('span');icon.alt='';icon.src='/assets/places/'+(eat?'tavern-meal.webp':'tavern-drinks.webp');icon.onerror=()=>icon.remove();
-    copy.append(node('strong','',label),node('small','',action.price===null?'Tarif non configuré':money(action.price)));
+    const actionTitle=node('strong','',label+' - ');actionTitle.append(node('span','wm-tavern-price',action.price===null?'Tarif non configuré':money(action.price)));copy.append(actionTitle);
     button.type='button';button.append(icon,copy,node('span','wm-tavern-chevron','›'));buttons.push({button,action});actions.append(button);
     button.onclick=()=>{
      if(pending)return;
