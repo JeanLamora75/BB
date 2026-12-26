@@ -121,3 +121,13 @@ export async function persistTranslationChanges(b,changes,options={}){
  }
  return report(await loadLocalization(options));
 }
+
+export function changeTranslations(input,options={}){
+ return serializeTranslationWrite(async()=>{
+  if(!Array.isArray(input?.changes)||input.changes.length>5000)throw bad('Liste de traductions invalide');
+  const b=await loadLocalization(options);
+  if(input.revision!==revision(b))throw conflict('Traductions modifiées : actualiser');
+  const changes=input.changes.filter(i=>{split(b,i);return b.catalogs.get(i.language).get(i.key)!==i.value;});
+  return changes.length?persistTranslationChanges(b,changes,options):report(b);
+ });
+}
