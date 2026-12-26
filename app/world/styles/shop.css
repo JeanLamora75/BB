@@ -16,7 +16,7 @@
 .wm-shop .wm-shop-scroll-arrow{padding:0;flex:none;width:100%;height:clamp(16px,4cqh,24px);font-size:12px;line-height:1;color:#513013;background:linear-gradient(#ffe5a0,#bd8135);border:1px solid #6c401a;box-shadow:inset 0 0 0 1px #eac57b;border-radius:4px}
 .wm-shop-track{position:relative;flex:1;min-height:0;background:#39271b;border:1px solid #a87b38;border-radius:7px;touch-action:none;cursor:pointer}
 .wm-shop-thumb{position:absolute;top:0;left:1px;right:1px;border-radius:6px;box-sizing:border-box;background:linear-gradient(90deg,#a46b2d,#ffe1a0,#b47b35);border:1px solid #80501d;box-shadow:inset 0 0 0 1px #eac57b;cursor:grab}
-.wm-shop-item{display:grid;grid-template-columns:15% minmax(0,1fr) 22% 18%;align-items:center;gap:1%;box-sizing:border-box;min-height:13.2cqh;padding:.65cqh .85cqw;background:#ead4a6 url('/assets/places/shop-item-frame.webp') center/100% 100% no-repeat;color:#301c12}
+.wm-shop-item{display:grid;grid-template-columns:15% minmax(0,1fr) 22% 18%;align-items:center;gap:1%;box-sizing:border-box;min-height:13.2cqh;padding:.65cqh .85cqw;background:transparent url('/assets/places/shop-item-frame.webp') center/100% 100% no-repeat;color:#301c12}
 .wm-shop-icon{display:grid;place-items:center;min-width:0}
 .wm-shop-icon img{width:100%;height:12cqh;object-fit:contain}
 .wm-shop-copy{min-width:0;overflow-wrap:anywhere}
