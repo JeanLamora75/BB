@@ -3,13 +3,13 @@
 .wm-tavern-header h2{margin:0;font-family:Georgia,serif;font-size:clamp(1rem,2vw,1.8rem)}
 .wm-tavern-scene{position:relative;isolation:isolate;flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1rem;padding:1rem}
 .wm-tavern-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
-.wm-tavern-actions{display:grid;gap:clamp(.4rem,1.5vh,1rem);width:min(90%,460px)}
-.wm-tavern-action{display:flex;align-items:center;text-align:left;gap:1rem;padding:.6rem 1rem;border:4px double #a77a31;background:#f4dfae;color:#741b17;font-family:Georgia,serif;border-radius:8px}
-.wm-tavern-action img{width:clamp(40px,7vw,80px);height:auto;aspect-ratio:1;object-fit:contain}
+.wm-tavern-actions{display:grid;gap:clamp(.4rem,1.5vh,1rem);width:min(90%,640px);margin-block:auto}
+.wm-tavern-action{display:flex;align-items:center;text-align:left;gap:1rem;padding:clamp(.65rem,1.8vh,1.25rem) 1.25rem;min-height:clamp(84px,13vh,130px);border:4px double #a77a31;background:#f4dfae;color:#741b17;font-family:Georgia,serif;border-radius:8px}
+.wm-tavern-action img{width:clamp(64px,8vw,112px);height:auto;aspect-ratio:1;object-fit:contain}
 .wm-tavern-action strong{font-size:clamp(1rem,1.8vw,1.6rem);display:block}
 .wm-tavern-action small{display:block;color:#53351b}
 .wm-tavern-chevron{margin-left:auto;font-size:2rem}
-.wm-tavern-events{margin-top:auto;width:min(95%,760px);padding:.75rem;text-align:center;background:#f4dfae;color:#741b17;border:3px double #a77a31;border-radius:6px}
+.wm-tavern-events{margin-top:0;width:min(95%,900px);padding:.75rem;text-align:center;background:#f4dfae;color:#741b17;border:3px double #a77a31;border-radius:6px}
 
 .wm-tavern-events{max-height:35%;overflow:auto;min-height:0;box-sizing:border-box}
 .wm-tavern-events p,.wm-tavern-event-title{margin:.25rem 0}
