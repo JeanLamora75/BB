@@ -74,7 +74,7 @@ export async function inspectSponsorsImages(client,database,report=()=>{}){
 }
 export async function checkStartupPair(clientFactory,sessionId,{allowMissing=false,report=()=>{}}={}){
  const states=[];
- for(const database of ['bb_test','bb']){
+ for(const database of ['bb']){
   const client=clientFactory(database);
   try{
    await client.connect();
