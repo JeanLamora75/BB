@@ -331,7 +331,7 @@ el('form').onsubmit=async e=>{
    const texts=[...resolutionPayload.translations(),...(name?[{key:nameKey(t,{code}),language:'en',value:name}]:[])];
    await api('/api/mechanics/resolutions'+(old?'/'+old:''),old?'PUT':'POST',payload,!!old);
    editing=code;const codeField=el('fields').querySelector('[name=code]');if(codeField)codeField.readOnly=true;
-   try{for(const text of texts){const p=await api('/api/localization/catalog');if(p.rows.find(x=>x.key===text.key)?.values[text.language]!==text.value)await api('/api/localization','POST',{...text,revision:p.revision,operation:'set'});}if(texts.length)await contentLanguage.refresh();}
+   try{if(texts.length){const p=await api('/api/localization/catalog');await api('/api/localization/batch','POST',{revision:p.revision,changes:texts});await contentLanguage.refresh();}}
    catch(e){status('Résolution enregistrée ; traductions non sauvegardées : '+e.message+' — réessayez sans recréer la résolution.',true);return;}
    if(current===t){closeEditor();await load();status('Enregistré');}return;}
   else if(t==='objectives'){if(!objectivePayload)throw Error('Éditeur non prêt');if(old&&!shared&&!confirm('Confirmer la modification de l’objectif et de ses paliers ?'))return;await api('/api/mechanics/objectives'+(old?'/'+old:''),old?'PUT':'POST',{...objectivePayload(),objective:data},!!old);}
