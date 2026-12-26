@@ -255,8 +255,8 @@ export function attachPlaces({panel,api,contentLanguage,status,openTranslations,
   for(const [i,event] of draft.events.entries()){
    const card=node('article');card.className='ds-place-event-card';
    const head=node('div');head.className='ds-place-event-head';
-   const choices=choiceRows(catalog.events,event.event_code).filter(([code])=>code===event.event_code||!draft.events.some((other,j)=>j!==i&&other.context_code===event.context_code&&other.event_code===code)).sort((a,b)=>a[1].localeCompare(b[1],contentLanguage.language));
-   const selected=relation(head,ui('events'),choices,event.event_code);selected.required=true;
+   const choices=catalog.events.filter(r=>allowedRow({code:idOf(r)})||idOf(r)===event.event_code).map(r=>[idOf(r),business(r)]).filter(([code])=>code===event.event_code||!draft.events.some((other,j)=>j!==i&&other.context_code===event.context_code&&other.event_code===code)).sort((a,b)=>a[1].localeCompare(b[1],contentLanguage.language));
+   const selected=relation(head,contentLanguage.language==='fr'?'Événement':'Event',choices,event.event_code);selected.required=true;
    selected.onchange=()=>{event.event_code=selected.value;validateDuplicates();};
    const remove=button('×',()=>{draft.events.splice(i,1);renderForm();});remove.className='secondary ds-place-event-remove';remove.title=ui('remove');remove.setAttribute('aria-label',ui('remove'));head.append(remove);
    const fields=node('div');fields.className='ds-place-event-fields';
@@ -265,7 +265,8 @@ export function attachPlaces({panel,api,contentLanguage,status,openTranslations,
    if(event.selection_mode==='weighted'){const value=field(fields,ui('weight'),number(event.selection_weight,v=>event.selection_weight=v,1));value.required=true;}
    if(event.selection_mode==='independent'){const value=field(fields,ui('probability'),number(event.probability_override,v=>event.probability_override=v,0,false));value.max='100';value.placeholder=ui('default_value');}
    const error=node('p');error.className='ds-place-error';error.setAttribute('role','alert');error.hidden=true;
-   card.append(head,fields,error);cards.append(card);
+   const explanation=node('p',contentLanguage.language==='fr'?({always:'Sélection systématique si les conditions sont remplies.',weighted:'Sélection parmi les événements éligibles, selon leur poids relatif.',independent:'Tirage indépendant selon la probabilité configurée.'}[event.selection_mode]??''):({always:'Always selected when eligible.',weighted:'Selected among eligible events by relative weight.',independent:'Independent draw using the configured probability.'}[event.selection_mode]??''));explanation.className='hint ds-place-event-hint';
+   card.append(head,fields,explanation,error);cards.append(card);
    function validateDuplicates(){
     const duplicate=!!event.event_code&&draft.events.some((other,j)=>j!==i&&other.context_code===event.context_code&&other.event_code===event.event_code);
     const message=duplicate?(contentLanguage.language==='fr'?'Association déjà présente.':'Association already exists.'):'';
