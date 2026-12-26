@@ -22,7 +22,7 @@ import {exportPlacesCsv} from '../../src/data-studio/services/places-csv.mjs';
 import {placeCatalog,getPlace,savePlace,deletePlace,savePlaceDefaults} from '../../src/data-studio/services/places.mjs';
 import {businessLocalization,resolveMessages} from '../../src/data-studio/services/localization-integration.mjs';
 import {exportTranslationCsv,previewTranslationCsv,confirmTranslationCsv} from '../../src/data-studio/services/translation-csv.mjs';
-import {listTranslations,changeTranslation,previewTranslation} from '../../src/data-studio/services/translation-manager.mjs';
+import {listTranslations,changeTranslation,previewTranslation,changeTranslations} from '../../src/data-studio/services/translation-manager.mjs';
 import {laboratory} from '../../src/data-studio/services/laboratory.mjs';
 import {previewItem} from '../../src/data-studio/services/items.mjs';
 import {getObjective,storeObjective,previewObjective} from '../../src/data-studio/services/objectives.mjs';
@@ -359,6 +359,11 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
      const data=await body(req,1100000);
      return send(res,200,action==='preview'?await previewTranslationCsv(data.text,localizationOptions):await confirmTranslationCsv(data.text,data.fingerprint,localizationOptions));
     }
+    return send(res,405,{error:'Opération interdite'});
+   }
+   if(path==='/api/localization/batch'){
+    if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
+    if(req.method==='POST')return send(res,200,await changeTranslations(await body(req,1100000),localizationOptions));
     return send(res,405,{error:'Opération interdite'});
    }
    if(path==='/api/localization'||path==='/api/localization/preview'){
