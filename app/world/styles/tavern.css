@@ -52,3 +52,16 @@
 .wm-tavern-example p{font-size:clamp(10px,1.05cqw,16px)}
 .wm-tavern-events{position:absolute;bottom:5%;left:17.5%;width:65%;max-height:30%}
 .wm-tavern-scene:has(.wm-tavern-events:not(:empty)) .wm-tavern-actions{transform:none}
+
+/* Match the reference while reserving a separate line for the real price. */
+.wm-tavern-header{top:4%;left:50%;transform:translateX(-50%);pointer-events:none}
+.wm-tavern-header h2{font-size:clamp(12px,1.3vw,20px);background:#35190dbb;white-space:nowrap}
+.wm-tavern-actions{left:28%;top:17%;width:35%;gap:2.5cqh}
+.wm-tavern-action{height:21cqh;grid-template-columns:26% minmax(0,1fr) 9%;grid-template-rows:minmax(0,1fr);gap:2%;padding:2cqh 7%;overflow:hidden}
+.wm-tavern-action img{height:100%;max-height:17cqh;object-fit:contain}
+.wm-tavern-action>span:not(.wm-tavern-chevron){min-width:0;align-self:center}
+.wm-tavern-action strong{font-size:clamp(12px,1.85cqw,30px);line-height:1.04;letter-spacing:-.025em}
+.wm-tavern-action small{font-size:clamp(10px,1cqw,15px);line-height:1.1;margin-top:.5cqh}
+.wm-tavern-chevron{align-self:center;height:auto;aspect-ratio:1}
+.wm-tavern-chevron::after{width:55%;border-width:clamp(3px,.5cqw,7px)}
+.wm-tavern-examples{bottom:3.5%;height:26%;padding:8cqh 5cqw 2cqh}
