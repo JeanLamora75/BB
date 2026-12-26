@@ -73,3 +73,23 @@
 .wm-tavern-example{display:grid;grid-template-columns:5.8cqw minmax(0,1fr);align-items:center;gap:.65cqw}
 .wm-tavern-example img{width:5.8cqw;height:10.5cqh;object-fit:contain;object-position:center}
 .wm-tavern-example+ .wm-tavern-example{padding-left:1.2cqw}
+
+/* Scoped BB tavern dialogs; reuse existing parchment and gold palette. */
+.wm-tavern-confirm,.event-modal.wm-tavern-result{box-sizing:border-box;width:min(640px,calc(100vw - 32px));max-height:90vh;overflow:auto;background:#f4dfae;color:#422818;border:5px double #a77a31;border-radius:10px;padding:24px;box-shadow:0 12px 50px #160c06b0}
+.wm-tavern-confirm::backdrop,.wm-tavern-result::backdrop{background:#160c06b8}
+.wm-tavern-confirm h3,.wm-tavern-result h2{margin:0 0 16px;text-align:center;color:#741b17;font:bold clamp(22px,3vw,30px) Georgia,serif}
+.wm-tavern-confirm>img{display:block;width:110px;height:110px;object-fit:contain;margin:0 auto 12px}
+.wm-tavern-confirm-details,.wm-tavern-result .event-modal-summary:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:16px;background:#fff0c966;border:1px solid #a77a31;border-radius:5px}
+.wm-tavern-confirm-details dd,.wm-tavern-result dd{margin:0;font-weight:bold;text-align:right}
+.wm-tavern-confirm-controls,.wm-tavern-result .event-modal-controls{display:flex;justify-content:center;gap:12px;margin-top:18px}
+.wm-tavern-confirm button,.wm-tavern-result button{min-height:44px;padding:10px 24px;border:2px solid #b68b49;border-radius:5px;background:#4b3324;color:#fff0c9;font:bold 16px Georgia,serif;cursor:pointer}
+.wm-tavern-confirm button.wm-shop-buy,.wm-tavern-result .event-modal-controls button:not(.event-modal-cancel){background:#36532e}
+.wm-tavern-result .event-modal-banner:empty{display:none}
+.wm-tavern-result .event-modal-banner img{display:block;width:100%;height:auto;max-height:34vh;object-fit:contain;border-radius:5px}
+.wm-tavern-result .event-modal-description{font-size:17px;line-height:1.55}
+.wm-tavern-result .event-modal-effects{padding-left:24px;line-height:1.6}
+.wm-tavern-result [data-tone=beneficial]{color:#285326;font-weight:bold}
+.wm-tavern-result [data-tone=adverse]{color:#8b201b;font-weight:bold}
+.wm-tavern-result [hidden],.wm-tavern-confirm [hidden]{display:none!important}
+.wm-tavern-confirm button:focus-visible,.wm-tavern-result button:focus-visible{outline:3px solid #741b17;outline-offset:3px}
+.wm-tavern-result button:disabled{opacity:.6;cursor:default}
