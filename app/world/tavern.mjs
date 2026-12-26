@@ -51,49 +51,48 @@ export function createTavernView({map,onPurchase=()=>{}}){
     button.type='button';button.append(icon,copy,node('span','wm-tavern-chevron','›'));buttons.push({button,action});actions.append(button);
     button.onclick=()=>{
      if(pending)return;
-     const dialog=node('dialog','wm-shop-confirm'),cancel=node('button','','Annuler'),confirm=node('button','wm-shop-buy','Confirmer');
-     cancel.type=confirm.type='button';dialog.append(node('h3','',label),node('p','',money(action.price)),cancel,confirm);view.append(dialog);
+     const dialog=node('dialog','wm-shop-confirm wm-tavern-confirm'),cancel=node('button','','Annuler'),confirm=node('button','wm-shop-buy','Confirmer');
+     cancel.type=confirm.type='button';
+     const heading=node('h3','',label);heading.id='wm-tavern-confirm-title';dialog.setAttribute('aria-labelledby',heading.id);
+     const illustration=icon.cloneNode();illustration.onerror=()=>illustration.remove();
+     const details=node('dl','wm-tavern-confirm-details');
+     for(const [key,value] of [['Coût',money(action.price)],['Trésorerie disponible',money(data.treasury)],['Trésorerie après achat (estimée)',money(Number(data.treasury)-action.price)]])details.append(node('dt','',key),node('dd','',value));
+     const controls=node('div','wm-tavern-confirm-controls');controls.append(cancel,confirm);
+     dialog.append(heading,illustration,details,controls);view.append(dialog);
      cancel.onclick=()=>dialog.close();dialog.addEventListener('close',()=>dialog.remove(),{once:true});
      confirm.onclick=()=>{
       if(pending)return;dialog.close();pending={commandId:crypto.randomUUID(),placeId:place.id,action:action.code,price:String(action.price),csrf:data.csrf};update();
-      let submitting=false;
+      const previousTreasury=Number(data.treasury);let submitting=false;
       async function submit(){
        if(submitting||!pending)return;submitting=true;status.textContent='Prestation en cours…';
        try{
         const response=await fetch('/api/tavern',{method:'POST',credentials:'same-origin',cache:'no-store',body:new URLSearchParams(pending)});const result=await response.json();
         if(!response.ok){if(!result.definitive)throw Error('Résultat non confirmé');pending=null;status.textContent=result.error||'Prestation refusée';update();return;}
         if(result.completed===false){showChoice(result,data.csrf);return;}
-        pending=null;data.treasury=result.treasury;status.textContent='Prestation effectuée. Trésorerie : '+money(result.treasury);
-        for(const event of result.events??[]){
-         const appendImage=src=>{if(typeof src!=='string'||!/^\/assets\/ui\/illustrations\/[a-z0-9-]+\.webp$/.test(src))return;const img=node('img','wm-tavern-event-art');img.alt='';img.onerror=()=>img.remove();img.src=src;status.append(img);};
-         if(event.name)status.append(node('h3','wm-tavern-event-title',event.name));
-         appendImage(event.openingImage);
-         if(event.opening)status.append(node('p','',event.opening));
-         for(const outcome of event.outcomes??[]){appendImage(outcome.image);if(outcome.name)status.append(node('strong','',outcome.name));if(outcome.description)status.append(node('p','',outcome.description));}
-         appendImage(event.closingImage);
-         if(event.closing)status.append(node('p','',event.closing));
-         const morale=(event.trace??[]).filter(t=>t.key==='morale'&&Number.isFinite(t.before)&&Number.isFinite(t.after));
-         const delta=morale.reduce((sum,t)=>sum+t.after-t.before,0);
-         if(morale.length)status.append(node('p','','Variation totale du moral : '+(delta>0?'+':'')+delta));
-         if(event.treasuryDelta)status.append(node('p','','Événement financier : '+(event.treasuryDelta>0?'+':'−')+money(Math.abs(event.treasuryDelta))));
+        data.treasury=result.treasury;status.textContent='';
+        onPurchase(result);
+        const pages=(result.events??[]).flatMap(e=>{
+         const entries=[{heading:e.name,text:e.opening,src:e.openingImage},...(e.outcomes??[]).map(o=>({heading:o.name,text:o.description,src:o.image})),{heading:e.name,text:e.closing,src:e.closingImage}];
+         return entries.filter(p=>p.text||p.src);
+        });
+        const consequences=(result.events??[]).flatMap(e=>{
+         const morale=(e.trace??[]).filter(t=>t.key==='morale'&&Number.isFinite(t.before)&&Number.isFinite(t.after));
+         const groups=new Map();
+         for(const t of morale){const delta=t.after-t.before;groups.set(delta,(groups.get(delta)??0)+1);}
+         return [...groups].map(([delta,count])=>({label:'Moral : '+(delta>0?'+':'')+delta+' ('+count+' variation'+(count>1?'s':'')+')',tone:delta>0?'beneficial':delta<0?'adverse':'neutral'}));
+        });
+        let index=0;
+        const modal=createEventModal({onAction:async action=>{
+         if(action.type==='acknowledge'){modal.closeAfterCompletion(true);pending=null;update();}
+         else if(action.type==='advance'){index++;present();}
+        }});
+        modal.element.classList.add('wm-tavern-result');
+        function present(){
+         const page=pages[index],last=index>=pages.length-1;
+         const file=page?.src?.split('/').pop();
+         modal.present({status:last?'COMPLETED':'NARRATIVE',illustrationCode:file?'tavern_scene':undefined,illustrationCatalog:file?{tavern_scene:file}:undefined,narrative:{heading:page?.heading??'Prestation terminée',text:page?.text??'',consequences:last?consequences:[]},summary:{rows:[{label:'Variation de trésorerie',value:money(Number(result.treasury)-previousTreasury)},{label:'Trésorerie restante',value:money(result.treasury)}]},progression:{type:last?'acknowledge':'advance',label:last?'Retour à la taverne':'Continuer'}});
         }
-        update();onPurchase(result);
-        const immersive=(result.events??[]).filter(e=>e.presentationMode==='immersive');
-        if(immersive.length){
-         const pages=immersive.flatMap(e=>{
-          const entries=[{heading:e.name,text:e.opening,src:e.openingImage},...(e.outcomes??[]).map(o=>({heading:o.name??e.name,text:o.description,src:o.image})),{heading:e.name,text:e.closing,src:e.closingImage}];
-          return entries.filter(p=>p.text||p.src);
-         });
-         let index=0;
-         const modal=createEventModal({onAction:async action=>{if(action.type==='acknowledge')modal.closeAfterCompletion(true);else if(action.type==='advance'){index++;present();}}});
-         function present(){
-          const page=pages[index];
-          if(!page){modal.present({status:'COMPLETED',narrative:{heading:'Prestation terminée'},summary:{rows:[{label:'Trésorerie',value:money(result.treasury)}]},progression:{type:'acknowledge',label:'Retour à la taverne'}});return;}
-          const file=page.src?.split('/').pop();
-          modal.present({status:'NARRATIVE',illustrationCode:file?'tavern_scene':undefined,illustrationCatalog:file?{tavern_scene:file}:undefined,narrative:{heading:page.heading??'Événement',text:page.text??''},progression:{type:'advance',label:'Continuer'}});
-         }
-         present();modal.open();
-        }
+        present();modal.open();
        }catch{status.textContent='Résultat non confirmé. ';const retry=node('button','','Réessayer');retry.type='button';retry.onclick=submit;status.append(retry);}finally{submitting=false;}
       }
       submit();
