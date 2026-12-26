@@ -43,7 +43,7 @@ export function newPlaceCode(kind,random=globalThis.crypto){
  return '';
 }
 export function attachPlaces({panel,api,contentLanguage,status,openTranslations,allowedRow=()=>true}){
- let imageNames=[],catalog,kind,draft,existing,serial=0,busy=false,search='',typeFilter='',selectedTemplate=null,baseline='',translationCatalog=null,translations={},translationBaseline='',translationLanguage=null,dialog=null,activeTab='identity',typeDetail=null,editorMessage='',typeDefaults=null,typeBaseline='',typeTexts=null,typeTextBaseline='',opening=false,downloadArea=null,exporting=false;
+ let imageNames=[],imagesLoaded=false,imagesLoading=false,catalog,kind,draft,existing,serial=0,busy=false,search='',typeFilter='',selectedTemplate=null,baseline='',translationCatalog=null,translations={},translationBaseline='',translationLanguage=null,dialog=null,activeTab='identity',typeDetail=null,editorMessage='',typeDefaults=null,typeBaseline='',typeTexts=null,typeTextBaseline='',opening=false,downloadArea=null,exporting=false;
  const node=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined){n.textContent=text;n.dir='auto';}return n;};
  const tr=key=>contentLanguage.label(key),ui=k=>tr('place_ui.'+k),param=k=>tr('place_parameters.'+k);
  const business=r=>r?(contentLanguage.message?.(r.name_key,{},true)?.source?contentLanguage.message(r.name_key,{},true).text:(r.american_name??r.code??r.id??tr(r.name_key))):'';
@@ -174,7 +174,7 @@ export function attachPlaces({panel,api,contentLanguage,status,openTranslations,
  }
  async function start(record){
   if(opening||busy)return;
-  editorMessage='';activeTab='identity';
+  editorMessage='';activeTab='identity';imagesLoaded=false;imagesLoading=false;imageNames=[];
   const notice=panel.querySelector('[data-place-list-message]');if(notice){notice.hidden=true;notice.textContent='';}
   if(kind==='place_types'){typeDetail=null;typeDefaults=null;typeTexts=null;const ticket=++serial;opening=true;try{const dict=await api('/api/localization/catalog');if(ticket!==serial||panel.hidden)return;translationCatalog=dict;typeTexts={};for(const l of dict.config.languages){const n=dict.rows.find(x=>x.key===record.name_key)?.values?.[l.code];const d=dict.rows.find(x=>x.key===record.description_key)?.values?.[l.code];typeTexts[l.code]={name:typeof n==='string'?n:'',description:typeof d==='string'?d:''};}typeTextBaseline=JSON.stringify(typeTexts);renderTypeDetail(record);}finally{if(ticket===serial)opening=false;}return;}
   const ticket=++serial,targetKind=kind;
@@ -184,9 +184,9 @@ export function attachPlaces({panel,api,contentLanguage,status,openTranslations,
    const type=lookup(typeFilter)||catalog.types[0];
    if(!type&&!record)throw Error('place_ui.errors.type');
    // Do not expose a partially initialized draft to the language-change listener.
-   const [nextDraft,dictionary,images]=await Promise.all([
+   const [nextDraft,dictionary]=await Promise.all([
     record?api(route(targetKind,nextExisting)):Promise.resolve({code:newPlaceCode(targetKind),place_type_code:type.code,destination_id:'',template_code:null,description_key:null,illustration_file:null,parameters:defaults(type),items:[],events:[]}),
-    api('/api/localization/catalog'),targetKind==='places'?api('/api/image-files/places'):Promise.resolve([])
+    api('/api/localization/catalog')
    ]);
    if(ticket!==serial||panel.hidden||kind!==targetKind)return;
    const nextTranslations={};
@@ -195,7 +195,7 @@ export function attachPlaces({panel,api,contentLanguage,status,openTranslations,
     const n=dictionary.rows.find(x=>x.key===nextDraft.name_key)?.values?.[lang.code],d=dictionary.rows.find(x=>x.key===nextDraft.description_key)?.values?.[lang.code];
     nextTranslations[lang.code]={name:typeof n==='string'?n:'',description:typeof d==='string'?d:''};
    }
-   existing=nextExisting;draft=nextDraft;imageNames=images;translationCatalog=dictionary;translations=nextTranslations;
+   existing=nextExisting;draft=nextDraft;translationCatalog=dictionary;translations=nextTranslations;
    translationLanguage=dictionary.config.languages.some(l=>l.code===contentLanguage.language)?contentLanguage.language:dictionary.config.defaultLanguage;
    translationBaseline=JSON.stringify(translations);selectedTemplate=draft.template_code??null;baseline=JSON.stringify(draft);
    renderForm();
@@ -203,6 +203,17 @@ export function attachPlaces({panel,api,contentLanguage,status,openTranslations,
    if(ticket!==serial||panel.hidden||kind!==targetKind)return;
    draft=null;existing=null;closeDialog();report(e);
   }finally{if(ticket===serial)opening=false;}
+ }
+ async function loadPlaceImages(){
+  if(kind!=='places'||!draft||imagesLoaded||imagesLoading)return;
+  const current=draft;imagesLoading=true;
+  try{
+   const images=await api('/api/image-files/places');
+   if(draft!==current||panel.hidden)return;
+   imageNames=images;imagesLoaded=true;
+   if(activeTab==='visual')renderForm();
+  }catch(e){if(draft===current)report(e);}
+  finally{if(draft===current)imagesLoading=false;}
  }
  function renderForm(){
   if(!draft||panel.hidden)return;
@@ -224,7 +235,7 @@ export function attachPlaces({panel,api,contentLanguage,status,openTranslations,
     const n=++serial,t=await api(route('place_templates',tpl.value));if(n!==serial||!draft||panel.hidden)return;
     draft=copyTemplate(draft,t);selectedTemplate=draft.template_code;renderForm();
    }));
-   const file=textInput(draft.illustration_file,v=>{draft.illustration_file=v||null;});file.maxLength=200;visual.append(imagePicker(file,'places',imageNames,{label:ui('illustration'),missing:ui('no_image'),remove:ui('remove'),search:ui('search')}));const iconSelect=field(visual,'Icône WorldMap',options([['','Automatique'],['stadium','Stade'],['tavern','Taverne'],['shop','Échoppe'],['blacksmith','Forge'],['apothecary','Apothicaire'],['inn','Auberge'],['fallback','Générique']],draft.icon_code));iconSelect.onchange=()=>{draft.icon_code=iconSelect.value||null;};body.append(visual);
+   const file=textInput(draft.illustration_file,v=>{draft.illustration_file=v||null;});file.maxLength=200;if(imagesLoaded){visual.append(imagePicker(file,'places',imageNames,{label:ui('illustration'),missing:ui('no_image'),remove:ui('remove'),search:ui('search')}));}else{const load=button(ui('opening'),loadPlaceImages);visual.append(load);}const iconSelect=field(visual,'Icône WorldMap',options([['','Automatique'],['stadium','Stade'],['tavern','Taverne'],['shop','Échoppe'],['blacksmith','Forge'],['apothecary','Apothicaire'],['inn','Auberge'],['fallback','Générique']],draft.icon_code));iconSelect.onchange=()=>{draft.icon_code=iconSelect.value||null;};body.append(visual);
   }
   const naming=node('section');naming.className='ds-place-section ds-place-grid';naming.append(node('h3',ui('names_descriptions')));body.append(naming);
   const cfg=translationCatalog.config,lang=translationLanguage||cfg.defaultLanguage,names={},descriptions={};
@@ -276,10 +287,10 @@ export function attachPlaces({panel,api,contentLanguage,status,openTranslations,
   }
   const addEvent=button('+ '+ui('add_event'),()=>{const context_code=contexts[0],selection_mode=forced(context_code)||'independent';draft.events.push({event_code:'',context_code,selection_mode,selection_weight:selection_mode==='weighted'?1:null,probability_override:null});renderForm();dialog.querySelector('.ds-place-event-card:last-child input[role=combobox]')?.focus();});addEvent.className='secondary ds-place-event-add';events.append(addEvent);
   const sections=[['identity',ui('identity_short'),identity],['parameters',ui('parameters'),parameters],['items',ui('items')+' ('+draft.items.length+')',items],['events',ui('events')+' ('+draft.events.length+')',events],['names',ui('names_descriptions'),naming],...(kind==='places'?[['visual',ui('illustration'),visual]]:[])];
-  tabs=recordTabs(form,sections,{initial:activeTab,label:ui('sections'),onChange:key=>{activeTab=key;body.scrollTop=0;}});
+  tabs=recordTabs(form,sections,{initial:activeTab,label:ui('sections'),onChange:key=>{activeTab=key;body.scrollTop=0;if(key==='visual')void loadPlaceImages();}});
   const actions=node('div');actions.className='dialog-footer ds-place-actions';const submit=node('button',ui('save'));submit.type='submit';actions.append(submit,button(ui('cancel'),dismiss));
   if(existing){const removeRecord=button(ui('delete'),async()=>{if(!confirm(ui('confirm_delete')))return;const n=++serial;busy=true;try{await api(route(kind,existing),'DELETE');if(n!==serial||panel.hidden)return;draft=null;existing=null;closeDialog();if(await reload())renderList();}finally{busy=false;}});removeRecord.classList.add('danger','ds-place-delete');actions.append(removeRecord);}
-  form.append(actions);d.append(form);showDialog();
+  form.append(actions);d.append(form);showDialog();if(activeTab==='visual')void loadPlaceImages();
  }
  async function save(){
   if(busy||!draft)return;
