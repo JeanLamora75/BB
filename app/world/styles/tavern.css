@@ -65,3 +65,11 @@
 .wm-tavern-chevron{align-self:center;height:auto;aspect-ratio:1}
 .wm-tavern-chevron::after{width:55%;border-width:clamp(3px,.5cqw,7px)}
 .wm-tavern-examples{bottom:3.5%;height:26%;padding:8cqh 5cqw 2cqh}
+
+.wm-tavern-action strong{font-size:clamp(12px,1.8cqw,29px);line-height:1.12}
+.wm-tavern-price{white-space:nowrap;color:#ffe08a;background:#654016;border-radius:4px;padding:.05em .22em;font-size:.86em;text-shadow:0 1px 1px #35200b;box-decoration-break:clone}
+.wm-tavern-examples{padding:9cqh 4.5cqw 2.5cqh}
+.wm-tavern-example-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2cqw;align-items:stretch}
+.wm-tavern-example{display:grid;grid-template-columns:7cqw minmax(0,1fr);align-items:center;gap:1cqw}
+.wm-tavern-example img{width:7cqw;height:12cqh;object-fit:contain;object-position:center}
+.wm-tavern-example+ .wm-tavern-example{padding-left:1.2cqw}
