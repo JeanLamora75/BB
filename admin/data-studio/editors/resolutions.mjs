@@ -1,4 +1,4 @@
-import {encodeStructuredCsv} from '/components/reference-csv.mjs';
+import {encodeStructuredCsv,decodeStructuredCsv} from '/components/reference-csv.mjs';
 import {attachSimulation} from '/editors/simulation.mjs';
 export async function attachResolutionEditor({translate=k=>k,readTranslation=()=>null,labelFor,allowedRow,fields,panel,api,record,duplicate,active,status}){
  const get=k=>fields.querySelector('[name="'+k+'"]');
@@ -171,7 +171,72 @@ export async function attachResolutionEditor({translate=k=>k,readTranslation=()=
   const rows=entries.map(row=>({code:row.code,face:method.value==='dice'?row.face:null,weight:method.value==='weighted'?row.weight:null,name_key:row.name_key,title_fr:outcomeTranslation(row,'name_key','fr'),title_en:outcomeTranslation(row,'name_key','en'),description_key:row.description_key,description_fr:outcomeTranslation(row,'description_key','fr'),description_en:outcomeTranslation(row,'description_key','en'),effects:row.effects,next_resolution_code:row.next_resolution_code,illustration_code:row.illustration_code,narrative_mode:row.narrative_mode??'narrative',availability_condition_code:method.value==='choice'?row.availability_condition_code:null,automatic_choice:method.value==='choice'?String(automaticChoice===row.code):''}));
   const text=encodeStructuredCsv(outcomeColumns,rows);const url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='resultats-'+code.value+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
  };
- outcomeTools.append(exportOutcomes);panel.querySelector('[data-outcome-csv]')?.remove();cards.before(outcomeTools);
+ const importOutcomes=document.createElement('button');importOutcomes.type='button';importOutcomes.textContent='Importer les résultats (CSV)';
+ const outcomeFile=document.createElement('input');outcomeFile.type='file';outcomeFile.accept='.csv,text/csv';outcomeFile.hidden=true;
+ importOutcomes.onclick=()=>outcomeFile.click();
+ outcomeFile.onchange=async()=>{
+  const version=serial;
+  try{
+   const file=outcomeFile.files[0];if(!file)return;if(file.size>2000000)throw Error('CSV trop volumineux (2 Mo maximum)');
+   const parsed=decodeStructuredCsv(new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()));
+   if(!active()||version!==serial)return;
+   if(!parsed.columns.includes('code')||parsed.columns.some(k=>!outcomeColumns.includes(k)))throw Error('Ligne 1 : colonnes inconnues ou code manquant');
+   if(!parsed.rows.length)throw Error('Aucun résultat à importer');
+   const draft=entries.map(x=>({...x,effects:[...x.effects]})),seen=new Set(),errors=[],changes=[];
+   let fallback=automaticChoice,explicitFallback=null;
+   const valid=/^[a-z][a-z0-9_]{0,79}$/;
+   for(const {line,values:v} of parsed.rows){
+    try{
+     const has=k=>Object.hasOwn(v,k),id=v.code;
+     if(!valid.test(id)||seen.has(id))throw Error('Code invalide ou dupliqué : '+id);seen.add(id);
+     const index=draft.findIndex(x=>x.code===id),old=index<0?make():draft[index],row={...old,code:id,effects:[...old.effects]};
+     const reference=(key,list,allow=()=>true)=>{if(!has(key))return;const value=v[key]||null;if(value&&value!==old[key]&&!list.some(x=>x.code===value&&!x.archived&&allow(x)))throw Error('Référence invalide : '+key+' = '+value);row[key]=value;};
+     for(const [key,applicable] of [['face',method.value==='dice'],['weight',method.value==='weighted']]){
+      if(!applicable){if(has(key)&&v[key]!=='')throw Error(key+' incompatible avec la méthode');continue;}
+      if(has(key))row[key]=v[key]===''?null:Number(v[key]);
+      if(!Number.isFinite(row[key])||row[key]<=0||key==='face'&&(!Number.isInteger(row[key])||row[key]>Number(sides.value)))throw Error(key+' invalide');
+     }
+     if(has('effects')){let ids;try{ids=v.effects===''?[]:JSON.parse(v.effects);}catch{throw Error('effects : tableau JSON attendu');}
+      if(!Array.isArray(ids)||ids.length>100||new Set(ids).size!==ids.length||ids.some(x=>typeof x!=='string'||!old.effects.includes(x)&&!effects.some(e=>e.code===x&&!e.archived&&allowedRow(e))))throw Error('Liste des effets invalide');row.effects=ids;}
+     reference('next_resolution_code',resolutions,x=>x.code!==code.value&&allowedRow(x));
+     if(row.next_resolution_code===code.value)throw Error('Cascade vers la résolution courante');
+     reference('illustration_code',illustrations);
+     if(method.value==='choice')reference('availability_condition_code',conditions,allowedRow);
+     else if(v.availability_condition_code||v.automatic_choice)throw Error('Paramètres de choix incompatibles');
+     if(has('narrative_mode')){if(!['narrative','silent'].includes(v.narrative_mode))throw Error('Mode narratif invalide');row.narrative_mode=v.narrative_mode;}
+     for(const [key,prefix,suffix,max] of [['name_key','title','name',180],['description_key','description','description',2000]]){
+      if(has(key)){if(v[key]&&old[key]&&v[key]!==old[key])throw Error('Modification de clé technique interdite : '+key);if(v[key])row[key]=v[key];}
+      for(const lang of ['fr','en'])if(has(prefix+'_'+lang)){const value=v[prefix+'_'+lang];if(value.length>max)throw Error(prefix+'_'+lang+' trop long');if(value===''&&outcomeTranslation(old,key,lang)!=='')throw Error('Effacement de traduction non pris en charge : '+prefix+'_'+lang);if(value!==''||row[key])row[key+'_'+lang]=value;}
+      if(!row[key]&&(method.value==='choice'||['fr','en'].some(l=>row[key+'_'+l]?.trim())))row[key]='resolutions.'+id+'.'+suffix;
+      if(method.value==='choice'&&!outcomeTranslation(row,key,'en').trim())throw Error(prefix+'_en obligatoire pour un choix');
+     }
+     if(method.value==='choice'&&has('automatic_choice')){
+      if(!['','true','false'].includes(v.automatic_choice))throw Error('automatic_choice : true ou false attendu');
+      if(v.automatic_choice==='true'){if(row.availability_condition_code||explicitFallback)throw Error('Choix automatique multiple ou conditionnel');explicitFallback=id;}
+      else if(v.automatic_choice==='false'&&fallback===id)fallback=null;
+     }
+     if(index<0)draft.push(row);else draft[index]=row;
+     changes.push({line,id,action:index<0?'Création':'Modification',row});
+    }catch(e){errors.push('Ligne '+line+' : '+e.message);}
+   }
+   fallback=explicitFallback??fallback;
+   if(draft.length>100)errors.push('Maximum de 100 résultats dépassé');
+   if(method.value==='fixed'&&draft.length!==1)errors.push('Une résolution fixe doit avoir exactement un résultat');
+   if(method.value==='dice'&&(draft.length!==Number(sides.value)||new Set(draft.map(x=>x.face)).size!==draft.length||draft.some(x=>!Number.isInteger(x.face)||x.face<1||x.face>Number(sides.value))))errors.push('Les faces doivent couvrir le dé sans doublon');
+   if(fallback&&draft.some(x=>x.code===fallback&&x.availability_condition_code))errors.push('Le choix automatique doit être inconditionnel');
+   const dialog=document.createElement('dialog');const title=document.createElement('h3');title.textContent='Prévisualisation de l’import CSV';dialog.append(title);
+   const summary=document.createElement('p');summary.textContent=changes.filter(x=>x.action==='Création').length+' création(s), '+changes.filter(x=>x.action==='Modification').length+' modification(s). Aucun résultat supprimé.';dialog.append(summary);
+   const list=document.createElement('div');list.style.cssText='max-height:50vh;overflow:auto;white-space:pre-wrap';
+   for(const error of errors){const p=document.createElement('p');p.textContent=error;list.append(p);}
+   for(const change of changes){const p=document.createElement('p');p.textContent='Ligne '+change.line+' — '+change.action+' : '+change.id+' — '+outcomeTranslation(change.row,'name_key','fr')+' — '+(change.row.effects.join(', ')||'Aucun effet');list.append(p);}
+   dialog.append(list);
+   const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Annuler';cancel.onclick=()=>dialog.close();
+   const apply=document.createElement('button');apply.type='button';apply.textContent='Appliquer au brouillon';apply.disabled=errors.length>0;
+   apply.onclick=()=>{if(!active()||version!==serial){dialog.close();return;}entries=draft;automaticChoice=fallback;serial++;dialog.close();render();status('Import appliqué au brouillon. Cliquez sur Enregistrer pour valider.');};
+   dialog.append(cancel,apply);dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();
+  }catch(e){if(active())status(e.message,true);}finally{outcomeFile.value='';}
+ };
+ outcomeTools.append(importOutcomes,exportOutcomes,outcomeFile);panel.querySelector('[data-outcome-csv]')?.remove();cards.before(outcomeTools);
  const csvTools=document.createElement('div');
  const exportLinks=document.createElement('button');exportLinks.type='button';exportLinks.textContent='Exporter les cascades (CSV)';
  exportLinks.onclick=()=>{const text=encodeStructuredCsv(['outcome_code','next_resolution_code'],entries.map(x=>({outcome_code:x.code,next_resolution_code:x.next_resolution_code??null})));const url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='cascades-'+code.value+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
