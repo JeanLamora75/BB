@@ -326,7 +326,14 @@ el('form').onsubmit=async e=>{
    else if(['integer','percent'].includes(f?.kind))v=Number(v);
    data[input.name]=v;
   }
-  if(t==='resolutions'){if(!resolutionPayload)throw Error('Éditeur non prêt');if(old&&!shared&&!confirm('Confirmer la modification de la résolution et de ses résultats ?'))return;await api('/api/mechanics/resolutions'+(old?'/'+old:''),old?'PUT':'POST',resolutionPayload(),!!old);}
+  if(t==='resolutions'){if(!resolutionPayload)throw Error('Éditeur non prêt');if(old&&!shared&&!confirm('Confirmer la modification de la résolution et de ses résultats ?'))return;const payload=resolutionPayload();const code=payload.resolution.code;
+   const name=el('businessName')?.value.trim();
+   const texts=[...resolutionPayload.translations(),...(name?[{key:nameKey(t,{code}),language:'en',value:name}]:[])];
+   await api('/api/mechanics/resolutions'+(old?'/'+old:''),old?'PUT':'POST',payload,!!old);
+   editing=code;const codeField=el('fields').querySelector('[name=code]');if(codeField)codeField.readOnly=true;
+   try{for(const text of texts){const p=await api('/api/localization/catalog');if(p.rows.find(x=>x.key===text.key)?.values[text.language]!==text.value)await api('/api/localization','POST',{...text,revision:p.revision,operation:'set'});}if(texts.length)await contentLanguage.refresh();}
+   catch(e){status('Résolution enregistrée ; traductions non sauvegardées : '+e.message+' — réessayez sans recréer la résolution.',true);return;}
+   if(current===t){closeEditor();await load();status('Enregistré');}return;}
   else if(t==='objectives'){if(!objectivePayload)throw Error('Éditeur non prêt');if(old&&!shared&&!confirm('Confirmer la modification de l’objectif et de ses paliers ?'))return;await api('/api/mechanics/objectives'+(old?'/'+old:''),old?'PUT':'POST',{...objectivePayload(),objective:data},!!old);}
   else if(t==='events'){if(!eventPayload)throw Error('Éditeur non prêt');await api(endpoint(t)+(old?'/'+old:''),old?'PUT':'POST',{...data,systematic_effects:eventPayload()},old&&shared);}
   else await api(endpoint(t)+(old?'/'+old:''),old?'PUT':'POST',data,old&&shared);
