@@ -619,8 +619,8 @@ async function start() {
       subtitle.textContent = type;
       label.append(name,subtitle);
       row.append(icon,label);
-      if(!isLab&&!isFounding&&['shop','tavern'].includes(place.type)){
-        const openPlace=()=>{const map=document.querySelector('.map-section');if(map.hidden){if(place.type==='tavern')shopView.close();else tavernView.close();}if(!map.hidden)(place.type==='tavern'?tavernView:shopView).open(place);};
+      if(!isLab&&!isFounding){
+        const openPlace=()=>{const map=document.querySelector('.map-section');tavernView.close();shopView.close();if(!map.hidden&&['shop','tavern'].includes(place.type))(place.type==='tavern'?tavernView:shopView).open(place);};
         row.tabIndex=0;row.setAttribute('role','button');row.classList.add('wm-shop-entry');
         row.addEventListener('click',openPlace);
         row.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openPlace();}});
