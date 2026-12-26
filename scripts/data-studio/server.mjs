@@ -385,12 +385,12 @@ export async function startDataStudio({port=55434,db:provided,localizationOption
    if(req.method==='POST'&&(path==='/api/mechanics/simulation/draw'||path==='/api/mechanics/simulation/match')){
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
     const data=await body(req,1100000);
-    return send(res,200,path.endsWith('/draw')?await simulateResolution(db,data):advance(data?.state,data?.unit??'matches',data?.conditionResults??{}));
+    return send(res,200,path.endsWith('/draw')?await simulateResolution(db,data,{singleCharacterFallback:true}):advance(data?.state,data?.unit??'matches',data?.conditionResults??{}));
    }
    if(path==='/api/mechanics/simulation/resume'&&req.method==='POST'){
     if(!matches(req.headers['x-bb-token']))return send(res,403,{error:'Session invalide'});
     const data=await body(req,1100000);
-    return send(res,200,await resumeResolution(db,data,data?.continuation,data?.choiceCode));
+    return send(res,200,await resumeResolution(db,data,data?.continuation,data?.choiceCode,{singleCharacterFallback:true}));
    }
    const resolution=path.match(/^\/api\/mechanics\/resolutions(?:\/([a-z0-9_]+))?$/);
    if(resolution){
