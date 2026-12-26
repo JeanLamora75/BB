@@ -3,7 +3,7 @@ const money=value=>new Intl.NumberFormat('fr-FR').format(value)+' PO';
 const asset=(base,name)=>typeof name==='string'&&/^[a-zA-Z0-9_-]+\.webp$/.test(name)?base+name:null;
 export function createShopView({map,onPurchase=()=>{}}){
  let view=null,controller=null,previousFocus=null,pending=null;
- const close=()=>{if(pending)return;controller?.abort();view?.remove();view=null;map.hidden=false;previousFocus?.focus();};
+ const close=()=>{if(pending||!view)return;controller?.abort();view?.remove();view=null;map.hidden=false;previousFocus?.focus();};
  async function open(place){
   if(view)return;
   previousFocus=document.activeElement;controller=new AbortController();
@@ -60,5 +60,5 @@ export function createShopView({map,onPurchase=()=>{}}){
    update();
   }catch(error){if(!signal.aborted)status.textContent=error.message;}
  }
- return {open,close};
+ return {open,close,isOpen:()=>!!view};
 }
