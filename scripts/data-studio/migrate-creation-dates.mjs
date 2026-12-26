@@ -2,7 +2,7 @@ import {connectionOptions,readCredentials} from '../../src/data-studio/database.
 const tables=["triggers","conditions","resolutions","effects","events","sponsors","objectives","items"];
 export async function migrateCreationDates(sessionId){
  const secrets=await readCredentials(),{Client}=(await import('pg')).default;
- for(const database of ['bb_test','bb']){
+ for(const database of ['bb']){
   const c=new Client({...connectionOptions('owner',secrets),database});
   try{
    await c.connect();await c.query('BEGIN');
