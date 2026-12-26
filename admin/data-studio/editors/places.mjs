@@ -251,20 +251,33 @@ export function attachPlaces({panel,api,contentLanguage,status,openTranslations,
   search.oninput=refresh;kindFilter.onchange=refresh;refresh();addPanel.append(search,kindFilter,choices,button(ui('add_selected'),()=>{for(const item_code of chosen)draft.items.push({item_code,selection_weight:1,price_modifier:0});renderForm();}));items.append(addPanel);
   const events=node('section');events.className='ds-place-section';events.append(node('h3',ui('events')+' ('+draft.events.length+')'));body.append(events);
   const contexts=catalog.contextsByFamily[type.family],forced=c=>c==='pitch'?'always':['eat','drink','treatment','cure','restoration'].includes(c)?'weighted':null;
-  const addEventRows=associationTable(events,[ui('events'),ui('context'),ui('mode'),ui('weight_probability'),ui('remove')]);
+  const cards=node('div');cards.className='ds-place-event-cards';events.append(cards);
   for(const [i,event] of draft.events.entries()){
-   const wrap=node('div'),selected=relation(wrap,ui('events'),choiceRows(catalog.events,event.event_code),event.event_code);selected.required=true;selected.onchange=()=>event.event_code=selected.value;
-   const context=options(contexts.map(c=>[c,param('context.'+c)]),event.context_code);context.setAttribute('aria-label',ui('context'));context.onchange=()=>{event.context_code=context.value;event.selection_mode=forced(context.value)||'independent';event.selection_weight=event.selection_mode==='weighted'?1:null;event.probability_override=null;renderForm();};
-   const mode=options(['always','weighted','independent'].map(m=>[m,ui(m)]),event.selection_mode);mode.setAttribute('aria-label',ui('mode'));mode.disabled=!!forced(event.context_code);mode.onchange=()=>{event.selection_mode=mode.value;event.selection_weight=mode.value==='weighted'?1:null;event.probability_override=null;renderForm();};
-   let value='—';if(event.selection_mode==='weighted'){value=number(event.selection_weight,v=>event.selection_weight=v,1);value.required=true;value.setAttribute('aria-label',ui('weight'));}
-   if(event.selection_mode==='independent'){value=number(event.probability_override,v=>event.probability_override=v,0,false);value.max='100';value.placeholder=ui('default_value');value.setAttribute('aria-label',ui('probability'));}
-   addEventRows([wrap,context,mode,value,button(ui('remove'),()=>{draft.events.splice(i,1);renderForm();})]);
+   const card=node('article');card.className='ds-place-event-card';
+   const head=node('div');head.className='ds-place-event-head';
+   const choices=choiceRows(catalog.events,event.event_code).filter(([code])=>code===event.event_code||!draft.events.some((other,j)=>j!==i&&other.context_code===event.context_code&&other.event_code===code)).sort((a,b)=>a[1].localeCompare(b[1],contentLanguage.language));
+   const selected=relation(head,ui('events'),choices,event.event_code);selected.required=true;
+   selected.onchange=()=>{event.event_code=selected.value;validateDuplicates();};
+   const remove=button('×',()=>{draft.events.splice(i,1);renderForm();});remove.className='secondary ds-place-event-remove';remove.title=ui('remove');remove.setAttribute('aria-label',ui('remove'));head.append(remove);
+   const fields=node('div');fields.className='ds-place-event-fields';
+   const context=field(fields,ui('context'),options(contexts.map(c=>[c,param('context.'+c)]),event.context_code));context.onchange=()=>{event.context_code=context.value;event.selection_mode=forced(context.value)||'independent';event.selection_weight=event.selection_mode==='weighted'?1:null;event.probability_override=null;renderForm();};
+   const mode=field(fields,ui('mode'),options(['always','weighted','independent'].map(m=>[m,ui(m)]),event.selection_mode));mode.disabled=!!forced(event.context_code);mode.onchange=()=>{event.selection_mode=mode.value;event.selection_weight=mode.value==='weighted'?1:null;event.probability_override=null;renderForm();};
+   if(event.selection_mode==='weighted'){const value=field(fields,ui('weight'),number(event.selection_weight,v=>event.selection_weight=v,1));value.required=true;}
+   if(event.selection_mode==='independent'){const value=field(fields,ui('probability'),number(event.probability_override,v=>event.probability_override=v,0,false));value.max='100';value.placeholder=ui('default_value');}
+   const error=node('p');error.className='ds-place-error';error.setAttribute('role','alert');error.hidden=true;
+   card.append(head,fields,error);cards.append(card);
+   function validateDuplicates(){
+    const duplicate=!!event.event_code&&draft.events.some((other,j)=>j!==i&&other.context_code===event.context_code&&other.event_code===event.event_code);
+    const message=duplicate?(contentLanguage.language==='fr'?'Association déjà présente.':'Association already exists.'):'';
+    selected.setCustomValidity(message);error.textContent=message;error.hidden=!duplicate;
+   }
+   validateDuplicates();
   }
-  events.append(button(ui('add_event'),()=>{const context_code=contexts[0],selection_mode=forced(context_code)||'independent';draft.events.push({event_code:'',context_code,selection_mode,selection_weight:selection_mode==='weighted'?1:null,probability_override:null});renderForm();}));
+  const addEvent=button('+ '+ui('add_event'),()=>{const context_code=contexts[0],selection_mode=forced(context_code)||'independent';draft.events.push({event_code:'',context_code,selection_mode,selection_weight:selection_mode==='weighted'?1:null,probability_override:null});renderForm();dialog.querySelector('.ds-place-event-card:last-child input[role=combobox]')?.focus();});addEvent.className='secondary ds-place-event-add';events.append(addEvent);
   const sections=[['identity',ui('identity_short'),identity],['parameters',ui('parameters'),parameters],['items',ui('items')+' ('+draft.items.length+')',items],['events',ui('events')+' ('+draft.events.length+')',events],['names',ui('names_descriptions'),naming],...(kind==='places'?[['visual',ui('illustration'),visual]]:[])];
   tabs=recordTabs(form,sections,{initial:activeTab,label:ui('sections'),onChange:key=>{activeTab=key;body.scrollTop=0;}});
   const actions=node('div');actions.className='dialog-footer ds-place-actions';const submit=node('button',ui('save'));submit.type='submit';actions.append(submit,button(ui('cancel'),dismiss));
-  if(existing)actions.append(button(ui('delete'),async()=>{if(!confirm(ui('confirm_delete')))return;const n=++serial;busy=true;try{await api(route(kind,existing),'DELETE');if(n!==serial||panel.hidden)return;draft=null;existing=null;closeDialog();if(await reload())renderList();}finally{busy=false;}}));
+  if(existing){const removeRecord=button(ui('delete'),async()=>{if(!confirm(ui('confirm_delete')))return;const n=++serial;busy=true;try{await api(route(kind,existing),'DELETE');if(n!==serial||panel.hidden)return;draft=null;existing=null;closeDialog();if(await reload())renderList();}finally{busy=false;}});removeRecord.classList.add('danger','ds-place-delete');actions.append(removeRecord);}
   form.append(actions);d.append(form);showDialog();
  }
  async function save(){
