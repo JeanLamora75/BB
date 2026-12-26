@@ -550,3 +550,6 @@ main>#worldPopulationArea:not([hidden]){padding:20px 24px;min-width:0;min-height
 .ds-place-event-add{margin-top:12px;width:100%;border-style:dashed}
 .ds-place-event-card .ds-place-error{margin:0}
 @media(max-width:700px){.ds-place-dialog{width:calc(100vw - 16px);max-width:calc(100vw - 16px)}.ds-place-dialog .dialog-heading{padding:12px}.ds-place-event-card{padding:10px}.ds-place-event-fields{grid-template-columns:1fr}}
+
+.ds-place-dialog .ds-place-actions button.ds-place-delete{order:0;margin-right:auto}
+.ds-place-event-hint{margin:0;font-size:12px}
