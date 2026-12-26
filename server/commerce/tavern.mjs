@@ -27,7 +27,7 @@ async function readService(db,place,action){
  const events=[...merged.values()];
  if(events.length!==1)return null;
  const event=events[0];
- if(event.trigger_type!=='consume'||!(event.selection_mode==='always'||event.selection_mode==='independent'&&Number(event.probability_override??event.probability)===100))return null;
+ if(event.trigger_type!=='consume'||!(event.selection_mode==='always'||event.selection_mode==='weighted'&&Number.isSafeInteger(event.selection_weight)&&event.selection_weight>0||event.selection_mode==='independent'&&Number(event.probability_override??event.probability)===100))return null;
  const config=await loadPlaceEventConfiguration(db,event);
  const financial=config.startEffects.filter(e=>e?.target==='team'&&e.metric==='treasury');
  if(!financial.length||financial.some(e=>e.type!=='stat_delta'||e.modality!=='instant'||!Number.isSafeInteger(e.value)||e.value>0))return null;
