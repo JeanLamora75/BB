@@ -24,7 +24,16 @@ export function createShopView({map,onPurchase=()=>{}}){
    if(illustration){const img=el('img');img.src=illustration;img.alt='';img.onerror=()=>{if(fallback&&!img.src.endsWith(fallback))img.src=fallback;else img.remove();};art.append(img);}
    if(data.description)art.append(el('p','',data.description));
    catalogue.append(el('h3','wm-shop-catalogue-title',catalogueTitle));
-   const list=el('div','wm-shop-list');catalogue.append(list);body.append(art,catalogue);view.append(body);
+   const list=el('div','wm-shop-list');list.tabIndex=0;list.setAttribute('aria-label','Articles disponibles : '+data.offers.length);
+   const viewport=el('div','wm-shop-viewport'),rail=el('div','wm-shop-rail'),up=el('button','wm-shop-scroll-arrow','▲'),down=el('button','wm-shop-scroll-arrow','▼'),track=el('div','wm-shop-track'),thumb=el('div','wm-shop-thumb');
+   up.type=down.type='button';up.setAttribute('aria-label','Défiler vers le haut');down.setAttribute('aria-label','Défiler vers le bas');track.append(thumb);rail.append(up,track,down);viewport.append(list,rail);catalogue.append(viewport);body.append(art,catalogue);view.append(body);
+   const syncScroll=()=>{const max=Math.max(0,list.scrollHeight-list.clientHeight);const height=track.clientHeight;const size=max?Math.min(height,Math.max(24,height*list.clientHeight/list.scrollHeight)):height;thumb.style.height=size+'px';thumb.style.transform='translateY('+(max?(height-size)*list.scrollTop/max:0)+'px)';up.disabled=list.scrollTop<=1;down.disabled=list.scrollTop>=max-1;};
+   const step=direction=>list.scrollBy({top:direction*(list.querySelector('.wm-shop-item')?.offsetHeight||80),behavior:'smooth'});
+   up.onclick=()=>step(-1);down.onclick=()=>step(1);list.addEventListener('scroll',syncScroll,{passive:true,signal});
+   let drag=null;track.addEventListener('pointerdown',event=>{if(event.button!==0)return;const rect=track.getBoundingClientRect();const offset=event.target===thumb?event.clientY-thumb.getBoundingClientRect().top:thumb.offsetHeight/2;drag={id:event.pointerId,offset};track.setPointerCapture(event.pointerId);const travel=rect.height-thumb.offsetHeight;if(travel>0)list.scrollTop=(event.clientY-rect.top-offset)/travel*(list.scrollHeight-list.clientHeight);});
+   track.addEventListener('pointermove',event=>{if(drag?.id!==event.pointerId)return;const rect=track.getBoundingClientRect(),travel=rect.height-thumb.offsetHeight;if(travel>0)list.scrollTop=(event.clientY-rect.top-drag.offset)/travel*(list.scrollHeight-list.clientHeight);});
+   track.addEventListener('lostpointercapture',()=>{drag=null;});
+   const observer=new ResizeObserver(syncScroll);observer.observe(list);observer.observe(track);signal.addEventListener('abort',()=>observer.disconnect(),{once:true});
    const buttons=[];
    function update(){for(const {button,offer} of buttons)button.disabled=!!pending||Number(data.treasury)<offer.price;}
    for(const offer of data.offers){
@@ -59,7 +68,7 @@ export function createShopView({map,onPurchase=()=>{}}){
     };
    }
    if(!data.offers.length)list.append(el('p','','Aucun objet disponible.'));
-   update();
+   update();syncScroll();
   }catch(error){if(!signal.aborted)status.textContent=error.message;}
  }
  return {open,close,isOpen:()=>!!view};
