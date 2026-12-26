@@ -387,5 +387,41 @@
   },
   "res_7b8462b43fc240a3a5587dd161980abc": {
     "name": "Tavern Meal D6 Resolution"
+  },
+  "saucisse_kilometrique": {
+    "name": "The mile-long sausage",
+    "description": "The innkeeper presented a sausage so long that it wrapped around the table three times. The team bravely rose to the challenge."
+  },
+  "roti_nobles": {
+    "name": "The nobleman's roast",
+    "description": "A local lord had cancelled his reservation. The players inherited his royal menu, with a dozen dishes and just as many desserts."
+  },
+  "cuisinier_amoureux": {
+    "name": "The lovestruck cook",
+    "description": "The cook had just fallen in love. In his euphoria, he prepared exceptionally delicious dishes and enormous portions."
+  },
+  "concours_tartes": {
+    "name": "The pie contest",
+    "description": "The village was holding its annual pie contest. The players were tasked with making the many leftover pastries disappear."
+  },
+  "fondue_gigantesque": {
+    "name": "The gigantic fondue",
+    "description": "The innkeeper had turned an old witch's cauldron into a fondue pot. The team happily dipped mountains of bread into it."
+  },
+  "biscuits_adversaires": {
+    "name": "The rival biscuits",
+    "description": "The pastry chef had made biscuits depicting rival teams. The players took wicked delight in biting their heads off."
+  },
+  "grand_mere_fourneaux": {
+    "name": "Grandmother in the kitchen",
+    "description": "The innkeeper's grandmother thought all athletes were far too skinny. She took it upon herself to remedy the problem."
+  },
+  "banquet_sans_legumes": {
+    "name": "The vegetable-free feast",
+    "description": "The vegetable supplier had delivered to the wrong address. The cook generously made up for it with meat, cheese and pastries."
+  },
+  "menu_champions": {
+    "name": "The champions' menu",
+    "description": "Every dish was named after a sporting move. The players finished their meal with an enormous dessert called “Crushing the Opposition”."
   }
 }

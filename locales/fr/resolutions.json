@@ -318,5 +318,41 @@
   "tactique_reussie": {
     "name": "La tactique enfin réussie",
     "description": "Une bagarre permit aux joueurs d’appliquer une combinaison tactique répétée depuis des semaines à l’entraînement. Pour la première fois, elle fonctionna parfaitement."
+  },
+  "saucisse_kilometrique": {
+    "name": "La saucisse kilométrique",
+    "description": "Le patron présenta une saucisse tellement longue qu'elle faisait trois fois le tour de la table. L'équipe releva courageusement le défi."
+  },
+  "roti_nobles": {
+    "name": "Le rôti des nobles",
+    "description": "Un seigneur local avait annulé sa réservation. Les joueurs héritèrent de son menu royal, avec une douzaine de plats et autant de desserts."
+  },
+  "cuisinier_amoureux": {
+    "name": "Le cuisinier amoureux",
+    "description": "Le cuisinier venait de tomber amoureux. Dans son euphorie, il prépara des plats d'une qualité exceptionnelle et des portions gigantesques."
+  },
+  "concours_tartes": {
+    "name": "Le concours de tartes",
+    "description": "Le village organisait son concours annuel de tartes. Les joueurs furent chargés de faire disparaître les nombreuses pâtisseries restantes."
+  },
+  "fondue_gigantesque": {
+    "name": "La fondue gigantesque",
+    "description": "Le tavernier avait transformé un ancien chaudron de sorcière en appareil à fondue. L'équipe y plongea joyeusement des montagnes de pain."
+  },
+  "biscuits_adversaires": {
+    "name": "Les biscuits des adversaires",
+    "description": "Le pâtissier avait confectionné des biscuits à l'effigie des équipes rivales. Les joueurs prirent un malin plaisir à leur croquer la tête."
+  },
+  "grand_mere_fourneaux": {
+    "name": "La grand-mère aux fourneaux",
+    "description": "La grand-mère du tavernier estimait que les sportifs étaient tous trop maigres. Elle entreprit de remédier personnellement à ce problème."
+  },
+  "banquet_sans_legumes": {
+    "name": "Le banquet sans légumes",
+    "description": "Le fournisseur de légumes s'était trompé de destination. Le cuisinier compensa généreusement avec de la viande, du fromage et des pâtisseries."
+  },
+  "menu_champions": {
+    "name": "Le menu des champions",
+    "description": "Chaque plat portait le nom d'une action sportive. Les joueurs terminèrent leur repas par un énorme dessert baptisé « L'écrasement de l'adversaire »."
   }
 }
