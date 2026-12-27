@@ -13,7 +13,7 @@ import {historicalPassRange,passThreshold,interceptionCandidates,interceptionThr
 import {movementCheck} from '../match/rules.js';
 import {zones} from './paths.js';
 import {tacticalCoefficient} from './tactics.js';
-export type Decision={kind:'move';path:Path;value:number}|{kind:'block';player:number;target:number;value:number}|{kind:'blitz';path:Path;target:number;value:number}|{kind:'pass'|'handoff'|'foul';player:number;target:number;value:number}|{kind:'end';value:0};
+export type Decision={kind:'move';path:Path;value:number}|{kind:'block';player:number;target:number;value:number}|{kind:'blitz';path:Path;target:number;value:number}|{kind:'move-pass';path:Path;target:number;value:number}|{kind:'pass'|'handoff'|'foul';player:number;target:number;value:number}|{kind:'end';value:0};
 const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,v]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-v));};
 // A uses a deterministic per-player share of the remaining turn budget.
 export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
@@ -25,8 +25,10 @@ export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
  const enemy:Side=v.side===0?1:0;
  const prob=(n:number)=>(7-n)/6;
  const progress=(from:number,to:number)=>Math.abs(coords(from)[0]-v.attackX)-Math.abs(coords(to)[0]-v.attackX);
- // Direct transfers: only standing friendly targets, conservative probability.
- if(!v.bonus&&held&&held.side===v.side&&eligible(v,held)&&held.status==='standing'&&coords(held.cell!)[0]!==v.attackX){
+ const original=v;
+ const transfers=(view:TacticalView,actor:NonNullable<typeof held>,path?:Path)=>{
+  const v=view,held=actor;
+  if(coords(held.cell!)[0]===v.attackX)return;
   for(const q of v.players){
    if(q.id===held.id||q.side!==v.side||q.status!=='standing'||q.cell===null)continue;
    const from=held.cell!,to=q.cell,receive=skillChance(prob(catchThreshold(q.player.profile.ag,zones(v,enemy,to),v.weather,true)),q.player.profile.skills.includes(SKILLS.Catch));
@@ -34,16 +36,20 @@ export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
    const potential=!q.activated?Math.min(q.player.profile.ma,Math.abs(coords(to)[0]-v.attackX)):0;
    const reward=(coords(to)[0]===v.attackX?WEIGHTS.touchdown:0)+WEIGHTS.progress*urgency.progress*gain+Math.max(0,potential-Math.min(held.player.profile.ma,Math.abs(coords(from)[0]-v.attackX)))*3+(carrierSafety(v,q,to)-carrierSafety(v,held,from))*tacticalCoefficient(v.match?.tactic,'protection')+offensiveLaneGain(v,from,to);
    const loss=WEIGHTS.turnover*urgency.risk;
-   if(!v.used.includes('handoff')&&neighbors(from).includes(to)&&budget.take())options.push({kind:'handoff',player:held.id,target:q.id,value:receive*reward-(1-receive)*loss});
+   if(!path&&!v.used.includes('handoff')&&neighbors(from).includes(to)&&budget.take())options.push({kind:'handoff',player:held.id,target:q.id,value:receive*reward-(1-receive)*loss});
    const range=historicalPassRange(from,to);
    if(!v.used.includes('pass')&&range!==null&&!(v.weather==='blizzard'&&(range==='long'||range==='bomb'))&&budget.take()){
     const intercept=interceptionCandidates(from,to,v.side,v.players.map(p=>({id:p.id,side:p.side,cell:p.cell,tackle:p.status==='standing'})),HISTORICAL_PASS_CHART.interceptionWidth);
     const risk=Math.max(0,...intercept.map(id=>{const p=v.players.find(x=>x.id===id)!;const chance=prob(interceptionThreshold(p.player.profile.ag,zones(v,v.side,p.cell!),v.weather));return p.player.profile.skills.includes(SKILLS.Catch)?1-(1-chance)**2:chance;}));
     const chance=(1-risk)*receive*skillChance(prob(passThreshold(held.player.profile.ag,range,zones(v,enemy,from),v.weather)),held.player.profile.skills.includes(SKILLS.Pass));
-    options.push({kind:'pass',player:held.id,target:q.id,value:chance*(reward-(coords(to)[0]===v.attackX?WEIGHTS.touchdown:0))*tacticalCoefficient(v.match?.tactic,'passing')+chance*(coords(to)[0]===v.attackX?WEIGHTS.touchdown:0)-(1-chance)*loss});
+    const touchdown=coords(to)[0]===v.attackX?WEIGHTS.touchdown:0;
+    const value=chance*(reward-touchdown)*tacticalCoefficient(v.match?.tactic,'passing')+chance*touchdown-(1-chance)*loss;
+    if(path)options.push({kind:'move-pass',path,target:q.id,value:evaluatePath(original,path).total+path.success*value});
+    else options.push({kind:'pass',player:held.id,target:q.id,value});
    }
   }
- }
+ };
+ if(!v.bonus&&held&&held.side===v.side&&eligible(v,held)&&held.status==='standing')transfers(v,held);
  for(let i=0;i<units.length&&budget.remaining;i++){
   const p=units[i]!;
   if(p.status==='standing')for(const q of v.players){if(q.side===p.side||q.status!=='standing'||q.cell===null||!neighbors(p.cell!).includes(q.cell))continue;if(!budget.take())break;const value=expectedBlock(v,p.id,q.id);options.push({kind:'block',player:p.id,target:q.id,value});}
@@ -69,6 +75,13 @@ export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
   for(const path of [...result.paths,...nearby.paths]){
    const key=JSON.stringify(path.steps);
    if(!unique.has(key))unique.set(key,path);
+  }
+  if(v.match?.tactic&&!v.bonus&&!v.used.includes('pass')&&p.id===held?.id){
+   const paths=[...unique.values()].filter(path=>path.hasBall&&path.destination!==p.cell&&coords(path.destination)[0]!==v.attackX).sort((a,b)=>evaluatePath(v,b).total-evaluatePath(v,a).total).slice(0,2);
+   for(const path of paths){
+    const actor={...p,cell:path.destination,status:'standing' as const};
+    transfers({...v,players:v.players.map(q=>q.id===p.id?actor:q)},actor,path);
+   }
   }
   let blitzRemaining=reserve;
   // Prioritize paths adjacent to the opposing carrier, then safer paths, before spending Blitz quota.
@@ -157,12 +170,21 @@ export function playTurn(d:Drive,budget:SearchBudget,ceiling:number,choose:(v:Ta
    }
    settleDice(d,match,decision.value);
   }
-  else if(decision.kind==='move'||decision.kind==='blitz'){
-   d.begin(decision.path.player,decision.kind);
+  else if(decision.kind==='move'||decision.kind==='blitz'||decision.kind==='move-pass'){
+   d.begin(decision.path.player,decision.kind==='move-pass'?'pass':decision.kind);
    for(const step of decision.path.steps){
     if(d.turnover||d.closed||d.scorer!==null||d.tacticalView().blocked||d.side!==side)break;
     if(step.kind==='stand')d.stand();else if(step.kind==='step')d.step(step.to);else d.leap(step.to);
     settleDice(d,match,decision.value);
+   }
+   if(decision.kind==='move-pass'&&d.activation&&!d.turnover&&!d.closed&&!d.tacticalView().blocked&&d.side===side){
+    const ball=d.tacticalView().ball;
+    if(ball.kind==='held'&&ball.player===decision.path.player){
+     d.declarePass(d.player(decision.target).cell!,'historical-chart-v1',HISTORICAL_PASS_CHART.interceptionWidth);
+     const choices=[...d.interceptionOptions].sort((a,b)=>{const score=(id:number)=>{const p=d.player(id);return skillChance((7-interceptionThreshold(p.player.profile.ag,d.zone(side,p.cell!),d.weather))/6,p.player.profile.skills.includes(SKILLS.Catch));};return score(b)-score(a)||a-b;});
+     if(choices.length)d.chooseInterception(side===0?1:0,choices[0]!);
+     settleDice(d,match,decision.value);
+    }
    }
    if(decision.kind==='blitz'&&d.activation&&!d.turnover&&!d.closed&&!d.tacticalView().blocked){d.startBlock(decision.target);settleDice(d,match,decision.value);if(d.blockPending)resolveBlockA(d,match,decision.value);}
    if(d.activation&&!d.turnover&&!d.closed&&!d.tacticalView().blocked)d.finishAction();
