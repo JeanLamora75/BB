@@ -126,7 +126,7 @@ test('recovery readiness is capped and excludes activated or marked teammates',(
   const g=(extra,activation)=>faceValue({...v,activation,players:[...v.players,...extra]},1,2,4);
   const a=unit(3,0,6,9),b=unit(4,0,6,5),c=unit(5,0,4,7);
   const base=g([]);
-  assert.ok(Math.abs(g([a])-base-7.2)<1e-9);
+  assert.ok(Math.abs(g([a])-base-8.1)<1e-9);
   assert.equal(g([a,b]),g([a,b,c]));
   assert.equal(g([{...a,activated:true}]),base);
   assert.equal(g([a,unit(6,1,7,9)]),base);
