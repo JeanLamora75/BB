@@ -126,3 +126,20 @@ test('knockdown value reflects forward tackle zones removed',()=>{
   assert.equal(carrierLaneValue(closed,16),carrierLaneValue(closed,17));
  }
 });
+
+test('reliable forward carrier progress earns a bounded breach bonus',()=>{
+ for(const attackX of [25,0]){
+  const dir=attackX===25?1:-1,from=cell(12,7);
+  const carrier={id:0,side:0,cell:from,status:'standing',spent:0,activated:false,player:{profile:{ma:6}}};
+  const v={...view('off_balanced',attackX),ball:{kind:'held',player:0},players:[carrier]};
+  const path=(dx,dy,success=1)=>({player:0,destination:cell(12+dx*dir,7+dy),steps:[],spent:Math.max(Math.abs(dx),Math.abs(dy)),success,hasBall:true});
+  assert.equal(evaluatePath(v,path(4,0)).lane,8);
+  assert.equal(evaluatePath(v,path(4,0,.5)).lane,4);
+  assert.equal(evaluatePath(v,path(2,0)).lane,4);
+  assert.equal(evaluatePath(v,path(5,0)).lane,8);
+  assert.equal(evaluatePath(v,path(0,1)).lane,0);
+  assert.equal(evaluatePath(v,path(-1,0)).lane,0);
+  assert.equal(evaluatePath({...v,match:undefined},path(4,0)).lane,0);
+  assert.equal(evaluatePath(v,path(attackX===25?13:12,0)).lane,0);
+ }
+});
