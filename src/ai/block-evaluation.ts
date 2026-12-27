@@ -46,8 +46,8 @@ export function faceValue(v:TacticalView,a:number,b:number,f:BlockFace):number{
   return !v.players.some(enemy=>enemy.id!==b&&enemy.side!==v.side&&enemy.status==='standing'&&enemy.cell!==null&&neighbors(enemy.cell).includes(unit.cell!));
  }).length:0;
  const carrierReward=targetCarrier?65+urgency+Math.min(2,recoveryReady)*6*tacticalCoefficient(tactic,'cohesion'):0;
- // D08.7.6.1: temporarily disable the additional activation risk for controlled comparison.
- const activationRisk=0;
+ const remaining=tactic&&!v.bonus?v.players.filter(unit=>unit.id!==a&&eligible(v,unit)).length:0;
+ const activationRisk=Math.min(10,remaining)*3;
  return (o.defenderDown?18*aggression+carrierReward+carrierLaneValue(v,b):0)+(o.push?3*aggression:0)-(o.attackerDown?(90+activationRisk+(v.ball.kind==='held'&&v.ball.player===a?65:0))*turnoverCoefficient(tactic):0);
 }
 export function expectedBlock(v:TacticalView,a:number,b:number):number{
