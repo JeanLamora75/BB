@@ -23,7 +23,7 @@ export function rerollStockMetrics(events,side,owner){
    active=d.side;bonus=type==='bonus-start';used=false;seenTurnover=false;
    if(h&&active===side&&!bonus){turn++;h.observedTurns++;}
   }
-  if(type==='turn-end'||type==='bonus-end'){active=null;bonus=false;lastDecision=null;}
+  if(type==='turn-end'||type==='bonus-end'){active=null;bonus=false;}
   if(type==='turnover'&&h&&active===side&&d.side===side&&!seenTurnover){
    seenTurnover=true;
    if(bonus)h.bonusTurnovers++;
