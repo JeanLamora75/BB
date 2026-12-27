@@ -8,7 +8,7 @@ type Unit=TacticalView['players'][number];
 export type MoveStep={kind:'stand'}|{kind:'step'|'leap';to:number};
 export type Path={player:number;destination:number;steps:readonly MoveStep[];spent:number;success:number;hasBall:boolean};
 export type PathResult={paths:readonly Path[];expanded:number;exhausted:boolean};
-export const AI_CONFIG=Object.freeze({A:Object.freeze({depth:1,width:1,budget:1000}),B:Object.freeze({depth:2,width:4,budget:1000}),C:Object.freeze({depth:3,width:8,budget:3000})});
+export const AI_CONFIG=Object.freeze({A:Object.freeze({depth:1,width:1,budget:250}),B:Object.freeze({depth:2,width:4,budget:1000}),C:Object.freeze({depth:3,width:8,budget:3000})});
 export class SearchBudget{
  readonly limit:number;#used=0;
  constructor(limit:number){if(!Number.isSafeInteger(limit)||limit<0)throw new Error('Budget invalide');this.limit=limit;}
