@@ -74,3 +74,35 @@ test('direct occupation adds coverage value to a credible forward lane',()=>{
   assert.ok(g([9,7])>g([8,7]));
  }
 });
+
+test('marking prioritizes immediate carrier support over distant opponents',()=>{
+ for(const reverse of [false,true]){
+  const g=target=>gain('def_wall',[20,7],[14,7],reverse,[],undefined,[target]).coverage;
+  assert.ok(g([13,7])>g([15,7]));
+ }
+});
+test('second tackle zone earns a bounded reward on a projected lane',()=>{
+ for(const reverse of [false,true]){
+  const g=extra=>gain('def_wall',[20,7],[12,9],reverse,extra).coverage;
+  // Only the forward square (11,8) is within the projected lanes and adjacent to the destination.
+  // Existing defenders cover it without occupying it.
+  const one=g([[10,9]]),two=g([[10,9],[10,8]]);
+  assert.ok(Math.abs(one-3*.25*1.35)<1e-9);
+  assert.equal(two,0);
+ }
+});
+test('simultaneous contact with carrier and immediate support earns isolation reward',()=>{
+ for(const reverse of [false,true]){
+  const g=target=>gain('def_wall',[20,7],[13,7],reverse,[],undefined,[target]).coverage;
+  assert.ok(g([12,8])-g([14,8])>3);
+ }
+});
+test('counterattack recovery support requires pressure and declines with existing support',()=>{
+ for(const reverse of [false,true]){
+  const g=extra=>gain('def_wall',[20,7],[14,7],reverse,extra).coverage;
+  assert.equal(g([]),0);
+  assert.ok(g([[11,7]])>g([[11,7],[14,9]]));
+  assert.ok(g([[11,7],[14,9]])>g([[11,7],[14,9],[14,5]]));
+  assert.equal(g([[11,7],[14,9],[14,5]]),0);
+ }
+});
