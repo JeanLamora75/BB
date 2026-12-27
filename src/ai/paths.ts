@@ -45,7 +45,9 @@ export function findPaths(v:TacticalView,id:number,budget:SearchBudget,conservat
  const keyOf=(n:Node)=>[n.at,n.spent,n.ball,n.leapUsed,n.dodgeCredit].join(':');
  const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,w]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-w));};
  const objective=(n:Node)=>orientation==='local'?0:v.ball.kind==='loose'&&!v.bonus?(n.ball?0:distance(n.at,v.ball.cell)):start.ball?Math.abs(coords(n.at)[0]-v.attackX):0;
- const priority=(n:Node)=>n.spent+2*objective(n)+(1-n.success)*4;
+ // Give reliable carrier detours more opportunity within the existing search budget.
+ const carrierRiskWeight=v.match?.tactic&&!v.bonus&&start.ball&&orientation==='objective'?8:4;
+ const priority=(n:Node)=>n.spent+2*objective(n)+(1-n.success)*carrierRiskWeight;
  const queue=[start],best=new Map<string,number>([[keyOf(start),start.success]]),paths=new Map<string,Path>();let exhausted=false;
  while(queue.length){
   if(!budget.take()){exhausted=true;break;}
