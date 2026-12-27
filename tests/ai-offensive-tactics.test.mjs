@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {carrierLaneValue} from '../dist/ai/block-evaluation.js';
+import {evaluatePath,recoverySupport} from '../dist/ai/evaluation.js';
 import {cell} from '../dist/index.js';
 import {createTacticalContext} from '../dist/ai/tactics.js';
 import {offensiveLaneGain,offensiveUrgency,supportPosition} from '../dist/ai/offense.js';
@@ -64,4 +65,14 @@ test('removing a forward obstacle is more valuable than unrelated contact',()=>{
   assert.equal(carrierLaneValue(v,18),0);
   assert.equal(carrierLaneValue({...v,match:undefined},16),0);
  }
+});
+
+test('pickup evaluation favors reliable recovery and protected destinations',()=>{
+ const unit={id:0,side:0,cell:cell(9,7),status:'standing',spent:0};
+ const v={...view('off_balanced'),ball:{kind:'loose',cell:cell(10,7)},players:[unit,{id:16,side:1,cell:cell(11,8),status:'standing'}]};
+ const path={player:0,destination:cell(10,7),steps:[{kind:'step',to:cell(10,7)}],spent:1,success:5/6,hasBall:true};
+ assert.ok(evaluatePath(v,{...path,success:35/36}).total>evaluatePath(v,path).total);
+ assert.ok(evaluatePath(v,{...path,destination:cell(10,6)}).total>evaluatePath(v,path).total);
+ assert.ok(recoverySupport(v,0,cell(10,6))>recoverySupport(v,0,cell(8,7)));
+ assert.equal(recoverySupport({...v,match:undefined},0,cell(10,6)),0);
 });
