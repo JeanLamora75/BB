@@ -52,3 +52,28 @@ test('compound pass executes through the real drive',()=>{
  assert.ok(d.events().some(e=>e.type==='pass-declared'||e.kind==='pass-declared'));
  d.assertConsistent();
 });
+
+test('unreachable scoring receiver does not consume transfer exploration budget',()=>{
+ const v=view();v.players[0]=unit(0,0,7);v.players[1]=unit(1,25,7);
+ const b=new SearchBudget(250),choices=candidates(v,b);
+ assert.ok(!choices.some(d=>['pass','move-pass','handoff'].includes(d.kind)&&d.target===1));
+ assert.ok(b.used<=250);
+});
+test('used pass and handoff exclude all transfer candidates',()=>{
+ const v=view();v.players[1]=unit(1,13,7);v.used.push('pass','handoff');
+ assert.ok(!candidates(v,new SearchBudget(250)).some(d=>['pass','move-pass','handoff'].includes(d.kind)));
+});
+test('blizzard excludes direct long passes while preserving adjacent handoffs',()=>{
+ const v=view();v.weather='blizzard';v.players.push(unit(2,13,7));
+ const choices=candidates(v,new SearchBudget(250));
+ assert.ok(!choices.some(d=>d.kind==='pass'&&d.target===1));
+ assert.ok(choices.some(d=>d.kind==='handoff'&&d.target===2));
+});
+test('scoring receiver remains preferred with multiple eligible targets',()=>{
+ const v=view();v.players.splice(1,0,unit(2,13,7),unit(3,14,8));
+ const b=new SearchBudget(250),choices=candidates(v,b);
+ assert.ok(['pass','move-pass'].includes(choices[0].kind));
+ assert.equal(choices[0].target,1);
+ assert.ok(b.used<=250);
+ assert.deepEqual(choices,candidates(v,new SearchBudget(250)));
+});
