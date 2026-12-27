@@ -1,6 +1,9 @@
 import { coords, neighbors, SKILLS } from '../../index.js';
 import type { Drive } from '../../match/drive.js';
 import { eligible, type Path } from '../paths.js';
+import { blockOutcome } from '../../match/block.js';
+import { planPush } from '../../match/push.js';
+import type { DefensiveDecision } from './defense.js';
 import type { OffensiveDecision } from './offense.js';
 
 export type ExecutionResult = Readonly<{
@@ -21,17 +24,18 @@ function validStep(d: Drive, path: Path, step: Path['steps'][number]): boolean {
   const p=d.player(path.player);
   if(p.cell===null) return false;
   const profile=p.player.profile;
-  if(step.kind==='stand') return p.status==='prone' && p.spent===0 && profile.ma>=3;
+  if(step.kind==='stand') return p.status==='prone' && (!d.activation || p.spent===0) && profile.ma>=3;
   if(p.status!=='standing' || d.occupant(step.to)!==-1) return false;
+  const spent=d.activation?p.spent:0;
   const limit=profile.ma+(profile.skills.includes(SKILLS.Sprint)?3:2);
-  if(step.kind==='step') return p.spent<limit && neighbors(p.cell).includes(step.to);
+  if(step.kind==='step') return spent<limit && neighbors(p.cell).includes(step.to);
   const [x,y]=coords(p.cell),[u,v]=coords(step.to);
   const distance=Math.max(Math.abs(x-u),Math.abs(y-v));
-  return profile.skills.includes(SKILLS.Leap) && !p.leapUsed && p.spent+2<=limit && distance>=1 && distance<=2;
+  return profile.skills.includes(SKILLS.Leap) && (!d.activation || !p.leapUsed) && spent+2<=limit && distance>=1 && distance<=2;
 }
 
 // Execute one activation only; caller owns turn termination and replanning.
-export function executeOffensiveMove(d: Drive, decision: Extract<OffensiveDecision,{kind:'move'}>): ExecutionResult {
+export function executeOffensiveMove(d: Drive, decision: Extract<OffensiveDecision|DefensiveDecision,{kind:'move'}>): ExecutionResult {
   const initial=d.tacticalView(), side=d.side, bonus=d.bonusActive, path=decision.path;
   let steps=0;
   const result=(reason:ExecutionResult['reason']):ExecutionResult=>({reason,steps});
@@ -39,7 +43,8 @@ export function executeOffensiveMove(d: Drive, decision: Extract<OffensiveDecisi
   const actor=initial.players.find(p=>p.id===path.player);
   if(!actor || !eligible(initial,actor) || !path.steps.length) return result('invalidated');
   const ball=initial.ball;
-  if(ball.kind!=='loose' && !(ball.kind==='held' && ball.player===path.player)) return result('invalidated');
+  const defensive='gain' in decision;
+  if(defensive ? !(ball.kind==='held' && initial.players.some(p=>p.id===ball.player&&p.side!==side)) : ball.kind!=='loose' && !(ball.kind==='held' && ball.player===path.player)) return result('invalidated');
   // Validate the first step before consuming an activation.
   if(!validStep(d,path,path.steps[0]!)) return result('invalidated');
   d.begin(path.player,'move');
@@ -57,7 +62,7 @@ export function executeOffensiveMove(d: Drive, decision: Extract<OffensiveDecisi
     if(d.turnover || d.scorer!==null || d.closed || d.side!==side) break;
     const after=d.tacticalView(), p=d.player(path.player);
     if(step.kind!=='stand' && p.cell!==step.to){invalidated=true;break;}
-    if(before.kind==='held' && !(after.ball.kind==='held' && after.ball.player===path.player)){invalidated=true;break;}
+    if(before.kind==='held' && !(after.ball.kind==='held' && after.ball.player===before.player)){invalidated=true;break;}
     if(before.kind==='loose' && after.ball.kind==='held' && after.ball.player!==path.player){invalidated=true;break;}
     if(before.kind==='loose' && after.ball.kind==='loose' && before.cell!==after.ball.cell){invalidated=true;break;}
     if(after.ball.kind!=='held' && after.ball.kind!=='loose'){invalidated=true;break;}
@@ -70,4 +75,42 @@ export function executeOffensiveMove(d: Drive, decision: Extract<OffensiveDecisi
   if(d.closed || d.side!==side || d.bonusActive!==bonus) return result('phase-change');
   if(d.tacticalView().blocked) return result('blocked');
   return result(invalidated || steps!==path.steps.length ? 'invalidated' : 'completed');
+}
+
+export function executeDefensiveBlock(d:Drive,decision:Extract<DefensiveDecision,{kind:'block'}>):ExecutionResult {
+ const v=d.tacticalView(),side=d.side;
+ const result=(reason:ExecutionResult['reason'],steps=0):ExecutionResult=>({reason,steps});
+ if(v.blocked||v.turnover||v.activation||v.bonus)return result('blocked');
+ const a=v.players.find(p=>p.id===decision.player),b=v.players.find(p=>p.id===decision.target);
+ if(!a||!b||!eligible(v,a)||a.status!=='standing'||b.status!=='standing'||b.side===side||b.cell===null||
+   !neighbors(a.cell!).includes(b.cell)||v.ball.kind!=='held'||v.ball.player!==b.id)return result('invalidated');
+ d.begin(a.id,'block');d.startBlock(b.id);
+ const pending=d.blockPending;
+ if(!pending)throw new Error('V2: blocage absent');
+ const outcomes=pending.faces.map(f=>blockOutcome(f,a.player.profile.skills,b.player.profile.skills));
+ const rank=(o:typeof outcomes[number])=>o.attackerDown?-10:o.defenderDown?3:o.push?1:0;
+ let index=0;
+ for(let i=1;i<outcomes.length;i++)if(pending.plan.chooser===side?rank(outcomes[i]!)>rank(outcomes[index]!):rank(outcomes[i]!)<rank(outcomes[index]!))index=i;
+ let choices:number[]=[];
+ if(outcomes[index]!.push){
+  const players=v.players.flatMap(p=>p.cell===null?[]:[{id:p.id,side:p.side,cell:p.cell,standing:p.status==='standing'}]);
+  let found=false;
+  // Deterministic first legal chain, with bounded search.
+  let attempts=0;
+  const visit=(prefix:number[]):boolean=>{
+   if(++attempts>256)return false;
+   try{planPush(players,a.id,b.id,prefix,false,null,b.id);choices=prefix;return true;}catch{}
+   if(prefix.length>=players.length)return false;
+   for(let i=0;i<3;i++)if(visit([...prefix,i]))return true;
+   return false;
+  };
+  found=visit([]);
+  if(!found)throw new Error('V2: poussée légale non trouvée');
+ }
+ d.resolveBlock(pending.plan.chooser,index,choices,false);settleMovement(d);d.assertConsistent();
+ if(d.scorer!==null)return result('score',1);
+ if(d.turnover)return result('turnover',1);
+ if(d.closed||d.side!==side)return result('phase-change',1);
+ if(d.tacticalView().blocked||d.activation)return result('blocked',1);
+ return result('completed',1);
 }
