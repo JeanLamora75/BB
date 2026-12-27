@@ -3,7 +3,7 @@ import type {TacticalView} from './paths.js';
 import {movementCheck} from '../match/rules.js';
 import {tacticalCoefficient} from './tactics.js';
 type Unit=TacticalView['players'][number];
-export const DEFENSE_VERSION='defense-v13';
+export const DEFENSE_VERSION='defense-v14';
 const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,w]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-w));};
 // Marginal collective control, evaluated only on the current observable board.
 export function defensiveGain(v:TacticalView,unit:Unit,carrier:Unit,to:number){
@@ -81,7 +81,15 @@ export function defensiveGain(v:TacticalView,unit:Unit,carrier:Unit,to:number){
  }):[];
  const markingValue=(at:number)=>defensive?markingTargets.reduce((sum,p)=>sum+(distance(at,p.cell)===1?p.weight:0),0)*2*(tacticalCoefficient(defensive,'marking')-1):0;
  const immediateSupport=markingTargets.filter(p=>p.weight===3);
+ const recoveryPosition=(at:number)=>{
+  if(!defensive||!marked||distance(at,focus)!==2)return 0;
+  const [x]=coords(at);
+  if((x-cx)*dir>0)return 0;
+  const threats=v.players.filter(p=>p.side!==v.side&&p.status==='standing'&&p.cell!==null&&distance(p.cell,at)===1).length;
+  const ready=others.filter(p=>distance(p.cell!,focus)===2&&(coords(p.cell!)[0]-cx)*dir<=0).length;
+  return Math.max(0,4-2*threats-2*ready)*tacticalCoefficient(defensive,'cohesion');
+ };
  const isolationValue=(at:number)=>defensive&&distance(at,focus)===1
   ?Math.min(6,immediateSupport.reduce((sum,p)=>sum+(distance(at,p.cell)===1?3:0),0))*tacticalCoefficient(defensive,'cohesion'):0;
- return {pressure:(pressureValue(to)-(standing?pressureValue(from):0))*tacticalCoefficient(defensive,'pressure'),coverage:(cover(to)+goalSide(to)+intercept(to)-(standing?cover(from)+goalSide(from)+intercept(from):0))*tacticalCoefficient(defensive,'cohesion')+markingValue(to)+isolationValue(to)-(standing?markingValue(from)+isolationValue(from):0),approach:(approachValue(to)-(standing?approachValue(from):0))*tacticalCoefficient(defensive,'tempo')};
+ return {pressure:(pressureValue(to)-(standing?pressureValue(from):0))*tacticalCoefficient(defensive,'pressure'),coverage:(cover(to)+goalSide(to)+intercept(to)-(standing?cover(from)+goalSide(from)+intercept(from):0))*tacticalCoefficient(defensive,'cohesion')+markingValue(to)+isolationValue(to)+recoveryPosition(to)-(standing?markingValue(from)+isolationValue(from)+recoveryPosition(from):0),approach:(approachValue(to)-(standing?approachValue(from):0))*tacticalCoefficient(defensive,'tempo')};
 }
