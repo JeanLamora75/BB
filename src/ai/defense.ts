@@ -2,7 +2,7 @@ import {coords,cell,neighbors} from '../index.js';
 import type {TacticalView} from './paths.js';
 import {tacticalCoefficient} from './tactics.js';
 type Unit=TacticalView['players'][number];
-export const DEFENSE_VERSION='defense-v3';
+export const DEFENSE_VERSION='defense-v4';
 const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,w]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-w));};
 // Marginal collective control, evaluated only on the current observable board.
 export function defensiveGain(v:TacticalView,unit:Unit,carrier:Unit,to:number){
@@ -10,7 +10,7 @@ export function defensiveGain(v:TacticalView,unit:Unit,carrier:Unit,to:number){
  const from=unit.cell,standing=unit.status==='standing',focus=carrier.cell;
  const others=v.players.filter(p=>p.id!==unit.id&&p.side===v.side&&p.status==='standing'&&p.cell!==null);
  const marked=others.filter(p=>distance(p.cell!,focus)===1).length;
- const pressureValue=(at:number)=>distance(at,focus)===1?Math.max(1,16-5*marked):0;
+ const pressureValue=(at:number)=>distance(at,focus)===1?(v.match?.tactic?.strategyId.startsWith('def_')?Math.max(0,16-8*marked):Math.max(1,16-5*marked)):0;
  const [cx,cy]=coords(focus),dir=v.attackX===25?-1:1;
  // Potential forward lanes toward our own end zone: bounded three-column window.
  const tactic=v.match?.tactic;
