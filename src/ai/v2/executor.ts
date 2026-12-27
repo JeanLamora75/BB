@@ -1,3 +1,4 @@
+import { HISTORICAL_PASS_CHART } from '../../match/pass.js';
 import { coords, neighbors, SKILLS } from '../../index.js';
 import type { Drive } from '../../match/drive.js';
 import { eligible, type Path } from '../paths.js';
