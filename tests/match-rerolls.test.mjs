@@ -214,3 +214,35 @@ test.skip('AI values a safe continuation beyond the first forward square',()=>{
  const blocked={...open,players:[...open.players,...[5,6,7,8,9].map((y,i)=>({...v.players[1],id:i+1,cell:cell(12,y)}))]};
  assert.ok(forwardLane(open,0,cell(10,7))>forwardLane(blocked,0,cell(10,7)));
 });
+
+import {coordinatedAdvance} from '../dist/ai/policy-a.js';
+import {SearchBudget} from '../dist/ai/paths.js';
+function coordinationFixture(){
+ const unit=(id,side,x,y)=>({id,side,cell:cell(x,y),status:'standing',activated:false,player:{profile:{ma:6,skills:[]}}});
+ const parameters=Object.fromEntries(['aggression','risk','width','depth','protection','passing','pressure','marking','tempo','cohesion'].map(k=>[k,50]));
+ const v={side:0,attackX:25,bonus:false,blocked:false,turnover:false,activation:null,ball:{kind:'held',player:0},used:[],
+ match:{half:1,turns:[4,3],turnsPerHalf:8,score:[0,0],tactic:{strategyId:'off_balanced',preferredFlank:null,parameters}},
+ players:[unit(0,0,10,7),unit(1,0,12,9),unit(16,1,16,7)]};
+ const move=(player,x,y,value)=>({kind:'move',value,path:{player,destination:cell(x,y),steps:[{kind:'step',to:cell(x,y)}],spent:1,success:1,hasBall:player===0}});
+ return {v,route:move(0,11,7,-1),support:move(1,12,8,-1)};
+}
+test('coordinated advance selects a useful certain support without mutating the view',()=>{
+ const {v,route,support}=coordinationFixture(),before=JSON.stringify(v),budget=new SearchBudget(24);
+ assert.equal(coordinatedAdvance(v,[route,support],budget),support);
+ assert.equal(JSON.stringify(v),before);
+ assert.equal(budget.used,1);
+});
+test('coordinated advance rejects risky or obstructing support',()=>{
+ const {v,route,support}=coordinationFixture();
+ for(const path of [{...support.path,success:5/6},{...support.path,destination:route.path.destination,steps:route.path.steps}]){
+  assert.equal(coordinatedAdvance(v,[route,{...support,path}],new SearchBudget(24)),null);
+ }
+});
+test('coordinated advance respects budget and carrier eligibility',()=>{
+ const {v,route,support}=coordinationFixture(),budget=new SearchBudget(0);
+ assert.equal(coordinatedAdvance(v,[route,support],budget),null);
+ assert.equal(budget.used,0);
+ const activated={...v,players:v.players.map(p=>p.id===0?{...p,activated:true}:p)};
+ assert.equal(coordinatedAdvance(activated,[route,support],new SearchBudget(24)),null);
+ assert.equal(coordinatedAdvance({...v,bonus:true},[route,support],new SearchBudget(24)),null);
+});
