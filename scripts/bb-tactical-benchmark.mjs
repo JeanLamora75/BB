@@ -19,6 +19,9 @@ function lineup(team,off,def){
  return snapshotLineup(team,{catalogVersion:'benchmark-v1',offensive:formation(off),defensive:formation(def)});
 }
 const rows=[];
+const totalMatches=teams.length**2*catalog.tactics.length*count*2;
+let processed=0;
+console.error(`Benchmark : ${totalMatches} matchs à simuler`);
 for(const team of teams)for(const opponentTeam of teams)for(const t of catalog.tactics){
  const baseline=lineup(opponentTeam,'off_balanced','def_wall');
  const candidate=lineup(team,t.mode==='offensive'?t.id:'off_balanced',t.mode==='defensive'?t.id:'def_wall');
@@ -49,6 +52,8 @@ for(const team of teams)for(const opponentTeam of teams)for(const t of catalog.t
    }
   }catch(e){row.errors++;console.error(team.id,opponentTeam.id,t.id,seed,receiver,e.message);}
   const elapsed=performance.now()-start;row.ms+=elapsed;row.maxMs=Math.max(row.maxMs,elapsed);
+  processed++;
+  if(processed%10===0||processed===totalMatches)console.error(`[${processed}/${totalMatches}] ${(100*processed/totalMatches).toFixed(1)}% — ${team.id}/${opponentTeam.id} — ${t.id}`);
  }
  const pct=n=>row.moves?Math.round(1000*n/row.moves)/10:null;
  rows.push({team:team.id,opponent:opponentTeam.id,tactic:row.tactic,matches:row.matches,errors:row.errors,activeTurns:row.activeTurns,decisions:row.decisions,moves:row.moves,leftPct:pct(row.left),centerPct:pct(row.center),rightPct:pct(row.right),width:row.moves?+(row.widthSum/row.moves).toFixed(2):null,passCandidates:row.passCandidates,directSelected:row.passes,compoundSelected:row.movePasses,attemptedMatchTotal:row.attempted,completedMatchTotal:row.completed,interceptedMatchTotal:row.intercepted,otherIncompleteMatchTotal:row.attempted-row.completed-row.intercepted,passPerTurn:row.activeTurns? +((row.passes+row.movePasses)/row.activeTurns).toFixed(2):null,blockPerTurn:row.activeTurns?+(row.blocks/row.activeTurns).toFixed(2):null,blitzSelected:row.blitzes,zeroZero:row.zeroZero,td:row.td,against:row.against,avgMs:Math.round(row.ms/(2*count)),maxMs:Math.round(row.maxMs)});
