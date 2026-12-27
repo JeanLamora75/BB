@@ -1,6 +1,6 @@
 import {coords} from '../index.js';
 import type {Drive} from '../match/drive.js';
-import {AI_CONFIG,SearchBudget,type TacticalView,type MatchContext} from './paths.js';
+import {AI_CONFIG,SearchBudget,eligible,type TacticalView,type MatchContext} from './paths.js';
 import {candidates,playTurn,immediateScoringCarrier,type Decision,type TurnResult} from './policy-a.js';
 export type Level=keyof typeof AI_CONFIG;
 export type ScoringDiagnostic={inRange:boolean;found:boolean;selected:boolean;bestSuccess:number|null};
@@ -28,7 +28,14 @@ export function search(level:Level,v:TacticalView,budget:SearchBudget):SearchRep
  const config=AI_CONFIG[level],before=budget.used;
  if(budget.limit>config.budget)throw new Error('Budget IA dépassé');
  const stop:Decision={kind:'end',value:0};
- if(level==='A'){const choices=candidates(v,budget),decision=choices[0]!;const carrier=immediateScoringCarrier(v);
+ if(level==='A'){
+ // R05.4 experiment: retain a bounded reserve for later activations.
+ const carrier=immediateScoringCarrier(v);
+ const remainingPlayers=v.players.filter(p=>eligible(v,p)).length;
+ const divisor=Math.max(1,Math.min(4,remainingPlayers));
+ const ordinary=Math.ceil(budget.remaining/divisor);
+ const quota=carrier!==null?Math.max(ordinary,Math.ceil(budget.remaining/2)):ordinary;
+ const choices=localCandidates(v,budget,quota),decision=choices[0]!;
  const scores=choices.filter((d):d is Extract<Decision,{kind:'move'}>=>d.kind==='move'&&d.path.player===carrier&&d.path.hasBall&&coords(d.path.destination)[0]===v.attackX);
  const scoring:ScoringDiagnostic={inRange:carrier!==null,found:scores.length>0,selected:scores.includes(decision as Extract<Decision,{kind:'move'}>),bestSuccess:scores.length?Math.max(...scores.map(d=>d.path.success)):null};
  const loose=v.ball.kind==='loose'&&!v.bonus?v.ball.cell:null;
