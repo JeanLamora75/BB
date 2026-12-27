@@ -148,7 +148,7 @@ export function settleDice(d:Drive,match?:MatchContext,actionValue=0):void{
 }
 function resolveBlockA(d:Drive,match?:MatchContext,actionValue=0):void{
  let b=d.blockPending;const a=d.activation;if(!b||!a)throw new Error('Blocage absent');
- const v=d.tacticalView(),actor=d.player(a.id),target=d.player(b.target);
+ const view=d.tacticalView(),v=match?{...view,match}:view,actor=d.player(a.id),target=d.player(b.target);
  let values=b.faces.map(f=>faceValue(v,a.id,b!.target,f));
  let index=0;for(let i=1;i<values.length;i++)if(b.plan.chooser===v.side?values[i]!>values[index]!:values[i]!<values[index]!)index=i;
  // Reroll only an unavoidable attacker knockdown, when the expected alternative justifies it.
