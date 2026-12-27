@@ -2,7 +2,7 @@ import { coords, neighbors, SKILLS } from '../../index.js';
 import type { Drive } from '../../match/drive.js';
 import { eligible, type Path } from '../paths.js';
 import { blockOutcome } from '../../match/block.js';
-import { planPush } from '../../match/push.js';
+import { legalPushSquares, planPush } from '../../match/push.js';
 import type { DefensiveDecision } from './defense.js';
 import type { OffensiveDecision } from './offense.js';
 
@@ -94,18 +94,24 @@ export function executeDefensiveBlock(d:Drive,decision:Extract<DefensiveDecision
  let choices:number[]=[];
  if(outcomes[index]!.push){
   const players=v.players.flatMap(p=>p.cell===null?[]:[{id:p.id,side:p.side,cell:p.cell,standing:p.status==='standing'}]);
-  let found=false;
-  // Deterministic first legal chain, with bounded search.
-  let attempts=0;
-  const visit=(prefix:number[]):boolean=>{
-   if(++attempts>256)return false;
-   try{planPush(players,a.id,b.id,prefix,false,null,b.id);choices=prefix;return true;}catch{}
-   if(prefix.length>=players.length)return false;
-   for(let i=0;i<3;i++)if(visit([...prefix,i]))return true;
-   return false;
+  // Follow only legal choices; avoid exploring invalid prefixes.
+  const visited=new Set<number>();
+  const chain=(from:number,id:number):boolean=>{
+   if(visited.has(id)||id===a.id)return false;
+   const target=players.find(p=>p.id===id)!;
+   visited.add(id);
+   const options=legalPushSquares(from,target.cell,players);
+   for(let i=0;i<options.length;i++){
+    const dest=options[i]!.cell;
+    choices.push(i);
+    const next=dest===null?undefined:players.find(p=>p.cell===dest);
+    if(!next||chain(target.cell,next.id))return true;
+    choices.pop();
+   }
+   visited.delete(id);return false;
   };
-  found=visit([]);
-  if(!found)throw new Error('V2: poussée légale non trouvée');
+  if(!chain(a.cell!,b.id))throw new Error('V2: poussée légale non trouvée');
+  planPush(players,a.id,b.id,choices,false,null,b.id);
  }
  d.resolveBlock(pending.plan.chooser,index,choices,false);settleMovement(d);d.assertConsistent();
  if(d.scorer!==null)return result('score',1);
