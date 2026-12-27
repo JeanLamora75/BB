@@ -103,7 +103,8 @@ export function evaluatePath(v:TacticalView,p:Path):Evaluation{
  protection*=tacticalCoefficient(v.match?.tactic,'protection');
  // Reward actual reliable forward progress, not a hypothetical second activation.
  const breach=carrier&&p.hasBall&&v.match?.tactic&&!v.bonus&&!touchdown
-  ?Math.min(4,Math.max(0,advance(from,v.attackX)-advance(to,v.attackX)))*2*p.success:0;
+  ?Math.min(4,Math.max(0,advance(from,v.attackX)-advance(to,v.attackX)))*2*p.success
+   +(p.success===1&&advance(to,v.attackX)<advance(from,v.attackX)&&zones(v,enemy,to)===0?Math.min(4,forwardLane(v,unit.id,to)):0):0;
  // Count only progress made after collecting the loose ball.
  const counterattack=recovery&&ball.kind==='loose'&&v.match?.tactic&&!v.bonus&&!touchdown
   ?Math.min(4,Math.max(0,advance(ball.cell,v.attackX)-advance(to,v.attackX)))*2
