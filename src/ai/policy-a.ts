@@ -21,6 +21,21 @@ export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
  const ball=v.ball,held=ball.kind==='held'?v.players.find(p=>p.id===ball.player):undefined;
  const focus=ball.kind==='loose'||ball.kind==='airborne'?ball.cell:held?.cell??null;
  const units=v.players.filter(p=>eligible(v,p)).sort((a,b)=>Number(b.id===held?.id)-Number(a.id===held?.id)||(focus===null?0:distance(a.cell!,focus)-distance(b.cell!,focus))||a.id-b.id);
+ // Rank plausible carrier blitzers without expanding additional paths.
+ const defensiveBlitz=Boolean(v.match?.tactic?.strategyId.startsWith('def_')&&!v.bonus&&!v.used.includes('blitz')&&held&&held.side!==v.side&&held.status==='standing'&&held.cell!==null);
+ const blitzRanks=new Map<number,number>();
+ if(defensiveBlitz&&held&&held.cell!==null){
+  for(const p of units){
+   const profile=p.player.profile;
+   const cost=Math.max(0,distance(p.cell!,held.cell)-1)+1+(p.status==='prone'?3:0);
+   const limit=profile.ma+(profile.skills.includes(SKILLS.Sprint)?3:2);
+   if(cost>limit)continue;
+   const knockdown=blockOutcome(2,profile.skills,held.player.profile.skills);
+   blitzRanks.set(p.id,3*(profile.st-held.player.profile.st)+2*Number(!knockdown.attackerDown)+Number(profile.skills.includes(SKILLS.Dodge))-cost-2*Math.max(0,cost-profile.ma));
+  }
+  units.sort((a,b)=>(blitzRanks.get(b.id)??-Infinity)-(blitzRanks.get(a.id)??-Infinity)||distance(a.cell!,held.cell!)-distance(b.cell!,held.cell!)||a.id-b.id);
+ }
+ const priorityBlitzer=defensiveBlitz&&units.length&&blitzRanks.has(units[0]!.id)?units[0]!.id:undefined;
  const options:Decision[]=[{kind:'end',value:0}];
  const enemy:Side=v.side===0?1:0;
  const prob=(n:number)=>(7-n)/6;
@@ -99,11 +114,11 @@ export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
   }
   const ordinaryShare=Math.max(1,Math.floor(budget.remaining/(units.length-i)));
   const carrierPriority=prioritizeCarrier&&p.id===held?.id;
-  const share=Math.min(budget.remaining,carrierPriority?Math.max(ordinaryShare,Math.floor(budget.remaining/3)):ordinaryShare);
+  const share=Math.min(budget.remaining,carrierPriority?Math.max(ordinaryShare,Math.floor(budget.remaining/3)):p.id===priorityBlitzer?Math.max(ordinaryShare,Math.floor(budget.remaining/4)):ordinaryShare);
   // Reserve a bounded part of the player's share for local tactical alternatives.
   // The final portion pays for blitz evaluations rather than path expansions.
   const canBlitz=!v.used.includes('blitz');
-  const reserve=canBlitz&&share>=8?Math.max(1,Math.floor(share/8)):0;
+  const reserve=canBlitz&&share>=8?Math.max(1,Math.floor(share/(p.id===priorityBlitzer?4:8))):0;
   const localShare=canBlitz&&share>=8?Math.max(1,Math.floor(share/3)):0;
   const local=new SearchBudget(share-localShare-reserve),result=findPaths(v,p.id,local);
   const alternative=new SearchBudget(localShare);
