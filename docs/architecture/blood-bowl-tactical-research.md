@@ -85,3 +85,33 @@ Statut : partiel. Le code original GrodBot n'a pas été localisé dans la reche
 GrodBot : sélection globale gloutonne, fin de tour à valeur zéro, chemins maximisant la réussite, intentions et modificateurs. Scripted Bot : priorités explicites, plan d'une activation puis réévaluation. Le tutoriel place la progression sûre du porteur avant les blocages sûrs, le ramassage, les receveurs, le blitz, la cage et les soutiens. Il traite d'abord les joueurs au sol marqués. Il examine un TD direct, puis une transmission vers un joueur disponible pouvant marquer, puis une progression sans jet. Seuils pédagogiques 70 % pour TD/transmission, 33 % pour récupération, 94 % pour blocage sans chute : ne pas importer tels quels. Le tutoriel reconnaît que le chemin du receveur peut être bloqué par le déplacement préalable du porteur. La multiplication de probabilités avec relance d'équipe autorisée sur plusieurs segments doit aussi être vérifiée pour éviter de compter plusieurs fois la même ressource LRB6.
 
 Hypothèses BB : comparer une politique de priorités contextuelles à la politique additive actuelle, sans modifier les règles; réserver une recherche de destination explicite au TD et aux progressions utiles; distinguer action préparatoire indispensable et bonus de soutien générique. Observer si la destination n'est pas générée, si elle est rejetée ou si elle échoue. Ne pas conclure que les priorités sont supérieures sans test contre adversaire fixe. R02 audit original restant; R03 peut avancer à partir des sources officielles, puis R04 audit BB. Aucun code ni test modifié. Licence GrodBot non vérifiée; aucune réutilisation de code.
+
+## 10. R03 — Comparaison des agents Bot Bowl II et III (2026-12-27)
+Sources primaires lues intégralement : [Bot Bowl II](https://github.com/njustesen/botbowl/blob/3e550bda3666c39efe478fb9465646af24576665/docs/bot-bowl-ii.md), [Bot Bowl III](https://github.com/njustesen/botbowl/blob/3e550bda3666c39efe478fb9465646af24576665/docs/bot-bowl-iii.md). Révision documentaire 3e550bda3666c39efe478fb9465646af24576665. Code des agents non audité.
+
+### Bot Bowl II (2020)
+Humains prédéfinis, 11v11, dix matchs par paire, 60 par agent, classement victoires puis nuls puis TD puis CAS. Temps maximal 120 s/tour. Résultats officiels :
+
+| Agent | V/N/D | TD pour/contre | Approche |
+|---|---|---|---|
+| Minigrod | 47/10/3 | 151/12 | GrodBot, formations dynamiques, sécurité |
+| GrodBot MKII | 47/7/6 | 144/13 | Corrections, moins d'écrans, poursuite du ballon |
+| Scripted Plus Bot | 41/7/12 | 97/25 | Priorités, formations dynamiques, blitz près du ballon, poussées hors terrain |
+| Gotebot | 26/9/25 | 49/45 | A2C, self-play, curriculum, interdiction GFI et fin de tour avec joueurs inutilisés |
+| Sapling | 1/20/39 | 1/104 | MCTS et heuristique |
+| Random | 0/23/37 | 0/116 | Aléatoire |
+| Giaobot | 0/20/40 | 0/127 | IMPALA, LSTM, self-play |
+
+Minigrod gagne au départage des nuls; confrontation directe contre GrodBot MKII 2/5/3. Ne pas attribuer causalement la victoire aux formations ou à la sécurité. Les scores agrégés incluent des adversaires faibles et ne sont pas comparables au self-play BB. Les règles rigides de Gotebot ne sont pas des recommandations LRB6.
+
+### Bot Bowl III (2021)
+BB2016, humains fixes, 120 s/tour, 15 s/décision adverse, dix matchs par paire, points 3/1/0. MimicBot gagne (acteur-critique avec attention, imitation d'un bot scripté puis RL, règles ajoutées); GrodBot deuxième, Dryad troisième (MCTS et modèle réversible, résultats prometteurs en 3–5 joueurs, limites en 11v11 selon organisateurs). Pas de chiffres détaillés extraits du tableau image. Nouveautés : chemins sûrs puis courts vers destinations accessibles, blitz optimisant dés de blocage et risque de déplacement, chemins assistés pour transmission et agression; modèle forward avec journal des mutations réversibles, évitant deepcopy. Replays compatibles v0.3.1 : https://drive.google.com/file/d/1Oz7nrBRTCwHIiqJDYF7m6j9kvMdpdSDl/view?usp=sharing (non téléchargés).
+
+### Implications et décision provisoire BB
+1. Priorité à une politique hybride explicable et peu coûteuse, sans entraînement RL ni MCTS global pour le moment. Ce choix est une hypothèse d'ingénierie, pas une preuve de supériorité.
+2. Vérifier la couverture des destinations utiles et les chemins vers TD avant de modifier les poids. Examiner la possibilité de plans courts de préparation + progression avec budget strict, seulement si les traces le justifient.
+3. Formations dynamiques : protection de la destination et possibilité d'avancer, plutôt que bonus statiques. Les mécanismes exacts Minigrod restent inconnus.
+4. Comparaison contre adversaire figé, côtés alternés, mêmes scénarios; mesurer TD pour/contre, victoires, conversion des drives et coût CPU. Ne pas optimiser uniquement 0-0 ou turnovers.
+5. R04 prochaine étape : audit ciblé policy-a.ts, paths.ts, evaluation.ts, offense.ts et fallback.ts; cartographier objectifs, génération, classement, sélection et réévaluation. R05 : traces ciblées pour distinguer défaut de génération, classement, exécution et coordination. Pas de modification moteur avant diagnostic.
+
+R03 synthèse documentaire terminée; audit des implémentations externes non réalisé. R02 reste partiel. Aucun test ni benchmark lancé. R08 mis à jour. D08.7.6.5 et D08.8 restent suspendus.
