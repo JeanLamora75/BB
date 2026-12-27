@@ -1,0 +1,63 @@
+import { coords } from '../../index.js';
+import { eligible, findPaths, SearchBudget, zones, type Path, type TacticalView } from '../paths.js';
+import { analyzeContext, scoringHorizon } from './context.js';
+
+export type OffensiveDecision =
+  | { kind: 'move'; intention: 'SCORE' | 'RECOVER_BALL' | 'ADVANCE_BALL'; path: Path; horizon: number | null; exposure: number }
+  | { kind: 'end'; reason: 'blocked' | 'unsupported-context' | 'budget-exhausted' | 'no-useful-action' };
+
+type Candidate = Extract<OffensiveDecision, {kind:'move'}>;
+
+// Pure selection. Probabilities are conditional path estimates, not engine guarantees.
+export function chooseOffense(view: TacticalView, budget: SearchBudget): OffensiveDecision {
+  if (view.blocked || view.turnover) return {kind:'end',reason:'blocked'};
+  const context = analyzeContext(view);
+  if (view.bonus || view.activation || (context.possession !== 'own' && context.possession !== 'loose'))
+    return {kind:'end',reason:'unsupported-context'};
+  const enemy = view.side === 0 ? 1 : 0;
+  const distance = (at:number) => Math.abs(coords(at)[0] - view.attackX);
+  const ball = view.ball;
+  const units = view.players.filter(p => eligible(view,p) &&
+    (context.possession === 'loose' || p.id === context.carrierId));
+  units.sort((a,b) => {
+    if (ball.kind !== 'loose') return a.id-b.id;
+    const [x,y] = coords(ball.cell);
+    const proximity = (at:number) => {const [u,w] = coords(at);return Math.max(Math.abs(x-u),Math.abs(y-w));};
+    return proximity(a.cell!)-proximity(b.cell!) || a.id-b.id;
+  });
+  const candidates: Candidate[] = [];
+  let truncated = false;
+  for (let i=0;i<units.length;i++) {
+    const p = units[i]!;
+    if (budget.remaining < 2) {truncated=true;break;}
+    // Reserve work for candidate evaluation and subsequent players.
+    const share = Math.floor(budget.remaining/(units.length-i));
+    const local = new SearchBudget(Math.max(1,Math.floor(share/2)));
+    const result = findPaths(view,p.id,local);
+    for(let n=0;n<local.used;n++) budget.take();
+    truncated ||= result.exhausted;
+    for (const path of result.paths) {
+      if (!budget.take()) {truncated=true;break;}
+      if (!path.hasBall || path.success <= 0) continue;
+      const goal = distance(path.destination);
+      const intention = goal === 0 ? 'SCORE' : context.possession === 'loose' ? 'RECOVER_BALL' : 'ADVANCE_BALL';
+      if (intention === 'ADVANCE_BALL' && goal >= distance(p.cell!)) continue;
+      // Initial conservative risk policy; urgent scoring can accept more risk.
+      const urgent = context.turnsRemaining === 1;
+      if (path.success < (urgent && intention === 'SCORE' ? 0.25 : 0.5)) continue;
+      candidates.push({kind:'move',intention,path,
+        horizon:scoringHorizon(goal,0,p.player.profile.ma),
+        exposure:zones(view,enemy,path.destination)});
+    }
+  }
+  const rank = (c:Candidate) => c.intention === 'SCORE' ? 0 : c.intention === 'RECOVER_BALL' ? 1 : 2;
+  candidates.sort((a,b) => {
+    const certainScore = (c:Candidate) => c.intention === 'SCORE' && c.path.success === 1;
+    return Number(certainScore(b))-Number(certainScore(a)) ||
+      rank(a)-rank(b) || b.path.success-a.path.success ||
+      (a.horizon??Infinity)-(b.horizon??Infinity) || a.exposure-b.exposure ||
+      distance(a.path.destination)-distance(b.path.destination) ||
+      a.path.spent-b.path.spent || a.path.player-b.path.player || a.path.destination-b.path.destination;
+  });
+  return candidates[0] ?? {kind:'end',reason:truncated || !budget.remaining ? 'budget-exhausted' : 'no-useful-action'};
+}
