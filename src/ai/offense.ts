@@ -4,7 +4,7 @@ import {historicalPassRange,passThreshold,interceptionCandidates,interceptionThr
 import {catchThreshold} from '../match/ball.js';
 import {tacticalCoefficient,turnoverCoefficient} from './tactics.js';
 type Unit=TacticalView['players'][number];
-export const OFFENSE_VERSION='offense-v6';
+export const OFFENSE_VERSION='offense-v7';
 export const skillChance=(chance:number,skill:boolean)=>skill?1-(1-chance)**2:chance;
 // Clock increments on turn start. Remaining includes the current activation turn.
 export function offensiveUrgency(v:TacticalView){
@@ -38,13 +38,14 @@ export function supportPosition(v:TacticalView,carrier:Unit,at:number,supportId?
  const screen=dx===2&&dy<=1&&threats.length?9:0;
  // Discourage bunching in a marked square. Existing occupation is handled by path search.
  const baseline=(close+approach+screen)*tacticalCoefficient(v.match?.tactic,'cohesion')-3*zones(v,enemy,at);
- if(!v.match?.tactic||v.bonus||!threats.length)return baseline;
+ if(!v.match?.tactic||v.bonus)return baseline;
  // Anticipate a short forward advance without assuming a future activation or dice outcome.
  const ahead=Math.min(2,Math.abs(cx-v.attackX),carrier.player.profile.ma);
+ const obstructs=dx>0&&dx<=ahead&&dy===0?8:0;
+ if(!threats.length)return baseline-obstructs*tacticalCoefficient(v.match.tactic,'cohesion');
  const futureDx=dx-ahead;
  const futureCorner=ahead>0&&Math.abs(futureDx)===1&&dy===1?6:0;
  const forwardScreen=dx>=2&&dx<=4&&dy>=1&&dy<=2?4:0;
- const obstructs=dx>0&&dx<=ahead&&dy===0?8:0;
  const crowded=v.players.filter(p=>p.id!==supportId&&p.id!==carrier.id&&p.side===v.side&&p.status==='standing'&&p.cell!==null&&distance(p.cell,at)<=1).length;
  return baseline+(futureCorner+forwardScreen-obstructs-Math.max(0,crowded-2)*2)*tacticalCoefficient(v.match.tactic,'cohesion');
 }
