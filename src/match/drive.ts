@@ -127,6 +127,16 @@ export class Drive {
   occupant(c:number):number{return this.#board.occupant(c);}
   zone(side:Side,c:number):number{return this.#board.zone(side,c);}
   events(){return this.#log.snapshot();}
+  teamRetryUnavailableReason(player:number):'no_stock'|'already_used'|'rule_forbidden'|null{
+    const p=this.#player(player);
+    if(this.landingActive||p.side!==this.#side)return 'rule_forbidden';
+    if(this.#rerolls[p.side]<=0)return 'no_stock';
+    if(this.#teamUsed)return 'already_used';
+    return null;
+  }
+  recordAiRetryDecision(data:{player:number;check:string;decision:string;reason:string;stock:number;remaining:number;unactivated:number;chance:number;possession:boolean;bonus:boolean}):void{
+    this.#log.append('ai-retry-decision',{...data,side:this.#side});
+  }
   begin(id:number,action:Action):void{
     this.#ready();if(this.#active)throw new Error('Activation déjà ouverte');
     if(!actions.includes(action))throw new Error('Action inconnue');
