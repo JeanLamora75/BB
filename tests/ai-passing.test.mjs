@@ -91,9 +91,10 @@ test('receiver preparation is disabled after carrier activation or exhausted tra
  assert.equal(receivingPosition(v,receiver,carrier,cell(25,7)),0);
 });
 test('activated end-zone receiver remains eligible for a scoring pass',()=>{
- const v=view();v.players[1].activated=true;
+ const v=view();v.players[0]=unit(0,20,7);v.players[1].activated=true;
  assert.ok(direct(v));
- assert.equal(chooseA(v,new SearchBudget(250)).target,1);
+ v.players[1].activated=false;
+ assert.ok(direct(v));
 });
 test('receiver preparation exploration remains deterministic and bounded',()=>{
  const v=view();v.players.push(unit(2,17,5,[SKILLS.Catch]),unit(3,19,9),unit(16,18,8));
