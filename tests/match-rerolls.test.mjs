@@ -154,7 +154,7 @@ test('AI rejects unnecessary protection of an uncontested or already covered bal
 import {offensivePreparation} from '../dist/ai/policy-a.js';
 test('AI prefers safe offensive support before optional contact without delaying lane clearance',()=>{
  const {v,prep}=preparationFixture();
- const view={...v,attackX:25,ball:{kind:'held',player:0},players:[
+ const view={...v,match:{...v.match,tactic:{strategyId:'off_balanced',preferredFlank:null,parameters:{aggression:50,risk:50,width:50,depth:50,protection:50,passing:50,pressure:50,marking:50,tempo:50,cohesion:50}}},attackX:25,ball:{kind:'held',player:0},players:[
   {id:0,side:0,cell:cell(10,7),status:'standing',player:{profile:{ma:6}}},
   {id:1,side:0,cell:cell(7,9),status:'standing'},
   {id:2,side:0,cell:cell(4,4),status:'standing'},
