@@ -112,6 +112,7 @@ export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
    targets.sort((a,b)=>rank(b)-rank(a)||Math.abs(coords(a.cell!)[0]-v.attackX)-Math.abs(coords(b.cell!)[0]-v.attackX)||a.id-b.id);
   }
   for(const q of targets){
+   if(q.cell===null)continue;
    const from=held.cell!,to=q.cell;
    const range=historicalPassRange(from,to);
    const canHandoff=!path&&!v.used.includes('handoff')&&neighbors(from).includes(to);
