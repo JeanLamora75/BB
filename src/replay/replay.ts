@@ -1,7 +1,7 @@
 import type {Event,Side,Team} from '../index.js';
 import type {Drive} from '../match/drive.js';
 import type {MatchSession} from '../match/session.js';
-import type {MatchDiagnostic,MatchTurnDiagnostic} from '../ai/match.js';
+import type {MatchDiagnostic,MatchTurnDiagnostic,AiVersion,V2MatchTurnDiagnostic} from '../ai/match.js';
 import type {Level} from '../ai/search.js';
 import {validateTurnsPerHalf} from '../match/rules.js';
 import {AI_CONFIG} from '../ai/paths.js';
@@ -42,17 +42,18 @@ export class ReplayRecorder{
 }
 export type ReplayEnvelope={
  schema:'bb-replay-v1';eventVersion:1;coverage:'command-boundaries'|'observed-transitions';
- metadata:{teams:readonly [Team,Team];levels:readonly [Level,Level];seed:number;firstReceiver:Side;turnsPerHalf?:number;config:typeof AI_CONFIG};
+ metadata:{teams:readonly [Team,Team];levels:readonly [Level,Level];seed:number;firstReceiver:Side;turnsPerHalf?:number;config:typeof AI_CONFIG;aiVersions?:readonly [AiVersion,AiVersion]};
  j0:{score:readonly number[];statistics:MatchDiagnostic['statistics']};
  j1:readonly Event[];j2:{events:readonly Event[];frames:readonly ReplayFrame[];deltas?:readonly ReplayDelta[]};
  j3:readonly MatchTurnDiagnostic[];
+ v2Diagnostics?:readonly V2MatchTurnDiagnostic[];
 };
 const significant=new Set(['match-start','half-start','kickoff-draw','touchdown','turnover','injury','crowd-injury','foul-injury','kickoff-injury','ejection','empty-setup','match-end']);
 export function makeReplay(teams:readonly [Team,Team],levels:readonly [Level,Level],seed:number,firstReceiver:Side,
  result:Omit<MatchDiagnostic,'replay'>,frames:readonly ReplayFrame[],turnsPerHalf=8):ReplayEnvelope{
  return clone({schema:'bb-replay-v1',eventVersion:1,coverage:'observed-transitions',
- metadata:{teams,levels,seed,firstReceiver,...(turnsPerHalf===8?{}:{turnsPerHalf}),config:AI_CONFIG},j0:{score:result.score,statistics:result.statistics},
- j1:result.events.filter(e=>significant.has(e.type)),j2:{events:result.events,frames,deltas:replayDeltas(frames)},j3:result.aiDiagnostics});
+ metadata:{teams,levels,seed,firstReceiver,...(turnsPerHalf===8?{}:{turnsPerHalf}),config:AI_CONFIG,...(result.aiVersions?{aiVersions:result.aiVersions}:{})},j0:{score:result.score,statistics:result.statistics},
+ j1:result.events.filter(e=>significant.has(e.type)),j2:{events:result.events,frames,deltas:replayDeltas(frames)},j3:result.aiDiagnostics,...(result.v2Diagnostics?{v2Diagnostics:result.v2Diagnostics}:{})});
 }
 /** Independent playback of recorded observations, not a rules re-simulation. */
 export function validateReplay(replay:ReplayEnvelope):void{
