@@ -13,7 +13,7 @@ export function chooseTransfer(v:TacticalView,budget:SearchBudget,direct?:Path):
  for(const b of v.players.filter(p=>p.id!==id&&p.side===v.side&&p.status==='standing'&&p.cell!==null).sort((a,b)=>a.id-b.id)){
   if(!budget.take())break;
   const to=b.cell!,advance=dist(from)-dist(to);
-  if(advance<2||zones(v,enemy,to)>0||direct&&dist(to)>=dist(direct.destination))continue;
+  if(advance<1||zones(v,enemy,to)>0||direct&&dist(to)>=dist(direct.destination))continue;
   const receive=chance(catchThreshold(b.player.profile.ag,zones(v,enemy,to),v.weather,true),b.player.profile.skills.includes(SKILLS.Catch));
   const options:TransferDecision[]=[];
   if(!v.used.includes('handoff')&&neighbors(from).includes(to))options.push({kind:'handoff',intention:'ADVANCE_BALL',player:id,target:b.id,success:receive,advance});
