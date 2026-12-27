@@ -6,6 +6,7 @@ import {createTacticalContext} from '../dist/ai/tactics.js';
 import {candidates,chooseA,playTurn,settleDice} from '../dist/ai/policy-a.js';
 import {SearchBudget} from '../dist/ai/paths.js';
 import {Drive} from '../dist/match/drive.js';
+import {receivingPosition} from '../dist/ai/offense.js';
 const catalog=JSON.parse(readFileSync(new URL('../data/references/tactics.json',import.meta.url),'utf8'));
 const context=id=>({half:1,turns:[1,0],score:[0,0],tactic:createTacticalContext(catalog.tactics.find(t=>t.id===id))});
 const unit=(id,x,y,skills=[],ag=4)=>({id,side:id<16?0:1,cell:cell(x,y),status:'standing',spent:0,activated:false,dodgeUsed:false,leapUsed:false,player:{id:String(id),profile:{ma:6,st:3,ag,av:8,skills}}});
@@ -76,4 +77,27 @@ test('scoring receiver remains preferred with multiple eligible targets',()=>{
  assert.equal(choices[0].target,1);
  assert.ok(b.used<=250);
  assert.deepEqual(choices,candidates(v,new SearchBudget(250)));
+});
+
+test('open end-zone reception is valued above a nearby non-scoring reception',()=>{
+ const v=view(),receiver=v.players[1],carrier=v.players[0];
+ assert.ok(receivingPosition(v,receiver,carrier,cell(25,7))>receivingPosition(v,receiver,carrier,cell(24,7)));
+});
+test('receiver preparation is disabled after carrier activation or exhausted transfers',()=>{
+ const v=view(),receiver=v.players[1],carrier=v.players[0];
+ carrier.activated=true;
+ assert.equal(receivingPosition(v,receiver,carrier,cell(25,7)),0);
+ carrier.activated=false;v.used.push('pass','handoff');
+ assert.equal(receivingPosition(v,receiver,carrier,cell(25,7)),0);
+});
+test('activated end-zone receiver remains eligible for a scoring pass',()=>{
+ const v=view();v.players[1].activated=true;
+ assert.ok(direct(v));
+ assert.equal(chooseA(v,new SearchBudget(250)).target,1);
+});
+test('receiver preparation exploration remains deterministic and bounded',()=>{
+ const v=view();v.players.push(unit(2,17,5,[SKILLS.Catch]),unit(3,19,9),unit(16,18,8));
+ const a=new SearchBudget(250),b=new SearchBudget(250);
+ assert.deepEqual(candidates(v,a),candidates(v,b));
+ assert.equal(a.used,b.used);assert.ok(a.used<=250);
 });
