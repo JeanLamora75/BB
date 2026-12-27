@@ -32,8 +32,8 @@ for(const seed of [1,2,3])for(const receiver of [0,1]){
  if(d.fallback){if(d.primarySelected==='end')g.fallbackEnd++;else g.fallbackRecovery++;}
  if(d.carrierDistance!=null)g.carrierDistances.push(d.carrierDistance);
  }
- return {side,groups,turns:turns.map(t=>({strategyId:t.strategyId,half:t.half,turn:t.turnCounters[side],reason:t.reason,actions:t.actions,decisions:t.decisions.map(d=>({carrierAudit:d.carrierAudit,possession:d.possession,distance:d.carrierDistance,eligible:d.eligiblePlayers,quota:d.candidateDiagnostic.quota,primary:d.primarySelected,final:d.selected,player:d.player,origin:d.origin,destination:d.destination,value:d.value,best:d.candidateDiagnostic.best,recovery:d.recovery,scoring:d.scoring,fallback:!!d.fallback}))}))};
+ return {side,groups,turns:turns.map(t=>({strategyId:t.strategyId,half:t.half,turn:t.turnCounters[side],reason:t.reason,actions:t.actions,decisions:t.decisions.map(d=>({coordination:d.coordination,carrierAudit:d.carrierAudit,possession:d.possession,distance:d.carrierDistance,eligible:d.eligiblePlayers,quota:d.candidateDiagnostic.quota,primary:d.primarySelected,final:d.selected,player:d.player,origin:d.origin,destination:d.destination,value:d.value,best:d.candidateDiagnostic.best,recovery:d.recovery,scoring:d.scoring,fallback:!!d.fallback}))}))};
  });
  games.push({seed,receiver,score:m.score,expanded:m.expanded,sides});
 }
-console.log(JSON.stringify({version:'r06.7-v1',scenario:'off_balanced / def_wall',games},null,2));
+console.log(JSON.stringify({version:'r07.9-v1',scenario:'off_balanced / def_wall',games},null,2));
