@@ -21,3 +21,24 @@ export function carrierMovement(frames,side){
  result.net=result.forward-result.backward;
  return result;
 }
+
+// Observed possession during regulation turns; loose-ball episodes are not inferred as completed transfers.
+export function possessionMetrics(frames,side){
+ const turns=new Set();
+ let losses=0,opponentRecoveries=0,previous=null;
+ for(const {state} of frames){
+  const v=state.drive?.view;
+  if(!v||v.closed||v.bonus||v.landing||state.phase!=='drive'){
+   previous=null;continue;
+  }
+  const owner=v.ball.kind==='held'?v.players.find(p=>p.id===v.ball.player)?.side:null;
+  const key=state.half+':'+state.turns[side];
+  if(owner===side&&v.side===side&&state.turns[side]>0)turns.add(key);
+  if(previous&&previous.half===state.half&&previous.score.every((n,i)=>n===state.score[i])){
+   if(previous.owner===side&&owner!==side)losses++;
+   if(previous.owner!==1-side&&owner===1-side)opponentRecoveries++;
+  }
+  previous={owner,half:state.half,score:state.score};
+ }
+ return {possessionTurns:turns.size,observedLosses:losses,opponentRecoveries};
+}
