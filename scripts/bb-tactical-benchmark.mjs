@@ -21,19 +21,23 @@ const baseline=lineup('off_balanced','def_wall');
 const rows=[];
 for(const t of catalog.tactics){
  const candidate=lineup(t.mode==='offensive'?t.id:'off_balanced',t.mode==='defensive'?t.id:'def_wall');
- const row={tactic:t.id,matches:0,errors:0,activeTurns:0,decisions:0,moves:0,left:0,center:0,right:0,widthSum:0,passes:0,blocks:0,td:0,against:0,ms:0,maxMs:0};
+ const row={tactic:t.id,matches:0,errors:0,activeTurns:0,decisions:0,moves:0,left:0,center:0,right:0,widthSum:0,passes:0,movePasses:0,passCandidates:0,attempted:0,completed:0,intercepted:0,blocks:0,td:0,against:0,ms:0,maxMs:0};
  for(let seed=1;seed<=count;seed++)for(const receiver of [0,1]){
   const start=performance.now();
   try{
    const m=simulateMatch([team,team],['A','A'],seed,receiver,undefined,8,[candidate,baseline]);
    if(!m.statistics.scoreVerified||!m.aiDiagnostics.every(d=>d.ended))throw Error('Match incomplet');
+   const stats=m.statistics.teams[0],opponent=m.statistics.teams[1];
+   row.attempted+=stats.passesAttempted;row.completed+=stats.completedPasses??0;row.intercepted+=opponent.interceptions??0;
    row.matches++;row.td+=m.score[0];row.against+=m.score[1];
    for(const d of m.aiDiagnostics.filter(d=>d.side===0&&d.strategyId===t.id)){
     row.activeTurns++;
     for(const a of d.decisions){
+     row.passCandidates+=a.passCandidates??0;
      if(a.selected==='end')continue;
      row.decisions++;
      if(a.selected==='pass')row.passes++;
+     if(a.selected==='move-pass')row.movePasses++;
      if(a.selected==='block'||a.selected==='blitz')row.blocks++;
      if(a.destination===null||a.origin===null||a.destination===a.origin)continue;
      const [,y]=coords(a.destination),lateral=d.half===2?14-y:y;
@@ -45,7 +49,7 @@ for(const t of catalog.tactics){
   const elapsed=performance.now()-start;row.ms+=elapsed;row.maxMs=Math.max(row.maxMs,elapsed);
  }
  const pct=n=>row.moves?Math.round(1000*n/row.moves)/10:null;
- rows.push({tactic:row.tactic,matches:row.matches,errors:row.errors,activeTurns:row.activeTurns,decisions:row.decisions,moves:row.moves,leftPct:pct(row.left),centerPct:pct(row.center),rightPct:pct(row.right),width:row.moves?+(row.widthSum/row.moves).toFixed(2):null,passPerTurn:row.activeTurns?+(row.passes/row.activeTurns).toFixed(2):null,blockPerTurn:row.activeTurns?+(row.blocks/row.activeTurns).toFixed(2):null,td:row.td,against:row.against,avgMs:Math.round(row.ms/(2*count)),maxMs:Math.round(row.maxMs)});
+ rows.push({tactic:row.tactic,matches:row.matches,errors:row.errors,activeTurns:row.activeTurns,decisions:row.decisions,moves:row.moves,leftPct:pct(row.left),centerPct:pct(row.center),rightPct:pct(row.right),width:row.moves?+(row.widthSum/row.moves).toFixed(2):null,passCandidates:row.passCandidates,directSelected:row.passes,compoundSelected:row.movePasses,attemptedMatchTotal:row.attempted,completedMatchTotal:row.completed,interceptedMatchTotal:row.intercepted,otherIncompleteMatchTotal:row.attempted-row.completed-row.intercepted,passPerTurn:row.activeTurns? +((row.passes+row.movePasses)/row.activeTurns).toFixed(2):null,blockPerTurn:row.activeTurns?+(row.blocks/row.activeTurns).toFixed(2):null,td:row.td,against:row.against,avgMs:Math.round(row.ms/(2*count)),maxMs:Math.round(row.maxMs)});
 }
 console.table(rows);
 console.log(JSON.stringify({seeds:count,level:'A',turnsPerHalf:8,team:team.id,rows},null,2));
