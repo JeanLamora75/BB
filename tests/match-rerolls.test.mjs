@@ -48,10 +48,10 @@ import {faceValue} from '../dist/ai/block-evaluation.js';
 function adverseBlock(seed,stock=2,extra=0){
  const base=TEAMS[0];
  const team=st=>({...base,players:base.players.slice(0,2+extra).map(p=>({...p,profile:{...p.profile,st,skills:[]}}))});
- const extraSetup=Array.from({length:extra},(_,i)=>({id:i+2,cell:cell(2,i+1)}));
- const extraOpp=Array.from({length:extra},(_,i)=>({id:i+18,cell:cell(23,i+1)}));
+ const extraSetup=Array.from({length:extra},(_,i)=>({id:i+2,cell:cell(2+i%2,4+Math.floor(i/2))}));
+ const extraOpp=Array.from({length:extra},(_,i)=>({id:i+18,cell:cell(23-i%2,4+Math.floor(i/2))}));
  const d=new Drive({teams:[team(3),team(4)],first:0,seed,weather:'nice',rerolls:[stock,2],
- setup:[[{id:0,cell:cell(12,6)},{id:1,cell:cell(12,8)},...extraSetup],[{id:16,cell:cell(13,6)},{id:17,cell:cell(13,8)},...extraOpp]],
+ setup:[[{id:0,cell:cell(12,6)},{id:1,cell:cell(12,8)},...extraSetup.map((p,i)=>i===0?{...p,cell:cell(12,10)}:p)],[{id:16,cell:cell(13,6)},{id:17,cell:cell(13,8)},...extraOpp.map((p,i)=>i===0?{...p,cell:cell(13,10)}:p)]],
  kickoffPlacement:[[{id:0,cell:cell(7,7)},{id:1,cell:cell(5,10)},...extraSetup],[{id:16,cell:cell(8,7)},{id:17,cell:cell(20,12)},...extraOpp]],
  ballCell:cell(20,5)});
  d.begin(0,'block');d.startBlock(16);
