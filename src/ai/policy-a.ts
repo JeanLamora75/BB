@@ -176,6 +176,8 @@ export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
     options.push({kind:'foul',player:p.id,target:q.id,value:24*broken/36-60*caught/36});
    }
   }
+  // Evaluate direct transfers before movement can exhaust the last eligible player's budget.
+  if(prioritizeCarrier&&p.id===held?.id&&held.status==='standing')transfers(v,held);
   const ordinaryShare=Math.max(1,Math.floor(budget.remaining/(units.length-i)));
   const carrierPriority=prioritizeCarrier&&p.id===held?.id;
   const share=Math.min(budget.remaining,carrierPriority||p.id===priorityRecoverer?Math.max(ordinaryShare,Math.floor(budget.remaining/3)):p.id===priorityBlitzer?Math.max(ordinaryShare,Math.floor(budget.remaining/4)):ordinaryShare);
@@ -193,7 +195,7 @@ export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
    const key=JSON.stringify(path.steps);
    if(!unique.has(key))unique.set(key,path);
   }
-  if(carrierPriority&&held&&held.status==='standing')transfers(v,held);
+
   if(v.match?.tactic&&!v.bonus&&!v.used.includes('pass')&&p.id===held?.id){
    const paths=[...unique.values()].filter(path=>path.hasBall&&path.destination!==p.cell&&coords(path.destination)[0]!==v.attackX).sort((a,b)=>evaluatePath(v,b).total-evaluatePath(v,a).total).slice(0,2);
    for(const path of paths){
