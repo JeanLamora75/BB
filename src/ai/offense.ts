@@ -28,7 +28,7 @@ export function offensiveUrgency(v:TacticalView){
 const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,w]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-w));};
 const direction=(v:TacticalView)=>v.attackX===25?1:-1;
 // Fade only the additional cage bonuses as the scoring deadline approaches.
-const cageClock=(v:TacticalView)=>v.match?Math.max(0,Math.min(1,((v.match.turnsPerHalf??8)-v.match.turns[v.side])/4)):1;
+const cageClock=(_v:TacticalView)=>0; // Temporary D08.7.6.3 isolation; restore original clock after comparison.
 // Marginal value of a support position, not a mandatory formation.
 export function supportPosition(v:TacticalView,carrier:Unit,at:number,supportId?:number):number{
  if(carrier.cell===null)return 0;
