@@ -2,7 +2,7 @@ import {coords,neighbors,SKILLS} from '../../index.js';
 import {catchThreshold} from '../../match/ball.js';
 import {historicalPassRange,passThreshold,interceptionCandidates,HISTORICAL_PASS_CHART} from '../../match/pass.js';
 import {eligible,zones,type TacticalView,type Path,SearchBudget} from '../paths.js';
-export type TransferDecision={kind:'pass'|'handoff';intention:'ADVANCE_BALL';player:number;target:number;success:number;advance:number};
+export type TransferDecision=({kind:'pass'}|{kind:'handoff'})&{intention:'ADVANCE_BALL';player:number;target:number;success:number;advance:number};
 const chance=(n:number,retry:boolean)=>{const p=Math.max(0,Math.min(1,(7-n)/6));return retry?1-(1-p)**2:p;};
 export function chooseTransfer(v:TacticalView,budget:SearchBudget,direct?:Path):TransferDecision|null{
  if(v.blocked||v.turnover||v.activation||v.bonus||v.ball.kind!=='held')return null;
