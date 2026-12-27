@@ -128,7 +128,10 @@ export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
     const reach=q.player.profile.ma+(q.player.profile.skills.includes(SKILLS.Sprint)?3:2);
     return distance===0?2:!q.activated&&distance<=reach?1:0;
    };
-   targets.sort((a,b)=>rank(b)-rank(a)||Math.abs(coords(a.cell!)[0]-v.attackX)-Math.abs(coords(b.cell!)[0]-v.attackX)||a.id-b.id);
+   const reliability=(q:typeof targets[number])=>skillChance(prob(catchThreshold(q.player.profile.ag,zones(v,enemy,q.cell!),v.weather,true)),q.player.profile.skills.includes(SKILLS.Catch));
+   const continuation=(q:typeof targets[number])=>q.activated?0:Math.min(q.player.profile.ma,Math.abs(coords(q.cell!)[0]-v.attackX));
+   // Within each scoring tier, explore reliable receivers with useful movement first.
+   targets.sort((a,b)=>rank(b)-rank(a)||(reliability(b)*(4+continuation(b))-reliability(a)*(4+continuation(a)))||Math.abs(coords(a.cell!)[0]-v.attackX)-Math.abs(coords(b.cell!)[0]-v.attackX)||a.id-b.id);
   }
   for(const q of targets){
    if(q.cell===null)continue;
