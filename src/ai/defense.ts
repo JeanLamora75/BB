@@ -2,7 +2,7 @@ import {coords,cell,neighbors} from '../index.js';
 import type {TacticalView} from './paths.js';
 import {tacticalCoefficient} from './tactics.js';
 type Unit=TacticalView['players'][number];
-export const DEFENSE_VERSION='defense-v5';
+export const DEFENSE_VERSION='defense-v6';
 const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,w]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-w));};
 // Marginal collective control, evaluated only on the current observable board.
 export function defensiveGain(v:TacticalView,unit:Unit,carrier:Unit,to:number){
@@ -32,7 +32,11 @@ export function defensiveGain(v:TacticalView,unit:Unit,carrier:Unit,to:number){
   return base*usefulAngle;
  };
  // Retain a last line between the carrier and our end zone, rather than chase from behind.
- const goalSide=(at:number)=>{const [x,y]=coords(at);const depth=(x-cx)*dir;return depth>=1&&depth<=Math.round(6*tacticalCoefficient(defensive,'depth'))&&Math.abs(y-cy)<=Math.max(1,width+1)?3*tacticalCoefficient(defensive,'protection'):0;};
+ const goalDepth=Math.round(6*tacticalCoefficient(defensive,'depth'));
+ const goalWidth=Math.max(1,width+1);
+ const isGoalSide=(at:number)=>{const [x,y]=coords(at);const depth=(x-cx)*dir;return depth>=1&&depth<=goalDepth&&Math.abs(y-cy)<=goalWidth;};
+ const existingCover=defensive?others.filter(p=>isGoalSide(p.cell!)).length:0;
+ const goalSide=(at:number)=>isGoalSide(at)?3*tacticalCoefficient(defensive,'protection')/(1+existingCover):0;
  const markingValue=(at:number)=>defensive?v.players.filter(p=>p.side!==v.side&&p.id!==carrier.id&&p.status==='standing'&&p.cell!==null&&distance(at,p.cell)===1&&!others.some(q=>distance(q.cell!,p.cell!)===1)).length*2*(tacticalCoefficient(defensive,'marking')-1):0;
  return {pressure:(pressureValue(to)-(standing?pressureValue(from):0))*tacticalCoefficient(defensive,'pressure'),coverage:(cover(to)+goalSide(to)-(standing?cover(from)+goalSide(from):0))*tacticalCoefficient(defensive,'cohesion')+markingValue(to)-(standing?markingValue(from):0),approach:(approachValue(to)-(standing?approachValue(from):0))*tacticalCoefficient(defensive,'tempo')};
 }
