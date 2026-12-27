@@ -103,16 +103,20 @@ export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
   if(coords(held.cell!)[0]===v.attackX)return;
   for(const q of v.players){
    if(q.id===held.id||q.side!==v.side||q.status!=='standing'||q.cell===null)continue;
-   const from=held.cell!,to=q.cell,receive=skillChance(prob(catchThreshold(q.player.profile.ag,zones(v,enemy,to),v.weather,true)),q.player.profile.skills.includes(SKILLS.Catch));
+   const from=held.cell!,to=q.cell;
+   const range=historicalPassRange(from,to);
+   const canHandoff=!path&&!v.used.includes('handoff')&&neighbors(from).includes(to);
+   const canPass=!v.used.includes('pass')&&range!==null&&!(v.weather==='blizzard'&&(range==='long'||range==='bomb'));
+   if(!canHandoff&&!canPass)continue;
+   const receive=skillChance(prob(catchThreshold(q.player.profile.ag,zones(v,enemy,to),v.weather,true)),q.player.profile.skills.includes(SKILLS.Catch));
    const urgency=offensiveUrgency(v),gain=progress(from,to);
    const potential=!q.activated?Math.min(q.player.profile.ma,Math.abs(coords(to)[0]-v.attackX)):0;
-   const scoring=(!v.used.includes('pass')||!path&&!v.used.includes('handoff')&&neighbors(from).includes(to))?scoringChance(v,q):0;
+   const scoring=scoringChance(v,q);
    const touchdown=WEIGHTS.touchdown*scoring;
    const reward=touchdown+WEIGHTS.progress*urgency.progress*gain+Math.max(0,potential-Math.min(held.player.profile.ma,Math.abs(coords(from)[0]-v.attackX)))*3+(carrierSafety(v,q,to)-carrierSafety(v,held,from))*tacticalCoefficient(v.match?.tactic,'protection')+offensiveLaneGain(v,from,to);
    const loss=WEIGHTS.turnover*urgency.risk;
-   if(!path&&!v.used.includes('handoff')&&neighbors(from).includes(to)&&budget.take())options.push({kind:'handoff',player:held.id,target:q.id,value:receive*reward-(1-receive)*loss});
-   const range=historicalPassRange(from,to);
-   if(!v.used.includes('pass')&&range!==null&&!(v.weather==='blizzard'&&(range==='long'||range==='bomb'))&&budget.take()){
+   if(canHandoff&&budget.take())options.push({kind:'handoff',player:held.id,target:q.id,value:receive*reward-(1-receive)*loss});
+   if(canPass&&range!==null&&budget.take()){
     const intercept=interceptionCandidates(from,to,v.side,v.players.map(p=>({id:p.id,side:p.side,cell:p.cell,tackle:p.status==='standing'})),HISTORICAL_PASS_CHART.interceptionWidth);
     const risk=Math.max(0,...intercept.map(id=>{const p=v.players.find(x=>x.id===id)!;const chance=prob(interceptionThreshold(p.player.profile.ag,zones(v,v.side,p.cell!),v.weather));return p.player.profile.skills.includes(SKILLS.Catch)?1-(1-chance)**2:chance;}));
     const chance=(1-risk)*receive*skillChance(prob(passThreshold(held.player.profile.ag,range,zones(v,enemy,from),v.weather)),held.player.profile.skills.includes(SKILLS.Pass));
