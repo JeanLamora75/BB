@@ -5,7 +5,7 @@ import {supportPosition,carrierSafety,receivingPosition,offensiveUrgency,offensi
 import {defensiveGain} from './defense.js';
 import {assistGain} from './block-evaluation.js';
 import {tacticalCoefficient,turnoverCoefficient} from './tactics.js';
-export const EVALUATION_VERSION='tactical-v16';
+export const EVALUATION_VERSION='tactical-v17';
 export const WEIGHTS=Object.freeze({touchdown:1000,recovery:180,progress:6,protection:5,pressure:7,approach:3,standing:8,turnover:90,movement:.25});
 const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,v]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-v));};
 const advance=(at:number,attackX:number)=>Math.abs(coords(at)[0]-attackX);
@@ -99,8 +99,13 @@ export function evaluatePath(v:TacticalView,p:Path):Evaluation{
   ?Math.min(4,Math.max(0,advance(ball.cell,v.attackX)-advance(to,v.attackX)))*2
    *tacticalCoefficient(v.match.tactic,'tempo'):0;
  const lane=(ownCarrier||p.hasBall?offensiveLaneGain(v,from,to):0)+(carrier&&p.hasBall&&coords(to)[0]!==v.attackX?forwardLane(v,unit.id,to)-forwardLane(v,unit.id,from):0)+breach+counterattack;
- const total=p.success*(touchdown+recovery+progress+protection+receiving+pressure+coverage+assist+approach+standing+lane)-risk-movement;
- return {touchdown,recovery,progress,protection,receiving,pressure,coverage,assist,approach,standing,risk,movement,lane,total};
+ // Discourage unnecessary carrier exposure when a path leaves a tackle zone
+ // without meaningful forward progress. Scoring routes remain exempt.
+ const forward=advance(from,v.attackX)-advance(to,v.attackX);
+ const exposed=carrier&&p.hasBall&&v.match?.tactic&&!v.bonus&&!touchdown&&p.success<1&&zones(v,enemy,from)>0;
+ const exposureCost=exposed?12*(1-p.success)*Math.max(0,1-Math.max(0,forward)/3):0;
+ const total=p.success*(touchdown+recovery+progress+protection+receiving+pressure+coverage+assist+approach+standing+lane)-risk-movement-exposureCost;
+ return {touchdown,recovery,progress,protection,receiving,pressure,coverage,assist,approach,standing,risk:risk+exposureCost,movement,lane,total};
 }
 export function rankPaths(v:TacticalView,paths:readonly Path[]){
  return paths.map(path=>({path,evaluation:evaluatePath(v,path)})).sort((a,b)=>b.evaluation.total-a.evaluation.total||b.path.success-a.path.success||a.path.spent-b.path.spent||a.path.player-b.path.player||a.path.destination-b.path.destination);
