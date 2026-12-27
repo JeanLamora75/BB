@@ -58,8 +58,22 @@ export function supportPosition(v:TacticalView,carrier:Unit,at:number,supportId?
  }
  const closesLane=dx===1&&dy<=1&&ahead>0&&alternatives===0?12:0;
  if(!threats.length)return baseline-(obstructs+closesLane)*tacticalCoefficient(v.match.tactic,'cohesion');
+ // Prefer an open, unmarked forward destination; this is a geometric hint, not a legal path.
+ let targetX=cx+ahead*direction(v),targetY=cy;
+ if(OFFENSE_EXPERIMENT.support&&!carrier.activated&&ahead>0){
+  let best=-Infinity;
+  for(let step=1;step<=ahead;step++)for(let lateral=-1;lateral<=1;lateral++){
+   const xx=cx+step*direction(v),yy=cy+lateral;
+   if(yy<0||yy>14)continue;
+   const cell=yy*26+xx;
+   if(v.players.some(p=>p.cell===cell))continue;
+   const score=3*step-6*zones(v,enemy,cell)-Math.abs(lateral);
+   if(score>best){best=score;targetX=xx;targetY=yy;}
+  }
+  if(best===-Infinity){targetX=cx;targetY=cy;}
+ }
  const futureDx=dx-ahead;
- const futureCorner=ahead>0&&Math.abs(futureDx)===1&&dy===1?6:0;
+ const futureCorner=OFFENSE_EXPERIMENT.support&&!carrier.activated?targetX!==cx&&Math.abs(x-targetX)===1&&Math.abs(y-targetY)===1?9:0:ahead>0&&Math.abs(futureDx)===1&&dy===1?6:0;
  const forwardScreen=dx>=2&&dx<=4&&dy>=1&&dy<=2?4:0;
  const crowded=v.players.filter(p=>p.id!==supportId&&p.id!==carrier.id&&p.side===v.side&&p.status==='standing'&&p.cell!==null&&distance(p.cell,at)<=1).length;
  // Complement existing cage corners rather than stacking several supports on one flank.
