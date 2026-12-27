@@ -2,6 +2,7 @@ import { coords } from '../../index.js';
 import { eligible, findPaths, SearchBudget, zones, type Path, type TacticalView } from '../paths.js';
 import { chooseTransfer, type TransferDecision } from './transfer.js';
 import { chooseSupport } from './coordination.js';
+import { strategicPolicy } from './strategy.js';
 import { analyzeContext, scoringHorizon } from './context.js';
 
 export type OffensiveDecision =
@@ -17,6 +18,7 @@ export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSup
   const context = analyzeContext(view);
   if (view.bonus || view.activation || (context.possession !== 'own' && context.possession !== 'loose'))
     return {kind:'end',reason:'unsupported-context'};
+  const strategy=strategicPolicy(context);
   const enemy = view.side === 0 ? 1 : 0;
   const distance = (at:number) => Math.abs(coords(at)[0] - view.attackX);
   const ball = view.ball;
@@ -46,8 +48,7 @@ export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSup
       const intention = goal === 0 ? 'SCORE' : context.possession === 'loose' ? 'RECOVER_BALL' : 'ADVANCE_BALL';
       if (intention === 'ADVANCE_BALL' && goal >= distance(p.cell!)) continue;
       // Initial conservative risk policy; urgent scoring can accept more risk.
-      const urgent = context.turnsRemaining === 1;
-      if (path.success < (urgent && intention === 'SCORE' ? 0.25 : 0.5)) continue;
+      if(path.success < (intention==='SCORE'?strategy.scoreMinimum:intention==='RECOVER_BALL'?strategy.recoveryMinimum:strategy.advanceMinimum))continue;
       candidates.push({kind:'move',intention,path,
         horizon:scoringHorizon(goal,0,p.player.profile.ma),
         exposure:zones(view,enemy,path.destination)});
@@ -57,7 +58,8 @@ export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSup
   candidates.sort((a,b) => {
     const certainScore = (c:Candidate) => c.intention === 'SCORE' && c.path.success === 1;
     return Number(certainScore(b))-Number(certainScore(a)) ||
-      rank(a)-rank(b) || b.path.success-a.path.success ||
+      rank(a)-rank(b) ||
+      (strategy.accelerate&&a.intention==='ADVANCE_BALL'&&b.intention==='ADVANCE_BALL'?distance(a.path.destination)-distance(b.path.destination):0) || b.path.success-a.path.success ||
       (a.horizon??Infinity)-(b.horizon??Infinity) || a.exposure-b.exposure ||
       distance(a.path.destination)-distance(b.path.destination) ||
       a.path.spent-b.path.spent || a.path.player-b.path.player || a.path.destination-b.path.destination;
@@ -69,7 +71,7 @@ export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSup
   }
   // Never postpone a scoring attempt or recovery for a support move.
   // Reserve at least half the remaining budget for the carrier's next search.
-  if(allowSupport&&best?.intention==='ADVANCE_BALL'&&best.path.success===1&&context.turnsRemaining!==1&&budget.remaining>=8){
+  if(allowSupport&&strategy.allowPreparation&&best?.intention==='ADVANCE_BALL'&&best.path.success===1&&context.turnsRemaining!==1&&budget.remaining>=8){
     const local=new SearchBudget(Math.floor(budget.remaining/2));
     const support=chooseSupport(view,best.path,local);
     for(let n=0;n<local.used;n++)budget.take();
