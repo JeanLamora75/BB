@@ -49,7 +49,7 @@ export function lineupSetup(team:Team,formation:SavedFormation,available:readonl
  while(result.filter(p=>line(p.cell)).length<required){
   const p=result.find(p=>!line(p.cell)),at=candidates.find(c=>line(c)&&!result.some(q=>q.cell===c));
   if(!p||at===undefined)throw Error('Ligne tactique impossible');
-  p.cell=at;
+  result[result.indexOf(p)]={...p,cell:at};
  }
  const oriented=result.map(p=>{const [x,y]=coords(p.cell);return {id:p.id,cell:physical===0?p.cell:cell(25-x,14-y)};});
  validateSetup(physical,available.length,oriented.map(p=>p.cell));
