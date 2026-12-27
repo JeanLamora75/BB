@@ -4,7 +4,7 @@ import {supportPosition,carrierSafety,receivingPosition,offensiveUrgency,offensi
 import {defensiveGain} from './defense.js';
 import {assistGain} from './block-evaluation.js';
 import {tacticalCoefficient,turnoverCoefficient} from './tactics.js';
-export const EVALUATION_VERSION='tactical-v14';
+export const EVALUATION_VERSION='tactical-v15';
 export const WEIGHTS=Object.freeze({touchdown:1000,recovery:180,progress:6,protection:5,pressure:7,approach:3,standing:8,turnover:90,movement:.25});
 const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,v]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-v));};
 const advance=(at:number,attackX:number)=>Math.abs(coords(at)[0]-attackX);
@@ -39,6 +39,12 @@ export function forwardLane(v:TacticalView,id:number,at:number):number{
  }
  return best;
 }
+// Value the remaining activation opportunities without changing dice probabilities.
+export function contextualTurnoverCost(v:TacticalView,actorId:number):number{
+ if(!v.match?.tactic||v.bonus)return 1;
+ const remaining=v.players.filter(p=>p.id!==actorId&&p.side===v.side&&p.cell!==null&&!p.activated&&(p.status==='standing'||p.status==='prone')).length;
+ return .8+.06*Math.min(10,remaining);
+}
 export type Evaluation={touchdown:number;recovery:number;progress:number;protection:number;receiving:number;pressure:number;coverage:number;assist:number;approach:number;standing:number;risk:number;movement:number;lane:number;total:number};
 // Score conditional-success outcomes and penalize interruption. No dice or state mutation.
 export function evaluatePath(v:TacticalView,p:Path):Evaluation{
@@ -72,7 +78,7 @@ export function evaluatePath(v:TacticalView,p:Path):Evaluation{
  if(v.ball.kind==='loose'&&!p.hasBall)protection+=recoverySupport(v,unit.id,to)-(unit.status==='standing'?recoverySupport(v,unit.id,from):0);
  const assist=!p.hasBall&&(v.ball.kind==='held'||v.match?.tactic&&v.ball.kind==='loose')?assistGain(v,unit.id,to)*(ownCarrier&&!held?.activated?0.5:1):0;
  const standing=unit.status==='prone'&&p.steps.some(s=>s.kind==='stand')?w.standing:0;
- const risk=(1-p.success)*w.turnover*(p.hasBall?urgency.risk:turnoverCoefficient(v.match?.tactic)),movement=Math.max(0,p.spent-(v.activation?unit.spent:0))*w.movement;
+ const risk=(1-p.success)*w.turnover*(p.hasBall?urgency.risk:turnoverCoefficient(v.match?.tactic))*contextualTurnoverCost(v,unit.id),movement=Math.max(0,p.spent-(v.activation?unit.spent:0))*w.movement;
  protection*=tacticalCoefficient(v.match?.tactic,'protection');
  // Reward actual reliable forward progress, not a hypothetical second activation.
  const breach=carrier&&p.hasBall&&v.match?.tactic&&!v.bonus&&!touchdown
