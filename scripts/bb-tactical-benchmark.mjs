@@ -6,8 +6,8 @@ import {snapshotLineup} from '../dist/ai/lineup.js';
 const catalog=JSON.parse(readFileSync(new URL('../data/references/tactics.json',import.meta.url),'utf8'));
 const count=Number(process.argv[2]??3);
 if(!Number.isInteger(count)||count<1||count>100)throw Error('Nombre de graines : 1 à 100');
-const multi=process.argv.includes('--multiracial');
-const teams=multi?(await import('./bb-benchmark-teams.mjs')).BENCHMARK_TEAMS:[TEAMS[0]];
+const allRaces=process.argv.includes('--all-races');
+const teams=allRaces?(await import('./bb-benchmark-teams.mjs')).BENCHMARK_TEAMS:[TEAMS[0]];
 function lineup(team,off,def){
  const formation=id=>{
   const t=catalog.tactics.find(q=>q.id===id);
