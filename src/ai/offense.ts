@@ -1,10 +1,10 @@
 import {coords,SKILLS} from '../index.js';
 import {zones,type TacticalView} from './paths.js';
-import {historicalPassRange,passThreshold} from '../match/pass.js';
+import {historicalPassRange,passThreshold,interceptionCandidates,interceptionThreshold,HISTORICAL_PASS_CHART} from '../match/pass.js';
 import {catchThreshold} from '../match/ball.js';
 import {tacticalCoefficient,turnoverCoefficient} from './tactics.js';
 type Unit=TacticalView['players'][number];
-export const OFFENSE_VERSION='offense-v2';
+export const OFFENSE_VERSION='offense-v3';
 export const skillChance=(chance:number,skill:boolean)=>skill?1-(1-chance)**2:chance;
 // Clock increments on turn start. Remaining includes the current activation turn.
 export function offensiveUrgency(v:TacticalView){
@@ -50,7 +50,24 @@ export function receivingPosition(v:TacticalView,unit:Unit,carrier:Unit,at:numbe
  const allowed=hasPass&&range!==null&&!(v.weather==='blizzard'&&(range==='long'||range==='bomb'));
  const passChance=allowed?skillChance((7-passThreshold(carrier.player.profile.ag,range,zones(v,enemy,carrier.cell),v.weather))/6,carrier.player.profile.skills.includes(SKILLS.Pass)):0;
  const delivery=Math.max(hasHandoff&&distance(carrier.cell,at)===1?1:0,passChance);
- return chance*delivery*Math.min(advance,7)*(skill?3:1.5)*tacticalCoefficient(v.match?.tactic,'passing')-mark*3;
+ const base=chance*delivery*Math.min(advance,7)*(skill?3:1.5)*tacticalCoefficient(v.match?.tactic,'passing')-mark*3;
+ const tactic=v.match?.tactic;
+ if(!tactic?.strategyId.startsWith('off_')||carrier.activated)return base;
+ const intercept=allowed?interceptionCandidates(carrier.cell,at,v.side,v.players.map(p=>({id:p.id,side:p.side,cell:p.id===unit.id?at:p.cell,tackle:p.status==='standing'})),HISTORICAL_PASS_CHART.interceptionWidth):[];
+ const interception=Math.max(0,...intercept.map(id=>{
+  const p=v.players.find(q=>q.id===id)!;
+  // The prospective receiver has moved; evaluate its new tackle zone.
+  const projected:TacticalView={...v,players:v.players.map(q=>q.id===unit.id?{...q,cell:at,status:'standing' as const}:q)};
+  return skillChance((7-interceptionThreshold(p.player.profile.ag,zones(projected,v.side,p.cell!),v.weather))/6,p.player.profile.skills.includes(SKILLS.Catch));
+ }));
+ const safePass=passChance*(1-interception);
+ const safeDelivery=Math.max(hasHandoff&&distance(carrier.cell,at)===1?1:0,safePass);
+ const goalDistance=Math.abs(x-v.attackX);
+ // A moved receiver cannot move again this turn: reward future field position, not a second activation.
+ const fieldPosition=6*Math.max(0,1-goalDistance/12);
+ const open=mark===0?4:0;
+ const preference=tacticalCoefficient(tactic,'passing');
+ return chance*safeDelivery*(Math.min(advance,7)*(skill?3:1.5)+fieldPosition+open)*preference-mark*3;
 }
 
 /** Marginal lateral preference in the team's attacking orientation. */
