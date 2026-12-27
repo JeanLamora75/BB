@@ -71,7 +71,15 @@ export function carrierSafety(v:TacticalView,unit:Unit,at:number):number{
  const friends=v.players.filter(p=>p.id!==unit.id&&p.side===v.side&&p.status==='standing'&&p.cell!==null);
  const corners=friends.filter(p=>{const [a,b]=coords(p.cell!);return Math.abs(a-x)===1&&Math.abs(b-y)===1;}).length;
  const screen=friends.filter(p=>{const [a,b]=coords(p.cell!);return (a-x)*direction(v)===2&&Math.abs(b-y)<=1;}).length;
- return corners*3+screen*2+friends.filter(p=>distance(p.cell!,at)===1).length-5*zones(v,enemy,at);
+ const baseline=corners*3+screen*2+friends.filter(p=>distance(p.cell!,at)===1).length-5*zones(v,enemy,at);
+ if(!v.match?.tactic||v.bonus)return baseline;
+ const threatened=v.players.some(p=>p.side===enemy&&p.status==='standing'&&p.cell!==null&&distance(p.cell,at)<=4);
+ if(!threatened)return baseline;
+ const diagonal=friends.filter(p=>{const [a,b]=coords(p.cell!);return Math.abs(a-x)===1&&Math.abs(b-y)===1;});
+ const balanced=diagonal.some(p=>coords(p.cell!)[1]<y)&&diagonal.some(p=>coords(p.cell!)[1]>y);
+ const front=diagonal.some(p=>(coords(p.cell!)[0]-x)*direction(v)>0);
+ const rear=diagonal.some(p=>(coords(p.cell!)[0]-x)*direction(v)<0);
+ return baseline+(Number(balanced)*3+Number(front&&rear)*2)*tacticalCoefficient(v.match.tactic,'cohesion');
 }
 // Forward, reachable reception lanes. No future dice or hypothetical transfer execution.
 export function receivingPosition(v:TacticalView,unit:Unit,carrier:Unit,at:number):number{
