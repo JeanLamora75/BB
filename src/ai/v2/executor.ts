@@ -113,7 +113,7 @@ function resolveCarrierBlock(d:Drive,v:ReturnType<Drive['tacticalView']>,a:Retur
  const rank=(o:typeof outcomes[number])=>o.attackerDown?-10:o.defenderDown?3:o.push?1:0;
  let index=0;
  for(let i=1;i<outcomes.length;i++)if(pending.plan.chooser===side?rank(outcomes[i]!)>rank(outcomes[index]!):rank(outcomes[i]!)<rank(outcomes[index]!))index=i;
- if(outcomes[index]!.attackerDown&&!pending.retried&&v.teamRerollAvailable&&d.rerolls[side]>0){
+ if(outcomes[index]!.attackerDown&&!pending.retried&&d.tacticalView().teamRerollAvailable&&d.rerolls[side]>0){
   const margin=match?match.score[side]-match.score[side===0?1:0]:0;
   const safe=([0,1,2,2,3,4] as const).filter(f=>!blockOutcome(f,a.player.profile.skills,b.player.profile.skills).attackerDown).length/6;
   const chance=pending.plan.chooser===side?1-(1-safe)**pending.plan.dice:safe**pending.plan.dice;
