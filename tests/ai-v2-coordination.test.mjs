@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {cell} from '../dist/index.js';
+import {assessSupport} from '../dist/ai/v2/coordination.js';
+const p=(id,side,x,y,status='standing')=>({id,side,cell:cell(x,y),status});
+test('V2 counts standing cage corners around intended destination',()=>{
+ const view={side:0,players:[p(0,0,9,7),p(1,0,11,6),p(2,0,11,8,'prone'),p(16,1,10,8)]};
+ const s=assessSupport(view,0,cell(10,7));
+ assert.deepEqual(s.occupiedCorners,[cell(11,6)]);
+ assert.equal(s.adjacentEnemies,1);
+ assert.ok(s.openCorners.includes(cell(9,6)));
+});
+test('V2 does not count carrier as external support',()=>{
+ const s=assessSupport({side:0,players:[p(0,0,9,7)]},0,cell(10,7));
+ assert.equal(s.coveredApproaches,0);assert.equal(s.exposedApproaches,8);
+});
+test('V2 support geometry respects pitch boundary',()=>{
+ const s=assessSupport({side:0,players:[p(0,0,9,0)]},0,cell(10,0));
+ assert.equal(s.openCorners.length,2);assert.equal(s.exposedApproaches,5);
+});
