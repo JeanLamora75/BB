@@ -35,7 +35,7 @@ function validStep(d: Drive, path: Path, step: Path['steps'][number]): boolean {
 }
 
 // Execute one activation only; caller owns turn termination and replanning.
-export function executeOffensiveMove(d: Drive, decision: Extract<OffensiveDecision|DefensiveDecision,{kind:'move'}>): ExecutionResult {
+export function executeOffensiveMove(d: Drive, decision: Extract<OffensiveDecision|DefensiveDecision,{kind:'move'|'blitz'}>): ExecutionResult {
   const initial=d.tacticalView(), side=d.side, bonus=d.bonusActive, path=decision.path;
   let steps=0;
   const result=(reason:ExecutionResult['reason']):ExecutionResult=>({reason,steps});
@@ -43,12 +43,14 @@ export function executeOffensiveMove(d: Drive, decision: Extract<OffensiveDecisi
   const actor=initial.players.find(p=>p.id===path.player);
   if(!actor || !eligible(initial,actor) || !path.steps.length) return result('invalidated');
   const ball=initial.ball;
-  const defensive='gain' in decision;
+  const blitz=decision.kind==='blitz';
+  const defensive=blitz||'gain' in decision;
+  if(blitz&&(initial.used.includes('blitz')||decision.path.spent>=actor.player.profile.ma||ball.kind!=='held'||ball.player!==decision.target))return result('invalidated');
   const support=decision.intention==='PROTECT_BALL';
   if(support ? !(ball.kind==='held'&&ball.player!==path.player&&initial.players.some(p=>p.id===ball.player&&p.side===side)) : defensive ? !(ball.kind==='held' && initial.players.some(p=>p.id===ball.player&&p.side!==side)) : ball.kind!=='loose' && !(ball.kind==='held' && ball.player===path.player)) return result('invalidated');
   // Validate the first step before consuming an activation.
   if(!validStep(d,path,path.steps[0]!)) return result('invalidated');
-  d.begin(path.player,'move');
+  d.begin(path.player,blitz?'blitz':'move');
   let invalidated=false;
   for(const step of path.steps){
     if(d.scorer!==null || d.closed || d.turnover || d.side!==side || d.bonusActive!==bonus || d.tacticalView().blocked) break;
@@ -69,13 +71,21 @@ export function executeOffensiveMove(d: Drive, decision: Extract<OffensiveDecisi
     if(after.ball.kind!=='held' && after.ball.kind!=='loose'){invalidated=true;break;}
     if(after.ball.kind==='held' && after.ball.player===path.player && p.cell!==null && coords(p.cell)[0]===after.attackX) break;
   }
+  if(decision.kind==='blitz'&&!invalidated&&steps===path.steps.length&&!d.turnover&&!d.closed&&d.scorer===null&&d.side===side&&!d.tacticalView().blocked){
+    const v=d.tacticalView(),a=v.players.find(p=>p.id===path.player)!,b=v.players.find(p=>p.id===decision.target);
+    if(b&&a.cell!==null&&b.cell!==null&&b.status==='standing'&&neighbors(a.cell).includes(b.cell)&&v.ball.kind==='held'&&v.ball.player===b.id&&d.player(a.id).spent<a.player.profile.ma){
+      d.startBlock(b.id);settleMovement(d);
+      if(d.blockPending)resolveCarrierBlock(d,v,a,b);
+      steps++;
+    }else invalidated=true;
+  }
   if(d.activation?.id===path.player && !d.turnover && !d.closed && d.scorer===null && d.side===side && !d.tacticalView().blocked) d.finishAction();
   d.assertConsistent();
   if(d.scorer!==null) return result('score');
   if(d.turnover) return result('turnover');
   if(d.closed || d.side!==side || d.bonusActive!==bonus) return result('phase-change');
   if(d.tacticalView().blocked) return result('blocked');
-  return result(invalidated || steps!==path.steps.length ? 'invalidated' : 'completed');
+  return result(invalidated || steps!==path.steps.length+(blitz?1:0) ? 'invalidated' : 'completed');
 }
 
 export function executeDefensiveBlock(d:Drive,decision:Extract<DefensiveDecision,{kind:'block'}>):ExecutionResult {
@@ -86,6 +96,16 @@ export function executeDefensiveBlock(d:Drive,decision:Extract<DefensiveDecision
  if(!a||!b||!eligible(v,a)||a.status!=='standing'||b.status!=='standing'||b.side===side||b.cell===null||
    !neighbors(a.cell!).includes(b.cell)||v.ball.kind!=='held'||v.ball.player!==b.id)return result('invalidated');
  d.begin(a.id,'block');d.startBlock(b.id);
+ resolveCarrierBlock(d,v,a,b);
+ if(d.scorer!==null)return result('score',1);
+ if(d.turnover)return result('turnover',1);
+ if(d.closed||d.side!==side)return result('phase-change',1);
+ if(d.tacticalView().blocked||d.activation)return result('blocked',1);
+ return result('completed',1);
+}
+
+function resolveCarrierBlock(d:Drive,v:ReturnType<Drive['tacticalView']>,a:ReturnType<Drive['tacticalView']>['players'][number],b:ReturnType<Drive['tacticalView']>['players'][number]):void {
+ const side=v.side;
  const pending=d.blockPending;
  if(!pending)throw new Error('V2: blocage absent');
  const outcomes=pending.faces.map(f=>blockOutcome(f,a.player.profile.skills,b.player.profile.skills));
@@ -115,9 +135,4 @@ export function executeDefensiveBlock(d:Drive,decision:Extract<DefensiveDecision
   planPush(players,a.id,b.id,choices,false,null,b.id);
  }
  d.resolveBlock(pending.plan.chooser,index,choices,false);settleMovement(d);d.assertConsistent();
- if(d.scorer!==null)return result('score',1);
- if(d.turnover)return result('turnover',1);
- if(d.closed||d.side!==side)return result('phase-change',1);
- if(d.tacticalView().blocked||d.activation)return result('blocked',1);
- return result('completed',1);
 }
