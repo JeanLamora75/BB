@@ -3,7 +3,7 @@ import type {TacticalView} from './paths.js';
 import {movementCheck} from '../match/rules.js';
 import {tacticalCoefficient} from './tactics.js';
 type Unit=TacticalView['players'][number];
-export const DEFENSE_VERSION='defense-v12';
+export const DEFENSE_VERSION='defense-v13';
 const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,w]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-w));};
 // Marginal collective control, evaluated only on the current observable board.
 export function defensiveGain(v:TacticalView,unit:Unit,carrier:Unit,to:number){
@@ -80,5 +80,8 @@ export function defensiveGain(v:TacticalView,unit:Unit,carrier:Unit,to:number){
   return {cell:p.cell!,weight:proximity===1?3:proximity<=3?2:1};
  }):[];
  const markingValue=(at:number)=>defensive?markingTargets.reduce((sum,p)=>sum+(distance(at,p.cell)===1?p.weight:0),0)*2*(tacticalCoefficient(defensive,'marking')-1):0;
- return {pressure:(pressureValue(to)-(standing?pressureValue(from):0))*tacticalCoefficient(defensive,'pressure'),coverage:(cover(to)+goalSide(to)+intercept(to)-(standing?cover(from)+goalSide(from)+intercept(from):0))*tacticalCoefficient(defensive,'cohesion')+markingValue(to)-(standing?markingValue(from):0),approach:(approachValue(to)-(standing?approachValue(from):0))*tacticalCoefficient(defensive,'tempo')};
+ const immediateSupport=markingTargets.filter(p=>p.weight===3);
+ const isolationValue=(at:number)=>defensive&&distance(at,focus)===1
+  ?Math.min(6,immediateSupport.reduce((sum,p)=>sum+(distance(at,p.cell)===1?3:0),0))*tacticalCoefficient(defensive,'cohesion'):0;
+ return {pressure:(pressureValue(to)-(standing?pressureValue(from):0))*tacticalCoefficient(defensive,'pressure'),coverage:(cover(to)+goalSide(to)+intercept(to)-(standing?cover(from)+goalSide(from)+intercept(from):0))*tacticalCoefficient(defensive,'cohesion')+markingValue(to)+isolationValue(to)-(standing?markingValue(from)+isolationValue(from):0),approach:(approachValue(to)-(standing?approachValue(from):0))*tacticalCoefficient(defensive,'tempo')};
 }
