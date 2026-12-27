@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {cell} from '../dist/index.js';
 import {createTacticalContext} from '../dist/ai/tactics.js';
-import {offensiveLaneGain,offensiveUrgency} from '../dist/ai/offense.js';
+import {offensiveLaneGain,offensiveUrgency,supportPosition} from '../dist/ai/offense.js';
 const catalog=JSON.parse(readFileSync(new URL('../data/references/tactics.json',import.meta.url),'utf8'));
 const tactic=id=>createTacticalContext(catalog.tactics.find(t=>t.id===id));
 const view=(id,attackX=25)=>({attackX,side:0,bonus:false,ball:{kind:'loose',cell:cell(10,7)},players:[],match:{half:1,turns:[1,0],score:[0,0],tactic:tactic(id)}});
@@ -37,4 +37,15 @@ test('carrier urgency increases with distance, reduced mobility and fewer turns'
  assert.ok(slow.risk<far.risk);
  assert.ok(offensiveUrgency(make(8,6,6)).progress>far.progress);
  assert.ok(offensiveUrgency(make(8,6,5,[1,0])).progress<far.progress);
+});
+
+test('mobile support prefers future cage corners to obstructing the carrier',()=>{
+ for(const attackX of [25,0]){
+  const dir=attackX===25?1:-1;
+  const carrier={id:0,side:0,cell:cell(12,7),status:'standing',player:{profile:{ma:6}}};
+  const v={...view('off_axial',attackX),players:[carrier,{id:16,side:1,cell:cell(12+4*dir,7),status:'standing'}]};
+  const corner=cell(12+dir,8),obstruction=cell(12+dir,7);
+  assert.ok(supportPosition(v,carrier,corner,1)>supportPosition(v,carrier,obstruction,1));
+  assert.ok(supportPosition(v,carrier,corner,1)>supportPosition(v,carrier,cell(12-dir,8),1));
+ }
 });
