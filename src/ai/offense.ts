@@ -4,7 +4,7 @@ import {historicalPassRange,passThreshold,interceptionCandidates,interceptionThr
 import {catchThreshold} from '../match/ball.js';
 import {tacticalCoefficient,turnoverCoefficient} from './tactics.js';
 type Unit=TacticalView['players'][number];
-export const OFFENSE_VERSION='offense-v7';
+export const OFFENSE_VERSION='offense-v8';
 export const skillChance=(chance:number,skill:boolean)=>skill?1-(1-chance)**2:chance;
 // Clock increments on turn start. Remaining includes the current activation turn.
 export function offensiveUrgency(v:TacticalView){
@@ -42,12 +42,23 @@ export function supportPosition(v:TacticalView,carrier:Unit,at:number,supportId?
  // Anticipate a short forward advance without assuming a future activation or dice outcome.
  const ahead=Math.min(2,Math.abs(cx-v.attackX),carrier.player.profile.ma);
  const obstructs=dx>0&&dx<=ahead&&dy===0?8:0;
- if(!threats.length)return baseline-obstructs*tacticalCoefficient(v.match.tactic,'cohesion');
+ // Preserve at least one free immediate forward square for the carrier.
+ const next=cx+direction(v);
+ let alternatives=0;
+ if(dx===1&&dy<=1&&ahead>0){
+  for(let lateral=-1;lateral<=1;lateral++){
+   const yy=cy+lateral;
+   if(yy<0||yy>14||(next===x&&yy===y))continue;
+   if(!v.players.some(p=>p.id!==supportId&&p.cell===yy*26+next))alternatives++;
+  }
+ }
+ const closesLane=dx===1&&dy<=1&&ahead>0&&alternatives===0?12:0;
+ if(!threats.length)return baseline-(obstructs+closesLane)*tacticalCoefficient(v.match.tactic,'cohesion');
  const futureDx=dx-ahead;
  const futureCorner=ahead>0&&Math.abs(futureDx)===1&&dy===1?6:0;
  const forwardScreen=dx>=2&&dx<=4&&dy>=1&&dy<=2?4:0;
  const crowded=v.players.filter(p=>p.id!==supportId&&p.id!==carrier.id&&p.side===v.side&&p.status==='standing'&&p.cell!==null&&distance(p.cell,at)<=1).length;
- return baseline+(futureCorner+forwardScreen-obstructs-Math.max(0,crowded-2)*2)*tacticalCoefficient(v.match.tactic,'cohesion');
+ return baseline+(futureCorner+forwardScreen-obstructs-closesLane-Math.max(0,crowded-2)*2)*tacticalCoefficient(v.match.tactic,'cohesion');
 }
 export function carrierSafety(v:TacticalView,unit:Unit,at:number):number{
  const enemy=v.side===0?1:0,[x,y]=coords(at);
