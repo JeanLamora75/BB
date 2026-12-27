@@ -2,7 +2,7 @@ import {coords,cell,neighbors} from '../index.js';
 import type {TacticalView} from './paths.js';
 import {tacticalCoefficient} from './tactics.js';
 type Unit=TacticalView['players'][number];
-export const DEFENSE_VERSION='defense-v4';
+export const DEFENSE_VERSION='defense-v5';
 const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,w]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-w));};
 // Marginal collective control, evaluated only on the current observable board.
 export function defensiveGain(v:TacticalView,unit:Unit,carrier:Unit,to:number){
@@ -24,7 +24,13 @@ export function defensiveGain(v:TacticalView,unit:Unit,carrier:Unit,to:number){
  }
  const covered=new Set(others.flatMap(p=>[p.cell!,...neighbors(p.cell!)]));
  const cover=(at:number)=>[at,...neighbors(at)].reduce((sum,c)=>sum+(covered.has(c)?0:lanes.get(c)??0),0);
- const approachValue=(at:number)=>Math.max(0,8-distance(at,focus))*Math.max(.5,2-marked*.5);
+ const approachValue=(at:number)=>{
+  const base=Math.max(0,8-distance(at,focus))*Math.max(.5,2-marked*.5);
+  if(!defensive)return base;
+  const [x,y]=coords(at),ahead=(x-cx)*dir;
+  const usefulAngle=ahead>0?1:ahead===0&&y!==cy ? .85:.5;
+  return base*usefulAngle;
+ };
  // Retain a last line between the carrier and our end zone, rather than chase from behind.
  const goalSide=(at:number)=>{const [x,y]=coords(at);const depth=(x-cx)*dir;return depth>=1&&depth<=Math.round(6*tacticalCoefficient(defensive,'depth'))&&Math.abs(y-cy)<=Math.max(1,width+1)?3*tacticalCoefficient(defensive,'protection'):0;};
  const markingValue=(at:number)=>defensive?v.players.filter(p=>p.side!==v.side&&p.id!==carrier.id&&p.status==='standing'&&p.cell!==null&&distance(at,p.cell)===1&&!others.some(q=>distance(q.cell!,p.cell!)===1)).length*2*(tacticalCoefficient(defensive,'marking')-1):0;
