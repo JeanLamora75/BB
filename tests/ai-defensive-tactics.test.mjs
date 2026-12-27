@@ -6,11 +6,11 @@ import {createTacticalContext} from '../dist/ai/tactics.js';
 import {defensiveGain} from '../dist/ai/defense.js';
 const catalog=JSON.parse(readFileSync(new URL('../data/references/tactics.json',import.meta.url),'utf8'));
 const tactic=id=>createTacticalContext(catalog.tactics.find(t=>t.id===id));
-function gain(id,from,to,reverse=false,extra=[]){
+function gain(id,from,to,reverse=false,extra=[],profile,obstacles=[]){
  const at=(x,y)=>cell(reverse?25-x:x,y);
  const unit={id:1,side:0,status:'standing',cell:at(...from)};
- const carrier={id:2,side:1,status:'standing',cell:at(12,7)};
- const v={side:0,attackX:reverse?0:25,players:[unit,carrier,...extra.map((p,i)=>({id:3+i,side:0,status:'standing',cell:at(...p)}))],...(id?{match:{tactic:tactic(id)}}:{})};
+ const carrier={id:2,side:1,status:'standing',cell:at(12,7),...(profile?{player:{profile}}:{})};
+ const v={side:0,weather:'nice',attackX:reverse?0:25,players:[unit,carrier,...extra.map((p,i)=>({id:3+i,side:0,status:'standing',cell:at(...p)})),...obstacles.map((p,i)=>({id:30+i,side:1,status:'standing',cell:at(...p)}))],...(id?{match:{tactic:tactic(id)}}:{})};
  return defensiveGain(v,unit,carrier,at(...to));
 }
 test('boat pressures the carrier more than deep defense',()=>{
@@ -46,5 +46,31 @@ test('additional goal-side defenders reduce redundant coverage reward',()=>{
   const g=extra=>gain('def_wall',[20,7],[6,7],reverse,extra).coverage;
   assert.ok(g([])>g([[8,11]]));
   assert.ok(g([[8,11]])>g([[8,11],[8,3]]));
+ }
+});
+
+const profile=(ma,ag=3)=>({ma,ag,skills:[]});
+test('faster carriers extend the projected forward coverage',()=>{
+ for(const reverse of [false,true]){
+  const g=ma=>gain('def_wall',[20,7],[7,7],reverse,[],profile(ma)).coverage;
+  assert.ok(g(9)>g(4));
+ }
+});
+test('occupied first column blocks direct forward projections',()=>{
+ for(const reverse of [false,true]){
+  const g=obstacles=>gain('def_wall',[20,7],[9,7],reverse,[],profile(6),obstacles).coverage;
+  assert.ok(g([])>g([[11,6],[11,7],[11,8]]));
+ }
+});
+test('agile carriers retain higher projected lane value when marked',()=>{
+ for(const reverse of [false,true]){
+  const g=ag=>gain('def_wall',[20,7],[9,7],reverse,[[12,8]],profile(6,ag)).coverage;
+  assert.ok(g(4)>g(2));
+ }
+});
+test('direct occupation adds coverage value to a credible forward lane',()=>{
+ for(const reverse of [false,true]){
+  const g=to=>gain('def_wall',[20,7],to,reverse,[],profile(6)).coverage;
+  assert.ok(g([9,7])>g([8,7]));
  }
 });
