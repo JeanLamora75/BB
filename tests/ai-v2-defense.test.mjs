@@ -19,3 +19,24 @@ test('V2 identifies covered forward squares and adjacent defenders',()=>{
 test('V2 does not invent an enemy carrier',()=>{
  assert.equal(analyzeThreat({...view(5),ball:{kind:'loose',cell:cell(5,7)}}),null);
 });
+
+import { chooseDefense } from '../dist/ai/v2/defense.js';
+import { SearchBudget } from '../dist/ai/paths.js';
+import { executeOffensiveMove } from '../dist/ai/v2/executor.js';
+test('V2 defense respects zero budget',()=>{
+ const v={...view(5),blocked:false,turnover:false,activation:null};
+ v.players.push({id:0,side:0,cell:cell(10,7),status:'standing',activated:false});
+ assert.deepEqual(chooseDefense(v,new SearchBudget(0)),{kind:'end',reason:'budget-exhausted'});
+});
+test('V2 defensive movement preserves enemy possession',()=>{
+ const p={id:0,side:0,cell:cell(8,7),status:'standing',activated:false,spent:0,player:{profile:{ma:6,skills:[]}}};
+ const v={...view(5),players:[...view(5).players,p],blocked:false,turnover:false,activation:null};
+ const d={side:0,bonusActive:false,closed:false,scorer:null,turnover:false,pending:null,activation:null,
+  tacticalView(){return {...v,activation:this.activation};},player:()=>p,occupant:()=>-1,
+  begin(id,action){this.activation={id,action};p.activated=true;},step(to){p.cell=to;p.spent++;},
+  finishAction(){this.activation=null;},assertConsistent(){}};
+ const to=cell(7,7);
+ const result=executeOffensiveMove(d,{kind:'move',intention:'PRESSURE_CARRIER',gain:1,
+  path:{player:0,destination:to,steps:[{kind:'step',to}],spent:1,success:1,hasBall:false}});
+ assert.equal(result.reason,'completed');assert.equal(p.cell,to);assert.equal(d.activation,null);
+});
