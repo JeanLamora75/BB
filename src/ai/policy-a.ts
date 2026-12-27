@@ -27,7 +27,8 @@ export function immediateScoringCarrier(v:TacticalView):number|null{
  return distance>0&&distance<=remaining?id:null;
 }
 // A uses a deterministic per-player share of the remaining turn budget.
-export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
+export type CoordinationDiagnostic={attempted:boolean;reason:string;routes:number;supports:number;checked:number;rejected:Record<string,number>;selected:boolean};
+export function candidates(v:TacticalView,budget:SearchBudget,coordination?:CoordinationDiagnostic):Decision[]{
  if(v.blocked||v.turnover||v.activation)return [{kind:'end',value:0}];
  const ball=v.ball,held=ball.kind==='held'?v.players.find(p=>p.id===ball.player):undefined;
  const focus=ball.kind==='loose'||ball.kind==='airborne'?ball.cell:held?.cell??null;
@@ -249,7 +250,7 @@ export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
  const ranked=options.sort((a,b)=>b.value-a.value);
  // R07.8: bounded two-action preparation, only when ordinary policy would stop.
  if(ranked[0]?.kind==='end'){
-  const prepared=coordinatedAdvance(v,ranked,budget);
+  const prepared=coordinatedAdvance(v,ranked,budget,coordination);
   if(prepared)return [prepared,...ranked.filter(option=>option!==prepared)];
  }
  const best=ranked[0];
@@ -271,30 +272,35 @@ export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
  return ranked;
 }
 // Prefer useful safe support before optional contact, not before opening the carrier's lane.
-export function coordinatedAdvance(v:TacticalView,options:readonly Decision[],budget:SearchBudget):Decision|null{
+export function coordinatedAdvance(v:TacticalView,options:readonly Decision[],budget:SearchBudget,audit?:CoordinationDiagnostic):Decision|null{
+ const reject=(reason:string)=>{if(audit)audit.rejected[reason]=(audit.rejected[reason]??0)+1;};
+ if(audit){audit.attempted=true;audit.reason='context';}
  if(!v.match?.tactic||v.bonus||v.ball.kind!=='held')return null;
  const id=v.ball.player,carrier=v.players.find(p=>p.id===id);
+ if(audit)audit.reason='carrier-ineligible';
  if(!carrier||carrier.side!==v.side||carrier.cell===null||!eligible(v,carrier))return null;
  const origin=carrier.cell,forward=(at:number)=>Math.abs(coords(origin)[0]-v.attackX)-Math.abs(coords(at)[0]-v.attackX);
  const moves=options.filter((o):o is Extract<Decision,{kind:'move'}>=>o.kind==='move'&&o.path.success===1);
  const routes=moves.filter(o=>o.path.player===id&&o.path.hasBall&&forward(o.path.destination)>0).slice(0,4);
  const supports=moves.filter(o=>o.path.player!==id&&!o.path.hasBall).slice(0,12);
+ if(audit){audit.routes=routes.length;audit.supports=supports.length;audit.reason=!routes.length?'no-route':!supports.length?'no-support':'no-positive-pair';}
  let best:Decision|null=null,bestGain=0,checked=0;
+ const finish=()=>{if(audit){audit.selected=best!==null;if(best)audit.reason='selected';}return best;};
  for(const route of routes)for(const support of supports){
-  if(checked>=24||!budget.take())return best;
-  checked++;
+  if(checked>=24||!budget.take()){if(audit)audit.reason=checked>=24?'pair-limit':'budget';return finish();}
+  checked++;if(audit)audit.checked++;
   const at=support.path.destination,target=route.path.destination;
-  if(distance(at,target)!==1||route.path.steps.some(step=>step.kind!=='stand'&&step.to===at))continue;
+  if(distance(at,target)!==1||route.path.steps.some(step=>step.kind!=='stand'&&step.to===at)){reject('geometry');continue;}
   const actor=v.players.find(p=>p.id===support.path.player);
-  if(!actor||actor.cell===null||!eligible(v,actor))continue;
+  if(!actor||actor.cell===null||!eligible(v,actor)){reject('actor');continue;}
   const projected:TacticalView={...v,players:v.players.map(p=>p.id===actor.id?{...p,cell:at,status:'standing' as const,activated:true}:p)};
   const gain=carrierSafety(projected,carrier,target)-carrierSafety(v,carrier,target);
-  if(gain<=0)continue;
+  if(gain<=0){reject('no-safety-gain');continue;}
   const next=evaluatePath(projected,route.path).total;
   const combined=support.value+next;
-  if(next>0&&combined>bestGain){bestGain=combined;best=support;}
+  if(next>0&&combined>bestGain){bestGain=combined;best=support;}else reject(next<=0?'route-nonpositive':'combined-not-better');
  }
- return best;
+ return finish();
 }
 export function offensivePreparation(v:TacticalView,preparation:Decision,contact:Decision):boolean{
  if(!v.match?.tactic||v.bonus||v.ball.kind!=='held'||v.match.turns[v.side]>=(v.match.turnsPerHalf??8))return false;
