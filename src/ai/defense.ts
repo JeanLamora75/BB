@@ -1,7 +1,8 @@
 import {coords,cell,neighbors} from '../index.js';
 import type {TacticalView} from './paths.js';
+import {tacticalCoefficient} from './tactics.js';
 type Unit=TacticalView['players'][number];
-export const DEFENSE_VERSION='defense-v2';
+export const DEFENSE_VERSION='defense-v3';
 const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,w]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-w));};
 // Marginal collective control, evaluated only on the current observable board.
 export function defensiveGain(v:TacticalView,unit:Unit,carrier:Unit,to:number){
@@ -12,8 +13,12 @@ export function defensiveGain(v:TacticalView,unit:Unit,carrier:Unit,to:number){
  const pressureValue=(at:number)=>distance(at,focus)===1?Math.max(1,16-5*marked):0;
  const [cx,cy]=coords(focus),dir=v.attackX===25?-1:1;
  // Potential forward lanes toward our own end zone: bounded three-column window.
+ const tactic=v.match?.tactic;
+ const defensive=tactic?.strategyId.startsWith('def_')?tactic:undefined;
+ const width=defensive?Math.round(4*tacticalCoefficient(defensive,'width'))-2:2;
+ const depthLimit=defensive?Math.round(3*tacticalCoefficient(defensive,'depth')):3;
  const lanes=new Map<number,number>();
- for(let depth=1;depth<=3;depth++)for(let dy=-2;dy<=2;dy++){
+ for(let depth=1;depth<=depthLimit;depth++)for(let dy=-width;dy<=width;dy++){
   const x=cx+dir*depth,y=cy+dy;
   if(x>=0&&x<26&&y>=0&&y<15)lanes.set(cell(x,y),depth===1?3:2);
  }
@@ -21,6 +26,7 @@ export function defensiveGain(v:TacticalView,unit:Unit,carrier:Unit,to:number){
  const cover=(at:number)=>[at,...neighbors(at)].reduce((sum,c)=>sum+(covered.has(c)?0:lanes.get(c)??0),0);
  const approachValue=(at:number)=>Math.max(0,8-distance(at,focus))*Math.max(.5,2-marked*.5);
  // Retain a last line between the carrier and our end zone, rather than chase from behind.
- const goalSide=(at:number)=>{const [x,y]=coords(at);const depth=(x-cx)*dir;return depth>=1&&depth<=6&&Math.abs(y-cy)<=3?3:0;};
- return {pressure:pressureValue(to)-(standing?pressureValue(from):0),coverage:cover(to)+goalSide(to)-(standing?cover(from)+goalSide(from):0),approach:approachValue(to)-(standing?approachValue(from):0)};
+ const goalSide=(at:number)=>{const [x,y]=coords(at);const depth=(x-cx)*dir;return depth>=1&&depth<=Math.round(6*tacticalCoefficient(defensive,'depth'))&&Math.abs(y-cy)<=Math.max(1,width+1)?3*tacticalCoefficient(defensive,'protection'):0;};
+ const markingValue=(at:number)=>defensive?v.players.filter(p=>p.side!==v.side&&p.id!==carrier.id&&p.status==='standing'&&p.cell!==null&&distance(at,p.cell)===1&&!others.some(q=>distance(q.cell!,p.cell!)===1)).length*2*(tacticalCoefficient(defensive,'marking')-1):0;
+ return {pressure:(pressureValue(to)-(standing?pressureValue(from):0))*tacticalCoefficient(defensive,'pressure'),coverage:(cover(to)+goalSide(to)-(standing?cover(from)+goalSide(from):0))*tacticalCoefficient(defensive,'cohesion')+markingValue(to)-(standing?markingValue(from):0),approach:(approachValue(to)-(standing?approachValue(from):0))*tacticalCoefficient(defensive,'tempo')};
 }
