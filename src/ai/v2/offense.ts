@@ -10,7 +10,7 @@ export type OffensiveDecision =
 type Candidate = Extract<OffensiveDecision, {kind:'move'}>;
 
 // Pure selection. Probabilities are conditional path estimates, not engine guarantees.
-export function chooseOffense(view: TacticalView, budget: SearchBudget): OffensiveDecision {
+export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSupport=true): OffensiveDecision {
   if (view.blocked || view.turnover) return {kind:'end',reason:'blocked'};
   const context = analyzeContext(view);
   if (view.bonus || view.activation || (context.possession !== 'own' && context.possession !== 'loose'))
@@ -63,7 +63,7 @@ export function chooseOffense(view: TacticalView, budget: SearchBudget): Offensi
   const best=candidates[0];
   // Never postpone a scoring attempt or recovery for a support move.
   // Reserve at least half the remaining budget for the carrier's next search.
-  if(best?.intention==='ADVANCE_BALL'&&best.path.success===1&&context.turnsRemaining!==1&&budget.remaining>=8){
+  if(allowSupport&&best?.intention==='ADVANCE_BALL'&&best.path.success===1&&context.turnsRemaining!==1&&budget.remaining>=8){
     const local=new SearchBudget(Math.floor(budget.remaining/2));
     const support=chooseSupport(view,best.path,local);
     for(let n=0;n<local.used;n++)budget.take();
