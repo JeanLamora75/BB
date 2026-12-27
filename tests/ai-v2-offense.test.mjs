@@ -27,3 +27,19 @@ test('V2 respects exhausted budget and unsupported activation',()=>{
   assert.deepEqual(chooseOffense(view(10),new SearchBudget(0)),{kind:'end',reason:'budget-exhausted'});
   assert.deepEqual(chooseOffense({...view(10),activation:{id:1,action:'move'}},new SearchBudget(250)),{kind:'end',reason:'unsupported-context'});
 });
+
+test('V2 preserves certain scoring priority with available receiver',()=>{
+ const v=view(24);
+ v.players.push({...player(cell(23,8)),id:2});
+ const budget=new SearchBudget(250);
+ const d=chooseOffense(v,budget);
+ assert.equal(d.intention,'SCORE');assert.equal(d.path.success,1);
+ assert.ok(budget.used<=budget.limit);
+});
+test('V2 offensive search is deterministic and bounded across budgets',()=>{
+ for(const limit of [0,1,8,32,250]){
+  const a=new SearchBudget(limit),b=new SearchBudget(limit);
+  assert.deepEqual(chooseOffense(view(10),a),chooseOffense(view(10),b));
+  assert.equal(a.used,b.used);assert.ok(a.used<=limit);
+ }
+});
