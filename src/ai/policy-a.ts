@@ -262,7 +262,9 @@ export function resolveBlockA(d:Drive,match?:MatchContext,actionValue=0):void{
   const available=!b.retried&&v.teamRerollAvailable;
   const improvement=available?expectedBlock(v,a.id,b.target)-values[index]!:0;
   const sufficient=improvement>(remaining<=1?0:Math.min(80,20*remaining/Math.max(1,d.rerolls[v.side])));
-  const strategic=carrier||remaining<=2||actionValue>10;
+  // Do not reserve a reroll for a future turn if the stock covers every remaining turn.
+  const surplus=!v.bonus&&!!match&&d.rerolls[v.side]>=remaining;
+  const strategic=carrier||remaining<=2||actionValue>10||surplus;
   const retry=available&&sufficient&&strategic;
   const reason=retry?'team_used':b.retried?'already_retried':!available?(d.teamRetryUnavailableReason(a.id)??'rule_forbidden'):!sufficient?'insufficient_gain':'strategic_reserve';
   const safeFaces=([0,1,2,2,3,4] as const).filter(f=>!blockOutcome(f,actor.player.profile.skills,target.player.profile.skills).attackerDown).length/6;
