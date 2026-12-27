@@ -1,12 +1,14 @@
 import {coords} from '../index.js';
 import type {Drive} from '../match/drive.js';
-import {AI_CONFIG,SearchBudget,eligible,type TacticalView,type MatchContext} from './paths.js';
+import {AI_CONFIG,SearchBudget,eligible,findPaths,type TacticalView,type MatchContext} from './paths.js';
 import {candidates,playTurn,immediateScoringCarrier,type Decision,type TurnResult} from './policy-a.js';
+import {evaluatePath} from './evaluation.js';
 export type Level=keyof typeof AI_CONFIG;
 export type ScoringDiagnostic={inRange:boolean;found:boolean;selected:boolean;bestSuccess:number|null};
 export type RecoveryDiagnostic={candidates:number;bestForward:number;selected:boolean;selectedNet:number|null;selectedSuccess:number|null};
+export type CarrierAudit={player:number;generated:number;referenceExpanded:number;referenceExhausted:boolean;generatedForward:number;referenceForward:number;generatedBest:number|null;referenceBest:number|null;referenceExample:ReturnType<typeof evaluatePath>|null;referenceSuccess:number|null;referenceDistance:number|null};
 export type CandidateDiagnostic={quota:number;counts:Record<string,number>;positive:Record<string,number>;best:Record<string,number>};
-export type SearchReport={candidateDiagnostic?:CandidateDiagnostic;recovery?:RecoveryDiagnostic;scoring?:ScoringDiagnostic;passCandidates?:number;decision:Decision;sequence:readonly Decision[];value:number;expanded:number;depthReached:number;projections:number};
+export type SearchReport={candidateDiagnostic?:CandidateDiagnostic;carrierAudit?:CarrierAudit;recovery?:RecoveryDiagnostic;scoring?:ScoringDiagnostic;passCandidates?:number;decision:Decision;sequence:readonly Decision[];value:number;expanded:number;depthReached:number;projections:number};
 type Node={view:TacticalView;sequence:Decision[];value:number;probability:number;terminal:boolean};
 // Project only successful movement outcomes. Blocks remain terminal branches:
 // we do not invent their uncertain displacement, injury or ball consequences.
@@ -25,7 +27,7 @@ function localCandidates(v:TacticalView,budget:SearchBudget,quota:number){
 }
 // A bounded beam over successive activations, not a simulation of future dice.
 // Rewards of later decisions are discounted by the probability of reaching them.
-export function search(level:Level,v:TacticalView,budget:SearchBudget):SearchReport{
+export function search(level:Level,v:TacticalView,budget:SearchBudget,auditCarrier=false):SearchReport{
  const config=AI_CONFIG[level],before=budget.used;
  if(budget.limit>config.budget)throw new Error('Budget IA dépassé');
  const stop:Decision={kind:'end',value:0};
@@ -46,7 +48,20 @@ export function search(level:Level,v:TacticalView,budget:SearchBudget):SearchRep
  const recovery:RecoveryDiagnostic|undefined=loose===null?undefined:{candidates:recoveries.length,bestForward:Math.max(0,...recoveries.map(net)),selected:picked!==null,selectedNet:picked?net(picked):null,selectedSuccess:picked?picked.path.success:null};
  const counts:Record<string,number>={},positive:Record<string,number>={},best:Record<string,number>={};
  for(const c of choices){counts[c.kind]=(counts[c.kind]??0)+1;if(c.value>0)positive[c.kind]=(positive[c.kind]??0)+1;best[c.kind]=Math.max(best[c.kind]??-Infinity,c.value);}
- return {candidateDiagnostic:{quota,counts,positive,best},...(recovery===undefined?{}:{recovery}),scoring,passCandidates:choices.filter(d=>d.kind==='pass'||d.kind==='move-pass').length,decision,sequence:[decision],value:decision.value,expanded:budget.used-before,depthReached:decision.kind==='end'?0:1,projections:0};}
+ let carrierAudit:CarrierAudit|undefined;
+ if(auditCarrier&&decision.kind==='end'&&v.ball.kind==='held'){
+  const id=v.ball.player,p=v.players.find(q=>q.id===id);
+  if(p&&eligible(v,p)&&p.cell!==null){
+   const originDistance=Math.abs(coords(p.cell)[0]-v.attackX);
+   const forward=(at:number)=>originDistance-Math.abs(coords(at)[0]-v.attackX);
+   const generated=choices.filter((c):c is Extract<Decision,{kind:'move'}>=>c.kind==='move'&&c.path.player===id&&c.path.hasBall);
+   const reference=findPaths(v,id,new SearchBudget(256));
+   const advancing=reference.paths.filter(p=>p.hasBall&&forward(p.destination)>0).map(path=>({path,evaluation:evaluatePath(v,path)})).sort((a,b)=>b.evaluation.total-a.evaluation.total);
+   const bestRef=advancing[0];
+   carrierAudit={player:id,generated:generated.length,referenceExpanded:reference.expanded,referenceExhausted:reference.exhausted,generatedForward:generated.filter(c=>forward(c.path.destination)>0).length,referenceForward:advancing.length,generatedBest:generated.length?Math.max(...generated.map(c=>c.value)):null,referenceBest:bestRef?.evaluation.total??null,referenceExample:bestRef?.evaluation??null,referenceSuccess:bestRef?.path.success??null,referenceDistance:bestRef?forward(bestRef.path.destination):null};
+  }
+ }
+ return {...(carrierAudit?{carrierAudit}:{}),candidateDiagnostic:{quota,counts,positive,best},...(recovery===undefined?{}:{recovery}),scoring,passCandidates:choices.filter(d=>d.kind==='pass'||d.kind==='move-pass').length,decision,sequence:[decision],value:decision.value,expanded:budget.used-before,depthReached:decision.kind==='end'?0:1,projections:0};}
  let beam:Node[]=[{view:v,sequence:[],value:0,probability:1,terminal:false}],best:Node={...beam[0]!,sequence:[stop],terminal:true};
  let depthReached=0,projections=0;
  for(let depth=0;depth<config.depth&&budget.remaining;depth++){
@@ -79,7 +94,7 @@ export function playTurnLevel(d:Drive,level:Level,budget=new SearchBudget(AI_CON
 /** Diagnostic séparé du journal réglementaire. Les séquences sont hypothétiques,
  * sauf leur première décision, effectivement sélectionnée par le contrôleur. */
 export type DecisionDiagnostic={
- readonly candidateDiagnostic?:CandidateDiagnostic;readonly primarySelected?:Decision['kind'];readonly carrierDistance?:number|null;readonly possession?:'own'|'enemy'|'loose'|'other';readonly eligiblePlayers?:number;
+ readonly carrierAudit?:CarrierAudit;readonly candidateDiagnostic?:CandidateDiagnostic;readonly primarySelected?:Decision['kind'];readonly carrierDistance?:number|null;readonly possession?:'own'|'enemy'|'loose'|'other';readonly eligiblePlayers?:number;
  readonly selected:Decision['kind'];readonly player:number|null;readonly target:number|null;
  readonly destination:number|null;readonly value:number;readonly ballBefore?:TacticalView['ball'];readonly origin?:number|null;readonly hypotheticalSequence:readonly Decision['kind'][];
  readonly expanded:number;readonly depthReached:number;readonly projections:number;
@@ -108,9 +123,9 @@ export function diagnoseTurn(d:Drive,level:Level,budget=new SearchBudget(AI_CONF
  try{
   result=playTurn(d,budget,AI_CONFIG[level].budget,(v,b)=>{
    currentView=v;
-   const remainingBefore=b.remaining,report=search(level,match?{...v,match}:v,b),decision=report.decision;
+   const remainingBefore=b.remaining,report=search(level,match?{...v,match}:v,b,Boolean(match?.tactic)),decision=report.decision;
    const held=v.ball.kind==='held'?v.players.find(p=>p.id===(v.ball as {player:number}).player):undefined;
-   decisions.push({primarySelected:decision.kind,carrierDistance:held?.side===v.side&&held.cell!==null?Math.abs(coords(held.cell)[0]-v.attackX):null, possession:held?held.side===v.side?'own':'enemy':v.ball.kind==='loose'?'loose':'other',eligiblePlayers:v.players.filter(p=>eligible(v,p)).length,...(report.candidateDiagnostic?{candidateDiagnostic:report.candidateDiagnostic}:{}),selected:decision.kind,
+   decisions.push({...(report.carrierAudit?{carrierAudit:report.carrierAudit}:{}),primarySelected:decision.kind,carrierDistance:held?.side===v.side&&held.cell!==null?Math.abs(coords(held.cell)[0]-v.attackX):null, possession:held?held.side===v.side?'own':'enemy':v.ball.kind==='loose'?'loose':'other',eligiblePlayers:v.players.filter(p=>eligible(v,p)).length,...(report.candidateDiagnostic?{candidateDiagnostic:report.candidateDiagnostic}:{}),selected:decision.kind,
     player:decision.kind==='end'?null:'path' in decision?decision.path.player:decision.player,
     target:'target' in decision?decision.target:null,
     destination:'path' in decision?decision.path.destination:null,
