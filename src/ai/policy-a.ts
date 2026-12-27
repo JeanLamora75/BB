@@ -30,7 +30,7 @@ export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
    const cost=Math.max(0,distance(p.cell!,held.cell)-1)+1+(p.status==='prone'?3:0);
    const limit=profile.ma+(profile.skills.includes(SKILLS.Sprint)?3:2);
    if(cost>limit)continue;
-   const knockdown=blockOutcome(2,profile.skills,held.player.profile.skills);
+   const knockdown=blockOutcome(1,profile.skills,held.player.profile.skills);
    blitzRanks.set(p.id,3*(profile.st-held.player.profile.st)+2*Number(!knockdown.attackerDown)+Number(profile.skills.includes(SKILLS.Dodge))-cost-2*Math.max(0,cost-profile.ma));
   }
   units.sort((a,b)=>(blitzRanks.get(b.id)??-Infinity)-(blitzRanks.get(a.id)??-Infinity)||distance(a.cell!,held.cell!)-distance(b.cell!,held.cell!)||a.id-b.id);
