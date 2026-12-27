@@ -40,7 +40,7 @@ export function faceValue(v:TacticalView,a:number,b:number,f:BlockFace):number{
  const urgency=defensiveCarrier?Math.max(0,12-goalDistance)*2:0;
  // Approximate recovery readiness around the current carrier, not the actual bounce.
  const recoveryReady=defensiveCarrier?v.players.filter(unit=>{
-  if(unit.id===a||unit.side!==v.side||unit.status!=='standing'||unit.cell===null||!eligible(v,unit))return false;
+  if(unit.id===a||unit.side!==v.side||unit.status!=='standing'||unit.cell===null||unit.activated)return false;
   const [x,y]=coords(unit.cell),[cx,cy]=coords(q.cell!);
   if(Math.max(Math.abs(x-cx),Math.abs(y-cy))>2)return false;
   return !v.players.some(enemy=>enemy.id!==b&&enemy.side!==v.side&&enemy.status==='standing'&&enemy.cell!==null&&neighbors(enemy.cell).includes(unit.cell!));
