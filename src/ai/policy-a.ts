@@ -46,6 +46,18 @@ export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
   }
   units.sort((a,b)=>(blitzRanks.get(b.id)??-Infinity)-(blitzRanks.get(a.id)??-Infinity)||distance(a.cell!,held.cell!)-distance(b.cell!,held.cell!)||a.id-b.id);
  }
+ // Explore promising receiver preparation early, after the carrier, within the same budget.
+ if(v.match?.tactic?.strategyId.startsWith('off_')&&!v.bonus&&held&&held.side===v.side&&held.cell!==null&&held.status==='standing'&&eligible(v,held)&&!v.used.includes('pass')){
+  const receiverRanks=new Map<number,number>();
+  for(const p of units){
+   if(p.id===held.id||p.cell===null||p.status!=='standing')continue;
+   const [x]=coords(p.cell),[cx]=coords(held.cell);
+   const advance=Math.abs(cx-v.attackX)-Math.abs(x-v.attackX);
+   if(advance<=0)continue;
+   receiverRanks.set(p.id,Math.min(advance,8)+3*Number(p.player.profile.skills.includes(SKILLS.Catch))+p.player.profile.ag-2*zones(v,v.side===0?1:0,p.cell));
+  }
+  units.sort((a,b)=>Number(b.id===held.id)-Number(a.id===held.id)||(receiverRanks.get(b.id)??-Infinity)-(receiverRanks.get(a.id)??-Infinity)||distance(a.cell!,held.cell!)-distance(b.cell!,held.cell!)||a.id-b.id);
+ }
  const priorityBlitzer=defensiveBlitz&&units.length&&blitzRanks.has(units[0]!.id)?units[0]!.id:undefined;
  // Rank plausible pickups before spending the existing path-search budget.
  const recoveryRanks=new Map<number,number>();
