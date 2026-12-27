@@ -34,7 +34,12 @@ export function faceValue(v:TacticalView,a:number,b:number,f:BlockFace):number{
  const tactic=v.match?.tactic;
  const targetCarrier=v.ball.kind==='held'&&v.ball.player===b;
  const aggression=tacticalCoefficient(tactic,'aggression');
- return (o.defenderDown?18*aggression+(targetCarrier?65:0)+carrierLaneValue(v,b):0)+(o.push?3*aggression:0)-(o.attackerDown?(90+(v.ball.kind==='held'&&v.ball.player===a?65:0))*turnoverCoefficient(tactic):0);
+ // Prioritize stopping a carrier who is close to our end zone.
+ const defensiveCarrier=targetCarrier&&!v.bonus&&tactic?.strategyId.startsWith('def_')&&q.side!==v.side&&q.cell!==null;
+ const goalDistance=q.cell===null?25:Math.abs(coords(q.cell)[0]-(25-v.attackX));
+ const urgency=defensiveCarrier?Math.max(0,12-goalDistance)*2:0;
+ const carrierReward=targetCarrier?65+urgency:0;
+ return (o.defenderDown?18*aggression+carrierReward+carrierLaneValue(v,b):0)+(o.push?3*aggression:0)-(o.attackerDown?(90+(v.ball.kind==='held'&&v.ball.player===a?65:0))*turnoverCoefficient(tactic):0);
 }
 export function expectedBlock(v:TacticalView,a:number,b:number):number{
  const plan=blockPlan(blockPlayers(v),a,b),values=FACE.map(f=>faceValue(v,a,b,f));let total=0,count=0;
