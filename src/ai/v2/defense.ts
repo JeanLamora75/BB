@@ -98,7 +98,7 @@ export function chooseDefense(view:TacticalView,budget:SearchBudget,allowSupport
    if(!budget.take()){truncated=true;break;}
    if(path.success<0.75)continue;
    const projected:TacticalView={...view,players:view.players.map(q=>q.id===p.id?{...q,cell:path.destination,status:'standing' as const}:q)};
-   if(!view.used.includes('blitz')&&carrier.status==='standing'&&path.spent<p.player.profile.ma&&neighbors(path.destination).includes(threat.carrierCell)){
+   if(path.steps.length>0&&!view.used.includes('blitz')&&carrier.status==='standing'&&path.spent<p.player.profile.ma&&neighbors(path.destination).includes(threat.carrierCell)){
     const actor=projected.players.find(q=>q.id===p.id)!;
     const odds=carrierBlockOdds(projected,actor,carrier);
     const success=path.success*odds.success,turnover=1-path.success+path.success*odds.turnover;
