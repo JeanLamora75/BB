@@ -58,7 +58,8 @@ export function findPaths(v:TacticalView,id:number,budget:SearchBudget,conservat
  const tacticalObjective=Boolean(v.match?.tactic&&!v.bonus&&orientation==='objective');
  // Apply the same reliability weight throughout a recovery search, avoiding
  // a sudden penalty increase at the pickup transition.
- const carrierRiskWeight=tacticalObjective&&(start.ball||v.ball.kind==='loose')?8:4;
+ const ownPossession=v.ball.kind==='held'&&v.players.some(q=>q.id===(v.ball.kind==='held'?v.ball.player:-1)&&q.side===v.side);
+ const carrierRiskWeight=tacticalObjective&&(start.ball||v.ball.kind==='loose')?8:v.match?.tactic&&!v.bonus&&ownPossession&&!start.ball?8:4;
  // Reward useful regulation movement after pickup, without rewarding extra
  // sprint steps or lateral movement. Keep the bonus bounded.
  const recoveryProgress=(n:Node)=>{
