@@ -6,6 +6,7 @@ import {diagnoseTurn,type Level,type TurnDiagnostic} from './search.js';
 import {settleDice} from './policy-a.js';
 import {teamStats} from '../stats/team.js';
 import {ReplayRecorder,makeReplay,type ReplayEnvelope,type ReplayFrame} from '../replay/replay.js';
+import {lineupSetup,selectFormation,snapshotLineup,type MatchLineup,type SavedFormation} from './lineup.js';
 const other=(s:Side):Side=>s===0?1:0;
 const formation=[[12,5],[12,7],[12,9],[10,3],[10,11],[9,5],[9,9],[7,7],[6,4],[6,10],[4,7]] as const;
 export function autoSetup(available:readonly number[],physical:Side):Placement[]{
@@ -22,14 +23,16 @@ export function settleLanding(d:Drive):void{
  }
  if(d.landingActive)throw new Error('Limite retombée');
 }
-export type MatchTurnDiagnostic=TurnDiagnostic & {readonly half:number;readonly step:number;readonly turnCounters:readonly number[]};
+export type MatchTurnDiagnostic=TurnDiagnostic & {readonly half:number;readonly step:number;readonly turnCounters:readonly number[];readonly strategyId?:string};
 export class MatchDiagnosticError extends Error {
  constructor(message:string,readonly diagnostics:readonly MatchTurnDiagnostic[],readonly phase:string,readonly step:number,readonly partial:{events:ReturnType<MatchSession['events']>;frames:readonly ReplayFrame[];score:readonly number[];turns:readonly number[]}|null=null){super(message);this.name='MatchDiagnosticError';}
 }
 export type MatchDiagnostic={score:readonly number[];turns:readonly number[];steps:number;expanded:number;events:ReturnType<MatchSession['events']>;statistics:ReturnType<typeof teamStats>;aiDiagnostics:readonly MatchTurnDiagnostic[];replay:ReplayEnvelope};
 export type MatchProgress={readonly half:number;readonly turns:readonly number[];readonly phase:string;readonly step:number};
-export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,Level],seed:number,receiver:Side,onProgress?:(progress:MatchProgress)=>void,turnsPerHalf=8):MatchDiagnostic{
+export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,Level],seed:number,receiver:Side,onProgress?:(progress:MatchProgress)=>void,turnsPerHalf=8,lineups?:readonly [MatchLineup,MatchLineup]):MatchDiagnostic{
  const s=new MatchSession(teams,seed,receiver,turnsPerHalf);let expanded=0;const aiDiagnostics:MatchTurnDiagnostic[]=[];const recorder=new ReplayRecorder(s);
+ const snapshots=lineups?[snapshotLineup(teams[0],lineups[0]),snapshotLineup(teams[1],lineups[1])] as const:undefined;
+ let active:readonly [SavedFormation,SavedFormation]|undefined;
  const partial=()=>({events:s.events(),frames:recorder.frames(),score:s.score,turns:s.turns});
  const maxSteps=256*Math.ceil(turnsPerHalf/8);
  for(let steps=1;steps<=maxSteps;steps++){
@@ -40,7 +43,8 @@ export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,
   if(s.phase==='setup'||s.phase==='half-time'){
    const available=s.prepare();recorder.capture('prepare');if(!available[0].length||!available[1].length){s.emptyRestart();recorder.capture('empty-restart');continue;}
    const physical=s.half===2?other(s.receiver):s.receiver;
-   const setup=[autoSetup(available[0],s.half===2?1:0),autoSetup(available[1],s.half===2?0:1)] as const;
+   active=snapshots?[selectFormation(snapshots[0],0,s.receiver),selectFormation(snapshots[1],1,s.receiver)]:undefined;
+   const setup=active?[lineupSetup(teams[0],active[0],available[0],0,s.half===2?1:0),lineupSetup(teams[1],active[1],available[1],1,s.half===2?0:1)] as const:[autoSetup(available[0],s.half===2?1:0),autoSetup(available[1],s.half===2?0:1)] as const;
    s.drawKickoff(setup,cell(physical===0?6:19,7));recorder.capture('kickoff-draw');
    const k=s.kickoffPending!;
    // Optional kickoff choices use a deterministic conservative policy.
@@ -54,8 +58,9 @@ export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,
   const d=s.drive;if(!d)throw new Error('Drive absent');
   if(d.landingActive){settleLanding(d);continue;}
   const half=s.half,turnCounters=s.turns;
-  const result=diagnoseTurn(d,levels[d.side],undefined,{half,turns:turnCounters,score:s.score,turnsPerHalf});expanded+=result.expanded;
-  aiDiagnostics.push({...result,half,step:steps,turnCounters});
+  const tactic=active?.[d.side];
+  const result=diagnoseTurn(d,levels[d.side],undefined,{half,turns:turnCounters,score:s.score,turnsPerHalf,...(tactic?{tactic}:{})});expanded+=result.expanded;
+  aiDiagnostics.push({...result,half,step:steps,turnCounters,...(tactic?{strategyId:tactic.strategyId}:{})});
   if(!result.ended)throw new MatchDiagnosticError('Tour bloqué : '+(result.error??result.reason),aiDiagnostics,phase,steps,partial());
   d.assertConsistent();
   }catch(e){if(e instanceof MatchDiagnosticError)throw e;throw new MatchDiagnosticError(e instanceof Error?e.message:String(e),aiDiagnostics,phase,steps,partial());}
