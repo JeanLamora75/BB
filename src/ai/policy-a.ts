@@ -4,7 +4,7 @@ import type {Drive} from '../match/drive.js';
 import {blockOutcome} from '../match/block.js';
 import {planPush} from '../match/push.js';
 import {AI_CONFIG,SearchBudget,eligible,findPaths,type TacticalView,type Path,type MatchContext} from './paths.js';
-import {offensiveUrgency,skillChance,carrierSafety} from './offense.js';
+import {offensiveUrgency,skillChance,carrierSafety,offensiveLaneGain} from './offense.js';
 import {chooseRetry} from './rerolls.js';
 import {expectedBlock,faceValue} from './block-evaluation.js';
 import {evaluatePath,WEIGHTS} from './evaluation.js';
@@ -12,6 +12,7 @@ import {catchThreshold} from '../match/ball.js';
 import {historicalPassRange,passThreshold,interceptionCandidates,interceptionThreshold,HISTORICAL_PASS_CHART} from '../match/pass.js';
 import {movementCheck} from '../match/rules.js';
 import {zones} from './paths.js';
+import {tacticalCoefficient} from './tactics.js';
 export type Decision={kind:'move';path:Path;value:number}|{kind:'block';player:number;target:number;value:number}|{kind:'blitz';path:Path;target:number;value:number}|{kind:'pass'|'handoff'|'foul';player:number;target:number;value:number}|{kind:'end';value:0};
 const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,v]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-v));};
 // A uses a deterministic per-player share of the remaining turn budget.
@@ -31,7 +32,7 @@ export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
    const from=held.cell!,to=q.cell,receive=skillChance(prob(catchThreshold(q.player.profile.ag,zones(v,enemy,to),v.weather,true)),q.player.profile.skills.includes(SKILLS.Catch));
    const urgency=offensiveUrgency(v),gain=progress(from,to);
    const potential=!q.activated?Math.min(q.player.profile.ma,Math.abs(coords(to)[0]-v.attackX)):0;
-   const reward=(coords(to)[0]===v.attackX?WEIGHTS.touchdown:0)+WEIGHTS.progress*urgency.progress*gain+Math.max(0,potential-Math.min(held.player.profile.ma,Math.abs(coords(from)[0]-v.attackX)))*3+carrierSafety(v,q,to)-carrierSafety(v,held,from);
+   const reward=(coords(to)[0]===v.attackX?WEIGHTS.touchdown:0)+WEIGHTS.progress*urgency.progress*gain+Math.max(0,potential-Math.min(held.player.profile.ma,Math.abs(coords(from)[0]-v.attackX)))*3+(carrierSafety(v,q,to)-carrierSafety(v,held,from))*tacticalCoefficient(v.match?.tactic,'protection')+offensiveLaneGain(v,from,to);
    const loss=WEIGHTS.turnover*urgency.risk;
    if(!v.used.includes('handoff')&&neighbors(from).includes(to)&&budget.take())options.push({kind:'handoff',player:held.id,target:q.id,value:receive*reward-(1-receive)*loss});
    const range=historicalPassRange(from,to);
@@ -39,7 +40,7 @@ export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
     const intercept=interceptionCandidates(from,to,v.side,v.players.map(p=>({id:p.id,side:p.side,cell:p.cell,tackle:p.status==='standing'})),HISTORICAL_PASS_CHART.interceptionWidth);
     const risk=Math.max(0,...intercept.map(id=>{const p=v.players.find(x=>x.id===id)!;const chance=prob(interceptionThreshold(p.player.profile.ag,zones(v,v.side,p.cell!),v.weather));return p.player.profile.skills.includes(SKILLS.Catch)?1-(1-chance)**2:chance;}));
     const chance=(1-risk)*receive*skillChance(prob(passThreshold(held.player.profile.ag,range,zones(v,enemy,from),v.weather)),held.player.profile.skills.includes(SKILLS.Pass));
-    options.push({kind:'pass',player:held.id,target:q.id,value:chance*reward-(1-chance)*loss});
+    options.push({kind:'pass',player:held.id,target:q.id,value:chance*(reward-(coords(to)[0]===v.attackX?WEIGHTS.touchdown:0))*tacticalCoefficient(v.match?.tactic,'passing')+chance*(coords(to)[0]===v.attackX?WEIGHTS.touchdown:0)-(1-chance)*loss});
    }
   }
  }
