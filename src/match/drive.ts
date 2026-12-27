@@ -102,7 +102,7 @@ export class Drive {
       bonus:this.bonusActive,bonusEligible:Object.freeze([...this.#bonusEligible]),
       blocked:this.#closed||this.landingActive||this.#foulPending!==null||this.#blockPending!==null||this.#pending!==null||this.#passing!==null||this.#unresolvedBall!==null||this.#scorer!==null,
       turnover:this.#turnover,closed:this.#closed,landing:this.landingActive,scorer:this.#scorer,
-      teamRerollAvailable:!this.#teamUsed&&this.#rerolls[this.#side]>0});
+      teamRerollAvailable:!this.bonusActive&&!this.landingActive&&!this.#teamUsed&&this.#rerolls[this.#side]>0});
   }
   get bribes():readonly [number,number]{return [...this.#bribes];}
   get weather():Weather{return this.#weather;}
@@ -209,7 +209,7 @@ export class Drive {
     if(!this.#pending)return [];
     const q=this.#pending,p=this.#player(q.player),options:Retry[]=['decline'];
     if(q.roll<q.required&&(((q.check==='catch'||q.check==='interception')&&p.player.profile.skills.includes(SKILLS.Catch))||(q.check==='pass'&&p.player.profile.skills.includes(SKILLS.Pass))||(q.check==='dodge'&&p.player.profile.skills.includes(SKILLS.Dodge)&&!p.dodgeUsed)||(q.check==='pickup'&&p.player.profile.skills.includes(SKILLS.SureHands))))options.push('skill');
-    if(!this.landingActive&&!this.#teamUsed&&this.#rerolls[p.side]>0&&p.side===this.#side)options.push('team');
+    if(!this.bonusActive&&!this.landingActive&&!this.#teamUsed&&this.#rerolls[p.side]>0&&p.side===this.#side)options.push('team');
     return options;
   }
   resolveFailure(choice:Retry):void{
@@ -371,7 +371,7 @@ export class Drive {
     this.#log.append('block-roll',{attacker:a.id,defender:target,dice:faces.join(','),chooser:plan.chooser});this.#trace('block-pending');
   }
   rerollBlock():void{
-    const b=this.#blockPending;if(!b||b.retried||this.#teamUsed||this.#rerolls[this.#side]===0)throw new Error('Relance interdite');
+    const b=this.#blockPending;if(!b||b.retried||this.bonusActive||this.landingActive||this.#teamUsed||this.#rerolls[this.#side]===0)throw new Error('Relance interdite');
     this.#rerolls[this.#side]--;this.#teamUsed=true;b.retried=true;b.faces=rollBlock(b.plan,this.#rng);
     this.#log.append('block-reroll',{player:this.#active!.id,dice:b.faces.join(',')});this.#trace('block-rerolled');
   }
