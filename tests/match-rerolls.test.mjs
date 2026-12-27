@@ -200,7 +200,7 @@ import {carrierSafety} from '../dist/ai/offense.js';
 import {forwardLane} from '../dist/ai/evaluation.js';
 function cageView(){
  const unit=(id,side,x,y)=>({id,side,cell:cell(x,y),status:'standing',activated:false,player:{profile:{ma:6,skills:[]}}});
- return {side:0,attackX:25,bonus:false,match:{tactic:{strategyId:'off_balanced',parameters:{cohesion:50}}},players:[unit(0,0,10,7),unit(1,0,9,6),unit(2,0,11,6),unit(16,1,14,7)]};
+ return {side:0,attackX:25,bonus:false,match:{half:1,turns:[4,3],turnsPerHalf:8,score:[0,0],tactic:{strategyId:'off_balanced',parameters:{cohesion:50}}},players:[unit(0,0,10,7),unit(1,0,9,6),unit(2,0,11,6),unit(16,1,14,7)]};
 }
 test('AI values balanced cage protection under pressure',()=>{
  const v=cageView(),carrier=v.players[0];
