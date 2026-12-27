@@ -27,3 +27,21 @@ test('possession resets across setup and counts second half separately',()=>{
  const frames=[frame(),frame({phase:'setup',owner:null}),frame({half:2,owner:16}),frame({half:2,owner:0})];
  assert.deepEqual(possessionMetrics(frames,0),{possessionTurns:2,observedLosses:0,opponentRecoveries:0});
 });
+
+test('terminal scoring movement is counted once before score and setup transitions',()=>{
+ const before=frame({x:24}),move=frame({x:25}),score=frame({x:25,phase:'setup',active:null});
+ score.state.score=[1,0];score.state.drive.view.closed=true;
+ assert.deepEqual(carrierMovement([before,move,score],0),{forward:1,backward:0,lateral:0,net:1,movements:1});
+ assert.deepEqual(possessionMetrics([before,move,score],0),{possessionTurns:1,observedLosses:0,opponentRecoveries:0});
+});
+test('failed movement without committed carrier displacement earns no progress',()=>{
+ const before=frame(),failed=frame({owner:null,x:11});
+ assert.equal(carrierMovement([before,failed],0).forward,0);
+});
+test('successful teammate transfer is not an opposing possession gain',()=>{
+ assert.deepEqual(possessionMetrics([frame(),frame({owner:null}),frame({owner:1})],0),{possessionTurns:1,observedLosses:1,opponentRecoveries:0});
+});
+test('opposing recovery after a loose ball is counted once across turns',()=>{
+ const frames=[frame(),frame({owner:null}),frame({owner:16,side:1}),frame({owner:16,side:1})];
+ assert.deepEqual(possessionMetrics(frames,0),{possessionTurns:1,observedLosses:1,opponentRecoveries:1});
+});
