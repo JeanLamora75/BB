@@ -4,7 +4,7 @@ import {historicalPassRange,passThreshold,interceptionCandidates,interceptionThr
 import {catchThreshold} from '../match/ball.js';
 import {tacticalCoefficient,turnoverCoefficient} from './tactics.js';
 type Unit=TacticalView['players'][number];
-export const OFFENSE_VERSION='offense-v4';
+export const OFFENSE_VERSION='offense-v5';
 export const skillChance=(chance:number,skill:boolean)=>skill?1-(1-chance)**2:chance;
 // Clock increments on turn start. Remaining includes the current activation turn.
 export function offensiveUrgency(v:TacticalView){
@@ -13,7 +13,17 @@ export function offensiveUrgency(v:TacticalView){
  const margin=v.match.score[v.side]-v.match.score[v.side===0?1:0];
  const late=remaining<=2;
  const tempo=tacticalCoefficient(v.match.tactic,'tempo'),risk=turnoverCoefficient(v.match.tactic);
- return {remaining,progress:tempo*(late?(margin<0?2:margin===0?1.7:1.2):1),risk:risk*(late?(margin<0?.65:margin===0?.8:1.1):1)};
+ const baseline={remaining,progress:tempo*(late?(margin<0?2:margin===0?1.7:1.2):1),risk:risk*(late?(margin<0?.65:margin===0?.8:1.1):1)};
+ if(!v.match.tactic||v.ball.kind!=='held')return baseline;
+ const id=v.ball.player,carrier=v.players.find(p=>p.id===id&&p.side===v.side);
+ if(!carrier||carrier.cell===null)return baseline;
+ const goalDistance=Math.abs(coords(carrier.cell)[0]-v.attackX);
+ const availableTurns=Math.max(1,remaining-Number(carrier.activated));
+ const mobility=Math.max(1,carrier.player.profile.ma-(carrier.status==='prone'?3/availableTurns:0));
+ // Increase urgency when the required pace approaches normal movement capacity.
+ const pressure=Math.max(0,Math.min(1,(goalDistance/(availableTurns*mobility)-.4)/.6));
+ const need=margin>0?.5:1;
+ return {...baseline,progress:baseline.progress*(1+.6*pressure*need),risk:baseline.risk*(1-.2*pressure*need)};
 }
 const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,w]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-w));};
 const direction=(v:TacticalView)=>v.attackX===25?1:-1;
