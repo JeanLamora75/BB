@@ -1,5 +1,7 @@
+import { blockPlan, blockOutcome } from '../../match/block.js';
+import { blockPlayers } from '../block-evaluation.js';
 import { coords, neighbors, SKILLS } from '../../index.js';
-import { zones, type TacticalView } from '../paths.js';
+import { zones, eligible, findPaths, SearchBudget, type Path, type TacticalView } from '../paths.js';
 import { analyzeContext, scoringHorizon } from './context.js';
 
 export type DefensiveThreat = Readonly<{
@@ -38,4 +40,61 @@ export function analyzeThreat(view: TacticalView): DefensiveThreat | null {
   const forwardCells=neighbors(at).filter(c=>Math.abs(coords(c)[0]-goalX)<distance).sort((a,b)=>a-b);
   const uncoveredForwardCells=forwardCells.filter(c=>zones(view,view.side,c)===0&&!view.players.some(p=>p.cell===c));
   return {carrierId:carrier.id,carrierCell:at,goalX,distance,opponentTurnsRemaining,optimisticHorizon,urgency,adjacentDefenders,forwardCells,uncoveredForwardCells};
+}
+
+export type DefensiveDecision =
+ | {kind:'block';intention:'ATTACK_CARRIER';player:number;target:number;success:number;turnover:number}
+ | {kind:'move';intention:'PRESSURE_CARRIER'|'CONTAIN_ADVANCE'|'PREVENT_SCORE';path:Path;gain:number}
+ | {kind:'end';reason:'blocked'|'unsupported-context'|'budget-exhausted'|'no-useful-action'};
+
+// Independent ranking; block rules and player conversion are shared mechanics.
+export function chooseDefense(view:TacticalView,budget:SearchBudget):DefensiveDecision {
+ if(view.blocked||view.turnover) return {kind:'end',reason:'blocked'};
+ const threat=analyzeThreat(view);
+ if(!threat||view.activation||view.bonus) return {kind:'end',reason:'unsupported-context'};
+ const carrier=view.players.find(p=>p.id===threat.carrierId)!;
+ const units=view.players.filter(p=>eligible(view,p)).sort((a,b)=>a.id-b.id);
+ let bestBlock:Extract<DefensiveDecision,{kind:'block'}>|undefined;
+ let truncated=false;
+ for(const p of units){
+  if(p.status!=='standing'||carrier.status!=='standing'||!neighbors(p.cell!).includes(threat.carrierCell))continue;
+  if(!budget.take()){truncated=true;break;}
+  const plan=blockPlan(blockPlayers(view),p.id,carrier.id);
+  const faces=([0,1,2,2,3,4] as const).map(f=>blockOutcome(f,p.player.profile.skills,carrier.player.profile.skills));
+  const own=plan.chooser===view.side;
+  const knock=faces.filter(f=>f.defenderDown&&!f.attackerDown).length/6;
+  const safe=faces.filter(f=>!f.attackerDown).length/6;
+  const success=own?1-(1-knock)**plan.dice:knock**plan.dice;
+  const turnover=own?(1-safe)**plan.dice:1-safe**plan.dice;
+  if(success<0.5||turnover>(threat.urgency==='immediate'?1/3:1/6)+1e-9)continue;
+  if(!bestBlock||success>bestBlock.success||success===bestBlock.success&&turnover<bestBlock.turnover)
+   bestBlock={kind:'block',intention:'ATTACK_CARRIER',player:p.id,target:carrier.id,success,turnover};
+ }
+ if(bestBlock)return bestBlock;
+ const targets=threat.forwardCells.filter(c=>!view.players.some(p=>p.cell===c));
+ const coverage=(v:TacticalView)=>targets.filter(c=>zones(v,v.side,c)>0||v.players.some(p=>p.side===v.side&&p.cell===c)).length;
+ const base=coverage(view),adjacent=threat.adjacentDefenders.length;
+ let best:Extract<DefensiveDecision,{kind:'move'}>|undefined;
+ for(let i=0;i<units.length;i++){
+  const p=units[i]!;
+  if(budget.remaining<2){truncated=true;break;}
+  const local=new SearchBudget(Math.max(1,Math.floor(budget.remaining/(units.length-i)/2)));
+  const paths=findPaths(view,p.id,local,true,'local');
+  for(let n=0;n<local.used;n++)budget.take();
+  truncated ||= paths.exhausted;
+  for(const path of paths.paths){
+   if(!budget.take()){truncated=true;break;}
+   if(path.success<0.75)continue;
+   const projected:TacticalView={...view,players:view.players.map(q=>q.id===p.id?{...q,cell:path.destination,status:'standing' as const}:q)};
+   const delta=coverage(projected)-base;
+   const contact=Number(neighbors(path.destination).includes(threat.carrierCell))-Number(p.status==='standing'&&neighbors(p.cell!).includes(threat.carrierCell));
+   if(delta<0||contact<0&&delta===0)continue;
+   const gain=delta*3+(adjacent===0?2:1)*contact;
+   if(gain<=0)continue;
+   const intention=threat.urgency==='immediate'?'PREVENT_SCORE':delta>0?'CONTAIN_ADVANCE':'PRESSURE_CARRIER';
+   if(!best||gain*path.success>best.gain*best.path.success)
+    best={kind:'move',intention,path,gain};
+  }
+ }
+ return best??{kind:'end',reason:truncated||!budget.remaining?'budget-exhausted':'no-useful-action'};
 }
