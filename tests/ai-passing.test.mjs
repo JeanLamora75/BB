@@ -11,9 +11,11 @@ const context=id=>({half:1,turns:[1,0],score:[0,0],tactic:createTacticalContext(
 const unit=(id,x,y,skills=[],ag=4)=>({id,side:id<16?0:1,cell:cell(x,y),status:'standing',spent:0,activated:false,dodgeUsed:false,leapUsed:false,player:{id:String(id),profile:{ma:6,st:3,ag,av:8,skills}}});
 const view=(id='off_spread',skills=[],enemies=[])=>({side:0,attackX:25,weather:'nice',ball:{kind:'held',player:0},players:[unit(0,12,7,skills),unit(1,25,7,[SKILLS.Catch]),...enemies],activation:null,used:['blitz','foul'],bonus:false,bonusEligible:[],blocked:false,turnover:false,match:context(id)});
 const direct=v=>candidates(v,new SearchBudget(250)).find(d=>d.kind==='pass'&&d.target===1);
-test('direct scoring pass is preferred to ordinary movement',()=>{
+test('scoring transfer is preferred to ordinary movement',()=>{
  const v=view();
- assert.equal(chooseA(v,new SearchBudget(250)).kind,'pass');
+ const selected=chooseA(v,new SearchBudget(250));
+ assert.ok(['pass','move-pass'].includes(selected.kind));
+ assert.equal(selected.target,1);
 });
 test('Pass skill improves the same scoring transfer',()=>{
  assert.ok(direct(view('off_spread',[SKILLS.Pass])).value>direct(view()).value);
@@ -37,7 +39,7 @@ test('compound pass executes through the real drive',()=>{
  const team={...TEAMS[0],players:TEAMS[0].players.slice(0,2)};
  const setup=[[{id:0,cell:cell(12,6)},{id:1,cell:cell(12,8)}],[{id:16,cell:cell(13,6)},{id:17,cell:cell(13,8)}]];
  const positions=[[{id:0,cell:cell(10,7)},{id:1,cell:cell(15,7)}],[{id:16,cell:cell(20,2)},{id:17,cell:cell(20,12)}]];
- const d=new Drive({teams:[team,team],first:0,seed:42,weather:'nice',setup,kickoffPlacement:positions,ballCell:cell(10,7),kickoffLanding:{receiver:0,cell:cell(10,7)}});
+ const d=new Drive({teams:[team,team],first:0,seed:42,weather:'nice',setup,kickoffPlacement:positions,ballCell:cell(10,7),kickoffLanding:{receiver:0,cell:cell(10,7)},onBonusEnd:()=>0});
  settleDice(d);
  assert.equal(d.tacticalView().ball.kind,'held');
  let chosen=false;
