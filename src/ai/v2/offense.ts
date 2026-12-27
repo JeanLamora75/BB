@@ -1,9 +1,10 @@
 import { coords } from '../../index.js';
 import { eligible, findPaths, SearchBudget, zones, type Path, type TacticalView } from '../paths.js';
+import { chooseSupport } from './coordination.js';
 import { analyzeContext, scoringHorizon } from './context.js';
 
 export type OffensiveDecision =
-  | { kind: 'move'; intention: 'SCORE' | 'RECOVER_BALL' | 'ADVANCE_BALL'; path: Path; horizon: number | null; exposure: number }
+  | { kind: 'move'; intention: 'SCORE' | 'RECOVER_BALL' | 'ADVANCE_BALL' | 'PROTECT_BALL'; path: Path; horizon: number | null; exposure: number; supportFor?:number }
   | { kind: 'end'; reason: 'blocked' | 'unsupported-context' | 'budget-exhausted' | 'no-useful-action' };
 
 type Candidate = Extract<OffensiveDecision, {kind:'move'}>;
@@ -59,5 +60,14 @@ export function chooseOffense(view: TacticalView, budget: SearchBudget): Offensi
       distance(a.path.destination)-distance(b.path.destination) ||
       a.path.spent-b.path.spent || a.path.player-b.path.player || a.path.destination-b.path.destination;
   });
-  return candidates[0] ?? {kind:'end',reason:truncated || !budget.remaining ? 'budget-exhausted' : 'no-useful-action'};
+  const best=candidates[0];
+  // Never postpone a scoring attempt or recovery for a support move.
+  // Reserve at least half the remaining budget for the carrier's next search.
+  if(best?.intention==='ADVANCE_BALL'&&best.path.success===1&&context.turnsRemaining!==1&&budget.remaining>=8){
+    const local=new SearchBudget(Math.floor(budget.remaining/2));
+    const support=chooseSupport(view,best.path,local);
+    for(let n=0;n<local.used;n++)budget.take();
+    if(support)return {kind:'move',intention:'PROTECT_BALL',path:support,horizon:best.horizon,exposure:best.exposure,supportFor:best.path.destination};
+  }
+  return best ?? {kind:'end',reason:truncated || !budget.remaining ? 'budget-exhausted' : 'no-useful-action'};
 }
