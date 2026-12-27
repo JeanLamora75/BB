@@ -63,8 +63,23 @@ export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
     const intercept=interceptionCandidates(from,to,v.side,v.players.map(p=>({id:p.id,side:p.side,cell:p.cell,tackle:p.status==='standing'})),HISTORICAL_PASS_CHART.interceptionWidth);
     const risk=Math.max(0,...intercept.map(id=>{const p=v.players.find(x=>x.id===id)!;const chance=prob(interceptionThreshold(p.player.profile.ag,zones(v,v.side,p.cell!),v.weather));return p.player.profile.skills.includes(SKILLS.Catch)?1-(1-chance)**2:chance;}));
     const chance=(1-risk)*receive*skillChance(prob(passThreshold(held.player.profile.ag,range,zones(v,enemy,from),v.weather)),held.player.profile.skills.includes(SKILLS.Pass));
-    const value=chance*(reward-touchdown)*tacticalCoefficient(v.match?.tactic,'passing')+chance*touchdown-(1-chance)*loss;
-    if(path)options.push({kind:'move-pass',path,target:q.id,value:evaluatePath(original,path).total+path.success*value});
+    const preference=tacticalCoefficient(v.match?.tactic,'passing');
+    const value=chance*(reward-touchdown)*preference+chance*touchdown-(1-chance)*loss;
+    if(path){
+     // Compare the final successful state against the original carrier position.
+     // A failed transfer must not retain the intermediate movement reward.
+     const initial=original.players.find(p=>p.id===held.id)!;
+     const movement=evaluatePath(original,path).movement;
+     const finalGain=WEIGHTS.progress*urgency.progress*progress(initial.cell!,to)
+      +(carrierSafety(v,q,to)-carrierSafety(original,initial,initial.cell!))*tacticalCoefficient(v.match?.tactic,'protection')
+      +offensiveLaneGain(original,initial.cell!,to);
+     const transferGain=reward-touchdown-WEIGHTS.progress*urgency.progress*gain
+      -(carrierSafety(v,q,to)-carrierSafety(v,held,from))*tacticalCoefficient(v.match?.tactic,'protection')
+      -offensiveLaneGain(v,from,to);
+     const success=path.success*chance;
+     const combined=success*(touchdown+finalGain+transferGain+(preference-1)*(reward-touchdown))-(1-success)*loss-movement;
+     options.push({kind:'move-pass',path,target:q.id,value:combined});
+    }
     else options.push({kind:'pass',player:held.id,target:q.id,value});
    }
   }
