@@ -11,11 +11,11 @@ function drive(bonus,seed=42){
  kickoffPlacement:[[{id:0,cell:cell(5,7)},{id:1,cell:cell(5,10)}],[{id:16,cell:cell(8,7)},{id:17,cell:cell(20,12)}]],
  ballCell:cell(20,5),...(bonus?{bonusReceiver:1,onBonusEnd:()=>0}:{})});
 }
-test('kickoff bonus forbids team reroll availability',()=>{
- assert.equal(drive(true).tacticalView().teamRerollAvailable,false);
+test('kickoff bonus permits team reroll availability',()=>{
+ assert.equal(drive(true).tacticalView().teamRerollAvailable,true);
  assert.equal(drive(false).tacticalView().teamRerollAvailable,true);
 });
-test('kickoff bonus forbids rerolling a failed movement check',()=>{
+test('kickoff bonus permits rerolling a failed movement check',()=>{
  for(const bonus of [true,false]){
   let found=false;
   for(let seed=1;seed<=100&&!found;seed++){
@@ -26,20 +26,18 @@ test('kickoff bonus forbids rerolling a failed movement check',()=>{
    d.step(cell(0,9));
    if(!d.pending)continue;
    found=true;
-   assert.equal(d.retryOptions().includes('team'),!bonus);
-   if(bonus){assert.throws(()=>d.resolveFailure('team'));assert.equal(d.rerolls[0],2);}
-   else{d.resolveFailure('team');assert.equal(d.rerolls[0],1);assert.equal(d.tacticalView().teamRerollAvailable,false);}
+   assert.equal(d.retryOptions().includes('team'),true);
+   d.resolveFailure('team');assert.equal(d.rerolls[0],1);assert.equal(d.tacticalView().teamRerollAvailable,false);
   }
   assert.ok(found,'expected a failed GFI');
  }
 });
-test('kickoff bonus forbids block rerolls but ordinary turns permit them',()=>{
+test('kickoff bonus and ordinary turns permit block rerolls',()=>{
  for(const bonus of [true,false]){
   const d=drive(bonus);
   d.begin(0,'blitz');d.step(cell(6,7));d.step(cell(7,7));d.startBlock(16);
   assert.ok(d.blockPending);
-  if(bonus){assert.throws(()=>d.rerollBlock());assert.equal(d.rerolls[0],2);}
-  else{d.rerollBlock();assert.equal(d.rerolls[0],1);assert.throws(()=>d.rerollBlock());}
+  d.rerollBlock();assert.equal(d.rerolls[0],1);assert.throws(()=>d.rerollBlock());
  }
 });
 
