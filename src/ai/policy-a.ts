@@ -199,6 +199,10 @@ export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
    }
   }
   scoringCandidates.sort((a,b)=>b.value-a.value||b.path.success-a.path.success||a.path.spent-b.path.spent||a.path.destination-b.path.destination);
+  // A certain immediate score takes precedence over speculative preparation.
+  // Risky scoring routes retain their normal expected-value comparison.
+  const certain=scoringCandidates.find(option=>option.path.success===1);
+  if(certain)return [certain,...options.sort((a,b)=>b.value-a.value)];
   if(scoringCandidates.length)options.push(scoringCandidates[0]!);
  }
  return options.sort((a,b)=>b.value-a.value);
