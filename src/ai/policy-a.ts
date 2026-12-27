@@ -7,7 +7,7 @@ import {AI_CONFIG,SearchBudget,eligible,findPaths,type TacticalView,type Path,ty
 import {offensiveUrgency,skillChance,carrierSafety,offensiveLaneGain} from './offense.js';
 import {chooseRetry} from './rerolls.js';
 import {expectedBlock,faceValue,carrierLaneValue} from './block-evaluation.js';
-import {evaluatePath,WEIGHTS} from './evaluation.js';
+import {evaluatePath,WEIGHTS,contextualTurnoverCost} from './evaluation.js';
 import {catchThreshold} from '../match/ball.js';
 import {historicalPassRange,passThreshold,interceptionCandidates,interceptionThreshold,HISTORICAL_PASS_CHART} from '../match/pass.js';
 import {movementCheck,agilitySuccess} from '../match/rules.js';
@@ -146,7 +146,7 @@ export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
    const scoring=scoringChance(v,q);
    const touchdown=WEIGHTS.touchdown*scoring;
    const reward=touchdown+WEIGHTS.progress*urgency.progress*gain+Math.max(0,potential-Math.min(held.player.profile.ma,Math.abs(coords(from)[0]-v.attackX)))*3+(carrierSafety(v,q,to)-carrierSafety(v,held,from))*tacticalCoefficient(v.match?.tactic,'protection')+offensiveLaneGain(v,from,to);
-   const loss=WEIGHTS.turnover*urgency.risk;
+   const loss=WEIGHTS.turnover*urgency.risk*contextualTurnoverCost(v,held.id);
    if(canHandoff&&budget.take())options.push({kind:'handoff',player:held.id,target:q.id,value:receive*reward-(1-receive)*loss});
    if(canPass&&range!==null&&budget.take()){
     const intercept=interceptionCandidates(from,to,v.side,v.players.map(p=>({id:p.id,side:p.side,cell:p.cell,tackle:p.status==='standing'})),HISTORICAL_PASS_CHART.interceptionWidth);
