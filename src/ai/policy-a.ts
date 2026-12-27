@@ -4,7 +4,7 @@ import type {Drive} from '../match/drive.js';
 import {blockOutcome} from '../match/block.js';
 import {planPush} from '../match/push.js';
 import {AI_CONFIG,SearchBudget,eligible,findPaths,type TacticalView,type Path,type MatchContext} from './paths.js';
-import {offensiveUrgency,skillChance,carrierSafety,offensiveLaneGain} from './offense.js';
+import {offensiveUrgency,skillChance,carrierSafety,offensiveLaneGain,OFFENSE_EXPERIMENT} from './offense.js';
 import {chooseRetry} from './rerolls.js';
 import {expectedBlock,faceValue,carrierLaneValue} from './block-evaluation.js';
 import {evaluatePath,WEIGHTS,contextualTurnoverCost} from './evaluation.js';
@@ -187,10 +187,10 @@ export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
    }
   }
   // Evaluate direct transfers before movement can exhaust the last eligible player's budget.
-  if(prioritizeCarrier&&p.id===held?.id&&held.status==='standing')transfers(v,held);
+  if(!OFFENSE_EXPERIMENT.carrierQuota&&prioritizeCarrier&&p.id===held?.id&&held.status==='standing')transfers(v,held);
   const ordinaryShare=Math.max(1,Math.floor(budget.remaining/(units.length-i)));
   const carrierPriority=prioritizeCarrier&&p.id===held?.id;
-  const share=Math.min(budget.remaining,carrierPriority||p.id===priorityRecoverer?Math.max(ordinaryShare,Math.floor(budget.remaining/3)):p.id===priorityBlitzer?Math.max(ordinaryShare,Math.floor(budget.remaining/4)):ordinaryShare);
+  const share=Math.min(budget.remaining,carrierPriority||p.id===priorityRecoverer?Math.max(ordinaryShare,Math.floor(budget.remaining/(carrierPriority&&OFFENSE_EXPERIMENT.carrierQuota?2:3))):p.id===priorityBlitzer?Math.max(ordinaryShare,Math.floor(budget.remaining/4)):ordinaryShare);
   // Reserve a bounded part of the player's share for local tactical alternatives.
   // The final portion pays for blitz evaluations rather than path expansions.
   const canBlitz=!v.used.includes('blitz');
@@ -206,6 +206,7 @@ export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
    if(!unique.has(key))unique.set(key,path);
   }
 
+  if(OFFENSE_EXPERIMENT.carrierQuota&&carrierPriority&&held?.status==='standing')transfers(v,held);
   if(v.match?.tactic&&!v.bonus&&!v.used.includes('pass')&&p.id===held?.id){
    const paths=[...unique.values()].filter(path=>path.hasBall&&path.destination!==p.cell&&coords(path.destination)[0]!==v.attackX).sort((a,b)=>evaluatePath(v,b).total-evaluatePath(v,a).total).slice(0,2);
    for(const path of paths){
