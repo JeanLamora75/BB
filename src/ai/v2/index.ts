@@ -47,7 +47,7 @@ export function playTurnV2(d: Drive, budget: SearchBudget, match?: MatchContext)
     }
     decisions.push({decision,budgetBefore,budgetAfter,execution:null});
     if(decision.kind==='move'&&(decision.intention==='PROTECT_BALL'||decision.intention==='SUPPORT_BLOCK'))prepared=true;
-    const execution=decision.kind==='block'?executeDefensiveBlock(d,decision):decision.kind==='pass'||decision.kind==='handoff'?executeTransfer(d,decision):executeOffensiveMove(d,decision);
+    const execution=decision.kind==='block'?executeDefensiveBlock(d,decision,match):decision.kind==='pass'||decision.kind==='handoff'?executeTransfer(d,decision,match):executeOffensiveMove(d,decision,match);
     decisions[decisions.length-1]={decision,budgetBefore,budgetAfter,execution};
     if(execution.reason==='score'||execution.reason==='phase-change') return result(true,execution.reason);
     if(execution.reason==='blocked') return result(false,'blocked');
