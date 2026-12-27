@@ -62,6 +62,18 @@ export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
  }
  const priorityRecoverer=units.length&&recoveryRanks.has(units[0]!.id)?units[0]!.id:undefined;
  const options:Decision[]=[{kind:'end',value:0}];
+ // Reserve a bounded scoring search before optional blocks, fouls and transfers.
+ const scoringCarrier=immediateScoringCarrier(v);
+ if(scoringCarrier!==null&&budget.remaining>0){
+  const quota=Math.min(budget.remaining,Math.max(1,Math.floor(budget.remaining/3)));
+  const scoringBudget=new SearchBudget(quota);
+  const scoringPaths=findPaths(v,scoringCarrier,scoringBudget);
+  for(let i=0;i<scoringBudget.used;i++)budget.take();
+  for(const path of scoringPaths.paths){
+   if(path.hasBall&&coords(path.destination)[0]===v.attackX)
+    options.push({kind:'move',path,value:evaluatePath(v,path).total});
+  }
+ }
  const enemy:Side=v.side===0?1:0;
  const prob=(n:number)=>(7-n)/6;
  const progress=(from:number,to:number)=>Math.abs(coords(from)[0]-v.attackX)-Math.abs(coords(to)[0]-v.attackX);
