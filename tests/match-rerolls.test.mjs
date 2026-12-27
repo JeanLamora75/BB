@@ -207,7 +207,8 @@ test('AI values balanced cage protection under pressure',()=>{
  const balanced={...v,players:v.players.map(p=>p.id===2?{...p,cell:cell(11,8)}:p)};
  assert.ok(carrierSafety(balanced,carrier,carrier.cell)>carrierSafety(v,carrier,carrier.cell));
 });
-test('AI values a safe continuation beyond the first forward square',()=>{
+// D08.6 continuation bonus temporarily neutralized in bb14e4a; re-enable with feature.
+test.skip('AI values a safe continuation beyond the first forward square',()=>{
  const v=cageView();
  const open={...v,players:[v.players[0]]};
  const blocked={...open,players:[...open.players,...[5,6,7,8,9].map((y,i)=>({...v.players[1],id:i+1,cell:cell(12,y)}))]};
