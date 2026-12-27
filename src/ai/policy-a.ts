@@ -102,8 +102,16 @@ export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
  const transfers=(view:TacticalView,actor:NonNullable<typeof held>,path?:Path)=>{
   const v=view,held=actor;
   if(coords(held.cell!)[0]===v.attackX)return;
-  for(const q of v.players){
-   if(q.id===held.id||q.side!==v.side||q.status!=='standing'||q.cell===null)continue;
+  const targets=v.players.filter(q=>q.id!==held.id&&q.side===v.side&&q.status==='standing'&&q.cell!==null);
+  if(v.match?.tactic){
+   const rank=(q:typeof targets[number])=>{
+    const distance=Math.abs(coords(q.cell!)[0]-v.attackX);
+    const reach=q.player.profile.ma+(q.player.profile.skills.includes(SKILLS.Sprint)?3:2);
+    return distance===0?2:!q.activated&&distance<=reach?1:0;
+   };
+   targets.sort((a,b)=>rank(b)-rank(a)||Math.abs(coords(a.cell!)[0]-v.attackX)-Math.abs(coords(b.cell!)[0]-v.attackX)||a.id-b.id);
+  }
+  for(const q of targets){
    const from=held.cell!,to=q.cell;
    const range=historicalPassRange(from,to);
    const canHandoff=!path&&!v.used.includes('handoff')&&neighbors(from).includes(to);
