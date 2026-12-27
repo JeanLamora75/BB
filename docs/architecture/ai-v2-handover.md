@@ -110,3 +110,17 @@ V2.09.1 validée. index.ts (95015e550301d633d563bf1adcd91e0b22553ad9) réévalue
 
 ## V2.09.3 — Optimisation ciblée des recherches
 V2.09.2 validée. defense.ts (03fd567816e39418acdf928386afb9a33f7dc993) exclut chemins vides et projections sans effet sur couverture locale/contact selon politique actuelle ; cache local des probabilités initiales de blocage par attaquant, recréé à chaque décision. offense.ts (efb86448a82e5edc97b8b34099a02ea480aaaa76) réserve aux transferts au plus un quart du budget et au plus le nombre de receveurs debout, avant recherche porteur ; priorité SCORE trouvé inchangée. Budget support existant moitié du reliquat conservé. Limites : réserve peut réduire exploration porteur et manquer TD, filtre dépend de politique défensive locale actuelle, aucun gain mesuré, aucune garantie de redécouverte du plan préparé, budget global par tour inchangé. 39 tests écrits, zéro exécuté ; ajouter régressions budget et priorités V2.09.4. Aucun changement V1/LRB6, aucun web/test/compilation/benchmark. Attendre validation avant V2.09.4.
+
+## V2.09.4 — Consolidation et protocole V2.10
+V2.09.3 validée. Deux tests supplémentaires priorité TD certain avec receveur et déterminisme/budget (722fc6169aef58905a4ea96f10c2b68c91a850ff), total 41 écrits non exécutés. Benchmark (509d2bc3352a63d9df2dab298f4db021ce6c1b7e) protège compteur fallback absent, exige diagnostics V2 présents, ajoute taux 0-0.
+### Validation groupée proposée (PowerShell, après accord V2.10)
+```powershell
+git pull --ff-only
+if ($LASTEXITCODE -ne 0) { throw 'Git pull échoué' }
+pnpm run build
+if ($LASTEXITCODE -ne 0) { throw 'Build échoué' }
+node --test tests/ai-v2-*.test.mjs
+if ($LASTEXITCODE -ne 0) { throw 'Tests V2 échoués' }
+node scripts/bb-ai-v2-benchmark.mjs 10 > benchmark-v2-prelim.json
+```
+20 matchs V2/V2, équipe TEAMS[0], graines 1–10, deux receveurs, A/A, 8 tours, autoSetup. Ne pas lancer benchmark complet avant analyse et accord. Après validation préliminaire : suite pnpm test, puis proposition 960 matchs V2/V2 (4 équipes, 16 paires ordonnées, 30 graines, 2 receveurs, --all-races). Comparaison V1 facultative séparée (--compare multiplie par quatre). Critères impératifs : build et tests V2 réussis, aucune erreur match, replays valides et score vérifié, budget respecté, déterminisme des événements ; analyser tests historiques et éventuels skips séparément. Cible qualitative 0-0 10–15 % sur échantillon complet, non garantie ; analyser TD, progression, activations, turnovers, relances, temps, fins budget, diversité par race. Pas de comparaison directe aux anciens benchmarks à formations différentes. Aucun seuil temps chiffré validé. Limites : test spécifique interruption après activation et intégration transferts/blitz encore manquants ; convention TurnClock et compilation non confirmées, scénarios formations historiques non intégrés, STALL différé. V2.09 préparation minimale achevée, validation nécessaire ; aucune exécution ni changement V1/LRB6. Attendre accord V2.10.
