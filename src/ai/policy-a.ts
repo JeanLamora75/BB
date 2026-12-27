@@ -15,6 +15,17 @@ import {zones} from './paths.js';
 import {tacticalCoefficient} from './tactics.js';
 export type Decision={kind:'move';path:Path;value:number}|{kind:'block';player:number;target:number;value:number}|{kind:'blitz';path:Path;target:number;value:number}|{kind:'move-pass';path:Path;target:number;value:number}|{kind:'pass'|'handoff'|'foul';player:number;target:number;value:number}|{kind:'end';value:0};
 const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,v]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-v));};
+// Geometric upper bound only: occupancy and dice are checked by findPaths.
+export function immediateScoringCarrier(v:TacticalView):number|null{
+ if(!v.match?.tactic||v.bonus||v.blocked||v.turnover||v.activation||v.ball.kind!=='held')return null;
+ const id=v.ball.player;
+ const p=v.players.find(q=>q.id===id);
+ if(!p||p.side!==v.side||p.cell===null||!eligible(v,p))return null;
+ const profile=p.player.profile;
+ const remaining=profile.ma+(profile.skills.includes(SKILLS.Sprint)?3:2)-(p.status==='prone'?3:0);
+ const distance=Math.abs(coords(p.cell)[0]-v.attackX);
+ return distance>0&&distance<=remaining?id:null;
+}
 // A uses a deterministic per-player share of the remaining turn budget.
 export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
  if(v.blocked||v.turnover||v.activation)return [{kind:'end',value:0}];
