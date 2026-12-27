@@ -4,7 +4,9 @@ import {historicalPassRange,passThreshold,interceptionCandidates,interceptionThr
 import {catchThreshold} from '../match/ball.js';
 import {tacticalCoefficient,turnoverCoefficient} from './tactics.js';
 type Unit=TacticalView['players'][number];
-export const OFFENSE_VERSION='offense-v9';
+export const OFFENSE_VERSION='offense-v10';
+// Independent experimental switches for R07.6.
+export const OFFENSE_EXPERIMENT=Object.freeze({urgency:true,protection:true,carrierQuota:true,support:true});
 export const skillChance=(chance:number,skill:boolean)=>skill?1-(1-chance)**2:chance;
 // Clock increments on turn start. Remaining includes the current activation turn.
 export function offensiveUrgency(v:TacticalView){
@@ -21,7 +23,7 @@ export function offensiveUrgency(v:TacticalView){
  const availableTurns=Math.max(1,remaining-Number(carrier.activated));
  const mobility=Math.max(1,carrier.player.profile.ma-(carrier.status==='prone'?3/availableTurns:0));
  // Increase urgency when the required pace approaches normal movement capacity.
- const pressure=Math.max(0,Math.min(1,(goalDistance/(availableTurns*mobility)-.4)/.6));
+ const pressure=Math.max(0,Math.min(1,(goalDistance/(availableTurns*mobility)-(OFFENSE_EXPERIMENT.urgency?.25:.4))/(OFFENSE_EXPERIMENT.urgency?.75:.6)));
  const need=margin>0?.5:1;
  return {...baseline,progress:baseline.progress*(1+.6*pressure*need),risk:baseline.risk*(1-.2*pressure*need)};
 }
@@ -67,6 +69,10 @@ export function supportPosition(v:TacticalView,carrier:Unit,at:number,supportId?
  const oppositeFlank=corners.some(([,b])=>(b-cy)*(y-cy)<0);
  const cageGain=corner&&!occupiedCorner?Math.min(3,corners.length)*2+(oppositeFlank?3:0):0;
  return baseline+(futureCorner+forwardScreen+cageGain*cageClock(v)-obstructs-closesLane-Math.max(0,crowded-2)*2)*tacticalCoefficient(v.match.tactic,'cohesion');
+}
+// Geometric threat upper bound, not a prediction of a successful blitz.
+export function carrierThreat(v:TacticalView,at:number):boolean{
+ return v.players.some(p=>p.side!==v.side&&p.cell!==null&&(p.status==='standing'||p.status==='prone')&&distance(p.cell,at)<=p.player.profile.ma+(p.player.profile.skills.includes(SKILLS.Sprint)?3:2)-(p.status==='prone'?3:0));
 }
 export function carrierSafety(v:TacticalView,unit:Unit,at:number):number{
  const enemy=v.side===0?1:0,[x,y]=coords(at);
