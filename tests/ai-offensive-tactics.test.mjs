@@ -68,7 +68,7 @@ test('removing a forward obstacle is more valuable than unrelated contact',()=>{
 });
 
 test('pickup evaluation favors reliable recovery and protected destinations',()=>{
- const unit={id:0,side:0,cell:cell(9,7),status:'standing',spent:0};
+ const unit={id:0,side:0,cell:cell(9,7),status:'standing',spent:0,activated:false,player:{profile:{ma:6,st:3,ag:3,av:8,skills:[]}}};
  const v={...view('off_balanced'),ball:{kind:'loose',cell:cell(10,7)},players:[unit,{id:16,side:1,cell:cell(11,8),status:'standing'}]};
  const path={player:0,destination:cell(10,7),steps:[{kind:'step',to:cell(10,7)}],spent:1,success:5/6,hasBall:true};
  assert.ok(evaluatePath(v,{...path,success:35/36}).total>evaluatePath(v,path).total);
@@ -159,7 +159,7 @@ test('loose ball support anticipates nearby threats without redundant marking',(
 test('pickup destination protection rewards screened threats',()=>{
  for(const attackX of [25,0]){
   const dir=attackX===25?1:-1,ball=cell(10,7);
-  const unit={id:0,side:0,cell:cell(10-dir,7),status:'standing',spent:0,activated:false,player:{profile:{ma:6}}};
+  const unit={id:0,side:0,cell:cell(10-dir,7),status:'standing',spent:0,activated:false,player:{profile:{ma:6,st:3,ag:3,av:8,skills:[]}}};
   const threat={id:16,side:1,cell:cell(10+2*dir,7),status:'standing'};
   const screen={id:1,side:0,cell:cell(10+2*dir,8),status:'standing'};
   const v={...view('off_balanced',attackX),ball:{kind:'loose',cell:ball},players:[unit,threat]};
@@ -170,7 +170,7 @@ test('pickup destination protection rewards screened threats',()=>{
 test('counterattack bonus counts only forward progress after pickup and is capped',()=>{
  for(const attackX of [25,0]){
   const dir=attackX===25?1:-1,ball=cell(10,7);
-  const unit={id:0,side:0,cell:cell(10-2*dir,7),status:'standing',spent:0,activated:false,player:{profile:{ma:6}}};
+  const unit={id:0,side:0,cell:cell(10-2*dir,7),status:'standing',spent:0,activated:false,player:{profile:{ma:6,st:3,ag:3,av:8,skills:[]}}};
   const v={...view('off_balanced',attackX),ball:{kind:'loose',cell:ball},players:[unit]};
   const lane=(dx,context=v)=>evaluatePath(context,{player:0,destination:cell(10+dx*dir,7),steps:[],spent:Math.abs(dx)+2,success:1,hasBall:true}).lane;
   assert.equal(lane(0),0);
