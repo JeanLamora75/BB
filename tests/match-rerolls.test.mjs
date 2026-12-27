@@ -45,12 +45,14 @@ import {resolveBlockA} from '../dist/ai/policy-a.js';
 import {blockOutcome} from '../dist/match/block.js';
 import {faceValue} from '../dist/ai/block-evaluation.js';
 
-function adverseBlock(seed,stock=2){
+function adverseBlock(seed,stock=2,extra=0){
  const base=TEAMS[0];
- const team=st=>({...base,players:base.players.slice(0,2).map(p=>({...p,profile:{...p.profile,st,skills:[]}}))});
+ const team=st=>({...base,players:base.players.slice(0,2+extra).map(p=>({...p,profile:{...p.profile,st,skills:[]}}))});
+ const extraSetup=Array.from({length:extra},(_,i)=>({id:i+2,cell:cell(2,i+1)}));
+ const extraOpp=Array.from({length:extra},(_,i)=>({id:i+18,cell:cell(23,i+1)}));
  const d=new Drive({teams:[team(3),team(4)],first:0,seed,weather:'nice',rerolls:[stock,2],
- setup:[[{id:0,cell:cell(12,6)},{id:1,cell:cell(12,8)}],[{id:16,cell:cell(13,6)},{id:17,cell:cell(13,8)}]],
- kickoffPlacement:[[{id:0,cell:cell(7,7)},{id:1,cell:cell(5,10)}],[{id:16,cell:cell(8,7)},{id:17,cell:cell(20,12)}]],
+ setup:[[{id:0,cell:cell(12,6)},{id:1,cell:cell(12,8)},...extraSetup],[{id:16,cell:cell(13,6)},{id:17,cell:cell(13,8)},...extraOpp]],
+ kickoffPlacement:[[{id:0,cell:cell(7,7)},{id:1,cell:cell(5,10)},...extraSetup],[{id:16,cell:cell(8,7)},{id:17,cell:cell(20,12)},...extraOpp]],
  ballCell:cell(20,5)});
  d.begin(0,'block');d.startBlock(16);
  return d;
@@ -95,4 +97,14 @@ test('AI preserves scarce stock on an adverse block with low action value',()=>{
  resolveBlockA(d,thirdLast,0);
  assert.equal(d.rerolls[0],2);
  assert.equal(d.turnover,true);
+});
+
+test('AI values remaining teammates when deciding an adverse block reroll',()=>{
+ const seed=losingSeed();
+ const few=adverseBlock(seed,2),many=adverseBlock(seed,2,8);
+ assert.deepEqual(many.blockPending.faces,few.blockPending.faces);
+ resolveBlockA(few,thirdLast,0);
+ resolveBlockA(many,thirdLast,0);
+ assert.equal(few.rerolls[0],2);
+ assert.equal(many.rerolls[0],1);
 });
