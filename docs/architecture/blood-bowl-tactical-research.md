@@ -1,3 +1,5 @@
+> **Décision du 27 décembre 2026 : chantier D08/R07 suspendu.** Reprise exclusivement via [IA V2 — dossier de reprise](ai-v2-handover.md). R07.9 non validée ; ne pas demander de test intermédiaire sur le PC du propriétaire. Les instructions historiques ci-dessous sont conservées pour référence, mais ne constituent plus le plan actif.
+
 # BB — Référentiel de recherche tactique LRB6
 ---
 project: BB
