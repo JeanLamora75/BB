@@ -88,7 +88,8 @@ export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
   if(!view.match?.tactic||q.activated||distance>q.player.profile.ma+(q.player.profile.skills.includes(SKILLS.Sprint)?3:2))return 0;
   const key=JSON.stringify([q.id,view.players.map(p=>[p.id,p.cell,p.status])]);
   const cached=scoringCache.get(key);if(cached!==undefined)return cached;
-  const quota=Math.min(16,Math.floor(budget.remaining/8));
+  // Preserve one expansion for evaluating the transfer itself.
+  const quota=Math.min(32,Math.floor(Math.max(0,budget.remaining-1)/8));
   if(!quota)return 0;
   const local=new SearchBudget(quota);
   const projected:TacticalView={...view,ball:{kind:'held',player:q.id}};
