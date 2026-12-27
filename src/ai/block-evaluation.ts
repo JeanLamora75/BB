@@ -38,7 +38,14 @@ export function faceValue(v:TacticalView,a:number,b:number,f:BlockFace):number{
  const defensiveCarrier=targetCarrier&&!v.bonus&&tactic?.strategyId.startsWith('def_')&&q.side!==v.side&&q.cell!==null;
  const goalDistance=q.cell===null?25:Math.abs(coords(q.cell)[0]-(25-v.attackX));
  const urgency=defensiveCarrier?Math.max(0,12-goalDistance)*2:0;
- const carrierReward=targetCarrier?65+urgency:0;
+ // Approximate recovery readiness around the current carrier, not the actual bounce.
+ const recoveryReady=defensiveCarrier?v.players.filter(unit=>{
+  if(unit.id===a||unit.side!==v.side||unit.status!=='standing'||unit.cell===null||!eligible(v,unit))return false;
+  const [x,y]=coords(unit.cell),[cx,cy]=coords(q.cell!);
+  if(Math.max(Math.abs(x-cx),Math.abs(y-cy))>2)return false;
+  return !v.players.some(enemy=>enemy.id!==b&&enemy.side!==v.side&&enemy.status==='standing'&&enemy.cell!==null&&neighbors(enemy.cell).includes(unit.cell!));
+ }).length:0;
+ const carrierReward=targetCarrier?65+urgency+Math.min(2,recoveryReady)*6*tacticalCoefficient(tactic,'cohesion'):0;
  return (o.defenderDown?18*aggression+carrierReward+carrierLaneValue(v,b):0)+(o.push?3*aggression:0)-(o.attackerDown?(90+(v.ball.kind==='held'&&v.ball.player===a?65:0))*turnoverCoefficient(tactic):0);
 }
 export function expectedBlock(v:TacticalView,a:number,b:number):number{
