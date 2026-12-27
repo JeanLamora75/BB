@@ -30,7 +30,7 @@ export function settleLanding(d:Drive):void{
 }
 export type MatchTurnDiagnostic=TurnDiagnostic & {readonly half:number;readonly step:number;readonly turnCounters:readonly number[];readonly strategyId?:string};
 export class MatchDiagnosticError extends Error {
- constructor(message:string,readonly diagnostics:readonly MatchTurnDiagnostic[],readonly phase:string,readonly step:number,readonly partial:{events:ReturnType<MatchSession['events']>;frames:readonly ReplayFrame[];score:readonly number[];turns:readonly number[]}|null=null){super(message);this.name='MatchDiagnosticError';}
+ constructor(message:string,readonly diagnostics:readonly MatchTurnDiagnostic[],readonly phase:string,readonly step:number,readonly partial:{events:ReturnType<MatchSession['events']>;frames:readonly ReplayFrame[];score:readonly number[];turns:readonly number[]}|null=null,readonly v2Diagnostics:readonly V2MatchTurnDiagnostic[]=[]){super(message);this.name='MatchDiagnosticError';}
 }
 export type MatchDiagnostic={score:readonly number[];turns:readonly number[];steps:number;expanded:number;events:ReturnType<MatchSession['events']>;statistics:ReturnType<typeof teamStats>;aiDiagnostics:readonly MatchTurnDiagnostic[];v2Diagnostics?:readonly V2MatchTurnDiagnostic[];aiVersions?:readonly [AiVersion,AiVersion];replay:ReplayEnvelope};
 export type MatchProgress={readonly half:number;readonly turns:readonly number[];readonly phase:string;readonly step:number};
@@ -72,7 +72,7 @@ export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,
    const result=playTurnV2(d,new SearchBudget(AI_CONFIG[levels[side]].budget),{half,turns:turnCounters,score:s.score,turnsPerHalf});
    expanded+=result.used;
    v2Diagnostics.push({...result,half,step:steps,side,bonus,turnCounters});
-   if(!result.ended)throw new MatchDiagnosticError('Tour V2 bloqué : '+result.reason,aiDiagnostics,phase,steps,partial());
+   if(!result.ended)throw new MatchDiagnosticError('Tour V2 bloqué : '+(result.error??result.reason),aiDiagnostics,phase,steps,partial(),v2Diagnostics);
    d.assertConsistent();continue;
   }
   const result=diagnoseTurn(d,levels[d.side],undefined,{half,turns:turnCounters,score:s.score,turnsPerHalf,...(tactic?{tactic}:{})});expanded+=result.expanded;
@@ -81,5 +81,5 @@ export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,
   d.assertConsistent();
   }catch(e){if(e instanceof MatchDiagnosticError)throw e;throw new MatchDiagnosticError(e instanceof Error?e.message:String(e),aiDiagnostics,phase,steps,partial());}
  }
- throw new MatchDiagnosticError('Limite de sécurité du match dépassée',aiDiagnostics,s.phase,maxSteps,partial());
+ throw new MatchDiagnosticError('Limite de sécurité du match dépassée',aiDiagnostics,s.phase,maxSteps,partial(),v2Diagnostics);
 }
