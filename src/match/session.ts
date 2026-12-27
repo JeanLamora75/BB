@@ -15,6 +15,8 @@ export class MatchSession {
  #fame:readonly [number,number];#log=new Journal();#drive:Drive|null=null;
  #unavailable:Exclusion[]=[];#rerolls:[number,number]=[3,3];
  #prepared=false;
+ #rerollHalfEnded=0;
+ #recordRerollHalfEnd():void{if(this.#rerollHalfEnded===this.half)return;this.#log.append('reroll-half-end',{half:this.half,stock0:this.#rerolls[0],stock1:this.#rerolls[1]});this.#rerollHalfEnded=this.half;}
  #observer:((operation:string,state:unknown,eventCount:number)=>void)|undefined;
  observeDrive(observer:(operation:string,state:unknown,eventCount:number)=>void):void{this.#observer=observer;}
  #observeDrive(operation:string,state:unknown,count:number):void{this.#observer?.(operation,state,this.#log.snapshot().length+count);}
@@ -32,6 +34,7 @@ export class MatchSession {
    this.#fame=[fame(crowd[0],crowd[1]),fame(crowd[1],crowd[0])];
    const w1=this.#rng.die(6),w2=this.#rng.die(6);this.#weather=weather(w1+w2);this.#log.append('weather-roll',{die1:w1,die2:w2});
    this.#log.append('match-start',{crowd0:crowd[0],crowd1:crowd[1],weather:this.#weather});
+   this.#log.append('reroll-half-start',{half:1,stock0:this.#rerolls[0],stock1:this.#rerolls[1]});
  }
  get clockPhase(){return this.#clock.phase;}
  get phase(){return this.#kick?'kick-event':this.#drive?.bonusActive?'bonus':this.#drive?.landingActive?'landing':this.#clock.phase;} get half(){return this.#clock.half;}
@@ -59,7 +62,7 @@ export class MatchSession {
    if(this.#drive&&!this.#drive.closed)throw new Error('Drive actif');
    if(this.#prepared)throw new Error('Placement déjà préparé');
    this.#collect();
-   if(this.#clock.phase==='half-time'){this.#clock.secondHalf();this.#rerolls=[3,3];this.#log.append('half-start',{half:2});this.#traceSession('half-clock-committed');}
+   if(this.#clock.phase==='half-time'){this.#recordRerollHalfEnd();this.#clock.secondHalf();this.#rerolls=[3,3];this.#log.append('half-start',{half:2});this.#log.append('reroll-half-start',{half:2,stock0:this.#rerolls[0],stock1:this.#rerolls[1]});this.#traceSession('half-clock-committed');}
    if(this.#clock.phase!=='setup')throw new Error('Match terminé');
    this.#prepared=true;
    return this.available();
@@ -129,5 +132,5 @@ export class MatchSession {
    const d=new Drive({observe:(operation,state,count)=>this.#observeDrive(operation,state,count),teams:this.#teams,first,seed:0,rngState:k.rngState,reviewSuccessfulRolls:true,weather:this.#weather,reversed:this.half===2,setup:k.setup,ballCell:k.landing??k.target,unavailable:this.#unavailable,rerolls:this.#rerolls,bribes:this.#bribes,kickoffPlacement:setup,kickoffLanding:{receiver,cell:k.landing},...(bonus?{bonusReceiver:receiver}:{}),...(applied?{kickoff:applied}:{}),onBonusEnd:()=>{this.#clock.beginDrive(receiver);return this.#clock.active!;},onTurnEnd:scorer=>{this.#clock.finish(scorer??undefined);return this.#clock.active;}});
    this.#drive=d;this.#kick=null;this.#prepared=false;return d;
  }
- finishFixture():void{if(this.#clock.phase!=='finished')throw new Error('Match non terminé');this.#collect();}
+ finishFixture():void{if(this.#clock.phase!=='finished')throw new Error('Match non terminé');this.#collect();this.#recordRerollHalfEnd();}
 }
