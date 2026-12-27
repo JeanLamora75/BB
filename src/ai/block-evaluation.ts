@@ -1,12 +1,16 @@
 import {neighbors} from '../index.js';
 import {blockPlan,blockOutcome,type BlockFace} from '../match/block.js';
 import {eligible,type TacticalView} from './paths.js';
+import {tacticalCoefficient,turnoverCoefficient} from './tactics.js';
 const FACE:readonly BlockFace[]=[0,1,2,2,3,4];
 export const blockPlayers=(v:TacticalView)=>v.players.map(p=>({id:p.id,side:p.side,cell:p.cell,standing:p.status==='standing',tackle:p.status==='standing',strength:p.player.profile.st,skills:p.player.profile.skills}));
 export function faceValue(v:TacticalView,a:number,b:number,f:BlockFace):number{
  const p=v.players.find(q=>q.id===a)!,q=v.players.find(q=>q.id===b)!;
  const o=blockOutcome(f,p.player.profile.skills,q.player.profile.skills);
- return (o.defenderDown?18+(v.ball.kind==='held'&&v.ball.player===b?65:0):0)+(o.push?3:0)-(o.attackerDown?90+(v.ball.kind==='held'&&v.ball.player===a?65:0):0);
+ const tactic=v.match?.tactic;
+ const targetCarrier=v.ball.kind==='held'&&v.ball.player===b;
+ const aggression=tacticalCoefficient(tactic,'aggression');
+ return (o.defenderDown?18*aggression+(targetCarrier?65:0):0)+(o.push?3*aggression:0)-(o.attackerDown?(90+(v.ball.kind==='held'&&v.ball.player===a?65:0))*turnoverCoefficient(tactic):0);
 }
 export function expectedBlock(v:TacticalView,a:number,b:number):number{
  const plan=blockPlan(blockPlayers(v),a,b),values=FACE.map(f=>faceValue(v,a,b,f));let total=0,count=0;
