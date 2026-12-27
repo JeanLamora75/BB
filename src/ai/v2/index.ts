@@ -55,8 +55,16 @@ export function playTurnV2(d: Drive, budget: SearchBudget, match?: MatchContext)
       if(d.tacticalView().blocked || d.activation) return result(false,'blocked');
       d.endTurn();return result(true,'turnover');
     }
-    // A stale or invalid decision must not be retried indefinitely.
-    if(execution.reason==='invalidated') return result(false,'invalidated');
+    // Replan only when an activation was actually consumed and the engine is ready.
+    const after=d.tacticalView();
+    if(after.blocked||after.activation)return result(false,'blocked');
+    const actorId='path' in decision?decision.path.player:decision.player;
+    const consumed=view.players.some(p=>p.id===actorId&&!p.activated)&&after.players.some(p=>p.id===actorId&&p.activated);
+    if(execution.reason==='invalidated'&&!consumed){
+      // No progress: retain diagnostic failure instead of retrying the same plan.
+      return result(false,'invalidated');
+    }
+    if(!consumed)return result(false,'invalidated');
   }
   return result(false,'safety-limit');
   }catch(e){return {...result(false,'exception'),error:e instanceof Error?e.message:String(e)};}
