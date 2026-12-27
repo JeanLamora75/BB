@@ -55,7 +55,10 @@ export function findPaths(v:TacticalView,id:number,budget:SearchBudget,conservat
   return start.ball?goalDistance(n.at):0;
  };
  // Give reliable carrier detours more opportunity within the existing search budget.
- const carrierRiskWeight=v.match?.tactic&&!v.bonus&&start.ball&&orientation==='objective'?8:4;
+ const tacticalObjective=Boolean(v.match?.tactic&&!v.bonus&&orientation==='objective');
+ // Apply the same reliability weight throughout a recovery search, avoiding
+ // a sudden penalty increase at the pickup transition.
+ const carrierRiskWeight=tacticalObjective&&(start.ball||v.ball.kind==='loose')?8:4;
  const priority=(n:Node)=>n.spent+2*objective(n)+(1-n.success)*carrierRiskWeight;
  const queue=[start],best=new Map<string,number>([[keyOf(start),start.success]]),paths=new Map<string,Path>();let exhausted=false;
  while(queue.length){
