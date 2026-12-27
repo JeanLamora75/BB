@@ -1,0 +1,32 @@
+# IA V2 — dossier de reprise BMAD
+Décision propriétaire du 27 décembre 2026. Amelia seule (bmad-agent-dev), BMAD 6.12.4. Ce document prévaut sur les anciennes consignes de reprise D08/R07. GitHub main source de vérité, Jira backlog. Français.
+
+## Mandat et contraintes
+Reconstruire la politique décisionnelle, pas le moteur LRB6. V1 conservée comme référence et adversaire, sans nouvelles retouches R07. R07.9 instrumentée mais non validée localement : ne pas demander son diagnostic. Aucun test, build ou benchmark à demander au propriétaire sur son PC pendant les développements intermédiaires. Écrire les tests au fil des lots, vérifier statiquement les interfaces et utiliser une exécution distante seulement si disponible et autorisée, sans prétendre avoir exécuté ce qui ne l'a pas été. Validation locale groupée en fin de développement, puis benchmark préliminaire et complet après accord. Risque accepté : défauts de compilation/intégration découverts tardivement. Pas de recherche web/avancée sans accord ; réutiliser les recherches existantes. Petits lots, une sous-étape à la fois, validation avant la suivante, pas de chargement global des skills, pas d'autre agent/workflow sans autorisation. Publier sur main comme précédemment, sans branche/PR non demandée. Mettre à jour ce dossier à chaque lot (état, commits, fichiers, décisions, tests écrits/non exécutés, prochaine étape). Aucun nouveau PDF permanent.
+
+## État de référence
+Dernier état V1 avant ouverture V2 : commit dafa08bf22a0082a9ce97773985c67726c01afb5 (documentation R07.9), code instrumentation 4470c20cbd980641ed4bd049d752f5f532f5afb3, e01cc6354546d2364f2d9b9bcb4f250c98bc1ca7, 5ffb31063c46b75a0918eba5451b41076874db68. Référence technique testée R07.8 : e3290356bbb0a9e800f84a891fd17ce58f82b4dc ; 30 tests réussis, 1 suspendu D08.6, 0 échec. R07.8 et R07.6 diagnostics identiques (six matchs humains, off_balanced/def_wall, seeds 1–3 deux receveurs : cinq 0-0, un TD, 35498 expansions, 275/480 décisions en possession primary end). R07.9 non testée, neutralité attendue non démontrée. Préliminaires 20 matchs D08.1.4 25% 0-0/19 TD, D08.1.7 30%/18, D08.3 35%/16, D08.4–6 et D08.7 55%/10. Ne pas comparer directement les échantillons de 6, 20 et 960 matchs. Historique complet D07.6 59,69% 0-0 sur 960 ; objectif historique 10–15%, à confirmer sur protocole stable. Pas de causalité démontrée pour chaque régression.
+
+## Recherche déjà disponible
+Lire les sections utiles de blood-bowl-tactical-research.md, pas de nouvelle recherche par défaut. LRB6 normatif, Bot Bowl éditions différentes à adapter. Scripted Bot : priorités explicites, actions certaines, TD, récupération, cage, blocages, réévaluation. GrodBot : intentions et chemins orientés objectifs ; ne pas prétendre avoir son code original. Sources et limites dans le dossier de recherche. Leçons : une somme de valeurs marginales ne constitue pas un plan ; protéger le ballon est un moyen, pas une fin. R07.6–8 a conservé le classement local et ajouté des exceptions ; coordination bornée jamais observée comme amélioration. Ne pas simplement recopier les coefficients ni réduire globalement le risque.
+
+## Architecture cible (orientation validée, détails à concevoir)
+Analyse stratégique (score, temps, possession, distance, mobilité), intention explicite (marquer, récupérer, avancer, protéger, attaquer porteur adverse, défendre), génération de plans légaux bornés, choix d'une action, exécution réelle, réévaluation après chaque action/dé. Priorités contextuelles plutôt qu'ordre rigide universel ; ne pas retarder un TD certain, ni supposer réussite des dés ou seconde activation. Évaluer risque immédiat et exposition future séparément. Préparation collective vers destination légale, sans obstruction, avec budget déterministe. V2 indépendante, sélection explicite V1/V2, V1 par défaut jusqu'à validation. Réutiliser moteur, règles, compétences, dés, exécuteur, chemins (auditer), relances (réévaluer), infrastructure benchmark. Ne pas modifier le moteur réglementaire sans nécessité démontrée et accord.
+
+## Points d'entrée techniques
+src/ai/paths.ts (TacticalView, Path, SearchBudget, eligible, findPaths ; A250 B1000 C3000), policy-a.ts (candidates, Decision, playTurn, résolution), search.ts (search, diagnoseTurn, projectMove), evaluation.ts, offense.ts, block-evaluation.ts, rerolls.ts, fallback.ts, tactics.ts, match.ts, lineup.ts. Lire uniquement interfaces nécessaires au lot ; ne pas présumer signatures actuelles. scripts/bb-ai-offense-diagnostic.mjs (six matchs), scripts/bb-tactical-benchmark.mjs (vérifier options avant validation), tests/match-rerolls.test.mjs et tests/benchmark-telemetry.test.mjs. D08.6 test suspendu à ne réactiver que si comportement réellement restauré. Secours V1 a son budget séparé ; définir explicitement budget total V2 et mesurer toutes expansions, sans cacher coût des projections.
+
+## Feuille de route validée
+- V2.01 : figer référence V1, inventorier seulement interfaces indispensables, définir protocole comparatif et mode de coexistence. Référence documentaire ci-dessus déjà identifiée ; aucune copie massive ni modification moteur nécessaire. 
+- V2.02 : formaliser intentions, priorités contextuelles, critères de transition et invariants à partir des recherches existantes.
+- V2.03 : concevoir architecture, contrats, budget, intégration et télémétrie.
+- V2.04 : offensive minimale (TD, récupération, progression sûre et gestion temps).
+- V2.05 : défensive minimale.
+- V2.06 : préparer confrontations V1/V2, alternance côtés/receveurs, seeds fixes et scénarios ; écrire harness/tests, ne pas demander exécution locale.
+- V2.07 : coordination collective.
+- V2.08 : stratégies avancées.
+- V2.09 : finaliser et optimiser statiquement, tests et critères prêts.
+- V2.10 : validation groupée finale (build, tests, confrontations préliminaires puis 960 matchs après accord), analyser et corriger si nécessaire. Mesurer TD, 0-0, victoire contre V1, turnovers, pertes, progression, fins prématurées, activations, relances, temps, budget, déterminisme, légalité. Les étapes intermédiaires sont validées par revue de conception/code, pas par benchmarks locaux. Aucune affirmation d'efficacité avant résultats.
+
+## Reprise
+Prochaine conversation : activer Amelia seule, lire ce dossier, commencer uniquement V2.01. Ne pas reprendre D08/R07, ne pas demander diagnostic-r079. Soumettre le résultat V2.01 avant V2.02. Aucun changement de code V2 réalisé au moment de ce document. Aucun nouveau test local demandé.
