@@ -84,6 +84,9 @@ export function chooseDefense(view:TacticalView,budget:SearchBudget,allowSupport
  const coverage=(v:TacticalView)=>targets.filter(c=>zones(v,v.side,c)>0||v.players.some(p=>p.side===v.side&&p.cell===c)).length;
  const base=coverage(view),adjacent=threat.adjacentDefenders.length;
  const attackers=units.filter(p=>p.status==='standing'&&neighbors(p.cell!).includes(threat.carrierCell));
+ const baselineOdds=new Map<number,ReturnType<typeof carrierBlockOdds>>();
+ const forward=new Set(threat.forwardCells);
+ const adjacentCells=new Set(neighbors(threat.carrierCell));
  let bestBlitz:Extract<DefensiveDecision,{kind:'blitz'}>|undefined;
  let preparation:Extract<DefensiveDecision,{kind:'move'}>|undefined;
  let best:Extract<DefensiveDecision,{kind:'move'}>|undefined;
@@ -96,7 +99,10 @@ export function chooseDefense(view:TacticalView,budget:SearchBudget,allowSupport
   truncated ||= paths.exhausted;
   for(const path of paths.paths){
    if(!budget.take()){truncated=true;break;}
-   if(path.success<0.75)continue;
+   if(path.success<0.75||!path.steps.length)continue;
+   // Only changes to local coverage or carrier contact can improve this policy.
+   const affects=(at:number)=>forward.has(at)||neighbors(at).some(c=>forward.has(c))||adjacentCells.has(at);
+   if(!affects(path.destination)&&!affects(p.cell!))continue;
    const projected:TacticalView={...view,players:view.players.map(q=>q.id===p.id?{...q,cell:path.destination,status:'standing' as const}:q)};
    if(path.steps.length>0&&!view.used.includes('blitz')&&carrier.status==='standing'&&path.spent<p.player.profile.ma&&neighbors(path.destination).includes(threat.carrierCell)){
     const actor=projected.players.find(q=>q.id===p.id)!;
@@ -112,7 +118,8 @@ export function chooseDefense(view:TacticalView,budget:SearchBudget,allowSupport
     for(const attacker of attackers){
      if(attacker.id===p.id)continue;
      if(!budget.take())break;
-     const before=carrierBlockOdds(view,attacker,carrier);
+     let before=baselineOdds.get(attacker.id);
+     if(!before){before=carrierBlockOdds(view,attacker,carrier);baselineOdds.set(attacker.id,before);}
      const after=carrierBlockOdds(projected,attacker,carrier);
      if(after.success<strategy.attackMinimum||after.turnover>maximumTurnover+1e-9||after.success<=before.success||after.turnover>before.turnover)continue;
      const gain=after.success-before.success;
