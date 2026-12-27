@@ -247,6 +247,11 @@ export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
  // Prefer useful risk-free preparation over a marginally better risky carrier action.
  // Never delay an immediate scoring route or override a decisive transfer.
  const ranked=options.sort((a,b)=>b.value-a.value);
+ // R07.8: bounded two-action preparation, only when ordinary policy would stop.
+ if(ranked[0]?.kind==='end'){
+  const prepared=coordinatedAdvance(v,ranked,budget);
+  if(prepared)return [prepared,...ranked.filter(option=>option!==prepared)];
+ }
  const best=ranked[0];
  if(v.match?.tactic&&!v.bonus&&held?.side===v.side&&best?.kind==='move'&&best.path.player===held.id&&best.path.success<1&&coords(best.path.destination)[0]!==v.attackX){
   const preparation=ranked.findIndex(option=>option.kind==='move'&&option.path.player!==held.id&&!option.path.hasBall&&option.path.success===1&&option.value>0&&option.value>=best.value*.85);
@@ -266,6 +271,31 @@ export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
  return ranked;
 }
 // Prefer useful safe support before optional contact, not before opening the carrier's lane.
+export function coordinatedAdvance(v:TacticalView,options:readonly Decision[],budget:SearchBudget):Decision|null{
+ if(!v.match?.tactic||v.bonus||v.ball.kind!=='held')return null;
+ const id=v.ball.player,carrier=v.players.find(p=>p.id===id);
+ if(!carrier||carrier.side!==v.side||carrier.cell===null||!eligible(v,carrier))return null;
+ const origin=carrier.cell,forward=(at:number)=>Math.abs(coords(origin)[0]-v.attackX)-Math.abs(coords(at)[0]-v.attackX);
+ const moves=options.filter((o):o is Extract<Decision,{kind:'move'}>=>o.kind==='move'&&o.path.success===1);
+ const routes=moves.filter(o=>o.path.player===id&&o.path.hasBall&&forward(o.path.destination)>0).slice(0,4);
+ const supports=moves.filter(o=>o.path.player!==id&&!o.path.hasBall).slice(0,12);
+ let best:Decision|null=null,bestGain=0,checked=0;
+ for(const route of routes)for(const support of supports){
+  if(checked>=24||!budget.take())return best;
+  checked++;
+  const at=support.path.destination,target=route.path.destination;
+  if(distance(at,target)!==1||route.path.steps.some(step=>step.kind!=='stand'&&step.to===at))continue;
+  const actor=v.players.find(p=>p.id===support.path.player);
+  if(!actor||actor.cell===null||!eligible(v,actor))continue;
+  const projected:TacticalView={...v,players:v.players.map(p=>p.id===actor.id?{...p,cell:at,status:'standing' as const,activated:true}:p)};
+  const gain=carrierSafety(projected,carrier,target)-carrierSafety(v,carrier,target);
+  if(gain<=0)continue;
+  const next=evaluatePath(projected,route.path).total;
+  const combined=support.value+next;
+  if(next>0&&combined>bestGain){bestGain=combined;best=support;}
+ }
+ return best;
+}
 export function offensivePreparation(v:TacticalView,preparation:Decision,contact:Decision):boolean{
  if(!v.match?.tactic||v.bonus||v.ball.kind!=='held'||v.match.turns[v.side]>=(v.match.turnsPerHalf??8))return false;
  if(contact.kind!=='block'&&contact.kind!=='blitz')return false;
