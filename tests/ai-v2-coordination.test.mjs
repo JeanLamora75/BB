@@ -18,3 +18,11 @@ test('V2 support geometry respects pitch boundary',()=>{
  const s=assessSupport({side:0,players:[p(0,0,9,0)]},0,cell(10,0));
  assert.equal(s.openCorners.length,2);assert.equal(s.exposedApproaches,5);
 });
+
+import {chooseSupport} from '../dist/ai/v2/coordination.js';
+import {SearchBudget} from '../dist/ai/paths.js';
+test('V2 support respects exhausted budget',()=>{
+ const view={side:0,players:[p(0,0,9,7),p(1,0,8,6)]};
+ const carrier={player:0,destination:cell(10,7),steps:[{kind:'step',to:cell(10,7)}]};
+ assert.equal(chooseSupport(view,carrier,new SearchBudget(0)),null);
+});
