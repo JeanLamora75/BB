@@ -143,3 +143,41 @@ test('reliable forward carrier progress earns a bounded breach bonus',()=>{
   assert.equal(evaluatePath(v,path(attackX===25?13:12,0)).lane,0);
  }
 });
+
+test('loose ball support anticipates nearby threats without redundant marking',()=>{
+ for(const attackX of [25,0]){
+  const dir=attackX===25?1:-1,ball=cell(10,7),at=cell(10+dir,7);
+  const unit={id:0,side:0,cell:cell(10,10),status:'standing'};
+  const threat={id:16,side:1,cell:cell(10+2*dir,7),status:'standing'};
+  const v={...view('off_balanced',attackX),ball:{kind:'loose',cell:ball},players:[unit,threat]};
+  assert.equal(recoverySupport(v,0,at),4);
+  assert.equal(recoverySupport({...v,players:[unit]},0,at),0);
+  assert.ok(recoverySupport({...v,players:[unit,threat,{id:1,side:0,cell:cell(10+dir,8),status:'standing'}]},0,at)<4);
+  assert.equal(recoverySupport({...v,match:undefined},0,at),0);
+ }
+});
+test('pickup destination protection rewards screened threats',()=>{
+ for(const attackX of [25,0]){
+  const dir=attackX===25?1:-1,ball=cell(10,7);
+  const unit={id:0,side:0,cell:cell(10-dir,7),status:'standing',spent:0,activated:false,player:{profile:{ma:6}}};
+  const threat={id:16,side:1,cell:cell(10+2*dir,7),status:'standing'};
+  const screen={id:1,side:0,cell:cell(10+2*dir,8),status:'standing'};
+  const v={...view('off_balanced',attackX),ball:{kind:'loose',cell:ball},players:[unit,threat]};
+  const p={player:0,destination:ball,steps:[{kind:'step',to:ball}],spent:1,success:1,hasBall:true};
+  assert.ok(evaluatePath({...v,players:[unit,threat,screen]},p).protection>evaluatePath(v,p).protection);
+ }
+});
+test('counterattack bonus counts only forward progress after pickup and is capped',()=>{
+ for(const attackX of [25,0]){
+  const dir=attackX===25?1:-1,ball=cell(10,7);
+  const unit={id:0,side:0,cell:cell(10-2*dir,7),status:'standing',spent:0,activated:false,player:{profile:{ma:6}}};
+  const v={...view('off_balanced',attackX),ball:{kind:'loose',cell:ball},players:[unit]};
+  const lane=(dx,context=v)=>evaluatePath(context,{player:0,destination:cell(10+dx*dir,7),steps:[],spent:Math.abs(dx)+2,success:1,hasBall:true}).lane;
+  assert.equal(lane(0),0);
+  assert.equal(lane(-1),0);
+  assert.equal(lane(2),4);
+  assert.equal(lane(4),8);
+  assert.equal(lane(5),8);
+  assert.equal(lane(2,{...v,match:undefined}),0);
+ }
+});
