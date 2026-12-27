@@ -261,15 +261,17 @@ export function resolveBlockA(d:Drive,match?:MatchContext,actionValue=0):void{
   const carrier=v.ball.kind==='held'&&(v.ball.player===a.id||v.ball.player===b.target);
   const available=!b.retried&&v.teamRerollAvailable;
   const improvement=available?expectedBlock(v,a.id,b.target)-values[index]!:0;
-  const sufficient=improvement>(remaining<=1?0:Math.min(80,20*remaining/Math.max(1,d.rerolls[v.side])));
-  // Do not reserve a reroll for a future turn if the stock covers every remaining turn.
-  const surplus=!v.bonus&&!!match&&d.rerolls[v.side]>=remaining;
-  const strategic=carrier||remaining<=2||actionValue>10||surplus;
-  const retry=available&&sufficient&&strategic;
-  const reason=retry?'team_used':b.retried?'already_retried':!available?(d.teamRetryUnavailableReason(a.id)??'rule_forbidden'):!sufficient?'insufficient_gain':'strategic_reserve';
   const safeFaces=([0,1,2,2,3,4] as const).filter(f=>!blockOutcome(f,actor.player.profile.skills,target.player.profile.skills).attackerDown).length/6;
   const chance=b.plan.chooser===v.side?1-(1-safeFaces)**b.plan.dice:safeFaces**b.plan.dice;
-  d.recordAiRetryDecision({player:a.id,check:'block',decision:retry?'team':'decline',reason,stock:d.rerolls[v.side],remaining,unactivated:v.players.filter(q=>q.side===v.side&&q.cell!==null&&!q.activated&&(q.status==='standing'||q.status==='prone')).length,chance,possession:v.ball.kind==='held'&&v.ball.player===a.id,bonus:v.bonus});
+  const unactivated=v.players.filter(q=>q.id!==a.id&&q.side===v.side&&q.cell!==null&&!q.activated&&(q.status==='standing'||q.status==='prone')).length;
+  const activationBonus=chance*Math.min(50,unactivated*5);
+  const sufficient=improvement+activationBonus>(remaining<=1?0:Math.min(80,20*remaining/Math.max(1,d.rerolls[v.side])));
+  // Do not reserve a reroll for a future turn if the stock covers every remaining turn.
+  const surplus=!v.bonus&&!!match&&d.rerolls[v.side]>=remaining;
+  const strategic=carrier||remaining<=2||actionValue+activationBonus>10||surplus;
+  const retry=available&&sufficient&&strategic;
+  const reason=retry?'team_used':b.retried?'already_retried':!available?(d.teamRetryUnavailableReason(a.id)??'rule_forbidden'):!sufficient?'insufficient_gain':'strategic_reserve';
+  d.recordAiRetryDecision({player:a.id,check:'block',decision:retry?'team':'decline',reason,stock:d.rerolls[v.side],remaining,unactivated,chance,possession:v.ball.kind==='held'&&v.ball.player===a.id,bonus:v.bonus});
   if(retry){
    d.rerollBlock();b=d.blockPending!;values=b.faces.map(f=>faceValue(v,a.id,b!.target,f));index=0;
    for(let i=1;i<values.length;i++)if(b.plan.chooser===v.side?values[i]!>values[index]!:values[i]!<values[index]!)index=i;
