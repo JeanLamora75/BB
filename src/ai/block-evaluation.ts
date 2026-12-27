@@ -1,6 +1,6 @@
 import {coords,neighbors} from '../index.js';
 import {blockPlan,blockOutcome,type BlockFace} from '../match/block.js';
-import {eligible,type TacticalView} from './paths.js';
+import {eligible,occupancy,type TacticalView} from './paths.js';
 import {tacticalCoefficient,turnoverCoefficient} from './tactics.js';
 const FACE:readonly BlockFace[]=[0,1,2,2,3,4];
 export const blockPlayers=(v:TacticalView)=>v.players.map(p=>({id:p.id,side:p.side,cell:p.cell,standing:p.status==='standing',tackle:p.status==='standing',strength:p.player.profile.st,skills:p.player.profile.skills}));
@@ -14,7 +14,19 @@ export function carrierLaneValue(v:TacticalView,target:number):number{
  const dx=(x-cx)*(v.attackX===25?1:-1),dy=Math.abs(y-cy);
  const immediate=Math.abs(dx)<=1&&dy<=1?12:0;
  const forward=dx>=1&&dx<=Math.min(4,carrier.player.profile.ma)&&dy<=1?10:0;
- return (immediate+forward)*tacticalCoefficient(v.match.tactic,'cohesion');
+ // Count free forward squares whose tackle pressure this knockdown removes.
+ const next=cx+(v.attackX===25?1:-1);
+ let opened=0;
+ if(next>=0&&next<=25){
+  const marked=neighbors(opponent.cell);
+  for(let lateral=-1;lateral<=1;lateral++){
+   const yy=cy+lateral;
+   if(yy<0||yy>14)continue;
+   const at=yy*26+next;
+   if(!occupancy(v,at,carrier.id)&&marked.includes(at))opened+=lateral===0?4:2;
+  }
+ }
+ return (immediate+forward+opened)*tacticalCoefficient(v.match.tactic,'cohesion');
 }
 export function faceValue(v:TacticalView,a:number,b:number,f:BlockFace):number{
  const p=v.players.find(q=>q.id===a)!,q=v.players.find(q=>q.id===b)!;
