@@ -4,7 +4,7 @@ import {supportPosition,carrierSafety,receivingPosition,offensiveUrgency,offensi
 import {defensiveGain} from './defense.js';
 import {assistGain} from './block-evaluation.js';
 import {tacticalCoefficient,turnoverCoefficient} from './tactics.js';
-export const EVALUATION_VERSION='tactical-v7';
+export const EVALUATION_VERSION='tactical-v8';
 export const WEIGHTS=Object.freeze({touchdown:1000,recovery:180,progress:6,protection:5,pressure:7,approach:3,standing:8,turnover:90,movement:.25});
 const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,v]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-v));};
 const advance=(at:number,attackX:number)=>Math.abs(coords(at)[0]-attackX);
@@ -24,7 +24,7 @@ export function evaluatePath(v:TacticalView,p:Path):Evaluation{
  let protection=0,receiving=0,pressure=0,coverage=0,approach=0;
  if(p.hasBall)protection=carrierSafety(v,unit,to)-carrierSafety(v,unit,from);
  else if(ownCarrier&&held?.cell!=null&&!carrier){
-  protection=supportPosition(v,held,to)-(unit.status==='standing'?supportPosition(v,held,from):0);
+  protection=supportPosition(v,held,to,unit.id)-(unit.status==='standing'?supportPosition(v,held,from,unit.id):0);
   receiving=receivingPosition(v,unit,held,to)-(unit.status==='standing'?receivingPosition(v,unit,held,from):0);
  }
  if(held?.side===enemy&&held.cell!==null){
