@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {TEAMS} from '../dist/index.js';
+import {simulateMatch} from '../dist/ai/match.js';
 import {rerollStockMetrics} from '../scripts/bb-benchmark-reroll-stock.mjs';
 const e=(type,data={})=>({type,data});
 const owner=id=>Number.isInteger(id)?Math.floor(id/16):null;
@@ -29,4 +31,18 @@ test('stock: attribute opponent consumption separately',()=>{
  const events=[start(1),e('turn-start',{side:1}),dice(16),e('turn-end'),end(1,3,2)];
  assert.equal(rerollStockMetrics(events,0,owner).halves[1].consumedDice,0);
  assert.equal(rerollStockMetrics(events,1,owner).halves[1].consumedDice,1);
+});
+
+test('stock: compiled match emits complete and balanced half accounting',()=>{
+ const m=simulateMatch([TEAMS[0],TEAMS[0]],['A','A'],42,0);
+ for(const type of ['reroll-half-start','reroll-half-end'])assert.deepEqual(m.events.filter(e=>e.type===type).map(e=>e.data.half),[1,2],type+' missing or duplicated; rebuild with pnpm run build');
+ for(const side of [0,1]){
+  const a=rerollStockMetrics(m.events,side,owner);
+  assert.equal(a.unattributedConsumption,0);assert.equal(a.invalidEvents,0);
+  assert.deepEqual(Object.keys(a.halves),['1','2']);
+  for(const h of Object.values(a.halves)){
+   assert.equal(h.started,1);assert.equal(h.ended,1);assert.equal(h.balanced,1);assert.equal(h.imbalanced,0);assert.equal(h.stockMismatches,0);
+   assert.equal(h.initialStock+h.gains-h.consumedDice-h.consumedBlock,h.remainingStock);
+  }
+ }
 });
