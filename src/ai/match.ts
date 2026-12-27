@@ -7,6 +7,11 @@ import {settleDice} from './policy-a.js';
 import {teamStats} from '../stats/team.js';
 import {ReplayRecorder,makeReplay,type ReplayEnvelope,type ReplayFrame} from '../replay/replay.js';
 import {lineupSetup,selectFormation,snapshotLineup,type MatchLineup,type SavedFormation} from './lineup.js';
+import { AI_CONFIG, SearchBudget } from './paths.js';
+import { playTurnV2, type OffensiveTurnResult } from './v2/index.js';
+export type AiVersion='V1'|'V2';
+export type MatchAiOptions=Readonly<{versions:readonly [AiVersion,AiVersion]}>;
+export type V2MatchTurnDiagnostic=OffensiveTurnResult & {readonly half:number;readonly step:number;readonly side:Side;readonly bonus:boolean;readonly turnCounters:readonly number[]};
 const other=(s:Side):Side=>s===0?1:0;
 const formation=[[12,5],[12,7],[12,9],[10,3],[10,11],[9,5],[9,9],[7,7],[6,4],[6,10],[4,7]] as const;
 export function autoSetup(available:readonly number[],physical:Side):Placement[]{
@@ -27,9 +32,12 @@ export type MatchTurnDiagnostic=TurnDiagnostic & {readonly half:number;readonly 
 export class MatchDiagnosticError extends Error {
  constructor(message:string,readonly diagnostics:readonly MatchTurnDiagnostic[],readonly phase:string,readonly step:number,readonly partial:{events:ReturnType<MatchSession['events']>;frames:readonly ReplayFrame[];score:readonly number[];turns:readonly number[]}|null=null){super(message);this.name='MatchDiagnosticError';}
 }
-export type MatchDiagnostic={score:readonly number[];turns:readonly number[];steps:number;expanded:number;events:ReturnType<MatchSession['events']>;statistics:ReturnType<typeof teamStats>;aiDiagnostics:readonly MatchTurnDiagnostic[];replay:ReplayEnvelope};
+export type MatchDiagnostic={score:readonly number[];turns:readonly number[];steps:number;expanded:number;events:ReturnType<MatchSession['events']>;statistics:ReturnType<typeof teamStats>;aiDiagnostics:readonly MatchTurnDiagnostic[];v2Diagnostics?:readonly V2MatchTurnDiagnostic[];aiVersions?:readonly [AiVersion,AiVersion];replay:ReplayEnvelope};
 export type MatchProgress={readonly half:number;readonly turns:readonly number[];readonly phase:string;readonly step:number};
-export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,Level],seed:number,receiver:Side,onProgress?:(progress:MatchProgress)=>void,turnsPerHalf=8,lineups?:readonly [MatchLineup,MatchLineup]):MatchDiagnostic{
+export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,Level],seed:number,receiver:Side,onProgress?:(progress:MatchProgress)=>void,turnsPerHalf=8,lineups?:readonly [MatchLineup,MatchLineup],aiOptions?:MatchAiOptions):MatchDiagnostic{
+ const versions=aiOptions?.versions??(['V1','V1'] as const);
+ if(versions.length!==2||versions.some(v=>v!=='V1'&&v!=='V2'))throw new Error('Versions IA invalides');
+ const v2Diagnostics:V2MatchTurnDiagnostic[]=[];
  const s=new MatchSession(teams,seed,receiver,turnsPerHalf);let expanded=0;const aiDiagnostics:MatchTurnDiagnostic[]=[];const recorder=new ReplayRecorder(s);
  const snapshots=lineups?[snapshotLineup(teams[0],lineups[0]),snapshotLineup(teams[1],lineups[1])] as const:undefined;
  let active:readonly [SavedFormation,SavedFormation]|undefined;
@@ -39,7 +47,7 @@ export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,
   const phase=s.phase;
   try{
   onProgress?.({half:s.half,turns:[...s.turns],phase,step:steps});
-  if(s.phase==='finished'){s.finishFixture();const events=s.events(),score=s.score;recorder.capture('match-end');const result={score,turns:s.turns,steps,expanded,events,statistics:teamStats(events,teams,score),aiDiagnostics};return {...result,replay:makeReplay(teams,levels,seed,receiver,result,recorder.frames(),turnsPerHalf)};}
+  if(s.phase==='finished'){s.finishFixture();const events=s.events(),score=s.score;recorder.capture('match-end');const result={score,turns:s.turns,steps,expanded,events,statistics:teamStats(events,teams,score),aiDiagnostics,...(aiOptions?{aiVersions:versions,v2Diagnostics}: {})};return {...result,replay:makeReplay(teams,levels,seed,receiver,result,recorder.frames(),turnsPerHalf)};}
   if(s.phase==='setup'||s.phase==='half-time'){
    const available=s.prepare();recorder.capture('prepare');if(!available[0].length||!available[1].length){s.emptyRestart();recorder.capture('empty-restart');continue;}
    const physical=s.half===2?other(s.receiver):s.receiver;
@@ -59,6 +67,14 @@ export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,
   if(d.landingActive){settleLanding(d);continue;}
   const half=s.half,turnCounters=s.turns;
   const tactic=active?.[d.side];
+  if(versions[d.side]==='V2'){
+   const side=d.side,bonus=d.bonusActive;
+   const result=playTurnV2(d,new SearchBudget(AI_CONFIG[levels[side]].budget),{half,turns:turnCounters,score:s.score,turnsPerHalf});
+   expanded+=result.used;
+   v2Diagnostics.push({...result,half,step:steps,side,bonus,turnCounters});
+   if(!result.ended)throw new MatchDiagnosticError('Tour V2 bloqué : '+result.reason,aiDiagnostics,phase,steps,partial());
+   d.assertConsistent();continue;
+  }
   const result=diagnoseTurn(d,levels[d.side],undefined,{half,turns:turnCounters,score:s.score,turnsPerHalf,...(tactic?{tactic}:{})});expanded+=result.expanded;
   aiDiagnostics.push({...result,half,step:steps,turnCounters,...(tactic?{strategyId:tactic.strategyId}:{})});
   if(!result.ended)throw new MatchDiagnosticError('Tour bloqué : '+(result.error??result.reason),aiDiagnostics,phase,steps,partial());
