@@ -83,3 +83,16 @@ test('AI cannot reroll an adverse block without stock',()=>{
  assert.equal(d.rerolls[0],0);
  assert.equal(d.turnover,true);
 });
+
+const thirdLast={half:1,turns:[6,5],score:[0,0],turnsPerHalf:8};
+test('AI spends surplus stock on an adverse block with low action value',()=>{
+ const d=adverseBlock(losingSeed(),3);
+ resolveBlockA(d,thirdLast,0);
+ assert.equal(d.rerolls[0],2);
+});
+test('AI preserves scarce stock on an adverse block with low action value',()=>{
+ const d=adverseBlock(losingSeed(),2);
+ resolveBlockA(d,thirdLast,0);
+ assert.equal(d.rerolls[0],2);
+ assert.equal(d.turnover,true);
+});
