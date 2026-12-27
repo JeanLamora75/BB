@@ -170,3 +170,28 @@ test('AI prefers safe offensive support before optional contact without delaying
  const blitz={kind:'blitz',target:16,value:10,path:{...prep.path,player:2}};
  assert.equal(offensivePreparation(view,prep,blitz),false);
 });
+
+import {choosePush} from '../dist/ai/policy-a.js';
+import {planPush} from '../dist/match/push.js';
+test('AI chooses a legal push away from its carrier',()=>{
+ const players=[
+  {id:0,side:0,cell:cell(10,7),status:'standing'},
+  {id:1,side:0,cell:cell(10,9),status:'standing'},
+  {id:16,side:1,cell:cell(11,7),status:'standing'}];
+ const v={side:0,attackX:25,bonus:false,ball:{kind:'held',player:1},players};
+ const choices=choosePush(v,0,16);
+ const plan=planPush(players.map(p=>({...p,standing:true})),0,16,choices,false);
+ assert.equal(plan.steps[0].to,cell(12,6));
+});
+test('AI avoids pushing its own carrier into the crowd',()=>{
+ const players=[
+  {id:0,side:0,cell:cell(10,2),status:'standing'},
+  {id:1,side:0,cell:cell(9,0),status:'standing'},
+  {id:2,side:0,cell:cell(10,0),status:'standing'},
+  {id:3,side:0,cell:cell(11,0),status:'standing'},
+  {id:16,side:1,cell:cell(10,1),status:'standing'}];
+ const v={side:0,attackX:25,bonus:false,ball:{kind:'held',player:1},players};
+ const choices=choosePush(v,0,16);
+ const plan=planPush(players.map(p=>({...p,standing:true})),0,16,choices,false);
+ assert.ok(!plan.steps.some(p=>p.id===1&&p.to===null));
+});
