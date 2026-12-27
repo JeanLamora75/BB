@@ -250,7 +250,7 @@ export function settleDice(d:Drive,match?:MatchContext,actionValue=0):void{
  }
  if(d.pending)throw new Error('Résolution des dés non terminée');
 }
-function resolveBlockA(d:Drive,match?:MatchContext,actionValue=0):void{
+export function resolveBlockA(d:Drive,match?:MatchContext,actionValue=0):void{
  let b=d.blockPending;const a=d.activation;if(!b||!a)throw new Error('Blocage absent');
  const view=d.tacticalView(),v=match?{...view,match}:view,actor=d.player(a.id),target=d.player(b.target);
  let values=b.faces.map(f=>faceValue(v,a.id,b!.target,f));
