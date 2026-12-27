@@ -29,19 +29,21 @@ export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSup
     if (ball.kind !== 'loose') return a.id-b.id;
     return recoveryPriority(view,a,ball.cell)-recoveryPriority(view,b,ball.cell)||a.id-b.id;
   });
+  // Reserve receiver evaluations before searching carrier paths.
+  const transferReserve=context.possession==='own'?Math.min(Math.floor(budget.remaining/4),view.players.filter(p=>p.side===view.side&&p.id!==context.carrierId&&p.status==='standing'&&p.cell!==null).length):0;
   const candidates: Candidate[] = [];
   let truncated = false;
   for (let i=0;i<units.length;i++) {
     const p = units[i]!;
-    if (budget.remaining < 2) {truncated=true;break;}
+    if (budget.remaining-transferReserve < 2) {truncated=true;break;}
     // Reserve work for candidate evaluation and subsequent players.
-    const share = Math.floor(budget.remaining/(units.length-i));
+    const share = Math.floor((budget.remaining-transferReserve)/(units.length-i));
     const local = new SearchBudget(Math.max(1,Math.floor(share/2)));
     const result = findPaths(view,p.id,local);
     for(let n=0;n<local.used;n++) budget.take();
     truncated ||= result.exhausted;
     for (const path of result.paths) {
-      if (!budget.take()) {truncated=true;break;}
+      if (budget.remaining<=transferReserve || !budget.take()) {truncated=true;break;}
       if (!path.hasBall || path.success <= 0) continue;
       const goal = distance(path.destination);
       const intention = goal === 0 ? 'SCORE' : context.possession === 'loose' ? 'RECOVER_BALL' : 'ADVANCE_BALL';
