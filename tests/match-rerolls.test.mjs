@@ -108,3 +108,45 @@ test('AI values remaining teammates when deciding an adverse block reroll',()=>{
  assert.equal(few.rerolls[0],2);
  assert.equal(many.rerolls[0],1);
 });
+
+import {recoveryPreparation} from '../dist/ai/policy-a.js';
+
+function preparationFixture(){
+ const target=cell(10,7);
+ const v={side:0,bonus:false,ball:{kind:'loose',cell:target},
+  match:{half:1,turns:[4,3],turnsPerHalf:8,score:[0,0],tactic:{}},
+  players:[{id:0,side:0,cell:cell(7,7),status:'standing'},
+   {id:1,side:0,cell:cell(8,9),status:'standing'},
+   {id:16,side:1,cell:cell(11,7),status:'standing'}]};
+ const prep={kind:'move',value:10,path:{player:1,destination:cell(9,8),steps:[{kind:'step',to:cell(9,8)}],spent:1,success:1,hasBall:false}};
+ const pickup={kind:'move',value:50,path:{player:0,destination:target,steps:[{kind:'step',to:cell(8,7)},{kind:'step',to:cell(9,7)},{kind:'step',to:target}],spent:3,success:2/3,hasBall:true}};
+ return {v,prep,pickup};
+}
+test('AI permits useful safe preparation before a contested pickup',()=>{
+ const {v,prep,pickup}=preparationFixture();
+ assert.equal(recoveryPreparation(v,prep,pickup),true);
+});
+test('AI does not delay a reliable pickup or a pickup below the rescue threshold',()=>{
+ const {v,prep,pickup}=preparationFixture();
+ for(const success of [.8,1,.49])assert.equal(recoveryPreparation(v,prep,{...pickup,path:{...pickup.path,success}}),false);
+});
+test('AI rejects risky preparation and preserves the recoverer',()=>{
+ const {v,prep,pickup}=preparationFixture();
+ for(const path of [{...prep.path,success:5/6},{...prep.path,player:0},{...prep.path,hasBall:true}])
+  assert.equal(recoveryPreparation(v,{...prep,path},pickup),false);
+});
+test('AI rejects preparation blocking the recovery route',()=>{
+ const {v,prep,pickup}=preparationFixture();
+ assert.equal(recoveryPreparation(v,{...prep,path:{...prep.path,destination:cell(9,7)}},pickup),false);
+});
+test('AI does not delay recovery on the final turn or during a kickoff bonus',()=>{
+ const {v,prep,pickup}=preparationFixture();
+ assert.equal(recoveryPreparation({...v,match:{...v.match,turns:[8,7]}},prep,pickup),false);
+ assert.equal(recoveryPreparation({...v,bonus:true},prep,pickup),false);
+});
+test('AI rejects unnecessary protection of an uncontested or already covered ball',()=>{
+ const {v,prep,pickup}=preparationFixture();
+ assert.equal(recoveryPreparation({...v,players:v.players.filter(p=>p.side===0)},prep,pickup),false);
+ const guards=[{id:2,side:0,cell:cell(10,6),status:'standing'},{id:3,side:0,cell:cell(10,8),status:'standing'}];
+ assert.equal(recoveryPreparation({...v,players:[...v.players,...guards]},prep,pickup),false);
+});
