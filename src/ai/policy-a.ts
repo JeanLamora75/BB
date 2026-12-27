@@ -6,7 +6,7 @@ import {planPush} from '../match/push.js';
 import {AI_CONFIG,SearchBudget,eligible,findPaths,type TacticalView,type Path,type MatchContext} from './paths.js';
 import {offensiveUrgency,skillChance,carrierSafety,offensiveLaneGain} from './offense.js';
 import {chooseRetry} from './rerolls.js';
-import {expectedBlock,faceValue} from './block-evaluation.js';
+import {expectedBlock,faceValue,carrierLaneValue} from './block-evaluation.js';
 import {evaluatePath,WEIGHTS} from './evaluation.js';
 import {catchThreshold} from '../match/ball.js';
 import {historicalPassRange,passThreshold,interceptionCandidates,interceptionThreshold,HISTORICAL_PASS_CHART} from '../match/pass.js';
@@ -255,7 +255,25 @@ export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
    if(index>0){const [safe]=ranked.splice(index,1);ranked.unshift(safe!);}
   }
  }
+ if(best&&(best.kind==='block'||best.kind==='blitz')){
+  const index=ranked.findIndex(option=>offensivePreparation(v,option,best));
+  if(index>0){const [safe]=ranked.splice(index,1);ranked.unshift(safe!);}
+ }
  return ranked;
+}
+// Prefer useful safe support before optional contact, not before opening the carrier's lane.
+export function offensivePreparation(v:TacticalView,preparation:Decision,contact:Decision):boolean{
+ if(!v.match?.tactic||v.bonus||v.ball.kind!=='held'||v.match.turns[v.side]>=(v.match.turnsPerHalf??8))return false;
+ if(contact.kind!=='block'&&contact.kind!=='blitz')return false;
+ const carrier=v.players.find(p=>p.id===(v.ball.kind==='held'?v.ball.player:-1)&&p.side===v.side);
+ if(!carrier||carrier.cell===null)return false;
+ const actor=contact.kind==='block'?contact.player:contact.path.player;
+ if(actor===carrier.id||carrierLaneValue(v,contact.target)>0)return false;
+ if(preparation.kind!=='move'||preparation.path.hasBall||preparation.path.success!==1||preparation.value<=0||preparation.value<contact.value*.85)return false;
+ if(preparation.path.player===actor||preparation.path.player===carrier.id)return false;
+ if(contact.kind==='blitz'&&contact.path.steps.some(step=>step.kind!=='stand'&&step.to===preparation.path.destination))return false;
+ const unit=v.players.find(p=>p.id===preparation.path.player);
+ return !!unit&&unit.cell!==null&&distance(preparation.path.destination,carrier.cell)<=2&&distance(preparation.path.destination,carrier.cell)<distance(unit.cell,carrier.cell);
 }
 // A preparation move protects a loose ball without spending the intended recoverer.
 export function recoveryPreparation(v:TacticalView,preparation:Decision,recovery:Decision):boolean{
