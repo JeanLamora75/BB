@@ -136,3 +136,25 @@ function resolveCarrierBlock(d:Drive,v:ReturnType<Drive['tacticalView']>,a:Retur
  }
  d.resolveBlock(pending.plan.chooser,index,choices,false);settleMovement(d);d.assertConsistent();
 }
+
+export function executeTransfer(d:Drive,decision:import('./transfer.js').TransferDecision):ExecutionResult{
+ const v=d.tacticalView(),side=d.side;
+ const result=(reason:ExecutionResult['reason'],steps=0):ExecutionResult=>({reason,steps});
+ if(v.blocked||v.turnover||v.activation||v.bonus)return result('blocked');
+ const a=v.players.find(p=>p.id===decision.player),b=v.players.find(p=>p.id===decision.target);
+ if(!a||!b||!eligible(v,a)||a.status!=='standing'||b.status!=='standing'||a.cell===null||b.cell===null||b.side!==side||v.ball.kind!=='held'||v.ball.player!==a.id||v.used.includes(decision.kind))return result('invalidated');
+ if(decision.kind==='handoff'&&!neighbors(a.cell).includes(b.cell))return result('invalidated');
+ d.begin(a.id,decision.kind);
+ if(decision.kind==='handoff')d.handoff(b.id);
+ else{
+  d.declarePass(b.cell,'historical-chart-v1',HISTORICAL_PASS_CHART.interceptionWidth);
+  const choices=[...d.interceptionOptions].sort((a,b)=>a-b);
+  if(choices.length)d.chooseInterception(side===0?1:0,choices[0]!);
+ }
+ settleMovement(d);d.assertConsistent();
+ if(d.scorer!==null)return result('score',1);
+ if(d.turnover)return result('turnover',1);
+ if(d.closed||d.side!==side)return result('phase-change',1);
+ if(d.tacticalView().blocked||d.activation)return result('blocked',1);
+ return result('completed',1);
+}
