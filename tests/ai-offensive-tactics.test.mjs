@@ -94,3 +94,35 @@ test('forward lanes favor free axial squares and avoid occupied or marked square
   assert.equal(forwardLane(v,0,cell(12,14)),6);
  }
 });
+
+test('support avoids obstructing the carrier even without opponents',()=>{
+ for(const attackX of [25,0]){
+  const dir=attackX===25?1:-1;
+  const carrier={id:0,side:0,cell:cell(12,7),status:'standing',player:{profile:{ma:6}}};
+  const v={...view('off_axial',attackX),players:[carrier]};
+  assert.ok(supportPosition(v,carrier,cell(12+dir,8),1)>supportPosition(v,carrier,cell(12+dir,7),1));
+ }
+});
+test('support preserves the last unoccupied forward square',()=>{
+ for(const attackX of [25,0]){
+  const dir=attackX===25?1:-1;
+  const carrier={id:0,side:0,cell:cell(12,7),status:'standing',player:{profile:{ma:6}}};
+  const at=cell(12+dir,8);
+  const v={...view('off_axial',attackX),players:[carrier]};
+  const closed={...v,players:[carrier,...[-1,0].map((dy,i)=>({id:i+2,side:0,cell:cell(12+dir,7+dy),status:'standing'}))]};
+  assert.ok(supportPosition(closed,carrier,at,1)<supportPosition(v,carrier,at,1));
+  assert.equal(supportPosition({...closed,match:undefined},carrier,at,1),supportPosition({...v,match:undefined},carrier,at,1));
+ }
+});
+test('knockdown value reflects forward tackle zones removed',()=>{
+ for(const attackX of [25,0]){
+  const dir=attackX===25?1:-1;
+  const carrier={id:0,side:0,cell:cell(12,7),status:'standing',player:{profile:{ma:6}}};
+  const v={...view('off_axial',attackX),ball:{kind:'held',player:0},players:[carrier,
+   {id:16,side:1,cell:cell(12+2*dir,7),status:'standing'},
+   {id:17,side:1,cell:cell(12+3*dir,7),status:'standing'}]};
+  assert.ok(carrierLaneValue(v,16)>carrierLaneValue(v,17));
+  const closed={...v,players:[...v.players,...[-1,0,1].map((dy,i)=>({id:i+1,side:0,cell:cell(12+dir,7+dy),status:'standing'}))]};
+  assert.equal(carrierLaneValue(closed,16),carrierLaneValue(closed,17));
+ }
+});
