@@ -1,3 +1,4 @@
+import { recoveryPriority } from './player-fit.js';
 import { coords } from '../../index.js';
 import { eligible, findPaths, SearchBudget, zones, type Path, type TacticalView } from '../paths.js';
 import { chooseTransfer, type TransferDecision } from './transfer.js';
@@ -26,9 +27,7 @@ export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSup
     (context.possession === 'loose' || p.id === context.carrierId));
   units.sort((a,b) => {
     if (ball.kind !== 'loose') return a.id-b.id;
-    const [x,y] = coords(ball.cell);
-    const proximity = (at:number) => {const [u,w] = coords(at);return Math.max(Math.abs(x-u),Math.abs(y-w));};
-    return proximity(a.cell!)-proximity(b.cell!) || a.id-b.id;
+    return recoveryPriority(view,a,ball.cell)-recoveryPriority(view,b,ball.cell)||a.id-b.id;
   });
   const candidates: Candidate[] = [];
   let truncated = false;
