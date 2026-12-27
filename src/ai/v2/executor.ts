@@ -1,4 +1,4 @@
-import { HISTORICAL_PASS_CHART } from '../../match/pass.js';
+import { HISTORICAL_PASS_CHART, historicalPassRange } from '../../match/pass.js';
 import { coords, neighbors, SKILLS } from '../../index.js';
 import type { Drive } from '../../match/drive.js';
 import { chooseRetryV2, retryPolicyV2 } from './rerolls.js';
@@ -85,7 +85,7 @@ export function executeOffensiveMove(d: Drive, decision: Extract<OffensiveDecisi
   if(d.scorer!==null) return result('score');
   if(d.turnover) return result('turnover');
   if(d.closed || d.side!==side || d.bonusActive!==bonus) return result('phase-change');
-  if(d.tacticalView().blocked) return result('blocked');
+  if(d.tacticalView().blocked || d.activation) return result('blocked');
   return result(invalidated || steps!==path.steps.length+(blitz?1:0) ? 'invalidated' : 'completed');
 }
 
@@ -155,7 +155,12 @@ export function executeTransfer(d:Drive,decision:import('./transfer.js').Transfe
  if(v.blocked||v.turnover||v.activation||v.bonus)return result('blocked');
  const a=v.players.find(p=>p.id===decision.player),b=v.players.find(p=>p.id===decision.target);
  if(!a||!b||!eligible(v,a)||a.status!=='standing'||b.status!=='standing'||a.cell===null||b.cell===null||b.side!==side||v.ball.kind!=='held'||v.ball.player!==a.id||v.used.includes(decision.kind))return result('invalidated');
+ if(a.id===b.id)return result('invalidated');
  if(decision.kind==='handoff'&&!neighbors(a.cell).includes(b.cell))return result('invalidated');
+ if(decision.kind==='pass'){
+  const range=historicalPassRange(a.cell,b.cell);
+  if(range===null||v.weather==='blizzard'&&(range==='long'||range==='bomb'))return result('invalidated');
+ }
  d.begin(a.id,decision.kind);
  if(decision.kind==='handoff')d.handoff(b.id);
  else{
