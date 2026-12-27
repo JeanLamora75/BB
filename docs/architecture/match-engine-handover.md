@@ -1,3 +1,5 @@
+> **Décision du 27 décembre 2026 : chantier D08/R07 suspendu.** Reprise exclusivement via [IA V2 — dossier de reprise](ai-v2-handover.md). R07.9 non validée ; ne pas demander de test intermédiaire sur le PC du propriétaire. Les instructions historiques ci-dessous sont conservées pour référence, mais ne constituent plus le plan actif.
+
 # Moteur de match BB — dossier de reprise
 Date : 27 décembre 2026. Agent principal : Amelia (BMAD développeur, v6.12.4).
 Statut : qualification et équilibrage du moteur, avant intégration officielle en production.
