@@ -52,3 +52,13 @@ test('V2 legal assist improves carrier block odds',()=>{
  assert.ok(after.success>before.success);
  assert.ok(after.turnover<before.turnover);
 });
+
+test('V2 blitz reserves movement for block and respects consumed action',()=>{
+ const v={...view(5),blocked:false,turnover:false,activation:null,used:[],weather:'nice'};
+ v.players[0].player.profile.st=3;
+ v.players.push({id:0,side:0,cell:cell(7,7),status:'standing',activated:false,player:{profile:{ma:6,ag:3,st:5,skills:[]}}});
+ const decision=chooseDefense(v,new SearchBudget(1000));
+ assert.equal(decision.kind,'blitz');
+ assert.ok(decision.path.spent<v.players[1].player.profile.ma);
+ assert.notEqual(chooseDefense({...v,used:['blitz']},new SearchBudget(1000)).kind,'blitz');
+});
