@@ -26,6 +26,25 @@ export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
  const prob=(n:number)=>(7-n)/6;
  const progress=(from:number,to:number)=>Math.abs(coords(from)[0]-v.attackX)-Math.abs(coords(to)[0]-v.attackX);
  const original=v;
+ // Conditional scoring route after a successful reception; no dice are rolled.
+ const scoringCache=new Map<string,number>();
+ const scoringChance=(view:TacticalView,q:TacticalView['players'][number])=>{
+  if(q.cell===null)return 0;
+  const distance=Math.abs(coords(q.cell)[0]-view.attackX);
+  if(distance===0)return 1;
+  if(!view.match?.tactic||q.activated||distance>q.player.profile.ma+(q.player.profile.skills.includes(SKILLS.Sprint)?3:2))return 0;
+  const key=JSON.stringify([q.id,view.players.map(p=>[p.id,p.cell,p.status])]);
+  const cached=scoringCache.get(key);if(cached!==undefined)return cached;
+  const quota=Math.min(16,Math.floor(budget.remaining/8));
+  if(!quota)return 0;
+  const local=new SearchBudget(quota);
+  const projected:TacticalView={...view,ball:{kind:'held',player:q.id}};
+  const result=findPaths(projected,q.id,local);
+  for(let i=0;i<local.used;i++)budget.take();
+  const chance=Math.max(0,...result.paths.filter(p=>coords(p.destination)[0]===view.attackX).map(p=>p.success));
+  scoringCache.set(key,chance);
+  return chance;
+ };
  const transfers=(view:TacticalView,actor:NonNullable<typeof held>,path?:Path)=>{
   const v=view,held=actor;
   if(coords(held.cell!)[0]===v.attackX)return;
@@ -34,7 +53,9 @@ export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
    const from=held.cell!,to=q.cell,receive=skillChance(prob(catchThreshold(q.player.profile.ag,zones(v,enemy,to),v.weather,true)),q.player.profile.skills.includes(SKILLS.Catch));
    const urgency=offensiveUrgency(v),gain=progress(from,to);
    const potential=!q.activated?Math.min(q.player.profile.ma,Math.abs(coords(to)[0]-v.attackX)):0;
-   const reward=(coords(to)[0]===v.attackX?WEIGHTS.touchdown:0)+WEIGHTS.progress*urgency.progress*gain+Math.max(0,potential-Math.min(held.player.profile.ma,Math.abs(coords(from)[0]-v.attackX)))*3+(carrierSafety(v,q,to)-carrierSafety(v,held,from))*tacticalCoefficient(v.match?.tactic,'protection')+offensiveLaneGain(v,from,to);
+   const scoring=(!v.used.includes('pass')||!path&&!v.used.includes('handoff')&&neighbors(from).includes(to))?scoringChance(v,q):0;
+   const touchdown=WEIGHTS.touchdown*scoring;
+   const reward=touchdown+WEIGHTS.progress*urgency.progress*gain+Math.max(0,potential-Math.min(held.player.profile.ma,Math.abs(coords(from)[0]-v.attackX)))*3+(carrierSafety(v,q,to)-carrierSafety(v,held,from))*tacticalCoefficient(v.match?.tactic,'protection')+offensiveLaneGain(v,from,to);
    const loss=WEIGHTS.turnover*urgency.risk;
    if(!path&&!v.used.includes('handoff')&&neighbors(from).includes(to)&&budget.take())options.push({kind:'handoff',player:held.id,target:q.id,value:receive*reward-(1-receive)*loss});
    const range=historicalPassRange(from,to);
@@ -42,7 +63,6 @@ export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
     const intercept=interceptionCandidates(from,to,v.side,v.players.map(p=>({id:p.id,side:p.side,cell:p.cell,tackle:p.status==='standing'})),HISTORICAL_PASS_CHART.interceptionWidth);
     const risk=Math.max(0,...intercept.map(id=>{const p=v.players.find(x=>x.id===id)!;const chance=prob(interceptionThreshold(p.player.profile.ag,zones(v,v.side,p.cell!),v.weather));return p.player.profile.skills.includes(SKILLS.Catch)?1-(1-chance)**2:chance;}));
     const chance=(1-risk)*receive*skillChance(prob(passThreshold(held.player.profile.ag,range,zones(v,enemy,from),v.weather)),held.player.profile.skills.includes(SKILLS.Pass));
-    const touchdown=coords(to)[0]===v.attackX?WEIGHTS.touchdown:0;
     const value=chance*(reward-touchdown)*tacticalCoefficient(v.match?.tactic,'passing')+chance*touchdown-(1-chance)*loss;
     if(path)options.push({kind:'move-pass',path,target:q.id,value:evaluatePath(original,path).total+path.success*value});
     else options.push({kind:'pass',player:held.id,target:q.id,value});
