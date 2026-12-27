@@ -58,7 +58,13 @@ export function supportPosition(v:TacticalView,carrier:Unit,at:number,supportId?
  const futureCorner=ahead>0&&Math.abs(futureDx)===1&&dy===1?6:0;
  const forwardScreen=dx>=2&&dx<=4&&dy>=1&&dy<=2?4:0;
  const crowded=v.players.filter(p=>p.id!==supportId&&p.id!==carrier.id&&p.side===v.side&&p.status==='standing'&&p.cell!==null&&distance(p.cell,at)<=1).length;
- return baseline+(futureCorner+forwardScreen-obstructs-closesLane-Math.max(0,crowded-2)*2)*tacticalCoefficient(v.match.tactic,'cohesion');
+ // Complement existing cage corners rather than stacking several supports on one flank.
+ const corners=v.players.filter(p=>p.id!==supportId&&p.id!==carrier.id&&p.side===v.side&&p.status==='standing'&&p.cell!==null).map(p=>coords(p.cell!)).filter(([a,b])=>Math.abs(a-cx)===1&&Math.abs(b-cy)===1);
+ const corner=Math.abs(dx)===1&&dy===1;
+ const occupiedCorner=corners.some(([a,b])=>a===x&&b===y);
+ const oppositeFlank=corners.some(([,b])=>(b-cy)*(y-cy)<0);
+ const cageGain=corner&&!occupiedCorner?Math.min(3,corners.length)*2+(oppositeFlank?3:0):0;
+ return baseline+(futureCorner+forwardScreen+cageGain-obstructs-closesLane-Math.max(0,crowded-2)*2)*tacticalCoefficient(v.match.tactic,'cohesion');
 }
 export function carrierSafety(v:TacticalView,unit:Unit,at:number):number{
  const enemy=v.side===0?1:0,[x,y]=coords(at);
