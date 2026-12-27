@@ -1,16 +1,28 @@
-import {neighbors} from '../index.js';
+import {coords,neighbors} from '../index.js';
 import {blockPlan,blockOutcome,type BlockFace} from '../match/block.js';
 import {eligible,type TacticalView} from './paths.js';
 import {tacticalCoefficient,turnoverCoefficient} from './tactics.js';
 const FACE:readonly BlockFace[]=[0,1,2,2,3,4];
 export const blockPlayers=(v:TacticalView)=>v.players.map(p=>({id:p.id,side:p.side,cell:p.cell,standing:p.status==='standing',tackle:p.status==='standing',strength:p.player.profile.st,skills:p.player.profile.skills}));
+// Reward removal of a standing obstacle, not an unverified push destination.
+export function carrierLaneValue(v:TacticalView,target:number):number{
+ if(!v.match?.tactic||v.bonus||v.ball.kind!=='held')return 0;
+ const id=v.ball.player,carrier=v.players.find(p=>p.id===id&&p.side===v.side);
+ const opponent=v.players.find(p=>p.id===target&&p.side!==v.side);
+ if(!carrier||carrier.cell===null||!opponent||opponent.cell===null||opponent.status!=='standing')return 0;
+ const [cx,cy]=coords(carrier.cell),[x,y]=coords(opponent.cell);
+ const dx=(x-cx)*(v.attackX===25?1:-1),dy=Math.abs(y-cy);
+ const immediate=Math.abs(dx)<=1&&dy<=1?12:0;
+ const forward=dx>=1&&dx<=Math.min(4,carrier.player.profile.ma)&&dy<=1?10:0;
+ return (immediate+forward)*tacticalCoefficient(v.match.tactic,'cohesion');
+}
 export function faceValue(v:TacticalView,a:number,b:number,f:BlockFace):number{
  const p=v.players.find(q=>q.id===a)!,q=v.players.find(q=>q.id===b)!;
  const o=blockOutcome(f,p.player.profile.skills,q.player.profile.skills);
  const tactic=v.match?.tactic;
  const targetCarrier=v.ball.kind==='held'&&v.ball.player===b;
  const aggression=tacticalCoefficient(tactic,'aggression');
- return (o.defenderDown?18*aggression+(targetCarrier?65:0):0)+(o.push?3*aggression:0)-(o.attackerDown?(90+(v.ball.kind==='held'&&v.ball.player===a?65:0))*turnoverCoefficient(tactic):0);
+ return (o.defenderDown?18*aggression+(targetCarrier?65:0)+carrierLaneValue(v,b):0)+(o.push?3*aggression:0)-(o.attackerDown?(90+(v.ball.kind==='held'&&v.ball.player===a?65:0))*turnoverCoefficient(tactic):0);
 }
 export function expectedBlock(v:TacticalView,a:number,b:number):number{
  const plan=blockPlan(blockPlayers(v),a,b),values=FACE.map(f=>faceValue(v,a,b,f));let total=0,count=0;
