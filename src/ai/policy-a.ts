@@ -294,6 +294,44 @@ export function settleDice(d:Drive,match?:MatchContext,actionValue=0):void{
  }
  if(d.pending)throw new Error('Résolution des dés non terminée');
 }
+// Compare at most three initial directions; retain the existing deterministic chain fallback.
+export function choosePush(v:TacticalView,attacker:number,defender:number,defenderDown=false):number[]{
+ const players=v.players.flatMap(p=>p.cell===null?[]:[{id:p.id,side:p.side,cell:p.cell,standing:p.status==='standing'}]);
+ const carrier=v.ball.kind==='held'?v.players.find(p=>p.id===(v.ball.kind==='held'?v.ball.player:-1)):undefined;
+ const ownCarrier=carrier?.side===v.side?carrier:undefined;
+ let best:number[]|undefined,bestValue=-Infinity;
+ for(let first=0;first<3;first++){
+  for(let n=1;n<=players.length;n++){
+   const choices=Array<number>(n).fill(0);choices[0]=first;
+   let plan;
+   try{plan=planPush(players,attacker,defender,choices,false,v.ball.kind==='loose'&&!v.bonus?v.ball.cell:null,carrier?.id??null);}catch{continue;}
+   let value=0;
+   const projected=plan.steps.reduce((map,step)=>map.set(step.id,step.to),new Map<number,number|null>());
+   const carrierCell=ownCarrier?projected.has(ownCarrier.id)?projected.get(ownCarrier.id):ownCarrier.cell:null;
+   for(const step of plan.steps){
+    const p=players.find(q=>q.id===step.id)!;
+    if(step.to===null){value+=p.side===v.side?-40:40;if(step.id===ownCarrier?.id)value-=1000;continue;}
+    if(p.side!==v.side&&p.standing&&carrierCell!=null){
+     const before=distance(step.from,ownCarrier!.cell!),after=distance(step.to,carrierCell);
+     value+=4*(Math.min(3,after)-Math.min(3,before));
+     if(!(step.id===defender&&defenderDown)){
+      const [cx,cy]=coords(carrierCell),forward=cx+(v.attackX===25?1:-1);
+      if(forward>=0&&forward<=25)for(let dy=-1;dy<=1;dy++){
+       if(cy+dy<0||cy+dy>14)continue;
+       const at=(cy+dy)*26+forward;
+       value+=3*(Number(neighbors(step.from).includes(at))-Number(neighbors(step.to).includes(at)));
+      }
+     }
+    }
+   }
+   value-=plan.bounce.length*5;
+   if(value>bestValue){bestValue=value;best=choices;}
+   break;
+  }
+ }
+ if(!best)throw new Error('Poussée automatique non résolue');
+ return best;
+}
 export function resolveBlockA(d:Drive,match?:MatchContext,actionValue=0):void{
  let b=d.blockPending;const a=d.activation;if(!b||!a)throw new Error('Blocage absent');
  const view=d.tacticalView(),v=match?{...view,match}:view,actor=d.player(a.id),target=d.player(b.target);
@@ -324,13 +362,7 @@ export function resolveBlockA(d:Drive,match?:MatchContext,actionValue=0):void{
  const outcome=blockOutcome(b.faces[index]!,actor.player.profile.skills,target.player.profile.skills);
  let choices:number[]=[];
  if(outcome.push){
-  const players=v.players.flatMap(p=>p.cell===null?[]:[{id:p.id,side:p.side,cell:p.cell,standing:p.status==='standing'}]);
-  // Deterministic first legal complete push plan, bounded by roster length.
-  let found=false;for(let n=1;n<=players.length&&!found;n++){
-   choices=Array(n).fill(0);
-   try{planPush(players,a.id,b.target,choices,false);found=true;}catch{/* try longer chain */}
-  }
-  if(!found)throw new Error('Poussée automatique non résolue');
+  choices=choosePush(v,a.id,b.target,outcome.defenderDown);
  }
  d.resolveBlock(b.plan.chooser,index,choices,false);settleDice(d,match,actionValue);
 }
