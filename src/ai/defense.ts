@@ -2,7 +2,7 @@ import {coords,cell,neighbors} from '../index.js';
 import type {TacticalView} from './paths.js';
 import {tacticalCoefficient} from './tactics.js';
 type Unit=TacticalView['players'][number];
-export const DEFENSE_VERSION='defense-v7';
+export const DEFENSE_VERSION='defense-v8';
 const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,w]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-w));};
 // Marginal collective control, evaluated only on the current observable board.
 export function defensiveGain(v:TacticalView,unit:Unit,carrier:Unit,to:number){
@@ -19,9 +19,19 @@ export function defensiveGain(v:TacticalView,unit:Unit,carrier:Unit,to:number){
  const mobility=carrier.player?.profile.ma??6;
  const depthLimit=defensive?Math.max(1,Math.min(mobility,Math.round(mobility*.5*tacticalCoefficient(defensive,'depth')))):3;
  const lanes=new Map<number,number>();
- for(let depth=1;depth<=depthLimit;depth++)for(let dy=-width;dy<=width;dy++){
-  const x=cx+dir*depth,y=cy+dy;
-  if(x>=0&&x<26&&y>=0&&y<15)lanes.set(cell(x,y),depth===1?3:2);
+ const occupied=defensive?new Set(v.players.filter(p=>p.id!==unit.id&&p.id!==carrier.id&&p.cell!==null).map(p=>p.cell!)):undefined;
+ let previous=new Set<number>([focus]);
+ for(let depth=1;depth<=depthLimit;depth++){
+  const next=new Set<number>();
+  for(let dy=-width;dy<=width;dy++){
+   const x=cx+dir*depth,y=cy+dy;
+   if(x<0||x>=26||y<0||y>=15)continue;
+   const at=cell(x,y);
+   if(occupied&&(occupied.has(at)||![-1,0,1].some(offset=>y+offset>=0&&y+offset<15&&previous.has(cell(x-dir,y+offset)))))continue;
+   lanes.set(at,depth===1?3:2);
+   next.add(at);
+  }
+  previous=next;
  }
  const covered=new Set(others.flatMap(p=>[p.cell!,...neighbors(p.cell!)]));
  const cover=(at:number)=>[at,...neighbors(at)].reduce((sum,c)=>sum+(covered.has(c)?0:lanes.get(c)??0),0);
