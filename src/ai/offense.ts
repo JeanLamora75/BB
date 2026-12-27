@@ -27,6 +27,8 @@ export function offensiveUrgency(v:TacticalView){
 }
 const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,w]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-w));};
 const direction=(v:TacticalView)=>v.attackX===25?1:-1;
+// Fade only the additional cage bonuses as the scoring deadline approaches.
+const cageClock=(v:TacticalView)=>v.match?Math.max(0,Math.min(1,((v.match.turnsPerHalf??8)-v.match.turns[v.side])/4)):1;
 // Marginal value of a support position, not a mandatory formation.
 export function supportPosition(v:TacticalView,carrier:Unit,at:number,supportId?:number):number{
  if(carrier.cell===null)return 0;
@@ -64,7 +66,7 @@ export function supportPosition(v:TacticalView,carrier:Unit,at:number,supportId?
  const occupiedCorner=corners.some(([a,b])=>a===x&&b===y);
  const oppositeFlank=corners.some(([,b])=>(b-cy)*(y-cy)<0);
  const cageGain=corner&&!occupiedCorner?Math.min(3,corners.length)*2+(oppositeFlank?3:0):0;
- return baseline+(futureCorner+forwardScreen+cageGain-obstructs-closesLane-Math.max(0,crowded-2)*2)*tacticalCoefficient(v.match.tactic,'cohesion');
+ return baseline+(futureCorner+forwardScreen+cageGain*cageClock(v)-obstructs-closesLane-Math.max(0,crowded-2)*2)*tacticalCoefficient(v.match.tactic,'cohesion');
 }
 export function carrierSafety(v:TacticalView,unit:Unit,at:number):number{
  const enemy=v.side===0?1:0,[x,y]=coords(at);
@@ -79,7 +81,7 @@ export function carrierSafety(v:TacticalView,unit:Unit,at:number):number{
  const balanced=diagonal.some(p=>coords(p.cell!)[1]<y)&&diagonal.some(p=>coords(p.cell!)[1]>y);
  const front=diagonal.some(p=>(coords(p.cell!)[0]-x)*direction(v)>0);
  const rear=diagonal.some(p=>(coords(p.cell!)[0]-x)*direction(v)<0);
- return baseline+(Number(balanced)*3+Number(front&&rear)*2)*tacticalCoefficient(v.match.tactic,'cohesion');
+ return baseline+(Number(balanced)*3+Number(front&&rear)*2)*cageClock(v)*tacticalCoefficient(v.match.tactic,'cohesion');
 }
 // Forward, reachable reception lanes. No future dice or hypothetical transfer execution.
 export function receivingPosition(v:TacticalView,unit:Unit,carrier:Unit,at:number):number{
