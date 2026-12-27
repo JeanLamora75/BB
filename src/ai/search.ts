@@ -4,7 +4,8 @@ import {AI_CONFIG,SearchBudget,type TacticalView,type MatchContext} from './path
 import {candidates,playTurn,immediateScoringCarrier,type Decision,type TurnResult} from './policy-a.js';
 export type Level=keyof typeof AI_CONFIG;
 export type ScoringDiagnostic={inRange:boolean;found:boolean;selected:boolean;bestSuccess:number|null};
-export type SearchReport={scoring?:ScoringDiagnostic;passCandidates?:number;decision:Decision;sequence:readonly Decision[];value:number;expanded:number;depthReached:number;projections:number};
+export type RecoveryDiagnostic={candidates:number;bestForward:number;selected:boolean;selectedNet:number|null;selectedSuccess:number|null};
+export type SearchReport={recovery?:RecoveryDiagnostic;scoring?:ScoringDiagnostic;passCandidates?:number;decision:Decision;sequence:readonly Decision[];value:number;expanded:number;depthReached:number;projections:number};
 type Node={view:TacticalView;sequence:Decision[];value:number;probability:number;terminal:boolean};
 // Project only successful movement outcomes. Blocks remain terminal branches:
 // we do not invent their uncertain displacement, injury or ball consequences.
@@ -30,7 +31,12 @@ export function search(level:Level,v:TacticalView,budget:SearchBudget):SearchRep
  if(level==='A'){const choices=candidates(v,budget),decision=choices[0]!;const carrier=immediateScoringCarrier(v);
  const scores=choices.filter((d):d is Extract<Decision,{kind:'move'}>=>d.kind==='move'&&d.path.player===carrier&&d.path.hasBall&&coords(d.path.destination)[0]===v.attackX);
  const scoring:ScoringDiagnostic={inRange:carrier!==null,found:scores.length>0,selected:scores.includes(decision as Extract<Decision,{kind:'move'}>),bestSuccess:scores.length?Math.max(...scores.map(d=>d.path.success)):null};
- return {scoring,passCandidates:choices.filter(d=>d.kind==='pass'||d.kind==='move-pass').length,decision,sequence:[decision],value:decision.value,expanded:budget.used-before,depthReached:decision.kind==='end'?0:1,projections:0};}
+ const loose=v.ball.kind==='loose'&&!v.bonus?v.ball.cell:null;
+ const recoveries=loose===null?[]:choices.filter((d):d is Extract<Decision,{kind:'move'}>=>d.kind==='move'&&d.path.hasBall);
+ const net=(d:Extract<Decision,{kind:'move'}>)=>Math.abs(coords(loose!)[0]-v.attackX)-Math.abs(coords(d.path.destination)[0]-v.attackX);
+ const picked=decision.kind==='move'&&recoveries.includes(decision)?decision:null;
+ const recovery:RecoveryDiagnostic|undefined=loose===null?undefined:{candidates:recoveries.length,bestForward:Math.max(0,...recoveries.map(net)),selected:picked!==null,selectedNet:picked?net(picked):null,selectedSuccess:picked?picked.path.success:null};
+ return {recovery,scoring,passCandidates:choices.filter(d=>d.kind==='pass'||d.kind==='move-pass').length,decision,sequence:[decision],value:decision.value,expanded:budget.used-before,depthReached:decision.kind==='end'?0:1,projections:0};}
  let beam:Node[]=[{view:v,sequence:[],value:0,probability:1,terminal:false}],best:Node={...beam[0]!,sequence:[stop],terminal:true};
  let depthReached=0,projections=0;
  for(let depth=0;depth<config.depth&&budget.remaining;depth++){
@@ -68,6 +74,7 @@ export type DecisionDiagnostic={
  readonly expanded:number;readonly depthReached:number;readonly projections:number;
  readonly remainingBefore:number;readonly remainingAfter:number;
  readonly budgetStop:boolean;
+ readonly recovery?:RecoveryDiagnostic;
  readonly scoring?:ScoringDiagnostic;
  readonly passCandidates?:number;
  readonly fallback?:{readonly selected:Decision['kind'];readonly player:number|null;readonly destination:number|null;readonly value:number;readonly expanded:number;readonly examined:readonly number[]};
@@ -98,7 +105,7 @@ export function diagnoseTurn(d:Drive,level:Level,budget=new SearchBudget(AI_CONF
     ballBefore:v.ball,origin:decision.kind==='end'?null:v.players.find(p=>p.id===('path' in decision?decision.path.player:decision.player))?.cell??null,
     value:report.value,hypotheticalSequence:report.sequence.map(x=>x.kind),
     expanded:report.expanded,depthReached:report.depthReached,projections:report.projections,
-    remainingBefore,remainingAfter:b.remaining,budgetStop:false,...(report.scoring===undefined?{}:{scoring:report.scoring}),...(report.passCandidates===undefined?{}:{passCandidates:report.passCandidates})});
+    remainingBefore,remainingAfter:b.remaining,budgetStop:false,...(report.recovery===undefined?{}:{recovery:report.recovery}),...(report.scoring===undefined?{}:{scoring:report.scoring}),...(report.passCandidates===undefined?{}:{passCandidates:report.passCandidates})});
    return decision;
   },report=>{
    fallbackExpanded+=report.expanded;fallbackDecisions++;for(const id of report.examined)fallbackExamined.add(id);
