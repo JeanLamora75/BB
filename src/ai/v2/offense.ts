@@ -1,9 +1,11 @@
 import { coords } from '../../index.js';
 import { eligible, findPaths, SearchBudget, zones, type Path, type TacticalView } from '../paths.js';
+import { chooseTransfer, type TransferDecision } from './transfer.js';
 import { chooseSupport } from './coordination.js';
 import { analyzeContext, scoringHorizon } from './context.js';
 
 export type OffensiveDecision =
+  | TransferDecision
   | { kind: 'move'; intention: 'SCORE' | 'RECOVER_BALL' | 'ADVANCE_BALL' | 'PROTECT_BALL'; path: Path; horizon: number | null; exposure: number; supportFor?:number }
   | { kind: 'end'; reason: 'blocked' | 'unsupported-context' | 'budget-exhausted' | 'no-useful-action' };
 
@@ -61,6 +63,10 @@ export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSup
       a.path.spent-b.path.spent || a.path.player-b.path.player || a.path.destination-b.path.destination;
   });
   const best=candidates[0];
+  if(context.possession==='own'&&best?.intention!=='SCORE'){
+    const transfer=chooseTransfer(view,budget,best?.path);
+    if(transfer)return transfer;
+  }
   // Never postpone a scoring attempt or recovery for a support move.
   // Reserve at least half the remaining budget for the carrier's next search.
   if(allowSupport&&best?.intention==='ADVANCE_BALL'&&best.path.success===1&&context.turnsRemaining!==1&&budget.remaining>=8){
