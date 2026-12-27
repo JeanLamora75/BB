@@ -4,7 +4,7 @@ import {supportPosition,carrierSafety,receivingPosition,offensiveUrgency,offensi
 import {defensiveGain} from './defense.js';
 import {assistGain} from './block-evaluation.js';
 import {tacticalCoefficient,turnoverCoefficient} from './tactics.js';
-export const EVALUATION_VERSION='tactical-v11';
+export const EVALUATION_VERSION='tactical-v12';
 export const WEIGHTS=Object.freeze({touchdown:1000,recovery:180,progress:6,protection:5,pressure:7,approach:3,standing:8,turnover:90,movement:.25});
 const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,v]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-v));};
 const advance=(at:number,attackX:number)=>Math.abs(coords(at)[0]-attackX);
@@ -15,9 +15,13 @@ export function recoverySupport(v:TacticalView,id:number,at:number):number{
  const unit=v.players.find(p=>p.id===id);
  if(!unit||unit.cell===null)return 0;
  const threats=zones(v,enemy,ball);
- if(!threats)return 0;
+ const nearby=v.players.filter(p=>p.side===enemy&&p.status==='standing'&&p.cell!==null&&distance(p.cell,ball)===2);
+ if(!threats&&!nearby.length)return 0;
  const cover=v.players.filter(p=>p.id!==id&&p.side===v.side&&p.status==='standing'&&p.cell!==null&&distance(p.cell,ball)===1).length;
- return distance(at,ball)===1?Math.max(0,8-3*cover)-2*zones(v,enemy,at):0;
+ if(distance(at,ball)!==1)return 0;
+ const base=threats?8:4;
+ const screened=nearby.filter(p=>distance(p.cell!,at)===1&&!v.players.some(q=>q.id!==id&&q.side===v.side&&q.status==='standing'&&q.cell!==null&&distance(q.cell,p.cell!)===1)).length;
+ return Math.max(0,base-3*cover)+Math.min(4,2*screened)-2*zones(v,enemy,at);
 }
 // Bounded local lookahead: free forward squares, not a second path search.
 export function forwardLane(v:TacticalView,id:number,at:number):number{
