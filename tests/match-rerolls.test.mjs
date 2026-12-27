@@ -150,3 +150,23 @@ test('AI rejects unnecessary protection of an uncontested or already covered bal
  const guards=[{id:2,side:0,cell:cell(10,6),status:'standing'},{id:3,side:0,cell:cell(10,8),status:'standing'}];
  assert.equal(recoveryPreparation({...v,players:[...v.players,...guards]},prep,pickup),false);
 });
+
+import {offensivePreparation} from '../dist/ai/policy-a.js';
+test('AI prefers safe offensive support before optional contact without delaying lane clearance',()=>{
+ const {v,prep}=preparationFixture();
+ const view={...v,attackX:25,ball:{kind:'held',player:0},players:[
+  {id:0,side:0,cell:cell(10,7),status:'standing',player:{profile:{ma:6}}},
+  {id:1,side:0,cell:cell(7,9),status:'standing'},
+  {id:2,side:0,cell:cell(4,4),status:'standing'},
+  {id:16,side:1,cell:cell(5,4),status:'standing'}]};
+ const contact={kind:'block',player:2,target:16,value:10};
+ assert.equal(offensivePreparation(view,prep,contact),true);
+ assert.equal(offensivePreparation(view,{...prep,path:{...prep.path,success:5/6}},contact),false);
+ assert.equal(offensivePreparation(view,prep,{...contact,player:0}),false);
+ assert.equal(offensivePreparation(view,prep,{...contact,value:20}),false);
+ assert.equal(offensivePreparation({...view,match:{...view.match,turns:[8,7]}},prep,contact),false);
+ const lane={...view,players:view.players.map(p=>p.id===16?{...p,cell:cell(11,7)}:p)};
+ assert.equal(offensivePreparation(lane,prep,contact),false);
+ const blitz={kind:'blitz',target:16,value:10,path:{...prep.path,player:2}};
+ assert.equal(offensivePreparation(view,prep,blitz),false);
+});
