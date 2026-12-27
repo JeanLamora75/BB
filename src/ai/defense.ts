@@ -2,7 +2,7 @@ import {coords,cell,neighbors} from '../index.js';
 import type {TacticalView} from './paths.js';
 import {tacticalCoefficient} from './tactics.js';
 type Unit=TacticalView['players'][number];
-export const DEFENSE_VERSION='defense-v6';
+export const DEFENSE_VERSION='defense-v7';
 const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,w]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-w));};
 // Marginal collective control, evaluated only on the current observable board.
 export function defensiveGain(v:TacticalView,unit:Unit,carrier:Unit,to:number){
@@ -16,7 +16,8 @@ export function defensiveGain(v:TacticalView,unit:Unit,carrier:Unit,to:number){
  const tactic=v.match?.tactic;
  const defensive=tactic?.strategyId.startsWith('def_')?tactic:undefined;
  const width=defensive?Math.round(4*tacticalCoefficient(defensive,'width'))-2:2;
- const depthLimit=defensive?Math.round(3*tacticalCoefficient(defensive,'depth')):3;
+ const mobility=carrier.player?.profile.ma??6;
+ const depthLimit=defensive?Math.max(1,Math.min(mobility,Math.round(mobility*.5*tacticalCoefficient(defensive,'depth')))):3;
  const lanes=new Map<number,number>();
  for(let depth=1;depth<=depthLimit;depth++)for(let dy=-width;dy<=width;dy++){
   const x=cx+dir*depth,y=cy+dy;
