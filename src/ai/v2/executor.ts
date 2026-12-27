@@ -44,7 +44,8 @@ export function executeOffensiveMove(d: Drive, decision: Extract<OffensiveDecisi
   if(!actor || !eligible(initial,actor) || !path.steps.length) return result('invalidated');
   const ball=initial.ball;
   const defensive='gain' in decision;
-  if(defensive ? !(ball.kind==='held' && initial.players.some(p=>p.id===ball.player&&p.side!==side)) : ball.kind!=='loose' && !(ball.kind==='held' && ball.player===path.player)) return result('invalidated');
+  const support=decision.intention==='PROTECT_BALL';
+  if(support ? !(ball.kind==='held'&&ball.player!==path.player&&initial.players.some(p=>p.id===ball.player&&p.side===side)) : defensive ? !(ball.kind==='held' && initial.players.some(p=>p.id===ball.player&&p.side!==side)) : ball.kind!=='loose' && !(ball.kind==='held' && ball.player===path.player)) return result('invalidated');
   // Validate the first step before consuming an activation.
   if(!validStep(d,path,path.steps[0]!)) return result('invalidated');
   d.begin(path.player,'move');
