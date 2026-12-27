@@ -77,9 +77,9 @@ export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,
   }
   const result=diagnoseTurn(d,levels[d.side],undefined,{half,turns:turnCounters,score:s.score,turnsPerHalf,...(tactic?{tactic}:{})});expanded+=result.expanded;
   aiDiagnostics.push({...result,half,step:steps,turnCounters,...(tactic?{strategyId:tactic.strategyId}:{})});
-  if(!result.ended)throw new MatchDiagnosticError('Tour bloqué : '+(result.error??result.reason),aiDiagnostics,phase,steps,partial());
+  if(!result.ended)throw new MatchDiagnosticError('Tour bloqué : '+(result.error??result.reason),aiDiagnostics,phase,steps,partial(),v2Diagnostics);
   d.assertConsistent();
-  }catch(e){if(e instanceof MatchDiagnosticError)throw e;throw new MatchDiagnosticError(e instanceof Error?e.message:String(e),aiDiagnostics,phase,steps,partial());}
+  }catch(e){if(e instanceof MatchDiagnosticError)throw e;throw new MatchDiagnosticError(e instanceof Error?e.message:String(e),aiDiagnostics,phase,steps,partial(),v2Diagnostics);}
  }
  throw new MatchDiagnosticError('Limite de sécurité du match dépassée',aiDiagnostics,s.phase,maxSteps,partial(),v2Diagnostics);
 }
