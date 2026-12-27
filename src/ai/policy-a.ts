@@ -219,7 +219,15 @@ export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
   if(certain)return [certain,...options.sort((a,b)=>b.value-a.value)];
   if(scoringCandidates.length)options.push(scoringCandidates[0]!);
  }
- return options.sort((a,b)=>b.value-a.value);
+ // Prefer useful risk-free preparation over a marginally better risky carrier action.
+ // Never delay an immediate scoring route or override a decisive transfer.
+ const ranked=options.sort((a,b)=>b.value-a.value);
+ const best=ranked[0];
+ if(v.match?.tactic&&!v.bonus&&held?.side===v.side&&best?.kind==='move'&&best.path.player===held.id&&best.path.success<1&&coords(best.path.destination)[0]!==v.attackX){
+  const preparation=ranked.findIndex(option=>option.kind==='move'&&option.path.player!==held.id&&!option.path.hasBall&&option.path.success===1&&option.value>0&&option.value>=best.value*.85);
+  if(preparation>0){const [safe]=ranked.splice(preparation,1);ranked.unshift(safe!);}
+ }
+ return ranked;
 }
 export function chooseA(v:TacticalView,budget:SearchBudget):Decision{return candidates(v,budget)[0]!;}
 export function settleDice(d:Drive,match?:MatchContext,actionValue=0):void{
