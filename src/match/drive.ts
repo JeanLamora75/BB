@@ -85,7 +85,7 @@ export class Drive {
     this.#log.append('kickoff-effect',{kind:e.kind});
     switch(e.kind){
       case 'bribe':for(const s of [0,1] as const)this.#bribes[s]+=e.amount[s];break;
-      case 'extra-reroll':for(const s of [0,1] as const)this.#rerolls[s]+=e.amount[s];break;
+      case 'extra-reroll':for(const s of [0,1] as const){this.#rerolls[s]+=e.amount[s];if(e.amount[s]>0)this.#log.append('reroll-stock-gain',{side:s,amount:e.amount[s],reason:'kickoff',stock:this.#rerolls[s]});}break;
       case 'weather':if(e.gust)throw new Error('Rafale à résoudre avant la reprise');this.#weather=e.weather;break;
       case 'invasion':for(const id of e.targets){const p=this.#player(id);if(p.cell===null)throw new Error('Victime hors terrain');p.status='stunned';p.stunnedThisTurn=false;this.#board.set(id,p.side,p.cell,false);this.#log.append('kickoff-stun',{player:id});this.#trace('injury-resolved');}break;
       case 'rock':for(const t of e.targets){const p=this.#player(t.id);if(p.cell===null)throw new Error('Victime hors terrain');const total=t.injury[0]+t.injury[1];p.status=total<=7?'stunned':total<=9?'ko':'injured';p.stunnedThisTurn=false;if(p.status==='stunned')this.#board.set(p.id,p.side,p.cell,false);else{this.#board.remove(p.id);p.cell=null;}this.#log.append('kickoff-injury',{player:p.id,total,status:p.status});this.#trace('injury-resolved');}break;
