@@ -14,7 +14,8 @@ export type OffensiveTrace = Readonly<{
 export type OffensiveTurnResult = Readonly<{
   ended: boolean;
   reason: 'score' | 'turnover' | 'phase-change' | 'blocked' | 'unsupported-context' |
-    'budget-exhausted' | 'no-useful-action' | 'invalidated' | 'safety-limit';
+    'budget-exhausted' | 'no-useful-action' | 'invalidated' | 'safety-limit' | 'bonus-deferred' | 'exception';
+  error?:string;
   used: number;
   decisions: readonly OffensiveTrace[];
 }>;
@@ -25,12 +26,15 @@ export function playTurnV2(d: Drive, budget: SearchBudget, match?: MatchContext)
   const decisions: OffensiveTrace[]=[];
   const result=(ended:boolean,reason:OffensiveTurnResult['reason']):OffensiveTurnResult =>
     ({ended,reason,used:budget.used-start,decisions});
+  try {
   for(let i=0;i<32;i++){
     if(d.scorer!==null) return result(true,'score');
     if(d.closed || d.side!==side || d.bonusActive!==bonus) return result(true,'phase-change');
     const view=d.tacticalView();
     if(view.blocked || view.activation) return result(false,'blocked');
     if(d.turnover){d.endTurn();return result(true,'turnover');}
+    // Conservative temporary bonus policy: decline optional activations.
+    if(view.bonus){d.endTurn();return result(true,'bonus-deferred');}
     const budgetBefore=budget.remaining;
     const context=match?{...view,match}:view;
     const decision=analyzeContext(context).possession==='enemy'?chooseDefense(context,budget):chooseOffense(context,budget);
@@ -40,8 +44,9 @@ export function playTurnV2(d: Drive, budget: SearchBudget, match?: MatchContext)
       if(decision.reason==='blocked'||decision.reason==='unsupported-context') return result(false,decision.reason);
       d.endTurn();return result(true,decision.reason);
     }
+    decisions.push({decision,budgetBefore,budgetAfter,execution:null});
     const execution=decision.kind==='block'?executeDefensiveBlock(d,decision):executeOffensiveMove(d,decision);
-    decisions.push({decision,budgetBefore,budgetAfter,execution});
+    decisions[decisions.length-1]={decision,budgetBefore,budgetAfter,execution};
     if(execution.reason==='score'||execution.reason==='phase-change') return result(true,execution.reason);
     if(execution.reason==='blocked') return result(false,'blocked');
     if(execution.reason==='turnover'){
@@ -52,6 +57,7 @@ export function playTurnV2(d: Drive, budget: SearchBudget, match?: MatchContext)
     if(execution.reason==='invalidated') return result(false,'invalidated');
   }
   return result(false,'safety-limit');
+  }catch(e){return {...result(false,'exception'),error:e instanceof Error?e.message:String(e)};}
 }
 
 // Compatibility with the initial experimental entry point.
