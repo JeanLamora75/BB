@@ -40,3 +40,15 @@ test('V2 defensive movement preserves enemy possession',()=>{
   path:{player:0,destination:to,steps:[{kind:'step',to}],spent:1,success:1,hasBall:false}});
  assert.equal(result.reason,'completed');assert.equal(p.cell,to);assert.equal(d.activation,null);
 });
+
+import {carrierBlockOdds} from '../dist/ai/v2/defense.js';
+test('V2 legal assist improves carrier block odds',()=>{
+ const v=view(5);
+ const unit=(id,side,x,y)=>({id,side,cell:cell(x,y),status:'standing',player:{profile:{ma:6,st:3,skills:[]}}});
+ const attacker=unit(0,0,4,7),carrier=unit(16,1,5,7),helper=unit(1,0,6,6);
+ v.players=[attacker,carrier];
+ const before=carrierBlockOdds(v,attacker,carrier);
+ const after=carrierBlockOdds({...v,players:[...v.players,helper]},attacker,carrier);
+ assert.ok(after.success>before.success);
+ assert.ok(after.turnover<before.turnover);
+});
