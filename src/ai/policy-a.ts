@@ -84,7 +84,8 @@ export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
    }
   }
  };
- if(!v.bonus&&held&&held.side===v.side&&eligible(v,held)&&held.status==='standing')transfers(v,held);
+ const prioritizeCarrier=Boolean(v.match?.tactic&&!v.bonus&&held!==undefined&&held.side===v.side&&eligible(v,held));
+ if(!prioritizeCarrier&&!v.bonus&&held&&held.side===v.side&&eligible(v,held)&&held.status==='standing')transfers(v,held);
  for(let i=0;i<units.length&&budget.remaining;i++){
   const p=units[i]!;
   if(p.status==='standing')for(const q of v.players){if(q.side===p.side||q.status!=='standing'||q.cell===null||!neighbors(p.cell!).includes(q.cell))continue;if(!budget.take())break;const value=expectedBlock(v,p.id,q.id);options.push({kind:'block',player:p.id,target:q.id,value});}
@@ -96,7 +97,9 @@ export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
     options.push({kind:'foul',player:p.id,target:q.id,value:24*broken/36-60*caught/36});
    }
   }
-  const share=Math.min(budget.remaining,Math.max(1,Math.floor(budget.remaining/(units.length-i))));
+  const ordinaryShare=Math.max(1,Math.floor(budget.remaining/(units.length-i)));
+  const carrierPriority=prioritizeCarrier&&p.id===held?.id;
+  const share=Math.min(budget.remaining,carrierPriority?Math.max(ordinaryShare,Math.floor(budget.remaining/3)):ordinaryShare);
   // Reserve a bounded part of the player's share for local tactical alternatives.
   // The final portion pays for blitz evaluations rather than path expansions.
   const canBlitz=!v.used.includes('blitz');
@@ -111,6 +114,7 @@ export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
    const key=JSON.stringify(path.steps);
    if(!unique.has(key))unique.set(key,path);
   }
+  if(carrierPriority&&held&&held.status==='standing')transfers(v,held);
   if(v.match?.tactic&&!v.bonus&&!v.used.includes('pass')&&p.id===held?.id){
    const paths=[...unique.values()].filter(path=>path.hasBall&&path.destination!==p.cell&&coords(path.destination)[0]!==v.attackX).sort((a,b)=>evaluatePath(v,b).total-evaluatePath(v,a).total).slice(0,2);
    for(const path of paths){
