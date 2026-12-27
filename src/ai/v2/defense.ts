@@ -44,11 +44,22 @@ export function analyzeThreat(view: TacticalView): DefensiveThreat | null {
 
 export type DefensiveDecision =
  | {kind:'block';intention:'ATTACK_CARRIER';player:number;target:number;success:number;turnover:number}
- | {kind:'move';intention:'PRESSURE_CARRIER'|'CONTAIN_ADVANCE'|'PREVENT_SCORE';path:Path;gain:number}
+ | {kind:'move';intention:'PRESSURE_CARRIER'|'CONTAIN_ADVANCE'|'PREVENT_SCORE'|'SUPPORT_BLOCK';path:Path;gain:number;supportFor?:number}
  | {kind:'end';reason:'blocked'|'unsupported-context'|'budget-exhausted'|'no-useful-action'};
 
+export function carrierBlockOdds(view:TacticalView,p:TacticalView['players'][number],carrier:TacticalView['players'][number]):{success:number;turnover:number}{
+  const plan=blockPlan(blockPlayers(view),p.id,carrier.id);
+  const faces=([0,1,2,2,3,4] as const).map(f=>blockOutcome(f,p.player.profile.skills,carrier.player.profile.skills));
+  const own=plan.chooser===view.side;
+  const knock=faces.filter(f=>f.defenderDown&&!f.attackerDown).length/6;
+  const safe=faces.filter(f=>!f.attackerDown).length/6;
+  const success=own?1-(1-knock)**plan.dice:knock**plan.dice;
+  const turnover=own?(1-safe)**plan.dice:1-safe**plan.dice;
+  return {success,turnover};
+}
+
 // Independent ranking; block rules and player conversion are shared mechanics.
-export function chooseDefense(view:TacticalView,budget:SearchBudget):DefensiveDecision {
+export function chooseDefense(view:TacticalView,budget:SearchBudget,allowSupport=true):DefensiveDecision {
  if(view.blocked||view.turnover) return {kind:'end',reason:'blocked'};
  const threat=analyzeThreat(view);
  if(!threat||view.activation||view.bonus) return {kind:'end',reason:'unsupported-context'};
@@ -59,13 +70,7 @@ export function chooseDefense(view:TacticalView,budget:SearchBudget):DefensiveDe
  for(const p of units){
   if(p.status!=='standing'||carrier.status!=='standing'||!neighbors(p.cell!).includes(threat.carrierCell))continue;
   if(!budget.take()){truncated=true;break;}
-  const plan=blockPlan(blockPlayers(view),p.id,carrier.id);
-  const faces=([0,1,2,2,3,4] as const).map(f=>blockOutcome(f,p.player.profile.skills,carrier.player.profile.skills));
-  const own=plan.chooser===view.side;
-  const knock=faces.filter(f=>f.defenderDown&&!f.attackerDown).length/6;
-  const safe=faces.filter(f=>!f.attackerDown).length/6;
-  const success=own?1-(1-knock)**plan.dice:knock**plan.dice;
-  const turnover=own?(1-safe)**plan.dice:1-safe**plan.dice;
+  const {success,turnover}=carrierBlockOdds(view,p,carrier);
   if(success<0.5||turnover>(threat.urgency==='immediate'?1/3:1/6)+1e-9)continue;
   if(!bestBlock||success>bestBlock.success||success===bestBlock.success&&turnover<bestBlock.turnover)
    bestBlock={kind:'block',intention:'ATTACK_CARRIER',player:p.id,target:carrier.id,success,turnover};
@@ -74,6 +79,8 @@ export function chooseDefense(view:TacticalView,budget:SearchBudget):DefensiveDe
  const targets=threat.forwardCells.filter(c=>!view.players.some(p=>p.cell===c));
  const coverage=(v:TacticalView)=>targets.filter(c=>zones(v,v.side,c)>0||v.players.some(p=>p.side===v.side&&p.cell===c)).length;
  const base=coverage(view),adjacent=threat.adjacentDefenders.length;
+ const attackers=units.filter(p=>p.status==='standing'&&neighbors(p.cell!).includes(threat.carrierCell));
+ let preparation:Extract<DefensiveDecision,{kind:'move'}>|undefined;
  let best:Extract<DefensiveDecision,{kind:'move'}>|undefined;
  for(let i=0;i<units.length;i++){
   const p=units[i]!;
@@ -89,6 +96,17 @@ export function chooseDefense(view:TacticalView,budget:SearchBudget):DefensiveDe
    const delta=coverage(projected)-base;
    const contact=Number(neighbors(path.destination).includes(threat.carrierCell))-Number(p.status==='standing'&&neighbors(p.cell!).includes(threat.carrierCell));
    if(delta<0||contact<0&&delta===0)continue;
+   if(allowSupport&&path.success===1&&contact>=0&&budget.remaining>=8&&carrier.status==='standing'&&neighbors(path.destination).includes(threat.carrierCell)){
+    for(const attacker of attackers){
+     if(attacker.id===p.id)continue;
+     if(!budget.take())break;
+     const before=carrierBlockOdds(view,attacker,carrier);
+     const after=carrierBlockOdds(projected,attacker,carrier);
+     if(after.success<0.5||after.turnover>(threat.urgency==='immediate'?1/3:1/6)+1e-9||after.success<=before.success||after.turnover>before.turnover)continue;
+     const gain=after.success-before.success;
+     if(!preparation||gain>preparation.gain)preparation={kind:'move',intention:'SUPPORT_BLOCK',path,gain,supportFor:attacker.id};
+    }
+   }
    const gain=delta*3+(adjacent===0?2:1)*contact;
    if(gain<=0)continue;
    const intention=threat.urgency==='immediate'?'PREVENT_SCORE':delta>0?'CONTAIN_ADVANCE':'PRESSURE_CARRIER';
@@ -96,5 +114,5 @@ export function chooseDefense(view:TacticalView,budget:SearchBudget):DefensiveDe
     best={kind:'move',intention,path,gain};
   }
  }
- return best??{kind:'end',reason:truncated||!budget.remaining?'budget-exhausted':'no-useful-action'};
+ return (budget.remaining>=8?preparation:undefined)??best??{kind:'end',reason:truncated||!budget.remaining?'budget-exhausted':'no-useful-action'};
 }
