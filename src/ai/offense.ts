@@ -4,7 +4,7 @@ import {historicalPassRange,passThreshold,interceptionCandidates,interceptionThr
 import {catchThreshold} from '../match/ball.js';
 import {tacticalCoefficient,turnoverCoefficient} from './tactics.js';
 type Unit=TacticalView['players'][number];
-export const OFFENSE_VERSION='offense-v5';
+export const OFFENSE_VERSION='offense-v6';
 export const skillChance=(chance:number,skill:boolean)=>skill?1-(1-chance)**2:chance;
 // Clock increments on turn start. Remaining includes the current activation turn.
 export function offensiveUrgency(v:TacticalView){
@@ -28,7 +28,7 @@ export function offensiveUrgency(v:TacticalView){
 const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,w]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-w));};
 const direction=(v:TacticalView)=>v.attackX===25?1:-1;
 // Marginal value of a support position, not a mandatory formation.
-export function supportPosition(v:TacticalView,carrier:Unit,at:number):number{
+export function supportPosition(v:TacticalView,carrier:Unit,at:number,supportId?:number):number{
  if(carrier.cell===null)return 0;
  const [cx,cy]=coords(carrier.cell),[x,y]=coords(at),dx=(x-cx)*direction(v),dy=Math.abs(y-cy),dist=distance(at,carrier.cell);
  const enemy=v.side===0?1:0;
@@ -37,7 +37,16 @@ export function supportPosition(v:TacticalView,carrier:Unit,at:number):number{
  const approach=Math.max(0,5-dist)*2;
  const screen=dx===2&&dy<=1&&threats.length?9:0;
  // Discourage bunching in a marked square. Existing occupation is handled by path search.
- return (close+approach+screen)*tacticalCoefficient(v.match?.tactic,'cohesion')-3*zones(v,enemy,at);
+ const baseline=(close+approach+screen)*tacticalCoefficient(v.match?.tactic,'cohesion')-3*zones(v,enemy,at);
+ if(!v.match?.tactic||v.bonus||!threats.length)return baseline;
+ // Anticipate a short forward advance without assuming a future activation or dice outcome.
+ const ahead=Math.min(2,Math.abs(cx-v.attackX),carrier.player.profile.ma);
+ const futureDx=dx-ahead;
+ const futureCorner=ahead>0&&Math.abs(futureDx)===1&&dy===1?6:0;
+ const forwardScreen=dx>=2&&dx<=4&&dy>=1&&dy<=2?4:0;
+ const obstructs=dx>0&&dx<=ahead&&dy===0?8:0;
+ const crowded=v.players.filter(p=>p.id!==supportId&&p.id!==carrier.id&&p.side===v.side&&p.status==='standing'&&p.cell!==null&&distance(p.cell,at)<=1).length;
+ return baseline+(futureCorner+forwardScreen-obstructs-Math.max(0,crowded-2)*2)*tacticalCoefficient(v.match.tactic,'cohesion');
 }
 export function carrierSafety(v:TacticalView,unit:Unit,at:number):number{
  const enemy=v.side===0?1:0,[x,y]=coords(at);
