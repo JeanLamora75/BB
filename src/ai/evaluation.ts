@@ -1,11 +1,11 @@
 import {coords,SKILLS} from '../index.js';
 import {agilitySuccess} from '../match/rules.js';
 import {occupancy,zones,type TacticalView,type Path} from './paths.js';
-import {supportPosition,carrierSafety,receivingPosition,offensiveUrgency,offensiveLaneGain} from './offense.js';
+import {supportPosition,carrierSafety,carrierThreat,OFFENSE_EXPERIMENT,receivingPosition,offensiveUrgency,offensiveLaneGain} from './offense.js';
 import {defensiveGain} from './defense.js';
 import {assistGain} from './block-evaluation.js';
 import {tacticalCoefficient,turnoverCoefficient} from './tactics.js';
-export const EVALUATION_VERSION='tactical-v17';
+export const EVALUATION_VERSION='tactical-v18';
 export const WEIGHTS=Object.freeze({touchdown:1000,recovery:180,progress:6,protection:5,pressure:7,approach:3,standing:8,turnover:90,movement:.25});
 const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,v]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-v));};
 const advance=(at:number,attackX:number)=>Math.abs(coords(at)[0]-attackX);
@@ -61,6 +61,7 @@ export function evaluatePath(v:TacticalView,p:Path):Evaluation{
  const progress=p.hasBall?(advance(progressOrigin,v.attackX)-advance(to,v.attackX))*w.progress*urgency.progress:0;
  let protection=0,receiving=0,pressure=0,coverage=0,approach=0;
  if(p.hasBall)protection=carrierSafety(v,unit,to)-carrierSafety(v,unit,from);
+ if(OFFENSE_EXPERIMENT.protection&&carrier&&p.hasBall&&v.match?.tactic&&!v.bonus&&p.success===1&&advance(to,v.attackX)<advance(from,v.attackX)&&!carrierThreat(v,to)&&protection<0)protection=0;
  if(recovery&&v.match?.tactic&&!v.bonus){
   protection+=Math.max(-12,Math.min(12,carrierSafety(v,unit,to)));
   const threats=v.players.filter(q=>q.side===enemy&&q.status==='standing'&&q.cell!==null&&distance(q.cell,to)<=2);
