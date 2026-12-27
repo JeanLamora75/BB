@@ -1,10 +1,10 @@
 import {coords} from '../index.js';
-import {zones,type TacticalView,type Path} from './paths.js';
+import {occupancy,zones,type TacticalView,type Path} from './paths.js';
 import {supportPosition,carrierSafety,receivingPosition,offensiveUrgency,offensiveLaneGain} from './offense.js';
 import {defensiveGain} from './defense.js';
 import {assistGain} from './block-evaluation.js';
 import {tacticalCoefficient,turnoverCoefficient} from './tactics.js';
-export const EVALUATION_VERSION='tactical-v9';
+export const EVALUATION_VERSION='tactical-v10';
 export const WEIGHTS=Object.freeze({touchdown:1000,recovery:180,progress:6,protection:5,pressure:7,approach:3,standing:8,turnover:90,movement:.25});
 const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,v]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-v));};
 const advance=(at:number,attackX:number)=>Math.abs(coords(at)[0]-attackX);
@@ -18,6 +18,22 @@ export function recoverySupport(v:TacticalView,id:number,at:number):number{
  if(!threats)return 0;
  const cover=v.players.filter(p=>p.id!==id&&p.side===v.side&&p.status==='standing'&&p.cell!==null&&distance(p.cell,ball)===1).length;
  return distance(at,ball)===1?Math.max(0,8-3*cover)-2*zones(v,enemy,at):0;
+}
+// Bounded local lookahead: free forward squares, not a second path search.
+export function forwardLane(v:TacticalView,id:number,at:number):number{
+ if(!v.match?.tactic||v.bonus)return 0;
+ const [x,y]=coords(at),dir=v.attackX===25?1:-1,enemy=v.side===0?1:0;
+ const next=x+dir;
+ if(next<0||next>25)return 0;
+ let best=0;
+ for(let dy=-1;dy<=1;dy++){
+  const yy=y+dy;
+  if(yy<0||yy>14)continue;
+  const cell=yy*26+next;
+  if(occupancy(v,cell,id))continue;
+  best=Math.max(best,Math.max(0,6-2*zones(v,enemy,cell)-Math.abs(dy)));
+ }
+ return best;
 }
 export type Evaluation={touchdown:number;recovery:number;progress:number;protection:number;receiving:number;pressure:number;coverage:number;assist:number;approach:number;standing:number;risk:number;movement:number;lane:number;total:number};
 // Score conditional-success outcomes and penalize interruption. No dice or state mutation.
@@ -47,7 +63,7 @@ export function evaluatePath(v:TacticalView,p:Path):Evaluation{
  const standing=unit.status==='prone'&&p.steps.some(s=>s.kind==='stand')?w.standing:0;
  const risk=(1-p.success)*w.turnover*(p.hasBall?urgency.risk:turnoverCoefficient(v.match?.tactic)),movement=Math.max(0,p.spent-(v.activation?unit.spent:0))*w.movement;
  protection*=tacticalCoefficient(v.match?.tactic,'protection');
- const lane=ownCarrier||p.hasBall?offensiveLaneGain(v,from,to):0;
+ const lane=(ownCarrier||p.hasBall?offensiveLaneGain(v,from,to):0)+(carrier&&p.hasBall&&coords(to)[0]!==v.attackX?forwardLane(v,unit.id,to)-forwardLane(v,unit.id,from):0);
  const total=p.success*(touchdown+recovery+progress+protection+receiving+pressure+coverage+assist+approach+standing+lane)-risk-movement;
  return {touchdown,recovery,progress,protection,receiving,pressure,coverage,assist,approach,standing,risk,movement,lane,total};
 }
