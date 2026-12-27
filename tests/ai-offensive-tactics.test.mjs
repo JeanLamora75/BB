@@ -6,7 +6,7 @@ import {createTacticalContext} from '../dist/ai/tactics.js';
 import {offensiveLaneGain,offensiveUrgency} from '../dist/ai/offense.js';
 const catalog=JSON.parse(readFileSync(new URL('../data/references/tactics.json',import.meta.url),'utf8'));
 const tactic=id=>createTacticalContext(catalog.tactics.find(t=>t.id===id));
-const view=(id,attackX=25)=>({attackX,side:0,bonus:false,match:{half:1,turns:[1,0],score:[0,0],tactic:tactic(id)}});
+const view=(id,attackX=25)=>({attackX,side:0,bonus:false,ball:{kind:'loose',cell:cell(10,7)},players:[],match:{half:1,turns:[1,0],score:[0,0],tactic:tactic(id)}});
 test('left and right preferences mirror across pitch and attacking direction',()=>{
  const from=cell(10,7),left=cell(10,3),right=cell(10,11);
  assert.ok(offensiveLaneGain(view('off_left'),from,left)>offensiveLaneGain(view('off_left'),from,right));
@@ -24,4 +24,17 @@ test('tempo and risk modify urgency without changing neutral defaults',()=>{
  assert.ok(axial.progress<spread.progress);
  assert.ok(axial.risk>spread.risk);
  assert.deepEqual(offensiveUrgency({side:0,bonus:false,match:{half:1,turns:[1,0],score:[0,0]}}),{remaining:8,progress:1,risk:1});
+});
+
+test('carrier urgency increases with distance, reduced mobility and fewer turns',()=>{
+ const make=(x,ma,turn,score=[0,0])=>{
+  const v=view('off_balanced');
+  return {...v,ball:{kind:'held',player:0},players:[{id:0,side:0,cell:cell(x,7),status:'standing',activated:false,player:{profile:{ma}}}],match:{...v.match,turns:[turn,0],score}};
+ };
+ const near=offensiveUrgency(make(20,6,5)),far=offensiveUrgency(make(8,6,5)),slow=offensiveUrgency(make(8,4,5));
+ assert.ok(far.progress>near.progress);
+ assert.ok(slow.progress>far.progress);
+ assert.ok(slow.risk<far.risk);
+ assert.ok(offensiveUrgency(make(8,6,6)).progress>far.progress);
+ assert.ok(offensiveUrgency(make(8,6,5,[1,0])).progress<far.progress);
 });
