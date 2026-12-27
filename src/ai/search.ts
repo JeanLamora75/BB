@@ -1,14 +1,14 @@
 import {coords} from '../index.js';
 import type {Drive} from '../match/drive.js';
 import {AI_CONFIG,SearchBudget,eligible,findPaths,type TacticalView,type MatchContext} from './paths.js';
-import {candidates,playTurn,immediateScoringCarrier,type Decision,type TurnResult} from './policy-a.js';
+import {candidates,playTurn,immediateScoringCarrier,type Decision,type TurnResult,type CoordinationDiagnostic} from './policy-a.js';
 import {evaluatePath} from './evaluation.js';
 export type Level=keyof typeof AI_CONFIG;
 export type ScoringDiagnostic={inRange:boolean;found:boolean;selected:boolean;bestSuccess:number|null};
 export type RecoveryDiagnostic={candidates:number;bestForward:number;selected:boolean;selectedNet:number|null;selectedSuccess:number|null};
 export type CarrierAudit={player:number;generated:number;referenceExpanded:number;referenceExhausted:boolean;generatedForward:number;referenceForward:number;generatedBest:number|null;referenceBest:number|null;referenceExample:ReturnType<typeof evaluatePath>|null;referenceSuccess:number|null;referenceDistance:number|null};
 export type CandidateDiagnostic={quota:number;counts:Record<string,number>;positive:Record<string,number>;best:Record<string,number>};
-export type SearchReport={candidateDiagnostic?:CandidateDiagnostic;carrierAudit?:CarrierAudit;recovery?:RecoveryDiagnostic;scoring?:ScoringDiagnostic;passCandidates?:number;decision:Decision;sequence:readonly Decision[];value:number;expanded:number;depthReached:number;projections:number};
+export type SearchReport={coordination?:CoordinationDiagnostic;candidateDiagnostic?:CandidateDiagnostic;carrierAudit?:CarrierAudit;recovery?:RecoveryDiagnostic;scoring?:ScoringDiagnostic;passCandidates?:number;decision:Decision;sequence:readonly Decision[];value:number;expanded:number;depthReached:number;projections:number};
 type Node={view:TacticalView;sequence:Decision[];value:number;probability:number;terminal:boolean};
 // Project only successful movement outcomes. Blocks remain terminal branches:
 // we do not invent their uncertain displacement, injury or ball consequences.
@@ -19,9 +19,9 @@ export function projectMove(v:TacticalView,d:Extract<Decision,{kind:'move'}>):Ta
  return {...v,players,ball,activation:null};
 }
 function terminal(v:TacticalView,d:Decision){return d.kind!=='move'||d.path.hasBall&&coords(d.path.destination)[0]===v.attackX;}
-function localCandidates(v:TacticalView,budget:SearchBudget,quota:number){
+function localCandidates(v:TacticalView,budget:SearchBudget,quota:number,coordination?:CoordinationDiagnostic){
  const local=new SearchBudget(Math.min(budget.remaining,quota));
- const result=candidates(v,local);
+ const result=candidates(v,local,coordination);
  for(let i=0;i<local.used;i++)budget.take();
  return result;
 }
@@ -38,7 +38,8 @@ export function search(level:Level,v:TacticalView,budget:SearchBudget,auditCarri
  const divisor=Math.max(1,Math.min(4,remainingPlayers));
  const ordinary=Math.ceil(budget.remaining/divisor);
  const quota=carrier!==null?Math.max(ordinary,Math.ceil(budget.remaining/2)):ordinary;
- const choices=localCandidates(v,budget,quota),decision=choices[0]!;
+ const coordination:CoordinationDiagnostic|undefined=auditCarrier?{attempted:false,reason:'ordinary-policy',routes:0,supports:0,checked:0,rejected:{},selected:false}:undefined;
+ const choices=localCandidates(v,budget,quota,coordination),decision=choices[0]!;
  const scores=choices.filter((d):d is Extract<Decision,{kind:'move'}>=>d.kind==='move'&&d.path.player===carrier&&d.path.hasBall&&coords(d.path.destination)[0]===v.attackX);
  const scoring:ScoringDiagnostic={inRange:carrier!==null,found:scores.length>0,selected:scores.includes(decision as Extract<Decision,{kind:'move'}>),bestSuccess:scores.length?Math.max(...scores.map(d=>d.path.success)):null};
  const loose=v.ball.kind==='loose'&&!v.bonus?v.ball.cell:null;
@@ -61,7 +62,7 @@ export function search(level:Level,v:TacticalView,budget:SearchBudget,auditCarri
    carrierAudit={player:id,generated:generated.length,referenceExpanded:reference.expanded,referenceExhausted:reference.exhausted,generatedForward:generated.filter(c=>forward(c.path.destination)>0).length,referenceForward:advancing.length,generatedBest:generated.length?Math.max(...generated.map(c=>c.value)):null,referenceBest:bestRef?.evaluation.total??null,referenceExample:bestRef?.evaluation??null,referenceSuccess:bestRef?.path.success??null,referenceDistance:bestRef?forward(bestRef.path.destination):null};
   }
  }
- return {...(carrierAudit?{carrierAudit}:{}),candidateDiagnostic:{quota,counts,positive,best},...(recovery===undefined?{}:{recovery}),scoring,passCandidates:choices.filter(d=>d.kind==='pass'||d.kind==='move-pass').length,decision,sequence:[decision],value:decision.value,expanded:budget.used-before,depthReached:decision.kind==='end'?0:1,projections:0};}
+ return {...(coordination?{coordination}:{}),...(carrierAudit?{carrierAudit}:{}),candidateDiagnostic:{quota,counts,positive,best},...(recovery===undefined?{}:{recovery}),scoring,passCandidates:choices.filter(d=>d.kind==='pass'||d.kind==='move-pass').length,decision,sequence:[decision],value:decision.value,expanded:budget.used-before,depthReached:decision.kind==='end'?0:1,projections:0};}
  let beam:Node[]=[{view:v,sequence:[],value:0,probability:1,terminal:false}],best:Node={...beam[0]!,sequence:[stop],terminal:true};
  let depthReached=0,projections=0;
  for(let depth=0;depth<config.depth&&budget.remaining;depth++){
@@ -94,6 +95,7 @@ export function playTurnLevel(d:Drive,level:Level,budget=new SearchBudget(AI_CON
 /** Diagnostic séparé du journal réglementaire. Les séquences sont hypothétiques,
  * sauf leur première décision, effectivement sélectionnée par le contrôleur. */
 export type DecisionDiagnostic={
+ readonly coordination?:CoordinationDiagnostic;
  readonly carrierAudit?:CarrierAudit;readonly candidateDiagnostic?:CandidateDiagnostic;readonly primarySelected?:Decision['kind'];readonly carrierDistance?:number|null;readonly possession?:'own'|'enemy'|'loose'|'other';readonly eligiblePlayers?:number;
  readonly selected:Decision['kind'];readonly player:number|null;readonly target:number|null;
  readonly destination:number|null;readonly value:number;readonly ballBefore?:TacticalView['ball'];readonly origin?:number|null;readonly hypotheticalSequence:readonly Decision['kind'][];
@@ -125,7 +127,7 @@ export function diagnoseTurn(d:Drive,level:Level,budget=new SearchBudget(AI_CONF
    currentView=v;
    const remainingBefore=b.remaining,report=search(level,match?{...v,match}:v,b,Boolean(match?.tactic)),decision=report.decision;
    const held=v.ball.kind==='held'?v.players.find(p=>p.id===(v.ball as {player:number}).player):undefined;
-   decisions.push({...(report.carrierAudit?{carrierAudit:report.carrierAudit}:{}),primarySelected:decision.kind,carrierDistance:held?.side===v.side&&held.cell!==null?Math.abs(coords(held.cell)[0]-v.attackX):null, possession:held?held.side===v.side?'own':'enemy':v.ball.kind==='loose'?'loose':'other',eligiblePlayers:v.players.filter(p=>eligible(v,p)).length,...(report.candidateDiagnostic?{candidateDiagnostic:report.candidateDiagnostic}:{}),selected:decision.kind,
+   decisions.push({...(report.coordination?{coordination:report.coordination}:{}),...(report.carrierAudit?{carrierAudit:report.carrierAudit}:{}),primarySelected:decision.kind,carrierDistance:held?.side===v.side&&held.cell!==null?Math.abs(coords(held.cell)[0]-v.attackX):null, possession:held?held.side===v.side?'own':'enemy':v.ball.kind==='loose'?'loose':'other',eligiblePlayers:v.players.filter(p=>eligible(v,p)).length,...(report.candidateDiagnostic?{candidateDiagnostic:report.candidateDiagnostic}:{}),selected:decision.kind,
     player:decision.kind==='end'?null:'path' in decision?decision.path.player:decision.player,
     target:'target' in decision?decision.target:null,
     destination:'path' in decision?decision.path.destination:null,
