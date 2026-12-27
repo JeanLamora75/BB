@@ -176,3 +176,18 @@ Source diagnostic-r054.json, trois graines, tous 0–0. Totaux vérifiés par le
 
 ## 20. R05.5 — Diagnostic offensif
 Validation propriétaire Continue. Commit 0bf168edc7f50841d318d875478e02914ba21d66 enrichit search.ts avec quota, counts/positive/best par famille, primarySelected, possession, carrierDistance, eligiblePlayers. Aucun changement de classement ou exécution. Commit bc9907661e86315d8776f1305d3e4cc4f2a58ec9 ajoute scripts/bb-ai-offense-diagnostic.mjs, trois graines identiques, agrégats par possession et traces par tour/décision. FallbackEnd vs fallbackRecovery inféré de primarySelected, pas preuve de substitution. Distance observée avant décision, pas résultat garanti; pas de contre-recherche indépendante. Pull, pnpm run build, node scripts/bb-ai-offense-diagnostic.mjs > diagnostic-r055.json. Comparer scores et expansions R05.4 pour vérifier neutralité. Compilation et exécution non vérifiées localement. D08.3 comparaison différée jusqu'à lecture des traces. Budget dynamique conservé provisoirement; test D08.6 suspendu. Aucun benchmark complet.
+
+
+## R06.1–R06.2 — Audit de la valeur offensive (2026-12-27)
+
+R05.5 (résultats rapportés lors de l'analyse précédente, trois graines) : scores 0-0, expansions 6388/6648/6945 identiques à R05.4 ; 142 propositions principales de fin de tour sur 284 décisions en possession, 95 remplacées par le secours. Quota local restant ne prouve pas une exploration suffisante. Aucun porteur observé à moins de dix cases de l'en-but. Échantillon étroit, pas de causalité démontrée.
+
+Lecture de evaluation.ts, policy-a.ts et offense.ts sur main :
+- F07 : valeur marginale immédiate, sans plan explicite de progression sur plusieurs tours. Urgence existante dépend du score, du temps et du rythme nécessaire ; ne pas la présenter comme absente.
+- F08 : end vaut zéro ; tri global et exceptions de préparation à 85 % de la meilleure action risquée positive. Une préparation à valeur négative ne peut bénéficier de ces exceptions.
+- F09 : coût de turnover 90, multiplié par urgence et activations restantes (0,8 à 1,4). Exemple analytique hors modificateurs : déplacement de trois cases à 2/3 de réussite, gain 18, coût 30, mouvement 0,75, total -18,75 avant autres termes. Ce n'est pas une trace réelle. WEIGHTS.protection=5 n'est pas directement appliqué dans evaluatePath.
+- F10 : support centré sur porteur actuel, avec anticipation de deux cases et bonus de cage ; carrierSafety compare protection actuelle et destination sans plan de déplacement des soutiens. Risque de verrouillage mutuel, à démontrer.
+- F11 : transferts directs avant recherche du porteur, quota partagé avec autres familles ; la présence d'un budget restant ne garantit pas la découverte de chemins utiles.
+- F12 : receivingPosition valorise les réceptions, mais renvoie zéro pour stratégie off_ lorsque le porteur a déjà joué. Une préparation de réception pour le prochain tour peut ainsi être ignorée.
+
+Orientation R07 candidate : objectif de drive selon score/temps/possession, destination intermédiaire atteignable, préparation ciblée de cette destination, progression fiable puis protection, réévaluation après activation. Conserver règles LRB6, probabilités, priorité TD certain, plafonds et déterminisme. Ne pas modifier les coefficients globalement sans preuve. Prochaine étape R06.3 : audit ciblé des chemins et des coefficients de stratégie, distinguer chemin absent et chemin rejeté ; proposer ensuite une expérience isolée. Aucun changement moteur ni test local à ce stade.
