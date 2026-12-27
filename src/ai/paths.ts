@@ -59,7 +59,13 @@ export function findPaths(v:TacticalView,id:number,budget:SearchBudget,conservat
  // Apply the same reliability weight throughout a recovery search, avoiding
  // a sudden penalty increase at the pickup transition.
  const carrierRiskWeight=tacticalObjective&&(start.ball||v.ball.kind==='loose')?8:4;
- const priority=(n:Node)=>n.spent+2*objective(n)+(1-n.success)*carrierRiskWeight;
+ // Reward useful regulation movement after pickup, without rewarding extra
+ // sprint steps or lateral movement. Keep the bonus bounded.
+ const recoveryProgress=(n:Node)=>{
+  if(!tacticalObjective||v.ball.kind!=='loose'||!n.ball||n.spent>profile.ma)return 0;
+  return Math.min(3,Math.max(0,goalDistance(v.ball.cell)-goalDistance(n.at)))*n.success;
+ };
+ const priority=(n:Node)=>n.spent+2*objective(n)+(1-n.success)*carrierRiskWeight-recoveryProgress(n);
  const queue=[start],best=new Map<string,number>([[keyOf(start),start.success]]),paths=new Map<string,Path>();let exhausted=false;
  while(queue.length){
   if(!budget.take()){exhausted=true;break;}
