@@ -1,9 +1,9 @@
 import {coords} from '../index.js';
 import type {Drive} from '../match/drive.js';
 import {AI_CONFIG,SearchBudget,type TacticalView,type MatchContext} from './paths.js';
-import {candidates,chooseA,playTurn,type Decision,type TurnResult} from './policy-a.js';
+import {candidates,playTurn,type Decision,type TurnResult} from './policy-a.js';
 export type Level=keyof typeof AI_CONFIG;
-export type SearchReport={decision:Decision;sequence:readonly Decision[];value:number;expanded:number;depthReached:number;projections:number};
+export type SearchReport={passCandidates?:number;decision:Decision;sequence:readonly Decision[];value:number;expanded:number;depthReached:number;projections:number};
 type Node={view:TacticalView;sequence:Decision[];value:number;probability:number;terminal:boolean};
 // Project only successful movement outcomes. Blocks remain terminal branches:
 // we do not invent their uncertain displacement, injury or ball consequences.
@@ -26,7 +26,7 @@ export function search(level:Level,v:TacticalView,budget:SearchBudget):SearchRep
  const config=AI_CONFIG[level],before=budget.used;
  if(budget.limit>config.budget)throw new Error('Budget IA dépassé');
  const stop:Decision={kind:'end',value:0};
- if(level==='A'){const decision=chooseA(v,budget);return {decision,sequence:[decision],value:decision.value,expanded:budget.used-before,depthReached:decision.kind==='end'?0:1,projections:0};}
+ if(level==='A'){const choices=candidates(v,budget),decision=choices[0]!;return {passCandidates:choices.filter(d=>d.kind==='pass'||d.kind==='move-pass').length,decision,sequence:[decision],value:decision.value,expanded:budget.used-before,depthReached:decision.kind==='end'?0:1,projections:0};}
  let beam:Node[]=[{view:v,sequence:[],value:0,probability:1,terminal:false}],best:Node={...beam[0]!,sequence:[stop],terminal:true};
  let depthReached=0,projections=0;
  for(let depth=0;depth<config.depth&&budget.remaining;depth++){
@@ -64,6 +64,7 @@ export type DecisionDiagnostic={
  readonly expanded:number;readonly depthReached:number;readonly projections:number;
  readonly remainingBefore:number;readonly remainingAfter:number;
  readonly budgetStop:boolean;
+ readonly passCandidates?:number;
  readonly fallback?:{readonly selected:Decision['kind'];readonly player:number|null;readonly destination:number|null;readonly value:number;readonly expanded:number;readonly examined:readonly number[]};
 };
 export type TurnDiagnostic={
@@ -92,7 +93,7 @@ export function diagnoseTurn(d:Drive,level:Level,budget=new SearchBudget(AI_CONF
     ballBefore:v.ball,origin:decision.kind==='end'?null:v.players.find(p=>p.id===('path' in decision?decision.path.player:decision.player))?.cell??null,
     value:report.value,hypotheticalSequence:report.sequence.map(x=>x.kind),
     expanded:report.expanded,depthReached:report.depthReached,projections:report.projections,
-    remainingBefore,remainingAfter:b.remaining,budgetStop:false});
+    remainingBefore,remainingAfter:b.remaining,budgetStop:false,...(report.passCandidates===undefined?{}:{passCandidates:report.passCandidates})});
    return decision;
   },report=>{
    fallbackExpanded+=report.expanded;fallbackDecisions++;for(const id of report.examined)fallbackExamined.add(id);
