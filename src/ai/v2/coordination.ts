@@ -1,5 +1,5 @@
 import {coords,neighbors} from '../../index.js';
-import {zones,type TacticalView} from '../paths.js';
+import {zones,eligible,findPaths,SearchBudget,type Path,type TacticalView} from '../paths.js';
 
 export type SupportGeometry=Readonly<{
  destination:number;
@@ -25,4 +25,27 @@ export function assessSupport(view:TacticalView,carrierId:number,destination:num
  const support:TacticalView={...projected,players:projected.players.filter(p=>p.id!==carrierId)};
  const coveredApproaches=approaches.filter(c=>zones(support,view.side,c)>0).length;
  return {destination,adjacentEnemies:zones(projected,enemy,destination),occupiedCorners,openCorners,coveredApproaches,exposedApproaches:approaches.length-coveredApproaches};
+}
+
+export function chooseSupport(view:TacticalView,carrier:Path,budget:SearchBudget):Path|null {
+ const base=assessSupport(view,carrier.player,carrier.destination);
+ if(base.exposedApproaches===0||base.openCorners.length===0)return null;
+ const reserved=new Set([carrier.destination,...carrier.steps.flatMap(s=>s.kind==='stand'?[]:[s.to])]);
+ const units=view.players.filter(p=>p.id!==carrier.player&&eligible(view,p)).sort((a,b)=>a.id-b.id);
+ let best:Path|null=null,bestGain=0;
+ for(let i=0;i<units.length&&budget.remaining>=2;i++){
+  const p=units[i]!;
+  const local=new SearchBudget(Math.max(1,Math.floor(budget.remaining/(units.length-i)/2)));
+  const paths=findPaths(view,p.id,local,true,'local');
+  for(let n=0;n<local.used;n++)budget.take();
+  for(const path of paths.paths){
+   if(!budget.take())break;
+   if(path.success!==1||!path.steps.length||reserved.has(path.destination)||!base.openCorners.includes(path.destination))continue;
+   const projected:TacticalView={...view,players:view.players.map(q=>q.id===p.id?{...q,cell:path.destination,status:'standing' as const}:q)};
+   const next=assessSupport(projected,carrier.player,carrier.destination);
+   const gain=base.exposedApproaches-next.exposedApproaches;
+   if(gain>bestGain||(gain===bestGain&&gain>0&&best&&path.spent<best.spent)){best=path;bestGain=gain;}
+  }
+ }
+ return best;
 }
