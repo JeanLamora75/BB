@@ -248,7 +248,26 @@ export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
   const preparation=ranked.findIndex(option=>option.kind==='move'&&option.path.player!==held.id&&!option.path.hasBall&&option.path.success===1&&option.value>0&&option.value>=best.value*.85);
   if(preparation>0){const [safe]=ranked.splice(preparation,1);ranked.unshift(safe!);}
  }
+ if(v.ball.kind==='loose'){
+  const recovery=ranked.find(option=>option.kind==='move'&&option.path.hasBall);
+  if(recovery&&best===recovery){
+   const index=ranked.findIndex(option=>recoveryPreparation(v,option,recovery));
+   if(index>0){const [safe]=ranked.splice(index,1);ranked.unshift(safe!);}
+  }
+ }
  return ranked;
+}
+// A preparation move protects a loose ball without spending the intended recoverer.
+export function recoveryPreparation(v:TacticalView,preparation:Decision,recovery:Decision):boolean{
+ if(!v.match?.tactic||v.bonus||v.ball.kind!=='loose'||v.match.turns[v.side]>=(v.match.turnsPerHalf??8))return false;
+ if(preparation.kind!=='move'||preparation.path.hasBall||preparation.path.success!==1||preparation.value<=0)return false;
+ if(recovery.kind!=='move'||!recovery.path.hasBall||recovery.path.success<.5||recovery.path.success>=.8||preparation.path.player===recovery.path.player)return false;
+ const target=v.ball.cell,enemy:Side=v.side===0?1:0;
+ if(zones(v,enemy,target)===0||zones(v,v.side,target)>=2)return false;
+ const actor=v.players.find(p=>p.id===preparation.path.player);
+ if(!actor||actor.cell===null||actor.status==='standing'&&neighbors(actor.cell).includes(target))return false;
+ if(recovery.path.steps.some(step=>step.kind!=='stand'&&step.to===preparation.path.destination))return false;
+ return neighbors(preparation.path.destination).includes(target);
 }
 export function chooseA(v:TacticalView,budget:SearchBudget):Decision{return candidates(v,budget)[0]!;}
 export function settleDice(d:Drive,match?:MatchContext,actionValue=0):void{
@@ -317,7 +336,8 @@ export function playTurn(d:Drive,budget:SearchBudget,ceiling:number,choose:(v:Ta
   if(decision.kind==='end'||recoveryNeeded){
    const report=fallback(context,decision.kind!=='end');fallbackExpanded+=report.expanded;
    if(fallbackExpanded>FALLBACK_CONFIG.maxExpanded)throw Error('Plafond secours dépassé');
-   if(decision.kind==='end'||report.decision.kind!=='end'){onFallback?.(report);decision=report.decision;}else onFallback?.({...report,decision});
+   if(recoveryPreparation(context,decision,report.decision))onFallback?.({...report,decision});
+   else if(decision.kind==='end'||report.decision.kind!=='end'){onFallback?.(report);decision=report.decision;}else onFallback?.({...report,decision});
   }
   if(decision.kind==='end'){d.endTurn();return result(true,'end-turn');}
   actions++;
