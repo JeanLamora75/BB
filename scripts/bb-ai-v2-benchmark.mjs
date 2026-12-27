@@ -1,0 +1,35 @@
+import {performance} from 'node:perf_hooks';
+import {TEAMS} from '../dist/index.js';
+import {simulateMatch} from '../dist/ai/match.js';
+import {validateReplay} from '../dist/replay/replay.js';
+import {carrierMovement,possessionMetrics} from './bb-benchmark-possession.mjs';
+import {turnoverMetrics} from './bb-benchmark-turnovers.mjs';
+import {activationMetrics} from './bb-benchmark-activations.mjs';
+import {rerollMetrics} from './bb-benchmark-rerolls.mjs';
+const count=Number(process.argv[2]??3);
+if(!Number.isInteger(count)||count<1||count>100)throw Error('Nombre de graines : 1 à 100');
+const teams=process.argv.includes('--all-races')?(await import('./bb-benchmark-teams.mjs')).BENCHMARK_TEAMS:[TEAMS[0]];
+const versions=process.argv.includes('--compare')?[['V2','V2'],['V1','V1'],['V1','V2'],['V2','V1']]:[['V2','V2']];
+const rows=[];
+for(const a of teams)for(const b of teams)for(const pair of versions)for(let seed=1;seed<=count;seed++)for(const receiver of [0,1]){
+ const start=performance.now();
+ const key={teams:[a.id,b.id],versions:pair,seed,receiver};
+ try{
+  const m=simulateMatch([a,b],['A','A'],seed,receiver,undefined,8,undefined,{versions:pair});
+  validateReplay(m.replay);
+  if(!m.statistics.scoreVerified||!m.aiDiagnostics.every(d=>d.ended)||!m.v2Diagnostics.every(d=>d.ended))throw Error('Match incomplet');
+  const owner=id=>Number.isInteger(id)&&id>=0&&id<16&&id<a.players.length?0:Number.isInteger(id)&&id>=16&&id<32&&id-16<b.players.length?1:null;
+  const sides=[0,1].map(side=>({side,version:pair[side],movement:carrierMovement(m.replay.j2.frames,side),possession:possessionMetrics(m.replay.j2.frames,side),turnovers:turnoverMetrics(m.events,side),activations:activationMetrics(m.replay.j2.frames,side),rerolls:rerollMetrics(m.events,side,owner),
+   v1Expansions:m.aiDiagnostics.filter(d=>d.side===side).reduce((n,d)=>n+d.expanded,0),
+   v1FallbackExpansions:m.aiDiagnostics.filter(d=>d.side===side).reduce((n,d)=>n+d.fallbackExpanded,0),
+   v2Units:m.v2Diagnostics.filter(d=>d.side===side).reduce((n,d)=>n+d.used,0),
+   v2Stops:m.v2Diagnostics.filter(d=>d.side===side).map(d=>d.reason)}));
+  rows.push({...key,score:m.score,ms:performance.now()-start,sides});
+ }catch(e){rows.push({...key,error:e.message,ms:performance.now()-start,v2Diagnostics:e.v2Diagnostics??[],phase:e.phase??null,step:e.step??null});}
+}
+const summary=versions.map(pair=>{
+ const selected=rows.filter(r=>r.versions.join('/')===pair.join('/')),ok=selected.filter(r=>!r.error);
+ return {versions:pair,attempted:selected.length,completed:ok.length,errors:selected.length-ok.length,zeroZero:ok.filter(r=>r.score.every(n=>n===0)).length,td:ok.reduce((n,r)=>n+r.score[0]+r.score[1],0),wins:[0,1].map(s=>ok.filter(r=>r.score[s]>r.score[1-s]).length),draws:ok.filter(r=>r.score[0]===r.score[1]).length};
+});
+console.log(JSON.stringify({seeds:count,level:'A',turnsPerHalf:8,formation:'autoSetup',summary,rows},null,2));
+if(rows.some(r=>r.error))process.exitCode=1;
