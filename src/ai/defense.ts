@@ -1,8 +1,9 @@
-import {coords,cell,neighbors} from '../index.js';
+import {coords,cell,neighbors,SKILLS} from '../index.js';
 import type {TacticalView} from './paths.js';
+import {movementCheck} from '../match/rules.js';
 import {tacticalCoefficient} from './tactics.js';
 type Unit=TacticalView['players'][number];
-export const DEFENSE_VERSION='defense-v8';
+export const DEFENSE_VERSION='defense-v9';
 const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,w]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-w));};
 // Marginal collective control, evaluated only on the current observable board.
 export function defensiveGain(v:TacticalView,unit:Unit,carrier:Unit,to:number){
@@ -20,18 +21,38 @@ export function defensiveGain(v:TacticalView,unit:Unit,carrier:Unit,to:number){
  const depthLimit=defensive?Math.max(1,Math.min(mobility,Math.round(mobility*.5*tacticalCoefficient(defensive,'depth')))):3;
  const lanes=new Map<number,number>();
  const occupied=defensive?new Set(v.players.filter(p=>p.id!==unit.id&&p.id!==carrier.id&&p.cell!==null).map(p=>p.cell!)):undefined;
+ const profile=carrier.player?.profile;
+ const zoneCounts=new Map<number,number>();
+ if(defensive&&profile)for(const p of others)for(const at of neighbors(p.cell!))zoneCounts.set(at,(zoneCounts.get(at)??0)+1);
+ let probabilities=new Map<number,number>([[focus,1]]);
  let previous=new Set<number>([focus]);
  for(let depth=1;depth<=depthLimit;depth++){
   const next=new Set<number>();
+  const nextProbabilities=new Map<number,number>();
   for(let dy=-width;dy<=width;dy++){
    const x=cx+dir*depth,y=cy+dy;
    if(x<0||x>=26||y<0||y>=15)continue;
    const at=cell(x,y);
    if(occupied&&(occupied.has(at)||![-1,0,1].some(offset=>y+offset>=0&&y+offset<15&&previous.has(cell(x-dir,y+offset)))))continue;
-   lanes.set(at,depth===1?3:2);
+   let chance=1;
+   if(defensive&&profile){
+    chance=0;
+    for(const offset of [-1,0,1]){
+     if(y+offset<0||y+offset>=15)continue;
+     const origin=cell(x-dir,y+offset),prior=probabilities.get(origin);
+     if(prior===undefined)continue;
+     const check=movementCheck(profile.ag,zoneCounts.get(origin)??0,zoneCounts.get(at)??0,depth-1,profile.ma,profile.skills.includes(SKILLS.Sprint),v.weather);
+     const dodge=check.dodge===null?1:(7-check.dodge)/6;
+     const gfi=check.gfi===null?1:(7-check.gfi)/6;
+     chance=Math.max(chance,prior*dodge*gfi);
+    }
+   }
+   lanes.set(at,(depth===1?3:2)*chance);
    next.add(at);
+   nextProbabilities.set(at,chance);
   }
   previous=next;
+  probabilities=nextProbabilities;
  }
  const covered=new Set(others.flatMap(p=>[p.cell!,...neighbors(p.cell!)]));
  const cover=(at:number)=>[at,...neighbors(at)].reduce((sum,c)=>sum+(covered.has(c)?0:lanes.get(c)??0),0);
