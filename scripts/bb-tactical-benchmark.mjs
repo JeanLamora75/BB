@@ -5,6 +5,7 @@ import {simulateMatch} from '../dist/ai/match.js';
 import {carrierMovement,possessionMetrics} from './bb-benchmark-possession.mjs';
 import {turnoverMetrics} from './bb-benchmark-turnovers.mjs';
 import {rerollMetrics} from './bb-benchmark-rerolls.mjs';
+import {rerollStockMetrics} from './bb-benchmark-reroll-stock.mjs';
 import {activationMetrics} from './bb-benchmark-activations.mjs';
 import {snapshotLineup} from '../dist/ai/lineup.js';
 const catalog=JSON.parse(readFileSync(new URL('../data/references/tactics.json',import.meta.url),'utf8'));
@@ -36,7 +37,7 @@ console.error(`Benchmark : ${totalMatches} matchs à simuler`);
 for(const team of teams)for(const opponentTeam of teams)for(const t of catalog.tactics){
  const baseline=lineup(opponentTeam,'off_balanced','def_wall');
  const candidate=lineup(team,t.mode==='offensive'?t.id:'off_balanced',t.mode==='defensive'?t.id:'def_wall');
- const telemetry=[0,1].map(side=>({side,turnovers:Object.create(null),rerolls:Object.create(null),activations:Object.create(null),scoring:{samples:0,inRange:0,found:0,selected:0,selectedWithoutFallback:0,selectedWithFallback:0,certainFound:0,bestSuccessSum:0},recovery:{samples:0,candidates:0,found:0,bestForwardSum:0,selected:0,selectedNetSum:0,selectedSuccessSum:0,selectedWithFallback:0}}));
+ const telemetry=[0,1].map(side=>({side,turnovers:Object.create(null),rerolls:Object.create(null),rerollStock:Object.create(null),activations:Object.create(null),scoring:{samples:0,inRange:0,found:0,selected:0,selectedWithoutFallback:0,selectedWithFallback:0,certainFound:0,bestSuccessSum:0},recovery:{samples:0,candidates:0,found:0,bestForwardSum:0,selected:0,selectedNetSum:0,selectedSuccessSum:0,selectedWithFallback:0}}));
  const owner=id=>Number.isInteger(id)&&id>=0&&id<16&&id<team.players.length?0:Number.isInteger(id)&&id>=16&&id<32&&id-16<opponentTeam.players.length?1:null;
  const row={forward:0,backward:0,lateral:0,net:0,movements:0,possessionTurns:0,observedLosses:0,opponentRecoveries:0,tactic:t.id,matches:0,errors:0,activeTurns:0,decisions:0,moves:0,left:0,center:0,right:0,widthSum:0,passes:0,movePasses:0,passCandidates:0,attempted:0,completed:0,intercepted:0,blocks:0,blitzes:0,zeroZero:0,td:0,against:0,ms:0,maxMs:0};
  for(let seed=1;seed<=count;seed++)for(const receiver of [0,1]){
@@ -44,7 +45,7 @@ for(const team of teams)for(const opponentTeam of teams)for(const t of catalog.t
   try{
    const m=simulateMatch([team,opponentTeam],['A','A'],seed,receiver,undefined,8,[candidate,baseline]);
    if(!m.statistics.scoreVerified||!m.aiDiagnostics.every(d=>d.ended))throw Error('Match incomplet');
-   const samples=telemetry.map(({side})=>({turnovers:turnoverMetrics(m.events,side),rerolls:rerollMetrics(m.events,side,owner),activations:activationMetrics(m.replay.j2.frames,side)}));
+   const samples=telemetry.map(({side})=>({turnovers:turnoverMetrics(m.events,side),rerolls:rerollMetrics(m.events,side,owner),rerollStock:rerollStockMetrics(m.events,side,owner),activations:activationMetrics(m.replay.j2.frames,side)}));
    for(let i=0;i<samples.length;i++)for(const [key,value] of Object.entries(samples[i]))accumulate(telemetry[i][key],value);
    // Count decision opportunities, not unique turns or executed touchdowns.
    for(const d of m.aiDiagnostics){
