@@ -33,3 +33,30 @@ test('empty telemetry and invalid side',()=>{
  assert.equal(activationMetrics([],0).observedTurns,0);
  assert.throws(()=>turnoverMetrics([],2));assert.throws(()=>rerollMetrics([],2,()=>null));assert.throws(()=>activationMetrics([],2));
 });
+
+const ownerRetry=id=>Number.isInteger(id)?Math.floor(id/16):null;
+const retry=(player,check,decision,reason,chance=.5,bonus=false,side=0)=>e('ai-retry-decision',{player,check,decision,reason,chance,bonus,side});
+test('retry decisions distinguish voluntary refusals, unavailable retries and bonus turns',()=>{
+ const events=[retry(0,'pickup','decline','no_stock'),retry(0,'dodge','decline','insufficient_gain',.5),retry(1,'block','decline','strategic_reserve',.75,true),retry(16,'pickup','decline','already_used',.5,false,1),retry(0,'catch','decline','rule_forbidden')];
+ const a=rerollMetrics(events,0,ownerRetry).decisions;
+ assert.equal(a.total,4);assert.equal(a.declined,4);assert.equal(a.availableRefused,2);
+ assert.equal(a.availableRefusedChanceSum,1.25);assert.equal(a.availableRefusedChanceSamples,2);
+ assert.equal(a.normal,3);assert.equal(a.bonus,1);
+ assert.equal(a.byCheck.block.byReason.strategic_reserve,1);
+ assert.equal(rerollMetrics(events,1,ownerRetry).decisions.total,1);
+});
+test('retry outcomes match dice by player, check and source only once',()=>{
+ const events=[e('turn-start',{side:0}),retry(0,'pickup','team','team_used'),e('dice-reroll',{player:0,check:'pickup',source:'team',roll:5,required:3}),e('dice-reroll',{player:0,check:'pickup',source:'team',roll:5,required:3}),retry(1,'dodge','skill','skill_used'),e('dice-reroll',{player:1,check:'dodge',source:'skill',roll:1,required:3}),retry(1,'catch','team','team_used'),e('turn-end')];
+ const a=rerollMetrics(events,0,ownerRetry).outcomes;
+ assert.equal(a.matchedDice,2);assert.equal(a.successfulDice,1);assert.equal(a.failedDice,1);assert.equal(a.unmatchedDecisions,1);
+});
+test('retry outcomes distinguish observed block results and incomplete journals',()=>{
+ const events=[e('turn-start',{side:0}),retry(0,'block','team','team_used'),e('block-reroll',{player:0}),e('block-selected',{attacker:0}),e('action-end',{player:0}),retry(1,'block','team','team_used'),e('block-reroll',{player:1}),e('block-selected',{attacker:1}),e('knockdown',{player:1,cause:'block'}),e('action-end',{player:1}),e('turnover',{side:0,cause:'block'}),e('turn-end'),e('turn-start',{side:0}),retry(0,'block','team','team_used'),e('block-reroll',{player:0}),e('turn-end')];
+ const a=rerollMetrics(events,0,ownerRetry).outcomes;
+ assert.equal(a.matchedBlock,3);assert.equal(a.blockWithoutAttackerDown,1);assert.equal(a.blockWithAttackerDown,1);assert.equal(a.unknownBlock,1);
+});
+test('retry outcomes never correlate decisions across turn boundaries',()=>{
+ const events=[e('turn-start',{side:0}),retry(0,'pickup','team','team_used'),e('turn-end'),e('turn-start',{side:0}),e('dice-reroll',{player:0,check:'pickup',source:'team',roll:6,required:3})];
+ const a=rerollMetrics(events,0,ownerRetry).outcomes;
+ assert.equal(a.matchedDice,0);assert.equal(a.unmatchedDecisions,1);
+});
