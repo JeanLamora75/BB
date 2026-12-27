@@ -1,10 +1,12 @@
 import type { Drive } from '../../match/drive.js';
 import { SearchBudget, type MatchContext } from '../paths.js';
 import { chooseOffense, type OffensiveDecision } from './offense.js';
-import { executeOffensiveMove, type ExecutionResult } from './executor.js';
+import { chooseDefense, type DefensiveDecision } from './defense.js';
+import { analyzeContext } from './context.js';
+import { executeDefensiveBlock, executeOffensiveMove, type ExecutionResult } from './executor.js';
 
 export type OffensiveTrace = Readonly<{
-  decision: OffensiveDecision;
+  decision: OffensiveDecision | DefensiveDecision;
   budgetBefore: number;
   budgetAfter: number;
   execution: ExecutionResult | null;
@@ -18,7 +20,7 @@ export type OffensiveTurnResult = Readonly<{
 }>;
 
 // Experimental offensive controller; not the default match controller.
-export function playOffensiveTurn(d: Drive, budget: SearchBudget, match?: MatchContext): OffensiveTurnResult {
+export function playTurnV2(d: Drive, budget: SearchBudget, match?: MatchContext): OffensiveTurnResult {
   const side=d.side, bonus=d.bonusActive, start=budget.used;
   const decisions: OffensiveTrace[]=[];
   const result=(ended:boolean,reason:OffensiveTurnResult['reason']):OffensiveTurnResult =>
@@ -30,14 +32,15 @@ export function playOffensiveTurn(d: Drive, budget: SearchBudget, match?: MatchC
     if(view.blocked || view.activation) return result(false,'blocked');
     if(d.turnover){d.endTurn();return result(true,'turnover');}
     const budgetBefore=budget.remaining;
-    const decision=chooseOffense(match?{...view,match}:view,budget);
+    const context=match?{...view,match}:view;
+    const decision=analyzeContext(context).possession==='enemy'?chooseDefense(context,budget):chooseOffense(context,budget);
     const budgetAfter=budget.remaining;
     if(decision.kind==='end'){
       decisions.push({decision,budgetBefore,budgetAfter,execution:null});
       if(decision.reason==='blocked'||decision.reason==='unsupported-context') return result(false,decision.reason);
       d.endTurn();return result(true,decision.reason);
     }
-    const execution=executeOffensiveMove(d,decision);
+    const execution=decision.kind==='block'?executeDefensiveBlock(d,decision):executeOffensiveMove(d,decision);
     decisions.push({decision,budgetBefore,budgetAfter,execution});
     if(execution.reason==='score'||execution.reason==='phase-change') return result(true,execution.reason);
     if(execution.reason==='blocked') return result(false,'blocked');
@@ -50,3 +53,6 @@ export function playOffensiveTurn(d: Drive, budget: SearchBudget, match?: MatchC
   }
   return result(false,'safety-limit');
 }
+
+// Compatibility with the initial experimental entry point.
+export const playOffensiveTurn=playTurnV2;
