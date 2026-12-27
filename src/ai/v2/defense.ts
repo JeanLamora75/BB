@@ -2,6 +2,7 @@ import { blockPlan, blockOutcome } from '../../match/block.js';
 import { blockPlayers } from '../block-evaluation.js';
 import { coords, neighbors, SKILLS } from '../../index.js';
 import { zones, eligible, findPaths, SearchBudget, type Path, type TacticalView } from '../paths.js';
+import { strategicPolicy } from './strategy.js';
 import { analyzeContext, scoringHorizon } from './context.js';
 
 export type DefensiveThreat = Readonly<{
@@ -64,6 +65,8 @@ export function chooseDefense(view:TacticalView,budget:SearchBudget,allowSupport
  if(view.blocked||view.turnover) return {kind:'end',reason:'blocked'};
  const threat=analyzeThreat(view);
  if(!threat||view.activation||view.bonus) return {kind:'end',reason:'unsupported-context'};
+ const strategy=strategicPolicy(analyzeContext(view));
+ const maximumTurnover=threat.urgency==='immediate'?1/3:strategy.turnoverMaximum;
  const carrier=view.players.find(p=>p.id===threat.carrierId)!;
  const units=view.players.filter(p=>eligible(view,p)).sort((a,b)=>a.id-b.id);
  let bestBlock:Extract<DefensiveDecision,{kind:'block'}>|undefined;
@@ -72,7 +75,7 @@ export function chooseDefense(view:TacticalView,budget:SearchBudget,allowSupport
   if(p.status!=='standing'||carrier.status!=='standing'||!neighbors(p.cell!).includes(threat.carrierCell))continue;
   if(!budget.take()){truncated=true;break;}
   const {success,turnover}=carrierBlockOdds(view,p,carrier);
-  if(success<0.5||turnover>(threat.urgency==='immediate'?1/3:1/6)+1e-9)continue;
+  if(success<strategy.attackMinimum||turnover>maximumTurnover+1e-9)continue;
   if(!bestBlock||success>bestBlock.success||success===bestBlock.success&&turnover<bestBlock.turnover)
    bestBlock={kind:'block',intention:'ATTACK_CARRIER',player:p.id,target:carrier.id,success,turnover};
  }
@@ -99,7 +102,7 @@ export function chooseDefense(view:TacticalView,budget:SearchBudget,allowSupport
     const actor=projected.players.find(q=>q.id===p.id)!;
     const odds=carrierBlockOdds(projected,actor,carrier);
     const success=path.success*odds.success,turnover=1-path.success+path.success*odds.turnover;
-    if(success>=0.5&&turnover<=(threat.urgency==='immediate'?1/3:1/6)+1e-9&&(!bestBlitz||success>bestBlitz.success||success===bestBlitz.success&&turnover<bestBlitz.turnover))
+    if(success>=strategy.attackMinimum&&turnover<=maximumTurnover+1e-9&&(!bestBlitz||success>bestBlitz.success||success===bestBlitz.success&&turnover<bestBlitz.turnover))
      bestBlitz={kind:'blitz',intention:'ATTACK_CARRIER',path,target:carrier.id,success,turnover};
    }
    const delta=coverage(projected)-base;
@@ -111,7 +114,7 @@ export function chooseDefense(view:TacticalView,budget:SearchBudget,allowSupport
      if(!budget.take())break;
      const before=carrierBlockOdds(view,attacker,carrier);
      const after=carrierBlockOdds(projected,attacker,carrier);
-     if(after.success<0.5||after.turnover>(threat.urgency==='immediate'?1/3:1/6)+1e-9||after.success<=before.success||after.turnover>before.turnover)continue;
+     if(after.success<strategy.attackMinimum||after.turnover>maximumTurnover+1e-9||after.success<=before.success||after.turnover>before.turnover)continue;
      const gain=after.success-before.success;
      if(!preparation||gain>preparation.gain)preparation={kind:'move',intention:'SUPPORT_BLOCK',path,gain,supportFor:attacker.id};
     }
