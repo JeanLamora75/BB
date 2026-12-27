@@ -67,7 +67,7 @@ export function assistGain(v:TacticalView,id:number,to:number):number{
  for(const target of enemies)for(const actor of v.players){
   if(actor.id===id||actor.status!=='standing'||actor.cell===null||!eligible(v,actor)||!neighbors(actor.cell).includes(target.cell!))continue;
   const before=expectedBlock(v,actor.id,target.id),after=expectedBlock(projected,actor.id,target.id);
-  if(after>0)best=Math.max(best,after-Math.max(0,before));
+  if(after>0)best=Math.max(best,after-Math.max(0,before)+Math.min(12,Math.max(0,-before)*.25));
  }
  // Consider a bounded one-step blitz approach to the opposing carrier.
  if(v.match?.tactic?.strategyId.startsWith('def_')&&!v.bonus&&!v.used.includes('blitz')&&v.ball.kind==='held'){
