@@ -10,7 +10,7 @@ import {expectedBlock,faceValue} from './block-evaluation.js';
 import {evaluatePath,WEIGHTS} from './evaluation.js';
 import {catchThreshold} from '../match/ball.js';
 import {historicalPassRange,passThreshold,interceptionCandidates,interceptionThreshold,HISTORICAL_PASS_CHART} from '../match/pass.js';
-import {movementCheck} from '../match/rules.js';
+import {movementCheck,agilitySuccess} from '../match/rules.js';
 import {zones} from './paths.js';
 import {tacticalCoefficient} from './tactics.js';
 export type Decision={kind:'move';path:Path;value:number}|{kind:'block';player:number;target:number;value:number}|{kind:'blitz';path:Path;target:number;value:number}|{kind:'move-pass';path:Path;target:number;value:number}|{kind:'pass'|'handoff'|'foul';player:number;target:number;value:number}|{kind:'end';value:0};
@@ -68,7 +68,14 @@ export function candidates(v:TacticalView,budget:SearchBudget):Decision[]{
    const cost=distance(p.cell!,target)+(p.status==='prone'?3:0);
    const limit=profile.ma+(profile.skills.includes(SKILLS.Sprint)?3:2);
    if(cost>limit)continue;
-   recoveryRanks.set(p.id,3*profile.ag+4*Number(profile.skills.includes(SKILLS.SureHands))+Number(profile.skills.includes(SKILLS.Dodge))-cost-2*Math.max(0,cost-profile.ma)-2*zones(v,opponent,p.cell!));
+   let required=2;
+   while(required<6&&!agilitySuccess(profile.ag,required,1-zones(v,opponent,target)-(v.weather==='rain'?1:0)))required++;
+   const pickup=(7-required)/6;
+   const reliable=profile.skills.includes(SKILLS.SureHands)?1-(1-pickup)**2:pickup;
+   // Estimate recovery reliability before allocating the bounded path-search budget.
+   const extra=Math.max(0,cost-profile.ma);
+   const sprintChance=v.weather==='blizzard'?4/6:5/6;
+   recoveryRanks.set(p.id,100*reliable*sprintChance**extra+Number(profile.skills.includes(SKILLS.Dodge))-cost-2*zones(v,opponent,p.cell!));
   }
   units.sort((a,b)=>(recoveryRanks.get(b.id)??-Infinity)-(recoveryRanks.get(a.id)??-Infinity)||distance(a.cell!,target)-distance(b.cell!,target)||a.id-b.id);
  }
