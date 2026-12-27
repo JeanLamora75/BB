@@ -195,3 +195,21 @@ test('AI avoids pushing its own carrier into the crowd',()=>{
  const plan=planPush(players.map(p=>({...p,standing:true})),0,16,choices,false);
  assert.ok(!plan.steps.some(p=>p.id===1&&p.to===null));
 });
+
+import {carrierSafety} from '../dist/ai/offense.js';
+import {forwardLane} from '../dist/ai/evaluation.js';
+function cageView(){
+ const unit=(id,side,x,y)=>({id,side,cell:cell(x,y),status:'standing',activated:false,player:{profile:{ma:6,skills:[]}}});
+ return {side:0,attackX:25,bonus:false,match:{tactic:{strategyId:'off_balanced',parameters:{cohesion:50}}},players:[unit(0,0,10,7),unit(1,0,9,6),unit(2,0,11,6),unit(16,1,14,7)]};
+}
+test('AI values balanced cage protection under pressure',()=>{
+ const v=cageView(),carrier=v.players[0];
+ const balanced={...v,players:v.players.map(p=>p.id===2?{...p,cell:cell(11,8)}:p)};
+ assert.ok(carrierSafety(balanced,carrier,carrier.cell)>carrierSafety(v,carrier,carrier.cell));
+});
+test('AI values a safe continuation beyond the first forward square',()=>{
+ const v=cageView();
+ const open={...v,players:[v.players[0]]};
+ const blocked={...open,players:[...open.players,...[5,6,7,8,9].map((y,i)=>({...v.players[1],id:i+1,cell:cell(12,y)}))]};
+ assert.ok(forwardLane(open,0,cell(10,7))>forwardLane(blocked,0,cell(10,7)));
+});
