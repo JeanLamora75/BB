@@ -1,13 +1,24 @@
 import {coords} from '../index.js';
-import {type TacticalView,type Path} from './paths.js';
+import {zones,type TacticalView,type Path} from './paths.js';
 import {supportPosition,carrierSafety,receivingPosition,offensiveUrgency,offensiveLaneGain} from './offense.js';
 import {defensiveGain} from './defense.js';
 import {assistGain} from './block-evaluation.js';
 import {tacticalCoefficient,turnoverCoefficient} from './tactics.js';
-export const EVALUATION_VERSION='tactical-v8';
+export const EVALUATION_VERSION='tactical-v9';
 export const WEIGHTS=Object.freeze({touchdown:1000,recovery:180,progress:6,protection:5,pressure:7,approach:3,standing:8,turnover:90,movement:.25});
 const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,v]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-v));};
 const advance=(at:number,attackX:number)=>Math.abs(coords(at)[0]-attackX);
+// Prefer safe possession after pickup and useful cover around a loose ball.
+export function recoverySupport(v:TacticalView,id:number,at:number):number{
+ if(!v.match?.tactic||v.bonus||v.ball.kind!=='loose')return 0;
+ const ball=v.ball.cell,enemy=v.side===0?1:0;
+ const unit=v.players.find(p=>p.id===id);
+ if(!unit||unit.cell===null)return 0;
+ const threats=zones(v,enemy,ball);
+ if(!threats)return 0;
+ const cover=v.players.filter(p=>p.id!==id&&p.side===v.side&&p.status==='standing'&&p.cell!==null&&distance(p.cell,ball)===1).length;
+ return distance(at,ball)===1?Math.max(0,8-3*cover)-2*zones(v,enemy,at):0;
+}
 export type Evaluation={touchdown:number;recovery:number;progress:number;protection:number;receiving:number;pressure:number;coverage:number;assist:number;approach:number;standing:number;risk:number;movement:number;lane:number;total:number};
 // Score conditional-success outcomes and penalize interruption. No dice or state mutation.
 export function evaluatePath(v:TacticalView,p:Path):Evaluation{
@@ -23,6 +34,7 @@ export function evaluatePath(v:TacticalView,p:Path):Evaluation{
  const progress=p.hasBall?(advance(progressOrigin,v.attackX)-advance(to,v.attackX))*w.progress*urgency.progress:0;
  let protection=0,receiving=0,pressure=0,coverage=0,approach=0;
  if(p.hasBall)protection=carrierSafety(v,unit,to)-carrierSafety(v,unit,from);
+ if(recovery&&v.match?.tactic&&!v.bonus)protection+=Math.max(-12,Math.min(12,carrierSafety(v,unit,to)));
  else if(ownCarrier&&held?.cell!=null&&!carrier){
   protection=supportPosition(v,held,to,unit.id)-(unit.status==='standing'?supportPosition(v,held,from,unit.id):0);
   receiving=receivingPosition(v,unit,held,to)-(unit.status==='standing'?receivingPosition(v,unit,held,from):0);
@@ -30,7 +42,8 @@ export function evaluatePath(v:TacticalView,p:Path):Evaluation{
  if(held?.side===enemy&&held.cell!==null){
   const defense=defensiveGain(v,unit,held,to);pressure=defense.pressure;coverage=defense.coverage;approach=defense.approach;
  }else if(v.ball.kind==='loose'&&!p.hasBall)approach=(distance(from,v.ball.cell)-distance(to,v.ball.cell))*w.approach;
- const assist=!p.hasBall&&v.ball.kind==='held'?assistGain(v,unit.id,to)*(ownCarrier&&!held?.activated?0.5:1):0;
+ if(v.ball.kind==='loose'&&!p.hasBall)protection+=recoverySupport(v,unit.id,to)-(unit.status==='standing'?recoverySupport(v,unit.id,from):0);
+ const assist=!p.hasBall&&(v.ball.kind==='held'||v.match?.tactic&&v.ball.kind==='loose')?assistGain(v,unit.id,to)*(ownCarrier&&!held?.activated?0.5:1):0;
  const standing=unit.status==='prone'&&p.steps.some(s=>s.kind==='stand')?w.standing:0;
  const risk=(1-p.success)*w.turnover*(p.hasBall?urgency.risk:turnoverCoefficient(v.match?.tactic)),movement=Math.max(0,p.spent-(v.activation?unit.spent:0))*w.movement;
  protection*=tacticalCoefficient(v.match?.tactic,'protection');
