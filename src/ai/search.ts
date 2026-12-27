@@ -36,7 +36,7 @@ export function search(level:Level,v:TacticalView,budget:SearchBudget):SearchRep
  const net=(d:Extract<Decision,{kind:'move'}>)=>Math.abs(coords(loose!)[0]-v.attackX)-Math.abs(coords(d.path.destination)[0]-v.attackX);
  const picked=decision.kind==='move'&&recoveries.includes(decision)?decision:null;
  const recovery:RecoveryDiagnostic|undefined=loose===null?undefined:{candidates:recoveries.length,bestForward:Math.max(0,...recoveries.map(net)),selected:picked!==null,selectedNet:picked?net(picked):null,selectedSuccess:picked?picked.path.success:null};
- return {recovery,scoring,passCandidates:choices.filter(d=>d.kind==='pass'||d.kind==='move-pass').length,decision,sequence:[decision],value:decision.value,expanded:budget.used-before,depthReached:decision.kind==='end'?0:1,projections:0};}
+ return {...(recovery===undefined?{}:{recovery}),scoring,passCandidates:choices.filter(d=>d.kind==='pass'||d.kind==='move-pass').length,decision,sequence:[decision],value:decision.value,expanded:budget.used-before,depthReached:decision.kind==='end'?0:1,projections:0};}
  let beam:Node[]=[{view:v,sequence:[],value:0,probability:1,terminal:false}],best:Node={...beam[0]!,sequence:[stop],terminal:true};
  let depthReached=0,projections=0;
  for(let depth=0;depth<config.depth&&budget.remaining;depth++){
