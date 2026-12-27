@@ -1,0 +1,29 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { cell, TEAMS } from '../dist/index.js';
+import { Drive } from '../dist/match/drive.js';
+import { SearchBudget } from '../dist/ai/paths.js';
+import { playOffensiveTurn } from '../dist/ai/v2/index.js';
+
+function fixture(){
+  const base=TEAMS[0];
+  const team={...base,players:base.players.slice(0,2).map(p=>({...p,profile:{...p.profile,ma:6,skills:[]}}))};
+  return new Drive({teams:[team,team],first:0,seed:42,weather:'nice',rerolls:[2,2],
+    setup:[[{id:0,cell:cell(12,6)},{id:1,cell:cell(12,8)}],[{id:16,cell:cell(13,6)},{id:17,cell:cell(13,8)}]],
+    kickoffPlacement:[[{id:0,cell:cell(5,7)},{id:1,cell:cell(5,10)}],[{id:16,cell:cell(8,7)},{id:17,cell:cell(20,12)}]],
+    ballCell:cell(6,7)});
+}
+test('V2 real Drive ends an ordinary turn on exhausted budget',()=>{
+  const d=fixture(),side=d.side;
+  const r=playOffensiveTurn(d,new SearchBudget(0));
+  assert.equal(r.reason,'budget-exhausted');assert.equal(r.ended,true);
+  assert.equal(r.used,0);assert.notEqual(d.side,side);d.assertConsistent();
+});
+test('V2 real Drive attempts nearby recovery within budget',()=>{
+  const d=fixture(),budget=new SearchBudget(250);
+  const r=playOffensiveTurn(d,budget,{half:1,turns:[1,0],score:[0,0],turnsPerHalf:8});
+  assert.equal(r.decisions[0]?.decision.kind,'move');
+  assert.equal(r.decisions[0]?.decision.intention,'RECOVER_BALL');
+  assert.ok(r.used<=250);assert.equal(r.used,budget.used);
+  assert.equal(d.activation,null);d.assertConsistent();
+});
