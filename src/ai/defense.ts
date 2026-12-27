@@ -3,7 +3,7 @@ import type {TacticalView} from './paths.js';
 import {movementCheck} from '../match/rules.js';
 import {tacticalCoefficient} from './tactics.js';
 type Unit=TacticalView['players'][number];
-export const DEFENSE_VERSION='defense-v11';
+export const DEFENSE_VERSION='defense-v12';
 const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,w]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-w));};
 // Marginal collective control, evaluated only on the current observable board.
 export function defensiveGain(v:TacticalView,unit:Unit,carrier:Unit,to:number){
@@ -23,7 +23,7 @@ export function defensiveGain(v:TacticalView,unit:Unit,carrier:Unit,to:number){
  const occupied=defensive?new Set(v.players.filter(p=>p.id!==unit.id&&p.id!==carrier.id&&p.cell!==null).map(p=>p.cell!)):undefined;
  const profile=carrier.player?.profile;
  const zoneCounts=new Map<number,number>();
- if(defensive&&profile)for(const p of others)for(const at of neighbors(p.cell!))zoneCounts.set(at,(zoneCounts.get(at)??0)+1);
+ if(defensive)for(const p of others)for(const at of neighbors(p.cell!))zoneCounts.set(at,(zoneCounts.get(at)??0)+1);
  let probabilities=new Map<number,number>([[focus,1]]);
  let previous=new Set<number>([focus]);
  for(let depth=1;depth<=depthLimit;depth++){
@@ -55,7 +55,12 @@ export function defensiveGain(v:TacticalView,unit:Unit,carrier:Unit,to:number){
   probabilities=nextProbabilities;
  }
  const covered=new Set(others.flatMap(p=>[p.cell!,...neighbors(p.cell!)]));
- const cover=(at:number)=>[at,...neighbors(at)].reduce((sum,c)=>sum+(covered.has(c)?0:lanes.get(c)??0),0);
+ const cover=(at:number)=>[at,...neighbors(at)].reduce((sum,c)=>{
+  const value=lanes.get(c)??0;
+  if(!covered.has(c))return sum+value;
+  if(defensive&&c!==at&&zoneCounts.get(c)===1)return sum+value*.25;
+  return sum;
+ },0);
  const intercept=(at:number)=>defensive?(lanes.get(at)??0)*tacticalCoefficient(defensive,'pressure'):0;
  const approachValue=(at:number)=>{
   const base=Math.max(0,8-distance(at,focus))*Math.max(.5,2-marked*.5);
