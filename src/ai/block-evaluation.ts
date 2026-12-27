@@ -62,5 +62,23 @@ export function assistGain(v:TacticalView,id:number,to:number):number{
   const before=expectedBlock(v,actor.id,target.id),after=expectedBlock(projected,actor.id,target.id);
   if(after>0)best=Math.max(best,after-Math.max(0,before));
  }
+ // Consider a bounded one-step blitz approach to the opposing carrier.
+ if(v.match?.tactic?.strategyId.startsWith('def_')&&!v.bonus&&!v.used.includes('blitz')&&v.ball.kind==='held'){
+  const carrierId=v.ball.player;
+  const target=enemies.find(p=>p.id===carrierId);
+  if(target&&target.cell!==null){
+   for(const actor of v.players){
+    if(actor.id===id||actor.side!==v.side||actor.status!=='standing'||actor.cell===null||!eligible(v,actor)||actor.player.profile.ma<2||neighbors(actor.cell).includes(target.cell))continue;
+    for(const at of neighbors(actor.cell)){
+     if(!neighbors(target.cell).includes(at)||occupancy(v,at,actor.id)||occupancy(projected,at,actor.id))continue;
+     // Only consider approaches that do not require a dodge.
+     if(v.players.some(p=>p.side!==v.side&&p.status==='standing'&&p.cell!==null&&neighbors(p.cell).includes(actor.cell!)))continue;
+     const move=(view:TacticalView):TacticalView=>({...view,players:view.players.map(p=>p.id===actor.id?{...p,cell:at}:p)});
+     const before=expectedBlock(move(v),actor.id,target.id),after=expectedBlock(move(projected),actor.id,target.id);
+     if(after>0)best=Math.max(best,.75*(after-Math.max(0,before)));
+    }
+   }
+  }
+ }
  return Math.min(35,best*.85);
 }
