@@ -1,10 +1,11 @@
-import {coords} from '../index.js';
+import {coords,SKILLS} from '../index.js';
+import {agilitySuccess} from '../match/rules.js';
 import {occupancy,zones,type TacticalView,type Path} from './paths.js';
 import {supportPosition,carrierSafety,receivingPosition,offensiveUrgency,offensiveLaneGain} from './offense.js';
 import {defensiveGain} from './defense.js';
 import {assistGain} from './block-evaluation.js';
 import {tacticalCoefficient,turnoverCoefficient} from './tactics.js';
-export const EVALUATION_VERSION='tactical-v15';
+export const EVALUATION_VERSION='tactical-v16';
 export const WEIGHTS=Object.freeze({touchdown:1000,recovery:180,progress:6,protection:5,pressure:7,approach:3,standing:8,turnover:90,movement:.25});
 const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,v]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-v));};
 const advance=(at:number,attackX:number)=>Math.abs(coords(at)[0]-attackX);
@@ -78,7 +79,17 @@ export function evaluatePath(v:TacticalView,p:Path):Evaluation{
  if(v.ball.kind==='loose'&&!p.hasBall)protection+=recoverySupport(v,unit.id,to)-(unit.status==='standing'?recoverySupport(v,unit.id,from):0);
  const assist=!p.hasBall&&(v.ball.kind==='held'||v.match?.tactic&&v.ball.kind==='loose')?assistGain(v,unit.id,to)*(ownCarrier&&!held?.activated?0.5:1):0;
  const standing=unit.status==='prone'&&p.steps.some(s=>s.kind==='stand')?w.standing:0;
- const risk=(1-p.success)*w.turnover*(p.hasBall?urgency.risk:turnoverCoefficient(v.match?.tactic))*contextualTurnoverCost(v,unit.id),movement=Math.max(0,p.spent-(v.activation?unit.spent:0))*w.movement;
+ // Prefer reliable pickups when comparing recovery paths; retain the full scoring reward.
+ let pickupRisk=0;
+ if(recovery&&!touchdown&&v.match?.tactic&&!v.bonus&&ball.kind==='loose'){
+  const profile=unit.player.profile;
+  let req=2;
+  while(req<6&&!agilitySuccess(profile.ag,req,1-zones(v,enemy,ball.cell)-(v.weather==='rain'?1:0)))req++;
+  const chance=(7-req)/6;
+  const failure=profile.skills.includes(SKILLS.SureHands)?(1-chance)**2:1-chance;
+  pickupRisk=24*failure;
+ }
+ const risk=(1-p.success)*w.turnover*(p.hasBall?urgency.risk:turnoverCoefficient(v.match?.tactic))*contextualTurnoverCost(v,unit.id)+pickupRisk,movement=Math.max(0,p.spent-(v.activation?unit.spent:0))*w.movement;
  protection*=tacticalCoefficient(v.match?.tactic,'protection');
  // Reward actual reliable forward progress, not a hypothetical second activation.
  const breach=carrier&&p.hasBall&&v.match?.tactic&&!v.bonus&&!touchdown
