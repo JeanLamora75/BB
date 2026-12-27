@@ -36,7 +36,17 @@ export function forwardLane(v:TacticalView,id:number,at:number):number{
   if(yy<0||yy>14)continue;
   const cell=yy*26+next;
   if(occupancy(v,cell,id))continue;
-  best=Math.max(best,Math.max(0,6-2*zones(v,enemy,cell)-Math.abs(dy)));
+  let continuation=0;
+  const second=next+dir;
+  if(second>=0&&second<=25&&zones(v,enemy,cell)===0){
+   for(let offset=-1;offset<=1;offset++){
+    const y2=yy+offset;
+    if(y2<0||y2>14)continue;
+    const dest=y2*26+second;
+    if(!occupancy(v,dest,id)&&zones(v,enemy,dest)===0){continuation=3;break;}
+   }
+  }
+  best=Math.max(best,Math.max(0,6-2*zones(v,enemy,cell)-Math.abs(dy))+continuation);
  }
  return best;
 }
