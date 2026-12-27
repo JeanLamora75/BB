@@ -1,0 +1,52 @@
+import {readFileSync} from 'node:fs';
+import {performance} from 'node:perf_hooks';
+import {TEAMS,coords} from '../dist/index.js';
+import {simulateMatch} from '../dist/ai/match.js';
+import {snapshotLineup} from '../dist/ai/lineup.js';
+const catalog=JSON.parse(readFileSync(new URL('../data/references/tactics.json',import.meta.url),'utf8'));
+const count=Number(process.argv[2]??3);
+if(!Number.isInteger(count)||count<1||count>100)throw Error('Nombre de graines : 1 à 100');
+const team=TEAMS[0];
+function lineup(off,def){
+ const formation=id=>{
+  const t=catalog.tactics.find(q=>q.id===id);
+  const n=Math.min(11,team.players.length);
+  const line=s=>s.cell%26===12&&Math.floor(s.cell/26)>=4&&Math.floor(s.cell/26)<=10;
+  const slots=[...t.slots.filter(line),...t.slots.filter(s=>!line(s))].slice(0,n);
+  return {...t,starters:slots.map((s,i)=>({cell:s.cell,player_id:team.players[i].id})),substitutes:team.players.slice(n).map(p=>p.id)};
+ };
+ return snapshotLineup(team,{catalogVersion:'benchmark-v1',offensive:formation(off),defensive:formation(def)});
+}
+const baseline=lineup('off_balanced','def_wall');
+const rows=[];
+for(const t of catalog.tactics){
+ const candidate=lineup(t.mode==='offensive'?t.id:'off_balanced',t.mode==='defensive'?t.id:'def_wall');
+ const row={tactic:t.id,matches:0,errors:0,activeTurns:0,decisions:0,moves:0,left:0,center:0,right:0,widthSum:0,passes:0,blocks:0,td:0,against:0,ms:0,maxMs:0};
+ for(let seed=1;seed<=count;seed++)for(const receiver of [0,1]){
+  const start=performance.now();
+  try{
+   const m=simulateMatch([team,team],['A','A'],seed,receiver,undefined,8,[candidate,baseline]);
+   if(!m.statistics.scoreVerified||!m.aiDiagnostics.every(d=>d.ended))throw Error('Match incomplet');
+   row.matches++;row.td+=m.score[0];row.against+=m.score[1];
+   for(const d of m.aiDiagnostics.filter(d=>d.side===0&&d.strategyId===t.id)){
+    row.activeTurns++;
+    for(const a of d.decisions){
+     if(a.selected==='end')continue;
+     row.decisions++;
+     if(a.selected==='pass')row.passes++;
+     if(a.selected==='block'||a.selected==='blitz')row.blocks++;
+     if(a.destination===null||a.origin===null||a.destination===a.origin)continue;
+     const [,y]=coords(a.destination),lateral=d.half===2?14-y:y;
+     row.moves++;row.widthSum+=Math.abs(lateral-7);
+     if(lateral<5)row.left++;else if(lateral>9)row.right++;else row.center++;
+    }
+   }
+  }catch(e){row.errors++;console.error(t.id,seed,receiver,e.message);}
+  const elapsed=performance.now()-start;row.ms+=elapsed;row.maxMs=Math.max(row.maxMs,elapsed);
+ }
+ const pct=n=>row.moves?Math.round(1000*n/row.moves)/10:null;
+ rows.push({tactic:row.tactic,matches:row.matches,errors:row.errors,activeTurns:row.activeTurns,decisions:row.decisions,moves:row.moves,leftPct:pct(row.left),centerPct:pct(row.center),rightPct:pct(row.right),width:row.moves?+(row.widthSum/row.moves).toFixed(2):null,passPerTurn:row.activeTurns?+(row.passes/row.activeTurns).toFixed(2):null,blockPerTurn:row.activeTurns?+(row.blocks/row.activeTurns).toFixed(2):null,td:row.td,against:row.against,avgMs:Math.round(row.ms/(2*count)),maxMs:Math.round(row.maxMs)});
+}
+console.table(rows);
+console.log(JSON.stringify({seeds:count,level:'A',turnsPerHalf:8,team:team.id,rows},null,2));
+if(rows.some(r=>r.errors||!r.activeTurns))process.exitCode=1;
