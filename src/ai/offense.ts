@@ -4,7 +4,7 @@ import {historicalPassRange,passThreshold,interceptionCandidates,interceptionThr
 import {catchThreshold} from '../match/ball.js';
 import {tacticalCoefficient,turnoverCoefficient} from './tactics.js';
 type Unit=TacticalView['players'][number];
-export const OFFENSE_VERSION='offense-v8';
+export const OFFENSE_VERSION='offense-v9';
 export const skillChance=(chance:number,skill:boolean)=>skill?1-(1-chance)**2:chance;
 // Clock increments on turn start. Remaining includes the current activation turn.
 export function offensiveUrgency(v:TacticalView){
@@ -99,7 +99,11 @@ export function receivingPosition(v:TacticalView,unit:Unit,carrier:Unit,at:numbe
  const fieldPosition=6*Math.max(0,1-goalDistance/12);
  const open=mark===0?4:0;
  const preference=tacticalCoefficient(tactic,'passing');
- return chance*safeDelivery*(Math.min(advance,7)*1.5+fieldPosition+open)*preference-mark*3;
+ // A receiver who moves first may still catch a pass, but cannot activate again.
+ // Reward a clear reception lane and an immediate catch in the end zone.
+ const separation=mark===0?Math.min(6,Math.max(0,advance))*chance*safeDelivery:0;
+ const scoringReception=goalDistance===0?24*chance*safeDelivery:0;
+ return chance*safeDelivery*(Math.min(advance,7)*1.5+fieldPosition+open)*preference-mark*3+separation*preference+scoringReception;
 }
 
 /** Marginal lateral preference in the team's attacking orientation. */
