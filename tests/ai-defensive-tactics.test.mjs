@@ -106,3 +106,40 @@ test('counterattack recovery support requires pressure and declines with existin
   assert.equal(g([[11,7],[14,9],[14,5]]),0);
  }
 });
+
+import {faceValue,assistGain} from '../dist/ai/block-evaluation.js';
+function blitzView(reverse=false,x=6){
+ const unit=(id,side,x,y,activated=false)=>({id,side,cell:cell(reverse?25-x:x,y),status:'standing',activated,player:{profile:{ma:6,st:3,ag:3,skills:[]}}});
+ return {unit,v:{side:0,attackX:reverse?0:25,used:[],bonus:false,ball:{kind:'held',player:2},match:{tactic:tactic('def_wall')},players:[unit(1,0,x+1,7),unit(2,1,x,7)]}};
+}
+test('carrier knockdown urgency increases toward own end zone only with defensive tactics',()=>{
+ for(const reverse of [false,true]){
+  const near=blitzView(reverse,2).v,far=blitzView(reverse,14).v;
+  assert.equal(faceValue(near,1,2,4)-faceValue(far,1,2,4),20);
+  assert.equal(faceValue({...near,match:undefined},1,2,4),faceValue({...far,match:undefined},1,2,4));
+  assert.equal(faceValue(near,1,2,2),faceValue(far,1,2,2));
+ }
+});
+test('recovery readiness is capped and excludes activated or marked teammates',()=>{
+ for(const reverse of [false,true]){
+  const {unit,v}=blitzView(reverse);
+  const g=(extra,activation)=>faceValue({...v,activation,players:[...v.players,...extra]},1,2,4);
+  const a=unit(3,0,6,9),b=unit(4,0,6,5),c=unit(5,0,4,7);
+  const base=g([]);
+  assert.ok(Math.abs(g([a])-base-7.2)<1e-9);
+  assert.equal(g([a,b]),g([a,b,c]));
+  assert.equal(g([{...a,activated:true}]),base);
+  assert.equal(g([a,unit(6,1,7,9)]),base);
+  assert.equal(g([a],{id:1}),g([a]));
+ }
+});
+test('support improves a safe one-step blitz only while blitz is available',()=>{
+ for(const reverse of [false,true]){
+  const {unit,v}=blitzView(reverse);
+  const view={...v,players:[unit(1,0,8,7),unit(2,1,6,7),unit(3,0,6,10)]};
+  const to=unit(3,0,6,8).cell;
+  assert.ok(assistGain(view,3,to)>0);
+  assert.equal(assistGain({...view,used:['blitz']},3,to),0);
+  assert.equal(assistGain({...view,match:undefined},3,to),0);
+ }
+});
