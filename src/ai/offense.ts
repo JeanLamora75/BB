@@ -2,6 +2,7 @@ import {coords,SKILLS} from '../index.js';
 import {zones,type TacticalView} from './paths.js';
 import {historicalPassRange,passThreshold} from '../match/pass.js';
 import {catchThreshold} from '../match/ball.js';
+import {tacticalCoefficient,turnoverCoefficient} from './tactics.js';
 type Unit=TacticalView['players'][number];
 export const OFFENSE_VERSION='offense-v2';
 export const skillChance=(chance:number,skill:boolean)=>skill?1-(1-chance)**2:chance;
@@ -11,7 +12,8 @@ export function offensiveUrgency(v:TacticalView){
  const remaining=Math.max(1,(v.match.turnsPerHalf??8)+1-v.match.turns[v.side]);
  const margin=v.match.score[v.side]-v.match.score[v.side===0?1:0];
  const late=remaining<=2;
- return {remaining,progress:late?(margin<0?2:margin===0?1.7:1.2):1,risk:late?(margin<0?.65:margin===0?.8:1.1):1};
+ const tempo=tacticalCoefficient(v.match.tactic,'tempo'),risk=turnoverCoefficient(v.match.tactic);
+ return {remaining,progress:tempo*(late?(margin<0?2:margin===0?1.7:1.2):1),risk:risk*(late?(margin<0?.65:margin===0?.8:1.1):1)};
 }
 const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,w]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-w));};
 const direction=(v:TacticalView)=>v.attackX===25?1:-1;
@@ -25,7 +27,7 @@ export function supportPosition(v:TacticalView,carrier:Unit,at:number):number{
  const approach=Math.max(0,5-dist)*2;
  const screen=dx===2&&dy<=1&&threats.length?9:0;
  // Discourage bunching in a marked square. Existing occupation is handled by path search.
- return close+approach+screen-3*zones(v,enemy,at);
+ return (close+approach+screen)*tacticalCoefficient(v.match?.tactic,'cohesion')-3*zones(v,enemy,at);
 }
 export function carrierSafety(v:TacticalView,unit:Unit,at:number):number{
  const enemy=v.side===0?1:0,[x,y]=coords(at);
@@ -48,5 +50,15 @@ export function receivingPosition(v:TacticalView,unit:Unit,carrier:Unit,at:numbe
  const allowed=hasPass&&range!==null&&!(v.weather==='blizzard'&&(range==='long'||range==='bomb'));
  const passChance=allowed?skillChance((7-passThreshold(carrier.player.profile.ag,range,zones(v,enemy,carrier.cell),v.weather))/6,carrier.player.profile.skills.includes(SKILLS.Pass)):0;
  const delivery=Math.max(hasHandoff&&distance(carrier.cell,at)===1?1:0,passChance);
- return chance*delivery*Math.min(advance,7)*(skill?3:1.5)-mark*3;
+ return chance*delivery*Math.min(advance,7)*(skill?3:1.5)*tacticalCoefficient(v.match?.tactic,'passing')-mark*3;
+}
+
+/** Marginal lateral preference in the team's attacking orientation. */
+export function offensiveLaneGain(v:TacticalView,from:number,to:number):number{
+ const tactic=v.match?.tactic;
+ if(!tactic||!tactic.strategyId.startsWith('off_'))return 0;
+ const lateral=(at:number)=> (coords(at)[1]-7)*direction(v);
+ const width=(tactic.parameters.width-50)/50;
+ const value=(at:number)=>width*Math.abs(lateral(at))+(tactic.preferredFlank==='left'?-lateral(at):tactic.preferredFlank==='right'?lateral(at):0);
+ return 2*(value(to)-value(from));
 }
