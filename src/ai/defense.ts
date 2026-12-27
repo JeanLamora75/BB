@@ -3,7 +3,7 @@ import type {TacticalView} from './paths.js';
 import {movementCheck} from '../match/rules.js';
 import {tacticalCoefficient} from './tactics.js';
 type Unit=TacticalView['players'][number];
-export const DEFENSE_VERSION='defense-v9';
+export const DEFENSE_VERSION='defense-v10';
 const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,w]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-w));};
 // Marginal collective control, evaluated only on the current observable board.
 export function defensiveGain(v:TacticalView,unit:Unit,carrier:Unit,to:number){
@@ -56,6 +56,7 @@ export function defensiveGain(v:TacticalView,unit:Unit,carrier:Unit,to:number){
  }
  const covered=new Set(others.flatMap(p=>[p.cell!,...neighbors(p.cell!)]));
  const cover=(at:number)=>[at,...neighbors(at)].reduce((sum,c)=>sum+(covered.has(c)?0:lanes.get(c)??0),0);
+ const intercept=(at:number)=>defensive?(lanes.get(at)??0)*tacticalCoefficient(defensive,'pressure'):0;
  const approachValue=(at:number)=>{
   const base=Math.max(0,8-distance(at,focus))*Math.max(.5,2-marked*.5);
   if(!defensive)return base;
@@ -70,5 +71,5 @@ export function defensiveGain(v:TacticalView,unit:Unit,carrier:Unit,to:number){
  const existingCover=defensive?others.filter(p=>isGoalSide(p.cell!)).length:0;
  const goalSide=(at:number)=>isGoalSide(at)?3*tacticalCoefficient(defensive,'protection')/(1+existingCover):0;
  const markingValue=(at:number)=>defensive?v.players.filter(p=>p.side!==v.side&&p.id!==carrier.id&&p.status==='standing'&&p.cell!==null&&distance(at,p.cell)===1&&!others.some(q=>distance(q.cell!,p.cell!)===1)).length*2*(tacticalCoefficient(defensive,'marking')-1):0;
- return {pressure:(pressureValue(to)-(standing?pressureValue(from):0))*tacticalCoefficient(defensive,'pressure'),coverage:(cover(to)+goalSide(to)-(standing?cover(from)+goalSide(from):0))*tacticalCoefficient(defensive,'cohesion')+markingValue(to)-(standing?markingValue(from):0),approach:(approachValue(to)-(standing?approachValue(from):0))*tacticalCoefficient(defensive,'tempo')};
+ return {pressure:(pressureValue(to)-(standing?pressureValue(from):0))*tacticalCoefficient(defensive,'pressure'),coverage:(cover(to)+goalSide(to)+intercept(to)-(standing?cover(from)+goalSide(from)+intercept(from):0))*tacticalCoefficient(defensive,'cohesion')+markingValue(to)-(standing?markingValue(from):0),approach:(approachValue(to)-(standing?approachValue(from):0))*tacticalCoefficient(defensive,'tempo')};
 }
