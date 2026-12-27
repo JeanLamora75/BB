@@ -44,6 +44,7 @@ export function analyzeThreat(view: TacticalView): DefensiveThreat | null {
 
 export type DefensiveDecision =
  | {kind:'block';intention:'ATTACK_CARRIER';player:number;target:number;success:number;turnover:number}
+ | {kind:'blitz';intention:'ATTACK_CARRIER';path:Path;target:number;success:number;turnover:number}
  | {kind:'move';intention:'PRESSURE_CARRIER'|'CONTAIN_ADVANCE'|'PREVENT_SCORE'|'SUPPORT_BLOCK';path:Path;gain:number;supportFor?:number}
  | {kind:'end';reason:'blocked'|'unsupported-context'|'budget-exhausted'|'no-useful-action'};
 
@@ -80,6 +81,7 @@ export function chooseDefense(view:TacticalView,budget:SearchBudget,allowSupport
  const coverage=(v:TacticalView)=>targets.filter(c=>zones(v,v.side,c)>0||v.players.some(p=>p.side===v.side&&p.cell===c)).length;
  const base=coverage(view),adjacent=threat.adjacentDefenders.length;
  const attackers=units.filter(p=>p.status==='standing'&&neighbors(p.cell!).includes(threat.carrierCell));
+ let bestBlitz:Extract<DefensiveDecision,{kind:'blitz'}>|undefined;
  let preparation:Extract<DefensiveDecision,{kind:'move'}>|undefined;
  let best:Extract<DefensiveDecision,{kind:'move'}>|undefined;
  for(let i=0;i<units.length;i++){
@@ -93,6 +95,13 @@ export function chooseDefense(view:TacticalView,budget:SearchBudget,allowSupport
    if(!budget.take()){truncated=true;break;}
    if(path.success<0.75)continue;
    const projected:TacticalView={...view,players:view.players.map(q=>q.id===p.id?{...q,cell:path.destination,status:'standing' as const}:q)};
+   if(!view.used.includes('blitz')&&carrier.status==='standing'&&path.spent<p.player.profile.ma&&neighbors(path.destination).includes(threat.carrierCell)){
+    const actor=projected.players.find(q=>q.id===p.id)!;
+    const odds=carrierBlockOdds(projected,actor,carrier);
+    const success=path.success*odds.success,turnover=1-path.success+path.success*odds.turnover;
+    if(success>=0.5&&turnover<=(threat.urgency==='immediate'?1/3:1/6)+1e-9&&(!bestBlitz||success>bestBlitz.success||success===bestBlitz.success&&turnover<bestBlitz.turnover))
+     bestBlitz={kind:'blitz',intention:'ATTACK_CARRIER',path,target:carrier.id,success,turnover};
+   }
    const delta=coverage(projected)-base;
    const contact=Number(neighbors(path.destination).includes(threat.carrierCell))-Number(p.status==='standing'&&neighbors(p.cell!).includes(threat.carrierCell));
    if(delta<0||contact<0&&delta===0)continue;
@@ -114,5 +123,5 @@ export function chooseDefense(view:TacticalView,budget:SearchBudget,allowSupport
     best={kind:'move',intention,path,gain};
   }
  }
- return (budget.remaining>=8?preparation:undefined)??best??{kind:'end',reason:truncated||!budget.remaining?'budget-exhausted':'no-useful-action'};
+ return bestBlitz??(budget.remaining>=8?preparation:undefined)??best??{kind:'end',reason:truncated||!budget.remaining?'budget-exhausted':'no-useful-action'};
 }
