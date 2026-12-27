@@ -42,3 +42,46 @@ test('kickoff bonus forbids block rerolls but ordinary turns permit them',()=>{
   else{d.rerollBlock();assert.equal(d.rerolls[0],1);assert.throws(()=>d.rerollBlock());}
  }
 });
+
+import {resolveBlockA} from '../dist/ai/policy-a.js';
+import {blockOutcome} from '../dist/match/block.js';
+import {faceValue} from '../dist/ai/block-evaluation.js';
+
+function adverseBlock(seed,stock=2){
+ const base=TEAMS[0];
+ const team=st=>({...base,players:base.players.slice(0,2).map(p=>({...p,profile:{...p.profile,st,skills:[]}}))});
+ const d=new Drive({teams:[team(3),team(4)],first:0,seed,weather:'nice',rerolls:[stock,2],
+ setup:[[{id:0,cell:cell(12,6)},{id:1,cell:cell(12,8)}],[{id:16,cell:cell(13,6)},{id:17,cell:cell(13,8)}]],
+ kickoffPlacement:[[{id:0,cell:cell(7,7)},{id:1,cell:cell(5,10)}],[{id:16,cell:cell(8,7)},{id:17,cell:cell(20,12)}]],
+ ballCell:cell(20,5)});
+ d.begin(0,'block');d.startBlock(16);
+ return d;
+}
+const late={half:1,turns:[8,7],score:[0,0]};
+function losingSeed(){
+ for(let seed=1;seed<=100;seed++){
+  const d=adverseBlock(seed),b=d.blockPending;
+  assert.equal(b.plan.chooser,1);
+  if(b.faces.some(f=>blockOutcome(f,[],[]).attackerDown))return seed;
+ }
+ throw Error('No adverse knockdown found');
+}
+test('AI may reroll an adverse block and preserves opponent choice',()=>{
+ const d=adverseBlock(losingSeed());
+ const original=d.rerollBlock.bind(d);
+ let expected;
+ d.rerollBlock=()=>{original();const b=d.blockPending,v=d.tacticalView();expected=b.faces.reduce((worst,f)=>faceValue(v,0,16,f)<faceValue(v,0,16,worst)?f:worst);};
+ const resolve=d.resolveBlock.bind(d);
+ let selected;
+ d.resolveBlock=(side,index,...args)=>{assert.equal(side,1);selected=d.blockPending.faces[index];return resolve(side,index,...args);};
+ resolveBlockA(d,late,20);
+ assert.equal(d.rerolls[0],1);
+ assert.notEqual(expected,undefined);
+ assert.equal(selected,expected);
+});
+test('AI cannot reroll an adverse block without stock',()=>{
+ const d=adverseBlock(losingSeed(),0);
+ resolveBlockA(d,late,20);
+ assert.equal(d.rerolls[0],0);
+ assert.equal(d.turnover,true);
+});
