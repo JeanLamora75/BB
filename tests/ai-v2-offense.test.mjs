@@ -170,6 +170,10 @@ test('V2 selects a certain assist that unlocks a previously unsafe block',()=>{
  assert.ok(after.success>before.success);assert.ok(after.turnover<=1/6);
  const block=chooseBreachAttack(projected,new SearchBudget(12000),0,0.6,1/6);
  assert.equal(block?.kind,'block');assert.equal(block.target,16);
+ const preferred=chooseBreachAttack(projected,new SearchBudget(12000),0,0.6,1/6,new DecisionPathCache(),{attacker:2,target:16});
+ assert.equal(preferred?.kind,'block');assert.equal(preferred.player,2);assert.equal(preferred.target,16);
+ assert.equal(chooseBreachAttack(projected,new SearchBudget(12000),0,0.6,1/6,new DecisionPathCache(),{attacker:99,target:16}),undefined);
+
 });
 
 import {DecisionPathCache} from '../dist/ai/v2/path-cache.js';
