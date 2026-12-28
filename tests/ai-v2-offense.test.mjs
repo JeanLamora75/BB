@@ -140,3 +140,14 @@ test('V2 breach preparation is bounded and excludes unavailable carrier',()=>{
  v.players[0].activated=true;
  assert.equal(chooseBreachSupport(v,new SearchBudget(4000),0,0.5,1/6),undefined);
 });
+
+test('V2 collective allocation preserves scoring priority and bounded search',()=>{
+ const v=view(24);
+ v.players.push({...player(cell(22,8)),id:2});
+ for(const limit of [250,500,1000]){
+  const a=new SearchBudget(limit),b=new SearchBudget(limit);
+  const d=chooseOffense(v,a);
+  assert.equal(d.intention,'SCORE');assert.equal(d.path.success,1);
+  assert.deepEqual(d,chooseOffense(v,b));assert.ok(a.used<=limit);
+ }
+});
