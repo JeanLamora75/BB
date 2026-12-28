@@ -11,7 +11,7 @@ export type ReachMap=Readonly<{players:readonly PlayerReachMap[];expanded:number
 export function buildReachMap(view:TacticalView,budget:SearchBudget,cache=new DecisionPathCache()):ReachMap {
  const before=budget.used;
  const units=view.players.filter(p=>p.side===view.side&&p.cell!==null).sort((a,b)=>a.id-b.id);
- const canMove=(p:typeof units[number])=>eligible(view,p)&&view.activation?.action!=='block';
+ const canMove=(p:typeof units[number])=>eligible(view,p)&&view.activation?.action!=='block'&&!(p.status==='prone'&&(p.player.profile.ma<3||(view.activation?.id===p.id&&p.spent!==0)));
  let remaining=units.filter(canMove).length;
  const players=units.map(p=>{
   const active=canMove(p);
