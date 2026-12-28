@@ -1,3 +1,4 @@
+import type {ComputationBudget} from './computation-budget.js';
 import {coords,SKILLS,type Side} from '../../index.js';
 import {eligible,zones,type TacticalView} from '../paths.js';
 import {macroContext,validMacroPath,type MacroAction,type MoveMacro} from './macro-actions.js';
@@ -14,7 +15,7 @@ export function recoveryPhase(view:TacticalView):'unresolved'|'recover'|'defend'
  const id=view.ball.player,p=view.players.find(p=>p.id===id);
  return !p||p.cell===null?'unresolved':p.side===view.side?'offense':'defend';
 }
-export function defensiveRecovery(view:TacticalView,actions:readonly MacroAction[],combat:readonly CombatMacro[],limits={checks:4096,intents:64}){
+export function defensiveRecovery(view:TacticalView,actions:readonly MacroAction[],combat:readonly CombatMacro[],limits={checks:4096,intents:64},ledger?:ComputationBudget){
  for(const n of Object.values(limits))if(!Number.isSafeInteger(n)||n<0)throw new RangeError('Invalid recovery budget');
  const phase=recoveryPhase(view);
  type Intent=Readonly<{kind:'pickup'|'pickup-cover'|'prepare-recovery'|'dislodge-recover';first:MoveMacro|CombatMacro;plan:PlanProgress|null;recoverer:number;goalDistance:number|null;conditionalSuccess:number|null;pressure:number|null;conditional:true}>;
@@ -32,7 +33,7 @@ export function defensiveRecovery(view:TacticalView,actions:readonly MacroAction
  if(anchor==null)return finish();
  const enemy:Side=view.side===0?1:0;
  const moves=actions.filter((a):a is MoveMacro=>a.kind==='move'&&a.player===a.path.player&&validMacroPath(view,a.path));
- const take=()=>{if(checks>=limits.checks){truncated=true;return false;}checks++;return true;};
+ const take=()=>{if(checks>=limits.checks||ledger&&!ledger.take('checks')){truncated=true;return false;}checks++;return true;};
  const goal=(at:number)=>Math.abs(view.attackX-coords(at)[0]);
  const moved=(v:TacticalView,a:MoveMacro):TacticalView=>({...v,players:v.players.map(p=>p.id===a.player?{...p,cell:a.path.destination,status:'standing' as const,activated:true}:p)});
  const add=(kind:Intent['kind'],first:Intent['first'],recoverer:number,plan:PlanProgress|null,at:number|null,success:number|null,pressure:number|null)=>candidates.push(Object.freeze({kind,first,recoverer,plan,goalDistance:at===null?null:goal(at),conditionalSuccess:success,pressure,conditional:true}));
