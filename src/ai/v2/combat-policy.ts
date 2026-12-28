@@ -16,7 +16,7 @@ export type CombatPolicy=Readonly<{
  block?:(context:Readonly<{retry:ReturnType<typeof retryContext>;faces:readonly number[];chooser:0|1;choices:readonly BlockChoice[];truncated:boolean}>)=>BlockChoice|'reroll'|null;
  bribe?:(context:ReturnType<typeof bribeContext>)=>boolean|null;
  continuation?:(context:ReturnType<typeof blitzContinuation>)=>Path|null;
- pushBudget?:number;pathBudget?:number;continuationLedger?:ComputationBudget;
+ pushBudget?:number;pathBudget?:number;continuationLedger?:ComputationBudget;pushLedger?:ComputationBudget;
 }>;
 export function policyRetry(d:Drive,m:MacroAction,match:MatchContext|undefined,policy:CombatPolicy):Retry|null{
  if(d.pending&&d.pending.roll>=d.pending.required)return 'decline';
@@ -30,7 +30,7 @@ export function policyBlock(d:Drive,m:MacroAction,match:MatchContext|undefined,p
   const b=d.blockPending,v=d.tacticalView();
   if(!b||!v.activation)throw new Error('Missing policy block');
   const a=v.players.find(p=>p.id===v.activation!.id)!,target=v.players.find(p=>p.id===b.target)!;
-  const pushes=combatPushAlternatives(v,a.id,target.id,policy.pushBudget??256);
+  const pushes=combatPushAlternatives(v,a.id,target.id,policy.pushBudget??256,policy.pushLedger);
   const choices:BlockChoice[]=b.faces.flatMap((f,index)=>blockOutcome(f,a.player.profile.skills,target.player.profile.skills).push?pushes.alternatives.map(p=>({index,choices:p.choices,follow:p.follow})):[{index,choices:[],follow:false}]);
   const retry=retryContext(d,match,combatObjectives(v,m));
   const selected=policy.block({retry,faces:[...b.faces],chooser:b.plan.chooser,choices,truncated:pushes.truncated});
