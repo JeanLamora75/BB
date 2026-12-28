@@ -19,7 +19,7 @@ export type OffensiveDecision =
 type Candidate = Extract<OffensiveDecision, {kind:'move'}>;
 
 // Pure selection. Probabilities are conditional path estimates, not engine guarantees.
-export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSupport=true,cache=new DecisionPathCache()): OffensiveDecision {
+export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSupport=true,cache=new DecisionPathCache(),preferredBreach?:{attacker:number;target:number}): OffensiveDecision {
   if (view.blocked || view.turnover) return {kind:'end',reason:'blocked'};
   const context = analyzeContext(view);
   if (view.bonus || view.activation || (context.possession !== 'own' && context.possession !== 'loose'))
@@ -88,6 +88,13 @@ export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSup
       a.path.spent-b.path.spent || a.path.player-b.path.player || a.path.destination-b.path.destination;
   });
   const best=candidates[0];
+  if(preferredBreach&&strategy.allowPreparation&&context.possession==='own'&&carrier&&carrier.cell!==null&&best?.intention!=='SCORE'&&budget.remaining>=16){
+    const baseline=best?distance(carrier.cell)-distance(best.path.destination):0;
+    const local=new SearchBudget(Math.floor(budget.remaining/2));
+    const attack=chooseBreachAttack(view,local,baseline,strategy.attackMinimum,strategy.turnoverMaximum,cache,preferredBreach);
+    for(let n=0;n<local.used;n++)budget.take();
+    if(attack)return attack;
+  }
   if(context.possession==='own'&&best?.intention!=='SCORE'){
     const transfer=chooseTransfer(view,budget,best?.path);
     if(transfer&&(!best||transfer.kind==='handoff'||!tactic||tactic.parameters.passing===null||
