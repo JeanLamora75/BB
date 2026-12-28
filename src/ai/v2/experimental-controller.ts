@@ -42,7 +42,8 @@ export function experimentalDecision(d:Drive,match:MatchContext,state:Experiment
   const alternative=(!detail.action||uncertainEnd)&&fallback?tacticalFallback(view,fallback,d.bribes):null;
   fallback?.close();continuation?.close();push?.close();
   const action=alternative??detail.action;
-  return {status:action?'selected' as const:'defer' as const,action,state:next,detail, fallbackUsed:alternative!==null,budget:ledger?.snapshot()??null};
+  const observed='rootObservation' in detail&&detail.rootObservation?observeOffense(memory,detail.rootObservation):memory;
+  return {status:action?'selected' as const:'defer' as const,action,state:Object.freeze({...next,memory:observed}),detail, fallbackUsed:alternative!==null,budget:ledger?.snapshot()??null};
  }finally{fallback?.close();continuation?.close();push?.close();}
 }
 // One real action only; no automatic end-turn on defer or exception.
