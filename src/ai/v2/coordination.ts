@@ -27,7 +27,7 @@ export function assessSupport(view:TacticalView,carrierId:number,destination:num
  return {destination,adjacentEnemies:zones(projected,enemy,destination),occupiedCorners,openCorners,coveredApproaches,exposedApproaches:approaches.length-coveredApproaches};
 }
 
-export function chooseSupport(view:TacticalView,carrier:Path,budget:SearchBudget):Path|null {
+export function chooseSupport(view:TacticalView,carrier:Path,budget:SearchBudget,diagnostic?:{truncated:boolean}):Path|null {
  const base=assessSupport(view,carrier.player,carrier.destination);
  if(base.exposedApproaches===0||base.openCorners.length===0)return null;
  const reserved=new Set([carrier.destination,...carrier.steps.flatMap(s=>s.kind==='stand'?[]:[s.to])]);
@@ -37,9 +37,10 @@ export function chooseSupport(view:TacticalView,carrier:Path,budget:SearchBudget
   const p=units[i]!;
   const local=new SearchBudget(Math.max(1,Math.floor(budget.remaining/(units.length-i)/2)));
   const paths=findPaths(view,p.id,local,true,'local');
+  if(diagnostic&&paths.exhausted)diagnostic.truncated=true;
   for(let n=0;n<local.used;n++)budget.take();
   for(const path of paths.paths){
-   if(!budget.take())break;
+   if(!budget.take()){if(diagnostic)diagnostic.truncated=true;break;}
    if(path.success!==1||!path.steps.length||reserved.has(path.destination)||!base.openCorners.includes(path.destination))continue;
    const projected:TacticalView={...view,players:view.players.map(q=>q.id===p.id?{...q,cell:path.destination,status:'standing' as const}:q)};
    const next=assessSupport(projected,carrier.player,carrier.destination);
@@ -47,5 +48,15 @@ export function chooseSupport(view:TacticalView,carrier:Path,budget:SearchBudget
    if(gain>bestGain||(gain===bestGain&&gain>0&&best&&path.spent<best.spent)){best=path;bestGain=gain;}
   }
  }
+ if(diagnostic&&units.length>0&&budget.remaining<2)diagnostic.truncated=true;
  return best;
+}
+
+// Support the actual carrier after its activation, not a hypothetical route.
+export function choosePostProgressSupport(view:TacticalView,budget:SearchBudget,diagnostic:{truncated:boolean}):Path|null {
+ if(view.blocked||view.turnover||view.activation||view.bonus||view.ball.kind!=='held')return null;
+ const id=view.ball.player;
+ const carrier=view.players.find(p=>p.id===id&&p.side===view.side&&p.activated&&p.status==='standing');
+ if(!carrier||carrier.cell===null)return null;
+ return chooseSupport(view,{player:id,destination:carrier.cell,steps:[],spent:0,success:1,hasBall:true},budget,diagnostic);
 }
