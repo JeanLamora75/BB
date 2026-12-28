@@ -11,8 +11,7 @@ const pair=<T>(a:T,b:T):Pair<T>=>Object.freeze([a,b] as const);
 
 // Radius two is a geometric neighborhood, not a legal assist or a
 // prediction of simultaneous arrivals. Reach inputs must match this board.
-export function buildControlMap(view:TacticalMapInput,reach:Pair<ReachMap|null>=[null,null]):ControlMap {
- const geometry=buildTacticalMap(view);
+export function buildControlMap(view:TacticalMapInput,reach:Pair<ReachMap|null>=[null,null],geometry=buildTacticalMap(view)):ControlMap {
  const units=view.players.filter(p=>p.cell!==null).sort((a,b)=>a.id-b.id);
  const cells=geometry.cells.map(c=>{
   const [x,y]=coords(c.at);
