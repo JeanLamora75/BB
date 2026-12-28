@@ -178,7 +178,7 @@ import {exportMatch} from '../dist/export/match.js';
 import {matchFingerprints} from '../dist/export/hash.js';
 import {EXPERIMENTAL_PRESET} from '../dist/ai/v2/experimental-config.js';
 test('V2X replay export preserves configuration and diagnostics through JSON',async()=>{
- const m=simulateMatch([TEAMS[0],TEAMS[1]],['A','A'],17,1,undefined,1,undefined,{versions:['V2X','V1'],v2Budgets:[4096,2048]});
+ const m=(()=>{try{return simulateMatch([TEAMS[0],TEAMS[1]],['A','A'],17,1,undefined,1,undefined,{versions:['V2X','V1'],v2Budgets:[4096,2048]});}catch(error){console.error('V2X replay failure',JSON.stringify({phase:error.phase,step:error.step,turn:error.v2xDiagnostics?.at(-1),score:error.partial?.score,turns:error.partial?.turns}));throw error;}})();
  const r=m.replay;
  assert.deepEqual(r.metadata.aiVersions,['V2X','V1']);
  assert.deepEqual(r.metadata.v2EffectiveBudgets,[4096,2048]);

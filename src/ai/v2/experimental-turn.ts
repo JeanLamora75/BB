@@ -63,7 +63,14 @@ export function playExperimentalTurn(d:Drive,context:()=>MatchContext,initial:Ex
    const eligibleActors=before.players.filter(p=>eligible(before,p)).length;
    const urgent=phase==='normal'&&actions===0&&(sportingUrgency(before)||current.turnsPerHalf!==undefined&&current.turns[side]>=current.turnsPerHalf);
    const scope=ledger.child(viableActivationAllowance(ledger,eligibleActors,urgent));
-   const step=(()=>{try{return experimentalStep(d,current,state,limits,scope);}finally{scope.close();}})();
+   let step=(()=>{try{return experimentalStep(d,current,state,limits,scope);}finally{scope.close();}})();
+   // A rolling activation share is not a hard turn limit. Retry once with the
+   // remaining turn balance only if the first decision did not execute anything.
+   if(step.status==='defer'&&!step.action&&!step.execution&&ledger.remaining('states')>0&&ledger.remaining('checks')>0&&ledger.remaining('candidates')>0){
+    if('projectionEvents' in step&&step.projectionEvents)addPolicyCounts(projectionEvents,step.projectionEvents);
+    if(step.detail&&'diagnostics' in step.detail)combatBudgetRefusals+=step.detail.diagnostics?.tree.combatBudgetRefusals??0;
+    step=experimentalStep(d,current,step.state,limits,ledger);
+   }
    if('projectionEvents' in step&&step.projectionEvents)addPolicyCounts(projectionEvents,step.projectionEvents);
    if('executionEvents' in step&&step.executionEvents)addPolicyCounts(executionEvents,step.executionEvents);
    if(step.detail&&'diagnostics' in step.detail)combatBudgetRefusals+=step.detail.diagnostics?.tree.combatBudgetRefusals??0;

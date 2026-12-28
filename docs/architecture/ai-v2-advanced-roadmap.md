@@ -670,3 +670,7 @@ CI Q2.8 : 370 réussites, 1 échec, 1 ignoré sur 372. Le socle businessTables c
 
 ### Q3.1 — deux échecs historiques résiduels
 CI 52386237007 : historique 1025 réussites, 2 échecs, 2 ignorés ; Data Studio 371 réussites, 0 échec, 1 ignoré. Test blessures : suppression explicite de dead, obligatoire, plutôt que pop d'une extension facultative. V2X : fin de tour légale si aucun acteur éligible ; réserve de repli portée au maximum à la moitié du solde (sans augmenter le budget global), approche prudente du porteur adverse sur case sans zone et probabilité >=0,9. Aucun end-turn automatique sur defer avec acteurs éligibles. Hypothèse de correction du replay non confirmée ; test replay inchangé. Distribution à reconstruire après validation. Aucun test local.
+
+
+### Q3.2 — reprise bornée sur defer
+CI Q3.1 : 1026 réussites, 1 échec replay V2X, 2 ignorés ; Data Studio vert. Si la quote-part d'activation ne produit aucune action et aucune exécution, une seule nouvelle décision peut utiliser le solde réel du tour, sans réinitialiser les compteurs. Les événements de projection et refus de la première tentative restent comptabilisés. Aucun end-turn forcé. Test replay conservé avec diagnostic compact sur exception. Correction à confirmer par CI ; distribution toujours à reconstruire.
