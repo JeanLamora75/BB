@@ -43,3 +43,25 @@ test('V2 offensive search is deterministic and bounded across budgets',()=>{
   assert.equal(a.used,b.used);assert.ok(a.used<=limit);
  }
 });
+
+import {offensiveLanePreference,offensivePassPreference} from '../dist/ai/v2/offensive-tactics.js';
+import {readFileSync} from 'node:fs';
+const catalog=JSON.parse(readFileSync(new URL('../data/references/tactics.json',import.meta.url),'utf8')).tactics;
+const tactical=(id,x=10)=>({...view(x),v2Tactic:catalog.find(t=>t.id===id)});
+test('V2 offensive preferences distinguish lanes and mirror physical orientation',()=>{
+ const left=tactical('off_left'),right=tactical('off_right');
+ assert.ok(offensiveLanePreference(left,cell(15,3))>offensiveLanePreference(left,cell(15,11)));
+ assert.equal(offensiveLanePreference(left,cell(15,3)),offensiveLanePreference(right,cell(15,11)));
+ assert.equal(offensiveLanePreference(left,cell(15,3)),offensiveLanePreference({...left,attackX:0},cell(10,11)));
+ const axial=tactical('off_axial'),spread=tactical('off_spread');
+ assert.ok(offensiveLanePreference(axial,cell(15,7))>offensiveLanePreference(axial,cell(15,3)));
+ assert.ok(offensiveLanePreference(spread,cell(15,3))>offensiveLanePreference(spread,cell(15,7)));
+ assert.ok(offensivePassPreference(spread)>offensivePassPreference(axial));
+ assert.equal(offensiveLanePreference(tactical('off_balanced'),cell(15,3)),0);
+});
+test('V2 all offensive tactics preserve certain scoring priority',()=>{
+ for(const t of catalog.filter(t=>t.mode==='offensive')){
+  const d=chooseOffense(tactical(t.id,24),new SearchBudget(250));
+  assert.equal(d.intention,'SCORE');assert.equal(d.path.success,1);
+ }
+});
