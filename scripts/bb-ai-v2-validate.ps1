@@ -1,0 +1,18 @@
+param([switch]$Benchmark)
+$ErrorActionPreference = 'Stop'
+Set-Location (Join-Path $PSScriptRoot '..')
+$out = Join-Path (Get-Location) 'validation-v2'
+New-Item -ItemType Directory -Force -Path $out | Out-Null
+function Invoke-Stage($name, [scriptblock]$command) {
+    Write-Host "[V2] $name"
+    & $command
+    if ($LASTEXITCODE -ne 0) { throw "Echec $name (code $LASTEXITCODE)" }
+}
+Invoke-Stage 'Compilation' { pnpm run build *> (Join-Path $out 'build.txt') }
+Invoke-Stage 'Tests V2' { node --test --test-reporter=spec tests/ai-v2-*.test.mjs *> (Join-Path $out 'tests-v2.txt') }
+if ($Benchmark) {
+    Invoke-Stage 'Reference sans tactique - 20 matchs' { node scripts/bb-ai-v2-benchmark.mjs 10 > (Join-Path $out 'baseline.json') }
+    Invoke-Stage 'Comparaison V1/V2 - 24 matchs' { node scripts/bb-ai-v2-benchmark.mjs 3 --compare > (Join-Path $out 'comparison.json') }
+    Invoke-Stage 'Tactiques - 6 matchs' { node scripts/bb-ai-v2-benchmark.mjs 3 '--tactics=off_axial,def_wall,off_spread,def_deep' > (Join-Path $out 'tactics.json') }
+}
+Write-Host "[V2] Terminé. Rapports : $out"
