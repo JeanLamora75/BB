@@ -10,6 +10,9 @@ const count=Number(process.argv[2]??3);
 if(!Number.isInteger(count)||count<1||count>100)throw Error('Nombre de graines : 1 à 100');
 const teams=process.argv.includes('--all-races')?(await import('./bb-benchmark-teams.mjs')).BENCHMARK_TEAMS:[TEAMS[0]];
 const versions=process.argv.includes('--compare')?[['V2','V2'],['V1','V1'],['V1','V2'],['V2','V1']]:[['V2','V2']];
+const budgetOption=process.argv.find(a=>a.startsWith('--budget='));
+const v2Budget=budgetOption===undefined?undefined:Number(budgetOption.slice('--budget='.length));
+if(v2Budget!==undefined&&(!Number.isSafeInteger(v2Budget)||v2Budget<1))throw Error('Budget V2 invalide');
 const option=process.argv.find(a=>a.startsWith('--tactics='));
 const ids=option?.slice('--tactics='.length).split(',');
 if(ids&&ids.length!==4)throw Error('--tactics=offA,defA,offB,defB');
@@ -20,7 +23,7 @@ for(const a of teams)for(const b of teams)for(const pair of versions)for(let see
  const key={teams:[a.id,b.id],versions:pair,seed,receiver};
  try{
   const lineups=ids?[tacticalLineup(a,ids[0],ids[1]),tacticalLineup(b,ids[2],ids[3])]:undefined;
-  const m=simulateMatch([a,b],['A','A'],seed,receiver,undefined,8,lineups,{versions:pair});
+  const m=simulateMatch([a,b],['A','A'],seed,receiver,undefined,8,lineups,{versions:pair,...(v2Budget===undefined?{}:{v2Budget})});
   validateReplay(m.replay);
   if(!m.statistics.scoreVerified||!m.aiDiagnostics.every(d=>d.ended)||!Array.isArray(m.v2Diagnostics)||!m.v2Diagnostics.every(d=>d.ended))throw Error('Match incomplet');
   const owner=id=>Number.isInteger(id)&&id>=0&&id<16&&id<a.players.length?0:Number.isInteger(id)&&id>=16&&id<32&&id-16<b.players.length?1:null;
@@ -40,5 +43,5 @@ const summary=versions.map(pair=>{
  const selected=rows.filter(r=>r.versions.join('/')===pair.join('/')),ok=selected.filter(r=>!r.error);
  return {versions:pair,attempted:selected.length,completed:ok.length,errors:selected.length-ok.length,zeroZero:ok.filter(r=>r.score.every(n=>n===0)).length,zeroZeroRate:ok.length?ok.filter(r=>r.score.every(n=>n===0)).length/ok.length:null,td:ok.reduce((n,r)=>n+r.score[0]+r.score[1],0),wins:[0,1].map(s=>ok.filter(r=>r.score[s]>r.score[1-s]).length),draws:ok.filter(r=>r.score[0]===r.score[1]).length};
 });
-console.log(JSON.stringify({seeds:count,level:'A',turnsPerHalf:8,formation:ids??'autoSetup',summary,rows},null,2));
+console.log(JSON.stringify({v2Budget:v2Budget??null,seeds:count,level:'A',turnsPerHalf:8,formation:ids??'autoSetup',summary,rows},null,2));
 if(rows.some(r=>r.error))process.exitCode=1;
