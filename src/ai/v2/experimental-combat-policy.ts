@@ -1,6 +1,10 @@
 import type {CombatPolicy} from './combat-policy.js';
 // Provisional heuristic units, not calibrated expected touchdowns.
 export const RESOURCE_COSTS=Object.freeze({reroll:0.35,bribe:0.35,attrition:0.4});
+export function blockRetryWorthwhile(current:number,expected:number,lastTurn:boolean,stock:number|null):boolean{
+ const cost=4*(lastTurn?0.5:1)*(stock===1?1.5:1);
+ return expected-current>cost;
+}
 export const experimentalCombatPolicy:CombatPolicy=Object.freeze<CombatPolicy>({
  retry:c=>{
   if(c.failed!==true)return 'decline';
@@ -25,12 +29,21 @@ export const experimentalCombatPolicy:CombatPolicy=Object.freeze<CombatPolicy>({
   const best=ranked[0]!;
   // Never infer that a truncated set contains the opponent's worst legal choice.
   if(c.truncated)return null;
-  if(attacker&&score(best)<0&&c.retry.options.includes('team'))return 'reroll';
+  if(attacker&&score(best)<0&&c.retry.options.includes('team')){
+   const expected=distribution.rolls.reduce((sum,roll)=>{
+    const values=roll.faces.map(f=>{
+     const o=distribution.outcomes[f]!;
+     return (o.turnover?-20:0)+(o.defenderDown?(critical?12:5):0)+(o.push?1:0);
+    });
+    return sum+roll.probability*Math.max(...values);
+   },0);
+   if(blockRetryWorthwhile(score(best),expected,c.retry.context.lastTurn,c.retry.context.resources.rerollStock??null))return 'reroll';
+  }
   return best;
  },
  bribe:c=>c.available&&c.success*(c.carrier?1:RESOURCE_COSTS.attrition)>RESOURCE_COSTS.bribe*(c.context.lastTurn?0.5:1),
  continuation:c=>{
-  const rank=(roles:readonly string[])=>roles.includes('touchdown')?4:roles.includes('recover')?3:roles.includes('progress')?2:roles.includes('escape-pressure')?1:0;
+  const rank=(roles:readonly string[])=>roles.includes('touchdown')?4:roles.includes('recover')?3:roles.includes('progress')?2:roles.includes('escape-pressure')?2:roles.includes('protect-carrier')?1:0;
   const choices=c.paths.filter(p=>rank(p.roles)>0&&p.path.success>=0.9);
   return [...choices].sort((a,b)=>rank(b.roles)-rank(a.roles)||b.path.success-a.path.success||a.additionalCost-b.additionalCost||a.path.destination-b.path.destination)[0]?.path??null;
  },
