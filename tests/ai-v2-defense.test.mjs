@@ -195,3 +195,15 @@ test('V2 maps catalogue roles and retains neutral fallback',()=>{
  assert.ok(tacticalFit(unit('catcher',8)).receiving>tacticalFit(unit('lineman')).receiving);
  assert.ok(tacticalFit(unit('blocker',4,4)).blocking>tacticalFit(unit('lineman')).blocking);
 });
+
+test('V2 receiver can move away from own carrier into a forward open lane',()=>{
+ const unit=(id,side,x,y,role)=>({id,side,cell:cell(x,y),status:'standing',activated:false,player:{profile:{role,ma:6,ag:3,st:3,skills:[]}}});
+ for(const attackX of [25,0]){
+  const x=n=>attackX===25?n:25-n;
+  const v={...view(x(10),attackX),blocked:false,turnover:false,activation:null,weather:'nice',ball:{kind:'held',player:0},players:[unit(0,0,x(10),7,'thrower'),unit(1,0,x(13),7,'catcher')]};
+  const d=chooseReposition(v,new SearchBudget(20));
+  assert.equal(d?.path.player,1);
+  assert.ok(Math.abs(d.path.destination%26-attackX)<Math.abs(x(13)-attackX));
+  assert.equal(d.path.success,1);
+ }
+});
