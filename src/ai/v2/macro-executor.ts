@@ -87,11 +87,13 @@ export function executeMacro(d:Drive,m:MacroAction,match?:MatchContext,policy?:C
   if(path)for(const step of path.steps){
    if(stopped())break;
    if(d.activation?.id!==m.player||!validStep(d,path,step)||step.kind==='stand'){invalid=true;break;}
+   const before=d.tacticalView().ball;
    if(step.kind==='step')d.step(step.to);else d.leap(step.to);
    settle();continuationSteps++;steps++;
    if(stopped())break;
    if(d.player(m.player).cell!==step.to){invalid=true;break;}
-   const v=d.tacticalView();
+   const v=d.tacticalView(),after=v.ball;
+   if(before.kind==='held'&&!(after.kind==='held'&&after.player===before.player)||before.kind==='loose'&&!(after.kind==='loose'&&after.cell===before.cell||after.kind==='held'&&after.player===m.player)){invalid=true;break;}
    if(v.ball.kind==='held'&&v.ball.player===m.player&&coords(step.to)[0]===v.attackX)break;
   }
  }
