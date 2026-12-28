@@ -15,9 +15,20 @@ function projectMatchActionInternal(source:Drive,action:MacroAction,limits:Proje
  const original=structuredClone(match);
  if(original.turnsPerHalf===undefined)throw new Error('Projection requires explicit turn limit');
  const factory=()=>TurnClock.forProjection(original.half,initial.side,original.turns,original.score,original.turnsPerHalf!);
+ // Freeze per-replay allowances before exploring any dice branch.
+ const divisor=Math.max(1,limits.replays);
+ const paths=Math.floor((policy?.continuationLedger?.remaining('paths')??0)/divisor);
+ const checks=Math.floor((policy?.pushLedger?.remaining('checks')??0)/divisor);
+ const candidates=Math.floor((policy?.pushLedger?.remaining('candidates')??0)/divisor);
  return exploreProjection<ProjectedOutcome>(source,(fork,clock)=>{
   if(!clock)throw new Error('Missing projection clock');
-  const execution=executeMacro(fork,action,structuredClone(original),policy);
+  const continuationScope=policy?.continuationLedger?.child({paths});
+  const pushScope=policy?.pushLedger?.child({checks,candidates});
+  const execution=(()=>{
+   try{
+    return executeMacro(fork,action,structuredClone(original),policy?{...policy,continuationLedger:continuationScope,pushLedger:pushScope}:undefined);
+   }finally{pushScope?.close();continuationScope?.close();}
+  })();
   // A turnover ends the active turn before the next decision.
   if(fork.turnover&&!fork.closed&&fork.scorer===null&&!fork.activation&&!fork.tacticalView().blocked)fork.endTurn();
   const view=fork.tacticalView();
