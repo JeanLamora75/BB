@@ -7,7 +7,10 @@ import { chooseSupport, choosePostProgressSupport, chooseCorridor } from './coor
 import { strategicPolicy } from './strategy.js';
 import { analyzeContext, scoringHorizon } from './context.js';
 
+import {chooseBreachAttack,type BreachAttack} from './breach.js';
+
 export type OffensiveDecision =
+  | BreachAttack
   | TransferDecision
   | { kind: 'move'; intention: 'SCORE' | 'RECOVER_BALL' | 'ADVANCE_BALL' | 'PROTECT_BALL' | 'CLEAR_CORRIDOR' | 'PREPARE_RECEIVER'; path: Path; horizon: number | null; exposure: number; supportFor?:number }
   | { kind: 'end'; reason: 'blocked' | 'unsupported-context' | 'budget-exhausted' | 'no-useful-action' };
@@ -98,6 +101,13 @@ export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSup
     const preparation=chooseReceiverPreparation(view,local);
     for(let n=0;n<local.used;n++)budget.take();
     if(preparation)return {kind:'move',intention:'PREPARE_RECEIVER',path:preparation.path,horizon:null,exposure:zones(view,enemy,preparation.path.destination),supportFor:preparation.path.destination};
+  }
+  if(allowSupport&&strategy.allowPreparation&&context.possession==='own'&&carrier&&carrier.cell!==null&&best?.intention!=='SCORE'&&budget.remaining>=16){
+    const baseline=best?distance(carrier.cell)-distance(best.path.destination):0;
+    const local=new SearchBudget(Math.floor(budget.remaining/2));
+    const attack=chooseBreachAttack(view,local,baseline,strategy.attackMinimum,strategy.turnoverMaximum);
+    for(let n=0;n<local.used;n++)budget.take();
+    if(attack)return attack;
   }
   // Never postpone a scoring attempt or recovery for a support move.
   // Reserve at least half the remaining budget for the carrier's next search.
