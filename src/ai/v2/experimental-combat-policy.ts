@@ -1,7 +1,7 @@
 import type {CombatPolicy} from './combat-policy.js';
 // Provisional heuristic units, not calibrated expected touchdowns.
 export const RESOURCE_COSTS=Object.freeze({reroll:0.35,bribe:0.35,attrition:0.4});
-export const experimentalCombatPolicy:CombatPolicy=Object.freeze({
+export const experimentalCombatPolicy:CombatPolicy=Object.freeze<CombatPolicy>({
  retry:c=>{
   if(c.failed!==true)return 'decline';
   if(c.options.includes('skill'))return 'skill';
