@@ -65,7 +65,7 @@ export function playTurnV2(d: Drive, budget: SearchBudget, match?: MatchContext)
       d.endTurn();return result(true,decision.reason);
     }
     decisions.push({decision,budgetBefore,budgetAfter,searchAttempts,execution:null});
-    if(decision.kind==='move'&&(decision.intention==='PROTECT_BALL'||decision.intention==='CLEAR_CORRIDOR'||decision.intention==='SUPPORT_BLOCK'))prepared=true;
+    if(decision.kind==='move'&&(decision.intention==='PROTECT_BALL'||decision.intention==='CLEAR_CORRIDOR'||decision.intention==='PREPARE_RECEIVER'||decision.intention==='SUPPORT_BLOCK'))prepared=true;
     const execution=decision.kind==='block'?executeDefensiveBlock(d,decision,match):decision.kind==='pass'||decision.kind==='handoff'?executeTransfer(d,decision,match):executeOffensiveMove(d,decision,match);
     decisions[decisions.length-1]={decision,budgetBefore,budgetAfter,searchAttempts,execution};
     if(execution.reason==='score'||execution.reason==='phase-change') return result(true,execution.reason);
