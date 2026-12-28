@@ -18,7 +18,7 @@ export function possessionPotential(view:TacticalView,snapshot:Snapshot|null=nul
   const standing=view.players.filter(p=>p.side===side&&p.status==='standing'&&p.cell!==null);
   const adjacent=at===null?[]:standing.filter(p=>p.id!==holder?.id&&neighbors(at).includes(p.cell!));
   const distances=at===null?[]:standing.map(p=>Math.max(Math.abs(coords(p.cell!)[0]-coords(at)[0]),Math.abs(coords(p.cell!)[1]-coords(at)[1])));
-  const blocks=board&&holder&&holder.side===enemy&&holder.status==='standing'&&holder.cell!==null&&(!board.activation||board.activation.action==='block'||board.activation.action==='blitz'&&!board.blitzDone)?
+  const blocks=board&&holder&&holder.side===enemy&&holder.status==='standing'&&holder.cell!==null&&(!board.activation||board.activation.action==='block')?
    adjacent.filter(p=>eligible(board,board.players.find(q=>q.id===p.id)!)).map(p=>{
     const odds=carrierBlockOdds(board,p,holder);
     return Object.freeze({attacker:p.id,knockdownWithoutAttackerDown:odds.success,turnover:odds.turnover});
@@ -32,7 +32,7 @@ export function possessionPotential(view:TacticalView,snapshot:Snapshot|null=nul
   }):[];
   return Object.freeze({side,possession:holder?holder.side===side?'own':'opponent':ball.kind==='held'?'unknown':ball.kind,
    adjacentStanding:Object.freeze(adjacent.map(p=>p.id).sort((a,b)=>a-b)),nearestStandingDistance:distances.length?Math.min(...distances):null,
-   directBlocks:Object.freeze(blocks),directBlockContext:board?'available':'unavailable',bestDirectKnockdown:max(blocks.map(b=>b.knockdownWithoutAttackerDown)),
+   directBlocks:Object.freeze(blocks),directBlockContext:board&&!board.blocked&&!board.turnover?'available':'unavailable',bestDirectKnockdown:max(blocks.map(b=>b.knockdownWithoutAttackerDown)),
    blitzCoverage:!blitzAvailable?'unavailable':snapshot!.threat.truncated?'partial':'searched',blitzAttackers:Object.freeze([...new Set(blitzes.map(b=>b.attacker))].sort((a,b)=>a-b)),bestBlitzKnockdown:max(blitzes.map(b=>b.knockdown)),
    recoveryCoverage:ball.kind!=='loose'?'not-applicable':!reach?'unavailable':reach.truncated?'partial':'searched',
    recovery:Object.freeze(recovery),bestRecoveryRoute:max(recovery.map(r=>r.bestConditionalSuccess))
