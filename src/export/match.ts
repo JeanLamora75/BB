@@ -1,5 +1,5 @@
 import type {Team,Side} from '../index.js';
-import {simulateMatch,MatchDiagnosticError,type MatchDiagnostic} from '../ai/match.js';
+import {simulateMatch,MatchDiagnosticError,type MatchDiagnostic,type MatchAiOptions} from '../ai/match.js';
 import type {Level} from '../ai/search.js';
 import {tacticalReport} from '../lab/tactical-report.js';
 import {individualStats} from '../stats/individual.js';
@@ -31,10 +31,10 @@ export function exportMatch(result:MatchDiagnostic){
   aiCsv:csvTable(aiColumns,result.aiDiagnostics.map(p=>aiColumns.map(k=>p[k]))),
   eventsCsv:csvTable(['seq','version','type','data'],result.events.map(e=>[e.seq,e.version,e.type,e.data]))};
 }
-export function simulateExport(teams:readonly [Team,Team],levels:readonly [Level,Level],seed:number,receiver:Side){
- try{return exportMatch(simulateMatch(teams,levels,seed,receiver));}
+export function simulateExport(teams:readonly [Team,Team],levels:readonly [Level,Level],seed:number,receiver:Side,options?:MatchAiOptions){
+ try{return exportMatch(simulateMatch(teams,levels,seed,receiver,undefined,8,undefined,options));}
  catch(e){
-  const failure={schema:'bb-match-export-v1',status:'failure',metadata:{teams,levels,seed,receiver},error:{message:e instanceof Error?e.message:String(e),phase:e instanceof MatchDiagnosticError?e.phase:null,step:e instanceof MatchDiagnosticError?e.step:null},diagnostics:e instanceof MatchDiagnosticError?e.diagnostics:[],partial:e instanceof MatchDiagnosticError?e.partial:null,...(e instanceof MatchDiagnosticError&&e.v2xDiagnostics.length?{v2xDiagnostics:e.v2xDiagnostics,v2xBonusDiagnostics:e.v2xBonusDiagnostics}:{}),limitations:['Pas de résultat de match réussi ; données partielles non certifiées comme replay complet.']} as const;
+  const failure={schema:'bb-match-export-v1',status:'failure',metadata:{teams,levels,seed,receiver,...(options?{aiOptions:options}:{})},error:{message:e instanceof Error?e.message:String(e),phase:e instanceof MatchDiagnosticError?e.phase:null,step:e instanceof MatchDiagnosticError?e.step:null},diagnostics:e instanceof MatchDiagnosticError?e.diagnostics:[],partial:e instanceof MatchDiagnosticError?e.partial:null,...(e instanceof MatchDiagnosticError&&(options?.versions.includes('V2X')||e.v2xDiagnostics.length||e.v2xBonusDiagnostics.length)?{v2xDiagnostics:e.v2xDiagnostics,v2xBonusDiagnostics:e.v2xBonusDiagnostics}:{}),limitations:['Pas de résultat de match réussi ; données partielles non certifiées comme replay complet.']} as const;
   return {archive:failure,json:canonicalJson(failure)};
  }
 }
