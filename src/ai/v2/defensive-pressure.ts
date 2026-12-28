@@ -9,7 +9,7 @@ import {createCollectivePlan,type PlanProgress} from './collective-plan.js';
 
 export function defensivePressure(view:TacticalView,actions:readonly MacroAction[],combat:readonly CombatMacro[],limits={checks:4096,intents:64}){
  for(const n of Object.values(limits))if(!Number.isSafeInteger(n)||n<0)throw new RangeError('Invalid pressure budget');
- type Intent=Readonly<{kind:'pressure'|'block'|'blitz'|'supported-block'|'supported-blitz';first:MoveMacro|CombatMacro;attack:CombatMacro|null;plan:PlanProgress|null;pressureGain:number;safeKnockdown:number|null;turnover:number|null;lostLanes:readonly number[];lostReceivers:readonly number[];lostPasses:readonly number[];conditional:true}>;
+ type Intent=Readonly<{kind:'pressure'|'block'|'blitz'|'supported-block'|'supported-blitz';first:MoveMacro|CombatMacro;attack:CombatMacro|null;plan:PlanProgress|null;pressureGain:number;safeKnockdown:number|null;turnover:number|null;lostLanes:readonly number[]|null;lostReceivers:readonly number[]|null;lostPasses:readonly number[]|null;conditional:true}>;
  const candidates:Intent[]=[];let checks=0,truncated=false;
  const finish=()=>{
   const selected:Intent[]=[];
@@ -24,7 +24,7 @@ export function defensivePressure(view:TacticalView,actions:readonly MacroAction
  const take=()=>{if(checks>=limits.checks){truncated=true;return false;}checks++;return true;};
  const moved=(v:TacticalView,a:MoveMacro|CombatMacro):TacticalView=>({...v,players:v.players.map(p=>p.id===a.player?{...p,cell:a.path.destination,status:'standing' as const}:p)});
  const moves=actions.filter((a):a is MoveMacro=>a.kind==='move'&&a.player===a.path.player&&!a.path.hasBall&&validMacroPath(view,a.path));
- const losses=(a:MoveMacro|CombatMacro)=>({lostLanes:a.destination?.defense?.lostLanes??[],lostReceivers:a.destination?.defense?.lostReceivers??[],lostPasses:a.destination?.defense?.lostPasses??[]});
+ const losses=(a:MoveMacro|CombatMacro)=>({lostLanes:a.destination?.defense?.lostLanes??null,lostReceivers:a.destination?.defense?.lostReceivers??null,lostPasses:a.destination?.defense?.lostPasses??null});
  const odds=(v:TacticalView,a:CombatMacro)=>{
   const board=moved(v,a),actor=board.players.find(p=>p.id===a.player)!;
   const o=carrierBlockOdds(board,actor,holder),profile=actor.player.profile;
