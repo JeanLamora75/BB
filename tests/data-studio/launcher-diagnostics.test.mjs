@@ -23,13 +23,14 @@ test('residue refusal identifies its failing guard without archiving',async()=>{
   await assert.rejects(recoverPostmasterResidue(a,expected,v=>v.toLowerCase()),e=>e.bbDiagnostic===reason);assert.equal(archived,false);
  }
 });
-test('schema diagnostics identify both databases and refuse unknown relations without DDL',async()=>{
+test('startup schema diagnostics identify business database and refuse unknown relations without DDL',async()=>{
  const messages=[],calls=[];const factory=database=>({connect:async()=>{},end:async()=>{},query:async sql=>{
   calls.push(sql);
   if(sql.startsWith('SELECT current_database'))return {rows:[{database,role:'bb_owner',owner:'bb_owner',id:'fixture'}]};
   if(sql.includes('FROM pg_class c JOIN'))return {rows:database==='bb'?[...tablesFor(database),'unrecognized_fixture'].map(name=>({name,kind:'r',owner:'bb_owner'})):[]};
+  if(sql.includes("to_regclass('bb_game.migrations')"))return {rows:[{present:false}]};
   throw Error('unexpected query');
  }});
  await assert.rejects(checkStartupPair(factory,'fixture',{report:s=>messages.push(s)}),/BB-DATA-003/);
- assert.ok(messages.some(s=>s.includes('bb_test : contrat sponsors/images fresh')));assert.ok(messages.some(s=>s.includes('unrecognized_fixture')));assert.ok(calls.every(s=>s.startsWith('SELECT')));
+ assert.ok(messages.some(s=>s.includes('bb : contrat sponsors/images incompatible')));assert.ok(messages.some(s=>s.includes('unrecognized_fixture')));assert.ok(calls.every(s=>s.startsWith('SELECT')));
 });

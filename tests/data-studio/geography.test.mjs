@@ -9,7 +9,7 @@ test('geography keys preserve immutable identity in translation format',()=>asse
 import {validCode,validGeographyKey,assertCapital} from '../../src/data-studio/services/geography.mjs';
 import {validateRecord,listRecords,saveRecord,deleteRecord,dependencies,updateWithDependencies} from '../../src/data-studio/services/references.mjs';
 import {previewCsv,serializeCsv} from '../../src/data-studio/services/csv.mjs';
-const dest={code:'BB-D0001',territory_id:'CA',american_name:'Test',name_key:'destinations.bb_d0001.name',description_key:null,category:'M',illustration_file:null};
+const dest={code:'BB-D0001',territory_id:'CA',american_name:'Test',name_key:'destinations.bb_d0001.name',description_key:null,category:'M',illustration_file:null,panorama_code:null};
 test('geography codes are stable and separate from ordinary references',()=>{assert.equal(validCode('destinations','BB-D0001'),true);assert.equal(validCode('items','BB-D0001'),false);assert.equal(validCode('territories','IND-01'),true);assert.equal(validGeographyKey('destinations',dest.name_key),true);assert.equal(validGeographyKey('destinations','destinations.BB-D0001.name'),false);});
 test('geographic record validation retains all fields and rejects invalid category and ID changes',()=>{assert.deepEqual(validateRecord('destinations',dest),dest);assert.throws(()=>validateRecord('destinations',{...dest,category:'X'}));assert.throws(()=>validateRecord('destinations',dest,'BB-D0002'));});
 test('capital must belong to the territory',async()=>{const db={query:async()=>({rows:[{territory_id:'CA'}]})};await assertCapital(db,{code:'CA',capital_destination_id:dest.code});await assert.rejects(assertCapital(db,{code:'TX',capital_destination_id:dest.code}),/capitale/);});

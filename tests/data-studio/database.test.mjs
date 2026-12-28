@@ -24,8 +24,8 @@ test('pool rejects mismatched identity', async () => {
 });
 test('bootstrap creates fixed roles and databases without drop or reset', async () => {
   const calls=[]; await bootstrap({query:async(sql,values)=>{calls.push([sql,values]);return {rows:[]};}},secrets);
-  assert.equal(calls.filter(([s])=>s.startsWith('CREATE ROLE')).length,2);
-  assert.equal(calls.filter(([s])=>s.startsWith('CREATE DATABASE')).length,2);
+  assert.equal(calls.filter(([s])=>s.startsWith('CREATE ROLE')).length,1);
+  assert.equal(calls.filter(([s])=>s.startsWith('CREATE DATABASE')).length,1);
   assert.ok(calls.every(([s])=>!/(DROP|TRUNCATE|ALTER ROLE)/.test(s)));
   assert.match(calls.at(-1)[0],/unlock/);
 });
@@ -49,8 +49,8 @@ test('bootstrap refuses existing unexpected role membership', async () => {
   await assert.rejects(bootstrap({query:async(sql)=>({rows:sql.includes('pg_auth_members')?[{member:1}]:sql.includes('FROM pg_roles')?[{rolcanlogin:true}]:[]})},secrets),/appartenances/);
 });
 
-test('bootstrap stops on naming collision before creating roles', async()=>{
+test('bootstrap rejects incompatible database owner', async()=>{
   const calls=[];
-  await assert.rejects(bootstrap({query:async(sql)=>{calls.push(sql);return {rows:sql.includes('datname AS name')?[{name:'bb_spike',owner:'bb_owner'},{name:'bb',owner:'bb_owner'}]:[]};}},secrets),/collision/);
+  await assert.rejects(bootstrap({query:async(sql)=>{calls.push(sql);return {rows:sql.includes('FROM pg_roles')?[{rolcanlogin:true}]:sql.includes('FROM pg_database')?[{owner:'foreign'}]:[]};}},secrets),/proprietaire incompatible/);
   assert.ok(calls.every(s=>!s.startsWith('CREATE')&&!s.startsWith('ALTER DATABASE')));
 });

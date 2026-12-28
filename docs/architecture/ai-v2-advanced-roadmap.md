@@ -658,3 +658,7 @@ Tests historiques adaptés aux 24 blessures (18 historiques inchangées sur leur
 
 ### Q2.7b — contrats applicatifs
 APP03 accueil strict-origin et CSP form-action self, refus Origin/CSRF conservés. APP06 double DOM et imports entraînement actualisés, vérification effectif indisponible sans lignes fictives et navigation composition séparée ; couverture fiche joueur réelle à compléter. Bannière accessible conservée dans onboarding, assertion bureau obsolète retirée (bureau actuel sans bannière, aucun changement graphique). CI à confirmer. Aucun test local.
+
+
+### Q2.8 — qualification Data Studio
+Contrats de démarrage alignés sur bb seul (bootstrap et préparation), refus propriétaire incompatible et collision historique au niveau préparation conservés ; panorama_code nullable ; inventaire event_effects sans doublon ; doubles SQL sponsors renseignent présence historique migrations, démarrage bb seul mais migration explicite conserve les deux bases. Aucun DDL ni changement de données. Qualification CI requise, notamment vérification des 14 échecs historiques. Aucun test local.

@@ -16,6 +16,7 @@ function fixture(database,{state='legacy',id='isolated',fail=false,wrong=false}=
   calls.push(sql);
   if(sql.startsWith('SELECT current_database'))return {rows:[{database,role:'bb_owner',owner:'bb_owner',id}]};
   if(sql.includes('FROM pg_class c JOIN'))return {rows:current==='fresh'?[]:tablesFor(database).map(name=>({name,kind:'r',owner:'bb_owner'}))};
+  if(sql.includes("to_regclass('bb_game.migrations')"))return {rows:[{present:false}]};
   if(sql.includes('FROM information_schema.columns'))return {rows:(current==='legacy'?[]:current==='partial'?columns.slice(0,1):columns).map(([table_name,column_name],i)=>({table_name,column_name,data_type:wrong&&i===0?'integer':'text',is_nullable:'YES',column_default:null,is_identity:'NO',is_generated:'NEVER'}))};
   if(sql.includes('FROM pg_constraint'))return {rows:current==='ready'?checks:[]};
   if(sql===ddl){current='ready';return {rows:[]};}
@@ -40,8 +41,8 @@ test('startup blocks either legacy or partial database before any DDL',async()=>
   assert.ok([...a.calls,...b.calls].every(s=>!s.startsWith('ALTER')));
  }
 });
-test('fresh/ready pair allowed',async()=>{
- assert.deepEqual(await checkStartupPair(d=>fixture(d,{state:d==='bb'?'fresh':'ready'}).client,'isolated'),['ready','fresh']);
+test('startup accepts fresh or ready business database only',async()=>{
+ for(const state of ['fresh','ready'])assert.deepEqual(await checkStartupPair(d=>{assert.equal(d,'bb');return fixture(d,{state}).client;},'isolated'),[state]);
 });
 test('legacy migration is locked and commits, ready replay does not run DDL',async()=>{
  for(const state of ['legacy','ready']){
