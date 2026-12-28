@@ -47,3 +47,38 @@ test('underfunded match combat refuses before replay and preserves source',()=>{
 test('invalid replay limits cannot bypass validation on combat refusal',()=>{
  assert.throws(()=>projectMatchAction(drive(),macro('block'),{replays:-1,drawsPerReplay:12,frontier:6},match,{combatCap:{paths:1,checks:1,candidates:1}}),RangeError);
 });
+
+import {ComputationBudget,COMPUTATION_KINDS} from '../dist/ai/v2/computation-budget.js';
+import {experimentalCombatPolicy} from '../dist/ai/v2/experimental-combat-policy.js';
+import {executeMacro} from '../dist/ai/v2/macro-executor.js';
+import {TurnClock} from '../dist/match/rules.js';
+import {ScriptedProjectionRng,ProjectionDrawRequired} from '../dist/match/projection-rng.js';
+test('funded projected block contains deterministic direct execution outcome',()=>{
+ const d=drive(),action=macro('block'),cap={paths:64,checks:512,candidates:512};
+ const budget=n=>new ComputationBudget(Object.fromEntries(COMPUTATION_KINDS.map(k=>[k,(cap[k]??0)*n])));
+ const replayCount=30000,projectionLedger=budget(replayCount);
+ const policy={...experimentalCombatPolicy,combatCap:cap,continuationLedger:projectionLedger,pushLedger:projectionLedger};
+ const projected=projectMatchAction(d,action,{...limits,replays:replayCount},match,policy);
+ assert.equal(projected.admission,'admitted');assert.ok(projected.outcomes.length>0);
+ const script=[];
+ let direct;
+ for(let attempt=0;attempt<=12;attempt++){
+  const rng=new ScriptedProjectionRng(script,12),clock=TurnClock.forProjection(match.half,0,match.turns,match.score,match.turnsPerHalf);
+  const fork=d.forkForProjection(0,rng,clock),ledger=budget(1);
+  try{
+   const execution=executeMacro(fork,action,structuredClone(match),{...experimentalCombatPolicy,continuationLedger:ledger,pushLedger:ledger});
+   rng.assertConsumed();
+   if(fork.turnover&&!fork.closed&&fork.scorer===null&&!fork.activation&&!fork.tacticalView().blocked)fork.endTurn();
+   direct={execution,view:fork.tacticalView(),events:fork.events(),rerolls:[...fork.rerolls],bribes:[...fork.bribes]};
+   break;
+  }catch(e){if(!(e instanceof ProjectionDrawRequired))throw e;script.push({domain:e.domain,value:0});}
+  finally{ledger.close();}
+ }
+ assert.ok(direct);
+ assert.ok(projected.outcomes.some(({result:o})=>{
+  const {match:_,...view}=o.view;
+  return JSON.stringify([o.execution,view,o.events,o.rerolls,o.bribes])===JSON.stringify([direct.execution,direct.view,direct.events,direct.rerolls,direct.bribes]);
+ }));
+ assert.ok(Object.values(projectionLedger.snapshot().reserved).every(n=>n===0));
+ projectionLedger.close();
+});
