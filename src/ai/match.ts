@@ -10,7 +10,7 @@ import {lineupSetup,selectFormation,snapshotLineup,type MatchLineup,type SavedFo
 import { AI_CONFIG, SearchBudget } from './paths.js';
 import { playTurnV2, type OffensiveTurnResult } from './v2/index.js';
 export type AiVersion='V1'|'V2';
-export type MatchAiOptions=Readonly<{versions:readonly [AiVersion,AiVersion];v2Budget?:number}>;
+export type MatchAiOptions=Readonly<{versions:readonly [AiVersion,AiVersion];v2Budget?:number;v2Budgets?:readonly [number,number]}>;
 export type V2MatchTurnDiagnostic=OffensiveTurnResult & {readonly half:number;readonly step:number;readonly side:Side;readonly bonus:boolean;readonly turnCounters:readonly number[]};
 const other=(s:Side):Side=>s===0?1:0;
 const formation=[[12,5],[12,7],[12,9],[10,3],[10,11],[9,5],[9,9],[7,7],[6,4],[6,10],[4,7]] as const;
@@ -36,6 +36,8 @@ export type MatchDiagnostic={score:readonly number[];turns:readonly number[];ste
 export type MatchProgress={readonly half:number;readonly turns:readonly number[];readonly phase:string;readonly step:number};
 export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,Level],seed:number,receiver:Side,onProgress?:(progress:MatchProgress)=>void,turnsPerHalf=8,lineups?:readonly [MatchLineup,MatchLineup],aiOptions?:MatchAiOptions):MatchDiagnostic{
  const v2Budget=aiOptions?.v2Budget;
+ const v2Budgets=aiOptions?.v2Budgets;
+ if(v2Budgets!==undefined&&(v2Budget!==undefined||v2Budgets.length!==2||v2Budgets.some(n=>!Number.isSafeInteger(n)||n<1)))throw Error('Budgets V2 invalides');
  if(v2Budget!==undefined&&(!Number.isSafeInteger(v2Budget)||v2Budget<1))throw Error('Budget V2 invalide');
  const versions=aiOptions?.versions??(['V1','V1'] as const);
  if(versions.length!==2||versions.some(v=>v!=='V1'&&v!=='V2'))throw new Error('Versions IA invalides');
@@ -71,7 +73,7 @@ export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,
   const tactic=active?.[d.side];
   if(versions[d.side]==='V2'){
    const side=d.side,bonus=d.bonusActive;
-   const result=playTurnV2(d,new SearchBudget(v2Budget??AI_CONFIG[levels[side]].budget),{half,turns:turnCounters,score:s.score,turnsPerHalf,...(tactic?{tactic}:{})});
+   const result=playTurnV2(d,new SearchBudget(v2Budgets?.[side]??v2Budget??AI_CONFIG[levels[side]].budget),{half,turns:turnCounters,score:s.score,turnsPerHalf,...(tactic?{tactic}:{})});
    expanded+=result.used;
    v2Diagnostics.push({...result,half,step:steps,side,bonus,turnCounters});
    if(!result.ended)throw new MatchDiagnosticError('Tour V2 bloqué : '+(result.error??result.reason),aiDiagnostics,phase,steps,partial(),v2Diagnostics);
