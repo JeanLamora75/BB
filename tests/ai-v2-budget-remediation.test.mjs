@@ -47,3 +47,16 @@ test('zero draw allowance refuses random work',()=>{
  assert.throws(()=>rng.uniform(6),ProjectionDrawLimit);
  assert.equal(rng.consumedDraws,0);
 });
+
+import {activationAllowance} from '../dist/ai/v2/activation-budget.js';
+test('rolling activation shares preserve later actors and return unused resources',()=>{
+ const b=budget();
+ const c=b.child(activationAllowance(b,5));
+ assert.equal(c.remaining('paths'),2);
+ assert.equal(c.take('paths',3),false);
+ c.take('paths',1);c.close();
+ assert.equal(b.remaining('paths'),9);
+ assert.equal(activationAllowance(b,4).paths,3);
+ assert.equal(activationAllowance(b,0).paths,9);
+ b.close();
+});
