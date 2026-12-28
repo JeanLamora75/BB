@@ -15,10 +15,10 @@ export function tacticalFallback(view:TacticalView,scope:ComputationBudget,bribe
  const limit=Math.min(32,Math.floor(scope.remaining('candidates')/2));
  if(!limit)return null;
  // Count retained destinations and macros, not upstream scans.
- const destinations=buildDestinationPool(view,snapshot,limit);
- const pool=buildMacroPool(view,destinations,limit,bribes,limit);
+ const destinations=buildDestinationPool(view,snapshot,limit,scope);
+ const pool=buildMacroPool(view,destinations,limit,bribes,limit,scope);
  const active=pool.actions.filter(a=>a.kind!=='end-turn');
- if(!scope.take('candidates',destinations.entries.length+active.length))throw new Error('Fallback candidate allowance exceeded');
+
  const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,v]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-v));};
  const ranked=active.flatMap(a=>{
   const entry=a.destination,actor=view.players.find(p=>p.id===a.player);
