@@ -95,6 +95,35 @@ export function chooseReposition(view:TacticalView,budget:SearchBudget):Extract<
     consider({player:p.id,destination:to,steps:[{kind:'step',to}],spent:1,success:1,hasBall:false},3*progress+2*space+tacticalFit(p).receiving/10,'REPOSITION');
     continue;
    }
+   const role=tacticalRole(p);
+   if(carrier&&own&&(role==='thrower'||role==='runner')){
+    const [ax,ay]=coords(anchor);
+    const direction=view.attackX===25?1:-1;
+    const position=(cell:number)=>{
+     const [x,y]=coords(cell),depth=(x-ax)*direction;
+     return -2*Math.abs(depth-(role==='thrower'?-3:3))-Math.abs(Math.abs(y-ay)-2);
+    };
+    const range=historicalPassRange(anchor,to);
+    if(range===null||view.weather==='blizzard'&&(range==='long'||range==='bomb'))continue;
+    const interceptors=interceptionCandidates(anchor,to,view.side,view.players.map(q=>({id:q.id,side:q.side,cell:q.id===p.id?to:q.cell,tackle:q.status==='standing'})),HISTORICAL_PASS_CHART.interceptionWidth);
+    if(interceptors.length)continue;
+    const gain=position(to)-position(at);
+    if(gain>0)consider({player:p.id,destination:to,steps:[{kind:'step',to}],spent:1,success:1,hasBall:false},gain+(role==='thrower'?tacticalFit(p).recovery:tacticalFit(p).mobility)/10,'REPOSITION');
+    continue;
+   }
+   if(carrier&&!own&&(role==='thrower'||role==='runner')){
+    // Stay outside immediate contact, ready for a loose ball.
+    const gain=Math.abs(before-3)-Math.abs(after-3);
+    if(gain>0)consider({player:p.id,destination:to,steps:[{kind:'step',to}],spent:1,success:1,hasBall:false},gain+tacticalFit(p).recovery/10,'REPOSITION');
+    continue;
+   }
+   if(carrier&&role==='support'){
+    // Prefer newly covered squares rather than duplicating allied tackle zones.
+    const coverage=(cell:number)=>neighbors(cell).filter(n=>distance(n,anchor)<=4&&!view.players.some(q=>q.id!==p.id&&q.side===view.side&&q.status==='standing'&&q.cell!==null&&neighbors(q.cell).includes(n))).length;
+    const gain=before-after+coverage(to)-coverage(at);
+    if(gain>0)consider({player:p.id,destination:to,steps:[{kind:'step',to}],spent:1,success:1,hasBall:false},gain,'REPOSITION');
+    continue;
+   }
    const gain=before-after;
    // Approach play, or advance into a safe supporting lane on offense.
    const advance=own&&after<=before?Math.max(0,goal(at)-goal(to)):0;
