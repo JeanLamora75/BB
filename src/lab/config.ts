@@ -8,6 +8,7 @@ import {FALLBACK_CONFIG} from '../ai/fallback.js';
 import {validateTurnsPerHalf} from '../match/rules.js';
 import {AI_CONFIG} from '../ai/paths.js';
 
+import {EXPERIMENTAL_PRESET,experimentalLimits} from '../ai/v2/experimental-config.js';
 import type {AiVersion} from '../ai/match.js';
 export type LabConfig={readonly teams:readonly [string,string];readonly levels:readonly [Level,Level];readonly seed:number;readonly receiver:Side;readonly turnsPerHalf?:number;readonly versions?:readonly [AiVersion,AiVersion];readonly v2Budgets?:readonly [number,number]};
 export function labConfig(value:unknown):LabConfig{
@@ -31,5 +32,5 @@ export function labTeams(config:LabConfig):readonly [Team,Team]{
 }
 export function labManifest(input:unknown){
  const config=labConfig(input);
- return {schema:'bb-lab-manifest-v1' as const,qualification:'experimental' as const,config,teams:labTeams(config),rngVersion:RNG_VERSION,aiConfig:AI_CONFIG,fallbackConfig:FALLBACK_CONFIG,evaluationVersion:EVALUATION_VERSION,offenseVersion:OFFENSE_VERSION,defenseVersion:DEFENSE_VERSION,rerollVersion:REROLL_VERSION,limitations:['Moteur expérimental, conformité LRB6 non intégralement qualifiée.','Réception initiale imposée ; pas de progression persistante.','Replay des transitions observées, pas une reprise du moteur.','Pas de qualification G5/G6/G7.']};
+ return {schema:'bb-lab-manifest-v1' as const,qualification:'experimental' as const,config,...(config.versions?.includes('V2X')?{experimentalPreset:EXPERIMENTAL_PRESET,experimentalLimits:config.versions.map((v,i)=>v==='V2X'?experimentalLimits(config.v2Budgets?.[i]??AI_CONFIG[config.levels[i]!].budget):null)}:{}),teams:labTeams(config),rngVersion:RNG_VERSION,aiConfig:AI_CONFIG,fallbackConfig:FALLBACK_CONFIG,evaluationVersion:EVALUATION_VERSION,offenseVersion:OFFENSE_VERSION,defenseVersion:DEFENSE_VERSION,rerollVersion:REROLL_VERSION,limitations:['Moteur expérimental, conformité LRB6 non intégralement qualifiée.','Réception initiale imposée ; pas de progression persistante.','Replay des transitions observées, pas une reprise du moteur.','Pas de qualification G5/G6/G7.']};
 }
