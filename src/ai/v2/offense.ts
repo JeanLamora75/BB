@@ -19,7 +19,7 @@ export type OffensiveDecision =
 type Candidate = Extract<OffensiveDecision, {kind:'move'}>;
 
 // Pure selection. Probabilities are conditional path estimates, not engine guarantees.
-export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSupport=true,cache=new DecisionPathCache(),preferredBreach?:{attacker:number;target:number}): OffensiveDecision {
+export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSupport=true,cache=new DecisionPathCache(),preferredBreach?:{attacker:number;target:number},preferredReceiver?:number,preferredCorridor?:number): OffensiveDecision {
   if (view.blocked || view.turnover) return {kind:'end',reason:'blocked'};
   const context = analyzeContext(view);
   if (view.bonus || view.activation || (context.possession !== 'own' && context.possession !== 'loose'))
@@ -88,6 +88,10 @@ export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSup
       a.path.spent-b.path.spent || a.path.player-b.path.player || a.path.destination-b.path.destination;
   });
   const best=candidates[0];
+  if(preferredCorridor!==undefined&&context.possession==='own'&&best?.intention==='ADVANCE_BALL'){
+    const route=candidates.find(c=>c.intention==='ADVANCE_BALL'&&c.path.destination===preferredCorridor&&c.path.success===1&&distance(c.path.destination)<=distance(best.path.destination)&&c.exposure<=best.exposure);
+    if(route)return route;
+  }
   if(preferredBreach&&strategy.allowPreparation&&context.possession==='own'&&carrier&&carrier.cell!==null&&best?.intention!=='SCORE'&&budget.remaining>=16){
     const baseline=best?distance(carrier.cell)-distance(best.path.destination):0;
     const local=new SearchBudget(Math.floor(budget.remaining/2));
@@ -96,6 +100,12 @@ export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSup
     if(attack)return attack;
   }
   if(context.possession==='own'&&best?.intention!=='SCORE'){
+    const acceptable=(transfer:TransferDecision)=>!best||transfer.kind==='handoff'||!tactic||tactic.parameters.passing===null||
+      (strategy.accelerate?transfer.advance:transfer.advance*(0.5+tactic.parameters.passing/100))>=distance(carrier!.cell!)-distance(best.path.destination);
+    if(preferredReceiver!==undefined){
+      const planned=chooseTransfer(view,budget,best?.path,preferredReceiver);
+      if(planned&&acceptable(planned))return planned;
+    }
     const transfer=chooseTransfer(view,budget,best?.path);
     if(transfer&&(!best||transfer.kind==='handoff'||!tactic||tactic.parameters.passing===null||
       (strategy.accelerate?transfer.advance:transfer.advance*(0.5+tactic.parameters.passing/100))>=distance(carrier!.cell!)-distance(best.path.destination)))return transfer;
