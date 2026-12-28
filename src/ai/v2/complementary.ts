@@ -4,6 +4,31 @@ import {tacticalRole,tacticalFit} from './player-fit.js';
 import {historicalPassRange,interceptionCandidates,HISTORICAL_PASS_CHART} from '../../match/pass.js';
 import {carrierBlockOdds,type DefensiveDecision} from './defense.js';
 
+// Bounded tactical premium, conditional on a successful knockdown.
+export function attritionTargetValue(view:TacticalView,target:TacticalView['players'][number]):number{
+ if(target.side===view.side||target.cell===null||target.status!=='standing')return 0;
+ const ball=view.ball;
+ const carrier=ball.kind==='held'?view.players.find(p=>p.id===ball.player):undefined;
+ const role=tacticalRole(target);
+ let value=0;
+ if(carrier?.cell!=null){
+  const [x,y]=coords(target.cell),[ax,ay]=coords(carrier.cell);
+  const distance=Math.max(Math.abs(x-ax),Math.abs(y-ay));
+  const direction=view.attackX===25?1:-1;
+  if(carrier.side===view.side){
+   const depth=(x-ax)*direction;
+   if(depth>=0&&depth<=4&&Math.abs(y-ay)<=2)value+=2;
+   if(distance===1)value+=1;
+  }else{
+   if(target.id===carrier.id)value+=4;
+   else if(distance===1)value+=1.5;
+   if(Math.abs(x-(25-view.attackX))<=target.player.profile.ma&&(role==='receiver'||role==='runner'||role==='blitzer'))value+=2;
+  }
+ }
+ if(role==='blocker'||role==='blitzer')value+=0.5;
+ return Math.min(4,value);
+}
+
 // Cheap, bounded contact search. No projected dice or team rerolls.
 export function chooseAttritionBlock(view:TacticalView,budget:SearchBudget):Extract<DefensiveDecision,{kind:'block'}>|undefined{
  if(view.blocked||view.turnover||view.activation||view.bonus)return undefined;
@@ -21,7 +46,7 @@ export function chooseAttritionBlock(view:TacticalView,budget:SearchBudget):Extr
    const odds=carrierBlockOdds(view,p,q);
    if(odds.turnover>1/9+1e-9||odds.success<0.5)continue;
    const nearBall=carrier?.cell!=null?Math.max(0,4-distance(q.cell!,carrier.cell)):0;
-   const value=odds.success*10-odds.turnover*20+nearBall*0.5+tacticalFit(p).blocking*0.05;
+   const value=odds.success*10-odds.turnover*20+nearBall*0.5+odds.success*attritionTargetValue(view,q)+tacticalFit(p).blocking*0.05;
    if(value>bestValue){
     bestValue=value;
     best={kind:'block',intention:'ATTRITION_BLOCK',player:p.id,target:q.id,...odds};
