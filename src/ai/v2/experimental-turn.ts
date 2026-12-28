@@ -5,7 +5,7 @@ import {ComputationBudget} from './computation-budget.js';
 import {experimentalStep,type ExperimentalState,type ExperimentalLimits} from './experimental-controller.js';
 import {macroContext,type MacroAction} from './macro-actions.js';
 import {conditionMet,recordCollectiveTask,refreshCollectivePlan,type PlanProgress} from './collective-plan.js';
-import {startTurnObservation,observeActivation,participation} from './collective-revision.js';
+import {matchesTask,startTurnObservation,observeActivation,participation} from './collective-revision.js';
 import {offensiveContext,observeOffense,type OffensiveIntent} from './offensive-context.js';
 
 type Step=ReturnType<typeof experimentalStep>;
@@ -20,12 +20,15 @@ function observedSuccess(view:TacticalView,action:MacroAction,plan:PlanProgress,
 export function retainActivePlans(plans:readonly PlanProgress[],after:TacticalView){
  const ball=after.ball;
  const own=ball.kind==='held'&&after.players.some(p=>p.id===ball.player&&p.side===after.side);
- return plans.filter(p=>p.plan.objective==='prevent-score'?!own:p.plan.objective==='recover'||own).map(p=>refreshCollectivePlan(p,after)).filter(p=>p.state==='active');
+ return plans.filter(p=>p.plan.objective==='prevent-score'?!own:p.plan.objective==='recover'?!own:own).map(p=>refreshCollectivePlan(p,after)).filter(p=>p.state==='active');
 }
 function updatePlans(step:Step,after:TacticalView){
  const action=step.action,detail=step.detail;
  if(!action||action.kind==='end-turn')return [];
- const retained=()=>retainActivePlans(step.state.plans,after);
+ const retained=()=>retainActivePlans(step.state.plans.map(p=>{
+  const task=p.plan.tasks.find(t=>p.tasks.some(s=>s.id===t.id&&s.state==='ready')&&matchesTask(t,action));
+  return task?recordCollectiveTask(p,task.id,action,step.execution?.reason==='completed'&&observedSuccess(after,action,p,task.id)):p;
+ }),after);
  if(!detail||!('tree' in detail)||!detail.tree)return retained();
  const links=detail.tree.rootLinks(action);
  // Commit only one alternative, not every mutually exclusive plan.
