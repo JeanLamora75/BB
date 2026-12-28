@@ -54,3 +54,23 @@ test('V2 traces selected tactic even when budget is exhausted',()=>{
  assert.equal(a.strategyId,undefined);assert.equal(b.strategyId,'off_left');
  assert.deepEqual(b.decisions,a.decisions);assert.equal(b.used,a.used);assert.equal(b.reason,a.reason);
 });
+
+import {decisionAllowance} from '../dist/ai/v2/index.js';
+test('V2 ordinary offense reserves stable activation quanta without exceeding remaining budget',()=>{
+ assert.deepEqual([4000,3000,2000,1000,0].map(n=>decisionAllowance(n,4000,8,true)),[1000,1000,1000,1000,0]);
+ assert.equal(decisionAllowance(250,250,2,true),125);
+ for(const initial of [0,1,250,500,1000,4000]){
+  for(const remaining of [0,Math.floor(initial/2),initial]){
+   for(const available of [0,1,2,4,11]){
+    const limit=decisionAllowance(remaining,initial,available,true);
+    assert.ok(Number.isInteger(limit)&&limit>=0&&limit<=remaining);
+   }
+  }
+ }
+});
+test('V2 budget allocation preserves urgent and prepared action allowances',()=>{
+ assert.equal(decisionAllowance(4000,4000,8,false),2000);
+ assert.equal(decisionAllowance(4000,4000,8,true,'receiver'),4000);
+ assert.equal(decisionAllowance(3000,4000,8,true,'breach'),2000);
+ assert.equal(decisionAllowance(500,4000,1,true),500);
+});
