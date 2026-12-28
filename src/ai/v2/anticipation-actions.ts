@@ -1,3 +1,4 @@
+import type {CombatPolicy} from './combat-policy.js';
 import type {Drive} from '../../match/drive.js';
 import {SearchBudget,type MatchContext,type TacticalView} from '../paths.js';
 import {SnapshotCache} from './snapshot-cache.js';
@@ -48,7 +49,7 @@ export function createAnticipationRegenerator(limits:RegenerationLimits,enrich?:
  }
  return Object.freeze({regenerate,usage:()=>Object.freeze({states,pathExpansions:paths,skipped,snapshotCache:snapshots.usage()})});
 }
-export function buildRegeneratedAnticipation(source:Drive,match:MatchContext,tree:TreeLimits,limits:RegenerationLimits,enrich?:CandidateEnrichment,active:readonly PlanProgress[]=[],snapshots=new SnapshotCache()){
+export function buildRegeneratedAnticipation(source:Drive,match:MatchContext,tree:TreeLimits,limits:RegenerationLimits,enrich?:CandidateEnrichment,active:readonly PlanProgress[]=[],snapshots=new SnapshotCache(),policy?:CombatPolicy){
  const generator=createAnticipationRegenerator(limits,enrich,snapshots);
  // Each generated action object belongs to one decision; retain only immutable plan alternatives.
  const associations=new WeakMap<MacroAction,readonly {plan:PlanProgress;task:string}[]>();
@@ -80,6 +81,6 @@ export function buildRegeneratedAnticipation(source:Drive,match:MatchContext,tre
    plans.push(recordCollectiveTask(link.plan,link.task,previous,success));
   }
   return remember(generator.regenerate(view,[outcome.bribes[0]!,outcome.bribes[1]!],plans));
- },tree);
+ },tree,policy);
  return Object.freeze({...result,regeneration:generator.usage(),rootDiagnostics:root.diagnostics});
 }
