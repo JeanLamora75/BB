@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {COMPUTATION_KINDS,ComputationBudget,ComputationMetrics} from '../dist/ai/v2/computation-budget.js';
+const limits=n=>Object.fromEntries(COMPUTATION_KINDS.map(k=>[k,n]));
+test('independent limits and denied requests',()=>{const b=new ComputationBudget(limits(5));assert.equal(b.take('paths',5),true);assert.equal(b.take('paths'),false);assert.equal(b.take('replays'),true);assert.equal(b.snapshot().denied.paths,1);});
+test('child reservation prevents oversubscription and returns unused quota',()=>{const b=new ComputationBudget(limits(10));const c=b.child({paths:8});assert.equal(b.remaining('paths'),2);assert.equal(b.take('paths',3),false);c.take('paths',3);c.close();c.close();assert.equal(b.remaining('paths'),7);assert.equal(b.snapshot().used.paths,3);});
+test('nested budgets settle exactly once',()=>{const b=new ComputationBudget(limits(10));const c=b.child({paths:7});const g=c.child({paths:4});g.take('paths',2);assert.throws(()=>c.close());g.close();c.close();assert.equal(b.snapshot().used.paths,2);});
+test('invalid request leaves reservation unchanged',()=>{const b=new ComputationBudget(limits(10));assert.throws(()=>b.child({paths:5,replays:-1}));assert.equal(b.remaining('paths'),10);});
+test('closed budget cannot spend',()=>{const b=new ComputationBudget(limits(1));b.close();assert.throws(()=>b.take('paths'));});
+test('timing records successful and failed calls',()=>{let t=0;const m=new ComputationMetrics(()=>t);m.measure('search',()=>{t+=3;});assert.throws(()=>m.measure('search',()=>{t+=2;throw Error('fixture');}));assert.deepEqual(m.snapshot().search,{calls:2,elapsed:5});});
