@@ -574,3 +574,5 @@ V2.38.9.7f suite : 950e8b46 ajoute deux tests unitaires dans tests/ai-v2-combat-
 V2.38.9.7f suite : 91fff165 ajoute tests intégrés admission match block/blitz sous-financés, zéro replay/tirage, masse intégrale, source intacte, limite négative rejetée. Fixtures existantes réutilisées. Tests non exécutés ; parité état/RNG réelle et exports restent ouverts. Aucun build/benchmark/web.
 
 V2.38.9.7f suite : f8d6d212 prépare test de présence d'une issue de blocage déterministe exécutée directement sur fork scripté dans projection financée, comparaison exécution/vue/événements/ressources, contrôle restitution réserves. Ce n'est pas une preuve exhaustive de parité ni une exécution live ; blitz et exports restent ouverts. Test non exécuté, aucun build/benchmark/web.
+
+V2.38.9.7f suite : 3045b84b paramètre fixture déterministe pour blocage et blitz mobile, contrôle consommation blitz et égalité issue/état/événements/ressources, restitution réserves. Ne garantit pas exercice d'une continuation post-impact non triviale (tirage zéro), ni parité exhaustive/live. Tests non exécutés ; exports et scénario continuation ciblé restent ouverts. Aucun build/benchmark/web.
