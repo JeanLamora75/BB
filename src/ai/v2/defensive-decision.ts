@@ -55,7 +55,7 @@ export function decideDefense(source:Drive,match:MatchContext,limits:DefensiveLi
   const families=phase==='recover'?[recovery,plans,screens,receivers,attack,pressure]:c.urgent?[attack,receivers,screens,recovery,plans,pressure]:c.protectLead?[screens,receivers,attack,plans,recovery,pressure]:[attack,screens,receivers,pressure,recovery,plans];
   return {preferred:interleaveDefensiveFamilies(families),plans:[...p.intents.flatMap(i=>i.plan?[i.plan]:[]),...b.intents.flatMap(i=>i.plan?[i.plan]:[]),...collective.candidates.map(i=>i.plan)],incomplete:p.diagnostics.truncated||s.diagnostics.truncated||s.diagnostics.searchTruncated||r.diagnostics.truncated||b.diagnostics.truncated||collective.diagnostics.truncated};
  };
- const snapshots=new SnapshotCache();
+ const snapshots=new SnapshotCache(32,limits.regeneration.ledger);
  const tree=buildRegeneratedAnticipation(source,match,{...limits.tree,width},limits.regeneration,enrich,active,snapshots,policy);
  const evaluation=evaluateAnticipation(tree.root,match,tree.reference,limits.evaluation,snapshots);
  const diagnostics=anticipationDiagnostics(tree.root,evaluation.root,evaluation.bounds);
