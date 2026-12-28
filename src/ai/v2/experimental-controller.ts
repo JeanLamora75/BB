@@ -1,3 +1,6 @@
+import {ComputationBudget,type ComputationCounts} from './computation-budget.js';
+import {reserveDecision,chargeDecision} from './experimental-budget.js';
+import {tacticalFallback} from './experimental-fallback.js';
 import {experimentalCombatPolicy} from './experimental-combat-policy.js';
 import type {Drive} from '../../match/drive.js';
 import type {MatchContext} from '../paths.js';
@@ -8,9 +11,9 @@ import {offensiveContext,observeOffense,type OffensiveMemory} from './offensive-
 import {executeMacro} from './macro-executor.js';
 import type {PlanProgress} from './collective-plan.js';
 
-export type ExperimentalLimits=Readonly<{offense:OffensiveLimits;defense:DefensiveLimits}>;
+export type ExperimentalLimits=Readonly<{offense:OffensiveLimits;defense:DefensiveLimits;budget?:ComputationCounts;fallback?:Partial<ComputationCounts>}>;
 export type ExperimentalState=Readonly<{driveId:string;memory:OffensiveMemory|null;plans:readonly PlanProgress[]}>;
-export function experimentalDecision(d:Drive,match:MatchContext,state:ExperimentalState,limits:ExperimentalLimits){
+export function experimentalDecision(d:Drive,match:MatchContext,state:ExperimentalState,limits:ExperimentalLimits,parent?:ComputationBudget){
  const view={...d.tacticalView(),match};
  const context=macroContext(view);
  if(context==='turnover')return {status:'selected' as const,action:{kind:'end-turn',reason:'turnover'} as MacroAction,state,detail:null};
@@ -18,13 +21,29 @@ export function experimentalDecision(d:Drive,match:MatchContext,state:Experiment
  const observation=offensiveContext(view,state.driveId).observation;
  const memory=observeOffense(state.memory,observation);
  const next=Object.freeze({...state,memory});
- const detail=observation?decideOffense(d,match,state.driveId,memory,limits.offense,state.plans,experimentalCombatPolicy):decideDefense(d,match,limits.defense,state.plans,experimentalCombatPolicy);
- return {status:detail.action?'selected' as const:'defer' as const,action:detail.action,state:next,detail};
+ const ledger=parent??(limits.budget?new ComputationBudget(limits.budget):null);
+ const fallback=ledger?.child(limits.fallback??{paths:256,states:1,candidates:64});
+ try{
+  const run=<T extends OffensiveLimits|DefensiveLimits>(configured:T,decide:(bounded:T)=>ReturnType<typeof decideOffense>|ReturnType<typeof decideDefense>)=>{
+   if(!ledger)return decide(configured);
+   const reservation=reserveDecision(ledger,configured);
+   try{
+    const detail=decide(reservation.limits);
+    if('tree' in detail&&detail.tree&&detail.evaluation)chargeDecision(reservation.scope,detail);
+    return detail;
+   }finally{reservation.scope.close();}
+  };
+  const detail=observation?run(limits.offense,l=>decideOffense(d,match,state.driveId,memory,l,state.plans,experimentalCombatPolicy)):run(limits.defense,l=>decideDefense(d,match,l,state.plans,experimentalCombatPolicy));
+  const alternative=!detail.action&&fallback?tacticalFallback(view,fallback,d.bribes):null;
+  fallback?.close();
+  const action=detail.action??alternative;
+  return {status:action?'selected' as const:'defer' as const,action,state:next,detail, fallbackUsed:alternative!==null,budget:ledger?.snapshot()??null};
+ }finally{fallback?.close();}
 }
 // One real action only; no automatic end-turn on defer or exception.
 // Caller must refresh match context and replan after execution.
 export function experimentalStep(d:Drive,match:MatchContext,state:ExperimentalState,limits:ExperimentalLimits){
- const decision=experimentalDecision(d,match,state,limits);
+ const decision=experimentalDecision(d,match,state,limits,parent);
  if(!decision.action)return {...decision,execution:null};
  const execution=executeMacro(d,decision.action,match,experimentalCombatPolicy);
  return {...decision,execution};
