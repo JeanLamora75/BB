@@ -13,8 +13,7 @@ const laneOf=(y:number):Lane=>y<4?'upper-wing':y>=HEIGHT-4?'lower-wing':'center'
 // Fixed-board geometric connectivity, not a legal path or a scoring forecast.
 // All directions are explored; occupied squares and enemy tackle zones stop
 // the open-space flood. The anchor itself may be occupied or marked.
-export function buildCorridorMap(view:TacticalMapInput,anchor:number|null,reach:ReachMap|null=null):CorridorMap {
- const control=buildControlMap(view,view.side===0?[reach,null]:[null,reach]);
+export function buildCorridorMap(view:TacticalMapInput,anchor:number|null,reach:ReachMap|null=null,control=buildControlMap(view,view.side===0?[reach,null]:[null,reach])):CorridorMap {
  const enemy=view.side===0?1:0;
  const depth=(at:number)=>view.attackX===WIDTH-1?coords(at)[0]:WIDTH-1-coords(at)[0];
  const anchorDepth=anchor===null?null:depth(anchor);
