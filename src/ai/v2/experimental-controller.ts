@@ -1,6 +1,7 @@
 import {COMPUTATION_KINDS,ComputationBudget,type ComputationCounts} from './computation-budget.js';
 import {reserveDecision,chargeDecision,forfeitUnreportedDecision} from './experimental-budget.js';
 import {tacticalFallback} from './experimental-fallback.js';
+import type {CombatPolicyEvent} from './combat-policy.js';
 import {experimentalCombatPolicy} from './experimental-combat-policy.js';
 import type {Drive} from '../../match/drive.js';
 import type {MatchContext} from '../paths.js';
@@ -24,7 +25,8 @@ export function experimentalDecision(d:Drive,match:MatchContext,state:Experiment
  const ledger=parent??(limits.budget?new ComputationBudget(limits.budget):null);
  const continuation=ledger?.child({paths:Math.min(64,Math.floor(ledger.remaining('paths')/8))});
  const push=ledger?.child({checks:Math.floor(ledger.remaining('checks')/8),candidates:Math.floor(ledger.remaining('candidates')/8)});
- const policy=continuation?{...experimentalCombatPolicy,continuationLedger:continuation,pushLedger:push}:experimentalCombatPolicy;
+ const projectionEvents:Partial<Record<CombatPolicyEvent,number>>={};
+ const policy={...experimentalCombatPolicy,continuationLedger:continuation,pushLedger:push,observe:(event:CombatPolicyEvent)=>{projectionEvents[event]=(projectionEvents[event]??0)+1;}};
  const requested=limits.fallback??{paths:256,states:1,candidates:64,checks:256};
  const fallback=ledger?.child(Object.fromEntries(COMPUTATION_KINDS.map(k=>[k,Math.min((requested as Partial<ComputationCounts>)[k]??0,Math.ceil(ledger.remaining(k)/3))])));
  try{
@@ -43,7 +45,7 @@ export function experimentalDecision(d:Drive,match:MatchContext,state:Experiment
   fallback?.close();continuation?.close();push?.close();
   const action=alternative??detail.action;
   const observed='rootObservation' in detail&&detail.rootObservation?observeOffense(memory,detail.rootObservation):memory;
-  return {status:action?'selected' as const:'defer' as const,action,state:Object.freeze({...next,memory:observed}),detail, fallbackUsed:alternative!==null,budget:ledger?.snapshot()??null};
+  return {status:action?'selected' as const:'defer' as const,action,state:Object.freeze({...next,memory:observed}),detail, fallbackUsed:alternative!==null,projectionEvents:Object.freeze({...projectionEvents}),budget:ledger?.snapshot()??null};
  }finally{fallback?.close();continuation?.close();push?.close();}
 }
 // One real action only; no automatic end-turn on defer or exception.
@@ -55,7 +57,8 @@ export function experimentalStep(d:Drive,match:MatchContext,state:ExperimentalSt
  try{
   const decision=experimentalDecision(d,match,state,limits,ledger);
   if(!decision.action)return {...decision,execution:null};
-  const execution=executeMacro(d,decision.action,match,executionScope?{...experimentalCombatPolicy,continuationLedger:executionScope,pushLedger:executionScope}:experimentalCombatPolicy);
-  return {...decision,execution,executionBudget:executionScope?.snapshot()??null};
+  const executionEvents:Partial<Record<CombatPolicyEvent,number>>={};
+  const execution=executeMacro(d,decision.action,match,{...experimentalCombatPolicy,continuationLedger:executionScope,pushLedger:executionScope,observe:event=>{executionEvents[event]=(executionEvents[event]??0)+1;}});
+  return {...decision,execution,executionEvents:Object.freeze({...executionEvents}),executionBudget:executionScope?.snapshot()??null};
  }finally{executionScope?.close();}
 }
