@@ -1,3 +1,4 @@
+import type {ComputationBudget} from './computation-budget.js';
 import {coords,neighbors,SKILLS} from '../../index.js';
 import {blockPlan,type BlockPlan} from '../../match/block.js';
 import {movementCheck} from '../../match/rules.js';
@@ -7,18 +8,20 @@ import {macroContext,validMacroPath,type DestinationEntry,type TerminalMacro} fr
 import type {buildDestinationPool} from './destination-pool.js';
 
 export type CombatMacro=Extract<TerminalMacro,{kind:'block'|'blitz'}>&Readonly<{plan:BlockPlan;terminalGfi:number|null;terminalGfiSuccessWithoutReroll:number}>;
-export function generateCombatMacros(view:TacticalView,pool:ReturnType<typeof buildDestinationPool>,limit=Number.MAX_SAFE_INTEGER){
+export function generateCombatMacros(view:TacticalView,pool:ReturnType<typeof buildDestinationPool>,limit=Number.MAX_SAFE_INTEGER,ledger?:ComputationBudget){
  const actions:CombatMacro[]=[];
  const context=macroContext(view);
  if(!Number.isSafeInteger(limit)||limit<0)throw new RangeError('Invalid generation limit');
- let rejected=0,omitted=0;
+ let rejected=0,omitted=0,exhausted=false;
+ const check=()=>{if(!ledger||ledger.take('checks'))return true;exhausted=true;return false;};
  const counts:Record<string,number>={};
- const admit=(kind:string)=>{if((counts[kind]??0)>=limit){omitted++;return false;}counts[kind]=(counts[kind]??0)+1;return true;};
+ const admit=(kind:string)=>{if((counts[kind]??0)>=limit){omitted++;return false;}if(ledger&&!ledger.take('candidates')){exhausted=true;omitted++;return false;}counts[kind]=(counts[kind]??0)+1;return true;};
  const blitzAvailable=!view.used.includes('blitz');
  if(context==='normal'){
   const board=blockPlayers(view);
   const enemies=board.filter(p=>p.side!==view.side&&p.standing&&p.cell!==null);
   const add=(path:Path,entry:DestinationEntry|null,kind:'block'|'blitz')=>{
+   if(!check())return;
    if(!validMacroPath(view,path,true)){rejected++;return;}
    if(path.hasBall&&coords(path.destination)[0]===view.attackX)return;
    const actor=view.players.find(p=>p.id===path.player)!;
@@ -27,6 +30,7 @@ export function generateCombatMacros(view:TacticalView,pool:ReturnType<typeof bu
    const gfi=kind==='blitz'?movementCheck(profile.ag,0,0,path.spent,profile.ma,sprint,view.weather).gfi:null;
    const projected=board.map(p=>p.id===path.player?{...p,cell:path.destination,standing:true,tackle:true}:p);
    for(const target of enemies){
+    if(!check())break;
     if(!neighbors(path.destination).includes(target.cell!))continue;
     if(!admit(kind))continue;
     const plan=blockPlan(projected,path.player,target.id);
@@ -47,5 +51,5 @@ export function generateCombatMacros(view:TacticalView,pool:ReturnType<typeof bu
    add(path,entry,'blitz');
   }
  }
- return Object.freeze({actions:Object.freeze(actions),diagnostics:Object.freeze({context,blitzAvailable,rejected,generationOmitted:omitted,generationTruncated:omitted>0,searchTruncated:pool.diagnostics.searchTruncated,selectionTruncated:pool.diagnostics.selectionTruncated})});
+ return Object.freeze({actions:Object.freeze(actions),diagnostics:Object.freeze({context,blitzAvailable,rejected,generationOmitted:omitted,generationTruncated:omitted>0||exhausted,searchTruncated:pool.diagnostics.searchTruncated,selectionTruncated:pool.diagnostics.selectionTruncated})});
 }
