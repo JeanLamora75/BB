@@ -1,3 +1,4 @@
+import type {ComputationBudget} from './computation-budget.js';
 import {CELLS,coords,neighbors,SKILLS} from '../../index.js';
 import {eligible,occupancy,type Path,type TacticalView} from '../paths.js';
 import type {buildDestinationPool} from './destination-pool.js';
@@ -46,13 +47,15 @@ export function validMacroPath(view:TacticalView,path:Path,allowEmpty=false):boo
  return standing&&at===path.destination&&spent===path.spent&&held===path.hasBall;
 }
 
-export function generateMovementMacros(view:TacticalView,pool:ReturnType<typeof buildDestinationPool>){
+export function generateMovementMacros(view:TacticalView,pool:ReturnType<typeof buildDestinationPool>,ledger?:ComputationBudget){
  const context=macroContext(view),actions:MacroAction[]=[];
- let rejected=0;
+ let rejected=0,exhausted=false;
  if(context==='normal'){
   for(const entry of pool.entries){
+   if(ledger&&!ledger.take('checks')){exhausted=true;break;}
    const path=entry.candidate.path;
    if(!validMacroPath(view,path)||entry.candidate.player!==path.player||entry.candidate.at!==path.destination){rejected++;continue;}
+   if(ledger&&!ledger.take('candidates')){exhausted=true;break;}
    const outcomes:('stand'|'recover'|'touchdown')[]=[];
    if(path.steps.some(s=>s.kind==='stand'))outcomes.push('stand');
    if(view.ball.kind==='loose'&&path.hasBall)outcomes.push('recover');
@@ -61,5 +64,5 @@ export function generateMovementMacros(view:TacticalView,pool:ReturnType<typeof 
   }
  }
  if(context==='normal'||context==='turnover')actions.push(Object.freeze({kind:'end-turn',reason:context==='turnover'?'turnover':'choice'}));
- return Object.freeze({actions:Object.freeze(actions),diagnostics:Object.freeze({context,rejected,searchTruncated:pool.diagnostics.searchTruncated,selectionTruncated:pool.diagnostics.selectionTruncated,unknownCells:pool.diagnostics.unknownCells})});
+ return Object.freeze({actions:Object.freeze(actions),diagnostics:Object.freeze({context,rejected,generationTruncated:exhausted,searchTruncated:pool.diagnostics.searchTruncated,selectionTruncated:pool.diagnostics.selectionTruncated,unknownCells:pool.diagnostics.unknownCells})});
 }
