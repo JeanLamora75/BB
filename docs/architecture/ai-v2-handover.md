@@ -423,3 +423,7 @@ stagnation.ts 9d8d9f94 : observation pure distance longitudinale porteur propre,
 ### V2.25.2 — Intégration mémoire au match
 
 src/ai/match.ts a0eccea7 : tableau local par équipe, reset setup/half-time, observation début tour ordinaire V2, reset équipe sans possession constatée à chaque début tour y compris adversaire V1 en match mixte. Bonus ignoré. Diagnostics V2 champs optionnels stagnation et stagnationLevel. Aucun changement de décision ni moteur réglementaire, aucun traitement supplémentaire en V1/V1 hors reset tableau local. Limite : perte/reprise entre deux observations non détectée, pas de test intégration ajouté ni exécuté. Prochain V2.25.3 transmettre mémoire au contrôleur et adapter priorités. Aucun test PC ni recherche externe.
+
+### V2.25.3 — Priorités selon stagnation
+
+offense.ts 677c81f7 : dès 1 tour stagnant, priorité route certaine non marquée la plus avancée après SCORE, suppression préparation protection avant déplacement (post-progression conservée). Dès 2 tours, désactive recherche anticipée corridor/brèche pour laisser transfert passer avant ces recherches tardives existantes. Suivis préparés conservés sauf priorité route sûre. index.ts 65445b9d paramètre optionnel compteur, transmis uniquement possession propre ; match.ts 1a7e45ba transmet mémoire. Niveau critique partage politique persistante jusqu'à V2.26 (redistribution arrière/flanc non encore implémentée). Seuils provisoires, pas de nouveau test spécifique ni exécution. Prochain V2.25.4 diagnostics Lab. Aucun test PC ni recherche externe.
