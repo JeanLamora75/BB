@@ -5,7 +5,7 @@ import type {TacticalView,MatchContext} from '../paths.js';
 import {macroContext,validMacroPath,type MacroAction,type TerminalMacro} from './macro-actions.js';
 import {settleMovement,validStep,resolveCarrierBlock,type ExecutionResult} from './executor.js';
 
-function terminalValid(v:TacticalView,m:TerminalMacro,projected:boolean):boolean{
+export function terminalValid(v:TacticalView,m:TerminalMacro,projected:boolean):boolean{
  const a=v.players.find(p=>p.id===m.player),b=v.players.find(p=>p.id===m.target);
  if(!a||!b||a.id===b.id||b.cell===null||a.cell===null)return false;
  const at=projected?m.path.destination:a.cell;
