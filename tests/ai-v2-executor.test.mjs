@@ -34,3 +34,33 @@ test('V2 executor stops after turnover',()=>{
   d.step=function(){this.turnover=true;this.activation=null;};
   assert.deepEqual(executeOffensiveMove(d,decision(cell(11,7))),{reason:'turnover',steps:1});
 });
+
+import {TEAMS} from '../dist/index.js';
+import {Drive} from '../dist/match/drive.js';
+import {autoSetup} from '../dist/ai/match.js';
+import {executeDefensiveBlock} from '../dist/ai/v2/executor.js';
+function breachDrive(blitz,seed){
+ const team=TEAMS[0],setup=[autoSetup(team.players.map((_,i)=>i),0),autoSetup(team.players.map((_,i)=>16+i),1)];
+ const [carrier,actor]=setup[0].map(p=>p.id),target=setup[1][0].id;
+ const placement=setup.map((side,s)=>side.map((p,i)=>({...p,cell:s===0?(i===0?cell(5,7):i===1?cell(blitz?9:10,7):cell(1,i)):i===0?cell(11,7):cell(24,i)})));
+ const d=new Drive({teams:[team,team],first:0,seed,weather:'nice',setup,kickoffPlacement:placement,ballCell:cell(5,7),kickoffLanding:{receiver:0,cell:null},rerolls:[0,0]});
+ d.awardTouchback(carrier);
+ return {d,carrier,actor,target};
+}
+test('V2 real Drive resolves offensive blocks and blitzes without consuming carrier',()=>{
+ for(const blitz of [false,true]){
+  let completed=false;
+  for(let seed=1;seed<=20;seed++){
+   const {d,carrier,actor,target}=breachDrive(blitz,seed);
+   const common={intention:'OPEN_BREACH',target,success:0.5,turnover:1/6};
+   const to=cell(10,7);
+   const result=blitz?executeOffensiveMove(d,{...common,kind:'blitz',path:{player:actor,destination:to,steps:[{kind:'step',to}],spent:1,success:1,hasBall:false}}):executeDefensiveBlock(d,{...common,kind:'block',player:actor});
+   d.assertConsistent();
+   assert.ok(['completed','turnover'].includes(result.reason),result.reason);
+   assert.equal(d.player(carrier).activated,false);
+   assert.equal(d.ball.kind,'held');assert.equal(d.ball.player,carrier);
+   if(result.reason==='completed'){assert.equal(d.player(actor).activated,true);assert.equal(d.activation,null);completed=true;break;}
+  }
+  assert.ok(completed,'expected a completed offensive attack');
+ }
+});
