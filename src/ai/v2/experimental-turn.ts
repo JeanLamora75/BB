@@ -6,7 +6,7 @@ import {experimentalStep,type ExperimentalState,type ExperimentalLimits} from '.
 import {macroContext,type MacroAction} from './macro-actions.js';
 import {conditionMet,recordCollectiveTask,refreshCollectivePlan,type PlanProgress} from './collective-plan.js';
 import {startTurnObservation,observeActivation,participation} from './collective-revision.js';
-import {offensiveContext,observeOffense} from './offensive-context.js';
+import {offensiveContext,observeOffense,type OffensiveIntent} from './offensive-context.js';
 
 type Step=ReturnType<typeof experimentalStep>;
 function observedSuccess(view:TacticalView,action:MacroAction,plan:PlanProgress,task:string){
@@ -74,7 +74,15 @@ export function playExperimentalTurn(d:Drive,context:()=>MatchContext,initial:Ex
     }else if(!sameTurn(next)||after.turnover||after.closed||after.scorer!==null)observation=Object.freeze({...prior,interrupted:true});
    }
    const settled=sameTurn(next)&&macroContext(after)==='normal';
-   state=Object.freeze({...state,plans:settled?updatePlans(step,after):[],memory:settled?observeOffense(state.memory,offensiveContext(after,state.driveId).observation):state.memory});
+   let memory=settled?observeOffense(state.memory,offensiveContext(after,state.driveId).observation):state.memory;
+   if(memory&&settled&&action.kind!=='end-turn'&&step.execution.reason==='completed'){
+    const detail=step.detail;
+    const link=detail&&'tree' in detail&&detail.tree?detail.tree.rootLinks(action)[0]:undefined;
+    const objective=link?.plan.plan.objective;
+    const intent:OffensiveIntent|undefined=objective==='protect'||objective==='open-lane'||objective==='transfer'?objective:action.kind==='pass'||action.kind==='handoff'?'transfer':action.path.hasBall&&(action.destination?.candidate.progress??0)>0?'advance':undefined;
+    if(intent)memory=Object.freeze({...memory,intent,intentTurn:next.turns[side]});
+   }
+   state=Object.freeze({...state,plans:settled?updatePlans(step,after):[],memory});
    if(action.kind==='end-turn'||!sameTurn(next)||after.closed||after.scorer!==null){reason=step.execution.reason;break;}
    if(step.execution.reason==='blocked'||step.execution.reason==='invalidated'&&!after.players.some(p=>p.id===action.player&&p.activated)){reason=step.execution.reason;break;}
    if(!after.turnover&&macroContext(after)!=='normal'){reason=macroContext(after);break;}
