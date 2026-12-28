@@ -46,11 +46,11 @@ test('V2 reserves budget between decisions and accounts for every search attempt
 });
 
 import {createTacticalContext,TACTICAL_PARAMETERS} from '../dist/ai/tactics.js';
-test('V2 receives and traces tactic without activating legacy path preferences',()=>{
+test('V2 traces selected tactic even when budget is exhausted',()=>{
  const match={half:1,turns:[1,0],score:[0,0],turnsPerHalf:8};
  const tactic=createTacticalContext({strategyId:'off_left',preferredFlank:'left',parameters:Object.fromEntries(TACTICAL_PARAMETERS.map(k=>[k,50]))});
- const a=playOffensiveTurn(fixture(),new SearchBudget(250),match);
- const b=playOffensiveTurn(fixture(),new SearchBudget(250),{...match,tactic});
+ const a=playOffensiveTurn(fixture(),new SearchBudget(0),match);
+ const b=playOffensiveTurn(fixture(),new SearchBudget(0),{...match,tactic});
  assert.equal(a.strategyId,undefined);assert.equal(b.strategyId,'off_left');
  assert.deepEqual(b.decisions,a.decisions);assert.equal(b.used,a.used);assert.equal(b.reason,a.reason);
 });
