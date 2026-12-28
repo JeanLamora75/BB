@@ -11,7 +11,7 @@ export type TaskCondition=Readonly<
  {kind:'ball-loose'}|
  {kind:'resource-available';resource:CollectiveResource}|
  {kind:'actor-eligible';player:number}>;
-export type CollectiveTask=Readonly<{id:string;actor:number;role:CollectiveRole;dependsOn:readonly string[];conditions:readonly TaskCondition[];destination:number|null;resource:CollectiveResource|null}>;
+export type CollectiveTask=Readonly<{id:string;actor:number;role:CollectiveRole;dependsOn:readonly string[];conditions:readonly TaskCondition[];destination:number|null;resource:CollectiveResource|null;actionKind?:Exclude<MacroAction['kind'],'end-turn'>;target?:number}>;
 export type CollectivePlan=Readonly<{id:string;side:Side;half:number;turn:number;objective:CollectiveObjective;primary:number;tasks:readonly CollectiveTask[]}>;
 export type TaskState='pending'|'ready'|'completed'|'failed'|'cancelled';
 export type TaskProgress=Readonly<{id:string;state:TaskState;reason:string|null}>;
@@ -88,6 +88,6 @@ export function abandonCollectivePlan(progress:PlanProgress,reason:string):PlanP
 // Caller supplies observed task success, not merely a successful dice roll.
 export function recordCollectiveTask(progress:PlanProgress,id:string,action:MacroAction,success:boolean):PlanProgress{
  const spec=progress.plan.tasks.find(t=>t.id===id),current=progress.tasks.find(t=>t.id===id);
- if(progress.state!=='active'||!spec||current?.state!=='ready'||action.kind==='end-turn'||action.player!==spec.actor||action.resource!==spec.resource||spec.destination!==null&&action.path.destination!==spec.destination)throw new Error('Action does not match ready task');
+ if(progress.state!=='active'||!spec||current?.state!=='ready'||action.kind==='end-turn'||action.player!==spec.actor||action.resource!==spec.resource||spec.actionKind!==undefined&&action.kind!==spec.actionKind||spec.target!==undefined&&(!('target' in action)||action.target!==spec.target)||spec.destination!==null&&action.path.destination!==spec.destination)throw new Error('Action does not match ready task');
  return finalize(progress,progress.tasks.map(t=>t.id===id?Object.freeze({...t,state:success?'completed' as const:'failed' as const,reason:success?null:'objective-not-achieved'}):t));
 }
