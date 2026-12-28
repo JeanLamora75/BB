@@ -32,5 +32,5 @@ export function buildCollectiveDecision(view:TacticalView,entries:readonly Desti
   if(keep.length>=limits.plans||ids.has(candidate.plan.plan.id))continue;
   ids.add(candidate.plan.plan.id);keep.push(candidate.plan);
  }
- return Object.freeze({decision:reviseCollectivePlans(view,keep,actions,limits.coordinated),diagnostics:Object.freeze({entriesOmitted:entries.length-e.length,combatOmitted:combat.length-c.length,activeOmitted:retained.length-Math.min(retained.length,limits.plans),openingOmitted:opening.omitted,offenseOmitted:offense.omitted,defenseOmitted:defense.omitted,defensePairs: defense.examined,defenseTruncated:defense.truncated||!!ledger&&ledger.remaining('checks')===0})});
+ return Object.freeze({decision:reviseCollectivePlans(view,keep,actions,limits.coordinated),diagnostics:Object.freeze({entriesOmitted:entries.length-e.length,combatOmitted:combat.length-c.length,activeOmitted:retained.length-Math.min(retained.length,limits.plans),openingOmitted:opening.omitted,offenseOmitted:offense.omitted,defenseOmitted:defense.omitted,defensePairs: defense.examined,defenseTruncated:defense.truncated||!!ledger&&(ledger.remaining('checks')===0||ledger.remaining('candidates')===0)})});
 }
