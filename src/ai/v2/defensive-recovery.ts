@@ -26,7 +26,8 @@ export function defensiveRecovery(view:TacticalView,actions:readonly MacroAction
   return Object.freeze({phase,intents:Object.freeze(selected),diagnostics:Object.freeze({checks,truncated:truncated||selected.length<candidates.length,omitted:candidates.length-selected.length,coverage:'supplied-actions-only' as const})});
  };
  if(phase!=='recover'&&phase!=='defend')return finish();
- const ball=view.ball,holder=ball.kind==='held'?view.players.find(p=>p.id===ball.player):undefined;
+ const ball=view.ball,holderId=ball.kind==='held'?ball.player:null;
+ const holder=holderId===null?undefined:view.players.find(p=>p.id===holderId);
  const anchor=ball.kind==='loose'?ball.cell:holder?.cell;
  if(anchor==null)return finish();
  const enemy:Side=view.side===0?1:0;
