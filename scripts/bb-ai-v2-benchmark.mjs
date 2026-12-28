@@ -37,6 +37,7 @@ for(const a of teams)for(const b of teams)for(const pair of versions)for(let see
    v2Strategies:m.v2Diagnostics.filter(d=>d.side===side).map(d=>d.strategyId??null),
    v2Intentions:m.v2Diagnostics.filter(d=>d.side===side).flatMap(d=>d.decisions.map(t=>t.decision.intention??'END')),
    v2Participation:m.v2Diagnostics.filter(d=>d.side===side).map(d=>({half:d.half,turns:d.turnCounters,bonus:d.bonus,reason:d.reason,...d.participation})),
+   v2Stagnation:m.v2Diagnostics.filter(d=>d.side===side&&!d.bonus).map(d=>({half:d.half,turns:d.turnCounters,memory:d.stagnation??null,level:d.stagnationLevel??null})),
    v2Stops:m.v2Diagnostics.filter(d=>d.side===side).map(d=>d.reason),
    v2SearchStops:m.v2Diagnostics.filter(d=>d.side===side).map(d=>d.searchStop??null),
    v2PathCache:m.v2Diagnostics.filter(d=>d.side===side).flatMap(d=>d.decisions.flatMap(t=>t.searchAttempts??[])).reduce((a,t)=>({misses:a.misses+(t.cache?.misses??0),hits:a.hits+(t.cache?.hits??0),savedExpansions:a.savedExpansions+(t.cache?.savedExpansions??0)}),{misses:0,hits:0,savedExpansions:0}),
