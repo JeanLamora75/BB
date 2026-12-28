@@ -1,3 +1,4 @@
+import {coords} from '../../index.js';
 import type {ComputationBudget} from './computation-budget.js';
 import type {Drive,Retry} from '../../match/drive.js';
 import type {MatchContext,Path} from '../paths.js';
@@ -10,7 +11,7 @@ import {combatPushAlternatives} from './combat-push.js';
 import {blitzContinuation} from './blitz-continuation.js';
 import {blockOutcome} from '../../match/block.js';
 
-export type BlockChoice=Readonly<{index:number;choices:readonly number[];follow:boolean}>;
+export type BlockChoice=Readonly<{index:number;choices:readonly number[];follow:boolean;geometryValue?:number}>;
 export type CombatPolicy=Readonly<{
  retry?:(context:ReturnType<typeof retryContext>)=>Retry|null;
  block?:(context:Readonly<{retry:ReturnType<typeof retryContext>;faces:readonly number[];chooser:0|1;choices:readonly BlockChoice[];truncated:boolean}>)=>BlockChoice|'reroll'|null;
@@ -31,7 +32,16 @@ export function policyBlock(d:Drive,m:MacroAction,match:MatchContext|undefined,p
   if(!b||!v.activation)throw new Error('Missing policy block');
   const a=v.players.find(p=>p.id===v.activation!.id)!,target=v.players.find(p=>p.id===b.target)!;
   const pushes=combatPushAlternatives(v,a.id,target.id,policy.pushBudget??256,policy.pushLedger);
-  const choices:BlockChoice[]=b.faces.flatMap((f,index)=>blockOutcome(f,a.player.profile.skills,target.player.profile.skills).push?pushes.alternatives.map(p=>({index,choices:p.choices,follow:p.follow})):[{index,choices:[],follow:false}]);
+  const choices:BlockChoice[]=b.faces.flatMap((f,index)=>blockOutcome(f,a.player.profile.skills,target.player.profile.skills).push?pushes.alternatives.map(p=>({index,choices:p.choices,follow:p.follow,geometryValue:(()=>{
+   const depth=(cell:number)=>Math.abs(v.attackX-coords(cell)[0]);
+   const exits=3*(p.exits[1-v.side]!.length-p.exits[v.side]!.length);
+   const carrier=p.carrierDisplacement;
+   const ball=v.ball;
+   const holder=ball.kind==='held'?v.players.find(q=>q.id===ball.player):undefined;
+   const displacement=carrier&&carrier.to!==null&&holder?(depth(carrier.from)-depth(carrier.to))*0.5:0;
+   const lane=p.vacatedTarget&&depth(target.cell!)<depth(a.cell!)?0.5:0;
+   return exits+displacement+lane-(p.ballResolutionRequired?0.5:0);
+  })()})):[{index,choices:[],follow:false}]);
   const retry=retryContext(d,match,combatObjectives(v,m));
   const selected=policy.block({retry,faces:[...b.faces],chooser:b.plan.chooser,choices,truncated:pushes.truncated});
   if(selected===null)return false;
