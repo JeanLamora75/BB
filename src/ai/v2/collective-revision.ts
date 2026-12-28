@@ -5,12 +5,13 @@ import {abandonCollectivePlan,refreshCollectivePlan,type PlanProgress,type Colle
 import {buildCollectiveReservations,assessReservationConflict} from './collective-reservations.js';
 
 export function matchesTask(t:CollectiveTask,a:MacroAction):boolean{
- return a.kind!=='end-turn'&&a.player===t.actor&&a.resource===t.resource&&(t.actionKind===undefined||a.kind===t.actionKind)&&(t.target===undefined||'target' in a&&a.target===t.target)&&(t.destination===null||a.path.destination===t.destination);
+ return a.kind!=='end-turn'&&a.player===t.actor&&(t.role!=='recovery'||a.path.hasBall)&&a.resource===t.resource&&(t.actionKind===undefined||a.kind===t.actionKind)&&(t.target===undefined||'target' in a&&a.target===t.target)&&(t.destination===null||a.path.destination===t.destination);
 }
 export function reviseCollectivePlans(view:TacticalView,plans:readonly PlanProgress[],actions:readonly MacroAction[],limit=64){
  if(!Number.isSafeInteger(limit)||limit<0)throw new RangeError('Invalid revision limit');
  const ball=view.ball,holder=ball.kind==='held'?view.players.find(p=>p.id===ball.player):undefined;
  const normal=macroContext(view)==='normal';
+ const direct=actions.filter(a=>assessReservationConflict(view,a,[]).status!=='invalid');
  const revised=plans.map(p=>{
   const r=refreshCollectivePlan(p,view);
   if(r.state!=='active'||!normal)return r;
@@ -19,16 +20,17 @@ export function reviseCollectivePlans(view:TacticalView,plans:readonly PlanProgr
   if(objective==='prevent-score'&&holder?.side===view.side)return abandonCollectivePlan(r,'possession-recovered');
   // A settled decision with no ready task cannot make progress on this plan.
   if(!r.tasks.some(t=>t.state==='ready'))return abandonCollectivePlan(r,'no-ready-task');
+  if(!r.plan.tasks.some(t=>r.tasks.some(s=>s.id===t.id&&s.state==='ready')&&direct.some(a=>matchesTask(t,a))))return abandonCollectivePlan(r,'no-current-macro');
   return r;
  });
  const registry=buildCollectiveReservations(view,revised);
- const direct=actions.filter(a=>assessReservationConflict(view,a,[]).status!=='invalid');
+ // Alternative plans are not simultaneous commitments. Assess each against its own reservations.
  const scoring=direct.filter(a=>a.kind==='move'&&a.path.hasBall&&coords(a.path.destination)[0]===view.attackX);
  const candidates:{plan:string;task:string;action:MacroAction;reservation:ReturnType<typeof assessReservationConflict>}[]=[];
  for(const p of registry.plans)if(p.state==='active')for(const t of p.plan.tasks){
   if(!p.tasks.some(s=>s.id===t.id&&s.state==='ready'))continue;
   for(const a of direct)if(matchesTask(t,a)){
-   const reservation=assessReservationConflict(view,a,registry.reservations,{plan:p.plan.id,task:t.id});
+   const reservation=assessReservationConflict(view,a,registry.reservations.filter(r=>r.plan===p.plan.id),{plan:p.plan.id,task:t.id});
    if(reservation.status!=='invalid')candidates.push({plan:p.plan.id,task:t.id,action:a,reservation});
   }
  }
