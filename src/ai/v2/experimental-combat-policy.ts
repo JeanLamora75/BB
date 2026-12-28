@@ -5,6 +5,15 @@ export function blockRetryWorthwhile(current:number,expected:number,lastTurn:boo
  const cost=4*(lastTurn?0.5:1)*(stock===1?1.5:1);
  return expected-current>cost;
 }
+// The die chooser and the attacker controlling the push are distinct.
+export function chooseBlockAlternative<T extends {index:number;follow:boolean}>(choices:readonly T[],score:(c:T)=>number,attackerChooses:boolean):T|undefined{
+ const bestByFace=new Map<number,T>();
+ for(const c of choices){
+  const previous=bestByFace.get(c.index);
+  if(!previous||score(c)>score(previous)||score(c)===score(previous)&&!c.follow&&previous.follow)bestByFace.set(c.index,c);
+ }
+ return [...bestByFace.values()].sort((a,b)=>(attackerChooses?1:-1)*(score(b)-score(a))||a.index-b.index)[0];
+}
 export const experimentalCombatPolicy:CombatPolicy=Object.freeze<CombatPolicy>({
  retry:c=>{
   if(c.failed!==true)return 'decline';
@@ -25,8 +34,7 @@ export const experimentalCombatPolicy:CombatPolicy=Object.freeze<CombatPolicy>({
    return (outcome.turnover?-20:0)+(outcome.defenderDown?(critical?12:5):0)+(outcome.push?1+(choice.geometryValue??0):0);
   };
   const attacker=distribution.attackerChooses;
-  const ranked=[...c.choices].sort((a,b)=>(attacker?1:-1)*(score(b)-score(a))||Number(a.follow)-Number(b.follow)||a.index-b.index);
-  const best=ranked[0]!;
+  const best=chooseBlockAlternative(c.choices,score,attacker)!;
   // Never infer that a truncated set contains the opponent's worst legal choice.
   if(c.truncated)return null;
   if(attacker&&score(best)<0&&c.retry.options.includes('team')){
