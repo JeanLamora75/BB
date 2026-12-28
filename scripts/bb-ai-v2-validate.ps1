@@ -1,4 +1,4 @@
-param([switch]$Benchmark, [switch]$BudgetSweep)
+param([switch]$Benchmark, [switch]$BudgetSweep, [switch]$Asymmetric)
 $ErrorActionPreference = 'Stop'
 Set-Location (Join-Path $PSScriptRoot '..')
 $out = Join-Path (Get-Location) 'validation-v2'
@@ -14,6 +14,12 @@ if ($BudgetSweep) {
     foreach ($budget in @(250, 500, 1000, 2000, 4000)) {
         Invoke-Stage "Budget $budget - reference 20 matchs" { node scripts/bb-ai-v2-benchmark.mjs 10 "--budget=$budget" > (Join-Path $out "budget-$budget-baseline.json") }
         Invoke-Stage "Budget $budget - tactiques 6 matchs" { node scripts/bb-ai-v2-benchmark.mjs 3 "--budget=$budget" '--tactics=off_axial,def_wall,off_spread,def_deep' > (Join-Path $out "budget-$budget-tactics.json") }
+    }
+}
+if ($Asymmetric) {
+    foreach ($pair in @('250,250','1000,250','250,1000','1000,1000')) {
+        $tag = $pair.Replace(',', '-')
+        Invoke-Stage "Asymetrique $pair - 20 matchs" { node scripts/bb-ai-v2-benchmark.mjs 10 "--budgets=$pair" > (Join-Path $out "asymmetric-$tag.json") }
     }
 }
 if ($Benchmark) {
