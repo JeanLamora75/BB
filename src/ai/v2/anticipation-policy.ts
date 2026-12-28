@@ -15,16 +15,16 @@ export function chooseAnticipationPolicy(node:EvaluatedNode,bounds:ValueInterval
  if(!choices.length||!end)return result(undefined,'defer');
  const dominant=choices.find(a=>choices.every(b=>a===b||a.interval.lower>b.interval.upper+EPS)&&
   (node.reason!=='partial-decision'||a.interval.lower>=bounds.upper-EPS));
- if(dominant)return result(dominant,'dominance',true);
+ if(dominant&&choices.length>1)return result(dominant,'dominance',true);
  // Midpoint is a provisional decision convention, NOT an expected value.
  // Do not choose an entirely unknown active action or one dominated by stopping.
- const candidates=choices.filter(a=>a!==end&&
+ const candidates=choices.filter(a=>a!==end&&!choices.some(b=>a!==b&&b.interval.lower>a.interval.upper+EPS)&&
   (a.interval.lower>bounds.lower+EPS||a.interval.upper<bounds.upper-EPS)&&
   a.interval.upper>end.interval.lower+EPS&&midpoint(a.interval)>midpoint(end.interval)+EPS);
  candidates.sort((a,b)=>midpoint(b.interval)-midpoint(a.interval)||b.interval.lower-a.interval.lower);
  if(candidates.length)return result(candidates[0],'midpoint-fallback');
  // An entirely unknown stopping value is not a reason to end the real turn.
- if(end.interval.lower<=bounds.lower+EPS&&end.interval.upper>=bounds.upper-EPS)return result(undefined,'defer');
+ if(node.reason==='partial-decision'||choices.length===1||end.interval.lower<=bounds.lower+EPS&&end.interval.upper>=bounds.upper-EPS)return result(undefined,'defer');
  return result(end,'end-turn-fallback');
 }
 export function compareAnticipationStrategies(node:EvaluatedNode,bounds:ValueInterval){
