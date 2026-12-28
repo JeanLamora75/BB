@@ -45,7 +45,8 @@ export function playExperimentalTurn(d:Drive,context:()=>MatchContext,initial:Ex
    const phase=macroContext(before);
    if(phase!=='normal'&&phase!=='turnover'){reason=phase;break;}
    const eligibleActors=before.players.filter(p=>eligible(before,p)).length;
-   const scope=ledger.child(activationAllowance(ledger,eligibleActors));
+   const urgent=phase==='normal'&&actions===0&&current.turnsPerHalf!==undefined&&current.turns[side]>=current.turnsPerHalf;
+   const scope=ledger.child(activationAllowance(ledger,eligibleActors,urgent));
    const step=(()=>{try{return experimentalStep(d,current,state,limits,scope);}finally{scope.close();}})();
    state=step.state;
    if(!step.action||!step.execution){reason=step.status;break;}
