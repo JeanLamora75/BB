@@ -1,5 +1,5 @@
 import type {ExperimentalLimits} from './experimental-controller.js';
-export const EXPERIMENTAL_PRESET='v2x-38.7.5';
+export const EXPERIMENTAL_PRESET='v2x-38.9.2a';
 export function experimentalLimits(paths:number):ExperimentalLimits{
  if(!Number.isSafeInteger(paths)||paths<1)throw new RangeError('Invalid experimental budget');
  const regeneration={pathExpansions:Math.floor(paths/4),perStatePaths:128,states:8,destinations:32,macros:48,collective:{plans:16,entries:32,combat:32,pairs:256,coordinated:16}};
