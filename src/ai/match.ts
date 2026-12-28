@@ -10,6 +10,7 @@ import {lineupSetup,selectFormation,snapshotLineup,type MatchLineup,type SavedFo
 import { AI_CONFIG, SearchBudget } from './paths.js';
 import { playTurnV2, type OffensiveTurnResult } from './v2/index.js';
 import {observeStagnation,stagnationLevel,type StagnationMemory} from './v2/stagnation.js';
+import {playExperimentalBonus} from './v2/experimental-bonus.js';
 import {playExperimentalTurn} from './v2/experimental-turn.js';
 import {experimentalLimits} from './v2/experimental-config.js';
 import type {ExperimentalState} from './v2/experimental-controller.js';
@@ -101,6 +102,13 @@ export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,
    const owner=ball.kind==='held'?view.players.find(p=>p.id===ball.player&&p.cell!==null)?.side:undefined;
    for(const side of [0,1] as const)if(owner!==side)stagnation[side]=null;
    if(versions[d.side]==='V2')stagnation[d.side]=observeStagnation(stagnation[d.side],{...view,match:matchContext});
+  }
+  if(versions[d.side]==='V2X'&&d.bonusActive){
+   const result=playExperimentalBonus(d,new SearchBudget(v2Budgets?.[d.side]??v2Budget??AI_CONFIG[levels[d.side]].budget));
+   expanded+=result.used;
+   d.assertConsistent();
+   if(d.bonusActive)throw new Error('V2X bonus non résolu');
+   continue;
   }
   if(versions[d.side]==='V2X'&&!d.bonusActive){
    const side=d.side;
