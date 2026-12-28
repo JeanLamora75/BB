@@ -10,25 +10,53 @@ export type LeafReason='horizon'|'terminal'|'unresolved'|'budget'|'no-actions';
 export type Leaf=Readonly<{kind:'leaf';reason:LeafReason;mass:number;depth:number;outcome:AnticipationOutcome|null}>;
 export type ChanceNode=Readonly<{kind:'chance';action:MacroAction;mass:number;depth:number;branches:readonly Readonly<{probability:number;node:DecisionNode|Leaf}>[];omittedMass:number;frontierOmittedMass:number;drawOmittedMass:number;pendingMass:number}>;
 export type DecisionNode=Readonly<{kind:'decision';mass:number;depth:number;alternatives:readonly ChanceNode[];omittedActions:number}>;
-export type TreeLimits=Readonly<{depth:number;nodes:number;replays:number;perAction:ProjectionLimits}>;
+export type TreeLimits=Readonly<{depth:number;nodes:number;replays:number;perAction:ProjectionLimits;width?:number;continuations?:number}>;
 export type ContinuationActions=(view:TacticalView,depth:number,outcome:AnticipationOutcome,previous:MacroAction)=>readonly MacroAction[];
 const EPS=1e-9;
+export function selectAnticipationActions(input:readonly MacroAction[],width:number){
+ if(!Number.isSafeInteger(width)||width<0)throw new RangeError('Invalid width');
+ const end=input.find(a=>a.kind==='end-turn');
+ const remaining=input.filter(a=>a.kind!=='end-turn');
+ const selected:MacroAction[]=end?[end]:[];
+ const actors=new Set<number>(),families=new Set<string>();
+ const family=(a:MacroAction)=>a.kind==='move'?(a.outcomes.includes('touchdown')?'touchdown':a.outcomes.includes('recover')?'recover':a.destination?.candidate.progress===undefined?'move':a.destination.candidate.progress>0?'advance':a.destination.candidate.progress<0?'retreat':'lateral'):a.kind;
+ while(remaining.length&&selected.length-(end?1:0)<width){
+  let i=remaining.findIndex(a=>family(a)==='touchdown');
+  if(i<0)i=remaining.findIndex(a=>a.kind!=='end-turn'&&!actors.has(a.player)&&!families.has(family(a)));
+  if(i<0)i=remaining.findIndex(a=>!families.has(family(a)));
+  if(i<0)i=remaining.findIndex(a=>a.kind!=='end-turn'&&!actors.has(a.player));
+  if(i<0)i=0;
+  const a=remaining.splice(i,1)[0]!;selected.push(a);families.add(family(a));if(a.kind!=='end-turn')actors.add(a.player);
+ }
+ return selected;
+}
+function severity(r:AnticipationOutcome,reference:TacticalView['side']){
+ const ball=r.view.ball;
+ const holder=ball.kind==='held'?r.view.players.find(p=>p.id===ball.player):undefined;
+ return !r.settled?4:r.view.scorer!==null&&r.view.scorer!==reference?4:holder&&holder.side!==reference?3:ball.kind==='loose'?2:!r.continuation?1:0;
+}
 
 export function buildAnticipationTree(source:Drive,match:MatchContext,actions:readonly MacroAction[],nextActions:ContinuationActions,limits:TreeLimits){
- for(const n of [limits.depth,limits.nodes,limits.replays,limits.perAction.replays,limits.perAction.drawsPerReplay,limits.perAction.frontier])if(!Number.isSafeInteger(n)||n<0)throw new RangeError('Invalid anticipation limit');
+ for(const n of [limits.depth,limits.nodes,limits.replays,limits.perAction.replays,limits.perAction.drawsPerReplay,limits.perAction.frontier,limits.width??8,limits.continuations??8])if(!Number.isSafeInteger(n)||n<0)throw new RangeError('Invalid anticipation limit');
  if(limits.depth>3)throw new RangeError('Experimental depth exceeds three');
- let nodes=0,replays=0;
+ let nodes=0,replays=0,continuationsSkipped=0;
+ const reference=source.tacticalView().side;
  const leaf=(reason:LeafReason,mass:number,depth:number,outcome:AnticipationOutcome|null):Leaf=>Object.freeze({kind:'leaf',reason,mass,depth,outcome});
- function decision(project:ProjectedContinuation['project'],available:readonly MacroAction[],mass:number,depth:number,outcome:AnticipationOutcome|null):DecisionNode|Leaf{
+ function decision(project:ProjectedContinuation['project'],available:readonly MacroAction[],mass:number,depth:number,outcome:AnticipationOutcome|null,nodeCap:number,replayCap:number):DecisionNode|Leaf{
   if(depth>=limits.depth)return leaf('horizon',mass,depth,outcome);
-  if(nodes>=limits.nodes||replays>=limits.replays)return leaf('budget',mass,depth,outcome);
+  if(nodes>=nodeCap||replays>=replayCap)return leaf('budget',mass,depth,outcome);
   if(!available.length)return leaf('no-actions',mass,depth,outcome);
   nodes++;
   const alternatives:ChanceNode[]=[];
-  const ordered=[...available].sort((a,b)=>Number(b.kind==='end-turn')-Number(a.kind==='end-turn'));
-  for(const action of ordered){
-   if(nodes>=limits.nodes||replays>=limits.replays)break;
-   const allowance=Math.min(limits.perAction.replays,limits.replays-replays);
+  const ordered=selectAnticipationActions(available,limits.width??8);
+  for(let i=0;i<ordered.length;i++){
+   const action=ordered[i]!;
+   const count=ordered.length-i;
+   const localNodes=nodes+Math.ceil((nodeCap-nodes)/count);
+   const localReplays=replays+Math.ceil((replayCap-replays)/count);
+   if(nodes>=nodeCap||replays>=replayCap)break;
+   if(localNodes<=nodes||localReplays<=replays)continue;
+   const allowance=Math.min(limits.perAction.replays,localReplays-replays);
    if(!allowance)break;
    nodes++;
    const p=project(action,{...limits.perAction,replays:allowance});
@@ -36,20 +64,29 @@ export function buildAnticipationTree(source:Drive,match:MatchContext,actions:re
    const total=p.outcomes.reduce((s,o)=>s+o.probability,0)+p.omittedMass;
    if(!Number.isFinite(total)||Math.abs(total-1)>EPS)throw new Error('Invalid projection mass');
    const branches: {probability:number;node:DecisionNode|Leaf}[]=[];
-   for(const o of p.outcomes){
+   const ranked=[...p.outcomes].sort((a,b)=>severity(b.result,reference)-severity(a.result,reference)||b.probability-a.probability);
+   const expandable=ranked.filter(o=>o.result.settled&&o.result.continuation).slice(0,limits.continuations??8);
+   let remainingBranches=expandable.length;
+   for(const o of ranked){
     const m=mass*o.probability,d=depth+1,r=o.result;
     let node:DecisionNode|Leaf;
     if(!r.settled)node=leaf('unresolved',m,d,r);
     else if(!r.continuation)node=leaf('terminal',m,d,r);
     else if(d>=limits.depth)node=leaf('horizon',m,d,r);
-    else if(nodes>=limits.nodes||replays>=limits.replays)node=leaf('budget',m,d,r);
-    else node=decision(r.continuation.project,nextActions({...r.continuation.view(),match:r.continuation.context()},d,r,action),m,d,r);
+    else if(!expandable.includes(o)){continuationsSkipped++;node=leaf('budget',m,d,r);}
+    else {
+     const n=nodes+Math.floor((localNodes-nodes)/remainingBranches);
+     const q=replays+Math.floor((localReplays-replays)/remainingBranches);
+     remainingBranches--;
+     if(nodes>=n||replays>=q){continuationsSkipped++;node=leaf('budget',m,d,r);}
+     else node=decision(r.continuation.project,nextActions({...r.continuation.view(),match:r.continuation.context()},d,r,action),m,d,r,n,q);
+    }
     branches.push(Object.freeze({probability:o.probability,node}));
    }
    alternatives.push(Object.freeze({kind:'chance',action,mass,depth,branches:Object.freeze(branches),omittedMass:mass*p.omittedMass,frontierOmittedMass:mass*p.frontierOmittedMass,drawOmittedMass:mass*p.drawOmittedMass,pendingMass:mass*p.pendingMass}));
   }
-  return Object.freeze({kind:'decision',mass,depth,alternatives:Object.freeze(alternatives),omittedActions:ordered.length-alternatives.length});
+  return Object.freeze({kind:'decision',mass,depth,alternatives:Object.freeze(alternatives),omittedActions:available.length-alternatives.length});
  }
- const root=decision((action,budget)=>projectContinuableAction(source,action,budget,match),actions,1,0,null);
- return Object.freeze({root,usage:Object.freeze({expandedNodes:nodes,replays}),reference:source.tacticalView().side});
+ const root=decision((action,budget)=>projectContinuableAction(source,action,budget,match),actions,1,0,null,limits.nodes,limits.replays);
+ return Object.freeze({root,usage:Object.freeze({expandedNodes:nodes,replays,continuationsSkipped}),reference});
 }
