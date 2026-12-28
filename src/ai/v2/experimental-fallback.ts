@@ -23,7 +23,13 @@ export function tacticalFallback(view:TacticalView,scope:ComputationBudget,bribe
   const destinations=(()=>{try{return buildDestinationPool(view,snapshot,limit,destinationScope);}finally{destinationScope?.close();}})();
  const generation=scope.child({candidates:scope.remaining('candidates'),checks:Math.floor(scope.remaining('checks')*2/3)});
  const pool=(()=>{try{return buildMacroPool(view,destinations,limit,bribes,limit,generation);}finally{generation.close();}})();
- const active=pool.actions.filter(a=>a.kind!=='end-turn');
+ return rankFallbackActions(view,scope,snapshot,pool.actions);
+}
+// Ranking supplied legal candidates separately permits deterministic tactical fixtures.
+export function rankFallbackActions(view:TacticalView,scope:ComputationBudget,snapshot:ReturnType<TacticalSnapshotSession['snapshot']>,actions:ReturnType<typeof buildMacroPool>['actions']){
+ const ball=view.ball,holder=ball.kind==='held'?view.players.find(p=>p.id===ball.player):undefined;
+ const anchor=holder?.cell??(ball.kind==='loose'?ball.cell:null);
+ const active=actions.filter(a=>a.kind!=='end-turn');
 
  const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,v]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-v));};
  // Score high-priority candidates first if ranking itself is truncated.
