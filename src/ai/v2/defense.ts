@@ -43,6 +43,39 @@ export function analyzeThreat(view: TacticalView): DefensiveThreat | null {
   return {carrierId:carrier.id,carrierCell:at,goalX,distance,opponentTurnsRemaining,optimisticHorizon,urgency,adjacentDefenders,forwardCells,uncoveredForwardCells};
 }
 
+// Independent geometric map. No opponent action or successful pass is assumed.
+export function analyzeGlobalThreat(view:TacticalView){
+ const threat=analyzeThreat(view);
+ if(!threat)return null;
+ const carrier=view.players.find(p=>p.id===threat.carrierId)!;
+ const distance=(at:number)=>Math.abs(coords(at)[0]-threat.goalX);
+ const reach=(p:TacticalView['players'][number])=>p.player.profile.ma+(p.player.profile.skills.includes(SKILLS.Sprint)?3:2);
+ const receivers=view.players.filter(p=>p.side!==view.side&&p.id!==carrier.id&&p.cell!==null&&p.status==='standing').map(p=>({
+  player:p.id,cell:p.cell!,distance:distance(p.cell!),reach:reach(p),
+  advanced:distance(p.cell!)<threat.distance,
+  scoringReach:distance(p.cell!)<=reach(p),
+  marked:zones(view,view.side,p.cell!)>0
+ })).sort((a,b)=>Number(b.scoringReach)-Number(a.scoringReach)||a.distance-b.distance||a.player-b.player);
+ // Forward geometric envelope, expanded by ordinary neighboring squares.
+ // Includes occupied cells, which are reported separately from tackle zones.
+ const seen=new Set<number>([threat.carrierCell]);
+ let frontier=[threat.carrierCell];
+ for(let i=0;i<reach(carrier)&&frontier.length;i++){
+  const next:number[]=[];
+  for(const at of frontier)for(const to of neighbors(at)){
+   if(seen.has(to)||distance(to)>threat.distance)continue;
+   seen.add(to);next.push(to);
+  }
+  frontier=next;
+ }
+ const lanes=[...seen].filter(at=>distance(at)<threat.distance).sort((a,b)=>a-b).map(at=>({
+  cell:at,distance:distance(at),coverage:zones(view,view.side,at),
+  occupiedByDefender:view.players.some(p=>p.side===view.side&&p.cell===at),
+  occupiedByOpponent:view.players.some(p=>p.side!==view.side&&p.cell===at)
+ }));
+ return {carrier:threat,receivers,lanes};
+}
+
 export type DefensiveDecision =
  | {kind:'block';intention:'ATTACK_CARRIER';player:number;target:number;success:number;turnover:number}
  | {kind:'blitz';intention:'ATTACK_CARRIER';path:Path;target:number;success:number;turnover:number}
