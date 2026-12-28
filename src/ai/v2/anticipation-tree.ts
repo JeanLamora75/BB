@@ -11,7 +11,7 @@ export type Leaf=Readonly<{kind:'leaf';reason:LeafReason;mass:number;depth:numbe
 export type ChanceNode=Readonly<{kind:'chance';action:MacroAction;mass:number;depth:number;branches:readonly Readonly<{probability:number;node:DecisionNode|Leaf}>[];omittedMass:number;frontierOmittedMass:number;drawOmittedMass:number;pendingMass:number}>;
 export type DecisionNode=Readonly<{kind:'decision';mass:number;depth:number;alternatives:readonly ChanceNode[];omittedActions:number}>;
 export type TreeLimits=Readonly<{depth:number;nodes:number;replays:number;perAction:ProjectionLimits}>;
-export type ContinuationActions=(view:TacticalView,depth:number)=>readonly MacroAction[];
+export type ContinuationActions=(view:TacticalView,depth:number,outcome:AnticipationOutcome,previous:MacroAction)=>readonly MacroAction[];
 const EPS=1e-9;
 
 export function buildAnticipationTree(source:Drive,match:MatchContext,actions:readonly MacroAction[],nextActions:ContinuationActions,limits:TreeLimits){
@@ -43,7 +43,7 @@ export function buildAnticipationTree(source:Drive,match:MatchContext,actions:re
     else if(!r.continuation)node=leaf('terminal',m,d,r);
     else if(d>=limits.depth)node=leaf('horizon',m,d,r);
     else if(nodes>=limits.nodes||replays>=limits.replays)node=leaf('budget',m,d,r);
-    else node=decision(r.continuation.project,nextActions({...r.continuation.view(),match:r.continuation.context()},d),m,d,r);
+    else node=decision(r.continuation.project,nextActions({...r.continuation.view(),match:r.continuation.context()},d,r,action),m,d,r);
     branches.push(Object.freeze({probability:o.probability,node}));
    }
    alternatives.push(Object.freeze({kind:'chance',action,mass,depth,branches:Object.freeze(branches),omittedMass:mass*p.omittedMass,frontierOmittedMass:mass*p.frontierOmittedMass,drawOmittedMass:mass*p.drawOmittedMass,pendingMass:mass*p.pendingMass}));
