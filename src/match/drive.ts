@@ -21,6 +21,9 @@ const other=(s:Side):Side=>s===0?1:0;
 
 // Isolated normal-turn fixture. Kickoff, injury and ball-bounce resolution
 // must be connected before this can be used for a complete match.
+const projectionFork=Symbol('drive-projection-fork');
+type ProjectionForkOptions={readonly token:typeof projectionFork;readonly source:Drive;readonly seed:number};
+
 export class Drive {
   #observe:DriveOptions['observe'];
   #trajectory:{x:number;y:number;kind:'scatter'|'bounce'}|null=null;
@@ -58,7 +61,23 @@ export class Drive {
   #blockPending:{target:number;plan:BlockPlan;faces:readonly BlockFace[];retried:boolean}|null=null;
   #bribes:[number,number]=[0,0];
   #onTurnEnd:((scorer:Side|null)=>Side|null)|undefined;
-  constructor(o:DriveOptions){
+  constructor(o:DriveOptions|ProjectionForkOptions){
+    if('token' in o&&o.token===projectionFork){
+      const d=o.source;
+      this.#observe=undefined;this.#onTurnEnd=undefined;this.#onBonusEnd=undefined;
+      this.#side=d.#side;this.#weather=d.#weather;this.#reversed=d.#reversed;
+      this.#reviewSuccessfulRolls=d.#reviewSuccessfulRolls;this.#rng=Rng.fromSeed(o.seed,0);
+      this.#ball={...d.#ball};this.#used=new Set(d.#used);this.#scorer=d.#scorer;
+      this.#rerolls=[...d.#rerolls];this.#bribes=[...d.#bribes];this.#teamUsed=d.#teamUsed;
+      this.#turnover=d.#turnover;this.#closed=d.#closed;this.#blitzDone=d.#blitzDone;
+      for(const p of d.#players.values()){
+        const copy:Dynamic={...p,player:structuredClone(p.player)};
+        this.#players.set(copy.id,copy);
+        if(copy.cell!==null)this.#board.set(copy.id,copy.side,copy.cell,copy.status==='standing');
+      }
+      this.assertConsistent();return;
+    }
+    if('token' in o)throw new Error('Invalid projection fork');
     this.#observe=o.observe;
     if(o.first!==0&&o.first!==1)throw new Error('Équipe invalide');
     this.#reviewSuccessfulRolls=o.reviewSuccessfulRolls??false;this.#side=o.first;this.#weather=o.weather;this.#reversed=o.reversed??false;this.#rng=o.rngState?new Rng(o.rngState):Rng.fromSeed(o.seed,0);this.#onTurnEnd=o.onTurnEnd;this.#bonusReceiver=o.bonusReceiver;this.#onBonusEnd=o.onBonusEnd;this.#forcedTouchback=o.kickoffLanding?.cell===null;if(o.bonusReceiver!==undefined&&(o.bonusReceiver===o.first||!o.onBonusEnd))throw new Error('Tour exceptionnel invalide');if(o.rerolls)this.#rerolls=[...o.rerolls];if(o.bribes)this.#bribes=[...o.bribes];
@@ -80,6 +99,13 @@ export class Drive {
     this.#ball={kind:this.#bonusReceiver===undefined&&!o.kickoffLanding?'loose':'airborne',cell:o.ballCell};this.#log.append(this.#bonusReceiver===undefined&&!o.kickoffLanding?'ball-loose':'ball-airborne',{cell:o.ballCell});if(o.kickoff)this.#applyKickoff(o.kickoff);if(this.#bonusReceiver!==undefined){for(const p of this.#players.values())if(p.side===this.#side&&p.cell!==null&&['standing','prone'].includes(p.status)&&this.#board.zone(other(p.side),p.cell)===0)this.#bonusEligible.add(p.id);this.#log.append('bonus-start',{side:this.#side});}else if(!o.kickoffLanding)this.#log.append('turn-start',{side:this.#side,possessionObserved:true,possessionSide:this.#ball.kind==='held'?this.#player(this.#ball.player).side:null});
     if(o.kickoffLanding&&this.#bonusReceiver===undefined)this.#startLanding(o.kickoffLanding.receiver,o.kickoffLanding.cell);
     this.#trace('drive-ready');
+  }
+  // Only settled normal-turn boundaries are supported. No live RNG state,
+  // journal history or external orchestration callbacks enter the fork.
+  forkForProjection(seed:number):Drive{
+    if(!Number.isSafeInteger(seed))throw new RangeError('Invalid projection seed');
+    if(this.#closed||this.#scorer!==null||this.#active||this.#pending||this.#blockPending||this.#blitzContinuation||this.#foulPending!==null||this.#passing||this.#unresolvedBall!==null||this.#transferSide!==null||this.#passCompletion!==null||this.#leapRemaining!==0||this.#trajectory||this.landingActive||this.bonusActive||this.#ball.kind==='airborne'||this.#ball.kind==='touchback')throw new Error('Projection requires a settled normal-turn boundary');
+    return new Drive({token:projectionFork,source:this,seed});
   }
   #applyKickoff(e:KickEffect):void{
     this.#log.append('kickoff-effect',{kind:e.kind});
