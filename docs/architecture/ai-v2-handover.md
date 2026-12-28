@@ -371,3 +371,7 @@ complementary.ts 73ac66c3 : en possession propre, receveur catalogue hors proxim
 ### V2.22.3 — Positionnement des bloqueurs
 
 complementary.ts f359f569 : bloqueur hors contact et proximité protégée, déplacement complémentaire une case, cible géométrique deux cases devant porteur dans sens de progression de son équipe (donc vers en-but défendu si possession adverse), proximité latérale, pénalité axe central en attaque, bonus contact plafonné 2 et aptitude blocage/10 si gain positif. Autorise entrée en zone de tacle depuis case non marquée (pas d'esquive), sans sprint ni ramassage. Ne suppose pas blocage dans même activation. Tests ddf03025 symétrie attaque/défense écrits non exécutés. Heuristique provisoire, pas de garantie de couverture ni ouverture effective ; V2.23/V2.24 traiteront combat et brèches. Prochain V2.22.4 blitzeurs. Aucun test PC ni recherche externe.
+
+### V2.22.4 — Positionnement des blitzeurs
+
+complementary.ts ec873694 : blitzer/wardancer/troll-slayer, déplacement sûr une case hors contact/proximité protégée, attaque cible relative profondeur 4 et décalage latéral 3, défense réduit distance porteur et écart à portée MA, préférence latérale 2 ; gain positif pondéré aptitude mobilité/10. Portée géométrique uniquement, ne garantit ni chemin de blitz ni blocage, aucun changement des décisions principales de blitz. Tests symétrie attaque/défense 4983abd4 écrits non exécutés. Coefficients provisoires. Prochain V2.22.5 lanceurs et autres joueurs. Aucun test PC ni recherche externe.
