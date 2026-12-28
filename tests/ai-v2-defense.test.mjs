@@ -186,3 +186,12 @@ test('V2 complementary movement stands up or safely approaches play',()=>{
  p.cell=cell(2,7);p.activated=true;
  assert.equal(chooseReposition(v,new SearchBudget(20)),undefined);
 });
+
+import {tacticalRole,tacticalFit} from '../dist/ai/v2/player-fit.js';
+test('V2 maps catalogue roles and retains neutral fallback',()=>{
+ const unit=(role,ma=6,st=3,ag=3)=>({player:{profile:{role,ma,st,ag,skills:[]}}});
+ for(const [role,expected] of [['catcher','receiver'],['thrower','thrower'],['black-orc','blocker'],['blocker','blocker'],['wardancer','blitzer'],['troll-slayer','blitzer'],['blitzer','blitzer'],['runner','runner'],['lineman','support'],['unknown','support']])
+  assert.equal(tacticalRole(unit(role)),expected);
+ assert.ok(tacticalFit(unit('catcher',8)).receiving>tacticalFit(unit('lineman')).receiving);
+ assert.ok(tacticalFit(unit('blocker',4,4)).blocking>tacticalFit(unit('lineman')).blocking);
+});
