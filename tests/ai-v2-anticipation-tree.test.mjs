@@ -25,7 +25,8 @@ test('zero budget preserves root mass without projecting',()=>{
 });
 test('alternatives are not additive probabilities',()=>{
  const r=buildAnticipationTree(drive(),match,[end,end],()=>[],budget);
- assert.equal(r.root.alternatives.length,2);
+ assert.equal(r.root.alternatives.length,1);
+ assert.equal(r.root.omittedActions,1);
  for(const a of r.root.alternatives)assert.equal(a.mass,1);
 });
 test('depth and node limits stop expansion',()=>{
