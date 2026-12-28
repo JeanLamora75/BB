@@ -79,3 +79,21 @@ test('V2 budget allocation preserves urgent and prepared action allowances',()=>
  assert.equal(decisionAllowance(3000,4000,8,true,'breach'),2000);
  assert.equal(decisionAllowance(500,4000,1,true),500);
 });
+
+import {participationBudget} from '../dist/ai/v2/index.js';
+test('V2 participation reserve shares the hard turn budget and releases it for urgent play',()=>{
+ assert.deepEqual(participationBudget(1000,1000,11,0,11,false),{target:9,missing:9,reserve:400,primary:600,complementary:1000});
+ assert.equal(participationBudget(1000,300,11,4,7,false).primary,0);
+ assert.equal(participationBudget(1000,300,11,9,2,false).reserve,0);
+ assert.equal(participationBudget(1000,300,11,0,11,true).primary,300);
+ assert.equal(participationBudget(1000,300,11,4,0,false).reserve,0);
+ assert.equal(participationBudget(1000,300,11,4,2,false).missing,5);
+ for(const initial of [0,1,250,500,1000,2000,4000]){
+  for(const remaining of [0,Math.floor(initial/2),initial]){
+   const p=participationBudget(initial,remaining,11,3,8,false);
+   assert.ok(p.reserve>=0&&p.primary>=0);
+   assert.equal(p.primary+p.reserve,remaining);
+   assert.equal(p.complementary,remaining);
+  }
+ }
+});
