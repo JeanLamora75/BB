@@ -18,7 +18,7 @@ export const experimentalCombatPolicy:CombatPolicy=Object.freeze<CombatPolicy>({
   const score=(choice:typeof c.choices[number])=>{
    const outcome=distribution.outcomes[c.faces[choice.index]!];
    if(!outcome)return -100;
-   return (outcome.turnover?-20:0)+(outcome.defenderDown?(critical?12:5):0)+(outcome.push?1:0);
+   return (outcome.turnover?-20:0)+(outcome.defenderDown?(critical?12:5):0)+(outcome.push?1+(choice.geometryValue??0):0);
   };
   const attacker=distribution.attackerChooses;
   const ranked=[...c.choices].sort((a,b)=>(attacker?1:-1)*(score(b)-score(a))||Number(a.follow)-Number(b.follow)||a.index-b.index);
