@@ -3,7 +3,7 @@ import type {TacticalView} from '../paths.js';
 import {generateMovementMacros,type MacroAction} from './macro-actions.js';
 import {generateCombatMacros,type CombatMacro} from './combat-macros.js';
 import {generateTransferMacros,type TransferMacro} from './transfer-macros.js';
-import {generateFoulMacros,type FoulMacro} from './foul-macros.js';
+import {generateFoulMacros,macroResources,type FoulMacro} from './foul-macros.js';
 import type {buildDestinationPool} from './destination-pool.js';
 
 export type PooledMacro=MacroAction|CombatMacro|TransferMacro|FoulMacro;
@@ -39,7 +39,22 @@ export function diversifyMacros(input:readonly PooledMacro[],limit=256){
  return Object.freeze({actions:Object.freeze(selected),diagnostics:Object.freeze({limit,generated:input.length,unique:unique.length,duplicates:input.length-unique.length,omitted,selectionTruncated:omitted>0,actorsAvailable:new Set(active.map(a=>a.player)).size,actorsSelected:actors.size,familiesAvailable:new Set(active.map(family)).size,familiesSelected:families.size,targetsAvailable:new Set(active.map(targetKey)).size,targetsSelected:targets.size,availableByKind:count(unique),selectedByKind:count(selected)})});
 }
 export function buildMacroPool(view:TacticalView,pool:ReturnType<typeof buildDestinationPool>,limit=256,bribes?:readonly [number,number],generationLimit=limit,ledger?:ComputationBudget){
- const movement=generateMovementMacros(view,pool,ledger),combat=generateCombatMacros(view,pool,generationLimit,ledger),transfer=generateTransferMacros(view,pool,generationLimit,ledger),foul=generateFoulMacros(view,pool,bribes,generationLimit,ledger);
+ // Reserve a rolling share for each applicable family; unused quota flows onward.
+ const resources=macroResources(view,bribes);
+ const ball=view.ball;
+ const ownBall=ball.kind==='held'&&view.players.some(p=>p.id===ball.player&&p.side===view.side);
+ const transferPossible=(ownBall||view.ball.kind==='loose')&&(resources.pass||resources.handoff);
+ const families=['move','combat',...(transferPossible?['transfer']:[]),...(resources.foul?['foul']:[])];
+ const run=<T>(name:string,generate:(scope?:ComputationBudget)=>T):T=>{
+  if(!ledger)return generate();
+  const index=families.indexOf(name),remaining=Math.max(1,families.length-index);
+  const scope=ledger.child({candidates:index<0?0:Math.ceil(ledger.remaining('candidates')/remaining),checks:index<0?0:Math.ceil(ledger.remaining('checks')/remaining)});
+  try{return generate(scope);}finally{scope.close();}
+ };
+ const movement=run('move',s=>generateMovementMacros(view,pool,s));
+ const combat=run('combat',s=>generateCombatMacros(view,pool,generationLimit,s));
+ const transfer=run('transfer',s=>generateTransferMacros(view,pool,generationLimit,s));
+ const foul=run('foul',s=>generateFoulMacros(view,pool,bribes,generationLimit,s));
  const selected=diversifyMacros([...movement.actions,...combat.actions,...transfer.actions,...foul.actions],limit);
  return Object.freeze({actions:selected.actions,diagnostics:Object.freeze({...selected.diagnostics,generationLimit,generationOmitted:combat.diagnostics.generationOmitted+transfer.diagnostics.generationOmitted+foul.diagnostics.generationOmitted,generationTruncated:movement.diagnostics.generationTruncated||combat.diagnostics.generationTruncated||transfer.diagnostics.generationTruncated||foul.diagnostics.generationTruncated,context:movement.diagnostics.context,searchTruncated:pool.diagnostics.searchTruncated,destinationSelectionTruncated:pool.diagnostics.selectionTruncated,unknownCells:pool.diagnostics.unknownCells,resources:foul.diagnostics.resources,passChartQualified:transfer.diagnostics.passChartQualified,rejected:movement.diagnostics.rejected+combat.diagnostics.rejected+transfer.diagnostics.rejected+foul.diagnostics.rejected})});
 }
