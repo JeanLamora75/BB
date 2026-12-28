@@ -19,9 +19,15 @@ test('R4: observed participation, pickup counts, turn reasons and deterministic 
  const duplicateFrames=frames.flatMap(f=>f.operation==='move-committed'?[f,f,f]:[f]);
  const duplicated={...a,replay:{...a.replay,j2:{...a.replay.j2,frames:duplicateFrames}}};
  assert.deepEqual(tacticalReport(duplicated),r);
- const scorer=r.players.find(p=>p.id===23);
- assert.ok(scorer.carrierMoves[1]>0);
- assert.equal(scorer.closestToGoal,0);
+ const touchdowns=a.events.filter(e=>e.type==='touchdown');
+ assert.equal(touchdowns.length,a.score.reduce((sum,n)=>sum+n,0));
+ for(const e of touchdowns){
+  const scorer=r.players.find(p=>p.id===e.data.player);
+  assert.ok(scorer);
+  assert.equal(scorer.closestToGoal,0);
+ }
+ // A touchdown by reception need not involve any carrier movement.
+ assert.ok(r.players.some(p=>p.carrierMoves.some(n=>n>0)));
  const ex=exportMatch(a);assert.deepEqual(JSON.parse(ex.tacticalJson),r);assert.deepEqual(ex.archive.tactical,r);
  console.log('BB-R4-SEED21 '+JSON.stringify({halves:r.halves,players:r.players,score:a.score}));
 });

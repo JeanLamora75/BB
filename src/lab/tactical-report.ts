@@ -21,6 +21,8 @@ export function tacticalReport(result:MatchDiagnostic){
   if(e.type==='dice-roll'&&d.check==='pickup')h.pickupAttempts++;
   if(e.type==='dice-reroll'&&d.check==='pickup')h.pickupRerolls++;
   if(e.type==='pickup'){h.pickups++;if(p&&!h.firstPickup)h.firstPickup={side:p.side,turn:turns[p.side]!,seq:e.seq};}
+  // A regulatory touchdown proves the carrier reached the goal, even if the drive closed before the next observation.
+  if(e.type==='touchdown'&&p)p.closestToGoal=0;
   if(e.type==='catch')h.catches++;
   if(e.type==='touchback')h.touchbacks++;
  }

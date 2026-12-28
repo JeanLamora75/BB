@@ -646,3 +646,7 @@ Fixture exhaustive synthétique AV11 pour borner les branches double chute (armu
 
 ### Q2.5 — cohérence IA historique
 Évaluation unique des transferts directs avant recherche ordinaire de déplacements ; quota A partagé entre chooseA et search A, réserve historique conservée. Tests existants de réception après activation et équivalence A maintenus. Modification ciblée V1, aucune règle LRB6 modifiée. Impact sportif et CI à confirmer ; aucun benchmark ni test local.
+
+
+### Q2.6 — diagnostics tactiques observés
+Touchdown réglementaire établit closestToGoal=0 même si la dernière frame est fermée ; test R4 compare les marqueurs réels et le total des touchdowns au score, sans imposer le joueur 23 ni un déplacement du marqueur (réception possible). Contrôles indépendants des mouvements uniques conservés. Aucun changement IA ou LRB6. CI à confirmer, aucun test local.
