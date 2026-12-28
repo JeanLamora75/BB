@@ -14,5 +14,5 @@ self.onmessage=async({data})=>{
   validateReplay(result.replay);
   const ex=exportMatch(result),fingerprints=await matchFingerprints(result);
   self.postMessage({type:'success',result,ex,fingerprints,timing:{simulationMs:simulated-started,workerMs:performance.now()-started,sentAt:performance.timeOrigin+performance.now()}});
- }catch(e){self.postMessage({type:'failure',failure:{schema:'bb-lab-failure-v1',status:'failure',config:manifest?.config??data.config??null,error:String(e),partial:e.partial??null,diagnostics:e.diagnostics??[]}});}
+ }catch(e){self.postMessage({type:'failure',failure:{schema:'bb-lab-failure-v1',status:'failure',config:manifest?.config??data.config??null,error:String(e),partial:e.partial??null,diagnostics:e.diagnostics??[],v2Diagnostics:e.v2Diagnostics??[],v2xDiagnostics:e.v2xDiagnostics??[],v2xBonusDiagnostics:e.v2xBonusDiagnostics??[]}});}
 };
