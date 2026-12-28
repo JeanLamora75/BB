@@ -42,3 +42,15 @@ test('V2 supports an activated carrier even after earlier preparation',()=>{
 test('V2 post-progression support respects zero budget',()=>{
  assert.deepEqual(chooseOffense(supportView(),new SearchBudget(0),false),{kind:'end',reason:'budget-exhausted'});
 });
+
+import {chooseCorridor} from '../dist/ai/v2/coordination.js';
+test('V2 corridor preparation requires strict progress and respects budget',()=>{
+ const v=supportView();v.players[0].activated=false;v.players[1].cell=cell(11,7);
+ const budget=new SearchBudget(1000);
+ assert.equal(chooseCorridor(v,0,15,budget),null);
+ assert.ok(budget.used<=1000);
+ assert.equal(chooseCorridor(v,0,0,new SearchBudget(0)),null);
+ v.players[1].activated=true;
+ const unavailable=new SearchBudget(1000);
+ assert.equal(chooseCorridor(v,0,0,unavailable),null);assert.equal(unavailable.used,0);
+});
