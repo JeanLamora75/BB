@@ -2,13 +2,13 @@ import { recoveryPriority } from './player-fit.js';
 import { coords } from '../../index.js';
 import { eligible, findPaths, SearchBudget, zones, type Path, type TacticalView } from '../paths.js';
 import { chooseTransfer, type TransferDecision } from './transfer.js';
-import { chooseSupport, choosePostProgressSupport } from './coordination.js';
+import { chooseSupport, choosePostProgressSupport, chooseCorridor } from './coordination.js';
 import { strategicPolicy } from './strategy.js';
 import { analyzeContext, scoringHorizon } from './context.js';
 
 export type OffensiveDecision =
   | TransferDecision
-  | { kind: 'move'; intention: 'SCORE' | 'RECOVER_BALL' | 'ADVANCE_BALL' | 'PROTECT_BALL'; path: Path; horizon: number | null; exposure: number; supportFor?:number }
+  | { kind: 'move'; intention: 'SCORE' | 'RECOVER_BALL' | 'ADVANCE_BALL' | 'PROTECT_BALL' | 'CLEAR_CORRIDOR'; path: Path; horizon: number | null; exposure: number; supportFor?:number }
   | { kind: 'end'; reason: 'blocked' | 'unsupported-context' | 'budget-exhausted' | 'no-useful-action' };
 
 type Candidate = Extract<OffensiveDecision, {kind:'move'}>;
@@ -77,6 +77,13 @@ export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSup
   if(context.possession==='own'&&best?.intention!=='SCORE'){
     const transfer=chooseTransfer(view,budget,best?.path);
     if(transfer)return transfer;
+  }
+  if(allowSupport&&strategy.allowPreparation&&context.possession==='own'&&carrier&&carrier.cell!==null&&best?.intention!=='SCORE'&&budget.remaining>=8){
+    const baseline=best?distance(carrier.cell)-distance(best.path.destination):0;
+    const local=new SearchBudget(Math.floor(budget.remaining/2));
+    const corridor=chooseCorridor(view,carrier.id,baseline,local);
+    for(let n=0;n<local.used;n++)budget.take();
+    if(corridor)return {kind:'move',intention:'CLEAR_CORRIDOR',path:corridor.path,horizon:null,exposure:zones(view,enemy,corridor.destination),supportFor:corridor.destination};
   }
   // Never postpone a scoring attempt or recovery for a support move.
   // Reserve at least half the remaining budget for the carrier's next search.
