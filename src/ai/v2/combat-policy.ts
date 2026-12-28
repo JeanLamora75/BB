@@ -15,6 +15,7 @@ export type BlockChoice=Readonly<{index:number;choices:readonly number[];follow:
 export type CombatPolicyEvent='block-truncated'|'block-fallback'|'block-selected'|'block-reroll'|'continuation-budget'|'continuation-unavailable'|'continuation-declined'|'continuation-selected';
 export type CombatPolicy=Readonly<{
  observe?:(event:CombatPolicyEvent)=>void;
+ combatCap?:Readonly<{paths:number;checks:number;candidates:number}>;
  retry?:(context:ReturnType<typeof retryContext>)=>Retry|null;
  block?:(context:Readonly<{retry:ReturnType<typeof retryContext>;faces:readonly number[];chooser:0|1;choices:readonly BlockChoice[];truncated:boolean}>)=>BlockChoice|'reroll'|null;
  bribe?:(context:ReturnType<typeof bribeContext>)=>boolean|null;
