@@ -1,6 +1,6 @@
 import type {Side} from '../../index.js';
 import {SearchBudget,type MatchContext} from '../paths.js';
-import {TacticalSnapshotSession} from './tactical-snapshot.js';
+import {SnapshotCache} from './snapshot-cache.js';
 import {evaluateSportingState} from './sporting-evaluation.js';
 import type {DecisionNode,ChanceNode,Leaf,AnticipationOutcome} from './anticipation-tree.js';
 
@@ -30,7 +30,7 @@ export function anticipationBounds(match:MatchContext,reference:Side):ValueInter
 export function anticipationEvaluationKey(o:AnticipationOutcome,reference:Side,pathAllowance:number){
  return JSON.stringify([reference,pathAllowance,o.view,o.bribes,o.rerolls,o.matchTerminal,o.scoreIncludesDriveTouchdown]);
 }
-export function evaluateAnticipation(root:DecisionNode|Leaf,match:MatchContext,reference:Side,limits:LeafEvaluationLimits){
+export function evaluateAnticipation(root:DecisionNode|Leaf,match:MatchContext,reference:Side,limits:LeafEvaluationLimits,snapshots=new SnapshotCache()){
  for(const n of Object.values(limits))if(!Number.isSafeInteger(n)||n<0)throw new RangeError('Invalid leaf evaluation budget');
  const bounds=anticipationBounds(match,reference);
  let states=0,paths=0,unknownLeaves=0,partialSnapshots=0,cacheHits=0,cacheMisses=0,savedExpansions=0;
@@ -49,7 +49,7 @@ export function evaluateAnticipation(root:DecisionNode|Leaf,match:MatchContext,r
   cacheMisses++;states++;
   const budget=new SearchBudget(allowance);
   const ball=v.ball,anchor=ball.kind==='held'?v.players.find(p=>p.id===ball.player)?.cell??null:ball.kind==='loose'?ball.cell:null;
-  const snapshot=terminal?null:new TacticalSnapshotSession(v,budget).snapshot(anchor);
+  const snapshot=terminal?null:snapshots.snapshot(v,budget,anchor);
   paths+=budget.used;
   if(snapshot&&(snapshot.own.truncated||snapshot.threat.truncated)){partialSnapshots++;return unknown('partial-snapshot');}
   const e=evaluateSportingState(v,snapshot,{reference,matchTerminal:o.matchTerminal,scoreIncludesDriveTouchdown:o.scoreIncludesDriveTouchdown,bribes:[o.bribes[0]!,o.bribes[1]!]});
@@ -73,5 +73,5 @@ export function evaluateAnticipation(root:DecisionNode|Leaf,match:MatchContext,r
   const upper=partial?bounds.upper:Math.max(...alternatives.map(a=>a.interval.upper));
   return node(Object.freeze({lower,upper}),partial?'partial-decision':'decision',alternatives);
  }
- return Object.freeze({root:visit(root),bounds,reference,calibrated:false,usage:Object.freeze({states,pathExpansions:paths,unknownLeaves,partialSnapshots,cacheHits,cacheMisses,savedExpansions,cacheEntries:cache.size})});
+ return Object.freeze({root:visit(root),bounds,reference,calibrated:false,usage:Object.freeze({states,pathExpansions:paths,unknownLeaves,partialSnapshots,cacheHits,cacheMisses,savedExpansions,cacheEntries:cache.size,snapshotCache:snapshots.usage()})});
 }
