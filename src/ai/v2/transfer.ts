@@ -3,7 +3,8 @@ import {receiverReach} from './player-fit.js';
 import {coords,neighbors,SKILLS} from '../../index.js';
 import {catchThreshold} from '../../match/ball.js';
 import {historicalPassRange,passThreshold,interceptionCandidates,HISTORICAL_PASS_CHART} from '../../match/pass.js';
-import {eligible,zones,findPaths,type TacticalView,type Path,SearchBudget} from '../paths.js';
+import {DecisionPathCache} from './path-cache.js';
+import {eligible,zones,type TacticalView,type Path,SearchBudget} from '../paths.js';
 export type TransferDecision=({kind:'pass'}|{kind:'handoff'})&{intention:'ADVANCE_BALL';player:number;target:number;success:number;advance:number};
 const chance=(n:number,retry:boolean)=>{const p=Math.max(0,Math.min(1,(7-n)/6));return retry?1-(1-p)**2:p;};
 export function chooseTransfer(v:TacticalView,budget:SearchBudget,direct?:Path):TransferDecision|null{
@@ -30,7 +31,7 @@ export function chooseTransfer(v:TacticalView,budget:SearchBudget,direct?:Path):
 
  // Prepare a receiver only when the projected transfer passes the existing
  // reliability policy and no immediate transfer was selected by the caller.
-export function chooseReceiverPreparation(v:TacticalView,budget:SearchBudget,direct?:Path):{path:Path;transfer:TransferDecision}|null{
+export function chooseReceiverPreparation(v:TacticalView,budget:SearchBudget,direct?:Path,cache=new DecisionPathCache()):{path:Path;transfer:TransferDecision}|null{
  if(v.blocked||v.turnover||v.activation||v.bonus||v.ball.kind!=='held'||(v.used.includes('pass')&&v.used.includes('handoff')))return null;
  const id=v.ball.player,carrier=v.players.find(p=>p.id===id);
  if(!carrier||!eligible(v,carrier)||carrier.cell===null||carrier.status!=='standing')return null;
@@ -40,7 +41,7 @@ export function chooseReceiverPreparation(v:TacticalView,budget:SearchBudget,dir
  for(let i=0;i<units.length&&budget.remaining>=4;i++){
   const p=units[i]!;
   const local=new SearchBudget(Math.max(1,Math.floor(budget.remaining/(units.length-i)/3)));
-  const paths=findPaths(v,p.id,local,true,'local');
+  const paths=cache.search(v,p.id,local,true,'local');
   for(let n=0;n<local.used;n++)budget.take();
   for(const path of paths.paths){
    if(budget.remaining<2||!budget.take())break;
