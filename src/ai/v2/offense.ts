@@ -45,19 +45,22 @@ export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSup
   });
   // Reserve receiver evaluations before searching carrier paths.
   const transferReserve=context.possession==='own'?Math.min(Math.floor(budget.remaining/4),view.players.filter(p=>p.side===view.side&&p.id!==context.carrierId&&p.status==='standing'&&p.cell!==null).length):0;
+  // Reserve a bounded share for collective objectives before path expansion.
+  const preparationReserve=allowSupport&&strategy.allowPreparation&&context.possession==='own'?Math.floor((budget.remaining-transferReserve)/3):0;
+  const reserve=transferReserve+preparationReserve;
   const candidates: Candidate[] = [];
   let truncated = false;
   for (let i=0;i<units.length;i++) {
     const p = units[i]!;
-    if (budget.remaining-transferReserve < 2) {truncated=true;break;}
+    if (budget.remaining-reserve < 2) {truncated=true;break;}
     // Reserve work for candidate evaluation and subsequent players.
-    const share = Math.floor((budget.remaining-transferReserve)/(units.length-i));
+    const share = Math.floor((budget.remaining-reserve)/(units.length-i));
     const local = new SearchBudget(Math.max(1,Math.floor(share/2)));
     const result = findPaths(view,p.id,local);
     for(let n=0;n<local.used;n++) budget.take();
     truncated ||= result.exhausted;
     for (const path of result.paths) {
-      if (budget.remaining<=transferReserve || !budget.take()) {truncated=true;break;}
+      if (budget.remaining<=reserve || !budget.take()) {truncated=true;break;}
       if (!path.hasBall || path.success <= 0) continue;
       const goal = distance(path.destination);
       const intention = goal === 0 ? 'SCORE' : context.possession === 'loose' ? 'RECOVER_BALL' : 'ADVANCE_BALL';
@@ -96,9 +99,9 @@ export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSup
     for(let n=0;n<local.used;n++)budget.take();
     if(corridor)return {kind:'move',intention:'CLEAR_CORRIDOR',path:corridor.path,horizon:null,exposure:zones(view,enemy,corridor.destination),supportFor:corridor.destination};
   }
-  if(allowSupport&&strategy.allowPreparation&&context.possession==='own'&&!best&&budget.remaining>=8){
+  if(allowSupport&&strategy.allowPreparation&&context.possession==='own'&&best?.intention!=='SCORE'&&budget.remaining>=8){
     const local=new SearchBudget(Math.floor(budget.remaining/2));
-    const preparation=chooseReceiverPreparation(view,local);
+    const preparation=chooseReceiverPreparation(view,local,best?.path);
     for(let n=0;n<local.used;n++)budget.take();
     if(preparation)return {kind:'move',intention:'PREPARE_RECEIVER',path:preparation.path,horizon:null,exposure:zones(view,enemy,preparation.path.destination),supportFor:preparation.path.destination};
   }
