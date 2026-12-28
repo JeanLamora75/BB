@@ -1,0 +1,47 @@
+import {coords,neighbors,SKILLS} from '../../index.js';
+import {blockPlan,type BlockPlan} from '../../match/block.js';
+import {movementCheck} from '../../match/rules.js';
+import {blockPlayers} from '../block-evaluation.js';
+import {eligible,type Path,type TacticalView} from '../paths.js';
+import {macroContext,validMacroPath,type DestinationEntry,type TerminalMacro} from './macro-actions.js';
+import type {buildDestinationPool} from './destination-pool.js';
+
+export type CombatMacro=Extract<TerminalMacro,{kind:'block'|'blitz'}>&Readonly<{plan:BlockPlan;terminalGfi:number|null;terminalGfiSuccessWithoutReroll:number}>;
+export function generateCombatMacros(view:TacticalView,pool:ReturnType<typeof buildDestinationPool>){
+ const actions:CombatMacro[]=[];
+ const context=macroContext(view);
+ let rejected=0;
+ const blitzAvailable=!view.used.includes('blitz');
+ if(context==='normal'){
+  const board=blockPlayers(view);
+  const enemies=board.filter(p=>p.side!==view.side&&p.standing&&p.cell!==null);
+  const add=(path:Path,entry:DestinationEntry|null,kind:'block'|'blitz')=>{
+   if(!validMacroPath(view,path,true)){rejected++;return;}
+   if(path.hasBall&&coords(path.destination)[0]===view.attackX)return;
+   const actor=view.players.find(p=>p.id===path.player)!;
+   const profile=actor.player.profile,sprint=profile.skills.includes(SKILLS.Sprint);
+   if(kind==='blitz'&&path.spent>=profile.ma+(sprint?3:2))return;
+   const gfi=kind==='blitz'?movementCheck(profile.ag,0,0,path.spent,profile.ma,sprint,view.weather).gfi:null;
+   const projected=board.map(p=>p.id===path.player?{...p,cell:path.destination,standing:true,tackle:true}:p);
+   for(const target of enemies){
+    if(!neighbors(path.destination).includes(target.cell!))continue;
+    const plan=blockPlan(projected,path.player,target.id);
+    const common={player:path.player,path,movementCost:path.spent,movementSuccess:path.success,destination:entry,searchTruncated:entry?.candidate.searchTruncated??false,target:target.id,plan:Object.freeze({...plan,offensive:Object.freeze([...plan.offensive]),defensive:Object.freeze([...plan.defensive])}),terminalGfi:gfi,terminalGfiSuccessWithoutReroll:gfi===null?1:(7-gfi)/6};
+    if(kind==='block')actions.push(Object.freeze({...common,kind:'block',resource:null,terminalCost:0}));
+    else actions.push(Object.freeze({...common,kind:'blitz',resource:'blitz',terminalCost:1}));
+   }
+  };
+  for(const p of view.players){
+   if(!eligible(view,p)||p.status!=='standing'||p.cell===null)continue;
+   const path:Path=Object.freeze({player:p.id,destination:p.cell,steps:Object.freeze([]),spent:0,success:1,hasBall:view.ball.kind==='held'&&view.ball.player===p.id});
+   add(path,null,'block');
+   if(blitzAvailable)add(path,null,'blitz');
+  }
+  if(blitzAvailable)for(const entry of pool.entries){
+   const path=entry.candidate.path;
+   if(!path.steps.length||entry.candidate.player!==path.player||entry.candidate.at!==path.destination){rejected++;continue;}
+   add(path,entry,'blitz');
+  }
+ }
+ return Object.freeze({actions:Object.freeze(actions),diagnostics:Object.freeze({context,blitzAvailable,rejected,searchTruncated:pool.diagnostics.searchTruncated,selectionTruncated:pool.diagnostics.selectionTruncated})});
+}
