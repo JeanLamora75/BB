@@ -14,7 +14,11 @@ import type {PlanProgress} from './collective-plan.js';
 
 export type ExperimentalLimits=Readonly<{offense:OffensiveLimits;defense:DefensiveLimits;budget?:ComputationCounts;fallback?:Partial<ComputationCounts>}>;
 export type ExperimentalState=Readonly<{driveId:string;memory:OffensiveMemory|null;plans:readonly PlanProgress[]}>;
-export function experimentalDecision(d:Drive,match:MatchContext,state:ExperimentalState,limits:ExperimentalLimits,parent?:ComputationBudget){
+export function combatReplayAllowance(ledger:ComputationBudget,replays:number){
+ const divisor=Math.max(1,replays);
+ return {paths:Math.min(64,Math.floor(ledger.remaining('paths')/(divisor+1))),checks:Math.min(512,Math.floor(ledger.remaining('checks')/(divisor+1))),candidates:Math.min(512,Math.floor(ledger.remaining('candidates')/(divisor+1)))};
+}
+export function experimentalDecision(d:Drive,match:MatchContext,state:ExperimentalState,limits:ExperimentalLimits,parent?:ComputationBudget,combatCap?:{paths:number;checks:number;candidates:number}){
  const view={...d.tacticalView(),match};
  const context=macroContext(view);
  if(context==='turnover')return {status:'selected' as const,action:{kind:'end-turn',reason:'turnover'} as MacroAction,state,detail:null};
@@ -26,7 +30,7 @@ export function experimentalDecision(d:Drive,match:MatchContext,state:Experiment
  const continuation=ledger?.child({paths:Math.min(64,Math.floor(ledger.remaining('paths')/8))});
  const push=ledger?.child({checks:Math.floor(ledger.remaining('checks')/8),candidates:Math.floor(ledger.remaining('candidates')/8)});
  const projectionEvents:Partial<Record<CombatPolicyEvent,number>>={};
- const policy={...experimentalCombatPolicy,continuationLedger:continuation,pushLedger:push,observe:(event:CombatPolicyEvent)=>{projectionEvents[event]=(projectionEvents[event]??0)+1;}};
+ const policy={...experimentalCombatPolicy,combatCap,continuationLedger:continuation,pushLedger:push,observe:(event:CombatPolicyEvent)=>{projectionEvents[event]=(projectionEvents[event]??0)+1;}};
  const requested=limits.fallback??{paths:256,states:1,candidates:64,checks:256};
  const fallback=ledger?.child(Object.fromEntries(COMPUTATION_KINDS.map(k=>[k,Math.min((requested as Partial<ComputationCounts>)[k]??0,Math.ceil(ledger.remaining(k)/3))])));
  try{
@@ -53,12 +57,13 @@ export function experimentalDecision(d:Drive,match:MatchContext,state:Experiment
 export function experimentalStep(d:Drive,match:MatchContext,state:ExperimentalState,limits:ExperimentalLimits,parent?:ComputationBudget){
  // Reserve actual execution before hypothetical branches can consume the turn budget.
  const ledger=parent??(limits.budget?new ComputationBudget(limits.budget):undefined);
- const executionScope=ledger?.child({paths:Math.min(experimentalCombatPolicy.pathBudget??64,Math.ceil(ledger.remaining('paths')/8)),checks:Math.min(512,Math.ceil(ledger.remaining('checks')/8)),candidates:Math.min(512,Math.ceil(ledger.remaining('candidates')/8))});
+ const combatCap=ledger?combatReplayAllowance(ledger,Math.max(limits.offense.tree.perAction.replays,limits.defense.tree.perAction.replays)):undefined;
+ const executionScope=ledger&&combatCap?ledger.child(combatCap):undefined;
  try{
-  const decision=experimentalDecision(d,match,state,limits,ledger);
+  const decision=experimentalDecision(d,match,state,limits,ledger,combatCap);
   if(!decision.action)return {...decision,execution:null};
   const executionEvents:Partial<Record<CombatPolicyEvent,number>>={};
   const execution=executeMacro(d,decision.action,match,{...experimentalCombatPolicy,continuationLedger:executionScope,pushLedger:executionScope,observe:event=>{executionEvents[event]=(executionEvents[event]??0)+1;}});
-  return {...decision,execution,executionEvents:Object.freeze({...executionEvents}),executionBudget:executionScope?.snapshot()??null};
+  return {...decision,execution,combatCap,executionEvents:Object.freeze({...executionEvents}),executionBudget:executionScope?.snapshot()??null};
  }finally{executionScope?.close();}
 }
