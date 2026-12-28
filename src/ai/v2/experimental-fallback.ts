@@ -34,6 +34,15 @@ export function tacticalFallback(view:TacticalView,scope:ComputationBudget,bribe
   else if(a.kind==='move'&&a.outcomes.includes('recover'))value=80*p;
   else if(a.kind==='move'&&a.path.hasBall&&entry&&entry.candidate.progress>0)value=30*p+entry.candidate.progress;
   else if(a.kind==='move'&&p>=0.9){
+   if(a.path.hasBall&&entry?.carrier){
+    const c=entry.carrier;
+    const relief=c.originZones-c.destinationZones;
+    if(relief>0&&entry.candidate.progress>=-2)value=Math.max(value,p*(10+4*relief+Math.min(3,c.nearbyProtectors.length)));
+   }
+   if(!a.path.hasBall&&entry?.support){
+    const improvement=Math.max(0,...entry.support.blockChanges.map(b=>b.after-b.before));
+    if(improvement>0&&entry.support.protectionGain>=0)value=Math.max(value,p*(8+3*improvement));
+   }
    if(entry?.support?.roles.some(r=>r==='protect-carrier'||r==='clear-carrier-lane'))value=12*p;
    if(entry?.defense?.roles.some(r=>r==='pressure-carrier'||r==='mark-receiver'||r==='screen'))value=Math.max(value,10*p);
    if(ball.kind==='loose'&&anchor!==null&&distance(a.path.destination,anchor)<distance(actor.cell,anchor))value=Math.max(value,9*p);
@@ -50,7 +59,8 @@ export function tacticalFallback(view:TacticalView,scope:ComputationBudget,bribe
     const turnover=1-approach+approach*risk;
     const attacksCarrier=ball.kind==='held'&&ball.player===target.id;
     const nearBall=anchor!==null&&distance(target.cell,anchor)<=2;
-    if(turnover<=(attacksCarrier?0.35:0.18))value=approach*knock*(attacksCarrier?65:nearBall?24:12)-20*turnover-(a.kind==='blitz'&&!attacksCarrier?3:0);
+    const opensLane=holder?.cell!=null&&holder.side===view.side&&nearBall&&Math.abs(coords(target.cell)[0]-view.attackX)<Math.abs(coords(holder.cell)[0]-view.attackX);
+    if(turnover<=(attacksCarrier?0.35:0.18))value=approach*knock*(attacksCarrier?65:opensLane?32:nearBall?24:12)-20*turnover-(a.kind==='blitz'&&!attacksCarrier?3:0);
    }
   }
   else if((a.kind==='pass'||a.kind==='handoff')&&'receiverZones' in a&&'interceptors' in a){
@@ -58,9 +68,12 @@ export function tacticalFallback(view:TacticalView,scope:ComputationBudget,bribe
    if(receiver&&receiver.cell!==null&&a.path.hasBall&&a.receiverZones===0&&a.interceptors.length===0){
     const gain=Math.abs(coords(actor.cell)[0]-view.attackX)-Math.abs(coords(receiver.cell)[0]-view.attackX);
     // Conservative ranking proxy, not a calibrated transfer probability.
-    if(gain>0&&p>=0.9&&(!a.receiverActivated||coords(receiver.cell)[0]===view.attackX)){
+    const enemy=view.side===0?1:0;
+    const originZones=snapshot.geometry.cells[a.path.destination]!.zones[enemy].length;
+    const protective=gain>=-1&&originZones>0&&!a.receiverActivated;
+    if((gain>0||protective)&&p>=0.9&&(!a.receiverActivated||coords(receiver.cell)[0]===view.attackX)){
      const quality=a.kind==='handoff'?0.8:('passThreshold' in a&&typeof a.passThreshold==='number'?Math.max(0,Math.min(1,(7-a.passThreshold)/6))*0.8:0);
-     if(quality>=0.6)value=p*quality*(coords(receiver.cell)[0]===view.attackX?90:18+gain);
+     if(quality>=0.6)value=p*quality*(coords(receiver.cell)[0]===view.attackX?90:gain>0?18+gain:10+Math.min(3,originZones)*3);
     }
    }
   }
