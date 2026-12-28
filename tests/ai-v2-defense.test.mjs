@@ -223,3 +223,19 @@ test('V2 blocker approaches forward flank on offense and defended goal on defens
   }
  }
 });
+
+test('V2 blitzer advances on offense and closes distance on defense',()=>{
+ const unit=(id,side,x,y,role)=>({id,side,cell:cell(x,y),status:'standing',activated:false,player:{profile:{role,ma:6,ag:3,st:3,skills:[]}}});
+ for(const attackX of [25,0]){
+  const x=n=>attackX===25?n:25-n;
+  for(const own of [true,false]){
+   const carrier=unit(own?0:16,own?0:1,x(10),7,'thrower');
+   const p=unit(1,0,x(own?10:20),10,'blitzer');
+   const v={...view(x(10),attackX),blocked:false,turnover:false,activation:null,weather:'nice',ball:{kind:'held',player:carrier.id},players:[carrier,p]};
+   const d=chooseReposition(v,new SearchBudget(20));
+   assert.equal(d?.path.player,1);
+   assert.equal(d.path.success,1);
+   assert.ok((d.path.destination%26-p.cell%26)*(attackX===25?1:-1)*(own?1:-1)>0);
+  }
+ }
+});
