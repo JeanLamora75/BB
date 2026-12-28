@@ -43,7 +43,7 @@ export type CampaignFailure={id:string;status:'failure';error:string;phase:strin
 export type CampaignResult=CampaignSuccess|CampaignFailure;
 export async function runCampaignCase(c:CampaignCase):Promise<CampaignResult>{
  try{
-  const m=labManifest(c.config),r=simulateMatch(m.teams,m.config.levels,m.config.seed,m.config.receiver,undefined,m.config.turnsPerHalf);
+  const m=labManifest(c.config),r=simulateMatch(m.teams,m.config.levels,m.config.seed,m.config.receiver,undefined,m.config.turnsPerHalf,undefined,m.config.versions?{versions:m.config.versions,...(m.config.v2Budgets?{v2Budgets:m.config.v2Budgets}:{})}:undefined);
   validateReplay(r.replay);
   return {id:c.id,status:'success',score:r.score,turns:r.turns,expanded:r.expanded,turnovers:r.statistics.teams.map(t=>t.turnovers),touchdowns:r.statistics.teams.map(t=>t.touchdowns),frames:r.replay.j2.frames.length,fingerprint:(await matchFingerprints(r)).combined,manifestHash:await hashCanonical(m)};
  }catch(e){return {id:c.id,status:'failure',error:e instanceof Error?e.message:String(e),phase:e instanceof MatchDiagnosticError?e.phase:null,step:e instanceof MatchDiagnosticError?e.step:null,partial:e instanceof MatchDiagnosticError?e.partial:null,diagnostics:e instanceof MatchDiagnosticError?e.diagnostics:[]};}
