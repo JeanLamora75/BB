@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {cell} from '../dist/index.js';
+import {SearchBudget} from '../dist/ai/paths.js';
+import {blitzContinuation} from '../dist/ai/v2/blitz-continuation.js';
+const actor={id:1,side:0,cell:cell(10,7),status:'standing',activated:true,spent:7,dodgeUsed:false,leapUsed:false,player:{profile:{ma:6,ag:3,skills:[]}}};
+const view={side:0,attackX:25,activation:{id:1,action:'blitz'},blitzDone:true,blocked:false,closed:false,landing:false,bonus:false,turnover:false,scorer:null,weather:'nice',ball:{kind:'held',player:1},players:[actor]};
+test('resolved blitz retains only remaining movement',()=>{const r=blitzContinuation(view,new SearchBudget(100));assert.equal(r.remaining,1);assert.equal(r.finishAllowed,true);assert.ok(r.paths.length>0);assert.ok(r.paths.every(p=>p.additionalCost===1&&p.path.spent===8));});
+test('pending or unused blitz cannot continue',()=>{for(const v of [{...view,blocked:true},{...view,blitzDone:false},{...view,turnover:true}])assert.equal(blitzContinuation(v,new SearchBudget(100)).available,false);});
+test('exhausted movement still permits finishing',()=>{const r=blitzContinuation({...view,players:[{...actor,spent:8}]},new SearchBudget(100));assert.equal(r.remaining,0);assert.equal(r.finishAllowed,true);assert.equal(r.paths.length,0);});
+test('zero search budget is explicit',()=>{const r=blitzContinuation(view,new SearchBudget(0));assert.equal(r.truncated,true);assert.equal(r.paths.length,0);});
