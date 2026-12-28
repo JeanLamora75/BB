@@ -108,6 +108,20 @@ export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSup
     for(let n=0;n<local.used;n++)budget.take();
     if(corridor)return {kind:'move',intention:'CLEAR_CORRIDOR',path:corridor.path,horizon:null,exposure:zones(view,enemy,corridor.destination),supportFor:corridor.destination};
   }
+  const earlyBreach=Boolean(strategy.allowPreparation&&carrier&&carrier.cell!==null&&best?.intention!=='SCORE'&&mobility?.state==='needs-clearance'&&(mobility.enemyObstructions.length>0||mobility.markedForwardCells.length>0)&&(!best||best.path.success<1||distance(carrier.cell)-distance(best.path.destination)<=1)&&budget.remaining>=16);
+  if(earlyBreach&&carrier&&carrier.cell!==null){
+    const baseline=best?.path.success===1?distance(carrier.cell)-distance(best.path.destination):0;
+    const local=new SearchBudget(Math.floor(budget.remaining/2));
+    const attack=chooseBreachAttack(view,local,baseline,strategy.attackMinimum,strategy.turnoverMaximum,cache);
+    for(let n=0;n<local.used;n++)budget.take();
+    if(attack)return attack;
+    if(allowSupport&&budget.remaining>=16){
+      const assistBudget=new SearchBudget(Math.floor(budget.remaining/3));
+      const assist=chooseBreachSupport(view,assistBudget,baseline,strategy.attackMinimum,strategy.turnoverMaximum,cache);
+      for(let n=0;n<assistBudget.used;n++)budget.take();
+      if(assist)return {kind:'move',intention:'PREPARE_BREACH',path:assist.path,horizon:null,exposure:zones(view,enemy,assist.path.destination),supportFor:assist.attacker,breachTarget:assist.target};
+    }
+  }
   if(context.possession==='own'&&best?.intention!=='SCORE'){
     const acceptable=(transfer:TransferDecision)=>!best||transfer.kind==='handoff'||!tactic||tactic.parameters.passing===null||
       (strategy.accelerate?transfer.advance:transfer.advance*(0.5+tactic.parameters.passing/100))>=distance(carrier!.cell!)-distance(best.path.destination);
@@ -132,7 +146,7 @@ export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSup
     for(let n=0;n<local.used;n++)budget.take();
     if(preparation)return {kind:'move',intention:'PREPARE_RECEIVER',path:preparation.path,horizon:null,exposure:zones(view,enemy,preparation.path.destination),supportFor:preparation.path.destination};
   }
-  if(strategy.allowPreparation&&context.possession==='own'&&carrier&&carrier.cell!==null&&best?.intention!=='SCORE'&&budget.remaining>=16){
+  if(!earlyBreach&&strategy.allowPreparation&&context.possession==='own'&&carrier&&carrier.cell!==null&&best?.intention!=='SCORE'&&budget.remaining>=16){
     const baseline=best?distance(carrier.cell)-distance(best.path.destination):0;
     const local=new SearchBudget(Math.floor(budget.remaining/2));
     const attack=chooseBreachAttack(view,local,baseline,strategy.attackMinimum,strategy.turnoverMaximum,cache);
