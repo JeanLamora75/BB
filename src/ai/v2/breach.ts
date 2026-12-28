@@ -1,5 +1,5 @@
 import {coords,neighbors} from '../../index.js';
-import {eligible,zones,SearchBudget,type TacticalView} from '../paths.js';
+import {eligible,zones,findPaths,SearchBudget,type Path,type TacticalView} from '../paths.js';
 
 export type BreachTarget=Readonly<{
  target:number;
@@ -42,4 +42,66 @@ export function analyzeBreaches(view:TacticalView,budget:SearchBudget):readonly 
   if(coverageReduction>0)targets.push({target:p.id,cell,releasedCells:releasedCells.sort((a,b)=>a-b),coverageReduction,adjacentToCarrier:neighbors(origin).includes(cell)});
  }
  return targets.sort((a,b)=>b.releasedCells.length-a.releasedCells.length||b.coverageReduction-a.coverageReduction||a.target-b.target);
+}
+
+import {carrierBlockOdds} from './defense.js';
+export type BreachAttack =
+ | {kind:'block';intention:'OPEN_BREACH';player:number;target:number;success:number;turnover:number}
+ | {kind:'blitz';intention:'OPEN_BREACH';path:Path;target:number;success:number;turnover:number};
+
+// Compare a conditional knockdown projection against actual known progress.
+// Keep the fallen defender on its square; real pushes are resolved by Drive.
+export function chooseBreachAttack(view:TacticalView,budget:SearchBudget,baseline:number,minimum:number,maximum:number):BreachAttack|undefined{
+ if(view.ball.kind!=='held')return;
+ const id=view.ball.player,carrier=view.players.find(p=>p.id===id);
+ if(!carrier||carrier.cell===null)return;
+ const origin=carrier.cell,distance=(at:number)=>Math.abs(coords(at)[0]-view.attackX);
+ const local=new SearchBudget(Math.floor(budget.remaining/4));
+ const targets=analyzeBreaches(view,local);
+ for(let i=0;i<local.used;i++)budget.take();
+ let best:BreachAttack|undefined,value=0;
+ const actors=view.players.filter(p=>p.id!==id&&eligible(view,p)).sort((a,b)=>a.id-b.id);
+ const evaluate=(actor:typeof actors[number],target:typeof actors[number],path?:Path)=>{
+  if(budget.remaining<4||!budget.take())return;
+  const projected:TacticalView=path?{...view,players:view.players.map(p=>p.id===actor.id?{...p,cell:path.destination,status:'standing' as const}:p)}:view;
+  const a=projected.players.find(p=>p.id===actor.id)!;
+  const odds=carrierBlockOdds(projected,a,target);
+  const probability=path?.success??1,success=probability*odds.success,turnover=1-probability+probability*odds.turnover;
+  if(success<minimum||turnover>maximum+1e-9)return;
+  const fallen:TacticalView={...projected,players:projected.players.map(p=>p.id===target.id?{...p,status:'prone' as const}:p.id===actor.id?{...p,activated:true}:p)};
+  const check=new SearchBudget(Math.floor(budget.remaining/2));
+  const routes=findPaths(fallen,id,check,true);
+  for(let i=0;i<check.used;i++)budget.take();
+  for(const route of routes.paths){
+   if(!budget.take())break;
+   if(!route.hasBall||route.success!==1)continue;
+   const gain=distance(origin)-distance(route.destination)-baseline;
+   if(gain<=0||gain*success<=value)continue;
+   value=gain*success;
+   best=path?{kind:'blitz',intention:'OPEN_BREACH',path,target:target.id,success,turnover}:{kind:'block',intention:'OPEN_BREACH',player:actor.id,target:target.id,success,turnover};
+  }
+ };
+ for(const t of targets){
+  const target=view.players.find(p=>p.id===t.target)!;
+  for(const actor of actors){
+   if(budget.remaining<4)break;
+   if(actor.status==='standing'&&neighbors(actor.cell!).includes(t.cell))evaluate(actor,target);
+  }
+ }
+ if(best||view.used.includes('blitz'))return best;
+ for(const actor of actors){
+  if(budget.remaining<8)break;
+  const search=new SearchBudget(Math.floor(budget.remaining/3));
+  const paths=findPaths(view,actor.id,search,true,'local');
+  for(let i=0;i<search.used;i++)budget.take();
+  for(const path of paths.paths){
+   if(!budget.take())break;
+   if(!path.steps.length||path.hasBall||path.spent>=actor.player.profile.ma||path.success<0.75)continue;
+   for(const t of targets){
+    if(!budget.take())break;
+    if(neighbors(path.destination).includes(t.cell))evaluate(actor,view.players.find(p=>p.id===t.target)!,path);
+   }
+  }
+ }
+ return best;
 }
