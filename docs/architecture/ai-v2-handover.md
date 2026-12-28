@@ -391,3 +391,7 @@ complementary.ts d5719191 : chooseAttritionSupport, possession tenue, paire atta
 ### V2.23.3 — Sélection tactique des adversaires
 
 complementary.ts 3aef3cbc : attritionTargetValue plafonnée 4, attaque bonus couloir avant profondeur 0..4 largeur +/-2 et contact porteur, défense porteur adverse +4, protecteurs adjacents +1.5, receveurs/coureurs/blitzeurs à distance MA de l'en-but défendu +2, bloqueurs/blitzeurs +0.5. Bonus pondéré probabilité mise au sol, ajouté au classement existant sans modifier seuils ni moteur. Test 29a001b8 symétrie couloir/menace/porteur écrit non exécuté. Heuristique géométrique, pas de chemin garanti ni probabilité de sortie, coefficients provisoires ; soutien conserve classement antérieur. Prochain V2.23.4 supériorité numérique. Aucun test PC ni recherche externe.
+
+### V2.23.4 — Exploitation du rapport numérique
+
+complementary.ts 34e7f698 : numericalBalance compte unités sur terrain (cell non null, y compris au sol/sonnées). Avantage >=2 rayon couverture 6, déficit >=2 rayon 3, sinon 4 ; bonus 0.5 delta couverture unique vers en-but pertinent, en déficit ajoute rapprochement du ballon. Appliqué aux repositionnements complémentaires déjà utiles, sans changer légalité, seuils blocage ni priorité principale. Test comptage 8e6d6e94 écrit non exécuté ; effet positionnel à valider. Limites : effectif présent et non disponibilité immédiate, pas de répartition globale, une case, seuils provisoires. V2.23 initial terminé, validation différée. Prochain V2.24 cage mobile et brèches. Aucun test PC ni recherche externe.
