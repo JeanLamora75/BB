@@ -1,3 +1,4 @@
+import {offensivePreferences,offensivePositionPreference} from './offensive-tactics.js';
 import { recoveryPriority } from './player-fit.js';
 import { coords } from '../../index.js';
 import { eligible, findPaths, SearchBudget, zones, type Path, type TacticalView } from '../paths.js';
@@ -28,6 +29,8 @@ export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSup
     return {kind:'end',reason:diagnostic.truncated||!budget.remaining?'budget-exhausted':'no-useful-action'};
   }
   const strategy=strategicPolicy(context);
+  const tactic=offensivePreferences(view);
+  const advanceMinimum=tactic&&!strategy.accelerate?Math.max(strategy.advanceMinimum,0.5+(50-tactic.parameters.risk)/200):strategy.advanceMinimum;
   const enemy = view.side === 0 ? 1 : 0;
   const distance = (at:number) => Math.abs(coords(at)[0] - view.attackX);
   const ball = view.ball;
@@ -57,7 +60,7 @@ export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSup
       const intention = goal === 0 ? 'SCORE' : context.possession === 'loose' ? 'RECOVER_BALL' : 'ADVANCE_BALL';
       if (intention === 'ADVANCE_BALL' && goal >= distance(p.cell!)) continue;
       // Initial conservative risk policy; urgent scoring can accept more risk.
-      if(path.success < (intention==='SCORE'?strategy.scoreMinimum:intention==='RECOVER_BALL'?strategy.recoveryMinimum:strategy.advanceMinimum))continue;
+      if(path.success < (intention==='SCORE'?strategy.scoreMinimum:intention==='RECOVER_BALL'?strategy.recoveryMinimum:advanceMinimum))continue;
       candidates.push({kind:'move',intention,path,
         horizon:scoringHorizon(goal,0,p.player.profile.ma),
         exposure:zones(view,enemy,path.destination)});
@@ -69,14 +72,19 @@ export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSup
     return Number(certainScore(b))-Number(certainScore(a)) ||
       rank(a)-rank(b) ||
       (strategy.accelerate&&a.intention==='ADVANCE_BALL'&&b.intention==='ADVANCE_BALL'?distance(a.path.destination)-distance(b.path.destination):0) || b.path.success-a.path.success ||
-      (a.horizon??Infinity)-(b.horizon??Infinity) || a.exposure-b.exposure ||
+      (a.horizon??Infinity)-(b.horizon??Infinity) ||
+      (tactic&&a.intention==='ADVANCE_BALL'&&b.intention==='ADVANCE_BALL'?
+       (distance(a.path.destination)-distance(b.path.destination))*tactic.parameters.tempo/100+
+       offensivePositionPreference(view,b.path.destination,b.exposure)-offensivePositionPreference(view,a.path.destination,a.exposure):0) ||
+      a.exposure-b.exposure ||
       distance(a.path.destination)-distance(b.path.destination) ||
       a.path.spent-b.path.spent || a.path.player-b.path.player || a.path.destination-b.path.destination;
   });
   const best=candidates[0];
   if(context.possession==='own'&&best?.intention!=='SCORE'){
     const transfer=chooseTransfer(view,budget,best?.path);
-    if(transfer)return transfer;
+    if(transfer&&(!best||transfer.kind==='handoff'||!tactic||tactic.parameters.passing===null||
+      transfer.advance*(0.5+tactic.parameters.passing/100)>=distance(carrier!.cell!)-distance(best.path.destination)))return transfer;
   }
   if(allowSupport&&strategy.allowPreparation&&context.possession==='own'&&carrier&&carrier.cell!==null&&best?.intention!=='SCORE'&&budget.remaining>=8){
     const baseline=best?distance(carrier.cell)-distance(best.path.destination):0;
