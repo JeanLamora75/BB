@@ -1,3 +1,4 @@
+import type {ComputationBudget} from './computation-budget.js';
 import {coords} from '../../index.js';
 import {eligible,type TacticalView} from '../paths.js';
 import {macroContext,validMacroPath,type DestinationEntry} from './macro-actions.js';
@@ -8,7 +9,7 @@ import {createCollectivePlan,type CollectiveTask,type PlanProgress} from './coll
 
 export type DefensivePlan=Readonly<{plan:PlanProgress;kind:'pressure-cover'|'recover-cover'|'dislodge-recover';first:DestinationEntry|CombatMacro;conditional:true;gain:number}>;
 const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,v]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-v));};
-export function generateCollectiveDefense(view:TacticalView,entries:readonly DestinationEntry[],combat:readonly CombatMacro[],limit=64,pairLimit=4096){
+export function generateCollectiveDefense(view:TacticalView,entries:readonly DestinationEntry[],combat:readonly CombatMacro[],limit=64,pairLimit=4096,ledger?:ComputationBudget){
  for(const n of [limit,pairLimit])if(!Number.isSafeInteger(n)||n<0)throw new RangeError('Invalid defensive limit');
  const out:DefensivePlan[]=[];let examined=0,truncated=false;
  const finish=()=>{
@@ -30,7 +31,7 @@ export function generateCollectiveDefense(view:TacticalView,entries:readonly Des
   const plan=createCollectivePlan({id,side:view.side,half:view.match!.half,turn:view.match!.turns[view.side],objective:kind==='pressure-cover'?'prevent-score':'recover',primary:tasks[0]!.actor,tasks});
   out.push(Object.freeze({plan,kind,first,conditional:true,gain}));
  };
- const spend=()=>{if(examined>=pairLimit){truncated=true;return false;}examined++;return true;};
+ const spend=()=>{if(examined>=pairLimit||ledger&&!ledger.take('checks')){truncated=true;return false;}examined++;return true;};
  const noLoss=(d:NonNullable<DestinationEntry['defense']>)=>!d.lostLanes.length&&!d.lostReceivers.length&&!d.lostPasses.length&&d.carrierPressureGain>=0;
  const coverGain=(d:NonNullable<DestinationEntry['defense']>)=>d.coveredLanes.length+d.markedReceivers.length+d.coveredPasses.length;
  const condition=holder?{kind:'ball-held' as const,player:holder.id}:{kind:'ball-loose' as const};
