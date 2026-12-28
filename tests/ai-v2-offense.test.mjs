@@ -171,3 +171,26 @@ test('V2 selects a certain assist that unlocks a previously unsafe block',()=>{
  const block=chooseBreachAttack(projected,new SearchBudget(12000),0,0.6,1/6);
  assert.equal(block?.kind,'block');assert.equal(block.target,16);
 });
+
+import {DecisionPathCache} from '../dist/ai/v2/path-cache.js';
+test('V2 path cache reuses identical truncated searches without charging expansions',()=>{
+ const v=view(10),cache=new DecisionPathCache();
+ const a=new SearchBudget(8),b=new SearchBudget(8);
+ const first=cache.search(v,1,a,true,'local'),second=cache.search(v,1,b,true,'local');
+ assert.equal(first.exhausted,true);
+ assert.deepEqual(second,{...first,expanded:0});
+ assert.equal(b.used,0);assert.equal(cache.hits,1);assert.equal(cache.savedExpansions,a.used);
+ for(const [board,limit,mode,orientation] of [[v,9,true,'local'],[{...v},8,true,'local'],[v,8,false,'local'],[v,8,true,'objective']]){
+  const budget=new SearchBudget(limit);cache.search(board,1,budget,mode,orientation);assert.ok(budget.used>0);
+ }
+ assert.equal(cache.hits,1);
+});
+test('V2 path cache reuses complete results only within compatible budgets',()=>{
+ const v=view(24),cache=new DecisionPathCache();
+ v.players[0].player.profile.ma=1;
+ const a=new SearchBudget(100),first=cache.search(v,1,a,true);
+ assert.equal(first.exhausted,false);assert.ok(first.expanded>1);
+ const small=new SearchBudget(1);assert.equal(cache.search(v,1,small,true).exhausted,true);
+ const large=new SearchBudget(200);assert.deepEqual(cache.search(v,1,large,true),{...first,expanded:0});
+ assert.equal(large.used,0);assert.equal(cache.hits,1);
+});
