@@ -65,7 +65,7 @@ export function playExperimentalTurn(d:Drive,context:()=>MatchContext,initial:Ex
    const settled=sameTurn(next)&&macroContext(after)==='normal';
    state=Object.freeze({...state,plans:settled?updatePlans(step,after):[],memory:settled?observeOffense(state.memory,offensiveContext(after,state.driveId).observation):state.memory});
    if(action.kind==='end-turn'||!sameTurn(next)||after.closed||after.scorer!==null){reason=step.execution.reason;break;}
-   if(step.execution.reason==='blocked'||step.execution.reason==='invalidated'&&!after.players.some(p=>p.id===action.player&&p.activated)){reason=step.execution.reason;break;}
+   if(step.execution.reason==='blocked'||step.execution.reason==='invalidated'&&action.kind!=='end-turn'&&!after.players.some(p=>p.id===action.player&&p.activated)){reason=step.execution.reason;break;}
    if(!after.turnover&&macroContext(after)!=='normal'){reason=macroContext(after);break;}
   }
  }finally{ledger.close();}
