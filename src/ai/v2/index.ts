@@ -95,9 +95,9 @@ export function playTurnV2(d: Drive, budget: SearchBudget, match?: MatchContext,
     preferredBreach=undefined;
     const plannedReceiver=preferredReceiver,plannedCorridor=preferredCorridor;
     preferredReceiver=undefined;preferredCorridor=undefined;
+    const cache=new DecisionPathCache();
     const search=(limit:number)=>{
       const local=new SearchBudget(limit);
-      const cache=new DecisionPathCache();
       const selected=enemy?chooseDefense(context,local,!prepared):chooseOffense(context,local,!prepared,cache,plannedBreach,plannedReceiver,plannedCorridor,exploitOpening,situation.possession==='own'?stalledTurns:0,exploitReception,!redistributionUsed);
       for(let n=0;n<local.used;n++)budget.take();
       searchAttempts.push({limit,used:local.used,outcome:selected.kind==='end'?selected.reason:'action-found',...(!enemy?{cache:{misses:cache.misses,hits:cache.hits,savedExpansions:cache.savedExpansions}}:{})});
