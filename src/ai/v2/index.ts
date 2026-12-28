@@ -20,6 +20,7 @@ export type OffensiveTurnResult = Readonly<{
     'budget-exhausted' | 'no-useful-action' | 'invalidated' | 'safety-limit' | 'bonus-deferred' | 'exception';
   error?:string;
   searchStop?: 'global-exhausted' | 'search-truncated' | 'no-useful-action';
+  participation: Readonly<{eligible:number;activated:number;rate:number|null;interrupted:boolean}>;
   used: number;
   decisions: readonly OffensiveTrace[];
 }>;
@@ -38,6 +39,9 @@ export function decisionAllowance(remaining:number,initial:number,available:numb
 export function playTurnV2(d: Drive, budget: SearchBudget, match?: MatchContext): OffensiveTurnResult {
   const side=d.side, bonus=d.bonusActive, start=budget.used,initial=budget.remaining;
   const decisions: OffensiveTrace[]=[];
+  const initialView=d.tacticalView();
+  const initialEligible=new Set(initialView.players.filter(p=>eligible(initialView,p)).map(p=>p.id));
+  const activated=new Set<number>();
   const tactic=match?.tactic;
   const neutralMatch: MatchContext | undefined = match ? (({tactic: _tactic, ...rest}) => rest)(match) : undefined;
   let prepared=false;
@@ -45,7 +49,7 @@ export function playTurnV2(d: Drive, budget: SearchBudget, match?: MatchContext)
   let preferredBreach:{attacker:number;target:number}|undefined;
   let preferredReceiver:number|undefined,preferredCorridor:number|undefined;
   const result=(ended:boolean,reason:OffensiveTurnResult['reason']):OffensiveTurnResult =>
-    ({ended,reason,used:budget.used-start,decisions,...(tactic?{strategyId:tactic.strategyId}:{}),
+    ({ended,reason,participation:{eligible:initialEligible.size,activated:activated.size,rate:initialEligible.size?activated.size/initialEligible.size:null,interrupted:reason==='score'||reason==='turnover'||reason==='phase-change'},used:budget.used-start,decisions,...(tactic?{strategyId:tactic.strategyId}:{}),
       ...(reason==='budget-exhausted'?{searchStop:budget.remaining===0?'global-exhausted' as const:'search-truncated' as const}:reason==='no-useful-action'?{searchStop:'no-useful-action' as const}:{})});
   try {
   for(let i=0;i<32;i++){
@@ -101,6 +105,8 @@ export function playTurnV2(d: Drive, budget: SearchBudget, match?: MatchContext)
       if(decision.intention==='PREPARE_RECEIVER'){followUp='receiver';preferredReceiver=decision.path.player;}
       if(decision.intention==='CLEAR_CORRIDOR'&&'supportFor' in decision)preferredCorridor=decision.supportFor;
     }
+    const actor='path' in decision?decision.path.player:decision.player;
+    if(initialEligible.has(actor)&&d.tacticalView().players.some(p=>p.id===actor&&p.activated))activated.add(actor);
     if(execution.reason==='score'||execution.reason==='phase-change') return result(true,execution.reason);
     if(execution.reason==='blocked') return result(false,'blocked');
     if(execution.reason==='turnover'){
