@@ -512,3 +512,6 @@ Commit 18dae7e : fallback valorise porteur p>=.9 réduisant zones avec recul <=2
 
 ### V2.38.9.5a — Audit phases spéciales et touchback
 Audit match.ts : engagement et retombée communs, bonus V2 historique pour V2X, transitions session réglementaires. 2736213 : choix touchback V2X parmi options légales, score historique moins 4 par adversaire debout adjacent ; sélection selon version réceptionnaire session. V1/V2 inchangées par défaut. Heuristique non calibrée, camp effectif à vérifier pour événements atypiques, aucune modification des jets de réception ni du moteur. Suite .5b engagement high-kick et audit bonus. Aucun test/build/benchmark/web.
+
+### V2.38.9.5b — Chandelle
+6d4164d : V2X classe les joueurs éligibles à la chandelle par AG*6 + Catch*4 + MA, départage ID ; mapping roster side*16+index conforme lineup.ts. V1/V2 gardent ordre ID. Contrat highKick vérifié dans kickoff-spatial.ts (case libre, joueur non marqué, camp réceptionnaire). Score provisoire sans calcul exact réception ni protection après déplacement. Surprise et défense parfaite restent politiques historiques sans choix supplémentaire. Bonus reste V2 historique, à traiter .5c. Aucun test/build/benchmark/web.
