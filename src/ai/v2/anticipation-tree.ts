@@ -1,3 +1,4 @@
+import type {CombatPolicy} from './combat-policy.js';
 import type {Drive} from '../../match/drive.js';
 import type {MatchContext,TacticalView} from '../paths.js';
 import type {MacroAction} from './macro-actions.js';
@@ -52,7 +53,7 @@ export function mergeTerminalOutcomes(outcomes:Projection['outcomes']){
  }
  return merged;
 }
-export function buildAnticipationTree(source:Drive,match:MatchContext,actions:readonly MacroAction[]|CandidateBatch,nextActions:ContinuationActions,limits:TreeLimits){
+export function buildAnticipationTree(source:Drive,match:MatchContext,actions:readonly MacroAction[]|CandidateBatch,nextActions:ContinuationActions,limits:TreeLimits,policy?:CombatPolicy){
  for(const n of [limits.depth,limits.nodes,limits.replays,limits.perAction.replays,limits.perAction.drawsPerReplay,limits.perAction.frontier,limits.width??8,limits.continuations??8])if(!Number.isSafeInteger(n)||n<0)throw new RangeError('Invalid anticipation limit');
  if(limits.depth>3)throw new RangeError('Experimental depth exceeds three');
  let nodes=0,replays=0,continuationsSkipped=0,mergedOutcomes=0;
@@ -108,6 +109,6 @@ export function buildAnticipationTree(source:Drive,match:MatchContext,actions:re
   }
   return Object.freeze({kind:'decision',mass,depth,alternatives:Object.freeze(alternatives),omittedActions:available.length-alternatives.length,generationIncomplete});
  }
- const root=decision((action,budget)=>projectContinuableAction(source,action,budget,match),actions,1,0,null,limits.nodes,limits.replays);
+ const root=decision((action,budget)=>projectContinuableAction(source,action,budget,match,policy),actions,1,0,null,limits.nodes,limits.replays);
  return Object.freeze({root,usage:Object.freeze({expandedNodes:nodes,replays,continuationsSkipped,mergedOutcomes}),reference});
 }
