@@ -52,8 +52,24 @@ export function chooseReposition(view:TacticalView,budget:SearchBudget):Extract<
   const receiver=own&&tacticalRole(p)==='receiver';
   for(const to of neighbors(at)){
    if(!budget.take())return best;
-   if(occupancy(view,to)||zones(view,enemy,to)>0||(ball.kind==='loose'&&to===ball.cell))continue;
+   if(occupancy(view,to)||(ball.kind==='loose'&&to===ball.cell))continue;
+   const blocker=carrier!==undefined&&tacticalRole(p)==='blocker';
+   if(!blocker&&zones(view,enemy,to)>0)continue;
    const before=distance(at,anchor),after=distance(to,anchor);
+   if(blocker){
+    // Entering a tackle zone from an unmarked square requires no dodge.
+    // Prefer a forward flank rather than occupying the carrier's central lane.
+    const [ax,ay]=coords(anchor),[tx,ty]=coords(to),[px,py]=coords(at);
+    const direction=(view.attackX===25?1:-1)*(own?1:-1);
+    const position=(x:number,y:number)=>{
+     const depth=(x-ax)*direction;
+     return 2*Math.max(0,4-Math.abs(depth-2))+Math.max(0,3-Math.abs(y-ay))-(own&&y===ay?3:0);
+    };
+    const contact=zones(view,enemy,to);
+    const gain=position(tx,ty)-position(px,py)+Math.min(2,contact);
+    if(gain>0)consider({player:p.id,destination:to,steps:[{kind:'step',to}],spent:1,success:1,hasBall:false},gain+tacticalFit(p).blocking/10,'REPOSITION');
+    continue;
+   }
    if(receiver){
     const range=historicalPassRange(anchor,to);
     if(range===null||view.weather==='blizzard'&&(range==='long'||range==='bomb'))continue;
