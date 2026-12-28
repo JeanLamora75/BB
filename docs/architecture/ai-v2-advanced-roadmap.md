@@ -494,3 +494,6 @@ Commit 18dae7e : fallback valorise porteur p>=.9 réduisant zones avec recul <=2
 
 ### V2.38.9.3d — Revue ciblée du repli
 51686dd : gain transfert depuis case de lâcher réelle, conservation maximum score soutien, progression ordinaire porteur seuil .9, relevage porteur seul non valorisé par bonus générique. dc5a991 : extraction score sortie pression ; f0c517b : deux tests unitaires préparés (latéral/recul, risque/recul excessif/pression inchangée). Tests intégrés cage, soutien, transfert, fin de tour restent à préparer ; seuil .9 peut exclure progression nécessaire en urgence, à calibrer. Fin certifiée selon modèle conservée, fin incertaine sans alternative reste possible. .3 non qualifiée, poursuivre .3e scénarios intégrés. Aucun build/test/benchmark/web.
+
+### V2.38.9.3e — Scénarios de classement
+1278dc8 extrait rankFallbackActions sans modifier le classement, 81f836f prépare trois fixtures synthétiques sur candidats fournis : dégagement latéral, soutien améliorant blocage, absence d'action utile (null, pas de fin forcée). Ce ne sont pas des tests intégrés moteur : légalité, génération, transfert protecteur, brèche réelle et cage multi-tours restent à couvrir. Premier passage de développement .3 terminé, validation et dette résiduelle à reprendre .10 ; prochaine .4 après accord. Aucun test/build/benchmark/web.
