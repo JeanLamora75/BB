@@ -112,11 +112,12 @@ export function playTurnV2(d: Drive, budget: SearchBudget, match?: MatchContext)
     if(decision.kind==='end'&&decision.reason==='budget-exhausted'&&retry>0)
       decision=search(retry);
     if(decision.kind==='end'&&(decision.reason==='budget-exhausted'||decision.reason==='no-useful-action')&&budget.remaining>0&&available>0){
-      const local=new SearchBudget(budget.remaining);
+      const local=new SearchBudget(Math.min(budget.remaining,Math.max(9,available*9)));
       const selected=chooseReposition(context,local)??chooseAttritionBlock(context,local);
       for(let n=0;n<local.used;n++)budget.take();
-      searchAttempts.push({limit:local.limit,used:local.used,outcome:selected?'action-found':local.remaining?'no-useful-action':'budget-exhausted'});
+      searchAttempts.push({limit:local.limit,used:local.used,outcome:selected?'action-found':budget.remaining===0||local.remaining===0?'budget-exhausted':'no-useful-action'});
       if(selected)decision=selected;
+      else decision={kind:'end',reason:budget.remaining===0||local.remaining===0?'budget-exhausted':'no-useful-action'};
     }
     const budgetAfter=budget.remaining;
     if(decision.kind==='end'){
