@@ -1,4 +1,5 @@
 import {coords,neighbors} from '../../index.js';
+import {tacticalRole,tacticalFit} from './player-fit.js';
 import {DecisionPathCache} from './path-cache.js';
 import {zones,eligible,findPaths,SearchBudget,type Path,type TacticalView} from '../paths.js';
 
@@ -28,11 +29,15 @@ export function assessSupport(view:TacticalView,carrierId:number,destination:num
  return {destination,adjacentEnemies:zones(projected,enemy,destination),occupiedCorners,openCorners,coveredApproaches,exposedApproaches:approaches.length-coveredApproaches};
 }
 
-export function chooseSupport(view:TacticalView,carrier:Path,budget:SearchBudget,diagnostic?:{truncated:boolean},cache=new DecisionPathCache()):Path|null {
+export function chooseSupport(view:TacticalView,carrier:Path,budget:SearchBudget,diagnostic?:{truncated:boolean},cache=new DecisionPathCache(),rebuild=false):Path|null {
  const base=assessSupport(view,carrier.player,carrier.destination);
- if(base.exposedApproaches===0||base.openCorners.length===0)return null;
+ if(base.exposedApproaches===0||(!rebuild&&base.openCorners.length===0))return null;
+ const [cx,cy]=coords(carrier.destination);
+ const direction=view.attackX===25?1:-1;
+ const destinations=rebuild?neighbors(carrier.destination).filter(at=>{const [x,y]=coords(at);return !view.players.some(p=>p.cell===at)&&!(y===cy&&(x-cx)*direction>0);}):base.openCorners;
  const reserved=new Set([carrier.destination,...carrier.steps.flatMap(s=>s.kind==='stand'?[]:[s.to])]);
- const units=view.players.filter(p=>p.id!==carrier.player&&eligible(view,p)).sort((a,b)=>a.id-b.id);
+ const priority=(p:TacticalView['players'][number])=>tacticalRole(p)==='receiver'?0:tacticalRole(p)==='blocker'||tacticalRole(p)==='support'?2:1;
+ const units=view.players.filter(p=>p.id!==carrier.player&&eligible(view,p)).sort((a,b)=>(rebuild?priority(b)-priority(a)||tacticalFit(b).blocking-tacticalFit(a).blocking:0)||a.id-b.id);
  let best:Path|null=null,bestGain=0;
  for(let i=0;i<units.length&&budget.remaining>=2;i++){
   const p=units[i]!;
@@ -42,10 +47,12 @@ export function chooseSupport(view:TacticalView,carrier:Path,budget:SearchBudget
   for(let n=0;n<local.used;n++)budget.take();
   for(const path of paths.paths){
    if(!budget.take()){if(diagnostic)diagnostic.truncated=true;break;}
-   if(path.success!==1||!path.steps.length||reserved.has(path.destination)||!base.openCorners.includes(path.destination))continue;
+   if(path.success!==1||!path.steps.length||reserved.has(path.destination)||!destinations.includes(path.destination)||rebuild&&zones(view,view.side===0?1:0,path.destination)>0)continue;
    const projected:TacticalView={...view,players:view.players.map(q=>q.id===p.id?{...q,cell:path.destination,status:'standing' as const}:q)};
    const next=assessSupport(projected,carrier.player,carrier.destination);
-   const gain=base.exposedApproaches-next.exposedApproaches;
+   const improvement=base.exposedApproaches-next.exposedApproaches;
+   if(improvement<=0)continue;
+   const gain=improvement+(rebuild?0.2*priority(p):0);
    if(gain>bestGain||(gain===bestGain&&gain>0&&best&&path.spent<best.spent)){best=path;bestGain=gain;}
   }
  }
@@ -59,7 +66,7 @@ export function choosePostProgressSupport(view:TacticalView,budget:SearchBudget,
  const id=view.ball.player;
  const carrier=view.players.find(p=>p.id===id&&p.side===view.side&&p.activated&&p.status==='standing');
  if(!carrier||carrier.cell===null)return null;
- return chooseSupport(view,{player:id,destination:carrier.cell,steps:[],spent:0,success:1,hasBall:true},budget,diagnostic,cache);
+ return chooseSupport(view,{player:id,destination:carrier.cell,steps:[],spent:0,success:1,hasBall:true},budget,diagnostic,cache,true);
 }
 
 // Clear an allied obstruction immediately ahead of the carrier. Verify a
