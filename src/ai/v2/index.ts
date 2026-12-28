@@ -39,9 +39,8 @@ export function decisionAllowance(remaining:number,initial:number,available:numb
 // complementary selector is available; both phases share one hard budget.
 export const PARTICIPATION_TARGET=0.8;
 export const COMPLEMENTARY_SHARE=0.4;
-export function participationBudget(initial:number,remaining:number,eligibleAtStart:number,available:number,urgent:boolean){
+export function participationBudget(initial:number,remaining:number,eligibleAtStart:number,activated:number,available:number,urgent:boolean){
  const target=Math.ceil(eligibleAtStart*PARTICIPATION_TARGET);
- const activated=Math.max(0,eligibleAtStart-available);
  const missing=Math.max(0,target-activated);
  const reserve=urgent||missing===0||available===0?0:Math.min(remaining,Math.floor(initial*COMPLEMENTARY_SHARE));
  return {target,missing,reserve,primary:remaining-reserve,complementary:remaining};
