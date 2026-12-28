@@ -10,7 +10,7 @@ export class ComputationBudget {
  private readonly limits:ComputationCounts;
  private closed=false;
  private children=0;
- constructor(limits:ComputationCounts,private readonly release?: (used:ComputationCounts)=>void){
+ constructor(limits:ComputationCounts,private readonly release?: (used:ComputationCounts,denied:ComputationCounts)=>void){
   for(const k of COMPUTATION_KINDS)validate(limits[k]);
   this.limits=Object.freeze({...limits});
  }
@@ -20,21 +20,29 @@ export class ComputationBudget {
   if(n>this.remaining(k)){this.denied[k]++;return false;}
   this.spent[k]+=n;return true;
  }
+ takeAll(request:Partial<ComputationCounts>){
+  if(this.closed)throw new Error('Closed computation budget');
+  for(const k of COMPUTATION_KINDS)validate(request[k]??0);
+  const denied=COMPUTATION_KINDS.filter(k=>(request[k]??0)>this.remaining(k));
+  if(denied.length){for(const k of denied)this.denied[k]++;return false;}
+  for(const k of COMPUTATION_KINDS)this.spent[k]+=request[k]??0;
+  return true;
+ }
  child(request:Partial<ComputationCounts>){
   if(this.closed)throw new Error('Closed computation budget');
   const allowance=zero();
   for(const k of COMPUTATION_KINDS){const n=request[k]??0;validate(n);allowance[k]=Math.min(n,this.remaining(k));}
   for(const k of COMPUTATION_KINDS)this.reserved[k]+=allowance[k];
   this.children++;
-  return new ComputationBudget(allowance,used=>{
-   for(const k of COMPUTATION_KINDS){this.reserved[k]-=allowance[k];this.spent[k]+=used[k];}
+  return new ComputationBudget(allowance,(used,denied)=>{
+   for(const k of COMPUTATION_KINDS){this.reserved[k]-=allowance[k];this.spent[k]+=used[k];this.denied[k]+=denied[k];}
    this.children--;
   });
  }
  close(){
   if(this.closed)return;
   if(this.children)throw new Error('Outstanding child budgets');
-  this.closed=true;this.release?.(Object.freeze({...this.spent}));
+  this.closed=true;this.release?.(Object.freeze({...this.spent}),Object.freeze({...this.denied}));
  }
  snapshot(){
   const remaining=zero();for(const k of COMPUTATION_KINDS)remaining[k]=this.remaining(k);
