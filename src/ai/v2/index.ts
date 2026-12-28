@@ -3,7 +3,7 @@ import {DecisionPathCache} from './path-cache.js';
 import type { Drive } from '../../match/drive.js';
 import { SearchBudget, eligible, type MatchContext } from '../paths.js';
 import { chooseOffense, type OffensiveDecision } from './offense.js';
-import {chooseReposition,chooseAttritionBlock} from './complementary.js';
+import {chooseReposition,chooseAttritionBlock,chooseAttritionSupport} from './complementary.js';
 import { chooseDefense, analyzeThreat, type DefensiveDecision } from './defense.js';
 import { analyzeContext } from './context.js';
 import { executeDefensiveBlock, executeOffensiveMove, executeTransfer, type ExecutionResult } from './executor.js';
@@ -113,7 +113,7 @@ export function playTurnV2(d: Drive, budget: SearchBudget, match?: MatchContext)
       decision=search(retry);
     if(decision.kind==='end'&&(decision.reason==='budget-exhausted'||decision.reason==='no-useful-action')&&budget.remaining>0&&available>0){
       const local=new SearchBudget(Math.min(budget.remaining,Math.max(9,available*9)));
-      const selected=urgent?chooseReposition(context,local)??chooseAttritionBlock(context,local):chooseAttritionBlock(context,local)??chooseReposition(context,local);
+      const selected=urgent?chooseReposition(context,local)??chooseAttritionBlock(context,local):chooseAttritionBlock(context,local)??chooseAttritionSupport(context,local)??chooseReposition(context,local);
       for(let n=0;n<local.used;n++)budget.take();
       searchAttempts.push({limit:local.limit,used:local.used,outcome:selected?'action-found':budget.remaining===0||local.remaining===0?'budget-exhausted':'no-useful-action'});
       if(selected)decision=selected;
