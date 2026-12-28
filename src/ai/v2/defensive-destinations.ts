@@ -52,7 +52,7 @@ export function classifyDefensiveDestinations(view:TacticalView,set:DestinationS
   if(coveredPasses.length)roles.push('cover-pass');
   if(recoveryDistance<=2&&recoveryDistance<distance(from,anchor)&&zones(projected,enemy,to)===0)roles.push('recovery-ready');
   if(map&&distance(from,anchor)<=2&&distance(to,anchor)>2&&carrierPressureGain===0&&lostLanes.length===0&&lostReceivers.length===0&&lostPasses.length===0&&(coveredLanes.length||markedReceivers.length||coveredPasses.length))roles.push('redistribute');
-  if(!roles.length)continue;
+  if(!roles.length&&carrierPressureGain===0&&!coveredLanes.length&&!lostLanes.length&&!lostReceivers.length&&!lostPasses.length)continue;
   out.push(Object.freeze({candidate,roles:Object.freeze(roles),carrierPressureGain,coveredLanes,lostLanes,markedReceivers,lostReceivers,coveredPasses,lostPasses,recoveryDistance}));
  }
  return Object.freeze(out);
