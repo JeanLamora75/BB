@@ -459,3 +459,7 @@ Vérifié src/index.ts : cell=y*26+x, coords inverse, bornes 26x15, assertions %
 ### V2.27.1b — Tests complémentaires
 
 tests/ai-v2-redistribution.test.mjs 7bcb49fa : cinq tests (réception arrière et gain net certain dans deux orientations, transmission alternative handoff activée/désactivée, disponibilité/démarquage et budgets déterministes, pression flanc symétrique, priorité TD en stagnation critique et suivi réception, refus exécuteur bloc attrition porteur). Fixtures synthétiques ; pas de test match complet ni garde boucle intégrée, aucun test exécuté. Prochain V2.27.2 validation groupée via scripts/bb-ai-v2-validate.ps1 après récupération main, sans benchmark initial ; corriger erreurs éventuelles avant validation sportive. Aucun test PC demandé à cette étape ni recherche externe.
+
+### V2.27.2 — Validation groupée, correction en cours
+
+Premier build utilisateur TS2339 SKILLS.Guard absent ; correction c83ec100 retire référence sans modifier LRB6. Deuxième build réussi, distribution 8734ed994b47, 100 tests, 99 réussis, 1 échec, 0 ignoré, 6687 ms. Échec défense ligne 222 déplacement longitudinal bloqueur : score de position plafonné à zéro hors bande cible, incitation longitudinale perdue. complementary.ts 47b76e77 remplace score tronqué par distance pondérée négative au placement cible, conserve pénalité axe central et bonus contact. Test inchangé. Correction non exécutée, nouvelle validation groupée requise avant benchmark. Aucun benchmark lancé.
