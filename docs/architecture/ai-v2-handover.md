@@ -271,3 +271,7 @@ Test Drive réel ajouté (a5a293da1910c22d1fac1c9b2b31d33aaa41c1e3) : setup lég
 ### V2.17.6b — Préparation validation groupée
 
 Fixture Drive utilise instantiate pour effectifs (5a301081f3c21e6e42d920625bae8824091ae9d2). Test positif assistance certaine puis sélection blocage sur projection (29017f442e8fb4f64eee470e967b03ea38b151e6), 73 tests écrits, non exécutés. Audit signatures executor, carrierBlockOdds et blockPlan effectué. Le test positif reste à confirmer ; ne démontre pas une séquence complète réelle ni sélection blitz positive. Prochaine validation groupée : synchroniser main, powershell -NoProfile -ExecutionPolicy Bypass -File scripts/bb-ai-v2-validate.ps1 ; corriger erreurs éventuelles avant benchmark. Aucun changement V1/LRB6, aucune recherche web. Ne pas promouvoir V2 avant résultats sportifs.
+
+### V2.17.6c — Validation partielle
+
+Compilation réussie, 72/73 tests réussis (6042 ms), seul échec fixture Drive au touchback : #resumeAfterLanding appelle #onBonusEnd absent. Correction fixture uniquement : onBonusEnd:()=>0 (66abc7b4861df92b2c52285cb7af2eac785c62e2). Aucun changement moteur. Tous les tests de sélection collective et non-régression V1 passent. Relancer uniquement tests V2 après synchronisation, compilation déjà réussie et aucun TS modifié. Benchmark suspendu jusqu'à validation complète.
