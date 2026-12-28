@@ -7,6 +7,7 @@ import type {CombatMacro} from './combat-macros.js';
 
 const faces:readonly BlockFace[]=[0,1,2,2,3,4];
 export function blockDistribution(plan:BlockPlan,aSkills:readonly number[],bSkills:readonly number[],attackerSide:0|1){
+ if(![1,2,3].includes(plan.dice))throw new RangeError('Invalid block dice');
  const outcomes=Object.freeze(([0,1,2,3,4] as const).map(f=>Object.freeze(blockOutcome(f,aSkills,bSkills))));
  const rolls:{faces:readonly BlockFace[];probability:number}[]=[];
  const visit=(prefix:BlockFace[])=>{
