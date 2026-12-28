@@ -470,3 +470,6 @@ Allocation ceil(solde / max(1,acteurs éligibles)) sur huit dimensions (3449665)
 
 ### V2.38.9.2b — Familles et urgence
 Macro pool : parts roulantes candidats/checks par mouvement, combat, transfert si ballon propre/libre et ressource, faute si disponible ; restitution finally (b02c614). Urgence provisoire : première activation du dernier tour de mi-temps, double part plafonnée au solde (38d6db9,4b26f84), test préparé (73db718). Limites : partage bloc/blitz et passe/handoff interne non garanti, destination pool en amont peut épuiser quota, petits budgets et repli restent à traiter, urgence ne mesure pas menace immédiate. .2 ouverte. Aucun test/build/benchmark/web.
+
+### V2.38.9.2c — Protection des quotas en amont
+Destination pool limité au tiers inférieur des candidats/checks disponibles, restitution finally, régénération et fallback (df05b71,9ff9f9f). Quotas candidats internes bloc/blitz et passe/handoff moitié supérieure/inférieure lorsque deux types disponibles (bd9205a,82b519e), filtrage cibles pertinentes avant checks composites. Limites : quota impair 1 favorise bloc/passe, quotas inutilisés internes non réattribués, checks peuvent encore épuiser avant blitz mobile, scans filtres non débités, petits budgets peuvent ne produire aucune destination. Repli terminal .3, adaptation et tests .2d. Aucun test/build/benchmark/web.
