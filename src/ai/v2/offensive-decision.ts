@@ -38,9 +38,9 @@ export function decideOffense(source:Drive,match:MatchContext,driveId:string,mem
   if(ball.kind!=='held'||!v.players.some(p=>p.id===ball.player&&p.side===v.side))return {preferred:[],plans:[],incomplete:false};
   if(states>=limits.enrichmentStates){skipped++;return {preferred:[],plans:[],incomplete:true};}
   states++;
-  const progress=offensiveProgress(v,actions),protection=offensiveProtection(v,actions,{checks:limits.protectionChecks,plans:limits.protectionPlans});
+  const progress=offensiveProgress(v,actions),protection=offensiveProtection(v,actions,{checks:limits.protectionChecks,plans:limits.protectionPlans},limits.regeneration.ledger);
   const opening=offensiveOpenings(v,actions,combat,entries,limits.opening),flanks=offensiveFlanks(v,actions,limits.flanks),transfer=offensiveTransfers(v,transfers,limits.transfers);
-  const receiver=generateCollectiveOffense(v,entries,limits.receiverPlans);
+  const receiver=generateCollectiveOffense(v,entries,limits.receiverPlans,limits.regeneration.ledger);
   const prepared=receiver.candidates.filter(c=>c.kind==='receiver-transfer');
   const preparationActions=prepared.flatMap(c=>actions.filter(a=>a.kind==='move'&&a.path===c.first.candidate.path));
   const advance=progress.intents.filter(i=>i.progress>0).map(i=>i.action);
