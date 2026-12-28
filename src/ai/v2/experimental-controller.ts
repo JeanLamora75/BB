@@ -1,4 +1,4 @@
-import {ComputationBudget,type ComputationCounts} from './computation-budget.js';
+import {COMPUTATION_KINDS,ComputationBudget,type ComputationCounts} from './computation-budget.js';
 import {reserveDecision,chargeDecision,forfeitUnreportedDecision} from './experimental-budget.js';
 import {tacticalFallback} from './experimental-fallback.js';
 import {experimentalCombatPolicy} from './experimental-combat-policy.js';
@@ -24,7 +24,8 @@ export function experimentalDecision(d:Drive,match:MatchContext,state:Experiment
  const ledger=parent??(limits.budget?new ComputationBudget(limits.budget):null);
  const continuation=ledger?.child({paths:Math.min(64,Math.floor(ledger.remaining('paths')/8))});
  const policy=continuation?{...experimentalCombatPolicy,continuationLedger:continuation}:experimentalCombatPolicy;
- const fallback=ledger?.child(limits.fallback??{paths:256,states:1,candidates:64,checks:256});
+ const requested=limits.fallback??{paths:256,states:1,candidates:64,checks:256};
+ const fallback=ledger?.child(Object.fromEntries(COMPUTATION_KINDS.map(k=>[k,Math.min((requested as Partial<ComputationCounts>)[k]??0,Math.ceil(ledger.remaining(k)/3))])));
  try{
   const run=<T extends OffensiveLimits|DefensiveLimits>(configured:T,decide:(bounded:T)=>ReturnType<typeof decideOffense>|ReturnType<typeof decideDefense>)=>{
    if(!ledger)return decide(configured);
