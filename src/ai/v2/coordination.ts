@@ -95,3 +95,31 @@ export function chooseCorridor(view:TacticalView,carrierId:number,baseline:numbe
  }
  return best;
 }
+
+export type CageMobility=Readonly<{
+ state:'open'|'needs-clearance'|'blocked';
+ forwardCells:readonly number[];
+ safeForwardCells:readonly number[];
+ alliedObstructions:readonly number[];
+ enemyObstructions:readonly number[];
+ markedForwardCells:readonly number[];
+ support:SupportGeometry;
+}>;
+
+// Local diagnosis only: no assertion that a full legal path exists.
+export function assessCageMobility(view:TacticalView):CageMobility|null{
+ if(view.ball.kind!=='held')return null;
+ const id=view.ball.player;
+ const carrier=view.players.find(p=>p.id===id&&p.side===view.side&&p.status==='standing');
+ if(!carrier||carrier.cell===null)return null;
+ const origin=carrier.cell,enemy=view.side===0?1:0;
+ const goal=(at:number)=>Math.abs(coords(at)[0]-view.attackX);
+ const forwardCells=neighbors(origin).filter(c=>goal(c)<goal(origin));
+ const alliedObstructions=forwardCells.filter(c=>view.players.some(p=>p.side===view.side&&p.cell===c));
+ const enemyObstructions=forwardCells.filter(c=>view.players.some(p=>p.side===enemy&&p.cell===c));
+ const markedForwardCells=forwardCells.filter(c=>zones(view,enemy,c)>0);
+ const safeForwardCells=zones(view,enemy,origin)>0?[]:forwardCells.filter(c=>!view.players.some(p=>p.cell===c)&&!markedForwardCells.includes(c));
+ const movableAlly=alliedObstructions.some(c=>view.players.some(p=>p.cell===c&&eligible(view,p)));
+ const state=safeForwardCells.length?'open':movableAlly||enemyObstructions.length||markedForwardCells.length?'needs-clearance':'blocked';
+ return {state,forwardCells,safeForwardCells,alliedObstructions,enemyObstructions,markedForwardCells,support:assessSupport(view,id,origin)};
+}
