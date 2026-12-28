@@ -19,7 +19,7 @@ export type OffensiveDecision =
 type Candidate = Extract<OffensiveDecision, {kind:'move'}>;
 
 // Pure selection. Probabilities are conditional path estimates, not engine guarantees.
-export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSupport=true,cache=new DecisionPathCache(),preferredBreach?:{attacker:number;target:number},preferredReceiver?:number,preferredCorridor?:number,exploitOpening=false): OffensiveDecision {
+export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSupport=true,cache=new DecisionPathCache(),preferredBreach?:{attacker:number;target:number},preferredReceiver?:number,preferredCorridor?:number,exploitOpening=false,stalledTurns=0): OffensiveDecision {
   if (view.blocked || view.turnover) return {kind:'end',reason:'blocked'};
   const context = analyzeContext(view);
   if (view.bonus || view.activation || (context.possession !== 'own' && context.possession !== 'loose'))
@@ -89,7 +89,7 @@ export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSup
   });
   const best=candidates[0];
   // Re-evaluate the real board after clearance; never assume a knockdown.
-  if(exploitOpening&&context.possession==='own'&&best?.intention!=='SCORE'){
+  if((exploitOpening||stalledTurns>=1)&&context.possession==='own'&&best?.intention!=='SCORE'){
     const safe=candidates.filter(c=>c.intention==='ADVANCE_BALL'&&c.path.success===1&&c.exposure===0)
       .sort((a,b)=>distance(a.path.destination)-distance(b.path.destination)||a.path.spent-b.path.spent||a.path.destination-b.path.destination);
     const route=safe[0];
@@ -108,7 +108,7 @@ export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSup
     if(attack)return attack;
   }
   const mobility=context.possession==='own'?assessCageMobility(view):null;
-  const earlyClearance=Boolean(allowSupport&&strategy.allowPreparation&&carrier&&carrier.cell!==null&&best?.intention!=='SCORE'&&mobility?.state==='needs-clearance'&&mobility.alliedObstructions.length>0&&(!best||best.path.success<1||distance(carrier.cell)-distance(best.path.destination)<=1)&&budget.remaining>=8);
+  const earlyClearance=Boolean(stalledTurns<2&&allowSupport&&strategy.allowPreparation&&carrier&&carrier.cell!==null&&best?.intention!=='SCORE'&&mobility?.state==='needs-clearance'&&mobility.alliedObstructions.length>0&&(!best||best.path.success<1||distance(carrier.cell)-distance(best.path.destination)<=1)&&budget.remaining>=8);
   if(earlyClearance&&carrier&&carrier.cell!==null){
     const baseline=best?.path.success===1?distance(carrier.cell)-distance(best.path.destination):0;
     const local=new SearchBudget(Math.floor(budget.remaining/2));
@@ -116,7 +116,7 @@ export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSup
     for(let n=0;n<local.used;n++)budget.take();
     if(corridor)return {kind:'move',intention:'CLEAR_CORRIDOR',path:corridor.path,horizon:null,exposure:zones(view,enemy,corridor.destination),supportFor:corridor.destination};
   }
-  const earlyBreach=Boolean(strategy.allowPreparation&&carrier&&carrier.cell!==null&&best?.intention!=='SCORE'&&mobility?.state==='needs-clearance'&&(mobility.enemyObstructions.length>0||mobility.markedForwardCells.length>0)&&(!best||best.path.success<1||distance(carrier.cell)-distance(best.path.destination)<=1)&&budget.remaining>=16);
+  const earlyBreach=Boolean(stalledTurns<2&&strategy.allowPreparation&&carrier&&carrier.cell!==null&&best?.intention!=='SCORE'&&mobility?.state==='needs-clearance'&&(mobility.enemyObstructions.length>0||mobility.markedForwardCells.length>0)&&(!best||best.path.success<1||distance(carrier.cell)-distance(best.path.destination)<=1)&&budget.remaining>=16);
   if(earlyBreach&&carrier&&carrier.cell!==null){
     const baseline=best?.path.success===1?distance(carrier.cell)-distance(best.path.destination):0;
     const local=new SearchBudget(Math.floor(budget.remaining/2));
@@ -169,7 +169,7 @@ export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSup
   }
   // Never postpone a scoring attempt or recovery for a support move.
   // Reserve at least half the remaining budget for the carrier's next search.
-  if(allowSupport&&strategy.allowPreparation&&(!tactic||tactic.parameters.protection>=50||tactic.parameters.cohesion>=50)&&best?.intention==='ADVANCE_BALL'&&best.path.success===1&&context.turnsRemaining!==1&&budget.remaining>=8){
+  if(stalledTurns===0&&allowSupport&&strategy.allowPreparation&&(!tactic||tactic.parameters.protection>=50||tactic.parameters.cohesion>=50)&&best?.intention==='ADVANCE_BALL'&&best.path.success===1&&context.turnsRemaining!==1&&budget.remaining>=8){
     const local=new SearchBudget(Math.floor(budget.remaining/2));
     const support=chooseSupport(view,best.path,local,undefined,cache);
     for(let n=0;n<local.used;n++)budget.take();
