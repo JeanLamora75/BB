@@ -24,6 +24,10 @@ function projectMatchActionInternal(source:Drive,action:MacroAction,limits:Proje
  const paths=Math.min(policy?.combatCap?.paths??64,Math.floor((policy?.continuationLedger?.remaining('paths')??0)/divisor));
  const checks=Math.min(policy?.combatCap?.checks??512,Math.floor((policy?.pushLedger?.remaining('checks')??0)/divisor));
  const candidates=Math.min(policy?.combatCap?.candidates??512,Math.floor((policy?.pushLedger?.remaining('candidates')??0)/divisor));
+ // Reject underfunded combat before creating a projection fork or consuming a replay.
+ if(!combatProjectionQualified(action.kind,policy?.combatCap,{paths,checks,candidates})){
+  return Object.freeze({outcomes:Object.freeze([] as {probability:number;result:ProjectedOutcome}[]),replays:0,draws:0,completedMass:0,omittedMass:1,frontierOmittedMass:0,drawOmittedMass:0,pendingMass:1,complete:false});
+ }
  return exploreProjection<ProjectedOutcome>(source,(fork,clock)=>{
   if(!clock)throw new Error('Missing projection clock');
   const continuationScope=policy?.continuationLedger?.child({paths});
