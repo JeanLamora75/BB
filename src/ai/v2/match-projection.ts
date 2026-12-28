@@ -17,9 +17,9 @@ function projectMatchActionInternal(source:Drive,action:MacroAction,limits:Proje
  const factory=()=>TurnClock.forProjection(original.half,initial.side,original.turns,original.score,original.turnsPerHalf!);
  // Freeze per-replay allowances before exploring any dice branch.
  const divisor=Math.max(1,limits.replays);
- const paths=Math.floor((policy?.continuationLedger?.remaining('paths')??0)/divisor);
- const checks=Math.floor((policy?.pushLedger?.remaining('checks')??0)/divisor);
- const candidates=Math.floor((policy?.pushLedger?.remaining('candidates')??0)/divisor);
+ const paths=Math.min(policy?.combatCap?.paths??64,Math.floor((policy?.continuationLedger?.remaining('paths')??0)/divisor));
+ const checks=Math.min(policy?.combatCap?.checks??512,Math.floor((policy?.pushLedger?.remaining('checks')??0)/divisor));
+ const candidates=Math.min(policy?.combatCap?.candidates??512,Math.floor((policy?.pushLedger?.remaining('candidates')??0)/divisor));
  return exploreProjection<ProjectedOutcome>(source,(fork,clock)=>{
   if(!clock)throw new Error('Missing projection clock');
   const continuationScope=policy?.continuationLedger?.child({paths});
