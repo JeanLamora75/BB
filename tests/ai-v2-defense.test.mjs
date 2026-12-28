@@ -155,3 +155,18 @@ test('V2 defensive catalogue differentiates width, depth and intention',()=>{
  assert.equal(tacticalDefenseOrder(withDefense('off_axial')),null);
  assert.equal(defensiveLaneWeight(view(16),cell(8,7),8,16),2);
 });
+
+import {chooseAttritionBlock} from '../dist/ai/v2/complementary.js';
+test('V2 complementary contact block targets a non-carrier within budget',()=>{
+ const unit=(id,side,x,y,st)=>({id,side,cell:cell(x,y),status:'standing',activated:false,player:{profile:{ma:6,st,skills:[]}}});
+ const v={...view(20),blocked:false,turnover:false,activation:null,players:[unit(16,1,20,7,3),unit(17,1,5,7,3),unit(0,0,4,7,5)]};
+ const budget=new SearchBudget(1),d=chooseAttritionBlock(v,budget);
+ assert.equal(d?.intention,'ATTRITION_BLOCK');assert.equal(d?.target,17);assert.equal(d?.player,0);
+ assert.ok(d.turnover<=1/9+1e-9);assert.equal(budget.used,1);
+ assert.equal(chooseAttritionBlock(v,new SearchBudget(0)),undefined);
+ assert.equal(chooseAttritionBlock({...v,ball:{kind:'held',player:0}},new SearchBudget(10)),undefined);
+ v.players[2].activated=true;
+ assert.equal(chooseAttritionBlock(v,new SearchBudget(10)),undefined);
+ v.players[2].activated=false;v.players[2].player.profile.st=2;
+ assert.equal(chooseAttritionBlock(v,new SearchBudget(10)),undefined);
+});
