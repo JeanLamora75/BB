@@ -132,6 +132,11 @@ export function chooseDefense(view:TacticalView,budget:SearchBudget,allowSupport
  const maximumTurnover=threat.urgency==='immediate'?1/3:strategy.turnoverMaximum;
  const carrier=view.players.find(p=>p.id===threat.carrierId)!;
  const units=view.players.filter(p=>eligible(view,p)).sort((a,b)=>a.id-b.id);
+ const preferSafe=protectLead&&!urgent;
+ const betterAttack=(a:{success:number;turnover:number},b:{success:number;turnover:number})=>{
+  if(preferSafe&&(a.turnover===0)!==(b.turnover===0))return a.turnover===0;
+  return a.success>b.success||a.success===b.success&&a.turnover<b.turnover;
+ };
  let bestBlock:Extract<DefensiveDecision,{kind:'block'}>|undefined;
  let truncated=false;
  for(const p of units){
@@ -139,7 +144,7 @@ export function chooseDefense(view:TacticalView,budget:SearchBudget,allowSupport
   if(!budget.take()){truncated=true;break;}
   const {success,turnover}=carrierBlockOdds(view,p,carrier);
   if(success<strategy.attackMinimum||turnover>maximumTurnover+1e-9)continue;
-  if(!bestBlock||success>bestBlock.success||success===bestBlock.success&&turnover<bestBlock.turnover)
+  if(!bestBlock||betterAttack({success,turnover},bestBlock))
    bestBlock={kind:'block',intention:'ATTACK_CARRIER',player:p.id,target:carrier.id,success,turnover};
  }
  if(bestBlock&&(!protectLead||urgent||bestBlock.turnover===0))return bestBlock;
@@ -185,6 +190,7 @@ export function chooseDefense(view:TacticalView,budget:SearchBudget,allowSupport
  let bestBlitz:Extract<DefensiveDecision,{kind:'blitz'}>|undefined;
  let preparation:Extract<DefensiveDecision,{kind:'move'}>|undefined;
  let best:Extract<DefensiveDecision,{kind:'move'}>|undefined;
+ let certainLocal:Extract<DefensiveDecision,{kind:'move'}>|undefined;
  let receiverMove:Extract<DefensiveDecision,{kind:'move'}>|undefined;
  let screen:Extract<DefensiveDecision,{kind:'move'}>|undefined;
  for(let i=0;i<movers.length;i++){
@@ -204,7 +210,7 @@ export function chooseDefense(view:TacticalView,budget:SearchBudget,allowSupport
     const actor=projected.players.find(q=>q.id===p.id)!;
     const odds=carrierBlockOdds(projected,actor,carrier);
     const success=path.success*odds.success,turnover=1-path.success+path.success*odds.turnover;
-    if(success>=strategy.attackMinimum&&turnover<=maximumTurnover+1e-9&&(!bestBlitz||success>bestBlitz.success||success===bestBlitz.success&&turnover<bestBlitz.turnover))
+    if(success>=strategy.attackMinimum&&turnover<=maximumTurnover+1e-9&&(!bestBlitz||betterAttack({success,turnover},bestBlitz)))
      bestBlitz={kind:'blitz',intention:'ATTACK_CARRIER',path,target:carrier.id,success,turnover};
    }
    const delta=coverage(projected)-base;
@@ -231,10 +237,11 @@ export function chooseDefense(view:TacticalView,budget:SearchBudget,allowSupport
    const gain=delta*3+(adjacent===0?2:1)*contact;
    if(gain<=0)continue;
    const intention=threat.urgency==='immediate'?'PREVENT_SCORE':delta>0?'CONTAIN_ADVANCE':'PRESSURE_CARRIER';
+   if(path.success===1&&(!certainLocal||gain>certainLocal.gain))certainLocal={kind:'move',intention,path,gain};
    if(!best||gain*path.success>best.gain*best.path.success)
     best={kind:'move',intention,path,gain};
   }
  }
- const attack=bestBlock&&bestBlitz?(bestBlitz.success>bestBlock.success||bestBlitz.success===bestBlock.success&&bestBlitz.turnover<bestBlock.turnover?bestBlitz:bestBlock):bestBlock??bestBlitz;
- return prioritizeDefense(urgent,protectLead,attack,best,receiverMove,screen,budget.remaining>=8?preparation:undefined)??{kind:'end',reason:truncated||!budget.remaining?'budget-exhausted':'no-useful-action'};
+ const attack=bestBlock&&bestBlitz?(betterAttack(bestBlitz,bestBlock)?bestBlitz:bestBlock):bestBlock??bestBlitz;
+ return prioritizeDefense(urgent,protectLead,attack,certainLocal??best,receiverMove,screen,budget.remaining>=8?preparation:undefined)??{kind:'end',reason:truncated||!budget.remaining?'budget-exhausted':'no-useful-action'};
 }
