@@ -1,6 +1,6 @@
 import type {Drive} from '../../match/drive.js';
 import {eligible,type MatchContext,type TacticalView} from '../paths.js';
-import {activationAllowance} from './activation-budget.js';
+import {viableActivationAllowance} from './activation-budget.js';
 import {ComputationBudget} from './computation-budget.js';
 import {experimentalStep,type ExperimentalState,type ExperimentalLimits} from './experimental-controller.js';
 import {macroContext,type MacroAction} from './macro-actions.js';
@@ -46,7 +46,7 @@ export function playExperimentalTurn(d:Drive,context:()=>MatchContext,initial:Ex
    if(phase!=='normal'&&phase!=='turnover'){reason=phase;break;}
    const eligibleActors=before.players.filter(p=>eligible(before,p)).length;
    const urgent=phase==='normal'&&actions===0&&current.turnsPerHalf!==undefined&&current.turns[side]>=current.turnsPerHalf;
-   const scope=ledger.child(activationAllowance(ledger,eligibleActors,urgent));
+   const scope=ledger.child(viableActivationAllowance(ledger,eligibleActors,urgent));
    const step=(()=>{try{return experimentalStep(d,current,state,limits,scope);}finally{scope.close();}})();
    state=step.state;
    if(!step.action||!step.execution){reason=step.status;break;}
