@@ -4,13 +4,16 @@ import {TacticalSnapshotSession} from './tactical-snapshot.js';
 import {buildDestinationPool} from './destination-pool.js';
 import {buildMacroPool} from './macro-pool.js';
 import {buildCollectiveDecision} from './collective-budget.js';
+import type {TransferMacro} from './transfer-macros.js';
+import type {DestinationEntry} from './macro-actions.js';
 import type {CombatMacro} from './combat-macros.js';
 import {macroContext,type MacroAction} from './macro-actions.js';
 import {buildAnticipationTree,type TreeLimits} from './anticipation-tree.js';
 import {recordCollectiveTask,conditionMet,type PlanProgress} from './collective-plan.js';
 
 export type RegenerationLimits=Readonly<{pathExpansions:number;perStatePaths:number;states:number;destinations:number;macros:number;collective:NonNullable<Parameters<typeof buildCollectiveDecision>[5]>}>;
-export function createAnticipationRegenerator(limits:RegenerationLimits){
+export type CandidateEnrichment=(view:TacticalView,actions:readonly MacroAction[],entries:readonly DestinationEntry[],combat:readonly CombatMacro[],transfers:readonly TransferMacro[],snapshot:ReturnType<TacticalSnapshotSession['snapshot']>)=>Readonly<{preferred:readonly MacroAction[];plans:readonly PlanProgress[];incomplete:boolean}>;
+export function createAnticipationRegenerator(limits:RegenerationLimits,enrich?:CandidateEnrichment){
  for(const n of [limits.pathExpansions,limits.perStatePaths,limits.states,limits.destinations,limits.macros,...Object.values(limits.collective)])if(!Number.isSafeInteger(n)||n<0)throw new RangeError('Invalid regeneration limit');
  let states=0,paths=0,skipped=0;
  function regenerate(view:TacticalView,bribes?:readonly [number,number],plans:readonly PlanProgress[]=[]){
@@ -28,16 +31,18 @@ export function createAnticipationRegenerator(limits:RegenerationLimits){
   const destinations=buildDestinationPool(view,snapshot,limits.destinations);
   const macros=buildMacroPool(view,destinations,limits.macros,bribes);
   const combat=macros.actions.filter((a):a is CombatMacro=>(a.kind==='block'||a.kind==='blitz')&&'plan' in a);
-  const collective=buildCollectiveDecision(view,destinations.entries,combat,macros.actions,plans,limits.collective);
+  const transfers=macros.actions.filter((a):a is TransferMacro=>(a.kind==='pass'||a.kind==='handoff')&&'receiverZones' in a);
+  const extra=enrich?.(view,macros.actions,destinations.entries,combat,transfers,snapshot);
+  const collective=buildCollectiveDecision(view,destinations.entries,combat,macros.actions,[...plans,...(extra?.plans??[])],limits.collective);
   const direct=collective.decision.direct;
   // Coordination is a candidate ordering hint, never a restriction on direct actions.
-  const ordered=[...direct.filter(a=>a.kind==='end-turn'),...collective.decision.scoring,...collective.decision.coordinated.filter(c=>c.reservation.status==='clear'||c.reservation.status==='preempt').map(c=>c.action),...direct];
-  return {actions:Object.freeze([...new Set(ordered)]),collective,incomplete:macros.diagnostics.searchTruncated||macros.diagnostics.destinationSelectionTruncated||macros.diagnostics.selectionTruncated||macros.diagnostics.unknownCells>0||macros.diagnostics.rejected>0,diagnostics:Object.freeze({destinations:destinations.diagnostics,macros:macros.diagnostics})};
+  const ordered=[...direct.filter(a=>a.kind==='end-turn'),...collective.decision.scoring,...(extra?.preferred.filter(a=>direct.includes(a))??[]),...collective.decision.coordinated.filter(c=>c.reservation.status==='clear'||c.reservation.status==='preempt').map(c=>c.action),...direct];
+  return {actions:Object.freeze([...new Set(ordered)]),collective,incomplete:!!extra?.incomplete||collective.decision.omitted>0||collective.diagnostics.entriesOmitted>0||collective.diagnostics.combatOmitted>0||collective.diagnostics.activeOmitted>0||collective.diagnostics.openingOmitted>0||collective.diagnostics.offenseOmitted>0||collective.diagnostics.defenseOmitted>0||collective.diagnostics.defenseTruncated||macros.diagnostics.searchTruncated||macros.diagnostics.destinationSelectionTruncated||macros.diagnostics.selectionTruncated||macros.diagnostics.unknownCells>0||macros.diagnostics.rejected>0,diagnostics:Object.freeze({destinations:destinations.diagnostics,macros:macros.diagnostics})};
  }
  return Object.freeze({regenerate,usage:()=>Object.freeze({states,pathExpansions:paths,skipped})});
 }
-export function buildRegeneratedAnticipation(source:Drive,match:MatchContext,tree:TreeLimits,limits:RegenerationLimits){
- const generator=createAnticipationRegenerator(limits);
+export function buildRegeneratedAnticipation(source:Drive,match:MatchContext,tree:TreeLimits,limits:RegenerationLimits,enrich?:CandidateEnrichment,active:readonly PlanProgress[]=[]){
+ const generator=createAnticipationRegenerator(limits,enrich);
  // Each generated action object belongs to one decision; retain only immutable plan alternatives.
  const associations=new WeakMap<MacroAction,readonly {plan:PlanProgress;task:string}[]>();
  function remember(result:ReturnType<typeof generator.regenerate>){
@@ -51,7 +56,7 @@ export function buildRegeneratedAnticipation(source:Drive,match:MatchContext,tre
   }
   return {actions:result.actions,incomplete:result.incomplete};
  }
- const root=generator.regenerate({...source.tacticalView(),match},source.bribes);
+ const root=generator.regenerate({...source.tacticalView(),match},source.bribes,active);
  const result=buildAnticipationTree(source,match,remember(root),(view,_depth,outcome,previous)=>{
   const plans:PlanProgress[]=[];
   for(const link of associations.get(previous)??[]){
