@@ -467,3 +467,7 @@ Premier build utilisateur TS2339 SKILLS.Guard absent ; correction c83ec100 retir
 ### V2.27.2 — Validation technique réussie
 
 Rapports utilisateur build(4).txt et tests-v2(4).txt : compilation et distribution vérifiées 4e80b64a194a, cache hors ligne 59 ressources ; 100/100 tests réussis, zéro échec/ignoré/annulé, 6532.2229 ms. Correction bloqueur 47b76e77 confirmée. Validation technique V2 réussie sur suite existante, non-régression V1 couverte par tests dédiés. Participation réelle >=80%, qualité sportive et performance match non encore démontrées. Prochain V2.27.3 benchmark préliminaire comparatif, sur autorisation utilisateur.
+
+## Reprise V2.28–V2.40 — plan directeur validé
+
+V2.27.3 : 80/80 matchs sans erreur, 63 TD contre 98, 45% de 0-0 contre 23,75%, participation hors interruptions 58,8% à 1000/1000. Validation sportive échouée. V2.27.4 : cage rouge immobile du tour 3 au tour 15, validation visuelle échouée. Le propriétaire valide la refonte tactique inspirée de Drefsante et LUGL. Nouveau document directeur [ai-v2-advanced-roadmap.md](ai-v2-advanced-roadmap.md), commit 406017a9426be42e3ef3e38e2aa53569988ca859 : résultats, recherches, architecture, feuille de route, critères et gouvernance. Il remplace les propositions antérieures V2.28 ; cet historique reste conservé. Reprendre exclusivement Amelia, V2.28.1 audit ciblé, sans modification de code avant conclusions et validation. Aucun benchmark supplémentaire ni code modifié lors de cette transition.
