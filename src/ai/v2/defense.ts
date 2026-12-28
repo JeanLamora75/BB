@@ -80,7 +80,7 @@ export function analyzeGlobalThreat(view:TacticalView){
 export type DefensiveDecision =
  | {kind:'block';intention:'ATTACK_CARRIER'|'ATTRITION_BLOCK';player:number;target:number;success:number;turnover:number}
  | {kind:'blitz';intention:'ATTACK_CARRIER';path:Path;target:number;success:number;turnover:number}
- | {kind:'move';intention:'PRESSURE_CARRIER'|'CONTAIN_ADVANCE'|'PREVENT_SCORE'|'SUPPORT_BLOCK'|'BUILD_SCREEN'|'MARK_RECEIVER'|'COVER_PASS';path:Path;gain:number;supportFor?:number}
+ | {kind:'move';intention:'PRESSURE_CARRIER'|'CONTAIN_ADVANCE'|'PREVENT_SCORE'|'SUPPORT_BLOCK'|'BUILD_SCREEN'|'MARK_RECEIVER'|'COVER_PASS'|'REPOSITION'|'STAND_UP';path:Path;gain:number;supportFor?:number}
  | {kind:'end';reason:'blocked'|'unsupported-context'|'budget-exhausted'|'no-useful-action'};
 
 export function carrierBlockOdds(view:TacticalView,p:TacticalView['players'][number],carrier:TacticalView['players'][number]):{success:number;turnover:number}{
