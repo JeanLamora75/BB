@@ -18,7 +18,7 @@ export function createAnticipationRegenerator(limits:RegenerationLimits){
   const end:MacroAction={kind:'end-turn',reason:context==='turnover'?'turnover':'choice'};
   if(context!=='normal'||states>=limits.states){
    skipped++;
-   return {actions:context==='normal'||context==='turnover'?[end]:[],collective:null,diagnostics:null};
+   return {actions:context==='normal'||context==='turnover'?[end]:[],collective:null,diagnostics:null,incomplete:context==='normal'};
   }
   states++;
   const budget=new SearchBudget(Math.min(limits.perStatePaths,limits.pathExpansions-paths));
@@ -32,7 +32,7 @@ export function createAnticipationRegenerator(limits:RegenerationLimits){
   const direct=collective.decision.direct;
   // Coordination is a candidate ordering hint, never a restriction on direct actions.
   const ordered=[...direct.filter(a=>a.kind==='end-turn'),...collective.decision.scoring,...collective.decision.coordinated.filter(c=>c.reservation.status==='clear'||c.reservation.status==='preempt').map(c=>c.action),...direct];
-  return {actions:Object.freeze([...new Set(ordered)]),collective,diagnostics:Object.freeze({destinations:destinations.diagnostics,macros:macros.diagnostics})};
+  return {actions:Object.freeze([...new Set(ordered)]),collective,incomplete:macros.diagnostics.searchTruncated||macros.diagnostics.destinationSelectionTruncated||macros.diagnostics.selectionTruncated||macros.diagnostics.unknownCells>0||macros.diagnostics.rejected>0,diagnostics:Object.freeze({destinations:destinations.diagnostics,macros:macros.diagnostics})};
  }
  return Object.freeze({regenerate,usage:()=>Object.freeze({states,pathExpansions:paths,skipped})});
 }
@@ -49,7 +49,7 @@ export function buildRegeneratedAnticipation(source:Drive,match:MatchContext,tre
    });
    associations.set(a,links);
   }
-  return result.actions;
+  return {actions:result.actions,incomplete:result.incomplete};
  }
  const root=generator.regenerate({...source.tacticalView(),match},source.bribes);
  const result=buildAnticipationTree(source,match,remember(root),(view,_depth,outcome,previous)=>{
