@@ -34,7 +34,7 @@ for(const a of teams)for(const b of teams)for(const pair of versions)for(let see
   const sides=[0,1].map(side=>({side,version:pair[side],v2Budget:pair[side]!=='V1'?(v2Budgets?.[side]??v2Budget??null):null,movement:carrierMovement(m.replay.j2.frames,side),possession:possessionMetrics(m.replay.j2.frames,side),turnovers:turnoverMetrics(m.events,side),activations:activationMetrics(m.replay.j2.frames,side),rerolls:rerollMetrics(m.events,side,owner),
    v1Expansions:m.aiDiagnostics.filter(d=>d.side===side).reduce((n,d)=>n+d.expanded,0),
    v1FallbackExpansions:m.aiDiagnostics.filter(d=>d.side===side).reduce((n,d)=>n+(d.fallbackExpanded??0),0),
-   ...(pair[side]==='V2X'?{v2xTurns:(m.v2xDiagnostics??[]).filter(d=>d.side===side),v2xCombatBudgetRefusals:(m.v2xDiagnostics??[]).filter(d=>d.side===side).reduce((n,d)=>n+d.combatBudgetRefusals,0)}:{}),
+   ...(pair[side]==='V2X'?{v2xTurns:(m.v2xDiagnostics??[]).filter(d=>d.side===side),v2xBonusTurns:(m.v2xBonusDiagnostics??[]).filter(d=>d.side===side),v2xCombatBudgetRefusals:(m.v2xDiagnostics??[]).filter(d=>d.side===side).reduce((n,d)=>n+d.combatBudgetRefusals,0)}:{}),
    v2Units:m.v2Diagnostics.filter(d=>d.side===side).reduce((n,d)=>n+d.used,0),
    v2Strategies:m.v2Diagnostics.filter(d=>d.side===side).map(d=>d.strategyId??null),
    v2Intentions:m.v2Diagnostics.filter(d=>d.side===side).flatMap(d=>d.decisions.map(t=>t.decision.intention??'END')),
@@ -45,7 +45,7 @@ for(const a of teams)for(const b of teams)for(const pair of versions)for(let see
    v2PathCache:m.v2Diagnostics.filter(d=>d.side===side).flatMap(d=>d.decisions.flatMap(t=>t.searchAttempts??[])).reduce((a,t)=>({misses:a.misses+(t.cache?.misses??0),hits:a.hits+(t.cache?.hits??0),savedExpansions:a.savedExpansions+(t.cache?.savedExpansions??0)}),{misses:0,hits:0,savedExpansions:0}),
    v2SearchAttempts:m.v2Diagnostics.filter(d=>d.side===side).flatMap(d=>d.decisions.flatMap(t=>t.searchAttempts??[]))}));
   rows.push({...key,score:m.score,ms:performance.now()-start,sides});
- }catch(e){rows.push({...key,error:e.message,ms:performance.now()-start,v2Diagnostics:e.v2Diagnostics??[],phase:e.phase??null,step:e.step??null});}
+ }catch(e){rows.push({...key,error:e.message,ms:performance.now()-start,v2Diagnostics:e.v2Diagnostics??[],...(pair.includes('V2X')?{v2xDiagnostics:e.v2xDiagnostics??[],v2xBonusDiagnostics:e.v2xBonusDiagnostics??[]}:{}),phase:e.phase??null,step:e.step??null});}
 }
 const summary=versions.map(pair=>{
  const selected=rows.filter(r=>r.versions.join('/')===pair.join('/')),ok=selected.filter(r=>!r.error);
