@@ -35,12 +35,12 @@ test('V2 executor stops after turnover',()=>{
   assert.deepEqual(executeOffensiveMove(d,decision(cell(11,7))),{reason:'turnover',steps:1});
 });
 
-import {TEAMS} from '../dist/index.js';
+import {TEAMS,instantiate} from '../dist/index.js';
 import {Drive} from '../dist/match/drive.js';
 import {autoSetup} from '../dist/ai/match.js';
 import {executeDefensiveBlock} from '../dist/ai/v2/executor.js';
 function breachDrive(blitz,seed){
- const team=TEAMS[0],setup=[autoSetup(team.players.map((_,i)=>i),0),autoSetup(team.players.map((_,i)=>16+i),1)];
+ const team=TEAMS[0],setup=[autoSetup(instantiate(team,0).map((_,i)=>i),0),autoSetup(instantiate(team,1).map((_,i)=>16+i),1)];
  const [carrier,actor]=setup[0].map(p=>p.id),target=setup[1][0].id;
  const placement=setup.map((side,s)=>side.map((p,i)=>({...p,cell:s===0?(i===0?cell(5,7):i===1?cell(blitz?9:10,7):cell(1,i)):i===0?cell(11,7):cell(24,i)})));
  const d=new Drive({teams:[team,team],first:0,seed,weather:'nice',setup,kickoffPlacement:placement,ballCell:cell(5,7),kickoffLanding:{receiver:0,cell:null},rerolls:[0,0]});
