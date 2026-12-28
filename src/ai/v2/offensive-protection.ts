@@ -30,6 +30,7 @@ export function offensiveProtection(view:TacticalView,actions:readonly MacroActi
   if(intents.length>=limits.plans){truncated=true;return;}
   seen.add(id);
   const tasks:CollectiveTask[]=sequence.map((a,i)=>({id:String(i),actor:a.player,role:a.player===holder?'carrier':'protector',dependsOn:i?[String(i-1)]:[],conditions:[{kind:'ball-held',player:holder},...(i?[{kind:'actor-at' as const,player:sequence[i-1]!.player,cell:sequence[i-1]!.path.destination}]:[])],destination:a.path.destination,resource:null,actionKind:'move'}));
+  if(ledger&&!ledger.take('candidates')){truncated=true;return;}
   const plan=createCollectivePlan({id,side:view.side,half:view.match!.half,turn:view.match!.turns[view.side],objective:'protect',primary:sequence.some(a=>a.player===holder)?holder:sequence[0]!.player,tasks});
   intents.push(Object.freeze({mode,first:sequence[0]!,plan,destination:at,progress:Math.abs(view.attackX-coords(origin)[0])-Math.abs(view.attackX-coords(at)[0]),exposureBefore:before,exposureAfter:after,conditional:true}));
  };
