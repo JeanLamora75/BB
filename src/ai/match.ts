@@ -9,9 +9,10 @@ import {ReplayRecorder,makeReplay,type ReplayEnvelope,type ReplayFrame} from '..
 import {lineupSetup,selectFormation,snapshotLineup,type MatchLineup,type SavedFormation} from './lineup.js';
 import { AI_CONFIG, SearchBudget } from './paths.js';
 import { playTurnV2, type OffensiveTurnResult } from './v2/index.js';
+import {observeStagnation,stagnationLevel,type StagnationMemory} from './v2/stagnation.js';
 export type AiVersion='V1'|'V2';
 export type MatchAiOptions=Readonly<{versions:readonly [AiVersion,AiVersion];v2Budget?:number;v2Budgets?:readonly [number,number]}>;
-export type V2MatchTurnDiagnostic=OffensiveTurnResult & {readonly half:number;readonly step:number;readonly side:Side;readonly bonus:boolean;readonly turnCounters:readonly number[]};
+export type V2MatchTurnDiagnostic=OffensiveTurnResult & {readonly half:number;readonly step:number;readonly side:Side;readonly bonus:boolean;readonly turnCounters:readonly number[];readonly stagnation?:StagnationMemory|null;readonly stagnationLevel?:ReturnType<typeof stagnationLevel>};
 const other=(s:Side):Side=>s===0?1:0;
 const formation=[[12,5],[12,7],[12,9],[10,3],[10,11],[9,5],[9,9],[7,7],[6,4],[6,10],[4,7]] as const;
 export function autoSetup(available:readonly number[],physical:Side):Placement[]{
@@ -42,6 +43,7 @@ export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,
  const versions=aiOptions?.versions??(['V1','V1'] as const);
  if(versions.length!==2||versions.some(v=>v!=='V1'&&v!=='V2'))throw new Error('Versions IA invalides');
  const v2Diagnostics:V2MatchTurnDiagnostic[]=[];
+ const stagnation:[StagnationMemory|null,StagnationMemory|null]=[null,null];
  const s=new MatchSession(teams,seed,receiver,turnsPerHalf);let expanded=0;const aiDiagnostics:MatchTurnDiagnostic[]=[];const recorder=new ReplayRecorder(s);
  const snapshots=lineups?[snapshotLineup(teams[0],lineups[0]),snapshotLineup(teams[1],lineups[1])] as const:undefined;
  let active:readonly [SavedFormation,SavedFormation]|undefined;
@@ -53,6 +55,7 @@ export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,
   onProgress?.({half:s.half,turns:[...s.turns],phase,step:steps});
   if(s.phase==='finished'){s.finishFixture();const events=s.events(),score=s.score;recorder.capture('match-end');const result={score,turns:s.turns,steps,expanded,events,statistics:teamStats(events,teams,score),aiDiagnostics,...(aiOptions?{aiVersions:versions,v2Diagnostics}: {})};return {...result,replay:makeReplay(teams,levels,seed,receiver,result,recorder.frames(),turnsPerHalf)};}
   if(s.phase==='setup'||s.phase==='half-time'){
+   stagnation[0]=stagnation[1]=null;
    const available=s.prepare();recorder.capture('prepare');if(!available[0].length||!available[1].length){s.emptyRestart();recorder.capture('empty-restart');continue;}
    const physical=s.half===2?other(s.receiver):s.receiver;
    active=snapshots?[selectFormation(snapshots[0],0,s.receiver),selectFormation(snapshots[1],1,s.receiver)]:undefined;
@@ -71,11 +74,19 @@ export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,
   if(d.landingActive){settleLanding(d);continue;}
   const half=s.half,turnCounters=s.turns;
   const tactic=active?.[d.side];
+  const matchContext={half,turns:turnCounters,score:s.score,turnsPerHalf,...(tactic?{tactic}:{})};
+  if(versions.includes('V2')&&!d.bonusActive){
+   const view=d.tacticalView();
+   const ball=view.ball;
+   const owner=ball.kind==='held'?view.players.find(p=>p.id===ball.player&&p.cell!==null)?.side:undefined;
+   for(const side of [0,1] as const)if(owner!==side)stagnation[side]=null;
+   if(versions[d.side]==='V2')stagnation[d.side]=observeStagnation(stagnation[d.side],{...view,match:matchContext});
+  }
   if(versions[d.side]==='V2'){
    const side=d.side,bonus=d.bonusActive;
    const result=playTurnV2(d,new SearchBudget(v2Budgets?.[side]??v2Budget??AI_CONFIG[levels[side]].budget),{half,turns:turnCounters,score:s.score,turnsPerHalf,...(tactic?{tactic}:{})});
    expanded+=result.used;
-   v2Diagnostics.push({...result,half,step:steps,side,bonus,turnCounters});
+   v2Diagnostics.push({...result,half,step:steps,side,bonus,turnCounters,stagnation:stagnation[side],stagnationLevel:stagnationLevel(stagnation[side])});
    if(!result.ended)throw new MatchDiagnosticError('Tour V2 bloqué : '+(result.error??result.reason),aiDiagnostics,phase,steps,partial(),v2Diagnostics);
    d.assertConsistent();continue;
   }
