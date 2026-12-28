@@ -14,6 +14,7 @@ export type OffensiveTrace = Readonly<{
 }>;
 export type OffensiveTurnResult = Readonly<{
   ended: boolean;
+  strategyId?:string;
   reason: 'score' | 'turnover' | 'phase-change' | 'blocked' | 'unsupported-context' |
     'budget-exhausted' | 'no-useful-action' | 'invalidated' | 'safety-limit' | 'bonus-deferred' | 'exception';
   error?:string;
@@ -26,9 +27,11 @@ export type OffensiveTurnResult = Readonly<{
 export function playTurnV2(d: Drive, budget: SearchBudget, match?: MatchContext): OffensiveTurnResult {
   const side=d.side, bonus=d.bonusActive, start=budget.used;
   const decisions: OffensiveTrace[]=[];
+  const tactic=match?.tactic;
+  const neutralMatch=match?{...match,tactic:undefined}:undefined;
   let prepared=false;
   const result=(ended:boolean,reason:OffensiveTurnResult['reason']):OffensiveTurnResult =>
-    ({ended,reason,used:budget.used-start,decisions,
+    ({ended,reason,used:budget.used-start,decisions,...(tactic?{strategyId:tactic.strategyId}:{}),
       ...(reason==='budget-exhausted'?{searchStop:budget.remaining===0?'global-exhausted' as const:'search-truncated' as const}:reason==='no-useful-action'?{searchStop:'no-useful-action' as const}:{})});
   try {
   for(let i=0;i<32;i++){
@@ -40,7 +43,7 @@ export function playTurnV2(d: Drive, budget: SearchBudget, match?: MatchContext)
     // Conservative temporary bonus policy: decline optional activations.
     if(view.bonus){d.endTurn();return result(true,'bonus-deferred');}
     const budgetBefore=budget.remaining;
-    const context=match?{...view,match}:view;
+    const context=neutralMatch?{...view,match:neutralMatch,...(tactic?{v2Tactic:tactic}:{})}:view;
     const enemy=analyzeContext(context).possession==='enemy';
     const searchAttempts:{limit:number;used:number;outcome:string}[]=[];
     const search=(limit:number)=>{
