@@ -61,3 +61,10 @@ test('V2X campaign separates opponent metrics and excludes failures from sportin
  assert.equal(cell.opponentTurnovers,3);assert.equal(cell.losses,1);assert.equal(cell.failed,1);
  assert.equal(cell.analysis.estimate,null);assert.equal(cell.analysis.interval,null);
 });
+
+test('V2X campaign rejects absent or invalid counters instead of reporting zero',()=>{
+ const p=campaignPlan({...request,versions:['V2X','V1']}),c=p.cases[0];
+ const r={id:c.id,status:'success',score:[0,0],turns:[8,8],expanded:0,turnovers:[0,0],touchdowns:[0,0],frames:1,fingerprint:'x',manifestHash:'y'};
+ assert.throws(()=>summarizeCampaign(p,[r]),/Diagnostics V2X/);
+ assert.throws(()=>summarizeCampaign(p,[{...r,v2xCombatBudgetRefusals:[-1,0],v2xTurns:[8,0]}]),/Diagnostics V2X/);
+});
