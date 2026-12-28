@@ -455,3 +455,7 @@ index.ts 18b8f56d : garde redistributionUsed locale au tour, consommée avant ex
 ### V2.27.1a — Audit statique ciblé
 
 Vérifié src/index.ts : cell=y*26+x, coords inverse, bornes 26x15, assertions %26 valides. paths.ts : zones et eligible ne nécessitent pas profile pour fixture cage, SearchBudget accepte zéro. player-fit signatures Unit cohérentes avec coordination/breach/complementary. offense Candidate est décision move complète, retour route valide. Cache projeté identité distincte. executor.ts 45cf9840 : garde supplémentaire interdit ATTRITION_BLOCK par porteur. Audit partiel, aucune compilation ni test exécuté, pas de validation sportive. Prochain V2.27.1b tests ciblés redistribution et coordination avant validation groupée. Aucun test PC demandé ni recherche externe.
+
+### V2.27.1b — Tests complémentaires
+
+tests/ai-v2-redistribution.test.mjs 7bcb49fa : cinq tests (réception arrière et gain net certain dans deux orientations, transmission alternative handoff activée/désactivée, disponibilité/démarquage et budgets déterministes, pression flanc symétrique, priorité TD en stagnation critique et suivi réception, refus exécuteur bloc attrition porteur). Fixtures synthétiques ; pas de test match complet ni garde boucle intégrée, aucun test exécuté. Prochain V2.27.2 validation groupée via scripts/bb-ai-v2-validate.ps1 après récupération main, sans benchmark initial ; corriger erreurs éventuelles avant validation sportive. Aucun test PC demandé à cette étape ni recherche externe.
