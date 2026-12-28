@@ -127,3 +127,15 @@ test('V2 defensive arbitration prefers certain coverage to risky local movement'
  const mark={kind:'move',intention:'MARK_RECEIVER',gain:2,path:{...path,success:1}};
  assert.equal(prioritizeDefense(false,false,undefined,local,mark,undefined,undefined),mark);
 });
+
+import {interceptionCandidates,HISTORICAL_PASS_CHART} from '../dist/match/pass.js';
+test('V2 covers a pass line without requiring receiver contact',()=>{
+ const v={...view(14),blocked:false,turnover:false,activation:null,used:['blitz'],weather:'nice'};
+ v.players.push({...v.players[0],id:17,cell:cell(6,7)}, {id:0,side:0,cell:cell(10,11),status:'standing',activated:false,player:{profile:{ma:4,ag:3,st:3,skills:[]}}});
+ const candidates=players=>interceptionCandidates(cell(14,7),cell(6,7),1,players.map(p=>({id:p.id,side:p.side,cell:p.cell,tackle:p.status==='standing'})),HISTORICAL_PASS_CHART.interceptionWidth);
+ assert.deepEqual(candidates(v.players),[]);
+ const budget=new SearchBudget(3000),d=chooseDefense(v,budget);
+ assert.equal(d.kind,'move');assert.equal(d.intention,'COVER_PASS');assert.equal(d.path.success,1);
+ assert.deepEqual(candidates(v.players.map(p=>p.id===0?{...p,cell:d.path.destination}:p)),[0]);
+ assert.ok(budget.used<=3000);
+});
