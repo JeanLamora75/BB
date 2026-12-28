@@ -279,3 +279,7 @@ Compilation réussie, 72/73 tests réussis (6042 ms), seul échec fixture Drive 
 ### V2.17.6c — Validation technique réussie
 
 Retour utilisateur : 73/73 tests réussis, aucun échec ni skip, 5923,3401 ms après correction fixture. Compilation précédente réussie, aucun TS modifié depuis. Validation technique acquise pour ce lot, pas de validation sportive ni promotion V2. Prochaine étape : benchmark comparatif par budget, même protocole V2.16, analyser TD, 0-0, activations, intentions collectives et temps. Conserver V1 et LRB6.
+
+### V2.18 — Benchmark sportif V2.17
+
+130/130 matchs terminés, zéro erreur. Comparaison V2.16 → V2.17, budgets 250/500/1000/2000/4000, 20 matchs baseline et 6 tactiques par budget. Baseline 0-0 (%) : 10/10/40/45/75 → 10/15/45/75/65 ; TD : 30/22/18/12/5 → 29/22/17/5/7. Tactiques 0-0 : 5/4/3/5/4 → 5/5/3/5/5 sur six ; TD : 1/2/4/1/2 → 2/1/3/1/1. Total TD 97→88, 0-0 baseline 36→42 sur 100, tactiques 21→23 sur 30. Activations/tour baseline 1.14/1.73/2.10/2.21/2.41 ; temps moyen secondes .30/.48/.82/1.39/2.47 ; arrêts budget 88/88/88/89/85%. OPEN_BREACH 74, PREPARE_BREACH 1, PREPARE_RECEIVER 0, CLEAR_CORRIDOR 24 sur 130 matchs. Pas de validation sportive ni promotion. Proposition V2.19 : audit ciblé des coûts de recherche, réutilisation des chemins à état identique et allocation du budget, puis protocole asymétrique pour isoler attaque/défense. Ne pas modifier coefficients ni ajouter intentions avant diagnostic. Attendre validation utilisateur. Aucun nouveau test PC demandé à ce stade.
