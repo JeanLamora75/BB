@@ -2,6 +2,7 @@ import { blockPlan, blockOutcome } from '../../match/block.js';
 import { blockPlayers } from '../block-evaluation.js';
 import { coords, neighbors, SKILLS } from '../../index.js';
 import { zones, eligible, findPaths, SearchBudget, type Path, type TacticalView } from '../paths.js';
+import { historicalPassRange, interceptionCandidates, HISTORICAL_PASS_CHART } from '../../match/pass.js';
 import { strategicPolicy } from './strategy.js';
 import { analyzeContext, scoringHorizon } from './context.js';
 
@@ -79,7 +80,7 @@ export function analyzeGlobalThreat(view:TacticalView){
 export type DefensiveDecision =
  | {kind:'block';intention:'ATTACK_CARRIER';player:number;target:number;success:number;turnover:number}
  | {kind:'blitz';intention:'ATTACK_CARRIER';path:Path;target:number;success:number;turnover:number}
- | {kind:'move';intention:'PRESSURE_CARRIER'|'CONTAIN_ADVANCE'|'PREVENT_SCORE'|'SUPPORT_BLOCK'|'BUILD_SCREEN';path:Path;gain:number;supportFor?:number}
+ | {kind:'move';intention:'PRESSURE_CARRIER'|'CONTAIN_ADVANCE'|'PREVENT_SCORE'|'SUPPORT_BLOCK'|'BUILD_SCREEN'|'MARK_RECEIVER'|'COVER_PASS';path:Path;gain:number;supportFor?:number}
  | {kind:'end';reason:'blocked'|'unsupported-context'|'budget-exhausted'|'no-useful-action'};
 
 export function carrierBlockOdds(view:TacticalView,p:TacticalView['players'][number],carrier:TacticalView['players'][number]):{success:number;turnover:number}{
@@ -147,11 +148,29 @@ export function chooseDefense(view:TacticalView,budget:SearchBudget,allowSupport
   }
   return gain;
  };
- const relevant=new Set([...neighbors(threat.carrierCell),...threat.forwardCells,...threat.forwardCells.flatMap(c=>neighbors(c)),...lanes.flatMap(l=>[l.cell,...neighbors(l.cell)])]);
+ const receivers=(map?.receivers??[]).filter(r=>r.advanced||r.scoringReach);
+ const passTargets=receivers.filter(r=>{
+  const range=historicalPassRange(threat.carrierCell,r.cell);
+  return range!==null&&!(view.weather==='blizzard'&&(range==='long'||range==='bomb'));
+ });
+ const interceptors=(v:TacticalView,at:number)=>interceptionCandidates(threat.carrierCell,at,carrier.side,v.players.map(p=>({id:p.id,side:p.side,cell:p.cell,tackle:p.status==='standing'})),HISTORICAL_PASS_CHART.interceptionWidth).length>0;
+ const passBefore=new Map(passTargets.map(r=>[r.player,interceptors(view,r.cell)]));
+ const receiverGain=(v:TacticalView)=>{
+  let mark=0,pass=0;
+  for(const r of receivers){
+   const after=zones(v,v.side,r.cell)>0;
+   if(r.marked&&!after&&r.scoringReach)return null;
+   mark+=(Number(after)-Number(r.marked))*(r.scoringReach?2:1);
+  }
+  for(const r of passTargets)pass+=(Number(interceptors(v,r.cell))-Number(passBefore.get(r.player)))*(r.scoringReach?2:1);
+  return {mark,pass};
+ };
+ const relevant=new Set([...neighbors(threat.carrierCell),...threat.forwardCells,...threat.forwardCells.flatMap(c=>neighbors(c)),...lanes.flatMap(l=>[l.cell,...neighbors(l.cell)]),...receivers.flatMap(r=>neighbors(r.cell)),...passTargets.flatMap(r=>{const seen=new Set([threat.carrierCell]);let front=[threat.carrierCell];const [x,y]=coords(threat.carrierCell),[u,w]=coords(r.cell);for(let i=0;i<Math.max(Math.abs(x-u),Math.abs(y-w))+2;i++){const next:number[]=[];for(const at of front)for(const to of neighbors(at)){if(seen.has(to))continue;const [a,b]=coords(to);if(a<Math.min(x,u)-2||a>Math.max(x,u)+2||b<Math.min(y,w)-2||b>Math.max(y,w)+2)continue;seen.add(to);next.push(to);}front=next;}return [...seen];})]);
  const movers=units.filter(p=>canAffectLocalDefense(p,relevant));
  let bestBlitz:Extract<DefensiveDecision,{kind:'blitz'}>|undefined;
  let preparation:Extract<DefensiveDecision,{kind:'move'}>|undefined;
  let best:Extract<DefensiveDecision,{kind:'move'}>|undefined;
+ let receiverMove:Extract<DefensiveDecision,{kind:'move'}>|undefined;
  let screen:Extract<DefensiveDecision,{kind:'move'}>|undefined;
  for(let i=0;i<movers.length;i++){
   const p=movers[i]!;
@@ -178,6 +197,9 @@ export function chooseDefense(view:TacticalView,budget:SearchBudget,allowSupport
    if(delta<0||contact<0&&delta===0)continue;
    const depthGain=screenGain(projected);
    if(depthGain===-Infinity)continue;
+   const rg=receiverGain(projected);
+   if(!rg)continue;
+   if(path.success===1&&contact>=0&&rg.mark>=0&&rg.pass>=0&&rg.mark+rg.pass>0&&(!receiverMove||rg.mark+rg.pass>receiverMove.gain))receiverMove={kind:'move',intention:rg.mark>0?'MARK_RECEIVER':'COVER_PASS',path,gain:rg.mark+rg.pass};
    if(path.success===1&&depthGain>0&&contact>=0&&(!screen||depthGain>screen.gain))screen={kind:'move',intention:'BUILD_SCREEN',path,gain:depthGain};
    if(allowSupport&&path.success===1&&contact>=0&&budget.remaining>=8&&carrier.status==='standing'&&neighbors(path.destination).includes(threat.carrierCell)){
     for(const attacker of attackers){
@@ -198,5 +220,5 @@ export function chooseDefense(view:TacticalView,budget:SearchBudget,allowSupport
     best={kind:'move',intention,path,gain};
   }
  }
- return bestBlitz??(budget.remaining>=8?preparation:undefined)??best??screen??{kind:'end',reason:truncated||!budget.remaining?'budget-exhausted':'no-useful-action'};
+ return bestBlitz??(budget.remaining>=8?preparation:undefined)??best??receiverMove??screen??{kind:'end',reason:truncated||!budget.remaining?'budget-exhausted':'no-useful-action'};
 }
