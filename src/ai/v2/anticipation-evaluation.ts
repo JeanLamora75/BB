@@ -1,3 +1,4 @@
+import type {ComputationBudget} from './computation-budget.js';
 import type {Side} from '../../index.js';
 import {SearchBudget,type MatchContext} from '../paths.js';
 import {SnapshotCache} from './snapshot-cache.js';
@@ -30,7 +31,7 @@ export function anticipationBounds(match:MatchContext,reference:Side):ValueInter
 export function anticipationEvaluationKey(o:AnticipationOutcome,reference:Side,pathAllowance:number){
  return JSON.stringify([reference,pathAllowance,o.view,o.bribes,o.rerolls,o.matchTerminal,o.scoreIncludesDriveTouchdown]);
 }
-export function evaluateAnticipation(root:DecisionNode|Leaf,match:MatchContext,reference:Side,limits:LeafEvaluationLimits,snapshots=new SnapshotCache()){
+export function evaluateAnticipation(root:DecisionNode|Leaf,match:MatchContext,reference:Side,limits:LeafEvaluationLimits,snapshots=new SnapshotCache(),ledger?:ComputationBudget){
  for(const n of Object.values(limits))if(!Number.isSafeInteger(n)||n<0)throw new RangeError('Invalid leaf evaluation budget');
  const bounds=anticipationBounds(match,reference);
  let states=0,paths=0,unknownLeaves=0,partialSnapshots=0,cacheHits=0,cacheMisses=0,savedExpansions=0;
@@ -56,7 +57,7 @@ export function evaluateAnticipation(root:DecisionNode|Leaf,match:MatchContext,r
   if(e.value===null)return unknown('unknown-score');
   if(!Number.isFinite(e.value)||e.value<bounds.lower-EPS||e.value>bounds.upper+EPS)throw new Error('Value outside same-turn bounds');
   const evaluated=node(Object.freeze({lower:e.value,upper:e.value}),terminal?'terminal-score':'heuristic-horizon');
-  cache.set(key,{node:evaluated,expansions:budget.used});
+  if(!ledger||ledger.take('cacheEntries'))cache.set(key,{node:evaluated,expansions:budget.used});
   return evaluated;
  }
  function visit(n:DecisionNode|Leaf):EvaluatedNode{
