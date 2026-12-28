@@ -33,7 +33,9 @@ export function decideOffense(source:Drive,match:MatchContext,driveId:string,mem
  const broad=context.urgent||pressure!=='normal';
  const width=Math.min(limits.tree.width??8,broad?limits.tree.width??8:limits.normalWidth);
  let states=0,skipped=0;
- const enrich:CandidateEnrichment=(v,actions,entries,combat,transfers)=>{
+ let rootObservation:ReturnType<typeof offensiveContext>['observation']=null;
+ const enrich:CandidateEnrichment=(v,actions,entries,combat,transfers,snapshot)=>{
+  if(states===0&&v.match?.turns[v.side]===match.turns[view.side])rootObservation=offensiveContext(v,driveId,snapshot).observation;
   const ball=v.ball;
   if(ball.kind!=='held'||!v.players.some(p=>p.id===ball.player&&p.side===v.side))return {preferred:[],plans:[],incomplete:false};
   if(states>=limits.enrichmentStates){skipped++;return {preferred:[],plans:[],incomplete:true};}
@@ -58,5 +60,5 @@ export function decideOffense(source:Drive,match:MatchContext,driveId:string,mem
  const diagnostics=anticipationDiagnostics(tree.root,evaluation.root,evaluation.bounds);
  const choice=diagnostics.comparison.choice;
  // Never convert an unresolved search into an automatic end turn.
- return Object.freeze({status:choice.action?'selected' as const:'defer' as const,action:choice.action,choice,context,pressure,width,tree,evaluation,diagnostics,enrichment:Object.freeze({states,skipped}),requiresReplan:true});
+ return Object.freeze({status:choice.action?'selected' as const:'defer' as const,action:choice.action,choice,context,rootObservation,pressure,width,tree,evaluation,diagnostics,enrichment:Object.freeze({states,skipped}),requiresReplan:true});
 }
