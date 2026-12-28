@@ -427,3 +427,7 @@ src/ai/match.ts a0eccea7 : tableau local par équipe, reset setup/half-time, obs
 ### V2.25.3 — Priorités selon stagnation
 
 offense.ts 677c81f7 : dès 1 tour stagnant, priorité route certaine non marquée la plus avancée après SCORE, suppression préparation protection avant déplacement (post-progression conservée). Dès 2 tours, désactive recherche anticipée corridor/brèche pour laisser transfert passer avant ces recherches tardives existantes. Suivis préparés conservés sauf priorité route sûre. index.ts 65445b9d paramètre optionnel compteur, transmis uniquement possession propre ; match.ts 1a7e45ba transmet mémoire. Niveau critique partage politique persistante jusqu'à V2.26 (redistribution arrière/flanc non encore implémentée). Seuils provisoires, pas de nouveau test spécifique ni exécution. Prochain V2.25.4 diagnostics Lab. Aucun test PC ni recherche externe.
+
+### V2.25.4 — Diagnostics stagnation
+
+lab/app.mjs 8dd04cf8 : colonnes Stagnation (compteur et niveau français) et Distance en-but (début tour), N/A sans possession observée, bonus distingué. Correction colonne Intentions qui lisait intentions au lieu de decisions[].decision.intention, fallback ancien format. scripts/bb-ai-v2-benchmark.mjs 52203277 : v2Stagnation par équipe, tours ordinaires, mémoire et niveau. Aucun test exécuté ni nouveau test spécifique ; rendu non vérifié. V2.25 initial terminé. Prochain V2.26.1 redistribution : évaluer réception en retrait/flanc et potentiel de progression ultérieure, sans abaisser arbitrairement sécurité. Aucun test PC ni recherche externe.
