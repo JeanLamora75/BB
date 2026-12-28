@@ -27,7 +27,8 @@ export async function matchFingerprints(result:MatchDiagnostic,provider?:HashPro
   result:{score:result.score,turns:result.turns,steps:result.steps,expanded:result.expanded},
   individual:individualStats(result.events,r.metadata.teams),
   j0:r.j0,j1:r.j1,j2:r.j2,j3:r.j3,
-  journal:r.j2.events,states:r.j2.frames
+  journal:r.j2.events,states:r.j2.frames,
+  ...(r.v2xDiagnostics?{v2xDiagnostics:r.v2xDiagnostics,v2xBonusDiagnostics:r.v2xBonusDiagnostics??[]}:{})
  };
  const hashes=await Promise.all(Object.entries(values).map(async ([key,value])=>[key,await hashCanonical(value,provider)] as const));
  const sections=Object.fromEntries(hashes);
