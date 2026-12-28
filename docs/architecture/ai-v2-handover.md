@@ -234,3 +234,12 @@ Suspendre audit cache jusqu'à mesure de l'effet du plafond. MatchAiOptions.v2Bu
 ### V2.16.3 — Campagne comparative préparée
 
 Deux tests supplémentaires (65 au total) : équivalence défaut A/250, plafond 500 et validation replay, rejet budgets invalides, isolation V1 (aaeee1e5157acc5600ea9146fb6eee89ff438154). Script existant enrichi du switch -BudgetSweep (fc0125f8ebb07ab0c6a8fb65121056e49f18c5d7). Après synchronisation : powershell -NoProfile -ExecutionPolicy Bypass -File scripts/bb-ai-v2-validate.ps1 -BudgetSweep. Compilation et tests puis 130 matchs : pour chaque 250/500/1000/2000/4000, 20 autoSetup et 6 axial/rempart vs déployée/profonde, mêmes graines et receveurs. Dix rapports budget-N-baseline.json et budget-N-tactics.json dans validation-v2. Arrêt au premier échec ; anciens rapports peuvent subsister, vérifier dates et métadonnées. Aucun test exécuté ici. Prochaine étape validation utilisateur groupée et analyse des rapports ; aucune promotion automatique ni modification du défaut. Petit échantillon tactique, pas de conclusion générale sur dix tactiques.
+
+
+## V2.17.1 — Planification offensive collective (audit)
+
+Campagne V2.16.4 : 130 matchs terminés sans erreur. En autoSetup, budgets 250/500/1000/2000/4000 : 10/10/40/45/75 % de 0-0 et 30/22/18/12/5 TD sur 20 matchs chacun. Avec formations imposées, 6 matchs par budget : échantillon exploratoire. La progression relative de la défense est une hypothèse, non une causalité démontrée par les matchs symétriques.
+
+Audit de offense.ts : recherche du porteur prioritaire, transfert immédiat, ouverture par déplacement allié, préparation de receveur conditionnée à l'absence de progression, protection avant/après progression. Aucun blocage offensif dans OffensiveDecision. Le budget résiduel conditionne la préparation. Décision validée : ouvrir V2.17 sans retoucher V1 ni LRB6.
+
+Lots proposés : V2.17.2 identification des obstacles adverses et évaluation des brèches ; V2.17.3 blocages/blitz offensifs légaux et exécution ; V2.17.4 coordination des soutiens et réévaluation après résultat réel ; V2.17.5 préparation des receveurs et allocation par objectif ; V2.17.6 tests et validation groupée. Préserver les TD certains, ne jamais présumer une mise au sol ou une seconde activation, conserver les limites déterministes. Comparer ultérieurement attaque/défense à budgets asymétriques et scénarios contrôlés. Aucun test PC intermédiaire. Aucun changement de code dans ce lot. Prochaine étape : V2.17.2 après validation.
