@@ -319,3 +319,7 @@ Deux tests supplémentaires dans ai-v2-offense.test.mjs (e8795be128b77bd7f96eeb7
 ### V2.19.5 — Benchmark asymétrique par budget
 
 Option MatchAiOptions.v2Budgets tuple par côté, exclusive de v2Budget, validation positive entière (8972b00aa71ad4f74fde7f8805bb04e575f98a9b). CLI --budgets=A,B, métadonnées et tdBySide (8fd250ed56017ac1b5c7856b560da2556cea07d1). Script -Asymmetric (1603dfcd140d07c9ca1883f7087099c0e4e3e65b) : H/H A/A autoSetup, 8 tours, graines 1–10, deux receveurs, 250/250,1000/250,250/1000,1000/1000, 80 matchs. Comparer TD par côté, activations, pertes, arrêts budget, cache, temps, résultats appariés par seed/receiver. Budgets choisis provisoirement pour coût limité. Ce protocole mesure effet relatif du budget propre/adverse, pas isolation causale des politiques attaque/défense ni ablation cache/coordination. V1 et LRB6 inchangés. 80 tests attendus non exécutés ; pas de test spécifique tuple ajouté dans ce lot. Suite : validation technique groupée puis benchmark après accord utilisateur.
+
+### V2.20.1 — Validation technique réussie
+
+Rapports utilisateur build(2).txt et tests-v2(2).txt : compilation et distribution vérifiées (1c06c9fe2297), 80/80 tests réussis, 0 échec, 0 ignoré, 6030.6005 ms. Validation technique du lot V2.19 acquise sur suite V2 ; pas de régression globale ni validation sportive démontrée. Suite V2.20.2 : lancer -Asymmetric (80 matchs) et analyser les quatre rapports JSON. Aucun changement de code.
