@@ -1,3 +1,4 @@
+import type {ComputationBudget} from './computation-budget.js';
 import {coords,neighbors} from '../../index.js';
 import {historicalPassRange} from '../../match/pass.js';
 import {eligible,type TacticalView} from '../paths.js';
@@ -6,7 +7,7 @@ import {assessSupport} from './coordination.js';
 import {createCollectivePlan,type CollectiveTask,type PlanProgress} from './collective-plan.js';
 
 export type OffensiveCandidate=Readonly<{plan:PlanProgress;first:DestinationEntry;kind:'mobile-protection'|'receiver-transfer';geometricGain:number;conditional:true}>;
-export function generateCollectiveOffense(view:TacticalView,entries:readonly DestinationEntry[],limit=64){
+export function generateCollectiveOffense(view:TacticalView,entries:readonly DestinationEntry[],limit=64,ledger?:ComputationBudget){
  if(!Number.isSafeInteger(limit)||limit<0)throw new RangeError('Invalid offensive limit');
  const out:OffensiveCandidate[]=[];
  if(macroContext(view)!=='normal'||!view.match||view.ball.kind!=='held')return {candidates:out,omitted:0};
@@ -20,10 +21,12 @@ export function generateCollectiveOffense(view:TacticalView,entries:readonly Des
  };
  const off=entries.filter(e=>e.candidate.player!==holder&&!e.candidate.path.hasBall&&validMacroPath(view,e.candidate.path));
  for(const first of entries){
+  if(ledger&&!ledger.take('checks'))break;
   const c=first.candidate;
   if(c.player!==holder||!c.path.hasBall||!validMacroPath(view,c.path)||coords(c.at)[0]===view.attackX||!(c.progress>0||first.carrier?.roles.includes('escape')||first.carrier?.roles.includes('flank')))continue;
   const base=assessSupport(view,holder,c.at);
   for(const e of off){
+  if(ledger&&!ledger.take('checks'))break;
    const q=e.candidate;
    if(!neighbors(c.at).includes(q.at)||q.at===c.at)continue;
    const projected:TacticalView={...view,players:view.players.map(u=>u.id===q.player?{...u,cell:q.at,status:'standing' as const}:u)};
@@ -33,10 +36,12 @@ export function generateCollectiveOffense(view:TacticalView,entries:readonly Des
   }
  }
  for(const first of off){
+  if(ledger&&!ledger.take('checks'))break;
   const c=first.candidate,r=first.receiver;
   if(!r||r.depthAhead<=0||r.receiverZones!==0)continue;
   const range=historicalPassRange(origin,c.at);
   for(const kind of ['pass','handoff'] as const){
+  if(ledger&&!ledger.take('checks'))break;
    if(view.used.includes(kind)|| (kind==='handoff'?!neighbors(origin).includes(c.at):range===null||view.weather==='blizzard'&&(range==='long'||range==='bomb')))continue;
    add('receiver-transfer',first,[{id:'receive-position',actor:c.player,role:'receiver',dependsOn:[],conditions:[{kind:'ball-held',player:holder}],destination:c.at,resource:null,actionKind:'move'},{id:'transfer',actor:holder,role:'carrier',dependsOn:['receive-position'],conditions:[{kind:'ball-held',player:holder},{kind:'actor-at',player:c.player,cell:c.at},{kind:'resource-available',resource:kind}],destination:origin,resource:kind,actionKind:kind,target:c.player}],r.depthAhead);
   }
