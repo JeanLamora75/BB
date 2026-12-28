@@ -1,3 +1,4 @@
+import {blockDistribution} from './combat-odds.js';
 import {coords} from '../../index.js';
 import {SearchBudget,type TacticalView} from '../paths.js';
 import {TacticalSnapshotSession} from './tactical-snapshot.js';
@@ -24,6 +25,7 @@ export function tacticalFallback(view:TacticalView,scope:ComputationBudget,bribe
   const entry=a.destination,actor=view.players.find(p=>p.id===a.player);
   if(!actor||actor.cell===null)return [];
   const p=a.path.success;
+  if(!scope.take('checks'))return [];
   let value=0;
   if(a.kind==='move'&&a.outcomes.includes('touchdown'))value=100*p;
   else if(a.kind==='move'&&a.outcomes.includes('recover'))value=80*p;
@@ -33,6 +35,30 @@ export function tacticalFallback(view:TacticalView,scope:ComputationBudget,bribe
    if(entry?.defense?.roles.some(r=>r==='pressure-carrier'||r==='mark-receiver'||r==='screen'))value=Math.max(value,10*p);
    if(ball.kind==='loose'&&anchor!==null&&distance(a.path.destination,anchor)<distance(actor.cell,anchor))value=Math.max(value,9*p);
    if(a.outcomes.includes('stand'))value=Math.max(value,5*p);
+  }
+  else if((a.kind==='block'||a.kind==='blitz')&&'plan' in a&&'terminalGfiSuccessWithoutReroll' in a){
+   const target=view.players.find(t=>t.id===a.target);
+   if(target&&target.cell!==null&&!a.path.hasBall){
+    const odds=blockDistribution(a.plan,actor.player.profile.skills,target.player.profile.skills,view.side);
+    const knock=odds.attackerChooses?odds.safeKnockdown.maximum:odds.safeKnockdown.minimum;
+    const risk=odds.attackerChooses?odds.turnover.minimum:odds.turnover.maximum;
+    const approach=p*a.terminalGfiSuccessWithoutReroll;
+    const turnover=1-approach+approach*risk;
+    const attacksCarrier=ball.kind==='held'&&ball.player===target.id;
+    const nearBall=anchor!==null&&distance(target.cell,anchor)<=2;
+    if(turnover<=(attacksCarrier?0.35:0.18))value=approach*knock*(attacksCarrier?65:nearBall?24:12)-20*turnover-(a.kind==='blitz'&&!attacksCarrier?3:0);
+   }
+  }
+  else if((a.kind==='pass'||a.kind==='handoff')&&'receiverZones' in a&&'interceptors' in a){
+   const receiver=view.players.find(t=>t.id===a.target);
+   if(receiver&&receiver.cell!==null&&a.path.hasBall&&a.receiverZones===0&&a.interceptors.length===0){
+    const gain=Math.abs(coords(actor.cell)[0]-view.attackX)-Math.abs(coords(receiver.cell)[0]-view.attackX);
+    // Conservative ranking proxy, not a calibrated transfer probability.
+    if(gain>0&&p>=0.9&&(!a.receiverActivated||coords(receiver.cell)[0]===view.attackX)){
+     const quality=a.kind==='handoff'?0.8:('passThreshold' in a&&typeof a.passThreshold==='number'?Math.max(0,Math.min(1,(7-a.passThreshold)/6))*0.8:0);
+     if(quality>=0.6)value=p*quality*(coords(receiver.cell)[0]===view.attackX?90:18+gain);
+    }
+   }
   }
   return value>0?[{action:a as MacroAction,value}]:[];
  });
