@@ -1,10 +1,10 @@
 import {blockDistribution} from './combat-odds.js';
 import {coords} from '../../index.js';
-import {SearchBudget,type TacticalView} from '../paths.js';
+import {eligible,findPaths,zones,SearchBudget,type TacticalView} from '../paths.js';
 import {TacticalSnapshotSession} from './tactical-snapshot.js';
 import {buildDestinationPool} from './destination-pool.js';
 import {buildMacroPool} from './macro-pool.js';
-import {macroContext,type MacroAction} from './macro-actions.js';
+import {macroContext,validMacroPath,type MacroAction,type MoveMacro} from './macro-actions.js';
 import type {ComputationBudget} from './computation-budget.js';
 export function fallbackPressureRelief(success:number,progress:number,originZones:number,destinationZones:number,protectors:number):number{
  const relief=originZones-destinationZones;
@@ -14,17 +14,55 @@ export function tacticalFallback(view:TacticalView,scope:ComputationBudget,bribe
  if(macroContext(view)!=='normal'||!scope.take('states'))return null;
  const ball=view.ball,holder=ball.kind==='held'?view.players.find(p=>p.id===ball.player):undefined;
  const anchor=holder?.cell??(ball.kind==='loose'?ball.cell:null);
+ // Preserve a bounded independent movement search if classification fails.
+ const direct=scope.child({paths:Math.ceil(scope.remaining('paths')/2),checks:Math.ceil(scope.remaining('checks')/3),candidates:Math.ceil(scope.remaining('candidates')/3)});
+ try{
  const budget=new SearchBudget(scope.remaining('paths'));
  const snapshot=(()=>{try{return new TacticalSnapshotSession(view,budget,scope).snapshot(anchor);}finally{if(!scope.take('paths',budget.used))throw new Error('Fallback path allowance exceeded');}})();
  const limit=Math.min(32,scope.remaining('candidates'),scope.remaining('checks'));
- if(!limit)return null;
+ if(!limit)return directFallbackMovement(view,direct);
  // Count retained destinations and macros, not upstream scans.
  const destinationScope=scope?.child({candidates:Math.floor(scope.remaining('candidates')/3),checks:Math.floor(scope.remaining('checks')/3)});
   const destinations=(()=>{try{return buildDestinationPool(view,snapshot,limit,destinationScope,true);}finally{destinationScope?.close();}})();
  // Preserve at least one ranking check whenever any checks remain.
  const generation=scope.child({candidates:scope.remaining('candidates'),checks:Math.max(0,scope.remaining('checks')-Math.max(1,Math.min(limit,Math.ceil(scope.remaining('checks')/3))))});
  const pool=(()=>{try{return buildMacroPool(view,destinations,limit,bribes,limit,generation);}finally{generation.close();}})();
- return rankFallbackActions(view,scope,snapshot,pool.actions);
+ return rankFallbackActions(view,scope,snapshot,pool.actions)??directFallbackMovement(view,direct);
+ }finally{direct.close();}
+}
+// Independent legal movement generation: no destination admission or macro-family
+// quota can hide a useful path. Never invent a path or force end-turn.
+export function directFallbackMovement(view:TacticalView,scope:ComputationBudget):MoveMacro|null{
+ const ball=view.ball,holder=ball.kind==='held'?view.players.find(p=>p.id===ball.player):undefined;
+ const anchor=holder?.cell??(ball.kind==='loose'?ball.cell:null);
+ const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,v]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-v));};
+ const actors=view.players.filter(p=>eligible(view,p)).sort((a,b)=>(anchor===null?0:distance(a.cell!,anchor)-distance(b.cell!,anchor))||a.id-b.id);
+ let best:MoveMacro|null=null,value=0;
+ for(let i=0;i<actors.length;i++){
+  const actor=actors[i]!,origin=actor.cell!;
+  const local=new SearchBudget(Math.ceil(scope.remaining('paths')/(actors.length-i)));
+  const result=findPaths(view,actor.id,local,false,'objective');
+  if(!scope.take('paths',local.used))throw new Error('Direct fallback path allowance exceeded');
+  for(const path of result.paths){
+   if(!scope.take('checks'))return best;
+   if(!validMacroPath(view,path))continue;
+   const td=path.hasBall&&coords(path.destination)[0]===view.attackX;
+   const recover=ball.kind==='loose'&&path.hasBall;
+   const stand=path.steps.some(s=>s.kind==='stand');
+   const progress=Math.abs(coords(origin)[0]-view.attackX)-Math.abs(coords(path.destination)[0]-view.attackX);
+   const enemy=view.side===0?1:0;
+   const safe=path.success>=.9&&zones(view,enemy,path.destination)===0;
+   const approach=anchor===null?0:distance(origin,anchor)-distance(path.destination,anchor);
+   const score=td?100*path.success:recover?80*path.success:path.hasBall&&path.success>=.9&&progress>0?30+progress:safe&&approach>0?3+approach:safe&&stand?2:0;
+   if(score<=value)continue;
+   if(!scope.take('candidates'))return best;
+   const outcomes:('stand'|'recover'|'touchdown')[]=[];
+   if(stand)outcomes.push('stand');if(recover)outcomes.push('recover');if(td)outcomes.push('touchdown');
+   best=Object.freeze({kind:'move',player:actor.id,path,movementCost:path.spent,movementSuccess:path.success,destination:null,searchTruncated:result.exhausted,terminalCost:0,resource:null,outcomes:Object.freeze(outcomes)});
+   value=score;
+  }
+ }
+ return best;
 }
 // Ranking supplied legal candidates separately permits deterministic tactical fixtures.
 export function rankFallbackActions(view:TacticalView,scope:ComputationBudget,snapshot:ReturnType<TacticalSnapshotSession['snapshot']>,actions:ReturnType<typeof buildMacroPool>['actions']){

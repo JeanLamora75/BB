@@ -686,3 +686,7 @@ CI Q3.3 : 1031 tests, 1028 réussites, 1 échec, 2 ignorés ; les deux tests de 
 
 ### Q3.5 — priorité ballon au repli
 CI Q3.4 : 72,98 s contre 604 s, 1028/1031 réussis, deux ignorés, replay toujours defer après trois actions utiles ; 16 états et 1766 chemins restent. Repli uniquement : parcours des acteurs par proximité ballon et cellules par distance à la cible (en-but pour porteur), réservation récupération et progression fiable avant diversité générale, soutien sûr en approche même au-delà de deux cases (valeur faible). Aucun end-turn forcé, budget inchangé. Tri géométrique supplémentaire non profilé ; validation CI nécessaire. Distribution différée.
+
+
+### Q3.6 — génération indépendante de repli
+CI Q3.5 : 1028 réussites, 1 échec, 2 ignorés ; diagnostic identique Q3.4, durée 115,93 s. Réservation d'une fraction du budget de repli pour une recherche directe de chemins réglementaires, indépendante des admissions de destinations et familles de macros. Sélection positive uniquement (TD, récupération, progression fiable, approche sûre, relevé sûr), validation structurelle, comptabilité des chemins/checks/candidats. Aucun end-turn forcé ni hausse globale. Compromis : moins de chemins pour le snapshot de repli ; effet sportif et CI à vérifier. Replay inchangé, distribution différée.
