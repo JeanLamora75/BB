@@ -1,0 +1,50 @@
+import type {TacticalView} from '../paths.js';
+import {generateDestinations,type DestinationCandidate} from './destinations.js';
+import {classifyCarrierDestinations} from './carrier-destinations.js';
+import {classifyReceiverDestinations} from './receiver-destinations.js';
+import {classifySupportDestinations} from './support-destinations.js';
+import {classifyDefensiveDestinations} from './defensive-destinations.js';
+import type {TacticalSnapshotSession} from './tactical-snapshot.js';
+type Snapshot=ReturnType<TacticalSnapshotSession['snapshot']>;
+const key=(c:DestinationCandidate)=>JSON.stringify([c.player,c.at,c.path.hasBall,c.path.spent,c.path.success,c.path.steps]);
+const compare=(a:DestinationCandidate,b:DestinationCandidate)=>b.path.success-a.path.success||a.path.spent-b.path.spent||a.at-b.at;
+const bucket=(c:DestinationCandidate)=>[c.path.hasBall?'ball':'off-ball',c.roles.includes('touchdown')?'td':c.roles.includes('recover-ball')?'recover':Math.sign(c.progress),c.path.success>=.9?'reliable':'ambitious'].join(':');
+
+// Bound expensive classification by candidate count, not CPU time.
+// Round robin across actors and geometric/risk families; no sporting score.
+export function diversifyDestinations(input:readonly DestinationCandidate[],limit:number){
+ if(!Number.isSafeInteger(limit)||limit<0)throw new Error('Invalid destination limit');
+ const unique=new Map<string,DestinationCandidate>();
+ for(const c of input)if(!unique.has(key(c)))unique.set(key(c),c);
+ const actors=new Map<number,Map<string,DestinationCandidate[]>>();
+ for(const c of unique.values()){
+  let groups=actors.get(c.player);if(!groups){groups=new Map();actors.set(c.player,groups);}
+  const k=bucket(c),group=groups.get(k)??[];group.push(c);groups.set(k,group);
+ }
+ const queues=[...actors.entries()].sort((a,b)=>a[0]-b[0]).map(([id,groups])=>{
+  const families=[...groups.entries()].sort((a,b)=>Number(b[0].includes(':td:'))-Number(a[0].includes(':td:'))||Number(b[0].includes(':recover:'))-Number(a[0].includes(':recover:'))||a[0].localeCompare(b[0])).map(([,g])=>g.sort(compare));
+  const queue:DestinationCandidate[]=[];
+  for(let i=0;families.some(g=>i<g.length);i++)for(const g of families){const c=g[i];if(c)queue.push(c);}
+  return {id,queue};
+ });
+ const selected:DestinationCandidate[]=[];
+ // First preserve one scoring option per actor when capacity permits.
+ const chosen=new Set<DestinationCandidate>();
+ for(const {queue} of queues){const c=queue.find(c=>c.roles.includes('touchdown'));if(c&&selected.length<limit){selected.push(c);chosen.add(c);}}
+ const remaining=queues.map(q=>q.queue.filter(c=>!chosen.has(c)));
+ for(let i=0;selected.length<limit&&remaining.some(q=>i<q.length);i++)for(const q of remaining){const c=q[i];if(c&&selected.length<limit)selected.push(c);}
+ return Object.freeze({selected:Object.freeze(selected),unique:unique.size,duplicates:input.length-unique.size,omitted:unique.size-selected.length,actorsAvailable:actors.size,actorsSelected:new Set(selected.map(c=>c.player)).size});
+}
+
+export function buildDestinationPool(view:TacticalView,snapshot:Snapshot,limit=128){
+ const raw=generateDestinations(view,snapshot),selection=diversifyDestinations(raw.candidates,limit);
+ const set={...raw,candidates:selection.selected,truncated:raw.truncated||selection.omitted>0};
+ const carrier=new Map(classifyCarrierDestinations(view,set,snapshot).map(c=>[c.candidate,c]));
+ const receiver=new Map(classifyReceiverDestinations(view,set,snapshot).map(c=>[c.candidate,c]));
+ const support=new Map(classifySupportDestinations(view,set).map(c=>[c.candidate,c]));
+ const defense=new Map(classifyDefensiveDestinations(view,set).map(c=>[c.candidate,c]));
+ const entries=set.candidates.map(candidate=>Object.freeze({candidate,carrier:carrier.get(candidate)??null,receiver:receiver.get(candidate)??null,support:support.get(candidate)??null,defense:defense.get(candidate)??null}));
+ const roleCounts:Record<string,number>={};
+ for(const e of entries)for(const [family,roles] of [['base',e.candidate.roles],['carrier',e.carrier?.roles??[]],['receiver',e.receiver?.roles??[]],['support',e.support?.roles??[]],['defense',e.defense?.roles??[]]] as const)for(const role of roles){const k=family+':'+role;roleCounts[k]=(roleCounts[k]??0)+1;}
+ return Object.freeze({entries:Object.freeze(entries),diagnostics:Object.freeze({limit,generated:raw.candidates.length,unique:selection.unique,duplicates:selection.duplicates,omitted:selection.omitted,actorsAvailable:selection.actorsAvailable,actorsSelected:selection.actorsSelected,classified:entries.length,searchTruncated:raw.truncated,selectionTruncated:selection.omitted>0,unknownCells:raw.unknownCells,roleCounts:Object.freeze(roleCounts)})});
+}
