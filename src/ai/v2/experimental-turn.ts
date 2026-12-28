@@ -8,6 +8,11 @@ import {conditionMet,recordCollectiveTask,refreshCollectivePlan,type PlanProgres
 import {matchesTask,startTurnObservation,observeActivation,participation} from './collective-revision.js';
 import {offensiveContext,observeOffense,type OffensiveIntent} from './offensive-context.js';
 
+import type {CombatPolicyEvent} from './combat-policy.js';
+type PolicyCounts=Partial<Record<CombatPolicyEvent,number>>;
+function addPolicyCounts(total:PolicyCounts,counts:PolicyCounts){
+ for(const key of Object.keys(counts) as CombatPolicyEvent[])total[key]=(total[key]??0)+(counts[key]??0);
+}
 type Step=ReturnType<typeof experimentalStep>;
 function observedSuccess(view:TacticalView,action:MacroAction,plan:PlanProgress,task:string){
  if(action.kind==='end-turn')return false;
@@ -45,6 +50,7 @@ export function playExperimentalTurn(d:Drive,context:()=>MatchContext,initial:Ex
  const match=context(),side=d.side,turn=match.turns[side],half=match.half;
  const ledger=new ComputationBudget(limits.budget);
  let state=initial,actions=0,reason='action-limit';
+ const projectionEvents:PolicyCounts={},executionEvents:PolicyCounts={};
  const first={...d.tacticalView(),match};
  let observation=macroContext(first)==='normal'?startTurnObservation(first):null;
  const sameTurn=(m:MatchContext)=>d.side===side&&m.half===half&&m.turns[side]===turn;
@@ -58,6 +64,8 @@ export function playExperimentalTurn(d:Drive,context:()=>MatchContext,initial:Ex
    const urgent=phase==='normal'&&actions===0&&(sportingUrgency(before)||current.turnsPerHalf!==undefined&&current.turns[side]>=current.turnsPerHalf);
    const scope=ledger.child(viableActivationAllowance(ledger,eligibleActors,urgent));
    const step=(()=>{try{return experimentalStep(d,current,state,limits,scope);}finally{scope.close();}})();
+   if('projectionEvents' in step&&step.projectionEvents)addPolicyCounts(projectionEvents,step.projectionEvents);
+   if('executionEvents' in step&&step.executionEvents)addPolicyCounts(executionEvents,step.executionEvents);
    state=step.state;
    if(!step.action||!step.execution){reason=step.status;break;}
    actions++;
@@ -91,5 +99,5 @@ export function playExperimentalTurn(d:Drive,context:()=>MatchContext,initial:Ex
    if(!after.turnover&&macroContext(after)!=='normal'){reason=macroContext(after);break;}
   }
  }finally{ledger.close();}
- return Object.freeze({state,actions,reason,participation:observation?participation(observation):null,budget:ledger.snapshot(),remainingEligible:d.tacticalView().players.filter(p=>eligible(d.tacticalView(),p)).length});
+ return Object.freeze({state,actions,reason,projectionEvents:Object.freeze(projectionEvents),executionEvents:Object.freeze(executionEvents),participation:observation?participation(observation):null,budget:ledger.snapshot(),remainingEligible:d.tacticalView().players.filter(p=>eligible(d.tacticalView(),p)).length});
 }
