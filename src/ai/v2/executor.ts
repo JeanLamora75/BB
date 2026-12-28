@@ -47,7 +47,7 @@ export function executeOffensiveMove(d: Drive, decision: Extract<OffensiveDecisi
   const blitz=decision.kind==='blitz';
   const defensive=blitz||'gain' in decision;
   if(blitz&&(initial.used.includes('blitz')||decision.path.spent>=actor.player.profile.ma||ball.kind!=='held'||ball.player!==decision.target))return result('invalidated');
-  const support=decision.intention==='PROTECT_BALL';
+  const support=decision.intention==='PROTECT_BALL'||decision.intention==='CLEAR_CORRIDOR';
   if(support ? !(ball.kind==='held'&&ball.player!==path.player&&initial.players.some(p=>p.id===ball.player&&p.side===side)) : defensive ? !(ball.kind==='held' && initial.players.some(p=>p.id===ball.player&&p.side!==side)) : ball.kind!=='loose' && !(ball.kind==='held' && ball.player===path.player)) return result('invalidated');
   // Validate the first step before consuming an activation.
   if(!validStep(d,path,path.steps[0]!)) return result('invalidated');
