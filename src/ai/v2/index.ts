@@ -49,7 +49,7 @@ export function participationBudget(initial:number,remaining:number,eligibleAtSt
 }
 
 // Experimental offensive controller; not the default match controller.
-export function playTurnV2(d: Drive, budget: SearchBudget, match?: MatchContext): OffensiveTurnResult {
+export function playTurnV2(d: Drive, budget: SearchBudget, match?: MatchContext,stalledTurns=0): OffensiveTurnResult {
   const side=d.side, bonus=d.bonusActive, start=budget.used,initial=budget.remaining;
   const decisions: OffensiveTrace[]=[];
   const initialView=d.tacticalView();
@@ -94,7 +94,7 @@ export function playTurnV2(d: Drive, budget: SearchBudget, match?: MatchContext)
     const search=(limit:number)=>{
       const local=new SearchBudget(limit);
       const cache=new DecisionPathCache();
-      const selected=enemy?chooseDefense(context,local,!prepared):chooseOffense(context,local,!prepared,cache,plannedBreach,plannedReceiver,plannedCorridor,exploitOpening);
+      const selected=enemy?chooseDefense(context,local,!prepared):chooseOffense(context,local,!prepared,cache,plannedBreach,plannedReceiver,plannedCorridor,exploitOpening,situation.possession==='own'?stalledTurns:0);
       for(let n=0;n<local.used;n++)budget.take();
       searchAttempts.push({limit,used:local.used,outcome:selected.kind==='end'?selected.reason:'action-found',...(!enemy?{cache:{misses:cache.misses,hits:cache.hits,savedExpansions:cache.savedExpansions}}:{})});
       return selected;
