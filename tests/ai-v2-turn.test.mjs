@@ -26,6 +26,10 @@ test('V2 real Drive attempts nearby recovery within budget',()=>{
   const r=playOffensiveTurn(d,budget,{half:1,turns:[1,0],score:[0,0],turnsPerHalf:8});
   assert.equal(r.decisions[0]?.decision.kind,'move');
   assert.equal(r.decisions[0]?.decision.intention,'RECOVER_BALL');
+  const actors=new Set(d.events().filter(e=>e.type==='action-start').map(e=>e.data.player));
+  assert.equal(r.participation.eligible,2);
+  assert.equal(r.participation.activated,actors.size);
+  assert.equal(r.participation.rate,actors.size/2);
   assert.ok(r.used<=250);assert.equal(r.used,budget.used);
   assert.equal(d.activation,null);d.assertConsistent();
 });
