@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {compareRetries,binaryRetryValue} from '../dist/ai/v2/combat-retry.js';
+const point=n=>({lower:n,upper:n});
+const a=(choice,value,cost=null)=>({choice,value:point(value),teamCost:cost===null?null:point(cost)});
+test('team retry selected only when net value dominates',()=>assert.equal(compareRetries(['decline','team'],[a('decline',0),a('team',.8,.2)]).choice,'team'));
+test('conservation wins when marginal cost exceeds gain',()=>assert.equal(compareRetries(['decline','team'],[a('decline',0),a('team',.2,.3)]).choice,'decline'));
+test('unknown resource value defers',()=>assert.equal(compareRetries(['decline','team'],[a('decline',0),a('team',.8)]).status,'defer'));
+test('skill alternative does not consume team stock',()=>assert.equal(compareRetries(['decline','skill','team'],[a('decline',0),a('skill',.5),a('team',.5,.1)]).choice,'skill'));
+test('binary expectation retains uncertainty',()=>assert.deepEqual(binaryRetryValue(.5,{lower:0,upper:1},{lower:-1,upper:0}),{lower:-.5,upper:.5}));
+test('unavailable choice rejected',()=>assert.throws(()=>compareRetries(['decline'],[a('team',1,0)])));
