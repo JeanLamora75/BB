@@ -26,3 +26,19 @@ test('V2 support respects exhausted budget',()=>{
  const carrier={player:0,destination:cell(10,7),steps:[{kind:'step',to:cell(10,7)}]};
  assert.equal(chooseSupport(view,carrier,new SearchBudget(0)),null);
 });
+
+import {chooseOffense} from '../dist/ai/v2/offense.js';
+const supportView=()=>({side:0,attackX:25,blocked:false,turnover:false,activation:null,bonus:false,used:[],weather:'nice',ball:{kind:'held',player:0},players:[{...p(0,0,10,7),activated:true,player:{profile:{ma:6,ag:3,st:3,skills:[]}}},{...p(1,0,8,6),activated:false,player:{profile:{ma:6,ag:3,st:3,skills:[]}}}]});
+test('V2 supports an activated carrier even after earlier preparation',()=>{
+ const v=supportView(),budget=new SearchBudget(1000);
+ const decision=chooseOffense(v,budget,false);
+ assert.equal(decision.kind,'move');assert.equal(decision.intention,'PROTECT_BALL');
+ assert.equal(decision.path.player,1);assert.equal(decision.path.success,1);assert.equal(decision.supportFor,cell(10,7));
+ const after={...v,players:v.players.map(q=>q.id===1?{...q,cell:decision.path.destination,activated:true}:q)};
+ assert.ok(assessSupport(after,0,cell(10,7)).exposedApproaches<assessSupport(v,0,cell(10,7)).exposedApproaches);
+ assert.equal(chooseOffense(after,new SearchBudget(1000),false).reason,'no-useful-action');
+ assert.ok(budget.used<=1000);
+});
+test('V2 post-progression support respects zero budget',()=>{
+ assert.deepEqual(chooseOffense(supportView(),new SearchBudget(0),false),{kind:'end',reason:'budget-exhausted'});
+});
