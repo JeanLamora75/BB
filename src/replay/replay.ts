@@ -1,7 +1,7 @@
 import type {Event,Side,Team} from '../index.js';
 import type {Drive} from '../match/drive.js';
 import type {MatchSession} from '../match/session.js';
-import type {MatchDiagnostic,MatchTurnDiagnostic,AiVersion,V2MatchTurnDiagnostic} from '../ai/match.js';
+import type {MatchDiagnostic,MatchTurnDiagnostic,AiVersion,V2MatchTurnDiagnostic,V2XTurnDiagnostic,V2XBonusDiagnostic} from '../ai/match.js';
 import type {Level} from '../ai/search.js';
 import {validateTurnsPerHalf} from '../match/rules.js';
 import {AI_CONFIG} from '../ai/paths.js';
@@ -47,13 +47,15 @@ export type ReplayEnvelope={
  j1:readonly Event[];j2:{events:readonly Event[];frames:readonly ReplayFrame[];deltas?:readonly ReplayDelta[]};
  j3:readonly MatchTurnDiagnostic[];
  v2Diagnostics?:readonly V2MatchTurnDiagnostic[];
+ v2xDiagnostics?:readonly V2XTurnDiagnostic[];
+ v2xBonusDiagnostics?:readonly V2XBonusDiagnostic[];
 };
 const significant=new Set(['match-start','half-start','kickoff-draw','touchdown','turnover','injury','crowd-injury','foul-injury','kickoff-injury','ejection','empty-setup','match-end']);
 export function makeReplay(teams:readonly [Team,Team],levels:readonly [Level,Level],seed:number,firstReceiver:Side,
  result:Omit<MatchDiagnostic,'replay'>,frames:readonly ReplayFrame[],turnsPerHalf=8):ReplayEnvelope{
  return clone({schema:'bb-replay-v1',eventVersion:1,coverage:'observed-transitions',
  metadata:{teams,levels,seed,firstReceiver,...(turnsPerHalf===8?{}:{turnsPerHalf}),config:AI_CONFIG,...(result.aiVersions?{aiVersions:result.aiVersions}:{})},j0:{score:result.score,statistics:result.statistics},
- j1:result.events.filter(e=>significant.has(e.type)),j2:{events:result.events,frames,deltas:replayDeltas(frames)},j3:result.aiDiagnostics,...(result.v2Diagnostics?{v2Diagnostics:result.v2Diagnostics}:{})});
+ j1:result.events.filter(e=>significant.has(e.type)),j2:{events:result.events,frames,deltas:replayDeltas(frames)},j3:result.aiDiagnostics,...(result.v2Diagnostics?{v2Diagnostics:result.v2Diagnostics}:{}),...(result.v2xDiagnostics?{v2xDiagnostics:result.v2xDiagnostics,v2xBonusDiagnostics:result.v2xBonusDiagnostics??[]}:{})});
 }
 /** Independent playback of recorded observations, not a rules re-simulation. */
 export function validateReplay(replay:ReplayEnvelope):void{
