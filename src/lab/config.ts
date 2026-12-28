@@ -8,11 +8,12 @@ import {FALLBACK_CONFIG} from '../ai/fallback.js';
 import {validateTurnsPerHalf} from '../match/rules.js';
 import {AI_CONFIG} from '../ai/paths.js';
 
-export type LabConfig={readonly teams:readonly [string,string];readonly levels:readonly [Level,Level];readonly seed:number;readonly receiver:Side;readonly turnsPerHalf?:number};
+import type {AiVersion} from '../ai/match.js';
+export type LabConfig={readonly teams:readonly [string,string];readonly levels:readonly [Level,Level];readonly seed:number;readonly receiver:Side;readonly turnsPerHalf?:number;readonly versions?:readonly [AiVersion,AiVersion];readonly v2Budgets?:readonly [number,number]};
 export function labConfig(value:unknown):LabConfig{
  if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Configuration attendue');
  const v=value as Record<string,unknown>;
- if(Object.keys(v).some(k=>!['teams','levels','seed','receiver','turnsPerHalf'].includes(k)))throw Error('Paramètre inconnu');
+ if(Object.keys(v).some(k=>!['teams','levels','seed','receiver','turnsPerHalf','versions','v2Budgets'].includes(k)))throw Error('Paramètre inconnu');
  const teams=v.teams,levels=v.levels;
  if(!Array.isArray(teams)||teams.length!==2||!teams.every(t=>typeof t==='string'&&TEAMS.some(x=>x.id===t)))throw Error('Deux équipes H/O/E attendues');
  if(!Array.isArray(levels)||levels.length!==2||!levels.every(l=>l==='A'||l==='B'||l==='C'))throw Error('Deux niveaux A/B/C attendus');
@@ -20,7 +21,10 @@ export function labConfig(value:unknown):LabConfig{
  if(v.receiver!==0&&v.receiver!==1)throw Error('Premier receveur 0 ou 1 attendu');
  if(v.turnsPerHalf!==undefined&&typeof v.turnsPerHalf!=='number')throw Error('Tours par mi-temps invalides');
  const turnsPerHalf=validateTurnsPerHalf(v.turnsPerHalf??8);
- return Object.freeze({...(v.turnsPerHalf===undefined?{}:{turnsPerHalf}),teams:Object.freeze([teams[0],teams[1]]) as readonly [string,string],levels:Object.freeze([levels[0],levels[1]]) as readonly [Level,Level],seed:v.seed,receiver:v.receiver});
+ const versions=v.versions,budgets=v.v2Budgets;
+ if(versions!==undefined&&(!Array.isArray(versions)||versions.length!==2||!versions.every(x=>x==='V1'||x==='V2')))throw Error('Versions IA invalides');
+ if(budgets!==undefined&&(!Array.isArray(budgets)||budgets.length!==2||!budgets.every(x=>Number.isSafeInteger(x)&&x>0)||versions===undefined))throw Error('Budgets V2 invalides');
+ return Object.freeze({...(versions===undefined?{}:{versions:Object.freeze([...versions]) as readonly [AiVersion,AiVersion]}),...(budgets===undefined?{}:{v2Budgets:Object.freeze([...budgets]) as readonly [number,number]}),...(v.turnsPerHalf===undefined?{}:{turnsPerHalf}),teams:Object.freeze([teams[0],teams[1]]) as readonly [string,string],levels:Object.freeze([levels[0],levels[1]]) as readonly [Level,Level],seed:v.seed,receiver:v.receiver});
 }
 export function labTeams(config:LabConfig):readonly [Team,Team]{
  return [TEAMS.find(t=>t.id===config.teams[0])!,TEAMS.find(t=>t.id===config.teams[1])!];
