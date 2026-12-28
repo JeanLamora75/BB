@@ -44,6 +44,7 @@ export function analyzeBreaches(view:TacticalView,budget:SearchBudget):readonly 
  return targets.sort((a,b)=>b.releasedCells.length-a.releasedCells.length||b.coverageReduction-a.coverageReduction||a.target-b.target);
 }
 
+import {DecisionPathCache} from './path-cache.js';
 import {carrierBlockOdds} from './defense.js';
 export type BreachAttack =
  | {kind:'block';intention:'OPEN_BREACH';player:number;target:number;success:number;turnover:number}
@@ -119,6 +120,7 @@ export function chooseBreachSupport(view:TacticalView,budget:SearchBudget,baseli
  const targets=analyzeBreaches(view,local);
  for(let i=0;i<local.used;i++)budget.take();
  const actors=view.players.filter(p=>p.id!==id&&eligible(view,p)).sort((a,b)=>a.id-b.id);
+ const cache=new DecisionPathCache();
  let best:BreachSupport|undefined,value=0;
  for(const t of targets){
   const target=view.players.find(p=>p.id===t.target)!;
@@ -130,7 +132,7 @@ export function chooseBreachSupport(view:TacticalView,budget:SearchBudget,baseli
    for(const helper of actors){
     if(helper.id===attacker.id||budget.remaining<8)continue;
     const search=new SearchBudget(Math.floor(budget.remaining/3));
-    const paths=findPaths(view,helper.id,search,true,'local');
+    const paths=cache.search(view,helper.id,search,true,'local');
     for(let i=0;i<search.used;i++)budget.take();
     for(const path of paths.paths){
      if(!budget.take())return best;
