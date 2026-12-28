@@ -31,6 +31,8 @@ export function diversifyDestinations(input:readonly DestinationCandidate[],limi
  // First preserve one scoring option per actor when capacity permits.
  const chosen=new Set<DestinationCandidate>();
  for(const {queue} of queues){const c=queue.find(c=>c.roles.includes('touchdown'));if(c&&selected.length<limit){selected.push(c);chosen.add(c);}}
+ // Give actors without a scoring reservation their first slot before repeats.
+ for(const {queue} of queues){if(selected.length>=limit)break;if(queue.some(c=>chosen.has(c)))continue;const c=queue[0];if(c){selected.push(c);chosen.add(c);}}
  const remaining=queues.map(q=>q.queue.filter(c=>!chosen.has(c)));
  for(let i=0;selected.length<limit&&remaining.some(q=>i<q.length);i++)for(const q of remaining){const c=q[i];if(c&&selected.length<limit)selected.push(c);}
  return Object.freeze({selected:Object.freeze(selected),unique:unique.size,duplicates:input.length-unique.size,omitted:unique.size-selected.length,actorsAvailable:actors.size,actorsSelected:new Set(selected.map(c=>c.player)).size});
