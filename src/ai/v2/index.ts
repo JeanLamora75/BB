@@ -10,13 +10,14 @@ export type OffensiveTrace = Readonly<{
   budgetBefore: number;
   budgetAfter: number;
   execution: ExecutionResult | null;
-  searchAttempts?: readonly {limit:number;used:number}[];
+  searchAttempts?: readonly {limit:number;used:number;outcome:string}[];
 }>;
 export type OffensiveTurnResult = Readonly<{
   ended: boolean;
   reason: 'score' | 'turnover' | 'phase-change' | 'blocked' | 'unsupported-context' |
     'budget-exhausted' | 'no-useful-action' | 'invalidated' | 'safety-limit' | 'bonus-deferred' | 'exception';
   error?:string;
+  searchStop?: 'global-exhausted' | 'search-truncated' | 'no-useful-action';
   used: number;
   decisions: readonly OffensiveTrace[];
 }>;
@@ -27,7 +28,8 @@ export function playTurnV2(d: Drive, budget: SearchBudget, match?: MatchContext)
   const decisions: OffensiveTrace[]=[];
   let prepared=false;
   const result=(ended:boolean,reason:OffensiveTurnResult['reason']):OffensiveTurnResult =>
-    ({ended,reason,used:budget.used-start,decisions});
+    ({ended,reason,used:budget.used-start,decisions,
+      ...(reason==='budget-exhausted'?{searchStop:budget.remaining===0?'global-exhausted' as const:'search-truncated' as const}:reason==='no-useful-action'?{searchStop:'no-useful-action' as const}:{})});
   try {
   for(let i=0;i<32;i++){
     if(d.scorer!==null) return result(true,'score');
@@ -40,12 +42,12 @@ export function playTurnV2(d: Drive, budget: SearchBudget, match?: MatchContext)
     const budgetBefore=budget.remaining;
     const context=match?{...view,match}:view;
     const enemy=analyzeContext(context).possession==='enemy';
-    const searchAttempts:{limit:number;used:number}[]=[];
+    const searchAttempts:{limit:number;used:number;outcome:string}[]=[];
     const search=(limit:number)=>{
       const local=new SearchBudget(limit);
       const selected=enemy?chooseDefense(context,local,!prepared):chooseOffense(context,local,!prepared);
       for(let n=0;n<local.used;n++)budget.take();
-      searchAttempts.push({limit,used:local.used});
+      searchAttempts.push({limit,used:local.used,outcome:selected.kind==='end'?selected.reason:'action-found'});
       return selected;
     };
     // Keep half the remaining turn budget for subsequent activations.
