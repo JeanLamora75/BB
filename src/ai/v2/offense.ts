@@ -4,7 +4,7 @@ import { coords } from '../../index.js';
 import {DecisionPathCache} from './path-cache.js';
 import { eligible, SearchBudget, zones, type Path, type TacticalView } from '../paths.js';
 import { chooseTransfer, chooseReceiverPreparation, type TransferDecision } from './transfer.js';
-import { chooseSupport, choosePostProgressSupport, chooseCorridor } from './coordination.js';
+import { chooseSupport, choosePostProgressSupport, chooseCorridor, assessCageMobility } from './coordination.js';
 import { strategicPolicy } from './strategy.js';
 import { analyzeContext, scoringHorizon } from './context.js';
 
@@ -99,6 +99,15 @@ export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSup
     for(let n=0;n<local.used;n++)budget.take();
     if(attack)return attack;
   }
+  const mobility=context.possession==='own'?assessCageMobility(view):null;
+  const earlyClearance=Boolean(allowSupport&&strategy.allowPreparation&&carrier&&carrier.cell!==null&&best?.intention!=='SCORE'&&mobility?.state==='needs-clearance'&&mobility.alliedObstructions.length>0&&(!best||best.path.success<1||distance(carrier.cell)-distance(best.path.destination)<=1)&&budget.remaining>=8);
+  if(earlyClearance&&carrier&&carrier.cell!==null){
+    const baseline=best?.path.success===1?distance(carrier.cell)-distance(best.path.destination):0;
+    const local=new SearchBudget(Math.floor(budget.remaining/2));
+    const corridor=chooseCorridor(view,carrier.id,baseline,local,cache);
+    for(let n=0;n<local.used;n++)budget.take();
+    if(corridor)return {kind:'move',intention:'CLEAR_CORRIDOR',path:corridor.path,horizon:null,exposure:zones(view,enemy,corridor.destination),supportFor:corridor.destination};
+  }
   if(context.possession==='own'&&best?.intention!=='SCORE'){
     const acceptable=(transfer:TransferDecision)=>!best||transfer.kind==='handoff'||!tactic||tactic.parameters.passing===null||
       (strategy.accelerate?transfer.advance:transfer.advance*(0.5+tactic.parameters.passing/100))>=distance(carrier!.cell!)-distance(best.path.destination);
@@ -110,7 +119,7 @@ export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSup
     if(transfer&&(!best||transfer.kind==='handoff'||!tactic||tactic.parameters.passing===null||
       (strategy.accelerate?transfer.advance:transfer.advance*(0.5+tactic.parameters.passing/100))>=distance(carrier!.cell!)-distance(best.path.destination)))return transfer;
   }
-  if(allowSupport&&strategy.allowPreparation&&context.possession==='own'&&carrier&&carrier.cell!==null&&best?.intention!=='SCORE'&&budget.remaining>=8){
+  if(!earlyClearance&&allowSupport&&strategy.allowPreparation&&context.possession==='own'&&carrier&&carrier.cell!==null&&best?.intention!=='SCORE'&&budget.remaining>=8){
     const baseline=best?distance(carrier.cell)-distance(best.path.destination):0;
     const local=new SearchBudget(Math.floor(budget.remaining/2));
     const corridor=chooseCorridor(view,carrier.id,baseline,local,cache);
