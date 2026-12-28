@@ -151,3 +151,23 @@ test('V2 collective allocation preserves scoring priority and bounded search',()
   assert.deepEqual(d,chooseOffense(v,b));assert.ok(a.used<=limit);
  }
 });
+
+import {carrierBlockOdds} from '../dist/ai/v2/defense.js';
+import {SKILLS} from '../dist/index.js';
+test('V2 selects a certain assist that unlocks a previously unsafe block',()=>{
+ const v=view(10);
+ v.players[0].player.profile.st=3;
+ const attacker={...player(cell(12,8)),id:2,player:{profile:{ma:6,ag:3,st:3,skills:[SKILLS.Block]}}};
+ const target={...player(cell(12,7)),id:16,side:1,player:{profile:{ma:6,ag:3,st:3,skills:[]}}};
+ const helper={...player(cell(14,9)),id:3,player:{profile:{ma:6,ag:3,st:3,skills:[]}}};
+ v.players.push(attacker,target,helper);
+ const before=carrierBlockOdds(v,attacker,target);
+ const plan=chooseBreachSupport(v,new SearchBudget(12000),0,0.6,1/6);
+ assert.ok(plan,'expected a useful assist');
+ assert.equal(plan.attacker,2);assert.equal(plan.target,16);assert.equal(plan.path.player,3);
+ const projected={...v,players:v.players.map(p=>p.id===3?{...p,cell:plan.path.destination,activated:true}:p)};
+ const after=carrierBlockOdds(projected,attacker,target);
+ assert.ok(after.success>before.success);assert.ok(after.turnover<=1/6);
+ const block=chooseBreachAttack(projected,new SearchBudget(12000),0,0.6,1/6);
+ assert.equal(block?.kind,'block');assert.equal(block.target,16);
+});
