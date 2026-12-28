@@ -15,7 +15,10 @@ export function generateCombatMacros(view:TacticalView,pool:ReturnType<typeof bu
  let rejected=0,omitted=0,exhausted=false;
  const check=()=>{if(!ledger||ledger.take('checks'))return true;exhausted=true;return false;};
  const counts:Record<string,number>={};
- const admit=(kind:string)=>{if((counts[kind]??0)>=limit){omitted++;return false;}if(ledger&&!ledger.take('candidates')){exhausted=true;omitted++;return false;}counts[kind]=(counts[kind]??0)+1;return true;};
+ const initial=ledger?.remaining('candidates')??Number.MAX_SAFE_INTEGER;
+ const balanced=!view.used.includes('blitz');
+ const quota=(kind:string)=>balanced&&ledger?(kind==='block'?Math.ceil(initial/2):Math.floor(initial/2)):initial;
+ const admit=(kind:string)=>{if((counts[kind]??0)>=Math.min(limit,quota(kind))){omitted++;return false;}if(ledger&&!ledger.take('candidates')){exhausted=true;omitted++;return false;}counts[kind]=(counts[kind]??0)+1;return true;};
  const blitzAvailable=!view.used.includes('blitz');
  if(context==='normal'){
   const board=blockPlayers(view);
@@ -29,7 +32,7 @@ export function generateCombatMacros(view:TacticalView,pool:ReturnType<typeof bu
    if(kind==='blitz'&&path.spent>=profile.ma+(sprint?3:2))return;
    const gfi=kind==='blitz'?movementCheck(profile.ag,0,0,path.spent,profile.ma,sprint,view.weather).gfi:null;
    const projected=board.map(p=>p.id===path.player?{...p,cell:path.destination,standing:true,tackle:true}:p);
-   for(const target of enemies){
+   for(const target of enemies.filter(t=>neighbors(path.destination).includes(t.cell!))){
     if(!check())break;
     if(!neighbors(path.destination).includes(target.cell!))continue;
     if(!admit(kind))continue;
