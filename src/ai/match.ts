@@ -10,6 +10,7 @@ import {lineupSetup,selectFormation,snapshotLineup,type MatchLineup,type SavedFo
 import { AI_CONFIG, SearchBudget } from './paths.js';
 import { playTurnV2, type OffensiveTurnResult } from './v2/index.js';
 import {observeStagnation,stagnationLevel,type StagnationMemory} from './v2/stagnation.js';
+import {experimentalQuickSnap,experimentalPerfectDefence} from './v2/experimental-kickoff.js';
 import {playExperimentalBonus} from './v2/experimental-bonus.js';
 import {playExperimentalTurn} from './v2/experimental-turn.js';
 import {experimentalLimits} from './v2/experimental-config.js';
@@ -89,7 +90,9 @@ export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,
     };
     const id=candidates.sort((a,b)=>(versions[s.receiver]==='V2X'?quality(b.id)-quality(a.id):0)||a.id-b.id)[0]?.id;
     s.resolveKickoff(id===undefined?{}:{highKickId:id});
-   }else s.resolveKickoff();
+   }else if(k.effect.kind==='quick-snap'&&versions[s.receiver]==='V2X')s.resolveKickoff({placements:experimentalQuickSnap(setup,s.receiver,k.landing)});
+   else if(k.effect.kind==='perfect-defence'&&versions[other(s.receiver)]==='V2X')s.resolveKickoff({placements:experimentalPerfectDefence(setup,other(s.receiver),other(physical),k.landing)});
+   else s.resolveKickoff();
    recorder.attach();recorder.capture('kickoff-resolved');
    continue;
   }
