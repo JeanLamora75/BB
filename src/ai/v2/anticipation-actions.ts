@@ -13,6 +13,12 @@ import {recordCollectiveTask,conditionMet,type PlanProgress} from './collective-
 
 export type RegenerationLimits=Readonly<{pathExpansions:number;perStatePaths:number;states:number;destinations:number;macros:number;collective:NonNullable<Parameters<typeof buildCollectiveDecision>[5]>}>;
 export type CandidateEnrichment=(view:TacticalView,actions:readonly MacroAction[],entries:readonly DestinationEntry[],combat:readonly CombatMacro[],transfers:readonly TransferMacro[],snapshot:ReturnType<TacticalSnapshotSession['snapshot']>)=>Readonly<{preferred:readonly MacroAction[];plans:readonly PlanProgress[];incomplete:boolean}>;
+// Preserve existing progress before newly generated alternatives with the same ID.
+export function mergeAnticipationPlans(existing:readonly PlanProgress[],generated:readonly PlanProgress[]){
+ const unique=new Map<string,PlanProgress>();
+ for(const p of [...existing,...generated])if(!unique.has(p.plan.id))unique.set(p.plan.id,p);
+ return Object.freeze([...unique.values()]);
+}
 export function createAnticipationRegenerator(limits:RegenerationLimits,enrich?:CandidateEnrichment){
  for(const n of [limits.pathExpansions,limits.perStatePaths,limits.states,limits.destinations,limits.macros,...Object.values(limits.collective)])if(!Number.isSafeInteger(n)||n<0)throw new RangeError('Invalid regeneration limit');
  let states=0,paths=0,skipped=0;
@@ -33,7 +39,7 @@ export function createAnticipationRegenerator(limits:RegenerationLimits,enrich?:
   const combat=macros.actions.filter((a):a is CombatMacro=>(a.kind==='block'||a.kind==='blitz')&&'plan' in a);
   const transfers=macros.actions.filter((a):a is TransferMacro=>(a.kind==='pass'||a.kind==='handoff')&&'receiverZones' in a);
   const extra=enrich?.(view,macros.actions,destinations.entries,combat,transfers,snapshot);
-  const collective=buildCollectiveDecision(view,destinations.entries,combat,macros.actions,[...plans,...(extra?.plans??[])],limits.collective);
+  const collective=buildCollectiveDecision(view,destinations.entries,combat,macros.actions,mergeAnticipationPlans(plans,extra?.plans??[]),limits.collective);
   const direct=collective.decision.direct;
   // Coordination is a candidate ordering hint, never a restriction on direct actions.
   const ordered=[...direct.filter(a=>a.kind==='end-turn'),...collective.decision.scoring,...(extra?.preferred.filter(a=>direct.includes(a))??[]),...collective.decision.coordinated.filter(c=>c.reservation.status==='clear'||c.reservation.status==='preempt').map(c=>c.action),...direct];
