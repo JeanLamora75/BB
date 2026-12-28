@@ -10,8 +10,7 @@ export function tacticalFallback(view:TacticalView,scope:ComputationBudget,bribe
  const ball=view.ball,holder=ball.kind==='held'?view.players.find(p=>p.id===ball.player):undefined;
  const anchor=holder?.cell??(ball.kind==='loose'?ball.cell:null);
  const budget=new SearchBudget(scope.remaining('paths'));
- const snapshot=new TacticalSnapshotSession(view,budget).snapshot(anchor);
- if(!scope.take('paths',budget.used))throw new Error('Fallback path allowance exceeded');
+ const snapshot=(()=>{try{return new TacticalSnapshotSession(view,budget).snapshot(anchor);}finally{if(!scope.take('paths',budget.used))throw new Error('Fallback path allowance exceeded');}})();
  const limit=Math.min(32,Math.floor(scope.remaining('candidates')/2));
  if(!limit)return null;
  // Count retained destinations and macros, not upstream scans.
