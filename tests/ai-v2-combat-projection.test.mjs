@@ -31,3 +31,19 @@ test('budget and invalid target do not invent combat outcomes',()=>{
  assert.equal(r.completedMass,0);assert.ok(Math.abs(r.omittedMass-1)<1e-9);
  assert.throws(()=>projectCombat(d,{...macro('block'),target:17},limits));
 });
+
+import {projectMatchAction} from '../dist/ai/v2/match-projection.js';
+const match={half:1,turnsPerHalf:8,turns:[1,0],score:[0,0]};
+test('underfunded match combat refuses before replay and preserves source',()=>{
+ for(const kind of ['block','blitz']){
+  const mobile=kind==='blitz',d=drive(mobile),before=JSON.stringify(d.replayView()),events=JSON.stringify(d.events());
+  const r=projectMatchAction(d,macro(kind,mobile),{replays:1,drawsPerReplay:12,frontier:6},match,{combatCap:{paths:1,checks:1,candidates:1}});
+  assert.equal(r.admission,'combat-budget-refused');
+  assert.equal(r.replays,0);assert.equal(r.draws,0);assert.equal(r.outcomes.length,0);
+  assert.equal(r.completedMass,0);assert.equal(r.pendingMass,1);assert.equal(r.omittedMass,1);assert.equal(r.complete,false);
+  assert.equal(JSON.stringify(d.replayView()),before);assert.equal(JSON.stringify(d.events()),events);
+ }
+});
+test('invalid replay limits cannot bypass validation on combat refusal',()=>{
+ assert.throws(()=>projectMatchAction(drive(),macro('block'),{replays:-1,drawsPerReplay:12,frontier:6},match,{combatCap:{paths:1,checks:1,candidates:1}}),RangeError);
+});
