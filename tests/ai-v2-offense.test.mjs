@@ -65,3 +65,31 @@ test('V2 all offensive tactics preserve certain scoring priority',()=>{
   assert.equal(d.intention,'SCORE');assert.equal(d.path.success,1);
  }
 });
+
+import {analyzeBreaches} from '../dist/ai/v2/breach.js';
+test('V2 breach analysis distinguishes released zones from occupied squares',()=>{
+ const v=view(10);
+ v.players.push({...player(cell(11,7)),id:2,side:1});
+ const [target]=analyzeBreaches(v,new SearchBudget(100));
+ assert.equal(target.target,2);
+ assert.ok(target.releasedCells.includes(cell(12,7)));
+ assert.ok(!target.releasedCells.includes(cell(11,7)));
+ v.players.push({...player(cell(12,8)),id:3,side:1});
+ const overlapping=analyzeBreaches(v,new SearchBudget(100)).find(t=>t.target===2);
+ assert.ok(!overlapping.releasedCells.includes(cell(12,7)));
+ v.players[1].status='prone';
+ assert.ok(!analyzeBreaches(v,new SearchBudget(100)).some(t=>t.target===2));
+});
+test('V2 breach analysis is bounded, mirrored and requires eligible carrier',()=>{
+ const v=view(10);
+ v.players.push({...player(cell(11,7)),id:2,side:1});
+ const mirrored={...v,attackX:0,players:[player(cell(15,7)),{...player(cell(14,7)),id:2,side:1}]};
+ assert.equal(analyzeBreaches(v,new SearchBudget(100))[0].coverageReduction,analyzeBreaches(mirrored,new SearchBudget(100))[0].coverageReduction);
+ for(const limit of [0,1,3,100]){
+  const a=new SearchBudget(limit),b=new SearchBudget(limit);
+  assert.deepEqual(analyzeBreaches(v,a),analyzeBreaches(v,b));
+  assert.ok(a.used<=limit);
+ }
+ v.players[0].activated=true;
+ assert.deepEqual(analyzeBreaches(v,new SearchBudget(100)),[]);
+});
