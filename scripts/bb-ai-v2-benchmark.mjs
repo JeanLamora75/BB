@@ -23,7 +23,9 @@ for(const a of teams)for(const b of teams)for(const pair of versions)for(let see
    v1Expansions:m.aiDiagnostics.filter(d=>d.side===side).reduce((n,d)=>n+d.expanded,0),
    v1FallbackExpansions:m.aiDiagnostics.filter(d=>d.side===side).reduce((n,d)=>n+(d.fallbackExpanded??0),0),
    v2Units:m.v2Diagnostics.filter(d=>d.side===side).reduce((n,d)=>n+d.used,0),
-   v2Stops:m.v2Diagnostics.filter(d=>d.side===side).map(d=>d.reason)}));
+   v2Stops:m.v2Diagnostics.filter(d=>d.side===side).map(d=>d.reason),
+   v2SearchStops:m.v2Diagnostics.filter(d=>d.side===side).map(d=>d.searchStop??null),
+   v2SearchAttempts:m.v2Diagnostics.filter(d=>d.side===side).flatMap(d=>d.decisions.flatMap(t=>t.searchAttempts??[]))}));
   rows.push({...key,score:m.score,ms:performance.now()-start,sides});
  }catch(e){rows.push({...key,error:e.message,ms:performance.now()-start,v2Diagnostics:e.v2Diagnostics??[],phase:e.phase??null,step:e.step??null});}
 }
