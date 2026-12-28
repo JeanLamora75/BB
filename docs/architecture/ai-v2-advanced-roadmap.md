@@ -662,3 +662,7 @@ APP03 accueil strict-origin et CSP form-action self, refus Origin/CSRF conservé
 
 ### Q2.8 — qualification Data Studio
 Contrats de démarrage alignés sur bb seul (bootstrap et préparation), refus propriétaire incompatible et collision historique au niveau préparation conservés ; panorama_code nullable ; inventaire event_effects sans doublon ; doubles SQL sponsors renseignent présence historique migrations, démarrage bb seul mais migration explicite conserve les deux bases. Aucun DDL ni changement de données. Qualification CI requise, notamment vérification des 14 échecs historiques. Aucun test local.
+
+
+### Q2.8.1 — dernier échec Data Studio
+CI Q2.8 : 370 réussites, 1 échec, 1 ignoré sur 372. Le socle businessTables contient 11 tables ; le SQL déclare event_effects deux fois de manière idempotente. Test corrigé : 12 noms métier distincts, 11 qualification, doublon autorisé uniquement pour event_effects, exceptions DDL limitées aux deux contraintes nommées triggers_type_check et resolutions_method_check. Aucun changement SQL ni migration. CI historique encore en cours lors de la lecture ; distribution non régénérée. Validation CI requise.
