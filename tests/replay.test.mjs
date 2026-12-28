@@ -16,7 +16,13 @@ test('L06-D envelope contains four levels and independently restores observed co
  assert.equal(replayAt(r,0).phase,'setup');
  const end=replayAt(r,r.j2.frames.length-1);
  assert.equal(end.phase,'finished');assert.deepEqual(end.score,m.score);assert.deepEqual(end.turns,m.turns);
- for(const f of r.j2.frames)assert.deepEqual(replayAt(r,f.index),f.state);
+ // Validate the entire archive once, then independently reconstruct every frame.
+ // replayAt validates the entire archive on each call; exhaustive calls are quadratic.
+ validateReplay(r);
+ assert.deepEqual(reconstructReplay(r.j2.deltas),r.j2.frames);
+ const samples=new Set([0,Math.floor(r.j2.frames.length/2),r.j2.frames.length-1]);
+ for(const op of new Set(r.j2.frames.map(f=>f.operation)))samples.add(r.j2.frames.find(f=>f.operation===op).index);
+ for(const i of samples)assert.deepEqual(replayAt(r,i),r.j2.frames[i].state);
 });
 test('L06-D serialized replay is deterministic and playback cannot mutate stored observations',()=>{
  const a=match().replay,b=match().replay;

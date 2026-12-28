@@ -36,5 +36,8 @@ export function protectedActivationAllowance(parent:ComputationBudget,eligibleAc
  const share=viableActivationAllowance(parent,eligibleActors,urgent);
  const available=parent.remaining('states');
  const future=Math.min(Math.max(0,eligibleActors-1),Math.max(0,available-1));
- return Object.freeze({...share,states:Math.min(retry?available:share.states,available-future)});
+ // A recovery attempt uses one real-board state, with a larger rolling
+ // share of other resources, but cannot monopolize the turn.
+ const recovery=retry?activationAllowance(parent,eligibleActors,true):share;
+ return Object.freeze({...share,...Object.fromEntries(COMPUTATION_KINDS.map(k=>[k,Math.max(share[k],recovery[k])])),states:Math.min(retry?1:share.states,available-future)});
 }

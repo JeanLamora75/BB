@@ -678,3 +678,7 @@ CI Q3.1 : 1026 réussites, 1 échec replay V2X, 2 ignorés ; Data Studio vert. S
 
 ### Q3.3 — protection des états tactiques
 CI Q3.2 : replay seed 17, 3 actions, 8 acteurs encore éligibles, 32/32 états consommés, 1687 chemins et 1015 checks disponibles. Réserve roulante d'un état par futur acteur lorsque financée ; reprise bornée par cette réserve et non plus tout le solde. Si un seul état est disponible, repli direct sans arbre non évaluable. Réserve de repli d'au moins un état dans les décisions ordinaires. Tests de conservation du budget ajoutés ; replay inchangé. Pas de hausse du budget ni fin de tour forcée. Validation CI requise, autres dimensions de budget susceptibles de limiter le repli.
+
+
+### Q3.4 — reprise directe et coût CI
+CI Q3.3 : 1031 tests, 1028 réussites, 1 échec, 2 ignorés ; les deux tests de réserve passent. Defer seed 17 après 3 actions, 8 acteurs éligibles, 6 états encore disponibles : la réserve protège partiellement le solde mais la reprise doit privilégier le plateau réel. Reprise limitée à un état (repli direct existant), part roulante élargie des autres ressources sans hausse globale. Test de replay L06-D : 521,47 s sur 604 s de suite ; replayAt revalide l'archive entière à chaque appel. Reconstruction indépendante exhaustive conservée, accès replayAt échantillonnés aux bornes, milieu et première occurrence de chaque opération ; validation intégrale et tests de corruption conservés. Réduction attendue, non mesurée. Aucun changement de workflow ni suppression de suite ; distribution après validation. Aucun test local.
