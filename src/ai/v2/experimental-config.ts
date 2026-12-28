@@ -6,5 +6,5 @@ export function experimentalLimits(paths:number):ExperimentalLimits{
  const tree={depth:2,nodes:32,replays:64,perAction:{replays:8,drawsPerReplay:16,frontier:32},width:6,continuations:4,adaptive:true};
  const evaluation={states:8,pathExpansions:Math.floor(paths/4),perStatePaths:128};
  const common={tree,regeneration,evaluation,normalWidth:4,enrichmentStates:8};
- return {budget:{paths,candidates:256,checks:4096,replays:256,draws:4096,nodes:128,states:32,cacheEntries:32},fallback:{paths:Math.min(128,Math.ceil(paths/8)),states:1,candidates:64},offense:{...common,protectionChecks:256,protectionPlans:16,opening:16,flanks:16,transfers:16,receiverPlans:16},defense:{...common,pressureChecks:256,pressureIntents:16,screens:16,receivers:16,recoveryChecks:256,recoveryIntents:16,coordinationPairs:64,coordinationPlans:16}};
+ return {budget:{paths,candidates:256,checks:4096,replays:256,draws:4096,nodes:128,states:32,cacheEntries:32},fallback:{paths:Math.min(128,Math.ceil(paths/8)),states:1,candidates:64,checks:256},offense:{...common,protectionChecks:256,protectionPlans:16,opening:16,flanks:16,transfers:16,receiverPlans:16},defense:{...common,pressureChecks:256,pressureIntents:16,screens:16,receivers:16,recoveryChecks:256,recoveryIntents:16,coordinationPairs:64,coordinationPlans:16}};
 }
