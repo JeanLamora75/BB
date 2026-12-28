@@ -17,7 +17,7 @@ export function campaignPlan(input) {
     if (!input || typeof input !== 'object' || Array.isArray(input))
         throw Error('Configuration campagne attendue');
     const q = input;
-    if (Object.keys(q).some(k => !['pairs', 'comparisons', 'masterSeed', 'blocks', 'turnsPerHalf'].includes(k)))
+    if (Object.keys(q).some(k => !['pairs', 'comparisons', 'masterSeed', 'blocks', 'turnsPerHalf', 'versions', 'v2Budgets'].includes(k)))
         throw Error('Paramètre campagne inconnu ou qualification interdite');
     if (!unique(q.pairs, CAMPAIGN_PAIRS) || !unique(q.comparisons, CAMPAIGN_LEVELS))
         throw Error('Paires ou comparaisons invalides');
@@ -26,7 +26,8 @@ export function campaignPlan(input) {
     if (typeof q.blocks !== 'number' || !Number.isInteger(q.blocks) || q.blocks < 1 || q.blocks > 10)
         throw Error('1 à 10 blocs diagnostiques requis');
     const duration = q.turnsPerHalf === undefined ? {} : { turnsPerHalf: labManifest({ teams: ['H', 'O'], levels: ['A', 'A'], seed: 0, receiver: 0, turnsPerHalf: q.turnsPerHalf }).config.turnsPerHalf };
-    const request = { ...duration, pairs: CAMPAIGN_PAIRS.filter(p => q.pairs.includes(p)), comparisons: CAMPAIGN_LEVELS.filter(c => q.comparisons.includes(c)), masterSeed: q.masterSeed, blocks: q.blocks };
+    const ai = labManifest({ teams: ['H', 'O'], levels: ['A', 'A'], seed: 0, receiver: 0, ...(q.versions === undefined ? {} : { versions: q.versions }), ...(q.v2Budgets === undefined ? {} : { v2Budgets: q.v2Budgets }) }).config;
+    const request = { ...duration, ...(ai.versions ? { versions: ai.versions } : {}), ...(ai.v2Budgets ? { v2Budgets: ai.v2Budgets } : {}), pairs: CAMPAIGN_PAIRS.filter(p => q.pairs.includes(p)), comparisons: CAMPAIGN_LEVELS.filter(c => q.comparisons.includes(c)), masterSeed: q.masterSeed, blocks: q.blocks };
     const cases = [];
     for (const pair of request.pairs)
         for (const comparison of request.comparisons)
@@ -37,19 +38,19 @@ export function campaignPlan(input) {
                     const teams = [pair[order[0]], pair[order[1]]];
                     const candidateSide = (assignment ^ swap);
                     const levels = (candidateSide === 0 ? [comparison[0], comparison[1]] : [comparison[1], comparison[0]]);
-                    const config = { ...duration, teams, levels, seed: campaignSeed(request.masterSeed, block), receiver: receive };
+                    const config = { ...duration, teams, levels, ...(request.versions ? { versions: candidateSide === 0 ? request.versions : [request.versions[1], request.versions[0]] } : {}), ...(request.v2Budgets ? { v2Budgets: candidateSide === 0 ? request.v2Budgets : [request.v2Budgets[1], request.v2Budgets[0]] } : {}), seed: campaignSeed(request.masterSeed, block), receiver: receive };
                     cases.push({ id: pair + '-' + comparison + '-' + String(block + 1).padStart(2, '0') + '-' + orientation, pair, comparison, block, orientation, candidateSide, config });
                 }
     return { schema: 'bb-campaign-plan-v1', qualification: 'diagnostic-only', seedDerivation: 'bb-lab-mix32-v1', request, cases, limitations: ['G0–G4 non qualifiés : G5/G6 non autorisés.', 'Orientations miroir potentiellement identiques ; aucune indépendance statistique présumée.', 'Réception initiale imposée.', 'Graines diagnostiques non réservées à une évaluation finale.', 'Aucun seuil de sélection P05 appliqué.'] };
 }
 export async function runCampaignCase(c) {
     try {
-        const m = labManifest(c.config), r = simulateMatch(m.teams, m.config.levels, m.config.seed, m.config.receiver, undefined, m.config.turnsPerHalf);
+        const m = labManifest(c.config), r = simulateMatch(m.teams, m.config.levels, m.config.seed, m.config.receiver, undefined, m.config.turnsPerHalf, undefined, m.config.versions ? { versions: m.config.versions, ...(m.config.v2Budgets ? { v2Budgets: m.config.v2Budgets } : {}) } : undefined);
         validateReplay(r.replay);
-        return { id: c.id, status: 'success', score: r.score, turns: r.turns, expanded: r.expanded, turnovers: r.statistics.teams.map(t => t.turnovers), touchdowns: r.statistics.teams.map(t => t.touchdowns), frames: r.replay.j2.frames.length, fingerprint: (await matchFingerprints(r)).combined, manifestHash: await hashCanonical(m) };
+        return { id: c.id, status: 'success', ...(r.v2xDiagnostics ? { v2xCombatBudgetRefusals: [0, 1].map(side => r.v2xDiagnostics.filter(d => d.side === side).reduce((n, d) => n + d.combatBudgetRefusals, 0)), v2xTurns: [0, 1].map(side => r.v2xDiagnostics.filter(d => d.side === side).length) } : {}), score: r.score, turns: r.turns, expanded: r.expanded, turnovers: r.statistics.teams.map(t => t.turnovers), touchdowns: r.statistics.teams.map(t => t.touchdowns), frames: r.replay.j2.frames.length, fingerprint: (await matchFingerprints(r)).combined, manifestHash: await hashCanonical(m) };
     }
     catch (e) {
-        return { id: c.id, status: 'failure', error: e instanceof Error ? e.message : String(e), phase: e instanceof MatchDiagnosticError ? e.phase : null, step: e instanceof MatchDiagnosticError ? e.step : null, partial: e instanceof MatchDiagnosticError ? e.partial : null, diagnostics: e instanceof MatchDiagnosticError ? e.diagnostics : [] };
+        return { id: c.id, status: 'failure', error: e instanceof Error ? e.message : String(e), phase: e instanceof MatchDiagnosticError ? e.phase : null, step: e instanceof MatchDiagnosticError ? e.step : null, partial: e instanceof MatchDiagnosticError ? e.partial : null, diagnostics: e instanceof MatchDiagnosticError ? e.diagnostics : [], ...(e instanceof MatchDiagnosticError && c.config.versions?.includes('V2X') ? { v2xDiagnostics: e.v2xDiagnostics, v2xBonusDiagnostics: e.v2xBonusDiagnostics } : {}) };
     }
 }
 export function summarizeCampaign(plan, results) {
@@ -59,6 +60,12 @@ export function summarizeCampaign(plan, results) {
             throw Error('Résultat inattendu ou dupliqué : ' + r.id);
         if (r.status === 'success' && (r.score.length !== 2 || r.score.some(n => !Number.isInteger(n) || n < 0)))
             throw Error('Score invalide : ' + r.id);
+        const config = expected.get(r.id).config;
+        if (r.status === 'success' && config.versions?.includes('V2X')) {
+            for (const values of [r.v2xCombatBudgetRefusals, r.v2xTurns])
+                if (!Array.isArray(values) || values.length !== 2 || values.some((n, i) => !Number.isSafeInteger(n) || n < 0 || (config.versions[i] !== 'V2X' && n !== 0)))
+                    throw Error('Diagnostics V2X manquants ou invalides : ' + r.id);
+        }
         seen.set(r.id, r);
     }
     // Signed difference between candidate and opponent match points: win +1, draw 0, loss -1.
@@ -76,7 +83,7 @@ export function summarizeCampaign(plan, results) {
     };
     const cells = plan.request.pairs.flatMap(pair => plan.request.comparisons.map(comparison => {
         const cases = plan.cases.filter(c => c.pair === pair && c.comparison === comparison);
-        let wins = 0, draws = 0, losses = 0, failed = 0, missing = 0, tdFor = 0, tdAgainst = 0, turnovers = 0, expanded = 0;
+        let wins = 0, draws = 0, losses = 0, failed = 0, missing = 0, tdFor = 0, tdAgainst = 0, turnovers = 0, expanded = 0, combatBudgetRefusals = 0, v2xTurns = 0, opponentCombatBudgetRefusals = 0, opponentV2xTurns = 0, goalsFor = 0, goalsAgainst = 0, opponentTurnovers = 0;
         for (const c of cases) {
             const r = seen.get(c.id);
             if (!r) {
@@ -88,6 +95,9 @@ export function summarizeCampaign(plan, results) {
                 continue;
             }
             const a = r.score[c.candidateSide], b = r.score[1 - c.candidateSide];
+            goalsFor += a;
+            goalsAgainst += b;
+            opponentTurnovers += r.turnovers[1 - c.candidateSide];
             if (a > b)
                 wins++;
             else if (a === b)
@@ -98,9 +108,13 @@ export function summarizeCampaign(plan, results) {
             tdAgainst += r.touchdowns[1 - c.candidateSide];
             turnovers += r.turnovers[c.candidateSide];
             expanded += r.expanded;
+            combatBudgetRefusals += r.v2xCombatBudgetRefusals?.[c.candidateSide] ?? 0;
+            v2xTurns += r.v2xTurns?.[c.candidateSide] ?? 0;
+            opponentCombatBudgetRefusals += r.v2xCombatBudgetRefusals?.[1 - c.candidateSide] ?? 0;
+            opponentV2xTurns += r.v2xTurns?.[1 - c.candidateSide] ?? 0;
         }
         const successful = wins + draws + losses;
-        return { pair, comparison, expected: cases.length, successful, failed, missing, wins, draws, losses, matchPoints: successful ? (wins + 0.5 * draws) / successful : null, scoreDifference: successful ? (wins - losses) / successful : null, tdFor, tdAgainst, turnovers, expanded, complete: failed === 0 && missing === 0, analysis: analysis(cases) };
+        return { pair, comparison, expected: cases.length, successful, failed, missing, wins, draws, losses, matchPoints: successful ? (wins + 0.5 * draws) / successful : null, scoreDifference: successful ? (wins - losses) / successful : null, tdFor, tdAgainst, turnovers, expanded, ...(plan.request.versions ? { goalsFor, goalsAgainst, opponentTurnovers } : {}), ...(plan.request.versions?.includes('V2X') ? { combatBudgetRefusals: plan.request.versions[0] === 'V2X' ? combatBudgetRefusals : null, v2xTurns: plan.request.versions[0] === 'V2X' ? v2xTurns : null, opponentCombatBudgetRefusals: plan.request.versions[1] === 'V2X' ? opponentCombatBudgetRefusals : null, opponentV2xTurns: plan.request.versions[1] === 'V2X' ? opponentV2xTurns : null } : {}), complete: failed === 0 && missing === 0, analysis: analysis(cases) };
     }));
     const mirrorPairs = ['HH', 'OO', 'EE'];
     const mirror = plan.request.comparisons.map(comparison => ({

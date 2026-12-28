@@ -45,6 +45,8 @@ export declare function performancePlan(input: unknown): {
             teams: readonly [string, string];
             levels: readonly [import("../ai/search.js").Level, import("../ai/search.js").Level];
             turnsPerHalf?: number;
+            versions?: readonly [import("../ai/match.js").AiVersion, import("../ai/match.js").AiVersion];
+            v2Budgets?: readonly [number, number];
         };
     }[];
     limitations: string[];

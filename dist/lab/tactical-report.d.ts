@@ -43,7 +43,7 @@ export declare function tacticalReport(result: MatchDiagnostic): {
         expanded: number;
         fallbackExpanded: number;
         budgetExhausted: boolean;
-        finalDecision: "block" | "blitz" | "move" | "pass" | "handoff" | "foul" | "end" | null;
+        finalDecision: "block" | "blitz" | "move" | "pass" | "handoff" | "foul" | "move-pass" | "end" | null;
     }[];
     limitations: string[];
 };

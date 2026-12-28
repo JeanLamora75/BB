@@ -1,4 +1,6 @@
-import { type Team, type Side, type Player } from '../index.js';
+import type { TurnClock } from './rules.js';
+import type { ScriptedProjectionRng } from './projection-rng.js';
+import { Rng, type Team, type Side, type Player } from '../index.js';
 import { type BlockFace } from './block.js';
 import type { KickEffect } from './kickoff.js';
 import { type PassRange, type RangeLimits } from './pass.js';
@@ -57,9 +59,18 @@ export interface DriveOptions {
     readonly onTurnEnd?: (scorer: Side | null) => Side | null;
     readonly observe?: (operation: string, state: unknown, eventCount: number) => void;
 }
+declare const projectionFork: unique symbol;
+type ProjectionForkOptions = {
+    readonly token: typeof projectionFork;
+    readonly source: Drive;
+    readonly seed: number;
+    readonly rng?: Rng;
+    readonly clock?: TurnClock;
+};
 export declare class Drive {
     #private;
-    constructor(o: DriveOptions);
+    constructor(o: DriveOptions | ProjectionForkOptions);
+    forkForProjection(seed: number, rng?: ScriptedProjectionRng, clock?: TurnClock): Drive;
     replayView(): {
         trajectory: {
             x: number;
@@ -211,6 +222,19 @@ export declare class Drive {
     occupant(c: number): number;
     zone(side: Side, c: number): number;
     events(): readonly import("../index.js").Event[];
+    teamRetryUnavailableReason(player: number): 'no_stock' | 'already_used' | 'rule_forbidden' | null;
+    recordAiRetryDecision(data: {
+        player: number;
+        check: string;
+        decision: string;
+        reason: string;
+        stock: number;
+        remaining: number;
+        unactivated: number;
+        chance: number;
+        possession: boolean;
+        bonus: boolean;
+    }): void;
     begin(id: number, action: Action): void;
     stand(): void;
     step(destination: number): void;

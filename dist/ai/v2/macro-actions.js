@@ -1,0 +1,86 @@
+import { CELLS, coords, neighbors, SKILLS } from '../../index.js';
+import { eligible, occupancy } from '../paths.js';
+export function macroContext(view) {
+    if (view.blocked || view.closed || view.landing || view.scorer !== null)
+        return 'blocked';
+    if (view.activation)
+        return 'activation-open';
+    if (view.bonus)
+        return 'special-phase';
+    return view.turnover ? 'turnover' : 'normal';
+}
+// Structural replay of a conditional path on a fixed board. No dice,
+// no mutation, no certification of probability or future execution.
+export function validMacroPath(view, path, allowEmpty = false) {
+    if (macroContext(view) !== 'normal')
+        return false;
+    const actor = view.players.find(p => p.id === path.player);
+    if (!actor || !eligible(view, actor) || actor.cell === null || (!allowEmpty && !path.steps.length) || !Number.isFinite(path.success) || path.success <= 0 || path.success > 1)
+        return false;
+    const profile = actor.player.profile, limit = profile.ma + (profile.skills.includes(SKILLS.Sprint) ? 3 : 2);
+    let at = actor.cell, standing = actor.status === 'standing', spent = 0, leaped = false;
+    let held = view.ball.kind === 'held' && view.ball.player === actor.id;
+    for (const step of path.steps) {
+        if (held && coords(at)[0] === view.attackX)
+            return false;
+        if (step.kind === 'stand') {
+            if (standing || spent !== 0 || profile.ma < 3)
+                return false;
+            standing = true;
+            spent = 3;
+            continue;
+        }
+        if (!standing || !Number.isInteger(step.to) || step.to < 0 || step.to >= CELLS || occupancy(view, step.to, actor.id))
+            return false;
+        if (step.kind === 'step') {
+            if (!neighbors(at).includes(step.to))
+                return false;
+            spent++;
+        }
+        else {
+            const [x, y] = coords(at), [u, v] = coords(step.to), distance = Math.max(Math.abs(x - u), Math.abs(y - v));
+            if (leaped || !profile.skills.includes(SKILLS.Leap) || distance < 1 || distance > 2)
+                return false;
+            leaped = true;
+            spent += 2;
+        }
+        if (spent > limit)
+            return false;
+        at = step.to;
+        if (view.ball.kind === 'loose' && view.ball.cell === at)
+            held = true;
+    }
+    return standing && at === path.destination && spent === path.spent && held === path.hasBall;
+}
+export function generateMovementMacros(view, pool, ledger) {
+    const context = macroContext(view), actions = [];
+    let rejected = 0, exhausted = false;
+    if (context === 'normal') {
+        for (const entry of pool.entries) {
+            if (ledger && !ledger.take('checks')) {
+                exhausted = true;
+                break;
+            }
+            const path = entry.candidate.path;
+            if (!validMacroPath(view, path) || entry.candidate.player !== path.player || entry.candidate.at !== path.destination) {
+                rejected++;
+                continue;
+            }
+            if (ledger && !ledger.take('candidates')) {
+                exhausted = true;
+                break;
+            }
+            const outcomes = [];
+            if (path.steps.some(s => s.kind === 'stand'))
+                outcomes.push('stand');
+            if (view.ball.kind === 'loose' && path.hasBall)
+                outcomes.push('recover');
+            if (path.hasBall && coords(path.destination)[0] === view.attackX)
+                outcomes.push('touchdown');
+            actions.push(Object.freeze({ kind: 'move', player: path.player, path, movementCost: path.spent, movementSuccess: path.success, destination: entry, searchTruncated: entry.candidate.searchTruncated, terminalCost: 0, resource: null, outcomes: Object.freeze(outcomes) }));
+        }
+    }
+    if (context === 'normal' || context === 'turnover')
+        actions.push(Object.freeze({ kind: 'end-turn', reason: context === 'turnover' ? 'turnover' : 'choice' }));
+    return Object.freeze({ actions: Object.freeze(actions), diagnostics: Object.freeze({ context, rejected, generationTruncated: exhausted, searchTruncated: pool.diagnostics.searchTruncated, selectionTruncated: pool.diagnostics.selectionTruncated, unknownCells: pool.diagnostics.unknownCells }) });
+}

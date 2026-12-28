@@ -1,0 +1,23 @@
+import { type PassRange } from '../../match/pass.js';
+import type { TacticalView } from '../paths.js';
+import type { DestinationCandidate, DestinationSet } from './destinations.js';
+import type { TacticalSnapshotSession } from './tactical-snapshot.js';
+type Snapshot = ReturnType<TacticalSnapshotSession['snapshot']>;
+export type ReceiverRole = 'deep-receiver' | 'wing' | 'spread' | 'unmarked' | 'handoff-position' | 'pass-position' | 'endzone-receiver';
+export type ReceiverDestination = Readonly<{
+    candidate: DestinationCandidate;
+    roles: readonly ReceiverRole[];
+    carrier: number;
+    depthAhead: number;
+    goalDistance: number;
+    distanceToCarrier: number;
+    passRange: PassRange | null;
+    receiverZones: number;
+    opponentCoverageIncomplete: boolean;
+    opponentArrivalActors: readonly number[];
+    opponentArrivalUnknown: readonly number[];
+    passUnused: boolean;
+    handoffUnused: boolean;
+}>;
+export declare function classifyReceiverDestinations(view: TacticalView, set: DestinationSet, snapshot: Snapshot): readonly ReceiverDestination[];
+export {};

@@ -13,6 +13,8 @@ export type CampaignCase = {
     config: LabConfig;
 };
 type CampaignRequest = {
+    versions?: LabConfig['versions'];
+    v2Budgets?: LabConfig['v2Budgets'];
     pairs: readonly string[];
     comparisons: readonly string[];
     masterSeed: number;
@@ -30,6 +32,8 @@ export declare function campaignPlan(input: unknown): {
 };
 export type CampaignPlan = ReturnType<typeof campaignPlan>;
 export type CampaignSuccess = {
+    v2xCombatBudgetRefusals?: readonly number[];
+    v2xTurns?: readonly number[];
     id: string;
     status: 'success';
     score: readonly number[];
@@ -42,6 +46,8 @@ export type CampaignSuccess = {
     manifestHash: string;
 };
 export type CampaignFailure = {
+    v2xDiagnostics?: MatchDiagnosticError['v2xDiagnostics'];
+    v2xBonusDiagnostics?: MatchDiagnosticError['v2xBonusDiagnostics'];
     id: string;
     status: 'failure';
     error: string;
@@ -61,6 +67,21 @@ export declare function summarizeCampaign(plan: CampaignPlan, results: readonly 
     missing: number;
     complete: boolean;
     cells: {
+        complete: boolean;
+        analysis: {
+            completeBlocks: number;
+            plannedBlocks: number;
+            estimate: number | null;
+            interval: import("./bootstrap.js").Interval | null;
+            reason: string | null;
+        };
+        combatBudgetRefusals?: number | null;
+        v2xTurns?: number | null;
+        opponentCombatBudgetRefusals?: number | null;
+        opponentV2xTurns?: number | null;
+        goalsFor?: number;
+        goalsAgainst?: number;
+        opponentTurnovers?: number;
         pair: string;
         comparison: string;
         expected: number;
@@ -76,14 +97,6 @@ export declare function summarizeCampaign(plan: CampaignPlan, results: readonly 
         tdAgainst: number;
         turnovers: number;
         expanded: number;
-        complete: boolean;
-        analysis: {
-            completeBlocks: number;
-            plannedBlocks: number;
-            estimate: number | null;
-            interval: import("./bootstrap.js").Interval | null;
-            reason: string | null;
-        };
     }[];
     mirror: {
         completeBlocks: number;

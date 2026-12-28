@@ -25,6 +25,7 @@ export declare class TurnClock {
     get score(): readonly [number, number];
     get active(): Side | null;
     get receiver(): Side;
+    static forProjection(half: number, active: Side, turns: readonly [number, number], score: readonly [number, number], limit: number): TurnClock;
     riot(roll?: number): void;
     beginDrive(receiver: Side): void;
     finish(touchdown?: Side): void;

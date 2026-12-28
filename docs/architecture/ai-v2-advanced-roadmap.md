@@ -690,3 +690,7 @@ CI Q3.4 : 72,98 s contre 604 s, 1028/1031 réussis, deux ignorés, replay toujou
 
 ### Q3.6 — génération indépendante de repli
 CI Q3.5 : 1028 réussites, 1 échec, 2 ignorés ; diagnostic identique Q3.4, durée 115,93 s. Réservation d'une fraction du budget de repli pour une recherche directe de chemins réglementaires, indépendante des admissions de destinations et familles de macros. Sélection positive uniquement (TD, récupération, progression fiable, approche sûre, relevé sûr), validation structurelle, comptabilité des chemins/checks/candidats. Aucun end-turn forcé ni hausse globale. Compromis : moins de chemins pour le snapshot de repli ; effet sportif et CI à vérifier. Replay inchangé, distribution différée.
+
+
+### Q3.7 — synchronisation distribution
+Q3.6 : historique 1031 tests, 1029 réussis, zéro échec, deux ignorés, 116,69 s ; Data Studio vert. Les 31 échecs initiaux sont résolus. Distribution reconstruite par CI sur fa26abc, job 162071829495 : 227 fichiers JSON uniques extraits des logs, chemins autorisés, compilation et vérification empreinte réussies avant contrôle de propreté. Publication atomique des fichiers émis, sans modification source. Le contrôle de propreté ne fournit pas la liste indépendante des fichiers ignorés/supprimés ; la CI suivante doit confirmer exhaustivité et reproductibilité. Qualification sportive non réalisée.

@@ -1,0 +1,63 @@
+import type { ComputationBudget } from './computation-budget.js';
+import type { TacticalView } from '../paths.js';
+import { type MacroAction } from './macro-actions.js';
+import { type CombatMacro } from './combat-macros.js';
+import { type TransferMacro } from './transfer-macros.js';
+import { type FoulMacro } from './foul-macros.js';
+import type { buildDestinationPool } from './destination-pool.js';
+export type PooledMacro = MacroAction | CombatMacro | TransferMacro | FoulMacro;
+export declare function diversifyMacros(input: readonly PooledMacro[], limit?: number): Readonly<{
+    actions: readonly PooledMacro[];
+    diagnostics: Readonly<{
+        limit: number;
+        generated: number;
+        unique: number;
+        duplicates: number;
+        omitted: number;
+        selectionTruncated: boolean;
+        actorsAvailable: number;
+        actorsSelected: number;
+        familiesAvailable: number;
+        familiesSelected: number;
+        targetsAvailable: number;
+        targetsSelected: number;
+        availableByKind: Readonly<Record<string, number>>;
+        selectedByKind: Readonly<Record<string, number>>;
+    }>;
+}>;
+export declare function buildMacroPool(view: TacticalView, pool: ReturnType<typeof buildDestinationPool>, limit?: number, bribes?: readonly [number, number], generationLimit?: number, ledger?: ComputationBudget): Readonly<{
+    actions: readonly PooledMacro[];
+    diagnostics: Readonly<{
+        generationLimit: number;
+        generationOmitted: number;
+        generationTruncated: boolean;
+        context: import("./macro-actions.js").MacroContext;
+        searchTruncated: boolean;
+        destinationSelectionTruncated: boolean;
+        unknownCells: number;
+        resources: Readonly<{
+            blitz: boolean;
+            pass: boolean;
+            handoff: boolean;
+            foul: boolean;
+            teamReroll: boolean;
+            bribes: number | null;
+        }>;
+        passChartQualified: false;
+        rejected: number;
+        limit: number;
+        generated: number;
+        unique: number;
+        duplicates: number;
+        omitted: number;
+        selectionTruncated: boolean;
+        actorsAvailable: number;
+        actorsSelected: number;
+        familiesAvailable: number;
+        familiesSelected: number;
+        targetsAvailable: number;
+        targetsSelected: number;
+        availableByKind: Readonly<Record<string, number>>;
+        selectedByKind: Readonly<Record<string, number>>;
+    }>;
+}>;

@@ -1,4 +1,5 @@
 import { validateTurnsPerHalf } from '../match/rules.js';
+import { EXPERIMENTAL_PRESET, experimentalLimits } from '../ai/v2/experimental-config.js';
 import { AI_CONFIG } from '../ai/paths.js';
 import { teamStats } from '../stats/team.js';
 import { canonicalJson } from '../export/canonical.js';
@@ -49,13 +50,28 @@ export class ReplayRecorder {
 const significant = new Set(['match-start', 'half-start', 'kickoff-draw', 'touchdown', 'turnover', 'injury', 'crowd-injury', 'foul-injury', 'kickoff-injury', 'ejection', 'empty-setup', 'match-end']);
 export function makeReplay(teams, levels, seed, firstReceiver, result, frames, turnsPerHalf = 8) {
     return clone({ schema: 'bb-replay-v1', eventVersion: 1, coverage: 'observed-transitions',
-        metadata: { teams, levels, seed, firstReceiver, ...(turnsPerHalf === 8 ? {} : { turnsPerHalf }), config: AI_CONFIG }, j0: { score: result.score, statistics: result.statistics },
-        j1: result.events.filter(e => significant.has(e.type)), j2: { events: result.events, frames, deltas: replayDeltas(frames) }, j3: result.aiDiagnostics });
+        metadata: { teams, levels, seed, firstReceiver, ...(turnsPerHalf === 8 ? {} : { turnsPerHalf }), config: AI_CONFIG, ...(result.aiVersions ? { aiVersions: result.aiVersions } : {}), ...(result.v2EffectiveBudgets ? { v2EffectiveBudgets: result.v2EffectiveBudgets, experimentalPreset: EXPERIMENTAL_PRESET, experimentalLimits: result.aiVersions?.map((v, i) => v === 'V2X' ? experimentalLimits(result.v2EffectiveBudgets[i]) : null) ?? [] } : {}) }, j0: { score: result.score, statistics: result.statistics },
+        j1: result.events.filter(e => significant.has(e.type)), j2: { events: result.events, frames, deltas: replayDeltas(frames) }, j3: result.aiDiagnostics, ...(result.v2Diagnostics ? { v2Diagnostics: result.v2Diagnostics } : {}), ...(result.v2xDiagnostics ? { v2xDiagnostics: result.v2xDiagnostics, v2xBonusDiagnostics: result.v2xBonusDiagnostics ?? [] } : {}) });
 }
 /** Independent playback of recorded observations, not a rules re-simulation. */
 export function validateReplay(replay) {
     if (replay.schema !== 'bb-replay-v1' || replay.eventVersion !== 1 || !['command-boundaries', 'observed-transitions'].includes(replay.coverage))
         throw new Error('Replay incompatible');
+    const { metadata } = replay;
+    if (metadata.aiVersions?.includes('V2X')) {
+        if (!Array.isArray(metadata.v2EffectiveBudgets) || metadata.v2EffectiveBudgets.length !== 2 || metadata.v2EffectiveBudgets.some(n => !Number.isSafeInteger(n) || n < 1))
+            throw new Error('Budgets replay V2X invalides');
+        if (typeof metadata.experimentalPreset !== 'string' || !metadata.experimentalPreset || !Array.isArray(metadata.experimentalLimits) || metadata.experimentalLimits.length !== 2)
+            throw new Error('Preset replay V2X invalide');
+        if (metadata.experimentalLimits.some((limit, i) => metadata.aiVersions[i] === 'V2X' ? (!limit || limit.budget?.paths !== metadata.v2EffectiveBudgets[i]) : limit !== null))
+            throw new Error('Limites replay V2X incohérentes');
+        if (!Array.isArray(replay.v2xDiagnostics) || !Array.isArray(replay.v2xBonusDiagnostics))
+            throw new Error('Diagnostics replay V2X absents');
+        for (const d of replay.v2xDiagnostics)
+            if (![0, 1].includes(d.side) || metadata.aiVersions[d.side] !== 'V2X' || !Number.isSafeInteger(d.combatBudgetRefusals) || d.combatBudgetRefusals < 0)
+                throw new Error('Diagnostic replay V2X invalide');
+        canonicalJson({ metadata, v2xDiagnostics: replay.v2xDiagnostics, v2xBonusDiagnostics: replay.v2xBonusDiagnostics });
+    }
     const turnsPerHalf = validateTurnsPerHalf(replay.metadata.turnsPerHalf ?? 8);
     const { events, frames } = replay.j2;
     if (replay.coverage === 'observed-transitions') {

@@ -9,6 +9,7 @@ const actions = ['move', 'block', 'blitz', 'pass', 'handoff', 'foul'];
 const other = (s) => s === 0 ? 1 : 0;
 // Isolated normal-turn fixture. Kickoff, injury and ball-bounce resolution
 // must be connected before this can be used for a complete match.
+const projectionFork = Symbol('drive-projection-fork');
 export class Drive {
     #observe;
     #trajectory = null;
@@ -47,6 +48,36 @@ export class Drive {
     #bribes = [0, 0];
     #onTurnEnd;
     constructor(o) {
+        if ('token' in o && o.token === projectionFork) {
+            const d = o.source;
+            this.#observe = undefined;
+            this.#onTurnEnd = o.clock ? (scorer => { o.clock.finish(scorer ?? undefined); return o.clock.active; }) : undefined;
+            this.#onBonusEnd = undefined;
+            this.#side = d.#side;
+            this.#weather = d.#weather;
+            this.#reversed = d.#reversed;
+            this.#reviewSuccessfulRolls = d.#reviewSuccessfulRolls;
+            this.#rng = o.rng ?? Rng.fromSeed(o.seed, 0);
+            this.#ball = { ...d.#ball };
+            this.#used = new Set(d.#used);
+            this.#scorer = d.#scorer;
+            this.#rerolls = [...d.#rerolls];
+            this.#bribes = [...d.#bribes];
+            this.#teamUsed = d.#teamUsed;
+            this.#turnover = d.#turnover;
+            this.#closed = d.#closed;
+            this.#blitzDone = d.#blitzDone;
+            for (const p of d.#players.values()) {
+                const copy = { ...p, player: structuredClone(p.player) };
+                this.#players.set(copy.id, copy);
+                if (copy.cell !== null)
+                    this.#board.set(copy.id, copy.side, copy.cell, copy.status === 'standing');
+            }
+            this.assertConsistent();
+            return;
+        }
+        if ('token' in o)
+            throw new Error('Invalid projection fork');
         this.#observe = o.observe;
         if (o.first !== 0 && o.first !== 1)
             throw new Error('Équipe invalide');
@@ -134,6 +165,15 @@ export class Drive {
             this.#startLanding(o.kickoffLanding.receiver, o.kickoffLanding.cell);
         this.#trace('drive-ready');
     }
+    // Only settled normal-turn boundaries are supported. No live RNG state,
+    // journal history or external orchestration callbacks enter the fork.
+    forkForProjection(seed, rng, clock) {
+        if (!Number.isSafeInteger(seed) || seed < 0 || seed > 0xffffffff)
+            throw new RangeError('Invalid projection seed');
+        if (this.#closed || this.#scorer !== null || this.#active || this.#pending || this.#blockPending || this.#blitzContinuation || this.#foulPending !== null || this.#passing || this.#unresolvedBall !== null || this.#transferSide !== null || this.#passCompletion !== null || this.#leapRemaining !== 0 || this.#trajectory || this.landingActive || this.bonusActive || this.#ball.kind === 'airborne' || this.#ball.kind === 'touchback')
+            throw new Error('Projection requires a settled normal-turn boundary');
+        return new Drive({ token: projectionFork, source: this, seed, ...(rng === undefined ? {} : { rng }), ...(clock === undefined ? {} : { clock }) });
+    }
     #applyKickoff(e) {
         this.#log.append('kickoff-effect', { kind: e.kind });
         switch (e.kind) {
@@ -142,8 +182,11 @@ export class Drive {
                     this.#bribes[s] += e.amount[s];
                 break;
             case 'extra-reroll':
-                for (const s of [0, 1])
+                for (const s of [0, 1]) {
                     this.#rerolls[s] += e.amount[s];
+                    if (e.amount[s] > 0)
+                        this.#log.append('reroll-stock-gain', { side: s, amount: e.amount[s], reason: 'kickoff', stock: this.#rerolls[s] });
+                }
                 break;
             case 'weather':
                 if (e.gust)
@@ -194,7 +237,7 @@ export class Drive {
             bonus: this.bonusActive, bonusEligible: Object.freeze([...this.#bonusEligible]),
             blocked: this.#closed || this.landingActive || this.#foulPending !== null || this.#blockPending !== null || this.#pending !== null || this.#passing !== null || this.#unresolvedBall !== null || this.#scorer !== null,
             turnover: this.#turnover, closed: this.#closed, landing: this.landingActive, scorer: this.#scorer,
-            teamRerollAvailable: !this.#teamUsed && this.#rerolls[this.#side] > 0 });
+            teamRerollAvailable: !this.landingActive && !this.#teamUsed && this.#rerolls[this.#side] > 0 });
     }
     get bribes() { return [...this.#bribes]; }
     get weather() { return this.#weather; }
@@ -227,6 +270,19 @@ export class Drive {
     occupant(c) { return this.#board.occupant(c); }
     zone(side, c) { return this.#board.zone(side, c); }
     events() { return this.#log.snapshot(); }
+    teamRetryUnavailableReason(player) {
+        const p = this.#player(player);
+        if (this.landingActive || p.side !== this.#side)
+            return 'rule_forbidden';
+        if (this.#rerolls[p.side] <= 0)
+            return 'no_stock';
+        if (this.#teamUsed)
+            return 'already_used';
+        return null;
+    }
+    recordAiRetryDecision(data) {
+        this.#log.append('ai-retry-decision', { ...data, side: this.#side });
+    }
     begin(id, action) {
         this.#ready();
         if (this.#active)
@@ -713,7 +769,7 @@ export class Drive {
     }
     rerollBlock() {
         const b = this.#blockPending;
-        if (!b || b.retried || this.#teamUsed || this.#rerolls[this.#side] === 0)
+        if (!b || b.retried || this.landingActive || this.#teamUsed || this.#rerolls[this.#side] === 0)
             throw new Error('Relance interdite');
         this.#rerolls[this.#side]--;
         this.#teamUsed = true;

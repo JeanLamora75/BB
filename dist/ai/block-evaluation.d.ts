@@ -9,6 +9,7 @@ export declare const blockPlayers: (v: TacticalView) => {
     strength: number;
     skills: readonly number[];
 }[];
+export declare function carrierLaneValue(v: TacticalView, target: number): number;
 export declare function faceValue(v: TacticalView, a: number, b: number, f: BlockFace): number;
 export declare function expectedBlock(v: TacticalView, a: number, b: number): number;
 export declare function assistGain(v: TacticalView, id: number, to: number): number;

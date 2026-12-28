@@ -1,18 +1,18 @@
 import { type Team, type Side } from '../index.js';
 import type { Level } from '../ai/search.js';
+import type { AiVersion } from '../ai/match.js';
 export type LabConfig = {
     readonly teams: readonly [string, string];
     readonly levels: readonly [Level, Level];
     readonly seed: number;
     readonly receiver: Side;
     readonly turnsPerHalf?: number;
+    readonly versions?: readonly [AiVersion, AiVersion];
+    readonly v2Budgets?: readonly [number, number];
 };
 export declare function labConfig(value: unknown): LabConfig;
 export declare function labTeams(config: LabConfig): readonly [Team, Team];
 export declare function labManifest(input: unknown): {
-    schema: "bb-lab-manifest-v1";
-    qualification: "experimental";
-    config: LabConfig;
     teams: readonly [Team, Team];
     rngVersion: string;
     aiConfig: Readonly<{
@@ -44,4 +44,14 @@ export declare function labManifest(input: unknown): {
     defenseVersion: string;
     rerollVersion: string;
     limitations: string[];
+    experimentalPreset?: string;
+    experimentalLimits?: (Readonly<{
+        offense: import("../ai/v2/offensive-decision.js").OffensiveLimits;
+        defense: import("../ai/v2/defensive-decision.js").DefensiveLimits;
+        budget?: import("../ai/v2/computation-budget.js").ComputationCounts;
+        fallback?: Partial<import("../ai/v2/computation-budget.js").ComputationCounts>;
+    }> | null)[];
+    schema: "bb-lab-manifest-v1";
+    qualification: "experimental";
+    config: LabConfig;
 };

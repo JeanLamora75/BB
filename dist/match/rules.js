@@ -63,6 +63,24 @@ export class TurnClock {
     get score() { return [...this.#score]; }
     get active() { return this.#active; }
     get receiver() { return this.#receiver; }
+    static forProjection(half, active, turns, score, limit) {
+        int(half, 1, 2);
+        int(active, 0, 1);
+        const clock = new TurnClock(active, limit);
+        for (const n of turns)
+            int(n, 0, limit);
+        for (const n of score)
+            if (!Number.isSafeInteger(n) || n < 0)
+                throw new RangeError('Invalid projection score');
+        if (turns[active] === 0)
+            throw new Error('Active turn not started');
+        clock.#half = half;
+        clock.#turns = [...turns];
+        clock.#score = [...score];
+        clock.#active = active;
+        clock.#phase = 'turn';
+        return clock;
+    }
     riot(roll) { if (this.#phase !== 'setup')
         throw new Error('Émeute hors engagement'); const delta = riotDelta(this.#turns[this.#receiver], roll, this.turnsPerHalf); this.#turns = [Math.max(0, Math.min(this.turnsPerHalf, this.#turns[0] + delta)), Math.max(0, Math.min(this.turnsPerHalf, this.#turns[1] + delta))]; if (this.#turns.every(t => t === this.turnsPerHalf))
         this.#phase = this.#half === 1 ? 'half-time' : 'finished'; }

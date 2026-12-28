@@ -1,0 +1,43 @@
+import { COMPUTATION_KINDS } from './computation-budget.js';
+// A rolling share, not a reservation for a particular player.
+// Unused resources return to the turn when the activation scope closes.
+export function activationAllowance(parent, eligibleActors, urgent = false) {
+    if (!Number.isSafeInteger(eligibleActors) || eligibleActors < 0)
+        throw new RangeError('Invalid eligible actor count');
+    const remaining = Math.max(1, eligibleActors);
+    return Object.freeze(Object.fromEntries(COMPUTATION_KINDS.map(k => [k, Math.min(parent.remaining(k), Math.ceil(parent.remaining(k) / remaining) * (urgent ? 2 : 1))])));
+}
+// Small integer budgets need a minimum viable decision, without exceeding
+// the turn balance. The caller still returns all unused resources.
+export function viableActivationAllowance(parent, eligibleActors, urgent = false) {
+    const share = activationAllowance(parent, eligibleActors, urgent);
+    const minimum = { paths: 24, candidates: 8, checks: 24, states: 2, nodes: 2, replays: 2, draws: 2, cacheEntries: 1 };
+    return Object.freeze(Object.fromEntries(COMPUTATION_KINDS.map(k => [k, Math.min(parent.remaining(k), Math.max(share[k], minimum[k] ?? 0))])));
+}
+import { coords, SKILLS } from '../../index.js';
+import { eligible } from '../paths.js';
+// Geometric urgency only: an opportunity or threat, not a certified route.
+export function sportingUrgency(view) {
+    const ball = view.ball;
+    if (ball.kind !== 'held')
+        return false;
+    const p = view.players.find(p => p.id === ball.player);
+    if (!p || p.cell === null || p.status !== 'standing')
+        return false;
+    const own = p.side === view.side;
+    if (own && !eligible(view, p))
+        return false;
+    const goal = own ? view.attackX : 25 - view.attackX;
+    const profile = p.player.profile;
+    return Math.abs(coords(p.cell)[0] - goal) <= profile.ma + (profile.skills.includes(SKILLS.Sprint) ? 3 : 2);
+}
+// Keep one tactical state per future eligible actor, whenever funded.
+export function protectedActivationAllowance(parent, eligibleActors, urgent = false, retry = false) {
+    const share = viableActivationAllowance(parent, eligibleActors, urgent);
+    const available = parent.remaining('states');
+    const future = Math.min(Math.max(0, eligibleActors - 1), Math.max(0, available - 1));
+    // A recovery attempt uses one real-board state, with a larger rolling
+    // share of other resources, but cannot monopolize the turn.
+    const recovery = retry ? activationAllowance(parent, eligibleActors, true) : share;
+    return Object.freeze({ ...share, ...Object.fromEntries(COMPUTATION_KINDS.map(k => [k, Math.max(share[k], recovery[k])])), states: Math.min(retry ? 1 : share.states, available - future) });
+}

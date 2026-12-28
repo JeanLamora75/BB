@@ -1,0 +1,68 @@
+import { type Side } from '../../index.js';
+import { type TacticalView } from '../paths.js';
+import type { TacticalSnapshotSession } from './tactical-snapshot.js';
+type Snapshot = ReturnType<TacticalSnapshotSession['snapshot']>;
+export declare function sportingFeatures(view: TacticalView, snapshot?: Snapshot | null): Readonly<{
+    activeSide: Side;
+    half: number | null;
+    ballKind: "loose" | "held" | "airborne" | "touchback";
+    ballCell: number | null;
+    holder: number | null;
+    holderSide: Side | null;
+    scorer: Side | null;
+    driveClosed: boolean;
+    turnover: boolean;
+    bonus: boolean;
+    teams: readonly [Readonly<{
+        readonly side: Side;
+        readonly goal: number;
+        readonly score: number | null;
+        readonly turnsPlayed: number | null;
+        readonly turnsRemaining: number | null;
+        readonly onField: number;
+        readonly standing: number;
+        readonly prone: number;
+        readonly stunned: number;
+        readonly eligibleNow: number | null;
+        readonly teamRerollAvailable: boolean | null;
+        readonly ballDistanceToGoal: number | null;
+        readonly possession: "loose" | "airborne" | "touchback" | "own" | "unknown" | "opponent";
+        readonly reachAvailable: boolean;
+        readonly reachTruncated: boolean | null;
+        readonly reachHorizon: "current-turn" | "projected-next-turn";
+        readonly players: readonly Readonly<{
+            id: number;
+            status: import("../../match/drive.js").Status;
+            goalDistance: number;
+            ma: number;
+            enemyZones: number | null;
+            ballDistance: number | null;
+        }>[];
+    }>, Readonly<{
+        readonly side: Side;
+        readonly goal: number;
+        readonly score: number | null;
+        readonly turnsPlayed: number | null;
+        readonly turnsRemaining: number | null;
+        readonly onField: number;
+        readonly standing: number;
+        readonly prone: number;
+        readonly stunned: number;
+        readonly eligibleNow: number | null;
+        readonly teamRerollAvailable: boolean | null;
+        readonly ballDistanceToGoal: number | null;
+        readonly possession: "loose" | "airborne" | "touchback" | "own" | "unknown" | "opponent";
+        readonly reachAvailable: boolean;
+        readonly reachTruncated: boolean | null;
+        readonly reachHorizon: "current-turn" | "projected-next-turn";
+        readonly players: readonly Readonly<{
+            id: number;
+            status: import("../../match/drive.js").Status;
+            goalDistance: number;
+            ma: number;
+            enemyZones: number | null;
+            ballDistance: number | null;
+        }>[];
+    }>];
+}>;
+export {};

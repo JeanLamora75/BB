@@ -1,8 +1,9 @@
 import type { Event, Side, Team } from '../index.js';
 import type { Drive } from '../match/drive.js';
 import type { MatchSession } from '../match/session.js';
-import type { MatchDiagnostic, MatchTurnDiagnostic } from '../ai/match.js';
+import type { MatchDiagnostic, MatchTurnDiagnostic, AiVersion, V2MatchTurnDiagnostic, V2XTurnDiagnostic, V2XBonusDiagnostic } from '../ai/match.js';
 import type { Level } from '../ai/search.js';
+import { experimentalLimits } from '../ai/v2/experimental-config.js';
 import { AI_CONFIG } from '../ai/paths.js';
 export type ReplayState = {
     half: number;
@@ -43,6 +44,10 @@ export type ReplayEnvelope = {
         firstReceiver: Side;
         turnsPerHalf?: number;
         config: typeof AI_CONFIG;
+        aiVersions?: readonly [AiVersion, AiVersion];
+        v2EffectiveBudgets?: readonly [number, number];
+        experimentalPreset?: string;
+        experimentalLimits?: readonly (ReturnType<typeof experimentalLimits> | null)[];
     };
     j0: {
         score: readonly number[];
@@ -55,6 +60,9 @@ export type ReplayEnvelope = {
         deltas?: readonly ReplayDelta[];
     };
     j3: readonly MatchTurnDiagnostic[];
+    v2Diagnostics?: readonly V2MatchTurnDiagnostic[];
+    v2xDiagnostics?: readonly V2XTurnDiagnostic[];
+    v2xBonusDiagnostics?: readonly V2XBonusDiagnostic[];
 };
 export declare function makeReplay(teams: readonly [Team, Team], levels: readonly [Level, Level], seed: number, firstReceiver: Side, result: Omit<MatchDiagnostic, 'replay'>, frames: readonly ReplayFrame[], turnsPerHalf?: number): ReplayEnvelope;
 /** Independent playback of recorded observations, not a rules re-simulation. */

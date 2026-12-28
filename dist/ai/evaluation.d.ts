@@ -1,5 +1,5 @@
 import { type TacticalView, type Path } from './paths.js';
-export declare const EVALUATION_VERSION = "tactical-v7";
+export declare const EVALUATION_VERSION = "tactical-v18";
 export declare const WEIGHTS: Readonly<{
     touchdown: 1000;
     recovery: 180;
@@ -11,6 +11,9 @@ export declare const WEIGHTS: Readonly<{
     turnover: 90;
     movement: 0.25;
 }>;
+export declare function recoverySupport(v: TacticalView, id: number, at: number): number;
+export declare function forwardLane(v: TacticalView, id: number, at: number): number;
+export declare function contextualTurnoverCost(v: TacticalView, actorId: number): number;
 export type Evaluation = {
     touchdown: number;
     recovery: number;
@@ -24,6 +27,7 @@ export type Evaluation = {
     standing: number;
     risk: number;
     movement: number;
+    lane: number;
     total: number;
 };
 export declare function evaluatePath(v: TacticalView, p: Path): Evaluation;

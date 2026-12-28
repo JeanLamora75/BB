@@ -1,13 +1,16 @@
 import { type Side } from '../index.js';
 import type { Drive, Action } from '../match/drive.js';
+import type { TacticalContext } from './tactics.js';
 export type MatchContext = {
     readonly half: number;
+    readonly tactic?: TacticalContext;
     readonly turnsPerHalf?: number;
     readonly turns: readonly [number, number];
     readonly score: readonly [number, number];
 };
 export type TacticalView = ReturnType<Drive['tacticalView']> & {
     readonly match?: MatchContext;
+    readonly v2Tactic?: TacticalContext;
 };
 type Unit = TacticalView['players'][number];
 export type MoveStep = {

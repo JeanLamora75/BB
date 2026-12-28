@@ -1,9 +1,14 @@
 import type { Team, Side } from '../index.js';
-import { type MatchDiagnostic } from '../ai/match.js';
+import { type MatchDiagnostic, type MatchAiOptions } from '../ai/match.js';
 import type { Level } from '../ai/search.js';
 export { canonicalJson } from './canonical.js';
 export declare function csvTable(columns: readonly string[], rows: readonly (readonly unknown[])[]): string;
 export declare function exportMatch(result: MatchDiagnostic): {
+    playersCsv: string;
+    teamsCsv: string;
+    aiCsv: string;
+    eventsCsv: string;
+    v2xCsv?: string;
     archive: {
         readonly tactical: {
             schema: string;
@@ -49,7 +54,7 @@ export declare function exportMatch(result: MatchDiagnostic): {
                 expanded: number;
                 fallbackExpanded: number;
                 budgetExhausted: boolean;
-                finalDecision: "block" | "blitz" | "move" | "pass" | "handoff" | "foul" | "end" | null;
+                finalDecision: "block" | "blitz" | "move" | "pass" | "handoff" | "foul" | "move-pass" | "end" | null;
             }[];
             limitations: string[];
         };
@@ -66,12 +71,13 @@ export declare function exportMatch(result: MatchDiagnostic): {
     };
     json: string;
     tacticalJson: string;
-    playersCsv: string;
-    teamsCsv: string;
-    aiCsv: string;
-    eventsCsv: string;
 };
-export declare function simulateExport(teams: readonly [Team, Team], levels: readonly [Level, Level], seed: number, receiver: Side): {
+export declare function simulateExport(teams: readonly [Team, Team], levels: readonly [Level, Level], seed: number, receiver: Side, options?: MatchAiOptions): {
+    playersCsv: string;
+    teamsCsv: string;
+    aiCsv: string;
+    eventsCsv: string;
+    v2xCsv?: string;
     archive: {
         readonly tactical: {
             schema: string;
@@ -117,7 +123,7 @@ export declare function simulateExport(teams: readonly [Team, Team], levels: rea
                 expanded: number;
                 fallbackExpanded: number;
                 budgetExhausted: boolean;
-                finalDecision: "block" | "blitz" | "move" | "pass" | "handoff" | "foul" | "end" | null;
+                finalDecision: "block" | "blitz" | "move" | "pass" | "handoff" | "foul" | "move-pass" | "end" | null;
             }[];
             limitations: string[];
         };
@@ -134,15 +140,19 @@ export declare function simulateExport(teams: readonly [Team, Team], levels: rea
     };
     json: string;
     tacticalJson: string;
-    playersCsv: string;
-    teamsCsv: string;
-    aiCsv: string;
-    eventsCsv: string;
 } | {
     archive: {
+        readonly limitations: readonly ["Pas de résultat de match réussi ; données partielles non certifiées comme replay complet."];
+        readonly v2xDiagnostics?: readonly import("../ai/match.js").V2XTurnDiagnostic[];
+        readonly v2xBonusDiagnostics?: readonly import("../ai/match.js").V2XBonusDiagnostic[];
         readonly schema: "bb-match-export-v1";
         readonly status: "failure";
         readonly metadata: {
+            readonly aiOptions?: Readonly<{
+                versions: readonly [import("../ai/match.js").AiVersion, import("../ai/match.js").AiVersion];
+                v2Budget?: number;
+                v2Budgets?: readonly [number, number];
+            }>;
             readonly teams: readonly [Team, Team];
             readonly levels: readonly ["A" | "B" | "C", "A" | "B" | "C"];
             readonly seed: number;
@@ -160,7 +170,6 @@ export declare function simulateExport(teams: readonly [Team, Team], levels: rea
             score: readonly number[];
             turns: readonly number[];
         } | null;
-        readonly limitations: readonly ["Pas de résultat de match réussi ; données partielles non certifiées comme replay complet."];
     };
     json: string;
 };

@@ -18,6 +18,9 @@ export class MatchSession {
     #unavailable = [];
     #rerolls = [3, 3];
     #prepared = false;
+    #rerollHalfEnded = 0;
+    #recordRerollHalfEnd() { if (this.#rerollHalfEnded === this.half)
+        return; this.#log.append('reroll-half-end', { half: this.half, stock0: this.#rerolls[0], stock1: this.#rerolls[1] }); this.#rerollHalfEnded = this.half; }
     #observer;
     observeDrive(observer) { this.#observer = observer; }
     #observeDrive(operation, state, count) { this.#observer?.(operation, state, this.#log.snapshot().length + count); }
@@ -40,6 +43,7 @@ export class MatchSession {
         this.#weather = weather(w1 + w2);
         this.#log.append('weather-roll', { die1: w1, die2: w2 });
         this.#log.append('match-start', { crowd0: crowd[0], crowd1: crowd[1], weather: this.#weather });
+        this.#log.append('reroll-half-start', { half: 1, stock0: this.#rerolls[0], stock1: this.#rerolls[1] });
     }
     get clockPhase() { return this.#clock.phase; }
     get phase() { return this.#kick ? 'kick-event' : this.#drive?.bonusActive ? 'bonus' : this.#drive?.landingActive ? 'landing' : this.#clock.phase; }
@@ -91,9 +95,11 @@ export class MatchSession {
             throw new Error('Placement déjà préparé');
         this.#collect();
         if (this.#clock.phase === 'half-time') {
+            this.#recordRerollHalfEnd();
             this.#clock.secondHalf();
             this.#rerolls = [3, 3];
             this.#log.append('half-start', { half: 2 });
+            this.#log.append('reroll-half-start', { half: 2, stock0: this.#rerolls[0], stock1: this.#rerolls[1] });
             this.#traceSession('half-clock-committed');
         }
         if (this.#clock.phase !== 'setup')
@@ -212,5 +218,5 @@ export class MatchSession {
         return d;
     }
     finishFixture() { if (this.#clock.phase !== 'finished')
-        throw new Error('Match non terminé'); this.#collect(); }
+        throw new Error('Match non terminé'); this.#collect(); this.#recordRerollHalfEnd(); }
 }

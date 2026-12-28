@@ -46,8 +46,32 @@ export function findPaths(v, id, budget, conservative = false, orientation = 'ob
     const start = { at: origin, spent: initialSpent + (standing ? 0 : 3), steps: standing ? [] : [{ kind: 'stand' }], success: 1, ball: v.ball.kind === 'held' && v.ball.player === id, leapUsed: v.activation ? p.leapUsed : false, dodgeCredit: profile.skills.includes(SKILLS.Dodge) && !(v.activation && p.dodgeUsed) };
     const keyOf = (n) => [n.at, n.spent, n.ball, n.leapUsed, n.dodgeCredit].join(':');
     const distance = (a, b) => { const [x, y] = coords(a), [u, w] = coords(b); return Math.max(Math.abs(x - u), Math.abs(y - w)); };
-    const objective = (n) => orientation === 'local' ? 0 : v.ball.kind === 'loose' && !v.bonus ? (n.ball ? 0 : distance(n.at, v.ball.cell)) : start.ball ? Math.abs(coords(n.at)[0] - v.attackX) : 0;
-    const priority = (n) => n.spent + 2 * objective(n) + (1 - n.success) * 4;
+    const goalDistance = (at) => Math.abs(coords(at)[0] - v.attackX);
+    const objective = (n) => {
+        if (orientation === 'local')
+            return 0;
+        if (v.ball.kind === 'loose' && !v.bonus) {
+            if (!n.ball)
+                return distance(n.at, v.ball.cell);
+            // Anchor the second phase at the pickup square: no discontinuity at recovery.
+            return v.match?.tactic ? goalDistance(n.at) - goalDistance(v.ball.cell) : 0;
+        }
+        return start.ball ? goalDistance(n.at) : 0;
+    };
+    // Give reliable carrier detours more opportunity within the existing search budget.
+    const tacticalObjective = Boolean(v.match?.tactic && !v.bonus && orientation === 'objective');
+    // Apply the same reliability weight throughout a recovery search, avoiding
+    // a sudden penalty increase at the pickup transition.
+    const ownPossession = v.ball.kind === 'held' && v.players.some(q => q.id === (v.ball.kind === 'held' ? v.ball.player : -1) && q.side === v.side);
+    const carrierRiskWeight = tacticalObjective && (start.ball || v.ball.kind === 'loose') ? 8 : v.match?.tactic && !v.bonus && ownPossession && !start.ball ? 8 : 4;
+    // Reward useful regulation movement after pickup, without rewarding extra
+    // sprint steps or lateral movement. Keep the bonus bounded.
+    const recoveryProgress = (n) => {
+        if (!tacticalObjective || v.ball.kind !== 'loose' || !n.ball || n.spent > profile.ma)
+            return 0;
+        return Math.min(3, Math.max(0, goalDistance(v.ball.cell) - goalDistance(n.at))) * n.success;
+    };
+    const priority = (n) => n.spent + 2 * objective(n) + (1 - n.success) * carrierRiskWeight - recoveryProgress(n);
     const queue = [start], best = new Map([[keyOf(start), start.success]]), paths = new Map();
     let exhausted = false;
     while (queue.length) {
