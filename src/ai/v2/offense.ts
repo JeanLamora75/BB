@@ -132,12 +132,12 @@ export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSup
   }
   if(context.possession==='own'&&best?.intention!=='SCORE'){
     const acceptable=(transfer:TransferDecision)=>!best||transfer.kind==='handoff'||!tactic||tactic.parameters.passing===null||
-      (strategy.accelerate?transfer.advance:transfer.advance*(0.5+tactic.parameters.passing/100))>=distance(carrier!.cell!)-distance(best.path.destination);
+      (strategy.accelerate?(transfer.projectedGain??transfer.advance):(transfer.projectedGain??transfer.advance)*(0.5+tactic.parameters.passing/100))>=distance(carrier!.cell!)-distance(best.path.destination);
     if(preferredReceiver!==undefined){
       const planned=chooseTransfer(view,budget,best?.path,preferredReceiver);
       if(planned&&acceptable(planned))return planned;
     }
-    const transfer=chooseTransfer(view,budget,best?.path);
+    const transfer=chooseTransfer(view,budget,best?.path,undefined,stalledTurns>=2);
     if(transfer&&(!best||transfer.kind==='handoff'||!tactic||tactic.parameters.passing===null||
       (strategy.accelerate?transfer.advance:transfer.advance*(0.5+tactic.parameters.passing/100))>=distance(carrier!.cell!)-distance(best.path.destination)))return transfer;
   }
