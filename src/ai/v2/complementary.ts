@@ -139,3 +139,34 @@ export function chooseReposition(view:TacticalView,budget:SearchBudget):Extract<
  }
  return best;
 }
+
+ // Prepare a contact block only when a certain move makes it acceptable.
+export function chooseAttritionSupport(view:TacticalView,budget:SearchBudget):Extract<DefensiveDecision,{kind:'move'}>|undefined{
+ if(view.blocked||view.turnover||view.activation||view.bonus||view.ball.kind!=='held')return undefined;
+ const carrier=view.players.find(p=>p.id===(view.ball.kind==='held'?view.ball.player:-1));
+ if(!carrier||carrier.cell===null)return undefined;
+ const anchor=carrier.cell,enemy=view.side===0?1:0;
+ const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,v]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-v));};
+ const actors=view.players.filter(p=>eligible(view,p)&&p.status==='standing'&&p.id!==carrier.id).sort((a,b)=>a.id-b.id);
+ const opponents=view.players.filter(p=>p.side===enemy&&p.status==='standing'&&p.cell!==null).sort((a,b)=>a.id-b.id);
+ let best:Extract<DefensiveDecision,{kind:'move'}>|undefined;
+ for(const attacker of actors)for(const target of opponents){
+  if(!neighbors(attacker.cell!).includes(target.cell!))continue;
+  if(!budget.take())return best;
+  const before=carrierBlockOdds(view,attacker,target);
+  if(before.success>=0.5&&before.turnover<=1/9+1e-9)continue;
+  for(const helper of actors){
+   if(helper.id===attacker.id||helper.player.profile.ma<1||zones(view,enemy,helper.cell!)>0||distance(helper.cell!,anchor)<=2)continue;
+   for(const to of neighbors(helper.cell!)){
+    if(!neighbors(target.cell!).includes(to)||occupancy(view,to))continue;
+    if(!budget.take())return best;
+    const projected:TacticalView={...view,players:view.players.map(p=>p.id===helper.id?{...p,cell:to,activated:true}:p)};
+    const after=carrierBlockOdds(projected,attacker,target);
+    if(after.success<0.5||after.turnover>1/9+1e-9||after.success<before.success||after.turnover>before.turnover)continue;
+    const gain=10*(after.success-before.success)+20*(before.turnover-after.turnover);
+    if(gain>0&&(!best||gain>best.gain))best={kind:'move',intention:'REPOSITION',path:{player:helper.id,destination:to,steps:[{kind:'step',to}],spent:1,success:1,hasBall:false},gain,supportFor:attacker.id};
+   }
+  }
+ }
+ return best;
+}
