@@ -46,7 +46,7 @@ export class MatchDiagnosticError extends Error {
 }
 export type V2XTurnDiagnostic=Omit<ReturnType<typeof playExperimentalTurn>,'state'>&{readonly side:Side;readonly half:number;readonly step:number};
 export type V2XBonusDiagnostic=ReturnType<typeof playExperimentalBonus>&{readonly side:Side;readonly half:number;readonly step:number;readonly turnsBefore:readonly number[];readonly turnsAfter:readonly number[]};
-export type MatchDiagnostic={v2xBonusDiagnostics?:readonly V2XBonusDiagnostic[];v2xDiagnostics?:readonly V2XTurnDiagnostic[];score:readonly number[];turns:readonly number[];steps:number;expanded:number;events:ReturnType<MatchSession['events']>;statistics:ReturnType<typeof teamStats>;aiDiagnostics:readonly MatchTurnDiagnostic[];v2Diagnostics?:readonly V2MatchTurnDiagnostic[];aiVersions?:readonly [AiVersion,AiVersion];replay:ReplayEnvelope};
+export type MatchDiagnostic={v2xBonusDiagnostics?:readonly V2XBonusDiagnostic[];v2xDiagnostics?:readonly V2XTurnDiagnostic[];score:readonly number[];turns:readonly number[];steps:number;expanded:number;events:ReturnType<MatchSession['events']>;statistics:ReturnType<typeof teamStats>;aiDiagnostics:readonly MatchTurnDiagnostic[];v2Diagnostics?:readonly V2MatchTurnDiagnostic[];aiVersions?:readonly [AiVersion,AiVersion];v2EffectiveBudgets?:readonly [number,number];replay:ReplayEnvelope};
 export type MatchProgress={readonly half:number;readonly turns:readonly number[];readonly phase:string;readonly step:number};
 export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,Level],seed:number,receiver:Side,onProgress?:(progress:MatchProgress)=>void,turnsPerHalf=8,lineups?:readonly [MatchLineup,MatchLineup],aiOptions?:MatchAiOptions):MatchDiagnostic{
  const v2Budget=aiOptions?.v2Budget;
@@ -70,7 +70,7 @@ export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,
   const phase=s.phase;
   try{
   onProgress?.({half:s.half,turns:[...s.turns],phase,step:steps});
-  if(s.phase==='finished'){s.finishFixture();const events=s.events(),score=s.score;recorder.capture('match-end');const result={score,turns:s.turns,steps,expanded,events,statistics:teamStats(events,teams,score),aiDiagnostics,...(aiOptions?{aiVersions:versions,v2Diagnostics,...(versions.includes('V2X')?{v2xDiagnostics,v2xBonusDiagnostics}:{})}: {})};return {...result,replay:makeReplay(teams,levels,seed,receiver,result,recorder.frames(),turnsPerHalf)};}
+  if(s.phase==='finished'){s.finishFixture();const events=s.events(),score=s.score;recorder.capture('match-end');const result={score,turns:s.turns,steps,expanded,events,statistics:teamStats(events,teams,score),aiDiagnostics,...(aiOptions?{aiVersions:versions,v2Diagnostics,...(versions.includes('V2X')?{v2xDiagnostics,v2xBonusDiagnostics,v2EffectiveBudgets:[v2Budgets?.[0]??v2Budget??AI_CONFIG[levels[0]].budget,v2Budgets?.[1]??v2Budget??AI_CONFIG[levels[1]].budget] as const}:{})}: {})};return {...result,replay:makeReplay(teams,levels,seed,receiver,result,recorder.frames(),turnsPerHalf)};}
   if(s.phase==='setup'||s.phase==='half-time'){
    stagnation[0]=stagnation[1]=null;
    driveSequence++;
