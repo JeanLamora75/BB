@@ -46,6 +46,7 @@ export function analyzeBreaches(view:TacticalView,budget:SearchBudget):readonly 
 
 import {DecisionPathCache} from './path-cache.js';
 import {carrierBlockOdds} from './defense.js';
+import {tacticalFit} from './player-fit.js';
 export type BreachAttack =
  | {kind:'block';intention:'OPEN_BREACH';player:number;target:number;success:number;turnover:number}
  | {kind:'blitz';intention:'OPEN_BREACH';path:Path;target:number;success:number;turnover:number};
@@ -61,7 +62,7 @@ export function chooseBreachAttack(view:TacticalView,budget:SearchBudget,baselin
  const targets=analyzeBreaches(view,local);
  for(let i=0;i<local.used;i++)budget.take();
  let best:BreachAttack|undefined,value=0;
- const actors=view.players.filter(p=>p.id!==id&&eligible(view,p)).sort((a,b)=>a.id-b.id);
+ const actors=view.players.filter(p=>p.id!==id&&eligible(view,p)).sort((a,b)=>tacticalFit(b).blocking-tacticalFit(a).blocking||a.id-b.id);
  const evaluate=(actor:typeof actors[number],target:typeof actors[number],path?:Path)=>{
   if(budget.remaining<4||!budget.take())return;
   const projected:TacticalView=path?{...view,players:view.players.map(p=>p.id===actor.id?{...p,cell:path.destination,status:'standing' as const}:p)}:view;
@@ -75,7 +76,7 @@ export function chooseBreachAttack(view:TacticalView,budget:SearchBudget,baselin
   for(let i=0;i<check.used;i++)budget.take();
   for(const route of routes.paths){
    if(!budget.take())break;
-   if(!route.hasBall||route.success!==1)continue;
+   if(!route.hasBall||route.success!==1||zones(fallen,view.side===0?1:0,route.destination)>0)continue;
    const gain=distance(origin)-distance(route.destination)-baseline;
    if(gain<=0||gain*success<=value)continue;
    value=gain*success;
@@ -145,7 +146,7 @@ export function chooseBreachSupport(view:TacticalView,budget:SearchBudget,baseli
      for(let i=0;i<check.used;i++)budget.take();
      for(const route of routes.paths){
       if(!budget.take())return best;
-      if(!route.hasBall||route.success!==1)continue;
+      if(!route.hasBall||route.success!==1||zones(fallen,view.side===0?1:0,route.destination)>0)continue;
       const gain=distance(origin)-distance(route.destination)-baseline;
       if(gain<=0||gain*after.success<=value)continue;
       value=gain*after.success;best={path,attacker:attacker.id,target:target.id,gain};
