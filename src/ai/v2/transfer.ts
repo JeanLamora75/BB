@@ -2,7 +2,7 @@ import {receiverReach} from './player-fit.js';
 import {coords,neighbors,SKILLS} from '../../index.js';
 import {catchThreshold} from '../../match/ball.js';
 import {historicalPassRange,passThreshold,interceptionCandidates,HISTORICAL_PASS_CHART} from '../../match/pass.js';
-import {eligible,zones,type TacticalView,type Path,SearchBudget} from '../paths.js';
+import {eligible,zones,findPaths,type TacticalView,type Path,SearchBudget} from '../paths.js';
 export type TransferDecision=({kind:'pass'}|{kind:'handoff'})&{intention:'ADVANCE_BALL';player:number;target:number;success:number;advance:number};
 const chance=(n:number,retry:boolean)=>{const p=Math.max(0,Math.min(1,(7-n)/6));return retry?1-(1-p)**2:p;};
 export function chooseTransfer(v:TacticalView,budget:SearchBudget,direct?:Path):TransferDecision|null{
@@ -23,6 +23,32 @@ export function chooseTransfer(v:TacticalView,budget:SearchBudget,direct?:Path):
    options.push({kind:'pass',intention:'ADVANCE_BALL',player:id,target:b.id,success:receive*chance(passThreshold(a.player.profile.ag,range,zones(v,enemy,from),v.weather),a.player.profile.skills.includes(SKILLS.Pass)),advance});
   }
   for(const o of options){const value=(o.advance+0.5*receiverReach(v,b))*o.success;if(o.success>=0.75&&(!direct||o.success>=direct.success)&&value>bestValue){best=o;bestValue=value;}}
+ }
+ return best;
+}
+
+ // Prepare a receiver only when the projected transfer passes the existing
+ // reliability policy and no immediate transfer was selected by the caller.
+export function chooseReceiverPreparation(v:TacticalView,budget:SearchBudget,direct?:Path):{path:Path;transfer:TransferDecision}|null{
+ if(v.blocked||v.turnover||v.activation||v.bonus||v.ball.kind!=='held'||(v.used.includes('pass')&&v.used.includes('handoff')))return null;
+ const id=v.ball.player,carrier=v.players.find(p=>p.id===id);
+ if(!carrier||!eligible(v,carrier)||carrier.cell===null||carrier.status!=='standing')return null;
+ const dist=(c:number)=>Math.abs(coords(c)[0]-v.attackX),baseline=dist(direct?.destination??carrier.cell);
+ const units=v.players.filter(p=>p.id!==id&&eligible(v,p)).sort((a,b)=>a.id-b.id);
+ let best:{path:Path;transfer:TransferDecision}|null=null;
+ for(let i=0;i<units.length&&budget.remaining>=4;i++){
+  const p=units[i]!;
+  const local=new SearchBudget(Math.max(1,Math.floor(budget.remaining/(units.length-i)/3)));
+  const paths=findPaths(v,p.id,local,true,'local');
+  for(let n=0;n<local.used;n++)budget.take();
+  for(const path of paths.paths){
+   if(budget.remaining<2||!budget.take())break;
+   if(path.success!==1||path.hasBall||path.destination===p.cell||dist(path.destination)>=baseline)continue;
+   const projected:TacticalView={...v,players:v.players.map(q=>q.id===p.id?{...q,cell:path.destination,status:'standing' as const,activated:true}:q)};
+   const transfer=chooseTransfer(projected,budget,direct);
+   if(transfer?.target!==p.id)continue;
+   if(!best||transfer.advance*transfer.success>best.transfer.advance*best.transfer.success)best={path,transfer};
+  }
  }
  return best;
 }
