@@ -1,3 +1,4 @@
+import type {ComputationBudget} from './computation-budget.js';
 import {coords,SKILLS} from '../../index.js';
 import {eligible,type TacticalView} from '../paths.js';
 import {macroContext,validMacroPath,type MacroAction,type MoveMacro} from './macro-actions.js';
@@ -8,7 +9,7 @@ import {defensiveScreens} from './defensive-screens.js';
 import {defensivePressure} from './defensive-pressure.js';
 import {defensiveRecovery} from './defensive-recovery.js';
 
-export function coordinateDefense(view:TacticalView,actions:readonly MacroAction[],combat:readonly CombatMacro[],limits={pairs:256,plans:64}){
+export function coordinateDefense(view:TacticalView,actions:readonly MacroAction[],combat:readonly CombatMacro[],limits={pairs:256,plans:64},ledger?:ComputationBudget){
  for(const n of Object.values(limits))if(!Number.isSafeInteger(n)||n<0)throw new RangeError('Invalid coordination budget');
  type Candidate={kind:'support'|'recovery'|'screen-pair'|'support-recover';first:MoveMacro|CombatMacro;plan:PlanProgress};
  const candidates:Candidate[]=[];let checks=0,truncated=false;
@@ -23,12 +24,12 @@ export function coordinateDefense(view:TacticalView,actions:readonly MacroAction
  const ball=view.ball;
  const holder=ball.kind==='held'?view.players.find(p=>p.id===ball.player):undefined;
  if(holder?.side===view.side)return finish();
- const pressure=defensivePressure(view,actions,combat,{checks:limits.pairs,intents:limits.plans});
- const recovery=defensiveRecovery(view,actions,combat,{checks:limits.pairs,intents:limits.plans});
+ const pressure=defensivePressure(view,actions,combat,{checks:limits.pairs,intents:limits.plans},ledger);
+ const recovery=defensiveRecovery(view,actions,combat,{checks:limits.pairs,intents:limits.plans},ledger);
  truncated=pressure.diagnostics.truncated||recovery.diagnostics.truncated;
  for(const i of pressure.intents)if(i.plan)candidates.push({kind:'support',first:i.first,plan:i.plan});
  for(const i of recovery.intents)if(i.plan)candidates.push({kind:'recovery',first:i.first,plan:i.plan});
- const take=()=>{if(checks>=limits.pairs){truncated=true;return false;}checks++;return true;};
+ const take=()=>{if(checks>=limits.pairs||ledger&&!ledger.take('checks')){truncated=true;return false;}checks++;return true;};
  if(!holder||holder.cell===null)return finish();
  const anchor=holder.cell;
  const screens=defensiveScreens(view,actions,limits.plans);
