@@ -1,0 +1,73 @@
+import type {Drive} from '../../match/drive.js';
+import {eligible,type MatchContext,type TacticalView} from '../paths.js';
+import {ComputationBudget} from './computation-budget.js';
+import {experimentalStep,type ExperimentalState,type ExperimentalLimits} from './experimental-controller.js';
+import {macroContext,type MacroAction} from './macro-actions.js';
+import {conditionMet,recordCollectiveTask,refreshCollectivePlan,type PlanProgress} from './collective-plan.js';
+import {startTurnObservation,observeActivation,participation} from './collective-revision.js';
+import {offensiveContext,observeOffense} from './offensive-context.js';
+
+type Step=ReturnType<typeof experimentalStep>;
+function observedSuccess(view:TacticalView,action:MacroAction,plan:PlanProgress,task:string){
+ if(action.kind==='end-turn')return false;
+ const actor=view.players.find(p=>p.id===action.player),ball=view.ball;
+ if(action.kind==='move')return actor?.cell===action.path.destination&&actor.status==='standing'&&(!action.path.hasBall||ball.kind==='held'&&ball.player===action.player);
+ if(action.kind==='pass'||action.kind==='handoff')return ball.kind==='held'&&ball.player===action.target;
+ const dependents=plan.plan.tasks.filter(t=>t.dependsOn.includes(task));
+ return dependents.length>0&&dependents.every(t=>t.conditions.every(c=>conditionMet(view,c)));
+}
+function updatePlans(step:Step,after:TacticalView){
+ const action=step.action,detail=step.detail;
+ if(!action||action.kind==='end-turn'||!detail||!('tree' in detail)||!detail.tree)return [];
+ const links=detail.tree.rootLinks(action);
+ // Commit only one alternative, not every mutually exclusive plan.
+ const link=links[0];
+ if(!link)return [];
+ const success=step.execution?.reason==='completed'&&observedSuccess(after,action,link.plan,link.task);
+ const recorded=recordCollectiveTask(link.plan,link.task,action,success);
+ const revised=refreshCollectivePlan(recorded,after);
+ return revised.state==='active'?[revised]:[];
+}
+export function playExperimentalTurn(d:Drive,context:()=>MatchContext,initial:ExperimentalState,limits:ExperimentalLimits,maxActions=32){
+ if(!Number.isSafeInteger(maxActions)||maxActions<1)throw new RangeError('Invalid turn action limit');
+ if(!limits.budget)throw new Error('Experimental turn requires shared budget');
+ const match=context(),side=d.side,turn=match.turns[side],half=match.half;
+ const ledger=new ComputationBudget(limits.budget);
+ let state=initial,actions=0,reason='action-limit';
+ const first={...d.tacticalView(),match};
+ let observation=macroContext(first)==='normal'?startTurnObservation(first):null;
+ const sameTurn=(m:MatchContext)=>d.side===side&&m.half===half&&m.turns[side]===turn;
+ try{
+  while(actions<maxActions){
+   const current=context(),before={...d.tacticalView(),match:current};
+   if(!sameTurn(current)){reason='turn-changed';break;}
+   const phase=macroContext(before);
+   if(phase!=='normal'&&phase!=='turnover'){reason=phase;break;}
+   const step=experimentalStep(d,current,state,limits,ledger);
+   state=step.state;
+   if(!step.action||!step.execution){reason=step.status;break;}
+   actions++;
+   const next=context(),after={...d.tacticalView(),match:next};
+   const action=step.action;
+   if(action.kind!=='end-turn'&&observation){
+    // Count actual activation even on the final turnover/score, before marking interruption.
+    const actor=after.players.find(p=>p.id===action.player);
+    const useful=step.execution.reason==='completed'&&(action.kind!=='move'||action.outcomes.length>0||!!action.destination?.support?.roles.length||!!action.destination?.defense?.roles.length||action.path.hasBall&&((action.destination?.candidate.progress??0)>0));
+    if(actor?.activated&&observation.eligibleActors.includes(actor.id)&&!observation.activatedActors.includes(actor.id)){
+     observation=Object.freeze({...observation,activatedActors:Object.freeze([...observation.activatedActors,actor.id]),usefulActors:Object.freeze(useful?[...observation.usefulActors,actor.id]:[...observation.usefulActors])});
+    }
+    // Existing observation helper handles normal progress; terminal participation retained above.
+    const prior=observation;
+    if(actor?.activated&&sameTurn(next)&&!after.turnover&&!after.closed&&after.scorer===null){
+     observation=observeActivation({...prior,activatedActors:prior.activatedActors.filter(id=>id!==actor.id),usefulActors:prior.usefulActors.filter(id=>id!==actor.id)},after,actor.id,useful);
+    }else if(!sameTurn(next)||after.turnover||after.closed||after.scorer!==null)observation=Object.freeze({...prior,interrupted:true});
+   }
+   const settled=sameTurn(next)&&macroContext(after)==='normal';
+   state=Object.freeze({...state,plans:settled?updatePlans(step,after):[],memory:settled?observeOffense(state.memory,offensiveContext(after,state.driveId).observation):state.memory});
+   if(action.kind==='end-turn'||!sameTurn(next)||after.closed||after.scorer!==null){reason=step.execution.reason;break;}
+   if(step.execution.reason==='blocked'||step.execution.reason==='invalidated'&&!after.players.some(p=>p.id===action.player&&p.activated)){reason=step.execution.reason;break;}
+   if(!after.turnover&&macroContext(after)!=='normal'){reason=macroContext(after);break;}
+  }
+ }finally{ledger.close();}
+ return Object.freeze({state,actions,reason,participation:observation?participation(observation):null,budget:ledger.snapshot(),remainingEligible:d.tacticalView().players.filter(p=>eligible(d.tacticalView(),p)).length});
+}
