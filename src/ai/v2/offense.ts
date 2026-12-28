@@ -19,7 +19,7 @@ export type OffensiveDecision =
 type Candidate = Extract<OffensiveDecision, {kind:'move'}>;
 
 // Pure selection. Probabilities are conditional path estimates, not engine guarantees.
-export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSupport=true,cache=new DecisionPathCache(),preferredBreach?:{attacker:number;target:number},preferredReceiver?:number,preferredCorridor?:number): OffensiveDecision {
+export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSupport=true,cache=new DecisionPathCache(),preferredBreach?:{attacker:number;target:number},preferredReceiver?:number,preferredCorridor?:number,exploitOpening=false): OffensiveDecision {
   if (view.blocked || view.turnover) return {kind:'end',reason:'blocked'};
   const context = analyzeContext(view);
   if (view.bonus || view.activation || (context.possession !== 'own' && context.possession !== 'loose'))
@@ -88,6 +88,14 @@ export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSup
       a.path.spent-b.path.spent || a.path.player-b.path.player || a.path.destination-b.path.destination;
   });
   const best=candidates[0];
+  // Re-evaluate the real board after clearance; never assume a knockdown.
+  if(exploitOpening&&context.possession==='own'&&best?.intention!=='SCORE'){
+    const safe=candidates.filter(c=>c.intention==='ADVANCE_BALL'&&c.path.success===1&&c.exposure===0)
+      .sort((a,b)=>distance(a.path.destination)-distance(b.path.destination)||a.path.spent-b.path.spent||a.path.destination-b.path.destination);
+    const route=safe[0];
+    if(route)return route;
+  }
+
   if(preferredCorridor!==undefined&&context.possession==='own'&&best?.intention==='ADVANCE_BALL'){
     const route=candidates.find(c=>c.intention==='ADVANCE_BALL'&&c.path.destination===preferredCorridor&&c.path.success===1&&distance(c.path.destination)<=distance(best.path.destination)&&c.exposure<=best.exposure);
     if(route)return route;
