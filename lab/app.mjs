@@ -2,11 +2,12 @@ import {TEAMS} from '/dist/index.js';
 import {labManifest} from '/dist/lab/config.js';
 import {canonicalJson} from '/dist/export/match.js';
 import {narrateEvent} from '/dist/replay/replay.js';
-import {label,showStats,showAI} from './presentation.mjs';
+import {label,showStats,showAI,table} from './presentation.mjs';
 const $=id=>document.getElementById(id);
 const element=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 for(const id of ['team0','team1'])for(const t of TEAMS){const o=element('option',t.name);o.value=t.id;$(id).append(o);}
 $('team1').value='O';
+for(const side of [0,1]){const sync=()=>{$('budget'+side).disabled=$('version'+side).value!=='V2';};$('version'+side).onchange=sync;sync();}
 const cells=Array.from({length:390},(_,i)=>{const x=i%26,y=Math.floor(i/26),n=element('div',undefined,'cell'+((x+y)%2?' alt':'')+([0,25].includes(x)?' end':'')+(x===12?' mid':'')+([3,10].includes(y)?' wing':''));n.dataset.cell=String(i);$('pitch').append(n);return n;});
 let replay=null,index=0,timer=null,failure=null;
 function download(name,text,type='application/json'){const url=URL.createObjectURL(new Blob([text],{type})),a=element('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
@@ -47,6 +48,9 @@ function finish(manifest,result,ex,fingerprints,timing,received){
   const renderStart=performance.now();
   replay=result.replay;$('final-score').textContent='Score final : '+result.score.join(' – ')+' · Graine '+manifest.config.seed;
   showStats($('stats'),result,ex.archive.individual,ex.archive.tactical);showAI($('diagnostics'),result.aiDiagnostics);
+  const target=$('diagnostics-v2');target.replaceChildren();
+  if(result.v2Diagnostics?.length){target.append(element('h4','IA V2 — intentions par tour (ordre de sélection)'));table(target,[['Mi-temps','half'],['Équipe',r=>r.side+1],['Tours','turnCounters'],['Fin','reason'],['Intentions',r=>JSON.stringify(r.intentions??[])],['Diagnostic',r=>JSON.stringify(r)]],result.v2Diagnostics);}
+  $('final-score').textContent+=' · IA '+(manifest.config.versions??['V1','V1']).map((v,i)=>v+(v==='V2'?' ('+manifest.config.v2Budgets[i]+')':'')).join(' / ');
   $('exports').replaceChildren();
   for(const [name,data,type] of [['manifest.json',canonicalJson(manifest)],['archive.json',ex.json],['tactical.json',ex.tacticalJson],['fingerprints.json',canonicalJson(fingerprints)],['players.csv',ex.playersCsv,'text/csv'],['teams.csv',ex.teamsCsv,'text/csv'],['ai.csv',ex.aiCsv,'text/csv'],['events.csv',ex.eventsCsv,'text/csv']]){const b=element('button',name);b.onclick=()=>download(name,data,type);$('exports').append(b);}
   $('frame').max=String(replay.j2.frames.length-1);$('results').hidden=false;render(0);$('status').textContent='Simulation terminée — '+replay.j2.frames.length+' états observés.';
@@ -61,7 +65,7 @@ $('config').onsubmit=e=>{
  e.preventDefault();if(worker||$('run').disabled)return;
  pause();replay=null;failure=null;$('results').hidden=true;$('failure').hidden=true;$('run').disabled=true;$('status').textContent='Simulation en cours…';$('progress').value=0;$('progress').hidden=false;$('cancel').hidden=false;
  try{
-  const manifest=labManifest({teams:[$('team0').value,$('team1').value],levels:[$('level0').value,$('level1').value],seed:Number($('seed').value),receiver:Number($('receiver').value),turnsPerHalf:Number($('turns-per-half').value)});
+  const manifest=labManifest({teams:[$('team0').value,$('team1').value],levels:[$('level0').value,$('level1').value],seed:Number($('seed').value),receiver:Number($('receiver').value),turnsPerHalf:Number($('turns-per-half').value),...(['version0','version1'].some(id=>$(id).value==='V2')?{versions:[$('version0').value,$('version1').value],v2Budgets:[Number($('budget0').value),Number($('budget1').value)]}:{})});
   currentConfig=manifest.config;$('progress').max=4*(currentConfig.turnsPerHalf??8);
   const active=new Worker('/lab/worker.mjs',{type:'module'});worker=active;
   active.onmessage=({data})=>{
