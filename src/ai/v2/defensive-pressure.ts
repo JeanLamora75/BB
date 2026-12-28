@@ -50,6 +50,7 @@ export function defensivePressure(view:TacticalView,actions:readonly MacroAction
   if(!validMacroPath(projected,a.path,true)||!terminalValid(projected,a,true))continue;
   const before=odds(view,a),after=odds(projected,a);
   if(after.safeKnockdown<=before.safeKnockdown&&after.turnover>=before.turnover)continue;
+  if(ledger&&!ledger.take('candidates')){truncated=true;continue;}
   const plan=createCollectivePlan({id:JSON.stringify(['defensive-support',s.player,s.path.destination,a.kind,a.player,a.path.destination,id]),side:view.side,half:view.match.half,turn:view.match.turns[view.side],objective:'prevent-score',primary:a.player,tasks:[
    {id:'support',actor:s.player,role:'block-support',dependsOn:[],conditions:[{kind:'ball-held',player:id}],destination:s.path.destination,resource:null,actionKind:'move'},
    {id:'attack',actor:a.player,role:'pressure',dependsOn:['support'],conditions:[{kind:'ball-held',player:id},{kind:'actor-at',player:s.player,cell:s.path.destination}],destination:a.path.destination,resource:a.resource,actionKind:a.kind,target:id}
