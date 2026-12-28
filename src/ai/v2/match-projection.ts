@@ -24,11 +24,12 @@ function projectMatchActionInternal(source:Drive,action:MacroAction,limits:Proje
  const paths=Math.min(policy?.combatCap?.paths??64,Math.floor((policy?.continuationLedger?.remaining('paths')??0)/divisor));
  const checks=Math.min(policy?.combatCap?.checks??512,Math.floor((policy?.pushLedger?.remaining('checks')??0)/divisor));
  const candidates=Math.min(policy?.combatCap?.candidates??512,Math.floor((policy?.pushLedger?.remaining('candidates')??0)/divisor));
+ for(const n of [limits.replays,limits.drawsPerReplay,limits.frontier,limits.draws??0])if(!Number.isSafeInteger(n)||n<0)throw new RangeError('Invalid projection limit');
  // Reject underfunded combat before creating a projection fork or consuming a replay.
  if(!combatProjectionQualified(action.kind,policy?.combatCap,{paths,checks,candidates})){
-  return Object.freeze({outcomes:Object.freeze([] as {probability:number;result:ProjectedOutcome}[]),replays:0,draws:0,completedMass:0,omittedMass:1,frontierOmittedMass:0,drawOmittedMass:0,pendingMass:1,complete:false});
+  return Object.freeze({admission:'combat-budget-refused' as const,outcomes:Object.freeze([] as {probability:number;result:ProjectedOutcome}[]),replays:0,draws:0,completedMass:0,omittedMass:1,frontierOmittedMass:0,drawOmittedMass:0,pendingMass:1,complete:false});
  }
- return exploreProjection<ProjectedOutcome>(source,(fork,clock)=>{
+ const projected=exploreProjection<ProjectedOutcome>(source,(fork,clock)=>{
   if(!clock)throw new Error('Missing projection clock');
   const continuationScope=policy?.continuationLedger?.child({paths});
   const pushScope=policy?.pushLedger?.child({checks,candidates});
@@ -46,6 +47,7 @@ function projectMatchActionInternal(source:Drive,action:MacroAction,limits:Proje
   const continuation= capture&&settled&&clock.phase==='turn'&&clock.active===initial.side&&view.side===initial.side&&clock.half===original.half&&clock.turns[initial.side]===original.turns[initial.side]&&action.kind!=='end-turn'&&!view.turnover&&macroContext(view)==='normal'?capture(fork,matchContext,policy):null;
   return Object.freeze({combatBudgetQualified,continuation,execution:Object.freeze({...execution}),view:{...view,match:matchContext},matchContext,settled,phase:clock.phase,active:clock.active,matchTerminal:clock.phase==='finished',scoreIncludesDriveTouchdown:true,rerolls:Object.freeze([...fork.rerolls]),bribes:Object.freeze([...fork.bribes]),events:fork.events()});
  },limits,factory);
+ return Object.freeze({...projected,admission:'admitted' as const});
 }
 
 /** Opaque continuation: no mutable Drive or scripted RNG escapes. */
