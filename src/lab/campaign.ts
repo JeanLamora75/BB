@@ -56,7 +56,7 @@ export function summarizeCampaign(plan:CampaignPlan,results:readonly CampaignRes
   if(r.status==='success'&&(r.score.length!==2||r.score.some(n=>!Number.isInteger(n)||n<0)))throw Error('Score invalide : '+r.id);
   const config=expected.get(r.id)!.config;
   if(r.status==='success'&&config.versions?.includes('V2X')){
-   for(const values of [r.v2xCombatBudgetRefusals,r.v2xTurns])if(!values||values.length!==2||values.some(n=>!Number.isSafeInteger(n)||n<0))throw Error('Diagnostics V2X manquants ou invalides : '+r.id);
+   for(const values of [r.v2xCombatBudgetRefusals,r.v2xTurns])if(!Array.isArray(values)||values.length!==2||values.some((n,i)=>!Number.isSafeInteger(n)||n<0||(config.versions![i]!=='V2X'&&n!==0)))throw Error('Diagnostics V2X manquants ou invalides : '+r.id);
   }
   seen.set(r.id,r);
  }
