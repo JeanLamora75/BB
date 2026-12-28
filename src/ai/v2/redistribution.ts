@@ -1,9 +1,24 @@
-import {coords} from '../../index.js';
+import {coords,cell} from '../../index.js';
 import {eligible,zones,SearchBudget,type TacticalView,type Path} from '../paths.js';
 import {DecisionPathCache} from './path-cache.js';
 import {tacticalRole} from './player-fit.js';
 
-export type RedistributionOpportunity=Readonly<{receiver:number;advance:number;projectedGain:number;lateralShift:number;role:ReturnType<typeof tacticalRole>;route:Path}>;
+export type RedistributionOpportunity=Readonly<{receiver:number;advance:number;projectedGain:number;lateralShift:number;flankGain:number;role:ReturnType<typeof tacticalRole>;route:Path}>;
+
+// Local forward corridor: count marked or occupied cells in a three-wide,
+ // four-deep strip. This is immediate pressure, not enemy future reach.
+export function flankPressure(v:TacticalView,at:number):number{
+ const [x,y]=coords(at),direction=v.attackX>x?1:-1,enemy=v.side===0?1:0;
+ let pressure=0,count=0;
+ for(let depth=1;depth<=4;depth++)for(let lateral=-1;lateral<=1;lateral++){
+  const u=x+direction*depth,w=y+lateral;
+  if(u<0||u>25||w<0||w>14)continue;
+  const square=cell(u,w);
+  count++;
+  if(zones(v,enemy,square)>0||v.players.some(p=>p.cell===square))pressure++;
+ }
+ return count?pressure/count:0;
+}
 
 // Conditional on successful reception. Only evaluate a still available receiver.
 export function assessRedistribution(v:TacticalView,receiver:number,budget:SearchBudget,cache=new DecisionPathCache()):RedistributionOpportunity|null{
@@ -27,5 +42,5 @@ export function assessRedistribution(v:TacticalView,receiver:number,budget:Searc
  if(!route)return null;
  const projectedGain=dist(origin)-dist(route.destination);
  if(projectedGain<=0)return null;
- return {receiver,advance,projectedGain,lateralShift:Math.abs(coords(origin)[1]-coords(to)[1]),role:tacticalRole(target),route};
+ return {receiver,advance,projectedGain,flankGain:Math.abs(coords(origin)[1]-coords(to)[1])>=2?Math.max(0,flankPressure(v,origin)-flankPressure(projected,route.destination)):0,lateralShift:Math.abs(coords(origin)[1]-coords(to)[1]),role:tacticalRole(target),route};
 }
