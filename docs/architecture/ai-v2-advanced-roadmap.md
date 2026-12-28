@@ -476,3 +476,6 @@ Destination pool limité au tiers inférieur des candidats/checks disponibles, r
 
 ### V2.38.9.2d — Planchers adaptatifs
 Planchers provisoires plafonnés au solde par dimension : paths24,candidates8,checks24,states2,nodes2,replays2,draws2,cacheEntries1 (5cb017f), raccord tour c815212, test 796b608. Risque explicite : peut réduire la réserve des acteurs suivants ; ne garantit ni décision viable ni participation. Restent redistribution quotas internes et urgence sportive réelle, calibration et validation. .2 non qualifiée. Aucun test/build/benchmark/web.
+
+### V2.38.9.2e — Urgence sportive et réservation transfert
+Urgence géométrique porteur debout à portée MA+GFI/Sprint, allié éligible ou adversaire, sans preuve de chemin (540cbbd), première activation seulement (a99a9c3). Réserve handoff supprimée si aucune adjacency plausible dans origines connues (0eec46c), filtre optimiste non exhaustif, scans non débités. Redistribution générale des quotas internes inutilisés non réalisée ; reste notamment bloc/blitz et partage lorsque deux types possibles. .2 ouverte, tests et calibration en attente. Aucun build/test/benchmark/web.
