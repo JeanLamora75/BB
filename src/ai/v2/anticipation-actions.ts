@@ -82,5 +82,5 @@ export function buildRegeneratedAnticipation(source:Drive,match:MatchContext,tre
   }
   return remember(generator.regenerate(view,[outcome.bribes[0]!,outcome.bribes[1]!],plans));
  },tree,policy);
- return Object.freeze({...result,regeneration:generator.usage(),rootDiagnostics:root.diagnostics});
+ return Object.freeze({...result,regeneration:generator.usage(),rootDiagnostics:root.diagnostics,rootPlans:root.collective?.decision.registry.plans??[],rootLinks:(action:MacroAction)=>associations.get(action)??[]});
 }
