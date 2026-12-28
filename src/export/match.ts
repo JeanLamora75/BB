@@ -25,6 +25,7 @@ export function exportMatch(result:MatchDiagnostic){
  const tactical=tacticalReport(result);
  const archive={tactical,schema:'bb-match-export-v1',status:'success',replay:result.replay,individual,summary:{score:result.score,turns:result.turns,steps:result.steps,expanded:result.expanded}} as const;
  return {archive,json:canonicalJson(archive),tacticalJson:canonicalJson(tactical),
+  ...(result.v2xDiagnostics?{v2xCsv:csvTable(['half','step','side','actions','reason','combatBudgetRefusals','projectionEvents','executionEvents','budget','participation'],result.v2xDiagnostics.map(d=>[d.half,d.step,d.side,d.actions,d.reason,d.combatBudgetRefusals,d.projectionEvents,d.executionEvents,d.budget,d.participation]))}:{}),
   playersCsv:csvTable(playersColumns,individual.players.map(p=>playersColumns.map(k=>p[k]))),
   teamsCsv:csvTable(teamsColumns,result.statistics.teams.map(p=>teamsColumns.map(k=>p[k]))),
   aiCsv:csvTable(aiColumns,result.aiDiagnostics.map(p=>aiColumns.map(k=>p[k]))),
@@ -33,7 +34,7 @@ export function exportMatch(result:MatchDiagnostic){
 export function simulateExport(teams:readonly [Team,Team],levels:readonly [Level,Level],seed:number,receiver:Side){
  try{return exportMatch(simulateMatch(teams,levels,seed,receiver));}
  catch(e){
-  const failure={schema:'bb-match-export-v1',status:'failure',metadata:{teams,levels,seed,receiver},error:{message:e instanceof Error?e.message:String(e),phase:e instanceof MatchDiagnosticError?e.phase:null,step:e instanceof MatchDiagnosticError?e.step:null},diagnostics:e instanceof MatchDiagnosticError?e.diagnostics:[],partial:e instanceof MatchDiagnosticError?e.partial:null,limitations:['Pas de résultat de match réussi ; données partielles non certifiées comme replay complet.']} as const;
+  const failure={schema:'bb-match-export-v1',status:'failure',metadata:{teams,levels,seed,receiver},error:{message:e instanceof Error?e.message:String(e),phase:e instanceof MatchDiagnosticError?e.phase:null,step:e instanceof MatchDiagnosticError?e.step:null},diagnostics:e instanceof MatchDiagnosticError?e.diagnostics:[],partial:e instanceof MatchDiagnosticError?e.partial:null,...(e instanceof MatchDiagnosticError&&e.v2xDiagnostics.length?{v2xDiagnostics:e.v2xDiagnostics,v2xBonusDiagnostics:e.v2xBonusDiagnostics}:{}),limitations:['Pas de résultat de match réussi ; données partielles non certifiées comme replay complet.']} as const;
   return {archive:failure,json:canonicalJson(failure)};
  }
 }
