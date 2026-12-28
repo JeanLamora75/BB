@@ -497,3 +497,6 @@ Commit 18dae7e : fallback valorise porteur p>=.9 réduisant zones avec recul <=2
 
 ### V2.38.9.3e — Scénarios de classement
 1278dc8 extrait rankFallbackActions sans modifier le classement, 81f836f prépare trois fixtures synthétiques sur candidats fournis : dégagement latéral, soutien améliorant blocage, absence d'action utile (null, pas de fin forcée). Ce ne sont pas des tests intégrés moteur : légalité, génération, transfert protecteur, brèche réelle et cage multi-tours restent à couvrir. Premier passage de développement .3 terminé, validation et dette résiduelle à reprendre .10 ; prochaine .4 après accord. Aucun test/build/benchmark/web.
+
+### V2.38.9.4a — Activation choix de blocage
+98a1c17 : callback block expérimental sélectionne parmi alternatives légales, maximise score attaquant si choisit, minimise si adversaire choisit, pénalise turnover, valorise mise au sol porteur adverse, préfère sans poursuite à égalité ; retour politique historique si alternatives tronquées ; relance équipe si meilleur score négatif et option légale. Heuristique provisoire, coût marginal relance bloc non intégré, géométrie repousse/poursuite non valorisée, pushLedger non raccordé au contrôleur, parité .7. Aucun test/build/benchmark/web. Prochaine .4b géométrie et budget.
