@@ -42,6 +42,7 @@ export function coordinateDefense(view:TacticalView,actions:readonly MacroAction
    const [x,y]=coords(p.cell),[u,v]=coords(anchor);
    if(Math.max(Math.abs(x-u),Math.abs(y-v))>p.player.profile.ma+(p.player.profile.skills.includes(SKILLS.Sprint)?3:2)+2)continue;
    const base=i.plan.plan;
+   if(ledger&&!ledger.take('candidates')){truncated=true;continue;}
    const plan=createCollectivePlan({...base,id:JSON.stringify(['support-recover',base.id,p.id]),objective:'recover',tasks:[...base.tasks,{id:'recover',actor:p.id,role:'recovery',dependsOn:['attack'],conditions:[{kind:'ball-loose'}],destination:null,resource:null,actionKind:'move'}]});
    candidates.push({kind:'support-recover',first:i.first,plan});
   }
@@ -55,6 +56,7 @@ export function coordinateDefense(view:TacticalView,actions:readonly MacroAction
    if(first.player===second.player||!validMacroPath(projected,second.path))continue;
    // Complementary geometric coverage, not a proof of a closed screen.
    if(!b.gained.some(c=>!a.gained.includes(c)&&!a.lost.includes(c)))continue;
+   if(ledger&&!ledger.take('candidates')){truncated=true;continue;}
    const plan=createCollectivePlan({id:JSON.stringify(['screen-pair',first.player,first.path.destination,second.player,second.path.destination]),side:view.side,half:view.match.half,turn:view.match.turns[view.side],objective:'prevent-score',primary:first.player,tasks:[
     {id:'first',actor:first.player,role:'screen',dependsOn:[],conditions:[{kind:'ball-held',player:holder.id}],destination:first.path.destination,resource:null,actionKind:'move'},
     {id:'second',actor:second.player,role:'coverage',dependsOn:['first'],conditions:[{kind:'ball-held',player:holder.id},{kind:'actor-at',player:first.player,cell:first.path.destination}],destination:second.path.destination,resource:null,actionKind:'move'}
