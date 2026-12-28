@@ -19,12 +19,16 @@ export function diversifyMacros(input:readonly PooledMacro[],limit=256){
  const add=(a:ActiveMacro)=>{selected.push(a);used.add(a);actors.add(a.player);families.add(family(a));targets.add(targetKey(a));};
  // End turn is outside the active-action allowance, even at zero.
  // Preserve scoring alternatives first, one per actor.
- const ordered=[...active].sort((a,b)=>b.movementSuccess-a.movementSuccess||a.movementCost+a.terminalCost-b.movementCost-b.terminalCost||a.player-b.player||key(a).localeCompare(key(b)));
+ const keys=new Map(active.map(a=>[a,key(a)]));
+ const ordered=[...active].sort((a,b)=>b.movementSuccess-a.movementSuccess||a.movementCost+a.terminalCost-b.movementCost-b.terminalCost||a.player-b.player||keys.get(a)!.localeCompare(keys.get(b)!));
  for(const a of ordered)if(selected.length<limit&&family(a)==='touchdown'&&!actors.has(a.player))add(a);
- // Cover new actors, then action families, then targets before repeats.
+ // Preserve recovery before general coverage when capacity permits.
+ const recovery=ordered.find(a=>!used.has(a)&&family(a)==='recover');
+ if(recovery&&selected.length<limit)add(recovery);
+ // Cover new families, then actors, then targets before repeats.
  while(selected.length<limit){
   const remaining=ordered.filter(a=>!used.has(a));
-  const next=remaining.find(a=>!actors.has(a.player))??remaining.find(a=>!families.has(family(a)))??remaining.find(a=>!targets.has(targetKey(a)))??remaining[0];
+  const next=remaining.find(a=>!families.has(family(a)))??remaining.find(a=>!actors.has(a.player))??remaining.find(a=>!targets.has(targetKey(a)))??remaining[0];
   if(!next)break;
   add(next);
  }
@@ -33,8 +37,8 @@ export function diversifyMacros(input:readonly PooledMacro[],limit=256){
  if(end)selected.push(end);
  return Object.freeze({actions:Object.freeze(selected),diagnostics:Object.freeze({limit,generated:input.length,unique:unique.length,duplicates:input.length-unique.length,omitted,selectionTruncated:omitted>0,actorsAvailable:new Set(active.map(a=>a.player)).size,actorsSelected:actors.size,familiesAvailable:new Set(active.map(family)).size,familiesSelected:families.size,targetsAvailable:new Set(active.map(targetKey)).size,targetsSelected:targets.size,availableByKind:count(unique),selectedByKind:count(selected)})});
 }
-export function buildMacroPool(view:TacticalView,pool:ReturnType<typeof buildDestinationPool>,limit=256,bribes?:readonly [number,number]){
- const movement=generateMovementMacros(view,pool),combat=generateCombatMacros(view,pool),transfer=generateTransferMacros(view,pool),foul=generateFoulMacros(view,pool,bribes);
+export function buildMacroPool(view:TacticalView,pool:ReturnType<typeof buildDestinationPool>,limit=256,bribes?:readonly [number,number],generationLimit=limit){
+ const movement=generateMovementMacros(view,pool),combat=generateCombatMacros(view,pool,generationLimit),transfer=generateTransferMacros(view,pool,generationLimit),foul=generateFoulMacros(view,pool,bribes,generationLimit);
  const selected=diversifyMacros([...movement.actions,...combat.actions,...transfer.actions,...foul.actions],limit);
- return Object.freeze({actions:selected.actions,diagnostics:Object.freeze({...selected.diagnostics,context:movement.diagnostics.context,searchTruncated:pool.diagnostics.searchTruncated,destinationSelectionTruncated:pool.diagnostics.selectionTruncated,unknownCells:pool.diagnostics.unknownCells,resources:foul.diagnostics.resources,passChartQualified:transfer.diagnostics.passChartQualified,rejected:movement.diagnostics.rejected+combat.diagnostics.rejected+transfer.diagnostics.rejected+foul.diagnostics.rejected})});
+ return Object.freeze({actions:selected.actions,diagnostics:Object.freeze({...selected.diagnostics,generationLimit,generationOmitted:combat.diagnostics.generationOmitted+transfer.diagnostics.generationOmitted+foul.diagnostics.generationOmitted,generationTruncated:combat.diagnostics.generationTruncated||transfer.diagnostics.generationTruncated||foul.diagnostics.generationTruncated,context:movement.diagnostics.context,searchTruncated:pool.diagnostics.searchTruncated,destinationSelectionTruncated:pool.diagnostics.selectionTruncated,unknownCells:pool.diagnostics.unknownCells,resources:foul.diagnostics.resources,passChartQualified:transfer.diagnostics.passChartQualified,rejected:movement.diagnostics.rejected+combat.diagnostics.rejected+transfer.diagnostics.rejected+foul.diagnostics.rejected})});
 }
