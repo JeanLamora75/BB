@@ -107,13 +107,28 @@ export function canAffectLocalDefense(p:TacticalView['players'][number], relevan
  return false;
 }
 
+// Prefer certain positional preparation before a risky attack when protecting
+// a lead, unless the carrier can score immediately. Replan after activation.
+export function prioritizeDefense(urgent:boolean,protectLead:boolean,attack:Extract<DefensiveDecision,{kind:'block'|'blitz'}>|undefined,local:Extract<DefensiveDecision,{kind:'move'}>|undefined,receiver:Extract<DefensiveDecision,{kind:'move'}>|undefined,screen:Extract<DefensiveDecision,{kind:'move'}>|undefined,support:Extract<DefensiveDecision,{kind:'move'}>|undefined):DefensiveDecision|undefined {
+ const safeLocal=local?.path.success===1?local:undefined;
+ if(urgent)return attack??safeLocal??receiver??screen??support??local;
+ if(protectLead){
+  if(attack&&attack.turnover===0)return attack;
+  return receiver??screen??safeLocal??attack??support??local;
+ }
+ return attack??support??safeLocal??receiver??screen??local;
+}
+
 // Independent ranking; block rules and player conversion are shared mechanics.
 export function chooseDefense(view:TacticalView,budget:SearchBudget,allowSupport=true):DefensiveDecision {
  if(view.blocked||view.turnover) return {kind:'end',reason:'blocked'};
  const threat=analyzeThreat(view);
  if(!threat||view.activation||view.bonus) return {kind:'end',reason:'unsupported-context'};
  if(!budget.remaining)return {kind:'end',reason:'budget-exhausted'};
- const strategy=strategicPolicy(analyzeContext(view));
+ const context=analyzeContext(view);
+ const strategy=strategicPolicy(context);
+ const urgent=threat.urgency==='immediate';
+ const protectLead=(context.scoreMargin??0)>0&&context.turnsRemaining!==null&&context.turnsRemaining<=2;
  const maximumTurnover=threat.urgency==='immediate'?1/3:strategy.turnoverMaximum;
  const carrier=view.players.find(p=>p.id===threat.carrierId)!;
  const units=view.players.filter(p=>eligible(view,p)).sort((a,b)=>a.id-b.id);
@@ -127,7 +142,7 @@ export function chooseDefense(view:TacticalView,budget:SearchBudget,allowSupport
   if(!bestBlock||success>bestBlock.success||success===bestBlock.success&&turnover<bestBlock.turnover)
    bestBlock={kind:'block',intention:'ATTACK_CARRIER',player:p.id,target:carrier.id,success,turnover};
  }
- if(bestBlock)return bestBlock;
+ if(bestBlock&&(!protectLead||urgent||bestBlock.turnover===0))return bestBlock;
  const targets=threat.forwardCells.filter(c=>!view.players.some(p=>p.cell===c));
  const coverage=(v:TacticalView)=>targets.filter(c=>zones(v,v.side,c)>0||v.players.some(p=>p.side===v.side&&p.cell===c)).length;
  const base=coverage(view),adjacent=threat.adjacentDefenders.length;
@@ -220,5 +235,6 @@ export function chooseDefense(view:TacticalView,budget:SearchBudget,allowSupport
     best={kind:'move',intention,path,gain};
   }
  }
- return bestBlitz??(budget.remaining>=8?preparation:undefined)??best??receiverMove??screen??{kind:'end',reason:truncated||!budget.remaining?'budget-exhausted':'no-useful-action'};
+ const attack=bestBlock&&bestBlitz?(bestBlitz.success>bestBlock.success||bestBlitz.success===bestBlock.success&&bestBlitz.turnover<bestBlock.turnover?bestBlitz:bestBlock):bestBlock??bestBlitz;
+ return prioritizeDefense(urgent,protectLead,attack,best,receiverMove,screen,budget.remaining>=8?preparation:undefined)??{kind:'end',reason:truncated||!budget.remaining?'budget-exhausted':'no-useful-action'};
 }
