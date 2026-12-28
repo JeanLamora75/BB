@@ -13,7 +13,10 @@ export function generateTransferMacros(view:TacticalView,pool:ReturnType<typeof 
  let rejected=0,omitted=0,exhausted=false;
  const check=()=>{if(!ledger||ledger.take('checks'))return true;exhausted=true;return false;};
  const counts:Record<string,number>={};
- const admit=(kind:string)=>{if((counts[kind]??0)>=limit){omitted++;return false;}if(ledger&&!ledger.take('candidates')){exhausted=true;omitted++;return false;}counts[kind]=(counts[kind]??0)+1;return true;};
+ const initial=ledger?.remaining('candidates')??Number.MAX_SAFE_INTEGER;
+ const balanced=passAvailable&&handoffAvailable;
+ const quota=(kind:string)=>balanced&&ledger?(kind==='pass'?Math.ceil(initial/2):Math.floor(initial/2)):initial;
+ const admit=(kind:string)=>{if((counts[kind]??0)>=Math.min(limit,quota(kind))){omitted++;return false;}if(ledger&&!ledger.take('candidates')){exhausted=true;omitted++;return false;}counts[kind]=(counts[kind]??0)+1;return true;};
  if(context==='normal'&&(passAvailable||handoffAvailable)){
   const enemy=view.side===0?1:0;
   const add=(path:Path,entry:DestinationEntry|null)=>{
@@ -23,7 +26,7 @@ export function generateTransferMacros(view:TacticalView,pool:ReturnType<typeof 
    if(coords(path.destination)[0]===view.attackX)return;
    const actor=view.players.find(p=>p.id===path.player)!;
    const projected:TacticalView={...view,players:view.players.map(p=>p.id===actor.id?{...p,cell:path.destination,status:'standing' as const}:p)};
-   for(const receiver of projected.players){
+   for(const receiver of projected.players.filter(p=>p.id!==actor.id&&p.side===view.side&&p.status==='standing'&&p.cell!==null)){
     if(!check())break;
     if(receiver.id===actor.id||receiver.side!==view.side||receiver.status!=='standing'||receiver.cell===null||receiver.cell===path.destination)continue;
     const target=receiver.cell;
