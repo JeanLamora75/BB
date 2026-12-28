@@ -51,7 +51,7 @@ export function decideOffense(source:Drive,match:MatchContext,driveId:string,mem
  };
  const snapshots=new SnapshotCache(32,limits.regeneration.ledger);
  const tree=buildRegeneratedAnticipation(source,match,{...limits.tree,width},limits.regeneration,enrich,active,snapshots,policy);
- const evaluation=evaluateAnticipation(tree.root,match,tree.reference,limits.evaluation,snapshots);
+ const evaluation=evaluateAnticipation(tree.root,match,tree.reference,limits.evaluation,snapshots,limits.regeneration.ledger);
  const diagnostics=anticipationDiagnostics(tree.root,evaluation.root,evaluation.bounds);
  const choice=diagnostics.comparison.choice;
  // Never convert an unresolved search into an automatic end turn.
