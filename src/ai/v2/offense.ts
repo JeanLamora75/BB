@@ -19,7 +19,7 @@ export type OffensiveDecision =
 type Candidate = Extract<OffensiveDecision, {kind:'move'}>;
 
 // Pure selection. Probabilities are conditional path estimates, not engine guarantees.
-export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSupport=true,cache=new DecisionPathCache(),preferredBreach?:{attacker:number;target:number},preferredReceiver?:number,preferredCorridor?:number,exploitOpening=false,stalledTurns=0,exploitReception=false): OffensiveDecision {
+export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSupport=true,cache=new DecisionPathCache(),preferredBreach?:{attacker:number;target:number},preferredReceiver?:number,preferredCorridor?:number,exploitOpening=false,stalledTurns=0,exploitReception=false,allowRedistribution=true): OffensiveDecision {
   if (view.blocked || view.turnover) return {kind:'end',reason:'blocked'};
   const context = analyzeContext(view);
   if (view.bonus || view.activation || (context.possession !== 'own' && context.possession !== 'loose'))
@@ -138,7 +138,7 @@ export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSup
       const planned=chooseTransfer(view,budget,best?.path,preferredReceiver);
       if(planned&&acceptable(planned))return planned;
     }
-    const transfer=chooseTransfer(view,budget,best?.path,undefined,stalledTurns>=2);
+    const transfer=chooseTransfer(view,budget,best?.path,undefined,allowRedistribution&&stalledTurns>=2);
     if(transfer&&(!best||transfer.kind==='handoff'||!tactic||tactic.parameters.passing===null||
       (strategy.accelerate?transfer.advance:transfer.advance*(0.5+tactic.parameters.passing/100))>=distance(carrier!.cell!)-distance(best.path.destination)))return transfer;
   }
