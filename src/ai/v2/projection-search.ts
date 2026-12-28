@@ -1,8 +1,9 @@
+import type {TurnClock} from '../../match/rules.js';
 import type {Drive} from '../../match/drive.js';
 import {ScriptedProjectionRng,ProjectionDrawRequired,ProjectionDrawLimit,type ScriptDraw} from '../../match/projection-rng.js';
 export type ProjectionLimits=Readonly<{replays:number;drawsPerReplay:number;frontier:number}>;
 type Branch=Readonly<{script:readonly ScriptDraw[];mass:number}>;
-export function exploreProjection<T>(source:Drive,run:(fork:Drive)=>T,limits:ProjectionLimits){
+export function exploreProjection<T>(source:Drive,run:(fork:Drive,clock?:TurnClock)=>T,limits:ProjectionLimits,clockFactory?:()=>TurnClock){
  for(const n of [limits.replays,limits.drawsPerReplay,limits.frontier])if(!Number.isSafeInteger(n)||n<0)throw new RangeError('Invalid projection limit');
  const root=source.forkForProjection(0);
  const queue:Branch[]=[{script:[],mass:1}];
@@ -12,10 +13,11 @@ export function exploreProjection<T>(source:Drive,run:(fork:Drive)=>T,limits:Pro
   queue.sort((a,b)=>b.mass-a.mass);
   const branch=queue.shift()!;
   const rng=new ScriptedProjectionRng(branch.script,limits.drawsPerReplay);
-  const fork=root.forkForProjection(0,rng);
+  const clock=clockFactory?.();
+  const fork=root.forkForProjection(0,rng,clock);
   replays++;
   try{
-   const result=run(fork);rng.assertConsumed();
+   const result=run(fork,clock);rng.assertConsumed();
    outcomes.push(Object.freeze({probability:branch.mass,result}));completed+=branch.mass;
   }catch(e){
    if(e instanceof ProjectionDrawLimit){omitted+=branch.mass;continue;}
