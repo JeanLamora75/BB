@@ -1,0 +1,42 @@
+import {coords,neighbors} from '../../index.js';
+import {eligible,zones,type Path,type TacticalView} from '../paths.js';
+import {macroContext,validMacroPath,type DestinationEntry,type TerminalMacro,type CollectiveResource} from './macro-actions.js';
+import type {buildDestinationPool} from './destination-pool.js';
+
+export function macroResources(view:TacticalView,bribes?:readonly [number,number]){
+ const normal=macroContext(view)==='normal';
+ const available=(resource:CollectiveResource)=>normal&&!view.used.includes(resource);
+ return Object.freeze({blitz:available('blitz'),pass:available('pass'),handoff:available('handoff'),foul:available('foul'),teamReroll:normal&&view.teamRerollAvailable,bribes:bribes?.[view.side]??null});
+}
+export type FoulMacro=Extract<TerminalMacro,{kind:'foul'}>&Readonly<{offensive:readonly number[];defensive:readonly number[];armor:number;armorBreakWithoutReroll:number;detectionWithoutBribe:number;targetStatus:'prone'|'stunned';bribes:number|null}>;
+export function generateFoulMacros(view:TacticalView,pool:ReturnType<typeof buildDestinationPool>,bribes?:readonly [number,number]){
+ const actions:FoulMacro[]=[],context=macroContext(view),resources=macroResources(view,bribes);
+ let rejected=0;
+ if(resources.foul){
+  const enemy=view.side===0?1:0;
+  const add=(path:Path,entry:DestinationEntry|null)=>{
+   if(!validMacroPath(view,path,true)){rejected++;return;}
+   if(path.hasBall&&coords(path.destination)[0]===view.attackX)return;
+   const projected:TacticalView={...view,players:view.players.map(p=>p.id===path.player?{...p,cell:path.destination,status:'standing' as const}:p)};
+   const assists=(side:0|1,at:number,exclude:number)=>Object.freeze(projected.players.filter(p=>p.side===side&&p.id!==exclude&&p.status==='standing'&&p.cell!==null&&neighbors(at).includes(p.cell)&&zones(projected,side===0?1:0,p.cell)===0).map(p=>p.id).sort((a,b)=>a-b));
+   for(const target of projected.players){
+    if(target.side!==enemy||target.cell===null||(target.status!=='prone'&&target.status!=='stunned')||!neighbors(path.destination).includes(target.cell))continue;
+    const offensive=assists(view.side,target.cell,path.player),defensive=assists(enemy,path.destination,target.id),armor=target.player.profile.av;
+    let breaks=0,detected=0;
+    for(let x=1;x<=6;x++)for(let y=1;y<=6;y++){
+     const broken=x+y+offensive.length-defensive.length>armor;
+     if(broken)breaks++;
+     detected+=x===y?1:broken?1/6:0;
+    }
+    actions.push(Object.freeze({kind:'foul',resource:'foul',terminalCost:0,player:path.player,path,movementCost:path.spent,movementSuccess:path.success,destination:entry,searchTruncated:entry?.candidate.searchTruncated??false,target:target.id,targetStatus:target.status,offensive,defensive,armor,armorBreakWithoutReroll:breaks/36,detectionWithoutBribe:detected/36,bribes:resources.bribes}));
+   }
+  };
+  for(const p of view.players)if(eligible(view,p)&&p.status==='standing'&&p.cell!==null)add(Object.freeze({player:p.id,destination:p.cell,steps:Object.freeze([]),spent:0,success:1,hasBall:view.ball.kind==='held'&&view.ball.player===p.id}),null);
+  for(const entry of pool.entries){
+   const path=entry.candidate.path;
+   if(!path.steps.length||entry.candidate.player!==path.player||entry.candidate.at!==path.destination){rejected++;continue;}
+   add(path,entry);
+  }
+ }
+ return Object.freeze({actions:Object.freeze(actions),diagnostics:Object.freeze({context,resources,rejected,searchTruncated:pool.diagnostics.searchTruncated,selectionTruncated:pool.diagnostics.selectionTruncated})});
+}
