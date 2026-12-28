@@ -40,7 +40,9 @@ export function policyBlock(d:Drive,m:MacroAction,match:MatchContext|undefined,p
    const holder=ball.kind==='held'?v.players.find(q=>q.id===ball.player):undefined;
    const displacement=carrier&&carrier.to!==null&&holder?(depth(carrier.from)-depth(carrier.to))*0.5:0;
    const lane=p.vacatedTarget&&depth(target.cell!)<depth(a.cell!)?0.5:0;
-   return exits+displacement+lane-(p.ballResolutionRequired?0.5:0);
+   const followCell=p.plan.follow?.to;
+   const support=holder?.side===v.side&&holder.id!==a.id&&holder.cell!==null&&followCell!=null&&Math.max(Math.abs(coords(followCell)[0]-coords(holder.cell)[0]),Math.abs(coords(followCell)[1]-coords(holder.cell)[1]))<=1?0.75:0;
+   return exits+displacement+lane+support-(p.ballResolutionRequired?0.5:0);
   })()})):[{index,choices:[],follow:false}]);
   const retry=retryContext(d,match,combatObjectives(v,m));
   const selected=policy.block({retry,faces:[...b.faces],chooser:b.plan.chooser,choices,truncated:pushes.truncated});
