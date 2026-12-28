@@ -1,3 +1,4 @@
+import type {ComputationBudget} from './computation-budget.js';
 import {SearchBudget,type TacticalView} from '../paths.js';
 import {DecisionPathCache} from './path-cache.js';
 import {buildTacticalMap} from './tactical-map.js';
@@ -17,11 +18,12 @@ function coverage(map:ReachMap|null){
 // One immutable view per decision. Discard this session after any real action.
 // The first request fixes the search allowance; later anchors reuse the maps.
 export class TacticalSnapshotSession {
- private readonly cache=new DecisionPathCache();
+ private readonly cache:DecisionPathCache;
  private readonly base;
  private readonly corridors=new Map<number|null,ReturnType<typeof buildCorridorMap>>();
  private hits=0;
- constructor(private readonly view:TacticalView,budget:SearchBudget){
+ constructor(private readonly view:TacticalView,budget:SearchBudget,private readonly ledger?:ComputationBudget){
+  this.cache=new DecisionPathCache(ledger);
   const before=budget.used,allowance=budget.remaining;
   const geometry=buildTacticalMap(view),projected=projectOpponent(view);
   const ownBudget=new SearchBudget(projected?Math.ceil(allowance/2):allowance);
@@ -42,7 +44,7 @@ export class TacticalSnapshotSession {
   if(corridor)this.hits++;
   else{
    corridor=buildCorridorMap(this.view,anchor,this.base.own,this.base.control);
-   this.corridors.set(anchor,corridor);
+   if(!this.ledger||this.ledger.take('cacheEntries'))this.corridors.set(anchor,corridor);
   }
   return Object.freeze({...this.base,corridor,diagnostics:Object.freeze({...this.base.diagnostics,corridorBuilds:this.corridors.size,corridorCacheHits:this.hits})});
  }
