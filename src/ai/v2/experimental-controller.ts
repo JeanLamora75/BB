@@ -47,8 +47,10 @@ export function experimentalDecision(d:Drive,match:MatchContext,state:Experiment
   };
   const detail=observation?run(limits.offense,l=>decideOffense(d,match,state.driveId,memory,l,state.plans,policy)):run(limits.defense,l=>decideDefense(d,match,l,state.plans,policy));
   const uncertainEnd=detail.action?.kind==='end-turn'&&'choice' in detail&&!detail.choice.certifiedWithinModel;
-  const alternative=(!detail.action||uncertainEnd)&&fallback?tacticalFallback(view,fallback,d.bribes):null;
+  // Return unused projection and reserved fallback capacity before the final bounded search.
   fallback?.close();continuation?.close();push?.close();
+  const recovery=(!detail.action||uncertainEnd)&&ledger?ledger.child(requested):null;
+  const alternative=(()=>{try{return recovery?tacticalFallback(view,recovery,d.bribes):null;}finally{recovery?.close();}})();
   const action=alternative??detail.action;
   const observed='rootObservation' in detail&&detail.rootObservation?observeOffense(memory,detail.rootObservation):memory;
   return {status:action?'selected' as const:'defer' as const,action,state:Object.freeze({...next,memory:observed}),detail, fallbackUsed:alternative!==null,projectionEvents:Object.freeze({...projectionEvents}),budget:ledger?.snapshot()??null};

@@ -626,3 +626,7 @@ Audit : 188 exécutions queued et 70 in_progress signalées par API. Ajout de co
 Corrections ciblées des diagnostics TypeScript CI 52370753828 : admission projection, options exactes, déclaration native structuredClone (Node >=22 et navigateur moderne), imports et doublons, typage des choix et orientation. Suppression du double débit cache accidentel dans les deux caches. Contrôles stricts conservés. Compilation et tests à confirmer par CI ; distribution non régénérée à ce stade. Aucun benchmark.
 
 Q1.1 : CI 52375825253 ne signale plus que deux TS2367 dans anticipation-tree, comparaisons redondantes après filtrage end-turn. Suppression des deux gardes ; compilation et distribution à confirmer par CI. Aucun test local ni benchmark.
+
+
+### Q2 — premier correctif fonctionnel
+CI 52376443159 : compilation réussie ; suite générale 1009/1028 réussis, 17 échecs, 2 ignorés ; Data Studio 357/372 réussis, 14 échecs, 1 ignoré. Priorité diversité des acteurs après réservation scoring, accès ballon en contexte non normal, réutilisation des ressources non consommées des projections et de la réserve fallback pour une recherche de secours bornée. Aucun end-turn automatique ajouté. Fixture macro-pool complétée avec ballon. Effet sur defer non démontré ; autres anomalies ouvertes, distribution à republier après correction. Aucun test local ni benchmark.

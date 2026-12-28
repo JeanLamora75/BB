@@ -18,7 +18,7 @@ test('family diversity precedes repeated targets',()=>{
  assert.equal(new Set(r.actions.map(a=>a.kind)).size,3);
 });
 test('blocked context does not invent end turn; turnover does',()=>{
- const v={side:0,attackX:25,closed:false,landing:false,scorer:null,blocked:true,turnover:false,bonus:false,activation:null,used:[],teamRerollAvailable:false,players:[]};
+ const v={side:0,attackX:25,closed:false,landing:false,scorer:null,blocked:true,turnover:false,bonus:false,activation:null,used:[],teamRerollAvailable:false,ball:{kind:'loose',cell:0},players:[]};
  const pool={entries:[],diagnostics:{searchTruncated:true,selectionTruncated:false,unknownCells:10}};
  assert.equal(buildMacroPool(v,pool).actions.length,0);
  const r=buildMacroPool({...v,blocked:false,turnover:true},pool,0);

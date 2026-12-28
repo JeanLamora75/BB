@@ -26,10 +26,10 @@ export function diversifyMacros(input:readonly PooledMacro[],limit=256){
  // Preserve recovery before general coverage when capacity permits.
  const recovery=ordered.find(a=>!used.has(a)&&family(a)==='recover');
  if(recovery&&selected.length<limit)add(recovery);
- // Cover new families, then actors, then targets before repeats.
+ // Cover new actors and families together, then actors, families and targets.
  while(selected.length<limit){
   const remaining=ordered.filter(a=>!used.has(a));
-  const next=remaining.find(a=>!families.has(family(a)))??remaining.find(a=>!actors.has(a.player))??remaining.find(a=>!targets.has(targetKey(a)))??remaining[0];
+  const next=remaining.find(a=>!families.has(family(a))&&!actors.has(a.player))??remaining.find(a=>!actors.has(a.player))??remaining.find(a=>!families.has(family(a)))??remaining.find(a=>!targets.has(targetKey(a)))??remaining[0];
   if(!next)break;
   add(next);
  }
@@ -42,8 +42,8 @@ export function buildMacroPool(view:TacticalView,pool:ReturnType<typeof buildDes
  // Reserve a rolling share for each applicable family; unused quota flows onward.
  const resources=macroResources(view,bribes);
  const ball=view.ball;
- const ownBall=ball.kind==='held'&&view.players.some(p=>p.id===ball.player&&p.side===view.side);
- const transferPossible=(ownBall||view.ball.kind==='loose')&&(resources.pass||resources.handoff);
+ const ownBall=ball?.kind==='held'&&view.players.some(p=>p.id===ball.player&&p.side===view.side);
+ const transferPossible=(ownBall||ball?.kind==='loose')&&(resources.pass||resources.handoff);
  const families=['move','combat',...(transferPossible?['transfer']:[]),...(resources.foul?['foul']:[])];
  const run=<T>(name:string,generate:(scope?:ComputationBudget)=>T):T=>{
   if(!ledger)return generate();
