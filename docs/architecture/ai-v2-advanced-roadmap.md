@@ -482,3 +482,6 @@ Urgence géométrique porteur debout à portée MA+GFI/Sprint, allié éligible 
 
 ### V2.38.9.2f — Redistribution interne
 Alternatives différées bornées par quota initial, seconde passe sur solde candidats/checks après exploration des deux types (f498158,a87a49b). Respect limite par type, pas de nouveau scan intégral. Limites : checks épuisés empêchent redistribution, ordre initial et biais petits quotas persistent, closures mémoire non comptées, tests spécifiques et compilation à faire. Premier passage développement .2 terminé, non qualifié ; dette résiduelle maintenue pour .10. Prochaine .3 repli complet après validation utilisateur. Aucun test/build/benchmark/web.
+
+### V2.38.9.3a — Repli combat et transfert
+Audit fallback : seuls mouvements valorisés auparavant. Classement bloc/blitz par distribution sans relance, risque approche et turnover, priorité porteur adverse et proximité ballon ; transfert vers receveur démarqué sans interception, gain longitudinal et disponibilité, proxy qualité non calibré. Check par candidat évalué. Commit 024a34f. Pas de changement moteur LRB6/V1. Limites : score heuristique, pas de projection complète, pas de transfert latéral protecteur, pas de faute, budget checks potentiellement épuisé avant classement, fin de tour prématurée reste .3b. Aucun test/build/benchmark/web.
