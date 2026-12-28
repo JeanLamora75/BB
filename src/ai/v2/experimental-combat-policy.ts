@@ -45,7 +45,7 @@ export const experimentalCombatPolicy:CombatPolicy=Object.freeze<CombatPolicy>({
     });
     return sum+roll.probability*Math.max(...values);
    },0);
-   if(blockRetryWorthwhile(score(best),expected,c.retry.context.lastTurn,c.retry.context.resources.rerollStock??null))return 'reroll';
+   if(blockRetryWorthwhile(score(best),expected,c.retry.context.lastTurn===true,c.retry.context.resources.rerollStock??null))return 'reroll';
   }
   return best;
  },

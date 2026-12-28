@@ -6,7 +6,7 @@ import {blockDistribution} from './combat-odds.js';
 export type RetryInterval=Readonly<{lower:number;upper:number}>;
 export type RetryAlternative=Readonly<{choice:Retry;value:RetryInterval|null;teamCost:RetryInterval|null}>;
 export function retryContext(d:Drive,match?:MatchContext,objectives:readonly CombatObjective[]=[]){
- const v={...d.tacticalView(),match},p=d.pending,b=d.blockPending;
+ const v={...d.tacticalView(),...(match===undefined?{}:{match})},p=d.pending,b=d.blockPending;
  const context=combatContext(v,{rerolls:d.rerolls,bribes:d.bribes});
  const actor=p?v.players.find(q=>q.id===p.player):undefined;
  const options=p?d.retryOptions():b?(['decline',...(!b.retried&&v.teamRerollAvailable&&!v.landing&&d.rerolls[d.side]>0?['team']:[])] as Retry[]):[];

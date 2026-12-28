@@ -2,7 +2,6 @@ import type {ComputationBudget} from './computation-budget.js';
 import {coords,SKILLS} from '../../index.js';
 import {eligible,type TacticalView} from '../paths.js';
 import {macroContext,validMacroPath,type MacroAction,type MoveMacro} from './macro-actions.js';
-import {terminalValid} from './macro-executor.js';
 import type {CombatMacro} from './combat-macros.js';
 import {createCollectivePlan,type PlanProgress} from './collective-plan.js';
 import {defensiveScreens} from './defensive-screens.js';

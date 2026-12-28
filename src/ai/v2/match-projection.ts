@@ -11,7 +11,7 @@ export function combatProjectionQualified(kind:MacroAction['kind'],cap:CombatPol
  return allowance.checks>=cap.checks&&allowance.candidates>=cap.candidates&&(kind!=='blitz'||allowance.paths>=cap.paths)&&cap.checks>0&&cap.candidates>0&&(kind!=='blitz'||cap.paths>0);
 }
 type ProjectedOutcome=Readonly<{combatBudgetQualified:boolean;continuation:ProjectedContinuation|null;execution:ReturnType<typeof executeMacro>;view:ReturnType<Drive['tacticalView']>&{match:MatchContext};matchContext:MatchContext;settled:boolean;phase:TurnClock['phase'];active:TurnClock['active'];matchTerminal:boolean;scoreIncludesDriveTouchdown:boolean;rerolls:readonly number[];bribes:readonly number[];events:ReturnType<Drive['events']>}>;
-function projectMatchActionInternal(source:Drive,action:MacroAction,limits:ProjectionLimits,match:MatchContext,capture?: (fork:Drive,match:MatchContext,policy?:CombatPolicy)=>ProjectedContinuation,policy?:CombatPolicy):ReturnType<typeof exploreProjection<ProjectedOutcome>>{
+function projectMatchActionInternal(source:Drive,action:MacroAction,limits:ProjectionLimits,match:MatchContext,capture?: (fork:Drive,match:MatchContext,policy?:CombatPolicy)=>ProjectedContinuation,policy?:CombatPolicy):ReturnType<typeof exploreProjection<ProjectedOutcome>>&Readonly<{admission:'admitted'|'combat-budget-refused'}>{
  const initial=source.tacticalView(),context=macroContext(initial);
  if(action.kind==='end-turn'){
   if(context!=='normal'&&context!=='turnover')throw new Error('Invalid projected end turn');

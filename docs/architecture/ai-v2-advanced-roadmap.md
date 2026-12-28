@@ -620,3 +620,7 @@ V2.38.9.10 revue finale : vérification signatures MatchAiOptions/simulateMatch,
 
 ### BB-CI-01 — régulation CI
 Audit : 188 exécutions queued et 70 in_progress signalées par API. Ajout de concurrence par workflow, événement et ref aux quatre workflows identifiés ; annulation des exécutions obsolètes futures, sans garantie rétroactive. Portrait Lab filtré sur ses familles de dépendances ; shared references ignore les commits exclusivement consacrés à cette feuille de route. Qualification globale conserve son audit documentaire ; CLEAN-05 conserve ses contrôles. Aucun test supprimé. Publication groupée code/tests/documentation à privilégier. Qualification V2.38.9 à reprendre sur le nouveau SHA ; aucune validation technique acquise. Annulation manuelle des anciens runs non disponible via connecteur.
+
+
+### V2.38.9-Q1 — correction compilation
+Corrections ciblées des diagnostics TypeScript CI 52370753828 : admission projection, options exactes, déclaration native structuredClone (Node >=22 et navigateur moderne), imports et doublons, typage des choix et orientation. Suppression du double débit cache accidentel dans les deux caches. Contrôles stricts conservés. Compilation et tests à confirmer par CI ; distribution non régénérée à ce stade. Aucun benchmark.

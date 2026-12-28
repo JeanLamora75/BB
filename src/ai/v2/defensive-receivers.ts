@@ -1,7 +1,7 @@
-import {coords,neighbors} from '../../index.js';
+import {neighbors} from '../../index.js';
 import {zones,type TacticalView} from '../paths.js';
-import {historicalPassRange,interceptionCandidates,interceptionThreshold,HISTORICAL_PASS_CHART} from '../../match/pass.js';
-import {macroContext,validMacroPath,type MacroAction,type MoveMacro} from './macro-actions.js';
+import {interceptionCandidates,interceptionThreshold,HISTORICAL_PASS_CHART} from '../../match/pass.js';
+import {validMacroPath,type MacroAction,type MoveMacro} from './macro-actions.js';
 import {defensiveContext} from './defensive-context.js';
 
 export function defensiveReceivers(view:TacticalView,actions:readonly MacroAction[],limit=64){

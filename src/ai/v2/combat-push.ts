@@ -1,5 +1,5 @@
 import type {ComputationBudget} from './computation-budget.js';
-import {coords,type Side} from '../../index.js';
+import {coords} from '../../index.js';
 import {legalPushSquares,planPush,type PushPlayer,type PushPlan} from '../../match/push.js';
 import type {TacticalView} from '../paths.js';
 

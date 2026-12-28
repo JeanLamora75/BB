@@ -107,7 +107,7 @@ export class Drive {
   forkForProjection(seed:number,rng?:ScriptedProjectionRng,clock?:TurnClock):Drive{
     if(!Number.isSafeInteger(seed)||seed<0||seed>0xffffffff)throw new RangeError('Invalid projection seed');
     if(this.#closed||this.#scorer!==null||this.#active||this.#pending||this.#blockPending||this.#blitzContinuation||this.#foulPending!==null||this.#passing||this.#unresolvedBall!==null||this.#transferSide!==null||this.#passCompletion!==null||this.#leapRemaining!==0||this.#trajectory||this.landingActive||this.bonusActive||this.#ball.kind==='airborne'||this.#ball.kind==='touchback')throw new Error('Projection requires a settled normal-turn boundary');
-    return new Drive({token:projectionFork,source:this,seed,rng,clock});
+    return new Drive({token:projectionFork,source:this,seed,...(rng===undefined?{}:{rng}),...(clock===undefined?{}:{clock})});
   }
   #applyKickoff(e:KickEffect):void{
     this.#log.append('kickoff-effect',{kind:e.kind});

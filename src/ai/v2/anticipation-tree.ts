@@ -28,7 +28,7 @@ export function selectAnticipationActions(input:readonly MacroAction[],width:num
   if(i<0)i=remaining.findIndex(a=>!families.has(family(a)));
   if(i<0)i=remaining.findIndex(a=>a.kind!=='end-turn'&&!actors.has(a.player));
   if(i<0)i=0;
-  const a=remaining.splice(i,1)[0]!;selected.push(a);families.add(family(a));if(a.kind!=='end-turn')actors.add(a.player);
+  const a=remaining.splice(i,1)[0]!;selected.push(a);families.add(family(a));actors.add(a.player);
  }
  return selected;
 }

@@ -28,7 +28,7 @@ export function foulConsequences(view:TacticalView,action:FoulMacro){
 }
 export function bribeContext(d:Drive,match?:MatchContext){
  const id=d.foulPending,v=d.tacticalView(),actor=id===null?undefined:v.players.find(p=>p.id===id);
- return Object.freeze({context:combatContext({...v,match},{rerolls:d.rerolls,bribes:d.bribes}),actor:id,available:!!actor&&d.bribes[actor.side]>0,stock:actor?d.bribes[actor.side]:null,success:5/6,carrier:!!actor&&v.ball.kind==='held'&&v.ball.player===actor.id});
+ return Object.freeze({context:combatContext({...v,...(match===undefined?{}:{match})},{rerolls:d.rerolls,bribes:d.bribes}),actor:id,available:!!actor&&d.bribes[actor.side]>0,stock:actor?d.bribes[actor.side]:null,success:5/6,carrier:!!actor&&v.ball.kind==='held'&&v.ball.player===actor.id});
 }
 export function compareBribe(available:boolean,ejected:RetryInterval|null,saved:RetryInterval|null,cost:RetryInterval|null){
  const result=compareRetries(available?['decline','team']:['decline'],[{choice:'decline',value:ejected,teamCost:null},...(available?[{choice:'team' as const,value:ejected&&saved?binaryRetryValue(5/6,saved,ejected):null,teamCost:cost}]:[])]);

@@ -1,5 +1,4 @@
 import type {ComputationBudget} from './computation-budget.js';
-import type {ComputationBudget} from './computation-budget.js';
 import {SearchBudget,type TacticalView} from '../paths.js';
 import {DecisionPathCache} from './path-cache.js';
 import {buildTacticalMap} from './tactical-map.js';
@@ -45,7 +44,7 @@ export class TacticalSnapshotSession {
   if(corridor)this.hits++;
   else{
    corridor=buildCorridorMap(this.view,anchor,this.base.own,this.base.control);
-   if(!this.ledger||this.ledger.take('cacheEntries'))if(!this.ledger||this.ledger.take('cacheEntries'))this.corridors.set(anchor,corridor);
+   if(!this.ledger||this.ledger.take('cacheEntries'))this.corridors.set(anchor,corridor);
   }
   return Object.freeze({...this.base,corridor,diagnostics:Object.freeze({...this.base.diagnostics,corridorBuilds:this.corridors.size,corridorCacheHits:this.hits})});
  }

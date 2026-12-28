@@ -1,5 +1,4 @@
 import type {ComputationBudget} from './computation-budget.js';
-import type {ComputationBudget} from './computation-budget.js';
 import {findPaths,SearchBudget,type TacticalView,type PathResult} from '../paths.js';
 
 // Views must remain unchanged for the lifetime of this decision-local cache.
@@ -7,7 +6,6 @@ import {findPaths,SearchBudget,type TacticalView,type PathResult} from '../paths
 export class DecisionPathCache {
  constructor(private readonly ledger?:ComputationBudget){}
  private readonly entries=new WeakMap<TacticalView,Map<string,Map<number,PathResult>>>();
- constructor(private readonly ledger?:ComputationBudget){}
  private missCount=0;
  private hitCount=0;
  private savedCount=0;
@@ -29,7 +27,7 @@ export class DecisionPathCache {
   }
   this.missCount++;
   const result=findPaths(view,id,budget,conservative,orientation);
-  if(!this.ledger||this.ledger.take('cacheEntries'))if(!this.ledger||this.ledger.take('cacheEntries'))results.set(limit,result);
+  if(!this.ledger||this.ledger.take('cacheEntries'))results.set(limit,result);
   return result;
  }
 }

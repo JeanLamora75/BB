@@ -14,7 +14,7 @@ export function projectOpponent(view:TacticalView):TacticalView|null {
  const side=view.side===0?1:0;
  if(view.closed||view.landing||view.bonus||view.scorer!==null||view.blocked)return null;
  if(view.match&&view.match.turns[side]>=(view.match.turnsPerHalf??8))return null;
- return {...view,side,attackX:WIDTH-1-view.attackX,activation:null,used:[],blitzDone:false,
+ return {...view,side,attackX:view.attackX===0?25:0,activation:null,used:[],blitzDone:false,
   bonus:false,bonusEligible:[],blocked:false,turnover:false,teamRerollAvailable:false,
   players:view.players.map(p=>p.side===side?{...p,activated:false,spent:0,dodgeUsed:false,leapUsed:false}:p)};
 }

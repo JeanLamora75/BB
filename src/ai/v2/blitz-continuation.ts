@@ -1,5 +1,5 @@
 import {coords,SKILLS} from '../../index.js';
-import {eligible,findPaths,zones,SearchBudget,type TacticalView,type Path} from '../paths.js';
+import {eligible,findPaths,zones,SearchBudget,type TacticalView} from '../paths.js';
 
 export function blitzContinuation(view:TacticalView,budget:SearchBudget){
  const active=view.activation;

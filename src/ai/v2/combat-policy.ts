@@ -15,12 +15,12 @@ export type BlockChoice=Readonly<{index:number;choices:readonly number[];follow:
 export type CombatPolicyEvent='block-truncated'|'block-fallback'|'block-selected'|'block-reroll'|'continuation-budget'|'continuation-unavailable'|'continuation-declined'|'continuation-selected';
 export type CombatPolicy=Readonly<{
  observe?:(event:CombatPolicyEvent)=>void;
- combatCap?:Readonly<{paths:number;checks:number;candidates:number}>;
+ combatCap?:Readonly<{paths:number;checks:number;candidates:number}>|undefined;
  retry?:(context:ReturnType<typeof retryContext>)=>Retry|null;
  block?:(context:Readonly<{retry:ReturnType<typeof retryContext>;faces:readonly number[];chooser:0|1;choices:readonly BlockChoice[];truncated:boolean}>)=>BlockChoice|'reroll'|null;
  bribe?:(context:ReturnType<typeof bribeContext>)=>boolean|null;
  continuation?:(context:ReturnType<typeof blitzContinuation>)=>Path|null;
- pushBudget?:number;pathBudget?:number;continuationLedger?:ComputationBudget;pushLedger?:ComputationBudget;
+ pushBudget?:number;pathBudget?:number;continuationLedger?:ComputationBudget|undefined;pushLedger?:ComputationBudget|undefined;
 }>;
 export function policyRetry(d:Drive,m:MacroAction,match:MatchContext|undefined,policy:CombatPolicy):Retry|null{
  if(d.pending&&d.pending.roll>=d.pending.required)return 'decline';
@@ -35,7 +35,7 @@ export function policyBlock(d:Drive,m:MacroAction,match:MatchContext|undefined,p
   if(!b||!v.activation)throw new Error('Missing policy block');
   const a=v.players.find(p=>p.id===v.activation!.id)!,target=v.players.find(p=>p.id===b.target)!;
   const pushes=combatPushAlternatives(v,a.id,target.id,policy.pushBudget??256,policy.pushLedger);
-  const choices:BlockChoice[]=b.faces.flatMap((f,index)=>blockOutcome(f,a.player.profile.skills,target.player.profile.skills).push?pushes.alternatives.map(p=>({index,choices:p.choices,follow:p.follow,geometryValue:(()=>{
+  const choices:BlockChoice[]=b.faces.flatMap<BlockChoice>((f,index)=>blockOutcome(f,a.player.profile.skills,target.player.profile.skills).push?pushes.alternatives.map(p=>({index,choices:p.choices,follow:p.follow,geometryValue:(()=>{
    const depth=(cell:number)=>Math.abs(v.attackX-coords(cell)[0]);
    const exits=3*(p.exits[1-v.side]!.length-p.exits[v.side]!.length);
    const carrier=p.carrierDisplacement;
