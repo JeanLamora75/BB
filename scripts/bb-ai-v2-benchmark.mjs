@@ -9,7 +9,8 @@ import {rerollMetrics} from './bb-benchmark-rerolls.mjs';
 const count=Number(process.argv[2]??3);
 if(!Number.isInteger(count)||count<1||count>100)throw Error('Nombre de graines : 1 à 100');
 const teams=process.argv.includes('--all-races')?(await import('./bb-benchmark-teams.mjs')).BENCHMARK_TEAMS:[TEAMS[0]];
-const versions=process.argv.includes('--compare')?[['V2','V2'],['V1','V1'],['V1','V2'],['V2','V1']]:[['V2','V2']];
+const experimental=process.argv.includes('--experimental');
+const versions=experimental?(process.argv.includes('--compare')?[['V2X','V2X'],['V1','V2X'],['V2X','V1'],['V2','V2X'],['V2X','V2']]:[['V2X','V2X']]):process.argv.includes('--compare')?[['V2','V2'],['V1','V1'],['V1','V2'],['V2','V1']]:[['V2','V2']];
 const budgetOption=process.argv.find(a=>a.startsWith('--budget='));
 const v2Budget=budgetOption===undefined?undefined:Number(budgetOption.slice('--budget='.length));
 if(v2Budget!==undefined&&(!Number.isSafeInteger(v2Budget)||v2Budget<1))throw Error('Budget V2 invalide');
@@ -30,9 +31,10 @@ for(const a of teams)for(const b of teams)for(const pair of versions)for(let see
   validateReplay(m.replay);
   if(!m.statistics.scoreVerified||!m.aiDiagnostics.every(d=>d.ended)||!Array.isArray(m.v2Diagnostics)||!m.v2Diagnostics.every(d=>d.ended))throw Error('Match incomplet');
   const owner=id=>Number.isInteger(id)&&id>=0&&id<16&&id<a.players.length?0:Number.isInteger(id)&&id>=16&&id<32&&id-16<b.players.length?1:null;
-  const sides=[0,1].map(side=>({side,version:pair[side],v2Budget:pair[side]==='V2'?(v2Budgets?.[side]??v2Budget??null):null,movement:carrierMovement(m.replay.j2.frames,side),possession:possessionMetrics(m.replay.j2.frames,side),turnovers:turnoverMetrics(m.events,side),activations:activationMetrics(m.replay.j2.frames,side),rerolls:rerollMetrics(m.events,side,owner),
+  const sides=[0,1].map(side=>({side,version:pair[side],v2Budget:pair[side]!=='V1'?(v2Budgets?.[side]??v2Budget??null):null,movement:carrierMovement(m.replay.j2.frames,side),possession:possessionMetrics(m.replay.j2.frames,side),turnovers:turnoverMetrics(m.events,side),activations:activationMetrics(m.replay.j2.frames,side),rerolls:rerollMetrics(m.events,side,owner),
    v1Expansions:m.aiDiagnostics.filter(d=>d.side===side).reduce((n,d)=>n+d.expanded,0),
    v1FallbackExpansions:m.aiDiagnostics.filter(d=>d.side===side).reduce((n,d)=>n+(d.fallbackExpanded??0),0),
+   ...(pair[side]==='V2X'?{v2xTurns:(m.v2xDiagnostics??[]).filter(d=>d.side===side),v2xCombatBudgetRefusals:(m.v2xDiagnostics??[]).filter(d=>d.side===side).reduce((n,d)=>n+d.combatBudgetRefusals,0)}:{}),
    v2Units:m.v2Diagnostics.filter(d=>d.side===side).reduce((n,d)=>n+d.used,0),
    v2Strategies:m.v2Diagnostics.filter(d=>d.side===side).map(d=>d.strategyId??null),
    v2Intentions:m.v2Diagnostics.filter(d=>d.side===side).flatMap(d=>d.decisions.map(t=>t.decision.intention??'END')),
