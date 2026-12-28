@@ -6,7 +6,11 @@ import {macroContext,validMacroPath,type MacroAction} from './macro-actions.js';
 import {executeMacro,terminalValid} from './macro-executor.js';
 import {exploreProjection,type ProjectionLimits} from './projection-search.js';
 
-type ProjectedOutcome=Readonly<{continuation:ProjectedContinuation|null;execution:ReturnType<typeof executeMacro>;view:ReturnType<Drive['tacticalView']>&{match:MatchContext};matchContext:MatchContext;settled:boolean;phase:TurnClock['phase'];active:TurnClock['active'];matchTerminal:boolean;scoreIncludesDriveTouchdown:boolean;rerolls:readonly number[];bribes:readonly number[];events:ReturnType<Drive['events']>}>;
+export function combatProjectionQualified(kind:MacroAction['kind'],cap:CombatPolicy['combatCap'],allowance:{paths:number;checks:number;candidates:number}):boolean{
+ if(!cap||kind!=='block'&&kind!=='blitz')return true;
+ return allowance.checks>=cap.checks&&allowance.candidates>=cap.candidates&&(kind!=='blitz'||allowance.paths>=cap.paths)&&cap.checks>0&&cap.candidates>0&&(kind!=='blitz'||cap.paths>0);
+}
+type ProjectedOutcome=Readonly<{combatBudgetQualified:boolean;continuation:ProjectedContinuation|null;execution:ReturnType<typeof executeMacro>;view:ReturnType<Drive['tacticalView']>&{match:MatchContext};matchContext:MatchContext;settled:boolean;phase:TurnClock['phase'];active:TurnClock['active'];matchTerminal:boolean;scoreIncludesDriveTouchdown:boolean;rerolls:readonly number[];bribes:readonly number[];events:ReturnType<Drive['events']>}>;
 function projectMatchActionInternal(source:Drive,action:MacroAction,limits:ProjectionLimits,match:MatchContext,capture?: (fork:Drive,match:MatchContext,policy?:CombatPolicy)=>ProjectedContinuation,policy?:CombatPolicy):ReturnType<typeof exploreProjection<ProjectedOutcome>>{
  const initial=source.tacticalView(),context=macroContext(initial);
  if(action.kind==='end-turn'){
@@ -33,9 +37,10 @@ function projectMatchActionInternal(source:Drive,action:MacroAction,limits:Proje
   if(fork.turnover&&!fork.closed&&fork.scorer===null&&!fork.activation&&!fork.tacticalView().blocked)fork.endTurn();
   const view=fork.tacticalView();
   const matchContext:MatchContext={...original,half:clock.half,turns:clock.turns,score:clock.score};
-  const settled=execution.reason!=='blocked'&&execution.reason!=='invalidated'&&view.activation===null&&(!view.blocked||view.scorer!==null||view.closed);
+  const combatBudgetQualified=combatProjectionQualified(action.kind,policy?.combatCap,{paths,checks,candidates});
+  const settled=combatBudgetQualified&&execution.reason!=='blocked'&&execution.reason!=='invalidated'&&view.activation===null&&(!view.blocked||view.scorer!==null||view.closed);
   const continuation= capture&&settled&&clock.phase==='turn'&&clock.active===initial.side&&view.side===initial.side&&clock.half===original.half&&clock.turns[initial.side]===original.turns[initial.side]&&action.kind!=='end-turn'&&!view.turnover&&macroContext(view)==='normal'?capture(fork,matchContext,policy):null;
-  return Object.freeze({continuation,execution:Object.freeze({...execution}),view:{...view,match:matchContext},matchContext,settled,phase:clock.phase,active:clock.active,matchTerminal:clock.phase==='finished',scoreIncludesDriveTouchdown:true,rerolls:Object.freeze([...fork.rerolls]),bribes:Object.freeze([...fork.bribes]),events:fork.events()});
+  return Object.freeze({combatBudgetQualified,continuation,execution:Object.freeze({...execution}),view:{...view,match:matchContext},matchContext,settled,phase:clock.phase,active:clock.active,matchTerminal:clock.phase==='finished',scoreIncludesDriveTouchdown:true,rerolls:Object.freeze([...fork.rerolls]),bribes:Object.freeze([...fork.bribes]),events:fork.events()});
  },limits,factory);
 }
 
