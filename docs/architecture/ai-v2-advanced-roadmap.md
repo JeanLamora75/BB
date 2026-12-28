@@ -479,3 +479,6 @@ Planchers provisoires plafonnés au solde par dimension : paths24,candidates8,ch
 
 ### V2.38.9.2e — Urgence sportive et réservation transfert
 Urgence géométrique porteur debout à portée MA+GFI/Sprint, allié éligible ou adversaire, sans preuve de chemin (540cbbd), première activation seulement (a99a9c3). Réserve handoff supprimée si aucune adjacency plausible dans origines connues (0eec46c), filtre optimiste non exhaustif, scans non débités. Redistribution générale des quotas internes inutilisés non réalisée ; reste notamment bloc/blitz et partage lorsque deux types possibles. .2 ouverte, tests et calibration en attente. Aucun build/test/benchmark/web.
+
+### V2.38.9.2f — Redistribution interne
+Alternatives différées bornées par quota initial, seconde passe sur solde candidats/checks après exploration des deux types (f498158,a87a49b). Respect limite par type, pas de nouveau scan intégral. Limites : checks épuisés empêchent redistribution, ordre initial et biais petits quotas persistent, closures mémoire non comptées, tests spécifiques et compilation à faire. Premier passage développement .2 terminé, non qualifié ; dette résiduelle maintenue pour .10. Prochaine .3 repli complet après validation utilisateur. Aucun test/build/benchmark/web.
