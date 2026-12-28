@@ -1,3 +1,4 @@
+import type {ComputationBudget} from './computation-budget.js';
 import {coords,neighbors} from '../../index.js';
 import {historicalPassRange,HISTORICAL_PASS_CHART,interceptionCandidates,passThreshold,type PassRange} from '../../match/pass.js';
 import {eligible,zones,type Path,type TacticalView} from '../paths.js';
@@ -5,22 +6,25 @@ import {macroContext,validMacroPath,type DestinationEntry,type TerminalMacro} fr
 import type {buildDestinationPool} from './destination-pool.js';
 
 export type TransferMacro=Extract<TerminalMacro,{kind:'pass'|'handoff'}>&Readonly<{range:PassRange|null;passThreshold:number|null;interceptors:readonly number[];receiverZones:number;receiverActivated:boolean;recoveredBall:boolean}>;
-export function generateTransferMacros(view:TacticalView,pool:ReturnType<typeof buildDestinationPool>,limit=Number.MAX_SAFE_INTEGER){
+export function generateTransferMacros(view:TacticalView,pool:ReturnType<typeof buildDestinationPool>,limit=Number.MAX_SAFE_INTEGER,ledger?:ComputationBudget){
  const actions:TransferMacro[]=[];
  const context=macroContext(view),passAvailable=!view.used.includes('pass'),handoffAvailable=!view.used.includes('handoff');
  if(!Number.isSafeInteger(limit)||limit<0)throw new RangeError('Invalid generation limit');
- let rejected=0,omitted=0;
+ let rejected=0,omitted=0,exhausted=false;
+ const check=()=>{if(!ledger||ledger.take('checks'))return true;exhausted=true;return false;};
  const counts:Record<string,number>={};
- const admit=(kind:string)=>{if((counts[kind]??0)>=limit){omitted++;return false;}counts[kind]=(counts[kind]??0)+1;return true;};
+ const admit=(kind:string)=>{if((counts[kind]??0)>=limit){omitted++;return false;}if(ledger&&!ledger.take('candidates')){exhausted=true;omitted++;return false;}counts[kind]=(counts[kind]??0)+1;return true;};
  if(context==='normal'&&(passAvailable||handoffAvailable)){
   const enemy=view.side===0?1:0;
   const add=(path:Path,entry:DestinationEntry|null)=>{
+   if(!check())return;
    if(!path.hasBall)return;
    if(!validMacroPath(view,path,true)){rejected++;return;}
    if(coords(path.destination)[0]===view.attackX)return;
    const actor=view.players.find(p=>p.id===path.player)!;
    const projected:TacticalView={...view,players:view.players.map(p=>p.id===actor.id?{...p,cell:path.destination,status:'standing' as const}:p)};
    for(const receiver of projected.players){
+    if(!check())break;
     if(receiver.id===actor.id||receiver.side!==view.side||receiver.status!=='standing'||receiver.cell===null||receiver.cell===path.destination)continue;
     const target=receiver.cell;
     const handoff=handoffAvailable&&neighbors(path.destination).includes(target)&&admit('handoff');
@@ -45,5 +49,5 @@ export function generateTransferMacros(view:TacticalView,pool:ReturnType<typeof 
    add(path,entry);
   }
  }
- return Object.freeze({actions:Object.freeze(actions),diagnostics:Object.freeze({context,passAvailable,handoffAvailable,rejected,generationOmitted:omitted,generationTruncated:omitted>0,searchTruncated:pool.diagnostics.searchTruncated,selectionTruncated:pool.diagnostics.selectionTruncated,passChartQualified:HISTORICAL_PASS_CHART.qualified})});
+ return Object.freeze({actions:Object.freeze(actions),diagnostics:Object.freeze({context,passAvailable,handoffAvailable,rejected,generationOmitted:omitted,generationTruncated:omitted>0||exhausted,searchTruncated:pool.diagnostics.searchTruncated,selectionTruncated:pool.diagnostics.selectionTruncated,passChartQualified:HISTORICAL_PASS_CHART.qualified})});
 }
