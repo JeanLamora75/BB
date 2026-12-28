@@ -35,3 +35,29 @@ test('L07-D real campaign CLI preserves all eight results and refuses overwrite'
   assert.throws(()=>execFileSync(process.execPath,args,{stdio:'pipe'}));
  }finally{await rm(root,{recursive:true,force:true});}
 });
+
+test('V2X campaign preserves candidate and opponent versions and budgets across all orientations',()=>{
+ for(const versions of [['V2X','V1'],['V2','V2X'],['V2X','V2X']]){
+  const q={...request,versions,v2Budgets:[4096,2048]},p=campaignPlan(q);
+  assert.deepEqual(p,campaignPlan(p.request));
+  for(const c of p.cases){
+   assert.equal(c.config.versions[c.candidateSide],versions[0]);
+   assert.equal(c.config.versions[1-c.candidateSide],versions[1]);
+   assert.equal(c.config.v2Budgets[c.candidateSide],4096);
+   assert.equal(c.config.v2Budgets[1-c.candidateSide],2048);
+  }
+ }
+ assert.throws(()=>campaignPlan({...request,versions:['V3','V1']}));
+ assert.throws(()=>campaignPlan({...request,v2Budgets:[4096,2048]}));
+});
+test('V2X campaign separates opponent metrics and excludes failures from sporting results',()=>{
+ const p=campaignPlan({...request,versions:['V1','V2X']});
+ const c=p.cases.find(c=>c.candidateSide===1);
+ const success={id:c.id,status:'success',score:[2,1],turns:[8,8],expanded:100,turnovers:[3,1],touchdowns:[2,1],frames:10,fingerprint:'x',manifestHash:'y',v2xCombatBudgetRefusals:[7,0],v2xTurns:[8,0]};
+ const failure={id:p.cases.find(x=>x.id!==c.id).id,status:'failure',error:'fixture',phase:null,step:null,partial:null,diagnostics:[]};
+ const s=summarizeCampaign(p,[success,failure]),cell=s.cells[0];
+ assert.equal(cell.combatBudgetRefusals,null);assert.equal(cell.opponentCombatBudgetRefusals,7);
+ assert.equal(cell.opponentV2xTurns,8);assert.equal(cell.goalsFor,1);assert.equal(cell.goalsAgainst,2);
+ assert.equal(cell.opponentTurnovers,3);assert.equal(cell.losses,1);assert.equal(cell.failed,1);
+ assert.equal(cell.analysis.estimate,null);assert.equal(cell.analysis.interval,null);
+});
