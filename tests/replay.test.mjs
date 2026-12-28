@@ -188,6 +188,10 @@ test('V2X replay export preserves configuration and diagnostics through JSON',as
  assert.deepEqual(r.v2xBonusDiagnostics,m.v2xBonusDiagnostics);
  const ex=exportMatch(m),copy=JSON.parse(ex.json).replay;
  validateReplay(copy);
+ const bad=structuredClone(copy);bad.metadata.v2EffectiveBudgets[0]++;
+ assert.throws(()=>validateReplay(bad),/Limites replay V2X/);
+ const missing=structuredClone(copy);delete missing.v2xDiagnostics;
+ assert.throws(()=>validateReplay(missing),/Diagnostics replay V2X/);
  assert.deepEqual(copy.v2xDiagnostics,JSON.parse(JSON.stringify(m.v2xDiagnostics)));
  assert.match(ex.v2xCsv,/combatBudgetRefusals/);
  const fp=await matchFingerprints(m);
