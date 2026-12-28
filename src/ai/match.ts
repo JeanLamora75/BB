@@ -42,7 +42,7 @@ export function settleLanding(d:Drive,experimentalReceiver=false):void{
 }
 export type MatchTurnDiagnostic=TurnDiagnostic & {readonly half:number;readonly step:number;readonly turnCounters:readonly number[];readonly strategyId?:string};
 export class MatchDiagnosticError extends Error {
- constructor(message:string,readonly diagnostics:readonly MatchTurnDiagnostic[],readonly phase:string,readonly step:number,readonly partial:{events:ReturnType<MatchSession['events']>;frames:readonly ReplayFrame[];score:readonly number[];turns:readonly number[]}|null=null,readonly v2Diagnostics:readonly V2MatchTurnDiagnostic[]=[]){super(message);this.name='MatchDiagnosticError';}
+ constructor(message:string,readonly diagnostics:readonly MatchTurnDiagnostic[],readonly phase:string,readonly step:number,readonly partial:{events:ReturnType<MatchSession['events']>;frames:readonly ReplayFrame[];score:readonly number[];turns:readonly number[]}|null=null,readonly v2Diagnostics:readonly V2MatchTurnDiagnostic[]=[],readonly v2xDiagnostics:readonly V2XTurnDiagnostic[]=[],readonly v2xBonusDiagnostics:readonly V2XBonusDiagnostic[]=[]){super(message);this.name='MatchDiagnosticError';}
 }
 export type V2XTurnDiagnostic=Omit<ReturnType<typeof playExperimentalTurn>,'state'>&{readonly side:Side;readonly half:number;readonly step:number};
 export type V2XBonusDiagnostic=ReturnType<typeof playExperimentalBonus>&{readonly side:Side;readonly half:number;readonly step:number;readonly turnsBefore:readonly number[];readonly turnsAfter:readonly number[]};
@@ -126,7 +126,7 @@ export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,
    v2xDiagnostics.push({...diagnostic,side,half,step:steps});
    expanded+=result.budget.used.paths;
    d.assertConsistent();
-   if(s.phase===phase&&d.side===side&&s.turns[side]===turnCounters[side])throw new MatchDiagnosticError('Tour V2X non résolu : '+result.reason,aiDiagnostics,phase,steps,partial(),v2Diagnostics);
+   if(s.phase===phase&&d.side===side&&s.turns[side]===turnCounters[side])throw new MatchDiagnosticError('Tour V2X non résolu : '+result.reason,aiDiagnostics,phase,steps,partial(),v2Diagnostics,v2xDiagnostics,v2xBonusDiagnostics);
    continue;
   }
   if(versions[d.side]==='V2'||versions[d.side]==='V2X'){
@@ -134,14 +134,14 @@ export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,
    const result=playTurnV2(d,new SearchBudget(v2Budgets?.[side]??v2Budget??AI_CONFIG[levels[side]].budget),matchContext,stagnation[side]?.stalledTurns??0);
    expanded+=result.used;
    v2Diagnostics.push({...result,half,step:steps,side,bonus,turnCounters,stagnation:stagnation[side],stagnationLevel:stagnationLevel(stagnation[side])});
-   if(!result.ended)throw new MatchDiagnosticError('Tour V2 bloqué : '+(result.error??result.reason),aiDiagnostics,phase,steps,partial(),v2Diagnostics);
+   if(!result.ended)throw new MatchDiagnosticError('Tour V2 bloqué : '+(result.error??result.reason),aiDiagnostics,phase,steps,partial(),v2Diagnostics,v2xDiagnostics,v2xBonusDiagnostics);
    d.assertConsistent();continue;
   }
   const result=diagnoseTurn(d,levels[d.side],undefined,{half,turns:turnCounters,score:s.score,turnsPerHalf,...(tactic?{tactic}:{})});expanded+=result.expanded;
   aiDiagnostics.push({...result,half,step:steps,turnCounters,...(tactic?{strategyId:tactic.strategyId}:{})});
-  if(!result.ended)throw new MatchDiagnosticError('Tour bloqué : '+(result.error??result.reason),aiDiagnostics,phase,steps,partial(),v2Diagnostics);
+  if(!result.ended)throw new MatchDiagnosticError('Tour bloqué : '+(result.error??result.reason),aiDiagnostics,phase,steps,partial(),v2Diagnostics,v2xDiagnostics,v2xBonusDiagnostics);
   d.assertConsistent();
-  }catch(e){if(e instanceof MatchDiagnosticError)throw e;throw new MatchDiagnosticError(e instanceof Error?e.message:String(e),aiDiagnostics,phase,steps,partial(),v2Diagnostics);}
+  }catch(e){if(e instanceof MatchDiagnosticError)throw e;throw new MatchDiagnosticError(e instanceof Error?e.message:String(e),aiDiagnostics,phase,steps,partial(),v2Diagnostics,v2xDiagnostics,v2xBonusDiagnostics);}
  }
- throw new MatchDiagnosticError('Limite de sécurité du match dépassée',aiDiagnostics,s.phase,maxSteps,partial(),v2Diagnostics);
+ throw new MatchDiagnosticError('Limite de sécurité du match dépassée',aiDiagnostics,s.phase,maxSteps,partial(),v2Diagnostics,v2xDiagnostics,v2xBonusDiagnostics);
 }
