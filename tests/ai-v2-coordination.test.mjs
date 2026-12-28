@@ -54,3 +54,16 @@ test('V2 corridor preparation requires strict progress and respects budget',()=>
  const unavailable=new SearchBudget(1000);
  assert.equal(chooseCorridor(v,0,0,unavailable),null);assert.equal(unavailable.used,0);
 });
+
+test('V2 corridor clearance opens a certain route through an allied obstruction',()=>{
+ const v=supportView();v.players[0].activated=false;v.players[0].player.profile.ma=1;
+ v.players[1].cell=cell(11,7);v.players[1].player.profile.ma=1;
+ const budget=new SearchBudget(1000),c=chooseCorridor(v,0,0,budget);
+ assert.ok(c);assert.equal(c.path.player,1);assert.equal(c.path.success,1);assert.equal(c.destination,cell(11,7));
+ assert.ok(budget.used<=1000);
+ assert.deepEqual(chooseCorridor(v,0,0,new SearchBudget(1000)),c);
+});
+test('V2 corridor preparation rejects loose ball',()=>{
+ const v=supportView();v.players[0].activated=false;v.players[1].cell=cell(11,7);v.ball={kind:'loose',cell:cell(10,7)};
+ const budget=new SearchBudget(1000);assert.equal(chooseCorridor(v,0,0,budget),null);assert.equal(budget.used,0);
+});
