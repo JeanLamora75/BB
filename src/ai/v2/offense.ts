@@ -19,8 +19,7 @@ export type OffensiveDecision =
 type Candidate = Extract<OffensiveDecision, {kind:'move'}>;
 
 // Pure selection. Probabilities are conditional path estimates, not engine guarantees.
-export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSupport=true): OffensiveDecision {
-  const cache=new DecisionPathCache();
+export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSupport=true,cache=new DecisionPathCache()): OffensiveDecision {
   if (view.blocked || view.turnover) return {kind:'end',reason:'blocked'};
   const context = analyzeContext(view);
   if (view.bonus || view.activation || (context.possession !== 'own' && context.possession !== 'loose'))
