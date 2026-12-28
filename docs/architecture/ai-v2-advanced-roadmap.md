@@ -545,3 +545,6 @@ Audit experimental-controller/combat-policy : mêmes callbacks mais budgets dist
 
 ### V2.38.9.7b — Isolation par replay
 440df71 : allocation fixe paths/checks/candidates par replay = solde initial de la réserve concernée divisé par plafond replays, arrondi inférieur ; scopes enfants restitués en finally y compris interruption RNG. Continuation capture politique parent, jamais scope fermé. Garantit même plafond au sein d'une projection d'action, pas entre actions ou niveaux ni exécution réelle. Risque important de quotas nuls/faibles, repli historique ou absence de continuation ; ne pas assimiler à parité complète. Suite .7c diagnostic des replis et comparaison des politiques sous quotas identiques, revoir dimensionnement avant qualification. Aucun test/build/benchmark/web.
+
+### V2.38.9.7c — Instrumentation des politiques
+ a2fe8be : événements bloc tronqué/repli/sélection/relance et continuation budget/indisponible/refus/sélection. 5594e9a : compteurs séparés projection/exécution au niveau experimentalStep, observateur sans influence sur choix. Compteurs projection incluent replays interrompus et actions alternatives, non comparables directement à une action réelle ; ne prouvent pas divergence à état identique. Agrégation tour/export et dimensionnement quotas restent à faire .7d ; aucun test/build/benchmark/web.
