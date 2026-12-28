@@ -27,8 +27,10 @@ export function experimentalDecision(d:Drive,match:MatchContext,state:Experiment
  const memory=observeOffense(state.memory,observation);
  const next=Object.freeze({...state,memory});
  const ledger=parent??(limits.budget?new ComputationBudget(limits.budget):null);
- const continuation=ledger?.child({paths:Math.floor(ledger.remaining('paths')/2)});
- const push=ledger?.child({checks:Math.floor(ledger.remaining('checks')/2),candidates:Math.floor(ledger.remaining('candidates')/2)});
+ const replayCount=Math.max(1,limits.offense.tree.perAction.replays,limits.defense.tree.perAction.replays);
+ // Reserve only the usable replay allowance, leaving integer rounding surplus for decision search.
+ const continuation=ledger?.child({paths:combatCap?combatCap.paths*replayCount:Math.floor(ledger.remaining('paths')/2)});
+ const push=ledger?.child({checks:combatCap?combatCap.checks*replayCount:Math.floor(ledger.remaining('checks')/2),candidates:combatCap?combatCap.candidates*replayCount:Math.floor(ledger.remaining('candidates')/2)});
  const projectionEvents:Partial<Record<CombatPolicyEvent,number>>={};
  const policy={...experimentalCombatPolicy,combatCap,continuationLedger:continuation,pushLedger:push,observe:(event:CombatPolicyEvent)=>{projectionEvents[event]=(projectionEvents[event]??0)+1;}};
  const requested=limits.fallback??{paths:256,states:1,candidates:64,checks:256};
