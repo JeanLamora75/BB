@@ -1,3 +1,4 @@
+import {DecisionPathCache} from './path-cache.js';
 import type { Drive } from '../../match/drive.js';
 import { SearchBudget, eligible, type MatchContext } from '../paths.js';
 import { chooseOffense, type OffensiveDecision } from './offense.js';
@@ -10,7 +11,7 @@ export type OffensiveTrace = Readonly<{
   budgetBefore: number;
   budgetAfter: number;
   execution: ExecutionResult | null;
-  searchAttempts?: readonly {limit:number;used:number;outcome:string}[];
+  searchAttempts?: readonly {limit:number;used:number;outcome:string;cache?:{misses:number;hits:number;savedExpansions:number}}[];
 }>;
 export type OffensiveTurnResult = Readonly<{
   ended: boolean;
@@ -46,12 +47,13 @@ export function playTurnV2(d: Drive, budget: SearchBudget, match?: MatchContext)
     const budgetBefore=budget.remaining;
     const context=neutralMatch?{...view,match:neutralMatch,...(tactic?{v2Tactic:tactic}:{})}:view;
     const enemy=analyzeContext(context).possession==='enemy';
-    const searchAttempts:{limit:number;used:number;outcome:string}[]=[];
+    const searchAttempts:{limit:number;used:number;outcome:string;cache?:{misses:number;hits:number;savedExpansions:number}}[]=[];
     const search=(limit:number)=>{
       const local=new SearchBudget(limit);
-      const selected=enemy?chooseDefense(context,local,!prepared):chooseOffense(context,local,!prepared);
+      const cache=new DecisionPathCache();
+      const selected=enemy?chooseDefense(context,local,!prepared):chooseOffense(context,local,!prepared,cache);
       for(let n=0;n<local.used;n++)budget.take();
-      searchAttempts.push({limit,used:local.used,outcome:selected.kind==='end'?selected.reason:'action-found'});
+      searchAttempts.push({limit,used:local.used,outcome:selected.kind==='end'?selected.reason:'action-found',...(!enemy?{cache:{misses:cache.misses,hits:cache.hits,savedExpansions:cache.savedExpansions}}:{})});
       return selected;
     };
     // Keep half the remaining turn budget for subsequent activations.
