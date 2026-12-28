@@ -52,7 +52,7 @@ export type BreachAttack =
 
 // Compare a conditional knockdown projection against actual known progress.
 // Keep the fallen defender on its square; real pushes are resolved by Drive.
-export function chooseBreachAttack(view:TacticalView,budget:SearchBudget,baseline:number,minimum:number,maximum:number):BreachAttack|undefined{
+export function chooseBreachAttack(view:TacticalView,budget:SearchBudget,baseline:number,minimum:number,maximum:number,cache=new DecisionPathCache()):BreachAttack|undefined{
  if(view.ball.kind!=='held')return;
  const id=view.ball.player,carrier=view.players.find(p=>p.id===id);
  if(!carrier||carrier.cell===null)return;
@@ -93,7 +93,7 @@ export function chooseBreachAttack(view:TacticalView,budget:SearchBudget,baselin
  for(const actor of actors){
   if(budget.remaining<8)break;
   const search=new SearchBudget(Math.floor(budget.remaining/3));
-  const paths=findPaths(view,actor.id,search,true,'local');
+  const paths=cache.search(view,actor.id,search,true,'local');
   for(let i=0;i<search.used;i++)budget.take();
   for(const path of paths.paths){
    if(!budget.take())break;
@@ -111,7 +111,7 @@ export type BreachSupport=Readonly<{path:Path;attacker:number;target:number;gain
 
 // One certain assist, followed by a fresh decision on the real board.
 // Never reserve an activation by pretending the block has already happened.
-export function chooseBreachSupport(view:TacticalView,budget:SearchBudget,baseline:number,minimum:number,maximum:number):BreachSupport|undefined{
+export function chooseBreachSupport(view:TacticalView,budget:SearchBudget,baseline:number,minimum:number,maximum:number,cache=new DecisionPathCache()):BreachSupport|undefined{
  if(view.ball.kind!=='held')return;
  const id=view.ball.player,carrier=view.players.find(p=>p.id===id);
  if(!carrier||carrier.cell===null)return;
@@ -120,7 +120,6 @@ export function chooseBreachSupport(view:TacticalView,budget:SearchBudget,baseli
  const targets=analyzeBreaches(view,local);
  for(let i=0;i<local.used;i++)budget.take();
  const actors=view.players.filter(p=>p.id!==id&&eligible(view,p)).sort((a,b)=>a.id-b.id);
- const cache=new DecisionPathCache();
  let best:BreachSupport|undefined,value=0;
  for(const t of targets){
   const target=view.players.find(p=>p.id===t.target)!;
