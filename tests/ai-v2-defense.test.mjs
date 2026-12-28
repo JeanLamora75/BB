@@ -104,3 +104,10 @@ test('V2 can build a screen beyond immediate carrier contact',()=>{
  assert.equal(d.kind,'move');assert.equal(d.intention,'BUILD_SCREEN');assert.equal(d.path.success,1);assert.ok(d.gain>0);assert.ok(budget.used<=1000);
  assert.deepEqual(chooseDefense(v,new SearchBudget(1000)),d);
 });
+
+test('V2 marks a distant scoring receiver without carrier contact',()=>{
+ const v={...view(20),blocked:false,turnover:false,activation:null,used:['blitz'],weather:'nice'};
+ v.players.push({...v.players[0],id:17,cell:cell(4,7)}, {id:0,side:0,cell:cell(2,7),status:'standing',activated:false,player:{profile:{ma:1,ag:3,st:3,skills:[]}}});
+ const budget=new SearchBudget(1000),d=chooseDefense(v,budget);
+ assert.equal(d.kind,'move');assert.equal(d.intention,'MARK_RECEIVER');assert.equal(d.path.success,1);assert.ok(d.gain>0);assert.ok(budget.used<=1000);
+});
