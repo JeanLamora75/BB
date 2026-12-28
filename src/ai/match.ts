@@ -36,7 +36,8 @@ export type MatchTurnDiagnostic=TurnDiagnostic & {readonly half:number;readonly 
 export class MatchDiagnosticError extends Error {
  constructor(message:string,readonly diagnostics:readonly MatchTurnDiagnostic[],readonly phase:string,readonly step:number,readonly partial:{events:ReturnType<MatchSession['events']>;frames:readonly ReplayFrame[];score:readonly number[];turns:readonly number[]}|null=null,readonly v2Diagnostics:readonly V2MatchTurnDiagnostic[]=[]){super(message);this.name='MatchDiagnosticError';}
 }
-export type MatchDiagnostic={score:readonly number[];turns:readonly number[];steps:number;expanded:number;events:ReturnType<MatchSession['events']>;statistics:ReturnType<typeof teamStats>;aiDiagnostics:readonly MatchTurnDiagnostic[];v2Diagnostics?:readonly V2MatchTurnDiagnostic[];aiVersions?:readonly [AiVersion,AiVersion];replay:ReplayEnvelope};
+export type V2XTurnDiagnostic=Omit<ReturnType<typeof playExperimentalTurn>,'state'>&{readonly side:Side;readonly half:number;readonly step:number};
+export type MatchDiagnostic={v2xDiagnostics?:readonly V2XTurnDiagnostic[];score:readonly number[];turns:readonly number[];steps:number;expanded:number;events:ReturnType<MatchSession['events']>;statistics:ReturnType<typeof teamStats>;aiDiagnostics:readonly MatchTurnDiagnostic[];v2Diagnostics?:readonly V2MatchTurnDiagnostic[];aiVersions?:readonly [AiVersion,AiVersion];replay:ReplayEnvelope};
 export type MatchProgress={readonly half:number;readonly turns:readonly number[];readonly phase:string;readonly step:number};
 export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,Level],seed:number,receiver:Side,onProgress?:(progress:MatchProgress)=>void,turnsPerHalf=8,lineups?:readonly [MatchLineup,MatchLineup],aiOptions?:MatchAiOptions):MatchDiagnostic{
  const v2Budget=aiOptions?.v2Budget;
@@ -45,6 +46,7 @@ export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,
  if(v2Budget!==undefined&&(!Number.isSafeInteger(v2Budget)||v2Budget<1))throw Error('Budget V2 invalide');
  const versions=aiOptions?.versions??(['V1','V1'] as const);
  if(versions.length!==2||versions.some(v=>v!=='V1'&&v!=='V2'&&v!=='V2X'))throw new Error('Versions IA invalides');
+ const v2xDiagnostics:V2XTurnDiagnostic[]=[];
  const v2Diagnostics:V2MatchTurnDiagnostic[]=[];
  let driveSequence=0;
  const experimentalStates:[ExperimentalState,ExperimentalState]=[{driveId:'0',memory:null,plans:[]},{driveId:'0',memory:null,plans:[]}];
@@ -58,7 +60,7 @@ export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,
   const phase=s.phase;
   try{
   onProgress?.({half:s.half,turns:[...s.turns],phase,step:steps});
-  if(s.phase==='finished'){s.finishFixture();const events=s.events(),score=s.score;recorder.capture('match-end');const result={score,turns:s.turns,steps,expanded,events,statistics:teamStats(events,teams,score),aiDiagnostics,...(aiOptions?{aiVersions:versions,v2Diagnostics}: {})};return {...result,replay:makeReplay(teams,levels,seed,receiver,result,recorder.frames(),turnsPerHalf)};}
+  if(s.phase==='finished'){s.finishFixture();const events=s.events(),score=s.score;recorder.capture('match-end');const result={score,turns:s.turns,steps,expanded,events,statistics:teamStats(events,teams,score),aiDiagnostics,...(aiOptions?{aiVersions:versions,v2Diagnostics,...(versions.includes('V2X')?{v2xDiagnostics}:{})}: {})};return {...result,replay:makeReplay(teams,levels,seed,receiver,result,recorder.frames(),turnsPerHalf)};}
   if(s.phase==='setup'||s.phase==='half-time'){
    stagnation[0]=stagnation[1]=null;
    driveSequence++;
@@ -94,6 +96,8 @@ export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,
    const refresh=()=>({half:s.half,turns:s.turns,score:s.score,turnsPerHalf,...(tactic?{tactic}:{})});
    const result=playExperimentalTurn(d,refresh,experimentalStates[side],experimentalLimits(v2Budgets?.[side]??v2Budget??AI_CONFIG[levels[side]].budget));
    experimentalStates[side]=result.state;
+   const {state:_,...diagnostic}=result;
+   v2xDiagnostics.push({...diagnostic,side,half,step:steps});
    expanded+=result.budget.used.paths;
    d.assertConsistent();
    if(s.phase===phase&&d.side===side&&s.turns[side]===turnCounters[side])throw new MatchDiagnosticError('Tour V2X non résolu : '+result.reason,aiDiagnostics,phase,steps,partial(),v2Diagnostics);
