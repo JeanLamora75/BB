@@ -1,5 +1,5 @@
-import {neighbors} from '../../index.js';
-import {eligible, type TacticalView, type SearchBudget} from '../paths.js';
+import {coords,neighbors} from '../../index.js';
+import {eligible, occupancy, zones, type TacticalView, type SearchBudget, type Path} from '../paths.js';
 import {carrierBlockOdds,type DefensiveDecision} from './defense.js';
 
 // Cheap, bounded contact search. No projected dice or team rerolls.
@@ -17,6 +17,44 @@ export function chooseAttritionBlock(view:TacticalView,budget:SearchBudget):Extr
    if(odds.turnover>1/9+1e-9||odds.success<0.5)continue;
    if(!best||odds.turnover<best.turnover||odds.turnover===best.turnover&&odds.success>best.success)
     best={kind:'block',intention:'ATTRITION_BLOCK',player:p.id,target:q.id,...odds};
+  }
+ }
+ return best;
+}
+
+ // One-step repositioning: no dodge, sprint, pickup or speculative sequence.
+export function chooseReposition(view:TacticalView,budget:SearchBudget):Extract<DefensiveDecision,{kind:'move'}>|undefined{
+ if(view.blocked||view.turnover||view.activation||view.bonus)return undefined;
+ const ball=view.ball;
+ const carrier=ball.kind==='held'?view.players.find(p=>p.id===ball.player):undefined;
+ const anchor=ball.kind==='loose'?ball.cell:carrier?.cell;
+ if(anchor===null||anchor===undefined)return undefined;
+ const enemy=view.side===0?1:0;
+ const own=carrier?.side===view.side;
+ const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,v]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-v));};
+ const goal=(at:number)=>Math.abs(coords(at)[0]-view.attackX);
+ let best:Extract<DefensiveDecision,{kind:'move'}>|undefined;
+ const consider=(path:Path,gain:number,intention:'STAND_UP'|'REPOSITION')=>{
+  if(gain>0&&(!best||gain>best.gain))best={kind:'move',intention,path,gain};
+ };
+ for(const p of view.players.filter(p=>eligible(view,p)&&p.id!==carrier?.id).sort((a,b)=>a.id-b.id)){
+  if(!budget.take())return best;
+  const at=p.cell!,ma=p.player.profile.ma;
+  if(p.status==='prone'){
+   if(ma>=3)consider({player:p.id,destination:at,steps:[{kind:'stand'}],spent:3,success:1,hasBall:false},4,'STAND_UP');
+   continue;
+  }
+  if(ma<1||zones(view,enemy,at)>0)continue;
+  // Preserve existing close protection and defensive contact.
+  if(distance(at,anchor)<=2)continue;
+  for(const to of neighbors(at)){
+   if(!budget.take())return best;
+   if(occupancy(view,to)||zones(view,enemy,to)>0||(ball.kind==='loose'&&to===ball.cell))continue;
+   const before=distance(at,anchor),after=distance(to,anchor);
+   const gain=before-after;
+   // Approach play, or advance into a safe supporting lane on offense.
+   const advance=own&&after<=before?Math.max(0,goal(at)-goal(to)):0;
+   consider({player:p.id,destination:to,steps:[{kind:'step',to}],spent:1,success:1,hasBall:false},2*gain+advance,'REPOSITION');
   }
  }
  return best;
