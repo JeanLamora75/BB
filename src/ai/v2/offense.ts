@@ -19,7 +19,7 @@ export type OffensiveDecision =
 type Candidate = Extract<OffensiveDecision, {kind:'move'}>;
 
 // Pure selection. Probabilities are conditional path estimates, not engine guarantees.
-export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSupport=true,cache=new DecisionPathCache(),preferredBreach?:{attacker:number;target:number},preferredReceiver?:number,preferredCorridor?:number,exploitOpening=false,stalledTurns=0): OffensiveDecision {
+export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSupport=true,cache=new DecisionPathCache(),preferredBreach?:{attacker:number;target:number},preferredReceiver?:number,preferredCorridor?:number,exploitOpening=false,stalledTurns=0,exploitReception=false): OffensiveDecision {
   if (view.blocked || view.turnover) return {kind:'end',reason:'blocked'};
   const context = analyzeContext(view);
   if (view.bonus || view.activation || (context.possession !== 'own' && context.possession !== 'loose'))
@@ -45,9 +45,9 @@ export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSup
     return recoveryPriority(view,a,ball.cell)-recoveryPriority(view,b,ball.cell)||a.id-b.id;
   });
   // Reserve receiver evaluations before searching carrier paths.
-  const transferReserve=context.possession==='own'?Math.min(Math.floor(budget.remaining/4),view.players.filter(p=>p.side===view.side&&p.id!==context.carrierId&&p.status==='standing'&&p.cell!==null).length):0;
+  const transferReserve=!exploitReception&&context.possession==='own'?Math.min(Math.floor(budget.remaining/4),view.players.filter(p=>p.side===view.side&&p.id!==context.carrierId&&p.status==='standing'&&p.cell!==null).length):0;
   // Reserve a bounded share for collective objectives before path expansion.
-  const preparationReserve=allowSupport&&strategy.allowPreparation&&context.possession==='own'?Math.floor((budget.remaining-transferReserve)/3):0;
+  const preparationReserve=!exploitReception&&allowSupport&&strategy.allowPreparation&&context.possession==='own'?Math.floor((budget.remaining-transferReserve)/3):0;
   const reserve=transferReserve+preparationReserve;
   const candidates: Candidate[] = [];
   let truncated = false;
@@ -96,6 +96,7 @@ export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSup
     if(route)return route;
   }
 
+  if(exploitReception&&best)return best;
   if(preferredCorridor!==undefined&&context.possession==='own'&&best?.intention==='ADVANCE_BALL'){
     const route=candidates.find(c=>c.intention==='ADVANCE_BALL'&&c.path.destination===preferredCorridor&&c.path.success===1&&distance(c.path.destination)<=distance(best.path.destination)&&c.exposure<=best.exposure);
     if(route)return route;
