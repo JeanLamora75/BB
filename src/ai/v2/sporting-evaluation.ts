@@ -18,13 +18,13 @@ export function evaluateSportingState(view:TacticalView,snapshot:Snapshot|null,o
   const a=s.teams[side],b=p.teams[side],op=p.teams[enemy],g=c.teams[side],t=f.teams[side];
   const time=t.turnsRemaining;
   const horizon=a.carrierHorizon;
-  const feasible=time===null||horizon===null||horizon<=time;
+  const feasible=time===null||time>0&&(horizon===null||horizon<=time);
   const carrier= b.possession==='own'&&horizon!==null&&feasible?w.carrier/horizon:0;
   const corridor=carrier>0&&a.carrierDistance!==null&&a.carrierDistance>0&&a.openGoalDistance!==null?w.openCorridor*clamp((a.carrierDistance-a.openGoalDistance)/a.carrierDistance):0;
   const support=carrier>0?w.localSupport*clamp((g.local.find(q=>q.player===f.holder)?.balance??0)/3):0;
-  const receiver=b.possession==='own'&&time!==0?w.receiver*Math.max(0,...g.receivers.filter(r=>r.enemyZones===0&&(r.passRange!==null||r.handoffAdjacent)).map(r=>{
+  const receiver=b.possession==='own'&&time!==0?Math.max(0,...g.receivers.filter(r=>r.enemyZones===0&&r.depthGain>0&&((r.passRange!==null&&g.resources?.pass!==false)||(r.handoffAdjacent&&g.resources?.handoff!==false))).map(r=>{
    const target=a.receivers.find(q=>q.player===r.player);
-   return target&&(time===null||target.theoreticalTurnsAfterReception<=time)?clamp(r.depthGain/25):0;
+   return target&&(time===null||target.theoreticalTurnsAfterReception<=time)?(w.carrier-w.receiver)/target.theoreticalTurnsAfterReception:0;
   })):0;
   const recovery=b.possession==='loose'&&time!==0?w.recovery*(b.bestRecoveryRoute??0):0;
   const exposure=b.possession==='own'?Math.max(op.bestDirectKnockdown??0,op.bestBlitzKnockdown??0):0;
