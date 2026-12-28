@@ -666,3 +666,7 @@ Contrats de démarrage alignés sur bb seul (bootstrap et préparation), refus p
 
 ### Q2.8.1 — dernier échec Data Studio
 CI Q2.8 : 370 réussites, 1 échec, 1 ignoré sur 372. Le socle businessTables contient 11 tables ; le SQL déclare event_effects deux fois de manière idempotente. Test corrigé : 12 noms métier distincts, 11 qualification, doublon autorisé uniquement pour event_effects, exceptions DDL limitées aux deux contraintes nommées triggers_type_check et resolutions_method_check. Aucun changement SQL ni migration. CI historique encore en cours lors de la lecture ; distribution non régénérée. Validation CI requise.
+
+
+### Q3.1 — deux échecs historiques résiduels
+CI 52386237007 : historique 1025 réussites, 2 échecs, 2 ignorés ; Data Studio 371 réussites, 0 échec, 1 ignoré. Test blessures : suppression explicite de dead, obligatoire, plutôt que pop d'une extension facultative. V2X : fin de tour légale si aucun acteur éligible ; réserve de repli portée au maximum à la moitié du solde (sans augmenter le budget global), approche prudente du porteur adverse sur case sans zone et probabilité >=0,9. Aucun end-turn automatique sur defer avec acteurs éligibles. Hypothèse de correction du replay non confirmée ; test replay inchangé. Distribution à reconstruire après validation. Aucun test local.

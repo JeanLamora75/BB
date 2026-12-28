@@ -4,7 +4,7 @@ import {tacticalFallback} from './experimental-fallback.js';
 import type {CombatPolicyEvent} from './combat-policy.js';
 import {experimentalCombatPolicy} from './experimental-combat-policy.js';
 import type {Drive} from '../../match/drive.js';
-import type {MatchContext} from '../paths.js';
+import {eligible,type MatchContext} from '../paths.js';
 import {macroContext,type MacroAction} from './macro-actions.js';
 import {decideOffense,type OffensiveLimits} from './offensive-decision.js';
 import {decideDefense,type DefensiveLimits} from './defensive-decision.js';
@@ -23,6 +23,7 @@ export function experimentalDecision(d:Drive,match:MatchContext,state:Experiment
  const context=macroContext(view);
  if(context==='turnover')return {status:'selected' as const,action:{kind:'end-turn',reason:'turnover'} as MacroAction,state,detail:null};
  if(context!=='normal'||match.turnsPerHalf===undefined)return {status:'unsupported' as const,action:null,state,detail:null};
+ if(!view.players.some(p=>eligible(view,p)))return {status:'selected' as const,action:{kind:'end-turn',reason:'choice'} as MacroAction,state,detail:null};
  const observation=offensiveContext(view,state.driveId).observation;
  const memory=observeOffense(state.memory,observation);
  const next=Object.freeze({...state,memory});
@@ -34,7 +35,7 @@ export function experimentalDecision(d:Drive,match:MatchContext,state:Experiment
  const projectionEvents:Partial<Record<CombatPolicyEvent,number>>={};
  const policy={...experimentalCombatPolicy,combatCap,continuationLedger:continuation,pushLedger:push,observe:(event:CombatPolicyEvent)=>{projectionEvents[event]=(projectionEvents[event]??0)+1;}};
  const requested=limits.fallback??{paths:256,states:1,candidates:64,checks:256};
- const fallback=ledger?.child(Object.fromEntries(COMPUTATION_KINDS.map(k=>[k,Math.min((requested as Partial<ComputationCounts>)[k]??0,Math.ceil(ledger.remaining(k)/3))])));
+ const fallback=ledger?.child(Object.fromEntries(COMPUTATION_KINDS.map(k=>[k,Math.min((requested as Partial<ComputationCounts>)[k]??0,Math.ceil(ledger.remaining(k)/2))])));
  try{
   const run=<T extends OffensiveLimits|DefensiveLimits>(configured:T,decide:(bounded:T)=>ReturnType<typeof decideOffense>|ReturnType<typeof decideDefense>)=>{
    if(!ledger)return decide(configured);

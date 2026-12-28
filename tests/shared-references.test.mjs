@@ -39,7 +39,7 @@ test('historical injuries preserve all business fields and unset recovery durati
  const light=data.injuries.injuries.filter(i=>!(i.id in expected));
  assert.deepEqual(light.map(i=>i.id),['bruise','muscle_cramp','muscle_strain','minor_sprain','muscle_contracture','minor_cut']);
  for(const {id,...i} of light)assert.deepEqual(i,{durationHours:2,missNextMatch:false,niggle:false,modifier:null,terminal:false,availability:'future',severity:'light',durationMatches:null});
- for(const change of [d=>d.injuries.injuries.pop(),d=>d.injuries.injuries[0].durationHours=-1,d=>d.injuries.injuries[0].niggle=0,d=>d.injuries.injuries[0].modifier={stat:'unknown',delta:-1}]){const copy=structuredClone(data);change(copy);assert.throws(()=>validateSharedReferences(copy));}
+ for(const change of [d=>{d.injuries.injuries=d.injuries.injuries.filter(i=>i.id!=='dead');},d=>d.injuries.injuries[0].durationHours=-1,d=>d.injuries.injuries[0].niggle=0,d=>d.injuries.injuries[0].modifier={stat:'unknown',delta:-1}]){const copy=structuredClone(data);change(copy);assert.throws(()=>validateSharedReferences(copy));}
 });
 
 test('dwarf LRB6 profiles and skills',()=>{

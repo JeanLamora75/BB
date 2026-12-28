@@ -56,6 +56,7 @@ export function rankFallbackActions(view:TacticalView,scope:ComputationBudget,sn
    if(entry?.support?.roles.some(r=>r==='protect-carrier'||r==='clear-carrier-lane'))value=Math.max(value,12*p);
    if(entry?.defense?.roles.some(r=>r==='pressure-carrier'||r==='mark-receiver'||r==='screen'))value=Math.max(value,10*p);
    if(ball.kind==='loose'&&anchor!==null&&distance(a.path.destination,anchor)<distance(actor.cell,anchor))value=Math.max(value,9*p);
+   if(holder?.cell!=null&&holder.side!==view.side&&distance(a.path.destination,holder.cell)<distance(actor.cell,holder.cell)&&entry?.candidate.enemyZones===0)value=Math.max(value,6*p);
    if(a.outcomes.includes('stand')&&!a.path.hasBall)value=Math.max(value,5*p);
    if(!a.path.hasBall&&holder?.cell!=null&&holder.side===view.side&&distance(a.path.destination,holder.cell)<distance(actor.cell,holder.cell)&&distance(a.path.destination,holder.cell)<=2&&entry?.candidate.enemyZones===0)value=Math.max(value,7*p);
   }
