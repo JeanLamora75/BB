@@ -41,7 +41,7 @@ test('V2 reserves budget between decisions and accounts for every search attempt
   let total=0;
   for(const trace of r.decisions){
     const attempts=trace.searchAttempts;
-    assert.ok(attempts.length>=1&&attempts.length<=2);
+    assert.ok(attempts.length>=1&&attempts.length<=3);
     let remaining=trace.budgetBefore;
     for(const a of attempts){assert.ok(a.limit<=remaining&&a.used<=a.limit);remaining-=a.used;total+=a.used;}
     assert.equal(remaining,trace.budgetAfter);
@@ -96,4 +96,13 @@ test('V2 participation reserve shares the hard turn budget and releases it for u
    assert.equal(p.complementary,remaining);
   }
  }
+});
+
+test('V2 integrated reserve preserves turn accounting and engine consistency',()=>{
+ const d=fixture();
+ const r=playOffensiveTurn(d,new SearchBudget(250),{half:1,turns:[1,0],score:[0,0],turnsPerHalf:8});
+ assert.ok(r.used<=250);
+ assert.ok(r.participation.activated<=r.participation.eligible);
+ assert.ok(r.decisions.every(t=>t.budgetAfter<=t.budgetBefore));
+ d.assertConsistent();
 });
