@@ -78,3 +78,21 @@ test('V2 remote defender does not consume local path budget',()=>{
  assert.deepEqual(chooseDefense(v,budget),{kind:'end',reason:'no-useful-action'});
  assert.equal(budget.used,0);
 });
+
+import {analyzeGlobalThreat} from '../dist/ai/v2/defense.js';
+test('V2 global threat map identifies advanced receivers and distant coverage symmetrically',()=>{
+ for(const attackX of [25,0]){
+  const x=n=>attackX===25?n:25-n;
+  const v=view(x(12),attackX);
+  v.players.push({...v.players[0],id:17,cell:cell(x(5),7)}, {...v.players[0],id:18,cell:cell(x(4),9),status:'prone'}, {id:0,side:0,cell:cell(x(6),7),status:'standing'});
+  const m=analyzeGlobalThreat(v);
+  assert.deepEqual(m.receivers.map(r=>r.player),[17]);
+  assert.equal(m.receivers[0].advanced,true);assert.equal(m.receivers[0].scoringReach,true);assert.equal(m.receivers[0].marked,true);
+  assert.ok(m.lanes.some(l=>l.cell===cell(x(6),7)&&l.occupiedByDefender));
+  assert.ok(m.lanes.some(l=>l.cell===cell(x(5),7)&&l.coverage>0&&l.occupiedByOpponent));
+  assert.deepEqual(analyzeGlobalThreat(v),m);
+ }
+});
+test('V2 global threat map requires enemy possession',()=>{
+ assert.equal(analyzeGlobalThreat({...view(12),ball:{kind:'loose',cell:cell(12,7)}}),null);
+});
