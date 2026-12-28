@@ -36,7 +36,7 @@ export function executeMacro(d:Drive,m:MacroAction,match?:MatchContext):Executio
  }
  if(context!=='normal')return result('blocked');
  if(m.player!==m.path.player||!validMacroPath(initial,m.path,m.kind!=='move'))return result('invalidated');
- if(m.kind!=='move'&&((m.resource!==null&&initial.used.includes(m.resource))||!terminalValid(initial,m,true)))return result('invalidated');
+ if(m.kind!=='move'&&((m.kind!=='block'&&initial.used.includes(m.kind))||!terminalValid(initial,m,true)))return result('invalidated');
  const intention='MACRO_ACTION';
  d.begin(m.player,m.kind);
  const stopped=()=>d.scorer!==null||d.closed||d.turnover||d.side!==side||d.bonusActive||d.tacticalView().blocked;
