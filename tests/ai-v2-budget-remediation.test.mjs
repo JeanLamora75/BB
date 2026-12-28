@@ -60,3 +60,11 @@ test('rolling activation shares preserve later actors and return unused resource
  assert.equal(activationAllowance(b,0).paths,9);
  b.close();
 });
+
+test('urgent allowance is bounded by the turn balance',()=>{
+ const b=budget();
+ assert.equal(activationAllowance(b,5,true).paths,4);
+ assert.equal(activationAllowance(b,1,true).paths,10);
+ assert.equal(activationAllowance(b,5,false).paths,2);
+ b.close();
+});
