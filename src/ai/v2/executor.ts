@@ -50,6 +50,10 @@ export function executeOffensiveMove(d: Drive, decision: Extract<OffensiveDecisi
   if(blitz&&(initial.used.includes('blitz')||decision.path.spent>=actor.player.profile.ma||ball.kind!=='held'||(!breach&&ball.player!==decision.target)))return result('invalidated');
   const support=breach||decision.intention==='PROTECT_BALL'||decision.intention==='CLEAR_CORRIDOR'||decision.intention==='PREPARE_RECEIVER';
   if(support ? !(ball.kind==='held'&&ball.player!==path.player&&initial.players.some(p=>p.id===ball.player&&p.side===side)) : defensive ? !(ball.kind==='held' && initial.players.some(p=>p.id===ball.player&&p.side!==side)) : ball.kind!=='loose' && !(ball.kind==='held' && ball.player===path.player)) return result('invalidated');
+  if(decision.kind==='blitz'){
+    const target=initial.players.find(p=>p.id===decision.target);
+    if(!target||target.side===side||target.status!=='standing'||target.cell===null||!neighbors(path.destination).includes(target.cell))return result('invalidated');
+  }
   // Validate the first step before consuming an activation.
   if(!validStep(d,path,path.steps[0]!)) return result('invalidated');
   d.begin(path.player,blitz?'blitz':'move');
@@ -77,7 +81,7 @@ export function executeOffensiveMove(d: Drive, decision: Extract<OffensiveDecisi
     const v=d.tacticalView(),a=v.players.find(p=>p.id===path.player)!,b=v.players.find(p=>p.id===decision.target);
     if(b&&a.cell!==null&&b.cell!==null&&b.status==='standing'&&b.side!==side&&neighbors(a.cell).includes(b.cell)&&v.ball.kind==='held'&&(breach?v.players.some(p=>p.id===(v.ball as {player:number}).player&&p.side===side&&p.id!==a.id):v.ball.player===b.id)&&d.player(a.id).spent<a.player.profile.ma){
       d.startBlock(b.id);settleMovement(d,decision.intention,match);
-      if(d.blockPending)resolveCarrierBlock(d,v,a,b,match);
+      if(d.blockPending)resolveCarrierBlock(d,v,a,b,match,decision.intention);
       steps++;
     }else invalidated=true;
   }
@@ -98,7 +102,7 @@ export function executeDefensiveBlock(d:Drive,decision:Extract<OffensiveDecision
  if(!a||!b||!eligible(v,a)||a.status!=='standing'||b.status!=='standing'||b.side===side||b.cell===null||
    !neighbors(a.cell!).includes(b.cell)||v.ball.kind!=='held'||(decision.intention==='OPEN_BREACH'?!v.players.some(p=>p.id===(v.ball as {player:number}).player&&p.side===side&&p.id!==a.id):v.ball.player!==b.id))return result('invalidated');
  d.begin(a.id,'block');d.startBlock(b.id);
- resolveCarrierBlock(d,v,a,b,match);
+ resolveCarrierBlock(d,v,a,b,match,decision.intention);
  if(d.scorer!==null)return result('score',1);
  if(d.turnover)return result('turnover',1);
  if(d.closed||d.side!==side)return result('phase-change',1);
@@ -106,7 +110,7 @@ export function executeDefensiveBlock(d:Drive,decision:Extract<OffensiveDecision
  return result('completed',1);
 }
 
-function resolveCarrierBlock(d:Drive,v:ReturnType<Drive['tacticalView']>,a:ReturnType<Drive['tacticalView']>['players'][number],b:ReturnType<Drive['tacticalView']>['players'][number],match?:MatchContext):void {
+function resolveCarrierBlock(d:Drive,v:ReturnType<Drive['tacticalView']>,a:ReturnType<Drive['tacticalView']>['players'][number],b:ReturnType<Drive['tacticalView']>['players'][number],match:MatchContext|undefined,intention:string):void {
  const side=v.side;
  let pending=d.blockPending;
  if(!pending)throw new Error('V2: blocage absent');
@@ -118,7 +122,7 @@ function resolveCarrierBlock(d:Drive,v:ReturnType<Drive['tacticalView']>,a:Retur
   const margin=match?match.score[side]-match.score[side===0?1:0]:0;
   const safe=([0,1,2,2,3,4] as const).filter(f=>!blockOutcome(f,a.player.profile.skills,b.player.profile.skills).attackerDown).length/6;
   const chance=pending.plan.chooser===side?1-(1-safe)**pending.plan.dice:safe**pending.plan.dice;
-  if(retryPolicyV2({failed:true,skill:false,team:true,stock:d.rerolls[side],remaining:match?Math.max(1,(match.turnsPerHalf??8)+1-match.turns[side]):8,trailing:margin<0,leading:margin>0,chance,intention:'ATTACK_CARRIER',ballAction:false,unactivated:v.players.filter(p=>p.side===side&&!p.activated&&p.cell!==null).length,check:'block'})==='team'){
+  if(retryPolicyV2({failed:true,skill:false,team:true,stock:d.rerolls[side],remaining:match?Math.max(1,(match.turnsPerHalf??8)+1-match.turns[side]):8,trailing:margin<0,leading:margin>0,chance,intention,ballAction:false,unactivated:v.players.filter(p=>p.side===side&&!p.activated&&p.cell!==null).length,check:'block'})==='team'){
    d.rerollBlock();pending=d.blockPending!;
    outcomes=pending.faces.map(f=>blockOutcome(f,a.player.profile.skills,b.player.profile.skills));
    index=0;
@@ -147,7 +151,7 @@ function resolveCarrierBlock(d:Drive,v:ReturnType<Drive['tacticalView']>,a:Retur
   if(!chain(a.cell!,b.id))throw new Error('V2: poussée légale non trouvée');
   planPush(players,a.id,b.id,choices,false,null,b.id);
  }
- d.resolveBlock(pending.plan.chooser,index,choices,false);settleMovement(d,'ATTACK_CARRIER',match);d.assertConsistent();
+ d.resolveBlock(pending.plan.chooser,index,choices,false);settleMovement(d,intention,match);d.assertConsistent();
 }
 
 export function executeTransfer(d:Drive,decision:import('./transfer.js').TransferDecision,match?:MatchContext):ExecutionResult{
