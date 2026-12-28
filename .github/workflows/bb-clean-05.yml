@@ -8,6 +8,7 @@ on:
       - 'lab/**'
       - 'tests/*.test.mjs'
       - 'scripts/*.mjs'
+      - 'scripts/world/runtime/build-presentation.mjs'
       - 'Test-BB-Lab*.bat'
       - 'package.json'
       - 'pnpm-lock.yaml'
@@ -45,8 +46,8 @@ jobs:
         if: runner.os == 'Windows'
         shell: cmd
         run: Test-BB-Lab-Portable.bat --check
-      - name: Test precompiled engine
-        run: npm test
+      - name: Test precompiled engine without dependencies
+        run: node --test "tests/ai*.test.mjs" "tests/match*.test.mjs" "tests/world-roads*.test.mjs"
       - uses: pnpm/action-setup@v4
       - run: pnpm install --frozen-lockfile
       - run: pnpm check

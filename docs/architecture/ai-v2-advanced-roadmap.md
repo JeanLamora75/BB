@@ -694,3 +694,7 @@ CI Q3.5 : 1028 réussites, 1 échec, 2 ignorés ; diagnostic identique Q3.4, dur
 
 ### Q3.7 — synchronisation distribution
 Q3.6 : historique 1031 tests, 1029 réussis, zéro échec, deux ignorés, 116,69 s ; Data Studio vert. Les 31 échecs initiaux sont résolus. Distribution reconstruite par CI sur fa26abc, job 162071829495 : 227 fichiers JSON uniques extraits des logs, chemins autorisés, compilation et vérification empreinte réussies avant contrôle de propreté. Publication atomique des fichiers émis, sans modification source. Le contrôle de propreté ne fournit pas la liste indépendante des fichiers ignorés/supprimés ; la CI suivante doit confirmer exhaustivité et reproductibilité. Qualification sportive non réalisée.
+
+
+### Q3.8/Q3.9 — qualification portable et cartographie
+Q3.7 : distribution, historique, Data Studio, audit, fresh-clone et navigateur verts ; CLEAN-05 Ubuntu préinstallation 13 échecs : 12 fichiers de tests routes sans road-layer.mjs et un test auth sans pg. Publication des huit modules src/world/presentation sous dist/world/presentation par réutilisation des blobs Git identiques (build-presentation.mjs effectue une copie récursive). Suppression de l'exclusion dist/world dans le contrôle de distribution. CLEAN-05 préinstallation cible moteur IA/match et routes ; suite pnpm test intégrale conservée après installation, y compris PostgreSQL. Déclenchement ajouté pour script de copie. Aucun changement moteur ni dépendance. CI suivante nécessaire pour Q3.9 ; test PostgreSQL réel reste conditionné à la base dédiée. Aucun test local.
