@@ -45,7 +45,10 @@ export function decideOffense(source:Drive,match:MatchContext,driveId:string,mem
   const preparationActions=prepared.flatMap(c=>actions.filter(a=>a.kind==='move'&&a.path===c.first.candidate.path));
   const advance=progress.intents.filter(i=>i.progress>0).map(i=>i.action);
   const alternatives=[opening.intents.map(i=>i.first),flanks.intents.map(i=>i.progress.action),transfer.intents.map(i=>i.action),protection.intents.map(i=>i.first),preparationActions];
-  const preferred=interleaveOffensiveFamilies(broad?[...alternatives,advance]:[advance,...alternatives]);
+  const families=broad?[...alternatives,advance]:[advance,...alternatives];
+  const remembered=validMemory?.intent;
+  const preferredFamily=remembered==='open-lane'?alternatives[0]:remembered==='flank'?alternatives[1]:remembered==='transfer'?alternatives[2]:remembered==='protect'?alternatives[3]:remembered==='advance'?advance:undefined;
+  const preferred=interleaveOffensiveFamilies(!context.urgent&&pressure==='normal'&&preferredFamily?[preferredFamily,...families.filter(f=>f!==preferredFamily)]:families);
   const plans=[...protection.intents.map(i=>i.plan),...opening.prepared.map(i=>i.plan),...prepared.map(i=>i.plan)];
   return {preferred,plans,incomplete:progress.diagnostics.searchTruncated||progress.diagnostics.rejected>0||protection.diagnostics.truncated||opening.diagnostics.omitted>0||opening.diagnostics.preparedOmitted>0||flanks.diagnostics.truncated||transfer.diagnostics.omitted>0||transfer.diagnostics.rejected>0||transfer.diagnostics.searchTruncated||receiver.omitted>0};
  };
