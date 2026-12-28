@@ -22,6 +22,8 @@ export function experimentalDecision(d:Drive,match:MatchContext,state:Experiment
  const memory=observeOffense(state.memory,observation);
  const next=Object.freeze({...state,memory});
  const ledger=parent??(limits.budget?new ComputationBudget(limits.budget):null);
+ const continuation=ledger?.child({paths:Math.min(64,Math.floor(ledger.remaining('paths')/8))});
+ const policy=continuation?{...experimentalCombatPolicy,continuationLedger:continuation}:experimentalCombatPolicy;
  const fallback=ledger?.child(limits.fallback??{paths:256,states:1,candidates:64,checks:256});
  try{
   const run=<T extends OffensiveLimits|DefensiveLimits>(configured:T,decide:(bounded:T)=>ReturnType<typeof decideOffense>|ReturnType<typeof decideDefense>)=>{
@@ -33,19 +35,19 @@ export function experimentalDecision(d:Drive,match:MatchContext,state:Experiment
     return detail;
    }finally{reservation.scope.close();}
   };
-  const detail=observation?run(limits.offense,l=>decideOffense(d,match,state.driveId,memory,l,state.plans,experimentalCombatPolicy)):run(limits.defense,l=>decideDefense(d,match,l,state.plans,experimentalCombatPolicy));
+  const detail=observation?run(limits.offense,l=>decideOffense(d,match,state.driveId,memory,l,state.plans,policy)):run(limits.defense,l=>decideDefense(d,match,l,state.plans,policy));
   const uncertainEnd=detail.action?.kind==='end-turn'&&'choice' in detail&&!detail.choice.certifiedWithinModel;
   const alternative=(!detail.action||uncertainEnd)&&fallback?tacticalFallback(view,fallback,d.bribes):null;
   fallback?.close();
   const action=alternative??detail.action;
   return {status:action?'selected' as const:'defer' as const,action,state:next,detail, fallbackUsed:alternative!==null,budget:ledger?.snapshot()??null};
- }finally{fallback?.close();}
+ }finally{fallback?.close();continuation?.close();}
 }
 // One real action only; no automatic end-turn on defer or exception.
 // Caller must refresh match context and replan after execution.
 export function experimentalStep(d:Drive,match:MatchContext,state:ExperimentalState,limits:ExperimentalLimits,parent?:ComputationBudget){
  const decision=experimentalDecision(d,match,state,limits,parent);
  if(!decision.action)return {...decision,execution:null};
- const execution=executeMacro(d,decision.action,match,experimentalCombatPolicy);
+ const execution=executeMacro(d,decision.action,match,parent?{...experimentalCombatPolicy,continuationLedger:parent}:experimentalCombatPolicy);
  return {...decision,execution};
 }
