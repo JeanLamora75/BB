@@ -173,3 +173,30 @@ test('J2 audit rejects altered statistics, summary and coherent-but-invalid boar
  const players=f.state.drive.view.players.filter(p=>p.cell!==null);players[1].cell=players[0].cell;
  bad.j2.deltas=replayDeltas(bad.j2.frames);assert.throws(()=>validateReplay(bad),/Position/);
 });
+
+import {exportMatch} from '../dist/export/match.js';
+import {matchFingerprints} from '../dist/export/hash.js';
+import {EXPERIMENTAL_PRESET} from '../dist/ai/v2/experimental-config.js';
+test('V2X replay export preserves configuration and diagnostics through JSON',async()=>{
+ const m=simulateMatch([TEAMS[0],TEAMS[1]],['A','A'],17,1,undefined,1,undefined,{versions:['V2X','V1'],v2Budgets:[4096,2048]});
+ const r=m.replay;
+ assert.deepEqual(r.metadata.aiVersions,['V2X','V1']);
+ assert.deepEqual(r.metadata.v2EffectiveBudgets,[4096,2048]);
+ assert.deepEqual(r.metadata.experimentalPreset,EXPERIMENTAL_PRESET);
+ assert.ok(r.metadata.experimentalLimits[0]);assert.equal(r.metadata.experimentalLimits[1],null);
+ assert.deepEqual(r.v2xDiagnostics,m.v2xDiagnostics);
+ assert.deepEqual(r.v2xBonusDiagnostics,m.v2xBonusDiagnostics);
+ const ex=exportMatch(m),copy=JSON.parse(ex.json).replay;
+ validateReplay(copy);
+ assert.deepEqual(copy.v2xDiagnostics,JSON.parse(JSON.stringify(m.v2xDiagnostics)));
+ assert.match(ex.v2xCsv,/combatBudgetRefusals/);
+ const fp=await matchFingerprints(m);
+ assert.ok(fp.sections.v2xDiagnostics);assert.ok(fp.sections.v2xBonusDiagnostics);
+ assert.deepEqual(await matchFingerprints({...m,replay:copy}),fp);
+});
+test('historical replay does not acquire experimental sections',()=>{
+ const m=match();
+ assert.equal(m.replay.metadata.experimentalPreset,undefined);
+ assert.equal(m.replay.v2xDiagnostics,undefined);
+ assert.equal(exportMatch(m).v2xCsv,undefined);
+});
