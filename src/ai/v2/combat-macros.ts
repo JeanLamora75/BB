@@ -18,7 +18,9 @@ export function generateCombatMacros(view:TacticalView,pool:ReturnType<typeof bu
  const initial=ledger?.remaining('candidates')??Number.MAX_SAFE_INTEGER;
  const balanced=!view.used.includes('blitz');
  const quota=(kind:string)=>balanced&&ledger?(kind==='block'?Math.ceil(initial/2):Math.floor(initial/2)):initial;
- const admit=(kind:string)=>{if((counts[kind]??0)>=Math.min(limit,quota(kind))){omitted++;return false;}if(ledger&&!ledger.take('candidates')){exhausted=true;omitted++;return false;}counts[kind]=(counts[kind]??0)+1;return true;};
+ let redistribution=false;
+ const deferred:(()=>void)[]=[];
+ const admit=(kind:string)=>{if((counts[kind]??0)>=Math.min(limit,redistribution?initial:quota(kind))){omitted++;return false;}if(ledger&&!ledger.take('candidates')){exhausted=true;omitted++;return false;}counts[kind]=(counts[kind]??0)+1;return true;};
  const blitzAvailable=!view.used.includes('blitz');
  if(context==='normal'){
   const board=blockPlayers(view);
@@ -35,11 +37,15 @@ export function generateCombatMacros(view:TacticalView,pool:ReturnType<typeof bu
    for(const target of enemies.filter(t=>neighbors(path.destination).includes(t.cell!))){
     if(!check())break;
     if(!neighbors(path.destination).includes(target.cell!))continue;
-    if(!admit(kind))continue;
+    const emit=()=>{
+    if(!admit(kind))return;
     const plan=blockPlan(projected,path.player,target.id);
     const common={player:path.player,path,movementCost:path.spent,movementSuccess:path.success,destination:entry,searchTruncated:entry?.candidate.searchTruncated??false,target:target.id,plan:Object.freeze({...plan,offensive:Object.freeze([...plan.offensive]),defensive:Object.freeze([...plan.defensive])}),terminalGfi:gfi,terminalGfiSuccessWithoutReroll:gfi===null?1:(7-gfi)/6};
     if(kind==='block')actions.push(Object.freeze({...common,kind:'block',resource:null,terminalCost:0}));
     else actions.push(Object.freeze({...common,kind:'blitz',resource:'blitz',terminalCost:1}));
+    };
+    if(ledger&&(counts[kind]??0)>=quota(kind)&&deferred.length<initial){deferred.push(emit);continue;}
+    emit();
    }
   };
   for(const p of view.players){
@@ -54,5 +60,7 @@ export function generateCombatMacros(view:TacticalView,pool:ReturnType<typeof bu
    add(path,entry,'blitz');
   }
  }
+ redistribution=true;
+ for(const emit of deferred){if(!ledger?.remaining('candidates')||!check()){omitted++;continue;}emit();}
  return Object.freeze({actions:Object.freeze(actions),diagnostics:Object.freeze({context,blitzAvailable,rejected,generationOmitted:omitted,generationTruncated:omitted>0||exhausted,searchTruncated:pool.diagnostics.searchTruncated,selectionTruncated:pool.diagnostics.selectionTruncated})});
 }
