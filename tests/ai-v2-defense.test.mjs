@@ -239,3 +239,18 @@ test('V2 blitzer advances on offense and closes distance on defense',()=>{
   }
  }
 });
+
+test('V2 thrower and runner prepare different support depths in both directions',()=>{
+ const unit=(id,x,y,role)=>({id,side:0,cell:cell(x,y),status:'standing',activated:false,player:{profile:{role,ma:6,ag:3,st:3,skills:[]}}});
+ for(const attackX of [25,0]){
+  const x=n=>attackX===25?n:25-n;
+  for(const role of ['thrower','runner']){
+   const p=unit(1,x(10),11,role);
+   const v={...view(x(10),attackX),blocked:false,turnover:false,activation:null,weather:'nice',ball:{kind:'held',player:0},players:[unit(0,x(10),7,'lineman'),p]};
+   const d=chooseReposition(v,new SearchBudget(20));
+   assert.equal(d?.path.player,1);
+   assert.equal(d.path.success,1);
+   assert.ok((d.path.destination%26-p.cell%26)*(attackX===25?1:-1)*(role==='thrower'?-1:1)>0);
+  }
+ }
+});
