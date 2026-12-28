@@ -4,6 +4,11 @@ import {tacticalRole,tacticalFit} from './player-fit.js';
 import {historicalPassRange,interceptionCandidates,HISTORICAL_PASS_CHART} from '../../match/pass.js';
 import {carrierBlockOdds,type DefensiveDecision} from './defense.js';
 
+// Count players still on the pitch, including those temporarily down.
+export function numericalBalance(view:TacticalView):number{
+ return view.players.reduce((n,p)=>p.cell===null?n:n+(p.side===view.side?1:-1),0);
+}
+
 // Bounded tactical premium, conditional on a successful knockdown.
 export function attritionTargetValue(view:TacticalView,target:TacticalView['players'][number]):number{
  if(target.side===view.side||target.cell===null||target.status!=='standing')return 0;
@@ -67,8 +72,25 @@ export function chooseReposition(view:TacticalView,budget:SearchBudget):Extract<
  const own=carrier?.side===view.side;
  const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,v]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-v));};
  const goal=(at:number)=>Math.abs(coords(at)[0]-view.attackX);
+ const balance=numericalBalance(view);
+ const radius=balance>=2?6:balance<=-2?3:4;
+ const direction=view.attackX===25?1:-1;
+ const coverage=(player:number,cell:number)=>neighbors(cell).filter(n=>{
+  if(distance(n,anchor)>radius)return false;
+  const depth=(coords(n)[0]-coords(anchor)[0])*direction;
+  if(own?depth<0:depth>0)return false;
+  return !view.players.some(q=>q.id!==player&&q.side===view.side&&q.status==='standing'&&q.cell!==null&&(q.cell===n||neighbors(q.cell).includes(n)));
+ }).length;
+
  let best:Extract<DefensiveDecision,{kind:'move'}>|undefined;
  const consider=(path:Path,gain:number,intention:'STAND_UP'|'REPOSITION')=>{
+  if(gain<=0)return;
+  const actor=view.players.find(p=>p.id===path.player);
+  if(carrier&&actor?.cell!=null&&intention==='REPOSITION'&&balance!==0){
+   const delta=coverage(actor.id,path.destination)-coverage(actor.id,actor.cell);
+   const approach=distance(actor.cell,anchor)-distance(path.destination,anchor);
+   gain+=balance>=2?0.5*delta:balance<=-2?0.5*delta+approach:0;
+  }
   if(gain>0&&(!best||gain>best.gain))best={kind:'move',intention,path,gain};
  };
  for(const p of view.players.filter(p=>eligible(view,p)&&p.id!==carrier?.id).sort((a,b)=>a.id-b.id)){
