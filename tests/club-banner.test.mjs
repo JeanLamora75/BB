@@ -56,7 +56,7 @@ test('portable launcher never provisions or falls back to legacy runtime',async(
  assert.match(source,/if\(existsSync\(runtime\)\)throw Error/);
 });
 
-test('welcome and office use the same banner with an accessible error message',async()=>{
+test('welcome uses the shared banner with an accessible error message',async()=>{
  const {clubBanner}=await import('../app/shared/module-ui.mjs');
  const makeNode=tag=>({tag,children:[],attributes:{},events:{},append(...nodes){this.children.push(...nodes);},replaceChildren(...nodes){this.children=nodes;},addEventListener(name,fn){this.events[name]=fn;},setAttribute(name,value){this.attributes[name]=value;}});
  const previous=globalThis.document;globalThis.document={createElement:makeNode};
@@ -64,7 +64,7 @@ test('welcome and office use the same banner with an accessible error message',a
   const banner=clubBanner(),img=banner.children[0];
   assert.equal(img.src,'/api/club-banner');assert.equal(img.alt,'Bannière du club');
   img.events.error();assert.equal(banner.children[0].attributes.role,'status');assert.match(banner.children[0].textContent,/Bannière momentanément indisponible/);
-  for(const name of ['office','onboarding']){
+  for(const name of ['onboarding']){
    const source=await readFile(new URL('../app/'+name+'/'+name+'.mjs',import.meta.url),'utf8');
    assert.match(source,/if\(club.banner_config\).*append\(clubBanner\(\)\)/);
   }

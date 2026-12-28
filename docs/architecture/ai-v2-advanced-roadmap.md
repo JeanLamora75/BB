@@ -654,3 +654,7 @@ Touchdown réglementaire établit closestToGoal=0 même si la dernière frame es
 
 ### Q2.7a — référentiels
 Tests historiques adaptés aux 24 blessures (18 historiques inchangées sur leurs champs d'origine, 6 légères de 2h, sévérité et durée en matchs contrôlées) et accès normal/double des profils nains contrôlés séparément. Aucune donnée métier modifiée. Les trois anomalies application restent ouvertes : politique referrer, composition, bannière bureau (design actuel sans bannière). CI à confirmer.
+
+
+### Q2.7b — contrats applicatifs
+APP03 accueil strict-origin et CSP form-action self, refus Origin/CSRF conservés. APP06 double DOM et imports entraînement actualisés, vérification effectif indisponible sans lignes fictives et navigation composition séparée ; couverture fiche joueur réelle à compléter. Bannière accessible conservée dans onboarding, assertion bureau obsolète retirée (bureau actuel sans bannière, aucun changement graphique). CI à confirmer. Aucun test local.

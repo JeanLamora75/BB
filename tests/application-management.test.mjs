@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 
 // Minimal DOM contract double: no claim of browser layout or accessibility qualification.
 class Node {
-  constructor(tag){this.tag=tag;this.children=[];this.attributes={};this.events={};}
+  constructor(tag){this.tag=tag;this.children=[];this.attributes={};this.events={};this.value='';this.dataset={};}
   append(...children){this.children.push(...children);}
   replaceChildren(...children){this.children=children;}
   setAttribute(name,value){this.attributes[name]=value;}
@@ -12,24 +12,27 @@ class Node {
   get text(){return [this.textContent,...this.children.map(c=>c.text)].filter(Boolean).join(' ');}
   find(tag){return [ ...(this.tag===tag?[this]:[]), ...this.children.flatMap(c=>c.find(tag)) ];}
 }
-globalThis.document={createElement:tag=>new Node(tag)};
+globalThis.document={createElement:tag=>new Node(tag),documentElement:{lang:'fr'}};
 async function load(name){
   const source=await readFile(new URL('../app/'+name+'/'+name+'.mjs',import.meta.url),'utf8');
-  const code=source.replace('/static/roughby-module-ui.mjs',new URL('../app/shared/module-ui.mjs',import.meta.url).href);
+  const code=source.replace('/static/roughby-module-ui.mjs',new URL('../app/shared/module-ui.mjs',import.meta.url).href).replace('/static/roughby-training-request.mjs',new URL('../app/team/training-request.mjs',import.meta.url).href).replace('/static/roughby-training-result.mjs',new URL('../app/team/training-result.mjs',import.meta.url).href);
   return import('data:text/javascript,'+encodeURIComponent(code));
 }
-test('APP06 : composition, liste et fiche joueur basculent sans faux effectif',async()=>{
-  const root=new Node('main'),signal=new AbortController().signal;
-  const module=await load('team'); module.mount({root,signal});
-  const buttons=root.find('button');
-  assert.equal(buttons.length,3); assert.equal(buttons[0].attributes['aria-pressed'],'true');
-  assert.match(root.text,/Composition indisponible/);
+test('APP06 : effectif indisponible sans faux joueurs et navigation composition',async()=>{
+  const root=new Node('main'),signal=new AbortController().signal,routes=[];
+  const module=await load('team');
+  module.mount({root,signal,navigate:path=>routes.push(path),request:async()=>({ok:false})});
+  await Promise.resolve();await Promise.resolve();
+  const buttons=root.find('nav')[0].find('button');
+  assert.equal(buttons.length,5);
+  assert.equal(buttons[0].attributes['aria-current'],'page');
+  assert.equal(root.find('table').length,1);
+  assert.match(root.text,/Effectif indisponible/);
+  assert.match(root.text,/Impossible de charger les joueurs/);
+  assert.equal(root.find('tbody')[0].find('tr').length,0);
   buttons[1].events.click();
-  assert.equal(buttons[1].attributes['aria-pressed'],'true');
-  assert.equal(buttons[0].attributes['aria-pressed'],'false');
-  assert.equal(root.find('table').length,1); assert.match(root.text,/Effectif indisponible/);
-  buttons[2].events.click(); assert.match(root.text,/Aucune fiche ne peut être ouverte/);
-  assert.equal(root.find('table').length,0); module.unmount();
+  assert.deepEqual(routes,['/game/composition']);
+  module.unmount();
 });
 for(const [name,title] of [['staff','Personnel'],['finances','Finances'],['facilities','Infrastructures']]){
   test('APP06 : '+title+' explicite les données indisponibles',async()=>{

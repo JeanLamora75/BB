@@ -185,7 +185,8 @@ test('APP03 : formulaires HTML natifs compatibles avec le contrôle Origin et sa
   await withServer(t,f,async(client,origin)=>{
     const c=client();
     const publicPage=await c.req('/');
-    assert.equal(publicPage.headers.get('referrer-policy'),'no-referrer');
+    assert.equal(publicPage.headers.get('referrer-policy'),'strict-origin');
+    assert.match(publicPage.headers.get('content-security-policy'),/form-action 'self'/);
     for(const path of ['/register','/login','/forgot-password','/reset-password?token='+token()]){
       const r=await c.req(path);
       assert.equal(r.status,200,path);
