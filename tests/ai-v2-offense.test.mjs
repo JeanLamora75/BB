@@ -93,3 +93,32 @@ test('V2 breach analysis is bounded, mirrored and requires eligible carrier',()=
  v.players[0].activated=true;
  assert.deepEqual(analyzeBreaches(v,new SearchBudget(100)),[]);
 });
+
+import {chooseBreachAttack} from '../dist/ai/v2/breach.js';
+import {executeDefensiveBlock,executeOffensiveMove} from '../dist/ai/v2/executor.js';
+test('V2 breach attack requires projected progress and respects budget',()=>{
+ const v=view(10);
+ v.players[0].player.profile.st=3;
+ v.players.push({...player(cell(11,8)),id:2,player:{profile:{ma:6,ag:3,st:5,skills:[]}}},
+ {...player(cell(11,7)),id:16,side:1,player:{profile:{ma:6,ag:3,st:3,skills:[]}}});
+ const budget=new SearchBudget(4000);
+ const d=chooseBreachAttack(v,budget,0,0.5,1/6);
+ assert.equal(d?.kind,'block');assert.equal(d.target,16);assert.equal(d.player,2);
+ assert.ok(d.turnover<=1/6);assert.ok(budget.used<=4000);
+ assert.equal(chooseBreachAttack(v,new SearchBudget(4000),6,0.5,1/6),undefined);
+ assert.equal(chooseBreachAttack(v,new SearchBudget(0),0,0.5,1/6),undefined);
+});
+test('V2 breach execution rejects wrong possession and invalid blitz target before activation',()=>{
+ const v=view(10);
+ v.players.push({...player(cell(11,8)),id:2},{...player(cell(11,7)),id:16,side:1});
+ const d={side:0,bonusActive:false,tacticalView:()=>v,begin(){assert.fail('unexpected activation');}};
+ const block={kind:'block',intention:'OPEN_BREACH',player:2,target:16,success:0.75,turnover:1/9};
+ v.ball={kind:'held',player:16};
+ assert.equal(executeDefensiveBlock(d,block).reason,'invalidated');
+ v.ball={kind:'held',player:1};
+ const to=cell(12,8);
+ const blitz={kind:'blitz',intention:'OPEN_BREACH',target:99,success:0.75,turnover:1/9,path:{player:2,destination:to,steps:[{kind:'step',to}],spent:1,success:1,hasBall:false}};
+ assert.equal(executeOffensiveMove(d,blitz).reason,'invalidated');
+ v.used=['blitz'];
+ assert.equal(executeOffensiveMove(d,{...blitz,target:16}).reason,'invalidated');
+});
