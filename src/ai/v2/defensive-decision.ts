@@ -44,10 +44,10 @@ export function decideDefense(source:Drive,match:MatchContext,limits:DefensiveLi
    return {preferred:p.intents.filter(i=>i.progress>0).map(i=>i.action),plans:[],incomplete:p.diagnostics.searchTruncated||p.diagnostics.rejected>0};
   }
   const c=defensiveContext(v,snapshot);
-  const p=defensivePressure(v,actions,combat,{checks:limits.pressureChecks,intents:limits.pressureIntents});
+  const p=defensivePressure(v,actions,combat,{checks:limits.pressureChecks,intents:limits.pressureIntents},limits.regeneration.ledger);
   const s=defensiveScreens(v,actions,limits.screens),r=defensiveReceivers(v,actions,limits.receivers);
-  const b=defensiveRecovery(v,actions,combat,{checks:limits.recoveryChecks,intents:limits.recoveryIntents});
-  const collective=coordinateDefense(v,actions,combat,{pairs:limits.coordinationPairs,plans:limits.coordinationPlans});
+  const b=defensiveRecovery(v,actions,combat,{checks:limits.recoveryChecks,intents:limits.recoveryIntents},limits.regeneration.ledger);
+  const collective=coordinateDefense(v,actions,combat,{pairs:limits.coordinationPairs,plans:limits.coordinationPlans},limits.regeneration.ledger);
   const attack=p.intents.filter(i=>i.kind!=='pressure').map(i=>i.first);
   const pressure=p.intents.filter(i=>i.kind==='pressure').map(i=>i.first);
   const screens=s.intents.map(i=>i.action),receivers=r.intents.map(i=>i.action);
