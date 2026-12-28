@@ -7,10 +7,13 @@ import {macroContext,validMacroPath,type DestinationEntry,type TerminalMacro} fr
 import type {buildDestinationPool} from './destination-pool.js';
 
 export type CombatMacro=Extract<TerminalMacro,{kind:'block'|'blitz'}>&Readonly<{plan:BlockPlan;terminalGfi:number|null;terminalGfiSuccessWithoutReroll:number}>;
-export function generateCombatMacros(view:TacticalView,pool:ReturnType<typeof buildDestinationPool>){
+export function generateCombatMacros(view:TacticalView,pool:ReturnType<typeof buildDestinationPool>,limit=Number.MAX_SAFE_INTEGER){
  const actions:CombatMacro[]=[];
  const context=macroContext(view);
- let rejected=0;
+ if(!Number.isSafeInteger(limit)||limit<0)throw new RangeError('Invalid generation limit');
+ let rejected=0,omitted=0;
+ const counts:Record<string,number>={};
+ const admit=(kind:string)=>{if((counts[kind]??0)>=limit){omitted++;return false;}counts[kind]=(counts[kind]??0)+1;return true;};
  const blitzAvailable=!view.used.includes('blitz');
  if(context==='normal'){
   const board=blockPlayers(view);
@@ -25,6 +28,7 @@ export function generateCombatMacros(view:TacticalView,pool:ReturnType<typeof bu
    const projected=board.map(p=>p.id===path.player?{...p,cell:path.destination,standing:true,tackle:true}:p);
    for(const target of enemies){
     if(!neighbors(path.destination).includes(target.cell!))continue;
+    if(!admit(kind))continue;
     const plan=blockPlan(projected,path.player,target.id);
     const common={player:path.player,path,movementCost:path.spent,movementSuccess:path.success,destination:entry,searchTruncated:entry?.candidate.searchTruncated??false,target:target.id,plan:Object.freeze({...plan,offensive:Object.freeze([...plan.offensive]),defensive:Object.freeze([...plan.defensive])}),terminalGfi:gfi,terminalGfiSuccessWithoutReroll:gfi===null?1:(7-gfi)/6};
     if(kind==='block')actions.push(Object.freeze({...common,kind:'block',resource:null,terminalCost:0}));
@@ -43,5 +47,5 @@ export function generateCombatMacros(view:TacticalView,pool:ReturnType<typeof bu
    add(path,entry,'blitz');
   }
  }
- return Object.freeze({actions:Object.freeze(actions),diagnostics:Object.freeze({context,blitzAvailable,rejected,searchTruncated:pool.diagnostics.searchTruncated,selectionTruncated:pool.diagnostics.selectionTruncated})});
+ return Object.freeze({actions:Object.freeze(actions),diagnostics:Object.freeze({context,blitzAvailable,rejected,generationOmitted:omitted,generationTruncated:omitted>0,searchTruncated:pool.diagnostics.searchTruncated,selectionTruncated:pool.diagnostics.selectionTruncated})});
 }
