@@ -70,6 +70,20 @@ export function chooseReposition(view:TacticalView,budget:SearchBudget):Extract<
     if(gain>0)consider({player:p.id,destination:to,steps:[{kind:'step',to}],spent:1,success:1,hasBall:false},gain+tacticalFit(p).blocking/10,'REPOSITION');
     continue;
    }
+   if(carrier&&tacticalRole(p)==='blitzer'){
+    const [ax,ay]=coords(anchor),[px,py]=coords(at),[tx,ty]=coords(to);
+    const direction=view.attackX===25?1:-1;
+    const position=(x:number,y:number,cell:number)=>{
+     const depth=(x-ax)*direction;
+     const lateral=Math.abs(y-ay);
+     if(own)return 2*Math.max(0,6-Math.abs(depth-4))+Math.max(0,4-Math.abs(lateral-3));
+     const reach=Math.max(0,distance(cell,anchor)-ma);
+     return -3*reach-distance(cell,anchor)+Math.max(0,3-Math.abs(lateral-2));
+    };
+    const gain=position(tx,ty,to)-position(px,py,at);
+    if(gain>0)consider({player:p.id,destination:to,steps:[{kind:'step',to}],spent:1,success:1,hasBall:false},gain+tacticalFit(p).mobility/10,'REPOSITION');
+    continue;
+   }
    if(receiver){
     const range=historicalPassRange(anchor,to);
     if(range===null||view.weather==='blizzard'&&(range==='long'||range==='bomb'))continue;
