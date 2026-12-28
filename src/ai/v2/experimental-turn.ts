@@ -49,7 +49,7 @@ export function playExperimentalTurn(d:Drive,context:()=>MatchContext,initial:Ex
  if(!limits.budget)throw new Error('Experimental turn requires shared budget');
  const match=context(),side=d.side,turn=match.turns[side],half=match.half;
  const ledger=new ComputationBudget(limits.budget);
- let state=initial,actions=0,reason='action-limit';
+ let state=initial,actions=0,reason='action-limit',combatBudgetRefusals=0;
  const projectionEvents:PolicyCounts={},executionEvents:PolicyCounts={};
  const first={...d.tacticalView(),match};
  let observation=macroContext(first)==='normal'?startTurnObservation(first):null;
@@ -66,6 +66,7 @@ export function playExperimentalTurn(d:Drive,context:()=>MatchContext,initial:Ex
    const step=(()=>{try{return experimentalStep(d,current,state,limits,scope);}finally{scope.close();}})();
    if('projectionEvents' in step&&step.projectionEvents)addPolicyCounts(projectionEvents,step.projectionEvents);
    if('executionEvents' in step&&step.executionEvents)addPolicyCounts(executionEvents,step.executionEvents);
+   if(step.detail&&'diagnostics' in step.detail)combatBudgetRefusals+=step.detail.diagnostics.tree.combatBudgetRefusals;
    state=step.state;
    if(!step.action||!step.execution){reason=step.status;break;}
    actions++;
@@ -99,5 +100,5 @@ export function playExperimentalTurn(d:Drive,context:()=>MatchContext,initial:Ex
    if(!after.turnover&&macroContext(after)!=='normal'){reason=macroContext(after);break;}
   }
  }finally{ledger.close();}
- return Object.freeze({state,actions,reason,projectionEvents:Object.freeze(projectionEvents),executionEvents:Object.freeze(executionEvents),participation:observation?participation(observation):null,budget:ledger.snapshot(),remainingEligible:d.tacticalView().players.filter(p=>eligible(d.tacticalView(),p)).length});
+ return Object.freeze({state,actions,reason,combatBudgetRefusals,projectionEvents:Object.freeze(projectionEvents),executionEvents:Object.freeze(executionEvents),participation:observation?participation(observation):null,budget:ledger.snapshot(),remainingEligible:d.tacticalView().players.filter(p=>eligible(d.tacticalView(),p)).length});
 }
