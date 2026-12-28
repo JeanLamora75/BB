@@ -31,7 +31,7 @@ export function tacticalFit(p:Unit){
   role,
   receiving:profile.ma+2*profile.ag+3*Number(skills.includes(SKILLS.Catch))+Number(skills.includes(SKILLS.Dodge))+2*Number(role==='receiver'),
   recovery:profile.ag*2+3*Number(skills.includes(SKILLS.SureHands))+2*Number(role==='thrower'||role==='runner'),
-  blocking:profile.st*2+2*Number(skills.includes(SKILLS.Block))+2*Number(skills.includes(SKILLS.Guard))+2*Number(role==='blocker'),
+  blocking:profile.st*2+2*Number(skills.includes(SKILLS.Block))+2*Number(role==='blocker'),
   mobility:profile.ma+profile.ag+2*Number(skills.includes(SKILLS.Dodge))+2*Number(role==='blitzer'||role==='runner')
  };
 }
