@@ -79,7 +79,12 @@ export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,
    const k=s.kickoffPending!;
    // Optional kickoff choices use a deterministic conservative policy.
    if(k.effect.kind==='high-kick'&&k.landing!==null&&!setup.flat().some(p=>p.cell===k.landing)){
-    const id=setup[s.receiver].filter(p=>!setup[other(s.receiver)].some(q=>neighbors(q.cell).includes(p.cell))).sort((a,b)=>a.id-b.id)[0]?.id;
+    const candidates=setup[s.receiver].filter(p=>!setup[other(s.receiver)].some(q=>neighbors(q.cell).includes(p.cell)));
+    const quality=(id:number)=>{
+     const profile=teams[s.receiver].players[id-s.receiver*16]?.profile;
+     return profile?profile.ag*6+Number(profile.skills.includes(SKILLS.Catch))*4+profile.ma:0;
+    };
+    const id=candidates.sort((a,b)=>(versions[s.receiver]==='V2X'?quality(b.id)-quality(a.id):0)||a.id-b.id)[0]?.id;
     s.resolveKickoff(id===undefined?{}:{highKickId:id});
    }else s.resolveKickoff();
    recorder.attach();recorder.capture('kickoff-resolved');
