@@ -15,7 +15,7 @@ export class SnapshotCache {
   const hit=this.entries.get(key);
   if(hit){this.hits++;this.saved+=hit.diagnostics.used;this.entries.delete(key);this.entries.set(key,hit);return hit;}
   this.misses++;
-  const result=new TacticalSnapshotSession(view,budget).snapshot(anchor);
+  const result=new TacticalSnapshotSession(view,budget,this.ledger).snapshot(anchor);
   if(this.capacity>0&&!result.own.truncated&&!result.threat.truncated&&(!this.ledger||this.ledger.take('cacheEntries'))){
    if(this.entries.size>=this.capacity){this.entries.delete(this.entries.keys().next().value!);this.evictions++;}
    this.entries.set(key,result);
