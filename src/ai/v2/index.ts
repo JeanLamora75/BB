@@ -1,8 +1,10 @@
+import {coords} from '../../index.js';
 import {DecisionPathCache} from './path-cache.js';
 import type { Drive } from '../../match/drive.js';
 import { SearchBudget, eligible, type MatchContext } from '../paths.js';
 import { chooseOffense, type OffensiveDecision } from './offense.js';
-import { chooseDefense, type DefensiveDecision } from './defense.js';
+import {chooseReposition,chooseAttritionBlock} from './complementary.js';
+import { chooseDefense, analyzeThreat, type DefensiveDecision } from './defense.js';
 import { analyzeContext } from './context.js';
 import { executeDefensiveBlock, executeOffensiveMove, executeTransfer, type ExecutionResult } from './executor.js';
 
@@ -95,16 +97,27 @@ export function playTurnV2(d: Drive, budget: SearchBudget, match?: MatchContext)
       searchAttempts.push({limit,used:local.used,outcome:selected.kind==='end'?selected.reason:'action-found',...(!enemy?{cache:{misses:cache.misses,hits:cache.hits,savedExpansions:cache.savedExpansions}}:{})});
       return selected;
     };
-    // Reserve a stable quantum for ordinary offensive activations.
-    // If the bounded search finds no action because it was truncated,
-    // retry once with the remaining budget rather than end prematurely.
     const available=view.players.filter(p=>eligible(context,p)).length;
     const ordinaryOffense=situation.possession==='own'&&situation.turnsRemaining!==1&&!(situation.turnsRemaining===2&&(situation.scoreMargin??0)<0);
-    const limit=decisionAllowance(budget.remaining,initial,available,ordinaryOffense,followUp);
+    const urgent=situation.possession==='loose'||situation.turnsRemaining===1||
+      (situation.turnsRemaining===2&&(situation.scoreMargin??0)<0)||
+      (enemy&&analyzeThreat(context)?.urgency==='immediate')||
+      (situation.possession==='own'&&view.players.some(p=>p.id===situation.carrierId&&eligible(context,p)&&p.cell!==null&&Math.abs(coords(p.cell)[0]-view.attackX)<=p.player.profile.ma+2))||
+      followUp!==undefined;
+    const allocation=participationBudget(initial,budget.remaining,initialEligible.size,view.players.filter(p=>initialEligible.has(p.id)&&p.activated).length,available,urgent);
+    const limit=decisionAllowance(allocation.primary,Math.ceil(initial*(urgent?1:1-COMPLEMENTARY_SHARE)),available,ordinaryOffense,followUp);
     followUp=undefined;
     let decision=search(limit);
-    if(decision.kind==='end'&&decision.reason==='budget-exhausted'&&budget.remaining>0)
-      decision=search(budget.remaining);
+    const retry=Math.max(0,budget.remaining-allocation.reserve);
+    if(decision.kind==='end'&&decision.reason==='budget-exhausted'&&retry>0)
+      decision=search(retry);
+    if(decision.kind==='end'&&(decision.reason==='budget-exhausted'||decision.reason==='no-useful-action')&&budget.remaining>0&&available>0){
+      const local=new SearchBudget(budget.remaining);
+      const selected=chooseReposition(context,local)??chooseAttritionBlock(context,local);
+      for(let n=0;n<local.used;n++)budget.take();
+      searchAttempts.push({limit:local.limit,used:local.used,outcome:selected?'action-found':local.remaining?'no-useful-action':'budget-exhausted'});
+      if(selected)decision=selected;
+    }
     const budgetAfter=budget.remaining;
     if(decision.kind==='end'){
       decisions.push({decision,budgetBefore,budgetAfter,searchAttempts,execution:null});
