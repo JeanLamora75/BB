@@ -1,3 +1,4 @@
+import type {ComputationBudget} from './computation-budget.js';
 import {coords,type Side} from '../../index.js';
 import type {Path,TacticalView} from '../paths.js';
 import type {TacticalSnapshotSession} from './tactical-snapshot.js';
@@ -13,11 +14,11 @@ type Snapshot=ReturnType<TacticalSnapshotSession['snapshot']>;
 
 // Preserve full conditional paths and all directions. Roles describe
 // geometry/possession, not utility, legality of a macro-action or a ranking.
-export function generateDestinations(view:TacticalView,snapshot:Snapshot):DestinationSet {
+export function generateDestinations(view:TacticalView,snapshot:Snapshot,ledger?:ComputationBudget):DestinationSet {
  const enemy=view.side===0?1:0;
  const candidates:DestinationCandidate[]=[];
- let unknownCells=0;
- for(const reach of snapshot.own.players){
+ let unknownCells=0,truncated=false;
+ outer: for(const reach of snapshot.own.players){
   const actor=view.players.find(p=>p.id===reach.player);
   if(!actor||actor.side!==view.side||actor.cell===null)continue;
   const origin=actor.cell;
@@ -27,6 +28,7 @@ export function generateDestinations(view:TacticalView,snapshot:Snapshot):Destin
    if(c.status!=='reachable')continue;
    for(const path of c.paths){
     if(!path.steps.length)continue;
+    if(ledger&&!ledger.take('checks')){truncated=true;break outer;}
     const at=path.destination,progress=(coords(at)[0]-coords(origin)[0])*(view.attackX===25?1:-1);
     const roles:DestinationRole[]=[];
     if(path.hasBall&&coords(at)[0]===view.attackX)roles.push('touchdown');
@@ -43,5 +45,5 @@ export function generateDestinations(view:TacticalView,snapshot:Snapshot):Destin
    }
   }
  }
- return Object.freeze({side:view.side,candidates:Object.freeze(candidates),truncated:snapshot.own.truncated,unknownCells});
+ return Object.freeze({side:view.side,candidates:Object.freeze(candidates),truncated:truncated||snapshot.own.truncated,unknownCells});
 }
