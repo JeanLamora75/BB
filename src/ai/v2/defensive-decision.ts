@@ -1,3 +1,4 @@
+import type {CombatPolicy} from './combat-policy.js';
 import {SnapshotCache} from './snapshot-cache.js';
 import type {Drive} from '../../match/drive.js';
 import type {MatchContext} from '../paths.js';
@@ -25,7 +26,7 @@ export function defensiveWidth(normalWidth:number,maximum:number,urgent:boolean)
  return Math.min(maximum,urgent?maximum:normalWidth);
 }
 // Pure experimental decision. Real execution and possession transitions belong to caller.
-export function decideDefense(source:Drive,match:MatchContext,limits:DefensiveLimits,active:readonly PlanProgress[]=[]){
+export function decideDefense(source:Drive,match:MatchContext,limits:DefensiveLimits,active:readonly PlanProgress[]=[],policy?:CombatPolicy){
  for(const n of [limits.normalWidth,limits.enrichmentStates,limits.pressureChecks,limits.pressureIntents,limits.screens,limits.receivers,limits.recoveryChecks,limits.recoveryIntents,limits.coordinationPairs,limits.coordinationPlans])if(!Number.isSafeInteger(n)||n<0)throw new RangeError('Invalid defensive budget');
  const view={...source.tacticalView(),match};
  const phase=recoveryPhase(view),context=defensiveContext(view);
@@ -55,7 +56,7 @@ export function decideDefense(source:Drive,match:MatchContext,limits:DefensiveLi
   return {preferred:interleaveDefensiveFamilies(families),plans:[...p.intents.flatMap(i=>i.plan?[i.plan]:[]),...b.intents.flatMap(i=>i.plan?[i.plan]:[]),...collective.candidates.map(i=>i.plan)],incomplete:p.diagnostics.truncated||s.diagnostics.truncated||s.diagnostics.searchTruncated||r.diagnostics.truncated||b.diagnostics.truncated||collective.diagnostics.truncated};
  };
  const snapshots=new SnapshotCache();
- const tree=buildRegeneratedAnticipation(source,match,{...limits.tree,width},limits.regeneration,enrich,active,snapshots);
+ const tree=buildRegeneratedAnticipation(source,match,{...limits.tree,width},limits.regeneration,enrich,active,snapshots,policy);
  const evaluation=evaluateAnticipation(tree.root,match,tree.reference,limits.evaluation,snapshots);
  const diagnostics=anticipationDiagnostics(tree.root,evaluation.root,evaluation.bounds);
  const choice=diagnostics.comparison.choice;
