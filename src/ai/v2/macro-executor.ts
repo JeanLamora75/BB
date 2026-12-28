@@ -5,6 +5,9 @@ import type {TacticalView,MatchContext} from '../paths.js';
 import {macroContext,validMacroPath,type MacroAction,type TerminalMacro} from './macro-actions.js';
 import {settleMovement,validStep,resolveCarrierBlock,type ExecutionResult} from './executor.js';
 
+import {policyRetry,policyBlock,policyContinuation,policyBribe,type CombatPolicy} from './combat-policy.js';
+import {chooseRetryV2} from './rerolls.js';
+
 export function terminalValid(v:TacticalView,m:TerminalMacro,projected:boolean):boolean{
  const a=v.players.find(p=>p.id===m.player),b=v.players.find(p=>p.id===m.target);
  if(!a||!b||a.id===b.id||b.cell===null||a.cell===null)return false;
@@ -26,7 +29,7 @@ export function terminalValid(v:TacticalView,m:TerminalMacro,projected:boolean):
 
 // One macro only. Existing dice policies are provisional; caller replans.
 // Never catches regulatory exceptions as successful execution.
-export function executeMacro(d:Drive,m:MacroAction,match?:MatchContext):ExecutionResult{
+export function executeMacro(d:Drive,m:MacroAction,match?:MatchContext,policy?:CombatPolicy):ExecutionResult{
  const initial=d.tacticalView(),side=d.side,context=macroContext(initial);
  let steps=0;
  const result=(reason:ExecutionResult['reason']):ExecutionResult=>({reason,steps});
@@ -38,6 +41,11 @@ export function executeMacro(d:Drive,m:MacroAction,match?:MatchContext):Executio
  if(m.player!==m.path.player||!validMacroPath(initial,m.path,m.kind!=='move'))return result('invalidated');
  if(m.kind!=='move'&&((m.kind!=='block'&&initial.used.includes(m.kind))||!terminalValid(initial,m,true)))return result('invalidated');
  const intention='MACRO_ACTION';
+ const settle=()=>{
+  if(!policy){settleMovement(d,intention,match);return;}
+  for(let i=0;d.pending&&i<2048;i++)d.resolveFailure(policyRetry(d,m,match,policy)??chooseRetryV2(d,intention,match));
+  if(d.pending)throw new Error('Unresolved policy check');
+ };
  d.begin(m.player,m.kind);
  const stopped=()=>d.scorer!==null||d.closed||d.turnover||d.side!==side||d.bonusActive||d.tacticalView().blocked;
  let invalid=false;
@@ -46,7 +54,7 @@ export function executeMacro(d:Drive,m:MacroAction,match?:MatchContext):Executio
   if(d.activation?.id!==m.player||!validStep(d,m.path,step)){invalid=true;break;}
   const before=d.tacticalView().ball;
   if(step.kind==='stand')d.stand();else if(step.kind==='step')d.step(step.to);else d.leap(step.to);
-  settleMovement(d,intention,match);steps++;
+  settle();steps++;
   if(stopped())break;
   const after=d.tacticalView().ball;
   if(step.kind!=='stand'&&d.player(m.player).cell!==step.to){invalid=true;break;}
@@ -59,17 +67,32 @@ export function executeMacro(d:Drive,m:MacroAction,match?:MatchContext):Executio
    if(!terminalValid(v,m,false))invalid=true;
    else{
     if(m.kind==='block'||m.kind==='blitz'){
-     d.startBlock(m.target);settleMovement(d,intention,match);
-     if(d.blockPending){const current=d.tacticalView();resolveCarrierBlock(d,current,current.players.find(p=>p.id===m.player)!,current.players.find(p=>p.id===m.target)!,match,intention);}
-    }else if(m.kind==='handoff'){d.handoff(m.target);settleMovement(d,intention,match);}
+     d.startBlock(m.target);settle();
+     if(d.blockPending&&policy&&policyBlock(d,m,match,policy))settle();
+     else if(d.blockPending){const current=d.tacticalView();resolveCarrierBlock(d,current,current.players.find(p=>p.id===m.player)!,current.players.find(p=>p.id===m.target)!,match,intention);}
+    }else if(m.kind==='handoff'){d.handoff(m.target);settle();}
     else if(m.kind==='pass'){
      d.declarePass(d.player(m.target).cell!,'historical-chart-v1',HISTORICAL_PASS_CHART.interceptionWidth);
      const options=[...d.interceptionOptions].sort((a,b)=>a-b);
      if(options.length)d.chooseInterception(side===0?1:0,options[0]!);
-     settleMovement(d,intention,match);
-    }else if(m.kind==='foul'){d.foul(m.target);if(d.foulPending!==null)d.resolveEjection(false);settleMovement(d,intention,match);}
+     settle();
+    }else if(m.kind==='foul'){d.foul(m.target);if(d.foulPending!==null)d.resolveEjection(policy?policyBribe(d,match,policy):false);settle();}
     steps++;
    }
+  }
+ }
+ let continuationSteps=0;
+ if(policy&&m.kind==='blitz'&&!invalid&&!stopped()&&d.activation?.id===m.player){
+  const path=policyContinuation(d,policy);
+  if(path)for(const step of path.steps){
+   if(stopped())break;
+   if(d.activation?.id!==m.player||!validStep(d,path,step)||step.kind==='stand'){invalid=true;break;}
+   if(step.kind==='step')d.step(step.to);else d.leap(step.to);
+   settle();continuationSteps++;steps++;
+   if(stopped())break;
+   if(d.player(m.player).cell!==step.to){invalid=true;break;}
+   const v=d.tacticalView();
+   if(v.ball.kind==='held'&&v.ball.player===m.player&&coords(step.to)[0]===v.attackX)break;
   }
  }
  if(!stopped()&&d.activation?.id===m.player)d.finishAction();
@@ -78,5 +101,5 @@ export function executeMacro(d:Drive,m:MacroAction,match?:MatchContext):Executio
  if(d.turnover)return result('turnover');
  if(d.closed||d.side!==side||d.bonusActive)return result('phase-change');
  if(d.tacticalView().blocked||d.activation)return result('blocked');
- return result(invalid||steps!==m.path.steps.length+(m.kind==='move'?0:1)?'invalidated':'completed');
+ return result(invalid||steps!==m.path.steps.length+(m.kind==='move'?0:1)+continuationSteps?'invalidated':'completed');
 }
