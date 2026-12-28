@@ -17,17 +17,24 @@ function observedSuccess(view:TacticalView,action:MacroAction,plan:PlanProgress,
  const dependents=plan.plan.tasks.filter(t=>t.dependsOn.includes(task));
  return dependents.length>0&&dependents.every(t=>t.conditions.every(c=>conditionMet(view,c)));
 }
+export function retainActivePlans(plans:readonly PlanProgress[],after:TacticalView){
+ const ball=after.ball;
+ const own=ball.kind==='held'&&after.players.some(p=>p.id===ball.player&&p.side===after.side);
+ return plans.filter(p=>p.plan.objective==='prevent-score'?!own:p.plan.objective==='recover'||own).map(p=>refreshCollectivePlan(p,after)).filter(p=>p.state==='active');
+}
 function updatePlans(step:Step,after:TacticalView){
  const action=step.action,detail=step.detail;
- if(!action||action.kind==='end-turn'||!detail||!('tree' in detail)||!detail.tree)return [];
+ if(!action||action.kind==='end-turn')return [];
+ const retained=()=>retainActivePlans(step.state.plans,after);
+ if(!detail||!('tree' in detail)||!detail.tree)return retained();
  const links=detail.tree.rootLinks(action);
  // Commit only one alternative, not every mutually exclusive plan.
  const link=links[0];
- if(!link)return [];
+ if(!link)return retained();
  const success=step.execution?.reason==='completed'&&observedSuccess(after,action,link.plan,link.task);
  const recorded=recordCollectiveTask(link.plan,link.task,action,success);
  const revised=refreshCollectivePlan(recorded,after);
- return revised.state==='active'?[revised]:[];
+ return retainActivePlans(revised.state==='active'?[revised]:[],after);
 }
 export function playExperimentalTurn(d:Drive,context:()=>MatchContext,initial:ExperimentalState,limits:ExperimentalLimits,maxActions=32){
  if(!Number.isSafeInteger(maxActions)||maxActions<1)throw new RangeError('Invalid turn action limit');
