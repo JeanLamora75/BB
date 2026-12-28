@@ -28,6 +28,12 @@ export function experimentalDecision(d:Drive,match:MatchContext,state:Experiment
  const memory=observeOffense(state.memory,observation);
  const next=Object.freeze({...state,memory});
  const ledger=parent??(limits.budget?new ComputationBudget(limits.budget):null);
+ // With only one state left, spend it on real-board recovery, not a tree
+ // whose leaves cannot be evaluated. Preserve defer if no useful action exists.
+ if(ledger&&ledger.remaining('states')<=1){
+  const action=tacticalFallback(view,ledger,d.bribes);
+  return {status:action?'selected' as const:'defer' as const,action,state:next,detail:null,fallbackUsed:action!==null,projectionEvents:Object.freeze({}),budget:ledger.snapshot()};
+ }
  const replayCount=Math.max(1,limits.offense.tree.perAction.replays,limits.defense.tree.perAction.replays);
  // Reserve only the usable replay allowance, leaving integer rounding surplus for decision search.
  const continuation=ledger?.child({paths:combatCap?combatCap.paths*replayCount:Math.floor(ledger.remaining('paths')/2)});
@@ -35,7 +41,7 @@ export function experimentalDecision(d:Drive,match:MatchContext,state:Experiment
  const projectionEvents:Partial<Record<CombatPolicyEvent,number>>={};
  const policy={...experimentalCombatPolicy,combatCap,continuationLedger:continuation,pushLedger:push,observe:(event:CombatPolicyEvent)=>{projectionEvents[event]=(projectionEvents[event]??0)+1;}};
  const requested=limits.fallback??{paths:256,states:1,candidates:64,checks:256};
- const fallback=ledger?.child(Object.fromEntries(COMPUTATION_KINDS.map(k=>[k,Math.min((requested as Partial<ComputationCounts>)[k]??0,Math.ceil(ledger.remaining(k)/2))])));
+ const fallback=ledger?.child(Object.fromEntries(COMPUTATION_KINDS.map(k=>[k,Math.min(k==='states'?Math.max(1,requested.states??0):(requested as Partial<ComputationCounts>)[k]??0,Math.ceil(ledger.remaining(k)/2))])));
  try{
   const run=<T extends OffensiveLimits|DefensiveLimits>(configured:T,decide:(bounded:T)=>ReturnType<typeof decideOffense>|ReturnType<typeof decideDefense>)=>{
    if(!ledger)return decide(configured);

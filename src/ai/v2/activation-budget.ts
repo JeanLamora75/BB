@@ -30,3 +30,11 @@ export function sportingUrgency(view:TacticalView):boolean{
  const profile=p.player.profile;
  return Math.abs(coords(p.cell)[0]-goal)<=profile.ma+(profile.skills.includes(SKILLS.Sprint)?3:2);
 }
+
+// Keep one tactical state per future eligible actor, whenever funded.
+export function protectedActivationAllowance(parent:ComputationBudget,eligibleActors:number,urgent=false,retry=false):ComputationCounts{
+ const share=viableActivationAllowance(parent,eligibleActors,urgent);
+ const available=parent.remaining('states');
+ const future=Math.min(Math.max(0,eligibleActors-1),Math.max(0,available-1));
+ return Object.freeze({...share,states:Math.min(retry?available:share.states,available-future)});
+}

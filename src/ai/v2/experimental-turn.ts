@@ -1,6 +1,6 @@
 import type {Drive} from '../../match/drive.js';
 import {eligible,type MatchContext,type TacticalView} from '../paths.js';
-import {viableActivationAllowance,sportingUrgency} from './activation-budget.js';
+import {protectedActivationAllowance,sportingUrgency} from './activation-budget.js';
 import {ComputationBudget} from './computation-budget.js';
 import {experimentalStep,type ExperimentalState,type ExperimentalLimits} from './experimental-controller.js';
 import {macroContext,type MacroAction} from './macro-actions.js';
@@ -62,14 +62,16 @@ export function playExperimentalTurn(d:Drive,context:()=>MatchContext,initial:Ex
    if(phase!=='normal'&&phase!=='turnover'){reason=phase;break;}
    const eligibleActors=before.players.filter(p=>eligible(before,p)).length;
    const urgent=phase==='normal'&&actions===0&&(sportingUrgency(before)||current.turnsPerHalf!==undefined&&current.turns[side]>=current.turnsPerHalf);
-   const scope=ledger.child(viableActivationAllowance(ledger,eligibleActors,urgent));
+   const allowance=protectedActivationAllowance(ledger,eligibleActors,urgent);
+   const scope=ledger.child(allowance);
    let step=(()=>{try{return experimentalStep(d,current,state,limits,scope);}finally{scope.close();}})();
    // A rolling activation share is not a hard turn limit. Retry once with the
    // remaining turn balance only if the first decision did not execute anything.
    if(step.status==='defer'&&!step.action&&!step.execution&&ledger.remaining('states')>0&&ledger.remaining('checks')>0&&ledger.remaining('candidates')>0){
     if('projectionEvents' in step&&step.projectionEvents)addPolicyCounts(projectionEvents,step.projectionEvents);
     if(step.detail&&'diagnostics' in step.detail)combatBudgetRefusals+=step.detail.diagnostics?.tree.combatBudgetRefusals??0;
-    step=experimentalStep(d,current,step.state,limits,ledger);
+    const retry=ledger.child(protectedActivationAllowance(ledger,eligibleActors,urgent,true));
+    try{step=experimentalStep(d,current,step.state,limits,retry);}finally{retry.close();}
    }
    if('projectionEvents' in step&&step.projectionEvents)addPolicyCounts(projectionEvents,step.projectionEvents);
    if('executionEvents' in step&&step.executionEvents)addPolicyCounts(executionEvents,step.executionEvents);

@@ -674,3 +674,7 @@ CI 52386237007 : historique 1025 réussites, 2 échecs, 2 ignorés ; Data Studio
 
 ### Q3.2 — reprise bornée sur defer
 CI Q3.1 : 1026 réussites, 1 échec replay V2X, 2 ignorés ; Data Studio vert. Si la quote-part d'activation ne produit aucune action et aucune exécution, une seule nouvelle décision peut utiliser le solde réel du tour, sans réinitialiser les compteurs. Les événements de projection et refus de la première tentative restent comptabilisés. Aucun end-turn forcé. Test replay conservé avec diagnostic compact sur exception. Correction à confirmer par CI ; distribution toujours à reconstruire.
+
+
+### Q3.3 — protection des états tactiques
+CI Q3.2 : replay seed 17, 3 actions, 8 acteurs encore éligibles, 32/32 états consommés, 1687 chemins et 1015 checks disponibles. Réserve roulante d'un état par futur acteur lorsque financée ; reprise bornée par cette réserve et non plus tout le solde. Si un seul état est disponible, repli direct sans arbre non évaluable. Réserve de repli d'au moins un état dans les décisions ordinaires. Tests de conservation du budget ajoutés ; replay inchangé. Pas de hausse du budget ni fin de tour forcée. Validation CI requise, autres dimensions de budget susceptibles de limiter le repli.
