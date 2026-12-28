@@ -48,7 +48,7 @@ export function executeOffensiveMove(d: Drive, decision: Extract<OffensiveDecisi
   const breach=decision.intention==='OPEN_BREACH';
   const defensive=!breach&&(blitz||'gain' in decision);
   if(blitz&&(initial.used.includes('blitz')||decision.path.spent>=actor.player.profile.ma||ball.kind!=='held'||(!breach&&ball.player!==decision.target)))return result('invalidated');
-  const support=breach||decision.intention==='PROTECT_BALL'||decision.intention==='CLEAR_CORRIDOR'||decision.intention==='PREPARE_RECEIVER';
+  const support=breach||decision.intention==='PREPARE_BREACH'||decision.intention==='PROTECT_BALL'||decision.intention==='CLEAR_CORRIDOR'||decision.intention==='PREPARE_RECEIVER';
   if(support ? !(ball.kind==='held'&&ball.player!==path.player&&initial.players.some(p=>p.id===ball.player&&p.side===side)) : defensive ? !(ball.kind==='held' && initial.players.some(p=>p.id===ball.player&&p.side!==side)) : ball.kind!=='loose' && !(ball.kind==='held' && ball.player===path.player)) return result('invalidated');
   if(decision.kind==='blitz'){
     const target=initial.players.find(p=>p.id===decision.target);
