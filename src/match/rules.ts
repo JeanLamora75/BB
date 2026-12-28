@@ -25,6 +25,15 @@ export class TurnClock {
   #half=1;#phase:Phase='setup';#turns:[number,number]=[0,0];#score:[number,number]=[0,0];#active:Side|null=null;#receiver:Side;#first:Side;
   constructor(firstReceiver:Side,readonly turnsPerHalf=8){validateTurnsPerHalf(turnsPerHalf);int(firstReceiver,0,1);this.#first=firstReceiver;this.#receiver=firstReceiver;}
   get phase():Phase{return this.#phase;}get half():number{return this.#half;}get turns():readonly [number,number]{return [...this.#turns];}get score():readonly [number,number]{return [...this.#score];}get active():Side|null{return this.#active;}get receiver():Side{return this.#receiver;}
+  static forProjection(half:number,active:Side,turns:readonly [number,number],score:readonly [number,number],limit:number):TurnClock{
+    int(half,1,2);int(active,0,1);
+    const clock=new TurnClock(active,limit);
+    for(const n of turns)int(n,0,limit);
+    for(const n of score)if(!Number.isSafeInteger(n)||n<0)throw new RangeError('Invalid projection score');
+    if(turns[active]===0)throw new Error('Active turn not started');
+    clock.#half=half;clock.#turns=[...turns];clock.#score=[...score];clock.#active=active;clock.#phase='turn';
+    return clock;
+  }
   riot(roll?:number):void{if(this.#phase!=='setup')throw new Error('Émeute hors engagement');const delta=riotDelta(this.#turns[this.#receiver],roll,this.turnsPerHalf);this.#turns=[Math.max(0,Math.min(this.turnsPerHalf,this.#turns[0]+delta)),Math.max(0,Math.min(this.turnsPerHalf,this.#turns[1]+delta))];if(this.#turns.every(t=>t===this.turnsPerHalf))this.#phase=this.#half===1?'half-time':'finished';}
   #start(side:Side):void{if(this.#turns[side]>=this.turnsPerHalf)throw new Error('Tours épuisés');this.#turns[side]++;this.#active=side;this.#phase='turn';}
   beginDrive(receiver:Side):void{if(this.#phase!=='setup'||receiver!==this.#receiver)throw new Error('Engagement invalide');const other=(1-receiver) as Side;if(this.#turns[receiver]<this.turnsPerHalf)this.#start(receiver);else if(this.#turns[other]<this.turnsPerHalf)this.#start(other);else throw new Error('Mi-temps terminée');}
