@@ -84,7 +84,7 @@ export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,
   }
   if(versions[d.side]==='V2'){
    const side=d.side,bonus=d.bonusActive;
-   const result=playTurnV2(d,new SearchBudget(v2Budgets?.[side]??v2Budget??AI_CONFIG[levels[side]].budget),{half,turns:turnCounters,score:s.score,turnsPerHalf,...(tactic?{tactic}:{})});
+   const result=playTurnV2(d,new SearchBudget(v2Budgets?.[side]??v2Budget??AI_CONFIG[levels[side]].budget),matchContext,stagnation[side]?.stalledTurns??0);
    expanded+=result.used;
    v2Diagnostics.push({...result,half,step:steps,side,bonus,turnCounters,stagnation:stagnation[side],stagnationLevel:stagnationLevel(stagnation[side])});
    if(!result.ended)throw new MatchDiagnosticError('Tour V2 bloqué : '+(result.error??result.reason),aiDiagnostics,phase,steps,partial(),v2Diagnostics);
