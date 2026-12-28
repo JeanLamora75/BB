@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {foulDistribution,compareBribe} from '../dist/ai/v2/combat-attrition.js';
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-10);
+const point=n=>({lower:n,upper:n});
+test('AV8 without assists preserves joint probability mass',()=>{const d=foulDistribution(8,0,0);near(d.outcomes.reduce((s,o)=>s+o.probability,0),1);near(d.armorBreak,10/36);near(d.removal,10/36*15/36);near(d.detection,6/36+8/216);});
+test('armor doubles detect even without armor break',()=>{const d=foulDistribution(12,0,0);near(d.armorBreak,0);near(d.detection,1/6);});
+test('assists increase armor break',()=>assert.ok(foulDistribution(8,1,0).armorBreak>foulDistribution(8,0,0).armorBreak));
+test('bribe saves player when net sporting value dominates',()=>assert.equal(compareBribe(true,point(-1),point(0),point(.1)).useBribe,true));
+test('expensive bribe conserved',()=>assert.equal(compareBribe(true,point(-1),point(0),point(1)).useBribe,false));
+test('unknown cost defers and unavailable bribe excluded',()=>{assert.equal(compareBribe(true,point(-1),point(0),null).status,'defer');assert.equal(compareBribe(false,point(-1),null,null).useBribe,false);});
