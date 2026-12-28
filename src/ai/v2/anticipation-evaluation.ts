@@ -69,8 +69,9 @@ export function evaluateAnticipation(root:DecisionNode|Leaf,match:MatchContext,r
   });
   if(!alternatives.length)return unknown('no-evaluated-alternatives');
   const lower=Math.max(...alternatives.map(a=>a.interval.lower));
-  const upper=n.omittedActions>0?bounds.upper:Math.max(...alternatives.map(a=>a.interval.upper));
-  return node(Object.freeze({lower,upper}),n.omittedActions?'partial-decision':'decision',alternatives);
+  const partial=n.omittedActions>0||n.generationIncomplete===true;
+  const upper=partial?bounds.upper:Math.max(...alternatives.map(a=>a.interval.upper));
+  return node(Object.freeze({lower,upper}),partial?'partial-decision':'decision',alternatives);
  }
  return Object.freeze({root:visit(root),bounds,reference,calibrated:false,usage:Object.freeze({states,pathExpansions:paths,unknownLeaves,partialSnapshots,cacheHits,cacheMisses,savedExpansions,cacheEntries:cache.size})});
 }
