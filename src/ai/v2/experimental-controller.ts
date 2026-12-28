@@ -16,7 +16,7 @@ export type ExperimentalLimits=Readonly<{offense:OffensiveLimits;defense:Defensi
 export type ExperimentalState=Readonly<{driveId:string;memory:OffensiveMemory|null;plans:readonly PlanProgress[]}>;
 export function combatReplayAllowance(ledger:ComputationBudget,replays:number){
  const divisor=Math.max(1,replays);
- return {paths:Math.min(64,Math.floor(ledger.remaining('paths')/(divisor+1))),checks:Math.min(512,Math.floor(ledger.remaining('checks')/(divisor+1))),candidates:Math.min(512,Math.floor(ledger.remaining('candidates')/(divisor+1)))};
+ return {paths:Math.min(64,Math.floor(ledger.remaining('paths')/(8*divisor+1))),checks:Math.min(512,Math.floor(ledger.remaining('checks')/(8*divisor+1))),candidates:Math.min(512,Math.floor(ledger.remaining('candidates')/(8*divisor+1)))};
 }
 export function experimentalDecision(d:Drive,match:MatchContext,state:ExperimentalState,limits:ExperimentalLimits,parent?:ComputationBudget,combatCap?:{paths:number;checks:number;candidates:number}){
  const view={...d.tacticalView(),match};
@@ -27,7 +27,7 @@ export function experimentalDecision(d:Drive,match:MatchContext,state:Experiment
  const memory=observeOffense(state.memory,observation);
  const next=Object.freeze({...state,memory});
  const ledger=parent??(limits.budget?new ComputationBudget(limits.budget):null);
- const continuation=ledger?.child({paths:Math.min(64,Math.floor(ledger.remaining('paths')/8))});
+ const continuation=ledger?.child({paths:Math.floor(ledger.remaining('paths')/8)});
  const push=ledger?.child({checks:Math.floor(ledger.remaining('checks')/8),candidates:Math.floor(ledger.remaining('candidates')/8)});
  const projectionEvents:Partial<Record<CombatPolicyEvent,number>>={};
  const policy={...experimentalCombatPolicy,combatCap,continuationLedger:continuation,pushLedger:push,observe:(event:CombatPolicyEvent)=>{projectionEvents[event]=(projectionEvents[event]??0)+1;}};
