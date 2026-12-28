@@ -122,3 +122,21 @@ test('V2 breach execution rejects wrong possession and invalid blitz target befo
  v.used=['blitz'];
  assert.equal(executeOffensiveMove(d,{...blitz,target:16}).reason,'invalidated');
 });
+
+import {chooseBreachSupport} from '../dist/ai/v2/breach.js';
+test('V2 breach preparation is bounded and excludes unavailable carrier',()=>{
+ const v=view(10);
+ v.players[0].player.profile.st=3;
+ v.players.push({...player(cell(11,8)),id:2,player:{profile:{ma:6,ag:3,st:3,skills:[]}}},
+ {...player(cell(11,7)),id:16,side:1,player:{profile:{ma:6,ag:3,st:3,skills:[]}}},
+ {...player(cell(13,9)),id:3,player:{profile:{ma:6,ag:3,st:3,skills:[]}}});
+ for(const limit of [0,8,250,4000]){
+  const a=new SearchBudget(limit),b=new SearchBudget(limit);
+  const result=chooseBreachSupport(v,a,0,0.5,1/6);
+  assert.deepEqual(result,chooseBreachSupport(v,b,0,0.5,1/6));
+  assert.ok(a.used<=limit);
+  if(result){assert.equal(result.path.success,1);assert.notEqual(result.path.player,result.attacker);assert.notEqual(result.path.player,1);assert.ok(result.gain>0);}
+ }
+ v.players[0].activated=true;
+ assert.equal(chooseBreachSupport(v,new SearchBudget(4000),0,0.5,1/6),undefined);
+});
