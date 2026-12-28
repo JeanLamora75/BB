@@ -290,3 +290,19 @@ test('V2 numerical balance counts on-pitch players regardless of temporary statu
  assert.equal(numericalBalance({...view(10),side:1,players}),-2);
  assert.equal(numericalBalance({...view(10),players:players.slice(2)}),0);
 });
+
+import {assessCageMobility} from '../dist/ai/v2/coordination.js';
+test('V2 cage mobility distinguishes open front and allied obstruction in both directions',()=>{
+ for(const attackX of [25,0]){
+  const x=attackX===25?11:9;
+  const unit=(id,side,a,b,activated=false)=>({id,side,cell:cell(a,b),status:'standing',activated});
+  const v={...view(10,attackX),ball:{kind:'held',player:0},players:[unit(0,0,10,7)]};
+  assert.equal(assessCageMobility(v).state,'open');
+  const front=[unit(1,0,x,6),unit(2,0,x,7),unit(3,0,x,8)];
+  const blocked={...v,players:[...v.players,...front]};
+  assert.equal(assessCageMobility(blocked).state,'needs-clearance');
+  assert.equal(assessCageMobility(blocked).alliedObstructions.length,3);
+  assert.equal(assessCageMobility({...blocked,players:blocked.players.map(p=>({...p,activated:true}))}).state,'blocked');
+  assert.equal(assessCageMobility({...v,players:[...v.players,unit(16,1,x,7)]}).safeForwardCells.length,0);
+ }
+});
