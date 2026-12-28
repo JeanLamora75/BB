@@ -22,7 +22,7 @@ export function labConfig(value:unknown):LabConfig{
  if(v.turnsPerHalf!==undefined&&typeof v.turnsPerHalf!=='number')throw Error('Tours par mi-temps invalides');
  const turnsPerHalf=validateTurnsPerHalf(v.turnsPerHalf??8);
  const versions=v.versions,budgets=v.v2Budgets;
- if(versions!==undefined&&(!Array.isArray(versions)||versions.length!==2||!versions.every(x=>x==='V1'||x==='V2')))throw Error('Versions IA invalides');
+ if(versions!==undefined&&(!Array.isArray(versions)||versions.length!==2||!versions.every(x=>x==='V1'||x==='V2'||x==='V2X')))throw Error('Versions IA invalides');
  if(budgets!==undefined&&(!Array.isArray(budgets)||budgets.length!==2||!budgets.every(x=>Number.isSafeInteger(x)&&x>0)||versions===undefined))throw Error('Budgets V2 invalides');
  return Object.freeze({...(versions===undefined?{}:{versions:Object.freeze([...versions]) as readonly [AiVersion,AiVersion]}),...(budgets===undefined?{}:{v2Budgets:Object.freeze([...budgets]) as readonly [number,number]}),...(v.turnsPerHalf===undefined?{}:{turnsPerHalf}),teams:Object.freeze([teams[0],teams[1]]) as readonly [string,string],levels:Object.freeze([levels[0],levels[1]]) as readonly [Level,Level],seed:v.seed,receiver:v.receiver});
 }
