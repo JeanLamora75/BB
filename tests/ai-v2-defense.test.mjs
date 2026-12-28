@@ -111,3 +111,19 @@ test('V2 marks a distant scoring receiver without carrier contact',()=>{
  const budget=new SearchBudget(1000),d=chooseDefense(v,budget);
  assert.equal(d.kind,'move');assert.equal(d.intention,'MARK_RECEIVER');assert.equal(d.path.success,1);assert.ok(d.gain>0);assert.ok(budget.used<=1000);
 });
+
+import {prioritizeDefense} from '../dist/ai/v2/defense.js';
+test('V2 defensive arbitration protects a late lead but attacks imminent carrier threats',()=>{
+ const attack={kind:'block',intention:'ATTACK_CARRIER',player:0,target:16,success:0.75,turnover:1/9};
+ const screen={kind:'move',intention:'BUILD_SCREEN',gain:3,path:{player:1,destination:cell(4,7),steps:[{kind:'step',to:cell(4,7)}],spent:1,success:1,hasBall:false}};
+ assert.equal(prioritizeDefense(false,true,attack,undefined,undefined,screen,undefined),screen);
+ assert.equal(prioritizeDefense(true,true,attack,undefined,undefined,screen,undefined),attack);
+ assert.equal(prioritizeDefense(false,false,attack,undefined,undefined,screen,undefined),attack);
+ const safe={...attack,turnover:0};assert.equal(prioritizeDefense(false,true,safe,undefined,undefined,screen,undefined),safe);
+});
+test('V2 defensive arbitration prefers certain coverage to risky local movement',()=>{
+ const path={player:0,destination:cell(4,7),steps:[{kind:'step',to:cell(4,7)}],spent:1,success:0.75,hasBall:false};
+ const local={kind:'move',intention:'CONTAIN_ADVANCE',gain:3,path};
+ const mark={kind:'move',intention:'MARK_RECEIVER',gain:2,path:{...path,success:1}};
+ assert.equal(prioritizeDefense(false,false,undefined,local,mark,undefined,undefined),mark);
+});
