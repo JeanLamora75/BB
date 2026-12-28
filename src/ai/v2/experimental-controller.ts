@@ -1,3 +1,4 @@
+import {experimentalCombatPolicy} from './experimental-combat-policy.js';
 import type {Drive} from '../../match/drive.js';
 import type {MatchContext} from '../paths.js';
 import {macroContext,type MacroAction} from './macro-actions.js';
@@ -17,7 +18,7 @@ export function experimentalDecision(d:Drive,match:MatchContext,state:Experiment
  const observation=offensiveContext(view,state.driveId).observation;
  const memory=observeOffense(state.memory,observation);
  const next=Object.freeze({...state,memory});
- const detail=observation?decideOffense(d,match,state.driveId,memory,limits.offense,state.plans):decideDefense(d,match,limits.defense,state.plans);
+ const detail=observation?decideOffense(d,match,state.driveId,memory,limits.offense,state.plans,experimentalCombatPolicy):decideDefense(d,match,limits.defense,state.plans,experimentalCombatPolicy);
  return {status:detail.action?'selected' as const:'defer' as const,action:detail.action,state:next,detail};
 }
 // One real action only; no automatic end-turn on defer or exception.
@@ -25,6 +26,6 @@ export function experimentalDecision(d:Drive,match:MatchContext,state:Experiment
 export function experimentalStep(d:Drive,match:MatchContext,state:ExperimentalState,limits:ExperimentalLimits){
  const decision=experimentalDecision(d,match,state,limits);
  if(!decision.action)return {...decision,execution:null};
- const execution=executeMacro(d,decision.action,match);
+ const execution=executeMacro(d,decision.action,match,experimentalCombatPolicy);
  return {...decision,execution};
 }
