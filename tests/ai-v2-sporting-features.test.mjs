@@ -7,7 +7,9 @@ const view=()=>({side:0,attackX:25,ball:{kind:'held',player:0},players:[unit(0,0
 test('camp-indexed context, possession and unknown opponent resources',()=>{
  const v=view(),before=JSON.stringify(v),f=sportingFeatures(v);
  assert.equal(f.teams[0].ballDistanceToGoal,15);assert.equal(f.teams[1].ballDistanceToGoal,10);
- assert.equal(f.teams[0].turnsRemaining,5);assert.equal(f.teams[1].turnsRemaining,6);
+ // The active, unfinished turn is still available for sporting decisions.
+ assert.equal(f.teams[0].turnsRemaining,6);assert.equal(f.teams[1].turnsRemaining,6);
+ assert.equal(sportingFeatures({...v,turnover:true}).teams[0].turnsRemaining,5);
  assert.equal(f.teams[0].possession,'own');assert.equal(f.teams[1].possession,'opponent');
  assert.equal(f.teams[0].prone,1);assert.equal(f.teams[1].eligibleNow,null);
  assert.equal(f.teams[1].teamRerollAvailable,null);assert.equal(f.teams[0].reachTruncated,null);

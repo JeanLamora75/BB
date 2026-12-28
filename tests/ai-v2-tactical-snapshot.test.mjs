@@ -27,7 +27,7 @@ test('zero budget preserves geometry and exposes incomplete searches',()=>{
 });
 test('new decision does not reuse prior board and unavailable opponent is explicit',()=>{
  const v=view(),a=new TacticalSnapshotSession(v,new SearchBudget(0)).snapshot(null);
- const b=new TacticalSnapshotSession({...v,bonus:true},new SearchBudget(0)).snapshot(null);
+ const b=new TacticalSnapshotSession({...v,bonus:true,bonusEligible:[0]},new SearchBudget(0)).snapshot(null);
  assert.notEqual(a.geometry,b.geometry);
  assert.equal(b.diagnostics.opponent.available,false);
  assert.equal(b.diagnostics.threatContext,'unavailable');

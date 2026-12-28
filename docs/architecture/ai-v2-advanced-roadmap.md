@@ -630,3 +630,7 @@ Q1.1 : CI 52375825253 ne signale plus que deux TS2367 dans anticipation-tree, co
 
 ### Q2 — premier correctif fonctionnel
 CI 52376443159 : compilation réussie ; suite générale 1009/1028 réussis, 17 échecs, 2 ignorés ; Data Studio 357/372 réussis, 14 échecs, 1 ignoré. Priorité diversité des acteurs après réservation scoring, accès ballon en contexte non normal, réutilisation des ressources non consommées des projections et de la réserve fallback pour une recherche de secours bornée. Aucun end-turn automatique ajouté. Fixture macro-pool complétée avec ballon. Effet sur defer non démontré ; autres anomalies ouvertes, distribution à republier après correction. Aucun test local ni benchmark.
+
+
+### Q2.2 — maintenance des contrats de tests
+CI 52380116466 : 1011 réussis, 15 échecs, 2 ignorés ; les deux tests macro-pool sont rétablis, defer persiste. Mise à jour des assertions cache (tous compteurs nuls), fixture bonusEligible explicite, convention sportive existante incluant le tour actif non terminé avec assertion supplémentaire après turnover. Aucun changement de règle ni de moteur dans ce lot. Résultats à confirmer ; defer et autres anomalies restent ouverts. Aucun test local ni benchmark.
