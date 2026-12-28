@@ -7,7 +7,7 @@ import {buildCollectiveDecision} from './collective-budget.js';
 import type {CombatMacro} from './combat-macros.js';
 import {macroContext,type MacroAction} from './macro-actions.js';
 import {buildAnticipationTree,type TreeLimits} from './anticipation-tree.js';
-import type {PlanProgress} from './collective-plan.js';
+import {recordCollectiveTask,conditionMet,type PlanProgress} from './collective-plan.js';
 
 export type RegenerationLimits=Readonly<{pathExpansions:number;perStatePaths:number;states:number;destinations:number;macros:number;collective:NonNullable<Parameters<typeof buildCollectiveDecision>[5]>}>;
 export function createAnticipationRegenerator(limits:RegenerationLimits){
@@ -38,7 +38,36 @@ export function createAnticipationRegenerator(limits:RegenerationLimits){
 }
 export function buildRegeneratedAnticipation(source:Drive,match:MatchContext,tree:TreeLimits,limits:RegenerationLimits){
  const generator=createAnticipationRegenerator(limits);
+ // Each generated action object belongs to one decision; retain only immutable plan alternatives.
+ const associations=new WeakMap<MacroAction,readonly {plan:PlanProgress;task:string}[]>();
+ function remember(result:ReturnType<typeof generator.regenerate>){
+  const c=result.collective?.decision;
+  if(c)for(const a of result.actions){
+   const links=c.coordinated.filter(x=>x.action===a&&x.reservation.status==='clear').flatMap(x=>{
+    const p=c.registry.plans.find(p=>p.plan.id===x.plan);
+    return p?[{plan:p,task:x.task}]:[];
+   });
+   associations.set(a,links);
+  }
+  return result.actions;
+ }
  const root=generator.regenerate({...source.tacticalView(),match},source.bribes);
- const result=buildAnticipationTree(source,match,root.actions,(view,_depth,outcome)=>generator.regenerate(view,[outcome.bribes[0]!,outcome.bribes[1]!]).actions,tree);
+ const result=buildAnticipationTree(source,match,remember(root),(view,_depth,outcome,previous)=>{
+  const plans:PlanProgress[]=[];
+  for(const link of associations.get(previous)??[]){
+   const spec=link.plan.plan.tasks.find(t=>t.id===link.task)!;
+   if(previous.kind==='end-turn')continue;
+   const actor=view.players.find(p=>p.id===spec.actor);
+   // Only certify observed movement/recovery or completed transfer. Combat
+   // preparations require observable downstream conditions, not a dice label.
+   const dependents=link.plan.plan.tasks.filter(t=>t.dependsOn.includes(spec.id));
+   const ball=view.ball;
+   const success=previous.kind==='move'?actor?.cell===previous.path.destination&&actor.status==='standing'&&(!previous.path.hasBall||ball.kind==='held'&&ball.player===spec.actor):
+    previous.kind==='pass'||previous.kind==='handoff'?ball.kind==='held'&&ball.player===previous.target:
+    dependents.length>0&&dependents.every(t=>t.conditions.every(c=>conditionMet(view,c)));
+   plans.push(recordCollectiveTask(link.plan,link.task,previous,success));
+  }
+  return remember(generator.regenerate(view,[outcome.bribes[0]!,outcome.bribes[1]!],plans));
+ },tree);
  return Object.freeze({...result,regeneration:generator.usage(),rootDiagnostics:root.diagnostics});
 }
