@@ -19,7 +19,9 @@ export function generateTransferMacros(view:TacticalView,pool:ReturnType<typeof 
  const handoffPossible=handoffAvailable&&origins.some(at=>view.players.some(p=>p.side===view.side&&p.status==='standing'&&p.cell!==null&&neighbors(at).includes(p.cell)&&!(ball.kind==='held'&&p.id===ball.player)));
  const balanced=passAvailable&&handoffPossible;
  const quota=(kind:string)=>balanced&&ledger?(kind==='pass'?Math.ceil(initial/2):Math.floor(initial/2)):initial;
- const admit=(kind:string)=>{if((counts[kind]??0)>=Math.min(limit,quota(kind))){omitted++;return false;}if(ledger&&!ledger.take('candidates')){exhausted=true;omitted++;return false;}counts[kind]=(counts[kind]??0)+1;return true;};
+ let redistribution=false;
+ const deferred:(()=>void)[]=[];
+ const admit=(kind:string)=>{if((counts[kind]??0)>=Math.min(limit,redistribution?initial:quota(kind))){omitted++;return false;}if(ledger&&!ledger.take('candidates')){exhausted=true;omitted++;return false;}counts[kind]=(counts[kind]??0)+1;return true;};
  if(context==='normal'&&(passAvailable||handoffAvailable)){
   const enemy=view.side===0?1:0;
   const add=(path:Path,entry:DestinationEntry|null)=>{
@@ -33,15 +35,23 @@ export function generateTransferMacros(view:TacticalView,pool:ReturnType<typeof 
     if(!check())break;
     if(receiver.id===actor.id||receiver.side!==view.side||receiver.status!=='standing'||receiver.cell===null||receiver.cell===path.destination)continue;
     const target=receiver.cell;
-    const handoff=handoffAvailable&&neighbors(path.destination).includes(target)&&admit('handoff');
+    const canHandoff=handoffAvailable&&neighbors(path.destination).includes(target);
     const range=passAvailable?historicalPassRange(path.destination,target):null;
-    const pass=range!==null&&!(view.weather==='blizzard'&&(range==='long'||range==='bomb'))&&admit('pass');
-    if(!handoff&&!pass)continue;
+    const canPass=range!==null&&!(view.weather==='blizzard'&&(range==='long'||range==='bomb'));
+    const emit=(kind:'pass'|'handoff')=>{
+    if(!admit(kind))return;
+    const handoff=kind==='handoff',pass=kind==='pass';
     const common={player:actor.id,path,movementCost:path.spent,movementSuccess:path.success,destination:entry,searchTruncated:entry?.candidate.searchTruncated??false,target:receiver.id,terminalCost:0 as const,receiverZones:zones(projected,enemy,target),receiverActivated:receiver.activated,recoveredBall:view.ball.kind==='loose'};
     if(handoff)actions.push(Object.freeze({...common,kind:'handoff',resource:'handoff',range:null,passThreshold:null,interceptors:Object.freeze([])}));
     if(pass&&range!==null){
      const interceptors=interceptionCandidates(path.destination,target,view.side,projected.players.map(p=>({id:p.id,side:p.side,cell:p.cell,tackle:p.status==='standing'})),HISTORICAL_PASS_CHART.interceptionWidth);
      actions.push(Object.freeze({...common,kind:'pass',resource:'pass',range,passThreshold:passThreshold(actor.player.profile.ag,range,zones(projected,enemy,path.destination),view.weather),interceptors:Object.freeze(interceptors)}));
+    }
+    };
+    for(const kind of ['handoff','pass'] as const){
+     if(kind==='handoff'?!canHandoff:!canPass)continue;
+     if(ledger&&(counts[kind]??0)>=quota(kind)&&deferred.length<initial){deferred.push(()=>emit(kind));continue;}
+     emit(kind);
     }
    }
   };
@@ -55,5 +65,7 @@ export function generateTransferMacros(view:TacticalView,pool:ReturnType<typeof 
    add(path,entry);
   }
  }
+ redistribution=true;
+ for(const emit of deferred){if(!ledger?.remaining('candidates')||!check()){omitted++;continue;}emit();}
  return Object.freeze({actions:Object.freeze(actions),diagnostics:Object.freeze({context,passAvailable,handoffAvailable,rejected,generationOmitted:omitted,generationTruncated:omitted>0||exhausted,searchTruncated:pool.diagnostics.searchTruncated,selectionTruncated:pool.diagnostics.selectionTruncated,passChartQualified:HISTORICAL_PASS_CHART.qualified})});
 }
