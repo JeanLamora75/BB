@@ -515,3 +515,6 @@ Audit match.ts : engagement et retombée communs, bonus V2 historique pour V2X, 
 
 ### V2.38.9.5b — Chandelle
 6d4164d : V2X classe les joueurs éligibles à la chandelle par AG*6 + Catch*4 + MA, départage ID ; mapping roster side*16+index conforme lineup.ts. V1/V2 gardent ordre ID. Contrat highKick vérifié dans kickoff-spatial.ts (case libre, joueur non marqué, camp réceptionnaire). Score provisoire sans calcul exact réception ni protection après déplacement. Surprise et défense parfaite restent politiques historiques sans choix supplémentaire. Bonus reste V2 historique, à traiter .5c. Aucun test/build/benchmark/web.
+
+### V2.38.9.5c — Bonus V2X autonome
+Audit index.ts : V2 termine systématiquement bonus sans action. 91d32fe : contrôleur bonus indépendant, acteurs debout éligibles, chemins conservateurs locaux, succès 1, pas simples, destination hors zones adverses à <=2 du ballon libre/aérien, gain distance, priorité case de retombée, révision après activation, limite 11, budget chemins partagé, endTurn réglementaire. 827f1b1 : raccord simulateMatch V2X seulement, expansions comptées, contrôle phase. Limites : aucun bloc/blitz encore, pas de diagnostic dédié ni ledger huit dimensions, vérifier représentation ballon et turnover/finishAction dans Drive, tests non exécutés. Suite .5d combat bonus et validation contrat. Aucun build/test/benchmark/web.
