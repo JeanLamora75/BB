@@ -1,3 +1,4 @@
+import type {ComputationBudget} from './computation-budget.js';
 import type {CombatPolicy} from './combat-policy.js';
 import type {Drive} from '../../match/drive.js';
 import {SearchBudget,type MatchContext,type TacticalView} from '../paths.js';
@@ -13,7 +14,7 @@ import {macroContext,type MacroAction} from './macro-actions.js';
 import {buildAnticipationTree,type TreeLimits} from './anticipation-tree.js';
 import {recordCollectiveTask,conditionMet,type PlanProgress} from './collective-plan.js';
 
-export type RegenerationLimits=Readonly<{pathExpansions:number;perStatePaths:number;states:number;destinations:number;macros:number;collective:NonNullable<Parameters<typeof buildCollectiveDecision>[5]>}>;
+export type RegenerationLimits=Readonly<{ledger?:ComputationBudget;pathExpansions:number;perStatePaths:number;states:number;destinations:number;macros:number;collective:NonNullable<Parameters<typeof buildCollectiveDecision>[5]>}>;
 export type CandidateEnrichment=(view:TacticalView,actions:readonly MacroAction[],entries:readonly DestinationEntry[],combat:readonly CombatMacro[],transfers:readonly TransferMacro[],snapshot:ReturnType<TacticalSnapshotSession['snapshot']>)=>Readonly<{preferred:readonly MacroAction[];plans:readonly PlanProgress[];incomplete:boolean}>;
 // Preserve existing progress before newly generated alternatives with the same ID.
 export function mergeAnticipationPlans(existing:readonly PlanProgress[],generated:readonly PlanProgress[]){
@@ -36,8 +37,8 @@ export function createAnticipationRegenerator(limits:RegenerationLimits,enrich?:
   const ball=view.ball,anchor=ball.kind==='held'?view.players.find(p=>p.id===ball.player)?.cell??null:ball.kind==='loose'?ball.cell:null;
   const snapshot=snapshots.snapshot(view,budget,anchor);
   paths+=budget.used;
-  const destinations=buildDestinationPool(view,snapshot,limits.destinations);
-  const macros=buildMacroPool(view,destinations,limits.macros,bribes);
+  const destinations=buildDestinationPool(view,snapshot,limits.destinations,limits.ledger);
+  const macros=buildMacroPool(view,destinations,limits.macros,bribes,limits.macros,limits.ledger);
   const combat=macros.actions.filter((a):a is CombatMacro=>(a.kind==='block'||a.kind==='blitz')&&'plan' in a);
   const transfers=macros.actions.filter((a):a is TransferMacro=>(a.kind==='pass'||a.kind==='handoff')&&'receiverZones' in a);
   const extra=enrich?.(view,macros.actions,destinations.entries,combat,transfers,snapshot);
