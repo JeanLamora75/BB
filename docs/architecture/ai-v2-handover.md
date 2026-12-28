@@ -463,3 +463,7 @@ tests/ai-v2-redistribution.test.mjs 7bcb49fa : cinq tests (réception arrière e
 ### V2.27.2 — Validation groupée, correction en cours
 
 Premier build utilisateur TS2339 SKILLS.Guard absent ; correction c83ec100 retire référence sans modifier LRB6. Deuxième build réussi, distribution 8734ed994b47, 100 tests, 99 réussis, 1 échec, 0 ignoré, 6687 ms. Échec défense ligne 222 déplacement longitudinal bloqueur : score de position plafonné à zéro hors bande cible, incitation longitudinale perdue. complementary.ts 47b76e77 remplace score tronqué par distance pondérée négative au placement cible, conserve pénalité axe central et bonus contact. Test inchangé. Correction non exécutée, nouvelle validation groupée requise avant benchmark. Aucun benchmark lancé.
+
+### V2.27.2 — Validation technique réussie
+
+Rapports utilisateur build(4).txt et tests-v2(4).txt : compilation et distribution vérifiées 4e80b64a194a, cache hors ligne 59 ressources ; 100/100 tests réussis, zéro échec/ignoré/annulé, 6532.2229 ms. Correction bloqueur 47b76e77 confirmée. Validation technique V2 réussie sur suite existante, non-régression V1 couverte par tests dédiés. Participation réelle >=80%, qualité sportive et performance match non encore démontrées. Prochain V2.27.3 benchmark préliminaire comparatif, sur autorisation utilisateur.
