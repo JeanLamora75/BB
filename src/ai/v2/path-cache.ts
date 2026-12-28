@@ -4,8 +4,10 @@ import {findPaths,SearchBudget,type TacticalView,type PathResult} from '../paths
 // Projected boards have distinct identities. Never retain across real actions.
 export class DecisionPathCache {
  private readonly entries=new WeakMap<TacticalView,Map<string,Map<number,PathResult>>>();
+ private missCount=0;
  private hitCount=0;
  private savedCount=0;
+ get misses(){return this.missCount;}
  get hits(){return this.hitCount;}
  get savedExpansions(){return this.savedCount;}
  search(view:TacticalView,id:number,budget:SearchBudget,conservative=false,orientation:'objective'|'local'='objective'):PathResult{
@@ -21,6 +23,7 @@ export class DecisionPathCache {
    this.savedCount+=cached.expanded;
    return {...cached,expanded:0};
   }
+  this.missCount++;
   const result=findPaths(view,id,budget,conservative,orientation);
   results.set(limit,result);
   return result;
