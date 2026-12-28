@@ -10,7 +10,7 @@ export type LeafReason='horizon'|'terminal'|'unresolved'|'budget'|'no-actions';
 export type Leaf=Readonly<{kind:'leaf';reason:LeafReason;mass:number;depth:number;outcome:AnticipationOutcome|null}>;
 export type ChanceNode=Readonly<{kind:'chance';action:MacroAction;mass:number;depth:number;branches:readonly Readonly<{probability:number;node:DecisionNode|Leaf}>[];omittedMass:number;frontierOmittedMass:number;drawOmittedMass:number;pendingMass:number}>;
 export type DecisionNode=Readonly<{kind:'decision';mass:number;depth:number;alternatives:readonly ChanceNode[];omittedActions:number;generationIncomplete?:boolean}>;
-export type TreeLimits=Readonly<{depth:number;nodes:number;replays:number;perAction:ProjectionLimits;width?:number;continuations?:number}>;
+export type TreeLimits=Readonly<{depth:number;nodes:number;replays:number;perAction:ProjectionLimits;width?:number;continuations?:number;adaptive?:boolean}>;
 export type CandidateBatch=Readonly<{actions:readonly MacroAction[];incomplete:boolean}>;
 export type ContinuationActions=(view:TacticalView,depth:number,outcome:AnticipationOutcome,previous:MacroAction)=>readonly MacroAction[]|CandidateBatch;
 const EPS=1e-9;
@@ -37,10 +37,25 @@ function severity(r:AnticipationOutcome,reference:TacticalView['side']){
  return !r.settled?4:r.view.scorer!==null&&r.view.scorer!==reference?4:holder&&holder.side!==reference?3:ball.kind==='loose'?2:!r.continuation?1:0;
 }
 
+// Only merge settled terminal leaves with identical evaluator inputs.
+ // Continuations retain distinct regulatory snapshots and plan histories.
+export function mergeTerminalOutcomes(outcomes:Projection['outcomes']){
+ const merged: {probability:number;result:AnticipationOutcome}[]=[];
+ const keys=new Map<string,number>();
+ for(const o of outcomes){
+  const r=o.result;
+  if(!r.settled||r.continuation){merged.push({...o});continue;}
+  const key=JSON.stringify([r.view,r.matchContext,r.phase,r.active,r.matchTerminal,r.scoreIncludesDriveTouchdown,r.rerolls,r.bribes,r.execution,r.events]);
+  const i=keys.get(key);
+  if(i===undefined){keys.set(key,merged.length);merged.push({...o});}
+  else merged[i]!.probability+=o.probability;
+ }
+ return merged;
+}
 export function buildAnticipationTree(source:Drive,match:MatchContext,actions:readonly MacroAction[]|CandidateBatch,nextActions:ContinuationActions,limits:TreeLimits){
  for(const n of [limits.depth,limits.nodes,limits.replays,limits.perAction.replays,limits.perAction.drawsPerReplay,limits.perAction.frontier,limits.width??8,limits.continuations??8])if(!Number.isSafeInteger(n)||n<0)throw new RangeError('Invalid anticipation limit');
  if(limits.depth>3)throw new RangeError('Experimental depth exceeds three');
- let nodes=0,replays=0,continuationsSkipped=0;
+ let nodes=0,replays=0,continuationsSkipped=0,mergedOutcomes=0;
  const reference=source.tacticalView().side;
  const leaf=(reason:LeafReason,mass:number,depth:number,outcome:AnticipationOutcome|null):Leaf=>Object.freeze({kind:'leaf',reason,mass,depth,outcome});
  function decision(project:ProjectedContinuation['project'],batch:readonly MacroAction[]|CandidateBatch,mass:number,depth:number,outcome:AnticipationOutcome|null,nodeCap:number,replayCap:number):DecisionNode|Leaf{
@@ -52,7 +67,8 @@ export function buildAnticipationTree(source:Drive,match:MatchContext,actions:re
   if(!available.length)return leaf('no-actions',mass,depth,outcome);
   nodes++;
   const alternatives:ChanceNode[]=[];
-  const ordered=selectAnticipationActions(available,limits.width??8);
+  const width=limits.adaptive?Math.min(limits.width??8,Math.max(0,nodeCap-nodes-1),Math.max(0,replayCap-replays-1)):limits.width??8;
+  const ordered=selectAnticipationActions(available,width);
   for(let i=0;i<ordered.length;i++){
    const action=ordered[i]!;
    const count=ordered.length-i;
@@ -68,7 +84,8 @@ export function buildAnticipationTree(source:Drive,match:MatchContext,actions:re
    const total=p.outcomes.reduce((s,o)=>s+o.probability,0)+p.omittedMass;
    if(!Number.isFinite(total)||Math.abs(total-1)>EPS)throw new Error('Invalid projection mass');
    const branches: {probability:number;node:DecisionNode|Leaf}[]=[];
-   const ranked=[...p.outcomes].sort((a,b)=>severity(b.result,reference)-severity(a.result,reference)||b.probability-a.probability);
+   const merged=mergeTerminalOutcomes(p.outcomes);mergedOutcomes+=p.outcomes.length-merged.length;
+   const ranked=merged.sort((a,b)=>severity(b.result,reference)-severity(a.result,reference)||b.probability-a.probability);
    const expandable=ranked.filter(o=>o.result.settled&&o.result.continuation).slice(0,limits.continuations??8);
    let remainingBranches=expandable.length;
    for(const o of ranked){
@@ -92,5 +109,5 @@ export function buildAnticipationTree(source:Drive,match:MatchContext,actions:re
   return Object.freeze({kind:'decision',mass,depth,alternatives:Object.freeze(alternatives),omittedActions:available.length-alternatives.length,generationIncomplete});
  }
  const root=decision((action,budget)=>projectContinuableAction(source,action,budget,match),actions,1,0,null,limits.nodes,limits.replays);
- return Object.freeze({root,usage:Object.freeze({expandedNodes:nodes,replays,continuationsSkipped}),reference});
+ return Object.freeze({root,usage:Object.freeze({expandedNodes:nodes,replays,continuationsSkipped,mergedOutcomes}),reference});
 }
