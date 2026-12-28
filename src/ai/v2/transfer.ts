@@ -7,13 +7,13 @@ import {DecisionPathCache} from './path-cache.js';
 import {eligible,zones,type TacticalView,type Path,SearchBudget} from '../paths.js';
 export type TransferDecision=({kind:'pass'}|{kind:'handoff'})&{intention:'ADVANCE_BALL';player:number;target:number;success:number;advance:number};
 const chance=(n:number,retry:boolean)=>{const p=Math.max(0,Math.min(1,(7-n)/6));return retry?1-(1-p)**2:p;};
-export function chooseTransfer(v:TacticalView,budget:SearchBudget,direct?:Path):TransferDecision|null{
+export function chooseTransfer(v:TacticalView,budget:SearchBudget,direct?:Path,preferredReceiver?:number):TransferDecision|null{
  if(v.blocked||v.turnover||v.activation||v.bonus||v.ball.kind!=='held')return null;
  const id=v.ball.player,a=v.players.find(p=>p.id===id);
  if(!a||!eligible(v,a)||a.status!=='standing'||a.cell===null)return null;
  const from=a.cell,enemy=v.side===0?1:0,dist=(c:number)=>Math.abs(coords(c)[0]-v.attackX);
  let best:TransferDecision|null=null,bestValue=-Infinity;
- for(const b of v.players.filter(p=>p.id!==id&&p.side===v.side&&p.status==='standing'&&p.cell!==null).sort((a,b)=>a.id-b.id)){
+ for(const b of v.players.filter(p=>p.id!==id&&(preferredReceiver===undefined||p.id===preferredReceiver)&&p.side===v.side&&p.status==='standing'&&p.cell!==null).sort((a,b)=>a.id-b.id)){
   if(!budget.take())break;
   const to=b.cell!,advance=dist(from)-dist(to);
   if(advance<1||zones(v,enemy,to)>0||direct&&dist(to)>=dist(direct.destination))continue;
