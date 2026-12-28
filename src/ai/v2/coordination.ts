@@ -87,7 +87,7 @@ export function chooseCorridor(view:TacticalView,carrierId:number,baseline:numbe
    for(const route of routes.paths){
     if(!budget.take())break;
     const gain=distance(origin)-distance(route.destination);
-    if(route.hasBall&&route.success===1&&route.steps.some(s=>s.kind!=='stand'&&s.to===p.cell)&&gain>bestGain){
+    if(route.hasBall&&route.success===1&&route.steps.some(s=>s.kind!=='stand'&&s.to===p.cell)&&gain>bestGain&&zones(projected,view.side===0?1:0,route.destination)===0){
      bestGain=gain;best={path,destination:route.destination};
     }
    }
