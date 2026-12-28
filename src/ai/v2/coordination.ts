@@ -60,3 +60,36 @@ export function choosePostProgressSupport(view:TacticalView,budget:SearchBudget,
  if(!carrier||carrier.cell===null)return null;
  return chooseSupport(view,{player:id,destination:carrier.cell,steps:[],spent:0,success:1,hasBall:true},budget,diagnostic);
 }
+
+// Clear an allied obstruction immediately ahead of the carrier. Verify a
+// strictly better certain carrier route on the projected board.
+export function chooseCorridor(view:TacticalView,carrierId:number,baseline:number,budget:SearchBudget):{path:Path;destination:number}|null {
+ const carrier=view.players.find(p=>p.id===carrierId);
+ if(!carrier||carrier.cell===null||!eligible(view,carrier)||carrier.status!=='standing')return null;
+ const distance=(at:number)=>Math.abs(coords(at)[0]-view.attackX);
+ const origin=carrier.cell;
+ const blockers=view.players.filter(p=>p.id!==carrierId&&eligible(view,p)&&neighbors(origin).includes(p.cell!)&&distance(p.cell!)<distance(origin)).sort((a,b)=>a.id-b.id);
+ let best:{path:Path;destination:number}|null=null,bestGain=baseline;
+ for(const p of blockers){
+  if(budget.remaining<4)break;
+  const local=new SearchBudget(Math.floor(budget.remaining/3));
+  const paths=findPaths(view,p.id,local,true,'local');
+  for(let n=0;n<local.used;n++)budget.take();
+  for(const path of paths.paths){
+   if(budget.remaining<3||!budget.take())break;
+   if(path.success!==1||path.hasBall||path.destination===p.cell||distance(path.destination)<distance(origin)&&neighbors(origin).includes(path.destination))continue;
+   const projected:TacticalView={...view,players:view.players.map(q=>q.id===p.id?{...q,cell:path.destination,status:'standing' as const,activated:true}:q)};
+   const check=new SearchBudget(Math.floor(budget.remaining/2));
+   const routes=findPaths(projected,carrierId,check,true);
+   for(let n=0;n<check.used;n++)budget.take();
+   for(const route of routes.paths){
+    if(!budget.take())break;
+    const gain=distance(origin)-distance(route.destination);
+    if(route.hasBall&&route.success===1&&route.steps.some(s=>s.kind!=='stand'&&s.to===p.cell)&&gain>bestGain){
+     bestGain=gain;best={path,destination:route.destination};
+    }
+   }
+  }
+ }
+ return best;
+}
