@@ -170,3 +170,19 @@ test('V2 complementary contact block targets a non-carrier within budget',()=>{
  v.players[2].activated=false;v.players[2].player.profile.st=2;
  assert.equal(chooseAttritionBlock(v,new SearchBudget(10)),undefined);
 });
+
+import {chooseReposition} from '../dist/ai/v2/complementary.js';
+test('V2 complementary movement stands up or safely approaches play',()=>{
+ const p={id:0,side:0,cell:cell(2,7),status:'prone',activated:false,player:{profile:{ma:6,ag:3,st:3,skills:[]}}};
+ const v={...view(20),blocked:false,turnover:false,activation:null,players:[...view(20).players,p]};
+ const stand=chooseReposition(v,new SearchBudget(1));
+ assert.equal(stand?.intention,'STAND_UP');assert.deepEqual(stand.path.steps,[{kind:'stand'}]);
+ p.status='standing';
+ const move=chooseReposition(v,new SearchBudget(20));
+ assert.equal(move?.intention,'REPOSITION');assert.equal(move.path.success,1);assert.equal(move.path.steps.length,1);
+ assert.equal(chooseReposition(v,new SearchBudget(0)),undefined);
+ p.cell=cell(19,7);
+ assert.equal(chooseReposition(v,new SearchBudget(20)),undefined);
+ p.cell=cell(2,7);p.activated=true;
+ assert.equal(chooseReposition(v,new SearchBudget(20)),undefined);
+});
