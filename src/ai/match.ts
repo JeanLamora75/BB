@@ -22,12 +22,18 @@ export function autoSetup(available:readonly number[],physical:Side):Placement[]
  const result=[...available].sort((a,b)=>a-b).slice(0,11).map((id,i)=>{const [x,y]=formation[i]!;return {id,cell:cell(physical===0?x:25-x,y)};});
  validateSetup(physical,available.length,result.map(p=>p.cell));return result;
 }
-export function settleLanding(d:Drive):void{
+export function settleLanding(d:Drive,experimentalReceiver=false):void{
  for(let i=0;d.landingActive&&i<2048;i++){
   if(d.pending){settleDice(d);continue;}
   const choices=[...d.touchbackOptions()];
   if(!choices.length)throw new Error('Retombée sans décision disponible');
-  choices.sort((a,b)=>{const score=(id:number)=>{const p=d.player(id);return (p.status==='standing'?100:0)+p.player.profile.ag*3+p.player.profile.ma+Number(p.player.profile.skills.includes(SKILLS.SureHands))*2;};return score(b)-score(a)||a-b;});
+  choices.sort((a,b)=>{const score=(id:number)=>{const p=d.player(id);const profile=p.player.profile;
+   if(experimentalReceiver&&p.cell!==null){
+    const view=d.tacticalView();
+    const pressure=view.players.filter(q=>q.side!==p.side&&q.status==='standing'&&q.cell!==null&&neighbors(p.cell!).includes(q.cell)).length;
+    return (p.status==='standing'?100:0)+profile.ag*3+profile.ma+Number(profile.skills.includes(SKILLS.SureHands))*2-4*pressure;
+   }
+   return (p.status==='standing'?100:0)+profile.ag*3+profile.ma+Number(profile.skills.includes(SKILLS.SureHands))*2;};return score(b)-score(a)||a-b;});
   d.awardTouchback(choices[0]!);
  }
  if(d.landingActive)throw new Error('Limite retombée');
@@ -80,7 +86,7 @@ export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,
    continue;
   }
   const d=s.drive;if(!d)throw new Error('Drive absent');
-  if(d.landingActive){settleLanding(d);continue;}
+  if(d.landingActive){settleLanding(d,versions[s.receiver]==='V2X');continue;}
   const half=s.half,turnCounters=s.turns;
   const tactic=active?.[d.side];
   const matchContext={half,turns:turnCounters,score:s.score,turnsPerHalf,...(tactic?{tactic}:{})};
