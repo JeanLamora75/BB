@@ -32,7 +32,7 @@ export function tacticalFallback(view:TacticalView,scope:ComputationBudget,bribe
   let value=0;
   if(a.kind==='move'&&a.outcomes.includes('touchdown'))value=100*p;
   else if(a.kind==='move'&&a.outcomes.includes('recover'))value=80*p;
-  else if(a.kind==='move'&&a.path.hasBall&&entry&&entry.candidate.progress>0)value=30*p+entry.candidate.progress;
+  else if(a.kind==='move'&&a.path.hasBall&&entry&&entry.candidate.progress>0&&p>=0.9)value=30*p+entry.candidate.progress;
   else if(a.kind==='move'&&p>=0.9){
    if(a.path.hasBall&&entry?.carrier){
     const c=entry.carrier;
@@ -43,10 +43,10 @@ export function tacticalFallback(view:TacticalView,scope:ComputationBudget,bribe
     const improvement=Math.max(0,...entry.support.blockChanges.map(b=>b.after-b.before));
     if(improvement>0&&entry.support.protectionGain>=0)value=Math.max(value,p*(8+3*improvement));
    }
-   if(entry?.support?.roles.some(r=>r==='protect-carrier'||r==='clear-carrier-lane'))value=12*p;
+   if(entry?.support?.roles.some(r=>r==='protect-carrier'||r==='clear-carrier-lane'))value=Math.max(value,12*p);
    if(entry?.defense?.roles.some(r=>r==='pressure-carrier'||r==='mark-receiver'||r==='screen'))value=Math.max(value,10*p);
    if(ball.kind==='loose'&&anchor!==null&&distance(a.path.destination,anchor)<distance(actor.cell,anchor))value=Math.max(value,9*p);
-   if(a.outcomes.includes('stand'))value=Math.max(value,5*p);
+   if(a.outcomes.includes('stand')&&!a.path.hasBall)value=Math.max(value,5*p);
    if(!a.path.hasBall&&holder?.cell!=null&&holder.side===view.side&&distance(a.path.destination,holder.cell)<distance(actor.cell,holder.cell)&&distance(a.path.destination,holder.cell)<=2&&entry?.candidate.enemyZones===0)value=Math.max(value,7*p);
   }
   else if((a.kind==='block'||a.kind==='blitz')&&'plan' in a&&'terminalGfiSuccessWithoutReroll' in a){
@@ -66,7 +66,7 @@ export function tacticalFallback(view:TacticalView,scope:ComputationBudget,bribe
   else if((a.kind==='pass'||a.kind==='handoff')&&'receiverZones' in a&&'interceptors' in a){
    const receiver=view.players.find(t=>t.id===a.target);
    if(receiver&&receiver.cell!==null&&a.path.hasBall&&a.receiverZones===0&&a.interceptors.length===0){
-    const gain=Math.abs(coords(actor.cell)[0]-view.attackX)-Math.abs(coords(receiver.cell)[0]-view.attackX);
+    const gain=Math.abs(coords(a.path.destination)[0]-view.attackX)-Math.abs(coords(receiver.cell)[0]-view.attackX);
     // Conservative ranking proxy, not a calibrated transfer probability.
     const enemy=view.side===0?1:0;
     const originZones=snapshot.geometry.cells[a.path.destination]!.zones[enemy].length;
