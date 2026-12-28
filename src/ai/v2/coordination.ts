@@ -1,4 +1,5 @@
 import {coords,neighbors} from '../../index.js';
+import {DecisionPathCache} from './path-cache.js';
 import {zones,eligible,findPaths,SearchBudget,type Path,type TacticalView} from '../paths.js';
 
 export type SupportGeometry=Readonly<{
@@ -27,7 +28,7 @@ export function assessSupport(view:TacticalView,carrierId:number,destination:num
  return {destination,adjacentEnemies:zones(projected,enemy,destination),occupiedCorners,openCorners,coveredApproaches,exposedApproaches:approaches.length-coveredApproaches};
 }
 
-export function chooseSupport(view:TacticalView,carrier:Path,budget:SearchBudget,diagnostic?:{truncated:boolean}):Path|null {
+export function chooseSupport(view:TacticalView,carrier:Path,budget:SearchBudget,diagnostic?:{truncated:boolean},cache=new DecisionPathCache()):Path|null {
  const base=assessSupport(view,carrier.player,carrier.destination);
  if(base.exposedApproaches===0||base.openCorners.length===0)return null;
  const reserved=new Set([carrier.destination,...carrier.steps.flatMap(s=>s.kind==='stand'?[]:[s.to])]);
@@ -36,7 +37,7 @@ export function chooseSupport(view:TacticalView,carrier:Path,budget:SearchBudget
  for(let i=0;i<units.length&&budget.remaining>=2;i++){
   const p=units[i]!;
   const local=new SearchBudget(Math.max(1,Math.floor(budget.remaining/(units.length-i)/2)));
-  const paths=findPaths(view,p.id,local,true,'local');
+  const paths=cache.search(view,p.id,local,true,'local');
   if(diagnostic&&paths.exhausted)diagnostic.truncated=true;
   for(let n=0;n<local.used;n++)budget.take();
   for(const path of paths.paths){
@@ -53,17 +54,17 @@ export function chooseSupport(view:TacticalView,carrier:Path,budget:SearchBudget
 }
 
 // Support the actual carrier after its activation, not a hypothetical route.
-export function choosePostProgressSupport(view:TacticalView,budget:SearchBudget,diagnostic:{truncated:boolean}):Path|null {
+export function choosePostProgressSupport(view:TacticalView,budget:SearchBudget,diagnostic:{truncated:boolean},cache=new DecisionPathCache()):Path|null {
  if(view.blocked||view.turnover||view.activation||view.bonus||view.ball.kind!=='held')return null;
  const id=view.ball.player;
  const carrier=view.players.find(p=>p.id===id&&p.side===view.side&&p.activated&&p.status==='standing');
  if(!carrier||carrier.cell===null)return null;
- return chooseSupport(view,{player:id,destination:carrier.cell,steps:[],spent:0,success:1,hasBall:true},budget,diagnostic);
+ return chooseSupport(view,{player:id,destination:carrier.cell,steps:[],spent:0,success:1,hasBall:true},budget,diagnostic,cache);
 }
 
 // Clear an allied obstruction immediately ahead of the carrier. Verify a
 // strictly better certain carrier route on the projected board.
-export function chooseCorridor(view:TacticalView,carrierId:number,baseline:number,budget:SearchBudget):{path:Path;destination:number}|null {
+export function chooseCorridor(view:TacticalView,carrierId:number,baseline:number,budget:SearchBudget,cache=new DecisionPathCache()):{path:Path;destination:number}|null {
  if(view.blocked||view.turnover||view.activation||view.bonus||view.ball.kind!=='held'||view.ball.player!==carrierId)return null;
  const carrier=view.players.find(p=>p.id===carrierId);
  if(!carrier||carrier.cell===null||!eligible(view,carrier)||carrier.status!=='standing')return null;
@@ -74,7 +75,7 @@ export function chooseCorridor(view:TacticalView,carrierId:number,baseline:numbe
  for(const p of blockers){
   if(budget.remaining<4)break;
   const local=new SearchBudget(Math.floor(budget.remaining/3));
-  const paths=findPaths(view,p.id,local,true,'local');
+  const paths=cache.search(view,p.id,local,true,'local');
   for(let n=0;n<local.used;n++)budget.take();
   for(const path of paths.paths){
    if(budget.remaining<3||!budget.take())break;
