@@ -54,6 +54,10 @@ export function summarizeCampaign(plan:CampaignPlan,results:readonly CampaignRes
  for(const r of results){
   if(!expected.has(r.id)||seen.has(r.id))throw Error('Résultat inattendu ou dupliqué : '+r.id);
   if(r.status==='success'&&(r.score.length!==2||r.score.some(n=>!Number.isInteger(n)||n<0)))throw Error('Score invalide : '+r.id);
+  const config=expected.get(r.id)!.config;
+  if(r.status==='success'&&config.versions?.includes('V2X')){
+   for(const values of [r.v2xCombatBudgetRefusals,r.v2xTurns])if(!values||values.length!==2||values.some(n=>!Number.isSafeInteger(n)||n<0))throw Error('Diagnostics V2X manquants ou invalides : '+r.id);
+  }
   seen.set(r.id,r);
  }
  // Signed difference between candidate and opponent match points: win +1, draw 0, loss -1.
