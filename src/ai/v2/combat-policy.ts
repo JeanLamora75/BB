@@ -1,3 +1,4 @@
+import type {ComputationBudget} from './computation-budget.js';
 import type {Drive,Retry} from '../../match/drive.js';
 import type {MatchContext,Path} from '../paths.js';
 import {SearchBudget} from '../paths.js';
@@ -15,7 +16,7 @@ export type CombatPolicy=Readonly<{
  block?:(context:Readonly<{retry:ReturnType<typeof retryContext>;faces:readonly number[];chooser:0|1;choices:readonly BlockChoice[];truncated:boolean}>)=>BlockChoice|'reroll'|null;
  bribe?:(context:ReturnType<typeof bribeContext>)=>boolean|null;
  continuation?:(context:ReturnType<typeof blitzContinuation>)=>Path|null;
- pushBudget?:number;pathBudget?:number;
+ pushBudget?:number;pathBudget?:number;continuationLedger?:ComputationBudget;
 }>;
 export function policyRetry(d:Drive,m:MacroAction,match:MatchContext|undefined,policy:CombatPolicy):Retry|null{
  if(d.pending&&d.pending.roll>=d.pending.required)return 'decline';
@@ -43,7 +44,10 @@ export function policyBlock(d:Drive,m:MacroAction,match:MatchContext|undefined,p
 }
 export function policyContinuation(d:Drive,policy:CombatPolicy):Path|null{
  if(!policy.continuation)return null;
- const c=blitzContinuation(d.tacticalView(),new SearchBudget(policy.pathBudget??256));
+ const ledger=policy.continuationLedger;
+ const budget=new SearchBudget(Math.min(policy.pathBudget??256,ledger?.remaining('paths')??Number.MAX_SAFE_INTEGER));
+ if(budget.remaining===0)return null;
+ const c=(()=>{try{return blitzContinuation(d.tacticalView(),budget);}finally{if(ledger&&!ledger.take('paths',budget.used))throw new Error('Continuation exceeded allowance');}})();
  if(!c.available)return null;
  const selected=policy.continuation(c);
  if(selected===null)return null;
