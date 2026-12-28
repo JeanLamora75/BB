@@ -8,7 +8,7 @@ export function exploreProjection<T>(source:Drive,run:(fork:Drive,clock?:TurnClo
  const root=source.forkForProjection(0);
  const queue:Branch[]=[{script:[],mass:1}];
  const outcomes:{probability:number;result:T}[]=[];
- let replays=0,omitted=0,completed=0;
+ let replays=0,frontierOmitted=0,drawOmitted=0,completed=0;
  while(queue.length&&replays<limits.replays){
   queue.sort((a,b)=>b.mass-a.mass);
   const branch=queue.shift()!;
@@ -20,14 +20,15 @@ export function exploreProjection<T>(source:Drive,run:(fork:Drive,clock?:TurnClo
    const result=run(fork,clock);rng.assertConsumed();
    outcomes.push(Object.freeze({probability:branch.mass,result}));completed+=branch.mass;
   }catch(e){
-   if(e instanceof ProjectionDrawLimit){omitted+=branch.mass;continue;}
+   if(e instanceof ProjectionDrawLimit){drawOmitted+=branch.mass;continue;}
    if(!(e instanceof ProjectionDrawRequired))throw e;
    const mass=branch.mass/e.domain;
    const count=Math.min(e.domain,Math.max(0,limits.frontier-queue.length));
    for(let value=0;value<count;value++)queue.push({script:[...branch.script,{domain:e.domain,value}],mass});
-   omitted+=(e.domain-count)*mass;
+   frontierOmitted+=(e.domain-count)*mass;
   }
  }
+ const omitted=frontierOmitted+drawOmitted;
  const pending=queue.reduce((sum,b)=>sum+b.mass,0);
- return Object.freeze({outcomes:Object.freeze(outcomes),replays,completedMass:completed,omittedMass:omitted+pending,frontierOmittedMass:omitted,pendingMass:pending,complete:omitted===0&&queue.length===0});
+ return Object.freeze({outcomes:Object.freeze(outcomes),replays,completedMass:completed,omittedMass:omitted+pending,frontierOmittedMass:frontierOmitted,drawOmittedMass:drawOmitted,pendingMass:pending,complete:omitted===0&&queue.length===0});
 }
