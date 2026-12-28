@@ -22,7 +22,7 @@ export function experimentalDecision(d:Drive,match:MatchContext,state:Experiment
  const memory=observeOffense(state.memory,observation);
  const next=Object.freeze({...state,memory});
  const ledger=parent??(limits.budget?new ComputationBudget(limits.budget):null);
- const fallback=ledger?.child(limits.fallback??{paths:256,states:1,candidates:64});
+ const fallback=ledger?.child(limits.fallback??{paths:256,states:1,candidates:64,checks:256});
  try{
   const run=<T extends OffensiveLimits|DefensiveLimits>(configured:T,decide:(bounded:T)=>ReturnType<typeof decideOffense>|ReturnType<typeof decideDefense>)=>{
    if(!ledger)return decide(configured);
