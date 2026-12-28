@@ -2,6 +2,8 @@ name: BB shared references qualification
 on:
   push:
     branches: [refactor/shared-references, feature/races-morphology-pl07, main]
+    paths-ignore:
+      - 'docs/architecture/ai-v2-advanced-roadmap.md'
   pull_request:
     branches: [main]
     paths:
@@ -10,6 +12,9 @@ on:
       - '.github/workflows/shared-references-qualification.yml'
       - 'src/shared-references.generated.ts'
       - 'scripts/shared-references.mjs'
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:

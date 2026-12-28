@@ -20,6 +20,9 @@ on:
       - 'data/references/**'
       - '.github/workflows/bb-clean-05.yml'
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:

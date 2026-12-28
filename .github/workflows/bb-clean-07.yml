@@ -32,6 +32,9 @@ on:
       - 'scripts/portraits/v2/requirements-contracts.txt'
       - '.github/workflows/bb-clean-07.yml'
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
