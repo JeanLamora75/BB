@@ -1,10 +1,11 @@
+import type {ComputationBudget} from './computation-budget.js';
 import {coords,neighbors} from '../../index.js';
 import {eligible,type TacticalView} from '../paths.js';
 import {macroContext,validMacroPath,type DestinationEntry} from './macro-actions.js';
 import {createCollectivePlan,type CollectiveTask,type PlanProgress} from './collective-plan.js';
 
 export type OpeningCandidate=Readonly<{plan:PlanProgress;preparation:DestinationEntry;obstacle:number|null;laneCell:number;diceGain:number;conditional:true}>;
-export function generateCollectiveOpenings(view:TacticalView,entries:readonly DestinationEntry[],limit=64){
+export function generateCollectiveOpenings(view:TacticalView,entries:readonly DestinationEntry[],limit=64,ledger?:ComputationBudget){
  if(!Number.isSafeInteger(limit)||limit<0)throw new RangeError('Invalid opening limit');
  const out:OpeningCandidate[]=[];
  if(macroContext(view)!=='normal'||!view.match||view.ball.kind!=='held')return {candidates:out,omitted:0};
@@ -20,10 +21,12 @@ export function generateCollectiveOpenings(view:TacticalView,entries:readonly De
   out.push(Object.freeze({plan,preparation:entry,obstacle:target,laneCell,diceGain:gain,conditional:true}));
  };
  for(const entry of entries){
+  if(ledger&&!ledger.take('checks'))break;
   const c=entry.candidate,s=entry.support;
   if(!s||c.player===holder||c.path.hasBall||!validMacroPath(view,c.path))continue;
   if(s.clearedForwardCell!==null&&forward(s.clearedForwardCell))add(entry,s.clearedForwardCell,null,null,0);
   for(const b of s.blockChanges){
+  if(ledger&&!ledger.take('checks'))break;
    if(b.after<=b.before||b.attacker===holder||b.attacker===c.player)continue;
    const a=view.players.find(p=>p.id===b.attacker),t=view.players.find(p=>p.id===b.target);
    if(!a||!t||!eligible(view,a)||a.status!=='standing'||a.cell===null||t.side===view.side||t.status!=='standing'||t.cell===null||!forward(t.cell)||!neighbors(a.cell).includes(t.cell))continue;
