@@ -14,7 +14,8 @@ export function tacticalFallback(view:TacticalView,scope:ComputationBudget,bribe
  const limit=Math.min(32,Math.floor(scope.remaining('candidates')/2));
  if(!limit)return null;
  // Count retained destinations and macros, not upstream scans.
- const destinations=buildDestinationPool(view,snapshot,limit,scope);
+ const destinationScope=scope?.child({candidates:Math.floor(scope.remaining('candidates')/3),checks:Math.floor(scope.remaining('checks')/3)});
+  const destinations=(()=>{try{return buildDestinationPool(view,snapshot,limit,destinationScope);}finally{destinationScope?.close();}})();
  const pool=buildMacroPool(view,destinations,limit,bribes,limit,scope);
  const active=pool.actions.filter(a=>a.kind!=='end-turn');
 
