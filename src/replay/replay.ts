@@ -43,7 +43,7 @@ export class ReplayRecorder{
 }
 export type ReplayEnvelope={
  schema:'bb-replay-v1';eventVersion:1;coverage:'command-boundaries'|'observed-transitions';
- metadata:{teams:readonly [Team,Team];levels:readonly [Level,Level];seed:number;firstReceiver:Side;turnsPerHalf?:number;config:typeof AI_CONFIG;aiVersions?:readonly [AiVersion,AiVersion];v2EffectiveBudgets?:readonly [number,number];experimentalPreset?:typeof EXPERIMENTAL_PRESET;experimentalLimits?:readonly (ReturnType<typeof experimentalLimits>|null)[]};
+ metadata:{teams:readonly [Team,Team];levels:readonly [Level,Level];seed:number;firstReceiver:Side;turnsPerHalf?:number;config:typeof AI_CONFIG;aiVersions?:readonly [AiVersion,AiVersion];v2EffectiveBudgets?:readonly [number,number];experimentalPreset?:string;experimentalLimits?:readonly (ReturnType<typeof experimentalLimits>|null)[]};
  j0:{score:readonly number[];statistics:MatchDiagnostic['statistics']};
  j1:readonly Event[];j2:{events:readonly Event[];frames:readonly ReplayFrame[];deltas?:readonly ReplayDelta[]};
  j3:readonly MatchTurnDiagnostic[];
@@ -61,6 +61,15 @@ export function makeReplay(teams:readonly [Team,Team],levels:readonly [Level,Lev
 /** Independent playback of recorded observations, not a rules re-simulation. */
 export function validateReplay(replay:ReplayEnvelope):void{
  if(replay.schema!=='bb-replay-v1'||replay.eventVersion!==1||!['command-boundaries','observed-transitions'].includes(replay.coverage))throw new Error('Replay incompatible');
+ const {metadata}=replay;
+ if(metadata.aiVersions?.includes('V2X')){
+  if(!Array.isArray(metadata.v2EffectiveBudgets)||metadata.v2EffectiveBudgets.length!==2||metadata.v2EffectiveBudgets.some(n=>!Number.isSafeInteger(n)||n<1))throw new Error('Budgets replay V2X invalides');
+  if(typeof metadata.experimentalPreset!=='string'||!metadata.experimentalPreset||!Array.isArray(metadata.experimentalLimits)||metadata.experimentalLimits.length!==2)throw new Error('Preset replay V2X invalide');
+  if(metadata.experimentalLimits.some((limit,i)=>metadata.aiVersions![i]==='V2X'?(!limit||limit.budget?.paths!==metadata.v2EffectiveBudgets![i]):limit!==null))throw new Error('Limites replay V2X incohérentes');
+  if(!Array.isArray(replay.v2xDiagnostics)||!Array.isArray(replay.v2xBonusDiagnostics))throw new Error('Diagnostics replay V2X absents');
+  for(const d of replay.v2xDiagnostics)if(![0,1].includes(d.side)||metadata.aiVersions[d.side]!=='V2X'||!Number.isSafeInteger(d.combatBudgetRefusals)||d.combatBudgetRefusals<0)throw new Error('Diagnostic replay V2X invalide');
+  canonicalJson({metadata,v2xDiagnostics:replay.v2xDiagnostics,v2xBonusDiagnostics:replay.v2xBonusDiagnostics});
+ }
  const turnsPerHalf=validateTurnsPerHalf(replay.metadata.turnsPerHalf??8);
  const {events,frames}=replay.j2;
  if(replay.coverage==='observed-transitions'){if(!replay.j2.deltas)throw new Error('Transitions absentes');const reconstructed=reconstructReplay(replay.j2.deltas);if(canonicalJson(reconstructed)!==canonicalJson(frames))throw new Error('Transitions incohérentes');}
