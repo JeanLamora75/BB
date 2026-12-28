@@ -11,7 +11,7 @@ export type LeafReason='horizon'|'terminal'|'unresolved'|'budget'|'no-actions';
 export type Leaf=Readonly<{kind:'leaf';reason:LeafReason;mass:number;depth:number;outcome:AnticipationOutcome|null}>;
 export type ChanceNode=Readonly<{kind:'chance';action:MacroAction;mass:number;depth:number;branches:readonly Readonly<{probability:number;node:DecisionNode|Leaf}>[];omittedMass:number;frontierOmittedMass:number;drawOmittedMass:number;pendingMass:number}>;
 export type DecisionNode=Readonly<{kind:'decision';mass:number;depth:number;alternatives:readonly ChanceNode[];omittedActions:number;generationIncomplete?:boolean}>;
-export type TreeLimits=Readonly<{depth:number;nodes:number;replays:number;perAction:ProjectionLimits;width?:number;continuations?:number;adaptive?:boolean}>;
+export type TreeLimits=Readonly<{depth:number;nodes:number;replays:number;draws?:number;perAction:ProjectionLimits;width?:number;continuations?:number;adaptive?:boolean}>;
 export type CandidateBatch=Readonly<{actions:readonly MacroAction[];incomplete:boolean}>;
 export type ContinuationActions=(view:TacticalView,depth:number,outcome:AnticipationOutcome,previous:MacroAction)=>readonly MacroAction[]|CandidateBatch;
 const EPS=1e-9;
@@ -54,9 +54,9 @@ export function mergeTerminalOutcomes(outcomes:Projection['outcomes']){
  return merged;
 }
 export function buildAnticipationTree(source:Drive,match:MatchContext,actions:readonly MacroAction[]|CandidateBatch,nextActions:ContinuationActions,limits:TreeLimits,policy?:CombatPolicy){
- for(const n of [limits.depth,limits.nodes,limits.replays,limits.perAction.replays,limits.perAction.drawsPerReplay,limits.perAction.frontier,limits.width??8,limits.continuations??8])if(!Number.isSafeInteger(n)||n<0)throw new RangeError('Invalid anticipation limit');
+ for(const n of [limits.depth,limits.nodes,limits.replays,limits.draws??0,limits.perAction.replays,limits.perAction.drawsPerReplay,limits.perAction.frontier,limits.width??8,limits.continuations??8])if(!Number.isSafeInteger(n)||n<0)throw new RangeError('Invalid anticipation limit');
  if(limits.depth>3)throw new RangeError('Experimental depth exceeds three');
- let nodes=0,replays=0,continuationsSkipped=0,mergedOutcomes=0;
+ let nodes=0,replays=0,draws=0,continuationsSkipped=0,mergedOutcomes=0;
  const reference=source.tacticalView().side;
  const leaf=(reason:LeafReason,mass:number,depth:number,outcome:AnticipationOutcome|null):Leaf=>Object.freeze({kind:'leaf',reason,mass,depth,outcome});
  function decision(project:ProjectedContinuation['project'],batch:readonly MacroAction[]|CandidateBatch,mass:number,depth:number,outcome:AnticipationOutcome|null,nodeCap:number,replayCap:number):DecisionNode|Leaf{
@@ -80,8 +80,8 @@ export function buildAnticipationTree(source:Drive,match:MatchContext,actions:re
    const allowance=Math.min(limits.perAction.replays,localReplays-replays);
    if(!allowance)break;
    nodes++;
-   const p=project(action,{...limits.perAction,replays:allowance});
-   replays+=p.replays;
+   const p=project(action,{...limits.perAction,replays:allowance,draws:Math.min(limits.perAction.draws??Number.MAX_SAFE_INTEGER,(limits.draws??Number.MAX_SAFE_INTEGER)-draws)});
+   replays+=p.replays;draws+=p.draws;
    const total=p.outcomes.reduce((s,o)=>s+o.probability,0)+p.omittedMass;
    if(!Number.isFinite(total)||Math.abs(total-1)>EPS)throw new Error('Invalid projection mass');
    const branches: {probability:number;node:DecisionNode|Leaf}[]=[];
@@ -110,5 +110,5 @@ export function buildAnticipationTree(source:Drive,match:MatchContext,actions:re
   return Object.freeze({kind:'decision',mass,depth,alternatives:Object.freeze(alternatives),omittedActions:available.length-alternatives.length,generationIncomplete});
  }
  const root=decision((action,budget)=>projectContinuableAction(source,action,budget,match,policy),actions,1,0,null,limits.nodes,limits.replays);
- return Object.freeze({root,usage:Object.freeze({expandedNodes:nodes,replays,continuationsSkipped,mergedOutcomes}),reference});
+ return Object.freeze({root,usage:Object.freeze({expandedNodes:nodes,replays,draws,continuationsSkipped,mergedOutcomes}),reference});
 }
