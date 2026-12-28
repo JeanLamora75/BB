@@ -24,9 +24,19 @@ export type OffensiveTurnResult = Readonly<{
   decisions: readonly OffensiveTrace[];
 }>;
 
+// Reserve up to four offensive activation slots. A fixed initial-budget
+// quantum prevents successive allocations from shrinking geometrically.
+// Recovery, defense and prepared follow-ups retain their previous allowance.
+export function decisionAllowance(remaining:number,initial:number,available:number,ordinaryOffense:boolean,followUp?:'breach'|'receiver'):number{
+ if(available<=1||followUp==='receiver')return remaining;
+ if(followUp==='breach')return Math.ceil(remaining*2/3);
+ if(!ordinaryOffense)return Math.ceil(remaining/2);
+ return Math.min(remaining,Math.max(Math.ceil(initial/4),Math.ceil(remaining/Math.min(4,available))));
+}
+
 // Experimental offensive controller; not the default match controller.
 export function playTurnV2(d: Drive, budget: SearchBudget, match?: MatchContext): OffensiveTurnResult {
-  const side=d.side, bonus=d.bonusActive, start=budget.used;
+  const side=d.side, bonus=d.bonusActive, start=budget.used,initial=budget.remaining;
   const decisions: OffensiveTrace[]=[];
   const tactic=match?.tactic;
   const neutralMatch: MatchContext | undefined = match ? (({tactic: _tactic, ...rest}) => rest)(match) : undefined;
@@ -46,7 +56,8 @@ export function playTurnV2(d: Drive, budget: SearchBudget, match?: MatchContext)
     if(view.bonus){d.endTurn();return result(true,'bonus-deferred');}
     const budgetBefore=budget.remaining;
     const context=neutralMatch?{...view,match:neutralMatch,...(tactic?{v2Tactic:tactic}:{})}:view;
-    const enemy=analyzeContext(context).possession==='enemy';
+    const situation=analyzeContext(context);
+    const enemy=situation.possession==='enemy';
     const searchAttempts:{limit:number;used:number;outcome:string;cache?:{misses:number;hits:number;savedExpansions:number}}[]=[];
     const search=(limit:number)=>{
       const local=new SearchBudget(limit);
@@ -56,11 +67,12 @@ export function playTurnV2(d: Drive, budget: SearchBudget, match?: MatchContext)
       searchAttempts.push({limit,used:local.used,outcome:selected.kind==='end'?selected.reason:'action-found',...(!enemy?{cache:{misses:cache.misses,hits:cache.hits,savedExpansions:cache.savedExpansions}}:{})});
       return selected;
     };
-    // Keep half the remaining turn budget for subsequent activations.
+    // Reserve a stable quantum for ordinary offensive activations.
     // If the bounded search finds no action because it was truncated,
     // retry once with the remaining budget rather than end prematurely.
     const available=view.players.filter(p=>eligible(context,p)).length;
-    const limit=available>1?Math.ceil(budget.remaining*(followUp==='receiver'?1:followUp==='breach'?2/3:1/2)):budget.remaining;
+    const ordinaryOffense=situation.possession==='own'&&situation.turnsRemaining!==1&&!(situation.turnsRemaining===2&&(situation.scoreMargin??0)<0);
+    const limit=decisionAllowance(budget.remaining,initial,available,ordinaryOffense,followUp);
     followUp=undefined;
     let decision=search(limit);
     if(decision.kind==='end'&&decision.reason==='budget-exhausted'&&budget.remaining>0)
