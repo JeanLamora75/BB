@@ -14,14 +14,14 @@ export type ExecutionResult = Readonly<{
 }>;
 
 // Resolve actual dice using the independent V2 retry policy.
-function settleMovement(d: Drive,intention:string,match?:MatchContext): void {
+export function settleMovement(d: Drive,intention:string,match?:MatchContext): void {
   for (let i=0; d.pending && i<2048; i++) {
     d.resolveFailure(chooseRetryV2(d,intention,match));
   }
   if(d.pending) throw new Error('V2: résolution réglementaire incomplète');
 }
 
-function validStep(d: Drive, path: Path, step: Path['steps'][number]): boolean {
+export function validStep(d: Drive, path: Path, step: Path['steps'][number]): boolean {
   const p=d.player(path.player);
   if(p.cell===null) return false;
   const profile=p.player.profile;
@@ -112,7 +112,7 @@ export function executeDefensiveBlock(d:Drive,decision:Extract<OffensiveDecision
  return result('completed',1);
 }
 
-function resolveCarrierBlock(d:Drive,v:ReturnType<Drive['tacticalView']>,a:ReturnType<Drive['tacticalView']>['players'][number],b:ReturnType<Drive['tacticalView']>['players'][number],match:MatchContext|undefined,intention:string):void {
+export function resolveCarrierBlock(d:Drive,v:ReturnType<Drive['tacticalView']>,a:ReturnType<Drive['tacticalView']>['players'][number],b:ReturnType<Drive['tacticalView']>['players'][number],match:MatchContext|undefined,intention:string):void {
  const side=v.side;
  let pending=d.blockPending;
  if(!pending)throw new Error('V2: blocage absent');
