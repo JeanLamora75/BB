@@ -18,6 +18,7 @@ export type CombatPolicy=Readonly<{
  pushBudget?:number;pathBudget?:number;
 }>;
 export function policyRetry(d:Drive,m:MacroAction,match:MatchContext|undefined,policy:CombatPolicy):Retry|null{
+ if(d.pending&&d.pending.roll>=d.pending.required)return 'decline';
  const c=retryContext(d,match,combatObjectives(d.tacticalView(),m)),choice=policy.retry?.(c)??null;
  if(choice!==null&&!c.options.includes(choice))throw new Error('Illegal policy retry');
  return choice;
