@@ -64,7 +64,7 @@ for(const kind of ['block','blitz'])test(`funded projected ${kind} contains dete
  let direct;
  for(let attempt=0;attempt<=12;attempt++){
   const rng=new ScriptedProjectionRng(script,12),clock=TurnClock.forProjection(match.half,0,match.turns,match.score,match.turnsPerHalf);
-  const fork=d.forkForProjection(0,rng,clock),ledger=budget(1);
+  const fork=d.forkForProjection(0).forkForProjection(0,rng,clock),ledger=budget(1);
   try{
    const execution=executeMacro(fork,action,structuredClone(match),{...experimentalCombatPolicy,continuationLedger:ledger,pushLedger:ledger});
    rng.assertConsumed();
@@ -87,14 +87,14 @@ for(const kind of ['block','blitz'])test(`funded projected ${kind} contains dete
 test('funded blitz projection exercises a selected post-impact continuation',()=>{
  const d=drive(true),cap={paths:64,checks:512,candidates:512};
  const ledger=new ComputationBudget(Object.fromEntries(COMPUTATION_KINDS.map(k=>[k,(cap[k]??0)*limits.replays])));
- const events=[];
+ const events=new Set();
  const policy={...experimentalCombatPolicy,combatCap:cap,continuationLedger:ledger,pushLedger:ledger,
   continuation:c=>c.paths.find(p=>p.path.success>=0.9)?.path??null,
-  observe:e=>events.push(e)};
+  observe:e=>events.add(e)};
  try{
   const r=projectMatchAction(d,macro('blitz',true),limits,match,policy);
   assert.equal(r.admission,'admitted');
-  assert.ok(events.includes('continuation-selected'));
+  assert.ok(events.has('continuation-selected'));
   assert.ok(r.outcomes.some(o=>o.result.execution.reason==='completed'&&o.result.view.used.includes('blitz')));
   assert.ok(Object.values(ledger.snapshot().reserved).every(n=>n===0));
  }finally{ledger.close();}
