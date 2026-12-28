@@ -119,6 +119,27 @@ export function prioritizeDefense(urgent:boolean,protectLead:boolean,attack:Extr
  return attack??support??safeLocal??receiver??screen??local;
 }
 
+// Catalogue preferences are ordinal, not dice modifiers.
+export function defensivePreferences(view:TacticalView){
+ const t=view.v2Tactic;
+ return t?.strategyId.startsWith('def_')?t:null;
+}
+export function defensiveLaneWeight(view:TacticalView,at:number,distance:number,carrierDistance:number):number{
+ const t=defensivePreferences(view);
+ const base=distance<=carrierDistance/2?2:1;
+ if(!t)return base;
+ const lateral=Math.abs(coords(at)[1]-7)/7;
+ return base*(1+(t.parameters.width-50)/100*(2*lateral-1))*
+ (1+t.parameters.depth/100*(1-distance/Math.max(1,carrierDistance)));
+}
+export function tacticalDefenseOrder(view:TacticalView):'screen'|'receiver'|'pressure'|null{
+ const t=defensivePreferences(view);
+ if(!t)return null;
+ if(t.strategyId==='def_wall'||t.strategyId==='def_chevron'||t.strategyId==='def_deep')return 'screen';
+ if(t.strategyId==='def_anchor')return 'receiver';
+ return 'pressure';
+}
+
 // Independent ranking; block rules and player conversion are shared mechanics.
 export function chooseDefense(view:TacticalView,budget:SearchBudget,allowSupport=true):DefensiveDecision {
  if(view.blocked||view.turnover) return {kind:'end',reason:'blocked'};
@@ -129,10 +150,13 @@ export function chooseDefense(view:TacticalView,budget:SearchBudget,allowSupport
  const strategy=strategicPolicy(context);
  const urgent=threat.urgency==='immediate';
  const protectLead=(context.scoreMargin??0)>0&&context.turnsRemaining!==null&&context.turnsRemaining<=2;
- const maximumTurnover=threat.urgency==='immediate'?1/3:strategy.turnoverMaximum;
+ const tactic=defensivePreferences(view);
+ const order=tacticalDefenseOrder(view);
+ const positional=!urgent&&(order==='screen'||order==='receiver');
+ const maximumTurnover=urgent?1/3:tactic?strategy.turnoverMaximum*Math.min(1,0.75+tactic.parameters.risk/100):strategy.turnoverMaximum;
  const carrier=view.players.find(p=>p.id===threat.carrierId)!;
  const units=view.players.filter(p=>eligible(view,p)).sort((a,b)=>a.id-b.id);
- const preferSafe=protectLead&&!urgent;
+ const preferSafe=(protectLead||positional)&&!urgent;
  const betterAttack=(a:{success:number;turnover:number},b:{success:number;turnover:number})=>{
   if(preferSafe&&(a.turnover===0)!==(b.turnover===0))return a.turnover===0;
   return a.success>b.success||a.success===b.success&&a.turnover<b.turnover;
@@ -147,7 +171,7 @@ export function chooseDefense(view:TacticalView,budget:SearchBudget,allowSupport
   if(!bestBlock||betterAttack({success,turnover},bestBlock))
    bestBlock={kind:'block',intention:'ATTACK_CARRIER',player:p.id,target:carrier.id,success,turnover};
  }
- if(bestBlock&&(!protectLead||urgent||bestBlock.turnover===0))return bestBlock;
+ if(bestBlock&&(!protectLead&&!positional||urgent||bestBlock.turnover===0))return bestBlock;
  const targets=threat.forwardCells.filter(c=>!view.players.some(p=>p.cell===c));
  const coverage=(v:TacticalView)=>targets.filter(c=>zones(v,v.side,c)>0||v.players.some(p=>p.side===v.side&&p.cell===c)).length;
  const base=coverage(view),adjacent=threat.adjacentDefenders.length;
@@ -164,7 +188,7 @@ export function chooseDefense(view:TacticalView,budget:SearchBudget,allowSupport
    const after=covered(projected,l.cell);
    // Weight squares nearer the defended end zone, without fixed formation.
    if(before&&!after&&l.distance<=threat.distance/2)return -Infinity;
-   gain+=(Number(after)-Number(before))*(l.distance<=threat.distance/2?2:1);
+   gain+=(Number(after)-Number(before))*defensiveLaneWeight(view,l.cell,l.distance,threat.distance);
   }
   return gain;
  };
@@ -234,7 +258,7 @@ export function chooseDefense(view:TacticalView,budget:SearchBudget,allowSupport
      if(!preparation||gain>preparation.gain)preparation={kind:'move',intention:'SUPPORT_BLOCK',path,gain,supportFor:attacker.id};
     }
    }
-   const gain=delta*3+(adjacent===0?2:1)*contact;
+   const gain=delta*3+(adjacent===0?2:1)*contact*(tactic?0.5+tactic.parameters.pressure/100:1);
    if(gain<=0)continue;
    const intention=threat.urgency==='immediate'?'PREVENT_SCORE':delta>0?'CONTAIN_ADVANCE':'PRESSURE_CARRIER';
    if(path.success===1&&(!certainLocal||gain>certainLocal.gain))certainLocal={kind:'move',intention,path,gain};
@@ -243,5 +267,10 @@ export function chooseDefense(view:TacticalView,budget:SearchBudget,allowSupport
   }
  }
  const attack=bestBlock&&bestBlitz?(betterAttack(bestBlitz,bestBlock)?bestBlitz:bestBlock):bestBlock??bestBlitz;
+ // Prefer certain positional improvements only outside urgent situations.
+ if(positional&&attack?.turnover!==0){
+  const preferred=order==='screen'?screen??receiverMove:receiverMove??screen;
+  if(preferred)return preferred;
+ }
  return prioritizeDefense(urgent,protectLead,attack,certainLocal??best,receiverMove,screen,budget.remaining>=8?preparation:undefined)??{kind:'end',reason:truncated||!budget.remaining?'budget-exhausted':'no-useful-action'};
 }
