@@ -1,3 +1,4 @@
+import type {CombatPolicy} from './combat-policy.js';
 import {SnapshotCache} from './snapshot-cache.js';
 import type {Drive} from '../../match/drive.js';
 import type {MatchContext} from '../paths.js';
@@ -22,7 +23,7 @@ export function interleaveOffensiveFamilies(families:readonly (readonly MacroAct
  return Object.freeze(out);
 }
 // Pure decision: caller owns real observations and execution.
-export function decideOffense(source:Drive,match:MatchContext,driveId:string,memory:OffensiveMemory|null,limits:OffensiveLimits,active:readonly PlanProgress[]=[]){
+export function decideOffense(source:Drive,match:MatchContext,driveId:string,memory:OffensiveMemory|null,limits:OffensiveLimits,active:readonly PlanProgress[]=[],policy?:CombatPolicy){
  for(const n of [limits.normalWidth,limits.enrichmentStates,limits.protectionChecks,limits.protectionPlans,limits.opening,limits.flanks,limits.transfers,limits.receiverPlans])if(!Number.isSafeInteger(n)||n<0)throw new RangeError('Invalid offensive budget');
  const view={...source.tacticalView(),match};
  const context=offensiveContext(view,driveId);
@@ -49,7 +50,7 @@ export function decideOffense(source:Drive,match:MatchContext,driveId:string,mem
   return {preferred,plans,incomplete:progress.diagnostics.searchTruncated||progress.diagnostics.rejected>0||protection.diagnostics.truncated||opening.diagnostics.omitted>0||opening.diagnostics.preparedOmitted>0||flanks.diagnostics.truncated||transfer.diagnostics.omitted>0||transfer.diagnostics.rejected>0||transfer.diagnostics.searchTruncated||receiver.omitted>0};
  };
  const snapshots=new SnapshotCache();
- const tree=buildRegeneratedAnticipation(source,match,{...limits.tree,width},limits.regeneration,enrich,active,snapshots);
+ const tree=buildRegeneratedAnticipation(source,match,{...limits.tree,width},limits.regeneration,enrich,active,snapshots,policy);
  const evaluation=evaluateAnticipation(tree.root,match,tree.reference,limits.evaluation,snapshots);
  const diagnostics=anticipationDiagnostics(tree.root,evaluation.root,evaluation.bounds);
  const choice=diagnostics.comparison.choice;
