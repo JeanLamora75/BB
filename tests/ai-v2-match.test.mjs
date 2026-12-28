@@ -24,3 +24,15 @@ test('V2 fixed seed produces identical events and decisions',()=>{
  const a=run(['V2','V2']),b=run(['V2','V2']);
  assert.deepEqual(a.events,b.events);assert.deepEqual(a.v2Diagnostics,b.v2Diagnostics);
 });
+
+import {tacticalLineup} from '../scripts/bb-ai-v2-tactical-lineup.mjs';
+test('V2 match traces selected offensive and defensive formations',()=>{
+ const a=TEAMS[0],lineups=[tacticalLineup(a,'off_left','def_wall'),tacticalLineup(a,'off_right','def_deep')];
+ const m=simulateMatch([a,a],['A','A'],1,0,undefined,8,lineups,{versions:['V2','V2']});
+ validateReplay(m.replay);
+ for(const d of m.v2Diagnostics){
+  assert.ok([lineups[d.side].offensive.strategyId,lineups[d.side].defensive.strategyId].includes(d.strategyId));
+  assert.ok(d.ended);
+ }
+ for(const side of [0,1])assert.ok(m.v2Diagnostics.some(d=>d.side===side&&d.strategyId===lineups[side].offensive.strategyId));
+});
