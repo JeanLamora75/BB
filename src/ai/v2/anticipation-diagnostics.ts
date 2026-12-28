@@ -25,19 +25,19 @@ function chanceCoverage(a:ChanceNode,e:EvaluatedNode['alternatives'][number]):Co
 }
 export function anticipationDiagnostics(root:DecisionNode|Leaf,evaluation:EvaluatedNode,bounds:ValueInterval){
  const comparison=compareAnticipationStrategies(evaluation,bounds);
- let decisions=0,chances=0,leaves=0,omittedActions=0,incompleteGenerations=0,maxDepth=0;
+ let decisions=0,chances=0,leaves=0,omittedActions=0,incompleteGenerations=0,maxDepth=0,combatBudgetRefusals=0;
  const leafReasons:Record<string,number>={};
  function walk(n:DecisionNode|Leaf){
   maxDepth=Math.max(maxDepth,n.depth);
   if(n.kind==='leaf'){leaves++;leafReasons[n.reason]=(leafReasons[n.reason]??0)+1;return;}
   decisions++;if(n.generationIncomplete)incompleteGenerations++;omittedActions+=n.omittedActions;
-  for(const a of n.alternatives){chances++;for(const b of a.branches)walk(b.node);}
+  for(const a of n.alternatives){chances++;if(a.admission==='combat-budget-refused')combatBudgetRefusals++;for(const b of a.branches)walk(b.node);}
  }
  walk(root);
  const strategies=root.kind==='decision'?root.alternatives.map((a,i)=>{
   const e=evaluation.alternatives[i]!;
-  return Object.freeze({...comparison.alternatives[i]!,coverage:Object.freeze(chanceCoverage(a,e)),rootOmittedProbability:e.omittedProbability,
+  return Object.freeze({...comparison.alternatives[i]!,admission:a.admission??'admitted',coverage:Object.freeze(chanceCoverage(a,e)),rootOmittedProbability:e.omittedProbability,
    frontierOmittedProbability:a.frontierOmittedMass/a.mass,drawOmittedProbability:a.drawOmittedMass/a.mass,pendingProbability:a.pendingMass/a.mass});
  }):[];
- return Object.freeze({comparison,strategies:Object.freeze(strategies),tree:Object.freeze({decisions,chances,leaves,omittedActions,incompleteGenerations,maxDepth,leafReasons:Object.freeze(leafReasons)})});
+ return Object.freeze({comparison,strategies:Object.freeze(strategies),tree:Object.freeze({decisions,chances,leaves,omittedActions,incompleteGenerations,maxDepth,combatBudgetRefusals,leafReasons:Object.freeze(leafReasons)})});
 }
