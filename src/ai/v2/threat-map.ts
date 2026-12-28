@@ -1,4 +1,4 @@
-import {CELLS,WIDTH,neighbors,SKILLS} from '../../index.js';
+import {WIDTH,neighbors,SKILLS} from '../../index.js';
 import {movementCheck} from '../../match/rules.js';
 import {eligible,SearchBudget,type TacticalView,type Path} from '../paths.js';
 import {buildReachMap,type ReachMap} from './reach-map.js';
@@ -19,8 +19,8 @@ export function projectOpponent(view:TacticalView):TacticalView|null {
   players:view.players.map(p=>p.side===side?{...p,activated:false,spent:0,dodgeUsed:false,leapUsed:false}:p)};
 }
 
-export function buildThreatMap(view:TacticalView,budget:SearchBudget,cache=new DecisionPathCache()):ThreatMap {
- const before=budget.used, projected=projectOpponent(view);
+export function buildThreatMap(view:TacticalView,budget:SearchBudget,cache=new DecisionPathCache(),projected=projectOpponent(view)):ThreatMap {
+ const before=budget.used;
  if(!projected)return Object.freeze({reach:null,blitzes:Object.freeze([]),truncated:false,expanded:0,context:'unavailable'});
  const search=new SearchBudget(Math.floor(budget.remaining*0.7));
  const reach=buildReachMap(projected,search,cache);
