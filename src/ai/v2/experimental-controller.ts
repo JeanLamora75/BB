@@ -49,8 +49,13 @@ export function experimentalDecision(d:Drive,match:MatchContext,state:Experiment
 // One real action only; no automatic end-turn on defer or exception.
 // Caller must refresh match context and replan after execution.
 export function experimentalStep(d:Drive,match:MatchContext,state:ExperimentalState,limits:ExperimentalLimits,parent?:ComputationBudget){
- const decision=experimentalDecision(d,match,state,limits,parent);
- if(!decision.action)return {...decision,execution:null};
- const execution=executeMacro(d,decision.action,match,parent?{...experimentalCombatPolicy,continuationLedger:parent,pushLedger:parent}:experimentalCombatPolicy);
- return {...decision,execution};
+ // Reserve actual execution before hypothetical branches can consume the turn budget.
+ const ledger=parent??(limits.budget?new ComputationBudget(limits.budget):undefined);
+ const executionScope=ledger?.child({paths:Math.min(experimentalCombatPolicy.pathBudget??64,Math.ceil(ledger.remaining('paths')/8)),checks:Math.min(512,Math.ceil(ledger.remaining('checks')/8)),candidates:Math.min(512,Math.ceil(ledger.remaining('candidates')/8))});
+ try{
+  const decision=experimentalDecision(d,match,state,limits,ledger);
+  if(!decision.action)return {...decision,execution:null};
+  const execution=executeMacro(d,decision.action,match,executionScope?{...experimentalCombatPolicy,continuationLedger:executionScope,pushLedger:executionScope}:experimentalCombatPolicy);
+  return {...decision,execution,executionBudget:executionScope?.snapshot()??null};
+ }finally{executionScope?.close();}
 }
