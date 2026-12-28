@@ -70,15 +70,16 @@ export function summarizeCampaign(plan:CampaignPlan,results:readonly CampaignRes
  };
  const cells=plan.request.pairs.flatMap(pair=>plan.request.comparisons.map(comparison=>{
   const cases=plan.cases.filter(c=>c.pair===pair&&c.comparison===comparison);
-  let wins=0,draws=0,losses=0,failed=0,missing=0,tdFor=0,tdAgainst=0,turnovers=0,expanded=0,combatBudgetRefusals=0,v2xTurns=0;
+  let wins=0,draws=0,losses=0,failed=0,missing=0,tdFor=0,tdAgainst=0,turnovers=0,expanded=0,combatBudgetRefusals=0,v2xTurns=0,opponentCombatBudgetRefusals=0,opponentV2xTurns=0,goalsFor=0,goalsAgainst=0,opponentTurnovers=0;
   for(const c of cases){
    const r=seen.get(c.id);if(!r){missing++;continue;}if(r.status==='failure'){failed++;continue;}
    const a=r.score[c.candidateSide]!,b=r.score[1-c.candidateSide]!;
+   goalsFor+=a;goalsAgainst+=b;opponentTurnovers+=r.turnovers[1-c.candidateSide]!;
    if(a>b)wins++;else if(a===b)draws++;else losses++;
-   tdFor+=r.touchdowns[c.candidateSide]!;tdAgainst+=r.touchdowns[1-c.candidateSide]!;turnovers+=r.turnovers[c.candidateSide]!;expanded+=r.expanded;combatBudgetRefusals+=r.v2xCombatBudgetRefusals?.[c.candidateSide]??0;v2xTurns+=r.v2xTurns?.[c.candidateSide]??0;
+   tdFor+=r.touchdowns[c.candidateSide]!;tdAgainst+=r.touchdowns[1-c.candidateSide]!;turnovers+=r.turnovers[c.candidateSide]!;expanded+=r.expanded;combatBudgetRefusals+=r.v2xCombatBudgetRefusals?.[c.candidateSide]??0;v2xTurns+=r.v2xTurns?.[c.candidateSide]??0;opponentCombatBudgetRefusals+=r.v2xCombatBudgetRefusals?.[1-c.candidateSide]??0;opponentV2xTurns+=r.v2xTurns?.[1-c.candidateSide]??0;
   }
   const successful=wins+draws+losses;
-  return {pair,comparison,expected:cases.length,successful,failed,missing,wins,draws,losses,matchPoints:successful?(wins+0.5*draws)/successful:null,scoreDifference:successful?(wins-losses)/successful:null,tdFor,tdAgainst,turnovers,expanded,...(plan.request.versions?.[0]==='V2X'?{combatBudgetRefusals,v2xTurns}:{}),complete:failed===0&&missing===0,analysis:analysis(cases)};
+  return {pair,comparison,expected:cases.length,successful,failed,missing,wins,draws,losses,matchPoints:successful?(wins+0.5*draws)/successful:null,scoreDifference:successful?(wins-losses)/successful:null,tdFor,tdAgainst,turnovers,expanded,...(plan.request.versions?{goalsFor,goalsAgainst,opponentTurnovers}:{}),...(plan.request.versions?.includes('V2X')?{combatBudgetRefusals:plan.request.versions[0]==='V2X'?combatBudgetRefusals:null,v2xTurns:plan.request.versions[0]==='V2X'?v2xTurns:null,opponentCombatBudgetRefusals:plan.request.versions[1]==='V2X'?opponentCombatBudgetRefusals:null,opponentV2xTurns:plan.request.versions[1]==='V2X'?opponentV2xTurns:null}:{}),complete:failed===0&&missing===0,analysis:analysis(cases)};
  }));
  const mirrorPairs=['HH','OO','EE'];
  const mirror=plan.request.comparisons.map(comparison=>({
