@@ -64,7 +64,7 @@ export function playTurnV2(d: Drive, budget: SearchBudget, match?: MatchContext)
   };
   const tactic=match?.tactic;
   const neutralMatch: MatchContext | undefined = match ? (({tactic: _tactic, ...rest}) => rest)(match) : undefined;
-  let prepared=false;
+  let prepared=false,opening=false;
   let followUp:'breach'|'receiver'|undefined;
   let preferredBreach:{attacker:number;target:number}|undefined;
   let preferredReceiver:number|undefined,preferredCorridor:number|undefined;
@@ -85,6 +85,8 @@ export function playTurnV2(d: Drive, budget: SearchBudget, match?: MatchContext)
     const situation=analyzeContext(context);
     const enemy=situation.possession==='enemy';
     const searchAttempts:{limit:number;used:number;outcome:string;cache?:{misses:number;hits:number;savedExpansions:number}}[]=[];
+    const exploitOpening=opening;
+    opening=false;
     const plannedBreach=preferredBreach;
     preferredBreach=undefined;
     const plannedReceiver=preferredReceiver,plannedCorridor=preferredCorridor;
@@ -92,7 +94,7 @@ export function playTurnV2(d: Drive, budget: SearchBudget, match?: MatchContext)
     const search=(limit:number)=>{
       const local=new SearchBudget(limit);
       const cache=new DecisionPathCache();
-      const selected=enemy?chooseDefense(context,local,!prepared):chooseOffense(context,local,!prepared,cache,plannedBreach,plannedReceiver,plannedCorridor);
+      const selected=enemy?chooseDefense(context,local,!prepared):chooseOffense(context,local,!prepared,cache,plannedBreach,plannedReceiver,plannedCorridor,exploitOpening);
       for(let n=0;n<local.used;n++)budget.take();
       searchAttempts.push({limit,used:local.used,outcome:selected.kind==='end'?selected.reason:'action-found',...(!enemy?{cache:{misses:cache.misses,hits:cache.hits,savedExpansions:cache.savedExpansions}}:{})});
       return selected;
@@ -103,9 +105,9 @@ export function playTurnV2(d: Drive, budget: SearchBudget, match?: MatchContext)
       (situation.turnsRemaining===2&&(situation.scoreMargin??0)<0)||
       (enemy&&analyzeThreat(context)?.urgency==='immediate')||
       (situation.possession==='own'&&view.players.some(p=>p.id===situation.carrierId&&eligible(context,p)&&p.cell!==null&&Math.abs(coords(p.cell)[0]-view.attackX)<=p.player.profile.ma+2))||
-      followUp!==undefined;
+      followUp!==undefined||exploitOpening;
     const allocation=participationBudget(initial,budget.remaining,initialEligible.size,view.players.filter(p=>initialEligible.has(p.id)&&p.activated).length,available,urgent);
-    const limit=decisionAllowance(allocation.primary,Math.ceil(initial*(urgent?1:1-COMPLEMENTARY_SHARE)),available,ordinaryOffense,followUp);
+    const limit=decisionAllowance(allocation.primary,Math.ceil(initial*(urgent?1:1-COMPLEMENTARY_SHARE)),available,ordinaryOffense,exploitOpening?'receiver':followUp);
     followUp=undefined;
     let decision=search(limit);
     const retry=Math.max(0,budget.remaining-allocation.reserve);
@@ -133,9 +135,10 @@ export function playTurnV2(d: Drive, budget: SearchBudget, match?: MatchContext)
       followUp='breach';
       if('breachTarget' in decision&&decision.breachTarget!==undefined&&decision.supportFor!==undefined)preferredBreach={attacker:decision.supportFor,target:decision.breachTarget};
     }
+    if(execution.reason==='completed'&&decision.intention==='OPEN_BREACH')opening=true;
     if(execution.reason==='completed'&&decision.kind==='move'){
       if(decision.intention==='PREPARE_RECEIVER'){followUp='receiver';preferredReceiver=decision.path.player;}
-      if(decision.intention==='CLEAR_CORRIDOR'&&'supportFor' in decision)preferredCorridor=decision.supportFor;
+      if(decision.intention==='CLEAR_CORRIDOR'&&'supportFor' in decision){preferredCorridor=decision.supportFor;opening=true;}
     }
     if(execution.reason==='score'||execution.reason==='phase-change') return result(true,execution.reason);
     if(execution.reason==='blocked') return result(false,'blocked');
