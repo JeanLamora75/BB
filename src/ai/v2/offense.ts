@@ -2,7 +2,7 @@ import { recoveryPriority } from './player-fit.js';
 import { coords } from '../../index.js';
 import { eligible, findPaths, SearchBudget, zones, type Path, type TacticalView } from '../paths.js';
 import { chooseTransfer, type TransferDecision } from './transfer.js';
-import { chooseSupport } from './coordination.js';
+import { chooseSupport, choosePostProgressSupport } from './coordination.js';
 import { strategicPolicy } from './strategy.js';
 import { analyzeContext, scoringHorizon } from './context.js';
 
@@ -19,6 +19,14 @@ export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSup
   const context = analyzeContext(view);
   if (view.bonus || view.activation || (context.possession !== 'own' && context.possession !== 'loose'))
     return {kind:'end',reason:'unsupported-context'};
+  if(!budget.remaining)return {kind:'end',reason:'budget-exhausted'};
+  const carrier=view.players.find(p=>p.id===context.carrierId);
+  if(context.possession==='own'&&carrier?.activated&&carrier.cell!==null){
+    const diagnostic={truncated:false};
+    const support=choosePostProgressSupport(view,budget,diagnostic);
+    if(support)return {kind:'move',intention:'PROTECT_BALL',path:support,horizon:null,exposure:zones(view,view.side===0?1:0,carrier.cell),supportFor:carrier.cell};
+    return {kind:'end',reason:diagnostic.truncated||!budget.remaining?'budget-exhausted':'no-useful-action'};
+  }
   const strategy=strategicPolicy(context);
   const enemy = view.side === 0 ? 1 : 0;
   const distance = (at:number) => Math.abs(coords(at)[0] - view.attackX);
