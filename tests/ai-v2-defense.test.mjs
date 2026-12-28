@@ -254,3 +254,16 @@ test('V2 thrower and runner prepare different support depths in both directions'
   }
  }
 });
+
+import {chooseAttritionSupport} from '../dist/ai/v2/complementary.js';
+test('V2 prepares an assist to convert equal strength into favorable block',()=>{
+ const unit=(id,side,x,y)=>({id,side,cell:cell(x,y),status:'standing',activated:false,player:{profile:{role:'lineman',ma:6,ag:3,st:3,skills:[]}}});
+ const v={...view(20),blocked:false,turnover:false,activation:null,ball:{kind:'held',player:16},players:[unit(16,1,20,7),unit(17,1,10,7),unit(0,0,9,7),unit(1,0,10,9)]};
+ const d=chooseAttritionSupport(v,new SearchBudget(30));
+ assert.equal(d?.path.player,1);
+ assert.equal(d.supportFor,0);
+ assert.equal(d.path.success,1);
+ assert.equal(chooseAttritionSupport(v,new SearchBudget(0)),undefined);
+ const projected={...v,players:v.players.map(p=>p.id===1?{...p,cell:d.path.destination,activated:true}:p)};
+ assert.equal(chooseAttritionBlock(projected,new SearchBudget(30))?.player,0);
+});
