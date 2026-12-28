@@ -267,3 +267,18 @@ test('V2 prepares an assist to convert equal strength into favorable block',()=>
  const projected={...v,players:v.players.map(p=>p.id===1?{...p,cell:d.path.destination,activated:true}:p)};
  assert.equal(chooseAttritionBlock(projected,new SearchBudget(30))?.player,0);
 });
+
+import {attritionTargetValue} from '../dist/ai/v2/complementary.js';
+test('V2 values corridor opponents and advanced scoring threats in both directions',()=>{
+ const unit=(id,side,x,y,role='lineman')=>({id,side,cell:cell(x,y),status:'standing',player:{profile:{role,ma:6,ag:3,st:3,skills:[]}}});
+ for(const attackX of [25,0]){
+  const x=n=>attackX===25?n:25-n;
+  const carrier=unit(0,0,x(10),7),front=unit(17,1,x(12),8),rear=unit(18,1,x(8),8);
+  const v={...view(x(10),attackX),ball:{kind:'held',player:0},players:[carrier,front,rear]};
+  assert.ok(attritionTargetValue(v,front)>attritionTargetValue(v,rear));
+  const enemy=unit(16,1,x(10),7),receiver=unit(19,1,x(4),10,'catcher'),remote=unit(20,1,x(18),10,'catcher');
+  const defense={...v,ball:{kind:'held',player:16},players:[enemy,receiver,remote]};
+  assert.ok(attritionTargetValue(defense,receiver)>attritionTargetValue(defense,remote));
+  assert.ok(attritionTargetValue(defense,enemy)>attritionTargetValue(defense,receiver));
+ }
+});
