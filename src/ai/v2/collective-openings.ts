@@ -11,12 +11,12 @@ export function generateCollectiveOpenings(view:TacticalView,entries:readonly De
  const holder=view.ball.player,carrier=view.players.find(p=>p.id===holder);
  if(!carrier||carrier.cell===null||!eligible(view,carrier))return {candidates:out,omitted:0};
  const anchor=carrier.cell,forward=(at:number)=>neighbors(anchor).includes(at)&&Math.abs(coords(at)[0]-view.attackX)<Math.abs(coords(anchor)[0]-view.attackX);
- const add=(entry:DestinationEntry,laneCell:number,attacker:number|null,target:number|null,gain:number)=>{
+ const add=(entry:DestinationEntry,laneCell:number,attacker:number|null,target:number|null,gain:number,blitz=false)=>{
   const c=entry.candidate;
-  const tasks:CollectiveTask[]=[{id:'prepare',actor:c.player,role:attacker===null?'opener':'block-support',dependsOn:[],conditions:[{kind:'ball-held',player:holder}],destination:c.at,resource:null}];
-  if(attacker!==null)tasks.push({id:'open',actor:attacker,role:'opener',dependsOn:['prepare'],conditions:[{kind:'ball-held',player:holder},{kind:'actor-at',player:target!,cell:laneCell}],destination:null,resource:null});
-  tasks.push({id:'advance',actor:holder,role:'carrier',dependsOn:[attacker===null?'prepare':'open'],conditions:[{kind:'ball-held',player:holder},{kind:'cell-free',cell:laneCell}],destination:laneCell,resource:null});
-  const plan=createCollectivePlan({id:['opening',c.player,c.at,attacker,target,laneCell].join(':'),side:view.side,half:view.match!.half,turn:view.match!.turns[view.side],objective:'open-lane',primary:holder,tasks});
+  const tasks:CollectiveTask[]=[{id:'prepare',actor:c.player,role:attacker===null?'opener':'block-support',dependsOn:[],conditions:[{kind:'ball-held',player:holder}],destination:c.at,resource:null,actionKind:'move'}];
+  if(attacker!==null)tasks.push({id:'open',actor:attacker,role:'opener',dependsOn:['prepare'],conditions:[{kind:'ball-held',player:holder},{kind:'actor-at',player:target!,cell:laneCell}],destination:null,resource:blitz?'blitz':null,actionKind:blitz?'blitz':'block',target:target!});
+  tasks.push({id:'advance',actor:holder,role:'carrier',dependsOn:[attacker===null?'prepare':'open'],conditions:[{kind:'ball-held',player:holder},{kind:'cell-free',cell:laneCell}],destination:laneCell,resource:null,actionKind:'move'});
+  const plan=createCollectivePlan({id:['opening',c.player,c.at,attacker,target,laneCell,blitz].join(':'),side:view.side,half:view.match!.half,turn:view.match!.turns[view.side],objective:'open-lane',primary:holder,tasks});
   out.push(Object.freeze({plan,preparation:entry,obstacle:target,laneCell,diceGain:gain,conditional:true}));
  };
  for(const entry of entries){
@@ -28,6 +28,7 @@ export function generateCollectiveOpenings(view:TacticalView,entries:readonly De
    const a=view.players.find(p=>p.id===b.attacker),t=view.players.find(p=>p.id===b.target);
    if(!a||!t||!eligible(view,a)||a.status!=='standing'||a.cell===null||t.side===view.side||t.status!=='standing'||t.cell===null||!forward(t.cell)||!neighbors(a.cell).includes(t.cell))continue;
    add(entry,t.cell,a.id,t.id,b.after-b.before);
+   if(!view.used.includes('blitz'))add(entry,t.cell,a.id,t.id,b.after-b.before,true);
   }
  }
  const unique=new Map<string,OpeningCandidate>();
