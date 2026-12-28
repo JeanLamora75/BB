@@ -1,7 +1,7 @@
 import type {TurnClock} from '../../match/rules.js';
 import type {Drive} from '../../match/drive.js';
 import {ScriptedProjectionRng,ProjectionDrawRequired,ProjectionDrawLimit,type ScriptDraw} from '../../match/projection-rng.js';
-export type ProjectionLimits=Readonly<{replays:number;drawsPerReplay:number;frontier:number}>;
+export type ProjectionLimits=Readonly<{replays:number;drawsPerReplay:number;frontier:number;draws?:number}>;
 type Branch=Readonly<{script:readonly ScriptDraw[];mass:number}>;
 // Stable max heap: equal masses retain insertion order, as in the original stable sort.
 export class ProjectionFrontier<T extends {mass:number}> {
@@ -22,14 +22,14 @@ export class ProjectionFrontier<T extends {mass:number}> {
  mass(){return this.heap.reduce((sum,e)=>sum+e.item.mass,0);}
 }
 export function exploreProjection<T>(source:Drive,run:(fork:Drive,clock?:TurnClock)=>T,limits:ProjectionLimits,clockFactory?:()=>TurnClock){
- for(const n of [limits.replays,limits.drawsPerReplay,limits.frontier])if(!Number.isSafeInteger(n)||n<0)throw new RangeError('Invalid projection limit');
+ for(const n of [limits.replays,limits.drawsPerReplay,limits.frontier,limits.draws??0])if(!Number.isSafeInteger(n)||n<0)throw new RangeError('Invalid projection limit');
  const root=source.forkForProjection(0);
  const queue=new ProjectionFrontier<Branch>();queue.push({script:[],mass:1});
  const outcomes:{probability:number;result:T}[]=[];
- let replays=0,frontierOmitted=0,drawOmitted=0,completed=0;
+ let draws=0,replays=0,frontierOmitted=0,drawOmitted=0,completed=0;
  while(queue.length&&replays<limits.replays){
   const branch=queue.pop()!;
-  const rng=new ScriptedProjectionRng(branch.script,limits.drawsPerReplay);
+  const rng=new ScriptedProjectionRng(branch.script,Math.min(limits.drawsPerReplay,(limits.draws??Number.MAX_SAFE_INTEGER)-draws));
   const clock=clockFactory?.();
   const fork=root.forkForProjection(0,rng,clock);
   replays++;
@@ -43,9 +43,9 @@ export function exploreProjection<T>(source:Drive,run:(fork:Drive,clock?:TurnClo
    const count=Math.min(e.domain,Math.max(0,limits.frontier-queue.length));
    for(let value=0;value<count;value++)queue.push({script:[...branch.script,{domain:e.domain,value}],mass});
    frontierOmitted+=(e.domain-count)*mass;
-  }
+  }finally{draws+=rng.consumedDraws;}
  }
  const omitted=frontierOmitted+drawOmitted;
  const pending=queue.mass();
- return Object.freeze({outcomes:Object.freeze(outcomes),replays,completedMass:completed,omittedMass:omitted+pending,frontierOmittedMass:frontierOmitted,drawOmittedMass:drawOmitted,pendingMass:pending,complete:omitted===0&&queue.length===0});
+ return Object.freeze({outcomes:Object.freeze(outcomes),replays,draws,completedMass:completed,omittedMass:omitted+pending,frontierOmittedMass:frontierOmitted,drawOmittedMass:drawOmitted,pendingMass:pending,complete:omitted===0&&queue.length===0});
 }
