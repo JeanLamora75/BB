@@ -8,3 +8,15 @@ const view=()=>({side:0,attackX:25,ball:{kind:'held',player:0},players:[unit(0,1
 test('V2 chooses forward handoff to unmarked receiver',()=>assert.equal(chooseTransfer(view(),new SearchBudget(10))?.kind,'handoff'));
 test('V2 does not transfer when direct movement is better',()=>assert.equal(chooseTransfer(view(),new SearchBudget(10),{destination:cell(15,7),success:1}),null));
 test('V2 respects consumed transfer actions',()=>assert.equal(chooseTransfer({...view(),used:['pass','handoff']},new SearchBudget(10)),null));
+
+import {chooseReceiverPreparation} from '../dist/ai/v2/transfer.js';
+test('V2 prepares a receiver from behind the carrier for a forward transfer',()=>{
+ const v=view();v.players[1]=unit(1,9);
+ assert.equal(chooseTransfer(v,new SearchBudget(10)),null);
+ const budget=new SearchBudget(1000),p=chooseReceiverPreparation(v,budget);
+ assert.ok(p);assert.equal(p.path.player,1);assert.equal(p.path.success,1);assert.equal(p.transfer.target,1);assert.ok(p.transfer.advance>0);assert.ok(budget.used<=1000);
+});
+test('V2 receiver preparation respects consumed actions and zero budget',()=>{
+ assert.equal(chooseReceiverPreparation({...view(),used:['pass','handoff']},new SearchBudget(1000)),null);
+ assert.equal(chooseReceiverPreparation(view(),new SearchBudget(0)),null);
+});
