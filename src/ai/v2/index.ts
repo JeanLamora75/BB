@@ -110,7 +110,7 @@ export function playTurnV2(d: Drive, budget: SearchBudget, match?: MatchContext,
       (situation.possession==='own'&&view.players.some(p=>p.id===situation.carrierId&&eligible(context,p)&&p.cell!==null&&Math.abs(coords(p.cell)[0]-view.attackX)<=p.player.profile.ma+2))||
       followUp!==undefined||exploitOpening;
     const allocation=participationBudget(initial,budget.remaining,initialEligible.size,view.players.filter(p=>initialEligible.has(p.id)&&p.activated).length,available,urgent);
-    const receptionReserve=!exploitReception&&situation.possession==='own'&&stalledTurns>=2?Math.min(budget.remaining,Math.max(16,Math.floor(initial/4))):0;
+    const receptionReserve=!exploitReception&&situation.possession==='own'&&stalledTurns>=2?Math.min(Math.floor(budget.remaining/2),Math.max(16,Math.floor(initial/4))):0;
     const limit=Math.min(Math.max(0,budget.remaining-receptionReserve),decisionAllowance(allocation.primary,Math.ceil(initial*(urgent?1:1-COMPLEMENTARY_SHARE)),available,ordinaryOffense,exploitOpening?'receiver':followUp));
     followUp=undefined;
     let decision=search(limit);
