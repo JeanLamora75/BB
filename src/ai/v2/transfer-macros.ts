@@ -5,10 +5,13 @@ import {macroContext,validMacroPath,type DestinationEntry,type TerminalMacro} fr
 import type {buildDestinationPool} from './destination-pool.js';
 
 export type TransferMacro=Extract<TerminalMacro,{kind:'pass'|'handoff'}>&Readonly<{range:PassRange|null;passThreshold:number|null;interceptors:readonly number[];receiverZones:number;receiverActivated:boolean;recoveredBall:boolean}>;
-export function generateTransferMacros(view:TacticalView,pool:ReturnType<typeof buildDestinationPool>){
+export function generateTransferMacros(view:TacticalView,pool:ReturnType<typeof buildDestinationPool>,limit=Number.MAX_SAFE_INTEGER){
  const actions:TransferMacro[]=[];
  const context=macroContext(view),passAvailable=!view.used.includes('pass'),handoffAvailable=!view.used.includes('handoff');
- let rejected=0;
+ if(!Number.isSafeInteger(limit)||limit<0)throw new RangeError('Invalid generation limit');
+ let rejected=0,omitted=0;
+ const counts:Record<string,number>={};
+ const admit=(kind:string)=>{if((counts[kind]??0)>=limit){omitted++;return false;}counts[kind]=(counts[kind]??0)+1;return true;};
  if(context==='normal'&&(passAvailable||handoffAvailable)){
   const enemy=view.side===0?1:0;
   const add=(path:Path,entry:DestinationEntry|null)=>{
@@ -20,11 +23,13 @@ export function generateTransferMacros(view:TacticalView,pool:ReturnType<typeof 
    for(const receiver of projected.players){
     if(receiver.id===actor.id||receiver.side!==view.side||receiver.status!=='standing'||receiver.cell===null||receiver.cell===path.destination)continue;
     const target=receiver.cell;
+    const handoff=handoffAvailable&&neighbors(path.destination).includes(target)&&admit('handoff');
+    const range=passAvailable?historicalPassRange(path.destination,target):null;
+    const pass=range!==null&&!(view.weather==='blizzard'&&(range==='long'||range==='bomb'))&&admit('pass');
+    if(!handoff&&!pass)continue;
     const common={player:actor.id,path,movementCost:path.spent,movementSuccess:path.success,destination:entry,searchTruncated:entry?.candidate.searchTruncated??false,target:receiver.id,terminalCost:0 as const,receiverZones:zones(projected,enemy,target),receiverActivated:receiver.activated,recoveredBall:view.ball.kind==='loose'};
-    if(handoffAvailable&&neighbors(path.destination).includes(target))actions.push(Object.freeze({...common,kind:'handoff',resource:'handoff',range:null,passThreshold:null,interceptors:Object.freeze([])}));
-    if(passAvailable){
-     const range=historicalPassRange(path.destination,target);
-     if(range===null||view.weather==='blizzard'&&(range==='long'||range==='bomb'))continue;
+    if(handoff)actions.push(Object.freeze({...common,kind:'handoff',resource:'handoff',range:null,passThreshold:null,interceptors:Object.freeze([])}));
+    if(pass&&range!==null){
      const interceptors=interceptionCandidates(path.destination,target,view.side,projected.players.map(p=>({id:p.id,side:p.side,cell:p.cell,tackle:p.status==='standing'})),HISTORICAL_PASS_CHART.interceptionWidth);
      actions.push(Object.freeze({...common,kind:'pass',resource:'pass',range,passThreshold:passThreshold(actor.player.profile.ag,range,zones(projected,enemy,path.destination),view.weather),interceptors:Object.freeze(interceptors)}));
     }
@@ -40,5 +45,5 @@ export function generateTransferMacros(view:TacticalView,pool:ReturnType<typeof 
    add(path,entry);
   }
  }
- return Object.freeze({actions:Object.freeze(actions),diagnostics:Object.freeze({context,passAvailable,handoffAvailable,rejected,searchTruncated:pool.diagnostics.searchTruncated,selectionTruncated:pool.diagnostics.selectionTruncated,passChartQualified:HISTORICAL_PASS_CHART.qualified})});
+ return Object.freeze({actions:Object.freeze(actions),diagnostics:Object.freeze({context,passAvailable,handoffAvailable,rejected,generationOmitted:omitted,generationTruncated:omitted>0,searchTruncated:pool.diagnostics.searchTruncated,selectionTruncated:pool.diagnostics.selectionTruncated,passChartQualified:HISTORICAL_PASS_CHART.qualified})});
 }
