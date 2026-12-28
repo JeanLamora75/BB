@@ -142,6 +142,7 @@ export function chooseDefense(view:TacticalView,budget:SearchBudget,allowSupport
    const before=l.coverage>0||l.occupiedByDefender;
    const after=covered(projected,l.cell);
    // Weight squares nearer the defended end zone, without fixed formation.
+   if(before&&!after&&l.distance<=threat.distance/2)return -Infinity;
    gain+=(Number(after)-Number(before))*(l.distance<=threat.distance/2?2:1);
   }
   return gain;
@@ -176,6 +177,7 @@ export function chooseDefense(view:TacticalView,budget:SearchBudget,allowSupport
    const contact=Number(neighbors(path.destination).includes(threat.carrierCell))-Number(p.status==='standing'&&neighbors(p.cell!).includes(threat.carrierCell));
    if(delta<0||contact<0&&delta===0)continue;
    const depthGain=screenGain(projected);
+   if(depthGain===-Infinity)continue;
    if(path.success===1&&depthGain>0&&contact>=0&&(!screen||depthGain>screen.gain))screen={kind:'move',intention:'BUILD_SCREEN',path,gain:depthGain};
    if(allowSupport&&path.success===1&&contact>=0&&budget.remaining>=8&&carrier.status==='standing'&&neighbors(path.destination).includes(threat.carrierCell)){
     for(const attacker of attackers){
