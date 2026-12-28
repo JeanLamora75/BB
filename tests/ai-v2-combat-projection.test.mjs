@@ -95,7 +95,37 @@ test('funded blitz projection exercises a selected post-impact continuation',()=
   const r=projectMatchAction(d,macro('blitz',true),limits,match,policy);
   assert.equal(r.admission,'admitted');
   assert.ok(events.has('continuation-selected'));
-  assert.ok(r.outcomes.some(o=>o.result.execution.reason==='completed'&&o.result.view.used.includes('blitz')));
+  // Enumerate the first draw explicitly, then choose the highest legal value
+  // for subsequent draws. Require a completed direct continuation, not merely
+  // an observer event from an interrupted projection replay.
+  let direct;
+  for(let first=0;first<6&&!direct;first++){
+   const script=[];
+   for(let attempt=0;attempt<=limits.drawsPerReplay;attempt++){
+    const rng=new ScriptedProjectionRng(script,limits.drawsPerReplay);
+    const clock=TurnClock.forProjection(match.half,0,match.turns,match.score,match.turnsPerHalf);
+    const fork=d.forkForProjection(0).forkForProjection(0,rng,clock);
+    const scope=new ComputationBudget(Object.fromEntries(COMPUTATION_KINDS.map(k=>[k,cap[k]??0])));
+    const observed=new Set();
+    try{
+     const execution=executeMacro(fork,macro('blitz',true),structuredClone(match),{...policy,continuationLedger:scope,pushLedger:scope,observe:e=>observed.add(e)});
+     rng.assertConsumed();
+     if(execution.reason==='completed'&&observed.has('continuation-selected')&&execution.steps>2){
+      direct={execution,view:fork.tacticalView(),events:fork.events(),rerolls:[...fork.rerolls],bribes:[...fork.bribes]};
+     }
+     break;
+    }catch(e){
+     if(!(e instanceof ProjectionDrawRequired))throw e;
+     if(!script.length&&first>=e.domain)break;
+     script.push({domain:e.domain,value:script.length?e.domain-1:first});
+    }finally{scope.close();}
+   }
+  }
+  assert.ok(direct,'expected completed direct blitz continuation');
+  assert.ok(r.outcomes.some(({result:o})=>{
+   const {match:_,...view}=o.view;
+   return JSON.stringify([o.execution,view,o.events,o.rerolls,o.bribes])===JSON.stringify([direct.execution,direct.view,direct.events,direct.rerolls,direct.bribes]);
+  }));
   assert.ok(Object.values(ledger.snapshot().reserved).every(n=>n===0));
  }finally{ledger.close();}
 });
