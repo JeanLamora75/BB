@@ -13,3 +13,8 @@ export function chargeDecision(scope:ComputationBudget,detail:{tree:{usage:{expa
  const t=detail.tree,e=detail.evaluation.usage;
  if(!scope.takeAll({paths:t.regeneration.pathExpansions+e.pathExpansions,states:t.regeneration.states+e.states,nodes:t.usage.expandedNodes,replays:t.usage.replays,draws:t.usage.draws}))throw new Error('Decision exceeded reserved allowance');
 }
+
+// Failed decisions cannot refund work whose counters were never returned.
+export function forfeitUnreportedDecision(scope:ComputationBudget){
+ for(const k of ['paths','states','nodes','replays','draws'] as const)scope.take(k,scope.remaining(k));
+}
