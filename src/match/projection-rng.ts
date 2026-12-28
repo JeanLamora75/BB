@@ -12,6 +12,7 @@ export class ScriptedProjectionRng extends Rng{
   if(!Number.isSafeInteger(maxDraws)||maxDraws<0)throw new RangeError('Invalid draw limit');
   this.#script=script.map(d=>Object.freeze({...d}));
  }
+ get consumedDraws(){return this.#cursor;}
  override uniform(n:number):number{
   if(!Number.isSafeInteger(n)||n<1||n>0x100000000)throw new RangeError('Invalid draw domain');
   if(this.#cursor>=this.maxDraws)throw new ProjectionDrawLimit('Projection draw limit');
