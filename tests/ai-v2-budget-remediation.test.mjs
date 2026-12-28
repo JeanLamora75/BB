@@ -68,3 +68,14 @@ test('urgent allowance is bounded by the turn balance',()=>{
  assert.equal(activationAllowance(b,5,false).paths,2);
  b.close();
 });
+
+import {viableActivationAllowance} from '../dist/ai/v2/activation-budget.js';
+test('minimum viable share never exceeds available resources',()=>{
+ const b=budget();
+ const a=viableActivationAllowance(b,11);
+ assert.equal(a.paths,10);assert.equal(a.candidates,8);
+ for(const k of COMPUTATION_KINDS)assert.ok(a[k]<=b.remaining(k));
+ const c=b.child(a);c.take('paths',3);c.close();
+ assert.equal(b.remaining('paths'),7);
+ b.close();
+});
