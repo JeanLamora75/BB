@@ -84,7 +84,7 @@ export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSup
   if(context.possession==='own'&&best?.intention!=='SCORE'){
     const transfer=chooseTransfer(view,budget,best?.path);
     if(transfer&&(!best||transfer.kind==='handoff'||!tactic||tactic.parameters.passing===null||
-      transfer.advance*(0.5+tactic.parameters.passing/100)>=distance(carrier!.cell!)-distance(best.path.destination)))return transfer;
+      (strategy.accelerate?transfer.advance:transfer.advance*(0.5+tactic.parameters.passing/100))>=distance(carrier!.cell!)-distance(best.path.destination)))return transfer;
   }
   if(allowSupport&&strategy.allowPreparation&&context.possession==='own'&&carrier&&carrier.cell!==null&&best?.intention!=='SCORE'&&budget.remaining>=8){
     const baseline=best?distance(carrier.cell)-distance(best.path.destination):0;
@@ -101,7 +101,7 @@ export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSup
   }
   // Never postpone a scoring attempt or recovery for a support move.
   // Reserve at least half the remaining budget for the carrier's next search.
-  if(allowSupport&&strategy.allowPreparation&&best?.intention==='ADVANCE_BALL'&&best.path.success===1&&context.turnsRemaining!==1&&budget.remaining>=8){
+  if(allowSupport&&strategy.allowPreparation&&(!tactic||tactic.parameters.protection>=50||tactic.parameters.cohesion>=50)&&best?.intention==='ADVANCE_BALL'&&best.path.success===1&&context.turnsRemaining!==1&&budget.remaining>=8){
     const local=new SearchBudget(Math.floor(budget.remaining/2));
     const support=chooseSupport(view,best.path,local);
     for(let n=0;n<local.used;n++)budget.take();
