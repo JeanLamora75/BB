@@ -53,8 +53,8 @@ import {experimentalCombatPolicy} from '../dist/ai/v2/experimental-combat-policy
 import {executeMacro} from '../dist/ai/v2/macro-executor.js';
 import {TurnClock} from '../dist/match/rules.js';
 import {ScriptedProjectionRng,ProjectionDrawRequired} from '../dist/match/projection-rng.js';
-test('funded projected block contains deterministic direct execution outcome',()=>{
- const d=drive(),action=macro('block'),cap={paths:64,checks:512,candidates:512};
+for(const kind of ['block','blitz'])test(`funded projected ${kind} contains deterministic direct execution outcome`,()=>{
+ const mobile=kind==='blitz',d=drive(mobile),action=macro(kind,mobile),cap={paths:64,checks:512,candidates:512};
  const budget=n=>new ComputationBudget(Object.fromEntries(COMPUTATION_KINDS.map(k=>[k,(cap[k]??0)*n])));
  const replayCount=30000,projectionLedger=budget(replayCount);
  const policy={...experimentalCombatPolicy,combatCap:cap,continuationLedger:projectionLedger,pushLedger:projectionLedger};
@@ -75,6 +75,7 @@ test('funded projected block contains deterministic direct execution outcome',()
   finally{ledger.close();}
  }
  assert.ok(direct);
+ if(kind==='blitz')assert.ok(direct.view.used.includes('blitz'));
  assert.ok(projected.outcomes.some(({result:o})=>{
   const {match:_,...view}=o.view;
   return JSON.stringify([o.execution,view,o.events,o.rerolls,o.bribes])===JSON.stringify([direct.execution,direct.view,direct.events,direct.rerolls,direct.bribes]);
