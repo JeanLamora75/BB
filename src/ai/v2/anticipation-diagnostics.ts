@@ -13,7 +13,7 @@ function coverage(n:DecisionNode|Leaf,e:EvaluatedNode):Coverage{
  }
  if(!n.alternatives.length)return {lower:0,upper:0};
  const ranges=n.alternatives.map((a,i)=>chanceCoverage(a,e.alternatives[i]!));
- return {lower:n.omittedActions?0:Math.min(...ranges.map(r=>r.lower)),upper:Math.max(...ranges.map(r=>r.upper))};
+ return {lower:n.omittedActions||n.generationIncomplete?0:Math.min(...ranges.map(r=>r.lower)),upper:Math.max(...ranges.map(r=>r.upper))};
 }
 function chanceCoverage(a:ChanceNode,e:EvaluatedNode['alternatives'][number]):Coverage{
  let lower=0,upper=0;
@@ -25,12 +25,12 @@ function chanceCoverage(a:ChanceNode,e:EvaluatedNode['alternatives'][number]):Co
 }
 export function anticipationDiagnostics(root:DecisionNode|Leaf,evaluation:EvaluatedNode,bounds:ValueInterval){
  const comparison=compareAnticipationStrategies(evaluation,bounds);
- let decisions=0,chances=0,leaves=0,omittedActions=0,maxDepth=0;
+ let decisions=0,chances=0,leaves=0,omittedActions=0,incompleteGenerations=0,maxDepth=0;
  const leafReasons:Record<string,number>={};
  function walk(n:DecisionNode|Leaf){
   maxDepth=Math.max(maxDepth,n.depth);
   if(n.kind==='leaf'){leaves++;leafReasons[n.reason]=(leafReasons[n.reason]??0)+1;return;}
-  decisions++;omittedActions+=n.omittedActions;
+  decisions++;if(n.generationIncomplete)incompleteGenerations++;omittedActions+=n.omittedActions;
   for(const a of n.alternatives){chances++;for(const b of a.branches)walk(b.node);}
  }
  walk(root);
@@ -39,5 +39,5 @@ export function anticipationDiagnostics(root:DecisionNode|Leaf,evaluation:Evalua
   return Object.freeze({...comparison.alternatives[i]!,coverage:Object.freeze(chanceCoverage(a,e)),rootOmittedProbability:e.omittedProbability,
    frontierOmittedProbability:a.frontierOmittedMass/a.mass,drawOmittedProbability:a.drawOmittedMass/a.mass,pendingProbability:a.pendingMass/a.mass});
  }):[];
- return Object.freeze({comparison,strategies:Object.freeze(strategies),tree:Object.freeze({decisions,chances,leaves,omittedActions,maxDepth,leafReasons:Object.freeze(leafReasons)})});
+ return Object.freeze({comparison,strategies:Object.freeze(strategies),tree:Object.freeze({decisions,chances,leaves,omittedActions,incompleteGenerations,maxDepth,leafReasons:Object.freeze(leafReasons)})});
 }
