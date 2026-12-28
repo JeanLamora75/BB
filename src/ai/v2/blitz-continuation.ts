@@ -14,13 +14,19 @@ export function blitzContinuation(view:TacticalView,budget:SearchBudget){
  if(remaining===0||held&&goal(origin)===0)return Object.freeze({...empty,available:true,finishAllowed,remaining});
  const search=findPaths(view,actor.id,budget,false,'local');
  const enemy=view.side===0?1:0;
+ const ball=view.ball;
+ const holder=ball.kind==='held'?view.players.find(p=>p.id===ball.player&&p.side===view.side):undefined;
+ const distance=(a:number,b:number)=>Math.max(Math.abs(coords(a)[0]-coords(b)[0]),Math.abs(coords(a)[1]-coords(b)[1]));
  const paths=search.paths.filter(p=>p.steps.length>0&&p.spent>actor.spent&&p.spent-actor.spent<=remaining).map(p=>{
   const roles:string[]=[];
   if(p.hasBall&&goal(p.destination)===0)roles.push('touchdown');
   if(!held&&p.hasBall)roles.push('recover');
   if(p.hasBall&&goal(p.destination)<goal(origin))roles.push('progress');
   if(zones(view,enemy,p.destination)<zones(view,enemy,origin))roles.push('escape-pressure');
-  if(!p.hasBall)roles.push('reposition');
+  if(!p.hasBall){
+   roles.push('reposition');
+   if(holder?.cell!=null&&holder.id!==actor.id&&distance(p.destination,holder.cell)<=2&&distance(p.destination,holder.cell)<distance(origin,holder.cell)&&zones(view,enemy,p.destination)===0)roles.push('protect-carrier');
+  }
   return Object.freeze({path:Object.freeze({...p,steps:Object.freeze(p.steps.map(s=>Object.freeze({...s})))}),additionalCost:p.spent-actor.spent,roles:Object.freeze(roles),conditional:true as const});
  });
  return Object.freeze({available:true,finishAllowed,remaining,paths:Object.freeze(paths),expanded:search.expanded,truncated:search.exhausted});
