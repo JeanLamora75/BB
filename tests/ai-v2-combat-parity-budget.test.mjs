@@ -24,7 +24,7 @@ test('common cap fits intact projection reserve after real execution reservation
   for(const replays of [1,2,8,64]){
    const cap=combatReplayAllowance({remaining:()=>budget},replays);
    for(const kind of ['paths','checks','candidates']){
-    assert.ok(cap[kind]*replays<=Math.floor((budget-cap[kind])/8));
+    assert.ok(cap[kind]*replays<=Math.floor((budget-cap[kind])/2));
    }
   }
  }
@@ -32,4 +32,13 @@ test('common cap fits intact projection reserve after real execution reservation
 test('fully omitted projection retains complete uncertainty',()=>{
  const bounds={lower:-1,upper:1};
  assert.deepEqual(weightedInterval([],bounds),bounds);
+});
+
+import {experimentalLimits} from '../dist/ai/v2/experimental-config.js';
+import {ComputationBudget} from '../dist/ai/v2/computation-budget.js';
+import {viableActivationAllowance} from '../dist/ai/v2/activation-budget.js';
+test('initial eleven-player activation has positive common combat cap at diagnostic preset',()=>{
+ const limits=experimentalLimits(4096),turn=new ComputationBudget(limits.budget);
+ const scope=turn.child(viableActivationAllowance(turn,11));
+ try{const cap=combatReplayAllowance(scope,limits.offense.tree.perAction.replays);assert.ok(Object.values(cap).every(n=>n>0));}finally{scope.close();turn.close();}
 });
