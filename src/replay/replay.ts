@@ -42,7 +42,7 @@ export class ReplayRecorder{
 }
 export type ReplayEnvelope={
  schema:'bb-replay-v1';eventVersion:1;coverage:'command-boundaries'|'observed-transitions';
- metadata:{teams:readonly [Team,Team];levels:readonly [Level,Level];seed:number;firstReceiver:Side;turnsPerHalf?:number;config:typeof AI_CONFIG;aiVersions?:readonly [AiVersion,AiVersion]};
+ metadata:{teams:readonly [Team,Team];levels:readonly [Level,Level];seed:number;firstReceiver:Side;turnsPerHalf?:number;config:typeof AI_CONFIG;aiVersions?:readonly [AiVersion,AiVersion];v2EffectiveBudgets?:readonly [number,number]};
  j0:{score:readonly number[];statistics:MatchDiagnostic['statistics']};
  j1:readonly Event[];j2:{events:readonly Event[];frames:readonly ReplayFrame[];deltas?:readonly ReplayDelta[]};
  j3:readonly MatchTurnDiagnostic[];
@@ -54,7 +54,7 @@ const significant=new Set(['match-start','half-start','kickoff-draw','touchdown'
 export function makeReplay(teams:readonly [Team,Team],levels:readonly [Level,Level],seed:number,firstReceiver:Side,
  result:Omit<MatchDiagnostic,'replay'>,frames:readonly ReplayFrame[],turnsPerHalf=8):ReplayEnvelope{
  return clone({schema:'bb-replay-v1',eventVersion:1,coverage:'observed-transitions',
- metadata:{teams,levels,seed,firstReceiver,...(turnsPerHalf===8?{}:{turnsPerHalf}),config:AI_CONFIG,...(result.aiVersions?{aiVersions:result.aiVersions}:{})},j0:{score:result.score,statistics:result.statistics},
+ metadata:{teams,levels,seed,firstReceiver,...(turnsPerHalf===8?{}:{turnsPerHalf}),config:AI_CONFIG,...(result.aiVersions?{aiVersions:result.aiVersions}:{}),...(result.v2EffectiveBudgets?{v2EffectiveBudgets:result.v2EffectiveBudgets}:{})},j0:{score:result.score,statistics:result.statistics},
  j1:result.events.filter(e=>significant.has(e.type)),j2:{events:result.events,frames,deltas:replayDeltas(frames)},j3:result.aiDiagnostics,...(result.v2Diagnostics?{v2Diagnostics:result.v2Diagnostics}:{}),...(result.v2xDiagnostics?{v2xDiagnostics:result.v2xDiagnostics,v2xBonusDiagnostics:result.v2xBonusDiagnostics??[]}:{})});
 }
 /** Independent playback of recorded observations, not a rules re-simulation. */
