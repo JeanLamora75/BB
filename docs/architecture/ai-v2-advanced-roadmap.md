@@ -682,3 +682,7 @@ CI Q3.2 : replay seed 17, 3 actions, 8 acteurs encore éligibles, 32/32 états c
 
 ### Q3.4 — reprise directe et coût CI
 CI Q3.3 : 1031 tests, 1028 réussites, 1 échec, 2 ignorés ; les deux tests de réserve passent. Defer seed 17 après 3 actions, 8 acteurs éligibles, 6 états encore disponibles : la réserve protège partiellement le solde mais la reprise doit privilégier le plateau réel. Reprise limitée à un état (repli direct existant), part roulante élargie des autres ressources sans hausse globale. Test de replay L06-D : 521,47 s sur 604 s de suite ; replayAt revalide l'archive entière à chaque appel. Reconstruction indépendante exhaustive conservée, accès replayAt échantillonnés aux bornes, milieu et première occurrence de chaque opération ; validation intégrale et tests de corruption conservés. Réduction attendue, non mesurée. Aucun changement de workflow ni suppression de suite ; distribution après validation. Aucun test local.
+
+
+### Q3.5 — priorité ballon au repli
+CI Q3.4 : 72,98 s contre 604 s, 1028/1031 réussis, deux ignorés, replay toujours defer après trois actions utiles ; 16 états et 1766 chemins restent. Repli uniquement : parcours des acteurs par proximité ballon et cellules par distance à la cible (en-but pour porteur), réservation récupération et progression fiable avant diversité générale, soutien sûr en approche même au-delà de deux cases (valeur faible). Aucun end-turn forcé, budget inchangé. Tri géométrique supplémentaire non profilé ; validation CI nécessaire. Distribution différée.

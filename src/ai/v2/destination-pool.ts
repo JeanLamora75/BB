@@ -13,7 +13,7 @@ const bucket=(c:DestinationCandidate)=>[c.path.hasBall?'ball':'off-ball',c.roles
 
 // Bound expensive classification by candidate count, not CPU time.
 // Round robin across actors and geometric/risk families; no sporting score.
-export function diversifyDestinations(input:readonly DestinationCandidate[],limit:number){
+export function diversifyDestinations(input:readonly DestinationCandidate[],limit:number,prioritizeBall=false){
  if(!Number.isSafeInteger(limit)||limit<0)throw new Error('Invalid destination limit');
  const unique=new Map<string,DestinationCandidate>();
  for(const c of input)if(!unique.has(key(c)))unique.set(key(c),c);
@@ -32,6 +32,12 @@ export function diversifyDestinations(input:readonly DestinationCandidate[],limi
  // First preserve one scoring option per actor when capacity permits.
  const chosen=new Set<DestinationCandidate>();
  for(const {queue} of queues){const c=queue.find(c=>c.roles.includes('touchdown'));if(c&&selected.length<limit){selected.push(c);chosen.add(c);}}
+ if(prioritizeBall){
+  const recovery=[...unique.values()].filter(c=>c.roles.includes('recover-ball')).sort(compare)[0];
+  if(recovery&&!chosen.has(recovery)&&selected.length<limit){selected.push(recovery);chosen.add(recovery);}
+  const advance=[...unique.values()].filter(c=>c.path.hasBall&&c.progress>0&&c.path.success>=.9).sort((a,b)=>b.progress-a.progress||compare(a,b))[0];
+  if(advance&&!chosen.has(advance)&&selected.length<limit){selected.push(advance);chosen.add(advance);}
+ }
  // Give actors without a scoring reservation their first slot before repeats.
  for(const {queue} of queues){if(selected.length>=limit)break;if(queue.some(c=>chosen.has(c)))continue;const c=queue[0];if(c){selected.push(c);chosen.add(c);}}
  const remaining=queues.map(q=>q.queue.filter(c=>!chosen.has(c)));
@@ -39,11 +45,11 @@ export function diversifyDestinations(input:readonly DestinationCandidate[],limi
  return Object.freeze({selected:Object.freeze(selected),unique:unique.size,duplicates:input.length-unique.size,omitted:unique.size-selected.length,actorsAvailable:actors.size,actorsSelected:new Set(selected.map(c=>c.player)).size});
 }
 
-export function buildDestinationPool(view:TacticalView,snapshot:Snapshot,limit=128,ledger?:ComputationBudget){
+export function buildDestinationPool(view:TacticalView,snapshot:Snapshot,limit=128,ledger?:ComputationBudget,prioritizeBall=false){
  // Keep admission checks available even when scanning truncates.
  const admission=ledger?.child({checks:Math.min(limit,ledger.remaining('candidates'),Math.ceil(ledger.remaining('checks')/2))});
- const raw=(()=>{try{return generateDestinations(view,snapshot,ledger);}finally{admission?.close();}})();
- const selection=diversifyDestinations(raw.candidates,Math.min(limit,ledger?.remaining('candidates')??limit,ledger?.remaining('checks')??limit));
+ const raw=(()=>{try{return generateDestinations(view,snapshot,ledger,prioritizeBall);}finally{admission?.close();}})();
+ const selection=diversifyDestinations(raw.candidates,Math.min(limit,ledger?.remaining('candidates')??limit,ledger?.remaining('checks')??limit),prioritizeBall);
  if(ledger&&!ledger.takeAll({candidates:selection.selected.length,checks:selection.selected.length}))throw new Error('Destination admission failed');
  const set={...raw,candidates:selection.selected,truncated:raw.truncated||selection.omitted>0};
  const carrier=new Map(classifyCarrierDestinations(view,set,snapshot).map(c=>[c.candidate,c]));

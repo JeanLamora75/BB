@@ -20,7 +20,7 @@ export function tacticalFallback(view:TacticalView,scope:ComputationBudget,bribe
  if(!limit)return null;
  // Count retained destinations and macros, not upstream scans.
  const destinationScope=scope?.child({candidates:Math.floor(scope.remaining('candidates')/3),checks:Math.floor(scope.remaining('checks')/3)});
-  const destinations=(()=>{try{return buildDestinationPool(view,snapshot,limit,destinationScope);}finally{destinationScope?.close();}})();
+  const destinations=(()=>{try{return buildDestinationPool(view,snapshot,limit,destinationScope,true);}finally{destinationScope?.close();}})();
  // Preserve at least one ranking check whenever any checks remain.
  const generation=scope.child({candidates:scope.remaining('candidates'),checks:Math.max(0,scope.remaining('checks')-Math.max(1,Math.min(limit,Math.ceil(scope.remaining('checks')/3))))});
  const pool=(()=>{try{return buildMacroPool(view,destinations,limit,bribes,limit,generation);}finally{generation.close();}})();
@@ -58,7 +58,7 @@ export function rankFallbackActions(view:TacticalView,scope:ComputationBudget,sn
    if(ball.kind==='loose'&&anchor!==null&&distance(a.path.destination,anchor)<distance(actor.cell,anchor))value=Math.max(value,9*p);
    if(holder?.cell!=null&&holder.side!==view.side&&distance(a.path.destination,holder.cell)<distance(actor.cell,holder.cell)&&entry?.candidate.enemyZones===0)value=Math.max(value,6*p);
    if(a.outcomes.includes('stand')&&!a.path.hasBall)value=Math.max(value,5*p);
-   if(!a.path.hasBall&&holder?.cell!=null&&holder.side===view.side&&distance(a.path.destination,holder.cell)<distance(actor.cell,holder.cell)&&distance(a.path.destination,holder.cell)<=2&&entry?.candidate.enemyZones===0)value=Math.max(value,7*p);
+   if(!a.path.hasBall&&holder?.cell!=null&&holder.side===view.side&&distance(a.path.destination,holder.cell)<distance(actor.cell,holder.cell)&&entry?.candidate.enemyZones===0)value=Math.max(value,(distance(a.path.destination,holder.cell)<=2?7:3)*p);
   }
   else if((a.kind==='block'||a.kind==='blitz')&&'plan' in a&&'terminalGfiSuccessWithoutReroll' in a){
    const target=view.players.find(t=>t.id===a.target);

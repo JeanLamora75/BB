@@ -14,16 +14,27 @@ type Snapshot=ReturnType<TacticalSnapshotSession['snapshot']>;
 
 // Preserve full conditional paths and all directions. Roles describe
 // geometry/possession, not utility, legality of a macro-action or a ranking.
-export function generateDestinations(view:TacticalView,snapshot:Snapshot,ledger?:ComputationBudget):DestinationSet {
+export function generateDestinations(view:TacticalView,snapshot:Snapshot,ledger?:ComputationBudget,prioritizeBall=false):DestinationSet {
  const enemy=view.side===0?1:0;
  const candidates:DestinationCandidate[]=[];
  let unknownCells=0,truncated=false;
- outer: for(const reach of snapshot.own.players){
+ const ball=view.ball;
+ const holder=ball.kind==='held'?view.players.find(p=>p.id===ball.player):undefined;
+ const anchor=holder?.cell??(ball.kind==='loose'?ball.cell:null);
+ const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,v]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-v));};
+ const priority=(id:number)=>{const p=view.players.find(p=>p.id===id);return p?.cell!=null&&anchor!==null?distance(p.cell,anchor):Infinity;};
+ const reaches=prioritizeBall?[...snapshot.own.players].sort((a,b)=>priority(a.player)-priority(b.player)||a.player-b.player):snapshot.own.players;
+ outer: for(const reach of reaches){
   const actor=view.players.find(p=>p.id===reach.player);
   if(!actor||actor.side!==view.side||actor.cell===null)continue;
   const origin=actor.cell;
   const held=view.ball.kind==='held'&&view.ball.player===actor.id;
-  for(const c of reach.cells){
+  const cells=prioritizeBall?[...reach.cells].sort((a,b)=>{
+    const target=held?null:anchor;
+    const merit=(at:number)=>target===null?Math.abs(coords(at)[0]-view.attackX):distance(at,target);
+    return merit(a.at)-merit(b.at)||a.at-b.at;
+   }):reach.cells;
+   for(const c of cells){
    if(c.status==='unknown')unknownCells++;
    if(c.status!=='reachable')continue;
    for(const path of c.paths){
