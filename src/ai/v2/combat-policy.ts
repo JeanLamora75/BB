@@ -12,7 +12,9 @@ import {blitzContinuation} from './blitz-continuation.js';
 import {blockOutcome} from '../../match/block.js';
 
 export type BlockChoice=Readonly<{index:number;choices:readonly number[];follow:boolean;geometryValue?:number}>;
+export type CombatPolicyEvent='block-truncated'|'block-fallback'|'block-selected'|'block-reroll'|'continuation-budget'|'continuation-unavailable'|'continuation-declined'|'continuation-selected';
 export type CombatPolicy=Readonly<{
+ observe?:(event:CombatPolicyEvent)=>void;
  retry?:(context:ReturnType<typeof retryContext>)=>Retry|null;
  block?:(context:Readonly<{retry:ReturnType<typeof retryContext>;faces:readonly number[];chooser:0|1;choices:readonly BlockChoice[];truncated:boolean}>)=>BlockChoice|'reroll'|null;
  bribe?:(context:ReturnType<typeof bribeContext>)=>boolean|null;
@@ -46,11 +48,12 @@ export function policyBlock(d:Drive,m:MacroAction,match:MatchContext|undefined,p
   })()})):[{index,choices:[],follow:false}]);
   const retry=retryContext(d,match,combatObjectives(v,m));
   const selected=policy.block({retry,faces:[...b.faces],chooser:b.plan.chooser,choices,truncated:pushes.truncated});
-  if(selected===null)return false;
-  if(selected==='reroll'){if(!retry.options.includes('team'))throw new Error('Illegal block reroll');d.rerollBlock();continue;}
+  if(pushes.truncated)policy.observe?.('block-truncated');
+  if(selected===null){policy.observe?.('block-fallback');return false;}
+  if(selected==='reroll'){if(!retry.options.includes('team'))throw new Error('Illegal block reroll');policy.observe?.('block-reroll');d.rerollBlock();continue;}
   const legal=choices.find(c=>c.index===selected.index&&c.follow===selected.follow&&JSON.stringify(c.choices)===JSON.stringify(selected.choices));
   if(!legal)throw new Error('Illegal policy block choice');
-  d.resolveBlock(b.plan.chooser,legal.index,legal.choices,legal.follow);return true;
+  policy.observe?.('block-selected');d.resolveBlock(b.plan.chooser,legal.index,legal.choices,legal.follow);return true;
  }
  throw new Error('Unresolved policy block');
 }
@@ -58,14 +61,14 @@ export function policyContinuation(d:Drive,policy:CombatPolicy):Path|null{
  if(!policy.continuation)return null;
  const ledger=policy.continuationLedger;
  const budget=new SearchBudget(Math.min(policy.pathBudget??256,ledger?.remaining('paths')??Number.MAX_SAFE_INTEGER));
- if(budget.remaining===0)return null;
+ if(budget.remaining===0){policy.observe?.('continuation-budget');return null;}
  const c=(()=>{try{return blitzContinuation(d.tacticalView(),budget);}finally{if(ledger&&!ledger.take('paths',budget.used))throw new Error('Continuation exceeded allowance');}})();
- if(!c.available)return null;
+ if(!c.available){policy.observe?.('continuation-unavailable');return null;}
  const selected=policy.continuation(c);
- if(selected===null)return null;
+ if(selected===null){policy.observe?.('continuation-declined');return null;}
  const legal=c.paths.find(p=>JSON.stringify(p.path)===JSON.stringify(selected));
  if(!legal)throw new Error('Illegal blitz continuation');
- return legal.path;
+ policy.observe?.('continuation-selected');return legal.path;
 }
 export function policyBribe(d:Drive,match:MatchContext|undefined,policy:CombatPolicy):boolean{
  const c=bribeContext(d,match),choice=policy.bribe?.(c)??false;
