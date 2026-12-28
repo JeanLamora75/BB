@@ -1,5 +1,5 @@
 import {ComputationBudget,type ComputationCounts} from './computation-budget.js';
-import {reserveDecision,chargeDecision} from './experimental-budget.js';
+import {reserveDecision,chargeDecision,forfeitUnreportedDecision} from './experimental-budget.js';
 import {tacticalFallback} from './experimental-fallback.js';
 import {experimentalCombatPolicy} from './experimental-combat-policy.js';
 import type {Drive} from '../../match/drive.js';
@@ -33,12 +33,12 @@ export function experimentalDecision(d:Drive,match:MatchContext,state:Experiment
     const detail=decide(reservation.limits);
     if('tree' in detail&&detail.tree&&detail.evaluation)chargeDecision(reservation.scope,detail);
     return detail;
-   }finally{reservation.scope.close();}
+   }catch(error){forfeitUnreportedDecision(reservation.scope);throw error;}finally{reservation.scope.close();}
   };
   const detail=observation?run(limits.offense,l=>decideOffense(d,match,state.driveId,memory,l,state.plans,policy)):run(limits.defense,l=>decideDefense(d,match,l,state.plans,policy));
   const uncertainEnd=detail.action?.kind==='end-turn'&&'choice' in detail&&!detail.choice.certifiedWithinModel;
   const alternative=(!detail.action||uncertainEnd)&&fallback?tacticalFallback(view,fallback,d.bribes):null;
-  fallback?.close();
+  fallback?.close();continuation?.close();
   const action=alternative??detail.action;
   return {status:action?'selected' as const:'defer' as const,action,state:next,detail, fallbackUsed:alternative!==null,budget:ledger?.snapshot()??null};
  }finally{fallback?.close();continuation?.close();}
