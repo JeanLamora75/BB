@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {cell} from '../dist/index.js';
+import {Drive} from '../dist/match/drive.js';
+import {projectContinuableAction} from '../dist/ai/v2/match-projection.js';
+const team=side=>({id:'t'+side,name:'Fixture',rerollCost:50,players:Array.from({length:3},(_,i)=>({id:String(i),profile:{role:'Fixture',ma:6,st:3,ag:3,av:8,cost:50,skills:[]}}))});
+const placements=(ids,positions)=>ids.map((id,i)=>({id,cell:cell(...positions[i])}));
+const drive=()=>new Drive({teams:[team(0),team(1)],first:0,seed:1,weather:'nice',setup:[placements([0,1,2],[[12,6],[12,7],[12,8]]),placements([16,17,18],[[13,6],[13,7],[13,8]])],ballCell:cell(7,7),rerolls:[0,0]});
+const limits={replays:1,drawsPerReplay:0,frontier:1};
+const match={half:1,turnsPerHalf:8,turns:[1,0],score:[0,0]};
+const end={kind:'end-turn',reason:'choice'};
+test('end turn never exposes a continuation',()=>{
+ const d=drive(),before=JSON.stringify(d.replayView());
+ const r=projectContinuableAction(d,end,limits,match);
+ assert.equal(r.completedMass,1);
+ assert.equal(r.outcomes[0].result.continuation,null);
+ assert.equal(JSON.stringify(d.replayView()),before);
+});
+test('same-turn movement continuation can be replayed independently',()=>{
+ const d=drive(),before=JSON.stringify(d.replayView());
+ const path={player:0,destination:cell(11,5),steps:[{kind:'step',to:cell(11,5)}],spent:1,success:1,hasBall:false};
+ const action={kind:'move',player:0,path,resource:null,movementCost:1,movementSuccess:1,terminalCost:0,destination:null,searchTruncated:false,outcomes:[]};
+ const r=projectContinuableAction(d,action,{replays:100,drawsPerReplay:8,frontier:100},match);
+ const c=r.outcomes.find(o=>o.result.continuation)?.result.continuation;
+ assert.ok(c);
+ const snapshot=JSON.stringify(c.view());
+ const a=c.project(end,limits),b=c.project(end,limits);
+ assert.deepEqual(a,b);assert.equal(JSON.stringify(c.view()),snapshot);
+ assert.equal(JSON.stringify(d.replayView()),before);
+});
