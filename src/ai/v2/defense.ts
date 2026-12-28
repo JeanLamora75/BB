@@ -60,11 +60,25 @@ export function carrierBlockOdds(view:TacticalView,p:TacticalView['players'][num
   return {success,turnover};
 }
 
+// Optimistic geometric bound: even a leap cannot cross more than two
+// squares per movement point. Ignore obstacles and standing cost here.
+export function canAffectLocalDefense(p:TacticalView['players'][number], relevant:ReadonlySet<number>):boolean {
+ if(p.cell===null)return false;
+ const [x,y]=coords(p.cell);
+ const reach=2*p.player.profile.ma;
+ for(const at of relevant){
+  const [tx,ty]=coords(at);
+  if(Math.max(Math.abs(x-tx),Math.abs(y-ty))<=reach)return true;
+ }
+ return false;
+}
+
 // Independent ranking; block rules and player conversion are shared mechanics.
 export function chooseDefense(view:TacticalView,budget:SearchBudget,allowSupport=true):DefensiveDecision {
  if(view.blocked||view.turnover) return {kind:'end',reason:'blocked'};
  const threat=analyzeThreat(view);
  if(!threat||view.activation||view.bonus) return {kind:'end',reason:'unsupported-context'};
+ if(!budget.remaining)return {kind:'end',reason:'budget-exhausted'};
  const strategy=strategicPolicy(analyzeContext(view));
  const maximumTurnover=threat.urgency==='immediate'?1/3:strategy.turnoverMaximum;
  const carrier=view.players.find(p=>p.id===threat.carrierId)!;
@@ -85,15 +99,15 @@ export function chooseDefense(view:TacticalView,budget:SearchBudget,allowSupport
  const base=coverage(view),adjacent=threat.adjacentDefenders.length;
  const attackers=units.filter(p=>p.status==='standing'&&neighbors(p.cell!).includes(threat.carrierCell));
  const baselineOdds=new Map<number,ReturnType<typeof carrierBlockOdds>>();
- const forward=new Set(threat.forwardCells);
- const adjacentCells=new Set(neighbors(threat.carrierCell));
+ const relevant=new Set([...neighbors(threat.carrierCell),...threat.forwardCells,...threat.forwardCells.flatMap(c=>neighbors(c))]);
+ const movers=units.filter(p=>canAffectLocalDefense(p,relevant));
  let bestBlitz:Extract<DefensiveDecision,{kind:'blitz'}>|undefined;
  let preparation:Extract<DefensiveDecision,{kind:'move'}>|undefined;
  let best:Extract<DefensiveDecision,{kind:'move'}>|undefined;
- for(let i=0;i<units.length;i++){
-  const p=units[i]!;
+ for(let i=0;i<movers.length;i++){
+  const p=movers[i]!;
   if(budget.remaining<2){truncated=true;break;}
-  const local=new SearchBudget(Math.max(1,Math.floor(budget.remaining/(units.length-i)/2)));
+  const local=new SearchBudget(Math.max(1,Math.floor(budget.remaining/(movers.length-i)/2)));
   const paths=findPaths(view,p.id,local,true,'local');
   for(let n=0;n<local.used;n++)budget.take();
   truncated ||= paths.exhausted;
@@ -101,8 +115,7 @@ export function chooseDefense(view:TacticalView,budget:SearchBudget,allowSupport
    if(!budget.take()){truncated=true;break;}
    if(path.success<0.75||!path.steps.length)continue;
    // Only changes to local coverage or carrier contact can improve this policy.
-   const affects=(at:number)=>forward.has(at)||neighbors(at).some(c=>forward.has(c))||adjacentCells.has(at);
-   if(!affects(path.destination)&&!affects(p.cell!))continue;
+   if(!relevant.has(path.destination)&&!relevant.has(p.cell!))continue;
    const projected:TacticalView={...view,players:view.players.map(q=>q.id===p.id?{...q,cell:path.destination,status:'standing' as const}:q)};
    if(path.steps.length>0&&!view.used.includes('blitz')&&carrier.status==='standing'&&path.spent<p.player.profile.ma&&neighbors(path.destination).includes(threat.carrierCell)){
     const actor=projected.players.find(q=>q.id===p.id)!;
