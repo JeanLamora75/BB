@@ -282,3 +282,11 @@ test('V2 values corridor opponents and advanced scoring threats in both directio
   assert.ok(attritionTargetValue(defense,enemy)>attritionTargetValue(defense,receiver));
  }
 });
+
+import {numericalBalance} from '../dist/ai/v2/complementary.js';
+test('V2 numerical balance counts on-pitch players regardless of temporary status',()=>{
+ const players=[{side:0,cell:cell(1,1),status:'standing',activated:true},{side:0,cell:cell(2,1),status:'prone'},{side:0,cell:cell(3,1),status:'stunned'},{side:1,cell:cell(4,1),status:'standing'},{side:1,cell:null,status:'ko'}];
+ assert.equal(numericalBalance({...view(10),players}),2);
+ assert.equal(numericalBalance({...view(10),side:1,players}),-2);
+ assert.equal(numericalBalance({...view(10),players:players.slice(2)}),0);
+});
