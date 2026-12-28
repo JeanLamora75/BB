@@ -102,7 +102,7 @@ export function executeDefensiveBlock(d:Drive,decision:Extract<OffensiveDecision
  if(v.blocked||v.turnover||v.activation||v.bonus)return result('blocked');
  const a=v.players.find(p=>p.id===decision.player),b=v.players.find(p=>p.id===decision.target);
  if(!a||!b||!eligible(v,a)||a.status!=='standing'||b.status!=='standing'||b.side===side||b.cell===null||
-   !neighbors(a.cell!).includes(b.cell)||(decision.intention!=='ATTRITION_BLOCK'&&(v.ball.kind!=='held'||(decision.intention==='OPEN_BREACH'?!v.players.some(p=>p.id===(v.ball as {player:number}).player&&p.side===side&&p.id!==a.id):v.ball.player!==b.id))))return result('invalidated');
+   !neighbors(a.cell!).includes(b.cell)||(decision.intention==='ATTRITION_BLOCK'&&v.ball.kind==='held'&&v.ball.player===a.id)||(decision.intention!=='ATTRITION_BLOCK'&&(v.ball.kind!=='held'||(decision.intention==='OPEN_BREACH'?!v.players.some(p=>p.id===(v.ball as {player:number}).player&&p.side===side&&p.id!==a.id):v.ball.player!==b.id))))return result('invalidated');
  d.begin(a.id,'block');d.startBlock(b.id);
  resolveCarrierBlock(d,v,a,b,match,decision.intention);
  if(d.scorer!==null)return result('score',1);
