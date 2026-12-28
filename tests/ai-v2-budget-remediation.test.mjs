@@ -23,3 +23,27 @@ test('failed decision forfeits unreported allowance without double charging mete
  assert.equal(b.snapshot().used.checks,2);assert.equal(b.snapshot().used.states,2);
  assert.equal(b.snapshot().reserved.paths,0);b.close();
 });
+
+import {ScriptedProjectionRng,ProjectionDrawRequired,ProjectionDrawLimit} from '../dist/match/projection-rng.js';
+import {exploreProjection} from '../dist/ai/v2/projection-search.js';
+test('scripted RNG counts consumed draws only',()=>{
+ const rng=new ScriptedProjectionRng([{domain:6,value:2}],2);
+ assert.equal(rng.uniform(6),2);
+ assert.throws(()=>rng.uniform(6),ProjectionDrawRequired);
+ assert.equal(rng.consumedDraws,1);
+});
+test('projection total draw cap preserves omitted probability',()=>{
+ // Minimal fork double isolates the enumeration algorithm from regulatory setup.
+ const source={forkForProjection(_seed,rng){return rng?{rng}:this;}};
+ const p=exploreProjection(source,f=>f.rng.uniform(6),{replays:10,drawsPerReplay:2,frontier:6,draws:2});
+ assert.equal(p.draws,2);
+ assert.equal(p.outcomes.length,2);
+ assert.ok(Math.abs(p.completedMass-2/6)<1e-9);
+ assert.ok(Math.abs(p.completedMass+p.omittedMass-1)<1e-9);
+ assert.equal(p.complete,false);
+});
+test('zero draw allowance refuses random work',()=>{
+ const rng=new ScriptedProjectionRng([],0);
+ assert.throws(()=>rng.uniform(6),ProjectionDrawLimit);
+ assert.equal(rng.consumedDraws,0);
+});
