@@ -1,3 +1,4 @@
+import type {ComputationBudget} from './computation-budget.js';
 import {coords} from '../../index.js';
 import type {TacticalView} from '../paths.js';
 import {macroContext,validMacroPath,type MacroAction,type MoveMacro} from './macro-actions.js';
@@ -9,7 +10,7 @@ export type ProtectionIntent=Readonly<{mode:Mode;first:MoveMacro;plan:PlanProgre
 function moved(view:TacticalView,a:MoveMacro):TacticalView{
  return {...view,players:view.players.map(p=>p.id===a.player?{...p,cell:a.path.destination,status:'standing' as const,activated:true,spent:a.path.spent}:p)};
 }
-export function offensiveProtection(view:TacticalView,actions:readonly MacroAction[],limits={checks:4096,plans:64}){
+export function offensiveProtection(view:TacticalView,actions:readonly MacroAction[],limits={checks:4096,plans:64},ledger?:ComputationBudget){
  for(const n of Object.values(limits))if(!Number.isSafeInteger(n)||n<0)throw new RangeError('Invalid protection budget');
  const intents:ProtectionIntent[]=[];
  let checks=0,truncated=false;
@@ -21,7 +22,7 @@ export function offensiveProtection(view:TacticalView,actions:readonly MacroActi
  const moves=actions.filter((a):a is MoveMacro=>a.kind==='move'&&a.player===a.path.player&&validMacroPath(view,a.path));
  const supports=moves.filter(a=>a.player!==holder&&!a.path.hasBall);
  const advances=moves.filter(a=>a.player===holder&&a.path.hasBall&&coords(a.path.destination)[0]!==view.attackX&&a.path.destination!==origin);
- const take=()=>{if(checks>=limits.checks){truncated=true;return false;}checks++;return true;};
+ const take=()=>{if(checks>=limits.checks||ledger&&!ledger.take('checks')){truncated=true;return false;}checks++;return true;};
  const seen=new Set<string>();
  const add=(mode:Mode,sequence:MoveMacro[],at:number,before:number,after:number)=>{
   const id=JSON.stringify(['offensive-protection',mode,sequence.map(a=>[a.player,a.path.destination])]);
