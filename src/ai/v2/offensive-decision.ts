@@ -32,10 +32,10 @@ export function decideOffense(source:Drive,match:MatchContext,driveId:string,mem
  if(macroContext(view)!=='normal'||context.possession!=='own')return Object.freeze({status:'not-offensive' as const,action:null,context,pressure});
  const broad=context.urgent||pressure!=='normal';
  const width=Math.min(limits.tree.width??8,broad?limits.tree.width??8:limits.normalWidth);
- let states=0,skipped=0;
+ let states=0,skipped=0,rootCaptured=false;
  let rootObservation:ReturnType<typeof offensiveContext>['observation']=null;
  const enrich:CandidateEnrichment=(v,actions,entries,combat,transfers,snapshot)=>{
-  if(states===0&&v.match?.turns[v.side]===match.turns[view.side])rootObservation=offensiveContext(v,driveId,snapshot).observation;
+  if(!rootCaptured){rootCaptured=true;rootObservation=offensiveContext(v,driveId,snapshot).observation;}
   const ball=v.ball;
   if(ball.kind!=='held'||!v.players.some(p=>p.id===ball.player&&p.side===v.side))return {preferred:[],plans:[],incomplete:false};
   if(states>=limits.enrichmentStates){skipped++;return {preferred:[],plans:[],incomplete:true};}
