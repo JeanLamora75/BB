@@ -1,5 +1,7 @@
 import {coords,neighbors} from '../../index.js';
 import {eligible, occupancy, zones, type TacticalView, type SearchBudget, type Path} from '../paths.js';
+import {tacticalRole,tacticalFit} from './player-fit.js';
+import {historicalPassRange,interceptionCandidates,HISTORICAL_PASS_CHART} from '../../match/pass.js';
 import {carrierBlockOdds,type DefensiveDecision} from './defense.js';
 
 // Cheap, bounded contact search. No projected dice or team rerolls.
@@ -47,10 +49,22 @@ export function chooseReposition(view:TacticalView,budget:SearchBudget):Extract<
   if(ma<1||zones(view,enemy,at)>0)continue;
   // Preserve existing close protection and defensive contact.
   if(distance(at,anchor)<=2)continue;
+  const receiver=own&&tacticalRole(p)==='receiver';
   for(const to of neighbors(at)){
    if(!budget.take())return best;
    if(occupancy(view,to)||zones(view,enemy,to)>0||(ball.kind==='loose'&&to===ball.cell))continue;
    const before=distance(at,anchor),after=distance(to,anchor);
+   if(receiver){
+    const range=historicalPassRange(anchor,to);
+    if(range===null||view.weather==='blizzard'&&(range==='long'||range==='bomb'))continue;
+    const interceptors=interceptionCandidates(anchor,to,view.side,view.players.map(q=>({id:q.id,side:q.side,cell:q.id===p.id?to:q.cell,tackle:q.status==='standing'})),HISTORICAL_PASS_CHART.interceptionWidth);
+    if(interceptors.length)continue;
+    const separation=(cell:number)=>Math.min(5,...view.players.filter(q=>q.side===enemy&&q.status==='standing'&&q.cell!==null).map(q=>distance(cell,q.cell!)));
+    const progress=goal(at)-goal(to),space=separation(to)-separation(at);
+    if(progress<0||space<0||progress===0&&space===0)continue;
+    consider({player:p.id,destination:to,steps:[{kind:'step',to}],spent:1,success:1,hasBall:false},3*progress+2*space+tacticalFit(p).receiving/10,'REPOSITION');
+    continue;
+   }
    const gain=before-after;
    // Approach play, or advance into a safe supporting lane on offense.
    const advance=own&&after<=before?Math.max(0,goal(at)-goal(to)):0;
