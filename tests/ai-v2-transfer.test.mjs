@@ -20,3 +20,12 @@ test('V2 receiver preparation respects consumed actions and zero budget',()=>{
  assert.equal(chooseReceiverPreparation({...view(),used:['pass','handoff']},new SearchBudget(1000)),null);
  assert.equal(chooseReceiverPreparation(view(),new SearchBudget(0)),null);
 });
+
+test('V2 revalidates prepared receiver without bypassing transfer constraints',()=>{
+ const v=view();
+ assert.equal(chooseTransfer(v,new SearchBudget(10),undefined,1)?.target,1);
+ assert.equal(chooseTransfer(v,new SearchBudget(10),undefined,99),null);
+ assert.equal(chooseTransfer(v,new SearchBudget(10),{destination:cell(15,7),success:1},1),null);
+ assert.equal(chooseTransfer({...v,used:['pass','handoff']},new SearchBudget(10),undefined,1),null);
+ assert.equal(chooseTransfer(v,new SearchBudget(0),undefined,1),null);
+});
