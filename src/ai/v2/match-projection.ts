@@ -6,7 +6,8 @@ import {macroContext,validMacroPath,type MacroAction} from './macro-actions.js';
 import {executeMacro,terminalValid} from './macro-executor.js';
 import {exploreProjection,type ProjectionLimits} from './projection-search.js';
 
-function projectMatchActionInternal(source:Drive,action:MacroAction,limits:ProjectionLimits,match:MatchContext,capture?: (fork:Drive,match:MatchContext,policy?:CombatPolicy)=>ProjectedContinuation,policy?:CombatPolicy){
+type ProjectedOutcome=Readonly<{continuation:ProjectedContinuation|null;execution:ReturnType<typeof executeMacro>;view:ReturnType<Drive['tacticalView']>&{match:MatchContext};matchContext:MatchContext;settled:boolean;phase:TurnClock['phase'];active:TurnClock['active'];matchTerminal:boolean;scoreIncludesDriveTouchdown:boolean;rerolls:readonly number[];bribes:readonly number[];events:ReturnType<Drive['events']>}>;
+function projectMatchActionInternal(source:Drive,action:MacroAction,limits:ProjectionLimits,match:MatchContext,capture?: (fork:Drive,match:MatchContext,policy?:CombatPolicy)=>ProjectedContinuation,policy?:CombatPolicy):ReturnType<typeof exploreProjection<ProjectedOutcome>>{
  const initial=source.tacticalView(),context=macroContext(initial);
  if(action.kind==='end-turn'){
   if(context!=='normal'&&context!=='turnover')throw new Error('Invalid projected end turn');
@@ -14,7 +15,7 @@ function projectMatchActionInternal(source:Drive,action:MacroAction,limits:Proje
  const original=structuredClone(match);
  if(original.turnsPerHalf===undefined)throw new Error('Projection requires explicit turn limit');
  const factory=()=>TurnClock.forProjection(original.half,initial.side,original.turns,original.score,original.turnsPerHalf!);
- return exploreProjection(source,(fork,clock)=>{
+ return exploreProjection<ProjectedOutcome>(source,(fork,clock)=>{
   if(!clock)throw new Error('Missing projection clock');
   const execution=executeMacro(fork,action,structuredClone(original),policy);
   // A turnover ends the active turn before the next decision.
