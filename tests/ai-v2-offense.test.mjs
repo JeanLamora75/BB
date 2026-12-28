@@ -179,11 +179,11 @@ test('V2 path cache reuses identical truncated searches without charging expansi
  const first=cache.search(v,1,a,true,'local'),second=cache.search(v,1,b,true,'local');
  assert.equal(first.exhausted,true);
  assert.deepEqual(second,{...first,expanded:0});
- assert.equal(b.used,0);assert.equal(cache.hits,1);assert.equal(cache.savedExpansions,a.used);
+ assert.equal(b.used,0);assert.equal(cache.misses,1);assert.equal(cache.hits,1);assert.equal(cache.savedExpansions,a.used);
  for(const [board,limit,mode,orientation] of [[v,9,true,'local'],[{...v},8,true,'local'],[v,8,false,'local'],[v,8,true,'objective']]){
   const budget=new SearchBudget(limit);cache.search(board,1,budget,mode,orientation);assert.ok(budget.used>0);
  }
- assert.equal(cache.hits,1);
+ assert.equal(cache.hits,1);assert.equal(cache.misses,5);
 });
 test('V2 path cache reuses complete results only within compatible budgets',()=>{
  const v=view(24),cache=new DecisionPathCache();
