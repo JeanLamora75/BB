@@ -8,7 +8,7 @@ self.onmessage=async({data})=>{
  try{
   manifest=labManifest(data.config);
   const started=performance.now();
-  const result=simulateMatch(manifest.teams,manifest.config.levels,manifest.config.seed,manifest.config.receiver,progress=>self.postMessage({type:'progress',progress}),manifest.config.turnsPerHalf);
+  const result=simulateMatch(manifest.teams,manifest.config.levels,manifest.config.seed,manifest.config.receiver,progress=>self.postMessage({type:'progress',progress}),manifest.config.turnsPerHalf,undefined,manifest.config.versions?{versions:manifest.config.versions,...(manifest.config.v2Budgets?{v2Budgets:manifest.config.v2Budgets}:{})}:undefined);
   const simulated=performance.now();
   self.postMessage({type:'finalizing'});
   validateReplay(result.replay);
