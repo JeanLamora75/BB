@@ -30,6 +30,7 @@ export function playTurnV2(d: Drive, budget: SearchBudget, match?: MatchContext)
   const tactic=match?.tactic;
   const neutralMatch: MatchContext | undefined = match ? (({tactic: _tactic, ...rest}) => rest)(match) : undefined;
   let prepared=false;
+  let followUp:'breach'|'receiver'|undefined;
   const result=(ended:boolean,reason:OffensiveTurnResult['reason']):OffensiveTurnResult =>
     ({ended,reason,used:budget.used-start,decisions,...(tactic?{strategyId:tactic.strategyId}:{}),
       ...(reason==='budget-exhausted'?{searchStop:budget.remaining===0?'global-exhausted' as const:'search-truncated' as const}:reason==='no-useful-action'?{searchStop:'no-useful-action' as const}:{})});
@@ -57,7 +58,8 @@ export function playTurnV2(d: Drive, budget: SearchBudget, match?: MatchContext)
     // If the bounded search finds no action because it was truncated,
     // retry once with the remaining budget rather than end prematurely.
     const available=view.players.filter(p=>eligible(context,p)).length;
-    const limit=available>1?Math.ceil(budget.remaining/2):budget.remaining;
+    const limit=available>1?Math.ceil(budget.remaining*(followUp==='receiver'?1:followUp==='breach'?2/3:1/2)):budget.remaining;
+    followUp=undefined;
     let decision=search(limit);
     if(decision.kind==='end'&&decision.reason==='budget-exhausted'&&budget.remaining>0)
       decision=search(budget.remaining);
@@ -71,6 +73,8 @@ export function playTurnV2(d: Drive, budget: SearchBudget, match?: MatchContext)
     if(decision.kind==='move'&&(decision.intention==='PROTECT_BALL'||decision.intention==='CLEAR_CORRIDOR'||decision.intention==='PREPARE_RECEIVER'||decision.intention==='SUPPORT_BLOCK'||decision.intention==='PREPARE_BREACH'))prepared=true;
     const execution=decision.kind==='block'?executeDefensiveBlock(d,decision,match):decision.kind==='pass'||decision.kind==='handoff'?executeTransfer(d,decision,match):executeOffensiveMove(d,decision,match);
     decisions[decisions.length-1]={decision,budgetBefore,budgetAfter,searchAttempts,execution};
+    if(execution.reason==='completed'&&decision.intention==='PREPARE_BREACH')followUp='breach';
+    if(execution.reason==='completed'&&decision.intention==='PREPARE_RECEIVER')followUp='receiver';
     if(execution.reason==='score'||execution.reason==='phase-change') return result(true,execution.reason);
     if(execution.reason==='blocked') return result(false,'blocked');
     if(execution.reason==='turnover'){
